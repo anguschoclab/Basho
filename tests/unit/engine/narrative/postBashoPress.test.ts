@@ -583,3 +583,65 @@ describe("PostBashoPressService — W AA jun-yūshō press", () => {
     expect(text).not.toMatch(/long way to go|jun-yusho|Jun-yusho/);
   });
 });
+
+describe("PostBashoPressService — W AA6 champion enrichments", () => {
+  const champBase = {
+    rank: "yokozuna" as const,
+    division: "makuuchi" as const,
+    currentBashoWins: 14,
+  };
+  const baseCtx = { bashoName: "kyushu" as const, year: 2025, junYushoIds: [] as string[] };
+
+  it("emits venue_first_title when the champion never won at this venue", () => {
+    const champ = mockRikishi("c1", {
+      ...champBase,
+      shikona: "Venue King",
+      careerHistory: [
+        { bashoName: "hatsu", year: 2024, isYusho: true, division: "makuuchi", wins: 13, losses: 2, absences: 0, rank: "ozeki", rankNumber: 1, side: "east", specialPrizes: { shukunsho: false, kantosho: false, ginosho: false }, weight: 150, momentum: 0 },
+      ],
+    });
+    const world = makeMockWorld({ rikishi: new Map([["c1", champ]]), year: 2025 });
+    const lines = PostBashoPressService.generatePressConference(world, { yushoId: "c1", ...baseCtx });
+    expect(lines.map((l) => l.text).join("\n")).toMatch(/Venue King.*kyushu|kyushu.*Venue King|first.*crown/i);
+  });
+
+  it("emits doubted_entry when withdrawal was recommended but he entered", () => {
+    const champ = mockRikishi("c2", { ...champBase, shikona: "Tough Champ", kyujo: false });
+    const world = makeMockWorld({ rikishi: new Map([["c2", champ]]), year: 2025 });
+    world._preBashoAssessment = {
+      rikishiAssessments: new Map([["c2", { withdrawalRecommended: true }]]),
+    } as never;
+    const lines = PostBashoPressService.generatePressConference(world, { yushoId: "c2", ...baseCtx });
+    expect(lines.map((l) => l.text).join("\n")).toMatch(/kyujo|withdraw|rest the injury|did not enter/i);
+  });
+
+  it("does NOT emit doubted_entry when no assessment recommended withdrawal", () => {
+    const champ = mockRikishi("c3", { ...champBase, shikona: "Clean Champ" });
+    const world = makeMockWorld({ rikishi: new Map([["c3", champ]]), year: 2025 });
+    const lines = PostBashoPressService.generatePressConference(world, { yushoId: "c3", ...baseCtx });
+    expect(lines.map((l) => l.text).join("\n")).not.toMatch(/rest the injury|did not enter at all|advised me to sit/);
+  });
+
+  it("emits sibling_thanks when the champion has a sibling", () => {
+    const champ = mockRikishi("c4", { ...champBase, shikona: "Bro Champ", siblingIds: ["bro1"] });
+    const world = makeMockWorld({ rikishi: new Map([["c4", champ]]), year: 2025 });
+    const lines = PostBashoPressService.generatePressConference(world, { yushoId: "c4", ...baseCtx });
+    expect(lines.map((l) => l.text).join("\n")).toMatch(/brother/i);
+  });
+
+  it("emits form_assessment for high kihakuIsenScore", () => {
+    const champ = mockRikishi("c5", { ...champBase, kihakuIsenScore: 80 });
+    const world = makeMockWorld({ rikishi: new Map([["c5", champ]]), year: 2025 });
+    const lines = PostBashoPressService.generatePressConference(world, { yushoId: "c5", ...baseCtx });
+    expect(lines.map((l) => l.text).join("\n")).toMatch(/yokozuna|fiercer|attack/i);
+  });
+
+  it("always emits cup_presentation and next_year_goals", () => {
+    const champ = mockRikishi("c6", { ...champBase });
+    const world = makeMockWorld({ rikishi: new Map([["c6", champ]]), year: 2025 });
+    const lines = PostBashoPressService.generatePressConference(world, { yushoId: "c6", ...baseCtx });
+    const text = lines.map((l) => l.text).join("\n");
+    expect(text).toMatch(/Emperor's Cup/);
+    expect(text).toMatch(/15 wins|zensho/i);
+  });
+});

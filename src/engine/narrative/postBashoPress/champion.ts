@@ -14,7 +14,11 @@ export function generateChampionLines(
   rng: ReturnType<typeof rngFromSeed>,
   bashoName: string,
   year: number,
-  extras: { wonViaPlayoff?: boolean } = {}
+  extras: {
+    wonViaPlayoff?: boolean;
+    venueFirstTitle?: boolean;
+    doubtedEntry?: boolean;
+  } = {}
 ): PbpLine[] {
   const lines: PbpLine[] = [];
   const baseId = `press-champion-${champion.id}-${bashoName}-${year}`;
@@ -143,6 +147,79 @@ export function generateChampionLines(
       BardEngine.resolve(rng, "post_basho_press.champion.early_struggle", tokens),
       baseId,
       "struggle"
+    );
+  }
+
+  // W AA6 — venue-first title: first yusho at this basho venue.
+  if (extras.venueFirstTitle) {
+    emitLine(
+      lines,
+      BardEngine.resolve(rng, "post_basho_press.champion.venue_first_title", {
+        ...tokens,
+        BASHO: bashoName,
+      }),
+      baseId,
+      "venue"
+    );
+  }
+
+  // W AA6 — Emperor's Cup presentation.
+  emitLine(
+    lines,
+    BardEngine.resolve(rng, "post_basho_press.champion.cup_presentation", tokens),
+    baseId,
+    "cup"
+  );
+
+  // W AA6 — next year's goals.
+  const wins = champion.currentBashoWins ?? 0;
+  emitLine(
+    lines,
+    BardEngine.resolve(rng, "post_basho_press.champion.next_year_goals", {
+      ...tokens,
+      TARGET: Math.min(15, wins + 1),
+    }),
+    baseId,
+    "goals"
+  );
+
+  // W AA6 — strict self-assessment for hard personas.
+  if (persona === "stoic" || persona === "firebrand") {
+    emitLine(
+      lines,
+      BardEngine.resolve(rng, "post_basho_press.champion.strict_self", tokens),
+      baseId,
+      "strict"
+    );
+  }
+
+  // W AA6 — doubted entry: kyujo-advised but entered and won it all.
+  if (extras.doubtedEntry) {
+    emitLine(
+      lines,
+      BardEngine.resolve(rng, "post_basho_press.champion.doubted_entry", tokens),
+      baseId,
+      "doubted"
+    );
+  }
+
+  // W AA6 — sibling thanks.
+  if (champion.siblingIds && champion.siblingIds.length > 0) {
+    emitLine(
+      lines,
+      BardEngine.resolve(rng, "post_basho_press.champion.sibling_thanks", tokens),
+      baseId,
+      "sibling"
+    );
+  }
+
+  // W AA6 — form assessment: yokozuna-grade fighting spirit score.
+  if ((champion.kihakuIsenScore ?? 0) >= 75) {
+    emitLine(
+      lines,
+      BardEngine.resolve(rng, "post_basho_press.champion.form_assessment", tokens),
+      baseId,
+      "form"
     );
   }
 

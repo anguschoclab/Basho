@@ -48,9 +48,17 @@ function generatePressConference(world: WorldState, context: PressConferenceCont
   const champion = getRikishi(world, yushoId);
   const championName = champion?.shikona;
   if (champion) {
+    const venueFirstTitle = !(champion.careerHistory ?? []).some(
+      (h) => h.isYusho && h.bashoName === bashoName
+    );
+    const doubtedEntry =
+      world._preBashoAssessment?.rikishiAssessments?.get(champion.id)
+        ?.withdrawalRecommended === true && !champion.kyujo;
     lines.push(
       ...generateChampionLines(champion, pressRng, bashoName, year, {
         wonViaPlayoff: context.wonViaPlayoff,
+        venueFirstTitle,
+        doubtedEntry,
       })
     );
   }
