@@ -43,4 +43,31 @@ describe("retirementYearConsistency — all paths stamp world.year", () => {
     expect(retired?.isRetired).toBe(true);
     expect(retired?.retirementYear).toBe(2050);
   });
+
+  it("honors pendingIntaiReason unconditionally — no re-roll (P1 mid-basho intai)", () => {
+    // Age-20 rikishi: the probabilistic check can NEVER retire him, so any
+    // retirement here must come from the announced intai flag.
+    const r = mockRikishi("intai1", {
+      birthYear: 2030,
+      rank: "juryo",
+      power: 60,
+      pendingIntaiReason: "Career-ending injury",
+    });
+    const heya = makeMockHeya("heya-3", { rikishiIds: ["intai1"] });
+    const world = makeMockWorld({
+      year: 2050,
+      calendar: { currentWeek: 1 },
+      seed: "test-intai",
+    });
+    world.rikishi.set("intai1", r);
+    world.heyas.set("heya-3", heya);
+
+    const { impact, vacanciesByHeyaId } = processAllRetirements(world);
+    const resolved = resolveImpacts(world, [impact]);
+    const retired = resolved.historicalRikishi.get("intai1") as Rikishi | undefined;
+
+    expect(retired?.isRetired).toBe(true);
+    expect(retired?.retirementReason).toBe("Career-ending injury");
+    expect(vacanciesByHeyaId[r.heyaId]).toBe(1);
+  });
 });

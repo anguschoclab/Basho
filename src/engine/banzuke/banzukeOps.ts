@@ -627,6 +627,13 @@ function scoreBanzukeCandidates(
 
   const committeeRng = rngForWorld(world, "banzuke", "committee");
 
+  // P2 — the seated JSA chairman informally weights deliberation: his oyakata
+  // persona adds a bounded ±1 inclination inside the discretion cap.
+  const chairmanDirector = world.jsaBoard?.directors?.find((d) => d.isChairman);
+  const chairmanArchetype = chairmanDirector?.oyakataId
+    ? world.oyakata.get(chairmanDirector.oyakataId)?.archetype
+    : undefined;
+
   const comparator = (a: ScoredCandidate, b: ScoredCandidate): number =>
     a.desiredKey !== b.desiredKey
       ? a.desiredKey - b.desiredKey
@@ -641,7 +648,8 @@ function scoreBanzukeCandidates(
         p,
         demotedOzeki,
         committeeRng,
-        heya?.ichimon ?? "none"
+        heya?.ichimon ?? "none",
+        chairmanArchetype
       );
 
       // WS-13 — jōi cushion: junior sanyaku + top maegashira (K–M4) take a

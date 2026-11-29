@@ -26,6 +26,8 @@ import type { Rikishi } from "@/engine/types/rikishi";
 import { createImpactBuilder, ImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { getRikishi } from "@/engine/core/queries";
 import { rngFromSeed } from "@/engine/core/rng";
+import { checkRetirement } from "@/engine/lifecycle/retirementCheck";
+import { RETIREMENT_INJURY_WEEKS_THRESHOLD } from "@/constants/engine/career";
 
 type BashoPosture = "conservative" | "standard" | "aggressive";
 
@@ -229,5 +231,88 @@ export function evaluateNpcMorningKyujo(world: WorldState, builder: ImpactBuilde
     }
   }
 
+  evaluateMidBashoIntaiAnnouncements(world, builder, playerHeyaId);
+
   builder.updateWorldField("bashoNpcPosture", postures);
+}
+
+/** Earliest basho day an intai announcement plausibly lands (needs the
+ *  make-koshi to be real — real announcements cluster days 10-14). */
+const MID_BASHO_INTAI_MIN_DAY = 10;
+/** Youngest age at which a sekitori pulls the plug mid-basho on a lost record. */
+const MID_BASHO_INTAI_MIN_AGE = 30;
+
+/**
+ * Mid-basho intai announcements (P1) — real stables don't wait for the
+ * post-basho batch to announce a done career. Two day-of triggers:
+ *
+ *   (a) Career-ending injury — the medical certificate is in; the announcement
+ *       follows the withdrawal by a day or two, not the basho by a week.
+ *   (b) An aging sekitori already make-koshi late in the meet — he pulls the
+ *       plug rather than fight out a dead tournament (Kisenosato pattern).
+ *
+ * The announcement is a feed event + `pendingIntaiReason` flag only — roster
+ * resolution (ceremony, records, vacancies) stays in the post-basho batch,
+ * which honors the flagged reason unconditionally.
+ */
+function evaluateMidBashoIntaiAnnouncements(
+  world: WorldState,
+  builder: ImpactBuilder,
+  playerHeyaId: Id | undefined
+): void {
+  const basho = world.currentBasho;
+  if (!basho) return;
+
+  for (const [rid, standing] of basho.standings) {
+    const r = getRikishi(world, rid);
+    if (!r || r.isRetired || r.pendingIntaiReason) continue;
+    if (r.heyaId === playerHeyaId) continue;
+
+    const careerEnding =
+      (r.injured || r.injuryStatus?.isInjured) &&
+      r.injuryStatus?.severity === "serious" &&
+      (r.injuryWeeksRemaining ?? 0) > RETIREMENT_INJURY_WEEKS_THRESHOLD;
+
+    let reason: string | null = null;
+    if (careerEnding) {
+      reason = "Career-Ending Injury";
+    } else if (
+      basho.day >= MID_BASHO_INTAI_MIN_DAY &&
+      (standing?.losses ?? 0) >= MAKE_KOSHI_LOSSES &&
+      (r.division === "makuuchi" || r.division === "juryo") &&
+      world.year - r.birthYear >= MID_BASHO_INTAI_MIN_AGE
+    ) {
+      // The same deterministic retirement evaluation the post-basho batch runs —
+      // only rikishi the engine would actually retire get to announce.
+      reason = checkRetirement(r, world.year, world.seed);
+    }
+    if (!reason) continue;
+
+    builder.updateRikishi(rid, {
+      pendingIntaiReason: reason,
+      isKyujo: true,
+      kyujoReason: "intai",
+    });
+    builder.logEvent(
+      "BASHO_STATUS",
+      "narrative",
+      {
+        status: "intai_announced",
+        shikona: r.shikona,
+        rikishiId: rid,
+        incident: "Intai Announcement",
+        day: basho.day,
+        reason,
+        narrative: [
+          {
+            text: `${r.shikona} announced his retirement (intai) on day ${basho.day} — ${reason}.`,
+            id: `intai-${rid}-${basho.id ?? world.year}`,
+            phase: "post_bout" as const,
+            tags: ["retirement", "basho"] as const,
+          },
+        ],
+      },
+      { rikishiId: rid, heyaId: r.heyaId, importance: "major" }
+    );
+  }
 }

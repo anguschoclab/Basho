@@ -59,6 +59,63 @@ describe("conveneCommittee — shared deliberation contract", () => {
     expect(d.rationale.length).toBeGreaterThan(0);
   });
 
+  it("chairman persona tilts deliberation inside the cap (P2)", () => {
+    const cs = cases([
+      { subjectId: "riser", baseScore: 0, merits: 2 },     // spectacular performer
+      { subjectId: "faller", baseScore: -2, demerits: 0 }, // demotion case
+      { subjectId: "clan", baseScore: 0, merits: 1, faction: "n" }, // faction case
+    ]);
+
+    // Hard driver: champions the riser, ignores the faller
+    const tyrant = conveneCommittee(
+      BANZUKE_COMMITTEE,
+      cs,
+      rngFromSeed("chair", "governance", "tyr"),
+      { archetype: "tyrant" }
+    );
+    expect(tyrant.get("riser")!.rationale.join(" ")).toContain("chairman inclination +1");
+    expect(tyrant.get("faller")!.rationale.join(" ")).not.toContain("chairman inclination");
+
+    // Protective chair: cushions the demotion, ignores the riser
+    const nurturer = conveneCommittee(
+      BANZUKE_COMMITTEE,
+      cs,
+      rngFromSeed("chair", "governance", "nur"),
+      { archetype: "nurturer" }
+    );
+    expect(nurturer.get("faller")!.rationale.join(" ")).toContain("chairman inclination +1");
+    expect(nurturer.get("riser")!.rationale.join(" ")).not.toContain("chairman inclination");
+
+    // Merit chair: faction sympathy held to nil
+    const scientist = conveneCommittee(
+      BANZUKE_COMMITTEE,
+      cs,
+      rngFromSeed("chair", "governance", "sci"),
+      { archetype: "scientist" }
+    );
+    expect(scientist.get("clan")!.rationale.join(" ")).toContain("chairman held faction to nil");
+  });
+
+  it("chairman influence never escapes the discretion cap", () => {
+    const cs = cases([
+      { baseScore: 0, merits: 50 },   // max merit + hard-driver chair
+      { baseScore: 0, demerits: 50 }, // max demerit + protective chair
+    ]);
+    for (const archetype of ["tyrant", "nurturer"] as const) {
+      const out = conveneCommittee(
+        BANZUKE_COMMITTEE,
+        cs,
+        rngFromSeed("cap", "governance", archetype),
+        { archetype }
+      );
+      for (const d of out.values()) {
+        expect(Math.abs(d.score - d.baseScore)).toBeLessThanOrEqual(
+          BANZUKE_COMMITTEE.discretionCap
+        );
+      }
+    }
+  });
+
   it("different committee specs produce different rosters/sizes", () => {
     const cs = cases([{ baseScore: 1 }]);
     const banzuke = conveneCommittee(

@@ -156,7 +156,15 @@ export interface Rikishi {
    */
   isBanzukeGai?: boolean;
   banzukeGaiReason?: "kyujo" | "overflow";
-  kyujoReason?: "voluntary" | "injury" | "personal" | "illness";
+  kyujoReason?: "voluntary" | "injury" | "personal" | "illness" | "intai";
+  /**
+   * Mid-basho intai announcement (P1) — set when a rikishi publicly announces
+   * retirement during a basho (career-ending injury, or an aging sekitori
+   * already make-koshi late in the meet). The value is the retirement reason
+   * the post-basho batch must honor unconditionally — an announced intai is
+   * irrevocable, so the probabilistic re-roll is skipped.
+   */
+  pendingIntaiReason?: string;
   /**
    * Serious non-injury illness (W AA16) — onset via the weekly health phase,
    * progresses recover → persist → terminal → death. While set the rikishi

@@ -248,7 +248,9 @@ export function processAllRetirements(world: WorldState): {
   for (const rikishiId of world.activeRikishiIds) {
     const rikishi = getRikishi(world, rikishiId);
     if (!rikishi) continue;
-    const reason = checkRetirement(rikishi, world.year, world.seed);
+    // A mid-basho intai announcement is irrevocable — honor the flagged reason
+    // rather than re-rolling the probabilistic check.
+    const reason = rikishi.pendingIntaiReason ?? checkRetirement(rikishi, world.year, world.seed);
     if (!reason) continue;
     retireRikishiFully(world, rikishi, reason, builder);
     vacanciesByHeyaId[rikishi.heyaId] = (vacanciesByHeyaId[rikishi.heyaId] ?? 0) + 1;

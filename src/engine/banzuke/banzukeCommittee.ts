@@ -103,7 +103,8 @@ export function deliberateBanzukeMovement(
   perf: BashoPerformance | undefined,
   demotedOzeki: Set<string>,
   rng: SeededRNG,
-  faction: string = "none"
+  faction: string = "none",
+  chairmanArchetype?: string
 ): BanzukeDeliberation {
   const rank = entry.position.rank;
   const wins = perf?.wins ?? 0;
@@ -126,7 +127,8 @@ export function deliberateBanzukeMovement(
         faction,
       },
     ],
-    rng
+    rng,
+    chairmanArchetype ? { archetype: chairmanArchetype } : undefined
   );
   const decision = decisions.get(entry.rikishiId);
   if (!decision) throw new Error(`banzuke committee dropped case ${entry.rikishiId}`);
