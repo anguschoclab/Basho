@@ -108,6 +108,19 @@ export const RETIREMENT_STALL_PROB = 0.12;
 /** Full recent season required before a rikishi counts as stalled. */
 export const RETIREMENT_STALL_WINDOW_BASHO = 6;
 
+// ── Mid-tier ceiling attrition ────────────────────────────────────────────────
+// Real sumo's other great exit channel: a career makushita man past ~30 with a
+// proven ceiling and NO SALARY walks — he has a family to start, not a pension
+// below juryo. The stall check above only reaches never-rose prospects (peak ≤
+// sandanme), so makushita careerists were riding the natural curve to ~38+
+// (25-yr diagnostic: median career 17y, retire 35).
+
+/** Youngest age at which a never-salaried veteran's proven ceiling pressures him out. */
+export const RETIREMENT_CEILING_MIN_AGE = 30;
+/** Per-check intai pressure once ceiling-stalled (annual roll ≈ 67% attrition
+ *  over ~4y — median exit ≈ 31-33, matching real unsalaried-veteran churn). */
+export const RETIREMENT_CEILING_PROB = 0.2;
+
 // ── Retirement injury thresholds ───────────────────────────────────────────────
 
 export const RETIREMENT_INJURY_WEEKS_THRESHOLD = 20;

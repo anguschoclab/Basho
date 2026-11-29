@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { tickWeekTalentPool } from "@/engine/generation/TalentPoolMaintenance";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { RNGRegistry } from "@/engine/core/RNGRegistry";
 import type { WorldState } from "@/engine/types/world";
 import type { TalentPoolWorldState } from "@/engine/types/talent";
 import type { Id } from "@/engine/types/common";
@@ -26,6 +27,7 @@ function buildWorldWithHiddenPool(opts: {
     candidates[cId] = MockFactory.createCandidate(cId as Id, {
       candidateId: cId as Id,
       availabilityState: "available",
+      birthYear: 2010, // recruit-aged — the withdrawal channel (19+) must not fire mid-tick
     });
     hiddenHs.push(cId);
   }
@@ -34,6 +36,7 @@ function buildWorldWithHiddenPool(opts: {
     candidates[cId] = MockFactory.createCandidate(cId as Id, {
       candidateId: cId as Id,
       availabilityState: "available",
+      birthYear: 2010,
     });
     hiddenUni.push(cId);
   }
@@ -42,6 +45,7 @@ function buildWorldWithHiddenPool(opts: {
     candidates[cId] = MockFactory.createCandidate(cId as Id, {
       candidateId: cId as Id,
       availabilityState: "available",
+      birthYear: 2008, // foreign recruits generate 18+
     });
     hiddenFor.push(cId);
   }
@@ -108,6 +112,60 @@ describe("tickWeekTalentPool — gap-aware supply", () => {
 
     // At target, gap=0, so baseline 20-30 per pool → at least 20*3=60
     expect(countVisibleCandidates(resolved)).toBeGreaterThanOrEqual(60);
+  });
+});
+
+describe("tickWeekTalentPool — unsigned-candidate withdrawal", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("withdraws aged unsigned candidates and purges them from pool indices", () => {
+    const world = buildWorldWithHiddenPool({
+      activeCount: 500,
+      populationTarget: 500,
+      hiddenPerPool: 0,
+    });
+    const tp = world.talentPool!;
+
+    // Aged residue: unsigned at 24 — past NEW_APPRENTICE_MAX_AGE → hard band.
+    const oldId = "cand-old-24";
+    tp.candidates[oldId] = MockFactory.createCandidate(oldId as Id, {
+      candidateId: oldId as Id,
+      birthYear: 2002, // age 24 in 2026
+      availabilityState: "available",
+    });
+    // Young recruit: age 16 — below the soft band, must stay.
+    const youngId = "cand-young-16";
+    tp.candidates[youngId] = MockFactory.createCandidate(youngId as Id, {
+      candidateId: youngId as Id,
+      birthYear: 2010,
+      availabilityState: "available",
+    });
+    tp.pools.high_school.candidatesVisible = [oldId, youngId];
+
+    // Force the scouting withdrawal roll to fire — other pool systems get the
+    // real RNG (they need uuid() etc.).
+    const realGetSystemRNG = RNGRegistry.getSystemRNG.bind(RNGRegistry);
+    vi.spyOn(RNGRegistry, "getSystemRNG").mockImplementation(
+      (w, system, cadence) =>
+        cadence?.startsWith("withdraw_")
+          ? ({ next: () => 0.0001, bool: () => true } as unknown as ReturnType<
+              typeof RNGRegistry.getSystemRNG
+            >)
+          : realGetSystemRNG(w, system, cadence)
+    );
+
+    const impact = tickWeekTalentPool(world);
+    const resolved = resolveImpacts(world, [impact]);
+
+    expect(resolved.talentPool!.candidates[oldId].availabilityState).toBe("withdrawn");
+    for (const pt of ["high_school", "university", "foreign"] as const) {
+      expect(resolved.talentPool!.pools[pt].candidatesVisible).not.toContain(oldId);
+      expect(resolved.talentPool!.pools[pt].candidatesHidden).not.toContain(oldId);
+    }
+    expect(resolved.talentPool!.candidates[youngId].availabilityState).toBe("available");
+    expect(resolved.talentPool!.pools.high_school.candidatesVisible).toContain(youngId);
   });
 });
 

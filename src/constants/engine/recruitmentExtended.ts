@@ -11,6 +11,24 @@
  */
 export const TOTAL_ACTIVE_THRESHOLD = 450;
 
+/**
+ * Unsigned-candidate withdrawal — age thresholds (world.year - birthYear).
+ * Real recruits apply out of high school (~15-18) or not at all; without a
+ * withdrawal channel the visible pool accumulates ~10x the annual signing
+ * flow and the talent-sort lands on aged residue, pushing debut age to
+ * ~20 and debut physiques to adult size (25-yr diagnostic).
+ */
+export const CANDIDATE_WITHDRAW_SOFT_AGE = 19;
+export const CANDIDATE_WITHDRAW_MID_AGE = 21;
+
+/** Weekly withdrawal probabilities per age band — roughly 15%/yr at 19-20,
+ *  37%/yr at 21-22, 79%/yr past 22 (the eligibility tail ahead of
+ *  NEW_APPRENTICE_MAX_AGE=23). Applies to "available" candidates only —
+ *  in_talks candidates are being actively recruited. */
+export const CANDIDATE_WITHDRAW_P_SOFT = 0.003;
+export const CANDIDATE_WITHDRAW_P_MID = 0.009;
+export const CANDIDATE_WITHDRAW_P_HARD = 0.03;
+
 /** Interim duration in days */
 export const INTERIM_DURATION_DAYS = 42;
 

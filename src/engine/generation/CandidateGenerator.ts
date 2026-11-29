@@ -301,6 +301,7 @@ export function generateCandidate(args: {
     peakAgeOffset: paPkg.peakAgeOffset,
     ceilingFraction: paPkg.ceilingFraction,
     bustFraction: paPkg.bustFraction,
+    eliteCeiling: paPkg.eliteCeiling,
     bloodlineTrait: legacyTrait ?? undefined,
     // Generate deterministic scouting bias that skews initial stat readings
     scoutingBias: generateScoutingBias(id, currentYear),

@@ -307,6 +307,7 @@ export function generateFullRikishi(args: {
       ceilingFraction: potentialPkg.ceilingFraction,
       profile: potentialPkg.profile,
       bustFraction: potentialPkg.bustFraction,
+      eliteCeiling: potentialPkg.eliteCeiling,
     },
     heyaHistory: [],
     lineage: {},
@@ -423,6 +424,7 @@ export function convertCandidateToRikishi(args: {
           peakAgeOffset: candidate.peakAgeOffset ?? 0,
           ceilingFraction: candidate.ceilingFraction ?? 1.0,
           bustFraction: candidate.bustFraction,
+          eliteCeiling: candidate.eliteCeiling,
           profile: candidate.developmentProfile ?? "standard",
         }
       : undefined,

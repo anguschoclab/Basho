@@ -1,7 +1,8 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { calculateHeyaWeeklyFinances } from "@/engine/economy/FinanceCalculator";
 import {
-  FIXED_OPERATING_OVERHEAD_WEEKLY,
+  FIXED_OPERATING_OVERHEAD_BASE_WEEKLY,
+  FIXED_OPERATING_OVERHEAD_PER_RIKISHI_WEEKLY,
   FACILITY_UPKEEP,
   RECRUITMENT_BUDGET_WEEKLY,
   JSA_STABLE_WEEKLY_GRANT,
@@ -15,6 +16,7 @@ import {
 import { SPONSOR_TIER_INCOME } from "@/engine/economy/SponsorshipService";
 import { KOENKAI_INCOME_POWERFUL } from "@/constants/engine/economyExtended";
 import { makeMockHeya, makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
+import { toIdMap } from "@/engine/utils/index";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import type { Sponsor, SponsorPool, Koenkai } from "@/engine/types/sponsors";
@@ -34,15 +36,38 @@ describe("FinanceCalculator — fixed operating overhead", () => {
     world = makeMockWorld({ heyas: new Map([["heya-1", heya]]) });
   });
 
-  it("includes FIXED_OPERATING_OVERHEAD_WEEKLY in totalBurn exactly", () => {
+  it("includes FIXED_OPERATING_OVERHEAD_BASE_WEEKLY in totalBurn exactly", () => {
     const result = calculateHeyaWeeklyFinances(heya, world);
     const expectedFacilityUpkeep =
       50 * FACILITY_UPKEEP.training +
       50 * FACILITY_UPKEEP.recovery +
       50 * FACILITY_UPKEEP.nutrition;
     const expectedBurn =
-      expectedFacilityUpkeep + 0 + FIXED_OPERATING_OVERHEAD_WEEKLY + RECRUITMENT_BUDGET_WEEKLY;
+      expectedFacilityUpkeep + 0 + FIXED_OPERATING_OVERHEAD_BASE_WEEKLY + RECRUITMENT_BUDGET_WEEKLY;
     expect(result.totalBurn).toBe(expectedBurn);
+  });
+
+  it("scales fixed overhead with roster size (base + per-rikishi)", () => {
+    const roster = Array.from({ length: 10 }, (_, i) =>
+      mockRikishi(`r${i}`, { rank: "jonidan", division: "jonidan", heyaId: "h-big" })
+    );
+    const bigHeya = makeMockHeya("h-big", {
+      funds: 10_000_000,
+      facilities: { training: 0, recovery: 0, nutrition: 0 },
+      staffIds: [],
+      rikishiIds: roster.map((r) => r.id),
+      koenkaiBand: "none",
+    });
+    const w = makeMockWorld({
+      heyas: new Map([["h-big", bigHeya]]),
+      rikishi: toIdMap(roster),
+    });
+    const result = calculateHeyaWeeklyFinances(bigHeya, w);
+    const expectedOverhead =
+      FIXED_OPERATING_OVERHEAD_BASE_WEEKLY + 10 * FIXED_OPERATING_OVERHEAD_PER_RIKISHI_WEEKLY;
+    expect(result.outgoings.fixedOverhead).toBe(expectedOverhead);
+    // A 10-man room pays more than an empty one — the per-body share is real
+    expect(result.outgoings.fixedOverhead).toBeGreaterThan(FIXED_OPERATING_OVERHEAD_BASE_WEEKLY);
   });
 
   it("does NOT clamp away fixed overhead — net goes negative when income < baseBurn+fixed", () => {
@@ -56,7 +81,7 @@ describe("FinanceCalculator — fixed operating overhead", () => {
     const w = makeMockWorld({ heyas: new Map([["heya-exp", expensiveHeya]]) });
     const result = calculateHeyaWeeklyFinances(expensiveHeya, w);
 
-    const expectedBaseBurn = 120_000 + FIXED_OPERATING_OVERHEAD_WEEKLY;
+    const expectedBaseBurn = 120_000 + FIXED_OPERATING_OVERHEAD_BASE_WEEKLY;
     expect(result.expenses).toBeGreaterThanOrEqual(expectedBaseBurn);
     expect(result.nextFunds).toBeLessThan(expensiveHeya.funds);
     const expectedLoss = expectedBaseBurn - 350_000;
@@ -73,7 +98,7 @@ describe("FinanceCalculator — fixed operating overhead", () => {
     });
     const w = makeMockWorld({ heyas: new Map([["heya-poor", poorHeya]]) });
     const result = calculateHeyaWeeklyFinances(poorHeya, w);
-    const expectedBaseBurn = 120_000 + FIXED_OPERATING_OVERHEAD_WEEKLY;
+    const expectedBaseBurn = 120_000 + FIXED_OPERATING_OVERHEAD_BASE_WEEKLY;
     expect(result.expenses).toBe(expectedBaseBurn);
   });
 });
@@ -205,7 +230,7 @@ describe("FinanceCalculator — expense components", () => {
       40 * FACILITY_UPKEEP.training +
       60 * FACILITY_UPKEEP.recovery +
       20 * FACILITY_UPKEEP.nutrition;
-    const expectedBaseBurn = expectedFacility + FIXED_OPERATING_OVERHEAD_WEEKLY;
+    const expectedBaseBurn = expectedFacility + FIXED_OPERATING_OVERHEAD_BASE_WEEKLY;
     // Income > totalBurn so effectiveBurn = totalBurn = baseBurn + recruitment
     expect(result.totalBurn).toBe(expectedBaseBurn + RECRUITMENT_BUDGET_WEEKLY);
   });
@@ -221,7 +246,7 @@ describe("FinanceCalculator — expense components", () => {
     const world = makeMockWorld({ heyas: new Map([["h1", heya]]) });
     const result = calculateHeyaWeeklyFinances(heya, world);
     const expectedStaff = 3 * STAFF_UPKEEP_PER_MEMBER;
-    const expectedBaseBurn = expectedStaff + FIXED_OPERATING_OVERHEAD_WEEKLY;
+    const expectedBaseBurn = expectedStaff + FIXED_OPERATING_OVERHEAD_BASE_WEEKLY;
     expect(result.totalBurn).toBe(expectedBaseBurn + RECRUITMENT_BUDGET_WEEKLY);
   });
 
@@ -236,7 +261,7 @@ describe("FinanceCalculator — expense components", () => {
     const world = makeMockWorld({ heyas: new Map([["h1", heya]]) });
     const result = calculateHeyaWeeklyFinances(heya, world);
     // recruitmentCost = 0 when funds <= DEBT_LIMIT
-    expect(result.totalBurn).toBe(FIXED_OPERATING_OVERHEAD_WEEKLY);
+    expect(result.totalBurn).toBe(FIXED_OPERATING_OVERHEAD_BASE_WEEKLY);
   });
 });
 
@@ -305,7 +330,7 @@ describe("FinanceCalculator — solvency clamping", () => {
       50 * FACILITY_UPKEEP.training +
       50 * FACILITY_UPKEEP.recovery +
       50 * FACILITY_UPKEEP.nutrition;
-    const expectedBaseBurn = expectedFacility + FIXED_OPERATING_OVERHEAD_WEEKLY;
+    const expectedBaseBurn = expectedFacility + FIXED_OPERATING_OVERHEAD_BASE_WEEKLY;
     // Income (350K) < totalBurn (baseBurn + recruitment) → effectiveBurn = baseBurn
     expect(result.expenses).toBe(expectedBaseBurn);
   });
@@ -431,7 +456,7 @@ describe("FinanceCalculator — itemized breakdown (income/outgoings)", () => {
       50 * FACILITY_UPKEEP.nutrition;
     expect(result.outgoings.facilityUpkeep).toBeCloseTo(expectedFacility);
     expect(result.outgoings.staffUpkeep).toBeCloseTo(2 * STAFF_UPKEEP_PER_MEMBER);
-    expect(result.outgoings.fixedOverhead).toBe(FIXED_OPERATING_OVERHEAD_WEEKLY);
+    expect(result.outgoings.fixedOverhead).toBe(FIXED_OPERATING_OVERHEAD_BASE_WEEKLY);
     expect(result.outgoings.recruitment).toBe(RECRUITMENT_BUDGET_WEEKLY);
     expect(result.totalBurn).toBeCloseTo(
       result.outgoings.facilityUpkeep +

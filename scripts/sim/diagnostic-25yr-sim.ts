@@ -622,14 +622,33 @@ function lifecycleAudit(world: WorldState, snaps: YearSnapshot[]): void {
   }
 
   // ── 3. Busts — elite-PA recruits who never developed ────────────────────
+  // Eligibility keys on the generation draw (eliteCeiling flag or rolled
+  // 8-stat paMean ≥ 65 — BUST_ELITE_PA_MEAN), not the 0-200 PA read: an elite
+  // ceiling draw that rolls low is still bust-eligible, and a PA≥140 star
+  // that arrived via ordinary draws never carried the roll.
   const ELITE_PA = 140;
   const elite = withPot.filter((r) => potentialAbility(r) >= ELITE_PA);
+  const paMean8 = (r: (typeof withPot)[number]) => {
+    const s = r.potential.stats;
+    return (
+      (s.power + s.technique + s.speed + s.stamina + s.mental + s.adaptability + s.balance +
+        s.aggression) /
+      8
+    );
+  };
+  const bustEligible = withPot.filter(
+    (r) => r.potential.eliteCeiling === true || paMean8(r) >= 65 // BUST_ELITE_PA_MEAN
+  );
   const busts = withPot.filter((r) => r.potential.bustFraction != null);
+  const eligibleBusts = bustEligible.filter((r) => r.potential.bustFraction != null);
   const eliteBusts = elite.filter((r) => r.potential.bustFraction != null);
   console.log(`\nBust audit (elite = PA ≥ ${ELITE_PA}):`);
   console.log(
-    `  Elite-PA tracked: ${elite.length} | busts: ${busts.length} total, ${eliteBusts.length} elite ` +
-      `(rate ${((eliteBusts.length / (elite.length || 1)) * 100).toFixed(0)}% — design ~12%)`
+    `  Elite-PA tracked: ${elite.length} | busts: ${busts.length} total, ${eliteBusts.length} elite`
+  );
+  console.log(
+    `  Bust-eligible cohort: ${bustEligible.length} | busts among eligible: ${eligibleBusts.length} ` +
+      `(rate ${((eligibleBusts.length / (bustEligible.length || 1)) * 100).toFixed(1)}% — design ~12%)`
   );
   if (busts.length) {
     const eliteNonBust = elite.filter((r) => r.potential.bustFraction == null);

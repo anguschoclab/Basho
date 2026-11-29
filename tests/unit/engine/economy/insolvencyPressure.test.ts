@@ -7,7 +7,7 @@ import {
   LOAN_ISSUANCE_THRESHOLD,
   SEKITORI_OVERHEAD_MONTHLY,
   NON_SEKITORI_OVERHEAD_MONTHLY,
-  FIXED_OPERATING_OVERHEAD_WEEKLY,
+  FIXED_OPERATING_OVERHEAD_BASE_WEEKLY,
 } from "@/constants/engine/economic";
 import { makeMockHeya, makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
 import { toIdMap } from "@/engine/utils/index";
@@ -167,7 +167,7 @@ describe("Insolvency pressure and wealth stratification", () => {
   it("overhead constants are meaningful sinks (not trivially small)", () => {
     // Verify the overhead is large enough to matter relative to income
     const weeklyIncomeWeak = 50_000; // JSA grant only
-    const weeklyFixedOverhead = FIXED_OPERATING_OVERHEAD_WEEKLY;
+    const weeklyFixedOverhead = FIXED_OPERATING_OVERHEAD_BASE_WEEKLY;
     expect(weeklyFixedOverhead).toBeGreaterThan(weeklyIncomeWeak);
 
     // Monthly overhead for a single yokozuna should be significant

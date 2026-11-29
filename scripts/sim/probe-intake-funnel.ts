@@ -84,9 +84,14 @@ for (let yr = 0; yr < YEARS; yr++) {
   });
   world = result.finalWorld;
 
-  const newDebuts = Array.from(world.rikishi.values()).filter(
-    (r) => !r.isRetired && (r.debutYear ?? 0) >= startYear
-  ).length;
+  const newDebutAges = Array.from(world.rikishi.values())
+    .filter((r) => !r.isRetired && (r.debutYear ?? 0) >= startYear)
+    .map((r) => startYear - r.birthYear);
+  const newDebuts = newDebutAges.length;
+  const medDebutAge =
+    newDebutAges.length > 0
+      ? newDebutAges.sort((a, b) => a - b)[Math.floor(newDebutAges.length / 2)]
+      : "—";
   const delta = Object.fromEntries(
     Object.entries(INTAKE_DIAG)
       .map(([k, v]) => [k, v - (diagBefore[k] ?? 0)])
@@ -95,7 +100,7 @@ for (let yr = 0; yr < YEARS; yr++) {
 
   console.log(
     `Y${world.year} actives=${world.activeRikishiIds.size} target=${target} ` +
-      `gap@yearStart=${gap} alloc=${allocTotal} | debutsThisYear=${newDebuts}`
+      `gap@yearStart=${gap} alloc=${allocTotal} | debutsThisYear=${newDebuts} medAge=${medDebutAge}`
   );
   console.log(
     `    pool: visAvail=${visAvail} visAgedOut=${visAges} | ` +

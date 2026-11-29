@@ -137,12 +137,17 @@ export const STAFF_VACANT_NUTRITION_PENALTY = 0.8;
 export const STAFF_VACANT_MEDICAL_PENALTY = 0.75;
 
 /**
- * Fixed weekly operating overhead (¥) — unavoidable heya administrative cost
+ * Fixed weekly operating overhead — unavoidable heya administrative cost
  * (utilities, groundskeeping, association dues) that is NOT clamped away by the
  * solvency guard. Intentional sink so net can go negative for thin-income stables.
- * Tuned to exceed the maintenance subsidy (¥500k/wk) so insolvent stables keep sinking.
+ * Scaled to roster size: BASE covers the building/JSA-dues footprint every heya
+ * carries, PER_RIKISHI prices the per-body admin share — a 6-man room does not
+ * run a 30-man room's overhead. The old flat ¥750k charged a genesis 5-9-man
+ * stable a giant's bill (25-yr diagnostic: 16/45 heyas insolvent in year 1).
+ * A 25-man stable still pays the old ¥750k; giants pay more.
  */
-export const FIXED_OPERATING_OVERHEAD_WEEKLY = 750_000;
+export const FIXED_OPERATING_OVERHEAD_BASE_WEEKLY = 250_000;
+export const FIXED_OPERATING_OVERHEAD_PER_RIKISHI_WEEKLY = 20_000;
 
 /**
  * Monthly operating overhead per sekitori, scaled by rank (¥).

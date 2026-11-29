@@ -72,6 +72,10 @@ interface PotentialPackage {
   profile: DevelopmentProfile;
   /** Set only when the elite-PA bust roll fires — hidden derailment trait. */
   bustFraction?: number;
+  /** Echo of the caller's elite ceiling draw — bust eligibility keys on the
+   *  drawn tier, not the rolled paMean, so the flag must be persisted for the
+   *  eligible cohort to be reconstructible downstream (diagnostics). */
+  eliteCeiling?: boolean;
 }
 
 /** Rolled PA mean (8 trainables) at which a candidate is "elite" enough to
@@ -250,6 +254,7 @@ export function rollPotential(args: {
     ceilingFraction: preset.ceilingFraction,
     profile: developmentProfile,
     bustFraction,
+    eliteCeiling: eliteCeiling === true ? true : undefined,
   };
 }
 

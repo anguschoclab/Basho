@@ -187,6 +187,72 @@ describe("checkRetirement", () => {
 
     expect(checkRetirement(rikishi, 2025, "test-seed")).toBeNull();
   });
+
+  it("should ceiling-retire a never-salaried makushita veteran past 30 on a losing season", () => {
+    // Age 31, lifetime peak makushita (never earned a juryo salary), a full
+    // losing season in the unsalaried tiers — the proven-ceiling channel.
+    const rikishi = mockRikishi("r-ceiling", {
+      birthYear: 1994,
+      division: "makushita",
+      careerPeakDivision: "makushita",
+      careerHistory: Array.from({ length: 6 }, () => ({
+        division: "makushita",
+        wins: 3,
+        losses: 4,
+      })) as any,
+    });
+    const mockRng = {
+      next: vi.fn().mockReturnValue(0.9),
+      bool: vi.fn().mockReturnValue(true),
+    };
+    (rngModule.rngFromSeed as any).mockReturnValue(mockRng);
+
+    expect(checkRetirement(rikishi, 2025, "test-seed")).toBe(
+      "Career Ceiling (unsalaried veteran)"
+    );
+    expect(mockRng.bool).toHaveBeenCalledWith(0.2);
+  });
+
+  it("should not ceiling-retire a makushita-peak veteran under 30", () => {
+    const rikishi = mockRikishi("r-ceiling-young", {
+      birthYear: 1997, // Age 28 — under the ceiling gate
+      division: "makushita",
+      careerPeakDivision: "makushita",
+      careerHistory: Array.from({ length: 6 }, () => ({
+        division: "makushita",
+        wins: 2,
+        losses: 5,
+      })) as any,
+    });
+    const mockRng = {
+      next: vi.fn().mockReturnValue(0.9),
+      bool: vi.fn().mockReturnValue(true),
+    };
+    (rngModule.rngFromSeed as any).mockReturnValue(mockRng);
+
+    expect(checkRetirement(rikishi, 2025, "test-seed")).toBeNull();
+  });
+
+  it("should not ceiling-retire a former juryo man (earned salary → natural curve)", () => {
+    const rikishi = mockRikishi("r-ex-sekitori", {
+      birthYear: 1993, // Age 32
+      division: "makushita",
+      careerPeakDivision: "juryo",
+      careerHistory: Array.from({ length: 6 }, () => ({
+        division: "makushita",
+        wins: 2,
+        losses: 5,
+      })) as any,
+    });
+    const mockRng = {
+      next: vi.fn().mockReturnValue(0.9),
+      bool: vi.fn().mockReturnValue(true),
+    };
+    (rngModule.rngFromSeed as any).mockReturnValue(mockRng);
+
+    const result = checkRetirement(rikishi, 2025, "test-seed");
+    expect(result).not.toBe("Career Ceiling (unsalaried veteran)");
+  });
 });
 
 describe("checkYouthDropout (W AA16)", () => {

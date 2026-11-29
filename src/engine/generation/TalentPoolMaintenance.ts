@@ -5,7 +5,16 @@ import { ensureTalentPoolState, refreshAllPools } from "@/engine/generation/Tale
 import { resolveCandidateSuitor } from "@/engine/generation/TalentPoolOffers";
 import { RNGRegistry } from "@/engine/core/RNGRegistry";
 import { computeReplacementGap } from "@/engine/generation/RecruitmentController";
-import { TOTAL_ACTIVE_THRESHOLD } from "@/constants/engine/recruitmentExtended";
+import {
+  TOTAL_ACTIVE_THRESHOLD,
+  CANDIDATE_WITHDRAW_SOFT_AGE,
+  CANDIDATE_WITHDRAW_MID_AGE,
+  CANDIDATE_WITHDRAW_P_SOFT,
+  CANDIDATE_WITHDRAW_P_MID,
+  CANDIDATE_WITHDRAW_P_HARD,
+} from "@/constants/engine/recruitmentExtended";
+import { NEW_APPRENTICE_MAX_AGE } from "@/constants/engine/recruitment";
+import { INTAKE_DIAG } from "@/engine/generation/TalentPoolNPCRecruitment";
 import { warn } from "@/engine/utils/Logger";
 
 /**
@@ -123,6 +132,54 @@ export function tickWeekTalentPool(world: WorldState): StateImpact {
         `Emergency: moved ${moved} hidden candidates to visible. Active population: ${population}`,
         "Recruitment"
       );
+    }
+  }
+
+  // 4.5 Unsigned-candidate withdrawal — recruits stop waiting. An
+  // "available" candidate past the soft age has a growing weekly chance to
+  // leave the pipeline entirely (real recruits apply at 15-18 or not at
+  // all). Without this the visible pool piles up ~10x the annual signing
+  // flow and the talent-sort lands on aged residue — debut age drifts to
+  // ~20 with adult physiques (25-yr diagnostic finding).
+  const withdrawRng = RNGRegistry.getSystemRNG(world, "scouting", `withdraw_${world.week}`);
+  let withdrew = 0;
+  for (const id in nextCandidates) {
+    if (!Object.prototype.hasOwnProperty.call(nextCandidates, id)) continue;
+    const candidate = nextCandidates[id];
+    if (!candidate || candidate.availabilityState !== "available") continue;
+    // Tsukedashi credentials buy two extra years of eligibility (JSA: under-25
+    // at entry) — the withdrawal bands shift with them.
+    const age = world.year - candidate.birthYear - (candidate.tsukedashi ? 2 : 0);
+    const p =
+      age >= NEW_APPRENTICE_MAX_AGE
+        ? CANDIDATE_WITHDRAW_P_HARD
+        : age >= CANDIDATE_WITHDRAW_MID_AGE
+          ? CANDIDATE_WITHDRAW_P_MID
+          : age >= CANDIDATE_WITHDRAW_SOFT_AGE
+            ? CANDIDATE_WITHDRAW_P_SOFT
+            : 0;
+    if (p > 0 && withdrawRng.next() < p) {
+      nextCandidates[id] = { ...candidate, availabilityState: "withdrawn" as const };
+      withdrew++;
+    }
+  }
+  if (withdrew > 0) {
+    INTAKE_DIAG["pool_withdrawn"] = (INTAKE_DIAG["pool_withdrawn"] ?? 0) + withdrew;
+  }
+  if (withdrew > 0) {
+    // Purge withdrawn ids from the pool indices — a withdrawn recruit is no
+    // longer discoverable by NPC bidding or player scouting.
+    for (const pt of ["high_school", "university", "foreign"] as const) {
+      const pool = nextPools[pt];
+      nextPools[pt] = {
+        ...pool,
+        candidatesHidden: pool.candidatesHidden.filter(
+          (id) => nextCandidates[id]?.availabilityState !== "withdrawn"
+        ),
+        candidatesVisible: pool.candidatesVisible.filter(
+          (id) => nextCandidates[id]?.availabilityState !== "withdrawn"
+        ),
+      };
     }
   }
 

@@ -165,6 +165,10 @@ export interface TalentCandidate {
   ceilingFraction?: number;
   /** Hidden bust trait — elite-PA candidates who never develop. */
   bustFraction?: number;
+  /** Generation-time elite ceiling draw — marks bust eligibility even when the
+   *  rolled PA landed below the elite paMean bar. Persisted so diagnostics can
+   *  reconstruct the bust-eligible cohort (bust rate = busts / eligible ≈ 12%). */
+  eliteCeiling?: boolean;
   /** Optional bloodline trait if inherited. */
   bloodlineTrait?: import("@/engine/types/dynasty").BloodlineTrait;
   /**

@@ -24,7 +24,8 @@ import {
   OYAKATA_SALARY_MONTHLY,
   DEBT_LIMIT,
   RUNWAY_INFINITE_SENTINEL,
-  FIXED_OPERATING_OVERHEAD_WEEKLY,
+  FIXED_OPERATING_OVERHEAD_BASE_WEEKLY,
+  FIXED_OPERATING_OVERHEAD_PER_RIKISHI_WEEKLY,
 } from "@/constants/engine/economic";
 import { RUNWAY_THRESHOLDS, RUNWAY_BANDS } from "@/constants/engine/economy";
 import type { RunwayBand } from "@/engine/types/narrative";
@@ -112,8 +113,9 @@ export function calculateHeyaWeeklyFinances(heya: Heya, world: WorldState): Heya
   const weeklyKoenkai = (monthlyKoenkai * KOENKAI_INCOME_SPLIT.heyaPortion) / 4;
 
   // JSA per-wrestler subsidy (primary stable income from JSA) — keyed by rank
+  const uniqueRosterIds = [...new Set(heya.rikishiIds ?? [])];
   let monthlyJsaSubsidy = 0;
-  for (const rId of [...new Set(heya.rikishiIds ?? [])]) {
+  for (const rId of uniqueRosterIds) {
     const r = getRikishi(world, rId);
     if (!r) continue;
     const subsidy =
@@ -179,8 +181,11 @@ export function calculateHeyaWeeklyFinances(heya: Heya, world: WorldState): Heya
   // Food is charged daily by phase01_daily_economy — do not double-count here.
   // Fixed operating overhead is an unavoidable heya expense (NOT subject to admin discount)
   // and is exempt from the solvency clamp — net can go negative for thin-income stables.
-  const baseBurn =
-    facilityUpkeep + staffUpkeep + infrastructureUpkeep + FIXED_OPERATING_OVERHEAD_WEEKLY;
+  // Scales with roster: BASE for the building/JSA-dues footprint + per-body share.
+  const fixedOverhead =
+    FIXED_OPERATING_OVERHEAD_BASE_WEEKLY +
+    uniqueRosterIds.length * FIXED_OPERATING_OVERHEAD_PER_RIKISHI_WEEKLY;
+  const baseBurn = facilityUpkeep + staffUpkeep + infrastructureUpkeep + fixedOverhead;
   const recruitmentCost = heya.funds <= DEBT_LIMIT ? 0 : RECRUITMENT_BUDGET_WEEKLY;
   const totalBurn = baseBurn + recruitmentCost;
 
@@ -222,7 +227,7 @@ export function calculateHeyaWeeklyFinances(heya: Heya, world: WorldState): Heya
     outgoings: {
       facilityUpkeep,
       staffUpkeep,
-      fixedOverhead: FIXED_OPERATING_OVERHEAD_WEEKLY,
+      fixedOverhead,
       recruitment: recruitmentCost,
       infrastructureUpkeep,
     },

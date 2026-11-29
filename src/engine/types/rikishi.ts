@@ -340,6 +340,10 @@ export interface Rikishi {
     /** Hidden bust flag (0.35-0.65) — elite-PA recruits who never develop;
      *  multiplies the reachable ceiling. Only knowable in retrospect. */
     bustFraction?: number;
+    /** Generation-time elite ceiling draw — bust-eligible even when the rolled
+     *  PA landed below the elite paMean bar (see rollPotential). Persisted so
+     *  diagnostics can reconstruct the bust-eligible cohort. */
+    eliteCeiling?: boolean;
     /** Cumulative derailment (0<x≤1) from serious injuries — recurring
      *  damage compounds toward a permanently truncated ceiling. */
     injuryDerailment?: number;

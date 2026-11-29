@@ -32,6 +32,8 @@ import {
   RETIREMENT_STALL_DEEP_AGE,
   RETIREMENT_STALL_PROB,
   RETIREMENT_STALL_WINDOW_BASHO,
+  RETIREMENT_CEILING_MIN_AGE,
+  RETIREMENT_CEILING_PROB,
 } from "@/constants/engine/career";
 import { countsAsForeign } from "@/engine/utils/citizenshipUtils";
 import {
@@ -77,6 +79,12 @@ export function checkRetirement(
   // under-28 protection only applies once he shows he's going somewhere.
   const stallReason = checkLowerDivisionStall(rikishi, age, rng);
   if (stallReason) return stallReason;
+
+  // Mid-tier ceiling attrition — a career makushita man past ~30 with a
+  // proven ceiling and no salary walks (real sumo's unsalaried-veteran
+  // exodus); the stall check above stops at never-rose prospects.
+  const ceilingReason = checkCeilingStall(rikishi, age, rng);
+  if (ceilingReason) return ceilingReason;
 
   // Defensive: block impossible young retirements
   if (age < RETIREMENT_MIN_AGE) {
@@ -296,4 +304,38 @@ function checkLowerDivisionStall(
   if (!stalledAllSeason) return null;
 
   return rng.bool(RETIREMENT_STALL_PROB) ? "Lower-Division Stagnation" : null;
+}
+
+/** Ceiling set — anywhere a never-salaried veteran can be sitting. */
+const CEILING_DIVISIONS = new Set(["jonokuchi", "jonidan", "sandanme", "makushita"]);
+
+/**
+ * Mid-tier ceiling attrition — the counterpart to the prospect stall rule.
+ * A rikishi whose lifetime peak is makushita (rose past sandanme, never
+ * earned a juryo salary) and who posts a full losing season past ~30 has a
+ * proven ceiling and no pension to protect: real unsalaried veterans walk
+ * en masse to start families rather than linger to 38 on the natural curve.
+ *
+ * Gated on careerPeakDivision === "makushita" exactly — a former juryo man
+ * earned salary and rides the natural aging curve instead.
+ */
+function checkCeilingStall(
+  rikishi: Rikishi,
+  age: number,
+  rng: { bool(p: number): boolean }
+): string | null {
+  if (age < RETIREMENT_CEILING_MIN_AGE) return null;
+
+  const peakDivision = rikishi.careerPeakDivision ?? rikishi.division;
+  if (peakDivision !== "makushita") return null;
+  if (!CEILING_DIVISIONS.has(rikishi.division)) return null;
+
+  const recent = (rikishi.careerHistory ?? []).slice(-RETIREMENT_STALL_WINDOW_BASHO);
+  if (recent.length < RETIREMENT_STALL_WINDOW_BASHO) return null;
+  const ceilingStalled = recent.every(
+    (h) => CEILING_DIVISIONS.has(h.division) && h.wins <= h.losses
+  );
+  if (!ceilingStalled) return null;
+
+  return rng.bool(RETIREMENT_CEILING_PROB) ? "Career Ceiling (unsalaried veteran)" : null;
 }

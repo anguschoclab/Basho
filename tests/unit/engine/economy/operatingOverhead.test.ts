@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
-  FIXED_OPERATING_OVERHEAD_WEEKLY,
+  FIXED_OPERATING_OVERHEAD_BASE_WEEKLY,
+  FIXED_OPERATING_OVERHEAD_PER_RIKISHI_WEEKLY,
   SEKITORI_OVERHEAD_MONTHLY,
   NON_SEKITORI_OVERHEAD_MONTHLY,
   DEBT_LIMIT,
@@ -9,7 +10,8 @@ import {
 
 describe("Operating overhead constants", () => {
   it("exports a positive fixed weekly overhead", () => {
-    expect(FIXED_OPERATING_OVERHEAD_WEEKLY).toBeGreaterThan(0);
+    expect(FIXED_OPERATING_OVERHEAD_BASE_WEEKLY).toBeGreaterThan(0);
+    expect(FIXED_OPERATING_OVERHEAD_PER_RIKISHI_WEEKLY).toBeGreaterThan(0);
   });
 
   it("exports a sekitori overhead record ordered by rank", () => {
