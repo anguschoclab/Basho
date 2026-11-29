@@ -64,14 +64,18 @@ function computeHighestRank(rikishi: Rikishi | RetiredRikishiSummary): Rank {
   return best;
 }
 
-/** WS-6 inherit bar — mirrors DynastyService. */
+/** WS-6 inherit bar — mirrors DynastyService. careerHistory is truncated
+ * to the last 6 basho, so the bar reads the lifetime counters and falls
+ * back to the window only for legacy objects that predate them. */
 function meetsInheritBar(r: Rikishi): boolean {
-  let sekitoriBasho = 0;
-  let makuuchiBasho = 0;
+  let windowSekitori = 0;
+  let windowMakuuchi = 0;
   for (const h of r.careerHistory ?? []) {
-    if (h.division === "makuuchi" || h.division === "juryo") sekitoriBasho++;
-    if (h.division === "makuuchi") makuuchiBasho++;
+    if (h.division === "makuuchi" || h.division === "juryo") windowSekitori++;
+    if (h.division === "makuuchi") windowMakuuchi++;
   }
+  const sekitoriBasho = r.sekitoriBashoCount ?? windowSekitori;
+  const makuuchiBasho = r.makuuchiBashoCount ?? windowMakuuchi;
   return makuuchiBasho >= INHERIT_MAKUUCHI_BASHO || sekitoriBasho >= INHERIT_SEKITORI_BASHO;
 }
 

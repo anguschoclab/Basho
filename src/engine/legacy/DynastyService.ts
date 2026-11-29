@@ -321,13 +321,18 @@ function findEligibleSuccessors(world: WorldState, heyaId: string): string[] {
     const isSekitori = isSekitoriDivision(rikishi.division);
     // WS-6 — inherit is the LOWEST ladder tier: 12 makuuchi or 20 sekitori
     // basho (career juryo-lifers like Kanechika qualify; fresh J13s don't).
+    // careerHistory is truncated to the last 6 basho, so the bar is
+    // unreachable from the window alone — read the lifetime counters and
+    // fall back to the window only for legacy objects that predate them.
     const history = rikishi.careerHistory ?? [];
-    let sekitoriBasho = 0;
-    let makuuchiBasho = 0;
+    let windowSekitori = 0;
+    let windowMakuuchi = 0;
     for (const h of history) {
-      if (h.division === "makuuchi" || h.division === "juryo") sekitoriBasho++;
-      if (h.division === "makuuchi") makuuchiBasho++;
+      if (h.division === "makuuchi" || h.division === "juryo") windowSekitori++;
+      if (h.division === "makuuchi") windowMakuuchi++;
     }
+    const sekitoriBasho = rikishi.sekitoriBashoCount ?? windowSekitori;
+    const makuuchiBasho = rikishi.makuuchiBashoCount ?? windowMakuuchi;
     const meetsInheritBar =
       makuuchiBasho >= INHERIT_MAKUUCHI_BASHO || sekitoriBasho >= INHERIT_SEKITORI_BASHO;
     // Elite candidates: seasoned current sekitori or qualifying alumni.

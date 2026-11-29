@@ -25,6 +25,7 @@ import {
   BRANCH_FOUNDING_SANYAKU_BASHO,
   BRANCH_FOUNDING_MAKUUCHI_BASHO,
 } from "@/constants/engine/economic";
+import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
 import { currentAbility, potentialAbility } from "@/engine/development/caPa";
 import { reachableFraction } from "@/engine/training/TrainingMath";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -982,7 +983,7 @@ const successions: { year: number; heyaName: string; outAge: number; kind: strin
 /** Torikumi integrity (matrix D): same-heya pairings are barred outside
  *  playoffs — a nonzero count = hard-rule violation. Callups + 8th-bout
  *  counts sample odd-card handling. Officials drift + events.log growth. */
-let sameHeyaBouts = 0, maxOfficialsAge = 0;
+let sameHeyaBouts = 0, sameHeyaTransfers = 0, maxOfficialsAge = 0;
 
 for (let yr = 0; yr < YEARS; yr++) {
   const yearErrors: string[] = [];
@@ -1034,16 +1035,32 @@ for (let yr = 0; yr < YEARS; yr++) {
     }
     // Torikumi integrity + officials drift + events.log size. currentBasho
     // is cleared at banzuke publish, so year-end sampling scans rikishi
-    // careerHistory dayResults (each DayResult carries opponentId) — note
-    // heyaId is the CURRENT heya, so a same-heya hit could rarely be a
-    // post-basho transfer artifact rather than a pairing violation.
+    // careerHistory dayResults (each DayResult carries opponentId) and
+    // reconstructs each rikishi's heya AT BOUT TIME from heyaHistory
+    // join/leave windows — current-heya comparison alone flags transferred
+    // men's old cross-heya bouts as false violations.
+    const heyaAtWeek = (id: string, week: number): string | undefined => {
+      const live = currentWorld.rikishi.get(id);
+      if (live?.heyaHistory?.length) {
+        const covering = live.heyaHistory.find(
+          (h) => h.joinWeek <= week && (h.leaveWeek === undefined || h.leaveWeek > week)
+        );
+        return covering?.heyaId ?? live.heyaId;
+      }
+      return live?.heyaId ?? currentWorld.historicalRikishi?.get(id)?.heyaId;
+    };
     const heyaOf = (id: string) =>
       currentWorld.rikishi.get(id)?.heyaId ?? currentWorld.historicalRikishi?.get(id)?.heyaId;
     for (const r of currentWorld.rikishi.values()) {
       for (const snap of r.careerHistory ?? []) {
         if (snap.year !== year) continue;
+        const boutWeek =
+          (snap.year - DEFAULT_START_YEAR) * 52 + ((snap.month ?? 1) - 1) * (52 / 12);
+        const myHeya = heyaAtWeek(r.id, boutWeek);
         for (const d of snap.dayResults ?? []) {
-          if (d.opponentId && heyaOf(d.opponentId) === r.heyaId) sameHeyaBouts++;
+          if (!d.opponentId) continue;
+          if (heyaAtWeek(d.opponentId, boutWeek) === myHeya) sameHeyaBouts++;
+          else if (heyaOf(d.opponentId) === r.heyaId) sameHeyaTransfers++;
         }
       }
     }
@@ -1308,7 +1325,8 @@ if (metrics) {
 
   console.log("\nTorikumi & personnel integrity:");
   console.log(
-    `  Same-heya pairings (career-history scan): ${sameHeyaBouts}${sameHeyaBouts ? "  <-- HARD-RULE VIOLATION?" : " (clean)"}`
+    `  Same-heya pairings at bout time: ${sameHeyaBouts}${sameHeyaBouts ? "  <-- HARD-RULE VIOLATION" : " (clean)"} | ` +
+      `post-transfer artifacts excluded: ${sameHeyaTransfers}`
   );
   console.log(
     `  Max officials age seen: ${maxOfficialsAge} (gyoji/shimpan retire at 65 too) | ` +

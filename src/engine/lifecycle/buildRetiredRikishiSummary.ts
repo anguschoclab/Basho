@@ -32,6 +32,7 @@ export function buildRetiredRikishiSummary(rikishi: Rikishi): RetiredRikishiSumm
   let peakTier = RANK_HIERARCHY[peakRank]?.tier ?? 99;
   let sanyakuBasho = 0;
   let makuuchiBasho = 0;
+  let sekitoriBasho = 0;
 
   // Per-year aggregates
   const yearMap = new Map<number, CareerYearAggregate>();
@@ -41,6 +42,7 @@ export function buildRetiredRikishiSummary(rikishi: Rikishi): RetiredRikishiSumm
     if (snap.isYusho) yushoCount++;
     if (snap.isJunYusho) junYushoCount++;
     if (snap.division === "makuuchi") makuuchiBasho++;
+    if (snap.division === "makuuchi" || snap.division === "juryo") sekitoriBasho++;
     if (snap.rank === "yokozuna" || snap.rank === "ozeki" || snap.rank === "sekiwake" || snap.rank === "komusubi")
       sanyakuBasho++;
 
@@ -124,6 +126,7 @@ export function buildRetiredRikishiSummary(rikishi: Rikishi): RetiredRikishiSumm
     // final year, so use it as a floor for legacy objects.
     sanyakuBashoCount: Math.max(rikishi.sanyakuBashoCount ?? 0, sanyakuBasho),
     makuuchiBashoCount: Math.max(rikishi.makuuchiBashoCount ?? 0, makuuchiBasho),
+    sekitoriBashoCount: Math.max(rikishi.sekitoriBashoCount ?? 0, sekitoriBasho),
 
     retirementYear: rikishi.retirementYear ?? 0,
     retirementReason: rikishi.retirementReason ?? "Unknown",

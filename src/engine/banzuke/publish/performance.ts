@@ -380,6 +380,9 @@ export function recordBashoPerformance(
       (rikishi.sanyakuBashoCount ?? 0) + (SANYAKU_RANKS.has(historyEntry.rank) ? 1 : 0),
     makuuchiBashoCount:
       (rikishi.makuuchiBashoCount ?? 0) + (historyEntry.division === "makuuchi" ? 1 : 0),
+    sekitoriBashoCount:
+      (rikishi.sekitoriBashoCount ?? 0) +
+      (historyEntry.division === "makuuchi" || historyEntry.division === "juryo" ? 1 : 0),
     careerPeakCA: Math.max(
       rikishi.careerPeakCA ?? 0,
       currentAbility({ stats: nextStats })

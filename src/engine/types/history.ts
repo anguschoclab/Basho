@@ -154,6 +154,8 @@ export interface RetiredRikishiSummary {
    *  rikishi's counters so archived careers keep founding-bar evidence. */
   sanyakuBashoCount?: number;
   makuuchiBashoCount?: number;
+  /** Lifetime sekitori (makuuchi+juryo) basho — succession inherit-bar leg. */
+  sekitoriBashoCount?: number;
 
   // Retirement
   retirementYear: number;

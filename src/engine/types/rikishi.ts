@@ -269,6 +269,10 @@ export interface Rikishi {
    *  6-entry history window, so it must be counted here. */
   sanyakuBashoCount?: number;
   makuuchiBashoCount?: number;
+  /** Lifetime basho at sekitori (makuuchi + juryo) — the succession inherit
+   *  bar's second leg (20 sekitori basho) is unreachable from the 6-entry
+   *  history window, so it counts here like its siblings. */
+  sekitoriBashoCount?: number;
   /** Lifetime best CA (0-200) — the bounded history only stores stat
    *  snapshots for the final 6 basho, so the career-peak ability for
    *  retiree verdicts must be tracked incrementally. */
