@@ -108,6 +108,7 @@ export type PbpTag =
   | "shin_sanyaku"
   | "sanyaku_streak"
   | "henka_dignity"
+  | "henka_backfire"
   | "pull_charm"
   | "hurt_lower_body"
   | "limp_away"

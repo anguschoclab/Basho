@@ -30,6 +30,7 @@ import {
   DESPERATE_BASHO_LOSSES,
   DESPERATE_HENKA_BONUS,
   HENKA_REPEAT_DEFENSE_BONUS,
+  HENKA_BACKFIRE_MARGIN,
 } from "@/constants/engine/physics";
 import type { EngineStateV2, PushBattleState } from "@/engine/types/combat-spatial";
 import { initBeltBattle } from "@/engine/bout/boutGrip";
@@ -300,6 +301,30 @@ function attemptHenka(
       tag: "resolved",
       winner: henkaSide,
       exitVector: { x: henkaSide === "east" ? 1 : -1, z: 0 },
+      technique: "hatakikomi",
+    };
+    return true;
+  }
+
+  // Failed henka — the sidestep was read. Always log the attempt (the trick
+  // is now on tape); a badly misjudged one backfires catastrophically — the
+  // trickster's own momentum dumps him and the defender slaps him down.
+  boutLog.push({
+    phase: "tachiai",
+    clock: 0,
+    data: { event: "henka_failed", attackerSide: henkaSide },
+  });
+  if (defenseScore - henkaScore > HENKA_BACKFIRE_MARGIN) {
+    const opponentSide: Side = henkaSide === "east" ? "west" : "east";
+    boutLog.push({
+      phase: "tachiai",
+      clock: 0,
+      data: { event: "henka_backfire", attackerSide: henkaSide },
+    });
+    st.phase = {
+      tag: "resolved",
+      winner: opponentSide,
+      exitVector: { x: opponentSide === "east" ? 1 : -1, z: 0 },
       technique: "hatakikomi",
     };
     return true;

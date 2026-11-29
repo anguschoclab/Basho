@@ -565,6 +565,14 @@ export const LEAPING_HENKA_SPEED = 70;
 /** W O — defense bonus when an opponent attempts henka on the day after pulling one (tape is out). */
 export const HENKA_REPEAT_DEFENSE_BONUS = 10;
 
+/**
+ * W AA — score gap (defense − henka) at which a failed henka becomes a
+ * catastrophic backfire: the sidestep is read so completely the trickster's
+ * own momentum dumps him ("down on his hands"). Stat-scale scores put
+ * ordinary failures within ~40; only badly misjudged tricks cross this.
+ */
+export const HENKA_BACKFIRE_MARGIN = 45;
+
 // ─────────────────────────────────────────
 // Counter-tactic reduction constants
 // ─────────────────────────────────────────

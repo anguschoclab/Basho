@@ -203,6 +203,22 @@ function handleTachiaiFrame(s: FrameState, entry: BoutLogEntry, rng: SeededRNG):
         defenderId: defender.id,
       });
       push(tacRes.text, "tactical", ["henka"]);
+    } else if (entry.data?.event === "henka_failed" || entry.data?.event === "henka_backfire") {
+      // W AA — the sidestep was read; backfire = read so completely the
+      // trickster's own momentum dumps him.
+      const attacker = entry.data.attackerSide === "west" ? west : east;
+      const defender = entry.data.attackerSide === "west" ? east : west;
+      const path =
+        entry.data.event === "henka_backfire"
+          ? "combat.phases.tactical.henka_backfire"
+          : "combat.phases.tactical.henka_failed";
+      const tacRes = BardEngine.resolve(rng, path, {
+        attacker: attacker.shikona,
+        defender: defender.shikona,
+        attackerId: attacker.id,
+        defenderId: defender.id,
+      });
+      push(tacRes.text, "tactical", ["henka"]);
     } else if (entry.data?.event === "matta") {
       // W Z — the false start was logged by physics but narrated as an
       // ordinary tachiai; give the reset its own line.

@@ -1296,6 +1296,28 @@ function beatHenkaDignity(p: PbpPipeline): void {
   );
 }
 
+function beatHenkaBackfire(p: PbpPipeline): void {
+  const { loserRikishi, postBoutRng, push, result, winnerRikishi } = p;
+  // W AA — "the tricky move backfired, down on his hands": the loser's
+  // sidestep was read so completely his own momentum dumped him.
+  const backfire = result.log?.find(
+    (e) => e.data?.event === "henka_backfire" && e.data?.attackerSide === result.winner
+  );
+  if (backfire) return; // winner backfiring is impossible, but stay consistent
+  const lost = result.log?.find((e) => e.data?.event === "henka_backfire");
+  if (!lost) return;
+  push(
+    BardEngine.resolve(postBoutRng, "post_bout.henka_backfire", {
+      WINNER: winnerRikishi.shikona,
+      LOSER: loserRikishi.shikona,
+      winnerId: winnerRikishi.id,
+      loserId: loserRikishi.id,
+    }).text,
+    "post_bout",
+    ["henka_backfire", "henka"]
+  );
+}
+
 function beatPullCharm(p: PbpPipeline): void {
   const { loserRikishi, postBoutRng, push, result, winnerRikishi } = p;
   // W N — "he was determined to pull going backwards… the third time's a
@@ -1952,6 +1974,7 @@ export function narrateAftermath(p: PbpPipeline): void {
   beatSignatureGripAftermath(p);
   beatSanyakuWinStreak(p);
   beatHenkaDignity(p);
+  beatHenkaBackfire(p);
   beatPullCharm(p);
   beatLimpAway(p);
   beatCompeteCredit(p);

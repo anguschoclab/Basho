@@ -173,16 +173,16 @@ function updateBoutMetrics(
     const henkaDay = result.day ?? basho.day;
     const eastId = result.winner === "east" ? winner.id : loser.id;
     const westId = result.winner === "east" ? loser.id : winner.id;
+    const isHenkaEvent = (e: (typeof result.log)[number]) =>
+      e.data?.event === "henka_success" ||
+      e.data?.event === "henka_failed" ||
+      e.data?.event === "henka_backfire";
     const eastDidHenka =
       result.tactics?.east === "HENKA" ||
-      (result.log ?? []).some(
-        (e) => e.data?.event === "henka_success" && e.data?.attackerSide === "east"
-      );
+      (result.log ?? []).some((e) => isHenkaEvent(e) && e.data?.attackerSide === "east");
     const westDidHenka =
       result.tactics?.west === "HENKA" ||
-      (result.log ?? []).some(
-        (e) => e.data?.event === "henka_success" && e.data?.attackerSide === "west"
-      );
+      (result.log ?? []).some((e) => isHenkaEvent(e) && e.data?.attackerSide === "west");
     if (eastDidHenka) ensureMetrics(eastId).lastHenkaDay = henkaDay;
     if (westDidHenka) ensureMetrics(westId).lastHenkaDay = henkaDay;
   }
