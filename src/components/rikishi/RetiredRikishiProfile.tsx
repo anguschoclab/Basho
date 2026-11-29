@@ -75,7 +75,8 @@ export function RetiredRikishiProfile({
             <div className="flex items-center gap-3">
               <h1 className="text-3xl font-display font-black tracking-tight">{summary.shikona}</h1>
               <Badge variant="secondary" className="uppercase tracking-widest text-[10px]">
-                Retired {summary.retirementYear}
+                {summary.deceased ? "† Deceased" : "Retired"}{" "}
+                {summary.deceased ? (summary.deathYear ?? summary.retirementYear) : summary.retirementYear}
               </Badge>
               {HOF_CATEGORIES.filter((cat) => isInducted(world, summary.id, cat)).map((cat) => (
                 <Badge

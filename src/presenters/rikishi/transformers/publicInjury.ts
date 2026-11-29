@@ -182,8 +182,14 @@ export function projectPublicInjuryAvailability(
       episodeLabel =
         rikishi.medicalCertificate?.injury ?? injuryEpisodeLabel(rikishi, diagnosisTier, rng);
     } else {
+      // W AA16 — a diagnosed serious illness names itself rather than the
+      // generic "illness" reason band.
+      const reason =
+        rikishi.kyujoReason === "illness" && rikishi.seriousIllness?.type
+          ? rikishi.seriousIllness.type
+          : (rikishi.kyujoReason ?? "personal");
       episodeLabel = label(rng, `${AVAIL}.kyujo_reason_format`, {
-        REASON: rikishi.kyujoReason ?? "personal",
+        REASON: reason,
       });
     }
   } else if (injured) {

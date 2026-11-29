@@ -331,10 +331,11 @@ export function NarrativeGovernanceSection({
 }
 
 function ydcToneClass(status: string) {
-  const isPraise = status === "praise";
-  const isEncouragement = status === "encouragement";
+  const isPraise = status === "praise" || status === "biased_praise";
+  const isEncouragement =
+    status === "encouragement" || status === "comeback_resolve" || status === "aspiration";
   const isWarning = status === "warning" || status === "demand_reflection";
-  const isCynicism = status === "private_cynicism";
+  const isCynicism = status === "private_cynicism" || status === "dissent";
   const isAbsence = status === "absence_criticism";
   return isPraise
     ? "border-l-success bg-success/[0.02]"

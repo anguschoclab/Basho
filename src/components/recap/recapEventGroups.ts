@@ -72,6 +72,12 @@ export function groupEventsByNarrative(events: EngineEvent[]) {
         "encouragement",
         "absence_criticism",
         "private_cynicism",
+        // W AA15 — chairman-bias + agenda variants
+        "comeback_resolve",
+        "aspiration",
+        "biased_praise",
+        "dissent",
+        "fan_etiquette",
       ].includes(e.data.status as string)
     )
       groups.ydcAccountability.push(e);
