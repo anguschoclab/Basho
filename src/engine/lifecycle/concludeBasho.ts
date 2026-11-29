@@ -196,11 +196,10 @@ function resolveDivisionPlayoffsBlock(
         );
         allDivisionPlayoffLines.push(...divResult.narrativeLines);
         playoffMatches.push(...divResult.matches);
-        // Playoff winner is the last match's winner
-        const lastMatch = divResult.matches[divResult.matches.length - 1];
-        if (lastMatch?.result?.winnerRikishiId) {
-          divisionYushoMap[division] = lastMatch.result.winnerRikishiId;
-        }
+        // Crown the RESOLVER's winner — a tomoe-sen that stalls settles by
+        // kuji, and the drawn winner is not necessarily the last bout's
+        // victor (V21-05: the press conference used to crown the wrong man).
+        divisionYushoMap[division] = divResult.winner;
       } else {
         // Single clear winner — no playoff needed
         divisionYushoMap[division] = divStandings.topCandidates[0];
