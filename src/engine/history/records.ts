@@ -112,11 +112,14 @@ export function onBashoEnded(world: WorldState): StateImpact {
     consecutiveAppearances: [...(b.consecutiveAppearances ?? [])],
     kinboshiConceded: [...(b.kinboshiConceded ?? [])],
     oldestMakuuchiKachiKoshi: [...(b.oldestMakuuchiKachiKoshi ?? [])],
+    mostWinsInYear: [...(b.mostWinsInYear ?? [])],
   });
   const updatedRecords = {
     allTime: copyBoards(records.allTime),
     active: copyBoards(records.active),
   };
+
+  const previousYearLeader = records.allTime.mostWinsInYear?.[0];
 
   for (const rikishiId of world.activeRikishiIds) {
     const rikishi = getRikishi(world, rikishiId);
@@ -126,6 +129,41 @@ export function onBashoEnded(world: WorldState): StateImpact {
   }
 
   builder.updateWorldField("records", updatedRecords);
+
+  // W AA14 — a new annual-wins leader crowned at the year's final basho is
+  // a headline record ("most wins in a year — first since X").
+  if (world.currentBashoName === "kyushu") {
+    const newLeader = updatedRecords.allTime.mostWinsInYear[0];
+    if (
+      newLeader &&
+      newLeader.achievedDate?.year === year &&
+      newLeader.rikishiId !== previousYearLeader?.rikishiId
+    ) {
+      builder.logEvent(
+        "RECORD_BROKEN",
+        "milestone",
+        {
+          status: "annual_wins_record",
+          incident: "Annual Wins Record",
+          shikona: newLeader.shikona,
+          rikishiId: newLeader.rikishiId,
+          wins: newLeader.value,
+          previousHolder: previousYearLeader?.shikona,
+          narrative: [
+            {
+              text: `${newLeader.shikona} closes the year with ${newLeader.value} wins — the most in a calendar year${
+                previousYearLeader ? ` since ${previousYearLeader.shikona}'s ${previousYearLeader.value}` : ""
+              }.`,
+              id: `annual-wins-${newLeader.rikishiId}-${year}`,
+              phase: "post_bout" as const,
+              tags: ["record"] as const,
+            },
+          ],
+        },
+        { rikishiId: newLeader.rikishiId, importance: "headline" }
+      );
+    }
+  }
 
   return builder.build();
 }
@@ -160,6 +198,14 @@ function updateRikishiBoards(
   );
   both("consecutiveAppearances", rikishi.consecutiveBashoFought);
   both("kinboshiConceded", rikishi.stats?.achievements?.kinboshiConceded);
+
+  // W AA14 — running annual wins: this basho + same-year snapshots.
+  const yearWins =
+    (rikishi.currentBashoWins ?? 0) +
+    (rikishi.careerHistory ?? [])
+      .filter((h) => h.year === year)
+      .reduce((sum, h) => sum + (h.wins ?? 0), 0);
+  both("mostWinsInYear", yearWins);
 
   const latestSnap = rikishi.careerHistory?.[rikishi.careerHistory.length - 1];
   const wonMakuuchiKachi =
@@ -205,6 +251,7 @@ export function onRikishiRetired(world: WorldState, rikishiId: Id): StateImpact 
     consecutiveAppearances: [...(b.consecutiveAppearances ?? [])],
     kinboshiConceded: [...(b.kinboshiConceded ?? [])],
     oldestMakuuchiKachiKoshi: [...(b.oldestMakuuchiKachiKoshi ?? [])],
+    mostWinsInYear: [...(b.mostWinsInYear ?? [])],
   });
   const updatedRecords = {
     allTime: copyBoards(records.allTime),
@@ -223,6 +270,7 @@ export function onRikishiRetired(world: WorldState, rikishiId: Id): StateImpact 
     updatedRecords.active.consecutiveAppearances,
     updatedRecords.active.kinboshiConceded,
     updatedRecords.active.oldestMakuuchiKachiKoshi,
+    updatedRecords.active.mostWinsInYear,
   ]) {
     removeActiveRecord(board, rikishiId);
   }

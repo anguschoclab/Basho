@@ -128,6 +128,11 @@
    "His stablemaster assessed %SHIKONA%'s form bluntly: \"If he fights like this again next year, we are looking at a yokozuna — fiercer attacks, more dominance.\"",
    "The oyakata praised %SHIKONA%'s fighting spirit: \"That was yokozuna sumo. If he sustains it, the rope is only a matter of time.\"",
    "\"The difference this basho was his attack,\" the stablemaster said of %SHIKONA%. \"He took the fight to them all fifteen days.\""
+  ],
+  "year_pace": [
+   "%SHIKONA% is on pace for %N% wins this year — a tally that would stand among the greatest annual hauls.",
+   "Asked about his season totals, %SHIKONA% shrugged: \"%N% wins, maybe more. The year is not done.\"",
+   "With %N% wins already banked this year, %SHIKONA% is chasing the annual record."
   ]
  },
  "prize_winner": {

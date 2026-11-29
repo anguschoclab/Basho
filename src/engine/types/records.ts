@@ -106,6 +106,8 @@ export interface RecordBoards {
   consecutiveAppearances: RecordEntry[];
   kinboshiConceded: RecordEntry[];
   oldestMakuuchiKachiKoshi: RecordEntry[];
+  /** W AA14 — most wins in a single calendar year (6-basho totals). */
+  mostWinsInYear: RecordEntry[];
 }
 
 export interface WorldRecords {
@@ -127,6 +129,7 @@ export function createDefaultRecords(): WorldRecords {
     consecutiveAppearances: [],
     kinboshiConceded: [],
     oldestMakuuchiKachiKoshi: [],
+    mostWinsInYear: [],
   });
   return { allTime: boards(), active: boards() };
 }

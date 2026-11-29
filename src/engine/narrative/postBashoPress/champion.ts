@@ -3,6 +3,7 @@ import type { PbpLine } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
 import type { rngFromSeed } from "@/engine/core/rng";
 import { emitLine } from "@/engine/narrative/postBashoPress/emit";
+import { YEAR_WINS_PACE_MIN } from "@/constants/engine/narrative";
 
 /**
  * Champion press conference lines: persona opener, walking wounded,
@@ -249,6 +250,24 @@ function emitChampionEnrichments(opts: {
       BardEngine.resolve(rng, "post_basho_press.champion.form_assessment", tokens),
       baseId,
       "form"
+    );
+  }
+
+  // W AA14 — year pace: the running annual total is record territory.
+  const yearWins =
+    (champion.currentBashoWins ?? 0) +
+    (champion.careerHistory ?? [])
+      .filter((h) => h.year === opts.year)
+      .reduce((sum, h) => sum + (h.wins ?? 0), 0);
+  if (yearWins >= YEAR_WINS_PACE_MIN) {
+    emitLine(
+      lines,
+      BardEngine.resolve(rng, "post_basho_press.champion.year_pace", {
+        ...tokens,
+        N: String(yearWins),
+      }),
+      baseId,
+      "pace"
     );
   }
 
