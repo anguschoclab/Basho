@@ -73,10 +73,13 @@ function meetsInheritBar(r: Rikishi): boolean {
   return makuuchiBasho >= INHERIT_MAKUUCHI_BASHO || sekitoriBasho >= INHERIT_SEKITORI_BASHO;
 }
 
-/** Mirror of DynastyService.findEligibleSuccessors (non-summary viable pool). */
-function hasQualifiedHeir(world: WorldState, heya: Heya): boolean {
+/** Mirror of DynastyService.findEligibleSuccessors (non-summary viable pool).
+ * `exclude` hides rikishi already committed elsewhere (the loan being
+ * evaluated, plus loans queued earlier in this same pass). */
+function hasQualifiedHeir(world: WorldState, heya: Heya, exclude?: Set<string>): boolean {
   let hasMakushitaFallback = false;
   for (const rid of world.activeRikishiIds) {
+    if (exclude?.has(rid)) continue;
     const r = getRikishi(world, rid);
     if (!r) continue;
     const member = r.heyaId === heya.id;
@@ -126,16 +129,9 @@ function donorHeyaKeepsDepth(
 ): boolean {
   const master = world.oyakata?.get(donorHeya.oyakataId || "");
   if (master && (master.age ?? 0) < HEIR_LOAN_TRIGGER_AGE - 2) return true;
-  for (const rid of world.activeRikishiIds) {
-    if (rid === donorId || pendingLoans.has(rid)) continue;
-    const r = getRikishi(world, rid);
-    if (!r) continue;
-    const member = r.heyaId === donorHeya.id;
-    const alumnus = r.heyaHistory?.some((h) => h.heyaId === donorHeya.id) ?? false;
-    if (member && isSekitoriDivision(r.division) && meetsInheritBar(r)) return true;
-    if (!member && alumnus && meetsInheritBar(r)) return true;
-  }
-  return false;
+  const exclude = new Set(pendingLoans);
+  exclude.add(donorId);
+  return hasQualifiedHeir(world, donorHeya, exclude);
 }
 
 function findDonor(

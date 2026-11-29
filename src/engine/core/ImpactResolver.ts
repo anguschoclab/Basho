@@ -757,7 +757,14 @@ function reconcileOyakataLineage(
       ...(incoming?.isCaretaker ? { notes: "Trustee appointment" } : {}),
     });
     if (!patched) patched = new Map(result.heyas);
-    patched.set(heyaId, { ...after, lineage });
+    patched.set(heyaId, {
+      ...after,
+      lineage,
+      // A new master gets a grace window: the underperformance counter is
+      // heya-level and would otherwise oust each successor within a year
+      // (v12 probe: Nishonoseki churned three masters in three years).
+      consecutiveUnderperformanceBasho: 0,
+    });
   }
   return patched ? { ...result, heyas: patched } : result;
 }
