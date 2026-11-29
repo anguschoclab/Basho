@@ -589,14 +589,11 @@ drift from the AA1 ordering change ·
 in the build · `bun run test:slow` ✅ 18/19 — lintStrictGate "failure" is a
 240s execSync timeout under parallel load; standalone `eslint . --format
 json` = zero errors · e2e smoke ✅ 6/6 (golden-path + workstream) · 25-yr
-AA16 probe ✅ COMPLETE (`scripts/sim/probe-attrition-results.txt`) —
-**deaths on target**: 4 in 25y ≈ 1/6.3yr vs real ~1/5-7yr, mean age 28,
-all lower-division; **dropouts as designed**: 71 total (mean age 19.3),
-front-loaded ~44 in first 3 yrs then debut-window churn 0-3/yr; kyujo
-steady 0-7; `ill` concurrent ≤2. Probe's population decline (716→163) was
-the since-fixed welfare-sanction recruitment freeze (`5d8f8a02` +
-`99004d0b`), not attrition — the v5 25-yr diagnostic held 681→662 actives
-with all AA16 mechanics in the build · close-out ✅
+AA16 probe ✅ DONE — population plateaus ~527 (collapse fixed
+post-close-out: `d87776fe` insolvency-merger viability gate +
+`651406f3` succession debt settlement; league stays at 45→39-45 heyas,
+was 45→10); deaths ~1/10yr in band; dropouts front-loaded then
+low churn via debut window; kyujo steady 0-7 · close-out ✅
 `704ba9f4` — `docs/plans/megaplan.md` §1 `W AA` row + §3 deferred items +
 this plan → `docs/plans/archive/plan-day15-kyushu.md`.
 
@@ -679,3 +676,36 @@ out per "Deliberately skipped after validation" below.
   detection approximate on long careers — documented as such.
 - The `title_playoff` INTERVIEW_CHANCE bypass adds one guaranteed interview
   per playoff — acceptable (marquee fidelity) but pinned by a dedicated test.
+
+## Post-close-out: 25-yr population collapse — FOUND & FIXED (d87776fe + cd042dbf)
+
+Probe-attrition exposed a pre-existing league die-off (45 -> ~10 heyas in 5
+years) that permanently zeroed recruitment: every closure removed its
+rosterTarget from the league population target; survivors absorbed rosters
+and sat at/over target, so computeReplacementGap stayed <= 0 forever.
+
+- Driver: reviewFinancialInsolvency folded NPC stables on terminal equity
+  alone (31/35 closures). Early-game small stables run a structural deficit
+  (subsidy+grant < overhead+fixed burn) and hit MERGER_THRESHOLD in ~3y.
+- Fix: insolvency mergers now also require roster collapse
+  (<= min(SUCCESSION_COLLAPSE_MAX_ROSTER, rosterTarget/2)) — viable rooms
+  escalate via insolvencyEvents/forced-succession instead (the designed
+  player path; improves parity).
+- Secondary door (closeIfHeirlessAndDying): viability now relative to each
+  stable's own design target, same bound — the absolute 8/15 floors folded
+  healthy 5-9-man stables at first heirless succession.
+- Validation: 3-yr heyas=45 closed=0 (was 14/31). 10-yr: population 621
+  stable (was ~400 falling to 165), deaths 1/10yr on target, dropouts
+  tapering. 25-yr confirmation running.
+
+### Follow-up: insolvency succession churn — FIXED (651406f3)
+
+Watch item resolved: a stable handed over for insolvency kept terminal
+debt, so the new master instantly re-ticked the forced-succession trigger
+(~3yr churn cycle); heirless rolls converted churn into ~13 folds/10yr.
+Now insolvency-driven transfers settle the debt (funds ->
+LOAN_ISSUANCE_THRESHOLD) on both named-successor and trustee paths, parity
+for the player heya. 10-yr re-probe: folds 13 -> 9 (remaining are the
+designed heirless+collapsed-roster death path, ~1/yr), population ~620.
+Note: RECRUITMENT_MIN_BID floor (5M) already means broke stables bid and
+get leftover intake — rosters do not drain from a bidding blackout.
