@@ -53,6 +53,10 @@ function generatePressConference(world: WorldState, context: PressConferenceCont
   const champion = getRikishi(world, yushoId);
   const championName = champion?.shikona;
   if (champion) {
+    // careerHistory is bounded to the last ~6 entries, so on very long
+    // careers an old same-venue title can scroll out of view — the line may
+    // then fire "first title at this venue" inaccurately. Accepted
+    // approximation; same bound applies to sibling-pair counting.
     const venueFirstTitle = !(champion.careerHistory ?? []).some(
       (h) => h.isYusho && h.bashoName === bashoName
     );

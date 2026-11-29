@@ -20,6 +20,16 @@ import { useDomainsReady } from "@/hooks/useDomainsReady";
 
 /** Bard-resolved injury summary line for a roster row, or undefined when healthy. */
 function injurySummaryFor(r: Rikishi, rng: SeededRNG): string | undefined {
+  // W AA16 — a diagnosed serious illness isn't an injuryStatus but must
+  // still flag the row; weeks-remaining is unknown (progression-gated), so
+  // the WEEKS slot carries the illness type instead.
+  if (r.seriousIllness) {
+    return BardEngine.resolve(rng, "ui.labels.injury.summary_format", {
+      SEV: r.seriousIllness.terminal ? "Terminal" : "Diagnosed",
+      LOC: "",
+      WEEKS: r.seriousIllness.type,
+    }).text;
+  }
   if (!r.injured || !r.injuryStatus) return undefined;
   const loc = r.injuryStatus.location ? ` ${r.injuryStatus.location}` : "";
   // InjurySeverity is "minor" | "moderate" | "serious" | "none" — map to BardEngine key
@@ -58,7 +68,7 @@ export default function InjuryRecoveryPage() {
         id: r.id,
         shikona: r.shikona,
         rankLabel: resolveRegistryLabel("ranks", r.rank),
-        isInjured: r.injured,
+        isInjured: r.injured || r.seriousIllness !== undefined,
         condition: r.condition ?? 100,
         fatigue: r.fatigue ?? 0,
         injurySummary: injurySummaryFor(r, rng),

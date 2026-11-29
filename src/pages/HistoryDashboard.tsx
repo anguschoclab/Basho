@@ -170,6 +170,7 @@ const RecordsTab = ({ records }: { records?: WorldRecords }) => {
     { label: "Iron Men (Consecutive Basho)", data: r.allTime.consecutiveAppearances, icon: Crown },
     { label: "Kinboshi Conceded (Yokozuna)", data: r.allTime.kinboshiConceded, icon: Trophy },
     { label: "Oldest Makuuchi Kachi-Koshi", data: r.allTime.oldestMakuuchiKachiKoshi, icon: Crown },
+    { label: "Most Wins in a Year", data: r.allTime.mostWinsInYear, icon: Crown },
   ];
 
   return (
