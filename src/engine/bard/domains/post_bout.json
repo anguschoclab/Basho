@@ -751,6 +751,16 @@
   "%LOSER% went for the trick and paid for it — %WINNER% saw it coming and slapped him down. Back to the drawing board.",
   "A costly gamble from %LOSER% — the henka was read, and the hatakikomi finish leaves him with nothing to show for the cleverness."
  ],
+ "sansho_clinched": [
+  "And with that win the %PRIZE% is his — %SHIKONA% did exactly what the committee asked!",
+  "%SHIKONA% wins on the final day — the %PRIZE% goes home with him.",
+  "The win seals it: %SHIKONA% takes the %PRIZE%. Job done."
+ ],
+ "sansho_missed": [
+  "The loss costs %SHIKONA% the %PRIZE% — one win short on the final day.",
+  "No prize for %SHIKONA% — the committee's condition goes unmet after today's defeat.",
+  "%SHIKONA% needed the win for the %PRIZE% and could not get it — empty-handed on senshuraku."
+ ],
  "pull_charm": [
   "%WINNER% was determined to pull going backwards - not normally recommended, but he kept tugging until the %COUNT%th time proved the charm.",
   "Pull, retreat, pull again - %WINNER% went backwards %COUNT% times and the last one finally brought %LOSER% down.",

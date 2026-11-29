@@ -1,5 +1,5 @@
 import type { WorldState } from "@/engine/types/world";
-import type { BashoState } from "@/engine/types/basho";
+import type { BashoState, MatchSchedule } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
@@ -87,19 +87,54 @@ export function announceConditionalSansho(world: WorldState, basho: BashoState):
   }
 
   // The classic conditional: a sub-ozeki makuuchi rikishi at 7 wins with a
-  // bout today enters candidacy only by winning — announced "needs a win".
+  // bout today enters candidacy only by winning — announced "needs a win"
+  // for a NAMED prize (W AA). The committee only announces conditionals that
+  // can actually cash: run the deliberation once more with a synthetic day-15
+  // win and announce the prize he would take. Kantō needs ≥10 wins so
+  // realistic prizes are Shukun (leader/yokozuna scalp on the card) or Ginō
+  // (3+ kimarite).
+  const evalRng = rngForWorld(world, "governance", "sansho_conditional_eval");
   for (const m of todayPending) {
     for (const id of [m.eastRikishiId, m.westRikishiId]) {
       if (announced.has(id)) continue;
       const r = rikishiById.get(id);
       if (!r || r.division !== "makuuchi" || isYokozunaOrOzekiRank(r.rank)) continue;
       if ((winCounts.get(id) ?? 0) !== 7) continue;
+      const oppId = m.eastRikishiId === id ? m.westRikishiId : m.eastRikishiId;
+      const synthetic = determineSpecialPrizes(
+        [
+          ...resolved,
+          {
+            boutId: `syn-${id}`,
+            day: 15,
+            eastRikishiId: id,
+            westRikishiId: oppId,
+            result: {
+              winnerRikishiId: id,
+              loserRikishiId: oppId,
+              kimarite: "yorikiri",
+              isDraw: false,
+            } as MatchSchedule["result"],
+          },
+        ],
+        rikishiById,
+        yushoId,
+        evalRng
+      );
+      const prize =
+        (synthetic.shukunsho.includes(id) && "Shukun-sho") ||
+        (synthetic.kantosho.includes(id) && "Kanto-sho") ||
+        (synthetic.ginoSho.includes(id) && "Gino-sho") ||
+        null;
+      if (!prize) continue;
+      announced.add(id);
       builder.logEvent(
         "SANSHO_CONDITIONAL",
         "banzuke_committee",
         {
           status: "sansho_conditional",
           condition: "needs_win",
+          prize,
           rikishiId: id,
           shikona: r.shikona,
           day: 15,

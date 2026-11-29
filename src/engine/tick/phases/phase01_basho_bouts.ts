@@ -24,7 +24,7 @@ import {
   logNakabiCheckpoint,
   isNakabiDay,
 } from "@/engine/basho/NakabiService";
-import { mergeImpacts, applyImpact } from "@/engine/core/ImpactResolver";
+import { mergeImpacts, applyImpact, resolveImpacts } from "@/engine/core/ImpactResolver";
 import { applyOyakataIntervention } from "@/engine/npc/OyakataIntervention";
 import { announceConditionalSansho } from "@/engine/basho/conditionalSansho";
 
@@ -42,7 +42,12 @@ export function phase01_basho_bouts(world: WorldState): StateImpact {
   // before the day's bouts resolve; the binding award still lands in
   // distributePrizes on the completed results.
   if (basho.day === 15) {
-    builder.merge(announceConditionalSansho(currentWorld, basho));
+    // W AA — resolve (not merge) so the SANSHO_CONDITIONAL events land in
+    // currentWorld.events BEFORE today's bouts simulate: the stakes beats
+    // read them there mid-day. The "events" passthrough below re-exports
+    // currentWorld.events into the delta — merging instead would log the
+    // events twice (once in the delta's events array, once via passthrough).
+    currentWorld = resolveImpacts(currentWorld, [announceConditionalSansho(currentWorld, basho)]);
   }
 
   // Simulate all unplayed bouts for the current day in a single pass.

@@ -79,7 +79,12 @@ describe("conditionalSansho — day-15-AM provisional committee", () => {
     const basho = MockFactory.createBasho({ day: 15 });
     basho.matches = [
       ...winsFor("yoko-1", 12),
-      ...winsFor("cand-1", 7),
+      // Varied kimarite so a day-15 win cashes the Gino-sho — the committee
+      // only announces conditionals that can actually pay out (AA1).
+      ...(["yorikiri", "oshidashi", "uwatenage"] as KimariteId[]).map((k, i) =>
+        resolvedBout(`b-c-${i}`, i + 1, "cand-1", `jobber-${i}`, k)
+      ),
+      ...winsFor("cand-1", 4, 4),
       pendingBout("b-d15-cand", 15, "cand-1", "someone"),
     ];
 
@@ -121,6 +126,82 @@ describe("conditionalSansho — day-15-AM provisional committee", () => {
     );
     expect(provisional).toBeDefined();
     expect(provisional?.condition).toBe("secured");
+  });
+
+  it("names the prize a needs_win candidate would cash with a win today (AA1)", () => {
+    // 7 wins with a varied kimarite repertoire → a day-15 win makes him the
+    // Gino-sho frontrunner (3+ distinct kimarite at 8 wins).
+    const candidate = MockFactory.createRikishi({
+      id: "cand-1",
+      rank: "maegashira",
+      rankNumber: 8,
+      division: "makuuchi",
+    });
+    const leader = MockFactory.createRikishi({
+      id: "yoko-1",
+      rank: "yokozuna",
+      division: "makuuchi",
+    });
+    const world = MockFactory.createWorld();
+    world.rikishi.set(candidate.id, candidate);
+    world.rikishi.set(leader.id, leader);
+
+    const kimarites: KimariteId[] = [
+      "yorikiri",
+      "oshidashi",
+      "uwatenage",
+      "hatakikomi",
+      "sukuinage",
+      "tsukidashi",
+      "okuridashi",
+    ];
+    const basho = MockFactory.createBasho({ day: 15 });
+    basho.matches = [
+      ...winsFor("yoko-1", 12),
+      ...kimarites.map((k, i) => resolvedBout(`b-c-${i}`, i + 1, "cand-1", `jobber-${i}`, k)),
+      pendingBout("b-d15-cand", 15, "cand-1", "someone"),
+    ];
+
+    const impact = announceConditionalSansho(world, basho);
+    const conditional = eventPayloads(impact).find(
+      (p) => p.status === "sansho_conditional" && p.rikishiId === "cand-1"
+    );
+    expect(conditional).toBeDefined();
+    expect(conditional?.condition).toBe("needs_win");
+    expect(conditional?.prize).toBe("Gino-sho");
+  });
+
+  it("does not announce a conditional the candidate cannot cash (AA1)", () => {
+    // Monotone yorikiri wins, no yokozuna/yūshō-leader scalp, and 8 wins is
+    // below the Kantō threshold — no prize is within reach, so the committee
+    // stays silent.
+    const candidate = MockFactory.createRikishi({
+      id: "cand-1",
+      rank: "maegashira",
+      rankNumber: 8,
+      division: "makuuchi",
+    });
+    const leader = MockFactory.createRikishi({
+      id: "yoko-1",
+      rank: "yokozuna",
+      division: "makuuchi",
+    });
+    const world = MockFactory.createWorld();
+    world.rikishi.set(candidate.id, candidate);
+    world.rikishi.set(leader.id, leader);
+
+    const basho = MockFactory.createBasho({ day: 15 });
+    basho.matches = [
+      ...winsFor("yoko-1", 12),
+      ...winsFor("cand-1", 7),
+      pendingBout("b-d15-cand", 15, "cand-1", "someone"),
+    ];
+
+    const impact = announceConditionalSansho(world, basho);
+    const conditional = eventPayloads(impact).find(
+      (p) => p.status === "sansho_conditional" && p.rikishiId === "cand-1"
+    );
+    expect(conditional).toBeUndefined();
   });
 
   it("is a no-op on day 14 and after all day-15 bouts resolve", () => {

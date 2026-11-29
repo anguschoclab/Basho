@@ -910,6 +910,35 @@ function beatPostHenkaScrutiny(p: PbpPipeline): void {
   }
 }
 
+function beatSanshoStakes(p: PbpPipeline): void {
+  const { day, east, preBoutRng, push, west, world } = p;
+  // W AA — senshuraku morning sanshō committee: a rikishi with a named prize
+  // riding on today (needs_win) or already provisioned (secured) gets the
+  // "prize on the line" call. Events were logged into world.events before
+  // the day's card resolved.
+  if (day !== 15) return;
+  for (const r of [east, west]) {
+    const ev = (world.events?.log ?? []).find(
+      (e) =>
+        e.data?.status === "sansho_conditional" &&
+        e.data?.rikishiId === r.id &&
+        e.day === day
+    );
+    if (!ev) continue;
+    const condition = ev.data?.condition === "secured" ? "secured" : "needs_win";
+    push(
+      BardEngine.resolve(preBoutRng, `pre_bout.sansho_${condition === "secured" ? "secured" : "on_line"}`, {
+        SHIKONA: r.shikona,
+        PRIZE: String(ev.data?.prize ?? "a prize"),
+        rikishiId: r.id,
+      }).text,
+      "pre_bout",
+      ["sansho_stakes"]
+    );
+    break;
+  }
+}
+
 function beatKachiDrought(p: PbpPipeline): void {
   const { day, east, preBoutRng, push, west } = p;
   if (day < 8) return;
@@ -1370,6 +1399,7 @@ export function narrateStakes(p: PbpPipeline): void {
   beatKenshoMention(p);
   beatBoutOfTheDay(p);
   beatPostHenkaScrutiny(p);
+  beatSanshoStakes(p);
   beatKachiDrought(p);
   beatLosingSkid(p);
   beatDemotionWatch(p);

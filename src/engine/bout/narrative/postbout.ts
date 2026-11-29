@@ -1318,6 +1318,34 @@ function beatHenkaBackfire(p: PbpPipeline): void {
   );
 }
 
+function beatSanshoOutcome(p: PbpPipeline): void {
+  const { day, loserRikishi, postBoutRng, push, winnerRikishi, world } = p;
+  // W AA — a needs_win holder's day-15 result cashes or kills the named prize.
+  if (day !== 15) return;
+  for (const [r, won] of [
+    [winnerRikishi, true],
+    [loserRikishi, false],
+  ] as const) {
+    const ev = (world.events?.log ?? []).find(
+      (e) =>
+        e.data?.status === "sansho_conditional" &&
+        e.data?.rikishiId === r.id &&
+        e.data?.condition === "needs_win" &&
+        e.day === day
+    );
+    if (!ev) continue;
+    push(
+      BardEngine.resolve(postBoutRng, won ? "post_bout.sansho_clinched" : "post_bout.sansho_missed", {
+        SHIKONA: r.shikona,
+        PRIZE: String(ev.data?.prize ?? "a prize"),
+        rikishiId: r.id,
+      }).text,
+      "post_bout",
+      ["sansho_stakes"]
+    );
+  }
+}
+
 function beatPullCharm(p: PbpPipeline): void {
   const { loserRikishi, postBoutRng, push, result, winnerRikishi } = p;
   // W N — "he was determined to pull going backwards… the third time's a
@@ -1988,6 +2016,7 @@ export function narrateAftermath(p: PbpPipeline): void {
   beatFollowupDelivered(p);
   beatEdgeLetdown(p);
   beatPostBoutLeaderboard(p);
+  beatSanshoOutcome(p);
   beatSpoilerStrike(p);
   beatPostBoutStoryline(p);
   beatRecordStakesAftermath(p);
