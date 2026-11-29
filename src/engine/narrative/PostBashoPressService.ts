@@ -34,6 +34,10 @@ export interface PressConferenceContext {
   divisionYushoMap?: Record<string, Id>;
   /** W AA — the yūshō was decided by playoff (kettei-sen). */
   wonViaPlayoff?: boolean;
+  /** W AA7 — lower divisions whose yūshō went to a playoff. */
+  playoffDivisions?: Set<string>;
+  /** W AA7 — per-division tied leaders (playoff candidates). */
+  divisionTopCandidates?: Record<string, Id[]>;
 }
 
 /**
@@ -142,8 +146,19 @@ function generatePressConference(world: WorldState, context: PressConferenceCont
       if (division === "makuuchi") continue; // makuuchi champion already covered above
       const divChamp = getRikishi(world, champId);
       if (divChamp) {
+        const candidates = context.divisionTopCandidates?.[division] ?? [];
+        const stablemateDecider = candidates.some(
+          (id) => id !== champId && getRikishi(world, id)?.heyaId === divChamp.heyaId
+        );
         lines.push(
-          ...generateLowerDivisionChampionLines(divChamp, pressRng, bashoName, year, division)
+          ...generateLowerDivisionChampionLines(divChamp, pressRng, bashoName, year, {
+            division,
+            playoffPath: context.playoffDivisions?.has(division) === true,
+            stablemateDecider,
+            doubtedEntry:
+              world._preBashoAssessment?.rikishiAssessments?.get(divChamp.id)
+                ?.withdrawalRecommended === true && !divChamp.kyujo,
+          })
         );
       }
     }
@@ -157,7 +172,7 @@ function generatePressConference(world: WorldState, context: PressConferenceCont
           pressRng,
           bashoName,
           year,
-          championRikishi.division ?? "lower division"
+          { division: championRikishi.division ?? "lower division" }
         )
       );
     }

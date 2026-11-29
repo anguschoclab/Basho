@@ -645,3 +645,96 @@ describe("PostBashoPressService — W AA6 champion enrichments", () => {
     expect(text).toMatch(/15 wins|zensho/i);
   });
 });
+
+describe("PostBashoPressService — W AA7 lower-division enrichments", () => {
+  const divCtx = { bashoName: "kyushu" as const, year: 2025, junYushoIds: [] as string[] };
+
+  it("emits playoff_path when the division title went to a playoff", () => {
+    const champ = mockRikishi("d1", { shikona: "Playoff Lower", division: "juryo", rank: "juryo", currentBashoWins: 12 });
+    const maku = mockRikishi("m1", { division: "makuuchi", rank: "yokozuna", currentBashoWins: 14 });
+    const world = makeMockWorld({ rikishi: new Map([["d1", champ], ["m1", maku]]), year: 2025 });
+    const lines = PostBashoPressService.generatePressConference(world, {
+      yushoId: "m1",
+      ...divCtx,
+      divisionYushoMap: { juryo: "d1" },
+      playoffDivisions: new Set(["juryo"]),
+      divisionTopCandidates: { juryo: ["d1", "x2"] },
+    });
+    expect(lines.map((l) => l.text).join("\n")).toMatch(/playoff/i);
+  });
+
+  it("emits stablemate_decider when a playoff rival shared the heya", () => {
+    const champ = mockRikishi("d2", { division: "juryo", rank: "juryo", heyaId: "hA", currentBashoWins: 12 });
+    const mate = mockRikishi("d2m", { division: "juryo", rank: "juryo", heyaId: "hA", currentBashoWins: 12 });
+    const maku = mockRikishi("m1", { division: "makuuchi", rank: "yokozuna", currentBashoWins: 14 });
+    const world = makeMockWorld({
+      rikishi: new Map([["d2", champ], ["d2m", mate], ["m1", maku]]),
+      year: 2025,
+    });
+    const lines = PostBashoPressService.generatePressConference(world, {
+      yushoId: "m1",
+      ...divCtx,
+      divisionYushoMap: { juryo: "d2" },
+      playoffDivisions: new Set(["juryo"]),
+      divisionTopCandidates: { juryo: ["d2", "d2m"] },
+    });
+    expect(lines.map((l) => l.text).join("\n")).toMatch(/stablemate|heya-mate|heya mate/i);
+  });
+
+  it("emits injury_comeback when the champion had a recent kyujo basho", () => {
+    const champ = mockRikishi("d3", {
+      division: "makushita",
+      rank: "makushita",
+      currentBashoWins: 7,
+      careerHistory: [
+        { bashoName: "aki", year: 2025, isYusho: false, isJunYusho: false, division: "makushita", wins: 0, losses: 0, absences: 7, rank: "makushita", rankNumber: 5, side: "west", specialPrizes: { shukunsho: false, kantosho: false, ginosho: false }, weight: 130, momentum: 0 },
+      ],
+    });
+    const maku = mockRikishi("m1", { division: "makuuchi", rank: "yokozuna", currentBashoWins: 14 });
+    const world = makeMockWorld({ rikishi: new Map([["d3", champ], ["m1", maku]]), year: 2025 });
+    const lines = PostBashoPressService.generatePressConference(world, {
+      yushoId: "m1",
+      ...divCtx,
+      divisionYushoMap: { makushita: "d3" },
+    });
+    expect(lines.map((l) => l.text).join("\n")).toMatch(/injur|rehab|comeback|adversity/i);
+  });
+
+  it("emits prior_title_arc with months when he won in another division before", () => {
+    const champ = mockRikishi("d4", {
+      division: "juryo",
+      rank: "juryo",
+      currentBashoWins: 12,
+      careerHistory: [
+        { bashoName: "kyushu", year: 2024, isYusho: true, isJunYusho: false, division: "makushita", wins: 7, losses: 0, absences: 0, rank: "makushita", rankNumber: 2, side: "east", specialPrizes: { shukunsho: false, kantosho: false, ginosho: false }, weight: 140, momentum: 0 },
+        { bashoName: "hatsu", year: 2025, isYusho: false, isJunYusho: false, division: "juryo", wins: 8, losses: 7, absences: 0, rank: "juryo", rankNumber: 8, side: "east", specialPrizes: { shukunsho: false, kantosho: false, ginosho: false }, weight: 140, momentum: 0 },
+      ],
+    });
+    const maku = mockRikishi("m1", { division: "makuuchi", rank: "yokozuna", currentBashoWins: 14 });
+    const world = makeMockWorld({ rikishi: new Map([["d4", champ], ["m1", maku]]), year: 2025 });
+    const lines = PostBashoPressService.generatePressConference(world, {
+      yushoId: "m1",
+      ...divCtx,
+      divisionYushoMap: { juryo: "d4" },
+    });
+    expect(lines.map((l) => l.text).join("\n")).toMatch(/12 months|makushita/i);
+  });
+
+  it("emits debut_champion (foreign variant) for first-basho champions", () => {
+    const champ = mockRikishi("d5", {
+      division: "jonokuchi",
+      rank: "jonokuchi",
+      nationality: "Mongolia",
+      currentBashoWins: 7,
+      careerHistory: [],
+    });
+    const maku = mockRikishi("m1", { division: "makuuchi", rank: "yokozuna", currentBashoWins: 14 });
+    const world = makeMockWorld({ rikishi: new Map([["d5", champ], ["m1", maku]]), year: 2025 });
+    const lines = PostBashoPressService.generatePressConference(world, {
+      yushoId: "m1",
+      ...divCtx,
+      divisionYushoMap: { jonokuchi: "d5" },
+    });
+    expect(lines.map((l) => l.text).join("\n")).toMatch(/Mongolia|debut|first tournament/i);
+  });
+});

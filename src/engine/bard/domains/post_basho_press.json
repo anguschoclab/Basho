@@ -210,6 +210,36 @@
    "'My gratitude to coach Yamada — he believed in me when no one else did,' %SHIKONA% says emotionally.",
    "%SHIKONA% thanks his amateur coach: 'Everything I have is built on what he taught me.'",
    "'My high school coach told me I could make it — I hope he's watching,' says %SHIKONA%."
+  ],
+  "playoff_path": [
+   "%SHIKONA% needed a playoff to take the %DIVISION% crown: \"I have never been so nervous — one bout for everything.\"",
+   "The %DIVISION% title went to a playoff, and %SHIKONA% held his nerve: \"In the playoff you just have to hit first.\"",
+   "\"A playoff is sumo at its rawest,\" %SHIKONA% said after winning the %DIVISION% yusho. \"There is nowhere to hide.\""
+  ],
+  "stablemate_decider": [
+   "%SHIKONA% took the %DIVISION% title in a playoff — spared the strangest twist of facing a stablemate for it: \"Thank goodness it did not come to that.\"",
+   "The playoff nearly paired %SHIKONA% with a heya-mate: \"We both made the deciding pool. I am relieved it did not go that way.\""
+  ],
+  "injury_comeback": [
+   "It has been a year of adversity for %SHIKONA% — the injury, the rehab, the long road back: \"There were days I thought my body was done.\"",
+   "%SHIKONA% reflected on the comeback: \"After the injury I could barely walk up stairs. To win the %DIVISION% title now — I have no words.\"",
+   "\"The rehab was harder than any basho,\" %SHIKONA% said. \"This %DIVISION% yusho is for everyone who waited for me.\""
+  ],
+  "prior_title_arc": [
+   "It is %SHIKONA%'s second championship, %MONTHS% months after his %DIVISION% title: \"I have been chasing this feeling ever since.\"",
+   "%MONTHS% months after his %DIVISION% yusho, %SHIKONA% climbed again: \"Each title taught me something the last one did not.\""
+  ],
+  "debut_champion": [
+   "%SHIKONA% won the %DIVISION% title in his first tournament: \"I came to win — even I did not expect this.\"",
+   "A debutant champion: %SHIKONA% took the %DIVISION% yusho in his very first basho, still barely believing it himself."
+  ],
+  "debut_champion_foreign": [
+   "The %ORIGIN% debutant %SHIKONA% won the %DIVISION% title in his first tournament — the latest foreign name to storm the lower divisions.",
+   "%SHIKONA% of %ORIGIN% took the %DIVISION% yusho on debut: \"I am still learning the language, but the dohyo speaks for itself.\""
+  ],
+  "self_critical": [
+   "Even with the cup, %SHIKONA% was hard on himself: \"The sumo was sloppy. A champion at this level is still only a student.\"",
+   "\"I won, but barely survived too many bouts,\" %SHIKONA% said. \"I must be stronger — there is no ceiling yet.\""
   ]
  },
  "sansho_snub": [

@@ -98,7 +98,8 @@ export function concludeBashoCompetition(world: WorldState): StateImpact {
     );
   }
 
-  const divisionYushoMap = resolveDivisionPlayoffsBlock(world, basho, builder, playoffMatches);
+  const { divisionYushoMap, divisionHadPlayoff, divisionTopCandidates } =
+    resolveDivisionPlayoffsBlock(world, basho, builder, playoffMatches);
   emitJusticeDone(world, basho, yusho, builder);
 
   const { prizes, impact: prizeImpact } = distributePrizes(world, basho, yusho);
@@ -125,7 +126,9 @@ export function concludeBashoCompetition(world: WorldState): StateImpact {
     topCandidates,
     prizes,
     divisionYushoMap,
-    builder
+    builder,
+    divisionHadPlayoff,
+    divisionTopCandidates
   );
 
   // Pay basho teate to non-sekitori rikishi. Writers emit absolute `economics`
@@ -165,18 +168,26 @@ function resolveDivisionPlayoffsBlock(
   basho: BashoState,
   builder: ImpactBuilder,
   playoffMatches: MatchSchedule[]
-): Record<string, Id> {
+): {
+  divisionYushoMap: Record<string, Id>;
+  divisionHadPlayoff: Set<string>;
+  divisionTopCandidates: Record<string, Id[]>;
+} {
   const lowerDivisions = ["juryo", "makushita", "sandanme", "jonidan", "jonokuchi"];
   const allDivisionPlayoffLines: PbpLine[] = [];
   let divisionPlayoffCount = 0;
   const divisionYushoMap: Record<string, Id> = {};
+  const divisionHadPlayoff = new Set<string>();
+  const divisionTopCandidates: Record<string, Id[]> = {};
 
   for (const division of lowerDivisions) {
     const divStandings = calculateDivisionStandings(basho, world, division);
     if (divStandings.topCandidates.length > 0) {
+      divisionTopCandidates[division] = [...divStandings.topCandidates];
       // Record division yusho winner (top candidate, or playoff winner if playoff occurred)
       if (divStandings.topCandidates.length > 1) {
         divisionPlayoffCount++;
+        divisionHadPlayoff.add(division);
         const divResult = resolveDivisionPlayoffs(
           world,
           basho,
@@ -232,7 +243,7 @@ function resolveDivisionPlayoffsBlock(
     );
   }
 
-  return divisionYushoMap;
+  return { divisionYushoMap, divisionHadPlayoff, divisionTopCandidates };
 }
 
 /**
@@ -391,7 +402,9 @@ function emitPostBashoPress(
   topCandidates: Id[],
   prizes: ReturnType<typeof distributePrizes>["prizes"],
   divisionYushoMap: Record<string, Id>,
-  builder: ImpactBuilder
+  builder: ImpactBuilder,
+  divisionHadPlayoff?: Set<string>,
+  divisionTopCandidates?: Record<string, Id[]>
 ): void {
   const pressLines = PostBashoPressService.generatePressConference(world, {
     yushoId: yusho,
@@ -404,6 +417,9 @@ function emitPostBashoPress(
     bashoName: basho.bashoName,
     year: world.year,
     divisionYushoMap,
+    // W AA7 — lower-division playoff context.
+    playoffDivisions: divisionHadPlayoff,
+    divisionTopCandidates,
   });
   if (pressLines.length > 0) {
     builder.logEvent(
