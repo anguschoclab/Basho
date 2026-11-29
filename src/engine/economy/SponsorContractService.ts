@@ -47,7 +47,13 @@ export function renewSponsorContract(
   const pool = world.sponsorPool;
   if (!pool) return builder.build();
 
-  const sponsor = hints?.sponsor ?? pool.sponsors.get(sponsorId);
+  // The resolved pool wins over hints.sponsor: collectSponsorRenewals
+  // snapshots the sponsor from the BASE world, but callers run renewals
+  // through sequenceImpacts — a koenkai churn or an earlier renewal on the
+  // same sponsor would otherwise be resurrected/reverted by the stale
+  // snapshot (V21-02). The hint's relIndex is still used below as a lookup
+  // shortcut, validated against the resolved sponsor.
+  const sponsor = pool.sponsors.get(sponsorId) ?? hints?.sponsor;
   if (!sponsor) return builder.build();
 
   let relIdx: number;
