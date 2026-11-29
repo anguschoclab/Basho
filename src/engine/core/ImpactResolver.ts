@@ -6,6 +6,8 @@ import { getNextTimestamp } from "@/engine/core/StateImpact";
 import { error } from "@/engine/utils/Logger";
 import { dedupeIdList } from "@/engine/core/idIntegrity";
 import { clearQueryCaches } from "@/engine/core/queries";
+import { calculateTenureAchievements } from "@/engine/legacy/lineage";
+import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
 
 /**
  * V17-D04 — does this impact change anything a roster/bias memoization
@@ -628,7 +630,9 @@ export function resolveImpacts(world: WorldState, impacts: StateImpact[]): World
 
   for (const impact of impacts) {
     try {
+      const prev = result;
       result = _applyImpact(result, impact);
+      result = reconcileOyakataLineage(prev, result, impact);
       if (impactAffectsRosterQueries(impact)) clearQueryCaches();
       collectRemovedIds(impact, removedPersonIds);
 
@@ -681,6 +685,81 @@ export function resolveImpacts(world: WorldState, impacts: StateImpact[]): World
   result = sweepMyosekiRefsToRemovedOwners(result, removedPersonIds);
 
   return result;
+}
+
+/**
+ * Per-heya oyakata legacy ledger. `recordOyakataHandover` writes `lineage`
+ * in the same patch that swaps `oyakataId`, but the DynastyService paths
+ * (heir succession, trustee fallback, forced retirement) write the field
+ * directly — without this sweep nearly every transition leaves the tree
+ * empty (v10: 46/47 successions recorded nothing). Runs at the single
+ * chokepoint every writer flows through: a heya patch that changes
+ * `oyakataId` without carrying its own `lineage` write.
+ */
+function reconcileOyakataLineage(
+  prev: WorldState,
+  result: WorldState,
+  impact: StateImpact
+): WorldState {
+  const updates = impact.entities?.heyaUpdates;
+  if (!updates?.size) return result;
+
+  let patched: WorldState["heyas"] | undefined;
+  for (const [heyaId, update] of updates) {
+    if (!("oyakataId" in update) || "lineage" in update) continue;
+    const before = prev.heyas.get(heyaId);
+    const after = result.heyas.get(heyaId);
+    const nextId = after?.oyakataId;
+    if (!after || !nextId || before?.oyakataId === nextId) continue;
+
+    const lineage = [...(after.lineage ?? [])];
+    if (lineage.length === 0 && before?.oyakataId) {
+      // Saves/genesis worlds predating the ledger: the outgoing master was
+      // never recorded — backfill his tenure so the tree isn't truncated.
+      const outgoing = prev.oyakata?.get(before.oyakataId);
+      lineage.push({
+        oyakataId: before.oyakataId,
+        name: outgoing?.name ?? before.oyakataId,
+        generation: 1,
+        startYear: Math.max(
+          DEFAULT_START_YEAR,
+          result.year - Math.max(0, outgoing?.yearsInCharge ?? 0)
+        ),
+        achievements: {
+          titlesWon: 0,
+          rekishiProducedCount: 0,
+          sekitoriCount: 0,
+          specialAwards: [],
+        },
+        ...(outgoing?.isCaretaker ? { notes: "Trustee appointment" } : {}),
+      });
+    }
+    const lastIdx = lineage.length - 1;
+    if (lastIdx >= 0 && lineage[lastIdx].endYear === undefined) {
+      lineage[lastIdx] = {
+        ...lineage[lastIdx],
+        endYear: result.year,
+        achievements: calculateTenureAchievements(result, after),
+      };
+    }
+    const incoming = result.oyakata?.get(nextId);
+    lineage.push({
+      oyakataId: nextId,
+      name: incoming?.name ?? nextId,
+      generation: lineage.length + 1,
+      startYear: result.year,
+      achievements: {
+        titlesWon: 0,
+        rekishiProducedCount: 0,
+        sekitoriCount: 0,
+        specialAwards: [],
+      },
+      ...(incoming?.isCaretaker ? { notes: "Trustee appointment" } : {}),
+    });
+    if (!patched) patched = new Map(result.heyas);
+    patched.set(heyaId, { ...after, lineage });
+  }
+  return patched ? { ...result, heyas: patched } : result;
 }
 
 /**

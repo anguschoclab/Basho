@@ -70,6 +70,11 @@ export function phase06_yearly_boundary(world: WorldState): StateImpact {
   builder.merge(infraImpact);
 
   // 0.3 Phase 5: Legacy & World Circuit
+  // Oyakata aging must precede the succession gate: the mandatory-retirement
+  // check reads o.age, so running it against last year's value retires every
+  // master one year late (v10 audit: all 47 outgoing masters exited at 66).
+  ageOyakata(builder, world);
+
   // Succession checks for all stables
   builder.merge(DynastyService.tickSuccessionCheck(world));
 
@@ -115,9 +120,6 @@ export function phase06_yearly_boundary(world: WorldState): StateImpact {
 
   // 5. Rikishi Avatar Aging & Physical Aging + Records (fused — B2.1)
   ageRikishiAndUpdateRecords(builder, world);
-
-  // 6. Oyakata Avatar Aging & Tenure
-  ageOyakata(builder, world);
 
   // Phase 5 Depth: Training Philosophy Drift
   driftTrainingPhilosophies(builder, world);

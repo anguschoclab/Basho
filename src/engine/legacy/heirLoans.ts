@@ -1,0 +1,241 @@
+/**
+ * Inter-heya heir loans (JSA reality): when a viable stable approaches the
+ * mandatory-retirement cliff with no qualifying successor, a seasoned
+ * sekitori from a sister stable transfers in to inherit the chair — the
+ * real-world pattern of stables borrowing elders rather than folding or
+ * taking a caretaker.
+ *
+ * Runs as its own pipeline phase immediately BEFORE phase06_yearly_boundary:
+ * the phase's impact resolves into currentWorld before DynastyService's
+ * check executes, so the transferred heir reads as a roster member (and
+ * alumnus) to findEligibleSuccessors — a natural heir, not a trustee.
+ *
+ * Mirrors DynastyService.findEligibleSuccessors / closeIfHeirlessAndDying —
+ * that module is user-owned, so the predicates are replicated here rather
+ * than imported.
+ */
+import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
+import type { StateImpact } from "@/engine/core/StateImpact";
+import type { WorldState } from "@/engine/types/world";
+import type { Heya } from "@/engine/types/heya";
+import type { Rikishi } from "@/engine/types/rikishi";
+import type { Rank } from "@/engine/types/banzuke";
+import { RANK_HIERARCHY } from "@/engine/types/banzuke";
+import type { RetiredRikishiSummary } from "@/engine/types/history";
+import { getHeyaRoster, getRikishi } from "@/engine/core/queries";
+import { getHeyaRosterTarget } from "@/engine/generation/RecruitmentController";
+import { countsAsForeign } from "@/engine/utils/citizenshipUtils";
+import { isSekitoriDivision, isYokozunaOrOzekiRank } from "@/constants/engine/rankDisplay";
+import { INHERIT_MAKUUCHI_BASHO, INHERIT_SEKITORI_BASHO } from "@/constants/engine/economic";
+import {
+  SUCCESSION_CLOSURE_MAX_ROSTER,
+  SUCCESSION_CLOSURE_SANCTION_WEEKS,
+} from "@/constants/engine/succession";
+
+/** A borrowed heir is at the end of his own career — young sekitori don't
+ * leave their stable to wait for a chair. */
+const HEIR_LOAN_MIN_AGE = 30;
+/** Window where a loan lands in time: the boundary at which the master's
+ * post-increment age reaches 65 fires this very tick. */
+const HEIR_LOAN_TRIGGER_AGE = 64;
+
+function isSummary(entry: unknown): entry is RetiredRikishiSummary {
+  return (
+    !!entry && typeof entry === "object" && (entry as { isSummary?: unknown }).isSummary === true
+  );
+}
+
+function computeHighestRank(rikishi: Rikishi | RetiredRikishiSummary): Rank {
+  if (isSummary(rikishi)) return rikishi.peakRank;
+  let best: Rank = rikishi.rank;
+  let bestTier = RANK_HIERARCHY[best]?.tier ?? 99;
+  for (const snap of rikishi.careerHistory ?? []) {
+    const tier = RANK_HIERARCHY[snap.rank as Rank]?.tier ?? 99;
+    if (tier < bestTier) {
+      best = snap.rank;
+      bestTier = tier;
+    }
+  }
+  return best;
+}
+
+/** WS-6 inherit bar — mirrors DynastyService. */
+function meetsInheritBar(r: Rikishi): boolean {
+  let sekitoriBasho = 0;
+  let makuuchiBasho = 0;
+  for (const h of r.careerHistory ?? []) {
+    if (h.division === "makuuchi" || h.division === "juryo") sekitoriBasho++;
+    if (h.division === "makuuchi") makuuchiBasho++;
+  }
+  return makuuchiBasho >= INHERIT_MAKUUCHI_BASHO || sekitoriBasho >= INHERIT_SEKITORI_BASHO;
+}
+
+/** Mirror of DynastyService.findEligibleSuccessors (non-summary viable pool). */
+function hasQualifiedHeir(world: WorldState, heya: Heya): boolean {
+  let hasMakushitaFallback = false;
+  for (const rid of world.activeRikishiIds) {
+    const r = getRikishi(world, rid);
+    if (!r) continue;
+    const member = r.heyaId === heya.id;
+    const alumnus = r.heyaHistory?.some((h) => h.heyaId === heya.id) ?? false;
+    if (member && isSekitoriDivision(r.division) && meetsInheritBar(r)) return true;
+    if (!member && alumnus && meetsInheritBar(r)) return true;
+    if (member && r.division === "makushita" && (r.rankNumber ?? 99) <= 10) {
+      hasMakushitaFallback = true;
+    }
+  }
+  if (hasMakushitaFallback) return true;
+  for (const [, r] of world.historicalRikishi ?? new Map()) {
+    if (!isSummary(r) && isYokozunaOrOzekiRank(computeHighestRank(r))) return true;
+  }
+  return false;
+}
+
+/** Mirror of closeIfHeirlessAndDying's viability bar — a dying stable folds
+ * instead of receiving a borrowed heir. */
+function isViableForLoan(world: WorldState, heya: Heya): boolean {
+  if (heya.id === world.playerHeyaId) return false;
+  const persistentlySanctioned =
+    heya.welfareState?.complianceState === "sanctioned" &&
+    (heya.welfareState?.weeksInState ?? 0) >= SUCCESSION_CLOSURE_SANCTION_WEEKS;
+  if (persistentlySanctioned) return false;
+  const rosterSize = getHeyaRoster(world, heya.id).length;
+  const target = getHeyaRosterTarget(heya);
+  return rosterSize > Math.min(SUCCESSION_CLOSURE_MAX_ROSTER, target / 2);
+}
+
+interface DonorCandidate {
+  rikishi: Rikishi;
+  sameIchimon: boolean;
+  age: number;
+  sekitoriBasho: number;
+}
+
+/**
+ * A donating stable must not be left heirless itself: keep it when it has
+ * another qualifying heir or its master has years of runway left.
+ */
+function donorHeyaKeepsDepth(
+  world: WorldState,
+  donorHeya: Heya,
+  donorId: string,
+  pendingLoans: Set<string>
+): boolean {
+  const master = world.oyakata?.get(donorHeya.oyakataId || "");
+  if (master && (master.age ?? 0) < HEIR_LOAN_TRIGGER_AGE - 2) return true;
+  for (const rid of world.activeRikishiIds) {
+    if (rid === donorId || pendingLoans.has(rid)) continue;
+    const r = getRikishi(world, rid);
+    if (!r) continue;
+    const member = r.heyaId === donorHeya.id;
+    const alumnus = r.heyaHistory?.some((h) => h.heyaId === donorHeya.id) ?? false;
+    if (member && isSekitoriDivision(r.division) && meetsInheritBar(r)) return true;
+    if (!member && alumnus && meetsInheritBar(r)) return true;
+  }
+  return false;
+}
+
+function findDonor(
+  world: WorldState,
+  heya: Heya,
+  pendingLoans: Set<string>
+): DonorCandidate | undefined {
+  let best: DonorCandidate | undefined;
+  for (const rid of world.activeRikishiIds) {
+    const r = getRikishi(world, rid);
+    if (!r || r.heyaId === heya.id || r.heyaId === world.playerHeyaId) continue;
+    if (pendingLoans.has(r.id)) continue;
+    if (r.heyaHistory?.some((h) => h.heyaId === heya.id)) continue;
+    // Slot-consuming foreigners can't take an elder chair and would tie up
+    // the receiving stable's one foreign slot — domestic heirs only.
+    if (countsAsForeign(r, world.year)) continue;
+    if (!meetsInheritBar(r)) continue;
+    const age = r.age ?? world.year - (r.birthYear ?? world.year);
+    if (age < HEIR_LOAN_MIN_AGE) continue;
+    const donorHeya = r.heyaId ? world.heyas.get(r.heyaId) : undefined;
+    if (!donorHeya || !donorHeyaKeepsDepth(world, donorHeya, r.id, pendingLoans)) continue;
+    let sekitoriBasho = 0;
+    for (const h of r.careerHistory ?? []) {
+      if (h.division === "makuuchi" || h.division === "juryo") sekitoriBasho++;
+    }
+    const candidate: DonorCandidate = {
+      rikishi: r,
+      sameIchimon: !!heya.ichimon && donorHeya.ichimon === heya.ichimon,
+      age,
+      sekitoriBasho,
+    };
+    if (
+      !best ||
+      Number(candidate.sameIchimon) > Number(best.sameIchimon) ||
+      (candidate.sameIchimon === best.sameIchimon &&
+        (candidate.age > best.age ||
+          (candidate.age === best.age && candidate.sekitoriBasho > best.sekitoriBasho)))
+    ) {
+      best = candidate;
+    }
+  }
+  return best;
+}
+
+/**
+ * For each viable stable whose master hits the retirement gate at this
+ * boundary without a qualifying heir, loan in a seasoned sekitori heir.
+ */
+export function planHeirLoans(world: WorldState): StateImpact {
+  const builder = createImpactBuilder("planHeirLoans");
+  if (!world.oyakata || !world.heyas) return builder.build();
+
+  // Transfers write into this impact but resolve only after the phase ends —
+  // a rikishi already loaned this pass must be invisible to the next heya's
+  // donor search, and a donor stable must not lend its whole qualified depth.
+  const pendingLoans = new Set<string>();
+
+  for (const heya of world.heyas.values()) {
+    if (heya.id === world.playerHeyaId) continue;
+    const oyakata = world.oyakata.get(heya.oyakataId || "");
+    if (!oyakata || oyakata.retirementYear) continue;
+
+    const hitsAgeCliff = (oyakata.age ?? 0) >= HEIR_LOAN_TRIGGER_AGE;
+    const junExpired =
+      oyakata.elderStatus === "jun_toshiyori" &&
+      world.year >= (oyakata.elderExpiryYear ?? Number.POSITIVE_INFINITY);
+    if (!hitsAgeCliff && !junExpired) continue;
+
+    if (hasQualifiedHeir(world, heya) || !isViableForLoan(world, heya)) continue;
+    const donor = findDonor(world, heya, pendingLoans);
+    if (!donor) continue;
+
+    const heir = donor.rikishi;
+    const donorHeya = heir.heyaId ? world.heyas.get(heir.heyaId) : undefined;
+    if (!donorHeya) continue;
+    const history = [...(heir.heyaHistory ?? [])];
+    const last = history.length - 1;
+    if (last >= 0 && history[last].leaveWeek === undefined) {
+      history[last] = { ...history[last], leaveWeek: world.week };
+    }
+    history.push({ heyaId: heya.id, joinWeek: world.week });
+
+    builder.updateRikishi(heir.id, { heyaId: heya.id, heyaHistory: history });
+    builder.updateHeya(donorHeya.id, {
+      rikishiIds: (donorHeya.rikishiIds ?? []).filter((id) => id !== heir.id),
+    });
+    builder.updateHeya(heya.id, {
+      rikishiIds: [...(heya.rikishiIds ?? []), heir.id],
+    });
+    builder.logEvent(
+      "GOVERNANCE_RULING",
+      "narrative",
+      {
+        incident: "heir_loan",
+        heyaId: heya.id,
+        rikishiId: heir.id,
+        shikona: heir.shikona || heir.name,
+        reason: `${heir.shikona || heir.name} transfers from ${donorHeya.name} to ${heya.name} as designated heir — the stable's master reaches mandatory retirement with no successor.`,
+      },
+      { heyaId: heya.id, importance: "notable" }
+    );
+    pendingLoans.add(heir.id);
+  }
+
+  return builder.build();
+}

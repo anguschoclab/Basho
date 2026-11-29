@@ -83,6 +83,13 @@ export const DefaultRecruitmentStrategy: RecruitmentStrategy = {
       targetSize += RECRUITMENT_TRADITIONALIST_SIZE_BONUS;
 
     const currentSize = (heya.rikishiIds ?? []).length;
+
+    // Insolvency freezes intake: stipends and signing bonuses are cash
+    // costs, so a stable in the red stops recruiting until it settles —
+    // same posture as a welfare recruitment-freeze sanction. Skeleton
+    // rosters keep a rescue path so a dying stable isn't forced to fold.
+    if (heya.funds < 0 && currentSize >= 6) return { impact: builder.build(), count: 0 };
+
     const count = Math.max(0, targetSize - currentSize);
 
     return { impact: builder.build(), count };

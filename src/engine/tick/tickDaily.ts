@@ -195,6 +195,9 @@ export function advanceOneDay(world: WorldState, opts?: AdvanceOptions): WorldSt
       activePhases.push(phases.phase01_monthly_market);
     }
     if (effectiveYearBoundary) {
+      // Heir loans resolve a step early — the transferred heir must already
+      // be a roster member when phase06's succession check runs.
+      activePhases.push(phases.phase06_heir_loans);
       activePhases.push(phases.phase06_yearly_boundary);
     }
   }

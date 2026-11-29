@@ -231,6 +231,10 @@ function transferRosterAcrossMerger(
   // take their slots with them (they'd have exited regardless).
   update.rosterTarget = getHeyaRosterTarget(target) + transferredRikishiIds.length;
   if (incomingForeign > 0) {
+    // Absorbing a foreigner marks the receiver as a pipeline stable — the
+    // flag drives foreign-bid aggression and pursuit reservation, so losing
+    // it on every merger would strand the whole intake channel.
+    update.hadForeigner = true;
     const targetForeign = getHeyaRoster(world, target.id).filter((r) =>
       countsAsForeign(r, world.year)
     ).length;

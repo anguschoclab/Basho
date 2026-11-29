@@ -1287,6 +1287,20 @@ if (metrics) {
         : "")
   );
   console.log(`  Trustees: ${successions.filter((s) => s.kind === "trustee").map((s) => `${s.heyaName}@${s.year}`).join(", ") || "none"}`);
+
+  // Legacy-ledger coverage (matrix F2): every detected transition should have
+  // landed as a closed tenure + an open successor tenure on heya.lineage.
+  let tenureTotal = 0;
+  let emptyLedger = 0;
+  for (const h of currentWorld.heyas.values()) {
+    tenureTotal += h.lineage?.length ?? 0;
+    if (!h.lineage?.length) emptyLedger++;
+  }
+  console.log(
+    `  Legacy ledger: ${tenureTotal} tenures across ${currentWorld.heyas.size - emptyLedger} heyas` +
+      ` | ${emptyLedger} heyas with empty lineage${emptyLedger ? "  <-- LEDGER GAP" : ""}`
+  );
+
   console.log("\nTorikumi & personnel integrity:");
   console.log(
     `  Same-heya pairings (sampled basho): ${sameHeyaBouts}${sameHeyaBouts ? "  <-- HARD-RULE VIOLATION" : " (clean)"} | ` +

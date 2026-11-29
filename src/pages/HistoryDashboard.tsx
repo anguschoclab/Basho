@@ -192,6 +192,7 @@ interface LineageTenure {
   name: string;
   startYear: number;
   endYear?: number;
+  notes?: string;
   achievements?: {
     sekitoriCount?: number;
     titlesWon?: number;
@@ -252,7 +253,9 @@ const StablesTab = ({
           Stable Lineages
         </h2>
         <div className="space-y-6">
-          {heyas.map((heya: Heya) => (
+          {heyas
+            .filter((heya: Heya) => (heya.lineage?.length ?? 0) > 0)
+            .map((heya: Heya) => (
             <Card key={heya.id} className="paper border-l-4 border-l-primary">
               <CardHeader>
                 <CardTitle className="font-display text-xl">{heya.nameJa || heya.name}</CardTitle>
@@ -267,6 +270,7 @@ const StablesTab = ({
                       <div className="absolute -left-2 top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-primary" />
                       <div className="text-muted-foreground text-[10px] uppercase tracking-wider font-mono mb-1">
                         Generation {tenure.generation}
+                        {tenure.notes ? ` · ${tenure.notes}` : ""}
                       </div>
                       <div className="text-lg font-display font-semibold mb-1">{tenure.name}</div>
                       <div className="text-sm text-muted-foreground font-mono mb-3">

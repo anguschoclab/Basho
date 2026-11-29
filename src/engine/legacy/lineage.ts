@@ -191,8 +191,10 @@ export function recordOyakataHandover(
 
 /**
  * Calculates tenure achievements for the currently retiring Oyakata.
+ * Also called by ImpactResolver's lineage reconciliation for handovers the
+ * caller didn't record itself (DynastyService writes oyakataId directly).
  */
-function calculateTenureAchievements(world: WorldState, heya: Heya): OyakataAchievements {
+export function calculateTenureAchievements(world: WorldState, heya: Heya): OyakataAchievements {
   const rikishiIds = heya.rikishiIds || [];
   let sekitoriCount = 0;
   let winners = 0;

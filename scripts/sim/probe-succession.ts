@@ -111,3 +111,21 @@ console.log(`\nTransitions:`);
 for (const t of transitions) {
   console.log(`  ${t.year} ${t.heyaName.padEnd(20)} ${t.outName} (age ${t.outAge}) -> ${t.kind} [${t.inId.slice(0, 24)}]`);
 }
+
+// ── Legacy-ledger coverage: every transition should land on heya.lineage ──
+let tenureTotal = 0;
+let emptyLedger = 0;
+let openTenures = 0;
+for (const h of currentWorld.heyas.values()) {
+  const l = h.lineage ?? [];
+  tenureTotal += l.length;
+  if (!l.length) emptyLedger++;
+  openTenures += l.filter((t) => t.endYear === undefined).length;
+}
+console.log(`\nLegacy ledger: ${tenureTotal} tenures | ${emptyLedger} heyas with empty lineage | ${openTenures} open tenures`);
+for (const h of currentWorld.heyas.values()) {
+  const l = h.lineage ?? [];
+  if (l.length > 1) {
+    console.log(`  ${h.name.padEnd(20)} ${l.map((t) => `${t.name}(${t.startYear}-${t.endYear ?? "…"}${t.notes ? `:${t.notes}` : ""})`).join(" -> ")}`);
+  }
+}

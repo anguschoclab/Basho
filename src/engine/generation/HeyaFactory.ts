@@ -15,6 +15,7 @@ import { generateAvatarIdentity } from "@/engine/generation/avatarGenerator";
 import { HEYA_SIGNATURE_PREFIXES, extractPrefixFromShikona } from "@/engine/shikona/heyaPrefixes";
 import { WorldState } from "@/engine/types/world";
 import { FOUNDING_SEED_FUNDS, HEYA_COUNT_CAP } from "@/constants/engine/economic";
+import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
 import {
   OYAKATA_BASE_AGE,
   OYAKATA_AGE_RANGE,
@@ -130,7 +131,23 @@ export function createHeyaWithOyakata(args: {
       seededPick(rng, ["Dewanoumi", "Nishonoseki", "Takasago", "Tokitsukaze", "Isegahama"]),
     politicalCapital: HEYA_POLITICAL_CAPITAL_DEFAULT,
     location: "Tokyo",
-    lineage: [],
+    // The genesis master opens tenure 1 — the legacy tree tracks every
+    // holder of the chair from world creation forward.
+    lineage: [
+      {
+        oyakataId,
+        name: oyakata.name,
+        generation: 1,
+        startYear: DEFAULT_START_YEAR,
+        achievements: {
+          titlesWon: 0,
+          rekishiProducedCount: 0,
+          sekitoriCount: 0,
+          specialAwards: [],
+        },
+        notes: "Founding master",
+      },
+    ],
     historicalYusho: 0,
   };
 
@@ -158,6 +175,25 @@ export function foundStable(
   const parent = opts?.parentHeyaId ? world.heyas.get(opts.parentHeyaId) : undefined;
   if (parent?.ichimon) heya.ichimon = parent.ichimon;
   if (opts?.parentHeyaId) heya.branchedFromHeyaId = opts.parentHeyaId;
+  // A branch inherits the parent's foreign-pipeline flag — the founding
+  // master brings the relationships that made the parent a pipeline stable.
+  if (parent?.hadForeigner) heya.hadForeigner = true;
+  // The founder opens tenure 1 on the new stable's ledger.
+  heya.lineage = [
+    {
+      oyakataId,
+      name: world.oyakata.get(oyakataId)?.name ?? oyakataId,
+      generation: 1,
+      startYear: world.year,
+      achievements: {
+        titlesWon: 0,
+        rekishiProducedCount: 0,
+        sekitoriCount: 0,
+        specialAwards: [],
+      },
+      notes: "Founding master",
+    },
+  ];
   return { heya };
 }
 
