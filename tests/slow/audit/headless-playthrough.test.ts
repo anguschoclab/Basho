@@ -62,6 +62,14 @@ function buildPlaythroughWorld(): WorldState {
   const r6 = mockRikishi("r6", { heyaId: "h2", rank: "maegashira", fatigue: 70 });
   const r7 = mockRikishi("r7", { heyaId: "h3", rank: "ozeki", careerWins: 90, fatigue: 30 });
   const r8 = mockRikishi("r8", { heyaId: "h3", rank: "maegashira", fatigue: 65 });
+  // Deterministic injury-category coverage: r9 starts injured, so the first
+  // weekly health tick emits a "recovery" event — independent of roll luck.
+  const r9 = mockRikishi("r9", {
+    heyaId: "h3",
+    rank: "maegashira",
+    injured: true,
+    injuryWeeksRemaining: 1,
+  });
 
   const h1 = makeMockHeya("h1", {
     rikishiIds: ["r1", "r2", "r3"],
@@ -88,7 +96,7 @@ function buildPlaythroughWorld(): WorldState {
     } as any,
   });
   const h3 = makeMockHeya("h3", {
-    rikishiIds: ["r7", "r8"],
+    rikishiIds: ["r7", "r8", "r9"],
     oyakataId: "oy3",
     funds: 12_000_000,
     scandalScore: 0,
@@ -143,6 +151,7 @@ function buildPlaythroughWorld(): WorldState {
     ["r6", r6],
     ["r7", r7],
     ["r8", r8],
+    ["r9", r9],
   ]);
   const heyas = new Map([
     ["h1", h1],
