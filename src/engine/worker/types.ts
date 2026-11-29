@@ -200,7 +200,13 @@ export type EngineCommand =
 /** Worker -> UI Events */
 export type WorkerEvent =
   | { type: "READY"; worldExists: boolean }
-  | { type: "TICK_COMPLETED"; digest: UIDigest; digestRevision?: number }
+  | {
+      type: "TICK_COMPLETED";
+      /** Absent when the tick completed against a null world — there is no
+       *  digest to emit, and the store must keep its last one. */
+      digest?: UIDigest;
+      digestRevision?: number;
+    }
   | { type: "DIGEST_UPDATED"; digest: UIDigest; digestRevision?: number }
   | {
       type: "WORLD_UPDATED";

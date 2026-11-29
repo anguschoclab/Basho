@@ -117,10 +117,16 @@ function initWorker(get: StoreGet, set: StoreSet) {
 
     switch (data.type) {
       case "READY":
+        // A world-less worker can never complete a tick — if a pending tick
+        // was armed before READY landed (or the world failed to load), clear
+        // it now rather than soft-locking (V21-03). A real world still lets
+        // the tick's own completion do the clearing.
+        if (!data.worldExists) set({ pendingTick: false });
         break;
       case "TICK_COMPLETED":
         set({
-          digest: data.digest,
+          // Null-world completions carry no digest — keep the last good one.
+          digest: data.digest ?? get().digest,
           digestRevision: data.digestRevision ?? get().digestRevision + 1,
           isSimulating: false,
           simPaused: false,

@@ -55,7 +55,15 @@ self.onmessage = async (event: MessageEvent<EngineCommand>) => {
       try {
         await handler(command);
       } finally {
-        if (PENDING_TICK_COMMANDS.has(command.type)) rt.tickDepth--;
+        if (PENDING_TICK_COMMANDS.has(command.type)) {
+          rt.tickDepth--;
+          // A tick command against a null world produces no events — the
+          // handlers all no-op — but the main thread armed pendingTick when
+          // the command was sent and only a worker event clears it. Post a
+          // digest-less completion so the store unlatches instead of
+          // soft-locking the session (V21-03).
+          if (!rt.world) self.postMessage({ type: "TICK_COMPLETED" });
+        }
       }
     } else {
       warn(`Unknown command: ${command.type}`, "Worker");
