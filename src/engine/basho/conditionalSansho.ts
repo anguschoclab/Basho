@@ -4,6 +4,7 @@ import type { Rikishi } from "@/engine/types/rikishi";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { determineSpecialPrizes } from "@/engine/banzuke/specialPrizes";
+import { calculateDivisionStandings } from "@/engine/lifecycle/PlayoffResolver";
 import { isYokozunaOrOzekiRank } from "@/constants/engine/rankDisplay";
 import { rngForWorld } from "@/engine/core/rng";
 
@@ -32,13 +33,20 @@ export function announceConditionalSansho(world: WorldState, basho: BashoState):
   const todayPending = basho.matches.filter((m) => m.day === 15 && !m.result);
   if (todayPending.length === 0) return builder.build();
 
-  // Provisional leader — the committee deliberates against today's table.
-  let yushoId = "";
-  let bestWins = -1;
-  for (const [id, rec] of basho.standings ?? []) {
-    if (rec.wins > bestWins) {
-      bestWins = rec.wins;
-      yushoId = id;
+  // Provisional leader — the committee deliberates against today's MAKUUCHI
+  // table. A flat cross-division scan lets a lower-division zensho outrank
+  // the makuuchi leader, and then the shukun-sho "beat the yusho winner"
+  // check tests an id no makuuchi candidate ever fought (V21-01). Fall back
+  // to the merged table only when the world has no makuuchi roster at all.
+  const makuuchiStandings = calculateDivisionStandings(basho, world, "makuuchi");
+  let yushoId = makuuchiStandings.topCandidates[0] ?? "";
+  if (!yushoId) {
+    let bestWins = -1;
+    for (const [id, rec] of basho.standings ?? []) {
+      if (rec.wins > bestWins) {
+        bestWins = rec.wins;
+        yushoId = id;
+      }
     }
   }
 
