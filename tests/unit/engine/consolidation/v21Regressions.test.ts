@@ -82,7 +82,7 @@ function mkResult(boutId: string, winner: string, loser: string): BoutResult {
     tachiaiWinner: "east",
     duration: 20,
     upset: false,
-  } as BoutResult;
+  } as unknown as BoutResult;
 }
 
 function win(day: number, winner: string, loser: string, n: number): MatchSchedule {

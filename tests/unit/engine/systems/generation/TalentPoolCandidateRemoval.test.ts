@@ -35,6 +35,7 @@ function makeCandidate(id: string, birthYear: number): TalentCandidate {
     },
     availabilityState: "available",
     competingSuitors: [],
+    poolType: "high_school",
     archetype: "oshi",
     style: "oshi",
     heightPotentialCm: 180,

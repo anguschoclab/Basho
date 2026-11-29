@@ -81,7 +81,42 @@ function migrateWorldState(world: WorldState): WorldState {
     }
   }
 
-  return rikishiChanged ? { ...world, rikishi: nextRikishi } : world;
+  // V21-07: saves written while TalentCandidate.poolType was missing have
+  // candidates with no pipeline tag — the maintenance eligibility shift
+  // (university +2y / foreign +3y) reads undefined and never fires. Pool
+  // membership is the source of truth; backfill from it. Both the legacy
+  // `talentPool` and current `candidatePool` containers are serialized and
+  // can hold candidates.
+  let poolChanged = false;
+  const backfilled = { talentPool: world.talentPool, candidatePool: world.candidatePool };
+  for (const key of ["talentPool", "candidatePool"] as const) {
+    const pool = backfilled[key];
+    if (!pool?.candidates || !pool.pools) continue;
+    let candidates: typeof pool.candidates | null = null;
+    for (const [pt, poolState] of Object.entries(pool.pools)) {
+      for (const id of [
+        ...(poolState.candidatesVisible ?? []),
+        ...(poolState.candidatesHidden ?? []),
+      ]) {
+        const c = (candidates ?? pool.candidates)[id];
+        if (c && !c.poolType) {
+          candidates ??= { ...pool.candidates };
+          candidates[id] = { ...c, poolType: pt as typeof c.poolType };
+          poolChanged = true;
+        }
+      }
+    }
+    if (candidates) backfilled[key] = { ...pool, candidates };
+  }
+
+  if (!rikishiChanged && !poolChanged) return world;
+  return {
+    ...world,
+    ...(rikishiChanged ? { rikishi: nextRikishi } : {}),
+    ...(poolChanged
+      ? { talentPool: backfilled.talentPool, candidatePool: backfilled.candidatePool }
+      : {}),
+  };
 }
 
 export function lifecycleCommands(rt: WorkerRuntime): CommandHandlerMap {

@@ -73,6 +73,11 @@ export interface TalentCandidate {
   candidateId: Id;
   /** Person identifier. */
   personId: Id;
+  /** Pipeline that produced this candidate — drives the eligibility
+   *  band-shift in pool maintenance (tsukedashi/university +2y, foreign
+   *  +3y). Missing on saves written before the field was restored;
+   *  migrateWorldState backfills it from pool membership. */
+  poolType: TalentPoolType;
   /** Full name of the candidate. */
   name: string;
   /** Birth year. */

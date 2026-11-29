@@ -16,7 +16,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { useGameStore } from "@/state/stores/gameStore";
 import type { WorkerEvent } from "@/engine/worker/types";
-import type { UIDigest } from "@/engine/types/ui";
+import type { UIDigest } from "@/engine/worker/digestProjections";
 
 interface FakeWorker {
   postMessage: ReturnType<typeof vi.fn>;

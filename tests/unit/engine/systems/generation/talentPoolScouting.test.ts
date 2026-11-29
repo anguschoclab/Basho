@@ -31,6 +31,7 @@ function makeCandidate(id: string, overrides: Partial<TalentCandidate> = {}): Ta
     },
     availabilityState: "available",
     competingSuitors: [],
+    poolType: "high_school",
     archetype: "oshi",
     style: "oshi",
     heightPotentialCm: 180,
@@ -120,8 +121,8 @@ describe("listVisibleCandidates", () => {
   });
 
   it("filters foreign candidates by regional presence >= 40", () => {
-    const c1 = makeCandidate("c1", { originRegion: "Mongolia" });
-    const c2 = makeCandidate("c2", { originRegion: "Georgia" });
+    const c1 = makeCandidate("c1", { originRegion: "Mongolia", poolType: "foreign" });
+    const c2 = makeCandidate("c2", { originRegion: "Georgia", poolType: "foreign" });
     const heya = makeMockHeya("h1", {
       regionalPresence: { Mongolia: 10, Georgia: 85 } as any,
     });
@@ -140,8 +141,8 @@ describe("listVisibleCandidates", () => {
   });
 
   it("returns all foreign candidates when no player heya", () => {
-    const c1 = makeCandidate("c1", { originRegion: "Mongolia" });
-    const c2 = makeCandidate("c2", { originRegion: "Georgia" });
+    const c1 = makeCandidate("c1", { originRegion: "Mongolia", poolType: "foreign" });
+    const c2 = makeCandidate("c2", { originRegion: "Georgia", poolType: "foreign" });
     const world = makeMockWorld({
       talentPool: makeTalentPool(
         { c1, c2 },

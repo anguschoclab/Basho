@@ -78,7 +78,7 @@ export interface CandidateDigestEntry extends TalentCandidate {
   /** Resolved avatar for the prospect portrait. */
   avatar?: AvatarRenderData;
   /** UI-enriched properties for recruitment display */
-  poolType?: TalentPoolType;
+  poolType: TalentPoolType;
   age?: number;
   ageDescriptor?: string;
   height?: number;

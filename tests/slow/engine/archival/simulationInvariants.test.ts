@@ -96,6 +96,7 @@ describe("simulation history-storage invariants (Plan Step 3.4)", () => {
       simWorld.talentPool.candidates[AGED_ID] = {
         candidateId: AGED_ID,
         personId: AGED_PERSON,
+        poolType: "high_school",
         name: "Overaged Prospect",
         birthYear: world.year - 25,
         originRegion: "Japan",

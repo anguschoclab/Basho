@@ -245,6 +245,10 @@ export function generateCandidate(args: {
     personId,
     name,
     nationality,
+    // Persisted so pool maintenance can shift the eligibility window by
+    // pipeline (university +2y / foreign +3y) — dropped by the domains
+    // refactor and silently read as undefined there until V21-07.
+    poolType,
     // Foreign recruits debut at 18–22 (harsh selection funnel); domestic
     // candidates keep the standard teen band. Candidates generate at
     // *signing* age (17-20, skewed young) — a debut-aged candidate would
