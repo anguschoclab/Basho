@@ -293,9 +293,13 @@ describe("HistoryDashboard — Stables tab", () => {
   });
 
   it("renders heya nameJa when available", () => {
+    // The Stables section lists only heyas WITH ledger entries — a tenure is
+    // required for the card to render (lineage-coverage commit).
     mockUseGame(
       makeWorld({
-        heyas: new Map([["h1", makeHeya("h1", "Kokonoe", "九重部屋")]]),
+        heyas: new Map([
+          ["h1", makeHeya("h1", "Kokonoe", "九重部屋", [makeTenure(1, "Kokonoe", 1967)])],
+        ]),
       })
     );
     vi.mocked(selectRetiredRikishi).mockReturnValue([]);
@@ -305,11 +309,19 @@ describe("HistoryDashboard — Stables tab", () => {
   });
 
   it("falls back to heya.name when nameJa is absent", () => {
-    mockUseGame(makeWorld({ heyas: new Map([["h1", makeHeya("h1", "Kokonoe")]]) }));
+    mockUseGame(
+      makeWorld({
+        heyas: new Map([
+          ["h1", makeHeya("h1", "Kokonoe", undefined, [makeTenure(1, "Kokonoe", 1967)])],
+        ]),
+      })
+    );
     vi.mocked(selectRetiredRikishi).mockReturnValue([]);
     render(<HistoryDashboard />);
     fireEvent.click(screen.getByRole("tab", { name: "Stables" }));
-    expect(screen.getByText("Kokonoe")).toBeTruthy();
+    // The tenure inside the card carries the same label — assert at least
+    // one render rather than getByText uniqueness.
+    expect(screen.getAllByText("Kokonoe").length).toBeGreaterThanOrEqual(1);
   });
 
   it("renders lineage tenure cards with generation, name, and year range", () => {
@@ -375,11 +387,14 @@ describe("HistoryDashboard — Stables tab", () => {
   });
 
   it("renders empty heya with no lineage gracefully", () => {
+    // Lineage-less heyas are filtered OUT of the Stable Lineages section —
+    // graceful = the section renders without a card and without crashing.
     mockUseGame(makeWorld({ heyas: new Map([["h1", makeHeya("h1", "Empty")]]) }));
     vi.mocked(selectRetiredRikishi).mockReturnValue([]);
     render(<HistoryDashboard />);
     fireEvent.click(screen.getByRole("tab", { name: "Stables" }));
-    expect(screen.getByText("Empty")).toBeTruthy();
+    expect(screen.getByText("Stable Lineages")).toBeTruthy();
+    expect(screen.queryByText("Empty")).toBeNull();
     expect(screen.queryByText(/Generation/)).toBeNull();
   });
 

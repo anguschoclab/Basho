@@ -39,8 +39,11 @@ vi.mock("@/components/bookmark/BookmarkButton", () => ({
   BookmarkButton: () => null,
 }));
 
-const avatarSvgs = (c: HTMLElement | Document) =>
-  c.querySelectorAll('svg[shape-rendering="crispEdges"]');
+// SumoAvatar marks either render medium with data-avatar — polished PNG
+// (the compositional default since the polish-pipeline commit) or the
+// procedural SVG. Counting svg[shape-rendering] alone went blind to the
+// polished path and is why this gate read 0 on ~99% of generated rosters.
+const avatarSvgs = (c: HTMLElement | Document) => c.querySelectorAll("[data-avatar]");
 
 function rikishi(id: string, over: Partial<Rikishi> = {}): Rikishi {
   return {
