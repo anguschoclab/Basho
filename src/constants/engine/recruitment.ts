@@ -66,6 +66,11 @@ export const FOREIGN_SLOT_BELIEVER_QUIRK_BONUS = 0.35;
  *  durability). Multiplies the aggression score for open-slot pursuit. */
 export const FOREIGN_PIPELINE_BONUS_MULT = 1.25;
 export const DUAL_CITIZEN_BID_PREFERENCE = 0.25; // dual citizens are exempt — always attractive
+/** Real scouting prefers youth at equal ability — a 16-year-old posting the
+ *  same amateur results is the better prospect. Bounded multipliers keep the
+ *  debut-age median honest without letting raw children outbid proven men. */
+export const NPC_BID_YOUTH_BONUS_U17 = 0.15;
+export const NPC_BID_YOUTH_BONUS_U18 = 0.05;
 export const BASE_SCOUT_COST = 50000;
 export const REVEAL_COST = 100000;
 

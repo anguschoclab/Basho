@@ -21,6 +21,8 @@ import { foreignSlotBidAggression, foreignSlotOccupied } from "@/engine/npc/Fore
 import { getForeignCountsByHeya } from "@/engine/generation/talentPoolReads";
 import {
   DUAL_CITIZEN_BID_PREFERENCE,
+  NPC_BID_YOUTH_BONUS_U17,
+  NPC_BID_YOUTH_BONUS_U18,
   FOREIGN_PIPELINE_BONUS_MULT,
 } from "@/constants/engine/recruitment";
 
@@ -394,6 +396,11 @@ function computeNpcBid(
   } else if (candidate.dualCitizen) {
     bidAmount = Math.round(bidAmount * (1 + DUAL_CITIZEN_BID_PREFERENCE));
   }
+  // Youth preference (real scouting): at equal bid strength the younger
+  // recruit wins — a 16yo at the same amateur level is the better prospect.
+  const recruitAge = world.year - candidate.birthYear;
+  if (recruitAge <= 17) bidAmount = Math.round(bidAmount * (1 + NPC_BID_YOUTH_BONUS_U17));
+  else if (recruitAge <= 18) bidAmount = Math.round(bidAmount * (1 + NPC_BID_YOUTH_BONUS_U18));
   if (bidPolicy && bidPolicy.maxBid > 0 && !ctx.systemBackfill) {
     bidAmount = Math.min(bidAmount, bidPolicy.maxBid);
   }
