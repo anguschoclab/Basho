@@ -76,16 +76,37 @@ Legend: ✅ measured today · 🆕 instrumented 2026-11-29 · ⬜ not yet measur
 | Academy staff hiring + budget + weekly dev (`7e6ca7b0`) | Prospect production over/under-flows the pool over 25y; academy grads bypass normal intake gates; staff churn dead-ends | ⬜ academy-graduates-per-year count; pool-source mix |
 | Foreign academy buildings (e.g. Mongolia) | Foreign academies mint rikishi outside the slot rules or the origin table | ⬜ foreign intake by source (academy vs pool) |
 
-## F. Governance & succession
+## F. Governance, succession & heya lifecycle
 
 | System | Failure modes | Measure |
 | --- | --- | --- |
-| Kabu market (105-cap, jun/ichidai, sanyo advisory) | Kabu saturation → 100% blocks succession → oyakata shortage; sanyo seats never vacate | ✅ myosekiSaturation line; jun/ichidai mix |
-| Clan-quota elections + chairman | Board never turns over (v6: 12/25y ≈ biennial ✓); chairman archetype skews banzuke | ✅ election count; clan seat distribution |
+| Kabu market (105-cap, jun/ichidai, sanyo advisory) | Kabu saturation → 100% blocks succession → oyakata shortage; sanyo seats never vacate | ✅ myosekiSaturation line (v8: **100% saturated** — watch whether jun_toshiyori churn keeps elder life moving); jun/ichidai mix |
+| Clan-quota elections + chairman | Board never turns over (v6/v8: 12/25y ≈ biennial ✓); chairman archetype skews banzuke | ✅ election count; clan seat distribution |
 | Custody/azukari mergers | Custody orphans (fixed once via resolve-first); suspended heyas never resolve | ✅ custody count + orphans |
 | Ichimon defection | Never fires or mass-defection cascades | 🆕 event histogram |
 | Rikishi-kai council | Council business zero-fires | event histogram |
 | Merger cascade | Same-pass chains (fixed); watch residual orphans | ✅ orphan counter |
+
+### F2. Master succession (65-rule)
+
+| System | Failure modes | Measure |
+| --- | --- | --- |
+| Forced succession at 65 (`tickSuccessionCheck`) | Masters surviving past 65 (was V16-B33 class bug — oyakata lived forever); readiness events fire but no transition | 🆕 `probe-succession.ts` — outgoing-age histogram must cluster AT 65 with **zero over-65** |
+| Heir promotion (`findEligibleSuccessors`→`triggerSuccession`) | Summarized heirs skipped → no full candidate → falls to trustee; heir rate collapses under retiree pruning | 🆕 probe: heir vs trustee split |
+| Trustee fallback (`oyakata_trustee_*`) | Zombie heyas accumulate — a generated trustee has no career, no kabu cost, no persona drift; high trustee share = broken elder pipeline | 🆕 probe: trustee share of transitions (should be low single digits) |
+| Jun-toshiyori expiry | Temporary elders never step down (elderExpiryYear ignored) → kabu-blocked veterans hold chairs forever | 🆕 probe: under-65 transitions with jun expiry |
+| Board-mandated ouster (underperformance) | Fires too often (churn) or never; check vs successionRisk fractions | 🆕 probe: non-age transitions |
+
+### F3. Founding, closing & merging
+
+| System | Failure modes | Measure |
+| --- | --- | --- |
+| Branch founding gate (`evaluateFoundingEligibility`) | Elite-bar collapse (no sekitori-retirees qualify); headroom closure at soft target looks like a dead pipeline but is **by design** (v8: felig→0 at 46 heyas) | ✅ fcand/felig lines + founder funnel (v8: 52 bar → 32 eligible → 13 foundings) |
+| Founding RNG (`effectiveChance` ~6%) | Founding floods or starves vs HEYA_SOFT_TARGET; JSA-backed waiver spam below floor | ✅ founded count; heya drift 45→45 (v8 ✓) |
+| Branch deshi-follow | Branches launch with empty rosters or drain parents dry (v8: med roster 6 [4,6] — plausible) | ✅ branch roster med; died ≤3y count |
+| Closure paths (succession_no_heir / financial_insolvency / disciplinary) | One reason dominates (v8: 11 succession / 1 financial / 0 disciplinary — heir supply is THE closure driver); closures outpace foundings → league shrinks | ✅ closureReasons histogram |
+| Merger absorption | grandfatheredForeignCount drift beyond limit; veteran retire-instead-of-transfer rule (30+, unsalaried) drains absorbed rosters silently | ✅ gf+ counter; post-merger roster diff |
+| Net league size | Closed+merged > founded+jSA-underwritten → heya count bleeds below floor | ✅ heyaCount trend + HEYA_COUNT_FLOOR trips |
 
 ## G. Bout physics (week-level, but drift matters)
 
