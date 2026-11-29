@@ -184,3 +184,19 @@ Every §1/§2 row is implemented and pinned. Per-workstream commits:
 - ES2024 modernization debt (`toSorted`/`toSpliced`/`Object.groupBy`/`structuredClone`) — adopt-as-you-touch policy
 - `typescript` 6→7 lib bump — deliberately skipped (typescript-eslint 8.x compat; TS7 already powers type-check via `@typescript/native`)
 | V21-13 | P3 | **headless-playthrough `injury` category is seed-fragile** — the 8-rikishi mock world produces ~2-5 expected injury events/yr (advanceDaysFast skips daily micro-phases; injuries only roll on weekly gates + bout days). Commit `21fc8b30b` (pre-session, candidate age skew) changed mid-sim recruit ids → their salt space redrew → 0 hits. Per-salt RNG streams are independent (`rngFromSeed(seed, system, salt)`), so no production regression — the assertion was luck-dependent. | fixture now includes an injured rikishi (`r9`, weeks=1) → guaranteed `recovery` injury-category event on the first weekly tick |
+
+### Verification appendix — 25-yr diagnostic (post-sweep, seed `sim-25yr-diagnostic-v1`)
+
+All 25 years clean. Standing-watch outcomes:
+
+- **O8 yokozuna drought — satisfied.** Y=0 for exactly 1 year (2044); vacancy
+  relief fired → Y=2 by 2045 (7 rikishi ever held the rank). The deep-drought
+  fix works; no recurring drought observed.
+- **D3 insolvency — trajectory downward.** Transient 26-27/45 WARN (2027-28,
+  initial-world settle) → ~14 closures by 2030 → chronic core **2-3/46 by
+  2046+** — better than the documented ~7-10/36 band. The grant bump + regime
+  is working; the remaining WARN is a small hard core, not a growing deficit.
+- Sanity: rikishi ~515-545, retirement 27.0yr, mak=42, F-occ 72-75%, stat
+  avgs 44-49 (no inflation), 85 distinct kimarite, succession closures
+  (~10/yr heir-gaps) dominate insolvency (~5-6/yr). Mild yorikiri drift
+  24.5→29.9% — pre-existing trend, not this sweep's edits.
