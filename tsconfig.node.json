@@ -9,6 +9,7 @@
     /* Bundler mode */
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
+    "jsx": "react-jsx",
     "isolatedModules": true,
     "moduleDetection": "force",
     "noEmit": true,
@@ -32,6 +33,7 @@
     "vite.config.ts",
     "src/app/vite-env.d.ts",
     "scripts/**/*.ts",
+    "scripts/**/*.tsx",
     // S9-7: type-check the toolchain configs too — they were silently
     // excluded, so a broken vitest/playwright/electron config compiled clean.
     "*.config.ts",

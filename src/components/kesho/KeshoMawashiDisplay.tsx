@@ -5,6 +5,7 @@
  */
 
 import type { KeshoMawashi } from "@/engine/types/keshoMawashi";
+import { resolvePolishedKesho } from "@/components/kesho/polishedKeshoCatalog";
 import { cn } from "@/lib/utils";
 import { renderBasePattern } from "@/components/kesho/keshoPatterns";
 import { renderSymbol, renderSecondarySymbol } from "@/components/kesho/keshoSymbols";
@@ -33,18 +34,38 @@ interface KeshoMawashiDisplayProps {
   mawashi: KeshoMawashi;
   size?: "sm" | "md" | "lg" | "card";
   className?: string;
+  /** Prefer a pre-rendered polished PNG when the design signature is
+   *  cataloged (see polishedKeshoCatalog); falls back to the SVG.
+   *  Defaults to true — pass polished={false} to force the SVG. */
+  polished?: boolean;
 }
 
 /**
  * Display a kesho-mawashi as an SVG visualization
  */
-export function KeshoMawashiDisplay({ mawashi, size = "md", className }: KeshoMawashiDisplayProps) {
+export function KeshoMawashiDisplay({
+  mawashi,
+  size = "md",
+  className,
+  polished = true,
+}: KeshoMawashiDisplayProps) {
   const sizeClasses = {
     sm: "w-16 h-20",
     md: "w-24 h-32",
     lg: "w-32 h-44",
     card: "w-full h-48",
   };
+
+  const polishedUrl = polished ? resolvePolishedKesho(mawashi) : undefined;
+  if (polishedUrl) {
+    return (
+      <img
+        src={polishedUrl}
+        alt={`Kesho-mawashi: ${mawashi.description || "Ceremonial apron"}`}
+        className={cn("rounded drop-shadow-md object-cover", sizeClasses[size], className)}
+      />
+    );
+  }
 
   return (
     <div className={cn("relative", sizeClasses[size], className)}>

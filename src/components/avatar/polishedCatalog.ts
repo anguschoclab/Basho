@@ -99,6 +99,9 @@ const REQUIRED_STAGE_FIELDS = [
   "glasses",
   "bandage",
   "tsuna",
+  "expression",
+  "attireOverride",
+  "fullness",
 ] as const;
 
 /**

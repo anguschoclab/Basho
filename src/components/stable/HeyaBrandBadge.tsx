@@ -8,17 +8,27 @@
 import type { HeyaBrandIdentity } from "@/engine/types/keshoMawashi";
 import { cn } from "@/lib/utils";
 import { renderCrestMotif } from "@/components/stable/crestMotifs";
+import { resolvePolishedCrest } from "@/components/stable/polishedCrestCatalog";
 
 interface HeyaBrandBadgeProps {
   brand: HeyaBrandIdentity;
   size?: "xs" | "sm" | "md" | "lg";
   className?: string;
+  /** Prefer a pre-rendered polished crest when the brand signature is
+   *  cataloged (see polishedCrestCatalog); falls back to the SVG badge.
+   *  Defaults to true — pass polished={false} to force procedural. */
+  polished?: boolean;
 }
 
 /**
  * Display a heya's brand identity as a circular crest badge
  */
-export function HeyaBrandBadge({ brand, size = "md", className }: HeyaBrandBadgeProps) {
+export function HeyaBrandBadge({
+  brand,
+  size = "md",
+  className,
+  polished = true,
+}: HeyaBrandBadgeProps) {
   const sizeClasses = {
     xs: "w-6 h-6",
     sm: "w-8 h-8",
@@ -72,6 +82,19 @@ export function HeyaBrandBadge({ brand, size = "md", className }: HeyaBrandBadge
 
   const clipPath = getClipPath(brand.crestStyle);
   const needsClipPath = clipPath !== "none";
+
+  const polishedUrl = polished ? resolvePolishedCrest(brand) : undefined;
+  if (polishedUrl) {
+    return (
+      <img
+        src={polishedUrl}
+        alt={`Heya Brand - Tradition: ${Math.round(brand.traditionLevel * 100)}%`}
+        title={`Heya Brand - Tradition: ${Math.round(brand.traditionLevel * 100)}%`}
+        className={cn("shadow-md", sizeClasses[size], getShapeClass(brand.crestStyle), className)}
+        style={needsClipPath ? { clipPath } : undefined}
+      />
+    );
+  }
 
   return (
     <div className={cn("flex items-center gap-2", className)}>

@@ -339,6 +339,74 @@ export const MATRIX_GROUPS: { title: string; cells: MatrixCell[] }[] = [
     ),
   },
   {
+    // Stage combos measured missing on a generated roster — the matrix above
+    // varies one axis on the base face; real entities need these specific
+    // role/attire/hairstyle/fullness combinations to resolve polished art.
+    title: "State combos (roster coverage)",
+    cells: [
+      // jonokuchi/low-division rikishi: shaved + bare, lean and heavy builds
+      { label: "shaved bare f0", stage: { hairstyle: "shaved", fullness: 0 } },
+      { label: "shaved bare f2", stage: { hairstyle: "shaved", fullness: 2 } },
+      // sekitori/yokozuna: oichomage + bare across builds and expressions
+      { label: "oichomage bare f0", stage: { hairstyle: "oichomage", fullness: 0 } },
+      { label: "oichomage bare f2", stage: { hairstyle: "oichomage", fullness: 2 } },
+      {
+        label: "oichomage tsuna f1",
+        stage: { hairstyle: "oichomage", fullness: 1, tsuna: true },
+      },
+      {
+        label: "oichomage tsuna f2",
+        stage: { hairstyle: "oichomage", fullness: 2, tsuna: true },
+      },
+      ...(["determined", "confident", "intense", "worried"] as const).map((e) => ({
+        label: `oichomage ${e}`,
+        stage: {
+          hairstyle: "oichomage",
+          expression: e,
+        } as Partial<AvatarStage>,
+      })),
+      ...(["determined", "confident", "intense", "worried"] as const).map((e) => ({
+        label: `shaved ${e}`,
+        stage: { hairstyle: "shaved", expression: e } as Partial<AvatarStage>,
+      })),
+      // oyakata: kimono+bald / suit+receding across builds
+      ...([0, 1, 2] as const).map((f) => ({
+        label: `oyakata kimono f${f}`,
+        stage: {
+          role: "oyakata",
+          attire: "kimono",
+          hairstyle: "bald",
+          fullness: f,
+        } as Partial<AvatarStage>,
+      })),
+      ...([0, 1, 2] as const).map((f) => ({
+        label: `oyakata suit f${f}`,
+        stage: {
+          role: "oyakata",
+          attire: "suit",
+          hairstyle: "receding",
+          fullness: f,
+        } as Partial<AvatarStage>,
+      })),
+      // gyoji tiers: official robes + short hair
+      ...(["gyoji_standard", "gyoji_tate", "gyoji_sanyaku"] as const).map((a) => ({
+        label: `${a.replace(/_/g, " ")} short`,
+        stage: {
+          role: "gyoji",
+          attire: a,
+          hairstyle: "short",
+          fullness: 0,
+        } as Partial<AvatarStage>,
+      })),
+      // shimpan: judge attire + bald/receding
+      { label: "shimpan bald", stage: { role: "shimpan", attire: "shimpan", hairstyle: "bald", fullness: 0 } },
+      {
+        label: "shimpan receding",
+        stage: { role: "shimpan", attire: "shimpan", hairstyle: "receding", fullness: 0 },
+      },
+    ],
+  },
+  {
     title: "Accessories & overrides",
     cells: [
       { label: "glasses", stage: { glasses: true } },
