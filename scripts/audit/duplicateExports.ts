@@ -8,9 +8,9 @@
  * where X was imported) are recorded separately so barrel/facade modules do
  * not produce false collisions.
  */
-import { readdirSync, statSync } from "node:fs";
-import { extname, join, relative } from "node:path";
+import { join, relative } from "node:path";
 import ts from "typescript";
+import { walkSources } from "./lib/sourceWalk";
 
 export interface ExportSite {
   /** path relative to repo root */
@@ -26,24 +26,16 @@ const VALUE_KINDS = new Set<ts.SyntaxKind>([
   ts.SyntaxKind.EnumDeclaration,
 ]);
 
-const SKIP_DIRS = new Set(["node_modules", "tests", "__tests__"]);
+const SKIP_DIRS = ["node_modules", "tests", "__tests__"];
 
 function walk(dir: string, out: string[] = []): string[] {
-  for (const e of readdirSync(dir)) {
-    const p = join(dir, e);
-    const st = statSync(p);
-    if (st.isDirectory()) {
-      if (!SKIP_DIRS.has(e)) walk(p, out);
-    } else if (
-      st.isFile() &&
-      [".ts", ".tsx"].includes(extname(p)) &&
-      !e.endsWith(".test.ts") &&
-      !e.endsWith(".test.tsx") &&
-      !e.endsWith(".d.ts")
-    ) {
-      out.push(p);
-    }
-  }
+  out.push(
+    ...walkSources(dir, {
+      skipDirs: SKIP_DIRS,
+      excludeTestFiles: true,
+      excludeDeclarations: true,
+    })
+  );
   return out;
 }
 

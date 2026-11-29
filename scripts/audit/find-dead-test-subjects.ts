@@ -16,8 +16,9 @@
  *
  * Usage: bunx tsx scripts/audit/find-dead-test-subjects.ts [--out path]
  */
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
+import { walkSources } from "./lib/sourceWalk";
 
 const ROOT = join(import.meta.dirname, "..", "..");
 const SRC = join(ROOT, "src");
@@ -34,13 +35,8 @@ const KNOWN_BASES: Record<string, string> = {
 };
 
 function* walk(dir: string): Generator<string> {
-  if (!existsSync(dir)) return;
-  for (const e of readdirSync(dir)) {
-    const full = join(dir, e);
-    const st = statSync(full);
-    if (st.isDirectory()) yield* walk(full);
-    else if (/\.test\.tsx?$/.test(e)) yield full;
-  }
+  // Only test files; the tests/ tree has no node_modules to prune.
+  yield* walkSources(dir, { onlyTestFiles: true, skipDirs: [] });
 }
 
 /** Remove template-literal contents (keeps line structure) so embedded fixture

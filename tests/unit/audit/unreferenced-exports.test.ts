@@ -88,7 +88,7 @@ const INTENTIONAL_EXPORTS: Record<string, string> = {
   "src/engine/narrative/NarrativeProse.ts:hydrateDescriptor": "Narrative prose hydration utility",
   "src/engine/narrative/RivalryHeatService.ts:bumpTrigger": "Rivalry heat bump trigger utility",
   "src/engine/bout/BoutAI.ts:chooseBaseTactic": "Bout AI tactic selection utility",
-  "src/engine/bout/boutContention.ts:getLeaderWins": "Bout contention leader wins utility",
+
   "src/engine/core/ImpactBuilder.ts:updateHeyaImpact": "Impact builder heya update utility",
   "src/engine/matchmaking/MatchmakingPhases.ts:buildPlayoffPairs":
     "Matchmaking playoff pair builder utility",
@@ -143,8 +143,7 @@ const INTENTIONAL_EXPORTS: Record<string, string> = {
     "Internal helper invoked by assignTsukebito, isJuniorTsukebitoEligible, and setTsukebito; exported for unit testing",
   "src/engine/generation/PreSumoBackground.ts:PRE_SUMO_BACKGROUNDS":
     "Internal table consumed by applyBackgroundStatModifiers and assignPreSumoBackground; exported for unit testing",
-  "src/engine/generation/applyOyakataConfig.ts:PLAYER_BACKSTORIES":
-    "Internal table consumed by applyOyakataCreationConfig; exported for unit testing",
+
   "src/engine/generation/competitiveBalance.ts:recruitmentBalanceMultiplier":
     "Consumed by TalentPoolNPCRecruitment (NPC recruitment pipeline); pinned by competitiveBalance tests",
   "src/engine/generation/PersonaAssignment.ts:assignPressPersona":
@@ -257,8 +256,7 @@ const INTENTIONAL_EXPORTS: Record<string, string> = {
   // ── v17 wiring-BFS re-run (T0.3): newly surfaced detections ──
   "src/engine/generation/RecruitmentController.ts:computePopulationTarget":
     "Internal helper invoked by computeReplacementGap (live NPC-recruitment equilibrium path); exported for unit testing",
-  "src/engine/lifecycle/retireeOyakataConversion.ts:evaluateFoundingEligibility":
-    "Internal helper invoked by maybeFoundStable (live retiree→oyakata founding path); exported for unit testing",
+
   "src/engine/narrative/promotionBands.ts:KadobanStatus":
     "Parameter type of the live promotionBands.kadobanDramaBand API; pinned by promotionBands tests",
   "src/engine/narrative/promotionBands.ts:resolveOzekiRunBand":
@@ -396,8 +394,7 @@ const INTENTIONAL_EXPORTS: Record<string, string> = {
     "Internal helper invoked by rollFoulSuspicion; pinned by kinjite.test",
   "src/engine/bout/physics/tachiai.ts:spontaneousHenkaChance":
     "Internal helper invoked by the tachiai NPC-henka loop; pinned by boutAI.desperation.test",
-  "src/engine/bout/resolution/gyoji.ts:boutImportanceForBout":
-    "Internal helper invoked by assignGyojiAndResolveVerdict; pinned by gyojiImportance.test",
+
   "src/engine/bout/resolution/monoiiVerdict.ts:MonoiiVerdictParams":
     "Parameter type of applyMonoiiVerdict; exported for unit testing",
   "src/engine/economy/KachiNokoriService.ts:calculateKachiNokori":
@@ -414,6 +411,66 @@ const INTENTIONAL_EXPORTS: Record<string, string> = {
     "Return type of migrateSave; exported for unit testing",
   "src/engine/utils/identity.ts:isCollegeRecruit":
     "Canonical college-recruit predicate pinned by identity.test; runtime debut path keys off talent-pool poolType instead of origin parsing",
+
+  // ── v21 baseline regen (2026-11): drift backlog surfaced by the Bun.Glob
+  // walker conversion — 28 entries, all internally consumed or API-surface
+  // types/constants on live modules ──
+  "src/engine/banzuke/banzukeOps.ts:BanzukeUpdateOptions":
+    "Options type of applyBanzukeUpdate; consumed within banzukeOps at :211",
+  "src/engine/basho/ExhibitionBashoService.ts:ExhibitionBashoInfo":
+    "Return shape of getExhibitionBashoSchedule; assembled at :80 and consumed by ExhibitionBashoService callers",
+  "src/engine/basho/maezumoPrelims.ts:MAEZUMO_BOUT_DAYS":
+    "Maezumo bout-day calendar [3,5,7]; consumed by the module's own day filter at :111",
+  "src/engine/basho/maezumoPrelims.ts:MAEZUMO_WINS_TO_GRADUATE":
+    "Maezumo graduation wins threshold; consumed by needsMaezumoBout at :96",
+  "src/engine/basho/maezumoPrelims.ts:MAEZUMO_MAX_BOUTS":
+    "Maezumo bout cap; consumed by needsMaezumoBout at :96",
+  "src/engine/basho/maezumoPrelims.ts:isPendingShinDeshi":
+    "Shin-deshi predicate consumed by maezumoPrelims entrant/torikumi paths at :64,:117",
+  "src/engine/basho/maezumoPrelims.ts:MaezumoTally":
+    "Tally type of tallyMaezumo; consumed by needsMaezumoBout at :95",
+  "src/engine/basho/maezumoPrelims.ts:tallyMaezumo":
+    "Maezumo tally builder consumed by the module's schedule/graduate paths at :113,:190",
+  "src/engine/bout/boutContention.ts:TitleDeciderInfo":
+    "Return type of the decider-info resolver at :111; read by boutContention consumers",
+  "src/engine/bout/physics/edgeCrisis.ts:deriveEdgeFinishBonus":
+    "Edge-finish bonus consumed by edgeCrisis' own resolution at :258",
+  "src/engine/economy/staffPosts.ts:openSlots":
+    "Staff vacancy counter consumed by the staffPosts hiring gate at :176",
+  "src/engine/generation/CandidateStats.ts:BUST_CHANCE":
+    "Bust-roll probability consumed by the candidate-stat generator at :244",
+  "src/engine/generation/CandidateStats.ts:BUST_FRACTION_MIN":
+    "Bust stat-loss floor consumed by the bust application at :245",
+  "src/engine/generation/CandidateStats.ts:BUST_FRACTION_MAX":
+    "Bust stat-loss ceiling consumed by the bust application at :245",
+  "src/engine/generation/talentPoolReads.ts:isCandidateSignable":
+    "Signability predicate on the live talentPoolReads module at :220; JSA-eligibility contract",
+  "src/engine/governance/elections.ts:UNAFFILIATED":
+    "Sentinel clan key backing clanKeyOf at :38 — the no-ichimon electorate bucket",
+  "src/engine/governance/elections.ts:ClanKey":
+    "Electorate map key type of computeClanElectorate at :69",
+  "src/engine/governance/elections.ts:EXTERNAL_BOARD_SEATS":
+    "External-board seat count consumed by the elections seat allocation at :263",
+  "src/engine/governance/services/RikishiCouncilService.ts:getMotionCatalogEntry":
+    "Motion-catalog lookup consumed by the service at :185,:349 and re-exported at :399",
+  "src/engine/governance/services/ScandalService.ts:SCANDAL_PR_REDUCTION":
+    "PR-cleanup scandal-score decrement consumed by the service's own reduction at :272",
+  "src/engine/lifecycle/playerFounding.ts:PlayerFoundingEligibility":
+    "Return type of evaluatePlayerFounding at :40 — player stable-founding contract",
+  "src/engine/lifecycle/retireeOyakataConversion.ts:maybeFoundStable":
+    "Founding entry invoked by the retiree conversion path at :168; re-exported service surface",
+  "src/engine/recruitment/perceivedAbility.ts:OWN_ROSTER_CA_SPREAD":
+    "Own-roster CA fog-of-war spread consumed by perceivedAbility at :45,:95",
+  "src/engine/recruitment/perceivedAbility.ts:OWN_ROSTER_PA_SPREAD":
+    "Own-roster PA spread derived from OWN_ROSTER_CA_SPREAD at :39",
+  "src/engine/recruitment/perceivedAbility.ts:perceivedAbility":
+    "Module entry — perceivedAbility service consumed via sibling named exports by scouting/fog-of-war",
+  "src/engine/shikona/uniqueness.ts:collectTakenShikonas":
+    "Taken-shikona set consumed by the uniqueness resolver default at :48",
+  "src/engine/training/WeightJourney.ts:HEIGHT_WEEKLY_MAX_GAIN":
+    "Height growth cap consumed by WeightJourney gain clamp at :235",
+  "src/engine/training/WeightJourney.ts:NATURAL_WEIGHT_WEEKLY_GAIN":
+    "Natural weight gain rate consumed by the weight journey at :259",
 };
 
 /**

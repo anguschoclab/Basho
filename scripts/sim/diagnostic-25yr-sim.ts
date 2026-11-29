@@ -1341,8 +1341,40 @@ if (metrics) {
       champions: Object.fromEntries(cumChampions),
     },
   };
-  writeFileSync(outputPath, JSON.stringify(report, null, 2));
+  const reportJson = JSON.stringify(report, null, 2);
+  writeFileSync(outputPath, reportJson);
   console.log(`\nDetailed report saved to: ${outputPath}`);
+
+  // Zstd-archive the report beside it — the 25-yr JSON is multi-MB and these
+  // artifacts get compared across runs; a compressed twin is cheap (node:zlib
+  // zstd, Node ≥23.8 / Bun 1.4).
+  try {
+    const { zstdCompressSync, gzipSync } = await import("node:zlib");
+    const archivePath = `${outputPath}.zst`;
+    const payload = Buffer.from(reportJson, "utf-8");
+    writeFileSync(
+      archivePath,
+      typeof zstdCompressSync === "function" ? zstdCompressSync(payload) : gzipSync(payload)
+    );
+    console.log(`Archived report → ${archivePath}`);
+  } catch (e) {
+    console.warn(`  (report archive skipped: ${e instanceof Error ? e.message : e})`);
+  }
+
+  // Persist the run into the Bun.sql diagnostics store so drift is queryable
+  // across runs instead of diffing JSON artifacts by hand. No-ops cleanly
+  // under tsx/node (the orphan-gate harness runs this repo's scripts that way).
+  try {
+    const { recordDiagnosticRun } = await import("./lib/diagnosticsStore");
+    await recordDiagnosticRun("diagnostic-25yr-sim", {
+      seed: SEED,
+      years: YEARS,
+      tuningMetrics: metrics,
+      cumulativeMetrics: report.cumulativeMetrics,
+    });
+  } catch (e) {
+    console.warn(`  (diagnostics store skipped: ${e instanceof Error ? e.message : e})`);
+  }
 }
 
 console.log(`\n${"═".repeat(70)}\n`);

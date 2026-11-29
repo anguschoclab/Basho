@@ -9,9 +9,10 @@
  * design-bible sections; severity drives Phase 5 fix ordering.
  */
 
-import { readdirSync, statSync, readFileSync } from "fs";
-import { join, relative, extname } from "path";
+import { readFileSync } from "fs";
+import { join, relative } from "path";
 import { fileURLToPath } from "url";
+import { walkSources } from "./lib/sourceWalk";
 
 const __filename = fileURLToPath(import.meta.url);
 const ROOT = join(__filename, "..", "..", "..");
@@ -197,17 +198,10 @@ const RULES: Rule[] = [
 // ─── Walk ────────────────────────────────────────────────────────────────────
 
 function* walk(dir: string): Generator<string> {
-  for (const e of readdirSync(dir)) {
-    const p = join(dir, e);
-    const st = statSync(p);
-    if (st.isDirectory()) {
-      if (e === "node_modules" || e === "tests") continue;
-      yield* walk(p);
-    } else if (st.isFile()) {
-      const ext = extname(p);
-      if ((ext === ".ts" || ext === ".tsx") && !e.includes(".test.")) yield p;
-    }
-  }
+  yield* walkSources(dir, {
+    skipDirs: ["node_modules", "tests"],
+    excludeTestFiles: true,
+  });
 }
 
 export function scanDesignViolations(): DesignViolation[] {

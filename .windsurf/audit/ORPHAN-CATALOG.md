@@ -14,12 +14,13 @@ burn-down deleted superseded duplicates and wired unique capabilities into live 
 |---|---|---|---|---|
 | ORPH-0472 | `index` | intentional | — | Domain barrel retained as public API surface — deep-import policy leaves it unconsumed |
 
-## banzuke — 2 entries (0 genuine)
+## banzuke — 3 entries (0 genuine)
 
 | ID | Symbol | Status | What it does | Verdict |
 |---|---|---|---|---|
 | ORPH-0299 | `computeVariableSanyakuCounts` | intentional | — | Live module surface — referenced outside its file (2 consumer(s) via deep path or type-position import the auditor cannot resolve) |
 | ORPH-0580 | `BanzukeDeliberation` | intentional | — | Return type of live deliberateBanzukeMovement; exported for unit testing |
+| ORPH-0597 | `BanzukeUpdateOptions` | intentional | — | Options type of applyBanzukeUpdate; consumed within banzukeOps at :211 |
 
 ## bard — 4 entries (0 genuine)
 
@@ -30,13 +31,20 @@ burn-down deleted superseded duplicates and wired unique capabilities into live 
 | ORPH-0118 | `triggerCrisis` | intentional | — | Internal crisis factory invoked by checkTriggeredDrama; exported for unit testing |
 | ORPH-0120 | `VENUE_PROFILES` | intentional | — | Venue profile data for narrative generation |
 
-## basho — 3 entries (0 genuine)
+## basho — 10 entries (0 genuine)
 
 | ID | Symbol | Status | What it does | Verdict |
 |---|---|---|---|---|
 | ORPH-0332 | `isExhibitionBasho` | intentional | — | Type-guard predicate paired with isHonbasho on the live ExhibitionBashoService (phase05 jungyo pipeline); pinned by exhibitionBasho.test |
 | ORPH-0333 | `isHonbasho` | intentional | — | Name predicate consumed by getExhibitionBashoSchedule and getNextEvent; pinned by exhibitionBasho.test |
 | ORPH-0581 | `HometownTier` | intentional | — | Parameter type of applyHometownBonus; exported for unit testing |
+| ORPH-0598 | `ExhibitionBashoInfo` | intentional | — | Return shape of getExhibitionBashoSchedule; assembled at :80 and consumed by ExhibitionBashoService callers |
+| ORPH-0599 | `isPendingShinDeshi` | intentional | — | Shin-deshi predicate consumed by maezumoPrelims entrant/torikumi paths at :64,:117 |
+| ORPH-0600 | `MAEZUMO_BOUT_DAYS` | intentional | — | Maezumo bout-day calendar [3,5,7]; consumed by the module's own day filter at :111 |
+| ORPH-0601 | `MAEZUMO_MAX_BOUTS` | intentional | — | Maezumo bout cap; consumed by needsMaezumoBout at :96 |
+| ORPH-0602 | `MAEZUMO_WINS_TO_GRADUATE` | intentional | — | Maezumo graduation wins threshold; consumed by needsMaezumoBout at :96 |
+| ORPH-0603 | `MaezumoTally` | intentional | — | Tally type of tallyMaezumo; consumed by needsMaezumoBout at :95 |
+| ORPH-0604 | `tallyMaezumo` | intentional | — | Maezumo tally builder consumed by the module's schedule/graduate paths at :113,:190 |
 
 ## bout — 28 entries (0 genuine)
 
@@ -45,7 +53,6 @@ burn-down deleted superseded duplicates and wired unique capabilities into live 
 | ORPH-0122 | `chooseBaseTactic` | intentional | — | Bout AI tactic selection utility |
 | ORPH-0124 | `CornerAdviceContext` | intentional | — | Parameter type of buildRecommendation/getAdvice; pinned by CornerAdvice tests |
 | ORPH-0125 | `getBoutAnimationFamily` | intentional | — | Internal helper invoked by buildBoutScript; exported for unit testing |
-| ORPH-0126 | `getLeaderWins` | intentional | — | Bout contention leader wins utility |
 | ORPH-0127 | `calculateTorque` | intentional | — | Internal helper invoked by computeNetTorque; exported for unit testing |
 | ORPH-0128 | `computeNetTorque` | intentional | — | Internal helper invoked by evolveGripGeometry and initBeltBattle; exported for unit testing |
 | ORPH-0131 | `applyRivalryToRikishi` | intentional | — | Internal helper invoked by resolveBout; exported for unit testing |
@@ -68,8 +75,9 @@ burn-down deleted superseded duplicates and wired unique capabilities into live 
 | ORPH-0585 | `FoulSuspicion` | intentional | — | Return type of rollFoulSuspicion; pinned by kinjite.test |
 | ORPH-0586 | `pickFoulType` | intentional | — | Internal helper invoked by rollFoulSuspicion; pinned by kinjite.test |
 | ORPH-0587 | `spontaneousHenkaChance` | intentional | — | Internal helper invoked by the tachiai NPC-henka loop; pinned by boutAI.desperation.test |
-| ORPH-0588 | `boutImportanceForBout` | intentional | — | Internal helper invoked by assignGyojiAndResolveVerdict; pinned by gyojiImportance.test |
 | ORPH-0589 | `MonoiiVerdictParams` | intentional | — | Parameter type of applyMonoiiVerdict; exported for unit testing |
+| ORPH-0605 | `TitleDeciderInfo` | intentional | — | Return type of the decider-info resolver at :111; read by boutContention consumers |
+| ORPH-0606 | `deriveEdgeFinishBonus` | intentional | — | Edge-finish bonus consumed by edgeCrisis' own resolution at :258 |
 
 ## core — 12 entries (0 genuine)
 
@@ -88,7 +96,7 @@ burn-down deleted superseded duplicates and wired unique capabilities into live 
 | ORPH-0547 | `validateWorldIdIntegrity` | intentional | — | ORPH-0547: idIntegrity audit API — consumed by simulationInvariants/saveLoadIntegrity tests; test refs don't count as runtime references |
 | ORPH-0548 | `ViolationKind` | intentional | — | ORPH-0548: idIntegrity audit API type — consumed by simulationInvariants/saveLoadIntegrity tests; test refs don't count as runtime references |
 
-## economy — 18 entries (0 genuine)
+## economy — 19 entries (0 genuine)
 
 | ID | Symbol | Status | What it does | Verdict |
 |---|---|---|---|---|
@@ -110,12 +118,12 @@ burn-down deleted superseded duplicates and wired unique capabilities into live 
 | ORPH-0560 | `skillFromBands` | intentional | — | Internal helper; pinned by staffPosts tests |
 | ORPH-0561 | `STAFF_POST_SLOTS` | intentional | — | Internal slot table consumed by openSlots; pinned by staffPosts tests |
 | ORPH-0590 | `calculateKachiNokori` | intentional | — | Internal helper invoked by getKachiNokoriForRikishi and buildPostBashoPayload; pinned by kachiNokori tests |
+| ORPH-0607 | `openSlots` | intentional | — | Staff vacancy counter consumed by the staffPosts hiring gate at :176 |
 
-## generation — 18 entries (0 genuine)
+## generation — 21 entries (0 genuine)
 
 | ID | Symbol | Status | What it does | Verdict |
 |---|---|---|---|---|
-| ORPH-0348 | `PLAYER_BACKSTORIES` | intentional | — | Internal table consumed by applyOyakataCreationConfig; exported for unit testing |
 | ORPH-0350 | `recruitmentBalanceMultiplier` | intentional | — | Consumed by TalentPoolNPCRecruitment (NPC recruitment pipeline); pinned by competitiveBalance tests |
 | ORPH-0352 | `EARLY_SHIKONA_CHANCE` | intentional | — | Config constant for early shikona generation |
 | ORPH-0353 | `EARLY_SHIKONA_MOTIVATION_BOOST` | intentional | — | Config constant for early shikona motivation boost |
@@ -133,8 +141,12 @@ burn-down deleted superseded duplicates and wired unique capabilities into live 
 | ORPH-0367 | `rollTier` | intentional | — | Sponsor tier rolling utility |
 | ORPH-0569 | `computePopulationTarget` | intentional | — | Internal helper invoked by computeReplacementGap (live NPC-recruitment equilibrium path); exported for unit testing |
 | ORPH-0591 | `deriveStyle` | intentional | — | Internal helper invoked by createCombatStats; exported for unit testing |
+| ORPH-0608 | `BUST_CHANCE` | intentional | — | Bust-roll probability consumed by the candidate-stat generator at :244 |
+| ORPH-0609 | `BUST_FRACTION_MAX` | intentional | — | Bust stat-loss ceiling consumed by the bust application at :245 |
+| ORPH-0610 | `BUST_FRACTION_MIN` | intentional | — | Bust stat-loss floor consumed by the bust application at :245 |
+| ORPH-0611 | `isCandidateSignable` | intentional | — | Signability predicate on the live talentPoolReads module at :220; JSA-eligibility contract |
 
-## governance — 6 entries (0 genuine)
+## governance — 11 entries (0 genuine)
 
 | ID | Symbol | Status | What it does | Verdict |
 |---|---|---|---|---|
@@ -144,6 +156,11 @@ burn-down deleted superseded duplicates and wired unique capabilities into live 
 | ORPH-0314 | `isEligibleAttendant` | intentional | — | Internal validation helper used by assignYokozunaAttendants (same file); audit's same-file exclusion is a false positive |
 | ORPH-0315 | `CONSECUTIVE_WITHDRAWAL_MULTIPLIER` | intentional | — | Internal constant consumed by recordGomenfuda; value pinned by GomenfudaService tests |
 | ORPH-0316 | `GOMENFUDA_REPUTATION_PENALTY` | intentional | — | Internal constant consumed by recordGomenfuda; value pinned by GomenfudaService tests |
+| ORPH-0612 | `ClanKey` | intentional | — | Electorate map key type of computeClanElectorate at :69 |
+| ORPH-0613 | `EXTERNAL_BOARD_SEATS` | intentional | — | External-board seat count consumed by the elections seat allocation at :263 |
+| ORPH-0614 | `UNAFFILIATED` | intentional | — | Sentinel clan key backing clanKeyOf at :38 — the no-ichimon electorate bucket |
+| ORPH-0615 | `getMotionCatalogEntry` | intentional | — | Motion-catalog lookup consumed by the service at :185,:349 and re-exported at :399 |
+| ORPH-0616 | `SCANDAL_PR_REDUCTION` | intentional | — | PR-cleanup scandal-score decrement consumed by the service's own reduction at :272 |
 
 ## health — 6 entries (0 genuine)
 
@@ -177,12 +194,13 @@ burn-down deleted superseded duplicates and wired unique capabilities into live 
 |---|---|---|---|---|
 | ORPH-0593 | `mergeTenureDelta` | intentional | — | Internal helper invoked by applyBashoTenure and applyTenureDeltas; exported for unit testing |
 
-## lifecycle — 2 entries (0 genuine)
+## lifecycle — 3 entries (0 genuine)
 
 | ID | Symbol | Status | What it does | Verdict |
 |---|---|---|---|---|
 | ORPH-0478 | `CareerService` | intentional | — | Compatibility facade delegating to the unified retirement processor — pinned by dedicated tests |
-| ORPH-0570 | `evaluateFoundingEligibility` | intentional | — | Internal helper invoked by maybeFoundStable (live retiree→oyakata founding path); exported for unit testing |
+| ORPH-0617 | `PlayerFoundingEligibility` | intentional | — | Return type of evaluatePlayerFounding at :40 — player stable-founding contract |
+| ORPH-0618 | `maybeFoundStable` | intentional | — | Founding entry invoked by the retiree conversion path at :168; re-exported service surface |
 
 ## matchmaking — 6 entries (0 genuine)
 
@@ -246,7 +264,7 @@ burn-down deleted superseded duplicates and wired unique capabilities into live 
 | ORPH-0594 | `MigrationContext` | intentional | — | Context type of migrateSave; exported for unit testing |
 | ORPH-0595 | `MigrationResult` | intentional | — | Return type of migrateSave; exported for unit testing |
 
-## recruitment — 6 entries (0 genuine)
+## recruitment — 9 entries (0 genuine)
 
 | ID | Symbol | Status | What it does | Verdict |
 |---|---|---|---|---|
@@ -256,6 +274,9 @@ burn-down deleted superseded duplicates and wired unique capabilities into live 
 | ORPH-0470 | `getQualityBonus` | intentional | — | Public helper exercised directly by youthAcademy.test.ts |
 | ORPH-0564 | `ScoutStats` | intentional | — | Type export; scout stats API contract |
 | ORPH-0565 | `ScoutTierDef` | intentional | — | Type export; scout mission tier API contract |
+| ORPH-0619 | `OWN_ROSTER_CA_SPREAD` | intentional | — | Own-roster CA fog-of-war spread consumed by perceivedAbility at :45,:95 |
+| ORPH-0620 | `OWN_ROSTER_PA_SPREAD` | intentional | — | Own-roster PA spread derived from OWN_ROSTER_CA_SPREAD at :39 |
+| ORPH-0621 | `perceivedAbility` | intentional | — | Module entry — perceivedAbility service consumed via sibling named exports by scouting/fog-of-war |
 
 ## rikishi — 1 entries (0 genuine)
 
@@ -263,7 +284,7 @@ burn-down deleted superseded duplicates and wired unique capabilities into live 
 |---|---|---|---|---|
 | ORPH-0566 | `signatureKimarite` | intentional | — | Unticked service consumed via presenters/engineAccess + RikishiCarePanel; not tick-phase-bound |
 
-## shikona — 5 entries (0 genuine)
+## shikona — 6 entries (0 genuine)
 
 | ID | Symbol | Status | What it does | Verdict |
 |---|---|---|---|---|
@@ -272,8 +293,9 @@ burn-down deleted superseded duplicates and wired unique capabilities into live 
 | ORPH-0173 | `RANK_RULES` | intentional | — | Rank rules table for shikona generation |
 | ORPH-0174 | `resolveRankTier` | intentional | — | Rank tier resolution utility |
 | ORPH-0320 | `generateRikishiName` | intentional | — | Live module surface — referenced outside its file (2 consumer(s) via deep path or type-position import the auditor cannot resolve) |
+| ORPH-0622 | `collectTakenShikonas` | intentional | — | Taken-shikona set consumed by the uniqueness resolver default at :48 |
 
-## training — 17 entries (0 genuine)
+## training — 19 entries (0 genuine)
 
 | ID | Symbol | Status | What it does | Verdict |
 |---|---|---|---|---|
@@ -294,6 +316,8 @@ burn-down deleted superseded duplicates and wired unique capabilities into live 
 | ORPH-0330 | `TSUKEBITO_TECHNIQUE_EXPOSURE` | intentional | — | Policy constant consumed by applyWeeklyTsukebitoBenefits; value pinned by TsukebitoService tests |
 | ORPH-0331 | `TSUKEBITO_TRAINING_BOOST` | intentional | — | Policy constant consumed by applyWeeklyTsukebitoBenefits; value pinned by TsukebitoService tests |
 | ORPH-0567 | `getRestFatigueFloor` | intentional | — | Internal helper invoked by weeklyTraining; pinned by dormitory tests |
+| ORPH-0623 | `HEIGHT_WEEKLY_MAX_GAIN` | intentional | — | Height growth cap consumed by WeightJourney gain clamp at :235 |
+| ORPH-0624 | `NATURAL_WEIGHT_WEEKLY_GAIN` | intentional | — | Natural weight gain rate consumed by the weight journey at :259 |
 
 ## utils — 5 entries (0 genuine)
 

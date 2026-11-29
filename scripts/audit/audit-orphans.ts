@@ -9,10 +9,11 @@
  * Outputs a summary to stdout and optionally writes JSON + CSV reports.
  */
 
-import { readFileSync, writeFileSync, readdirSync, statSync, existsSync, mkdirSync } from "fs";
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from "fs";
 import { join, relative, extname, basename, dirname } from "path";
 import { fileURLToPath } from "url";
 import { mergeTrackerState, parseTrackerCsv, extractKeepExports } from "./orphanTracker";
+import { walkSources } from "./lib/sourceWalk";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -76,20 +77,11 @@ function isScriptFile(filePath: string): boolean {
   return filePath.replace(/\\/g, "/").includes("/scripts/");
 }
 
+// Shared Bun.Glob-backed walker — segment-sorted to preserve the historical
+// scan order that ORPH-#### id assignment depends on.
+const SCAN_SKIP_DIRS = ["node_modules", ".git", "dist", "release"];
 function collectFiles(dir: string, files: string[] = []): string[] {
-  if (!existsSync(dir)) return files;
-  const entries = readdirSync(dir).sort();
-  for (const entry of entries) {
-    const fullPath = join(dir, entry);
-    const stat = statSync(fullPath);
-    if (stat.isDirectory()) {
-      if (entry === "node_modules" || entry === ".git" || entry === "dist" || entry === "release")
-        continue;
-      collectFiles(fullPath, files);
-    } else if (FILE_EXTENSIONS.includes(extname(fullPath))) {
-      files.push(fullPath);
-    }
-  }
+  files.push(...walkSources(dir, { extensions: FILE_EXTENSIONS, skipDirs: SCAN_SKIP_DIRS }));
   return files;
 }
 

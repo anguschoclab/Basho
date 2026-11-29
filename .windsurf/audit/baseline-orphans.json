@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-11-18T17:39:01.334Z",
+  "generatedAt": "2026-11-29T18:52:03.472Z",
   "summary": {
-    "total": 184,
-    "unreferencedExports": 176,
+    "total": 208,
+    "unreferencedExports": 199,
     "orphanRoutes": 0,
-    "untickedServices": 8,
+    "untickedServices": 9,
     "unusedComponents": 0,
     "writeOnlyState": 0
   },
@@ -13,6 +13,17 @@
       "id": "ORPH-0580",
       "file": "src/engine/banzuke/banzukeCommittee.ts",
       "symbol": "BanzukeDeliberation",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "intentional"
+    },
+    {
+      "id": "ORPH-0597",
+      "file": "src/engine/banzuke/banzukeOps.ts",
+      "symbol": "BanzukeUpdateOptions",
       "orphanType": "unreferenced-export",
       "priority": "P3",
       "uiRoute": "",
@@ -87,6 +98,17 @@
       "status": "intentional"
     },
     {
+      "id": "ORPH-0598",
+      "file": "src/engine/basho/ExhibitionBashoService.ts",
+      "symbol": "ExhibitionBashoInfo",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "intentional"
+    },
+    {
       "id": "ORPH-0333",
       "file": "src/engine/basho/ExhibitionBashoService.ts",
       "symbol": "isHonbasho",
@@ -101,6 +123,72 @@
       "id": "ORPH-0581",
       "file": "src/engine/basho/geography.ts",
       "symbol": "HometownTier",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "intentional"
+    },
+    {
+      "id": "ORPH-0600",
+      "file": "src/engine/basho/maezumoPrelims.ts",
+      "symbol": "MAEZUMO_BOUT_DAYS",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "intentional"
+    },
+    {
+      "id": "ORPH-0602",
+      "file": "src/engine/basho/maezumoPrelims.ts",
+      "symbol": "MAEZUMO_WINS_TO_GRADUATE",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "intentional"
+    },
+    {
+      "id": "ORPH-0601",
+      "file": "src/engine/basho/maezumoPrelims.ts",
+      "symbol": "MAEZUMO_MAX_BOUTS",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "intentional"
+    },
+    {
+      "id": "ORPH-0599",
+      "file": "src/engine/basho/maezumoPrelims.ts",
+      "symbol": "isPendingShinDeshi",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "intentional"
+    },
+    {
+      "id": "ORPH-0603",
+      "file": "src/engine/basho/maezumoPrelims.ts",
+      "symbol": "MaezumoTally",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "intentional"
+    },
+    {
+      "id": "ORPH-0604",
+      "file": "src/engine/basho/maezumoPrelims.ts",
+      "symbol": "tallyMaezumo",
       "orphanType": "unreferenced-export",
       "priority": "P3",
       "uiRoute": "",
@@ -142,9 +230,9 @@
       "status": "intentional"
     },
     {
-      "id": "ORPH-0126",
+      "id": "ORPH-0605",
       "file": "src/engine/bout/boutContention.ts",
-      "symbol": "getLeaderWins",
+      "symbol": "TitleDeciderInfo",
       "orphanType": "unreferenced-export",
       "priority": "P3",
       "uiRoute": "",
@@ -318,9 +406,9 @@
       "status": "intentional"
     },
     {
-      "id": "ORPH-0587",
-      "file": "src/engine/bout/physics/tachiai.ts",
-      "symbol": "spontaneousHenkaChance",
+      "id": "ORPH-0606",
+      "file": "src/engine/bout/physics/edgeCrisis.ts",
+      "symbol": "deriveEdgeFinishBonus",
       "orphanType": "unreferenced-export",
       "priority": "P3",
       "uiRoute": "",
@@ -329,9 +417,9 @@
       "status": "intentional"
     },
     {
-      "id": "ORPH-0588",
-      "file": "src/engine/bout/resolution/gyoji.ts",
-      "symbol": "boutImportanceForBout",
+      "id": "ORPH-0587",
+      "file": "src/engine/bout/physics/tachiai.ts",
+      "symbol": "spontaneousHenkaChance",
       "orphanType": "unreferenced-export",
       "priority": "P3",
       "uiRoute": "",
@@ -692,6 +780,17 @@
       "status": "intentional"
     },
     {
+      "id": "ORPH-0607",
+      "file": "src/engine/economy/staffPosts.ts",
+      "symbol": "openSlots",
+      "orphanType": "unreferenced-export",
+      "priority": "P0",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "intentional"
+    },
+    {
       "id": "ORPH-0559",
       "file": "src/engine/economy/staffPosts.ts",
       "symbol": "severanceCost",
@@ -728,6 +827,39 @@
       "id": "ORPH-0591",
       "file": "src/engine/generation/CandidateBuilder.ts",
       "symbol": "deriveStyle",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "intentional"
+    },
+    {
+      "id": "ORPH-0608",
+      "file": "src/engine/generation/CandidateStats.ts",
+      "symbol": "BUST_CHANCE",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "intentional"
+    },
+    {
+      "id": "ORPH-0610",
+      "file": "src/engine/generation/CandidateStats.ts",
+      "symbol": "BUST_FRACTION_MIN",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "intentional"
+    },
+    {
+      "id": "ORPH-0609",
+      "file": "src/engine/generation/CandidateStats.ts",
+      "symbol": "BUST_FRACTION_MAX",
       "orphanType": "unreferenced-export",
       "priority": "P3",
       "uiRoute": "",
@@ -901,9 +1033,9 @@
       "status": "intentional"
     },
     {
-      "id": "ORPH-0348",
-      "file": "src/engine/generation/applyOyakataConfig.ts",
-      "symbol": "PLAYER_BACKSTORIES",
+      "id": "ORPH-0350",
+      "file": "src/engine/generation/competitiveBalance.ts",
+      "symbol": "recruitmentBalanceMultiplier",
       "orphanType": "unreferenced-export",
       "priority": "P3",
       "uiRoute": "",
@@ -912,9 +1044,9 @@
       "status": "intentional"
     },
     {
-      "id": "ORPH-0350",
-      "file": "src/engine/generation/competitiveBalance.ts",
-      "symbol": "recruitmentBalanceMultiplier",
+      "id": "ORPH-0611",
+      "file": "src/engine/generation/talentPoolReads.ts",
+      "symbol": "isCandidateSignable",
       "orphanType": "unreferenced-export",
       "priority": "P3",
       "uiRoute": "",
@@ -967,6 +1099,39 @@
       "status": "intentional"
     },
     {
+      "id": "ORPH-0614",
+      "file": "src/engine/governance/elections.ts",
+      "symbol": "UNAFFILIATED",
+      "orphanType": "unreferenced-export",
+      "priority": "P1",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "intentional"
+    },
+    {
+      "id": "ORPH-0612",
+      "file": "src/engine/governance/elections.ts",
+      "symbol": "ClanKey",
+      "orphanType": "unreferenced-export",
+      "priority": "P1",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "intentional"
+    },
+    {
+      "id": "ORPH-0613",
+      "file": "src/engine/governance/elections.ts",
+      "symbol": "EXTERNAL_BOARD_SEATS",
+      "orphanType": "unreferenced-export",
+      "priority": "P1",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "intentional"
+    },
+    {
       "id": "ORPH-0316",
       "file": "src/engine/governance/services/GomenfudaService.ts",
       "symbol": "GOMENFUDA_REPUTATION_PENALTY",
@@ -981,6 +1146,28 @@
       "id": "ORPH-0315",
       "file": "src/engine/governance/services/GomenfudaService.ts",
       "symbol": "CONSECUTIVE_WITHDRAWAL_MULTIPLIER",
+      "orphanType": "unreferenced-export",
+      "priority": "P1",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "intentional"
+    },
+    {
+      "id": "ORPH-0615",
+      "file": "src/engine/governance/services/RikishiCouncilService.ts",
+      "symbol": "getMotionCatalogEntry",
+      "orphanType": "unreferenced-export",
+      "priority": "P1",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "intentional"
+    },
+    {
+      "id": "ORPH-0616",
+      "file": "src/engine/governance/services/ScandalService.ts",
+      "symbol": "SCANDAL_PR_REDUCTION",
       "orphanType": "unreferenced-export",
       "priority": "P1",
       "uiRoute": "",
@@ -1110,9 +1297,20 @@
       "status": "intentional"
     },
     {
-      "id": "ORPH-0570",
+      "id": "ORPH-0617",
+      "file": "src/engine/lifecycle/playerFounding.ts",
+      "symbol": "PlayerFoundingEligibility",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "intentional"
+    },
+    {
+      "id": "ORPH-0618",
       "file": "src/engine/lifecycle/retireeOyakataConversion.ts",
-      "symbol": "evaluateFoundingEligibility",
+      "symbol": "maybeFoundStable",
       "orphanType": "unreferenced-export",
       "priority": "P3",
       "uiRoute": "",
@@ -1594,6 +1792,28 @@
       "status": "intentional"
     },
     {
+      "id": "ORPH-0619",
+      "file": "src/engine/recruitment/perceivedAbility.ts",
+      "symbol": "OWN_ROSTER_CA_SPREAD",
+      "orphanType": "unreferenced-export",
+      "priority": "P1",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "intentional"
+    },
+    {
+      "id": "ORPH-0620",
+      "file": "src/engine/recruitment/perceivedAbility.ts",
+      "symbol": "OWN_ROSTER_PA_SPREAD",
+      "orphanType": "unreferenced-export",
+      "priority": "P1",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "intentional"
+    },
+    {
       "id": "ORPH-0469",
       "file": "src/engine/recruitment/perceivedTalent.ts",
       "symbol": "scoutingNoiseSpread",
@@ -1674,6 +1894,17 @@
       "id": "ORPH-0174",
       "file": "src/engine/shikona/rankRules.ts",
       "symbol": "resolveRankTier",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "intentional"
+    },
+    {
+      "id": "ORPH-0622",
+      "file": "src/engine/shikona/uniqueness.ts",
+      "symbol": "collectTakenShikonas",
       "orphanType": "unreferenced-export",
       "priority": "P3",
       "uiRoute": "",
@@ -1817,6 +2048,28 @@
       "id": "ORPH-0182",
       "file": "src/engine/training/WeightJourney.ts",
       "symbol": "WEIGHT_JOURNEY_WEEKLY_GAIN",
+      "orphanType": "unreferenced-export",
+      "priority": "P0",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "intentional"
+    },
+    {
+      "id": "ORPH-0623",
+      "file": "src/engine/training/WeightJourney.ts",
+      "symbol": "HEIGHT_WEEKLY_MAX_GAIN",
+      "orphanType": "unreferenced-export",
+      "priority": "P0",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "intentional"
+    },
+    {
+      "id": "ORPH-0624",
+      "file": "src/engine/training/WeightJourney.ts",
+      "symbol": "NATURAL_WEIGHT_WEEKLY_GAIN",
       "orphanType": "unreferenced-export",
       "priority": "P0",
       "uiRoute": "",
@@ -2015,6 +2268,17 @@
       "id": "ORPH-0572",
       "file": "src/engine/narrative/promotionBands.ts",
       "symbol": "promotionBands",
+      "orphanType": "unticked-service",
+      "priority": "P1",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "intentional"
+    },
+    {
+      "id": "ORPH-0621",
+      "file": "src/engine/recruitment/perceivedAbility.ts",
+      "symbol": "perceivedAbility",
       "orphanType": "unticked-service",
       "priority": "P1",
       "uiRoute": "",

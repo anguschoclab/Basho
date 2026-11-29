@@ -29,8 +29,9 @@
  *   --gate     exit 1 when any HIGH-severity finding exists
  *   --include  restrict scan to a path prefix relative to src/ (repeatable)
  */
-import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
+import { walkSources } from "./lib/sourceWalk";
 
 const ROOT = join(import.meta.dirname, "..", "..");
 const SRC = join(ROOT, "src");
@@ -65,21 +66,11 @@ const LOOP_RE = /\b(for|while|do)\b|\.(forEach|map|flatMap|filter|reduce|some|fi
 // ─── File walk ───────────────────────────────────────────────────────────
 
 function* walk(dir: string): Generator<string> {
-  for (const e of readdirSync(dir)) {
-    const full = join(dir, e);
-    const st = statSync(full);
-    if (st.isDirectory()) {
-      if (e === "node_modules" || e.startsWith(".")) continue;
-      yield* walk(full);
-    } else if (
-      /\.tsx?$/.test(e) &&
-      !e.endsWith(".test.ts") &&
-      !e.endsWith(".test.tsx") &&
-      !e.endsWith(".d.ts")
-    ) {
-      yield full;
-    }
-  }
+  yield* walkSources(dir, {
+    skipDirs: ["node_modules"],
+    excludeTestFiles: true,
+    excludeDeclarations: true,
+  });
 }
 
 // ─── Scan ────────────────────────────────────────────────────────────────

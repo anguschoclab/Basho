@@ -18,10 +18,11 @@
  *   const-arr - VariableDeclaration initialized to [...]
  */
 
-import { readdirSync, statSync, mkdirSync, writeFileSync, readFileSync } from "fs";
-import { join, relative, extname } from "path";
+import { mkdirSync, writeFileSync, readFileSync } from "fs";
+import { join, relative } from "path";
 import { fileURLToPath } from "url";
 import ts from "typescript";
+import { walkSources } from "./lib/sourceWalk";
 
 const __filename = fileURLToPath(import.meta.url);
 const ROOT = join(__filename, "..", "..", "..");
@@ -41,23 +42,12 @@ export interface Measurement {
 // ─── File walk ───────────────────────────────────────────────────────────────
 
 function walk(dir: string, out: string[] = []): string[] {
-  for (const e of readdirSync(dir)) {
-    const p = join(dir, e);
-    const st = statSync(p);
-    if (st.isDirectory()) {
-      if (e === "node_modules" || e === "tests") continue;
-      walk(p, out);
-    } else if (st.isFile()) {
-      const ext = extname(p);
-      if (
-        (ext === ".ts" || ext === ".tsx") &&
-        !e.endsWith(".test.ts") &&
-        !e.endsWith(".test.tsx")
-      ) {
-        out.push(p);
-      }
-    }
-  }
+  out.push(
+    ...walkSources(dir, {
+      skipDirs: ["node_modules", "tests"],
+      excludeTestFiles: true,
+    })
+  );
   return out;
 }
 

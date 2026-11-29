@@ -5,8 +5,9 @@
  * RNG convention breaches, and tick pipeline correctness.
  */
 
-import { readFileSync, readdirSync } from "fs";
+import { readFileSync } from "fs";
 import { join } from "path";
+import { walkSources } from "./lib/sourceWalk";
 
 export interface Violation {
   file: string;
@@ -188,21 +189,13 @@ function checkFile(filePath: string, violations: Violation[]) {
 }
 
 function scanDirectory(dir: string, violations: Violation[]) {
-  try {
-    const entries = readdirSync(dir, { withFileTypes: true });
-    for (const entry of entries) {
-      const fullPath = join(dir, entry.name);
-      if (entry.isDirectory()) {
-        // Skip node_modules and test directories
-        if (entry.name !== "node_modules" && !entry.name.includes("__tests__")) {
-          scanDirectory(fullPath, violations);
-        }
-      } else if (entry.name.endsWith(".ts")) {
-        checkFile(fullPath, violations);
-      }
-    }
-  } catch (_error) {
-    // Ignore permission errors
+  // .ts only (matches the old walker — .tsx was never scanned here);
+  // test files stay IN scope, only node_modules/__tests__ dirs are pruned.
+  for (const filePath of walkSources(dir, {
+    extensions: [".ts"],
+    skipDirs: ["node_modules", "__tests__"],
+  })) {
+    checkFile(filePath, violations);
   }
 }
 
