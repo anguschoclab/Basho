@@ -17,7 +17,12 @@ import { NAKABI_DAY } from "@/engine/basho/NakabiService";
 import { BardEngine } from "@/engine/bard/BardEngine";
 import { hometownTier, bashoRegionLabel } from "@/engine/basho/geography";
 import { PREFECTURE_REGION } from "@/constants/engine/geography";
-import { getLeaderWins, isPlayoffScenario, isYushoContention } from "@/engine/bout/boutContention";
+import {
+  getLeaderWins,
+  getTitleDecider,
+  isPlayoffScenario,
+  isYushoContention,
+} from "@/engine/bout/boutContention";
 import { getKimarite } from "@/engine/bout/kimarite/kimariteRegistry";
 import {
   isSanyakuRank,
@@ -393,6 +398,29 @@ function beatPlayoffImplications(p: PbpPipeline): void {
         }).text,
         "pre_bout",
         ["yusho_race"]
+      );
+    }
+    // W AA — "must win to force a playoff": one (or both) a win behind the
+    // leader on senshuraku.
+    const decider = getTitleDecider(east, west, world.currentBasho, world);
+    if (decider) {
+      const leaderName =
+        decider.leaderIds.map((id) => world.rikishi.get(id)?.shikona ?? "").join(" and ") ||
+        "the leader";
+      const contender = world.rikishi.get(decider.contenderIds[0] ?? "");
+      push(
+        BardEngine.resolve(
+          preBoutRng,
+          decider.bothCanTie ? "pre_bout.yusho_decider_threeway" : "pre_bout.yusho_decider",
+          {
+            SHIKONA: contender?.shikona ?? "",
+            LEADER: leaderName,
+            eastRikishiId: east.id,
+            westRikishiId: west.id,
+          }
+        ).text,
+        "pre_bout",
+        ["yusho_race", "yusho_decider"]
       );
     }
   }

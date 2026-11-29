@@ -414,6 +414,15 @@
   "With both men at the top, a playoff scenario looms large.",
   "The yusho could come down to a playoff — every bout from here is crucial."
  ],
+ "yusho_decider": [
+  "A must-win for %SHIKONA% — victory forces a playoff against %LEADER%; defeat hands over the cup.",
+  "%SHIKONA% has to win to keep the tournament alive — a playoff with %LEADER% is on the line.",
+  "Everything on this bout: %SHIKONA% wins and there is a playoff; %SHIKONA% loses and %LEADER% is champion."
+ ],
+ "yusho_decider_threeway": [
+  "Winner forces a playoff with %LEADER% — the cup goes to extra time no matter what.",
+  "Both men need this win to catch %LEADER% — the survivor earns a playoff."
+ ],
  "kensho": [
   "Sponsor banners line the kokugikan — %BANNERS% kensho envelopes await the winner of this bout.",
   "The prize money is stacked high today: %BANNERS% kensho payouts on the line for %EAST% versus %WEST%.",

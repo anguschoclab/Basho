@@ -85,3 +85,55 @@ export function isPlayoffScenario(
 
   return eastWins === maxWins && westWins === maxWins && eastWins === westWins;
 }
+
+export interface TitleDeciderInfo {
+  /** The one-back fighter(s) who can still tie the top with a win. */
+  contenderIds: string[];
+  /** Standings leader(s) in this division (max wins). */
+  leaderIds: string[];
+  /** Both fighters are one back — whoever wins forces a playoff. */
+  bothCanTie: boolean;
+  /** Division-leader win total entering the day. */
+  leaderWins: number;
+}
+
+/**
+ * W AA — "must win to force a playoff": the one-behind case isPlayoffScenario
+ * misses. Fires on the final day when exactly one side (or both) can reach
+ * the division lead with a win — covering contender-vs-scrub and
+ * contender-vs-leader. Both-tied-at-top stays isPlayoffScenario's lane.
+ */
+export function getTitleDecider(
+  east: Rikishi,
+  west: Rikishi,
+  basho: BashoState,
+  world: WorldState
+): TitleDeciderInfo | null {
+  if (basho.day !== FINAL_DAY || east.division !== west.division) return null;
+
+  const standings = basho.standings;
+  if (!standings || standings.size === 0) return null;
+
+  const maxWins = getLeaderWins(basho, world, east.division);
+  const eastWins = standings.get(east.id)?.wins ?? 0;
+  const westWins = standings.get(west.id)?.wins ?? 0;
+
+  // Both already tied at the top — the plain playoff-scenario lane.
+  if (eastWins === maxWins && westWins === maxWins) return null;
+
+  const eastCan = eastWins + 1 === maxWins;
+  const westCan = westWins + 1 === maxWins;
+  if (!eastCan && !westCan) return null;
+
+  const contenderIds = [eastCan ? east.id : null, westCan ? west.id : null].filter(
+    (id): id is string => id !== null
+  );
+  const leaderIds: string[] = [];
+  for (const [rid, rec] of standings) {
+    if (rec.wins !== maxWins) continue;
+    const r = world.rikishi.get(rid);
+    if (r?.division === east.division) leaderIds.push(rid);
+  }
+
+  return { contenderIds, leaderIds, bothCanTie: eastCan && westCan, leaderWins: maxWins };
+}

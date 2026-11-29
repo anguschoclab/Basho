@@ -124,3 +124,102 @@ describe("AA1 — day-15 sanshō stakes", () => {
     expect(tagged(r, "sansho_stakes")).toHaveLength(0);
   });
 });
+
+describe("AA3 — title-decider beat (must win to force playoff)", () => {
+  function deciderWorld(east: Rikishi, west: Rikishi, standings: [string, number][]) {
+    const basho = MockFactory.createBasho({
+      day: 15,
+      standings: new Map(standings.map(([id, wins]) => [id, { wins, losses: 14 - wins }])),
+    }) as BashoState;
+    return makeBoutWorld(east, west, { currentBasho: basho });
+  }
+
+  it("narrates 'must win to force playoff' for the one-behind contender", () => {
+    const east = mockRikishi("e-contender", { rank: "sekiwake", division: "makuuchi" });
+    const west = mockRikishi("w-scrub", { rank: "maegashira", division: "makuuchi" });
+    const leader = mockRikishi("leader-1", { rank: "yokozuna", division: "makuuchi" });
+    const world = deciderWorld(east, west, [
+      [east.id, 13],
+      [west.id, 9],
+      [leader.id, 14],
+    ]);
+    world.rikishi.set(leader.id, leader);
+    const r = narrate(east, west, world);
+    const lines = tagged(r, "yusho_decider");
+    expect(lines.length).toBeGreaterThan(0);
+    expect(lines.join("\n")).toMatch(new RegExp(leader.shikona));
+  });
+
+  it("announces playoff_forced when the contender wins", () => {
+    const east = mockRikishi("e-contender", { rank: "sekiwake", division: "makuuchi" });
+    const west = mockRikishi("w-scrub", { rank: "maegashira", division: "makuuchi" });
+    const leader = mockRikishi("leader-1", { rank: "yokozuna", division: "makuuchi" });
+    const world = deciderWorld(east, west, [
+      [east.id, 13],
+      [west.id, 9],
+      [leader.id, 14],
+    ]);
+    world.rikishi.set(leader.id, leader);
+    const r = narrate(east, west, world, makeBoutResult({ winner: "east" }));
+    const lines = tagged(r, "yusho_decider");
+    expect(lines.join("\n")).toMatch(/playoff|playoff/i);
+  });
+
+  it("announces title_decided when the contender loses", () => {
+    const east = mockRikishi("e-contender", { rank: "sekiwake", division: "makuuchi" });
+    const west = mockRikishi("w-scrub", { rank: "maegashira", division: "makuuchi" });
+    const leader = mockRikishi("leader-1", { rank: "yokozuna", division: "makuuchi" });
+    const world = deciderWorld(east, west, [
+      [east.id, 13],
+      [west.id, 9],
+      [leader.id, 14],
+    ]);
+    world.rikishi.set(leader.id, leader);
+    const r = narrate(east, west, world, makeBoutResult({ winner: "west" }));
+    const lines = tagged(r, "yusho_decider");
+    expect(lines.join("\n")).toMatch(new RegExp(leader.shikona));
+  });
+
+  it("fires the three-way variant when both fighters are one back", () => {
+    const east = mockRikishi("e-oneback", { rank: "sekiwake", division: "makuuchi" });
+    const west = mockRikishi("w-oneback", { rank: "komusubi", division: "makuuchi" });
+    const leader = mockRikishi("leader-1", { rank: "yokozuna", division: "makuuchi" });
+    const world = deciderWorld(east, west, [
+      [east.id, 13],
+      [west.id, 13],
+      [leader.id, 14],
+    ]);
+    world.rikishi.set(leader.id, leader);
+    const r = narrate(east, west, world);
+    expect(tagged(r, "yusho_decider").length).toBeGreaterThan(0);
+  });
+
+  it("does not fire when both are already tied at the top (playoff-scenario lane)", () => {
+    const east = mockRikishi("e-tied", { rank: "yokozuna", division: "makuuchi" });
+    const west = mockRikishi("w-tied", { rank: "ozeki", division: "makuuchi" });
+    const world = deciderWorld(east, west, [
+      [east.id, 14],
+      [west.id, 14],
+    ]);
+    const r = narrate(east, west, world);
+    expect(tagged(r, "yusho_decider")).toHaveLength(0);
+  });
+
+  it("does not fire before senshuraku", () => {
+    const east = mockRikishi("e-contender", { rank: "sekiwake", division: "makuuchi" });
+    const west = mockRikishi("w-scrub", { rank: "maegashira", division: "makuuchi" });
+    const leader = mockRikishi("leader-1", { rank: "yokozuna", division: "makuuchi" });
+    const basho = MockFactory.createBasho({
+      day: 14,
+      standings: new Map([
+        [east.id, { wins: 12, losses: 2 }],
+        [west.id, { wins: 8, losses: 6 }],
+        [leader.id, { wins: 13, losses: 1 }],
+      ]),
+    }) as BashoState;
+    const world = makeBoutWorld(east, west, { currentBasho: basho });
+    world.rikishi.set(leader.id, leader);
+    const r = narrate(east, west, world, makeBoutResult(), 14);
+    expect(tagged(r, "yusho_decider")).toHaveLength(0);
+  });
+});

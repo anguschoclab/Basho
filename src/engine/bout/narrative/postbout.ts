@@ -34,7 +34,7 @@ import {
 } from "@/constants/engine/narrative";
 import { CONTENTION_WINDOW, LEAPING_HENKA_SPEED } from "@/constants/engine/physics";
 import { HAIR_DOWN_LOSS_CHANCE, HAIR_DOWN_UPRIGHT_KIMARITE } from "@/constants/engine/bout";
-import { getLeaderWins } from "@/engine/bout/boutContention";
+import { getLeaderWins, getTitleDecider } from "@/engine/bout/boutContention";
 import { getKimarite } from "@/engine/bout/kimarite/kimariteRegistry";
 import { isPullStyleKimarite } from "@/engine/bout/ReplayMetadata";
 import { isLowerBodyArea } from "@/engine/health/BodyDefinitions";
@@ -1318,6 +1318,40 @@ function beatHenkaBackfire(p: PbpPipeline): void {
   );
 }
 
+function beatYushoDeciderOutcome(p: PbpPipeline): void {
+  const { east, loserRikishi, postBoutRng, push, west, winnerRikishi, world } = p;
+  // W AA — the must-win bout's verdict: contender wins → playoff forced;
+  // contender loses → the leader lifts the cup outright.
+  const basho = world.currentBasho;
+  if (!basho) return;
+  const decider = getTitleDecider(east, west, basho, world);
+  if (!decider) return;
+  const leaderName =
+    decider.leaderIds.map((id) => world.rikishi.get(id)?.shikona ?? "").join(" and ") ||
+    "the leader";
+  if (decider.contenderIds.includes(winnerRikishi.id)) {
+    push(
+      BardEngine.resolve(postBoutRng, "post_bout.playoff_forced", {
+        WINNER: winnerRikishi.shikona,
+        LEADER: leaderName,
+        winnerId: winnerRikishi.id,
+      }).text,
+      "post_bout",
+      ["yusho_race", "yusho_decider"]
+    );
+  } else if (decider.contenderIds.includes(loserRikishi.id)) {
+    push(
+      BardEngine.resolve(postBoutRng, "post_bout.title_decided", {
+        LOSER: loserRikishi.shikona,
+        LEADER: leaderName,
+        loserId: loserRikishi.id,
+      }).text,
+      "post_bout",
+      ["yusho_race", "yusho_decider"]
+    );
+  }
+}
+
 function beatSanshoOutcome(p: PbpPipeline): void {
   const { day, loserRikishi, postBoutRng, push, winnerRikishi, world } = p;
   // W AA — a needs_win holder's day-15 result cashes or kills the named prize.
@@ -2016,6 +2050,7 @@ export function narrateAftermath(p: PbpPipeline): void {
   beatFollowupDelivered(p);
   beatEdgeLetdown(p);
   beatPostBoutLeaderboard(p);
+  beatYushoDeciderOutcome(p);
   beatSanshoOutcome(p);
   beatSpoilerStrike(p);
   beatPostBoutStoryline(p);

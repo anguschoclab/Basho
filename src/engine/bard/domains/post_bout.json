@@ -761,6 +761,14 @@
   "No prize for %SHIKONA% — the committee's condition goes unmet after today's defeat.",
   "%SHIKONA% needed the win for the %PRIZE% and could not get it — empty-handed on senshuraku."
  ],
+ "playoff_forced": [
+  "%WINNER% wins — we have a playoff! %LEADER% must come back out for the cup!",
+  "He did it — %WINNER% forces a playoff against %LEADER%! The tournament is not over yet!"
+ ],
+ "title_decided": [
+  "%LOSER% falls — and with that, %LEADER% is the champion!",
+  "It is over — %LOSER% could not force the playoff, and %LEADER% lifts the Emperor's Cup."
+ ],
  "pull_charm": [
   "%WINNER% was determined to pull going backwards - not normally recommended, but he kept tugging until the %COUNT%th time proved the charm.",
   "Pull, retreat, pull again - %WINNER% went backwards %COUNT% times and the last one finally brought %LOSER% down.",
