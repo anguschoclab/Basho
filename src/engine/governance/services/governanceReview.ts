@@ -16,6 +16,7 @@ import { issueBailoutLoanIfNeeded } from "@/engine/economy/loans";
 import { getHeyaRoster, getActiveRikishi, getRikishi } from "@/engine/core/queries";
 import { PRESTIGE_ORDER, bandIndex } from "@/engine/history/prestige";
 import { findMergerTarget, executeMerger } from "@/engine/economy/mergers";
+import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { bumpTenure } from "@/engine/legacy/tenure";
 import type { StateImpact } from "@/engine/core/StateImpact";
@@ -170,7 +171,13 @@ function reviewFinancialInsolvency(
     heya.id !== world.playerHeyaId &&
     world.heyas.size > HEYA_FLOOR
   ) {
-    const targetId = findMergerTarget(world, heya.id);
+    // Resolve the queued batch before merging: the stale input world still
+    // lists heyas already merged this pass as targets, misses rosters
+    // in-flight to a just-merged stable, and drops earlier ClosedHeyaRecord
+    // writes (updateWorldField is last-wins). Same pattern as
+    // DynastyService's successionBase.
+    const mergeWorld = resolveImpacts(world, [builder.build()]);
+    const targetId = findMergerTarget(mergeWorld, heya.id);
     if (targetId) {
       builder.logEvent(
         "GOVERNANCE_RULING",
@@ -183,7 +190,7 @@ function reviewFinancialInsolvency(
         { heyaId: heya.id, importance: "headline" }
       );
       // Queue merger impact
-      builder.merge(executeMerger(world, heya.id, targetId, "financial_insolvency"));
+      builder.merge(executeMerger(mergeWorld, heya.id, targetId, "financial_insolvency"));
       return true;
     }
   }
@@ -205,7 +212,8 @@ function reviewNonFinancialMerger(world: WorldState, heya: Heya, builder: Impact
     getHeyaRoster(world, heya.id).length <= NON_FINANCIAL_MERGER_MAX_ROSTER &&
     heya.funds >= MERGER_THRESHOLD
   ) {
-    const targetId = findMergerTarget(world, heya.id);
+    const mergeWorld = resolveImpacts(world, [builder.build()]);
+    const targetId = findMergerTarget(mergeWorld, heya.id);
     if (targetId) {
       builder.logEvent(
         "GOVERNANCE_RULING",
@@ -217,7 +225,7 @@ function reviewNonFinancialMerger(world: WorldState, heya: Heya, builder: Impact
         },
         { heyaId: heya.id, importance: "headline" }
       );
-      builder.merge(executeMerger(world, heya.id, targetId, "chronic_underperformance"));
+      builder.merge(executeMerger(mergeWorld, heya.id, targetId, "chronic_underperformance"));
       return true;
     }
   }
@@ -305,10 +313,13 @@ function reviewRosterCollapse(world: WorldState, heya: Heya, builder: ImpactBuil
           { heyaId: heya.id, importance: "headline" }
         );
 
-        // Execute actual merger
-        const targetId = findMergerTarget(world, heya.id);
+        // Execute actual merger — resolve the queued batch first so a
+        // heya already merged this pass can't be picked as target and
+        // in-flight rosters are visible (see reviewFinancialInsolvency).
+        const mergeWorld = resolveImpacts(world, [builder.build()]);
+        const targetId = findMergerTarget(mergeWorld, heya.id);
         if (targetId) {
-          builder.merge(executeMerger(world, heya.id, targetId, "critically_low_roster"));
+          builder.merge(executeMerger(mergeWorld, heya.id, targetId, "critically_low_roster"));
           return true;
         }
       }

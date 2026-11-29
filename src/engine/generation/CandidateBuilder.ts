@@ -463,7 +463,15 @@ export function convertCandidateToRikishi(args: {
 
   converted = {
     ...converted,
-    citizenshipStatus: candidate.citizenshipStatus ?? converted.citizenshipStatus,
+    // dualCitizen outranks the raw status field: foreign-pool candidates
+    // carry citizenshipStatus:"foreign" from genesis even when dualCitizen,
+    // and honoring that here would silently re-bind the §5.3-exempt slot —
+    // the rikishi would count as foreign in quota checks despite having
+    // signed without consuming one (25-yr diagnostic: phantom +1
+    // foreign-slot violations on absorbed stables).
+    citizenshipStatus: candidate.dualCitizen
+      ? ("dual" as const)
+      : candidate.citizenshipStatus ?? converted.citizenshipStatus,
   };
   return converted;
 }

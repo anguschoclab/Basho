@@ -6,6 +6,8 @@ import {
   getHeyaForeignUsage,
   isAtForeignLimit,
 } from "@/engine/utils/citizenshipUtils";
+import { convertCandidateToRikishi } from "@/engine/generation/CandidateBuilder";
+import { SeededRNG } from "@/engine/core/rng";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 
 describe("citizenshipUtils", () => {
@@ -83,6 +85,27 @@ describe("citizenshipUtils", () => {
         citizenshipStatus: "dual",
       });
       expect(countsAsForeign(r, 2024)).toBe(false);
+    });
+
+    it("materializes a dualCitizen candidate as exempt — raw 'foreign' status must not clobber the §5.3 exemption", () => {
+      // Regression: foreign-pool dual citizens carry
+      // citizenshipStatus:"foreign" from genesis; at materialization the
+      // raw field overrode the "dual" derived from dualCitizen, so an
+      // exempt signing counted against the quota (25-yr diagnostic:
+      // phantom +1 foreign-slot violations on absorbed stables).
+      const candidate = MockFactory.createCandidate("dual-cand", {
+        nationality: "Mongolia",
+        dualCitizen: true,
+        citizenshipStatus: "foreign",
+      });
+      const r = convertCandidateToRikishi({
+        candidate,
+        rng: new SeededRNG("dual-seed"),
+        currentYear: 2026,
+        heyaId: "heya-1",
+      });
+      expect(r.citizenshipStatus).toBe("dual");
+      expect(countsAsForeign(r, 2026)).toBe(false);
     });
   });
 

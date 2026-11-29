@@ -773,6 +773,8 @@ function closeIfHeirlessAndDying(world: WorldState, heya: Heya, builder: ImpactB
   // otherwise the standard merger-target search prefers a same-ichimon stable.
   const parent = heya.branchedFromHeyaId ? getHeya(world, heya.branchedFromHeyaId) : undefined;
   // No roster cap — the mother stable can always fold a branch back in.
+  // `world` here is the resolved successionBase, so a parent already
+  // merged this pass is absent and parentCanAbsorb is false naturally.
   const parentCanAbsorb = parent !== undefined;
   const targetId = parentCanAbsorb ? parent.id : findMergerTarget(world, heya.id);
   if (!targetId) return false;

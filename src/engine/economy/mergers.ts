@@ -246,20 +246,33 @@ function transferRosterAcrossMerger(
 /**
  * Identify a suitable target stable for a merger.
  * Deterministic selection based on prestige, roster size, and random seed.
+ *
+ * `excludeHeyaIds` — heyas already queued for deletion in the current
+ * impact batch (caller passes `builder.build().deletedEntities?.heyaIds`).
+ * Mergers resolve against the pre-batch world, so a heya merged earlier in
+ * the same pass is still visible here; picking it as a target lands the
+ * absorbed roster on an id that gets deleted in the same batch —
+ * instant orphans (25-yr diagnostic: 53 orphans at the first merger wave).
  */
-export function findMergerTarget(world: WorldState, sourceHeyaId: Id): Id | null {
+export function findMergerTarget(
+  world: WorldState,
+  sourceHeyaId: Id,
+  excludeHeyaIds?: ReadonlySet<Id>
+): Id | null {
   const source = getHeya(world, sourceHeyaId);
   if (!source) return null;
 
   const rng = rngForWorld(world, "merger", `merger_${sourceHeyaId}_${world.year}_${world.week}`);
 
-  // Candidates: not the source, not the player, and prestige >= modest.
-  // Real JSA has no roster cap, so headroom no longer gates a target.
+  // Candidates: not the source, not the player, not queued for deletion,
+  // and prestige >= modest. Real JSA has no roster cap, so headroom no
+  // longer gates a target.
   const candidates: import("@/engine/types/heya").Heya[] = [];
   for (const h of world.heyas.values()) {
     if (
       h.id !== sourceHeyaId &&
       h.id !== world.playerHeyaId &&
+      !excludeHeyaIds?.has(h.id) &&
       (h.prestigeBand === "elite" || h.prestigeBand === "respected" || h.prestigeBand === "modest")
     ) {
       candidates.push(h);
@@ -267,10 +280,11 @@ export function findMergerTarget(world: WorldState, sourceHeyaId: Id): Id | null
   }
 
   if (candidates.length === 0) {
-    // Fallback: any stable — still never the player's heya
+    // Fallback: any stable — still never the player's heya or a doomed one
     const fallback: import("@/engine/types/heya").Heya[] = [];
     for (const h of world.heyas.values()) {
-      if (h.id !== sourceHeyaId && h.id !== world.playerHeyaId) fallback.push(h);
+      if (h.id !== sourceHeyaId && h.id !== world.playerHeyaId && !excludeHeyaIds?.has(h.id))
+        fallback.push(h);
     }
     if (fallback.length === 0) return null;
     return fallback[rng.int(0, fallback.length - 1)].id;

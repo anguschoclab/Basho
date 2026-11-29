@@ -589,10 +589,14 @@ drift from the AA1 ordering change ·
 in the build · `bun run test:slow` ✅ 18/19 — lintStrictGate "failure" is a
 240s execSync timeout under parallel load; standalone `eslint . --format
 json` = zero errors · e2e smoke ✅ 6/6 (golden-path + workstream) · 25-yr
-AA16 probe 〔RUNNING yr ~11/25 — **deaths landing on target**: 2 deaths in
-11 yrs ≈ 1/5.5yr vs real ~1/5-7yr; dropouts front-loaded (~44 in first 3
-yrs) then low-level churn 0-3/yr via debut window; population 716→623
-gentle decline; kyujo steady 3-7; `ill` concurrent ≤2〕 · close-out ✅
+AA16 probe ✅ COMPLETE (`scripts/sim/probe-attrition-results.txt`) —
+**deaths on target**: 4 in 25y ≈ 1/6.3yr vs real ~1/5-7yr, mean age 28,
+all lower-division; **dropouts as designed**: 71 total (mean age 19.3),
+front-loaded ~44 in first 3 yrs then debut-window churn 0-3/yr; kyujo
+steady 0-7; `ill` concurrent ≤2. Probe's population decline (716→163) was
+the since-fixed welfare-sanction recruitment freeze (`5d8f8a02` +
+`99004d0b`), not attrition — the v5 25-yr diagnostic held 681→662 actives
+with all AA16 mechanics in the build · close-out ✅
 `704ba9f4` — `docs/plans/megaplan.md` §1 `W AA` row + §3 deferred items +
 this plan → `docs/plans/archive/plan-day15-kyushu.md`.
 

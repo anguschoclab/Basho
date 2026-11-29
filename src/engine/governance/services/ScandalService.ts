@@ -80,7 +80,13 @@ export function reportScandal(
   builder.appendToWorldArray("governanceLog", [ruling]);
 
   if (isDisciplinaryClosure) {
-    const hostId = findMergerTarget(world, heyaId);
+    // Custody host must outlive the batch — a heya already queued for
+    // deletion this pass would take the suspended roster down with it.
+    const hostId = findMergerTarget(
+      world,
+      heyaId,
+      new Set(builder.build().deletedEntities?.heyaIds ?? [])
+    );
     if (hostId) {
       builder.updateHeya(heyaId, {
         custodyStatus: { hostHeyaId: hostId, sinceYear: world.year },
