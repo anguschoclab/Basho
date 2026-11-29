@@ -140,3 +140,46 @@ runtime/dependency state. Items marked **[fix]** land with this pass;
   `toSorted`/`toSpliced`/`Object.groupBy`/`Map.groupBy`;
   `structuredClone` only 7×. Low-risk adopt-as-you-touch policy.
   **[backlog]**
+
+## §6 Implementation status (2026-11-29 — all items landed)
+
+Every §1/§2 row is implemented and pinned. Per-workstream commits:
+
+| Item | Commit | Notes |
+| --- | --- | --- |
+| Phase 0 RED pins | `e697b55d` | 31 failing pins + 18 green controls across 5 files; committed before any production edit |
+| V21-03 (P0) | `2c3f9d50` | `TICK_COMPLETED.digest` optional; worker posts null-digest completion on `!rt.world`; `READY.worldExists` honored; store preserves digest when absent |
+| V21-07 | `bf8bca8f5` | `poolType` restored required; backfill covers BOTH `world.talentPool` + `world.candidatePool` (both live, serialized); type-check gate restored green |
+| V21-01 | `0a59d87f3` | provisional leader via `calculateDivisionStandings(basho, world, "makuuchi")` (PlayoffResolver import) |
+| V21-02 | `82de59252` | `pool.sponsors.get(sponsorId) ?? hints?.sponsor` |
+| V21-05 | `b3c302f89` | `divisionYushoMap[div] = divResult.winner` |
+| V21-06 | `f49b020dc` (with E10) | no-boutId resolves `todays[0]`; `currentBoutIndex` progress-only |
+| E10 | `f49b020dc` | marketability ≤100 clamp in economics.ts |
+| V21-04 | `e8e7e71f8` | 18 ownership gates across economy/governance/heya commands |
+| §C batch | `c21611bf8` | E3/E8/E10/E11/E12/E17/E18/E20/UI3/UI4/UI5/I2/D1/J2 |
+| §D platform | `38a5915a2` | Bun.Glob `sourceWalk` (7 scripts), zstd archive, Bun.sql diagnostics store, orphan baseline regen 184→208 + 28-entry triage |
+| Function splits | `876ed39d1` | see V21-08 below |
+| Gate repairs | `6d1f82d9` | see V21-09/V21-10 below |
+
+### New findings surfaced during implementation (all fixed)
+
+| ID | Sev | Finding | Resolution |
+| --- | --- | --- | --- |
+| V21-08 | P2 | **function-length ratchet stale** — 5 functions past the 150-LOC budget (`tickWeekTalentPool` 182, `reviewFinancialInsolvency` 161, `KeshoMawashiDisplay` 155, `generateCandidate` 155, `tickSuccessionCheck` 152); gate red on HEAD before this sweep | split into phase helpers (`876ed39d1`); rng draw order preserved verbatim in `generateCandidate` |
+| V21-09 | P2 | **avatarCoverage svg-only selector** — counted `svg[shape-rendering=crispEdges]` only, blind to the polished-PNG path after `97fcdc6f1` made ~99% of rosters resolve to `<img>` | selector → `[data-avatar]` (both media marked); 6/6 green (`6d1f82d9`) |
+| V21-10 | P3 | **HistoryDashboard stale fixtures** — tests expected lineage-less heyas to render; the lineage-coverage commit (`7aa0f64b5c`, parallel work) filters the section to `lineage.length > 0` | fixtures given a tenure; empty-heya test now asserts filtered-out rendering (intent preserved) |
+| V21-11 | P3 | **orphan baseline drift** — `baseline-orphans.json` at 184 vs 208 fresh detections (28 new + 4 re-resolved); catalog hand-maintained at 177 | regen via `audit-orphans.ts`, 28 triaged intentional w/ per-symbol verdicts, 4 stale map keys pruned; `generate-orphan-catalog.ts` added so the catalog is now generated, not hand-maintained |
+| V21-12 | P3 | **test-timings baseline** missing the 5 new v21 pin files (permanent-green escape) | `bun run test:timings -- fast` regen |
+
+### Final verification (post-implementation)
+
+- `bun run type-check` — clean (gate restored by V21-07)
+- `bun run lint` — clean
+- `bun run test` (full fast suite) — **1175 files / 11109 tests / 0 failures**
+- Audit gates green: unreferenced-exports (208 classified), designBible, functionLengthBudget, testTimingsBudget
+- `audit-orphans.ts` output identical under `tsx` and `bun` (walker contract)
+
+### Deferred / backlog (recorded, not landed)
+
+- ES2024 modernization debt (`toSorted`/`toSpliced`/`Object.groupBy`/`structuredClone`) — adopt-as-you-touch policy
+- `typescript` 6→7 lib bump — deliberately skipped (typescript-eslint 8.x compat; TS7 already powers type-check via `@typescript/native`)
