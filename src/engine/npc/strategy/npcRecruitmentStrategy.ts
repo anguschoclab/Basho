@@ -19,6 +19,7 @@ import {
   RECRUITMENT_SPITE_PREMIUM_MULTIPLIER,
   RECRUITMENT_MIN_BID,
 } from "@/constants/engine/economy";
+import { LOAN_ISSUANCE_THRESHOLD } from "@/constants/engine/economic";
 import { getHeyaRosterTarget } from "@/engine/generation/RecruitmentController";
 
 interface RecruitmentStrategy {
@@ -84,11 +85,15 @@ export const DefaultRecruitmentStrategy: RecruitmentStrategy = {
 
     const currentSize = (heya.rikishiIds ?? []).length;
 
-    // Insolvency freezes intake: stipends and signing bonuses are cash
-    // costs, so a stable in the red stops recruiting until it settles —
-    // same posture as a welfare recruitment-freeze sanction. Skeleton
-    // rosters keep a rescue path so a dying stable isn't forced to fold.
-    if (heya.funds < 0 && currentSize >= 6) return { impact: builder.build(), count: 0 };
+    // Insolvency freezes intake — but only at the JSA-critical tier
+    // (LOAN_ISSUANCE_THRESHOLD): a stable ¥1-4M in the red still signs
+    // recruits (transient dips are common league-wide), while a critical
+    // one can't cover stipends or signing bonuses. Same posture as a
+    // welfare recruitment-freeze sanction; skeleton rosters keep a rescue
+    // path so a dying stable isn't forced to fold.
+    if (heya.funds < LOAN_ISSUANCE_THRESHOLD && currentSize >= 6) {
+      return { impact: builder.build(), count: 0 };
+    }
 
     const count = Math.max(0, targetSize - currentSize);
 

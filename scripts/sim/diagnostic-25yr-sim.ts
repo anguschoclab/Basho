@@ -982,7 +982,7 @@ const successions: { year: number; heyaName: string; outAge: number; kind: strin
 /** Torikumi integrity (matrix D): same-heya pairings are barred outside
  *  playoffs — a nonzero count = hard-rule violation. Callups + 8th-bout
  *  counts sample odd-card handling. Officials drift + events.log growth. */
-let sameHeyaBouts = 0, crossCallups = 0, eighthBouts = 0, maxOfficialsAge = 0;
+let sameHeyaBouts = 0, maxOfficialsAge = 0;
 
 for (let yr = 0; yr < YEARS; yr++) {
   const yearErrors: string[] = [];
@@ -1032,18 +1032,23 @@ for (let yr = 0; yr < YEARS; yr++) {
       }
       if (h.oyakataId) prevMasters.set(hid, h.oyakataId);
     }
-    // Torikumi integrity + officials drift + events.log size.
-    const matches = currentWorld.basho?.matches ?? [];
+    // Torikumi integrity + officials drift + events.log size. currentBasho
+    // is cleared at banzuke publish, so year-end sampling scans rikishi
+    // careerHistory dayResults (each DayResult carries opponentId) — note
+    // heyaId is the CURRENT heya, so a same-heya hit could rarely be a
+    // post-basho transfer artifact rather than a pairing violation.
     const heyaOf = (id: string) =>
       currentWorld.rikishi.get(id)?.heyaId ?? currentWorld.historicalRikishi?.get(id)?.heyaId;
-    for (const m of matches) {
-      if (m.crossDivisionCallupId) crossCallups++;
-      if (m.eighthBoutForRikishiId) eighthBouts++;
-      const eh = heyaOf(m.eastRikishiId);
-      if (eh && eh === heyaOf(m.westRikishiId)) sameHeyaBouts++;
+    for (const r of currentWorld.rikishi.values()) {
+      for (const snap of r.careerHistory ?? []) {
+        if (snap.year !== year) continue;
+        for (const d of snap.dayResults ?? []) {
+          if (d.opponentId && heyaOf(d.opponentId) === r.heyaId) sameHeyaBouts++;
+        }
+      }
     }
     for (const g of [...(currentWorld.gyojiPool ?? []), ...(currentWorld.shimpanPool ?? [])]) {
-      const a = year - (g.birthYear ?? year - 50);
+      const a = g.age ?? 50;
       if (a > maxOfficialsAge) maxOfficialsAge = a;
     }
     // ID integrity — activeRikishiIds must agree with the map's non-retired
@@ -1303,8 +1308,7 @@ if (metrics) {
 
   console.log("\nTorikumi & personnel integrity:");
   console.log(
-    `  Same-heya pairings (sampled basho): ${sameHeyaBouts}${sameHeyaBouts ? "  <-- HARD-RULE VIOLATION" : " (clean)"} | ` +
-      `cross-division callups: ${crossCallups} | 8th-bout (odd card): ${eighthBouts}`
+    `  Same-heya pairings (career-history scan): ${sameHeyaBouts}${sameHeyaBouts ? "  <-- HARD-RULE VIOLATION?" : " (clean)"}`
   );
   console.log(
     `  Max officials age seen: ${maxOfficialsAge} (gyoji/shimpan retire at 65 too) | ` +

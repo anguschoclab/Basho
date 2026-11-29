@@ -15,6 +15,7 @@ import * as talentpool from "@/engine/generation/TalentPoolService";
 import { getRikishi, getHeyaRoster } from "@/engine/core/queries";
 import { isSekitoriDivision } from "@/constants/engine/rankDisplay";
 import { WEIGHT_JOURNEY_STALL_THRESHOLD } from "@/engine/training/WeightJourney";
+import { LOAN_ISSUANCE_THRESHOLD } from "@/constants/engine/economic";
 
 /** Skeleton-crew floor for the insolvency exodus — matches the intake-rescue
  * floor in evaluateVacancies so a stable can always shrink to viability. */
@@ -65,11 +66,12 @@ export function tickMonthlyNPC(world: WorldState): StateImpact {
 
     builder.merge(evaluateFinanceStrategy({ world, heya, oyakata }));
 
-    // Insolvency exodus: a stable in the red can't feed its unsalaried deshi —
-    // real stables shed mouths until the burn stops. One retires per monthly
-    // tick while funds stay negative; the skeleton floor keeps enough men to
-    // field a training room. Sekitori are JSA-paid and never leave this way.
-    if (heya.funds < 0) {
+    // Insolvency exodus at the JSA-critical tier (LOAN_ISSUANCE_THRESHOLD):
+    // a stable that deep in the red can't feed unsalaried deshi — real
+    // stables shed mouths until the burn stops. One retires per monthly
+    // tick; the skeleton floor keeps enough men to field a training room.
+    // Sekitori are JSA-paid and never leave this way.
+    if (heya.funds < LOAN_ISSUANCE_THRESHOLD) {
       const roster = getHeyaRoster(world, heya.id);
       const unsalaried = roster.filter((r) => !isSekitoriDivision(r.division));
       if (roster.length > EXODUS_ROSTER_FLOOR && unsalaried.length > 0) {
