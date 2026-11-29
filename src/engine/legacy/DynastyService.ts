@@ -233,14 +233,15 @@ function tickSuccessionCheck(world: WorldState): StateImpact {
       // drowning — a heya that took bailouts then recovered (sekitori income,
       // koenkai growth) has already answered the board's confidence question.
       const stillInsolvent = (heya.funds ?? 0) < LOAN_ISSUANCE_THRESHOLD;
-      const reason =
-        (tenure?.insolvencyEvents ?? 0) >= SUCCESSION_INSOLVENCY_EVENTS && stillInsolvent
-          ? "repeated insolvency — the board lost confidence"
-          : (tenure?.majorScandals ?? 0) >= SUCCESSION_MAJOR_SCANDALS
-            ? "accumulated major scandals"
-            : (heya.consecutiveUnderperformanceBasho ?? 0) >= SUCCESSION_UNDERPERFORMANCE_BASHO
-              ? "chronic underperformance"
-              : undefined;
+      const insolvencyDriven =
+        (tenure?.insolvencyEvents ?? 0) >= SUCCESSION_INSOLVENCY_EVENTS && stillInsolvent;
+      const reason = insolvencyDriven
+        ? "repeated insolvency — the board lost confidence"
+        : (tenure?.majorScandals ?? 0) >= SUCCESSION_MAJOR_SCANDALS
+          ? "accumulated major scandals"
+          : (heya.consecutiveUnderperformanceBasho ?? 0) >= SUCCESSION_UNDERPERFORMANCE_BASHO
+            ? "chronic underperformance"
+            : undefined;
 
       if (reason) {
         if (endIronmanCareer(world, builder, heya, oyakata, reason)) continue;
@@ -264,11 +265,23 @@ function tickSuccessionCheck(world: WorldState): StateImpact {
           const entry = getRikishi(base, sid) ?? base.historicalRikishi?.get(sid);
           return entry && !isSummary(entry);
         });
+        let transferred = false;
         if (viable) {
           builder.merge(triggerSuccession(base, heya.id, viable));
+          transferred = true;
         } else if (!closeIfHeirlessAndDying(base, heya, builder)) {
           const dummyId = `oyakata_trustee_${heya.id}_${world.year}`;
           builder.merge(triggerSuccessionWithGeneric(base, heya.id, dummyId));
+          transferred = true;
+        }
+        // A stable handed over for insolvency gets its terminal debt settled
+        // as a condition of the transfer — the incoming regime's backers
+        // (or JSA receivership for a trustee) absorb the write-down. Without
+        // it `stillInsolvent` stays true, the new master re-ticks the same
+        // trigger, and the stable churns successions while its roster drains
+        // to the fold line (10-yr probe: 13 succession_no_heir closures).
+        if (transferred && insolvencyDriven) {
+          builder.updateHeya(heya.id, { funds: LOAN_ISSUANCE_THRESHOLD });
         }
       }
     }

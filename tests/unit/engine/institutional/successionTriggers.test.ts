@@ -14,6 +14,7 @@ import { describe, it, expect } from "vitest";
 import { DynastyService } from "@/engine/legacy/DynastyService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { LOAN_ISSUANCE_THRESHOLD } from "@/constants/engine/economic";
 import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
 
@@ -80,6 +81,20 @@ describe("non-age succession triggers", () => {
       funds: 8_000_000, // back above water — historical events stay historical
     });
     expect(succeeded(world, "h-npc", oya.id)).toBe(false);
+  });
+
+  it("settles terminal debt on insolvency-driven transfer so the new master isn't instantly re-drowning", () => {
+    const { world } = worldWithHeya({
+      heyaId: "h-npc",
+      tenure: { insolvencyEvents: 3 },
+      funds: -20_000_000, // below MERGER_THRESHOLD — terminal debt
+    });
+    const impact = DynastyService.tickSuccessionCheck(world);
+    const next = resolveImpacts(world, [impact]);
+    // The incoming regime's backers absorb the write-down: funds lift to the
+    // loan band so the same trigger can't re-fire on the new master while the
+    // stable rebuilds. Still negative (debt remains) but no longer drowning.
+    expect(next.heyas.get("h-npc")!.funds).toBe(LOAN_ISSUANCE_THRESHOLD);
   });
 
   it("forces NPC succession after accumulated major scandals", () => {
