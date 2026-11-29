@@ -1,20 +1,128 @@
 # Bug Registry — v21 Deep-Dive
 
-> Fresh P0/P1 sweep of committed code (post-v20 closeout). Excludes the
-> in-flight heir-loans/lineage diff in the working tree — that code is under
-> active edit by the owner.
+> Live registry. Fresh P0/P1 sweep of committed code (post-v20 closeout),
+> plus re-verification of every deferred item in the v16–v20 registries.
+> Excludes the in-flight heir-loans/lineage diff in the working tree.
 >
 > Severity (v16 convention): **P0** data loss/corruption/player-visible
 > breakage · **P1** incorrect simulation semantics · **P2** UI lies/dead
-> controls · **P3** debt.
+> controls · **P3** debt/latent.
+>
+> **Supersedes:** `bug-registry-v16/v17/v19/v20.md` — every open item was
+> re-verified against current code; survivors carry forward below, resolved
+> items are dispositioned in §2. Older registries are frozen history.
 
-## Confirmed
+## §1 Confirmed — fresh findings (this pass)
 
 | ID | Sev | Location | Bug | Fix direction |
-|----|-----|----------|-----|---------------|
-| V21-01 | P1 | `basho/conditionalSansho.ts:36-43` | **E1 family survivor**: provisional `yushoId` picked by max-wins over the flat cross-division `basho.standings`. When a lower-division rikishi out-wins the makuuchi leader (juryo zensho vs 13-1 makuuchi — common), `determineSpecialPrizes`'s shukun-sho "beat the yusho winner" check tests against a rikishi no makuuchi candidate ever fought. Real path `concludeBashoCompetition` uses `calculateDivisionStandings(basho, world, "makuuchi")` with the explicit comment "a lower-division zensho must never outrank it" — the AM announcement diverges from the PM verdict. | scope the provisional-leader scan to `division === "makuuchi"` (reuse `calculateDivisionStandings`) |
+| --- | --- | --- | --- | --- |
+| V21-01 | P1 | `basho/conditionalSansho.ts:36-43` | **E1-family survivor**: provisional `yushoId` picked by max-wins over the flat cross-division `basho.standings`. When a lower-division rikishi out-wins the makuuchi leader (juryo zensho vs 13-1 makuuchi — common), `determineSpecialPrizes`'s shukun-sho "beat the yusho winner" check tests against a rikishi no makuuchi candidate ever fought. The real path `concludeBashoCompetition` scopes to makuuchi with the explicit comment "a lower-division zensho must never outrank it" — the AM committee diverges from the PM verdict. | scope the provisional-leader scan via `calculateDivisionStandings(basho, world, "makuuchi")` |
+| V21-02 | P1 | `tick/phases/phase05_monthly_boundary.ts:109,140-147` → `economy/SponsorContractService.ts:50-77` | **Stale-base clobber in the sequenced chain**: `collectSponsorRenewals` snapshots `sponsor`+`relIndex` from the BASE world; `renewSponsorContract` prefers `hints.sponsor` over the progressively-resolved pool and writes the whole `relationships` array + `loyalty` from it. (a) `tickMonthlyKoenkaiDemands` runs earlier in the same chain and churns `sponsor.relationships` (`koenkaiDemands.ts:223`) — the renewal resurrects the removed relationship. (b) Two same-sponsor renewals in one month: the second's stale array reverts the first's `endsAtTick`/`strength`. The `sequenceImpacts` machinery is defeated by the hint. | read `pool.sponsors.get(sponsorId)` in `renewSponsorContract` (hint only as findIndex fast-path) |
+| V21-03 | P1 | `worker/commands/lifecycle.ts:106-114` + `state/stores/gameStore.ts:144,190-200` | **pendingTick stuck-forever (V20-I1 residual)**: `onerror`/`onmessageerror` half fixed, but `TICK_DAY`/`TICK_MULTIPLE_DAYS`/`GO_ON_HOLIDAY` still silently no-op when `rt.world === null` — main thread already set `pendingTick: true`, nothing clears it → all later commands dropped = session soft-lock. Reachable post-crash (`onerror` clears flag but leaves `worker` non-null → next tick posts to dead worker). Smoking gun: worker posts `READY { worldExists }` (`engine.worker.ts:72`) and the READY case ignores it — the anticipated READY-path reset was never wired. | honor `READY.worldExists` / post `clearsPendingTick` when a tick arrives with `!rt.world` |
+| V21-05 | P1 | `lifecycle/concludeBasho.ts:199-203` | **Kuji fallback crowns the wrong division champion**: `resolveDivisionPlayoffs` returns the true `winner` (for a stalled tomoe-sen, `resolveTomoeSen` draws lots — `rng.pick(order)`), but `divisionYushoMap[division]` reads `lastMatch.result.winnerRikishiId` — the bout-12 winner, not the lot-drawn one. The victory narrative line already uses the correct `winner` (`PlayoffResolver.ts:345-349`), so the feed can announce rikishi A while the record books rikishi B. Makuuchi path is correct (`:82` uses `playoffResult.winner`). | `divisionYushoMap[division] = divResult.winner` |
+| V21-04 | P2 | `worker/commands/economy.ts` (12 handlers), `worker/commands/governance.ts:98-140`, `worker/commands/heya.ts:94-112` | **Missing ownership-gate convention**: siblings gate every heya-scoped command (`cmd.heyaId !== playerHeyaId → return`; "commands can arrive from any caller"). Ungated: `BUY_MYOSEKI`/`LEASE_MYOSEKI` (debit arbitrary `buyerHeyaId`), `HIRE/FIRE_STAFF` + `HIRE_STAFF_CANDIDATE` (mutate rival rosters), `PREPAY_LOAN`/`REQUEST_BAILOUT`, `SPEND_POLITICAL_CAPITAL` (burn a rival's capital), `CHANGE_ICHIMON` (rewrite a rival's clan), `APPLY_PRESS_CONFERENCE` (deltas on any heya + bypasses resolveImpacts via manual world spread for mediaState), `SET_RIKISHI_DIET`/`SET_RIKISHI_EFFORT` (no `rikishiOwnedByPlayer` where neighbors carry it). | add the same early-return gates; route mediaState write through an impact |
+| V21-06 | P2 | `state/game/bashoSlice.ts:131-149` ← `hooks/useBashoPageState.ts:73-76,117` + `hooks/useKeyboardShortcuts.ts:104` | **Index-domain mixing on the sim path**: `nextBoutIndex` is an index into `bashoDigest.matches` (all of today's bouts, played+unplayed), but `simulateSingleBout` uses `action.boutIndex` against `todays` (unplayed-only). The `boutId` findIndex rescue fixes the button path, but keyboard **'N'** passes `state.currentBoutIndex` with NO boutId → display-domain index applied to the unplayed list → simulates a bout `playedCount` slots ahead (out-of-order cards) or silently no-ops when the index overruns the unplayed list. Root cause: `currentBoutIndex = action.boutIndex + 1` conflates the two domains — any out-of-order sim (boutId path) corrupts it permanently. | store `unplayedIndex + 1` in `currentBoutIndex`, or drop the index arg and always resolve via boutId/first-unplayed |
+| V21-07 | P1 | `types/talent.ts` (`TalentCandidate`, no `poolType`) ← `generation/CandidateGenerator.ts:97-280` + `generation/TalentPoolMaintenance.ts:156-158` + `tests/unit/engine/recruitment/talentPoolSupply.test.ts:186,195` | **Dropped field + dead eligibility shift + red type-check on HEAD**: `CandidateGenerator` takes `poolType` (drives birthYear/schoolOrigin/tsukedashi/PA-floor) but never writes it onto the returned candidate; `TalentCandidate` has no `poolType`. `TalentPoolMaintenance`'s band-shift `candidate.poolType === "university" ? 2 : "foreign" ? 3 : 0` is `undefined === x` → always false → university +2 and foreign +3 eligibility windows NEVER fire → those candidates withdraw ~2-3 years early, shrinking the pools' supply. `talentPoolSupply.test.ts` builds candidates with `poolType:` — dead shape. Commit `addfc82a` ("Refactor types into domains") dropped the field; **type-check is RED on HEAD** (`TS2339` poolType + `TS2353` in test + `diagnostic-25yr-sim.ts` stale `WorldState.basho`/`Gyoji.birthYear` refs) — the gate that should have caught this is itself broken. | add `poolType: TalentPoolType` to `TalentCandidate`, write it in `CandidateGenerator`'s return, backfill from pool membership on save-load; fix stale script refs (`currentBasho`, narrow Gyoji) |
 
-## Under investigation
+## §2 Carried forward — re-verified OPEN (from v16–v20)
 
-- `.sort()` on possibly-shared state arrays (111 unscoped candidates)
-- `standings` consumers: tenure.ts (intentionally global — sekitori filter), PlayoffResolver (division-filtered, ok)
+| Orig | Sev | Location | Bug (verified this pass) |
+| --- | --- | --- | --- |
+| V20-E8 | P2 | `committee/committee.ts:143-155`; rendered via `NarrativeSummarySections.tsx` `committee[].votesFor` | Vote record contradicts outcome: `votesAgainst` derives from `abs(bounded)/cap`, not the decision — a promoted rikishi can display "0-23". Model votes as support-for-decision or clamp display. |
+| V20-E10 | P3 | `economy/economics.ts:117,142` | `marketability` uncapped (+5/+2 per kinboshi/ginboshi, `popularity` clamps 100). Impact bounded — `outsideIncomeStarFactor` saturates at 1.3 (m≥80) — so stat-drift/design-note, not income exploit. Clamp to band or document intentional unbounded. |
+| V20-E11 | P3 | `calendar/schedule.ts:816-828` | Legacy `scheduleJuryoWithCrossover` self-selection path (`slice(0, min(oddSlots,5,len))`) lacks the `planDivisionCallups` parity; reachable when `callupIds` not supplied (`extraPoolIds` undefined). |
+| V20-E12 | P3 | `calendar/schedule.ts:1056` vs `matchmaking/MatchmakingPhases.ts:207` | Empty-heyaId predicate still divergent: `x !== undefined && x === y` treats `""`===`""` as same-heya (blocks pairing); truthiness treats `""` as no-heya (allows). Normalize. |
+| V20-E17 | P3 | `generation/FamilyBondService.ts:62-79` | `mintSibling` clones `avatarConfig` verbatim (identical faces) + `birthYear+gap` unclamped → under-age debutants. |
+| V20-E18 | P3 | `lifecycle/PlayoffResolver.ts:141-143` | tomoe-sen both-missing: `east ? eastId : westId` names the missing `westId` yusho winner when BOTH east/west are absent — should fall to the idle rikishi or bail. |
+| V20-E20 | P3 | `simulation/TournamentSimulator.ts:96-101` | Autosim has NPC morning-kyujo but no player-side equivalent — player entrants compete injured while tick-mode resolves `kyujo_decision` (dev tooling, bounded). |
+| V20-E3 | P3 | `constants/engine/health.ts:96-100`; `health/InjuryService.ts:357` | `AGGRAVATION_CHANCE_BY_SEVERITY` lacks `"none"` key → `?? 0.12` gives severity-none injuries the moderate rate (latent — needs `r.injured` with severity "none"). Add `none: 0`. |
+| V20-UI3 | P3 | `constants/engine/geography.ts:24` | `Yamanashi: "kanto"` contradicts file's own Chūbu definition (Yamanashi is Kōshin'etsu → Chūbu). One-line value fix. |
+| V20-UI4 | P3 | `presenters/projections/heyaUI.ts:116` | `targetStyle: "neutral"` hardcoded literal + `recruitment` DTO block has zero component readers (test-only). Remove or wire. |
+| V20-UI5 | P3 | `state/game/provider/useCommandActions.ts:200`; `state/game/gameContextInstance.ts:67` | `requestDegeiko` context method — composed but zero call sites (DegeikoPanel dispatches sendCommand directly). Wire or remove. |
+| V20-I2 | P3 | `constants/engine/rankDisplay.ts` `.salary` field | Static 2026 schedule still in registry — now a dead/trap field: all UI reads era-aware `salaryBreakdown` (`jsaSekitoriSalary`), so the stale-2027 symptom is gone but the field still lies to any new consumer. Route through era fn or drop. |
+| V20-D1 | P3 | exports: `ALL_COMMITTEES`, `YDC_COMMITTEE` (self-ref only), `RING_DIAMETER_METERS`, `KENSHO_SPLIT.jsaFee`; milestone kinds `"oldest_in_division"`/`"career_bouts"` (union members, no writers) | Dead exports verified still unconsumed (0 external refs). `SENSURAKU_*`/`fifthScore`/`practicePartners` either removed or live — dropped from list. Knip/orphan gate candidates. |
+| V20-J2 | P3 | `.windsurf/audit/` | ORPHAN-CATALOG.md still drifted: 177 ORPH- refs vs 184 baseline-orphans entries (JSON + tracker.csv consistent at 184 — the gated artifact is fine, companion doc stale). |
+
+## §3 Dispositioned — verified RESOLVED this pass (do not re-open)
+
+| Orig | Item | Proof |
+| --- | --- | --- |
+| V20-E15 | NPC signing age-gate asymmetry | `isCandidateAgeEligible` gates bids at `TalentPoolNPCRecruitment.ts:124,303,458` (labeled "V20-E15") + `resolveCandidateSuitor` at `TalentPoolOffers.ts:114-121` + `offerCandidate:43` |
+| V20-E16 | citizenshipStatus flip | `RosterFactory.ts:377-379` sets `citizenshipStatus="native"` with the nationality flip |
+| V17-D01 | duplicate MH-* headline ids | salted ids: `headlineMintSeq(world.mediaState)` + week + dayIndex + caller salt (`MediaEventService.ts:47`, `MediaPreBashoService.ts:31`) |
+| V17-D02 | myoseki ownerId dangle | resolve-time sweep `sweepMyosekiRefsToRemovedOwners` (`ImpactResolver.ts:347-370`) + `releaseElderStockToPool` at merger site |
+| V17-D03 | advisor foreign-slot divergence | canonical usage at `AdvisorService.ts:367` (labeled V17-D03) |
+| V17-D04 | getHeyaRoster memo staleness | `impactAffectsRosterQueries` → `clearQueryCaches()` per-impact at `ImpactResolver.ts:19-42,636` |
+| V19 S6-5b | loan-id seq jump | cleared v20 (loan seq salted) — `loans.ts:143` includes week+count salt |
+| V16 debt | all P0/P1 items | registry's own disposition — all fixed post-verdict |
+
+## §4 New-file audit notes
+
+- `sort()` on state arrays: audited — all hits sort locally-built arrays; the
+  one scary-looking site (`npc/handlers.ts:194`) sorts a freshly-built array
+  on a shallow-cloned object. No input-world mutation.
+- `deepMerge` in `updateRikishi` treats Maps as plain objects (would corrupt
+  to `{}`); entity types carry no Map-valued fields → latent trap only.
+- JSON save codec: Map/Set tagged, 128MB cap — sound. `Infinity`→`null`
+  hazard checked: no state field can hold non-finite (all Infinity uses are
+  runtime-only).
+
+## §5 Platform & best-practice research (2026-11 pass)
+
+Findings from reviewing sim/management-game conventions and current
+runtime/dependency state. Items marked **[fix]** land with this pass;
+**[backlog]** are recorded for later.
+
+### Best-practice conventions — where this codebase violates its own rules
+
+| Convention (industry + repo's own) | Status | Violations |
+| --- | --- | --- |
+| Commands at the trust boundary get ownership/authority validation | Convention exists in most `worker/commands/*` files | **V21-04** — 17 ungated handlers across economy/governance/heya |
+| Every worker-posted command yields a terminal response (ack/error) — a command that can no-op silently is a soft-lock vector | Mostly held | **V21-03** — `!rt.world` ticks post nothing; `READY.worldExists` never honored |
+| Derived facts have a single source of truth; consumers scope data to the domain they claim | Enforced for yusho (makuuchi-scoped at conclude) | **V21-01** (provisional leader uses flat standings), **V20-E12** (empty-heyaId pairing predicate diverges between schedule.ts and MatchmakingPhases) |
+| Resolved winners come from the resolver's return value, not re-derived from inputs | Held for makuuchi playoff | **V21-05** (division path reads `lastMatch` winner, not `divResult.winner`) |
+| Producers in a progressive-resolution chain read the chain's world, never the base snapshot | `sequenceImpacts` machinery exists and is used correctly elsewhere | **V21-02** (`hints.sponsor` stale-base reuse) |
+| Index arguments carry one domain; cross-domain indices get explicitly translated | — | **V21-06** (display vs unplayed bout index mixing) |
+| Derived stats clamp to their display/semantic band | `popularity` clamps to 100 | **V20-E10** (`marketability` unbounded) |
+| Player commands are idempotent / guarded at the handler | Held for recruitment spends | ok |
+| Deterministic: seeded RNG only, no `Math.random`, no wall-clock in engine | Held repo-wide (checked) | ok |
+| World updates are immutable impacts through `resolveImpacts` | Held — one bypass remains | V21-04 `APPLY_PRESS_CONFERENCE` mediaState manual spread |
+| Save schema is versioned + size-capped; storage degrades gracefully | Held (`CURRENT_SAVE_VERSION`, 128MB cap, sticky failure latches, LZ fallback) | ok |
+
+### Bun / dependency state
+
+- **Bun runtime: 1.4.5 installed = latest stable** (security release, Nov 19).
+  `packageManager` pin still says `bun@1.3.14` — stale. **[fix]** bump pin
+  to `bun@1.4.5`.
+- `bun outdated`: only safe patch/minor drift — `vitest 5.1.0→5.1.2`,
+  `vite 8.3.5→8.4.0`, `typescript-eslint 8.72.2→8.74.0`, `recharts` patch,
+  `postcss`, `@types/react`, `@testing-library/user-event 14.6.13`,
+  `@vitest/coverage-v8 5.1.2`, `@rolldown/plugin-babel 0.3.2`,
+  `tailwind-merge` patch. **✅ APPLIED** (pins bumped + `bun install` clean;
+  `lucide-react 1.64→1.84` included per user direction).
+- **`bun run type-check` is RED on HEAD** — `TS2339` `poolType` (V21-07) +
+  `TS2353` dead-shape test objects + `diagnostic-25yr-sim.ts` stale
+  `WorldState.basho`/`Gyoji.birthYear` refs. Pre-existing on committed code,
+  unrelated to the dep bumps — the type-check gate is currently broken,
+  which is how V21-07 slipped in. **[fix]** restore green gate (V21-07 fix
+  and script refs), then keep it enforced.
+- **Skipped deliberately**: `typescript 6→7` (the `typescript` package
+  feeds eslint/IDE — TS7 via `@typescript/native` is already used for
+  type-check; bumping the lib copy would break typescript-eslint 8.x).
+- **Bun 1.4 features applicable here** (Bun only runs scripts + package
+  management — the shipped runtime is Chromium/Electron, so runtime APIs
+  like CompressionStream do NOT replace the lz-string browser path):
+  - `Bun.Glob` — replaces hand-rolled `readdirSync` recursion in
+    `scripts/audit/*` (perf-hotspots, engine-reviewer, measureFunctions,
+    designScan, duplicateExports). **[backlog]** cosmetic simplification.
+  - `node:zlib` zlib-ng `gzipSync`/`zstdCompressSync` — archiving large
+    sim outputs / save-analysis tooling. **[backlog]**
+  - `Bun.sql`/`bun:sqlite` (reworked in 1.4.4, ~48% less CPU per query) —
+    candidate store for diagnostic/sim-run history instead of ad-hoc JSON
+    files. **[backlog]** architectural.
+  - `fetch` `compress` option, `CompressionStream` native — not needed by
+    current scripts; noted for completeness.
+- **ES2024 modernization debt** (target is ES2024): zero uses of
+  `toSorted`/`toSpliced`/`Object.groupBy`/`Map.groupBy`;
+  `structuredClone` only 7×. Low-risk adopt-as-you-touch policy.
+  **[backlog]**
