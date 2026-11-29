@@ -114,7 +114,7 @@ export function onBoutResolvedEconomics(
 
     builder.updateRikishi(winner.id, {
       economics: updatedEconomics,
-      marketability: existingMarketability + marketabilityScale,
+      marketability: Math.min(100, existingMarketability + marketabilityScale),
     });
 
     // Heya receives ¥0 from kensho (real-world JSA model)
@@ -139,7 +139,7 @@ export function onBoutResolvedEconomics(
           existingEconomics.popularity + marketabilityScale * MARKETABILITY_POPULARITY_MULTIPLIER
         ),
       },
-      marketability: existingMarketability + marketabilityScale,
+      marketability: Math.min(100, existingMarketability + marketabilityScale),
     });
   }
 

@@ -129,14 +129,24 @@ function simulateSingleBout(
   if (!state.world.currentBasho) return state;
   const basho = state.world.currentBasho;
   const todays = basho.matches.filter((m) => m.day === basho.day && !m.result);
-  let unplayedIndex = action.boutIndex;
+  // V21-06: two index domains used to be conflated here — the no-boutId
+  // path read action.boutIndex as an index into the UNPLAYED list while
+  // callers (keyboard 'N', digest-derived nextBoutIndex) pass a
+  // display-domain index over ALL of today's bouts. Once any bout resolves
+  // the domains diverge and 'N' skipped ahead or dead-keyed. The only
+  // unambiguous "next" is the first unplayed bout; boutId resolves to its
+  // unplayed-list position, and an already-resolved boutId is a no-op
+  // instead of silently resolving a different bout.
+  let unplayedIndex = 0;
   if (action.boutId) {
     const idx = todays.findIndex((m) => m.boutId === action.boutId);
-    if (idx >= 0) unplayedIndex = idx;
+    if (idx < 0) return state;
+    unplayedIndex = idx;
   }
   const target = todays[unplayedIndex];
-  const playerTactic = ((target?.boutId ? state.world.boutTactics?.[target.boutId] : undefined) ??
-    (action.boutId ? state.boutTactics[action.boutId] : undefined)) as BoutTactic | undefined;
+  if (!target) return state;
+  const playerTactic = (state.world.boutTactics?.[target.boutId] ??
+    state.boutTactics[target.boutId]) as BoutTactic | undefined;
   const { world, result } = worldEngine.simulateBoutForToday(
     state.world,
     unplayedIndex,
@@ -146,7 +156,9 @@ function simulateSingleBout(
     ...state,
     world,
     lastBoutResult: result ?? state.lastBoutResult,
-    currentBoutIndex: action.boutIndex + 1,
+    // Progress-only counter — no caller feeds it back into the unplayed
+    // domain (V21-06). 'N' always resolves todays[0].
+    currentBoutIndex: state.currentBoutIndex + 1,
     uiWorldRevision: bump + 1,
   };
 }
