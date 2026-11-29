@@ -256,6 +256,10 @@ export interface Rikishi {
    *  oyakata father's former ring name, assumed verbatim at sekitori
    *  promotion). Feeds press beats and namesake-expectation narrative. */
   shikonaInheritedFrom?: string;
+  /** W AA13 — a public promotion pledge ("I will make sekitori this year").
+   *  Honored or expired, it is cleared at the next banzuke publish. */
+  pledge?: { goal: "sekitori"; madeYear: number; madeBasho: string };
+
   /** Phase 5: Alumni & Legacy tracking */
   heyaHistory: Array<{ heyaId: string; joinWeek: number; leaveWeek?: number }>;
   lineage: {

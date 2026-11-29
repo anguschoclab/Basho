@@ -290,3 +290,7 @@ export const GRIP_CONCEDED_MIN_BOUTS = 3;
 /** W Z — popularity/marketability score (0-100 scale) that earns the
  *  fan-favorite callout. Stretch item from the Day-13/14 audit. */
 export const FAN_FAVORITE_MIN = 75;
+
+// W AA13 — chance a streaking makushita regular publicly pledges sekitori
+// in the post-basho council window.
+export const PLEDGE_CHANCE = 0.15;

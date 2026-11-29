@@ -432,7 +432,7 @@ describe("PR#1203 — oyakata incident dedup semantics", () => {
 // every template resolves with the event context and emits no [MISSING:].
 describe("PR#1205 — oversleeping narrative enrichment", () => {
   it("variant counts meet the enrichment targets", async () => {
-    const events = (await import("@/engine/bard/domains/events.json")).default as Record<
+    const events = (await import("@/engine/bard/domains/events.json")).default as unknown as Record<
       string,
       Record<string, string[]>
     >;

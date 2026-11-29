@@ -95,6 +95,8 @@ export function applyNewRanks(
           sanyakuPromotionThisBasho: isSanyakuPromotion || undefined,
           shikona: shikonaChange.shikona,
           shikonaInheritedFrom: shikonaChange.inheritedFrom,
+          // W AA13 — a sekitori pledge is honored (or expires) at publish.
+          pledge: undefined,
           economics: {
             ...(rikishi.economics ?? {
               cash: 0,
@@ -124,6 +126,7 @@ export function applyNewRanks(
           interventionUsedThisBasho: false,
           recentlyReturnedFromInjury: wasKyujoFromInjury || undefined,
           sanyakuPromotionThisBasho: isSanyakuPromotion || undefined,
+          pledge: undefined,
           economics: {
             ...(rikishi.economics ?? {
               cash: 0,

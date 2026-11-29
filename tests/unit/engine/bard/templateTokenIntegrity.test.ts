@@ -736,6 +736,9 @@ for (const k of [
   "ORDINAL_WORD",
   "N",
   "LEADER",
+  "OYAKATA",
+  "SIBLING",
+  "INHERITED",
   ...bagContextKeys(),
 ]) {
   BAG_CONTEXT[k] = "X";

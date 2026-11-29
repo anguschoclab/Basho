@@ -1,573 +1,759 @@
 {
-  "training": {
-    "milestone": [
-      "%SHIKONA% is making measurable progress this week.",
-      "A strong training cycle for %SHIKONA% — the work is paying off.",
-      "%SHIKONA% continues to improve in key areas."
-    ],
-    "title": ["Training Update", "%SHIKONA%: Training Progress", "Weekly Training Report"],
-    "summary": [
-      "%SHIKONA% has completed a successful training cycle.",
-      "Steady improvement observed for %SHIKONA% this week.",
-      "%HEYANAME% reports solid progress for %SHIKONA% on the clay."
-    ],
-    "breakthrough_title": [
-      "%SHIKONA% Breakthrough",
-      "Major Progress for %SHIKONA%",
-      "%SHIKONA%: Technical Leap"
-    ]
-  },
-  "economy": {
-    "kensho_title": ["Kensho prize money", "Sponsor Envelopes Awarded", "Bout Bounties Claimed"],
-    "kensho_summary": [
-      "%ENVELOPES% envelope(s) awarded (¥%AMOUNT%).",
-      "The winner collects %ENVELOPES% kensho envelopes, totaling ¥%AMOUNT%.",
-      "A haul of ¥%AMOUNT% from %ENVELOPES% sponsor envelopes."
-    ],
-    "special_prize_title": ["Special Prize Awarded!"],
-    "special_prize_summary": ["Awarded %PRIZETYPE%-shō for outstanding performance (¥%AMOUNT%)."],
-    "insolvency_title": ["Financial Insolvency"],
-    "insolvency_summary": ["%HEYANAME% has run out of funds! Bankruptcy is an imminent threat."],
-    "deficit_title": ["Operating Deficit"],
-    "deficit_summary": [
-      "%HEYANAME% is operating at a ¥%AMOUNT% deficit this month. Reserve funds are depleting.",
-      "Financial pressure mounts: %HEYANAME% loses ¥%AMOUNT% after upkeep and salaries.",
-      "Stability warning: %HEYANAME% spend exceeds income by ¥%AMOUNT%."
-    ],
-    "title": ["Financial Report", "Monthly Ledger Update", "Accounts Settled"],
-    "summary": [
-      "%HEYANAME% posted its financial report for the period.",
-      "The books were reconciled at %HEYANAME% — the ledger is up to date.",
-      "A routine financial accounting was completed at %HEYANAME%."
-    ],
-    "market_shifts": [
-      "Sponsor interest shifted around %HEYANAME% this month.",
-      "The market moved quietly — %HEYANAME% adjusted its books accordingly.",
-      "Economic currents shifted; %HEYANAME% reports the month's balance."
-    ],
-    "loan_title": ["Loan Activity", "Credit Transaction"],
-    "loan_summary": [
-      "%HEYANAME% processed a loan transaction.",
-      "A loan movement was recorded on %HEYANAME%'s books."
-    ],
-    "market_title": ["Market Activity", "Market Movement"],
-    "market_summary": [
-      "%HEYANAME% recorded market activity this month.",
-      "Market dealings were settled at %HEYANAME%."
-    ]
-  },
-  "lifecycle": {
-    "title": ["Career Milestone", "Sumo Life Cycle Event"],
-    "summary": ["A significant event in the career of %SHIKONA%."],
-    "retirement_title": ["%SHIKONA% Retires", "Intai: %SHIKONA%"],
-    "retirement_summary": [
-      "After a distinguished career, %SHIKONA% has decided to hang up his mawashi.",
-      "%SHIKONA% announces his retirement from professional sumo."
-    ],
-    "naturalization_title": ["Naturalization: %SHIKONA%", "%SHIKONA% Obtains Citizenship"],
-    "naturalization_summary": [
-      "%SHIKONA% has officially completed the naturalization process, securing his future in the Association.",
-      "Legal milestone: %SHIKONA% is now a Japanese citizen."
-    ],
-    "merger_title": ["Stable Merger", "Heya Reorganization"],
-    "merger_summary": ["Administrative shift: %HEYANAME% has completed a merger process."]
-  },
-  "rivalry": {
-    "formed_title": ["New rivalry emerges"],
-    "formed_summary": ["%A_NAME% has developed a personal grudge against %B_NAME%."],
-    "escalated_title": ["Rivalry intensifies (%HEAT%)"],
-    "escalated_summary": ["The tension between %A_NAME% and %B_NAME% has reached a %HEAT% heat."],
-    "title": [
-      "Bad Blood: %WINNER% vs %RIVAL%",
-      "Rivalry Reaches Boiling Point",
-      "Tensions Explode on the Dohyo",
-      "A Grudge Settled in Dirt",
-      "Heat Spike: %WINNER% Defeats %RIVAL%"
-    ],
-    "press_rumors": [
-      "The friction between %SHIKONA% and %RIVAL% is the talk of the arena after today's bout.",
-      "Whispers in the keiko-ba suggest this rivalry has become intensely personal after %WINNER%'s victory.",
-      "The sports papers are having a field day with the rising tension between %SHIKONA% and %RIVAL%.",
-      "%LOSER% stormed out of the hall following the match, fueling rumors of genuine bad blood with %WINNER%.",
-      "Observers note that %SHIKONA% and %RIVAL% refused to acknowledge each other after the bout—the animosity is palpable."
-    ]
-  },
-  "welfare": {
-    "title": ["Welfare Update", "Compliance Notice"],
-    "summary": [
-      "%HEYANAME%'s welfare compliance status was updated: %STATUS%.",
-      "A welfare review at %HEYANAME% concluded — status: %STATUS%."
-    ],
-    "alert_title": ["Welfare Alert"],
-    "alert_summary": ["%HEYANAME% is under scrutiny for welfare compliance. Status: %STATUS%"]
-  },
-  "medical": {
-    "title": ["Medical Report", "Health Update", "Medical Assessment"],
-    "summary": [
-      "%SHIKONA%'s condition was reviewed — status: %STATUS%.",
-      "Medical staff issued an update on %SHIKONA%: %STATUS%.",
-      "The heya received a medical report for %SHIKONA% — %STATUS%."
-    ]
-  },
-  "awards": {
-    "title": ["Award Conferred", "%SHIKONA% Honored", "Formal Recognition"],
-    "summary": [
-      "%SHIKONA% received formal recognition for recent achievements.",
-      "The association conferred an award on %SHIKONA%.",
-      "Honors were bestowed on %SHIKONA% in a brief ceremony."
-    ]
-  },
-  "recruiting": {
-    "title": [
-      "New Recruit Signed",
-      "Scouting Success",
-      "Prospect Joins a Stable",
-      "New Talent Secured",
-      "Recruitment Update",
-      "A New Face at %HEYANAME%"
-    ],
-    "scouting_reports": [
-      "Scouts report a promising new recruit: %SHIKONA% joins %HEYANAME%.",
-      "%SHIKONA% has been discovered and signed by %HEYANAME%.",
-      "A new prospect, %SHIKONA%, enters the pipeline at %HEYANAME%.",
-      "%HEYANAME% welcomes %SHIKONA% to their stable — a notable addition to the roster.",
-      "Scouting efforts pay off as %HEYANAME% officially signs %SHIKONA%.",
-      "A promising journey begins for %SHIKONA%, the latest recruit to join %HEYANAME%.",
-      "With an eye to the future, %HEYANAME% has successfully recruited %SHIKONA%.",
-      "The pipeline grows: %SHIKONA% has committed to training at %HEYANAME%."
-    ]
-  },
-  "management": {
-    "decision_title": ["Stable Decision", "Management Call", "Directive Issued"],
-    "decision_summary": [
-      "%HEYANAME% leadership set a new directive for the stable.",
-      "The oyakata at %HEYANAME% made a management decision.",
-      "%HEYANAME%'s leadership settled on a course of action."
-    ],
-    "roster_overflow_title": ["Roster Adjustment", "Roster Overflow", "Roster Trimmed"],
-    "roster_overflow_summary": [
-      "%HEYANAME% released %SHIKONA% to bring the roster within limits.",
-      "%SHIKONA% departs %HEYANAME% amid roster overflow.",
-      "Roster pressure forced %HEYANAME% to part ways with %SHIKONA%."
-    ]
-  },
-  "facility": {
-    "upgraded_title": ["Facility Upgraded", "Grounds Improved"],
-    "upgraded_summary": [
-      "%HEYANAME% completed an upgrade to its facilities.",
-      "Improvements were finished at %HEYANAME% — the stable's grounds are better for it."
-    ],
-    "degraded_title": ["Facility Degraded", "Grounds Deteriorating"],
-    "degraded_summary": [
-      "%HEYANAME%'s facilities have degraded through neglect.",
-      "Upkeep lapsed at %HEYANAME% — the training grounds are wearing down."
-    ]
-  },
-  "basho": {
-    "day_title": ["Day %DAY%", "Tournament Action: Day %DAY%", "Basho Progress: Day %DAY%"],
-    "day_summary": [
-      "Tournament day %DAY% begins.",
-      "The action resumes on day %DAY% of the basho.",
-      "Rikishi prepare for the challenges of day %DAY%."
-    ],
-    "status_title": ["Basho Status Update", "Tournament News", "Kokugikan Report"],
-    "status_summary": [
-      "Tournament progress: %DAY% days concluded. Standing: %SHIKONA% (%WINS%-%LOSSES%).",
-      "The race for the Cup continues. %SHIKONA% currently holds a %WINS%-%LOSSES% record.",
-      "Basho Update: %SHIKONA% is %WINS%-%LOSSES% after a crucial day of action."
-    ],
-    "bout_title": [
-      "Bout concluded",
-      "Result: %WINNER% vs %LOSER%",
-      "Day %DAY% Matchup Decided",
-      "Victory for %WINNER%",
-      "Match ends in %KIMARITE%",
-      "Match Result",
-      "Dohyo Decision"
-    ],
-    "bout_summary": [
-      "Winner decided by %KIMARITE%.",
-      "%WINNER% defeats %LOSER% via %KIMARITE%.",
-      "A decisive %KIMARITE% secures the win for %WINNER%.",
-      "%LOSER% falls to %WINNER%'s %KIMARITE%.",
-      "The bout concludes with %WINNER% executing a clean %KIMARITE%.",
-      "The bout ends with a decisive %KIMARITE%.",
-      "Victory claimed via %KIMARITE%."
-    ],
-    "concluded_title": ["%BASHONAME% Basho Concluded"],
-    "concluded_summary": [
-      "%SHIKONA% wins the tournament with a dominant %WINS%-%LOSSES% record!",
-      "The Emperor's Cup goes to %SHIKONA% after a historic performance.",
-      "%SHIKONA% stands victorious at the end of the %BASHONAME% basho."
-    ],
-    "playoff_title": ["Playoff Champion: %SHIKONA%"],
-    "playoff_summary": [
-      "%CONTENDERS% rikishi tied at %WINS% wins. %SHIKONA% wins the Cup via playoff victory.",
-      "Drama at the Kokugikan! %SHIKONA% overcomes all rivals in the tie-breaker rounds.",
-      "The tie-break concludes: %SHIKONA% is the last man standing."
-    ],
-    "banzuke_reveal_summary": [
-      "The official rankings have been posted. A new hierarchy takes shape.",
-      "New ranks confirmed. The banzuke reveal shifts the landscape for the coming basho.",
-      "The Association has published the banzuke. All eyes on the new promotions."
-    ]
-  },
-  "health": {
-    "injury_sustained": [
-      "%SHIKONA% leaves training with an injury. Recovery timeline pending.",
-      "Concern in the heya: %SHIKONA% has sustained an injury.",
-      "%SHIKONA% will be sidelined. The medical staff is evaluating.",
-      "A difficult blow: %SHIKONA% is pulled from practice after an apparent injury.",
-      "Word from the stable confirms %SHIKONA% has suffered a physical setback.",
-      "%SHIKONA% winces in pain and steps off the clay. An injury is suspected.",
-      "Training halts as %SHIKONA% requires medical attention for a new injury."
-    ],
-    "financial_crisis": [
-      "%HEYANAME% is operating at a deficit. Immediate action required.",
-      "Financial pressure mounts at %HEYANAME%. Training capacity may be affected.",
-      "%HEYANAME% faces a funding shortfall this period."
-    ]
-  },
-  "milestone": {
-    "hof_induction": [
-      "%SHIKONA% is inducted into the Hall of Fame as a %CATEGORY%.",
-      "Hall of Fame: %SHIKONA% joins the immortals of sumo as a %CATEGORY%.",
-      "A legend enshrined: %SHIKONA% receives the highest honour, inducted as %CATEGORY%."
-    ],
-    "year_boundary": [
-      "The sumo world enters year %YEAR%.",
-      "Year %YEAR% dawns. The rankings reset, the goals remain.",
-      "A new year begins — year %YEAR% in the sumo calendar."
-    ],
-    "decade_boundary": [
-      "A new decade dawns in year %YEAR%. The era evolves.",
-      "Year %YEAR% marks a generational shift. A decade turns.",
-      "Ten years pass. Year %YEAR% opens a new chapter."
-    ]
-  },
-  "titles": {
-    "RECRUITMENT_WINDOW_CLOSED": ["Recruitment window closed"],
-    "RECRUITMENT_BLOCKED_SANCTIONS": ["Recruitment blocked by sanctions"],
-    "RECRUITMENT_WINDOW_OPEN": ["Recruitment window open"],
-    "PHASE_TRANSITION": ["Phase transition"],
-    "BANZUKE_REVEAL": ["Banzuke Hatsu-Dashi"],
-    "MONTHLY_BOUNDARY": ["Financial cycle complete"],
-    "MONTHLY_DEFICIT": ["Operating deficit"],
-    "ARCHETYPE_DRIFT": ["Tactical shift"],
-    "YEAR_BOUNDARY": ["Year %YEAR% begins"],
-    "HOF_INDUCTION": ["Hall of Fame: %SHIKONA%"],
-    "CAREER_WINS_MILESTONE": ["%SHIKONA% reaches %WINS% wins"],
-    "HOF_ELIGIBLE": ["Hall of Fame eligibility reached"],
-    "NPC_RECRUITMENT_SUMMARY": ["NPC stables recruit"],
-    "TALENT_POOL_REINJECTION": ["Wrestler re-enters talent pool"],
-    "HIGH_TALENT_SIGNED": ["Elite prospect signed"],
-    "GOVERNANCE_SCANDAL_REPORTED": ["Scandal reported"],
-    "GOVERNANCE_WARNING": ["JSA Warning"],
-    "GOVERNANCE_STATUS_CHANGED": ["Governance status change"],
-    "COMPLIANCE_SANCTIONS_LIFTED": ["Sanctions lifted"],
-    "JSA_ELECTION": ["JSA Board Election"],
-    "INJURY_SUSTAINED": ["%SHIKONA% Injured"],
-    "GOVERNANCE_BAILOUT": ["Ichimon Bailout"]
-  },
-  "governance": {
-    "title": [
-      "Governance Ruling",
-      "Association Notice",
-      "Institutional Decision",
-      "JSA Ruling Issued"
-    ],
-    "summary": [
-      "A governance ruling has been issued regarding a recent incident.",
-      "The Association has reviewed and responded to a reported matter.",
-      "Institutional oversight has resulted in a formal decision.",
-      "JSA officials have issued a ruling following an internal review."
-    ]
-  },
-  "narrative": {
-    "championship_celebration_title": [
-      "Championship Celebration at %HEYA%",
-      "%SHIKONA% Lifts the Emperor's Cup",
-      "Historic Victory for %SHIKONA%",
-      "%HEYA% Celebrates a Yusho",
-      "The Emperor's Cup Goes to %SHIKONA%"
-    ],
-    "championship_celebration_summary": [
-      "The celebration is underway at %HEYA% as %SHIKONA% is honored for his tournament victory.",
-      "Joy at the stable as %SHIKONA% returns with the yusho trophy.",
-      "Fans line the streets around %HEYA% to catch a glimpse of the new champion, %SHIKONA%.",
-      "%SHIKONA% is presented with the Emperor's Cup in a historic moment for %HEYA%.",
-      "A triumphant return for %SHIKONA%, securing the championship after a grueling basho."
-    ],
-    "yokozuna_promotion_title": [
-      "Yokozuna Promotion: %SHIKONA%",
-      "A New Yokozuna is Crowned",
-      "%SHIKONA% Reaches the Pinnacle",
-      "The White Rope for %SHIKONA%",
-      "Ascension: %SHIKONA% Named Yokozuna"
-    ],
-    "yokozuna_promotion_summary": [
-      "The Association has approved %SHIKONA%'s promotion to yokozuna.",
-      "History is made as %SHIKONA% ascends to the highest rank in sumo.",
-      "Following a dominant performance, the council unanimously promotes %SHIKONA% to yokozuna.",
-      "A solemn ceremony at the shrine marks %SHIKONA%'s ascension to the rank of yokozuna.",
-      "%SHIKONA% accepts the honor with humility, vowing to uphold the dignity of the yokozuna rank."
-    ],
-    "retirement_ceremony_title": [
-      "Farewell Ceremony for %SHIKONA%",
-      "%SHIKONA%: A Career Honored",
-      "The Final Bow: %SHIKONA% Retires",
-      "Danpatsu-shiki: %SHIKONA%",
-      "%SHIKONA% Steps Down from the Dohyo"
-    ],
-    "retirement_ceremony_summary": [
-      "The heya gathers to honor %SHIKONA%'s distinguished career.",
-      "%SHIKONA% is celebrated in a formal retirement ceremony at %HEYA%.",
-      "Tears flow at the Kokugikan as the topknot of %SHIKONA% is finally cut.",
-      "A legendary career comes to a close as %SHIKONA% bids farewell to the sport.",
-      "Supporters and rivals alike gather to pay their respects to the retiring %SHIKONA%."
-    ],
-    "retirement_career_summary": [
-      "%SHIKONA% retires with %CAREER_WINS% career wins against %CAREER_LOSSES% losses across %BASHO_COUNT% basho.",
-      "Over %YEARS_ACTIVE% years on the dohyo, %SHIKONA% amassed %CAREER_WINS% victories and %YUSHO_COUNT% yusho titles.",
-      "A career spanning %BASHO_COUNT% basho comes to an end — %SHIKONA% finishes with %CAREER_WINS% wins and %KINBOSHI_COUNT% kinboshi.",
-      "%SHIKONA% hangs up the mawashi after %YEARS_ACTIVE% years, %CAREER_WINS% wins, and %YUSHO_COUNT% tournament championships."
-    ],
-    "retirement_legacy": [
-      "%SHIKONA% reached the rank of %HIGHEST_RANK%, leaving an indelible mark on the sport.",
-      "The highest rank achieved by %SHIKONA% was %HIGHEST_RANK% — a testament to years of dedication.",
-      "History will remember %SHIKONA% as a %HIGHEST_RANK% who gave everything to the sport.",
-      "%SHIKONA%'s legacy as a %HIGHEST_RANK% is secure — the dohyo will not be the same without that presence."
-    ],
-    "retirement_press_stoic": [
-      "\"I did what I could. The rest is for others to judge.\"",
-      "\"My body has decided. I accept it.\"",
-      "\"I have no regrets. I gave my best every day.\""
-    ],
-    "retirement_press_celebrity": [
-      "\"Thank you to all my fans. This journey would not have been possible without you.\"",
-      "\"I'm overwhelmed by the support. Every cheer, every banner — I carried them with me.\"",
-      "\"This isn't goodbye. I'll always be part of the sumo family.\""
-    ],
-    "retirement_press_villain": [
-      "\"They wanted me gone. Now they have their wish. But they'll miss me when I'm not here.\"",
-      "\"I leave on my own terms. No one forced this hand.\"",
-      "\"The dohyo won't be as interesting without me. That's just a fact.\""
-    ],
-    "retirement_press_firebrand": [
-      "\"I fought every bout like it was my last. Now it actually is.\"",
-      "\"No half-measures. That's how I wrestled, and that's how I leave.\"",
-      "\"They'll remember the fire. That's all I ever wanted.\""
-    ],
-    "retirement_oyakata_conversion": [
-      "%SHIKONA% will remain in the sumo world, staying on as an oyakata at %HEYA%.",
-      "The newly minted oyakata %SHIKONA% will begin coaching duties at %HEYA%.",
-      "%SHIKONA% transitions to the role of oyakata, passing on wisdom to the next generation.",
-      "%SHIKONA% accepts the toshiyori name and beavers away in the outside world, carrying the spirit of the dohyo to a new arena."
-    ],
-    "oversleeping_incident_title": [
-      "%SHIKONA% Oversleeps, Misses Bout",
-      "Fusensho Scandal: %SHIKONA% No-Show",
-      "%SHIKONA% Late to the Dohyo",
-      "%SHIKONA% Sleeps Through Match",
-      "Unforced Error: %SHIKONA% Absent"
-    ],
-    "oversleeping_incident_summary": [
-      "%SHIKONA% overslept and missed his bout on day %DAY% — a fusensho loss that stunned the arena.",
-      "A shocking scene as %SHIKONA% fails to appear — oversleeping costs him the bout by default.",
-      "The crowd murmurs in disbelief as %SHIKONA%'s absence is announced — a fusensho loss from oversleeping.",
-      "Whispers of indiscipline swirl on day %DAY% as %SHIKONA% sleeps through his match, forfeiting by fusensho.",
-      "A deeply embarrassing day %DAY% for %SHIKONA%, whose failure to wake up hands his opponent a free win.",
-      "The ultimate unforced error: %SHIKONA% is absent from the dohyo on day %DAY% after oversleeping his bout."
-    ],
-    "weight_milestone_title": [
-      "%SHIKONA% Reaches %WEIGHT%kg",
-      "Bulk Journey Milestone for %SHIKONA%",
-      "%SHIKONA% Hits Target Weight"
-    ],
-    "weight_milestone_summary": [
-      "%SHIKONA% reaches %WEIGHT%kg — the bulk journey pays off as his frame fills out.",
-      "Months of dedicated bulking culminate in a milestone: %SHIKONA% now weighs %WEIGHT%kg.",
-      "The weight gain journey bears fruit — %SHIKONA% tips the scales at %WEIGHT%kg, a career high."
-    ],
-    "fighting_name_conferred_early_title": [
-      "Fighting Name Conferred Early: %SHIKONA%",
-      "%SHIKONA% Receives Shikona Before Sekitori",
-      "Early Shikona for %SHIKONA%"
-    ],
-    "fighting_name_conferred_early_summary": [
-      "%SHIKONA% has been given his fighting name before reaching the salaried ranks — a rare honor and a heavy burden.",
-      "The stable master confers a distinctive shikona on %SHIKONA% while still in the cotton sash — expectations are high.",
-      "%SHIKONA% carries his fighting name into the lower divisions — a name that was supposed to be his reward for reaching salaried level."
-    ],
-    "cohort_all_sekitori_title": [
-      "All %COUNT% Recruits from %YEAR% Reach the Paid Ranks",
-      "Cohort Milestone: %YEAR% Recruitment Class All Sekitori"
-    ],
-    "cohort_all_sekitori_summary": [
-      "All four lads in this photo went on to make salaried level — a remarkable cohort achievement.",
-      "Every member of the %YEAR% recruitment class has reached sekitori status — a testament to their shared drive.",
-      "The %YEAR% cohort completes its ascent — all members now wear the silk sash."
-    ],
-    "injury_mount_cruel_title": [
-      "Injuries Mount Cruelly for %SHIKONA%",
-      "Cruel Toll on %SHIKONA% Since %OPPONENT% Win"
-    ],
-    "injury_mount_cruel_summary": [
-      "Injuries mount cruelly since that fabulous win over %OPPONENT% — %SHIKONA% can't catch a break.",
-      "Since the triumph over %OPPONENT%, %SHIKONA%'s body has betrayed him — one injury after another.",
-      "The cruel aftermath of the %OPPONENT% victory: %SHIKONA% faces yet another spell on the sidelines."
-    ],
-    "veteran_decline_acceptance_title": [
-      "%SHIKONA% Accepts the Inevitable",
-      "Veteran %SHIKONA% Faces Decline",
-      "The Twilight of %SHIKONA%"
-    ],
-    "veteran_decline_acceptance_summary": [
-      "'I'm assuming I'm down and dwelling on this no more,' %SHIKONA% says with quiet acceptance.",
-      "%SHIKONA% faces the twilight of his career with dignity: 'The years take what they take.'",
-      "His fellow pros will be crestfallen at how even his years of stoic training ceased to provide an edge in the end."
-    ],
-    "retirement_favorite_memory_title": [
-      "%SHIKONA% Reflects on Favorite Memory",
-      "A Career Remembered: %SHIKONA%'s Defining Moment"
-    ],
-    "retirement_favorite_memory_summary": [
-      "'My favorite sumo memory was beating %OPPONENT% on 7-7 in %BASHO%,' %SHIKONA% reflects at retirement.",
-      "%SHIKONA% looks back fondly: 'That day against %OPPONENT% in %BASHO% — that's the one I'll carry.'",
-      "When asked for his favorite memory, %SHIKONA% names the %BASHO% bout against %OPPONENT% without hesitation."
-    ],
-    "retirement_post_path_oyakata_title": [
-      "%SHIKONA% Stays On as Oyakata",
-      "New Oyakata: %SHIKONA%"
-    ],
-    "retirement_post_path_oyakata_summary": [
-      "%SHIKONA% will remain in the sumo world, staying on as an oyakata and beavers away at building the next generation.",
-      "The newly minted oyakata %SHIKONA% begins coaching duties — the wisdom of a career now passed to young shoulders."
-    ],
-    "retirement_post_path_media_title": [
-      "%SHIKONA% Eyes Media Career",
-      "From Dohyo to Broadcast: %SHIKONA%"
-    ],
-    "retirement_post_path_media_summary": [
-      "Not yet confirmed if %SHIKONA% will join the ranks of ex-pros in the commentary booth, but the offers are already coming.",
-      "%SHIKONA% is reportedly fielding media opportunities — a natural fit for the charismatic veteran."
-    ],
-    "retirement_post_path_coach_title": [
-      "%SHIKONA% Returns to Coach",
-      "Homecoming Coach: %SHIKONA%"
-    ],
-    "retirement_post_path_coach_summary": [
-      "%SHIKONA% returns to his hometown to coach the next generation — giving back to the community that raised him.",
-      "The former rikishi %SHIKONA% takes up a coaching role at a local sumo school, shaping young talent."
-    ],
-    "retirement_post_path_leave_title": [
-      "%SHIKONA% Steps Away from Sumo",
-      "A New Path: %SHIKONA% Leaves the Dohyo Behind"
-    ],
-    "retirement_post_path_leave_summary": [
-      "%SHIKONA% steps away from the sumo world entirely — a clean break and a new beginning.",
-      "After years on the dohyo, %SHIKONA% chooses a life outside the sumo world — a quiet exit."
-    ],
-    "retirement_press_reflective": [
-      "\"The struggles were worth it. I wouldn't trade a single day of it.\"",
-      "\"Every hardship shaped me. I leave with gratitude, not regret.\"",
-      "\"The journey was the reward. I found myself on that dohyo.\""
-    ],
-    "underdog_victory_title": [
-      "Giant Killing: %SHIKONA% Stuns the Division",
-      "Kinboshi for %SHIKONA%",
-      "Massive Upset: %SHIKONA% Wins",
-      "%SHIKONA% Defies the Odds",
-      "A Miracle on the Dohyo for %SHIKONA%"
-    ],
-    "underdog_victory_summary": [
-      "%SHIKONA% has claimed a kinboshi, defeating a yokozuna in a stunning upset.",
-      "An unforgettable upset as %SHIKONA% topples the division's elite.",
-      "The crowd erupts as pillows fly — %SHIKONA% has just pulled off the impossible.",
-      "In a bout no one predicted, %SHIKONA% overpowers a heavy favorite.",
-      "A tactical masterclass from %SHIKONA% leads to a shock victory against a top ranker."
-    ],
-    "legacy_milestone_title": [
-      "Legacy Milestone for %SHIKONA%",
-      "%SHIKONA%: A Career Defined",
-      "A Lifetime of Dedication: %SHIKONA%",
-      "A Monumental Achievement: %SHIKONA%",
-      "%SHIKONA% Writes His Name in History",
-      "An Enduring Legacy for %SHIKONA%",
-      "An Era Defined by %SHIKONA%",
-      "%SHIKONA% Etches His Name in History",
-      "The Enduring Legacy of %SHIKONA%"
-    ],
-    "legacy_milestone_summary": [
-      "%SHIKONA% reaches a significant career milestone, cementing his place in sumo history.",
-      "The veteran %SHIKONA% is honored for his enduring contributions to the sport.",
-      "Supporters gather to celebrate the remarkable journey and accomplishments of %SHIKONA%.",
-      "Years of tireless keiko culminate in a historic milestone for %SHIKONA%.",
-      "The sumo world pauses to recognize the extraordinary longevity and success of %SHIKONA%.",
-      "A proud day in sumo history as %SHIKONA% joins an elite group of rikishi with this milestone.",
-      "A testament to longevity and skill, %SHIKONA% celebrates another monumental achievement.",
-      "Fans reflect on a storied career as %SHIKONA% hits a milestone few ever reach.",
-      "The JSA acknowledges %SHIKONA% for his lasting impact on the sport."
-    ],
-    "banzuke_movement_jump_promotion": [
-      "%SHIKONA% rockets up the banzuke — from %FROM% to %TO%, a jump promotion that turns heads.",
-      "A stunning rise for %SHIKONA%: %FROM% to %TO% in a single basho. The Association took notice.",
-      "%SHIKONA% leaps up the rankings — %FROM% to %TO% — a promotion that defies expectations."
-    ],
-    "banzuke_movement_sekitori_promotion": [
-      "%SHIKONA% crosses the sekitori threshold — promoted from %FROM% to %TO%. The paid ranks await.",
-      "From %FROM% to %TO% — %SHIKONA% is now a sekitori. A career milestone achieved.",
-      "The sekitori barrier is broken: %SHIKONA% rises from %FROM% to %TO% with salary and status.",
-      "A life-changing promotion for %SHIKONA%, ascending from %FROM% to %TO% to claim the white mawashi.",
-      "%SHIKONA% earns the right to wear silk, stepping up from %FROM% to %TO% as a newly minted sekitori.",
-      "The grueling days of the un-salaried lower divisions are over: %SHIKONA% leaps from %FROM% to %TO%."
-    ],
-    "banzuke_movement_sanyaku_promotion": [
-      "%SHIKONA% enters the sanyaku — promoted from %FROM% to %TO%. The elite ranks await.",
-      "A sanyaku promotion for %SHIKONA%: %FROM% to %TO%. The dohyo's upper echelon has a new member.",
-      "From %FROM% to %TO% — %SHIKONA% joins the titled ranks. A new chapter begins."
-    ],
-    "banzuke_movement_shin_debut": [
-      "Shin-%TO% %SHIKONA% takes his place among the titled ranks — a new sanyaku debut from %FROM%.",
-      "A debut in the elite: %SHIKONA% rises from %FROM% to shin-%TO%. The banzuke tells a new story.",
-      "The crowd awaits shin-%TO% %SHIKONA% — promoted from %FROM%, a new name among the titled.",
-      "Breaking into the true upper echelon, %SHIKONA% leaves %FROM% behind to make a shin-%TO% debut.",
-      "The committee rewards a stellar record, elevating %SHIKONA% from %FROM% to become the newest shin-%TO%.",
-      "A momentous shift in the elite ranks: %SHIKONA% climbs from %FROM% to step onto the dohyo as shin-%TO%."
-    ],
-    "banzuke_movement_standard_promotion": [
-      "%SHIKONA% moves up the banzuke — from %FROM% to %TO%.",
-      "A promotion for %SHIKONA%: %FROM% to %TO%. Steady progress up the ranks.",
-      "The banzuke shifts: %SHIKONA% rises from %FROM% to %TO%.",
-      "%SHIKONA% climbs to %TO%, leaving %FROM% behind after a solid basho.",
-      "Progress for %SHIKONA%, ascending from %FROM% to %TO% on the new banzuke.",
-      "The official rankings confirm %SHIKONA%'s rise from %FROM% to %TO%."
-    ],
-    "banzuke_movement_demotion": [
-      "%SHIKONA% drops down the banzuke — from %FROM% to %TO%.",
-      "A demotion for %SHIKONA%: %FROM% to %TO%. The road back starts now.",
-      "The banzuke falls for %SHIKONA%: %FROM% to %TO%. A basho to forget.",
-      "A setback for %SHIKONA%, slipping from %FROM% down to %TO%.",
-      "The new rankings show %SHIKONA% falling to %TO% from %FROM%.",
-      "%SHIKONA% pays the price for a make-koshi, demoted from %FROM% to %TO%."
-    ],
-    "mood_shift_title": ["Oyakata Mood Shift", "Change in Temperament"],
-    "mood_shift_summary": [
-      "The oyakata's mood at %HEYANAME% has shifted noticeably.",
-      "A change in temperament is perceptible at %HEYANAME%.",
-      "Those close to %HEYANAME% report its master is in a different frame of mind."
-    ],
-    "strategy_shift_title": ["Strategy Shift", "New Direction"],
-    "strategy_shift_summary": [
-      "%HEYANAME% has adjusted its approach to training and competition.",
-      "A tactical reorientation is underway at %HEYANAME%.",
-      "%HEYANAME% is quietly changing course under its leadership."
-    ],
-    "prestige_title": ["Prestige Update", "Standing Shift"],
-    "prestige_summary": [
-      "%HEYANAME%'s standing in the sumo world has shifted.",
-      "A milestone for %HEYANAME% — its prestige is evolving.",
-      "Observers note a change in how %HEYANAME% is regarded."
-    ]
+ "training": {
+  "milestone": [
+   "%SHIKONA% is making measurable progress this week.",
+   "A strong training cycle for %SHIKONA% — the work is paying off.",
+   "%SHIKONA% continues to improve in key areas."
+  ],
+  "title": [
+   "Training Update",
+   "%SHIKONA%: Training Progress",
+   "Weekly Training Report"
+  ],
+  "summary": [
+   "%SHIKONA% has completed a successful training cycle.",
+   "Steady improvement observed for %SHIKONA% this week.",
+   "%HEYANAME% reports solid progress for %SHIKONA% on the clay."
+  ],
+  "breakthrough_title": [
+   "%SHIKONA% Breakthrough",
+   "Major Progress for %SHIKONA%",
+   "%SHIKONA%: Technical Leap"
+  ]
+ },
+ "economy": {
+  "kensho_title": [
+   "Kensho prize money",
+   "Sponsor Envelopes Awarded",
+   "Bout Bounties Claimed"
+  ],
+  "kensho_summary": [
+   "%ENVELOPES% envelope(s) awarded (¥%AMOUNT%).",
+   "The winner collects %ENVELOPES% kensho envelopes, totaling ¥%AMOUNT%.",
+   "A haul of ¥%AMOUNT% from %ENVELOPES% sponsor envelopes."
+  ],
+  "special_prize_title": [
+   "Special Prize Awarded!"
+  ],
+  "special_prize_summary": [
+   "Awarded %PRIZETYPE%-shō for outstanding performance (¥%AMOUNT%)."
+  ],
+  "insolvency_title": [
+   "Financial Insolvency"
+  ],
+  "insolvency_summary": [
+   "%HEYANAME% has run out of funds! Bankruptcy is an imminent threat."
+  ],
+  "deficit_title": [
+   "Operating Deficit"
+  ],
+  "deficit_summary": [
+   "%HEYANAME% is operating at a ¥%AMOUNT% deficit this month. Reserve funds are depleting.",
+   "Financial pressure mounts: %HEYANAME% loses ¥%AMOUNT% after upkeep and salaries.",
+   "Stability warning: %HEYANAME% spend exceeds income by ¥%AMOUNT%."
+  ],
+  "title": [
+   "Financial Report",
+   "Monthly Ledger Update",
+   "Accounts Settled"
+  ],
+  "summary": [
+   "%HEYANAME% posted its financial report for the period.",
+   "The books were reconciled at %HEYANAME% — the ledger is up to date.",
+   "A routine financial accounting was completed at %HEYANAME%."
+  ],
+  "market_shifts": [
+   "Sponsor interest shifted around %HEYANAME% this month.",
+   "The market moved quietly — %HEYANAME% adjusted its books accordingly.",
+   "Economic currents shifted; %HEYANAME% reports the month's balance."
+  ],
+  "loan_title": [
+   "Loan Activity",
+   "Credit Transaction"
+  ],
+  "loan_summary": [
+   "%HEYANAME% processed a loan transaction.",
+   "A loan movement was recorded on %HEYANAME%'s books."
+  ],
+  "market_title": [
+   "Market Activity",
+   "Market Movement"
+  ],
+  "market_summary": [
+   "%HEYANAME% recorded market activity this month.",
+   "Market dealings were settled at %HEYANAME%."
+  ]
+ },
+ "lifecycle": {
+  "title": [
+   "Career Milestone",
+   "Sumo Life Cycle Event"
+  ],
+  "summary": [
+   "A significant event in the career of %SHIKONA%."
+  ],
+  "retirement_title": [
+   "%SHIKONA% Retires",
+   "Intai: %SHIKONA%"
+  ],
+  "retirement_summary": [
+   "After a distinguished career, %SHIKONA% has decided to hang up his mawashi.",
+   "%SHIKONA% announces his retirement from professional sumo."
+  ],
+  "naturalization_title": [
+   "Naturalization: %SHIKONA%",
+   "%SHIKONA% Obtains Citizenship"
+  ],
+  "naturalization_summary": [
+   "%SHIKONA% has officially completed the naturalization process, securing his future in the Association.",
+   "Legal milestone: %SHIKONA% is now a Japanese citizen."
+  ],
+  "merger_title": [
+   "Stable Merger",
+   "Heya Reorganization"
+  ],
+  "merger_summary": [
+   "Administrative shift: %HEYANAME% has completed a merger process."
+  ]
+ },
+ "rivalry": {
+  "formed_title": [
+   "New rivalry emerges"
+  ],
+  "formed_summary": [
+   "%A_NAME% has developed a personal grudge against %B_NAME%."
+  ],
+  "escalated_title": [
+   "Rivalry intensifies (%HEAT%)"
+  ],
+  "escalated_summary": [
+   "The tension between %A_NAME% and %B_NAME% has reached a %HEAT% heat."
+  ],
+  "title": [
+   "Bad Blood: %WINNER% vs %RIVAL%",
+   "Rivalry Reaches Boiling Point",
+   "Tensions Explode on the Dohyo",
+   "A Grudge Settled in Dirt",
+   "Heat Spike: %WINNER% Defeats %RIVAL%"
+  ],
+  "press_rumors": [
+   "The friction between %SHIKONA% and %RIVAL% is the talk of the arena after today's bout.",
+   "Whispers in the keiko-ba suggest this rivalry has become intensely personal after %WINNER%'s victory.",
+   "The sports papers are having a field day with the rising tension between %SHIKONA% and %RIVAL%.",
+   "%LOSER% stormed out of the hall following the match, fueling rumors of genuine bad blood with %WINNER%.",
+   "Observers note that %SHIKONA% and %RIVAL% refused to acknowledge each other after the bout—the animosity is palpable."
+  ]
+ },
+ "welfare": {
+  "title": [
+   "Welfare Update",
+   "Compliance Notice"
+  ],
+  "summary": [
+   "%HEYANAME%'s welfare compliance status was updated: %STATUS%.",
+   "A welfare review at %HEYANAME% concluded — status: %STATUS%."
+  ],
+  "alert_title": [
+   "Welfare Alert"
+  ],
+  "alert_summary": [
+   "%HEYANAME% is under scrutiny for welfare compliance. Status: %STATUS%"
+  ]
+ },
+ "medical": {
+  "title": [
+   "Medical Report",
+   "Health Update",
+   "Medical Assessment"
+  ],
+  "summary": [
+   "%SHIKONA%'s condition was reviewed — status: %STATUS%.",
+   "Medical staff issued an update on %SHIKONA%: %STATUS%.",
+   "The heya received a medical report for %SHIKONA% — %STATUS%."
+  ]
+ },
+ "awards": {
+  "title": [
+   "Award Conferred",
+   "%SHIKONA% Honored",
+   "Formal Recognition"
+  ],
+  "summary": [
+   "%SHIKONA% received formal recognition for recent achievements.",
+   "The association conferred an award on %SHIKONA%.",
+   "Honors were bestowed on %SHIKONA% in a brief ceremony."
+  ]
+ },
+ "recruiting": {
+  "title": [
+   "New Recruit Signed",
+   "Scouting Success",
+   "Prospect Joins a Stable",
+   "New Talent Secured",
+   "Recruitment Update",
+   "A New Face at %HEYANAME%"
+  ],
+  "scouting_reports": [
+   "Scouts report a promising new recruit: %SHIKONA% joins %HEYANAME%.",
+   "%SHIKONA% has been discovered and signed by %HEYANAME%.",
+   "A new prospect, %SHIKONA%, enters the pipeline at %HEYANAME%.",
+   "%HEYANAME% welcomes %SHIKONA% to their stable — a notable addition to the roster.",
+   "Scouting efforts pay off as %HEYANAME% officially signs %SHIKONA%.",
+   "A promising journey begins for %SHIKONA%, the latest recruit to join %HEYANAME%.",
+   "With an eye to the future, %HEYANAME% has successfully recruited %SHIKONA%.",
+   "The pipeline grows: %SHIKONA% has committed to training at %HEYANAME%."
+  ]
+ },
+ "management": {
+  "decision_title": [
+   "Stable Decision",
+   "Management Call",
+   "Directive Issued"
+  ],
+  "decision_summary": [
+   "%HEYANAME% leadership set a new directive for the stable.",
+   "The oyakata at %HEYANAME% made a management decision.",
+   "%HEYANAME%'s leadership settled on a course of action."
+  ],
+  "roster_overflow_title": [
+   "Roster Adjustment",
+   "Roster Overflow",
+   "Roster Trimmed"
+  ],
+  "roster_overflow_summary": [
+   "%HEYANAME% released %SHIKONA% to bring the roster within limits.",
+   "%SHIKONA% departs %HEYANAME% amid roster overflow.",
+   "Roster pressure forced %HEYANAME% to part ways with %SHIKONA%."
+  ]
+ },
+ "facility": {
+  "upgraded_title": [
+   "Facility Upgraded",
+   "Grounds Improved"
+  ],
+  "upgraded_summary": [
+   "%HEYANAME% completed an upgrade to its facilities.",
+   "Improvements were finished at %HEYANAME% — the stable's grounds are better for it."
+  ],
+  "degraded_title": [
+   "Facility Degraded",
+   "Grounds Deteriorating"
+  ],
+  "degraded_summary": [
+   "%HEYANAME%'s facilities have degraded through neglect.",
+   "Upkeep lapsed at %HEYANAME% — the training grounds are wearing down."
+  ]
+ },
+ "basho": {
+  "day_title": [
+   "Day %DAY%",
+   "Tournament Action: Day %DAY%",
+   "Basho Progress: Day %DAY%"
+  ],
+  "day_summary": [
+   "Tournament day %DAY% begins.",
+   "The action resumes on day %DAY% of the basho.",
+   "Rikishi prepare for the challenges of day %DAY%."
+  ],
+  "status_title": [
+   "Basho Status Update",
+   "Tournament News",
+   "Kokugikan Report"
+  ],
+  "status_summary": [
+   "Tournament progress: %DAY% days concluded. Standing: %SHIKONA% (%WINS%-%LOSSES%).",
+   "The race for the Cup continues. %SHIKONA% currently holds a %WINS%-%LOSSES% record.",
+   "Basho Update: %SHIKONA% is %WINS%-%LOSSES% after a crucial day of action."
+  ],
+  "bout_title": [
+   "Bout concluded",
+   "Result: %WINNER% vs %LOSER%",
+   "Day %DAY% Matchup Decided",
+   "Victory for %WINNER%",
+   "Match ends in %KIMARITE%",
+   "Match Result",
+   "Dohyo Decision"
+  ],
+  "bout_summary": [
+   "Winner decided by %KIMARITE%.",
+   "%WINNER% defeats %LOSER% via %KIMARITE%.",
+   "A decisive %KIMARITE% secures the win for %WINNER%.",
+   "%LOSER% falls to %WINNER%'s %KIMARITE%.",
+   "The bout concludes with %WINNER% executing a clean %KIMARITE%.",
+   "The bout ends with a decisive %KIMARITE%.",
+   "Victory claimed via %KIMARITE%."
+  ],
+  "concluded_title": [
+   "%BASHONAME% Basho Concluded"
+  ],
+  "concluded_summary": [
+   "%SHIKONA% wins the tournament with a dominant %WINS%-%LOSSES% record!",
+   "The Emperor's Cup goes to %SHIKONA% after a historic performance.",
+   "%SHIKONA% stands victorious at the end of the %BASHONAME% basho."
+  ],
+  "playoff_title": [
+   "Playoff Champion: %SHIKONA%"
+  ],
+  "playoff_summary": [
+   "%CONTENDERS% rikishi tied at %WINS% wins. %SHIKONA% wins the Cup via playoff victory.",
+   "Drama at the Kokugikan! %SHIKONA% overcomes all rivals in the tie-breaker rounds.",
+   "The tie-break concludes: %SHIKONA% is the last man standing."
+  ],
+  "banzuke_reveal_summary": [
+   "The official rankings have been posted. A new hierarchy takes shape.",
+   "New ranks confirmed. The banzuke reveal shifts the landscape for the coming basho.",
+   "The Association has published the banzuke. All eyes on the new promotions."
+  ]
+ },
+ "health": {
+  "injury_sustained": [
+   "%SHIKONA% leaves training with an injury. Recovery timeline pending.",
+   "Concern in the heya: %SHIKONA% has sustained an injury.",
+   "%SHIKONA% will be sidelined. The medical staff is evaluating.",
+   "A difficult blow: %SHIKONA% is pulled from practice after an apparent injury.",
+   "Word from the stable confirms %SHIKONA% has suffered a physical setback.",
+   "%SHIKONA% winces in pain and steps off the clay. An injury is suspected.",
+   "Training halts as %SHIKONA% requires medical attention for a new injury."
+  ],
+  "financial_crisis": [
+   "%HEYANAME% is operating at a deficit. Immediate action required.",
+   "Financial pressure mounts at %HEYANAME%. Training capacity may be affected.",
+   "%HEYANAME% faces a funding shortfall this period."
+  ]
+ },
+ "milestone": {
+  "hof_induction": [
+   "%SHIKONA% is inducted into the Hall of Fame as a %CATEGORY%.",
+   "Hall of Fame: %SHIKONA% joins the immortals of sumo as a %CATEGORY%.",
+   "A legend enshrined: %SHIKONA% receives the highest honour, inducted as %CATEGORY%."
+  ],
+  "year_boundary": [
+   "The sumo world enters year %YEAR%.",
+   "Year %YEAR% dawns. The rankings reset, the goals remain.",
+   "A new year begins — year %YEAR% in the sumo calendar."
+  ],
+  "decade_boundary": [
+   "A new decade dawns in year %YEAR%. The era evolves.",
+   "Year %YEAR% marks a generational shift. A decade turns.",
+   "Ten years pass. Year %YEAR% opens a new chapter."
+  ]
+ },
+ "titles": {
+  "RECRUITMENT_WINDOW_CLOSED": [
+   "Recruitment window closed"
+  ],
+  "RECRUITMENT_BLOCKED_SANCTIONS": [
+   "Recruitment blocked by sanctions"
+  ],
+  "RECRUITMENT_WINDOW_OPEN": [
+   "Recruitment window open"
+  ],
+  "PHASE_TRANSITION": [
+   "Phase transition"
+  ],
+  "BANZUKE_REVEAL": [
+   "Banzuke Hatsu-Dashi"
+  ],
+  "MONTHLY_BOUNDARY": [
+   "Financial cycle complete"
+  ],
+  "MONTHLY_DEFICIT": [
+   "Operating deficit"
+  ],
+  "ARCHETYPE_DRIFT": [
+   "Tactical shift"
+  ],
+  "YEAR_BOUNDARY": [
+   "Year %YEAR% begins"
+  ],
+  "HOF_INDUCTION": [
+   "Hall of Fame: %SHIKONA%"
+  ],
+  "CAREER_WINS_MILESTONE": [
+   "%SHIKONA% reaches %WINS% wins"
+  ],
+  "HOF_ELIGIBLE": [
+   "Hall of Fame eligibility reached"
+  ],
+  "NPC_RECRUITMENT_SUMMARY": [
+   "NPC stables recruit"
+  ],
+  "TALENT_POOL_REINJECTION": [
+   "Wrestler re-enters talent pool"
+  ],
+  "HIGH_TALENT_SIGNED": [
+   "Elite prospect signed"
+  ],
+  "GOVERNANCE_SCANDAL_REPORTED": [
+   "Scandal reported"
+  ],
+  "GOVERNANCE_WARNING": [
+   "JSA Warning"
+  ],
+  "GOVERNANCE_STATUS_CHANGED": [
+   "Governance status change"
+  ],
+  "COMPLIANCE_SANCTIONS_LIFTED": [
+   "Sanctions lifted"
+  ],
+  "JSA_ELECTION": [
+   "JSA Board Election"
+  ],
+  "INJURY_SUSTAINED": [
+   "%SHIKONA% Injured"
+  ],
+  "GOVERNANCE_BAILOUT": [
+   "Ichimon Bailout"
+  ]
+ },
+ "governance": {
+  "title": [
+   "Governance Ruling",
+   "Association Notice",
+   "Institutional Decision",
+   "JSA Ruling Issued"
+  ],
+  "summary": [
+   "A governance ruling has been issued regarding a recent incident.",
+   "The Association has reviewed and responded to a reported matter.",
+   "Institutional oversight has resulted in a formal decision.",
+   "JSA officials have issued a ruling following an internal review."
+  ]
+ },
+ "narrative": {
+  "championship_celebration_title": [
+   "Championship Celebration at %HEYA%",
+   "%SHIKONA% Lifts the Emperor's Cup",
+   "Historic Victory for %SHIKONA%",
+   "%HEYA% Celebrates a Yusho",
+   "The Emperor's Cup Goes to %SHIKONA%"
+  ],
+  "championship_celebration_summary": [
+   "The celebration is underway at %HEYA% as %SHIKONA% is honored for his tournament victory.",
+   "Joy at the stable as %SHIKONA% returns with the yusho trophy.",
+   "Fans line the streets around %HEYA% to catch a glimpse of the new champion, %SHIKONA%.",
+   "%SHIKONA% is presented with the Emperor's Cup in a historic moment for %HEYA%.",
+   "A triumphant return for %SHIKONA%, securing the championship after a grueling basho."
+  ],
+  "yokozuna_promotion_title": [
+   "Yokozuna Promotion: %SHIKONA%",
+   "A New Yokozuna is Crowned",
+   "%SHIKONA% Reaches the Pinnacle",
+   "The White Rope for %SHIKONA%",
+   "Ascension: %SHIKONA% Named Yokozuna"
+  ],
+  "yokozuna_promotion_summary": [
+   "The Association has approved %SHIKONA%'s promotion to yokozuna.",
+   "History is made as %SHIKONA% ascends to the highest rank in sumo.",
+   "Following a dominant performance, the council unanimously promotes %SHIKONA% to yokozuna.",
+   "A solemn ceremony at the shrine marks %SHIKONA%'s ascension to the rank of yokozuna.",
+   "%SHIKONA% accepts the honor with humility, vowing to uphold the dignity of the yokozuna rank."
+  ],
+  "retirement_ceremony_title": [
+   "Farewell Ceremony for %SHIKONA%",
+   "%SHIKONA%: A Career Honored",
+   "The Final Bow: %SHIKONA% Retires",
+   "Danpatsu-shiki: %SHIKONA%",
+   "%SHIKONA% Steps Down from the Dohyo"
+  ],
+  "retirement_ceremony_summary": [
+   "The heya gathers to honor %SHIKONA%'s distinguished career.",
+   "%SHIKONA% is celebrated in a formal retirement ceremony at %HEYA%.",
+   "Tears flow at the Kokugikan as the topknot of %SHIKONA% is finally cut.",
+   "A legendary career comes to a close as %SHIKONA% bids farewell to the sport.",
+   "Supporters and rivals alike gather to pay their respects to the retiring %SHIKONA%."
+  ],
+  "retirement_career_summary": [
+   "%SHIKONA% retires with %CAREER_WINS% career wins against %CAREER_LOSSES% losses across %BASHO_COUNT% basho.",
+   "Over %YEARS_ACTIVE% years on the dohyo, %SHIKONA% amassed %CAREER_WINS% victories and %YUSHO_COUNT% yusho titles.",
+   "A career spanning %BASHO_COUNT% basho comes to an end — %SHIKONA% finishes with %CAREER_WINS% wins and %KINBOSHI_COUNT% kinboshi.",
+   "%SHIKONA% hangs up the mawashi after %YEARS_ACTIVE% years, %CAREER_WINS% wins, and %YUSHO_COUNT% tournament championships."
+  ],
+  "retirement_legacy": [
+   "%SHIKONA% reached the rank of %HIGHEST_RANK%, leaving an indelible mark on the sport.",
+   "The highest rank achieved by %SHIKONA% was %HIGHEST_RANK% — a testament to years of dedication.",
+   "History will remember %SHIKONA% as a %HIGHEST_RANK% who gave everything to the sport.",
+   "%SHIKONA%'s legacy as a %HIGHEST_RANK% is secure — the dohyo will not be the same without that presence."
+  ],
+  "retirement_press_stoic": [
+   "\"I did what I could. The rest is for others to judge.\"",
+   "\"My body has decided. I accept it.\"",
+   "\"I have no regrets. I gave my best every day.\""
+  ],
+  "retirement_press_celebrity": [
+   "\"Thank you to all my fans. This journey would not have been possible without you.\"",
+   "\"I'm overwhelmed by the support. Every cheer, every banner — I carried them with me.\"",
+   "\"This isn't goodbye. I'll always be part of the sumo family.\""
+  ],
+  "retirement_press_villain": [
+   "\"They wanted me gone. Now they have their wish. But they'll miss me when I'm not here.\"",
+   "\"I leave on my own terms. No one forced this hand.\"",
+   "\"The dohyo won't be as interesting without me. That's just a fact.\""
+  ],
+  "retirement_press_firebrand": [
+   "\"I fought every bout like it was my last. Now it actually is.\"",
+   "\"No half-measures. That's how I wrestled, and that's how I leave.\"",
+   "\"They'll remember the fire. That's all I ever wanted.\""
+  ],
+  "retirement_oyakata_conversion": [
+   "%SHIKONA% will remain in the sumo world, staying on as an oyakata at %HEYA%.",
+   "The newly minted oyakata %SHIKONA% will begin coaching duties at %HEYA%.",
+   "%SHIKONA% transitions to the role of oyakata, passing on wisdom to the next generation.",
+   "%SHIKONA% accepts the toshiyori name and beavers away in the outside world, carrying the spirit of the dohyo to a new arena."
+  ],
+  "oversleeping_incident_title": [
+   "%SHIKONA% Oversleeps, Misses Bout",
+   "Fusensho Scandal: %SHIKONA% No-Show",
+   "%SHIKONA% Late to the Dohyo",
+   "%SHIKONA% Sleeps Through Match",
+   "Unforced Error: %SHIKONA% Absent"
+  ],
+  "oversleeping_incident_summary": [
+   "%SHIKONA% overslept and missed his bout on day %DAY% — a fusensho loss that stunned the arena.",
+   "A shocking scene as %SHIKONA% fails to appear — oversleeping costs him the bout by default.",
+   "The crowd murmurs in disbelief as %SHIKONA%'s absence is announced — a fusensho loss from oversleeping.",
+   "Whispers of indiscipline swirl on day %DAY% as %SHIKONA% sleeps through his match, forfeiting by fusensho.",
+   "A deeply embarrassing day %DAY% for %SHIKONA%, whose failure to wake up hands his opponent a free win.",
+   "The ultimate unforced error: %SHIKONA% is absent from the dohyo on day %DAY% after oversleeping his bout."
+  ],
+  "weight_milestone_title": [
+   "%SHIKONA% Reaches %WEIGHT%kg",
+   "Bulk Journey Milestone for %SHIKONA%",
+   "%SHIKONA% Hits Target Weight"
+  ],
+  "weight_milestone_summary": [
+   "%SHIKONA% reaches %WEIGHT%kg — the bulk journey pays off as his frame fills out.",
+   "Months of dedicated bulking culminate in a milestone: %SHIKONA% now weighs %WEIGHT%kg.",
+   "The weight gain journey bears fruit — %SHIKONA% tips the scales at %WEIGHT%kg, a career high."
+  ],
+  "fighting_name_conferred_early_title": [
+   "Fighting Name Conferred Early: %SHIKONA%",
+   "%SHIKONA% Receives Shikona Before Sekitori",
+   "Early Shikona for %SHIKONA%"
+  ],
+  "fighting_name_conferred_early_summary": [
+   "%SHIKONA% has been given his fighting name before reaching the salaried ranks — a rare honor and a heavy burden.",
+   "The stable master confers a distinctive shikona on %SHIKONA% while still in the cotton sash — expectations are high.",
+   "%SHIKONA% carries his fighting name into the lower divisions — a name that was supposed to be his reward for reaching salaried level."
+  ],
+  "cohort_all_sekitori_title": [
+   "All %COUNT% Recruits from %YEAR% Reach the Paid Ranks",
+   "Cohort Milestone: %YEAR% Recruitment Class All Sekitori"
+  ],
+  "cohort_all_sekitori_summary": [
+   "All four lads in this photo went on to make salaried level — a remarkable cohort achievement.",
+   "Every member of the %YEAR% recruitment class has reached sekitori status — a testament to their shared drive.",
+   "The %YEAR% cohort completes its ascent — all members now wear the silk sash."
+  ],
+  "injury_mount_cruel_title": [
+   "Injuries Mount Cruelly for %SHIKONA%",
+   "Cruel Toll on %SHIKONA% Since %OPPONENT% Win"
+  ],
+  "injury_mount_cruel_summary": [
+   "Injuries mount cruelly since that fabulous win over %OPPONENT% — %SHIKONA% can't catch a break.",
+   "Since the triumph over %OPPONENT%, %SHIKONA%'s body has betrayed him — one injury after another.",
+   "The cruel aftermath of the %OPPONENT% victory: %SHIKONA% faces yet another spell on the sidelines."
+  ],
+  "veteran_decline_acceptance_title": [
+   "%SHIKONA% Accepts the Inevitable",
+   "Veteran %SHIKONA% Faces Decline",
+   "The Twilight of %SHIKONA%"
+  ],
+  "veteran_decline_acceptance_summary": [
+   "'I'm assuming I'm down and dwelling on this no more,' %SHIKONA% says with quiet acceptance.",
+   "%SHIKONA% faces the twilight of his career with dignity: 'The years take what they take.'",
+   "His fellow pros will be crestfallen at how even his years of stoic training ceased to provide an edge in the end."
+  ],
+  "retirement_favorite_memory_title": [
+   "%SHIKONA% Reflects on Favorite Memory",
+   "A Career Remembered: %SHIKONA%'s Defining Moment"
+  ],
+  "retirement_favorite_memory_summary": [
+   "'My favorite sumo memory was beating %OPPONENT% on 7-7 in %BASHO%,' %SHIKONA% reflects at retirement.",
+   "%SHIKONA% looks back fondly: 'That day against %OPPONENT% in %BASHO% — that's the one I'll carry.'",
+   "When asked for his favorite memory, %SHIKONA% names the %BASHO% bout against %OPPONENT% without hesitation."
+  ],
+  "retirement_post_path_oyakata_title": [
+   "%SHIKONA% Stays On as Oyakata",
+   "New Oyakata: %SHIKONA%"
+  ],
+  "retirement_post_path_oyakata_summary": [
+   "%SHIKONA% will remain in the sumo world, staying on as an oyakata and beavers away at building the next generation.",
+   "The newly minted oyakata %SHIKONA% begins coaching duties — the wisdom of a career now passed to young shoulders."
+  ],
+  "retirement_post_path_media_title": [
+   "%SHIKONA% Eyes Media Career",
+   "From Dohyo to Broadcast: %SHIKONA%"
+  ],
+  "retirement_post_path_media_summary": [
+   "Not yet confirmed if %SHIKONA% will join the ranks of ex-pros in the commentary booth, but the offers are already coming.",
+   "%SHIKONA% is reportedly fielding media opportunities — a natural fit for the charismatic veteran."
+  ],
+  "retirement_post_path_coach_title": [
+   "%SHIKONA% Returns to Coach",
+   "Homecoming Coach: %SHIKONA%"
+  ],
+  "retirement_post_path_coach_summary": [
+   "%SHIKONA% returns to his hometown to coach the next generation — giving back to the community that raised him.",
+   "The former rikishi %SHIKONA% takes up a coaching role at a local sumo school, shaping young talent."
+  ],
+  "retirement_post_path_leave_title": [
+   "%SHIKONA% Steps Away from Sumo",
+   "A New Path: %SHIKONA% Leaves the Dohyo Behind"
+  ],
+  "retirement_post_path_leave_summary": [
+   "%SHIKONA% steps away from the sumo world entirely — a clean break and a new beginning.",
+   "After years on the dohyo, %SHIKONA% chooses a life outside the sumo world — a quiet exit."
+  ],
+  "retirement_press_reflective": [
+   "\"The struggles were worth it. I wouldn't trade a single day of it.\"",
+   "\"Every hardship shaped me. I leave with gratitude, not regret.\"",
+   "\"The journey was the reward. I found myself on that dohyo.\""
+  ],
+  "underdog_victory_title": [
+   "Giant Killing: %SHIKONA% Stuns the Division",
+   "Kinboshi for %SHIKONA%",
+   "Massive Upset: %SHIKONA% Wins",
+   "%SHIKONA% Defies the Odds",
+   "A Miracle on the Dohyo for %SHIKONA%"
+  ],
+  "underdog_victory_summary": [
+   "%SHIKONA% has claimed a kinboshi, defeating a yokozuna in a stunning upset.",
+   "An unforgettable upset as %SHIKONA% topples the division's elite.",
+   "The crowd erupts as pillows fly — %SHIKONA% has just pulled off the impossible.",
+   "In a bout no one predicted, %SHIKONA% overpowers a heavy favorite.",
+   "A tactical masterclass from %SHIKONA% leads to a shock victory against a top ranker."
+  ],
+  "legacy_milestone_title": [
+   "Legacy Milestone for %SHIKONA%",
+   "%SHIKONA%: A Career Defined",
+   "A Lifetime of Dedication: %SHIKONA%",
+   "A Monumental Achievement: %SHIKONA%",
+   "%SHIKONA% Writes His Name in History",
+   "An Enduring Legacy for %SHIKONA%",
+   "An Era Defined by %SHIKONA%",
+   "%SHIKONA% Etches His Name in History",
+   "The Enduring Legacy of %SHIKONA%"
+  ],
+  "legacy_milestone_summary": [
+   "%SHIKONA% reaches a significant career milestone, cementing his place in sumo history.",
+   "The veteran %SHIKONA% is honored for his enduring contributions to the sport.",
+   "Supporters gather to celebrate the remarkable journey and accomplishments of %SHIKONA%.",
+   "Years of tireless keiko culminate in a historic milestone for %SHIKONA%.",
+   "The sumo world pauses to recognize the extraordinary longevity and success of %SHIKONA%.",
+   "A proud day in sumo history as %SHIKONA% joins an elite group of rikishi with this milestone.",
+   "A testament to longevity and skill, %SHIKONA% celebrates another monumental achievement.",
+   "Fans reflect on a storied career as %SHIKONA% hits a milestone few ever reach.",
+   "The JSA acknowledges %SHIKONA% for his lasting impact on the sport."
+  ],
+  "banzuke_movement_jump_promotion": [
+   "%SHIKONA% rockets up the banzuke — from %FROM% to %TO%, a jump promotion that turns heads.",
+   "A stunning rise for %SHIKONA%: %FROM% to %TO% in a single basho. The Association took notice.",
+   "%SHIKONA% leaps up the rankings — %FROM% to %TO% — a promotion that defies expectations."
+  ],
+  "banzuke_movement_sekitori_promotion": [
+   "%SHIKONA% crosses the sekitori threshold — promoted from %FROM% to %TO%. The paid ranks await.",
+   "From %FROM% to %TO% — %SHIKONA% is now a sekitori. A career milestone achieved.",
+   "The sekitori barrier is broken: %SHIKONA% rises from %FROM% to %TO% with salary and status.",
+   "A life-changing promotion for %SHIKONA%, ascending from %FROM% to %TO% to claim the white mawashi.",
+   "%SHIKONA% earns the right to wear silk, stepping up from %FROM% to %TO% as a newly minted sekitori.",
+   "The grueling days of the un-salaried lower divisions are over: %SHIKONA% leaps from %FROM% to %TO%."
+  ],
+  "banzuke_movement_sanyaku_promotion": [
+   "%SHIKONA% enters the sanyaku — promoted from %FROM% to %TO%. The elite ranks await.",
+   "A sanyaku promotion for %SHIKONA%: %FROM% to %TO%. The dohyo's upper echelon has a new member.",
+   "From %FROM% to %TO% — %SHIKONA% joins the titled ranks. A new chapter begins."
+  ],
+  "banzuke_movement_shin_debut": [
+   "Shin-%TO% %SHIKONA% takes his place among the titled ranks — a new sanyaku debut from %FROM%.",
+   "A debut in the elite: %SHIKONA% rises from %FROM% to shin-%TO%. The banzuke tells a new story.",
+   "The crowd awaits shin-%TO% %SHIKONA% — promoted from %FROM%, a new name among the titled.",
+   "Breaking into the true upper echelon, %SHIKONA% leaves %FROM% behind to make a shin-%TO% debut.",
+   "The committee rewards a stellar record, elevating %SHIKONA% from %FROM% to become the newest shin-%TO%.",
+   "A momentous shift in the elite ranks: %SHIKONA% climbs from %FROM% to step onto the dohyo as shin-%TO%."
+  ],
+  "banzuke_movement_standard_promotion": [
+   "%SHIKONA% moves up the banzuke — from %FROM% to %TO%.",
+   "A promotion for %SHIKONA%: %FROM% to %TO%. Steady progress up the ranks.",
+   "The banzuke shifts: %SHIKONA% rises from %FROM% to %TO%.",
+   "%SHIKONA% climbs to %TO%, leaving %FROM% behind after a solid basho.",
+   "Progress for %SHIKONA%, ascending from %FROM% to %TO% on the new banzuke.",
+   "The official rankings confirm %SHIKONA%'s rise from %FROM% to %TO%."
+  ],
+  "banzuke_movement_demotion": [
+   "%SHIKONA% drops down the banzuke — from %FROM% to %TO%.",
+   "A demotion for %SHIKONA%: %FROM% to %TO%. The road back starts now.",
+   "The banzuke falls for %SHIKONA%: %FROM% to %TO%. A basho to forget.",
+   "A setback for %SHIKONA%, slipping from %FROM% down to %TO%.",
+   "The new rankings show %SHIKONA% falling to %TO% from %FROM%.",
+   "%SHIKONA% pays the price for a make-koshi, demoted from %FROM% to %TO%."
+  ],
+  "mood_shift_title": [
+   "Oyakata Mood Shift",
+   "Change in Temperament"
+  ],
+  "mood_shift_summary": [
+   "The oyakata's mood at %HEYANAME% has shifted noticeably.",
+   "A change in temperament is perceptible at %HEYANAME%.",
+   "Those close to %HEYANAME% report its master is in a different frame of mind."
+  ],
+  "strategy_shift_title": [
+   "Strategy Shift",
+   "New Direction"
+  ],
+  "strategy_shift_summary": [
+   "%HEYANAME% has adjusted its approach to training and competition.",
+   "A tactical reorientation is underway at %HEYANAME%.",
+   "%HEYANAME% is quietly changing course under its leadership."
+  ],
+  "prestige_title": [
+   "Prestige Update",
+   "Standing Shift"
+  ],
+  "prestige_summary": [
+   "%HEYANAME%'s standing in the sumo world has shifted.",
+   "A milestone for %HEYANAME% — its prestige is evolving.",
+   "Observers note a change in how %HEYANAME% is regarded."
+  ],
+  "sekitori_presser": {
+   "quote": [
+    "%SHIKONA%, newly promoted to juryo: \"I have dreamed of the paid ranks since I entered. Now the real work begins.\"",
+    "\"I kept telling myself — sekitori or nothing,\" %SHIKONA% said. \"To finally wear the white mawashi is everything.\"",
+    "The new sekitori %SHIKONA% could not stop smiling: \"Every early morning keiko was for this day.\""
+   ],
+   "master": [
+    "His stablemaster %OYAKATA% praised the promotion: \"%SHIKONA% earned this through patience and daily grinding.\"",
+    "%OYAKATA% was measured about his man's promotion: \"Juryo is where sumo truly starts. He must not be satisfied.\"",
+    "\"I always believed %SHIKONA% had sekitori in him,\" %OYAKATA% said. \"Now he must prove me right.\""
+   ],
+   "master_weight_directive": [
+    "%OYAKATA% laid out the next task for %SHIKONA%: \"He must bulk up properly — you cannot win down there on speed alone.\"",
+    "The oyakata %OYAKATA% wants more size: \"%SHIKONA% will hit the sekitori wall if he does not gain weight. The work continues at the table.\""
+   ],
+   "sibling_pair": [
+    "%SHIKONA% joins his brother %SIBLING% in the paid ranks — the %N%th sibling pairing to reach salary level.",
+    "Brothers in arms: %SHIKONA% and %SIBLING% become the %N%th sibling pair in the sekitori ranks together."
+   ],
+   "brother_pace": [
+    "\"My brother took %N% basho to get here — I took longer, so I am a little disappointed,\" %SHIKONA% admitted, smiling.",
+    "Asked about beating his brother %SIBLING%'s pace, %SHIKONA% laughed: \"He did it in %N% basho. I owe him bragging rights back.\""
+   ],
+   "second_stint": [
+    "%SHIKONA% returns to the paid ranks: \"I tasted sekitori once before. This time I intend to stay.\"",
+    "A returnee to juryo, %SHIKONA% was blunt: \"Being demoted taught me what sekitori is worth. I will not let go again.\""
+   ],
+   "father_coach": [
+    "The stablemaster's son reaches the paid ranks — %SHIKONA% assumes the weight of the family name on the dohyo.",
+    "%SHIKONA%, son of the stablemaster, on his promotion: \"I carry my father's name. Now I must make it mean something.\""
+   ],
+   "amateur_pedigree": [
+    "A former amateur standout, %SHIKONA% entered above jonokuchi and has now reached the paid ranks as expected.",
+    "The elevated debut is fulfilled: %SHIKONA%, who started in %DIVISION%, is sekitori at last."
+   ],
+   "pledge_honored": [
+    "Earlier this year %SHIKONA% publicly pledged sekitori — and delivered: \"A promise made is a promise kept.\"",
+    "The pledge is honored: %SHIKONA% vowed to make the paid ranks this year, and the banzuke now proves it."
+   ]
   }
+ }
 }

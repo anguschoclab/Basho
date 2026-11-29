@@ -9,6 +9,7 @@ import { getRikishi } from "@/engine/core/queries";
 import { generateBanzukeMovementNarrative } from "@/engine/banzuke/banzukeMovementNarrative";
 import { assignDohyoIriStyle } from "@/engine/governance/ceremonies/dohyoIri";
 import { assignYokozunaAttendants } from "@/engine/governance/ceremonies/yokozunaAttendants";
+import { emitSekitoriPresser } from "@/engine/banzuke/publish/sekitoriPresser";
 
 type Builder = ReturnType<typeof createImpactBuilder>;
 type BanzukeResult = ReturnType<typeof updateBanzuke>;
@@ -114,6 +115,9 @@ export function applyMovementEvents(
       { rikishiId: narrative.rikishiId, heyaId: narrativeRikishi?.heyaId, importance: "notable" }
     );
   }
+
+  // W AA11 — sekitori promotion press conferences (makushita → juryo).
+  emitSekitoriPresser(world, result.events, builder);
 
   // Banzuke committee commentary: surface deliberation notes for movers whose
   // cases involved exercised discretion (merit/demerit/faction nudge) or a

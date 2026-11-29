@@ -85,6 +85,8 @@ export type PbpTag =
   | "schedule_delay"
   | "ydc_accountability"
   | "post_basho_press"
+  | "sekitori_presser"
+  | "pledge"
   | "playoff"
   | "lower_division"
   | "iron_man"

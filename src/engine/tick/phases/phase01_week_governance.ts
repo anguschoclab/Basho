@@ -36,6 +36,7 @@ import { findAvailableStock } from "@/engine/governance/services/MyosekiTradingS
 import { buyMyoseki, tickMyosekiMarket } from "@/engine/governance/myosekiMarket";
 import { assignYokozunaAttendants } from "@/engine/governance/ceremonies/yokozunaAttendants";
 import { rngForWorld } from "@/engine/core/rng";
+import { PLEDGE_CHANCE } from "@/constants/engine/narrative";
 import { getRikishi } from "@/engine/core/queries";
 
 /**
@@ -94,6 +95,42 @@ function processPostBashoCouncil(builder: ImpactBuilder, world: WorldState): voi
 
   const { impact: careerImpact } = processAllRetirements(world);
   builder.merge(careerImpact);
+
+  // W AA13 — promotion pledges: a makushita regular on a kachi-koshi streak
+  // sometimes publicly vows to reach sekitori within the year. Consumed by
+  // the AA11 presser's pledge_honored line; cleared at the banzuke publish.
+  for (const rikishiId of world.activeRikishiIds) {
+    const r = getRikishi(world, rikishiId);
+    if (!r || r.pledge) continue;
+    if (r.division !== "makushita" || (r.rankNumber ?? 99) > 5) continue;
+    const tail = (r.careerHistory ?? []).slice(-2);
+    const streaked = tail.length > 0 && tail.every((h) => h.wins > h.losses);
+    if (!streaked) continue;
+    const pledgeRng = rngForWorld(world, "narrative", `pledge_${r.id}_${world.year}`);
+    if (pledgeRng.next() >= PLEDGE_CHANCE) continue;
+    builder.updateRikishi(r.id, {
+      pledge: { goal: "sekitori", madeYear: world.year, madeBasho: world.currentBashoName ?? "" },
+    });
+    builder.logEvent(
+      "BASHO_STATUS",
+      "narrative",
+      {
+        status: "pledge_made",
+        shikona: r.shikona,
+        rikishiId: r.id,
+        incident: "Promotion Pledge",
+        narrative: [
+          {
+            text: `${r.shikona} publicly pledged to reach the paid ranks this year: "I will make sekitori — mark my words."`,
+            id: `pledge-${r.id}-${world.year}`,
+            phase: "post_bout" as const,
+            tags: ["pledge"] as const,
+          },
+        ],
+      },
+      { rikishiId: r.id, heyaId: r.heyaId, importance: "minor" }
+    );
+  }
 
   // Recovery path: assign attendants to any yokozuna missing them
   for (const rikishiId of world.activeRikishiIds) {
