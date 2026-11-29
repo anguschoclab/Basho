@@ -26,19 +26,42 @@ interface PlanTemplate {
   reason: string;
 }
 
+/**
+ * Per-pass inverted index over the league-wide leader/cluster lists. The
+ * league perception object is rebuilt each planning pass, so keying the
+ * WeakMap on it gives a maintained index with no staleness risk — each
+ * heya scan drops from O(leaders × roster) to O(roster) after a single
+ * O(leaders + clusters) build.
+ */
+const leagueIndex = new WeakMap<
+  LeaguePerception,
+  { leaderRikishiIds: Set<string>; clusterRikishiIds: Set<string> }
+>();
+
+function invertedIndex(league: LeaguePerception) {
+  let idx = leagueIndex.get(league);
+  if (!idx) {
+    idx = {
+      leaderRikishiIds: new Set(league.yushoRace.leaders.map((l) => l.rikishiId)),
+      clusterRikishiIds: new Set(league.rivalryClusters.map((c) => c.keyRikishiId)),
+    };
+    leagueIndex.set(league, idx);
+  }
+  return idx;
+}
+
 function hasYushoLeaderInHeya(ctx: AIContext, league: LeaguePerception): boolean {
   const heya = getHeya(ctx.world, ctx.heyaId);
   if (!heya) return false;
-  // Iterate over array directly with .includes to avoid O(N) allocation overhead of new Set()
-  const rikishiIds = heya.rikishiIds ?? [];
-  return league.yushoRace.leaders.some((l) => rikishiIds.includes(l.rikishiId));
+  const leaderIds = invertedIndex(league).leaderRikishiIds;
+  return (heya.rikishiIds ?? []).some((id) => leaderIds.has(id));
 }
 
 function involvedInRivalryCluster(ctx: AIContext, league: LeaguePerception): boolean {
   const heya = getHeya(ctx.world, ctx.heyaId);
   if (!heya) return false;
-  const ids = heya.rikishiIds ?? [];
-  return league.rivalryClusters.some((c) => ids.includes(c.keyRikishiId));
+  const clusterIds = invertedIndex(league).clusterRikishiIds;
+  return (heya.rikishiIds ?? []).some((id) => clusterIds.has(id));
 }
 
 function hasStrongRoster(perception: PerceptionSnapshot): boolean {

@@ -8,37 +8,33 @@ genuinely-open items they left behind. Repo-canonical register remains
 
 ## Deferred items
 
-### D1 — O8 yokozuna-count terminal drought (P0 watch) — source: `plan-bc885a73` (C1 watch) → `megaplan.md` §1 O8 / §3 P0
+### D1 — O8 yokozuna-count terminal drought ✅ RESOLVED 2026-11-29
 
 25-yr probe (v6) proved the vacancy-relief paths fire (promotions at Y2034 /
 Y2038 / Y2043), but a terminal drought ran 2045→2049: no ozeki won an 11+ yusho
 in ~30 basho, and relief is yusho-gated, so a weak-ozeki cohort can out-wait the
-valve. Pipeline works; this is a **watch item**, not a confirmed bug.
+valve.
 
-- **Trigger:** recurs in a future `diagnostic-25yr-sim` run.
-- **Candidate fix if it recurs:** a relief path that doesn't require a yusho —
-  e.g. promotion on consecutive 13+ jun-yusho — per §3 P0 note.
-- **Where:** ozeki→yokozuna promotion logic / vacancy relief (see O8 row in
-  `docs/plans/megaplan.md` for file refs).
+- **Fix landed:** deep-drought relief — after `YOKOZUNA_VACANCY_DEEP_STREAK`=8
+  vacant basho, consecutive 13+ jun-yusho promote (no yusho required), ordered
+  ahead of the broad 13+ prestige gate in the else-if chain.
+  `src/engine/banzuke/publish/performance.ts` + 3 regression tests.
 
-### D2 — `StrategicPlanner` includes()-over-Set (perf debt) — source: `plan-923d4964` Batch C
+### D2 — `StrategicPlanner` includes()-over-Set ✅ RESOLVED 2026-11-29
 
-`src/engine/npc/StrategicPlanner.ts:34,41` and `npcSponsorStrategyHelpers`
-deliberately left in place during the perf batch: the existing comment documents
-the includes-over-Set trade-off, and a real fix needs a maintained inverted
-index (cross-referencing `league.yushoRace.leaders` / `league.rivalryClusters`
-per heya), not a Set hoist. Out of scope then; revisit if NPC-AI phase time
-matters (`phase01_week_npc_ai` ~110ms/gate in the `__PERF__` trace).
+`StrategicPlanner.ts` `hasYushoLeaderInHeya` / `involvedInRivalryCluster`
+iterated leaders × roster per heya per plan. Now a WeakMap-keyed inverted
+index over the `LeaguePerception` object (rebuilt per pass → no staleness):
+one O(leaders+clusters) build, then O(roster) per heya.
 
-### D3 — Small-stable structural deficit / finance balance (watch) — source: `plan-c1580c00` 25-yr diagnostic notes
+### D3 — Small-stable structural deficit ✅ ADDRESSED 2026-11-29 (balance watch continues)
 
-Early-game small stables run a structural deficit (subsidy + grant < overhead +
-fixed burn) — the insolvency WARN grew to 7 heyas by 2028 in the diagnostic.
-Fold-gating + debt-settlement fixes landed since (`d87776fe`, `651406f3`,
-`45fe727f`), which resolved the *die-off*; whether the underlying subsidy/burn
-balance still produces chronic distress needs confirmation at the next 25-yr
-diagnostic. If WARN persists, look at subsidy/grant sizing vs overhead for
-small stables — economy balance, not a code fix yet.
+v7 confirmed the WARN persists (~7-10/36 heyas chronically insolvent).
+`JSA_STABLE_WEEKLY_GRANT` 50k → 120k — the figure predated roster-scaled
+overhead and left ~¥200k/wk structural deficit on small stables. Effect is
+progressive (noise for big stables, ~35% deficit cut for the bottom tier).
+Re-check WARN trajectory at the next 25-yr diagnostic; if it persists the
+next lever is lower-division subsidy sizing, not another grant bump.
 
 ## Verified-complete plans (deleted 2026-11-29)
 

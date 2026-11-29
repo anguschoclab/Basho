@@ -55,6 +55,12 @@ export const YOKOZUNA_SENTIMENT_CONSECUTIVE_MAKEKOSHI_PENALTY = 25;
 
 /** Basho of yokozuna vacancy before prestige promotion relaxes criteria. */
 export const YOKOZUNA_VACANCY_STREAK_THRESHOLD = 4;
+/** Deeper drought tier (~1.5y of vacant basho): relaxes the relief further —
+ *  a yusho is no longer required, consecutive dominant jun-yusho suffice. */
+export const YOKOZUNA_VACANCY_DEEP_STREAK = 8;
+/** Win bar for the deep-drought jun-yusho relief — must be dominant records,
+ *  not just runner-up finishes. */
+export const YOKOZUNA_VACANCY_JUN_WINS = 13;
 
 /**
  * Measured elite-basho bar for ōzeki→yokozuna bids. The engine's win

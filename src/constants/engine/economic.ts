@@ -182,8 +182,12 @@ export const DIET_COSTS: Record<string, number> = {
 } as const;
 
 /** JSA weekly base grant per stable (¥) — represents broadcast rights distribution,
- * tournament entry fees, and JSA operational support. Keeps all stables viable. */
-export const JSA_STABLE_WEEKLY_GRANT = 50_000;
+ * tournament entry fees, and JSA operational support. Keeps all stables viable.
+ * Re-sized 2026-11: the 50k figure predates roster-scaled overhead and left
+ * small stables in a structural ~¥200k/wk deficit (25-yr diagnostic: 7-10 of
+ * 36 heyas chronically insolvent). 120k restores the viability floor without
+ * removing small-stable pressure. */
+export const JSA_STABLE_WEEKLY_GRANT = 120_000;
 
 /** Loan issuance threshold (¥) - when funds drop below this, bailouts are considered. */
 export const LOAN_ISSUANCE_THRESHOLD = -5_000_000;

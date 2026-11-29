@@ -6,6 +6,8 @@ import type { WorldState } from "@/engine/types/world";
 import {
   YOKOZUNA_VACANCY_STREAK_THRESHOLD,
   YOKOZUNA_VACANCY_PRESTIGE_WINS,
+  YOKOZUNA_VACANCY_DEEP_STREAK,
+  YOKOZUNA_VACANCY_JUN_WINS,
 } from "@/constants/engine/governanceExtended";
 
 function makeBashoWorld(overrides: Partial<WorldState> = {}): WorldState {
@@ -164,5 +166,85 @@ describe("yokozuna promotion at measured win scale (11-win elite basho)", () => 
 
     const next = resolveImpacts(world, [publishBanzukeUpdate(world)]);
     expect(next.rikishi.get("oz-10")!.rank).toBe("ozeki");
+  });
+});
+
+describe("yokozuna deep-drought jun-yusho relief (D1)", () => {
+  it("promotes an ozeki on consecutive 13+ jun-yusho past the deep streak", () => {
+    const world = makeBashoWorld({
+      yokozunaVacancyStreak: YOKOZUNA_VACANCY_DEEP_STREAK,
+    });
+
+    const ozeki = mockRikishi("oz-deep", {
+      rank: "ozeki",
+      division: "makuuchi",
+      heyaId: "heya-1",
+      shikona: "DeepDroughtOzeki",
+      careerHistory: [
+        { division: "makuuchi", wins: 13, losses: 2, isJunYusho: true },
+      ] as any,
+    });
+    world.rikishi.set("oz-deep", ozeki);
+    world.activeRikishiIds.add("oz-deep");
+    world.currentBasho!.standings = new Map([
+      ["oz-deep", { wins: YOKOZUNA_VACANCY_JUN_WINS, losses: 2, absences: 0 }],
+    ]);
+    world.history[0].yusho = "someone-else";
+    world.history[0].junYusho = ["oz-deep"];
+
+    const next = resolveImpacts(world, [publishBanzukeUpdate(world)]);
+    expect(next.rikishi.get("oz-deep")!.rank).toBe("yokozuna");
+  });
+
+  it("holds the jun-yusho relief at the shallow streak (yusho still required)", () => {
+    const world = makeBashoWorld({
+      yokozunaVacancyStreak: YOKOZUNA_VACANCY_STREAK_THRESHOLD, // ≥4 but <8
+    });
+
+    const ozeki = mockRikishi("oz-shallow", {
+      rank: "ozeki",
+      division: "makuuchi",
+      heyaId: "heya-1",
+      shikona: "ShallowDroughtOzeki",
+      careerHistory: [
+        { division: "makuuchi", wins: 13, losses: 2, isJunYusho: true },
+      ] as any,
+    });
+    world.rikishi.set("oz-shallow", ozeki);
+    world.activeRikishiIds.add("oz-shallow");
+    world.currentBasho!.standings = new Map([
+      ["oz-shallow", { wins: YOKOZUNA_VACANCY_JUN_WINS, losses: 2, absences: 0 }],
+    ]);
+    world.history[0].yusho = "someone-else";
+    world.history[0].junYusho = ["oz-shallow"];
+
+    const next = resolveImpacts(world, [publishBanzukeUpdate(world)]);
+    expect(next.rikishi.get("oz-shallow")!.rank).toBe("ozeki");
+  });
+
+  it("holds the relief when the previous jun-yusho was not dominant (<13)", () => {
+    const world = makeBashoWorld({
+      yokozunaVacancyStreak: YOKOZUNA_VACANCY_DEEP_STREAK,
+    });
+
+    const ozeki = mockRikishi("oz-weak", {
+      rank: "ozeki",
+      division: "makuuchi",
+      heyaId: "heya-1",
+      shikona: "WeakStreakOzeki",
+      careerHistory: [
+        { division: "makuuchi", wins: 11, losses: 4, isJunYusho: true },
+      ] as any,
+    });
+    world.rikishi.set("oz-weak", ozeki);
+    world.activeRikishiIds.add("oz-weak");
+    world.currentBasho!.standings = new Map([
+      ["oz-weak", { wins: YOKOZUNA_VACANCY_JUN_WINS, losses: 2, absences: 0 }],
+    ]);
+    world.history[0].yusho = "someone-else";
+    world.history[0].junYusho = ["oz-weak"];
+
+    const next = resolveImpacts(world, [publishBanzukeUpdate(world)]);
+    expect(next.rikishi.get("oz-weak")!.rank).toBe("ozeki");
   });
 });

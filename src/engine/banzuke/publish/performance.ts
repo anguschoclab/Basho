@@ -15,6 +15,8 @@ import { DIVISIONS, isLowerSanyakuRank } from "@/constants/engine/rankDisplay";
 import {
   YOKOZUNA_VACANCY_STREAK_THRESHOLD,
   YOKOZUNA_VACANCY_PRESTIGE_WINS,
+  YOKOZUNA_VACANCY_DEEP_STREAK,
+  YOKOZUNA_VACANCY_JUN_WINS,
   OZEKI_YOKOZUNA_BID_WINS,
 } from "@/constants/engine/governanceExtended";
 import { SEKIWAKE_33_WIN_THRESHOLD, SEKIWAKE_OZEKI_RECLAIM_WINS } from "@/constants/engine/banzuke";
@@ -69,7 +71,25 @@ function evaluateOzekiYokozunaBid(
   else if ((rikishi.consecutiveStrongOzeki || 0) >= 2 && (isYusho || wonPrevious)) {
     promoteToYokozuna = true;
   }
-  // Promotion Case 4: Prestige Promotion (If world has 0 Yokozuna, 13+ win Yusho is enough)
+  // Promotion Case 4 (deep-drought relief) — after YOKOZUNA_VACANCY_DEEP_STREAK
+  // vacant basho, consecutive dominant jun-yusho (13+ wins both) suffice. The
+  // standard relief paths all stay yusho-gated; a weak-ozeki cohort can
+  // out-wait them for years (25-yr v6 terminal drought ran ~30 basho). This
+  // preserves the prestige bar — 26+ wins across two basho is a yokozuna
+  // result by any name — while letting a dominant ozeki end the vacancy.
+  // Ordered ahead of the 13+ prestige gate: isJunYusho and isYusho are
+  // mutually exclusive, and the else-if chain must not let the broad
+  // stats.wins>=13 branch swallow jun-yusho-only results.
+  else if (
+    (world.yokozunaVacancyStreak ?? 0) >= YOKOZUNA_VACANCY_DEEP_STREAK &&
+    isJunYusho &&
+    currentWins >= YOKOZUNA_VACANCY_JUN_WINS &&
+    wasJunYushoPrevious &&
+    lastWins >= YOKOZUNA_VACANCY_JUN_WINS
+  ) {
+    promoteToYokozuna = true;
+  }
+  // Promotion Case 5: Prestige Promotion (If world has 0 Yokozuna, 13+ win Yusho is enough)
   else if (stats.wins >= 13) {
     let hasActiveYokozuna = false;
     for (const r of world.rikishi.values()) {
@@ -82,7 +102,7 @@ function evaluateOzekiYokozunaBid(
       promoteToYokozuna = true;
     }
   }
-  // Promotion Case 5: Vacancy-streak prestige promotion
+  // Promotion Case 6: Vacancy-streak prestige promotion
   // After YOKOZUNA_VACANCY_STREAK_THRESHOLD basho with no yokozuna,
   // relax criteria: an elite-win yusho is sufficient.
   else if (

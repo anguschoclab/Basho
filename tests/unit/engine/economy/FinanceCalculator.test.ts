@@ -73,7 +73,7 @@ describe("FinanceCalculator — fixed operating overhead", () => {
   it("does NOT clamp away fixed overhead — net goes negative when income < baseBurn+fixed", () => {
     const expensiveHeya = makeMockHeya("heya-exp", {
       funds: 5_000_000,
-      facilities: { training: 30, recovery: 30, nutrition: 30 },
+      facilities: { training: 60, recovery: 60, nutrition: 60 },
       staffIds: [],
       rikishiIds: [],
       koenkaiBand: "none",
@@ -81,10 +81,11 @@ describe("FinanceCalculator — fixed operating overhead", () => {
     const w = makeMockWorld({ heyas: new Map([["heya-exp", expensiveHeya]]) });
     const result = calculateHeyaWeeklyFinances(expensiveHeya, w);
 
-    const expectedBaseBurn = 120_000 + FIXED_OPERATING_OVERHEAD_BASE_WEEKLY;
+    const expectedBaseBurn = 240_000 + FIXED_OPERATING_OVERHEAD_BASE_WEEKLY;
+    const expectedIncome = JSA_STABLE_WEEKLY_GRANT + OYAKATA_SALARY_MONTHLY / 4;
     expect(result.expenses).toBeGreaterThanOrEqual(expectedBaseBurn);
     expect(result.nextFunds).toBeLessThan(expensiveHeya.funds);
-    const expectedLoss = expectedBaseBurn - 350_000;
+    const expectedLoss = expectedBaseBurn - expectedIncome;
     expect(expensiveHeya.funds - result.nextFunds).toBe(expectedLoss);
   });
 
