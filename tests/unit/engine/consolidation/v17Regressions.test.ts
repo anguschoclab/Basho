@@ -622,6 +622,75 @@ describe("V17-F13 shikona change promotion detection", () => {
     // promotion was never detected ("makuuchi" is a division, not a rank) and
     // the function always returned null.
     expect(result).not.toBeNull();
-    expect(typeof result).toBe("string");
+    expect(typeof result?.shikona).toBe("string");
+  });
+});
+
+// ── W AA12 — sekitori-debut rename + verbatim father-name inheritance ──
+describe("AA12 sekitori shikona change + inheritance", () => {
+  function buildSonWorld(seed: string, extra: Record<string, never> | object = {}) {
+    const heya = makeMockHeya("h-shi", { oyakataId: "oya-shi" });
+    const oyakata = {
+      id: "oya-shi",
+      heyaId: "h-shi",
+      name: "Oya",
+      archetype: "traditionalist",
+      formerShikona: "Kaminari",
+    } as never;
+    const r = mockRikishi("r-son", {
+      heyaId: "h-shi",
+      rank: "juryo",
+      division: "juryo",
+      isSonOfStablemaster: true,
+      ...extra,
+    });
+    return {
+      r,
+      world: makeMockWorld({
+        seed,
+        year: 2024,
+        week: 1,
+        playerHeyaId: "h-player",
+        heyas: new Map([
+          ["h-shi", heya],
+          ["h-player", makeMockHeya("h-player")],
+        ]),
+        oyakata: new Map([["oya-shi", oyakata]]),
+        rikishi: new Map([["r-son", r]]),
+      }),
+    };
+  }
+
+  it("makushita → juryo promotion can trigger a rename (sekitori gate)", async () => {
+    const { checkShikonaChange } = await import("@/engine/history/history");
+    let fired = 0;
+    for (let i = 0; i < 20; i++) {
+      const { r, world } = buildSonWorld(`sek-${i}`, { isSonOfStablemaster: false });
+      if (checkShikonaChange(world, r, "makushita")) fired++;
+    }
+    expect(fired).toBeGreaterThan(0);
+  });
+
+  it("son of stablemaster can inherit the father's former name verbatim", async () => {
+    const { checkShikonaChange } = await import("@/engine/history/history");
+    const results: { shikona: string; inheritedFrom?: string }[] = [];
+    for (let i = 0; i < 30; i++) {
+      const { r, world } = buildSonWorld(`inh-${i}`);
+      const res = checkShikonaChange(world, r, "makushita");
+      if (res) results.push(res);
+    }
+    expect(results.length).toBeGreaterThan(0);
+    const verbatim = results.filter((r) => r.inheritedFrom === "Kaminari");
+    expect(verbatim.length).toBeGreaterThan(0);
+    for (const v of verbatim) expect(v.shikona).toBe("Kaminari");
+  });
+
+  it("a non-son never inherits verbatim even at sekitori debut", async () => {
+    const { checkShikonaChange } = await import("@/engine/history/history");
+    for (let i = 0; i < 20; i++) {
+      const { r, world } = buildSonWorld(`noinh-${i}`, { isSonOfStablemaster: false });
+      const res = checkShikonaChange(world, r, "makushita");
+      expect(res?.inheritedFrom).toBeUndefined();
+    }
   });
 });

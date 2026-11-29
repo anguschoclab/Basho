@@ -143,8 +143,9 @@ function selectInterviewType(p: PbpPipeline): InterviewSetup {
   const { ctx, day, loserRikishi, result, winnerLosses, winnerRikishi, winnerWins, world } = p;
   const winnerAge = result.winner === "east" ? p.eastAge : p.westAge;
 
-  // Determine interview question type
-  let questionType = "general_win";
+  // Determine interview question type — every branch assigns before the
+  // cascade overrides below may overwrite.
+  let questionType: string;
   // W AA — a playoff win is THE story: kettei-sen tops the marquee chain.
   let marquee = false;
   if (result.isPlayoff) {

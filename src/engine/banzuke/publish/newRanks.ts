@@ -46,7 +46,7 @@ export function applyNewRanks(
       // shape: checkShikonaChange diffs rikishi.rank against previousRank, and
       // at this point `rikishi` still carries the old rank (the update is only
       // staged below), which made every promotion predicate unreachable.
-      const newShikona = checkShikonaChange(
+      const shikonaChange = checkShikonaChange(
         world,
         {
           ...rikishi,
@@ -76,8 +76,8 @@ export function applyNewRanks(
         );
       }
 
-      if (newShikona) {
-        recordShikonaChange(world, builder, rikishi.id, oldShikona, newShikona);
+      if (shikonaChange) {
+        recordShikonaChange(world, builder, rikishi.id, oldShikona, shikonaChange.shikona);
         builder.updateRikishi(newEntry.rikishiId, {
           division: newEntry.division,
           rank: newEntry.position.rank,
@@ -93,7 +93,8 @@ export function applyNewRanks(
           interventionUsedThisBasho: false,
           recentlyReturnedFromInjury: wasKyujoFromInjury || undefined,
           sanyakuPromotionThisBasho: isSanyakuPromotion || undefined,
-          shikona: newShikona,
+          shikona: shikonaChange.shikona,
+          shikonaInheritedFrom: shikonaChange.inheritedFrom,
           economics: {
             ...(rikishi.economics ?? {
               cash: 0,

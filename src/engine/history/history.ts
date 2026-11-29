@@ -3,6 +3,7 @@ import { getTotalBashodays } from "@/engine/calendar/scheduleHelpers";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { generateShikona } from "@/engine/shikona/generateShikona";
+import { ensureUniqueShikona } from "@/engine/shikona/uniqueness";
 import type { CareerSnapshot } from "@/engine/types/history";
 import { createImpactBuilder, type ImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { StateImpact } from "@/engine/core/StateImpact";
@@ -15,6 +16,7 @@ import {
   SHIKONA_CHANGE_PROBABILITY_NURTURER,
   SHIKONA_CHANGE_PROBABILITY_SCIENTIST,
   SHIKONA_CHANGE_SANYAKU_BONUS,
+  SHIKONA_CHANGE_SEKITORI_PROBABILITY,
 } from "@/constants/engine/generation";
 
 /**
@@ -139,16 +141,22 @@ export function runHistoryUpdates(world: WorldState): StateImpact {
 
 /**
  * Checks if a rikishi should change their shikona based on rank promotion.
- * Returns the new shikona if a change should occur, or null if no change.
+ * Returns `{ shikona, inheritedFrom? }` when a change should occur — the
+ * donor name is set when the rikishi assumed a predecessor's name verbatim
+ * (AA12 father-name inheritance) — or null if no change.
  */
 export function checkShikonaChange(
   world: WorldState,
   rikishi: Rikishi,
   previousRank?: string
-): string | null {
-  // Only trigger on significant rank promotions
+): { shikona: string; inheritedFrom?: string } | null {
   const currentRank = rikishi.rank.toLowerCase();
   const prevRank = previousRank?.toLowerCase();
+
+  // W AA12 — makushita → juryo (sekitori debut) is the most common real
+  // rename threshold: a fresh juryo man who was never juryo before.
+  const promotedToSekitori =
+    !prevRank?.includes("juryo") && rikishi.division === "juryo";
 
   // Check for juryo → makuuchi promotion. "makuuchi" is a division, never a
   // rank name — the debut rank is maegashira, so match makuuchi rank names
@@ -167,35 +175,62 @@ export function checkShikonaChange(
       currentRank.includes("ozeki") ||
       currentRank.includes("yokozuna"));
 
-  if (!promotedToMakuuchi && !promotedToSanyaku) {
+  if (!promotedToSekitori && !promotedToMakuuchi && !promotedToSanyaku) {
     return null;
   }
 
-  // Get oyakata's former shikona for legacy patterns
   const heya = getHeya(world, rikishi.heyaId);
   if (!heya) return null;
 
   const oyakata = world.oyakata.get(heya.oyakataId);
-  if (!oyakata?.formerShikona) return null;
+  const archetype = oyakata?.archetype;
+  const rng = rngForWorld(world, "history", `shikona_change_${rikishi.id}_${world.year}`);
 
-  // Calculate probability based on oyakata archetype
-  // Traditionalist oyakata: higher probability of legacy shikona
-  // Scientist/Nurturer: lower probability
-  const archetype = oyakata.archetype;
-  let baseProbability = SHIKONA_CHANGE_BASE_PROBABILITY; // 30% base chance
+  // W AA12 — verbatim father-name inheritance: a sekitori-debuting son of
+  // the stablemaster can assume his father's former ring name whole, the
+  // way a real sekitori takes the family name. `ensureUniqueShikona` falls
+  // back to a generated name if the donor name is already claimed.
+  if (
+    promotedToSekitori &&
+    rikishi.isSonOfStablemaster &&
+    oyakata?.formerShikona &&
+    rng.next() < SHIKONA_CHANGE_SEKITORI_PROBABILITY
+  ) {
+    const inherited = ensureUniqueShikona({
+      world,
+      proposed: oyakata.formerShikona,
+      rng,
+      selfId: rikishi.id,
+      config: {
+        heyaId: rikishi.heyaId,
+        nationality: rikishi.nationality,
+        rank: rikishi.rank,
+      },
+    });
+    return {
+      shikona: inherited,
+      inheritedFrom:
+        inherited === oyakata.formerShikona ? oyakata.formerShikona : undefined,
+    };
+  }
 
-  if (archetype === "traditionalist") baseProbability = SHIKONA_CHANGE_PROBABILITY_TRADITIONALIST;
-  if (archetype === "tyrant") baseProbability = SHIKONA_CHANGE_PROBABILITY_TYRANT;
-  if (archetype === "nurturer") baseProbability = SHIKONA_CHANGE_PROBABILITY_NURTURER;
-  if (archetype === "scientist") baseProbability = SHIKONA_CHANGE_PROBABILITY_SCIENTIST;
+  // Probability by oyakata archetype — sekitori debut gets its own floor.
+  let baseProbability = promotedToSekitori
+    ? SHIKONA_CHANGE_SEKITORI_PROBABILITY
+    : SHIKONA_CHANGE_BASE_PROBABILITY; // 30% base chance
+
+  if (archetype === "traditionalist") baseProbability = Math.max(baseProbability, SHIKONA_CHANGE_PROBABILITY_TRADITIONALIST);
+  if (archetype === "tyrant") baseProbability = Math.max(baseProbability, SHIKONA_CHANGE_PROBABILITY_TYRANT);
+  if (archetype === "nurturer") baseProbability = Math.max(baseProbability, SHIKONA_CHANGE_PROBABILITY_NURTURER);
+  if (archetype === "scientist") baseProbability = Math.max(baseProbability, SHIKONA_CHANGE_PROBABILITY_SCIENTIST);
 
   // Increase probability for sanyaku promotion
   if (promotedToSanyaku) baseProbability += SHIKONA_CHANGE_SANYAKU_BONUS;
 
-  const rng = rngForWorld(world, "history", `shikona_change_${rikishi.id}_${world.year}`);
-
   if (rng.next() < baseProbability) {
-    // Generate new shikona with legacy pattern
+    // W AA12 — gate restructure: the legacy-pattern path only applies when
+    // the oyakata has a former shikona to pattern from; sekitori renames
+    // without one fall back to a plain generated name at the same roll.
     const newShikona = generateShikona(
       `${world.seed}::shikona_change_${rikishi.id}_${world.year}`,
       {
@@ -203,11 +238,11 @@ export function checkShikonaChange(
         heyaId: rikishi.heyaId,
         nationality: rikishi.nationality,
         rank: rikishi.rank,
-        legacyShikona: oyakata.formerShikona,
+        legacyShikona: oyakata?.formerShikona,
       }
     );
 
-    return newShikona;
+    return { shikona: newShikona };
   }
 
   return null;

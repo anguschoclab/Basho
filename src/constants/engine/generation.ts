@@ -1007,3 +1007,7 @@ export const ROSTER_TARGET_BY_STATURE: Record<StatureBand, number> = {
 
 /** Fallback target for a heya missing `rosterTarget` entirely (≈ league mean). */
 export const DEFAULT_ROSTER_TARGET = 13;
+
+// W AA12 — makushita → juryo (sekitori debut) is the most common real-world
+// rename threshold; it uses its own probability, not the makuuchi base.
+export const SHIKONA_CHANGE_SEKITORI_PROBABILITY = 0.45;

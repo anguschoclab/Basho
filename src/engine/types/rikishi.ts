@@ -252,6 +252,10 @@ export interface Rikishi {
   careerPeakCA?: number;
   milestones?: Milestone[];
   shikonaHistory?: Array<{ shikona: string; fromYear: number; toYear?: number }>;
+  /** W AA12 — the donor shikona this name was inherited from (e.g. the
+   *  oyakata father's former ring name, assumed verbatim at sekitori
+   *  promotion). Feeds press beats and namesake-expectation narrative. */
+  shikonaInheritedFrom?: string;
   /** Phase 5: Alumni & Legacy tracking */
   heyaHistory: Array<{ heyaId: string; joinWeek: number; leaveWeek?: number }>;
   lineage: {
