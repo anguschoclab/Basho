@@ -13,11 +13,22 @@ export function generateChampionLines(
   champion: Rikishi,
   rng: ReturnType<typeof rngFromSeed>,
   bashoName: string,
-  year: number
+  year: number,
+  extras: { wonViaPlayoff?: boolean } = {}
 ): PbpLine[] {
   const lines: PbpLine[] = [];
   const baseId = `press-champion-${champion.id}-${bashoName}-${year}`;
   const tokens = { SHIKONA: champion.shikona, rikishiId: champion.id };
+
+  // W AA — kettei-sen win: the playoff itself is the first question.
+  if (extras.wonViaPlayoff) {
+    emitLine(
+      lines,
+      BardEngine.resolve(rng, "post_basho_press.champion.playoff_win", tokens),
+      baseId,
+      "playoff"
+    );
+  }
 
   // Persona-driven opening statement
   const persona = champion.pressPersona ?? "neutral";

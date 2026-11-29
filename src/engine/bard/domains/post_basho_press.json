@@ -88,6 +88,11 @@
    "%SHIKONA% reflects on a favorite memory: 'That 7-7 bout win was the moment I knew I could do this.'",
    "'My favorite sumo memory? Beating %OPPONENT% on senshuraku — that changed everything,' %SHIKONA% recalls.",
    "%SHIKONA% smiles at the memory: 'The day I got my first kinboshi — that's when I started believing a title was possible.'"
+  ],
+  "playoff_win": [
+   "Asked about the playoff, %SHIKONA% exhales: \"When the last bout ended I thought it was over — then I had to win it all again.\"",
+   "\"Kettei-sen is the hardest bout in sumo,\" %SHIKONA% says. \"I am just grateful my body answered.\"",
+   "%SHIKONA% admitted the playoff nearly broke him: \"One more bout for everything — I have never felt pressure like it.\""
   ]
  },
  "prize_winner": {
@@ -176,5 +181,22 @@
   "No prizes for %SHIKONA% despite %WINS% wins — the committee passed him over, and the omission is already being debated.",
   "%SHIKONA% goes home empty-handed: %WINS% wins and not a single special prize. \"All I can do is win more,\" he shrugged.",
   "The snub of the basho: %SHIKONA%, %WINS% wins, zero sansho. Even rival oyakata called it harsh."
- ]
+ ],
+ "runner_up": {
+  "playoff_loss": [
+   "%SHIKONA% on losing the playoff to %CHAMPION%: \"I had the cup in my hands for a moment. That is what hurts most.\"",
+   "\"I gave everything in the playoff,\" %SHIKONA% said. \"%CHAMPION% was simply better today — I will be back.\"",
+   "Still hollow-eyed after the playoff loss, %SHIKONA% managed a bow: \"%CHAMPION% earned it. Next time it is mine.\""
+  ],
+  "long_way": [
+   "\"There is still a long way to go,\" %SHIKONA% reflected. \"Second place is only a reminder of the work left.\"",
+   "%SHIKONA% struck a defiant note despite the near-miss: \"This proves I belong at the top. The cup comes next.\"",
+   "\"Jun-yusho is not the goal,\" %SHIKONA% said flatly. \"I came for the cup and fell one step short.\""
+  ],
+  "prize_consolation": [
+   "The %PRIZE_NAME% is some consolation for %SHIKONA%: \"At least the committee saw what I brought this basho.\"",
+   "%SHIKONA% took the %PRIZE_NAME% home along with the runner-up finish: \"A prize and a playoff — a tournament to remember.\"",
+   "\"The %PRIZE_NAME% softens it a little,\" %SHIKONA% admitted. \"But I wanted the cup.\""
+  ]
+ }
 }

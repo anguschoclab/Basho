@@ -396,6 +396,8 @@ function emitPostBashoPress(
   const pressLines = PostBashoPressService.generatePressConference(world, {
     yushoId: yusho,
     junYushoIds: topCandidates,
+    // W AA — kettei-sen flag: >1 tied leader means a playoff decided the cup.
+    wonViaPlayoff: topCandidates.length > 1,
     ginoSho: prizes.ginoSho,
     kantosho: prizes.kantosho,
     shukunsho: prizes.shukunsho,

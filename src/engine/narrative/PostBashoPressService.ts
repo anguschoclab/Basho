@@ -21,6 +21,7 @@ import {
   generateOzekiStakeLines,
 } from "@/engine/narrative/postBashoPress/prizes";
 import { generateLowerDivisionChampionLines } from "@/engine/narrative/postBashoPress/lowerDivision";
+import { generateRunnerUpLines } from "@/engine/narrative/postBashoPress/runnerUp";
 
 export interface PressConferenceContext {
   yushoId: Id;
@@ -31,6 +32,8 @@ export interface PressConferenceContext {
   bashoName: string;
   year: number;
   divisionYushoMap?: Record<string, Id>;
+  /** W AA — the yūshō was decided by playoff (kettei-sen). */
+  wonViaPlayoff?: boolean;
 }
 
 /**
@@ -43,8 +46,33 @@ function generatePressConference(world: WorldState, context: PressConferenceCont
 
   // Champion press conference
   const champion = getRikishi(world, yushoId);
+  const championName = champion?.shikona;
   if (champion) {
-    lines.push(...generateChampionLines(champion, pressRng, bashoName, year));
+    lines.push(
+      ...generateChampionLines(champion, pressRng, bashoName, year, {
+        wonViaPlayoff: context.wonViaPlayoff,
+      })
+    );
+  }
+
+  // W AA — jun-yūshō (runner-up) lines: consume the dormant junYushoIds.
+  // Non-empty only when a playoff ran (topCandidates = tied leaders); the
+  // champion is filtered out, so playoff losers get their own questions.
+  const prizeLists = [
+    ...(context.shukunsho ?? []).map((id) => ({ id, prize: "Shukun-sho" })),
+    ...(context.kantosho ?? []).map((id) => ({ id, prize: "Kanto-sho" })),
+    ...(context.ginoSho ?? []).map((id) => ({ id, prize: "Gino-sho" })),
+  ];
+  for (const junId of context.junYushoIds) {
+    if (junId === yushoId) continue;
+    const runnerUp = getRikishi(world, junId);
+    if (!runnerUp) continue;
+    lines.push(
+      ...generateRunnerUpLines(runnerUp, pressRng, bashoName, year, {
+        wonPlayoffShikona: context.wonViaPlayoff ? championName : undefined,
+        prizeName: prizeLists.find((e) => e.id === junId)?.prize,
+      })
+    );
   }
 
   // Special prize winners — each prize may be shared, so flatten all lists.

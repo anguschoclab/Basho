@@ -501,3 +501,85 @@ describe("PostBashoPressService — W AA ordinals + snub", () => {
     expect(text).not.toMatch(/snub|empty-handed|passed him over/i);
   });
 });
+
+describe("PostBashoPressService — W AA jun-yūshō press", () => {
+  it("emits runner-up playoff lines when a playoff decided the yusho", () => {
+    const champ = mockRikishi("champ", {
+      shikona: "Playoff Champ",
+      rank: "ozeki",
+      division: "makuuchi",
+      currentBashoWins: 14,
+    });
+    const runner = mockRikishi("ru1", {
+      shikona: "Runner Up",
+      rank: "sekiwake",
+      division: "makuuchi",
+      currentBashoWins: 14,
+    });
+    const world = makeMockWorld({
+      rikishi: new Map([
+        ["champ", champ],
+        ["ru1", runner],
+      ]),
+      year: 2025,
+    });
+    const lines = PostBashoPressService.generatePressConference(world, {
+      yushoId: "champ",
+      junYushoIds: ["champ", "ru1"],
+      wonViaPlayoff: true,
+      bashoName: "kyushu",
+      year: 2025,
+    });
+    const text = lines.map((l) => l.text).join("\n");
+    expect(text).toMatch(/Runner Up/);
+    expect(text).toMatch(/playoff|kettei/i);
+    // Champion also gets the playoff-win line.
+    expect(text).toMatch(/Playoff Champ/);
+  });
+
+  it("gives the runner-up a sansho consolation line when he also took a prize", () => {
+    const champ = mockRikishi("champ", { rank: "yokozuna", division: "makuuchi", currentBashoWins: 14 });
+    const runner = mockRikishi("ru2", {
+      shikona: "Prized Runner",
+      rank: "sekiwake",
+      division: "makuuchi",
+      currentBashoWins: 14,
+    });
+    const world = makeMockWorld({
+      rikishi: new Map([
+        ["champ", champ],
+        ["ru2", runner],
+      ]),
+      year: 2025,
+    });
+    const lines = PostBashoPressService.generatePressConference(world, {
+      yushoId: "champ",
+      junYushoIds: ["champ", "ru2"],
+      wonViaPlayoff: true,
+      shukunsho: ["ru2"],
+      bashoName: "kyushu",
+      year: 2025,
+    });
+    const text = lines.map((l) => l.text).join("\n");
+    expect(text).toMatch(/Shukun-sho/);
+  });
+
+  it("emits no runner-up lines when the champion won outright", () => {
+    const champ = mockRikishi("champ", {
+      shikona: "Wire Champ",
+      rank: "yokozuna",
+      division: "makuuchi",
+      currentBashoWins: 14,
+    });
+    const world = makeMockWorld({ rikishi: new Map([["champ", champ]]), year: 2025 });
+    const lines = PostBashoPressService.generatePressConference(world, {
+      yushoId: "champ",
+      junYushoIds: ["champ"],
+      wonViaPlayoff: false,
+      bashoName: "hatsu",
+      year: 2025,
+    });
+    const text = lines.map((l) => l.text).join("\n");
+    expect(text).not.toMatch(/long way to go|jun-yusho|Jun-yusho/);
+  });
+});
