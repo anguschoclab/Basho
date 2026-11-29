@@ -130,6 +130,13 @@ export const FOREIGN_RECRUIT_CHANCE_BY_DIVISION: Record<string, number> = {
 /** Foreign recruits debut older and arrive with proven ability. */
 export const FOREIGN_DEBUT_AGE_MIN = 18;
 export const FOREIGN_DEBUT_AGE_MAX = 22;
+/** Candidates are *signed* younger than they debut — scouted at 16-19
+ *  (Mongolian bökh/Ukrainian amateur pipelines), debuting at 18-22 after
+ *  maezumo. Generating candidates at debut-age wastes ~40% of the cohort
+ *  inside the <23 signing window (v8 diagnostic: F-occ decayed 80%→48%
+ *  with b_skip_age ~100/yr). ~75% land 18-19, the rest at 17 or 20. */
+export const FOREIGN_CANDIDATE_AGE_MIN = 17;
+export const FOREIGN_CANDIDATE_AGE_MAX = 20;
 // The selection funnel is harsher than domestic intake — survivors are
 // proven amateurs, not average juryo prospects. Measured: a 58 floor
 // produces makushita-ceiling careers and zero organic sekitori over

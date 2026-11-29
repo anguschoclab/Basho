@@ -57,8 +57,8 @@ import {
   DUAL_CITIZEN_RECRUIT_SHARE,
   TSUKEDASHI_UNIVERSITY_SHARE,
   TSUKEDASHI_HS_SHARE,
-  FOREIGN_DEBUT_AGE_MIN,
-  FOREIGN_DEBUT_AGE_MAX,
+  FOREIGN_CANDIDATE_AGE_MIN,
+  FOREIGN_CANDIDATE_AGE_MAX,
   FOREIGN_PA_FLOOR,
   FOREIGN_DEVSPEED_MULT,
   FOREIGN_SDTD_CHANCE,
@@ -246,10 +246,15 @@ export function generateCandidate(args: {
     name,
     nationality,
     // Foreign recruits debut at 18–22 (harsh selection funnel); domestic
-    // candidates keep the standard teen band.
+    // candidates keep the standard teen band. Candidates generate at
+    // *signing* age (17-20, skewed young) — a debut-aged candidate would
+    // expire inside the <23 signing window before a bid lands.
     birthYear:
       poolType === "foreign"
-        ? currentYear - rng.int(FOREIGN_DEBUT_AGE_MIN, FOREIGN_DEBUT_AGE_MAX)
+        ? currentYear -
+          (rng.next() < 0.25
+            ? FOREIGN_CANDIDATE_AGE_MIN
+            : rng.int(FOREIGN_CANDIDATE_AGE_MIN + 1, FOREIGN_CANDIDATE_AGE_MAX))
         : currentYear -
           (DEBUT_AGE_BASE +
             rng.int(

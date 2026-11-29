@@ -165,7 +165,18 @@ function snapshot(world: WorldState, errors: string[]): YearSnapshot {
 
   let totalFunds = 0;
   for (const h of heyas) totalFunds += h.funds ?? 0;
-  const insolvent = heyas.filter((h) => (h.funds ?? 0) < 0).map((h) => h.name);
+  const insolvent = heyas
+    .filter((h) => (h.funds ?? 0) < 0)
+    .map((h) => {
+      const roster = active.filter((r) => r.heyaId === h.id);
+      const sekitori = roster.filter(
+        (r) => r.division === "makuuchi" || r.division === "juryo"
+      ).length;
+      // roster/sekitori decompose the WARN: a 30-man stable with no
+      // sekitori staying broke is income-side starvation (koenkai/
+      // sponsor), a 5-man going broke is overhead churn.
+      return `${h.name}(${roster.length}r/${sekitori}sek)`;
+    });
 
   let ageSum = 0;
   let ageCount = 0;
