@@ -76,7 +76,7 @@ describe("PostBashoPressService — golden master", () => {
         RNG(),
         "hatsu",
         2026,
-        "makushita"
+        { division: "makushita" }
       ),
     }).toMatchSnapshot();
   });

@@ -597,7 +597,7 @@ describe("PostBashoPressService — W AA6 champion enrichments", () => {
       ...champBase,
       shikona: "Venue King",
       careerHistory: [
-        { bashoName: "hatsu", year: 2024, isYusho: true, division: "makuuchi", wins: 13, losses: 2, absences: 0, rank: "ozeki", rankNumber: 1, side: "east", specialPrizes: { shukunsho: false, kantosho: false, ginosho: false }, weight: 150, momentum: 0 },
+        { id: "cs0", bashoId: "hatsu-2024", month: 1, bashoName: "hatsu", year: 2024, isYusho: true, isJunYusho: false, division: "makuuchi", wins: 13, losses: 2, absences: 0, rank: "ozeki", rankNumber: 1, side: "east", specialPrizes: { shukunsho: false, kantosho: false, ginosho: false }, weight: 150, momentum: 0 },
       ],
     });
     const world = makeMockWorld({ rikishi: new Map([["c1", champ]]), year: 2025 });
@@ -606,7 +606,7 @@ describe("PostBashoPressService — W AA6 champion enrichments", () => {
   });
 
   it("emits doubted_entry when withdrawal was recommended but he entered", () => {
-    const champ = mockRikishi("c2", { ...champBase, shikona: "Tough Champ", kyujo: false });
+    const champ = mockRikishi("c2", { ...champBase, shikona: "Tough Champ", isKyujo: false });
     const world = makeMockWorld({ rikishi: new Map([["c2", champ]]), year: 2025 });
     world._preBashoAssessment = {
       rikishiAssessments: new Map([["c2", { withdrawalRecommended: true }]]),
@@ -687,7 +687,7 @@ describe("PostBashoPressService — W AA7 lower-division enrichments", () => {
       rank: "makushita",
       currentBashoWins: 7,
       careerHistory: [
-        { bashoName: "aki", year: 2025, isYusho: false, isJunYusho: false, division: "makushita", wins: 0, losses: 0, absences: 7, rank: "makushita", rankNumber: 5, side: "west", specialPrizes: { shukunsho: false, kantosho: false, ginosho: false }, weight: 130, momentum: 0 },
+        { id: "cs1", bashoId: "aki-2025", month: 9, bashoName: "aki", year: 2025, isYusho: false, isJunYusho: false, division: "makushita", wins: 0, losses: 0, absences: 7, rank: "makushita", rankNumber: 5, side: "west", specialPrizes: { shukunsho: false, kantosho: false, ginosho: false }, weight: 130, momentum: 0 },
       ],
     });
     const maku = mockRikishi("m1", { division: "makuuchi", rank: "yokozuna", currentBashoWins: 14 });
@@ -706,8 +706,8 @@ describe("PostBashoPressService — W AA7 lower-division enrichments", () => {
       rank: "juryo",
       currentBashoWins: 12,
       careerHistory: [
-        { bashoName: "kyushu", year: 2024, isYusho: true, isJunYusho: false, division: "makushita", wins: 7, losses: 0, absences: 0, rank: "makushita", rankNumber: 2, side: "east", specialPrizes: { shukunsho: false, kantosho: false, ginosho: false }, weight: 140, momentum: 0 },
-        { bashoName: "hatsu", year: 2025, isYusho: false, isJunYusho: false, division: "juryo", wins: 8, losses: 7, absences: 0, rank: "juryo", rankNumber: 8, side: "east", specialPrizes: { shukunsho: false, kantosho: false, ginosho: false }, weight: 140, momentum: 0 },
+        { id: "cs2", bashoId: "kyushu-2024", month: 11, bashoName: "kyushu", year: 2024, isYusho: true, isJunYusho: false, division: "makushita", wins: 7, losses: 0, absences: 0, rank: "makushita", rankNumber: 2, side: "east", specialPrizes: { shukunsho: false, kantosho: false, ginosho: false }, weight: 140, momentum: 0 },
+        { id: "cs3", bashoId: "hatsu-2025", month: 1, bashoName: "hatsu", year: 2025, isYusho: false, isJunYusho: false, division: "juryo", wins: 8, losses: 7, absences: 0, rank: "juryo", rankNumber: 8, side: "east", specialPrizes: { shukunsho: false, kantosho: false, ginosho: false }, weight: 140, momentum: 0 },
       ],
     });
     const maku = mockRikishi("m1", { division: "makuuchi", rank: "yokozuna", currentBashoWins: 14 });

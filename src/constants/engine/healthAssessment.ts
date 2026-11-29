@@ -25,3 +25,7 @@ export const HEALTH_MINOR_THRESHOLD = 70;
 // Assessment timing window
 export const ASSESSMENT_DAYS_MIN = 7;
 export const ASSESSMENT_DAYS_MAX = 14;
+
+// W AA10 — chance an NPC rikishi defies a withdrawal recommendation and
+// enters the basho injured anyway (deterministic seeded roll).
+export const NPC_DEFY_WITHDRAWAL_CHANCE = 0.12;

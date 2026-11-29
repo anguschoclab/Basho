@@ -13,11 +13,13 @@ import type { PreBashoAssessment } from "@/engine/types/world";
 import { triggerPreBashoJournalism } from "@/engine/media/MediaService";
 import { mergeImpacts } from "@/engine/core/ImpactResolver";
 import { getRikishi } from "@/engine/core/queries";
+import { rngForWorld } from "@/engine/core/rng";
 import {
   ASSESSMENT_DAYS_MAX,
   INJURY_SERIOUS_PENALTY,
   INJURY_MINOR_PENALTY,
   FATIGUE_HEALTH_PENALTY,
+  NPC_DEFY_WITHDRAWAL_CHANCE,
   CONDITION_HEALTH_PENALTY,
   STAMINA_HEALTH_PENALTY,
   HEALTH_CRITICAL_THRESHOLD,
@@ -73,6 +75,32 @@ export function phase_pre_basho_assessment(world: WorldState): StateImpact {
       // For NPCs, automatically withdraw if recommended
       // For players, just mark as recommended (UI will handle actual withdrawal)
       if (world.playerHeyaId !== rikishi.heyaId) {
+        // W AA10 — a seeded minority of NPC rikishi defy the recommendation
+        // and enter injured anyway ("he wouldn't listen"). The assessment
+        // still records withdrawalRecommended, which the post-basho press
+        // reads as doubted-entry context.
+        const defyRng = rngForWorld(world, "health", `pre_basho_defy_${rikishiId}`);
+        if (defyRng.next() < NPC_DEFY_WITHDRAWAL_CHANCE) {
+          builder.logEvent(
+            "MEDICAL_REPORT",
+            "injury",
+            {
+              shikona: rikishi.shikona,
+              rikishiId,
+              incident: "Defied Withdrawal Advice",
+              narrative: [
+                {
+                  text: `${rikishi.shikona} was advised to sit out but refused — he intends to fight through the injury.`,
+                  id: `defy-${rikishiId}-${world.year}`,
+                  phase: "pre_bout" as const,
+                  tags: ["kyujo", "defiance"] as const,
+                },
+              ],
+            },
+            { importance: "notable" }
+          );
+          continue;
+        }
         builder.updateRikishi(rikishiId, {
           isKyujo: true,
           kyujoReason: "injury" as const,
