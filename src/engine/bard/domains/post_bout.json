@@ -908,5 +908,10 @@
   "%LOSER%'s topknot had come undone — his hair touched the clay as he went down. That's a loss.",
   "The mage came loose on %LOSER% mid-fall — hair on the dohyo counts as down. No argument.",
   "Bad luck for %LOSER% — his topknot unraveled and the hair touched the clay. Automatic loss."
+ ],
+ "kohai_upset": [
+  "The kohai topples his senpai — %KOHAI% beats %SENPAI% in the %SCHOOL% derby.",
+  "A landmark win for %KOHAI%: his first over %SENPAI%, his senior from %SCHOOL% days.",
+  "%KOHAI% bows deepest after beating %SENPAI% — respect for the senpai, satisfaction for the kohai."
  ]
 }

@@ -1,0 +1,167 @@
+/**
+ * W AA18 — misc press/retirement variants: counterfactual contender,
+ * twilight assessment, bubble watch, namesake/media-star/never-rose.
+ */
+import { describe, it, expect, beforeAll } from "vitest";
+import { BardEngine } from "@/engine/bard/BardEngine";
+import { PostBashoPressService } from "@/engine/narrative/PostBashoPressService";
+import { generateRetirementNarrative } from "@/engine/lifecycle/retirementNarrative";
+import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
+
+beforeAll(async () => {
+  await BardEngine.loadDomains();
+});
+
+const champ = () =>
+  mockRikishi("champ", {
+    division: "makuuchi",
+    rank: "maegashira",
+    currentBashoWins: 13,
+    currentBashoLosses: 2,
+  });
+
+const baseCtx = {
+  yushoId: "champ",
+  junYushoIds: [],
+  bashoName: "kyushu",
+  year: 2025,
+};
+
+describe("counterfactual_contender", () => {
+  it("fires for a re-entered rikishi unbeaten since return within the window", () => {
+    const c = champ();
+    const contender = mockRikishi("cf1", {
+      division: "makuuchi",
+      rank: "maegashira",
+      currentBashoWins: 12,
+      currentBashoLosses: 3,
+    });
+    const world = makeMockWorld({
+      rikishi: new Map([
+        ["champ", c],
+        ["cf1", contender],
+      ]),
+      year: 2025,
+      activeRikishiIds: new Set(["champ", "cf1"]),
+      currentBasho: {
+        reenteredOnDay: { cf1: 6 },
+        matches: [
+          { day: 7, result: { loserRikishiId: "someone-else" } },
+          { day: 10, result: { loserRikishiId: "another" } },
+        ],
+      } as never,
+    });
+    const lines = PostBashoPressService.generatePressConference(world, baseCtx);
+    expect(lines.some((l) => /slipped away|cost me the race/i.test(l.text))).toBe(true);
+  });
+
+  it("stays silent when the rikishi lost after his return", () => {
+    const c = champ();
+    const contender = mockRikishi("cf2", {
+      division: "makuuchi",
+      rank: "maegashira",
+      currentBashoWins: 12,
+      currentBashoLosses: 3,
+    });
+    const world = makeMockWorld({
+      rikishi: new Map([
+        ["champ", c],
+        ["cf2", contender],
+      ]),
+      year: 2025,
+      activeRikishiIds: new Set(["champ", "cf2"]),
+      currentBasho: {
+        reenteredOnDay: { cf2: 6 },
+        matches: [{ day: 12, result: { loserRikishiId: "cf2" } }],
+      } as never,
+    });
+    const lines = PostBashoPressService.generatePressConference(world, baseCtx);
+    // Counterfactual phrasing only — the champion's boilerplate can say "injury".
+    expect(lines.some((l) => /slipped away|cost me the race/i.test(l.text))).toBe(false);
+  });
+});
+
+describe("twilight_assessment", () => {
+  it("fires for a 31+ veteran in decline", () => {
+    const c = champ();
+    const vet = mockRikishi("vet", {
+      division: "makuuchi",
+      rank: "maegashira",
+      birthYear: 1993,
+      declinePhase: "twilight",
+      currentBashoWins: 7,
+      currentBashoLosses: 8,
+    });
+    const world = makeMockWorld({
+      rikishi: new Map([
+        ["champ", c],
+        ["vet", vet],
+      ]),
+      year: 2025,
+      activeRikishiIds: new Set(["champ", "vet"]),
+    });
+    const lines = PostBashoPressService.generatePressConference(world, baseCtx);
+    expect(lines.some((l) => /my level|injury-free|grateful|don't dream/i.test(l.text))).toBe(true);
+  });
+});
+
+describe("bubble_watch", () => {
+  it("fires for a heavy make-koshi (headed down vs lucky escape)", () => {
+    const c = champ();
+    const down = mockRikishi("bub1", {
+      division: "juryo",
+      rank: "juryo",
+      currentBashoWins: 2,
+      currentBashoLosses: 13,
+    });
+    const escape = mockRikishi("bub2", {
+      division: "juryo",
+      rank: "juryo",
+      currentBashoWins: 7,
+      currentBashoLosses: 11,
+    });
+    const world = makeMockWorld({
+      rikishi: new Map([
+        ["champ", c],
+        ["bub1", down],
+        ["bub2", escape],
+      ]),
+      year: 2025,
+      activeRikishiIds: new Set(["champ", "bub1", "bub2"]),
+    });
+    const lines = PostBashoPressService.generatePressConference(world, baseCtx);
+    const texts = lines.map((l) => l.text).join("\n");
+    expect(/long fall|drop is coming/i.test(texts)).toBe(true);
+    expect(/lucky escape|survived on the bubble/i.test(texts)).toBe(true);
+  });
+});
+
+describe("retirement variants", () => {
+  it("namesake_expectation fires when a namesake retires below sekitori", () => {
+    const r = mockRikishi("ns", {
+      division: "makushita",
+      rank: "makushita",
+      careerPeakDivision: "makushita",
+      shikonaInheritedFrom: "Takanohana",
+      careerWins: 120,
+      careerLosses: 80,
+    });
+    const world = makeMockWorld({ rikishi: new Map([["ns", r]]), year: 2030 });
+    const lines = generateRetirementNarrative(r, world, "s1");
+    expect(lines.some((l) => /Takanohana|name/i.test(l.text) && l.section === "legacy")).toBe(true);
+  });
+
+  it("never_rose fires for a 10+ year cellar lifer", () => {
+    const r = mockRikishi("nr", {
+      division: "jonidan",
+      rank: "jonidan",
+      careerPeakDivision: "jonidan",
+      birthYear: 2000,
+      careerWins: 200,
+      careerLosses: 150,
+    });
+    const world = makeMockWorld({ rikishi: new Map([["nr", r]]), year: 2040 });
+    const lines = generateRetirementNarrative(r, world, "s2");
+    expect(lines.some((l) => /basement|lower tiers|persistence|years/i.test(l.text))).toBe(true);
+  });
+});

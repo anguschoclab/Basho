@@ -771,6 +771,25 @@
     "Earlier this year %SHIKONA% publicly pledged sekitori — and delivered: \"A promise made is a promise kept.\"",
     "The pledge is honored: %SHIKONA% vowed to make the paid ranks this year, and the banzuke now proves it."
    ]
-  }
+  },
+  "retirement_namesake_expectation": [
+   "%SHIKONA% retires having carried the famous name %INHERITED% — a weight the results never quite matched.",
+   "The ring name %INHERITED% promised more than %SHIKONA%'s body could deliver. He bows out without regret.",
+   "Taking his father's shikona brought expectation %SHIKONA% never fully answered — the name returns to the shelf."
+  ],
+  "retirement_media_star": [
+   "%SHIKONA% never reached the salaried ranks, but the cameras loved him — few rikishi were interviewed more.",
+   "A fan favourite retires: %SHIKONA%'s following always outran his rank, and the arena will miss him.",
+   "%SHIKONA% leaves as perhaps the most famous rikishi never to make sekitori."
+  ],
+  "retirement_never_rose": [
+   "%SHIKONA% gave %YEARS_ACTIVE% years to the sport without ever rising from the basement divisions — loyalty of a rare kind.",
+   "After %YEARS_ACTIVE% years in the sport's lower tiers, %SHIKONA% hangs up the mawashi a sumo lifer.",
+   "Ten-plus years, never a salaried rank: %SHIKONA%'s career is a quiet monument to persistence."
+  ],
+  "retirement_favorite_memory_first_drink": [
+   "Asked for his favorite memory, %SHIKONA% smiled: \"My first legal drink in the big city after debut.\"",
+   "%SHIKONA%'s fondest memory? \"That first drink with the boys — I was finally a rikishi.\""
+  ]
  }
 }

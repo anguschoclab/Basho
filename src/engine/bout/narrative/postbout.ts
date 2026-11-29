@@ -1380,6 +1380,31 @@ function beatSanshoOutcome(p: PbpPipeline): void {
   }
 }
 
+function beatKohaiUpset(p: PbpPipeline): void {
+  const { east, loserRikishi, postBoutRng, push, west, winnerRikishi } = p;
+  // W AA18 — the junior schoolmate topples his senpai: same school, different
+  // debut year, kohai (later debutYear) wins.
+  if (!east.schoolOrigin || east.schoolOrigin !== west.schoolOrigin) return;
+  if (east.heyaId === west.heyaId) return;
+  if (east.debutYear === undefined || west.debutYear === undefined) return;
+  if (east.debutYear === west.debutYear) return;
+  const winnerDebut = winnerRikishi === east ? east.debutYear : west.debutYear;
+  const loserDebut = loserRikishi === east ? east.debutYear : west.debutYear;
+  if (winnerDebut === undefined || loserDebut === undefined) return;
+  if (winnerDebut <= loserDebut) return;
+  push(
+    BardEngine.resolve(postBoutRng, "post_bout.kohai_upset", {
+      KOHAI: winnerRikishi.shikona,
+      SENPAI: loserRikishi.shikona,
+      SCHOOL: east.schoolOrigin,
+      winnerId: winnerRikishi.id,
+      loserId: loserRikishi.id,
+    }).text,
+    "post_bout",
+    ["schoolmates"]
+  );
+}
+
 function beatPullCharm(p: PbpPipeline): void {
   const { loserRikishi, postBoutRng, push, result, winnerRikishi } = p;
   // W N — "he was determined to pull going backwards… the third time's a
@@ -2068,6 +2093,7 @@ export function narrateAftermath(p: PbpPipeline): void {
   beatPostBoutLeaderboard(p);
   beatYushoDeciderOutcome(p);
   beatSanshoOutcome(p);
+  beatKohaiUpset(p);
   beatSpoilerStrike(p);
   beatPostBoutStoryline(p);
   beatRecordStakesAftermath(p);

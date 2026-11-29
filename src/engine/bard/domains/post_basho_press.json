@@ -268,5 +268,23 @@
    "%SHIKONA% took the %PRIZE_NAME% home along with the runner-up finish: \"A prize and a playoff — a tournament to remember.\"",
    "\"The %PRIZE_NAME% softens it a little,\" %SHIKONA% admitted. \"But I wanted the cup.\""
   ]
- }
+ },
+ "counterfactual_contender": [
+  "%SHIKONA% on the title that slipped away: \"Had it not been for the injury, I think I could have been there at the end.\"",
+  "\"%WINS% wins after coming back mid-basho — the what-if will stay with me,\" %SHIKONA% admitted.",
+  "%SHIKONA% finished unbeaten after his return. \"The injury cost me the race. Next basho, I want it back.\""
+ ],
+ "twilight_assessment": [
+  "\"This is my level now,\" %SHIKONA% said. \"The goal is an injury-free year and nothing more.\"",
+  "%SHIKONA% was blunt about the future: \"I don't dream about titles anymore. I dream about a body that lets me work.\"",
+  "\"%WINS%-%LOSSES% — that's who I am at this age,\" %SHIKONA% said. \"I'm grateful for every bout I still get.\""
+ ],
+ "bubble_watch_down": [
+  "%SHIKONA% finished %N% losses deep in the table — the drop is coming, and he knows it.",
+  "A brutal basho for %SHIKONA%: %N% losses and a long fall through the banzuke ahead."
+ ],
+ "bubble_watch_escape": [
+  "%SHIKONA% survived on the bubble — %N% losses, but just enough wins to cling to the division.",
+  "\"I thought I was gone,\" %SHIKONA% admitted after %N% losses. \"A lucky escape — I have to rebuild.\""
+ ]
 }

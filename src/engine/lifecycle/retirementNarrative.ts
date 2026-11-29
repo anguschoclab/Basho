@@ -109,6 +109,31 @@ export function generateRetirementNarrative(
     lines.push({ text: legacyRes.text, section: "legacy" });
   }
 
+  // 3b. W AA18 career-shape variants — one extra legacy line for careers the
+  // plain summary undersells: the namesake who never matched the donor name,
+  // the media darling who never reached the salary line, the lifer who never
+  // rose out of the cellar.
+  const peakDiv = rikishi.careerPeakDivision ?? rikishi.division;
+  const belowSekitori = peakDiv !== "makuuchi" && peakDiv !== "juryo";
+  const variantPath = rikishi.shikonaInheritedFrom && belowSekitori
+    ? "events.narrative.retirement_namesake_expectation"
+    : (rikishi.marketability ?? 0) >= 75 && belowSekitori
+      ? "events.narrative.retirement_media_star"
+      : (peakDiv === "jonokuchi" || peakDiv === "jonidan") && yearsActive >= 10
+        ? "events.narrative.retirement_never_rose"
+        : null;
+  if (variantPath && BardEngine.has(variantPath)) {
+    const vRes = BardEngine.resolve(rng, variantPath, {
+      SHIKONA: shikona,
+      INHERITED: rikishi.shikonaInheritedFrom ?? "",
+      YEARS_ACTIVE: yearsActive.toString(),
+      rikishiId: rikishi.id,
+    });
+    if (vRes.text) {
+      lines.push({ text: vRes.text, section: "legacy" });
+    }
+  }
+
   // 4–6. For the deceased: a memorial tribute instead of press reaction,
   // oyakata conversion, and post-retirement path — none apply to the dead.
   if (deceased) {
@@ -191,6 +216,17 @@ export function generateRetirementNarrative(
     );
     if (favoriteMemoryRes.text) {
       lines.push({ text: favoriteMemoryRes.text, section: "favorite_memory" });
+    }
+  } else {
+    // W AA18 — no recorded highlights: the humble "first legal drink" memory
+    // for careers that left no signature bout.
+    const drinkRes = BardEngine.resolve(
+      rng,
+      "events.narrative.retirement_favorite_memory_first_drink",
+      { SHIKONA: shikona, rikishiId: rikishi.id }
+    );
+    if (drinkRes.text) {
+      lines.push({ text: drinkRes.text, section: "favorite_memory" });
     }
   }
 

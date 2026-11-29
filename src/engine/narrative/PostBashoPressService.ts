@@ -12,6 +12,7 @@ import { createRngForEvent } from "@/engine/events/helpers";
 import { getRikishi } from "@/engine/core/queries";
 import { isYokozunaOrOzekiRank } from "@/constants/engine/rankDisplay";
 import { SANSHO_SNUB_MIN_WINS } from "@/constants/engine/narrative";
+import { CONTENTION_WINDOW } from "@/constants/engine/physics";
 import { BardEngine } from "@/engine/bard/BardEngine";
 import { emitLine } from "@/engine/narrative/postBashoPress/emit";
 import { generateChampionLines } from "@/engine/narrative/postBashoPress/champion";
@@ -137,6 +138,99 @@ function generatePressConference(world: WorldState, context: PressConferenceCont
     const wins = r.currentBashoWins ?? 0;
     if (wins >= 11) {
       lines.push(...generateOzekiStakeLines(r, pressRng, bashoName, year));
+    }
+  }
+
+  // W AA18 — press notables: counterfactual contender, twilight assessment,
+  // bubble watch. At most one notable line per rikishi, capped to keep the
+  // presser tight; skips anyone already quoted above.
+  {
+    const quoted = new Set<Id>([
+      yushoId,
+      ...context.junYushoIds,
+      ...prizeWinnerIdSet,
+      ...(Object.values(context.divisionYushoMap ?? {}) as Id[]),
+    ]);
+    const champWins = champion?.currentBashoWins ?? 0;
+    const reentered = world.currentBasho?.reenteredOnDay ?? {};
+    const matches = world.currentBasho?.matches ?? [];
+    let notables = 0;
+    const MAX_NOTABLES = 4;
+    for (const rid of world.activeRikishiIds) {
+      if (notables >= MAX_NOTABLES || quoted.has(rid)) continue;
+      const r = getRikishi(world, rid);
+      if (!r) continue;
+      const age = year - r.birthYear;
+      const wins = r.currentBashoWins ?? 0;
+      const losses = r.currentBashoLosses ?? 0;
+
+      // Counterfactual contender — re-entered mid-basho after injury, unbeaten
+      // since return, and finished within the contention window of the title.
+      const reentryDay = reentered[rid];
+      if (reentryDay !== undefined) {
+        const lostSinceReturn = matches.some(
+          (m) => (m.day ?? 0) >= reentryDay && m.result?.loserRikishiId === rid
+        );
+        if (!lostSinceReturn && champWins - wins <= CONTENTION_WINDOW && r.division === "makuuchi") {
+          emitLine(
+            lines,
+            BardEngine.resolve(pressRng, "post_basho_press.counterfactual_contender", {
+              SHIKONA: r.shikona,
+              WINS: wins.toString(),
+              rikishiId: r.id,
+            }),
+            `press-counterfactual-${r.id}-${bashoName}-${year}`,
+            "notable"
+          );
+          notables++;
+          continue;
+        }
+      }
+
+      // Twilight assessment — a veteran past his prime speaks plainly.
+      if (
+        (r.declinePhase === "late-decline" || r.declinePhase === "twilight") &&
+        age >= 31 &&
+        wins > 0
+      ) {
+        emitLine(
+          lines,
+          BardEngine.resolve(pressRng, "post_basho_press.twilight_assessment", {
+            SHIKONA: r.shikona,
+            WINS: wins.toString(),
+            LOSSES: losses.toString(),
+            rikishiId: r.id,
+          }),
+          `press-twilight-${r.id}-${bashoName}-${year}`,
+          "notable"
+        );
+        notables++;
+        continue;
+      }
+
+      // Bubble watch — floor-slot rikishi on a heavy make-koshi: headed down,
+      // or a narrow escape.
+      if (r.division && losses >= 10) {
+        const headedDown = wins <= 3;
+        emitLine(
+          lines,
+          BardEngine.resolve(
+            pressRng,
+            headedDown
+              ? "post_basho_press.bubble_watch_down"
+              : "post_basho_press.bubble_watch_escape",
+            {
+              SHIKONA: r.shikona,
+              N: losses.toString(),
+              M: wins.toString(),
+              rikishiId: r.id,
+            }
+          ),
+          `press-bubble-${r.id}-${bashoName}-${year}`,
+          "notable"
+        );
+        notables++;
+      }
     }
   }
 

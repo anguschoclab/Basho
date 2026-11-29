@@ -779,14 +779,29 @@ function beatBonds(p: PbpPipeline): void {
   const { east, preBoutRng, push, west } = p;
   // W H: school + keiko bonds. Siblings never pair (matchmaking rejects).
   if (east.schoolOrigin && east.schoolOrigin === west.schoolOrigin && east.heyaId !== west.heyaId) {
+    // W AA18 — senpai/kohai variant: same school, different debut years —
+    // the earlier graduate is the senior. Falls back to the plain line.
+    const senpaiKohai =
+      east.debutYear !== undefined &&
+      west.debutYear !== undefined &&
+      east.debutYear !== west.debutYear;
+    const senpai =
+      senpaiKohai && (east.debutYear ?? 0) < (west.debutYear ?? 0) ? east : west;
+    const kohai = senpaiKohai ? (senpai === east ? west : east) : undefined;
     push(
-      BardEngine.resolve(preBoutRng, "pre_bout.schoolmates", {
-        SCHOOL: east.schoolOrigin,
-        EAST: east.shikona,
-        WEST: west.shikona,
-        eastRikishiId: east.id,
-        westRikishiId: west.id,
-      }).text,
+      BardEngine.resolve(
+        preBoutRng,
+        senpaiKohai ? "pre_bout.schoolmates_senpai_kohai" : "pre_bout.schoolmates",
+        {
+          SCHOOL: east.schoolOrigin,
+          EAST: east.shikona,
+          WEST: west.shikona,
+          SENPAI: senpai?.shikona ?? "",
+          KOHAI: kohai?.shikona ?? "",
+          eastRikishiId: east.id,
+          westRikishiId: west.id,
+        }
+      ).text,
       "pre_bout",
       ["schoolmates"]
     );

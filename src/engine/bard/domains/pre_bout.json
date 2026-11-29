@@ -572,6 +572,11 @@
   "%SCHOOL% alumni collide: %EAST% and %WEST% trained under the same program.",
   "Former %SCHOOL% teammates now trade techniques in opposing colors."
  ],
+ "schoolmates_senpai_kohai": [
+  "Senpai meets kohai: %SENPAI% was already gone from %SCHOOL% when %KOHAI% arrived, but the bond holds.",
+  "%SENPAI% faces his %SCHOOL% junior %KOHAI% — the senpai will hear about it at the reunion either way.",
+  "A %SCHOOL% senior-junior pairing: %KOHAI% has idolised %SENPAI% since their school days."
+ ],
  "practice_partners": [
   "These two know each other's habits — regular keiko partners from training.",
   "%EAST% and %WEST% have shared the practice dohyo many times — no secrets here.",
