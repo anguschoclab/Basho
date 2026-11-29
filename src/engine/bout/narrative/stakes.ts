@@ -15,6 +15,7 @@ import {
 } from "@/constants/engine/generation";
 import { NAKABI_DAY } from "@/engine/basho/NakabiService";
 import { BardEngine } from "@/engine/bard/BardEngine";
+import { getRikishi } from "@/engine/core/queries";
 import { hometownTier, bashoRegionLabel } from "@/engine/basho/geography";
 import { PREFECTURE_REGION } from "@/constants/engine/geography";
 import {
@@ -432,13 +433,21 @@ function beatYokozunaShowdown(p: PbpPipeline): void {
   // both ranked yokozuna, day 13+, recall the last deep-day yokozuna clash
   // from either man's history.
   if (day < 13 || east.rank !== "yokozuna" || west.rank !== "yokozuna") return;
+  // Cache opponent ranks once — the inner loop must not re-hit the world map.
+  const opponentIds = new Set<string>();
+  for (const r of [east, west]) for (const m of r.history ?? []) opponentIds.add(m.opponentId);
+  const rankById = new Map<string, string>();
+  for (const id of opponentIds) {
+    const rank = getRikishi(world, id)?.rank;
+    if (rank) rankById.set(id, rank);
+  }
   let lastBashoId: string | null = null;
   let lastYear = -1;
   let lastDay = -1;
   for (const r of [east, west]) {
     for (const m of r.history ?? []) {
       if (m.day < 13) continue;
-      if (world.rikishi.get(m.opponentId)?.rank !== "yokozuna") continue;
+      if (rankById.get(m.opponentId) !== "yokozuna") continue;
       if (m.year > lastYear || (m.year === lastYear && m.day > lastDay)) {
         lastYear = m.year;
         lastDay = m.day;

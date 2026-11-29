@@ -50,6 +50,22 @@ exports[`PostBashoPressService — golden master > generateChampionLines 1`] = `
     ],
     "text": "The champion's car winds through the streets as [[rikishi:r-champ:Championmaru]] waves to supporters from the parade.",
   },
+  {
+    "id": "press-champion-r-champ-hatsu-2026-cup",
+    "phase": "post_bout",
+    "tags": [
+      "post_basho_press",
+    ],
+    "text": "[[rikishi:r-champ:Championmaru]] received the Emperor's Cup before a roaring sellout crowd, pausing for a long bow to the chief judge.",
+  },
+  {
+    "id": "press-champion-r-champ-hatsu-2026-goals",
+    "phase": "post_bout",
+    "tags": [
+      "post_basho_press",
+    ],
+    "text": "Looking ahead, [[rikishi:r-champ:Championmaru]] set the bar high: "Next year I want 15 wins and a perfect record."",
+  },
 ]
 `;
 
@@ -80,6 +96,14 @@ exports[`PostBashoPressService — golden master > generateLowerDivisionChampion
       ],
       "text": "[[rikishi:r-ld:Lowermaru]] thanks his amateur coach: 'Everything I have is built on what he taught me.'",
     },
+    {
+      "id": "press-ld-champion-r-ld-hatsu-2026-debut",
+      "phase": "post_bout",
+      "tags": [
+        "post_basho_press",
+      ],
+      "text": "The JP debutant [[rikishi:r-ld:Lowermaru]] won the juryo title in his first tournament — the latest foreign name to storm the lower divisions.",
+    },
   ],
   "makushita": [
     {
@@ -105,6 +129,14 @@ exports[`PostBashoPressService — golden master > generateLowerDivisionChampion
         "post_basho_press",
       ],
       "text": "[[rikishi:r-ld:Lowermaru]] thanks his amateur coach: 'Everything I have is built on what he taught me.'",
+    },
+    {
+      "id": "press-ld-champion-r-ld-hatsu-2026-debut",
+      "phase": "post_bout",
+      "tags": [
+        "post_basho_press",
+      ],
+      "text": "The JP debutant [[rikishi:r-ld:Lowermaru]] won the makushita title in his first tournament — the latest foreign name to storm the lower divisions.",
     },
   ],
 }
@@ -160,6 +192,38 @@ exports[`PostBashoPressService — golden master > generatePressConference — f
     "text": "A senior stablemate carries the banner as [[rikishi:r-champ:Championmaru]] celebrates his yusho with a traditional parade.",
   },
   {
+    "id": "press-champion-r-champ-hatsu-2026-venue",
+    "phase": "post_bout",
+    "tags": [
+      "post_basho_press",
+    ],
+    "text": ""I have won before, but never here," [[rikishi:r-champ:Championmaru]] said. "The hatsu ring was my mountain."",
+  },
+  {
+    "id": "press-champion-r-champ-hatsu-2026-cup",
+    "phase": "post_bout",
+    "tags": [
+      "post_basho_press",
+    ],
+    "text": "With the Emperor's Cup in his grasp, [[rikishi:r-champ:Championmaru]] whispered his thanks to the officials and raised it overhead.",
+  },
+  {
+    "id": "press-champion-r-champ-hatsu-2026-goals",
+    "phase": "post_bout",
+    "tags": [
+      "post_basho_press",
+    ],
+    "text": "Looking ahead, [[rikishi:r-champ:Championmaru]] set the bar high: "Next year I want 15 wins and a perfect record."",
+  },
+  {
+    "id": "press-runnerup-r-jun-hatsu-2026-longway",
+    "phase": "post_bout",
+    "tags": [
+      "post_basho_press",
+    ],
+    "text": "[[rikishi:r-jun:Runnerup]] struck a defiant note despite the near-miss: "This proves I belong at the top. The cup comes next."",
+  },
+  {
     "id": "press-prize-r-prize-hatsu-2026-veteran",
     "phase": "post_bout",
     "tags": [
@@ -173,15 +237,7 @@ exports[`PostBashoPressService — golden master > generatePressConference — f
     "tags": [
       "post_basho_press",
     ],
-    "text": "'The pressure was there, but I refused to let it dictate my sumo,' [[rikishi:r-prize:Prizeman]] reflects.",
-  },
-  {
-    "id": "press-prize-r-prize-hatsu-2026-rival",
-    "phase": "post_bout",
-    "tags": [
-      "post_basho_press",
-    ],
-    "text": "Overheard from [[rikishi:r-prize:Prizeman]]'s corner: frustration at once again falling to the champion.",
+    "text": "[[rikishi:r-prize:Prizeman]] credits his mental approach: 'I focused on the bout, not the stakes.'",
   },
   {
     "id": "press-ydc-bid-r-champ-hatsu-2026-continuation",
@@ -197,7 +253,7 @@ exports[`PostBashoPressService — golden master > generatePressConference — f
     "tags": [
       "post_basho_press",
     ],
-    "text": "'Double-digit wins are expected — 13 and above is what truly moves the needle,' the Chief Judge says.",
+    "text": "The committee highlights [[rikishi:r-champ:Championmaru]]'s impressive win count, pointing to 13 victories as the mark of a true Yokozuna candidate.",
   },
   {
     "id": "press-ydc-bid-r-bid-hatsu-2026-continuation",
@@ -205,7 +261,7 @@ exports[`PostBashoPressService — golden master > generatePressConference — f
     "tags": [
       "post_basho_press",
     ],
-    "text": "The YDC acknowledges [[rikishi:r-bid:Biddyama]]'s strong tournament but reaffirms: only a championship will suffice.",
+    "text": "The Yokozuna Deliberation Council is watching closely, stating [[rikishi:r-bid:Biddyama]] remains a candidate if he secures the cup.",
   },
   {
     "id": "press-ydc-bid-r-bid-hatsu-2026-score",
@@ -213,7 +269,7 @@ exports[`PostBashoPressService — golden master > generatePressConference — f
     "tags": [
       "post_basho_press",
     ],
-    "text": "The committee highlights [[rikishi:r-bid:Biddyama]]'s impressive win count, pointing to 13 victories as the mark of a true Yokozuna candidate.",
+    "text": "'A score greater than 12 gives extra credence to his case,' the Chief Judge remarks on [[rikishi:r-bid:Biddyama]].",
   },
 ]
 `;

@@ -8,7 +8,7 @@ describe("phase_pre_basho_assessment — NPC defiance", () => {
     return mockRikishi(id, {
       heyaId: "npc-heya",
       injured: true,
-      injuryStatus: { type: "knee", severity: "serious", weeksRemaining: 6 },
+      injuryStatus: { type: "sprain", severity: "serious", weeksRemaining: 6 },
       injuryWeeksRemaining: 6,
     });
   }
@@ -25,7 +25,7 @@ describe("phase_pre_basho_assessment — NPC defiance", () => {
       _interimDaysRemaining: 10,
       calendar: { currentWeek: 5 },
     });
-    (world as Record<string, unknown>).activeRikishiIds = [...rikishi.keys()];
+    (world as unknown as Record<string, unknown>).activeRikishiIds = [...rikishi.keys()];
 
     const impact = phase_pre_basho_assessment(world);
 
@@ -54,7 +54,7 @@ describe("phase_pre_basho_assessment — NPC defiance", () => {
         _interimDaysRemaining: 10,
         calendar: { currentWeek: 5 },
       });
-      (world as Record<string, unknown>).activeRikishiIds = [...rikishi.keys()];
+      (world as unknown as Record<string, unknown>).activeRikishiIds = [...rikishi.keys()];
       return world;
     };
     const ids = (imp: ReturnType<typeof phase_pre_basho_assessment>) =>

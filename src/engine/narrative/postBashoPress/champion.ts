@@ -41,16 +41,6 @@ export function generateChampionLines(
     emitLine(lines, BardEngine.resolve(rng, personaPath, tokens), baseId, "persona");
   }
 
-  // Walking wounded — if champion was injured during the basho
-  if (champion.injured) {
-    emitLine(
-      lines,
-      BardEngine.resolve(rng, "post_basho_press.champion.walking_wounded", tokens),
-      baseId,
-      "ww"
-    );
-  }
-
   // Persevered — always generate for champion
   emitLine(
     lines,
@@ -92,16 +82,6 @@ export function generateChampionLines(
       BardEngine.resolve(rng, "post_basho_press.champion.superstition", tokens),
       baseId,
       "superstition"
-    );
-  }
-
-  // Clinic visit — if injured
-  if (champion.injured) {
-    emitLine(
-      lines,
-      BardEngine.resolve(rng, "post_basho_press.champion.clinic_visit", tokens),
-      baseId,
-      "clinic"
     );
   }
 
@@ -150,7 +130,56 @@ export function generateChampionLines(
     );
   }
 
-  // W AA6 — venue-first title: first yusho at this basho venue.
+  emitChampionEnrichments({
+    champion,
+    rng,
+    bashoName,
+    year,
+    extras,
+    lines,
+    baseId,
+    tokens,
+    persona,
+  });
+
+  return lines;
+}
+
+/**
+ * W AA6 — situational enrichment lines: venue-first title, cup ceremony,
+ * goals, strict self-assessment, doubted entry, sibling thanks, form read,
+ * and the career-highlight reflection.
+ */
+function emitChampionEnrichments(opts: {
+  champion: Rikishi;
+  rng: ReturnType<typeof rngFromSeed>;
+  bashoName: string;
+  year: number;
+  extras: { venueFirstTitle?: boolean; doubtedEntry?: boolean };
+  lines: PbpLine[];
+  baseId: string;
+  tokens: Record<string, string>;
+  persona: string;
+}): void {
+  const { champion, rng, bashoName, extras, lines, baseId, tokens, persona } = opts;
+
+  // Walking wounded + clinic visit — champion fought through injury.
+  if (champion.injured) {
+    emitLine(
+      lines,
+      BardEngine.resolve(rng, "post_basho_press.champion.walking_wounded", tokens),
+      baseId,
+      "ww"
+    );
+    emitLine(
+      lines,
+      BardEngine.resolve(rng, "post_basho_press.champion.clinic_visit", tokens),
+      baseId,
+      "clinic"
+    );
+  }
+
+  // Venue-first title: first yusho at this basho venue.
   if (extras.venueFirstTitle) {
     emitLine(
       lines,
@@ -163,7 +192,7 @@ export function generateChampionLines(
     );
   }
 
-  // W AA6 — Emperor's Cup presentation.
+  // Emperor's Cup presentation.
   emitLine(
     lines,
     BardEngine.resolve(rng, "post_basho_press.champion.cup_presentation", tokens),
@@ -171,7 +200,7 @@ export function generateChampionLines(
     "cup"
   );
 
-  // W AA6 — next year's goals.
+  // Next year's goals.
   const wins = champion.currentBashoWins ?? 0;
   emitLine(
     lines,
@@ -183,7 +212,7 @@ export function generateChampionLines(
     "goals"
   );
 
-  // W AA6 — strict self-assessment for hard personas.
+  // Strict self-assessment for hard personas.
   if (persona === "stoic" || persona === "firebrand") {
     emitLine(
       lines,
@@ -193,7 +222,7 @@ export function generateChampionLines(
     );
   }
 
-  // W AA6 — doubted entry: kyujo-advised but entered and won it all.
+  // Doubted entry: kyujo-advised but entered and won it all.
   if (extras.doubtedEntry) {
     emitLine(
       lines,
@@ -203,7 +232,7 @@ export function generateChampionLines(
     );
   }
 
-  // W AA6 — sibling thanks.
+  // Sibling thanks.
   if (champion.siblingIds && champion.siblingIds.length > 0) {
     emitLine(
       lines,
@@ -213,7 +242,7 @@ export function generateChampionLines(
     );
   }
 
-  // W AA6 — form assessment: yokozuna-grade fighting spirit score.
+  // Form assessment: yokozuna-grade fighting spirit score.
   if ((champion.kihakuIsenScore ?? 0) >= 75) {
     emitLine(
       lines,
@@ -237,6 +266,4 @@ export function generateChampionLines(
       "highlight"
     );
   }
-
-  return lines;
 }

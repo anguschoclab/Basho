@@ -53,8 +53,94 @@ const CAREER_PHASE_MAP: Record<string, string> = {
 /** Ranks whose defeat by a rank-and-filer counts as a giant-killing. */
 const GIANT_RANKS = new Set(["yokozuna", "ozeki", "sekiwake", "komusubi"]);
 
+/**
+ * The record-based question chain for non-marquee results — streaks,
+ * kachi/make-koshi, milestones, debuts, upsets, closing-days pressure.
+ */
+function selectStandardQuestionType(p: PbpPipeline, winnerAge: number): string {
+  const { day, loserRikishi, result, seed, winnerRikishi, winnerWins, world } = p;
+  const makuuchiTournaments = countMakuuchiTournaments(winnerRikishi.careerHistory);
+  const hitMilestone = CAREER_WIN_MILESTONES.includes((winnerRikishi.careerWins ?? 0) + 1);
+  const loserLossesAfter = (loserRikishi.currentBashoLosses ?? 0) + 1;
+  const loserWinsAfter = loserRikishi.currentBashoWins ?? 0;
+  // W N — "you've now defeated two consecutive Yokozuna": back-to-back
+  // sanyaku scalps is the press's first question (metrics are pre-bout, so
+  // this win makes it prior+1).
+  const sanyakuStreak =
+    (world?.currentBasho?.boutMetrics?.[winnerRikishi.id]?.sanyakuWinStreak ?? 0) +
+    (isSanyakuRank(loserRikishi.rank ?? "") ? 1 : 0);
+  if (sanyakuStreak >= 2 && BardEngine.has("interview.questions.sanyaku_streak")) {
+    return "sanyaku_streak";
+  }
+  if (
+    // W AA — "where does the energy come from?" for veteran winners.
+    winnerAge >= OLDEST_KACHI_KOSHI_MIN_AGE &&
+    rngFromSeed(seed, "pbp", "interview-type-extra").next() < ENERGY_SOURCE_INTERVIEW_CHANCE &&
+    BardEngine.has("interview.questions.energy_source")
+  ) {
+    return "energy_source";
+  }
+  if (
+    // W Z — "your little brother is at the top of the leaderboard in
+    // Juryo too": the specific sibling-lead question outranks the
+    // generic closing-days one.
+    world.currentBasho &&
+    getLeaderWins(world.currentBasho, world, winnerRikishi.division) - (winnerWins + 1) <=
+      CONTENTION_WINDOW &&
+    findDivisionLeadingSibling(world, winnerRikishi) &&
+    BardEngine.has("interview.questions.sibling_lead")
+  ) {
+    return "sibling_lead";
+  }
+  if (
+    // W P — "only N days left": the leader/chaser question late in the basho.
+    day >= CLOSING_DAYS_MIN &&
+    world.currentBasho &&
+    getLeaderWins(world.currentBasho, world, winnerRikishi.division) - (winnerWins + 1) <=
+      CONTENTION_WINDOW &&
+    BardEngine.has("interview.questions.closing_days")
+  ) {
+    return "closing_days";
+  }
+  if (
+    // W P — "you've won N consecutive bouts — how do you evaluate?"
+    (winnerRikishi.currentWinStreak ?? 0) + 1 >= WIN_STREAK_INTERVIEW_MIN &&
+    BardEngine.has("interview.questions.win_streak")
+  ) {
+    return "win_streak";
+  }
+  if (isKachiKoshi(winnerWins + 1, winnerRikishi.currentBashoLosses ?? 0, winnerRikishi.rank)) {
+    return selectKachiKoshiType(p, makuuchiTournaments);
+  }
+  if (hitMilestone) return "milestone";
+  if (isMakeKoshi(loserWinsAfter, loserLossesAfter, loserRikishi.rank)) return "make_koshi";
+  if (winnerWins === 0 && day >= FIRST_WIN_MENTION_MIN_DAY) return "first_win";
+  if (
+    makuuchiTournaments <= 1 &&
+    winnerRikishi.rank !== "yokozuna" &&
+    winnerRikishi.rank !== "ozeki"
+  ) {
+    return "debut_win";
+  }
+  if (result.upset) return "upset";
+  if (
+    // W AA — senshuraku momentum: a winner finishing 8-7 or better gets the
+    // "how does it feel to end like this?" question ahead of generic asks.
+    day === FINAL_DAY &&
+    winnerWins + 1 >= 7 &&
+    BardEngine.has("interview.questions.final_day_momentum")
+  ) {
+    return "final_day_momentum";
+  }
+  if (loserLossesAfter >= 8) {
+    // Loser confirmed make-koshi but didn't trigger the specific make_koshi type above
+    return "general_loss";
+  }
+  return "general_win";
+}
+
 function selectInterviewType(p: PbpPipeline): InterviewSetup {
-  const { ctx, day, loserRikishi, result, seed, winnerLosses, winnerRikishi, winnerWins, world } = p;
+  const { ctx, day, loserRikishi, result, winnerLosses, winnerRikishi, winnerWins, world } = p;
   const winnerAge = result.winner === "east" ? p.eastAge : p.westAge;
 
   // Determine interview question type
@@ -81,83 +167,7 @@ function selectInterviewType(p: PbpPipeline): InterviewSetup {
     questionType = "giant_killer";
     marquee = true;
   } else {
-    const makuuchiTournaments = countMakuuchiTournaments(winnerRikishi.careerHistory);
-    // Check for career milestone hit with this win
-    const hitMilestone = CAREER_WIN_MILESTONES.includes((winnerRikishi.careerWins ?? 0) + 1);
-    const loserLossesAfter = (loserRikishi.currentBashoLosses ?? 0) + 1;
-    const loserWinsAfter = loserRikishi.currentBashoWins ?? 0;
-    // W N — "you've now defeated two consecutive Yokozuna": back-to-back
-    // sanyaku scalps is the press's first question (metrics are pre-bout, so
-    // this win makes it prior+1).
-    const sanyakuStreak =
-      (world?.currentBasho?.boutMetrics?.[winnerRikishi.id]?.sanyakuWinStreak ?? 0) +
-      (isSanyakuRank(loserRikishi.rank ?? "") ? 1 : 0);
-    if (sanyakuStreak >= 2 && BardEngine.has("interview.questions.sanyaku_streak")) {
-      questionType = "sanyaku_streak";
-    } else if (
-      // W AA — "where does the energy come from?" for veteran winners.
-      winnerAge >= OLDEST_KACHI_KOSHI_MIN_AGE &&
-      rngFromSeed(seed, "pbp", "interview-type-extra").next() <
-        ENERGY_SOURCE_INTERVIEW_CHANCE &&
-      BardEngine.has("interview.questions.energy_source")
-    ) {
-      questionType = "energy_source";
-    } else if (
-      // W Z — "your little brother is at the top of the leaderboard in
-      // Juryo too": the specific sibling-lead question outranks the
-      // generic closing-days one.
-      world.currentBasho &&
-      getLeaderWins(world.currentBasho, world, winnerRikishi.division) - (winnerWins + 1) <=
-        CONTENTION_WINDOW &&
-      findDivisionLeadingSibling(world, winnerRikishi) &&
-      BardEngine.has("interview.questions.sibling_lead")
-    ) {
-      questionType = "sibling_lead";
-    } else if (
-      // W P — "only N days left": the leader/chaser question late in the basho.
-      day >= CLOSING_DAYS_MIN &&
-      world.currentBasho &&
-      getLeaderWins(world.currentBasho, world, winnerRikishi.division) - (winnerWins + 1) <=
-        CONTENTION_WINDOW &&
-      BardEngine.has("interview.questions.closing_days")
-    ) {
-      questionType = "closing_days";
-    } else if (
-      // W P — "you've won N consecutive bouts — how do you evaluate?"
-      (winnerRikishi.currentWinStreak ?? 0) + 1 >= WIN_STREAK_INTERVIEW_MIN &&
-      BardEngine.has("interview.questions.win_streak")
-    ) {
-      questionType = "win_streak";
-    } else if (
-      isKachiKoshi(winnerWins + 1, winnerRikishi.currentBashoLosses ?? 0, winnerRikishi.rank)
-    ) {
-      questionType = selectKachiKoshiType(p, makuuchiTournaments);
-    } else if (hitMilestone) {
-      questionType = "milestone";
-    } else if (isMakeKoshi(loserWinsAfter, loserLossesAfter, loserRikishi.rank)) {
-      questionType = "make_koshi";
-    } else if (winnerWins === 0 && day >= FIRST_WIN_MENTION_MIN_DAY) {
-      questionType = "first_win";
-    } else if (
-      makuuchiTournaments <= 1 &&
-      winnerRikishi.rank !== "yokozuna" &&
-      winnerRikishi.rank !== "ozeki"
-    ) {
-      questionType = "debut_win";
-    } else if (result.upset) {
-      questionType = "upset";
-    } else if (
-      // W AA — senshuraku momentum: a winner finishing 8-7 or better gets the
-      // "how does it feel to end like this?" question ahead of generic asks.
-      day === FINAL_DAY &&
-      winnerWins + 1 >= 7 &&
-      BardEngine.has("interview.questions.final_day_momentum")
-    ) {
-      questionType = "final_day_momentum";
-    } else if (loserLossesAfter >= 8) {
-      // Loser confirmed make-koshi but didn't trigger the specific make_koshi type above
-      questionType = "general_loss";
-    }
+    questionType = selectStandardQuestionType(p, winnerAge);
 
     // 7-7 pressure question: winner was at 7-7 before this bout
     if (

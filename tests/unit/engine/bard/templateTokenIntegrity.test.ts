@@ -726,6 +726,16 @@ for (const k of [
   "RESULT",
   "NAME",
   "LABEL",
+  "CHAMPION",
+  "PRIZE_NAME",
+  "TARGET",
+  "MONTHS",
+  "ORIGIN",
+  "BASHO",
+  "ORDINAL",
+  "ORDINAL_WORD",
+  "N",
+  "LEADER",
   ...bagContextKeys(),
 ]) {
   BAG_CONTEXT[k] = "X";
