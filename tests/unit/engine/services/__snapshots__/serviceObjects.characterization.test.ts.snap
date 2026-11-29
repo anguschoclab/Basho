@@ -292,6 +292,10 @@ exports[`DynastyService — golden master > age 65 with eligible sekitori succes
           {
             "text": "Wrestler-r-sec hangs up his mawashi (0-0) and transitions to a career in media commentary, where his experience will illuminate the sport for fans.",
             "section": "post_retirement_path"
+          },
+          {
+            "text": "Asked for his favorite memory, [[rikishi:r-sec:Wrestler-r-sec]] smiled: \\"My first legal drink in the big city after debut.\\"",
+            "section": "favorite_memory"
           }
         ]
       },
@@ -334,6 +338,10 @@ exports[`DynastyService — golden master > age 65 with eligible sekitori succes
           {
             "text": "Wrestler-r-sec hangs up his mawashi (0-0) and transitions to a career in media commentary, where his experience will illuminate the sport for fans.",
             "section": "post_retirement_path"
+          },
+          {
+            "text": "Asked for his favorite memory, [[rikishi:r-sec:Wrestler-r-sec]] smiled: \\"My first legal drink in the big city after debut.\\"",
+            "section": "favorite_memory"
           }
         ]
       },
@@ -408,7 +416,8 @@ exports[`DynastyService — golden master > age 65 with eligible sekitori succes
         "makuuchiBouts": [],
         "consecutiveAppearances": [],
         "kinboshiConceded": [],
-        "oldestMakuuchiKachiKoshi": []
+        "oldestMakuuchiKachiKoshi": [],
+        "mostWinsInYear": []
       },
       "active": {
         "careerWins": [],
@@ -420,7 +429,8 @@ exports[`DynastyService — golden master > age 65 with eligible sekitori succes
         "makuuchiBouts": [],
         "consecutiveAppearances": [],
         "kinboshiConceded": [],
-        "oldestMakuuchiKachiKoshi": []
+        "oldestMakuuchiKachiKoshi": [],
+        "mostWinsInYear": []
       }
     }
   }
@@ -545,6 +555,10 @@ exports[`DynastyService — golden master > age 65 with only makushita-top10 dro
           {
             "text": "Wrestler-r-mak retires (0-0) and steps away from the sumo world, seeking a new path in life beyond the dohyo.",
             "section": "post_retirement_path"
+          },
+          {
+            "text": "Asked for his favorite memory, [[rikishi:r-mak:Wrestler-r-mak]] smiled: \\"My first legal drink in the big city after debut.\\"",
+            "section": "favorite_memory"
           }
         ]
       },
@@ -587,6 +601,10 @@ exports[`DynastyService — golden master > age 65 with only makushita-top10 dro
           {
             "text": "Wrestler-r-mak retires (0-0) and steps away from the sumo world, seeking a new path in life beyond the dohyo.",
             "section": "post_retirement_path"
+          },
+          {
+            "text": "Asked for his favorite memory, [[rikishi:r-mak:Wrestler-r-mak]] smiled: \\"My first legal drink in the big city after debut.\\"",
+            "section": "favorite_memory"
           }
         ]
       },
@@ -661,7 +679,8 @@ exports[`DynastyService — golden master > age 65 with only makushita-top10 dro
         "makuuchiBouts": [],
         "consecutiveAppearances": [],
         "kinboshiConceded": [],
-        "oldestMakuuchiKachiKoshi": []
+        "oldestMakuuchiKachiKoshi": [],
+        "mostWinsInYear": []
       },
       "active": {
         "careerWins": [],
@@ -673,7 +692,8 @@ exports[`DynastyService — golden master > age 65 with only makushita-top10 dro
         "makuuchiBouts": [],
         "consecutiveAppearances": [],
         "kinboshiConceded": [],
-        "oldestMakuuchiKachiKoshi": []
+        "oldestMakuuchiKachiKoshi": [],
+        "mostWinsInYear": []
       }
     }
   }

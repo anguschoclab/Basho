@@ -197,6 +197,57 @@ function emitYdcStatement(
   return line.text;
 }
 
+/**
+ * Build the references list + derived metrics shared by every YDC statement
+ * for one yokozuna: kinboshi conceded (from real match records), the AA15
+ * early-collapse→kachi-koshi "comeback resolve" flag, and the natural
+ * reference strings each template may cite.
+ */
+function buildYdcReferences(
+  world: WorldState,
+  rikishi: Rikishi,
+  flags: {
+    isKachiKoshi: boolean;
+    kihakuScore: number;
+    absentFinalDay: boolean;
+    isMakeKoshi: boolean;
+    consecutiveMK: number;
+  }
+): {
+  references: string[];
+  kinboshiConceded: number;
+  comebackResolve: boolean;
+  earlyLosses: number;
+} {
+  const { isKachiKoshi, kihakuScore, absentFinalDay, isMakeKoshi, consecutiveMK } = flags;
+
+  // Count kinboshi conceded this basho from the real match records — a
+  // yokozuna who hands out gold stars draws direct council criticism.
+  const kinboshiConceded = (world.currentBasho?.matches ?? []).filter(
+    (m) =>
+      m.result?.isKinboshi === true &&
+      (m.result.loserRikishiId === rikishi.id ||
+        m.result.awards?.some((a) => a.type === "kinboshi" && a.loserId === rikishi.id))
+  ).length;
+
+  const references: string[] = [];
+  // W AA15 — an early-collapse → winning-record turnaround: ≥2 losses in
+  // the first five days but still kachi-koshi shows comeback resolve.
+  const earlyLosses = (world.currentBasho?.matches ?? []).filter(
+    (m) => m.day <= 5 && m.result?.loserRikishiId === rikishi.id
+  ).length;
+  const comebackResolve = earlyLosses >= 2 && isKachiKoshi;
+  if (isKachiKoshi && kihakuScore >= 75) references.push("Kihaku Isen");
+  if (comebackResolve) references.push("early losses");
+  if (absentFinalDay) references.push("absence on final day");
+  if (isMakeKoshi) references.push("make-koshi record");
+  if (consecutiveMK >= 2) references.push("promotion pledge");
+  if (kinboshiConceded > 0) {
+    references.push(`${kinboshiConceded} kinboshi conceded to maegashira`);
+  }
+  return { references, kinboshiConceded, comebackResolve, earlyLosses };
+}
+
 /** All YDC accountability statements for a single active yokozuna. */
 function evaluateOneYokozuna(
   rikishi: Rikishi,
@@ -219,31 +270,11 @@ function evaluateOneYokozuna(
     "ydc"
   );
 
-  // Count kinboshi conceded this basho from the real match records — a
-  // yokozuna who hands out gold stars draws direct council criticism.
-  const kinboshiConceded = (world.currentBasho?.matches ?? []).filter(
-    (m) =>
-      m.result?.isKinboshi === true &&
-      (m.result.loserRikishiId === rikishi.id ||
-        m.result.awards?.some((a) => a.type === "kinboshi" && a.loserId === rikishi.id))
-  ).length;
-
-  // Build references array — specific items the YDC statement references
-  const references: string[] = [];
-  // W AA15 — an early-collapse → winning-record turnaround: ≥2 losses in
-  // the first five days but still kachi-koshi shows comeback resolve.
-  const earlyLosses = (world.currentBasho?.matches ?? []).filter(
-    (m) => m.day <= 5 && m.result?.loserRikishiId === rikishi.id
-  ).length;
-  const comebackResolve = earlyLosses >= 2 && isKachiKoshi;
-  if (isKachiKoshi && kihakuScore >= 75) references.push("Kihaku Isen");
-  if (comebackResolve) references.push("early losses");
-  if (absentFinalDay) references.push("absence on final day");
-  if (isMakeKoshi) references.push("make-koshi record");
-  if (consecutiveMK >= 2) references.push("promotion pledge");
-  if (kinboshiConceded > 0) {
-    references.push(`${kinboshiConceded} kinboshi conceded to maegashira`);
-  }
+  const { references, kinboshiConceded, comebackResolve, earlyLosses } = buildYdcReferences(
+    world,
+    rikishi,
+    { isKachiKoshi, kihakuScore, absentFinalDay, isMakeKoshi, consecutiveMK }
+  );
 
   // W AA15 — the resolve statement: pulling kachi-koshi out of an 0-2 or
   // worse opening week is the kind of fight the council wants to name.

@@ -109,52 +109,12 @@ export function generateRetirementNarrative(
     lines.push({ text: legacyRes.text, section: "legacy" });
   }
 
-  // 3b. W AA18 career-shape variants — one extra legacy line for careers the
-  // plain summary undersells: the namesake who never matched the donor name,
-  // the media darling who never reached the salary line, the lifer who never
-  // rose out of the cellar.
-  const peakDiv = rikishi.careerPeakDivision ?? rikishi.division;
-  const belowSekitori = peakDiv !== "makuuchi" && peakDiv !== "juryo";
-  const variantPath = rikishi.shikonaInheritedFrom && belowSekitori
-    ? "events.narrative.retirement_namesake_expectation"
-    : (rikishi.marketability ?? 0) >= 75 && belowSekitori
-      ? "events.narrative.retirement_media_star"
-      : (peakDiv === "jonokuchi" || peakDiv === "jonidan") && yearsActive >= 10
-        ? "events.narrative.retirement_never_rose"
-        : null;
-  if (variantPath && BardEngine.has(variantPath)) {
-    const vRes = BardEngine.resolve(rng, variantPath, {
-      SHIKONA: shikona,
-      INHERITED: rikishi.shikonaInheritedFrom ?? "",
-      YEARS_ACTIVE: yearsActive.toString(),
-      rikishiId: rikishi.id,
-    });
-    if (vRes.text) {
-      lines.push({ text: vRes.text, section: "legacy" });
-    }
-  }
+  emitLegacyVariant(rikishi, rng, lines, { shikona, yearsActive });
 
   // 4–6. For the deceased: a memorial tribute instead of press reaction,
   // oyakata conversion, and post-retirement path — none apply to the dead.
   if (deceased) {
-    const oyakataName = heya?.oyakataId
-      ? (world.oyakata?.get(heya.oyakataId)?.name ?? "his stablemaster")
-      : "his stablemaster";
-    for (const path of [
-      "events.narrative.memorial_master_tribute",
-      "events.narrative.memorial_stable_mourns",
-    ]) {
-      const res = BardEngine.resolve(rng, path, {
-        SHIKONA: shikona,
-        HEYA: heyaName,
-        OYAKATA_NAME: oyakataName ?? "his stablemaster",
-        ILLNESS: rikishi.seriousIllness?.type ?? "illness",
-        rikishiId: rikishi.id,
-      });
-      if (res.text) {
-        lines.push({ text: res.text, section: "memorial" });
-      }
-    }
+    emitMemorialLines(world, rikishi, rng, lines, { shikona, heyaName });
   } else {
     // 4. Press reaction (persona-driven)
     const persona: PressPersona = rikishi.pressPersona ?? "neutral";
@@ -200,6 +160,22 @@ export function generateRetirementNarrative(
   }
 
   // 7. Favorite career memory (B7 integration)
+  emitFavoriteMemory(world, rikishi, rng, lines, shikona);
+
+  return lines;
+}
+
+/**
+ * Section 7 — the signature-bout memory when career highlights exist, else
+ * the W AA18 humble "first legal drink" memory for careers that left none.
+ */
+function emitFavoriteMemory(
+  world: WorldState,
+  rikishi: Rikishi,
+  rng: Parameters<typeof BardEngine.resolve>[0],
+  lines: RetirementNarrativeLine[],
+  shikona: string
+): void {
   if (rikishi.careerHighlights && rikishi.careerHighlights.length > 0) {
     const highlight =
       rikishi.careerHighlights.find((h) => h.opponent) ?? rikishi.careerHighlights[0];
@@ -217,18 +193,81 @@ export function generateRetirementNarrative(
     if (favoriteMemoryRes.text) {
       lines.push({ text: favoriteMemoryRes.text, section: "favorite_memory" });
     }
-  } else {
-    // W AA18 — no recorded highlights: the humble "first legal drink" memory
-    // for careers that left no signature bout.
-    const drinkRes = BardEngine.resolve(
-      rng,
-      "events.narrative.retirement_favorite_memory_first_drink",
-      { SHIKONA: shikona, rikishiId: rikishi.id }
-    );
-    if (drinkRes.text) {
-      lines.push({ text: drinkRes.text, section: "favorite_memory" });
-    }
+    return;
   }
+  const drinkRes = BardEngine.resolve(
+    rng,
+    "events.narrative.retirement_favorite_memory_first_drink",
+    { SHIKONA: shikona, rikishiId: rikishi.id }
+  );
+  if (drinkRes.text) {
+    lines.push({ text: drinkRes.text, section: "favorite_memory" });
+  }
+}
 
-  return lines;
+/**
+ * W AA18 career-shape variants — one extra legacy line for careers the plain
+ * summary undersells: the namesake who never matched the donor name, the
+ * media darling who never reached the salary line, the lifer who never rose
+ * out of the cellar. Priority order is fixed; at most one variant fires.
+ */
+function emitLegacyVariant(
+  rikishi: Rikishi,
+  rng: Parameters<typeof BardEngine.resolve>[0],
+  lines: RetirementNarrativeLine[],
+  ctx: { shikona: string; yearsActive: number }
+): void {
+  const peakDiv = rikishi.careerPeakDivision ?? rikishi.division;
+  const belowSekitori = peakDiv !== "makuuchi" && peakDiv !== "juryo";
+  const variantPath = rikishi.shikonaInheritedFrom && belowSekitori
+    ? "events.narrative.retirement_namesake_expectation"
+    : (rikishi.marketability ?? 0) >= 75 && belowSekitori
+      ? "events.narrative.retirement_media_star"
+      : (peakDiv === "jonokuchi" || peakDiv === "jonidan") && ctx.yearsActive >= 10
+        ? "events.narrative.retirement_never_rose"
+        : null;
+  if (!variantPath || !BardEngine.has(variantPath)) return;
+  const res = BardEngine.resolve(rng, variantPath, {
+    SHIKONA: ctx.shikona,
+    INHERITED: rikishi.shikonaInheritedFrom ?? "",
+    YEARS_ACTIVE: ctx.yearsActive.toString(),
+    rikishiId: rikishi.id,
+  });
+  if (res.text) {
+    lines.push({ text: res.text, section: "legacy" });
+  }
+}
+
+/**
+ * W AA16 memorial lines for a rikishi who died in active service — the
+ * master's tribute and the stable's mourning replace the press/oyakata/
+ * post-path sections (none apply to the dead). Literal template paths so
+ * the token-integrity audit can classify every resolve call site.
+ */
+function emitMemorialLines(
+  world: WorldState,
+  rikishi: Rikishi,
+  rng: Parameters<typeof BardEngine.resolve>[0],
+  lines: RetirementNarrativeLine[],
+  ctx: { shikona: string; heyaName: string }
+): void {
+  const heya = world.heyas?.get(rikishi.heyaId);
+  const oyakataName = heya?.oyakataId
+    ? (world.oyakata?.get(heya.oyakataId)?.name ?? "his stablemaster")
+    : "his stablemaster";
+  const shared = {
+    SHIKONA: ctx.shikona,
+    HEYA: ctx.heyaName,
+    OYAKATA_NAME: oyakataName,
+    ILLNESS: rikishi.seriousIllness?.type ?? "illness",
+    rikishiId: rikishi.id,
+  };
+  const tributeRes = BardEngine.resolve(rng, "events.narrative.memorial_master_tribute", shared);
+  if (tributeRes.text) {
+    lines.push({ text: tributeRes.text, section: "memorial" });
+  }
+  const mournsRes = BardEngine.resolve(rng, "events.narrative.memorial_stable_mourns", shared);
+  if (mournsRes.text) {
+    lines.push({ text: mournsRes.text, section: "memorial" });
+  }
 }
