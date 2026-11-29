@@ -93,6 +93,9 @@ export function applyStakesAndKensho(
     );
     result.isYushoRace = yushoContention;
     result.isTitleStakes = playoff || yushoContention;
+    // W AA — kettei-sen flag flows from the bout descriptor (PlayoffResolver)
+    // onto the result: the interview beat and post-basho press read it.
+    result.isPlayoff = bout.isPlayoff === true;
 
     rivalryImpact = RivalryService.onBoutResolved(world, {
       result,

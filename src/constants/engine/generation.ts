@@ -552,6 +552,9 @@ export const INJURY_MENTION_CHANCE = 0.6;
 /** Probability of post-bout interview (0-1) */
 export const INTERVIEW_CHANCE = 0.25;
 
+/** W AA — chance a veteran winner gets the "where does the energy come from?" question. */
+export const ENERGY_SOURCE_INTERVIEW_CHANCE = 0.25;
+
 /** Weight difference threshold (kg) for physical comparison narrative */
 export const WEIGHT_DIFF_THRESHOLD = 20;
 

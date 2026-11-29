@@ -348,3 +348,141 @@ describe("AA8 — yokozuna showdown recall", () => {
     ).toHaveLength(0);
   });
 });
+
+describe("AA17 — interview additions", () => {
+  const SEEDS = Array.from({ length: 12 }, (_, i) => `iv-${i}`);
+
+  function ivWorld(east: Rikishi, west: Rikishi, events: EngineEvent[] = []) {
+    const basho = MockFactory.createBasho({
+      day: 15,
+      standings: new Map([
+        [east.id, { wins: 7, losses: 7 }],
+        [west.id, { wins: 7, losses: 7 }],
+      ]),
+    }) as BashoState;
+    return makeBoutWorld(east, west, {
+      currentBasho: basho,
+      events: { version: "1.0.0", log: events, dedupe: {} },
+    });
+  }
+
+  it("always interviews a playoff winner and asks the title_playoff question", () => {
+    const east = mockRikishi("e-champ", { rank: "sekiwake", division: "makuuchi" });
+    const west = mockRikishi("w-runner", { rank: "komusubi", division: "makuuchi" });
+    for (const seed of SEEDS) {
+      const r = narrate(
+        east,
+        west,
+        ivWorld(east, west),
+        makeBoutResult({ winner: "east", isPlayoff: true }),
+        15,
+        seed
+      );
+      const lines = tagged(r, "interview");
+      expect(lines.length).toBeGreaterThan(0);
+      expect(lines.join("\n")).toMatch(/playoff|kettei|championship/i);
+    }
+  });
+
+  it("does not guarantee an interview for a non-playoff winner", () => {
+    const east = mockRikishi("e-plain", { rank: "maegashira", division: "makuuchi" });
+    const west = mockRikishi("w-plain", { rank: "maegashira", division: "makuuchi" });
+    let interviews = 0;
+    for (const seed of SEEDS) {
+      const r = narrate(east, west, ivWorld(east, west), makeBoutResult({ winner: "east" }), 15, seed);
+      if (tagged(r, "interview").length > 0) interviews++;
+    }
+    // 25% gate — over 12 seeds at least one should skip entirely.
+    expect(interviews).toBeLessThan(SEEDS.length);
+  });
+
+  it("asks the sansho_at_stake question when a needs_win winner cashed the prize", () => {
+    const east = mockRikishi("e-prize", { rank: "maegashira", division: "makuuchi" });
+    const west = mockRikishi("w-plain", { rank: "maegashira", division: "makuuchi" });
+    let asked = 0;
+    for (const seed of SEEDS) {
+      const r = narrate(
+        east,
+        west,
+        ivWorld(east, west, [sanshoEvent(east.id, "needs_win", "Gino-sho")]),
+        makeBoutResult({ winner: "east" }),
+        15,
+        seed
+      );
+      if (tagged(r, "interview").join("\n").match(/Gino-sho|prize/i)) asked++;
+    }
+    expect(asked).toBeGreaterThan(0);
+  });
+
+  it("asks the energy_source question to a veteran winner", () => {
+    const east = mockRikishi("e-vet", {
+      rank: "maegashira",
+      division: "makuuchi",
+      age: 40,
+      currentWinStreak: 0,
+      currentBashoWins: 6,
+      currentBashoLosses: 8,
+      careerWins: 350,
+      careerHistory: [
+        { division: "makuuchi", wins: 8, losses: 7 },
+        { division: "makuuchi", wins: 7, losses: 8 },
+      ] as never,
+    });
+    const west = mockRikishi("w-plain", { rank: "maegashira", division: "makuuchi" });
+    // A distant leader keeps closing_days from intercepting the cascade.
+    const leader = mockRikishi("far-leader", { rank: "yokozuna", division: "makuuchi" });
+    const basho = MockFactory.createBasho({
+      day: 15,
+      standings: new Map([
+        [east.id, { wins: 6, losses: 8 }],
+        [west.id, { wins: 7, losses: 7 }],
+        [leader.id, { wins: 14, losses: 0 }],
+      ]),
+    }) as BashoState;
+    const world = makeBoutWorld(east, west, { currentBasho: basho });
+    world.rikishi.set(leader.id, leader);
+    let asked = 0;
+    for (const seed of Array.from({ length: 30 }, (_, i) => `vet-${i}`)) {
+      const r = narrate(east, west, world, makeBoutResult({ winner: "east" }), 15, seed);
+      if (tagged(r, "interview").join("\n").match(/energy|longevity|keeps you going/i)) asked++;
+    }
+    expect(asked).toBeGreaterThan(0);
+  });
+
+  it("asks the final_day_momentum question on senshuraku for a winning record", () => {
+    // 6 wins → 7 post-bout: not kachi-koshi, so the cascade reaches the
+    // momentum slot ahead of general_loss.
+    const east = mockRikishi("e-mom", {
+      rank: "maegashira",
+      division: "makuuchi",
+      careerWins: 201,
+      currentWinStreak: 0,
+      currentBashoWins: 6,
+      currentBashoLosses: 8,
+      careerHistory: [
+        { division: "makuuchi", wins: 8, losses: 7 },
+        { division: "makuuchi", wins: 7, losses: 8 },
+      ] as never,
+    });
+    const west = mockRikishi("w-plain", { rank: "maegashira", division: "makuuchi" });
+    const leader = mockRikishi("far-leader", { rank: "yokozuna", division: "makuuchi" });
+    const basho = MockFactory.createBasho({
+      day: 15,
+      standings: new Map([
+        [east.id, { wins: 6, losses: 8 }],
+        // 9-5 → 9-6 after the loss: not make-koshi, so the cascade
+        // reaches the momentum slot.
+        [west.id, { wins: 9, losses: 5 }],
+        [leader.id, { wins: 14, losses: 0 }],
+      ]),
+    }) as BashoState;
+    const world = makeBoutWorld(east, west, { currentBasho: basho });
+    world.rikishi.set(leader.id, leader);
+    let asked = 0;
+    for (const seed of Array.from({ length: 24 }, (_, i) => `mom-${i}`)) {
+      const r = narrate(east, west, world, makeBoutResult({ winner: "east" }), 15, seed);
+      if (tagged(r, "interview").join("\n").match(/fifteen days|momentum|senshuraku|evaluate your tournament/i)) asked++;
+    }
+    expect(asked).toBeGreaterThan(0);
+  });
+});

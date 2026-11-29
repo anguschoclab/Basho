@@ -1,285 +1,309 @@
 {
-  "questions": {
-    "kachi_koshi": [
-      "You've secured your kachi-koshi. How do you feel?",
-      "What's been going well this tournament?",
-      "How will you approach the rest of the tournament?",
-      "Any message for your fans?"
-    ],
-    "earliest_kachi": [
-      "You've secured the earliest kachi-koshi of your career. Congratulations.",
-      "How does it feel clinching it on day %DAY%?",
-      "What's been going well this tournament?",
-      "How will you approach the rest?"
-    ],
-    "oldest_kachi": [
-      "At %AGE%, you've become the oldest top-division wrestler to achieve a winning record. Another remarkable milestone for %SHIKONA% — what keeps you competing with such youthful energy?",
-      "You've secured kachi-koshi at %AGE% years old! How does it feel to set this standard of longevity?",
-      "Another historic winning record at %AGE% — what is your mindset competing in makuuchi right now, and what are your goals for the remainder of the tournament?"
-    ],
-    "make_koshi": [
-      "Tough day today. What went wrong?",
-      "What's your mindset heading into tomorrow?",
-      "How will you bounce back next basho?"
-    ],
-    "milestone": [
-      "That's your %MILESTONE%th top division win. How does it feel?",
-      "Were you nervous approaching the milestone?",
-      "What does this milestone mean to you?"
-    ],
-    "upset": [
-      "You defeated a %OPPONENT_RANK% today. What was the key?",
-      "How did you prepare for this matchup?",
-      "What does this win mean for your tournament?"
-    ],
-    "kinboshi": [
-      "You got another kinboshi gold star from the yokozuna. How do you feel?",
-      "A gold star! What was going through your mind when you faced the yokozuna?",
-      "That's a kinboshi — how does it feel to take down the yokozuna?",
-      "You earned a gold star today. Where does this rank among your career wins?"
-    ],
-    "hansoku": [
-      "The judges ruled your opponent's foul — you win by disqualification. How do you feel about that finish?",
-      "It wasn't the way anyone wanted the bout to end. Your opponent's foul gave you the win — your thoughts?",
-      "The judges conference went your way on the foul review. Did you see the illegal move at the time?",
-      "A victory by disqualification after the foul was confirmed. How do you reflect on that bout?"
-    ],
-    "giant_killer": [
-      "You took down a %OPPONENT_RANK% today. How did you do it?",
-      "A huge scalp — beating a %OPPONENT_RANK% like that. What was the key?",
-      "You showed the upper ranks what's what today. How do you feel after toppling a %OPPONENT_RANK%?",
-      "The %OPPONENT_RANK% couldn't handle your sumo today. What made the difference?"
-    ],
-    "first_win": [
-      "Your first win finally came today. How do you feel?",
-      "How did you reset mentally after the losing streak?",
-      "What's the approach for tomorrow?"
-    ],
-    "debut_win": [
-      "How do you feel picking up a victory in your makuuchi debut?",
-      "Did that win feel different from the lower divisions?",
-      "Were you nervous going up as a makuuchi fighter?",
-      "What kind of basho do you want to make it?"
-    ],
-    "debut_kachikoshi": [
-      "You've secured kachi-koshi very quickly - and this is your debut tournament in the top division. What went well for you?",
-      "A winning record already in your debut basho. Did you expect to adjust to this level so fast?",
-      "Debut tournament, kachi-koshi clinched - what has impressed you most about your own sumo these two weeks?"
-    ],
-    "sanyaku_streak": [
-      "You've now defeated sanyaku-ranked opponents in consecutive bouts. What are your thoughts on that?",
-      "Another elite scalp - that's consecutive wins over the named ranks. Where is this run of form coming from?",
-      "Back-to-back wins over sanyaku opposition. Are you starting to believe you belong at this level?"
-    ],
-    "general_win": [
-      "How do you feel about that performance?",
-      "What was the key moment in the bout?",
-      "How will you prepare for tomorrow?",
-      "Any thoughts on your opponent today?"
-    ],
-    "general_loss": [
-      "What happened out there today?",
-      "How will you regroup for tomorrow?",
-      "What do you need to improve?"
-    ],
-    "career_pre_peak": [
-      "You're showing real promise at this stage. How does it feel to be rising?",
-      "What are your goals for this basho and beyond?",
-      "Who do you look up to in the division?",
-      "How do you handle the pressure of expectations?"
-    ],
-    "career_peak": [
-      "You're at the top of your game. How do you maintain this level?",
-      "What's driving you at this stage of your career?",
-      "Do you feel the target on your back from younger wrestlers?",
-      "How do you stay motivated when you've achieved so much?"
-    ],
-    "career_early_decline": [
-      "How are you adapting your sumo as the years go on?",
-      "What keeps you going at this stage of your career?",
-      "Have you changed your training approach recently?",
-      "What wisdom would you share with younger wrestlers?"
-    ],
-    "career_late_decline": [
-      "After all these years, what does each bout mean to you now?",
-      "How much longer do you see yourself competing?",
-      "What legacy do you hope to leave on the dohyo?",
-      "What keeps the fire burning after so many years?"
-    ],
-    "career_twilight": [
-      "You've had an extraordinary career. How do you reflect on it?",
-      "What memories stand out from your time in the ring?",
-      "Is there a message you'd like to share with your fans?",
-      "What does sumo mean to you at this point in your life?"
-    ],
-    "rivalry_renewed": [
-      "Another chapter in your rivalry with %OPPONENT%. How did you approach this one?",
-      "You've faced %OPPONENT% several times now. What makes these bouts different?",
-      "The history between you and %OPPONENT% — does it affect your preparation?",
-      "What's it like stepping onto the dohyo against a familiar rival?"
-    ],
-    "sekitori_debut": [
-      "How does it feel making your sekitori debut?",
-      "You've reached the paid ranks — what does this moment mean to you?",
-      "From cotton sash to silk sash — tell us about that journey.",
-      "What's it like stepping onto the dohyo as a sekitori for the first time?"
-    ],
-    "weight_journey": [
-      "Your weight has increased significantly — tell us about that journey.",
-      "The bulk has been noticeable. How has the weight gain changed your sumo?",
-      "You've filled out considerably — was that a deliberate process?",
-      "What did the weight gain journey teach you about discipline?"
-    ],
-    "glasses_quirk": [
-      "Tell us about the glasses — they've become quite distinctive.",
-      "The glasses have become part of your identity. When did you start wearing them?",
-      "Does the eyesight affect your approach in the ring at all?",
-      "Fans love the look — was it always part of the plan?"
-    ],
-    "childhood_sport": [
-      "Tell us about your background in gymnastics — how does it help in sumo?",
-      "You came from a different sport before sumo. What carried over?",
-      "How did your pre-sumo athletic background shape your style on the dohyo?",
-      "What made you transition from your previous sport to sumo?"
-    ],
-    "hometown_supporters": [
-      "You're heading back to your hometown — what does that mean to you?",
-      "The supporters back home must be proud. Do you feel their support?",
-      "What's it like representing your hometown on the national stage?",
-      "Any message for the fans back home?"
-    ],
-    "injured_champion_encouragement": [
-      "An injured champion encouraged you this tournament. How did that help?",
-      "Tell us about the support from your sidelined stablemate.",
-      "How much did the encouragement from the injured veteran mean to you?",
-      "Did the words from your injured senpai change your approach?"
-    ],
-    "fighting_name_meaning": [
-      "Your fighting name — what does it mean to you?",
-      "Tell us about the significance of your shikona.",
-      "Your shikona carries weight. How did you receive it?",
-      "What does the fighting name represent in your journey?"
-    ],
-    "seven_seven": [
-      "That was a 7-7 bout — how did you approach the pressure?",
-      "Win or go home — what goes through your mind at 7-7?",
-      "The pressure of 7-7 is immense. How did you handle it?",
-      "What did you tell yourself before that 7-7 bout?"
-    ],
-    "career_highlight": [
-      "What's your favorite sumo memory?",
-      "Which bout stands out most in your career so far?",
-      "Is there a moment that defines your career?",
-      "What memory will you carry from this tournament?"
-    ],
-    "road_back": [
-      "You were once in sanyaku, dropped all the way down, and now you've secured a winning record back up here. How does it feel?",
-      "From sanyaku to the lower divisions and back to a kachi-koshi — what kept you going?",
-      "You've climbed back from the very bottom to clinch a winning record. What does that journey mean to you?"
-    ],
-    "closing_days": [
-      "Only a few days left — what kind of sumo do you intend to show?",
-      "With the tournament entering its final days, what will you focus on?",
-      "Just days remain in this basho. How do you want to finish?"
-    ],
-    "sibling_lead": [
-      "Your brother %SIBLING% is at the top of the %SIBLING_DIVISION% leaderboard too — does the family success drive you?",
-      "It's not just you — your brother is also leading his division. Is there a quiet race between you two?",
-      "The family is having quite a basho — your brother tops %SIBLING_DIVISION% as well. How proud are you?"
-    ],
-    "win_streak": [
-      "You've won several consecutive bouts in this stretch — how would you evaluate your performance?",
-      "You're riding a winning streak right now. What's clicking for you?",
-      "Consecutive wins keep piling up for you. What's behind the run?"
-    ]
-  },
-  "stoic": [
-    "\"It feels great.\"",
-    "\"I'll do my best.\"",
-    "\"One bout at a time.\"",
-    "\"My sumo spoke for itself.\"",
-    "\"I prepare the same way every day.\"",
-    "\"The result is what it is.\"",
-    "\"I want to focus on each bout one at a time and give it my best.\""
+ "questions": {
+  "kachi_koshi": [
+   "You've secured your kachi-koshi. How do you feel?",
+   "What's been going well this tournament?",
+   "How will you approach the rest of the tournament?",
+   "Any message for your fans?"
   ],
-  "villain": [
-    "\"Of course I won. Did anyone expect otherwise?\"",
-    "\"%OPPONENT% never stood a chance. I told you all.\"",
-    "\"This is what I do. I win. Deal with it.\"",
-    "\"Another opponent, another victory. Next question.\"",
-    "\"I'm the best here. Everyone else is fighting for second.\"",
-    "\"Easy work. Next.\""
+  "earliest_kachi": [
+   "You've secured the earliest kachi-koshi of your career. Congratulations.",
+   "How does it feel clinching it on day %DAY%?",
+   "What's been going well this tournament?",
+   "How will you approach the rest?"
   ],
-  "celebrity": [
-    "\"I want to thank my fans — their support means everything to me.\"",
-    "\"It's been a wonderful tournament. I'm enjoying every moment on the dohyo.\"",
-    "\"I hope everyone watching enjoyed that bout as much as I did!\"",
-    "\"The energy from the crowd today was incredible. Thank you all.\"",
-    "\"I'm so grateful for the support of my heya and my family.\"",
-    "\"This one's for everyone who believed in me.\""
+  "oldest_kachi": [
+   "At %AGE%, you've become the oldest top-division wrestler to achieve a winning record. Another remarkable milestone for %SHIKONA% — what keeps you competing with such youthful energy?",
+   "You've secured kachi-koshi at %AGE% years old! How does it feel to set this standard of longevity?",
+   "Another historic winning record at %AGE% — what is your mindset competing in makuuchi right now, and what are your goals for the remainder of the tournament?"
   ],
-  "firebrand": [
-    "\"I came here to fight and that's exactly what I did!\"",
-    "\"Nobody pushes me around. Nobody! %OPPONENT% found that out today.\"",
-    "\"I train harder than anyone. That's why I win. That's why I'll keep winning!\"",
-    "\"Don't test me in that ring. The result speaks for itself!\"",
-    "\"I've been fighting for this moment my entire career!\"",
-    "\"Nobody believed in me, but here I am!\""
+  "energy_source": [
+   "At your age you are still winning — where does the energy come from?",
+   "Veteran or not, you keep finding ways to win. What keeps you going?",
+   "Everyone wants to know — what is the secret to your longevity?"
   ],
-  "neutral": [
-    "\"I'm pleased with the result. %KIMARITE% was the right technique today.\"",
-    "\"It was a tough bout. I'm glad I could come away with the win.\"",
-    "\"I stayed focused on my game plan and it worked out.\"",
-    "\"%OPPONENT% is a strong opponent. I'm happy to get the victory.\"",
-    "\"I've been staying on the attack. That's been working for me.\"",
-    "\"One bout at a time, stay focused on my sumo.\""
+  "make_koshi": [
+   "Tough day today. What went wrong?",
+   "What's your mindset heading into tomorrow?",
+   "How will you bounce back next basho?"
   ],
-  "reflective": [
-    "\"The struggles were worth it. Every hardship taught me something.\"",
-    "\"I look back at the difficult times and realize they shaped me.\"",
-    "\"It hasn't always been easy, but I wouldn't change a thing.\"",
-    "\"The journey matters more than the destination — I've learned that.\"",
-    "\"Patience and perseverance — that's what brought me here today.\"",
-    "\"I've grown more from my losses than my wins, honestly.\"",
-    "\"Rather than feeling I've returned, I feel as though I'm competing here for the very first time.\""
+  "milestone": [
+   "That's your %MILESTONE%th top division win. How does it feel?",
+   "Were you nervous approaching the milestone?",
+   "What does this milestone mean to you?"
   ],
-  "quirky": [
-    "\"Well, I can still do a backflip, you know. But I save those for celebration.\"",
-    "\"The glasses? They're not just for show — though they do look rather sharp, don't they?\"",
-    "\"I brought a bit of gymnastics flair to the dohyo today.\"",
-    "\"My coach says I'm the only rikishi who stretches into the splits and calls it a warm-up.\"",
-    "\"I see the bout differently with these glasses — literally and figuratively.\"",
-    "\"A backflip after a kinboshi? Maybe. You'll have to wait and see.\""
+  "upset": [
+   "You defeated a %OPPONENT_RANK% today. What was the key?",
+   "How did you prepare for this matchup?",
+   "What does this win mean for your tournament?"
   ],
-  "modifiers": {
-    "witty": [
-      "...But I wouldn't bet against me either.",
-      "...Though I did consider letting him win for a change."
-    ],
-    "humble": [
-      "I couldn't have done it without my stable and my oyakata.",
-      "The credit goes to everyone who supported me."
-    ],
-    "philosophical": [
-      "Sumo is a journey of a thousand bouts.",
-      "Every bout teaches you something about yourself."
-    ],
-    "analytical": [
-      "My tachiai was the key today. I got the position I wanted.",
-      "I noticed his grip was weak, so I attacked at that moment."
-    ],
-    "laconic": ["Yes.", "I'll try my best.", "We'll see."],
-    "quirky_glasses": [
-      " adjusts %SHIKONA%'s glasses with a grin.",
-      " pushes %SHIKONA%'s glasses up — a signature move."
-    ],
-    "gymnast_backflip": [
-      " %SHIKONA% flashes a gymnastics move in celebration.",
-      " The former gymnast in %SHIKONA% can't resist a stretch."
-    ],
-    "hometown_pride": [
-      " %SHIKONA% sends a message back to %SHIKONA%'s hometown.",
-      " The pride of %SHIKONA%'s hometown is on full display."
-    ]
-  }
+  "kinboshi": [
+   "You got another kinboshi gold star from the yokozuna. How do you feel?",
+   "A gold star! What was going through your mind when you faced the yokozuna?",
+   "That's a kinboshi — how does it feel to take down the yokozuna?",
+   "You earned a gold star today. Where does this rank among your career wins?"
+  ],
+  "hansoku": [
+   "The judges ruled your opponent's foul — you win by disqualification. How do you feel about that finish?",
+   "It wasn't the way anyone wanted the bout to end. Your opponent's foul gave you the win — your thoughts?",
+   "The judges conference went your way on the foul review. Did you see the illegal move at the time?",
+   "A victory by disqualification after the foul was confirmed. How do you reflect on that bout?"
+  ],
+  "giant_killer": [
+   "You took down a %OPPONENT_RANK% today. How did you do it?",
+   "A huge scalp — beating a %OPPONENT_RANK% like that. What was the key?",
+   "You showed the upper ranks what's what today. How do you feel after toppling a %OPPONENT_RANK%?",
+   "The %OPPONENT_RANK% couldn't handle your sumo today. What made the difference?"
+  ],
+  "title_playoff": [
+   "A playoff for the cup — did you believe you had won it when the last bout ended?",
+   "Kettei-sen! You just won the championship in a playoff — take us through the moment.",
+   "The title decided in a playoff. What was in your heart stepping back onto the dohyo?"
+  ],
+  "first_win": [
+   "Your first win finally came today. How do you feel?",
+   "How did you reset mentally after the losing streak?",
+   "What's the approach for tomorrow?"
+  ],
+  "debut_win": [
+   "How do you feel picking up a victory in your makuuchi debut?",
+   "Did that win feel different from the lower divisions?",
+   "Were you nervous going up as a makuuchi fighter?",
+   "What kind of basho do you want to make it?"
+  ],
+  "debut_kachikoshi": [
+   "You've secured kachi-koshi very quickly - and this is your debut tournament in the top division. What went well for you?",
+   "A winning record already in your debut basho. Did you expect to adjust to this level so fast?",
+   "Debut tournament, kachi-koshi clinched - what has impressed you most about your own sumo these two weeks?"
+  ],
+  "sanyaku_streak": [
+   "You've now defeated sanyaku-ranked opponents in consecutive bouts. What are your thoughts on that?",
+   "Another elite scalp - that's consecutive wins over the named ranks. Where is this run of form coming from?",
+   "Back-to-back wins over sanyaku opposition. Are you starting to believe you belong at this level?"
+  ],
+  "general_win": [
+   "How do you feel about that performance?",
+   "What was the key moment in the bout?",
+   "How will you prepare for tomorrow?",
+   "Any thoughts on your opponent today?"
+  ],
+  "general_loss": [
+   "What happened out there today?",
+   "How will you regroup for tomorrow?",
+   "What do you need to improve?"
+  ],
+  "career_pre_peak": [
+   "You're showing real promise at this stage. How does it feel to be rising?",
+   "What are your goals for this basho and beyond?",
+   "Who do you look up to in the division?",
+   "How do you handle the pressure of expectations?"
+  ],
+  "career_peak": [
+   "You're at the top of your game. How do you maintain this level?",
+   "What's driving you at this stage of your career?",
+   "Do you feel the target on your back from younger wrestlers?",
+   "How do you stay motivated when you've achieved so much?"
+  ],
+  "career_early_decline": [
+   "How are you adapting your sumo as the years go on?",
+   "What keeps you going at this stage of your career?",
+   "Have you changed your training approach recently?",
+   "What wisdom would you share with younger wrestlers?"
+  ],
+  "career_late_decline": [
+   "After all these years, what does each bout mean to you now?",
+   "How much longer do you see yourself competing?",
+   "What legacy do you hope to leave on the dohyo?",
+   "What keeps the fire burning after so many years?"
+  ],
+  "career_twilight": [
+   "You've had an extraordinary career. How do you reflect on it?",
+   "What memories stand out from your time in the ring?",
+   "Is there a message you'd like to share with your fans?",
+   "What does sumo mean to you at this point in your life?"
+  ],
+  "rivalry_renewed": [
+   "Another chapter in your rivalry with %OPPONENT%. How did you approach this one?",
+   "You've faced %OPPONENT% several times now. What makes these bouts different?",
+   "The history between you and %OPPONENT% — does it affect your preparation?",
+   "What's it like stepping onto the dohyo against a familiar rival?"
+  ],
+  "sekitori_debut": [
+   "How does it feel making your sekitori debut?",
+   "You've reached the paid ranks — what does this moment mean to you?",
+   "From cotton sash to silk sash — tell us about that journey.",
+   "What's it like stepping onto the dohyo as a sekitori for the first time?"
+  ],
+  "weight_journey": [
+   "Your weight has increased significantly — tell us about that journey.",
+   "The bulk has been noticeable. How has the weight gain changed your sumo?",
+   "You've filled out considerably — was that a deliberate process?",
+   "What did the weight gain journey teach you about discipline?"
+  ],
+  "glasses_quirk": [
+   "Tell us about the glasses — they've become quite distinctive.",
+   "The glasses have become part of your identity. When did you start wearing them?",
+   "Does the eyesight affect your approach in the ring at all?",
+   "Fans love the look — was it always part of the plan?"
+  ],
+  "childhood_sport": [
+   "Tell us about your background in gymnastics — how does it help in sumo?",
+   "You came from a different sport before sumo. What carried over?",
+   "How did your pre-sumo athletic background shape your style on the dohyo?",
+   "What made you transition from your previous sport to sumo?"
+  ],
+  "hometown_supporters": [
+   "You're heading back to your hometown — what does that mean to you?",
+   "The supporters back home must be proud. Do you feel their support?",
+   "What's it like representing your hometown on the national stage?",
+   "Any message for the fans back home?"
+  ],
+  "injured_champion_encouragement": [
+   "An injured champion encouraged you this tournament. How did that help?",
+   "Tell us about the support from your sidelined stablemate.",
+   "How much did the encouragement from the injured veteran mean to you?",
+   "Did the words from your injured senpai change your approach?"
+  ],
+  "fighting_name_meaning": [
+   "Your fighting name — what does it mean to you?",
+   "Tell us about the significance of your shikona.",
+   "Your shikona carries weight. How did you receive it?",
+   "What does the fighting name represent in your journey?"
+  ],
+  "seven_seven": [
+   "That was a 7-7 bout — how did you approach the pressure?",
+   "Win or go home — what goes through your mind at 7-7?",
+   "The pressure of 7-7 is immense. How did you handle it?",
+   "What did you tell yourself before that 7-7 bout?"
+  ],
+  "sansho_at_stake": [
+   "The committee said the %PRIZE% was yours if you won today — did you know it was at stake?",
+   "You won the %PRIZE% with that victory. Were you thinking about the prize out there?",
+   "A win and a %PRIZE% — did the committee's announcement add pressure today?"
+  ],
+  "final_day_momentum": [
+   "A strong finish to close the basho — how do you evaluate your tournament?",
+   "You ended on a high note on senshuraku. What do you take from these fifteen days?",
+   "Finishing with momentum — does this result change how you see the year ahead?"
+  ],
+  "career_highlight": [
+   "What's your favorite sumo memory?",
+   "Which bout stands out most in your career so far?",
+   "Is there a moment that defines your career?",
+   "What memory will you carry from this tournament?"
+  ],
+  "road_back": [
+   "You were once in sanyaku, dropped all the way down, and now you've secured a winning record back up here. How does it feel?",
+   "From sanyaku to the lower divisions and back to a kachi-koshi — what kept you going?",
+   "You've climbed back from the very bottom to clinch a winning record. What does that journey mean to you?"
+  ],
+  "closing_days": [
+   "Only a few days left — what kind of sumo do you intend to show?",
+   "With the tournament entering its final days, what will you focus on?",
+   "Just days remain in this basho. How do you want to finish?"
+  ],
+  "sibling_lead": [
+   "Your brother %SIBLING% is at the top of the %SIBLING_DIVISION% leaderboard too — does the family success drive you?",
+   "It's not just you — your brother is also leading his division. Is there a quiet race between you two?",
+   "The family is having quite a basho — your brother tops %SIBLING_DIVISION% as well. How proud are you?"
+  ],
+  "win_streak": [
+   "You've won several consecutive bouts in this stretch — how would you evaluate your performance?",
+   "You're riding a winning streak right now. What's clicking for you?",
+   "Consecutive wins keep piling up for you. What's behind the run?"
+  ]
+ },
+ "stoic": [
+  "\"It feels great.\"",
+  "\"I'll do my best.\"",
+  "\"One bout at a time.\"",
+  "\"My sumo spoke for itself.\"",
+  "\"I prepare the same way every day.\"",
+  "\"The result is what it is.\"",
+  "\"I want to focus on each bout one at a time and give it my best.\""
+ ],
+ "villain": [
+  "\"Of course I won. Did anyone expect otherwise?\"",
+  "\"%OPPONENT% never stood a chance. I told you all.\"",
+  "\"This is what I do. I win. Deal with it.\"",
+  "\"Another opponent, another victory. Next question.\"",
+  "\"I'm the best here. Everyone else is fighting for second.\"",
+  "\"Easy work. Next.\""
+ ],
+ "celebrity": [
+  "\"I want to thank my fans — their support means everything to me.\"",
+  "\"It's been a wonderful tournament. I'm enjoying every moment on the dohyo.\"",
+  "\"I hope everyone watching enjoyed that bout as much as I did!\"",
+  "\"The energy from the crowd today was incredible. Thank you all.\"",
+  "\"I'm so grateful for the support of my heya and my family.\"",
+  "\"This one's for everyone who believed in me.\""
+ ],
+ "firebrand": [
+  "\"I came here to fight and that's exactly what I did!\"",
+  "\"Nobody pushes me around. Nobody! %OPPONENT% found that out today.\"",
+  "\"I train harder than anyone. That's why I win. That's why I'll keep winning!\"",
+  "\"Don't test me in that ring. The result speaks for itself!\"",
+  "\"I've been fighting for this moment my entire career!\"",
+  "\"Nobody believed in me, but here I am!\""
+ ],
+ "neutral": [
+  "\"I'm pleased with the result. %KIMARITE% was the right technique today.\"",
+  "\"It was a tough bout. I'm glad I could come away with the win.\"",
+  "\"I stayed focused on my game plan and it worked out.\"",
+  "\"%OPPONENT% is a strong opponent. I'm happy to get the victory.\"",
+  "\"I've been staying on the attack. That's been working for me.\"",
+  "\"One bout at a time, stay focused on my sumo.\""
+ ],
+ "reflective": [
+  "\"The struggles were worth it. Every hardship taught me something.\"",
+  "\"I look back at the difficult times and realize they shaped me.\"",
+  "\"It hasn't always been easy, but I wouldn't change a thing.\"",
+  "\"The journey matters more than the destination — I've learned that.\"",
+  "\"Patience and perseverance — that's what brought me here today.\"",
+  "\"I've grown more from my losses than my wins, honestly.\"",
+  "\"Rather than feeling I've returned, I feel as though I'm competing here for the very first time.\""
+ ],
+ "quirky": [
+  "\"Well, I can still do a backflip, you know. But I save those for celebration.\"",
+  "\"The glasses? They're not just for show — though they do look rather sharp, don't they?\"",
+  "\"I brought a bit of gymnastics flair to the dohyo today.\"",
+  "\"My coach says I'm the only rikishi who stretches into the splits and calls it a warm-up.\"",
+  "\"I see the bout differently with these glasses — literally and figuratively.\"",
+  "\"A backflip after a kinboshi? Maybe. You'll have to wait and see.\""
+ ],
+ "modifiers": {
+  "witty": [
+   "...But I wouldn't bet against me either.",
+   "...Though I did consider letting him win for a change."
+  ],
+  "humble": [
+   "I couldn't have done it without my stable and my oyakata.",
+   "The credit goes to everyone who supported me."
+  ],
+  "philosophical": [
+   "Sumo is a journey of a thousand bouts.",
+   "Every bout teaches you something about yourself."
+  ],
+  "analytical": [
+   "My tachiai was the key today. I got the position I wanted.",
+   "I noticed his grip was weak, so I attacked at that moment."
+  ],
+  "laconic": [
+   "Yes.",
+   "I'll try my best.",
+   "We'll see."
+  ],
+  "quirky_glasses": [
+   " adjusts %SHIKONA%'s glasses with a grin.",
+   " pushes %SHIKONA%'s glasses up — a signature move."
+  ],
+  "gymnast_backflip": [
+   " %SHIKONA% flashes a gymnastics move in celebration.",
+   " The former gymnast in %SHIKONA% can't resist a stretch."
+  ],
+  "hometown_pride": [
+   " %SHIKONA% sends a message back to %SHIKONA%'s hometown.",
+   " The pride of %SHIKONA%'s hometown is on full display."
+  ]
+ }
 }

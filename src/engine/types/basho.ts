@@ -169,6 +169,8 @@ export interface BoutResult {
   hairDown?: boolean;
   /** Whether this bout had championship implications. */
   isTitleStakes?: boolean;
+  /** Whether this bout was a yūshō-deciding playoff (kettei-sen). */
+  isPlayoff?: boolean;
   /** Whether this bout was part of a yusho race. */
   isYushoRace?: boolean;
   /** Award fact (kinboshi or ginboshi) if applicable. */

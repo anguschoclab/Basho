@@ -12,6 +12,7 @@ import {
 import { getLeaderWins } from "@/engine/bout/boutContention";
 import {
   CAREER_WIN_MILESTONES,
+  ENERGY_SOURCE_INTERVIEW_CHANCE,
   FIRST_WIN_MENTION_MIN_DAY,
   INTERVIEW_CHANCE,
   MEDIA_SAVVY_POLISHED_THRESHOLD,
@@ -28,7 +29,7 @@ import {
   OLDEST_KACHI_KOSHI_MIN_AGE,
   WIN_STREAK_INTERVIEW_MIN,
 } from "@/constants/engine/narrative";
-import { CONTENTION_WINDOW } from "@/constants/engine/physics";
+import { CONTENTION_WINDOW, FINAL_DAY } from "@/constants/engine/physics";
 import { isKachiKoshi, isMakeKoshi, kachiKoshiThreshold } from "@/engine/banzuke/banzukeHelpers";
 import { isSanyakuRank, DIVISION_NAMES } from "@/constants/engine/rankDisplay";
 import { BardEngine } from "@/engine/bard/BardEngine";
@@ -37,6 +38,8 @@ import { rngFromSeed, type SeededRNG } from "@/engine/core/rng";
 interface InterviewSetup {
   questionType: string;
   numQuestions: number;
+  /** Named sanshō prize a needs_win holder cashed today (AA17 sansho_at_stake). */
+  prize?: string;
 }
 
 const CAREER_PHASE_MAP: Record<string, string> = {
@@ -51,23 +54,32 @@ const CAREER_PHASE_MAP: Record<string, string> = {
 const GIANT_RANKS = new Set(["yokozuna", "ozeki", "sekiwake", "komusubi"]);
 
 function selectInterviewType(p: PbpPipeline): InterviewSetup {
-  const { ctx, day, loserRikishi, result, winnerLosses, winnerRikishi, winnerWins, world } = p;
+  const { ctx, day, loserRikishi, result, seed, winnerLosses, winnerRikishi, winnerWins, world } = p;
+  const winnerAge = result.winner === "east" ? p.eastAge : p.westAge;
 
   // Determine interview question type
   let questionType = "general_win";
-  // Marquee results outrank the record-based questions. A kinboshi over a
-  // yokozuna is the headline even when the bout ended in hansoku — the gold
-  // star is what the press asks about first.
-  if (result.isKinboshi) {
+  // W AA — a playoff win is THE story: kettei-sen tops the marquee chain.
+  let marquee = false;
+  if (result.isPlayoff) {
+    questionType = "title_playoff";
+    marquee = true;
+  } else if (result.isKinboshi) {
+    // Marquee results outrank the record-based questions. A kinboshi over a
+    // yokozuna is the headline even when the bout ended in hansoku — the gold
+    // star is what the press asks about first.
     questionType = "kinboshi";
+    marquee = true;
   } else if (result.foulReview?.confirmed) {
     questionType = "hansoku";
+    marquee = true;
   } else if (
     result.upset &&
     GIANT_RANKS.has(loserRikishi.rank) &&
     !GIANT_RANKS.has(winnerRikishi.rank)
   ) {
     questionType = "giant_killer";
+    marquee = true;
   } else {
     const makuuchiTournaments = countMakuuchiTournaments(winnerRikishi.careerHistory);
     // Check for career milestone hit with this win
@@ -82,6 +94,14 @@ function selectInterviewType(p: PbpPipeline): InterviewSetup {
       (isSanyakuRank(loserRikishi.rank ?? "") ? 1 : 0);
     if (sanyakuStreak >= 2 && BardEngine.has("interview.questions.sanyaku_streak")) {
       questionType = "sanyaku_streak";
+    } else if (
+      // W AA — "where does the energy come from?" for veteran winners.
+      winnerAge >= OLDEST_KACHI_KOSHI_MIN_AGE &&
+      rngFromSeed(seed, "pbp", "interview-type-extra").next() <
+        ENERGY_SOURCE_INTERVIEW_CHANCE &&
+      BardEngine.has("interview.questions.energy_source")
+    ) {
+      questionType = "energy_source";
     } else if (
       // W Z — "your little brother is at the top of the leaderboard in
       // Juryo too": the specific sibling-lead question outranks the
@@ -126,6 +146,14 @@ function selectInterviewType(p: PbpPipeline): InterviewSetup {
       questionType = "debut_win";
     } else if (result.upset) {
       questionType = "upset";
+    } else if (
+      // W AA — senshuraku momentum: a winner finishing 8-7 or better gets the
+      // "how does it feel to end like this?" question ahead of generic asks.
+      day === FINAL_DAY &&
+      winnerWins + 1 >= 7 &&
+      BardEngine.has("interview.questions.final_day_momentum")
+    ) {
+      questionType = "final_day_momentum";
     } else if (loserLossesAfter >= 8) {
       // Loser confirmed make-koshi but didn't trigger the specific make_koshi type above
       questionType = "general_loss";
@@ -165,10 +193,28 @@ function selectInterviewType(p: PbpPipeline): InterviewSetup {
     }
   }
 
+  // W AA — "did you know the prize was at stake?": the winner held today's
+  // needs_win committee conditional and cashed it. Outranks every
+  // record-based pick but never the marquee headline (kinboshi, playoff…).
+  let prize: string | undefined;
+  if (!marquee && BardEngine.has("interview.questions.sansho_at_stake")) {
+    const ev = (world.events?.log ?? []).find(
+      (e) =>
+        e.data?.status === "sansho_conditional" &&
+        e.data?.rikishiId === winnerRikishi.id &&
+        e.data?.condition === "needs_win" &&
+        e.day === day
+    );
+    if (ev) {
+      questionType = "sansho_at_stake";
+      prize = String(ev.data?.prize ?? "a prize");
+    }
+  }
+
   // Career phase question (6.1): use declinePhase for phase-specific question
   const numQuestions = ctx.voiceStyle === "dramatic" ? 4 : 3;
 
-  return { questionType, numQuestions };
+  return { questionType, numQuestions, prize };
 }
 
 /**
@@ -252,6 +298,7 @@ function runInterviewLoop(p: PbpPipeline, setup: InterviewSetup): void {
             leadSibling?.sibling.division ??
             "",
           SIBLING_WINS: (leadSibling?.wins ?? 0).toString(),
+          PRIZE: setup.prize ?? "",
           rikishiId: winnerRikishi.id,
         }).text,
         "interview",
@@ -401,8 +448,10 @@ function beatInterview(p: PbpPipeline): void {
   if (p.result.isDraw) return;
   const { seed } = p;
   // 18. Post-bout interview (personality-driven, multi-question, RNG-gated)
+  // W AA — playoff winners are ALWAYS interviewed (kettei-sen is the story
+  // of the tournament; the chance gate is bypassed entirely).
   const interviewRng: SeededRNG = rngFromSeed(seed, "pbp", "interview-gate");
-  if (interviewRng.next() >= INTERVIEW_CHANCE) return;
+  if (!p.result.isPlayoff && interviewRng.next() >= INTERVIEW_CHANCE) return;
 
   const setup = selectInterviewType(p);
   runInterviewLoop(p, setup);
