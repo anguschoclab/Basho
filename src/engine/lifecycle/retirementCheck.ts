@@ -34,6 +34,8 @@ import {
   RETIREMENT_STALL_WINDOW_BASHO,
   RETIREMENT_CEILING_MIN_AGE,
   RETIREMENT_CEILING_PROB,
+  RETIREMENT_FALLEN_MIN_AGE,
+  RETIREMENT_FALLEN_PROB,
 } from "@/constants/engine/career";
 import { countsAsForeign } from "@/engine/utils/citizenshipUtils";
 import {
@@ -85,6 +87,12 @@ export function checkRetirement(
   // exodus); the stall check above stops at never-rose prospects.
   const ceilingReason = checkCeilingStall(rikishi, age, rng);
   if (ceilingReason) return ceilingReason;
+
+  // Fallen-from-salary attrition — an ex-sekitori demoted back to unsalaried
+  // on a losing season faces the classic intai trigger (salary, tsukebito,
+  // status all gone). Runs pre-MIN_AGE: the channel exists for 27–33.
+  const fallenReason = checkFallenFromSalary(rikishi, age, rng);
+  if (fallenReason) return fallenReason;
 
   // Defensive: block impossible young retirements
   if (age < RETIREMENT_MIN_AGE) {
@@ -298,12 +306,52 @@ function checkLowerDivisionStall(
 
   const recent = (rikishi.careerHistory ?? []).slice(-RETIREMENT_STALL_WINDOW_BASHO);
   if (recent.length < RETIREMENT_STALL_WINDOW_BASHO) return null;
-  const stalledAllSeason = recent.every(
-    (h) => stallDivisions.has(h.division) && h.wins <= h.losses
-  );
+  if (!recent.every((h) => stallDivisions.has(h.division))) return null;
+  // Deep band (24+): a .500-or-worse aggregate season is itself the stall —
+  // requiring every basho losing let alternating 3-4/4-3 hoverers dodge the
+  // channel and ride to the natural curve. Young band keeps the strict
+  // every-basho-losing test (a 22yo can still be developing).
+  const stalledAllSeason =
+    age >= RETIREMENT_STALL_DEEP_AGE
+      ? recent.reduce((s, h) => s + h.wins, 0) <= recent.reduce((s, h) => s + h.losses, 0)
+      : recent.every((h) => h.wins <= h.losses);
   if (!stalledAllSeason) return null;
 
   return rng.bool(RETIREMENT_STALL_PROB) ? "Lower-Division Stagnation" : null;
+}
+
+/**
+ * Fallen-from-salary attrition — a former sekitori (lifetime peak ≥ juryo)
+ * currently back in the unsalaried divisions who just finished a losing
+ * season faces real sumo's classic intai trigger: demotion from salary
+ * means the tsukebito, the pay, and the status are all gone, and the climb
+ * back through makushita is steep. Most fallers retire rather than grind —
+ * the few who rebuild (Terunofuji) are the exception the min-age gate
+ * protects (recovery runway through the mid-20s).
+ */
+function checkFallenFromSalary(
+  rikishi: Rikishi,
+  age: number,
+  rng: { bool(p: number): boolean }
+): string | null {
+  if (age < RETIREMENT_FALLEN_MIN_AGE) return null;
+
+  // Peak must be salaried: anything NOT in the unsalaried set means he once
+  // held a juryo-or-better rank (division names are lifetime peaks here).
+  const peakDivision = rikishi.careerPeakDivision ?? rikishi.division;
+  if (!peakDivision || CEILING_DIVISIONS.has(peakDivision)) return null;
+  if (!CEILING_DIVISIONS.has(rikishi.division)) return null;
+
+  const recent = (rikishi.careerHistory ?? []).slice(-RETIREMENT_STALL_WINDOW_BASHO);
+  if (recent.length < RETIREMENT_STALL_WINDOW_BASHO) return null;
+  // Whole window spent unsalaried and losing on aggregate — a faller still
+  // posting winning makushita records is genuinely climbing back.
+  if (!recent.every((h) => CEILING_DIVISIONS.has(h.division))) return null;
+  const losingSeason =
+    recent.reduce((s, h) => s + h.wins, 0) <= recent.reduce((s, h) => s + h.losses, 0);
+  if (!losingSeason) return null;
+
+  return rng.bool(RETIREMENT_FALLEN_PROB) ? "Demotion from salary" : null;
 }
 
 /** Ceiling set — anywhere a never-salaried veteran can be sitting. */

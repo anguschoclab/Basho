@@ -147,11 +147,21 @@ export function tickWeekTalentPool(world: WorldState): StateImpact {
     if (!Object.prototype.hasOwnProperty.call(nextCandidates, id)) continue;
     const candidate = nextCandidates[id];
     if (!candidate || candidate.availabilityState !== "available") continue;
-    // Tsukedashi credentials buy two extra years of eligibility (JSA: under-25
-    // at entry) — the withdrawal bands shift with them.
-    const age = world.year - candidate.birthYear - (candidate.tsukedashi ? 2 : 0);
+    // Band shift by pipeline: tsukedashi credentials buy two extra years of
+    // eligibility (JSA: under-25 at entry); foreign recruits arrive at 18-22
+    // by design so their window maps the domestic curve +3; university men
+    // recruit through graduation (~22) at +2. Ineligible residue (raw age
+    // past the JSA bar) always hard-drains regardless of pipeline.
+    const shift =
+      candidate.tsukedashi || candidate.poolType === "university"
+        ? 2
+        : candidate.poolType === "foreign"
+          ? 3
+          : 0;
+    const rawAge = world.year - candidate.birthYear;
+    const age = rawAge - shift;
     const p =
-      age >= NEW_APPRENTICE_MAX_AGE
+      rawAge >= NEW_APPRENTICE_MAX_AGE
         ? CANDIDATE_WITHDRAW_P_HARD
         : age >= CANDIDATE_WITHDRAW_MID_AGE
           ? CANDIDATE_WITHDRAW_P_MID

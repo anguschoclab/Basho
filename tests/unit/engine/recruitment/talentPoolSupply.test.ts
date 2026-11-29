@@ -167,6 +167,53 @@ describe("tickWeekTalentPool — unsigned-candidate withdrawal", () => {
     expect(resolved.talentPool!.candidates[youngId].availabilityState).toBe("available");
     expect(resolved.talentPool!.pools.high_school.candidatesVisible).toContain(youngId);
   });
+
+  it("foreign candidates withdraw on a +3 shifted curve — a 20yo foreigner stays", () => {
+    const world = buildWorldWithHiddenPool({
+      activeCount: 500,
+      populationTarget: 500,
+      hiddenPerPool: 0,
+    });
+    const tp = world.talentPool!;
+
+    // Foreign recruits generate at 18-22 by design — a 20yo foreigner must
+    // not drain on the domestic curve (eff age 17 < soft 19 → never rolls).
+    const foreignId = "cand-foreign-20";
+    tp.candidates[foreignId] = MockFactory.createCandidate(foreignId as Id, {
+      candidateId: foreignId as Id,
+      birthYear: 2006,
+      availabilityState: "available",
+      poolType: "foreign",
+      nationality: "Mongolia",
+    });
+    // Same-age domestic at 20 → mid band — withdraws on the forced roll.
+    const domesticId = "cand-domestic-20";
+    tp.candidates[domesticId] = MockFactory.createCandidate(domesticId as Id, {
+      candidateId: domesticId as Id,
+      birthYear: 2006,
+      availabilityState: "available",
+      poolType: "high_school",
+    });
+    tp.pools.foreign.candidatesVisible = [foreignId];
+    tp.pools.high_school.candidatesVisible = [domesticId];
+
+    const realGetSystemRNG = RNGRegistry.getSystemRNG.bind(RNGRegistry);
+    vi.spyOn(RNGRegistry, "getSystemRNG").mockImplementation(
+      (w, system, cadence) =>
+        cadence?.startsWith("withdraw_")
+          ? ({ next: () => 0.0001, bool: () => true } as unknown as ReturnType<
+              typeof RNGRegistry.getSystemRNG
+            >)
+          : realGetSystemRNG(w, system, cadence)
+    );
+
+    const impact = tickWeekTalentPool(world);
+    const resolved = resolveImpacts(world, [impact]);
+
+    expect(resolved.talentPool!.candidates[domesticId].availabilityState).toBe("withdrawn");
+    expect(resolved.talentPool!.candidates[foreignId].availabilityState).toBe("available");
+    expect(resolved.talentPool!.pools.foreign.candidatesVisible).toContain(foreignId);
+  });
 });
 
 describe("tickWeekTalentPool - emergency logging", () => {

@@ -251,7 +251,97 @@ describe("checkRetirement", () => {
     (rngModule.rngFromSeed as any).mockReturnValue(mockRng);
 
     const result = checkRetirement(rikishi, 2025, "test-seed");
-    expect(result).not.toBe("Career Ceiling (unsalaried veteran)");
+    // Now caught by the fallen-from-salary channel instead (age 32 ≥ 27,
+    // unsalaried losing season, peak juryo).
+    expect(result).toBe("Demotion from salary");
+    expect(mockRng.bool).toHaveBeenCalledWith(0.4);
+  });
+
+  it("should retire a fallen sekitori on an unsalaried losing season at 27+", () => {
+    const rikishi = mockRikishi("r-fallen", {
+      birthYear: 1995, // Age 30
+      division: "sandanme",
+      careerPeakDivision: "juryo",
+      careerHistory: Array.from({ length: 6 }, () => ({
+        division: "sandanme",
+        wins: 3,
+        losses: 4,
+      })) as any,
+    });
+    const mockRng = {
+      next: vi.fn().mockReturnValue(0.9),
+      bool: vi.fn().mockReturnValue(true),
+    };
+    (rngModule.rngFromSeed as any).mockReturnValue(mockRng);
+
+    expect(checkRetirement(rikishi, 2025, "test-seed")).toBe("Demotion from salary");
+    expect(mockRng.bool).toHaveBeenCalledWith(0.4);
+  });
+
+  it("should not fallen-retire a sekitori still climbing (winning season)", () => {
+    const rikishi = mockRikishi("r-climbing", {
+      birthYear: 1995, // Age 30
+      division: "makushita",
+      careerPeakDivision: "juryo",
+      careerHistory: Array.from({ length: 6 }, () => ({
+        division: "makushita",
+        wins: 5,
+        losses: 2,
+      })) as any,
+    });
+    const mockRng = {
+      next: vi.fn().mockReturnValue(0.9),
+      bool: vi.fn().mockReturnValue(true),
+    };
+    (rngModule.rngFromSeed as any).mockReturnValue(mockRng);
+
+    expect(checkRetirement(rikishi, 2025, "test-seed")).toBeNull();
+  });
+
+  it("should not fallen-retire a young faller under 27 (recovery runway)", () => {
+    const rikishi = mockRikishi("r-young-faller", {
+      birthYear: 2000, // Age 25
+      division: "makushita",
+      careerPeakDivision: "juryo",
+      careerHistory: Array.from({ length: 6 }, () => ({
+        division: "makushita",
+        wins: 2,
+        losses: 5,
+      })) as any,
+    });
+    const mockRng = {
+      next: vi.fn().mockReturnValue(0.9),
+      bool: vi.fn().mockReturnValue(true),
+    };
+    (rngModule.rngFromSeed as any).mockReturnValue(mockRng);
+
+    expect(checkRetirement(rikishi, 2025, "test-seed")).toBeNull();
+  });
+
+  it("deep-band stall fires on a .500 aggregate season (not just every-basho losing)", () => {
+    // Age 25, peak jonidan — alternating 3-4/4-3 dodged the strict test
+    // forever under the old rule; aggregate (18-21) is still a stall.
+    const rikishi = mockRikishi("r-hover", {
+      birthYear: 2000,
+      division: "jonidan",
+      careerPeakDivision: "jonidan",
+      careerHistory: [
+        { division: "jonidan", wins: 3, losses: 4 },
+        { division: "jonidan", wins: 4, losses: 3 },
+        { division: "jonidan", wins: 3, losses: 4 },
+        { division: "jonidan", wins: 4, losses: 3 },
+        { division: "jonidan", wins: 3, losses: 4 },
+        { division: "jonidan", wins: 4, losses: 3 },
+      ] as any,
+    });
+    const mockRng = {
+      next: vi.fn().mockReturnValue(0.9),
+      bool: vi.fn().mockReturnValue(true),
+    };
+    (rngModule.rngFromSeed as any).mockReturnValue(mockRng);
+
+    expect(checkRetirement(rikishi, 2025, "test-seed")).toBe("Lower-Division Stagnation");
+    expect(mockRng.bool).toHaveBeenCalledWith(0.12);
   });
 });
 

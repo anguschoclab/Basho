@@ -121,6 +121,17 @@ export const RETIREMENT_CEILING_MIN_AGE = 30;
  *  over ~4y — median exit ≈ 31-33, matching real unsalaried-veteran churn). */
 export const RETIREMENT_CEILING_PROB = 0.2;
 
+// ── Fallen-from-salary attrition ───────────────────────────────────────────────
+// The classic intai trigger: an ex-sekitori (lifetime peak ≥ juryo) demoted
+// back to the unsalaried divisions on a losing season — the salary, tsukebito,
+// and status are gone and the climb back is steep. Min age gives young fallers
+// recovery runway (Terunofuji-style rebuilds do happen).
+
+/** Youngest age at which a fallen sekitori's demotion pressures him out. */
+export const RETIREMENT_FALLEN_MIN_AGE = 27;
+/** Per-check intai pressure for a fallen sekitori on an unsalaried losing season. */
+export const RETIREMENT_FALLEN_PROB = 0.4;
+
 // ── Retirement injury thresholds ───────────────────────────────────────────────
 
 export const RETIREMENT_INJURY_WEEKS_THRESHOLD = 20;
