@@ -32,9 +32,11 @@ import {
   SUCCESSION_CLOSURE_SANCTION_WEEKS,
 } from "@/constants/engine/succession";
 
-/** A borrowed heir is at the end of his own career — young sekitori don't
- * leave their stable to wait for a chair. */
-const HEIR_LOAN_MIN_AGE = 30;
+/** A borrowed heir is an established veteran — the inherit bar already
+ * demands ~2 years at sekitori, so a 26+ donor is a plausible early chair.
+ * Real JSA heirs land in the mid-30s — the donor sort prefers that band. */
+const HEIR_LOAN_MIN_AGE = 26;
+const HEIR_LOAN_PRIME_AGE = 36;
 /** Nor one at the retirement cliff himself — a loaned heir must give the
  * stable years of runway before the succession gate re-fires. */
 const HEIR_LOAN_MAX_AGE = 58;
@@ -163,11 +165,15 @@ function findDonor(
       age,
       sekitoriBasho,
     };
+    // Same-ichimon first, then closest to prime inheritor age (~36), then
+    // deepest sekitori record — the receiver wants real tenure runway, not
+    // the donor's most senior veteran.
     if (
       !best ||
       Number(candidate.sameIchimon) > Number(best.sameIchimon) ||
       (candidate.sameIchimon === best.sameIchimon &&
-        (candidate.age > best.age ||
+        (Math.abs(candidate.age - HEIR_LOAN_PRIME_AGE) <
+          Math.abs(best.age - HEIR_LOAN_PRIME_AGE) ||
           (candidate.age === best.age && candidate.sekitoriBasho > best.sekitoriBasho)))
     ) {
       best = candidate;
