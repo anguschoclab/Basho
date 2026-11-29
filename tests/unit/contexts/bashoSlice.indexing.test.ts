@@ -198,4 +198,49 @@ describe("bashoSlice - indexing and bout result handling", () => {
     const newState = bashoSlice(state, action);
     expect(newState.currentBoutIndex).toBe(1);
   });
+
+  // V21-06 (P2) — index-domain mixing: the no-boutId path indexes the
+  // UNPLAYED-only `todays` list, but callers feed it a display-domain index
+  // (bashoDigest.matches — all of today's bouts, played or not). After any
+  // bout resolves, the domains diverge: keyboard 'N' then skips ahead or
+  // dead-keys. The only unambiguous "next" is the first unplayed bout.
+  it("Test 5.9 (V21-06): SIMULATE_BOUT without boutId resolves the first UNPLAYED bout", () => {
+    const played: MatchSchedule = {
+      ...makeMatch("b1", 1),
+      result: { boutId: "b1", winner: "east", winnerRikishiId: "east" } as never,
+    };
+    const matches = [played, makeMatch("b2", 1), makeMatch("b3", 1)];
+    const state = makeState(matches);
+
+    // Display-domain index of the first unplayed bout is 1; buggy code reads
+    // todays[1] === b3 and skips b2 entirely.
+    const action: GameAction = { type: "SIMULATE_BOUT", boutIndex: 1 } as any;
+    const newState = bashoSlice(state, action);
+    const basho = newState.world!.currentBasho!;
+    expect(basho.matches.find((m) => m.boutId === "b2")?.result).toBeDefined();
+    expect(basho.matches.find((m) => m.boutId === "b3")?.result).toBeUndefined();
+  });
+
+  it("Test 5.10 (V21-06): keyboard 'N' after an out-of-order sim still hits the first unplayed bout", () => {
+    const matches = [makeMatch("b1", 1), makeMatch("b2", 1), makeMatch("b3", 1)];
+    const state = makeState(matches);
+
+    // Click path resolves b2 out of order.
+    const clicked = bashoSlice(state, {
+      type: "SIMULATE_BOUT",
+      boutIndex: 1,
+      boutId: "b2",
+    } as GameAction);
+    // Keyboard 'N' then forwards whatever currentBoutIndex says — under the
+    // buggy code it's boutIndex+1=2 → todays[2] is out of bounds → dead key;
+    // under unplayed-domain it resolves todays[2] === undefined either way.
+    const next = bashoSlice(clicked, {
+      type: "SIMULATE_BOUT",
+      boutIndex: clicked.currentBoutIndex,
+    } as GameAction);
+    const basho = next.world!.currentBasho!;
+    // b1 is now the first unplayed bout and must be the one resolved.
+    expect(basho.matches.find((m) => m.boutId === "b1")?.result).toBeDefined();
+    expect(basho.matches.find((m) => m.boutId === "b3")?.result).toBeUndefined();
+  });
 });
