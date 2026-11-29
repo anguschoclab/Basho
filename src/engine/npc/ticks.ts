@@ -12,8 +12,13 @@ import { getRetirementStrategy } from "@/engine/npc/strategy/npcRetirementStrate
 import { getSponsorStrategy } from "@/engine/npc/strategy/npcSponsorStrategy";
 import { evaluateGovernanceStrategy } from "@/engine/npc/strategy/NPCGovernanceCalculator";
 import * as talentpool from "@/engine/generation/TalentPoolService";
-import { getRikishi } from "@/engine/core/queries";
+import { getRikishi, getHeyaRoster } from "@/engine/core/queries";
+import { isSekitoriDivision } from "@/constants/engine/rankDisplay";
 import { WEIGHT_JOURNEY_STALL_THRESHOLD } from "@/engine/training/WeightJourney";
+
+/** Skeleton-crew floor for the insolvency exodus — matches the intake-rescue
+ * floor in evaluateVacancies so a stable can always shrink to viability. */
+const EXODUS_ROSTER_FLOOR = 6;
 
 /**
  * Monthly NPC tick — runs once per in-game month for every non-player stable.
@@ -59,6 +64,21 @@ export function tickMonthlyNPC(world: WorldState): StateImpact {
     }
 
     builder.merge(evaluateFinanceStrategy({ world, heya, oyakata }));
+
+    // Insolvency exodus: a stable in the red can't feed its unsalaried deshi —
+    // real stables shed mouths until the burn stops. One retires per monthly
+    // tick while funds stay negative; the skeleton floor keeps enough men to
+    // field a training room. Sekitori are JSA-paid and never leave this way.
+    if (heya.funds < 0) {
+      const roster = getHeyaRoster(world, heya.id);
+      const unsalaried = roster.filter((r) => !isSekitoriDivision(r.division));
+      if (roster.length > EXODUS_ROSTER_FLOOR && unsalaried.length > 0) {
+        const oldest = unsalaried.reduce((a, b) =>
+          (a.age ?? world.year - a.birthYear) >= (b.age ?? world.year - b.birthYear) ? a : b
+        );
+        builder.retireRikishi(oldest.id, world.year, "Financial Hardship");
+      }
+    }
 
     const sponsorStrat = getSponsorStrategy(oyakata.archetype);
     builder.merge(sponsorStrat.evaluateSponsorRecruitment(world, heya, oyakata));
