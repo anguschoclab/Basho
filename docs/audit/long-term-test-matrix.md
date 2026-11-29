@@ -12,7 +12,7 @@ Legend: ✅ measured today · 🆕 instrumented 2026-11-29 · ⬜ not yet measur
 ## A. Demography & lifecycle
 
 | System landed | Long-term failure modes | Measure |
-|---|---|---|
+| --- | --- | --- |
 | Youth dropout + illness/death (AA16) | Dropout pool drains once and goes silent (was the v4 failure); deaths cluster by age band | 🆕 event histogram (`youth_dropout`, `death`) · existing: dropouts were 71/25y, deaths 4 |
 | Retirement channels (stall, ceiling-stall, fallen-salary, dropout, natural, injury, council) | One channel dominates or never fires; channel mix drifts as world ages | 🆕 **retirement-reason histogram** — expect Stall > Ceiling > Fallen > natural; a zero-fire channel is a finding |
 | Mid-basho intai (P1) | Announcement fires but rikishi keeps fighting / retires twice; flag never set | 🆕 event histogram (`kyujo` intai reason); retirement reason "…(intai)" |
@@ -27,7 +27,7 @@ Legend: ✅ measured today · 🆕 instrumented 2026-11-29 · ⬜ not yet measur
 ## B. Foreign pipeline
 
 | System | Failure modes | Measure |
-|---|---|---|
+| --- | --- | --- |
 | Foreign recruitment + slot rules | Occupancy drift (v5 saturated 90%, v6 crashed 29%, v7 ~75%); slot violations | ✅ foreignOccupancy + violations + Mongolian share (~74% target) |
 | Dual-citizen exemption | Exempt signings counted as slot-users (fixed); dual citizens over-produced (7% share) | foreignLower/foreignTotal vs occupancy divergence |
 | Foreign stall-attrition | Channel over-kills → occupancy bleeds despite supply | 🆕 reason histogram "Foreign Prospect Stagnation" |
@@ -37,7 +37,7 @@ Legend: ✅ measured today · 🆕 instrumented 2026-11-29 · ⬜ not yet measur
 ## C. Banzuke & promotion
 
 | System | Failure modes | Measure |
-|---|---|---|
+| --- | --- | --- |
 | Real division quotas + landing floors | Boundary porosity (J/Ms churn inflates career-sekitori rate); quota drift | ✅ mk/ju counts; sekitori rate line |
 | Yokozuna promotion (Cases 1–6) | Terminal droughts (v6: 30 basho); new Case 6 jun-relief — fires? never fires → bar still unreachable | ✅ vacant-basho counter; ever-yokozuna lineage; watch deep-drought windows |
 | Ozeki kadoban | Kadoban map growth/leak (fixed once); kadoban churn unrealistic | ✅ kadoban counter per snapshot |
@@ -49,7 +49,7 @@ Legend: ✅ measured today · 🆕 instrumented 2026-11-29 · ⬜ not yet measur
 ## D. Torikumi & scheduling
 
 | System | Failure modes | Measure |
-|---|---|---|
+| --- | --- | --- |
 | Hard pairing rules (stablemate/rematch bars, locked cards, cross-division leftovers) | Constraint solver silently relaxes rules in edge weeks → same-heya bouts (illegal outside playoffs) | ⬜ scan bout records for same-heyaId pairs — **high-value probe to add** |
 | Rolling posting cadence | Days un-posted / double-posted across the 6-basho cycle | cadence counters exist; edge: senshuraku holds |
 | Yokozuna joi back-loading + kore_yori_sanyaku | Pairing order drifts (Y×Y not on D14-15); contender pairing never triggers | ⬜ yokozuna bout-day distribution |
@@ -60,7 +60,7 @@ Legend: ✅ measured today · 🆕 instrumented 2026-11-29 · ⬜ not yet measur
 ## E. Economy
 
 | System | Failure modes | Measure |
-|---|---|---|
+| --- | --- | --- |
 | Roster-scaled overhead + grant re-size | Chronic insolvency core (v8: ~6 same-name heyas every year incl. Isegahama at 34 roster — income-side bug?); new branches go broke fast | ✅ insolvency WARN names — **the recurring names ARE the finding** |
 | Era-keyed JSA compensation | Salary/prize drift vs world era | earnings med/p90 trend line |
 | Debt-settlement on succession | Handover masks insolvency → zombie heyas | closureReasons mix — mergers should stay > deaths |
@@ -72,14 +72,14 @@ Legend: ✅ measured today · 🆕 instrumented 2026-11-29 · ⬜ not yet measur
 ## E2. Youth academies (new section)
 
 | System | Failure modes | Measure |
-|---|---|---|
+| --- | --- | --- |
 | Academy staff hiring + budget + weekly dev (`7e6ca7b0`) | Prospect production over/under-flows the pool over 25y; academy grads bypass normal intake gates; staff churn dead-ends | ⬜ academy-graduates-per-year count; pool-source mix |
 | Foreign academy buildings (e.g. Mongolia) | Foreign academies mint rikishi outside the slot rules or the origin table | ⬜ foreign intake by source (academy vs pool) |
 
 ## F. Governance & succession
 
 | System | Failure modes | Measure |
-|---|---|---|
+| --- | --- | --- |
 | Kabu market (105-cap, jun/ichidai, sanyo advisory) | Kabu saturation → 100% blocks succession → oyakata shortage; sanyo seats never vacate | ✅ myosekiSaturation line; jun/ichidai mix |
 | Clan-quota elections + chairman | Board never turns over (v6: 12/25y ≈ biennial ✓); chairman archetype skews banzuke | ✅ election count; clan seat distribution |
 | Custody/azukari mergers | Custody orphans (fixed once via resolve-first); suspended heyas never resolve | ✅ custody count + orphans |
@@ -90,7 +90,7 @@ Legend: ✅ measured today · 🆕 instrumented 2026-11-29 · ⬜ not yet measur
 ## G. Bout physics (week-level, but drift matters)
 
 | System | Failure modes | Measure |
-|---|---|---|
+| --- | --- | --- |
 | Playing-hurt + morning-of decisions | Kyujo rate inflates; injured compete rate too high | injuredCount trend + kyujo events |
 | Venue dohyo conditions | One condition dominates (seed bug) | ⬜ condition distribution |
 | Home-region effect | Bonus applies to foreigners or stacks | spot-check home wins |
@@ -103,7 +103,7 @@ Legend: ✅ measured today · 🆕 instrumented 2026-11-29 · ⬜ not yet measur
 ## H. NPC AI & world agents
 
 | System | Failure modes | Measure |
-|---|---|---|
+| --- | --- | --- |
 | StrategicPlanner plans | One plan wins every heya (score degenerate); plans never complete | ⬜ plan-type distribution |
 | Withdrawal defiance | NPCs defy at wrong rate | 🆕 event histogram |
 | Degeiko cross-heya | Requests never granted | event histogram |
@@ -116,7 +116,7 @@ Legend: ✅ measured today · 🆕 instrumented 2026-11-29 · ⬜ not yet measur
 ## I. Officials & personnel
 
 | System | Failure modes | Measure |
-|---|---|---|
+| --- | --- | --- |
 | Shinpan-bu + gyoji hierarchy | Officials never retire/replenish → same cohort ages 25y | ⬜ official age/count drift |
 | Tsukebito system (`e20e1a21`, `fd4409dc`) | Attendant count desyncs sekitori count; tsukebito removal leaves ghosts; bulk-attendant cost scaling | ⬜ tsukebito/sekitori ratio |
 | JSA board 5→10 riji | Seat overflow / clan monopoly | ✅ chair clan seats |
@@ -124,7 +124,7 @@ Legend: ✅ measured today · 🆕 instrumented 2026-11-29 · ⬜ not yet measur
 ## J. Records, chronicle, HoF
 
 | System | Failure modes | Measure |
-|---|---|---|
+| --- | --- | --- |
 | Annual-wins board + champion pace | Record rows double-count or drop basho | spot-check year records |
 | HoF induction | Rate drifts vs eligibility (936 inductees v6 felt high) | ✅ inductee count vs retirees |
 | Chronicle topChampions | Identity capture at crown time (fixed twice — watch regressions) | unique winners + lineage |
@@ -135,7 +135,7 @@ Legend: ✅ measured today · 🆕 instrumented 2026-11-29 · ⬜ not yet measur
 ## K. Cross-cutting
 
 | Area | Failure modes | Measure |
-|---|---|---|
+| --- | --- | --- |
 | Determinism | Any new system with `Math.random`/`Date.now` breaks replays | double-run hash compare (determinism harness exists) |
 | Perf drift | Tick time inflation as world history grows (events.log unbounded?) | elapsed per year trend |
 | Save/load | New fields (pendingIntaiReason, eliteCeiling, jsaBoard…) missing from save schema | saveLoadIntegrity tests + a mid-run save/reload probe |
