@@ -297,3 +297,6 @@ export const PLEDGE_CHANCE = 0.15;
 
 // W AA14 — minimum running annual total for the champion's "on pace" press line.
 export const YEAR_WINS_PACE_MIN = 72;
+
+// W AA15 — rare YDC agenda item on crowd etiquette.
+export const YDC_ETIQUETTE_CHANCE = 0.08;

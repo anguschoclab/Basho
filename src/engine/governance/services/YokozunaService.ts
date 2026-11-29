@@ -7,12 +7,14 @@
 
 import { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
+import type { Id } from "@/engine/types/common";
 import type { BashoPerformance } from "@/engine/types/banzuke";
 import { createImpactBuilder, type ImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { StateImpact } from "@/engine/core/StateImpact";
 import { getRikishi } from "@/engine/core/queries";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { rngFromSeed, type SeededRNG } from "@/engine/core/rng";
+import { rngFromSeed, rngForWorld, type SeededRNG } from "@/engine/core/rng";
+import { YDC_ETIQUETTE_CHANCE } from "@/constants/engine/narrative";
 
 const YDC_CHAIRMAN_SURNAMES = [
   "Hanzawa",
@@ -38,6 +40,24 @@ const YDC_CHAIRMAN_GIVEN_NAMES = [
   "Yoshiaki",
   "Renji",
 ];
+
+/**
+ * W AA15 — the chairman's favorite: a seeded pick among active yokozuna,
+ * keyed off the same year-basho basis as the chairman name so the pairing
+ * is stable within a council session. Returns null with no active yokozuna.
+ */
+function getChairmanFavorite(world: WorldState): Id | null {
+  const active = [...world.activeRikishiIds]
+    .map((id) => getRikishi(world, id))
+    .filter((r): r is Rikishi => !!r && r.rank === "yokozuna");
+  if (active.length === 0) return null;
+  const rng = rngForWorld(
+    world,
+    "narrative",
+    `ydc_favorite_${world.year}-${world.currentBashoName ?? "hatsu"}`
+  );
+  return active[Math.floor(rng.next() * active.length)].id;
+}
 
 function getChairmanName(worldSeed: string): string {
   const rng = rngFromSeed(`ydc-chairman-${worldSeed}`, "narrative", "chairman");
@@ -182,7 +202,8 @@ function evaluateOneYokozuna(
   rikishi: Rikishi,
   world: WorldState,
   chairmanName: string,
-  builder: ImpactBuilder
+  builder: ImpactBuilder,
+  isChairmanFavorite = false
 ) {
   const wins = rikishi.currentBashoWins ?? 0;
   const losses = rikishi.currentBashoLosses ?? 0;
@@ -209,12 +230,34 @@ function evaluateOneYokozuna(
 
   // Build references array — specific items the YDC statement references
   const references: string[] = [];
+  // W AA15 — an early-collapse → winning-record turnaround: ≥2 losses in
+  // the first five days but still kachi-koshi shows comeback resolve.
+  const earlyLosses = (world.currentBasho?.matches ?? []).filter(
+    (m) => m.day <= 5 && m.result?.loserRikishiId === rikishi.id
+  ).length;
+  const comebackResolve = earlyLosses >= 2 && isKachiKoshi;
   if (isKachiKoshi && kihakuScore >= 75) references.push("Kihaku Isen");
+  if (comebackResolve) references.push("early losses");
   if (absentFinalDay) references.push("absence on final day");
   if (isMakeKoshi) references.push("make-koshi record");
   if (consecutiveMK >= 2) references.push("promotion pledge");
   if (kinboshiConceded > 0) {
     references.push(`${kinboshiConceded} kinboshi conceded to maegashira`);
+  }
+
+  // W AA15 — the resolve statement: pulling kachi-koshi out of an 0-2 or
+  // worse opening week is the kind of fight the council wants to name.
+  if (comebackResolve) {
+    emitYdcStatement(builder, ydcRng, rikishi, chairmanName, references, {
+      templatePath: "ydc_accountability.comeback_resolve",
+      category: "promotion",
+      status: "comeback_resolve",
+      incident: "YDC Comeback Resolve",
+      importance: "notable",
+      privateSentiment: "quiet respect",
+      extraData: { earlyLosses },
+      extraVars: { COUNT: String(earlyLosses) },
+    });
   }
 
   // Kinboshi criticism: conceding 2+ gold stars in a single basho is a
@@ -299,14 +342,17 @@ function evaluateOneYokozuna(
       }
     }
   } else if (isKachiKoshi && kihakuScore < 75 && kihakuScore >= 50) {
-    // Encouragement for adequate but not spectacular performance
+    // W AA15 — the chairman's favorite gets noticeably warmer language for
+    // the same record; a pundit dissents elsewhere in the council's notes.
     emitYdcStatement(builder, ydcRng, rikishi, chairmanName, references, {
-      templatePath: "ydc_accountability.encouragement",
+      templatePath: isChairmanFavorite
+        ? "ydc_accountability.biased_praise"
+        : "ydc_accountability.encouragement",
       category: "promotion",
-      status: "encouragement",
-      incident: "YDC Encouragement",
+      status: isChairmanFavorite ? "biased_praise" : "encouragement",
+      incident: isChairmanFavorite ? "YDC Biased Praise" : "YDC Encouragement",
       importance: "minor",
-      privateSentiment: "cautious optimism",
+      privateSentiment: isChairmanFavorite ? "favoritism" : "cautious optimism",
       extraData: { score: kihakuScore },
     });
   }
@@ -325,11 +371,81 @@ function evaluateActiveYokozuna(
   builder: ReturnType<typeof createImpactBuilder>
 ): void {
   const chairmanName = getChairmanName(`${world.year}-${world.currentBashoName ?? "hatsu"}`);
+  const favoriteId = getChairmanFavorite(world);
 
+  const kkYokozuna: Rikishi[] = [];
   for (const rikishiId of world.activeRikishiIds) {
     const rikishi = getRikishi(world, rikishiId);
     if (!rikishi || rikishi.rank !== "yokozuna") continue;
-    evaluateOneYokozuna(rikishi, world, chairmanName, builder);
+    evaluateOneYokozuna(
+      rikishi,
+      world,
+      chairmanName,
+      builder,
+      rikishi.id === favoriteId
+    );
+    if ((rikishi.currentBashoWins ?? 0) > (rikishi.currentBashoLosses ?? 0)) {
+      kkYokozuna.push(rikishi);
+    }
+  }
+
+  // W AA15 — aspiration: two (or more) kachi-koshi yokozuna at once is the
+  // era the council wants to see again — one shared agenda-level event.
+  if (kkYokozuna.length >= 2) {
+    const rng = rngForWorld(world, "narrative", "ydc_aspiration");
+    const line = BardEngine.resolve(rng, "ydc_accountability.aspiration", {
+      CHAIRMAN: chairmanName,
+      COUNT: String(kkYokozuna.length),
+    });
+    if (line.text) {
+      builder.logEvent(
+        "GOVERNANCE_RULING",
+        "promotion",
+        {
+          status: "aspiration",
+          incident: "YDC Aspiration",
+          statement: line.text,
+          chairmanName,
+          yokozunaIds: kkYokozuna.map((r) => r.id),
+        },
+        { importance: "notable" }
+      );
+    }
+  }
+
+  // W AA15 — chairman's-bias dissent: when the favorite drew biased praise,
+  // a pundit note flags the double standard for an equally-clean rival.
+  const favorite = favoriteId ? getRikishi(world, favoriteId) : undefined;
+  const favoriteDrewBias =
+    !!favorite &&
+    (favorite.currentBashoWins ?? 0) > (favorite.currentBashoLosses ?? 0) &&
+    (favorite.kihakuIsenScore ?? 50) >= 50;
+  if (favoriteDrewBias) {
+    for (const rival of kkYokozuna) {
+      if (rival.id === favoriteId) continue;
+      if ((rival.kihakuIsenScore ?? 50) < 50) continue;
+      const rng = rngForWorld(world, "narrative", `ydc_dissent_${rival.id}`);
+      const line = BardEngine.resolve(rng, "ydc_accountability.dissent", {
+        SHIKONA: rival.shikona,
+        FAVORITE: favorite?.shikona ?? "",
+        rikishiId: rival.id,
+      });
+      if (line.text) {
+        builder.logEvent(
+          "GOVERNANCE_RULING",
+          "discipline",
+          {
+            status: "dissent",
+            incident: "YDC Dissent",
+            statement: line.text,
+            shikona: rival.shikona,
+            rikishiId: rival.id,
+            privateSentiment: "raised eyebrows",
+          },
+          { rikishiId: rival.id, heyaId: rival.heyaId, importance: "minor" }
+        );
+      }
+    }
   }
 }
 
@@ -370,6 +486,29 @@ function processYDCCouncil(world: WorldState): StateImpact {
 
   // YDC Accountability: evaluate existing Yokozuna for warnings, encouragement, or retirement pressure
   evaluateActiveYokozuna(world, builder);
+
+  // W AA15 — rare council agenda item: crowd etiquette (the silence before
+  // the tachiai, cushion-throwing after upsets).
+  const etiquetteRng = rngForWorld(world, "narrative", "ydc_etiquette");
+  if (etiquetteRng.next() < YDC_ETIQUETTE_CHANCE) {
+    const chairmanName = getChairmanName(`${world.year}-${world.currentBashoName ?? "hatsu"}`);
+    const line = BardEngine.resolve(etiquetteRng, "ydc_accountability.fan_etiquette", {
+      CHAIRMAN: chairmanName,
+    });
+    if (line.text) {
+      builder.logEvent(
+        "GOVERNANCE_RULING",
+        "narrative",
+        {
+          status: "fan_etiquette",
+          incident: "YDC Fan Etiquette Agenda",
+          statement: line.text,
+          chairmanName,
+        },
+        { importance: "minor" }
+      );
+    }
+  }
 
   return builder.build();
 }

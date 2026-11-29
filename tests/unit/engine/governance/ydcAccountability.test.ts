@@ -290,10 +290,14 @@ describe("YokozunaService — YDC Accountability", () => {
     });
 
     const impact = YokozunaService.processYDCCouncil(world);
-    const encouragementEvent = impact.events?.find(
-      (e) => (e.data as any).status === "encouragement"
+    // A lone yokozuna is automatically the chairman's seeded favorite —
+    // the warm 50–74 band fires as biased_praise (AA15).
+    const warmEvent = impact.events?.find(
+      (e) =>
+        (e.data as any).status === "encouragement" ||
+        (e.data as any).status === "biased_praise"
     );
-    expect(encouragementEvent).toBeDefined();
+    expect(warmEvent).toBeDefined();
   });
 
   it("does NOT fire any accountability events for non-Yokozuna rikishi", () => {
@@ -514,5 +518,93 @@ describe("YokozunaService — YDC Accountability", () => {
     const impact = YokozunaService.processYDCCouncil(world);
     const event = impact.events?.find((e) => (e.data as any).status === "kinboshi_criticism");
     expect(event).toBeUndefined();
+  });
+});
+
+describe("W AA15 — YDC variants", () => {
+  const mkYoko = (id: string, wins: number, losses: number, kihaku = 50) =>
+    mockRikishi(id, {
+      rank: "yokozuna",
+      division: "makuuchi",
+      currentBashoWins: wins,
+      currentBashoLosses: losses,
+      kihakuIsenScore: kihaku,
+      heyaId: "heya-1",
+    });
+  const earlyLoss = (loserId: string, day: number) =>
+    ({ day, result: { loserRikishiId: loserId, isKinboshi: false } }) as never;
+
+  it("comeback_resolve fires for ≥2 early losses + kachi-koshi", () => {
+    const y = mkYoko("y1", 9, 6);
+    const world = makeMockWorld({
+      rikishi: new Map([["y1", y]]),
+      year: 2025,
+      currentBashoName: "hatsu",
+      currentBasho: { matches: [earlyLoss("y1", 2), earlyLoss("y1", 4)] } as never,
+    });
+    const impact = YokozunaService.processYDCCouncil(world);
+    const evt = impact.events?.find((e) => (e.data as any).status === "comeback_resolve");
+    expect(evt).toBeDefined();
+    expect((evt!.data as any).statement).toMatch(/early losses|resolve|turnaround/i);
+  });
+
+  it("comeback_resolve does NOT fire without the early-collapse pattern", () => {
+    const y = mkYoko("y1", 9, 6);
+    const world = makeMockWorld({
+      rikishi: new Map([["y1", y]]),
+      year: 2025,
+      currentBashoName: "hatsu",
+      currentBasho: { matches: [earlyLoss("y1", 12), earlyLoss("y1", 14)] } as never,
+    });
+    const impact = YokozunaService.processYDCCouncil(world);
+    expect(impact.events?.find((e) => (e.data as any).status === "comeback_resolve")).toBeUndefined();
+  });
+
+  it("aspiration fires once when ≥2 yokozuna finish kachi-koshi", () => {
+    const world = makeMockWorld({
+      rikishi: new Map([
+        ["y1", mkYoko("y1", 11, 4)],
+        ["y2", mkYoko("y2", 10, 5)],
+      ]),
+      year: 2025,
+      currentBashoName: "hatsu",
+      currentBasho: { matches: [] } as never,
+    });
+    const impact = YokozunaService.processYDCCouncil(world);
+    const evt = impact.events?.filter((e) => (e.data as any).status === "aspiration");
+    expect(evt).toHaveLength(1);
+    expect((evt![0].data as any).statement).toMatch(/yokozuna|senshuraku|norm/i);
+  });
+
+  it("aspiration stays silent with a lone kachi-koshi yokozuna", () => {
+    const world = makeMockWorld({
+      rikishi: new Map([
+        ["y1", mkYoko("y1", 11, 4)],
+        ["y2", mkYoko("y2", 6, 9)],
+      ]),
+      year: 2025,
+      currentBashoName: "hatsu",
+      currentBasho: { matches: [] } as never,
+    });
+    const impact = YokozunaService.processYDCCouncil(world);
+    expect(impact.events?.filter((e) => (e.data as any).status === "aspiration")).toHaveLength(0);
+  });
+
+  it("the chairman favorite draws biased_praise; a rival may draw dissent", () => {
+    const world = makeMockWorld({
+      rikishi: new Map([
+        ["y1", mkYoko("y1", 10, 5, 60)],
+        ["y2", mkYoko("y2", 9, 6, 55)],
+      ]),
+      year: 2025,
+      currentBashoName: "hatsu",
+      currentBasho: { matches: [] } as never,
+    });
+    const impact = YokozunaService.processYDCCouncil(world);
+    const statuses = new Set((impact.events ?? []).map((e) => (e.data as any).status));
+    expect(statuses.has("biased_praise") || statuses.has("encouragement")).toBe(true);
+    // At least one of the two drew the warmth/dissent pair consistently.
+    expect(statuses.has("biased_praise")).toBe(true);
+    expect(statuses.has("dissent")).toBe(true);
   });
 });
