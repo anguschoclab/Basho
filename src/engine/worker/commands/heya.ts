@@ -93,6 +93,7 @@ function retireRikishiCmd(rt: WorkerRuntime, cmd: Cmd<"RETIRE_RIKISHI">) {
 
 function setRikishiDietCmd(rt: WorkerRuntime, cmd: Cmd<"SET_RIKISHI_DIET">) {
   if (rt.world) {
+    if (!rikishiOwnedByPlayer(rt.world, cmd.rikishiId)) return;
     const impact = createImpactBuilder("setRikishiDiet")
       .updateRikishi(cmd.rikishiId, { diet: cmd.diet ?? undefined })
       .build();
@@ -103,6 +104,7 @@ function setRikishiDietCmd(rt: WorkerRuntime, cmd: Cmd<"SET_RIKISHI_DIET">) {
 
 function setRikishiEffortCmd(rt: WorkerRuntime, cmd: Cmd<"SET_RIKISHI_EFFORT">) {
   if (rt.world) {
+    if (!rikishiOwnedByPlayer(rt.world, cmd.rikishiId)) return;
     const impact = createImpactBuilder("setRikishiEffort")
       .updateRikishi(cmd.rikishiId, { effortLevel: cmd.effort })
       .build();

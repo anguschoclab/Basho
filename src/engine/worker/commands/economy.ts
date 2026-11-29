@@ -16,11 +16,50 @@ import { recruitSponsor } from "@/engine/economy/sponsorshipMutations";
 import { rngForWorld } from "@/engine/core/rng";
 import type { WorkerRuntime } from "@/engine/worker/runtime";
 import type { CommandHandlerMap } from "@/engine/worker/commands/types";
+import type { Id } from "@/engine/types/common";
+import type { WorldState } from "@/engine/types/world";
+
+/**
+ * V21-04 ownership gate — heya-keyed economy commands must not mutate a
+ * stable outside the player's. Same convention as heya.ts's
+ * rikishiOwnedByPlayer: fail-closed once a player heya exists (missing or
+ * foreign targets are rejected); unguarded when the world has no player
+ * heya at all (tooling/replay contexts have no ownership to check against).
+ */
+function playerOwnsHeya(world: WorldState, heyaId: Id | undefined): boolean {
+  const owner = world.playerHeyaId;
+  if (!owner) return true;
+  return !!heyaId && heyaId === owner;
+}
+
+/** Person-keyed variant — myoseki commands carry oyakata ids, not heya ids. */
+function playerOwnsPerson(world: WorldState, personId: Id | undefined): boolean {
+  const owner = world.playerHeyaId;
+  if (!owner) return true;
+  return !!personId && world.oyakata.get(personId)?.heyaId === owner;
+}
+
+/** Resolves the owning heya of a sponsor relationship, when one exists —
+ *  league/basho-targeted relationships are shared-system (no owner). */
+function sponsorRelOwnerHeya(
+  world: WorldState,
+  sponsorId: Id,
+  relationshipId: Id
+): Id | undefined {
+  const rel = world.sponsorPool?.sponsors
+    .get(sponsorId)
+    ?.relationships.find((r) => r.relId === relationshipId);
+  if (!rel) return undefined;
+  if (rel.targetType === "heya") return rel.targetId;
+  if (rel.targetType === "rikishi") return world.rikishi.get(rel.targetId)?.heyaId;
+  return undefined;
+}
 
 export function economyCommands(rt: WorkerRuntime): CommandHandlerMap {
   return {
     BUY_MYOSEKI: (cmd) => {
       if (rt.world) {
+        if (!playerOwnsHeya(rt.world, cmd.buyerHeyaId)) return;
         const impact = myoseki.buyMyoseki(rt.world, cmd.buyerId, cmd.buyerHeyaId, cmd.myosekiId);
         rt.world = resolveImpacts(rt.world, [impact]);
         rt.syncAndDigest();
@@ -28,6 +67,7 @@ export function economyCommands(rt: WorkerRuntime): CommandHandlerMap {
     },
     LEASE_MYOSEKI: (cmd) => {
       if (rt.world) {
+        if (!playerOwnsPerson(rt.world, cmd.buyerId)) return;
         const impact = myoseki.leaseMyoseki(rt.world, cmd.buyerId, cmd.myosekiId);
         rt.world = resolveImpacts(rt.world, [impact]);
         rt.syncAndDigest();
@@ -37,6 +77,7 @@ export function economyCommands(rt: WorkerRuntime): CommandHandlerMap {
       if (rt.world?.myosekiMarket) {
         const stock = rt.world.myosekiMarket.stocks[cmd.myosekiId];
         if (!stock || stock.holderId !== cmd.holderId || stock.status !== "held") return;
+        if (!playerOwnsPerson(rt.world, cmd.holderId)) return;
         const askingPrice = cmd.askingPrice ?? stock.askingPrice ?? MYOSEKI_BASE_ASKING_PRICE;
         const impact = myosekiTrading.listMyosekiForSale(
           rt.world,
@@ -52,6 +93,7 @@ export function economyCommands(rt: WorkerRuntime): CommandHandlerMap {
       if (rt.world?.myosekiMarket) {
         const stock = rt.world.myosekiMarket.stocks[cmd.myosekiId];
         if (!stock || stock.holderId !== cmd.holderId || stock.status !== "leased") return;
+        if (!playerOwnsPerson(rt.world, cmd.holderId)) return;
         const impact = myosekiTrading.returnLeasedMyoseki(
           rt.world,
           rt.world.myosekiMarket,
@@ -63,6 +105,10 @@ export function economyCommands(rt: WorkerRuntime): CommandHandlerMap {
     },
     RENEW_SPONSOR: (cmd) => {
       if (rt.world) {
+        // Gate on the relationship's owning heya — a shared-system
+        // (league/basho) relationship has no owner and stays unguarded.
+        const ownerHeya = sponsorRelOwnerHeya(rt.world, cmd.sponsorId, cmd.relationshipId);
+        if (ownerHeya !== undefined && !playerOwnsHeya(rt.world, ownerHeya)) return;
         const impact = sponsorService.renewSponsorContract(
           rt.world,
           cmd.relationshipId,
@@ -74,6 +120,7 @@ export function economyCommands(rt: WorkerRuntime): CommandHandlerMap {
     },
     RECRUIT_SPONSOR: (cmd) => {
       if (rt.world) {
+        if (!playerOwnsHeya(rt.world, cmd.heyaId)) return;
         const rng = rngForWorld(
           rt.world,
           "sponsors",
@@ -86,6 +133,7 @@ export function economyCommands(rt: WorkerRuntime): CommandHandlerMap {
     },
     REQUEST_BAILOUT: (cmd) => {
       if (rt.world) {
+        if (!playerOwnsHeya(rt.world, cmd.heyaId)) return;
         const impact = loans.issueBailoutLoanIfNeeded(rt.world, cmd.heyaId);
         rt.world = resolveImpacts(rt.world, [impact]);
         rt.syncAndDigest();
@@ -93,6 +141,7 @@ export function economyCommands(rt: WorkerRuntime): CommandHandlerMap {
     },
     PREPAY_LOAN: (cmd) => {
       if (rt.world) {
+        if (!playerOwnsHeya(rt.world, cmd.heyaId)) return;
         const impact = loans.prepayLoan(rt.world, cmd.heyaId, cmd.loanId);
         rt.world = resolveImpacts(rt.world, [impact]);
         rt.syncAndDigest();
@@ -100,6 +149,7 @@ export function economyCommands(rt: WorkerRuntime): CommandHandlerMap {
     },
     HIRE_STAFF: (cmd) => {
       if (rt.world) {
+        if (!playerOwnsHeya(rt.world, cmd.heyaId)) return;
         const impact = staffService.hireStaff(rt.world, cmd.heyaId, cmd.role);
         rt.world = resolveImpacts(rt.world, [impact]);
         rt.syncAndDigest();
@@ -107,6 +157,7 @@ export function economyCommands(rt: WorkerRuntime): CommandHandlerMap {
     },
     FIRE_STAFF: (cmd) => {
       if (rt.world) {
+        if (!playerOwnsHeya(rt.world, cmd.heyaId)) return;
         const impact = staffService.fireStaff(rt.world, cmd.heyaId, cmd.staffId);
         rt.world = resolveImpacts(rt.world, [impact]);
         rt.syncAndDigest();
@@ -114,6 +165,7 @@ export function economyCommands(rt: WorkerRuntime): CommandHandlerMap {
     },
     HIRE_STAFF_CANDIDATE: (cmd) => {
       if (rt.world) {
+        if (!playerOwnsHeya(rt.world, cmd.heyaId)) return;
         const impact = hireStaffCandidate(rt.world, cmd.heyaId, cmd.candidateId);
         rt.world = resolveImpacts(rt.world, [impact]);
         rt.syncAndDigest();

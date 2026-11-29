@@ -19,6 +19,20 @@ import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { updateHeyaInWorld } from "@/engine/core/queries";
 import type { WorkerRuntime } from "@/engine/worker/runtime";
 import type { CommandHandlerMap } from "@/engine/worker/commands/types";
+import type { Id } from "@/engine/types/common";
+import type { WorldState } from "@/engine/types/world";
+
+/**
+ * V21-04 ownership gate — heya-keyed governance commands must not mutate a
+ * stable outside the player's. Same convention as heya.ts's
+ * rikishiOwnedByPlayer: fail-closed once a player heya exists; unguarded
+ * when the world has no player heya at all.
+ */
+function playerOwnsHeya(world: WorldState, heyaId: Id | undefined): boolean {
+  const owner = world.playerHeyaId;
+  if (!owner) return true;
+  return !!heyaId && heyaId === owner;
+}
 
 export function governanceCommands(rt: WorkerRuntime): CommandHandlerMap {
   return {
@@ -56,6 +70,7 @@ export function governanceCommands(rt: WorkerRuntime): CommandHandlerMap {
     },
     APPLY_PRESS_CONFERENCE: (cmd) => {
       if (rt.world) {
+        if (!playerOwnsHeya(rt.world, cmd.heyaId)) return;
         const heya = rt.world.heyas.get(cmd.heyaId);
         if (!heya) return;
         const reputation = Math.max(
@@ -97,6 +112,7 @@ export function governanceCommands(rt: WorkerRuntime): CommandHandlerMap {
     },
     SPEND_POLITICAL_CAPITAL: (cmd) => {
       if (rt.world) {
+        if (!playerOwnsHeya(rt.world, cmd.heyaId)) return;
         const impact = spendPoliticalCapital(rt.world, cmd.heyaId, cmd.amount);
         rt.world = resolveImpacts(rt.world, [impact]);
         rt.syncAndDigest();
@@ -104,6 +120,7 @@ export function governanceCommands(rt: WorkerRuntime): CommandHandlerMap {
     },
     REQUEST_POLITICAL_FAVOR: (cmd) => {
       if (rt.world) {
+        if (!playerOwnsHeya(rt.world, cmd.heyaId)) return;
         const impact = PoliticalFavorsService.requestFavor(
           rt.world,
           cmd.heyaId,
@@ -115,6 +132,7 @@ export function governanceCommands(rt: WorkerRuntime): CommandHandlerMap {
     },
     PROPOSE_COUNCIL_MOTION: (cmd) => {
       if (rt.world) {
+        if (!playerOwnsHeya(rt.world, cmd.heyaId)) return;
         const impact = RikishiCouncilService.proposeCouncilMotion(
           rt.world,
           cmd.heyaId,
@@ -133,6 +151,7 @@ export function governanceCommands(rt: WorkerRuntime): CommandHandlerMap {
     },
     CHANGE_ICHIMON: (cmd) => {
       if (rt.world) {
+        if (!playerOwnsHeya(rt.world, cmd.heyaId)) return;
         const impact = changeHeyaIchimon(rt.world, cmd.heyaId, cmd.ichimon);
         rt.world = resolveImpacts(rt.world, [impact]);
         rt.syncAndDigest();
