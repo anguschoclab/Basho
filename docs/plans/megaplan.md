@@ -79,11 +79,20 @@ Minted maezumo + 8th-bout + unpaired-odd-man edge · kensho fame-envelope mechan
 
 - ~~**Avatar `nationality` backfill**~~ — **LANDED `b54358f7`**: oyakata inherit former-rikishi nationality; academy prospects derive from `region` (international ORIGINS names). Officials correctly remain Japan.
 - ~~**`OyakataName.heyaId` prop**~~ — **LANDED `8ec9336c`**: vestigial prop removed (no production callers).
-- **Mid-basho intai announcement timing** (W AA) — post-basho batch matches the digest framing; mid-meet intai adds churn for no gain.
-- **Chairman as systemic promotion-vote bias actor** (W AA15) — kept statement-level only (bounded, per committee spec).
-- **Heckles as gameplay mechanic** (W AA15) — rare `fan_etiquette` agenda flavor only.
-- **Stablemate playoff-legality change** (W AA7) — `resolvePlayoffs` already permits same-heya pairing (real JSA kettei-sen exception); only the relief line landed.
-- **`doubtedEntry` rikishi field** (W AA10) — [V-DISPROVED] `_preBashoAssessment.rikishiAssessments` already persists `withdrawalRecommended` through the basho; the press reads it directly.
+
+### Active deferred backlog (audited + re-prioritized 2026-11-29)
+
+| P   | Group        | Item                                        | Source  | Assessment & scope                                                                                                                                                                                              |
+| --- | ------------ | ------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P0  | Verification | **O8 — yokozuna-count zero**                | bc885   | Re-probe yokozuna population + promotion windows over 25yr; if the ōzeki→yokozuna pipeline stalls post-cohort-transition it's a real demographic bug (vacancy-relief needs a 13-win yusho). Measure before tuning.   |
+| P1  | Fidelity     | **Mid-basho intai announcements**           | W AA    | Real JSA announces retirement day-of during a basho; engine batches post-basho. Bounded change: emit the announcement event day-of, keep ceremony/resolution post-basho. Flavor win, no gameplay effect — optional. |
+| P2  | Depth        | **Chairman systemic promotion-vote weighting** | W AA15 | YDC chairman currently statement-level only. Real influence is informal-but-real; wiring persona-weighted committee votes adds politics depth. Touches `banzukeCommittee` — bounded, keep merit clamps tight.      |
+| P2  | Depth        | **Heckles as gameplay mechanic**            | W AA15  | Rare `fan_etiquette` agenda flavor only. Real ōzumō crowds are respectful — heckling is near-nonexistent; a mechanic would be over-fidelity. **Recommend: stays skipped** (close out).                              |
+
+### Verified non-items (closed — nothing to build)
+
+- **Stablemate playoff-legality** (W AA7) — `resolvePlayoffs` already permits same-heya pairing, matching the real JSA kettei-sen exception. The relief line landed; no rule change exists to make.
+- **`doubtedEntry` rikishi field** (W AA10) — V-DISPROVED: `_preBashoAssessment.rikishiAssessments` already persists `withdrawalRecommended` through the basho; the press reads it directly.
 
 ---
 
