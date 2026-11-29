@@ -53,11 +53,15 @@ for (let y = 0; y < YEARS; y++) {
   let juryo = 0;
   let lower = 0;
   let ageSum = 0;
+  let kyujo = 0;
+  let ill = 0;
   for (const id of world.activeRikishiIds) {
     const r = world.rikishi.get(id);
     if (!r) continue;
     active++;
     ageSum += world.year - r.birthYear;
+    if (r.isKyujo) kyujo++;
+    if (r.seriousIllness) ill++;
     if (r.division === "makuuchi") makuuchi++;
     else if (r.division === "juryo") juryo++;
     else lower++;
@@ -95,7 +99,7 @@ for (let y = 0; y < YEARS; y++) {
 
   const line =
     `yr ${world.year}: active=${active} maku=${makuuchi} juryo=${juryo} lower=${lower} ` +
-    `meanAge=${active ? (ageSum / active).toFixed(1) : "-"} | ` +
+    `meanAge=${active ? (ageSum / active).toFixed(1) : "-"} kyujo=${kyujo} ill=${ill} | ` +
     `dropouts=${dropouts} deaths=${deaths} otherRet=${other}`;
   appendFileSync(OUT, line + "\n");
   console.log(line);

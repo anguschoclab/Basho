@@ -69,7 +69,7 @@ export function checkRetirement(
   // Youth dropout — must run before the under-28 block: real sumo loses a
   // large share of un-salaried recruits inside their first few years, and
   // the blanket MIN_AGE gate was suppressing that churn entirely.
-  const dropoutReason = checkYouthDropout(rikishi, age, rng);
+  const dropoutReason = checkYouthDropout(rikishi, age, currentYear, rng);
   if (dropoutReason) return dropoutReason;
 
   // Lower-division stall attrition — runs ahead of the MIN_AGE gate: a
@@ -223,9 +223,22 @@ function meanCombatStats(stats: Rikishi["stats"] | undefined): number {
 function checkYouthDropout(
   rikishi: Rikishi,
   age: number,
+  currentYear: number,
   rng: { bool(p: number): boolean }
 ): string | null {
-  if (age < DROPOUT_MIN_AGE || age > DROPOUT_MAX_AGE) return null;
+  // Eligibility window: the 16–20 youth band, OR any struggling un-salaried
+  // rikishi still inside his first two years of career regardless of age —
+  // a 22-year-old sophomore recruit quits for the same reasons. Without the
+  // debut-window clause the initial youth cohort drains once and the churn
+  // channel dies (probe-attrition: 0 dropouts/yr after the first ~6 sim-years).
+  const inAgeWindow = age >= DROPOUT_MIN_AGE && age <= DROPOUT_MAX_AGE;
+  const debutAge =
+    rikishi.debutYear !== undefined && rikishi.debutYear <= currentYear
+      ? currentYear - rikishi.debutYear
+      : undefined;
+  const inDebutWindow =
+    debutAge !== undefined && debutAge <= 2 && age <= DROPOUT_MAX_AGE + 4;
+  if (!inAgeWindow && !inDebutWindow) return null;
   if (!DROPOUT_DIVISIONS.has(rikishi.division)) return null;
 
   const last = rikishi.careerHistory?.at(-1);

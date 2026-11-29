@@ -31,17 +31,25 @@ export const DROPOUT_GOOD_FACTOR = 0.55;
 export const DROPOUT_ELITE_FACTOR = 0.3;
 
 // ── Serious illness ────────────────────────────────────────────────────────
-/** Weekly onset probability per rikishi (age-scaled) — ~0.4 diagnoses per
- *  world-year across a ~700-man roster, matching the real-world rarity. */
-export const ILLNESS_ONSET_WEEKLY_P = 1e-5;
+/**
+ * Weekly onset probability per rikishi (age-scaled). Tuned to the real-world
+ * rate: documented active-rikishi deaths in modern ōzumō run ~1 per 5–7
+ * years across ~650-700 actives — Shobushi (2020, COVID, 28), Wakatozakura
+ * (Apr 2025, illness), Kaizen (Nov 2026, stomach cancer, 33; died
+ * banzuke-gai while still under contract, matching our illness→kyūjō→
+ * banzuke-gai flow), Saito (2007), Ryūkōzan (1990). At 3e-5 the pipeline
+ * lands ≈1 death per ~5 world-years: onset ~1.5/yr, ~12% reach terminal,
+ * fatal roll thereafter. (1e-5 gave ~1/25yr — unobservable.)
+ */
+export const ILLNESS_ONSET_WEEKLY_P = 3e-5;
 /** Onset multiplier growth per year of age over the flat baseline. */
 export const ILLNESS_ONSET_AGE_STEP = 0.08;
 /** Age below which no age-scaling applies (youngest = base rate). */
 export const ILLNESS_ONSET_AGE_BASELINE = 20;
 /** Weekly recovery probability while ill (non-terminal). */
-export const ILLNESS_RECOVER_WEEKLY_P = 0.08;
+export const ILLNESS_RECOVER_WEEKLY_P = 0.1;
 /** Weeks of illness before the condition turns terminal. */
-export const ILLNESS_WEEKS_TO_TERMINAL = 26;
+export const ILLNESS_WEEKS_TO_TERMINAL = 24;
 /** Weekly death probability once terminal. */
 export const ILLNESS_FATAL_WEEKLY_P = 0.12;
 /** Weekly worsening probability (accelerates the terminal clock). */
