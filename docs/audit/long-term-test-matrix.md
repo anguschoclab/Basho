@@ -169,19 +169,23 @@ Legend: ✅ measured today · 🆕 instrumented 2026-11-29 · ⬜ not yet measur
 
 ## Priority instrumentation gaps (ranked)
 
-1. **Retirement-reason + event-family histograms** — 🆕 landed; the single
-   highest-information-density addition: every new mechanic announces its
-   firing rate here (incl. all 31 event-chain families — 0 over 25y = dead).
-2. **Same-heya bout scan** — hard-rule violation detector: scan bout records
-   for shared heyaId (legal only in playoffs). ⬜ TODO next pass.
-3. **Retiree-field integrity after year-end summarization** — the archival
-   pass is the highest-risk system in the whole list: verify a summarized
-   retiree still carries `careerPeakDivision`, `retirementReason`,
-   `careerHistory`, records, `potential.eliteCeiling`. ⬜ TODO — the new
-   reason histogram going silent mid-run is the tripwire.
-4. **Bye count + yokozuna bout-day distribution + crossover frequency** —
-   torikumi integrity trio. ⬜ TODO.
-5. **Academy-graduate rate / foreign-academy slot bypass** — academy intake
-   outside the slot rules would leak under the F-occ line. ⬜ TODO.
-6. **Duplicate-ID scan / events.log size / tsukebito-sekitori ratio /
-   plan-type distribution / objectives rate** — secondary. ⬜ TODO.
+1. **Retirement-reason + event-family histograms** — 🆕 landed; every new
+   mechanic announces its firing rate here (31 event-chain families —
+   0 over 25y = dead).
+2. **Same-heya bout scan** — 🆕 landed: per-year scan of `world.basho.matches`
+   for shared heyaId (legal only in playoffs); also counts cross-division
+   callups + 8th-bout odd-card handling.
+3. **Succession transitions** — 🆕 landed: `heya.oyakataId` diffed per year;
+   audit prints heir/trustee split + outgoing-age distribution (65-rule
+   enforcement: must cluster AT 65, zero over).
+4. **Retiree-field integrity after year-end summarization** — verify a
+   summarized retiree still carries `careerPeakDivision`, `retirementReason`,
+   `careerHistory`, `potential.eliteCeiling`. ⬜ TODO — tripwire: the reason
+   histogram going silent mid-run.
+5. **Officials age drift + events.log size + activeRikishiIds↔map delta** —
+   🆕 landed (gyoji/shimpan 65-rule, memory growth, zombie-ID drift).
+6. **Bye count + yokozuna bout-day distribution + crossover frequency** —
+   ⬜ TODO (callup count landed; per-day ordering not sampled).
+7. **Academy-graduate rate / foreign-academy slot bypass** — ⬜ TODO.
+8. **Tsukebito-sekitori ratio / plan-type distribution / objectives rate /
+   bond accumulation (narrative-only today)** — secondary. ⬜ TODO.

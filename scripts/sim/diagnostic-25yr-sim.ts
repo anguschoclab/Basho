@@ -973,6 +973,16 @@ let cumYokozunaVacantBasho = 0;
  *  exploding families are the long-tail findings. */
 const cumEventTypes = new Map<string, number>();
 const cumRetireReasons = new Map<string, number>();
+/** Succession tracking (matrix F2): heya.oyakataId diffed per year. Outgoing
+ *  age must cluster at 65 (forced JSA retirement) with a jun-toshiyori tail;
+ *  trustee fallbacks flag the no-heir zombie path. */
+const prevMasters = new Map<string, string>();
+for (const [hid, h] of world.heyas) if (h.oyakataId) prevMasters.set(hid, h.oyakataId);
+const successions: { year: number; heyaName: string; outAge: number; kind: string }[] = [];
+/** Torikumi integrity (matrix D): same-heya pairings are barred outside
+ *  playoffs — a nonzero count = hard-rule violation. Callups + 8th-bout
+ *  counts sample odd-card handling. Officials drift + events.log growth. */
+let sameHeyaBouts = 0, crossCallups = 0, eighthBouts = 0, maxOfficialsAge = 0;
 
 for (let yr = 0; yr < YEARS; yr++) {
   const yearErrors: string[] = [];
@@ -1008,6 +1018,39 @@ for (let yr = 0; yr < YEARS; yr++) {
         cumRetireReasons.set(reason, (cumRetireReasons.get(reason) ?? 0) + 1);
       }
     }
+    // Succession diff — master changes on surviving heyas.
+    for (const [hid, h] of currentWorld.heyas) {
+      const prev = prevMasters.get(hid);
+      if (h.oyakataId && prev && h.oyakataId !== prev) {
+        const out = currentWorld.oyakata?.get(prev);
+        successions.push({
+          year,
+          heyaName: h.name,
+          outAge: out?.age ?? -1,
+          kind: h.oyakataId.includes("trustee") ? "trustee" : "heir",
+        });
+      }
+      if (h.oyakataId) prevMasters.set(hid, h.oyakataId);
+    }
+    // Torikumi integrity + officials drift + events.log size.
+    const matches = currentWorld.basho?.matches ?? [];
+    const heyaOf = (id: string) =>
+      currentWorld.rikishi.get(id)?.heyaId ?? currentWorld.historicalRikishi?.get(id)?.heyaId;
+    for (const m of matches) {
+      if (m.crossDivisionCallupId) crossCallups++;
+      if (m.eighthBoutForRikishiId) eighthBouts++;
+      const eh = heyaOf(m.eastRikishiId);
+      if (eh && eh === heyaOf(m.westRikishiId)) sameHeyaBouts++;
+    }
+    for (const g of [...(currentWorld.gyojiPool ?? []), ...(currentWorld.shimpanPool ?? [])]) {
+      const a = year - (g.birthYear ?? year - 50);
+      if (a > maxOfficialsAge) maxOfficialsAge = a;
+    }
+    // ID integrity — activeRikishiIds must agree with the map's non-retired
+    // set; a growing delta = orphan/zombie drift (matrix K).
+    const mapActives = [...currentWorld.rikishi.values()].filter((r) => !r.isRetired).length;
+    const idDelta = Math.abs((currentWorld.activeRikishiIds?.size ?? mapActives) - mapActives);
+    if (idDelta > 0) yearErrors.push(`ID-drift: activeRikishiIds vs map actives differ by ${idDelta}`);
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
     yearErrors.push(`CRASH: ${msg}`);
@@ -1228,6 +1271,31 @@ if (metrics) {
   for (const [r, n] of [...cumRetireReasons.entries()].sort((a, b) => b[1] - a[1])) {
     console.log(`  ${r.padEnd(38)}: ${n}`);
   }
+
+  // ── Succession audit (matrix F2) + torikumi integrity (matrix D) ─────
+  const heirN = successions.filter((s) => s.kind === "heir").length;
+  const trusteeN = successions.length - heirN;
+  const outAges = successions.map((s) => s.outAge).filter((a) => a > 0).sort((a, b) => a - b);
+  const over65 = outAges.filter((a) => a > 65);
+  console.log("\nSuccession audit (ownership changes on surviving heyas):");
+  console.log(
+    `  Transitions: ${successions.length} across ${new Set(successions.map((s) => s.heyaName)).size} heyas | ` +
+      `heir=${heirN} trustee=${trusteeN}` +
+      (outAges.length
+        ? ` | outgoing age: min=${outAges[0]} med=${outAges[Math.floor(outAges.length / 2)]} max=${outAges[outAges.length - 1]}` +
+          ` | over-65 exits: ${over65.length}${over65.length ? "  <-- 65-rule LEAK" : ""}`
+        : "")
+  );
+  console.log(`  Trustees: ${successions.filter((s) => s.kind === "trustee").map((s) => `${s.heyaName}@${s.year}`).join(", ") || "none"}`);
+  console.log("\nTorikumi & personnel integrity:");
+  console.log(
+    `  Same-heya pairings (sampled basho): ${sameHeyaBouts}${sameHeyaBouts ? "  <-- HARD-RULE VIOLATION" : " (clean)"} | ` +
+      `cross-division callups: ${crossCallups} | 8th-bout (odd card): ${eighthBouts}`
+  );
+  console.log(
+    `  Max officials age seen: ${maxOfficialsAge} (gyoji/shimpan retire at 65 too) | ` +
+      `events.log size at end: ${currentWorld.events?.log?.length ?? 0}`
+  );
 
   console.log("\nBeya Dominance (Top 5 Stables):");
   metrics.beyaDominance.forEach((b, i) => {
