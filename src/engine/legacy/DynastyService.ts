@@ -139,6 +139,77 @@ function expireSanyoAdvisors(world: WorldState, builder: ImpactBuilder): void {
   }
 }
 
+/** WS5 — canon §16.1 non-age triggers apply to every heya, including the
+ * player's: repeated insolvency, major scandals, or chronic
+ * underperformance force a board-mandated succession. The player keeps
+ * playing as the successor (dynasty frame); warnings surface via
+ * projectManagerCareer's successionRisk fractions.
+ * Returns true when the caller should move on to the next heya. */
+function checkBoardMandatedSuccession(
+  world: WorldState,
+  heya: Heya,
+  oyakata: Oyakata,
+  builder: ImpactBuilder,
+  successionBase: () => WorldState
+): boolean {
+  const tenure = oyakata.tenure;
+  // Insolvency only forces the master out while the stable is still
+  // drowning — a heya that took bailouts then recovered (sekitori income,
+  // koenkai growth) has already answered the board's confidence question.
+  const stillInsolvent = (heya.funds ?? 0) < LOAN_ISSUANCE_THRESHOLD;
+  const insolvencyDriven =
+    (tenure?.insolvencyEvents ?? 0) >= SUCCESSION_INSOLVENCY_EVENTS && stillInsolvent;
+  const reason = insolvencyDriven
+    ? "repeated insolvency — the board lost confidence"
+    : (tenure?.majorScandals ?? 0) >= SUCCESSION_MAJOR_SCANDALS
+      ? "accumulated major scandals"
+      : (heya.consecutiveUnderperformanceBasho ?? 0) >= SUCCESSION_UNDERPERFORMANCE_BASHO
+        ? "chronic underperformance"
+        : undefined;
+
+  if (!reason) return false;
+  if (endIronmanCareer(world, builder, heya, oyakata, reason)) return true;
+  const base = successionBase();
+  const eligible = findEligibleSuccessors(base, heya.id);
+  builder.logEvent(
+    "GOVERNANCE_RULING",
+    "discipline",
+    {
+      incident: "forced_succession",
+      status: "warning",
+      reason: `${oyakata.name} is forced to step down: ${reason}.`,
+      heyaId: heya.id,
+    },
+    { heyaId: heya.id, importance: "major" }
+  );
+  // Same viability filter as the age path: a summary-only successor
+  // makes triggerSuccession a silent no-op — pick the first FULL
+  // candidate, else fall through to the generic trustee.
+  const viable = eligible.find((sid) => {
+    const entry = getRikishi(base, sid) ?? base.historicalRikishi?.get(sid);
+    return entry && !isSummary(entry);
+  });
+  let transferred = false;
+  if (viable) {
+    builder.merge(triggerSuccession(base, heya.id, viable));
+    transferred = true;
+  } else if (!closeIfHeirlessAndDying(base, heya, builder)) {
+    const dummyId = `oyakata_trustee_${heya.id}_${world.year}`;
+    builder.merge(triggerSuccessionWithGeneric(base, heya.id, dummyId));
+    transferred = true;
+  }
+  // A stable handed over for insolvency gets its terminal debt settled
+  // as a condition of the transfer — the incoming regime's backers
+  // (or JSA receivership for a trustee) absorb the write-down. Without
+  // it `stillInsolvent` stays true, the new master re-ticks the same
+  // trigger, and the stable churns successions while its roster drains
+  // to the fold line (10-yr probe: 13 succession_no_heir closures).
+  if (transferred && insolvencyDriven) {
+    builder.updateHeya(heya.id, { funds: LOAN_ISSUANCE_THRESHOLD });
+  }
+  return false;
+}
+
 function tickSuccessionCheck(world: WorldState): StateImpact {
   const builder = createImpactBuilder("tickSuccessionCheck");
 
@@ -222,67 +293,9 @@ function tickSuccessionCheck(world: WorldState): StateImpact {
       continue;
     }
 
-    // WS5 — canon §16.1 non-age triggers apply to every heya, including the
-    // player's: repeated insolvency, major scandals, or chronic
-    // underperformance force a board-mandated succession. The player keeps
-    // playing as the successor (dynasty frame); warnings surface via
-    // projectManagerCareer's successionRisk fractions.
     if (!oyakata.retirementYear) {
-      const tenure = oyakata.tenure;
-      // Insolvency only forces the master out while the stable is still
-      // drowning — a heya that took bailouts then recovered (sekitori income,
-      // koenkai growth) has already answered the board's confidence question.
-      const stillInsolvent = (heya.funds ?? 0) < LOAN_ISSUANCE_THRESHOLD;
-      const insolvencyDriven =
-        (tenure?.insolvencyEvents ?? 0) >= SUCCESSION_INSOLVENCY_EVENTS && stillInsolvent;
-      const reason = insolvencyDriven
-        ? "repeated insolvency — the board lost confidence"
-        : (tenure?.majorScandals ?? 0) >= SUCCESSION_MAJOR_SCANDALS
-          ? "accumulated major scandals"
-          : (heya.consecutiveUnderperformanceBasho ?? 0) >= SUCCESSION_UNDERPERFORMANCE_BASHO
-            ? "chronic underperformance"
-            : undefined;
-
-      if (reason) {
-        if (endIronmanCareer(world, builder, heya, oyakata, reason)) continue;
-        const base = successionBase();
-        const eligible = findEligibleSuccessors(base, heya.id);
-        builder.logEvent(
-          "GOVERNANCE_RULING",
-          "discipline",
-          {
-            incident: "forced_succession",
-            status: "warning",
-            reason: `${oyakata.name} is forced to step down: ${reason}.`,
-            heyaId: heya.id,
-          },
-          { heyaId: heya.id, importance: "major" }
-        );
-        // Same viability filter as the age path: a summary-only successor
-        // makes triggerSuccession a silent no-op — pick the first FULL
-        // candidate, else fall through to the generic trustee.
-        const viable = eligible.find((sid) => {
-          const entry = getRikishi(base, sid) ?? base.historicalRikishi?.get(sid);
-          return entry && !isSummary(entry);
-        });
-        let transferred = false;
-        if (viable) {
-          builder.merge(triggerSuccession(base, heya.id, viable));
-          transferred = true;
-        } else if (!closeIfHeirlessAndDying(base, heya, builder)) {
-          const dummyId = `oyakata_trustee_${heya.id}_${world.year}`;
-          builder.merge(triggerSuccessionWithGeneric(base, heya.id, dummyId));
-          transferred = true;
-        }
-        // A stable handed over for insolvency gets its terminal debt settled
-        // as a condition of the transfer — the incoming regime's backers
-        // (or JSA receivership for a trustee) absorb the write-down. Without
-        // it `stillInsolvent` stays true, the new master re-ticks the same
-        // trigger, and the stable churns successions while its roster drains
-        // to the fold line (10-yr probe: 13 succession_no_heir closures).
-        if (transferred && insolvencyDriven) {
-          builder.updateHeya(heya.id, { funds: LOAN_ISSUANCE_THRESHOLD });
-        }
+      if (checkBoardMandatedSuccession(world, heya, oyakata, builder, successionBase)) {
+        continue;
       }
     }
   }

@@ -49,6 +49,72 @@ import { getHeyaRosterTarget } from "@/engine/generation/RecruitmentController";
  * @returns true when a merger was queued (caller skips the heya's
  *   remaining review steps — further evaluations would run on stale state).
  */
+/** Loans/benefactors escalation for a distressed heya (Constitution §4.4). */
+function escalateDistressRescue(
+  world: WorldState,
+  heya: Heya,
+  benefactorsByIchimon: Map<string, Heya[]>,
+  builder: ImpactBuilder
+): void {
+  if (heya.funds < LOAN_ISSUANCE_THRESHOLD) {
+    builder.merge(issueBailoutLoanIfNeeded(world, heya.id));
+  }
+
+  // v1.7 Faction Solidarity (Traditional Bailouts) — ichimon support
+  // crosses the player/NPC line; a struggling player stable draws on
+  // clan solidarity exactly like an NPC's.
+  if (heya.ichimon) {
+    // Find a wealthy faction-mate to provide a gift
+    const potentialBenefactors = benefactorsByIchimon.get(heya.ichimon) || [];
+    const benefactor = potentialBenefactors.find((h) => h.id !== heya.id);
+
+    // The clan only pours money into a stable the gift can actually save.
+    // Read the queued equity — a bailout loan merged above may already have
+    // lifted it to solvency (gift unnecessary), and a stable too deep for
+    // the gift to reach >= 0 is a lost cause the clan writes off (the
+    // terminal-debt merger below does its job). Without the solvency bar
+    // the gift perpetually floated debt-floored stables just above
+    // MERGER_THRESHOLD — the 25-yr diagnostic's zombie stables.
+    const queuedFundsForGate =
+      builder.build().entities?.heyaUpdates?.get(heya.id)?.funds ?? heya.funds;
+    const giftRestoresSolvency =
+      queuedFundsForGate < 0 && queuedFundsForGate + FACTION_BAILOUT_AMOUNT >= 0;
+
+    if (benefactor && giftRestoresSolvency) {
+      const giftAmount = FACTION_BAILOUT_AMOUNT;
+      // Charge the benefactor per gift drawn. Read the queued funds — the
+      // same pattern as the heya-side credit below — so each debit composes
+      // with earlier writes in this builder (N insolvent same-ichimon heyas
+      // each cost one gift, and a merger credit landing earlier in the
+      // review isn't clobbered) instead of recomputing off the stale
+      // pre-impact base.
+      const queuedBenefactorFunds =
+        builder.build().entities?.heyaUpdates?.get(benefactor.id)?.funds ?? benefactor.funds;
+      builder.updateHeya(benefactor.id, { funds: queuedBenefactorFunds - giftAmount });
+      // Compose with any earlier funds write in this builder (e.g. the
+      // bailout loan merged above) — read the queued value, not the stale
+      // pre-impact base, so the loan principal isn't destroyed.
+      const queuedFunds =
+        builder.build().entities?.heyaUpdates?.get(heya.id)?.funds ?? heya.funds;
+      builder.updateHeya(heya.id, { funds: queuedFunds + giftAmount });
+
+      builder.logEvent(
+        "GOVERNANCE_RULING",
+        "narrative",
+        {
+          incident: "ichimon_bailout",
+          heyaname: heya.name,
+          heya: heya.name,
+          rival: benefactor.name,
+          money: giftAmount,
+          heyaId: benefactor.id,
+        },
+        { heyaId: heya.id, importance: "major" }
+      );
+    }
+  }
+}
+
 function reviewFinancialInsolvency(
   world: WorldState,
   heya: Heya,
@@ -94,64 +160,7 @@ function reviewFinancialInsolvency(
   );
 
   if (distressed) {
-    // === Loans/benefactors escalation (Constitution §4.4) ===
-    if (heya.funds < LOAN_ISSUANCE_THRESHOLD) {
-      builder.merge(issueBailoutLoanIfNeeded(world, heya.id));
-    }
-
-    // v1.7 Faction Solidarity (Traditional Bailouts) — ichimon support
-    // crosses the player/NPC line; a struggling player stable draws on
-    // clan solidarity exactly like an NPC's.
-    if (heya.ichimon) {
-      // Find a wealthy faction-mate to provide a gift
-      const potentialBenefactors = benefactorsByIchimon.get(heya.ichimon) || [];
-      const benefactor = potentialBenefactors.find((h) => h.id !== heya.id);
-
-      // The clan only pours money into a stable the gift can actually save.
-      // Read the queued equity — a bailout loan merged above may already have
-      // lifted it to solvency (gift unnecessary), and a stable too deep for
-      // the gift to reach >= 0 is a lost cause the clan writes off (the
-      // terminal-debt merger below does its job). Without the solvency bar
-      // the gift perpetually floated debt-floored stables just above
-      // MERGER_THRESHOLD — the 25-yr diagnostic's zombie stables.
-      const queuedFundsForGate =
-        builder.build().entities?.heyaUpdates?.get(heya.id)?.funds ?? heya.funds;
-      const giftRestoresSolvency =
-        queuedFundsForGate < 0 && queuedFundsForGate + FACTION_BAILOUT_AMOUNT >= 0;
-
-      if (benefactor && giftRestoresSolvency) {
-        const giftAmount = FACTION_BAILOUT_AMOUNT;
-        // Charge the benefactor per gift drawn. Read the queued funds — the
-        // same pattern as the heya-side credit below — so each debit composes
-        // with earlier writes in this builder (N insolvent same-ichimon heyas
-        // each cost one gift, and a merger credit landing earlier in the
-        // review isn't clobbered) instead of recomputing off the stale
-        // pre-impact base.
-        const queuedBenefactorFunds =
-          builder.build().entities?.heyaUpdates?.get(benefactor.id)?.funds ?? benefactor.funds;
-        builder.updateHeya(benefactor.id, { funds: queuedBenefactorFunds - giftAmount });
-        // Compose with any earlier funds write in this builder (e.g. the
-        // bailout loan merged above) — read the queued value, not the stale
-        // pre-impact base, so the loan principal isn't destroyed.
-        const queuedFunds =
-          builder.build().entities?.heyaUpdates?.get(heya.id)?.funds ?? heya.funds;
-        builder.updateHeya(heya.id, { funds: queuedFunds + giftAmount });
-
-        builder.logEvent(
-          "GOVERNANCE_RULING",
-          "narrative",
-          {
-            incident: "ichimon_bailout",
-            heyaname: heya.name,
-            heya: heya.name,
-            rival: benefactor.name,
-            money: giftAmount,
-            heyaId: benefactor.id,
-          },
-          { heyaId: heya.id, importance: "major" }
-        );
-      }
-    }
+    escalateDistressRescue(world, heya, benefactorsByIchimon, builder);
   }
 
   // === Insolvency-triggered merger for NPC stables with no working rescue ===

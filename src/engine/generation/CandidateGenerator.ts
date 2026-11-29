@@ -162,27 +162,15 @@ function applyPaFloor(
   if (devSpeedMult !== undefined) paPkg.developmentSpeed *= devSpeedMult;
 }
 
-export function generateCandidate(args: {
-  id: string;
-  rng: SeededRNG;
-  currentYear: number;
-  poolType: TalentPoolType;
-  world?: WorldState;
-  heyaId?: string;
-}): TalentCandidate {
-  const { id, rng, currentYear, poolType, world, heyaId } = args;
-
-  // Heya style influence (5.3): bias archetype based on heya training philosophy
-  const heya = heyaId && world ? world.heyas.get(heyaId) : undefined;
-  const archetype = heya?.trainingPhilosophy
-    ? rollArchetypeWithBias(rng, heya.trainingPhilosophy)
-    : rollArchetype(rng);
-  const profile = buildCombatProfile(archetype);
-
-  // Candidates are always future jonokuchi recruits — roll PA + dev profile so
-  // scouting can reveal their trajectory before signing.
-  const developmentProfile = rollDevelopmentProfile(rng);
-
+/** PA pipeline — prodigy roll, ceiling-tier PA package, genetic lineage.
+ * rng draw order (prodigy → ceiling → PA → lineage) is the determinism
+ * contract; the extraction must not reorder it. */
+function rollPotentialTrack(
+  rng: SeededRNG,
+  developmentProfile: DevelopmentProfile,
+  profile: ReturnType<typeof buildCombatProfile>,
+  world?: WorldState
+) {
   // Phase 5: Emergent Prodigy (1.5% chance)
   const isEmergentProdigy = rng.next() < EMERGENT_PRODIGY_CHANCE;
   const devProfileForRoll = isEmergentProdigy ? "prodigy" : developmentProfile;
@@ -215,7 +203,20 @@ export function generateCandidate(args: {
     paPkg.stats = LegacyService.applyLegacyTrait(paPkg.stats, legacyTrait);
   }
 
-  const { origin, name, personId, nationality } = rollOriginIdentity(poolType, rng, id);
+  return { isEmergentProdigy, devProfileForRoll, paPkg, legacyTrait };
+}
+
+/** Amateur-star tag, school origin, tsukedashi credential, and the pipeline
+ * PA floors (foreign survivors + credential holders). rng order preserved:
+ * star tag → school → credential. */
+function rollCredentialsAndFloors(args: {
+  rng: SeededRNG;
+  poolType: TalentPoolType;
+  isEmergentProdigy: boolean;
+  paPkg: ReturnType<typeof rollPotential>;
+  currentYear: number;
+}) {
+  const { rng, poolType, isEmergentProdigy, paPkg, currentYear } = args;
 
   // Amateur-star roll — drawn only for non-prodigies, preserving the single
   // conditional draw the previous inline roll consumed. `rng.next() < CHANCE`
@@ -239,6 +240,42 @@ export function generateCandidate(args: {
     paPkg.developmentSpeed = Math.max(paPkg.developmentSpeed, TSUKEDASHI_DEVSPEED_MIN);
     tsukedashiExpiryYear = currentYear + TSUKEDASHI_EXPIRY_YEARS;
   }
+
+  return { amateurStarTag, schoolOrigin, tsukedashi, tsukedashiExpiryYear };
+}
+
+export function generateCandidate(args: {
+  id: string;
+  rng: SeededRNG;
+  currentYear: number;
+  poolType: TalentPoolType;
+  world?: WorldState;
+  heyaId?: string;
+}): TalentCandidate {
+  const { id, rng, currentYear, poolType, world, heyaId } = args;
+
+  // Heya style influence (5.3): bias archetype based on heya training philosophy
+  const heya = heyaId && world ? world.heyas.get(heyaId) : undefined;
+  const archetype = heya?.trainingPhilosophy
+    ? rollArchetypeWithBias(rng, heya.trainingPhilosophy)
+    : rollArchetype(rng);
+  const profile = buildCombatProfile(archetype);
+
+  // Candidates are always future jonokuchi recruits — roll PA + dev profile so
+  // scouting can reveal their trajectory before signing.
+  const developmentProfile = rollDevelopmentProfile(rng);
+
+  const { isEmergentProdigy, devProfileForRoll, paPkg, legacyTrait } = rollPotentialTrack(
+    rng,
+    developmentProfile,
+    profile,
+    world
+  );
+
+  const { origin, name, personId, nationality } = rollOriginIdentity(poolType, rng, id);
+
+  const { amateurStarTag, schoolOrigin, tsukedashi, tsukedashiExpiryYear } =
+    rollCredentialsAndFloors({ rng, poolType, isEmergentProdigy, paPkg, currentYear });
 
   return {
     candidateId: id,

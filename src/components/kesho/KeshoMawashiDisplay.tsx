@@ -40,6 +40,54 @@ interface KeshoMawashiDisplayProps {
   polished?: boolean;
 }
 
+/** Gold-shimmer gradient defs shared by the SVG body. */
+function KeshoShimmerDefs() {
+  return (
+    <defs>
+      <linearGradient id="goldShimmer" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop
+          offset={`${KESHO_GRADIENT_START}%`}
+          stopColor={KESHO_COLORS.gold}
+          stopOpacity={KESHO_OPACITY_LOW}
+        />
+        <stop
+          offset={`${KESHO_GRADIENT_QUARTER}%`}
+          stopColor={KESHO_COLORS.goldMid}
+          stopOpacity={KESHO_OPACITY_MEDIUM}
+        />
+        <stop
+          offset={`${KESHO_GRADIENT_MID}%`}
+          stopColor={KESHO_COLORS.gold}
+          stopOpacity={KESHO_OPACITY_VERY_HIGH}
+        />
+        <stop
+          offset={`${KESHO_GRADIENT_THREE_QUARTER}%`}
+          stopColor={KESHO_COLORS.goldMid}
+          stopOpacity={KESHO_OPACITY_MEDIUM}
+        />
+        <stop
+          offset={`${KESHO_GRADIENT_END}%`}
+          stopColor={KESHO_COLORS.gold}
+          stopOpacity={KESHO_OPACITY_LOW}
+        />
+      </linearGradient>
+      <linearGradient id="goldShimmer2" x1="100%" y1="0%" x2="0%" y2="100%">
+        <stop
+          offset={`${KESHO_GRADIENT_START}%`}
+          stopColor={KESHO_COLORS.gold}
+          stopOpacity="0"
+        />
+        <stop
+          offset={`${KESHO_GRADIENT_MID}%`}
+          stopColor={KESHO_COLORS.gold}
+          stopOpacity={KESHO_OPACITY_HIGH}
+        />
+        <stop offset={`${KESHO_GRADIENT_END}%`} stopColor={KESHO_COLORS.gold} stopOpacity="0" />
+      </linearGradient>
+    </defs>
+  );
+}
+
 /**
  * Display a kesho-mawashi as an SVG visualization
  */
@@ -147,48 +195,7 @@ export function KeshoMawashiDisplay({
         {renderFringe(mawashi.goldThreadDensity, mawashi.accentColor)}
 
         {/* Definitions */}
-        <defs>
-          <linearGradient id="goldShimmer" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop
-              offset={`${KESHO_GRADIENT_START}%`}
-              stopColor={KESHO_COLORS.gold}
-              stopOpacity={KESHO_OPACITY_LOW}
-            />
-            <stop
-              offset={`${KESHO_GRADIENT_QUARTER}%`}
-              stopColor={KESHO_COLORS.goldMid}
-              stopOpacity={KESHO_OPACITY_MEDIUM}
-            />
-            <stop
-              offset={`${KESHO_GRADIENT_MID}%`}
-              stopColor={KESHO_COLORS.gold}
-              stopOpacity={KESHO_OPACITY_VERY_HIGH}
-            />
-            <stop
-              offset={`${KESHO_GRADIENT_THREE_QUARTER}%`}
-              stopColor={KESHO_COLORS.goldMid}
-              stopOpacity={KESHO_OPACITY_MEDIUM}
-            />
-            <stop
-              offset={`${KESHO_GRADIENT_END}%`}
-              stopColor={KESHO_COLORS.gold}
-              stopOpacity={KESHO_OPACITY_LOW}
-            />
-          </linearGradient>
-          <linearGradient id="goldShimmer2" x1="100%" y1="0%" x2="0%" y2="100%">
-            <stop
-              offset={`${KESHO_GRADIENT_START}%`}
-              stopColor={KESHO_COLORS.gold}
-              stopOpacity="0"
-            />
-            <stop
-              offset={`${KESHO_GRADIENT_MID}%`}
-              stopColor={KESHO_COLORS.gold}
-              stopOpacity={KESHO_OPACITY_HIGH}
-            />
-            <stop offset={`${KESHO_GRADIENT_END}%`} stopColor={KESHO_COLORS.gold} stopOpacity="0" />
-          </linearGradient>
-        </defs>
+        <KeshoShimmerDefs />
       </svg>
 
       {/* Tier badge */}
