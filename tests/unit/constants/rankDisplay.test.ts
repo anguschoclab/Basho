@@ -40,7 +40,9 @@ describe("RANK_DISPLAY_REGISTRY", () => {
     expect(entry.division).toBeTruthy();
     expect(typeof entry.isSanyaku).toBe("boolean");
     expect(typeof entry.isSekitori).toBe("boolean");
-    expect(typeof entry.salary).toBe("number");
+    // salary deliberately absent — era-aware reads go through
+    // jsaSekitoriSalary(rank, year); the frozen-2026 field was a trap (I2).
+    expect("salary" in entry).toBe(false);
     expect(typeof entry.fightsPerBasho).toBe("number");
   });
 

@@ -49,19 +49,6 @@ export const SANSHO_COMMITTEE: CommitteeSpec = {
 };
 
 /**
- * Yokozuna Deliberation Council (横綱審議委員会).
- * Membership is fixed in YokozunaService; this spec governs how much
- * informal evidence may bend a deliberation record.
- */
-export const YDC_COMMITTEE: CommitteeSpec = {
-  id: "ydc",
-  size: 10,
-  discretionCap: 1,
-  meritWeight: 1,
-  factionWeight: 0,
-};
-
-/**
  * Board of directors election (理事選) — biennial, week 10.
  * Real board: 10 riji (plus ~3-4 auditors, unmodeled — cosmetic).
  */
@@ -86,10 +73,3 @@ export const RIKISHI_COUNCIL_COMMITTEE: CommitteeSpec = {
   factionWeight: 1,
 };
 
-export const ALL_COMMITTEES: readonly CommitteeSpec[] = [
-  BANZUKE_COMMITTEE,
-  SANSHO_COMMITTEE,
-  YDC_COMMITTEE,
-  BOARD_COMMITTEE,
-  RIKISHI_COUNCIL_COMMITTEE,
-];

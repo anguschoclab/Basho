@@ -5,7 +5,6 @@ import { UIRosterEntry, projectRosterEntry } from "@/presenters/rikishi/index";
 import { getOyakataForHeya } from "@/engine/core/queries";
 import { getHeyaStyleBias, getHeyaStaff } from "@/engine/core/queries";
 import { calculateHeyaWeeklyFinances } from "@/engine/economy/FinanceCalculator";
-import { getHeyaRosterTarget } from "@/engine/generation/RecruitmentController";
 
 export interface UIStaffEntry {
   id: Id;
@@ -31,12 +30,6 @@ export interface UIHeya {
   staff: UIStaffEntry[];
   roster: UIRosterEntry[];
   rosterSize: number;
-  recruitment: {
-    scoutingPriority: string;
-    targetStyle: string;
-    /** Headroom to `heya.rosterTarget` — an appetite gauge, not a legal cap. */
-    openSlots: number;
-  };
   achievements: {
     yushoCount: number;
     specialPrizeCount: number;
@@ -110,13 +103,6 @@ export function projectHeya(h: Heya, world: WorldState): UIHeya {
     staff,
     roster,
     rosterSize: roster.length,
-    recruitment: {
-      scoutingPriority: world.npcScoutingPriorities?.[h.id] || "passive",
-      targetStyle: "neutral",
-      // No roster cap — openSlots tracks the stable's own roster target,
-      // not a legal ceiling.
-      openSlots: Math.max(0, getHeyaRosterTarget(h) - roster.length),
-    },
     achievements: {
       yushoCount: h.historicalYusho ?? 0,
       specialPrizeCount,

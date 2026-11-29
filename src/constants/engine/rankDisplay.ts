@@ -9,7 +9,6 @@ export interface RankDisplayEntry {
   division: Division;
   isSanyaku: boolean;
   isSekitori: boolean;
-  salary: number;
   fightsPerBasho: number;
 }
 
@@ -52,7 +51,9 @@ export const RANK_DISPLAY_REGISTRY: Record<Rank, RankDisplayEntry> = Object.from
         division: info.division,
         isSanyaku: info.isSanyaku,
         isSekitori: info.isSekitori,
-        salary: info.salary,
+        // No salary here — the UI registry used to freeze the static 2026
+        // schedule, which lies to any consumer post-2027. Era-aware reads
+        // go through jsaSekitoriSalary(rank, year) (I2).
         fightsPerBasho: info.fightsPerBasho,
       },
     ];

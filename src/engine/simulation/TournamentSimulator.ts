@@ -17,6 +17,7 @@ import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { announceConditionalSansho } from "@/engine/basho/conditionalSansho";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { evaluateNpcMorningKyujo } from "@/engine/tick/phases/phase01_basho_npc_tactics";
+import { autonomouslyResolveDecisions } from "@/engine/npc/decision/LoopDecisionEngine";
 import { isSekitoriDivision } from "@/constants/engine/rankDisplay";
 import { getRikishi } from "@/engine/core/queries";
 import { resolvePlayoffs } from "@/engine/lifecycle/PlayoffResolver";
@@ -100,6 +101,17 @@ function simulateDay(
   const morningBuilder = createImpactBuilder("simMorningKyujo");
   evaluateNpcMorningKyujo(workingWorld, morningBuilder);
   workingWorld = resolveImpacts(workingWorld, [morningBuilder.build()]);
+
+  // Player-side parity (E20): tick-mode surfaces kyujo_decisions for
+  // injured player entrants and autonomous runs resolve them by policy —
+  // the autosim applied the NPC matrix only, so player entrants competed
+  // injured with no withdraw path.
+  workingWorld = resolveImpacts(workingWorld, [
+    autonomouslyResolveDecisions(
+      workingWorld,
+      workingWorld._autonomousPolicy ?? "balanced"
+    ),
+  ]);
 
   // Sanshō committee's morning-of-senshuraku session — provisional table on
   // days 1–14 plus "needs a win today" conditionals (WS-12 residual). Same

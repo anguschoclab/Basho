@@ -139,8 +139,13 @@ function resolveTomoeSen(
     const west = getRikishi(world, westId);
 
     if (!east || !west) {
-      // Missing rikishi: the present one takes the title outright.
-      return { winner: east ? eastId : westId, matches: allMatches };
+      // Missing rikishi: the present one takes the title outright. When
+      // BOTH are absent the idle rikishi is the only man left standing —
+      // westId must not be crowned a missing man (E18).
+      return {
+        winner: east ? eastId : west ? westId : idleId,
+        matches: allMatches,
+      };
     }
 
     boutCount++;

@@ -21,7 +21,6 @@ export const PREFECTURE_REGION: Record<string, HomeRegion> = {
   Ibaraki: "kanto",
   Tochigi: "kanto",
   Gunma: "kanto",
-  Yamanashi: "kanto",
   // Kansai
   Osaka: "kansai",
   Kyoto: "kansai",
@@ -30,6 +29,7 @@ export const PREFECTURE_REGION: Record<string, HomeRegion> = {
   Wakayama: "kansai",
   Shiga: "kansai",
   // Chūbu (Tōkai + Hokuriku + Kōshin)
+  Yamanashi: "chubu",
   Aichi: "chubu",
   Gifu: "chubu",
   Shizuoka: "chubu",

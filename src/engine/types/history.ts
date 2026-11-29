@@ -70,9 +70,7 @@ export interface Milestone {
     | "shikona_change"
     | "ozeki_demotion_comeback_yusho"
     | "iron_man_streak"
-    | "oldest_in_division"
-    | "origin_first"
-    | "career_bouts";
+    | "origin_first";
   title: string;
   description: string;
   date: { year: number; month: number };

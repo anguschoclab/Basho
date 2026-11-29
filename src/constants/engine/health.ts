@@ -94,6 +94,10 @@ export const WINNER_INJURY_CHANCE_MULTIPLIER = 0.5;
  * the "fighting hurt" tax. Keyed by the pre-existing injury's severity.
  */
 export const AGGRAVATION_CHANCE_BY_SEVERITY: Record<string, number> = {
+  // "none" = a cleared/placeholder injuryStatus — no aggravation tax. The
+  // `?? 0.12` fallback in InjuryService used to hand these the moderate
+  // rate (E3).
+  none: 0,
   minor: 0.08,
   moderate: 0.12,
   serious: 0.18,

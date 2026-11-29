@@ -140,18 +140,25 @@ export function conveneCommittee(
     if (rationale.length === 0) rationale.push("adopted mechanical baseline");
 
     const score = c.baseScore + bounded;
-    const votesAgainst = clamp(
+    // Votes record support FOR the decided direction, not for the subject
+    // abstractly: dissent scales with how hard the room was nudged
+    // (|bounded|/cap), and the sign decides which camp the dissenters sit
+    // in. Previously votesAgainst keyed off |bounded| alone — a strongly
+    // supported promotion displayed "0–23" (E8).
+    const dissent = clamp(
       Math.round((Math.abs(bounded) / (spec.discretionCap || 1)) * spec.size),
       0,
       spec.size
     );
+    const votesFor = bounded >= 0 ? spec.size - dissent : dissent;
+    const votesAgainst = spec.size - votesFor;
 
     out.set(c.subjectId, {
       subjectId: c.subjectId,
       baseScore: c.baseScore,
       score,
       adjustment: bounded,
-      votesFor: spec.size - votesAgainst,
+      votesFor,
       votesAgainst,
       rationale,
       ...(spec.composition ? { composition: spec.composition } : {}),

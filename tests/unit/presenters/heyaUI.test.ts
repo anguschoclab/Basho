@@ -401,151 +401,6 @@ describe("heyaUI - projectHeya", () => {
     });
   });
 
-  describe("NPC Scouting Priority", () => {
-    it("should read from world.npcScoutingPriorities[heyaId]", () => {
-      const heya = makeMockHeya("h1");
-      const world = makeMockWorld({
-        npcScoutingPriorities: { h1: "aggressive" },
-      });
-
-      setupMocks();
-
-      const result = projectHeya(heya, world);
-
-      expect(result.recruitment.scoutingPriority).toBe("aggressive");
-    });
-
-    it("should default to passive when not set", () => {
-      const heya = makeMockHeya("h1");
-      const world = makeMockWorld({
-        npcScoutingPriorities: {},
-      });
-
-      setupMocks();
-
-      const result = projectHeya(heya, world);
-
-      expect(result.recruitment.scoutingPriority).toBe("passive");
-    });
-
-    it("should default to passive when npcScoutingPriorities is undefined", () => {
-      const heya = makeMockHeya("h1");
-      const world = makeMockWorld({
-        npcScoutingPriorities: undefined,
-      });
-
-      setupMocks();
-
-      const result = projectHeya(heya, world);
-
-      expect(result.recruitment.scoutingPriority).toBe("passive");
-    });
-  });
-
-  describe("Recruitment Calculation", () => {
-    it("should calculate openSlots as Math.max(0, rosterTarget - roster.length)", () => {
-      const rikishi1 = mockRikishi("r1", { shikona: "Rikishi A", heyaId: "h1" });
-      const rikishi2 = mockRikishi("r2", { shikona: "Rikishi B", heyaId: "h1" });
-
-      const heya = makeMockHeya("h1", { rikishiIds: ["r1", "r2"], rosterTarget: 30 });
-      const world = makeMockWorld({
-        rikishi: new Map([
-          ["r1", rikishi1],
-          ["r2", rikishi2],
-        ]),
-      });
-
-      setupMocks();
-
-      const result = projectHeya(heya, world);
-
-      expect(result.recruitment.openSlots).toBe(28); // 30 - 2
-    });
-
-    it("should fall back to the default target when rosterTarget is unset", () => {
-      const rikishi1 = mockRikishi("r1", { shikona: "Rikishi A", heyaId: "h1" });
-      const rikishi2 = mockRikishi("r2", { shikona: "Rikishi B", heyaId: "h1" });
-
-      const heya = makeMockHeya("h1", { rikishiIds: ["r1", "r2"] });
-      const world = makeMockWorld({
-        rikishi: new Map([
-          ["r1", rikishi1],
-          ["r2", rikishi2],
-        ]),
-      });
-
-      setupMocks();
-
-      const result = projectHeya(heya, world);
-
-      expect(result.recruitment.openSlots).toBe(11); // DEFAULT_ROSTER_TARGET 13 - 2
-    });
-
-    it("should set targetStyle to neutral (hardcoded)", () => {
-      const heya = makeMockHeya("h1");
-      const world = makeMockWorld();
-
-      setupMocks();
-
-      const result = projectHeya(heya, world);
-
-      expect(result.recruitment.targetStyle).toBe("neutral");
-    });
-
-    it("should set scoutingPriority from npcScoutingPriorities", () => {
-      const heya = makeMockHeya("h1");
-      const world = makeMockWorld({
-        npcScoutingPriorities: { h1: "active" },
-      });
-
-      setupMocks();
-
-      const result = projectHeya(heya, world);
-
-      expect(result.recruitment.scoutingPriority).toBe("active");
-    });
-
-    it("should handle roster at capacity (openSlots = 0)", () => {
-      // Create 30 rikishi
-      const rikishiMap = new Map();
-      const rikishiIds = [];
-      for (let i = 0; i < 30; i++) {
-        const id = `r${i}`;
-        rikishiMap.set(id, mockRikishi(id, { shikona: `Rikishi ${i}`, heyaId: "h1" }));
-        rikishiIds.push(id);
-      }
-
-      const heya = makeMockHeya("h1", { rikishiIds, rosterTarget: 30 });
-      const world = makeMockWorld({ rikishi: rikishiMap });
-
-      setupMocks();
-
-      const result = projectHeya(heya, world);
-
-      expect(result.recruitment.openSlots).toBe(0);
-    });
-
-    it("should handle over-capacity roster (openSlots = 0)", () => {
-      // Create 35 rikishi (over capacity)
-      const rikishiMap = new Map();
-      const rikishiIds = [];
-      for (let i = 0; i < 35; i++) {
-        const id = `r${i}`;
-        rikishiMap.set(id, mockRikishi(id, { shikona: `Rikishi ${i}`, heyaId: "h1" }));
-        rikishiIds.push(id);
-      }
-
-      const heya = makeMockHeya("h1", { rikishiIds, rosterTarget: 30 });
-      const world = makeMockWorld({ rikishi: rikishiMap });
-
-      setupMocks();
-
-      const result = projectHeya(heya, world);
-
-      expect(result.recruitment.openSlots).toBe(0); // Math.max(0, 30 - 35) = 0
-    });
-  });
-
   describe("Hardcoded Values", () => {
     it("should project monthlyExpense from the heya's real computed burn", () => {
       // monthlyExpense was a fabricated 0 — it now projects the stable's
@@ -618,7 +473,6 @@ describe("heyaUI - projectHeya", () => {
 
       expect(result.roster).toHaveLength(0);
       expect(result.rosterSize).toBe(0);
-      expect(result.recruitment.openSlots).toBe(13); // DEFAULT_ROSTER_TARGET
     });
 
     it("should handle empty staffIds array", () => {
@@ -649,17 +503,6 @@ describe("heyaUI - projectHeya", () => {
       expect(result.ichimon).toBe("Independent");
       expect(result.prestige).toBeUndefined(); // undefined passes through
       expect(result.funds).toBe(0); // undefined defaults to 0 in projection
-    });
-
-    it("should handle undefined world.npcScoutingPriorities", () => {
-      const heya = makeMockHeya("h1");
-      const world = makeMockWorld({ npcScoutingPriorities: undefined });
-
-      setupMocks();
-
-      const result = projectHeya(heya, world);
-
-      expect(result.recruitment.scoutingPriority).toBe("passive");
     });
 
     it("should handle funds defaulting to 0 when not set", () => {

@@ -825,7 +825,14 @@ export function scheduleJuryoWithCrossover(
       const makushitaPool = activeDivisionRoster(world, "makushita")
         .filter((r) => !r.injured && !r.isKyujo && !busyToday.has(r.id))
         .sort(byTopRank);
-      callups = makushitaPool.slice(0, Math.min(oddSlots, 5, makushitaPool.length));
+      // Same parity rule as planDivisionCallups (E11): fill the shortfall
+      // AND keep the merged juryo pool even — a bare oddSlots count can
+      // leave an odd merged pool and a man silently unpaired.
+      let need = Math.max(oddSlots, pool.length % 2 === 1 ? 1 : 0);
+      need = Math.min(need, 5, makushitaPool.length);
+      const cap = Math.min(5, makushitaPool.length);
+      if ((pool.length + need) % 2 === 1 && need < cap) need++;
+      callups = makushitaPool.slice(0, Math.max(0, need));
     }
 
     // Temporarily move callups to Juryo for scheduling
@@ -1053,7 +1060,10 @@ function applyMatchmakingAvoid(
       (a === requesterHeyaId && b === rivalHeyaId) || (a === rivalHeyaId && b === requesterHeyaId)
     );
   };
-  const sameHeya = (x: string | undefined, y: string | undefined) => x !== undefined && x === y;
+  // Empty string is "no stable assigned", not a real heya — match
+  // MatchmakingPhases' truthiness bar or two unaffiliated rikishi get
+  // barred as stablemates (E12).
+  const sameHeya = (x: string | undefined, y: string | undefined) => !!x && !!y && x === y;
 
   for (let i = 0; i < out.length; i++) {
     if (!isForbidden(out[i])) continue;

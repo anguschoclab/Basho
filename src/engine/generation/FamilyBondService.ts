@@ -17,7 +17,10 @@ import {
   PRACTICE_PARTNER_MAX,
   SIBLING_CHANCE,
   SIBLING_MAX_AGE_GAP,
+  DEBUT_AGE_BASE,
 } from "@/constants/engine/generation";
+import { NEW_APPRENTICE_MAX_AGE } from "@/constants/engine/recruitment";
+import { generateAvatarIdentity } from "@/engine/generation/avatarGenerator";
 import type { ImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { SeededRNG } from "@/engine/core/rng";
 import { convertCandidateToRikishi } from "@/engine/generation/CandidateBuilder";
@@ -61,10 +64,18 @@ function mintSibling(
   if (candidateConsumesForeignSlot(candidate)) return;
 
   const gap = (rng.bool(0.5) ? 1 : -1) * rng.int(1, SIBLING_MAX_AGE_GAP);
+  const siblingPersonId = rng.uuid("person");
+  // Clamp the sibling into the recruit-age band: an unclamped negative gap
+  // minted under-age debutants; a positive one could push past the JSA
+  // signing ceiling (E17).
+  const siblingBirthYear = Math.min(
+    Math.max(candidate.birthYear + gap, world.year - NEW_APPRENTICE_MAX_AGE),
+    world.year - DEBUT_AGE_BASE
+  );
   const siblingCandidate: TalentCandidate = {
     ...candidate,
     candidateId: `${candidate.candidateId}-sibling`,
-    personId: rng.uuid("person"),
+    personId: siblingPersonId,
     name: generateShikona(`${candidate.personId}::sibling`, {
       rng,
       heyaId: undefined,
@@ -72,7 +83,15 @@ function mintSibling(
       rank: "jonokuchi",
       legacyShikona: undefined,
     }),
-    birthYear: candidate.birthYear + gap,
+    birthYear: siblingBirthYear,
+    // A fresh identity seeded by the sibling's own personId — the spread
+    // used to clone the brother's avatarConfig verbatim (identical faces,
+    // E17).
+    avatarConfig: generateAvatarIdentity({
+      seed: siblingPersonId,
+      nationality: candidate.nationality,
+      role: "prospect",
+    }),
     competingSuitors: [],
     availabilityState: "signed",
     tags: candidate.tags.filter((t) => t !== "prodigy"),
