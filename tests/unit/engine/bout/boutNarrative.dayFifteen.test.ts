@@ -284,3 +284,67 @@ describe("AA5 — clean-call edge extension", () => {
     expect(tagged(r, "close_call").length).toBeGreaterThan(0);
   });
 });
+
+describe("AA8 — yokozuna showdown recall", () => {
+  function showdownWorld(east: Rikishi, west: Rikishi, day = 15) {
+    const basho = MockFactory.createBasho({
+      day,
+      standings: new Map([
+        [east.id, { wins: 13, losses: 1 }],
+        [west.id, { wins: 13, losses: 1 }],
+      ]),
+    }) as BashoState;
+    return makeBoutWorld(east, west, { currentBasho: basho });
+  }
+
+  it("recalls the last deep-day yokozuna clash from history", () => {
+    const prior = mockRikishi("yoko-old", { rank: "yokozuna", division: "makuuchi" });
+    const east = mockRikishi("e-yoko", {
+      rank: "yokozuna",
+      division: "makuuchi",
+      history: [
+        {
+          opponentId: prior.id,
+          win: true,
+          kimarite: "yorikiri",
+          bashoId: "hatsu-2024",
+          day: 14,
+          year: 2024,
+        },
+        {
+          opponentId: "some-maegashira",
+          win: true,
+          kimarite: "yorikiri",
+          bashoId: "haru-2024",
+          day: 13,
+          year: 2024,
+        },
+      ],
+    });
+    const west = mockRikishi("w-yoko", { rank: "yokozuna", division: "makuuchi" });
+    const world = showdownWorld(east, west);
+    world.rikishi.set(prior.id, prior);
+    const r = narrate(east, west, world);
+    const lines = tagged(r, "yokozuna_showdown");
+    expect(lines.length).toBeGreaterThan(0);
+    expect(lines.join("\n")).toMatch(/Hatsu 2024/);
+  });
+
+  it("uses the no-recall variant when no prior deep yokozuna clash exists", () => {
+    const east = mockRikishi("e-yoko", { rank: "yokozuna", division: "makuuchi", history: [] });
+    const west = mockRikishi("w-yoko", { rank: "yokozuna", division: "makuuchi" });
+    const r = narrate(east, west, showdownWorld(east, west));
+    expect(tagged(r, "yokozuna_showdown").length).toBeGreaterThan(0);
+  });
+
+  it("does not fire for non-yokozuna pairings or before day 13", () => {
+    const east = mockRikishi("e-yoko", { rank: "yokozuna", division: "makuuchi" });
+    const west = mockRikishi("w-ozeki", { rank: "ozeki", division: "makuuchi" });
+    expect(tagged(narrate(east, west, showdownWorld(east, west)), "yokozuna_showdown")).toHaveLength(0);
+
+    const west2 = mockRikishi("w-yoko", { rank: "yokozuna", division: "makuuchi" });
+    expect(
+      tagged(narrate(east, west2, showdownWorld(east, west2, 12), makeBoutResult(), 12), "yokozuna_showdown")
+    ).toHaveLength(0);
+  });
+});

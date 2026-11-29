@@ -111,6 +111,7 @@ export type PbpTag =
   | "henka_backfire"
   | "sansho_stakes"
   | "yusho_decider"
+  | "yokozuna_showdown"
   | "pull_charm"
   | "hurt_lower_body"
   | "limp_away"

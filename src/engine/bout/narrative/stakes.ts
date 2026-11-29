@@ -426,6 +426,46 @@ function beatPlayoffImplications(p: PbpPipeline): void {
   }
 }
 
+function beatYokozunaShowdown(p: PbpPipeline): void {
+  const { day, east, preBoutRng, push, west, world } = p;
+  // W AA — "the first yokozuna showdown this deep into a basho since X":
+  // both ranked yokozuna, day 13+, recall the last deep-day yokozuna clash
+  // from either man's history.
+  if (day < 13 || east.rank !== "yokozuna" || west.rank !== "yokozuna") return;
+  let lastBashoId: string | null = null;
+  let lastYear = -1;
+  let lastDay = -1;
+  for (const r of [east, west]) {
+    for (const m of r.history ?? []) {
+      if (m.day < 13) continue;
+      if (world.rikishi.get(m.opponentId)?.rank !== "yokozuna") continue;
+      if (m.year > lastYear || (m.year === lastYear && m.day > lastDay)) {
+        lastYear = m.year;
+        lastDay = m.day;
+        lastBashoId = m.bashoId;
+      }
+    }
+  }
+  const bashoName = lastBashoId ? lastBashoId.split("-")[0] : null;
+  push(
+    BardEngine.resolve(
+      preBoutRng,
+      lastBashoId ? "pre_bout.yokozuna_showdown_recall" : "pre_bout.yokozuna_showdown",
+      {
+        EAST: east.shikona,
+        WEST: west.shikona,
+        BASHO: bashoName ? bashoName.charAt(0).toUpperCase() + bashoName.slice(1) : "",
+        YEAR: lastYear > 0 ? lastYear.toString() : "",
+        DAY: day.toString(),
+        eastRikishiId: east.id,
+        westRikishiId: west.id,
+      }
+    ).text,
+    "pre_bout",
+    ["yusho_race", "yokozuna_showdown"]
+  );
+}
+
 function beatHurtLowerBody(p: PbpPipeline): void {
   const { east, preBoutRng, push, west } = p;
   // W N — "the feet aren't moving well… that injury to the knee is
@@ -1421,6 +1461,7 @@ export function narrateStakes(p: PbpPipeline): void {
   beatLeaderboard(p);
   beatCoLeader(p);
   beatOzekiShowdown(p);
+  beatYokozunaShowdown(p);
   beatPlayoffImplications(p);
   beatHurtLowerBody(p);
   beatSiblingLead(p);

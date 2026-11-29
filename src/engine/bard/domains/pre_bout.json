@@ -423,6 +423,14 @@
   "Winner forces a playoff with %LEADER% — the cup goes to extra time no matter what.",
   "Both men need this win to catch %LEADER% — the survivor earns a playoff."
  ],
+ "yokozuna_showdown": [
+  "Two yokozuna, deep in the tournament — %EAST% versus %WEST% for all the marbles.",
+  "A yokozuna showdown on day %DAY% — %EAST% and %WEST% collide with the cup in the balance."
+ ],
+ "yokozuna_showdown_recall": [
+  "The first yokozuna showdown this deep into a basho since %BASHO% %YEAR% — %EAST% versus %WEST%.",
+  "Not since %BASHO% %YEAR% have two yokozuna met this late — %EAST% and %WEST%, for the cup."
+ ],
  "kensho": [
   "Sponsor banners line the kokugikan — %BANNERS% kensho envelopes await the winner of this bout.",
   "The prize money is stacked high today: %BANNERS% kensho payouts on the line for %EAST% versus %WEST%.",
