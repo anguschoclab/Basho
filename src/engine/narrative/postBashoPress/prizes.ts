@@ -67,7 +67,49 @@ export function generatePrizeWinnerLines(
     );
   }
 
+  // W AA — repeat honor: "his second Kanto-sho" — the career counters were
+  // already incremented by awardSansho, so a counter ≥2 marks a repeat.
+  const sp = winner.stats?.achievements?.specialPrizes;
+  if (sp) {
+    const counts: [number, string][] = [
+      [sp.shukunSho ?? 0, "Shukun-sho"],
+      [sp.kantoSho ?? 0, "Kanto-sho"],
+      [sp.ginoSho ?? 0, "Gino-sho"],
+    ];
+    const repeat = counts.find(([n]) => n >= 2);
+    if (repeat) {
+      emitLine(
+        lines,
+        BardEngine.resolve(rng, "post_basho_press.prize_winner.repeat_honor", {
+          ...tokens,
+          PRIZE_NAME: repeat[1],
+          ORDINAL: repeat[0].toString(),
+          ORDINAL_WORD: ordinalWord(repeat[0]),
+        }),
+        baseId,
+        "repeat"
+      );
+    }
+  }
+
   return lines;
+}
+
+const PRESS_ORDINAL_WORDS = [
+  "first",
+  "second",
+  "third",
+  "fourth",
+  "fifth",
+  "sixth",
+  "seventh",
+  "eighth",
+  "ninth",
+  "tenth",
+];
+
+function ordinalWord(n: number): string {
+  return PRESS_ORDINAL_WORDS[n - 1] ?? `${n}th`;
 }
 
 /**

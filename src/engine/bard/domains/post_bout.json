@@ -199,6 +199,11 @@
   "Back in double-digit territory: %WINNER%'s first ten-win basho since %BASHO%.",
   "%WINNER% is back where he belongs — double digits for the first time since %BASHO%."
  ],
+ "double_digit_oldest": [
+  "Double digits at %AGE% — %WINNER% is the oldest to post ten wins this tournament!",
+  "Ten wins for the veteran %WINNER% — the oldest man to reach double figures this basho.",
+  "%WINNER%, at %AGE%, posts double digits — the oldest to do it this tournament."
+ ],
  "kadoban_pending": [
   "Make-koshi for %LOSER% — the ozeki will be kadoban next tournament.",
   "Loss number %LOSSES% for %LOSER% — kadoban status is now guaranteed.",

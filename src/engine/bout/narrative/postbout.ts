@@ -1874,7 +1874,7 @@ function beatH2HFinishRecall(p: PbpPipeline): void {
 
 /** W Z — post-bout note when the winner reaches double-digit wins ('first since' variant after a drought). */
 function beatDoubleDigit(p: PbpPipeline): void {
-  const { postBoutRng, push, winnerRikishi, winnerWins } = p;
+  const { postBoutRng, push, result, winnerRikishi, winnerWins } = p;
   // W Z — "secure a double-digit report card": the 10th win of the basho.
   // "First since %BASHO%" only when the immediately previous tournament
   // fell short of ten — consecutive double-figure bashos stay on the
@@ -1884,19 +1884,24 @@ function beatDoubleDigit(p: PbpPipeline): void {
   const prev = history[history.length - 1];
   const lastDoubleDigit = [...history].reverse().find((s) => s.wins >= 10);
   const sinceVariant = prev != null && prev.wins < 10 && lastDoubleDigit != null;
+  // W AA — "the oldest to post double digits": a 38+ veteran reaching ten.
+  const winnerAge = result.winner === "east" ? p.eastAge : p.westAge;
+  const oldestVariant = winnerAge >= OLDEST_KACHI_KOSHI_MIN_AGE;
+  const path = oldestVariant
+    ? "post_bout.double_digit_oldest"
+    : sinceVariant
+      ? "post_bout.double_digit_since"
+      : "post_bout.double_digit";
   push(
-    BardEngine.resolve(
-      postBoutRng,
-      sinceVariant ? "post_bout.double_digit_since" : "post_bout.double_digit",
-      {
-        WINNER: winnerRikishi.shikona,
-        WINS: (winnerWins + 1).toString(),
-        BASHO: sinceVariant
-          ? `${BASHO_NAMES[lastDoubleDigit.bashoName] ?? lastDoubleDigit.bashoName} ${lastDoubleDigit.year}`
-          : "",
-        winnerId: winnerRikishi.id,
-      }
-    ).text,
+    BardEngine.resolve(postBoutRng, path, {
+      WINNER: winnerRikishi.shikona,
+      WINS: (winnerWins + 1).toString(),
+      AGE: winnerAge.toString(),
+      BASHO: sinceVariant
+        ? `${BASHO_NAMES[lastDoubleDigit.bashoName] ?? lastDoubleDigit.bashoName} ${lastDoubleDigit.year}`
+        : "",
+      winnerId: winnerRikishi.id,
+    }).text,
     "post_bout",
     ["double_digit", "milestone"]
   );

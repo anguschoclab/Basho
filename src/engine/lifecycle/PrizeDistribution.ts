@@ -154,27 +154,6 @@ function awardSansho(
   const r = getRikishi(world, rikishiId);
   if (!r) return;
 
-  // Generate sansho ceremony narrative (Gap 4)
-  const sanshoPath =
-    type === "Shukun"
-      ? "sansho_ceremony.shukunsho"
-      : type === "Kanto"
-        ? "sansho_ceremony.kantosho"
-        : "sansho_ceremony.ginosho";
-  const sanshoRes = BardEngine.resolve(sanshoRng, sanshoPath, {
-    SHIKONA: r.shikona,
-    PRIZE_NAME: type === "Shukun" ? "Shukun-sho" : type === "Kanto" ? "Kanto-sho" : "Gino-sho",
-    rikishiId: r.id,
-  });
-  if (sanshoRes.text && !sanshoRes.text.includes("[MISSING:")) {
-    sanshoNarrativeLines.push({
-      text: sanshoRes.text,
-      id: `sansho-${type}-${rikishiId}-${basho.bashoName}-${world.year}`,
-      phase: "ceremony",
-    });
-  }
-  prizeCounts[rikishiId] = (prizeCounts[rikishiId] ?? 0) + 1;
-
   // Read accumulated achievements from the cache when present — like
   // econCache, a second sansho for the same rikishi must compose on the first
   // award's write, not the stale base state.
@@ -192,6 +171,36 @@ function awardSansho(
     kantoSho: 0,
     ginoSho: 0,
   };
+  // W AA — career ordinal for this prize type (post-increment count): the
+  // ceremony names "his second Fighting Spirit prize".
+  const ordinal =
+    (type === "Shukun" ? currentSp.shukunSho : type === "Kanto" ? currentSp.kantoSho : currentSp.ginoSho) + 1;
+
+  // Generate sansho ceremony narrative (Gap 4)
+  const prizeName = type === "Shukun" ? "Shukun-sho" : type === "Kanto" ? "Kanto-sho" : "Gino-sho";
+  const basePath =
+    type === "Shukun"
+      ? "sansho_ceremony.shukunsho"
+      : type === "Kanto"
+        ? "sansho_ceremony.kantosho"
+        : "sansho_ceremony.ginosho";
+  const repeatPath = `${basePath}_repeat`;
+  const sanshoPath = ordinal >= 2 && BardEngine.has(repeatPath) ? repeatPath : basePath;
+  const sanshoRes = BardEngine.resolve(sanshoRng, sanshoPath, {
+    SHIKONA: r.shikona,
+    PRIZE_NAME: prizeName,
+    ORDINAL: ordinal.toString(),
+    ORDINAL_WORD: ordinalWord(ordinal),
+    rikishiId: r.id,
+  });
+  if (sanshoRes.text && !sanshoRes.text.includes("[MISSING:")) {
+    sanshoNarrativeLines.push({
+      text: sanshoRes.text,
+      id: `sansho-${type}-${rikishiId}-${basho.bashoName}-${world.year}`,
+      phase: "ceremony",
+    });
+  }
+  prizeCounts[rikishiId] = (prizeCounts[rikishiId] ?? 0) + 1;
   const updatedSp = { ...currentSp };
   if (type === "Shukun") updatedSp.shukunSho++;
   else if (type === "Kanto") updatedSp.kantoSho++;
@@ -390,3 +399,21 @@ export function paySanyakuBashoAllowance(world: WorldState): StateImpact {
 // basho.kinboshiThisBasho) paid at ¥4,000/point every second month while the
 // rikishi remains sekitori. A separate one-time cash stipend would double-pay
 // the award and mis-model the real JSA annuity structure.
+
+const ORDINAL_WORDS = [
+  "first",
+  "second",
+  "third",
+  "fourth",
+  "fifth",
+  "sixth",
+  "seventh",
+  "eighth",
+  "ninth",
+  "tenth",
+];
+
+/** English ordinal word for ceremony copy ("his second Kanto-sho"). */
+function ordinalWord(n: number): string {
+  return ORDINAL_WORDS[n - 1] ?? `${n}th`;
+}

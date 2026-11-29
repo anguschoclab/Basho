@@ -201,6 +201,9 @@ export const H2H_RECENT_MIN_SAMPLE = 5;
 /** W O — minimum age for the historic oldest-makuuchi-kachi-koshi record beat & interview. */
 export const OLDEST_KACHI_KOSHI_MIN_AGE = 38;
 
+/** W AA — sub-ōzeki makuuchi win total whose prize-less basho counts as a snub. */
+export const SANSHO_SNUB_MIN_WINS = 10;
+
 /** W O — earliest kachi-koshi day windows (fixing dead day<=7 check for 8-win sekitori). */
 export const EARLIEST_KACHI_SEKITORI_MAX_DAY = 11;
 export const EARLIEST_KACHI_LOWER_MAX_DAY = 5;

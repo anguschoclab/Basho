@@ -88,6 +88,61 @@ function makeMatchesForRikishi(
   return matches;
 }
 
+describe("PrizeDistribution — W AA sanshō ordinals", () => {
+  it("names the career ordinal in the ceremony for a repeat winner", () => {
+    const m1 = makeRikishi("m1", {
+      rank: "maegashira",
+      stats: {
+        power: 60,
+        speed: 60,
+        technique: 60,
+        weight: 140,
+        stamina: 60,
+        mental: 60,
+        adaptability: 60,
+        balance: 60,
+        aggression: 60,
+        experience: 10,
+        achievements: {
+          kinboshiEarned: 0,
+          ginboshiEarned: 0,
+          kinboshiConceded: 0,
+          ginboshiConceded: 0,
+          specialPrizes: { shukunSho: 1, kantoSho: 0, ginoSho: 0 },
+          mochikyukinPoints: 0,
+        },
+      },
+    });
+    const y1 = makeRikishi("y1", { rank: "yokozuna" });
+    const opps = ["y1", "o2", "o3", "o4", "o5", "o6", "o7", "o8"];
+    const matches = makeMatchesForRikishi("m1", 8, opps);
+    const rikishiMap = new Map([
+      ["m1", m1],
+      ["y1", y1],
+    ]);
+    for (let i = 2; i <= 8; i++)
+      rikishiMap.set(`o${i}`, makeRikishi(`o${i}`, { rank: "maegashira" }));
+    const basho: BashoState = {
+      id: "test-basho",
+      year: 2026,
+      bashoNumber: 1,
+      bashoName: "hatsu" as BashoName,
+      day: 15,
+      matches,
+      standings: new Map([["m1", { wins: 8, losses: 7 }]]),
+      isActive: true,
+    };
+    const world = MockFactory.createWorld({ rikishi: rikishiMap, currentBasho: basho });
+    const { impact } = distributePrizes(world, basho, "y1");
+
+    const awardEvents = (impact.events ?? []).filter((e) => e.type === "AWARD_CONFERRED");
+    const m1Event = awardEvents.find((e) => e.rikishiId === "m1");
+    const narrative = (m1Event?.data?.narrative ?? []) as { text: string }[];
+    const text = narrative.map((l) => l.text).join("\n");
+    expect(text).toMatch(/second/i);
+  });
+});
+
 describe("PrizeDistribution (Bug 11 - sansho popularity)", () => {
   it("Test 12.1: distributes yusho prize to winner", () => {
     const winner = makeRikishi("w1", { rank: "yokozuna" });

@@ -486,3 +486,39 @@ describe("AA17 — interview additions", () => {
     expect(asked).toBeGreaterThan(0);
   });
 });
+
+describe("AA2 — double-digit oldest variant", () => {
+  it("calls a 38+ veteran reaching 10 wins 'the oldest to post double digits'", () => {
+    const east = mockRikishi("e-vet", {
+      rank: "maegashira",
+      division: "makuuchi",
+      age: 40,
+      currentBashoWins: 9,
+      currentBashoLosses: 5,
+    });
+    const west = mockRikishi("w-plain", { rank: "maegashira", division: "makuuchi" });
+    const basho = MockFactory.createBasho({ day: 14 }) as BashoState;
+    const world = makeBoutWorld(east, west, { currentBasho: basho });
+    const r = narrate(east, west, world, makeBoutResult({ winner: "east" }), 14);
+    const lines = tagged(r, "double_digit");
+    expect(lines.length).toBeGreaterThan(0);
+    expect(lines.join("\n")).toMatch(/oldest/i);
+  });
+
+  it("keeps the plain double-digit line for a young winner", () => {
+    const east = mockRikishi("e-young", {
+      rank: "maegashira",
+      division: "makuuchi",
+      age: 24,
+      currentBashoWins: 9,
+      currentBashoLosses: 5,
+    });
+    const west = mockRikishi("w-plain", { rank: "maegashira", division: "makuuchi" });
+    const basho = MockFactory.createBasho({ day: 14 }) as BashoState;
+    const world = makeBoutWorld(east, west, { currentBasho: basho });
+    const r = narrate(east, west, world, makeBoutResult({ winner: "east" }), 14);
+    const lines = tagged(r, "double_digit");
+    expect(lines.length).toBeGreaterThan(0);
+    expect(lines.join("\n")).not.toMatch(/oldest/i);
+  });
+});

@@ -414,3 +414,90 @@ describe("PostBashoPressService — PBP Line Format", () => {
     }
   });
 });
+
+describe("PostBashoPressService — W AA ordinals + snub", () => {
+  it("emits repeat_honor when a prize winner's career counter is ≥2", () => {
+    const winner = mockRikishi("pw1", {
+      shikona: "Repeat Winner",
+      rank: "maegashira",
+      division: "makuuchi",
+      currentBashoWins: 10,
+      heyaId: "heya-1",
+    });
+    // Career counter already incremented by awardSansho — this is his second.
+    (winner as { stats: { achievements: { specialPrizes: object } } }).stats.achievements.specialPrizes =
+      { shukunSho: 0, kantoSho: 2, ginoSho: 0 };
+    const champ = mockRikishi("champ", { rank: "yokozuna", division: "makuuchi", currentBashoWins: 14 });
+    const world = makeMockWorld({
+      rikishi: new Map([
+        ["pw1", winner],
+        ["champ", champ],
+      ]),
+      year: 2025,
+    });
+    const lines = PostBashoPressService.generatePressConference(world, {
+      yushoId: "champ",
+      junYushoIds: [],
+      kantosho: ["pw1"],
+      bashoName: "kyushu",
+      year: 2025,
+    });
+    const text = lines.map((l) => l.text).join("\n");
+    expect(text).toMatch(/second/i);
+    expect(text).toMatch(/Kanto/i);
+  });
+
+  it("emits sansho_snub for a double-digit sub-ozeki who won nothing", () => {
+    const snubbed = mockRikishi("snub1", {
+      shikona: "Snubbed Sekiwake",
+      rank: "sekiwake",
+      division: "makuuchi",
+      currentBashoWins: 11,
+      heyaId: "heya-1",
+    });
+    const champ = mockRikishi("champ", { rank: "yokozuna", division: "makuuchi", currentBashoWins: 14 });
+    const world = makeMockWorld({
+      rikishi: new Map([
+        ["snub1", snubbed],
+        ["champ", champ],
+      ]),
+      year: 2025,
+    });
+    const lines = PostBashoPressService.generatePressConference(world, {
+      yushoId: "champ",
+      junYushoIds: [],
+      bashoName: "kyushu",
+      year: 2025,
+    });
+    const text = lines.map((l) => l.text).join("\n");
+    expect(text).toMatch(/Snubbed Sekiwake/);
+    expect(text).toMatch(/11/);
+  });
+
+  it("does not snub a double-digit winner who DID take a prize", () => {
+    const winner = mockRikishi("pw2", {
+      shikona: "Prized Sekiwake",
+      rank: "sekiwake",
+      division: "makuuchi",
+      currentBashoWins: 11,
+      heyaId: "heya-1",
+    });
+    const champ = mockRikishi("champ", { rank: "yokozuna", division: "makuuchi", currentBashoWins: 14 });
+    const world = makeMockWorld({
+      rikishi: new Map([
+        ["pw2", winner],
+        ["champ", champ],
+      ]),
+      year: 2025,
+    });
+    const lines = PostBashoPressService.generatePressConference(world, {
+      yushoId: "champ",
+      junYushoIds: [],
+      kantosho: ["pw2"],
+      bashoName: "kyushu",
+      year: 2025,
+    });
+    const text = lines.map((l) => l.text).join("\n");
+    expect(text).not.toMatch(/snub|empty-handed|passed him over/i);
+  });
+});

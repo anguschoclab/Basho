@@ -10,6 +10,10 @@ import type { Id } from "@/engine/types/common";
 import type { PbpLine } from "@/engine/bout/boutNarrative";
 import { createRngForEvent } from "@/engine/events/helpers";
 import { getRikishi } from "@/engine/core/queries";
+import { isYokozunaOrOzekiRank } from "@/constants/engine/rankDisplay";
+import { SANSHO_SNUB_MIN_WINS } from "@/constants/engine/narrative";
+import { BardEngine } from "@/engine/bard/BardEngine";
+import { emitLine } from "@/engine/narrative/postBashoPress/emit";
 import { generateChampionLines } from "@/engine/narrative/postBashoPress/champion";
 import {
   generatePrizeWinnerLines,
@@ -49,10 +53,30 @@ function generatePressConference(world: WorldState, context: PressConferenceCont
     ...(context.kantosho ?? []),
     ...(context.ginoSho ?? []),
   ];
-  for (const prizeId of new Set(prizeWinnerIds)) {
+  const prizeWinnerIdSet = new Set(prizeWinnerIds);
+  for (const prizeId of prizeWinnerIdSet) {
     const winner = getRikishi(world, prizeId);
     if (!winner || prizeId === yushoId) continue;
     lines.push(...generatePrizeWinnerLines(winner, pressRng, bashoName, year));
+  }
+
+  // W AA — the snub: a sub-ōzeki makuuchi rikishi at double-digit wins who
+  // took no prize goes home empty-handed, and the press notices.
+  for (const rid of world.activeRikishiIds) {
+    const r = getRikishi(world, rid);
+    if (!r || r.division !== "makuuchi" || isYokozunaOrOzekiRank(r.rank)) continue;
+    const wins = r.currentBashoWins ?? 0;
+    if (wins < SANSHO_SNUB_MIN_WINS || prizeWinnerIdSet.has(rid)) continue;
+    emitLine(
+      lines,
+      BardEngine.resolve(pressRng, "post_basho_press.sansho_snub", {
+        SHIKONA: r.shikona,
+        WINS: wins.toString(),
+        rikishiId: r.id,
+      }),
+      `press-snub-${r.id}-${bashoName}-${year}`,
+      "snub"
+    );
   }
 
   // Yokozuna bid commentary for strong Ozeki

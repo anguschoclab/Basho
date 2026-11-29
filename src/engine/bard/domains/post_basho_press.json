@@ -1,170 +1,180 @@
 {
-  "champion": {
-    "walking_wounded": [
-      "%SHIKONA% reveals the toll: 'I got the shock of my life when my left big toe went mid-bout.'",
-      "'I neither thought about pulling out nor changing my style,' says %SHIKONA%, battling through visible pain.",
-      "%SHIKONA% admits the injury was worse than publicly known: 'Every bout was a test of willpower.'"
-    ],
-    "persevered": [
-      "'I neither thought about pulling out nor changing my style,' %SHIKONA% states firmly.",
-      "%SHIKONA% insists the injury never crossed his mind as a reason to withdraw.",
-      "'Pain is temporary — the Emperor's Cup is forever,' %SHIKONA% declares."
-    ],
-    "growth": [
-      "'I showed everyone there is more to me than just youth and momentum,' %SHIKONA% reflects.",
-      "%SHIKONA% speaks with newfound maturity: 'This title proves I can win with more than just raw energy.'",
-      "'I'm not just a young wrestler anymore — I'm a champion,' %SHIKONA% says with quiet pride."
-    ],
-    "diary": [
-      "%SHIKONA% reveals he started keeping a diary of every daily activity during the tournament.",
-      "'I write down everything — what I ate, how I felt, what I trained. It keeps me focused,' says %SHIKONA%.",
-      "%SHIKONA% credits his tournament preparation to meticulous journaling of his daily routine.",
-      "'I started drawing my opponents in a notebook every night to visualize their tachiai,' %SHIKONA% shares.",
-      "%SHIKONA% admits filling three notebooks this month alone: 'The thoughts had to go somewhere.'",
-      "'Every morning I read my notes from the last time I lost to these men,' %SHIKONA% says of his meticulous records.",
-      "A peek behind the curtain: %SHIKONA% notes that writing down three things he's grateful for each day settled his pre-bout nerves."
-    ],
-    "superstition": [
-      "%SHIKONA% switched his yukata after a defeat to one bearing the motif of his hometown.",
-      "Superstition or routine — %SHIKONA% wore the same yukata every day after his first win.",
-      "'I changed everything after that loss — even the yukata,' %SHIKONA% admits with a sheepish grin.",
-      "%SHIKONA% reveals he ate the exact same meal of chicken and rice for 15 straight days to maintain his winning streak.",
-      "'I didn't shave after day three,' %SHIKONA% laughs, rubbing his chin. 'I didn't want to cut my luck.'",
-      "Fans noticed %SHIKONA% tapping the salt basket three times before every bout this basho — a new ritual that clearly paid off.",
-      "%SHIKONA% credits a small omamori charm from his hometown shrine, kept hidden in his mawashi string during every bout.",
-      "'I refused to read any newspapers during the tournament. Bad energy,' %SHIKONA% states matter-of-factly."
-    ],
-    "clinic_visit": [
-      "%SHIKONA% heads to the clinic to verify the damage done during the tournament.",
-      "'I'll get checked out tomorrow — the adrenaline is still masking a lot,' %SHIKONA% says.",
-      "Post-tournament medical visit confirmed for %SHIKONA% — the champion's body needs attention."
-    ],
-    "title_parade": [
-      "%SHIKONA%'s title parade sees a flag bearer from the same stable leading the way.",
-      "The champion's car winds through the streets as %SHIKONA% waves to supporters from the parade.",
-      "A senior stablemate carries the banner as %SHIKONA% celebrates his yusho with a traditional parade."
-    ],
-    "persona_stoic": [
-      "%SHIKONA% faces the press with characteristic brevity: 'I did what was required. Nothing more.'",
-      "Few words from %SHIKONA% in the press room — a nod, a slight bow, and a simple 'I am satisfied.'",
-      "True to form, %SHIKONA% offers only the essentials: 'The result speaks for itself.'"
-    ],
-    "persona_villain": [
-      "%SHIKONA% smirks at the assembled reporters: 'Did anyone doubt me? They should have known better.'",
-      "'I told you all I would take the cup. None of you believed me,' %SHIKONA% declares with a cold grin.",
-      "%SHIKONA% relishes the discomfort of the press corps: 'The look on your faces — that's the best part of winning.'"
-    ],
-    "persona_celebrity": [
-      "%SHIKONA% charms the press room with a warm smile: 'This one is for everyone who believed in me.'",
-      "'I'm grateful for all the support — the fans, my stable, everyone,' %SHIKONA% beams, working the room.",
-      "%SHIKONA% fields questions with charisma, even pausing for a selfie with a junior reporter: 'This is what sumo is about — connection.'"
-    ],
-    "persona_firebrand": [
-      "%SHIKONA% pounds the table: 'I said I'd win and I WON! Anyone who doubted me — look at me NOW!'",
-      "'This is just the beginning! I'm coming for everything!' %SHIKONA% roars at the press.",
-      "%SHIKONA% fires up the press room with raw emotion: 'I fought every bout like it was my last! That's how you win a yusho!'"
-    ],
-    "persona_neutral": [
-      "%SHIKONA% addresses the press with measured words: 'I prepared well and the results followed.'",
-      "'It was a difficult tournament, but I stayed focused on each bout,' %SHIKONA% states evenly.",
-      "%SHIKONA% offers a balanced assessment: 'There were moments of doubt, but my training carried me through.'"
-    ],
-    "weight_journey": [
-      "'My weight just wasn't increasing as planned — I struggled to bulk up for the longest time,' %SHIKONA% admits.",
-      "'There were months where the scale wouldn't move no matter what I ate,' %SHIKONA% reflects on his bulk journey.",
-      "%SHIKONA% credits his breakthrough to finally filling out his frame: 'The weight came, and with it, the power.'"
-    ],
-    "master_intervention": [
-      "'My master intervened before match 7 — that conversation changed everything,' %SHIKONA% reveals.",
-      "%SHIKONA% credits his oyakata's mid-basho intervention: 'He saw something in me that I'd lost sight of.'",
-      "'The master pulled me aside and reset my mindset — I owe this title to that moment,' %SHIKONA% says gratefully."
-    ],
-    "early_struggle": [
-      "'There were certainly times when I couldn't really see the path ahead,' %SHIKONA% admits of his long road to the title.",
-      "%SHIKONA% reflects on the journey: 'Five tournaments of struggle before this moment — every one taught me something.'",
-      "'I doubted myself many times over the years — but I kept showing up,' %SHIKONA% says with quiet emotion."
-    ],
-    "career_highlight_reflection": [
-      "%SHIKONA% reflects on a favorite memory: 'That 7-7 bout win was the moment I knew I could do this.'",
-      "'My favorite sumo memory? Beating %OPPONENT% on senshuraku — that changed everything,' %SHIKONA% recalls.",
-      "%SHIKONA% smiles at the memory: 'The day I got my first kinboshi — that's when I started believing a title was possible.'"
-    ]
-  },
-  "prize_winner": {
-    "veteran_emotional": [
-      "'I tensed up when I heard of the potential prize,' admits the veteran %SHIKONA%, eyes glistening.",
-      "%SHIKONA%, a 30-year veteran, struggles to compose himself: 'I never thought I'd be up for it.'",
-      "'At my age, to receive this prize — it means everything,' says %SHIKONA% with visible emotion."
-    ],
-    "fought_match_not_situation": [
-      "'I fought the match and not the situation,' %SHIKONA% explains calmly.",
-      "%SHIKONA% credits his mental approach: 'I focused on the bout, not the stakes.'",
-      "'The pressure was there, but I refused to let it dictate my sumo,' %SHIKONA% reflects."
-    ],
-    "rival_frustration": [
-      "'Damn it, I lost to him again,' %SHIKONA% is overheard muttering after the press conference.",
-      "Overheard from %SHIKONA%'s corner: frustration at once again falling to the champion.",
-      "%SHIKONA% masks his frustration in public, but the competitive fire burns clearly behind his words."
-    ],
-    "fighting_name_vindication": [
-      "'To have it conferred upon me while still in a cotton sash — and now to win this prize,' %SHIKONA% says with pride.",
-      "%SHIKONA% reflects on his early shikona: 'They gave me this name before I was salaried. Today I proved I deserved it.'",
-      "'The fighting name was a burden when I was young — now it's a badge of honor,' %SHIKONA% declares."
-    ],
-    "cohort_pride": [
-      "'All four lads in this photo went on to make salaried level — I'm just the first to win a prize,' %SHIKONA% says proudly.",
-      "%SHIKONA% credits his recruitment class: 'We pushed each other from day one. This prize belongs to all of us.'",
-      "'My cohort — every one of them made sekitori. That kind of competition forges you,' %SHIKONA% reflects."
-    ]
-  },
-  "ydc_bid": {
-    "continuation": [
-      "The Chief Judge notes that %SHIKONA%'s Yokozuna bid continues, but he will have to win the title to rise.",
-      "'%SHIKONA% has the qualities, but the yusho is the threshold,' the Chief Judge states.",
-      "The YDC acknowledges %SHIKONA%'s strong tournament but reaffirms: only a championship will suffice.",
-      "The Yokozuna Deliberation Council is watching closely, stating %SHIKONA% remains a candidate if he secures the cup.",
-      "'We expect greatness from %SHIKONA%, but the white rope requires a yusho to validate it,' the council announces.",
-      "Despite the solid run, the message for %SHIKONA% is clear: only a championship next tournament will elevate him."
-    ],
-    "score_threshold": [
-      "'A score greater than 12 gives extra credence to his case,' the Chief Judge remarks on %SHIKONA%.",
-      "The YDC notes that %SHIKONA%'s 13-win performance strengthens his Yokozuna candidacy considerably.",
-      "'Double-digit wins are expected — 13 and above is what truly moves the needle,' the Chief Judge says.",
-      "The committee highlights %SHIKONA%'s impressive win count, pointing to 13 victories as the mark of a true Yokozuna candidate.",
-      "'Reaching 13 wins is no small feat; it proves %SHIKONA% has the consistency required for the highest rank,' notes the YDC.",
-      "Surpassing the 12-win mark sends a strong message — %SHIKONA%'s bid for the tsuna is backed by undeniable results."
-    ]
-  },
-  "ozeki_stake": [
-    "%SHIKONA% can stake his claim for Ozeki next time with another strong performance.",
-    "With this result, %SHIKONA% puts himself firmly in the Ozeki promotion conversation.",
-    "'I know what's at stake — another tournament like this and the promotion talk becomes real,' %SHIKONA% says."
+ "champion": {
+  "walking_wounded": [
+   "%SHIKONA% reveals the toll: 'I got the shock of my life when my left big toe went mid-bout.'",
+   "'I neither thought about pulling out nor changing my style,' says %SHIKONA%, battling through visible pain.",
+   "%SHIKONA% admits the injury was worse than publicly known: 'Every bout was a test of willpower.'"
   ],
-  "ozeki_comeback_yusho": [
-    "He is the first to respond to demotion by taking the cup in the following meet — %SHIKONA% writes his name in history.",
-    "History written — a demoted Ozeki, %SHIKONA% claims the Emperor's Cup in his very next tournament.",
-    "%SHIKONA% silences every doubt with a yusho immediately following his Ozeki demotion — an extraordinary response."
+  "persevered": [
+   "'I neither thought about pulling out nor changing my style,' %SHIKONA% states firmly.",
+   "%SHIKONA% insists the injury never crossed his mind as a reason to withdraw.",
+   "'Pain is temporary — the Emperor's Cup is forever,' %SHIKONA% declares."
   ],
-  "ozeki_comeback_reflection": [
-    "%SHIKONA% looked distant even 30 minutes before the final bout, the weight of the moment visible on his face.",
-    "'A third title from the past five looked distant even 30 minutes before the final bout,' %SHIKONA% recalls.",
-    "The champion's eyes reveal the pressure: %SHIKONA% admits the comeback yusho felt improbable until the very end."
+  "growth": [
+   "'I showed everyone there is more to me than just youth and momentum,' %SHIKONA% reflects.",
+   "%SHIKONA% speaks with newfound maturity: 'This title proves I can win with more than just raw energy.'",
+   "'I'm not just a young wrestler anymore — I'm a champion,' %SHIKONA% says with quiet pride."
   ],
-  "lower_division": {
-    "first_honor": [
-      "%SHIKONA% savors his first %DIVISION% championship — a milestone moment in his young career.",
-      "'This is my first divisional honor — I can hardly believe it,' says %SHIKONA%.",
-      "%SHIKONA% celebrates a maiden %DIVISION% yusho, the first step on what he hopes is a long journey."
-    ],
-    "career_goal": [
-      "'Salaried rank within the next 3 years — that's my goal,' %SHIKONA% declares with determination.",
-      "%SHIKONA% sets his sights on sekitori status: 'I must keep training well and the results will come.'",
-      "'I set myself up to attack non-stop — that's what got me here,' %SHIKONA% says of his divisional win."
-    ],
-    "coach_gratitude": [
-      "'My gratitude to coach Yamada — he believed in me when no one else did,' %SHIKONA% says emotionally.",
-      "%SHIKONA% thanks his amateur coach: 'Everything I have is built on what he taught me.'",
-      "'My high school coach told me I could make it — I hope he's watching,' says %SHIKONA%."
-    ]
-  }
+  "diary": [
+   "%SHIKONA% reveals he started keeping a diary of every daily activity during the tournament.",
+   "'I write down everything — what I ate, how I felt, what I trained. It keeps me focused,' says %SHIKONA%.",
+   "%SHIKONA% credits his tournament preparation to meticulous journaling of his daily routine.",
+   "'I started drawing my opponents in a notebook every night to visualize their tachiai,' %SHIKONA% shares.",
+   "%SHIKONA% admits filling three notebooks this month alone: 'The thoughts had to go somewhere.'",
+   "'Every morning I read my notes from the last time I lost to these men,' %SHIKONA% says of his meticulous records.",
+   "A peek behind the curtain: %SHIKONA% notes that writing down three things he's grateful for each day settled his pre-bout nerves."
+  ],
+  "superstition": [
+   "%SHIKONA% switched his yukata after a defeat to one bearing the motif of his hometown.",
+   "Superstition or routine — %SHIKONA% wore the same yukata every day after his first win.",
+   "'I changed everything after that loss — even the yukata,' %SHIKONA% admits with a sheepish grin.",
+   "%SHIKONA% reveals he ate the exact same meal of chicken and rice for 15 straight days to maintain his winning streak.",
+   "'I didn't shave after day three,' %SHIKONA% laughs, rubbing his chin. 'I didn't want to cut my luck.'",
+   "Fans noticed %SHIKONA% tapping the salt basket three times before every bout this basho — a new ritual that clearly paid off.",
+   "%SHIKONA% credits a small omamori charm from his hometown shrine, kept hidden in his mawashi string during every bout.",
+   "'I refused to read any newspapers during the tournament. Bad energy,' %SHIKONA% states matter-of-factly."
+  ],
+  "clinic_visit": [
+   "%SHIKONA% heads to the clinic to verify the damage done during the tournament.",
+   "'I'll get checked out tomorrow — the adrenaline is still masking a lot,' %SHIKONA% says.",
+   "Post-tournament medical visit confirmed for %SHIKONA% — the champion's body needs attention."
+  ],
+  "title_parade": [
+   "%SHIKONA%'s title parade sees a flag bearer from the same stable leading the way.",
+   "The champion's car winds through the streets as %SHIKONA% waves to supporters from the parade.",
+   "A senior stablemate carries the banner as %SHIKONA% celebrates his yusho with a traditional parade."
+  ],
+  "persona_stoic": [
+   "%SHIKONA% faces the press with characteristic brevity: 'I did what was required. Nothing more.'",
+   "Few words from %SHIKONA% in the press room — a nod, a slight bow, and a simple 'I am satisfied.'",
+   "True to form, %SHIKONA% offers only the essentials: 'The result speaks for itself.'"
+  ],
+  "persona_villain": [
+   "%SHIKONA% smirks at the assembled reporters: 'Did anyone doubt me? They should have known better.'",
+   "'I told you all I would take the cup. None of you believed me,' %SHIKONA% declares with a cold grin.",
+   "%SHIKONA% relishes the discomfort of the press corps: 'The look on your faces — that's the best part of winning.'"
+  ],
+  "persona_celebrity": [
+   "%SHIKONA% charms the press room with a warm smile: 'This one is for everyone who believed in me.'",
+   "'I'm grateful for all the support — the fans, my stable, everyone,' %SHIKONA% beams, working the room.",
+   "%SHIKONA% fields questions with charisma, even pausing for a selfie with a junior reporter: 'This is what sumo is about — connection.'"
+  ],
+  "persona_firebrand": [
+   "%SHIKONA% pounds the table: 'I said I'd win and I WON! Anyone who doubted me — look at me NOW!'",
+   "'This is just the beginning! I'm coming for everything!' %SHIKONA% roars at the press.",
+   "%SHIKONA% fires up the press room with raw emotion: 'I fought every bout like it was my last! That's how you win a yusho!'"
+  ],
+  "persona_neutral": [
+   "%SHIKONA% addresses the press with measured words: 'I prepared well and the results followed.'",
+   "'It was a difficult tournament, but I stayed focused on each bout,' %SHIKONA% states evenly.",
+   "%SHIKONA% offers a balanced assessment: 'There were moments of doubt, but my training carried me through.'"
+  ],
+  "weight_journey": [
+   "'My weight just wasn't increasing as planned — I struggled to bulk up for the longest time,' %SHIKONA% admits.",
+   "'There were months where the scale wouldn't move no matter what I ate,' %SHIKONA% reflects on his bulk journey.",
+   "%SHIKONA% credits his breakthrough to finally filling out his frame: 'The weight came, and with it, the power.'"
+  ],
+  "master_intervention": [
+   "'My master intervened before match 7 — that conversation changed everything,' %SHIKONA% reveals.",
+   "%SHIKONA% credits his oyakata's mid-basho intervention: 'He saw something in me that I'd lost sight of.'",
+   "'The master pulled me aside and reset my mindset — I owe this title to that moment,' %SHIKONA% says gratefully."
+  ],
+  "early_struggle": [
+   "'There were certainly times when I couldn't really see the path ahead,' %SHIKONA% admits of his long road to the title.",
+   "%SHIKONA% reflects on the journey: 'Five tournaments of struggle before this moment — every one taught me something.'",
+   "'I doubted myself many times over the years — but I kept showing up,' %SHIKONA% says with quiet emotion."
+  ],
+  "career_highlight_reflection": [
+   "%SHIKONA% reflects on a favorite memory: 'That 7-7 bout win was the moment I knew I could do this.'",
+   "'My favorite sumo memory? Beating %OPPONENT% on senshuraku — that changed everything,' %SHIKONA% recalls.",
+   "%SHIKONA% smiles at the memory: 'The day I got my first kinboshi — that's when I started believing a title was possible.'"
+  ]
+ },
+ "prize_winner": {
+  "veteran_emotional": [
+   "'I tensed up when I heard of the potential prize,' admits the veteran %SHIKONA%, eyes glistening.",
+   "%SHIKONA%, a 30-year veteran, struggles to compose himself: 'I never thought I'd be up for it.'",
+   "'At my age, to receive this prize — it means everything,' says %SHIKONA% with visible emotion."
+  ],
+  "fought_match_not_situation": [
+   "'I fought the match and not the situation,' %SHIKONA% explains calmly.",
+   "%SHIKONA% credits his mental approach: 'I focused on the bout, not the stakes.'",
+   "'The pressure was there, but I refused to let it dictate my sumo,' %SHIKONA% reflects."
+  ],
+  "rival_frustration": [
+   "'Damn it, I lost to him again,' %SHIKONA% is overheard muttering after the press conference.",
+   "Overheard from %SHIKONA%'s corner: frustration at once again falling to the champion.",
+   "%SHIKONA% masks his frustration in public, but the competitive fire burns clearly behind his words."
+  ],
+  "fighting_name_vindication": [
+   "'To have it conferred upon me while still in a cotton sash — and now to win this prize,' %SHIKONA% says with pride.",
+   "%SHIKONA% reflects on his early shikona: 'They gave me this name before I was salaried. Today I proved I deserved it.'",
+   "'The fighting name was a burden when I was young — now it's a badge of honor,' %SHIKONA% declares."
+  ],
+  "cohort_pride": [
+   "'All four lads in this photo went on to make salaried level — I'm just the first to win a prize,' %SHIKONA% says proudly.",
+   "%SHIKONA% credits his recruitment class: 'We pushed each other from day one. This prize belongs to all of us.'",
+   "'My cohort — every one of them made sekitori. That kind of competition forges you,' %SHIKONA% reflects."
+  ],
+  "repeat_honor": [
+   "Asked about the %ORDINAL_WORD% %PRIZE_NAME% of his career, %SHIKONA% bows deeply: \"Each one means more than the last.\"",
+   "\"The %ORDINAL_WORD% time,\" %SHIKONA% smiles, holding the %PRIZE_NAME% certificate. \"You never get used to this.\"",
+   "%SHIKONA% called the %PRIZE_NAME% — his %ORDINAL_WORD% — the sweetest yet: \"The committee keeps demanding more, and I keep trying to answer.\""
+  ]
+ },
+ "ydc_bid": {
+  "continuation": [
+   "The Chief Judge notes that %SHIKONA%'s Yokozuna bid continues, but he will have to win the title to rise.",
+   "'%SHIKONA% has the qualities, but the yusho is the threshold,' the Chief Judge states.",
+   "The YDC acknowledges %SHIKONA%'s strong tournament but reaffirms: only a championship will suffice.",
+   "The Yokozuna Deliberation Council is watching closely, stating %SHIKONA% remains a candidate if he secures the cup.",
+   "'We expect greatness from %SHIKONA%, but the white rope requires a yusho to validate it,' the council announces.",
+   "Despite the solid run, the message for %SHIKONA% is clear: only a championship next tournament will elevate him."
+  ],
+  "score_threshold": [
+   "'A score greater than 12 gives extra credence to his case,' the Chief Judge remarks on %SHIKONA%.",
+   "The YDC notes that %SHIKONA%'s 13-win performance strengthens his Yokozuna candidacy considerably.",
+   "'Double-digit wins are expected — 13 and above is what truly moves the needle,' the Chief Judge says.",
+   "The committee highlights %SHIKONA%'s impressive win count, pointing to 13 victories as the mark of a true Yokozuna candidate.",
+   "'Reaching 13 wins is no small feat; it proves %SHIKONA% has the consistency required for the highest rank,' notes the YDC.",
+   "Surpassing the 12-win mark sends a strong message — %SHIKONA%'s bid for the tsuna is backed by undeniable results."
+  ]
+ },
+ "ozeki_stake": [
+  "%SHIKONA% can stake his claim for Ozeki next time with another strong performance.",
+  "With this result, %SHIKONA% puts himself firmly in the Ozeki promotion conversation.",
+  "'I know what's at stake — another tournament like this and the promotion talk becomes real,' %SHIKONA% says."
+ ],
+ "ozeki_comeback_yusho": [
+  "He is the first to respond to demotion by taking the cup in the following meet — %SHIKONA% writes his name in history.",
+  "History written — a demoted Ozeki, %SHIKONA% claims the Emperor's Cup in his very next tournament.",
+  "%SHIKONA% silences every doubt with a yusho immediately following his Ozeki demotion — an extraordinary response."
+ ],
+ "ozeki_comeback_reflection": [
+  "%SHIKONA% looked distant even 30 minutes before the final bout, the weight of the moment visible on his face.",
+  "'A third title from the past five looked distant even 30 minutes before the final bout,' %SHIKONA% recalls.",
+  "The champion's eyes reveal the pressure: %SHIKONA% admits the comeback yusho felt improbable until the very end."
+ ],
+ "lower_division": {
+  "first_honor": [
+   "%SHIKONA% savors his first %DIVISION% championship — a milestone moment in his young career.",
+   "'This is my first divisional honor — I can hardly believe it,' says %SHIKONA%.",
+   "%SHIKONA% celebrates a maiden %DIVISION% yusho, the first step on what he hopes is a long journey."
+  ],
+  "career_goal": [
+   "'Salaried rank within the next 3 years — that's my goal,' %SHIKONA% declares with determination.",
+   "%SHIKONA% sets his sights on sekitori status: 'I must keep training well and the results will come.'",
+   "'I set myself up to attack non-stop — that's what got me here,' %SHIKONA% says of his divisional win."
+  ],
+  "coach_gratitude": [
+   "'My gratitude to coach Yamada — he believed in me when no one else did,' %SHIKONA% says emotionally.",
+   "%SHIKONA% thanks his amateur coach: 'Everything I have is built on what he taught me.'",
+   "'My high school coach told me I could make it — I hope he's watching,' says %SHIKONA%."
+  ]
+ },
+ "sansho_snub": [
+  "No prizes for %SHIKONA% despite %WINS% wins — the committee passed him over, and the omission is already being debated.",
+  "%SHIKONA% goes home empty-handed: %WINS% wins and not a single special prize. \"All I can do is win more,\" he shrugged.",
+  "The snub of the basho: %SHIKONA%, %WINS% wins, zero sansho. Even rival oyakata called it harsh."
+ ]
 }
