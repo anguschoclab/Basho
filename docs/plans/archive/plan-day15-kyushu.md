@@ -574,27 +574,27 @@ All eight steps landed across commits `81ad0471` → `88239a8f` (AA9 → AA1/AA3
 8. **Retirement variants** — `retirementNarrative.ts` section union +
    memorial path + AA18 variant gates.
 
-### Phase C — battery 〔IN PROGRESS — status below〕
+### Phase C — battery 〔COMPLETE except running probe — status below〕
 
 `bun run type-check` ✅ clean · `bun run lint:commit` ✅ (pre-commit hook,
-all commits pass) · `bun run build` ✅ green · `bun run test` 〔final run
-in progress; prior run 1163/1170 — fixed since: sekitoriPresser literal
-resolve paths, CHAIRMAN+COUNT+ILLNESS bag tokens, perf-hotspot
-set-membership fix, functionLength splits — `emitPressNotables`,
-`buildYdcReferences`, `emitLegacyVariant`, `emitMemorialLines`; remaining
-= avatar×6 PRE-EXISTING on clean main, snap×2 `mostWinsInYear` drift
-(updated -u, legitimate), timings baseline (merged `9e767bf7`)〕 ·
+all commits pass) · `bun run build` ✅ green · `bun run test` ✅
+1167/1170 files — avatar×6 fail identically on clean main (pre-existing);
+HistoryDashboard×2 were my new card's count assertions, fixed
+`affa9010`; snap drift updated -u (`9e767bf7`) ·
 `bun run test:timings` regen ✅ (baseline merged in `9e767bf7`) ·
 `boutNarrative.golden.test.ts.snap` ✅ clean — 10 tests pass, zero snap
 drift from the AA1 ordering change ·
 `scripts/sim/determinism-double-run.ts` ✅ PASS — byte-identical runs
 (21,527,656 bytes, horizon=basho) with henka physics + illness + defiance
-in the build · `bun run test:slow` ☐ · 25-yr AA16 probe 〔RUNNING —
-restarted post-tuning with kyujo/illness counters; first run (old
-constants): ~8-12 dropouts/yr tapering to 0 by yr 7 as the strict age gate
-drained — motivated the debut-window widening; 0 deaths at 1e-5 onset〕 ·
-e2e smoke ☐ · close-out commit + `docs/plans/megaplan.md`
-§1 `W AA` row + this plan → `docs/plans/archive/plan-day15-kyushu.md`.
+in the build · `bun run test:slow` ✅ 18/19 — lintStrictGate "failure" is a
+240s execSync timeout under parallel load; standalone `eslint . --format
+json` = zero errors · e2e smoke ✅ 6/6 (golden-path + workstream) · 25-yr
+AA16 probe 〔RUNNING yr ~11/25 — **deaths landing on target**: 2 deaths in
+11 yrs ≈ 1/5.5yr vs real ~1/5-7yr; dropouts front-loaded (~44 in first 3
+yrs) then low-level churn 0-3/yr via debut window; population 716→623
+gentle decline; kyujo steady 3-7; `ill` concurrent ≤2〕 · close-out ✅
+`704ba9f4` — `docs/plans/megaplan.md` §1 `W AA` row + §3 deferred items +
+this plan → `docs/plans/archive/plan-day15-kyushu.md`.
 
 ### Attrition tuning pass ✅ `9e767bf7` + surfacing `d165a691`
 
