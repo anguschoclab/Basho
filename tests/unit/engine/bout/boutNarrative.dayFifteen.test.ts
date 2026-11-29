@@ -223,3 +223,64 @@ describe("AA3 — title-decider beat (must win to force playoff)", () => {
     expect(tagged(r, "yusho_decider")).toHaveLength(0);
   });
 });
+
+describe("AA5 — clean-call edge extension", () => {
+  function edgeWorld(east: Rikishi, west: Rikishi) {
+    const basho = MockFactory.createBasho({
+      day: 15,
+      standings: new Map([
+        [east.id, { wins: 8, losses: 6 }],
+        [west.id, { wins: 8, losses: 6 }],
+      ]),
+    }) as BashoState;
+    return makeBoutWorld(east, west, { currentBasho: basho });
+  }
+
+  it("fires 'judges saw no need to confer' on a clean forced-out edge finish", () => {
+    const east = mockRikishi("e-push", { rank: "maegashira", division: "makuuchi" });
+    const west = mockRikishi("w-edge", { rank: "maegashira", division: "makuuchi" });
+    const result = makeBoutResult({
+      winner: "east",
+      monoii: false,
+      log: [
+        { phase: "tachiai", data: { tick: 0 } },
+        {
+          phase: "edge_crisis",
+          data: { side: "west", escaped: false, forced: true, controversial: false },
+        },
+      ],
+    });
+    const r = narrate(east, west, edgeWorld(east, west), result);
+    expect(tagged(r, "close_call").length).toBeGreaterThan(0);
+  });
+
+  it("stays silent when the forced-out was controversial (mono-ii territory)", () => {
+    const east = mockRikishi("e-push", { rank: "maegashira", division: "makuuchi" });
+    const west = mockRikishi("w-edge", { rank: "maegashira", division: "makuuchi" });
+    const result = makeBoutResult({
+      winner: "east",
+      monoii: true,
+      log: [
+        {
+          phase: "edge_crisis",
+          data: { side: "west", escaped: false, forced: true, controversial: true },
+        },
+      ],
+    });
+    const r = narrate(east, west, edgeWorld(east, west), result);
+    expect(tagged(r, "close_call")).toHaveLength(0);
+  });
+
+  it("keeps the original hair-down clean-call path working", () => {
+    const east = mockRikishi("e-throw", { rank: "maegashira", division: "makuuchi" });
+    const west = mockRikishi("w-down", { rank: "maegashira", division: "makuuchi" });
+    const result = makeBoutResult({
+      winner: "east",
+      monoii: false,
+      hairDown: true,
+      kimarite: "uwatenage",
+    });
+    const r = narrate(east, west, edgeWorld(east, west), result);
+    expect(tagged(r, "close_call").length).toBeGreaterThan(0);
+  });
+});

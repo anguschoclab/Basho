@@ -1985,14 +1985,25 @@ function beatCleanCall(p: PbpPipeline): void {
   // counted as down) decided cleanly with no mono-ii. Finally emits the
   // dormant `close_call` tag. Must run after beatHairDown — that beat is
   // what sets `result.hairDown` on this bout.
-  if (result.monoii || result.hairDown !== true) return;
+  // W AA — widened: a forced-out at the edge the judges let stand without
+  // convening counts too (controversial always implies monoii — gate on
+  // `forced` instead).
+  const hasCleanForcedEdge = (result.log ?? []).some(
+    (e) =>
+      e.phase === "edge_crisis" && e.data?.forced === true && e.data?.controversial !== true
+  );
+  if (result.monoii || (result.hairDown !== true && !hasCleanForcedEdge)) return;
   push(
-    BardEngine.resolve(postBoutRng, "post_bout.clean_call", {
-      WINNER: winnerRikishi.shikona,
-      LOSER: loserRikishi.shikona,
-      winnerId: winnerRikishi.id,
-      loserId: loserRikishi.id,
-    }).text,
+    BardEngine.resolve(
+      postBoutRng,
+      result.hairDown === true ? "post_bout.clean_call" : "post_bout.clean_edge",
+      {
+        WINNER: winnerRikishi.shikona,
+        LOSER: loserRikishi.shikona,
+        winnerId: winnerRikishi.id,
+        loserId: loserRikishi.id,
+      }
+    ).text,
     "post_bout",
     ["close_call"]
   );

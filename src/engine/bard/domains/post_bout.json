@@ -229,6 +229,11 @@
   "A clean call from the gyoji — %LOSER% was down, and there was nothing to discuss.",
   "No mono-ii needed here — the gyoji's call on %LOSER% is beyond dispute."
  ],
+ "clean_edge": [
+  "Forced out right at the edge — but the judges saw no need to confer. Clean win for %WINNER%.",
+  "A tight call at the tawara, but no mono-ii — %WINNER%’s push-out stands, no dispute.",
+  "%WINNER% drove him over cleanly — the judges never moved. A good call, and a good finish."
+ ],
  "bloodied_unfazed": [
   "Bloodied but unfazed — %WINNER% fights on and takes the win.",
   "A cut for %WINNER%, but it never troubled him — on to victory.",
