@@ -70,12 +70,10 @@ export function phase06_yearly_boundary(world: WorldState): StateImpact {
   builder.merge(infraImpact);
 
   // 0.3 Phase 5: Legacy & World Circuit
-  // Oyakata aging must precede the succession gate: the mandatory-retirement
-  // check reads o.age, so running it against last year's value retires every
-  // master one year late (v10 audit: all 47 outgoing masters exited at 66).
-  ageOyakata(builder, world);
-
-  // Succession checks for all stables
+  // Oyakata aging + heir loans resolved a phase earlier in
+  // phase06_oyakata_prep — tickSuccessionCheck reads the phase-input world,
+  // so both must land in currentWorld before this point (aging queued here
+  // would be invisible to the check: v10 exits all landed at 66).
   builder.merge(DynastyService.tickSuccessionCheck(world));
 
   // World Circuit invitations — per-heya appends compose through merge, so
@@ -241,18 +239,6 @@ function ageRikishiAndUpdateRecords(builder: ImpactBuilder, world: WorldState): 
  * overwrite collections.oyakataToAdd from DynastyService.tickSuccessionCheck
  * via updateWorldField.
  */
-function ageOyakata(builder: ImpactBuilder, world: WorldState): void {
-  if (!world.oyakata) return;
-  for (const [id, o] of world.oyakata) {
-    const updated: Partial<typeof o> = {
-      age: o.age + 1,
-      yearsInCharge: (o.yearsInCharge ?? 0) + 1,
-    };
-
-    builder.updateOyakata(id, updated);
-  }
-}
-
 /** Per-heya training-philosophy drift (Phase 5 depth). */
 function driftTrainingPhilosophies(builder: ImpactBuilder, world: WorldState): void {
   if (!world.heyas) return;

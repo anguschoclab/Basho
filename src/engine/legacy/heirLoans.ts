@@ -35,6 +35,9 @@ import {
 /** A borrowed heir is at the end of his own career — young sekitori don't
  * leave their stable to wait for a chair. */
 const HEIR_LOAN_MIN_AGE = 30;
+/** Nor one at the retirement cliff himself — a loaned heir must give the
+ * stable years of runway before the succession gate re-fires. */
+const HEIR_LOAN_MAX_AGE = 58;
 /** Window where a loan lands in time: the boundary at which the master's
  * post-increment age reaches 65 fires this very tick. */
 const HEIR_LOAN_TRIGGER_AGE = 64;
@@ -151,7 +154,7 @@ function findDonor(
     if (countsAsForeign(r, world.year)) continue;
     if (!meetsInheritBar(r)) continue;
     const age = r.age ?? world.year - (r.birthYear ?? world.year);
-    if (age < HEIR_LOAN_MIN_AGE) continue;
+    if (age < HEIR_LOAN_MIN_AGE || age >= HEIR_LOAN_MAX_AGE) continue;
     const donorHeya = r.heyaId ? world.heyas.get(r.heyaId) : undefined;
     if (!donorHeya || !donorHeyaKeepsDepth(world, donorHeya, r.id, pendingLoans)) continue;
     let sekitoriBasho = 0;

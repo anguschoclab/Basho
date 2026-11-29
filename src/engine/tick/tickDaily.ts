@@ -195,9 +195,10 @@ export function advanceOneDay(world: WorldState, opts?: AdvanceOptions): WorldSt
       activePhases.push(phases.phase01_monthly_market);
     }
     if (effectiveYearBoundary) {
-      // Heir loans resolve a step early — the transferred heir must already
-      // be a roster member when phase06's succession check runs.
-      activePhases.push(phases.phase06_heir_loans);
+      // Oyakata aging + heir loans resolve a step early — the succession
+      // check reads the phase-input world, so age+1 and the transferred
+      // heir's membership must already be in currentWorld when it runs.
+      activePhases.push(phases.phase06_oyakata_prep);
       activePhases.push(phases.phase06_yearly_boundary);
     }
   }

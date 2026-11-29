@@ -28,7 +28,7 @@ export * from "@/engine/tick/phases/phase01_week_academy";
 
 export * from "@/engine/tick/phases/phase02_context";
 export * from "@/engine/tick/phases/phase05_monthly_boundary";
-export * from "@/engine/tick/phases/phase06_heir_loans";
+export * from "@/engine/tick/phases/phase06_oyakata_prep";
 export * from "@/engine/tick/phases/phase06_yearly_boundary";
 export * from "@/engine/tick/phases/phase06_narrative";
 export * from "@/engine/tick/phases/phase_global_cup";

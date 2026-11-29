@@ -91,11 +91,12 @@ Legend: ✅ measured today · 🆕 instrumented 2026-11-29 · ⬜ not yet measur
 
 | System | Failure modes | Measure |
 | --- | --- | --- |
-| Forced succession at 65 (`tickSuccessionCheck`) | Masters surviving past 65 (was V16-B33 class bug — oyakata lived forever); readiness events fire but no transition | 🆕 `probe-succession.ts` — outgoing-age histogram must cluster AT 65 with **zero over-65** |
-| Heir promotion (`findEligibleSuccessors`→`triggerSuccession`) | Summarized heirs skipped → no full candidate → falls to trustee; heir rate collapses under retiree pruning | 🆕 probe: heir vs trustee split |
-| Trustee fallback (`oyakata_trustee_*`) | Zombie heyas accumulate — a generated trustee has no career, no kabu cost, no persona drift; high trustee share = broken elder pipeline | 🆕 probe: trustee share of transitions (should be low single digits) |
-| Jun-toshiyori expiry | Temporary elders never step down (elderExpiryYear ignored) → kabu-blocked veterans hold chairs forever | 🆕 probe: under-65 transitions with jun expiry |
-| Board-mandated ouster (underperformance) | Fires too often (churn) or never; check vs successionRisk fractions | 🆕 probe: non-age transitions |
+| Forced succession at 65 (`tickSuccessionCheck`) | Masters surviving past 65 (was V16-B33 class bug — oyakata lived forever); readiness events fire but no transition | ✅ v10: all 47 exits at exactly **66** — systematic +1yr lag (check ran before `ageOyakata` in phase06) → FIXED: aging now precedes the gate; v11 must show all-at-65 |
+| Heir promotion (`findEligibleSuccessors`→`triggerSuccession`) | Summarized heirs skipped → no full candidate → falls to trustee; heir rate collapses under retiree pruning | ✅ v10: heir=31 / trustee=16 — pool covers same-heya+alumni+historical-Y/O; residual gap = zero qualifying heir league-wide → `phase06_heir_loans` added (JSA sister-stable heir borrowing) |
+| Trustee fallback (`oyakata_trustee_*`) | Zombie heyas accumulate — a generated trustee has no career, no kabu cost, no persona drift; high trustee share = broken elder pipeline | ✅ v10: 16/47 = 34%, clustered 2028-2030 (genesis cohort hit 65 before heirs matured) — heir loans should cut this to low single digits |
+| Jun-toshiyori expiry | Temporary elders never step down (elderExpiryYear ignored) → kabu-blocked veterans hold chairs forever | ✅ v10: zero under-65 exits — no leak observed; probe keeps watching |
+| Board-mandated ouster (underperformance) | Fires too often (churn) or never; check vs successionRisk fractions | ✅ v10: zero non-age exits in first-gen window — fund-settle fix prevents insolvency churn loop |
+| Legacy ledger (`heya.lineage`) | Succession paths wrote `oyakataId` directly → ledger stayed empty (v10: 46/47 transitions unrecorded) → HistoryDashboard showed nothing | 🆕 v11: `reconcileOyakataLineage` at the resolveImpacts chokepoint + genesis/founding tenure-1 seeds — ledger stat must show ≥1 tenure/heya, transitions ≈ closed tenures |
 
 ### F3. Founding, closing & merging
 
@@ -175,9 +176,10 @@ Legend: ✅ measured today · 🆕 instrumented 2026-11-29 · ⬜ not yet measur
 2. **Same-heya bout scan** — 🆕 landed: per-year scan of `world.basho.matches`
    for shared heyaId (legal only in playoffs); also counts cross-division
    callups + 8th-bout odd-card handling.
-3. **Succession transitions** — 🆕 landed: `heya.oyakataId` diffed per year;
-   audit prints heir/trustee split + outgoing-age distribution (65-rule
-   enforcement: must cluster AT 65, zero over).
+3. **Succession transitions + legacy-ledger coverage** — 🆕 landed:
+   `heya.oyakataId` diffed per year; audit prints heir/trustee split,
+   outgoing-age distribution (65-rule: cluster AT 65, zero over), and total
+   `heya.lineage` tenures vs empty ledgers.
 4. **Retiree-field integrity after year-end summarization** — verify a
    summarized retiree still carries `careerPeakDivision`, `retirementReason`,
    `careerHistory`, `potential.eliteCeiling`. ⬜ TODO — tripwire: the reason

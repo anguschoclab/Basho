@@ -65,11 +65,11 @@ for (let yr = 0; yr < YEARS; yr++) {
     const prev = prevMasters.get(hid);
     if (h.oyakataId && prev && h.oyakataId !== prev) {
       const out = currentWorld.oyakata?.get(prev);
-      const kind: Transition["kind"] = h.oyakataId.includes("trustee")
-        ? "trustee"
-        : out != null
-          ? "heir"
-          : "unknown";
+      // Succession removes the outgoing master from the oyakata registry on
+      // most paths, so `out` is usually undefined — the INCOMING id is the
+      // reliable signal: trustees are `oyakata_trustee_*`, everything else
+      // is a real promoted heir.
+      const kind: Transition["kind"] = h.oyakataId.includes("trustee") ? "trustee" : "heir";
       transitions.push({
         year,
         heyaName: h.name,
@@ -123,6 +123,10 @@ for (const h of currentWorld.heyas.values()) {
   openTenures += l.filter((t) => t.endYear === undefined).length;
 }
 console.log(`\nLegacy ledger: ${tenureTotal} tenures | ${emptyLedger} heyas with empty lineage | ${openTenures} open tenures`);
+const heirLoans = (currentWorld.events?.log ?? []).filter(
+  (e) => (e.data as { incident?: string } | undefined)?.incident === "heir_loan"
+).length;
+console.log(`Heir loans fired: ${heirLoans}`);
 for (const h of currentWorld.heyas.values()) {
   const l = h.lineage ?? [];
   if (l.length > 1) {
