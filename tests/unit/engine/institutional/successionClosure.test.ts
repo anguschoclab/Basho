@@ -158,13 +158,14 @@ describe("succession closure — dying stable folds instead of trustee", () => {
   });
 
   it("closes a prestige-collapsed stable whose roster is too thin to sustain", () => {
-    // Roster 10: above the auto-fold bound (≤8) but below the collapse bound —
-    // folds only because prestige collapse + thin roster compound.
+    // Roster 10 against a 26-man target: 10 ≤ target/2 — genuinely thin, so
+    // prestige collapse + thin roster compound into the fold.
     const { world } = buildWorld({
       dyingId: "h-collapsed",
       rosterSize: 10,
       prestigeBand: "struggling",
     });
+    world.heyas.set("h-collapsed", { ...world.heyas.get("h-collapsed")!, rosterTarget: 26 });
 
     const next = resolveImpacts(world, [DynastyService.tickSuccessionCheck(world)]);
 
@@ -209,11 +210,13 @@ describe("succession closure — dying stable folds instead of trustee", () => {
   });
 
   it("a struggling stable with a thin roster still folds", () => {
+    // Roster 12 against a 26-man target: 12 ≤ target/2 — genuinely thin.
     const { world } = buildWorld({
       dyingId: "h-thin",
       rosterSize: 12,
       prestigeBand: "struggling",
     });
+    world.heyas.set("h-thin", { ...world.heyas.get("h-thin")!, rosterTarget: 26 });
 
     const next = resolveImpacts(world, [DynastyService.tickSuccessionCheck(world)]);
 
@@ -222,12 +225,13 @@ describe("succession closure — dying stable folds instead of trustee", () => {
   });
 
   it("closes a terminally insolvent AND thin stable at 65 — debt compounds a failing operation", () => {
-    // Roster 12 clears the auto-fold bound (≤8) but sits inside the
-    // collapse bound (≤15): insolvency + thin = dying. Same
-    // MERGER_THRESHOLD line as the post-basho insolvency review.
+    // Roster 12 against a 26-man target sits inside the collapse bound:
+    // insolvency + thin = dying. Same MERGER_THRESHOLD line as the
+    // post-basho insolvency review.
     const { world } = buildWorld({ dyingId: "h-bankrupt", rosterSize: 12 });
     world.heyas.set("h-bankrupt", {
       ...world.heyas.get("h-bankrupt")!,
+      rosterTarget: 26,
       funds: MERGER_THRESHOLD - 1,
     });
 
@@ -235,6 +239,21 @@ describe("succession closure — dying stable folds instead of trustee", () => {
 
     expect(next.heyas.has("h-bankrupt")).toBe(false);
     expect(next.closedHeyas?.get("h-bankrupt")).toBeDefined();
+  });
+
+  it("keeps a small stable at its design roster alive — viability is target-relative, not absolute", () => {
+    // Regression pin (probe-attrition): HEYA_ROSTER_TARGETS seeds real
+    // stables at 5-9 men by design. A 6-man stable at target=6 held the
+    // absolute ≤8 fold bound and folded on its first oyakata loss — the
+    // 45→10 league die-off that collapsed the demographic floor. At
+    // ≥half its target it is a functioning room and gets a caretaker.
+    const { world } = buildWorld({ dyingId: "h-small", rosterSize: 6 });
+    world.heyas.set("h-small", { ...world.heyas.get("h-small")!, rosterTarget: 6 });
+
+    const next = resolveImpacts(world, [DynastyService.tickSuccessionCheck(world)]);
+
+    expect(next.heyas.has("h-small")).toBe(true);
+    expect(next.heyas.get("h-small")?.oyakataId).toContain("oyakata_trustee_");
   });
 
   it("keeps an insolvent-but-healthy stable alive under a trustee — debt alone is not death", () => {

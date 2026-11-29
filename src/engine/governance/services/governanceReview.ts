@@ -30,6 +30,8 @@ import {
   PRESTIGE_COLLAPSE_BAND,
   NON_FINANCIAL_MERGER_MAX_ROSTER,
 } from "@/constants/engine/economic";
+import { SUCCESSION_COLLAPSE_MAX_ROSTER } from "@/constants/engine/succession";
+import { getHeyaRosterTarget } from "@/engine/generation/RecruitmentController";
 
 /**
  * Financial insolvency check: scandal report, bailout loans,
@@ -166,10 +168,22 @@ function reviewFinancialInsolvency(
     bumpTenure(world, builder, heya.id, { insolvencyEvents: 1 });
   }
   const queuedEquity = builder.build().entities?.heyaUpdates?.get(heya.id)?.funds ?? heya.funds;
+  // A functioning room does not fold for debt alone — same relative bound as
+  // the succession door: a roster holding at least half its design size is a
+  // viable stable that escalates through the insolvencyEvents
+  // (forced-succession) path instead of a merger. Only a roster that has
+  // ALSO collapsed reaches the fold; without this gate the early-game
+  // fixed-cost floor bankrupts most small stables inside three years
+  // (probe-attrition: 45→10 heyas, which collapses the recruitment
+  // population target to zero forever).
+  const rosterCollapsed =
+    getHeyaRoster(world, heya.id).length <=
+    Math.min(SUCCESSION_COLLAPSE_MAX_ROSTER, getHeyaRosterTarget(heya) / 2);
   if (
     queuedEquity < MERGER_THRESHOLD &&
     heya.id !== world.playerHeyaId &&
-    world.heyas.size > HEYA_FLOOR
+    world.heyas.size > HEYA_FLOOR &&
+    rosterCollapsed
   ) {
     // Resolve the queued batch before merging: the stale input world still
     // lists heyas already merged this pass as targets, misses rosters

@@ -33,6 +33,7 @@ import { getHeya, getRikishi, getHeyaRoster } from "@/engine/core/queries";
 import { adjustBrandForOyakata } from "@/engine/keshoMawashi/HeyaBrandGenerator";
 import type { Id } from "@/engine/types/common";
 import { executeMerger, findMergerTarget } from "@/engine/economy/mergers";
+import { getHeyaRosterTarget } from "@/engine/generation/RecruitmentController";
 import {
   HEYA_FLOOR,
   PRESTIGE_COLLAPSE_BAND,
@@ -760,13 +761,21 @@ function closeIfHeirlessAndDying(world: WorldState, heya: Heya, builder: ImpactB
   // inside the window only persistent sanction still counts as dying.
   const inFoundingGrace =
     heya.foundedYear !== undefined && world.year - heya.foundedYear < FOUNDING_GRACE_YEARS;
+  // Viability is relative to the stable's own roster target, not an absolute
+  // headcount: HEYA_ROSTER_TARGETS deliberately seeds ~15 real stables at
+  // 5-9 men, so a small room holding ≥half its design roster is viable and
+  // attracts a caretaker — the absolute floors (8/15) folded every healthy
+  // small stable at the first succession, collapsing the league 45→10
+  // stables and the demographic floor with it (probe-attrition).
+  const target = getHeyaRosterTarget(heya);
+  const belowCollapse = rosterSize <= Math.min(SUCCESSION_COLLAPSE_MAX_ROSTER, target / 2);
+  const belowClosure = rosterSize <= Math.min(SUCCESSION_CLOSURE_MAX_ROSTER, target / 2);
   const dying =
     persistentlySanctioned ||
     (!inFoundingGrace &&
-      (((heya.funds ?? 0) <= MERGER_THRESHOLD && rosterSize <= SUCCESSION_COLLAPSE_MAX_ROSTER) ||
-        (heya.prestigeBand === PRESTIGE_COLLAPSE_BAND &&
-          rosterSize <= SUCCESSION_COLLAPSE_MAX_ROSTER) ||
-        rosterSize <= SUCCESSION_CLOSURE_MAX_ROSTER));
+      (((heya.funds ?? 0) <= MERGER_THRESHOLD && belowCollapse) ||
+        (heya.prestigeBand === PRESTIGE_COLLAPSE_BAND && belowCollapse) ||
+        belowClosure));
   if (!dying) return false;
 
   // Branches fold back into the mother line when the parent can absorb;
