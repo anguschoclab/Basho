@@ -59,6 +59,8 @@ Last harmonized: 2026-11-20 (sources: the 8 plans in `docs/plans/archive/` + W R
 
 ## 3. Deferred items registry (documented, deliberately not built)
 
+Companion register: `docs/plans/deferred-sumo-backlog.md` — open items swept out of completed session plans (O8 watch = P0 below, StrategicPlanner includes-over-Set, small-stable deficit watch). Fold remaining items into this section at the next harmonization pass.
+
 ### JSA real-rule gaps (catalog)
 
 - ~~**Yokozuna joi back-loading**~~ — **LANDED**: real yokozuna face M4→M1 Days 1–3, M1→M4/K/S Days 4–7, defer Y×O until Day 11 and top Y×Y until Day 15 (`kore_yori_sanyaku`), with locked `DramaMatchmaker` swap guards (`yokozunaJoiBackloading.test.ts`).
