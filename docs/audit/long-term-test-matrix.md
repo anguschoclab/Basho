@@ -20,6 +20,9 @@ Legend: ✅ measured today · 🆕 instrumented 2026-11-29 · ⬜ not yet measur
 | Bust + derailment mechanics | Bust-eligible cohort inflates (31 eligible v7); rate wanders off ~12% | bust audit lines — ✅ |
 | CA/PA 0-200 layer | Realization saturates at 1.0 (med=0.95 v6 — high); fog-perceived drift | realization percentiles — ✅ |
 | Youth-bias NPC bidding | 15-16yo win bids they shouldn't; debut age under-shoots real ~17 | debutAge column + intake probe medAge |
+| **Year-end retired-rikishi summarization** (archival, `57548f22`) | **Highest-risk class**: the summarizer can prune fields other systems still read — `careerPeakDivision`, `retirementReason`, `careerHistory`, records, `potential.eliteCeiling`. Any retiree field read post-summary is a latent crash-or-misread. Also: `historicalRikishi` map growth is the memory bound | ⬜ verify a summarized retiree keeps every field the audit + HoF + records + fallen-stall read; 🆕 reason histogram breaks if `retirementReason` is pruned |
+| JSA-backed waiver for dead/dying parents (`e4ad80ea`) | Orphan deshi minted without source-heya bookkeeping; waiver spam | 🆕 event histogram |
+| Founder-brings-deshi on branch-out (`f7aff52c`) | Deshi-follow transfers desync `rikishiIds` (the orphan class again — this path bypassed once before) | ✅ orphan counter; branch med-roster line |
 
 ## B. Foreign pipeline
 
@@ -63,6 +66,15 @@ Legend: ✅ measured today · 🆕 instrumented 2026-11-29 · ⬜ not yet measur
 | Debt-settlement on succession | Handover masks insolvency → zombie heyas | closureReasons mix — mergers should stay > deaths |
 | Founding fragility grace + FOUNDING_CHANCE | Founding drought (v6: 12 foundings/25y, bench 10) or spam | ✅ founding funnel line |
 | Kensho / tsukebito / sponsor economy | Wealth Gini drift (0.795 last); sponsor concentration in top heyas | fund quartiles |
+| Kinboshi economics + hoshitori (`0dfe9ba2`) | Kinboshi payout inflation feeding the rich; ginboshi/hoshitori records corrupt | earnings p90/max; hoshitori spot-check |
+| Exhibition basho + jungyo tour-days (`1a0e5738`, `c15e5081`) | Fatigue/injury accumulation from tours compounds yearly; jungyo revenue drift; the 2027 tour reduction actually applies | ✅ jungyo tour-days line; injury-rate trend |
+
+## E2. Youth academies (new section)
+
+| System | Failure modes | Measure |
+|---|---|---|
+| Academy staff hiring + budget + weekly dev (`7e6ca7b0`) | Prospect production over/under-flows the pool over 25y; academy grads bypass normal intake gates; staff churn dead-ends | ⬜ academy-graduates-per-year count; pool-source mix |
+| Foreign academy buildings (e.g. Mongolia) | Foreign academies mint rikishi outside the slot rules or the origin table | ⬜ foreign intake by source (academy vs pool) |
 
 ## F. Governance & succession
 
@@ -85,6 +97,8 @@ Legend: ✅ measured today · 🆕 instrumented 2026-11-29 · ⬜ not yet measur
 | Henka backfire | Catastrophic-fail rate off design | event histogram (`henka` narrative) |
 | Mono-ii/shimpan reviews | Overturn rate drifts; review spam | 🆕 event histogram |
 | Grip-battle depth | PBP only — no sim signal (unit tests) | — |
+| Edge tactics — nekodamashi, shini-tai timeout, kinjite, yaocho (`d9444804`) | Rare-occurrence rates drift (kinjite should be ~1/1000 bouts, yaocho ~never legit); timeout logic loops | 🆕 event histogram rates |
+| Yokozuna attendants / kanreki ceremony (`fd4409dc`) | Ceremonies fire for wrong retirees; attendant eligibility leaks | event histogram |
 
 ## H. NPC AI & world agents
 
@@ -95,12 +109,16 @@ Legend: ✅ measured today · 🆕 instrumented 2026-11-29 · ⬜ not yet measur
 | Degeiko cross-heya | Requests never granted | event histogram |
 | Bonds (family/school/practice) | Bond accumulation unbounded | ⬜ bonds-per-rikishi dist |
 | Advisor/rivalry heat | Rivalry clusters saturated | league.rivalryClusters size trend |
+| 31 event-chain families (`53826b8a`) | Whole families never trigger (dead content) or fire back-to-back spam | 🆕 event histogram — **the direct measure**: any family at 0 over 25y is dead; top-N review catches spam |
+| JSA yearly objectives (`33d08a3a`) | Objective completion drifts trivial/impossible as worlds diverge | ⬜ objectives-completed rate |
+| Heya parity surface (koenkai/harmony/diet/dorm, `61929cf4`) | Harmony/diet states drift to extremes; koenkai band monopolizes | ⬜ band distribution |
 
 ## I. Officials & personnel
 
 | System | Failure modes | Measure |
 |---|---|---|
 | Shinpan-bu + gyoji hierarchy | Officials never retire/replenish → same cohort ages 25y | ⬜ official age/count drift |
+| Tsukebito system (`e20e1a21`, `fd4409dc`) | Attendant count desyncs sekitori count; tsukebito removal leaves ghosts; bulk-attendant cost scaling | ⬜ tsukebito/sekitori ratio |
 | JSA board 5→10 riji | Seat overflow / clan monopoly | ✅ chair clan seats |
 
 ## J. Records, chronicle, HoF
@@ -110,6 +128,9 @@ Legend: ✅ measured today · 🆕 instrumented 2026-11-29 · ⬜ not yet measur
 | Annual-wins board + champion pace | Record rows double-count or drop basho | spot-check year records |
 | HoF induction | Rate drifts vs eligibility (936 inductees v6 felt high) | ✅ inductee count vs retirees |
 | Chronicle topChampions | Identity capture at crown time (fixed twice — watch regressions) | unique winners + lineage |
+| All-time kimarite stats + calibration (`8bb6a9a3`) | Stat accumulation across 500k+ bouts drifts the observed-% away from real rates | ✅ kimarite drift table — watch convergence, not just ranking |
+| Gomenfuda / kachi-nokori win-streak tracking | Streaks reset wrong across basho boundaries | spot-check streak records |
+| Manager tenure scorecard / achievementsInReign (`a1013a94`) | Achievement counters desync actual reign events | ⬜ achievement counts vs history |
 
 ## K. Cross-cutting
 
@@ -119,18 +140,27 @@ Legend: ✅ measured today · 🆕 instrumented 2026-11-29 · ⬜ not yet measur
 | Perf drift | Tick time inflation as world history grows (events.log unbounded?) | elapsed per year trend |
 | Save/load | New fields (pendingIntaiReason, eliteCeiling, jsaBoard…) missing from save schema | saveLoadIntegrity tests + a mid-run save/reload probe |
 | Event-log growth | `world.events.log` is append-only — 25y could be 100k+ entries; memory + serialization weight | log size print (add) |
+| ID-integrity system (`3ee46409`) | ID collisions after 25y of minting (rk/CD/beya ids) | ⬜ duplicate-id scan in audit |
+| IndexedDB read-through cache (`102eae27`) | Save/load fidelity for the new fields (pendingIntaiReason, eliteCeiling, jsaBoard…) | saveLoadIntegrity suite + mid-run reload probe |
+| Migration v1.3.0 optional fields (`61e2241f`) | Optional fields absent in old saves → undefined-path crashes deep in ticks | load a pre-migration save through 25y |
 
 ---
 
 ## Priority instrumentation gaps (ranked)
 
-1. **Retirement-reason + event-family histograms** — 🆕 landed this commit; the
-   single highest-information-density addition: every new mechanic announces
-   its firing rate here.
+1. **Retirement-reason + event-family histograms** — 🆕 landed; the single
+   highest-information-density addition: every new mechanic announces its
+   firing rate here (incl. all 31 event-chain families — 0 over 25y = dead).
 2. **Same-heya bout scan** — hard-rule violation detector: scan bout records
-   for shared heyaId (legal only in playoffs). ⬜ TODO next instrumentation pass.
-3. **Bye count + yokozuna bout-day distribution + crossover frequency** —
+   for shared heyaId (legal only in playoffs). ⬜ TODO next pass.
+3. **Retiree-field integrity after year-end summarization** — the archival
+   pass is the highest-risk system in the whole list: verify a summarized
+   retiree still carries `careerPeakDivision`, `retirementReason`,
+   `careerHistory`, records, `potential.eliteCeiling`. ⬜ TODO — the new
+   reason histogram going silent mid-run is the tripwire.
+4. **Bye count + yokozuna bout-day distribution + crossover frequency** —
    torikumi integrity trio. ⬜ TODO.
-4. **Plan-type distribution / bond accumulation / officials age drift** —
-   secondary. ⬜ TODO.
-5. **events.log size** — one line; guards the append-only growth concern. ⬜ TODO.
+5. **Academy-graduate rate / foreign-academy slot bypass** — academy intake
+   outside the slot rules would leak under the F-occ line. ⬜ TODO.
+6. **Duplicate-ID scan / events.log size / tsukebito-sekitori ratio /
+   plan-type distribution / objectives rate** — secondary. ⬜ TODO.
