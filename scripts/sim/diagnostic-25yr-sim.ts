@@ -957,6 +957,11 @@ let weeklyTickVerified = false;
 // across yearly runs or the printed numbers only describe the last year.
 const cumChampions = new Map<string, { shikona: string; yusho: number }>();
 let cumYokozunaVacantBasho = 0;
+/** Catch-all instrument — every engine event family, counted cumulatively
+ *  and per-year. New mechanics announce their emission rate here; zero or
+ *  exploding families are the long-tail findings. */
+const cumEventTypes = new Map<string, number>();
+const cumRetireReasons = new Map<string, number>();
 
 for (let yr = 0; yr < YEARS; yr++) {
   const yearErrors: string[] = [];
@@ -980,6 +985,18 @@ for (let yr = 0; yr < YEARS; yr++) {
       });
     }
     cumYokozunaVacantBasho += result.tuningMetrics?.yokozunaVacantBashoCount ?? 0;
+    // Event-family histogram — count this year's emissions by type.
+    const year = currentWorld.year;
+    for (const e of currentWorld.events?.log ?? []) {
+      if (e.year === year) cumEventTypes.set(e.type, (cumEventTypes.get(e.type) ?? 0) + 1);
+    }
+    // Retirement-reason histogram — did each pressure channel fire?
+    for (const r of currentWorld.historicalRikishi?.values() ?? []) {
+      if (r.isRetired && r.retirementYear === year) {
+        const reason = r.retirementReason ?? "unknown";
+        cumRetireReasons.set(reason, (cumRetireReasons.get(reason) ?? 0) + 1);
+      }
+    }
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
     yearErrors.push(`CRASH: ${msg}`);
@@ -1187,6 +1204,18 @@ if (metrics) {
   const topCum = [...cumChampions.values()].sort((a, b) => b.yusho - a.yusho).slice(0, 5);
   if (topCum.length) {
     console.log(`  Top champions (25y):     ${topCum.map((c) => `${c.shikona} ${c.yusho}`).join(" | ")}`);
+  }
+
+  console.log("\nEvent-family histogram (cumulative — emission rates of every system):");
+  const evTop = [...cumEventTypes.entries()].sort((a, b) => b[1] - a[1]);
+  for (const [t, n] of evTop.slice(0, 30)) {
+    console.log(`  ${t.padEnd(38)}: ${n}`);
+  }
+  if (evTop.length > 30) console.log(`  ... +${evTop.length - 30} more types`);
+
+  console.log("\nRetirement-reason histogram (per-channel firing rates):");
+  for (const [r, n] of [...cumRetireReasons.entries()].sort((a, b) => b[1] - a[1])) {
+    console.log(`  ${r.padEnd(38)}: ${n}`);
   }
 
   console.log("\nBeya Dominance (Top 5 Stables):");
