@@ -20,7 +20,8 @@ interface RetirementNarrativeLine {
     | "press_reaction"
     | "oyakata_conversion"
     | "post_retirement_path"
-    | "favorite_memory";
+    | "favorite_memory"
+    | "memorial";
 }
 
 /**
@@ -34,13 +35,16 @@ interface RetirementNarrativeLine {
 export function generateRetirementNarrative(
   rikishi: Rikishi,
   world: WorldState,
-  seed: string
+  seed: string,
+  opts?: { deceased?: boolean; reason?: string }
 ): RetirementNarrativeLine[] {
   const rng = rngFromSeed(seed, "retirement", rikishi.id);
   const lines: RetirementNarrativeLine[] = [];
   const shikona = rikishi.shikona;
   const heya = world.heyas?.get(rikishi.heyaId);
   const heyaName = heya?.name ?? "his heya";
+  const deceased = opts?.deceased === true;
+  const youthDropout = opts?.reason === "Left the sport (youth attrition)";
 
   const careerWins = rikishi.careerWins ?? 0;
   const careerLosses = rikishi.careerLosses ?? 0;
@@ -66,8 +70,12 @@ export function generateRetirementNarrative(
       .filter((r): r is Rank => r != null)
       .sort((a, b) => tierOf(a) - tierOf(b))[0] ?? rikishi.rank;
 
-  // 1. Ceremony line
-  const ceremonyRes = BardEngine.resolve(rng, "events.narrative.retirement_ceremony_summary", {
+  // 1. Ceremony line — youth-dropout walk-aways get their own quieter send-off.
+  const ceremonyPath =
+    youthDropout && BardEngine.has("events.narrative.retirement_ceremony_youth_dropout")
+      ? "events.narrative.retirement_ceremony_youth_dropout"
+      : "events.narrative.retirement_ceremony_summary";
+  const ceremonyRes = BardEngine.resolve(rng, ceremonyPath, {
     SHIKONA: shikona,
     HEYA: heyaName,
     rikishiId: rikishi.id,
@@ -101,41 +109,69 @@ export function generateRetirementNarrative(
     lines.push({ text: legacyRes.text, section: "legacy" });
   }
 
-  // 4. Press reaction (persona-driven)
-  const persona: PressPersona = rikishi.pressPersona ?? "neutral";
-  const personaPath = persona !== "neutral" ? `events.narrative.retirement_press_${persona}` : null;
-  if (personaPath && BardEngine.has(personaPath)) {
-    const pressRes = BardEngine.resolve(rng, personaPath, {
-      SHIKONA: shikona,
-      rikishiId: rikishi.id,
-    });
-    if (pressRes.text) {
-      lines.push({ text: pressRes.text, section: "press_reaction" });
+  // 4–6. For the deceased: a memorial tribute instead of press reaction,
+  // oyakata conversion, and post-retirement path — none apply to the dead.
+  if (deceased) {
+    const oyakataName = heya?.oyakataId
+      ? (world.oyakata?.get(heya.oyakataId)?.name ?? "his stablemaster")
+      : "his stablemaster";
+    for (const path of [
+      "events.narrative.memorial_master_tribute",
+      "events.narrative.memorial_stable_mourns",
+    ]) {
+      const res = BardEngine.resolve(rng, path, {
+        SHIKONA: shikona,
+        HEYA: heyaName,
+        OYAKATA_NAME: oyakataName ?? "his stablemaster",
+        ILLNESS: rikishi.seriousIllness?.type ?? "illness",
+        rikishiId: rikishi.id,
+      });
+      if (res.text) {
+        lines.push({ text: res.text, section: "memorial" });
+      }
     }
-  }
-
-  // 5. Oyakata conversion (if eligible: rank yokozuna/ozeki/sekiwake or 200+ career wins, age 28+)
-  const age = world.year - rikishi.birthYear;
-  const isAccomplished =
-    isYokozunaOrOzekiRank(rikishi.rank) ||
-    rikishi.rank === "sekiwake" ||
-    (rikishi.careerWins ?? 0) >= 200;
-  if (age >= 28 && isAccomplished) {
-    const oyakataRes = BardEngine.resolve(rng, "events.narrative.retirement_oyakata_conversion", {
-      SHIKONA: shikona,
-      HEYA: heyaName,
-      rikishiId: rikishi.id,
-    });
-    if (oyakataRes.text) {
-      lines.push({ text: oyakataRes.text, section: "oyakata_conversion" });
+  } else {
+    // 4. Press reaction (persona-driven)
+    const persona: PressPersona = rikishi.pressPersona ?? "neutral";
+    const personaPath =
+      persona !== "neutral" ? `events.narrative.retirement_press_${persona}` : null;
+    if (personaPath && BardEngine.has(personaPath)) {
+      const pressRes = BardEngine.resolve(rng, personaPath, {
+        SHIKONA: shikona,
+        rikishiId: rikishi.id,
+      });
+      if (pressRes.text) {
+        lines.push({ text: pressRes.text, section: "press_reaction" });
+      }
     }
-  }
 
-  // 6. Post-retirement career path (B8)
-  const postRetirementPath = determinePostRetirementPath(rikishi, rng);
-  const pathNarrative = getRetirementNarrative(rikishi, postRetirementPath);
-  if (pathNarrative) {
-    lines.push({ text: pathNarrative, section: "post_retirement_path" });
+    // 5. Oyakata conversion (if eligible: rank yokozuna/ozeki/sekiwake or 200+ career wins, age 28+)
+    const age = world.year - rikishi.birthYear;
+    const isAccomplished =
+      isYokozunaOrOzekiRank(rikishi.rank) ||
+      rikishi.rank === "sekiwake" ||
+      (rikishi.careerWins ?? 0) >= 200;
+    if (age >= 28 && isAccomplished) {
+      const oyakataRes = BardEngine.resolve(
+        rng,
+        "events.narrative.retirement_oyakata_conversion",
+        {
+          SHIKONA: shikona,
+          HEYA: heyaName,
+          rikishiId: rikishi.id,
+        }
+      );
+      if (oyakataRes.text) {
+        lines.push({ text: oyakataRes.text, section: "oyakata_conversion" });
+      }
+    }
+
+    // 6. Post-retirement career path (B8)
+    const postRetirementPath = determinePostRetirementPath(rikishi, rng);
+    const pathNarrative = getRetirementNarrative(rikishi, postRetirementPath);
+    if (pathNarrative) {
+      lines.push({ text: pathNarrative, section: "post_retirement_path" });
+    }
   }
 
   // 7. Favorite career memory (B7 integration)

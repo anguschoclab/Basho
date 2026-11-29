@@ -156,9 +156,11 @@ describe("checkRetirement", () => {
         losses: 7,
       })) as any,
     });
+    // bool → false: the AA16 youth-dropout roll misses, so the flow reaches
+    // the stall gate — which must still spare a prospect under STALL_MIN_AGE.
     const mockRng = {
       next: vi.fn().mockReturnValue(0.9),
-      bool: vi.fn().mockReturnValue(true),
+      bool: vi.fn().mockReturnValue(false),
     };
     (rngModule.rngFromSeed as any).mockReturnValue(mockRng);
 
@@ -184,5 +186,85 @@ describe("checkRetirement", () => {
     (rngModule.rngFromSeed as any).mockReturnValue(mockRng);
 
     expect(checkRetirement(rikishi, 2025, "test-seed")).toBeNull();
+  });
+});
+
+describe("checkYouthDropout (W AA16)", () => {
+  const youth = (overrides: Record<string, unknown>) =>
+    mockRikishi("y1", {
+      birthYear: 2007, // age 18 in 2025
+      division: "jonidan",
+      careerHistory: [
+        {
+          id: "s1",
+          bashoId: "b1",
+          month: 1,
+          year: 2025,
+          bashoName: "hatsu",
+          division: "jonidan",
+          rank: "jonidan",
+          wins: 2,
+          losses: 5,
+        } as never,
+      ],
+      ...overrides,
+    });
+  const rngTrue = () => ({ next: vi.fn().mockReturnValue(0), bool: vi.fn().mockReturnValue(true) });
+
+  it("struggling un-salaried youth can walk away under 21", () => {
+    const mockRng = rngTrue();
+    (rngModule.rngFromSeed as any).mockReturnValue(mockRng);
+    expect(checkRetirement(youth({}), 2025, "s")).toBe("Left the sport (youth attrition)");
+  });
+
+  it("does NOT fire for a winning youth even when the roll lands", () => {
+    const r = youth({
+      careerHistory: [
+        { id: "s1", bashoId: "b1", month: 1, year: 2025, bashoName: "hatsu", division: "jonidan", rank: "jonidan", wins: 5, losses: 2 } as never,
+      ],
+    });
+    const mockRng = rngTrue();
+    (rngModule.rngFromSeed as any).mockReturnValue(mockRng);
+    // Winning record + not banzuke-gai → gate fails → falls through to MIN_AGE → null
+    expect(checkRetirement(r, 2025, "s")).toBeNull();
+  });
+
+  it("banzuke-gai youth is eligible without a losing record", () => {
+    const r = youth({ isBanzukeGai: true, careerHistory: [] });
+    const mockRng = rngTrue();
+    (rngModule.rngFromSeed as any).mockReturnValue(mockRng);
+    expect(checkRetirement(r, 2025, "s")).toBe("Left the sport (youth attrition)");
+  });
+
+  it("salaried divisions cannot dropout", () => {
+    const r = youth({ division: "juryo" });
+    const mockRng = rngTrue();
+    (rngModule.rngFromSeed as any).mockReturnValue(mockRng);
+    expect(checkRetirement(r, 2025, "s")).toBeNull();
+  });
+
+  it("high-PA youth rolls at the elite-reduced rate (user spec)", () => {
+    const eliteStats = {
+      power: 90, technique: 90, speed: 90, weight: 90, stamina: 90,
+      mental: 90, adaptability: 90, balance: 90, aggression: 90, experience: 10,
+    };
+    const r = youth({ stats: eliteStats, potential: { stats: eliteStats } });
+    const boolFn = vi.fn().mockReturnValue(false);
+    (rngModule.rngFromSeed as any).mockReturnValue({ next: vi.fn().mockReturnValue(0), bool: boolFn });
+    checkRetirement(r, 2025, "s");
+    // First bool call is the dropout roll at prob * elite factor (0.035 * 0.3).
+    expect(boolFn.mock.calls[0][0]).toBeCloseTo(0.035 * 0.3, 5);
+  });
+
+  it("low-ability youth rolls at the full rate", () => {
+    const weakStats = {
+      power: 30, technique: 30, speed: 30, weight: 30, stamina: 30,
+      mental: 30, adaptability: 30, balance: 30, aggression: 30, experience: 5,
+    };
+    const r = youth({ stats: weakStats, potential: { stats: weakStats } });
+    const boolFn = vi.fn().mockReturnValue(false);
+    (rngModule.rngFromSeed as any).mockReturnValue({ next: vi.fn().mockReturnValue(0), bool: boolFn });
+    checkRetirement(r, 2025, "s");
+    expect(boolFn.mock.calls[0][0]).toBeCloseTo(0.035, 5);
   });
 });

@@ -161,6 +161,9 @@ export interface RetiredRikishiSummary {
   retirementYear: number;
   retirementReason: string;
   isRetired: true;
+  /** Died in active service (W AA16) — memorial careers, no oyakata conversion. */
+  deceased?: true;
+  deathYear?: number;
 
   /** Highest CA (0–200) reached over the career — for the "reached potential" verdict. */
   peakAbility?: number;

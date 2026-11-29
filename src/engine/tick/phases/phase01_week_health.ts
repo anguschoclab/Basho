@@ -25,6 +25,7 @@ import type { InjurySeverity, InjuryBodyArea, InjuryType } from "@/engine/health
 import { getRikishi } from "@/engine/core/queries";
 import { recordGomenfuda } from "@/engine/governance/services/GomenfudaService";
 import { hasActiveCouncilPolicy } from "@/engine/governance/services/RikishiCouncilService";
+import { tickSeriousIllness } from "@/engine/health/SeriousIllnessService";
 
 interface CurrentInjury {
   id: string;
@@ -62,6 +63,13 @@ export function phase01_week_health(world: WorldState): StateImpact {
       changed = true;
     } else if (world.cyclePhase !== "active_basho") {
       changed = processInjuryRoll(world, r, builder);
+    }
+
+    // Serious-illness onset/progression runs outside the injury gate —
+    // diagnoses land mid-basho too (the Kaizen precedent), and the illness
+    // kyujo is reconciled off the remaining card by the day-of logic.
+    if (tickSeriousIllness(world, r, builder)) {
+      changed = true;
     }
 
     if (changed) {

@@ -463,6 +463,23 @@
    "A legendary career comes to a close as %SHIKONA% bids farewell to the sport.",
    "Supporters and rivals alike gather to pay their respects to the retiring %SHIKONA%."
   ],
+  "retirement_ceremony_youth_dropout": [
+   "%SHIKONA% quietly leaves %HEYA%, his name already fading from the banzuke.",
+   "Still a teenager, %SHIKONA% packs his bags and returns home — the life was not for him.",
+   "%SHIKONA% steps away from the sport before his career ever truly began.",
+   "The heya bids farewell to %SHIKONA%, another young recruit the grind could not hold."
+  ],
+  "memorial_master_tribute": [
+   "\"He fought until the end,\" his stablemaster %OYAKATA_NAME% said of %SHIKONA%.",
+   "%OYAKATA_NAME% remembered %SHIKONA% as a rikishi who never once complained.",
+   "Fighting back tears, %OYAKATA_NAME% praised %SHIKONA%'s courage through his illness."
+  ],
+  "memorial_stable_mourns": [
+   "%HEYA% mourns the loss of %SHIKONA%, gone far too soon.",
+   "The heya lowered its banners for %SHIKONA%, taken by %ILLNESS% in his prime.",
+   "Stablemates carried %SHIKONA%'s mawashi to the dohyo one final time.",
+   "%SHIKONA% is remembered at %HEYA% — a wrestler lost while still in active service."
+  ],
   "retirement_career_summary": [
    "%SHIKONA% retires with %CAREER_WINS% career wins against %CAREER_LOSSES% losses across %BASHO_COUNT% basho.",
    "Over %YEARS_ACTIVE% years on the dohyo, %SHIKONA% amassed %CAREER_WINS% victories and %YUSHO_COUNT% yusho titles.",

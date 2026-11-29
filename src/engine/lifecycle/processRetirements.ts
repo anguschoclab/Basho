@@ -82,6 +82,31 @@ export function retireRikishiFully(
   reason: string,
   builder: ImpactBuilder
 ): void {
+  retireRikishiInternal(world, rikishi, reason, builder, false);
+}
+
+/**
+ * Death in active service (W AA16) — the full retireRikishiFully bookkeeping
+ * minus the oyakata conversion (the dead take no elder stock). The intai-kin
+ * credit is kept as a condolence payment to the family; the legacy trait and
+ * records cleanup still run so the career is honoured.
+ */
+export function deceasedRikishi(
+  world: WorldState,
+  rikishi: Rikishi,
+  reason: string,
+  builder: ImpactBuilder
+): void {
+  retireRikishiInternal(world, rikishi, reason, builder, true);
+}
+
+function retireRikishiInternal(
+  world: WorldState,
+  rikishi: Rikishi,
+  reason: string,
+  builder: ImpactBuilder,
+  deceased: boolean
+): void {
   const id = rikishi.id;
   const careerWins = rikishi.careerWins ?? 0;
   const careerLosses = rikishi.careerLosses ?? 0;
@@ -91,10 +116,14 @@ export function retireRikishiFully(
   const retirementNarrative = generateRetirementNarrative(
     rikishi,
     world,
-    `retirement-${id}-${world.year}`
+    `retirement-${id}-${world.year}`,
+    { deceased, reason }
   );
 
   builder.retireRikishi(id, world.year, reason);
+  if (deceased) {
+    builder.updateRikishi(id, { deceased: true, deceasedYear: world.year });
+  }
 
   // WS-4 — a grandfathered foreign-slot exception decays when the
   // slot-consuming rikishi it covers leaves the roster.
@@ -139,7 +168,7 @@ export function retireRikishiFully(
       rikishiId: id,
       heyaId: rikishi.heyaId,
       shikona: rikishi.shikona ?? rikishi.name ?? id,
-      status: "retirement",
+      status: deceased ? "deceased" : "retirement",
       reason,
       careerWins,
       careerLosses,
@@ -195,7 +224,10 @@ export function retireRikishiFully(
   archiveRikishiToColdStorage(rikishi);
 
   // Constitution 2.3 & 61: Oyakata conversion + (RNG-gated) stable founding.
-  processRetireeOyakataConversion(worldWithQueuedFields(world, builder), rikishi, builder);
+  // Skipped for the deceased — elder stock goes only to living retirees.
+  if (!deceased) {
+    processRetireeOyakataConversion(worldWithQueuedFields(world, builder), rikishi, builder);
+  }
 
   // Register bloodline trait if the retiree was accomplished (yokozuna/ozeki/sekiwake)
   builder.merge(LegacyService.registerLegacyTrait(worldWithQueuedFields(world, builder), rikishi));

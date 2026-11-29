@@ -128,6 +128,8 @@ export function buildRetiredRikishiSummary(rikishi: Rikishi): RetiredRikishiSumm
     retirementYear: rikishi.retirementYear ?? 0,
     retirementReason: rikishi.retirementReason ?? "Unknown",
     isRetired: true,
+    deceased: rikishi.deceased === true ? true : undefined,
+    deathYear: rikishi.deceasedYear,
 
     // Potential verdict — post-career so fog no longer applies. The live
     // rikishi's careerPeakCA is the lifetime best; the bounded history's

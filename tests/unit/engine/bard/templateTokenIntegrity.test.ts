@@ -737,6 +737,8 @@ for (const k of [
   "N",
   "LEADER",
   "OYAKATA",
+  "OYAKATA_NAME",
+  "ILLNESS",
   "SIBLING",
   "INHERITED",
   ...bagContextKeys(),

@@ -156,7 +156,22 @@ export interface Rikishi {
    */
   isBanzukeGai?: boolean;
   banzukeGaiReason?: "kyujo" | "overflow";
-  kyujoReason?: "voluntary" | "injury" | "personal";
+  kyujoReason?: "voluntary" | "injury" | "personal" | "illness";
+  /**
+   * Serious non-injury illness (W AA16) — onset via the weekly health phase,
+   * progresses recover → persist → terminal → death. While set the rikishi
+   * is kyujo with kyujoReason "illness".
+   */
+  seriousIllness?: {
+    type: string;
+    onsetYear: number;
+    onsetMonth: number;
+    weeksSinceOnset: number;
+    terminal?: true;
+  };
+  /** Set when the rikishi died in active service — skips oyakata conversion. */
+  deceased?: true;
+  deceasedYear?: number;
   medicalCertificate?: {
     injury: string;
     severity: string;

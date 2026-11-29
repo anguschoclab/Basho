@@ -119,7 +119,7 @@ export interface AbsenceAnnouncement {
   rikishiId: string;
   shikona: string;
   division: string;
-  reason: "voluntary" | "injury" | "personal";
+  reason: "voluntary" | "injury" | "personal" | "illness";
   announcedWeek: number;
   announcedBasho?: string;
   medicalCertificate?: {

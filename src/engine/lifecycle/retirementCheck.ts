@@ -38,6 +38,16 @@ import {
   FOREIGN_STALL_DIVISIONS,
   FOREIGN_STALL_BASHO,
 } from "@/constants/engine/recruitment";
+import {
+  DROPOUT_MIN_AGE,
+  DROPOUT_MAX_AGE,
+  DROPOUT_PROB,
+  DROPOUT_DIVISIONS,
+  DROPOUT_GOOD_ABILITY,
+  DROPOUT_ELITE_ABILITY,
+  DROPOUT_GOOD_FACTOR,
+  DROPOUT_ELITE_FACTOR,
+} from "@/constants/engine/illness";
 
 /**
  * Evaluates whether a rikishi should retire based on age, injuries, rank pressure, and performance.
@@ -55,6 +65,12 @@ export function checkRetirement(
 ): string | null {
   const rng = rngFromSeed(seed, "lifecycle", `retirement::${rikishi.id}::${currentYear}`);
   const age = currentYear - rikishi.birthYear;
+
+  // Youth dropout — must run before the under-28 block: real sumo loses a
+  // large share of un-salaried recruits inside their first few years, and
+  // the blanket MIN_AGE gate was suppressing that churn entirely.
+  const dropoutReason = checkYouthDropout(rikishi, age, rng);
+  if (dropoutReason) return dropoutReason;
 
   // Lower-division stall attrition — runs ahead of the MIN_AGE gate: a
   // prospect who never rose and keeps losing is not a live career, so the
@@ -171,6 +187,62 @@ export function checkRetirement(
   }
 
   return null;
+}
+
+/**
+ * Mean of the combat-stat fields (0–100 scale) — the CA/PA composite used to
+ * modulate dropout pressure. Excludes weight (a body attribute, not skill)
+ * and experience (accrues with time, not talent).
+ */
+function meanCombatStats(stats: Rikishi["stats"] | undefined): number {
+  if (!stats) return 0;
+  const keys = [
+    "power",
+    "technique",
+    "speed",
+    "stamina",
+    "mental",
+    "adaptability",
+    "balance",
+    "aggression",
+  ] as const;
+  let sum = 0;
+  for (const k of keys) sum += stats[k] ?? 0;
+  return sum / keys.length;
+}
+
+/**
+ * Youth dropout (W AA16) — a 16–20-year-old in the un-salaried divisions who
+ * just posted a non-winning basho (or has fallen off the banzuke entirely)
+ * may walk away from the sport. High-ability youth quit at a sharply reduced
+ * rate: both the boy and the beya see the upside worth enduring for, so the
+ * roll is scaled by the better of current vs potential ability (hidden PA
+ * counts — the stablemaster knows what the boy can become even while the
+ * kid is losing on the dohyo).
+ */
+function checkYouthDropout(
+  rikishi: Rikishi,
+  age: number,
+  rng: { bool(p: number): boolean }
+): string | null {
+  if (age < DROPOUT_MIN_AGE || age > DROPOUT_MAX_AGE) return null;
+  if (!DROPOUT_DIVISIONS.has(rikishi.division)) return null;
+
+  const last = rikishi.careerHistory?.at(-1);
+  const struggling = last ? last.wins <= last.losses : false;
+  if (!struggling && !rikishi.isBanzukeGai) return null;
+
+  const ability = Math.max(
+    meanCombatStats(rikishi.stats),
+    meanCombatStats(rikishi.potential?.stats)
+  );
+  const factor =
+    ability >= DROPOUT_ELITE_ABILITY
+      ? DROPOUT_ELITE_FACTOR
+      : ability >= DROPOUT_GOOD_ABILITY
+        ? DROPOUT_GOOD_FACTOR
+        : 1;
+  return rng.bool(DROPOUT_PROB * factor) ? "Left the sport (youth attrition)" : null;
 }
 
 /** Stall set for 21–23 — bottom two un-salaried divisions only. */
