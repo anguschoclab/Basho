@@ -313,6 +313,15 @@ function tickSuccessionCheck(world: WorldState): StateImpact {
  */
 function findEligibleSuccessors(world: WorldState, heyaId: string): string[] {
   const eligible: string[] = [];
+  // A retiree already holding an oyakata chair is not a free heir — the
+  // historical-legends pool below would re-pick the same man for every
+  // heya needing a successor in one batch, minting the SAME deterministic
+  // oyakata_promoted_${id} key for several stables (v15 dangle: 3 heyas →
+  // 1 oyakata entity; any later removal dangles the rest).
+  const chairedRikishiIds = new Set<string>();
+  for (const o of world.oyakata?.values() ?? []) {
+    if (o.formerRikishiId) chairedRikishiIds.add(o.formerRikishiId);
+  }
 
   // 1. Current roster & alumni
   for (const rikishiId of world.activeRikishiIds) {
@@ -365,6 +374,7 @@ function findEligibleSuccessors(world: WorldState, heyaId: string): string[] {
   // 2. Fallback: Check historical rikishi (retired legends)
   if (eligible.length === 0 && world.historicalRikishi) {
     for (const [id, r] of world.historicalRikishi) {
+      if (chairedRikishiIds.has(id)) continue;
       const highestRank = computeHighestRank(r);
       if (isYokozunaOrOzekiRank(highestRank)) {
         eligible.push(id);

@@ -116,6 +116,9 @@ export function processRetireeOyakataConversion(
     retiree.rank,
     retiree.shikona
   );
+  // Back-reference so succession pools can tell an already-converted
+  // retiree from a free heir (the promoted-key check can't see OY-* ids).
+  newOyakata.formerRikishiId = id;
 
   // Carry the wrestler's face into elder life: same identity, new role.
   // Hairstyle/graying re-derive from age+role at render time. Weight carries
