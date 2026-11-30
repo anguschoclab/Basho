@@ -103,7 +103,7 @@ describe("L1.2: stale documentation audit", () => {
 
       // Inline-code repo paths — must exist (skip glob/format placeholders)
       for (const m of content.matchAll(
-        /`((?:src|tests|scripts|docs|\.claude|\.windsurf|electron)\/[^\s`]+)`/g
+        /`((?:src|tests|scripts|docs|\.claude|\.devin|electron)\/[^\s`]+)`/g
       )) {
         const p = m[1];
         if (/[{*}<>$%]|\.\.\.?$/.test(p)) continue;

@@ -1,13 +1,13 @@
 /**
  * generate-orphan-catalog.ts
  * ==========================
- * Regenerates `.windsurf/audit/ORPHAN-CATALOG.md` from
+ * Regenerates `.devin/audit/ORPHAN-CATALOG.md` from
  * `baseline-orphans.json` plus the classification maps in
  * `tests/unit/audit/unreferenced-exports.test.ts`.
  *
  * The catalog drifted (177 rendered vs 184 tracked) precisely because it
  * was hand-maintained — J2. It is now a generated artifact: run
- * `bun scripts/audit/audit-orphans.ts --json .windsurf/audit/baseline-orphans.json`
+ * `bun scripts/audit/audit-orphans.ts --json .devin/audit/baseline-orphans.json`
  * first if the baseline changed, then `bun scripts/audit/generate-orphan-catalog.ts`.
  *
  * `generateCatalog()` is pure (reads inputs, returns content — no writes) so
@@ -18,7 +18,7 @@ import { readFileSync, writeFileSync } from "fs";
 import { join } from "path";
 
 const ROOT = join(__dirname, "..", "..");
-const AUDIT_DIR = join(ROOT, ".windsurf", "audit");
+const AUDIT_DIR = join(ROOT, ".devin", "audit");
 const CATALOG_PATH = join(AUDIT_DIR, "ORPHAN-CATALOG.md");
 
 interface BaselineEntry {
@@ -116,7 +116,7 @@ export function generateCatalog(root = ROOT): {
   genuine: number;
 } {
   const baseline = JSON.parse(
-    readFileSync(join(root, ".windsurf", "audit", "baseline-orphans.json"), "utf-8")
+    readFileSync(join(root, ".devin", "audit", "baseline-orphans.json"), "utf-8")
   ) as { entries: BaselineEntry[] };
   const testSource = readFileSync(
     join(root, "tests", "unit", "audit", "unreferenced-exports.test.ts"),

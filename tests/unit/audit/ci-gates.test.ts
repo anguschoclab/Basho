@@ -19,12 +19,12 @@ const SRC = join(ROOT, "src");
 
 describe("CI Gate: Audit baseline files exist", () => {
   it("baseline-orphans.json exists", () => {
-    const path = join(ROOT, ".windsurf", "audit", "baseline-orphans.json");
+    const path = join(ROOT, ".devin", "audit", "baseline-orphans.json");
     expect(existsSync(path)).toBe(true);
   });
 
   it("orphan-tracker.csv exists", () => {
-    const path = join(ROOT, ".windsurf", "audit", "orphan-tracker.csv");
+    const path = join(ROOT, ".devin", "audit", "orphan-tracker.csv");
     expect(existsSync(path)).toBe(true);
   });
 
@@ -266,7 +266,7 @@ describe("CI Gate: Write-only state field classification", () => {
 
 describe("CI Gate: Audit regression gate", () => {
   it("baseline-orphans.json has valid structure with entries array", () => {
-    const path = join(ROOT, ".windsurf", "audit", "baseline-orphans.json");
+    const path = join(ROOT, ".devin", "audit", "baseline-orphans.json");
     const raw = readFileSync(path, "utf-8");
     const data = JSON.parse(raw);
     expect(data).toHaveProperty("summary");
@@ -275,7 +275,7 @@ describe("CI Gate: Audit regression gate", () => {
   });
 
   it("baseline-orphans.json summary counts match entry counts", () => {
-    const path = join(ROOT, ".windsurf", "audit", "baseline-orphans.json");
+    const path = join(ROOT, ".devin", "audit", "baseline-orphans.json");
     const raw = readFileSync(path, "utf-8");
     const data = JSON.parse(raw);
     const entries = data.entries as Array<{ orphanType: string }>;
@@ -292,7 +292,7 @@ describe("CI Gate: Audit regression gate", () => {
   });
 
   it("orphan-tracker.csv has header row", () => {
-    const path = join(ROOT, ".windsurf", "audit", "orphan-tracker.csv");
+    const path = join(ROOT, ".devin", "audit", "orphan-tracker.csv");
     const raw = readFileSync(path, "utf-8");
     const lines = raw.trim().split("\n");
     expect(lines.length).toBeGreaterThan(0);

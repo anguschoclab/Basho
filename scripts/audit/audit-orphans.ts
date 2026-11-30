@@ -742,7 +742,7 @@ function main() {
   // (TestFile/Status/PR) survive regeneration. Matching is by file|symbol —
   // ids are append-only and never renumbered. Prior state is read in every
   // mode (including custom --json runs) so provisional run ids stay stable.
-  const auditDir = join(ROOT, ".windsurf", "audit");
+  const auditDir = join(ROOT, ".devin", "audit");
   const priorCsvPath = join(auditDir, "orphan-tracker.csv");
   const priorRows = existsSync(priorCsvPath)
     ? parseTrackerCsv(readFileSync(priorCsvPath, "utf-8"))

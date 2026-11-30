@@ -18,7 +18,7 @@ import { join } from "path";
 import { toKeyedMap } from "@/engine/utils/index";
 
 const ROOT = join(__dirname, "../../../");
-const AUDIT_JSON = join(ROOT, ".windsurf", "audit", "baseline-orphans.json");
+const AUDIT_JSON = join(ROOT, ".devin", "audit", "baseline-orphans.json");
 
 interface AuditEntry {
   id: string;

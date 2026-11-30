@@ -1,5 +1,5 @@
 /**
- * orphanCatalogFreshness — the committed `.windsurf/audit/ORPHAN-CATALOG.md`
+ * orphanCatalogFreshness — the committed `.devin/audit/ORPHAN-CATALOG.md`
  * must always equal what `generate-orphan-catalog.ts` produces from the live
  * baseline + classification maps.
  *
@@ -14,7 +14,7 @@ import { join } from "path";
 import { generateCatalog } from "../../../scripts/audit/generate-orphan-catalog";
 
 const PROJECT_ROOT = join(import.meta.dirname, "../../../");
-const CATALOG_PATH = join(PROJECT_ROOT, ".windsurf", "audit", "ORPHAN-CATALOG.md");
+const CATALOG_PATH = join(PROJECT_ROOT, ".devin", "audit", "ORPHAN-CATALOG.md");
 
 describe("ORPHAN-CATALOG freshness", () => {
   it("committed catalog equals regenerated output", () => {

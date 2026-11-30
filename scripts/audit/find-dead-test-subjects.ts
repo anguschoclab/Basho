@@ -7,7 +7,7 @@
  *      relative and "@/" imports are resolved with extension probing.
  *   2. join(BASE, "part", ...) chains where BASE resolves to a repo-anchored
  *      const, plus readSrcFile("x") / readRepoFile("x") / existsSync(join(...)).
- *      Const bindings like `const AUDIT_DIR = join(ROOT, ".windsurf", "audit")`
+ *      Const bindings like `const AUDIT_DIR = join(ROOT, ".devin", "audit")`
  *      are resolved iteratively so multi-arg joins check the full path.
  *
  * Output: docs/audit/test-audit-findings.md. This is a *finder*, not a deleter —

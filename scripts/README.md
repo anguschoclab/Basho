@@ -7,9 +7,9 @@ unless noted — they are run ad hoc: `bun scripts/<group>/<name>.ts`.
 
 | Script                          | Purpose                                                                                                                                                                                     |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `audit/audit-orphans.ts`        | Regenerates `.windsurf/audit/baseline-orphans.json` (unreferenced exports, orphan routes, unticked services, unused components). Consumed by `unreferenced-exports` / `orphan-audit` tests. |
-| `audit/orphanTracker.ts`        | Renders the orphan baseline as CSV (`.windsurf/audit/orphan-tracker.csv`).                                                                                                                  |
-| `audit/generate-orphan-catalog.ts` | Regenerates `.windsurf/audit/ORPHAN-CATALOG.md` from the baseline + the INTENTIONAL/GENUINE maps in `unreferenced-exports.test.ts`. Run after the baseline changes.                        |
+| `audit/audit-orphans.ts`        | Regenerates `.devin/audit/baseline-orphans.json` (unreferenced exports, orphan routes, unticked services, unused components). Consumed by `unreferenced-exports` / `orphan-audit` tests. |
+| `audit/orphanTracker.ts`        | Renders the orphan baseline as CSV (`.devin/audit/orphan-tracker.csv`).                                                                                                                  |
+| `audit/generate-orphan-catalog.ts` | Regenerates `.devin/audit/ORPHAN-CATALOG.md` from the baseline + the INTENTIONAL/GENUINE maps in `unreferenced-exports.test.ts`. Run after the baseline changes.                        |
 | `audit/lib/sourceWalk.ts`       | Shared Bun.Glob-backed source walker (tsx/node fallback) used by every `scripts/audit/*` tool — segment-sorted to preserve ORPH-id scan order.                                             |
 | `audit/engine-reviewer.ts`      | Static checker for removed-API reintroduction (e.g. `processHeyaFinances`) and unannotated world-builder writes. Wired as `tests/slow/audit/engineReviewerGate.test.ts`.                      |
 | `measure/bench-pipelines.ts`    | Tick-pipeline benchmarks (S1 day / S2 week / S3 year). Run by `perf-gate.yml` via `bun`.                                                                                                      |

@@ -16,7 +16,7 @@ import { toKeyedMap } from "@/engine/utils/index";
 const execAsync = promisify(exec);
 
 const ROOT = join(__dirname, "../../../");
-const AUDIT_DIR = join(ROOT, ".windsurf", "audit");
+const AUDIT_DIR = join(ROOT, ".devin", "audit");
 const BASELINE_PATH = join(AUDIT_DIR, "baseline-orphans.json");
 const TRACKER_PATH = join(AUDIT_DIR, "orphan-tracker.csv");
 const FIXTURE_DIR = join(ROOT, "src", "engine", "utils");
