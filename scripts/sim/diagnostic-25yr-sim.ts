@@ -26,6 +26,8 @@ import {
   BRANCH_FOUNDING_MAKUUCHI_BASHO,
 } from "@/constants/engine/economic";
 import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
+import { SerializationService } from "@/engine/persistence/SerializationService";
+import type { SerializedWorldState } from "@/engine/types/save";
 import { currentAbility, potentialAbility } from "@/engine/development/caPa";
 import { reachableFraction } from "@/engine/training/TrainingMath";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -983,7 +985,24 @@ const successions: { year: number; heyaName: string; outAge: number; kind: strin
 /** Torikumi integrity (matrix D): same-heya pairings are barred outside
  *  playoffs — a nonzero count = hard-rule violation. Callups + 8th-bout
  *  counts sample odd-card handling. Officials drift + events.log growth. */
-let sameHeyaBouts = 0, sameHeyaTransfers = 0, maxOfficialsAge = 0;
+let sameHeyaBouts = 0, sameHeyaTransfers = 0, sameHeyaDay15 = 0, maxOfficialsAge = 0;
+/** Matrix residuals — draws / crossovers / byes / yokozuna back-loading all
+ *  sample via careerHistory dayResults (currentBasho clears at publish).
+ *  Retiree-field integrity, academy grads, foreign-slot bypass, tsukebito
+ *  ratio, plan distribution, stale intai flags, id collisions sample
+ *  directly at year-end. */
+let drawCount = 0, crossoverBouts = 0, suspectedByes = 0, ambiguousByes = 0;
+let yokoLateSanyaku = 0, yokoEarlySanyaku = 0, yokoLateNonSanyaku = 0, yokoEarlyNonSanyaku = 0;
+let foreignSlotViolations = 0, tsukebitoTotal = 0, sekitoriHeadcount = 0;
+let staleIntaiFlags = 0, idCollisionCount = 0;
+let academyGradsCum = 0;
+const retireeFieldMisses = { peakDivision: 0, reason: 0, potential: 0 };
+const trainingProfiles = new Map<string, number>();
+const drawTypes = new Map<string, number>();
+const saveLoadFieldLoss: string[] = [];
+const EXPECTED_BOUTS: Record<string, number> = {
+  makuuchi: 15, juryo: 15, makushita: 7, sandanme: 7, jonidan: 7, jonokuchi: 7,
+};
 
 for (let yr = 0; yr < YEARS; yr++) {
   const yearErrors: string[] = [];
@@ -999,6 +1018,60 @@ for (let yr = 0; yr < YEARS; yr++) {
       observerMode: true,
     });
     currentWorld = result.finalWorld;
+    const year = currentWorld.year;
+    // Mid-run save→reload probe (matrix): round-trip the real serialization
+    // path at a fixed year, spot-check the new fields survived, then keep
+    // simming on the reloaded world — undefined-path crashes surface as
+    // CRASH errors below rather than staying hypothetical.
+    if (year === DEFAULT_START_YEAR + 10) {
+      const before = currentWorld;
+      const json = JSON.parse(
+        JSON.stringify(SerializationService.serializeWorld(before))
+      ) as SerializedWorldState;
+      const reloaded = SerializationService.deserializeWorld(json);
+      for (const [id, r] of before.rikishi) {
+        const after = reloaded.rikishi.get(id);
+        if (r.pendingIntaiReason && !after?.pendingIntaiReason)
+          saveLoadFieldLoss.push(`pendingIntaiReason@${id}`);
+        if (
+          (r as { potential?: { eliteCeiling?: boolean } }).potential?.eliteCeiling !==
+            undefined &&
+          (after as { potential?: { eliteCeiling?: boolean } } | undefined)?.potential
+            ?.eliteCeiling === undefined
+        )
+          saveLoadFieldLoss.push(`eliteCeiling@${id}`);
+      }
+      if (
+        (before as unknown as Record<string, unknown>).jsaBoard !== undefined &&
+        (reloaded as unknown as Record<string, unknown>).jsaBoard === undefined
+      )
+        saveLoadFieldLoss.push("jsaBoard");
+      currentWorld = reloaded;
+    }
+    // Migration probe — strip v1.3.0-era optional fields off the serialized
+    // world to emulate a pre-migration save, deserialize, and keep ticking:
+    // any tick that reads them unguarded crashes as a CRASH error.
+    if (year === DEFAULT_START_YEAR + 15) {
+      const json = JSON.parse(
+        JSON.stringify(SerializationService.serializeWorld(currentWorld))
+      ) as {
+        rikishi?: Record<
+          string,
+          { pendingIntaiReason?: string; potential?: { eliteCeiling?: boolean } }
+        >;
+        objectivesState?: unknown;
+        jsaBoard?: unknown;
+      };
+      for (const r of Object.values(json.rikishi ?? {})) {
+        delete r.pendingIntaiReason;
+        if (r.potential) delete r.potential.eliteCeiling;
+      }
+      delete json.objectivesState;
+      delete json.jsaBoard;
+      currentWorld = SerializationService.deserializeWorld(
+        json as unknown as SerializedWorldState
+      );
+    }
     for (const c of result.chronicle.topChampions) {
       const prev = cumChampions.get(c.rikishiId);
       cumChampions.set(c.rikishiId, {
@@ -1008,7 +1081,6 @@ for (let yr = 0; yr < YEARS; yr++) {
     }
     cumYokozunaVacantBasho += result.tuningMetrics?.yokozunaVacantBashoCount ?? 0;
     // Event-family histogram — count this year's emissions by type.
-    const year = currentWorld.year;
     for (const e of currentWorld.events?.log ?? []) {
       if (e.year === year) cumEventTypes.set(e.type, (cumEventTypes.get(e.type) ?? 0) + 1);
     }
@@ -1059,14 +1131,138 @@ for (let yr = 0; yr < YEARS; yr++) {
         const myHeya = heyaAtWeek(r.id, boutWeek);
         for (const d of snap.dayResults ?? []) {
           if (!d.opponentId) continue;
-          if (heyaAtWeek(d.opponentId, boutWeek) === myHeya) sameHeyaBouts++;
-          else if (heyaOf(d.opponentId) === r.heyaId) sameHeyaTransfers++;
+          if (heyaAtWeek(d.opponentId, boutWeek) === myHeya) {
+            // Day-15 extras include playoffs — same-heya pairings are LEGAL
+            // there (stablemates deciding a yusho). Days 1-14 are the real
+            // hard-rule violation window.
+            if (d.day >= 15) sameHeyaDay15++;
+            else sameHeyaBouts++;
+          } else if (heyaOf(d.opponentId) === r.heyaId) sameHeyaTransfers++;
         }
       }
     }
     for (const g of [...(currentWorld.gyojiPool ?? []), ...(currentWorld.shimpanPool ?? [])]) {
       const a = g.age ?? 50;
       if (a > maxOfficialsAge) maxOfficialsAge = a;
+    }
+    // ── Matrix residuals ──────────────────────────────────────────────
+    // Per-basho id→{division,rank} lookup — lets each day cell resolve its
+    // opponent's standing AT THAT BASHO (draws, crossovers, yokozuna
+    // back-loading). Built from live + historical full entries.
+    const divRankAtBasho = new Map<string, Map<string, { division: string; rank: string }>>();
+    const indexSnaps = (r: { id?: string; careerHistory?: { year: number; bashoName: string; division: string; rank: string }[] }) => {
+      const rid = r.id;
+      if (!rid) return;
+      for (const snap of r.careerHistory ?? []) {
+        if (snap.year !== year) continue;
+        const key = `${snap.year}:${snap.bashoName}`;
+        let bucket = divRankAtBasho.get(key);
+        if (!bucket) {
+          bucket = new Map();
+          divRankAtBasho.set(key, bucket);
+        }
+        bucket.set(rid, { division: snap.division, rank: snap.rank });
+      }
+    };
+    for (const r of currentWorld.rikishi.values()) indexSnaps(r);
+    for (const [, r] of currentWorld.historicalRikishi ?? new Map()) {
+      if (!(r as { isSummary?: boolean }).isSummary) indexSnaps(r as never);
+    }
+    // Second pass over this year's snaps — the same cells the same-heya
+    // scan used, plus opponent-join measures.
+    for (const r of currentWorld.rikishi.values()) {
+      for (const snap of r.careerHistory ?? []) {
+        if (snap.year !== year) continue;
+        const key = `${snap.year}:${snap.bashoName}`;
+        const cells = snap.dayResults ?? [];
+        const absences = cells.filter((d) => d.outcome === "absence").length;
+        const missing = (EXPECTED_BOUTS[snap.division] ?? 15) - cells.length;
+        if (missing > 0) {
+          if (absences === 0) suspectedByes += missing;
+          else ambiguousByes += missing;
+        }
+        for (const d of cells) {
+          if (d.outcome === "draw") {
+            drawCount++;
+            drawTypes.set(d.drawType ?? "unspecified", (drawTypes.get(d.drawType ?? "unspecified") ?? 0) + 1);
+          }
+          if (!d.opponentId) continue;
+          const opp = divRankAtBasho.get(key)?.get(d.opponentId);
+          if (!opp) continue;
+          // Juryo→makuuchi crossover — count from the juryo side only.
+          if (snap.division === "juryo" && opp.division === "makuuchi") crossoverBouts++;
+          // Yokozuna joi back-loading — sanyaku-tier opponents should skew
+          // to days 13-15, early days should be rank-and-file.
+          if (snap.rank === "yokozuna") {
+            const sanyaku = SANYAKU_RANKS.has(opp.rank);
+            if (d.day >= 13) {
+              if (sanyaku) yokoLateSanyaku++;
+              else yokoLateNonSanyaku++;
+            } else {
+              if (sanyaku) yokoEarlySanyaku++;
+              else yokoEarlyNonSanyaku++;
+            }
+          }
+        }
+      }
+    }
+    // Retiree-field integrity — a summarized retiree must keep the verdict
+    // inputs (careerHistory itself legitimately drops into the archive).
+    for (const [, s] of currentWorld.historicalRikishi ?? new Map()) {
+      const rec = s as unknown as Record<string, unknown>;
+      const isSum = rec.isSummary === true;
+      const peakOk = isSum ? rec.peakDivision !== undefined : rec.careerPeakDivision !== undefined;
+      if (!peakOk) retireeFieldMisses.peakDivision++;
+      const reason = rec.retirementReason as string | undefined;
+      if (!reason || reason === "Unknown") retireeFieldMisses.reason++;
+      const potOk = isSum
+        ? rec.potentialAbility !== undefined
+        : (rec.potential as { eliteCeiling?: boolean } | undefined)?.eliteCeiling !== undefined ||
+          rec.careerPeakCA !== undefined;
+      if (!potOk) retireeFieldMisses.potential++;
+    }
+    // Academy output + foreign-slot bypass + tsukebito + plan types +
+    // stale intai flags — latest-year snapshots.
+    let grads = 0;
+    tsukebitoTotal = 0;
+    sekitoriHeadcount = 0;
+    staleIntaiFlags = 0;
+    trainingProfiles.clear();
+    for (const [, h] of currentWorld.heyas) {
+      grads += h.youthAcademy?.totalGraduated ?? 0;
+      trainingProfiles.set(
+        String(h.trainingState?.activeProfile ?? "none"),
+        (trainingProfiles.get(String(h.trainingState?.activeProfile ?? "none")) ?? 0) + 1
+      );
+      let consumers = 0;
+      for (const rid of h.rikishiIds ?? []) {
+        const r = currentWorld.rikishi.get(rid);
+        if (r && countsAsForeign(r, year)) consumers++;
+      }
+      if (consumers > FOREIGN_RIKISHI_LIMIT_PER_HEYA) foreignSlotViolations++;
+    }
+    academyGradsCum = grads;
+    for (const r of currentWorld.rikishi.values()) {
+      if (r.division === "makuuchi" || r.division === "juryo") {
+        sekitoriHeadcount++;
+        tsukebitoTotal += r.tsukebitoIds?.length ?? 0;
+      }
+      if (r.pendingIntaiReason) staleIntaiFlags++;
+    }
+    // ID collisions — the same id in two entity namespaces is a minting
+    // collision (maps silently absorb the duplicate).
+    const nsSeen = new Map<string, string>();
+    for (const [ns, ids] of [
+      ["rikishi", currentWorld.rikishi.keys()],
+      ["historical", (currentWorld.historicalRikishi ?? new Map()).keys()],
+      ["oyakata", (currentWorld.oyakata ?? new Map()).keys()],
+      ["heya", currentWorld.heyas.keys()],
+    ] as [string, IterableIterator<string>][]) {
+      for (const id of ids) {
+        const prev = nsSeen.get(id);
+        if (prev && prev !== ns) idCollisionCount++;
+        nsSeen.set(id, ns);
+      }
     }
     // ID integrity — activeRikishiIds must agree with the map's non-retired
     // set; a growing delta = orphan/zombie drift (matrix K).
@@ -1325,12 +1521,34 @@ if (metrics) {
 
   console.log("\nTorikumi & personnel integrity:");
   console.log(
-    `  Same-heya pairings at bout time: ${sameHeyaBouts}${sameHeyaBouts ? "  <-- HARD-RULE VIOLATION" : " (clean)"} | ` +
-      `post-transfer artifacts excluded: ${sameHeyaTransfers}`
+    `  Same-heya pairings days 1-14 (hard-rule): ${sameHeyaBouts}${sameHeyaBouts ? "  <-- HARD-RULE VIOLATION" : " (clean)"} | ` +
+      `day-15 (playoff-legal): ${sameHeyaDay15} | transfer artifacts: ${sameHeyaTransfers}`
   );
   console.log(
     `  Max officials age seen: ${maxOfficialsAge} (gyoji/shimpan retire at 65 too) | ` +
       `events.log size at end: ${currentWorld.events?.log?.length ?? 0}`
+  );
+
+  console.log("\nMatrix residuals:");
+  console.log(
+    `  Draws (should be rare): ${drawCount}${drawCount ? " [" + [...drawTypes].map(([k, v]) => `${k}:${v}`).join(", ") + "]" : ""} | ` +
+      `juryo→makuuchi crossovers: ${crossoverBouts} | suspected byes: ${suspectedByes} (+${ambiguousByes} ambiguous)`
+  );
+  console.log(
+    `  Yokozuna bout-day split: sanyaku faced early≤12=${yokoEarlySanyaku} late≥13=${yokoLateSanyaku} | ` +
+      `non-sanyaku early=${yokoEarlyNonSanyaku} late=${yokoLateNonSanyaku} (joi back-loading ⇒ late sanyaku should dominate)`
+  );
+  console.log(
+    `  Retiree-field misses: peakDivision=${retireeFieldMisses.peakDivision} reason=${retireeFieldMisses.reason} potential=${retireeFieldMisses.potential} | ` +
+      `academy grads (cum): ${academyGradsCum} | foreign-slot bypasses: ${foreignSlotViolations}`
+  );
+  console.log(
+    `  Tsukebito:sekitori ${tsukebitoTotal}/${sekitoriHeadcount} | plan types: ${[...trainingProfiles].map(([k, v]) => `${k}=${v}`).join(", ")} | ` +
+      `objectives active: ${currentWorld.objectivesState?.active?.length ?? 0} | bonds: narrative-only`
+  );
+  console.log(
+    `  Stale intai flags (announced, still fighting): ${staleIntaiFlags} | id collisions: ${idCollisionCount} | ` +
+      `save/reload field losses: ${saveLoadFieldLoss.length ? saveLoadFieldLoss.slice(0, 5).join(",") : "none"}`
   );
 
   console.log("\nBeya Dominance (Top 5 Stables):");

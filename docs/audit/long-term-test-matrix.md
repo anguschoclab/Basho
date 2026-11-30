@@ -180,14 +180,36 @@ Legend: ✅ measured today · 🆕 instrumented 2026-11-29 · ⬜ not yet measur
    `heya.oyakataId` diffed per year; audit prints heir/trustee split,
    outgoing-age distribution (65-rule: cluster AT 65, zero over), and total
    `heya.lineage` tenures vs empty ledgers.
-4. **Retiree-field integrity after year-end summarization** — verify a
-   summarized retiree still carries `careerPeakDivision`, `retirementReason`,
-   `careerHistory`, `potential.eliteCeiling`. ⬜ TODO — tripwire: the reason
-   histogram going silent mid-run.
+4. **Retiree-field integrity after year-end summarization** — 🆕 landed:
+   per-year scan counts summaries missing `peakDivision`/`careerPeakDivision`,
+   `retirementReason` (incl. "Unknown"), and potential-verdict inputs
+   (`potentialAbility` on summaries, `eliteCeiling`/`careerPeakCA` on full
+   entries). `careerHistory` itself legitimately drops into the archive.
 5. **Officials age drift + events.log size + activeRikishiIds↔map delta** —
    🆕 landed (gyoji/shimpan 65-rule, memory growth, zombie-ID drift).
 6. **Bye count + yokozuna bout-day distribution + crossover frequency** —
-   ⬜ TODO (callup count landed; per-day ordering not sampled).
-7. **Academy-graduate rate / foreign-academy slot bypass** — ⬜ TODO.
+   🆕 landed via careerHistory `dayResults` joins: a per-basho
+   id→{division,rank} lookup resolves each cell's opponent at bout time
+   (currentBasho clears at publish). Crossovers counted juryo-side only;
+   yokozuna sanyaku-faced split at day 13; byes = cells short of division
+   expectation, split definite (no absences) vs ambiguous.
+7. **Academy-graduate rate / foreign-academy slot bypass** — 🆕 landed:
+   `Σ youthAcademy.totalGraduated` cumulative; per-heya count of
+   slot-consuming foreigners > `FOREIGN_RIKISHI_LIMIT_PER_HEYA` per year.
 8. **Tsukebito-sekitori ratio / plan-type distribution / objectives rate /
-   bond accumulation (narrative-only today)** — secondary. ⬜ TODO.
+   bond accumulation** — 🆕 landed: tsukebito:sekitori headcount ratio,
+   `trainingState.activeProfile` distribution, `objectivesState.active`
+   count; bonds confirmed narrative-only (no counter to measure).
+9. **Mid-basho intai (P1)** — 🆕 landed: `pendingIntaiReason` still set at
+   year-end = announced but never retired (keeps-fighting signal).
+10. **Draws (azukari/itamiwake/mizu-iri)** — 🆕 landed: `outcome:"draw"`
+    cells tallied by `drawType`.
+11. **Save/load new fields + Migration v1.3.0** — 🆕 landed as mid-run
+    probes: at start+10 the world round-trips through
+    `serializeWorld`/`deserializeWorld`, spot-checks
+    `pendingIntaiReason`/`eliteCeiling`/`jsaBoard` survival, and the sim
+    CONTINUES on the reloaded world (undefined-path crashes surface as
+    CRASH errors). At start+15 the same serialized world is stripped of
+    the v1.3.0-era optional fields and simmed on — a pre-migration save.
+12. **ID collisions** — 🆕 landed: per-year cross-namespace duplicate scan
+    (rikishi / historicalRikishi / oyakata / heyas).
