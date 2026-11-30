@@ -59,7 +59,10 @@ test("reload on a world-gated route restores the autosave", async ({ page }) => 
   expect(after?.dayIndexGlobal).toBe(before!.dayIndexGlobal);
 
   // And the route must render real content — not the guard's blank null.
-  await expect(page.locator("#root")).not.toBeEmpty();
+  // PageLoader renders text-less spinner divs, so "not empty" only resolves
+  // once the route's real content paints — that can lag the world sync under
+  // parallel dev-server load, so give it the same 30s budget as the restore.
+  await expect(page.locator("#root")).not.toBeEmpty({ timeout: 30_000 });
   const bodyText = (await page.locator("body").textContent()) ?? "";
   expect(bodyText.trim().length).toBeGreaterThan(0);
 });

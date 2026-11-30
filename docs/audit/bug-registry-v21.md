@@ -200,3 +200,4 @@ All 25 years clean. Standing-watch outcomes:
   avgs 44-49 (no inflation), 85 distinct kimarite, succession closures
   (~10/yr heir-gaps) dominate insolvency (~5-6/yr). Mild yorikiri drift
   24.5→29.9% — pre-existing trend, not this sweep's edits.
+| V21-14 | P3 | **e2e `reload-restore` flake under parallel load** — `expect(#root).not.toBeEmpty()` can't see `PageLoader` (text-less spinner divs read as empty), so the assertion only resolves once real route text paints. World restore → React render lag exceeds the default 5s expect timeout under 5-worker vite contention (failed 2/2 parallel runs, passed isolated). | expect timeout 5s → 30s matching the test's own restore budget; 6/6 green under same load |
