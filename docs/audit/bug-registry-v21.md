@@ -183,6 +183,20 @@ Every §1/§2 row is implemented and pinned. Per-workstream commits:
 
 - ES2024 modernization debt (`toSorted`/`toSpliced`/`Object.groupBy`/`structuredClone`) — adopt-as-you-touch policy
 - `typescript` 6→7 lib bump — deliberately skipped (typescript-eslint 8.x compat; TS7 already powers type-check via `@typescript/native`)
+- **Open (v15, P2): same-heya torikumi leak below sekitori** — 73 day-1-14
+  same-heya pairings over 25y, all in makushita/sandanme/jonidan/jonokuchi,
+  zero in makuuchi/juryo. Non-sekitori card builder likely skips the
+  same-heya check the sekitori torikumi enforces.
+- **Open (v15, P2): dangling `heya.oyakataId → oyakata_promoted_*` refs** —
+  serialization integrity check flags promoted oyakata absent from
+  `world.oyakata` (heya keeps the pointer). Either the promote path never
+  lands them in the map or a later eviction/orphan path drops them without
+  clearing the ref.
+- **Open (v15, P3): NPC `trainingState.activeProfile` never seeded** —
+  `plan types: none=46` across all NPC heyas at year-end; player-path-only
+  field or missing NPC seeding.
+- **Open (v15, P3): juryo→makuuchi crossovers 591/150 basho** (~3.9 vs real
+  ~1-2) — suggests chronically odd makuuchi cards, probably kyujo-driven.
 | V21-13 | P3 | **headless-playthrough `injury` category is seed-fragile** — the 8-rikishi mock world produces ~2-5 expected injury events/yr (advanceDaysFast skips daily micro-phases; injuries only roll on weekly gates + bout days). Commit `21fc8b30b` (pre-session, candidate age skew) changed mid-sim recruit ids → their salt space redrew → 0 hits. Per-salt RNG streams are independent (`rngFromSeed(seed, system, salt)`), so no production regression — the assertion was luck-dependent. | fixture now includes an injured rikishi (`r9`, weeks=1) → guaranteed `recovery` injury-category event on the first weekly tick |
 
 ### Verification appendix — 25-yr diagnostic (post-sweep, seed `sim-25yr-diagnostic-v1`)
@@ -201,3 +215,29 @@ All 25 years clean. Standing-watch outcomes:
   (~10/yr heir-gaps) dominate insolvency (~5-6/yr). Mild yorikiri drift
   24.5→29.9% — pre-existing trend, not this sweep's edits.
 | V21-14 | P3 | **e2e `reload-restore` flake under parallel load** — `expect(#root).not.toBeEmpty()` can't see `PageLoader` (text-less spinner divs read as empty), so the assertion only resolves once real route text paints. World restore → React render lag exceeds the default 5s expect timeout under 5-worker vite contention (failed 2/2 parallel runs, passed isolated). | expect timeout 5s → 30s matching the test's own restore budget; 6/6 green under same load |
+
+### Verification appendix — v15 diagnostic (belt-deadlock fix `f69ea8036`)
+
+- **Hikiwake draws: 77,433 → 0.** The seeded belt-torque drift eliminated
+  the symmetric-clinch deadlock at scale (1-yr A/B: 22.04% → 0.00%; real
+  rate ~0.1%, so slight overshoot — occasional true stalemates are still
+  reachable via mizu-iri when the random walk stays near zero).
+- **Same-heya pairings, refined split.** days 1-14 (hard-rule): **73** —
+  all below sekitori: `{makushita:21, sandanme:29, jonidan:16, jonokuchi:7}`,
+  zero in makuuchi/juryo. Day-15 (playoff-legal): 0. Post-transfer
+  artifacts: 0. The hard rule leaks only in lower divisions — suspect the
+  non-sekitori card builder (Swiss/fallback pairing) skips the same-heya
+  check that the sekitori torikumi enforces.
+- Succession steady-state: 58 transitions / heir=57 / trustee=1
+  (Takadagawa@2034); exits min=65 med=65 max=66 (3 genesis artifacts);
+  legacy ledger 93 tenures, 0 empty.
+- Mid-run probes passed: save→serialize→reload at 2036 (0 field losses,
+  sim continued on reloaded world); migration strip at 2041 (jsaBoard
+  etc. removed — board re-seated afterward: 11 elections over 25y vs ~12
+  expected). **New finding:** serialization flagged dangling
+  `heya.oyakataId → oyakata_promoted_*` refs (promoted oyakata absent from
+  `world.oyakata`) — worth its own registry entry.
+- Residuals: crossovers 591 (~3.9/basho, still high); byes 3143 (+351
+  ambiguous — likely maezumo-cell semantics); retiree-field misses 13;
+  foreign-slot bypasses 6; plan types `none=46` (NPC `activeProfile`
+  unseeded); insolvency chronic core ~8-14/46; Gini 0.722.
