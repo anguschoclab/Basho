@@ -1112,15 +1112,24 @@ for (let yr = 0; yr < YEARS; yr++) {
     // reconstructs each rikishi's heya AT BOUT TIME from heyaHistory
     // join/leave windows — current-heya comparison alone flags transferred
     // men's old cross-heya bouts as false violations.
-    const heyaAtWeek = (id: string, week: number): string | undefined => {
+    const heyaAtWeek = (
+      id: string,
+      week: number
+    ): { heyaId: string | undefined; boutTimeKnown: boolean } => {
       const live = currentWorld.rikishi.get(id);
       if (live?.heyaHistory?.length) {
         const covering = live.heyaHistory.find(
           (h) => h.joinWeek <= week && (h.leaveWeek === undefined || h.leaveWeek > week)
         );
-        return covering?.heyaId ?? live.heyaId;
+        // A covering window is a true bout-time reading. No cover → the
+        // rikishi joined their current stable after this bout (or history
+        // predates tracking) — the current-heyaId fallback is a guess, so
+        // mark the resolution uncertain rather than a hard-rule violation.
+        if (covering) return { heyaId: covering.heyaId, boutTimeKnown: true };
+        return { heyaId: live.heyaId, boutTimeKnown: false };
       }
-      return live?.heyaId ?? currentWorld.historicalRikishi?.get(id)?.heyaId;
+      const heyaId = live?.heyaId ?? currentWorld.historicalRikishi?.get(id)?.heyaId;
+      return { heyaId, boutTimeKnown: false };
     };
     const heyaOf = (id: string) =>
       currentWorld.rikishi.get(id)?.heyaId ?? currentWorld.historicalRikishi?.get(id)?.heyaId;
@@ -1129,14 +1138,21 @@ for (let yr = 0; yr < YEARS; yr++) {
         if (snap.year !== year) continue;
         const boutWeek =
           (snap.year - DEFAULT_START_YEAR) * 52 + ((snap.month ?? 1) - 1) * (52 / 12);
-        const myHeya = heyaAtWeek(r.id, boutWeek);
+        const mine = heyaAtWeek(r.id, boutWeek);
         for (const d of snap.dayResults ?? []) {
           if (!d.opponentId) continue;
-          if (heyaAtWeek(d.opponentId, boutWeek) === myHeya) {
+          const theirs = heyaAtWeek(d.opponentId, boutWeek);
+          if (theirs.heyaId !== undefined && theirs.heyaId === mine.heyaId) {
             // Day-15 extras include playoffs — same-heya pairings are LEGAL
             // there (stablemates deciding a yusho). Days 1-14 are the real
-            // hard-rule violation window.
-            if (d.day >= 15) sameHeyaDay15++;
+            // hard-rule violation window. Either side resolving via the
+            // current-heya fallback (no covering history window) makes the
+            // pairing merely *consistent with* a violation — count those as
+            // transfer artifacts, since joining a heya after the bout is
+            // the common legitimate explanation.
+            if (!mine.boutTimeKnown || !theirs.boutTimeKnown) {
+              sameHeyaTransfers++;
+            } else if (d.day >= 15) sameHeyaDay15++;
             else {
               sameHeyaBouts++;
               // Per-division split discriminates maezumo-adjacent jonokuchi
@@ -1236,10 +1252,14 @@ for (let yr = 0; yr < YEARS; yr++) {
     trainingProfiles.clear();
     for (const [, h] of currentWorld.heyas) {
       grads += h.youthAcademy?.totalGraduated ?? 0;
-      trainingProfiles.set(
-        String(h.trainingState?.activeProfile ?? "none"),
-        (trainingProfiles.get(String(h.trainingState?.activeProfile ?? "none")) ?? 0) + 1
-      );
+      // trainingState lives on world.trainingState (Map<heyaId, state>),
+      // not on the heya object — reading h.trainingState always yielded
+      // "none=46" (scan artifact). Unpersisted entries hydrate to the
+      // balanced default on read, so report persisted intensity plus the
+      // hydrated-default count.
+      const ts = currentWorld.trainingState?.get(h.id);
+      const profileKey = ts?.activeProfile?.intensity ?? "unpersisted(balanced)";
+      trainingProfiles.set(profileKey, (trainingProfiles.get(profileKey) ?? 0) + 1);
       let consumers = 0;
       for (const rid of h.rikishiIds ?? []) {
         const r = currentWorld.rikishi.get(rid);
