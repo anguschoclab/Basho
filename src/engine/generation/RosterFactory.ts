@@ -279,11 +279,33 @@ export function createRosters(
     }
   });
 
-  // Seed lifetime basho counters from debutYear — genesis rikishi debut
-  // mid-career with empty careerHistory, and the succession inherit bar
-  // (12 makuuchi / 20 sekitori basho) reads these counters. Without a
-  // seed, no genesis veteran could ever qualify as an heir and every
-  // early-window succession would fall to a trustee.
+  // Seed lifetime basho counters so early-window successions have
+  // eligible veterans (see seedGenesisBashoCounters).
+  seedGenesisBashoCounters(rikishiMap);
+
+  // Backfill: a marked heya whose drawn division never produced a member
+  // still hosts one foreigner — convert the roster member whose division
+  // is closest to the drawn slot (sekitori-side fallback order).
+  backfillGenesisForeign(
+    markedForForeign,
+    foreignOccupied,
+    foreignDivisionByHeya,
+    heyaMap,
+    rikishiMap,
+    applyGenesisForeign
+  );
+
+  return rikishiMap;
+}
+
+/**
+ * Seeds lifetime basho counters from debutYear — genesis rikishi debut
+ * mid-career with empty careerHistory, and the succession inherit bar
+ * (12 makuuchi / 20 sekitori basho) reads these counters. Without a
+ * seed, no genesis veteran could ever qualify as an heir and every
+ * early-window succession would fall to a trustee.
+ */
+function seedGenesisBashoCounters(rikishiMap: Map<string, Rikishi>): void {
   const SANYAKU = new Set(["yokozuna", "ozeki", "sekiwake", "komusubi"]);
   for (const r of rikishiMap.values()) {
     const yearsActive = Math.max(0, DEFAULT_START_YEAR - (r.debutYear ?? DEFAULT_START_YEAR));
@@ -303,20 +325,6 @@ export function createRosters(
     r.sekitoriBashoCount = Math.round(careerBasho * sekShare);
     r.makuuchiBashoCount = Math.round(careerBasho * makShare);
   }
-
-  // Backfill: a marked heya whose drawn division never produced a member
-  // still hosts one foreigner — convert the roster member whose division
-  // is closest to the drawn slot (sekitori-side fallback order).
-  backfillGenesisForeign(
-    markedForForeign,
-    foreignOccupied,
-    foreignDivisionByHeya,
-    heyaMap,
-    rikishiMap,
-    applyGenesisForeign
-  );
-
-  return rikishiMap;
 }
 
 /**

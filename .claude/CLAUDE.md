@@ -154,7 +154,7 @@ generateGovernanceHeadline(world, heyaId, severity, reason);
 - **Mock factories:** primary is `tests/helpers/utils/MockFactory.ts` (~160 consumers); `tests/unit/engine/utils.ts` → `mockRikishi(id, overrides?)` also exists (~8 consumers)
 - **trainingState in mocks** must be `new Map([["heyaId", {...}]])` — it's a Map, not a plain object
 - **Coverage thresholds:** lines 73%, branches 61%, functions 64%, statements 75% (v8 provider) — ratchet floor re-baselined v10-R06 after `.tsx`/constants were added to `include`; measured run: 74.0/61.96/64.84/75.91
-- **Status (Nov 2026):** 1,010 fast files / ~9,335 tests, 17 slow, 5 perf — all passing (last full run this session; 2 pre-existing DynastyService snapshot failures on clean main were noted). `bun run type-check` clean. `bun run build` succeeds. E2E smoke: green. Determinism verified byte-identical (basho + year horizons). Perf gate: baseline re-seeds on every main push (`always()`), so PR comparisons stay fresh. Suite tiers documented in `docs/TESTING.md`. Counts drift — `docs/audit/test-timings.json` is the source of truth.
+- **Suite counts drift** — `docs/audit/test-timings.json` is the source of truth (regen via `bun run test:timings -- <suite>`); `docs/TESTING.md` documents the tier matrix. Perf gate: baseline re-seeds on every main push (`always()`), so PR comparisons stay fresh.
 - **Command-path note:** engine mutations go through the worker via `sendCommand`. The interactive basho path (`SIMULATE_BOUT` etc.) still resolves on the main thread for match animation, but tactics live on `world.boutTactics` and every world-mutating slice case bumps `state.uiWorldRevision`, which GameContext syncs back to the worker via `LOAD_WORLD`. Never reintroduce a world write that skips this sync.
 
 ## Routing (src/app/routes.tsx — TanStack Router)
@@ -164,30 +164,60 @@ generateGovernanceHeadline(world, heyaId, severity, reason);
 **Vendor chunks:** `vite.config.ts` defines manual chunks for `vendor-react`, `vendor-recharts`, `vendor-framer`, `vendor-lucide`.
 
 ## Skills (.claude/skills/)
-Invoke the matching skill before starting work — they carry repo-specific traps and canonical paths. Command skills (`/name`) are one-shot actions; domain skills are advisory context.
+Invoke the matching skill before starting work — they carry repo-specific traps and canonical paths. Rule of thumb: **mechanical loop → a daily-driver command skill; domain work → a specialist; before claiming done → `verify-implementation`.**
 
-**Domain skills:**
+**Daily drivers** (command skills, `/name` — the low-friction mechanical loops):
+
+| Skill | Use when |
+| ----- | -------- |
+| `test` | Running tests — fast suite, domain filters, coverage (slow/perf/e2e pointers included) |
+| `check` | Pre-commit hygiene — type-check + lint + format |
+| `build` | Production build + bundle analysis |
+| `e2e` | Playwright smoke/soak browser tests |
+| `sim` | Determinism, autosim, 25-yr diagnostic, bout-physics validation + every scripts/ harness |
+| `run-electron` | Electron desktop dev/preview/packaging |
+
+**Domain specialists** (deep-craft advisory — spend energy here, not on boilerplate):
 
 | Skill | Use when |
 | ----- | -------- |
 | `add-engine-command` | Adding a player-triggered gameplay action (worker command path end-to-end) |
-| `ai-agent` | NPC AI / advisor work; running AI test groups incl. the player↔NPC parity invariant |
+| `ai-agent` | NPC AI / advisor work; AI test groups incl. the player↔NPC parity invariant (specs: `docs/npc-agent-specs/`) |
 | `banzuke-torikumi` | Banzuke publishing, promotion/ozeki logic, division quotas, torikumi pairing rules |
 | `bout-combat` | Bout physics, tactics, kimarite, kinjite/hiwaza/shinitai/yaocho, SIMULATE_BOUT path |
-| `edit-bard-templates` | Editing `engine/bard/domains/*.json` or adding %TOKEN% placeholders |
+| `edit-bard-templates` | Editing `engine/bard/domains/*.json`, %TOKEN% placeholders, bard-orchestrator regeneration |
 | `manage-stable` | Heya finances, sponsors, facilities, governance/welfare, founding, mergers, elections |
 | `scout-recruit` | Scouting, fog-of-war CA/PA, talent pool, foreign limit, NPC bidding, academies |
-| `sim-diagnostics` | Picking the right scripts/ harness for balance/drift/determinism questions |
 | `sumo-transcript` | Mining a real sumo broadcast transcript for PBP/feature seeds |
 | `train-rikishi` | Training profiles, drills, stats growth, injury/recovery, weight journey |
-| `ui-honesty-audit` | Auditing UI for fake/hardcoded values and legibility problems |
-| `verify-implementation` | Before claiming any change "done" — empirical verification discipline |
 | `write-engine-test` | Adding any test (tier placement + meta-gate survival) |
+
+**Verification discipline** (the honesty loop):
+
+| Skill | Use when |
+| ----- | -------- |
+| `verify-implementation` | Before claiming any change "done" — empirical verification discipline |
 | `honest-assessment` | Brutally honest, measured codebase/game status checks |
+| `ui-honesty-audit` | Auditing UI for fake/hardcoded values and legibility problems |
 | `safe-codemod` | Sweeping mechanical edits across many files |
 | `perf-audit` | Engine/UI performance measurement and the perf-gate baseline |
+| `more-better` | High-throughput feature work — route mechanical steps through command skills, protect craft loops |
 
-**Command skills:** `analyze-bundle`, `build-app`, `format-code`, `lint-code`, `type-check`, `run-all-tests`, `run-e2e-tests`, `run-electron`, `run-sim` (determinism + autosim + 25-yr diagnostic), `test-coverage`, `test-specific-domain`, `orchestrate-narrative`, `validate-bout-physics`.
+## Agents (.claude/agents/)
+The repo's coding personas — each ships ONE small, verified improvement in its lane and commits directly to `main`. Journals live in `docs/agent-journals/`.
+
+| Agent | Lane |
+| ----- | ---- |
+| `bard` | One small content/narrative enrichment (templates, flavor text) |
+| `bolt` | One small measurable performance improvement |
+| `curator` | Surface one already-tracked datum in the UI (stat, table, or chart) |
+| `mason` | One structural improvement — type tightening, dead code, dedup, zero behavior change |
+| `polish` | One small UX improvement — a11y, missing states, copy, edge cases, micro-delight |
+| `scout` | Close one meaningful test gap or fix one flaky/broken test |
+| `scribe` | One docs improvement — JSDoc, stale comments, module overviews |
+| `sentinel` | One small security fix or hardening improvement |
+
+The seven `*Agent.md` design specs for the in-game NPC oyakata brains (`src/engine/npc/agents/*.ts`) live in `docs/npc-agent-specs/` — they are not coding agents.
 
 ## Known Issues & Gotchas
 1. **`economics.ts`** — `processHeyaFinances()`/`tickWeekEconomics()` were removed (replaced by FinanceCalculator + `tick/phases/monthly/economics/`); `scripts/audit/engine-reviewer.ts` flags any reintroduced call site.
@@ -197,24 +227,3 @@ Invoke the matching skill before starting work — they carry repo-specific trap
 5. **`rivalriesProjections`** — reads `world.rivalriesState.heyaRivalryPairs` (structured `Record<string, RivalryPairState>`). Do NOT confuse with the old flat `world.heyaRivalryPairs` field which was removed.
 6. **`engine/index.ts` barrel removed** — import directly from subsystem files (e.g. `@/engine/recruitment/ScoutingService`).
 7. **Basho termination is interactive** — the tick pipeline never calls `endBasho`; the player clicks "End Basho" (`bashoSlice`). Multi-day advance halts at `day > 15` (`shouldHaltAdvance`).
-
-## Refactoring Plan Status
-(Original plan file `.claude/plans/encapsulated-herding-origami.md` was removed; all phases below completed.)
-
-| Phase | Items | Status |
-|-------|-------|--------|
-| P0 (bootstrap) | EconomicConstants, FinanceCalculator, remove pbp export | ✅ Done |
-| P1 (critical) | FinanceCalculator integration, BardEngine tokens, dead code, HistoryDashboard route | ✅ Done |
-| P1 (type safety) | `as any` casts, naturalization RNG | ✅ Done — zero `as any` in production code; `naturalization.ts` uses seeded `rngFromSeed` |
-| P1 (tests) | Centralize mocks, banzuke tests, basho lifecycle tests, governance tests, coverage config | ✅ Done — canonical factories in `tests/unit/engine/utils.ts` + `tests/helpers/`; coverage thresholds configured |
-| P2 (modularization) | matchmaking.ts split, kimariteStrategy split, BoutReplayViewer split, selectors, merger UI | ✅ Done |
-| Dead Code Audit | Engine modules, components, constants, context actions, CSS, barrel cleanup, lazy loading, vendor chunks | ✅ Done |
-
-## Notable UI additions (dated snapshots — later additions may not be listed)
-Added May 2026:
-Dashboard widgets: `PromotionPipelineWidget` (rank distribution funnel + Ozeki/Yokozuna/Kadoban lists)
-Economy: `FinancialTrendsChart` (12-week income vs burn), `SponsorSatisfactionChart` (horizontal bars), `FacilityROIChart` (cost vs efficiency per axis), `DebtSection` now has payoff progress bars
-Training: `InjuryRiskHeatmap` (condition/fatigue/risk score grid)
-Basho: `BashoStandingsEvolution` (day-by-day cumulative wins LineChart, active_basho only)
-Banzuke: `YokozunaTrajectory` (Ozeki promotion run cards with yusho track + support bars)
-Rikishi: `RikishiCareerTab` now has a real ComposedChart (rank line + win-rate bars, dual Y-axis)
