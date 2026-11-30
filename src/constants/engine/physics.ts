@@ -247,6 +247,21 @@ export const TOE_POSITION_MAX = 2.0;
 /** |torqueAdvantage| to trigger edge crisis from belt (N) */
 export const TORQUE_EDGE_CRISIS_THRESHOLD = 15;
 
+/**
+ * Deadlock-breaker drift. A perfectly symmetric belt clinch is a stable
+ * equilibrium — nothing evolves the torque gap, so evenly-matched bouts
+ * stall to the MAX_TICKS timeout and resolve hikiwake at ~14% of all bouts
+ * (v14 25-yr diagnostic; real rate ~0.1%). A seeded per-tick perturbation
+ * random-walks the balance off zero until a throw attempt fires or the
+ * edge-crisis threshold trips.
+ *
+ * Peak amplitude (torque units, applied as ±amplitude) once ramped in.
+ */
+export const BELT_DEADLOCK_DRIFT = 6;
+
+/** Bout ticks over which the deadlock drift ramps from 0 to full amplitude. */
+export const BELT_DEADLOCK_RAMP_TICKS = 40;
+
 /** avgFoot > this = "rear" (m) */
 export const POSITION_REAR_THRESHOLD = 3.5;
 

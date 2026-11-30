@@ -21,6 +21,8 @@ import {
   TORQUE_EDGE_CRISIS_THRESHOLD,
   COUNTER_TORQUE_REDUCTION,
   TORQUE_BONUS_FACTOR,
+  BELT_DEADLOCK_DRIFT,
+  BELT_DEADLOCK_RAMP_TICKS,
 } from "@/constants/engine/physics";
 import { EDGE_THRESHOLD } from "@/engine/types/combat-spatial";
 import type { EngineStateV2 } from "@/engine/types/combat-spatial";
@@ -86,7 +88,8 @@ function computeTorqueAdvantage(
   west: Rikishi,
   belt: BeltState["belt"],
   st: EngineStateV2,
-  boutLog: BoutLogEntry[]
+  boutLog: BoutLogEntry[],
+  rng: SeededRNG
 ): number {
   const eastTorqueBonus =
     ((east.combatProfile?.archetypeBehavior?.beltTorqueBonus ?? 0) +
@@ -131,6 +134,13 @@ function computeTorqueAdvantage(
       },
     });
   }
+  // A symmetric clinch is a stable equilibrium — nothing evolves the torque
+  // gap, so evenly-matched bouts stalled to the timeout draw (hikiwake) at
+  // ~14% of all bouts in the v14 diagnostic (real rate ~0.1%). A seeded
+  // per-tick drift ramps in over the early bout and random-walks the balance
+  // off zero until a throw attempt or the edge crisis resolves the clinch.
+  const deadlockRamp = Math.min(1, st.tick / BELT_DEADLOCK_RAMP_TICKS);
+  torqueAdvantage += (rng.next() - 0.5) * 2 * BELT_DEADLOCK_DRIFT * deadlockRamp;
   return torqueAdvantage;
 }
 
@@ -337,7 +347,7 @@ export function tickBeltBattle(
   // Log grip transition events (1.1)
   logGripTransitions(belt, prev, st, boutLog);
 
-  const torqueAdvantage = computeTorqueAdvantage(east, west, belt, st, boutLog);
+  const torqueAdvantage = computeTorqueAdvantage(east, west, belt, st, boutLog, rng);
 
   integrateAngular(st, belt, push, torqueAdvantage);
   integrateLateralAndSync(st, push, torqueAdvantage);

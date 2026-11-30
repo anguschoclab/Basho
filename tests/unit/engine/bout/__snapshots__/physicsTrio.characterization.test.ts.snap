@@ -809,10 +809,7 @@ exports[`battle ticks — golden master (belt or push per tachiai outcome) > osh
   null,
   null,
   null,
-  {
-    "kimarite": "kimedashi",
-    "winner": "east",
-  },
+  null,
   null,
   null,
   null,
@@ -1667,19 +1664,15 @@ exports[`battle ticks — golden master (belt or push per tachiai outcome) > pow
   null,
   null,
   {
-    "kimarite": "yorikiri",
-    "winner": "east",
-  },
-  {
-    "kimarite": "shitatedashinage",
-    "winner": "east",
-  },
-  {
     "kimarite": "shitatenage",
     "winner": "east",
   },
   {
-    "kimarite": "sototasukizori",
+    "kimarite": "watashikomi",
+    "winner": "east",
+  },
+  {
+    "kimarite": "kimetaoshi",
     "winner": "east",
   },
   {
@@ -1687,7 +1680,11 @@ exports[`battle ticks — golden master (belt or push per tachiai outcome) > pow
     "winner": "east",
   },
   {
-    "kimarite": "kekaeshi",
+    "kimarite": "shitatenage",
+    "winner": "east",
+  },
+  {
+    "kimarite": "kosotogake",
     "winner": "east",
   },
 ]

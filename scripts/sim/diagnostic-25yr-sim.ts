@@ -986,6 +986,7 @@ const successions: { year: number; heyaName: string; outAge: number; kind: strin
  *  playoffs — a nonzero count = hard-rule violation. Callups + 8th-bout
  *  counts sample odd-card handling. Officials drift + events.log growth. */
 let sameHeyaBouts = 0, sameHeyaTransfers = 0, sameHeyaDay15 = 0, maxOfficialsAge = 0;
+const sameHeyaByDiv: Record<string, number> = {};
 /** Matrix residuals — draws / crossovers / byes / yokozuna back-loading all
  *  sample via careerHistory dayResults (currentBasho clears at publish).
  *  Retiree-field integrity, academy grads, foreign-slot bypass, tsukebito
@@ -1136,7 +1137,12 @@ for (let yr = 0; yr < YEARS; yr++) {
             // there (stablemates deciding a yusho). Days 1-14 are the real
             // hard-rule violation window.
             if (d.day >= 15) sameHeyaDay15++;
-            else sameHeyaBouts++;
+            else {
+              sameHeyaBouts++;
+              // Per-division split discriminates maezumo-adjacent jonokuchi
+              // semantics from real honbasho torikumi violations.
+              sameHeyaByDiv[snap.division] = (sameHeyaByDiv[snap.division] ?? 0) + 1;
+            }
           } else if (heyaOf(d.opponentId) === r.heyaId) sameHeyaTransfers++;
         }
       }
@@ -1524,6 +1530,8 @@ if (metrics) {
     `  Same-heya pairings days 1-14 (hard-rule): ${sameHeyaBouts}${sameHeyaBouts ? "  <-- HARD-RULE VIOLATION" : " (clean)"} | ` +
       `day-15 (playoff-legal): ${sameHeyaDay15} | transfer artifacts: ${sameHeyaTransfers}`
   );
+  if (sameHeyaBouts > 0)
+    console.log(`    by division: ${JSON.stringify(sameHeyaByDiv)}`);
   console.log(
     `  Max officials age seen: ${maxOfficialsAge} (gyoji/shimpan retire at 65 too) | ` +
       `events.log size at end: ${currentWorld.events?.log?.length ?? 0}`
