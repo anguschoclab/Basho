@@ -5,7 +5,15 @@ import { findFiles } from "@tests/helpers/fsScan";
 
 const PROJECT_ROOT = join(import.meta.dirname, "../../../");
 const DOCS_DIR = join(PROJECT_ROOT, "docs");
+const CLAUDE_DIR = join(PROJECT_ROOT, ".claude");
 const README = join(PROJECT_ROOT, "README.md");
+const PKG_SCRIPTS = new Set(
+  Object.keys(
+    (JSON.parse(readFileSync(join(PROJECT_ROOT, "package.json"), "utf-8")) as {
+      scripts?: Record<string, string>;
+    }).scripts ?? {}
+  )
+);
 
 describe("L1.2: stale documentation audit", () => {
   it("README.md exists", () => {
@@ -61,5 +69,51 @@ describe("L1.2: stale documentation audit", () => {
     expect(missing, `Audit reports missing staleness annotations:\n${missing.join("\n")}`).toEqual(
       []
     );
+  });
+
+  it(".claude/ docs reference real scripts and paths", () => {
+    // CLAUDE.md, agents, and skills are read cold by every agent — dead
+    // `bun run` refs or stale file paths there send every session chasing
+    // ghosts. Only `.claude/` markdown is scanned here.
+    const claudeMdFiles = [
+      join(CLAUDE_DIR, "CLAUDE.md"),
+      ...findFiles(join(CLAUDE_DIR, "agents"), { exts: [".md"] }),
+      ...findFiles(join(CLAUDE_DIR, "skills"), { exts: [".md"] }),
+    ].filter(existsSync);
+
+    const stale: string[] = [];
+
+    for (const mdFile of claudeMdFiles) {
+      const rel = mdFile.replaceAll("\\", "/").replace(PROJECT_ROOT.replaceAll("\\", "/") + "/", "");
+      const content = readFileSync(mdFile, "utf-8");
+
+      // `bun run <script>` — must exist in package.json scripts
+      for (const m of content.matchAll(/`bun run ([a-zA-Z0-9:_-]+)`/g)) {
+        if (!PKG_SCRIPTS.has(m[1])) {
+          stale.push(`${rel}: \`bun run ${m[1]}\` is not a package.json script`);
+        }
+      }
+
+      // `bun scripts/<path>` — must exist on disk
+      for (const m of content.matchAll(/`bun (scripts\/[^\s`]+)`/g)) {
+        if (!existsSync(join(PROJECT_ROOT, m[1]))) {
+          stale.push(`${rel}: references missing \`${m[1]}\``);
+        }
+      }
+
+      // Inline-code repo paths — must exist (skip glob/format placeholders)
+      for (const m of content.matchAll(
+        /`((?:src|tests|scripts|docs|\.claude|\.windsurf|electron)\/[^\s`]+)`/g
+      )) {
+        const p = m[1];
+        if (/[{*}<>$%]|\.\.\.?$/.test(p)) continue;
+        const clean = p.replace(/[.,;:)\]]+$/, "");
+        if (!existsSync(join(PROJECT_ROOT, clean))) {
+          stale.push(`${rel}: references missing path \`${clean}\``);
+        }
+      }
+    }
+
+    expect(stale, `Stale .claude/ references:\n${stale.join("\n")}`).toEqual([]);
   });
 });
