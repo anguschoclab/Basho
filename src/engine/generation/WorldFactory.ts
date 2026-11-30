@@ -30,7 +30,12 @@ import { getBashoNumber } from "@/engine/calendar/calendar";
 import { rollDohyoCondition } from "@/engine/basho/dohyo";
 import { initMaezumoState } from "@/engine/basho/maezumoPrelims";
 import { createDefaultRecords } from "@/engine/types/records";
-import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
+import {
+  DEFAULT_START_YEAR,
+  DEFAULT_START_MONTH,
+  DEFAULT_START_WEEK,
+  DEFAULT_START_DAY,
+} from "@/constants/engine/calendar";
 import { RivalryService } from "@/engine/narrative/RivalryService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { resetImpactTimestampCounter } from "@/engine/core/StateImpact";
@@ -92,7 +97,7 @@ export function generateInitialWorld(seed: string): WorldState {
     id: worldRng.uuid("WD"),
     seed,
     year: DEFAULT_START_YEAR,
-    week: 1,
+    week: DEFAULT_START_WEEK,
     dayIndexGlobal: 0,
     // Start in interim: preflight transitions interim → banzuke_reveal → pre_basho → active_basho.
     // currentBashoName points at the upcoming basho (hatsu) so transitions flow correctly.
@@ -117,7 +122,11 @@ export function generateInitialWorld(seed: string): WorldState {
     playerHeyaId: Array.from(heyaMap.keys())[0],
     almanacSnapshots: [],
     factions: createInitialFactions(worldRng),
-    calendar: { month: 1, currentWeek: 1, currentDay: 1 },
+    calendar: {
+      month: DEFAULT_START_MONTH,
+      currentWeek: DEFAULT_START_WEEK,
+      currentDay: DEFAULT_START_DAY,
+    },
     records: createDefaultRecords(),
     settings: { archiveMode: "standard" },
     planetRating: 50,

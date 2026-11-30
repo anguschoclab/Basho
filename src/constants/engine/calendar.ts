@@ -5,11 +5,15 @@
 /** Default starting year for new games */
 export const DEFAULT_START_YEAR = 2026;
 
-/** Default starting month (0-indexed) */
-export const DEFAULT_START_MONTH = 0;
+/** Default starting month — 1-indexed like world.calendar.month and
+ *  BASHO_MONTHS (January = 1). Games begin in January, run-up to hatsu. */
+export const DEFAULT_START_MONTH = 1;
 
-/** Default starting week */
-export const DEFAULT_START_WEEK = 0;
+/** Default starting week — 1-indexed like world.week / calendar.currentWeek */
+export const DEFAULT_START_WEEK = 1;
+
+/** Default starting day-of-month — 1-indexed like calendar.currentDay */
+export const DEFAULT_START_DAY = 1;
 
 /** Number of months in a year */
 export const MONTHS_PER_YEAR = 12;
