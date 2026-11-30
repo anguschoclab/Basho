@@ -1,6 +1,6 @@
 # Agent Architecture Plan for Basho
 
-> **Status:** Completed plan. Paths below have been updated to current locations — all NPC code now lives under `src/engine/npc/` (workers in `npc/npcAIWorkers.ts`, weekly orchestration in `npc/weekly.ts`, agents in `npc/agents/`, strategies in `npc/strategy/`). Strategy filenames in the historical analysis section predate later renames (e.g. `npcFinanceStrategy.ts` → `NPCFinanceCalculator.ts`, `npcGovernanceStrategy.ts` → `NPCGovernanceCalculator.ts`).
+> **Status:** Completed plan. Paths below have been updated to current locations — all NPC code now lives under `src/engine/npc/` (workers in `npc/npcAIWorkers.ts`, weekly orchestration in `npc/weekly.ts`, agents in `npc/agents/`, strategies in `npc/strategy/`). Strategy filenames in the historical analysis section predate later renames (e.g. `npcFinanceStrategy.ts` → `NPCFinanceCalculator.ts`, `npcGovernanceStrategy.ts` → `NPCGovernanceCalculator.ts`). The per-agent behavior specs now live in `docs/npc-agent-specs/`.
 
 ## Executive Summary
 

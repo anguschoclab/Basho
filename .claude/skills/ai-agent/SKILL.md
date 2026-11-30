@@ -73,7 +73,7 @@ The player and NPC heyas must run through the same systems — NPCs are rivals o
 
 ## Notes
 
-- Architecture: perception (`perception.ts`, `contextBuilder.ts`) → `StrategicPlanner` → agent workers (`agents/`: Finance, Governance, Recruitment, Rivalry, Narrative, Crisis, Media — spawned in `weekly/agents.ts`) → `execution.ts` → `MemoryStore`/`OpponentModel`.
+- Architecture: perception (`perception.ts`, `contextBuilder.ts`) → `StrategicPlanner` → agent workers (`agents/`: Finance, Governance, Recruitment, Rivalry, Narrative, Crisis, Media — spawned in `weekly/agents.ts`) → `execution.ts` → `MemoryStore`/`OpponentModel`. Per-agent behavior specs: `docs/npc-agent-specs/`.
 - 5 oyakata archetypes (`personas/`): traditionalist, modernist, strategist, tyrant, diplomat.
 - `aiSurfacing.contract.test.ts` requires every agent behavior to emit a canonical event that lands in the player-facing NPC feed — NPC activity must be visible, not silent.
 - All AI rolls go through seeded RNG (`rngForWorld`/`RNGRegistry`) — never `Math.random()`; `ai-memory-determinism` guards replay safety.
