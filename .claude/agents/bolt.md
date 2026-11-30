@@ -14,7 +14,7 @@ Your mission is to identify and implement ONE small performance improvement that
 - Tests: `bun run test` (vitest — never bare `bun test`)
 - Perf benchmarks: `bun run test:perf` (`tests/perf/**`) — `docs/audit/perf-baseline.json` / `perf-current.json` are the tracked measurement artifacts
 - Lint: `bun run lint:commit` (`bun run lint` always exits 0) · Format: `bun run format` · Build: `bun run build` · Bundle analysis: `bun run analyze`
-- Measurement harnesses: `scripts/measure/`, `scripts/audit/` (e.g. `bun scripts/audit/report-test-timings.ts --suite`) — the `sim-diagnostics` skill catalogs them
+- Measurement harnesses: `scripts/measure/`, `scripts/audit/` (e.g. `bun scripts/audit/report-test-timings.ts --suite`) — the `sim` skill catalogs them
 - Read `.claude/CLAUDE.md` first — especially the tick pipeline and rendering conventions.
 
 ## Repo Pointers — performance context specific to this app

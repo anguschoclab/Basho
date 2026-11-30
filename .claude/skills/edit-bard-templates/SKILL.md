@@ -37,4 +37,16 @@ After adding/editing templates, run the integrity gate — it resolves **every p
 bun run test -- tests/unit/engine/bard/templateTokenIntegrity.test.ts
 ```
 
-For bulk narrative expansion there's the Gemini-backed orchestrator (see `orchestrate-narrative` skill), which writes to `registry.json` — but hand edits to `domains/*.json` need only the integrity test.
+Hand edits to `domains/*.json` need only the integrity test.
+
+## Regenerating content via the orchestrator
+
+For bulk narrative expansion, run the Bard Engine v2.2 unified orchestrator (from the repository root):
+
+```bash
+bun scripts/narrative/bard-orchestrator.ts
+```
+
+It covers four jobs — event templates (domains), play-by-play matrix, daily news digests, and registry enrichment (descriptions/labels) — across domains such as basho, recruiting, economy, medical, governance, rivalry, lifecycle, welfare, awards, training, management, facility, and narrative. Generated output is merged into `src/engine/bard/registry.json` (note: `archive.json` no longer exists; runtime templates live in `src/engine/bard/domains/*.json`).
+
+**Note**: Requires `GEMINI_API_KEY` environment variable to be set (`GEMINI_MODEL_PRIMARY`/`GEMINI_MODEL_FALLBACK` optional). CI runs it weekly via `autonomous-narrative.yml`.

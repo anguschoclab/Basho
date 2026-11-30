@@ -25,4 +25,4 @@ description: Work on the banzuke (ranking sheet) and torikumi (bout scheduling) 
 
 ## Tuning & tests
 
-Constants: `src/constants/engine/banzuke.ts`, `matchmaking.ts`. Tests: `bun run test -- tests/unit/engine/banzuke tests/unit/engine/matchmaking` (~45 files — division quotas, ozeki flows, sansho, hard pairing rules, koreYoriRamp). The 25-yr diagnostic tracks division funnel + banzuke-gai counts (see `sim-diagnostics`).
+Constants: `src/constants/engine/banzuke.ts`, `matchmaking.ts`. Tests: `bun run test -- tests/unit/engine/banzuke tests/unit/engine/matchmaking` (~45 files — division quotas, ozeki flows, sansho, hard pairing rules, koreYoriRamp). The 25-yr diagnostic tracks division funnel + banzuke-gai counts (see `sim`).

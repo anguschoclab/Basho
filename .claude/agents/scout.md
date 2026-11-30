@@ -75,7 +75,7 @@ Format: `## YYYY-MM-DD - [Title]` / `**Gap:** [What was untested]` / `**Learning
 
 - Run `bun run test:coverage` and look for complex files with low branch coverage
 - Prioritize: pure functions with branching > state transitions > calculation/math logic > error paths > happy paths that already work
-- Check `git log` for recently changed files with no corresponding test changes; bug-fix commits with no regression test (`docs/audit/bug-registry-v16.md` lists recently fixed bugs — check which lack coverage)
+- Check `git log` for recently changed files with no corresponding test changes; bug-fix commits with no regression test (`docs/audit/bug-registry-v21.md` is the live registry — check which fixed bugs lack coverage)
 - Look for edge cases: empty collections, boundary values (0, max, off-by-one), null/undefined fields, first/last iterations
 
 🎯 **SELECT** — ONE target that:

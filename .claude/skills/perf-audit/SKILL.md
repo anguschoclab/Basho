@@ -72,7 +72,7 @@ bun scripts/audit/perf-gate-check.ts       # compares S3_year vs perf-baseline.j
 bun run test:perf                          # tests/perf/** benchmarks
 ```
 
-Baseline is machine-local: `perf-gate-check` passes (skips) when platform/arch differ — don't compare numbers across machines. Record before/after p50 for the scenario covering your path (S1/S2 for tick work, S3/S4 for boundary/yearly code). For UI cost use React DevTools Profiler or a render counter, not wall-clock guesses. See `sim-diagnostics` for the full measurement-script catalog; `analyze-bundle` for bundle-size cost.
+Baseline is machine-local: `perf-gate-check` passes (skips) when platform/arch differ — don't compare numbers across machines. Record before/after p50 for the scenario covering your path (S1/S2 for tick work, S3/S4 for boundary/yearly code). For UI cost use React DevTools Profiler or a render counter, not wall-clock guesses. See `sim` for the full measurement-script catalog; `build` for bundle-size cost.
 
 **Deeper profiling when p50 moves but you need the call site:**
 

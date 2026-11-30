@@ -1,11 +1,41 @@
 ---
-name: sim-diagnostics
-description: Pick the right engine measurement/diagnostic script for a simulation question. Use whenever tuning balance, investigating drift/bias, checking determinism, or answering "is X realistic/healthy over N bashos/years" — catalogs every scripts/ harness (25-year diagnostic, determinism double-run, kimarite/bout measurement, growth/events/economy measures, pipeline benchmarks) with what each one actually reports.
+name: sim
+description: Run and pick the right engine simulation/measurement harness — determinism double-run, headless autosim, 25-year diagnostic, bout-physics validation, and the full scripts/measure|sim catalog. Use whenever tuning balance, investigating drift/bias, checking determinism, or answering "is X realistic/healthy over N bashos/years".
 ---
 
-# Engine Simulation Diagnostics — Which Tool for Which Question
+# sim — engine simulation & diagnostics
 
 All run from the repo root. These are throwaway-measurement harnesses over `generateInitialWorld` + `runAutoSim` — they print to stdout (the 25-yr diagnostic also writes a JSON report).
+
+## Quick checks (the daily loop)
+
+```bash
+# Byte-identical determinism gate: same seed twice, compare serialized world
+bun scripts/sim/determinism-double-run.ts basho   # 2-basho horizon
+bun scripts/sim/determinism-double-run.ts year    # 1-year horizon
+
+# Headless autosim entry point (WorldFactory → runAutoSim)
+bun run simulate -- --seed myseed --basho 3
+
+# Canonical 25-year NPC-only diagnostic (economy, population drift, yokozuna
+# presence, foreign limits, Global Cup; writes a JSON report)
+bun scripts/sim/diagnostic-25yr-sim.ts              # default: 25 years
+bun scripts/sim/diagnostic-25yr-sim.ts --duration 5 # shorter horizon for iteration
+
+# Bout physics validation (Combat System B+): determinism, kimarite
+# distribution, winner balance, duration bounds, zero-frequency kimarite
+bun scripts/measure/compare-engines.ts --count=100 --seed=validation-001
+
+# Targeted core-loop tests
+bun run test -- tests/unit/engine/lifecycle tests/unit/engine/matchmaking tests/unit/engine/worker
+
+# Whole fast unit suite
+bun run test
+```
+
+NOTE: `bun test` invokes Bun's native test runner — it does NOT run vitest. Always use `bun run test` or `bunx vitest run`.
+
+## Which harness for which question
 
 | Question | Command | What it reports |
 |----------|---------|-----------------|
@@ -13,7 +43,7 @@ All run from the repo root. These are throwaway-measurement harnesses over `gene
 | Is the sim deterministic? | `bun scripts/sim/determinism-double-run.ts [basho\|year]` | Same seed run twice → byte-identical serialized world, or it fails |
 | Quick manual autosim | `bun run simulate -- --seed X --basho N` | WorldFactory → runAutoSim for N bashos |
 | Are kimarite frequencies realistic? | `bun run measure:kimarite` | Observed distribution vs real-world targets in `src/constants/engine/kimariteFrequencies.ts` |
-| Is bout physics balanced? | `bun scripts/measure/compare-engines.ts --count=100 --seed=X` | Determinism, winner east/west balance, duration bounds, zero-frequency kimarite (see also `validate-bout-physics` skill) |
+| Is bout physics balanced? | `bun scripts/measure/compare-engines.ts --count=100 --seed=X` | Determinism, winner east/west balance, duration bounds, zero-frequency kimarite (physics architecture: `bout-combat` skill) |
 | Do rikishi stats grow sanely? | `bun scripts/measure/measure-growth.ts` | Stat progression over 6 bashos with a player heya |
 | Are events firing sanely? | `bun scripts/measure/measure-events.ts` | Event volume/types over 3 bashos |
 | One rikishi's career | `bun scripts/measure/measure-rikishi.ts` | Follows a single active makuuchi rikishi |

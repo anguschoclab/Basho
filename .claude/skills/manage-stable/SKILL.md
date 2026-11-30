@@ -33,7 +33,7 @@ Facilities' three axes feed `ActiveModifiers` in `phase02_context`, which multip
 
 ## Recruitment
 
-`src/engine/recruitment/` — `ScoutingService` and `FogOfWarService` (candidates start fogged; scouting reveals info). Commands: `SCOUT_POOL`, `SCOUT_CANDIDATE`, `SEND_SCOUT`, `SET_SCOUTING_INVESTMENT`, `OFFER_CONTRACT`, `POACH_CANDIDATE`. Hard rule: `FOREIGN_RIKISHI_LIMIT_PER_HEYA` in `src/constants/engine/recruitment` (enforced + checked by the 25-yr diagnostic). See the `scout-recruit` skill for the CA/PA fog channel and talent-pool pipeline.
+`src/engine/recruitment/` — `ScoutingService` and `FogOfWarService` (candidates start fogged; scouting reveals info). Commands: `SCOUT_POOL`, `SCOUT_CANDIDATE`, `SEND_SCOUT`, `SET_SCOUTING_INVESTMENT`, `OFFER_CONTRACT`, `POACH_CANDIDATE`. Hard rule: `FOREIGN_RIKISHI_LIMIT_PER_HEYA` in `src/constants/engine/recruitment.ts` (enforced + checked by the 25-yr diagnostic). See the `scout-recruit` skill for the CA/PA fog channel and talent-pool pipeline.
 
 ## Stable lifecycle — founding, closure, custody, elections
 
@@ -43,4 +43,4 @@ Facilities' three axes feed `ActiveModifiers` in `phase02_context`, which multip
 
 ## Tuning knobs
 
-`src/constants/engine/`: `economic.ts`, `economy.ts`, `economyExtended.ts`, `facilities.ts`, `governance.ts`, `governanceExtended.ts`, `recruitment*`. Long-horizon balance check: `bun scripts/sim/diagnostic-25yr-sim.ts` (see `sim-diagnostics`).
+`src/constants/engine/`: `economic.ts`, `economy.ts`, `economyExtended.ts`, `facilities.ts`, `governance.ts`, `governanceExtended.ts`, `recruitment*`. Long-horizon balance check: `bun scripts/sim/diagnostic-25yr-sim.ts` (see `sim`).

@@ -24,4 +24,4 @@ CA/PA is an FM-style 0–200 layer: `src/engine/recruitment/perceivedAbility.ts`
 
 - `FOREIGN_RIKISHI_LIMIT_PER_HEYA = 1` (`src/constants/engine/recruitment.ts`) — enforced at offer time AND by NPC `ForeignSlotPolicy`; foreign recruits have a raised PA floor (makuuchi-prospect calibre); merger absorption stamps `grandfatheredForeignCount`.
 - Constants: `recruitment.ts`, `recruitmentBalance.ts`, `recruitmentExtended.ts`, `scoutingPerception.ts`.
-- Tests: `bun run test -- tests/unit/engine/recruitment tests/unit/engine/generation` — foreign pipeline, scouting calibration, recruitment bid isolation; the 25-yr diagnostic tracks the NPC intake funnel (visibility, gates, bid class, wins) — see `sim-diagnostics`.
+- Tests: `bun run test -- tests/unit/engine/recruitment tests/unit/engine/generation` — foreign pipeline, scouting calibration, recruitment bid isolation; the 25-yr diagnostic tracks the NPC intake funnel (visibility, gates, bid class, wins) — see `sim`.
