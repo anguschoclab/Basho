@@ -217,6 +217,8 @@ The repo's coding personas — each ships ONE small, verified improvement in its
 | `scribe` | One docs improvement — JSDoc, stale comments, module overviews |
 | `sentinel` | One small security fix or hardening improvement |
 
+**Journal discipline (mandatory on every agent run):** each persona maps to `docs/agent-journals/<name>.md`. When executing an agent spec — whether as a dedicated subagent or an ad-hoc persona run — (1) read its journal BEFORE starting, and (2) append a dated entry AFTER the work, in that journal's own format (`bard`: Discovery/Rule/Check · `bolt`/`scout`/`scribe`: Learning-or-Gap/Action-or-Pattern · `curator`: Data/Learning/Pattern · `mason`: Finding/Learning/Constraint · `polish`: Issue/Learning/Rule · `sentinel`: Vulnerability/Learning/Prevention). Only journal non-obvious learnings per the agent spec's criteria — never routine "added X" entries — and commit the journal file with the agent's change.
+
 The seven `*Agent.md` design specs for the in-game NPC oyakata brains (`src/engine/npc/agents/*.ts`) live in `docs/npc-agent-specs/` — they are not coding agents.
 
 ## Known Issues & Gotchas

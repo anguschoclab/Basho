@@ -1,5 +1,10 @@
 # Bolt's Journal
 
+## 2026-12-01 - Per-entity invariant hoisting is safe only because impacts apply post-loop
+
+**Learning:** `applyWeeklyTraining` recomputed pure `(world, heyaId)` functions (staff bonuses, infra bonuses, `extractTrainingModifiers`, rest floor, default drill vector) once per rikishi — ~16× redundant at ~715 rikishi / 45 heyas. Caching them in a per-heya context is output-identical *only because* rikishi updates accumulate in an ImpactBuilder and apply after the loop — no rikishi's computation can observe a sibling's writes. Same pattern in `applyStatBounds`: `getEffectiveCeiling` reads talentSeed/potential/birthYear, never `rikishi.stats`, so the `{...rikishi, stats: newStats}` clone per stat key was pure waste. Result: `applyWeeklyTraining` p50 4.68→3.37ms (-28%).
+**Action:** Before hoisting a per-entity invariant, confirm the loop defers mutation through an impact builder; then prove equivalence with a full-state hash (`scripts/measure/verify-training-determinism.ts` — serialize Maps→sorted arrays → sha256, run against old+new impl). Watch for macOS `foo 2.ts` Finder-duplicate artifacts landing in src/ — `lint:commit` runs on the whole tree and a stray copy blocks every commit, staged or not.
+
 ## 2026-11-18 - Dead RNG params make per-entity seedrandom the dominant phase cost
 
 **Learning:** `seedrandom` construction (ARC4 key-scheduling, ~256-iteration init over the seed string) costs ~15µs — cheap once, brutal per entity per tick. `phase01_daily_welfare` built `rngFromSeed(desc-${day}-${id})` per rikishi per day only to feed `toRikishiDescriptor(_rng, ...)`, whose first param is explicitly ignored (all band math is pure). That dead construction was ~95% of the phase (~9ms of ~9.7ms at 420 rikishi). Other per-entity `rngFromSeed` calls in tick phases (npc_tactics, governance, rikishi_agency) actually consume their streams — those are legitimate; the tell is an `_rng`/unused first parameter on the callee.

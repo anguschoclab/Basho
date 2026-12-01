@@ -1,5 +1,11 @@
 # Bard's Journal
 
+## 2026-12-01 - combat.kimarite variant counts shift the bout golden masters
+
+**Discovery:** Adding variants to `combat.kimarite.*` arrays changes which line `BardEngine.resolve` picks (same RNG draw count, different pool index) — so `boutNarrative.golden.test.ts` and any snapshot embedding resolved finish text legitimately drift. Legit drift is text-only inside `"phase": "finish"` entries.
+**Rule:** After editing a domain that feeds PBP/resolution paths, run `bun run test -- tests/unit/engine/bout/` — expect snapshot mismatches, verify every hunk is narrative-text-only, then regenerate with `-u` and commit the `.snap` files with the content change.
+**Check:** A snap diff touching `duration`, `isTimeout`, `kimarite`, or numeric physics `data` fields is NOT narrative drift — that's simulation divergence; do not regenerate, investigate first. (A stale `boutResult.snapshot` already failing on clean HEAD masqueraded exactly this way — confirm by stashing and re-running on HEAD.)
+
 ## 2026-11-18 - A supplied token can still fail the integrity gate (bag contexts)
 
 **Discovery:** `emitYdcStatement` in `YokozunaService.ts` builds its resolve context as `{ SHIKONA, rikishiId, CHAIRMAN, ...opts.extraVars }` — `%CHAIRMAN%` IS supplied in production, yet `templateTokenIntegrity.test.ts` renders `[MISSING: CHAIRMAN]` for any template using it. The extractor treats any context object containing a spread as an opaque "bag" and validates it against the hardcoded `BAG_CONTEXT` key list in the test, which does not include `CHAIRMAN`. Trust the gate's model, not the literal context object.
