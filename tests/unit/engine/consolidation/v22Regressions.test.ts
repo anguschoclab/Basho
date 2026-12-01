@@ -23,6 +23,7 @@ import { EXHIBITION_BASE_STIPEND } from "@/constants/engine/exhibitionBasho";
 import { jsaJungyoStipendMultiplier } from "@/constants/engine/jsaEra";
 import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
 import { runGovernanceReview } from "@/engine/governance/services/governanceReview";
+import { planHeirLoans } from "@/engine/legacy/heirLoans";
 import {
   CHRONIC_UNDERPERFORMANCE_BASHO,
   PRESTIGE_COLLAPSE_BAND,
@@ -270,5 +271,84 @@ describe("V22-33 — ichimon bailout skips benefactors queued for deletion", () 
       (e) => (e.data as Record<string, unknown>)?.incident === "ichimon_bailout"
     );
     expect(gifts).toHaveLength(0);
+  });
+});
+
+// ── V22-34: a second heir loan from one donor must not resurrect the first ──
+// The donor-side roster write spreads `donorHeya.rikishiIds` — the FROZEN
+// pre-pass list. When a second receiver draws from the same donor in one
+// pass, its filter removes only the second heir and re-adds the first:
+// heir-1 ends up on receiver-1's roster AND back on the donor's — a ghost
+// entry / double-ownership. Read the queued rikishiIds from the builder
+// (the governanceReview.ts:92 queued-funds pattern) instead.
+describe("V22-34 — donor roster reads the queued list, not the frozen one", () => {
+  it("two loans from one donor leave the donor roster empty, not [heir-1]", () => {
+    const world = MockFactory.createWorld();
+    world.playerHeyaId = "heya-player";
+
+    // Donor — young master auto-passes donorHeyaKeepsDepth (age < 62), so
+    // both heirs are lendable in one pass.
+    world.heyas.set(
+      "heya-donor",
+      MockFactory.createHeya("heya-donor", {
+        rikishiIds: ["heir-1", "heir-2"],
+        rosterTarget: 10,
+      })
+    );
+    world.oyakata.set(
+      "oyakata_heya-donor",
+      MockFactory.createOyakata("oyakata_heya-donor", { heyaId: "heya-donor", age: 50 })
+    );
+    for (const hid of ["heir-1", "heir-2"]) {
+      world.rikishi.set(
+        hid,
+        MockFactory.createRikishi(hid, {
+          heyaId: "heya-donor",
+          division: "makuuchi",
+          sekitoriBashoCount: 20, // meetsInheritBar
+        })
+      );
+    }
+
+    // Two receivers — masters past the 64 cliff, no qualifying heirs, viable
+    // rosters (3 members > min(8, rosterTarget/2=2)). Insertion order makes
+    // recv-a iterate first.
+    for (const hid of ["heya-recv-a", "heya-recv-b"]) {
+      const members = [`${hid}-m1`, `${hid}-m2`, `${hid}-m3`];
+      world.heyas.set(
+        hid,
+        MockFactory.createHeya(hid, { rikishiIds: members, rosterTarget: 4 })
+      );
+      world.oyakata.set(
+        `oyakata_${hid}`,
+        MockFactory.createOyakata(`oyakata_${hid}`, { heyaId: hid, age: 65 })
+      );
+      // Unqualified members — makushita below the top-10 fallback, no
+      // sekitori history → hasQualifiedHeir stays false, and they can never
+      // be picked as donors themselves.
+      for (const mid of members) {
+        world.rikishi.set(
+          mid,
+          MockFactory.createRikishi(mid, {
+            heyaId: hid,
+            division: "makushita",
+            rankNumber: 15,
+          })
+        );
+      }
+    }
+
+    const resolved = resolveImpacts(world, [planHeirLoans(world)]);
+
+    // Both loans landed — first-fit order sends heir-1 to recv-a, heir-2 to recv-b.
+    expect(resolved.rikishi.get("heir-1")!.heyaId).toBe("heya-recv-a");
+    expect(resolved.rikishi.get("heir-2")!.heyaId).toBe("heya-recv-b");
+    // Pre-fix: the second donor write spreads the frozen [heir-1, heir-2]
+    // minus heir-2 → donor roster resolves to ["heir-1"], a ghost entry —
+    // heir-1 sits on recv-a's roster with heyaId recv-a yet is still listed
+    // as a donor member. Correct: queued-read filter leaves the donor empty.
+    expect(resolved.heyas.get("heya-donor")!.rikishiIds).toEqual([]);
+    expect(resolved.heyas.get("heya-recv-a")!.rikishiIds).toContain("heir-1");
+    expect(resolved.heyas.get("heya-recv-b")!.rikishiIds).toContain("heir-2");
   });
 });

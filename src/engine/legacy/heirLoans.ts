@@ -176,8 +176,7 @@ function findDonor(
       !best ||
       Number(candidate.sameIchimon) > Number(best.sameIchimon) ||
       (candidate.sameIchimon === best.sameIchimon &&
-        (Math.abs(candidate.age - HEIR_LOAN_PRIME_AGE) <
-          Math.abs(best.age - HEIR_LOAN_PRIME_AGE) ||
+        (Math.abs(candidate.age - HEIR_LOAN_PRIME_AGE) < Math.abs(best.age - HEIR_LOAN_PRIME_AGE) ||
           (candidate.age === best.age && candidate.sekitoriBasho > best.sekitoriBasho)))
     ) {
       best = candidate;
@@ -225,11 +224,24 @@ export function planHeirLoans(world: WorldState): StateImpact {
     history.push({ heyaId: heya.id, joinWeek: world.week });
 
     builder.updateRikishi(heir.id, { heyaId: heya.id, heyaHistory: history });
+    // Roster writes must compose on QUEUED rikishiIds, not the frozen
+    // pre-pass arrays — a second loan from the same donor would otherwise
+    // spread the stale list and resurrect the first heir on its roster
+    // (ghost entry / double-ownership — the governanceReview queued-funds
+    // pattern, V22-34).
+    const queuedDonorIds =
+      builder.build().entities?.heyaUpdates?.get(donorHeya.id)?.rikishiIds ??
+      donorHeya.rikishiIds ??
+      [];
     builder.updateHeya(donorHeya.id, {
-      rikishiIds: (donorHeya.rikishiIds ?? []).filter((id) => id !== heir.id),
+      rikishiIds: queuedDonorIds.filter((id) => id !== heir.id),
     });
+    const queuedReceiverIds =
+      builder.build().entities?.heyaUpdates?.get(heya.id)?.rikishiIds ??
+      heya.rikishiIds ??
+      [];
     builder.updateHeya(heya.id, {
-      rikishiIds: [...(heya.rikishiIds ?? []), heir.id],
+      rikishiIds: [...queuedReceiverIds, heir.id],
     });
     builder.logEvent(
       "GOVERNANCE_RULING",
