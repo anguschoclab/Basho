@@ -7,7 +7,6 @@
 
 import React, { useState, useMemo, useEffect, useCallback } from "react";
 import { useGame } from "@/state/game/useGame";
-import { useGameStore } from "@/state/stores/gameStore";
 import { useToast } from "@/hooks/use-toast";
 import type { SaveSlotInfo } from "@/presenters/engineAccess";
 import { deleteSave, exportSave, importSave } from "@/presenters/engineAccess";
@@ -110,8 +109,7 @@ function useSlotActions(
 
 /** Export/import file actions. */
 function useTransferActions(setOpen: (open: boolean) => void) {
-  const { state, updateWorld } = useGame();
-  const sendCommand = useGameStore((s) => s.sendCommand);
+  const { state, loadWorldDirect } = useGame();
   const { toast } = useToast();
   const [isImporting, setIsImporting] = useState(false);
 
@@ -139,11 +137,11 @@ function useTransferActions(setOpen: (open: boolean) => void) {
     try {
       const world = await importSave(file);
       if (world) {
-        updateWorld(world);
-        // Mirror loadFromSlot: push the imported world into the worker too —
-        // updateWorld alone never syncs, so the next tick's WORLD_UPDATED
-        // would silently revert the import while autosave persisted it.
-        sendCommand({ type: "LOAD_WORLD", world });
+        // loadWorldDirect dispatches the LOAD_WORLD reducer action — swaps
+        // the world AND bumps uiWorldRevision so the worker sync retries
+        // across pendingTick (a raw sendCommand here dropped mid-tick with
+        // no retry, and the next tick's WORLD_UPDATED reverted the import).
+        loadWorldDirect(world);
         toast({
           title: "Save Imported",
           description: "World loaded from file.",

@@ -45,6 +45,9 @@ export interface GameContextValue {
   getCurrentDayMatches: () => ReturnType<typeof getMatchesForDay>;
   getStandings: () => Array<{ rikishi: Rikishi; wins: number; losses: number }>;
   updateWorld: (world: WorldState) => void;
+  /** Push the current state.world to the worker (revision-bump sync with
+   *  pendingTick retry — pair with updateWorld for UI-side world edits). */
+  syncWorld: () => void;
   advanceTutorialStep: (step: import("@/engine/types/tutorial").TutorialStep) => void;
   setTutorialFlag: (flag: keyof import("@/engine/types/tutorial").TutorialFlags) => void;
   finishExhibition: (

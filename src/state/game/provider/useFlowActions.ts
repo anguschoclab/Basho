@@ -113,6 +113,11 @@ export function useFlowActions(
     (world: WorldState) => dispatch(actions.updateWorld(world)),
     [dispatch]
   );
+  // Push the CURRENT state.world to the worker via the uiWorldRevision sync
+  // effect — unlike a raw sendCommand(LOAD_WORLD) this retries across
+  // pendingTick instead of dropping silently (V22-02). Pair with
+  // updateWorld() for UI-side world edits the worker must converge to.
+  const syncWorld = useCallback(() => dispatch(actions.syncWorld()), [dispatch]);
 
   return useMemo(
     () => ({
@@ -130,6 +135,7 @@ export function useFlowActions(
       advanceInterim,
       advanceOneDay,
       updateWorld,
+      syncWorld,
     }),
     [
       createWorld,
@@ -146,6 +152,7 @@ export function useFlowActions(
       advanceInterim,
       advanceOneDay,
       updateWorld,
+      syncWorld,
     ]
   );
 }

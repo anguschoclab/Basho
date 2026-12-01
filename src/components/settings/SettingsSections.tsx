@@ -7,7 +7,6 @@
 
 import { useTheme } from "@/hooks/useTheme";
 import { useGame } from "@/state/game/useGame";
-import { useGameStore } from "@/state/stores/gameStore";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
@@ -131,8 +130,7 @@ export function ShortcutsCard() {
 
 /** Simulation card — style-drift toggle (world setting, pushed to worker). */
 export function SimulationCard() {
-  const { state, updateWorld } = useGame();
-  const sendCommand = useGameStore((s) => s.sendCommand);
+  const { state, updateWorld, syncWorld } = useGame();
 
   return (
     <Card>
@@ -164,10 +162,13 @@ export function SimulationCard() {
                   },
                 };
                 updateWorld(next);
-                // updateWorld never reaches the worker — push the updated
-                // world so the enableStyleDrift gate in
-                // phase01_week_world_circuit sees the new value.
-                sendCommand({ type: "LOAD_WORLD", world: next });
+                // updateWorld never reaches the worker — syncWorld bumps
+                // uiWorldRevision so the sync effect pushes the new world
+                // (with pendingTick retry — a raw sendCommand here dropped
+                // mid-tick and the drift toggle silently reverted, V22-02).
+                // SYNC_WORLD, not LOAD_WORLD: no phase reset, so the toggle
+                // can't eject a mid-basho player to "interim".
+                syncWorld();
               }
             }}
           />

@@ -45,6 +45,16 @@ function coreSlice(state: GameState, action: GameAction): GameState {
         phase: action.world.playerHeyaId ? "interim" : "menu",
       };
 
+    case "SYNC_WORLD":
+      // Bump the sync revision only — the uiWorldRevision → LOAD_WORLD
+      // effect then pushes the current world to the worker (with pendingTick
+      // deferral + retry, unlike a raw sendCommand that drops mid-tick).
+      // No world swap and no phase reset: for UI paths that already updated
+      // state.world via UPDATE_WORLD (e.g. the style-drift toggle) and only
+      // need the worker to converge — LOAD_WORLD's phase reset would eject
+      // a mid-basho player to "interim" (V22-02).
+      return { ...state, uiWorldRevision: (state.uiWorldRevision ?? 0) + 1 };
+
     default:
       return state;
   }

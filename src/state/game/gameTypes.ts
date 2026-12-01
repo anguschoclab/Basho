@@ -84,6 +84,7 @@ export type GameAction =
   | { type: "SET_BOUT_TACTIC"; boutId: string; tactic: import("@/engine/types/combat").BoutTactic }
   | { type: "UPDATE_WORLD"; world: WorldState }
   | { type: "LOAD_WORLD"; world: WorldState }
+  | { type: "SYNC_WORLD" }
   | { type: "TICK_DAY" }
   | { type: "TICK_MULTIPLE_DAYS"; payload: { days: number } };
 

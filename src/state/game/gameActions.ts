@@ -109,3 +109,11 @@ export const loadWorld = (world: WorldState): GameAction => ({
   type: "LOAD_WORLD",
   world,
 });
+
+/**
+ * Requests a UI→worker world sync for the CURRENT state.world — bumps
+ * uiWorldRevision only (no world swap, no phase reset). Used by paths that
+ * already updated state.world via UPDATE_WORLD and need the worker copy to
+ * converge with pendingTick-safe retry (V22-02).
+ */
+export const syncWorld = (): GameAction => ({ type: "SYNC_WORLD" });

@@ -28,6 +28,9 @@ import { useGameStore } from "@/state/stores/gameStore";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { EngineCommand } from "@/engine/worker/types";
 import type { WorldState } from "@/engine/types/world";
+import { gameReducer } from "@/state/game/gameReducer";
+import * as actions from "@/state/game/gameActions";
+import type { GameState } from "@/state/game/gameTypes";
 
 const workerPostMessage = vi.fn();
 const fakeWorker = { postMessage: workerPostMessage } as unknown as Worker;
@@ -114,5 +117,88 @@ describe("V22-01 — mid-tick save load must survive the in-flight tick", () => 
       useGameStore.getState().onWorldUpdated?.(ticked);
     });
     expect(result.current.state.world).toBe(ticked);
+  });
+});
+
+// ── V22-02: a UI→worker sync request must retry, not drop mid-tick ─────────
+// useSaveLoadState's import path and SettingsSections' drift toggle both
+// fired a raw `sendCommand({type:"LOAD_WORLD"})` — which sendCommand drops
+// silently while pendingTick, with no retry: the worker keeps its stale
+// copy and the next tick's WORLD_UPDATED reverts the UI. The fix routes both
+// through the uiWorldRevision mechanism: a new SYNC_WORLD action bumps the
+// revision (the deferred sync effect then retries until it lands) without
+// LOAD_WORLD's phase reset — a settings toggle must not boot the player out
+// of a basho screen.
+describe("V22-02 — world-sync requests survive pendingTick", () => {
+  beforeEach(() => {
+    workerPostMessage.mockClear();
+    useGameStore.setState({
+      worker: fakeWorker,
+      pendingTick: false,
+      commandRejected: null,
+      error: null,
+      digest: null,
+      digestRevision: 0,
+      workerWorld: null,
+      worldVersion: 0,
+      isSimulating: false,
+      simPaused: false,
+      progress: null,
+      onWorldUpdated: null,
+    });
+  });
+
+  afterEach(() => {
+    useGameStore.setState({ onWorldUpdated: null, pendingTick: false });
+  });
+
+  it("SYNC_WORLD bumps uiWorldRevision and leaves world + phase untouched", () => {
+    const world = MockFactory.createWorld();
+    const state = {
+      uiWorldRevision: 3,
+      phase: "interim",
+      world,
+    } as unknown as GameState;
+    const next = gameReducer(state, actions.syncWorld());
+    expect(next.uiWorldRevision).toBe(4);
+    expect(next.world).toBe(world);
+    // Unlike LOAD_WORLD, no phase reset — a settings toggle mid-basho must
+    // not eject the player to "interim".
+    expect(next.phase).toBe("interim");
+  });
+
+  it("updateWorld + syncWorld retries the push until the worker gets the new world", () => {
+    const { result } = renderHook(() => useGame(), { wrapper: GameProvider });
+    act(() => result.current.updateWorld(MockFactory.createWorld()));
+    workerPostMessage.mockClear();
+
+    // Tick in flight — a raw sendCommand(LOAD_WORLD) here is dropped with no
+    // retry (exactly how the pre-fix drift toggle was lost).
+    act(() => {
+      useGameStore.setState({ pendingTick: true });
+    });
+
+    // The settings-toggle contract: swap the world, then request the sync.
+    const base = result.current.state.world!;
+    const toggled: WorldState = {
+      ...base,
+      settings: { ...(base.settings ?? {}), enableStyleDrift: true },
+    } as WorldState;
+    act(() => {
+      result.current.updateWorld(toggled);
+      result.current.syncWorld();
+    });
+    // Nothing may post mid-tick — but the revision bump is armed.
+    expect(sentCommands().filter((c) => c.type === "LOAD_WORLD")).toHaveLength(0);
+
+    // Flag clears → the deferred effect must push the TOGGLED world.
+    act(() => {
+      useGameStore.setState({ pendingTick: false });
+    });
+    const loads = sentCommands().filter((c) => c.type === "LOAD_WORLD");
+    expect(
+      loads.at(-1)?.world,
+      "the retried LOAD_WORLD must carry the updated world"
+    ).toBe(toggled);
   });
 });
