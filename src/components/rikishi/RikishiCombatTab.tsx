@@ -17,6 +17,7 @@ import type { Rikishi } from "@/engine/types/index";
 import { RIVALRY_HEAT_HIGH_THRESHOLD } from "@/constants/ui/animation";
 import type { UIRivalEntry } from "@/presenters/rikishi/types";
 import { getCombatArchetypeDescription } from "@/presenters/engineAccess";
+import { resolveRegistryLabel } from "@/presenters/uiDigest";
 import type { WorldState } from "@/presenters/uiDigest";
 
 interface RikishiCombatTabProps {
@@ -29,6 +30,7 @@ interface RikishiCombatTabProps {
 
 export function RikishiCombatTab({ rikishi, rawRikishi, isOwned = false, world, playerHeyaId }: RikishiCombatTabProps) {
   const { rows: kimariteRows, totalWins } = useKimariteDistributionData(rikishi);
+  const archetypeHistory = rawRikishi.archetypeHistory ?? [];
   return (
     <div className="space-y-8">
       <div className="grid md:grid-cols-2 gap-8">
@@ -92,6 +94,29 @@ export function RikishiCombatTab({ rikishi, rawRikishi, isOwned = false, world, 
                 </p>
               </div>
             </div>
+            {/* Style evolution — archetype transitions recorded by the weekly
+                training tick (rawRikishi.archetypeHistory); hidden until the
+                rikishi's style has actually changed. */}
+            {archetypeHistory.length > 0 && (
+              <div className="pt-3 border-t border-border/40 space-y-1.5">
+                <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                  Style Evolution
+                </p>
+                <ul className="space-y-1">
+                  {archetypeHistory.map((h, i) => (
+                    <li
+                      key={`${h.archetype}-${h.year}-${i}`}
+                      className="text-xs text-muted-foreground flex items-center justify-between gap-2"
+                    >
+                      <span className="font-bold capitalize">
+                        {resolveRegistryLabel("archetypes", h.archetype)}
+                      </span>
+                      <span className="tabular-nums">{h.year}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         </div>
       </div>

@@ -1,5 +1,11 @@
 # Curator's Journal
 
+## 2026-12-01 - rikishi.archetypeHistory is transition-only and veteran-gated
+
+**Data:** `rikishi.archetypeHistory` ({archetype, year}[]), appended in `weeklyTraining` when the combat archetype drifts; read by bout narrative context (`narrative/context.ts`).
+**Learning:** Entries fire once/year max and only for age ≥30 on stat-ratio drift (speedster→defensive/hybrid below 0.75 speed:power; oshi→hybrid at tech>1.25 & age≥33; giant→defensive below power 45 & age≥34). Sparse by design — a young world has ~none — so render only as a conditional section, never a permanent slot. Entries record *transitions* (the archetype adopted that year), not a per-year timeline; the current archetype is the last entry's value.
+**Pattern:** The Combat tab's archetype card is the canonical surface for style-identity data. `resolveRegistryLabel("archetypes", id)` maps ids to display names (falls back to raw id). `rawRikishi` is already passed into the tab — raw-Rikishi fields need no presenter change. Also confirmed dead for UI: `rikishi.heyaHistory` (fills only via heir-loan transfers), `heya.governanceHistory` (declared, zero writers).
+
 ## 2026-10-30 - rikishi.agency.loyaltyBand
 
 **Data:** `rikishi.agency` (RikishiAgencyState — satisfaction/restlessness/loyaltyBand), written weekly to ALL active rikishi by `phase01_week_rikishi_agency` (both weekly pipelines). `runAutoSim` returns `finalWorld` — it does NOT mutate the passed world; empirical checks must read `result.finalWorld`.

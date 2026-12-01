@@ -89,4 +89,28 @@ describe("RikishiCombatTab", () => {
     render(<RikishiCombatTab rikishi={buildUiRikishi([])} rawRikishi={{} as Rikishi} />);
     expect(screen.getByText(/No significant rivalries established yet/)).toBeTruthy();
   });
+
+  it("hides Style Evolution when archetypeHistory is empty", () => {
+    render(<RikishiCombatTab rikishi={buildUiRikishi([])} rawRikishi={{} as Rikishi} />);
+    expect(screen.queryByText("Style Evolution")).toBeNull();
+  });
+
+  it("lists recorded archetype transitions with year", () => {
+    render(
+      <RikishiCombatTab
+        rikishi={buildUiRikishi([])}
+        rawRikishi={
+          {
+            archetypeHistory: [
+              { archetype: "defensive", year: 2033 },
+              { archetype: "hybrid", year: 2036 },
+            ],
+          } as Rikishi
+        }
+      />
+    );
+    expect(screen.getByText("Style Evolution")).toBeTruthy();
+    expect(screen.getByText("2033")).toBeTruthy();
+    expect(screen.getByText("2036")).toBeTruthy();
+  });
 });
