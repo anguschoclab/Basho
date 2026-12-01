@@ -1,4 +1,5 @@
-# Execution Rules
+## Execution Rules
+
 When running shell commands or passing file paths, **always wrap paths in double quotes**. Never use backslash-escaped spaces. For example, you must use "src/folder with spaces/file.ts" instead of src/folder\ with\ spaces/file.ts.
 
 ---
@@ -6,13 +7,15 @@ When running shell commands or passing file paths, **always wrap paths in double
 # Basho — Codebase Reference
 
 ## Stack
+
 - **Vite + React 19 + TypeScript** (NOT Next.js — never add "use client")
 - **TanStack Router** (app/routes.tsx), **shadcn/ui + Tailwind**, **Recharts**, **Framer Motion**
 - **Vitest** (unit), **Playwright** (E2E), `bun run test` to run all tests (NOT `bun test` — that invokes Bun's native runner, which doesn't understand vitest)
 - **Python** is installed and available
 
 ## Directory Map
-```
+
+```text
 src/
 ├── app/             Entry: App.tsx, main.tsx, bootstrap.tsx, routes.tsx, index.css
 ├── engine/          Deterministic simulation core — uniform domain dirs:
@@ -49,8 +52,9 @@ tests/               All tests: unit/, slow/, perf/, e2e/, helpers/, setup/
 ```
 
 ## Key Types (src/engine/types/)
+
 | Type | File | Critical Fields |
-|------|------|----------------|
+| ------ | ------ | ---------------- |
 | `WorldState` | world.ts | `id`, `seed`, `year`, `week`, `dayIndexGlobal`, `cyclePhase`, `rikishi: Map`, `heyas: Map`, `currentBasho`, `events`, `governanceLog`, `trainingState: Map` |
 | `Rikishi` | rikishi.ts | `id`, `shikona`, `heyaId`, `division`, `rank`, `side` (east/west), `stats`, `injured`, `marketability?` |
 | `Heya` | heya.ts | `id`, `funds`, `scandalScore`, `governanceStatus`, `welfareState`, `politicalCapital`, `ichimon`, `rikishiIds`, `activeLoans` |
@@ -63,12 +67,15 @@ tests/               All tests: unit/, slow/, perf/, e2e/, helpers/, setup/
 **Basho names:** `"hatsu" | "haru" | "natsu" | "nagoya" | "aki" | "kyushu"` (Jan/Mar/May/Jul/Sep/Nov)
 
 ## Tick Pipeline (src/engine/tick/tickDaily.ts)
+
 `advanceOneDay(world)` returns early if `world.gameOver` or (interactive only) `active_basho` is past senshuraku — the day is not consumed. Otherwise it runs `phase00_preflight` unconditionally (increments `dayIndexGlobal`, decrements interim/post-basho counters, flags month/year boundaries in `transientContext.boundaries`, checks phase transitions), then pushes onto `activePhases` in this order:
+
 1. **phase01_daily_micro** — fused daily economy → welfare → sponsors → drama in one StateImpact; skipped by `advanceDaysFast` via `skipDailyMicroPhases` (the individual `phase01_daily_*` phases only run inside the fusion)
 2. **phase01_basho_npc_tactics → phase01_basho_bouts** — NPC day-of kyujo/posture + bout resolution (`active_basho` days only; NOT gated by `skipDailyMicroPhases`, so fast advance still resolves bouts)
 3. **weekly gate** (`_daysSinceLastWeeklyTick + 1 >= 7`): spreads in the full `bashoPipeline` (active_basho) or `offSeasonPipeline` array, then appends boundary phases — `phase05_monthly_boundary` + `phase01_monthly_market` on month boundary, `phase06_yearly_boundary` on year boundary. Boundaries falling between weekly ticks are deferred via `pendingMonthBoundary`/`pendingYearBoundary` and folded into the next weekly tick — monthly/yearly work only ever runs inside a weekly tick.
 
 **Pipeline arrays** (tick/pipelines/) — both open `phase01_week_economy → phase02_context` (context derives `transientContext.activeModifiers` consumed by downstream phases) and close `phase06_narrative` (reads `transientContext.deltas` → Inbox/news events):
+
 - `offSeasonPipeline` (non-basho weeks): `phase_pre_basho_assessment`, `phase01_week_{training, health, welfare, staff, scouting, governance, rikishi_agency, npc_ai, talent_pool, candidate_pool, recruitment, rivalries, world_circuit, academy}`, `phase_global_cup_advance`
 - `bashoPipeline` (tournament weeks): `phase01_week_{staff, scouting, health, welfare, governance, rikishi_agency, npc_ai, talent_pool, candidate_pool, recruitment, rivalries}` — no training during competition; `phase01_week_health` is recovery-only (new injury rolls skipped while `cyclePhase === "active_basho"`)
 
@@ -77,16 +84,19 @@ tests/               All tests: unit/, slow/, perf/, e2e/, helpers/, setup/
 **Entry for worker/slices:** `src/engine/tick/tickOrchestrator.ts` — `tickOrchestrator()` / `advanceDaysFastOrchestrator()` pass-throughs to `advanceOneDay`/`advanceDaysFast` (world cloning now happens at the worker boundary)
 
 ## Presenter Layer
+
 - **`uiDigest.ts`** — re-export facade (no logic of its own) over `projections/` + utilities; `buildWeeklyDigest(world)` → `UIDigest` (news items grouped by category). Also re-exports helpers: `formatFinePenalty`, `getStatusColor`, `getStatusLabel`, `spendPoliticalCapital`, `toPrizeBand`, `toScandalBand`, `projectMergerWarnings`
 - **`selectors.ts`** — memoized selectors via `createSelector()` wrapper. Key exports: `selectInjuredRikishi`, `selectRecentEvents`, `selectPromotionCandidates`, `selectKadobanRikishi`, `selectTopRivals`, `selectRetiredRikishi`, `selectHeyasWithCriticalWelfare`, `selectMergerCandidates`
 - **`uiModels.ts`** — `UIRikishi` shape + `projectRikishi(rikishi, world)` projection
 
 ## State Management
+
 - **`GameContext`** (state/game/GameContext.tsx) — single React context with `useReducer`
 - **`GameState`** shape: `{ phase, world, digest, … }`
 - **Slices:** `coreSlice` (inside `gameReducer.ts`) and `bashoSlice` — `timeSlice`/`heyaSlice` were removed in v9 as dead paths; `financeSlice`/`rosterSlice`/`bookmarkSlice` never existed
 
 ### Command path convention
+
 - **Engine mutations go through the Web Worker** (`src/engine/worker/engine.worker.ts` `COMMAND_HANDLERS` + `src/engine/worker/types.ts`), dispatched from the UI via `useGameStore((s) => s.sendCommand)`.
 - **The reducer (`src/state/game/*Slice.ts`) is only for:** transient UI state (`setPhase`) and the synchronous bout-simulation/time-advance path that drives match animation (`bashoSlice`).
 - Do NOT add new engine-mutating actions to the reducer slices — they will not be reachable from the canonical command path.
@@ -94,7 +104,9 @@ tests/               All tests: unit/, slow/, perf/, e2e/, helpers/, setup/
 - **`issueRuling`** is exposed via `GameContext` and sends `ISSUE_RULING` command to the worker (used by GovernancePage).
 
 ## RNG — Critical Convention
+
 **ALWAYS use seeded RNG. Never `Math.random()`.**
+
 ```typescript
 // From world (preferred in tick code):
 const rng = rngForWorld(world, "subsystem", "label");
@@ -109,6 +121,7 @@ const rng = new SeededRNG("seed-string");
 ```
 
 ## EventBus Pattern
+
 ```typescript
 // Log an event:
 logEngineEvent(world, { type: "rikishi_injury", category: "health", phase: "weekly",
@@ -122,12 +135,14 @@ queryEvents(world, { category: "health", limit: 50 });
 ```
 
 ## BardEngine Narrative
+
 - Templates live in `src/engine/bard/domains/*.json` (26 domain files; domain.subdomain.type hierarchy — e.g. `kyujo.json` holds `kyujo.*` paths). No `archive.json` exists.
 - `BardEngine.resolve(rng, "path.to.template", { heya, severity, amount })` → `{ text, id, path }`
 - Token format in templates: `%HEYA%`, `%AMOUNT%`, `%INTENSITY_LABEL%`, `%HEYA_NAME%`, `%SHIKONA%` — a token is valid wherever that context key is actually supplied; missing keys warn and render `[MISSING: KEY]`
 - **generateGovernanceHeadline** (defined in `src/engine/media/MediaEventService.ts`) takes a **named-args object**: `{ world, heyaId, templatePath, severity?, salt? }` — NOT positional args
 
 ## generateGovernanceHeadline — Correct Call Signature
+
 ```typescript
 // CORRECT:
 generateGovernanceHeadline({ world, heyaId, templatePath: 'institutional.governance.scandal', severity: "major" });
@@ -136,11 +151,13 @@ generateGovernanceHeadline(world, heyaId, severity, reason);
 ```
 
 ## Test Setup
+
 - **Runner:** `bun run test` (Vitest, jsdom environment). Do NOT use `bun test` — that invokes Bun's native test runner, which doesn't understand vitest's jsdom environment or setup files.
 - **Fast-by-default philosophy:** the default `bun run test` suite must stay fast enough to run on every change. Tests that spawn subprocesses (eslint/knip/madge/tsx), require a prior `bun run build`, or simulate months/years of game time do NOT belong in `tests/unit/` — put them in `tests/slow/` instead.
 - **Test suites:**
+
   | Command | Suite | When to run |
-  |---------|-------|-------------|
+  | --------- | ----- | ------------- |
   | `bun run test` | Fast unit tests (`tests/unit/**`) | Every change / every PR |
   | `bun run test:slow` | Slow gates (`tests/slow/**` — subprocess audits: lintStrictGate, knipGuard, circularDependency, orphan-audit, engineReviewerGate; repo-scaling scans: commandSurfaceCoverage; long sims: headless-playthrough, simulationInvariants, advanceCalendarDays, yokozunaPromotionAutoSim, yokozunaPresence, autoSimCoreLoop, junYushoIdBug, TournamentSimulatorJunYusho; build-dependent: bundleBudget) | Adhoc / nightly CI (`slow-tests.yml`); needs `bun run build` first |
   | `bun run test:perf` | Perf benchmarks (`tests/perf/**`) | Adhoc |
@@ -149,6 +166,7 @@ generateGovernanceHeadline(world, heyaId, severity, reason);
   | `bun run test:e2e:soak` | Playwright soak (full-basho-lifecycle, year-of-bashos) | Adhoc, ~8–10 min |
   | `bun run test:e2e` | All e2e specs | Adhoc |
   | `bun run test:timings -- <suite>` | Regenerate `docs/audit/test-timings.json` baseline | After suite reorgs / perf work |
+
 - **Runner pool:** all vitest configs use `pool: "vmThreads"` — the jsdom environment is created once per worker (~5x faster suite-wide) while each file still gets an isolated vm context. The fast config also enables `fileParallelism` (no shared-state writers in unit/) and `fsModuleCache` (persistent transform cache — vitest always re-executes tests; it only skips re-transforming unchanged files). Caveat: under vm contexts `globalThis.window` is a non-configurable getter (the jsdom `window.window` self-reference) — tests must never `Object.defineProperty`/`delete`/`stubGlobal` the `window` global itself; set properties *on* the existing window or spy its methods instead.
 - **Meta gates** (`tests/unit/meta/`): `noSubprocessInUnitTests` (no `child_process`/`runAutoSim`/`generateInitialWorld`+`simulateEntireBasho` pairing in unit/), `testTimingsBudget` (per-file duration budget vs `test-timings.json`), `factoryDiscipline` (allowlisted local factories only), `testTimeoutBudget` (>5s per-test timeouts in unit/, `vitest.setTimeout` >30s anywhere), `weakAssertionAudit`. See `docs/TESTING.md` for the full tier matrix.
 - **Mock factories:** primary is `tests/helpers/utils/MockFactory.ts` (~160 consumers); `tests/unit/engine/utils.ts` → `mockRikishi(id, overrides?)` also exists (~8 consumers)
@@ -164,6 +182,7 @@ generateGovernanceHeadline(world, heyaId, severity, reason);
 **Vendor chunks:** `vite.config.ts` defines manual chunks for `vendor-react`, `vendor-recharts`, `vendor-framer`, `vendor-lucide`.
 
 ## Skills (.claude/skills/)
+
 Invoke the matching skill before starting work — they carry repo-specific traps and canonical paths. Rule of thumb: **mechanical loop → a daily-driver command skill; domain work → a specialist; before claiming done → `verify-implementation`.**
 
 **Daily drivers** (command skills, `/name` — the low-friction mechanical loops):
@@ -204,6 +223,7 @@ Invoke the matching skill before starting work — they carry repo-specific trap
 | `more-better` | High-throughput feature work — route mechanical steps through command skills, protect craft loops |
 
 ## Agents (.claude/agents/)
+
 The repo's coding personas — each ships ONE small, verified improvement in its lane and commits directly to `main`. Journals live in `docs/agent-journals/`.
 
 | Agent | Lane |
@@ -222,6 +242,7 @@ The repo's coding personas — each ships ONE small, verified improvement in its
 The seven `*Agent.md` design specs for the in-game NPC oyakata brains (`src/engine/npc/agents/*.ts`) live in `docs/npc-agent-specs/` — they are not coding agents.
 
 ## Known Issues & Gotchas
+
 1. **`economics.ts`** — `processHeyaFinances()`/`tickWeekEconomics()` were removed (replaced by FinanceCalculator + `tick/phases/monthly/economics/`); `scripts/audit/engine-reviewer.ts` flags any reintroduced call site.
 2. **BardEngine token mismatches** — a `%TOKEN%` is only valid where its context key is supplied by the production `resolve()` call site. `tests/unit/engine/bard/templateTokenIntegrity.test.ts` resolves every production path with real context keys — run it when adding templates.
 3. **History pages** — `src/pages/HistoryDashboard.tsx` renders under `/records/history`; `/history` and `/museum` are redirect routes into the `/records/*` namespace — link to the `/records/*` paths, not the redirects.

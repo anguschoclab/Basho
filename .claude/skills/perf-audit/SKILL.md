@@ -58,6 +58,7 @@ Also grep the file you're editing for `includes`/`find` usage against `world.rik
 Cardinality decides. **Ignore:** enum-size arrays (`BoutTactic` ×7, divisions ×6, gates/options ×<10), string `.includes("SUBSTR")` substring checks (not membership), intentionally-nested pairing algorithms (round-robin matchmaking, H2H matrices), capped collections. **Real:** anything iterating `world.rikishi` (~860), `activeRikishiIds`, `world.events`, `currentBasho.matches` (~hundreds/basho), heya rosters, or history/records logs — especially per outer element.
 
 **Hot-path tiers** (fix top-down):
+
 1. `src/engine/tick/**` phases — run every sim day; weekly pipelines run every 7
 2. `src/engine/bout/**` — runs per bout, ~hundreds per basho day
 3. `src/presenters/**` + `engine/core/selectors.ts` — run per UI render/digest build
@@ -150,7 +151,7 @@ Bigger levers for when a hot path is still slow — each with the repo hook wher
 
 ## Report format
 
-```
+```text
 finding: <file:line> [<kind>/<severity>]
   hot path: <tier> | cardinality: ~<N> × ~<M>
   fix: <recipe or advanced technique> | expected: O(N*M) → O(N+M)

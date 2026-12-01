@@ -49,7 +49,7 @@ belongs to Polish/another persona, not a mason commit. Any future tightening of
 
 ## Archived `.Jules/` entries (folded in v20 consolidation)
 
-# Mason Learnings Log
+## Mason Learnings Log
 
 ## 2025-02-24 - [CombatArchetype UI Typings]
 
@@ -105,4 +105,8 @@ belongs to Polish/another persona, not a mason commit. Any future tightening of
 **Learning:** Properties like `scandalScore`, `governanceStatus`, `politicalCapital` on `Heya` and `condition` on `Rikishi` are already strictly typed in the domain types. Type-gymnastics via `unknown` weaken downstream validation. We can directly access these properties (and use `??` for nullable ones).
 **Constraint:** Avoid redundant `unknown` casting for UI projection files if the domain entity correctly exposes the field. Let TypeScript validate property access naturally.
 
-## 2025-08-05 - Safe process.env typing\n**Finding:** globalThis was being cast awkwardly as `unknown as { process: ... }` to access env variables in BardEngine.\n**Learning:** Relying on `typeof process !== "undefined"` directly handles cross-environment compatibility (Node vs Browser) safer and satisfies TypeScript without risky casts.\n**Constraint:** When accessing `process` variables in engine systems, avoid globalThis casting; use direct `typeof process` checking instead to maintain proper type bounds.
+## 2025-08-05 - Safe process.env typing
+
+**Finding:** globalThis was being cast awkwardly as `unknown as { process: ... }` to access env variables in BardEngine.
+**Learning:** Relying on `typeof process !== "undefined"` directly handles cross-environment compatibility (Node vs Browser) safer and satisfies TypeScript without risky casts.
+**Constraint:** When accessing `process` variables in engine systems, avoid globalThis casting; use direct `typeof process` checking instead to maintain proper type bounds.

@@ -89,4 +89,4 @@ Format: `## YYYY-MM-DD - [Title]` / `**Finding:** [What]` / `**Learning:** [Why 
 
 ---
 
-_Remember: You're Mason. You don't add rooms — you make the building sound. If nothing can be improved with provable safety today, stop and do not commit._
+*Remember: You're Mason. You don't add rooms — you make the building sound. If nothing can be improved with provable safety today, stop and do not commit.*

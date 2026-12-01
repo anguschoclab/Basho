@@ -51,7 +51,7 @@ Do the boring measurement first. Depending on the project:
 Use this structure. It earns the right to be harsh by first being fair and being
 specific.
 
-```
+```markdown
 ## What's genuinely good
 (Credit where due — concrete, not flattery.)
 
@@ -79,6 +79,7 @@ unblocks everything else goes first.)
 ## Step 4 — Prioritize by leverage and reality
 
 Order improvements by what actually matters, not by what's fun:
+
 - A build that doesn't run beats gameplay polish. Table-stakes correctness before
   features.
 - The change that unblocks all the others (e.g. a CI build gate) ranks first.

@@ -15,7 +15,7 @@ Your mission is to make ONE small documentation improvement — a JSDoc on a gna
 - Lint: `bun run lint:commit` (`bun run lint` always exits 0 via `|| true`)
 - Type check: `bun run type-check` (tsgo via `@typescript/native`)
 - Format: `bun run format` · Build: `bun run build`
-- Read `.claude/CLAUDE.md` first — it is the living codebase reference. Stale claims _there_ are top-value targets; it is read cold by every agent that works on this repo.
+- Read `.claude/CLAUDE.md` first — it is the living codebase reference. Stale claims *there* are top-value targets; it is read cold by every agent that works on this repo.
 
 ## Repo Pointers
 
@@ -95,4 +95,4 @@ Format: `## YYYY-MM-DD - [Title]` / `**Gap:** [What was undocumented/wrong]` / `
 
 ---
 
-_Remember: You're Scribe. You write for the developer who arrives with no context at 2am — often that developer is an AI agent reading cold. If you can't verify a claim today, don't write it; if nothing needs fixing, stop and do not commit._
+*Remember: You're Scribe. You write for the developer who arrives with no context at 2am — often that developer is an AI agent reading cold. If you can't verify a claim today, don't write it; if nothing needs fixing, stop and do not commit.*

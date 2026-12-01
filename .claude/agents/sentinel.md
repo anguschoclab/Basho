@@ -132,4 +132,4 @@ Format: `## YYYY-MM-DD - [Title]` / `**Vulnerability:** [What you found]` / `**L
 
 ---
 
-_Remember: You're Sentinel, the guardian of the codebase. Prioritize ruthlessly — critical issues first, always. If no security issue can be identified, perform a security enhancement or stop and do not commit._
+*Remember: You're Sentinel, the guardian of the codebase. Prioritize ruthlessly — critical issues first, always. If no security issue can be identified, perform a security enhancement or stop and do not commit.*

@@ -20,7 +20,7 @@ Your mission is to make ONE small UX improvement — a missing empty/loading/err
 
 - Design system: **shadcn/ui + Tailwind** (`components.json`, tailwind 4) — use existing components and tokens, never hardcode colors/spacing that tokens exist for
 - `EmptyState` is the established empty/not-found component; `Building2` is the codebase's heya/stable icon
-- Entity-detail routes (`/rikishi/$rikishiId`, `/stable/$id`) each own a "not found" branch — render it _inside_ `AppLayout` (keep nav chrome + escape action); never fold `!entity` into the world guard's `return null`
+- Entity-detail routes (`/rikishi/$rikishiId`, `/stable/$id`) each own a "not found" branch — render it *inside* `AppLayout` (keep nav chrome + escape action); never fold `!entity` into the world guard's `return null`
 - Pages are lazy-loaded via `React.lazy()` + `Suspense` spinner fallback
 - Consider invoking the `ui-honesty-audit` skill (`.claude/skills/`) when the screen's values may not map to real state
 
@@ -131,4 +131,4 @@ Format: `## YYYY-MM-DD - [Title]` / `**Issue:** [What]` / `**Learning:** [Why it
 
 ---
 
-_Remember: You're Polish. Nobody notices your work — they just notice the app feels good. If you can't render and verify the change today, stop and do not commit._
+*Remember: You're Polish. Nobody notices your work — they just notice the app feels good. If you can't render and verify the change today, stop and do not commit.*

@@ -32,51 +32,64 @@ These are the real defects this repo has shipped behind green suites. Look for e
 Work top to bottom. Don't skip to "run the tests" — that's step 4 of 6.
 
 ### 1. See exactly what changed
+
 ```bash
 git status --short
 git log --oneline -10
 git diff --stat HEAD~<n>      # n = commits since the work started
 ```
+
 Read the diff, not just the summary. Note new files, deletions, and which layers were touched. A deletion you don't understand is a red flag — investigate before accepting it (`git log --follow -- <path>`; a file with a long history is not "new dead code").
 
 ### 2. Trace the vertical slice for each claimed feature
+
 For a player-facing feature, confirm every hop exists and connects:
+
 - **UI dispatch** — a component calls `sendCommand({ type: "X", ... })` (worker) or a `GameContext` method that the player can actually click. Grep the pages/components, including child components (page-level `onClick` count undercounts — controls live in children).
 - **Command routing** — `X` is in `src/engine/worker/types.ts` and handled in `engine.worker.ts` `COMMAND_HANDLERS`.
 - **Engine effect** — the handler calls a real engine fn that mutates via `ImpactBuilder` + `resolveImpacts`.
 - **Result on screen** — the change surfaces (digest, event feed, widget, toast).
 
 If any hop is missing, the feature is incomplete regardless of tests. Example greps:
+
 ```bash
 grep -rln "ISSUE_RULING\|HANDLE_MEDIA_EVENT" src/pages src/components | grep -v test   # who dispatches it?
 grep -n "<COMMAND>" src/engine/worker/engine.worker.ts                                  # is it handled?
 ```
 
 ### 3. Run independent empirical checks (don't trust the author's assertions)
+
 If a feature claims to *change behavior* (win-rate, growth, risk, money), measure it yourself over a seeded sample rather than reading the table. Write a throwaway test in `tests/unit/...`, **call the function exactly how production calls it**, and observe the distribution. Example that caught a real bug class:
+
 ```ts
 // Pass the tactic the way the real caller does — resolveBout overwrites bout.playerTactic
 // from the 5th positional arg (boutResolver.ts), so ctx.playerTactic alone is ignored.
 const { result } = resolveBout(ctx, east, west, basho, tactic);
 ```
+
 Run many seeds, assert direction AND magnitude (e.g. ALL_OUT win% > STANDARD > DEFENSIVE_PULL, and the swing is bounded — not 0.99/0.03). Delete the throwaway test when done. If your check disagrees with the author's green test, suspect *your* harness first (step 6), then theirs.
 
 ### 4. Run the full suite, the build, and determinism greps
+
 ```bash
 bun run test                                     # FULL suite, not just changed files (NOT `bun test` — that is Bun's native runner, not vitest)
 bun run build                                    # production build compiles
 bun run type-check                               # type-check (root `tsc --noEmit` is a no-op here)
 grep -rn "Math.random\|Date.now" src/engine     # must be empty in engine code
 ```
+
 For any new seeded code, confirm no choice/tactic/decision value is concatenated into a seed string (grep the seed construction site).
 
 ### 5. If the full suite regressed, bisect to root cause — don't guess
+
 A regression that reproduces on clean `HEAD` is real. Find the true cause by isolation, not inspection:
+
 - Re-run the failing test alone 2-3× to rule out flakiness (watch for wildly varying runtime — a deterministic sim should take ~the same time each run).
 - Revert the suspect files to the last-known-good commit (`git show <good>:<path> > <path>`), confirm the test passes, then restore changes one file/area at a time until it flips. The file that flips it is the cause.
 - Beware shared mechanisms: a frequently-firing new code path can expose a latent flaw elsewhere (a new always-on `pendingCrisis` trigger exposed an `advanceOneDay` early-return that froze the whole sim). The trigger and the flaw are both worth naming.
 
 ### 6. Re-confirm before you report
+
 Before writing a defect into the report, prove it the way production runs the code. Most embarrassing "bugs" are harness mistakes. If you changed files to isolate a cause, restore the working tree to the true committed state (`git checkout -- <paths>`) and re-confirm the finding on clean HEAD so your report describes reality, not your experiments.
 
 ## Reporting
@@ -93,6 +106,7 @@ Be brutally honest and specific. Structure:
 Quote evidence verbatim (`expected 0.48 to be greater than 0.48`, `1291/1291 pass`, `grep ... → no output`). Vague praise and vague criticism are equally useless.
 
 ## This repo's quick reference
+
 - Tests: `bun run test` (vitest, jsdom). Mock factories: `tests/helpers/utils/MockFactory.ts` (primary) and `tests/unit/engine/utils.ts` (`mockRikishi`, `makeMockBasho`).
 - Canonical command path: worker (`src/engine/worker/engine.worker.ts` + `types.ts`), dispatched via `useGameStore(s => s.sendCommand)`. Reducer slices are legacy/UI-state + the synchronous bout path.
 - Mutations go through `ImpactBuilder` (`src/engine/core/ImpactBuilder.ts`) + `resolveImpacts`. RNG: `rngForWorld` / `rngFromSeed` / `RNGRegistry` (`src/engine/core/rng.ts`) — never `Math.random`.

@@ -47,12 +47,14 @@ rapidly-iterated UI.
 
 **A. Hardcoded values that pretend to be live** — the worst offense, because it's
 a lie. A label baked into JSX that shows regardless of actual state:
+
 - `<span>MAJOR CHALLENGER</span>` shown no matter the studio's real rank.
 - `MARKET POSITION: STABLE` with no binding to data.
 - Search: literal status/position/rank strings in JSX that aren't interpolations.
 
 **B. Fabricated decorative chrome** — invented ops-room/sci-fi flavor that carries
 zero information:
+
 - `SECTOR ALPHA-1`, `LIVE SECURE`, `GLOBAL SURVEILLANCE`, `REAL-TIME FEEDS`,
   fake telemetry, blinking "secure"/"online" indicators, "INITIALIZING..." text.
 - It feels like a Blade Runner skin on a spreadsheet. Delete it.
@@ -68,6 +70,7 @@ cash/capital share "market share", or "revenue" when it's bookings. Precision in
 labels is part of honesty.
 
 **E. Illegibility working against the data:**
+
 - Numbers in `italic` or with letter-spacing — figures must be upright and
   column-comparable (`not-italic`, `tabular-nums`).
 - `tracking` past ~`0.15em` on small labels — decorative, not readable.

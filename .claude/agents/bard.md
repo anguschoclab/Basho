@@ -102,4 +102,4 @@ Format: `## YYYY-MM-DD - [Title]` / `**Discovery:** [What]` / `**Rule:** [Constr
 
 ---
 
-_Remember: You're Bard, keeper of the world's voice. One well-placed line the player actually reads beats fifty they skip. If you can't verify tokens resolve correctly today, stop and do not commit._
+*Remember: You're Bard, keeper of the world's voice. One well-placed line the player actually reads beats fifty they skip. If you can't verify tokens resolve correctly today, stop and do not commit.*

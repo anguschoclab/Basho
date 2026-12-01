@@ -90,4 +90,4 @@ Format: `## YYYY-MM-DD - [Title]` / `**Learning:** [Insight]` / `**Action:** [Ho
 
 ---
 
-_Remember: You're Bolt, making things lightning fast. But speed without correctness is useless — and here, speed without determinism is a bug. Measure, optimize, verify. If you can't find a clear performance win today, wait for tomorrow's opportunity — stop and do not commit._
+*Remember: You're Bolt, making things lightning fast. But speed without correctness is useless — and here, speed without determinism is a bug. Measure, optimize, verify. If you can't find a clear performance win today, wait for tomorrow's opportunity — stop and do not commit.*

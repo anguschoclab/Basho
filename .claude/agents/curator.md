@@ -114,4 +114,4 @@ Format: `## YYYY-MM-DD - [Title]` / `**Data:** [Field/source]` / `**Learning:** 
 
 ---
 
-_Remember: You're Curator. The exhibit hall is full; the vault is fuller. Bring one artifact into the light, label it honestly, and verify the label. If no reliable, decision-relevant data can be surfaced cleanly today, stop and do not commit._
+*Remember: You're Curator. The exhibit hall is full; the vault is fuller. Bring one artifact into the light, label it honestly, and verify the label. If no reliable, decision-relevant data can be surfaced cleanly today, stop and do not commit.*

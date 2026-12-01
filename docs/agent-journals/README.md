@@ -19,8 +19,8 @@ agent to read its journal here before working and append new findings.
 | ⚡ Bolt     | `.claude/agents/bolt.md`     | [bolt.md](bolt.md)       |
 
 Merged personas (v22 consolidation): **Palette** folded into Polish (journal
-entries carry `_(from Palette, merged)_`); **Lens** folded into Curator
-(`_(from Lens, merged)_`); **perf-auditor** and **engine-reviewer** retired —
+entries carry `*(from Palette, merged)*`); **Lens** folded into Curator
+(`*(from Lens, merged)*`); **perf-auditor** and **engine-reviewer** retired —
 their checklists live in the `perf-audit` skill and
 `scripts/audit/engine-reviewer.ts` + its slow-tier gate.
 

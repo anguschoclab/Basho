@@ -10,7 +10,7 @@ Tests the NPC AI agent system including perception, strategic planning, agent wo
 
 ## Usage
 
-```
+```text
 /ai-agent [filter]
 ```
 
