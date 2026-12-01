@@ -26,6 +26,15 @@ export function useWorkerSync(
   const initWorker = useGameStore((s) => s.initWorker);
   const setOnWorldUpdated = useGameStore((s) => s.setOnWorldUpdated);
 
+  // Latest UI-side world revision — the onWorldUpdated callback (registered
+  // once at mount) reads it through a ref so it always sees the current
+  // render's revision, not the one captured at registration.
+  const uiRevRef = useRef(0);
+  uiRevRef.current = state.uiWorldRevision ?? 0;
+  // Last uiWorldRevision actually pushed to the worker — hoisted above the
+  // world-update subscription so the stale-drop gate can read it.
+  const lastSyncedUiRevision = useRef(0);
+
   // Build digest outside the reducer (selector pattern) — pure, memoized.
   // The worker already builds the digest via buildWeeklyDigest — we only
   // rebuild locally if the store doesn't have one yet (e.g. main-thread
@@ -46,6 +55,13 @@ export function useWorkerSync(
   useEffect(() => {
     initWorker();
     setOnWorldUpdated((world: WorldState) => {
+      // V22-01/WS3-04: a WORLD_UPDATED posted while an unsynced UI revision
+      // is outstanding (uiRev > lastSynced) was computed off the pre-mutation
+      // copy — applying it would silently revert the newer world (e.g. a
+      // mid-tick save load whose LOAD_WORLD is deferred on pendingTick).
+      // Drop it; the deferred sync below re-pushes the real world once the
+      // tick flag clears.
+      if (uiRevRef.current > lastSyncedUiRevision.current) return;
       startTransition(() => dispatch(actions.updateWorld(world)));
     });
   }, [initWorker, setOnWorldUpdated, dispatch, startTransition]);
@@ -79,7 +95,6 @@ export function useWorkerSync(
   // Gated on pendingTick: sendCommand drops commands mid-tick, so we wait for
   // the flag to clear and re-run rather than silently losing the sync.
   const pendingTick = useGameStore((s) => s.pendingTick);
-  const lastSyncedUiRevision = useRef(0);
   useEffect(() => {
     const rev = state.uiWorldRevision ?? 0;
     if (!state.world || rev <= lastSyncedUiRevision.current || pendingTick) return;
