@@ -64,6 +64,33 @@ findIndex rescue is correct; `simulateTodaysBouts` always sims live
 unplayed index 0; `TICK_MULTIPLE_DAYS` pause/step math retries correctly;
 `sponsorProjection` WeakMap invalidates on ImpactResolver rebuild.
 
+## §1c V22 findings — UI honesty sweep (2026-12-01)
+
+`ui-honesty-audit` categories A–E over `src/components/**` +
+`src/presenters/**`. Design-bible §16.x "Data Integrity — No Fabricated
+Chrome" is the written rule; `docs/audit/design-violations.csv` is empty,
+so all of these slip past the linter. Sorted: fabricated values (A/B)
+before mislabels (D) before legibility (E).
+
+| ID | Sev | Location | Bug | Fix direction |
+| --- | --- | --- | --- | --- |
+| V22-14 | **P1** | `components/almanac/AlmanacTabs.tsx:173-175` | **Fabricated "Attendance: Full House" on every historical basho card** — `BashoResult` has no attendance field; a hardcoded literal presented under a data label with identical styling to the real yūshō value beside it. Invented stat dressed as recorded fact. | remove the stat, or derive a real one if attendance ever becomes modeled |
+| V22-15 | **P1** | `components/menu/HeyaPreviewSections.tsx:54-56` | **Fake founding year** — `Established {heya.id.slice(0,4)}` renders e.g. "Established HY-3" (first chars of an opaque `rng.uuid("HY")` id). Real `heya.foundedYear?: number` exists (`engine/types/heya.ts:153`) and is unused. | render `heya.foundedYear` (fallback: hide the row) |
+| V22-16 | **P1** | `components/basho/JungyoInvitationCard.tsx:50-52` | **Absolute week mislabeled as countdown** — "Expires in {expiresAtWeek} weeks" where `expiresAtWeek = world.week + 8` is an absolute index; at creation shows "Expires in 48 weeks" and never counts down. Sibling `ExhibitionInvitationsPanel.tsx:105` correctly says "Expires week {N}". | `expiresAtWeek - world.week`, or match the panel's "Expires week N" |
+| V22-17 | P2 | `hooks/useFinancesData.ts:25-38` + `components/dashboard/FinancesWidget.tsx:40-81` | **Backcast sparkline fabricates history** — 7 of 9 chart points replay the *current* net rate backwards (`Math.max(0, base - net*i)`), wrong after any one-off and clamping real negative balances to 0; `projected` flag only surfaces inside a tooltip — the line renders as one seamless series indistinguishable from history. | style projected segments distinctly (dashed/desaturated) or drop the backcast |
+| V22-18 | P2 | `components/layout/TopNavBarSections.tsx:72-99` | **Invented time-of-day** — `DAY_PHASES[dayIndexGlobal % 3]` cycles Morning→Afternoon→End-of-Day across *days*, implying intra-day time the sim doesn't model. Inline comment calls it decorative. | remove, or bind to a real concept (basho phase / day-of-week) |
+| V22-19 | P2 | `components/exhibition/RegionalHubSections.tsx:15,62` | **User-facing snake_case** — `REGIONS` contains `"East_Asia"` rendered verbatim to a tile on the World Circuit hub. Data-level so the screaming-copy audit misses it. | `"East Asia"` |
+| V22-20 | P2 | `components/economy/SponsorsPanelSections.tsx:16-23` vs `components/dashboard/SponsorRecruitmentWidget.tsx:14-21` | **Sponsor tier labels contradict across screens** — same enum, two name tables (T4 = "Major" vs "Premier"; T3 = "Prominent" vs "Major"). Same metric, different label. | consolidate on one canonical `TIER_LABELS` |
+| V22-21 | P2 | `components/dashboard/GlobalCupWidget.tsx:26-30` (+ `GlobalCupSections.tsx:32-40`) | **Hardcoded schedule claim** — "will begin during interim weeks 10-11" but the engine initializes at year boundary (`phase06_yearly_boundary.ts:49-50`); phase descriptions also hardcode day windows. Static copy asserting engine timing it can't verify. | derive from the real schedule state or soften the copy |
+| V22-22 | P2 | `components/scouting/OpponentScoutingSections.tsx:121-123` (+ `HeyaPreviewSections.tsx:143,155`, `RikishiDetailDialogSections.tsx:140`, `KenshoManagementWidget.tsx:106`) | **`?? "average"`/`|| "East"`/`|| "Japan"` fallbacks fabricate dossier facts** — in a fog-of-war scouting UI a missing `paBand` prints "Ceiling: average" — an invented estimate; same class for origin/side/rank fallbacks elsewhere. | honest `—` or hide the row |
+| V22-23 | P3 | `dashboard/BashoWidget.tsx:170`, `recap/NarrativeSummarySections.tsx:546,551`, `menu/HeyaPreviewSections.tsx:89`, `dashboard/KenshoManagementWidget.tsx:41,48` | **Numbers set in `font-display` (proportional serif) not `font-mono`/`tabular-nums`** — violates design-bible §3.3 (numbers in stat blocks must be mono/tabular); counts and yen figures jiggle and misalign. | sweep the stat blocks to `font-mono tabular-nums` |
+
+UI-sweep passes (verified clean): sidebar/topnav chrome all bound to real
+state; EmptyState used honestly throughout; screaming-copy clean except
+`East_Asia`; `tracking-*` never exceeds 0.15em; decorative watermarks are
+bound and ≤10% opacity; `IncomeExpensesCards` binds real
+`HeyaFinanceResult`; "Est. PWR 68±10" honestly labeled estimation.
+
 ## §2 Carried forward — re-verified OPEN (from v16–v20)
 
 Sorted by fix order: real-behavior items first (wrong outcomes, divergent
