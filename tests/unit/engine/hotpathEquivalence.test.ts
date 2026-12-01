@@ -377,6 +377,37 @@ describe("DynastyService.findEligibleSuccessors (perf-audit A5)", () => {
     const eligible = DynastyService.findEligibleSuccessors(world, "h1");
     expect([...eligible].sort()).toEqual(["al-1", "in-1"]);
   });
+
+  it("excludes historical legends already holding an oyakata chair", () => {
+    // Regression pin for a8134b7bf (v15 dangle): a retiree already seated as
+    // oyakata re-pooled via the legends branch and minted the same
+    // oyakata_promoted_${id} for several stables in one batch — three heyas
+    // ended up sharing ONE oyakata entity.
+    const chaired = MockFactory.createRikishi({
+      id: "legend-chaired",
+      rank: "yokozuna",
+      isRetired: true,
+    });
+    const free = MockFactory.createRikishi({
+      id: "legend-free",
+      rank: "ozeki",
+      isRetired: true,
+    });
+    const world = MockFactory.createWorld({
+      heyas: new Map([
+        ["h1", MockFactory.createHeya("h1")],
+        ["h2", MockFactory.createHeya("h2")],
+      ]),
+      oyakata: new Map([
+        ["o-seated", MockFactory.createOyakata("o-seated", { formerRikishiId: "legend-chaired" })],
+      ]),
+      historicalRikishi: new Map([
+        ["legend-chaired", chaired],
+        ["legend-free", free],
+      ]),
+    });
+    expect(DynastyService.findEligibleSuccessors(world, "h1")).toEqual(["legend-free"]);
+  });
 });
 
 describe("runHistoryUpdates career-win milestones (perf-audit A6)", () => {
