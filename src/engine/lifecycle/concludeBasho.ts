@@ -136,17 +136,23 @@ export function concludeBashoCompetition(world: WorldState): StateImpact {
   // rather than overwriting them via mergeImpacts' shallow entity merge.
   const postPrizeWorld = resolveImpacts(world, [builder.build(), historyImpact]);
   const teateImpact = payBashoTeate(postPrizeWorld);
-  // 本場所特別手当 — per-basho sanyaku+ allowance, pro-rated by days contested.
   const postTeateWorld = resolveImpacts(postPrizeWorld, [teateImpact]);
+  // 本場所特別手当 — per-basho sanyaku+ allowance, pro-rated by days contested.
+  // Writers emit absolute `economics` objects — resolve progressively so each
+  // composes on the previous credits rather than overwriting them via
+  // mergeImpacts' shallow entity merge (V22-24: the patronage write computed
+  // on the same base was silently zeroing this allowance for every san'yaku).
   const sanyakuAllowanceImpact = paySanyakuBashoAllowance(postTeateWorld);
+  const postAllowanceWorld = resolveImpacts(postTeateWorld, [sanyakuAllowanceImpact]);
   // 御祝儀 — personal tanimachi/kōenkai gifts at post-tournament parties,
   // star-scaled (outside income, distinct from JSA prizes above).
-  const patronageImpact = applyBashoPatronage(postTeateWorld);
+  const patronageImpact = applyBashoPatronage(postAllowanceWorld);
+  const postPatronageWorld = resolveImpacts(postAllowanceWorld, [patronageImpact]);
 
   // Kinboshi compensation flows exclusively through mochikyukin accumulation
   // below (+10 pts/star at ¥4,000/pt, paid every 2 months while sekitori) —
   // the JSA model has no separate one-time stipend.
-  const mochikyukinImpact = accumulateAllMochikyukin(postTeateWorld, basho, yusho);
+  const mochikyukinImpact = accumulateAllMochikyukin(postPatronageWorld, basho, yusho);
 
   // Merge impacts together
   return mergeImpacts([

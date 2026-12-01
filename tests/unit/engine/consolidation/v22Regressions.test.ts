@@ -8,7 +8,16 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { phase00_preflight } from "@/engine/tick/phases/phase00_preflight";
+import { concludeBashoCompetition } from "@/engine/lifecycle/concludeBasho";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
+import { jsaSanyakuBashoAllowance } from "@/constants/engine/jsaEra";
+import {
+  PATRONAGE_BASHO_BASE_BY_RANK,
+  PATRONAGE_JITTER_MIN,
+  PATRONAGE_JITTER_SPAN,
+  outsideIncomeStarFactor,
+} from "@/constants/engine/economyExtended";
+import { rngForWorld } from "@/engine/core/rng";
 
 // ── V22-43: tick-driven basho start must schedule Day 1 torikumi ──────────
 // initializeBasho returns `matches: []`; the interactive path
@@ -48,5 +57,70 @@ describe("V22-43 — tick-driven basho start schedules Day 1", () => {
     const day1 = (resolved.currentBasho?.matches ?? []).filter((m) => m.day === 1);
     expect(day1.length, "tick-driven basho start must post Day 1 torikumi").toBeGreaterThan(0);
     expect(resolved.currentBasho?.postedThroughDay ?? 0).toBeGreaterThanOrEqual(1);
+  });
+});
+
+// ── V22-24: san'yaku basho allowance must compose with patronage ──────────
+// paySanyakuBashoAllowance and applyBashoPatronage both emit ABSOLUTE
+// `economics` objects computed on the same postTeateWorld base; mergeImpacts'
+// shallow per-id entity merge then lets patronage's economics replace the
+// allowance's wholesale — the allowance is silently zeroed for every
+// san'yaku rikishi (san'yaku ⊂ sekitori; overlap guaranteed).
+describe("V22-24 — san'yaku allowance composes with basho patronage", () => {
+  it("a komusubi receives BOTH the basho allowance and the patronage gift", () => {
+    const komu = MockFactory.createRikishi("komu", {
+      division: "makuuchi",
+      rank: "komusubi",
+      rankNumber: 1,
+      currentBashoWins: 8,
+      currentBashoLosses: 7,
+      marketability: 80,
+      economics: {
+        cash: 1000,
+        retirementFund: 0,
+        careerKenshoWon: 0,
+        kinboshiCount: 0,
+        totalEarnings: 5000,
+        currentBashoEarnings: 0,
+        popularity: 50,
+      },
+    });
+    const leader = MockFactory.createRikishi("m-lead", {
+      division: "makuuchi",
+      rank: "maegashira",
+      rankNumber: 2,
+    });
+    const world = MockFactory.createWorld({ currentBashoName: "hatsu" });
+    world.rikishi.set("komu", komu);
+    world.rikishi.set("m-lead", leader);
+    world.currentBasho = MockFactory.createBasho({
+      day: 15,
+      bashoName: "hatsu",
+      standings: new Map([
+        ["m-lead", { wins: 13, losses: 2 }],
+        ["komu", { wins: 8, losses: 7 }],
+      ]),
+    });
+
+    const resolved = resolveImpacts(world, [concludeBashoCompetition(world)]);
+
+    const contested = 15; // 8 wins + 7 losses → full allowance band
+    const allowance = jsaSanyakuBashoAllowance("komusubi", contested);
+    const bashoKey = `${world.year ?? 0}_${world.currentBashoName ?? world.week ?? 0}`;
+    const patronRng = rngForWorld(world, "economy", `patronage_komu_${bashoKey}`);
+    const gift = Math.round(
+      PATRONAGE_BASHO_BASE_BY_RANK.komusubi *
+        outsideIncomeStarFactor(80) *
+        (PATRONAGE_JITTER_MIN + patronRng.next() * PATRONAGE_JITTER_SPAN)
+    );
+    expect(allowance).toBeGreaterThan(0);
+    expect(gift).toBeGreaterThan(0);
+    // Pre-fix: patronage's absolute economics object (computed on the same
+    // base as the allowance's) replaces it wholesale → cash = 1000 + gift,
+    // the allowance vanishes. Correct: 1000 + allowance + gift.
+    expect(resolved.rikishi.get("komu")!.economics!.cash).toBe(1000 + allowance + gift);
+    expect(resolved.rikishi.get("komu")!.economics!.totalEarnings).toBe(
+      5000 + allowance + gift
+    );
   });
 });
