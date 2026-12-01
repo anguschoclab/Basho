@@ -1,9 +1,9 @@
 /**
  * v22 consolidation pins — every test encodes the CORRECT contract for a
- * bug-registry-v21 §1a item and must fail (RED) against the pre-fix
+ * bug-registry-v22 item and must fail (RED) against the pre-fix
  * implementation, then pass once the fix lands.
  *
- * Item ids reference docs/audit/bug-registry-v21.md §1a queue.
+ * Item ids reference docs/audit/bug-registry-v22.md §1 queue.
  */
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";

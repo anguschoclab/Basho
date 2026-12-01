@@ -2,16 +2,19 @@
 
 Completed audit cycles and working files, preserved for history. **Nothing here
 is a live source of truth** — the current registry is
-`docs/audit/bug-registry-v21.md` and the live gates are the tests in
+`docs/audit/bug-registry-v22.md` and the live gates are the tests in
 `tests/unit/audit/`, `tests/unit/engine/consolidation/`, and `tests/slow/audit/`.
 
 ## What's here
 
+- **`bug-registry-v21.md`** — the v21 deep-dive registry, archived
+  2026-12-01 after all its items landed; superseded by bug-registry-v22,
+  which carries forward the two open v20 P3s and all v22 sweep findings.
 - **`_vNN-*` working files** — per-cycle file-coverage inventories, review
   notes, consolidated findings, and PR verdicts (v14–v20). Superseded by
   bug-registry-v21, which re-verified every open item from v16–v20.
 - **`bug-registry-v{2..15}.md`** — earlier live registries, each superseded by
-  the next cycle's re-verification.
+  the next cycle's re-verification (v21 likewise superseded by v22).
 - **`consolidation-verdict-v{5..20}.md`** — per-cycle closeout verdicts. Every
   open item they raised was re-verified in bug-registry-v21.
 - **`pre-*-baseline*.{txt,json}`** — pre-consolidation measurement snapshots.

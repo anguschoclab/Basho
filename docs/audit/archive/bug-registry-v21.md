@@ -37,65 +37,58 @@ regression through unchallenged).
 
 ## §1a V22 — prioritized fix queue (2026-12-01)
 
-All 47 V22 findings + 2 v20 carryovers, re-prioritized across batches.
-Order = severity, then trigger frequency × blast radius. Severities
-normalized to the v16 convention — re-assessments: **V22-43 P1→P0**
-(universal deterministic sim corruption; every headless run incl. all
-diagnostics ran 14-day bashos), V22-14/15/16 P1→P2 (UI lies per
-convention), V22-34 →P1 (ghost roster = double-ownership corruption),
+49 findings total (47 V22 + 2 v20 carryovers), re-prioritized across
+batches. **The top 8 (P0 + all P1) are FIXED — dispositioned in §3
+(2026-12-01); 41 open below.** Order = severity, then trigger frequency ×
+blast radius. Severities normalized to the v16 convention — re-assessments:
+**V22-43 P1→P0** (universal deterministic sim corruption; every headless
+run incl. all diagnostics ran 14-day bashos), V22-14/15/16 P1→P2 (UI lies
+per convention), V22-34 →P1 (ghost roster = double-ownership corruption),
 V22-46/47 →P3 (narrow/latent). Detail rows in §1b–§1f updated to match.
 
 | # | ID | Sev | Item (see §1b–§1f for mechanism + fix) |
 | --- | --- | --- | --- |
-| 1 | V22-43 | **P0** | ~~Tick-driven basho start never schedules Day 1~~ **FIXED `bbd2bb479`** — `ensureRollingTorikumi` merged in preflight transition |
-| 2 | V22-32 | **P1** | ~~`runElections` fires after EVERY basho~~ **FIXED `d048dcb7b`** — entry removed; phase06 biennial covers both paths |
-| 3 | V22-24 | **P1** | ~~San'yaku basho allowance zeroed by patronage write~~ **FIXED `ba8c21904`** — allowance→patronage→mochikyukin progressively resolved |
-| 4 | V22-44 | **P1** | ~~Jungyo stipend spreads stale `economics`~~ **FIXED `e7606b3c6`** — live `getRikishi` reads + local fatigue accumulator |
-| 5 | V22-33 | **P1** | ~~Ichimon bailout mints money from a deleted heya~~ **FIXED `d2208144b`** — deletedEntities gate on receiver + benefactor |
-| 6 | V22-01 | **P1** | ~~Mid-tick save-load race~~ **FIXED `0eaca18da`** — stale-drop gate in `onWorldUpdated` (uiRev > lastSynced) |
-| 7 | V22-02 | **P1** | ~~`sendCommand(LOAD_WORLD)` dropped mid-tick, no retry~~ **FIXED `c8b7b0f19`** — `SYNC_WORLD` action + `loadWorldDirect`/`syncWorld` call-site swaps |
-| 8 | V22-34 | **P1** | ~~Second heir loan resurrects the first heir on the donor's roster~~ **FIXED `9345c968d`** — queued `heyaUpdates.rikishiIds` reads |
-| 9 | V22-25 | P2 | Counter-tactic scales *signed* torque advantage — amplifies opponent when counterer is behind |
-| 10 | V22-37 | P2 | Committee vote tally inverts at discretion cap — every sansho decision records "0–5" |
-| 11 | V22-27 | P2 | `upset` compares `rankNumber` only — phantom/missed upsets on cross-division & cross-tier bouts (~3.9 crossovers/basho) |
-| 12 | V22-35 | P2 | `runElections` reads frozen pre-succession world — dead tenure writes, board seat dangles 2 years |
-| 13 | V22-36 | P2 | Retired sanyo elders keep a permanent caucus vote — electorate inflates monotonically |
-| 14 | V22-26 | P2 | Day-7 kachi-koshi branch dead (decisive day is 13) — mislabels 3-0 leaders, real 3-3 decider gets nothing |
-| 15 | V22-45 | P2 | `advanceDaysFast` skips daily micro-phases on every basho day — "advance 7" diverges from 7×"advance 1" mid-basho |
-| 16 | V22-38 | P2 | `hasQualifiedHeir` lacks chaired-legend exclusion — stable folds when a real borrowed heir existed |
-| 17 | V22-15 | P2 | `Established {heya.id.slice(0,4)}` renders "HY-3" — visible garbage; real `foundedYear` unused |
-| 18 | V22-14 | P2 | Fabricated "Attendance: Full House" on every historical basho card |
-| 19 | V22-16 | P2 | "Expires in N weeks" where N is an absolute week index — never counts down |
-| 20 | V22-04 | P2 | `projectBashoResults` kinboshi always empty at recap (reads cleared `currentBasho`) |
-| 21 | V22-03 | P2 | Dashboard queue counts rival heyas' exhibition invitations |
-| 22 | V22-17 | P2 | Backcast sparkline fabricates 7/9 history points, clamps negatives to 0 |
-| 23 | V22-18 | P2 | Invented day-phase chrome (Morning/Afternoon/EoD cycling across days) |
-| 24 | V22-19 | P2 | `East_Asia` snake_case rendered verbatim on World Circuit hub |
-| 25 | V22-20 | P2 | Sponsor tier labels contradict across screens (T4 "Major" vs "Premier") |
-| 26 | V22-21 | P2 | Hardcoded "begins weeks 10-11" claim vs actual year-boundary init |
-| 27 | V22-22 | P2 | `?? "average"`/`"East"`/`"Japan"` fallbacks fabricate dossier facts in fog-of-war UI |
-| 28 | V22-05 | P3 | `ACCEPT/DECLINE_EXHIBITION` ungated + resolveImpacts bypass (latent — crafted commands only) |
-| 29 | V22-06 | P3 | `HANDLE_MEDIA_EVENT` + id-keyed governance commands resolve rulings addressed to rival heyas |
-| 30 | V22-07 | P3 | `TRIGGER_SUCCESSION` fires for any heya |
-| 31 | V22-12 | P3 | `acceptExhibitionCmd` validates neither `rikishiId` ownership nor `requiresRank` |
-| 32 | V22-30 | P3 | Kensho gated on east-side makuuchi — cross-division payout differs by side assignment |
-| 33 | V22-39 | P3 | `advanceTournament` mutates world-owned `GlobalCupMatch` objects in place |
-| 34 | V22-31 | P3 | Contender posture scans flat cross-division standings |
-| 35 | V22-28 | P3 | Hansoku flips hardcode `upset: true` even for higher-ranked victims |
-| 36 | V22-29 | P3 | Playoff bracket advances the *missing* rikishi |
-| 37 | V22-47 | P3 | `matchmakingOverride` missing from `PASSTHROUGH_FIELDS` — favor leaks to a later basho |
-| 38 | V22-46 | P3 | `BashoState.reenteredOnDay` never serialized — mid-basho load drops kyujo-return narrative day |
-| 39 | V22-13 | P3 | CareControls toast fires on dropped mid-tick commands |
-| 40 | V22-11 | P3 | `SET_TRAINING_STATE` uses `syncWorld` not `syncAndDigest` |
-| 41 | V22-09 | P3 | `setHeyaDietAction` in-place mutation on shared world (zero call sites — delete) |
-| 42 | V22-10 | P3 | `MatchDayViewer` dead props masquerade as live wiring |
-| 43 | V22-08 | P3 | `retireRikishiCmd` no-ops entirely when `playerHeyaId` undefined |
-| 44 | V22-23 | P3 | Numbers set in `font-display` not mono/tabular-nums (design-bible §3.3) |
-| 45 | V22-40 | P3 | Mochikyukin payout months off-by-one vs commented schedule |
-| 46 | V22-41 | P3 | Myoseki self-buyback destroys money (buyer == seller) |
-| 47 | V22-42 | P3 | Tenure `everReachedRank` double-counts on re-promotion (truncated `careerHistory`) |
-| 48 | V20-E20 | P3 | Autosim player-side morning-kyujo missing (carryover) |
-| 49 | V20-D1 | P3 | `KENSHO_SPLIT.jsaFee` defined-but-unconsumed (carryover) |
+| 1 | V22-25 | P2 | Counter-tactic scales *signed* torque advantage — amplifies opponent when counterer is behind |
+| 2 | V22-37 | P2 | Committee vote tally inverts at discretion cap — every sansho decision records "0–5" |
+| 3 | V22-27 | P2 | `upset` compares `rankNumber` only — phantom/missed upsets on cross-division & cross-tier bouts (~3.9 crossovers/basho) |
+| 4 | V22-35 | P2 | `runElections` reads frozen pre-succession world — dead tenure writes, board seat dangles 2 years |
+| 5 | V22-36 | P2 | Retired sanyo elders keep a permanent caucus vote — electorate inflates monotonically |
+| 6 | V22-26 | P2 | Day-7 kachi-koshi branch dead (decisive day is 13) — mislabels 3-0 leaders, real 3-3 decider gets nothing |
+| 7 | V22-45 | P2 | `advanceDaysFast` skips daily micro-phases on every basho day — "advance 7" diverges from 7×"advance 1" mid-basho |
+| 8 | V22-38 | P2 | `hasQualifiedHeir` lacks chaired-legend exclusion — stable folds when a real borrowed heir existed |
+| 9 | V22-15 | P2 | `Established {heya.id.slice(0,4)}` renders "HY-3" — visible garbage; real `foundedYear` unused |
+| 10 | V22-14 | P2 | Fabricated "Attendance: Full House" on every historical basho card |
+| 11 | V22-16 | P2 | "Expires in N weeks" where N is an absolute week index — never counts down |
+| 12 | V22-04 | P2 | `projectBashoResults` kinboshi always empty at recap (reads cleared `currentBasho`) |
+| 13 | V22-03 | P2 | Dashboard queue counts rival heyas' exhibition invitations |
+| 14 | V22-17 | P2 | Backcast sparkline fabricates 7/9 history points, clamps negatives to 0 |
+| 15 | V22-18 | P2 | Invented day-phase chrome (Morning/Afternoon/EoD cycling across days) |
+| 16 | V22-19 | P2 | `East_Asia` snake_case rendered verbatim on World Circuit hub |
+| 17 | V22-20 | P2 | Sponsor tier labels contradict across screens (T4 "Major" vs "Premier") |
+| 18 | V22-21 | P2 | Hardcoded "begins weeks 10-11" claim vs actual year-boundary init |
+| 19 | V22-22 | P2 | `?? "average"`/`"East"`/`"Japan"` fallbacks fabricate dossier facts in fog-of-war UI |
+| 20 | V22-05 | P3 | `ACCEPT/DECLINE_EXHIBITION` ungated + resolveImpacts bypass (latent — crafted commands only) |
+| 21 | V22-06 | P3 | `HANDLE_MEDIA_EVENT` + id-keyed governance commands resolve rulings addressed to rival heyas |
+| 22 | V22-07 | P3 | `TRIGGER_SUCCESSION` fires for any heya |
+| 23 | V22-12 | P3 | `acceptExhibitionCmd` validates neither `rikishiId` ownership nor `requiresRank` |
+| 24 | V22-30 | P3 | Kensho gated on east-side makuuchi — cross-division payout differs by side assignment |
+| 25 | V22-39 | P3 | `advanceTournament` mutates world-owned `GlobalCupMatch` objects in place |
+| 26 | V22-31 | P3 | Contender posture scans flat cross-division standings |
+| 27 | V22-28 | P3 | Hansoku flips hardcode `upset: true` even for higher-ranked victims |
+| 28 | V22-29 | P3 | Playoff bracket advances the *missing* rikishi |
+| 29 | V22-47 | P3 | `matchmakingOverride` missing from `PASSTHROUGH_FIELDS` — favor leaks to a later basho |
+| 30 | V22-46 | P3 | `BashoState.reenteredOnDay` never serialized — mid-basho load drops kyujo-return narrative day |
+| 31 | V22-13 | P3 | CareControls toast fires on dropped mid-tick commands |
+| 32 | V22-11 | P3 | `SET_TRAINING_STATE` uses `syncWorld` not `syncAndDigest` |
+| 33 | V22-09 | P3 | `setHeyaDietAction` in-place mutation on shared world (zero call sites — delete) |
+| 34 | V22-10 | P3 | `MatchDayViewer` dead props masquerade as live wiring |
+| 35 | V22-08 | P3 | `retireRikishiCmd` no-ops entirely when `playerHeyaId` undefined |
+| 36 | V22-23 | P3 | Numbers set in `font-display` not mono/tabular-nums (design-bible §3.3) |
+| 37 | V22-40 | P3 | Mochikyukin payout months off-by-one vs commented schedule |
+| 38 | V22-41 | P3 | Myoseki self-buyback destroys money (buyer == seller) |
+| 39 | V22-42 | P3 | Tenure `everReachedRank` double-counts on re-promotion (truncated `careerHistory`) |
+| 40 | V20-E20 | P3 | Autosim player-side morning-kyujo missing (carryover) |
+| 41 | V20-D1 | P3 | `KENSHO_SPLIT.jsaFee` defined-but-unconsumed (carryover) |
 
 ## §1b V22 findings — state/worker/UI seam sweep (2026-12-01)
 
@@ -247,6 +240,14 @@ semantics), then latent/edge, then cosmetic/dead-code/docs.
 | V17-D04 | getHeyaRoster memo staleness | `impactAffectsRosterQueries` → `clearQueryCaches()` per-impact at `ImpactResolver.ts:19-42,636` |
 | V19 S6-5b | loan-id seq jump | cleared v20 (loan seq salted) — `loans.ts:143` includes week+count salt |
 | V16 debt | all P0/P1 items | registry's own disposition — all fixed post-verdict |
+| V22-43 | tick-driven basho start never schedules Day 1 | `bbd2bb479` — `ensureRollingTorikumi` merged in preflight (BashoManager:68 mirror); pin `v22Regressions.test.ts` RED 0 day-1 matches → GREEN |
+| V22-32 | `runElections` after every basho | `d048dcb7b` — entry deleted from `runPostBashoResolution`; phase06 biennial covers both paths; not-called pin in `SimulationRunner.test.ts` |
+| V22-24 | san'yaku allowance zeroed by patronage | `ba8c21904` — progressive resolution chain in `concludeBasho.ts`; pin RED exactly 50k dropped |
+| V22-44 | jungyo stale economics spread | `e7606b3c6` — live `getRikishi` reads + local fatigue accumulator; pin RED 20k vs live 115k |
+| V22-33 | ichimon bailout mints from deleted heya | `d2208144b` — deletedEntities Set gates receiver + benefactor in `escalateDistressRescue`; pin RED debited dead heya to 70M |
+| V22-34 | heir-loan ghost roster resurrection | `9345c968d` — queued `heyaUpdates.rikishiIds` reads in `planHeirLoans`; pin RED `[heir-1]` double-owned |
+| V22-01 | mid-tick save-load race | `0eaca18da` — `uiRevRef` + stale-drop gate in `onWorldUpdated` (drop when uiRev > lastSynced); pin RED reverted 2099→2001 save in `v22WorkerLoadSync.test.ts` |
+| V22-02 | sync commands dropped mid-tick | `c8b7b0f19` — `SYNC_WORLD` action (rev bump, no phase reset) + `syncWorld()` context; import → `loadWorldDirect`, drift toggle → `updateWorld`+`syncWorld`; reducer + retry pins |
 
 ## §4 New-file audit notes
 

@@ -3,7 +3,7 @@
  * bug-registry-v21 item and must fail (RED) against the pre-fix
  * implementation, then pass once the fix lands.
  *
- * Item ids reference docs/audit/bug-registry-v21.md.
+ * Item ids reference docs/audit/archive/bug-registry-v21.md.
  */
 import { describe, it, expect, vi } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
