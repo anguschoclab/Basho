@@ -25,6 +25,8 @@
 import { describe, it, expect, vi } from "vitest";
 import { heyaCommands } from "@/engine/worker/commands/heya";
 import { recruitmentCommands } from "@/engine/worker/commands/recruitment";
+import { economyCommands } from "@/engine/worker/commands/economy";
+import { governanceCommands } from "@/engine/worker/commands/governance";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { WorkerRuntime } from "@/engine/worker/runtime";
 import type { WorldState } from "@/engine/types/world";
@@ -322,5 +324,59 @@ describe("V18 worker ownership guards — recruitment commands", () => {
       interest: "high",
     });
     expect(rt.world!.talentPool!.candidates["c1"].competingSuitors).toHaveLength(1);
+  });
+});
+
+// ── economy.ts / governance.ts — V21-04 ownership gates ─────────────────────
+// V21-04 gated the previously unguarded economy/governance commands behind
+// playerOwnsHeya/playerOwnsPerson. These pins lock the fail-closed behavior:
+// an NPC-targeted command must be a no-op (no syncAndDigest, no mutation),
+// while the player-heya control still applies.
+
+describe("V21-04 worker ownership guards — economy commands", () => {
+  it("HIRE_STAFF on an NPC heya must not debit it or mint staff", () => {
+    const rt = makeRt(twoHeyaWorld());
+    economyCommands(rt).HIRE_STAFF!({
+      type: "HIRE_STAFF",
+      heyaId: NPC,
+      role: "scout",
+    });
+    expect(rt.world!.heyas.get(NPC)!.funds).toBe(HEYA_FUNDS);
+    expect(rt.world!.staff.size).toBe(0);
+    expect(rt.syncAndDigest).not.toHaveBeenCalled();
+  });
+
+  it("HIRE_STAFF on the player heya still applies (control)", () => {
+    const rt = makeRt(twoHeyaWorld());
+    economyCommands(rt).HIRE_STAFF!({
+      type: "HIRE_STAFF",
+      heyaId: PLAYER,
+      role: "scout",
+    });
+    expect(rt.world!.staff.size).toBe(1);
+    expect(rt.world!.heyas.get(PLAYER)!.funds).toBeLessThan(HEYA_FUNDS);
+  });
+});
+
+describe("V21-04 worker ownership guards — governance commands", () => {
+  it("CHANGE_ICHIMON on an NPC heya must not realign or tax it", () => {
+    const rt = makeRt(
+      twoHeyaWorld([], {
+        heyas: new Map([
+          [PLAYER, MockFactory.createHeya(PLAYER, { funds: HEYA_FUNDS, ichimon: "Dewanoumi" })],
+          [NPC, MockFactory.createHeya(NPC, { funds: HEYA_FUNDS, ichimon: "Dewanoumi", politicalCapital: 60, reputation: 70 })],
+        ]),
+      })
+    );
+    governanceCommands(rt).CHANGE_ICHIMON!({
+      type: "CHANGE_ICHIMON",
+      heyaId: NPC,
+      ichimon: "Tokitsukaze",
+    });
+    const npc = rt.world!.heyas.get(NPC)!;
+    expect(npc.ichimon).toBe("Dewanoumi");
+    expect(npc.politicalCapital).toBe(60);
+    expect(npc.reputation).toBe(70);
+    expect(rt.syncAndDigest).not.toHaveBeenCalled();
   });
 });

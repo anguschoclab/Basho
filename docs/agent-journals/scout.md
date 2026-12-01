@@ -1,5 +1,11 @@
 # Scout Journal
 
+## 2026-12-01 — Ownership gates in economy.ts/governance.ts were untested
+
+**Gap:** V21-04 gated 18 heya/person-keyed worker commands (economy.ts: `playerOwnsHeya`/`playerOwnsPerson`, governance.ts: `playerOwnsHeya`) but shipped zero tests — `v18CommandGuards.test.ts` only covered heya.ts + recruitment.ts.
+**Learning:** The same `makeRt` + `commands(rt).CMD!({...})` dispatch-table seam works unchanged for `economyCommands`/`governanceCommands`. For fail-closed gates, assert BOTH that state didn't mutate AND `rt.syncAndDigest` was not called — the mutation asserts alone can't distinguish "gate blocked" from "handler threw".
+**Pattern:** Verify a guard pin by deleting the `if (!playerOwns...) return;` line and watching the NPC-targeted case fail — ~10 seconds, no scaffolding. `MockFactory.createHeya` accepts `ichimon`/`politicalCapital`/`reputation` overrides; `world.staff` is the observable sink for staff commands.
+
 ## 2026-11-18 — New test files must land in test-timings.json
 
 **Gap:** `tests/unit/meta/testTimingsBudget.test.ts` fails any fast-suite file not listed in `docs/audit/test-timings.json` ("no permanent-green escape") — a brand-new test file fails the gate even when it runs in 300ms.
