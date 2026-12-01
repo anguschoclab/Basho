@@ -1,5 +1,25 @@
 # Mason's Journal
 
+## 2026-12-01 - scoutedAttrs Record<string, ScoutedAttr> lied about its keys
+
+**Finding:** `projectOpponentScoutingUIDigest` declared `scoutedAttrs:
+Record<string, ScoutedAttr>` and forced `getScoutedAttributes`'s return
+through `as unknown as` — because that return also carries a nested
+`potential` block that is NOT a `ScoutedAttr` (it holds potential-rating
+attrs plus a `profile` string). The unbounded Record claimed every key
+mapped to a flat attr; `potential` broke the contract silently.
+**Learning:** A `Record<string, X>` projection field whose producer attaches
+extra non-X keys can only be written honestly as a key-bounded
+`Record<KeyUnion, X>` (or `ReturnType<>`). `ReturnType<typeof
+getScoutedAttributes>` was rejected here: it drags the whole `potential`
+subtree into a consumer contract that reads only the six flat chips, and
+it would orphan the exported `ScoutedAttr` interface.
+**Constraint:** `ScoutedAttrKey` ("power" | "speed" | "balance" |
+"technique" | "aggression" | "experience") mirrors the flat `current`
+keys in `ScoutingService.getScoutedAttributes`. Adding a new flat
+attribute there compiles fine but the chip won't render until
+`ScoutedAttrKey` is extended too — keep them in sync.
+
 ## 2026-11-18 - CompareModePanel props lie about what callers pass
 
 **Finding:** `CompareModePanel` declared `rikishiA`/`rikishiB` as `UIRikishi`, and
