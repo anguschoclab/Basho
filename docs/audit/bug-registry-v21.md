@@ -42,25 +42,25 @@ semantics), then latent/edge, then cosmetic/dead-code/docs.
 
 | Orig | Sev | Location | Bug (verified this pass) |
 | --- | --- | --- | --- |
-| V20-E8 | P2 | `committee/committee.ts:143-155`; rendered via `NarrativeSummarySections.tsx` `committee[].votesFor` | Vote record contradicts outcome: `votesAgainst` derives from `abs(bounded)/cap`, not the decision — a promoted rikishi can display "0-23". Model votes as support-for-decision or clamp display. |
-| V20-E18 | P3 | `lifecycle/PlayoffResolver.ts:141-143` | tomoe-sen both-missing: `east ? eastId : westId` names the missing `westId` yusho winner when BOTH east/west are absent — should fall to the idle rikishi or bail. Same wrong-champion class as V21-05, rarer edge. |
-| V20-E12 | P3 | `calendar/schedule.ts:1056` vs `matchmaking/MatchmakingPhases.ts:207` | Empty-heyaId predicate still divergent: `x !== undefined && x === y` treats `""`===`""` as same-heya (blocks pairing); truthiness treats `""` as no-heya (allows). Normalize — two pairing bars disagree on the same input. |
-| V20-E10 | P3 | `economy/economics.ts:117,142` | `marketability` uncapped (+5/+2 per kinboshi/ginboshi, `popularity` clamps 100). Impact bounded — `outsideIncomeStarFactor` saturates at 1.3 (m≥80) — so stat-drift/design-note, not income exploit. Clamp to band or document intentional unbounded. |
-| V20-E17 | P3 | `generation/FamilyBondService.ts:62-79` | `mintSibling` clones `avatarConfig` verbatim (identical faces) + `birthYear+gap` unclamped → under-age debutants. |
-| V20-E11 | P3 | `calendar/schedule.ts:816-828` | Legacy `scheduleJuryoWithCrossover` self-selection path (`slice(0, min(oddSlots,5,len))`) lacks the `planDivisionCallups` parity; reachable when `callupIds` not supplied (`extraPoolIds` undefined). |
-| V20-E3 | P3 | `constants/engine/health.ts:96-100`; `health/InjuryService.ts:357` | `AGGRAVATION_CHANCE_BY_SEVERITY` lacks `"none"` key → `?? 0.12` gives severity-none injuries the moderate rate (latent — needs `r.injured` with severity "none"). Add `none: 0`. |
 | V20-E20 | P3 | `simulation/TournamentSimulator.ts:96-101` | Autosim has NPC morning-kyujo but no player-side equivalent — player entrants compete injured while tick-mode resolves `kyujo_decision` (dev tooling, bounded). |
-| V20-UI3 | P3 | `constants/engine/geography.ts:24` | `Yamanashi: "kanto"` contradicts file's own Chūbu definition (Yamanashi is Kōshin'etsu → Chūbu). One-line value fix. |
-| V20-UI4 | P3 | `presenters/projections/heyaUI.ts:116` | `targetStyle: "neutral"` hardcoded literal + `recruitment` DTO block has zero component readers (test-only). Remove or wire. |
-| V20-UI5 | P3 | `state/game/provider/useCommandActions.ts:200`; `state/game/gameContextInstance.ts:67` | `requestDegeiko` context method — composed but zero call sites (DegeikoPanel dispatches sendCommand directly). Wire or remove. |
-| V20-I2 | P3 | `constants/engine/rankDisplay.ts` `.salary` field | Static 2026 schedule still in registry — now a dead/trap field: all UI reads era-aware `salaryBreakdown` (`jsaSekitoriSalary`), so the stale-2027 symptom is gone but the field still lies to any new consumer. Route through era fn or drop. |
-| V20-D1 | P3 | exports: `ALL_COMMITTEES`, `YDC_COMMITTEE` (self-ref only), `RING_DIAMETER_METERS`, `KENSHO_SPLIT.jsaFee`; milestone kinds `"oldest_in_division"`/`"career_bouts"` (union members, no writers) | Dead exports verified still unconsumed (0 external refs). `SENSURAKU_*`/`fifthScore`/`practicePartners` either removed or live — dropped from list. Knip/orphan gate candidates. |
-| V20-J2 | P3 | `.windsurf/audit/` | ORPHAN-CATALOG.md still drifted: 177 ORPH- refs vs 184 baseline-orphans entries (JSON + tracker.csv consistent at 184 — the gated artifact is fine, companion doc stale). |
+| V20-D1 | P3 | residue: `KENSHO_SPLIT.jsaFee` field (`constants/engine/economic.ts:43`) | All listed exports now gone (`ALL_COMMITTEES`, `YDC_COMMITTEE`, `RING_DIAMETER_METERS`, milestone kinds — 0 refs). Sole sliver: `jsaFee` field defined but unconsumed outside the jsaCanon shape test. |
 
 ## §3 Dispositioned — verified RESOLVED this pass (do not re-open)
 
 | Orig | Item | Proof |
 | --- | --- | --- |
+| V20-E8 | committee vote display contradicts outcome | `committee.ts:143-154` votes record support FOR the decided direction (`votesFor = bounded >= 0 ? size - dissent : dissent`) — E8 comment in code |
+| V20-E18 | tomoe-sen both-missing names missing winner | `PlayoffResolver.ts:141-148` falls to `idleId` when east+west absent — E18 comment in code |
+| V20-E12 | empty-heyaId predicate divergent | `schedule.ts:1063-1066` truthiness bar `!!x && !!y && x === y` matches `MatchmakingPhases.ts:207` — E12 comment in code |
+| V20-E10 | `marketability` uncapped | `economics.ts:117,142` — `Math.min(100, ...)` both branches |
+| V20-E17 | `mintSibling` avatar clone + unclamped birthYear | `FamilyBondService.ts:68-94` — birthYear clamped to recruit band; fresh `generateAvatarIdentity` — E17 comments |
+| V20-E11 | legacy juryo crossover lacks parity | `schedule.ts:828-835` — same parity rule as `planDivisionCallups`; E11 comment |
+| V20-E3 | `AGGRAVATION_CHANCE_BY_SEVERITY` missing `"none"` | `health.ts:96-104` — `none: 0` added; E3 comment |
+| V20-UI3 | Yamanashi mislabeled kanto | `geography.ts:32` — `Yamanashi: "chubu"` |
+| V20-UI4 | dead `targetStyle`/`recruitment` DTO | both absent from `heyaUI.ts` (0 refs file-wide) |
+| V20-UI5 | dead `requestDegeiko` context method | absent from `src/state`/`src/contexts`; engine `DegeikoService` + `REQUEST_DEGEIKO` worker command remain live |
+| V20-I2 | dead `.salary` field in rank registry | `rankDisplay.ts:54-57` — field removed; era-aware `jsaSekitoriSalary` noted — I2 comment |
+| V20-J2 | ORPHAN-CATALOG drift | `.windsurf/audit/` → `.devin/audit/`; catalog 208 ORPH refs = baseline-orphans.json 208 = tracker.csv 208 — consistent |
 | V20-E15 | NPC signing age-gate asymmetry | `isCandidateAgeEligible` gates bids at `TalentPoolNPCRecruitment.ts:124,303,458` (labeled "V20-E15") + `resolveCandidateSuitor` at `TalentPoolOffers.ts:114-121` + `offerCandidate:43` |
 | V20-E16 | citizenshipStatus flip | `RosterFactory.ts:377-379` sets `citizenshipStatus="native"` with the nationality flip |
 | V17-D01 | duplicate MH-* headline ids | salted ids: `headlineMintSeq(world.mediaState)` + week + dayIndex + caller salt (`MediaEventService.ts:47`, `MediaPreBashoService.ts:31`) |
