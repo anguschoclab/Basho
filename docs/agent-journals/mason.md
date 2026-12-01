@@ -1,5 +1,11 @@
 # Mason's Journal
 
+## 2026-12-01 - `as const satisfies readonly (keyof T)[]` beats `as unknown as Record` for dynamic field lists
+
+**Finding:** `resolvePolishedAvatar` (polishedCatalog.ts) cast `AvatarIdentity`/`AvatarStage` through `as unknown as Record<string, unknown>` solely to index by the ID_FIELDS/STAGE_FIELDS string tuples — every listed field was already a real key of the interface.
+**Learning:** Declaring the tuples `as const satisfies readonly (keyof AvatarIdentity)[]` lets `identity[f]` typecheck directly AND makes the field list compile-checked against the type — a renamed avatar field now fails typecheck instead of silently mismatching the manifest at runtime. `minorDistance` now takes the concrete types; `entry.identity[f]` stays `unknown` (manifest JSON) and `!==` against typed values still works.
+**Constraint:** When a `Record<string, unknown>` cast exists only for dynamic indexing by a fixed string list, prefer keyof-bounding the list. Remaining `as unknown as` in src: 1 (`window.webkitAudioContext` — legitimate non-standard feature detection, keep).
+
 ## 2026-12-01 - scoutedAttrs Record<string, ScoutedAttr> lied about its keys
 
 **Finding:** `projectOpponentScoutingUIDigest` declared `scoutedAttrs:

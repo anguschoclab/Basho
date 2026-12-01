@@ -68,7 +68,7 @@ const ID_FIELDS = [
   "hairColor",
   "mark",
   "facialHair",
-] as const;
+] as const satisfies readonly (keyof AvatarIdentity)[];
 const STAGE_FIELDS = [
   "role",
   "ageStage",
@@ -83,7 +83,7 @@ const STAGE_FIELDS = [
   "expression",
   "attireOverride",
   "backdropTone",
-] as const;
+] as const satisfies readonly (keyof AvatarStage)[];
 
 const cache = new Map<string, string | null>();
 
@@ -102,7 +102,7 @@ const REQUIRED_STAGE_FIELDS = [
   "expression",
   "attireOverride",
   "fullness",
-] as const;
+] as const satisfies readonly (keyof AvatarStage)[];
 
 /**
  * Count of mismatched non-required fields — tiebreak when several cataloged
@@ -110,12 +110,12 @@ const REQUIRED_STAGE_FIELDS = [
  */
 function minorDistance(
   entry: ManifestEntry,
-  idRec: Record<string, unknown>,
-  stRec: Record<string, unknown>
+  identity: AvatarIdentity,
+  stage: AvatarStage
 ): number {
   let d = 0;
-  for (const f of ID_FIELDS) if (entry.identity[f] !== idRec[f]) d++;
-  for (const f of STAGE_FIELDS) if (entry.stage[f] !== stRec[f]) d++;
+  for (const f of ID_FIELDS) if (entry.identity[f] !== identity[f]) d++;
+  for (const f of STAGE_FIELDS) if (entry.stage[f] !== stage[f]) d++;
   return d;
 }
 
@@ -136,19 +136,17 @@ export function resolvePolishedAvatar(
     if (url) return url;
   }
 
-  const idRec = identity as unknown as Record<string, unknown>;
-  const stRec = stage as unknown as Record<string, unknown>;
   const ck = JSON.stringify([
-    ID_FIELDS.map((f) => idRec[f]),
-    STAGE_FIELDS.map((f) => stRec[f]),
+    ID_FIELDS.map((f) => identity[f]),
+    STAGE_FIELDS.map((f) => stage[f]),
   ]);
   const cached = cache.get(ck);
   if (cached !== undefined) return cached ?? undefined;
 
   let best: { key: string; d: number } | null = null;
   for (const e of ENTRIES) {
-    if (!REQUIRED_STAGE_FIELDS.every((f) => e.stage[f] === stRec[f])) continue;
-    const d = minorDistance(e, idRec, stRec);
+    if (!REQUIRED_STAGE_FIELDS.every((f) => e.stage[f] === stage[f])) continue;
+    const d = minorDistance(e, identity, stage);
     if (d === 0) {
       best = { key: e.key, d: 0 };
       break;
