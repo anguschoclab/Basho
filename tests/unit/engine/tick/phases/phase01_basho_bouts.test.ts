@@ -280,3 +280,20 @@ describe("phase01_basho_bouts", () => {
     expect(stakesLines.length).toBeGreaterThan(0);
   });
 });
+
+describe("V22-47 — matchmakingOverride expires after Day 1 through the tick path", () => {
+  it("clears an unconsumed day-1 favor when the basho advances past day 1", () => {
+    const matches = [makeMatch("b1", 1)];
+    const world = makeWorldForPhase(matches);
+    world.matchmakingOverride = { type: "avoid_rival", requesterId: "test-heya" };
+
+    const result = resolveImpacts(world, [phase01_basho_bouts(world)]);
+
+    expect(result.currentBasho!.day).toBe(2);
+    // The favor is Day-1-scoped and one-shot: anything not consumed by the
+    // day-1 torikumi must expire with day 1, not leak into a later basho.
+    // Inside the phase the clear resolves into advanceBashoDay's working
+    // copy — without the PASSTHROUGH_FIELDS re-export it never lands.
+    expect(result.matchmakingOverride).toBeUndefined();
+  });
+});

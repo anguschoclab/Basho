@@ -145,3 +145,24 @@ describe("advanceBashoDay — morning evaluation on the new day", () => {
     expect(world2.rikishi.get("r-serious")?.isKyujo).toBe(true);
   });
 });
+
+describe("V22-47 — advanceBashoDay expires matchmakingOverride after day 1", () => {
+  it("clears an unconsumed favor on the direct (interactive) path", () => {
+    // bashoSlice ADVANCE_DAY calls advanceBashoDay directly, bypassing the
+    // tick phases entirely — the expiry must live in this shared function.
+    const entrants = Array.from({ length: 10 }, (_, i) =>
+      MockFactory.createRikishi(`r${i}`, { heyaId: `heya-${i % 3}`, division: "makuuchi" })
+    );
+    const world = MockFactory.createWorld({
+      cyclePhase: "active_basho",
+      currentBasho: MockFactory.createBasho({ day: 1, matches: [] }),
+      rikishi: new Map(entrants.map((r) => [r.id, r])),
+    });
+    world.matchmakingOverride = { type: "avoid_rival", requesterId: "heya-0" };
+
+    const world2 = advanceBashoDay(world);
+
+    expect(world2.currentBasho?.day).toBe(2);
+    expect(world2.matchmakingOverride).toBeUndefined();
+  });
+});

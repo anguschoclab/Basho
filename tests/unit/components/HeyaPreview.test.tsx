@@ -66,4 +66,32 @@ describe("HeyaPreview", () => {
     fireEvent.click(btn);
     expect(onConfirm).toHaveBeenCalledWith("h1");
   });
+
+  it("renders the real foundedYear when present (V22-15)", () => {
+    render(
+      <HeyaPreview
+        heya={makeHeya({ foundedYear: 1947 })}
+        onClose={vi.fn()}
+        onConfirm={vi.fn()}
+        sekitoriCount={1}
+        rosterWithAge={[]}
+      />
+    );
+    expect(screen.getByText(/Established 1947/)).toBeDefined();
+  });
+
+  it("hides the Established row entirely when foundedYear is absent (V22-15)", () => {
+    render(
+      <HeyaPreview
+        heya={makeHeya()}
+        onClose={vi.fn()}
+        onConfirm={vi.fn()}
+        sekitoriCount={1}
+        rosterWithAge={[]}
+      />
+    );
+    // Never derive a founding year from the opaque id — "Established HY-3"
+    // is fabricated chrome.
+    expect(screen.queryByText(/Established/i)).toBeNull();
+  });
 });

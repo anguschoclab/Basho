@@ -28,6 +28,58 @@ import { mergeImpacts, applyImpact, resolveImpacts } from "@/engine/core/ImpactR
 import { applyOyakataIntervention } from "@/engine/npc/OyakataIntervention";
 import { announceConditionalSansho } from "@/engine/basho/conditionalSansho";
 
+/**
+ * simulateBoutForToday / advanceBashoDay resolve their sub-impacts into
+ * currentWorld, but this phase only returns a delta impact — any world field
+ * they touched must be re-exported or it is silently dropped. Previously
+ * events survived via input-world mutation (removed by the V5-B11
+ * immutability fix); mediaState/rivalriesState/etc. were already being lost.
+ */
+const PASSTHROUGH_FIELDS = [
+  "events",
+  "boutTactics",
+  "mediaState",
+  "rivalriesState",
+  "transientContext",
+  "playerKnowledge",
+  // Written by resolveBout / applyBoutResult into currentWorld; would be
+  // dropped without re-export (kimarite era stats, official pool updates).
+  // activeRikishiIds: ensureDaySchedule (inside advanceBashoDay) adds
+  // minted maezumo/callup entrants via collections — the rikishi map entry
+  // re-exports through reexportEntityDiffs, but the index Set is a world
+  // field and drops without this passthrough (map-present, index-absent
+  // integrity violation).
+  "activeRikishiIds",
+  "globalKimariteStats",
+  "allTimeKimariteStats",
+  "shimpanPool",
+  "gyojiPool",
+  "bashoNpcPosture",
+  // boutResultApplier appends kinboshi/award entries via arrayAppends — a
+  // new awardLog array on currentWorld that must be re-exported.
+  "awardLog",
+  // Officiating (hansoku/yaocho → reportScandal) appends rulings here —
+  // previously dropped silently along with the heya scandalScore writes.
+  "governanceLog",
+  // resolveMorningOfDay (inside advanceBashoDay) surfaces kyujo_decisions
+  // + pendingCrisis for injured player entrants on the next day's card —
+  // without re-export they'd be silently dropped from the phase delta.
+  "pendingDecisions",
+  "pendingCrisis",
+  // Autonomous decision resolution (morning-of under _autonomousSim) writes
+  // suppression ids + request queues; dropping resolvedDecisionIds caused a
+  // duplicate DECISION_AUTO_RESOLVED per day (V20-E19).
+  "resolvedDecisionIds",
+  "pendingRikishiRequests",
+  "pendingDegeikoInvites",
+  "activeChains",
+  "chainCooldowns",
+  // advanceBashoDay expires the day-1-scoped matchmaking favor into its
+  // working copy — without re-export the clear never lands on the tick
+  // path and the stale override leaks into later pairings (V22-47).
+  "matchmakingOverride",
+] as const;
+
 export function phase01_basho_bouts(world: WorldState): StateImpact {
   const builder = createImpactBuilder("phase01_basho_bouts");
 
@@ -108,51 +160,6 @@ export function phase01_basho_bouts(world: WorldState): StateImpact {
     builder.updateWorldField("currentBasho", currentWorld.currentBasho);
   }
 
-  // simulateBoutForToday / advanceBashoDay resolve their sub-impacts into
-  // currentWorld, but this phase only returns a delta impact — any world field
-  // they touched must be re-exported or it is silently dropped. Previously
-  // events survived via input-world mutation (removed by the V5-B11
-  // immutability fix); mediaState/rivalriesState/etc. were already being lost.
-  const PASSTHROUGH_FIELDS = [
-    "events",
-    "boutTactics",
-    "mediaState",
-    "rivalriesState",
-    "transientContext",
-    "playerKnowledge",
-    // Written by resolveBout / applyBoutResult into currentWorld; would be
-    // dropped without re-export (kimarite era stats, official pool updates).
-    // activeRikishiIds: ensureDaySchedule (inside advanceBashoDay) adds
-    // minted maezumo/callup entrants via collections — the rikishi map entry
-    // re-exports through reexportEntityDiffs, but the index Set is a world
-    // field and drops without this passthrough (map-present, index-absent
-    // integrity violation).
-    "activeRikishiIds",
-    "globalKimariteStats",
-    "allTimeKimariteStats",
-    "shimpanPool",
-    "gyojiPool",
-    "bashoNpcPosture",
-    // boutResultApplier appends kinboshi/award entries via arrayAppends — a
-    // new awardLog array on currentWorld that must be re-exported.
-    "awardLog",
-    // Officiating (hansoku/yaocho → reportScandal) appends rulings here —
-    // previously dropped silently along with the heya scandalScore writes.
-    "governanceLog",
-    // resolveMorningOfDay (inside advanceBashoDay) surfaces kyujo_decisions
-    // + pendingCrisis for injured player entrants on the next day's card —
-    // without re-export they'd be silently dropped from the phase delta.
-    "pendingDecisions",
-    "pendingCrisis",
-    // Autonomous decision resolution (morning-of under _autonomousSim) writes
-    // suppression ids + request queues; dropping resolvedDecisionIds caused a
-    // duplicate DECISION_AUTO_RESOLVED per day (V20-E19).
-    "resolvedDecisionIds",
-    "pendingRikishiRequests",
-    "pendingDegeikoInvites",
-    "activeChains",
-    "chainCooldowns",
-  ] as const;
   for (const field of PASSTHROUGH_FIELDS) {
     if (currentWorld[field] !== world[field]) {
       builder.updateWorldField(field, currentWorld[field]);

@@ -76,4 +76,31 @@ describe("projectExhibitions", () => {
     const result = projectExhibitions(makeWorld(pending), "h1");
     expect(result.hasInvitations).toBe(true);
   });
+
+  // V22-16 — the expiry countdown must be real: expiresAtWeek is an absolute
+  // world-week index, so the projection derives weeks remaining. Expired
+  // invitations are dead letters (world.week > expiresAtWeek lapses the offer,
+  // WorldCircuitService) and must not surface at all.
+  it("computes weeksRemaining as expiresAtWeek - world.week", () => {
+    // makeWorld sets week: 5; makeInvitation defaults expiresAtWeek: 10.
+    const result = projectExhibitions(makeWorld([makeInvitation()]), "h1");
+    expect(result.invitations[0].weeksRemaining).toBe(5);
+  });
+
+  it("keeps an invitation expiring in the current week visible with weeksRemaining 0", () => {
+    const result = projectExhibitions(makeWorld([makeInvitation({ expiresAtWeek: 5 })]), "h1");
+    expect(result.invitations).toHaveLength(1);
+    expect(result.invitations[0].weeksRemaining).toBe(0);
+  });
+
+  it("hides expired invitations as dead letters", () => {
+    const pending = [
+      makeInvitation({ id: "expired", expiresAtWeek: 4 }),
+      makeInvitation({ id: "live", expiresAtWeek: 9 }),
+    ];
+    const result = projectExhibitions(makeWorld(pending), "h1");
+    expect(result.invitations).toHaveLength(1);
+    expect(result.invitations[0].id).toBe("live");
+    expect(result.invitations[0].weeksRemaining).toBe(4);
+  });
 });

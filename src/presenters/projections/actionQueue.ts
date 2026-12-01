@@ -66,15 +66,25 @@ export function buildActionQueue(
     });
   }
 
-  // 3. Pending exhibitions (World Circuit)
-  if (world.pendingExhibitions && world.pendingExhibitions.length > 0) {
-    items.push({
-      kind: "navigate",
-      severity: "info",
-      title: `${world.pendingExhibitions.length} exhibition invitation${world.pendingExhibitions.length > 1 ? "s" : ""} pending`,
-      link: "/world-circuit",
-      icon: "globe",
-    });
+  // 3. Pending exhibitions (World Circuit) — only the player heya's LIVE
+  // invitations. pendingExhibitions is league-global (rival heyas receive
+  // their own) and lapsed entries linger until the yearly sweep; the engine's
+  // dead-letter rule is expiresAtWeek < world.week (WorldCircuitService /
+  // npcAIWorkers). Counting anything else sends the player to a page showing
+  // fewer cards than the queue promised.
+  if (playerHeya && world.pendingExhibitions) {
+    const liveCount = world.pendingExhibitions.filter(
+      (i) => i.heyaId === playerHeya.id && i.expiresAtWeek >= world.week
+    ).length;
+    if (liveCount > 0) {
+      items.push({
+        kind: "navigate",
+        severity: "info",
+        title: `${liveCount} exhibition invitation${liveCount > 1 ? "s" : ""} pending`,
+        link: "/world-circuit",
+        icon: "globe",
+      });
+    }
   }
 
   // 4. Promotion deliberation event — recent only. The event type is durable

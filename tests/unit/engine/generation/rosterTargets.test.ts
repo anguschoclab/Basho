@@ -93,3 +93,46 @@ describe("ROSTER_TARGET_BY_STATURE", () => {
     expect(ROSTER_TARGET_BY_STATURE.new).toBeGreaterThanOrEqual(4);
   });
 });
+
+/**
+ * V22-15 — genesis heyas carry a real foundedYear so the wizard dossier's
+ * "Established" mark is generated world data, not id-slice chrome. The draw
+ * must NOT consume the rng stream (pure function of name/band) or every
+ * downstream worldgen draw shifts and determinism pins break.
+ */
+describe("genesis foundedYear backfill (V22-15)", () => {
+  const { heyaMap } = createStables(rngFromSeed("founded-year", "worldgen", "world"));
+
+  it("stamps a numeric foundedYear on every genesis stable", () => {
+    for (const heya of heyaMap.values()) {
+      expect(typeof heya.foundedYear).toBe("number");
+      expect(Number.isInteger(heya.foundedYear)).toBe(true);
+      expect(heya.foundedYear!).toBeLessThanOrEqual(2026);
+      expect(heya.foundedYear!).toBeGreaterThan(1800);
+    }
+  });
+
+  it("orders founding earlier for more prestigious bands on average", () => {
+    const meanByBand = new Map<string, number[]>();
+    for (const heya of heyaMap.values()) {
+      const list = meanByBand.get(heya.statureBand) ?? [];
+      list.push(heya.foundedYear!);
+      meanByBand.set(heya.statureBand, list);
+    }
+    const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
+    const legendary = mean(meanByBand.get("legendary") ?? [2026]);
+    const established = mean(meanByBand.get("established") ?? [2026]);
+    const fragile = mean(meanByBand.get("fragile") ?? [2026]);
+    expect(legendary).toBeLessThan(established);
+    expect(established).toBeLessThan(fragile);
+  });
+
+  it("is seed-independent — same stable founds in the same year regardless of rng stream", () => {
+    // Heya ids are rng-drawn, so the cross-seed comparison keys by name.
+    const again = createStables(rngFromSeed("another-seed", "worldgen", "world"));
+    const byName = new Map([...again.heyaMap.values()].map((h) => [h.name, h]));
+    for (const heya of heyaMap.values()) {
+      expect(byName.get(heya.name)?.foundedYear).toBe(heya.foundedYear);
+    }
+  });
+});

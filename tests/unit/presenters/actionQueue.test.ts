@@ -101,13 +101,62 @@ describe("buildActionQueue", () => {
         { id: "e2", heyaId: "h1", region: "East_Asia", prestige: 3, expiresAtWeek: 10 },
       ],
     });
-    const queue = buildActionQueue(world, null, makeTraining(), makeFinance());
+    const playerHeya = { id: "h1" } as Heya;
+    const queue = buildActionQueue(world, playerHeya, makeTraining(), makeFinance());
     expect(queue).toHaveLength(1);
     expect(queue[0]).toMatchObject({
       severity: "info",
       title: "2 exhibition invitations pending",
       link: "/world-circuit",
     });
+  });
+
+  // V22-03 — pendingExhibitions is league-global (NPC heyas receive their own
+  // invitations) and expired entries linger as dead letters until the yearly
+  // sweep. The dashboard queue must count only the player heya's live
+  // invitations — a count of rivals' or lapsed offers sends the player to a
+  // World Circuit page showing fewer cards than the queue promised.
+  it("counts only the player heya's live invitations (V22-03)", () => {
+    const world = makeWorld({
+      week: 5,
+      pendingExhibitions: [
+        { id: "live", heyaId: "h1", region: "Mongolia", prestige: 5, expiresAtWeek: 10 },
+        { id: "expired", heyaId: "h1", region: "Europe", prestige: 5, expiresAtWeek: 4 },
+        { id: "rival", heyaId: "h2", region: "East_Asia", prestige: 5, expiresAtWeek: 10 },
+      ],
+    });
+    const playerHeya = { id: "h1" } as Heya;
+    const queue = buildActionQueue(world, playerHeya, makeTraining(), makeFinance());
+    expect(queue).toHaveLength(1);
+    expect(queue[0]).toMatchObject({
+      title: "1 exhibition invitation pending",
+      link: "/world-circuit",
+    });
+  });
+
+  it("keeps an invitation expiring in the current week countable (V22-03 boundary)", () => {
+    const world = makeWorld({
+      week: 5,
+      pendingExhibitions: [
+        { id: "boundary", heyaId: "h1", region: "Mongolia", prestige: 5, expiresAtWeek: 5 },
+      ],
+    });
+    const playerHeya = { id: "h1" } as Heya;
+    const queue = buildActionQueue(world, playerHeya, makeTraining(), makeFinance());
+    expect(queue.some((i) => i.kind === "navigate" && i.link === "/world-circuit")).toBe(true);
+  });
+
+  it("emits no exhibition item when only rivals or expired invitations exist (V22-03)", () => {
+    const world = makeWorld({
+      week: 5,
+      pendingExhibitions: [
+        { id: "expired", heyaId: "h1", region: "Europe", prestige: 5, expiresAtWeek: 4 },
+        { id: "rival", heyaId: "h2", region: "East_Asia", prestige: 5, expiresAtWeek: 10 },
+      ],
+    });
+    const playerHeya = { id: "h1" } as Heya;
+    const queue = buildActionQueue(world, playerHeya, makeTraining(), makeFinance());
+    expect(queue.some((i) => i.kind === "navigate" && i.link === "/world-circuit")).toBe(false);
   });
 
   it("emits info for promotion deliberation event", () => {
@@ -173,7 +222,8 @@ describe("buildActionQueue", () => {
     });
     const training = makeTraining({ injuryRiskHighCount: 3 });
     const finance = makeFinance({ runwayBand: "critical", runwayMonths: 1 });
-    const queue = buildActionQueue(world, null, training, finance);
+    const playerHeya = { id: "h1" } as Heya;
+    const queue = buildActionQueue(world, playerHeya, training, finance);
 
     expect(queue).toHaveLength(4);
     expect(queue[0].severity).toBe("critical");

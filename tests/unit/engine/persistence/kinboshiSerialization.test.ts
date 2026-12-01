@@ -153,3 +153,26 @@ describe("V18-B05 — BashoState.id round-trip", () => {
     expect(restored.currentBasho?.id).toBe("bs-live");
   });
 });
+
+/**
+ * V22-46 — `BashoState.reenteredOnDay` (rikishiId → basho day of a mid-basho
+ * kyujo return) is written by health/physio paths and read by the post-basho
+ * press + bout narrative layers. It must survive a mid-basho save/load or the
+ * sai-shutsujo narrative day silently disappears.
+ */
+describe("V22-46 — reenteredOnDay round-trips through serialization", () => {
+  it("preserves reenteredOnDay on currentBasho", () => {
+    const basho = { ...baseBasho(), reenteredOnDay: { m1: 5, y1: 9 } } as BashoState;
+    const serialized = SerializationService.serializeBashoState(basho);
+    expect(serialized.reenteredOnDay).toEqual({ m1: 5, y1: 9 });
+    const restored = SerializationService.deserializeBashoState(serialized);
+    expect(restored.reenteredOnDay).toEqual({ m1: 5, y1: 9 });
+  });
+
+  it("deserializes safely when reenteredOnDay is absent", () => {
+    const serialized = SerializationService.serializeBashoState(baseBasho());
+    delete (serialized as SerializedBashoState).reenteredOnDay;
+    const restored = SerializationService.deserializeBashoState(serialized);
+    expect(restored.reenteredOnDay ?? {}).toEqual({});
+  });
+});

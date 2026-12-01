@@ -89,6 +89,7 @@ function serializeBashoState(basho: BashoState): SerializedBashoState {
     ...(basho.dohyoCondition ? { dohyoCondition: basho.dohyoCondition } : {}),
     ...(basho.maezumo ? { maezumo: basho.maezumo } : {}),
     ...(basho.postedThroughDay !== undefined ? { postedThroughDay: basho.postedThroughDay } : {}),
+    ...(basho.reenteredOnDay ? { reenteredOnDay: basho.reenteredOnDay } : {}),
   };
 }
 
@@ -115,6 +116,7 @@ function deserializeBashoState(basho: SerializedBashoState): BashoState {
     dohyoCondition: basho.dohyoCondition,
     ...(basho.maezumo ? { maezumo: basho.maezumo } : {}),
     ...(basho.postedThroughDay !== undefined ? { postedThroughDay: basho.postedThroughDay } : {}),
+    ...(basho.reenteredOnDay ? { reenteredOnDay: basho.reenteredOnDay } : {}),
   };
 }
 

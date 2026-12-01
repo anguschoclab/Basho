@@ -214,3 +214,36 @@ describe("V18 — advance_payout cannot mint repeatable funds", () => {
     expect(w2.heyas.get("h1")!.funds).toBe(afterFirst);
   });
 });
+
+/**
+ * V22-47 hardening — matchmaking_avoid is Day-1-scoped: once a basho is
+ * active its day-1 torikumi is already posted, so a purchase can never apply
+ * and strict expiry kills it at the next day advance. Buying it mid-basho is
+ * a guaranteed 15-capital waste for player and NPC alike — the favor must be
+ * refused outright, mirroring the insufficient-capital no-op convention.
+ */
+describe("V22-47 — matchmaking_avoid refused during active_basho", () => {
+  it("spends no capital and writes no override when the basho is active", () => {
+    const world = makeWorld("h1");
+    world.heyas.get("h1")!.politicalCapital = 100;
+    world.cyclePhase = "active_basho";
+
+    const impact = PoliticalFavorsService.requestFavor(world, "h1", "matchmaking_avoid");
+    const updated = resolveImpacts(world, [impact]);
+
+    expect(updated.heyas.get("h1")!.politicalCapital).toBe(100);
+    expect(updated.matchmakingOverride).toBeUndefined();
+  });
+
+  it("still sells the favor outside active_basho (pre-basho purchase is the intended use)", () => {
+    const world = makeWorld("h1");
+    world.heyas.get("h1")!.politicalCapital = 100;
+    world.cyclePhase = "pre_basho";
+
+    const impact = PoliticalFavorsService.requestFavor(world, "h1", "matchmaking_avoid");
+    const updated = resolveImpacts(world, [impact]);
+
+    expect(updated.heyas.get("h1")!.politicalCapital).toBe(85);
+    expect(updated.matchmakingOverride).toEqual({ type: "avoid_rival", requesterId: "h1" });
+  });
+});

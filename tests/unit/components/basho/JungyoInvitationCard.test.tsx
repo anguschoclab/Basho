@@ -10,6 +10,9 @@ function makeInvitation(overrides: Partial<ExhibitionInvitationDTO> = {}): Exhib
     region: "Mongolia",
     prestige: 70,
     expiresAtWeek: 4,
+    // weeksRemaining deliberately differs from expiresAtWeek so a test can
+    // tell which field the card actually renders (V22-16).
+    weeksRemaining: 2,
     prestigeLabel: "Notable",
     ...overrides,
   };
@@ -66,5 +69,41 @@ describe("JungyoInvitationCard", () => {
       />
     );
     expect(screen.getByText("Sekiwake")).toBeDefined();
+  });
+
+  // V22-16 — expiresAtWeek is an absolute world-week index, never a countdown.
+  // The card must render the projected weeksRemaining, not the raw index.
+  it("renders a true countdown in weeks (V22-16)", () => {
+    render(
+      <JungyoInvitationCard
+        invitation={makeInvitation({ weeksRemaining: 5, expiresAtWeek: 48 })}
+        onAccept={vi.fn()}
+        onDecline={vi.fn()}
+      />
+    );
+    expect(screen.getByText("Expires in 5 weeks")).toBeDefined();
+    expect(screen.queryByText(/48/)).toBeNull();
+  });
+
+  it("uses the singular for one week remaining", () => {
+    render(
+      <JungyoInvitationCard
+        invitation={makeInvitation({ weeksRemaining: 1 })}
+        onAccept={vi.fn()}
+        onDecline={vi.fn()}
+      />
+    );
+    expect(screen.getByText("Expires in 1 week")).toBeDefined();
+  });
+
+  it("says 'Expires this week' when the expiry week is the current week", () => {
+    render(
+      <JungyoInvitationCard
+        invitation={makeInvitation({ weeksRemaining: 0 })}
+        onAccept={vi.fn()}
+        onDecline={vi.fn()}
+      />
+    );
+    expect(screen.getByText("Expires this week")).toBeDefined();
   });
 });

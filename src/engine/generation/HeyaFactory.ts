@@ -39,6 +39,41 @@ import {
   ROSTER_TARGET_BY_STATURE,
 } from "@/constants/engine/generation";
 
+/**
+ * Plausible founding-year ranges by stature band. Non-overlapping so band
+ * seniority ordering is structural, not statistical. The genesis stables
+ * predate the 2026 start; mid-game foundings stamp the real world.year
+ * instead (foundStable / retiree conversion paths).
+ */
+const FOUNDING_YEAR_RANGE_BY_STATURE: Record<NonNullable<Heya["statureBand"]>, [number, number]> = {
+  legendary: [1810, 1900],
+  powerful: [1901, 1935],
+  established: [1936, 1965],
+  rebuilding: [1966, 1985],
+  fragile: [1986, 2005],
+  new: [2006, 2024],
+};
+
+/** Pure name hash — must NOT touch the rng stream or worldgen determinism shifts. */
+function stableNameHash(name: string): number {
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+  return h;
+}
+
+/**
+ * Deterministic founding year for a genesis stable — a pure function of the
+ * stable's name and stature band, so every seed founds the same stable in
+ * the same year and no rng draw is consumed.
+ */
+export function foundingYearForGenesisStable(
+  name: string,
+  band: NonNullable<Heya["statureBand"]>
+): number {
+  const [lo, hi] = FOUNDING_YEAR_RANGE_BY_STATURE[band];
+  return lo + (stableNameHash(name) % (hi - lo + 1));
+}
+
 export function createHeyaWithOyakata(args: {
   id: string;
   name: string;
@@ -102,6 +137,7 @@ export function createHeyaWithOyakata(args: {
     // Real per-stable roster size (JSA 2026) — a founded stable falls back
     // to its stature band's target.
     rosterTarget: HEYA_ROSTER_TARGETS[name] ?? ROSTER_TARGET_BY_STATURE[statureBand],
+    foundedYear: foundingYearForGenesisStable(name, statureBand),
     prestigeBand: tier < HEYA_ELITE_TIER_THRESHOLD ? "elite" : "respected",
     facilitiesBand: "adequate",
     koenkaiBand: "moderate",
@@ -167,6 +203,7 @@ export function foundStable(
   heya.oyakataId = oyakataId;
   heya.funds = FOUNDING_SEED_FUNDS;
   heya.statureBand = "new";
+  heya.foundedYear = world.year;
   heya.prestigeBand = "modest";
   heya.rikishiIds = [];
   // JSA branch model: a new stable is a dokuritsu branch of the founder's

@@ -156,7 +156,7 @@ export function PastBashosTab({ world }: { world: WorldState }) {
                 </div>
                 <Trophy className="h-6 w-6 text-gold" />
               </div>
-              <CardContent className="p-4 grid md:grid-cols-3 gap-4">
+              <CardContent className="p-4 grid md:grid-cols-2 gap-4">
                 <div className="space-y-1">
                   <p className="text-xs uppercase text-muted-foreground font-semibold">
                     Yūshō Winner
@@ -167,12 +167,6 @@ export function PastBashosTab({ world }: { world: WorldState }) {
                     )}
                     {yushoRikishi?.shikona ?? basho.yusho ?? "Reserved"}
                   </p>
-                </div>
-                <div className="space-y-1">
-                  <p className="text-xs uppercase text-muted-foreground font-semibold">
-                    Attendance
-                  </p>
-                  <p className="font-mono text-lg">Full House</p>
                 </div>
                 <div className="text-right">
                   <Link to="/basho" className="text-primary hover:underline text-sm font-semibold">

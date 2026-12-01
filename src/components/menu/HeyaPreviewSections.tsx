@@ -51,9 +51,11 @@ export function PreviewHero({ heya, config }: { heya: Heya; config: StatureConfi
           <div className="h-12 w-12 bg-foreground/10 rounded-full flex items-center justify-center border border-foreground/20">
             <Building className="h-6 w-6" />
           </div>
-          <div className="mt-2 text-[10px] uppercase font-bold tracking-widest opacity-60">
-            Established {heya.id.slice(0, 4)}
-          </div>
+          {heya.foundedYear != null && (
+            <div className="mt-2 text-[10px] uppercase font-bold tracking-widest opacity-60">
+              Established {heya.foundedYear}
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -102,7 +102,10 @@ function InvitationRow({
           )}
         </div>
         <span className="text-xs text-muted-foreground">
-          Prestige {invitation.prestige}/100 · Expires week {invitation.expiresAtWeek}
+          Prestige {invitation.prestige}/100 ·{" "}
+          {invitation.weeksRemaining === 0
+            ? "Expires this week"
+            : `Expires in ${invitation.weeksRemaining} week${invitation.weeksRemaining === 1 ? "" : "s"}`}
         </span>
       </div>
       <div className="flex items-center gap-2">

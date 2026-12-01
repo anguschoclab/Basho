@@ -93,14 +93,22 @@ export function advanceBashoDay(world: WorldState): WorldState {
   const preservedTactics = Object.fromEntries(
     Object.entries(currentWorld.boutTactics ?? {}).filter(([id]) => futureBoutIds.has(id))
   );
-  const dayUpdateImpact = createImpactBuilder("advanceBashoDay")
+  const dayUpdateBuilder = createImpactBuilder("advanceBashoDay")
     .updateWorldField("currentBasho", {
       ...basho,
       day: nextDay,
       currentDay: nextDay,
     })
-    .updateWorldField("boutTactics", preservedTactics)
-    .build();
+    .updateWorldField("boutTactics", preservedTactics);
+  // The matchmaking favor is scoped to the day-1 torikumi: anything not
+  // consumed when day 1's card was built expires as day 1 ends. Cleared here
+  // — before the day-2 schedule is generated below — so an unconsumed favor
+  // (all-kyujo/maezumo requester, or a late purchase) never leaks into a
+  // later day's pairings or the next basho (V22-47).
+  if (currentWorld.matchmakingOverride) {
+    dayUpdateBuilder.updateWorldField("matchmakingOverride", undefined);
+  }
+  const dayUpdateImpact = dayUpdateBuilder.build();
   currentWorld = resolveImpacts(currentWorld, [dayUpdateImpact]);
 
   if (nextDay <= 15) {

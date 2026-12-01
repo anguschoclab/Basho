@@ -69,6 +69,15 @@ export const PoliticalFavorsService = {
       return builder.build();
     }
 
+    // matchmaking_avoid is scoped to the day-1 torikumi: once the basho is
+    // active that card is already posted and strict expiry (V22-47) kills the
+    // favor at the next day advance, so a mid-basho purchase is a guaranteed
+    // waste of political capital for player and NPC alike. Refuse it outright,
+    // mirroring the insufficient-capital no-op convention.
+    if (favorId === "matchmaking_avoid" && world.cyclePhase === "active_basho") {
+      return builder.build();
+    }
+
     // Spend political capital
     builder.updateHeya(heyaId, {
       politicalCapital: currentCapital - favor.cost,

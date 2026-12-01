@@ -48,7 +48,9 @@ export function JungyoInvitationCard({
         )}
 
         <div className="text-xs text-muted-foreground">
-          Expires in {invitation.expiresAtWeek} weeks
+          {invitation.weeksRemaining === 0
+            ? "Expires this week"
+            : `Expires in ${invitation.weeksRemaining} week${invitation.weeksRemaining === 1 ? "" : "s"}`}
         </div>
 
         <div className="flex gap-2 pt-2 border-t border-border/30">

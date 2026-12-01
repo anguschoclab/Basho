@@ -84,6 +84,10 @@ export interface SerializedBashoState {
   maezumo?: BashoState["maezumo"];
   /** §3 rolling torikumi — highest day whose schedule has been posted. */
   postedThroughDay?: number;
+  /** Mid-basho kyujo return day per rikishi (rikishiId → basho day). Read by
+   *  the post-basho press / sai-shutsujo narrative — dropping it on save
+   *  silently erases the comeback storyline (V22-46). */
+  reenteredOnDay?: Record<Id, number>;
 }
 
 /** Defines the structure for serialized world state. */
@@ -243,7 +247,15 @@ export const NON_PERSISTED_WORLD_FIELDS: Record<string, string> = {
  * and bump CURRENT_SAVE_VERSION. Prior versions are rejected by
  * MigrationService — there is no migration path (v19: zero back-compat).
  */
-export type SaveVersion = "1.0.0" | "1.1.0" | "1.2.0" | "1.3.0" | "1.4.0" | "1.5.0" | "1.6.0";
+export type SaveVersion =
+  | "1.0.0"
+  | "1.1.0"
+  | "1.2.0"
+  | "1.3.0"
+  | "1.4.0"
+  | "1.5.0"
+  | "1.6.0"
+  | "1.7.0";
 
 /** All recognized save versions (oldest first). Used by SaveSlotService and MigrationService. */
 export const KNOWN_SAVE_VERSIONS: readonly SaveVersion[] = [
@@ -254,10 +266,11 @@ export const KNOWN_SAVE_VERSIONS: readonly SaveVersion[] = [
   "1.4.0",
   "1.5.0",
   "1.6.0",
+  "1.7.0",
 ] as const;
 
 /** The version new saves are written with. */
-export const CURRENT_SAVE_VERSION: SaveVersion = "1.6.0";
+export const CURRENT_SAVE_VERSION: SaveVersion = "1.7.0";
 
 /** Defines the structure for save game. */
 export interface SaveGame {
