@@ -72,10 +72,13 @@ export interface AutoSimResult {
  * Main Auto-Sim Coordination Service.
  * Runs the simulation for a specified duration or until a stop condition is met.
  *
- * @param world - The starting world state
+ * @param world - The starting world state. NOT mutated: the sim runs on an
+ *   internal copy, so callers must read the outcome from `result.finalWorld`
+ *   rather than expecting this argument to reflect post-sim state.
  * @param config - Configuration for the auto-simulation
  * @param opts - Optional hooks and extra options
- * @returns The final result of the auto-simulation including metrics and chronicles
+ * @returns The final result of the auto-simulation including metrics and
+ *   chronicles; `result.finalWorld` is the post-simulation world.
  */
 export function runAutoSim(
   world: WorldState,

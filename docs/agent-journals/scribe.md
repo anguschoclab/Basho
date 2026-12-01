@@ -1,5 +1,11 @@
 # Scribe's Journal
 
+## 2026-12-01 - [AutoSimService] runAutoSim silent non-mutation contract
+
+**Gap:** `runAutoSim(world, config)` JSDoc said only "The starting world state" — nothing told callers the argument is not mutated. Two separate journal entries record callers falling into this trap (reading the input world post-sim and seeing stale state).
+**Truth:** The sim runs on an internal shallow copy (`{...world, _autonomousSim: true}`) and every subsequent mutation flows through `resolveImpacts`-built new objects. The post-sim world only exists as `result.finalWorld`.
+**Watch:** Other service entry-points that clone-then-sim internally — any function returning `finalWorld`/`result.world` instead of mutating its argument needs that contract in the docblock, not just in journals.
+
 ## 2026-11-18 - Phantom tick-phase numbers propagate across agent-facing docs
 
 **Gap:** `.claude/CLAUDE.md`, `.claude/skills/train-rikishi/SKILL.md`, and `.claude/skills/manage-stable/SKILL.md` all described a monolithic numeric tick order with `phase01_economy`, `phase03_progression`, `phase04_welfare`, and `phase05_monthly_*` — none of which exist in `src/engine/tick/phases/` (no `phase03_*`/`phase04_*` files at all). train-rikishi also had the order backwards (training/health before `phase02_context`).
@@ -58,7 +64,11 @@
 **Truth:** The logic was migrated to a Strict Pipeline Architecture that delegates to `bashoPipeline` and `offSeasonPipeline`.
 **Watch:** Other files in `src/engine/tick` that may still have legacy monolithic comments in their top-level summaries instead of mentioning the pipeline runner.
 
-## 2026-07-19 - [ImpactResolver] Mutable Accumulator JSDoc Trap\n\n**Gap:** The JSDoc for `resolveImpacts` claimed it "Uses a single mutable accumulator to avoid redundant WorldState copies."\n**Truth:** `resolveImpacts` uses `_applyImpact` which sequentially returns shallow copies of `result` and internal maps for each impact applied, making multiple O(N) allocations instead of mutating an accumulator.\n**Watch:** Other parts of the Collector-Resolver pattern or performance-focused comments claiming "no redundant copies" without verifying the internal logic.
+## 2026-07-19 - [ImpactResolver] Mutable Accumulator JSDoc Trap
+
+**Gap:** The JSDoc for `resolveImpacts` claimed it "Uses a single mutable accumulator to avoid redundant WorldState copies."
+**Truth:** `resolveImpacts` uses `_applyImpact` which sequentially returns shallow copies of `result` and internal maps for each impact applied, making multiple O(N) allocations instead of mutating an accumulator.
+**Watch:** Other parts of the Collector-Resolver pattern or performance-focused comments claiming "no redundant copies" without verifying the internal logic.
 
 ## 2026-07-19 - [ImpactResolver] Mutable Accumulator JSDoc Trap
 
