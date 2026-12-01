@@ -11,6 +11,7 @@ import type { StateImpact } from "@/engine/core/StateImpact";
 import { info } from "@/engine/utils/Logger";
 import { assertNever } from "@/engine/utils/types";
 import { initializeBasho } from "@/engine/generation/WorldFactory";
+import { ensureRollingTorikumi } from "@/engine/calendar/schedule";
 import { pendingTsukedashiDebutants } from "@/engine/basho/maezumoPrelims";
 import { resetBashoMediaTracking } from "@/engine/media/MediaService";
 import { publishBanzukeUpdate } from "@/engine/banzuke/BanzukePublisher";
@@ -154,6 +155,14 @@ function checkPhaseTransition(
         const nextPhase: CyclePhase = "active_basho";
         builder.updateWorldField("cyclePhase", nextPhase);
         builder.updateWorldField("currentBasho", basho);
+
+        // §3 JSA rolling torikumi — the tick path must post Days 1+2 here
+        // exactly like the interactive buildStartBashoImpact does:
+        // initializeBasho returns matches:[] and the rolling scheduler's
+        // loop starts at currentDay, so once advanceBashoDay bumps to day 2
+        // a missed day 1 can never be backfilled — every tick-driven basho
+        // silently fought 14 makuuchi bout-days instead of 15 (V22-43).
+        builder.merge(ensureRollingTorikumi({ ...world, currentBasho: basho }));
 
         // Tsukedashi debutants join the new basho's card — the debut gate
         // lifts at basho start; the publish path prints their TD slot.
