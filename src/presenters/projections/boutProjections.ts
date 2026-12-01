@@ -27,6 +27,7 @@ import {
 import { perceivedCA, perceivedPA } from "@/engine/recruitment/perceivedAbility";
 import { abilityToStars, paPotentialBand } from "@/engine/development/caPa";
 import type { AvatarRenderData } from "@/engine/types/avatar";
+import type { ConfidenceLevel } from "@/constants/engine/recruitment";
 import {
   resolveAvatar,
   rikishiStageInput,
@@ -168,9 +169,13 @@ export function projectRecruitmentUIDigest(
  */
 export interface ScoutedAttr {
   value: string;
-  confidence: string;
+  confidence: ConfidenceLevel;
   narrative: string;
 }
+/** Attribute keys rendered as narrative chips on opponent scouting cards.
+ *  (getScoutedAttributes may also carry a nested `potential` block — the
+ *  cards never read it, so the projection only contracts the six flat keys.) */
+type ScoutedAttrKey = "power" | "speed" | "balance" | "technique" | "aggression" | "experience";
 export function projectOpponentScoutingUIDigest(
   world: WorldState,
   playerHeyaId: string | null,
@@ -182,7 +187,7 @@ export function projectOpponentScoutingUIDigest(
       scoutInfo: { label: string; color: string; narrative: string };
       scoutedProgress: number;
       scoutingInvestment: string;
-      scoutedAttrs: Record<string, ScoutedAttr>;
+      scoutedAttrs: Record<ScoutedAttrKey, ScoutedAttr>;
       heyaName: string;
       /** Perceived 0–200 ratings through the player's fog lens. */
       perceivedCa: number;
@@ -198,7 +203,7 @@ export function projectOpponentScoutingUIDigest(
 
     const scouted = getOrCreateScouted(world, r.id);
     const scoutLevel = getScoutingLevel(world, r.id);
-    const attrs = getScoutedAttributes(scouted, seed) as unknown as Record<string, ScoutedAttr>;
+    const attrs = getScoutedAttributes(scouted, seed);
     const heya = world.heyas.get(r.heyaId);
     const ca = playerHeyaId ? perceivedCA(world, playerHeyaId, r) : 100;
 
