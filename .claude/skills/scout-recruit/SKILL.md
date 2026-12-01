@@ -7,7 +7,7 @@ description: Work on scouting, recruitment, and the talent pipeline — fog of w
 
 ## Fog of war — the invariant that gates everything
 
-Candidates carry hidden truth (`talentSeed`, `potentialStats`, `potential.*` — the PA block) and a **perceived channel** (`perceivedTalentSeed`, `perceivedCA`, `perceivedPA`) keyed to the observing heya. Agent decisions AND player UI must read only the perceived channel — `tests/unit/audit/npcFog.audit.test.ts` statically audits `engine/npc`, `presenters`, `components` for `.talentSeed`/`potential` access. Allowed exceptions: current `stats.*` (observable reality) and world-physics internals (training ceilings, weight targets) outside the audited dirs. See the `ai-agent` skill's parity section.
+Candidates carry hidden truth (`talentSeed`, `potentialStats`, `potential.*` — the PA block) and a **perceived channel** (`perceivedTalentSeed`, `perceivedCA`, `perceivedPA`) keyed to the observing heya. Agent decisions AND player UI must read only the perceived channel — `tests/unit/audit/npcFog.audit.test.ts` statically audits `engine/npc`, `presenters`, `components` for `.talentSeed`/`potential` access. Allowed exceptions: current `stats.*` (observable reality) and world-physics internals (training ceilings, weight targets) outside the audited dirs. See the `ai-agent` skill's parity section; for the full-repo sweep see the `player-npc-parity` skill.
 
 CA/PA is an FM-style 0–200 layer: `src/engine/recruitment/perceivedAbility.ts` (CA/PA perception math) + `perceivedTalent.ts`; value-level helpers live alongside. Fog-symmetric scouting projections feed the UI (progression chart, potential panel, retired verdict surfaces).
 

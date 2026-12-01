@@ -220,6 +220,8 @@ Invoke the matching skill before starting work — they carry repo-specific trap
 | `ui-honesty-audit` | Auditing UI for fake/hardcoded values and legibility problems |
 | `safe-codemod` | Sweeping mechanical edits across many files |
 | `perf-audit` | Engine/UI performance measurement and the perf-gate baseline |
+| `player-npc-parity` | Full-repo player↔NPC parity sweep — NPC reach for player levers, player visibility for NPC capabilities, fog symmetry |
+| `system-surfacing` | Full-repo wired → surfaced → usable sweep — dead services, write-only state, unrouted UI, dead commands |
 | `more-better` | High-throughput feature work — route mechanical steps through command skills, protect craft loops |
 
 ## Agents (.claude/agents/)

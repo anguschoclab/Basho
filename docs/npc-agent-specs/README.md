@@ -19,6 +19,8 @@ Task/subagent namespace only holds agents that work on the codebase.
 | `RecruitmentAgent.md` | `src/engine/npc/agents/RecruitmentAgent.ts` |
 | `RivalryAgent.md` | `src/engine/npc/agents/RivalryAgent.ts` |
 
-See `docs/AGENT_ARCHITECTURE_PLAN.md` for the parent architecture and the
+See `docs/AGENT_ARCHITECTURE_PLAN.md` for the parent architecture, the
 `ai-agent` skill (`.claude/skills/ai-agent/SKILL.md`) for the test groups and
-the player↔NPC parity invariant.
+the player↔NPC parity invariant, and the `player-npc-parity` skill
+(`.claude/skills/player-npc-parity/SKILL.md`) for the full-repo parity sweep
+methodology.

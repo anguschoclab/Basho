@@ -62,7 +62,7 @@ bun run test -- advisorService player-advisor-integration
 
 ## AI-Parity
 
-The player and NPC heyas must run through the same systems — NPCs are rivals operating under the same rules, not a separate cheat layer. This is enforced by dedicated tests:
+The player and NPC heyas must run through the same systems — NPCs are rivals operating under the same rules, not a separate cheat layer. This is enforced by dedicated tests. For the full-repo sweep methodology — mapping every `EngineCommand` to an NPC reach path and every NPC capability to a player surface — see the `player-npc-parity` skill:
 
 - **Shared perception** — `AdvisorService` (`src/engine/npc/advisor/AdvisorService.ts`) builds player recommendations through the same `buildPerceptionSnapshot` / `buildLeaguePerception` / `buildMetaPerception` builders the NPC weekly loop uses. `player-advisor-integration.test.ts` proves recommendations derive from world state only.
 - **Fog-of-war symmetry** — `tests/unit/audit/npcFog.audit.test.ts` statically audits `engine/npc`, `presenters`, and `components`: hidden talent truth (`talentSeed`, `potentialStats`, `potential.*`) may never reach an agent decision or a player surface. Both read through the identical `perceived*` channel.

@@ -1,5 +1,7 @@
 # BardEngine Warning Census — 1.3 GB popflow-console.log synthesis
 
+> **Status:** Point-in-time census of a 2026-11-06 log artifact. Counts may be superseded by later engine changes — re-verify against a fresh run before acting on them.
+
 ## Provenance
 
 `scripts/sim/popflow-console.log` — console output of the 15-year
