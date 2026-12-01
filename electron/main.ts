@@ -17,7 +17,26 @@ import { is } from "@electron-toolkit/utils";
 import { promises as fs } from "fs";
 import { validatePath as validatePathImpl } from "../src/lib/validatePath";
 import { isValidStorageKey } from "../src/lib/storageKeyValidation";
+import { MAX_SAVE_BYTES } from "../src/engine/persistence/collectionCodec";
 import { logger } from "./logger";
+
+/**
+ * Upper bound on values the renderer may persist over IPC. Saves are the
+ * largest legitimate payload and are already capped at MAX_SAVE_BYTES on the
+ * parse side; capping the write side too stops a corrupted renderer context
+ * from streaming unbounded data through storage:set/fs:writeFile into
+ * electron-store or the archives dir (CWE-400). Non-strings are measured by
+ * their serialized size — the same representation electron-store writes.
+ */
+function isPayloadWithinLimit(value: unknown): boolean {
+  if (typeof value === "string") return value.length <= MAX_SAVE_BYTES;
+  try {
+    const serialized = JSON.stringify(value);
+    return serialized === undefined || serialized.length <= MAX_SAVE_BYTES;
+  } catch {
+    return false;
+  }
+}
 
 // Initialize electron-store for configuration persistence
 // Using dynamic import to handle ESM/CommonJS compatibility
@@ -333,6 +352,7 @@ ipcMain.handle("storage:get", (event, key: string) => {
 
 ipcMain.handle("storage:set", (event, key: string, value: unknown) => {
   if (!isValidStorageKey(key)) throw new TypeError("Invalid storage key");
+  if (!isPayloadWithinLimit(value)) throw new TypeError("Storage payload exceeds maximum size");
   store.set(key, value);
   return true;
 });
@@ -452,6 +472,10 @@ function validatePath(filePath: string): boolean {
 ipcMain.handle("fs:writeFile", async (event, filePath: string, content: string) => {
   if (typeof filePath !== "string" || typeof content !== "string") {
     logger.error("Path and content must be strings");
+    return false;
+  }
+  if (content.length > MAX_SAVE_BYTES) {
+    logger.error("Write payload exceeds maximum size:", filePath);
     return false;
   }
   if (!validatePath(filePath)) {

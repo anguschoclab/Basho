@@ -7,7 +7,7 @@
  * the security handler logic by extracting and invoking the callbacks
  * registered on the mock app/webContents objects.
  */
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, beforeAll } from "vitest";
 
 const mockContents = {
   on: vi.fn(),
@@ -25,6 +25,15 @@ const mockApp = {
 };
 
 const onHeadersReceived = vi.fn();
+// ipcMain.handle registrations happen once during module init, but
+// beforeEach's clearAllMocks wipes mock.calls — capture them through the
+// mock implementation instead, which survives clearing.
+const ipcHandlers = new Map<string, (...args: unknown[]) => unknown>();
+const ipcHandle = vi
+  .fn()
+  .mockImplementation((channel: string, handler: (...args: unknown[]) => unknown) => {
+    ipcHandlers.set(channel, handler);
+  });
 // The file:// protocol handler is registered once during module init, but
 // beforeEach's clearAllMocks wipes mock.calls — capture the handler through
 // the mock implementation instead, which survives clearing.
@@ -72,7 +81,7 @@ vi.mock("electron", () => ({
   net: { fetch: netFetch },
   protocol: { handle: protocolHandle },
   ipcMain: {
-    handle: vi.fn(),
+    handle: ipcHandle,
     on: vi.fn(),
   },
   dialog: {
@@ -116,6 +125,11 @@ vi.mock("@/lib/validatePath", () => ({
 
 vi.mock("@/lib/storageKeyValidation", () => ({
   isValidStorageKey: vi.fn(() => true),
+}));
+
+// Shrink the shared cap so the size-limit tests stay allocation-cheap.
+vi.mock("@/engine/persistence/collectionCodec", () => ({
+  MAX_SAVE_BYTES: 64,
 }));
 
 describe("Electron main security handlers", () => {
@@ -324,5 +338,47 @@ describe("Content-Security-Policy", () => {
     const response = await fileProtocolHandler!({ url: "file:///app/renderer/assets/index.js" });
     expect(response).toBe(assetResponse);
     expect(response.headers.get("Content-Security-Policy")).toBeNull();
+  });
+});
+
+describe("IPC payload size limits", () => {
+  // ipcMain.handle registrations run at module top-level on first import and
+  // are captured into ipcHandlers via the mock implementation above. This
+  // describe must run after Content-Security-Policy: that suite's first test
+  // performs the module's initial import (it mockClears onHeadersReceived
+  // then waits for re-registration), and a second import is a cached no-op.
+  const handlers = ipcHandlers;
+
+  beforeAll(async () => {
+    await import("../../../electron/main");
+    // store is initialized inside the async whenReady→createWindow chain;
+    // storage:keys dereferences it, so poll until it stops throwing.
+    const keysHandler = handlers.get("storage:keys")!;
+    await vi.waitFor(() => expect(() => keysHandler(undefined)).not.toThrow());
+  });
+
+  it("storage:set rejects a string payload over the cap", () => {
+    const set = handlers.get("storage:set")!;
+    expect(set).toBeDefined();
+    // isValidStorageKey is mocked true — a throw here can only be the size gate.
+    expect(() => set(undefined, "basho_save_test", "x".repeat(65))).toThrow(/maximum size/i);
+  });
+
+  it("storage:set accepts a payload under the cap", () => {
+    const set = handlers.get("storage:set")!;
+    expect(set(undefined, "basho_save_test", "x".repeat(64))).toBe(true);
+  });
+
+  it("storage:set rejects an unserializable (circular) value", () => {
+    const set = handlers.get("storage:set")!;
+    const circular: Record<string, unknown> = {};
+    circular.self = circular;
+    expect(() => set(undefined, "basho_save_test", circular)).toThrow(/maximum size/i);
+  });
+
+  it("fs:writeFile rejects over-cap content before touching the filesystem", async () => {
+    const write = handlers.get("fs:writeFile")!;
+    expect(write).toBeDefined();
+    await expect(write(undefined, "/tmp/blocked-write", "x".repeat(65))).resolves.toBe(false);
   });
 });
