@@ -35,6 +35,68 @@ regression through unchallenged).
 | V21-06 | P2 | `state/game/bashoSlice.ts:131-149` ← `hooks/useBashoPageState.ts:73-76,117` + `hooks/useKeyboardShortcuts.ts:104` | **Index-domain mixing on the sim path**: `nextBoutIndex` is an index into `bashoDigest.matches` (all of today's bouts, played+unplayed), but `simulateSingleBout` uses `action.boutIndex` against `todays` (unplayed-only). The `boutId` findIndex rescue fixes the button path, but keyboard **'N'** passes `state.currentBoutIndex` with NO boutId → display-domain index applied to the unplayed list → simulates a bout `playedCount` slots ahead (out-of-order cards) or silently no-ops when the index overruns the unplayed list. Root cause: `currentBoutIndex = action.boutIndex + 1` conflates the two domains — any out-of-order sim (boutId path) corrupts it permanently. Top of the P2s — reachable via normal keyboard play. | store `unplayedIndex + 1` in `currentBoutIndex`, or drop the index arg and always resolve via boutId/first-unplayed |
 | V21-04 | P2 | `worker/commands/economy.ts` (12 handlers), `worker/commands/governance.ts:98-140`, `worker/commands/heya.ts:94-112` | **Missing ownership-gate convention**: siblings gate every heya-scoped command (`cmd.heyaId !== playerHeyaId → return`; "commands can arrive from any caller"). Ungated: `BUY_MYOSEKI`/`LEASE_MYOSEKI` (debit arbitrary `buyerHeyaId`), `HIRE/FIRE_STAFF` + `HIRE_STAFF_CANDIDATE` (mutate rival rosters), `PREPAY_LOAN`/`REQUEST_BAILOUT`, `SPEND_POLITICAL_CAPITAL` (burn a rival's capital), `CHANGE_ICHIMON` (rewrite a rival's clan), `APPLY_PRESS_CONFERENCE` (deltas on any heya + bypasses resolveImpacts via manual world spread for mediaState), `SET_RIKISHI_DIET`/`SET_RIKISHI_EFFORT` (no `rikishiOwnedByPlayer` where neighbors carry it). Defense-in-depth: inert under correct UI input; gates matter under malformed/hostile commands or UI bugs. | add the same early-return gates; route mediaState write through an impact |
 
+## §1a V22 — prioritized fix queue (2026-12-01)
+
+All 47 V22 findings + 2 v20 carryovers, re-prioritized across batches.
+Order = severity, then trigger frequency × blast radius. Severities
+normalized to the v16 convention — re-assessments: **V22-43 P1→P0**
+(universal deterministic sim corruption; every headless run incl. all
+diagnostics ran 14-day bashos), V22-14/15/16 P1→P2 (UI lies per
+convention), V22-34 →P1 (ghost roster = double-ownership corruption),
+V22-46/47 →P3 (narrow/latent). Detail rows in §1b–§1f updated to match.
+
+| # | ID | Sev | Item (see §1b–§1f for mechanism + fix) |
+| --- | --- | --- | --- |
+| 1 | V22-43 | **P0** | Tick-driven basho start never schedules Day 1 — every tournament loses a bout-day |
+| 2 | V22-32 | **P1** | `runElections` fires after EVERY basho (6×/yr vs biennial) — governance stats inflate, sanctioned healed, autosim diverges |
+| 3 | V22-24 | **P1** | San'yaku basho allowance zeroed by patronage write — mergeImpacts shallow-merge collision, deterministic every basho |
+| 4 | V22-44 | **P1** | Jungyo stipend spreads stale `economics` — clobbers the month's salary/allowances for every participant |
+| 5 | V22-33 | **P1** | Ichimon bailout mints money from a heya deleted earlier in the same governance pass |
+| 6 | V22-01 | **P1** | Mid-tick save-load race — LOAD_WORLD silently reverted by in-flight tick's `WORLD_UPDATED` |
+| 7 | V22-02 | **P1** | `sendCommand(LOAD_WORLD)` dropped mid-tick, no retry — worker keeps old world, next tick reverts UI |
+| 8 | V22-34 | **P1** | Second heir loan from one donor resurrects the first heir on the donor's roster (ghost entry / double-ownership) |
+| 9 | V22-25 | P2 | Counter-tactic scales *signed* torque advantage — amplifies opponent when counterer is behind |
+| 10 | V22-37 | P2 | Committee vote tally inverts at discretion cap — every sansho decision records "0–5" |
+| 11 | V22-27 | P2 | `upset` compares `rankNumber` only — phantom/missed upsets on cross-division & cross-tier bouts (~3.9 crossovers/basho) |
+| 12 | V22-35 | P2 | `runElections` reads frozen pre-succession world — dead tenure writes, board seat dangles 2 years |
+| 13 | V22-36 | P2 | Retired sanyo elders keep a permanent caucus vote — electorate inflates monotonically |
+| 14 | V22-26 | P2 | Day-7 kachi-koshi branch dead (decisive day is 13) — mislabels 3-0 leaders, real 3-3 decider gets nothing |
+| 15 | V22-45 | P2 | `advanceDaysFast` skips daily micro-phases on every basho day — "advance 7" diverges from 7×"advance 1" mid-basho |
+| 16 | V22-38 | P2 | `hasQualifiedHeir` lacks chaired-legend exclusion — stable folds when a real borrowed heir existed |
+| 17 | V22-15 | P2 | `Established {heya.id.slice(0,4)}` renders "HY-3" — visible garbage; real `foundedYear` unused |
+| 18 | V22-14 | P2 | Fabricated "Attendance: Full House" on every historical basho card |
+| 19 | V22-16 | P2 | "Expires in N weeks" where N is an absolute week index — never counts down |
+| 20 | V22-04 | P2 | `projectBashoResults` kinboshi always empty at recap (reads cleared `currentBasho`) |
+| 21 | V22-03 | P2 | Dashboard queue counts rival heyas' exhibition invitations |
+| 22 | V22-17 | P2 | Backcast sparkline fabricates 7/9 history points, clamps negatives to 0 |
+| 23 | V22-18 | P2 | Invented day-phase chrome (Morning/Afternoon/EoD cycling across days) |
+| 24 | V22-19 | P2 | `East_Asia` snake_case rendered verbatim on World Circuit hub |
+| 25 | V22-20 | P2 | Sponsor tier labels contradict across screens (T4 "Major" vs "Premier") |
+| 26 | V22-21 | P2 | Hardcoded "begins weeks 10-11" claim vs actual year-boundary init |
+| 27 | V22-22 | P2 | `?? "average"`/`"East"`/`"Japan"` fallbacks fabricate dossier facts in fog-of-war UI |
+| 28 | V22-05 | P3 | `ACCEPT/DECLINE_EXHIBITION` ungated + resolveImpacts bypass (latent — crafted commands only) |
+| 29 | V22-06 | P3 | `HANDLE_MEDIA_EVENT` + id-keyed governance commands resolve rulings addressed to rival heyas |
+| 30 | V22-07 | P3 | `TRIGGER_SUCCESSION` fires for any heya |
+| 31 | V22-12 | P3 | `acceptExhibitionCmd` validates neither `rikishiId` ownership nor `requiresRank` |
+| 32 | V22-30 | P3 | Kensho gated on east-side makuuchi — cross-division payout differs by side assignment |
+| 33 | V22-39 | P3 | `advanceTournament` mutates world-owned `GlobalCupMatch` objects in place |
+| 34 | V22-31 | P3 | Contender posture scans flat cross-division standings |
+| 35 | V22-28 | P3 | Hansoku flips hardcode `upset: true` even for higher-ranked victims |
+| 36 | V22-29 | P3 | Playoff bracket advances the *missing* rikishi |
+| 37 | V22-47 | P3 | `matchmakingOverride` missing from `PASSTHROUGH_FIELDS` — favor leaks to a later basho |
+| 38 | V22-46 | P3 | `BashoState.reenteredOnDay` never serialized — mid-basho load drops kyujo-return narrative day |
+| 39 | V22-13 | P3 | CareControls toast fires on dropped mid-tick commands |
+| 40 | V22-11 | P3 | `SET_TRAINING_STATE` uses `syncWorld` not `syncAndDigest` |
+| 41 | V22-09 | P3 | `setHeyaDietAction` in-place mutation on shared world (zero call sites — delete) |
+| 42 | V22-10 | P3 | `MatchDayViewer` dead props masquerade as live wiring |
+| 43 | V22-08 | P3 | `retireRikishiCmd` no-ops entirely when `playerHeyaId` undefined |
+| 44 | V22-23 | P3 | Numbers set in `font-display` not mono/tabular-nums (design-bible §3.3) |
+| 45 | V22-40 | P3 | Mochikyukin payout months off-by-one vs commented schedule |
+| 46 | V22-41 | P3 | Myoseki self-buyback destroys money (buyer == seller) |
+| 47 | V22-42 | P3 | Tenure `everReachedRank` double-counts on re-promotion (truncated `careerHistory`) |
+| 48 | V20-E20 | P3 | Autosim player-side morning-kyujo missing (carryover) |
+| 49 | V20-D1 | P3 | `KENSHO_SPLIT.jsaFee` defined-but-unconsumed (carryover) |
+
 ## §1b V22 findings — state/worker/UI seam sweep (2026-12-01)
 
 Parallel-domain sweep over `src/state/**`, `src/engine/worker/**`,
@@ -74,9 +136,9 @@ before mislabels (D) before legibility (E).
 
 | ID | Sev | Location | Bug | Fix direction |
 | --- | --- | --- | --- | --- |
-| V22-14 | **P1** | `components/almanac/AlmanacTabs.tsx:173-175` | **Fabricated "Attendance: Full House" on every historical basho card** — `BashoResult` has no attendance field; a hardcoded literal presented under a data label with identical styling to the real yūshō value beside it. Invented stat dressed as recorded fact. | remove the stat, or derive a real one if attendance ever becomes modeled |
-| V22-15 | **P1** | `components/menu/HeyaPreviewSections.tsx:54-56` | **Fake founding year** — `Established {heya.id.slice(0,4)}` renders e.g. "Established HY-3" (first chars of an opaque `rng.uuid("HY")` id). Real `heya.foundedYear?: number` exists (`engine/types/heya.ts:153`) and is unused. | render `heya.foundedYear` (fallback: hide the row) |
-| V22-16 | **P1** | `components/basho/JungyoInvitationCard.tsx:50-52` | **Absolute week mislabeled as countdown** — "Expires in {expiresAtWeek} weeks" where `expiresAtWeek = world.week + 8` is an absolute index; at creation shows "Expires in 48 weeks" and never counts down. Sibling `ExhibitionInvitationsPanel.tsx:105` correctly says "Expires week {N}". | `expiresAtWeek - world.week`, or match the panel's "Expires week N" |
+| V22-14 | P2 | `components/almanac/AlmanacTabs.tsx:173-175` | **Fabricated "Attendance: Full House" on every historical basho card** — `BashoResult` has no attendance field; a hardcoded literal presented under a data label with identical styling to the real yūshō value beside it. Invented stat dressed as recorded fact. | remove the stat, or derive a real one if attendance ever becomes modeled |
+| V22-15 | P2 | `components/menu/HeyaPreviewSections.tsx:54-56` | **Fake founding year** — `Established {heya.id.slice(0,4)}` renders e.g. "Established HY-3" (first chars of an opaque `rng.uuid("HY")` id). Real `heya.foundedYear?: number` exists (`engine/types/heya.ts:153`) and is unused. | render `heya.foundedYear` (fallback: hide the row) |
+| V22-16 | P2 | `components/basho/JungyoInvitationCard.tsx:50-52` | **Absolute week mislabeled as countdown** — "Expires in {expiresAtWeek} weeks" where `expiresAtWeek = world.week + 8` is an absolute index; at creation shows "Expires in 48 weeks" and never counts down. Sibling `ExhibitionInvitationsPanel.tsx:105` correctly says "Expires week {N}". | `expiresAtWeek - world.week`, or match the panel's "Expires week N" |
 | V22-17 | P2 | `hooks/useFinancesData.ts:25-38` + `components/dashboard/FinancesWidget.tsx:40-81` | **Backcast sparkline fabricates history** — 7 of 9 chart points replay the *current* net rate backwards (`Math.max(0, base - net*i)`), wrong after any one-off and clamping real negative balances to 0; `projected` flag only surfaces inside a tooltip — the line renders as one seamless series indistinguishable from history. | style projected segments distinctly (dashed/desaturated) or drop the backcast |
 | V22-18 | P2 | `components/layout/TopNavBarSections.tsx:72-99` | **Invented time-of-day** — `DAY_PHASES[dayIndexGlobal % 3]` cycles Morning→Afternoon→End-of-Day across *days*, implying intra-day time the sim doesn't model. Inline comment calls it decorative. | remove, or bind to a real concept (basho phase / day-of-week) |
 | V22-19 | P2 | `components/exhibition/RegionalHubSections.tsx:15,62` | **User-facing snake_case** — `REGIONS` contains `"East_Asia"` rendered verbatim to a tile on the World Circuit hub. Data-level so the screaming-copy audit misses it. | `"East Asia"` |
@@ -110,7 +172,7 @@ bound and ≤10% opacity; `IncomeExpensesCards` binds real
 | --- | --- | --- | --- | --- |
 | V22-32 | **P1** | `core/SimulationRunner.ts:47-65` + `governance/elections.ts:161` + `tick/phases/phase06_yearly_boundary.ts:93` | **`runElections` fires after EVERY basho** — `runPostBashoResolution` runs it unconditionally at position 8 (6×/yr vs the biennial design); the only `year % 2` guard lives at the phase06 call site, and the file's own comment says elections were deliberately excluded because "the tick pipeline already covers them". Per-basho: `politicalCapital +8`/winner (≤+48/yr), `boardSeatsWon` inflating ~12×, `good_standing` force-healed onto sanctioned members, board+chairman churned 6×/yr. AutoSim diverges (its path excludes elections). | delete the `runElections` entry from `runPostBashoResolution`, or add the year-parity guard inside `runElections` itself |
 | V22-33 | **P1** | `governance/services/governanceReview.ts:66-99, 395-404` | **Ichimon bailout mints money from a heya deleted in the same pass** — `benefactorsByIchimon` is a frozen pre-loop snapshot; `escalateDistressRescue` composes queued *fund updates* but not queued *deletions* — a benefactor folded by `reviewNonFinancialMerger` earlier in the pass falls back to frozen rich `funds`, gets a dead debit write, and `FACTION_BAILOUT_AMOUNT` is credited ex nihilo. | check `builder.build().deletedEntities?.heyaIds` before picking a benefactor (the `ScandalService.ts:88` pattern) |
-| V22-34 | P1/P2 | `legacy/heirLoans.ts:202-246` | **Second loan from one donor resurrects the first heir on the donor's roster** — `donorHeya` re-read from frozen world each iteration; `pendingLoans` prevents re-lending the same *rikishi* not the same *donor*; second `updateHeya` filters a stale `rikishiIds` still containing heir1 → ghost roster entry / double-ownership. | read queued roster `builder.build().entities?.heyaUpdates?.get(id)?.rikishiIds ?? donorHeya.rikishiIds` (same queued-funds pattern) and/or track pending per-donor |
+| V22-34 | **P1** | `legacy/heirLoans.ts:202-246` | **Second loan from one donor resurrects the first heir on the donor's roster** — `donorHeya` re-read from frozen world each iteration; `pendingLoans` prevents re-lending the same *rikishi* not the same *donor*; second `updateHeya` filters a stale `rikishiIds` still containing heir1 → ghost roster entry / double-ownership. | read queued roster `builder.build().entities?.heyaUpdates?.get(id)?.rikishiIds ?? donorHeya.rikishiIds` (same queued-funds pattern) and/or track pending per-donor |
 | V22-35 | P2 | `tick/phases/phase06_yearly_boundary.ts:77,94` + `governance/elections.ts:148-151,227-255` | **`runElections` reads frozen world after succession merges** — phase06 queues succession writes at :77 then elections at :94 on the pre-merge world: `bumpTenure` credits the removed predecessor (dead write), `directors[].oyakataId` records the retired oyakata → `jsaBoard` dangles for 2 years, `chairmanScore` credits the outgoing master. | run elections on the resolved base (`successionBase` pattern) or reorder before the succession check |
 | V22-36 | P2 | `governance/elections.ts:73-80` + `legacy/DynastyService.ts:120-127` | **Retired sanyo elders keep a permanent caucus vote** — `expireSanyoAdvisors` stamps `retirementYear` but the entity stays in `world.oyakata` forever (by design, advisory to 70); `computeClanElectorate` never filters retirement → every emeritus adds a permanent stockless vote on top of his successor's. Electorate inflates monotonically. | `if (!holders.has(o.id) && !o.retirementYear)` |
 | V22-37 | P2 | `committee/committee.ts:142-154` | **Vote tally inverts at the discretion cap (E8 residual)** — at `\|bounded\|=cap`, `dissent=size`: `bounded=+cap` → `votesFor=0` ("0–23", the exact E8 pathology) on a maximally-positive adjustment; `bounded=-cap` → unanimous support for a maximally-negative decision. Concrete hit: `SANSHO_COMMITTEE` (cap 1) records "0–5" on every sansho with merits>0. | `votesFor = spec.size - dissent` unconditionally (dissenters always in `votesAgainst`), or define semantics and key the tally to the subject's outcome |
@@ -124,11 +186,11 @@ bound and ≤10% opacity; `IncomeExpensesCards` binds real
 
 | ID | Sev | Location | Bug | Fix direction |
 | --- | --- | --- | --- | --- |
-| V22-43 | **P1** | `tick/phases/phase00_preflight.ts:152` + `generation/WorldFactory.ts:213-236` + `calendar/schedule.ts:953-959` | **Tick-driven basho start never schedules Day 1 — every tournament loses a bout-day** — `initializeBasho` returns `matches: []`; the tick transition (`pre_basho → active_basho`) runs it alone while the interactive `buildStartBashoImpact` additionally calls `ensureRollingTorikumi` (posts Days 1+2). `advanceBashoDay` → `ensureDaySchedule(2)` then `ensureRollingTorikumi` loops `d = currentDay(2)…` — day 1 is never iterated. Makuuchi gets 14 bout-days, lower divisions 6/7 — **every headless sim (incl. all diagnostics) ran short bashos**. | call `ensureRollingTorikumi` on the fresh basho inside the preflight transition (mirror `BashoManager.ts:68`) |
+| V22-43 | **P0** | `tick/phases/phase00_preflight.ts:152` + `generation/WorldFactory.ts:213-236` + `calendar/schedule.ts:953-959` | **Tick-driven basho start never schedules Day 1 — every tournament loses a bout-day** — `initializeBasho` returns `matches: []`; the tick transition (`pre_basho → active_basho`) runs it alone while the interactive `buildStartBashoImpact` additionally calls `ensureRollingTorikumi` (posts Days 1+2). `advanceBashoDay` → `ensureDaySchedule(2)` then `ensureRollingTorikumi` loops `d = currentDay(2)…` — day 1 is never iterated. Makuuchi gets 14 bout-days, lower divisions 6/7 — **every headless sim (incl. all diagnostics) ran short bashos**. | call `ensureRollingTorikumi` on the fresh basho inside the preflight transition (mirror `BashoManager.ts:68`) |
 | V22-44 | **P1** | `tick/phases/phase05_monthly_boundary.ts:100-105,128` + `economy/ExhibitionBashoService.ts:184-215` | **Jungyo stipend writes stale `economics`/`fatigue` — clobbers the month's salary+allowances for every participant** — `jungyoParticipants` collected from the pre-resolution world; `simulateExhibitionBasho` spreads the stale `riki.economics` (not `getRikishi(w,…)`), and the shallow per-id merge wholly replaces the salary/travel/endorsement credits written earlier in the same batch. The file's own comment documents this exact failure mode for drift — the jungyo producer reintroduces it. | re-read participants from `w` inside the producer |
 | V22-45 | P2 | `tick/tickDaily.ts:416` + `tickDaily.ts:540` | **`advanceDaysFast` skips daily micro-phases on every basho day** — `daysUntilPhaseTransition` returns 1 during `active_basho` so `safeBatch=1` → every tournament day skips `phase01_daily_micro` (condition decay, fatigue recovery, diet effects) — consumers feed bout physics (`conditionMultiplier`, fatigue→torque), so "advance 7" mid-basho produces different bout outcomes than 7×"advance 1"; skipped losses are permanent. | keep `phase01_daily_welfare`'s condition/fatigue step during `active_basho` (or accept + document the divergence) |
-| V22-46 | P2 | `types/basho.ts:434` vs `persistence/save.ts:55-100` | **`BashoState.reenteredOnDay` never serialized** — written by health/physio paths, read by post-basho press/narrative; absent from `SerializedBashoState` → mid-basho save/load drops kyujo-return days; escapes `saveLoadIntegrity.test.ts` (guards `WorldState` keys only). | add to `SerializedBashoState` + codec |
-| V22-47 | P2 | `tick/phases/phase01_basho_bouts.ts:116-155` + `calendar/schedule.ts:179,874` | **`matchmakingOverride` consumption dropped by the passthrough gap** — the `matchmaking_avoid` favor is cleared via `updateWorldField` inside the schedule step (resolves into `currentWorld`) but `PASSTHROUGH_FIELDS` doesn't include it → the clear never lands on the tick path → favor leaks into a later basho (compounded by V22-43: never applies on day 1 anyway). | add `matchmakingOverride` to `PASSTHROUGH_FIELDS` (and consider a day-1-independent expiry) |
+| V22-46 | P3 | `types/basho.ts:434` vs `persistence/save.ts:55-100` | **`BashoState.reenteredOnDay` never serialized** — written by health/physio paths, read by post-basho press/narrative; absent from `SerializedBashoState` → mid-basho save/load drops kyujo-return days; escapes `saveLoadIntegrity.test.ts` (guards `WorldState` keys only). | add to `SerializedBashoState` + codec |
+| V22-47 | P3 | `tick/phases/phase01_basho_bouts.ts:116-155` + `calendar/schedule.ts:179,874` | **`matchmakingOverride` consumption dropped by the passthrough gap** — the `matchmaking_avoid` favor is cleared via `updateWorldField` inside the schedule step (resolves into `currentWorld`) but `PASSTHROUGH_FIELDS` doesn't include it → the clear never lands on the tick path → favor leaks into a later basho (compounded by V22-43: never applies on day 1 anyway). | add `matchmakingOverride` to `PASSTHROUGH_FIELDS` (and consider a day-1-independent expiry) |
 
 ## §1g V22 systemic notes — recurring defect classes seen across sweeps
 
