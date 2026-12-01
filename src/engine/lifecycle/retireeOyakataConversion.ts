@@ -138,8 +138,7 @@ export function processRetireeOyakataConversion(
   if (elderExpiryYear !== undefined) newOyakata.elderExpiryYear = elderExpiryYear;
 
   if (availableStock) {
-    const isOwnShare =
-      availableStock.ownerId === id || availableStock.holderId === id;
+    const isOwnShare = availableStock.ownerId === id || availableStock.holderId === id;
     queueMeritStockTransfer(world, market, availableStock, newOyakataId, rng, builder, {
       fromId: isOwnShare ? id : "JSA",
       amount: isOwnShare ? 0 : retiree.economics?.retirementFund || 150000000,
@@ -237,28 +236,25 @@ function resolveElderShare(
         }
       : null);
 
-  const yushoCount = (retiree.careerHistory ?? []).reduce(
-    (a, h) => a + (h.isYusho ? 1 : 0),
-    0
-  );
+  const yushoCount = (retiree.careerHistory ?? []).reduce((a, h) => a + (h.isYusho ? 1 : 0), 0);
   const elderStatus: ElderStatus | null =
     availableStock != null
       ? "toshiyori"
       : retiree.rank === "yokozuna" && yushoCount >= ICHIDAI_TOSHIYORI_YUSHO_THRESHOLD
         ? "ichidai_toshiyori"
-        // Post-2006 rules: jun-toshiyori grace is Yokozuna/Ōzeki only —
-        // Komusubi/Sekiwake without stock get no elder status. The test is
-        // PEAK rank, not final rank: an ex-ōzeki demoted to sekiwake before
-        // intai still earned the credential during his career.
-        : isYokozunaOrOzekiRank(retiree.rank) ||
+        : // Post-2006 rules: jun-toshiyori grace is Yokozuna/Ōzeki only —
+          // Komusubi/Sekiwake without stock get no elder status. The test is
+          // PEAK rank, not final rank: an ex-ōzeki demoted to sekiwake before
+          // intai still earned the credential during his career.
+          isYokozunaOrOzekiRank(retiree.rank) ||
             (retiree.careerHistory ?? []).some((h) => isYokozunaOrOzekiRank(h.rank))
           ? "jun_toshiyori"
-          // WS-17 — founding-qualified without stock or Y/O credential: the
-          // JSA branch-approval provisional license. A veteran who clears the
-          // founding career bar (25 san / 60 M basho) may hold bounded elder
-          // standing to attempt the branch; he must convert it to a real share
-          // within the grace window or elder life expires (standard rules).
-          : foundingQualified
+          : // WS-17 — founding-qualified without stock or Y/O credential: the
+            // JSA branch-approval provisional license. A veteran who clears the
+            // founding career bar (25 san / 60 M basho) may hold bounded elder
+            // standing to attempt the branch; he must convert it to a real share
+            // within the grace window or elder life expires (standard rules).
+            foundingQualified
             ? "jun_toshiyori"
             : null;
   const elderExpiryYear =
@@ -353,8 +349,7 @@ export function evaluateFoundingEligibility(
   // JSA-managed slice (kenshō splits + prize halves); a sekitori's salary
   // lands in cash, and at intai he liquidates everything anyway. Real
   // founders fund branches from career earnings, not the nenkin balance.
-  const liquidWealth =
-    (retiree.economics?.retirementFund ?? 0) + (retiree.economics?.cash ?? 0);
+  const liquidWealth = (retiree.economics?.retirementFund ?? 0) + (retiree.economics?.cash ?? 0);
   const personallySolvent = liquidWealth >= FOUNDING_SEED_FUNDS;
   const parentCanSponsor =
     !!parentHeya &&

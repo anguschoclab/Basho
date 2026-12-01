@@ -105,7 +105,10 @@ export function CareerEarningsCard({
               Outside Income
             </div>
             <div className="text-lg font-display font-black tabular-nums">
-              ¥{((economics.careerEndorsements ?? 0) + (economics.careerPatronage ?? 0)).toLocaleString("ja-JP")}
+              ¥
+              {(
+                (economics.careerEndorsements ?? 0) + (economics.careerPatronage ?? 0)
+              ).toLocaleString("ja-JP")}
             </div>
           </div>
         </div>

@@ -107,8 +107,7 @@ export function perceivedCandidateStat(
   const noise = (rng.next() * 2 - 1) * spread;
   const truth =
     (candidate.potentialStats?.[stat as keyof typeof candidate.potentialStats] as
-      | number
-      | undefined) ?? 0;
+      number | undefined) ?? 0;
   return Math.max(0, Math.min(100, truth + noise));
 }
 

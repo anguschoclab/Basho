@@ -287,10 +287,7 @@ export function updateBanzuke(
   // NOT be absorbed by vacuum-promoting anyone across the sekitori
   // boundaries (WS-11 fallback gates).
   if (assigned.length < scored.length) {
-    const template = extendJonokuchiTail(
-      fullTemplate,
-      scored.length - assigned.length
-    );
+    const template = extendJonokuchiTail(fullTemplate, scored.length - assigned.length);
     assigned = assignBanzukeSlots(scored, template, demotedOzeki, perfById);
   }
 
@@ -847,27 +844,22 @@ function assignBanzukeSlots(
         rank === "yokozuna"
           ? [(c) => c.entry.position.rank === "yokozuna"]
           : rank === "ozeki"
-          ? [
-              (c) =>
-                (c.entry.position.rank === "sekiwake" ||
-                  c.entry.position.rank === "komusubi") &&
-                c.eligibleBestTier <= 4,
-              (c) => c.entry.position.rank === "maegashira",
-              (c) => c.entry.division === "juryo",
-              () => true,
-            ]
-          : slotTier <= 4
-          ? [
-              (c) => c.entry.position.rank === "maegashira",
-              (c) => c.entry.division === "juryo",
-              (c) => !SANYAKU_RANKS.has(c.entry.position.rank),
-              () => true,
-            ]
-          : [
-              (c) =>
-                c.entry.division === (slotTier === 5 ? "juryo" : "makushita"),
-              () => true,
-            ];
+            ? [
+                (c) =>
+                  (c.entry.position.rank === "sekiwake" || c.entry.position.rank === "komusubi") &&
+                  c.eligibleBestTier <= 4,
+                (c) => c.entry.position.rank === "maegashira",
+                (c) => c.entry.division === "juryo",
+                () => true,
+              ]
+            : slotTier <= 4
+              ? [
+                  (c) => c.entry.position.rank === "maegashira",
+                  (c) => c.entry.division === "juryo",
+                  (c) => !SANYAKU_RANKS.has(c.entry.position.rank),
+                  () => true,
+                ]
+              : [(c) => c.entry.division === (slotTier === 5 ? "juryo" : "makushita"), () => true];
       for (let step = 0; step < ladder.length; step++) {
         for (let i = 0; i < scored.length; i++) {
           if (taken.has(i)) continue;
@@ -880,8 +872,7 @@ function assignBanzukeSlots(
           // An absentee never holds, never promotes — not even as last
           // resort. He can only fill a vacancy AT or BELOW his landing
           // floor (eligibleBestTier already encodes the kyūjō floor).
-          if (fullKyujo && (isSanyakuSlot || slotTier < cand.eligibleBestTier))
-            continue;
+          if (fullKyujo && (isSanyakuSlot || slotTier < cand.eligibleBestTier)) continue;
           winnerIdx = i;
           break;
         }
@@ -1034,10 +1025,7 @@ export function computeVariableSanyakuCounts(
   // SLOT minimum is hard; who holds it flexes.
   let oCount = Math.max(
     2,
-    Math.min(
-      4,
-      ozekiNotDemotedCount + sekiwakePromoteCount + (reclaimable?.size ?? 0)
-    )
+    Math.min(4, ozekiNotDemotedCount + sekiwakePromoteCount + (reclaimable?.size ?? 0))
   );
   let sCount = Math.max(2, Math.min(6, 2 + demoted.size + komusubiPromoteCount));
   let kCount = Math.max(2, Math.min(6, 2 + maegashiraPromoteCount));

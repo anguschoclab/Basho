@@ -62,7 +62,11 @@ export function foundPlayerStable(world: WorldState, builder: ImpactBuilder): bo
   const master = parent?.oyakataId ? world.oyakata?.get(parent.oyakataId) : undefined;
   if (!eligibility.canFound || !parent || !parentId || !master) return false;
 
-  const rng = rngForWorld(world, "founding", `player_founding_${parentId}_${world.year}_${world.week}`);
+  const rng = rngForWorld(
+    world,
+    "founding",
+    `player_founding_${parentId}_${world.year}_${world.week}`
+  );
   const result = foundStable(
     world,
     master.id,
@@ -166,7 +170,7 @@ export function foundPlayerStable(world: WorldState, builder: ImpactBuilder): bo
       ichimon: result.heya.ichimon,
       branchedFromHeyaId: parentId,
       followerCount: followerIds.length,
-      seededDeshiCount: followerIds.length === 0 ? result.heya.rikishiIds?.length ?? 0 : 0,
+      seededDeshiCount: followerIds.length === 0 ? (result.heya.rikishiIds?.length ?? 0) : 0,
       playerInitiated: true,
     },
     { heyaId: newHeyaId, importance: "headline" }

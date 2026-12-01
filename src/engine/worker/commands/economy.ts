@@ -41,11 +41,7 @@ function playerOwnsPerson(world: WorldState, personId: Id | undefined): boolean 
 
 /** Resolves the owning heya of a sponsor relationship, when one exists —
  *  league/basho-targeted relationships are shared-system (no owner). */
-function sponsorRelOwnerHeya(
-  world: WorldState,
-  sponsorId: Id,
-  relationshipId: Id
-): Id | undefined {
+function sponsorRelOwnerHeya(world: WorldState, sponsorId: Id, relationshipId: Id): Id | undefined {
   const rel = world.sponsorPool?.sponsors
     .get(sponsorId)
     ?.relationships.find((r) => r.relId === relationshipId);

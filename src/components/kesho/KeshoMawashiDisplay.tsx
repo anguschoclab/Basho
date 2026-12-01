@@ -72,11 +72,7 @@ function KeshoShimmerDefs() {
         />
       </linearGradient>
       <linearGradient id="goldShimmer2" x1="100%" y1="0%" x2="0%" y2="100%">
-        <stop
-          offset={`${KESHO_GRADIENT_START}%`}
-          stopColor={KESHO_COLORS.gold}
-          stopOpacity="0"
-        />
+        <stop offset={`${KESHO_GRADIENT_START}%`} stopColor={KESHO_COLORS.gold} stopOpacity="0" />
         <stop
           offset={`${KESHO_GRADIENT_MID}%`}
           stopColor={KESHO_COLORS.gold}

@@ -234,7 +234,13 @@ export function RikishiProfileBody({
             value="combat"
             className="space-y-8 animate-in fade-in slide-in-from-left-2 duration-300"
           >
-            <RikishiCombatTab rikishi={rikishi} rawRikishi={rawRikishi} isOwned={isOwned} world={world} playerHeyaId={playerHeyaId} />
+            <RikishiCombatTab
+              rikishi={rikishi}
+              rawRikishi={rawRikishi}
+              isOwned={isOwned}
+              world={world}
+              playerHeyaId={playerHeyaId}
+            />
           </TabsContent>
 
           <TabsContent

@@ -137,15 +137,11 @@ export function generateRetirementNarrative(
       rikishi.rank === "sekiwake" ||
       (rikishi.careerWins ?? 0) >= 200;
     if (age >= 28 && isAccomplished) {
-      const oyakataRes = BardEngine.resolve(
-        rng,
-        "events.narrative.retirement_oyakata_conversion",
-        {
-          SHIKONA: shikona,
-          HEYA: heyaName,
-          rikishiId: rikishi.id,
-        }
-      );
+      const oyakataRes = BardEngine.resolve(rng, "events.narrative.retirement_oyakata_conversion", {
+        SHIKONA: shikona,
+        HEYA: heyaName,
+        rikishiId: rikishi.id,
+      });
       if (oyakataRes.text) {
         lines.push({ text: oyakataRes.text, section: "oyakata_conversion" });
       }
@@ -219,13 +215,14 @@ function emitLegacyVariant(
 ): void {
   const peakDiv = rikishi.careerPeakDivision ?? rikishi.division;
   const belowSekitori = peakDiv !== "makuuchi" && peakDiv !== "juryo";
-  const variantPath = rikishi.shikonaInheritedFrom && belowSekitori
-    ? "events.narrative.retirement_namesake_expectation"
-    : (rikishi.marketability ?? 0) >= 75 && belowSekitori
-      ? "events.narrative.retirement_media_star"
-      : (peakDiv === "jonokuchi" || peakDiv === "jonidan") && ctx.yearsActive >= 10
-        ? "events.narrative.retirement_never_rose"
-        : null;
+  const variantPath =
+    rikishi.shikonaInheritedFrom && belowSekitori
+      ? "events.narrative.retirement_namesake_expectation"
+      : (rikishi.marketability ?? 0) >= 75 && belowSekitori
+        ? "events.narrative.retirement_media_star"
+        : (peakDiv === "jonokuchi" || peakDiv === "jonidan") && ctx.yearsActive >= 10
+          ? "events.narrative.retirement_never_rose"
+          : null;
   if (!variantPath || !BardEngine.has(variantPath)) return;
   const res = BardEngine.resolve(rng, variantPath, {
     SHIKONA: ctx.shikona,

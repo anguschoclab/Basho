@@ -67,7 +67,8 @@ export function payMonthlyEndorsements(world: WorldState): StateImpact {
       ENDORSEMENT_ANNUAL_BY_RANK[rikishi.rank as keyof typeof ENDORSEMENT_ANNUAL_BY_RANK] ?? 0;
     if (annual <= 0) continue;
 
-    const monthly = (annual / MONTHLY_DIVISOR) * outsideIncomeStarFactor(rikishi.marketability ?? 50);
+    const monthly =
+      (annual / MONTHLY_DIVISOR) * outsideIncomeStarFactor(rikishi.marketability ?? 50);
 
     const economics = rikishi.economics || { ...EMPTY_ECONOMICS };
     builder.updateRikishi(rikishiId, {

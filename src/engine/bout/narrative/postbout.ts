@@ -1369,11 +1369,15 @@ function beatSanshoOutcome(p: PbpPipeline): void {
     );
     if (!ev) continue;
     push(
-      BardEngine.resolve(postBoutRng, won ? "post_bout.sansho_clinched" : "post_bout.sansho_missed", {
-        SHIKONA: r.shikona,
-        PRIZE: String(ev.data?.prize ?? "a prize"),
-        rikishiId: r.id,
-      }).text,
+      BardEngine.resolve(
+        postBoutRng,
+        won ? "post_bout.sansho_clinched" : "post_bout.sansho_missed",
+        {
+          SHIKONA: r.shikona,
+          PRIZE: String(ev.data?.prize ?? "a prize"),
+          rikishiId: r.id,
+        }
+      ).text,
       "post_bout",
       ["sansho_stakes"]
     );
@@ -1961,9 +1965,7 @@ function beatGripConceded(p: PbpPipeline): void {
   const pref = loserRikishi.combatProfile?.preferredGrip;
   if (pref !== "migi" && pref !== "hidari") return;
   if (result.gripSecured?.[loserSide] !== false) return;
-  const mutual = (winnerRikishi.history ?? []).filter(
-    (h) => h.opponentId === loserRikishi.id
-  );
+  const mutual = (winnerRikishi.history ?? []).filter((h) => h.opponentId === loserRikishi.id);
   const lastMeeting = mutual[mutual.length - 1];
   let path = "post_bout.grip_conceded";
   if (lastMeeting && !lastMeeting.win && !lastMeeting.draw) {
@@ -2019,8 +2021,7 @@ function beatCleanCall(p: PbpPipeline): void {
   // convening counts too (controversial always implies monoii — gate on
   // `forced` instead).
   const hasCleanForcedEdge = (result.log ?? []).some(
-    (e) =>
-      e.phase === "edge_crisis" && e.data?.forced === true && e.data?.controversial !== true
+    (e) => e.phase === "edge_crisis" && e.data?.forced === true && e.data?.controversial !== true
   );
   if (result.monoii || (result.hairDown !== true && !hasCleanForcedEdge)) return;
   push(

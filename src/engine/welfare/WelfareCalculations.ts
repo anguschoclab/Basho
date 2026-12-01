@@ -98,10 +98,11 @@ export function calculateWeeklyWelfareDelta(
   state: WelfareState
 ): { delta: number; reasons: string[] } {
   const reasons: string[] = [];
-  const { pressure: rawPressure, seriousCount, negligenceCount } = computeInjuryPressure(
-    world,
-    heya
-  );
+  const {
+    pressure: rawPressure,
+    seriousCount,
+    negligenceCount,
+  } = computeInjuryPressure(world, heya);
 
   // Expected-injury floor: a stable always carries some knocks — one
   // minor-injury-equivalent per ~8 men is background noise, not a welfare

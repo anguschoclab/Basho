@@ -265,11 +265,7 @@ function selectKachiKoshiType(p: PbpPipeline, makuuchiTournaments: number): stri
   ) {
     return "debut_kachikoshi";
   }
-  if (
-    winnerWins + 1 === kkThreshold &&
-    day <= earliestMaxDay &&
-    makuuchiTournaments >= 2
-  ) {
+  if (winnerWins + 1 === kkThreshold && day <= earliestMaxDay && makuuchiTournaments >= 2) {
     return "earliest_kachi";
   }
   return "kachi_koshi";
@@ -285,9 +281,7 @@ function runInterviewLoop(p: PbpPipeline, setup: InterviewSetup): void {
   const hasQuestionTemplate = BardEngine.has(questionPath);
   // W Z — sibling-lead questions carry the brother's name/division tokens.
   const leadSibling =
-    questionType === "sibling_lead"
-      ? findDivisionLeadingSibling(world, winnerRikishi)
-      : undefined;
+    questionType === "sibling_lead" ? findDivisionLeadingSibling(world, winnerRikishi) : undefined;
 
   for (let q = 0; q < numQuestions; q++) {
     const qRng = rngFromSeed(seed, "pbp", `interview-q${q}`);

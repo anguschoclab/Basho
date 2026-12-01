@@ -219,7 +219,9 @@ export function simulateExhibitionBasho(
     // InjuryService and the condition pipelines downstream.
     if (tourDays > 0) {
       const load = Math.round(
-        tourDays * JUNGYO_FATIGUE_PER_TOUR_DAY * (JUNGYO_SEASON_FATIGUE_MULT[season ?? "spring"] ?? 1)
+        tourDays *
+          JUNGYO_FATIGUE_PER_TOUR_DAY *
+          (JUNGYO_SEASON_FATIGUE_MULT[season ?? "spring"] ?? 1)
       );
       if (load > 0) {
         fatigue = Math.min(100, fatigue + load);

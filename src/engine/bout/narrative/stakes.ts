@@ -785,8 +785,7 @@ function beatBonds(p: PbpPipeline): void {
       east.debutYear !== undefined &&
       west.debutYear !== undefined &&
       east.debutYear !== west.debutYear;
-    const senpai =
-      senpaiKohai && (east.debutYear ?? 0) < (west.debutYear ?? 0) ? east : west;
+    const senpai = senpaiKohai && (east.debutYear ?? 0) < (west.debutYear ?? 0) ? east : west;
     const kohai = senpaiKohai ? (senpai === east ? west : east) : undefined;
     push(
       BardEngine.resolve(
@@ -1011,19 +1010,20 @@ function beatSanshoStakes(p: PbpPipeline): void {
   if (day !== 15) return;
   for (const r of [east, west]) {
     const ev = (world.events?.log ?? []).find(
-      (e) =>
-        e.data?.status === "sansho_conditional" &&
-        e.data?.rikishiId === r.id &&
-        e.day === day
+      (e) => e.data?.status === "sansho_conditional" && e.data?.rikishiId === r.id && e.day === day
     );
     if (!ev) continue;
     const condition = ev.data?.condition === "secured" ? "secured" : "needs_win";
     push(
-      BardEngine.resolve(preBoutRng, `pre_bout.sansho_${condition === "secured" ? "secured" : "on_line"}`, {
-        SHIKONA: r.shikona,
-        PRIZE: String(ev.data?.prize ?? "a prize"),
-        rikishiId: r.id,
-      }).text,
+      BardEngine.resolve(
+        preBoutRng,
+        `pre_bout.sansho_${condition === "secured" ? "secured" : "on_line"}`,
+        {
+          SHIKONA: r.shikona,
+          PRIZE: String(ev.data?.prize ?? "a prize"),
+          rikishiId: r.id,
+        }
+      ).text,
       "pre_bout",
       ["sansho_stakes"]
     );
@@ -1446,8 +1446,7 @@ function beatFanFavorite(p: PbpPipeline): void {
   // W Z — optional stretch from the Day-13/14 audit: "fans out in number"
   // flavor driven by real popularity rather than hometown proximity. One
   // line per bout, for the more popular man only.
-  const score = (r: typeof east) =>
-    Math.max(r.marketability ?? 50, r.economics?.popularity ?? 50);
+  const score = (r: typeof east) => Math.max(r.marketability ?? 50, r.economics?.popularity ?? 50);
   const favorite = score(east) >= score(west) ? east : west;
   if (score(favorite) < FAN_FAVORITE_MIN) return;
   push(

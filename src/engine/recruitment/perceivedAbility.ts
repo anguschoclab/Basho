@@ -65,7 +65,13 @@ export function perceivedCA(
   r: Rikishi,
   spreadOverride?: number
 ): number {
-  return noisyEstimate(heyaId, r.id, "ca", currentAbility(r), caSpread(world, heyaId, r, spreadOverride));
+  return noisyEstimate(
+    heyaId,
+    r.id,
+    "ca",
+    currentAbility(r),
+    caSpread(world, heyaId, r, spreadOverride)
+  );
 }
 
 /** The observer's noisy PA estimate (0–200) — noisier than CA by design. */

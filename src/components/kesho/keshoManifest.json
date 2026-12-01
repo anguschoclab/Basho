@@ -1,1019 +1,1019 @@
 [
- {
-  "key": "km-base-patterns-0-solid",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "solid",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
+  {
+    "key": "km-base-patterns-0-solid",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "solid",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-base-patterns-1-striped",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "striped",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-base-patterns-2-gradient",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-base-patterns-3-cloud",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "cloud",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-base-patterns-4-ray",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "ray",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-base-patterns-5-checkered",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "checkered",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-base-patterns-6-waves",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "waves",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-base-patterns-7-scales",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "scales",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-base-patterns-8-geometric",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "geometric",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-base-patterns-9-dragon",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "dragon",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-base-patterns-10-phoenix",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "phoenix",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-base-patterns-11-floral",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "floral",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-base-patterns-12-tribal",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "tribal",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-base-patterns-13-lattice",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "lattice",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-base-patterns-14-hexagonal",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "hexagonal",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-base-patterns-15-damask",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "damask",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-base-patterns-16-ikat",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "ikat",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-base-patterns-17-plaid",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "plaid",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-base-patterns-18-chevron",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "chevron",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-base-patterns-19-paisley",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "paisley",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-border-styles-0-simple",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "simple",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-border-styles-1-double",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "double",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-border-styles-2-ornate",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-border-styles-3-rope",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "rope",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-border-styles-4-scalloped",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "scalloped",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-embroidery-0-satin",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "ornate",
+      "embroideryStyle": "satin",
+      "mainSymbol": "dragon",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-embroidery-1-chain",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "ornate",
+      "embroideryStyle": "chain",
+      "mainSymbol": "dragon",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-embroidery-2-couching",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "ornate",
+      "embroideryStyle": "couching",
+      "mainSymbol": "dragon",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-embroidery-3-goldwork",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-symbols-0-dragon",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-symbols-1-phoenix",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "phoenix",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-symbols-2-tiger",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "tiger",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-symbols-3-mt-fuji",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "mt_fuji",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-symbols-4-waves",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "waves",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-symbols-5-sakura",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "sakura",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-symbols-6-pine",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "pine",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-symbols-7-crane",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "crane",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-symbols-8-rising-sun",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "rising_sun",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-symbols-9-lightning",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "lightning",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-symbols-10-carp",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "carp",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-symbols-11-lotus",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "lotus",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-symbols-12-thunder",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "thunder",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-symbols-13-cloud",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "cloud",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-symbols-14-moon",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "moon",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-symbols-15-star",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "star",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-secondary-symbols-0-waves",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "secondarySymbol": "waves",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-secondary-symbols-1-sakura",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "secondarySymbol": "sakura",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-secondary-symbols-2-pine",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "secondarySymbol": "pine",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-secondary-symbols-3-crane",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "secondarySymbol": "crane",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-secondary-symbols-4-carp",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "secondarySymbol": "carp",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-secondary-symbols-5-lotus",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "secondarySymbol": "lotus",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-secondary-symbols-6-cloud",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "secondarySymbol": "cloud",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-secondary-symbols-7-moon",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "secondarySymbol": "moon",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-gold-thread-density-0-density-0-15",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "goldThreadTier": "low",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-gold-thread-density-1-density-0-45",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-gold-thread-density-2-density-0-9",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "goldThreadTier": "high",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-color-schemes-0-indigo-gold",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-color-schemes-1-crimson-silver",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "goldThreadTier": "mid",
+      "primaryFamily": "red",
+      "secondaryFamily": "black",
+      "accentFamily": "gray"
+    }
+  },
+  {
+    "key": "km-color-schemes-2-forest-bronze",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "goldThreadTier": "mid",
+      "primaryFamily": "green",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-color-schemes-3-royal-purple",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "goldThreadTier": "mid",
+      "primaryFamily": "purple",
+      "secondaryFamily": "purple",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-color-schemes-4-navy-white",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "white"
+    }
+  },
+  {
+    "key": "km-color-schemes-5-black-gold",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "goldThreadTier": "mid",
+      "primaryFamily": "black",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-color-schemes-6-rust-cream",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "goldThreadTier": "mid",
+      "primaryFamily": "brown",
+      "secondaryFamily": "brown",
+      "accentFamily": "yellow"
+    }
+  },
+  {
+    "key": "km-color-schemes-7-teal-silver",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "gradient",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "goldThreadTier": "mid",
+      "primaryFamily": "teal",
+      "secondaryFamily": "black",
+      "accentFamily": "gray"
+    }
+  },
+  {
+    "key": "km-variety-0-v01-dragon-waves",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "waves",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "dragon",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "white"
+    }
+  },
+  {
+    "key": "km-variety-1-v02-fuji-checkered",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "checkered",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "mt_fuji",
+      "goldThreadTier": "mid",
+      "primaryFamily": "red",
+      "secondaryFamily": "black",
+      "accentFamily": "gray"
+    }
+  },
+  {
+    "key": "km-variety-2-v03-crane-lattice",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "lattice",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "crane",
+      "goldThreadTier": "mid",
+      "primaryFamily": "purple",
+      "secondaryFamily": "purple",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-variety-3-v04-tiger-scales",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "scales",
+      "borderStyle": "rope",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "tiger",
+      "goldThreadTier": "mid",
+      "primaryFamily": "brown",
+      "secondaryFamily": "brown",
+      "accentFamily": "yellow"
+    }
+  },
+  {
+    "key": "km-variety-4-v05-sakura-cloud",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "cloud",
+      "borderStyle": "ornate",
+      "embroideryStyle": "satin",
+      "mainSymbol": "sakura",
+      "goldThreadTier": "mid",
+      "primaryFamily": "teal",
+      "secondaryFamily": "black",
+      "accentFamily": "pink"
+    }
+  },
+  {
+    "key": "km-variety-5-v06-carp-ray",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "ray",
+      "borderStyle": "ornate",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "carp",
+      "secondarySymbol": "waves",
+      "goldThreadTier": "mid",
+      "primaryFamily": "blue",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-variety-6-v07-lightning-geo",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "geometric",
+      "borderStyle": "simple",
+      "embroideryStyle": "goldwork",
+      "mainSymbol": "lightning",
+      "goldThreadTier": "mid",
+      "primaryFamily": "black",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
+  },
+  {
+    "key": "km-variety-7-v08-phoenix-damask",
+    "design": {
+      "tier": "makuuchi",
+      "basePattern": "damask",
+      "borderStyle": "ornate",
+      "embroideryStyle": "couching",
+      "mainSymbol": "phoenix",
+      "goldThreadTier": "high",
+      "primaryFamily": "red",
+      "secondaryFamily": "black",
+      "accentFamily": "gold"
+    }
   }
- },
- {
-  "key": "km-base-patterns-1-striped",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "striped",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-base-patterns-2-gradient",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-base-patterns-3-cloud",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "cloud",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-base-patterns-4-ray",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "ray",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-base-patterns-5-checkered",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "checkered",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-base-patterns-6-waves",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "waves",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-base-patterns-7-scales",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "scales",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-base-patterns-8-geometric",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "geometric",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-base-patterns-9-dragon",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "dragon",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-base-patterns-10-phoenix",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "phoenix",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-base-patterns-11-floral",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "floral",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-base-patterns-12-tribal",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "tribal",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-base-patterns-13-lattice",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "lattice",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-base-patterns-14-hexagonal",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "hexagonal",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-base-patterns-15-damask",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "damask",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-base-patterns-16-ikat",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "ikat",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-base-patterns-17-plaid",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "plaid",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-base-patterns-18-chevron",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "chevron",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-base-patterns-19-paisley",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "paisley",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-border-styles-0-simple",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "simple",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-border-styles-1-double",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "double",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-border-styles-2-ornate",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-border-styles-3-rope",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "rope",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-border-styles-4-scalloped",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "scalloped",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-embroidery-0-satin",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "ornate",
-   "embroideryStyle": "satin",
-   "mainSymbol": "dragon",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-embroidery-1-chain",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "ornate",
-   "embroideryStyle": "chain",
-   "mainSymbol": "dragon",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-embroidery-2-couching",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "ornate",
-   "embroideryStyle": "couching",
-   "mainSymbol": "dragon",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-embroidery-3-goldwork",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-symbols-0-dragon",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-symbols-1-phoenix",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "phoenix",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-symbols-2-tiger",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "tiger",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-symbols-3-mt-fuji",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "mt_fuji",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-symbols-4-waves",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "waves",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-symbols-5-sakura",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "sakura",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-symbols-6-pine",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "pine",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-symbols-7-crane",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "crane",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-symbols-8-rising-sun",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "rising_sun",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-symbols-9-lightning",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "lightning",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-symbols-10-carp",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "carp",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-symbols-11-lotus",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "lotus",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-symbols-12-thunder",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "thunder",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-symbols-13-cloud",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "cloud",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-symbols-14-moon",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "moon",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-symbols-15-star",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "star",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-secondary-symbols-0-waves",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "secondarySymbol": "waves",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-secondary-symbols-1-sakura",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "secondarySymbol": "sakura",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-secondary-symbols-2-pine",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "secondarySymbol": "pine",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-secondary-symbols-3-crane",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "secondarySymbol": "crane",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-secondary-symbols-4-carp",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "secondarySymbol": "carp",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-secondary-symbols-5-lotus",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "secondarySymbol": "lotus",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-secondary-symbols-6-cloud",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "secondarySymbol": "cloud",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-secondary-symbols-7-moon",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "secondarySymbol": "moon",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-gold-thread-density-0-density-0-15",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "goldThreadTier": "low",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-gold-thread-density-1-density-0-45",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-gold-thread-density-2-density-0-9",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "goldThreadTier": "high",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-color-schemes-0-indigo-gold",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-color-schemes-1-crimson-silver",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "goldThreadTier": "mid",
-   "primaryFamily": "red",
-   "secondaryFamily": "black",
-   "accentFamily": "gray"
-  }
- },
- {
-  "key": "km-color-schemes-2-forest-bronze",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "goldThreadTier": "mid",
-   "primaryFamily": "green",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-color-schemes-3-royal-purple",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "goldThreadTier": "mid",
-   "primaryFamily": "purple",
-   "secondaryFamily": "purple",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-color-schemes-4-navy-white",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "white"
-  }
- },
- {
-  "key": "km-color-schemes-5-black-gold",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "goldThreadTier": "mid",
-   "primaryFamily": "black",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-color-schemes-6-rust-cream",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "goldThreadTier": "mid",
-   "primaryFamily": "brown",
-   "secondaryFamily": "brown",
-   "accentFamily": "yellow"
-  }
- },
- {
-  "key": "km-color-schemes-7-teal-silver",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "gradient",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "goldThreadTier": "mid",
-   "primaryFamily": "teal",
-   "secondaryFamily": "black",
-   "accentFamily": "gray"
-  }
- },
- {
-  "key": "km-variety-0-v01-dragon-waves",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "waves",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "dragon",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "white"
-  }
- },
- {
-  "key": "km-variety-1-v02-fuji-checkered",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "checkered",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "mt_fuji",
-   "goldThreadTier": "mid",
-   "primaryFamily": "red",
-   "secondaryFamily": "black",
-   "accentFamily": "gray"
-  }
- },
- {
-  "key": "km-variety-2-v03-crane-lattice",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "lattice",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "crane",
-   "goldThreadTier": "mid",
-   "primaryFamily": "purple",
-   "secondaryFamily": "purple",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-variety-3-v04-tiger-scales",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "scales",
-   "borderStyle": "rope",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "tiger",
-   "goldThreadTier": "mid",
-   "primaryFamily": "brown",
-   "secondaryFamily": "brown",
-   "accentFamily": "yellow"
-  }
- },
- {
-  "key": "km-variety-4-v05-sakura-cloud",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "cloud",
-   "borderStyle": "ornate",
-   "embroideryStyle": "satin",
-   "mainSymbol": "sakura",
-   "goldThreadTier": "mid",
-   "primaryFamily": "teal",
-   "secondaryFamily": "black",
-   "accentFamily": "pink"
-  }
- },
- {
-  "key": "km-variety-5-v06-carp-ray",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "ray",
-   "borderStyle": "ornate",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "carp",
-   "secondarySymbol": "waves",
-   "goldThreadTier": "mid",
-   "primaryFamily": "blue",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-variety-6-v07-lightning-geo",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "geometric",
-   "borderStyle": "simple",
-   "embroideryStyle": "goldwork",
-   "mainSymbol": "lightning",
-   "goldThreadTier": "mid",
-   "primaryFamily": "black",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- },
- {
-  "key": "km-variety-7-v08-phoenix-damask",
-  "design": {
-   "tier": "makuuchi",
-   "basePattern": "damask",
-   "borderStyle": "ornate",
-   "embroideryStyle": "couching",
-   "mainSymbol": "phoenix",
-   "goldThreadTier": "high",
-   "primaryFamily": "red",
-   "secondaryFamily": "black",
-   "accentFamily": "gold"
-  }
- }
 ]

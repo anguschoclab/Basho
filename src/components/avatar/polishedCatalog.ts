@@ -108,11 +108,7 @@ const REQUIRED_STAGE_FIELDS = [
  * Count of mismatched non-required fields — tiebreak when several cataloged
  * cells satisfy the required stage fields; picks the most face-similar cell.
  */
-function minorDistance(
-  entry: ManifestEntry,
-  identity: AvatarIdentity,
-  stage: AvatarStage
-): number {
+function minorDistance(entry: ManifestEntry, identity: AvatarIdentity, stage: AvatarStage): number {
   let d = 0;
   for (const f of ID_FIELDS) if (entry.identity[f] !== identity[f]) d++;
   for (const f of STAGE_FIELDS) if (entry.stage[f] !== stage[f]) d++;
@@ -136,10 +132,7 @@ export function resolvePolishedAvatar(
     if (url) return url;
   }
 
-  const ck = JSON.stringify([
-    ID_FIELDS.map((f) => identity[f]),
-    STAGE_FIELDS.map((f) => stage[f]),
-  ]);
+  const ck = JSON.stringify([ID_FIELDS.map((f) => identity[f]), STAGE_FIELDS.map((f) => stage[f])]);
   const cached = cache.get(ck);
   if (cached !== undefined) return cached ?? undefined;
 

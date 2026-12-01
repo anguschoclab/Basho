@@ -90,9 +90,7 @@ export function toDescriptorDTO(
   const age = rikishiAge(r, world);
   // Fogged lens — perceived PA (0–200) rescaled to the legacy 0–100 seed
   // domain; never the hidden talentSeed. Neutral 50 when no observer exists.
-  const perceivedSeed = world?.playerHeyaId
-    ? perceivedPA(world, world.playerHeyaId, r) / 2
-    : 50;
+  const perceivedSeed = world?.playerHeyaId ? perceivedPA(world, world.playerHeyaId, r) / 2 : 50;
   return {
     descriptor: toRikishiDescriptor(rng, r, r.descriptor),
     potentialBand: NarrativeService.getPotentialBand(perceivedSeed),

@@ -61,8 +61,8 @@ function generatePressConference(world: WorldState, context: PressConferenceCont
       (h) => h.isYusho && h.bashoName === bashoName
     );
     const doubtedEntry =
-      world._preBashoAssessment?.rikishiAssessments?.get(champion.id)
-        ?.withdrawalRecommended === true && !champion.isKyujo;
+      world._preBashoAssessment?.rikishiAssessments?.get(champion.id)?.withdrawalRecommended ===
+        true && !champion.isKyujo;
     lines.push(
       ...generateChampionLines(champion, pressRng, bashoName, year, {
         wonViaPlayoff: context.wonViaPlayoff,
@@ -181,13 +181,9 @@ function generatePressConference(world: WorldState, context: PressConferenceCont
     const championRikishi = getRikishi(world, yushoId);
     if (championRikishi && championRikishi.division !== "makuuchi") {
       lines.push(
-        ...generateLowerDivisionChampionLines(
-          championRikishi,
-          pressRng,
-          bashoName,
-          year,
-          { division: championRikishi.division ?? "lower division" }
-        )
+        ...generateLowerDivisionChampionLines(championRikishi, pressRng, bashoName, year, {
+          division: championRikishi.division ?? "lower division",
+        })
       );
     }
   }

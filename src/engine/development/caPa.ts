@@ -59,12 +59,16 @@ export const MASS_CA_SHARE = 0.12;
 
 export function massScore(weightKg: number | undefined): number {
   if (weightKg == null || !Number.isFinite(weightKg)) return 0;
-  return Math.max(0, Math.min(100, ((weightKg - MASS_NORM_MIN_KG) / (MASS_NORM_MAX_KG - MASS_NORM_MIN_KG)) * 100));
+  return Math.max(
+    0,
+    Math.min(100, ((weightKg - MASS_NORM_MIN_KG) / (MASS_NORM_MAX_KG - MASS_NORM_MIN_KG)) * 100)
+  );
 }
 
 function weightedMean(stats: Partial<RikishiStats> | undefined): number {
   let acc = 0;
-  for (const k of TRAINABLE_STAT_KEYS) acc += ((stats?.[k] as number | undefined) ?? 0) * CA_STAT_WEIGHTS[k];
+  for (const k of TRAINABLE_STAT_KEYS)
+    acc += ((stats?.[k] as number | undefined) ?? 0) * CA_STAT_WEIGHTS[k];
   return acc + massScore(stats?.weight) * MASS_CA_SHARE; // 0–100 scale
 }
 
@@ -96,7 +100,7 @@ export function potentialAbility(r: Rikishi): number {
 /** 0–200 ability → 0–5 stars in half-star steps (FM convention). */
 export function abilityToStars(ability: number): number {
   const clamped = Math.max(0, Math.min(200, ability));
-  return Math.round((clamped / 20)) / 2;
+  return Math.round(clamped / 20) / 2;
 }
 
 /**

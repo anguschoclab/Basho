@@ -12,10 +12,7 @@ import { isSekitoriDivision } from "@/constants/engine/rankDisplay";
 import { MONTHLY_BURN_PER_RIKISHI } from "@/constants/engine/economy";
 import { TOP_RIKISHI_COUNT } from "@/constants/engine/npcStrategy";
 import { getHeyaRosterTarget } from "@/engine/generation/RecruitmentController";
-import {
-  perceivedTalentSeed,
-  scoutNoiseSpreadForHeya,
-} from "@/engine/recruitment/perceivedTalent";
+import { perceivedTalentSeed, scoutNoiseSpreadForHeya } from "@/engine/recruitment/perceivedTalent";
 import {
   spawnFinanceAgent,
   spawnGovernanceAgent,

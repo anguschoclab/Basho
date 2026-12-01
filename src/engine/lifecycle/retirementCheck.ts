@@ -38,10 +38,7 @@ import {
   RETIREMENT_FALLEN_PROB,
 } from "@/constants/engine/career";
 import { countsAsForeign } from "@/engine/utils/citizenshipUtils";
-import {
-  FOREIGN_STALL_DIVISIONS,
-  FOREIGN_STALL_BASHO,
-} from "@/constants/engine/recruitment";
+import { FOREIGN_STALL_DIVISIONS, FOREIGN_STALL_BASHO } from "@/constants/engine/recruitment";
 import {
   DROPOUT_MIN_AGE,
   DROPOUT_MAX_AGE,
@@ -252,8 +249,7 @@ function checkYouthDropout(
     rikishi.debutYear !== undefined && rikishi.debutYear <= currentYear
       ? currentYear - rikishi.debutYear
       : undefined;
-  const inDebutWindow =
-    debutAge !== undefined && debutAge <= 2 && age <= DROPOUT_MAX_AGE + 4;
+  const inDebutWindow = debutAge !== undefined && debutAge <= 2 && age <= DROPOUT_MAX_AGE + 4;
   if (!inAgeWindow && !inDebutWindow) return null;
   if (!DROPOUT_DIVISIONS.has(rikishi.division)) return null;
 

@@ -26,7 +26,13 @@ interface RikishiCombatTabProps {
   playerHeyaId?: string | null;
 }
 
-export function RikishiCombatTab({ rikishi, rawRikishi, isOwned = false, world, playerHeyaId }: RikishiCombatTabProps) {
+export function RikishiCombatTab({
+  rikishi,
+  rawRikishi,
+  isOwned = false,
+  world,
+  playerHeyaId,
+}: RikishiCombatTabProps) {
   const { rows: kimariteRows, totalWins } = useKimariteDistributionData(rikishi);
   return (
     <div className="space-y-8">

@@ -44,12 +44,13 @@ export function RikishiPotentialPanel({ rikishi, isOwned, world, observerHeyaId 
   const ceiling = pa.ceilingFraction;
   // 0–200 headline ratings through the observer's fog lens — own-roster
   // reads are near-truth by the fog model.
-  const ability = world && observerHeyaId
-    ? {
-        ca: perceivedCA(world, observerHeyaId, rikishi),
-        paBand: paPotentialBand(perceivedPA(world, observerHeyaId, rikishi)),
-      }
-    : null;
+  const ability =
+    world && observerHeyaId
+      ? {
+          ca: perceivedCA(world, observerHeyaId, rikishi),
+          paBand: paPotentialBand(perceivedPA(world, observerHeyaId, rikishi)),
+        }
+      : null;
 
   return (
     <div className="space-y-4">

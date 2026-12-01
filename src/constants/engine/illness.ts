@@ -14,11 +14,7 @@ export const DROPOUT_MAX_AGE = 20;
 /** Per-check quit probability for a struggling un-salaried youth (~6 checks/yr). */
 export const DROPOUT_PROB = 0.035;
 /** Divisions whose members can dropout — the three un-salaried tiers. */
-export const DROPOUT_DIVISIONS: ReadonlySet<string> = new Set([
-  "jonokuchi",
-  "jonidan",
-  "sandanme",
-]);
+export const DROPOUT_DIVISIONS: ReadonlySet<string> = new Set(["jonokuchi", "jonidan", "sandanme"]);
 /**
  * Ability modulation (user spec): high-CA or high-PA youth are far less
  * likely to quit — the beya and the boy himself both see the upside.

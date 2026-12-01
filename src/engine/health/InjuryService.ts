@@ -464,10 +464,10 @@ function applyInBoutInjury(
   // career). Compounds multiplicatively on recurrence; scouted PA is
   // untouched — the wrestler was still *meant* to be that good.
   const appliedSeverity = victim.injured
-    ? ((SEVERITY_RANK[inj.severity] ?? 0) >
+    ? (SEVERITY_RANK[inj.severity] ?? 0) >
       (SEVERITY_RANK[victim.injuryStatus?.severity ?? "moderate"] ?? 0)
-        ? inj.severity
-        : victim.injuryStatus?.severity)
+      ? inj.severity
+      : victim.injuryStatus?.severity
     : inj.severity;
   if (appliedSeverity === "serious" && victim.potential) {
     const prior = victim.potential.injuryDerailment ?? 1.0;
@@ -476,10 +476,7 @@ function applyInBoutInjury(
       rng.next() * (SERIOUS_INJURY_DERAIL_MAX - SERIOUS_INJURY_DERAIL_MIN);
     builder.updateRikishiNestedField(victim.id, "potential", {
       ...victim.potential,
-      injuryDerailment: Math.max(
-        SERIOUS_INJURY_DERAIL_FLOOR,
-        prior * (1 - loss)
-      ),
+      injuryDerailment: Math.max(SERIOUS_INJURY_DERAIL_FLOOR, prior * (1 - loss)),
     });
   }
 

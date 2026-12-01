@@ -243,14 +243,7 @@ export const NON_PERSISTED_WORLD_FIELDS: Record<string, string> = {
  * and bump CURRENT_SAVE_VERSION. Prior versions are rejected by
  * MigrationService — there is no migration path (v19: zero back-compat).
  */
-export type SaveVersion =
-  | "1.0.0"
-  | "1.1.0"
-  | "1.2.0"
-  | "1.3.0"
-  | "1.4.0"
-  | "1.5.0"
-  | "1.6.0";
+export type SaveVersion = "1.0.0" | "1.1.0" | "1.2.0" | "1.3.0" | "1.4.0" | "1.5.0" | "1.6.0";
 
 /** All recognized save versions (oldest first). Used by SaveSlotService and MigrationService. */
 export const KNOWN_SAVE_VERSIONS: readonly SaveVersion[] = [

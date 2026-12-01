@@ -152,7 +152,9 @@ export function onBashoEnded(world: WorldState): StateImpact {
           narrative: [
             {
               text: `${newLeader.shikona} closes the year with ${newLeader.value} wins — the most in a calendar year${
-                previousYearLeader ? ` since ${previousYearLeader.shikona}'s ${previousYearLeader.value}` : ""
+                previousYearLeader
+                  ? ` since ${previousYearLeader.shikona}'s ${previousYearLeader.value}`
+                  : ""
               }.`,
               id: `annual-wins-${newLeader.rikishiId}-${year}`,
               phase: "post_bout" as const,

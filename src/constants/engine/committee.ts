@@ -72,4 +72,3 @@ export const RIKISHI_COUNCIL_COMMITTEE: CommitteeSpec = {
   meritWeight: 1,
   factionWeight: 1,
 };
-

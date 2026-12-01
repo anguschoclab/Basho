@@ -140,11 +140,7 @@ function applyProdigyBonus(paPkg: {
     "balance",
   ];
   for (const key of keys) {
-    paPkg.stats[key] = clampInt(
-      (paPkg.stats[key] || 0) + PRODIGY_STAT_BONUS,
-      STAT_MIN,
-      STAT_MAX
-    );
+    paPkg.stats[key] = clampInt((paPkg.stats[key] || 0) + PRODIGY_STAT_BONUS, STAT_MIN, STAT_MAX);
   }
   paPkg.ceilingFraction = PRODIGY_PA_CEILING_FRACTION; // Prodigies always reach their full PA
   paPkg.developmentSpeed *= PRODIGY_DEVELOPMENT_SPEED_MULTIPLIER; // Faster growth

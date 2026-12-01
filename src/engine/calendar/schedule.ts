@@ -429,9 +429,7 @@ export function planDivisionCallups(args: {
     return all;
   };
   const rosterOf = (d: Division) =>
-    (rosterByDiv.get(d) ?? []).filter(
-      (r) => !excluded(d).has(r.id) && !busyToday.has(r.id)
-    );
+    (rosterByDiv.get(d) ?? []).filter((r) => !excluded(d).has(r.id) && !busyToday.has(r.id));
   const pushFixed = (d: Division, m: MatchSchedule) => {
     const list = plan.fixedBouts.get(d) ?? [];
     list.push(m);
@@ -965,9 +963,7 @@ export function ensureRollingTorikumi(world: WorldState, throughDay?: number): S
       builder.merge(dayImpact);
       runningWorld = resolveImpacts(runningWorld, [dayImpact]);
       // matches grow as days are scheduled — rebuild the day index.
-      scheduledDays = new Set(
-        (runningWorld.currentBasho?.matches ?? []).map((m) => m.day ?? 1)
-      );
+      scheduledDays = new Set((runningWorld.currentBasho?.matches ?? []).map((m) => m.day ?? 1));
     }
     if (d > maxPosted) maxPosted = d;
   }

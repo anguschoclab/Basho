@@ -43,7 +43,12 @@ export function buildRetiredRikishiSummary(rikishi: Rikishi): RetiredRikishiSumm
     if (snap.isJunYusho) junYushoCount++;
     if (snap.division === "makuuchi") makuuchiBasho++;
     if (snap.division === "makuuchi" || snap.division === "juryo") sekitoriBasho++;
-    if (snap.rank === "yokozuna" || snap.rank === "ozeki" || snap.rank === "sekiwake" || snap.rank === "komusubi")
+    if (
+      snap.rank === "yokozuna" ||
+      snap.rank === "ozeki" ||
+      snap.rank === "sekiwake" ||
+      snap.rank === "komusubi"
+    )
       sanyakuBasho++;
 
     // Sansho (special prizes)

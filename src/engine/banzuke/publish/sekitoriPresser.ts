@@ -43,10 +43,7 @@ export function emitSekitoriPresser(
     };
 
     // The promotee's own statement — always.
-    push(
-      BardEngine.resolve(rng, "events.narrative.sekitori_presser.quote", tokens),
-      "quote"
-    );
+    push(BardEngine.resolve(rng, "events.narrative.sekitori_presser.quote", tokens), "quote");
 
     // The stablemaster's comment — weight directive when a gain program runs.
     const heya = getHeya(world, rikishi.heyaId);

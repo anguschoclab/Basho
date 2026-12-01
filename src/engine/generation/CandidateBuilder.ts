@@ -473,7 +473,7 @@ export function convertCandidateToRikishi(args: {
     // foreign-slot violations on absorbed stables).
     citizenshipStatus: candidate.dualCitizen
       ? ("dual" as const)
-      : candidate.citizenshipStatus ?? converted.citizenshipStatus,
+      : (candidate.citizenshipStatus ?? converted.citizenshipStatus),
   };
   return converted;
 }

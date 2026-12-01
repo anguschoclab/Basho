@@ -24,11 +24,7 @@ import {
  * Move a heya to a different ichimon. Applies the political cost
  * (capital + reputation) and records a headline ruling.
  */
-export function changeHeyaIchimon(
-  world: WorldState,
-  heyaId: Id,
-  target: IchimonName
-): StateImpact {
+export function changeHeyaIchimon(world: WorldState, heyaId: Id, target: IchimonName): StateImpact {
   const builder = createImpactBuilder("changeHeyaIchimon");
   const heya = getHeya(world, heyaId);
   if (!heya || heya.ichimon === target) return builder.build();

@@ -96,10 +96,7 @@ export function runAutoSim(
   // Capture the champion's identity at crown time — finalizeReport resolves
   // names from the world at year-end, and a champion whose record leaves both
   // maps (whatever the path) would otherwise print as "Unknown" forever.
-  const championCounts = new Map<
-    string,
-    { yusho: number; shikona: string; bestRank: string }
-  >();
+  const championCounts = new Map<string, { yusho: number; shikona: string; bestRank: string }>();
   const cumulativeKimarite: Record<string, number> = {};
   let prevKimariteStats: Record<string, number> = {};
   let yokozunaVacantBashoCount = 0;

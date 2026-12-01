@@ -77,7 +77,9 @@ export function foreignSlotBidAggression(
   if (age >= FOREIGN_BID_TAPER_START_AGE) {
     return (
       base *
-      (1 - (age - FOREIGN_BID_TAPER_START_AGE) / (FOREIGN_BID_TAPER_END_AGE - FOREIGN_BID_TAPER_START_AGE))
+      (1 -
+        (age - FOREIGN_BID_TAPER_START_AGE) /
+          (FOREIGN_BID_TAPER_END_AGE - FOREIGN_BID_TAPER_START_AGE))
     );
   }
   return base;

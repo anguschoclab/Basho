@@ -213,10 +213,9 @@ function FoundBranchSection({ world }: { world: WorldState }) {
             Found a Branch Stable
           </p>
           <p className="text-xs text-muted-foreground max-w-md">
-            Your master leaves this stable to open a new heya under your control —
-            taking up to {FOUNDING_FOLLOWER_MAX} unsalaried deshi and the{" "}
-            {FOUNDING_SEED_FUNDS.toLocaleString()} seed from this stable's funds.
-            The JSA seats a caretaker here.
+            Your master leaves this stable to open a new heya under your control — taking up to{" "}
+            {FOUNDING_FOLLOWER_MAX} unsalaried deshi and the {FOUNDING_SEED_FUNDS.toLocaleString()}{" "}
+            seed from this stable's funds. The JSA seats a caretaker here.
           </p>
           {!eligibility.canFound && (
             <p className="text-[10px] font-bold uppercase tracking-widest text-destructive">
@@ -240,10 +239,9 @@ function FoundBranchSection({ world }: { world: WorldState }) {
             <AlertDialogHeader>
               <AlertDialogTitle>Found a branch stable?</AlertDialogTitle>
               <AlertDialogDescription>
-                You will leave this stable and take over the new heya. Up to{" "}
-                {FOUNDING_FOLLOWER_MAX} of your unsalaried deshi follow you; the old
-                stable pays the seed and gets a JSA caretaker master. This cannot be
-                undone.
+                You will leave this stable and take over the new heya. Up to {FOUNDING_FOLLOWER_MAX}{" "}
+                of your unsalaried deshi follow you; the old stable pays the seed and gets a JSA
+                caretaker master. This cannot be undone.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>

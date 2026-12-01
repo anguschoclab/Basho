@@ -41,7 +41,10 @@ import {
   applyWeeklyOtotodeshiEffects,
   isEligibleForTsukebito,
 } from "@/engine/training/TsukebitoService";
-import { applyWeightJourneyTick, applyPhysicalMaturationTick } from "@/engine/training/WeightJourney";
+import {
+  applyWeightJourneyTick,
+  applyPhysicalMaturationTick,
+} from "@/engine/training/WeightJourney";
 import { EntityCollection } from "@/engine/core/EntityCollection";
 import { getRikishi } from "@/engine/core/queries";
 

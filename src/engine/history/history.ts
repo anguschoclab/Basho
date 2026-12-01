@@ -155,8 +155,7 @@ export function checkShikonaChange(
 
   // W AA12 — makushita → juryo (sekitori debut) is the most common real
   // rename threshold: a fresh juryo man who was never juryo before.
-  const promotedToSekitori =
-    !prevRank?.includes("juryo") && rikishi.division === "juryo";
+  const promotedToSekitori = !prevRank?.includes("juryo") && rikishi.division === "juryo";
 
   // Check for juryo → makuuchi promotion. "makuuchi" is a division, never a
   // rank name — the debut rank is maegashira, so match makuuchi rank names
@@ -209,8 +208,7 @@ export function checkShikonaChange(
     });
     return {
       shikona: inherited,
-      inheritedFrom:
-        inherited === oyakata.formerShikona ? oyakata.formerShikona : undefined,
+      inheritedFrom: inherited === oyakata.formerShikona ? oyakata.formerShikona : undefined,
     };
   }
 
@@ -219,10 +217,14 @@ export function checkShikonaChange(
     ? SHIKONA_CHANGE_SEKITORI_PROBABILITY
     : SHIKONA_CHANGE_BASE_PROBABILITY; // 30% base chance
 
-  if (archetype === "traditionalist") baseProbability = Math.max(baseProbability, SHIKONA_CHANGE_PROBABILITY_TRADITIONALIST);
-  if (archetype === "tyrant") baseProbability = Math.max(baseProbability, SHIKONA_CHANGE_PROBABILITY_TYRANT);
-  if (archetype === "nurturer") baseProbability = Math.max(baseProbability, SHIKONA_CHANGE_PROBABILITY_NURTURER);
-  if (archetype === "scientist") baseProbability = Math.max(baseProbability, SHIKONA_CHANGE_PROBABILITY_SCIENTIST);
+  if (archetype === "traditionalist")
+    baseProbability = Math.max(baseProbability, SHIKONA_CHANGE_PROBABILITY_TRADITIONALIST);
+  if (archetype === "tyrant")
+    baseProbability = Math.max(baseProbability, SHIKONA_CHANGE_PROBABILITY_TYRANT);
+  if (archetype === "nurturer")
+    baseProbability = Math.max(baseProbability, SHIKONA_CHANGE_PROBABILITY_NURTURER);
+  if (archetype === "scientist")
+    baseProbability = Math.max(baseProbability, SHIKONA_CHANGE_PROBABILITY_SCIENTIST);
 
   // Increase probability for sanyaku promotion
   if (promotedToSanyaku) baseProbability += SHIKONA_CHANGE_SANYAKU_BONUS;

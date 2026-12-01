@@ -75,7 +75,10 @@ const HEYA_NAME_TRADITIONS: Record<string, { colors: string[]; motifs: CrestMoti
   },
   Yamahibiki: { colors: ["#2F4F4F", "#FFFFFF", "#C0C0C0"], motifs: ["mountain", "dragon", "pine"] },
   Otowayama: { colors: ["#708090", "#FFFFFF", "#DAA520"], motifs: ["mountain", "tiger", "pine"] },
-  Asahiyama: { colors: ["#FFD700", "#8B0000", "#FFFFFF"], motifs: ["rising_sun", "mountain", "dragon"] },
+  Asahiyama: {
+    colors: ["#FFD700", "#8B0000", "#FFFFFF"],
+    motifs: ["rising_sun", "mountain", "dragon"],
+  },
   Oshima: { colors: ["#000080", "#FFD700", "#FFFFFF"], motifs: ["waves", "tiger", "dragon"] },
   Futagoyama: {
     colors: ["#228B22", "#FFFFFF", "#FFD700"],

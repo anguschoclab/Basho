@@ -256,46 +256,46 @@ const StablesTab = ({
           {heyas
             .filter((heya: Heya) => (heya.lineage?.length ?? 0) > 0)
             .map((heya: Heya) => (
-            <Card key={heya.id} className="paper border-l-4 border-l-primary">
-              <CardHeader>
-                <CardTitle className="font-display text-xl">{heya.nameJa || heya.name}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="flex gap-4 overflow-x-auto pb-4">
-                  {(heya.lineage || []).map((tenure: LineageTenure, idx: number) => (
-                    <div
-                      key={idx}
-                      className="flex-shrink-0 w-56 bg-secondary/50 p-4 border border-border rounded-xs relative"
-                    >
-                      <div className="absolute -left-2 top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-primary" />
-                      <div className="text-muted-foreground text-[10px] uppercase tracking-wider font-mono mb-1">
-                        Generation {tenure.generation}
-                        {tenure.notes ? ` · ${tenure.notes}` : ""}
-                      </div>
-                      <div className="text-lg font-display font-semibold mb-1">{tenure.name}</div>
-                      <div className="text-sm text-muted-foreground font-mono mb-3">
-                        {tenure.startYear} — {tenure.endYear || "Present"}
-                      </div>
-                      <div className="text-xs space-y-1 border-t border-border pt-2 font-mono">
-                        <div className="flex justify-between">
-                          <span className="text-muted-foreground">Sekitori:</span>
-                          <span className="text-foreground">
-                            {tenure.achievements?.sekitoriCount ?? 0}
-                          </span>
+              <Card key={heya.id} className="paper border-l-4 border-l-primary">
+                <CardHeader>
+                  <CardTitle className="font-display text-xl">{heya.nameJa || heya.name}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="flex gap-4 overflow-x-auto pb-4">
+                    {(heya.lineage || []).map((tenure: LineageTenure, idx: number) => (
+                      <div
+                        key={idx}
+                        className="flex-shrink-0 w-56 bg-secondary/50 p-4 border border-border rounded-xs relative"
+                      >
+                        <div className="absolute -left-2 top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-primary" />
+                        <div className="text-muted-foreground text-[10px] uppercase tracking-wider font-mono mb-1">
+                          Generation {tenure.generation}
+                          {tenure.notes ? ` · ${tenure.notes}` : ""}
                         </div>
-                        <div className="flex justify-between">
-                          <span className="text-muted-foreground">Titles:</span>
-                          <span className="text-foreground">
-                            {tenure.achievements?.titlesWon ?? 0}
-                          </span>
+                        <div className="text-lg font-display font-semibold mb-1">{tenure.name}</div>
+                        <div className="text-sm text-muted-foreground font-mono mb-3">
+                          {tenure.startYear} — {tenure.endYear || "Present"}
+                        </div>
+                        <div className="text-xs space-y-1 border-t border-border pt-2 font-mono">
+                          <div className="flex justify-between">
+                            <span className="text-muted-foreground">Sekitori:</span>
+                            <span className="text-foreground">
+                              {tenure.achievements?.sekitoriCount ?? 0}
+                            </span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-muted-foreground">Titles:</span>
+                            <span className="text-foreground">
+                              {tenure.achievements?.titlesWon ?? 0}
+                            </span>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
         </div>
       </section>
 

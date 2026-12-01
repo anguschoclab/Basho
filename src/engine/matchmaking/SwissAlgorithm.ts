@@ -335,9 +335,9 @@ function phase2(
 
   // Sanyaku order is static (banzukeOrdinal doesn't change mid-loop) — sort
   // once, then each pullup takes the first currently-unpaired entry.
-  const sanyakuByRank = pool.filter(isSanyakuRikishi).sort(
-    (a, b) => banzukeOrdinal(a) - banzukeOrdinal(b)
-  );
+  const sanyakuByRank = pool
+    .filter(isSanyakuRikishi)
+    .sort((a, b) => banzukeOrdinal(a) - banzukeOrdinal(b));
   for (const r of pool) {
     const rec = standings?.get(r.id) ?? { wins: 0, losses: 0 };
     if (rec.wins >= HOT_STREAK_WINS_THRESHOLD && rec.losses === 0 && !isSanyakuRikishi(r)) {
@@ -577,7 +577,13 @@ function phaseContenders(
   // holding the top unfaced bout for the final day.
   const reservedKey = findReservedFinaleKey(basho, elites, facedSet, paired, day, rivalriesState);
   const { koreyoriPairings } = pairEliteBlock(
-    basho, elites, facedSet, paired, day, rivalriesState, reservedKey
+    basho,
+    elites,
+    facedSet,
+    paired,
+    day,
+    rivalriesState,
+    reservedKey
   );
 
   const swissPool: Rikishi[] = [];
@@ -630,9 +636,7 @@ function phase3(
   }
 
   const elites = remainingElites(pool, paired);
-  const { koreyoriPairings } = pairEliteBlock(
-    basho, elites, facedSet, paired, day, rivalriesState
-  );
+  const { koreyoriPairings } = pairEliteBlock(basho, elites, facedSet, paired, day, rivalriesState);
 
   if (koreyoriPairings.length > 0) {
     const finaleIdx = FINALE_INDEX;

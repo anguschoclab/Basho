@@ -179,9 +179,14 @@ export function rollPotential(args: {
   const isMongolian = nationality === "Mongolia";
   // Post-2022 pipelines: Ukraine + Kazakhstan wrestlers carry the same
   // Eastern-European frame bias as the legacy Georgia/Russia corridor.
-  const isEastEuropean = ["Georgia", "Russia", "Bulgaria", "Estonia", "Ukraine", "Kazakhstan"].includes(
-    nationality ?? ""
-  );
+  const isEastEuropean = [
+    "Georgia",
+    "Russia",
+    "Bulgaria",
+    "Estonia",
+    "Ukraine",
+    "Kazakhstan",
+  ].includes(nationality ?? "");
   const isAmericas = ["Brazil", "USA", "Hawaii"].includes(nationality ?? "");
 
   const mods = (profile.statModifiers || {}) as Record<string, number | undefined>;
@@ -238,8 +243,15 @@ export function rollPotential(args: {
   // reachable ceiling to 35-65% of PA; scouts still see the full PA — you
   // only learn he busted in retrospect.
   const paMean =
-    (paStats.power + paStats.technique + paStats.speed + paStats.stamina +
-      paStats.mental + paStats.adaptability + paStats.balance + paStats.aggression) / 8;
+    (paStats.power +
+      paStats.technique +
+      paStats.speed +
+      paStats.stamina +
+      paStats.mental +
+      paStats.adaptability +
+      paStats.balance +
+      paStats.aggression) /
+    8;
   const bustFraction =
     (eliteCeiling === true || paMean >= BUST_ELITE_PA_MEAN) && rng.next() < BUST_CHANCE
       ? BUST_FRACTION_MIN + rng.next() * (BUST_FRACTION_MAX - BUST_FRACTION_MIN)

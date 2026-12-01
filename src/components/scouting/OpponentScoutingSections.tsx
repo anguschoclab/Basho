@@ -114,9 +114,14 @@ export function OpponentCard({
 
             {/* Perceived ability — CA ★ and PA band through the fog */}
             <div className="flex items-center gap-3 mt-1.5 text-xs">
-              <span className="text-gold tracking-tight" title={`Perceived ability ${r.perceivedCa ?? 0}/200`}>
+              <span
+                className="text-gold tracking-tight"
+                title={`Perceived ability ${r.perceivedCa ?? 0}/200`}
+              >
                 {"★".repeat(r.caStarRating ?? 0)}
-                <span className="text-muted-foreground/40">{"☆".repeat(5 - (r.caStarRating ?? 0))}</span>
+                <span className="text-muted-foreground/40">
+                  {"☆".repeat(5 - (r.caStarRating ?? 0))}
+                </span>
               </span>
               <span className="text-muted-foreground uppercase tracking-widest text-[10px] font-bold">
                 Ceiling: {(r.paBand ?? "average").replaceAll("_", " ")}

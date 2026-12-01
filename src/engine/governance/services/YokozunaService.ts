@@ -408,13 +408,7 @@ function evaluateActiveYokozuna(
   for (const rikishiId of world.activeRikishiIds) {
     const rikishi = getRikishi(world, rikishiId);
     if (!rikishi || rikishi.rank !== "yokozuna") continue;
-    evaluateOneYokozuna(
-      rikishi,
-      world,
-      chairmanName,
-      builder,
-      rikishi.id === favoriteId
-    );
+    evaluateOneYokozuna(rikishi, world, chairmanName, builder, rikishi.id === favoriteId);
     if ((rikishi.currentBashoWins ?? 0) > (rikishi.currentBashoLosses ?? 0)) {
       kkYokozuna.push(rikishi);
     }

@@ -174,7 +174,11 @@ function awardSansho(
   // W AA — career ordinal for this prize type (post-increment count): the
   // ceremony names "his second Fighting Spirit prize".
   const ordinal =
-    (type === "Shukun" ? currentSp.shukunSho : type === "Kanto" ? currentSp.kantoSho : currentSp.ginoSho) + 1;
+    (type === "Shukun"
+      ? currentSp.shukunSho
+      : type === "Kanto"
+        ? currentSp.kantoSho
+        : currentSp.ginoSho) + 1;
 
   // Generate sansho ceremony narrative (Gap 4)
   const prizeName = type === "Shukun" ? "Shukun-sho" : type === "Kanto" ? "Kanto-sho" : "Gino-sho";

@@ -31,15 +31,13 @@ export const EXHIBITION_INJURY_FATIGUE_PENALTY = 2;
  * what make summer jungyo dangerous.
  */
 export const JUNGYO_FATIGUE_PER_TOUR_DAY = 0.5;
-export const JUNGYO_SEASON_FATIGUE_MULT: Record<
-  "winter" | "spring" | "summer" | "autumn",
-  number
-> = {
-  winter: 0.75,
-  spring: 1.0,
-  summer: 1.5,
-  autumn: 1.0,
-};
+export const JUNGYO_SEASON_FATIGUE_MULT: Record<"winter" | "spring" | "summer" | "autumn", number> =
+  {
+    winter: 0.75,
+    spring: 1.0,
+    summer: 1.5,
+    autumn: 1.0,
+  };
 
 /**
  * WS-14 — consecutive jungyō tours an eligible yokozuna may skip before the

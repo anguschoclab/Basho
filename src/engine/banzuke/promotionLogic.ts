@@ -73,11 +73,7 @@ export function bestTierAllowed(
   // WS-11 — jōi demotion: a make-koshi komusubi/sekiwake is no longer
   // sanyaku-eligible — he drops to the maegashira band (the bounded jōi
   // cushion in scoreBanzukeCandidates softens how deep he lands).
-  if (
-    (rank === "komusubi" || rank === "sekiwake") &&
-    perf &&
-    (perf.losses ?? 0) > (perf.wins ?? 0)
-  )
+  if ((rank === "komusubi" || rank === "sekiwake") && perf && (perf.losses ?? 0) > (perf.wins ?? 0))
     return 5;
 
   if (rank === "maegashira") {
@@ -124,12 +120,7 @@ export function bestTierAllowed(
   // An absentee never holds his division nor promotes — not even via
   // the quota backstop, which pulls the next ACTIVE body instead.
   // Yokozuna and non-demoted ōzeki retain rank via their own machinery.
-  if (
-    tier > 2 &&
-    perf &&
-    (perf.absences ?? 0) > 0 &&
-    (perf.wins ?? 0) === 0
-  ) {
+  if (tier > 2 && perf && (perf.absences ?? 0) > 0 && (perf.wins ?? 0) === 0) {
     const floorTier = KYUJO_FLOOR_TIER_BY_DIVISION[entry.division];
     if (floorTier !== undefined && floorTier > tier) return floorTier;
   }

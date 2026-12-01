@@ -189,9 +189,7 @@ function applySession(
   const hostAdds = new Map<string, string[]>();
   // practicePartners lists are invariant for the session (builder writes
   // land on the impact, not on world objects) — snapshot once as Sets.
-  const partnerExisting = new Map(
-    partners.map((p) => [p.id, new Set(p.practicePartners ?? [])])
-  );
+  const partnerExisting = new Map(partners.map((p) => [p.id, new Set(p.practicePartners ?? [])]));
   for (const id of rikishiIds) {
     const r = getRikishi(world, id);
     if (!r || r.heyaId !== heyaId) continue;

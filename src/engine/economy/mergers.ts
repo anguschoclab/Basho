@@ -297,9 +297,7 @@ export function findMergerTarget(
   // Ichimon coordination comes first (real JSA practice): a closing
   // stable's roster is placed within the clan when a viable same-ichimon
   // heya exists; prestige/funds only break ties inside the clan.
-  const inClan = source.ichimon
-    ? candidates.filter((h) => h.ichimon === source.ichimon)
-    : [];
+  const inClan = source.ichimon ? candidates.filter((h) => h.ichimon === source.ichimon) : [];
   const pool = inClan.length > 0 ? inClan : candidates;
 
   // Weight by prestige and funds
