@@ -20,7 +20,6 @@ import {
 import { checkNaturalizations } from "@/engine/lifecycle/naturalization";
 import { runCareerJournalUpdates, openRecruitmentWindow } from "@/engine/lifecycle/RegistryService";
 import { runHistoryUpdates } from "@/engine/history/history";
-import { runElections } from "@/engine/governance/services/ScandalService";
 import { runAlmanacNarrativeUpdate } from "@/engine/almanac/narrativeEnrichment";
 
 /**
@@ -58,7 +57,6 @@ export function runPostBashoResolution(world: WorldState): WorldState {
     (w) => runCareerJournalUpdates(w),
     (w) => runHistoryUpdates(w),
     (w) => runAlmanacNarrativeUpdate(w),
-    (w) => runElections(w),
     (w) => checkNaturalizations(w),
     (w) => MediaService.processWeeklyMediaBoundary(w),
     (w) => onBashoEnded(w),

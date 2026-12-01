@@ -84,6 +84,7 @@ import { runPrestigeDecay } from "@/engine/history/prestige";
 import { runGovernanceReview, runAIMetaDrift } from "@/engine/governance/services/governanceReview";
 import { processAllRetirements } from "@/engine/lifecycle/processRetirements";
 import { onBashoEnded } from "@/engine/history/records";
+import { runElections } from "@/engine/governance/services/ScandalService";
 import * as ImpactResolver from "@/engine/core/ImpactResolver";
 import { openRecruitmentWindow } from "@/engine/lifecycle/RegistryService";
 import { runRetiredRikishiSummarization } from "@/engine/history/archival";
@@ -183,6 +184,18 @@ describe("runPostBashoResolution", () => {
     expect((runRetiredRikishiSummarization as ReturnType<typeof vi.fn>).mock.calls).toHaveLength(0);
     runPostBashoResolution(makeWorld(11)); // November
     expect((runRetiredRikishiSummarization as ReturnType<typeof vi.fn>).mock.calls).toHaveLength(0);
+  });
+
+  it("does NOT call runElections — biennial gate lives in phase06_yearly_boundary (V22-32)", () => {
+    // JSA board elections are biennial (year % 2 === 0) and fire at the yearly
+    // boundary via phase06 in BOTH paths — the file's own comment says they
+    // were deliberately excluded from AutoSim because the tick pipeline
+    // covers them. Running them post-basho fired them 6x/yr (politicalCapital
+    // +48/yr, boardSeatsWon ~12x, force-heals sanctioned members).
+    // RED pre-fix: the entry in the post-basho sequence calls it every basho.
+    runPostBashoResolution(makeWorld(1));
+    runPostBashoResolution(makeWorld(2));
+    expect((runElections as ReturnType<typeof vi.fn>).mock.calls).toHaveLength(0);
   });
 });
 
