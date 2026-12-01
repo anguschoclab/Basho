@@ -8,7 +8,7 @@
 
 import type { WorldState } from "@/engine/types/world";
 import type { Id } from "@/engine/types/common";
-import type { HeyaTrainingState, IndividualFocus } from "@/engine/types/training";
+import type { DaySchedule, HeyaTrainingState, IndividualFocus } from "@/engine/types/training";
 import type { Rikishi, RikishiStats } from "@/engine/types/rikishi";
 import type { CombatArchetype } from "@/engine/types/combat";
 import type { ImpactBuilder } from "@/engine/core/ImpactBuilder";
@@ -17,11 +17,13 @@ import { STAT_GROUP } from "@/constants/engine/development";
 import {
   calculateFatigueDelta,
   calculateGains,
-  calculateGrowthVector,
+  calculateGrowthWithModifiers,
   calculateAgeDecay,
+  extractTrainingModifiers,
   getEffectiveCeiling,
+  type TrainingModifiers,
 } from "@/engine/training/TrainingMath";
-import { getHeyaStaffBonuses } from "@/engine/economy/staff";
+import { getHeyaStaffBonuses, type StaffBonuses } from "@/engine/economy/staff";
 import {
   DRILL_EFFECTS,
   EXPERIENCE_GROWTH_MULTIPLIER,
@@ -39,11 +41,45 @@ import {
   REST_FATIGUE_FLOOR_BASE,
 } from "@/constants/engine/training";
 import { InfrastructureService } from "@/engine/economy/InfrastructureService";
+import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
 import { RNGRegistry } from "@/engine/core/RNGRegistry";
 import { ensureHeyaTrainingState } from "@/engine/training/TrainingService";
 
 type RikishiUpdates = Partial<Rikishi>;
 type FocusMapCache = Map<Id, Map<Id, IndividualFocus>>;
+type InfraBonuses = ReturnType<(typeof InfrastructureService)["getHeyaBonuses"]>;
+
+/**
+ * Loop-invariant heya context for the weekly training tick.
+ *
+ * Everything below is a pure function of (world, heyaId), and the world is
+ * never mutated while the per-rikishi loop runs — updates accumulate in the
+ * impact builder and apply only after the loop. Computing these once per
+ * heya instead of once per rikishi is therefore output-identical, and turns
+ * O(rikishi) staff/facility/modifier aggregation into O(heyas).
+ */
+export interface HeyaWeekContext {
+  beyaState: HeyaTrainingState;
+  restFloor: number;
+  staffBonuses: StaffBonuses;
+  infra: InfraBonuses;
+  modifiers: TrainingModifiers;
+  /** Lazily computed all-asageiko vector, shared by rikishi without a weeklyPlan. */
+  defaultDrillVector?: DrillVector;
+}
+
+/** Build the loop-invariant heya context (see HeyaWeekContext docs). */
+export function buildHeyaWeekContext(world: WorldState, heyaId: Id): HeyaWeekContext {
+  const heya = EntityCollection.getHeya(world, heyaId);
+  const infra = InfrastructureService.getHeyaBonuses(heya);
+  return {
+    beyaState: ensureHeyaTrainingState(world, heyaId),
+    restFloor: Math.max(0, REST_FATIGUE_FLOOR_BASE + infra.fatigueFloor),
+    staffBonuses: getHeyaStaffBonuses(world, heyaId),
+    infra,
+    modifiers: extractTrainingModifiers(heya, world),
+  };
+}
 
 /**
  * Phase 5: Burnout Logic
@@ -208,19 +244,17 @@ type DrillVector = {
   fatigue: number;
 };
 
-/** Step 2: aggregate the 6-day weekly drill plan into a stat vector. */
-function aggregateDrillVector(beyaState: HeyaTrainingState, rikishi: Rikishi): DrillVector {
-  // If a manual schedule is provided, we aggregate the 6-day impact.
-  // Otherwise, we default to Asageiko (basic conditioning).
-  const weeklyPlan = beyaState.weeklyPlan?.[rikishi.id] || {
-    1: "asageiko",
-    2: "asageiko",
-    3: "asageiko",
-    4: "asageiko",
-    5: "asageiko",
-    6: "asageiko",
-  };
+/** Fallback week for rikishi with no manual schedule — module constant so it is never re-allocated per rikishi. */
+const DEFAULT_WEEKLY_PLAN: DaySchedule = {
+  1: "asageiko",
+  2: "asageiko",
+  3: "asageiko",
+  4: "asageiko",
+  5: "asageiko",
+  6: "asageiko",
+};
 
+function sumDrillPlan(weeklyPlan: DaySchedule): DrillVector {
   const drillVector: DrillVector = {
     power: 0,
     speed: 0,
@@ -246,27 +280,46 @@ function aggregateDrillVector(beyaState: HeyaTrainingState, rikishi: Rikishi): D
   return drillVector;
 }
 
+/** Step 2: aggregate the 6-day weekly drill plan into a stat vector. */
+function aggregateDrillVector(ctx: HeyaWeekContext, rikishi: Rikishi): DrillVector {
+  const weeklyPlan = ctx.beyaState.weeklyPlan?.[rikishi.id];
+  // Every rikishi without an explicit plan drills the same default week —
+  // compute the vector once per heya context and share it (read-only).
+  if (!weeklyPlan) {
+    ctx.defaultDrillVector ??= sumDrillPlan(DEFAULT_WEEKLY_PLAN);
+    return ctx.defaultDrillVector;
+  }
+  return sumDrillPlan(weeklyPlan);
+}
+
 /** Growth vector with staff bonuses, drill vector, and infrastructure buffs. */
 function computeFinalGrowth(
   rikishi: Rikishi,
   profile: HeyaTrainingState["activeProfile"],
   individualFocus: IndividualFocus | undefined,
   drillVector: DrillVector,
-  world: WorldState
+  world: WorldState,
+  ctx: HeyaWeekContext
 ) {
-  const heya = EntityCollection.getHeya(world, rikishi.heyaId);
-  const staffBonuses = getHeyaStaffBonuses(world, rikishi.heyaId);
-  const infra = InfrastructureService.getHeyaBonuses(heya);
+  const { staffBonuses, infra } = ctx;
 
   // Use calculateGains (pipeline-friendly) for player heya rikishi when
-  // activeModifiers are available from phase02_context. Fall back to
-  // calculateGrowthVector for NPC heya (extracts modifiers from heya/world).
+  // activeModifiers are available from phase02_context. For NPC heyas the
+  // modifiers were extracted once into the shared heya context —
+  // calculateGrowthVector(profile, focus, r, heya, world) is exactly
+  // calculateGrowthWithModifiers(..., extractTrainingModifiers(heya, world), year).
   const activeModifiers = world.transientContext?.activeModifiers;
   const isPlayerHeya = rikishi.heyaId === world.playerHeyaId;
   const growth =
     isPlayerHeya && activeModifiers
       ? calculateGains(rikishi, activeModifiers, profile, individualFocus, world.year)
-      : calculateGrowthVector(profile, individualFocus, rikishi, heya, world);
+      : calculateGrowthWithModifiers(
+          profile,
+          individualFocus,
+          rikishi,
+          ctx.modifiers,
+          world.year ?? DEFAULT_START_YEAR
+        );
 
   // P3: per-rikishi effort level scales total growth (hard trains harder).
   const effortMult =
@@ -345,11 +398,9 @@ function applyStatBounds(
   // 4. Final Enforcements (Clamping & Stat Floors)
   (Object.keys(STAT_GROUP) as Array<keyof typeof STAT_GROUP>).forEach((key) => {
     const statsKey = key;
-    const ceiling = getEffectiveCeiling(
-      { ...rikishi, stats: newStats } as Rikishi,
-      statsKey,
-      world
-    );
+    // getEffectiveCeiling reads talentSeed/potential/birthYear — never
+    // rikishi.stats — so pass rikishi directly and skip the per-key clone.
+    const ceiling = getEffectiveCeiling(rikishi, statsKey, world);
     let val = newStats[statsKey];
     // Recover missing/corrupt values (e.g. aggression is never assigned
     // above; a wiped or partial stats object yields undefined/NaN here).
@@ -440,11 +491,19 @@ function applyGrowthStep(
   drillVector: DrillVector,
   world: WorldState,
   updates: RikishiUpdates,
-  builder: ImpactBuilder
+  builder: ImpactBuilder,
+  ctx: HeyaWeekContext
 ) {
   if (rikishi.injured || updates.injured) return;
 
-  const finalGrowth = computeFinalGrowth(rikishi, profile, individualFocus, drillVector, world);
+  const finalGrowth = computeFinalGrowth(
+    rikishi,
+    profile,
+    individualFocus,
+    drillVector,
+    world,
+    ctx
+  );
 
   // Pre-snapshot for milestone checks
   const prevPower = rikishi.stats.power ?? 50;
@@ -530,14 +589,17 @@ export function processRikishiWeekly(
   rikishi: Rikishi,
   world: WorldState,
   focusMapCache: FocusMapCache,
-  builder: ImpactBuilder
+  builder: ImpactBuilder,
+  heyaCtx?: HeyaWeekContext
 ) {
-  const beyaState = ensureHeyaTrainingState(world, rikishi.heyaId);
-  const profile = beyaState.activeProfile;
-  const individualFocus = resolveIndividualFocus(rikishi, beyaState, focusMapCache);
+  // Callers running the full roster loop pass a per-heya cached context
+  // (buildHeyaWeekContext); a bare call builds one inline — same values.
+  const ctx = heyaCtx ?? buildHeyaWeekContext(world, rikishi.heyaId);
+  const profile = ctx.beyaState.activeProfile;
+  const individualFocus = resolveIndividualFocus(rikishi, ctx.beyaState, focusMapCache);
 
   const updates: RikishiUpdates = {};
-  const restFloor = getRestFatigueFloor(world, rikishi.heyaId);
+  const restFloor = ctx.restFloor;
 
   const isOnRecoveryFocus = applyFatigueStep(rikishi, profile, individualFocus, updates, restFloor);
 
@@ -545,7 +607,7 @@ export function processRikishiWeekly(
   applyProdigyBurnout(rikishi, profile, world, updates, builder);
 
   // 2. Weekly Drill Plan (P2 Phase O)
-  const drillVector = aggregateDrillVector(beyaState, rikishi);
+  const drillVector = aggregateDrillVector(ctx, rikishi);
 
   // Apply drill fatigue to the running total.
   // Skip for injured rikishi on recovery focus — they rest, not drill.
@@ -559,7 +621,7 @@ export function processRikishiWeekly(
   }
 
   // 3. Growth Logic (Skip if injured - either previously or from a fresh burnout)
-  applyGrowthStep(rikishi, profile, individualFocus, drillVector, world, updates, builder);
+  applyGrowthStep(rikishi, profile, individualFocus, drillVector, world, updates, builder, ctx);
 
   // Archetype evolution over career (2.3): detect significant stat shifts
   // and evolve the combat profile archetype accordingly

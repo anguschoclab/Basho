@@ -17,7 +17,11 @@ import type { HeyaTrainingState, IndividualFocus } from "@/engine/types/training
 import { EntityCollection } from "@/engine/core/EntityCollection";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { StateImpact } from "@/engine/core/StateImpact";
-import { processRikishiWeekly } from "@/engine/training/weeklyTraining";
+import {
+  buildHeyaWeekContext,
+  processRikishiWeekly,
+  type HeyaWeekContext,
+} from "@/engine/training/weeklyTraining";
 
 // Re-exports for UI consumption
 export * from "@/constants/engine/training";
@@ -111,9 +115,17 @@ export function applyWeeklyTraining(world: WorldState): StateImpact {
   const activeRikishi = EntityCollection.getActiveRikishi(world);
 
   const focusMapCache = new Map<Id, Map<Id, IndividualFocus>>();
+  // Per-heya loop-invariant context (training state, staff/facility bonuses,
+  // extracted modifiers) — one computation per heya instead of per rikishi.
+  const heyaCtxCache = new Map<Id, HeyaWeekContext>();
 
   activeRikishi.forEach((rikishi) => {
-    processRikishiWeekly(rikishi, world, focusMapCache, builder);
+    let ctx = heyaCtxCache.get(rikishi.heyaId);
+    if (!ctx) {
+      ctx = buildHeyaWeekContext(world, rikishi.heyaId);
+      heyaCtxCache.set(rikishi.heyaId, ctx);
+    }
+    processRikishiWeekly(rikishi, world, focusMapCache, builder, ctx);
   });
 
   return builder.build();
