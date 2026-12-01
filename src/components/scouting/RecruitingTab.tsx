@@ -3,6 +3,7 @@
 
 import { Binoculars } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { EmptyState } from "@/components/ui/EmptyState";
 import type { CandidateDigestEntry } from "@/presenters/projections/boutProjections";
 import { useRecruitingState } from "@/hooks/useRecruitingState";
 import {
@@ -27,11 +28,11 @@ export function RecruitingTab({ playerHeyaId }: { playerHeyaId: string | null })
           ))}
 
           {state.digest.candidates.length === 0 && (
-            <div className="text-center py-12 text-muted-foreground">
-              <Binoculars className="h-8 w-8 mx-auto mb-3 opacity-50" />
-              <p className="text-sm">No visible prospects in this pool yet.</p>
-              <p className="text-xs mt-1">Use "Scout Pool" to reveal hidden prospects.</p>
-            </div>
+            <EmptyState
+              icon={Binoculars}
+              title="No visible prospects in this pool yet."
+              description='Use "Scout Pool" to reveal hidden prospects.'
+            />
           )}
         </div>
       </ScrollArea>

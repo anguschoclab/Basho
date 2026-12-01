@@ -1,5 +1,11 @@
 # Polish's Journal
 
+## 2026-12-01 - Hardcoded empty states still scattered outside widgets
+
+**Issue:** A repo sweep found ~10 remaining hand-rolled empty states that predate/ignore the `EmptyState` rule — several sit inside Card/tab content where `compact` mode applies, others carry action hints that map to `EmptyState`'s `description`.
+**Learning:** Remaining offenders: `RecruitingTab.tsx` (converted — pool empty state with "Scout Pool" hint), `DivisionRecordsCard.tsx`, `RikishiCombatTab.tsx` rivals block, `BoutNarrativeModalSections.tsx`, `SponsorSatisfactionChart.tsx`, `AlmanacTabs.tsx`, `GovernancePoliticsTab.tsx`, `RikishiLineage.tsx`, `LineageTree.tsx`. The pattern `grep -rn 'No .*yet\|not found\|No .*recorded' src/components src/pages | grep -v EmptyState` finds them.
+**Rule:** Keep converting one at a time per run. When the bespoke state carries a next-step hint ("Use X to ..."), preserve it as `description`, not a second `<p>` — EmptyState already renders title + description in one centered block.
+
 ## 2026-10-30 - Dead-code fallback on /stable/$id
 
 **Issue:** `StablePage` returned `null` when `!heya` (bad/stale route param), rendering a black void — and the "Loading Stable" EmptyState below it was unreachable.
