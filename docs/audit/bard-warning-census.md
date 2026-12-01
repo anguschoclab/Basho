@@ -13,8 +13,10 @@
 | BardEngine "No options found" warnings                         | 15,969,185 (**99.994%**)                      |
 | Pipeline transition lines                                      | 180 (2 per basho)                             |
 | Other                                                          | 1 `[Recruitment] Emergency` notice + 1 `done` |
-| Errors / exceptions / NaN                                      | **0** (11,549 apparent matches were `-i NaN`  |
-| hitting the "nance" substring inside `governance`/`dominance`) |
+| Errors / exceptions / NaN                                      | **0** (see note below)                        |
+
+11,549 apparent error matches were `grep -i NaN` hits on the "nance"
+substring inside `governance`/`dominance` — not real errors.
 
 ## Root cause — NOT missing templates
 
@@ -82,7 +84,7 @@ frequencies. Kept as `scripts/sim/bard-warning-census.txt` (170 lines).
 
 Extracted from the log head — the fixed narrative pipeline order per bout:
 
-```
+```text
 world.venues.<Venue>.entrance → h2h.first_meeting →
 pre_bout.physical_comparison / style_matchup / archetype_counter /
 storylines.* / career_phase_* / opening_day →
