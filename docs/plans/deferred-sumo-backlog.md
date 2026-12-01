@@ -2,9 +2,10 @@
 
 Sweep of all Basho/sumo session plans (formerly `~/.devin/plans/`). Every plan
 verified item-by-item against the codebase and git history: **all 9 are
-complete and were deleted**. This file is the holding pen for the few
-genuinely-open items they left behind. Repo-canonical register remains
-`docs/plans/megaplan.md` §3 — item 1 is already tracked there.
+complete and were deleted**. The deferred items they left behind are now
+**all resolved** (D1/D2/D3 below — D3's balance watch confirmed healthy in
+the v15 25-yr diagnostic). Repo-canonical registers remain
+`docs/plans/megaplan.md` §3 and `docs/audit/bug-registry-v21.md`.
 
 ## Deferred items
 
@@ -27,14 +28,16 @@ iterated leaders × roster per heya per plan. Now a WeakMap-keyed inverted
 index over the `LeaguePerception` object (rebuilt per pass → no staleness):
 one O(leaders+clusters) build, then O(roster) per heya.
 
-### D3 — Small-stable structural deficit ✅ ADDRESSED 2026-11-29 (balance watch continues)
+### D3 — Small-stable structural deficit ✅ ADDRESSED 2026-11-29 (watch confirmed healthy in v15)
 
 v7 confirmed the WARN persists (~7-10/36 heyas chronically insolvent).
 `JSA_STABLE_WEEKLY_GRANT` 50k → 120k — the figure predated roster-scaled
 overhead and left ~¥200k/wk structural deficit on small stables. Effect is
 progressive (noise for big stables, ~35% deficit cut for the bottom tier).
-Re-check WARN trajectory at the next 25-yr diagnostic; if it persists the
-next lever is lower-division subsidy sizing, not another grant bump.
+**v15 25-yr diagnostic confirmed the trajectory downward**: transient
+26-27/45 at genesis settle → chronic core ~8-14/46 steady-state (better than
+the documented ~7-10/36 band). No further lever needed; residual WARN is a
+small hard core, not a growing deficit.
 
 ## Verified-complete plans (deleted 2026-11-29)
 
@@ -54,5 +57,7 @@ next lever is lower-division subsidy sizing, not another grant bump.
 
 - Stable-lords/arena plans (MEGAPLAN V25–V31, horses, warriors, tourney
   classes, secret-scan fix, backlog audit) were left untouched — different repo.
-- `docs/plans/megaplan.md` §3 is the canonical deferred register; fold D2/D3
-  into it at the next harmonization pass if they remain open.
+- `docs/plans/megaplan.md` §3 is the canonical deferred register; D1–D3 folded
+  in as resolved at the 2026-11-30 harmonization pass.
+- Live watch items live in `docs/audit/bug-registry-v21.md` (v15 residuals +
+  the two remaining §2 open rows: V20-E20, V20-D1 `jsaFee` sliver).
