@@ -56,6 +56,15 @@ function escalateDistressRescue(
   benefactorsByIchimon: Map<string, Heya[]>,
   builder: ImpactBuilder
 ): void {
+  // The review loop iterates the frozen world map, so a heya queued for
+  // deletion earlier in this same pass can still arrive here — and the
+  // precomputed benefactor lists keep offering the dead stables too. Either
+  // side being a ghost mints/destroys money (debit lands, credit dies with
+  // the entity, or vice versa). Gate both on the queued deletions (V22-33 —
+  // same pattern findMergerTarget's excludeHeyaIds documents).
+  const deletedHeyaIds = new Set(builder.build().deletedEntities?.heyaIds ?? []);
+  if (deletedHeyaIds.has(heya.id)) return;
+
   if (heya.funds < LOAN_ISSUANCE_THRESHOLD) {
     builder.merge(issueBailoutLoanIfNeeded(world, heya.id));
   }
@@ -66,7 +75,9 @@ function escalateDistressRescue(
   if (heya.ichimon) {
     // Find a wealthy faction-mate to provide a gift
     const potentialBenefactors = benefactorsByIchimon.get(heya.ichimon) || [];
-    const benefactor = potentialBenefactors.find((h) => h.id !== heya.id);
+    const benefactor = potentialBenefactors.find(
+      (h) => h.id !== heya.id && !deletedHeyaIds.has(h.id)
+    );
 
     // The clan only pours money into a stable the gift can actually save.
     // Read the queued equity — a bailout loan merged above may already have
@@ -94,8 +105,7 @@ function escalateDistressRescue(
       // Compose with any earlier funds write in this builder (e.g. the
       // bailout loan merged above) — read the queued value, not the stale
       // pre-impact base, so the loan principal isn't destroyed.
-      const queuedFunds =
-        builder.build().entities?.heyaUpdates?.get(heya.id)?.funds ?? heya.funds;
+      const queuedFunds = builder.build().entities?.heyaUpdates?.get(heya.id)?.funds ?? heya.funds;
       builder.updateHeya(heya.id, { funds: queuedFunds + giftAmount });
 
       builder.logEvent(

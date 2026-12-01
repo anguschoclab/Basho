@@ -22,6 +22,12 @@ import { simulateExhibitionBasho } from "@/engine/basho/ExhibitionBashoService";
 import { EXHIBITION_BASE_STIPEND } from "@/constants/engine/exhibitionBasho";
 import { jsaJungyoStipendMultiplier } from "@/constants/engine/jsaEra";
 import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
+import { runGovernanceReview } from "@/engine/governance/services/governanceReview";
+import {
+  CHRONIC_UNDERPERFORMANCE_BASHO,
+  PRESTIGE_COLLAPSE_BAND,
+  HEYA_FLOOR,
+} from "@/constants/engine/economic";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 // ── V22-43: tick-driven basho start must schedule Day 1 torikumi ──────────
@@ -177,5 +183,92 @@ describe("V22-44 — jungyo writes compose on live rikishi state", () => {
     ).toBe(100_000 + stipend);
     // Pre-fix: 1 + 1 = 2. Correct: 3 + 1 = 4.
     expect(out.jungyoToursAttended, "attendance must increment the live count").toBe(4);
+  });
+});
+
+// ── V22-33: ichimon bailout must not draw on a queued-for-deletion heya ────
+// benefactorsByIchimon is built once from the frozen pre-review world; a heya
+// merger-deleted earlier in the same sorted pass stays eligible. The gift
+// then debits the dead stable (the write dies with the entity) while
+// crediting the receiver — minting FACTION_BAILOUT_AMOUNT out of thin air.
+describe("V22-33 — ichimon bailout skips benefactors queued for deletion", () => {
+  it("a merger-deleted clan-mate is not debited and no gift is minted", () => {
+    const world = MockFactory.createWorld();
+    world.playerHeyaId = "heya-10";
+
+    // Rich but chronically failing — enters the frozen benefactor map, then a
+    // non-financial merger deletes it earlier in the same sorted pass (ids
+    // sort it before the distressed receiver).
+    world.heyas.set(
+      "heya-00-benefactor",
+      MockFactory.createHeya("heya-00-benefactor", {
+        ichimon: "Dewanoumi",
+        funds: 80_000_000,
+        consecutiveUnderperformanceBasho: CHRONIC_UNDERPERFORMANCE_BASHO,
+        prestigeBand: PRESTIGE_COLLAPSE_BAND,
+        rikishiIds: [],
+      })
+    );
+    // Distressed receiver — an existing benefactor loan makes
+    // issueBailoutLoanIfNeeded early-return, so the clan gift is the only
+    // rescue; funds -5M + FACTION_BAILOUT_AMOUNT >= 0 → rescuable.
+    world.heyas.set(
+      "heya-01-distressed",
+      MockFactory.createHeya("heya-01-distressed", {
+        ichimon: "Dewanoumi",
+        funds: -5_000_000,
+        runwayBand: "desperate",
+        activeLoans: [
+          {
+            id: "LN-existing",
+            type: "benefactor",
+            principal: 1_000_000,
+            interestRate: 0.06,
+            remainingBalance: 1_060_000,
+            providerName: "Anonymous Benefactor",
+            monthlyPayment: 30_000,
+            issuedAtYear: 1,
+            issuedAtMonth: 1,
+          },
+        ],
+      })
+    );
+    // Merger target for the failing heya — same clan, modest+ prestige.
+    world.heyas.set(
+      "heya-02-target",
+      MockFactory.createHeya("heya-02-target", {
+        ichimon: "Dewanoumi",
+        funds: 10_000_000,
+        prestigeBand: "respected",
+      })
+    );
+    // Fillers — mergers are blocked at or below HEYA_FLOOR.
+    for (let i = 10; world.heyas.size <= HEYA_FLOOR; i++) {
+      world.heyas.set(
+        `heya-${i}`,
+        MockFactory.createHeya(`heya-${i}`, { prestigeBand: "modest" })
+      );
+    }
+
+    const impact = runGovernanceReview(world);
+
+    // The benefactor really was deleted earlier in the same pass.
+    expect(impact.deletedEntities?.heyaIds).toContain("heya-00-benefactor");
+    // Pre-fix: the dead heya is debited to 70M and the receiver credited —
+    // FACTION_BAILOUT_AMOUNT minted. Correct: no funds write on a deleted
+    // entity and no ichimon_bailout gift at all (it was the only clan-x
+    // benefactor).
+    expect(
+      impact.entities?.heyaUpdates?.get("heya-00-benefactor")?.funds
+    ).toBeUndefined();
+    // The minted credit is the other half: no gift → no funds write on the
+    // receiver either (loan skipped via existing benefactor loan).
+    expect(
+      impact.entities?.heyaUpdates?.get("heya-01-distressed")?.funds
+    ).toBeUndefined();
+    const gifts = (impact.events ?? []).filter(
+      (e) => (e.data as Record<string, unknown>)?.incident === "ichimon_bailout"
+    );
+    expect(gifts).toHaveLength(0);
   });
 });
