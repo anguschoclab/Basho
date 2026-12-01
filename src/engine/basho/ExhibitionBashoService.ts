@@ -10,6 +10,7 @@ import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
+import { getRikishi } from "@/engine/core/queries";
 import { rngForWorld } from "@/engine/core/rng";
 import {
   EXHIBITION_INJURY_RISK_MULTIPLIER,
@@ -176,13 +177,18 @@ export function simulateExhibitionBasho(
   };
 
   for (const riki of participants) {
-    if (riki.isRetired) continue;
+    // Read the LIVE rikishi — `participants` is a stale snapshot captured
+    // upstream, and salaries/allowances may have landed on world.rikishi
+    // since. Spreading the stale object reverts those credits for every
+    // participant (V22-44 — same class as the V22-24 conclude-basho clobber).
+    const live = getRikishi(world, riki.id);
+    if (!live || live.isRetired) continue;
 
     // WS-14 — tour attendance: every participant logs the tour; a yokozuna's
     // consecutive-absence streak resets (his YDC duty is fulfilled). The
     // absence side is tracked upstream in collectJungyoParticipants.
     builder.updateRikishi(riki.id, {
-      jungyoToursAttended: (riki.jungyoToursAttended ?? 0) + 1,
+      jungyoToursAttended: (live.jungyoToursAttended ?? 0) + 1,
       consecutiveJungyoAbsences: 0,
     });
 
@@ -192,14 +198,20 @@ export function simulateExhibitionBasho(
     const stipend = Math.round(
       baseStipend * jsaJungyoStipendMultiplier(world.year ?? DEFAULT_START_YEAR)
     );
-    if (riki.economics) {
+    if (live.economics) {
       builder.updateRikishi(riki.id, {
         economics: {
-          ...riki.economics,
-          cash: (riki.economics.cash ?? 0) + stipend,
+          ...live.economics,
+          cash: (live.economics.cash ?? 0) + stipend,
         },
       });
     }
+
+    // Accumulate fatigue locally — the tour-load and injury-penalty writes
+    // must compose; two absolute writes derived from the same stale base
+    // clobber each other (entity merge is last-wins per leaf key).
+    let fatigue = live.fatigue ?? 0;
+    let fatigueChanged = false;
 
     // WS-14 — travel load: every participant carries fatigue proportional
     // to the real tour length, season-scaled (the August gauntlet is the
@@ -210,9 +222,8 @@ export function simulateExhibitionBasho(
         tourDays * JUNGYO_FATIGUE_PER_TOUR_DAY * (JUNGYO_SEASON_FATIGUE_MULT[season ?? "spring"] ?? 1)
       );
       if (load > 0) {
-        builder.updateRikishi(riki.id, {
-          fatigue: Math.min(100, (riki.fatigue ?? 0) + load),
-        });
+        fatigue = Math.min(100, fatigue + load);
+        fatigueChanged = true;
       }
     }
 
@@ -220,9 +231,11 @@ export function simulateExhibitionBasho(
     // injury record (jungyo bouts are light contact).
     const injuryRoll = rng.next();
     if (injuryRoll < EXHIBITION_INJURY_BASE_CHANCE * EXHIBITION_INJURY_RISK_MULTIPLIER) {
-      builder.updateRikishi(riki.id, {
-        fatigue: (riki.fatigue ?? 0) + EXHIBITION_INJURY_FATIGUE_PENALTY,
-      });
+      fatigue += EXHIBITION_INJURY_FATIGUE_PENALTY;
+      fatigueChanged = true;
+    }
+    if (fatigueChanged) {
+      builder.updateRikishi(riki.id, { fatigue });
     }
 
     // Possible rivalry seeding — actually seed the pair, not just the event.

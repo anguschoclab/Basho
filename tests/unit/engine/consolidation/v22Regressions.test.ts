@@ -18,6 +18,11 @@ import {
   outsideIncomeStarFactor,
 } from "@/constants/engine/economyExtended";
 import { rngForWorld } from "@/engine/core/rng";
+import { simulateExhibitionBasho } from "@/engine/basho/ExhibitionBashoService";
+import { EXHIBITION_BASE_STIPEND } from "@/constants/engine/exhibitionBasho";
+import { jsaJungyoStipendMultiplier } from "@/constants/engine/jsaEra";
+import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
+import type { Rikishi } from "@/engine/types/rikishi";
 
 // ── V22-43: tick-driven basho start must schedule Day 1 torikumi ──────────
 // initializeBasho returns `matches: []`; the interactive path
@@ -122,5 +127,55 @@ describe("V22-24 — san'yaku allowance composes with basho patronage", () => {
     expect(resolved.rikishi.get("komu")!.economics!.totalEarnings).toBe(
       5000 + allowance + gift
     );
+  });
+});
+
+// ── V22-44: jungyo writes must read live rikishi, not the stale array ─────
+// simulateExhibitionBasho(world, event, participants) iterates the STALE
+// `participants` array captured upstream while `world` already carries newer
+// rikishi (monthly salary/allowances applied earlier in the same tick). Every
+// economics/fatigue/jungyoToursAttended write spreads the stale object — the
+// stipend lands but the month's other credits are reverted for every
+// participant.
+describe("V22-44 — jungyo writes compose on live rikishi state", () => {
+  it("stipend adds to LIVE cash and attendance increments the LIVE count", () => {
+    const world = MockFactory.createWorld();
+    const live = MockFactory.createRikishi("jungyo-r", {
+      heyaId: "heya-a",
+      economics: {
+        cash: 100_000,
+        retirementFund: 0,
+        careerKenshoWon: 0,
+        kinboshiCount: 0,
+        totalEarnings: 0,
+        currentBashoEarnings: 0,
+        popularity: 0,
+      },
+      fatigue: 30,
+      jungyoToursAttended: 3,
+    });
+    world.rikishi.set("jungyo-r", live);
+    // Stale snapshot — captured before the month's salary landed.
+    const stale: Rikishi = {
+      ...live,
+      economics: { ...live.economics!, cash: 5_000 },
+      jungyoToursAttended: 1,
+    };
+
+    const impact = simulateExhibitionBasho(world, "hatsu-jungyo", [stale]);
+    const resolved = resolveImpacts(world, [impact]);
+
+    const stipend = Math.round(
+      EXHIBITION_BASE_STIPEND * jsaJungyoStipendMultiplier(world.year ?? DEFAULT_START_YEAR)
+    );
+    const out = resolved.rikishi.get("jungyo-r")!;
+    // Pre-fix: the stipend spreads the stale economics object → cash = 5_000
+    // + stipend (the 95k of intervening credits vanish). Correct: live base.
+    expect(
+      out.economics!.cash,
+      "stipend must add to live cash — stale spread reverts intervening credits"
+    ).toBe(100_000 + stipend);
+    // Pre-fix: 1 + 1 = 2. Correct: 3 + 1 = 4.
+    expect(out.jungyoToursAttended, "attendance must increment the live count").toBe(4);
   });
 });
