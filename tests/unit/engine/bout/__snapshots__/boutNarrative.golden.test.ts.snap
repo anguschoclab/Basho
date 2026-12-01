@@ -155,7 +155,7 @@ exports[`generateBoutNarrative — golden master > 7-7 pressure both sides 1`] =
     "id": "gm-bout-finish-18",
     "phase": "finish",
     "tags": [],
-    "text": "With a firm grip on the mawashi, [[rikishi:r-east:Wrestler-r-east]] demonstrated exceptional power and technique, steadily driving [[rikishi:r-west:Wrestler-r-west]] out of the ring for a decisive yorikiri.",
+    "text": "[[rikishi:r-east:Wrestler-r-east]] maintained relentless forward pressure, never letting go of [[rikishi:r-west:Wrestler-r-west]]'s mawashi, eventually forcing [[rikishi:r-west:Wrestler-r-west]] over the edge in a masterful display of yorikiri.",
     "voice": "dramatic",
   },
   {
@@ -326,7 +326,7 @@ exports[`generateBoutNarrative — golden master > different seeds produce diffe
     "id": "gm-bout-finish-11",
     "phase": "finish",
     "tags": [],
-    "text": "[[rikishi:r-east:Wrestler-r-east]] maintained relentless forward pressure, never letting go of [[rikishi:r-west:Wrestler-r-west]]'s mawashi, eventually forcing [[rikishi:r-west:Wrestler-r-west]] over the edge in a masterful display of yorikiri.",
+    "text": "Morozashi locked in! [[rikishi:r-east:Wrestler-r-east]] gets both arms inside on the belt and marches [[rikishi:r-west:Wrestler-r-west]] straight over the straw for an overwhelming yorikiri.",
     "voice": "understated",
   },
   {
@@ -468,7 +468,7 @@ exports[`generateBoutNarrative — golden master > different seeds produce diffe
     "id": "gm-bout-finish-13",
     "phase": "finish",
     "tags": [],
-    "text": "[[rikishi:r-east:Wrestler-r-east]] maintained relentless forward pressure, never letting go of [[rikishi:r-west:Wrestler-r-west]]'s mawashi, eventually forcing [[rikishi:r-west:Wrestler-r-west]] over the edge in a masterful display of yorikiri.",
+    "text": "Morozashi locked in! [[rikishi:r-east:Wrestler-r-east]] gets both arms inside on the belt and marches [[rikishi:r-west:Wrestler-r-west]] straight over the straw for an overwhelming yorikiri.",
     "voice": "understated",
   },
   {
@@ -629,7 +629,7 @@ exports[`generateBoutNarrative — golden master > final day senshuraku 1`] = `
     "id": "gm-bout-finish-15",
     "phase": "finish",
     "tags": [],
-    "text": "With a firm grip on the mawashi, [[rikishi:r-east:Wrestler-r-east]] demonstrated exceptional power and technique, steadily driving [[rikishi:r-west:Wrestler-r-west]] out of the ring for a decisive yorikiri.",
+    "text": "[[rikishi:r-east:Wrestler-r-east]] maintained relentless forward pressure, never letting go of [[rikishi:r-west:Wrestler-r-west]]'s mawashi, eventually forcing [[rikishi:r-west:Wrestler-r-west]] over the edge in a masterful display of yorikiri.",
     "voice": "dramatic",
   },
   {
@@ -808,7 +808,7 @@ exports[`generateBoutNarrative — golden master > in-bout injury narrative 1`] 
     "id": "gm-bout-finish-12",
     "phase": "finish",
     "tags": [],
-    "text": "With a firm grip on the mawashi, [[rikishi:r-east:Wrestler-r-east]] demonstrated exceptional power and technique, steadily driving [[rikishi:r-west:Wrestler-r-west]] out of the ring for a decisive yorikiri.",
+    "text": "[[rikishi:r-east:Wrestler-r-east]] maintained relentless forward pressure, never letting go of [[rikishi:r-west:Wrestler-r-west]]'s mawashi, eventually forcing [[rikishi:r-west:Wrestler-r-west]] over the edge in a masterful display of yorikiri.",
     "voice": "understated",
   },
   {
@@ -987,7 +987,7 @@ exports[`generateBoutNarrative — golden master > mid-basho day 8 with records 
     "id": "gm-bout-finish-14",
     "phase": "finish",
     "tags": [],
-    "text": "With a firm grip on the mawashi, [[rikishi:r-east:Wrestler-r-east]] demonstrated exceptional power and technique, steadily driving [[rikishi:r-west:Wrestler-r-west]] out of the ring for a decisive yorikiri.",
+    "text": "[[rikishi:r-east:Wrestler-r-east]] maintained relentless forward pressure, never letting go of [[rikishi:r-west:Wrestler-r-west]]'s mawashi, eventually forcing [[rikishi:r-west:Wrestler-r-west]] over the edge in a masterful display of yorikiri.",
     "voice": "formal",
   },
   {
@@ -1118,7 +1118,7 @@ exports[`generateBoutNarrative — golden master > minimal bout, day 1 1`] = `
     "id": "gm-bout-finish-11",
     "phase": "finish",
     "tags": [],
-    "text": "With a firm grip on the mawashi, [[rikishi:r-east:Wrestler-r-east]] demonstrated exceptional power and technique, steadily driving [[rikishi:r-west:Wrestler-r-west]] out of the ring for a decisive yorikiri.",
+    "text": "[[rikishi:r-east:Wrestler-r-east]] maintained relentless forward pressure, never letting go of [[rikishi:r-west:Wrestler-r-west]]'s mawashi, eventually forcing [[rikishi:r-west:Wrestler-r-west]] over the edge in a masterful display of yorikiri.",
     "voice": "understated",
   },
   {
@@ -1295,7 +1295,7 @@ exports[`generateBoutNarrative — golden master > multi-frame log coverage 1`] 
     "id": "gm-bout-finish-18",
     "phase": "finish",
     "tags": [],
-    "text": "[[rikishi:r-west:Wrestler-r-west]] delivered a series of powerful shoves, pushing [[rikishi:r-east:Wrestler-r-east]] directly backward and out of the dohyo for an oshidashi victory.",
+    "text": "A strong initial charge from [[rikishi:r-west:Wrestler-r-west]] quickly transitioned into a relentless push, sending [[rikishi:r-east:Wrestler-r-east]] out of the ring with an impressive oshidashi.",
     "voice": "formal",
   },
   {
@@ -1437,7 +1437,7 @@ exports[`generateBoutNarrative — golden master > timeout bout 1`] = `
     "id": "gm-bout-finish-13",
     "phase": "finish",
     "tags": [],
-    "text": "With a firm grip on the mawashi, [[rikishi:r-east:Wrestler-r-east]] demonstrated exceptional power and technique, steadily driving [[rikishi:r-west:Wrestler-r-west]] out of the ring for a decisive yorikiri.",
+    "text": "[[rikishi:r-east:Wrestler-r-east]] maintained relentless forward pressure, never letting go of [[rikishi:r-west:Wrestler-r-west]]'s mawashi, eventually forcing [[rikishi:r-west:Wrestler-r-west]] over the edge in a masterful display of yorikiri.",
     "voice": "formal",
   },
   {
@@ -1588,7 +1588,7 @@ exports[`generateBoutNarrative — golden master > upset + kinboshi + kensho 1`]
     "id": "gm-bout-finish-14",
     "phase": "finish",
     "tags": [],
-    "text": "With a firm grip on the mawashi, [[rikishi:r-east:Wrestler-r-east]] demonstrated exceptional power and technique, steadily driving [[rikishi:r-west:Wrestler-r-west]] out of the ring for a decisive yorikiri.",
+    "text": "[[rikishi:r-east:Wrestler-r-east]] maintained relentless forward pressure, never letting go of [[rikishi:r-west:Wrestler-r-west]]'s mawashi, eventually forcing [[rikishi:r-west:Wrestler-r-west]] over the edge in a masterful display of yorikiri.",
     "voice": "dramatic",
   },
   {
@@ -1785,7 +1785,7 @@ exports[`generateBoutNarrative — golden master > winning streak callout 1`] = 
     "id": "gm-bout-finish-15",
     "phase": "finish",
     "tags": [],
-    "text": "With a firm grip on the mawashi, [[rikishi:r-east:Wrestler-r-east]] demonstrated exceptional power and technique, steadily driving [[rikishi:r-west:Wrestler-r-west]] out of the ring for a decisive yorikiri.",
+    "text": "[[rikishi:r-east:Wrestler-r-east]] maintained relentless forward pressure, never letting go of [[rikishi:r-west:Wrestler-r-west]]'s mawashi, eventually forcing [[rikishi:r-west:Wrestler-r-west]] over the edge in a masterful display of yorikiri.",
     "voice": "dramatic",
   },
   {

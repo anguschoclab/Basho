@@ -546,11 +546,17 @@
   ],
   "yorikiri": [
    "With a firm grip on the mawashi, %WINNER% demonstrated exceptional power and technique, steadily driving %LOSER% out of the ring for a decisive yorikiri.",
-   "%WINNER% maintained relentless forward pressure, never letting go of %LOSER%'s mawashi, eventually forcing %LOSER% over the edge in a masterful display of yorikiri."
+   "%WINNER% maintained relentless forward pressure, never letting go of %LOSER%'s mawashi, eventually forcing %LOSER% over the edge in a masterful display of yorikiri.",
+   "Morozashi locked in! %WINNER% gets both arms inside on the belt and marches %LOSER% straight over the straw for an overwhelming yorikiri.",
+   "%LOSER% digs in at the tawara, but %WINNER% sinks his hips lower and grinds through the resistance — an inch-by-inch yorikiri force-out.",
+   "%WINNER% wins the race to the mawashi right off the tachiai and never lets %LOSER% set his feet, walking him out chest to chest. Yorikiri."
   ],
   "oshidashi": [
    "%WINNER% delivered a series of powerful shoves, pushing %LOSER% directly backward and out of the dohyo for an oshidashi victory.",
-   "A strong initial charge from %WINNER% quickly transitioned into a relentless push, sending %LOSER% out of the ring with an impressive oshidashi."
+   "A strong initial charge from %WINNER% quickly transitioned into a relentless push, sending %LOSER% out of the ring with an impressive oshidashi.",
+   "One explosive shove off the tachiai rocks %LOSER% onto his heels, and %WINNER% never lets him recover, riding the momentum straight out for a lightning oshidashi.",
+   "%WINNER% works a patient rhythm of palm thrusts to the chest, walking %LOSER% backward a step at a time until the straw gives way beneath him. Oshidashi.",
+   "%LOSER% circles to slip the pressure, but %WINNER% stays square and runs him down with a final driving shove at the edge — oshidashi."
   ],
   "oshitaoshi": [
    "%WINNER% executed a powerful, driving push, causing %LOSER% to lose balance and fall forward onto the dohyo for an oshitaoshi.",
@@ -789,11 +795,15 @@
   ],
   "uwatenage": [
    "%WINNER% gets the outside belt grip and swings %LOSER% to the clay with a powerful uwatenage!",
-   "A textbook outer-belt throw! %WINNER% hoists %LOSER% by the mawashi and sends him flying with uwatenage."
+   "A textbook outer-belt throw! %WINNER% hoists %LOSER% by the mawashi and sends him flying with uwatenage.",
+   "With his back to the tawara, %WINNER% plants the overarm grip and heaves — %LOSER% sails over his hip and crashes to the clay. A dramatic edge-of-the-ring uwatenage!",
+   "%LOSER% commits everything to the forward charge, and %WINNER% makes him pay — one clean pivot on the outside grip brings him down. Uwatenage."
   ],
   "sukuinage": [
    "%WINNER% reaches under the arm and scoops %LOSER% off his feet — a sukuinage beltless armthrow finish!",
-   "No belt grip needed! %WINNER% scoops %LOSER% upward and pitches him to the dohyo with sukuinage."
+   "No belt grip needed! %WINNER% scoops %LOSER% upward and pitches him to the dohyo with sukuinage.",
+   "%WINNER% ducks under %LOSER%'s outstretched arm and scoops him clean off his feet, dumping him to the clay — sukuinage, the scoop throw.",
+   "A mistimed lean is all the invitation %WINNER% needs — he slips beneath the arm and pitches %LOSER% forward for the sukuinage."
   ],
   "shitatenage": [
    "The inside belt grip pays off! %WINNER% rotates and throws %LOSER% with a crisp shitatenage.",
