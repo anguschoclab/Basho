@@ -183,20 +183,25 @@ Every §1/§2 row is implemented and pinned. Per-workstream commits:
 
 - ES2024 modernization debt (`toSorted`/`toSpliced`/`Object.groupBy`/`structuredClone`) — adopt-as-you-touch policy
 - `typescript` 6→7 lib bump — deliberately skipped (typescript-eslint 8.x compat; TS7 already powers type-check via `@typescript/native`)
-- **Open (v15, P2): same-heya torikumi leak below sekitori** — 73 day-1-14
-  same-heya pairings over 25y, all in makushita/sandanme/jonidan/jonokuchi,
-  zero in makuuchi/juryo. Non-sekitori card builder likely skips the
-  same-heya check the sekitori torikumi enforces.
-- **Open (v15, P2): dangling `heya.oyakataId → oyakata_promoted_*` refs** —
-  serialization integrity check flags promoted oyakata absent from
-  `world.oyakata` (heya keeps the pointer). Either the promote path never
-  lands them in the map or a later eviction/orphan path drops them without
-  clearing the ref.
-- **Open (v15, P3): NPC `trainingState.activeProfile` never seeded** —
-  `plan types: none=46` across all NPC heyas at year-end; player-path-only
-  field or missing NPC seeding.
-- **Open (v15, P3): juryo→makuuchi crossovers 591/150 basho** (~3.9 vs real
-  ~1-2) — suggests chronically odd makuuchi cards, probably kyujo-driven.
+- **Resolved (v15→probe, P2): same-heya "leak" was a scan artifact** — the 73
+  day-1-14 flags were `heyaAtWeek` falling back to live `heyaId` when no
+  heyaHistory window covered the bout week (post-transfer reads). Dedicated
+  5y probe with the fix: **0 real violations** / 0 day-15 / 34 transfer
+  artifacts. Card builder's `avoidSameHeya` is clean.
+- **Fixed (v15, P2): dangling `heya.oyakataId → oyakata_promoted_*` refs** —
+  root cause: the legends-pool branch of `findEligibleSuccessors` re-pooled
+  a retired Y/O already promoted to oyakata; the same scarce candidate was
+  picked as successor for 3 heyas in one `tickSuccessionCheck` batch,
+  minting the same deterministic id (`a8134b7bf`: chaired-rikishi exclusion
+  via `formerRikishiId` + back-ref on the OY-* conversion path). Verified:
+  0 dangling through 2037, past the 2030 reproduction.
+- **Resolved (v15, P3): `plan types: none=46` was a scan artifact** — the
+  scan read `h.trainingState` (nonexistent on Heya); real state is
+  `world.trainingState` keyed by heyaId. Actual NPC distribution:
+  conservative=16, intensive=4, balanced=20 — seeded and varied.
+- **Dispositioned (v15, P3): juryo→makuuchi crossovers ~3.9/basho are
+  mechanism-faithful** — makuuchi=42 members, odd-parity days ≈ absences-odd
+  at ~8 league injuries → ~5 expected; observed 3.9-6.2 is in-range.
 | V21-13 | P3 | **headless-playthrough `injury` category is seed-fragile** — the 8-rikishi mock world produces ~2-5 expected injury events/yr (advanceDaysFast skips daily micro-phases; injuries only roll on weekly gates + bout days). Commit `21fc8b30b` (pre-session, candidate age skew) changed mid-sim recruit ids → their salt space redrew → 0 hits. Per-salt RNG streams are independent (`rngFromSeed(seed, system, salt)`), so no production regression — the assertion was luck-dependent. | fixture now includes an injured rikishi (`r9`, weeks=1) → guaranteed `recovery` injury-category event on the first weekly tick |
 
 ### Verification appendix — 25-yr diagnostic (post-sweep, seed `sim-25yr-diagnostic-v1`)
@@ -241,3 +246,9 @@ All 25 years clean. Standing-watch outcomes:
   ambiguous — likely maezumo-cell semantics); retiree-field misses 13;
   foreign-slot bypasses 6; plan types `none=46` (NPC `activeProfile`
   unseeded); insolvency chronic core ~8-14/46; Gini 0.722.
+
+Post-run follow-ups (fixed-code probes): dedicated 5y diagnostic
+re-classified all same-heya flags as transfer-window scan artifacts
+(0 real violations); 12y live-world scan found **0** dangling
+`oyakata_promoted_*` refs through 2037 (bug reproduced at 2030 on
+pre-fix code — 3 heyas sharing `oyakata_promoted_RK-8456D21B`).
