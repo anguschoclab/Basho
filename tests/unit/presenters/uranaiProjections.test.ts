@@ -15,4 +15,47 @@ describe("uranai presenter privacy", () => {
     expect(JSON.stringify(dto)).not.toContain(String(person.culturalProfile.ritualAffinity));
     expect(dto).not.toHaveProperty("culturalProfile");
   });
+
+  it("keeps exact birth-time knowledge consultation-gated and projects only observer-safe readings", () => {
+    const world = MockFactory.createWorld({ seed: "present-culture" });
+    const person = createPersonIdentity({ id: "p", seed: "s", birthYear: 1990 });
+    expect(person.birthTime).toBeDefined();
+    world.personIdentities = new Map([["p", person]]);
+    const date = { year: 2026, month: 1, day: 3 };
+    world.culture = {
+      version: 1,
+      heyas: {
+        h: {
+          readings: {
+            r1: {
+              actionKey: "r1",
+              personId: "p",
+              date,
+              kind: "ritual",
+              ritual: "omikuji",
+              fortune: "kichi",
+              sentiment: "auspicious",
+              headline: "Omikuji: kichi",
+              detail: "Blessing: steady effort attracts help from an unexpected senior.",
+            },
+          },
+        },
+      },
+    };
+
+    const hidden = projectPersonUranai(world, "p", "h");
+    expect(hidden.chartAvailability.fourPillars).toBe("partial");
+    expect(JSON.stringify(hidden)).not.toContain(`${person.birthTime?.hour}`);
+    expect(hidden.recentReadings).toHaveLength(1);
+    expect(hidden.recentReadings[0].headline).toBe("Omikuji: kichi");
+    expect(hidden.recentReadings[0]).not.toHaveProperty("birthTime");
+
+    world.culture.heyas.h.knowledge = {
+      p: { bloodTypeKnown: true, birthTimeKnown: true, beliefBand: "observant", lastConsultedOn: date },
+    };
+    const consulted = projectPersonUranai(world, "p", "h");
+    expect(consulted.chartAvailability.fourPillars).toBe("complete");
+    expect(consulted.bloodType).toBe(person.bloodType);
+  });
+
 });

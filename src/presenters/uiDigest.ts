@@ -108,6 +108,7 @@ export { scoutPool, scoutCandidate, offerCandidate } from "@/engine/generation/T
 export { recruitSponsor } from "@/engine/economy/SponsorshipService";
 export { getCachedPerception, buildPerceptionSnapshot } from "@/engine/npc/perception";
 export { renewSponsorContract } from "@/engine/economy/SponsorContractService";
+export { projectPersonUranai } from "@/presenters/projections/uranaiProjections";
 export {
   projectRikishiWithHeya,
   projectMediaUIDigest,

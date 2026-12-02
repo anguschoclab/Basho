@@ -12,6 +12,22 @@ export interface PersonUranaiDTO {
   bloodType?: string;
   beliefBand: "skeptical" | "casual" | "observant" | "devout" | "unknown";
   chartAvailability: { fourPillars: "complete" | "partial" | "unavailable" };
+  recentReadings: Array<{
+    actionKey: string;
+    date: { year: number; month: number; day: number };
+    kind: "consultation" | "ritual";
+    tradition?: string;
+    ritual?: string;
+    fortune?: string;
+    rokuyo?: string;
+    westernSign?: string;
+    horoscopeRank?: number;
+    luckyColor?: string;
+    luckyItem?: string;
+    sentiment: "auspicious" | "neutral" | "inauspicious";
+    headline: string;
+    detail: string;
+  }>;
 }
 
 function band(score: number): PersonUranaiDTO["beliefBand"] {
@@ -34,6 +50,7 @@ export function projectPersonUranai(world: WorldState, personId: string, viewerH
       bloodTypeVisibility: "unknown",
       beliefBand: "unknown",
       chartAvailability: { fourPillars: "unavailable" },
+      recentReadings: [],
     };
   }
   const eto = calculateEtoProfile(person.birthDate);
@@ -53,6 +70,28 @@ export function projectPersonUranai(world: WorldState, personId: string, viewerH
     bloodTypeVisibility: knowsBlood ? "visible" : "unknown",
     bloodType: knowsBlood ? person.bloodType : undefined,
     beliefBand: knowledge?.beliefBand ?? band(avg),
-    chartAvailability: { fourPillars: person.birthTime ? "complete" : "partial" },
+    chartAvailability: { fourPillars: person.birthTime && knowledge?.birthTimeKnown ? "complete" : "partial" },
+    recentReadings: Object.values(world.culture?.heyas?.[viewerHeyaId ?? ""]?.readings ?? {})
+      .filter((reading) => reading.personId === personId)
+      .sort((a, b) =>
+        b.date.year - a.date.year || b.date.month - a.date.month || b.date.day - a.date.day || (a.actionKey < b.actionKey ? -1 : 1)
+      )
+      .slice(0, 5)
+      .map((reading) => ({
+        actionKey: reading.actionKey,
+        date: reading.date,
+        kind: reading.kind,
+        tradition: reading.tradition,
+        ritual: reading.ritual,
+        fortune: reading.fortune,
+        rokuyo: reading.rokuyo,
+        westernSign: reading.westernSign,
+        horoscopeRank: reading.horoscopeRank,
+        luckyColor: reading.luckyColor,
+        luckyItem: reading.luckyItem,
+        sentiment: reading.sentiment,
+        headline: reading.headline,
+        detail: reading.detail,
+      })),
   };
 }
