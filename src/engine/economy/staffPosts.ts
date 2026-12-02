@@ -14,6 +14,7 @@ import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { RNGRegistry } from "@/engine/core/RNGRegistry";
 import { getHeya } from "@/engine/core/queries";
 import { mintNextStaff } from "@/engine/economy/staff";
+import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 
 /** Default slot caps per post (P2). Unlisted roles are uncapped. */
 export const STAFF_POST_SLOTS: Partial<Record<StaffRole, number>> = {
@@ -116,11 +117,23 @@ export function refreshStaffCandidatePool(world: WorldState): StateImpact {
     const role = CANDIDATE_ROLES[rng.int(0, CANDIDATE_ROLES.length - 1)];
     const skill = 2 + rng.int(0, 8);
     const wageYen = 40_000 + skill * 30_000 + rng.int(0, 20) * 1_000;
+    const id = `staffcand_${world.year ?? 0}_${world.calendar?.month ?? 0}_${i}`;
+    const age = 30 + rng.int(0, 25);
+    const personId = `person:staffCandidate:${id}`;
+    builder.upsertPersonIdentity(
+      createPersonIdentity({
+        id: personId,
+        seed: world.seed,
+        birthYear: (world.year ?? 0) - age,
+        birthplaceContext: "japan_domestic",
+      })
+    );
     pool.push({
-      id: `staffcand_${world.year ?? 0}_${world.calendar?.month ?? 0}_${i}`,
+      id,
+      personId,
       name: `${JAPANESE_FAMILY_NAMES[rng.int(0, JAPANESE_FAMILY_NAMES.length - 1)]} ${JAPANESE_GIVEN_NAMES[rng.int(0, JAPANESE_GIVEN_NAMES.length - 1)]}`,
       role,
-      age: 30 + rng.int(0, 25),
+      age,
       skill,
       wageYen,
       contractEndYear: (world.year ?? 0) + 1,
@@ -158,6 +171,18 @@ export function hireStaffCandidate(
   staff.competenceBands = candidate.competenceBands;
   staff.reputationBand = candidate.reputationBand;
   staff.age = candidate.age;
+  const personId = candidate.personId ?? `person:staffCandidate:${candidate.id}`;
+  staff.personId = personId;
+  if (!world.personIdentities?.has(personId)) {
+    builder.upsertPersonIdentity(
+      createPersonIdentity({
+        id: personId,
+        seed: world.seed,
+        birthYear: (world.year ?? 0) - candidate.age,
+        birthplaceContext: "japan_domestic",
+      })
+    );
+  }
 
   const posts = { ...(heya.staffPosts ?? {}) };
   posts[candidate.role] = {

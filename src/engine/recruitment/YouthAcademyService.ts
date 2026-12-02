@@ -617,13 +617,24 @@ export function hireAcademyStaff(
   const quality = rng.int(40, 89);
 
   const staffId = rng.uuid("AS");
+  const personId = `person:academyStaff:${staffId}`;
+  const age = rng.int(30, 60);
+  builder.upsertPersonIdentity(
+    createPersonIdentity({
+      id: personId,
+      seed: world.seed,
+      birthYear: world.year - age,
+      birthplaceContext: "japan_domestic",
+    })
+  );
   const newStaff: AcademyStaff = {
     id: staffId,
+    personId,
     role,
     name: `${STAFF_LAST_NAMES[lastIdx]} ${STAFF_FIRST_NAMES[firstIdx]}`,
     quality,
     hiredAtYear: world.year,
-    age: rng.int(30, 60),
+    age,
     avatarConfig: generateAvatarIdentity({ seed: staffId, nationality: "Japan", role: "staff" }),
   };
 

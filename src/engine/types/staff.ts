@@ -63,6 +63,8 @@ export interface Staff {
 /** A hirable staff candidate in the monthly-refreshed pool (P2). */
 export interface StaffCandidate {
   id: Id;
+  /** Canonical persistent human identity for this named candidate. */
+  personId?: string;
   name: string;
   role: StaffRole;
   age: number;

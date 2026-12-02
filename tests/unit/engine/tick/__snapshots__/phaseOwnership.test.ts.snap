@@ -1,0 +1,45 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`phase ownership inventory — baseline-scenario channel matrix > inventory snapshot — any ownership drift changes this pin 1`] = `
+{
+  "phase01_week_academy": [],
+  "phase01_week_candidate_pool": [],
+  "phase01_week_economy": [
+    "entities.heyaUpdates",
+  ],
+  "phase01_week_governance": [
+    "worldFields.mediaState",
+  ],
+  "phase01_week_health": [],
+  "phase01_week_npc_ai": [
+    "worldFields.npcScoutingPriorities",
+    "worldFields.perceptionCache",
+  ],
+  "phase01_week_recruitment": [],
+  "phase01_week_rikishi_agency": [
+    "entities.rikishiUpdates",
+  ],
+  "phase01_week_rivalries": [
+    "worldFields.events",
+  ],
+  "phase01_week_scouting": [],
+  "phase01_week_staff": [],
+  "phase01_week_talent_pool": [
+    "worldFields.talentPool",
+  ],
+  "phase01_week_training": [
+    "entities.rikishiUpdates",
+    "events",
+  ],
+  "phase01_week_welfare": [
+    "entities.heyaUpdates",
+  ],
+  "phase01_week_world_circuit": [],
+  "phase02_context": [
+    "worldFields.transientContext",
+  ],
+  "phase06_narrative": [],
+  "phase_global_cup_advance": [],
+  "phase_pre_basho_assessment": [],
+}
+`;

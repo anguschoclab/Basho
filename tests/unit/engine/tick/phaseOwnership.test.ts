@@ -1,0 +1,116 @@
+/**
+ * Wave 6 tick-phase owned-fields inventory (item 3 prerequisite for
+ * WorldState segmentation).
+ *
+ * Characterizes which StateImpact channels each pipeline phase writes when
+ * run against a standardized fixture world: entity-update types, collection
+ * operations, world-field writes, array appends, and events. Two machine-
+ * enforceable guarantees fall out of this inventory:
+ *
+ * 1. A phase that STARTS writing a channel it never wrote before changes
+ *    this pin — forcing an explicit ownership review in the same commit
+ *    instead of silent ownership drift.
+ * 2. The matrix is the input to the segmentation decision: channels cluster
+ *    by the substructure that will own them.
+ *
+ * Caveat documented for future slices: output is scenario-dependent — this
+ * is the baseline-scenario inventory, not a proof of exhaustive ownership.
+ */
+import { describe, expect, it } from "vitest";
+import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import type { WorldState } from "@/engine/types/world";
+import type { StateImpact } from "@/engine/core/StateImpact";
+import { offSeasonPipeline } from "@/engine/tick/pipelines/offSeasonPipeline";
+import { bashoPipeline } from "@/engine/tick/pipelines/bashoPipeline";
+
+/** Channels a StateImpact can write, flattened to stable dotted names. */
+function impactChannels(impact: StateImpact): string[] {
+  const channels: string[] = [];
+  if (impact.entities) {
+    for (const key of Object.keys(impact.entities)) {
+      const m = (impact.entities as Record<string, Map<string, unknown>>)[key];
+      if (m && m.size > 0) channels.push(`entities.${key}`);
+    }
+  }
+  if (impact.collections) {
+    for (const key of Object.keys(impact.collections)) {
+      const arr = (impact.collections as Record<string, unknown[]>)[key];
+      if (Array.isArray(arr) && arr.length > 0) channels.push(`collections.${key}`);
+    }
+  }
+  if (impact.deletedEntities) {
+    for (const key of Object.keys(impact.deletedEntities)) {
+      const arr = (impact.deletedEntities as Record<string, string[]>)[key];
+      if (Array.isArray(arr) && arr.length > 0) channels.push(`deletedEntities.${key}`);
+    }
+  }
+  if (impact.worldFields) {
+    for (const key of Object.keys(impact.worldFields)) channels.push(`worldFields.${key}`);
+  }
+  if (impact.arrayAppends) {
+    for (const append of impact.arrayAppends) {
+      if (append.items.length > 0) channels.push(`arrayAppends.${String(append.field)}`);
+    }
+  }
+  if (impact.events?.length) channels.push("events");
+  if (impact.personIdentityUpserts?.size) channels.push("personIdentityUpserts");
+  return channels.sort();
+}
+
+function fixtureWorld(cyclePhase: WorldState["cyclePhase"]): WorldState {
+  const heya = MockFactory.createHeya("h-fixture", { funds: 50_000_000 });
+  const rikishi = Array.from({ length: 6 }, (_, i) =>
+    MockFactory.createRikishi(`r-${i}`, { heyaId: heya.id })
+  );
+  return MockFactory.createWorld({
+    cyclePhase,
+    heyas: new Map([[heya.id, heya]]),
+    rikishi: new Map(rikishi.map((r) => [r.id, r])),
+    playerHeyaId: heya.id,
+  });
+}
+
+describe("phase ownership inventory — baseline-scenario channel matrix", () => {
+  const inventory: Record<string, string[] | "THREW"> = {};
+
+  const seen = new Set<unknown>();
+  const phases: Array<{ name: string; fn: (w: WorldState) => unknown; world: WorldState }> = [];
+  for (const fn of offSeasonPipeline) {
+    if (seen.has(fn)) continue;
+    seen.add(fn);
+    phases.push({ name: fn.name || "anonymous", fn: fn as never, world: fixtureWorld("interim") });
+  }
+  for (const fn of bashoPipeline) {
+    if (seen.has(fn)) continue;
+    seen.add(fn);
+  }
+
+  for (const { name, fn, world } of phases) {
+    try {
+      const result = fn(world) as StateImpact;
+      inventory[name] = result && typeof result === "object" && "metadata" in result ? impactChannels(result) : ["<legacy-worldstate-return>"];
+    } catch {
+      inventory[name] = "THREW";
+    }
+  }
+
+  it("inventory snapshot — any ownership drift changes this pin", () => {
+    expect(inventory).toMatchSnapshot();
+  });
+
+  it("no phase throws against the baseline fixture (inventory completeness)", () => {
+    const threw = Object.entries(inventory)
+      .filter(([, v]) => v === "THREW")
+      .map(([k]) => k);
+    // Phases that throw on the thin fixture are blind spots in this inventory
+    // — they must be zero for the matrix to be trustworthy.
+    expect(threw).toEqual([]);
+  });
+
+  it("no phase returns a legacy bare-WorldState (StateImpact contract uniform)", () => {
+    const legacy = Object.entries(inventory)
+      .filter(([, v]) => Array.isArray(v) && v.includes("<legacy-worldstate-return>"))
+      .map(([k]) => k);
+    expect(legacy).toEqual([]);
+  });
+});
