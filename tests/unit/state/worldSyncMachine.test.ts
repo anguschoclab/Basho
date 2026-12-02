@@ -4,6 +4,7 @@ import {
   deriveWorldSyncStatuses,
   reduceWorldSync,
   requiredWorldSyncActions,
+  toWorldSyncSnapshot,
 } from "@/state/game/worldSyncMachine";
 
 describe("worldSyncMachine", () => {
@@ -66,6 +67,14 @@ describe("worldSyncMachine", () => {
     expect(deriveWorldSyncStatuses(state)).toContain("workerDirty");
     state = reduceWorldSync(state, { type: "workerWorldApplied" });
     expect(deriveWorldSyncStatuses(state)).toEqual(["clean"]);
+  });
+
+  it("publishes a serializable snapshot with derived statuses", () => {
+    const state = reduceWorldSync(createWorldSyncState(), { type: "uiRevision", revision: 5 });
+    expect(toWorldSyncSnapshot(state)).toEqual({
+      ...state,
+      statuses: ["localDirty"],
+    });
   });
 
   it("pause is represented as an explicit paused facet of tickInFlight", () => {

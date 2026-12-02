@@ -88,10 +88,10 @@ describe("V22-01 — mid-tick save load must survive the in-flight tick", () => 
 
     // Pre-fix: updateWorld(tickedWorld) silently reverts the loaded save.
     // Correct: the stale tick result is dropped (uiRev > lastSyncedUiRevision).
-    expect(
-      result.current.state.world,
-      "the in-flight tick silently reverted the loaded save"
-    ).toBe(loaded);
+    expect(result.current.state.world, "the in-flight tick silently reverted the loaded save").toBe(
+      loaded
+    );
+    expect(useGameStore.getState().worldSync.statuses).toContain("conflict");
 
     // When the tick flag clears, the deferred sync must push the LOADED
     // world to the worker — not the tick output it would have carried
@@ -100,10 +100,7 @@ describe("V22-01 — mid-tick save load must survive the in-flight tick", () => 
       useGameStore.setState({ pendingTick: false });
     });
     const loads = sentCommands().filter((c) => c.type === "LOAD_WORLD");
-    expect(
-      loads.at(-1)?.world,
-      "the deferred LOAD_WORLD must carry the loaded save"
-    ).toBe(loaded);
+    expect(loads.at(-1)?.world, "the deferred LOAD_WORLD must carry the loaded save").toBe(loaded);
   });
 
   it("control: with no pending UI revision, a tick result applies normally", () => {
@@ -196,9 +193,8 @@ describe("V22-02 — world-sync requests survive pendingTick", () => {
       useGameStore.setState({ pendingTick: false });
     });
     const loads = sentCommands().filter((c) => c.type === "LOAD_WORLD");
-    expect(
-      loads.at(-1)?.world,
-      "the retried LOAD_WORLD must carry the updated world"
-    ).toBe(toggled);
+    expect(loads.at(-1)?.world, "the retried LOAD_WORLD must carry the updated world").toBe(
+      toggled
+    );
   });
 });

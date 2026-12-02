@@ -19,6 +19,8 @@ import {
   createWorldSyncState,
   reduceWorldSync,
   requiredWorldSyncActions,
+  sameWorldSyncState,
+  toWorldSyncSnapshot,
   type WorldSyncEvent,
 } from "@/state/game/worldSyncMachine";
 
@@ -42,7 +44,10 @@ export function useWorkerSync(
   // combinations of refs and booleans.
   const syncMachineRef = useRef(createWorldSyncState());
   const applySyncEvent = (event: WorldSyncEvent) => {
-    syncMachineRef.current = reduceWorldSync(syncMachineRef.current, event);
+    const next = reduceWorldSync(syncMachineRef.current, event);
+    if (sameWorldSyncState(syncMachineRef.current, next)) return;
+    syncMachineRef.current = next;
+    useGameStore.setState({ worldSync: toWorldSyncSnapshot(next) });
   };
 
   // Build digest outside the reducer (selector pattern) — pure, memoized.

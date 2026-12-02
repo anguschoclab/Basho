@@ -10,6 +10,11 @@ import type { UIDigest } from "@/presenters/uiDigest";
 import type { WorldState } from "@/engine/types/world";
 import type { EngineCommand, WorkerEvent } from "@/engine/worker/types";
 import { warn } from "@/engine/utils/Logger";
+import {
+  createWorldSyncState,
+  toWorldSyncSnapshot,
+  type WorldSyncSnapshot,
+} from "@/state/game/worldSyncMachine";
 
 /**
  * Represents the state and actions available in the global Game Store.
@@ -47,6 +52,8 @@ interface GameStoreState {
   lastPerfTrace: Array<{ phaseName: string; durationMs: number; impactSize?: number }> | null;
   /** Latest revisioned LOAD_WORLD acknowledgement emitted by the worker. */
   lastSyncAckRevision: number;
+  /** Serializable UI↔worker synchronization snapshot for diagnostics and tests. */
+  worldSync: WorldSyncSnapshot;
   /** Whether to show the onboarding tour. */
   showTour: boolean;
   /** Reason for dismissing the tour (e.g., 'completed', 'skipped'). */
@@ -229,6 +236,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   commandRejected: null,
   lastPerfTrace: null,
   lastSyncAckRevision: 0,
+  worldSync: toWorldSyncSnapshot(createWorldSyncState()),
   showTour: false,
   dismissedTourReason: null,
   worker: null,

@@ -41,6 +41,10 @@ export interface WorldSyncState {
   conflictActive: boolean;
 }
 
+export interface WorldSyncSnapshot extends WorldSyncState {
+  statuses: WorldSyncStatus[];
+}
+
 export type WorldSyncEvent =
   | { type: "uiRevision"; revision: number }
   | { type: "syncStarted"; revision: number }
@@ -146,4 +150,22 @@ export function requiredWorldSyncActions(
     return { startTick: true };
   }
   return {};
+}
+
+export function toWorldSyncSnapshot(state: WorldSyncState): WorldSyncSnapshot {
+  return { ...state, statuses: deriveWorldSyncStatuses(state) };
+}
+
+export function sameWorldSyncState(a: WorldSyncState, b: WorldSyncState): boolean {
+  return (
+    a.localRevision === b.localRevision &&
+    a.sentRevision === b.sentRevision &&
+    a.acknowledgedRevision === b.acknowledgedRevision &&
+    a.syncInFlightRevision === b.syncInFlightRevision &&
+    a.workerBusy === b.workerBusy &&
+    a.tickQueued === b.tickQueued &&
+    a.workerUpdatePending === b.workerUpdatePending &&
+    a.simPaused === b.simPaused &&
+    a.conflictActive === b.conflictActive
+  );
 }
