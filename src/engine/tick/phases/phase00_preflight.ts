@@ -15,11 +15,9 @@ import { ensureRollingTorikumi } from "@/engine/calendar/schedule";
 import { pendingTsukedashiDebutants } from "@/engine/basho/maezumoPrelims";
 import { resetBashoMediaTracking } from "@/engine/media/MediaService";
 import { publishBanzukeUpdate } from "@/engine/banzuke/BanzukePublisher";
-import { getInterimWeeks, getNextBasho } from "@/engine/calendar/calendar";
+import { daysInMonth, getInterimWeeks, getNextBasho } from "@/engine/calendar/calendar";
 import { emptyDeltas, defaultActiveModifiers } from "@/engine/tick/pipelineRunner";
 import {
-  DAYS_IN_MONTH,
-  DEFAULT_MAX_DAY,
   MAX_MONTH,
   INTERIM_WARNING_THRESHOLD,
 } from "@/constants/engine/calendarExtended";
@@ -120,7 +118,10 @@ function advanceCalendarDay(world: WorldState): {
   }
 
   cal.currentDay = cal.currentDay + 1;
-  const maxDay = DAYS_IN_MONTH[(cal.month - 1) % MAX_MONTH] || DEFAULT_MAX_DAY;
+  // Leap-aware: February gains its 29th day in leap years (world.year is
+  // correct here — the year increments at the yearly boundary, after the
+  // December rollover, and February never straddles a year edge).
+  const maxDay = daysInMonth(cal.month, world.year);
 
   if (cal.currentDay > maxDay) {
     cal.currentDay = 1;

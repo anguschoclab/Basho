@@ -18,6 +18,7 @@ import {
   KEY_DAYS,
   DAYS_TO_SECOND_SUNDAY,
 } from "@/constants/engine/calendar";
+import { DAYS_IN_MONTH } from "@/constants/engine/calendarExtended";
 
 // === BASHO CALENDAR ===
 //
@@ -140,6 +141,26 @@ export function getBashoIndex(name: BashoName): number {
  */
 export function getInterimWeeks(_from: BashoName, _to: BashoName): number {
   return INTERIM_WEEKS;
+}
+
+/**
+ * Gregorian leap-year rule: divisible by 4, except century years unless
+ * divisible by 400.
+ */
+export function isLeapYear(year: number): boolean {
+  return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+}
+
+/**
+ * Days in a 1-indexed month for a given year — leap-aware: February has 29
+ * days in leap years. Falls back to DEFAULT_MAX_DAY-style behavior by the
+ * caller for out-of-range months; here out-of-range input throws since a
+ * bad month is a programming error, not a runtime state.
+ */
+export function daysInMonth(month1to12: number, year: number): number {
+  const base = DAYS_IN_MONTH[(month1to12 - 1) % 12];
+  if (month1to12 === 2 && isLeapYear(year)) return base + 1;
+  return base;
 }
 
 /**

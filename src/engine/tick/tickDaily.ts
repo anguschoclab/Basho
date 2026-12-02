@@ -21,9 +21,8 @@ import {
   MAX_DAYS_ADVANCE,
   POST_BASHO_DAYS,
 } from "@/constants/engine/npcStrategy";
+import { daysInMonth } from "@/engine/calendar/calendar";
 import {
-  DAYS_IN_MONTH,
-  DEFAULT_MAX_DAY,
   MAX_MONTH,
   INTERIM_WARNING_THRESHOLD,
 } from "@/constants/engine/calendarExtended";
@@ -473,7 +472,9 @@ function batchAdvanceCalendar(world: WorldState, days: number): WorldState {
   // phase00_preflight's advanceCalendarDay on gate days.
   for (let i = 0; i < days; i++) {
     currentDay += 1;
-    const maxDay = DAYS_IN_MONTH[(month - 1) % MAX_MONTH] || DEFAULT_MAX_DAY;
+    // Leap-aware — `year` is the projection year, already rolled forward
+    // past any December crossing inside this loop.
+    const maxDay = daysInMonth(month, year);
     if (currentDay > maxDay) {
       currentDay = 1;
       month += 1;
@@ -510,7 +511,7 @@ function batchAdvanceCalendar(world: WorldState, days: number): WorldState {
 function daysUntilMonthBoundary(world: WorldState): number {
   const currentDay = world.calendar?.currentDay ?? 1;
   const month = world.calendar?.month ?? 1;
-  const maxDay = DAYS_IN_MONTH[(month - 1) % MAX_MONTH] || DEFAULT_MAX_DAY;
+  const maxDay = daysInMonth(month, world.year ?? DEFAULT_START_YEAR);
   return maxDay - currentDay + 1;
 }
 
@@ -523,8 +524,11 @@ function daysUntilYearBoundary(world: WorldState): number {
   let days = 0;
   let m = month;
   let d = currentDay;
+  const yearForBoundary = world.year ?? DEFAULT_START_YEAR;
   while (true) {
-    const maxDay = DAYS_IN_MONTH[(m - 1) % MAX_MONTH] || DEFAULT_MAX_DAY;
+    // Every month in this sum belongs to the current year — the loop
+    // returns at December before any year crossing.
+    const maxDay = daysInMonth(m, yearForBoundary);
     const remaining = maxDay - d + 1;
     days += remaining;
     if (m === MAX_MONTH) return days;

@@ -26,6 +26,58 @@ describe("tickDaily", () => {
       expect(nextWorld.year).toBe(2026);
     });
 
+    it("leap year: Feb 28 rolls to Feb 29, staying in February", () => {
+      const world = makeMockWorld({
+        year: 2028, // divisible by 4 — a leap year
+        calendar: { month: 2, currentWeek: 1, currentDay: 28 },
+      });
+
+      const nextWorld = advanceOneDay(world);
+
+      expect(nextWorld.calendar!.currentDay).toBe(29);
+      expect(nextWorld.calendar!.month).toBe(2);
+    });
+
+    it("leap year: Feb 29 rolls to March 1", () => {
+      const world = makeMockWorld({
+        year: 2028,
+        calendar: { month: 2, currentWeek: 1, currentDay: 29 },
+      });
+
+      const nextWorld = advanceOneDay(world);
+
+      expect(nextWorld.calendar!.currentDay).toBe(1);
+      expect(nextWorld.calendar!.month).toBe(3);
+    });
+
+    it("non-leap year: Feb 28 rolls straight to March 1", () => {
+      const world = makeMockWorld({
+        year: 2027, // not divisible by 4
+        calendar: { month: 2, currentWeek: 1, currentDay: 28 },
+      });
+
+      const nextWorld = advanceOneDay(world);
+
+      expect(nextWorld.calendar!.currentDay).toBe(1);
+      expect(nextWorld.calendar!.month).toBe(3);
+    });
+
+    it("century rule: 2100 is not a leap year, 2000 is", () => {
+      const common = makeMockWorld({
+        year: 2100, // divisible by 100 but not 400 — common year
+        calendar: { month: 2, currentWeek: 1, currentDay: 28 },
+      });
+      expect(advanceOneDay(common).calendar!.month).toBe(3);
+
+      const quadricentennial = makeMockWorld({
+        year: 2000, // divisible by 400 — leap year
+        calendar: { month: 2, currentWeek: 1, currentDay: 28 },
+      });
+      const next = advanceOneDay(quadricentennial);
+      expect(next.calendar!.currentDay).toBe(29);
+      expect(next.calendar!.month).toBe(2);
+    });
+
     it("resets _daysSinceLastWeeklyTick on weekly tick (7 days)", () => {
       const world = makeMockWorld({
         _daysSinceLastWeeklyTick: 6,

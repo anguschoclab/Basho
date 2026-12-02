@@ -2,6 +2,7 @@
 // Assigns pressPersona, personalityTraits, and birthMonth/birthDay to rikishi
 // at generation time. Used by both lifecycle.ts (rookies) and CandidateBuilder.ts (recruits).
 
+import { daysInMonth } from "@/engine/calendar/calendar";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { PressPersona } from "@/engine/types/media";
 import type { CombatArchetype } from "@/engine/types/combat";
@@ -112,12 +113,17 @@ export function assignPersonalityTraits(
 }
 
 /**
- * Rolls a random birth month (1-12) and day (1-28).
+ * Rolls a random birth month and day. The day range is the honest length of
+ * the rolled month — 31-day months can produce 29–31, and February produces
+ * 29 only when the birth year itself was a leap year (a Feb-29 birthdate is
+ * impossible otherwise). Exactly two RNG draws regardless of month, so the
+ * stream shape is unchanged.
  */
-export function rollBirthday(rng: SeededRNG): { birthMonth: number; birthDay: number } {
+export function rollBirthday(rng: SeededRNG, birthYear: number): { birthMonth: number; birthDay: number } {
+  const birthMonth = rng.int(1, 12);
   return {
-    birthMonth: rng.int(1, 12),
-    birthDay: rng.int(1, 28),
+    birthMonth,
+    birthDay: rng.int(1, daysInMonth(birthMonth, birthYear)),
   };
 }
 
@@ -136,7 +142,7 @@ export function applyPersonaAssignment(
   rikishi.personalityTraits = assignPersonalityTraits(archetype, discipline, mediaSavvy, rng);
 
   if (rikishi.birthMonth === undefined || rikishi.birthDay === undefined) {
-    const birthday = rollBirthday(rng);
+    const birthday = rollBirthday(rng, rikishi.birthYear);
     rikishi.birthMonth = birthday.birthMonth;
     rikishi.birthDay = birthday.birthDay;
   }
