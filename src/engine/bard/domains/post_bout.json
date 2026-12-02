@@ -472,12 +472,21 @@
     "The home crowd erupts — %WINNER% delivers a victory in front of his %LOCATION% faithful!",
     "%WINNER% wins for the hometown fans — the %LOCATION% natives are on their feet!",
     "A roar from the %LOCATION% crowd as local hero %WINNER% takes the victory!",
-    "What a moment for %WINNER% — winning in his hometown of %LOCATION% to a standing ovation."
+    "What a moment for %WINNER% — winning in his hometown of %LOCATION% to a standing ovation.",
+    "%WINNER% answers the home support in the best possible way: with a win in %LOCATION%.",
+    "The local hero delivers. %WINNER% leaves the %LOCATION% dohyo to thunderous applause.",
+    "You could hear that one outside the arena — %WINNER% wins at home in %LOCATION%.",
+    "%WINNER% gives the %LOCATION% crowd exactly what it came for.",
+    "No encore needed. %WINNER% has already given %LOCATION% its moment."
   ],
   "belated_birthday": [
     "%WINNER% grabs his belated birthday gift with that win.",
     "A belated birthday present for %WINNER% — the victory arrives a few days late.",
-    "%WINNER% finally gets his birthday celebration, a few days after the fact."
+    "%WINNER% finally gets his birthday celebration, a few days after the fact.",
+    "The candles are already out, but %WINNER% has found the perfect late gift.",
+    "%WINNER% celebrates birthday week properly: with a win.",
+    "Better late than never — %WINNER% turns a missed birthday win into today’s celebration.",
+    "A few days removed from his birthday, %WINNER% still gets to enjoy the gift of victory."
   ],
   "kinboshi_count": [
     "That's career gold star number %COUNT% for %WINNER%.",
@@ -734,7 +743,11 @@
   "hometown_region_win": [
     "The %REGION% crowd roars — %WINNER% of %ORIGIN% delivers on the regional stage!",
     "%WINNER% wins for the %REGION% faithful — the %ORIGIN% native made them proud today.",
-    "Regional heroics from %WINNER% — the %ORIGIN% man triumphs before the %REGION% crowd."
+    "Regional heroics from %WINNER% — the %ORIGIN% man triumphs before the %REGION% crowd.",
+    "%WINNER% turns regional support into a victory, and the %REGION% end of the arena knows it.",
+    "The wider %REGION% contingent got behind him — and %WINNER% repaid every cheer.",
+    "%WINNER% carries %ORIGIN% high in %LOCATION%, a win the whole region can share.",
+    "It was not quite home, but it sounded like it as %WINNER% closed out the win."
   ],
   "signature_grip": [
     "Once %WINNER% locked in the %GRIP_LABEL%, the outcome was never in doubt - that grip decides his bouts.",
@@ -841,8 +854,12 @@
   ],
   "shared_origin_win": [
     "%WINNER% keeps the %ORIGIN% connection pointing his way — a win over %LOSER% for the folks back home.",
-    "Honors to %WINNER% in the %ORIGIN% derby — %LOSER% beaten in the countrymen's clash.",
-    "Back-home bragging rights go to %WINNER% — he outlasts %LOSER% in the %ORIGIN% showdown."
+    "Honors to %WINNER% in the %ORIGIN% derby — %LOSER% beaten in the countrymen’s clash.",
+    "Back-home bragging rights go to %WINNER% — he outlasts %LOSER% in the %ORIGIN% showdown.",
+    "%WINNER% wins the battle of %ORIGIN%, but both men reminded everyone how far they have come.",
+    "One flag, one winner: %WINNER% takes the %ORIGIN% honors over %LOSER%.",
+    "The group chats back in %ORIGIN% will be lively tonight — %WINNER% has beaten %LOSER%.",
+    "%WINNER% earns the family-and-friends bragging rights in the %ORIGIN% meeting."
   ],
   "mid_basho_return_win": [
     "Fresh back from injury, %WINNER% wastes no time — picking up a victory right on his return to the dohyo.",
@@ -913,5 +930,23 @@
     "The kohai topples his senpai — %KOHAI% beats %SENPAI% in the %SCHOOL% derby.",
     "A landmark win for %KOHAI%: his first over %SENPAI%, his senior from %SCHOOL% days.",
     "%KOHAI% bows deepest after beating %SENPAI% — respect for the senpai, satisfaction for the kohai."
+  ],
+  "foreign_homeland_win": [
+    "A win that will play well back in %ORIGIN_COUNTRY% — %WINNER% delivers for the people watching from home.",
+    "%WINNER% wins one for %BIRTHPLACE%, a long way from where his sumo road began.",
+    "From %BIRTHPLACE% to this victory — %WINNER%’s journey finds another reward.",
+    "%WINNER% raises the flag of %ORIGIN_COUNTRY% high with that win.",
+    "The result travels far: %WINNER%’s victory will mean something in %BIRTHPLACE%.",
+    "%WINNER% wins in Japan, but part of this victory belongs to %ORIGIN_COUNTRY%.",
+    "Another line in the story that began in %BIRTHPLACE% — %WINNER% takes the win."
+  ],
+  "hawaii_win": [
+    "Island pride on full display — %WINNER% wins one for Hawaii.",
+    "%WINNER% adds another victory to Hawaii’s proud sumo story.",
+    "The Hawaiian legacy lives on as %WINNER% closes out the win.",
+    "From Honolulu to the winner’s circle — %WINNER% makes the islands proud.",
+    "%WINNER% wins with the strength of the islands behind him.",
+    "A victory worthy of Hawaii’s fighting spirit — %WINNER% takes the honors.",
+    "The old Hawaiian sumo lineage gets another bright moment through %WINNER%."
   ]
 }

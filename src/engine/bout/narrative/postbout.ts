@@ -44,6 +44,7 @@ import { KINJITE_FOUL_LABELS } from "@/engine/bout/kinjite";
 import { rngFromSeed } from "@/engine/core/rng";
 import { BardEngine } from "@/engine/bard/BardEngine";
 import { hometownTier, bashoRegionLabel } from "@/engine/basho/geography";
+import { buildPersonGeographyFacts } from "@/engine/bout/narrative/personGeography";
 import { PREFECTURE_REGION } from "@/constants/engine/geography";
 import { BASHO_NAMES } from "@/constants/ui/calendar";
 import { getRankDisplayEntry, isSanyakuRank } from "@/constants/engine/rankDisplay";
@@ -1127,6 +1128,28 @@ function beatHometownWin(p: PbpPipeline): void {
   }
 }
 
+
+function beatForeignHomelandWin(p: PbpPipeline): void {
+  const { bashoInfo, day, postBoutRng, push, winnerRikishi, world } = p;
+  if (![1, 8, 15].includes(day)) return;
+  const facts = buildPersonGeographyFacts(world, winnerRikishi, bashoInfo?.location);
+  if (!facts.isForeign) return;
+  push(
+    BardEngine.resolve(postBoutRng, facts.isHawaiian ? "post_bout.hawaii_win" : "post_bout.foreign_homeland_win", {
+      WINNER: winnerRikishi.shikona,
+      winnerId: winnerRikishi.id,
+      LOCATION: bashoInfo?.location,
+      ORIGIN: facts.origin,
+      ORIGIN_COUNTRY: facts.country,
+      ORIGIN_REGION: facts.region ?? facts.country,
+      ORIGIN_CITY: facts.city ?? facts.region ?? facts.country,
+      BIRTHPLACE: facts.birthplaceLabel,
+    }).text,
+    "post_bout",
+    facts.isHawaiian ? ["homeland", "hawaii"] : ["homeland"]
+  );
+}
+
 function beatBelatedBirthday(p: PbpPipeline): void {
   const { bashoInfo, dayOfMonth, postBoutRng, push, winnerRikishi } = p;
   // 16d. Belated birthday — winner grabs their belated birthday gift. The
@@ -2116,6 +2139,7 @@ export function narrateAftermath(p: PbpPipeline): void {
   beatHansokuPenalty(p);
   beatJuryoCallup(p);
   beatHometownWin(p);
+  beatForeignHomelandWin(p);
   beatBelatedBirthday(p);
   beatKinboshiCount(p);
   beatReplayHighlight(p);

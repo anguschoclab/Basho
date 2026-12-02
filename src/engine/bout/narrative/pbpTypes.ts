@@ -54,6 +54,8 @@ export type PbpTag =
   | "winless"
   | "birthday"
   | "hometown"
+  | "homeland"
+  | "hawaii"
   | "veteran"
   | "rookie"
   | "kadoban"

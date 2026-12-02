@@ -17,6 +17,7 @@ import { NAKABI_DAY } from "@/engine/basho/NakabiService";
 import { BardEngine } from "@/engine/bard/BardEngine";
 import { getRikishi } from "@/engine/core/queries";
 import { hometownTier, bashoRegionLabel } from "@/engine/basho/geography";
+import { buildPersonGeographyFacts } from "@/engine/bout/narrative/personGeography";
 import { PREFECTURE_REGION } from "@/constants/engine/geography";
 import {
   getLeaderWins,
@@ -709,6 +710,35 @@ function beatMakuuchiBoutMilestone(p: PbpPipeline): void {
       );
     }
   }
+}
+
+
+function beatForeignHomeland(p: PbpPipeline): void {
+  const { bashoInfo, day, east, preBoutRng, push, west, world } = p;
+  // Foreign-homeland texture is deliberately periodic rather than constant:
+  // opening day, nakabi, and senshuraku frames get the story without turning
+  // every foreign rikishi's daily card into a repeated biography segment.
+  if (![1, 8, 15].includes(day)) return;
+  const candidates = [east, west]
+    .map((rikishi) => ({ rikishi, facts: buildPersonGeographyFacts(world, rikishi, bashoInfo?.location) }))
+    .filter(({ facts }) => facts.isForeign);
+  if (candidates.length === 0) return;
+  const chosen = candidates.find(({ facts }) => facts.isHawaiian) ?? candidates[0];
+  const { rikishi, facts } = chosen;
+  push(
+    BardEngine.resolve(preBoutRng, facts.isHawaiian ? "pre_bout.hawaii_legacy" : "pre_bout.foreign_homeland", {
+      SHIKONA: rikishi.shikona,
+      rikishiId: rikishi.id,
+      LOCATION: bashoInfo?.location,
+      ORIGIN: facts.origin,
+      ORIGIN_COUNTRY: facts.country,
+      ORIGIN_REGION: facts.region ?? facts.country,
+      ORIGIN_CITY: facts.city ?? facts.region ?? facts.country,
+      BIRTHPLACE: facts.birthplaceLabel,
+    }).text,
+    "pre_bout",
+    facts.isHawaiian ? ["homeland", "hawaii"] : ["homeland"]
+  );
 }
 
 function beatOriginFirst(p: PbpPipeline): void {
@@ -1466,6 +1496,7 @@ function beatFanFavorite(p: PbpPipeline): void {
 
 export function narrateStakes(p: PbpPipeline): void {
   beatHometown(p);
+  beatForeignHomeland(p);
   beatSignatureGrip(p);
   beatDivisionSplit(p);
   beatMeetingMilestone(p);

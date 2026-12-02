@@ -305,8 +305,15 @@
   ],
   "hometown": [
     "A homecoming for %SHIKONA%, fighting in %LOCATION% today.",
-    "The local crowd rallies behind %SHIKONA% — a %LOCATION% native on the dohyo.",
-    "%SHIKONA% grew up right here in %LOCATION%. The hometown support is palpable."
+    "The local crowd rallies behind %SHIKONA% — a %ORIGIN% native on the %LOCATION% dohyo.",
+    "%SHIKONA% grew up around here. The hometown support is palpable in %LOCATION%.",
+    "Every cheers for %SHIKONA% is a little louder in %LOCATION% — this is home ground.",
+    "Family, schoolmates, and local supporters are in the building for %SHIKONA% of %ORIGIN%.",
+    "%SHIKONA% knows these streets and this arena. %LOCATION% is ready for its own.",
+    "There is no mistaking the hometown reception as %SHIKONA% steps up in %LOCATION%.",
+    "The %LOCATION% crowd has claimed %SHIKONA% as its standard-bearer today.",
+    "For %SHIKONA%, this is more than another bout — it is a chance to answer the home support.",
+    "Local pride is at stake whenever %SHIKONA% fights here in %LOCATION%."
   ],
   "birthday": [
     "A birthday bout for %SHIKONA% — can they celebrate with a victory?",
@@ -321,7 +328,12 @@
   "birthday_exact": [
     "A birthday bout for %SHIKONA% — he turns %AGE% today. Can he celebrate with a victory?",
     "%SHIKONA% turns %AGE% today. The crowd would love to see a birthday win.",
-    "Happy birthday to %SHIKONA%, who marks %AGE% years today — what better gift than a win?"
+    "Happy birthday to %SHIKONA%, who marks %AGE% years today — what better gift than a win?",
+    "Birthday candles will have to wait. First, %SHIKONA% has business on the dohyo at age %AGE%.",
+    "%SHIKONA% steps into a new year of life today — and straight into a bout.",
+    "At %AGE% today, %SHIKONA% has the simplest birthday wish available: one more win.",
+    "The birthday songs can come later. Right now %SHIKONA% is focused on the man across from him.",
+    "A new age, the same old challenge — %SHIKONA% turns %AGE% on the dohyo today."
   ],
   "winless": [
     "%SHIKONA% is still searching for that first win — %LOSSES% losses so far this basho.",
@@ -533,9 +545,14 @@
     ]
   },
   "hometown_region": [
-    "The %REGION% faithful rally behind %SHIKONA% — the %ORIGIN% native fighting on home soil.",
+    "The %REGION% faithful rally behind %SHIKONA% — the %ORIGIN% native fighting close to home.",
     "%SHIKONA% hails from %ORIGIN% — the %REGION% crowd has adopted him as one of their own today.",
-    "Regional pride on the dohyo: %SHIKONA% of %ORIGIN% feeds off the %REGION% support."
+    "Regional pride on the dohyo: %SHIKONA% of %ORIGIN% feeds off the %REGION% support.",
+    "Not quite home, but close enough — %REGION% fans are squarely behind %SHIKONA% of %ORIGIN%.",
+    "Flags and voices from across %REGION% greet %SHIKONA% before this bout.",
+    "%SHIKONA% carries %ORIGIN% into the regional spotlight in %LOCATION%.",
+    "The %REGION% crowd knows exactly where %SHIKONA% comes from — and they let him hear it.",
+    "Support rolls in from beyond the host city as %SHIKONA% represents %ORIGIN% and the wider %REGION%."
   ],
   "iron_man": [
     "%SHIKONA% has contested every bout for %STREAK% consecutive tournaments — the Iron Man run continues.",
@@ -676,7 +693,12 @@
   "shared_origin": [
     "The %ORIGIN% connection — both %EAST% and %WEST% fly the same flag far from home.",
     "%EAST% versus %WEST% — a special day for %ORIGIN% supporters as two countrymen collide.",
-    "Two men of %ORIGIN% meet on the dohyo: %EAST% and %WEST% each carry their homeland's pride."
+    "Two men of %ORIGIN% meet on the dohyo: %EAST% and %WEST% each carry their homeland’s pride.",
+    "There will be bragging rights back in %ORIGIN% after %EAST% and %WEST% settle this.",
+    "A rare shared-origin showdown: %EAST% and %WEST% both trace their road back to %ORIGIN%.",
+    "For supporters in %ORIGIN%, this is a no-lose pairing — but both men will fight it like a final.",
+    "%EAST% and %WEST% know each other’s journey well. Today %ORIGIN% watches only one winner.",
+    "The flag may be shared, but the ranking points are not — %EAST% and %WEST% collide for %ORIGIN%."
   ],
   "title_defense": [
     "%SHIKONA% is chasing back-to-back titles — a %YUSHO_COUNT%-time champion still very much in the hunt.",
@@ -778,5 +800,25 @@
   "stars_align": [
     "For once, all the big names are here — no yokozuna or ozeki sitting this one out.",
     "A rare basho with every star healthy and ready to go from day one."
+  ],
+  "foreign_homeland": [
+    "%SHIKONA% carries %BIRTHPLACE% with him onto the dohyo — a long road leading to this ring.",
+    "Far from %ORIGIN_COUNTRY%, %SHIKONA% fights with the knowledge that home is still watching.",
+    "The journey from %BIRTHPLACE% to the professional dohyo is written into every step %SHIKONA% takes.",
+    "%SHIKONA% represents %ORIGIN_COUNTRY% today, another chapter in a road few wrestlers ever travel.",
+    "There is a piece of %BIRTHPLACE% in %SHIKONA%’s sumo — and the crowd knows it.",
+    "Every bout is a message home for %SHIKONA%, whose sumo journey began in %BIRTHPLACE%.",
+    "The distance from %ORIGIN_COUNTRY% has never diminished the pride %SHIKONA% carries into the ring.",
+    "%SHIKONA% bows in Japan, but part of his heart remains in %BIRTHPLACE%."
+  ],
+  "hawaii_legacy": [
+    "The Hawaiian sumo legacy walks with %SHIKONA% — from %BIRTHPLACE% to the dohyo.",
+    "%SHIKONA% carries the islands into the ring today, another fighter in Hawaii’s proud sumo line.",
+    "From Honolulu surf to the clay of Japan, %SHIKONA% represents a rich Hawaiian sumo tradition.",
+    "The names of Hawaii’s sumo pioneers still echo — and %SHIKONA% adds his own chapter today.",
+    "%SHIKONA% fights with the strength of the islands behind him, far from %BIRTHPLACE% but never disconnected.",
+    "Hawaii’s connection to ozumo runs deep, and %SHIKONA% wears that inheritance proudly.",
+    "The crowd knows the Hawaiian pipeline produced champions. %SHIKONA% steps up in that shadow today.",
+    "From %BIRTHPLACE% to the professional ring, %SHIKONA% carries island pride into battle."
   ]
 }
