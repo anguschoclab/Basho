@@ -23,7 +23,7 @@ import { NarrativeService } from "@/presenters/engineAccess";
 import { rngFromSeed, type SeededRNG } from "@/presenters/engineAccess";
 import type { UIRikishi } from "@/presenters/uiModels";
 import type { Rikishi } from "@/engine/types/index";
-import { projectPersonUranai, type WorldState } from "@/presenters/uiDigest";
+import { assessAishoCompatibility, projectPersonUranai, type WorldState } from "@/presenters/uiDigest";
 import { RankBadge } from "@/components/rikishi/RankBadge";
 import { KihakuStatRow } from "@/components/rikishi/KihakuStatRow";
 
@@ -183,6 +183,16 @@ export function RikishiProfileTab({
   const uranai = world && rawRikishi.personId
     ? projectPersonUranai(world, rawRikishi.personId, world.playerHeyaId)
     : undefined;
+  const mentorPersonId = rawRikishi.mentorId ? world?.rikishi.get(rawRikishi.mentorId)?.personId : undefined;
+  const personA = world && rawRikishi.personId ? world.personIdentities?.get(rawRikishi.personId) : undefined;
+  const personB = world && mentorPersonId ? world.personIdentities?.get(mentorPersonId) : undefined;
+  const viewerKnowledge = world?.playerHeyaId ? world.culture?.heyas?.[world.playerHeyaId]?.knowledge : undefined;
+  const mentorCompatibility = personA && personB
+    ? assessAishoCompatibility(personA, personB, {
+        includeBloodTypeFolklore:
+          viewerKnowledge?.[personA.id]?.bloodTypeKnown === true && viewerKnowledge?.[personB.id]?.bloodTypeKnown === true,
+      })
+    : undefined;
 
   const dohyoIriStyle = rawRikishi.dohyoIriStyle;
   const tachimochi = rawRikishi.tachimochiId
@@ -283,6 +293,11 @@ export function RikishiProfileTab({
               <Badge variant="outline" className="font-bold">Yakudoshi: {uranai.yakudoshiBand}</Badge>
               <Badge variant="outline" className="font-bold">Four Pillars: {uranai.chartAvailability.fourPillars}</Badge>
               {uranai.beliefBand !== "unknown" && <Badge variant="outline" className="font-bold">Belief: {uranai.beliefBand}</Badge>}
+              {mentorCompatibility && (
+                <TooltipWrap content={mentorCompatibility.explanation} side="top">
+                  <Badge variant="outline" className="font-bold cursor-help">Mentor aishō: {mentorCompatibility.band}</Badge>
+                </TooltipWrap>
+              )}
             </div>
             {uranai.recentReadings.length > 0 && (
               <div className="pt-2 border-t border-border/40 space-y-2">
