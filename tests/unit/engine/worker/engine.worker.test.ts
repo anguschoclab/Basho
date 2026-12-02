@@ -139,6 +139,22 @@ describe("engine.worker", () => {
     expect(mockPostMessage).toHaveBeenCalledWith({ type: "WORLD_SYNCED", clientRevision: 7 });
   });
 
+  it("posts COMMAND_RESULT for migrated (meta-domain) commands", async () => {
+    const world = MockFactory.createWorld({ seed: "result-seed" });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
+    vi.clearAllMocks();
+
+    await triggerMessage({ type: "BOOKMARK_ENTITY", entityType: "rikishi", entityId: "r-1" });
+
+    expect(mockPostMessage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: "COMMAND_RESULT",
+        commandType: "BOOKMARK_ENTITY",
+        status: "applied",
+      })
+    );
+  });
+
   it("should handle TICK_DAY command", async () => {
     // First load a world
     const world = MockFactory.createWorld({ seed: "tick-seed" });

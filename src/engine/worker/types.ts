@@ -6,7 +6,16 @@ import type { UIDigest } from "./digestProjections";
  * Zero-backcompat policy: legacy shapes are deleted, not migrated — a version
  * mismatch must surface as an error rather than silently desynchronize.
  */
-export const WORKER_PROTOCOL_VERSION = 2;
+export const WORKER_PROTOCOL_VERSION = 3;
+
+/**
+ * Uniform handler outcome. Migrated handlers must return exactly one result:
+ * "applied" means the command's mutation was committed; "rejected" means
+ * validation refused it and the world is untouched. The dispatcher posts one
+ * COMMAND_RESULT event per migrated command so the UI can surface rejections
+ * rather than assuming success.
+ */
+export type CommandResult = { status: "applied" } | { status: "rejected"; reason: string };
 
 /** UI -> Worker Commands */
 export type EngineCommand =
@@ -202,6 +211,30 @@ export type EngineCommand =
       motionId: string;
       vote: "for" | "against";
     }
+  | {
+      type: "SET_RITUAL_POLICY";
+      heyaId: string;
+      policy: import("@/engine/types/uranai").RitualPolicy;
+    }
+  | {
+      type: "CONSULT_URANAI";
+      heyaId: string;
+      targetPersonId: string;
+      tradition: import("@/engine/types/person").UranaiTradition;
+    }
+  | {
+      type: "PERFORM_RITUAL";
+      heyaId: string;
+      targetPersonId: string;
+      ritual: import("@/engine/types/uranai").CulturalRitualKind;
+    }
+  | {
+      type: "SCHEDULE_CULTURAL_EVENT";
+      heyaId: string;
+      targetPersonId: string;
+      eventKind: import("@/engine/types/uranai").CulturalEventKind;
+      date: import("@/engine/calendar/civilDate").CivilDate;
+    }
   | { type: "PLAYER_FOUND_STABLE" };
 
 /** Worker -> UI Events */
@@ -225,6 +258,12 @@ export type WorkerEvent =
       clearsPendingTick?: boolean;
     }
   | { type: "WORLD_SYNCED"; clientRevision: number }
+  | {
+      type: "COMMAND_RESULT";
+      commandType: EngineCommand["type"];
+      status: "applied" | "rejected";
+      reason?: string;
+    }
   | { type: "ERROR"; message: string }
   | { type: "PROGRESS"; message: string; current: number; total: number }
   | {

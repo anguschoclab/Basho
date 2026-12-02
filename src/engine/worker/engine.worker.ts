@@ -12,7 +12,7 @@ import type { EngineCommand } from "@/engine/worker/types";
 import { WORKER_PROTOCOL_VERSION } from "@/engine/worker/types";
 import { warn } from "@/engine/utils/Logger";
 import { createWorkerRuntime } from "@/engine/worker/runtime";
-import type { CommandHandlerMap } from "@/engine/worker/commands/types";
+import type { CommandHandlerMap, MaybeCommandResult } from "@/engine/worker/commands/types";
 import { lifecycleCommands } from "@/engine/worker/commands/lifecycle";
 import { recruitmentCommands } from "@/engine/worker/commands/recruitment";
 import { governanceCommands } from "@/engine/worker/commands/governance";
@@ -50,11 +50,19 @@ self.onmessage = async (event: MessageEvent<EngineCommand>) => {
   try {
     // Explicit generic function type to assert that the handler will process the correct command.
     const handler = COMMAND_HANDLERS[command.type] as
-      ((cmd: EngineCommand) => void | Promise<void>) | undefined;
+      ((cmd: EngineCommand) => MaybeCommandResult | Promise<MaybeCommandResult>) | undefined;
     if (handler) {
       if (PENDING_TICK_COMMANDS.has(command.type)) rt.tickDepth++;
       try {
-        await handler(command);
+        const result = await handler(command);
+        if (result && typeof result === "object" && "status" in result) {
+          self.postMessage({
+            type: "COMMAND_RESULT",
+            commandType: command.type,
+            status: result.status,
+            ...(result.status === "rejected" ? { reason: result.reason } : {}),
+          });
+        }
       } finally {
         if (PENDING_TICK_COMMANDS.has(command.type)) {
           rt.tickDepth--;

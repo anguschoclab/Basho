@@ -5,7 +5,7 @@
  * and succession.
  */
 
-import type { EngineCommand } from "@/engine/worker/types";
+import type { CommandResult, EngineCommand } from "@/engine/worker/types";
 import { WorldCircuitService } from "@/engine/worldCircuit/WorldCircuitService";
 import { runHoliday } from "@/engine/calendar/holiday";
 import * as legacy from "@/engine/legacy/DynastyService";
@@ -35,13 +35,14 @@ function meetsExhibitionRank(rank: string | undefined, required: string | undefi
   return !!actual && !!minimum && actual.tier <= minimum.tier;
 }
 
-function acceptExhibitionCmd(rt: WorkerRuntime, cmd: Cmd<"ACCEPT_EXHIBITION">) {
+function acceptExhibitionCmd(rt: WorkerRuntime, cmd: Cmd<"ACCEPT_EXHIBITION">): CommandResult {
   if (rt.world) {
     const w = rt.world;
     const pending = w.pendingExhibitions ?? [];
     const invitation = pending.find((i) => i.id === cmd.invitationId);
     if (invitation) {
-      if (cmd.heyaId !== invitation.heyaId || !playerOwnsHeya(w, invitation.heyaId)) return;
+      if (cmd.heyaId !== invitation.heyaId || !playerOwnsHeya(w, invitation.heyaId))
+        return { status: "rejected", reason: "invitation does not belong to a player-owned heya" };
       const heyaId = invitation.heyaId;
       const eligible = (r: NonNullable<ReturnType<typeof w.rikishi.get>>) =>
         r.heyaId === heyaId && !r.isRetired && meetsExhibitionRank(r.rank, invitation.requiresRank);
@@ -59,7 +60,11 @@ function acceptExhibitionCmd(rt: WorkerRuntime, cmd: Cmd<"ACCEPT_EXHIBITION">) {
           return heyaRikishi[0]?.id ?? "";
         })();
       const selected = rikishiId ? w.rikishi.get(rikishiId) : undefined;
-      if (!selected || !eligible(selected)) return;
+      if (!selected || !eligible(selected))
+        return {
+          status: "rejected",
+          reason: "no eligible rikishi satisfies the invitation rank and ownership contract",
+        };
       const impact = WorldCircuitService.processExhibitionResult(
         rt.world,
         heyaId,
@@ -77,11 +82,14 @@ function acceptExhibitionCmd(rt: WorkerRuntime, cmd: Cmd<"ACCEPT_EXHIBITION">) {
         .build();
       rt.world = resolveImpacts(rt.world, [removal]);
       rt.syncAndDigest();
+      return { status: "applied" };
     }
+    return { status: "rejected", reason: "invitation not found" };
   }
+  return { status: "rejected", reason: "no world loaded" };
 }
 
-function goOnHolidayCmd(rt: WorkerRuntime, cmd: Cmd<"GO_ON_HOLIDAY">) {
+function goOnHolidayCmd(rt: WorkerRuntime, cmd: Cmd<"GO_ON_HOLIDAY">): CommandResult {
   if (rt.world) {
     // Inject playerHeyaId from the world so evaluateGates can fire.
     // HolidayDialog doesn't know the heya id; the worker does.
@@ -120,7 +128,9 @@ function goOnHolidayCmd(rt: WorkerRuntime, cmd: Cmd<"GO_ON_HOLIDAY">) {
       rt.world = resolveImpacts(rt.world, [holidayEventImpact]);
     }
     rt.syncAndDigest();
+    return { status: "applied" };
   }
+  return { status: "rejected", reason: "no world loaded" };
 }
 
 export function metaCommands(rt: WorkerRuntime): CommandHandlerMap {
@@ -130,49 +140,63 @@ export function metaCommands(rt: WorkerRuntime): CommandHandlerMap {
         const impact = addBookmark(rt.world, cmd.entityType, cmd.entityId, cmd.note);
         rt.world = resolveImpacts(rt.world, [impact]);
         rt.syncWorld();
+        return { status: "applied" };
       }
+      return { status: "rejected", reason: "no world loaded" };
     },
     UNBOOKMARK_ENTITY: (cmd) => {
       if (rt.world) {
         const impact = removeBookmark(rt.world, cmd.entityType, cmd.entityId);
         rt.world = resolveImpacts(rt.world, [impact]);
         rt.syncWorld();
+        return { status: "applied" };
       }
+      return { status: "rejected", reason: "no world loaded" };
     },
     UPDATE_BOOKMARK_NOTE: (cmd) => {
       if (rt.world) {
         const impact = updateBookmarkNote(rt.world, cmd.entityType, cmd.entityId, cmd.note);
         rt.world = resolveImpacts(rt.world, [impact]);
         rt.syncWorld();
+        return { status: "applied" };
       }
+      return { status: "rejected", reason: "no world loaded" };
     },
     ADVANCE_TUTORIAL_STEP: (cmd) => {
       if (rt.world) {
         const impact = svcAdvanceTutorialStep(rt.world, cmd.step);
         rt.world = resolveImpacts(rt.world, [impact]);
         rt.syncWorld();
+        return { status: "applied" };
       }
+      return { status: "rejected", reason: "no world loaded" };
     },
     SET_TUTORIAL_FLAG: (cmd) => {
       if (rt.world) {
         const impact = svcSetTutorialFlag(rt.world, cmd.flag);
         rt.world = resolveImpacts(rt.world, [impact]);
         rt.syncWorld();
+        return { status: "applied" };
       }
+      return { status: "rejected", reason: "no world loaded" };
     },
     FINISH_EXHIBITION: (cmd) => {
       if (rt.world) {
         const impact = svcFinishExhibition(rt.world, cmd.flag, cmd.step);
         rt.world = resolveImpacts(rt.world, [impact]);
         rt.syncWorld();
+        return { status: "applied" };
       }
+      return { status: "rejected", reason: "no world loaded" };
     },
     COMPLETE_TUTORIAL: () => {
       if (rt.world) {
         const impact = svcCompleteTutorial(rt.world);
         rt.world = resolveImpacts(rt.world, [impact]);
         rt.syncWorld();
+        return { status: "applied" };
       }
+      return { status: "rejected", reason: "no world loaded" };
     },
     ACCEPT_EXHIBITION: (cmd) => acceptExhibitionCmd(rt, cmd),
     DECLINE_EXHIBITION: (cmd) => {
@@ -185,7 +209,7 @@ export function metaCommands(rt: WorkerRuntime): CommandHandlerMap {
           cmd.heyaId !== invitation.heyaId ||
           !playerOwnsHeya(rt.world, invitation.heyaId)
         )
-          return;
+          return { status: "rejected", reason: "invitation not found or not player-owned" };
         const remaining = (rt.world.pendingExhibitions ?? []).filter(
           (i) => i.id !== cmd.invitationId
         );
@@ -194,12 +218,18 @@ export function metaCommands(rt: WorkerRuntime): CommandHandlerMap {
           .build();
         rt.world = resolveImpacts(rt.world, [impact]);
         rt.syncAndDigest();
+        return { status: "applied" };
       }
+      return { status: "rejected", reason: "no world loaded" };
     },
     GO_ON_HOLIDAY: (cmd) => goOnHolidayCmd(rt, cmd),
     TRIGGER_SUCCESSION: (cmd) => {
       if (rt.world) {
-        if (!playerOwnsHeya(rt.world, cmd.heyaId)) return;
+        if (!playerOwnsHeya(rt.world, cmd.heyaId))
+          return {
+            status: "rejected",
+            reason: "succession is only available for a player-owned heya",
+          };
         const impact = legacy.DynastyService.triggerSuccession(
           rt.world,
           cmd.heyaId,
@@ -207,7 +237,9 @@ export function metaCommands(rt: WorkerRuntime): CommandHandlerMap {
         );
         rt.world = resolveImpacts(rt.world, [impact]);
         rt.syncAndDigest();
+        return { status: "applied" };
       }
+      return { status: "rejected", reason: "no world loaded" };
     },
   };
 }

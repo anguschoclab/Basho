@@ -1,0 +1,95 @@
+/**
+ * Wave 4 command-result contract pins.
+ *
+ * Worker handlers historically returned void: validation failures were silent
+ * no-ops indistinguishable from applied commands. The normalized contract:
+ * migrated handlers return a CommandResult, and the dispatcher posts exactly
+ * one COMMAND_RESULT event per migrated command so the UI can surface
+ * rejections instead of assuming success.
+ */
+import { describe, expect, it, vi } from "vitest";
+import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { metaCommands } from "@/engine/worker/commands/meta";
+import type { WorkerRuntime } from "@/engine/worker/runtime";
+import type { WorldState } from "@/engine/types/world";
+import type { PendingExhibition } from "@/engine/types/world";
+
+const PLAYER = "h-player";
+const RIVAL = "h-rival";
+
+function makeRt(world: WorldState): WorkerRuntime {
+  return {
+    world,
+    worldVersion: 0,
+    digestRevision: 0,
+    simPaused: false,
+    tickDepth: 0,
+    post: vi.fn(),
+    emitDigest: vi.fn(),
+    syncWorld: vi.fn(),
+    syncAndDigest: vi.fn(),
+  };
+}
+
+function baseWorld(overrides: Partial<WorldState> = {}): WorldState {
+  return MockFactory.createWorld({
+    playerHeyaId: PLAYER,
+    heyas: new Map([
+      [PLAYER, MockFactory.createHeya(PLAYER)],
+      [RIVAL, MockFactory.createHeya(RIVAL)],
+    ]),
+    ...overrides,
+  });
+}
+
+function invitation(heyaId: string): PendingExhibition {
+  return { id: `ex-${heyaId}`, heyaId, region: "Mongolia", prestige: 50, expiresAtWeek: 10 };
+}
+
+function rikishiFor(heyaId: string) {
+  const r = MockFactory.createRikishi({ heyaId });
+  return r;
+}
+
+describe("command result contract — meta pilot domain", () => {
+  it("ACCEPT_EXHIBITION against a rival invitation returns rejected with a reason", () => {
+    const invite = invitation(RIVAL);
+    const world = baseWorld({ pendingExhibitions: [invite] });
+    const rt = makeRt(world);
+    const result = metaCommands(rt).ACCEPT_EXHIBITION!({
+      type: "ACCEPT_EXHIBITION",
+      heyaId: RIVAL,
+      invitationId: invite.id,
+    });
+    expect(result).toMatchObject({ status: "rejected" });
+    expect((result as { reason?: string })?.reason).toBeTruthy();
+  });
+
+  it("ACCEPT_EXHIBITION with a valid player invitation returns applied", () => {
+    const invite = invitation(PLAYER);
+    const r = rikishiFor(PLAYER);
+    const world = baseWorld({
+      pendingExhibitions: [invite],
+      rikishi: new Map([[r.id, r]]),
+      activeRikishiIds: new Set([r.id]),
+    });
+    const rt = makeRt(world);
+    const result = metaCommands(rt).ACCEPT_EXHIBITION!({
+      type: "ACCEPT_EXHIBITION",
+      heyaId: PLAYER,
+      invitationId: invite.id,
+    });
+    expect(result).toMatchObject({ status: "applied" });
+  });
+
+  it("BOOKMARK_ENTITY returns applied when the bookmark is recorded", () => {
+    const world = baseWorld();
+    const rt = makeRt(world);
+    const result = metaCommands(rt).BOOKMARK_ENTITY!({
+      type: "BOOKMARK_ENTITY",
+      entityType: "rikishi",
+      entityId: "r-1",
+    });
+    expect(result).toMatchObject({ status: "applied" });
+  });
+});

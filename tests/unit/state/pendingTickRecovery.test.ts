@@ -86,6 +86,29 @@ describe("worker protocol handshake", () => {
     postToStore(w, { type: "READY", worldExists: true, protocolVersion: -999 } as WorkerEvent);
     expect(useGameStore.getState().error).toMatch(/protocol/i);
   });
+
+  it("COMMAND_RESULT rejected surfaces through the commandRejected channel", () => {
+    const w = startWorker();
+    postToStore(w, {
+      type: "COMMAND_RESULT",
+      commandType: "ACCEPT_EXHIBITION",
+      status: "rejected",
+      reason: "invitation not found",
+    } as WorkerEvent);
+    expect(useGameStore.getState().commandRejected).toContain("ACCEPT_EXHIBITION");
+    expect(useGameStore.getState().commandRejected).toContain("invitation not found");
+  });
+
+  it("COMMAND_RESULT applied does not surface a rejection", () => {
+    const w = startWorker();
+    useGameStore.setState({ commandRejected: null });
+    postToStore(w, {
+      type: "COMMAND_RESULT",
+      commandType: "BOOKMARK_ENTITY",
+      status: "applied",
+    } as WorkerEvent);
+    expect(useGameStore.getState().commandRejected).toBeNull();
+  });
 });
 
 describe("V21-03 — pendingTick recovery on null-world worker", () => {

@@ -179,6 +179,14 @@ function initWorker(get: StoreGet, set: StoreSet) {
       case "WORLD_SYNCED":
         set({ lastSyncAckRevision: data.clientRevision });
         break;
+      case "COMMAND_RESULT":
+        // Worker-side validation rejection — surface through the same channel
+        // as main-thread drop-gate rejections so the UI renders one honest
+        // notice regardless of which boundary refused the command.
+        if (data.status === "rejected") {
+          set({ commandRejected: `Command "${data.commandType}" rejected: ${data.reason}` });
+        }
+        break;
       case "ERROR":
         set({ error: data.message, isSimulating: false, pendingTick: false });
         break;
