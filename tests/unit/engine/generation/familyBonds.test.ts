@@ -52,6 +52,11 @@ describe("mintFamilyBonds — sibling foreign-slot guard", () => {
     expect(siblings).toHaveLength(1);
     expect(siblings[0].siblingIds).toEqual(["new-guy"]);
     expect(rikishi.siblingIds).toEqual([siblings[0].id]);
+    expect(siblings[0].personId).toBeTruthy();
+    const person = builder.build().personIdentityUpserts?.get(siblings[0].personId!);
+    expect(person).toBeDefined();
+    expect(person?.birthDate.year).toBe(siblings[0].birthYear);
+    expect(person?.birthPlace.country).toBe("Japan");
   });
 
   it("never mints a sibling for a foreign candidate (kyodai are domestic only)", () => {
