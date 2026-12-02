@@ -3,7 +3,7 @@ import type { NarrativeContext } from "@/engine/types/events";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import { logEngineEvent } from "@/engine/events/events";
 import { getNextTimestamp } from "@/engine/core/StateImpact";
-import { error } from "@/engine/utils/Logger";
+import { error, warn } from "@/engine/utils/Logger";
 import { dedupeIdList } from "@/engine/core/idIntegrity";
 import { clearQueryCaches } from "@/engine/core/queries";
 import { calculateTenureAchievements } from "@/engine/legacy/lineage";
@@ -800,6 +800,39 @@ function reconcileOyakataLineage(
  * Merges multiple StateImpact objects into a single impact.
  * Uses lazy sub-map creation and Map-based array append merging.
  */
+/**
+ * Wave 6 loud rejection: when two impacts in one batch write the same nested
+ * plain-object key on the same entity, the shallow merge silently discards
+ * the first write's subfields. Replacement is sometimes intentional, so this
+ * warns rather than throws — but the warning names the entity, field, and
+ * key so the lossy write is discoverable instead of silent. Shared object
+ * identity (same reference written twice) loses nothing and does not warn;
+ * arrays are wholesale-replaced by design and also do not warn.
+ */
+function reportConflictingNestedWrites(
+  field: string,
+  id: string,
+  existing: unknown,
+  update: unknown
+): void {
+  if (!existing || !update || typeof existing !== "object" || typeof update !== "object") return;
+  const a = existing as Record<string, unknown>;
+  const b = update as Record<string, unknown>;
+  for (const key of Object.keys(b)) {
+    const va = a[key];
+    const vb = b[key];
+    if (va === undefined || va === vb) continue;
+    if (!va || !vb || typeof va !== "object" || typeof vb !== "object") continue;
+    if (Array.isArray(va) || Array.isArray(vb)) continue;
+    if (va instanceof Map || vb instanceof Map) continue;
+    warn(
+      `conflicting nested write in merged impacts: ${field} "${id}" key "${key}" — ` +
+        `the first write's nested object is silently replaced (subfields lost)`,
+      "ImpactResolver"
+    );
+  }
+}
+
 export function mergeImpacts(impacts: StateImpact[]): StateImpact {
   const merged: StateImpact = {
     metadata: {
@@ -830,6 +863,7 @@ export function mergeImpacts(impacts: StateImpact[]): StateImpact {
         }
         for (const [id, update] of sourceMap) {
           const existing = targetMap.get(id);
+          if (existing) reportConflictingNestedWrites(field, id, existing, update);
           targetMap.set(
             id,
             existing ? { ...existing, ...(update as Record<string, unknown>) } : update

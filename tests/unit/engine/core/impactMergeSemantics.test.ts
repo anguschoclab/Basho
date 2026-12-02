@@ -16,7 +16,8 @@
  *   entity; a later delete supersedes an earlier add.
  * - historicalRikishi updates are full replacements, never merges.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { logger } from "@/engine/utils/Logger";
 import { mergeImpacts, resolveImpacts } from "@/engine/core/ImpactResolver";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
@@ -93,5 +94,46 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
     expect(out).not.toBe(withR);
     expect(withR.rikishi.get(r.id)).toBe(before);
     expect(before!.injured).not.toBe(true);
+  });
+});
+
+describe("conflicting nested writes — loud rejection (Wave 6 item 2)", () => {
+  it("warns when two impacts in one batch write the same nested object key on the same entity", () => {
+    const warnSpy = vi.spyOn(logger, "warn").mockImplementation(() => {});
+    const i1 = createImpactBuilder("t1")
+      .updateRikishi("r1", { stats: { power: 80 } as never })
+      .build();
+    const i2 = createImpactBuilder("t2")
+      .updateRikishi("r1", { stats: { speed: 70 } as never })
+      .build();
+    mergeImpacts([i1, i2]);
+    expect(
+      warnSpy.mock.calls.some((c) => String(c[0]).includes("conflicting nested write")),
+      "expected a conflicting-nested-write warning — the first write's subfields are silently lost"
+    ).toBe(true);
+    warnSpy.mockRestore();
+  });
+
+  it("does not warn for disjoint writes on the same entity", () => {
+    const warnSpy = vi.spyOn(logger, "warn").mockImplementation(() => {});
+    const i1 = createImpactBuilder("t1").updateRikishi("r1", { injured: true }).build();
+    const i2 = createImpactBuilder("t2").updateRikishi("r1", { popularity: 9 } as never).build();
+    mergeImpacts([i1, i2]);
+    expect(
+      warnSpy.mock.calls.some((c) => String(c[0]).includes("conflicting nested write"))
+    ).toBe(false);
+    warnSpy.mockRestore();
+  });
+
+  it("does not warn when the same nested object identity is written twice (shared reference, no information loss)", () => {
+    const warnSpy = vi.spyOn(logger, "warn").mockImplementation(() => {});
+    const shared = { power: 80 } as never;
+    const i1 = createImpactBuilder("t1").updateRikishi("r1", { stats: shared }).build();
+    const i2 = createImpactBuilder("t2").updateRikishi("r1", { stats: shared }).build();
+    mergeImpacts([i1, i2]);
+    expect(
+      warnSpy.mock.calls.some((c) => String(c[0]).includes("conflicting nested write"))
+    ).toBe(false);
+    warnSpy.mockRestore();
   });
 });
