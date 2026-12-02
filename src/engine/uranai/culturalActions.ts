@@ -18,6 +18,7 @@ import type {
 } from "@/engine/types/uranai";
 import type { WorldState } from "@/engine/types/world";
 import { composeCulturalEffects } from "@/engine/uranai/effectComposer";
+import { buildCulturalReading } from "@/engine/uranai/readings";
 
 export interface CulturalActionRequest {
   kind: "consultation" | "ritual" | "scheduled_event";
@@ -94,18 +95,6 @@ function rejection(reason: string, quote: CulturalActionQuote) {
   };
 }
 
-function effectInputsFor(request: CulturalActionRequest) {
-  if (request.kind === "consultation") return [{ kind: "consultation" as const, strength: 0.65 }];
-  if (request.ritual === "yakubarai") return [{ kind: "ritual_reassurance" as const, strength: 1 }];
-  if (request.eventKind === "omikuji" || request.ritual === "omikuji") {
-    return [
-      { kind: "ritual_reassurance" as const, strength: 0.55 },
-      { kind: "auspicious_day" as const, strength: 0.35 },
-    ];
-  }
-  return [{ kind: "ritual_reassurance" as const, strength: 0.7 }];
-}
-
 function validateLiveRequest(world: WorldState, request: CulturalActionRequest, quote: CulturalActionQuote): string | undefined {
   if (!quote.ok) return quote.reasons.join(",");
   if (!world.heyas.get(request.actorHeyaId)) return "heya not found";
@@ -166,12 +155,13 @@ export function commitCulturalAction(
 
   const person = world.personIdentities?.get(request.targetPersonId);
   if (!person) return rejection("target person not found", quote);
+  const builtReading = buildCulturalReading({ world, request, person, actionKey: quote.actionKey });
   const effects = composeCulturalEffects({
     seed: world.seed,
     personId: request.targetPersonId,
     date: now,
     person,
-    inputs: effectInputsFor(request),
+    inputs: builtReading.inputs,
   });
   const payment: CulturalPayment = {
     id: quote.paymentId,
@@ -194,6 +184,27 @@ export function commitCulturalAction(
         kind: request.kind,
         tradition: request.tradition,
         resultBand: "accepted",
+      },
+    },
+    readings: { [quote.actionKey]: builtReading.reading },
+    knowledge: {
+      [request.targetPersonId]: {
+        ...(world.culture?.heyas?.[request.actorHeyaId]?.knowledge?.[request.targetPersonId] ?? {}),
+        bloodTypeKnown:
+          (world.culture?.heyas?.[request.actorHeyaId]?.knowledge?.[request.targetPersonId]?.bloodTypeKnown ?? false) ||
+          request.tradition === "bloodType",
+        birthTimeKnown:
+          (world.culture?.heyas?.[request.actorHeyaId]?.knowledge?.[request.targetPersonId]?.birthTimeKnown ?? false) ||
+          request.tradition === "fourPillars",
+        beliefBand:
+          person.culturalProfile.ritualAffinity >= 75
+            ? "devout"
+            : person.culturalProfile.ritualAffinity >= 50
+              ? "observant"
+              : person.culturalProfile.ritualAffinity >= 25
+                ? "casual"
+                : "skeptical",
+        lastConsultedOn: now,
       },
     },
     cooldowns: { [quote.cooldownKey]: addDaysCivil(now, quote.cooldownDays) },
@@ -220,6 +231,10 @@ export function commitCulturalAction(
       ritual: request.ritual,
       personId: request.targetPersonId,
       cost: quote.costYen,
+      sentiment: builtReading.reading.sentiment,
+      fortune: builtReading.reading.fortune,
+      readingHeadline: builtReading.reading.headline,
+      readingDetail: builtReading.reading.detail,
     },
     { importance: "minor", heyaId: request.actorHeyaId }
   );

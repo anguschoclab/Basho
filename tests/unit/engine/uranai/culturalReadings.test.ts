@@ -1,0 +1,90 @@
+import { describe, expect, it } from "vitest";
+import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
+import { commitCulturalAction } from "@/engine/uranai/culturalActions";
+import { buildCulturalReading, drawOmikuji } from "@/engine/uranai/readings";
+import { calculateRokuyo, calculateWesternSign, horoscopeRankingForDate } from "@/engine/uranai/calculations";
+import { resolveImpacts } from "@/engine/core/ImpactResolver";
+
+function fixture() {
+  const person = createPersonIdentity({ id: "p-read", seed: "reading", birthYear: 1990 });
+  const heya = MockFactory.createHeya("h-read", { funds: 10_000_000 });
+  const world = MockFactory.createWorld({
+    seed: "reading-world",
+    heyas: new Map([["h-read", heya]]),
+    personIdentities: new Map([["p-read", person]]),
+    culture: { version: 1, heyas: { "h-read": { ritualPolicy: { observance: "traditional", weeklyBudgetYen: 1_000_000 } } } },
+  });
+  return { world, person, heya };
+}
+
+describe("cultural readings", () => {
+  it("draws deterministic omikuji with both blessed and cautionary outcomes across seeds", () => {
+    const date = { year: 2026, month: 1, day: 3 };
+    const a = drawOmikuji("seed-a", "person-a", date);
+    expect(drawOmikuji("seed-a", "person-a", date)).toEqual(a);
+    const outcomes = new Set(Array.from({ length: 80 }, (_, i) => drawOmikuji(`seed-${i}`, "person-a", date).fortune));
+    expect(outcomes.has("daikichi") || outcomes.has("kichi")).toBe(true);
+    expect(outcomes.has("kyo") || outcomes.has("daikyo")).toBe(true);
+  });
+
+  it("uses the real daily horoscope rank for western consultations", () => {
+    const { world, person } = fixture();
+    const date = { year: 2026, month: 3, day: 20 };
+    const request = {
+      kind: "consultation" as const,
+      tradition: "western" as const,
+      actorHeyaId: "h-read",
+      targetPersonId: "p-read",
+      date,
+    };
+    const built = buildCulturalReading({ world, request, person, actionKey: "test-reading" });
+    const sign = calculateWesternSign(person.birthDate);
+    const rank = horoscopeRankingForDate(date, world.seed).find((r) => r.sign === sign)?.rank;
+    expect(built.reading.westernSign).toBe(sign);
+    expect(built.reading.horoscopeRank).toBe(rank);
+    expect(built.reading.luckyColor).toBeTruthy();
+    expect(built.reading.detail).toContain(`#${rank}`);
+  });
+
+  it("uses the validated lunar rokuyō rather than a Gregorian modulo", () => {
+    const { world, person } = fixture();
+    const date = { year: 2026, month: 1, day: 1 };
+    const request = {
+      kind: "consultation" as const,
+      tradition: "rokuyo" as const,
+      actorHeyaId: "h-read",
+      targetPersonId: "p-read",
+      date,
+    };
+    const built = buildCulturalReading({ world, request, person, actionKey: "test-rokuyo" });
+    const rokuyo = calculateRokuyo(date);
+    expect(built.reading.rokuyo).toBe(rokuyo.kind);
+    expect(built.reading.detail).toContain(rokuyo.kind);
+  });
+
+  it("persists the reading with the paid action and surfaces it in the cultural event", () => {
+    const { world } = fixture();
+    const date = { year: 2026, month: 1, day: 3 };
+    const committed = commitCulturalAction(world, {
+      kind: "ritual",
+      ritual: "omikuji",
+      actorHeyaId: "h-read",
+      targetPersonId: "p-read",
+      date,
+      actor: "player",
+    });
+    expect(committed.result.status).toBe("applied");
+    const next = resolveImpacts(world, [committed.impact]);
+    const culture = next.culture?.heyas["h-read"];
+    const reading = Object.values(culture?.readings ?? {})[0];
+    expect(reading).toBeDefined();
+    expect(reading.fortune).toBeTruthy();
+    expect(reading.detail.length).toBeGreaterThan(20);
+    const effect = culture?.activeEffects?.["p-read"];
+    expect(effect?.trainingMultiplier).toBeGreaterThanOrEqual(0.99);
+    expect(effect?.trainingMultiplier).toBeLessThanOrEqual(1.01);
+    const event = committed.impact.events?.find((e) => e.type === "CULTURAL_ACTION");
+    expect(String(event?.data?.readingHeadline)).toBe(reading.headline);
+  });
+});

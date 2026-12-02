@@ -11,6 +11,27 @@ export interface RitualPolicy {
 export type CulturalEventKind = "omikuji" | "yakubarai" | "hatsumode" | "anniversary" | "birthday";
 export type CulturalRitualKind = "omikuji" | "yakubarai" | "kito" | "oharai";
 
+
+export type OmikujiFortune = "daikichi" | "kichi" | "chukichi" | "shokichi" | "suekichi" | "kyo" | "daikyo";
+
+export interface CulturalReading {
+  actionKey: string;
+  personId: Id;
+  date: CivilDate;
+  kind: "consultation" | "ritual";
+  tradition?: UranaiTradition;
+  ritual?: CulturalRitualKind;
+  fortune?: OmikujiFortune;
+  rokuyo?: string;
+  westernSign?: string;
+  horoscopeRank?: number;
+  luckyColor?: string;
+  luckyItem?: string;
+  sentiment: "auspicious" | "neutral" | "inauspicious";
+  headline: string;
+  detail: string;
+}
+
 export interface CulturalPayment {
   id: string;
   heyaId: Id;
@@ -66,6 +87,7 @@ export interface HeyaCultureState {
   scheduledActions?: Record<string, CulturalScheduledAction>;
   activeEffects?: Record<Id, CulturalActiveEffect>;
   receipts?: Record<string, CulturalActionReceipt>;
+  readings?: Record<string, CulturalReading>;
   /** Semantic cooldown key → first date the action family is available again. */
   cooldowns?: Record<string, CivilDate>;
 }

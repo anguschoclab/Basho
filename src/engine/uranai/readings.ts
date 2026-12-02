@@ -1,0 +1,237 @@
+import { SeededRNG } from "@/engine/core/rng";
+import { formatCivilDate, type CivilDate } from "@/engine/calendar/civilDate";
+import type { PersonIdentity } from "@/engine/types/person";
+import type { CulturalReading, OmikujiFortune } from "@/engine/types/uranai";
+import type { CulturalActionRequest } from "@/engine/uranai/culturalActions";
+import type { CulturalEffectInput } from "@/engine/uranai/effectComposer";
+import type { WorldState } from "@/engine/types/world";
+import {
+  calculateEtoProfile,
+  calculateFourPillars,
+  calculateNineStarKi,
+  calculateRokuyo,
+  calculateSukuyo,
+  calculateWesternSign,
+  calculateYakudoshi,
+  horoscopeRankingForDate,
+} from "@/engine/uranai/calculations";
+
+const FORTUNE_TABLE: Array<[OmikujiFortune, number]> = [
+  ["daikichi", 0.12],
+  ["kichi", 0.24],
+  ["chukichi", 0.16],
+  ["shokichi", 0.16],
+  ["suekichi", 0.12],
+  ["kyo", 0.15],
+  ["daikyo", 0.05],
+];
+
+const FORTUNE_LINES: Record<OmikujiFortune, string[]> = {
+  daikichi: [
+    "Great blessing: the slip points toward momentum arriving when preparation meets patience.",
+    "Great blessing: a long-awaited opening is near; do not waste it through haste.",
+  ],
+  kichi: [
+    "Blessing: steady effort attracts help from an unexpected senior.",
+    "Blessing: the path improves when the stable keeps order and avoids needless risk.",
+  ],
+  chukichi: [
+    "Middle blessing: progress is real but uneven; consistency matters more than a dramatic gesture.",
+    "Middle blessing: a modest opportunity grows if it is protected from distraction.",
+  ],
+  shokichi: [
+    "Small blessing: minor signs favor recovery, craft, and careful repetition.",
+    "Small blessing: fortune is quiet; the answer is discipline rather than celebration.",
+  ],
+  suekichi: [
+    "Future blessing: the seed is planted late, but patience may still make it flower.",
+    "Future blessing: results lag behind effort; the reading counsels endurance.",
+  ],
+  kyo: [
+    "Misfortune: the slip warns against forcing contests, travel, or confrontation today.",
+    "Misfortune: care is needed with pride and timing; purification and restraint are advised.",
+  ],
+  daikyo: [
+    "Great misfortune: the omen is severe — withdraw, purify, and rebuild before acting boldly.",
+    "Great misfortune: the reading warns of overreach; protection and humility come first.",
+  ],
+};
+
+export function drawOmikuji(seed: string, personId: string, date: CivilDate): { fortune: OmikujiFortune; detail: string } {
+  const rng = new SeededRNG(`omikuji:${seed}:${personId}:${formatCivilDate(date)}`);
+  const roll = rng.next();
+  let acc = 0;
+  let fortune: OmikujiFortune = "suekichi";
+  for (const [kind, weight] of FORTUNE_TABLE) {
+    acc += weight;
+    if (roll < acc) {
+      fortune = kind;
+      break;
+    }
+  }
+  const lines = FORTUNE_LINES[fortune];
+  return { fortune, detail: lines[rng.int(0, lines.length - 1)] };
+}
+
+function fortuneSentiment(fortune: OmikujiFortune): CulturalReading["sentiment"] {
+  if (fortune === "kyo" || fortune === "daikyo") return "inauspicious";
+  if (fortune === "suekichi") return "neutral";
+  return "auspicious";
+}
+
+function readingBase(request: CulturalActionRequest, actionKey: string): Omit<CulturalReading, "sentiment" | "headline" | "detail"> {
+  return {
+    actionKey,
+    personId: request.targetPersonId,
+    date: request.date,
+    kind: request.kind === "consultation" ? "consultation" : "ritual",
+    tradition: request.tradition,
+    ritual: request.ritual,
+  };
+}
+
+function omikujiReading(world: WorldState, request: CulturalActionRequest, actionKey: string) {
+  const draw = drawOmikuji(world.seed, request.targetPersonId, request.date);
+  const sentiment = fortuneSentiment(draw.fortune);
+  const strength = draw.fortune === "daikichi" || draw.fortune === "daikyo" ? 0.7 : draw.fortune === "kichi" || draw.fortune === "kyo" ? 0.5 : 0.35;
+  const inputs: CulturalEffectInput[] =
+    request.kind === "ritual"
+      ? [{ kind: "ritual_reassurance", strength: sentiment === "inauspicious" ? 0.25 : 0.55 }]
+      : [{ kind: "consultation", strength: sentiment === "inauspicious" ? 0.25 : 0.65 }];
+  if (sentiment === "auspicious") inputs.push({ kind: "auspicious_day", strength });
+  if (sentiment === "inauspicious") inputs.push({ kind: "inauspicious_day", strength });
+  return {
+    reading: {
+      ...readingBase(request, actionKey),
+      fortune: draw.fortune,
+      sentiment,
+      headline: `Omikuji: ${draw.fortune}`,
+      detail: draw.detail,
+    },
+    inputs,
+  };
+}
+
+function horoscopeReading(world: WorldState, request: CulturalActionRequest, person: PersonIdentity, actionKey: string) {
+  const sign = calculateWesternSign(person.birthDate);
+  const row = horoscopeRankingForDate(request.date, world.seed).find((r) => r.sign === sign);
+  const rank = row?.rank ?? 12;
+  const sentiment: CulturalReading["sentiment"] = rank <= 4 ? "auspicious" : rank >= 9 ? "inauspicious" : "neutral";
+  const inputs: CulturalEffectInput[] = [{ kind: "consultation", strength: sentiment === "inauspicious" ? 0.25 : 0.65 }];
+  if (sentiment === "auspicious") inputs.push({ kind: "auspicious_day", strength: rank === 1 ? 0.55 : 0.4 });
+  if (sentiment === "inauspicious") inputs.push({ kind: "inauspicious_day", strength: rank === 12 ? 0.55 : 0.4 });
+  return {
+    reading: {
+      ...readingBase(request, actionKey),
+      westernSign: sign,
+      horoscopeRank: rank,
+      luckyColor: row?.luckyColor,
+      luckyItem: row?.luckyItem,
+      sentiment,
+      headline: `${sign} ranks #${rank} today`,
+      detail: `Today's broadcast-style ranking places ${sign} at #${rank}. Lucky color: ${row?.luckyColor}; lucky item: ${row?.luckyItem}.`,
+    },
+    inputs,
+  };
+}
+
+function rokuyoReading(request: CulturalActionRequest, actionKey: string) {
+  const rokuyo = calculateRokuyo(request.date);
+  const sentiment: CulturalReading["sentiment"] =
+    rokuyo.kind === "taian" || rokuyo.kind === "sensho"
+      ? "auspicious"
+      : rokuyo.kind === "butsumetsu" || rokuyo.kind === "shakku"
+        ? "inauspicious"
+        : "neutral";
+  const inputs: CulturalEffectInput[] = [{ kind: "consultation", strength: sentiment === "inauspicious" ? 0.25 : 0.65 }];
+  if (sentiment === "auspicious") inputs.push({ kind: "auspicious_day", strength: rokuyo.kind === "taian" ? 0.55 : 0.35 });
+  if (sentiment === "inauspicious") inputs.push({ kind: "inauspicious_day", strength: rokuyo.kind === "butsumetsu" ? 0.55 : 0.4 });
+  const note =
+    rokuyo.kind === "taian"
+      ? "great peace — traditionally favored for celebrations and decisive beginnings"
+      : rokuyo.kind === "butsumetsu"
+        ? "Buddha's death — traditionally avoided for weddings and major beginnings"
+        : rokuyo.kind === "tomobiki"
+          ? "pulling friends — treated cautiously around funerals, not as a competitive curse"
+          : rokuyo.kind === "senbu"
+            ? "mixed timing — morning and evening carry different traditional cautions"
+            : rokuyo.kind === "sensho"
+              ? "early victory — favorable for prompt action"
+              : "red mouth — a cautionary day in the traditional cycle";
+  return {
+    reading: {
+      ...readingBase(request, actionKey),
+      rokuyo: rokuyo.kind,
+      sentiment,
+      headline: `Rokuyō: ${rokuyo.kind}`,
+      detail: `The traditional lunar calendar marks this date as ${rokuyo.kind}: ${note}.`,
+    },
+    inputs,
+  };
+}
+
+function deterministicTraditionReading(request: CulturalActionRequest, person: PersonIdentity, actionKey: string) {
+  let headline = "Traditional consultation";
+  let detail = "The reading is treated as contextual guidance, not a fixed measure of ability.";
+  if (request.tradition === "eto") {
+    const eto = calculateEtoProfile(person.birthDate);
+    headline = `Eto: year of the ${eto.modernAnimal}`;
+    detail = `The public zodiac year is ${eto.modernAnimal}; the solar-term chart animal is ${eto.solarAnimal}, keeping New Year display and traditional calculation separate.`;
+  } else if (request.tradition === "nineStarKi") {
+    const nine = calculateNineStarKi(person.birthDate);
+    headline = `Nine Star Ki: ${nine.annualStar.number} ${nine.annualStar.color} ${nine.annualStar.element}`;
+    detail = "The reading is framed around timing, direction, and compatibility rather than objective fighting ability.";
+  } else if (request.tradition === "fourPillars") {
+    const chart = calculateFourPillars({ date: person.birthDate, time: person.birthTime, birthPlace: person.birthPlace });
+    headline = chart.hourPillarKnown ? "Four Pillars: complete chart" : "Four Pillars: partial chart";
+    detail = `${chart.pillars.length} pillars are available. ${chart.locationPrecisionApplied ? "Birthplace solar-time correction was applied." : "No false birthplace precision is assumed."}`;
+  } else if (request.tradition === "sukuyo") {
+    const sukuyo = calculateSukuyo(person.birthDate);
+    headline = `Sukuyō mansion: ${sukuyo.mansion}`;
+    detail = "The lunar mansion is used for karma and relationship texture, never as a talent override.";
+  } else if (request.tradition === "yakudoshi") {
+    const yaku = calculateYakudoshi(person.birthDate, request.date.year, "male");
+    headline = yaku.phase === "none" ? "No major yakudoshi year" : `Yakudoshi: ${yaku.phase} year`;
+    detail = `Traditional counted age is ${yaku.countedAge}; purification is cultural reassurance, not medical or competitive certainty.`;
+  } else if (request.tradition === "bloodType") {
+    headline = `Blood type folklore: ${person.bloodType}`;
+    detail = "This is recorded strictly as social folklore and conversational belief; it does not determine objective personality or ability.";
+  }
+  return {
+    reading: { ...readingBase(request, actionKey), sentiment: "neutral" as const, headline, detail },
+    inputs: [{ kind: "consultation" as const, strength: 0.65 }],
+  };
+}
+
+/** Build the persistent player-visible reading and the bounded inputs it contributes. */
+export function buildCulturalReading(args: {
+  world: WorldState;
+  request: CulturalActionRequest;
+  person: PersonIdentity;
+  actionKey: string;
+}): { reading: CulturalReading; inputs: CulturalEffectInput[] } {
+  const { world, request, person, actionKey } = args;
+  if (request.ritual === "omikuji" || request.tradition === "omikuji" || request.eventKind === "omikuji") {
+    return omikujiReading(world, request, actionKey);
+  }
+  if (request.kind === "consultation" && request.tradition === "western") {
+    return horoscopeReading(world, request, person, actionKey);
+  }
+  if (request.kind === "consultation" && request.tradition === "rokuyo") {
+    return rokuyoReading(request, actionKey);
+  }
+  if (request.kind === "consultation") {
+    return deterministicTraditionReading(request, person, actionKey);
+  }
+  const strength = request.ritual === "yakubarai" ? 1 : 0.7;
+  const ritualName = request.ritual === "yakubarai" ? "Yakubarai purification" : request.ritual === "oharai" ? "Oharai purification" : "Kitō prayer";
+  return {
+    reading: {
+      ...readingBase(request, actionKey),
+      sentiment: "auspicious",
+      headline: ritualName,
+      detail: "The rite provides culturally meaningful reassurance and a shared moment of focus; it does not alter eligibility, health, or objective talent.",
+    },
+    inputs: [{ kind: "ritual_reassurance", strength }],
+  };
+}
