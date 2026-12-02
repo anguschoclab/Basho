@@ -34,12 +34,16 @@ import { isKachiKoshi, isMakeKoshi, kachiKoshiThreshold } from "@/engine/banzuke
 import { isSanyakuRank, DIVISION_NAMES } from "@/constants/engine/rankDisplay";
 import { BardEngine } from "@/engine/bard/BardEngine";
 import { rngFromSeed, type SeededRNG } from "@/engine/core/rng";
+import { recentCulturalReadingForRikishi } from "@/engine/uranai/narrativeReadings";
+import type { CulturalReading } from "@/engine/types/uranai";
 
 interface InterviewSetup {
   questionType: string;
   numQuestions: number;
   /** Named sanshō prize a needs_win holder cashed today (AA17 sansho_at_stake). */
   prize?: string;
+  /** Recent consultation/ritual outcome the press can ask about. */
+  reading?: CulturalReading;
 }
 
 const CAREER_PHASE_MAP: Record<string, string> = {
@@ -142,6 +146,7 @@ function selectStandardQuestionType(p: PbpPipeline, winnerAge: number): string {
 function selectInterviewType(p: PbpPipeline): InterviewSetup {
   const { ctx, day, loserRikishi, result, winnerLosses, winnerRikishi, winnerWins, world } = p;
   const winnerAge = result.winner === "east" ? p.eastAge : p.westAge;
+  const culturalReading = recentCulturalReadingForRikishi(world, winnerRikishi);
 
   // Determine interview question type — every branch assigns before the
   // cascade overrides below may overwrite.
@@ -202,6 +207,16 @@ function selectInterviewType(p: PbpPipeline): InterviewSetup {
     ) {
       questionType = "fighting_name_meaning";
     }
+    // A paid cultural consultation/ritual is a deliberate player/NPC action,
+    // so the press may notice it — but only when nothing more newsworthy
+    // (kachi-koshi, milestones, streaks, weight journey, etc.) is available.
+    if (
+      culturalReading &&
+      (questionType === "general_win" || questionType === "debut_win") &&
+      BardEngine.has("interview.questions.uranai_reading")
+    ) {
+      questionType = "uranai_reading";
+    }
   }
 
   // W AA — "did you know the prize was at stake?": the winner held today's
@@ -225,7 +240,7 @@ function selectInterviewType(p: PbpPipeline): InterviewSetup {
   // Career phase question (6.1): use declinePhase for phase-specific question
   const numQuestions = ctx.voiceStyle === "dramatic" ? 4 : 3;
 
-  return { questionType, numQuestions, prize };
+  return { questionType, numQuestions, prize, reading: culturalReading };
 }
 
 /**
@@ -304,6 +319,8 @@ function runInterviewLoop(p: PbpPipeline, setup: InterviewSetup): void {
             "",
           SIBLING_WINS: (leadSibling?.wins ?? 0).toString(),
           PRIZE: setup.prize ?? "",
+          READING_HEADLINE: setup.reading?.headline ?? "",
+          READING_DETAIL: setup.reading?.detail ?? "",
           rikishiId: winnerRikishi.id,
         }).text,
         "interview",

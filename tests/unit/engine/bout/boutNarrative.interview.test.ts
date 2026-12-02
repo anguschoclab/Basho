@@ -274,3 +274,58 @@ describe("generateBoutNarrative — interview question priority (kinboshi / hans
     expect(text).toMatch(/gold star|kinboshi/i);
   });
 });
+
+
+describe("generateBoutNarrative — cultural reading interviews", () => {
+  beforeEach(() => {
+    BardEngine.resetCache();
+  });
+
+  it("asks about a recent consultation without leaking hidden internals", () => {
+    const east = mockRikishi("r-east", {
+      shikona: "Alpha",
+      personId: "p-east",
+      heyaId: "heya-east",
+      currentBashoWins: 1,
+      currentBashoLosses: 1,
+    });
+    const west = mockRikishi("r-west", {
+      shikona: "Beta",
+      currentBashoWins: 1,
+      currentBashoLosses: 1,
+    });
+    const world = makeBoutWorld(east, west);
+    world.calendar = { year: 2026, month: 1, currentDay: 8, currentWeek: 2 };
+    world.culture = {
+      version: 1,
+      heyas: {
+        "heya-east": {
+          readings: {
+            reading1: {
+              actionKey: "reading1",
+              personId: "p-east",
+              date: { year: 2026, month: 1, day: 7 },
+              kind: "ritual",
+              ritual: "omikuji",
+              fortune: "kichi",
+              sentiment: "auspicious",
+              headline: "Omikuji: kichi",
+              detail: "Blessing: steady effort attracts help.",
+            },
+          },
+        },
+      },
+    };
+
+    let text = "";
+    for (let i = 0; i < 60 && !text; i++) {
+      const result = makeBoutResult();
+      generateBoutNarrative(result, east, west, BASHO, 8, `seed-culture-int-${i}`, world);
+      text = getInterviewLines(result).map((l) => l.text).join(" ");
+    }
+    expect(text).toContain("Omikuji kichi");
+    expect(text).not.toContain("omenSensitivity");
+    expect(text).not.toContain("birth hour");
+    expect(text).not.toContain("[MISSING:");
+  });
+});

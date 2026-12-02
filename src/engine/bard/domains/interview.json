@@ -211,6 +211,13 @@
       "You've won several consecutive bouts in this stretch — how would you evaluate your performance?",
       "You're riding a winning streak right now. What's clicking for you?",
       "Consecutive wins keep piling up for you. What's behind the run?"
+    ],
+    "uranai_reading": [
+      "%SHIKONA%, the stable recently received %READING_HEADLINE%. Did that reading change how you stepped onto the dohyo today?",
+      "There has been talk about %READING_HEADLINE% before this bout. Did you feel the omens were with you?",
+      "You consulted the old calendar not long ago — %READING_HEADLINE%. Do you pay attention to fortunes like that?",
+      "Was today's win part of the good fortune promised by %READING_HEADLINE%, or was it simply your sumo?",
+      "Some wrestlers shrug off omens and some take comfort in them. After %READING_HEADLINE%, which are you?"
     ]
   },
   "stoic": [
@@ -288,7 +295,11 @@
       "My tachiai was the key today. I got the position I wanted.",
       "I noticed his grip was weak, so I attacked at that moment."
     ],
-    "laconic": ["Yes.", "I'll try my best.", "We'll see."],
+    "laconic": [
+      "Yes.",
+      "I'll try my best.",
+      "We'll see."
+    ],
     "quirky_glasses": [
       " adjusts %SHIKONA%'s glasses with a grin.",
       " pushes %SHIKONA%'s glasses up — a signature move."
