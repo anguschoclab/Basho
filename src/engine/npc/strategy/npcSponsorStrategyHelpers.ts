@@ -213,9 +213,6 @@ export function evaluateSponsorRecruitmentCommon(
   const pool = world.sponsorPool;
   if (!pool || !pool.sponsors) return builder.build();
 
-  const runwayMonths = calculateRunwayMonths(heya);
-  if (runwayMonths < config.runwayThreshold) return builder.build();
-
   const currentSponsorCount = countSponsors(world, heya.id);
   if (currentSponsorCount >= config.recruitmentThreshold) return builder.build();
 
@@ -223,6 +220,15 @@ export function evaluateSponsorRecruitmentCommon(
   if (eligibleSponsors.length === 0) return builder.build();
 
   const selectedSponsor = eligibleSponsors[0];
+
+  // Runway gate — but scoped: expensive courtship (T2+, corporate hospitality,
+  // entertainment) genuinely requires organizational slack a distressed stable
+  // lacks. Cheap local tiers (T0/T1 — the neighborhood butcher, the ex-rikishi's
+  // restaurant) are loyalty-driven handshakes, and they are the realistic escape
+  // valve for a struggling stable. The cash gate below still applies to everyone.
+  const runwayMonths = calculateRunwayMonths(heya);
+  const cheapLocalTier = selectedSponsor.tier === "T0" || selectedSponsor.tier === "T1";
+  if (!cheapLocalTier && runwayMonths < config.runwayThreshold) return builder.build();
 
   // Parity with the player path (recruitSponsor in sponsorshipMutations):
   // courtship costs the same tier-scaled fee the player pays. Previously

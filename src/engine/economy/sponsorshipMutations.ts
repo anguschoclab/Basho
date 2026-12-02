@@ -13,7 +13,9 @@ import {
   targetKoenkaiBandFromPrestige,
 } from "@/engine/economy/sponsorshipQueries";
 import {
-  CHURNED_SPONSOR_SATISFACTION_CAP, KOENKAI_MEMBER_STRENGTH, SPONSOR_RESIGN_COOLDOWN_WEEKS } from "@/constants/engine/economyExtended";
+  CHURNED_SPONSOR_SATISFACTION_CAP, KOENKAI_MEMBER_STRENGTH, SPONSOR_RESIGN_COOLDOWN_WEEKS, SPONSOR_NEW_ENTRANT_CHANCE_PER_BASHO } from "@/constants/engine/economyExtended";
+import { generateSponsor } from "@/engine/generation/SponsorGenerator";
+import { rngForWorld } from "@/engine/core/rng";
 import { SPONSOR_RECRUITMENT_COSTS } from "@/constants/engine/economic";
 import { STAR_POWER_SATISFACTION_WEIGHT } from "@/constants/engine/sponsors";
 
@@ -211,6 +213,24 @@ export function processSponsorChurn(world: WorldState, _rng?: SeededRNG): StateI
       }
 
       builder.updateHeya(heya.id, { koenkaiBand: newBand });
+    }
+  }
+
+  // New-entrant trickle: genuinely new sponsors enter the pool over the
+  // campaign. Without this the worldgen population is the only population
+  // that ever exists. Full object written through the update path — the
+  // resolver creates the entity when no prior version exists.
+  if (world.sponsorPool) {
+    const entrantRng = rngForWorld(world, "sponsorEntrants", `week_${world.week ?? 0}`);
+    if (entrantRng.next() < SPONSOR_NEW_ENTRANT_CHANCE_PER_BASHO) {
+      const roll = entrantRng.next();
+      const tier = roll < 0.45 ? "T0" : roll < 0.8 ? "T1" : roll < 0.95 ? "T2" : "T3";
+      const existingIds = new Set(world.sponsorPool.sponsors.keys());
+      const entrant = generateSponsor(entrantRng, tier, world.week ?? 0, existingIds);
+      (builder.updateSponsor as (id: string, u: Record<string, unknown>) => unknown)(
+        entrant.sponsorId,
+        entrant as unknown as Record<string, unknown>
+      );
     }
   }
 

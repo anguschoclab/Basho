@@ -214,3 +214,13 @@ export const CHURNED_SPONSOR_SATISFACTION_CAP = 25;
  * Applies symmetrically to the player and NPC recruitment paths.
  */
 export const SPONSOR_RESIGN_COOLDOWN_WEEKS = 52;
+
+/**
+ * Per-basho probability that one genuinely new sponsor enters the league pool.
+ * The pool is minted once at worldgen; without a trickle the same finite
+ * population recycles forever across a 25-year campaign. 0.35/basho ≈ 2 new
+ * entrants/year — the sport's commercial footprint growing realistically.
+ * New entrants skew small: businesses form at T0/T1, corporate budgets do
+ * not appear overnight.
+ */
+export const SPONSOR_NEW_ENTRANT_CHANCE_PER_BASHO = 0.35;
