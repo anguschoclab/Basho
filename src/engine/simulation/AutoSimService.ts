@@ -1,5 +1,6 @@
 import type { WorldState } from "@/engine/types/world";
-import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
+import { DEFAULT_START_YEAR, BASHO_DAYS } from "@/constants/engine/calendar";
+import { POST_BASHO_DAYS } from "@/constants/engine/npcStrategy";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BashoSimResult, BanzukeUpdateHook, BashoName } from "@/engine/types/basho";
 import { getBashoNumber } from "@/engine/calendar/calendar";
@@ -130,7 +131,7 @@ export function runAutoSim(
     currentWorld = bashoResult.finalWorld;
     bashoSimulated++;
     // Full cycle: 15 basho days + 7 post-basho + 42 interim days
-    daysSimulated += 15 + 7 + INTERIM_DURATION_DAYS;
+    daysSimulated += BASHO_DAYS + POST_BASHO_DAYS + INTERIM_DURATION_DAYS;
 
     // Accumulate kimarite stats before year-boundary reset wipes them
     const bashoKimarite = currentWorld.globalKimariteStats ?? {};
@@ -308,7 +309,7 @@ function publishBanzukeForSim(
         bashoName: bashoName,
         year: currentWorld.year,
         bashoNumber: getBashoNumber(bashoName) as 1 | 2 | 3 | 4 | 5 | 6,
-        day: 15,
+        day: BASHO_DAYS,
         matches: [],
         standings: standingsForPublish,
         isActive: false,
@@ -323,7 +324,7 @@ function publishBanzukeForSim(
   const worldWithStandings: WorldState = {
     ...currentWorld,
     cyclePhase: "post_basho",
-    _postBashoDays: 7,
+    _postBashoDays: POST_BASHO_DAYS,
     currentBasho: concludingBasho,
     attendanceState: computeConcludedLeagueAttendance(
       currentWorld,

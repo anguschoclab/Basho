@@ -30,6 +30,7 @@ import {
   computeConcludedLeagueAttendance,
   fillMissingAttendanceDays,
 } from "@/engine/attendance/AttendanceService";
+import { BASHO_DAYS } from "@/constants/engine/calendar";
 import { getRikishi } from "@/engine/core/queries";
 import { BardEngine } from "@/engine/bard/BardEngine";
 import { rngFromSeed } from "@/engine/core/rng";
@@ -445,7 +446,7 @@ function emitPostBashoPress(
     divisionTopCandidates,
     // Cup-presentation crowd copy keys off the persisted day-15 facts only.
     finalDayAttendance: (() => {
-      const finalDay = basho.attendance?.days.find((d) => d.day === 15);
+      const finalDay = basho.attendance?.days.find((d) => d.day === BASHO_DAYS);
       return finalDay ? { sellout: finalDay.sellout, fullHouse: finalDay.fullHouse } : undefined;
     })(),
   });

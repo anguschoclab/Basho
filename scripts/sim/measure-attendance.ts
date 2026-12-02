@@ -18,6 +18,7 @@ import { generateInitialWorld } from "@/engine/generation/WorldFactory";
 import { runAutoSim } from "@/engine/simulation/AutoSimService";
 import type { BashoName } from "@/engine/types/basho";
 import type { BashoAttendanceSummary } from "@/engine/types/attendance";
+import { REFERENCE_ANNUAL_GATE_REVENUE } from "@/constants/engine/attendance";
 
 const { BardEngine } = await import("@/engine/bard/BardEngine");
 await BardEngine.loadDomains();
@@ -104,8 +105,7 @@ for (let s = 0; s < SEEDS; s++) {
 
   const trailing = finalWorld.attendanceState?.trailingGateRevenue ?? [];
   if (trailing.length > 0) {
-    const REFERENCE = 5_910_000_000;
-    gateRatios.push(trailing.reduce((a, b) => a + b, 0) / REFERENCE);
+    gateRatios.push(trailing.reduce((a, b) => a + b, 0) / REFERENCE_ANNUAL_GATE_REVENUE);
   }
 }
 

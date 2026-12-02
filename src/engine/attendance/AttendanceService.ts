@@ -30,16 +30,23 @@ import {
   ATTENDANCE_DAY_SHAPE,
   ATTENDANCE_DEMAND_MODEL as MODEL,
   ATTENDANCE_INTEREST_MODEL as DRIFT,
+  ATTENDANCE_MARKET_POWER_MODEL as MARKET,
   ATTENDANCE_MILESTONE_DAYS,
   ATTENDANCE_PRICE_REVISION_YEAR,
+  ATTENDANCE_QUALITY_MODEL as QUALITY,
+  ATTENDANCE_STAR_POWER_MODEL as STAR,
+  ATTENDANCE_VENUE_DAMPING,
+  ATTENDANCE_WEEKDAY_SOFT_DAYS,
   FULL_HOUSE_THRESHOLD_PCT,
   OPENING_FULL_HOUSE_STREAK_DAYS,
   OPENING_PUBLIC_INTEREST,
   OPENING_SELLOUT_BASHO_STREAK,
   OPENING_SELLOUT_STREAK_DAYS,
   REFERENCE_ANNUAL_GATE_REVENUE,
+  TRAILING_GATE_WINDOW_BASHO,
   VENUE_ATTENDANCE_PROFILES,
 } from "@/constants/engine/attendance";
+import { BASHO_DAYS } from "@/constants/engine/calendar";
 import { rngFromSeed } from "@/engine/core/rng";
 
 function round1(x: number): number {
@@ -61,7 +68,9 @@ function clamp(x: number, min: number, max: number): number {
 export function createInitialLeagueAttendanceState(): LeagueAttendanceState {
   return {
     publicInterest: OPENING_PUBLIC_INTEREST,
-    trailingGateRevenue: Array(6).fill(REFERENCE_ANNUAL_GATE_REVENUE / 6),
+    trailingGateRevenue: Array(TRAILING_GATE_WINDOW_BASHO).fill(
+      REFERENCE_ANNUAL_GATE_REVENUE / TRAILING_GATE_WINDOW_BASHO
+    ),
     consecutiveSelloutDays: OPENING_SELLOUT_STREAK_DAYS,
     consecutiveFullHouseDays: OPENING_FULL_HOUSE_STREAK_DAYS,
     consecutiveSelloutBasho: OPENING_SELLOUT_BASHO_STREAK,
@@ -82,17 +91,28 @@ export function averageTicketYield(bashoName: BashoName, year: number): number {
  * ozeki up to 20, scaled by marketability/100 plus a small heat share.
  */
 function computeStarPower(world: WorldState): number {
-  let power = 0;
+  const contributions: number[] = [];
   for (const id of world.activeRikishiIds) {
     const r = world.rikishi.get(id);
     if (!r || r.isRetired || r.isKyujo) continue;
     if (r.rank !== "yokozuna" && r.rank !== "ozeki") continue;
-    const marketability = r.marketability ?? 50;
+    const marketability = r.marketability ?? STAR.defaultMarketability;
     const heat = world.mediaState?.mediaHeat?.[id] ?? 0;
-    const ceiling = r.rank === "yokozuna" ? 30 : 20;
-    power += ceiling * (marketability / 100) + Math.min(5, heat / 20);
+    const ceiling = r.rank === "yokozuna" ? STAR.yokozunaCeiling : STAR.ozekiCeiling;
+    contributions.push(
+      ceiling * (marketability / 100) + Math.min(STAR.heatBonusCap, heat / STAR.heatPerPoint)
+    );
   }
-  return clamp(power, 0, 100);
+  // Diminishing returns across the elite field — the biggest draw contributes
+  // in full, each additional star at a halved share.
+  contributions.sort((a, b) => b - a);
+  let power = 0;
+  let weight = 1;
+  for (const contribution of contributions) {
+    power += contribution * weight;
+    weight *= STAR.diminishingFactor;
+  }
+  return clamp(power, 0, STAR.maxPower);
 }
 
 /**
@@ -108,19 +128,24 @@ export function computeMarketPower(world: WorldState): number {
     if (!r || r.isRetired) continue;
     if (r.division !== "makuuchi" && r.division !== "juryo") continue;
     sekitoriCount++;
-    marketabilitySum += r.marketability ?? 50;
+    marketabilitySum += r.marketability ?? MARKET.defaultMarketability;
   }
-  const marketabilityMean = sekitoriCount > 0 ? marketabilitySum / sekitoriCount : 40;
+  const marketabilityMean =
+    sekitoriCount > 0 ? marketabilitySum / sekitoriCount : MARKET.fallbackMarketabilityMean;
 
   let heyaCount = 0;
   let prestigeSum = 0;
   for (const [, heya] of world.heyas) {
     heyaCount++;
-    prestigeSum += heya.prestige ?? 50;
+    prestigeSum += heya.prestige ?? MARKET.defaultPrestige;
   }
-  const prestigeMean = heyaCount > 0 ? prestigeSum / heyaCount : 50;
+  const prestigeMean = heyaCount > 0 ? prestigeSum / heyaCount : MARKET.fallbackPrestigeMean;
 
-  return clamp(marketabilityMean * 0.7 + prestigeMean * 0.3, 0, 100);
+  return clamp(
+    marketabilityMean * MARKET.marketabilityWeight + prestigeMean * MARKET.prestigeWeight,
+    0,
+    MARKET.maxPower
+  );
 }
 
 /** Mean heya scandal pressure (0-100). */
@@ -156,7 +181,11 @@ export function computeBaselineDemand(
 
   // Hot markets shrink regional penalties — a true boom sells tickets
   // nationwide rather than only in Tokyo. Cold markets feel the full bias.
-  const venueDamping = clamp(1 - (interest - 60) / 80, 0.4, 1);
+  const venueDamping = clamp(
+    1 - (interest - ATTENDANCE_VENUE_DAMPING.interestPivot) / ATTENDANCE_VENUE_DAMPING.interestScale,
+    ATTENDANCE_VENUE_DAMPING.floor,
+    1
+  );
   const venueBias = profile.venueBias * venueDamping;
 
   const noiseRng = rngFromSeed(world.seed, "attendance", `tournament-${world.year}-${bashoName}`);
@@ -176,7 +205,7 @@ export function computeBaselineDemand(
     starPower,
     marketPower,
     scandalPressure,
-    baseDemandPct: round1(clamp(demand, 0, 2) * 100),
+    baseDemandPct: round1(clamp(demand, 0, MODEL.demandCapFraction) * 100),
   };
 }
 
@@ -207,7 +236,7 @@ export function initializeBashoAttendance(
 
 /** Close-race bonus in the final five days (fraction). */
 function computeRaceBonus(world: WorldState, basho: BashoState, day: number): number {
-  if (day < 10) return 0;
+  if (day < MODEL.raceBonusStartDay) return 0;
   let bestWins = -1;
   const winCounts: number[] = [];
   for (const id of world.activeRikishiIds) {
@@ -219,8 +248,8 @@ function computeRaceBonus(world: WorldState, basho: BashoState, day: number): nu
     if (standing.wins > bestWins) bestWins = standing.wins;
   }
   if (bestWins < 0) return MODEL.raceBonusOpen;
-  const contenders = winCounts.filter((w) => w >= bestWins - 1).length;
-  return contenders >= 2 ? MODEL.raceBonusClose : MODEL.raceBonusOpen;
+  const contenders = winCounts.filter((w) => w >= bestWins - MODEL.raceContenderWinGap).length;
+  return contenders >= MODEL.raceCloseMinContenders ? MODEL.raceBonusClose : MODEL.raceBonusOpen;
 }
 
 /** Elite-matchup card bonus for the posted day (fraction). */
@@ -247,7 +276,7 @@ function computeWithdrawalSeverity(world: WorldState, basho: BashoAttendanceStat
   return Math.max(0, basho.baselineStarPower - current);
 }
 
-const WEEKDAY_SOFT_DAYS = new Set([2, 3, 4, 5, 9, 10, 11, 12]);
+const WEEKDAY_SOFT_DAYS = new Set(ATTENDANCE_WEEKDAY_SOFT_DAYS);
 
 /**
  * Finalize one day's attendance and append it to the basho's record.
@@ -258,14 +287,14 @@ export function appendAttendanceDay(world: WorldState, basho: BashoState): Basho
   const attendance = basho.attendance;
   if (!attendance) return basho;
   const day = basho.day;
-  if (day < 1 || day > 15) return basho;
+  if (day < 1 || day > BASHO_DAYS) return basho;
   if (attendance.days.some((d) => d.day === day)) return basho;
 
   const baseDemand = attendance.baseDemandPct / 100;
 
   // Boom markets sell weekday tickets in advance — the fixed shape is damped
   // as latent demand climbs past capacity.
-  const shapeScale = clamp(1.15 - baseDemand, 0.35, 1);
+  const shapeScale = clamp(MODEL.shapeDampingPivot - baseDemand, MODEL.shapeDampingFloor, 1);
   const rawShape = ATTENDANCE_DAY_SHAPE[day - 1] ?? 0;
   // Negative shape (soft days) is damped in booms; positive shape applies in full.
   const dayShape = rawShape < 0 ? rawShape * shapeScale : rawShape;
@@ -283,7 +312,7 @@ export function appendAttendanceDay(world: WorldState, basho: BashoState): Basho
   const noise = (noiseRng.next() - 0.5) * 2 * MODEL.dailyNoiseAmplitude;
 
   const demand = baseDemand + dayShape + raceBonus + cardBonus - withdrawalPenalty + noise;
-  const demandFraction = clamp(demand, 0, 2);
+  const demandFraction = clamp(demand, 0, MODEL.demandCapFraction);
   const sellThrough = clamp(demandFraction, 0, 1);
 
   const ticketsSold = Math.round(attendance.ticketedCapacity * sellThrough);
@@ -295,8 +324,10 @@ export function appendAttendanceDay(world: WorldState, basho: BashoState): Basho
   if (WEEKDAY_SOFT_DAYS.has(day)) {
     showRate -= MODEL.weekdayNoShowPenalty * shapeScale;
   }
-  if (interest < 50) {
-    showRate -= ((50 - interest) / 50) * 0.02;
+  if (interest < MODEL.weakMarketInterestThreshold) {
+    showRate -=
+      ((MODEL.weakMarketInterestThreshold - interest) / MODEL.weakMarketInterestThreshold) *
+      MODEL.weakMarketNoShowScale;
   }
   showRate -= withdrawalSeverity * MODEL.withdrawalNoShowCoeff;
   showRate = clamp(showRate, MODEL.minShowRate, MODEL.maxShowRate);
@@ -359,7 +390,7 @@ export function appendAttendanceDay(world: WorldState, basho: BashoState): Basho
 export function fillMissingAttendanceDays(world: WorldState, basho: BashoState): BashoState {
   if (!basho.attendance) return basho;
   let current = basho;
-  for (let day = 1; day <= 15; day++) {
+  for (let day = 1; day <= BASHO_DAYS; day++) {
     const attendance = current.attendance;
     if (!attendance) break;
     if (attendance.days.some((d) => d.day === day)) continue;
@@ -390,7 +421,7 @@ export function buildAttendanceSummary(
   const selloutDays = days.filter((d) => d.sellout).length;
   const fullHouseDays = days.filter((d) => d.fullHouse).length;
   const finalDay = days[days.length - 1];
-  const allSellout = selloutDays === 15;
+  const allSellout = selloutDays === BASHO_DAYS;
 
   return {
     spectatorCapacity: attendance.spectatorCapacity,
@@ -448,12 +479,16 @@ function computeTournamentQuality(world: WorldState, basho: BashoState): number 
       excitementCount++;
     }
   }
-  const meanExcitement = excitementCount > 0 ? excitementSum / excitementCount : 40;
+  const meanExcitement =
+    excitementCount > 0 ? excitementSum / excitementCount : QUALITY.fallbackMeanExcitement;
 
   return clamp(
-    30 + kinboshiCount * 5 + (closeFinish ? 15 : 0) + clamp(meanExcitement, 0, 100) * 0.25,
+    QUALITY.base +
+      kinboshiCount * QUALITY.perKinboshi +
+      (closeFinish ? QUALITY.closeFinishBonus : 0) +
+      clamp(meanExcitement, 0, QUALITY.maxQuality) * QUALITY.excitementWeight,
     0,
-    100
+    QUALITY.maxQuality
   );
 }
 
@@ -507,10 +542,10 @@ export function computeConcludedLeagueAttendance(
 
   return {
     publicInterest,
-    trailingGateRevenue: [...prev.trailingGateRevenue, totalGate].slice(-6),
+    trailingGateRevenue: [...prev.trailingGateRevenue, totalGate].slice(-TRAILING_GATE_WINDOW_BASHO),
     consecutiveSelloutDays: finalDay.selloutStreakAfter,
     consecutiveFullHouseDays: finalDay.fullHouseStreakAfter,
-    consecutiveSelloutBasho: selloutDays === 15 ? prev.consecutiveSelloutBasho + 1 : 0,
+    consecutiveSelloutBasho: selloutDays === BASHO_DAYS ? prev.consecutiveSelloutBasho + 1 : 0,
     lastInterestUpdateKey: updateKey,
   };
 }

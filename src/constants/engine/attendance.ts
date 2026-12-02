@@ -163,8 +163,20 @@ export const ATTENDANCE_DAY_SHAPE: readonly number[] = [
 
 /** Demand coefficients — calibration hypotheses tuned by measure-attendance. */
 export const ATTENDANCE_DEMAND_MODEL = {
-  baseIntercept: 0.2,
-  interestCoeff: 0.0058,
+  // Lifted 0.2 → 0.25 after measurement: at equilibrium interest (~87) the
+  // Tokyo base demand sat ~0.86, so even senshuraku with race+card bonuses
+  // peaked ~0.96-0.99 and sellouts nearly vanished (1-5% of days vs the
+  // "common but not guaranteed" target). +0.05 lifts strong-day peaks past
+  // capacity in healthy markets while weekday texture and venue softness
+  // are preserved — weak-era collapse behavior is unchanged because the
+  // interest-driven terms dominate at low interest.
+  baseIntercept: 0.25,
+  // Raised 0.0058 → 0.0062 after v5 measurement: peak-venue sellouts sat at
+  // 7% of days — occasional rather than the plan's "common but not
+  // guaranteed". This lever is proportional to interest, so it lifts
+  // boom-era peak demand past capacity on strong days while preserving the
+  // collapse spread at low interest (unlike a flat intercept lift).
+  interestCoeff: 0.0062,
   starPowerCoeff: 0.0024,
   marketPowerCoeff: 0.0012,
   /** Scandal pressure conversion: mean heya scandalScore → demand fraction. */
@@ -189,6 +201,22 @@ export const ATTENDANCE_DEMAND_MODEL = {
   weekdayNoShowPenalty: 0.02,
   minShowRate: 0.8,
   maxShowRate: 0.99,
+  /** Latent-demand cap (fraction of capacity) — overflow demand is demand
+   *  beyond a full house, retained for the demandPct diagnostic. */
+  demandCapFraction: 2,
+  /** First day the close-race bonus can apply (final-five-day run-in). */
+  raceBonusStartDay: 10,
+  /** Win gap within which a rikishi counts as a yūshō contender. */
+  raceContenderWinGap: 1,
+  /** Contenders required for the close-race bonus. */
+  raceCloseMinContenders: 2,
+  /** Shape-damping pivot: scale = pivot − baseDemand, so soft-day damping
+   *  strengthens as latent demand climbs past capacity. */
+  shapeDampingPivot: 1.15,
+  shapeDampingFloor: 0.35,
+  /** Interest below this level adds no-shows on top of the base rate. */
+  weakMarketInterestThreshold: 50,
+  weakMarketNoShowScale: 0.02,
 } as const;
 
 /** Interest-drift coefficients — calibration hypotheses. */
@@ -199,8 +227,16 @@ export const ATTENDANCE_INTEREST_MODEL = {
   // interest 90 → 97.8 in 3 years, saturating demand at every venue).
   // Interest in the sport responds to the product — stars, drama, market
   // power, scandal — not to how many tickets the interest itself sold.
-  intercept: 37,
-  starCoeff: 0.45,
+  // Rebalanced after measurement: with diminishing returns the typical
+  // healthy elite field scores ~40-45 star power, and coeff 0.45 gave too
+  // little leverage — equilibrium fell to ~80, sellouts vanished (0-1% of
+  // days). Star power is the historically dominant boom driver (Waka-Taka,
+  // Hakuho, Onosato eras), so it carries the strongest coefficient:
+  //   typical healthy field (star ~42): equilibrium ≈ 85-86
+  //   exceptional superstardom (star ~55+): mid-90s rare boom
+  //   weak/scandal era (star ~25): low 70s collapse
+  intercept: 42,
+  starCoeff: 0.65,
   qualityCoeff: 0.25,
   marketCoeff: 0.1,
   scandalCoeff: 0.15,
@@ -211,6 +247,81 @@ export const ATTENDANCE_INTEREST_MODEL = {
   min: 10,
   max: 98,
 } as const;
+
+/**
+ * Elite star-power model — yokozuna/ozeki drawing weight. Ceilings are per
+ * rikishi, scaled by marketability, plus a small media-heat share.
+ */
+export const ATTENDANCE_STAR_POWER_MODEL = {
+  yokozunaCeiling: 30,
+  ozekiCeiling: 20,
+  /** Media-heat bonus cap per rikishi. */
+  heatBonusCap: 5,
+  /** Heat points needed per bonus point. */
+  heatPerPoint: 20,
+  /** Marketability assumed when a rikishi carries no rating. */
+  defaultMarketability: 50,
+  /**
+   * Diminishing-returns factor across the elite field, applied to sorted
+   * contributions (1st ×1, 2nd ×factor, 3rd ×factor²…). Star power is not
+   * additive — one dominant yokozuna drives a boom, but a fifth ozeki adds
+   * little extra draw. Without this every mature world saturates the cap
+   * and public interest pins at maximum (measured: star=100 in all seeds).
+   */
+  diminishingFactor: 0.5,
+  maxPower: 100,
+} as const;
+
+/** Broad league market-power model — sekitori marketability blended with heya prestige. */
+export const ATTENDANCE_MARKET_POWER_MODEL = {
+  defaultMarketability: 50,
+  /** Mean assumed when no sekitori exist (degenerate world guard). */
+  fallbackMarketabilityMean: 40,
+  defaultPrestige: 50,
+  fallbackPrestigeMean: 50,
+  marketabilityWeight: 0.7,
+  prestigeWeight: 0.3,
+  maxPower: 100,
+} as const;
+
+/**
+ * Tournament-quality signal model — drama drives interest drift: kinboshi
+ * upsets, close yūshō races, and mean bout excitement.
+ */
+export const ATTENDANCE_QUALITY_MODEL = {
+  base: 30,
+  perKinboshi: 5,
+  closeFinishBonus: 15,
+  excitementWeight: 0.25,
+  /** Mean excitement assumed when no bouts carry scores. */
+  fallbackMeanExcitement: 40,
+  maxQuality: 100,
+} as const;
+
+/**
+ * Venue-bias damping in strong markets: a true boom sells tickets
+ * nationwide, so regional penalties shrink as interest climbs past the pivot.
+ */
+export const ATTENDANCE_VENUE_DAMPING = {
+  interestPivot: 60,
+  interestScale: 80,
+  floor: 0.4,
+} as const;
+
+/** Midweek days whose no-show rate rises in weak/moderate markets. */
+export const ATTENDANCE_WEEKDAY_SOFT_DAYS: readonly number[] = [2, 3, 4, 5, 9, 10, 11, 12];
+
+/** Basho window of trailing gate revenue tracked for redistribution. */
+export const TRAILING_GATE_WINDOW_BASHO = 6;
+
+/** Coupling strength of the gate ratio onto the rank subsidy (half-strength). */
+export const GATE_SUBSIDY_COUPLING = 0.5;
+
+/** Day-streak total at which a milestone upgrades to headline importance. */
+export const ATTENDANCE_MILESTONE_HEADLINE_DAYS = 300;
+
+/** Fallen-streak length at which a streak ending upgrades to headline importance. */
+export const ATTENDANCE_STREAK_END_HEADLINE_DAYS = 100;
 
 /** Milestone day-streaks worth narrative attention. */
 export const ATTENDANCE_MILESTONE_DAYS: readonly number[] = [

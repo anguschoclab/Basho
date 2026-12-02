@@ -6,6 +6,7 @@
  */
 
 import type { WorldState } from "@/engine/types/world";
+import { BASHO_DAYS } from "@/constants/engine/calendar";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type {
   BashoUIDigest,
@@ -110,7 +111,7 @@ export function projectBashoUIDigest(world: WorldState): BashoUIDigest | null {
     playerRikishiIds
   );
   const { matches: upcomingMatches } =
-    day < 15
+    day < BASHO_DAYS
       ? projectDayMatches(world, basho.matches || [], day + 1, playerRikishiIds)
       : { matches: [] as BoutMatchUI[] };
   const postedThroughDay =

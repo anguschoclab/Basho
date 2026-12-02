@@ -1,4 +1,5 @@
 import type { WorldState } from "@/engine/types/world";
+import { BASHO_DAYS } from "@/constants/engine/calendar";
 import type {
   BashoName,
   BoutResult,
@@ -125,7 +126,7 @@ function simulateDay(
   // Sanshō committee's morning-of-senshuraku session — provisional table on
   // days 1–14 plus "needs a win today" conditionals (WS-12 residual). Same
   // announcement the interactive path emits in phase01_basho_bouts.
-  if (day === 15) {
+  if (day === BASHO_DAYS) {
     workingWorld = resolveImpacts(workingWorld, [
       announceConditionalSansho(workingWorld, activeBasho),
     ]);
@@ -171,7 +172,7 @@ function simulateDay(
     const eastTier = RANK_HIERARCHY[east.rank]?.tier ?? 999;
     const westTier = RANK_HIERARCHY[west.rank]?.tier ?? 999;
 
-    if (result.upset || day === 15 || eastTier <= 2 || westTier <= 2) {
+    if (result.upset || day === BASHO_DAYS || eastTier <= 2 || westTier <= 2) {
       keyBouts.push(result);
     }
 
@@ -333,7 +334,7 @@ export function simulateEntireBasho(
   let activeBasho = workingWorld.currentBasho ?? basho;
 
   // Simulate all 15 days
-  for (let day = 1; day <= 15; day++) {
+  for (let day = 1; day <= BASHO_DAYS; day++) {
     const out = simulateDay(workingWorld, activeBasho, day, seed, standings, keyBouts, injuries);
     workingWorld = out.world;
     activeBasho = out.basho;

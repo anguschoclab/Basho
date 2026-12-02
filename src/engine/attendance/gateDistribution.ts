@@ -18,16 +18,18 @@ import {
   GATE_DISTRIBUTION_BASELINE_WEEKLY,
   GATE_DISTRIBUTION_MAX_MULT,
   GATE_DISTRIBUTION_MIN_MULT,
+  GATE_SUBSIDY_COUPLING,
   GATE_SUBSIDY_MAX_MULT,
   GATE_SUBSIDY_MIN_MULT,
   REFERENCE_ANNUAL_GATE_REVENUE,
+  TRAILING_GATE_WINDOW_BASHO,
 } from "@/constants/engine/attendance";
 
 function clamp(x: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, x));
 }
 
-const NEUTRAL_BASHO_GATE = REFERENCE_ANNUAL_GATE_REVENUE / 6;
+const NEUTRAL_BASHO_GATE = REFERENCE_ANNUAL_GATE_REVENUE / TRAILING_GATE_WINDOW_BASHO;
 
 /**
  * Annualized trailing gate revenue as a ratio of the reference annual gate
@@ -37,8 +39,8 @@ const NEUTRAL_BASHO_GATE = REFERENCE_ANNUAL_GATE_REVENUE / 6;
 export function computeGateRatio(world: WorldState): number {
   const trailing = world.attendanceState?.trailingGateRevenue ?? [];
   const padded = [...trailing];
-  while (padded.length < 6) padded.push(NEUTRAL_BASHO_GATE);
-  const annualized = padded.slice(-6).reduce((sum, v) => sum + v, 0);
+  while (padded.length < TRAILING_GATE_WINDOW_BASHO) padded.push(NEUTRAL_BASHO_GATE);
+  const annualized = padded.slice(-TRAILING_GATE_WINDOW_BASHO).reduce((sum, v) => sum + v, 0);
   return annualized / REFERENCE_ANNUAL_GATE_REVENUE;
 }
 
@@ -65,5 +67,5 @@ export function gateDistributionMultiplier(world: WorldState): number {
  */
 export function gateSubsidyMultiplier(world: WorldState): number {
   const ratio = computeGateRatio(world);
-  return clamp(1 + (ratio - 1) * 0.5, GATE_SUBSIDY_MIN_MULT, GATE_SUBSIDY_MAX_MULT);
+  return clamp(1 + (ratio - 1) * GATE_SUBSIDY_COUPLING, GATE_SUBSIDY_MIN_MULT, GATE_SUBSIDY_MAX_MULT);
 }
