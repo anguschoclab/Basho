@@ -5,6 +5,7 @@
  */
 
 export * from "@/engine/npc/agents/CrisisAgent";
+export * from "@/engine/npc/agents/CulturalAgent";
 export * from "@/engine/npc/agents/FinanceAgent";
 export * from "@/engine/npc/agents/GovernanceAgent";
 export * from "@/engine/npc/agents/MediaAgent";

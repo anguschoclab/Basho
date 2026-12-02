@@ -507,6 +507,16 @@ export class ImpactBuilder {
       }
     }
 
+    // Merge canonical person identities and per-heya cultural patches. These
+    // are first-class impact operations, not world-field snapshots; dropping
+    // them here silently strips nested service impacts when producers compose.
+    if (other.personIdentityUpserts) {
+      for (const person of other.personIdentityUpserts.values()) this.upsertPersonIdentity(person);
+    }
+    if (other.culturePatches) {
+      for (const [heyaId, patch] of other.culturePatches) this.patchHeyaCulture(heyaId, patch);
+    }
+
     // Merge world fields
     if (other.worldFields) {
       if (!this.impact.worldFields) this.impact.worldFields = {};

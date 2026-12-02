@@ -34,6 +34,7 @@ const CATEGORY_LABELS: Record<string, string> = {
   foreign_signing: "Foreign Signing",
   rikishi_agency: "Rikishi Agency",
   rescue: "Rescue",
+  culture: "Culture",
 };
 
 export function NPCAgentFeed({ projection }: { projection: NPCAgentProjection }) {

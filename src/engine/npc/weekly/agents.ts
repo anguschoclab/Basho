@@ -19,6 +19,7 @@ import {
   spawnRecruitmentAgent,
   spawnRivalryAgent,
   spawnNarrativeAgent,
+  spawnCulturalAgent,
   type FinanceAgentContext,
   type GovernanceAgentContext,
   type RecruitmentAgentContext,
@@ -104,10 +105,13 @@ export function runAgentLayer(
   const narrativeResult = spawnNarrativeAgent(narrativeCtx);
   reasoning.push(...narrativeResult.reasoning);
 
+  const culturalResult = spawnCulturalAgent({ world, heya: heya as Heya, oyakata });
+  reasoning.push(...culturalResult.reasoning);
+
   const recruitmentResult = runRecruitmentPass(world, heyaId, ctx, oyakata);
 
   const agentDecisions = assembleAgentDecisions(
-    { financeResult, governanceResult, recruitmentResult, rivalryResult, narrativeResult },
+    { financeResult, governanceResult, recruitmentResult, rivalryResult, narrativeResult, culturalResult },
     heya?.governanceStatus
   );
 
@@ -159,6 +163,7 @@ function assembleAgentDecisions(
     recruitmentResult: RecruitmentAgentResult;
     rivalryResult: ReturnType<typeof spawnRivalryAgent>;
     narrativeResult: ReturnType<typeof spawnNarrativeAgent>;
+    culturalResult: ReturnType<typeof spawnCulturalAgent>;
   },
   governanceStatus: Heya["governanceStatus"] | undefined
 ): AgentDecisions {
@@ -198,6 +203,14 @@ function assembleAgentDecisions(
       eventType: r.narrativeResult.eventType,
       rikishiId: r.narrativeResult.rikishiId,
       narrativeTone: r.narrativeResult.narrativeTone,
+    },
+    culture: {
+      shouldAct: r.culturalResult.shouldAct,
+      targetPersonId: r.culturalResult.targetPersonId,
+      action: r.culturalResult.action,
+      tradition: r.culturalResult.tradition,
+      ritual: r.culturalResult.ritual,
+      reason: r.culturalResult.reason,
     },
     infrastructure: {
       shouldHireStaff: false,

@@ -35,6 +35,8 @@ import { FACTION_BAILOUT_AMOUNT } from "@/constants/engine/economic";
 import { repairCostFor, repairFacility } from "@/engine/economy/facilityWear";
 import { FACILITY_REGISTRY, type FacilityId } from "@/engine/types/infrastructure";
 import { NPC_FACILITY_REPAIR_THRESHOLD } from "@/constants/engine/facilities";
+import { commitCulturalAction, quoteCulturalAction } from "@/engine/uranai/culturalActions";
+import { getWorldCivilDate } from "@/engine/calendar/worldCivilDate";
 
 /** Minimum weeks between executions of the same domain for one heya. */
 const DOMAIN_COOLDOWN_WEEKS: Record<string, number> = {
@@ -47,6 +49,7 @@ const DOMAIN_COOLDOWN_WEEKS: Record<string, number> = {
   staff: 8,
   academy: 12,
   rescue: 4,
+  culture: 4,
 };
 
 /** Funds cost for one facility level. */
@@ -73,6 +76,7 @@ const DOMAIN_SURFACE: Record<string, [string, string]> = {
   academy: ["recruitment", "Invested in the youth academy"],
   narrative: ["media", "Issued a public statement"],
   rescue: ["economy", "Sought emergency financial rescue"],
+  culture: ["culture", "Cultural observance for a rikishi"],
 };
 
 function currentWeek(world: WorldState): number {
@@ -333,6 +337,39 @@ function tryInfrastructure(
   }
 }
 
+
+/** Culture: NPCs use the exact paid consultation/ritual service available to the player. */
+function tryCulturalAction(
+  world: WorldState,
+  heyaId: Id,
+  decisions: AgentDecisions,
+  oyakata: Oyakata,
+  week: number,
+  canSpend: (cost: number) => boolean,
+  builder: ReturnType<typeof createImpactBuilder>
+): boolean {
+  const culture = decisions.culture;
+  if (!culture?.shouldAct || !culture.targetPersonId || !culture.action || onCooldown(oyakata.memory, "culture", week)) {
+    return false;
+  }
+  const request = {
+    kind: culture.action,
+    actorHeyaId: heyaId,
+    targetPersonId: culture.targetPersonId,
+    tradition: culture.tradition,
+    ritual: culture.ritual,
+    date: getWorldCivilDate(world),
+    actor: "npc" as const,
+    requestId: `npc-culture-${heyaId}-${week}`,
+  };
+  const quote = quoteCulturalAction(request);
+  if (!quote.ok || !canSpend(quote.costYen)) return false;
+  const committed = commitCulturalAction(world, request);
+  if (committed.result.status !== "applied") return false;
+  builder.merge(committed.impact);
+  return true;
+}
+
 /** Narrative: agent-triggered public event via the Bard event map. */
 function tryNarrativeEvent(
   world: WorldState,
@@ -498,6 +535,11 @@ export function executeAgentDecisions(
       bidStrategy: decisions.recruitment.bidStrategy,
     };
     builder.updateWorldField("npcBidPolicies", policies);
+  }
+
+  // ── Culture ────────────────────────────────────────────────────────────
+  if (tryCulturalAction(world, heyaId, decisions, oyakata, week, canSpend, builder)) {
+    executedDomains.push("culture");
   }
 
   // ── Narrative ──────────────────────────────────────────────────────────

@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-02",
-  "commit": "64dd764fb",
+  "commit": "7776303a1",
   "files": [
     {
       "path": "src/app/App.tsx",
@@ -1766,7 +1766,7 @@
       "path": "src/components/npc/NPCAgentFeed.tsx",
       "category": "UI",
       "domain": "npc",
-      "lines": 98,
+      "lines": 99,
       "importCount": 6,
       "exportCount": 1
     },
@@ -3334,7 +3334,7 @@
       "path": "src/constants/engine/generation.ts",
       "category": "OTHER",
       "domain": "engine",
-      "lines": 1013,
+      "lines": 1009,
       "importCount": 2,
       "exportCount": 330
     },
@@ -4214,8 +4214,8 @@
       "path": "src/engine/bout/boutResolver.ts",
       "category": "ENGINE",
       "domain": "bout",
-      "lines": 525,
-      "importCount": 28,
+      "lines": 527,
+      "importCount": 29,
       "exportCount": 5
     },
     {
@@ -4568,7 +4568,7 @@
       "domain": "calendar",
       "lines": 114,
       "importCount": 0,
-      "exportCount": 15
+      "exportCount": 14
     },
     {
       "path": "src/engine/calendar/holiday.ts",
@@ -4622,7 +4622,7 @@
       "path": "src/engine/core/ImpactBuilder.ts",
       "category": "ENGINE",
       "domain": "core",
-      "lines": 659,
+      "lines": 669,
       "importCount": 16,
       "exportCount": 10
     },
@@ -4630,7 +4630,7 @@
       "path": "src/engine/core/ImpactResolver.ts",
       "category": "ENGINE",
       "domain": "core",
-      "lines": 1034,
+      "lines": 1068,
       "importCount": 10,
       "exportCount": 4
     },
@@ -4886,8 +4886,8 @@
       "path": "src/engine/economy/staffPosts.ts",
       "category": "ENGINE",
       "domain": "economy",
-      "lines": 277,
-      "importCount": 8,
+      "lines": 249,
+      "importCount": 9,
       "exportCount": 11
     },
     {
@@ -5118,7 +5118,7 @@
       "path": "src/engine/generation/SponsorGenerator.ts",
       "category": "ENGINE",
       "domain": "generation",
-      "lines": 391,
+      "lines": 413,
       "importCount": 3,
       "exportCount": 10
     },
@@ -6107,6 +6107,14 @@
       "exportCount": 2
     },
     {
+      "path": "src/engine/npc/agents/CulturalAgent.ts",
+      "category": "ENGINE",
+      "domain": "npc",
+      "lines": 114,
+      "importCount": 10,
+      "exportCount": 3
+    },
+    {
       "path": "src/engine/npc/agents/FinanceAgent.ts",
       "category": "ENGINE",
       "domain": "npc",
@@ -6158,9 +6166,9 @@
       "path": "src/engine/npc/agents/index.ts",
       "category": "ENGINE",
       "domain": "npc",
-      "lines": 13,
+      "lines": 14,
       "importCount": 0,
-      "exportCount": 7
+      "exportCount": 8
     },
     {
       "path": "src/engine/npc/contextBuilder.ts",
@@ -6206,8 +6214,8 @@
       "path": "src/engine/npc/execution.ts",
       "category": "ENGINE",
       "domain": "npc",
-      "lines": 599,
-      "importCount": 23,
+      "lines": 641,
+      "importCount": 25,
       "exportCount": 2
     },
     {
@@ -6238,8 +6246,8 @@
       "path": "src/engine/npc/npcTypes.ts",
       "category": "ENGINE",
       "domain": "npc",
-      "lines": 62,
-      "importCount": 4,
+      "lines": 73,
+      "importCount": 6,
       "exportCount": 2
     },
     {
@@ -6382,7 +6390,7 @@
       "path": "src/engine/npc/weekly/agents.ts",
       "category": "ENGINE",
       "domain": "npc",
-      "lines": 373,
+      "lines": 386,
       "importCount": 23,
       "exportCount": 2
     },
@@ -7238,8 +7246,8 @@
       "path": "src/engine/training/weeklyTraining.ts",
       "category": "ENGINE",
       "domain": "training",
-      "lines": 631,
-      "importCount": 15,
+      "lines": 633,
+      "importCount": 16,
       "exportCount": 4
     },
     {
@@ -7558,7 +7566,7 @@
       "path": "src/engine/uranai/calculations.ts",
       "category": "ENGINE",
       "domain": "uranai",
-      "lines": 141,
+      "lines": 181,
       "importCount": 4,
       "exportCount": 10
     },
@@ -7577,6 +7585,14 @@
       "lines": 51,
       "importCount": 6,
       "exportCount": 2
+    },
+    {
+      "path": "src/engine/uranai/effectApplication.ts",
+      "category": "ENGINE",
+      "domain": "uranai",
+      "lines": 40,
+      "importCount": 5,
+      "exportCount": 3
     },
     {
       "path": "src/engine/uranai/effectComposer.ts",
@@ -7742,7 +7758,7 @@
       "path": "src/engine/worker/commands/economy.ts",
       "category": "ENGINE",
       "domain": "worker",
-      "lines": 235,
+      "lines": 247,
       "importCount": 14,
       "exportCount": 1
     },
@@ -7750,7 +7766,7 @@
       "path": "src/engine/worker/commands/governance.ts",
       "category": "ENGINE",
       "domain": "worker",
-      "lines": 212,
+      "lines": 224,
       "importCount": 14,
       "exportCount": 1
     },

@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-02",
-  "commit": "64dd764fb",
+  "commit": "7776303a1",
   "phases": [
     {
       "path": "src/engine/tick/phases/boundHistoryArrays.ts",
@@ -1291,6 +1291,7 @@
         "src/engine/npc/agency/requests.ts",
         "src/engine/npc/agency/types.ts",
         "src/engine/npc/agents/CrisisAgent.ts",
+        "src/engine/npc/agents/CulturalAgent.ts",
         "src/engine/npc/agents/FinanceAgent.ts",
         "src/engine/npc/agents/GovernanceAgent.ts",
         "src/engine/npc/agents/MediaAgent.ts",
@@ -1451,6 +1452,7 @@
         "src/engine/types/world.ts",
         "src/engine/uranai/culturalActions.ts",
         "src/engine/uranai/datePreparation.ts",
+        "src/engine/uranai/effectApplication.ts",
         "src/engine/uranai/effectComposer.ts",
         "src/engine/utils/citizenshipUtils.ts",
         "src/engine/utils/formatters.ts",
@@ -2200,6 +2202,7 @@
         "src/engine/types/uranai.ts",
         "src/engine/types/world.ts",
         "src/engine/uranai/culturalActions.ts",
+        "src/engine/uranai/effectApplication.ts",
         "src/engine/uranai/effectComposer.ts",
         "src/engine/welfare/WelfareCalculations.ts",
         "src/engine/welfare/harmony.ts",

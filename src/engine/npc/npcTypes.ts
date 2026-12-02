@@ -2,6 +2,8 @@ import type { Id } from "@/engine/types/common";
 import type { OyakataArchetype, OyakataMood } from "@/engine/types/oyakata";
 import type { TrainingIntensity, TrainingFocus, RecoveryEmphasis } from "@/engine/types/training";
 import type { StateImpact } from "@/engine/core/StateImpact";
+import type { CulturalRitualKind } from "@/engine/types/uranai";
+import type { UranaiTradition } from "@/engine/types/person";
 
 export interface AgentDecisions {
   finance: {
@@ -35,6 +37,15 @@ export interface AgentDecisions {
     eventType?: string;
     rikishiId?: Id;
     narrativeTone: "heroic" | "tragic" | "dramatic" | "underdog" | "neutral";
+  };
+  /** Cultural/uranai actions chosen through the same paid service players use. */
+  culture?: {
+    shouldAct: boolean;
+    targetPersonId?: Id;
+    action?: "consultation" | "ritual";
+    tradition?: UranaiTradition;
+    ritual?: CulturalRitualKind;
+    reason?: string;
   };
   /** Strategic infrastructure actions (staff, academy) driven by active plan. */
   infrastructure?: {

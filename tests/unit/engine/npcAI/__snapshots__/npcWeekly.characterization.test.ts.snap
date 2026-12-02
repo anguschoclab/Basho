@@ -32,6 +32,7 @@ exports[`makeNPCWeeklyDecision — golden master > furious oyakata → punishing
     "[Narrative Agent] Top rikishi: 0, Recent achievements: 0",
     "[Narrative Agent] Basho phase: interim",
     "[Narrative Agent] No narrative trigger conditions met",
+    "[Culture Agent] No rikishi available for cultural observance",
     "[Lead Review] Oyakata overrides: Ignoring worker caution, imposing punishing intensity due to fury."
   ],
   "mood": "furious",
@@ -78,6 +79,9 @@ exports[`makeNPCWeeklyDecision — golden master > furious oyakata → punishing
       "shouldTriggerEvent": false,
       "narrativeTone": "neutral"
     },
+    "culture": {
+      "shouldAct": false
+    },
     "infrastructure": {
       "shouldHireStaff": false,
       "shouldBuildAcademy": false,
@@ -118,7 +122,8 @@ exports[`makeNPCWeeklyDecision — golden master > heya + oyakata + empty roster
     "[Narrative Agent] Evaluating narrative opportunities",
     "[Narrative Agent] Top rikishi: 0, Recent achievements: 0",
     "[Narrative Agent] Basho phase: interim",
-    "[Narrative Agent] No narrative trigger conditions met"
+    "[Narrative Agent] No narrative trigger conditions met",
+    "[Culture Agent] No rikishi available for cultural observance"
   ],
   "mood": "content",
   "impact": {
@@ -163,6 +168,9 @@ exports[`makeNPCWeeklyDecision — golden master > heya + oyakata + empty roster
     "narrative": {
       "shouldTriggerEvent": false,
       "narrativeTone": "neutral"
+    },
+    "culture": {
+      "shouldAct": false
     },
     "infrastructure": {
       "shouldHireStaff": false,
@@ -237,7 +245,8 @@ exports[`makeNPCWeeklyDecision — golden master > high-risk roster → injury-r
     "[Narrative Agent] Evaluating narrative opportunities",
     "[Narrative Agent] Top rikishi: 4, Recent achievements: 0",
     "[Narrative Agent] Basho phase: interim",
-    "[Narrative Agent] No narrative trigger conditions met"
+    "[Narrative Agent] No narrative trigger conditions met",
+    "[Culture Agent] No canonical person identity available for the roster"
   ],
   "mood": "content",
   "impact": {
@@ -283,6 +292,9 @@ exports[`makeNPCWeeklyDecision — golden master > high-risk roster → injury-r
       "shouldTriggerEvent": false,
       "narrativeTone": "neutral"
     },
+    "culture": {
+      "shouldAct": false
+    },
     "infrastructure": {
       "shouldHireStaff": false,
       "shouldBuildAcademy": false,
@@ -326,6 +338,7 @@ exports[`makeNPCWeeklyDecision — golden master > kadoban ozeki → protect ins
     "[Narrative Agent] Top rikishi: 1, Recent achievements: 0",
     "[Narrative Agent] Basho phase: interim",
     "[Narrative Agent] No narrative trigger conditions met",
+    "[Culture Agent] No canonical person identity available for the roster",
     "[PromotionAwareness] Kadoban is Kadoban — added to protect list"
   ],
   "mood": "content",
@@ -371,6 +384,9 @@ exports[`makeNPCWeeklyDecision — golden master > kadoban ozeki → protect ins
     "narrative": {
       "shouldTriggerEvent": false,
       "narrativeTone": "neutral"
+    },
+    "culture": {
+      "shouldAct": false
     },
     "infrastructure": {
       "shouldHireStaff": false,
@@ -444,6 +460,7 @@ exports[`makeNPCWeeklyDecision — golden master > ozeki roster → promotion-aw
     "[Narrative Agent] Top rikishi: 1, Recent achievements: 0",
     "[Narrative Agent] Basho phase: interim",
     "[Narrative Agent] No narrative trigger conditions met",
+    "[Culture Agent] No canonical person identity available for the roster",
     "[PromotionAwareness] Ozeki in stable — raised training intensity to 'intensive' for Yokozuna run",
     "[PromotionAwareness] Ozesho is Ozeki — added to push list for Yokozuna run"
   ],
@@ -491,6 +508,9 @@ exports[`makeNPCWeeklyDecision — golden master > ozeki roster → promotion-aw
       "shouldTriggerEvent": false,
       "narrativeTone": "neutral"
     },
+    "culture": {
+      "shouldAct": false
+    },
     "infrastructure": {
       "shouldHireStaff": false,
       "shouldBuildAcademy": false,
@@ -534,7 +554,8 @@ exports[`makeNPCWeeklyDecision — golden master > sekiwake + komusubi → devel
     "[Narrative Agent] Evaluating narrative opportunities",
     "[Narrative Agent] Top rikishi: 2, Recent achievements: 0",
     "[Narrative Agent] Basho phase: interim",
-    "[Narrative Agent] No narrative trigger conditions met"
+    "[Narrative Agent] No narrative trigger conditions met",
+    "[Culture Agent] No canonical person identity available for the roster"
   ],
   "mood": "content",
   "impact": {
@@ -580,6 +601,9 @@ exports[`makeNPCWeeklyDecision — golden master > sekiwake + komusubi → devel
       "shouldTriggerEvent": false,
       "narrativeTone": "neutral"
     },
+    "culture": {
+      "shouldAct": false
+    },
     "infrastructure": {
       "shouldHireStaff": false,
       "shouldBuildAcademy": false,
@@ -623,6 +647,7 @@ exports[`makeNPCWeeklyDecision — golden master > yokozuna with 2+ council warn
     "[Narrative Agent] Top rikishi: 1, Recent achievements: 0",
     "[Narrative Agent] Basho phase: interim",
     "[Narrative Agent] No narrative trigger conditions met",
+    "[Culture Agent] No canonical person identity available for the roster",
     "[PromotionAwareness] Yokoyama has 2 YDC warning(s) — added to protect list"
   ],
   "mood": "content",
@@ -668,6 +693,9 @@ exports[`makeNPCWeeklyDecision — golden master > yokozuna with 2+ council warn
     "narrative": {
       "shouldTriggerEvent": false,
       "narrativeTone": "neutral"
+    },
+    "culture": {
+      "shouldAct": false
     },
     "infrastructure": {
       "shouldHireStaff": false,

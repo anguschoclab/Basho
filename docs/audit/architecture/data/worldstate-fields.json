@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-02",
-  "commit": "64dd764fb",
+  "commit": "7776303a1",
   "fields": [
     {
       "name": "_autonomousPolicy",
@@ -561,7 +561,7 @@
       "name": "calendar",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 135,
+      "referenceCount": 137,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",
@@ -649,6 +649,7 @@
         "src/engine/npc/advisor/AdvisorService.ts",
         "src/engine/npc/agency/RikishiAgencyService.ts",
         "src/engine/npc/agency/requests.ts",
+        "src/engine/npc/agents/CulturalAgent.ts",
         "src/engine/npc/decision/LoopDecisionEngine.ts",
         "src/engine/npc/decision/shouldHaltAdvance.ts",
         "src/engine/npc/factions.ts",
@@ -674,8 +675,7 @@
         "src/engine/training/TrainingMath.ts",
         "src/engine/training/weeklyTraining.ts",
         "src/engine/types/heya.ts",
-        "src/engine/types/keshoMawashi.ts",
-        "src/engine/types/person.ts"
+        "src/engine/types/keshoMawashi.ts"
       ],
       "presenterRefs": [
         "src/presenters/engineAccess.ts",
@@ -827,18 +827,23 @@
       "name": "culture",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 20,
+      "referenceCount": 26,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",
-        "src/engine/core/StateImpact.ts"
+        "src/engine/core/StateImpact.ts",
+        "src/engine/npc/execution.ts"
       ],
       "readerCandidates": [
+        "src/components/npc/NPCAgentFeed.tsx",
         "src/engine/generation/PersonIdentityService.ts",
         "src/engine/generation/SponsorGenerator.ts",
         "src/engine/narrative/crisisRegistry.ts",
         "src/engine/narrative/glossary/GlossaryService.ts",
         "src/engine/narrative/glossary/terms.ts",
+        "src/engine/npc/agents/CulturalAgent.ts",
+        "src/engine/npc/npcTypes.ts",
+        "src/engine/npc/weekly/agents.ts",
         "src/engine/persistence/SerializationService.ts",
         "src/engine/tick/phases/index.ts",
         "src/engine/tick/phases/phase01_culture_date.ts",
@@ -847,6 +852,7 @@
         "src/engine/types/save.ts",
         "src/engine/uranai/culturalActions.ts",
         "src/engine/uranai/datePreparation.ts",
+        "src/engine/uranai/effectApplication.ts",
         "src/engine/worker/commands/culture.ts",
         "src/engine/worker/engine.worker.ts",
         "src/pages/GlossaryPage.tsx",
@@ -856,6 +862,7 @@
         "src/presenters/projections/uranaiProjections.ts"
       ],
       "uiRefs": [
+        "src/components/npc/NPCAgentFeed.tsx",
         "src/pages/GlossaryPage.tsx"
       ],
       "classification": "PERSISTED_CANDIDATE"
@@ -889,7 +896,7 @@
       "name": "currentBasho",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 128,
+      "referenceCount": 129,
       "writerCandidates": [
         "src/engine/banzuke/publish/snapshot.ts",
         "src/engine/bout/boutResultApplier.ts",
@@ -976,6 +983,7 @@
         "src/engine/npc/LeaguePerception.ts",
         "src/engine/npc/OyakataIntervention.ts",
         "src/engine/npc/advisor/AdvisorService.ts",
+        "src/engine/npc/agents/CulturalAgent.ts",
         "src/engine/npc/agents/NarrativeAgent.ts",
         "src/engine/npc/decision/LoopDecisionEngine.ts",
         "src/engine/npc/decision/shouldHaltAdvance.ts",
@@ -1005,8 +1013,7 @@
         "src/pages/TrendsPage.tsx",
         "src/presenters/projections/bashoProjections.ts",
         "src/presenters/projections/bashoUI.ts",
-        "src/presenters/projections/boutProjections.ts",
-        "src/presenters/projections/cornerAdviceProjection.ts"
+        "src/presenters/projections/boutProjections.ts"
       ],
       "presenterRefs": [
         "src/presenters/projections/bashoProjections.ts",
@@ -1747,7 +1754,7 @@
       "name": "heyas",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 156,
+      "referenceCount": 157,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",
@@ -1861,9 +1868,9 @@
         "src/engine/types/uranai.ts",
         "src/engine/uranai/culturalActions.ts",
         "src/engine/uranai/datePreparation.ts",
+        "src/engine/uranai/effectApplication.ts",
         "src/engine/welfare/WelfareCalculations.ts",
-        "src/engine/worker/commands/culture.ts",
-        "src/engine/worker/commands/governance.ts"
+        "src/engine/worker/commands/culture.ts"
       ],
       "presenterRefs": [
         "src/presenters/projections/academyManagementProjections.ts",
@@ -2190,7 +2197,7 @@
       "name": "id",
       "persisted": false,
       "deliberatelyNonPersisted": true,
-      "referenceCount": 1006,
+      "referenceCount": 1008,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",
@@ -3203,7 +3210,7 @@
       "name": "oyakata",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 203,
+      "referenceCount": 204,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",
@@ -3582,7 +3589,7 @@
       "name": "personIdentities",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 9,
+      "referenceCount": 10,
       "writerCandidates": [
         "src/engine/core/ImpactResolver.ts",
         "src/engine/core/StateImpact.ts",
@@ -3591,6 +3598,7 @@
       "readerCandidates": [
         "src/engine/bout/narrative/personGeography.ts",
         "src/engine/generation/TalentPoolMaterialization.ts",
+        "src/engine/npc/agents/CulturalAgent.ts",
         "src/engine/persistence/SerializationService.ts",
         "src/engine/types/save.ts",
         "src/engine/uranai/culturalActions.ts",
@@ -3997,7 +4005,7 @@
       "name": "rikishi",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 612,
+      "referenceCount": 614,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",
@@ -4441,7 +4449,7 @@
       "name": "rng",
       "persisted": false,
       "deliberatelyNonPersisted": true,
-      "referenceCount": 200,
+      "referenceCount": 201,
       "writerCandidates": [
         "src/engine/events/chains/chainService.ts",
         "src/engine/generation/TalentPoolMaintenance.ts",
@@ -5182,7 +5190,7 @@
       "name": "week",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 275,
+      "referenceCount": 277,
       "writerCandidates": [
         "src/engine/core/ImpactResolver.ts",
         "src/engine/core/StateImpact.ts",
@@ -5375,7 +5383,7 @@
       "name": "year",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 350,
+      "referenceCount": 351,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",
