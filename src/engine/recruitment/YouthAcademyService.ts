@@ -22,6 +22,7 @@ import { dedupeIdList, pushUniqueId } from "@/engine/core/idIntegrity";
 import { rngFromSeed } from "@/engine/core/rng";
 import { ensureUniqueShikona } from "@/engine/shikona/uniqueness";
 import { generateAvatarIdentity } from "@/engine/generation/avatarGenerator";
+import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import type { Rikishi, RikishiStats } from "@/engine/types/rikishi";
 import type { Rank, Division } from "@/engine/types/banzuke";
 import { clamp, clampInt } from "@/engine/utils/math";
@@ -103,17 +104,6 @@ const PROSPECT_FIRST_NAMES = ["Haruto", "Sota", "Yuto", "Kaito", "Riku", "Ren", 
 const PROSPECT_LAST_NAMES = ["Aoki", "Endo", "Fujita", "Goto", "Hara", "Ishida", "Kato", "Mori"];
 
 /** Regions for prospect generation. */
-const PROSPECT_REGIONS = [
-  "Hokkaido",
-  "Tohoku",
-  "Kanto",
-  "Chubu",
-  "Kansai",
-  "Chugoku",
-  "Shikoku",
-  "Kyushu",
-];
-
 /** Youth academy state stored on the heya. */
 export type { YouthAcademyState };
 
@@ -239,21 +229,30 @@ export function generateYearlyIntake(world: WorldState, heyaId: string): StateIm
   for (let i = 0; i < intakeCount; i++) {
     const firstIdx = rng.int(0, PROSPECT_FIRST_NAMES.length - 1);
     const lastIdx = rng.int(0, PROSPECT_LAST_NAMES.length - 1);
-    const regionIdx = rng.int(0, PROSPECT_REGIONS.length - 1);
     const basePotential = 30 + rng.int(0, 39);
     const potential = Math.min(95, basePotential + qualityBonus + Math.floor(staffBonus));
 
     const prospectId = `${heyaId}-prospect-${world.year}-${i}`;
+    const personId = `person:academy:${prospectId}`;
+    const age = rng.int(15, 17);
+    const person = createPersonIdentity({
+      id: personId,
+      seed: world.seed,
+      birthYear: world.year - age,
+      birthplaceContext: "japan_domestic",
+    });
+    builder.upsertPersonIdentity(person);
     newProspects.push({
       id: prospectId,
+      personId,
       shikona: `${PROSPECT_LAST_NAMES[lastIdx]} ${PROSPECT_FIRST_NAMES[firstIdx]}`,
       avatarConfig: generateAvatarIdentity({
         seed: prospectId,
         nationality: "Japan",
         role: "prospect",
       }),
-      age: rng.int(15, 17),
-      region: PROSPECT_REGIONS[regionIdx],
+      age,
+      region: person.birthPlace.region ?? "Japan",
       potential,
       currentAbility: 10 + rng.int(0, 14),
       developmentPoints: 0,
@@ -380,6 +379,15 @@ export function promoteIntake(world: WorldState, heyaId: string, prospectId: str
   // Create a new rikishi from the prospect and add to roster
   const newRikishiId = prospectId;
   const { newRikishi } = buildPromotedRikishi(world, heya, prospect, newRikishiId, heyaId);
+  const prospectPerson = prospect.personId ? world.personIdentities?.get(prospect.personId) : undefined;
+  if (prospect.personId) newRikishi.personId = prospect.personId;
+  if (prospectPerson) {
+    newRikishi.birthYear = prospectPerson.birthDate.year;
+    newRikishi.birthMonth = prospectPerson.birthDate.month;
+    newRikishi.birthDay = prospectPerson.birthDate.day;
+    newRikishi.age = world.year - prospectPerson.birthDate.year;
+    newRikishi.origin = prospectPerson.birthPlace.region ?? prospect.region;
+  }
   const uniqueName = ensureUniqueShikona({
     world,
     proposed: newRikishi.shikona,

@@ -15,6 +15,8 @@ export type AcademyStaffRole = "head_coach" | "conditioning" | "nutrition" | "te
 /** Academy staff member. */
 export interface AcademyStaff {
   id: string;
+  /** Canonical persistent human identity for this named coach. */
+  personId?: string;
   role: AcademyStaffRole;
   name: string;
   quality: number; // 0-100
@@ -27,6 +29,8 @@ export interface AcademyStaff {
 /** Youth academy prospect — a young recruit being developed. */
 export interface YouthProspect {
   id: string;
+  /** Canonical persistent human identity carried unchanged into professional promotion. */
+  personId?: string;
   shikona: string;
   age: number;
   region: string;
