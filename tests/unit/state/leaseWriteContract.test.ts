@@ -19,8 +19,8 @@ import type { WorldState } from "@/engine/types/world";
 
 function bashoWorld(): WorldState {
   const world = MockFactory.createWorld({ cyclePhase: "active_basho" });
-  const basho = MockFactory.createBashoState?.() ?? world.currentBasho;
-  return { ...world, currentBasho: basho ?? world.currentBasho };
+  const basho = MockFactory.createBasho();
+  return { ...world, currentBasho: basho };
 }
 
 function stateWith(world: WorldState): GameState {

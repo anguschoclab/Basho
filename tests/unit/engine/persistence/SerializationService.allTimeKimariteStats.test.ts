@@ -26,12 +26,12 @@ describe("SerializationService — allTimeKimariteStats round-trip", () => {
     expect(deserialized.globalKimariteStats).toEqual({ yorikiri: 40, uwatenage: 10 });
   });
 
-  it("defaults to an empty map for saves written before 1.4.0", () => {
+  it("absent stays absent — load never invents the optional field (Wave 5: pre-1.8.0 saves are rejected at the version gate, so there is no obsolete shape to tolerate)", () => {
     const world = MockFactory.createWorld({});
     const serialized = SerializationService.serializeWorld(world);
     delete serialized.allTimeKimariteStats;
 
     const deserialized = SerializationService.deserializeWorld(serialized);
-    expect(deserialized.allTimeKimariteStats).toEqual({});
+    expect(deserialized.allTimeKimariteStats).toBeUndefined();
   });
 });

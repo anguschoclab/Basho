@@ -163,7 +163,7 @@ describe("command result contract — governance domain", () => {
     const result = governanceCommands(rt).VOTE_COUNCIL_MOTION!({
       type: "VOTE_COUNCIL_MOTION",
       motionId: "m-1",
-      vote: "yes",
+      vote: "for",
     });
     expect(result).toMatchObject({ status: "rejected", reason: "no world loaded" });
   });
