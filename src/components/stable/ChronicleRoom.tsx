@@ -2,7 +2,7 @@
 // and inherited training philosophy. Sections live in
 // ./ChronicleRoomSections.tsx.
 
-import { DynastyService } from "@/presenters/engineAccess";
+import { generateDynastyReport } from "@/presenters/engineAccess";
 import type { WorldState } from "@/presenters/uiDigest";
 import type { Id } from "@/engine/types/common";
 import {
@@ -18,7 +18,7 @@ interface ChronicleRoomProps {
 }
 
 export function ChronicleRoom({ world, heyaId }: ChronicleRoomProps) {
-  const report = DynastyService.generateDynastyReport(world, heyaId);
+  const report = generateDynastyReport(world, heyaId);
   const heya = world.heyas.get(heyaId);
 
   if (!report || !heya) {

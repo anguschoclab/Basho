@@ -10,6 +10,7 @@
 import { describe, it, expect } from "vitest";
 import { CrisisService } from "@/engine/narrative/CrisisService";
 import { DynastyService } from "@/engine/legacy/DynastyService";
+import { getLegacyTierTrainingBonus } from "@/engine/legacy/legacyTiers";
 import { GlobalCupService } from "@/engine/economy/GlobalCupService";
 import { YokozunaService } from "@/engine/governance/services/YokozunaService";
 import { toIdMap } from "@/engine/utils/index";
@@ -135,7 +136,7 @@ describe("DynastyService — golden master", () => {
     expect(
       ["none", "bronze", "silver", "gold", "platinum", "mythic", undefined].map((t) => [
         t,
-        DynastyService.getLegacyTierTrainingBonus(t),
+        getLegacyTierTrainingBonus(t),
       ])
     ).toMatchSnapshot();
   });

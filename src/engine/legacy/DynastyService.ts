@@ -29,6 +29,7 @@ import { createImpactBuilder, worldWithQueuedFields } from "@/engine/core/Impact
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { StateImpact } from "@/engine/core/StateImpact";
 import { TrainingPhilosophyService } from "@/engine/legacy/TrainingPhilosophyService";
+import { deriveLegacyTier } from "@/engine/legacy/legacyTiers";
 import { getHeya, getRikishi, getHeyaRoster } from "@/engine/core/queries";
 import { adjustBrandForOyakata } from "@/engine/keshoMawashi/HeyaBrandGenerator";
 import type { Id } from "@/engine/types/common";
@@ -889,51 +890,6 @@ function closeIfHeirlessAndDying(world: WorldState, heya: Heya, builder: ImpactB
   return true;
 }
 
-function deriveLegacyTier(
-  heya: ReturnType<WorldState["heyas"]["get"]> & object,
-  successionCount: number
-): "emerging" | "established" | "dynasty" | "legend" {
-  const yusho = heya.historicalYusho ?? 0;
-  if (successionCount >= 5 && yusho >= 20) return "legend";
-  if (successionCount >= 3 && yusho >= 10) return "dynasty";
-  if (successionCount >= 1 && yusho >= 3) return "established";
-  return "emerging";
-}
-
-/**
- * Returns the training multiplier bonus granted by a stable's legacy tier.
- * Dynasty tier gives +5% as per the design decision.
- */
-function getLegacyTierTrainingBonus(tier: string | undefined): number {
-  switch (tier) {
-    case "legend":
-      return 1.1; // +10%
-    case "dynasty":
-      return 1.05; // +5%
-    case "established":
-      return 1.02;
-    default:
-      return 1.0;
-  }
-}
-
-function generateDynastyReport(world: WorldState, heyaId: string) {
-  const heya = getHeya(world, heyaId);
-  if (!heya?.dynasty) return null;
-
-  // Bankrupt stables get a "Scholarship Quota" of at least 1 (A6.2)
-  if (heya.funds < 0) return null;
-
-  return {
-    eras: heya.dynasty,
-    currentEra: heya.dynasty.length + 1,
-    totalYusho: heya.historicalYusho ?? 0,
-    legacyTier: heya.legacyTier ?? "emerging",
-    trainingPhilosophy: heya.trainingPhilosophy ?? TrainingPhilosophyService.getDefault(),
-    trainingBonus: getLegacyTierTrainingBonus(heya.legacyTier),
-  };
-}
-
 /**
  * Namespace preserving the public DynastyService.* surface.
  */
@@ -942,7 +898,4 @@ export const DynastyService = {
   findEligibleSuccessors,
   triggerSuccession,
   triggerSuccessionWithGeneric,
-  deriveLegacyTier,
-  getLegacyTierTrainingBonus,
-  generateDynastyReport,
 };

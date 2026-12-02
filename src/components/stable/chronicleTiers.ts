@@ -5,9 +5,9 @@
  */
 
 import { Scroll, Trophy, Award, Star } from "lucide-react";
-import type { DynastyService } from "@/presenters/engineAccess";
+import type { generateDynastyReport } from "@/presenters/engineAccess";
 
-export type DynastyReport = NonNullable<ReturnType<typeof DynastyService.generateDynastyReport>>;
+export type DynastyReport = NonNullable<ReturnType<typeof generateDynastyReport>>;
 
 export const LEGACY_TIERS = {
   emerging: { label: "Emerging Stable", icon: Scroll },
