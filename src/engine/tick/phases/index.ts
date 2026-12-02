@@ -5,6 +5,7 @@ export * from "@/engine/tick/phases/phase01_daily_drama";
 export * from "@/engine/tick/phases/phase01_daily_welfare";
 export * from "@/engine/tick/phases/phase01_daily_sponsors";
 export * from "@/engine/tick/phases/phase01_daily_micro";
+export * from "@/engine/tick/phases/phase01_culture_date";
 export * from "@/engine/tick/phases/phase01_basho_npc_tactics";
 export * from "@/engine/tick/phases/phase01_basho_bouts";
 export * from "@/engine/tick/phases/phase01_monthly_market";

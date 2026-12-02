@@ -21,12 +21,14 @@ import {
   MAX_DAYS_ADVANCE,
   POST_BASHO_DAYS,
 } from "@/constants/engine/npcStrategy";
-import { daysInMonth } from "@/engine/calendar/calendar";
+import { addDaysCivil, civilDaysInMonth } from "@/engine/calendar/civilDate";
+import { getWorldCivilDate } from "@/engine/calendar/worldCivilDate";
+import { daysUntilNextCultureBreakpoint } from "@/engine/uranai/datePreparation";
 import {
   MAX_MONTH,
   INTERIM_WARNING_THRESHOLD,
 } from "@/constants/engine/calendarExtended";
-import { DEFAULT_START_YEAR, INTERIM_DAYS, BASHO_FINAL_DAY } from "@/constants/engine/calendar";
+import { INTERIM_DAYS, BASHO_FINAL_DAY } from "@/constants/engine/calendar";
 import { warn } from "@/engine/utils/Logger";
 import { shouldBlockTick, shouldHaltAdvance } from "@/engine/npc/decision/shouldHaltAdvance";
 import { clearQueryCaches } from "@/engine/core/queries";
@@ -134,6 +136,7 @@ export function advanceOneDay(world: WorldState, opts?: AdvanceOptions): WorldSt
 
   // 1. Run Preflight to advance calendar and determine boundaries
   let nextWorld = runPipeline(world, [phases.phase00_preflight]);
+  nextWorld = runPipeline(nextWorld, [phases.phase01_culture_date]);
 
   // Halt pipeline if a blocking crisis or required decision was set during preflight.
   // Skip in autonomous runs (AutoSim, holiday) — there is no interactive player to
@@ -394,7 +397,8 @@ export function advanceDaysFast(
         daysToWeekly,
         daysToMonthBoundary,
         daysToYearBoundary,
-        daysToPhaseTransition
+        daysToPhaseTransition,
+        Math.max(1, daysUntilNextCultureBreakpoint(currentWorld, getWorldCivilDate(currentWorld)))
       )
     );
 
@@ -447,45 +451,11 @@ export function advanceDaysFast(
  */
 function batchAdvanceCalendar(world: WorldState, days: number): WorldState {
   if (days <= 0) return world;
-
   const dayIndexGlobal = (world.dayIndexGlobal ?? 0) + days;
-  let _interimDaysRemaining = world._interimDaysRemaining;
-  let _postBashoDays = world._postBashoDays;
-
-  // Decrement counters by N days (matching phase00_preflight logic)
-  if (_interimDaysRemaining != null) {
-    _interimDaysRemaining = _interimDaysRemaining - days;
-  }
-  if (_postBashoDays != null) {
-    _postBashoDays = _postBashoDays - days;
-  }
-
-  // Advance calendar by N days (replicating advanceCalendarDay logic)
-  let currentDay = world.calendar?.currentDay ?? 1;
-  let month = world.calendar?.month ?? 1;
-  let year = world.year ?? DEFAULT_START_YEAR;
+  const _interimDaysRemaining = world._interimDaysRemaining != null ? world._interimDaysRemaining - days : undefined;
+  const _postBashoDays = world._postBashoDays != null ? world._postBashoDays - days : undefined;
+  const civil = addDaysCivil(getWorldCivilDate(world), days);
   const currentWeek = world.calendar?.currentWeek ?? 1;
-
-  // NOTE: currentWeek intentionally untouched — the batch path is capped
-  // before the weekly gate (safeBatch ≤ daysToWeekly − 1), so no week
-  // boundary is ever crossed here. Week increments happen in
-  // phase00_preflight's advanceCalendarDay on gate days.
-  for (let i = 0; i < days; i++) {
-    currentDay += 1;
-    // Leap-aware — `year` is the projection year, already rolled forward
-    // past any December crossing inside this loop.
-    const maxDay = daysInMonth(month, year);
-    if (currentDay > maxDay) {
-      currentDay = 1;
-      month += 1;
-      if (month > MAX_MONTH) {
-        month = 1;
-        year += 1;
-      }
-    }
-  }
-
-  // Update _daysSinceLastWeeklyTick (will be < 7 since we stop before weekly gate)
   const daysSinceTick = (world._daysSinceLastWeeklyTick ?? 0) + days;
 
   return {
@@ -494,13 +464,8 @@ function batchAdvanceCalendar(world: WorldState, days: number): WorldState {
     _interimDaysRemaining,
     _postBashoDays,
     _daysSinceLastWeeklyTick: daysSinceTick,
-    year,
-    calendar: {
-      ...world.calendar,
-      currentDay,
-      month,
-      currentWeek,
-    },
+    // Institutional world.year intentionally does not roll here; yearly phases own it.
+    calendar: { ...world.calendar, year: civil.year, currentDay: civil.day, month: civil.month, currentWeek },
     week: currentWeek,
   };
 }
@@ -509,32 +474,20 @@ function batchAdvanceCalendar(world: WorldState, days: number): WorldState {
  * Compute days until the next month boundary (inclusive — returns 1 if today is the boundary).
  */
 function daysUntilMonthBoundary(world: WorldState): number {
-  const currentDay = world.calendar?.currentDay ?? 1;
-  const month = world.calendar?.month ?? 1;
-  const maxDay = daysInMonth(month, world.year ?? DEFAULT_START_YEAR);
-  return maxDay - currentDay + 1;
+  const civil = getWorldCivilDate(world);
+  return civilDaysInMonth(civil.month, civil.year) - civil.day + 1;
 }
 
 /**
  * Compute days until the next year boundary (inclusive).
  */
 function daysUntilYearBoundary(world: WorldState): number {
-  const currentDay = world.calendar?.currentDay ?? 1;
-  const month = world.calendar?.month ?? 1;
-  let days = 0;
-  let m = month;
-  let d = currentDay;
-  const yearForBoundary = world.year ?? DEFAULT_START_YEAR;
-  while (true) {
-    // Every month in this sum belongs to the current year — the loop
-    // returns at December before any year crossing.
-    const maxDay = daysInMonth(m, yearForBoundary);
-    const remaining = maxDay - d + 1;
-    days += remaining;
-    if (m === MAX_MONTH) return days;
-    m++;
-    d = 1;
+  const civil = getWorldCivilDate(world);
+  let days = civilDaysInMonth(civil.month, civil.year) - civil.day + 1;
+  for (let month = civil.month + 1; month <= MAX_MONTH; month++) {
+    days += civilDaysInMonth(month, civil.year);
   }
+  return days;
 }
 
 /**

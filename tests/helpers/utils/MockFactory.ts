@@ -49,7 +49,7 @@ export const MockFactory = {
       history: [],
       ftue: { isActive: false, bashoCompleted: 0, suppressedEvents: [] },
       records: createDefaultRecords(),
-      calendar: { currentWeek: 1 },
+      calendar: { year: DEFAULT_START_YEAR, month: 1, currentDay: 1, currentWeek: 1 },
       historicalRikishi: new Map(),
       meta: { tone: "classic", drift: {}, history: [] },
       globalKimariteStats: {},

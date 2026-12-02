@@ -38,6 +38,7 @@ export interface CulturalScheduledAction {
   eventKind: CulturalEventKind;
   date: CivilDate;
   actionKey: string;
+  costYen?: number;
   status: "scheduled" | "completed" | "cancelled" | "failed";
 }
 
@@ -60,11 +61,13 @@ export interface CulturalKnowledge {
 
 export interface HeyaCultureState {
   ritualPolicy?: RitualPolicy;
-  payments?: CulturalPayment[];
+  payments?: Record<string, CulturalPayment>;
   knowledge?: Record<Id, CulturalKnowledge>;
-  scheduledActions?: CulturalScheduledAction[];
+  scheduledActions?: Record<string, CulturalScheduledAction>;
   activeEffects?: Record<Id, CulturalActiveEffect>;
   receipts?: Record<string, CulturalActionReceipt>;
+  /** Semantic cooldown key → first date the action family is available again. */
+  cooldowns?: Record<string, CivilDate>;
 }
 
 export interface CulturalWorldState {

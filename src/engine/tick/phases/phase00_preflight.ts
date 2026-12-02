@@ -15,12 +15,11 @@ import { ensureRollingTorikumi } from "@/engine/calendar/schedule";
 import { pendingTsukedashiDebutants } from "@/engine/basho/maezumoPrelims";
 import { resetBashoMediaTracking } from "@/engine/media/MediaService";
 import { publishBanzukeUpdate } from "@/engine/banzuke/BanzukePublisher";
-import { daysInMonth, getInterimWeeks, getNextBasho } from "@/engine/calendar/calendar";
+import { getInterimWeeks, getNextBasho } from "@/engine/calendar/calendar";
+import { addDaysCivil } from "@/engine/calendar/civilDate";
+import { getWorldCivilDate } from "@/engine/calendar/worldCivilDate";
 import { emptyDeltas, defaultActiveModifiers } from "@/engine/tick/pipelineRunner";
-import {
-  MAX_MONTH,
-  INTERIM_WARNING_THRESHOLD,
-} from "@/constants/engine/calendarExtended";
+import { INTERIM_WARNING_THRESHOLD } from "@/constants/engine/calendarExtended";
 import { WEEKLY_TICK_THRESHOLD } from "@/constants/engine/npcStrategy";
 import {
   evaluatePendingDecisions,
@@ -92,48 +91,29 @@ export function phase00_preflight(world: WorldState): StateImpact {
 }
 
 function advanceCalendarDay(world: WorldState): {
-  calendar: { currentWeek: number; month: number; currentDay: number };
+  calendar: { year?: number; currentWeek: number; month: number; currentDay: number };
   monthBoundary: boolean;
   yearBoundary: boolean;
 } {
+  const previous = getWorldCivilDate(world);
+  const next = addDaysCivil(previous, 1);
   const cal = {
     currentWeek: world.calendar?.currentWeek ?? 1,
-    month: world.calendar?.month ?? 1,
-    currentDay: world.calendar?.currentDay ?? 1,
+    year: next.year,
+    month: next.month,
+    currentDay: next.day,
   };
 
-  let monthBoundary = false;
-  let yearBoundary = false;
-
-  // The weekly gate fires when the tick counter reaches WEEKLY_TICK_THRESHOLD;
-  // the counter resets after the pipeline (tickDaily), so preflight still sees
-  // the previous day's value. A new week starts on the gate day — and ONLY on
-  // the exact crossing: a blocked gate holds the counter at the threshold
-  // (tickDaily keeps it there so the first unblocked tick still runs the
-  // weekly pipeline), so >= would re-roll the week every blocked day and
-  // mint a fresh -w{week} crisis id per tick (runaway re-fire).
+  // The weekly gate fires only on the exact threshold crossing; blocked gate
+  // days hold the counter there without re-rolling the week.
   const daysSinceTick = (world._daysSinceLastWeeklyTick ?? 0) + 1;
-  if (daysSinceTick === WEEKLY_TICK_THRESHOLD) {
-    cal.currentWeek += 1;
-  }
+  if (daysSinceTick === WEEKLY_TICK_THRESHOLD) cal.currentWeek += 1;
 
-  cal.currentDay = cal.currentDay + 1;
-  // Leap-aware: February gains its 29th day in leap years (world.year is
-  // correct here — the year increments at the yearly boundary, after the
-  // December rollover, and February never straddles a year edge).
-  const maxDay = daysInMonth(cal.month, world.year);
-
-  if (cal.currentDay > maxDay) {
-    cal.currentDay = 1;
-    cal.month += 1;
-    monthBoundary = true;
-    if (cal.month > MAX_MONTH) {
-      cal.month = 1;
-      yearBoundary = true;
-    }
-  }
-
-  return { calendar: cal, monthBoundary, yearBoundary };
+  return {
+    calendar: cal,
+    monthBoundary: next.month !== previous.month || next.year !== previous.year,
+    yearBoundary: next.year !== previous.year,
+  };
 }
 
 function checkPhaseTransition(

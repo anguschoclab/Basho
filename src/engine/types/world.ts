@@ -419,6 +419,8 @@ export interface WorldState {
   boutTactics?: Record<string, string>;
 
   calendar?: {
+    /** Proleptic Gregorian civil year. Distinct from institutional reporting `world.year` during refactor. */
+    year?: number;
     currentWeek: number;
     month?: number;
     currentDay?: number;

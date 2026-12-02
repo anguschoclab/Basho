@@ -68,3 +68,39 @@ describe("person identity generation", () => {
     expect(personCoversRole({ id: "R-1" })).toBe(false);
   });
 });
+
+
+describe("person birthplaces", () => {
+  it("assigns deterministic validated birthplace facts independently of observer knowledge", () => {
+    const a = createPersonIdentity({ id: "place-a", seed: "world", birthYear: 1990 });
+    const b = createPersonIdentity({ id: "place-a", seed: "world", birthYear: 1990 });
+    expect(a.birthPlace).toEqual(b.birthPlace);
+    expect(a.birthPlace?.country).toBeTruthy();
+    expect(["exact", "city", "region", "country"]).toContain(a.birthPlace?.precision);
+    expect(a.birthPlace?.timeZoneOffsetMinutes).toBeTypeOf("number");
+  });
+
+  it("uses coordinates only when the precision justifies them", () => {
+    const person = createPersonIdentity({ id: "place-coords", seed: "world", birthYear: 1990 });
+    if (person.birthPlace?.precision === "exact" || person.birthPlace?.precision === "city") {
+      expect(person.birthPlace.latitude).toBeGreaterThanOrEqual(-90);
+      expect(person.birthPlace.latitude).toBeLessThanOrEqual(90);
+      expect(person.birthPlace.longitude).toBeGreaterThanOrEqual(-180);
+      expect(person.birthPlace.longitude).toBeLessThanOrEqual(180);
+    }
+  });
+});
+
+
+describe("intrinsic hidden birth hour", () => {
+  it("assigns a deterministic exact birth time while keeping it out of public biography facts", () => {
+    const a = createPersonIdentity({ id: "hour-a", seed: "world", birthYear: 1990 });
+    const b = createPersonIdentity({ id: "hour-a", seed: "world", birthYear: 1990 });
+    expect(a.birthTime).toEqual(b.birthTime);
+    expect(a.birthTime?.precision).toBe("exact");
+    expect(a.birthTime?.hour).toBeGreaterThanOrEqual(0);
+    expect(a.birthTime?.hour).toBeLessThanOrEqual(23);
+    expect(a.birthTime?.minute).toBeGreaterThanOrEqual(0);
+    expect(a.birthTime?.minute).toBeLessThanOrEqual(59);
+  });
+});

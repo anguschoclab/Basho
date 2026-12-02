@@ -24,7 +24,7 @@ function makeSponsor(id: string): Sponsor {
     createdAtTick: 0,
     lastSeenTick: 0,
     relationships: [
-      { relId: `rel-${id}`, sponsorId: id, targetType: "heya", targetId: "heya-1", role: "koenkai", strength: 2, startedAtTick: 0 },
+      { relId: `rel-${id}`, sponsorId: id, targetType: "heya", targetId: "heya-1", role: "koenkai_member", strength: 2, startedAtTick: 0 },
     ],
   };
 }
@@ -38,7 +38,7 @@ describe("sponsor churn — free agency not death", () => {
       sponsorPool: {
         sponsors: new Map([["sp-1", sponsor]]),
         koenkais: new Map([
-          ["k-1", { koenkaiId: "k-1", heyaId: "heya-1", strengthBand: "weak", members: [{ relId: "rel-sp-1", sponsorId: "sp-1", targetType: "heya", targetId: "heya-1", role: "koenkai", strength: 2, startedAtTick: 0 }], createdAtTick: 0, lastChangedTick: 0 } as Koenkai],
+          ["k-1", { koenkaiId: "k-1", heyaId: "heya-1", strengthBand: "weak", members: [{ relId: "rel-sp-1", sponsorId: "sp-1", targetType: "heya", targetId: "heya-1", role: "koenkai_member", strength: 2, startedAtTick: 0 }], createdAtTick: 0, lastChangedTick: 0 } as Koenkai],
         ]),
       } as never,
     }) as never;

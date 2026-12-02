@@ -73,7 +73,8 @@ export type EngineEventType =
   | "CHAIN_STAGE_RESOLVED" // An event-chain stage was resolved
   | "DEGEIKO_SCHEDULED" // Inter-heya keiko visit accepted and scheduled
   | "DEGEIKO_DECLINED" // Inter-heya keiko request declined
-  | "DEGEIKO_COMPLETED"; // Degeiko session applied (gains + partner links)
+  | "DEGEIKO_COMPLETED" // Degeiko session applied (gains + partner links)
+  | "CULTURAL_ACTION"; // Uranai consultation, ritual, observance, or scheduled cultural action
 
 /**
  * Type representing event phase.
@@ -106,7 +107,8 @@ export type EventCategory =
   | "ai_plan_change" // AI strategic plan change events
   | "ai_rival_posture" // AI rival posture / intelligence events
   | "banzuke_committee" // Banzuke committee deliberation events
-  | "misc"; // Miscellaneous events
+  | "misc" // Miscellaneous events
+  | "culture"; // Uranai, ritual, birthday, and observance events
 
 /**
  * Type representing event importance.

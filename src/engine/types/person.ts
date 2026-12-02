@@ -27,6 +27,18 @@ export interface PersonCulturalProfile {
   socialConformity: number;
 }
 
+
+export interface PersonBirthPlace {
+  country: string;
+  region?: string;
+  city?: string;
+  latitude?: number;
+  longitude?: number;
+  /** Standard-time UTC offset for chart conversion; not a claim about DST observance at birth. */
+  timeZoneOffsetMinutes: number;
+  precision: "exact" | "city" | "region" | "country";
+}
+
 export interface PersonBirthTime {
   hour: number;
   minute: number;
@@ -38,6 +50,8 @@ export interface PersonIdentity {
   birthDate: CivilDate;
   /** Unknown by default; when absent, Four Pillars readings are partial. */
   birthTime?: PersonBirthTime;
+  birthPlace: PersonBirthPlace;
+  /** Coarse observer-facing precision retained separately from the intrinsic place fact. */
   birthPlacePrecision: "unknown" | "region" | "exact";
   bloodType: BloodType;
   culturalProfile: PersonCulturalProfile;

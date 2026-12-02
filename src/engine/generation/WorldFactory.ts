@@ -129,6 +129,7 @@ export function generateInitialWorld(seed: string): WorldState {
     almanacSnapshots: [],
     factions: createInitialFactions(worldRng),
     calendar: {
+      year: DEFAULT_START_YEAR,
       month: DEFAULT_START_MONTH,
       currentWeek: DEFAULT_START_WEEK,
       currentDay: DEFAULT_START_DAY,
