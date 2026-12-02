@@ -60,7 +60,11 @@ describe("engine.worker — recruitment failure signaling", () => {
   };
 
   it("SCOUT_CANDIDATE posts ERROR when the service declines", async () => {
-    await triggerMessage({ type: "LOAD_WORLD", world: MockFactory.createWorld({}) });
+    await triggerMessage({
+      type: "LOAD_WORLD",
+      clientRevision: 0,
+      world: MockFactory.createWorld({}),
+    });
     vi.clearAllMocks();
 
     (talentpool.scoutCandidate as Mock).mockReturnValue({
@@ -80,7 +84,11 @@ describe("engine.worker — recruitment failure signaling", () => {
   });
 
   it("SCOUT_POOL posts ERROR when the service reports failure", async () => {
-    await triggerMessage({ type: "LOAD_WORLD", world: MockFactory.createWorld({}) });
+    await triggerMessage({
+      type: "LOAD_WORLD",
+      clientRevision: 0,
+      world: MockFactory.createWorld({}),
+    });
     vi.clearAllMocks();
 
     (talentpool.scoutPool as Mock).mockReturnValue({

@@ -2,7 +2,7 @@
 
 > Status: GENERATED
 > Generated: 2026-12-02
-> Commit: 5a6b5fe5a
+> Commit: 995a2cdcf
 > Methodology: Append-only decision log seeded from the validated refactoring plan. New decisions must include evidence and reversibility/migration notes.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: none

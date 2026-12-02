@@ -229,7 +229,7 @@ const RIVAL_COMMANDS: Array<{ label: string; command: EngineCommand }> = [
 describe("V21-04 — worker ownership gates on economy/governance/heya commands", () => {
   beforeEach(async () => {
     vi.clearAllMocks();
-    await triggerMessage({ type: "LOAD_WORLD", world: gateWorld() });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world: gateWorld() });
     vi.clearAllMocks();
   });
 
@@ -238,9 +238,7 @@ describe("V21-04 — worker ownership gates on economy/governance/heya commands"
     async ({ command }) => {
       await triggerMessage(command);
 
-      const posted = mockPostMessage.mock.calls.map(
-        (c) => (c[0] as { type?: string })?.type
-      );
+      const posted = mockPostMessage.mock.calls.map((c) => (c[0] as { type?: string })?.type);
       expect(
         posted,
         `${command.type} aimed at a rival must be refused silently — no sync posted`
@@ -254,9 +252,7 @@ describe("V21-04 — worker ownership gates on economy/governance/heya commands"
       const playerCommand = retargetToPlayer(command);
       await triggerMessage(playerCommand);
 
-      const posted = mockPostMessage.mock.calls.map(
-        (c) => (c[0] as { type?: string })?.type
-      );
+      const posted = mockPostMessage.mock.calls.map((c) => (c[0] as { type?: string })?.type);
       // The handler may no-op inside the engine fn on thin fixtures, but an
       // ungated command always reaches syncAndDigest → something posts.
       expect(

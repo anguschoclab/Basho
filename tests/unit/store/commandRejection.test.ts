@@ -33,7 +33,7 @@ describe("sendCommand rejection feedback", () => {
 
     const accepted = useGameStore
       .getState()
-      .sendCommand({ type: "LOAD_WORLD", world: MockFactory.createWorld({}) });
+      .sendCommand({ type: "LOAD_WORLD", clientRevision: 0, world: MockFactory.createWorld({}) });
 
     expect(accepted).toBe(false);
     expect(mockPostMessage).not.toHaveBeenCalled();
@@ -53,7 +53,7 @@ describe("sendCommand rejection feedback", () => {
 
     const accepted = useGameStore
       .getState()
-      .sendCommand({ type: "LOAD_WORLD", world: MockFactory.createWorld({}) });
+      .sendCommand({ type: "LOAD_WORLD", clientRevision: 0, world: MockFactory.createWorld({}) });
 
     expect(accepted).toBe(true);
     expect(mockPostMessage).toHaveBeenCalled();

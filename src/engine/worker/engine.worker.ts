@@ -9,6 +9,7 @@
  */
 
 import type { EngineCommand } from "@/engine/worker/types";
+import { WORKER_PROTOCOL_VERSION } from "@/engine/worker/types";
 import { warn } from "@/engine/utils/Logger";
 import { createWorkerRuntime } from "@/engine/worker/runtime";
 import type { CommandHandlerMap } from "@/engine/worker/commands/types";
@@ -77,4 +78,8 @@ self.onmessage = async (event: MessageEvent<EngineCommand>) => {
 };
 
 // Signal that worker is ready
-self.postMessage({ type: "READY", worldExists: !!rt.world });
+self.postMessage({
+  type: "READY",
+  worldExists: !!rt.world,
+  protocolVersion: WORKER_PROTOCOL_VERSION,
+});

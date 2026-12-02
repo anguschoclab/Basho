@@ -105,7 +105,7 @@ describe("engine.worker — BUILD_INFRASTRUCTURE", () => {
 
   it("should deduct funds and add to constructionQueue on valid build", async () => {
     const world = createWorldWithHeya();
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     await triggerMessage({
@@ -128,7 +128,7 @@ describe("engine.worker — BUILD_INFRASTRUCTURE", () => {
 
   it("should emit WORLD_UPDATED after successful construction start", async () => {
     const world = createWorldWithHeya();
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     await triggerMessage({
@@ -144,7 +144,7 @@ describe("engine.worker — BUILD_INFRASTRUCTURE", () => {
 
   it("should leave funds unchanged when insufficient funds", async () => {
     const world = createWorldWithHeya(1_000_000); // Not enough for any facility
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     await triggerMessage({
@@ -166,7 +166,7 @@ describe("engine.worker — BUILD_INFRASTRUCTURE", () => {
     const world = createWorldWithHeya(BASE_FUNDS, {
       weights_room: { level: 0, status: "under_construction" },
     });
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     await triggerMessage({
@@ -188,7 +188,7 @@ describe("engine.worker — BUILD_INFRASTRUCTURE", () => {
     const world = createWorldWithHeya(BASE_FUNDS, {
       weights_room: { level: 2, status: "active" },
     });
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     await triggerMessage({
@@ -210,7 +210,7 @@ describe("engine.worker — BUILD_INFRASTRUCTURE", () => {
 
   it("should return empty impact for non-existent heya", async () => {
     const world = createWorldWithHeya();
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     await triggerMessage({

@@ -364,7 +364,15 @@ describe("V21-04 worker ownership guards — governance commands", () => {
       twoHeyaWorld([], {
         heyas: new Map([
           [PLAYER, MockFactory.createHeya(PLAYER, { funds: HEYA_FUNDS, ichimon: "Dewanoumi" })],
-          [NPC, MockFactory.createHeya(NPC, { funds: HEYA_FUNDS, ichimon: "Dewanoumi", politicalCapital: 60, reputation: 70 })],
+          [
+            NPC,
+            MockFactory.createHeya(NPC, {
+              funds: HEYA_FUNDS,
+              ichimon: "Dewanoumi",
+              politicalCapital: 60,
+              reputation: 70,
+            }),
+          ],
         ]),
       })
     );

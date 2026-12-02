@@ -101,7 +101,7 @@ describe("engine.worker — ADD_SPARRING_PAIR / REMOVE_SPARRING_PAIR", () => {
 
   it("ADD_SPARRING_PAIR adds pair to world.sparringPairs using currentWorld.week", async () => {
     const world = makeWorldWithRikishi();
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     await triggerMessage({
@@ -126,7 +126,7 @@ describe("engine.worker — ADD_SPARRING_PAIR / REMOVE_SPARRING_PAIR", () => {
 
   it("ADD_SPARRING_PAIR emits WORLD_UPDATED", async () => {
     const world = makeWorldWithRikishi();
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     await triggerMessage({
@@ -143,7 +143,7 @@ describe("engine.worker — ADD_SPARRING_PAIR / REMOVE_SPARRING_PAIR", () => {
 
   it("ADD_SPARRING_PAIR with non-existent rikishi is a no-op", async () => {
     const world = makeWorldWithRikishi();
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     await triggerMessage({
@@ -165,7 +165,7 @@ describe("engine.worker — ADD_SPARRING_PAIR / REMOVE_SPARRING_PAIR", () => {
     // First assign a pair
     const assignImpact = assignSparringPair(world, "h1", "r1", "r2", 5);
     const assignedWorld = resolveImpacts(world, [assignImpact]);
-    await triggerMessage({ type: "LOAD_WORLD", world: assignedWorld });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world: assignedWorld });
     vi.clearAllMocks();
 
     await triggerMessage({
@@ -186,7 +186,7 @@ describe("engine.worker — ADD_SPARRING_PAIR / REMOVE_SPARRING_PAIR", () => {
     const world = makeWorldWithRikishi();
     const assignImpact = assignSparringPair(world, "h1", "r1", "r2", 5);
     const assignedWorld = resolveImpacts(world, [assignImpact]);
-    await triggerMessage({ type: "LOAD_WORLD", world: assignedWorld });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world: assignedWorld });
     vi.clearAllMocks();
 
     await triggerMessage({
@@ -203,7 +203,7 @@ describe("engine.worker — ADD_SPARRING_PAIR / REMOVE_SPARRING_PAIR", () => {
 
   it("REMOVE_SPARRING_PAIR on non-existent pair is a no-op", async () => {
     const world = makeWorldWithRikishi();
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     await triggerMessage({

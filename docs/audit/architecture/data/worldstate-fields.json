@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-02",
-  "commit": "5a6b5fe5a",
+  "commit": "995a2cdcf",
   "fields": [
     {
       "name": "_autonomousPolicy",
@@ -559,7 +559,7 @@
       "name": "calendar",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 122,
+      "referenceCount": 123,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",
@@ -615,6 +615,7 @@
         "src/engine/economy/staffPosts.ts",
         "src/engine/events/events.ts",
         "src/engine/generation/HeyaFactory.ts",
+        "src/engine/generation/PersonaAssignment.ts",
         "src/engine/generation/RosterFactory.ts",
         "src/engine/generation/TalentPoolStateService.ts",
         "src/engine/generation/WorldFactory.ts",
@@ -672,8 +673,7 @@
         "src/engine/worker/commands/meta.ts",
         "src/engine/worker/digestProjections.ts",
         "src/engine/worker/types.ts",
-        "src/pages/SchedulePage.tsx",
-        "src/pages/WeeklyDigestPage.tsx"
+        "src/pages/SchedulePage.tsx"
       ],
       "presenterRefs": [
         "src/presenters/engineAccess.ts",
@@ -3155,7 +3155,7 @@
       "name": "oyakata",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 199,
+      "referenceCount": 200,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",
@@ -3216,6 +3216,7 @@
         "src/constants/engine/generation.ts",
         "src/constants/engine/governance.ts",
         "src/constants/engine/recruitment.ts",
+        "src/constants/engine/succession.ts",
         "src/constants/ui/career.ts",
         "src/constants/ui/navigation.ts",
         "src/engine/almanac/types.ts",
@@ -3267,8 +3268,7 @@
         "src/engine/narrative/postBashoPress/champion.ts",
         "src/engine/npc/ArchetypeAdaptation.ts",
         "src/engine/npc/ForeignSlotPolicy.ts",
-        "src/engine/npc/MemoryStore.ts",
-        "src/engine/npc/OyakataIntervention.ts"
+        "src/engine/npc/MemoryStore.ts"
       ],
       "presenterRefs": [
         "src/presenters/entityLinks.ts",
@@ -5297,7 +5297,7 @@
       "name": "year",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 342,
+      "referenceCount": 343,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",

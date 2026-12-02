@@ -87,7 +87,7 @@ describe("engine.worker — ADVANCE_TUTORIAL_STEP / SET_TUTORIAL_FLAG / COMPLETE
 
   it("ADVANCE_TUTORIAL_STEP updates currentStep on existing tutorialState", async () => {
     const world = makeWorldWithTutorial();
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     await triggerMessage({ type: "ADVANCE_TUTORIAL_STEP", step: "FIRST_BASHO_STARTED" });
@@ -100,7 +100,7 @@ describe("engine.worker — ADVANCE_TUTORIAL_STEP / SET_TUTORIAL_FLAG / COMPLETE
 
   it("ADVANCE_TUTORIAL_STEP creates default tutorialState if missing", async () => {
     const world = makeMockWorld({} as any);
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     await triggerMessage({ type: "ADVANCE_TUTORIAL_STEP", step: "TOUR_BANZUKE" });
@@ -112,7 +112,7 @@ describe("engine.worker — ADVANCE_TUTORIAL_STEP / SET_TUTORIAL_FLAG / COMPLETE
 
   it("ADVANCE_TUTORIAL_STEP emits WORLD_UPDATED", async () => {
     const world = makeWorldWithTutorial();
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     await triggerMessage({ type: "ADVANCE_TUTORIAL_STEP", step: "TOUR_RIVALRIES" });
@@ -124,7 +124,7 @@ describe("engine.worker — ADVANCE_TUTORIAL_STEP / SET_TUTORIAL_FLAG / COMPLETE
 
   it("SET_TUTORIAL_FLAG sets flag to true on existing tutorialState", async () => {
     const world = makeWorldWithTutorial();
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     await triggerMessage({ type: "SET_TUTORIAL_FLAG", flag: "seenStaminaTooltip" });
@@ -136,7 +136,7 @@ describe("engine.worker — ADVANCE_TUTORIAL_STEP / SET_TUTORIAL_FLAG / COMPLETE
 
   it("SET_TUTORIAL_FLAG is a no-op when tutorialState is missing", async () => {
     const world = makeMockWorld({} as any);
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     await triggerMessage({ type: "SET_TUTORIAL_FLAG", flag: "seenGripTooltip" });
@@ -150,7 +150,7 @@ describe("engine.worker — ADVANCE_TUTORIAL_STEP / SET_TUTORIAL_FLAG / COMPLETE
 
   it("SET_TUTORIAL_FLAG emits WORLD_UPDATED", async () => {
     const world = makeWorldWithTutorial();
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     await triggerMessage({ type: "SET_TUTORIAL_FLAG", flag: "seenMomentumTooltip" });
@@ -162,7 +162,7 @@ describe("engine.worker — ADVANCE_TUTORIAL_STEP / SET_TUTORIAL_FLAG / COMPLETE
 
   it("COMPLETE_TUTORIAL sets completed=true and currentStep=DONE", async () => {
     const world = makeWorldWithTutorial();
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     await triggerMessage({ type: "COMPLETE_TUTORIAL" });
@@ -175,7 +175,7 @@ describe("engine.worker — ADVANCE_TUTORIAL_STEP / SET_TUTORIAL_FLAG / COMPLETE
 
   it("COMPLETE_TUTORIAL creates default tutorialState if missing", async () => {
     const world = makeMockWorld({} as any);
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     await triggerMessage({ type: "COMPLETE_TUTORIAL" });
@@ -194,7 +194,7 @@ describe("engine.worker — ADVANCE_TUTORIAL_STEP / SET_TUTORIAL_FLAG / COMPLETE
         seenStaminaTooltip: true,
       },
     });
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     await triggerMessage({ type: "COMPLETE_TUTORIAL" });

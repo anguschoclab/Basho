@@ -134,7 +134,9 @@ describe("gameStore - pendingTick lifecycle", () => {
     expect(useGameStore.getState().workerWorld).toEqual({ id: "test" });
 
     // And a dropped follow-up command stays dropped.
-    useGameStore.getState().sendCommand({ type: "LOAD_WORLD", world: {} as WorldState });
+    useGameStore
+      .getState()
+      .sendCommand({ type: "LOAD_WORLD", clientRevision: 0, world: {} as WorldState });
     expect(mockWorker.postMessage).not.toHaveBeenCalled();
   });
 

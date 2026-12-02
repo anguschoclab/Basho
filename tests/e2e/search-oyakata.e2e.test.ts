@@ -313,7 +313,9 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
     // sendCommand returns false when dropped (tick in progress) — surface
     // it at the graft rather than timing out downstream on a world the
     // worker never received.
-    const accepted = store?.getState?.().sendCommand?.({ type: "LOAD_WORLD", world: patched });
+    const accepted = store
+      ?.getState?.()
+      .sendCommand?.({ type: "LOAD_WORLD", clientRevision: 0, world: patched });
     return { cid, accepted };
   });
   expect(grafted, "a generated candidate exists to graft").toBeTruthy();
@@ -613,7 +615,9 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
       },
     };
     store?.getState?.().onWorldUpdated?.(patched);
-    const accepted = store?.getState?.().sendCommand?.({ type: "LOAD_WORLD", world: patched });
+    const accepted = store
+      ?.getState?.()
+      .sendCommand?.({ type: "LOAD_WORLD", clientRevision: 0, world: patched });
     return { cid, name: cand.name as string, accepted };
   }, fx.candidateId);
   expect(foreignGraft, "foreign graft candidate exists").toBeTruthy();
@@ -659,7 +663,9 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
         : { ...w.heyas, [w.playerHeyaId]: nextHeya };
     const patched = { ...w, heyas: nextHeyas };
     store?.getState?.().onWorldUpdated?.(patched);
-    return store?.getState?.().sendCommand?.({ type: "LOAD_WORLD", world: patched });
+    return store
+      ?.getState?.()
+      .sendCommand?.({ type: "LOAD_WORLD", clientRevision: 0, world: patched });
   });
   expect(unlocked).not.toBe(false);
   await page.waitForFunction(

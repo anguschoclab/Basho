@@ -88,7 +88,7 @@ describe("engine.worker — BOOKMARK_ENTITY / UNBOOKMARK_ENTITY / UPDATE_BOOKMAR
 
   it("BOOKMARK_ENTITY adds a new bookmark to playerKnowledge", async () => {
     const world = makeWorldWithBookmarks();
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     await triggerMessage({
@@ -107,7 +107,7 @@ describe("engine.worker — BOOKMARK_ENTITY / UNBOOKMARK_ENTITY / UPDATE_BOOKMAR
 
   it("BOOKMARK_ENTITY emits WORLD_UPDATED", async () => {
     const world = makeWorldWithBookmarks();
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     await triggerMessage({
@@ -123,7 +123,7 @@ describe("engine.worker — BOOKMARK_ENTITY / UNBOOKMARK_ENTITY / UPDATE_BOOKMAR
 
   it("BOOKMARK_ENTITY with note stores the note", async () => {
     const world = makeWorldWithBookmarks();
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     await triggerMessage({
@@ -143,7 +143,7 @@ describe("engine.worker — BOOKMARK_ENTITY / UNBOOKMARK_ENTITY / UPDATE_BOOKMAR
     const world = makeWorldWithBookmarks([
       { entityType: "rikishi", entityId: "r1", note: undefined, createdAt: 1000 },
     ]);
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     await triggerMessage({
@@ -163,7 +163,7 @@ describe("engine.worker — BOOKMARK_ENTITY / UNBOOKMARK_ENTITY / UPDATE_BOOKMAR
       { entityType: "rikishi", entityId: "r1", note: undefined, createdAt: 1000 },
       { entityType: "heya", entityId: "h1", note: undefined, createdAt: 1001 },
     ]);
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     await triggerMessage({
@@ -182,7 +182,7 @@ describe("engine.worker — BOOKMARK_ENTITY / UNBOOKMARK_ENTITY / UPDATE_BOOKMAR
 
   it("UNBOOKMARK_ENTITY on non-existent bookmark is a no-op (still emits)", async () => {
     const world = makeWorldWithBookmarks();
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     await triggerMessage({
@@ -203,7 +203,7 @@ describe("engine.worker — BOOKMARK_ENTITY / UNBOOKMARK_ENTITY / UPDATE_BOOKMAR
     const world = makeWorldWithBookmarks([
       { entityType: "rikishi", entityId: "r1", note: "old note", createdAt: 1000 },
     ]);
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     await triggerMessage({
@@ -222,7 +222,7 @@ describe("engine.worker — BOOKMARK_ENTITY / UNBOOKMARK_ENTITY / UPDATE_BOOKMAR
 
   it("UPDATE_BOOKMARK_NOTE on non-existent bookmark is a no-op", async () => {
     const world = makeWorldWithBookmarks();
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     await triggerMessage({

@@ -87,7 +87,7 @@ describe("engine.worker — FINISH_EXHIBITION", () => {
 
   it("FINISH_EXHIBITION sets flag, completed=true, and currentStep=DONE in one WORLD_UPDATED", async () => {
     const world = makeWorldWithTutorial();
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     await triggerMessage({
@@ -107,7 +107,7 @@ describe("engine.worker — FINISH_EXHIBITION", () => {
 
   it("FINISH_EXHIBITION emits exactly one WORLD_UPDATED (batched, not three)", async () => {
     const world = makeWorldWithTutorial();
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     await triggerMessage({
@@ -124,7 +124,7 @@ describe("engine.worker — FINISH_EXHIBITION", () => {
 
   it("FINISH_EXHIBITION creates default tutorialState if missing", async () => {
     const world = makeMockWorld({} as any);
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     await triggerMessage({
@@ -149,7 +149,7 @@ describe("engine.worker — FINISH_EXHIBITION", () => {
         seenGripTooltip: true,
       },
     });
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     await triggerMessage({
@@ -172,7 +172,7 @@ describe("engine.worker — FINISH_EXHIBITION", () => {
     // so the tour trigger condition (step === "FIRST_BASHO_STARTED" && isInterim)
     // is never satisfied.
     const world = makeWorldWithTutorial();
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     await triggerMessage({

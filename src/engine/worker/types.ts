@@ -1,6 +1,13 @@
 import type { WorldState } from "@/engine/types/world";
 import type { UIDigest } from "./digestProjections";
 
+/**
+ * Worker protocol version. Bump on ANY breaking command/event shape change.
+ * Zero-backcompat policy: legacy shapes are deleted, not migrated — a version
+ * mismatch must surface as an error rather than silently desynchronize.
+ */
+export const WORKER_PROTOCOL_VERSION = 2;
+
 /** UI -> Worker Commands */
 export type EngineCommand =
   | {
@@ -9,7 +16,7 @@ export type EngineCommand =
       playerHeyaId?: string;
       oyakataConfig?: import("@/engine/types/oyakata").OyakataCreationConfig;
     }
-  | { type: "LOAD_WORLD"; world: WorldState; clientRevision?: number }
+  | { type: "LOAD_WORLD"; world: WorldState; clientRevision: number }
   | { type: "TICK_DAY" }
   | { type: "TICK_MULTIPLE_DAYS"; days: number }
   | {
@@ -199,7 +206,7 @@ export type EngineCommand =
 
 /** Worker -> UI Events */
 export type WorkerEvent =
-  | { type: "READY"; worldExists: boolean }
+  | { type: "READY"; worldExists: boolean; protocolVersion: number }
   | {
       type: "TICK_COMPLETED";
       /** Absent when the tick completed against a null world — there is no

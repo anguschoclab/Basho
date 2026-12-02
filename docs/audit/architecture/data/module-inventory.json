@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-02",
-  "commit": "5a6b5fe5a",
+  "commit": "995a2cdcf",
   "files": [
     {
       "path": "src/app/App.tsx",
@@ -3590,9 +3590,9 @@
       "path": "src/constants/engine/succession.ts",
       "category": "OTHER",
       "domain": "engine",
-      "lines": 47,
+      "lines": 53,
       "importCount": 0,
-      "exportCount": 14
+      "exportCount": 15
     },
     {
       "path": "src/constants/engine/time.ts",
@@ -4366,7 +4366,7 @@
       "path": "src/engine/bout/narrative/pipeline.ts",
       "category": "ENGINE",
       "domain": "bout",
-      "lines": 136,
+      "lines": 145,
       "importCount": 10,
       "exportCount": 2
     },
@@ -4374,7 +4374,7 @@
       "path": "src/engine/bout/narrative/postbout.ts",
       "category": "ENGINE",
       "domain": "bout",
-      "lines": 2120,
+      "lines": 2122,
       "importCount": 20,
       "exportCount": 2
     },
@@ -4398,7 +4398,7 @@
       "path": "src/engine/bout/narrative/stakes.ts",
       "category": "ENGINE",
       "domain": "bout",
-      "lines": 1506,
+      "lines": 1511,
       "importCount": 19,
       "exportCount": 1
     },
@@ -4542,9 +4542,9 @@
       "path": "src/engine/calendar/calendar.ts",
       "category": "ENGINE",
       "domain": "calendar",
-      "lines": 277,
-      "importCount": 3,
-      "exportCount": 12
+      "lines": 298,
+      "importCount": 4,
+      "exportCount": 14
     },
     {
       "path": "src/engine/calendar/holiday.ts",
@@ -5038,8 +5038,8 @@
       "path": "src/engine/generation/PersonaAssignment.ts",
       "category": "ENGINE",
       "domain": "generation",
-      "lines": 145,
-      "importCount": 5,
+      "lines": 151,
+      "importCount": 6,
       "exportCount": 4
     },
     {
@@ -5478,8 +5478,8 @@
       "path": "src/engine/legacy/DynastyService.ts",
       "category": "ENGINE",
       "domain": "legacy",
-      "lines": 908,
-      "importCount": 24,
+      "lines": 918,
+      "importCount": 25,
       "exportCount": 2
     },
     {
@@ -6806,7 +6806,7 @@
       "path": "src/engine/tick/phases/phase00_preflight.ts",
       "category": "ENGINE",
       "domain": "tick",
-      "lines": 247,
+      "lines": 248,
       "importCount": 16,
       "exportCount": 1
     },
@@ -7094,8 +7094,8 @@
       "path": "src/engine/tick/tickDaily.ts",
       "category": "ENGINE",
       "domain": "tick",
-      "lines": 631,
-      "importCount": 11,
+      "lines": 635,
+      "importCount": 12,
       "exportCount": 7
     },
     {
@@ -7678,8 +7678,8 @@
       "path": "src/engine/worker/engine.worker.ts",
       "category": "ENGINE",
       "domain": "worker",
-      "lines": 80,
-      "importCount": 10,
+      "lines": 85,
+      "importCount": 11,
       "exportCount": 0
     },
     {
@@ -7694,9 +7694,9 @@
       "path": "src/engine/worker/types.ts",
       "category": "ENGINE",
       "domain": "worker",
-      "lines": 226,
+      "lines": 233,
       "importCount": 2,
-      "exportCount": 2
+      "exportCount": 3
     },
     {
       "path": "src/engine/worldCircuit/WorldCircuitService.ts",
@@ -9118,7 +9118,7 @@
       "path": "src/state/game/provider/useWorkerSync.ts",
       "category": "STATE",
       "domain": "game",
-      "lines": 168,
+      "lines": 173,
       "importCount": 9,
       "exportCount": 1
     },
@@ -9134,9 +9134,9 @@
       "path": "src/state/game/worldSyncMachine.ts",
       "category": "STATE",
       "domain": "game",
-      "lines": 149,
+      "lines": 171,
       "importCount": 0,
-      "exportCount": 8
+      "exportCount": 11
     },
     {
       "path": "src/state/stores/eventReadStore.ts",
@@ -9150,8 +9150,8 @@
       "path": "src/state/stores/gameStore.ts",
       "category": "STATE",
       "domain": "stores",
-      "lines": 260,
-      "importCount": 5,
+      "lines": 280,
+      "importCount": 7,
       "exportCount": 1
     }
   ]

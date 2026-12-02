@@ -83,7 +83,7 @@ async function runThenTick(cmd: EngineCommand, mutate?: (w: WorldState) => void)
   } as never);
   mutate?.(world);
 
-  await send({ type: "LOAD_WORLD", world });
+  await send({ type: "LOAD_WORLD", clientRevision: 0, world });
   await send(cmd);
   await send({ type: "TICK_DAY" });
   return lastSyncedWorld();

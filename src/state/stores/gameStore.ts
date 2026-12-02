@@ -9,6 +9,7 @@ import { create } from "zustand";
 import type { UIDigest } from "@/presenters/uiDigest";
 import type { WorldState } from "@/engine/types/world";
 import type { EngineCommand, WorkerEvent } from "@/engine/worker/types";
+import { WORKER_PROTOCOL_VERSION } from "@/engine/worker/types";
 import { warn } from "@/engine/utils/Logger";
 import {
   createWorldSyncState,
@@ -126,6 +127,17 @@ function initWorker(get: StoreGet, set: StoreSet) {
 
     switch (data.type) {
       case "READY":
+        // Protocol gate: a stale/mismatched worker must never be allowed to
+        // desynchronize silently — zero-backcompat means hard failure, not
+        // tolerated legacy shapes.
+        if (data.protocolVersion !== WORKER_PROTOCOL_VERSION) {
+          set({
+            error: `Worker protocol mismatch: expected v${WORKER_PROTOCOL_VERSION}, got v${data.protocolVersion}. Reload the application.`,
+            pendingTick: false,
+            isSimulating: false,
+          });
+          break;
+        }
         // A world-less worker can never complete a tick — if a pending tick
         // was armed before READY landed (or the world failed to load), clear
         // it now rather than soft-locking (V21-03). A real world still lets

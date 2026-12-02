@@ -100,7 +100,7 @@ describe("engine.worker — INVEST_IN_FACILITY", () => {
 
   it("should deduct real upgradeCost()-scaled total and increment facilities[axis]", async () => {
     const world = createWorldWithHeya();
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     await triggerMessage({
@@ -122,7 +122,7 @@ describe("engine.worker — INVEST_IN_FACILITY", () => {
 
   it("should NOT use fabricated points * 100 cost", async () => {
     const world = createWorldWithHeya();
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     await triggerMessage({
@@ -142,7 +142,7 @@ describe("engine.worker — INVEST_IN_FACILITY", () => {
 
   it("should use level-scaled cost at level 40+ (1.5× multiplier)", async () => {
     const world = createWorldWithHeya(50_000_000, 40);
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     await triggerMessage({
@@ -164,7 +164,7 @@ describe("engine.worker — INVEST_IN_FACILITY", () => {
 
   it("should leave funds and level unchanged when heya has insufficient funds", async () => {
     const world = createWorldWithHeya(100_000, BASE_LEVEL);
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     await triggerMessage({
@@ -186,7 +186,7 @@ describe("engine.worker — INVEST_IN_FACILITY", () => {
 
   it("should emit WORLD_UPDATED after successful investment", async () => {
     const world = createWorldWithHeya();
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     await triggerMessage({
@@ -203,7 +203,7 @@ describe("engine.worker — INVEST_IN_FACILITY", () => {
 
   it("should handle +1 point upgrade correctly", async () => {
     const world = createWorldWithHeya();
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     await triggerMessage({

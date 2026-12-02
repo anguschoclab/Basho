@@ -78,9 +78,7 @@ function lastWorldUpdated(): WorldState | undefined {
   const calls = mockPostMessage.mock.calls.filter(
     (c) => (c[0] as { type?: string })?.type === "WORLD_UPDATED"
   );
-  return calls.length
-    ? (calls[calls.length - 1][0] as { world: WorldState }).world
-    : undefined;
+  return calls.length ? (calls[calls.length - 1][0] as { world: WorldState }).world : undefined;
 }
 
 describe("V21-07 — LOAD_WORLD backfills TalentCandidate.poolType", () => {
@@ -145,7 +143,7 @@ describe("V21-07 — LOAD_WORLD backfills TalentCandidate.poolType", () => {
       } as never,
     });
 
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     // Benign command → syncAndDigest posts the migrated world back.

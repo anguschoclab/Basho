@@ -107,7 +107,7 @@ describe("engine.worker — ASSIGN_MENTOR / REMOVE_MENTOR", () => {
 
   it("ASSIGN_MENTOR applies lineage.assignMentor impact to world", async () => {
     const world = makeWorldWithPair();
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     await triggerMessage({
@@ -130,7 +130,7 @@ describe("engine.worker — ASSIGN_MENTOR / REMOVE_MENTOR", () => {
 
   it("ASSIGN_MENTOR emits WORLD_UPDATED after successful assignment", async () => {
     const world = makeWorldWithPair();
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     await triggerMessage({
@@ -146,7 +146,7 @@ describe("engine.worker — ASSIGN_MENTOR / REMOVE_MENTOR", () => {
 
   it("ASSIGN_MENTOR leaves world unchanged when eligibility check fails (apprentice is sekitori)", async () => {
     const world = makeWorldWithPair({}, { rank: "juryo" });
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     await triggerMessage({
@@ -166,7 +166,7 @@ describe("engine.worker — ASSIGN_MENTOR / REMOVE_MENTOR", () => {
 
   it("ASSIGN_MENTOR with non-existent mentor is a no-op", async () => {
     const world = makeWorldWithPair();
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     await triggerMessage({
@@ -188,7 +188,7 @@ describe("engine.worker — ASSIGN_MENTOR / REMOVE_MENTOR", () => {
     const { ok, impact } = assignMentor(world, "apprentice", "mentor");
     if (ok && impact) {
       const assignedWorld = resolveImpacts(world, [impact]);
-      await triggerMessage({ type: "LOAD_WORLD", world: assignedWorld });
+      await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world: assignedWorld });
     }
     vi.clearAllMocks();
 
@@ -210,7 +210,7 @@ describe("engine.worker — ASSIGN_MENTOR / REMOVE_MENTOR", () => {
     const { ok, impact } = assignMentor(world, "apprentice", "mentor");
     if (ok && impact) {
       const assignedWorld = resolveImpacts(world, [impact]);
-      await triggerMessage({ type: "LOAD_WORLD", world: assignedWorld });
+      await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world: assignedWorld });
     }
     vi.clearAllMocks();
 
@@ -226,7 +226,7 @@ describe("engine.worker — ASSIGN_MENTOR / REMOVE_MENTOR", () => {
 
   it("REMOVE_MENTOR on apprentice with no mentor is a no-op (empty impact)", async () => {
     const world = makeWorldWithPair();
-    await triggerMessage({ type: "LOAD_WORLD", world });
+    await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
     await triggerMessage({

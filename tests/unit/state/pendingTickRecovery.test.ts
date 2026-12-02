@@ -16,6 +16,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { useGameStore } from "@/state/stores/gameStore";
 import type { WorkerEvent } from "@/engine/worker/types";
+import { WORKER_PROTOCOL_VERSION } from "@/engine/worker/types";
 import type { UIDigest } from "@/engine/worker/digestProjections";
 
 interface FakeWorker {
@@ -49,6 +50,44 @@ function postToStore(w: FakeWorker, data: WorkerEvent): void {
   w.onmessage!({ data } as MessageEvent<WorkerEvent>);
 }
 
+describe("worker protocol handshake", () => {
+  beforeEach(() => {
+    instances = [];
+    vi.stubGlobal("Worker", StubWorker);
+    useGameStore.setState({
+      worker: null,
+      pendingTick: false,
+      queuedTick: false,
+      isSimulating: false,
+      digest: null,
+      digestRevision: 0,
+      error: null,
+      commandRejected: null,
+    });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    useGameStore.setState({ worker: null });
+  });
+
+  it("a matching protocolVersion leaves the session usable", () => {
+    const w = startWorker();
+    postToStore(w, {
+      type: "READY",
+      worldExists: true,
+      protocolVersion: WORKER_PROTOCOL_VERSION,
+    } as WorkerEvent);
+    expect(useGameStore.getState().error).toBeNull();
+  });
+
+  it("a mismatched protocolVersion surfaces an error instead of silently desynchronizing", () => {
+    const w = startWorker();
+    postToStore(w, { type: "READY", worldExists: true, protocolVersion: -999 } as WorkerEvent);
+    expect(useGameStore.getState().error).toMatch(/protocol/i);
+  });
+});
+
 describe("V21-03 — pendingTick recovery on null-world worker", () => {
   beforeEach(() => {
     instances = [];
@@ -74,7 +113,11 @@ describe("V21-03 — pendingTick recovery on null-world worker", () => {
     const w = startWorker();
     expect(useGameStore.getState().pendingTick).toBe(true); // TICK_DAY armed it
 
-    postToStore(w, { type: "READY", worldExists: false } as WorkerEvent);
+    postToStore(w, {
+      type: "READY",
+      worldExists: false,
+      protocolVersion: WORKER_PROTOCOL_VERSION,
+    } as WorkerEvent);
 
     expect(useGameStore.getState().pendingTick).toBe(false);
   });
@@ -83,7 +126,11 @@ describe("V21-03 — pendingTick recovery on null-world worker", () => {
     const w = startWorker();
     expect(useGameStore.getState().pendingTick).toBe(true);
 
-    postToStore(w, { type: "READY", worldExists: true } as WorkerEvent);
+    postToStore(w, {
+      type: "READY",
+      worldExists: true,
+      protocolVersion: WORKER_PROTOCOL_VERSION,
+    } as WorkerEvent);
 
     expect(useGameStore.getState().pendingTick).toBe(true);
   });

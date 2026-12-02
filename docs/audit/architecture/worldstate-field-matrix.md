@@ -2,7 +2,7 @@
 
 > Status: GENERATED
 > Generated: 2026-12-02
-> Commit: 5a6b5fe5a
+> Commit: 995a2cdcf
 > Methodology: Direct-property extraction from WorldState plus persist/exclude and textual read/write candidate scan.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: none
@@ -30,7 +30,7 @@
 | `bashoNpcPosture` | PERSISTED_CANDIDATE | yes | 7 | 3 | 0 | 0 |
 | `bloodlineRegistry` | PERSISTED_CANDIDATE | yes | 11 | 3 | 1 | 1 |
 | `boutTactics` | PERSISTED_CANDIDATE | yes | 9 | 3 | 0 | 1 |
-| `calendar` | PERSISTED_CANDIDATE | yes | 122 | 11 | 8 | 18 |
+| `calendar` | PERSISTED_CANDIDATE | yes | 123 | 11 | 8 | 18 |
 | `candidatePool` | PERSISTED_CANDIDATE | yes | 12 | 5 | 0 | 1 |
 | `chainCooldowns` | PERSISTED_CANDIDATE | yes | 5 | 3 | 0 | 0 |
 | `chronicle` | PERSISTED_CANDIDATE | yes | 19 | 2 | 1 | 5 |
@@ -69,7 +69,7 @@
 | `npcBidPolicies` | PERSISTED_CANDIDATE | yes | 7 | 4 | 0 | 0 |
 | `npcScoutingPriorities` | PERSISTED_CANDIDATE | yes | 5 | 2 | 0 | 0 |
 | `objectivesState` | PERSISTED_CANDIDATE | yes | 5 | 2 | 0 | 1 |
-| `oyakata` | PERSISTED_CANDIDATE | yes | 199 | 10 | 12 | 46 |
+| `oyakata` | PERSISTED_CANDIDATE | yes | 200 | 10 | 12 | 46 |
 | `ozekiKadoban` | PERSISTED_CANDIDATE | yes | 14 | 2 | 3 | 1 |
 | `pendingCrisis` | PERSISTED_CANDIDATE | yes | 17 | 7 | 1 | 1 |
 | `pendingDecisions` | PERSISTED_CANDIDATE | yes | 17 | 6 | 1 | 1 |
@@ -98,5 +98,5 @@
 | `transientContext` | DELIBERATELY_NON_PERSISTED | no | 23 | 9 | 2 | 1 |
 | `tutorialState` | PERSISTED_CANDIDATE | yes | 7 | 2 | 0 | 1 |
 | `week` | PERSISTED_CANDIDATE | yes | 269 | 16 | 18 | 44 |
-| `year` | PERSISTED_CANDIDATE | yes | 342 | 10 | 40 | 88 |
+| `year` | PERSISTED_CANDIDATE | yes | 343 | 10 | 40 | 88 |
 | `yokozunaVacancyStreak` | PERSISTED_CANDIDATE | yes | 8 | 2 | 1 | 1 |
