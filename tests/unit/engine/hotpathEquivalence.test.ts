@@ -6,7 +6,7 @@ import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { perceivedTalentSeed } from "@/engine/recruitment/perceivedTalent";
 import { createPlan } from "@/engine/npc/StrategicPlanner";
 import { buildSwissTorikumi } from "@/engine/matchmaking/index";
-import { DynastyService } from "@/engine/legacy/DynastyService";
+import { findEligibleSuccessors } from "@/engine/legacy/successionEligibility";
 import { runHistoryUpdates } from "@/engine/history/history";
 import { phase01_week_welfare } from "@/engine/tick/phases/phase01_week_welfare";
 import { BloodlineService } from "@/engine/legacy/BloodlineService";
@@ -328,7 +328,7 @@ describe("buildSwissTorikumi hot-streak pullup (perf-audit A2)", () => {
   });
 });
 
-describe("DynastyService.findEligibleSuccessors (perf-audit A5)", () => {
+describe("findEligibleSuccessors (perf-audit A5)", () => {
   function snap(division: Division): CareerSnapshot {
     return {
       id: `s-${division}`,
@@ -374,7 +374,7 @@ describe("DynastyService.findEligibleSuccessors (perf-audit A5)", () => {
         ["h2", MockFactory.createHeya("h2", { rikishiIds: ["al-1", "no-1"] })],
       ]),
     });
-    const eligible = DynastyService.findEligibleSuccessors(world, "h1");
+    const eligible = findEligibleSuccessors(world, "h1");
     expect([...eligible].sort()).toEqual(["al-1", "in-1"]);
   });
 
@@ -406,7 +406,7 @@ describe("DynastyService.findEligibleSuccessors (perf-audit A5)", () => {
         ["legend-free", free],
       ]),
     });
-    expect(DynastyService.findEligibleSuccessors(world, "h1")).toEqual(["legend-free"]);
+    expect(findEligibleSuccessors(world, "h1")).toEqual(["legend-free"]);
   });
 });
 

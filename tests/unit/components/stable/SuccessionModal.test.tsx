@@ -4,13 +4,11 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { SuccessionModal } from "@/components/stable/SuccessionModal";
 import type { WorldState } from "@/engine/types/world";
 
-vi.mock("@/engine/legacy/DynastyService", () => ({
-  DynastyService: {
-    findEligibleSuccessors: vi.fn(() => []),
-  },
+vi.mock("@/engine/legacy/successionEligibility", () => ({
+  findEligibleSuccessors: vi.fn(() => []),
 }));
 
-import { DynastyService } from "@/engine/legacy/DynastyService";
+import { findEligibleSuccessors } from "@/engine/legacy/successionEligibility";
 
 function renderWithProvider(ui: React.ReactElement) {
   return render(<TooltipProvider>{ui}</TooltipProvider>);
@@ -99,7 +97,7 @@ describe("SuccessionModal", () => {
 
   it("renders candidate list from findEligibleSuccessors", () => {
     const rikishi = [makeRikishi("r1", "Hakuho", "h1"), makeRikishi("r2", "Kakuryu", "h1")];
-    vi.mocked(DynastyService.findEligibleSuccessors).mockReturnValue(["r1", "r2"]);
+    vi.mocked(findEligibleSuccessors).mockReturnValue(["r1", "r2"]);
     const world = makeWorld({ rikishi });
     renderWithProvider(
       <SuccessionModal
@@ -115,7 +113,7 @@ describe("SuccessionModal", () => {
   });
 
   it("renders empty-state when no candidates", () => {
-    vi.mocked(DynastyService.findEligibleSuccessors).mockReturnValue([]);
+    vi.mocked(findEligibleSuccessors).mockReturnValue([]);
     const world = makeWorld();
     renderWithProvider(
       <SuccessionModal
@@ -130,7 +128,7 @@ describe("SuccessionModal", () => {
   });
 
   it("clicking a candidate selects it (gold highlight)", () => {
-    vi.mocked(DynastyService.findEligibleSuccessors).mockReturnValue(["r1"]);
+    vi.mocked(findEligibleSuccessors).mockReturnValue(["r1"]);
     const world = makeWorld({ rikishi: [makeRikishi("r1", "Hakuho", "h1")] });
     renderWithProvider(
       <SuccessionModal
@@ -148,7 +146,7 @@ describe("SuccessionModal", () => {
   });
 
   it("pressing Enter on a candidate selects it", () => {
-    vi.mocked(DynastyService.findEligibleSuccessors).mockReturnValue(["r1"]);
+    vi.mocked(findEligibleSuccessors).mockReturnValue(["r1"]);
     const world = makeWorld({ rikishi: [makeRikishi("r1", "Hakuho", "h1")] });
     renderWithProvider(
       <SuccessionModal
@@ -165,7 +163,7 @@ describe("SuccessionModal", () => {
   });
 
   it("pressing Space on a candidate selects it", () => {
-    vi.mocked(DynastyService.findEligibleSuccessors).mockReturnValue(["r1"]);
+    vi.mocked(findEligibleSuccessors).mockReturnValue(["r1"]);
     const world = makeWorld({ rikishi: [makeRikishi("r1", "Hakuho", "h1")] });
     renderWithProvider(
       <SuccessionModal
@@ -182,7 +180,7 @@ describe("SuccessionModal", () => {
   });
 
   it("Finalize button is disabled until a candidate is selected", () => {
-    vi.mocked(DynastyService.findEligibleSuccessors).mockReturnValue(["r1"]);
+    vi.mocked(findEligibleSuccessors).mockReturnValue(["r1"]);
     const world = makeWorld({ rikishi: [makeRikishi("r1", "Hakuho", "h1")] });
     renderWithProvider(
       <SuccessionModal
@@ -201,7 +199,7 @@ describe("SuccessionModal", () => {
   });
 
   it("clicking Finalize calls onSelect with the selected id", () => {
-    vi.mocked(DynastyService.findEligibleSuccessors).mockReturnValue(["r1"]);
+    vi.mocked(findEligibleSuccessors).mockReturnValue(["r1"]);
     const world = makeWorld({ rikishi: [makeRikishi("r1", "Hakuho", "h1")] });
     const onSelect = vi.fn();
     renderWithProvider(
@@ -219,7 +217,7 @@ describe("SuccessionModal", () => {
   });
 
   it("onClose is wired to Dialog onOpenChange", () => {
-    vi.mocked(DynastyService.findEligibleSuccessors).mockReturnValue(["r1"]);
+    vi.mocked(findEligibleSuccessors).mockReturnValue(["r1"]);
     const world = makeWorld({ rikishi: [makeRikishi("r1", "Hakuho", "h1")] });
     const onClose = vi.fn();
     renderWithProvider(

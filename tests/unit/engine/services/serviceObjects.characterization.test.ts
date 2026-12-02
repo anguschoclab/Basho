@@ -11,6 +11,7 @@ import { describe, it, expect } from "vitest";
 import { CrisisService } from "@/engine/narrative/CrisisService";
 import { DynastyService } from "@/engine/legacy/DynastyService";
 import { getLegacyTierTrainingBonus } from "@/engine/legacy/legacyTiers";
+import { findEligibleSuccessors } from "@/engine/legacy/successionEligibility";
 import { GlobalCupService } from "@/engine/economy/GlobalCupService";
 import { YokozunaService } from "@/engine/governance/services/YokozunaService";
 import { toIdMap } from "@/engine/utils/index";
@@ -129,7 +130,7 @@ describe("DynastyService — golden master", () => {
       mockRikishi("r-mak", { heyaId: "heya-1", division: "makushita", rankNumber: 3 }),
       mockRikishi("r-other", { heyaId: "heya-2", division: "makuuchi" }),
     ]);
-    expect(DynastyService.findEligibleSuccessors(world, "heya-1")).toMatchSnapshot();
+    expect(findEligibleSuccessors(world, "heya-1")).toMatchSnapshot();
   });
 
   it("deriveLegacyTier / getLegacyTierTrainingBonus", () => {

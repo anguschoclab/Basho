@@ -17,7 +17,7 @@ import {
   rikishiStageInput,
   oyakataStageInput,
 } from "@/presenters/projections/avatarProjections";
-import { DynastyService } from "@/presenters/engineAccess";
+import { findEligibleSuccessors } from "@/presenters/engineAccess";
 import type { WorldState } from "@/presenters/uiDigest";
 import type { Id } from "@/engine/types/common";
 import { cn } from "@/lib/utils";
@@ -42,7 +42,7 @@ export function SuccessionModal({
   const oyakata = world.oyakata?.get(heya?.oyakataId ?? "");
 
   const candidates = useMemo(() => {
-    const ids = DynastyService.findEligibleSuccessors(world, heyaId);
+    const ids = findEligibleSuccessors(world, heyaId);
     return ids
       .map((id) => world.rikishi.get(id))
       .filter((c): c is NonNullable<typeof c> => c != null);
