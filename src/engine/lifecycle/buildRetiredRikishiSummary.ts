@@ -112,6 +112,7 @@ export function buildRetiredRikishiSummary(rikishi: Rikishi): RetiredRikishiSumm
     debutYear: rikishi.debutYear ?? yearlyAggregates[0]?.year,
     heyaId: rikishi.heyaId,
     origin: rikishi.origin,
+    personId: rikishi.personId,
     avatarConfig: rikishi.avatarConfig,
     nationality: rikishi.nationality,
     weight: rikishi.weight,

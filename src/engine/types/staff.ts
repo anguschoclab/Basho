@@ -36,6 +36,8 @@ export type StaffLoyaltyBand = "mercenary" | "wavering" | "stable" | "devoted" |
 export interface Staff {
   id: Id;
   heyaId: Id;
+  /** Canonical persistent human identity for this named staff member. */
+  personId?: string;
   name: string;
   role: StaffRole;
   age: number;

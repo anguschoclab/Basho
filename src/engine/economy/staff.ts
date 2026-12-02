@@ -8,6 +8,7 @@ import type {
 } from "@/engine/types/staff";
 import { type SeededRNG, rngFromSeed } from "@/engine/core/rng";
 import { generateAvatarIdentity } from "@/engine/generation/avatarGenerator";
+import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import type { Id } from "@/engine/types/common";
 import type { Heya } from "@/engine/types/heya";
 import type { WorldState } from "@/engine/types/world";
@@ -224,6 +225,17 @@ export function hireStaff(world: WorldState, heyaId: Id, role: StaffRole): State
 
   const newFunds = heya.funds - HIRE_COST;
   const { sequence, staff } = mintNextStaff(world, heya, role);
+  if (!staff.personId) staff.personId = `person:staff:${staff.id}`;
+  if (!world.personIdentities?.has(staff.personId)) {
+    builder.upsertPersonIdentity(
+      createPersonIdentity({
+        id: staff.personId,
+        seed: world.seed,
+        birthYear: world.year - staff.age,
+        birthplaceContext: "japan_domestic",
+      })
+    );
+  }
 
   const newStaffIds = pushUniqueId(heya.staffIds || [], staff.id);
 

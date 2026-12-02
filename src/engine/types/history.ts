@@ -129,6 +129,8 @@ export interface RetiredRikishiSummary {
   debutYear?: number;
   heyaId: Id;
   origin?: string;
+  /** Canonical persistent human identity carried through archival and later roles. */
+  personId?: string;
 
   /** Persistent avatar identity — carried over so archived faces stay stable. */
   avatarConfig?: import("@/engine/types/avatar").AvatarIdentity;

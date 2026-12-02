@@ -50,6 +50,8 @@ export interface Oyakata {
   archetype: OyakataArchetype;
   traits: OyakataTraits;
 
+  /** Canonical persistent human identity shared with the former rikishi role. */
+  personId?: string;
   formerShikona?: string;
   formerRikishiId?: string;
   backstoryId?: string;

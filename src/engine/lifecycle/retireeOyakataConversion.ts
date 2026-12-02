@@ -40,6 +40,7 @@ import { getHeya } from "@/engine/core/queries";
 import { getCitizenshipStatus } from "@/engine/utils/citizenshipUtils";
 import { isSekitoriDivision, isYokozunaOrOzekiRank } from "@/constants/engine/rankDisplay";
 import { stableSort } from "@/engine/utils/sort";
+import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 
 /**
  * If `retiree` is accomplished and of eligible age, converts them to an oyakata,
@@ -119,6 +120,30 @@ export function processRetireeOyakataConversion(
   // Back-reference so succession pools can tell an already-converted
   // retiree from a free heir (the promoted-key check can't see OY-* ids).
   newOyakata.formerRikishiId = id;
+
+  // Identity continuity: elder life is a new role for the same human, not a
+  // new person. If an older/runtime-produced rikishi lacked a registry row,
+  // reconstruct the canonical row from the role's public birth facts rather
+  // than minting a second identity for the oyakata role.
+  if (retiree.personId) {
+    newOyakata.personId = retiree.personId;
+    if (!world.personIdentities?.has(retiree.personId)) {
+      const birthDate =
+        retiree.birthMonth && retiree.birthDay
+          ? { year: retiree.birthYear, month: retiree.birthMonth, day: retiree.birthDay }
+          : undefined;
+      builder.upsertPersonIdentity(
+        createPersonIdentity({
+          id: retiree.personId,
+          seed: world.seed,
+          birthYear: retiree.birthYear,
+          birthDate,
+          birthplaceContext: "legacy_personnel",
+          originHint: retiree.origin,
+        })
+      );
+    }
+  }
 
   // Carry the wrestler's face into elder life: same identity, new role.
   // Hairstyle/graying re-derive from age+role at render time. Weight carries
