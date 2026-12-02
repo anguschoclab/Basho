@@ -88,6 +88,9 @@ export interface SerializedBashoState {
    *  the post-basho press / sai-shutsujo narrative — dropping it on save
    *  silently erases the comeback storyline (V22-46). */
   reenteredOnDay?: Record<Id, number>;
+  /** Immutable per-day crowd facts — must round-trip verbatim or a mid-basho
+   *  save recomputes finalized attendance on reload. */
+  attendance?: import("@/engine/types/attendance").BashoAttendanceState;
 }
 
 /** Defines the structure for serialized world state. */
@@ -184,7 +187,9 @@ export interface SerializedWorldState {
   awardLog?: WorldState["awardLog"];
   bloodlineRegistry?: WorldState["bloodlineRegistry"];
   yokozunaVacancyStreak?: number;
-  planetRating?: number;
+  /** League-wide commercial climate — public interest, streaks, trailing
+   *  gate revenue. Written once per basho conclusion. */
+  attendanceState?: import("@/engine/types/attendance").LeagueAttendanceState;
 
   // ── Relationships & assignments ─────────────────────────────────────────
   /** Runtime Map — stored as a record, rehydrated by objectToMap. */
@@ -255,7 +260,8 @@ export type SaveVersion =
   | "1.4.0"
   | "1.5.0"
   | "1.6.0"
-  | "1.7.0";
+  | "1.7.0"
+  | "1.8.0";
 
 /** All recognized save versions (oldest first). Used by SaveSlotService and MigrationService. */
 export const KNOWN_SAVE_VERSIONS: readonly SaveVersion[] = [
@@ -267,10 +273,11 @@ export const KNOWN_SAVE_VERSIONS: readonly SaveVersion[] = [
   "1.5.0",
   "1.6.0",
   "1.7.0",
+  "1.8.0",
 ] as const;
 
 /** The version new saves are written with. */
-export const CURRENT_SAVE_VERSION: SaveVersion = "1.7.0";
+export const CURRENT_SAVE_VERSION: SaveVersion = "1.8.0";
 
 /** Defines the structure for save game. */
 export interface SaveGame {

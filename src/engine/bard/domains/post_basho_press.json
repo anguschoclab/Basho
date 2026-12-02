@@ -101,7 +101,7 @@
     ],
     "cup_presentation": [
       "The Emperor's Cup was presented to %SHIKONA% on the dohyo, the massive silver trophy lowered carefully into his arms.",
-      "%SHIKONA% received the Emperor's Cup before a roaring sellout crowd, pausing for a long bow to the chief judge.",
+      "%SHIKONA% received the Emperor's Cup with a long bow to the chief judge, cradling the silver trophy with both arms.",
       "With the Emperor's Cup in his grasp, %SHIKONA% whispered his thanks to the officials and raised it overhead."
     ],
     "next_year_goals": [
@@ -133,6 +133,16 @@
       "%SHIKONA% is on pace for %N% wins this year — a tally that would stand among the greatest annual hauls.",
       "Asked about his season totals, %SHIKONA% shrugged: \"%N% wins, maybe more. The year is not done.\"",
       "With %N% wins already banked this year, %SHIKONA% is chasing the annual record."
+    ],
+    "cup_presentation_sellout": [
+      "%SHIKONA% received the Emperor's Cup before a roaring sellout crowd, pausing for a long bow to the chief judge.",
+      "With the sellout crowd at full voice, %SHIKONA% lifted the Emperor's Cup high.",
+      "The sellout crowd rose as one when the Emperor's Cup was lowered into %SHIKONA%'s arms."
+    ],
+    "cup_presentation_full_house": [
+      "%SHIKONA% received the Emperor's Cup before a full house, the banner hanging overhead as he bowed to the chief judge.",
+      "Under the full-house banner, %SHIKONA% raised the Emperor's Cup to a roaring crowd.",
+      "The capacity crowd thundered as the Emperor's Cup was placed in %SHIKONA%'s arms."
     ]
   },
   "prize_winner": {

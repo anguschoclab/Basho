@@ -67,3 +67,34 @@ describe("IncomeExpensesCards — real breakdown binding", () => {
     expect(screen.getAllByText(/unavailable/i).length).toBeGreaterThan(0);
   });
 });
+
+describe("IncomeExpensesCards — gate-linked distribution", () => {
+  function makeFinancesWithGate(gateDistribution: number) {
+    const f = makeFinances();
+    return {
+      ...f,
+      income: { ...f.income, gateDistribution },
+      funding: { gateRatio: 1, subsidyMultiplier: 1, gateDistributionMultiplier: 1 },
+    };
+  }
+
+  it("renders the gate-linked JSA distribution row when present", () => {
+    render(
+      <IncomeExpensesCards weeklyFinances={makeFinancesWithGate(50_000) as any} />
+    );
+    expect(screen.getByText(/Gate-linked JSA distribution/i)).toBeTruthy();
+    expect(screen.getByText(yen(50_000))).toBeTruthy();
+  });
+
+  it("explains the trailing six-tournament centralized gate basis", () => {
+    render(
+      <IncomeExpensesCards weeklyFinances={makeFinancesWithGate(50_000) as any} />
+    );
+    expect(screen.getByText(/trailing/i)).toBeTruthy();
+  });
+
+  it("omits the gate row for legacy-shaped results without the field", () => {
+    render(<IncomeExpensesCards weeklyFinances={makeFinances() as any} />);
+    expect(screen.queryByText(/Gate-linked JSA distribution/i)).toBeNull();
+  });
+});

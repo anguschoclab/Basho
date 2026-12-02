@@ -2,6 +2,7 @@ import { buildAlmanacSnapshot } from "@/engine/almanac/snapshot";
 import { snapshotMediaHeatForBasho } from "@/engine/media/MediaService";
 import { safeCall } from "@/engine/utils/safe";
 import { rngForWorld, type SeededRNG } from "@/engine/core/rng";
+import { buildAttendanceSummary } from "@/engine/attendance/AttendanceService";
 import { opfsArchiveService } from "@/engine/persistence/storage/opfsArchive";
 import { electronArchiveService } from "@/engine/persistence/storage/electronArchive";
 import type { WorldState } from "@/engine/types/world";
@@ -94,6 +95,15 @@ function buildBashoResult(
     }
   }
   if (boutOfTheBasho) result.boutOfTheBasho = boutOfTheBasho;
+
+  // Attendance aggregate — sums of the persisted immutable day entries.
+  // Optional only for legacy-shaped/sparse constructions; real honbasho
+  // always carry it.
+  const attendanceSummary = buildAttendanceSummary(
+    basho,
+    world.attendanceState?.consecutiveSelloutBasho ?? 0
+  );
+  if (attendanceSummary) result.attendance = attendanceSummary;
 
   // Persist curated highlight bouts for the recap screen
   const keyMoments = selectKeyBouts(world);

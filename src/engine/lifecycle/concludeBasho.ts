@@ -26,6 +26,10 @@ import {
   paySanyakuBashoAllowance,
 } from "@/engine/lifecycle/PrizeDistribution";
 import { recordBashoHistory } from "@/engine/lifecycle/BashoHistory";
+import {
+  computeConcludedLeagueAttendance,
+  fillMissingAttendanceDays,
+} from "@/engine/attendance/AttendanceService";
 import { getRikishi } from "@/engine/core/queries";
 import { BardEngine } from "@/engine/bard/BardEngine";
 import { rngFromSeed } from "@/engine/core/rng";
@@ -61,8 +65,22 @@ import { PostBashoPressService } from "@/engine/narrative/PostBashoPressService"
  */
 export function concludeBashoCompetition(world: WorldState): StateImpact {
   const builder = createImpactBuilder("concludeBashoCompetition");
-  const basho = world.currentBasho;
-  if (!basho) return builder.build();
+  if (!world.currentBasho) return builder.build();
+
+  // Defensive attendance completion — normally a no-op; protects unusual
+  // callers. Use the completed basho consistently for every downstream
+  // helper rather than mixing pre/post-completion objects.
+  const basho = fillMissingAttendanceDays(world, world.currentBasho);
+  if (basho !== world.currentBasho) {
+    world = { ...world, currentBasho: basho };
+    builder.updateWorldField("currentBasho", basho);
+  }
+
+  // League commercial climate updates exactly once per basho conclusion:
+  // final streak positions, trailing gate revenue, interest drift.
+  if (basho.attendance) {
+    builder.updateWorldField("attendanceState", computeConcludedLeagueAttendance(world, basho));
+  }
 
   // The headline yūshō is the MAKUUCHI championship — a lower-division
   // zensho must never outrank it. Lower divisions get their own winners via
@@ -425,6 +443,11 @@ function emitPostBashoPress(
     // W AA7 — lower-division playoff context.
     playoffDivisions: divisionHadPlayoff,
     divisionTopCandidates,
+    // Cup-presentation crowd copy keys off the persisted day-15 facts only.
+    finalDayAttendance: (() => {
+      const finalDay = basho.attendance?.days.find((d) => d.day === 15);
+      return finalDay ? { sellout: finalDay.sellout, fullHouse: finalDay.fullHouse } : undefined;
+    })(),
   });
   if (pressLines.length > 0) {
     builder.logEvent(

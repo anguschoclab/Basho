@@ -1,0 +1,15 @@
+{
+  "streak_milestone": [
+    "The full-house banner dropped for the %STREAK%th consecutive tournament day — the crowd roared as the streak reached a new milestone.",
+    "%STREAK% consecutive days and counting: the man'in onrei banner has become a fixture of this golden age.",
+    "Another landmark for the boom — %STREAK% straight days of capacity crowds, and still the tickets vanish."
+  ],
+  "sellout_milestone": [
+    "%STREAK% consecutive sellout days — the ticket office cannot remember the last empty seat.",
+    "Fudatome again: %STREAK% straight days with every ticket gone before the windows opened."
+  ],
+  "streak_ended": [
+    "The streak is over. After %STREAK% consecutive days, the full-house banner stayed furled — empty seats dotted the arena.",
+    "For the first time in %STREAK% tournament days, tickets remained unsold — a sobering sign for the association."
+  ]
+}

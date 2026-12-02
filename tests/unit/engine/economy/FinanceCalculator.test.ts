@@ -14,6 +14,10 @@ import {
   STAFF_UPKEEP_PER_MEMBER,
 } from "@/constants/engine/economic";
 import { SPONSOR_TIER_INCOME } from "@/engine/economy/SponsorshipService";
+import {
+  GATE_DISTRIBUTION_BASELINE_WEEKLY,
+  JSA_FIXED_OPERATIONAL_GRANT_WEEKLY,
+} from "@/constants/engine/attendance";
 import { KOENKAI_INCOME_POWERFUL } from "@/constants/engine/economyExtended";
 import { makeMockHeya, makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
 import { toIdMap } from "@/engine/utils/index";
@@ -429,13 +433,18 @@ describe("FinanceCalculator — itemized breakdown (income/outgoings)", () => {
     expect(result.income.koenkai).toBeCloseTo(expectedKoenkai);
     expect(result.income.jsaSubsidy).toBeCloseTo(expectedJsa);
     expect(result.income.sponsorTier).toBeCloseTo(expectedSponsor);
-    expect(result.income.jsaGrant).toBe(JSA_STABLE_WEEKLY_GRANT);
+    // Post-split neutral state: fixed ¥70k operational grant + ¥50k
+    // gate-linked redistribution = the legacy ¥120k JSA support total.
+    expect(result.income.jsaGrant).toBe(JSA_FIXED_OPERATIONAL_GRANT_WEEKLY);
+    expect(result.income.gateDistribution).toBe(GATE_DISTRIBUTION_BASELINE_WEEKLY);
+    expect(result.income.jsaGrant + result.income.gateDistribution).toBe(JSA_STABLE_WEEKLY_GRANT);
     expect(result.income.oyakataSalary).toBe(OYAKATA_SALARY_MONTHLY / 4);
     expect(result.revenue).toBeCloseTo(
       result.income.koenkai +
         result.income.jsaSubsidy +
         result.income.sponsorTier +
         result.income.jsaGrant +
+        result.income.gateDistribution +
         result.income.oyakataSalary
     );
   });

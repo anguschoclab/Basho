@@ -3,6 +3,7 @@ import React from "react";
 import { render, screen, cleanup } from "@testing-library/react";
 import { PastBashosTab } from "@/components/almanac/AlmanacTabs";
 import type { BashoResult } from "@/engine/types/basho";
+import type { BashoAttendanceSummary } from "@/engine/types/attendance";
 import type { WorldState } from "@/engine/types/world";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 
@@ -24,19 +25,49 @@ function makeBashoResult(overrides: Partial<BashoResult> = {}): BashoResult {
   } as BashoResult;
 }
 
+function makeAttendanceSummary(overrides: Partial<BashoAttendanceSummary> = {}): BashoAttendanceSummary {
+  return {
+    spectatorCapacity: 11098,
+    ticketedCapacity: 10816,
+    totalTicketsSold: 155000,
+    totalAttendance: 147250,
+    averageDailyAttendance: 9816.7,
+    averagePaidSellThroughPct: 95.6,
+    averageOccupancyPct: 88.5,
+    selloutDays: 11,
+    fullHouseDays: 14,
+    totalGateRevenue: 1317500000,
+    selloutStreakAtEnd: 193,
+    fullHouseStreakAtEnd: 278,
+    selloutBashoStreakAtEnd: 12,
+    days: [],
+    ...overrides,
+  };
+}
+
 function worldWith(history: BashoResult[]): WorldState {
   return MockFactory.createWorld({ history });
 }
 
-describe("PastBashosTab — no fabricated chrome (V22-14)", () => {
+describe("PastBashosTab — conditional attendance honesty", () => {
   afterEach(() => cleanup());
 
-  it("does not render a fabricated attendance stat on historical basho cards", () => {
+  it("renders no attendance UI when the result carries no attendance data", () => {
     render(<PastBashosTab world={worldWith([makeBashoResult()])} />);
-    // BashoResult carries no attendance data — any "Attendance" cell is an
-    // invented stat dressed as recorded fact.
     expect(screen.queryByText(/Attendance/i)).toBeNull();
     expect(screen.queryByText(/Full House/i)).toBeNull();
+    expect(screen.queryByText(/Sellout/i)).toBeNull();
+  });
+
+  it("renders exact recorded attendance facts when persisted attendance exists", () => {
+    render(
+      <PastBashosTab
+        world={worldWith([makeBashoResult({ attendance: makeAttendanceSummary() })])}
+      />
+    );
+    expect(screen.getByText(/Attendance/i)).toBeDefined();
+    // 147,250 total attendees — exact recorded figure, not a derived fudge.
+    expect(screen.getByText(/147,250/)).toBeDefined();
   });
 
   it("still renders the real recorded facts (basho name, year, yūshō winner)", () => {

@@ -19,6 +19,9 @@ export function generateChampionLines(
     wonViaPlayoff?: boolean;
     venueFirstTitle?: boolean;
     doubtedEntry?: boolean;
+    /** Persisted final-day crowd facts — selects crowd-aware cup copy.
+     *  Absent means no crowd claim is made at all. */
+    finalDayAttendance?: { sellout: boolean; fullHouse: boolean };
   } = {}
 ): PbpLine[] {
   const lines: PbpLine[] = [];
@@ -156,7 +159,11 @@ function emitChampionEnrichments(opts: {
   rng: ReturnType<typeof rngFromSeed>;
   bashoName: string;
   year: number;
-  extras: { venueFirstTitle?: boolean; doubtedEntry?: boolean };
+  extras: {
+    venueFirstTitle?: boolean;
+    doubtedEntry?: boolean;
+    finalDayAttendance?: { sellout: boolean; fullHouse: boolean };
+  };
   lines: PbpLine[];
   baseId: string;
   tokens: Record<string, string>;
@@ -193,13 +200,16 @@ function emitChampionEnrichments(opts: {
     );
   }
 
-  // Emperor's Cup presentation.
-  emitLine(
-    lines,
-    BardEngine.resolve(rng, "post_basho_press.champion.cup_presentation", tokens),
-    baseId,
-    "cup"
-  );
+  // Emperor's Cup presentation — crowd wording follows the persisted
+  // final-day attendance facts only. A sellout claim requires a recorded
+  // sellout; full-house copy requires the recorded banner. Sparse or unknown
+  // crowds get neutral copy.
+  const cupPath = extras.finalDayAttendance?.sellout
+    ? "post_basho_press.champion.cup_presentation_sellout"
+    : extras.finalDayAttendance?.fullHouse
+      ? "post_basho_press.champion.cup_presentation_full_house"
+      : "post_basho_press.champion.cup_presentation";
+  emitLine(lines, BardEngine.resolve(rng, cupPath, tokens), baseId, "cup");
 
   // Next year's goals.
   const wins = champion.currentBashoWins ?? 0;

@@ -431,6 +431,12 @@ export interface WorldState {
 
   records: WorldRecords;
 
+  /**
+   * League-wide commercial climate: public interest, sellout/full-house
+   * streaks, and trailing gate revenue. Written once per basho conclusion.
+   */
+  attendanceState?: import("@/engine/types/attendance").LeagueAttendanceState;
+
   settings: {
     archiveMode: "aggressive" | "standard" | "preserve_player" | "keep_all";
     enableStyleDrift?: boolean;
@@ -479,7 +485,6 @@ export interface WorldState {
   /** Bloodline trait registry (BloodlineService) */
   bloodlineRegistry?: BloodlineRegistry;
 
-  planetRating?: number;
   isInitialSeed?: boolean;
 
   /** Yearly player objectives (T1.1). Active in career mode only. */

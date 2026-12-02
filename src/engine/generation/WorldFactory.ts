@@ -29,6 +29,11 @@ import { getHeyaRosterTarget } from "@/engine/generation/RecruitmentController";
 import { getBashoNumber } from "@/engine/calendar/calendar";
 import { rollDohyoCondition } from "@/engine/basho/dohyo";
 import { initMaezumoState } from "@/engine/basho/maezumoPrelims";
+import {
+  appendAttendanceDay,
+  createInitialLeagueAttendanceState,
+  initializeBashoAttendance,
+} from "@/engine/attendance/AttendanceService";
 import { createDefaultRecords } from "@/engine/types/records";
 import {
   DEFAULT_START_YEAR,
@@ -129,7 +134,6 @@ export function generateInitialWorld(seed: string): WorldState {
     },
     records: createDefaultRecords(),
     settings: { archiveMode: "standard" },
-    planetRating: 50,
     isInitialSeed: true,
     sponsorPool: generateInitialSponsorPool(seed),
     trainingState: new Map(),
@@ -138,6 +142,9 @@ export function generateInitialWorld(seed: string): WorldState {
     shimpanPool: generateInitialShimpanPool(seed),
     // Elder share market: JSA-held pool + per-oyakata assignments + sekitori reserves
     myosekiMarket: generateMyosekiMarket(seed, oyakataMap, heyaMap, rikishiMap),
+    // 2026 commercial-boom opening canon: high interest, real entering
+    // streak positions, neutral trailing gate entries.
+    attendanceState: createInitialLeagueAttendanceState(),
   };
 
   // 3. Generate Heya Brand Identities (for kesho-mawashi designs)
@@ -219,7 +226,7 @@ export function initializeBasho(world: WorldState, name: BashoName): BashoState 
   );
   // §3 maezumo — enroll every pending shin-deshi (absent when none).
   const maezumo = initMaezumoState(world);
-  return {
+  const basho: BashoState = {
     id: rng.uuid("BS"),
     year: world.year,
     bashoNumber: getBashoNumber(name),
@@ -231,8 +238,12 @@ export function initializeBasho(world: WorldState, name: BashoName): BashoState 
     isActive: true,
     kinboshiThisBasho: {},
     dohyoCondition,
+    attendance: initializeBashoAttendance(world, name),
     ...(maezumo ? { maezumo } : {}),
   };
+  // Day 1 is pre-sale-heavy: finalized at basho start from entering injuries
+  // and star power rather than the exact day-1 card. Immutable thereafter.
+  return appendAttendanceDay(world, basho);
 }
 
 function createInitialFactions(_rng: SeededRNG): Record<string, Faction> {

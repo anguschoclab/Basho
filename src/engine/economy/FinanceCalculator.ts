@@ -19,7 +19,6 @@ import {
   FACILITY_UPKEEP,
   STAFF_UPKEEP_PER_MEMBER,
   JSA_PER_WRESTLER_SUBSIDY_MONTHLY,
-  JSA_STABLE_WEEKLY_GRANT,
   KOENKAI_INCOME_SPLIT,
   OYAKATA_SALARY_MONTHLY,
   DEBT_LIMIT,
@@ -28,6 +27,13 @@ import {
   FIXED_OPERATING_OVERHEAD_PER_RIKISHI_WEEKLY,
 } from "@/constants/engine/economic";
 import { RUNWAY_THRESHOLDS, RUNWAY_BANDS } from "@/constants/engine/economy";
+import { JSA_FIXED_OPERATIONAL_GRANT_WEEKLY } from "@/constants/engine/attendance";
+import {
+  computeGateRatio,
+  gateDistributionMultiplier,
+  gateSubsidyMultiplier,
+  weeklyGateDistribution,
+} from "@/engine/attendance/gateDistribution";
 import type { RunwayBand } from "@/engine/types/narrative";
 
 /**
@@ -62,8 +68,11 @@ export interface HeyaFinanceResult {
     jsaSubsidy: number;
     /** Sponsor tier income across the heya's kōenkai members. */
     sponsorTier: number;
-    /** JSA flat weekly operational grant. */
+    /** JSA fixed weekly operational grant. */
     jsaGrant: number;
+    /** Gate-linked JSA redistribution — scales with trailing six-tournament
+     *  centralized gate health. */
+    gateDistribution: number;
     /** Oyakata salary paid to the heya by JSA. */
     oyakataSalary: number;
   };
@@ -80,6 +89,13 @@ export interface HeyaFinanceResult {
     /** Named-facility (infrastructure) maintenance — buildings the heya
      *  chose to commission; always paid, never clamped. */
     infrastructureUpkeep: number;
+  };
+  /** Centralized gate-funding metadata so UI/tests never reverse-engineer
+   *  the calculation. League-wide — identical for every heya. */
+  funding?: {
+    gateRatio: number;
+    gateDistributionMultiplier: number;
+    subsidyMultiplier: number;
   };
 }
 
@@ -123,7 +139,10 @@ export function calculateHeyaWeeklyFinances(heya: Heya, world: WorldState): Heya
       0;
     monthlyJsaSubsidy += subsidy;
   }
-  const weeklyJsaSubsidy = monthlyJsaSubsidy / 4;
+  // Gate-linked damped subsidy: the league-wide trailing-gate multiplier
+  // scales the rank-keyed subsidy at half strength.
+  const subsidyMult = gateSubsidyMultiplier(world);
+  const weeklyJsaSubsidy = (monthlyJsaSubsidy / 4) * subsidyMult;
 
   // Add sponsor tier income (from all sponsors in koenkai)
   let monthlySponsorTierIncome = 0;
@@ -138,15 +157,24 @@ export function calculateHeyaWeeklyFinances(heya: Heya, world: WorldState): Heya
   }
   const weeklySponsorTierIncome = monthlySponsorTierIncome / 4;
 
-  // JSA base operational grant (all stables, every week)
-  const jsaBaseGrant = JSA_STABLE_WEEKLY_GRANT;
+  // JSA operational grant split (centralized redistribution model):
+  // a fixed operational share plus the gate-linked redistribution share,
+  // which floats with trailing six-tournament gate health. At the neutral
+  // ratio the two sum to the legacy ¥120,000/week baseline.
+  const jsaBaseGrant = JSA_FIXED_OPERATIONAL_GRANT_WEEKLY;
+  const gateDistribution = weeklyGateDistribution(world);
 
   // Oyakata salary as heya income (real-world JSA model)
   const weeklyOyakataSalary = OYAKATA_SALARY_MONTHLY / 4;
 
   // Safety nets removed: no maintenance subsidy, no koenkai survival floor
   const effectiveIncome =
-    weeklyKoenkai + weeklyJsaSubsidy + weeklySponsorTierIncome + jsaBaseGrant + weeklyOyakataSalary;
+    weeklyKoenkai +
+    weeklyJsaSubsidy +
+    weeklySponsorTierIncome +
+    jsaBaseGrant +
+    gateDistribution +
+    weeklyOyakataSalary;
 
   // --- Expenses ---
   // NOTE: Sekitori salaries are now paid by JSA directly to rikishi (not heya expense)
@@ -222,6 +250,7 @@ export function calculateHeyaWeeklyFinances(heya: Heya, world: WorldState): Heya
       jsaSubsidy: weeklyJsaSubsidy,
       sponsorTier: weeklySponsorTierIncome,
       jsaGrant: jsaBaseGrant,
+      gateDistribution,
       oyakataSalary: weeklyOyakataSalary,
     },
     outgoings: {
@@ -230,6 +259,11 @@ export function calculateHeyaWeeklyFinances(heya: Heya, world: WorldState): Heya
       fixedOverhead,
       recruitment: recruitmentCost,
       infrastructureUpkeep,
+    },
+    funding: {
+      gateRatio: computeGateRatio(world),
+      gateDistributionMultiplier: gateDistributionMultiplier(world),
+      subsidyMultiplier: subsidyMult,
     },
   };
 }

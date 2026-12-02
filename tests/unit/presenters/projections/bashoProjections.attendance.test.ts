@@ -1,0 +1,62 @@
+import { describe, it, expect } from "vitest";
+import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { projectBashoUIDigest } from "@/presenters/projections/bashoProjections";
+import {
+  createInitialLeagueAttendanceState,
+  initializeBashoAttendance,
+  appendAttendanceDay,
+} from "@/engine/attendance/AttendanceService";
+
+function worldWithLiveBasho(withAttendance: boolean) {
+  const yoko = MockFactory.createRikishi("y1", {
+    rank: "yokozuna",
+    division: "makuuchi",
+    marketability: 85,
+  });
+  const world = MockFactory.createWorld({
+    rikishi: new Map([["y1", yoko]]),
+    attendanceState: createInitialLeagueAttendanceState(),
+    cyclePhase: "active_basho",
+  });
+  let basho = MockFactory.createBasho({ bashoName: "hatsu", day: 1 });
+  if (withAttendance) {
+    basho = {
+      ...basho,
+      attendance: initializeBashoAttendance(world, "hatsu"),
+    };
+    basho = appendAttendanceDay(world, basho);
+  }
+  return { ...world, currentBasho: basho };
+}
+
+describe("projectBashoUIDigest — attendance projection", () => {
+  it("projects the current day's persisted attendance facts", () => {
+    const world = worldWithLiveBasho(true);
+    const digest = projectBashoUIDigest(world);
+    expect(digest).not.toBeNull();
+    expect(digest!.attendance).toBeDefined();
+    const proj = digest!.attendance!;
+    expect(proj.ticketsSold).toBeGreaterThan(0);
+    expect(proj.ticketedCapacity).toBe(10816);
+    expect(proj.spectatorCapacity).toBe(11098);
+    expect(proj.turnstileAttendance).toBeLessThanOrEqual(proj.ticketsSold);
+    expect(typeof proj.sellout).toBe("boolean");
+    expect(typeof proj.fullHouse).toBe("boolean");
+    expect(proj.selloutStreak).toBeGreaterThanOrEqual(0);
+    expect(proj.fullHouseStreak).toBeGreaterThanOrEqual(0);
+  });
+
+  it("projects attendance as undefined when the basho carries none — never a fallback", () => {
+    const world = worldWithLiveBasho(false);
+    const digest = projectBashoUIDigest(world);
+    expect(digest).not.toBeNull();
+    expect(digest!.attendance).toBeUndefined();
+  });
+
+  it("never projects future days as recorded fact", () => {
+    const world = worldWithLiveBasho(true);
+    const digest = projectBashoUIDigest(world);
+    // Only day 1 is finalized; the projection must reflect day 1 only.
+    expect(digest!.attendance!.day).toBe(1);
+  });
+});

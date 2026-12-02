@@ -26,6 +26,7 @@ import {
   SanyakuCallout,
   BashoHeaderActions,
 } from "@/components/basho/BashoPageSections";
+import { AttendanceCard } from "@/components/basho/AttendanceCard";
 
 /** basho page. */
 export default function BashoPage() {
@@ -81,6 +82,9 @@ export default function BashoPage() {
         {bashoDigest?.sanyakuCallout && (
           <SanyakuCallout announcement={bashoDigest.sanyakuCallout} />
         )}
+
+        {/* Persisted crowd facts for the current day — never a forecast */}
+        {bashoDigest?.attendance && <AttendanceCard attendance={bashoDigest.attendance} />}
 
         {/* Nakabi highlight card — shown on day 8 */}
         {bashoDigest?.isNakabiDay && <NakabiHighlightCard projection={s.nakabiProjection} />}

@@ -44,6 +44,21 @@ export interface StandingEntry {
 }
 
 /** Complete digest for basho page */
+/** Current-day crowd facts for the live basho — persisted values only,
+ * never forecasts. Undefined when the basho carries no attendance. */
+export interface BashoAttendanceProjection {
+  day: number;
+  ticketsSold: number;
+  ticketedCapacity: number;
+  turnstileAttendance: number;
+  spectatorCapacity: number;
+  occupancyPct: number;
+  sellout: boolean;
+  fullHouse: boolean;
+  selloutStreak: number;
+  fullHouseStreak: number;
+}
+
 export interface BashoUIDigest {
   bashoName: BashoName;
   year: number;
@@ -62,6 +77,8 @@ export interface BashoUIDigest {
   postedThroughDay?: number;
   /** §3 rolling torikumi — next day's posted matches (empty on Day 14 while Day 15 is held). */
   upcomingMatches?: BoutMatchUI[];
+  /** Persisted crowd facts for the current day — absent when not modeled. */
+  attendance?: BashoAttendanceProjection;
 }
 
 // ── Heya UI Types ─────────────────────────────────────────────────────────────

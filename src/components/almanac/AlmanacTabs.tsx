@@ -168,7 +168,21 @@ export function PastBashosTab({ world }: { world: WorldState }) {
                     {yushoRikishi?.shikona ?? basho.yusho ?? "Reserved"}
                   </p>
                 </div>
-                <div className="text-right">
+                <div className="text-right space-y-1">
+                  {basho.attendance && (
+                    <div>
+                      <p className="text-xs uppercase text-muted-foreground font-semibold">
+                        Attendance
+                      </p>
+                      <p className="font-display font-bold tabular-nums">
+                        {basho.attendance.totalAttendance.toLocaleString("en-US")}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {basho.attendance.selloutDays}/15 sellout ·{" "}
+                        {basho.attendance.fullHouseDays}/15 full house
+                      </p>
+                    </div>
+                  )}
                   <Link to="/basho" className="text-primary hover:underline text-sm font-semibold">
                     View Full Results →
                   </Link>

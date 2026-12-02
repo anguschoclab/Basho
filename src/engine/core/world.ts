@@ -11,6 +11,8 @@
  */
 
 import type { WorldState } from "@/engine/types/world";
+import { BardEngine } from "@/engine/bard/BardEngine";
+import { rngForWorld } from "@/engine/core/rng";
 import type { BashoName, BoutResult, BashoState } from "@/engine/types/basho";
 import type { Id } from "@/engine/types/common";
 import { advanceOneDay, advanceDaysFast } from "@/engine/tick/tickDaily";
@@ -20,6 +22,10 @@ import { applyBoutResult } from "@/engine/bout/boutResultApplier";
 import { resolveAndApplyBout } from "@/engine/bout/boutPipeline";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
+import {
+  appendAttendanceDay,
+  detectStreakMilestone,
+} from "@/engine/attendance/AttendanceService";
 import { getActiveRikishi, getHeyaRoster } from "@/engine/core/queries";
 
 // New Lifecycle Services
@@ -125,6 +131,86 @@ export function advanceBashoDay(world: WorldState): WorldState {
     // resolveMorningOfDay so morning withdrawals give a fusenshō today and
     // are excluded from tomorrow's posted card.
     currentWorld = resolveImpacts(currentWorld, [ensureRollingTorikumi(currentWorld)]);
+
+    // Attendance: finalize the new day's crowd AFTER schedule, morning
+    // kyujo, and rolling torikumi resolve — the exact card and withdrawal
+    // state are inputs. Re-read the updated basho so the freshly posted
+    // matches/postedThroughDay are never overwritten by a stale object.
+    const bashoForAttendance = currentWorld.currentBasho;
+    if (bashoForAttendance) {
+      const before = bashoForAttendance.attendance;
+      const prevSellout =
+        before && before.days.length > 0
+          ? before.days[before.days.length - 1].selloutStreakAfter
+          : (before?.enteringSelloutStreakDays ?? 0);
+      const prevFullHouse =
+        before && before.days.length > 0
+          ? before.days[before.days.length - 1].fullHouseStreakAfter
+          : (before?.enteringFullHouseStreakDays ?? 0);
+      const withCrowd = appendAttendanceDay(currentWorld, bashoForAttendance);
+      currentWorld = { ...currentWorld, currentBasho: withCrowd };
+
+      // Milestone narrative — only configured crossings, never ordinary days.
+      const entry = withCrowd.attendance?.days.find((d) => d.day === nextDay);
+      if (entry) {
+        const selloutMilestone = detectStreakMilestone(prevSellout, entry.selloutStreakAfter);
+        const fullHouseMilestone = detectStreakMilestone(prevFullHouse, entry.fullHouseStreakAfter);
+        const milestone = fullHouseMilestone ?? selloutMilestone;
+        if (milestone !== undefined) {
+          const templatePath = fullHouseMilestone
+            ? "attendance.streak_milestone"
+            : "attendance.sellout_milestone";
+          const milestoneRng = rngForWorld(currentWorld, "attendance", `milestone-${nextDay}`);
+          const narrative = BardEngine.resolve(milestoneRng, templatePath, {
+            STREAK: milestone,
+          }).text;
+          const milestoneImpact = createImpactBuilder("attendanceMilestone")
+            .logEvent(
+              "BASHO_STATUS",
+              "basho",
+              {
+                status: "attendance_milestone",
+                incident: fullHouseMilestone ? "full_house_streak" : "sellout_streak",
+                day: nextDay,
+                score: milestone,
+                narrative,
+              },
+              { importance: milestone >= 300 ? "headline" : "major" }
+            )
+            .build();
+          currentWorld = resolveImpacts(currentWorld, [milestoneImpact]);
+        }
+
+        // Streak endings are narrative beats too — but only when the fallen
+        // streak was meaningful, or every lukewarm basho would generate noise.
+        const fullHouseEnded =
+          prevFullHouse >= 30 && entry.fullHouseStreakAfter === 0 && milestone === undefined;
+        const selloutEnded =
+          prevSellout >= 30 && entry.selloutStreakAfter === 0 && milestone === undefined;
+        if (fullHouseEnded || selloutEnded) {
+          const fallen = fullHouseEnded ? prevFullHouse : prevSellout;
+          const endRng = rngForWorld(currentWorld, "attendance", `streak-end-${nextDay}`);
+          const narrative = BardEngine.resolve(endRng, "attendance.streak_ended", {
+            STREAK: fallen,
+          }).text;
+          const endImpact = createImpactBuilder("attendanceStreakEnd")
+            .logEvent(
+              "BASHO_STATUS",
+              "basho",
+              {
+                status: "attendance_streak_ended",
+                incident: fullHouseEnded ? "full_house_streak" : "sellout_streak",
+                day: nextDay,
+                score: fallen,
+                narrative,
+              },
+              { importance: fallen >= 100 ? "headline" : "major" }
+            )
+            .build();
+          currentWorld = resolveImpacts(currentWorld, [endImpact]);
+        }
+      }
+    }
   }
 
   const eventImpact = createImpactBuilder("advanceDay")

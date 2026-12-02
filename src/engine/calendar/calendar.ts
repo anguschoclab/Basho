@@ -69,8 +69,8 @@ export const BASHO_CALENDAR: Record<
     month: 7,
     location: "Nagoya",
     // If your setting is “timeless”, keep the older venue string; determinism doesn’t care.
-    venue: "Aichi Prefectural Gymnasium",
-    venueJa: "愛知県体育館",
+    venue: "IG Arena",
+    venueJa: "IGアリーナ",
     season: "summer",
     description: "The midsummer basho, often the hottest and most grueling",
   },

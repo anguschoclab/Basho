@@ -88,6 +88,7 @@ const BEAT_LABELS: Record<MediaBeat, string> = {
   retirement_watch: "Retirement",
   discipline: "Discipline",
   controversy: "Controversy",
+  attendance: "Crowds",
 };
 
 const ALL_BEATS = Object.keys(BEAT_LABELS) as MediaBeat[];

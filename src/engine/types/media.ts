@@ -65,7 +65,8 @@ export type MediaBeat =
   | "feature"
   | "retirement_watch"
   | "discipline"
-  | "controversy";
+  | "controversy"
+  | "attendance";
 export type HeadlineTier = "local" | "national" | "main_event";
 
 export interface MediaHeadline {

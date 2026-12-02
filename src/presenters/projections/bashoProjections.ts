@@ -66,6 +66,32 @@ function projectDayMatches(
   return { matches, completedBouts };
 }
 
+
+/**
+ * Project the current day's persisted crowd facts — never a forecast.
+ * Returns undefined when the basho carries no attendance or the current
+ * day has not been finalized yet.
+ */
+function projectAttendance(
+  basho: NonNullable<WorldState["currentBasho"]>,
+  day: number
+): import("@/presenters/uiDigestTypes").BashoAttendanceProjection | undefined {
+  const entry = basho.attendance?.days.find((d) => d.day === day);
+  if (!entry) return undefined;
+  return {
+    day: entry.day,
+    ticketsSold: entry.ticketsSold,
+    ticketedCapacity: entry.ticketedCapacity,
+    turnstileAttendance: entry.turnstileAttendance,
+    spectatorCapacity: entry.spectatorCapacity,
+    occupancyPct: entry.occupancyPct,
+    sellout: entry.sellout,
+    fullHouse: entry.fullHouse,
+    selloutStreak: entry.selloutStreakAfter,
+    fullHouseStreak: entry.fullHouseStreakAfter,
+  };
+}
+
 /**
  * Project tournament live data for BashoPage.
  */
@@ -143,5 +169,6 @@ export function projectBashoUIDigest(world: WorldState): BashoUIDigest | null {
         : undefined,
     postedThroughDay,
     upcomingMatches,
+    attendance: projectAttendance(basho, day),
   };
 }

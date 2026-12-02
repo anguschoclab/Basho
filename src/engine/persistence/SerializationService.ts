@@ -90,6 +90,9 @@ function serializeBashoState(basho: BashoState): SerializedBashoState {
     ...(basho.maezumo ? { maezumo: basho.maezumo } : {}),
     ...(basho.postedThroughDay !== undefined ? { postedThroughDay: basho.postedThroughDay } : {}),
     ...(basho.reenteredOnDay ? { reenteredOnDay: basho.reenteredOnDay } : {}),
+    // Attendance day entries are immutable facts — a mid-basho save must
+    // restore them verbatim or finalized crowds would recompute on reload.
+    ...(basho.attendance ? { attendance: basho.attendance } : {}),
   };
 }
 
@@ -117,6 +120,7 @@ function deserializeBashoState(basho: SerializedBashoState): BashoState {
     ...(basho.maezumo ? { maezumo: basho.maezumo } : {}),
     ...(basho.postedThroughDay !== undefined ? { postedThroughDay: basho.postedThroughDay } : {}),
     ...(basho.reenteredOnDay ? { reenteredOnDay: basho.reenteredOnDay } : {}),
+    ...(basho.attendance ? { attendance: basho.attendance } : {}),
   };
 }
 
@@ -188,7 +192,7 @@ function serializeWorld(world: WorldState): SerializedWorldState {
     awardLog: world.awardLog,
     bloodlineRegistry: world.bloodlineRegistry,
     yokozunaVacancyStreak: world.yokozunaVacancyStreak,
-    planetRating: world.planetRating,
+    attendanceState: world.attendanceState,
 
     sparringPairs: world.sparringPairs ? mapToObject(world.sparringPairs) : undefined,
     heyaBrandIdentities: world.heyaBrandIdentities
@@ -355,7 +359,7 @@ function deserializeWorld(serialized: SerializedWorldState): WorldState {
     awardLog: s.awardLog,
     bloodlineRegistry: s.bloodlineRegistry,
     yokozunaVacancyStreak: s.yokozunaVacancyStreak,
-    planetRating: s.planetRating,
+    attendanceState: s.attendanceState,
 
     sparringPairs: s.sparringPairs ? objectToMap(s.sparringPairs) : undefined,
     heyaBrandIdentities: s.heyaBrandIdentities ? objectToMap(s.heyaBrandIdentities) : undefined,

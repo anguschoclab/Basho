@@ -33,6 +33,7 @@ import { projectGovernanceSummary, projectBashoResults } from "@/presenters/uiDi
 import { getHistory } from "@/presenters/worldAccess";
 import type { HoFInductee } from "@/presenters/engineAccess";
 import { useRecapDerived } from "@/hooks/useRecapDerived";
+import { RecapAttendanceSection } from "@/components/recap/RecapAttendanceSection";
 
 export default function RecapPage() {
   const { state, setPhase, applyPressConference } = useGame();
@@ -95,18 +96,16 @@ export default function RecapPage() {
 
       <div className="max-w-6xl mx-auto space-y-12 pb-24">
         {/* ═══ HERO SECTION ═══ */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b-2 border-border/20">
-          <PageHeader
-            eyebrow="POST-BASHO"
-            title="Basho Recap"
-            lede={`${bashoTitle} ${world.year} — The official ceremonial summary and world drift ledger.`}
-          />
-          <RecapHeroActions
-            onFinalize={handleContinue}
-            onBanzukeReveal={() => setShowBanzukeReveal(true)}
-            onPressConference={() => setShowPressConference(true)}
-          />
-        </div>
+        <RecapHeroSection
+          bashoTitle={bashoTitle}
+          year={world.year}
+          onContinue={handleContinue}
+          onBanzukeReveal={() => setShowBanzukeReveal(true)}
+          onPressConference={() => setShowPressConference(true)}
+        />
+
+        {/* Commercial outcome — persisted attendance facts only */}
+        {lastBasho?.attendance && <RecapAttendanceSection attendance={lastBasho.attendance} />}
 
         {/* ═══ CEREMONIAL LAYER ═══ */}
         {world && lastBasho && (
@@ -181,5 +180,31 @@ export default function RecapPage() {
         </Button>
       </div>
     </AppLayout>
+  );
+}
+
+interface RecapHeroSectionProps {
+  bashoTitle: string;
+  year: number;
+  onContinue: () => void;
+  onBanzukeReveal: () => void;
+  onPressConference: () => void;
+}
+
+function RecapHeroSection(props: RecapHeroSectionProps) {
+  const { bashoTitle, year, onContinue, onBanzukeReveal, onPressConference } = props;
+  return (
+    <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b-2 border-border/20">
+      <PageHeader
+        eyebrow="POST-BASHO"
+        title="Basho Recap"
+        lede={`${bashoTitle} ${year} — The official ceremonial summary and world drift ledger.`}
+      />
+      <RecapHeroActions
+        onFinalize={onContinue}
+        onBanzukeReveal={onBanzukeReveal}
+        onPressConference={onPressConference}
+      />
+    </div>
   );
 }

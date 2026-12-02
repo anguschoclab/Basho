@@ -88,6 +88,7 @@ const ALL_DOMAIN_NAMES = [
   "playoff",
   "dohyo_iri",
   "chains",
+  "attendance",
 ];
 
 async function loadDomainsInternal(): Promise<DomainMap> {

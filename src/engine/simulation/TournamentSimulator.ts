@@ -14,6 +14,7 @@ import { initializeBasho } from "@/engine/generation/WorldFactory";
 import { scheduleAllDivisionsDay } from "@/engine/calendar/schedule";
 import { stableTieBreak, sortStandings } from "@/engine/utils/sort";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
+import { appendAttendanceDay } from "@/engine/attendance/AttendanceService";
 import { announceConditionalSansho } from "@/engine/basho/conditionalSansho";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { evaluateNpcMorningKyujo } from "@/engine/tick/phases/phase01_basho_npc_tactics";
@@ -109,6 +110,17 @@ function simulateDay(
   workingWorld = resolveImpacts(workingWorld, [
     autonomouslyResolveDecisions(workingWorld, workingWorld._autonomousPolicy ?? "balanced"),
   ]);
+
+  // Attendance: finalize today's crowd after scheduling + morning kyujo and
+  // before bout resolution — same inputs as the tick/interactive paths.
+  {
+    const bashoNow = workingWorld.currentBasho ?? activeBasho;
+    const withCrowd = appendAttendanceDay(workingWorld, bashoNow);
+    if (withCrowd !== bashoNow) {
+      activeBasho = withCrowd;
+      workingWorld = { ...workingWorld, currentBasho: withCrowd };
+    }
+  }
 
   // Sanshō committee's morning-of-senshuraku session — provisional table on
   // days 1–14 plus "needs a win today" conditionals (WS-12 residual). Same

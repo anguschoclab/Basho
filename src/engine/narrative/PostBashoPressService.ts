@@ -39,6 +39,8 @@ export interface PressConferenceContext {
   playoffDivisions?: Set<string>;
   /** W AA7 — per-division tied leaders (playoff candidates). */
   divisionTopCandidates?: Record<string, Id[]>;
+  /** Persisted final-day crowd facts — crowd wording is never fabricated. */
+  finalDayAttendance?: { sellout: boolean; fullHouse: boolean };
 }
 
 /**
@@ -68,6 +70,8 @@ function generatePressConference(world: WorldState, context: PressConferenceCont
         wonViaPlayoff: context.wonViaPlayoff,
         venueFirstTitle,
         doubtedEntry,
+        // Crowd wording follows only the persisted final-day facts.
+        finalDayAttendance: context.finalDayAttendance,
       })
     );
   }

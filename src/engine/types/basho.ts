@@ -438,6 +438,13 @@ export interface BashoState {
   /** §3 rolling torikumi — highest basho day (1-15) whose pairings have been posted. */
   postedThroughDay?: number;
 
+  /**
+   * Honbasho attendance state — daily ticket sales vs turnstile crowds,
+   * sellout/full-house facts, and streak continuation. Absent for
+   * exhibitions/jungyo (not modeled in v1).
+   */
+  attendance?: import("@/engine/types/attendance").BashoAttendanceState;
+
   /** True for exhibition/jungyo basho — results do not count toward records or banzuke. */
   isExhibition?: boolean;
   /** Display name for exhibition basho (e.g. "Regional Jungyo Tour"). */
@@ -512,6 +519,13 @@ export interface BashoResult {
   };
 
   nextBanzuke?: BanzukeSnapshot;
+
+  /**
+   * Persisted attendance aggregate — present for real honbasho results.
+   * Optional only so sparse unit mocks remain valid; UI must never render
+   * attendance when absent.
+   */
+  attendance?: import("@/engine/types/attendance").BashoAttendanceSummary;
 }
 /** Type representing banzuke update hook result. */
 export interface BanzukeUpdateHookResult {

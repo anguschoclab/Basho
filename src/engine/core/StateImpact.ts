@@ -143,6 +143,7 @@ export type WritableWorldFields = Pick<
   | "pendingDegeikoInvites"
   | "factionPostures"
   | "yokozunaVacancyStreak"
+  | "attendanceState"
   | "events"
   | "lineage"
   | "encouragementLog"

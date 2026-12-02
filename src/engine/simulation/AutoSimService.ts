@@ -9,6 +9,10 @@ import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { runPostBashoInstitutionalSteps } from "@/engine/core/SimulationRunner";
 import { INTERIM_DURATION_DAYS } from "@/constants/engine/recruitmentExtended";
 import { simulateEntireBasho } from "@/engine/simulation/TournamentSimulator";
+import {
+  buildAttendanceSummary,
+  computeConcludedLeagueAttendance,
+} from "@/engine/attendance/AttendanceService";
 import { ChronicleService } from "@/engine/simulation/ChronicleService";
 import { SimTuningService, type TuningMetrics } from "@/engine/simulation/SimTuningService";
 import type { ChronicleReport } from "@/engine/types/records";
@@ -298,21 +302,33 @@ function publishBanzukeForSim(
   });
 
   // 2. Inject standings + history record into world before calling publishBanzukeUpdate
+  const concludingBasho = currentWorld.currentBasho
+    ? { ...currentWorld.currentBasho, standings: standingsForPublish }
+    : {
+        bashoName: bashoName,
+        year: currentWorld.year,
+        bashoNumber: getBashoNumber(bashoName) as 1 | 2 | 3 | 4 | 5 | 6,
+        day: 15,
+        matches: [],
+        standings: standingsForPublish,
+        isActive: false,
+      };
+  // Attendance — the headless loop bypasses concludeBashoCompetition, so the
+  // history record + league-state update must be applied here: day entries
+  // were finalized inside simulateEntireBasho and are immutable facts.
+  const attendanceSummary = buildAttendanceSummary(
+    concludingBasho as NonNullable<typeof currentWorld.currentBasho>,
+    currentWorld.attendanceState?.consecutiveSelloutBasho ?? 0
+  );
   const worldWithStandings: WorldState = {
     ...currentWorld,
     cyclePhase: "post_basho",
     _postBashoDays: 7,
-    currentBasho: currentWorld.currentBasho
-      ? { ...currentWorld.currentBasho, standings: standingsForPublish }
-      : {
-          bashoName: bashoName,
-          year: currentWorld.year,
-          bashoNumber: getBashoNumber(bashoName) as 1 | 2 | 3 | 4 | 5 | 6,
-          day: 15,
-          matches: [],
-          standings: standingsForPublish,
-          isActive: false,
-        },
+    currentBasho: concludingBasho,
+    attendanceState: computeConcludedLeagueAttendance(
+      currentWorld,
+      concludingBasho as NonNullable<typeof currentWorld.currentBasho>
+    ),
     history: [
       ...(currentWorld.history || []),
       {
@@ -329,6 +345,7 @@ function publishBanzukeForSim(
           yushoAmount: jsaYushoPrize("makuuchi", currentWorld.year ?? DEFAULT_START_YEAR),
           specialPrizes: jsaSanshoPrize(currentWorld.year ?? DEFAULT_START_YEAR),
         },
+        ...(attendanceSummary ? { attendance: attendanceSummary } : {}),
       },
     ],
   };
