@@ -17,6 +17,9 @@ import { computeClanElectorate } from "@/engine/governance/elections";
 import { conveneCommittee } from "@/engine/committee/committee";
 import { SANSHO_COMMITTEE } from "@/constants/engine/committee";
 import { planHeirLoans } from "@/engine/legacy/heirLoans";
+import { phase06_yearly_boundary } from "@/engine/tick/phases/phase06_yearly_boundary";
+import { resolveImpacts } from "@/engine/core/ImpactResolver";
+import { advanceDaysFast, advanceOneDay } from "@/engine/tick/tickDaily";
 import type { BoutContext } from "@/engine/bout/boutUtils";
 import type { BoutLogEntry } from "@/engine/types/basho";
 import type { CombatProfile, TacticalFamily } from "@/engine/types/combat";
@@ -364,5 +367,83 @@ describe("V22-38 — chaired legends do not count as available heirs", () => {
     const impact = planHeirLoans(world);
     expect(impact.entities?.rikishiUpdates?.has(donor.id)).toBe(true);
     expect(impact.entities?.rikishiUpdates?.get(donor.id)?.heyaId).toBe("receiver");
+  });
+});
+
+
+describe("V22-35 — elections use the post-succession world", () => {
+  it("the new board director is the successor, not the retired predecessor", () => {
+    const world = MockFactory.createWorld({
+      year: 2026,
+      week: 52,
+      transientContext: { boundaries: { yearBoundary: true } } as never,
+      hallOfFame: { inductees: [], inducted: {} } as never,
+    });
+    const heir = MockFactory.createRikishi("heir", {
+      heyaId: "h-election",
+      division: "juryo",
+      rank: "juryo",
+      rankNumber: 1,
+      age: 34,
+      birthYear: 1992,
+      sekitoriBashoCount: 20,
+    });
+    world.rikishi.set(heir.id, heir);
+    const predecessor = MockFactory.createOyakata("predecessor", {
+      heyaId: "h-election",
+      age: 66,
+    });
+    world.oyakata.set(predecessor.id, predecessor);
+    world.heyas.set(
+      "h-election",
+      MockFactory.createHeya("h-election", {
+        oyakataId: predecessor.id,
+        rikishiIds: [heir.id],
+        ichimon: "Dewanoumi",
+        reputation: 80,
+        politicalCapital: 80,
+      })
+    );
+
+    const next = resolveImpacts(world, [phase06_yearly_boundary(world)]);
+    const successorChair = next.heyas.get("h-election")?.oyakataId;
+    expect(successorChair).toBe("oyakata_promoted_heir");
+    const director = next.jsaBoard?.directors.find((d) => d.heyaId === "h-election");
+    expect(director?.oyakataId).toBe(successorChair);
+  });
+});
+
+
+describe("V22-45 — fast advance keeps basho-day micro effects", () => {
+  it("advanceDaysFast matches advanceOneDay fatigue recovery during active_basho", () => {
+    const rikishi = MockFactory.createRikishi("r-fast", {
+      heyaId: "h-fast",
+      fatigue: 10,
+      injured: false,
+    });
+    const world = MockFactory.createWorld({
+      cyclePhase: "active_basho",
+      rikishi: new Map([[rikishi.id, rikishi]]),
+      calendar: { month: 1, currentWeek: 1, currentDay: 1 },
+      currentBasho: {
+        id: "basho-fast",
+        year: 2026,
+        bashoNumber: 1,
+        bashoName: "hatsu",
+        day: 1,
+        matches: [],
+        standings: new Map(),
+        isActive: true,
+      } as never,
+    });
+    world.heyas.set("h-fast", MockFactory.createHeya("h-fast", { rikishiIds: [rikishi.id] }));
+
+    const fast = advanceDaysFast(world, 1);
+    const stepped = advanceOneDay(world);
+
+    expect(fast.rikishi.get(rikishi.id)?.fatigue).toBe(
+      stepped.rikishi.get(rikishi.id)?.fatigue
+    );
+    expect(fast.rikishi.get(rikishi.id)?.fatigue).toBeLessThan(10);
   });
 });

@@ -17,6 +17,7 @@ import {
   type ImpactBuilder,
   worldWithQueuedFields,
 } from "@/engine/core/ImpactBuilder";
+import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import { processYearEndInduction, createEmptyHallOfFame } from "@/engine/history/hallOfFame";
 import { tickYear } from "@/engine/npc/ticks";
@@ -91,7 +92,11 @@ export function phase06_yearly_boundary(world: WorldState): StateImpact {
 
   // 0.4 JSA Board Elections (Phase 4: Bi-Annual)
   if (world.year % 2 === 0) {
-    const electionImpact = runElections(world);
+    // Elections must read the same resolved base succession used: tenure and
+    // director identity belong to the incoming master, not the predecessor
+    // whose removal is still only queued inside this phase's impact batch.
+    const electionBase = resolveImpacts(world, [builder.build()]);
+    const electionImpact = runElections(electionBase);
     builder.merge(electionImpact);
   }
 

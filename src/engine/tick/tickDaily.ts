@@ -412,8 +412,14 @@ export function advanceDaysFast(
       }
     }
 
-    // Run one full advanceOneDay for the boundary/transition day
-    currentWorld = advanceOneDay(currentWorld, { ...opts, skipDailyMicroPhases: true });
+    // Run one full advanceOneDay for the boundary/transition day. During
+    // active_basho every day is already a boundary (safeBatch is always 1),
+    // so skipping daily micro buys no performance and permanently drops
+    // condition/fatigue maintenance that bout physics consumes.
+    currentWorld = advanceOneDay(currentWorld, {
+      ...opts,
+      skipDailyMicroPhases: currentWorld.cyclePhase !== "active_basho",
+    });
     daysAdvanced++;
     daysRemaining--;
     opts?.onProgress?.(daysAdvanced, currentWorld);

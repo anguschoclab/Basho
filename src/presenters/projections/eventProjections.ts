@@ -105,18 +105,39 @@ export function projectBashoResults(world: WorldState, lastBasho: BashoResult) {
     if (entry) junYusho.push(entry);
   }
 
-  const matches = world.currentBasho?.matches || [];
+  const kinboshiPairs: Array<{ winnerId: string; loserId: string }> = [];
+  const liveMatches = world.currentBasho?.matches || [];
+  if (liveMatches.length > 0) {
+    for (const m of liveMatches) {
+      if (!m.result?.isKinboshi) continue;
+      const winnerId = m.result.winnerRikishiId;
+      const loserId = m.result.loserRikishiId;
+      if (winnerId && loserId) kinboshiPairs.push({ winnerId, loserId });
+    }
+  } else {
+    // Recap renders after END_BASHO has cleared currentBasho. The persisted
+    // BashoResult is the surviving historical document, so use its curated
+    // kinboshi entries rather than fabricating an empty card.
+    for (const entry of lastBasho.keyBouts ?? []) {
+      if (entry.label !== "kinboshi") continue;
+      const winnerId =
+        entry.bout.winnerRikishiId ??
+        (entry.bout.winner === "east" ? entry.eastRikishiId : entry.westRikishiId);
+      const loserId =
+        entry.bout.loserRikishiId ??
+        (entry.bout.winner === "east" ? entry.westRikishiId : entry.eastRikishiId);
+      if (winnerId && loserId) kinboshiPairs.push({ winnerId, loserId });
+    }
+  }
   const kinboshi = [];
-  for (const m of matches) {
-    if (m.result?.isKinboshi) {
-      const winner = world.rikishi.get(m.result.winnerRikishiId ?? "");
-      const loser = world.rikishi.get(m.result.loserRikishiId ?? "");
-      if (winner && loser) {
-        kinboshi.push({
-          winner: cachedProject(winner),
-          loser: cachedProject(loser),
-        });
-      }
+  for (const pair of kinboshiPairs) {
+    const winner = world.rikishi.get(pair.winnerId);
+    const loser = world.rikishi.get(pair.loserId);
+    if (winner && loser) {
+      kinboshi.push({
+        winner: cachedProject(winner),
+        loser: cachedProject(loser),
+      });
     }
   }
 

@@ -268,6 +268,42 @@ describe("projectBashoResults", () => {
     expect(result.kinboshi[0].loser.id).toBe("y1");
   });
 
+  it("falls back to persisted keyBouts after currentBasho is cleared", () => {
+    // Regression pin: the recap projects after END_BASHO has cleared
+    // currentBasho, so kinboshi must come from the BashoResult document.
+    const maegashira = mockRikishi("m1", { shikona: "Giant Killer", heyaId: "h1" });
+    const yokozuna = mockRikishi("y1", { shikona: "Yokozuna", heyaId: "h2" });
+    const world = makeMockWorld({
+      rikishi: new Map([
+        ["m1", maegashira],
+        ["y1", yokozuna],
+      ]),
+    });
+    world.currentBasho = undefined;
+
+    const match = makeMatch("m1", "y1", {
+      isKinboshi: true,
+      winnerRikishiId: "m1",
+      loserRikishiId: "y1",
+    });
+    const basho = makeBashoResult({
+      keyBouts: [
+        {
+          label: "kinboshi",
+          bout: match.result!,
+          day: match.day,
+          eastRikishiId: match.eastRikishiId,
+          westRikishiId: match.westRikishiId,
+        },
+      ],
+    });
+
+    const result = projectBashoResults(world, basho);
+    expect(result.kinboshi).toHaveLength(1);
+    expect(result.kinboshi[0].winner.id).toBe("m1");
+    expect(result.kinboshi[0].loser.id).toBe("y1");
+  });
+
   it("skips non-kinboshi matches", () => {
     const r1 = mockRikishi("r1", { heyaId: "h1" });
     const r2 = mockRikishi("r2", { heyaId: "h2" });

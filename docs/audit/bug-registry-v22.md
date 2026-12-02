@@ -13,16 +13,16 @@
 > breakage · **P1** incorrect simulation semantics · **P2** UI lies/dead
 > controls · **P3** debt/latent.
 >
-> **20 of 49 FIXED** — dispositioned in §4 with pins and commit ids
+> **23 of 49 FIXED** — dispositioned in §4 with pins and commit ids
 > (8 P0/P1 on 2026-12-01 + 6 P2/P3 UI-honesty/serialization items on
-> 2026-12-02 + 6 bout/governance/legacy items in the current batch). 29 items open.
+> 2026-12-02 + 9 bout/governance/legacy/tick/UI items in the current waves). 26 items open.
 
 ## §1 Open — prioritized fix queue
 
 49 findings total (47 V22 + 2 v20 carryovers), re-prioritized across
-batches. **20 FIXED — dispositioned in §4 (8 P0/P1 on 2026-12-01, plus
-V22-14/15/16/03/46/47 on 2026-12-02, plus V22-25/26/27/36/37/38 in the
-current batch); 29 open below.** Order = severity,
+batches. **23 FIXED — dispositioned in §4 (8 P0/P1 on 2026-12-01, plus
+V22-14/15/16/03/46/47 on 2026-12-02, plus V22-25/26/27/35/36/37/38/45/04
+in the current waves); 26 open below.** Order = severity,
 then trigger frequency × blast radius. Severities normalized to the v16 convention — re-assessments:
 **V22-43 P1→P0** (universal deterministic sim corruption; every headless
 run incl. all diagnostics ran 14-day bashos), V22-14/15/16 P1→P2 (UI lies
@@ -31,9 +31,6 @@ V22-46/47 →P3 (narrow/latent). Detail rows in §2a–§2e.
 
 | # | ID | Sev | Item (see §2a–§2f for mechanism + fix) |
 | --- | --- | --- | --- |
-| 4 | V22-35 | P2 | `runElections` reads frozen pre-succession world — dead tenure writes, board seat dangles 2 years |
-| 7 | V22-45 | P2 | `advanceDaysFast` skips daily micro-phases on every basho day — "advance 7" diverges from 7×"advance 1" mid-basho |
-| 9 | V22-04 | P2 | `projectBashoResults` kinboshi always empty at recap (reads cleared `currentBasho`) |
 | 10 | V22-17 | P2 | Backcast sparkline fabricates 7/9 history points, clamps negatives to 0 |
 | 11 | V22-18 | P2 | Invented day-phase chrome (Morning/Afternoon/EoD cycling across days) |
 | 12 | V22-19 | P2 | `East_Asia` snake_case rendered verbatim on World Circuit hub |
@@ -73,7 +70,6 @@ commands, then traps/dead code.
 | ID | Sev | Location | Bug | Fix direction |
 | --- | --- | --- | --- | --- |
 
-| V22-04 | P2 | `presenters/projections/eventProjections.ts:84-97` | **`projectBashoResults` kinboshi always empty at recap** — reads `world.currentBasho?.matches` but runs post-END_BASHO where `currentBasho` is cleared (`banzuke/publish/snapshot.ts:104`); sibling `keyBouts.ts:77` has the `summary?.matches ?? currentBasho?.matches` fallback this lacks. KinboshiCard renders "No kinboshi" after real kinboshi bashos. | add the same `summary?.matches` fallback |
 | V22-05 | P3 | `worker/commands/meta.ts:26-63, 159-167` | **`ACCEPT_EXHIBITION`/`DECLINE_EXHIBITION`: no ownership gate + resolveImpacts bypass** — `pendingExhibitions` holds NPC invitations; neither handler checks `invitation.heyaId === playerHeyaId` (`cmd.heyaId` exists in the payload but is unused — dead field). A crafted command resolves/removes a rival's invitation; accept auto-selects *that heya's* top rikishi. Both also mutate via raw `rt.world = {…pendingExhibitions}` spread instead of `builder.updateWorldField` (the canonical path NPC code uses at `agents.ts:318`). | gate on `invitation.heyaId === playerHeyaId`; route the removal through `updateWorldField("pendingExhibitions", …)` |
 | V22-06 | P3 | `engine/media/MediaEventService.ts:97-131` via `worker/commands/governance.ts:64-70` | **`HANDLE_MEDIA_EVENT` + id-keyed governance commands resolve rulings addressed to rival heyas** — `targetHeyaId = ruling.heyaId ?? playerHeyaId` stamps the player's choice onto NPC rulings (adjusts their pressure/heat). Same unguarded class for `RESOLVE_CRISIS`, `RESOLVE_LOOP_DECISION`, `ISSUE_RULING`, `VOTE_COUNCIL_MOTION` — no existence/pending or ownership checks. Latent today (UI only lists player rulings) but the V21-04 gate convention should cover them. | same early-return gates as V21-04 |
 | V22-07 | P3 | `worker/commands/meta.ts:169-179` | `TRIGGER_SUCCESSION` fires for any heya — force a rival stable's succession. Only call site sends `playerHeyaId` (latent). | gate on `cmd.heyaId === playerHeyaId` |
@@ -128,7 +124,6 @@ bound and ≤10% opacity; `IncomeExpensesCards` binds real
 
 | ID | Sev | Location | Bug | Fix direction |
 | --- | --- | --- | --- | --- |
-| V22-35 | P2 | `tick/phases/phase06_yearly_boundary.ts:77,94` + `governance/elections.ts:148-151,227-255` | **`runElections` reads frozen world after succession merges** — phase06 queues succession writes at :77 then elections at :94 on the pre-merge world: `bumpTenure` credits the removed predecessor (dead write), `directors[].oyakataId` records the retired oyakata → `jsaBoard` dangles for 2 years, `chairmanScore` credits the outgoing master. | run elections on the resolved base (`successionBase` pattern) or reorder before the succession check |
 | V22-39 | P3 | `economy/GlobalCupService.ts:240-257` | `advanceTournament` shallow-copies the bracket array but mutates shared `GlobalCupMatch` objects in-place — writes leak into the input world (pure-phase contract violation; survives impact rollback). | map to new match objects `{...match, winnerRikishiId, result}` |
 | V22-40 | P3 | `economy/MochikyukinService.ts:104` | `if (currentMonth % 2 !== 0) return` pays Feb/Apr/Jun/Aug/Oct/Dec — `currentMonth` is 1-indexed so the comment's "0,2,4,6,8,10" schedule (Jan/Mar/…) is off-by-one. | align to intended months (1,3,5,7,9,11 or keep 2,4,… if the payout cadence is deliberate) |
 | V22-41 | P3 | `governance/myosekiMarket.ts` `buyMyoseki` | Self-buyback destroys money — buyer == listed `ownerHeyaId` skips the seller credit while the buyer debit applies. | credit the seller when buyer==owner (or early-return as a no-op) |
@@ -138,7 +133,6 @@ bound and ≤10% opacity; `IncomeExpensesCards` binds real
 
 | ID | Sev | Location | Bug | Fix direction |
 | --- | --- | --- | --- | --- |
-| V22-45 | P2 | `tick/tickDaily.ts:416` + `tickDaily.ts:540` | **`advanceDaysFast` skips daily micro-phases on every basho day** — `daysUntilPhaseTransition` returns 1 during `active_basho` so `safeBatch=1` → every tournament day skips `phase01_daily_micro` (condition decay, fatigue recovery, diet effects) — consumers feed bout physics (`conditionMultiplier`, fatigue→torque), so "advance 7" mid-basho produces different bout outcomes than 7×"advance 1"; skipped losses are permanent. | keep `phase01_daily_welfare`'s condition/fatigue step during `active_basho` (or accept + document the divergence) |
 
 ### §2f carried forward — re-verified OPEN (from v16–v20)
 
@@ -186,6 +180,9 @@ bound and ≤10% opacity; `IncomeExpensesCards` binds real
 | V22-36 | retired sanyo elders kept caucus votes | current batch — retired elders excluded from stockless-elder electorate; active stockless elder control pin |
 | V22-37 | committee vote tally inverted at cap | current batch — dissent is minority-capped and always recorded in `votesAgainst`; sansho cap pins + characterization snapshots re-based intentionally |
 | V22-38 | chaired legends counted as available heirs | current batch — `planHeirLoans` mirrors the chaired-legend exclusion; heir-loan pin |
+| V22-35 | elections read frozen pre-succession world | current batch — `phase06_yearly_boundary` resolves the queued batch before `runElections`; successor-director pin |
+| V22-45 | fast advance skipped basho daily micro | current batch — `advanceDaysFast` keeps daily micro during `active_basho` (where no batching exists anyway); fatigue-equivalence pin |
+| V22-04 | recap kinboshi read cleared `currentBasho` | current batch — `projectBashoResults` falls back to persisted `BashoResult.keyBouts`; recap projection pin |
 | V22-14 | fabricated attendance chrome | `5fb59f595` — stat removed from `PastBashosTab`; render pin `PastBashosTab.test.tsx` RED "Attendance"/"Full House" present → GREEN absent |
 | V22-15 | fake founding year from id slice | `5fb59f595` — conditional `foundedYear` render (hidden when absent) + genesis backfill: pure function of name/stature band, zero rng draws, seed-independent (`foundingYearForGenesisStable`); pins in `HeyaPreview.test.tsx` + `rosterTargets.test.ts` |
 | V22-16 | absolute week mislabeled as countdown | `5fb59f595` — `weeksRemaining = expiresAtWeek - world.week` on the DTO, card renders true countdown ("Expires this week" at 0); expired dead letters filtered in `projectExhibitions`; sibling panel aligned |
