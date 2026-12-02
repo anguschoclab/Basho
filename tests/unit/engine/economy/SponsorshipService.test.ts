@@ -295,7 +295,16 @@ describe("SponsorshipService", () => {
       expect(metadata?.churned).toContain("Local");
       expect(metadata?.churned).toContain("Corp");
       expect(metadata?.retained).toBe(0);
-      expect(resolvedWorld.sponsorPool?.sponsors.get("s_local")?.active).toBe(false);
+      // Churn is free-agency, not death: the sponsor stays active in the
+      // pool (re-recruitable by others), relationship severed, sentiment
+      // soured to the churn cap.
+      expect(resolvedWorld.sponsorPool?.sponsors.get("s_local")?.active).toBe(true);
+      expect(
+        resolvedWorld.sponsorPool?.sponsors
+          .get("s_local")
+          ?.relationships.some((r) => r.targetId === "h1")
+      ).toBe(false);
+      expect(resolvedWorld.sponsorPool?.sponsors.get("s_local")?.satisfaction).toBeLessThanOrEqual(25);
 
       const updatedKoenkai = resolvedWorld.sponsorPool?.koenkais.get("koenkai_h1");
       expect(updatedKoenkai?.members.length).toBe(0);
@@ -334,7 +343,12 @@ describe("SponsorshipService", () => {
       expect(metadata2?.churned?.length).toBe(1);
       expect(metadata2?.churned).toContain("Other");
       expect(metadata2?.retained).toBe(2);
-      expect(resolvedWorld.sponsorPool?.sponsors.get("s_other")?.active).toBe(false);
+      expect(resolvedWorld.sponsorPool?.sponsors.get("s_other")?.active).toBe(true);
+      expect(
+        resolvedWorld.sponsorPool?.sponsors
+          .get("s_other")
+          ?.relationships.some((r) => r.targetId === "h1")
+      ).toBe(false);
       expect(resolvedWorld.sponsorPool?.sponsors.get("s_local")?.active).toBe(true);
 
       const updatedKoenkai = resolvedWorld.sponsorPool?.koenkais.get("koenkai_h1");
