@@ -571,6 +571,28 @@ describe("evaluateSponsorRecruitmentCommon", () => {
     expect(impact.events ?? []).toHaveLength(0);
   });
 
+  it("charges the tier-scaled recruitment cost, same as the player path", () => {
+    // Parity pin: recruitSponsor (player) deducts SPONSOR_RECRUITMENT_COSTS[tier];
+    // the NPC path must pay the same. T2 cost is 400k.
+    const heya = heyaWithFunds(50_000_000);
+    const world = worldWithSponsors([makeSponsor("s1")], [], { heyas: new Map([["h1", heya]]) });
+    const impact = evaluateSponsorRecruitmentCommon(world, heya, oyakata, config);
+    const updatedHeya = impact.entities?.heyaUpdates?.get("h1") as { funds?: number } | undefined;
+    expect(updatedHeya?.funds).toBe(50_000_000 - 400_000);
+  });
+
+  it("does not recruit when funds cannot cover the fee even if runway passes", () => {
+    // Cash gate parity with the player: runway measures burn coverage, but a
+    // stable whose liquid funds are below the courtship fee cannot sign.
+    // Tiny roster → burn small enough that 300k clears the 6-month runway
+    // while falling short of the T2 400k fee.
+    const heya = heyaWithFunds(300_000);
+    const world = worldWithSponsors([makeSponsor("s1")], [], { heyas: new Map([["h1", heya]]) });
+    const impact = evaluateSponsorRecruitmentCommon(world, heya, oyakata, config);
+    expect(impact.worldFields?.sponsorPool).toBeUndefined();
+    expect(impact.entities?.heyaUpdates?.get("h1")).toBeUndefined();
+  });
+
   it("recruits the highest-prestigeAffinity eligible sponsor and emits the event", () => {
     const heya = heyaWithFunds(50_000_000);
     const world = worldWithSponsors(

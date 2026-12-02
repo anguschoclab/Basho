@@ -16,6 +16,7 @@ import { compareSponsorAffinity } from "@/engine/economy/sponsorshipQueries";
 import {
   NPC_RIKISHI_BURN_ESTIMATE_MONTHLY,
   NPC_FACILITY_BURN_MULTIPLIER,
+  SPONSOR_RECRUITMENT_COSTS,
 } from "@/constants/engine/economic";
 
 // @keep-export calculateRunwayMonths — live via same-file/dispatch call or public API contract
@@ -212,6 +213,14 @@ export function evaluateSponsorRecruitmentCommon(
   if (eligibleSponsors.length === 0) return builder.build();
 
   const selectedSponsor = eligibleSponsors[0];
+
+  // Parity with the player path (recruitSponsor in sponsorshipMutations):
+  // courtship costs the same tier-scaled fee the player pays. Previously
+  // the NPC path never charged — an npc-only cheat the parity audit exists
+  // to catch. Same cash gate as the player: insufficient funds, no deal.
+  const cost = SPONSOR_RECRUITMENT_COSTS[selectedSponsor.tier] ?? 0;
+  if (heya.funds < cost) return builder.build();
+
   const relationship = createSponsorRelationship(
     world,
     selectedSponsor.sponsorId,
@@ -219,6 +228,7 @@ export function evaluateSponsorRecruitmentCommon(
     config.relationshipStrength
   );
 
+  builder.updateHeya(heya.id, { funds: heya.funds - cost });
   builder.merge(addSponsorRelationship(world, selectedSponsor.sponsorId, relationship));
 
   const reasoning = config.getReasoning
