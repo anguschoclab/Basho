@@ -124,7 +124,7 @@ export function refreshStaffCandidatePool(world: WorldState): StateImpact {
       createPersonIdentity({
         id: personId,
         seed: world.seed,
-        birthYear: (world.year ?? 0) - age,
+        birthYear: Math.max(1900, (world.year ?? 0) - age),
         birthplaceContext: "japan_domestic",
       })
     );
@@ -178,7 +178,7 @@ export function hireStaffCandidate(
       createPersonIdentity({
         id: personId,
         seed: world.seed,
-        birthYear: (world.year ?? 0) - candidate.age,
+        birthYear: Math.max(1900, (world.year ?? 0) - candidate.age),
         birthplaceContext: "japan_domestic",
       })
     );

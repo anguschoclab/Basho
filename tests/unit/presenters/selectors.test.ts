@@ -234,6 +234,7 @@ describe("selectRecentEvents", () => {
       basho: [],
       milestone: [],
       facility: [],
+      culture: [],
       recoveries: [],
     });
   });

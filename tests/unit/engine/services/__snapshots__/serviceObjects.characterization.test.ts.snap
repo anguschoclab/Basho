@@ -968,6 +968,7 @@ exports[`DynastyService — golden master > tickSuccessionCheck at oyakata age 6
     "oyakataToAdd": [
       {
         "id": "oyakata_trustee_heya-1_2026",
+        "personId": "person:oyakata:oyakata_trustee_heya-1_2026",
         "heyaId": "heya-1",
         "name": "JSA Trustee (Shikona-oya-1 lineage)",
         "shikona": "Trustee",
@@ -996,6 +997,53 @@ exports[`DynastyService — golden master > tickSuccessionCheck at oyakata age 6
         },
         "successionReadiness": "stable"
       }
+    ]
+  },
+  "personIdentityUpserts": {
+    "__map": [
+      [
+        "person:oyakata:oyakata_trustee_heya-1_2026",
+        {
+          "id": "person:oyakata:oyakata_trustee_heya-1_2026",
+          "birthDate": {
+            "year": 1981,
+            "month": 11,
+            "day": 24
+          },
+          "birthTime": {
+            "precision": "exact",
+            "hour": 21,
+            "minute": 8
+          },
+          "birthPlace": {
+            "country": "Japan",
+            "region": "Aichi",
+            "timeZoneOffsetMinutes": 540,
+            "precision": "region",
+            "weight": 26
+          },
+          "birthPlacePrecision": "region",
+          "bloodType": "A",
+          "culturalProfile": {
+            "belief": {
+              "eto": 85,
+              "nineStarKi": 91,
+              "fourPillars": 27,
+              "western": 55,
+              "sukuyo": 61,
+              "rokuyo": 18,
+              "yakudoshi": 18,
+              "omikuji": 42,
+              "bloodType": 74
+            },
+            "ritualAffinity": 98,
+            "omenSensitivity": 85,
+            "reassuranceResponse": 55,
+            "socialConformity": 78
+          },
+          "provenance": "generated"
+        }
+      ]
     ]
   }
 }"
@@ -1060,6 +1108,7 @@ exports[`DynastyService — golden master > tickSuccessionCheck at oyakata age 7
     "oyakataToAdd": [
       {
         "id": "oyakata_trustee_heya-1_2026",
+        "personId": "person:oyakata:oyakata_trustee_heya-1_2026",
         "heyaId": "heya-1",
         "name": "JSA Trustee (Shikona-oya-1 lineage)",
         "shikona": "Trustee",
@@ -1088,6 +1137,53 @@ exports[`DynastyService — golden master > tickSuccessionCheck at oyakata age 7
         },
         "successionReadiness": "stable"
       }
+    ]
+  },
+  "personIdentityUpserts": {
+    "__map": [
+      [
+        "person:oyakata:oyakata_trustee_heya-1_2026",
+        {
+          "id": "person:oyakata:oyakata_trustee_heya-1_2026",
+          "birthDate": {
+            "year": 1981,
+            "month": 11,
+            "day": 24
+          },
+          "birthTime": {
+            "precision": "exact",
+            "hour": 21,
+            "minute": 8
+          },
+          "birthPlace": {
+            "country": "Japan",
+            "region": "Aichi",
+            "timeZoneOffsetMinutes": 540,
+            "precision": "region",
+            "weight": 26
+          },
+          "birthPlacePrecision": "region",
+          "bloodType": "A",
+          "culturalProfile": {
+            "belief": {
+              "eto": 85,
+              "nineStarKi": 91,
+              "fourPillars": 27,
+              "western": 55,
+              "sukuyo": 61,
+              "rokuyo": 18,
+              "yakudoshi": 18,
+              "omikuji": 42,
+              "bloodType": 74
+            },
+            "ritualAffinity": 98,
+            "omenSensitivity": 85,
+            "reassuranceResponse": 55,
+            "socialConformity": 78
+          },
+          "provenance": "generated"
+        }
+      ]
     ]
   }
 }"

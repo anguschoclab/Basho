@@ -128,7 +128,7 @@ export function foundPlayerStable(world: WorldState, builder: ImpactBuilder): bo
     createPersonIdentity({
       id: trusteePersonId,
       seed: world.seed,
-      birthYear: world.year - 45,
+      birthYear: Math.max(1900, world.year - 45),
       birthplaceContext: "japan_domestic",
     })
   );

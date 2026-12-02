@@ -65,6 +65,22 @@ function isSummary(entry: unknown): entry is RetiredRikishiSummary {
   );
 }
 
+
+function upsertSuccessorIdentity(builder: ImpactBuilder, world: WorldState, rikishi: Rikishi): void {
+  if (!rikishi.personId || world.personIdentities?.has(rikishi.personId)) return;
+  const birthDate = rikishi.birthMonth && rikishi.birthDay
+    ? { year: rikishi.birthYear, month: rikishi.birthMonth, day: rikishi.birthDay }
+    : undefined;
+  builder.upsertPersonIdentity(createPersonIdentity({
+    id: rikishi.personId,
+    seed: world.seed,
+    birthYear: rikishi.birthYear,
+    birthDate,
+    birthplaceContext: "legacy_personnel",
+    originHint: rikishi.origin,
+  }));
+}
+
 function computeHighestRank(rikishi: Rikishi | RetiredRikishiSummary): Rank {
   // Summaries already carry peakRank (computed from careerHistory at summarization).
   if (isSummary(rikishi)) return rikishi.peakRank;
@@ -446,22 +462,7 @@ export function triggerSuccession(
     currentOyakata,
     newOyakataId
   );
-  if (successorRikishi.personId && !world.personIdentities?.has(successorRikishi.personId)) {
-    const birthDate =
-      successorRikishi.birthMonth && successorRikishi.birthDay
-        ? { year: successorRikishi.birthYear, month: successorRikishi.birthMonth, day: successorRikishi.birthDay }
-        : undefined;
-    builder.upsertPersonIdentity(
-      createPersonIdentity({
-        id: successorRikishi.personId,
-        seed: world.seed,
-        birthYear: successorRikishi.birthYear,
-        birthDate,
-        birthplaceContext: "legacy_personnel",
-        originHint: successorRikishi.origin,
-      })
-    );
-  }
+  upsertSuccessorIdentity(builder, world, successorRikishi);
   builder.addOyakata(newOyakata);
 
   // The predecessor's active plan biases the successor's early planning.
@@ -736,7 +737,7 @@ function triggerSuccessionWithGeneric(
     createPersonIdentity({
       id: trusteePersonId,
       seed: world.seed,
-      birthYear: world.year - 45,
+      birthYear: Math.max(1900, world.year - 45),
       birthplaceContext: "japan_domestic",
     })
   );
