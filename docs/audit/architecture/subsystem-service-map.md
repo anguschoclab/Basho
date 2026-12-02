@@ -2,7 +2,7 @@
 
 > Status: GENERATED
 > Generated: 2026-12-02
-> Commit: 995a2cdcf
+> Commit: 64dd764fb
 > Methodology: Service filename scan plus exact basename references across tick, worker, presenter, and other source files.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: docs/audit/archive/subsystem-service-map-c2.md
@@ -14,6 +14,7 @@
 | `ExhibitionBashoService` | basho | `src/engine/basho/ExhibitionBashoService.ts` | 1 | 0 | 0 | 0 |
 | `NakabiService` | basho | `src/engine/basho/NakabiService.ts` | 1 | 0 | 2 | 1 |
 | `BookmarkService` | bookmark | `src/engine/bookmark/BookmarkService.ts` | 0 | 1 | 1 | 1 |
+| `TraditionalCalendarService` | calendar | `src/engine/calendar/TraditionalCalendarService.ts` | 0 | 0 | 0 | 1 |
 | `GlobalCupService` | economy | `src/engine/economy/GlobalCupService.ts` | 2 | 0 | 0 | 0 |
 | `InfrastructureService` | economy | `src/engine/economy/InfrastructureService.ts` | 2 | 1 | 1 | 3 |
 | `KachiNokoriService` | economy | `src/engine/economy/KachiNokoriService.ts` | 1 | 0 | 1 | 0 |
@@ -27,6 +28,7 @@
 | `CandidatePoolService` | generation | `src/engine/generation/CandidatePoolService.ts` | 1 | 1 | 1 | 1 |
 | `FamilyBondService` | generation | `src/engine/generation/FamilyBondService.ts` | 0 | 0 | 0 | 1 |
 | `MaezumoService` | generation | `src/engine/generation/MaezumoService.ts` | 0 | 0 | 0 | 2 |
+| `PersonIdentityService` | generation | `src/engine/generation/PersonIdentityService.ts` | 0 | 0 | 0 | 2 |
 | `TalentPoolService` | generation | `src/engine/generation/TalentPoolService.ts` | 3 | 1 | 3 | 3 |
 | `TalentPoolStateService` | generation | `src/engine/generation/TalentPoolStateService.ts` | 0 | 0 | 0 | 5 |
 | `GomenfudaService` | governance | `src/engine/governance/services/GomenfudaService.ts` | 1 | 1 | 1 | 0 |
@@ -73,7 +75,7 @@
 | `FogOfWarService` | recruitment | `src/engine/recruitment/FogOfWarService.ts` | 0 | 0 | 0 | 4 |
 | `ScoutingService` | recruitment | `src/engine/recruitment/ScoutingService.ts` | 0 | 0 | 2 | 2 |
 | `YouthAcademyService` | recruitment | `src/engine/recruitment/YouthAcademyService.ts` | 2 | 1 | 1 | 1 |
-| `AutoSimService` | simulation | `src/engine/simulation/AutoSimService.ts` | 1 | 0 | 0 | 2 |
+| `AutoSimService` | simulation | `src/engine/simulation/AutoSimService.ts` | 2 | 0 | 0 | 2 |
 | `ChronicleService` | simulation | `src/engine/simulation/ChronicleService.ts` | 0 | 0 | 0 | 1 |
 | `SimTuningService` | simulation | `src/engine/simulation/SimTuningService.ts` | 0 | 0 | 0 | 1 |
 | `DegeikoService` | training | `src/engine/training/DegeikoService.ts` | 1 | 1 | 0 | 1 |

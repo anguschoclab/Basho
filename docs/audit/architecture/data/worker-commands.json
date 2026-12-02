@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-02",
-  "commit": "995a2cdcf",
+  "commit": "64dd764fb",
   "commands": [
     {
       "type": "ACCEPT_EXHIBITION",
@@ -288,6 +288,30 @@
       "status": "HAS_EXACT_DISPATCH"
     },
     {
+      "type": "COMMAND_RESULT",
+      "references": [
+        "src/engine/worker/engine.worker.ts",
+        "src/engine/worker/types.ts",
+        "src/state/stores/gameStore.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/engine.worker.ts",
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/state/stores/gameStore.ts"
+      ],
+      "exactDispatchFiles": [],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "if (!",
+        "warn(",
+        "playerHeyaId"
+      ],
+      "status": "HAS_INDIRECT_DISPATCH_CANDIDATE"
+    },
+    {
       "type": "COMPLETE_TUTORIAL",
       "references": [
         "src/engine/worker/types.ts",
@@ -308,6 +332,26 @@
         "playerHeyaId"
       ],
       "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "CONSULT_URANAI",
+      "references": [
+        "src/engine/worker/commands/culture.ts",
+        "src/engine/worker/types.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/commands/culture.ts",
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [],
+      "exactDispatchFiles": [],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId",
+        "if (!"
+      ],
+      "status": "NO_KNOWN_DISPATCH_SITE"
     },
     {
       "type": "DECLINE_EXHIBITION",
@@ -622,9 +666,6 @@
       "type": "LOAD_WORLD",
       "references": [
         "src/engine/worker/types.ts",
-        "src/state/game/gameActions.ts",
-        "src/state/game/gameReducer.ts",
-        "src/state/game/gameTypes.ts",
         "src/state/game/provider/useWorkerSync.ts"
       ],
       "handlerFiles": [
@@ -714,6 +755,26 @@
         "playerHeyaId"
       ],
       "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "PERFORM_RITUAL",
+      "references": [
+        "src/engine/worker/commands/culture.ts",
+        "src/engine/worker/types.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/commands/culture.ts",
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [],
+      "exactDispatchFiles": [],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId",
+        "if (!"
+      ],
+      "status": "NO_KNOWN_DISPATCH_SITE"
     },
     {
       "type": "PLAYER_FOUND_STABLE",
@@ -1164,6 +1225,26 @@
       "status": "HAS_EXACT_DISPATCH"
     },
     {
+      "type": "SCHEDULE_CULTURAL_EVENT",
+      "references": [
+        "src/engine/worker/commands/culture.ts",
+        "src/engine/worker/types.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/commands/culture.ts",
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [],
+      "exactDispatchFiles": [],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId",
+        "if (!"
+      ],
+      "status": "NO_KNOWN_DISPATCH_SITE"
+    },
+    {
       "type": "SCOUT_CANDIDATE",
       "references": [
         "src/engine/worker/types.ts",
@@ -1334,6 +1415,26 @@
         "if (!"
       ],
       "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "SET_RITUAL_POLICY",
+      "references": [
+        "src/engine/worker/commands/culture.ts",
+        "src/engine/worker/types.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/commands/culture.ts",
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [],
+      "exactDispatchFiles": [],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId",
+        "if (!"
+      ],
+      "status": "NO_KNOWN_DISPATCH_SITE"
     },
     {
       "type": "SET_SCOUTING_INVESTMENT",

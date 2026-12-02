@@ -18,6 +18,7 @@ import { recruitmentCommands } from "@/engine/worker/commands/recruitment";
 import { governanceCommands } from "@/engine/worker/commands/governance";
 import { heyaCommands } from "@/engine/worker/commands/heya";
 import { economyCommands } from "@/engine/worker/commands/economy";
+import { cultureCommands } from "@/engine/worker/commands/culture";
 import { metaCommands } from "@/engine/worker/commands/meta";
 
 const rt = createWorkerRuntime();
@@ -28,6 +29,7 @@ const COMMAND_HANDLERS: CommandHandlerMap = {
   ...governanceCommands(rt),
   ...heyaCommands(rt),
   ...economyCommands(rt),
+  ...cultureCommands(rt),
   ...metaCommands(rt),
 };
 

@@ -2,7 +2,7 @@
 
 > Status: GENERATED
 > Generated: 2026-12-02
-> Commit: 995a2cdcf
+> Commit: 64dd764fb
 > Methodology: Exact extraction of type literals from engine/worker/types.ts, filtered against worker response types, plus textual dispatch/handler evidence.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: docs/audit/archive/worker-command-surface-c3.md
@@ -21,7 +21,9 @@
 | `BUY_MYOSEKI` | HAS_EXACT_DISPATCH | 1 | `src/hooks/useMyosekiMarket.ts` | `src/hooks/useMyosekiMarket.ts` | 0 | playerHeyaId |
 | `BUY_PHYSIO` | HAS_EXACT_DISPATCH | 2 | `src/components/rikishi/RikishiCarePanelSections.tsx` | `src/components/rikishi/RikishiCarePanelSections.tsx` | 0 | playerHeyaId, if (! |
 | `CHANGE_ICHIMON` | HAS_EXACT_DISPATCH | 1 | `src/components/governance/GovernancePoliticsTab.tsx` | `src/components/governance/GovernancePoliticsTab.tsx` | 0 | playerHeyaId |
+| `COMMAND_RESULT` | HAS_INDIRECT_DISPATCH_CANDIDATE | 2 | — | `src/state/stores/gameStore.ts` | 0 | if (!, warn(, playerHeyaId |
 | `COMPLETE_TUTORIAL` | HAS_EXACT_DISPATCH | 1 | `src/state/game/provider/useCommandActions.ts` | `src/state/game/provider/useCommandActions.ts` | 0 | playerHeyaId |
+| `CONSULT_URANAI` | NO_KNOWN_DISPATCH_SITE | 2 | — | — | 0 | playerHeyaId, if (! |
 | `DECLINE_EXHIBITION` | HAS_EXACT_DISPATCH | 1 | `src/components/dashboard/DashboardStatusSections.tsx`<br>`src/pages/RegionalHubPage.tsx` | `src/components/dashboard/DashboardStatusSections.tsx`<br>`src/pages/RegionalHubPage.tsx` | 0 | playerHeyaId |
 | `FINISH_EXHIBITION` | HAS_EXACT_DISPATCH | 1 | `src/state/game/provider/useCommandActions.ts` | `src/state/game/provider/useCommandActions.ts` | 0 | playerHeyaId |
 | `FIRE_STAFF` | HAS_EXACT_DISPATCH | 1 | `src/pages/StaffPage.tsx` | `src/pages/StaffPage.tsx` | 0 | playerHeyaId |
@@ -39,6 +41,7 @@
 | `MANAGE_ACADEMY` | HAS_EXACT_DISPATCH | 1 | `src/pages/RegionalHubPage.tsx` | `src/pages/RegionalHubPage.tsx` | 0 | playerHeyaId |
 | `OFFER_CONTRACT` | HAS_EXACT_DISPATCH | 1 | `src/hooks/useRecruitingState.ts`<br>`src/pages/TalentPoolPage.tsx` | `src/hooks/useRecruitingState.ts`<br>`src/pages/TalentPoolPage.tsx` | 0 | playerHeyaId |
 | `PAUSE_SIM` | HAS_EXACT_DISPATCH | 1 | `src/components/layout/TopNavBarSections.tsx`<br>`src/state/stores/gameStore.ts` | `src/components/layout/TopNavBarSections.tsx`<br>`src/state/stores/gameStore.ts` | 0 | playerHeyaId |
+| `PERFORM_RITUAL` | NO_KNOWN_DISPATCH_SITE | 2 | — | — | 0 | playerHeyaId, if (! |
 | `PLAYER_FOUND_STABLE` | HAS_EXACT_DISPATCH | 1 | `src/components/stable/StablePageTabs.tsx` | `src/components/stable/StablePageTabs.tsx` | 0 | playerHeyaId |
 | `POACH_CANDIDATE` | HAS_EXACT_DISPATCH | 1 | `src/pages/CandidatePoolPage.tsx` | `src/pages/CandidatePoolPage.tsx` | 0 | playerHeyaId |
 | `PREPAY_LOAN` | HAS_EXACT_DISPATCH | 1 | `src/pages/EconomyPage.tsx` | `src/pages/EconomyPage.tsx` | 0 | playerHeyaId |
@@ -58,6 +61,7 @@
 | `RESUME_SIM` | HAS_EXACT_DISPATCH | 1 | `src/components/layout/TopNavBarSections.tsx`<br>`src/state/stores/gameStore.ts` | `src/components/layout/TopNavBarSections.tsx`<br>`src/state/stores/gameStore.ts` | 0 | playerHeyaId |
 | `RETIRE_RIKISHI` | HAS_EXACT_DISPATCH | 2 | `src/state/game/provider/useCommandActions.ts` | `src/state/game/provider/useCommandActions.ts` | 0 | playerHeyaId, if (! |
 | `RETURN_MYOSEKI_LEASE` | HAS_EXACT_DISPATCH | 1 | `src/hooks/useMyosekiMarket.ts` | `src/hooks/useMyosekiMarket.ts` | 0 | playerHeyaId |
+| `SCHEDULE_CULTURAL_EVENT` | NO_KNOWN_DISPATCH_SITE | 2 | — | — | 0 | playerHeyaId, if (! |
 | `SCOUT_CANDIDATE` | HAS_EXACT_DISPATCH | 1 | `src/hooks/useRecruitingState.ts`<br>`src/pages/TalentPoolPage.tsx` | `src/hooks/useRecruitingState.ts`<br>`src/pages/TalentPoolPage.tsx` | 0 | playerHeyaId |
 | `SCOUT_POOL` | HAS_EXACT_DISPATCH | 1 | `src/hooks/useRecruitingState.ts`<br>`src/pages/TalentPoolPage.tsx` | `src/hooks/useRecruitingState.ts`<br>`src/pages/TalentPoolPage.tsx` | 0 | playerHeyaId |
 | `SEND_SCOUT` | HAS_EXACT_DISPATCH | 1 | `src/pages/ScoutingPage.tsx` | `src/pages/ScoutingPage.tsx` | 0 | playerHeyaId |
@@ -65,6 +69,7 @@
 | `SET_KESHO_CONFIG` | HAS_EXACT_DISPATCH | 2 | `src/state/game/provider/useCommandActions.ts` | `src/state/game/provider/useCommandActions.ts` | 0 | playerHeyaId, if (! |
 | `SET_RIKISHI_DIET` | HAS_EXACT_DISPATCH | 2 | `src/components/rikishi/RikishiCarePanelSections.tsx` | `src/components/rikishi/RikishiCarePanelSections.tsx` | 0 | playerHeyaId, if (! |
 | `SET_RIKISHI_EFFORT` | HAS_EXACT_DISPATCH | 2 | `src/components/rikishi/RikishiCarePanelSections.tsx` | `src/components/rikishi/RikishiCarePanelSections.tsx` | 0 | playerHeyaId, if (! |
+| `SET_RITUAL_POLICY` | NO_KNOWN_DISPATCH_SITE | 2 | — | — | 0 | playerHeyaId, if (! |
 | `SET_SCOUTING_INVESTMENT` | HAS_EXACT_DISPATCH | 1 | `src/state/game/provider/useCommandActions.ts` | `src/state/game/provider/useCommandActions.ts` | 0 | playerHeyaId |
 | `SET_TRAINING_STATE` | HAS_EXACT_DISPATCH | 2 | `src/hooks/useTrainingProfile.ts`<br>`src/hooks/useTrainingState.ts` | `src/hooks/useTrainingProfile.ts`<br>`src/hooks/useTrainingState.ts` | 0 | playerHeyaId, if (! |
 | `SET_TSUKEBITO` | HAS_EXACT_DISPATCH | 2 | `src/components/stable/StablePageTabs.tsx` | `src/components/stable/StablePageTabs.tsx` | 0 | playerHeyaId, if (! |
