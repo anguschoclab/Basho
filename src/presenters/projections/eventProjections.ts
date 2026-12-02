@@ -72,7 +72,31 @@ export function projectBashoResults(world: WorldState, lastBasho: BashoResult) {
     };
   };
 
-  const champion = lastBasho.yusho ? getRikishiData(lastBasho.yusho) : null;
+  const championBase = lastBasho.yusho ? getRikishiData(lastBasho.yusho) : null;
+  // The ceremony is a historical document. Live currentBashoWins/Losses are
+  // zeroed when the banzuke is published — in the interactive path that
+  // happens synchronously inside END_BASHO, so by recap time they fabricate
+  // a 0-0. The honest source is the persisted career snapshot, written in
+  // the same publish pass; pre-publish (tick-path post_basho window) the
+  // snapshot doesn't exist yet but the live fields are still truthful.
+  const championEntity = lastBasho.yusho ? world.rikishi.get(lastBasho.yusho) : undefined;
+  const championSnapshot = championEntity?.careerHistory?.find(
+    (snap) => snap.year === lastBasho.year && snap.bashoName === lastBasho.bashoName
+  );
+  const championRecord = championSnapshot
+    ? { wins: championSnapshot.wins, losses: championSnapshot.losses }
+    : championEntity && (championEntity.currentBashoWins ?? 0) + (championEntity.currentBashoLosses ?? 0) > 0
+      ? {
+          wins: championEntity.currentBashoWins ?? 0,
+          losses: championEntity.currentBashoLosses ?? 0,
+        }
+      : undefined;
+  const champion = championBase
+    ? {
+        ...championBase,
+        record: championRecord,
+      }
+    : null;
   const isPlayerChampion = champion?.rikishi?.heyaId === world.playerHeyaId;
 
   const junYusho: { rikishi: ReturnType<typeof projectRikishi>; heyaName: string }[] = [];

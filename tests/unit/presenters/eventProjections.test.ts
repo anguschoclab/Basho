@@ -80,6 +80,103 @@ describe("projectBashoResults", () => {
     expect(result.champion).toBeNull();
   });
 
+  it("champion carries the persisted career-snapshot record, not zeroed live fields", () => {
+    // Regression: the ceremony read live currentBashoWins/Losses, which are
+    // zeroed at banzuke publication — in the interactive path that happens
+    // synchronously inside END_BASHO, so the recap displayed a fabricated
+    // 0-0 for the yusho winner. The honest source is the persisted career
+    // snapshot written in the same publish pass.
+    const r1 = mockRikishi("r1", {
+      shikona: "Champion",
+      heyaId: "h1",
+      currentBashoWins: 0,
+      currentBashoLosses: 0,
+      careerHistory: [
+        {
+          id: "snap-1",
+          bashoId: "hatsu-2025",
+          year: 2025,
+          month: 1,
+          bashoName: "hatsu",
+          wins: 13,
+          losses: 2,
+        } as any,
+      ],
+    });
+    const world = makeMockWorld({ rikishi: new Map([["r1", r1]]) });
+    world.heyas.set("h1", { id: "h1", name: "Stable One" } as any);
+
+    const basho = makeBashoResult({ yusho: "r1" });
+    const result = projectBashoResults(world, basho);
+
+    expect(result.champion?.record).toEqual({ wins: 13, losses: 2 });
+  });
+
+  it("champion record falls back to live fields before the publish pass", () => {
+    // Tick-path post_basho window: the snapshot isn't written until banzuke
+    // publication, but live fields are still truthful there.
+    const r1 = mockRikishi("r1", {
+      shikona: "Champion",
+      heyaId: "h1",
+      currentBashoWins: 12,
+      currentBashoLosses: 3,
+      careerHistory: [],
+    });
+    const world = makeMockWorld({ rikishi: new Map([["r1", r1]]) });
+    world.heyas.set("h1", { id: "h1", name: "Stable One" } as any);
+
+    const basho = makeBashoResult({ yusho: "r1" });
+    const result = projectBashoResults(world, basho);
+
+    expect(result.champion?.record).toEqual({ wins: 12, losses: 3 });
+  });
+
+  it("champion record is undefined rather than a fabricated 0-0", () => {
+    // Post-publish with no matching snapshot: live fields are zeroed and
+    // meaningless — the ceremony must render nothing rather than a lie.
+    const r1 = mockRikishi("r1", {
+      shikona: "Champion",
+      heyaId: "h1",
+      currentBashoWins: 0,
+      currentBashoLosses: 0,
+      careerHistory: [],
+    });
+    const world = makeMockWorld({ rikishi: new Map([["r1", r1]]) });
+    world.heyas.set("h1", { id: "h1", name: "Stable One" } as any);
+
+    const basho = makeBashoResult({ yusho: "r1" });
+    const result = projectBashoResults(world, basho);
+
+    expect(result.champion?.record).toBeUndefined();
+  });
+
+  it("ignores snapshots from a different basho", () => {
+    const r1 = mockRikishi("r1", {
+      shikona: "Champion",
+      heyaId: "h1",
+      currentBashoWins: 0,
+      currentBashoLosses: 0,
+      careerHistory: [
+        {
+          id: "snap-old",
+          bashoId: "kyushu-2024",
+          year: 2024,
+          month: 11,
+          bashoName: "kyushu",
+          wins: 14,
+          losses: 1,
+        } as any,
+      ],
+    });
+    const world = makeMockWorld({ rikishi: new Map([["r1", r1]]) });
+    world.heyas.set("h1", { id: "h1", name: "Stable One" } as any);
+
+    const basho = makeBashoResult({ yusho: "r1" });
+    const result = projectBashoResults(world, basho);
+
+    expect(result.champion?.record).toBeUndefined();
+  });
+
   it("returns junYusho list with valid rikishi", () => {
     const r1 = mockRikishi("r1", { shikona: "Runner1", heyaId: "h1" });
     const r2 = mockRikishi("r2", { shikona: "Runner2", heyaId: "h1" });
