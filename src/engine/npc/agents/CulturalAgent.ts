@@ -53,7 +53,7 @@ export function spawnCulturalAgent(ctx: CulturalAgentContext): CulturalAgentResu
     const personId = rikishi?.personId;
     const person = personId ? world.personIdentities?.get(personId) : undefined;
     if (!rikishi || !personId || !person || rikishi.isRetired) continue;
-    const yakudoshi = calculateYakudoshi(person.birthDate, world.calendar?.year ?? world.year, "male");
+    const yakudoshi = calculateYakudoshi(person.birthDate, world.calendar?.year ?? world.year, person.sex);
     let score = yakudoshi.phase === "main" ? 100 : yakudoshi.phase === "adjacent" ? 70 : 20;
     if (rikishi.injured || (rikishi.injuryWeeksRemaining ?? 0) > 0) score += 15;
     if ((rikishi.currentBashoLosses ?? 0) > (rikishi.currentBashoWins ?? 0)) score += 10;

@@ -1,7 +1,7 @@
 import { SeededRNG } from "@/engine/core/rng";
 import type { CivilDate } from "@/engine/calendar/civilDate";
 import { civilDaysInMonth, isValidCivilDate } from "@/engine/calendar/civilDate";
-import type { PersonCulturalProfile, PersonIdentity, PersonRoleReference, UranaiTradition } from "@/engine/types/person";
+import type { PersonCulturalProfile, PersonIdentity, PersonRoleReference, PersonSex, UranaiTradition } from "@/engine/types/person";
 import type { WorldState } from "@/engine/types/world";
 import { birthplaceForOrigin, publicOriginForBirthplace, rollBirthplace, type BirthplaceGenerationContext } from "@/engine/generation/birthplaceDistribution";
 
@@ -51,11 +51,13 @@ export function createPersonIdentity(args: {
   provenance?: PersonIdentity["provenance"];
   birthplaceContext?: BirthplaceGenerationContext;
   originHint?: string;
+  sex?: PersonSex;
 }): PersonIdentity {
   const rng = new SeededRNG(`person:${args.seed}:${args.id}`);
   const birthDate = args.birthDate ?? rollCivilBirthDate(rng, args.birthYear);
   if (!isValidCivilDate(birthDate)) throw new Error(`Invalid birth date for person ${args.id}`);
-  const birthPlace = birthplaceForOrigin(args.originHint) ?? rollBirthplace(rng, args.birthplaceContext ?? "active_rikishi");
+  const context = args.birthplaceContext ?? "active_rikishi";
+  const birthPlace = birthplaceForOrigin(args.originHint) ?? rollBirthplace(rng, context);
   const bloodTypes = ["A", "B", "O", "AB"] as const;
   // Japan's approximate population distribution: A 40%, O 30%, B 20%, AB 10%.
   const bloodRoll = rng.int(1, 10);
@@ -66,6 +68,7 @@ export function createPersonIdentity(args: {
     birthTime: { precision: "exact", hour: rng.int(0, 23), minute: rng.int(0, 59) },
     birthPlace,
     birthPlacePrecision: birthPlace.latitude === undefined ? "region" : "exact",
+    sex: args.sex ?? (context === "active_rikishi" || context === "legacy_personnel" ? "male" : "unspecified"),
     bloodType,
     culturalProfile: rollCulturalProfile(rng),
     provenance: args.provenance ?? "generated",

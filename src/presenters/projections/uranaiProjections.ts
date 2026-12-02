@@ -56,7 +56,7 @@ export function projectPersonUranai(world: WorldState, personId: string, viewerH
   const eto = calculateEtoProfile(person.birthDate);
   const nine = calculateNineStarKi(person.birthDate).annualStar;
   const western = calculateWesternSign(person.birthDate);
-  const yaku = calculateYakudoshi(person.birthDate, world.year, "unspecified");
+  const yaku = calculateYakudoshi(person.birthDate, world.calendar?.year ?? world.year, person.sex);
   const knowledge = viewerHeyaId ? world.culture?.heyas?.[viewerHeyaId]?.knowledge?.[personId] : undefined;
   const knowsBlood = knowledge?.bloodTypeKnown === true;
   const avg = Object.values(person.culturalProfile.belief).reduce((a, b) => a + b, 0) / Object.values(person.culturalProfile.belief).length;

@@ -3,6 +3,7 @@ import type { CivilDate } from "@/engine/calendar/civilDate";
 
 export type PersonId = Id;
 export type BloodType = "A" | "B" | "O" | "AB";
+export type PersonSex = "male" | "female" | "unspecified";
 export type UranaiTradition =
   | "eto"
   | "nineStarKi"
@@ -53,6 +54,9 @@ export interface PersonIdentity {
   birthPlace: PersonBirthPlace;
   /** Coarse observer-facing precision retained separately from the intrinsic place fact. */
   birthPlacePrecision: "unknown" | "region" | "exact";
+  /** Sex used only where a tradition itself is sexed (notably yakudoshi ages);
+   * unspecified is honest for personnel whose public profile does not state it. */
+  sex: PersonSex;
   bloodType: BloodType;
   culturalProfile: PersonCulturalProfile;
   provenance: "generated" | "historical" | "player";

@@ -190,7 +190,7 @@ function deterministicTraditionReading(request: CulturalActionRequest, person: P
     headline = `Sukuyō mansion: ${sukuyo.mansion}`;
     detail = "The lunar mansion is used for karma and relationship texture, never as a talent override.";
   } else if (request.tradition === "yakudoshi") {
-    const yaku = calculateYakudoshi(person.birthDate, request.date.year, "male");
+    const yaku = calculateYakudoshi(person.birthDate, request.date.year, person.sex);
     headline = yaku.phase === "none" ? "No major yakudoshi year" : `Yakudoshi: ${yaku.phase} year`;
     detail = `Traditional counted age is ${yaku.countedAge}; purification is cultural reassurance, not medical or competitive certainty.`;
   } else if (request.tradition === "bloodType") {
