@@ -1,53 +1,17 @@
-import { describe, it, expect, vi } from "vitest";
-import { advanceInterim, advanceDay, getRikishiBashoStats } from "@/engine/core/world";
+/**
+ * getRikishiBashoStats selector tests.
+ *
+ * The advanceInterim/advanceDay pins that lived here were deleted with the
+ * wrappers themselves — they were dead pass-through re-exports of
+ * advanceDaysFast/advanceOneDay whose only consumer was this test, and the
+ * tickDaily import they required created a circular dependency
+ * (world.ts → tickDaily → pipelines → phases → world.ts) that made pipeline
+ * arrays load-order fragile. Canonical tick entry points now live solely in
+ * the tick layer.
+ */
+import { describe, it, expect } from "vitest";
+import { getRikishiBashoStats } from "@/engine/core/world";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import * as tickDaily from "@/engine/tick/tickDaily";
-
-vi.mock("@/engine/tick/tickDaily", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/engine/tick/tickDaily")>();
-  return {
-    ...actual,
-    advanceDaysFast: vi.fn((world: any) => ({ ...world, _mockAdvanced: true })),
-    advanceOneDay: vi.fn((world: any) => ({ ...world, _mockAdvancedDay: true })),
-  };
-});
-
-describe("advanceInterim", () => {
-  it("does not advance if cyclePhase is active_basho", () => {
-    const world = MockFactory.createWorld({ cyclePhase: "active_basho" });
-    const result = advanceInterim(world, 1);
-    expect(result).toBe(world);
-    expect(tickDaily.advanceDaysFast).not.toHaveBeenCalled();
-  });
-
-  it("advances 7 days by default when cyclePhase is interim", () => {
-    const world = MockFactory.createWorld({ cyclePhase: "interim" });
-    const result = advanceInterim(world);
-    expect(tickDaily.advanceDaysFast).toHaveBeenCalledWith(world, 7);
-    expect((result as any)._mockAdvanced).toBe(true);
-  });
-
-  it("advances Math.max(1, Math.trunc(weeks)) * 7 days when cyclePhase is pre_basho", () => {
-    const world = MockFactory.createWorld({ cyclePhase: "pre_basho" });
-    advanceInterim(world, 2.5);
-    expect(tickDaily.advanceDaysFast).toHaveBeenCalledWith(world, 14);
-  });
-
-  it("advances at least 7 days even if weeks < 1", () => {
-    const world = MockFactory.createWorld({ cyclePhase: "post_basho" });
-    advanceInterim(world, 0.5);
-    expect(tickDaily.advanceDaysFast).toHaveBeenCalledWith(world, 7);
-  });
-});
-
-describe("advanceDay", () => {
-  it("calls advanceOneDay", () => {
-    const world = MockFactory.createWorld();
-    const result = advanceDay(world);
-    expect(tickDaily.advanceOneDay).toHaveBeenCalledWith(world);
-    expect((result as any)._mockAdvancedDay).toBe(true);
-  });
-});
 
 describe("getRikishiBashoStats", () => {
   it("returns zeros if no currentBasho", () => {

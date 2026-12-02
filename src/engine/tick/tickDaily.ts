@@ -19,7 +19,6 @@ import type { WorldState, CyclePhase } from "@/engine/types/world";
 import {
   WEEKLY_TICK_THRESHOLD,
   MAX_DAYS_ADVANCE,
-  POST_BASHO_DAYS,
 } from "@/constants/engine/npcStrategy";
 import { addDaysCivil, civilDaysInMonth } from "@/engine/calendar/civilDate";
 import { getWorldCivilDate } from "@/engine/calendar/worldCivilDate";
@@ -28,7 +27,7 @@ import {
   MAX_MONTH,
   INTERIM_WARNING_THRESHOLD,
 } from "@/constants/engine/calendarExtended";
-import { INTERIM_DAYS, BASHO_FINAL_DAY } from "@/constants/engine/calendar";
+import { BASHO_FINAL_DAY } from "@/constants/engine/calendar";
 import { warn } from "@/engine/utils/Logger";
 import { shouldBlockTick, shouldHaltAdvance } from "@/engine/npc/decision/shouldHaltAdvance";
 import { clearQueryCaches } from "@/engine/core/queries";
@@ -544,45 +543,3 @@ function daysUntilPhaseTransition(world: WorldState): number {
 // PHASE INITIALIZERS (called by world.ts on phase entry)
 // ====
 
-/**
- * Enter post-basho phase.
- * Transitions the world state to the post-basho phase with 7 wrap-up days.
- *
- * @param {WorldState} world - The current world state.
- * @returns {WorldState} The updated world state in post_basho phase.
- *
- * @example
- * ```ts
- * const nextWorld = enterPostBasho(world);
- * console.log(nextWorld.cyclePhase); // "post_basho"
- * ```
- */
-export function enterPostBasho(world: WorldState): WorldState {
-  return {
-    ...world,
-    cyclePhase: "post_basho",
-    _postBashoDays: POST_BASHO_DAYS,
-  };
-}
-
-/**
- * Enter interim phase.
- * Transitions the world state to the interim phase with 42 days (6 weeks).
- *
- * @param {WorldState} world - The current world state.
- * @returns {WorldState} The updated world state in interim phase.
- *
- * @example
- * ```ts
- * const nextWorld = enterInterim(world);
- * console.log(nextWorld.cyclePhase); // "interim"
- * console.log(nextWorld._interimDaysRemaining); // 42
- * ```
- */
-export function enterInterim(world: WorldState): WorldState {
-  return {
-    ...world,
-    cyclePhase: "interim",
-    _interimDaysRemaining: INTERIM_DAYS, // Standard 6-week interim
-  };
-}

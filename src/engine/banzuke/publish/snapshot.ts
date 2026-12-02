@@ -10,7 +10,7 @@ import {
   indexBashoResult,
   makeBashoKey,
 } from "@/engine/history/historyIndex";
-import { enterInterim } from "@/engine/tick/tickDaily";
+import { enterInterim } from "@/engine/tick/phaseTransitions";
 import { getNextBasho, getBashoNumber } from "@/engine/calendar/calendar";
 
 type Builder = ReturnType<typeof createImpactBuilder>;

@@ -13,7 +13,6 @@
 import type { WorldState } from "@/engine/types/world";
 import type { BashoName, BoutResult, BashoState } from "@/engine/types/basho";
 import type { Id } from "@/engine/types/common";
-import { advanceOneDay, advanceDaysFast } from "@/engine/tick/tickDaily";
 import { resetBashoMediaTracking, handleMediaEvent } from "@/engine/media/MediaService";
 import { generateDayRecapHeadline } from "@/engine/media/MediaBoutService";
 import { applyBoutResult } from "@/engine/bout/boutResultApplier";
@@ -319,36 +318,6 @@ export function endBasho(world: WorldState): WorldState {
  */
 
 export { publishBanzukeUpdate } from "@/engine/banzuke/BanzukePublisher";
-
-/**
- * Advances the world state through the interim period (between tournaments).
- * Processes multiple weeks of daily ticks.
- *
- * @param {WorldState} world - The current world state.
- * @param {number} [weeks=1] - The number of weeks to advance.
- * @returns {WorldState} The updated world state.
- */
-export function advanceInterim(world: WorldState, weeks: number = 1): WorldState {
-  if (
-    world.cyclePhase !== "interim" &&
-    world.cyclePhase !== "pre_basho" &&
-    world.cyclePhase !== "post_basho"
-  )
-    return world;
-
-  const days = Math.max(1, Math.trunc(weeks)) * 7;
-  const currentWorld = advanceDaysFast(world, days);
-
-  return currentWorld;
-}
-
-/**
- * Advance a single day.
- * Delegates to the canonical advanceOneDay tick pipeline.
- */
-export function advanceDay(world: WorldState): WorldState {
-  return advanceOneDay(world);
-}
 
 // --- CANONICAL SELECTORS ---
 

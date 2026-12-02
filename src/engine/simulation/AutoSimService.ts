@@ -4,7 +4,7 @@ import { POST_BASHO_DAYS } from "@/constants/engine/npcStrategy";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BashoSimResult, BanzukeUpdateHook, BashoName } from "@/engine/types/basho";
 import { getBashoNumber } from "@/engine/calendar/calendar";
-import { enterPostBasho, enterInterim } from "@/engine/tick/tickDaily";
+import { enterPostBasho, enterInterim } from "@/engine/tick/phaseTransitions";
 import { advanceWithGates } from "@/engine/tick/advanceWithGates";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { runPostBashoInstitutionalSteps } from "@/engine/core/SimulationRunner";

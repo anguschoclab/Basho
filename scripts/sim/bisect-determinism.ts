@@ -12,7 +12,8 @@
 
 import { generateInitialWorld } from "@/engine/generation/WorldFactory";
 import { simulateEntireBasho } from "@/engine/simulation/TournamentSimulator";
-import { advanceOneDay, enterPostBasho, enterInterim } from "@/engine/tick/tickDaily";
+import { advanceOneDay } from "@/engine/tick/tickDaily";
+import { enterPostBasho, enterInterim } from "@/engine/tick/phaseTransitions";
 import { publishBanzukeUpdate } from "@/engine/banzuke/BanzukePublisher";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { getBashoNumber } from "@/engine/calendar/calendar";

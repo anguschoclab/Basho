@@ -3,9 +3,8 @@ import {
   advanceOneDay,
   advanceDays,
   advanceDaysFast,
-  enterPostBasho,
-  enterInterim,
 } from "@/engine/tick/tickDaily";
+import { enterPostBasho, enterInterim } from "@/engine/tick/phaseTransitions";
 import { makeMockWorld } from "@tests/unit/engine/utils";
 import * as pipelineRunner from "@/engine/tick/pipelineRunner";
 import { logger } from "@/engine/utils/Logger";
