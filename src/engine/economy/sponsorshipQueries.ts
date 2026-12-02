@@ -45,7 +45,10 @@ export const compareSponsorId = (a: Sponsor, b: Sponsor): number =>
  * ascending as the deterministic tiebreak.
  */
 export const compareSponsorAffinity = (a: Sponsor, b: Sponsor): number =>
-  b.prestigeAffinity - a.prestigeAffinity || compareSponsorId(a, b);
+  // Satisfaction breaks into the sort ahead of raw affinity: a sponsor who
+  // churned out of another stable carries a soured sentiment stamp, so
+  // fresh never-departed prospects correctly outrank them.
+  b.satisfaction - a.satisfaction || b.prestigeAffinity - a.prestigeAffinity || compareSponsorId(a, b);
 
 export const SPONSOR_TIER_INCOME: Record<import("@/engine/types/sponsors").SponsorTier, number> = {
   T0: SPONSOR_TIER_INCOME_T0,

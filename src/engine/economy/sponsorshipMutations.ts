@@ -12,7 +12,8 @@ import {
   recalculateKoenkaiBand,
   targetKoenkaiBandFromPrestige,
 } from "@/engine/economy/sponsorshipQueries";
-import { KOENKAI_MEMBER_STRENGTH } from "@/constants/engine/economyExtended";
+import {
+  CHURNED_SPONSOR_SATISFACTION_CAP, KOENKAI_MEMBER_STRENGTH } from "@/constants/engine/economyExtended";
 import { SPONSOR_RECRUITMENT_COSTS } from "@/constants/engine/economic";
 import { STAR_POWER_SATISFACTION_WEIGHT } from "@/constants/engine/sponsors";
 
@@ -178,8 +179,16 @@ export function processSponsorChurn(world: WorldState, _rng?: SeededRNG): StateI
 
       for (const sponsorId of membersToRemove) {
         const sponsor = world.sponsorPool?.sponsors.get(sponsorId);
+        // Churn is free-agency, not death: the sponsor leaves this heya but
+        // stays active in the pool, available to others. Previously churn
+        // marked active:false — since filterEligibleSponsors skips inactive
+        // sponsors and nothing regenerates the pool, every churn event
+        // permanently destroyed league sponsor income (a one-way valve:
+        // league sponsorTier fell from 7,625k/wk at worldgen to 1,875k/wk
+        // by year 2, digging the insolvency holes). Satisfaction sours on
+        // the exit, making the departed a weaker re-recruitment pick.
         builder.updateSponsor(sponsorId, {
-          active: false,
+          satisfaction: Math.min(sponsor?.satisfaction ?? 50, CHURNED_SPONSOR_SATISFACTION_CAP),
           relationships: (sponsor?.relationships ?? []).filter(
             (r) => !(r.targetType === "heya" && r.targetId === heya.id)
           ),

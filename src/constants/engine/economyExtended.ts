@@ -200,3 +200,9 @@ export function outsideIncomeStarFactor(marketability: number): number {
 /** Seeded jitter band on per-basho patronage (party size varies). */
 export const PATRONAGE_JITTER_MIN = 0.85;
 export const PATRONAGE_JITTER_SPAN = 0.3;
+
+/** Satisfaction ceiling stamped on a sponsor that churns out of a heya.
+ *  The exit sours the relationship memory — the departed sponsor becomes a
+ *  weaker re-recruitment pick — without destroying the entity: churn is
+ *  free-agency, not death, so the league pool is no longer a one-way valve. */
+export const CHURNED_SPONSOR_SATISFACTION_CAP = 25;

@@ -1,6 +1,6 @@
 /**
  * probe-insolvency.ts — measure income/expense structure driving year-1 heya insolvency.
- * Runs the autosim for one year, then dumps the FinanceCalculator breakdown
+ * Runs the autosim for two years, then dumps the FinanceCalculator breakdown
  * for every heya, sorted by funds, with league aggregates.
  */
 import { generateInitialWorld } from "@/engine/generation/WorldFactory";
@@ -25,10 +25,10 @@ async function main() {
   const start = [...world.heyas.values()].map((h) => h.funds);
   console.log(`start avg=${Math.round(start.reduce((a, b) => a + b, 0) / start.length) / 1e6}M min=${Math.min(...start) / 1e6}M`);
 
-  // simulate one year (52 weeks)
-  const simmed = runAutoSim(world, { duration: { type: "years", count: 1 }, stopConditions: [], verbosity: "minimal", delegationPolicy: "balanced", observerMode: true });
+  // simulate two years (the year-2 squeeze window)
+  const simmed = runAutoSim(world, { duration: { type: "years", count: 2 }, stopConditions: [], verbosity: "minimal", delegationPolicy: "balanced", observerMode: true });
   const w = simmed.finalWorld;
-  console.log("\n=== after 1 year ===");
+  console.log("\n=== after 2 years ===");
 
   const rows: string[] = [];
   let insolventCount = 0;
