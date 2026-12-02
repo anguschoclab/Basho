@@ -2,6 +2,12 @@
 # Phase purity lint — flags direct Map.set/Map.delete on world.* maps
 # outside of ImpactBuilder and ImpactResolver.
 #
+# Escape hatch: a line bearing the `@world-builder` annotation (with an
+# inline justification comment) is a documented intentional write in a
+# synchronous non-impact path — e.g. world-building/ownership boundaries
+# or the playoff highlight write. Exceptions stay greppable for review:
+#   grep -rn "@world-builder" src/engine/
+#
 # Usage: bash scripts/purity-lint.sh
 # Exit code: 0 if no violations, 1 if violations found
 
@@ -20,7 +26,7 @@ for pattern in "world.heyas.set" "world.rikishi.set" "world.staff.set" "world.oy
     --exclude="ImpactResolver.ts" \
     --exclude-dir="tests" \
     --exclude-dir="__tests__" \
-    2>/dev/null || true)
+    2>/dev/null | grep -v "@world-builder" || true)
   if [ -n "$matches" ]; then
     echo "VIOLATION: Direct mutation '$pattern' found:"
     echo "$matches"
