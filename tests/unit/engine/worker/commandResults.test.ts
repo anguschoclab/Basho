@@ -13,6 +13,7 @@ import { metaCommands } from "@/engine/worker/commands/meta";
 import { lifecycleCommands } from "@/engine/worker/commands/lifecycle";
 import { governanceCommands } from "@/engine/worker/commands/governance";
 import { economyCommands } from "@/engine/worker/commands/economy";
+import { recruitmentCommands } from "@/engine/worker/commands/recruitment";
 import type { WorkerRuntime } from "@/engine/worker/runtime";
 import type { WorldState } from "@/engine/types/world";
 import type { PendingExhibition } from "@/engine/types/world";
@@ -214,5 +215,52 @@ describe("command result contract — economy domain", () => {
       holderId: "o-1",
     });
     expect(result).toMatchObject({ status: "rejected" });
+  });
+});
+
+describe("command result contract — recruitment domain", () => {
+  it("OFFER_CONTRACT from a non-player heya returns rejected", () => {
+    const rt = makeRt(baseWorld());
+    const result = recruitmentCommands(rt).OFFER_CONTRACT!({
+      type: "OFFER_CONTRACT",
+      candidateId: "c-1",
+      heyaId: RIVAL,
+    });
+    expect(result).toMatchObject({ status: "rejected" });
+  });
+
+  it("BUILD_YOUTH_ACADEMY for a rival heya returns rejected", () => {
+    const rt = makeRt(baseWorld());
+    const result = recruitmentCommands(rt).BUILD_YOUTH_ACADEMY!({
+      type: "BUILD_YOUTH_ACADEMY",
+      heyaId: RIVAL,
+    });
+    expect(result).toMatchObject({ status: "rejected" });
+    expect((result as { reason?: string })?.reason).toMatch(/player/);
+  });
+
+  it("SEND_SCOUT returns rejected when no world is loaded", () => {
+    const rt = makeRt(baseWorld());
+    rt.world = null;
+    const result = recruitmentCommands(rt).SEND_SCOUT!({
+      type: "SEND_SCOUT",
+      heyaId: PLAYER,
+      scoutStaffId: "st-1",
+      tier: "local",
+    });
+    expect(result).toMatchObject({ status: "rejected", reason: "no world loaded" });
+  });
+
+  it("OFFER_CONTRACT surfaces service-level failure as rejected with the service reason", () => {
+    // Candidate c-missing does not exist — offerCandidate fails inside the
+    // service. The contract must surface that reason, not just the ERROR post.
+    const rt = makeRt(baseWorld());
+    const result = recruitmentCommands(rt).OFFER_CONTRACT!({
+      type: "OFFER_CONTRACT",
+      candidateId: "c-missing",
+      heyaId: PLAYER,
+    });
+    expect(result).toMatchObject({ status: "rejected" });
+    expect((result as { reason?: string })?.reason).toBeTruthy();
   });
 });

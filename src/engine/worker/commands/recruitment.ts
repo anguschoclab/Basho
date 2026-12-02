@@ -27,7 +27,11 @@ export function recruitmentCommands(rt: WorkerRuntime): CommandHandlerMap {
       if (rt.world) {
         // Ownership gate — offers register the heya as a competing suitor and
         // move the candidate to in_talks; only the player's stable may bid.
-        if (cmd.heyaId !== rt.world.playerHeyaId) return;
+        if (cmd.heyaId !== rt.world.playerHeyaId)
+          return {
+            status: "rejected",
+            reason: "command is only available for the player-owned heya",
+          };
         const result = talentpool.offerCandidate(
           rt.world,
           cmd.candidateId,
@@ -39,10 +43,13 @@ export function recruitmentCommands(rt: WorkerRuntime): CommandHandlerMap {
           rt.world = resolveImpacts(rt.world, [result.impact]);
           rt.emitDigest();
           rt.syncWorld();
+          return { status: "applied" };
         } else {
           rt.post({ type: "ERROR", message: result.reason || "Offer failed" });
+          return { status: "rejected", reason: result.reason || "Offer failed" };
         }
       }
+      return { status: "rejected", reason: "no world loaded" };
     },
     SCOUT_POOL: (cmd) => {
       if (rt.world) {
@@ -53,13 +60,19 @@ export function recruitmentCommands(rt: WorkerRuntime): CommandHandlerMap {
           rt.world = resolveImpacts(rt.world, [result.impact]);
           rt.emitDigest();
           rt.syncWorld();
+          return { status: "applied" };
         } else {
           rt.post({
             type: "ERROR",
             message: ("reason" in result ? String(result.reason) : "") || "Scout failed",
           });
+          return {
+            status: "rejected",
+            reason: ("reason" in result ? String(result.reason) : "") || "Scout failed",
+          };
         }
       }
+      return { status: "rejected", reason: "no world loaded" };
     },
     SCOUT_CANDIDATE: (cmd) => {
       if (rt.world) {
@@ -70,28 +83,41 @@ export function recruitmentCommands(rt: WorkerRuntime): CommandHandlerMap {
           rt.world = resolveImpacts(rt.world, [result.impact]);
           rt.emitDigest();
           rt.syncWorld();
+          return { status: "applied" };
         } else {
           rt.post({
             type: "ERROR",
             message: ("reason" in result ? String(result.reason) : "") || "Scout failed",
           });
+          return {
+            status: "rejected",
+            reason: ("reason" in result ? String(result.reason) : "") || "Scout failed",
+          };
         }
       }
+      return { status: "rejected", reason: "no world loaded" };
     },
     POACH_CANDIDATE: (cmd) => {
       if (rt.world) {
         // Ownership gate — poaching registers the heya as an aggressive suitor;
         // only the player's stable may poach.
-        if (cmd.heyaId !== rt.world.playerHeyaId) return;
+        if (cmd.heyaId !== rt.world.playerHeyaId)
+          return {
+            status: "rejected",
+            reason: "command is only available for the player-owned heya",
+          };
         const result = poachCandidate(rt.world, cmd.candidateId, cmd.heyaId);
         if (result.ok && result.impact) {
           rt.world = resolveImpacts(rt.world, [result.impact]);
           rt.emitDigest();
           rt.syncWorld();
+          return { status: "applied" };
         } else {
           rt.post({ type: "ERROR", message: result.reason || "Poach failed" });
+          return { status: "rejected", reason: result.reason || "Poach failed" };
         }
       }
+      return { status: "rejected", reason: "no world loaded" };
     },
     SET_SCOUTING_INVESTMENT: (cmd) => {
       if (rt.world) {
@@ -102,18 +128,26 @@ export function recruitmentCommands(rt: WorkerRuntime): CommandHandlerMap {
         const impact = setScoutingInvestment(rt.world, cmd.rikishiId, cmd.investment);
         rt.world = resolveImpacts(rt.world, [impact]);
         rt.syncAndDigest();
+        return { status: "applied" };
       }
+      return { status: "rejected", reason: "no world loaded" };
     },
     ...academyCommandHandlers(rt),
     SEND_SCOUT: (cmd) => {
       if (rt.world) {
         // Ownership gate — the mission debits the heya's funds; only the
         // player's stable may dispatch scouts.
-        if (cmd.heyaId !== rt.world.playerHeyaId) return;
+        if (cmd.heyaId !== rt.world.playerHeyaId)
+          return {
+            status: "rejected",
+            reason: "command is only available for the player-owned heya",
+          };
         const impact = sendScout(rt.world, cmd.heyaId, cmd.scoutStaffId, cmd.tier);
         rt.world = resolveImpacts(rt.world, [impact]);
         rt.syncAndDigest();
+        return { status: "applied" };
       }
+      return { status: "rejected", reason: "no world loaded" };
     },
   };
 }
@@ -123,59 +157,101 @@ function academyCommandHandlers(rt: WorkerRuntime): CommandHandlerMap {
   return {
     BUILD_FOREIGN_ACADEMY: (cmd) => {
       if (rt.world) {
-        if (cmd.heyaId !== rt.world.playerHeyaId) return;
+        if (cmd.heyaId !== rt.world.playerHeyaId)
+          return {
+            status: "rejected",
+            reason: "command is only available for the player-owned heya",
+          };
         const impact = WorldCircuitService.buildForeignAcademy(rt.world, cmd.heyaId, cmd.region);
         rt.world = resolveImpacts(rt.world, [impact]);
         rt.syncAndDigest();
+        return { status: "applied" };
       }
+      return { status: "rejected", reason: "no world loaded" };
     },
     BUILD_YOUTH_ACADEMY: (cmd) => {
       if (rt.world) {
-        if (cmd.heyaId !== rt.world.playerHeyaId) return;
+        if (cmd.heyaId !== rt.world.playerHeyaId)
+          return {
+            status: "rejected",
+            reason: "command is only available for the player-owned heya",
+          };
         const impact = buildYouthAcademy(rt.world, cmd.heyaId);
         rt.world = resolveImpacts(rt.world, [impact]);
         rt.syncAndDigest();
+        return { status: "applied" };
       }
+      return { status: "rejected", reason: "no world loaded" };
     },
     UPGRADE_YOUTH_ACADEMY: (cmd) => {
       if (rt.world) {
-        if (cmd.heyaId !== rt.world.playerHeyaId) return;
+        if (cmd.heyaId !== rt.world.playerHeyaId)
+          return {
+            status: "rejected",
+            reason: "command is only available for the player-owned heya",
+          };
         const impact = upgradeYouthAcademy(rt.world, cmd.heyaId);
         rt.world = resolveImpacts(rt.world, [impact]);
         rt.syncAndDigest();
+        return { status: "applied" };
       }
+      return { status: "rejected", reason: "no world loaded" };
     },
     INVEST_ACADEMY: (cmd) => {
       if (rt.world) {
-        if (cmd.heyaId !== rt.world.playerHeyaId) return;
+        if (cmd.heyaId !== rt.world.playerHeyaId)
+          return {
+            status: "rejected",
+            reason: "command is only available for the player-owned heya",
+          };
         const impact = investInAcademy(rt.world, cmd.heyaId, cmd.amount);
         rt.world = resolveImpacts(rt.world, [impact]);
         rt.syncAndDigest();
+        return { status: "applied" };
       }
+      return { status: "rejected", reason: "no world loaded" };
     },
     HIRE_ACADEMY_STAFF: (cmd) => {
       if (rt.world) {
-        if (cmd.heyaId !== rt.world.playerHeyaId) return;
+        if (cmd.heyaId !== rt.world.playerHeyaId)
+          return {
+            status: "rejected",
+            reason: "command is only available for the player-owned heya",
+          };
         const impact = hireAcademyStaff(rt.world, cmd.heyaId, cmd.role);
         rt.world = resolveImpacts(rt.world, [impact]);
         rt.syncAndDigest();
+        return { status: "applied" };
       }
+      return { status: "rejected", reason: "no world loaded" };
     },
     PROMOTE_INTAKE: (cmd) => {
       if (rt.world) {
-        if (cmd.heyaId !== rt.world.playerHeyaId) return;
+        if (cmd.heyaId !== rt.world.playerHeyaId)
+          return {
+            status: "rejected",
+            reason: "command is only available for the player-owned heya",
+          };
         const impact = promoteIntake(rt.world, cmd.heyaId, cmd.prospectId);
         rt.world = resolveImpacts(rt.world, [impact]);
         rt.syncAndDigest();
+        return { status: "applied" };
       }
+      return { status: "rejected", reason: "no world loaded" };
     },
     MANAGE_ACADEMY: (cmd) => {
       if (rt.world) {
-        if (cmd.heyaId !== rt.world.playerHeyaId) return;
+        if (cmd.heyaId !== rt.world.playerHeyaId)
+          return {
+            status: "rejected",
+            reason: "command is only available for the player-owned heya",
+          };
         const impact = manageAcademy(rt.world, cmd.heyaId, cmd.region, cmd.config);
         rt.world = resolveImpacts(rt.world, [impact]);
         rt.syncAndDigest();
+        return { status: "applied" };
       }
+      return { status: "rejected", reason: "no world loaded" };
     },
   };
 }
