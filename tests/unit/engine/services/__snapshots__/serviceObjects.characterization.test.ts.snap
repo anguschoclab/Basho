@@ -1023,6 +1023,7 @@ exports[`DynastyService — golden master > tickSuccessionCheck at oyakata age 6
             "weight": 26
           },
           "birthPlacePrecision": "region",
+          "sex": "unspecified",
           "bloodType": "A",
           "culturalProfile": {
             "belief": {
@@ -1163,6 +1164,7 @@ exports[`DynastyService — golden master > tickSuccessionCheck at oyakata age 7
             "weight": 26
           },
           "birthPlacePrecision": "region",
+          "sex": "unspecified",
           "bloodType": "A",
           "culturalProfile": {
             "belief": {
@@ -1221,6 +1223,7 @@ exports[`GlobalCupService — golden master > initializeTournament impact 1`] = 
             "precision": "city"
           },
           "birthPlacePrecision": "exact",
+          "sex": "male",
           "bloodType": "AB",
           "culturalProfile": {
             "belief": {
@@ -1266,6 +1269,7 @@ exports[`GlobalCupService — golden master > initializeTournament impact 1`] = 
             "precision": "city"
           },
           "birthPlacePrecision": "exact",
+          "sex": "male",
           "bloodType": "A",
           "culturalProfile": {
             "belief": {
@@ -1309,6 +1313,7 @@ exports[`GlobalCupService — golden master > initializeTournament impact 1`] = 
             "weight": 5
           },
           "birthPlacePrecision": "region",
+          "sex": "male",
           "bloodType": "A",
           "culturalProfile": {
             "belief": {
@@ -1352,6 +1357,7 @@ exports[`GlobalCupService — golden master > initializeTournament impact 1`] = 
             "weight": 21
           },
           "birthPlacePrecision": "region",
+          "sex": "male",
           "bloodType": "A",
           "culturalProfile": {
             "belief": {
@@ -1395,6 +1401,7 @@ exports[`GlobalCupService — golden master > initializeTournament impact 1`] = 
             "weight": 12
           },
           "birthPlacePrecision": "region",
+          "sex": "male",
           "bloodType": "AB",
           "culturalProfile": {
             "belief": {
@@ -1438,6 +1445,7 @@ exports[`GlobalCupService — golden master > initializeTournament impact 1`] = 
             "weight": 13
           },
           "birthPlacePrecision": "region",
+          "sex": "male",
           "bloodType": "A",
           "culturalProfile": {
             "belief": {
@@ -1481,6 +1489,7 @@ exports[`GlobalCupService — golden master > initializeTournament impact 1`] = 
             "weight": 11
           },
           "birthPlacePrecision": "region",
+          "sex": "male",
           "bloodType": "B",
           "culturalProfile": {
             "belief": {
@@ -1524,6 +1533,7 @@ exports[`GlobalCupService — golden master > initializeTournament impact 1`] = 
             "weight": 28
           },
           "birthPlacePrecision": "region",
+          "sex": "male",
           "bloodType": "A",
           "culturalProfile": {
             "belief": {
