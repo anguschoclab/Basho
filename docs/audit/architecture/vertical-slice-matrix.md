@@ -2,7 +2,7 @@
 
 > Status: GENERATED
 > Generated: 2026-12-02
-> Commit: 7776303a1
+> Commit: 57bec0743
 > Methodology: Generated per-engine-domain inventory counts. These rows are seeds for manual L1/L2/L3 verification, not final surfacing verdicts.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: none
@@ -28,7 +28,7 @@
 | health | 7 | 3 | 0 | 0 | SEEDED_REQUIRES_ROW_VERIFICATION | generated inventory counts only; complete L1/L2/L3 verification remains a Wave 9 task |
 | history | 8 | 2 | 0 | 0 | SEEDED_REQUIRES_ROW_VERIFICATION | generated inventory counts only; complete L1/L2/L3 verification remains a Wave 9 task |
 | keshoMawashi | 4 | 0 | 0 | 0 | SEEDED_REQUIRES_ROW_VERIFICATION | generated inventory counts only; complete L1/L2/L3 verification remains a Wave 9 task |
-| legacy | 7 | 4 | 0 | 0 | SEEDED_REQUIRES_ROW_VERIFICATION | generated inventory counts only; complete L1/L2/L3 verification remains a Wave 9 task |
+| legacy | 11 | 4 | 0 | 0 | SEEDED_REQUIRES_ROW_VERIFICATION | generated inventory counts only; complete L1/L2/L3 verification remains a Wave 9 task |
 | lifecycle | 17 | 3 | 0 | 0 | SEEDED_REQUIRES_ROW_VERIFICATION | generated inventory counts only; complete L1/L2/L3 verification remains a Wave 9 task |
 | matchmaking | 6 | 0 | 0 | 0 | SEEDED_REQUIRES_ROW_VERIFICATION | generated inventory counts only; complete L1/L2/L3 verification remains a Wave 9 task |
 | media | 7 | 6 | 0 | 0 | SEEDED_REQUIRES_ROW_VERIFICATION | generated inventory counts only; complete L1/L2/L3 verification remains a Wave 9 task |
@@ -45,7 +45,7 @@
 | training | 9 | 5 | 0 | 0 | SEEDED_REQUIRES_ROW_VERIFICATION | generated inventory counts only; complete L1/L2/L3 verification remains a Wave 9 task |
 | tutorial | 1 | 1 | 0 | 0 | SEEDED_REQUIRES_ROW_VERIFICATION | generated inventory counts only; complete L1/L2/L3 verification remains a Wave 9 task |
 | types | 37 | 0 | 0 | 0 | SEEDED_REQUIRES_ROW_VERIFICATION | generated inventory counts only; complete L1/L2/L3 verification remains a Wave 9 task |
-| uranai | 6 | 0 | 0 | 0 | SEEDED_REQUIRES_ROW_VERIFICATION | generated inventory counts only; complete L1/L2/L3 verification remains a Wave 9 task |
+| uranai | 8 | 0 | 0 | 0 | SEEDED_REQUIRES_ROW_VERIFICATION | generated inventory counts only; complete L1/L2/L3 verification remains a Wave 9 task |
 | utils | 15 | 0 | 0 | 0 | SEEDED_REQUIRES_ROW_VERIFICATION | generated inventory counts only; complete L1/L2/L3 verification remains a Wave 9 task |
 | welfare | 3 | 1 | 0 | 0 | SEEDED_REQUIRES_ROW_VERIFICATION | generated inventory counts only; complete L1/L2/L3 verification remains a Wave 9 task |
 | worker | 12 | 0 | 77 | 0 | SEEDED_REQUIRES_ROW_VERIFICATION | generated inventory counts only; complete L1/L2/L3 verification remains a Wave 9 task |

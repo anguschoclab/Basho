@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { CareControls, CulturalCareControls } from "@/components/rikishi/RikishiCarePanelSections";
 import { toast } from "sonner";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import type { EngineCommand } from "@/presenters/engineAccess";
 
 vi.mock("sonner", () => ({
   toast: { success: vi.fn(), error: vi.fn() },
@@ -58,7 +59,7 @@ describe("CulturalCareControls worker commands", () => {
   it("sends a paid consultation for the rikishi canonical person", () => {
     const rikishi = MockFactory.createRikishi("r-culture", { shikona: "CultureTest", personId: "p-culture" });
     const world = MockFactory.createWorld();
-    const sendCommand = vi.fn(() => true);
+    const sendCommand = vi.fn((_: EngineCommand) => true);
     render(
       <CulturalCareControls
         rikishi={rikishi}
@@ -82,7 +83,7 @@ describe("CulturalCareControls worker commands", () => {
   it("schedules omikuji on a future validated Taian date", () => {
     const rikishi = MockFactory.createRikishi("r-culture", { shikona: "CultureTest", personId: "p-culture" });
     const world = MockFactory.createWorld();
-    const sendCommand = vi.fn(() => true);
+    const sendCommand = vi.fn((_: EngineCommand) => true);
     render(
       <CulturalCareControls
         rikishi={rikishi}
@@ -95,7 +96,7 @@ describe("CulturalCareControls worker commands", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /Omikuji on Taian/i }));
     const cmd = sendCommand.mock.calls[0][0];
-    expect(cmd.type).toBe("SCHEDULE_CULTURAL_EVENT");
+    if (cmd.type !== "SCHEDULE_CULTURAL_EVENT") throw new Error(`unexpected command ${cmd.type}`);
     expect(cmd.eventKind).toBe("omikuji");
     expect(cmd.date.year).toBeGreaterThanOrEqual(world.calendar?.year ?? 0);
     expect(cmd.date.month).toBeGreaterThanOrEqual(1);

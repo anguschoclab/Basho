@@ -39,7 +39,7 @@ function setRitualPolicyCmd(rt: WorkerRuntime, cmd: Cmd<"SET_RITUAL_POLICY">): C
   if (!rt.world) return noWorld();
   const gate = playerHeyaGate(rt.world, cmd.heyaId);
   if (gate) return { status: "rejected", reason: gate };
-  if (!["respectful", "casual", "traditional"].includes(cmd.policy.observance)) {
+  if (!["respectful", "casual", "traditional", "skeptical"].includes(cmd.policy.observance)) {
     return { status: "rejected", reason: "invalid ritual observance" };
   }
   if (!Number.isFinite(cmd.policy.weeklyBudgetYen) || cmd.policy.weeklyBudgetYen < 0) {

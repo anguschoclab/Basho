@@ -2,7 +2,7 @@
 
 > Status: GENERATED
 > Generated: 2026-12-02
-> Commit: 7776303a1
+> Commit: 57bec0743
 > Methodology: Raw path-literal extraction from src/app/routes.tsx. Nested path composition and render smoke coverage require the strengthened route gate.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: none

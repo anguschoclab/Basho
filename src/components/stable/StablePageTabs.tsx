@@ -29,6 +29,8 @@ import { AlertTriangle, Users } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import { StableHealthPanel } from "@/components/stable/StableHealthPanel";
+import { StableCulturePanel } from "@/components/stable/StableCulturePanel";
+import { projectStableCulture } from "@/presenters/projections/cultureProjections";
 import { StableFormChart } from "@/components/stable/StableFormChart";
 import { StableLeagueChart } from "@/components/stable/StableLeagueChart";
 import { StableStatsTable } from "@/components/stable/StableStatsTable";
@@ -182,9 +184,16 @@ export function RosterTab({
 /** Stable health panel for the viewed heya. */
 export function HeyaTab({ world, heya }: { world: WorldState; heya: Heya }) {
   const data = projectHeyaData(world, heya.id);
+  const sendCommand = useGameStore((s) => s.sendCommand);
   if (!data) return null;
   return (
     <TabsContent value="heya" className="space-y-4">
+      {heya.id === world.playerHeyaId && (
+        <StableCulturePanel
+          projection={projectStableCulture(world, heya.id)}
+          onSavePolicy={(policy) => sendCommand({ type: "SET_RITUAL_POLICY", heyaId: heya.id, policy })}
+        />
+      )}
       <StableHealthPanel
         heya={heya}
         oyakata={data.oyakata ?? null}

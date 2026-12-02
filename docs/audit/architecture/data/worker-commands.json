@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-02",
-  "commit": "7776303a1",
+  "commit": "57bec0743",
   "commands": [
     {
       "type": "ACCEPT_EXHIBITION",
@@ -336,6 +336,7 @@
     {
       "type": "CONSULT_URANAI",
       "references": [
+        "src/components/rikishi/RikishiCarePanelSections.tsx",
         "src/engine/worker/commands/culture.ts",
         "src/engine/worker/types.ts"
       ],
@@ -343,15 +344,19 @@
         "src/engine/worker/commands/culture.ts",
         "src/engine/worker/types.ts"
       ],
-      "dispatchFiles": [],
-      "exactDispatchFiles": [],
+      "dispatchFiles": [
+        "src/components/rikishi/RikishiCarePanelSections.tsx"
+      ],
+      "exactDispatchFiles": [
+        "src/components/rikishi/RikishiCarePanelSections.tsx"
+      ],
       "npcFiles": [],
       "presenterFiles": [],
       "validationSignals": [
         "playerHeyaId",
         "if (!"
       ],
-      "status": "NO_KNOWN_DISPATCH_SITE"
+      "status": "HAS_EXACT_DISPATCH"
     },
     {
       "type": "DECLINE_EXHIBITION",
@@ -759,6 +764,7 @@
     {
       "type": "PERFORM_RITUAL",
       "references": [
+        "src/components/rikishi/RikishiCarePanelSections.tsx",
         "src/engine/worker/commands/culture.ts",
         "src/engine/worker/types.ts"
       ],
@@ -766,7 +772,9 @@
         "src/engine/worker/commands/culture.ts",
         "src/engine/worker/types.ts"
       ],
-      "dispatchFiles": [],
+      "dispatchFiles": [
+        "src/components/rikishi/RikishiCarePanelSections.tsx"
+      ],
       "exactDispatchFiles": [],
       "npcFiles": [],
       "presenterFiles": [],
@@ -774,7 +782,7 @@
         "playerHeyaId",
         "if (!"
       ],
-      "status": "NO_KNOWN_DISPATCH_SITE"
+      "status": "HAS_INDIRECT_DISPATCH_CANDIDATE"
     },
     {
       "type": "PLAYER_FOUND_STABLE",
@@ -1227,6 +1235,7 @@
     {
       "type": "SCHEDULE_CULTURAL_EVENT",
       "references": [
+        "src/components/rikishi/RikishiCarePanelSections.tsx",
         "src/engine/worker/commands/culture.ts",
         "src/engine/worker/types.ts"
       ],
@@ -1234,7 +1243,9 @@
         "src/engine/worker/commands/culture.ts",
         "src/engine/worker/types.ts"
       ],
-      "dispatchFiles": [],
+      "dispatchFiles": [
+        "src/components/rikishi/RikishiCarePanelSections.tsx"
+      ],
       "exactDispatchFiles": [],
       "npcFiles": [],
       "presenterFiles": [],
@@ -1242,7 +1253,7 @@
         "playerHeyaId",
         "if (!"
       ],
-      "status": "NO_KNOWN_DISPATCH_SITE"
+      "status": "HAS_INDIRECT_DISPATCH_CANDIDATE"
     },
     {
       "type": "SCOUT_CANDIDATE",
@@ -1419,6 +1430,7 @@
     {
       "type": "SET_RITUAL_POLICY",
       "references": [
+        "src/components/stable/StablePageTabs.tsx",
         "src/engine/worker/commands/culture.ts",
         "src/engine/worker/types.ts"
       ],
@@ -1426,15 +1438,19 @@
         "src/engine/worker/commands/culture.ts",
         "src/engine/worker/types.ts"
       ],
-      "dispatchFiles": [],
-      "exactDispatchFiles": [],
+      "dispatchFiles": [
+        "src/components/stable/StablePageTabs.tsx"
+      ],
+      "exactDispatchFiles": [
+        "src/components/stable/StablePageTabs.tsx"
+      ],
       "npcFiles": [],
       "presenterFiles": [],
       "validationSignals": [
         "playerHeyaId",
         "if (!"
       ],
-      "status": "NO_KNOWN_DISPATCH_SITE"
+      "status": "HAS_EXACT_DISPATCH"
     },
     {
       "type": "SET_SCOUTING_INVESTMENT",

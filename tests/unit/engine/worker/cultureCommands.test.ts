@@ -114,4 +114,11 @@ describe("culture worker commands", () => {
     expect(Object.values(world.culture?.heyas["heya-p"]?.scheduledActions ?? {})).toHaveLength(1);
     expect(world.heyas.get("heya-p")?.funds).toBe(5_000_000);
   });
+
+  it("SET_RITUAL_POLICY accepts skeptical observance as a legitimate stable culture", async () => {
+    await send({ type: "SET_RITUAL_POLICY", heyaId: "heya-p", policy: { observance: "skeptical", weeklyBudgetYen: 50_000 } });
+    expect(commandResults().at(-1)?.status).toBe("applied");
+    expect(lastSyncedWorld().culture?.heyas["heya-p"]?.ritualPolicy?.observance).toBe("skeptical");
+  });
+
 });

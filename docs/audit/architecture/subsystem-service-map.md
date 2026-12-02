@@ -2,7 +2,7 @@
 
 > Status: GENERATED
 > Generated: 2026-12-02
-> Commit: 7776303a1
+> Commit: 57bec0743
 > Methodology: Service filename scan plus exact basename references across tick, worker, presenter, and other source files.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: docs/audit/archive/subsystem-service-map-c2.md
@@ -28,7 +28,7 @@
 | `CandidatePoolService` | generation | `src/engine/generation/CandidatePoolService.ts` | 1 | 1 | 1 | 1 |
 | `FamilyBondService` | generation | `src/engine/generation/FamilyBondService.ts` | 0 | 0 | 0 | 1 |
 | `MaezumoService` | generation | `src/engine/generation/MaezumoService.ts` | 0 | 0 | 0 | 2 |
-| `PersonIdentityService` | generation | `src/engine/generation/PersonIdentityService.ts` | 0 | 0 | 0 | 2 |
+| `PersonIdentityService` | generation | `src/engine/generation/PersonIdentityService.ts` | 0 | 0 | 0 | 10 |
 | `TalentPoolService` | generation | `src/engine/generation/TalentPoolService.ts` | 3 | 1 | 3 | 3 |
 | `TalentPoolStateService` | generation | `src/engine/generation/TalentPoolStateService.ts` | 0 | 0 | 0 | 5 |
 | `GomenfudaService` | governance | `src/engine/governance/services/GomenfudaService.ts` | 1 | 1 | 1 | 0 |
@@ -45,9 +45,9 @@
 | `EraDriftService` | history | `src/engine/history/EraDriftService.ts` | 1 | 0 | 2 | 3 |
 | `HistoryService` | history | `src/engine/history/HistoryService.ts` | 1 | 0 | 0 | 0 |
 | `BloodlineService` | legacy | `src/engine/legacy/BloodlineService.ts` | 1 | 0 | 0 | 3 |
-| `DynastyService` | legacy | `src/engine/legacy/DynastyService.ts` | 2 | 1 | 1 | 9 |
+| `DynastyService` | legacy | `src/engine/legacy/DynastyService.ts` | 2 | 1 | 1 | 10 |
 | `LegacyService` | legacy | `src/engine/legacy/LegacyService.ts` | 0 | 0 | 0 | 2 |
-| `TrainingPhilosophyService` | legacy | `src/engine/legacy/TrainingPhilosophyService.ts` | 1 | 0 | 0 | 1 |
+| `TrainingPhilosophyService` | legacy | `src/engine/legacy/TrainingPhilosophyService.ts` | 1 | 0 | 0 | 3 |
 | `CareerService` | lifecycle | `src/engine/lifecycle/CareerService.ts` | 1 | 0 | 0 | 2 |
 | `CompetitionService` | lifecycle | `src/engine/lifecycle/CompetitionService.ts` | 0 | 0 | 0 | 2 |
 | `RegistryService` | lifecycle | `src/engine/lifecycle/RegistryService.ts` | 0 | 0 | 0 | 1 |
