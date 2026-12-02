@@ -44,6 +44,7 @@ import { InfrastructureService } from "@/engine/economy/InfrastructureService";
 import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
 import { RNGRegistry } from "@/engine/core/RNGRegistry";
 import { ensureHeyaTrainingState } from "@/engine/training/TrainingService";
+import { culturalTrainingMultiplier } from "@/engine/uranai/effectApplication";
 
 type RikishiUpdates = Partial<Rikishi>;
 type FocusMapCache = Map<Id, Map<Id, IndividualFocus>>;
@@ -324,8 +325,9 @@ function computeFinalGrowth(
   // P3: per-rikishi effort level scales total growth (hard trains harder).
   const effortMult =
     rikishi.effortLevel === "hard" ? 1.25 : rikishi.effortLevel === "light" ? 0.8 : 1.0;
+  const culturalMult = culturalTrainingMultiplier(world, rikishi);
   for (const k of Object.keys(growth) as Array<keyof typeof growth>) {
-    growth[k] *= effortMult;
+    growth[k] *= effortMult * culturalMult;
   }
 
   // Apply staff bonuses + Drill Vector + Infrastructure Buffs + effort

@@ -43,6 +43,7 @@ import { SeededRNG, rngForWorld } from "@/engine/core/rng";
 import { isLowerBodyArea } from "@/engine/health/BodyDefinitions";
 import { hometownTier, applyHometownBonus } from "@/engine/basho/geography";
 import { applyDohyoCondition } from "@/engine/basho/dohyo";
+import { applyCulturalBoutEffect } from "@/engine/uranai/effectApplication";
 import { BASHO_CALENDAR } from "@/engine/calendar/calendar";
 import {
   RIVALRY_HEAT_AGGRESSION_MULTIPLIER,
@@ -242,7 +243,7 @@ export function resolveBout(
     }
   }
 
-  const { eastBout, westBout } = buildBoutClones(east, west, eastRivalry, westRivalry, basho);
+  const { eastBout, westBout } = buildBoutClones(east, west, eastRivalry, westRivalry, basho, world);
 
   const { eastTactic, westTactic, ctxFinal } = resolveSideTactics(
     bout,
@@ -357,13 +358,14 @@ function buildBoutClones(
   west: Rikishi,
   eastRivalry: { heat: number; spite: number },
   westRivalry: { heat: number; spite: number },
-  basho: BashoState
+  basho: BashoState,
+  world?: WorldState
 ): { eastBout: Rikishi; westBout: Rikishi } {
   const bashoLocation = basho.bashoName ? BASHO_CALENDAR[basho.bashoName]?.location : undefined;
   const cloneFor = (r: Rikishi, rivalry: { heat: number; spite: number }) =>
     applyDohyoCondition(
       applyHometownBonus(
-        applyCompetingInjuryPenalty(applyRivalryToRikishi(r, rivalry)),
+        applyCulturalBoutEffect(world, applyCompetingInjuryPenalty(applyRivalryToRikishi(r, rivalry))),
         hometownTier(r.origin, bashoLocation)
       ),
       basho.dohyoCondition
