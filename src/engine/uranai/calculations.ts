@@ -1,6 +1,6 @@
 import { castBaZi } from "@nhatnguyet/bazi";
 import { SeededRNG } from "@/engine/core/rng";
-import { formatCivilDate, getCountedAge, isValidCivilDate, parseCivilDate, type CivilDate } from "@/engine/calendar/civilDate";
+import { addDaysCivil, formatCivilDate, getCountedAge, isValidCivilDate, parseCivilDate, type CivilDate } from "@/engine/calendar/civilDate";
 import { getTraditionalCalendarInfo, solarTermsForYear } from "@/engine/calendar/TraditionalCalendarService";
 
 export type ZodiacAnimal = "rat"|"ox"|"tiger"|"rabbit"|"dragon"|"snake"|"horse"|"goat"|"monkey"|"rooster"|"dog"|"pig";
@@ -97,14 +97,49 @@ export function calculateSukuyo(date: CivilDate) {
   return { mansionIndex, mansion: SUKUYO_NAMES[mansionIndex], lunar: info.lunar };
 }
 
-export function calculateFourPillars(args: { date: CivilDate; time?: { hour: number; minute: number }; gender?: "male"|"female" }) {
+export function calculateFourPillars(args: {
+  date: CivilDate;
+  time?: { hour: number; minute: number };
+  gender?: "male"|"female";
+  birthPlace?: {
+    longitude?: number;
+    timeZoneOffsetMinutes?: number;
+    precision?: "exact" | "city" | "region" | "country" | "unknown";
+  };
+}) {
   assertValid(args.date);
   if (args.time && (args.time.hour < 0 || args.time.hour > 23 || args.time.minute < 0 || args.time.minute > 59)) {
     throw new Error("Invalid birth time");
   }
+
+  // Mean solar-time correction. A time zone is organized around a standard
+  // meridian (15 degrees per hour); birthplace longitude can move the true
+  // local solar moment across a civil or BaZi day boundary. Apply it only when
+  // coordinates and precision justify it — never fabricate precision from a
+  // prefecture or country label.
+  const canApplyLongitude =
+    args.time !== undefined &&
+    Number.isFinite(args.birthPlace?.longitude) &&
+    Number.isFinite(args.birthPlace?.timeZoneOffsetMinutes) &&
+    (args.birthPlace?.precision === "exact" || args.birthPlace?.precision === "city");
+  const standardMeridian = canApplyLongitude ? ((args.birthPlace?.timeZoneOffsetMinutes ?? 0) / 60) * 15 : 0;
+  const solarTimeAdjustmentMinutes = canApplyLongitude
+    ? Math.round(4 * ((args.birthPlace?.longitude ?? standardMeridian) - standardMeridian))
+    : 0;
+
+  let chartDate = args.date;
+  let chartTime = args.time ? { ...args.time } : undefined;
+  if (chartTime && solarTimeAdjustmentMinutes !== 0) {
+    const total = chartTime.hour * 60 + chartTime.minute + solarTimeAdjustmentMinutes;
+    const dayShift = Math.floor(total / 1440);
+    const minuteOfDay = ((total % 1440) + 1440) % 1440;
+    chartDate = addDaysCivil(args.date, dayShift);
+    chartTime = { hour: Math.floor(minuteOfDay / 60), minute: minuteOfDay % 60 };
+  }
+
   const chart = castBaZi({
-    date: formatCivilDate(args.date),
-    ...(args.time ? { time: `${String(args.time.hour).padStart(2, "0")}:${String(args.time.minute).padStart(2, "0")}` } : {}),
+    date: formatCivilDate(chartDate),
+    ...(chartTime ? { time: `${String(chartTime.hour).padStart(2, "0")}:${String(chartTime.minute).padStart(2, "0")}` } : {}),
     gender: args.gender ?? "male",
   });
   const names = ["year", "month", "day", "hour"] as const;
@@ -121,6 +156,11 @@ export function calculateFourPillars(args: { date: CivilDate; time?: { hour: num
     dayMaster: chart.dayMaster,
     solarTerm: chart.solarTerm,
     monthTerm: chart.monthTerm,
+    chartDate,
+    chartTime,
+    solarTimeAdjustmentMinutes,
+    locationPrecisionApplied: canApplyLongitude,
+    timeStandard: canApplyLongitude ? "birthplace-mean-solar-time" : "local-civil-time",
     partialReason: args.time ? undefined : "unknown-birth-time",
   };
 }

@@ -1,3 +1,4 @@
+import { JAPANESE_FAMILY_NAMES, JAPANESE_GIVEN_NAMES } from "@/constants/engine/generation";
 /**
  * src/engine/economy/staffPosts.ts
  * ================================
@@ -102,35 +103,6 @@ const CANDIDATE_ROLES: StaffRole[] = [
   "administrator",
 ];
 
-const SURNAMES = [
-  "Yamaguchi",
-  "Takahashi",
-  "Saito",
-  "Kobayashi",
-  "Endo",
-  "Kuroda",
-  "Matsuda",
-  "Ishihara",
-  "Ogawa",
-  "Fujimori",
-  "Hasebe",
-  "Nakazono",
-];
-const GIVEN = [
-  "Kenji",
-  "Tetsuo",
-  "Saburo",
-  "Yukio",
-  "Mitsuo",
-  "Goro",
-  "Haruki",
-  "Daigo",
-  "Shun",
-  "Kanta",
-  "Masaru",
-  "Osamu",
-];
-
 /** Monthly candidate-pool refresh — deterministic by (seed, year, month). */
 export function refreshStaffCandidatePool(world: WorldState): StateImpact {
   const builder = createImpactBuilder("refreshStaffCandidatePool");
@@ -146,7 +118,7 @@ export function refreshStaffCandidatePool(world: WorldState): StateImpact {
     const wageYen = 40_000 + skill * 30_000 + rng.int(0, 20) * 1_000;
     pool.push({
       id: `staffcand_${world.year ?? 0}_${world.calendar?.month ?? 0}_${i}`,
-      name: `${SURNAMES[rng.int(0, SURNAMES.length - 1)]} ${GIVEN[rng.int(0, GIVEN.length - 1)]}`,
+      name: `${JAPANESE_FAMILY_NAMES[rng.int(0, JAPANESE_FAMILY_NAMES.length - 1)]} ${JAPANESE_GIVEN_NAMES[rng.int(0, JAPANESE_GIVEN_NAMES.length - 1)]}`,
       role,
       age: 30 + rng.int(0, 25),
       skill,

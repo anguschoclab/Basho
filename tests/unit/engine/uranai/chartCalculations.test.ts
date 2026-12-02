@@ -52,6 +52,38 @@ describe("uranai chart calculations", () => {
     expect(sukuyo.mansionIndex).toBeLessThan(27);
   });
 
+
+  it("applies birthplace mean-solar-time correction across midnight for precise locations", () => {
+    const tokyo = calculateFourPillars({
+      date: d(1990, 4, 15),
+      time: { hour: 23, minute: 50 },
+      birthPlace: { longitude: 139.6917, timeZoneOffsetMinutes: 540, precision: "city" },
+    });
+    expect(tokyo.chartDate).toEqual(d(1990, 4, 16));
+    expect(tokyo.chartTime?.hour).toBe(0);
+    expect(tokyo.solarTimeAdjustmentMinutes).toBeGreaterThan(15);
+
+    const honolulu = calculateFourPillars({
+      date: d(1990, 4, 15),
+      time: { hour: 0, minute: 10 },
+      birthPlace: { longitude: -157.8581, timeZoneOffsetMinutes: -600, precision: "city" },
+    });
+    expect(honolulu.chartDate).toEqual(d(1990, 4, 14));
+    expect(honolulu.chartTime?.hour).toBe(23);
+    expect(honolulu.solarTimeAdjustmentMinutes).toBeLessThan(-25);
+  });
+
+  it("does not fabricate solar-time precision when coordinates are unavailable", () => {
+    const chart = calculateFourPillars({
+      date: d(1990, 4, 15),
+      time: { hour: 23, minute: 50 },
+      birthPlace: { timeZoneOffsetMinutes: 540, precision: "region" },
+    });
+    expect(chart.chartDate).toEqual(d(1990, 4, 15));
+    expect(chart.chartTime).toEqual({ hour: 23, minute: 50 });
+    expect(chart.locationPrecisionApplied).toBe(false);
+  });
+
   it("produces a complete deterministic twelve-sign daily permutation", () => {
     const ranking = horoscopeRankingForDate(d(2026, 12, 2), "seed");
     expect(ranking).toHaveLength(12);
