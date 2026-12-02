@@ -23,7 +23,7 @@ const DOMAIN_FILES = [
 ] as const;
 
 /** Files whose every handler returns CommandResult. May only grow. */
-const MIGRATED_FILES = ["meta.ts"];
+const MIGRATED_FILES = ["meta.ts", "lifecycle.ts"];
 
 function handlerKeys(source: string): string[] {
   // Handler entries are indented 4 spaces inside the returned object literal.
@@ -48,13 +48,21 @@ describe("command-result migration ratchet", () => {
 
   it("unmigrated domain files are exactly the documented remainder", () => {
     const unmigrated = DOMAIN_FILES.filter((f) => !MIGRATED_FILES.includes(f));
-    expect(unmigrated).toEqual([
-      "lifecycle.ts",
-      "recruitment.ts",
-      "governance.ts",
-      "heya.ts",
-      "economy.ts",
-    ]);
+    expect(unmigrated).toEqual(["recruitment.ts", "governance.ts", "heya.ts", "economy.ts"]);
+  });
+
+  it("lifecycle migrated handlers cover their full command surface", () => {
+    const source = readFileSync(join(COMMANDS_DIR, "lifecycle.ts"), "utf-8");
+    expect(handlerKeys(source).sort()).toEqual(
+      [
+        "LOAD_WORLD",
+        "PAUSE_SIM",
+        "RESUME_SIM",
+        "START_WORLD",
+        "TICK_DAY",
+        "TICK_MULTIPLE_DAYS",
+      ].sort()
+    );
   });
 
   it("migrated files still cover their full command surface", () => {

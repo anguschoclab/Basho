@@ -15,6 +15,7 @@ import { getHeyaRosterTarget } from "@/engine/generation/RecruitmentController";
 import { applyOyakataCreationConfig } from "@/engine/generation/applyOyakataConfig";
 import type { WorkerRuntime } from "@/engine/worker/runtime";
 import type { CommandHandlerMap } from "@/engine/worker/commands/types";
+import type { CommandResult } from "@/engine/worker/types";
 
 /**
  * Adapter matching the { seed, playerConfig? } call shape used in this worker.
@@ -131,6 +132,7 @@ export function lifecycleCommands(rt: WorkerRuntime): CommandHandlerMap {
       // no longer generates worlds independently.
       rt.syncWorld();
       rt.emitDigest();
+      return { status: "applied" };
     },
     LOAD_WORLD: (cmd) => {
       // V7-B13: drop any per-week memoized query state from the previous world.
@@ -140,15 +142,17 @@ export function lifecycleCommands(rt: WorkerRuntime): CommandHandlerMap {
       if (typeof cmd.clientRevision === "number") {
         rt.post({ type: "WORLD_SYNCED", clientRevision: cmd.clientRevision });
       }
+      return { status: "applied" };
     },
-    TICK_DAY: () => {
-      if (rt.world) {
-        rt.world = tickOrchestrator(rt.world);
-        rt.syncAndDigest();
-      }
+    TICK_DAY: (): CommandResult => {
+      if (!rt.world) return { status: "rejected", reason: "no world loaded" };
+      rt.world = tickOrchestrator(rt.world);
+      rt.syncAndDigest();
+      return { status: "applied" };
     },
     TICK_MULTIPLE_DAYS: async (cmd) => {
-      if (rt.world) {
+      if (!rt.world) return { status: "rejected" as const, reason: "no world loaded" };
+      {
         const days = cmd.days;
         // Use fast path (skip daily micro-phases) only for week+ advances.
         // Short advances (2-6 days) should run full daily micro-phases for correctness.
@@ -199,15 +203,18 @@ export function lifecycleCommands(rt: WorkerRuntime): CommandHandlerMap {
         }
 
         rt.syncAndDigest();
+        return { status: "applied" as const };
       }
     },
     PAUSE_SIM: () => {
       rt.simPaused = true;
       rt.post({ type: "PROGRESS", message: "Simulation paused", current: 0, total: 0 });
+      return { status: "applied" as const };
     },
     RESUME_SIM: () => {
       rt.simPaused = false;
       rt.post({ type: "PROGRESS", message: "Simulation resumed", current: 0, total: 0 });
+      return { status: "applied" as const };
     },
   };
 }

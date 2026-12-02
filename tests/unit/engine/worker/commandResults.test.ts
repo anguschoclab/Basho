@@ -10,6 +10,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { metaCommands } from "@/engine/worker/commands/meta";
+import { lifecycleCommands } from "@/engine/worker/commands/lifecycle";
 import type { WorkerRuntime } from "@/engine/worker/runtime";
 import type { WorldState } from "@/engine/types/world";
 import type { PendingExhibition } from "@/engine/types/world";
@@ -90,6 +91,28 @@ describe("command result contract — meta pilot domain", () => {
       entityType: "rikishi",
       entityId: "r-1",
     });
+    expect(result).toMatchObject({ status: "applied" });
+  });
+});
+
+describe("command result contract — lifecycle domain", () => {
+  it("TICK_DAY returns applied after advancing a loaded world", () => {
+    const world = baseWorld();
+    const rt = makeRt(world);
+    const result = lifecycleCommands(rt).TICK_DAY!({ type: "TICK_DAY" });
+    expect(result).toMatchObject({ status: "applied" });
+  });
+
+  it("TICK_DAY returns rejected when no world is loaded", () => {
+    const rt = makeRt(null as unknown as WorldState);
+    rt.world = null;
+    const result = lifecycleCommands(rt).TICK_DAY!({ type: "TICK_DAY" });
+    expect(result).toMatchObject({ status: "rejected" });
+  });
+
+  it("PAUSE_SIM returns applied", () => {
+    const rt = makeRt(baseWorld());
+    const result = lifecycleCommands(rt).PAUSE_SIM!({ type: "PAUSE_SIM" });
     expect(result).toMatchObject({ status: "applied" });
   });
 });
