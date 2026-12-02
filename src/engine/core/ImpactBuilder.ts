@@ -22,6 +22,8 @@ import type { MyosekiStock, MyosekiTransaction } from "@/engine/types/myoseki";
 import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
 import type { Staff } from "@/engine/types/staff";
 import type { StateImpact, WritableWorldFields } from "@/engine/core/StateImpact";
+import type { PersonIdentity } from "@/engine/types/person";
+import type { HeyaCultureState } from "@/engine/types/uranai";
 import { createEmptyImpact, getNextTimestamp } from "@/engine/core/StateImpact";
 import { deepMerge, setNestedField } from "@/engine/utils/objectMerge";
 
@@ -537,6 +539,21 @@ export class ImpactBuilder {
   /**
    * Build and return the StateImpact.
    */
+  /** Upsert immutable canonical person identity data. */
+  upsertPersonIdentity(person: PersonIdentity): ImpactBuilder {
+    if (!this.impact.personIdentityUpserts) this.impact.personIdentityUpserts = new Map();
+    this.impact.personIdentityUpserts.set(person.id, person);
+    return this;
+  }
+
+  /** Patch one heya-scoped cultural state object without touching other heyas. */
+  patchHeyaCulture(heyaId: string, patch: Partial<HeyaCultureState>): ImpactBuilder {
+    if (!this.impact.culturePatches) this.impact.culturePatches = new Map();
+    const existing = this.impact.culturePatches.get(heyaId);
+    this.impact.culturePatches.set(heyaId, existing ? { ...existing, ...patch } : patch);
+    return this;
+  }
+
   build(): StateImpact {
     return this.impact;
   }

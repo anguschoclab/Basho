@@ -131,6 +131,8 @@ export interface FoulReview {
  * Contains the complete outcome of a single bout.
  */
 export interface BoutResult {
+  /** Internal deterministic diagnostic metadata; not persisted player-facing narrative. */
+  debug?: { culturalNeutral?: boolean };
   /** Unique identifier for this bout. */
   boutId: string;
   /** Day of the basho (1-15) this bout was contested on. */

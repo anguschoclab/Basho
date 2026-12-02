@@ -138,6 +138,8 @@ function serializeWorld(world: WorldState): SerializedWorldState {
     cyclePhase: world.cyclePhase,
     currentBashoName: world.currentBashoName,
     heyas: mapToObject(world.heyas),
+    personIdentities: mapToObject(world.personIdentities || new Map()),
+    culture: world.culture,
     closedHeyas: mapToObject(world.closedHeyas || new Map()),
     rikishi: mapToObject(world.rikishi),
     historicalRikishi: mapToObject(world.historicalRikishi || new Map()),
@@ -302,6 +304,8 @@ function deserializeWorld(serialized: SerializedWorldState): WorldState {
     currentBashoName: serialized.currentBashoName,
 
     heyas: objectToMap(heyasObj),
+    personIdentities: objectToMap(s.personIdentities || {}),
+    culture: s.culture,
     closedHeyas: objectToMap(s.closedHeyas || {}),
     rikishi: backfillRikishiDerived(objectToMap(rikishiObj)),
     historicalRikishi: objectToMap(s.historicalRikishi || {}),

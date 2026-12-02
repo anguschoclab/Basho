@@ -300,6 +300,33 @@ function _applyImpact(result: WorldState, impact: StateImpact): WorldState {
   // Apply entity updates
   result = applyEntityUpdates(result, impact.entities);
 
+  // Apply canonical person identity upserts. Identities are immutable once present;
+  // later writes replace only when the whole identity object is supplied (used by tests
+  // and player-created identities), never through partial patching.
+  if (impact.personIdentityUpserts?.size) {
+    const next = new Map(result.personIdentities ?? []);
+    for (const [id, person] of impact.personIdentityUpserts) next.set(id, person);
+    result = { ...result, personIdentities: next };
+  }
+
+  // Apply per-heya cultural patches without losing sibling heya state. Nested objects
+  // are shallow-composed; arrays and active-effect records supplied by a producer are
+  // authoritative for that producer's patch key.
+  if (impact.culturePatches?.size) {
+    const heyas = { ...(result.culture?.heyas ?? {}) };
+    for (const [heyaId, patch] of impact.culturePatches) {
+      const existing = heyas[heyaId] ?? {};
+      heyas[heyaId] = {
+        ...existing,
+        ...patch,
+        knowledge: patch.knowledge ? { ...(existing.knowledge ?? {}), ...patch.knowledge } : existing.knowledge,
+        activeEffects: patch.activeEffects ? { ...(existing.activeEffects ?? {}), ...patch.activeEffects } : existing.activeEffects,
+        receipts: patch.receipts ? { ...(existing.receipts ?? {}), ...patch.receipts } : existing.receipts,
+      };
+    }
+    result = { ...result, culture: { version: 1, ...(result.culture ?? {}), heyas } };
+  }
+
   // Apply collection operations
   if (impact.collections) {
     result = applyCollections(result, impact.collections);
@@ -865,6 +892,19 @@ export function mergeImpacts(impacts: StateImpact[]): StateImpact {
         target.push(...ids);
       }
       dropSupersededAdds(merged, impact.deletedEntities);
+    }
+
+    if (impact.personIdentityUpserts?.size) {
+      if (!merged.personIdentityUpserts) merged.personIdentityUpserts = new Map();
+      for (const [id, person] of impact.personIdentityUpserts) merged.personIdentityUpserts.set(id, person);
+    }
+
+    if (impact.culturePatches?.size) {
+      if (!merged.culturePatches) merged.culturePatches = new Map();
+      for (const [heyaId, patch] of impact.culturePatches) {
+        const existing = merged.culturePatches.get(heyaId);
+        merged.culturePatches.set(heyaId, existing ? { ...existing, ...patch } : patch);
+      }
     }
 
     if (impact.worldFields) {

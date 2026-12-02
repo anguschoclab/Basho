@@ -1,0 +1,58 @@
+import type { WorldState } from "@/engine/types/world";
+import { calculateEtoProfile, calculateNineStarKi, calculateWesternSign, calculateYakudoshi } from "@/engine/uranai/calculations";
+
+export interface PersonUranaiDTO {
+  personId: string;
+  birthDate: { year: number; month: number; day: number };
+  etoAnimal: string;
+  nineStarKi: string;
+  westernSign: string;
+  yakudoshiBand: "none" | "adjacent" | "main" | "unknown";
+  bloodTypeVisibility: "visible" | "unknown";
+  bloodType?: string;
+  beliefBand: "skeptical" | "casual" | "observant" | "devout" | "unknown";
+  chartAvailability: { fourPillars: "complete" | "partial" | "unavailable" };
+}
+
+function band(score: number): PersonUranaiDTO["beliefBand"] {
+  if (score < 25) return "skeptical";
+  if (score < 50) return "casual";
+  if (score < 75) return "observant";
+  return "devout";
+}
+
+export function projectPersonUranai(world: WorldState, personId: string, viewerHeyaId?: string): PersonUranaiDTO {
+  const person = world.personIdentities?.get(personId);
+  if (!person) {
+    return {
+      personId,
+      birthDate: { year: 0, month: 0, day: 0 },
+      etoAnimal: "unknown",
+      nineStarKi: "unknown",
+      westernSign: "unknown",
+      yakudoshiBand: "unknown",
+      bloodTypeVisibility: "unknown",
+      beliefBand: "unknown",
+      chartAvailability: { fourPillars: "unavailable" },
+    };
+  }
+  const eto = calculateEtoProfile(person.birthDate);
+  const nine = calculateNineStarKi(person.birthDate).annualStar;
+  const western = calculateWesternSign(person.birthDate);
+  const yaku = calculateYakudoshi(person.birthDate, world.year, "unspecified");
+  const knowledge = viewerHeyaId ? world.culture?.heyas?.[viewerHeyaId]?.knowledge?.[personId] : undefined;
+  const knowsBlood = knowledge?.bloodTypeKnown === true;
+  const avg = Object.values(person.culturalProfile.belief).reduce((a, b) => a + b, 0) / Object.values(person.culturalProfile.belief).length;
+  return {
+    personId,
+    birthDate: person.birthDate,
+    etoAnimal: eto.modernAnimal,
+    nineStarKi: `${nine.number} ${nine.color} ${nine.element}`,
+    westernSign: western,
+    yakudoshiBand: yaku.profileKnown ? yaku.phase : "unknown",
+    bloodTypeVisibility: knowsBlood ? "visible" : "unknown",
+    bloodType: knowsBlood ? person.bloodType : undefined,
+    beliefBand: knowledge?.beliefBand ?? band(avg),
+    chartAvailability: { fourPillars: person.birthTime ? "complete" : "partial" },
+  };
+}

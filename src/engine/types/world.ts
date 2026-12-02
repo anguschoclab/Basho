@@ -49,6 +49,8 @@ import type { TalentPoolWorldState } from "@/engine/types/talent";
 import type { ActiveCrisis } from "@/engine/types/crises";
 import type { WorldRecords } from "@/engine/types/records";
 import type { Gyoji, Shimpan } from "@/engine/types/gyoji";
+import type { PersonIdentity } from "@/engine/types/person";
+import type { CulturalWorldState } from "@/engine/types/uranai";
 
 /** Type representing cycle phase. */
 export type CyclePhase = "pre_basho" | "active_basho" | "post_basho" | "interim" | "banzuke_reveal";
@@ -204,6 +206,10 @@ export interface WorldState {
   historicalRikishi: IdMapRuntime<Rikishi | RetiredRikishiSummary>;
   /** Set of active (non-retired) rikishi IDs for efficient iteration. */
   activeRikishiIds: Set<string>;
+  /** Canonical registry of persistent human identity and birth data, keyed by stable personId. */
+  personIdentities?: Map<string, PersonIdentity>;
+  /** Per-heya cultural/uranai policy, knowledge, payments, schedules and active effects. */
+  culture?: CulturalWorldState;
   oyakata: IdMapRuntime<Oyakata>;
 
   history: BashoResult[];

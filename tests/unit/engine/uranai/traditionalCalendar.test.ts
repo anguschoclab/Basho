@@ -3,7 +3,7 @@ import { getTraditionalCalendarInfo, solarTermsForYear } from "@/engine/calendar
 
 describe("traditional calendar provider", () => {
   it("uses the Japan calendar and exposes lunar leap metadata", () => {
-    const info = getTraditionalCalendarInfo({ year: 2027, month: 2, day: 6 });
+    const info = getTraditionalCalendarInfo({ year: 2027, month: 2, day: 7 });
     expect(info.country).toBe("JP");
     expect(info.timeZone).toBe(9);
     expect(info.lunar.year).toBe(2027);

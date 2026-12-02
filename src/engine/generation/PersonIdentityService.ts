@@ -1,0 +1,150 @@
+import { SeededRNG } from "@/engine/core/rng";
+import type { CivilDate } from "@/engine/calendar/civilDate";
+import { civilDaysInMonth, isValidCivilDate } from "@/engine/calendar/civilDate";
+import type { PersonCulturalProfile, PersonIdentity, PersonRoleReference, UranaiTradition } from "@/engine/types/person";
+import type { WorldState } from "@/engine/types/world";
+
+const TRADITIONS: UranaiTradition[] = [
+  "eto",
+  "nineStarKi",
+  "fourPillars",
+  "western",
+  "sukuyo",
+  "rokuyo",
+  "yakudoshi",
+  "omikuji",
+  "bloodType",
+];
+
+export function personIdForRole(kind: string, roleId: string): string {
+  return `person:${kind}:${roleId}`;
+}
+
+function rollCivilBirthDate(rng: SeededRNG, birthYear: number): CivilDate {
+  const month = rng.int(1, 12);
+  const day = rng.int(1, civilDaysInMonth(month, birthYear));
+  return { year: birthYear, month, day };
+}
+
+function rollCulturalProfile(rng: SeededRNG): PersonCulturalProfile {
+  const belief = Object.fromEntries(TRADITIONS.map((tradition) => [tradition, rng.int(0, 100)])) as Record<
+    UranaiTradition,
+    number
+  >;
+  return {
+    belief,
+    ritualAffinity: rng.int(0, 100),
+    omenSensitivity: rng.int(0, 100),
+    reassuranceResponse: rng.int(0, 100),
+    socialConformity: rng.int(0, 100),
+  };
+}
+
+/** Deterministic person identity. Id is deliberately part of the stream so siblings do not share profiles. */
+export function createPersonIdentity(args: {
+  id: string;
+  seed: string;
+  birthYear: number;
+  birthDate?: CivilDate;
+  provenance?: PersonIdentity["provenance"];
+}): PersonIdentity {
+  const rng = new SeededRNG(`person:${args.seed}:${args.id}`);
+  const birthDate = args.birthDate ?? rollCivilBirthDate(rng, args.birthYear);
+  if (!isValidCivilDate(birthDate)) throw new Error(`Invalid birth date for person ${args.id}`);
+  const bloodTypes = ["A", "B", "O", "AB"] as const;
+  // Japan's approximate population distribution: A 40%, O 30%, B 20%, AB 10%.
+  const bloodRoll = rng.int(1, 10);
+  const bloodType = bloodTypes[bloodRoll <= 4 ? 0 : bloodRoll <= 7 ? 2 : bloodRoll <= 9 ? 1 : 3];
+  return {
+    id: args.id,
+    birthDate,
+    birthPlacePrecision: "unknown",
+    bloodType,
+    culturalProfile: rollCulturalProfile(rng),
+    provenance: args.provenance ?? "generated",
+  };
+}
+
+export function ensurePersonIdentity(
+  world: WorldState,
+  personId: string,
+  birthYear: number,
+  birthDate?: CivilDate
+): PersonIdentity {
+  if (!world.personIdentities) world.personIdentities = new Map();
+  const existing = world.personIdentities.get(personId);
+  if (existing) return existing;
+  const identity = createPersonIdentity({ id: personId, seed: world.seed, birthYear, birthDate });
+  world.personIdentities.set(personId, identity);
+  return identity;
+}
+
+export function personCoversRole(role: { personId?: string } | Record<string, unknown>): boolean {
+  return typeof (role as { personId?: unknown }).personId === "string" && (role as { personId: string }).personId.length > 0;
+}
+
+export function collectHumanPersonReferences(world: WorldState): PersonRoleReference[] {
+  const refs: PersonRoleReference[] = [];
+  const push = (kind: PersonRoleReference["kind"], roleId: string, personId?: string) => {
+    if (personId) refs.push({ kind, roleId, personId });
+  };
+  for (const [id, r] of world.rikishi ?? []) push("rikishi", id, (r as { personId?: string }).personId);
+  for (const [id, r] of world.historicalRikishi ?? []) push("historicalRikishi", id, (r as { personId?: string }).personId);
+  for (const [id, r] of world.oyakata ?? []) push("oyakata", id, (r as { personId?: string }).personId);
+  for (const [id, r] of world.staff ?? []) push("staff", id, (r as { personId?: string }).personId);
+  for (const c of world.staffCandidatePool ?? []) push("staffCandidate", c.id, (c as { personId?: string }).personId);
+  for (const r of world.gyojiPool ?? []) push("gyoji", r.id, (r as { personId?: string }).personId);
+  for (const r of world.shimpanPool ?? []) push("shimpan", r.id, (r as { personId?: string }).personId);
+  for (const pool of [world.talentPool, world.candidatePool]) {
+    const candidates = (pool as { candidates?: Map<string, { personId?: string }> | Array<{ id: string; personId?: string }> } | undefined)?.candidates;
+    if (candidates instanceof Map) for (const [id, c] of candidates) push("talentCandidate", id, c.personId);
+    else if (Array.isArray(candidates)) for (const c of candidates) push("talentCandidate", c.id, c.personId);
+  }
+  for (const heya of world.heyas?.values() ?? []) {
+    const academy = (heya as { youthAcademy?: { prospects?: Array<{ id: string; personId?: string }>; staff?: Array<{ id: string; personId?: string }> } }).youthAcademy;
+    for (const p of academy?.prospects ?? []) push("academyProspect", p.id, p.personId);
+    for (const s of academy?.staff ?? []) push("academyStaff", s.id, s.personId);
+  }
+  return refs;
+}
+
+export function validatePersonIdentityRegistry(world: WorldState): string[] {
+  const failures: string[] = [];
+  const seen = new Set<string>();
+  for (const ref of collectHumanPersonReferences(world)) {
+    if (seen.has(`${ref.kind}:${ref.roleId}`)) failures.push(`duplicate role reference ${ref.kind}:${ref.roleId}`);
+    seen.add(`${ref.kind}:${ref.roleId}`);
+    const person = world.personIdentities?.get(ref.personId);
+    if (!person) failures.push(`missing identity ${ref.personId} for ${ref.kind}:${ref.roleId}`);
+    else if (!isValidCivilDate(person.birthDate)) failures.push(`invalid birthdate for ${ref.personId}`);
+  }
+  return failures;
+}
+
+function assignIdentity(world: WorldState, kind: string, role: { id: string; personId?: string }, birthYear: number): void {
+  if (!role.personId) role.personId = personIdForRole(kind, role.id);
+  ensurePersonIdentity(world, role.personId, birthYear);
+}
+
+/** Bootstrap canonical identity coverage for generated person entities. */
+export function ensureWorldPersonCoverage(world: WorldState): void {
+  if (!world.personIdentities) world.personIdentities = new Map();
+  for (const r of world.rikishi?.values() ?? []) assignIdentity(world, "rikishi", r as never, r.birthYear ?? world.year - (r.age ?? 25));
+  for (const o of world.oyakata?.values() ?? []) assignIdentity(world, "oyakata", o as never, world.year - (o.age ?? 55));
+  for (const s of world.staff?.values() ?? []) assignIdentity(world, "staff", s as never, world.year - ((s as { age?: number }).age ?? 35));
+  for (const g of world.gyojiPool ?? []) assignIdentity(world, "gyoji", g as never, world.year - (g.age ?? 45));
+  for (const j of world.shimpanPool ?? []) assignIdentity(world, "shimpan", j as never, world.year - (j.age ?? 60));
+  const scanPool = (pool: unknown) => {
+    const candidates = (pool as { candidates?: unknown } | undefined)?.candidates;
+    const values = candidates instanceof Map ? Array.from(candidates.values()) : Array.isArray(candidates) ? candidates : [];
+    for (const c of values as Array<{ id: string; personId?: string; age?: number; birthYear?: number }>) {
+      assignIdentity(world, "talentCandidate", c as never, c.birthYear ?? world.year - (c.age ?? 18));
+    }
+  };
+  scanPool(world.talentPool);
+  scanPool(world.candidatePool);
+  world.culture ??= { version: 1, heyas: {} };
+  for (const heya of world.heyas?.values() ?? []) {
+    world.culture.heyas[heya.id] ??= { ritualPolicy: { observance: "casual", weeklyBudgetYen: 100_000 } };
+  }
+}

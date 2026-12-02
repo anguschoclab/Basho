@@ -95,6 +95,10 @@ export interface SerializedBashoState {
 
 /** Defines the structure for serialized world state. */
 export interface SerializedWorldState {
+  /** Canonical person identity registry, serialized as sorted records. */
+  personIdentities?: Record<string, import("@/engine/types/person").PersonIdentity>;
+  /** Cultural/uranai heya state. */
+  culture?: import("@/engine/types/uranai").CulturalWorldState;
   seed: string;
   year: number;
   week: number;

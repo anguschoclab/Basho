@@ -25,6 +25,8 @@ import type { Heya } from "@/engine/types/heya";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { RetiredRikishiSummary } from "@/engine/types/history";
 import type { Oyakata } from "@/engine/types/oyakata";
+import type { PersonIdentity } from "@/engine/types/person";
+import type { HeyaCultureState } from "@/engine/types/uranai";
 
 /**
  * Create a fresh deterministic timestamp generator.
@@ -160,6 +162,8 @@ export type WritableWorldFields = Pick<
   | "perceptionCache"
   | "heyaBrandIdentities"
   | "gameOver"
+  | "personIdentities"
+  | "culture"
 >;
 
 /**
@@ -247,6 +251,11 @@ export interface StateImpact {
    * Used for scalar fields on WorldState that don't fit entity/collection patterns.
    */
   worldFields?: Partial<WritableWorldFields>;
+
+  /** Canonical person identity upserts, merged by person id. */
+  personIdentityUpserts?: Map<string, PersonIdentity>;
+  /** Per-heya cultural state patches, merged by heya id. */
+  culturePatches?: Map<string, Partial<HeyaCultureState>>;
 
   /**
    * Array append operations for world arrays.

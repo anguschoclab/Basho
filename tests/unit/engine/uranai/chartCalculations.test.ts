@@ -44,10 +44,10 @@ describe("uranai chart calculations", () => {
   it("computes Western signs, rokuyo and sukuyo without Gregorian modulo shortcuts", () => {
     expect(calculateWesternSign(d(1990, 3, 20))).toBe("pisces");
     expect(calculateWesternSign(d(1990, 3, 21))).toBe("aries");
-    const rokuyo = calculateRokuyo(d(2027, 2, 6));
+    const rokuyo = calculateRokuyo(d(2027, 2, 7));
     expect(["sensho", "tomobiki", "senbu", "butsumetsu", "taian", "shakku"]).toContain(rokuyo.kind);
     expect(rokuyo.lunar.month).toBe(1);
-    const sukuyo = calculateSukuyo(d(2027, 2, 6));
+    const sukuyo = calculateSukuyo(d(2027, 2, 7));
     expect(sukuyo.mansionIndex).toBeGreaterThanOrEqual(0);
     expect(sukuyo.mansionIndex).toBeLessThan(27);
   });

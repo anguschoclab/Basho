@@ -340,6 +340,10 @@ export function resolveBout(
     world || ({} as WorldState)
   );
 
+  if (!world) {
+    result.debug = { ...(result.debug ?? {}), culturalNeutral: true };
+  }
+
   return { result, impact: builder.build() };
 }
 
