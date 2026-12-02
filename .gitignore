@@ -35,8 +35,8 @@ test_failures.txt
 *.tsbuildinfo
 
 # ─── Simulation results ────────────────────────────────────────────────────────
-simulation-results.json
-simulation-results.json.zst
+simulation-results*.json
+simulation-results*.json.zst
 simulation-diagnostics.db
 
 # ─── AI tool local settings ────────────────────────────────────────────────────

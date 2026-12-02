@@ -4,7 +4,7 @@ import { simulateEntireBasho } from "@/engine/simulation/TournamentSimulator";
 const { BardEngine } = await import("@/engine/bard/BardEngine");
 await BardEngine.loadDomains();
 
-let world = generateInitialWorld("sim-25yr-diagnostic-v1");
+let world = generateInitialWorld("sim-25yr-diagnostic-v2");
 world = { ...world, playerHeyaId: undefined };
 const sim = simulateEntireBasho(world, "hatsu", "probe-1");
 const basho = sim.finalWorld.currentBasho;

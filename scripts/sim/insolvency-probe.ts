@@ -8,7 +8,7 @@ import { runAutoSim } from "@/engine/simulation/AutoSimService";
 import { calculateHeyaWeeklyFinances } from "@/engine/economy/FinanceCalculator";
 import type { WorldState } from "@/engine/types/world";
 
-const SEED = "sim-25yr-diagnostic-v1";
+const SEED = "sim-25yr-diagnostic-v2";
 
 function sekitoriCount(world: WorldState, rikishiIds: string[]): number {
   let n = 0;

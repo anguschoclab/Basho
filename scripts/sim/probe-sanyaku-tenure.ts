@@ -25,7 +25,7 @@ import { isLowerSanyakuRank } from "@/constants/engine/rankDisplay";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { CareerSnapshot } from "@/engine/types/history";
 
-const SEED = "sim-25yr-diagnostic-v1";
+const SEED = "sim-25yr-diagnostic-v2";
 const yearsFlag = process.argv.indexOf("--years");
 const YEARS = yearsFlag !== -1 ? parseInt(process.argv[yearsFlag + 1]) : 6;
 

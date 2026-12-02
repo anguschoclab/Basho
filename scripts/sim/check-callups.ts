@@ -2,7 +2,7 @@ import { scheduleAllDivisionsDay } from "@/engine/calendar/schedule";
 import { generateInitialWorld } from "@/engine/generation/WorldFactory";
 import { initializeBasho } from "@/engine/generation/WorldFactory";
 
-const world = generateInitialWorld("sim-25yr-diagnostic-v1");
+const world = generateInitialWorld("sim-25yr-diagnostic-v2");
 const basho = initializeBasho(world, "hatsu");
 for (const day of [2, 4]) {
   const { scheduled } = scheduleAllDivisionsDay({ world, basho, day, seed: "s" });

@@ -15,7 +15,7 @@ import { runAutoSim } from "@/engine/simulation/AutoSimService";
 import type { WorldState } from "@/engine/types/world";
 import type { Division } from "@/engine/types/banzuke";
 
-const SEED = "sim-25yr-diagnostic-v1";
+const SEED = "sim-25yr-diagnostic-v2";
 const YEARS = Number(process.argv[process.argv.indexOf("--duration") + 1] ?? 8);
 
 const { BardEngine } = await import("@/engine/bard/BardEngine");

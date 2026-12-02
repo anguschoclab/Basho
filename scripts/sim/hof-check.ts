@@ -6,7 +6,7 @@ import type { Rikishi } from "@/engine/types/rikishi";
 const { BardEngine } = await import("@/engine/bard/BardEngine");
 await BardEngine.loadDomains();
 
-let world = generateInitialWorld(process.argv[2] ?? "sim-25yr-diagnostic-v1");
+let world = generateInitialWorld(process.argv[2] ?? "sim-25yr-diagnostic-v2");
 world = { ...world, playerHeyaId: undefined };
 
 console.log(`worldgen: history entries=${world.history?.length ?? 0}`);

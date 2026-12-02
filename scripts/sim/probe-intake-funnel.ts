@@ -12,7 +12,7 @@ import { INTAKE_DIAG } from "@/engine/generation/TalentPoolNPCRecruitment";
 import { computeReplacementGap, allocateVacancies, getHeyaRosterTarget } from "@/engine/generation/RecruitmentController";
 
 const YEARS = Number(process.argv[2] ?? 4);
-const SEED = "sim-25yr-diagnostic-v1";
+const SEED = "sim-25yr-diagnostic-v2";
 
 const originalWarn = console.warn;
 console.warn = () => {};

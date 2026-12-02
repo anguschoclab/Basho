@@ -9,7 +9,7 @@ import { calculateHeyaWeeklyFinances } from "@/engine/economy/FinanceCalculator"
 import { RANK_HIERARCHY } from "@/engine/types/banzuke";
 import type { WorldState } from "@/engine/types/world";
 
-const SEED = "sim-25yr-diagnostic-v1";
+const SEED = "sim-25yr-diagnostic-v2";
 const YEARS = parseInt(process.argv[2] ?? "10", 10);
 
 const { BardEngine } = await import("@/engine/bard/BardEngine");

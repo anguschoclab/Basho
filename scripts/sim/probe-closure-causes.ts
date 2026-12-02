@@ -12,7 +12,7 @@ import { generateInitialWorld } from "@/engine/generation/WorldFactory";
 import { runAutoSim } from "@/engine/simulation/AutoSimService";
 import type { WorldState } from "@/engine/types/world";
 
-const SEED = "sim-25yr-diagnostic-v1";
+const SEED = "sim-25yr-diagnostic-v2";
 const YEARS = Number(process.argv[process.argv.indexOf("--duration") + 1] ?? 6);
 
 const { BardEngine } = await import("@/engine/bard/BardEngine");

@@ -32,7 +32,14 @@ import { currentAbility, potentialAbility } from "@/engine/development/caPa";
 import { reachableFraction } from "@/engine/training/TrainingMath";
 import type { Rikishi } from "@/engine/types/rikishi";
 
-const SEED = "sim-25yr-diagnostic-v1";
+// Seed epochs: v1 artifacts were generated under the pre-leap calendar
+// (February permanently 28 days, birthdays capped at day 28). The leap-aware
+// calendar + month-aware birthday rolling landed in 995a2cdcf — same seed
+// string now produces a different worldgen population and drifts one day per
+// leap year from 2028, so v1 archives are not reproducible and must never be
+// compared day-for-day against v2+ runs. Bump the version suffix whenever a
+// merged change intentionally reshapes same-seed worldgen or the timeline.
+const SEED = "sim-25yr-diagnostic-v2";
 const DEFAULT_YEARS = 25;
 
 const durationFlagIdx = process.argv.indexOf("--duration");

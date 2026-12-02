@@ -25,7 +25,7 @@ import { isLowerSanyakuRank } from "@/constants/engine/rankDisplay";
 import { SEKIWAKE_33_WIN_THRESHOLD, SEKIWAKE_OZEKI_RECLAIM_WINS } from "@/constants/engine/banzuke";
 import type { Rikishi } from "@/engine/types/rikishi";
 
-const SEED = "sim-25yr-diagnostic-v1";
+const SEED = "sim-25yr-diagnostic-v2";
 const yearsFlag = process.argv.indexOf("--years");
 const YEARS = yearsFlag !== -1 ? parseInt(process.argv[yearsFlag + 1]) : 16;
 

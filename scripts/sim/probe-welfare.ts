@@ -12,7 +12,7 @@ const YEARS = Number(process.argv[2] ?? 4);
 const originalWarn = console.warn;
 console.warn = () => {};
 
-let world = generateInitialWorld("sim-25yr-diagnostic-v1");
+let world = generateInitialWorld("sim-25yr-diagnostic-v2");
 world = { ...world, playerHeyaId: undefined };
 const nextHeyas = new Map(world.heyas);
 for (const [heyaId, heya] of nextHeyas) {

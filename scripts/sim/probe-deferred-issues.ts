@@ -30,7 +30,7 @@ import { FOREIGN_STALL_DIVISIONS, FOREIGN_STALL_BASHO } from "@/constants/engine
 import type { Rikishi } from "@/engine/types/rikishi";
 import { isYokozunaOrOzekiRank } from "@/constants/engine/rankDisplay";
 
-const SEED = "sim-25yr-diagnostic-v1";
+const SEED = "sim-25yr-diagnostic-v2";
 const yearsFlag = process.argv.indexOf("--years");
 const YEARS = yearsFlag !== -1 ? parseInt(process.argv[yearsFlag + 1]) : 14;
 
