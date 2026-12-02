@@ -78,6 +78,13 @@ bun run type-check                               # type-check (root `tsc --noEmi
 grep -rn "Math.random\|Date.now" src/engine     # must be empty in engine code
 ```
 
+Conditional checks based on what the change touched (tools installed):
+
+```bash
+actionlint                                       # if .github/workflows/** changed — catches workflow bugs locally
+typos src/engine/bard/domains/                   # if narrative templates/player-facing copy changed — typecheck can't see prose
+```
+
 For any new seeded code, confirm no choice/tactic/decision value is concatenated into a seed string (grep the seed construction site).
 
 ### 5. If the full suite regressed, bisect to root cause — don't guess

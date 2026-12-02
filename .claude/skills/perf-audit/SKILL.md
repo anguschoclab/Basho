@@ -75,6 +75,14 @@ bun run test:perf                          # tests/perf/** benchmarks
 
 Baseline is machine-local: `perf-gate-check` passes (skips) when platform/arch differ — don't compare numbers across machines. Record before/after p50 for the scenario covering your path (S1/S2 for tick work, S3/S4 for boundary/yearly code). For UI cost use React DevTools Profiler or a render counter, not wall-clock guesses. See `sim` for the full measurement-script catalog; `build` for bundle-size cost.
 
+**A/B comparisons outside the bench harness** — when comparing two variants of a script, two implementation branches, or two dependency versions, use `hyperfine` (installed) instead of hand-rolled `time` loops. It handles warmup, repeated runs, and statistical significance:
+
+```bash
+hyperfine --warmup 2 'bunx tsx scripts/measure/variantA.ts' 'bunx tsx scripts/measure/variantB.ts'
+```
+
+A bare `time` run is one noisy sample under JIT warmup — it will mislead you on exactly the small deltas perf work is about.
+
 **Deeper profiling when p50 moves but you need the call site:**
 
 ```bash
