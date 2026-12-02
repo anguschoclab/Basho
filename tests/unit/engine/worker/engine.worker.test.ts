@@ -119,6 +119,18 @@ describe("engine.worker", () => {
     );
   });
 
+  it("acknowledges a revisioned LOAD_WORLD without acking legacy unversioned loads", async () => {
+    const world = MockFactory.createWorld({ seed: "revisioned-load" });
+    await triggerMessage({ type: "LOAD_WORLD", world, clientRevision: 7 });
+    expect(mockPostMessage).toHaveBeenCalledWith({ type: "WORLD_SYNCED", clientRevision: 7 });
+
+    vi.clearAllMocks();
+    await triggerMessage({ type: "LOAD_WORLD", world });
+    expect(mockPostMessage).not.toHaveBeenCalledWith(
+      expect.objectContaining({ type: "WORLD_SYNCED" })
+    );
+  });
+
   it("should handle TICK_DAY command", async () => {
     // First load a world
     const world = MockFactory.createWorld({ seed: "tick-seed" });

@@ -2,7 +2,7 @@
 
 > Status: GENERATED
 > Generated: 2026-12-02
-> Commit: 8de57bce1
+> Commit: 5a6b5fe5a
 > Methodology: Generated per-engine-domain inventory counts. These rows are seeds for manual L1/L2/L3 verification, not final surfacing verdicts.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: none
@@ -47,5 +47,5 @@
 | types | 35 | 0 | 0 | 0 | SEEDED_REQUIRES_ROW_VERIFICATION | generated inventory counts only; complete L1/L2/L3 verification remains a Wave 9 task |
 | utils | 15 | 0 | 0 | 0 | SEEDED_REQUIRES_ROW_VERIFICATION | generated inventory counts only; complete L1/L2/L3 verification remains a Wave 9 task |
 | welfare | 3 | 1 | 0 | 0 | SEEDED_REQUIRES_ROW_VERIFICATION | generated inventory counts only; complete L1/L2/L3 verification remains a Wave 9 task |
-| worker | 11 | 0 | 71 | 0 | SEEDED_REQUIRES_ROW_VERIFICATION | generated inventory counts only; complete L1/L2/L3 verification remains a Wave 9 task |
+| worker | 11 | 0 | 72 | 0 | SEEDED_REQUIRES_ROW_VERIFICATION | generated inventory counts only; complete L1/L2/L3 verification remains a Wave 9 task |
 | worldCircuit | 1 | 1 | 0 | 0 | SEEDED_REQUIRES_ROW_VERIFICATION | generated inventory counts only; complete L1/L2/L3 verification remains a Wave 9 task |

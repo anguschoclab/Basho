@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-02",
-  "commit": "8de57bce1",
+  "commit": "5a6b5fe5a",
   "phases": [
     {
       "path": "src/engine/tick/phases/boundHistoryArrays.ts",
@@ -48,7 +48,6 @@
         "src/components/history/LineageTree.tsx",
         "src/components/hof/HofPageSections.tsx",
         "src/components/layout/Breadcrumbs.tsx",
-        "src/components/layout/TopNavBarSections.tsx",
         "src/components/menu/HeyaPreviewSections.tsx",
         "src/components/rikishi/RetiredRikishiProfile.tsx",
         "src/components/rikishi/RikishiCombatTab.tsx",
@@ -232,7 +231,6 @@
         "src/components/history/LineageTree.tsx",
         "src/components/hof/HofPageSections.tsx",
         "src/components/layout/Breadcrumbs.tsx",
-        "src/components/layout/TopNavBarSections.tsx",
         "src/components/menu/HeyaPreviewSections.tsx",
         "src/components/rikishi/RetiredRikishiProfile.tsx",
         "src/components/rikishi/RikishiCombatTab.tsx",
@@ -454,7 +452,6 @@
         "src/components/history/LineageTree.tsx",
         "src/components/hof/HofPageSections.tsx",
         "src/components/layout/Breadcrumbs.tsx",
-        "src/components/layout/TopNavBarSections.tsx",
         "src/components/menu/HeyaPreviewSections.tsx",
         "src/components/rikishi/RetiredRikishiProfile.tsx",
         "src/components/rikishi/RikishiCombatTab.tsx",
@@ -696,7 +693,6 @@
         "src/components/history/LineageTree.tsx",
         "src/components/hof/HofPageSections.tsx",
         "src/components/layout/Breadcrumbs.tsx",
-        "src/components/layout/TopNavBarSections.tsx",
         "src/components/menu/HeyaPreviewSections.tsx",
         "src/components/rikishi/RetiredRikishiProfile.tsx",
         "src/components/rikishi/RikishiCombatTab.tsx",
@@ -1020,6 +1016,7 @@
         "src/constants/engine/rivalry.ts",
         "src/constants/engine/training.ts",
         "src/constants/ui/economy.ts",
+        "src/constants/ui/labels.ts",
         "src/constants/ui/training.tsx",
         "src/constants/ui/trainingWidget.ts",
         "src/constants/ui/welfare.ts",
@@ -1753,6 +1750,7 @@
         "src/presenters/selectors.ts",
         "src/presenters/uiDigestTypes.ts",
         "src/state/game/gameHelpers.ts",
+        "src/state/game/provider/useWorkerSync.ts",
         "src/state/stores/eventReadStore.ts"
       ]
     },
@@ -1791,7 +1789,6 @@
         "src/components/history/LineageTree.tsx",
         "src/components/hof/HofPageSections.tsx",
         "src/components/layout/Breadcrumbs.tsx",
-        "src/components/layout/TopNavBarSections.tsx",
         "src/components/menu/HeyaPreviewSections.tsx",
         "src/components/rikishi/RetiredRikishiProfile.tsx",
         "src/components/rikishi/RikishiCombatTab.tsx",
@@ -2255,7 +2252,7 @@
     {
       "path": "src/engine/tick/phases/phase01_basho_npc_tactics.ts",
       "name": "phase01_basho_npc_tactics",
-      "lines": 318,
+      "lines": 326,
       "references": [
         "src/engine/basho/morningOfDay.ts",
         "src/engine/bout/BoutAI.ts",
@@ -2592,7 +2589,6 @@
         "src/components/history/LineageTree.tsx",
         "src/components/hof/HofPageSections.tsx",
         "src/components/layout/Breadcrumbs.tsx",
-        "src/components/layout/TopNavBarSections.tsx",
         "src/components/menu/HeyaPreviewSections.tsx",
         "src/components/rikishi/RetiredRikishiProfile.tsx",
         "src/components/rikishi/RikishiCombatTab.tsx",

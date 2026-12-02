@@ -2,7 +2,7 @@
 
 > Status: GENERATED
 > Generated: 2026-12-02
-> Commit: 8de57bce1
+> Commit: 5a6b5fe5a
 > Methodology: Exact extraction of type literals from engine/worker/types.ts, filtered against worker response types, plus textual dispatch/handler evidence.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: docs/audit/archive/worker-command-surface-c3.md
@@ -80,3 +80,4 @@
 | `UPGRADE_YOUTH_ACADEMY` | HAS_EXACT_DISPATCH | 1 | `src/components/stable/StablePageTabs.tsx`<br>`src/pages/YouthAcademyPage.tsx` | `src/components/stable/StablePageTabs.tsx`<br>`src/pages/YouthAcademyPage.tsx` | 0 | playerHeyaId |
 | `VOTE_COUNCIL_MOTION` | HAS_EXACT_DISPATCH | 1 | `src/components/governance/RikishiCouncilPanel.tsx` | `src/components/governance/RikishiCouncilPanel.tsx` | 0 | playerHeyaId |
 | `WITHDRAW_RIKISHI` | HAS_EXACT_DISPATCH | 2 | `src/components/training/InjuryRecoveryPanel.tsx`<br>`src/hooks/useRosterData.ts` | `src/components/training/InjuryRecoveryPanel.tsx`<br>`src/hooks/useRosterData.ts` | 0 | playerHeyaId, if (! |
+| `WORLD_SYNCED` | HAS_INDIRECT_DISPATCH_CANDIDATE | 2 | — | `src/state/stores/gameStore.ts` | 0 | playerHeyaId, if (! |

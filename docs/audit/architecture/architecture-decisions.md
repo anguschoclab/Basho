@@ -2,7 +2,7 @@
 
 > Status: GENERATED
 > Generated: 2026-12-02
-> Commit: 8de57bce1
+> Commit: 5a6b5fe5a
 > Methodology: Append-only decision log seeded from the validated refactoring plan. New decisions must include evidence and reversibility/migration notes.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: none
@@ -10,6 +10,7 @@
 | ID | Decision | Status | Evidence |
 | --- | --- | --- | --- |
 | ADR-001 | worker remains canonical engine owner | ACTIVE | worker command path + import boundary |
-| ADR-002 | interactive basho currently uses main-thread synchronous resolution for animation | ACTIVE_UNDER_REVIEW | bashoSlice; animation continuity constraint |
-| ADR-003 | single world-ownership/synchronization model must be chosen before reducer/worker unification | PENDING | Wave 4 decision gate |
+| ADR-002 | interactive basho uses a formally isolated main-thread session adapter for animation | ACTIVE | bashoSlice; animation continuity constraint; worldSyncMachine lease facts |
+| ADR-003 | worker remains canonical owner; UI mutations are a checked-out interactive-session lease that must be ordered back before ticks | ACTIVE | uiWorldRevision ordering pins + revisioned LOAD_WORLD acknowledgement |
 | ADR-004 | zero-save-backcompatibility is allowed, but deterministic round-trip integrity remains mandatory | ACTIVE | save version gate + saveLoadIntegrity |
+| ADR-005 | world synchronization must be an explicit serializable state machine, not emergent refs/booleans | ACTIVE_IN_PROGRESS | src/state/game/worldSyncMachine.ts + provider integration pins |

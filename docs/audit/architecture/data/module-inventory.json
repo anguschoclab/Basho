@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-02",
-  "commit": "8de57bce1",
+  "commit": "5a6b5fe5a",
   "files": [
     {
       "path": "src/app/App.tsx",
@@ -830,7 +830,7 @@
       "path": "src/components/dashboard/KenshoManagementWidget.tsx",
       "category": "UI",
       "domain": "dashboard",
-      "lines": 150,
+      "lines": 154,
       "importCount": 11,
       "exportCount": 1
     },
@@ -902,8 +902,8 @@
       "path": "src/components/dashboard/SponsorRecruitmentWidget.tsx",
       "category": "UI",
       "domain": "dashboard",
-      "lines": 189,
-      "importCount": 12,
+      "lines": 181,
+      "importCount": 13,
       "exportCount": 1
     },
     {
@@ -1094,8 +1094,8 @@
       "path": "src/components/economy/SponsorsPanelSections.tsx",
       "category": "UI",
       "domain": "economy",
-      "lines": 237,
-      "importCount": 7,
+      "lines": 229,
+      "importCount": 8,
       "exportCount": 3
     },
     {
@@ -1142,8 +1142,8 @@
       "path": "src/components/exhibition/RegionalHubSections.tsx",
       "category": "UI",
       "domain": "exhibition",
-      "lines": 100,
-      "importCount": 6,
+      "lines": 103,
+      "importCount": 7,
       "exportCount": 2
     },
     {
@@ -1510,7 +1510,7 @@
       "path": "src/components/layout/TopNavBarSections.tsx",
       "category": "UI",
       "domain": "layout",
-      "lines": 422,
+      "lines": 411,
       "importCount": 17,
       "exportCount": 4
     },
@@ -1846,7 +1846,7 @@
       "path": "src/components/recap/NarrativeSummarySections.tsx",
       "category": "UI",
       "domain": "recap",
-      "lines": 558,
+      "lines": 560,
       "importCount": 11,
       "exportCount": 10
     },
@@ -1990,8 +1990,8 @@
       "path": "src/components/rikishi/RikishiCarePanelSections.tsx",
       "category": "UI",
       "domain": "rikishi",
-      "lines": 131,
-      "importCount": 5,
+      "lines": 136,
+      "importCount": 6,
       "exportCount": 3
     },
     {
@@ -2382,8 +2382,8 @@
       "path": "src/components/stable/AcademyManagementPanel.tsx",
       "category": "UI",
       "domain": "stable",
-      "lines": 156,
-      "importCount": 6,
+      "lines": 157,
+      "importCount": 7,
       "exportCount": 3
     },
     {
@@ -3294,7 +3294,7 @@
       "path": "src/constants/engine/economic.ts",
       "category": "OTHER",
       "domain": "engine",
-      "lines": 437,
+      "lines": 438,
       "importCount": 1,
       "exportCount": 99
     },
@@ -3710,9 +3710,9 @@
       "path": "src/constants/ui/labels.ts",
       "category": "OTHER",
       "domain": "ui",
-      "lines": 130,
-      "importCount": 1,
-      "exportCount": 13
+      "lines": 147,
+      "importCount": 2,
+      "exportCount": 15
     },
     {
       "path": "src/constants/ui/navigation.ts",
@@ -4486,8 +4486,8 @@
       "path": "src/engine/bout/resolution/officiating.ts",
       "category": "ENGINE",
       "domain": "bout",
-      "lines": 152,
-      "importCount": 12,
+      "lines": 153,
+      "importCount": 13,
       "exportCount": 1
     },
     {
@@ -5238,7 +5238,7 @@
       "path": "src/engine/governance/myosekiMarket.ts",
       "category": "ENGINE",
       "domain": "governance",
-      "lines": 594,
+      "lines": 596,
       "importCount": 15,
       "exportCount": 5
     },
@@ -5558,7 +5558,7 @@
       "path": "src/engine/lifecycle/PlayoffResolver.ts",
       "category": "ENGINE",
       "domain": "lifecycle",
-      "lines": 395,
+      "lines": 396,
       "importCount": 15,
       "exportCount": 4
     },
@@ -6646,7 +6646,7 @@
       "path": "src/engine/simulation/TournamentSimulator.ts",
       "category": "ENGINE",
       "domain": "simulation",
-      "lines": 417,
+      "lines": 421,
       "importCount": 18,
       "exportCount": 1
     },
@@ -6822,7 +6822,7 @@
       "path": "src/engine/tick/phases/phase01_basho_npc_tactics.ts",
       "category": "ENGINE",
       "domain": "tick",
-      "lines": 318,
+      "lines": 326,
       "importCount": 10,
       "exportCount": 4
     },
@@ -7638,7 +7638,7 @@
       "path": "src/engine/worker/commands/lifecycle.ts",
       "category": "ENGINE",
       "domain": "worker",
-      "lines": 210,
+      "lines": 213,
       "importCount": 10,
       "exportCount": 1
     },
@@ -7646,7 +7646,7 @@
       "path": "src/engine/worker/commands/meta.ts",
       "category": "ENGINE",
       "domain": "worker",
-      "lines": 212,
+      "lines": 213,
       "importCount": 11,
       "exportCount": 1
     },
@@ -7694,7 +7694,7 @@
       "path": "src/engine/worker/types.ts",
       "category": "ENGINE",
       "domain": "worker",
-      "lines": 225,
+      "lines": 226,
       "importCount": 2,
       "exportCount": 2
     },
@@ -7822,7 +7822,7 @@
       "path": "src/hooks/useFinancesData.ts",
       "category": "OTHER",
       "domain": "useFinancesData.ts",
-      "lines": 51,
+      "lines": 48,
       "importCount": 6,
       "exportCount": 1
     },
@@ -9118,8 +9118,8 @@
       "path": "src/state/game/provider/useWorkerSync.ts",
       "category": "STATE",
       "domain": "game",
-      "lines": 130,
-      "importCount": 8,
+      "lines": 168,
+      "importCount": 9,
       "exportCount": 1
     },
     {
@@ -9129,6 +9129,14 @@
       "lines": 9,
       "importCount": 2,
       "exportCount": 1
+    },
+    {
+      "path": "src/state/game/worldSyncMachine.ts",
+      "category": "STATE",
+      "domain": "game",
+      "lines": 149,
+      "importCount": 0,
+      "exportCount": 8
     },
     {
       "path": "src/state/stores/eventReadStore.ts",
@@ -9142,7 +9150,7 @@
       "path": "src/state/stores/gameStore.ts",
       "category": "STATE",
       "domain": "stores",
-      "lines": 254,
+      "lines": 260,
       "importCount": 5,
       "exportCount": 1
     }

@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-02",
-  "commit": "8de57bce1",
+  "commit": "5a6b5fe5a",
   "fields": [
     {
       "name": "_autonomousPolicy",
@@ -1083,7 +1083,7 @@
       "name": "cyclePhase",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 49,
+      "referenceCount": 50,
       "writerCandidates": [
         "src/components/layout/TopNavBarSections.tsx",
         "src/engine/banzuke/publish/snapshot.ts",
@@ -1127,6 +1127,7 @@
         "src/engine/npc/weekly/agents.ts",
         "src/engine/persistence/SerializationService.ts",
         "src/engine/simulation/AutoSimService.ts",
+        "src/engine/simulation/TournamentSimulator.ts",
         "src/engine/tick/conditionTick.ts",
         "src/engine/tick/phases/phase01_basho_npc_tactics.ts",
         "src/engine/tick/phases/phase01_daily_welfare.ts",
@@ -1156,7 +1157,7 @@
       "name": "dayIndexGlobal",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 28,
+      "referenceCount": 27,
       "writerCandidates": [
         "src/engine/core/ImpactResolver.ts",
         "src/engine/core/StateImpact.ts",
@@ -1164,7 +1165,6 @@
         "src/engine/tick/phases/phase00_preflight.ts"
       ],
       "readerCandidates": [
-        "src/components/layout/TopNavBarSections.tsx",
         "src/engine/bard/dramaGenerator.ts",
         "src/engine/bookmark/BookmarkService.ts",
         "src/engine/calendar/holiday.ts",
@@ -1190,9 +1190,7 @@
         "src/engine/worker/commands/economy.ts"
       ],
       "presenterRefs": [],
-      "uiRefs": [
-        "src/components/layout/TopNavBarSections.tsx"
-      ],
+      "uiRefs": [],
       "classification": "PERSISTED_CANDIDATE"
     },
     {
@@ -1224,7 +1222,7 @@
       "name": "events",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 171,
+      "referenceCount": 172,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",
@@ -2145,7 +2143,7 @@
       "name": "id",
       "persisted": false,
       "deliberatelyNonPersisted": true,
-      "referenceCount": 993,
+      "referenceCount": 994,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",
@@ -5106,7 +5104,7 @@
       "name": "week",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 271,
+      "referenceCount": 269,
       "writerCandidates": [
         "src/engine/core/ImpactResolver.ts",
         "src/engine/core/StateImpact.ts",
@@ -5133,7 +5131,6 @@
         "src/components/dashboard/DashboardColumns.tsx",
         "src/components/dashboard/DigestWidget.tsx",
         "src/components/dashboard/EventFeed.tsx",
-        "src/components/dashboard/GlobalCupWidget.tsx",
         "src/components/dashboard/NewsWidget.tsx",
         "src/components/economy/DebtSections.tsx",
         "src/components/economy/FinancialTrendsChart.tsx",
@@ -5225,7 +5222,8 @@
         "src/engine/generation/RecruitmentController.ts",
         "src/engine/generation/TalentPoolMaterialization.ts",
         "src/engine/generation/TalentPoolNPCRecruitment.ts",
-        "src/engine/generation/TalentPoolOffers.ts"
+        "src/engine/generation/TalentPoolOffers.ts",
+        "src/engine/generation/TalentPoolStateService.ts"
       ],
       "presenterRefs": [
         "src/presenters/projections/actionQueue.ts",
@@ -5254,7 +5252,6 @@
         "src/components/dashboard/DashboardColumns.tsx",
         "src/components/dashboard/DigestWidget.tsx",
         "src/components/dashboard/EventFeed.tsx",
-        "src/components/dashboard/GlobalCupWidget.tsx",
         "src/components/dashboard/NewsWidget.tsx",
         "src/components/economy/DebtSections.tsx",
         "src/components/economy/FinancialTrendsChart.tsx",

@@ -2,7 +2,7 @@
 
 > Status: GENERATED
 > Generated: 2026-12-02
-> Commit: 8de57bce1
+> Commit: 5a6b5fe5a
 > Methodology: Direct-property extraction from WorldState plus persist/exclude and textual read/write candidate scan.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: none
@@ -39,10 +39,10 @@
 | `currentBasho` | PERSISTED_CANDIDATE | yes | 128 | 14 | 15 | 21 |
 | `currentBashoName` | PERSISTED_CANDIDATE | yes | 26 | 4 | 1 | 2 |
 | `customKeshoConfigs` | PERSISTED_CANDIDATE | yes | 8 | 2 | 2 | 1 |
-| `cyclePhase` | PERSISTED_CANDIDATE | yes | 49 | 26 | 3 | 6 |
-| `dayIndexGlobal` | PERSISTED_CANDIDATE | yes | 28 | 4 | 0 | 1 |
+| `cyclePhase` | PERSISTED_CANDIDATE | yes | 50 | 26 | 3 | 6 |
+| `dayIndexGlobal` | PERSISTED_CANDIDATE | yes | 27 | 4 | 0 | 0 |
 | `encouragementLog` | PERSISTED_CANDIDATE | yes | 10 | 3 | 1 | 0 |
-| `events` | PERSISTED_CANDIDATE | yes | 171 | 12 | 11 | 45 |
+| `events` | PERSISTED_CANDIDATE | yes | 172 | 12 | 11 | 45 |
 | `factionPostures` | PERSISTED_CANDIDATE | yes | 7 | 2 | 1 | 0 |
 | `factions` | PERSISTED_CANDIDATE | yes | 10 | 1 | 1 | 0 |
 | `ftue` | PERSISTED_CANDIDATE | yes | 5 | 2 | 0 | 0 |
@@ -57,7 +57,7 @@
 | `historicalRikishi` | PERSISTED_CANDIDATE | yes | 30 | 4 | 6 | 1 |
 | `history` | PERSISTED_CANDIDATE | yes | 166 | 7 | 25 | 37 |
 | `historyIndex` | PERSISTED_CANDIDATE | yes | 11 | 3 | 4 | 0 |
-| `id` | DELIBERATELY_NON_PERSISTED | no | 993 | 18 | 62 | 395 |
+| `id` | DELIBERATELY_NON_PERSISTED | no | 994 | 18 | 62 | 395 |
 | `isInitialSeed` | PERSISTED_CANDIDATE | yes | 3 | 0 | 0 | 0 |
 | `jsaBoard` | PERSISTED_CANDIDATE | yes | 10 | 2 | 2 | 1 |
 | `lastBoutResult` | PERSISTED_CANDIDATE | yes | 5 | 0 | 0 | 0 |
@@ -97,6 +97,6 @@
 | `trainingState` | PERSISTED_CANDIDATE | yes | 25 | 4 | 2 | 5 |
 | `transientContext` | DELIBERATELY_NON_PERSISTED | no | 23 | 9 | 2 | 1 |
 | `tutorialState` | PERSISTED_CANDIDATE | yes | 7 | 2 | 0 | 1 |
-| `week` | PERSISTED_CANDIDATE | yes | 271 | 16 | 18 | 45 |
+| `week` | PERSISTED_CANDIDATE | yes | 269 | 16 | 18 | 44 |
 | `year` | PERSISTED_CANDIDATE | yes | 342 | 10 | 40 | 88 |
 | `yokozunaVacancyStreak` | PERSISTED_CANDIDATE | yes | 8 | 2 | 1 | 1 |

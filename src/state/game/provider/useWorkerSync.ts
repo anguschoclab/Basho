@@ -15,6 +15,12 @@ import { buildWeeklyDigest } from "@/presenters/uiDigest";
 import type { GameState } from "@/state/game/gameTypes";
 import * as actions from "@/state/game/gameActions";
 import { useGameStore } from "@/state/stores/gameStore";
+import {
+  createWorldSyncState,
+  reduceWorldSync,
+  requiredWorldSyncActions,
+  type WorldSyncEvent,
+} from "@/state/game/worldSyncMachine";
 
 export function useWorkerSync(
   state: GameState,
@@ -31,9 +37,13 @@ export function useWorkerSync(
   // render's revision, not the one captured at registration.
   const uiRevRef = useRef(0);
   uiRevRef.current = state.uiWorldRevision ?? 0;
-  // Last uiWorldRevision actually pushed to the worker — hoisted above the
-  // world-update subscription so the stale-drop gate can read it.
-  const lastSyncedUiRevision = useRef(0);
+  // Explicit synchronization machine — the reducer/provider effects mutate
+  // only this serializable state rather than coordinating through emergent
+  // combinations of refs and booleans.
+  const syncMachineRef = useRef(createWorldSyncState());
+  const applySyncEvent = (event: WorldSyncEvent) => {
+    syncMachineRef.current = reduceWorldSync(syncMachineRef.current, event);
+  };
 
   // Build digest outside the reducer (selector pattern) — pure, memoized.
   // The worker already builds the digest via buildWeeklyDigest — we only
@@ -61,7 +71,12 @@ export function useWorkerSync(
       // mid-tick save load whose LOAD_WORLD is deferred on pendingTick).
       // Drop it; the deferred sync below re-pushes the real world once the
       // tick flag clears.
-      if (uiRevRef.current > lastSyncedUiRevision.current) return;
+      applySyncEvent({ type: "workerWorldReceived" });
+      if (uiRevRef.current > syncMachineRef.current.sentRevision) {
+        applySyncEvent({ type: "staleWorkerWorldDropped" });
+        return;
+      }
+      applySyncEvent({ type: "workerWorldApplied" });
       startTransition(() => dispatch(actions.updateWorld(world)));
     });
   }, [initWorker, setOnWorldUpdated, dispatch, startTransition]);
@@ -86,6 +101,24 @@ export function useWorkerSync(
     (window as { __BASHO_STORE__?: unknown }).__BASHO_STORE__ = useGameStore;
   }, [state.world]);
 
+  // Mirror worker activity/pause/acknowledgement into the machine. These are
+  // events, not derived React state, so the one-time world-update callback can
+  // inspect the same synchronization facts as the effects below.
+  const simPaused = useGameStore((s) => s.simPaused);
+  const lastSyncAckRevision = useGameStore((s) => s.lastSyncAckRevision);
+  const pendingTick = useGameStore((s) => s.pendingTick);
+  useEffect(() => {
+    applySyncEvent({ type: pendingTick ? "tickStarted" : "tickCompleted" });
+  }, [pendingTick]);
+  useEffect(() => {
+    applySyncEvent({ type: "simPauseChanged", paused: simPaused });
+  }, [simPaused]);
+  useEffect(() => {
+    if (lastSyncAckRevision > 0) {
+      applySyncEvent({ type: "syncAcknowledged", revision: lastSyncAckRevision });
+    }
+  }, [lastSyncAckRevision]);
+
   // V5-B09: the interactive basho path (SIMULATE_BOUT / SIMULATE_ALL_BOUTS /
   // SET_BOUT_TACTIC / END_BASHO) still resolves on the main thread for
   // synchronous match animation. Those slice cases bump state.uiWorldRevision;
@@ -94,12 +127,13 @@ export function useWorkerSync(
   // player tactics on the next TICK_DAY.
   // Gated on pendingTick: sendCommand drops commands mid-tick, so we wait for
   // the flag to clear and re-run rather than silently losing the sync.
-  const pendingTick = useGameStore((s) => s.pendingTick);
   useEffect(() => {
     const rev = state.uiWorldRevision ?? 0;
-    if (!state.world || rev <= lastSyncedUiRevision.current || pendingTick) return;
-    lastSyncedUiRevision.current = rev;
-    sendCommand({ type: "LOAD_WORLD", world: state.world });
+    applySyncEvent({ type: "uiRevision", revision: rev });
+    const action = requiredWorldSyncActions(syncMachineRef.current);
+    if (!state.world || pendingTick || action.sendLoadWorldRevision !== rev) return;
+    const accepted = sendCommand({ type: "LOAD_WORLD", world: state.world, clientRevision: rev });
+    if (accepted) applySyncEvent({ type: "syncStarted", revision: rev });
   }, [state.world, state.uiWorldRevision, pendingTick, sendCommand]);
 
   // V18: queued day-tick drain. advanceDay/advanceOneDay register a
@@ -120,9 +154,13 @@ export function useWorkerSync(
   const queuedTick = useGameStore((s) => s.queuedTick);
   useEffect(() => {
     if (!queuedTick) return;
-    const rev = state.uiWorldRevision ?? 0;
-    if (pendingTick || isPending || rev > lastSyncedUiRevision.current) return;
+    applySyncEvent({ type: "tickRequested" });
+    const action = requiredWorldSyncActions(syncMachineRef.current, {
+      transitionPending: isPending,
+    });
+    if (pendingTick || !action.startTick) return;
     useGameStore.setState({ queuedTick: false });
+    applySyncEvent({ type: "tickStarted" });
     sendCommand({ type: "TICK_DAY" });
   }, [queuedTick, pendingTick, isPending, state.uiWorldRevision, sendCommand]);
 

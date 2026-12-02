@@ -143,6 +143,7 @@ describe("V18 worker sync ordering — uiWorldRevision must beat TICK_DAY", () =
     const load = syncBeforeTick(sentCommands(), "handleSimDay");
     // The sync must carry the post-mutation world, not a stale copy.
     expect(load.world).toBe(result.current.state.world);
+    expect(load.clientRevision).toBe(result.current.state.uiWorldRevision);
   });
 
   it("SIMULATE_BOUT then TICK_DAY: the post-bout world must be synced before the tick", () => {

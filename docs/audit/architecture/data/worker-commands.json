@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-02",
-  "commit": "8de57bce1",
+  "commit": "5a6b5fe5a",
   "commands": [
     {
       "type": "ACCEPT_EXHIBITION",
@@ -1700,6 +1700,29 @@
         "if (!"
       ],
       "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "WORLD_SYNCED",
+      "references": [
+        "src/engine/worker/commands/lifecycle.ts",
+        "src/engine/worker/types.ts",
+        "src/state/stores/gameStore.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/commands/lifecycle.ts",
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/state/stores/gameStore.ts"
+      ],
+      "exactDispatchFiles": [],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId",
+        "if (!"
+      ],
+      "status": "HAS_INDIRECT_DISPATCH_CANDIDATE"
     }
   ]
 }

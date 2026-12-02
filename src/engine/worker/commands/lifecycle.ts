@@ -137,6 +137,9 @@ export function lifecycleCommands(rt: WorkerRuntime): CommandHandlerMap {
       clearQueryCaches();
       rt.world = migrateWorldState(cmd.world);
       rt.emitDigest();
+      if (typeof cmd.clientRevision === "number") {
+        rt.post({ type: "WORLD_SYNCED", clientRevision: cmd.clientRevision });
+      }
     },
     TICK_DAY: () => {
       if (rt.world) {

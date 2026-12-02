@@ -2,7 +2,7 @@
 
 > Status: GENERATED
 > Generated: 2026-12-02
-> Commit: 8de57bce1
+> Commit: 5a6b5fe5a
 > Methodology: Service filename scan plus exact basename references across tick, worker, presenter, and other source files.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: docs/audit/archive/subsystem-service-map-c2.md
@@ -73,7 +73,7 @@
 | `FogOfWarService` | recruitment | `src/engine/recruitment/FogOfWarService.ts` | 0 | 0 | 0 | 4 |
 | `ScoutingService` | recruitment | `src/engine/recruitment/ScoutingService.ts` | 0 | 0 | 2 | 2 |
 | `YouthAcademyService` | recruitment | `src/engine/recruitment/YouthAcademyService.ts` | 2 | 1 | 1 | 1 |
-| `AutoSimService` | simulation | `src/engine/simulation/AutoSimService.ts` | 1 | 0 | 0 | 1 |
+| `AutoSimService` | simulation | `src/engine/simulation/AutoSimService.ts` | 1 | 0 | 0 | 2 |
 | `ChronicleService` | simulation | `src/engine/simulation/ChronicleService.ts` | 0 | 0 | 0 | 1 |
 | `SimTuningService` | simulation | `src/engine/simulation/SimTuningService.ts` | 0 | 0 | 0 | 1 |
 | `DegeikoService` | training | `src/engine/training/DegeikoService.ts` | 1 | 1 | 0 | 1 |

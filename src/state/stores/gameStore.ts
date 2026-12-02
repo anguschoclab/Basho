@@ -45,6 +45,8 @@ interface GameStoreState {
   commandRejected: string | null;
   /** Most recent per-phase tick timing trace emitted by the worker. */
   lastPerfTrace: Array<{ phaseName: string; durationMs: number; impactSize?: number }> | null;
+  /** Latest revisioned LOAD_WORLD acknowledgement emitted by the worker. */
+  lastSyncAckRevision: number;
   /** Whether to show the onboarding tour. */
   showTour: boolean;
   /** Reason for dismissing the tour (e.g., 'completed', 'skipped'). */
@@ -155,6 +157,9 @@ function initWorker(get: StoreGet, set: StoreSet) {
       case "PROGRESS":
         set({ progress: { message: data.message, current: data.current, total: data.total } });
         break;
+      case "WORLD_SYNCED":
+        set({ lastSyncAckRevision: data.clientRevision });
+        break;
       case "ERROR":
         set({ error: data.message, isSimulating: false, pendingTick: false });
         break;
@@ -223,6 +228,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   error: null,
   commandRejected: null,
   lastPerfTrace: null,
+  lastSyncAckRevision: 0,
   showTour: false,
   dismissedTourReason: null,
   worker: null,

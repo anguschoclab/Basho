@@ -9,7 +9,7 @@ export type EngineCommand =
       playerHeyaId?: string;
       oyakataConfig?: import("@/engine/types/oyakata").OyakataCreationConfig;
     }
-  | { type: "LOAD_WORLD"; world: WorldState }
+  | { type: "LOAD_WORLD"; world: WorldState; clientRevision?: number }
   | { type: "TICK_DAY" }
   | { type: "TICK_MULTIPLE_DAYS"; days: number }
   | {
@@ -217,6 +217,7 @@ export type WorkerEvent =
        *  tick completion. */
       clearsPendingTick?: boolean;
     }
+  | { type: "WORLD_SYNCED"; clientRevision: number }
   | { type: "ERROR"; message: string }
   | { type: "PROGRESS"; message: string; current: number; total: number }
   | {
