@@ -46,6 +46,7 @@ import { OYAKATA_MANDATORY_RETIREMENT_AGE } from "@/constants/engine/succession"
 
 import type { RetiredRikishiSummary } from "@/engine/types/history";
 import { rngForWorld } from "@/engine/core/rng";
+import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import { ICHIMON_MIGRATION_CHANCE } from "@/constants/engine/governance";
 import {
   SUCCESSION_INSOLVENCY_EVENTS,
@@ -445,6 +446,22 @@ export function triggerSuccession(
     currentOyakata,
     newOyakataId
   );
+  if (successorRikishi.personId && !world.personIdentities?.has(successorRikishi.personId)) {
+    const birthDate =
+      successorRikishi.birthMonth && successorRikishi.birthDay
+        ? { year: successorRikishi.birthYear, month: successorRikishi.birthMonth, day: successorRikishi.birthDay }
+        : undefined;
+    builder.upsertPersonIdentity(
+      createPersonIdentity({
+        id: successorRikishi.personId,
+        seed: world.seed,
+        birthYear: successorRikishi.birthYear,
+        birthDate,
+        birthplaceContext: "legacy_personnel",
+        originHint: successorRikishi.origin,
+      })
+    );
+  }
   builder.addOyakata(newOyakata);
 
   // The predecessor's active plan biases the successor's early planning.
@@ -644,6 +661,7 @@ function buildSuccessorOyakata(
     successionReadiness: "stable" as SuccessionReadiness,
     avatarConfig: successorRikishi.avatarConfig,
     formerRikishiId: successorRikishiId,
+    personId: successorRikishi.personId,
   };
 }
 
@@ -713,8 +731,19 @@ function triggerSuccessionWithGeneric(
 
   const name = `JSA Trustee (${currentOyakata.shikona} lineage)`;
 
+  const trusteePersonId = `person:oyakata:${dummyId}`;
+  builder.upsertPersonIdentity(
+    createPersonIdentity({
+      id: trusteePersonId,
+      seed: world.seed,
+      birthYear: world.year - 45,
+      birthplaceContext: "japan_domestic",
+    })
+  );
+
   const newOyakata = {
     id: dummyId,
+    personId: trusteePersonId,
     heyaId,
     name,
     shikona: "Trustee",

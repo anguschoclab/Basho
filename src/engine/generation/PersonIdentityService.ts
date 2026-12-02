@@ -92,10 +92,16 @@ export function personCoversRole(role: { personId?: string } | Record<string, un
   return typeof (role as { personId?: unknown }).personId === "string" && (role as { personId: string }).personId.length > 0;
 }
 
-export function collectHumanPersonReferences(world: WorldState): PersonRoleReference[] {
-  const refs: PersonRoleReference[] = [];
+export interface HumanRoleCoverage {
+  kind: PersonRoleReference["kind"];
+  roleId: string;
+  personId?: string;
+}
+
+function collectHumanRoleCoverage(world: WorldState): HumanRoleCoverage[] {
+  const refs: HumanRoleCoverage[] = [];
   const push = (kind: PersonRoleReference["kind"], roleId: string, personId?: string) => {
-    if (personId) refs.push({ kind, roleId, personId });
+    refs.push({ kind, roleId, personId });
   };
   for (const [id, r] of world.rikishi ?? []) push("rikishi", id, (r as { personId?: string }).personId);
   for (const [id, r] of world.historicalRikishi ?? []) push("historicalRikishi", id, (r as { personId?: string }).personId);
@@ -105,9 +111,10 @@ export function collectHumanPersonReferences(world: WorldState): PersonRoleRefer
   for (const r of world.gyojiPool ?? []) push("gyoji", r.id, (r as { personId?: string }).personId);
   for (const r of world.shimpanPool ?? []) push("shimpan", r.id, (r as { personId?: string }).personId);
   for (const pool of [world.talentPool, world.candidatePool]) {
-    const candidates = (pool as { candidates?: Map<string, { personId?: string }> | Array<{ id: string; personId?: string }> } | undefined)?.candidates;
+    const candidates = (pool as { candidates?: Map<string, { personId?: string }> | Array<{ id: string; personId?: string }> | Record<string, { personId?: string }> } | undefined)?.candidates;
     if (candidates instanceof Map) for (const [id, c] of candidates) push("talentCandidate", id, c.personId);
     else if (Array.isArray(candidates)) for (const c of candidates) push("talentCandidate", c.id, c.personId);
+    else if (candidates) for (const [id, c] of Object.entries(candidates)) push("talentCandidate", id, c.personId);
   }
   for (const heya of world.heyas?.values() ?? []) {
     const academy = (heya as { youthAcademy?: { prospects?: Array<{ id: string; personId?: string }>; staff?: Array<{ id: string; personId?: string }> } }).youthAcademy;
@@ -118,14 +125,23 @@ export function collectHumanPersonReferences(world: WorldState): PersonRoleRefer
   return refs;
 }
 
+export function collectHumanPersonReferences(world: WorldState): PersonRoleReference[] {
+  return collectHumanRoleCoverage(world).filter((ref): ref is PersonRoleReference => typeof ref.personId === "string" && ref.personId.length > 0);
+}
+
 export function validatePersonIdentityRegistry(world: WorldState): string[] {
   const failures: string[] = [];
   const seen = new Set<string>();
-  for (const ref of collectHumanPersonReferences(world)) {
-    if (seen.has(`${ref.kind}:${ref.roleId}`)) failures.push(`duplicate role reference ${ref.kind}:${ref.roleId}`);
-    seen.add(`${ref.kind}:${ref.roleId}`);
+  for (const ref of collectHumanRoleCoverage(world)) {
+    const roleKey = `${ref.kind}:${ref.roleId}`;
+    if (seen.has(roleKey)) failures.push(`duplicate role reference ${roleKey}`);
+    seen.add(roleKey);
+    if (!ref.personId) {
+      failures.push(`missing personId for ${roleKey}`);
+      continue;
+    }
     const person = world.personIdentities?.get(ref.personId);
-    if (!person) failures.push(`missing identity ${ref.personId} for ${ref.kind}:${ref.roleId}`);
+    if (!person) failures.push(`missing identity ${ref.personId} for ${roleKey}`);
     else if (!isValidCivilDate(person.birthDate)) failures.push(`invalid birthdate for ${ref.personId}`);
   }
   return failures;

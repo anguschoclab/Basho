@@ -6,6 +6,7 @@ import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { buildRetiredRikishiSummary } from "@/engine/lifecycle/buildRetiredRikishiSummary";
 import { hireStaff } from "@/engine/economy/staff";
+import { DynastyService } from "@/engine/legacy/DynastyService";
 
 describe("person identity lifecycle continuity", () => {
   it("carries the same canonical person identity from active rikishi into oyakata conversion", () => {
@@ -58,4 +59,39 @@ describe("person identity lifecycle continuity", () => {
     const summary = buildRetiredRikishiSummary(rikishi);
     expect(summary.personId).toBe("p-archive");
   });
+  it("preserves rikishi person identity through heir succession and mints trustee identity when heirless", () => {
+    const person = createPersonIdentity({ id: "p-heir", seed: "succession", birthYear: 1985 });
+    const successor = MockFactory.createRikishi("r-heir", {
+      heyaId: "h-succession",
+      rank: "ozeki",
+      division: "makuuchi",
+      birthYear: 1985,
+      personId: "p-heir",
+    });
+    const oldOyakata = MockFactory.createOyakata("o-old", { heyaId: "h-succession", age: 66 });
+    const heya = MockFactory.createHeya("h-succession", {
+      oyakataId: "o-old",
+      rikishiIds: ["r-heir"],
+    });
+    const world = MockFactory.createWorld({
+      seed: "succession-identity",
+      year: 2025,
+      heyas: new Map([["h-succession", heya]]),
+      oyakata: new Map([["o-old", oldOyakata]]),
+      rikishi: new Map([["r-heir", successor]]),
+      activeRikishiIds: new Set(["r-heir"]),
+      personIdentities: new Map([["p-heir", person]]),
+      myosekiMarket: { stocks: {}, history: [] },
+    });
+    const next = resolveImpacts(world, [DynastyService.triggerSuccession(world, "h-succession", "r-heir")]);
+    const heirOyakata = next.oyakata.get("oyakata_promoted_r-heir");
+    expect(heirOyakata?.personId).toBe("p-heir");
+
+    const trusteeImpact = DynastyService.triggerSuccessionWithGeneric(world, "h-succession", "oyakata_trustee_h_2025");
+    const trusteeNext = resolveImpacts(world, [trusteeImpact]);
+    const trustee = trusteeNext.oyakata.get("oyakata_trustee_h_2025");
+    expect(trustee?.personId).toBeTruthy();
+    expect(trusteeNext.personIdentities?.get(trustee!.personId!)).toBeDefined();
+  });
+
 });

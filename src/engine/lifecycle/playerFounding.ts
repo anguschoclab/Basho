@@ -13,6 +13,7 @@
  */
 
 import type { WorldState } from "@/engine/types/world";
+import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import type { ImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { Oyakata, OyakataArchetype, SuccessionReadiness } from "@/engine/types/oyakata";
 import { getHeya } from "@/engine/core/queries";
@@ -122,8 +123,18 @@ export function foundPlayerStable(world: WorldState, builder: ImpactBuilder): bo
   builder.updateOyakata(master.id, { heyaId: newHeyaId });
 
   const trusteeId = `oyakata_trustee_${parentId}_${world.year}`;
+  const trusteePersonId = `person:oyakata:${trusteeId}`;
+  builder.upsertPersonIdentity(
+    createPersonIdentity({
+      id: trusteePersonId,
+      seed: world.seed,
+      birthYear: world.year - 45,
+      birthplaceContext: "japan_domestic",
+    })
+  );
   const trustee: Oyakata = {
     id: trusteeId,
+    personId: trusteePersonId,
     heyaId: parentId,
     name: `JSA Trustee (${master.shikona ?? master.name} lineage)`,
     shikona: "Trustee",
