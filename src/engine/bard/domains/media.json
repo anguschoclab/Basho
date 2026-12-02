@@ -55,12 +55,19 @@
         "The crowd roars as the script flips.",
         "A result that won't be forgotten soon.",
         "The Kokugikan roof nearly blew off after that finish.",
-        "Is this a fluke, or the beginning of a true crisis?"
+        "Is this a fluke, or the beginning of a true crisis?",
+        "Nikkan Sports called it the shock of the tournament — the crowd is still buzzing.",
+        "'This is why we watch sumo,' wrote Sports Hochi's ringside correspondent.",
+        "Tokyo Sports splashed it across the late edition: the upset everyone will remember.",
+        "NHK's broadcast team needed a moment to absorb what they had just witnessed."
       ],
       "mainEvent": [
         "A crisp finish that keeps the pressure on.",
         "No hesitation — just execution.",
-        "The race tightens with every day."
+        "The race tightens with every day.",
+        "Sports Nippon's man at ringside rated it the finest bout of the basho so far.",
+        "As the NHK cameras lingered, the Kokugikan crowd rose as one.",
+        "Daily Sports noted the winner's quiet composure long after the bow-out."
       ]
     }
   },
@@ -92,21 +99,26 @@
         "Is there anyone left who can stand against this momentum?",
         "The dominance is becoming the only story in the hall.",
         "Every bout now carries the weight of history.",
-        "A true masterclass in consistency and power."
+        "A true masterclass in consistency and power.",
+        "Nikkan Sports is running out of superlatives; the streak has become the story of the year.",
+        "'We are watching history,' said the voice of the NHK broadcast, and nobody disagreed."
       ],
       "hot": [
         "Confidence is a physical presence in the ring now.",
         "The win streak is starting to draw national attention.",
         "Execution has been flawless for days.",
         "The rest of the division must be taking notice.",
-        "A run of form that demands respect."
+        "A run of form that demands respect.",
+        "Sports Hochi notes the last rikishi to put together a run like this ended up lifting the cup.",
+        "Tokyo Sports has started a daily streak watch on the front page."
       ],
       "notable": [
         "A solid run that puts the rest of the division on notice.",
         "Consistency is building into a serious threat.",
         "The momentum is clearly shifting in one direction.",
         "Finding ways to win, day in and day out.",
-        "A foundation of steady victories being laid."
+        "A foundation of steady victories being laid.",
+        "Sports Nippon's correspondent senses something building."
       ]
     }
   },
@@ -114,22 +126,30 @@
     "rivalryWatch": [
       "Tension Mounts: %SHIKONA1% vs %SHIKONA2% Grudge Still Smoldering",
       "Rivalry Watch: Bad Blood Between %SHIKONA1% and %SHIKONA2% Highlighting Opening Day",
-      "Can %SHIKONA1% Finally Silence %SHIKONA2%? The Grudge Deepens"
+      "Can %SHIKONA1% Finally Silence %SHIKONA2%? The Grudge Deepens",
+      "Tokyo Sports is already billing this as the grudge match of the basho.",
+      "Sankei Sports devoted a full page to the pairing everyone is circling."
     ],
     "promotionRace": [
       "%SHIKONA% on the Brink: Ozeki Promotion Race Heating Up",
       "The Path to Ozeki: Can %SHIKONA% Secure the Wins Needed?",
-      "Pressure Rising for %SHIKONA% in Quest for Higher Rank"
+      "Pressure Rising for %SHIKONA% in Quest for Higher Rank",
+      "The Nikkei's sumo column notes the numbers are unforgiving — every win matters now.",
+      "Sports Nippon's assessment: the promotion math is simple, the execution is not."
     ],
     "formWatch": [
       "Dark Horse Alert: %SHIKONA% Enters Tournament in Peak Condition",
       "Form Watch: %SHIKONA% Dominating Keiko Sessions Ahead of Tourney",
-      "Keep an Eye on %SHIKONA%: Scouts Report Unusual Agility"
+      "Keep an Eye on %SHIKONA%: Scouts Report Unusual Agility",
+      "Nikkan Sports reports %SHIKONA% has been a different man in keiko — the stable is quiet, but confident.",
+      "Sports Hochi's correspondent counted ten straight wins in morning practice for %SHIKONA%."
     ],
     "titleFavorites": [
       "Favorites List: %SHIKONA% Picked to Lift the Emperor's Cup",
       "Is This %SHIKONA%'s Year? Odds Favor the Veteran",
-      "Title Hunt: %SHIKONA% Leads the Pack in Pre-Basho Predictions"
+      "Title Hunt: %SHIKONA% Leads the Pack in Pre-Basho Predictions",
+      "NHK's preview program installed the usual names as favorites — with a warning about the field.",
+      "Daily Sports polled the press row: the yusho race is wide open."
     ],
     "subtitles": {
       "rivalryWatch": [
@@ -149,7 +169,10 @@
       "Press Tour: %SHIKONA% Meets the Media",
       "Headlines at %HEYA%: %SHIKONA% Takes the Spotlight",
       "Behind the Scenes with %SHIKONA%",
-      "The Buzz Around %SHIKONA%"
+      "The Buzz Around %SHIKONA%",
+      "Nikkan Sports Feature: The Weight %SHIKONA% Carries",
+      "Sports Hochi Sunday Column: Inside the World of %SHIKONA%",
+      "Daily Sports Close-Up: %SHIKONA%, Unfiltered"
     ],
     "weekly_feature_summary": [
       "The press turns its attention to %SHIKONA% as the story of the week.",
@@ -166,20 +189,25 @@
       "%WINNER% Slays the Yokozuna on Day %DAY%",
       "A Star Is Born: %WINNER% Topples %LOSER%",
       "Day %DAY% Belongs to %WINNER% — %LOSER% Falls to the Kinboshi",
-      "Kinboshi! %WINNER% Hands %LOSER% a Stunning Defeat"
+      "Kinboshi! %WINNER% Hands %LOSER% a Stunning Defeat",
+      "Nikkan Sports splashed the gold star across the front page before the crowd had even filed out.",
+      "'A kinboshi for the ages,' the NHK commentary booth declared."
     ],
     "leaderChange": [
       "%LEADER% Seizes Sole Possession of the Lead",
       "New Leader: %LEADER% Alone at the Top After Day %DAY%",
       "The Race Tightens: %LEADER% Takes Over on Day %DAY%",
       "%LEADER% Steps Forward — Sole Leader of the %BASHO%",
-      "Changing of the Guard: %LEADER% Leads the Field"
+      "Changing of the Guard: %LEADER% Leads the Field",
+      "Sports Nippon's late edition ripped up the yusho prediction chart entirely."
     ],
     "upsetDay": [
       "Day of Upsets Rocks the Kokugikan — %COUNT% San'yaku Fall",
       "Chaos on Day %DAY%: %COUNT% San'yaku Wrestlers Stunned",
       "The Ranked Fall: %COUNT% San'yaku Upsets Shake the Basho",
-      "A Bloodbath on Day %DAY% — %COUNT% San'yaku Fall to Lower Ranks"
+      "A Bloodbath on Day %DAY% — %COUNT% San'yaku Fall to Lower Ranks",
+      "Tokyo Sports led the evening edition with a single word: 'CHAOS.'",
+      "Even the measured Asahi Shimbun admitted the day defied prediction."
     ],
     "subtitles": {
       "kinboshi": [
