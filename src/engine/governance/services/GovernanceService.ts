@@ -18,9 +18,13 @@ export function resolveCrisis(world: WorldState, crisisId: string, choiceId: str
   const playerHeyaId = world.playerHeyaId;
   if (!playerHeyaId) return builder.build();
 
-  // 1. Look up the crisis in the registry or world state
+  // 1. Only the active pending player crisis is resolvable. The registry is
+  // then consulted for the same id solely to rederive non-serializable option
+  // generators; it must never make an unprompted crisis command effective.
+  const pending = world.pendingCrisis;
+  if (!pending || pending.id !== crisisId) return builder.build();
   const registry = CrisisService.getRegistry();
-  const crisis = registry.find((c) => c.id === crisisId) || world.pendingCrisis;
+  const crisis = registry.find((c) => c.id === crisisId) ?? pending;
 
   if (crisis && crisis.id === crisisId) {
     const option = crisis.options.find((o) => o.id === choiceId);

@@ -16,12 +16,24 @@ import {
   finishExhibition as svcFinishExhibition,
   completeTutorial as svcCompleteTutorial,
 } from "@/engine/tutorial/TutorialService";
-import { logEventImpact } from "@/engine/core/ImpactBuilder";
+import { createImpactBuilder, logEventImpact } from "@/engine/core/ImpactBuilder";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { WorkerRuntime } from "@/engine/worker/runtime";
 import type { CommandHandlerMap } from "@/engine/worker/commands/types";
+import { RANK_HIERARCHY } from "@/engine/types/banzuke";
 
 type Cmd<T extends EngineCommand["type"]> = Extract<EngineCommand, { type: T }>;
+
+function playerOwnsHeya(world: { playerHeyaId?: string }, heyaId: string): boolean {
+  return !world.playerHeyaId || heyaId === world.playerHeyaId;
+}
+
+function meetsExhibitionRank(rank: string | undefined, required: string | undefined): boolean {
+  if (!required) return true;
+  const actual = RANK_HIERARCHY[rank as keyof typeof RANK_HIERARCHY];
+  const minimum = RANK_HIERARCHY[required as keyof typeof RANK_HIERARCHY];
+  return !!actual && !!minimum && actual.tier <= minimum.tier;
+}
 
 function acceptExhibitionCmd(rt: WorkerRuntime, cmd: Cmd<"ACCEPT_EXHIBITION">) {
   if (rt.world) {
@@ -29,22 +41,25 @@ function acceptExhibitionCmd(rt: WorkerRuntime, cmd: Cmd<"ACCEPT_EXHIBITION">) {
     const pending = w.pendingExhibitions ?? [];
     const invitation = pending.find((i) => i.id === cmd.invitationId);
     if (invitation) {
+      if (cmd.heyaId !== invitation.heyaId || !playerOwnsHeya(w, invitation.heyaId)) return;
       const heyaId = invitation.heyaId;
-      // Auto-select the highest-ranked active rikishi from the heya if not provided
+      const eligible = (r: NonNullable<ReturnType<typeof w.rikishi.get>>) =>
+        r.heyaId === heyaId && !r.isRetired && meetsExhibitionRank(r.rank, invitation.requiresRank);
+      // Auto-select the highest-ranked eligible active rikishi from the heya
+      // if not provided; an explicit selection must satisfy the same ownership
+      // and rank contract.
       const rikishiId =
         cmd.rikishiId ||
         (() => {
           const heyaRikishi = [...w.activeRikishiIds]
             .map((id) => w.rikishi.get(id))
-            .filter(
-              (r): r is NonNullable<typeof r> =>
-                r !== undefined && r.heyaId === heyaId && !r.isRetired
-            )
+            .filter((r): r is NonNullable<typeof r> => r !== undefined && eligible(r))
             // rankNumber 1 is the TOP of the banzuke — ascending picks strongest
             .sort((a, b) => (a.rankNumber ?? 99) - (b.rankNumber ?? 99));
           return heyaRikishi[0]?.id ?? "";
         })();
-      if (!rikishiId) return;
+      const selected = rikishiId ? w.rikishi.get(rikishiId) : undefined;
+      if (!selected || !eligible(selected)) return;
       const impact = WorldCircuitService.processExhibitionResult(
         rt.world,
         heyaId,
@@ -52,11 +67,15 @@ function acceptExhibitionCmd(rt: WorkerRuntime, cmd: Cmd<"ACCEPT_EXHIBITION">) {
         invitation
       );
       rt.world = resolveImpacts(rt.world, [impact]);
-      // Remove the accepted invitation from pending
+      // Remove the accepted invitation through the impact pipeline rather
+      // than a raw world spread.
       const remaining = (rt.world.pendingExhibitions ?? []).filter(
         (i) => i.id !== cmd.invitationId
       );
-      rt.world = { ...rt.world, pendingExhibitions: remaining };
+      const removal = createImpactBuilder("acceptExhibition")
+        .updateWorldField("pendingExhibitions", remaining)
+        .build();
+      rt.world = resolveImpacts(rt.world, [removal]);
       rt.syncAndDigest();
     }
   }
@@ -158,16 +177,29 @@ export function metaCommands(rt: WorkerRuntime): CommandHandlerMap {
     ACCEPT_EXHIBITION: (cmd) => acceptExhibitionCmd(rt, cmd),
     DECLINE_EXHIBITION: (cmd) => {
       if (rt.world) {
+        const invitation = (rt.world.pendingExhibitions ?? []).find(
+          (i) => i.id === cmd.invitationId
+        );
+        if (
+          !invitation ||
+          cmd.heyaId !== invitation.heyaId ||
+          !playerOwnsHeya(rt.world, invitation.heyaId)
+        )
+          return;
         const remaining = (rt.world.pendingExhibitions ?? []).filter(
           (i) => i.id !== cmd.invitationId
         );
-        rt.world = { ...rt.world, pendingExhibitions: remaining };
+        const impact = createImpactBuilder("declineExhibition")
+          .updateWorldField("pendingExhibitions", remaining)
+          .build();
+        rt.world = resolveImpacts(rt.world, [impact]);
         rt.syncAndDigest();
       }
     },
     GO_ON_HOLIDAY: (cmd) => goOnHolidayCmd(rt, cmd),
     TRIGGER_SUCCESSION: (cmd) => {
       if (rt.world) {
+        if (!playerOwnsHeya(rt.world, cmd.heyaId)) return;
         const impact = legacy.DynastyService.triggerSuccession(
           rt.world,
           cmd.heyaId,

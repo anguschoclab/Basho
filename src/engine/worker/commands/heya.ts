@@ -81,8 +81,7 @@ function retireRikishiCmd(rt: WorkerRuntime, cmd: Cmd<"RETIRE_RIKISHI">) {
   if (rt.world) {
     // Ownership gate — the UI renders the button only for the player's
     // stable, but commands can arrive from any caller.
-    const target = rt.world.rikishi.get(cmd.rikishiId);
-    if (!target || target.heyaId !== rt.world.playerHeyaId) return;
+    if (!rikishiOwnedByPlayer(rt.world, cmd.rikishiId)) return;
     // 4-arg form: (id, year, reason, source) — the 2-arg overload treats
     // arg2 as the impact source and defaults year to DEFAULT_START_YEAR.
     const impact = retireRikishiImpact(cmd.rikishiId, rt.world.year, cmd.reason, "RETIRE_RIKISHI");
@@ -263,7 +262,7 @@ function setTrainingStateCmd(rt: WorkerRuntime, cmd: Cmd<"SET_TRAINING_STATE">) 
       },
     };
     rt.world = resolveImpacts(rt.world, [impact]);
-    rt.syncWorld();
+    rt.syncAndDigest();
   }
 }
 

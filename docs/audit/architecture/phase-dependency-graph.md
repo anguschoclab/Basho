@@ -2,7 +2,7 @@
 
 > Status: GENERATED
 > Generated: 2026-12-02
-> Commit: 38658c54f
+> Commit: 8de57bce1
 > Methodology: Generated inventory of tick phase files and textual references; semantic dependency edges still require the Wave 6 contract pass.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: docs/audit/archive/phase-dependency-graph-c1.md
@@ -17,11 +17,11 @@ The executable pipeline order remains defined in `src/engine/tick/tickDaily.ts` 
 | `src/engine/tick/phases/monthly/economics/loans.ts` | 48 | 15 |
 | `src/engine/tick/phases/monthly/economics/salaries.ts` | 99 | 10 |
 | `src/engine/tick/phases/monthly/facilities/index.ts` | 8 | 176 |
-| `src/engine/tick/phases/monthly/facilities/maintenance.ts` | 83 | 35 |
+| `src/engine/tick/phases/monthly/facilities/maintenance.ts` | 83 | 36 |
 | `src/engine/tick/phases/monthly/facilities/npcInvestment.ts` | 107 | 1 |
 | `src/engine/tick/phases/monthly/training/archetypeDrift.ts` | 53 | 1 |
 | `src/engine/tick/phases/monthly/training/index.ts` | 7 | 176 |
-| `src/engine/tick/phases/monthly/types.ts` | 18 | 728 |
+| `src/engine/tick/phases/monthly/types.ts` | 18 | 727 |
 | `src/engine/tick/phases/npc_ai/events.ts` | 55 | 171 |
 | `src/engine/tick/phases/npc_ai/index.ts` | 13 | 176 |
 | `src/engine/tick/phases/npc_ai/memory.ts` | 80 | 30 |
@@ -57,6 +57,6 @@ The executable pipeline order remains defined in `src/engine/tick/tickDaily.ts` 
 | `src/engine/tick/phases/phase05_monthly_boundary.ts` | 303 | 10 |
 | `src/engine/tick/phases/phase06_narrative.ts` | 231 | 7 |
 | `src/engine/tick/phases/phase06_oyakata_prep.ts` | 38 | 3 |
-| `src/engine/tick/phases/phase06_yearly_boundary.ts` | 273 | 9 |
+| `src/engine/tick/phases/phase06_yearly_boundary.ts` | 278 | 9 |
 | `src/engine/tick/phases/welfare/index.ts` | 14 | 176 |
 | `src/engine/tick/phases/welfare/transitions.ts` | 328 | 21 |

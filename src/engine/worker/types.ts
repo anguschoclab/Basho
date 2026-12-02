@@ -43,7 +43,7 @@ export type EngineCommand =
   | {
       type: "RESOLVE_CRISIS";
       crisisId: string;
-      choice: "lenient" | "standard" | "harsh" | "cover_up";
+      choice: string;
     }
   | { type: "BUY_MYOSEKI"; myosekiId: string; buyerId: string; buyerHeyaId: string }
   | { type: "LEASE_MYOSEKI"; myosekiId: string; buyerId: string }

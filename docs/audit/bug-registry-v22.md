@@ -13,16 +13,17 @@
 > breakage · **P1** incorrect simulation semantics · **P2** UI lies/dead
 > controls · **P3** debt/latent.
 >
-> **23 of 49 FIXED** — dispositioned in §4 with pins and commit ids
+> **32 of 49 FIXED** — dispositioned in §4 with pins and commit ids
 > (8 P0/P1 on 2026-12-01 + 6 P2/P3 UI-honesty/serialization items on
-> 2026-12-02 + 9 bout/governance/legacy/tick/UI items in the current waves). 26 items open.
+> 2026-12-02 + 18 bout/governance/legacy/tick/UI/worker items in the current waves). 17 items open.
 
 ## §1 Open — prioritized fix queue
 
 49 findings total (47 V22 + 2 v20 carryovers), re-prioritized across
-batches. **23 FIXED — dispositioned in §4 (8 P0/P1 on 2026-12-01, plus
-V22-14/15/16/03/46/47 on 2026-12-02, plus V22-25/26/27/35/36/37/38/45/04
-in the current waves); 26 open below.** Order = severity,
+batches. **32 FIXED — dispositioned in §4 (8 P0/P1 on 2026-12-01, plus
+V22-14/15/16/03/46/47 on 2026-12-02, plus
+V22-25/26/27/35/36/37/38/45/04 and V22-05–13 in the current waves); 17
+open below.** Order = severity,
 then trigger frequency × blast radius. Severities normalized to the v16 convention — re-assessments:
 **V22-43 P1→P0** (universal deterministic sim corruption; every headless
 run incl. all diagnostics ran 14-day bashos), V22-14/15/16 P1→P2 (UI lies
@@ -37,20 +38,11 @@ V22-46/47 →P3 (narrow/latent). Detail rows in §2a–§2e.
 | 13 | V22-20 | P2 | Sponsor tier labels contradict across screens (T4 "Major" vs "Premier") |
 | 14 | V22-21 | P2 | Hardcoded "begins weeks 10-11" claim vs actual year-boundary init |
 | 15 | V22-22 | P2 | `?? "average"`/`"East"`/`"Japan"` fallbacks fabricate dossier facts in fog-of-war UI |
-| 16 | V22-05 | P3 | `ACCEPT/DECLINE_EXHIBITION` ungated + resolveImpacts bypass (latent — crafted commands only) |
-| 17 | V22-06 | P3 | `HANDLE_MEDIA_EVENT` + id-keyed governance commands resolve rulings addressed to rival heyas |
-| 18 | V22-07 | P3 | `TRIGGER_SUCCESSION` fires for any heya |
-| 19 | V22-12 | P3 | `acceptExhibitionCmd` validates neither `rikishiId` ownership nor `requiresRank` |
 | 20 | V22-30 | P3 | Kensho gated on east-side makuuchi — cross-division payout differs by side assignment |
 | 21 | V22-39 | P3 | `advanceTournament` mutates world-owned `GlobalCupMatch` objects in place |
 | 22 | V22-31 | P3 | Contender posture scans flat cross-division standings |
 | 23 | V22-28 | P3 | Hansoku flips hardcode `upset: true` even for higher-ranked victims |
 | 24 | V22-29 | P3 | Playoff bracket advances the *missing* rikishi |
-| 25 | V22-13 | P3 | CareControls toast fires on dropped mid-tick commands |
-| 26 | V22-11 | P3 | `SET_TRAINING_STATE` uses `syncWorld` not `syncAndDigest` |
-| 27 | V22-09 | P3 | `setHeyaDietAction` in-place mutation on shared world (zero call sites — delete) |
-| 28 | V22-10 | P3 | `MatchDayViewer` dead props masquerade as live wiring |
-| 29 | V22-08 | P3 | `retireRikishiCmd` no-ops entirely when `playerHeyaId` undefined |
 | 30 | V22-23 | P3 | Numbers set in `font-display` not mono/tabular-nums (design-bible §3.3) |
 | 31 | V22-40 | P3 | Mochikyukin payout months off-by-one vs commented schedule |
 | 32 | V22-41 | P3 | Myoseki self-buyback destroys money (buyer == seller) |
@@ -70,15 +62,6 @@ commands, then traps/dead code.
 | ID | Sev | Location | Bug | Fix direction |
 | --- | --- | --- | --- | --- |
 
-| V22-05 | P3 | `worker/commands/meta.ts:26-63, 159-167` | **`ACCEPT_EXHIBITION`/`DECLINE_EXHIBITION`: no ownership gate + resolveImpacts bypass** — `pendingExhibitions` holds NPC invitations; neither handler checks `invitation.heyaId === playerHeyaId` (`cmd.heyaId` exists in the payload but is unused — dead field). A crafted command resolves/removes a rival's invitation; accept auto-selects *that heya's* top rikishi. Both also mutate via raw `rt.world = {…pendingExhibitions}` spread instead of `builder.updateWorldField` (the canonical path NPC code uses at `agents.ts:318`). | gate on `invitation.heyaId === playerHeyaId`; route the removal through `updateWorldField("pendingExhibitions", …)` |
-| V22-06 | P3 | `engine/media/MediaEventService.ts:97-131` via `worker/commands/governance.ts:64-70` | **`HANDLE_MEDIA_EVENT` + id-keyed governance commands resolve rulings addressed to rival heyas** — `targetHeyaId = ruling.heyaId ?? playerHeyaId` stamps the player's choice onto NPC rulings (adjusts their pressure/heat). Same unguarded class for `RESOLVE_CRISIS`, `RESOLVE_LOOP_DECISION`, `ISSUE_RULING`, `VOTE_COUNCIL_MOTION` — no existence/pending or ownership checks. Latent today (UI only lists player rulings) but the V21-04 gate convention should cover them. | same early-return gates as V21-04 |
-| V22-07 | P3 | `worker/commands/meta.ts:169-179` | `TRIGGER_SUCCESSION` fires for any heya — force a rival stable's succession. Only call site sends `playerHeyaId` (latent). | gate on `cmd.heyaId === playerHeyaId` |
-| V22-08 | P3 | `worker/commands/heya.ts:84-85` | `retireRikishiCmd` requires `target.heyaId === playerHeyaId` — with `playerHeyaId === undefined` every rikishi is "foreign" and the command no-ops entirely in player-less contexts (replay/tooling). Diverges from the `rikishiOwnedByPlayer` convention (unguarded when no player exists). | treat undefined `playerHeyaId` as unguarded, matching the sibling convention |
-| V22-09 | P3 | `presenters/uiActions.ts:14-28`, re-export `uiDigest.ts:110` | `setHeyaDietAction` mutates `heya.welfareState.activeDiet` **in place** on the shared world object — no new reference (React won't re-render), never reaches the worker (next tick reverts). Exported via the canonical facade so it *looks* right; real path is `setHeyaDiet` → `SET_HEYA_DIET`. Zero call sites. | delete it |
-| V22-10 | P3 | `components/basho/MatchDayViewer.tsx:47-68` ← `BashoPage.tsx:122-127` | Dead props masquerade as live wiring — `onSimulateBout`, `onSimulateAll`, `onEndDay`, `highlightRikishiId`, `playerRikishiIds` declared and passed but never destructured. | destructure-and-wire or remove the props |
-| V22-11 | P3 | `worker/commands/heya.ts:266` | `SET_TRAINING_STATE` calls `rt.syncWorld()` where siblings use `rt.syncAndDigest()` — harmless today (no training section in the digest) but a stale-digest trap if one is added. | switch to `syncAndDigest` |
-| V22-12 | P3 | `worker/commands/meta.ts:34-46` | `acceptExhibitionCmd` validates neither `rikishiId` ownership nor `requiresRank` — auto-select passes `filter(() => true)`; an explicit `cmd.rikishiId` can send a jonokuchi on a "sekiwake+" exhibition or a rikishi from another heya. | validate `cmd.rikishiId` against `invitation.heyaId` + `requiresRank` |
-| V22-13 | P3 | `components/rikishi/RikishiCarePanelSections.tsx:99-105` | CareControls toast lies on dropped commands — `sendCommand` re-typed `(cmd) => void` discards the boolean; toast fires even when the command is dropped mid-tick and the diet/effort/physio silently doesn't apply. | check the return; only toast on accepted |
 
 Ruled out by tracing (do not re-report): `careerHistory[].bashoId`
 domain matches `projectStableLeague` key format; bashoSlice boutId
@@ -183,6 +166,15 @@ bound and ≤10% opacity; `IncomeExpensesCards` binds real
 | V22-35 | elections read frozen pre-succession world | current batch — `phase06_yearly_boundary` resolves the queued batch before `runElections`; successor-director pin |
 | V22-45 | fast advance skipped basho daily micro | current batch — `advanceDaysFast` keeps daily micro during `active_basho` (where no batching exists anyway); fatigue-equivalence pin |
 | V22-04 | recap kinboshi read cleared `currentBasho` | current batch — `projectBashoResults` falls back to persisted `BashoResult.keyBouts`; recap projection pin |
+| V22-05 | exhibition commands ungated/non-canonical | current batch — ownership + payload consistency gates; invitation removal now uses impact writes; rival accept/decline pins |
+| V22-06 | governance/media commands resolved rival rulings | current batch — pending-crisis and ruling ownership gates in worker plus service-level guards; unprompted registry-crisis pin. Loop/council paths were revalidated as already pending/existence-scoped and player-specific |
+| V22-07 | succession forceable on any heya | current batch — `TRIGGER_SUCCESSION` ownership gate; rival no-op pin |
+| V22-08 | retirement no-op in player-less worlds | current batch — undefined `playerHeyaId` follows the unguarded tooling convention; historical-archive pin |
+| V22-09 | dead in-place diet presenter mutator | current batch — deleted `setHeyaDietAction`/`uiActions.ts` and facade export; source-contract pin |
+| V22-10 | MatchDayViewer dead props | current batch — removed unused simulation/control/highlight/player-id props from component, page, and tests; source-contract pin |
+| V22-11 | training state used `syncWorld` | current batch — switched to `syncAndDigest`; worker sync pin |
+| V22-12 | exhibition rikishi unvalidated | current batch — explicit/auto selections must belong to invited heya and meet `requiresRank`; foreign/low-rank pins |
+| V22-13 | care toasts fired on dropped commands | current batch — effort/physio toasts now require accepted `sendCommand` boolean; dropped/accepted component pins |
 | V22-14 | fabricated attendance chrome | `5fb59f595` — stat removed from `PastBashosTab`; render pin `PastBashosTab.test.tsx` RED "Attendance"/"Full House" present → GREEN absent |
 | V22-15 | fake founding year from id slice | `5fb59f595` — conditional `foundedYear` render (hidden when absent) + genesis backfill: pure function of name/stature band, zero rng draws, seed-independent (`foundingYearForGenesisStable`); pins in `HeyaPreview.test.tsx` + `rosterTargets.test.ts` |
 | V22-16 | absolute week mislabeled as countdown | `5fb59f595` — `weeksRemaining = expiresAtWeek - world.week` on the DTO, card renders true countdown ("Expires this week" at 0); expired dead letters filtered in `projectExhibitions`; sibling panel aligned |

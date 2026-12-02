@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
+import { readFileSync } from "node:fs";
 import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import { MatchDayViewer } from "@/components/basho/MatchDayViewer";
 import { buildBoutPreviewUI } from "@/presenters/uiDigest";
@@ -79,6 +80,19 @@ function makeMatch(overrides: Partial<BoutMatchUI> = {}): BoutMatchUI {
 }
 
 describe("MatchDayViewer", () => {
+  it("does not declare dead simulation/control props", () => {
+    const source = readFileSync("src/components/basho/MatchDayViewer.tsx", "utf8");
+    for (const deadProp of [
+      "onSimulateBout",
+      "onSimulateAll",
+      "onEndDay",
+      "highlightRikishiId",
+      "playerRikishiIds",
+    ]) {
+      expect(source).not.toContain(deadProp);
+    }
+  });
+
   afterEach(() => {
     cleanup();
     vi.clearAllMocks();
@@ -86,14 +100,14 @@ describe("MatchDayViewer", () => {
 
   it("renders without crashing with empty matches", () => {
     const world = makeWorld();
-    render(<MatchDayViewer matches={[]} world={world} playerRikishiIds={new Set()} />);
+    render(<MatchDayViewer matches={[]} world={world} />);
     expect(screen.getByText(/no matches scheduled/i)).toBeTruthy();
   });
 
   it("renders match cards when matches are provided", () => {
     const world = makeWorld();
     const match = makeMatch();
-    render(<MatchDayViewer matches={[match]} world={world} playerRikishiIds={new Set(["r1"])} />);
+    render(<MatchDayViewer matches={[match]} world={world} />);
     expect(screen.getByText("East Rikishi")).toBeTruthy();
     expect(screen.getByText("West Rikishi")).toBeTruthy();
   });
@@ -120,7 +134,7 @@ describe("MatchDayViewer", () => {
         avatarConfig: {},
       } as any,
     });
-    render(<MatchDayViewer matches={[m1, m2]} world={world} playerRikishiIds={new Set()} />);
+    render(<MatchDayViewer matches={[m1, m2]} world={world} />);
     expect(screen.getByText("East Rikishi")).toBeTruthy();
     expect(screen.getByText("Another East")).toBeTruthy();
   });
@@ -135,13 +149,7 @@ describe("MatchDayViewer", () => {
       rivalry: { heat: 80 } as never,
     });
     const player = makeMatch({ boutId: "player", isPlayerBout: true });
-    render(
-      <MatchDayViewer
-        matches={[played, heated, player]}
-        world={world}
-        playerRikishiIds={new Set()}
-      />
-    );
+    render(<MatchDayViewer matches={[played, heated, player]} world={world} />);
     const cards = screen.getAllByText("East Rikishi");
     expect(cards).toHaveLength(3);
     expect(screen.getByText("1/3")).toBeTruthy();
@@ -161,14 +169,7 @@ describe("MatchDayViewer", () => {
     });
     // West rikishi is the non-player-owned opponent.
     (match.westRikishi as { isPlayerOwned?: boolean }).isPlayerOwned = false;
-    render(
-      <MatchDayViewer
-        matches={[match]}
-        world={world}
-        playerRikishiIds={new Set(["r1"])}
-        onTacticChange={vi.fn()}
-      />
-    );
+    render(<MatchDayViewer matches={[match]} world={world} onTacticChange={vi.fn()} />);
     expect(screen.getByText(/Scouting: likely pusher fighter/)).toBeTruthy();
   });
 
@@ -181,14 +182,7 @@ describe("MatchDayViewer", () => {
         },
       } as unknown as WorldState["playerKnowledge"],
     });
-    render(
-      <MatchDayViewer
-        matches={[match]}
-        world={world}
-        playerRikishiIds={new Set()}
-        onTacticChange={vi.fn()}
-      />
-    );
+    render(<MatchDayViewer matches={[match]} world={world} onTacticChange={vi.fn()} />);
     expect(screen.queryByText(/Scouting:/)).toBeNull();
   });
 
@@ -200,7 +194,6 @@ describe("MatchDayViewer", () => {
       <MatchDayViewer
         matches={[match]}
         world={world}
-        playerRikishiIds={new Set(["r1"])}
         onTacticChange={vi.fn()}
         onBoutClick={vi.fn()}
       />
@@ -218,7 +211,6 @@ describe("MatchDayViewer", () => {
       <MatchDayViewer
         matches={[match]}
         world={makeWorld()}
-        playerRikishiIds={new Set(["r1"])}
         onTacticChange={vi.fn()}
         onBoutClick={onBoutClick}
       />
@@ -237,7 +229,6 @@ describe("MatchDayViewer", () => {
       <MatchDayViewer
         matches={[match]}
         world={makeWorld()}
-        playerRikishiIds={new Set(["r1"])}
         onTacticChange={vi.fn()}
         onBoutClick={onBoutClick}
       />
@@ -251,14 +242,7 @@ describe("MatchDayViewer", () => {
   it("calls onBoutClick with the canonical BoutMatchUI when a completed bout is clicked", () => {
     const onBoutClick = vi.fn();
     const match = makeMatch({ result: { winner: "east" } as never });
-    render(
-      <MatchDayViewer
-        matches={[match]}
-        world={makeWorld()}
-        playerRikishiIds={new Set()}
-        onBoutClick={onBoutClick}
-      />
-    );
+    render(<MatchDayViewer matches={[match]} world={makeWorld()} onBoutClick={onBoutClick} />);
     fireEvent.click(screen.getByText("East Rikishi").closest(".bout-card")!);
     expect(onBoutClick).toHaveBeenCalledWith(match);
   });
@@ -266,14 +250,7 @@ describe("MatchDayViewer", () => {
   it("ignores clicks on matches without a resolvable boutId", () => {
     const onBoutClick = vi.fn();
     const match = makeMatch({ boutId: undefined, result: { winner: "east" } as never });
-    render(
-      <MatchDayViewer
-        matches={[match]}
-        world={makeWorld()}
-        playerRikishiIds={new Set()}
-        onBoutClick={onBoutClick}
-      />
-    );
+    render(<MatchDayViewer matches={[match]} world={makeWorld()} onBoutClick={onBoutClick} />);
     fireEvent.click(screen.getByText("East Rikishi").closest(".bout-card")!);
     expect(onBoutClick).not.toHaveBeenCalled();
   });

@@ -2,7 +2,7 @@
 
 > Status: GENERATED
 > Generated: 2026-12-02
-> Commit: 38658c54f
+> Commit: 8de57bce1
 > Methodology: Direct-property extraction from WorldState plus persist/exclude and textual read/write candidate scan.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: none
@@ -49,13 +49,13 @@
 | `gameOver` | PERSISTED_CANDIDATE | yes | 6 | 2 | 0 | 1 |
 | `globalCup` | PERSISTED_CANDIDATE | yes | 28 | 3 | 3 | 13 |
 | `globalKimariteStats` | PERSISTED_CANDIDATE | yes | 14 | 4 | 2 | 0 |
-| `governanceLog` | PERSISTED_CANDIDATE | yes | 23 | 8 | 3 | 5 |
+| `governanceLog` | PERSISTED_CANDIDATE | yes | 24 | 8 | 3 | 5 |
 | `gyojiPool` | PERSISTED_CANDIDATE | yes | 11 | 3 | 1 | 1 |
 | `hallOfFame` | PERSISTED_CANDIDATE | yes | 11 | 2 | 4 | 0 |
 | `heyaBrandIdentities` | PERSISTED_CANDIDATE | yes | 7 | 3 | 0 | 0 |
-| `heyas` | PERSISTED_CANDIDATE | yes | 150 | 12 | 31 | 17 |
+| `heyas` | PERSISTED_CANDIDATE | yes | 149 | 12 | 30 | 17 |
 | `historicalRikishi` | PERSISTED_CANDIDATE | yes | 30 | 4 | 6 | 1 |
-| `history` | PERSISTED_CANDIDATE | yes | 165 | 7 | 25 | 37 |
+| `history` | PERSISTED_CANDIDATE | yes | 166 | 7 | 25 | 37 |
 | `historyIndex` | PERSISTED_CANDIDATE | yes | 11 | 3 | 4 | 0 |
 | `id` | DELIBERATELY_NON_PERSISTED | no | 993 | 18 | 62 | 395 |
 | `isInitialSeed` | PERSISTED_CANDIDATE | yes | 3 | 0 | 0 | 0 |
@@ -71,13 +71,13 @@
 | `objectivesState` | PERSISTED_CANDIDATE | yes | 5 | 2 | 0 | 1 |
 | `oyakata` | PERSISTED_CANDIDATE | yes | 199 | 10 | 12 | 46 |
 | `ozekiKadoban` | PERSISTED_CANDIDATE | yes | 14 | 2 | 3 | 1 |
-| `pendingCrisis` | PERSISTED_CANDIDATE | yes | 16 | 7 | 1 | 1 |
+| `pendingCrisis` | PERSISTED_CANDIDATE | yes | 17 | 7 | 1 | 1 |
 | `pendingDecisions` | PERSISTED_CANDIDATE | yes | 17 | 6 | 1 | 1 |
 | `pendingDegeikoInvites` | PERSISTED_CANDIDATE | yes | 6 | 4 | 0 | 0 |
-| `pendingExhibitions` | PERSISTED_CANDIDATE | yes | 16 | 7 | 2 | 1 |
+| `pendingExhibitions` | PERSISTED_CANDIDATE | yes | 16 | 8 | 2 | 1 |
 | `pendingRikishiRequests` | PERSISTED_CANDIDATE | yes | 10 | 5 | 0 | 0 |
 | `perceptionCache` | DELIBERATELY_NON_PERSISTED | no | 6 | 2 | 0 | 0 |
-| `playerHeyaId` | PERSISTED_CANDIDATE | yes | 145 | 8 | 23 | 43 |
+| `playerHeyaId` | PERSISTED_CANDIDATE | yes | 146 | 8 | 23 | 43 |
 | `playerKnowledge` | PERSISTED_CANDIDATE | yes | 12 | 4 | 3 | 1 |
 | `records` | PERSISTED_CANDIDATE | yes | 104 | 6 | 9 | 23 |
 | `resolvedDecisionIds` | PERSISTED_CANDIDATE | yes | 6 | 3 | 0 | 0 |
@@ -86,7 +86,7 @@
 | `rivalriesState` | PERSISTED_CANDIDATE | yes | 39 | 10 | 7 | 0 |
 | `rng` | DELIBERATELY_NON_PERSISTED | no | 197 | 7 | 11 | 9 |
 | `seed` | PERSISTED_CANDIDATE | yes | 190 | 2 | 12 | 30 |
-| `selectedRikishiId` | DELIBERATELY_NON_PERSISTED | no | 3 | 0 | 0 | 1 |
+| `selectedRikishiId` | DELIBERATELY_NON_PERSISTED | no | 2 | 0 | 0 | 0 |
 | `settings` | PERSISTED_CANDIDATE | yes | 17 | 1 | 0 | 6 |
 | `shimpanPool` | PERSISTED_CANDIDATE | yes | 13 | 3 | 1 | 1 |
 | `sparringPairs` | PERSISTED_CANDIDATE | yes | 7 | 3 | 0 | 1 |
@@ -97,6 +97,6 @@
 | `trainingState` | PERSISTED_CANDIDATE | yes | 25 | 4 | 2 | 5 |
 | `transientContext` | DELIBERATELY_NON_PERSISTED | no | 23 | 9 | 2 | 1 |
 | `tutorialState` | PERSISTED_CANDIDATE | yes | 7 | 2 | 0 | 1 |
-| `week` | PERSISTED_CANDIDATE | yes | 272 | 16 | 19 | 45 |
+| `week` | PERSISTED_CANDIDATE | yes | 271 | 16 | 18 | 45 |
 | `year` | PERSISTED_CANDIDATE | yes | 342 | 10 | 40 | 88 |
 | `yokozunaVacancyStreak` | PERSISTED_CANDIDATE | yes | 8 | 2 | 1 | 1 |

@@ -34,10 +34,16 @@ function playerOwnsHeya(world: WorldState, heyaId: Id | undefined): boolean {
   return !!heyaId && heyaId === owner;
 }
 
+function rulingOwnedByPlayer(world: WorldState, rulingId: string): boolean {
+  const ruling = world.governanceLog?.find((r) => r.id === rulingId);
+  return !!ruling && playerOwnsHeya(world, ruling.heyaId);
+}
+
 export function governanceCommands(rt: WorkerRuntime): CommandHandlerMap {
   return {
     RESOLVE_CRISIS: (cmd) => {
       if (rt.world) {
+        if (rt.world.pendingCrisis?.id !== cmd.crisisId) return;
         const impact = governance.resolveCrisis(
           rt.world,
           cmd.crisisId,
@@ -56,6 +62,7 @@ export function governanceCommands(rt: WorkerRuntime): CommandHandlerMap {
     },
     ISSUE_RULING: (cmd) => {
       if (rt.world) {
+        if (!rulingOwnedByPlayer(rt.world, cmd.rulingId)) return;
         const impact = issueGovernanceRuling(rt.world, cmd.rulingId, cmd.severity);
         rt.world = resolveImpacts(rt.world, [impact]);
         rt.syncAndDigest();
@@ -63,6 +70,7 @@ export function governanceCommands(rt: WorkerRuntime): CommandHandlerMap {
     },
     HANDLE_MEDIA_EVENT: (cmd) => {
       if (rt.world) {
+        if (!rulingOwnedByPlayer(rt.world, cmd.eventId)) return;
         const impact = handleMediaEvent(rt.world, cmd.eventId, cmd.choice);
         rt.world = resolveImpacts(rt.world, [impact]);
         rt.syncAndDigest();

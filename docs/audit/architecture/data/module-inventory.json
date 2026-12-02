@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-02",
-  "commit": "38658c54f",
+  "commit": "8de57bce1",
   "files": [
     {
       "path": "src/app/App.tsx",
@@ -350,7 +350,7 @@
       "path": "src/components/basho/MatchDayViewer.tsx",
       "category": "UI",
       "domain": "basho",
-      "lines": 192,
+      "lines": 187,
       "importCount": 11,
       "exportCount": 1
     },
@@ -3894,9 +3894,9 @@
       "path": "src/engine/banzuke/banzukeHelpers.ts",
       "category": "ENGINE",
       "domain": "banzuke",
-      "lines": 140,
-      "importCount": 3,
-      "exportCount": 9
+      "lines": 165,
+      "importCount": 4,
+      "exportCount": 11
     },
     {
       "path": "src/engine/banzuke/banzukeMovementNarrative.ts",
@@ -4422,8 +4422,8 @@
       "path": "src/engine/bout/physics/resultBuilders.ts",
       "category": "ENGINE",
       "domain": "bout",
-      "lines": 167,
-      "importCount": 9,
+      "lines": 166,
+      "importCount": 10,
       "exportCount": 1
     },
     {
@@ -4438,7 +4438,7 @@
       "path": "src/engine/bout/physics/tickBeltBattle.ts",
       "category": "ENGINE",
       "domain": "bout",
-      "lines": 369,
+      "lines": 376,
       "importCount": 14,
       "exportCount": 1
     },
@@ -4478,8 +4478,8 @@
       "path": "src/engine/bout/resolution/monoiiVerdict.ts",
       "category": "ENGINE",
       "domain": "bout",
-      "lines": 260,
-      "importCount": 14,
+      "lines": 259,
+      "importCount": 15,
       "exportCount": 3
     },
     {
@@ -4574,7 +4574,7 @@
       "path": "src/engine/committee/committee.ts",
       "category": "ENGINE",
       "domain": "committee",
-      "lines": 169,
+      "lines": 170,
       "importCount": 2,
       "exportCount": 4
     },
@@ -5222,7 +5222,7 @@
       "path": "src/engine/governance/elections.ts",
       "category": "ENGINE",
       "domain": "governance",
-      "lines": 277,
+      "lines": 279,
       "importCount": 13,
       "exportCount": 7
     },
@@ -5254,7 +5254,7 @@
       "path": "src/engine/governance/services/GovernanceService.ts",
       "category": "ENGINE",
       "domain": "governance",
-      "lines": 76,
+      "lines": 80,
       "importCount": 7,
       "exportCount": 1
     },
@@ -5294,7 +5294,7 @@
       "path": "src/engine/governance/services/ScandalService.ts",
       "category": "ENGINE",
       "domain": "governance",
-      "lines": 276,
+      "lines": 279,
       "importCount": 11,
       "exportCount": 9
     },
@@ -5502,7 +5502,7 @@
       "path": "src/engine/legacy/heirLoans.ts",
       "category": "ENGINE",
       "domain": "legacy",
-      "lines": 262,
+      "lines": 267,
       "importCount": 14,
       "exportCount": 1
     },
@@ -5670,8 +5670,8 @@
       "path": "src/engine/matchmaking/LowerDivisionSwiss.ts",
       "category": "ENGINE",
       "domain": "matchmaking",
-      "lines": 417,
-      "importCount": 7,
+      "lines": 419,
+      "importCount": 8,
       "exportCount": 1
     },
     {
@@ -5726,7 +5726,7 @@
       "path": "src/engine/media/MediaEventService.ts",
       "category": "ENGINE",
       "domain": "media",
-      "lines": 346,
+      "lines": 349,
       "importCount": 10,
       "exportCount": 5
     },
@@ -7030,8 +7030,8 @@
       "path": "src/engine/tick/phases/phase06_yearly_boundary.ts",
       "category": "ENGINE",
       "domain": "tick",
-      "lines": 273,
-      "importCount": 22,
+      "lines": 278,
+      "importCount": 23,
       "exportCount": 1
     },
     {
@@ -7094,7 +7094,7 @@
       "path": "src/engine/tick/tickDaily.ts",
       "category": "ENGINE",
       "domain": "tick",
-      "lines": 625,
+      "lines": 631,
       "importCount": 11,
       "exportCount": 7
     },
@@ -7622,7 +7622,7 @@
       "path": "src/engine/worker/commands/governance.ts",
       "category": "ENGINE",
       "domain": "worker",
-      "lines": 161,
+      "lines": 169,
       "importCount": 14,
       "exportCount": 1
     },
@@ -7630,7 +7630,7 @@
       "path": "src/engine/worker/commands/heya.ts",
       "category": "ENGINE",
       "domain": "worker",
-      "lines": 322,
+      "lines": 321,
       "importCount": 20,
       "exportCount": 1
     },
@@ -7646,8 +7646,8 @@
       "path": "src/engine/worker/commands/meta.ts",
       "category": "ENGINE",
       "domain": "worker",
-      "lines": 181,
-      "importCount": 10,
+      "lines": 212,
+      "importCount": 11,
       "exportCount": 1
     },
     {
@@ -8094,7 +8094,7 @@
       "path": "src/pages/BashoPage.tsx",
       "category": "PAGE",
       "domain": "BashoPage.tsx",
-      "lines": 164,
+      "lines": 159,
       "importCount": 16,
       "exportCount": 1
     },
@@ -8558,7 +8558,7 @@
       "path": "src/presenters/projections/eventProjections.ts",
       "category": "PRESENTER",
       "domain": "projections",
-      "lines": 180,
+      "lines": 201,
       "importCount": 6,
       "exportCount": 5
     },
@@ -8979,20 +8979,12 @@
       "exportCount": 24
     },
     {
-      "path": "src/presenters/uiActions.ts",
-      "category": "PRESENTER",
-      "domain": "uiActions.ts",
-      "lines": 28,
-      "importCount": 2,
-      "exportCount": 1
-    },
-    {
       "path": "src/presenters/uiDigest.ts",
       "category": "PRESENTER",
       "domain": "uiDigest.ts",
-      "lines": 174,
+      "lines": 173,
       "importCount": 0,
-      "exportCount": 50
+      "exportCount": 49
     },
     {
       "path": "src/presenters/uiDigestTypes.ts",

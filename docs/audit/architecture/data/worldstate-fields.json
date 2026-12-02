@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-02",
-  "commit": "38658c54f",
+  "commit": "8de57bce1",
   "fields": [
     {
       "name": "_autonomousPolicy",
@@ -1582,7 +1582,7 @@
       "name": "governanceLog",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 23,
+      "referenceCount": 24,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",
@@ -1603,6 +1603,7 @@
         "src/engine/tick/phases/boundHistoryArrays.ts",
         "src/engine/tick/phases/phase00_preflight.ts",
         "src/engine/types/save.ts",
+        "src/engine/worker/commands/governance.ts",
         "src/hooks/useGovernanceDerived.tsx",
         "src/pages/MediaPage.tsx",
         "src/pages/RecapPage.tsx",
@@ -1705,7 +1706,7 @@
       "name": "heyas",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 150,
+      "referenceCount": 149,
       "writerCandidates": [
         "src/engine/core/ImpactResolver.ts",
         "src/engine/core/StateImpact.ts",
@@ -1850,7 +1851,6 @@
         "src/presenters/rikishi/transformers/identity.ts",
         "src/presenters/rikishi/transformers/stats.ts",
         "src/presenters/selectors.ts",
-        "src/presenters/uiActions.ts",
         "src/presenters/uiDigestTypes.ts",
         "src/presenters/uiUtilities.ts",
         "src/presenters/worldAccess.ts"
@@ -1932,7 +1932,7 @@
       "name": "history",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 165,
+      "referenceCount": 166,
       "writerCandidates": [
         "src/engine/banzuke/publish/snapshot.ts",
         "src/engine/bout/boutResultApplier.ts",
@@ -2008,6 +2008,7 @@
         "src/engine/generation/CandidateBuilder.ts",
         "src/engine/generation/WorldFactory.ts",
         "src/engine/generation/avatarGenerator.ts",
+        "src/engine/governance/elections.ts",
         "src/engine/governance/myosekiMarket.ts",
         "src/engine/governance/services/MyosekiTradingService.ts",
         "src/engine/governance/services/RikishiCouncilService.ts",
@@ -2041,8 +2042,7 @@
         "src/engine/npc/types.ts",
         "src/engine/objectives/ObjectivesService.ts",
         "src/engine/officials/GyojiService.ts",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/persistence/collectionCodec.ts"
+        "src/engine/persistence/SerializationService.ts"
       ],
       "presenterRefs": [
         "src/presenters/engineAccess.ts",
@@ -3373,7 +3373,7 @@
       "name": "pendingCrisis",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 16,
+      "referenceCount": 17,
       "writerCandidates": [
         "src/engine/bard/dramaGenerator.ts",
         "src/engine/core/StateImpact.ts",
@@ -3391,6 +3391,7 @@
         "src/engine/tick/phases/phase00_preflight.ts",
         "src/engine/types/crises.ts",
         "src/engine/types/save.ts",
+        "src/engine/worker/commands/governance.ts",
         "src/hooks/useCrisisDetection.ts",
         "src/presenters/projections/crisisProjections.ts"
       ],
@@ -3467,6 +3468,7 @@
         "src/engine/npc/weekly/agents.ts",
         "src/engine/tick/phases/phase01_week_npc_ai.ts",
         "src/engine/tick/phases/phase06_yearly_boundary.ts",
+        "src/engine/worker/commands/meta.ts",
         "src/engine/worldCircuit/WorldCircuitService.ts"
       ],
       "readerCandidates": [
@@ -3476,7 +3478,6 @@
         "src/engine/npc/weekly/workers.ts",
         "src/engine/persistence/SerializationService.ts",
         "src/engine/types/save.ts",
-        "src/engine/worker/commands/meta.ts",
         "src/presenters/projections/actionQueue.ts",
         "src/presenters/projections/exhibitionProjections.ts"
       ],
@@ -3535,7 +3536,7 @@
       "name": "playerHeyaId",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 145,
+      "referenceCount": 146,
       "writerCandidates": [
         "src/engine/core/StateImpact.ts",
         "src/engine/events/chains/chainService.ts",
@@ -3593,6 +3594,7 @@
         "src/engine/generation/talentPoolScoutingOps.ts",
         "src/engine/governance/services/GovernanceService.ts",
         "src/engine/governance/services/RikishiCouncilService.ts",
+        "src/engine/governance/services/ScandalService.ts",
         "src/engine/governance/services/governanceReview.ts",
         "src/engine/legacy/DynastyService.ts",
         "src/engine/legacy/heirLoans.ts",
@@ -3645,8 +3647,7 @@
         "src/pages/EconomyPage.tsx",
         "src/pages/FacilitiesPage.tsx",
         "src/pages/InjuryRecoveryPage.tsx",
-        "src/pages/MediaPage.tsx",
-        "src/pages/NewGameWizard.tsx"
+        "src/pages/MediaPage.tsx"
       ],
       "presenterRefs": [
         "src/presenters/projections/advisorProjections.ts",
@@ -4670,17 +4671,14 @@
       "name": "selectedRikishiId",
       "persisted": false,
       "deliberatelyNonPersisted": true,
-      "referenceCount": 3,
+      "referenceCount": 2,
       "writerCandidates": [],
       "readerCandidates": [
         "src/engine/core/idIntegrity.ts",
-        "src/engine/types/save.ts",
-        "src/pages/BashoPage.tsx"
+        "src/engine/types/save.ts"
       ],
       "presenterRefs": [],
-      "uiRefs": [
-        "src/pages/BashoPage.tsx"
-      ],
+      "uiRefs": [],
       "classification": "DELIBERATELY_NON_PERSISTED"
     },
     {
@@ -5108,7 +5106,7 @@
       "name": "week",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 272,
+      "referenceCount": 271,
       "writerCandidates": [
         "src/engine/core/ImpactResolver.ts",
         "src/engine/core/StateImpact.ts",
@@ -5247,7 +5245,6 @@
         "src/presenters/rikishi/transformers/injury.ts",
         "src/presenters/rikishi/transformers/publicInjury.ts",
         "src/presenters/rikishi/types.ts",
-        "src/presenters/uiActions.ts",
         "src/presenters/uiDigestTypes.ts"
       ],
       "uiRefs": [

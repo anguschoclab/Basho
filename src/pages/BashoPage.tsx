@@ -123,12 +123,7 @@ export default function BashoPage() {
             <MatchDayViewer
               matches={matches}
               world={world}
-              playerRikishiIds={playerRikishiIdSet}
-              onSimulateBout={s.simulateBout}
-              onSimulateAll={s.simulateAllBouts}
               onTacticChange={s.handleTacticChange}
-              onEndDay={s.handleNextDay}
-              highlightRikishiId={world.selectedRikishiId || undefined}
               playerTactics={s.state.boutTactics}
               onBoutClick={s.handleBoutClick}
             />

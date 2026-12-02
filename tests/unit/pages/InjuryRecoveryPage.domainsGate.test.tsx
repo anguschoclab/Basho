@@ -29,7 +29,6 @@ vi.mock("@/presenters/uiDigest", () => ({
       rikishiHealthPerception: [],
     },
   }),
-  setHeyaDietAction: vi.fn(),
 }));
 
 vi.mock("@/presenters/uiUtilities", () => ({

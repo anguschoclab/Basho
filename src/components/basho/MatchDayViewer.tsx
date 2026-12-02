@@ -47,14 +47,9 @@ function scoutHintFor(
 interface MatchDayViewerProps {
   matches: BoutMatchUI[]; // enriched via projectBashoUIDigest
   world: WorldState;
-  playerRikishiIds: Set<string>;
   onBoutClick?: (match: BoutMatchUI) => void;
   onTacticChange?: (boutId: string, tactic: string) => void;
   playerTactics?: Record<string, string>;
-  onSimulateBout?: (index: number) => void;
-  onSimulateAll?: () => void;
-  onEndDay?: () => void;
-  highlightRikishiId?: string;
 }
 
 // ── Main Component ─────────────────────────────────────

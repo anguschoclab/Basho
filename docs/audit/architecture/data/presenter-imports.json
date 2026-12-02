@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-02",
-  "commit": "38658c54f",
+  "commit": "8de57bce1",
   "imports": [
     {
       "file": "src/components/academy/AcademyStaffList.tsx",

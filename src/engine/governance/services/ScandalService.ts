@@ -198,6 +198,9 @@ export function issueGovernanceRuling(
   if (rulingIndex !== undefined && rulingIndex >= 0 && world.governanceLog) {
     const ruling = world.governanceLog[rulingIndex];
     if (!ruling) return builder.build();
+    if (world.playerHeyaId && ruling.heyaId && ruling.heyaId !== world.playerHeyaId) {
+      return builder.build();
+    }
 
     const heya = getHeya(world, ruling.heyaId);
 

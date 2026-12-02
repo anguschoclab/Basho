@@ -2,6 +2,7 @@
  * RikishiCarePanelSections — injury card detail + injury history list.
  * Split from RikishiCarePanel (function-length budget).
  */
+import type { ChangeEvent } from "react";
 import { toast } from "sonner";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { EngineEvent } from "@/engine/types/events";
@@ -66,21 +67,35 @@ export function CareControls({
   rikishi: Rikishi;
   injured: boolean;
   physioAffordable: boolean;
-  sendCommand: (cmd: EngineCommand) => void;
+  sendCommand: (cmd: EngineCommand) => boolean;
 }) {
+  const handleDietChange = (e: ChangeEvent<HTMLSelectElement>) => {
+    sendCommand({
+      type: "SET_RIKISHI_DIET",
+      rikishiId: rikishi.id,
+      diet: (e.target.value || null) as DietRegimen | null,
+    });
+  };
+  const handleEffortChange = (e: ChangeEvent<HTMLSelectElement>) => {
+    const accepted = sendCommand({
+      type: "SET_RIKISHI_EFFORT",
+      rikishiId: rikishi.id,
+      effort: e.target.value as (typeof EFFORTS)[number],
+    });
+    if (accepted) toast.success(`${rikishi.shikona}: effort → ${e.target.value}`);
+  };
+  const handlePhysioClick = () => {
+    const accepted = sendCommand({ type: "BUY_PHYSIO", rikishiId: rikishi.id });
+    if (accepted) toast.success(`Physio booked for ${rikishi.shikona}`);
+  };
+
   return (
     <div className="flex flex-wrap items-center gap-3 text-xs">
       <label className="flex items-center gap-1.5">
         <span className="text-[hsl(var(--muted-foreground))]">Diet</span>
         <select
           value={rikishi.diet ?? ""}
-          onChange={(e) =>
-            sendCommand({
-              type: "SET_RIKISHI_DIET",
-              rikishiId: rikishi.id,
-              diet: (e.target.value || null) as DietRegimen | null,
-            })
-          }
+          onChange={handleDietChange}
           className="bg-transparent border border-[hsl(var(--border))] rounded px-2 py-1"
         >
           <option value="">Heya default</option>
@@ -95,14 +110,7 @@ export function CareControls({
         <span className="text-[hsl(var(--muted-foreground))]">Effort</span>
         <select
           value={rikishi.effortLevel ?? "standard"}
-          onChange={(e) => {
-            sendCommand({
-              type: "SET_RIKISHI_EFFORT",
-              rikishiId: rikishi.id,
-              effort: e.target.value as (typeof EFFORTS)[number],
-            });
-            toast.success(`${rikishi.shikona}: effort → ${e.target.value}`);
-          }}
+          onChange={handleEffortChange}
           className="bg-transparent border border-[hsl(var(--border))] rounded px-2 py-1"
         >
           {EFFORTS.map((e) => (
@@ -116,10 +124,7 @@ export function CareControls({
         <button
           type="button"
           disabled={!physioAffordable}
-          onClick={() => {
-            sendCommand({ type: "BUY_PHYSIO", rikishiId: rikishi.id });
-            toast.success(`Physio booked for ${rikishi.shikona}`);
-          }}
+          onClick={handlePhysioClick}
           className="ml-auto text-xs font-medium px-3 py-1.5 rounded border border-[hsl(var(--border))] disabled:opacity-40"
           title="Paid physiotherapy session — removes 1 week of recovery"
         >

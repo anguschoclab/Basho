@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-02",
-  "commit": "38658c54f",
+  "commit": "8de57bce1",
   "phases": [
     {
       "path": "src/engine/tick/phases/boundHistoryArrays.ts",
@@ -634,6 +634,7 @@
         "src/engine/tick/phases/phase05_monthly_boundary.ts",
         "src/engine/tick/pipelines/bashoPipeline.ts",
         "src/engine/tick/pipelines/offSeasonPipeline.ts",
+        "src/engine/tick/tickDaily.ts",
         "src/engine/types/economy.ts",
         "src/engine/types/infrastructure.ts",
         "src/engine/types/talent.ts",
@@ -1558,7 +1559,6 @@
         "src/presenters/rikishi/transformers/visual.ts",
         "src/presenters/rikishi/types.ts",
         "src/presenters/selectors.ts",
-        "src/presenters/uiActions.ts",
         "src/presenters/uiDigest.ts",
         "src/presenters/uiDigestTypes.ts",
         "src/presenters/uiFormatters.ts",
@@ -2544,7 +2544,7 @@
     {
       "path": "src/engine/tick/phases/phase06_yearly_boundary.ts",
       "name": "phase06_yearly_boundary",
-      "lines": 273,
+      "lines": 278,
       "references": [
         "src/engine/core/SimulationRunner.ts",
         "src/engine/economy/staff.ts",

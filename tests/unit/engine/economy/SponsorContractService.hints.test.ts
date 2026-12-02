@@ -6,7 +6,7 @@
  * against the unmodified code (no `hints` param existed).
  */
 import { describe, it, expect } from "vitest";
-import { readFileSync } from "fs";
+import { existsSync, readFileSync } from "fs";
 import { join } from "path";
 import { renewSponsorContract } from "@/engine/economy/SponsorContractService";
 import { makeMockWorld } from "@tests/unit/engine/utils";
@@ -142,11 +142,12 @@ describe("renewSponsorContract — hints optimization", () => {
 });
 
 describe("renewSponsorContract — dead code removal", () => {
-  it("uiActions.ts no longer exports renewSponsorContract", () => {
-    const content = readFile("presenters/uiActions.ts");
+  it("uiActions.ts no longer exports dead presenter mutators", () => {
+    const path = join(SRC, "presenters/uiActions.ts");
+    const content = existsSync(path) ? readFile("presenters/uiActions.ts") : "";
     expect(content).not.toContain("export function renewSponsorContract");
-    // setHeyaDietAction must still be there
-    expect(content).toContain("export function setHeyaDietAction");
+    // The in-place diet mutator was removed; the worker command path is canonical.
+    expect(content).not.toContain("export function setHeyaDietAction");
   });
 });
 

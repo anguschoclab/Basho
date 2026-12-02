@@ -107,7 +107,6 @@ export {
 export { scoutPool, scoutCandidate, offerCandidate } from "@/engine/generation/TalentPoolService";
 export { recruitSponsor } from "@/engine/economy/SponsorshipService";
 export { getCachedPerception, buildPerceptionSnapshot } from "@/engine/npc/perception";
-export { setHeyaDietAction } from "@/presenters/uiActions";
 export { renewSponsorContract } from "@/engine/economy/SponsorContractService";
 export {
   projectRikishiWithHeya,

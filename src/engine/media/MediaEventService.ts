@@ -98,6 +98,9 @@ export function handleMediaEvent(world: WorldState, eventId: string, choice: str
   if (world.governanceLog) {
     // Update the ruling with the player's choice via ImpactBuilder
     const ruling = world.governanceLog[eventIndex] as GovernanceRuling;
+    if (world.playerHeyaId && ruling.heyaId && ruling.heyaId !== world.playerHeyaId) {
+      return builder.build();
+    }
     targetHeyaId = ruling.heyaId ?? targetHeyaId;
     const updatedRuling: GovernanceRuling = {
       ...ruling,
