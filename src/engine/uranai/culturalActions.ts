@@ -235,6 +235,8 @@ export function commitCulturalAction(
       fortune: builtReading.reading.fortune,
       readingHeadline: builtReading.reading.headline,
       readingDetail: builtReading.reading.detail,
+      title: builtReading.reading.headline,
+      summary: builtReading.reading.detail,
     },
     { importance: "minor", heyaId: request.actorHeyaId }
   );

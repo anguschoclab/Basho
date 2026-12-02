@@ -28,6 +28,7 @@ export type DigestKind =
   | "economy"
   | "scouting"
   | "narrative"
+  | "culture"
   | "advisor"
   | "generic";
 
@@ -119,9 +120,11 @@ export function buildEventSections(world: WorldState): DigestSection[] {
         ? "scouting"
         : e.category === "economy" || e.category === "sponsor"
           ? "economy"
-          : e.category === "training"
-            ? "training"
-            : "generic",
+          : e.category === "culture"
+            ? "culture"
+            : e.category === "training"
+              ? "training"
+              : "generic",
     title: e.title,
     detail: e.summary,
     rikishiId: e.rikishiId,
@@ -197,6 +200,12 @@ export function buildEventSections(world: WorldState): DigestSection[] {
       id: "facility",
       title: "Facilities",
       items: eventBuckets.facility.map(mapEventToItem),
+    });
+  if (eventBuckets.culture.length)
+    sections.push({
+      id: "culture",
+      title: "Fortune & Tradition",
+      items: eventBuckets.culture.map(mapEventToItem),
     });
   if (trainingItems.length)
     sections.push({

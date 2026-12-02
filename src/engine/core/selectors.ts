@@ -138,6 +138,7 @@ export const selectRecentEvents = createSelector((world: WorldState) => {
     basho: [] as EngineEvent[],
     milestone: [] as EngineEvent[],
     facility: [] as EngineEvent[],
+    culture: [] as EngineEvent[],
     recoveries: [] as EngineEvent[],
   };
 
@@ -168,6 +169,7 @@ export const selectRecentEvents = createSelector((world: WorldState) => {
     else if (e.category === "basho" || e.category === "match") buckets.basho.push(e);
     else if (e.category === "milestone") buckets.milestone.push(e);
     else if (e.category === "facility") buckets.facility.push(e);
+    else if (e.category === "culture") buckets.culture.push(e);
   }
 
   return buckets;

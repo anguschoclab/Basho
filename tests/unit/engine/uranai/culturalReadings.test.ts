@@ -5,6 +5,7 @@ import { commitCulturalAction } from "@/engine/uranai/culturalActions";
 import { buildCulturalReading, drawOmikuji } from "@/engine/uranai/readings";
 import { calculateRokuyo, calculateWesternSign, horoscopeRankingForDate } from "@/engine/uranai/calculations";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
+import { buildEventSections } from "@/engine/worker/digestProjections";
 
 function fixture() {
   const person = createPersonIdentity({ id: "p-read", seed: "reading", birthYear: 1990 });
@@ -87,4 +88,23 @@ describe("cultural readings", () => {
     const event = committed.impact.events?.find((e) => e.type === "CULTURAL_ACTION");
     expect(String(event?.data?.readingHeadline)).toBe(reading.headline);
   });
+
+  it("feeds cultural readings into the weekly digest as narrative-visible events", () => {
+    const { world } = fixture();
+    const committed = commitCulturalAction(world, {
+      kind: "ritual",
+      ritual: "omikuji",
+      actorHeyaId: "h-read",
+      targetPersonId: "p-read",
+      date: { year: 2026, month: 1, day: 3 },
+      actor: "player",
+    });
+    const next = resolveImpacts(world, [committed.impact]);
+    const event = next.events?.log.find((e) => e.type === "CULTURAL_ACTION");
+    expect(event?.title).toContain("Omikuji");
+    expect(event?.summary).toContain("Blessing");
+    const culture = buildEventSections(next).find((section) => section.id === "culture");
+    expect(culture?.items.some((item) => item.id === event?.id)).toBe(true);
+  });
+
 });
