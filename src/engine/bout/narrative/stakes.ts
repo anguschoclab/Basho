@@ -134,20 +134,25 @@ function beatHometown(p: PbpPipeline): void {
 }
 
 function beatBirthday(p: PbpPipeline): void {
-  const { bashoInfo, day, east, preBoutRng, push, west } = p;
-  // 3l. Birthday mention (within BIRTHDAY_WINDOW_DAYS of current basho day)
-  if (bashoInfo) {
+  const { bashoInfo, dayOfMonth, east, preBoutRng, push, west, world } = p;
+  // 3l. Birthday mention (within BIRTHDAY_WINDOW_DAYS of the rikishi's
+  // birthday). The diff is computed against the day-of-month — basho day N
+  // is the (startDay + N − 1)th of the basho month, so comparing birthDay
+  // against the raw basho day misaligned every birthday by the startDay
+  // offset. Ages derive from birthYear at the birthday itself: on the day
+  // they turn (year − birthYear); the eve before they are one younger.
+  if (bashoInfo && dayOfMonth !== undefined) {
     for (const r of [east, west]) {
       if (r.birthMonth && r.birthDay && r.birthMonth === bashoInfo.month) {
-        const dayDiff = r.birthDay - day;
-        const age = r.age ?? 0;
+        const dayDiff = r.birthDay - dayOfMonth;
+        const turningAge = world.year - r.birthYear;
         if (dayDiff === 1) {
           // Tomorrow's birthday — "last bout as a N-year-old"
           push(
             BardEngine.resolve(preBoutRng, "pre_bout.birthday_eve", {
               SHIKONA: r.shikona,
-              AGE: age.toString(),
-              NEXT_AGE: (age + 1).toString(),
+              AGE: (turningAge - 1).toString(),
+              NEXT_AGE: turningAge.toString(),
               rikishiId: r.id,
             }).text,
             "pre_bout",
@@ -157,7 +162,7 @@ function beatBirthday(p: PbpPipeline): void {
           push(
             BardEngine.resolve(preBoutRng, "pre_bout.birthday_exact", {
               SHIKONA: r.shikona,
-              AGE: age.toString(),
+              AGE: turningAge.toString(),
               rikishiId: r.id,
             }).text,
             "pre_bout",
@@ -167,7 +172,7 @@ function beatBirthday(p: PbpPipeline): void {
           push(
             BardEngine.resolve(preBoutRng, "pre_bout.birthday", {
               SHIKONA: r.shikona,
-              AGE: age.toString(),
+              AGE: turningAge.toString(),
               rikishiId: r.id,
             }).text,
             "pre_bout",

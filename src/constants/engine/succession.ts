@@ -2,6 +2,12 @@
  * succession.ts — WS5 institutional constants (canon §16).
  */
 
+/** Mandatory retirement age for oyakata (JSA rule) — the master must step
+ *  down in the year he reaches this age, and a successor already at or past
+ *  it may not be appointed (an heir older than the chair's own mandatory
+ *  exit produces one-year lame-duck reigns: the 65-rule leak). */
+export const OYAKATA_MANDATORY_RETIREMENT_AGE = 65;
+
 /** Non-age NPC succession triggers. */
 export const SUCCESSION_INSOLVENCY_EVENTS = 3;
 export const SUCCESSION_MAJOR_SCANDALS = 2;

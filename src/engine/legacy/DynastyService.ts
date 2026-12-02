@@ -42,6 +42,7 @@ import {
   LOAN_ISSUANCE_THRESHOLD,
   MERGER_THRESHOLD,
 } from "@/constants/engine/economic";
+import { OYAKATA_MANDATORY_RETIREMENT_AGE } from "@/constants/engine/succession";
 
 import type { RetiredRikishiSummary } from "@/engine/types/history";
 import { rngForWorld } from "@/engine/core/rng";
@@ -236,7 +237,7 @@ function tickSuccessionCheck(world: WorldState): StateImpact {
     // Readiness reaches 100 at age 65 (JSA Rules)
     const readinessValue = Math.max(0, Math.min(100, (age - 55) * 10));
     const readiness: "stable" | "transitioning" | "mandatory" =
-      age >= 65 ? "mandatory" : age >= 60 ? "transitioning" : "stable";
+      age >= OYAKATA_MANDATORY_RETIREMENT_AGE ? "mandatory" : age >= 60 ? "transitioning" : "stable";
 
     if (oyakata.successionReadiness !== readiness) {
       builder.updateOyakata(oyakata.id, { successionReadiness: readiness });
@@ -260,7 +261,7 @@ function tickSuccessionCheck(world: WorldState): StateImpact {
       world.year >= (oyakata.elderExpiryYear ?? Number.POSITIVE_INFINITY);
 
     // Forced succession at 65, or at jun-toshiyori expiry
-    if ((age >= 65 || junExpired) && !oyakata.retirementYear) {
+    if ((age >= OYAKATA_MANDATORY_RETIREMENT_AGE || junExpired) && !oyakata.retirementYear) {
       if (
         endIronmanCareer(
           world,
@@ -327,6 +328,11 @@ function findEligibleSuccessors(world: WorldState, heyaId: string): string[] {
   for (const rikishiId of world.activeRikishiIds) {
     const rikishi = getRikishi(world, rikishiId);
     if (!rikishi) continue;
+    // A candidate already at/past the mandatory retirement age cannot take
+    // the chair — he would be forced straight back out, minting one-year
+    // lame-duck reigns (the 65-rule leak: historical legends appointed at
+    // 65+ exited at 66).
+    if (world.year - rikishi.birthYear >= OYAKATA_MANDATORY_RETIREMENT_AGE) continue;
     const isSekitori = isSekitoriDivision(rikishi.division);
     // WS-6 — inherit is the LOWEST ladder tier: 12 makuuchi or 20 sekitori
     // basho (career juryo-lifers like Kanechika qualify; fresh J13s don't).
@@ -364,6 +370,7 @@ function findEligibleSuccessors(world: WorldState, heyaId: string): string[] {
       if (
         rikishi.heyaId === heyaId &&
         rikishi.division === "makushita" &&
+        world.year - rikishi.birthYear < OYAKATA_MANDATORY_RETIREMENT_AGE &&
         (rikishi.rankNumber || 99) <= 10
       ) {
         eligible.push(rikishi.id);
@@ -375,6 +382,9 @@ function findEligibleSuccessors(world: WorldState, heyaId: string): string[] {
   if (eligible.length === 0 && world.historicalRikishi) {
     for (const [id, r] of world.historicalRikishi) {
       if (chairedRikishiIds.has(id)) continue;
+      // Retired legends keep aging in the chair too — an elder statesman
+      // past the mandatory age is not a viable successor.
+      if (!isSummary(r) && world.year - r.birthYear >= OYAKATA_MANDATORY_RETIREMENT_AGE) continue;
       const highestRank = computeHighestRank(r);
       if (isYokozunaOrOzekiRank(highestRank)) {
         eligible.push(id);
@@ -454,7 +464,7 @@ export function triggerSuccession(
   // retiring at the mandatory 65 may serve the JSA as a sanyo (consultant)
   // until 70 — he stays in the registry as an emeritus advisor.
   const sanyoEligible =
-    currentOyakata.age >= 65 && (currentOyakata.elderStatus ?? "toshiyori") !== "jun_toshiyori";
+    currentOyakata.age >= OYAKATA_MANDATORY_RETIREMENT_AGE && (currentOyakata.elderStatus ?? "toshiyori") !== "jun_toshiyori";
   if (sanyoEligible) {
     builder.updateOyakata(currentOyakata.id, {
       isEmeritus: true,
@@ -738,7 +748,7 @@ function triggerSuccessionWithGeneric(
   });
   // Same sanyo rule as the heir path: a stockholding elder retiring at the
   // mandatory 65 may stay in the JSA as a consultant until 70.
-  if (currentOyakata.age >= 65 && (currentOyakata.elderStatus ?? "toshiyori") !== "jun_toshiyori") {
+  if (currentOyakata.age >= OYAKATA_MANDATORY_RETIREMENT_AGE && (currentOyakata.elderStatus ?? "toshiyori") !== "jun_toshiyori") {
     builder.updateOyakata(currentOyakata.id, {
       isEmeritus: true,
       elderStatus: "sanyo",

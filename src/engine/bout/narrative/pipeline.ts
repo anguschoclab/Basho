@@ -10,7 +10,7 @@ import { rngFromSeed, type SeededRNG } from "@/engine/core/rng";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BoutResult, BashoName } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
-import { BASHO_CALENDAR } from "@/engine/calendar/calendar";
+import { BASHO_CALENDAR, getBashoInfo } from "@/engine/calendar/calendar";
 import { RivalryService } from "@/engine/narrative/RivalryService";
 import type { RivalriesState, RivalryKey } from "@/constants/engine/rivalry";
 import { buildNarrativeContext } from "@/engine/bard/narrativeContext";
@@ -49,6 +49,12 @@ export interface PbpPipeline {
   eastAge: number;
   westAge: number;
   bashoInfo: (typeof BASHO_CALENDAR)[BashoName] | undefined;
+  /**
+   * Day-of-month of the current basho day (startDay + day − 1) — the honest
+   * calendar date inside the basho month, for birthday alignment. Undefined
+   * outside a basho.
+   */
+  dayOfMonth: number | undefined;
 }
 
 export function buildPipeline(
@@ -99,6 +105,8 @@ export function buildPipeline(
   const eastAge = east.age ?? world.year - east.birthYear;
   const westAge = west.age ?? world.year - west.birthYear;
   const bashoInfo = bashoName ? BASHO_CALENDAR[bashoName] : undefined;
+  const dayOfMonth =
+    bashoName !== undefined ? getBashoInfo(bashoName, world.year).startDay + day - 1 : undefined;
 
   return {
     lines,
@@ -132,5 +140,6 @@ export function buildPipeline(
     eastAge,
     westAge,
     bashoInfo,
+    dayOfMonth,
   };
 }

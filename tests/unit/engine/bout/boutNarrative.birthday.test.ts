@@ -5,6 +5,8 @@ import { mockRikishi, makeMockWorld } from "@tests/unit/engine/utils";
 import type { BoutResult, BashoName } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
+import { getBashoInfo } from "@/engine/calendar/calendar";
+import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
 
 function makeBoutResult(overrides: Partial<BoutResult> = {}): BoutResult {
   return {
@@ -47,6 +49,16 @@ function getPreBoutLines(result: BoutResult) {
 // hatsu basho month = 1 (January)
 const BASHO = "hatsu" as BashoName;
 
+/**
+ * Day-of-month for a basho day: the basho starts on the 2nd Sunday of its
+ * month, so basho day N is the (startDay + N − 1)th. Birthday logic keys on
+ * the honest calendar date, not the raw basho day number.
+ */
+function dayOfMonthFor(bashoDay: number): number {
+  // Mock worlds sit at DEFAULT_START_YEAR, so the 2nd-Sunday startDay is fixed.
+  return getBashoInfo(BASHO, DEFAULT_START_YEAR).startDay + bashoDay - 1;
+}
+
 describe("generateBoutNarrative — birthday narrative (T19)", () => {
   beforeEach(() => {
     BardEngine.resetCache();
@@ -56,7 +68,7 @@ describe("generateBoutNarrative — birthday narrative (T19)", () => {
     const east = mockRikishi("r-east", {
       shikona: "Alpha",
       birthMonth: 1,
-      birthDay: 10,
+      birthDay: dayOfMonthFor(10),
       currentBashoWins: 5,
       currentBashoLosses: 3,
     });
@@ -139,7 +151,8 @@ describe("generateBoutNarrative — birthday narrative (T19)", () => {
     const east = mockRikishi("r-east", {
       shikona: "Alpha",
       birthMonth: 1,
-      birthDay: 10,
+      birthDay: dayOfMonthFor(9) + 1,
+      birthYear: DEFAULT_START_YEAR - 42,
       age: 41,
       currentBashoWins: 4,
       currentBashoLosses: 3,
@@ -163,7 +176,8 @@ describe("generateBoutNarrative — birthday narrative (T19)", () => {
     const east = mockRikishi("r-east", {
       shikona: "Alpha",
       birthMonth: 1,
-      birthDay: 10,
+      birthDay: dayOfMonthFor(10),
+      birthYear: DEFAULT_START_YEAR - 32,
       age: 32,
       currentBashoWins: 4,
       currentBashoLosses: 3,
@@ -187,7 +201,8 @@ describe("generateBoutNarrative — birthday narrative (T19)", () => {
     const east = mockRikishi("r-east", {
       shikona: "Alpha",
       birthMonth: 1,
-      birthDay: 9,
+      birthDay: dayOfMonthFor(10) - 1,
+      birthYear: DEFAULT_START_YEAR - 32,
       age: 32,
       currentBashoWins: 4,
       currentBashoLosses: 3,

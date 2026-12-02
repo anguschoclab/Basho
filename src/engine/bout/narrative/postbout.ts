@@ -1128,10 +1128,12 @@ function beatHometownWin(p: PbpPipeline): void {
 }
 
 function beatBelatedBirthday(p: PbpPipeline): void {
-  const { bashoInfo, day, postBoutRng, push, winnerRikishi } = p;
-  // 16d. Belated birthday — winner grabs their belated birthday gift
-  if (bashoInfo && winnerRikishi.birthMonth === bashoInfo.month && winnerRikishi.birthDay) {
-    const dayDiff = day - winnerRikishi.birthDay;
+  const { bashoInfo, dayOfMonth, postBoutRng, push, winnerRikishi } = p;
+  // 16d. Belated birthday — winner grabs their belated birthday gift. The
+  // diff is against the day-of-month (basho day N is the (startDay + N − 1)th
+  // of the month), not the raw basho day.
+  if (bashoInfo && dayOfMonth !== undefined && winnerRikishi.birthMonth === bashoInfo.month && winnerRikishi.birthDay) {
+    const dayDiff = dayOfMonth - winnerRikishi.birthDay;
     if (dayDiff >= 1 && dayDiff <= BIRTHDAY_WINDOW_DAYS) {
       push(
         BardEngine.resolve(postBoutRng, "post_bout.belated_birthday", {
