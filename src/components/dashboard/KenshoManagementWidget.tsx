@@ -38,14 +38,18 @@ export function KenshoManagementWidget() {
               <Coins className="h-4 w-4 text-gold" />
               <span className="text-sm font-medium">Total Earnings</span>
             </div>
-            <div className="text-2xl font-bold">{formatYen(totalKenshoEarnings)}</div>
+            <div className="text-2xl font-bold font-mono tabular-nums">
+              {formatYen(totalKenshoEarnings)}
+            </div>
           </div>
           <div className="p-4 rounded-lg border bg-card">
             <div className="flex items-center gap-2 mb-2">
               <TrendingUp className="h-4 w-4 text-success" />
               <span className="text-sm font-medium">Projected (Basho)</span>
             </div>
-            <div className="text-2xl font-bold">{formatYen(projectedKensho)}</div>
+            <div className="text-2xl font-bold font-mono tabular-nums">
+              {formatYen(projectedKensho)}
+            </div>
           </div>
         </div>
 
@@ -103,7 +107,7 @@ export function KenshoManagementWidget() {
                 const economics = rikishi.economics;
                 const kenshoEarnings =
                   (economics?.careerKenshoWon || 0) * KENSHO_AMOUNT_PER_ENVELOPE;
-                const rank = rikishi.rank || "unknown";
+                const rank = rikishi.rank || "—";
 
                 return (
                   <div

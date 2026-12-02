@@ -214,6 +214,14 @@ describe("TopNavBar", () => {
     expect(screen.getByText(/Wk 7/)).toBeTruthy();
   });
 
+  it("does not render invented intraday time-of-day chrome", () => {
+    mockContext({ world: makeWorld({ dayIndexGlobal: 0 }) });
+    render(<TopNavBar />);
+    expect(screen.queryByText("Morning")).toBeNull();
+    expect(screen.queryByText("Afternoon")).toBeNull();
+    expect(screen.queryByText("End of Day")).toBeNull();
+  });
+
   // ─ Phase pill ─
   // Note: during active_basho and banzuke_reveal, the phase pill label also
   // appears in the advance button, so we use getAllByText and assert >= 1.

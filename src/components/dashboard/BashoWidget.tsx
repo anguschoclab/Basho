@@ -167,7 +167,7 @@ export function BashoWidget() {
           },
         ].map((s) => (
           <div key={s.label} className="text-center p-1.5 rounded-md bg-muted/30">
-            <div className={`text-lg font-bold font-display ${s.color}`}>{s.value}</div>
+            <div className={`text-lg font-bold font-mono tabular-nums ${s.color}`}>{s.value}</div>
             <div className="text-[10px] text-muted-foreground">{s.label}</div>
           </div>
         ))}

@@ -38,13 +38,13 @@ describe("GlobalCupWidget", () => {
   it("renders empty state when no cup exists", () => {
     mockUseGame(buildWorldStub(undefined));
     renderWidget();
-    expect(screen.getByText(/Global Cup will begin during interim weeks 10-11/)).toBeTruthy();
+    expect(screen.getByText(/next Global Cup begins at the new-year boundary/)).toBeTruthy();
   });
 
   it("renders empty state when cup is inactive", () => {
     mockUseGame(buildWorldStub({ isActive: false }));
     renderWidget();
-    expect(screen.getByText(/Global Cup will begin during interim weeks 10-11/)).toBeTruthy();
+    expect(screen.getByText(/next Global Cup begins at the new-year boundary/)).toBeTruthy();
   });
 
   it("renders active cup with phase, participants, and match progress", () => {

@@ -88,7 +88,7 @@ export function PreviewStats({
               {i === 2 && <Star className="h-4 w-4 text-gold" />}
               {stat.label}
             </div>
-            <div className="text-xl font-display font-black">{value}</div>
+            <div className="text-xl font-mono font-black tabular-nums">{value}</div>
             <div className="text-[10px] uppercase font-bold text-muted-foreground/60">{sub}</div>
           </div>
         );
@@ -142,7 +142,7 @@ function RosterRow({
             )}
           </div>
           <div className="text-[10px] uppercase font-bold text-muted-foreground/70 tracking-widest flex items-center gap-1">
-            <MapPin className="h-2 w-2" /> {r.rikishi.origin || "Japan"} • {r.age} yrs{" "}
+            <MapPin className="h-2 w-2" /> {r.rikishi.origin || "—"} • {r.age} yrs{" "}
             <span className="opacity-40">({r.rikishi.ageDescriptor})</span>
           </div>
         </div>
@@ -154,7 +154,7 @@ function RosterRow({
           <span className="opacity-40">{r.rikishi.rankNumber > 0 ? r.rikishi.rankNumber : ""}</span>
         </div>
         <div className="text-[10px] font-bold text-muted-foreground uppercase">
-          {r.rikishi.side || "East"} Division
+          {r.rikishi.side || "—"} Division
         </div>
       </div>
     </div>

@@ -20,9 +20,9 @@
 ## §1 Open — prioritized fix queue
 
 49 findings total (47 V22 + 2 v20 carryovers), re-prioritized across
-batches. **32 FIXED — dispositioned in §4 (8 P0/P1 on 2026-12-01, plus
+batches. **39 FIXED — dispositioned in §4 (8 P0/P1 on 2026-12-01, plus
 V22-14/15/16/03/46/47 on 2026-12-02, plus
-V22-25/26/27/35/36/37/38/45/04 and V22-05–13 in the current waves); 17
+V22-25/26/27/35/36/37/38/45/04, V22-05–13, and V22-17–23 in the current waves); 10
 open below.** Order = severity,
 then trigger frequency × blast radius. Severities normalized to the v16 convention — re-assessments:
 **V22-43 P1→P0** (universal deterministic sim corruption; every headless
@@ -32,18 +32,11 @@ V22-46/47 →P3 (narrow/latent). Detail rows in §2a–§2e.
 
 | # | ID | Sev | Item (see §2a–§2f for mechanism + fix) |
 | --- | --- | --- | --- |
-| 10 | V22-17 | P2 | Backcast sparkline fabricates 7/9 history points, clamps negatives to 0 |
-| 11 | V22-18 | P2 | Invented day-phase chrome (Morning/Afternoon/EoD cycling across days) |
-| 12 | V22-19 | P2 | `East_Asia` snake_case rendered verbatim on World Circuit hub |
-| 13 | V22-20 | P2 | Sponsor tier labels contradict across screens (T4 "Major" vs "Premier") |
-| 14 | V22-21 | P2 | Hardcoded "begins weeks 10-11" claim vs actual year-boundary init |
-| 15 | V22-22 | P2 | `?? "average"`/`"East"`/`"Japan"` fallbacks fabricate dossier facts in fog-of-war UI |
 | 20 | V22-30 | P3 | Kensho gated on east-side makuuchi — cross-division payout differs by side assignment |
 | 21 | V22-39 | P3 | `advanceTournament` mutates world-owned `GlobalCupMatch` objects in place |
 | 22 | V22-31 | P3 | Contender posture scans flat cross-division standings |
 | 23 | V22-28 | P3 | Hansoku flips hardcode `upset: true` even for higher-ranked victims |
 | 24 | V22-29 | P3 | Playoff bracket advances the *missing* rikishi |
-| 30 | V22-23 | P3 | Numbers set in `font-display` not mono/tabular-nums (design-bible §3.3) |
 | 31 | V22-40 | P3 | Mochikyukin payout months off-by-one vs commented schedule |
 | 32 | V22-41 | P3 | Myoseki self-buyback destroys money (buyer == seller) |
 | 33 | V22-42 | P3 | Tenure `everReachedRank` double-counts on re-promotion (truncated `careerHistory`) |
@@ -175,6 +168,13 @@ bound and ≤10% opacity; `IncomeExpensesCards` binds real
 | V22-11 | training state used `syncWorld` | current batch — switched to `syncAndDigest`; worker sync pin |
 | V22-12 | exhibition rikishi unvalidated | current batch — explicit/auto selections must belong to invited heya and meet `requiresRank`; foreign/low-rank pins |
 | V22-13 | care toasts fired on dropped commands | current batch — effort/physio toasts now require accepted `sendCommand` boolean; dropped/accepted component pins |
+| V22-17 | backcast finance sparkline fabricated history | current batch — dropped synthetic prior-week points; chart renders recorded Now plus forward projections only; hook pin |
+| V22-18 | invented intraday phase chrome | current batch — Morning/Afternoon/End-of-Day removed from TopNavBar; render pin |
+| V22-19 | `East_Asia` snake_case user-facing | current batch — shared `formatRegionLabel` applied to regional hub and academy panels; render pin |
+| V22-20 | sponsor tier labels contradicted across screens | current batch — shared canonical `SPONSOR_TIER_LABELS` consumed by sponsor panel and recruitment widget; source-contract pin |
+| V22-21 | hardcoded Global Cup weeks claim | current batch — copy softened to the actual new-year-boundary schedule; render pin |
+| V22-22 | dossier fallbacks fabricated facts | current batch — unknown PA/origin/side/rank render honest `—` rather than average/East/Japan/unknown; scouting render pin |
+| V22-23 | numeric stat blocks used proportional display type | current batch — cited numeric blocks now use `font-mono tabular-nums`; typography source pin |
 | V22-14 | fabricated attendance chrome | `5fb59f595` — stat removed from `PastBashosTab`; render pin `PastBashosTab.test.tsx` RED "Attendance"/"Full House" present → GREEN absent |
 | V22-15 | fake founding year from id slice | `5fb59f595` — conditional `foundedYear` render (hidden when absent) + genesis backfill: pure function of name/stature band, zero rng draws, seed-independent (`foundingYearForGenesisStable`); pins in `HeyaPreview.test.tsx` + `rosterTargets.test.ts` |
 | V22-16 | absolute week mislabeled as countdown | `5fb59f595` — `weeksRemaining = expiresAtWeek - world.week` on the DTO, card renders true countdown ("Expires this week" at 0); expired dead letters filtered in `projectExhibitions`; sibling panel aligned |

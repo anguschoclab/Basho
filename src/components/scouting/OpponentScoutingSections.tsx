@@ -124,7 +124,7 @@ export function OpponentCard({
                 </span>
               </span>
               <span className="text-muted-foreground uppercase tracking-widest text-[10px] font-bold">
-                Ceiling: {(r.paBand ?? "average").replaceAll("_", " ")}
+                Ceiling: {r.paBand ? r.paBand.replaceAll("_", " ") : "—"}
               </span>
             </div>
 

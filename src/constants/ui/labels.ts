@@ -128,3 +128,20 @@ export const HEIGHT_LABELS: Record<HeightBand, string> = {
   giant: "Giant",
   towering: "Towering",
 };
+
+import type { SponsorTier } from "@/engine/types/sponsors";
+
+/** Canonical sponsor tier presentation shared by every sponsor surface. */
+export const SPONSOR_TIER_LABELS: Record<SponsorTier, { label: string; color: string }> = {
+  T0: { label: "Local", color: "text-muted-foreground" },
+  T1: { label: "Regional", color: "text-muted-foreground" },
+  T2: { label: "Notable", color: "text-primary/70" },
+  T3: { label: "Prominent", color: "text-primary" },
+  T4: { label: "Major", color: "text-accent-foreground" },
+  T5: { label: "Elite", color: "text-primary" },
+};
+
+/** User-facing region label — engine keys may use snake_case. */
+export function formatRegionLabel(region: string): string {
+  return region.replaceAll("_", " ");
+}

@@ -137,7 +137,7 @@ export function RankInfoCard({ rikishi }: { rikishi: UIRikishi }) {
         {rikishi.rank} {rikishi.rankNumber > 0 ? rikishi.rankNumber : ""}
       </div>
       <div className="text-[10px] font-bold text-muted-foreground uppercase">
-        {rikishi.side || "East"} Division
+        {rikishi.side || "—"} Division
       </div>
     </div>
   );

@@ -25,7 +25,7 @@ export function GlobalCupWidget() {
       return (
         <EmptyState
           icon={Trophy}
-          title="Global Cup will begin during interim weeks 10-11"
+          title="next Global Cup begins at the new-year boundary"
           description="The Worlds Exhibition - 世界大相撲"
           compact
         />

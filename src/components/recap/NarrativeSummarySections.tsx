@@ -543,12 +543,14 @@ export function WrapUpFooter({
         </div>
         <div className="bg-primary/5 p-4 rounded-lg flex items-center justify-center gap-12">
           <div className="text-center">
-            <div className="text-2xl font-display font-black text-primary">{year}</div>
+            <div className="text-2xl font-mono font-black tabular-nums text-primary">{year}</div>
             <div className="text-[10px] uppercase font-black opacity-40">Association Year</div>
           </div>
           <div className="w-px h-8 bg-primary/10" />
           <div className="text-center">
-            <div className="text-2xl font-display font-black text-primary">{activeHeyasCount}</div>
+            <div className="text-2xl font-mono font-black tabular-nums text-primary">
+              {activeHeyasCount}
+            </div>
             <div className="text-[10px] uppercase font-black opacity-40">Active Stables</div>
           </div>
         </div>

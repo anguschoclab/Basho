@@ -63,18 +63,14 @@ describe("useFinancesData", () => {
     expect(result.current.finances).toBeNull();
   });
 
-  it("history produces 10 points (8 retro + Now + 2 projected)", () => {
+  it("history contains only the recorded current balance plus forward projections", () => {
     const heya = makeHeya({ funds: 500000 } as any);
     mockHooks(heya, makeWorld());
     const { result } = renderHook(() => useFinancesData());
-    expect(result.current.history).toHaveLength(10);
-    expect(result.current.history[7].name).toBe("Now");
-    expect(result.current.history[8].projected).toBe(true);
-    expect(result.current.history[9].projected).toBe(true);
-    // Retro points are backcast from current net (no ledger stores past
-    // balances) — only "Now" is a recorded value.
-    expect(result.current.history[0].projected).toBe(true);
-    expect(result.current.history[7].projected).toBe(false);
+    expect(result.current.history.map((p) => p.name)).toEqual(["Now", "W+1", "W+2"]);
+    expect(result.current.history[0].projected).toBe(false);
+    expect(result.current.history[1].projected).toBe(true);
+    expect(result.current.history[2].projected).toBe(true);
   });
 
   it("headerAction has label and navigates to /office/finances", () => {

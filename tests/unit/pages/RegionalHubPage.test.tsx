@@ -46,6 +46,13 @@ describe("RegionalHubPage", () => {
     expect(screen.getByText("World Circuit Hub")).toBeDefined();
   });
 
+  it("renders East_Asia with a user-facing spaced label", () => {
+    mockWorld.heyas.get("heya_player").regionalPresence = { East_Asia: 50 };
+    render(<RegionalHubPage />);
+    expect(screen.getAllByText("East Asia").length).toBeGreaterThanOrEqual(1);
+    expect(screen.queryByText("East_Asia")).toBeNull();
+  });
+
   it("renders pending exhibition invitations when present", () => {
     mockWorld.pendingExhibitions = [
       {

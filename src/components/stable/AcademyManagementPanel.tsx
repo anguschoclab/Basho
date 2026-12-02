@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Building2, Plus, TrendingUp } from "lucide-react";
 import type { ForeignAcademy } from "@/engine/types/heya";
+import { formatRegionLabel } from "@/constants/ui/labels";
 
 export interface AcademyManagementProjection {
   academies: Array<{
@@ -67,7 +68,7 @@ export function AcademyManagementPanel({
               >
                 <div className="flex items-center justify-between">
                   <div>
-                    <span className="font-medium">{a.region}</span>
+                    <span className="font-medium">{formatRegionLabel(a.region)}</span>
                     <span className="text-muted-foreground ml-2">Built {a.builtAtYear}</span>
                   </div>
                   <Badge variant="outline" className="text-[10px]">
@@ -123,7 +124,7 @@ export function AcademyManagementPanel({
                 data-testid={`buildable-${r.region}`}
               >
                 <div>
-                  <span className="font-medium">{r.region}</span>
+                  <span className="font-medium">{formatRegionLabel(r.region)}</span>
                   <span className="text-muted-foreground ml-2 tabular-nums">
                     {r.presence}% presence
                   </span>

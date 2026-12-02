@@ -10,17 +10,9 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { HandCoins, Crown, Building2, Users, TrendingDown, Star } from "lucide-react";
 import type { Sponsor, SponsorTier, Koenkai } from "@/engine/types/sponsors";
+import { SPONSOR_TIER_LABELS } from "@/constants/ui/labels";
 import type { WorldState } from "@/presenters/uiDigest";
 import type { SponsorView } from "@/hooks/useSponsorsDerived";
-
-const TIER_LABELS: Record<SponsorTier, { label: string; color: string }> = {
-  T0: { label: "Local", color: "text-muted-foreground" },
-  T1: { label: "Regional", color: "text-muted-foreground" },
-  T2: { label: "Notable", color: "text-primary/70" },
-  T3: { label: "Prominent", color: "text-primary" },
-  T4: { label: "Major", color: "text-accent-foreground" },
-  T5: { label: "Elite", color: "text-primary" },
-};
 
 const ROLE_LABELS: Record<string, string> = {
   koenkai_member: "Member",
@@ -139,9 +131,9 @@ export function ActiveSponsorsCard({
                   <Badge
                     key={t}
                     variant="outline"
-                    className={`text-[10px] ${TIER_LABELS[t].color}`}
+                    className={`text-[10px] ${SPONSOR_TIER_LABELS[t].color}`}
                   >
-                    {TIER_LABELS[t].label}: {tierSummary[t]}
+                    {SPONSOR_TIER_LABELS[t].label}: {tierSummary[t]}
                   </Badge>
                 ))}
             </div>
@@ -152,7 +144,7 @@ export function ActiveSponsorsCard({
         {/* Sponsor list */}
         <div className="space-y-2">
           {activeSponsors.slice(0, 10).map(({ sponsor, role, strength }) => {
-            const cfg = TIER_LABELS[sponsor.tier];
+            const cfg = SPONSOR_TIER_LABELS[sponsor.tier];
             return (
               <div key={sponsor.sponsorId} className="flex items-center justify-between py-1.5">
                 <div className="flex items-center gap-2.5 min-w-0">
@@ -210,7 +202,7 @@ export function ChurnedSponsorsCard({ churned }: { churned: Sponsor[] }) {
       <CardContent>
         <div className="space-y-2">
           {churned.map((s) => {
-            const cfg = TIER_LABELS[s.tier];
+            const cfg = SPONSOR_TIER_LABELS[s.tier];
             return (
               <div key={s.sponsorId} className="flex items-center justify-between py-1.5">
                 <div className="flex items-center gap-2.5 min-w-0">

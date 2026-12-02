@@ -123,6 +123,14 @@ describe("OpponentScoutingTab sorting", () => {
     expect(screen.getByRole("combobox")).toBeTruthy();
   });
 
+  it("does not fabricate an average ceiling when paBand is unknown", () => {
+    mockOpponents = [makeOpponent("r-unknown", { paBand: undefined })];
+    mockUseGame({ playerHeyaId: "h1" });
+    render(<OpponentScoutingTab playerHeyaId="h1" />);
+    expect(screen.queryByText(/ceiling: average/i)).toBeNull();
+    expect(screen.getByText(/ceiling: —/i)).toBeTruthy();
+  });
+
   it("sorting by shikona ascending reorders alphabetically", () => {
     mockUseGame({ playerHeyaId: "h1" });
     render(<OpponentScoutingTab playerHeyaId="h1" />);

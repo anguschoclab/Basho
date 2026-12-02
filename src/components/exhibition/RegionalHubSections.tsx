@@ -11,6 +11,7 @@ import { WidgetHeader } from "@/components/ui/WidgetHeader";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
+import { formatRegionLabel } from "@/constants/ui/labels";
 
 const REGIONS = ["Mongolia", "Georgia", "Europe", "Americas", "East_Asia"];
 
@@ -59,7 +60,9 @@ export function RegionalInfluenceGrid({
               <div className="flex justify-between items-center mb-3">
                 <div className="flex items-center gap-2">
                   <MapPin className="w-4 h-4 text-muted-foreground" />
-                  <span className="font-bold text-foreground font-display">{region}</span>
+                  <span className="font-bold text-foreground font-display">
+                    {formatRegionLabel(region)}
+                  </span>
                 </div>
                 <Badge
                   variant={

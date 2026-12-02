@@ -10,15 +10,7 @@ import { formatYen } from "@/lib/engineUtils";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { getPlayerHeya } from "@/presenters/engineAccess";
 import { SPONSOR_RECRUITMENT_COSTS } from "@/constants/engine/economic";
-
-const TIER_LABELS: Record<string, { label: string; color: string }> = {
-  T0: { label: "Local", color: "text-muted-foreground" },
-  T1: { label: "Regional", color: "text-west" },
-  T2: { label: "National", color: "text-success" },
-  T3: { label: "Major", color: "text-primary" },
-  T4: { label: "Premier", color: "text-warning" },
-  T5: { label: "Elite", color: "text-destructive" },
-};
+import { SPONSOR_TIER_LABELS } from "@/constants/ui/labels";
 
 const RECRUITMENT_COSTS: Record<string, number> = SPONSOR_RECRUITMENT_COSTS;
 
@@ -42,7 +34,7 @@ const SponsorRow = React.memo(
     category: string;
     onRecruit: (id: string) => void;
   }) => {
-    const tierInfo = TIER_LABELS[tier] || {
+    const tierInfo = SPONSOR_TIER_LABELS[tier as keyof typeof SPONSOR_TIER_LABELS] || {
       label: tier,
       color: "text-muted-foreground",
     };

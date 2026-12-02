@@ -26,16 +26,13 @@ export function useFinancesData() {
     const base = heya?.funds ?? 0;
     const net = (finances?.revenue ?? 0) - (finances?.expenses ?? 0);
     // No ledger records past balances — only the current value is real.
-    // Prior weeks are backcast from the current net, so mark them projected
-    // rather than presenting synthetic history as recorded fact.
-    const points = [];
-    for (let i = 7; i >= 1; i--) {
-      points.push({ name: `W-${i}`, value: Math.max(0, base - net * i), projected: true });
-    }
-    points.push({ name: "Now", value: base, projected: false });
-    points.push({ name: "W+1", value: Math.max(0, base + net), projected: true });
-    points.push({ name: "W+2", value: Math.max(0, base + net * 2), projected: true });
-    return points;
+    // Do not backcast synthetic history; render only recorded Now plus the
+    // clearly marked forward projection.
+    return [
+      { name: "Now", value: base, projected: false },
+      { name: "W+1", value: Math.max(0, base + net), projected: true },
+      { name: "W+2", value: Math.max(0, base + net * 2), projected: true },
+    ];
   }, [heya?.funds, finances?.revenue, finances?.expenses]);
 
   const headerAction = useMemo(
