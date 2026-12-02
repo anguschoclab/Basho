@@ -411,6 +411,32 @@ describe("SponsorshipService", () => {
       return { world, heya, sponsor, koenkai };
     };
 
+    it("blocks re-signing a sponsor that churned away inside the cooldown window", () => {
+      const { world, sponsor } = setupWorld();
+      sponsor.departedHeyaId = "h1";
+      sponsor.departedAtTick = 1; // world.week is 1 → zero elapsed
+      const impact = recruitSponsor(world, "h1", "sp1", rng);
+      expect(impact.entities?.heyaUpdates?.get("h1")).toBeUndefined();
+      expect(impact.events ?? []).toHaveLength(0);
+    });
+
+    it("allows re-signing the same sponsor once the cooldown lapses", () => {
+      const { world, sponsor } = setupWorld();
+      sponsor.departedHeyaId = "h1";
+      sponsor.departedAtTick = 1;
+      (world as { week: number }).week = 60; // 59 elapsed ≥ 52-week cooldown
+      const impact = recruitSponsor(world, "h1", "sp1", rng);
+      expect(impact.entities?.heyaUpdates?.get("h1")).toBeDefined();
+    });
+
+    it("cooldown is per-heya: another heya can sign the same sponsor immediately", () => {
+      const { world, sponsor } = setupWorld();
+      sponsor.departedHeyaId = "some-other-heya";
+      sponsor.departedAtTick = 1;
+      const impact = recruitSponsor(world, "h1", "sp1", rng);
+      expect(impact.entities?.heyaUpdates?.get("h1")).toBeDefined();
+    });
+
     it("returns empty impact when no sponsorPool", () => {
       const world = MockFactory.createWorld({ heyas: new Map(), rikishi: new Map() });
       const impact = recruitSponsor(world, "h1", "sp1", rng);

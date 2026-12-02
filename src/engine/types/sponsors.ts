@@ -58,6 +58,12 @@ export interface Sponsor {
   createdAtTick: number;
   lastSeenTick: number;
   relationships: SponsorRelationship[];
+  /** Set when a heya churn severs the relationship — memory of the departure
+   *  so the same heya cannot instantly re-sign the sponsor it just lost
+   *  (guards the churn/re-sign fee-burning loop). Cleared by time, not by
+   *  signing elsewhere. */
+  departedHeyaId?: string;
+  departedAtTick?: number;
 }
 
 /** Type representing koenkai band type. */

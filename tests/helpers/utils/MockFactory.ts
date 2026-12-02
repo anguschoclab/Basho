@@ -12,6 +12,7 @@ import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
  * Provides type-safe generators for engine entities.
  * Use for new tests requiring type-safe mocks. Supports createWorld, createRikishi, createHeya.
  * Do not mix with `utils.ts` helpers in the same file. Pick one and stick with it.
+import type { Sponsor } from "@/engine/types/sponsors";
  */
 export const MockFactory = {
   createWorld(overrides: Partial<WorldState> = {}): WorldState {
@@ -71,6 +72,41 @@ export const MockFactory = {
       },
       ...overrides,
     } satisfies WorldState;
+  },
+
+  createSponsor(
+    idOrOverrides: Id | Partial<Sponsor>,
+    overridesOpt: Partial<Sponsor> = {}
+  ): Sponsor {
+    let id: Id;
+    let overrides: Partial<Sponsor>;
+    if (typeof idOrOverrides === "string") {
+      id = idOrOverrides;
+      overrides = overridesOpt;
+    } else {
+      overrides = idOrOverrides || {};
+      id = overrides.sponsorId || "default_sponsor";
+    }
+    return {
+      sponsorId: id,
+      displayName: `Sponsor ${id}`,
+      category: "local_business",
+      tier: "T2",
+      originRegionId: "kanto",
+      industryTag: "food",
+      toneTag: "traditional",
+      prestigeAffinity: 50,
+      loyalty: 50,
+      scandalTolerance: 50,
+      riskAppetite: 50,
+      visibilityPreference: 1,
+      active: true,
+      satisfaction: 60,
+      createdAtTick: 0,
+      lastSeenTick: 0,
+      relationships: [],
+      ...overrides,
+    } as Sponsor;
   },
 
   createRikishi(

@@ -206,3 +206,11 @@ export const PATRONAGE_JITTER_SPAN = 0.3;
  *  weaker re-recruitment pick — without destroying the entity: churn is
  *  free-agency, not death, so the league pool is no longer a one-way valve. */
 export const CHURNED_SPONSOR_SATISFACTION_CAP = 25;
+
+/**
+ * Weeks a heya must wait before re-signing a sponsor that churned away from
+ * it. One full year (52 weekly ticks ≈ 6 basho): the sponsor left because
+ * the stable underdelivered, and re-courting takes a real rebuilding period.
+ * Applies symmetrically to the player and NPC recruitment paths.
+ */
+export const SPONSOR_RESIGN_COOLDOWN_WEEKS = 52;

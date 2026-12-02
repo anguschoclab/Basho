@@ -13,7 +13,7 @@ import {
   targetKoenkaiBandFromPrestige,
 } from "@/engine/economy/sponsorshipQueries";
 import {
-  CHURNED_SPONSOR_SATISFACTION_CAP, KOENKAI_MEMBER_STRENGTH } from "@/constants/engine/economyExtended";
+  CHURNED_SPONSOR_SATISFACTION_CAP, KOENKAI_MEMBER_STRENGTH, SPONSOR_RESIGN_COOLDOWN_WEEKS } from "@/constants/engine/economyExtended";
 import { SPONSOR_RECRUITMENT_COSTS } from "@/constants/engine/economic";
 import { STAR_POWER_SATISFACTION_WEIGHT } from "@/constants/engine/sponsors";
 
@@ -47,6 +47,16 @@ export function recruitSponsor(
   // Check if heya already has this sponsor
   const existingRel = koenkai.members.find((m) => m.sponsorId === sponsorId);
   if (existingRel) return builder.build();
+
+  // Re-sign cooldown: a sponsor that churned away from this heya cannot be
+  // re-courted until SPONSOR_RESIGN_COOLDOWN_WEEKS have passed. Same rule the
+  // NPC path enforces via filterEligibleSponsors.
+  if (
+    sponsor.departedHeyaId === heyaId &&
+    (world.week ?? 0) - (sponsor.departedAtTick ?? 0) < SPONSOR_RESIGN_COOLDOWN_WEEKS
+  ) {
+    return builder.build();
+  }
 
   const cost = SPONSOR_RECRUITMENT_COSTS[sponsor.tier] || 0;
 
@@ -192,6 +202,11 @@ export function processSponsorChurn(world: WorldState, _rng?: SeededRNG): StateI
           relationships: (sponsor?.relationships ?? []).filter(
             (r) => !(r.targetType === "heya" && r.targetId === heya.id)
           ),
+          // Remember the departure so neither recruitment path can re-sign
+          // this sponsor to the same heya inside the cooldown window —
+          // free-agency introduced the churn/re-sign loop this guards.
+          departedHeyaId: heya.id,
+          departedAtTick: world.week ?? 0,
         });
       }
 

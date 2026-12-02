@@ -18,6 +18,7 @@ import {
   NPC_FACILITY_BURN_MULTIPLIER,
   SPONSOR_RECRUITMENT_COSTS,
 } from "@/constants/engine/economic";
+import { SPONSOR_RESIGN_COOLDOWN_WEEKS } from "@/constants/engine/economyExtended";
 
 // @keep-export calculateRunwayMonths — live via same-file/dispatch call or public API contract
 /**
@@ -70,6 +71,15 @@ export function filterEligibleSponsors(
   for (const s of pool.sponsors.values()) {
     if (!s.active) continue;
     if (s.relationships?.some((r) => r.targetId === heyaId)) continue;
+    // Re-sign cooldown: a sponsor that churned away from this heya is not
+    // eligible to return until the cooldown lapses (parity with the player
+    // path's gate in recruitSponsor).
+    if (
+      s.departedHeyaId === heyaId &&
+      (world.week ?? 0) - (s.departedAtTick ?? 0) < SPONSOR_RESIGN_COOLDOWN_WEEKS
+    ) {
+      continue;
+    }
     if (excludeTiers.includes(s.tier)) continue;
     if (includeTiers.length > 0 && !includeTiers.includes(s.tier)) continue;
     eligibleSponsors.push(s);
