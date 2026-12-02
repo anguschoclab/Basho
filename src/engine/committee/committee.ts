@@ -140,18 +140,19 @@ export function conveneCommittee(
     if (rationale.length === 0) rationale.push("adopted mechanical baseline");
 
     const score = c.baseScore + bounded;
-    // Votes record support FOR the decided direction, not for the subject
-    // abstractly: dissent scales with how hard the room was nudged
-    // (|bounded|/cap), and the sign decides which camp the dissenters sit
-    // in. Previously votesAgainst keyed off |bounded| alone — a strongly
-    // supported promotion displayed "0–23" (E8).
+    // Votes record support FOR the decided direction. Informal deviation
+    // from the mechanical baseline creates minority opposition, but a valid
+    // committee decision must still carry: cap dissent below a majority.
+    // This avoids the cap inversion where maximal support displayed "0–23"
+    // (or "0–5" for sansho) because every member was counted as a dissenter.
+    const maxDissent = Math.floor((spec.size - 1) / 2);
     const dissent = clamp(
-      Math.round((Math.abs(bounded) / (spec.discretionCap || 1)) * spec.size),
+      Math.round((Math.abs(bounded) / (spec.discretionCap || 1)) * maxDissent),
       0,
-      spec.size
+      maxDissent
     );
-    const votesFor = bounded >= 0 ? spec.size - dissent : dissent;
-    const votesAgainst = spec.size - votesFor;
+    const votesFor = spec.size - dissent;
+    const votesAgainst = dissent;
 
     out.set(c.subjectId, {
       subjectId: c.subjectId,

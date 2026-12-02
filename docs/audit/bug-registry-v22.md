@@ -13,15 +13,16 @@
 > breakage · **P1** incorrect simulation semantics · **P2** UI lies/dead
 > controls · **P3** debt/latent.
 >
-> **14 of 49 FIXED** — dispositioned in §4 with pins and commit ids
+> **20 of 49 FIXED** — dispositioned in §4 with pins and commit ids
 > (8 P0/P1 on 2026-12-01 + 6 P2/P3 UI-honesty/serialization items on
-> 2026-12-02). 35 items open.
+> 2026-12-02 + 6 bout/governance/legacy items in the current batch). 29 items open.
 
 ## §1 Open — prioritized fix queue
 
 49 findings total (47 V22 + 2 v20 carryovers), re-prioritized across
-batches. **14 FIXED — dispositioned in §4 (8 P0/P1 on 2026-12-01, plus
-V22-14/15/16/03/46/47 on 2026-12-02); 35 open below.** Order = severity,
+batches. **20 FIXED — dispositioned in §4 (8 P0/P1 on 2026-12-01, plus
+V22-14/15/16/03/46/47 on 2026-12-02, plus V22-25/26/27/36/37/38 in the
+current batch); 29 open below.** Order = severity,
 then trigger frequency × blast radius. Severities normalized to the v16 convention — re-assessments:
 **V22-43 P1→P0** (universal deterministic sim corruption; every headless
 run incl. all diagnostics ran 14-day bashos), V22-14/15/16 P1→P2 (UI lies
@@ -30,14 +31,8 @@ V22-46/47 →P3 (narrow/latent). Detail rows in §2a–§2e.
 
 | # | ID | Sev | Item (see §2a–§2f for mechanism + fix) |
 | --- | --- | --- | --- |
-| 1 | V22-25 | P2 | Counter-tactic scales *signed* torque advantage — amplifies opponent when counterer is behind |
-| 2 | V22-37 | P2 | Committee vote tally inverts at discretion cap — every sansho decision records "0–5" |
-| 3 | V22-27 | P2 | `upset` compares `rankNumber` only — phantom/missed upsets on cross-division & cross-tier bouts (~3.9 crossovers/basho) |
 | 4 | V22-35 | P2 | `runElections` reads frozen pre-succession world — dead tenure writes, board seat dangles 2 years |
-| 5 | V22-36 | P2 | Retired sanyo elders keep a permanent caucus vote — electorate inflates monotonically |
-| 6 | V22-26 | P2 | Day-7 kachi-koshi branch dead (decisive day is 13) — mislabels 3-0 leaders, real 3-3 decider gets nothing |
 | 7 | V22-45 | P2 | `advanceDaysFast` skips daily micro-phases on every basho day — "advance 7" diverges from 7×"advance 1" mid-basho |
-| 8 | V22-38 | P2 | `hasQualifiedHeir` lacks chaired-legend exclusion — stable folds when a real borrowed heir existed |
 | 9 | V22-04 | P2 | `projectBashoResults` kinboshi always empty at recap (reads cleared `currentBasho`) |
 | 10 | V22-17 | P2 | Backcast sparkline fabricates 7/9 history points, clamps negatives to 0 |
 | 11 | V22-18 | P2 | Invented day-phase chrome (Morning/Afternoon/EoD cycling across days) |
@@ -124,9 +119,6 @@ bound and ≤10% opacity; `IncomeExpensesCards` binds real
 
 | ID | Sev | Location | Bug | Fix direction |
 | --- | --- | --- | --- | --- |
-| V22-25 | P2 | `bout/physics/tickBeltBattle.ts:109-123` | **Counter-tactic scales the signed torque advantage** — `torqueAdvantage *= 1±R` on the differential amplifies the *opponent* when the counterer is behind (east, adv<0 → more negative) or erodes his own lead (west, adv<0 → \|adv\| shrinks). Push-battle's `COUNTER_FORCE_REDUCTION` reduces the opponent's force term correctly; the belt version was mirrored onto the signed differential. Belt-counter rikishi get no defensive value — sometimes negative. | reduce the non-countering side's torque term before differencing (mirror push impl) |
-| V22-26 | P2 | `matchmaking/LowerDivisionSwiss.ts:139-159, 255-267` | **Day-7 kachi-koshi logic dead/misfiring — decisive day is 13** — lower divisions fight odd days 1-13; on day 7 a `3-3` record can't exist (only 3 bouts played) so the intended decider branch is dead; `bucketMap.get(3)` actually grabs the 3-0 leaders and mis-pairs/mislabels them `kachi_koshi_priority`. The real 3-3 decider on day 13 gets nothing. | `day === EIGHTH_BOUT_DAY` (13) or parameterize by division record target |
-| V22-27 | P2 | `bout/physics/resultBuilders.ts:83-85` + `bout/resolution/monoiiVerdict.ts:87` | **`upset` compares `rankNumber` only** — wrong on cross-division callups (makuuchi M16 beating juryo J3 → `16>3` → phantom upset) and cross-tier same-number (M1 beating Y1 → `1>1` → never flagged). `compareRanks`/`toRankPosition` exist nearby (PlayoffResolver). `upset` feeds career metrics, narrative routing, marquee gates. | full rank-position comparison (division-aware on cross-division bouts) |
 | V22-28 | P3 | `bout/resolution/officiating.ts:94-104` | hansoku flips hardcode `upset: true` — a confirmed-foul victim who is higher-ranked still stamps a false upset into every consumer. | recompute from ranks like `flipResultWinner` (via V22-27's comparator) |
 | V22-29 | P3 | `lifecycle/PlayoffResolver.ts:61-67` | Bracket advances the *missing* rikishi: `next.push(aId)` when `ra` is absent — the missing man can be crowned winner at `round[0]`. Tomoe branch fixed this exact class (E18 comment) — bracket path left unpatched. Bounded (needs absent rikishi in standings). | `next.push(ra ? aId : bId)` |
 | V22-30 | P3 | `bout/resolution/stakes.ts:118` | Kensho gated on `east.division === "makuuchi"` — cross-division bout loses envelopes when the juryo callup sits east and the makuuchi host west (sides assigned by id-order). Same card, different payout, decided by side. | gate on makuuchi-card semantics: `east.division === "makuuchi" \|\| west.division === "makuuchi"` or a card-level flag |
@@ -137,9 +129,6 @@ bound and ≤10% opacity; `IncomeExpensesCards` binds real
 | ID | Sev | Location | Bug | Fix direction |
 | --- | --- | --- | --- | --- |
 | V22-35 | P2 | `tick/phases/phase06_yearly_boundary.ts:77,94` + `governance/elections.ts:148-151,227-255` | **`runElections` reads frozen world after succession merges** — phase06 queues succession writes at :77 then elections at :94 on the pre-merge world: `bumpTenure` credits the removed predecessor (dead write), `directors[].oyakataId` records the retired oyakata → `jsaBoard` dangles for 2 years, `chairmanScore` credits the outgoing master. | run elections on the resolved base (`successionBase` pattern) or reorder before the succession check |
-| V22-36 | P2 | `governance/elections.ts:73-80` + `legacy/DynastyService.ts:120-127` | **Retired sanyo elders keep a permanent caucus vote** — `expireSanyoAdvisors` stamps `retirementYear` but the entity stays in `world.oyakata` forever (by design, advisory to 70); `computeClanElectorate` never filters retirement → every emeritus adds a permanent stockless vote on top of his successor's. Electorate inflates monotonically. | `if (!holders.has(o.id) && !o.retirementYear)` |
-| V22-37 | P2 | `committee/committee.ts:142-154` | **Vote tally inverts at the discretion cap (E8 residual)** — at `\|bounded\|=cap`, `dissent=size`: `bounded=+cap` → `votesFor=0` ("0–23", the exact E8 pathology) on a maximally-positive adjustment; `bounded=-cap` → unanimous support for a maximally-negative decision. Concrete hit: `SANSHO_COMMITTEE` (cap 1) records "0–5" on every sansho with merits>0. | `votesFor = spec.size - dissent` unconditionally (dissenters always in `votesAgainst`), or define semantics and key the tally to the subject's outcome |
-| V22-38 | P2 | `legacy/heirLoans.ts:100-102` + `legacy/DynastyService.ts:321-324,375-381` | **`hasQualifiedHeir` lacks the chaired-legend exclusion** — `findEligibleSuccessors` excludes retirees already seated as oyakata (`chairedRikishiIds` — the multi-heya re-pick fix) but its mirror check in `planHeirLoans` doesn't: a chaired Y/O legend counts as "qualified heir" → loan skipped → boundary refuses the chaired legend → stable falls to trustee/fold when a real borrowed heir existed. | same `chairedRikishiIds` exclusion in the `hasQualifiedHeir` loop |
 | V22-39 | P3 | `economy/GlobalCupService.ts:240-257` | `advanceTournament` shallow-copies the bracket array but mutates shared `GlobalCupMatch` objects in-place — writes leak into the input world (pure-phase contract violation; survives impact rollback). | map to new match objects `{...match, winnerRikishiId, result}` |
 | V22-40 | P3 | `economy/MochikyukinService.ts:104` | `if (currentMonth % 2 !== 0) return` pays Feb/Apr/Jun/Aug/Oct/Dec — `currentMonth` is 1-indexed so the comment's "0,2,4,6,8,10" schedule (Jan/Mar/…) is off-by-one. | align to intended months (1,3,5,7,9,11 or keep 2,4,… if the payout cadence is deliberate) |
 | V22-41 | P3 | `governance/myosekiMarket.ts` `buyMyoseki` | Self-buyback destroys money — buyer == listed `ownerHeyaId` skips the seller credit while the buyer debit applies. | credit the seller when buyer==owner (or early-return as a no-op) |
@@ -191,6 +180,12 @@ bound and ≤10% opacity; `IncomeExpensesCards` binds real
 | V22-34 | heir-loan ghost roster resurrection | `9345c968d` — queued `heyaUpdates.rikishiIds` reads in `planHeirLoans`; pin RED `[heir-1]` double-owned |
 | V22-01 | mid-tick save-load race | `0eaca18da` — `uiRevRef` + stale-drop gate in `onWorldUpdated` (drop when uiRev > lastSynced); pin RED reverted 2099→2001 save in `v22WorkerLoadSync.test.ts` |
 | V22-02 | sync commands dropped mid-tick | `c8b7b0f19` — `SYNC_WORLD` action (rev bump, no phase reset) + `syncWorld()` context; import → `loadWorldDirect`, drift toggle → `updateWorld`+`syncWorld`; reducer + retry pins |
+| V22-25 | belt counter scaled signed torque advantage | current batch — counter now reduces the non-countering side's torque term before differencing; pin compares counter/no-counter magnitude in `v22OpenRegressions.test.ts` |
+| V22-26 | day-7 lower-division kachi-koshi dead/mislabeled | current batch — priority/drama moved to `EIGHTH_BOUT_DAY` (day 13); day-13 positive + day-7 negative pins |
+| V22-27 | upset compared `rankNumber` only | current batch — shared `isUpsetWinner` uses full rank hierarchy in result building and mono-ii flips; cross-division/cross-tier pins |
+| V22-36 | retired sanyo elders kept caucus votes | current batch — retired elders excluded from stockless-elder electorate; active stockless elder control pin |
+| V22-37 | committee vote tally inverted at cap | current batch — dissent is minority-capped and always recorded in `votesAgainst`; sansho cap pins + characterization snapshots re-based intentionally |
+| V22-38 | chaired legends counted as available heirs | current batch — `planHeirLoans` mirrors the chaired-legend exclusion; heir-loan pin |
 | V22-14 | fabricated attendance chrome | `5fb59f595` — stat removed from `PastBashosTab`; render pin `PastBashosTab.test.tsx` RED "Attendance"/"Full House" present → GREEN absent |
 | V22-15 | fake founding year from id slice | `5fb59f595` — conditional `foundedYear` render (hidden when absent) + genesis backfill: pure function of name/stature band, zero rng draws, seed-independent (`foundingYearForGenesisStable`); pins in `HeyaPreview.test.tsx` + `rosterTargets.test.ts` |
 | V22-16 | absolute week mislabeled as countdown | `5fb59f595` — `weeksRemaining = expiresAtWeek - world.week` on the DTO, card renders true countdown ("Expires this week" at 0); expired dead letters filtered in `projectExhibitions`; sibling panel aligned |

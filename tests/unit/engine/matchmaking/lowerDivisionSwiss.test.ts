@@ -112,11 +112,11 @@ describe("buildLowerDivisionSwiss — phase dispatch", () => {
 // ---------------------------------------------------------------------------
 
 describe("buildLowerDivisionSwiss — drama labels", () => {
-  it("labels a day-7 3-3 bout as kachi_koshi_priority + drama_make_or_break", () => {
+  it("labels a day-13 3-3 bout as kachi_koshi_priority + drama_make_or_break", () => {
     const r1 = mk("mk-1", { rankNumber: 1 });
     const r2 = mk("mk-2", { rankNumber: 2 });
 
-    const basho = MockFactory.createBasho({ day: 7 });
+    const basho = MockFactory.createBasho({ day: 13 });
     setStandings(basho, {
       "mk-1": { wins: 3, losses: 3 },
       "mk-2": { wins: 3, losses: 3 },

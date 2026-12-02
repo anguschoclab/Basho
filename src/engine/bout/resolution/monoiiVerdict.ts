@@ -27,6 +27,7 @@ import { resolveBoutPhysics } from "@/engine/bout/boutPhysics";
 import { applyOfficiating } from "@/engine/bout/resolution/officiating";
 import { rollMissedCallReview } from "@/engine/bout/resolution/missedCall";
 import { resolveMonoii } from "@/engine/types/gyoji";
+import { isUpsetWinner } from "@/engine/banzuke/banzukeHelpers";
 import {
   AZUKARI_REMATCH_CHANCE,
   DRAW_OUTCOME_METADATA,
@@ -75,8 +76,6 @@ export function flipResultWinner(result: BoutResult, east: Rikishi, west: Rikish
   const winnerSide: Side = result.winner === "east" ? "west" : "east";
   const winner = winnerSide === "east" ? east : west;
   const loser = winnerSide === "east" ? west : east;
-  const winnerRankNum = winner.rankNumber ?? 99;
-  const loserRankNum = loser.rankNumber ?? 99;
   return {
     ...result,
     winner: winnerSide,
@@ -84,7 +83,7 @@ export function flipResultWinner(result: BoutResult, east: Rikishi, west: Rikish
     loserRikishiId: loser.id,
     apparentWinner: result.apparentWinner ?? result.winner,
     apparentLoser: result.apparentLoser ?? (result.winner === "east" ? "west" : "east"),
-    upset: winnerRankNum > loserRankNum,
+    upset: isUpsetWinner(winner, loser),
   };
 }
 

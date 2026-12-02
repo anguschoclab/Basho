@@ -833,14 +833,14 @@ exports[`publishBanzukeUpdate — golden master > ozeki with consecutive yusho �
       "data": {
         "status": "committee_deliberation",
         "title": "Banzuke Committee",
-        "summary": "Banzuke committee (11–12): merit evidence +1.",
-        "description": "Banzuke committee (11–12): merit evidence +1.",
+        "summary": "Banzuke committee (17–6): merit evidence +1.",
+        "description": "Banzuke committee (17–6): merit evidence +1.",
         "rikishiId": "r_ozeki",
         "from": "makuuchi:大関E",
         "to": "makuuchi:横綱E",
         "adjustment": 1,
-        "votesFor": 11,
-        "votesAgainst": 12
+        "votesFor": 17,
+        "votesAgainst": 6
       },
       "heyaId": "heya-r_ozeki",
       "rikishiId": "r_ozeki",
@@ -2123,14 +2123,14 @@ exports[`publishBanzukeUpdate — golden master > standard post_basho world — 
       "data": {
         "status": "committee_deliberation",
         "title": "Banzuke Committee",
-        "summary": "Banzuke committee (11–12): merit evidence +1.",
-        "description": "Banzuke committee (11–12): merit evidence +1.",
+        "summary": "Banzuke committee (17–6): merit evidence +1.",
+        "description": "Banzuke committee (17–6): merit evidence +1.",
         "rikishiId": "r_m5",
         "from": "makuuchi:前頭5E",
         "to": "makuuchi:大関W",
         "adjustment": 1,
-        "votesFor": 11,
-        "votesAgainst": 12
+        "votesFor": 17,
+        "votesAgainst": 6
       },
       "heyaId": "heya-r_m5",
       "rikishiId": "r_m5",
@@ -3369,14 +3369,14 @@ exports[`publishBanzukeUpdate — golden master > yokozuna with make-koshi → c
       "data": {
         "status": "committee_deliberation",
         "title": "Banzuke Committee",
-        "summary": "Banzuke committee (11–12): merit evidence +1.",
-        "description": "Banzuke committee (11–12): merit evidence +1.",
+        "summary": "Banzuke committee (17–6): merit evidence +1.",
+        "description": "Banzuke committee (17–6): merit evidence +1.",
         "rikishiId": "r_m5",
         "from": "makuuchi:前頭5E",
         "to": "makuuchi:大関W",
         "adjustment": 1,
-        "votesFor": 11,
-        "votesAgainst": 12
+        "votesFor": 17,
+        "votesAgainst": 6
       },
       "heyaId": "heya-r_m5",
       "rikishiId": "r_m5",

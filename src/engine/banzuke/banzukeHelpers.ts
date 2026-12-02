@@ -4,8 +4,10 @@ import {
   type RankPosition,
   type BanzukeEntry,
   type BashoPerformance,
+  toRankPosition,
 } from "@/engine/types/banzuke";
 import type { WorldState } from "@/engine/types/world";
+import type { Rikishi } from "@/engine/types/rikishi";
 import { getRikishi } from "@/engine/core/queries";
 
 /**
@@ -16,6 +18,29 @@ export interface BanzukeCandidate {
   oldKey: number;
   desiredKey: number;
   eligibleBestTier: number;
+}
+
+/** Convert a rikishi's stored rank fields to a comparable banzuke position. */
+export function rankPositionForRikishi(
+  rikishi: Pick<Rikishi, "rank" | "rankNumber" | "side">
+): RankPosition {
+  return toRankPosition({
+    rank: rikishi.rank,
+    side: rikishi.side,
+    rankNumber: rikishi.rankNumber ?? 99,
+  });
+}
+
+/**
+ * True when the winner was ranked below the loser. Uses the full rank
+ * hierarchy (tier + number + side), so cross-division callups and same-number
+ * cross-tier bouts are classified correctly.
+ */
+export function isUpsetWinner(
+  winner: Pick<Rikishi, "rank" | "rankNumber" | "side">,
+  loser: Pick<Rikishi, "rank" | "rankNumber" | "side">
+): boolean {
+  return compareRanks(rankPositionForRikishi(winner), rankPositionForRikishi(loser)) > 0;
 }
 
 /** Compare ranks by tier, number, and side. */

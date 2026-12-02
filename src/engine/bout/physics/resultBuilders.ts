@@ -17,6 +17,7 @@ import { DRAW_OUTCOME_METADATA } from "@/constants/engine/bout";
 import type { EngineStateV2, BeltBattleState } from "@/engine/types/combat-spatial";
 import type { BoutContext } from "@/engine/bout/boutUtils";
 import { getKimarite } from "@/engine/bout/kimarite/kimariteRegistry";
+import { isUpsetWinner } from "@/engine/banzuke/banzukeHelpers";
 
 interface DrawBuildOpts {
   isDraw?: boolean;
@@ -80,9 +81,7 @@ export function buildBoutResultV2(
   const drawType = isDraw ? drawOpts?.drawType : undefined;
   const winnerRikishi = winner === "east" ? east : west;
   const loserRikishi = winner === "east" ? west : east;
-  const winnerRankNum = winnerRikishi.rankNumber ?? 99;
-  const loserRankNum = loserRikishi.rankNumber ?? 99;
-  const upset = !isDraw && winnerRankNum > loserRankNum;
+  const upset = !isDraw && isUpsetWinner(winnerRikishi, loserRikishi);
 
   const monoii =
     !isDraw &&

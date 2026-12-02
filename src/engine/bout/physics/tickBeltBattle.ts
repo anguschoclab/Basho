@@ -99,28 +99,35 @@ function computeTorqueAdvantage(
     ((west.combatProfile?.archetypeBehavior?.beltTorqueBonus ?? 0) +
       (west.combatProfile?.bodyTypeBehavior?.beltTorqueBonus ?? 0)) /
     100;
-  // Apply torque bonus as additive bonus rather than multiplier to preserve simulation balance
-  let torqueAdvantage =
-    (belt.torqueEast - belt.torqueWest) *
-    (1 + (eastTorqueBonus - westTorqueBonus) * TORQUE_BONUS_FACTOR);
-
+  // Countering reduces the NON-countering side's torque term before the
+  // differential is taken (mirroring push battles). Scaling the signed
+  // differential instead amplifies the opponent whenever the counterer is
+  // behind: east-behind × (1+R) becomes more negative, west-ahead × (1−R)
+  // erodes west's own lead.
+  let effectiveTorqueEast = belt.torqueEast;
+  let effectiveTorqueWest = belt.torqueWest;
   let counterActivated = false;
   let counterSide: Side | null = null;
   if (
     west.combatProfile?.counterFamily === "belt" &&
     east.combatProfile?.counterFamily !== "belt"
   ) {
-    torqueAdvantage *= 1 - COUNTER_TORQUE_REDUCTION;
+    effectiveTorqueEast *= 1 - COUNTER_TORQUE_REDUCTION;
     counterActivated = true;
     counterSide = "west";
   } else if (
     east.combatProfile?.counterFamily === "belt" &&
     west.combatProfile?.counterFamily !== "belt"
   ) {
-    torqueAdvantage *= 1 + COUNTER_TORQUE_REDUCTION;
+    effectiveTorqueWest *= 1 - COUNTER_TORQUE_REDUCTION;
     counterActivated = true;
     counterSide = "east";
   }
+
+  // Apply torque bonus as additive bonus rather than multiplier to preserve simulation balance
+  let torqueAdvantage =
+    (effectiveTorqueEast - effectiveTorqueWest) *
+    (1 + (eastTorqueBonus - westTorqueBonus) * TORQUE_BONUS_FACTOR);
   if (counterActivated && counterSide && st.tick % NARRATIVE_TICK_CADENCE === 0) {
     boutLog.push({
       phase: "counter_tactic",

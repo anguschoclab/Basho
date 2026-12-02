@@ -4,13 +4,13 @@
  * Swiss-style matchmaking for 7-bout divisions (Makushita, Sandanme, Jonidan, Jonokuchi)
  *
  * Phase 1 (Days 1-2): Rank-Based Matching
- * Phase 2 (Days 3-7): Record-Based Swiss Matching
+ * Phase 2 (Days 3-13): Record-Based Swiss Matching
  *
  * Key differences from Makuuchi Swiss:
  * - No San'yaku gauntlet (no yokozuna/ozeki in lower divisions)
  * - Simpler rank-based phase (days 1-2 instead of days 1-7)
  * - Record matching starts earlier (day 3 vs day 8)
- * - 3-3 is critical kachi-koshi bout (equivalent to 7-7 in Makuuchi)
+ * - 3-3 on day 13 is critical kachi-koshi bout (equivalent to 7-7 in Makuuchi)
  * - 7 total bouts instead of 15
  */
 
@@ -18,6 +18,7 @@ import type { BashoState } from "@/engine/types/basho";
 import type { Division } from "@/engine/types/banzuke";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { RivalriesState } from "@/constants/engine/rivalry";
+import { EIGHTH_BOUT_DAY } from "@/constants/engine/matchmaking";
 import {
   scorePairing,
   type MatchPairing,
@@ -107,10 +108,10 @@ function phase1(
 // ── Phase 2 — Days 3–7: Swiss win-bucket pairing ─────────────────────────────
 
 /**
- * Phase 2 — Days 3–7: Swiss win-bucket pairing.
+ * Phase 2 — Days 3–13: Swiss win-bucket pairing.
  *
  * Group rikishi by win count and pair within buckets.
- * Prioritize 3-3 kachi-koshi bouts on Day 7.
+ * Prioritize 3-3 kachi-koshi bouts on Day 13 (the eighth/deciding bout).
  */
 function phase2(
   basho: BashoState,
@@ -135,8 +136,9 @@ function phase2(
 
   const bucketKeys = [...bucketMap.keys()].sort((a, b) => b - a);
 
-  // Day 7: Prioritize 3-3 kachi-koshi bouts
-  if (day === 7) {
+  // Day 13: Prioritize 3-3 kachi-koshi bouts — lower divisions fight
+  // odd-numbered basho days, so the eighth bout lands on day 13, not day 7.
+  if (day === EIGHTH_BOUT_DAY) {
     const threeThreeBucket = bucketMap.get(3);
     if (threeThreeBucket) {
       const threeThreePool: Rikishi[] = [];
@@ -238,7 +240,7 @@ function phase2(
 /**
  * Scores drama for 7-bout lower divisions.
  * Adapts the makuuchi drama labels for the shorter format:
- * - 3-3 on Day 7 = kachi-koshi showdown (equivalent to 7-7 Day 15)
+ * - 3-3 on Day 13 = kachi-koshi showdown (equivalent to 7-7 Day 15)
  * - Winless on Day 4+ (equivalent to Day 5+ in makuuchi)
  * - Rookie vs veteran and archetype clash apply regardless of division
  */
@@ -251,9 +253,9 @@ function scoreLowerDivisionDrama(
   const aRecord = standings.get(a.id) ?? { wins: 0, losses: 0 };
   const bRecord = standings.get(b.id) ?? { wins: 0, losses: 0 };
 
-  // Day 7: 3-3 kachi-koshi showdown (highest drama in lower divisions)
+  // Day 13: 3-3 kachi-koshi showdown (highest drama in lower divisions)
   if (
-    day === 7 &&
+    day === EIGHTH_BOUT_DAY &&
     aRecord.wins === 3 &&
     aRecord.losses === 3 &&
     bRecord.wins === 3 &&
@@ -262,7 +264,7 @@ function scoreLowerDivisionDrama(
     return {
       label: "make_or_break",
       score: 100,
-      reason: "kachi_koshi_showdown_day7_lower",
+      reason: "kachi_koshi_showdown_day13_lower",
     };
   }
 
@@ -370,7 +372,7 @@ function applyLowerDivisionDramaLabels(
  * Implements a two-phase Swiss system:
  *   - Days 1-2: Rank-based matching
  *   - Days 3-7: Record-based Swiss matching
- *   - Day 7: Prioritize 3-3 kachi-koshi bouts
+ *   - Day 13: Prioritize 3-3 kachi-koshi bouts
  *
  * @param basho - Current basho state
  * @param rikishi - Pool of rikishi to schedule

@@ -97,7 +97,12 @@ function hasQualifiedHeir(world: WorldState, heya: Heya, exclude?: Set<string>):
     }
   }
   if (hasMakushitaFallback) return true;
-  for (const [, r] of world.historicalRikishi ?? new Map()) {
+  const chairedRikishiIds = new Set<string>();
+  for (const o of world.oyakata?.values() ?? []) {
+    if (o.formerRikishiId) chairedRikishiIds.add(o.formerRikishiId);
+  }
+  for (const [id, r] of world.historicalRikishi ?? new Map()) {
+    if (chairedRikishiIds.has(id)) continue;
     if (!isSummary(r) && isYokozunaOrOzekiRank(computeHighestRank(r))) return true;
   }
   return false;

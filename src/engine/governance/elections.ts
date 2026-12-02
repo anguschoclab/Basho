@@ -76,7 +76,9 @@ export function computeClanElectorate(world: WorldState): Map<ClanKey, number> {
     bump(stock.ichimon ?? holderClan(world, stock.holderId));
   }
   for (const o of world.oyakata?.values() ?? []) {
-    if (!holders.has(o.id)) bump(holderClan(world, o.id));
+    // Retired elders remain in the registry as sanyo/advisory history, but a
+    // caucus vote belongs only to active elders or current stock holders.
+    if (!holders.has(o.id) && !o.retirementYear) bump(holderClan(world, o.id));
   }
   return votes;
 }
