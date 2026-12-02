@@ -53,18 +53,11 @@ export function loadGame(slotNameOrKey: string): WorldState | null {
     const parsed = parseSave(raw);
     if (!SaveSlotService.isValidSave(parsed)) return null;
 
-    const originalSave = parsed as SaveGame;
-    const { save: migratedSave } = MigrationService.migrateSave(originalSave);
-
-    // Persist the migrated save back to storage so future loads skip migration
-    if (migratedSave.version !== originalSave.version) {
-      try {
-        storage.setItem(key, stringifySave(migratedSave));
-      } catch (e) {
-        error("Failed to persist migrated save back to storage", "SaveLoad", e);
-      }
-    }
-
+    // v19 zero-backcompat: migrateSave either returns the save unchanged
+    // (current version) or throws (every other version) — there is no
+    // migration outcome to persist back, and the old persist-back block
+    // was unreachable residue of the removed migration maze.
+    const { save: migratedSave } = MigrationService.migrateSave(parsed as SaveGame);
     return SerializationService.deserializeWorld(migratedSave.world);
   } catch (e) {
     error("Failed to load game", "SaveLoad", e);
