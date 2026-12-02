@@ -159,7 +159,7 @@ export function applyTenureDeltas(
 
 /** Has this rikishi ever held `rank` (current or any career snapshot)? */
 function everReachedRank(r: Rikishi, rank: Rank): boolean {
-  if (r.rank === rank) return true;
+  if (r.rank === rank || r.careerPeakRank === rank) return true;
   return (r.careerHistory ?? []).some((s) => s.rank === rank);
 }
 

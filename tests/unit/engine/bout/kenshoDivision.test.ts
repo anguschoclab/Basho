@@ -102,6 +102,27 @@ describe("kensho division eligibility — makuuchi only (modern JSA)", () => {
     });
   }
 
+  it("assigns banners/envelopes when the makuuchi entrant is west in a cross-division bout", () => {
+    const east = MockFactory.createRikishi("e", { division: "juryo", rank: "juryo" });
+    const west = MockFactory.createRikishi("w", {
+      division: "makuuchi",
+      rank: "maegashira",
+    });
+    const basho = MockFactory.createBasho();
+    const world = worldWithSponsor(
+      new Map([
+        ["e", east],
+        ["w", west],
+      ]),
+      basho
+    );
+
+    const result = runStakes(east, west, world, basho);
+
+    expect((result.kenshoBanners ?? []).length).toBeGreaterThan(0);
+    expect(result.kenshoEnvelopes ?? 0).toBeGreaterThan(0);
+  });
+
   it("still assigns banners/envelopes on a makuuchi bout", () => {
     const east = MockFactory.createRikishi("e", {
       division: "makuuchi",

@@ -115,7 +115,7 @@ export function applyStakesAndKensho(
 
     // Kensho banners/envelopes are a makuuchi-only tradition — lower-division
     // bouts and non-decision draws never award envelopes.
-    if (east.division === "makuuchi" && !result.isDraw) {
+    if ((east.division === "makuuchi" || west.division === "makuuchi") && !result.isDraw) {
       applyKensho(world, result, winner, importance);
     }
   }

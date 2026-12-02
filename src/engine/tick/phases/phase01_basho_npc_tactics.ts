@@ -77,10 +77,18 @@ export function computeBashoPosture(world: WorldState, heyaId: Id, entrantIds: I
     return "aggressive";
   }
   if (basho && basho.day >= 13) {
-    let maxWins = 0;
-    for (const rec of basho.standings.values()) maxWins = Math.max(maxWins, rec.wins);
+    const leaderWinsByDivision = new Map<string, number>();
+    for (const [rikishiId, rec] of basho.standings) {
+      const division = getRikishi(world, rikishiId)?.division;
+      if (!division) continue;
+      leaderWinsByDivision.set(
+        division,
+        Math.max(leaderWinsByDivision.get(division) ?? 0, rec.wins)
+      );
+    }
     const contender = entrants.some((r) => {
       const rec = basho.standings.get(r.id);
+      const maxWins = leaderWinsByDivision.get(r.division) ?? 0;
       return rec && maxWins > 0 && rec.wins >= maxWins - 1;
     });
     if (contender) return "aggressive";

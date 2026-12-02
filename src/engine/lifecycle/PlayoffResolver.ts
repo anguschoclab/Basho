@@ -62,7 +62,8 @@ export function resolvePlayoffs(
       const ra = getRikishi(world, aId);
       const rb = getRikishi(world, bId);
       if (!ra || !rb) {
-        next.push(aId);
+        const presentId = ra ? aId : rb ? bId : null;
+        if (presentId) next.push(presentId);
         continue;
       }
       // The higher-ranked rikishi takes the east side — the same convention

@@ -20,9 +20,9 @@
 ## §1 Open — prioritized fix queue
 
 49 findings total (47 V22 + 2 v20 carryovers), re-prioritized across
-batches. **39 FIXED — dispositioned in §4 (8 P0/P1 on 2026-12-01, plus
+batches. **42 FIXED — dispositioned in §4 (8 P0/P1 on 2026-12-01, plus
 V22-14/15/16/03/46/47 on 2026-12-02, plus
-V22-25/26/27/35/36/37/38/45/04, V22-05–13, and V22-17–23 in the current waves); 10
+V22-25/26/27/35/36/37/38/45/04, V22-05–13, V22-17–23 and V22-29/30/31/42 in the current waves); 7
 open below.** Order = severity,
 then trigger frequency × blast radius. Severities normalized to the v16 convention — re-assessments:
 **V22-43 P1→P0** (universal deterministic sim corruption; every headless
@@ -32,14 +32,10 @@ V22-46/47 →P3 (narrow/latent). Detail rows in §2a–§2e.
 
 | # | ID | Sev | Item (see §2a–§2f for mechanism + fix) |
 | --- | --- | --- | --- |
-| 20 | V22-30 | P3 | Kensho gated on east-side makuuchi — cross-division payout differs by side assignment |
 | 21 | V22-39 | P3 | `advanceTournament` mutates world-owned `GlobalCupMatch` objects in place |
-| 22 | V22-31 | P3 | Contender posture scans flat cross-division standings |
 | 23 | V22-28 | P3 | Hansoku flips hardcode `upset: true` even for higher-ranked victims |
-| 24 | V22-29 | P3 | Playoff bracket advances the *missing* rikishi |
 | 31 | V22-40 | P3 | Mochikyukin payout months off-by-one vs commented schedule |
 | 32 | V22-41 | P3 | Myoseki self-buyback destroys money (buyer == seller) |
-| 33 | V22-42 | P3 | Tenure `everReachedRank` double-counts on re-promotion (truncated `careerHistory`) |
 | 34 | V20-E20 | P3 | Autosim player-side morning-kyujo missing (carryover) |
 | 35 | V20-D1 | P3 | `KENSHO_SPLIT.jsaFee` defined-but-unconsumed (carryover) |
 
@@ -175,6 +171,10 @@ bound and ≤10% opacity; `IncomeExpensesCards` binds real
 | V22-21 | hardcoded Global Cup weeks claim | current batch — copy softened to the actual new-year-boundary schedule; render pin |
 | V22-22 | dossier fallbacks fabricated facts | current batch — unknown PA/origin/side/rank render honest `—` rather than average/East/Japan/unknown; scouting render pin |
 | V22-23 | numeric stat blocks used proportional display type | current batch — cited numeric blocks now use `font-mono tabular-nums`; typography source pin |
+| V22-29 | playoff bracket advanced missing rikishi | current batch — missing-pair path advances only the present rikishi and never crowns a ghost; playoff pin |
+| V22-30 | kensho gated on east-side makuuchi | current batch — either-side makuuchi eligibility; west-side cross-division pin |
+| V22-31 | contender posture scanned flat cross-division standings | current batch — leader wins are computed per division before contender comparison; cross-division suppression pin |
+| V22-42 | tenure re-promotion double count | current batch — `everReachedRank` honors durable `careerPeakRank`; returning-ozeki pin |
 | V22-14 | fabricated attendance chrome | `5fb59f595` — stat removed from `PastBashosTab`; render pin `PastBashosTab.test.tsx` RED "Attendance"/"Full House" present → GREEN absent |
 | V22-15 | fake founding year from id slice | `5fb59f595` — conditional `foundedYear` render (hidden when absent) + genesis backfill: pure function of name/stature band, zero rng draws, seed-independent (`foundingYearForGenesisStable`); pins in `HeyaPreview.test.tsx` + `rosterTargets.test.ts` |
 | V22-16 | absolute week mislabeled as countdown | `5fb59f595` — `weeksRemaining = expiresAtWeek - world.week` on the DTO, card renders true countdown ("Expires this week" at 0); expired dead letters filtered in `projectExhibitions`; sibling panel aligned |
