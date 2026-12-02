@@ -504,8 +504,12 @@ export function buyMyoseki(
   const heya = getHeya(world, buyerHeyaId);
   if (!heya || heya.funds < amount) return builder.build();
   // Self-purchase is a no-op — re-buying your own listing debited the heya and
-  // shredded the stock's sale terms for nothing.
-  if (stock.ownerId === buyerId) return builder.build();
+  // shredded the stock's sale terms for nothing. The same-heya form is also a
+  // no-op even when buyer and owner are different elders: the seller credit is
+  // same-heya suppressed while the buyer debit is not, so the transfer burns money.
+  const ownerHeyaId =
+    world.oyakata?.get(stock.ownerId)?.heyaId ?? world.rikishi?.get(stock.ownerId)?.heyaId;
+  if (stock.ownerId === buyerId || ownerHeyaId === buyerHeyaId) return builder.build();
 
   const newFunds = heya.funds - amount;
 
@@ -514,8 +518,6 @@ export function buyMyoseki(
   // Credit the listing owner's heya — the transaction previously recorded the
   // money as going to "JSA" even when a third party owned the stock, so sale
   // proceeds vanished.
-  const ownerHeyaId =
-    world.oyakata?.get(stock.ownerId)?.heyaId ?? world.rikishi?.get(stock.ownerId)?.heyaId;
   const ownerHeya = ownerHeyaId ? getHeya(world, ownerHeyaId) : undefined;
   if (ownerHeya && ownerHeya.id !== buyerHeyaId) {
     builder.updateHeya(ownerHeya.id, { funds: ownerHeya.funds + amount });

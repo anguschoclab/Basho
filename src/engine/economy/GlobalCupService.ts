@@ -237,7 +237,7 @@ function advanceTournament(world: WorldState): StateImpact {
   const state = world.globalCup;
   if (!state || !state.isActive) return builder.build();
 
-  const nextBracket = [...state.bracket];
+  const nextBracket = state.bracket.map((match) => ({ ...match }));
   const currentRound = state.phase;
 
   // 1. Resolve current matches if not already resolved

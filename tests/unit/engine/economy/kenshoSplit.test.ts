@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { readFileSync } from "node:fs";
 import { onBoutResolvedEconomics } from "@/engine/economy/economics";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { KENSHO_SPLIT, KENSHO_AMOUNT_PER_ENVELOPE } from "@/constants/engine/economic";
@@ -143,6 +144,13 @@ describe("Kensho split — real JSA model (post-May-2025)", () => {
     const resolved = resolveImpacts(world, [impact]);
     const updatedHeya = resolved.heyas.get("heya-1");
     expect(updatedHeya?.funds).toBe(initialFunds);
+  });
+
+  it("the envelope total is derived from the complete cash/retirement/JSA split", () => {
+    const source = readFileSync("src/constants/engine/economic.ts", "utf8");
+    expect(source).toMatch(
+      /KENSHO_AMOUNT_PER_ENVELOPE\s*=\s*KENSHO_SPLIT\.cash\s*\+\s*KENSHO_SPLIT\.retirement\s*\+\s*KENSHO_SPLIT\.jsaFee/
+    );
   });
 
   it("JSA fee is ¥10K per envelope (not credited to anyone)", () => {

@@ -313,6 +313,17 @@ describe("F1 myoseki purchase canonical contract", () => {
     expect(impact.entities?.heyaUpdates?.size ?? 0).toBe(0);
   });
 
+  it("buyMyoseki: same-heya self-buyback is a no-op even when buyer and owner are different elders", () => {
+    const { world, stockId } = myosekiWorld();
+    (world.oyakata.get("oya-seller") as { heyaId: string }).heyaId = "heya-buyer";
+    const impact = buyMyoseki(world, "oya-buyer", "heya-buyer", stockId);
+    expect(impact.entities?.heyaUpdates?.size ?? 0).toBe(0);
+    expect(impact.entities?.myosekiUpdates?.size ?? 0).toBe(0);
+    expect(impact.arrayAppends?.some((a) => a.field === "myosekiMarket.history") ?? false).toBe(
+      false
+    );
+  });
+
   it("buyMyoseki: JSA-owned stock pays no heya", () => {
     const { world, stockId } = myosekiWorld({ ownerId: "JSA" });
     const impact = buyMyoseki(world, "oya-buyer", "heya-buyer", stockId);

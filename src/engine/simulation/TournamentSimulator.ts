@@ -298,6 +298,10 @@ export function simulateEntireBasho(
     ...world,
     rikishi: new Map(world.rikishi),
     heyas: new Map(world.heyas),
+    // The simulator is the basho runtime even when the caller enters from
+    // pre_basho: morning-of-day kyujo detection and scheduling gates key off
+    // active_basho. AutoSimService explicitly restores post_basho afterwards.
+    cyclePhase: "active_basho",
     currentBasho: basho,
   };
 

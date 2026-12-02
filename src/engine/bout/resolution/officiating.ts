@@ -23,6 +23,7 @@ import { assembleShimpanPanel } from "@/engine/officials/GyojiService";
 import { checkYaocho } from "@/engine/bout/yaocho";
 import { reportScandal } from "@/engine/governance/services/ScandalService";
 import { FOUL_REVIEW_MIN_SHIMPAN, KINJITE_FOUL_EXCITEMENT_BONUS } from "@/constants/engine/bout";
+import { isUpsetWinner } from "@/engine/banzuke/banzukeHelpers";
 
 interface OfficiatingOutcome {
   result: BoutResult;
@@ -98,7 +99,7 @@ export function applyOfficiating(
           loserRikishiId: newLoser.id,
           kimarite: "hansoku",
           kimariteName: "Hansoku",
-          upset: true,
+          upset: isUpsetWinner(newWinner, newLoser),
           excitementScore: Math.min(
             100,
             (result.excitementScore ?? 50) + KINJITE_FOUL_EXCITEMENT_BONUS

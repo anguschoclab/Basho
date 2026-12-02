@@ -146,7 +146,7 @@ describe("payMochikyukinBonuses — rank floor", () => {
       } as any,
     });
     const world = makeMockWorld({ rikishi: new Map([["r1", r]]) });
-    const impact = payMochikyukinBonuses(world, 0);
+    const impact = payMochikyukinBonuses(world, 2);
     const resolved = resolveImpacts(world, [impact]);
     const updated = resolved.rikishi.get("r1");
     const expectedPayout = 150 * 4_000; // yokozuna floor 150 pts × ¥4,000
@@ -178,7 +178,7 @@ describe("payMochikyukinBonuses — rank floor", () => {
       } as any,
     });
     const world = makeMockWorld({ rikishi: new Map([["r1", r]]) });
-    const impact = payMochikyukinBonuses(world, 0);
+    const impact = payMochikyukinBonuses(world, 2);
     const resolved = resolveImpacts(world, [impact]);
     const updated = resolved.rikishi.get("r1");
     const expectedPayout = 100 * 4_000; // ozeki floor 100 pts × ¥4,000
@@ -209,7 +209,7 @@ describe("payMochikyukinBonuses — rank floor", () => {
       } as any,
     });
     const world = makeMockWorld({ rikishi: new Map([["r1", r]]) });
-    const impact = payMochikyukinBonuses(world, 0);
+    const impact = payMochikyukinBonuses(world, 2);
     const resolved = resolveImpacts(world, [impact]);
     const updated = resolved.rikishi.get("r1");
     expect(updated?.economics?.totalEarnings).toBe(400_000); // 100 pts × ¥4,000
@@ -240,7 +240,7 @@ describe("payMochikyukinBonuses — rank floor", () => {
       } as any,
     });
     const world = makeMockWorld({ rikishi: new Map([["r1", r]]) });
-    const impact = payMochikyukinBonuses(world, 0);
+    const impact = payMochikyukinBonuses(world, 2);
     const resolved = resolveImpacts(world, [impact]);
     const updated = resolved.rikishi.get("r1");
     expect(updated?.economics?.totalEarnings).toBe(160_000); // juryo floor 40 pts × ¥4,000
@@ -270,7 +270,7 @@ describe("payMochikyukinBonuses — rank floor", () => {
       } as any,
     });
     const world = makeMockWorld({ rikishi: new Map([["r1", r]]) });
-    const impact = payMochikyukinBonuses(world, 0);
+    const impact = payMochikyukinBonuses(world, 2);
     const resolved = resolveImpacts(world, [impact]);
     const updated = resolved.rikishi.get("r1");
     expect(updated?.economics?.cash).toBe(updated?.economics?.retirementFund);
@@ -301,7 +301,7 @@ describe("payMochikyukinBonuses — rank floor", () => {
       } as any,
     });
     const world = makeMockWorld({ rikishi: new Map([["r1", r]]) });
-    const impact = payMochikyukinBonuses(world, 0);
+    const impact = payMochikyukinBonuses(world, 2);
     const resolved = resolveImpacts(world, [impact]);
     const updated = resolved.rikishi.get("r1");
     expect(updated?.economics?.cash).toBe(0);
@@ -410,7 +410,7 @@ describe("payMochikyukinBonuses — sanyaku rank floors (JSA makuuchi floor: 60)
       } as any,
     });
     const world = makeMockWorld({ rikishi: new Map([["r1", r]]) });
-    const impact = payMochikyukinBonuses(world, 0);
+    const impact = payMochikyukinBonuses(world, 2);
     const resolved = resolveImpacts(world, [impact]);
     const updated = resolved.rikishi.get("r1");
     expect(updated?.economics?.totalEarnings).toBe(240_000); // sekiwake floor 60 pts × ¥4,000
@@ -440,7 +440,7 @@ describe("payMochikyukinBonuses — sanyaku rank floors (JSA makuuchi floor: 60)
       } as any,
     });
     const world = makeMockWorld({ rikishi: new Map([["r1", r]]) });
-    const impact = payMochikyukinBonuses(world, 0);
+    const impact = payMochikyukinBonuses(world, 2);
     const resolved = resolveImpacts(world, [impact]);
     const updated = resolved.rikishi.get("r1");
     expect(updated?.economics?.totalEarnings).toBe(240_000); // komusubi floor 60 pts × ¥4,000

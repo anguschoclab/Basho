@@ -86,10 +86,23 @@ function runOfficiating(
   boutId: string,
   world: WorldState | undefined,
   playerSide?: "east" | "west",
-  physicsResult: BoutResult = makePhysicsResult()
+  physicsResult: BoutResult = makePhysicsResult(),
+  eastOverrides: Parameters<typeof mockRikishi>[1] = {},
+  westOverrides: Parameters<typeof mockRikishi>[1] = {}
 ) {
-  const east = makeDesperateEast();
-  const west = mockRikishi("r-west", { shikona: "Beta", technique: 70, heyaId: "heya-r-west" });
+  const east = mockRikishi("r-east", {
+    shikona: "Alpha",
+    aggression: 95,
+    technique: 25,
+    heyaId: "heya-r-east",
+    ...eastOverrides,
+  });
+  const west = mockRikishi("r-west", {
+    shikona: "Beta",
+    technique: 70,
+    heyaId: "heya-r-west",
+    ...westOverrides,
+  });
   const basho = makeBasho15();
   const builder = createImpactBuilder("test");
   const outcome = applyOfficiating(
@@ -163,10 +176,21 @@ describe("applyOfficiating — foul review eligibility", () => {
 });
 
 describe("applyOfficiating — confirmed foul", () => {
-  function findOutcome(confirmed: boolean) {
+  function findOutcome(
+    confirmed: boolean,
+    eastOverrides: Parameters<typeof mockRikishi>[1] = {},
+    westOverrides: Parameters<typeof mockRikishi>[1] = {}
+  ) {
     const world = makeOfficialsWorld();
     for (let i = 0; i < 1200; i++) {
-      const ran = runOfficiating(`verdict-${i}`, world);
+      const ran = runOfficiating(
+        `verdict-${i}`,
+        world,
+        undefined,
+        makePhysicsResult(),
+        eastOverrides,
+        westOverrides
+      );
       if (ran.outcome.result.foulReview?.confirmed === confirmed) return ran;
     }
     return null;
@@ -182,12 +206,32 @@ describe("applyOfficiating — confirmed foul", () => {
     expect(result.winner).toBe("west");
     expect(result.winnerRikishiId).toBe("r-west");
     expect(result.loserRikishiId).toBe("r-east");
-    expect(result.upset).toBe(true);
+    expect(result.upset).toBe(false);
     expect(result.foulReview?.confirmed).toBe(true);
     expect(result.foulReview?.apparentKimarite).toBe("yorikiri");
     expect(result.foulReview?.suspectRikishiId).toBe("r-east");
     expect(result.excitementScore ?? 0).toBeLessThanOrEqual(100);
     expect(result.log.some((e) => e.phase === "finish" && e.data?.event === "hansoku")).toBe(true);
+  });
+
+  it("hansoku marks an upset only when the victim is lower-ranked than the offender", () => {
+    const lowerRankedVictim = findOutcome(
+      true,
+      { rank: "ozeki", rankNumber: 0, side: "east" },
+      { rank: "maegashira", rankNumber: 10, side: "west" }
+    );
+    expect(lowerRankedVictim).not.toBeNull();
+    expect(lowerRankedVictim!.outcome.result.winnerRikishiId).toBe("r-west");
+    expect(lowerRankedVictim!.outcome.result.upset).toBe(true);
+
+    const higherRankedVictim = findOutcome(
+      true,
+      { rank: "maegashira", rankNumber: 10, side: "east" },
+      { rank: "ozeki", rankNumber: 0, side: "west" }
+    );
+    expect(higherRankedVictim).not.toBeNull();
+    expect(higherRankedVictim!.outcome.result.winnerRikishiId).toBe("r-west");
+    expect(higherRankedVictim!.outcome.result.upset).toBe(false);
   });
 
   it("confirmed foul reports a scandal for the suspect's heya", () => {

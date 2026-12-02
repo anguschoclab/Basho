@@ -20,10 +20,7 @@
 ## §1 Open — prioritized fix queue
 
 49 findings total (47 V22 + 2 v20 carryovers), re-prioritized across
-batches. **42 FIXED — dispositioned in §4 (8 P0/P1 on 2026-12-01, plus
-V22-14/15/16/03/46/47 on 2026-12-02, plus
-V22-25/26/27/35/36/37/38/45/04, V22-05–13, V22-17–23 and V22-29/30/31/42 in the current waves); 7
-open below.** Order = severity,
+batches. **49 FIXED — dispositioned in §4; 0 open.** Order = severity,
 then trigger frequency × blast radius. Severities normalized to the v16 convention — re-assessments:
 **V22-43 P1→P0** (universal deterministic sim corruption; every headless
 run incl. all diagnostics ran 14-day bashos), V22-14/15/16 P1→P2 (UI lies
@@ -32,14 +29,8 @@ V22-46/47 →P3 (narrow/latent). Detail rows in §2a–§2e.
 
 | # | ID | Sev | Item (see §2a–§2f for mechanism + fix) |
 | --- | --- | --- | --- |
-| 21 | V22-39 | P3 | `advanceTournament` mutates world-owned `GlobalCupMatch` objects in place |
-| 23 | V22-28 | P3 | Hansoku flips hardcode `upset: true` even for higher-ranked victims |
-| 31 | V22-40 | P3 | Mochikyukin payout months off-by-one vs commented schedule |
-| 32 | V22-41 | P3 | Myoseki self-buyback destroys money (buyer == seller) |
-| 34 | V20-E20 | P3 | Autosim player-side morning-kyujo missing (carryover) |
-| 35 | V20-D1 | P3 | `KENSHO_SPLIT.jsaFee` defined-but-unconsumed (carryover) |
 
-## §2 Detail — open findings by sweep batch
+## §2 Detail — original findings by sweep batch
 
 ### §2a state/worker/UI seam sweep (2026-12-01)
 
@@ -106,7 +97,7 @@ bound and ≤10% opacity; `IncomeExpensesCards` binds real
 | ID | Sev | Location | Bug | Fix direction |
 | --- | --- | --- | --- | --- |
 
-### §2f carried forward — re-verified OPEN (from v16–v20)
+### §2f carried forward — original v16–v20 carryovers
 
 | Orig | Sev | Location | Bug (verified) |
 | --- | --- | --- | --- |
@@ -175,6 +166,12 @@ bound and ≤10% opacity; `IncomeExpensesCards` binds real
 | V22-30 | kensho gated on east-side makuuchi | current batch — either-side makuuchi eligibility; west-side cross-division pin |
 | V22-31 | contender posture scanned flat cross-division standings | current batch — leader wins are computed per division before contender comparison; cross-division suppression pin |
 | V22-42 | tenure re-promotion double count | current batch — `everReachedRank` honors durable `careerPeakRank`; returning-ozeki pin |
+| V22-28 | hansoku flips hardcoded upset | current batch — upset recomputed with shared rank comparator; lower/higher-ranked victim pins in `foulReview.test.ts` |
+| V22-39 | Global Cup bracket object mutation | current batch — bracket entries cloned before resolution; input-world immutability pin |
+| V22-40 | mochikyukin schedule ambiguity | current batch — validated implementation semantics: 1-indexed post-basho even months are correct; stale zero-indexed comment corrected and impossible month-0 test inputs moved to month 2 |
+| V22-41 | same-heya myoseki self-buyback burned money | current batch — same-heya owner/buyer transfers are no-ops even across different elders; canonical purchase pin |
+| V20-E20 | autosim player-side morning kyujo missing | current batch — `simulateEntireBasho` enters `active_basho` internally so morning decision detection fires; balanced-policy withdrawal pin |
+| V20-D1 | `KENSHO_SPLIT.jsaFee` unconsumed | current batch — envelope total now derives from cash+retirement+JSA fee, making the complete split the single source of truth |
 | V22-14 | fabricated attendance chrome | `5fb59f595` — stat removed from `PastBashosTab`; render pin `PastBashosTab.test.tsx` RED "Attendance"/"Full House" present → GREEN absent |
 | V22-15 | fake founding year from id slice | `5fb59f595` — conditional `foundedYear` render (hidden when absent) + genesis backfill: pure function of name/stature band, zero rng draws, seed-independent (`foundingYearForGenesisStable`); pins in `HeyaPreview.test.tsx` + `rosterTargets.test.ts` |
 | V22-16 | absolute week mislabeled as countdown | `5fb59f595` — `weeksRemaining = expiresAtWeek - world.week` on the DTO, card renders true countdown ("Expires this week" at 0); expired dead letters filtered in `projectExhibitions`; sibling panel aligned |

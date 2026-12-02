@@ -79,6 +79,29 @@ describe("simulateEntireBasho — harmonized application pipeline", () => {
     }
   });
 
+  it("autosim resolves player-side morning kyujo through the delegation policy (V20-E20)", () => {
+    const { world, rikishi } = sekitoriWorld(4);
+    const player = rikishi[0];
+    world.playerHeyaId = player.heyaId;
+    world.heyas.set(
+      player.heyaId,
+      MockFactory.createHeya(player.heyaId, { rikishiIds: [player.id] })
+    );
+    world._autonomousSim = true;
+    world._autonomousPolicy = "balanced";
+    world.rikishi.set(player.id, {
+      ...player,
+      injured: true,
+      injuryWeeksRemaining: 3,
+      injuryStatus: { type: "muscle", severity: "moderate", weeksRemaining: 3 } as never,
+    });
+
+    const sim = simulateEntireBasho(world, "hatsu", "player-morning-kyujo");
+
+    expect(sim.finalWorld.rikishi.get(player.id)?.isKyujo).toBe(true);
+    expect(sim.finalWorld.rikishi.get(player.id)?.kyujoReason).toBe("injury");
+  });
+
   it("injuries array contains only shikona of rikishi injured during the sim", () => {
     const { world } = sekitoriWorld(6);
     const sim = simulateEntireBasho(world, "hatsu", "harm-injuries");

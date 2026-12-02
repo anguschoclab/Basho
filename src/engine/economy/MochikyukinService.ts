@@ -100,7 +100,7 @@ export function accumulateMochikyukinPoints(
 export function payMochikyukinBonuses(world: WorldState, currentMonth: number): StateImpact {
   const builder = createImpactBuilder("payMochikyukinBonuses");
 
-  // Payout occurs every 2 months (0, 2, 4, 6, 8, 10) for 6 payouts per year
+  // Payout occurs in the post-basho even months (2, 4, 6, 8, 10, 12) — 6 payouts per year
   if (currentMonth % 2 !== 0) {
     return builder.build();
   }

@@ -29,9 +29,6 @@ export const DEBT_LIMIT = -15_500_000;
 /** Standard benefactor bailout amount (¥). */
 export const BENEFACTOR_BAILOUT_AMOUNT = 10_000_000;
 
-/** Kensho payout per envelope (¥). Constitution §6. */
-export const KENSHO_AMOUNT_PER_ENVELOPE = 70_000;
-
 /**
  * Kensho split per envelope (¥) — the post-May-2025 JSA model: the winner
  * takes ¥10K immediately and ¥50K goes into their kensho retirement account,
@@ -42,6 +39,10 @@ export const KENSHO_SPLIT = {
   retirement: 50_000,
   jsaFee: 10_000,
 } as const;
+
+/** Kensho payout per envelope (¥). Constitution §6. */
+export const KENSHO_AMOUNT_PER_ENVELOPE =
+  KENSHO_SPLIT.cash + KENSHO_SPLIT.retirement + KENSHO_SPLIT.jsaFee;
 
 /** Mochikyukin (cumulative bonus) point value (¥ per point). */
 export const MOCHIKYUKIN_POINT_VALUE = 4_000;
