@@ -33,6 +33,11 @@ export interface RikishiIdentityDTO {
   yearsActive?: number;
   nationality: string;
   origin: string;
+  /** Public civil birth date, ISO-formatted when known. */
+  birthDateLabel?: string;
+  /** Observer-safe birthplace label; no coordinates, timezone, or birth hour. */
+  birthplaceLabel?: string;
+  birthplacePrecision?: "unknown" | "region" | "city" | "exact" | "country";
   height: number;
   weight: number;
 }

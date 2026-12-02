@@ -272,11 +272,12 @@ export function HeaderIdentity({ rikishi }: { rikishi: UIRikishi }) {
 
       <div className="flex flex-wrap gap-x-6 gap-y-2 text-[10px] uppercase font-black tracking-[0.15em] opacity-80 pt-2">
         <span className="flex items-center gap-2">
-          <MapPin className="h-3.5 w-3.5 text-secondary" /> {rikishi.origin}
+          <MapPin className="h-3.5 w-3.5 text-secondary" /> {rikishi.birthplaceLabel ?? rikishi.origin}
         </span>
         <span className="flex items-center gap-2">
           <Calendar className="h-3.5 w-3.5 text-secondary" /> {rikishi.age} Years{" "}
           <span className="opacity-60">({rikishi.ageDescriptor})</span>
+          {rikishi.birthDateLabel && <span className="opacity-60">• born {rikishi.birthDateLabel}</span>}
         </span>
         {rikishi.debutYear !== undefined && (
           <span className="flex items-center gap-2">
