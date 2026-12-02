@@ -244,7 +244,7 @@ describe("azukari / itamiwake / mizu-iri draw outcomes", () => {
   });
 
   it("can rule azukari when a torinaoshi rematch draws a contentious mono-ii", () => {
-    const world = generateInitialWorld("monoii-probe");
+    const world = generateInitialWorld("monoii-probe-0");
     const makuuchi = [...world.rikishi.values()].filter((r) => r.division === "makuuchi");
     const east = makuuchi[0];
     const west = makuuchi[7];

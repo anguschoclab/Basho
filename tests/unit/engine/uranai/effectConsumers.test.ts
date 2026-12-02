@@ -6,7 +6,7 @@ import { applyCulturalBoutEffect } from "@/engine/uranai/effectApplication";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 
-function makeWorld(withEffect: boolean): { world: WorldState; rikishi: Rikishi } {
+function effectFixture(withEffect: boolean): { world: WorldState; rikishi: Rikishi } {
   const rikishi = MockFactory.createRikishi("r-1", {
     heyaId: "heya-1",
     personId: "person-1",
@@ -47,7 +47,7 @@ function makeWorld(withEffect: boolean): { world: WorldState; rikishi: Rikishi }
 
 describe("cultural effect consumers", () => {
   it("applies bout efficiency to bout-only clones without mutating the persistent rikishi", () => {
-    const { world, rikishi } = makeWorld(true);
+    const { world, rikishi } = effectFixture(true);
     const beforePower = rikishi.stats.power;
     const clone = applyCulturalBoutEffect(world, rikishi);
     expect(clone.stats.power).toBeCloseTo(beforePower * 1.005, 8);
@@ -55,14 +55,14 @@ describe("cultural effect consumers", () => {
   });
 
   it("does not apply expired or cross-heya cultural effects", () => {
-    const { world, rikishi } = makeWorld(true);
+    const { world, rikishi } = effectFixture(true);
     world.culture!.heyas["heya-1"].activeEffects!["person-1"].expiresOn = { year: 2025, month: 12, day: 31 };
     expect(applyCulturalBoutEffect(world, rikishi).stats.power).toBe(rikishi.stats.power);
   });
 
   it("weekly training consumes the bounded training multiplier for the owning heya", () => {
-    const base = makeWorld(false);
-    const boosted = makeWorld(true);
+    const base = effectFixture(false);
+    const boosted = effectFixture(true);
     const baseImpact = applyWeeklyTraining(base.world);
     const boostedImpact = applyWeeklyTraining(boosted.world);
     const baseWorld = resolveImpacts(base.world, [baseImpact]);

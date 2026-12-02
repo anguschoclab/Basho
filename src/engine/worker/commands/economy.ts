@@ -53,6 +53,13 @@ function sponsorRelOwnerHeya(world: WorldState, sponsorId: Id, relationshipId: I
 
 export function economyCommands(rt: WorkerRuntime): CommandHandlerMap {
   return {
+    ...myosekiEconomyCommands(rt),
+    ...sponsorFinanceStaffCommands(rt),
+  };
+}
+
+function myosekiEconomyCommands(rt: WorkerRuntime): CommandHandlerMap {
+  return {
     BUY_MYOSEKI: (cmd) => {
       if (rt.world) {
         if (!playerOwnsHeya(rt.world, cmd.buyerHeyaId))
@@ -121,6 +128,11 @@ export function economyCommands(rt: WorkerRuntime): CommandHandlerMap {
       if (!rt.world) return { status: "rejected", reason: "no world loaded" };
       return { status: "rejected", reason: "myoseki market is not initialized" };
     },
+  };
+}
+
+function sponsorFinanceStaffCommands(rt: WorkerRuntime): CommandHandlerMap {
+  return {
     RENEW_SPONSOR: (cmd) => {
       if (rt.world) {
         // Gate on the relationship's owning heya — a shared-system

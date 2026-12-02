@@ -41,6 +41,13 @@ function rulingOwnedByPlayer(world: WorldState, rulingId: string): boolean {
 
 export function governanceCommands(rt: WorkerRuntime): CommandHandlerMap {
   return {
+    ...crisisMediaGovernanceCommands(rt),
+    ...politicalGovernanceCommands(rt),
+  };
+}
+
+function crisisMediaGovernanceCommands(rt: WorkerRuntime): CommandHandlerMap {
+  return {
     RESOLVE_CRISIS: (cmd) => {
       if (rt.world) {
         if (rt.world.pendingCrisis?.id !== cmd.crisisId)
@@ -135,6 +142,11 @@ export function governanceCommands(rt: WorkerRuntime): CommandHandlerMap {
       }
       return { status: "rejected", reason: "no world loaded" };
     },
+  };
+}
+
+function politicalGovernanceCommands(rt: WorkerRuntime): CommandHandlerMap {
+  return {
     SPEND_POLITICAL_CAPITAL: (cmd) => {
       if (rt.world) {
         if (!playerOwnsHeya(rt.world, cmd.heyaId))

@@ -8,7 +8,7 @@ exports[`PostBashoPressService — golden master > generateChampionLines 1`] = `
     "tags": [
       "post_basho_press",
     ],
-    "text": "[[rikishi:r-champ:Championmaru]] addresses the press with measured words: 'I prepared well and the results followed.'",
+    "text": "'It was a difficult tournament, but I stayed focused on each bout,' [[rikishi:r-champ:Championmaru]] states evenly.",
   },
   {
     "id": "press-champion-r-champ-hatsu-2026-persevered",
@@ -150,7 +150,7 @@ exports[`PostBashoPressService — golden master > generateOzekiStakeLines 1`] =
     "tags": [
       "post_basho_press",
     ],
-    "text": "[[rikishi:r-stake:Stakegawa]] can stake his claim for Ozeki next time with another strong performance.",
+    "text": "With this result, [[rikishi:r-stake:Stakegawa]] puts himself firmly in the Ozeki promotion conversation.",
   },
 ]
 `;
@@ -165,7 +165,7 @@ exports[`PostBashoPressService — golden master > generatePressConference — f
     "tags": [
       "post_basho_press",
     ],
-    "text": "'It was a difficult tournament, but I stayed focused on each bout,' [[rikishi:r-champ:Championmaru]] states evenly.",
+    "text": "Before the assembled press corps, [[rikishi:r-champ:Championmaru]] chooses his words with the care of a man who knows every sports daily in the country is listening.",
   },
   {
     "id": "press-champion-r-champ-hatsu-2026-persevered",
@@ -229,7 +229,7 @@ exports[`PostBashoPressService — golden master > generatePressConference — f
     "tags": [
       "post_basho_press",
     ],
-    "text": "[[rikishi:r-prize:Prizeman]], a 30-year veteran, struggles to compose himself: 'I never thought I'd be up for it.'",
+    "text": "'At my age, to receive this prize — it means everything,' says [[rikishi:r-prize:Prizeman]] with visible emotion.",
   },
   {
     "id": "press-prize-r-prize-hatsu-2026-fought",
@@ -283,7 +283,7 @@ exports[`PostBashoPressService — golden master > generatePrizeWinnerLines (you
       "tags": [
         "post_basho_press",
       ],
-      "text": "'I tensed up when I heard of the potential prize,' admits the veteran [[rikishi:r-prize-v:Olderman]], eyes glistening.",
+      "text": "[[rikishi:r-prize-v:Olderman]], a 30-year veteran, struggles to compose himself: 'I never thought I'd be up for it.'",
     },
     {
       "id": "press-prize-r-prize-v-hatsu-2026-fought",

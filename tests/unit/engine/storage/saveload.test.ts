@@ -27,14 +27,22 @@ vi.mock("@/engine/persistence/SerializationService", () => ({
   },
 }));
 
-vi.mock("@/engine/persistence/MigrationService", () => ({
-  MigrationService: {
-    migrateSave: vi.fn((save) => ({
-      save: { ...save, version: "1.1.0" },
-      context: { fromVersion: save.version, toVersion: "1.1.0", logs: ["mock"] },
-    })),
-  },
-}));
+vi.mock("@/engine/persistence/MigrationService", async () => {
+  const { CURRENT_SAVE_VERSION } = await import("@/engine/types/save");
+  return {
+    MigrationService: {
+      migrateSave: vi.fn((save) => {
+        if (save.version !== CURRENT_SAVE_VERSION) {
+          throw new Error(`Save version ${save.version} is no longer supported`);
+        }
+        return {
+          save,
+          context: { fromVersion: save.version, toVersion: CURRENT_SAVE_VERSION, logs: [] },
+        };
+      }),
+    },
+  };
+});
 
 // Mock storage helper
 function createMockStorage(throwOnSet = false, throwOnGet = false): IStorageProvider {
@@ -276,7 +284,7 @@ describe("saveload - loadGame error paths", () => {
 
     const mockWorld = makeMockWorld();
     const validSave = {
-      version: "1.0.0",
+      version: CURRENT_SAVE_VERSION,
       world: mockWorld,
     };
     mockStorage.setItem("basho_save_slot_1", JSON.stringify(validSave));
@@ -301,7 +309,7 @@ describe("saveload - migration persistence", () => {
     vi.restoreAllMocks();
   });
 
-  it("writes the upgraded save back to storage when loading a 1.0.0 save", () => {
+  it("rejects a prior-version save without rewriting or deserializing it", () => {
     const mockStorage = createMockStorage(false, false);
     setStorageProvider(mockStorage);
 
@@ -313,20 +321,14 @@ describe("saveload - migration persistence", () => {
       ruleset: { banzukeAlgorithm: "slot_fill_v1", kimariteRegistryVersion: "82_official_v1" },
       world: mockWorld,
     };
-    mockStorage.setItem("basho_save_slot_1", JSON.stringify(legacySave));
+    const originalJson = JSON.stringify(legacySave);
+    mockStorage.setItem("basho_save_slot_1", originalJson);
 
-    (SerializationService.deserializeWorld as ReturnType<typeof vi.fn>).mockReturnValue(mockWorld);
-    (MigrationService.migrateSave as ReturnType<typeof vi.fn>).mockReturnValue({
-      save: { ...legacySave, version: CURRENT_SAVE_VERSION },
-      context: { fromVersion: "1.0.0", toVersion: CURRENT_SAVE_VERSION, logs: ["migrated"] },
-    });
+    const result = loadGame("slot_1");
 
-    loadGame("slot_1");
-
-    const stored = mockStorage.getItem("basho_save_slot_1");
-    expect(stored).not.toBeNull();
-    const parsed = JSON.parse(stored as string);
-    expect(parsed.version).toBe(CURRENT_SAVE_VERSION);
+    expect(result).toBeNull();
+    expect(mockStorage.getItem("basho_save_slot_1")).toBe(originalJson);
+    expect(SerializationService.deserializeWorld).not.toHaveBeenCalled();
   });
 
   it("does not overwrite storage when loading an already-current save", () => {
