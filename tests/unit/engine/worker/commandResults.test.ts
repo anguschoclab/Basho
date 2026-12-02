@@ -11,6 +11,7 @@ import { describe, expect, it, vi } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { metaCommands } from "@/engine/worker/commands/meta";
 import { lifecycleCommands } from "@/engine/worker/commands/lifecycle";
+import { governanceCommands } from "@/engine/worker/commands/governance";
 import type { WorkerRuntime } from "@/engine/worker/runtime";
 import type { WorldState } from "@/engine/types/world";
 import type { PendingExhibition } from "@/engine/types/world";
@@ -114,5 +115,53 @@ describe("command result contract — lifecycle domain", () => {
     const rt = makeRt(baseWorld());
     const result = lifecycleCommands(rt).PAUSE_SIM!({ type: "PAUSE_SIM" });
     expect(result).toMatchObject({ status: "applied" });
+  });
+});
+
+describe("command result contract — governance domain", () => {
+  it("RESOLVE_CRISIS with a mismatched crisis id returns rejected", () => {
+    const world = baseWorld({ pendingCrisis: { id: "crisis-real" } as never });
+    const rt = makeRt(world);
+    const result = governanceCommands(rt).RESOLVE_CRISIS!({
+      type: "RESOLVE_CRISIS",
+      crisisId: "crisis-wrong",
+      choice: "harsh",
+    });
+    expect(result).toMatchObject({ status: "rejected" });
+  });
+
+  it("ISSUE_RULING for a ruling outside the player heya returns rejected", () => {
+    const world = baseWorld({
+      governanceLog: [{ id: "ruling-1", heyaId: RIVAL } as never],
+    });
+    const rt = makeRt(world);
+    const result = governanceCommands(rt).ISSUE_RULING!({
+      type: "ISSUE_RULING",
+      rulingId: "ruling-1",
+      severity: "standard",
+    });
+    expect(result).toMatchObject({ status: "rejected" });
+  });
+
+  it("CHANGE_ICHIMON for a rival heya returns rejected with ownership reason", () => {
+    const rt = makeRt(baseWorld());
+    const result = governanceCommands(rt).CHANGE_ICHIMON!({
+      type: "CHANGE_ICHIMON",
+      heyaId: RIVAL,
+      ichimon: "dewanoumi" as never,
+    });
+    expect(result).toMatchObject({ status: "rejected" });
+    expect((result as { reason?: string })?.reason).toMatch(/player/);
+  });
+
+  it("VOTE_COUNCIL_MOTION returns rejected when no world is loaded", () => {
+    const rt = makeRt(baseWorld());
+    rt.world = null;
+    const result = governanceCommands(rt).VOTE_COUNCIL_MOTION!({
+      type: "VOTE_COUNCIL_MOTION",
+      motionId: "m-1",
+      vote: "yes",
+    });
+    expect(result).toMatchObject({ status: "rejected", reason: "no world loaded" });
   });
 });

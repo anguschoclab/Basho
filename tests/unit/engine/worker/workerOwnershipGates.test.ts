@@ -233,16 +233,43 @@ describe("V21-04 — worker ownership gates on economy/governance/heya commands"
     vi.clearAllMocks();
   });
 
+  // Domains migrated to the Wave 4 result contract: rejection is OBSERVABLE
+  // via COMMAND_RESULT rather than silent. Unmigrated domains still drop
+  // silently until their migration slice lands (tracked by the ratchet).
+  const RESULT_CONTRACT_COMMANDS = new Set([
+    "APPLY_PRESS_CONFERENCE",
+    "SPEND_POLITICAL_CAPITAL",
+    "REQUEST_POLITICAL_FAVOR",
+    "PROPOSE_COUNCIL_MOTION",
+    "VOTE_COUNCIL_MOTION",
+    "CHANGE_ICHIMON",
+    "RESOLVE_CRISIS",
+    "ISSUE_RULING",
+    "HANDLE_MEDIA_EVENT",
+  ]);
+
   it.each(RIVAL_COMMANDS)(
     "$label targeting a rival produces no world sync",
     async ({ command }) => {
       await triggerMessage(command);
 
-      const posted = mockPostMessage.mock.calls.map((c) => (c[0] as { type?: string })?.type);
+      const events = mockPostMessage.mock.calls.map(
+        (c) => c[0] as { type?: string; status?: string }
+      );
+      const syncEvents = events.filter((e) =>
+        ["WORLD_UPDATED", "DIGEST_UPDATED", "TICK_COMPLETED"].includes(e.type ?? "")
+      );
       expect(
-        posted,
-        `${command.type} aimed at a rival must be refused silently — no sync posted`
+        syncEvents,
+        `${command.type} aimed at a rival must not mutate or sync the world`
       ).toEqual([]);
+      if (RESULT_CONTRACT_COMMANDS.has(command.type)) {
+        const results = events.filter((e) => e.type === "COMMAND_RESULT");
+        expect(
+          results,
+          `${command.type} rejection must be observable through the result contract`
+        ).toEqual([expect.objectContaining({ type: "COMMAND_RESULT", status: "rejected" })]);
+      }
     }
   );
 
