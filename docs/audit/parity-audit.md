@@ -15,6 +15,12 @@ Statuses: `symmetric` · `player-only-justified` · `npc-only-justified` · `GAP
 | ADVANCE_TUTORIAL_STEP / SET_TUTORIAL_FLAG / COMPLETE_TUTORIAL / FINISH_EXHIBITION | player→NPC | player-only-justified | tutorial flow | — |
 | RESOLVE_LOOP_DECISION | player→NPC | player-only-justified | shared decision queue; NPCs resolve their own loop decisions in-engine | — |
 
+## Verified fix log
+
+| Lever / capability | Direction | Status | Evidence (file:line) | Resolution |
+| --- | --- | --- | --- | --- |
+| RECRUIT_SPONSOR / organic sponsor re-acquisition | player→NPC | symmetric (fixed 2026-12-02) | `src/engine/npc/ticks.ts:85` — NPC monthly evaluation was live all along; the true defect was economic, not reach: churn stamped `active:false` while `filterEligibleSponsors` skips inactive, draining the finite worldgen pool one-way | `5107e1543` — churn is now free-agency (active, re-recruitable, soured sentiment leading the affinity sort); probe-measured league sponsor income restored to 9,450k/wk from 1,875k/wk. Remaining minor gaps documented in the commit: no brand-new pool entrants over a campaign, no same-heya re-sign cooldown |
+
 ## Sweep pending
 
 Run the `player-npc-parity` skill to populate: Sweep A maps every remaining `EngineCommand` to an NPC reach path (agents in `src/engine/npc/agents/`, `npcAIWorkers`, `npc/strategy/` calculators, `npc/ticks.ts`, in-phase behaviors, `npc/handlers.ts`, `fillVacanciesForNPCWithBidding`); Sweep B maps every `AgentDecisions`/`executeAgentDecisions` behavior to a player lever or the `NPCAgentFeed` surface; Sweep C verifies shared-rule parity and fog symmetry (`perceived*` channel only).

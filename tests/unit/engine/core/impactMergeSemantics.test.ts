@@ -1,0 +1,97 @@
+/**
+ * Wave 6 pre-written architecture pins — impact merge semantics.
+ *
+ * These characterization pins document the CURRENT merge contract that
+ * Wave 6 hardening must preserve or deliberately change. Any hardening
+ * that alters merge behavior must update these pins explicitly in the
+ * same slice — silent semantic drift is the failure mode they prevent.
+ *
+ * Pinned facts about the current system:
+ * - Entity updates merge SHALLOWLY (`{...existing, ...update}`): nested
+ *   objects are REPLACED, not deep-merged. Two impacts writing different
+ *   subfields of the same nested object in one batch lose the first
+ *   write — the conflicting-nested-write hazard the wave must address.
+ * - add/delete reconciliation is order-dependent with explicit
+ *   supersession: a later add supersedes an earlier delete of the same
+ *   entity; a later delete supersedes an earlier add.
+ * - historicalRikishi updates are full replacements, never merges.
+ */
+import { describe, expect, it } from "vitest";
+import { mergeImpacts, resolveImpacts } from "@/engine/core/ImpactResolver";
+import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
+import { MockFactory } from "@tests/helpers/utils/MockFactory";
+
+describe("impact merge semantics — Wave 6 contract pins", () => {
+  it("entity updates merge shallowly — disjoint top-level fields compose", () => {
+    const world = MockFactory.createWorld();
+    const r = MockFactory.createRikishi({ shikona: "Mergema" });
+    const withR = { ...world, rikishi: new Map([[r.id, r]]) };
+
+    const i1 = createImpactBuilder("t1").updateRikishi(r.id, { injured: true }).build();
+    const i2 = createImpactBuilder("t2").updateRikishi(r.id, { popularity: 99 } as never).build();
+    const out = resolveImpacts(withR, [i1, i2]);
+    const merged = out.rikishi.get(r.id)!;
+    expect(merged.injured).toBe(true);
+    expect((merged as unknown as Record<string, unknown>).popularity).toBe(99);
+  });
+
+  it("PINNED HAZARD: nested-object writes are replacement, not deep-merge — the second writer wins the whole object", () => {
+    // Two impacts write DIFFERENT subfields of the same nested object.
+    // Shallow merge means the second impact's nested object REPLACES the
+    // first — the first writer's subfield is silently lost. Wave 6 item 2
+    // ("prevent or loudly reject conflicting nested writes") exists because
+    // of exactly this behavior; until hardening lands, this pin documents it.
+    const world = MockFactory.createWorld();
+    const r = MockFactory.createRikishi("r-merge");
+    const withR = { ...world, rikishi: new Map([[r.id, r]]) };
+
+    const statsA = { power: 80 } as never;
+    const statsB = { speed: 70 } as never;
+    const i1 = createImpactBuilder("t1").updateRikishi(r.id, { stats: statsA }).build();
+    const i2 = createImpactBuilder("t2").updateRikishi(r.id, { stats: statsB }).build();
+    const merged = mergeImpacts([i1, i2]);
+    const statsUpdate = merged.entities?.rikishiUpdates?.get(r.id) as { stats?: object };
+    // The merged impact carries only the SECOND stats object — power is gone.
+    expect(statsUpdate.stats).toEqual({ speed: 70 });
+  });
+
+  it("a later collection add supersedes an earlier delete of the same entity", () => {
+    const del = createImpactBuilder("t1").deleteHeya("h1").build();
+    const add = createImpactBuilder("t2").addHeya({ id: "h1" } as never).build();
+    const merged = mergeImpacts([del, add]);
+    // Delete was superseded — the add survives, the delete is dropped.
+    const deletes = (merged.deletedEntities as Record<string, string[]> | undefined)?.heyaIds ?? [];
+    expect(deletes).not.toContain("h1");
+  });
+
+  it("a later delete supersedes an earlier collection add of the same entity", () => {
+    const add = createImpactBuilder("t1").addHeya({ id: "h1" } as never).build();
+    const del = createImpactBuilder("t2").deleteHeya("h1").build();
+    const merged = mergeImpacts([add, del]);
+    const adds = (merged.collections as Record<string, unknown[]> | undefined)?.heyaToAdd ?? [];
+    expect(adds).toHaveLength(0);
+    const deletes = (merged.deletedEntities as Record<string, string[]> | undefined)?.heyaIds ?? [];
+    expect(deletes).toContain("h1");
+  });
+
+  it("historicalRikishi updates are full replacement — last writer wins wholesale", () => {
+    const i1 = createImpactBuilder("t1").updateHistoricalRikishi("r1", { a: 1 } as never).build();
+    const i2 = createImpactBuilder("t2").updateHistoricalRikishi("r1", { b: 2 } as never).build();
+    const merged = mergeImpacts([i1, i2]);
+    const update = merged.entities?.historicalRikishiUpdates?.get("r1") as unknown as Record<string, unknown>;
+    // No merge of {a:1} and {b:2} — the second replaces the first entirely.
+    expect(update).toEqual({ b: 2 });
+  });
+
+  it("resolveImpacts never mutates the input world — results are new object graphs", () => {
+    const world = MockFactory.createWorld();
+    const r = MockFactory.createRikishi("r-merge");
+    const withR = { ...world, rikishi: new Map([[r.id, r]]) };
+    const before = withR.rikishi.get(r.id);
+    const i1 = createImpactBuilder("t1").updateRikishi(r.id, { injured: true }).build();
+    const out = resolveImpacts(withR, [i1]);
+    expect(out).not.toBe(withR);
+    expect(withR.rikishi.get(r.id)).toBe(before);
+    expect(before!.injured).not.toBe(true);
+  });
+});
