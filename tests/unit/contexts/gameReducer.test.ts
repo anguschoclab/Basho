@@ -13,7 +13,7 @@ describe("Game Reducer Purity", () => {
     };
 
     const nextState = gameReducer(initialState, {
-      type: "LOAD_WORLD",
+      type: "IMPORT_WORLD",
       world: generateInitialWorld("test-purity-new"),
     } as GameAction);
 

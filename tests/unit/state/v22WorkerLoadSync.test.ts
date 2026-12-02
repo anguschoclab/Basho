@@ -198,3 +198,14 @@ describe("V22-02 — world-sync requests survive pendingTick", () => {
     );
   });
 });
+
+describe("reducer/worker command namespace separation", () => {
+  it("the reducer save-import action does not reuse the worker LOAD_WORLD command name", () => {
+    const world = MockFactory.createWorld();
+    const action = actions.loadWorld(world);
+    // Two different message shapes sharing one type name across the
+    // worker/reducer boundary is how the mid-tick graft confusion started.
+    expect(action.type).toBe("IMPORT_WORLD");
+    expect(action.type).not.toBe("LOAD_WORLD");
+  });
+});

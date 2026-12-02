@@ -29,7 +29,7 @@ function coreSlice(state: GameState, action: GameAction): GameState {
         phase: state.phase === "menu" && action.world.playerHeyaId ? "interim" : state.phase,
       };
 
-    case "LOAD_WORLD":
+    case "IMPORT_WORLD":
       return {
         ...state,
         world: action.world,

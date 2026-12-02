@@ -106,7 +106,7 @@ export const updateWorld = (world: WorldState): GameAction => ({
  * @returns {GameAction} LOAD_WORLD action.
  */
 export const loadWorld = (world: WorldState): GameAction => ({
-  type: "LOAD_WORLD",
+  type: "IMPORT_WORLD",
   world,
 });
 
