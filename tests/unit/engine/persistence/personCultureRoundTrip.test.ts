@@ -1,0 +1,26 @@
+import { describe, expect, it } from "vitest";
+import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { SerializationService } from "@/engine/persistence/SerializationService";
+import { stringifySave, parseSave } from "@/engine/persistence/collectionCodec";
+import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
+
+describe("person/culture serialization", () => {
+  it("round-trips person registry and culture state through JSON collection codecs", () => {
+    const world = MockFactory.createWorld({ seed: "serialize-culture" });
+    world.personIdentities = new Map([["p1", createPersonIdentity({ id: "p1", seed: "s", birthYear: 1990 })]]);
+    world.culture = { version: 1, heyas: { h1: { ritualPolicy: { observance: "casual", weeklyBudgetYen: 1000 } } } } as never;
+    const text = stringifySave(world);
+    const revived = parseSave(text) as typeof world;
+    expect(revived.personIdentities?.get("p1")?.birthDate).toEqual({ year: 1990, month: world.personIdentities.get("p1")!.birthDate.month, day: world.personIdentities.get("p1")!.birthDate.day });
+    expect(revived.culture?.heyas?.h1?.ritualPolicy?.weeklyBudgetYen).toBe(1000);
+  });
+
+  it("serializes and deserializes the current schema without synthesizing missing identities", () => {
+    const world = MockFactory.createWorld({ seed: "serialize-schema" });
+    world.personIdentities = new Map();
+    const serialized = SerializationService.serializeWorld(world);
+    const revived = SerializationService.deserializeWorld(serialized);
+    expect(revived.personIdentities).toBeInstanceOf(Map);
+    expect(revived.personIdentities?.size).toBe(0);
+  });
+});
