@@ -110,6 +110,7 @@ export { getCachedPerception, buildPerceptionSnapshot } from "@/engine/npc/perce
 export { renewSponsorContract } from "@/engine/economy/SponsorContractService";
 export { projectPersonUranai } from "@/presenters/projections/uranaiProjections";
 export { assessAishoCompatibility } from "@/engine/uranai/compatibility";
+export type { AishoCompatibility } from "@/engine/uranai/compatibility";
 export {
   projectRikishiWithHeya,
   projectMediaUIDigest,

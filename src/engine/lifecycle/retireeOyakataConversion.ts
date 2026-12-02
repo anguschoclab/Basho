@@ -125,25 +125,7 @@ export function processRetireeOyakataConversion(
   // new person. If an older/runtime-produced rikishi lacked a registry row,
   // reconstruct the canonical row from the role's public birth facts rather
   // than minting a second identity for the oyakata role.
-  if (retiree.personId) {
-    newOyakata.personId = retiree.personId;
-    if (!world.personIdentities?.has(retiree.personId)) {
-      const birthDate =
-        retiree.birthMonth && retiree.birthDay
-          ? { year: retiree.birthYear, month: retiree.birthMonth, day: retiree.birthDay }
-          : undefined;
-      builder.upsertPersonIdentity(
-        createPersonIdentity({
-          id: retiree.personId,
-          seed: world.seed,
-          birthYear: retiree.birthYear,
-          birthDate,
-          birthplaceContext: "legacy_personnel",
-          originHint: retiree.origin,
-        })
-      );
-    }
-  }
+  preserveRetireePersonIdentity(world, retiree, newOyakata, builder);
 
   // Carry the wrestler's face into elder life: same identity, new role.
   // Hairstyle/graying re-derive from age+role at render time. Weight carries
@@ -207,6 +189,31 @@ export function processRetireeOyakataConversion(
       )
     );
   }
+}
+
+
+function preserveRetireePersonIdentity(
+  world: WorldState,
+  retiree: Rikishi,
+  newOyakata: ReturnType<typeof generateOyakata>,
+  builder: ImpactBuilder
+): void {
+  if (!retiree.personId) return;
+  newOyakata.personId = retiree.personId;
+  if (world.personIdentities?.has(retiree.personId)) return;
+  const birthDate = retiree.birthMonth && retiree.birthDay
+    ? { year: retiree.birthYear, month: retiree.birthMonth, day: retiree.birthDay }
+    : undefined;
+  builder.upsertPersonIdentity(
+    createPersonIdentity({
+      id: retiree.personId,
+      seed: world.seed,
+      birthYear: retiree.birthYear,
+      birthDate,
+      birthplaceContext: "legacy_personnel",
+      originHint: retiree.origin,
+    })
+  );
 }
 
 type Market = NonNullable<WorldState["myosekiMarket"]>;
