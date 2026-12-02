@@ -48,7 +48,8 @@ export interface CulturalActionCommitResult {
   actionKey?: string;
 }
 
-const COSTS = { consultation: 30_000, ritual: 150_000, scheduled_event: 20_000 } as const;
+export const CULTURAL_ACTION_COSTS = { consultation: 30_000, ritual: 150_000, scheduled_event: 20_000 } as const;
+const COSTS = CULTURAL_ACTION_COSTS;
 const COOLDOWNS = { consultation: 28, ritual: 90, scheduled_event: 7 } as const;
 
 function specificity(request: CulturalActionRequest): string {

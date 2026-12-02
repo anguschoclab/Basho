@@ -130,3 +130,8 @@ export {
   TRAINABLE_STAT_KEYS,
   CA_STAT_WEIGHTS,
 } from "@/engine/development/caPa";
+
+export { CULTURAL_ACTION_COSTS } from "@/engine/uranai/culturalActions";
+export { findNextRokuyoDate } from "@/engine/uranai/calculations";
+export { getWorldCivilDate } from "@/engine/calendar/worldCivilDate";
+export { formatCivilDate } from "@/engine/calendar/civilDate";

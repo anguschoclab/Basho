@@ -14,6 +14,7 @@ import {
   InjuryCard,
   InjuryHistory,
   CareControls,
+  CulturalCareControls,
 } from "@/components/rikishi/RikishiCarePanelSections";
 
 const OSHI = new Set([
@@ -136,6 +137,14 @@ export function RikishiCarePanel({
         rikishi={rawRikishi}
         injured={injured}
         physioAffordable={physioAffordable}
+        sendCommand={sendCommand}
+      />
+
+      <CulturalCareControls
+        rikishi={rawRikishi}
+        heyaId={heya.id}
+        funds={heya.funds ?? 0}
+        world={world}
         sendCommand={sendCommand}
       />
     </section>

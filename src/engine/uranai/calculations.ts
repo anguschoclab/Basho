@@ -90,6 +90,25 @@ const SUKUYO_NAMES = [
   "kichijyo","kako","enmei","ichiyo","fudou","shintaku","kizuna","shuku","sei","hatsu","yui","toi","zui","so","gyo","ryo","kei",
 ] as const;
 
+
+/** Find the next occurrence of a rokuyō kind after `start`, searching forward
+ * through the validated lunar-calendar cycle rather than approximating with a
+ * civil-date modulo. By default tomorrow is the earliest schedulable date. */
+export function findNextRokuyoDate(
+  start: CivilDate,
+  kind: ReturnType<typeof calculateRokuyo>["kind"],
+  options: { includeStart?: boolean; maxDays?: number } = {}
+): CivilDate {
+  assertValid(start);
+  const firstOffset = options.includeStart ? 0 : 1;
+  const maxDays = options.maxDays ?? 6;
+  for (let offset = firstOffset; offset <= maxDays; offset++) {
+    const candidate = addDaysCivil(start, offset);
+    if (calculateRokuyo(candidate).kind === kind) return candidate;
+  }
+  throw new Error(`Unable to find rokuyō ${kind} within ${maxDays} days`);
+}
+
 export function calculateSukuyo(date: CivilDate) {
   const info = getTraditionalCalendarInfo(date);
   // 27-mansion cycle derived from the validated lunar day. The epoch anchor is part of the game ruleset.

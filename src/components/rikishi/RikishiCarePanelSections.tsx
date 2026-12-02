@@ -2,7 +2,7 @@
  * RikishiCarePanelSections — injury card detail + injury history list.
  * Split from RikishiCarePanel (function-length budget).
  */
-import type { ChangeEvent } from "react";
+import { useState, type ChangeEvent } from "react";
 import { toast } from "sonner";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { EngineEvent } from "@/engine/types/events";
@@ -11,8 +11,13 @@ import {
   INJURY_TYPE_LABELS,
   BODY_AREA_LABELS,
   PHYSIO_SESSION_COST,
+  CULTURAL_ACTION_COSTS,
+  findNextRokuyoDate,
+  formatCivilDate,
+  getWorldCivilDate,
   type EngineCommand,
 } from "@/presenters/engineAccess";
+import type { WorldState } from "@/presenters/uiDigest";
 
 const DIETS: DietRegimen[] = ["austerity", "maintenance", "heavy_bulk", "premium"];
 const EFFORTS = ["light", "standard", "hard"] as const;
@@ -53,6 +58,106 @@ export function InjuryHistory({ events }: { events: EngineEvent[] }) {
           Y{e.year} · W{e.week} — {e.title}
         </div>
       ))}
+    </div>
+  );
+}
+
+type UranaiTraditionCommand = Extract<EngineCommand, { type: "CONSULT_URANAI" }>["tradition"];
+type CulturalRitualCommand = Extract<EngineCommand, { type: "PERFORM_RITUAL" }>["ritual"];
+
+const TRADITIONS: Array<[UranaiTraditionCommand, string]> = [
+  ["western", "Western horoscope"],
+  ["rokuyo", "Rokuyō day"],
+  ["omikuji", "Omikuji"],
+  ["eto", "Eto zodiac"],
+  ["nineStarKi", "Nine Star Ki"],
+  ["fourPillars", "Four Pillars"],
+  ["sukuyo", "Sukuyō mansion"],
+  ["yakudoshi", "Yakudoshi"],
+  ["bloodType", "Blood-type folklore"],
+];
+const RITUALS: Array<[CulturalRitualCommand, string]> = [
+  ["omikuji", "Omikuji draw"],
+  ["kito", "Kitō prayer"],
+  ["oharai", "Oharai purification"],
+  ["yakubarai", "Yakubarai purification"],
+];
+
+/** Paid player-facing uranai actions. These are optional cultural reassurance
+ * actions — never medical, eligibility, or talent overrides. */
+export function CulturalCareControls({
+  rikishi,
+  heyaId,
+  funds,
+  world,
+  sendCommand,
+}: {
+  rikishi: Rikishi;
+  heyaId: string;
+  funds: number;
+  world?: WorldState;
+  sendCommand: (cmd: EngineCommand) => boolean;
+}) {
+  const [tradition, setTradition] = useState<UranaiTraditionCommand>("western");
+  const [ritual, setRitual] = useState<CulturalRitualCommand>("omikuji");
+  const personId = rikishi.personId;
+  const today = world ? getWorldCivilDate(world) : undefined;
+  const nextTaian = today ? findNextRokuyoDate(today, "taian") : undefined;
+  const consultCost = CULTURAL_ACTION_COSTS.consultation;
+  const ritualCost = CULTURAL_ACTION_COSTS.ritual;
+  const scheduleCost = CULTURAL_ACTION_COSTS.scheduled_event;
+  const selectClass = "bg-transparent border border-[hsl(var(--border))] rounded px-2 py-1";
+  const buttonClass = "text-xs font-medium px-3 py-1.5 rounded border border-[hsl(var(--border))] disabled:opacity-40";
+
+  if (!personId) {
+    return <div className="text-xs text-[hsl(var(--muted-foreground))]">Cultural profile unavailable for this person.</div>;
+  }
+
+  const run = (cmd: EngineCommand, success: string) => {
+    if (sendCommand(cmd)) toast.success(success);
+    else toast.error("Cultural action was rejected — check funds, cooldown, and budget policy.");
+  };
+
+  return (
+    <div className="rounded border border-[hsl(var(--border))] bg-muted/10 p-3 space-y-2 text-xs">
+      <div className="font-medium uppercase tracking-wider text-[hsl(var(--muted-foreground))]">Uranai & Observances</div>
+      <div className="flex flex-wrap items-center gap-2">
+        <select value={tradition} onChange={(e) => setTradition(e.target.value as UranaiTraditionCommand)} className={selectClass}>
+          {TRADITIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select>
+        <button
+          type="button"
+          disabled={funds < consultCost}
+          onClick={() => run({ type: "CONSULT_URANAI", heyaId, targetPersonId: personId, tradition }, `Consultation arranged for ${rikishi.shikona}`)}
+          className={buttonClass}
+        >
+          Consult · ¥{consultCost.toLocaleString("en-US")}
+        </button>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <select value={ritual} onChange={(e) => setRitual(e.target.value as CulturalRitualCommand)} className={selectClass}>
+          {RITUALS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select>
+        <button
+          type="button"
+          disabled={funds < ritualCost}
+          onClick={() => run({ type: "PERFORM_RITUAL", heyaId, targetPersonId: personId, ritual }, `Ritual performed for ${rikishi.shikona}`)}
+          className={buttonClass}
+        >
+          Perform · ¥{ritualCost.toLocaleString("en-US")}
+        </button>
+        {nextTaian && (
+          <button
+            type="button"
+            disabled={funds < scheduleCost}
+            onClick={() => run({ type: "SCHEDULE_CULTURAL_EVENT", heyaId, targetPersonId: personId, eventKind: "omikuji", date: nextTaian }, `Omikuji scheduled for ${rikishi.shikona} on ${formatCivilDate(nextTaian)}`)}
+            className={buttonClass}
+            title="Schedules an omikuji observance on the next Taian in the validated rokuyō calendar"
+          >
+            Omikuji on Taian {formatCivilDate(nextTaian)} · ¥{scheduleCost.toLocaleString("en-US")}
+          </button>
+        )}
+      </div>
     </div>
   );
 }

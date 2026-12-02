@@ -1,11 +1,11 @@
 import { describe, expect, it, vi, afterEach } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { CareControls } from "@/components/rikishi/RikishiCarePanelSections";
+import { CareControls, CulturalCareControls } from "@/components/rikishi/RikishiCarePanelSections";
 import { toast } from "sonner";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 
 vi.mock("sonner", () => ({
-  toast: { success: vi.fn() },
+  toast: { success: vi.fn(), error: vi.fn() },
 }));
 
 describe("CareControls command acknowledgement", () => {
@@ -45,5 +45,60 @@ describe("CareControls command acknowledgement", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /physio session/i }));
     expect(toast.success).toHaveBeenCalledWith(`Physio booked for ${rikishi.shikona}`);
+  });
+});
+
+
+describe("CulturalCareControls worker commands", () => {
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+  });
+
+  it("sends a paid consultation for the rikishi canonical person", () => {
+    const rikishi = MockFactory.createRikishi("r-culture", { shikona: "CultureTest", personId: "p-culture" });
+    const world = MockFactory.createWorld();
+    const sendCommand = vi.fn(() => true);
+    render(
+      <CulturalCareControls
+        rikishi={rikishi}
+        heyaId="h1"
+        funds={1_000_000}
+        world={world}
+        sendCommand={sendCommand}
+      />
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Consult ·/i }));
+    expect(sendCommand).toHaveBeenCalledWith({
+      type: "CONSULT_URANAI",
+      heyaId: "h1",
+      targetPersonId: "p-culture",
+      tradition: "western",
+    });
+    expect(toast.success).toHaveBeenCalled();
+  });
+
+  it("schedules omikuji on a future validated Taian date", () => {
+    const rikishi = MockFactory.createRikishi("r-culture", { shikona: "CultureTest", personId: "p-culture" });
+    const world = MockFactory.createWorld();
+    const sendCommand = vi.fn(() => true);
+    render(
+      <CulturalCareControls
+        rikishi={rikishi}
+        heyaId="h1"
+        funds={1_000_000}
+        world={world}
+        sendCommand={sendCommand}
+      />
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Omikuji on Taian/i }));
+    const cmd = sendCommand.mock.calls[0][0];
+    expect(cmd.type).toBe("SCHEDULE_CULTURAL_EVENT");
+    expect(cmd.eventKind).toBe("omikuji");
+    expect(cmd.date.year).toBeGreaterThanOrEqual(world.calendar?.year ?? 0);
+    expect(cmd.date.month).toBeGreaterThanOrEqual(1);
+    expect(cmd.date.day).toBeGreaterThanOrEqual(1);
   });
 });

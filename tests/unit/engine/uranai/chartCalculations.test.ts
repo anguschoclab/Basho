@@ -8,7 +8,9 @@ import {
   calculateWesternSign,
   calculateYakudoshi,
   horoscopeRankingForDate,
+  findNextRokuyoDate,
 } from "@/engine/uranai/calculations";
+import { diffDaysCivil } from "@/engine/calendar/civilDate";
 
 const d = (year: number, month: number, day: number) => ({ year, month, day });
 
@@ -91,4 +93,12 @@ describe("uranai chart calculations", () => {
     expect(ranking.map((r) => r.rank)).toEqual(Array.from({ length: 12 }, (_, i) => i + 1));
     expect(horoscopeRankingForDate(d(2026, 12, 2), "seed")).toEqual(ranking);
   });
+  it("finds the next requested rokuyō within one six-day cycle without using Gregorian modulo", () => {
+    const start = { year: 2026, month: 1, day: 1 };
+    const nextTaian = findNextRokuyoDate(start, "taian");
+    expect(calculateRokuyo(nextTaian).kind).toBe("taian");
+    expect(diffDaysCivil(start, nextTaian)).toBeGreaterThan(0);
+    expect(diffDaysCivil(start, nextTaian)).toBeLessThanOrEqual(6);
+  });
+
 });
