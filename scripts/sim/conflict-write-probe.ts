@@ -20,11 +20,12 @@ async function main() {
   let total = 0;
   logger.warn = ((msg: unknown, ...rest: unknown[]) => {
     const text = String(msg);
-    if (text.includes("conflicting nested write")) {
+    if (text.includes("lossy nested write")) {
       total++;
       // aggregate by the nested KEY name — which object is being clobbered
-      const m = text.match(/key "([^"]+)"/);
-      const key = m ? m[1] : "unknown";
+      const m = text.match(/key "([^"]+)" — subfields \[([^\]]+)\]/);
+      const detail = m ? `${m[1]} loses [${m[2]}]` : null;
+      const key = detail ?? "unknown";
       counts.set(key, (counts.get(key) ?? 0) + 1);
       if (total <= 5) original(`SAMPLE: ${text}`);
     }

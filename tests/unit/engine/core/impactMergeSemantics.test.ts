@@ -108,8 +108,8 @@ describe("conflicting nested writes — loud rejection (Wave 6 item 2)", () => {
       .build();
     mergeImpacts([i1, i2]);
     expect(
-      warnSpy.mock.calls.some((c) => String(c[0]).includes("conflicting nested write")),
-      "expected a conflicting-nested-write warning — the first write's subfields are silently lost"
+      warnSpy.mock.calls.some((c) => String(c[0]).includes("lossy nested write")),
+      "expected a lossy-write warning — the first write's power key vanishes"
     ).toBe(true);
     warnSpy.mockRestore();
   });
@@ -120,7 +120,7 @@ describe("conflicting nested writes — loud rejection (Wave 6 item 2)", () => {
     const i2 = createImpactBuilder("t2").updateRikishi("r1", { popularity: 9 } as never).build();
     mergeImpacts([i1, i2]);
     expect(
-      warnSpy.mock.calls.some((c) => String(c[0]).includes("conflicting nested write"))
+      warnSpy.mock.calls.some((c) => String(c[0]).includes("lossy nested write"))
     ).toBe(false);
     warnSpy.mockRestore();
   });
@@ -132,8 +132,26 @@ describe("conflicting nested writes — loud rejection (Wave 6 item 2)", () => {
     const i2 = createImpactBuilder("t2").updateRikishi("r1", { stats: shared }).build();
     mergeImpacts([i1, i2]);
     expect(
-      warnSpy.mock.calls.some((c) => String(c[0]).includes("conflicting nested write"))
+      warnSpy.mock.calls.some((c) => String(c[0]).includes("lossy nested write"))
     ).toBe(false);
+    warnSpy.mockRestore();
+  });
+});
+
+describe("lossy-write discrimination — ambiguous superset replacement does not warn", () => {
+  it("stays silent when the replacing object carries every key the discarded object had", () => {
+    const warnSpy = vi.spyOn(logger, "warn").mockImplementation(() => {});
+    // Winner is a superset-shaped snapshot: both writes carry power+speed —
+    // replacement loses no keys, and merge-time analysis cannot distinguish
+    // correct sequencing from stale baselines, so it must not warn.
+    const i1 = createImpactBuilder("t1")
+      .updateRikishi("r1", { stats: { power: 80, speed: 50 } as never })
+      .build();
+    const i2 = createImpactBuilder("t2")
+      .updateRikishi("r1", { stats: { power: 81, speed: 50 } as never })
+      .build();
+    mergeImpacts([i1, i2]);
+    expect(warnSpy.mock.calls.some((c) => String(c[0]).includes("lossy nested write"))).toBe(false);
     warnSpy.mockRestore();
   });
 });

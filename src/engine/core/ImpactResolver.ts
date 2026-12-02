@@ -825,9 +825,20 @@ function reportConflictingNestedWrites(
     if (!va || !vb || typeof va !== "object" || typeof vb !== "object") continue;
     if (Array.isArray(va) || Array.isArray(vb)) continue;
     if (va instanceof Map || vb instanceof Map) continue;
+    // True-loss discrimination: replacement of a nested object is only
+    // certainly lossy when the discarded object carries SUBFIELDS the winner
+    // lacks entirely — those keys vanish from the entity. When the winner
+    // carries every key the loser had, the collision is ambiguous by design:
+    // the winner may be a strictly-later superset snapshot (the sequenced
+    // composition pattern) or a stale-baseline overwrite — indistinguishable
+    // at merge time, so it does not warn.
+    const lostKeys = Object.keys(va as Record<string, unknown>).filter(
+      (k) => !(k in (vb as Record<string, unknown>))
+    );
+    if (lostKeys.length === 0) continue;
     warn(
-      `conflicting nested write in merged impacts: ${field} "${id}" key "${key}" — ` +
-        `the first write's nested object is silently replaced (subfields lost)`,
+      `lossy nested write in merged impacts: ${field} "${id}" key "${key}" — ` +
+        `subfields [${lostKeys.join(", ")}] are absent from the replacing object and silently vanish`,
       "ImpactResolver"
     );
   }
