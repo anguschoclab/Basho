@@ -28,6 +28,8 @@ export interface GlobalCupMatch {
 /** Participant in the Global Cup tournament */
 export interface GlobalCupParticipant {
   rikishiId: string;
+  /** Canonical persistent human identity for this named participant. */
+  personId?: string;
   shikona: string;
   rank: string;
   heyaId?: string;

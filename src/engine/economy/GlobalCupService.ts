@@ -19,6 +19,57 @@ import type {
   GlobalCupBoutResult,
 } from "@/engine/types/globalCup";
 import { getRikishi } from "@/engine/core/queries";
+import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
+import { SeededRNG } from "@/engine/core/rng";
+
+
+function findTalentCandidate(world: WorldState, id: string) {
+  const candidates = world.talentPool?.candidates;
+  if (!candidates) return undefined;
+  return Object.values(candidates).find((c) => c.candidateId === id || c.personId === id);
+}
+
+function personIdForParticipant(world: WorldState, participant: Omit<GlobalCupParticipant, "personId">): string {
+  const rikishi = world.rikishi.get(participant.rikishiId);
+  if (rikishi?.personId) return rikishi.personId;
+  if (rikishi) return `person:rikishi:${rikishi.id}`;
+  const candidate = findTalentCandidate(world, participant.rikishiId);
+  if (candidate?.personId) return candidate.personId;
+  return `person:globalCup:${participant.rikishiId}`;
+}
+
+function withPersonIds(world: WorldState, participants: Array<Omit<GlobalCupParticipant, "personId">>): GlobalCupParticipant[] {
+  return participants.map((p) => ({ ...p, personId: personIdForParticipant(world, p) }));
+}
+
+function upsertParticipantIdentities(
+  world: WorldState,
+  participants: GlobalCupParticipant[],
+  builder: ReturnType<typeof createImpactBuilder>
+): void {
+  for (const participant of participants) {
+    const personId = participant.personId;
+    if (!personId || world.personIdentities?.has(personId)) continue;
+    const rikishi = world.rikishi.get(participant.rikishiId);
+    const candidate = rikishi ? undefined : findTalentCandidate(world, participant.rikishiId);
+    const fallbackAge = new SeededRNG(`globalcup-age:${world.seed}:${participant.rikishiId}`).int(23, 31);
+    const birthYear = rikishi?.birthYear ?? candidate?.birthYear ?? world.year - fallbackAge;
+    const birthDate =
+      rikishi?.birthMonth && rikishi.birthDay
+        ? { year: rikishi.birthYear, month: rikishi.birthMonth, day: rikishi.birthDay }
+        : undefined;
+    builder.upsertPersonIdentity(
+      createPersonIdentity({
+        id: personId,
+        seed: world.seed,
+        birthYear,
+        birthDate,
+        birthplaceContext: "active_rikishi",
+        originHint: rikishi?.origin ?? candidate?.originRegion ?? participant.nationality,
+      })
+    );
+  }
+}
 
 /**
  * Selection: Top 6 JSA Rikishi (by Rank) + 2 International Challengers.
@@ -114,7 +165,7 @@ function selectParticipants(world: WorldState): GlobalCupParticipant[] {
     };
   }
 
-  return [...jsaElites, c1, c2];
+  return withPersonIds(world, [...jsaElites, c1, c2]);
 }
 
 /**
@@ -123,6 +174,7 @@ function selectParticipants(world: WorldState): GlobalCupParticipant[] {
 function initializeTournament(world: WorldState): StateImpact {
   const builder = createImpactBuilder("GlobalCupService.initializeTournament");
   const participants = selectParticipants(world);
+  upsertParticipantIdentities(world, participants, builder);
 
   // Cannot run a meaningful tournament without a full bracket.
   if (participants.length < 8) {

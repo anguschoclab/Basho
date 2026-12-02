@@ -146,6 +146,7 @@ const FOREIGN_ORIGIN_FALLBACKS: Record<string, PersonBirthPlace> = {
   "South Korea": { country: "South Korea", region: "Seoul", city: "Seoul", latitude: 37.5665, longitude: 126.978, timeZoneOffsetMinutes: 540, precision: "city" },
   Tonga: { country: "Tonga", region: "Tongatapu", city: "Nukuʻalofa", latitude: -21.1394, longitude: -175.2018, timeZoneOffsetMinutes: 780, precision: "city" },
   Egypt: { country: "Egypt", region: "Cairo", city: "Cairo", latitude: 30.0444, longitude: 31.2357, timeZoneOffsetMinutes: 120, precision: "city" },
+  Estonia: { country: "Estonia", region: "Tallinn", city: "Tallinn", latitude: 59.437, longitude: 24.7536, timeZoneOffsetMinutes: 120, precision: "city" },
   "United Kingdom": { country: "United Kingdom", region: "London", city: "London", latitude: 51.5072, longitude: -0.1276, timeZoneOffsetMinutes: 0, precision: "city" },
 };
 

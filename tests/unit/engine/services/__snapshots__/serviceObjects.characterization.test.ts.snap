@@ -1099,6 +1099,358 @@ exports[`GlobalCupService — golden master > initializeTournament impact 1`] = 
     "source": "GlobalCupService.initializeTournament",
     "timestamp": 1
   },
+  "personIdentityUpserts": {
+    "__map": [
+      [
+        "person:globalCup:challenger_2026_1",
+        {
+          "id": "person:globalCup:challenger_2026_1",
+          "birthDate": {
+            "year": 1997,
+            "month": 7,
+            "day": 18
+          },
+          "birthTime": {
+            "precision": "exact",
+            "hour": 1,
+            "minute": 5
+          },
+          "birthPlace": {
+            "country": "Mongolia",
+            "region": "Ulaanbaatar",
+            "city": "Ulaanbaatar",
+            "latitude": 47.8864,
+            "longitude": 106.9057,
+            "timeZoneOffsetMinutes": 480,
+            "precision": "city"
+          },
+          "birthPlacePrecision": "exact",
+          "bloodType": "AB",
+          "culturalProfile": {
+            "belief": {
+              "eto": 85,
+              "nineStarKi": 78,
+              "fourPillars": 34,
+              "western": 100,
+              "sukuyo": 32,
+              "rokuyo": 25,
+              "yakudoshi": 28,
+              "omikuji": 31,
+              "bloodType": 66
+            },
+            "ritualAffinity": 34,
+            "omenSensitivity": 64,
+            "reassuranceResponse": 23,
+            "socialConformity": 39
+          },
+          "provenance": "generated"
+        }
+      ],
+      [
+        "person:globalCup:challenger_2026_2",
+        {
+          "id": "person:globalCup:challenger_2026_2",
+          "birthDate": {
+            "year": 2003,
+            "month": 9,
+            "day": 27
+          },
+          "birthTime": {
+            "precision": "exact",
+            "hour": 10,
+            "minute": 35
+          },
+          "birthPlace": {
+            "country": "Estonia",
+            "region": "Tallinn",
+            "city": "Tallinn",
+            "latitude": 59.437,
+            "longitude": 24.7536,
+            "timeZoneOffsetMinutes": 120,
+            "precision": "city"
+          },
+          "birthPlacePrecision": "exact",
+          "bloodType": "A",
+          "culturalProfile": {
+            "belief": {
+              "eto": 76,
+              "nineStarKi": 24,
+              "fourPillars": 33,
+              "western": 44,
+              "sukuyo": 67,
+              "rokuyo": 34,
+              "yakudoshi": 70,
+              "omikuji": 34,
+              "bloodType": 37
+            },
+            "ritualAffinity": 49,
+            "omenSensitivity": 97,
+            "reassuranceResponse": 92,
+            "socialConformity": 21
+          },
+          "provenance": "generated"
+        }
+      ],
+      [
+        "person:rikishi:r-jry",
+        {
+          "id": "person:rikishi:r-jry",
+          "birthDate": {
+            "year": 1995,
+            "month": 5,
+            "day": 11
+          },
+          "birthTime": {
+            "precision": "exact",
+            "hour": 19,
+            "minute": 35
+          },
+          "birthPlace": {
+            "country": "Japan",
+            "region": "Shimane",
+            "timeZoneOffsetMinutes": 540,
+            "precision": "region",
+            "weight": 5
+          },
+          "birthPlacePrecision": "region",
+          "bloodType": "A",
+          "culturalProfile": {
+            "belief": {
+              "eto": 4,
+              "nineStarKi": 3,
+              "fourPillars": 80,
+              "western": 64,
+              "sukuyo": 1,
+              "rokuyo": 49,
+              "yakudoshi": 6,
+              "omikuji": 38,
+              "bloodType": 64
+            },
+            "ritualAffinity": 22,
+            "omenSensitivity": 91,
+            "reassuranceResponse": 57,
+            "socialConformity": 87
+          },
+          "provenance": "generated"
+        }
+      ],
+      [
+        "person:rikishi:r-komu",
+        {
+          "id": "person:rikishi:r-komu",
+          "birthDate": {
+            "year": 1995,
+            "month": 7,
+            "day": 1
+          },
+          "birthTime": {
+            "precision": "exact",
+            "hour": 10,
+            "minute": 14
+          },
+          "birthPlace": {
+            "country": "Japan",
+            "region": "Fukuoka",
+            "timeZoneOffsetMinutes": 540,
+            "precision": "region",
+            "weight": 21
+          },
+          "birthPlacePrecision": "region",
+          "bloodType": "A",
+          "culturalProfile": {
+            "belief": {
+              "eto": 8,
+              "nineStarKi": 97,
+              "fourPillars": 4,
+              "western": 91,
+              "sukuyo": 7,
+              "rokuyo": 66,
+              "yakudoshi": 58,
+              "omikuji": 63,
+              "bloodType": 61
+            },
+            "ritualAffinity": 33,
+            "omenSensitivity": 0,
+            "reassuranceResponse": 72,
+            "socialConformity": 6
+          },
+          "provenance": "generated"
+        }
+      ],
+      [
+        "person:rikishi:r-m1",
+        {
+          "id": "person:rikishi:r-m1",
+          "birthDate": {
+            "year": 1995,
+            "month": 7,
+            "day": 11
+          },
+          "birthTime": {
+            "precision": "exact",
+            "hour": 0,
+            "minute": 51
+          },
+          "birthPlace": {
+            "country": "Japan",
+            "region": "Tochigi",
+            "timeZoneOffsetMinutes": 540,
+            "precision": "region",
+            "weight": 12
+          },
+          "birthPlacePrecision": "region",
+          "bloodType": "AB",
+          "culturalProfile": {
+            "belief": {
+              "eto": 87,
+              "nineStarKi": 81,
+              "fourPillars": 81,
+              "western": 45,
+              "sukuyo": 57,
+              "rokuyo": 11,
+              "yakudoshi": 19,
+              "omikuji": 91,
+              "bloodType": 13
+            },
+            "ritualAffinity": 13,
+            "omenSensitivity": 52,
+            "reassuranceResponse": 19,
+            "socialConformity": 47
+          },
+          "provenance": "generated"
+        }
+      ],
+      [
+        "person:rikishi:r-ozeki",
+        {
+          "id": "person:rikishi:r-ozeki",
+          "birthDate": {
+            "year": 1995,
+            "month": 9,
+            "day": 29
+          },
+          "birthTime": {
+            "precision": "exact",
+            "hour": 22,
+            "minute": 19
+          },
+          "birthPlace": {
+            "country": "Japan",
+            "region": "Mie",
+            "timeZoneOffsetMinutes": 540,
+            "precision": "region",
+            "weight": 13
+          },
+          "birthPlacePrecision": "region",
+          "bloodType": "A",
+          "culturalProfile": {
+            "belief": {
+              "eto": 77,
+              "nineStarKi": 10,
+              "fourPillars": 25,
+              "western": 66,
+              "sukuyo": 44,
+              "rokuyo": 38,
+              "yakudoshi": 85,
+              "omikuji": 19,
+              "bloodType": 66
+            },
+            "ritualAffinity": 46,
+            "omenSensitivity": 44,
+            "reassuranceResponse": 20,
+            "socialConformity": 34
+          },
+          "provenance": "generated"
+        }
+      ],
+      [
+        "person:rikishi:r-seki",
+        {
+          "id": "person:rikishi:r-seki",
+          "birthDate": {
+            "year": 1995,
+            "month": 4,
+            "day": 22
+          },
+          "birthTime": {
+            "precision": "exact",
+            "hour": 17,
+            "minute": 47
+          },
+          "birthPlace": {
+            "country": "Japan",
+            "region": "Okinawa",
+            "timeZoneOffsetMinutes": 540,
+            "precision": "region",
+            "weight": 11
+          },
+          "birthPlacePrecision": "region",
+          "bloodType": "B",
+          "culturalProfile": {
+            "belief": {
+              "eto": 49,
+              "nineStarKi": 9,
+              "fourPillars": 68,
+              "western": 90,
+              "sukuyo": 47,
+              "rokuyo": 23,
+              "yakudoshi": 61,
+              "omikuji": 92,
+              "bloodType": 48
+            },
+            "ritualAffinity": 91,
+            "omenSensitivity": 32,
+            "reassuranceResponse": 16,
+            "socialConformity": 10
+          },
+          "provenance": "generated"
+        }
+      ],
+      [
+        "person:rikishi:r-yoko",
+        {
+          "id": "person:rikishi:r-yoko",
+          "birthDate": {
+            "year": 1995,
+            "month": 8,
+            "day": 9
+          },
+          "birthTime": {
+            "precision": "exact",
+            "hour": 18,
+            "minute": 27
+          },
+          "birthPlace": {
+            "country": "Japan",
+            "region": "Chiba",
+            "timeZoneOffsetMinutes": 540,
+            "precision": "region",
+            "weight": 28
+          },
+          "birthPlacePrecision": "region",
+          "bloodType": "A",
+          "culturalProfile": {
+            "belief": {
+              "eto": 95,
+              "nineStarKi": 52,
+              "fourPillars": 64,
+              "western": 97,
+              "sukuyo": 39,
+              "rokuyo": 91,
+              "yakudoshi": 23,
+              "omikuji": 50,
+              "bloodType": 78
+            },
+            "ritualAffinity": 79,
+            "omenSensitivity": 34,
+            "reassuranceResponse": 75,
+            "socialConformity": 57
+          },
+          "provenance": "generated"
+        }
+      ]
+    ]
+  },
   "worldFields": {
     "globalCup": {
       "year": 2026,
@@ -1112,7 +1464,8 @@ exports[`GlobalCupService — golden master > initializeTournament impact 1`] = 
           "heyaId": "heya-r-yoko",
           "nationality": "JP",
           "isChallenger": false,
-          "seed": 1
+          "seed": 1,
+          "personId": "person:rikishi:r-yoko"
         },
         {
           "rikishiId": "r-ozeki",
@@ -1121,7 +1474,8 @@ exports[`GlobalCupService — golden master > initializeTournament impact 1`] = 
           "heyaId": "heya-r-ozeki",
           "nationality": "JP",
           "isChallenger": false,
-          "seed": 2
+          "seed": 2,
+          "personId": "person:rikishi:r-ozeki"
         },
         {
           "rikishiId": "r-seki",
@@ -1130,7 +1484,8 @@ exports[`GlobalCupService — golden master > initializeTournament impact 1`] = 
           "heyaId": "heya-r-seki",
           "nationality": "JP",
           "isChallenger": false,
-          "seed": 3
+          "seed": 3,
+          "personId": "person:rikishi:r-seki"
         },
         {
           "rikishiId": "r-komu",
@@ -1139,7 +1494,8 @@ exports[`GlobalCupService — golden master > initializeTournament impact 1`] = 
           "heyaId": "heya-r-komu",
           "nationality": "JP",
           "isChallenger": false,
-          "seed": 4
+          "seed": 4,
+          "personId": "person:rikishi:r-komu"
         },
         {
           "rikishiId": "r-m1",
@@ -1148,7 +1504,8 @@ exports[`GlobalCupService — golden master > initializeTournament impact 1`] = 
           "heyaId": "heya-r-m1",
           "nationality": "JP",
           "isChallenger": false,
-          "seed": 5
+          "seed": 5,
+          "personId": "person:rikishi:r-m1"
         },
         {
           "rikishiId": "r-jry",
@@ -1157,7 +1514,8 @@ exports[`GlobalCupService — golden master > initializeTournament impact 1`] = 
           "heyaId": "heya-r-jry",
           "nationality": "JP",
           "isChallenger": false,
-          "seed": 6
+          "seed": 6,
+          "personId": "person:rikishi:r-jry"
         },
         {
           "rikishiId": "challenger_2026_1",
@@ -1165,7 +1523,8 @@ exports[`GlobalCupService — golden master > initializeTournament impact 1`] = 
           "rank": "Ozeki",
           "nationality": "Mongolia",
           "isChallenger": true,
-          "seed": 7
+          "seed": 7,
+          "personId": "person:globalCup:challenger_2026_1"
         },
         {
           "rikishiId": "challenger_2026_2",
@@ -1173,7 +1532,8 @@ exports[`GlobalCupService — golden master > initializeTournament impact 1`] = 
           "rank": "Ozeki",
           "nationality": "Estonia",
           "isChallenger": true,
-          "seed": 8
+          "seed": 8,
+          "personId": "person:globalCup:challenger_2026_2"
         }
       ],
       "bracket": [
@@ -1232,6 +1592,7 @@ exports[`GlobalCupService — golden master > selectParticipants ordering + fore
     "heyaId": "heya-r-yoko",
     "isChallenger": false,
     "nationality": "JP",
+    "personId": "person:rikishi:r-yoko",
     "rank": "yokozuna",
     "rikishiId": "r-yoko",
     "seed": 1,
@@ -1241,6 +1602,7 @@ exports[`GlobalCupService — golden master > selectParticipants ordering + fore
     "heyaId": "heya-r-ozeki",
     "isChallenger": false,
     "nationality": "JP",
+    "personId": "person:rikishi:r-ozeki",
     "rank": "ozeki",
     "rikishiId": "r-ozeki",
     "seed": 2,
@@ -1250,6 +1612,7 @@ exports[`GlobalCupService — golden master > selectParticipants ordering + fore
     "heyaId": "heya-r-seki",
     "isChallenger": false,
     "nationality": "JP",
+    "personId": "person:rikishi:r-seki",
     "rank": "sekiwake",
     "rikishiId": "r-seki",
     "seed": 3,
@@ -1259,6 +1622,7 @@ exports[`GlobalCupService — golden master > selectParticipants ordering + fore
     "heyaId": "heya-r-komu",
     "isChallenger": false,
     "nationality": "JP",
+    "personId": "person:rikishi:r-komu",
     "rank": "komusubi",
     "rikishiId": "r-komu",
     "seed": 4,
@@ -1268,6 +1632,7 @@ exports[`GlobalCupService — golden master > selectParticipants ordering + fore
     "heyaId": "heya-r-m1",
     "isChallenger": false,
     "nationality": "JP",
+    "personId": "person:rikishi:r-m1",
     "rank": "maegashira",
     "rikishiId": "r-m1",
     "seed": 5,
@@ -1277,6 +1642,7 @@ exports[`GlobalCupService — golden master > selectParticipants ordering + fore
     "heyaId": "heya-r-jry",
     "isChallenger": false,
     "nationality": "JP",
+    "personId": "person:rikishi:r-jry",
     "rank": "maegashira",
     "rikishiId": "r-jry",
     "seed": 6,
@@ -1285,6 +1651,7 @@ exports[`GlobalCupService — golden master > selectParticipants ordering + fore
   {
     "isChallenger": true,
     "nationality": "Mongolia",
+    "personId": "person:globalCup:challenger_2026_1",
     "rank": "Ozeki",
     "rikishiId": "challenger_2026_1",
     "seed": 7,
@@ -1293,6 +1660,7 @@ exports[`GlobalCupService — golden master > selectParticipants ordering + fore
   {
     "isChallenger": true,
     "nationality": "Estonia",
+    "personId": "person:globalCup:challenger_2026_2",
     "rank": "Ozeki",
     "rikishiId": "challenger_2026_2",
     "seed": 8,

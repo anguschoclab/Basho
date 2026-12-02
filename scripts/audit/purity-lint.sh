@@ -19,7 +19,33 @@ VIOLATIONS=0
 # Exclude ImpactBuilder.ts and ImpactResolver.ts (authorized mutation sites)
 # Exclude test files
 
-for pattern in "world.heyas.set" "world.rikishi.set" "world.staff.set" "world.oyakata.set" "world.sponsorPool.sponsors.set" "world.activeRikishiIds.add" "world.activeRikishiIds.delete"; do
+# Wave 6 item 4 expansion: the pattern list now covers every Map/Set-typed
+# WorldState field, not just the original hardcoded handful. Scope note: this
+# lint catches direct `world.X.set` literal mutation only — writes through
+# local aliases (including legitimate clone-then-set patterns) are invisible
+# to it by design.
+# DELIBERATE EXCLUSION: world.personIdentities is not yet linted —
+# PersonIdentityService.ensurePersonIdentity mutates it directly and the
+# correct impact channel (personIdentityUpserts) exists but is unwired.
+# That is a live decision in active feature work; see the Wave 6 progress
+# log before adding the pattern.
+for pattern in \
+  "world.heyas.set" \
+  "world.rikishi.set" \
+  "world.staff.set" \
+  "world.oyakata.set" \
+  "world.sponsorPool.sponsors.set" \
+  "world.activeRikishiIds.add" \
+  "world.activeRikishiIds.delete" \
+  "world.trainingState.set" \
+  "world.historicalRikishi.set" \
+  "world.closedHeyas.set" \
+  "world.sparringPairs.set" \
+  "world.heyaBrandIdentities.set" \
+  "world.rikishi.delete" \
+  "world.heyas.delete" \
+  "world.staff.delete" \
+  "world.oyakata.delete"; do
   matches=$(grep -rn "$pattern" src/engine/ \
     --include="*.ts" \
     --exclude="ImpactBuilder.ts" \
