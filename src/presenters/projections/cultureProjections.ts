@@ -2,7 +2,7 @@ import { compareCivilDates, formatCivilDate } from "@/engine/calendar/civilDate"
 import { getWorldCivilDate } from "@/engine/calendar/worldCivilDate";
 import type { WorldState } from "@/engine/types/world";
 import type { CulturalReading, RitualPolicy } from "@/engine/types/uranai";
-import { calculateRokuyo, findNextRokuyoDate, horoscopeRankingForDate } from "@/engine/uranai/calculations";
+import { calculateRokuyo, calculateYakudoshi, findNextRokuyoDate, horoscopeRankingForDate } from "@/engine/uranai/calculations";
 
 export interface StableCultureDTO {
   heyaId: string;
@@ -13,6 +13,7 @@ export interface StableCultureDTO {
   horoscopeBottom?: { sign: string; rank: number; luckyColor: string; luckyItem: string };
   policy?: RitualPolicy;
   activeEffectCount: number;
+  yakudoshiWatch: Array<{ personId: string; targetName: string; phase: "main" | "adjacent"; countedAge: number }>;
   scheduled: Array<{
     id: string;
     targetPersonId?: string;
@@ -53,6 +54,17 @@ export function projectStableCulture(world: WorldState, heyaId: string): StableC
     horoscopeBottom: rankings.at(-1),
     policy: culture?.ritualPolicy,
     activeEffectCount: Object.values(culture?.activeEffects ?? {}).filter((effect) => compareCivilDates(today, effect.expiresOn) <= 0).length,
+    yakudoshiWatch: Array.from(world.rikishi.values())
+      .filter((rikishi) => rikishi.heyaId === heyaId && !rikishi.isRetired && rikishi.personId)
+      .flatMap((rikishi) => {
+        const person = world.personIdentities?.get(rikishi.personId ?? "");
+        if (!person) return [];
+        const yaku = calculateYakudoshi(person.birthDate, today.year, person.sex);
+        return yaku.phase === "main" || yaku.phase === "adjacent"
+          ? [{ personId: person.id, targetName: rikishi.shikona ?? rikishi.name ?? rikishi.id, phase: yaku.phase, countedAge: yaku.countedAge }]
+          : [];
+      })
+      .sort((a, b) => (a.phase === b.phase ? a.targetName.localeCompare(b.targetName) : a.phase === "main" ? -1 : 1)),
     scheduled: Object.values(culture?.scheduledActions ?? {})
       .sort((a, b) => compareCivilDates(a.date, b.date) || a.id.localeCompare(b.id))
       .slice(0, 8)

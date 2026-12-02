@@ -97,6 +97,20 @@ export function StableCulturePanel({
           </div>
         </div>
 
+
+        {projection.yakudoshiWatch.length > 0 && (
+          <div className="rounded border border-gold/30 bg-gold/5 p-3">
+            <div className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Yakudoshi watch</div>
+            <div className="mt-1 flex flex-wrap gap-2 text-xs">
+              {projection.yakudoshiWatch.map((row) => (
+                <Badge key={row.personId} variant="outline" className="font-bold">
+                  {row.targetName} · {row.phase} · counted age {row.countedAge}
+                </Badge>
+              ))}
+            </div>
+          </div>
+        )}
+
         {(projection.scheduled.length > 0 || projection.recentReadings.length > 0) && (
           <div className="grid gap-3 md:grid-cols-2">
             {projection.scheduled.length > 0 && (
