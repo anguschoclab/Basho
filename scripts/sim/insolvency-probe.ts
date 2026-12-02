@@ -26,7 +26,7 @@ async function main() {
   console.log(`start avg=${Math.round(start.reduce((a, b) => a + b, 0) / start.length) / 1e6}M min=${Math.min(...start) / 1e6}M`);
 
   // simulate one year (52 weeks)
-  const simmed = runAutoSim(world, { duration: { type: "years", count: 1 }, stopConditions: [], verbosity: "minimal" });
+  const simmed = runAutoSim(world, { duration: { type: "years", count: 1 }, stopConditions: [], verbosity: "minimal", delegationPolicy: "balanced", observerMode: true });
   const w = simmed.finalWorld;
   console.log("\n=== after 1 year ===");
 
