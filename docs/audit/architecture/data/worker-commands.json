@@ -1,0 +1,1705 @@
+{
+  "generated": "2026-12-02",
+  "commit": "38658c54f",
+  "commands": [
+    {
+      "type": "ACCEPT_EXHIBITION",
+      "references": [
+        "src/components/dashboard/DashboardStatusSections.tsx",
+        "src/engine/worker/commands/meta.ts",
+        "src/engine/worker/types.ts",
+        "src/pages/RegionalHubPage.tsx"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/commands/meta.ts",
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/components/dashboard/DashboardStatusSections.tsx",
+        "src/pages/RegionalHubPage.tsx"
+      ],
+      "exactDispatchFiles": [
+        "src/components/dashboard/DashboardStatusSections.tsx",
+        "src/pages/RegionalHubPage.tsx"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId",
+        "if (!"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "ADD_SPARRING_PAIR",
+      "references": [
+        "src/engine/worker/commands/heya.ts",
+        "src/engine/worker/types.ts",
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/commands/heya.ts",
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "exactDispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId",
+        "if (!"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "ADVANCE_TUTORIAL_STEP",
+      "references": [
+        "src/engine/worker/types.ts",
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "exactDispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "APPLY_PRESS_CONFERENCE",
+      "references": [
+        "src/engine/worker/types.ts",
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "exactDispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "ASSIGN_MENTOR",
+      "references": [
+        "src/engine/worker/commands/heya.ts",
+        "src/engine/worker/types.ts",
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/commands/heya.ts",
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "exactDispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId",
+        "if (!"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "BOOKMARK_ENTITY",
+      "references": [
+        "src/engine/worker/types.ts",
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "exactDispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "BUILD_FOREIGN_ACADEMY",
+      "references": [
+        "src/engine/worker/types.ts",
+        "src/pages/RegionalHubPage.tsx"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/pages/RegionalHubPage.tsx"
+      ],
+      "exactDispatchFiles": [
+        "src/pages/RegionalHubPage.tsx"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "BUILD_INFRASTRUCTURE",
+      "references": [
+        "src/engine/worker/commands/heya.ts",
+        "src/engine/worker/types.ts",
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/commands/heya.ts",
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "exactDispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId",
+        "if (!"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "BUILD_YOUTH_ACADEMY",
+      "references": [
+        "src/components/stable/StablePageTabs.tsx",
+        "src/engine/worker/types.ts",
+        "src/pages/YouthAcademyPage.tsx"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/components/stable/StablePageTabs.tsx",
+        "src/pages/YouthAcademyPage.tsx"
+      ],
+      "exactDispatchFiles": [
+        "src/components/stable/StablePageTabs.tsx",
+        "src/pages/YouthAcademyPage.tsx"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "BUY_MYOSEKI",
+      "references": [
+        "src/engine/worker/types.ts",
+        "src/hooks/useMyosekiMarket.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/hooks/useMyosekiMarket.ts"
+      ],
+      "exactDispatchFiles": [
+        "src/hooks/useMyosekiMarket.ts"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "BUY_PHYSIO",
+      "references": [
+        "src/components/rikishi/RikishiCarePanelSections.tsx",
+        "src/engine/worker/commands/heya.ts",
+        "src/engine/worker/types.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/commands/heya.ts",
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/components/rikishi/RikishiCarePanelSections.tsx"
+      ],
+      "exactDispatchFiles": [
+        "src/components/rikishi/RikishiCarePanelSections.tsx"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId",
+        "if (!"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "CHANGE_ICHIMON",
+      "references": [
+        "src/components/governance/GovernancePoliticsTab.tsx",
+        "src/engine/worker/types.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/components/governance/GovernancePoliticsTab.tsx"
+      ],
+      "exactDispatchFiles": [
+        "src/components/governance/GovernancePoliticsTab.tsx"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "COMPLETE_TUTORIAL",
+      "references": [
+        "src/engine/worker/types.ts",
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "exactDispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "DECLINE_EXHIBITION",
+      "references": [
+        "src/components/dashboard/DashboardStatusSections.tsx",
+        "src/engine/worker/types.ts",
+        "src/pages/RegionalHubPage.tsx"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/components/dashboard/DashboardStatusSections.tsx",
+        "src/pages/RegionalHubPage.tsx"
+      ],
+      "exactDispatchFiles": [
+        "src/components/dashboard/DashboardStatusSections.tsx",
+        "src/pages/RegionalHubPage.tsx"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "FINISH_EXHIBITION",
+      "references": [
+        "src/engine/worker/types.ts",
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "exactDispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "FIRE_STAFF",
+      "references": [
+        "src/engine/worker/types.ts",
+        "src/pages/StaffPage.tsx"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/pages/StaffPage.tsx"
+      ],
+      "exactDispatchFiles": [
+        "src/pages/StaffPage.tsx"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "GO_ON_HOLIDAY",
+      "references": [
+        "src/engine/worker/commands/meta.ts",
+        "src/engine/worker/engine.worker.ts",
+        "src/engine/worker/types.ts",
+        "src/state/game/provider/useCommandActions.ts",
+        "src/state/stores/gameStore.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/commands/meta.ts",
+        "src/engine/worker/engine.worker.ts",
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts",
+        "src/state/stores/gameStore.ts"
+      ],
+      "exactDispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId",
+        "if (!",
+        "warn("
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "HANDLE_MEDIA_EVENT",
+      "references": [
+        "src/components/media/MediaPageSections.tsx",
+        "src/engine/worker/types.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/components/media/MediaPageSections.tsx"
+      ],
+      "exactDispatchFiles": [
+        "src/components/media/MediaPageSections.tsx"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "HIRE_ACADEMY_STAFF",
+      "references": [
+        "src/components/stable/StablePageTabs.tsx",
+        "src/engine/worker/types.ts",
+        "src/pages/YouthAcademyPage.tsx"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/components/stable/StablePageTabs.tsx",
+        "src/pages/YouthAcademyPage.tsx"
+      ],
+      "exactDispatchFiles": [
+        "src/components/stable/StablePageTabs.tsx",
+        "src/pages/YouthAcademyPage.tsx"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "HIRE_STAFF",
+      "references": [
+        "src/engine/worker/types.ts",
+        "src/pages/StaffPage.tsx"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/pages/StaffPage.tsx"
+      ],
+      "exactDispatchFiles": [
+        "src/pages/StaffPage.tsx"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "HIRE_STAFF_CANDIDATE",
+      "references": [
+        "src/engine/worker/types.ts",
+        "src/pages/StaffPage.tsx"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/pages/StaffPage.tsx"
+      ],
+      "exactDispatchFiles": [
+        "src/pages/StaffPage.tsx"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "INVEST_ACADEMY",
+      "references": [
+        "src/components/stable/StablePageTabs.tsx",
+        "src/engine/worker/types.ts",
+        "src/pages/YouthAcademyPage.tsx"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/components/stable/StablePageTabs.tsx",
+        "src/pages/YouthAcademyPage.tsx"
+      ],
+      "exactDispatchFiles": [
+        "src/components/stable/StablePageTabs.tsx",
+        "src/pages/YouthAcademyPage.tsx"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "INVEST_IN_FACILITY",
+      "references": [
+        "src/engine/worker/commands/heya.ts",
+        "src/engine/worker/types.ts",
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/commands/heya.ts",
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "exactDispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId",
+        "if (!"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "ISSUE_RULING",
+      "references": [
+        "src/components/governance/GovernanceOverviewTab.tsx",
+        "src/engine/worker/types.ts",
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/components/governance/GovernanceOverviewTab.tsx",
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "exactDispatchFiles": [
+        "src/components/governance/GovernanceOverviewTab.tsx",
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "LEASE_MYOSEKI",
+      "references": [
+        "src/engine/worker/types.ts",
+        "src/hooks/useMyosekiMarket.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/hooks/useMyosekiMarket.ts"
+      ],
+      "exactDispatchFiles": [
+        "src/hooks/useMyosekiMarket.ts"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "LIST_MYOSEKI_FOR_SALE",
+      "references": [
+        "src/engine/worker/types.ts",
+        "src/hooks/useMyosekiMarket.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/hooks/useMyosekiMarket.ts"
+      ],
+      "exactDispatchFiles": [
+        "src/hooks/useMyosekiMarket.ts"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "LOAD_WORLD",
+      "references": [
+        "src/engine/worker/types.ts",
+        "src/state/game/gameActions.ts",
+        "src/state/game/gameReducer.ts",
+        "src/state/game/gameTypes.ts",
+        "src/state/game/provider/useWorkerSync.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/state/game/provider/useWorkerSync.ts"
+      ],
+      "exactDispatchFiles": [
+        "src/state/game/provider/useWorkerSync.ts"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "MANAGE_ACADEMY",
+      "references": [
+        "src/engine/worker/types.ts",
+        "src/pages/RegionalHubPage.tsx"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/pages/RegionalHubPage.tsx"
+      ],
+      "exactDispatchFiles": [
+        "src/pages/RegionalHubPage.tsx"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "OFFER_CONTRACT",
+      "references": [
+        "src/engine/worker/types.ts",
+        "src/hooks/useRecruitingState.ts",
+        "src/pages/TalentPoolPage.tsx"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/hooks/useRecruitingState.ts",
+        "src/pages/TalentPoolPage.tsx"
+      ],
+      "exactDispatchFiles": [
+        "src/hooks/useRecruitingState.ts",
+        "src/pages/TalentPoolPage.tsx"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "PAUSE_SIM",
+      "references": [
+        "src/components/layout/TopNavBarSections.tsx",
+        "src/engine/worker/types.ts",
+        "src/state/stores/gameStore.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/components/layout/TopNavBarSections.tsx",
+        "src/state/stores/gameStore.ts"
+      ],
+      "exactDispatchFiles": [
+        "src/components/layout/TopNavBarSections.tsx",
+        "src/state/stores/gameStore.ts"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "PLAYER_FOUND_STABLE",
+      "references": [
+        "src/components/stable/StablePageTabs.tsx",
+        "src/engine/worker/types.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/components/stable/StablePageTabs.tsx"
+      ],
+      "exactDispatchFiles": [
+        "src/components/stable/StablePageTabs.tsx"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "POACH_CANDIDATE",
+      "references": [
+        "src/engine/worker/types.ts",
+        "src/pages/CandidatePoolPage.tsx"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/pages/CandidatePoolPage.tsx"
+      ],
+      "exactDispatchFiles": [
+        "src/pages/CandidatePoolPage.tsx"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "PREPAY_LOAN",
+      "references": [
+        "src/engine/worker/types.ts",
+        "src/pages/EconomyPage.tsx"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/pages/EconomyPage.tsx"
+      ],
+      "exactDispatchFiles": [
+        "src/pages/EconomyPage.tsx"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "PROMOTE_INTAKE",
+      "references": [
+        "src/components/stable/StablePageTabs.tsx",
+        "src/engine/worker/types.ts",
+        "src/pages/YouthAcademyPage.tsx"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/components/stable/StablePageTabs.tsx",
+        "src/pages/YouthAcademyPage.tsx"
+      ],
+      "exactDispatchFiles": [
+        "src/components/stable/StablePageTabs.tsx",
+        "src/pages/YouthAcademyPage.tsx"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "PROPOSE_COUNCIL_MOTION",
+      "references": [
+        "src/components/governance/RikishiCouncilPanel.tsx",
+        "src/engine/worker/types.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/components/governance/RikishiCouncilPanel.tsx"
+      ],
+      "exactDispatchFiles": [
+        "src/components/governance/RikishiCouncilPanel.tsx"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "RECRUIT_SPONSOR",
+      "references": [
+        "src/engine/worker/types.ts",
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "exactDispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "REMOVE_MENTOR",
+      "references": [
+        "src/engine/worker/commands/heya.ts",
+        "src/engine/worker/types.ts",
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/commands/heya.ts",
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "exactDispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId",
+        "if (!"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "REMOVE_SPARRING_PAIR",
+      "references": [
+        "src/engine/worker/commands/heya.ts",
+        "src/engine/worker/types.ts",
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/commands/heya.ts",
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "exactDispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId",
+        "if (!"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "REMOVE_TSUKEBITO",
+      "references": [
+        "src/components/stable/StablePageTabs.tsx",
+        "src/engine/worker/commands/heya.ts",
+        "src/engine/worker/types.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/commands/heya.ts",
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/components/stable/StablePageTabs.tsx"
+      ],
+      "exactDispatchFiles": [
+        "src/components/stable/StablePageTabs.tsx"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId",
+        "if (!"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "RENEW_SPONSOR",
+      "references": [
+        "src/components/economy/SponsorContractsPanel.tsx",
+        "src/engine/worker/types.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/components/economy/SponsorContractsPanel.tsx"
+      ],
+      "exactDispatchFiles": [
+        "src/components/economy/SponsorContractsPanel.tsx"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "REPAIR_INFRASTRUCTURE",
+      "references": [
+        "src/engine/worker/commands/heya.ts",
+        "src/engine/worker/types.ts",
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/commands/heya.ts",
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "exactDispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId",
+        "if (!"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "REQUEST_BAILOUT",
+      "references": [
+        "src/engine/worker/types.ts",
+        "src/hooks/useEconomyDerived.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/hooks/useEconomyDerived.ts"
+      ],
+      "exactDispatchFiles": [
+        "src/hooks/useEconomyDerived.ts"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "REQUEST_DEGEIKO",
+      "references": [
+        "src/components/training/DegeikoPanel.tsx",
+        "src/engine/worker/commands/heya.ts",
+        "src/engine/worker/types.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/commands/heya.ts",
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/components/training/DegeikoPanel.tsx"
+      ],
+      "exactDispatchFiles": [
+        "src/components/training/DegeikoPanel.tsx"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId",
+        "if (!"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "REQUEST_POLITICAL_FAVOR",
+      "references": [
+        "src/components/governance/GovernancePoliticsTab.tsx",
+        "src/engine/worker/types.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/components/governance/GovernancePoliticsTab.tsx"
+      ],
+      "exactDispatchFiles": [
+        "src/components/governance/GovernancePoliticsTab.tsx"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "RESOLVE_CRISIS",
+      "references": [
+        "src/components/governance/CrisisModal.tsx",
+        "src/engine/worker/types.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/components/governance/CrisisModal.tsx"
+      ],
+      "exactDispatchFiles": [
+        "src/components/governance/CrisisModal.tsx"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "RESOLVE_LOOP_DECISION",
+      "references": [
+        "src/components/dashboard/ActionQueueWidget.tsx",
+        "src/components/governance/CrisisModal.tsx",
+        "src/engine/worker/types.ts",
+        "src/pages/WeeklyDigestPage.tsx"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/components/dashboard/ActionQueueWidget.tsx",
+        "src/components/governance/CrisisModal.tsx",
+        "src/pages/WeeklyDigestPage.tsx"
+      ],
+      "exactDispatchFiles": [
+        "src/components/dashboard/ActionQueueWidget.tsx",
+        "src/components/governance/CrisisModal.tsx",
+        "src/pages/WeeklyDigestPage.tsx"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "RESUME_SIM",
+      "references": [
+        "src/components/layout/TopNavBarSections.tsx",
+        "src/engine/worker/types.ts",
+        "src/state/stores/gameStore.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/components/layout/TopNavBarSections.tsx",
+        "src/state/stores/gameStore.ts"
+      ],
+      "exactDispatchFiles": [
+        "src/components/layout/TopNavBarSections.tsx",
+        "src/state/stores/gameStore.ts"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "RETIRE_RIKISHI",
+      "references": [
+        "src/engine/worker/commands/heya.ts",
+        "src/engine/worker/types.ts",
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/commands/heya.ts",
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "exactDispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId",
+        "if (!"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "RETURN_MYOSEKI_LEASE",
+      "references": [
+        "src/engine/worker/types.ts",
+        "src/hooks/useMyosekiMarket.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/hooks/useMyosekiMarket.ts"
+      ],
+      "exactDispatchFiles": [
+        "src/hooks/useMyosekiMarket.ts"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "SCOUT_CANDIDATE",
+      "references": [
+        "src/engine/worker/types.ts",
+        "src/hooks/useRecruitingState.ts",
+        "src/pages/TalentPoolPage.tsx"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/hooks/useRecruitingState.ts",
+        "src/pages/TalentPoolPage.tsx"
+      ],
+      "exactDispatchFiles": [
+        "src/hooks/useRecruitingState.ts",
+        "src/pages/TalentPoolPage.tsx"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "SCOUT_POOL",
+      "references": [
+        "src/engine/worker/types.ts",
+        "src/hooks/useRecruitingState.ts",
+        "src/pages/TalentPoolPage.tsx"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/hooks/useRecruitingState.ts",
+        "src/pages/TalentPoolPage.tsx"
+      ],
+      "exactDispatchFiles": [
+        "src/hooks/useRecruitingState.ts",
+        "src/pages/TalentPoolPage.tsx"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "SEND_SCOUT",
+      "references": [
+        "src/engine/worker/types.ts",
+        "src/pages/ScoutingPage.tsx"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/pages/ScoutingPage.tsx"
+      ],
+      "exactDispatchFiles": [
+        "src/pages/ScoutingPage.tsx"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "SET_HEYA_DIET",
+      "references": [
+        "src/engine/worker/commands/heya.ts",
+        "src/engine/worker/types.ts",
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/commands/heya.ts",
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "exactDispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId",
+        "if (!"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "SET_KESHO_CONFIG",
+      "references": [
+        "src/engine/worker/commands/heya.ts",
+        "src/engine/worker/types.ts",
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/commands/heya.ts",
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "exactDispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId",
+        "if (!"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "SET_RIKISHI_DIET",
+      "references": [
+        "src/components/rikishi/RikishiCarePanelSections.tsx",
+        "src/engine/worker/commands/heya.ts",
+        "src/engine/worker/types.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/commands/heya.ts",
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/components/rikishi/RikishiCarePanelSections.tsx"
+      ],
+      "exactDispatchFiles": [
+        "src/components/rikishi/RikishiCarePanelSections.tsx"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId",
+        "if (!"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "SET_RIKISHI_EFFORT",
+      "references": [
+        "src/components/rikishi/RikishiCarePanelSections.tsx",
+        "src/engine/worker/commands/heya.ts",
+        "src/engine/worker/types.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/commands/heya.ts",
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/components/rikishi/RikishiCarePanelSections.tsx"
+      ],
+      "exactDispatchFiles": [
+        "src/components/rikishi/RikishiCarePanelSections.tsx"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId",
+        "if (!"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "SET_SCOUTING_INVESTMENT",
+      "references": [
+        "src/engine/worker/types.ts",
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "exactDispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "SET_TRAINING_STATE",
+      "references": [
+        "src/engine/worker/commands/heya.ts",
+        "src/engine/worker/types.ts",
+        "src/hooks/useTrainingProfile.ts",
+        "src/hooks/useTrainingState.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/commands/heya.ts",
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/hooks/useTrainingProfile.ts",
+        "src/hooks/useTrainingState.ts"
+      ],
+      "exactDispatchFiles": [
+        "src/hooks/useTrainingProfile.ts",
+        "src/hooks/useTrainingState.ts"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId",
+        "if (!"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "SET_TSUKEBITO",
+      "references": [
+        "src/components/stable/StablePageTabs.tsx",
+        "src/engine/worker/commands/heya.ts",
+        "src/engine/worker/types.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/commands/heya.ts",
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/components/stable/StablePageTabs.tsx"
+      ],
+      "exactDispatchFiles": [
+        "src/components/stable/StablePageTabs.tsx"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId",
+        "if (!"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "SET_TUTORIAL_FLAG",
+      "references": [
+        "src/engine/worker/types.ts",
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "exactDispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "SPEND_POLITICAL_CAPITAL",
+      "references": [
+        "src/engine/worker/types.ts",
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "exactDispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "START_WORLD",
+      "references": [
+        "src/engine/worker/types.ts",
+        "src/state/game/provider/useFlowActions.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/state/game/provider/useFlowActions.ts"
+      ],
+      "exactDispatchFiles": [
+        "src/state/game/provider/useFlowActions.ts"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "TICK_DAY",
+      "references": [
+        "src/engine/worker/engine.worker.ts",
+        "src/engine/worker/types.ts",
+        "src/state/game/gameTypes.ts",
+        "src/state/game/provider/useWorkerSync.ts",
+        "src/state/stores/gameStore.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/engine.worker.ts",
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/state/game/provider/useWorkerSync.ts",
+        "src/state/stores/gameStore.ts"
+      ],
+      "exactDispatchFiles": [
+        "src/state/game/provider/useWorkerSync.ts"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "if (!",
+        "warn(",
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "TICK_MULTIPLE_DAYS",
+      "references": [
+        "src/engine/worker/engine.worker.ts",
+        "src/engine/worker/types.ts",
+        "src/state/game/gameTypes.ts",
+        "src/state/game/provider/useFlowActions.ts",
+        "src/state/stores/gameStore.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/engine.worker.ts",
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/state/game/provider/useFlowActions.ts",
+        "src/state/stores/gameStore.ts"
+      ],
+      "exactDispatchFiles": [
+        "src/state/game/provider/useFlowActions.ts",
+        "src/state/stores/gameStore.ts"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "if (!",
+        "warn(",
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "TREAT_INJURY",
+      "references": [
+        "src/components/training/InjuryRecoveryPanel.tsx",
+        "src/engine/worker/commands/heya.ts",
+        "src/engine/worker/types.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/commands/heya.ts",
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/components/training/InjuryRecoveryPanel.tsx"
+      ],
+      "exactDispatchFiles": [
+        "src/components/training/InjuryRecoveryPanel.tsx"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId",
+        "if (!"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "TRIGGER_SUCCESSION",
+      "references": [
+        "src/components/dashboard/DashboardStatusSections.tsx",
+        "src/engine/worker/types.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/components/dashboard/DashboardStatusSections.tsx"
+      ],
+      "exactDispatchFiles": [
+        "src/components/dashboard/DashboardStatusSections.tsx"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "UNBOOKMARK_ENTITY",
+      "references": [
+        "src/engine/worker/types.ts",
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "exactDispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "UPDATE_BOOKMARK_NOTE",
+      "references": [
+        "src/engine/worker/types.ts",
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "exactDispatchFiles": [
+        "src/state/game/provider/useCommandActions.ts"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "UPGRADE_YOUTH_ACADEMY",
+      "references": [
+        "src/components/stable/StablePageTabs.tsx",
+        "src/engine/worker/types.ts",
+        "src/pages/YouthAcademyPage.tsx"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/components/stable/StablePageTabs.tsx",
+        "src/pages/YouthAcademyPage.tsx"
+      ],
+      "exactDispatchFiles": [
+        "src/components/stable/StablePageTabs.tsx",
+        "src/pages/YouthAcademyPage.tsx"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "VOTE_COUNCIL_MOTION",
+      "references": [
+        "src/components/governance/RikishiCouncilPanel.tsx",
+        "src/engine/worker/types.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/components/governance/RikishiCouncilPanel.tsx"
+      ],
+      "exactDispatchFiles": [
+        "src/components/governance/RikishiCouncilPanel.tsx"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    },
+    {
+      "type": "WITHDRAW_RIKISHI",
+      "references": [
+        "src/components/training/InjuryRecoveryPanel.tsx",
+        "src/engine/worker/commands/heya.ts",
+        "src/engine/worker/types.ts",
+        "src/hooks/useRosterData.ts"
+      ],
+      "handlerFiles": [
+        "src/engine/worker/commands/heya.ts",
+        "src/engine/worker/types.ts"
+      ],
+      "dispatchFiles": [
+        "src/components/training/InjuryRecoveryPanel.tsx",
+        "src/hooks/useRosterData.ts"
+      ],
+      "exactDispatchFiles": [
+        "src/components/training/InjuryRecoveryPanel.tsx",
+        "src/hooks/useRosterData.ts"
+      ],
+      "npcFiles": [],
+      "presenterFiles": [],
+      "validationSignals": [
+        "playerHeyaId",
+        "if (!"
+      ],
+      "status": "HAS_EXACT_DISPATCH"
+    }
+  ]
+}

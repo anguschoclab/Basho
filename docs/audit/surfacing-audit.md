@@ -10,7 +10,7 @@ Verdicts: `fully-surfaced` · `wired-unsurfaced` (curator) · `unwired` (mason) 
 
 ## Sweep pending
 
-Run the `system-surfacing` skill to populate the matrix: inventory `src/engine/` domain dirs + tick phases + `EngineCommand` union, then trace each system through the L1→L2→L3 slice and classify. Prior point-in-time inventories to cross-check (re-verify — all stale): `docs/audit/wiring-inventory.md`, `docs/audit/subsystem-service-map.md`, `docs/audit/worker-command-surface.md`, `.devin/audit/ORPHAN-CATALOG.md`.
+Run the `system-surfacing` skill to populate the matrix: inventory `src/engine/` domain dirs + tick phases + `EngineCommand` union, then trace each system through the L1→L2→L3 slice and classify. Use the canonical architecture baseline as the starting row-set: `docs/audit/architecture/wiring-inventory.md`, `docs/audit/architecture/subsystem-service-map.md`, `docs/audit/architecture/worker-command-surface.md`, plus `.devin/audit/ORPHAN-CATALOG.md`. Older inventory copies under `docs/audit/archive/` are historical evidence only.
 
 ## Known precedent rows (from prior audits — re-verify)
 

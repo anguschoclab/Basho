@@ -1,0 +1,1320 @@
+{
+  "generated": "2026-12-02",
+  "commit": "38658c54f",
+  "imports": [
+    {
+      "file": "src/components/academy/AcademyStaffList.tsx",
+      "specifier": "@/engine/types/academy",
+      "clause": "type { AcademyStaff }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/almanac/AlmanacTabs.tsx",
+      "specifier": "@/engine/types/records",
+      "clause": "type { RecordEntry }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/almanac/AlmanacTabs.tsx",
+      "specifier": "@/engine/types/basho",
+      "clause": "type { BashoResult }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/avatar/SumoAvatar.tsx",
+      "specifier": "@/engine/types/avatar",
+      "clause": "type {\n  AvatarIdentity,\n  AvatarStage,\n  AvatarRenderData,\n  AvatarExpression,\n}",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/avatar/pixelAtlas.ts",
+      "specifier": "@/engine/types/avatar",
+      "clause": "type { AvatarAttire }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/avatar/pixelCompose.ts",
+      "specifier": "@/engine/types/avatar",
+      "clause": "type { AvatarIdentity, AvatarStage, HeadShape }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/avatar/polishedCatalog.ts",
+      "specifier": "@/engine/types/avatar",
+      "clause": "type { AvatarIdentity, AvatarStage }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/basho/BashoPageSections.tsx",
+      "specifier": "@/engine/types/banzuke",
+      "clause": "type { Division }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/basho/BashoPageSections.tsx",
+      "specifier": "@/engine/types/basho",
+      "clause": "type { BashoName }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/basho/BashoStandingsEvolution.tsx",
+      "specifier": "@/engine/types/basho",
+      "clause": "type { BoutResult }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/basho/BashoStandingsEvolution.tsx",
+      "specifier": "@/engine/types/rikishi",
+      "clause": "type { Rikishi }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/basho/BoutCard.tsx",
+      "specifier": "@/engine/types/combat",
+      "clause": "type { BoutTactic }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/basho/BoutLog.tsx",
+      "specifier": "@/engine/types/basho",
+      "clause": "type { BoutLogEntry }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/basho/BoutNarrativeModal.tsx",
+      "specifier": "@/engine/types/basho",
+      "clause": "type { BoutResult, BashoName }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/basho/BoutNarrativeModalSections.tsx",
+      "specifier": "@/engine/types/basho",
+      "clause": "type { BoutResult }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/basho/BoutNarrativeModalSections.tsx",
+      "specifier": "@/engine/types/avatar",
+      "clause": "type { AvatarRenderData }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/basho/BoutPreMatchOverlay.tsx",
+      "specifier": "@/engine/types/records",
+      "clause": "type { H2HRecentMeeting }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/basho/BoutReplayViewer.tsx",
+      "specifier": "@/engine/types/basho",
+      "clause": "type { BoutResult }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/basho/BoutResultDisplay.tsx",
+      "specifier": "@/engine/types/basho",
+      "clause": "type { BoutResult }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/basho/BoutResultDisplaySections.tsx",
+      "specifier": "@/engine/types/basho",
+      "clause": "type { BoutResult }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/basho/HoshitoriChart.tsx",
+      "specifier": "@/engine/types/basho",
+      "clause": "type { MatchSchedule }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/basho/HoshitoriChart.tsx",
+      "specifier": "@/engine/types/history",
+      "clause": "type { DayResult }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/basho/PlayoffBracket.tsx",
+      "specifier": "@/engine/types/index",
+      "clause": "type { MatchSchedule }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/basho/PlayoffBracket.tsx",
+      "specifier": "@/engine/types/rikishi",
+      "clause": "type { Rikishi }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/basho/ScheduleSections.tsx",
+      "specifier": "@/engine/types/banzuke",
+      "clause": "{ Division }",
+      "typeOnly": false
+    },
+    {
+      "file": "src/components/basho/boutReplay/ReplayChrome.tsx",
+      "specifier": "@/engine/types/basho",
+      "clause": "type { BoutResult }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/basho/boutReplay/boutCanvas/narration.ts",
+      "specifier": "@/engine/types/basho",
+      "clause": "type { BoutResult }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/basho/boutReplay/feedModel.ts",
+      "specifier": "@/engine/types/basho",
+      "clause": "type { BoutResult }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/basho/boutReplay/replayFx.ts",
+      "specifier": "@/engine/types/basho",
+      "clause": "type { BoutResult }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/basho/boutReplay/replayRuntime.ts",
+      "specifier": "@/engine/types/basho",
+      "clause": "type { BoutResult }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/basho/boutReplay/useBoutReplay.ts",
+      "specifier": "@/engine/types/basho",
+      "clause": "type { BoutResult }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/basho/boutReplay/useReplayClock.ts",
+      "specifier": "@/engine/types/basho",
+      "clause": "type { BoutResult }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/basho/boutReplay3d/BoutReplay3D.tsx",
+      "specifier": "@/engine/types/basho",
+      "clause": "type { BoutResult }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/basho/boutReplay3d/useBoutReplay3D.ts",
+      "specifier": "@/engine/types/basho",
+      "clause": "type { BoutResult }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/basho/computeStandingsEvolution.ts",
+      "specifier": "@/engine/types/basho",
+      "clause": "type { BoutResult }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/ceremony/HoFTimeline.tsx",
+      "specifier": "@/engine/types/avatar",
+      "clause": "type { AvatarRenderData }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/charts/GlobalCupStats.tsx",
+      "specifier": "@/engine/types/globalCup",
+      "clause": "type { GlobalCupProjection }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/dashboard/BanzukeWidget.tsx",
+      "specifier": "@/engine/types/avatar",
+      "clause": "type { AvatarRenderData }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/dashboard/BashoWidget.tsx",
+      "specifier": "@/engine/types/avatar",
+      "clause": "type { AvatarRenderData }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/dashboard/BashoWidget.tsx",
+      "specifier": "@/engine/types/basho",
+      "clause": "type { BashoState }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/dashboard/CalendarWidgetSections.tsx",
+      "specifier": "@/engine/types/basho",
+      "clause": "type { BashoName }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/dashboard/EventFeed.tsx",
+      "specifier": "@/engine/types/events",
+      "clause": "type { EngineEvent, EventImportance }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/dashboard/PreBashoAssessment.tsx",
+      "specifier": "@/engine/types/avatar",
+      "clause": "type { AvatarRenderData }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/dashboard/RivalsWidget.tsx",
+      "specifier": "@/engine/types/avatar",
+      "clause": "type { AvatarRenderData }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/dashboard/ScoutingWidget.tsx",
+      "specifier": "@/engine/types/combat",
+      "clause": "type { CombatArchetype }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/dashboard/ScoutingWidget.tsx",
+      "specifier": "@/engine/types/talent",
+      "clause": "type { TalentCandidate, TalentPoolType }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/dashboard/ScoutingWidget.tsx",
+      "specifier": "@/engine/types/avatar",
+      "clause": "type { AvatarRenderData }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/dashboard/YushoRaceWidget.tsx",
+      "specifier": "@/engine/types/rikishi",
+      "clause": "type { Rikishi }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/economy/FinancialHealthOverview.tsx",
+      "specifier": "@/engine/types/narrative",
+      "clause": "type { RunwayBand }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/economy/GlobalCupBracket.tsx",
+      "specifier": "@/engine/types/globalCup",
+      "clause": "type { GlobalCupMatch }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/economy/GlobalCupParticipant.tsx",
+      "specifier": "@/engine/types/globalCup",
+      "clause": "type { GlobalCupParticipant }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/economy/GlobalCupSections.tsx",
+      "specifier": "@/engine/types/globalCup",
+      "clause": "type { GlobalCupParticipant }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/economy/KoenkaiSekitoriCards.tsx",
+      "specifier": "@/engine/types/narrative",
+      "clause": "type { KoenkaiBandType }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/economy/SponsorDrawCard.tsx",
+      "specifier": "@/engine/types/index",
+      "clause": "type { Rikishi }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/economy/SponsorsPanelSections.tsx",
+      "specifier": "@/engine/types/sponsors",
+      "clause": "type { Sponsor, SponsorTier, Koenkai }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/economy/economyUtils.ts",
+      "specifier": "@/engine/types/narrative",
+      "clause": "type { RunwayBand, KoenkaiBandType }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/governance/CrisisModalSections.tsx",
+      "specifier": "@/engine/types/crises",
+      "clause": "type { CrisisOption }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/governance/GovernanceOverviewTab.tsx",
+      "specifier": "@/engine/types/heya",
+      "clause": "type { Heya }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/governance/GovernancePoliticsTab.tsx",
+      "specifier": "@/engine/types/economy",
+      "clause": "type { IchimonName }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/governance/GovernancePoliticsTab.tsx",
+      "specifier": "@/engine/types/heya",
+      "clause": "type { Heya }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/governance/GovernancePoliticsTab.tsx",
+      "specifier": "@/engine/types/economy",
+      "clause": "type { Faction }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/governance/RivalOyakataCard.tsx",
+      "specifier": "@/engine/types/avatar",
+      "clause": "type { AvatarRenderData }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/history/BashoHistoryCard.tsx",
+      "specifier": "@/engine/types/avatar",
+      "clause": "type { AvatarRenderData }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/history/BashoHistoryCard.tsx",
+      "specifier": "@/engine/types/banzuke",
+      "clause": "type { Rank }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/history/BashoHistoryCard.tsx",
+      "specifier": "@/engine/types/basho",
+      "clause": "type { BashoName }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/history/BashoHistoryCard.tsx",
+      "specifier": "@/engine/types/rikishi",
+      "clause": "type { Rikishi }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/history/LineageTree.tsx",
+      "specifier": "@/engine/types/avatar",
+      "clause": "type { AvatarRenderData }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/hof/HofPageSections.tsx",
+      "specifier": "@/engine/types/dynasty",
+      "clause": "type { BloodlineTrait }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/kesho/KeshoBadge.tsx",
+      "specifier": "@/engine/types/keshoMawashi",
+      "clause": "type { KeshoMawashi }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/kesho/KeshoEditor.tsx",
+      "specifier": "@/engine/types/keshoMawashi",
+      "clause": "{ KeshoMawashi, TraditionalMotif }",
+      "typeOnly": false
+    },
+    {
+      "file": "src/components/kesho/KeshoEditorSections.tsx",
+      "specifier": "@/engine/types/keshoMawashi",
+      "clause": "{ KeshoMawashi, TraditionalMotif }",
+      "typeOnly": false
+    },
+    {
+      "file": "src/components/kesho/KeshoEditorSections.tsx",
+      "specifier": "@/engine/types/avatar",
+      "clause": "type { AvatarIdentity }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/kesho/KeshoMawashiDisplay.tsx",
+      "specifier": "@/engine/types/keshoMawashi",
+      "clause": "type { KeshoMawashi }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/kesho/KeshoMiniIndicator.tsx",
+      "specifier": "@/engine/types/keshoMawashi",
+      "clause": "type { KeshoMawashi }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/kesho/keshoComponents.tsx",
+      "specifier": "@/engine/types/keshoMawashi",
+      "clause": "type { YokozunaTsuna }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/kesho/keshoEditorData.ts",
+      "specifier": "@/engine/types/keshoMawashi",
+      "clause": "type { TraditionalMotif }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/kesho/polishedKeshoCatalog.ts",
+      "specifier": "@/engine/types/keshoMawashi",
+      "clause": "type { KeshoMawashi }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/layout/AppSidebarSections.tsx",
+      "specifier": "@/engine/types/avatar",
+      "clause": "type { AvatarRenderData }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/layout/EventLogPanel.tsx",
+      "specifier": "@/engine/types/events",
+      "clause": "type { EngineEvent }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/layout/EventLogSections.tsx",
+      "specifier": "@/engine/types/events",
+      "clause": "type { EngineEvent }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/layout/eventLogHelpers.ts",
+      "specifier": "@/engine/types/events",
+      "clause": "type { EngineEvent }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/layout/page-shell/ProgressRow.tsx",
+      "specifier": "@/engine/types/avatar",
+      "clause": "type { AvatarRenderData }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/media/MediaPageSections.tsx",
+      "specifier": "@/engine/types/media",
+      "clause": "{ MediaHeadline, MediaBeat }",
+      "typeOnly": false
+    },
+    {
+      "file": "src/components/menu/HeyaCard.tsx",
+      "specifier": "@/engine/types/heya",
+      "clause": "type { Heya }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/menu/HeyaCard.tsx",
+      "specifier": "@/engine/types/oyakata",
+      "clause": "type { Oyakata }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/menu/HeyaCard.tsx",
+      "specifier": "@/engine/types/keshoMawashi",
+      "clause": "type { HeyaBrandIdentity }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/menu/HeyaPreview.tsx",
+      "specifier": "@/engine/types/heya",
+      "clause": "type { Heya }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/menu/HeyaPreviewSections.tsx",
+      "specifier": "@/engine/types/heya",
+      "clause": "type { Heya }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/menu/MainMenuSections.tsx",
+      "specifier": "@/engine/types/heya",
+      "clause": "type { Heya }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/menu/MainMenuSections.tsx",
+      "specifier": "@/engine/types/narrative",
+      "clause": "type { StatureBand, StableSelectionMode }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/menu/MainMenuSelectedFooter.tsx",
+      "specifier": "@/engine/types/heya",
+      "clause": "type { Heya }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/menu/SaveSlotManagerSections.tsx",
+      "specifier": "@/engine/types/basho",
+      "clause": "type { BashoName }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/menu/statureConfig.ts",
+      "specifier": "@/engine/types/narrative",
+      "clause": "type { StatureBand }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/myoseki/MyosekiMarketSections.tsx",
+      "specifier": "@/engine/types/myoseki",
+      "clause": "type { MyosekiStock }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/onboarding/ExhibitionBoutSections.tsx",
+      "specifier": "@/engine/types/rikishi",
+      "clause": "type { Rikishi }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/onboarding/ExhibitionBoutSections.tsx",
+      "specifier": "@/engine/types/basho",
+      "clause": "type { BoutResult }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/onboarding/ExhibitionBoutSections.tsx",
+      "specifier": "@/engine/types/avatar",
+      "clause": "type { AvatarRenderData }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/oyakata/ManagerCareerCard.tsx",
+      "specifier": "@/engine/types/common",
+      "clause": "type { Id }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/oyakata/OyakataPageSections.tsx",
+      "specifier": "@/engine/types/oyakata",
+      "clause": "type { Oyakata }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/recap/NarrativeSummary.tsx",
+      "specifier": "@/engine/types/economy",
+      "clause": "type { GovernanceRuling }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/recap/NarrativeSummarySections.tsx",
+      "specifier": "@/engine/types/avatar",
+      "clause": "type { AvatarRenderData }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/recap/NarrativeSummarySections.tsx",
+      "specifier": "@/engine/types/economy",
+      "clause": "type { GovernanceRuling }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/recap/RecapAttendanceSection.tsx",
+      "specifier": "@/engine/types/attendance",
+      "clause": "type { BashoAttendanceSummary }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/recap/TournamentCeremony.tsx",
+      "specifier": "@/engine/types/basho",
+      "clause": "type { BashoResult }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/recap/recapEventGroups.ts",
+      "specifier": "@/engine/types/events",
+      "clause": "type { EngineEvent }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/recap/recapEventGroups.ts",
+      "specifier": "@/engine/types/avatar",
+      "clause": "type { AvatarRenderData }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/recruitment/RecruitSigningDialog.tsx",
+      "specifier": "@/engine/types/avatar",
+      "clause": "type { AvatarRenderData }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/recruitment/YouthAcademyPanel.tsx",
+      "specifier": "@/engine/types/academy",
+      "clause": "type { AcademyStaffRole }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/recruitment/YouthAcademyPanelSections.tsx",
+      "specifier": "@/engine/types/academy",
+      "clause": "type { AcademyStaffRole }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/rikishi/ArchetypeBadge.tsx",
+      "specifier": "@/engine/types/combat",
+      "clause": "type { CombatArchetype }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/rikishi/RetiredRikishiProfile.tsx",
+      "specifier": "@/engine/types/history",
+      "clause": "type { RetiredRikishiSummary }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/rikishi/RikishiCarePanel.tsx",
+      "specifier": "@/engine/types/rikishi",
+      "clause": "type { Rikishi }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/rikishi/RikishiCarePanel.tsx",
+      "specifier": "@/engine/types/heya",
+      "clause": "type { Heya }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/rikishi/RikishiCarePanel.tsx",
+      "specifier": "@/engine/types/combat",
+      "clause": "type { Style }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/rikishi/RikishiCarePanelSections.tsx",
+      "specifier": "@/engine/types/rikishi",
+      "clause": "type { Rikishi }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/rikishi/RikishiCarePanelSections.tsx",
+      "specifier": "@/engine/types/events",
+      "clause": "type { EngineEvent }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/rikishi/RikishiCarePanelSections.tsx",
+      "specifier": "@/engine/types/economy",
+      "clause": "type { DietRegimen }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/rikishi/RikishiCareerTab.tsx",
+      "specifier": "@/engine/types/history",
+      "clause": "type { CareerSnapshot, Milestone }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/rikishi/RikishiCareerTab.tsx",
+      "specifier": "@/engine/types/rikishi",
+      "clause": "type { Rikishi }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/rikishi/RikishiCombatTab.tsx",
+      "specifier": "@/engine/types/index",
+      "clause": "type { Rikishi }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/rikishi/RikishiCombatTabSections.tsx",
+      "specifier": "@/engine/types/index",
+      "clause": "type { Rikishi }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/rikishi/RikishiGlobalCup.tsx",
+      "specifier": "@/engine/types/globalCup",
+      "clause": "type { GlobalCupHistoryEntry }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/rikishi/RikishiLineage.tsx",
+      "specifier": "@/engine/types/rikishi",
+      "clause": "type { Rikishi }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/rikishi/RikishiPageSections.tsx",
+      "specifier": "@/engine/types/rikishi",
+      "clause": "type { Rikishi as RawRikishi }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/rikishi/RikishiPageSections.tsx",
+      "specifier": "@/engine/types/history",
+      "clause": "type { CareerSnapshot, Milestone }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/rikishi/RikishiPotentialPanel.tsx",
+      "specifier": "@/engine/types/index",
+      "clause": "type { Rikishi, NumericStat }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/rikishi/RikishiProfileTab.tsx",
+      "specifier": "@/engine/types/index",
+      "clause": "type { Rikishi }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/rikishi/RikishiRadarChart.tsx",
+      "specifier": "@/engine/types/rikishi",
+      "clause": "type { Rikishi }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/rikishi/career/BashoHistoryTable.tsx",
+      "specifier": "@/engine/types/history",
+      "clause": "type { CareerSnapshot }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/rikishi/career/CareerHistorySections.tsx",
+      "specifier": "@/engine/types/history",
+      "clause": "type { Milestone }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/rikishi/career/DivisionRecordsCard.tsx",
+      "specifier": "@/engine/types/rikishi",
+      "clause": "type { Rikishi }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/rikishi/useRikishiData.ts",
+      "specifier": "@/engine/types/history",
+      "clause": "type { CareerSnapshot }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/rivalries/RivalryCard.tsx",
+      "specifier": "@/engine/types/banzuke",
+      "clause": "{ toRankPosition }",
+      "typeOnly": false
+    },
+    {
+      "file": "src/components/rivalries/RivalryCard.tsx",
+      "specifier": "@/engine/types/rikishi",
+      "clause": "type { Rikishi }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/scouting/CompareModePanel.tsx",
+      "specifier": "@/engine/types/rikishi",
+      "clause": "type { Rikishi }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/scouting/CompareModePanelSections.tsx",
+      "specifier": "@/engine/types/avatar",
+      "clause": "type { AvatarRenderData }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/shared/EventDetailDialog.tsx",
+      "specifier": "@/engine/types/events",
+      "clause": "type { EngineEvent }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/stable/AcademyManagementPanel.tsx",
+      "specifier": "@/engine/types/heya",
+      "clause": "type { ForeignAcademy }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/stable/ChronicleRoom.tsx",
+      "specifier": "@/engine/types/common",
+      "clause": "type { Id }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/stable/ChronicleRoomSections.tsx",
+      "specifier": "@/engine/types/heya",
+      "clause": "type { Heya }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/stable/ChronicleRoomSections.tsx",
+      "specifier": "@/engine/types/dynasty",
+      "clause": "type { DynastyRecord }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/stable/FacilitiesManagementPanel.tsx",
+      "specifier": "@/engine/types/heya",
+      "clause": "type { Heya }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/stable/FacilitiesManagementPanelSections.tsx",
+      "specifier": "@/engine/types/heya",
+      "clause": "type { Heya }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/stable/GlobalStrategicHub.tsx",
+      "specifier": "@/engine/types/common",
+      "clause": "type { Id }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/stable/GlobalStrategicHubSections.tsx",
+      "specifier": "@/engine/types/infrastructure",
+      "clause": "{ FACILITY_REGISTRY, type FacilityId }",
+      "typeOnly": false
+    },
+    {
+      "file": "src/components/stable/HeyaBrandBadge.tsx",
+      "specifier": "@/engine/types/keshoMawashi",
+      "clause": "type { HeyaBrandIdentity }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/stable/InfrastructureDashboard.tsx",
+      "specifier": "@/engine/types/infrastructure",
+      "clause": "{ FACILITY_REGISTRY, FacilityId }",
+      "typeOnly": false
+    },
+    {
+      "file": "src/components/stable/InfrastructureDashboard.tsx",
+      "specifier": "@/engine/types/heya",
+      "clause": "type { Heya }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/stable/InfrastructurePanel.tsx",
+      "specifier": "@/engine/types/heya",
+      "clause": "type { Heya }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/stable/InfrastructurePanel.tsx",
+      "specifier": "@/engine/types/infrastructure",
+      "clause": "{ FACILITY_REGISTRY, type FacilityId }",
+      "typeOnly": false
+    },
+    {
+      "file": "src/components/stable/InfrastructureSections.tsx",
+      "specifier": "@/engine/types/infrastructure",
+      "clause": "{ FACILITY_REGISTRY, FacilityId }",
+      "typeOnly": false
+    },
+    {
+      "file": "src/components/stable/InfrastructureSections.tsx",
+      "specifier": "@/engine/types/heya",
+      "clause": "type { Heya }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/stable/KeshoMawashiGallery.tsx",
+      "specifier": "@/engine/types/rikishi",
+      "clause": "type { Rikishi }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/stable/StableHealthPanel.tsx",
+      "specifier": "@/engine/types/heya",
+      "clause": "type { Heya }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/stable/StableHealthPanel.tsx",
+      "specifier": "@/engine/types/oyakata",
+      "clause": "type { Oyakata, OyakataTraits }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/stable/StableHealthPanelSections.tsx",
+      "specifier": "@/engine/types/heya",
+      "clause": "type { Heya }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/stable/StableHealthPanelSections.tsx",
+      "specifier": "@/engine/types/oyakata",
+      "clause": "type { Oyakata, OyakataArchetype, OyakataTraits }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/stable/StablePageTabs.tsx",
+      "specifier": "@/engine/types/rikishi",
+      "clause": "type { Rikishi }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/stable/StablePageTabs.tsx",
+      "specifier": "@/engine/types/heya",
+      "clause": "type { Heya }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/stable/SuccessionModal.tsx",
+      "specifier": "@/engine/types/common",
+      "clause": "type { Id }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/stable/WelfarePanel.tsx",
+      "specifier": "@/engine/types/economy",
+      "clause": "type { DietRegimen }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/stable/WelfarePanelSections.tsx",
+      "specifier": "@/engine/types/economy",
+      "clause": "type { DietRegimen }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/stable/facilityMeta.ts",
+      "specifier": "@/engine/types/narrative",
+      "clause": "type { FacilitiesBand }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/stable/loyaltyBandMeta.ts",
+      "specifier": "@/engine/types/rikishi",
+      "clause": "type { Rikishi }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/stable/polishedCrestCatalog.ts",
+      "specifier": "@/engine/types/keshoMawashi",
+      "clause": "type { HeyaBrandIdentity }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/staff/StaffCard.tsx",
+      "specifier": "@/engine/types/staff",
+      "clause": "type { Staff }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/staff/StaffPageSections.tsx",
+      "specifier": "@/engine/types/staff",
+      "clause": "type { StaffRole }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/staff/staffMeta.ts",
+      "specifier": "@/engine/types/staff",
+      "clause": "type { Staff, StaffRole }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/training/BeyaWideRegime.tsx",
+      "specifier": "@/engine/types/training",
+      "clause": "type {\n  TrainingIntensity,\n  TrainingFocus,\n  RecoveryEmphasis,\n  HeyaTrainingState,\n}",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/training/DegeikoPanel.tsx",
+      "specifier": "@/engine/types/heya",
+      "clause": "type { Heya }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/training/DegeikoPanel.tsx",
+      "specifier": "@/engine/types/training",
+      "clause": "type { HeyaTrainingState }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/training/DegeikoPanel.tsx",
+      "specifier": "@/engine/types/rikishi",
+      "clause": "type { Rikishi }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/training/IndividualFocusSlots.tsx",
+      "specifier": "@/engine/types/training",
+      "clause": "type { IndividualFocusType }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/training/IndividualFocusSlots.tsx",
+      "specifier": "@/engine/types/index",
+      "clause": "type { Rikishi }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/training/InjuryRiskHeatmap.tsx",
+      "specifier": "@/engine/types/avatar",
+      "clause": "type { AvatarRenderData }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/training/MentorAssignmentPanel.tsx",
+      "specifier": "@/engine/types/rikishi",
+      "clause": "type { Rikishi }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/training/ProgressionTracker.tsx",
+      "specifier": "@/engine/types/avatar",
+      "clause": "type { AvatarRenderData }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/training/ProgressionTracker.tsx",
+      "specifier": "@/engine/types/banzuke",
+      "clause": "type { Rank }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/training/SparringPanel.tsx",
+      "specifier": "@/engine/types/rikishi",
+      "clause": "type { Rikishi }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/training/SparringPanel.tsx",
+      "specifier": "@/engine/types/training",
+      "clause": "type { SparringPair }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/training/TrainingAdvisorySections.tsx",
+      "specifier": "@/engine/types/rikishi",
+      "clause": "type { Rikishi }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/training/TrainingAdvisorySections.tsx",
+      "specifier": "@/engine/types/training",
+      "clause": "type { HeyaTrainingState }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/training/TrainingAdvisorySections.tsx",
+      "specifier": "@/engine/types/common",
+      "clause": "type { Id }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/training/TrainingHeader.tsx",
+      "specifier": "@/engine/types/training",
+      "clause": "type { TrainingIntensity }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/training/TrainingHeader.tsx",
+      "specifier": "@/engine/types/heya",
+      "clause": "type { Heya }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/training/TrainingHeader.tsx",
+      "specifier": "@/engine/types/index",
+      "clause": "type { Rikishi }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/training/WeeklyDrillPlanner.tsx",
+      "specifier": "@/engine/types/training",
+      "clause": "type { DrillType }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/training/WeeklyDrillPlanner.tsx",
+      "specifier": "@/engine/types/index",
+      "clause": "type { Rikishi }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/training/WeeklyDrillPlannerSections.tsx",
+      "specifier": "@/engine/types/training",
+      "clause": "type { DrillType }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/training/WeeklyDrillPlannerSections.tsx",
+      "specifier": "@/engine/types/index",
+      "clause": "type { Rikishi }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/training/WeightJourneyCard.tsx",
+      "specifier": "@/engine/types/avatar",
+      "clause": "type { AvatarRenderData }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/training/WeightJourneysSection.tsx",
+      "specifier": "@/engine/types/rikishi",
+      "clause": "type { Rikishi }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/wizard/FactionStep.tsx",
+      "specifier": "@/engine/types/economy",
+      "clause": "type { IchimonName }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/wizard/StableStep.tsx",
+      "specifier": "@/engine/types/heya",
+      "clause": "type { Heya }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/wizard/StableStepSections.tsx",
+      "specifier": "@/engine/types/heya",
+      "clause": "type { Heya }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/wizard/StableStepSections.tsx",
+      "specifier": "@/engine/types/oyakata",
+      "clause": "type { Oyakata }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/pages/BashoPage.tsx",
+      "specifier": "@/engine/types/basho",
+      "clause": "type { BashoName }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/pages/CandidatePoolPage.tsx",
+      "specifier": "@/engine/types/talent",
+      "clause": "type { TalentCandidate, SuitorInterestBand }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/pages/FacilitiesPage.tsx",
+      "specifier": "@/engine/types/infrastructure",
+      "clause": "type { FacilityId }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/pages/HallOfFamePage.tsx",
+      "specifier": "@/engine/types/avatar",
+      "clause": "type { AvatarRenderData }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/pages/HistoryDashboard.tsx",
+      "specifier": "@/engine/types/history",
+      "clause": "type { RetiredRikishiSummary }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/pages/HistoryDashboard.tsx",
+      "specifier": "@/engine/types/records",
+      "clause": "{ createDefaultRecords, type RecordEntry, type WorldRecords }",
+      "typeOnly": false
+    },
+    {
+      "file": "src/pages/HistoryDashboard.tsx",
+      "specifier": "@/engine/types/banzuke",
+      "clause": "type { Rank }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/pages/InjuryRecoveryPage.tsx",
+      "specifier": "@/engine/types/economy",
+      "clause": "type { DietRegimen }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/pages/InjuryRecoveryPage.tsx",
+      "specifier": "@/engine/types/rikishi",
+      "clause": "type { Rikishi }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/pages/NewGameWizard.tsx",
+      "specifier": "@/engine/types/heya",
+      "clause": "type { Heya }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/pages/NewGameWizard.tsx",
+      "specifier": "@/engine/types/economy",
+      "clause": "type { IchimonName }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/pages/OyakataProfilePage.tsx",
+      "specifier": "@/engine/types/oyakata",
+      "clause": "type { Oyakata }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/pages/OyakataProfilePage.tsx",
+      "specifier": "@/engine/types/rikishi",
+      "clause": "type { Rikishi }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/pages/RikishiComparePage.tsx",
+      "specifier": "@/engine/types/rikishi",
+      "clause": "type { Rikishi }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/pages/RikishiPage.tsx",
+      "specifier": "@/engine/types/history",
+      "clause": "type { CareerSnapshot }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/pages/RikishiPage.tsx",
+      "specifier": "@/engine/types/rikishi",
+      "clause": "type { Rikishi as RawRikishi }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/pages/SchedulePage.tsx",
+      "specifier": "@/engine/types/banzuke",
+      "clause": "{ Division }",
+      "typeOnly": false
+    },
+    {
+      "file": "src/pages/StablePage.tsx",
+      "specifier": "@/engine/types/infrastructure",
+      "clause": "type { FacilityId }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/pages/StaffPage.tsx",
+      "specifier": "@/engine/types/staff",
+      "clause": "type { Staff, StaffRole }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/pages/TalentPoolPage.tsx",
+      "specifier": "@/engine/types/talent",
+      "clause": "type { TalentPoolType, TalentCandidate, VisibilityBand }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/pages/TrainingPage.tsx",
+      "specifier": "@/engine/types/training",
+      "clause": "type { TrainingIntensity }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/pages/TrendsPage.tsx",
+      "specifier": "@/engine/types/rikishi",
+      "clause": "type { Rikishi }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/pages/YouthAcademyPage.tsx",
+      "specifier": "@/engine/types/academy",
+      "clause": "type { AcademyStaffRole }",
+      "typeOnly": true
+    }
+  ]
+}

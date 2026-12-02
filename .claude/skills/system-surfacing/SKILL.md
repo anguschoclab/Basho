@@ -25,7 +25,7 @@ Enumerate the audit surface:
 - Tick phases — `ls src/engine/tick/phases/`
 - `EngineCommand` union — `src/engine/worker/types.ts`
 - Event categories — `event-log-categories` names the expected set
-- `docs/audit/subsystem-service-map.md` as a starting row-set (stale — re-verify per row)
+- `docs/audit/architecture/subsystem-service-map.md` as the canonical starting row-set (still re-verify generated rows before destructive action)
 
 ### 2. Trace
 
@@ -90,7 +90,7 @@ Regenerate a living snapshot (don't accumulate dated copies):
 
 ## Traps
 
-- `docs/audit/wiring-inventory.md`, `subsystem-service-map.md`, `worker-command-surface.md` are point-in-time snapshots — re-verify every verdict before acting; several "dead" files listed there are now live.
+- Use `docs/audit/architecture/wiring-inventory.md`, `subsystem-service-map.md`, and `worker-command-surface.md` as the canonical baseline. Copies under `docs/audit/archive/` are point-in-time historical snapshots — never treat them as current truth.
 - **Written ≠ surfaced.** `updateWorldField` + `builder.logEvent` proves writes, not reads — hunt consumers before calling a system surfaced.
 - A handler registered in `COMMAND_HANDLERS` but with zero `sendCommand(`/`postMessage(` call sites outside `engine/worker/` is dead surface (commandSurfaceCoverage's exact check) — wire the UI or delete the command.
 - Pre-game routes (`/main-menu`, `/new-game`, `/settings`) and redirect routes are legitimately absent from the sidebar — `route-reachability` encodes the exceptions; don't flag them.

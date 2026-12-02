@@ -1,0 +1,321 @@
+{
+  "generated": "2026-12-02",
+  "commit": "38658c54f",
+  "routes": [
+    {
+      "index": 0,
+      "literalPath": "/",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 1,
+      "literalPath": "/main-menu",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 2,
+      "literalPath": "/new-game",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 3,
+      "literalPath": "/dashboard",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 4,
+      "literalPath": "/settings",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 5,
+      "literalPath": "/recap",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 6,
+      "literalPath": "/digest",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 7,
+      "literalPath": "/bookmarks",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 8,
+      "literalPath": "/stable",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 9,
+      "literalPath": "/",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 10,
+      "literalPath": "/stable/$id",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 11,
+      "literalPath": "/roster",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 12,
+      "literalPath": "/training",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 13,
+      "literalPath": "/medical",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 14,
+      "literalPath": "/staff",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 15,
+      "literalPath": "/oyakata",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 16,
+      "literalPath": "/infrastructure",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 17,
+      "literalPath": "/office",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 18,
+      "literalPath": "/economy",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 19,
+      "literalPath": "/finances",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 20,
+      "literalPath": "/scouting",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 21,
+      "literalPath": "/scouting",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 22,
+      "literalPath": "/sponsors",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 23,
+      "literalPath": "/sponsors",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 24,
+      "literalPath": "/facilities",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 25,
+      "literalPath": "/jsa",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 26,
+      "literalPath": "/governance",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 27,
+      "literalPath": "/governance",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 28,
+      "literalPath": "/trends",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 29,
+      "literalPath": "/talent",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 30,
+      "literalPath": "/talent",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 31,
+      "literalPath": "/candidates",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 32,
+      "literalPath": "/myoseki",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 33,
+      "literalPath": "/basho",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 34,
+      "literalPath": "/",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 35,
+      "literalPath": "/schedule",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 36,
+      "literalPath": "/banzuke",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 37,
+      "literalPath": "/rivalries",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 38,
+      "literalPath": "/global-cup",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 39,
+      "literalPath": "/world-circuit",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 40,
+      "literalPath": "/banzuke",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 41,
+      "literalPath": "/schedule",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 42,
+      "literalPath": "/rivalries",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 43,
+      "literalPath": "/records",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 44,
+      "literalPath": "/",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 45,
+      "literalPath": "/history",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 46,
+      "literalPath": "/almanac",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 47,
+      "literalPath": "/hall-of-fame",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 48,
+      "literalPath": "/museum",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 49,
+      "literalPath": "/media",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 50,
+      "literalPath": "/history",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 51,
+      "literalPath": "/almanac",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 52,
+      "literalPath": "/hall-of-fame",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 53,
+      "literalPath": "/museum",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 54,
+      "literalPath": "/rikishi",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 55,
+      "literalPath": "/rikishi/$rikishiId",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 56,
+      "literalPath": "/rikishi/compare",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 57,
+      "literalPath": "/glossary",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 58,
+      "literalPath": "/rival-stables",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 59,
+      "literalPath": "/oyakata",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 60,
+      "literalPath": "/oyakata/$oyakataId",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 61,
+      "literalPath": "/academy",
+      "source": "src/app/routes.tsx"
+    },
+    {
+      "index": 62,
+      "literalPath": "$",
+      "source": "src/app/routes.tsx"
+    }
+  ]
+}

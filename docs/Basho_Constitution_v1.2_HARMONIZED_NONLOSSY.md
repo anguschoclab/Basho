@@ -22,7 +22,7 @@
 > - **Ozeki promotion:** ~33 wins over three basho standard + the 10-win kadoban-reversal rule. The former 11-win single-basho shortcut is removed.
 > - **Kimarite weighting:** rarity is now derived from real-world frequency **shares** via `rarityFromShare` (≥8% common, ≥1.5% uncommon, ≥0.2% rare, below legendary) in `src/constants/engine/kimariteTargets.ts`, not the absolute weight tiers this document describes.
 > - **NPC code layout:** all NPC systems consolidated under `src/engine/npc/` (workers, agents, strategies, weekly orchestration).
-> - **Worker commands:** canonical union is `EngineCommand` in `src/engine/worker/types.ts`; see `docs/audit/worker-command-surface.md`.
+> - **Worker commands:** canonical union is `EngineCommand` in `src/engine/worker/types.ts`; see `docs/audit/architecture/worker-command-surface.md`.
 >
 > Part B remains verbatim historical canon — do not edit it to "fix" drift; record divergences here instead.
 

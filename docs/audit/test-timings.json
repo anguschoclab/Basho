@@ -2,9 +2,9 @@
   "generatedAt": "2026-12-01T20:24:22.273Z",
   "suites": {
     "fast": {
-      "totalDurationMs": 51661,
-      "fileCount": 1194,
-      "testCount": 11263,
+      "totalDurationMs": 51716,
+      "fileCount": 1195,
+      "testCount": 11271,
       "files": [
         {
           "file": "tests/unit/engine/holiday.gates.test.ts",
@@ -789,6 +789,11 @@
         {
           "file": "tests/unit/audit/staleDocs.test.ts",
           "testCount": 5,
+          "durationMs": 55
+        },
+        {
+          "file": "tests/unit/audit/architectureBaseline.test.ts",
+          "testCount": 8,
           "durationMs": 55
         },
         {
