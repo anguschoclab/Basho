@@ -106,7 +106,9 @@ function deserializeBashoState(basho: SerializedBashoState): BashoState {
     bashoNumber: basho.bashoNumber,
     bashoName: basho.bashoName,
     day: basho.day,
-    currentDay: basho.currentDay ?? basho.day,
+    // Pass-through: currentDay is optional in BashoState — absence is legitimate
+    // state and the `?? day` fallback invented data the save never had.
+    currentDay: basho.currentDay,
     matches: basho.matches,
     standings: objectToMap(basho.standings),
     ...(basho.kinboshiThisBasho ? { kinboshiThisBasho: basho.kinboshiThisBasho } : {}),
