@@ -110,43 +110,50 @@ describe("phase05_monthly_boundary — runway band excludes JSA salaries from bu
   });
 });
 
-describe("phase05_monthly_boundary — NPC investment uses overhead-only burn", () => {
-  it("NPC heya with high-salary sekitori invests in facilities when overhead-only burn gives runway > threshold", () => {
-    // 1 yokozuna: salary=3,300,000, overhead=1,500,000
-    // maintenance = (50+50+50) * 3000 = 450,000
-    // Pre-fix burn = 5,250,000 → runway = 23,050,000 / 5,250,000 ≈ 4.39 → ≤ 6, no invest
-    // Post-fix burn = 1,950,000 → runway = 23,050,000 / 1,950,000 ≈ 11.82 → > 6, invests
+describe("phase05_monthly_boundary — NPC investment uses all-in burn", () => {
+  function buildNpcWorld(funds: number): WorldState {
     const r1 = mockRikishi("r-yoko-npc", {
       rank: "yokozuna",
       division: "makuuchi",
       heyaId: "heya-npc",
     });
-    const rikishiMap = new Map([["r-yoko-npc", r1]]);
-
     const heya = makeMockHeya("heya-npc", {
-      funds: 25_000_000,
+      funds,
       rikishiIds: ["r-yoko-npc"],
       koenkaiBand: "none",
     });
-
-    const w = makeMockWorld({
+    return makeMockWorld({
       heyas: new Map([["heya-npc", heya]]),
-      rikishi: rikishiMap,
+      rikishi: new Map([["r-yoko-npc", r1]]),
       playerHeyaId: "heya-player", // different from heya-npc so NPC path runs
       transientContext: {
         boundaries: { monthBoundary: true, yearBoundary: false },
       },
     });
+  }
 
+  it("flush NPC heya invests in facilities when honest runway clears the threshold", () => {
+    // The investment burn estimate is all-in: weekly fixed overhead + facility
+    // upkeep + food + roster overhead + maintenance (JSA salaries excluded —
+    // they never leave heya funds). A flush heya clears the bar comfortably.
+    const w = buildNpcWorld(100_000_000);
     const impact = phase05_monthly_boundary(w);
     const resolved = resolveImpacts(w, [impact]);
-    const resolvedHeya = resolved.heyas.get("heya-npc");
-
-    // Post-fix: NPC should have invested — facilities should differ from original (50,50,50)
-    expect(resolvedHeya?.facilities).toBeDefined();
-    const fac = resolvedHeya!.facilities;
-    // At least one axis should have increased from the base 50
+    const fac = resolved.heyas.get("heya-npc")!.facilities;
     const anyIncreased = fac.training > 50 || fac.recovery > 50 || fac.nutrition > 50;
     expect(anyIncreased).toBe(true);
+  });
+
+  it("marginal NPC heya does NOT invest — honest burn blocks self-harm", () => {
+    // Same heya with ¥20M: the old overhead-only estimate overstated runway
+    // 4-6x and bought upgrades into insolvency; the all-in burn correctly
+    // reads runway below threshold and holds back.
+    const w = buildNpcWorld(20_000_000);
+    const impact = phase05_monthly_boundary(w);
+    const resolved = resolveImpacts(w, [impact]);
+    const fac = resolved.heyas.get("heya-npc")!.facilities;
+    expect(fac.training).toBe(50);
+    expect(fac.recovery).toBe(50);
+    expect(fac.nutrition).toBe(50);
   });
 });

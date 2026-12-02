@@ -54,6 +54,15 @@ const FOUNDING_YEAR_RANGE_BY_STATURE: Record<NonNullable<Heya["statureBand"]>, [
   new: [2006, 2024],
 };
 
+/**
+ * Genesis facility level scaled to roster footprint: small stables occupy
+ * modest buildings, big stables run full halls. Floor keeps every stable
+ * minimally functional; cap preserves the elite stables' investment edge.
+ */
+function genesisFacilityLevel(rosterTarget: number): number {
+  return Math.min(HEYA_FACILITIES_DEFAULT, Math.max(25, 18 + rosterTarget));
+}
+
 /** Pure name hash — must NOT touch the rng stream or worldgen determinism shifts. */
 function stableNameHash(name: string): number {
   let h = 0;
@@ -155,9 +164,13 @@ export function createHeyaWithOyakata(args: {
       lastReviewedWeek: 0,
     },
     facilities: {
-      training: HEYA_FACILITIES_DEFAULT,
-      recovery: HEYA_FACILITIES_DEFAULT,
-      nutrition: HEYA_FACILITIES_DEFAULT,
+      // Scaled to roster footprint: a 7-man stable occupies one modest
+      // building, not a 30-man hall — the uniform default charged every
+      // genesis stable big-stable upkeep regardless of size (25-yr
+      // diagnostic: development stables structurally insolvent in year 1).
+      training: genesisFacilityLevel(HEYA_ROSTER_TARGETS[name] ?? ROSTER_TARGET_BY_STATURE[statureBand]),
+      recovery: genesisFacilityLevel(HEYA_ROSTER_TARGETS[name] ?? ROSTER_TARGET_BY_STATURE[statureBand]),
+      nutrition: genesisFacilityLevel(HEYA_ROSTER_TARGETS[name] ?? ROSTER_TARGET_BY_STATURE[statureBand]),
     },
     riskIndicators: { financial: false, governance: false, rivalry: false },
     // Real 2026 clan membership is fixed per stable (17/14/5/5/4), not a

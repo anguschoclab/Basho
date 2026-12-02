@@ -13,6 +13,7 @@ import {
 } from "@/constants/engine/economic";
 import {
   KOENKAI_INCOME_MODERATE,
+  KOENKAI_INCOME_NONE,
   MONTHLY_DIVISOR,
   TRAVEL_ALLOWANCE_CASH_SPLIT,
   TRAVEL_ALLOWANCE_RETIREMENT_SPLIT,
@@ -78,7 +79,9 @@ describe("distributeKoenkaiToSekitori", () => {
     expect(updated.rikishi.get("r1")!.economics?.cash ?? 0).toBe(0);
   });
 
-  it("skips heyas with zero koenkai income (none band)", () => {
+  it("distributes the supporter floor among sekitori for none-band heyas", () => {
+    // The none band carries a small informal-supporter floor — even the
+    // weakest heya's sekitori receive modest travel money.
     const r1 = mockRikishi("r1", { heyaId: "h1", division: "makuuchi" });
     const heya = makeMockHeya("h1", {
       koenkaiBand: "none",
@@ -93,7 +96,8 @@ describe("distributeKoenkaiToSekitori", () => {
     const impact = distributeKoenkaiToSekitori(world);
     const updated = resolveImpacts(world, [impact]);
 
-    expect(updated.rikishi.get("r1")!.economics?.cash ?? 0).toBe(0);
+    const expected = KOENKAI_INCOME_NONE * KOENKAI_INCOME_SPLIT.sekitoriPortion;
+    expect(updated.rikishi.get("r1")!.economics?.cash ?? 0).toBeCloseTo(expected, 0);
   });
 
   it("handles undefined rikishiIds gracefully", () => {

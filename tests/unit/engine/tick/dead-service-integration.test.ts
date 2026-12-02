@@ -139,18 +139,20 @@ describe("KachiNokoriService — functional integration", () => {
       rikishi: new Map([[sekitori.id, sekitori]]),
       heyas: new Map([[heya.id, heya]]),
       cyclePhase: "interim",
-      calendar: { month: 2, currentWeek: 8 } as any,
+      // Month 3 (Haru) — kachi-nokori only surfaces in basho months (odd
+      // months); the old version of this test used month 2, where the service
+      // correctly returns early, and passed only because its substring filter
+      // spuriously matched the heyaId "heya-kachi" on an unrelated event.
+      calendar: { month: 3, currentWeek: 8 } as any,
       transientContext: { boundaries: { monthBoundary: true } } as any,
     } as any);
 
     const impact = phase05_monthly_boundary(world);
     // The phase should have events or impacts that reference kachi-nokori
     expect(impact.events).toBeDefined();
-    const kachiEvents = (impact.events ?? []).filter(
-      (e) =>
-        JSON.stringify(e.data).includes("kachiNokori") || JSON.stringify(e.data).includes("kachi")
-    );
+    const kachiEvents = (impact.events ?? []).filter((e) => e.data?.status === "kachi_nokori");
     expect(kachiEvents.length).toBeGreaterThan(0);
+    expect(kachiEvents[0].data?.kachiNokori).toBe(3); // 11 wins − 8
   });
 });
 

@@ -80,8 +80,11 @@ export const MIN_GINBOSHI_BANNER_COUNT = 5;
 /** Additional ginboshi banner max */
 export const ADDITIONAL_GINBOSHI_BANNER_MAX = 3;
 
-/** Koenkai monthly income - none */
-export const KOENKAI_INCOME_NONE = 0;
+/** Koenkai monthly income - none. Even the weakest heya draws a handful of
+ *  local supporters — the oyakata's old fans, neighbourhood businesses —
+ *  so literal zero was a fabrication that helped push development stables
+ *  into structural insolvency. Small floor; far below the weak band. */
+export const KOENKAI_INCOME_NONE = 200_000;
 
 /** Koenkai monthly income - weak */
 export const KOENKAI_INCOME_WEAK = 500_000;

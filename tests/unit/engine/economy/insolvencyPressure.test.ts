@@ -48,7 +48,7 @@ function simulateMonths(initialHeya: Heya, initialWorld: WorldState, months: num
 }
 
 describe("Insolvency pressure and wealth stratification", () => {
-  it("weak heya trends downward and crosses LOAN_ISSUANCE_THRESHOLD", () => {
+  it("weak heya bleeds slowly — negative within a year, but not terminal", () => {
     // Weak heya: no koenkai, no sponsors, roster-heavy with non-sekitori
     const rikishi = [
       mockRikishi("w-r1", { rank: "makushita", division: "makushita", heyaId: "heya-weak" }),
@@ -74,12 +74,19 @@ describe("Insolvency pressure and wealth stratification", () => {
 
     const trajectory = simulateMonths(weakHeya, world, 12);
 
-    // Funds should trend downward (not monotonically, but overall)
+    // Funds should trend downward (not monotonically, but overall) — the
+    // pressure is real: a static all-lower-division roster cannot pay for itself.
     expect(trajectory[trajectory.length - 1]).toBeLessThan(trajectory[0]);
 
-    // Should cross LOAN_ISSUANCE_THRESHOLD at some point (proving bailout would fire)
+    // …and the heya does go negative inside the first year.
     const minFunds = Math.min(...trajectory);
-    expect(minFunds).toBeLessThanOrEqual(LOAN_ISSUANCE_THRESHOLD);
+    expect(minFunds).toBeLessThan(0);
+
+    // But the bleed is slow, not terminal: the viability floor means a weak
+    // stable is NOT forced into loan-bailout territory within its first year.
+    // (The old economy cratered past -5M in months — structural insolvency
+    // that no development strategy could outrun.)
+    expect(minFunds).toBeGreaterThan(LOAN_ISSUANCE_THRESHOLD);
   });
 
   it("strong heya with powerful koenkai and T4/T5 sponsors stays solvent", () => {

@@ -10,6 +10,9 @@ import type { Heya } from "@/engine/types/heya";
 import type { HeyaUpdates } from "@/engine/tick/phases/monthly/types";
 import type { ImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { computeFacilitiesBand, type FacilityAxis } from "@/engine/economy/facilities";
+import { calculateHeyaWeeklyFinances } from "@/engine/economy/FinanceCalculator";
+import { DIET_COSTS } from "@/constants/engine/economic";
+import { DAYS_PER_WEEK, WEEKS_PER_MONTH } from "@/constants/engine/calendar";
 import {
   NPC_INVESTMENT_RUNWAY_THRESHOLD,
   MAX_FACILITY_LEVEL,
@@ -27,7 +30,18 @@ export function processNpcAutoInvestment(
   builder: ImpactBuilder
 ): void {
   if (heya.id !== world.playerHeyaId) {
-    const monthlyBurn = Math.max(1, totalExpenses + maintenance);
+    // Honest all-in burn: the old estimate used roster overhead + maintenance
+    // only, ignoring the dominant cash costs (weekly fixed overhead, facility
+    // upkeep, food) — overstating runway 4-6x, so weak stables bought facility
+    // upgrades they could never afford and sank deeper into insolvency.
+    const weekly = calculateHeyaWeeklyFinances(heya, world);
+    const rosterCount = (heya.rikishiIds ?? []).length;
+    const dietCost = DIET_COSTS[heya.welfareState?.activeDiet ?? "maintenance"] ?? DIET_COSTS.maintenance;
+    const foodMonthly = dietCost * rosterCount * DAYS_PER_WEEK * WEEKS_PER_MONTH;
+    const monthlyBurn = Math.max(
+      1,
+      weekly.expenses * WEEKS_PER_MONTH + foodMonthly + totalExpenses + maintenance
+    );
     const currentFunds = heyaUpdates.funds ?? heya.funds ?? 0;
     const runway = currentFunds / monthlyBurn;
 

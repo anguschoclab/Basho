@@ -166,10 +166,13 @@ export const SEKITORI_OVERHEAD_MONTHLY = {
 
 /**
  * Monthly operating overhead per non-sekitori rikishi (¥).
- * Covers chanko provisions, tsukebito duties, and ring time for lower-division
- * wrestlers. Intentional roster-scaled sink.
+ * Covers tsukebito duties, ring time, kit, and laundry for lower-division
+ * wrestlers — NOT chanko, which is charged separately as the daily diet cost
+ * (the old 80k figure priced chanko in both places, double-counting the
+ * single largest per-body expense and pushing development stables into
+ * structural insolvency). Intentional roster-scaled sink.
  */
-export const NON_SEKITORI_OVERHEAD_MONTHLY = 80_000;
+export const NON_SEKITORI_OVERHEAD_MONTHLY = 40_000;
 
 /** Daily food cost per rikishi by diet regimen (¥).
  * Based on communal chanko-nabe bulk kitchen economics.

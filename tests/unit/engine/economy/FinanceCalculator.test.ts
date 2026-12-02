@@ -18,7 +18,11 @@ import {
   GATE_DISTRIBUTION_BASELINE_WEEKLY,
   JSA_FIXED_OPERATIONAL_GRANT_WEEKLY,
 } from "@/constants/engine/attendance";
-import { KOENKAI_INCOME_POWERFUL } from "@/constants/engine/economyExtended";
+import { KOENKAI_INCOME_POWERFUL, KOENKAI_INCOME_NONE } from "@/constants/engine/economyExtended";
+
+// none-band supporter floor — heya portion, weekly. Mocks default to the
+// none band, so this income is present in every calculation below.
+const NONE_BAND_WEEKLY = (KOENKAI_INCOME_NONE * KOENKAI_INCOME_SPLIT.heyaPortion) / 4;
 import { makeMockHeya, makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
 import { toIdMap } from "@/engine/utils/index";
 import type { WorldState } from "@/engine/types/world";
@@ -86,7 +90,7 @@ describe("FinanceCalculator — fixed operating overhead", () => {
     const result = calculateHeyaWeeklyFinances(expensiveHeya, w);
 
     const expectedBaseBurn = 240_000 + FIXED_OPERATING_OVERHEAD_BASE_WEEKLY;
-    const expectedIncome = JSA_STABLE_WEEKLY_GRANT + OYAKATA_SALARY_MONTHLY / 4;
+    const expectedIncome = JSA_STABLE_WEEKLY_GRANT + OYAKATA_SALARY_MONTHLY / 4 + NONE_BAND_WEEKLY;
     expect(result.expenses).toBeGreaterThanOrEqual(expectedBaseBurn);
     expect(result.nextFunds).toBeLessThan(expensiveHeya.funds);
     const expectedLoss = expectedBaseBurn - expectedIncome;
@@ -149,7 +153,7 @@ describe("FinanceCalculator — income components", () => {
     const monthlyJsa =
       JSA_PER_WRESTLER_SUBSIDY_MONTHLY.yokozuna + JSA_PER_WRESTLER_SUBSIDY_MONTHLY.makushita;
     const weeklyJsa = monthlyJsa / 4;
-    const otherIncome = JSA_STABLE_WEEKLY_GRANT + OYAKATA_SALARY_MONTHLY / 4;
+    const otherIncome = JSA_STABLE_WEEKLY_GRANT + OYAKATA_SALARY_MONTHLY / 4 + NONE_BAND_WEEKLY;
     expect(result.revenue).toBeCloseTo(weeklyJsa + otherIncome, 0);
   });
 
@@ -186,7 +190,7 @@ describe("FinanceCalculator — income components", () => {
 
     const monthlySponsor = SPONSOR_TIER_INCOME.T2 + SPONSOR_TIER_INCOME.T3;
     const weeklySponsor = monthlySponsor / 4;
-    const otherIncome = JSA_STABLE_WEEKLY_GRANT + OYAKATA_SALARY_MONTHLY / 4;
+    const otherIncome = JSA_STABLE_WEEKLY_GRANT + OYAKATA_SALARY_MONTHLY / 4 + NONE_BAND_WEEKLY;
     expect(result.revenue).toBeCloseTo(weeklySponsor + otherIncome, 0);
   });
 
@@ -200,8 +204,8 @@ describe("FinanceCalculator — income components", () => {
     });
     const world = makeMockWorld({ heyas: new Map([["h1", heya]]) });
     const result = calculateHeyaWeeklyFinances(heya, world);
-    // With no koenkai, no roster, no sponsors: income = JSA grant + oyakata salary
-    expect(result.revenue).toBe(JSA_STABLE_WEEKLY_GRANT + OYAKATA_SALARY_MONTHLY / 4);
+    // With no roster/sponsors: income = JSA grant + oyakata salary + supporter floor
+    expect(result.revenue).toBe(JSA_STABLE_WEEKLY_GRANT + OYAKATA_SALARY_MONTHLY / 4 + NONE_BAND_WEEKLY);
   });
 
   it("includes oyakata salary as heya income (JSA model)", () => {
@@ -376,7 +380,7 @@ describe("FinanceCalculator — duplicate rikishiIds", () => {
     // JSA subsidy should be counted once (yokozuna only), not twice.
     const monthlyJsa = JSA_PER_WRESTLER_SUBSIDY_MONTHLY.yokozuna;
     const weeklyJsa = monthlyJsa / 4;
-    const otherIncome = JSA_STABLE_WEEKLY_GRANT + OYAKATA_SALARY_MONTHLY / 4;
+    const otherIncome = JSA_STABLE_WEEKLY_GRANT + OYAKATA_SALARY_MONTHLY / 4 + NONE_BAND_WEEKLY;
     expect(result.revenue).toBeCloseTo(weeklyJsa + otherIncome, 0);
   });
 });
