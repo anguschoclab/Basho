@@ -24,4 +24,30 @@ describe("universal person identity coverage", () => {
     }
     expect(refs.every((r) => typeof r.personId === "string" && r.personId.length > 0)).toBe(true);
   });
+
+
+  it("keeps rikishi public origin synchronized with canonical birthplace facts", () => {
+    const world = generateInitialWorld("uranai-origin-sync");
+    let checked = 0;
+    for (const rikishi of world.rikishi.values()) {
+      expect(rikishi.personId, `missing personId for ${rikishi.id}`).toBeTruthy();
+      const person = world.personIdentities?.get(rikishi.personId!);
+      expect(person, `missing identity for ${rikishi.personId}`).toBeDefined();
+      if (rikishi.nationality === "Japan") {
+        expect(rikishi.origin, `missing prefecture origin for ${rikishi.shikona}`).toBeTruthy();
+        expect(rikishi.origin).not.toBe("Japan");
+        expect(person?.birthPlace.country).toBe("Japan");
+        expect(person?.birthPlace.region).toBe(rikishi.origin);
+      } else {
+        expect(person?.birthPlace.country).not.toBe("Japan");
+      }
+      expect(rikishi.birthYear).toBe(person?.birthDate.year);
+      expect(rikishi.birthMonth).toBe(person?.birthDate.month);
+      expect(rikishi.birthDay).toBe(person?.birthDate.day);
+      checked++;
+      if (checked >= 40) break;
+    }
+    expect(checked).toBeGreaterThan(20);
+  });
+
 });

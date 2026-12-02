@@ -29,7 +29,6 @@ import { rollPotential, rollCeilingRank } from "@/engine/generation/CandidateSta
 import { LegacyService } from "@/engine/legacy/LegacyService";
 import type { WorldState } from "@/engine/types/world";
 import type { RikishiStats } from "@/engine/types/rikishi";
-import { JAPANESE_PREFECTURES, SUMO_HOTBEDS } from "@/engine/generation/data/sumo_geography";
 import { generateScoutingBias } from "@/engine/recruitment/FogOfWarService";
 import { generateAvatarIdentity } from "@/engine/generation/avatarGenerator";
 import {
@@ -49,7 +48,6 @@ import {
   TEMPERAMENT_MIN,
   TEMPERAMENT_MAX,
   AMATEUR_STAR_TAG_CHANCE,
-  JAPANESE_PREFECTURES_COUNT,
   SCHOOL_ORIGIN_CHANCE,
   SUMO_SCHOOLS,
 } from "@/constants/engine/generation";
@@ -67,6 +65,7 @@ import {
   TSUKEDASHI_EXPIRY_YEARS,
 } from "@/constants/engine/recruitment";
 import { rollForeignOrigin } from "@/engine/utils/identity";
+import { rollJapaneseOrigin } from "@/engine/generation/birthplaceDistribution";
 
 function rollDevelopmentProfile(rng: SeededRNG): DevelopmentProfile {
   const roll = rng.next();
@@ -363,13 +362,7 @@ function rollOriginIdentity(
   rng: SeededRNG,
   id: string
 ): { origin: string; name: string; personId: string; nationality: string } {
-  const origin =
-    poolType === "foreign"
-      ? rollForeignOrigin(rng)
-      : seededPick(rng, [
-          ...SUMO_HOTBEDS.filter((h) => h !== "Mongolia" && h !== "Georgia" && h !== "Egypt"),
-          ...JAPANESE_PREFECTURES.slice(0, JAPANESE_PREFECTURES_COUNT),
-        ]);
+  const origin = poolType === "foreign" ? rollForeignOrigin(rng) : rollJapaneseOrigin(rng);
   const nationality = poolType === "foreign" ? origin : "Japan";
   const name = generateShikona(`${rng.seed}::candidate::${id}`, {
     rng,

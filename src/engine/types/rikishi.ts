@@ -103,6 +103,8 @@ export interface Rikishi {
   birthMonth?: number;
   birthDay?: number;
   origin?: string;
+  /** Canonical person identity shared across scouting, active career, retirement, and later roles. */
+  personId?: string;
   /** Year of professional debut (jonokuchi entry). Backfilled at load if absent. */
   debutYear?: number;
 

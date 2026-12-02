@@ -115,3 +115,68 @@ export function rollBirthplace(rng: SeededRNG, context: BirthplaceGenerationCont
   }
   return weightedPick(rng, legacyPersonnelForeignWeights());
 }
+
+export function japaneseBirthplaceWeights(): BirthplaceWeightedEntry[] {
+  return activeRikishiBirthplaceTable.filter((x) => x.country === "Japan");
+}
+
+export function activeForeignBirthplaceWeights(): BirthplaceWeightedEntry[] {
+  return activeRikishiBirthplaceTable.filter((x) => x.country !== "Japan");
+}
+
+export function rollJapaneseBirthplace(rng: SeededRNG): PersonBirthPlace {
+  return weightedPick(rng, japaneseBirthplaceWeights());
+}
+
+/** Public prefecture string used on rikishi/candidate records. */
+export function rollJapaneseOrigin(rng: SeededRNG): string {
+  return rollJapaneseBirthplace(rng).region ?? "Tokyo";
+}
+
+function normalizeOriginKey(origin: string): string {
+  if (origin === "USA" || origin === "United States of America") return "United States";
+  return origin;
+}
+
+/** Additional sumo-relevant foreign birthplaces needed for legacy/origin hints
+ * that are too rare to appear in the current active-census table. */
+const FOREIGN_ORIGIN_FALLBACKS: Record<string, PersonBirthPlace> = {
+  Georgia: { country: "Georgia", region: "Tbilisi", city: "Tbilisi", latitude: 41.7151, longitude: 44.8271, timeZoneOffsetMinutes: 240, precision: "city" },
+  Brazil: { country: "Brazil", region: "São Paulo", city: "São Paulo", latitude: -23.5505, longitude: -46.6333, timeZoneOffsetMinutes: -180, precision: "city" },
+  "South Korea": { country: "South Korea", region: "Seoul", city: "Seoul", latitude: 37.5665, longitude: 126.978, timeZoneOffsetMinutes: 540, precision: "city" },
+  Tonga: { country: "Tonga", region: "Tongatapu", city: "Nukuʻalofa", latitude: -21.1394, longitude: -175.2018, timeZoneOffsetMinutes: 780, precision: "city" },
+  Egypt: { country: "Egypt", region: "Cairo", city: "Cairo", latitude: 30.0444, longitude: 31.2357, timeZoneOffsetMinutes: 120, precision: "city" },
+  "United Kingdom": { country: "United Kingdom", region: "London", city: "London", latitude: 51.5072, longitude: -0.1276, timeZoneOffsetMinutes: 0, precision: "city" },
+};
+
+/**
+ * Resolve an existing public origin hint to canonical birthplace facts without
+ * inventing extra precision. Japanese prefectures remain region-precision;
+ * foreign sumo origins use the documented/capital-city fallback appropriate
+ * to the pipeline and keep city precision only where the entry is city-backed.
+ */
+export function birthplaceForOrigin(origin: string | undefined): PersonBirthPlace | undefined {
+  if (!origin || origin === "Japan" || origin === "Japanese") return undefined;
+  const key = normalizeOriginKey(origin);
+  const japanese = japaneseBirthplaceWeights().find((x) => x.region === key);
+  if (japanese) {
+    const { weight: _weight, ...place } = japanese;
+    return place;
+  }
+  const activeForeign = activeForeignBirthplaceWeights().find((x) => x.country === key);
+  if (activeForeign) {
+    const { weight: _weight, ...place } = activeForeign;
+    return place;
+  }
+  const legacy = legacyPersonnelForeignWeights().find((x) => x.country === key);
+  if (legacy) {
+    const { weight: _weight, ...place } = legacy;
+    return place;
+  }
+  return FOREIGN_ORIGIN_FALLBACKS[key];
+}
+
+/** Public origin string mirrored onto role records from canonical birthplace facts. */
+export function publicOriginForBirthplace(place: PersonBirthPlace): string {
+  return place.country === "Japan" ? place.region ?? "Japan" : place.country;
+}

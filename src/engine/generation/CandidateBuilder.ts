@@ -8,6 +8,7 @@ import { Rank, Division, Side } from "@/engine/types/banzuke";
 import { CombatProfile, Style, CombatArchetype } from "@/engine/types/combat";
 import { clamp } from "@/engine/utils/math";
 import { isForeign, rollForeignOrigin } from "@/engine/utils/identity";
+import { rollJapaneseOrigin } from "@/engine/generation/birthplaceDistribution";
 import { generateShikona } from "@/engine/shikona/generateShikona";
 import {
   rollArchetype,
@@ -294,6 +295,7 @@ export function generateFullRikishi(args: {
     ),
     ...createCombatStats(rikishiStats, division, archetype, profile),
     ...createCareerHistory(records),
+    origin: nationality === "Japan" ? rollJapaneseOrigin(rng) : nationality,
     debutYear: records.debutYear,
     potential: {
       stats: {
@@ -383,6 +385,7 @@ export function convertCandidateToRikishi(args: {
     heyaId,
     nationality: candidate.nationality,
     origin: candidate.originRegion,
+    personId: candidate.personId,
     schoolOrigin: candidate.schoolOrigin,
     talentSeed: candidate.talentSeed,
     // Identity continuity: the scout-card face carries over unchanged.

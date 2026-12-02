@@ -3,7 +3,7 @@ import type { CivilDate } from "@/engine/calendar/civilDate";
 import { civilDaysInMonth, isValidCivilDate } from "@/engine/calendar/civilDate";
 import type { PersonCulturalProfile, PersonIdentity, PersonRoleReference, UranaiTradition } from "@/engine/types/person";
 import type { WorldState } from "@/engine/types/world";
-import { rollBirthplace, type BirthplaceGenerationContext } from "@/engine/generation/birthplaceDistribution";
+import { birthplaceForOrigin, publicOriginForBirthplace, rollBirthplace, type BirthplaceGenerationContext } from "@/engine/generation/birthplaceDistribution";
 
 
 const TRADITIONS: UranaiTradition[] = [
@@ -50,11 +50,12 @@ export function createPersonIdentity(args: {
   birthDate?: CivilDate;
   provenance?: PersonIdentity["provenance"];
   birthplaceContext?: BirthplaceGenerationContext;
+  originHint?: string;
 }): PersonIdentity {
   const rng = new SeededRNG(`person:${args.seed}:${args.id}`);
   const birthDate = args.birthDate ?? rollCivilBirthDate(rng, args.birthYear);
   if (!isValidCivilDate(birthDate)) throw new Error(`Invalid birth date for person ${args.id}`);
-  const birthPlace = rollBirthplace(rng, args.birthplaceContext ?? "active_rikishi");
+  const birthPlace = birthplaceForOrigin(args.originHint) ?? rollBirthplace(rng, args.birthplaceContext ?? "active_rikishi");
   const bloodTypes = ["A", "B", "O", "AB"] as const;
   // Japan's approximate population distribution: A 40%, O 30%, B 20%, AB 10%.
   const bloodRoll = rng.int(1, 10);
@@ -76,12 +77,13 @@ export function ensurePersonIdentity(
   personId: string,
   birthYear: number,
   birthDate?: CivilDate,
-  birthplaceContext?: BirthplaceGenerationContext
+  birthplaceContext?: BirthplaceGenerationContext,
+  originHint?: string
 ): PersonIdentity {
   if (!world.personIdentities) world.personIdentities = new Map();
   const existing = world.personIdentities.get(personId);
   if (existing) return existing;
-  const identity = createPersonIdentity({ id: personId, seed: world.seed, birthYear, birthDate, birthplaceContext });
+  const identity = createPersonIdentity({ id: personId, seed: world.seed, birthYear, birthDate, birthplaceContext, originHint });
   world.personIdentities.set(personId, identity);
   return identity;
 }
@@ -134,9 +136,42 @@ function birthplaceContextFor(kind: string): BirthplaceGenerationContext {
   return "active_rikishi";
 }
 
+function roleOriginHint(role: Record<string, unknown>): string | undefined {
+  const origin = role.origin ?? role.originRegion;
+  if (typeof origin === "string" && origin.length > 0) return origin;
+  const nationality = role.nationality;
+  return typeof nationality === "string" && nationality !== "Japan" ? nationality : undefined;
+}
+
+/** Keep legacy role mirrors derived from the canonical person identity. The
+ * mirrors remain during the schema transition so existing age/origin consumers
+ * cannot diverge from the person registry. */
+function syncRoleIdentityMirrors(kind: string, role: Record<string, unknown>, person: PersonIdentity): void {
+  role.personId = person.id;
+  const publicOrigin = publicOriginForBirthplace(person.birthPlace);
+  if (kind === "rikishi" || kind === "historicalRikishi") {
+    role.origin = publicOrigin;
+    role.birthYear = person.birthDate.year;
+    role.birthMonth = person.birthDate.month;
+    role.birthDay = person.birthDate.day;
+  } else if (kind === "talentCandidate" || kind === "academyProspect") {
+    role.originRegion = publicOrigin;
+    role.birthYear = person.birthDate.year;
+  }
+}
+
 function assignIdentity(world: WorldState, kind: string, role: { id: string; personId?: string }, birthYear: number): void {
   if (!role.personId) role.personId = personIdForRole(kind, role.id);
-  ensurePersonIdentity(world, role.personId, birthYear, undefined, birthplaceContextFor(kind));
+  const record = role as Record<string, unknown>;
+  const person = ensurePersonIdentity(
+    world,
+    role.personId,
+    birthYear,
+    undefined,
+    birthplaceContextFor(kind),
+    roleOriginHint(record)
+  );
+  syncRoleIdentityMirrors(kind, record, person);
 }
 
 /** Bootstrap canonical identity coverage for generated person entities. */

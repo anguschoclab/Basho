@@ -4,6 +4,7 @@ import type { Heya } from "@/engine/types/heya";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { Id } from "@/engine/types/common";
 import type { BashoState } from "@/engine/types/basho";
+import type { Sponsor } from "@/engine/types/sponsors";
 import { createDefaultRecords } from "@/engine/types/records";
 import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
 
@@ -12,7 +13,6 @@ import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
  * Provides type-safe generators for engine entities.
  * Use for new tests requiring type-safe mocks. Supports createWorld, createRikishi, createHeya.
  * Do not mix with `utils.ts` helpers in the same file. Pick one and stick with it.
-import type { Sponsor } from "@/engine/types/sponsors";
  */
 export const MockFactory = {
   createWorld(overrides: Partial<WorldState> = {}): WorldState {

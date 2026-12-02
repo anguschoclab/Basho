@@ -13,6 +13,8 @@ import {
   isCandidateAgeEligible,
 } from "@/engine/generation/talentPoolReads";
 import { mintFamilyBonds } from "@/engine/generation/FamilyBondService";
+import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
+import { publicOriginForBirthplace } from "@/engine/generation/birthplaceDistribution";
 import { ensureUniqueShikona } from "@/engine/shikona/uniqueness";
 import {
   MAKUSHITA_TSUKEDASHI_RANK,
@@ -47,7 +49,28 @@ export function materializeCandidateToRikishiInternal(
   // candidate is still stripped from the pools below.
   if (!world.rikishi.has(candidate.personId)) {
     const rng = RNGRegistry.getSystemRNG(world, "scouting", `materialize_${candidateId}`);
-    const rikishi = convertCandidateToRikishi({ candidate, rng, currentYear: world.year, heyaId });
+    const person =
+      world.personIdentities?.get(candidate.personId) ??
+      createPersonIdentity({
+        id: candidate.personId,
+        seed: world.seed,
+        birthYear: candidate.birthYear,
+        birthplaceContext: "active_rikishi",
+        originHint: candidate.originRegion,
+      });
+    if (!world.personIdentities?.has(candidate.personId)) {
+      builder.upsertPersonIdentity(person);
+    }
+    const converted = convertCandidateToRikishi({ candidate, rng, currentYear: world.year, heyaId });
+    const rikishi = {
+      ...converted,
+      personId: candidate.personId,
+      birthYear: person.birthDate.year,
+      birthMonth: person.birthDate.month,
+      birthDay: person.birthDate.day,
+      age: world.year - person.birthDate.year,
+      origin: publicOriginForBirthplace(person.birthPlace),
+    };
 
     // Live-name guard: a candidate name colliding with an active or retired
     // rikishi re-rolls before the entity lands — duplicate shikona corrupt

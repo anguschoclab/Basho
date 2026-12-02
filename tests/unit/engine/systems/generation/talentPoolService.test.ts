@@ -139,6 +139,32 @@ describe("materializeCandidateToRikishiInternal", () => {
     expect(impact.entities?.rikishiUpdates?.size ?? 0).toBe(0);
   });
 
+  it("preserves the candidate person identity, birthplace, and birthday through materialization", () => {
+    const heyaId = "test-heya" as Id;
+    const heya = MockFactory.createHeya(heyaId, { rikishiIds: [] });
+    const world = MockFactory.createWorld({
+      heyas: new Map([[heyaId, heya]]),
+      seed: "materialize-identity-seed",
+      talentPool: makeTalentPool("cand-identity"),
+    });
+    const candidate = world.talentPool!.candidates["cand-identity"];
+
+    const impact = materialize(world, "cand-identity" as Id, heyaId).impact;
+    const nextWorld = resolveImpacts(world, [impact]);
+    const rikishi = nextWorld.rikishi.get(candidate.personId);
+
+    expect(rikishi).toBeDefined();
+    expect(rikishi?.personId).toBe(candidate.personId);
+    const person = nextWorld.personIdentities?.get(candidate.personId);
+    expect(person).toBeDefined();
+    expect(rikishi?.birthYear).toBe(person?.birthDate.year);
+    expect(rikishi?.birthMonth).toBe(person?.birthDate.month);
+    expect(rikishi?.birthDay).toBe(person?.birthDate.day);
+    expect(rikishi?.origin).toBe(
+      person?.birthPlace.country === "Japan" ? person.birthPlace.region : person?.birthPlace.country
+    );
+  });
+
   it("produces a rikishi update for the new recruit in the impact", () => {
     const heyaId = "test-heya" as Id;
     const heya = MockFactory.createHeya(heyaId, { rikishiIds: [] });
