@@ -9,7 +9,7 @@
  */
 import { describe, it, expect } from "vitest";
 import { changeHeyaIchimon } from "@/engine/governance/ichimon";
-import { triggerSuccession } from "@/engine/legacy/DynastyService";
+import { triggerSuccession } from "@/engine/legacy/successionExecution";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { rngForWorld } from "@/engine/core/rng";
 import { ICHIMON_MIGRATION_CHANCE } from "@/constants/engine/governance";

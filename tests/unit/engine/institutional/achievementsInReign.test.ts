@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { triggerSuccession } from "@/engine/legacy/DynastyService";
+import { triggerSuccession } from "@/engine/legacy/successionExecution";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { makeMockWorld, makeMockHeya, mockRikishi } from "@tests/unit/engine/utils";
 import type { Oyakata } from "@/engine/types/oyakata";
