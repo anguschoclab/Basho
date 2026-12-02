@@ -55,25 +55,36 @@ export function economyCommands(rt: WorkerRuntime): CommandHandlerMap {
   return {
     BUY_MYOSEKI: (cmd) => {
       if (rt.world) {
-        if (!playerOwnsHeya(rt.world, cmd.buyerHeyaId)) return;
+        if (!playerOwnsHeya(rt.world, cmd.buyerHeyaId))
+          return { status: "rejected", reason: "buyer heya is not player-owned" };
         const impact = myoseki.buyMyoseki(rt.world, cmd.buyerId, cmd.buyerHeyaId, cmd.myosekiId);
         rt.world = resolveImpacts(rt.world, [impact]);
         rt.syncAndDigest();
+        return { status: "applied" };
       }
+      return { status: "rejected", reason: "no world loaded" };
     },
     LEASE_MYOSEKI: (cmd) => {
       if (rt.world) {
-        if (!playerOwnsPerson(rt.world, cmd.buyerId)) return;
+        if (!playerOwnsPerson(rt.world, cmd.buyerId))
+          return { status: "rejected", reason: "buyer does not belong to a player-owned heya" };
         const impact = myoseki.leaseMyoseki(rt.world, cmd.buyerId, cmd.myosekiId);
         rt.world = resolveImpacts(rt.world, [impact]);
         rt.syncAndDigest();
+        return { status: "applied" };
       }
+      return { status: "rejected", reason: "no world loaded" };
     },
     LIST_MYOSEKI_FOR_SALE: (cmd) => {
       if (rt.world?.myosekiMarket) {
         const stock = rt.world.myosekiMarket.stocks[cmd.myosekiId];
-        if (!stock || stock.holderId !== cmd.holderId || stock.status !== "held") return;
-        if (!playerOwnsPerson(rt.world, cmd.holderId)) return;
+        if (!stock || stock.holderId !== cmd.holderId || stock.status !== "held")
+          return {
+            status: "rejected",
+            reason: "myoseki stock not found, not held, or holder mismatch",
+          };
+        if (!playerOwnsPerson(rt.world, cmd.holderId))
+          return { status: "rejected", reason: "holder does not belong to a player-owned heya" };
         const askingPrice = cmd.askingPrice ?? stock.askingPrice ?? MYOSEKI_BASE_ASKING_PRICE;
         const impact = myosekiTrading.listMyosekiForSale(
           rt.world,
@@ -83,13 +94,21 @@ export function economyCommands(rt: WorkerRuntime): CommandHandlerMap {
         );
         rt.world = resolveImpacts(rt.world, [impact]);
         rt.syncAndDigest();
+        return { status: "applied" };
       }
+      if (!rt.world) return { status: "rejected", reason: "no world loaded" };
+      return { status: "rejected", reason: "myoseki market is not initialized" };
     },
     RETURN_MYOSEKI_LEASE: (cmd) => {
       if (rt.world?.myosekiMarket) {
         const stock = rt.world.myosekiMarket.stocks[cmd.myosekiId];
-        if (!stock || stock.holderId !== cmd.holderId || stock.status !== "leased") return;
-        if (!playerOwnsPerson(rt.world, cmd.holderId)) return;
+        if (!stock || stock.holderId !== cmd.holderId || stock.status !== "leased")
+          return {
+            status: "rejected",
+            reason: "myoseki stock not found, not leased, or holder mismatch",
+          };
+        if (!playerOwnsPerson(rt.world, cmd.holderId))
+          return { status: "rejected", reason: "holder does not belong to a player-owned heya" };
         const impact = myosekiTrading.returnLeasedMyoseki(
           rt.world,
           rt.world.myosekiMarket,
@@ -97,14 +116,21 @@ export function economyCommands(rt: WorkerRuntime): CommandHandlerMap {
         );
         rt.world = resolveImpacts(rt.world, [impact]);
         rt.syncAndDigest();
+        return { status: "applied" };
       }
+      if (!rt.world) return { status: "rejected", reason: "no world loaded" };
+      return { status: "rejected", reason: "myoseki market is not initialized" };
     },
     RENEW_SPONSOR: (cmd) => {
       if (rt.world) {
         // Gate on the relationship's owning heya — a shared-system
         // (league/basho) relationship has no owner and stays unguarded.
         const ownerHeya = sponsorRelOwnerHeya(rt.world, cmd.sponsorId, cmd.relationshipId);
-        if (ownerHeya !== undefined && !playerOwnsHeya(rt.world, ownerHeya)) return;
+        if (ownerHeya !== undefined && !playerOwnsHeya(rt.world, ownerHeya))
+          return {
+            status: "rejected",
+            reason: "sponsor relationship belongs to a non-player heya",
+          };
         const impact = sponsorService.renewSponsorContract(
           rt.world,
           cmd.relationshipId,
@@ -112,11 +138,17 @@ export function economyCommands(rt: WorkerRuntime): CommandHandlerMap {
         );
         rt.world = resolveImpacts(rt.world, [impact]);
         rt.syncAndDigest();
+        return { status: "applied" };
       }
+      return { status: "rejected", reason: "no world loaded" };
     },
     RECRUIT_SPONSOR: (cmd) => {
       if (rt.world) {
-        if (!playerOwnsHeya(rt.world, cmd.heyaId)) return;
+        if (!playerOwnsHeya(rt.world, cmd.heyaId))
+          return {
+            status: "rejected",
+            reason: "command is only available for a player-owned heya",
+          };
         const rng = rngForWorld(
           rt.world,
           "sponsors",
@@ -125,47 +157,79 @@ export function economyCommands(rt: WorkerRuntime): CommandHandlerMap {
         const impact = recruitSponsor(rt.world, cmd.heyaId, cmd.sponsorId, rng);
         rt.world = resolveImpacts(rt.world, [impact]);
         rt.syncAndDigest();
+        return { status: "applied" };
       }
+      return { status: "rejected", reason: "no world loaded" };
     },
     REQUEST_BAILOUT: (cmd) => {
       if (rt.world) {
-        if (!playerOwnsHeya(rt.world, cmd.heyaId)) return;
+        if (!playerOwnsHeya(rt.world, cmd.heyaId))
+          return {
+            status: "rejected",
+            reason: "command is only available for a player-owned heya",
+          };
         const impact = loans.issueBailoutLoanIfNeeded(rt.world, cmd.heyaId);
         rt.world = resolveImpacts(rt.world, [impact]);
         rt.syncAndDigest();
+        return { status: "applied" };
       }
+      return { status: "rejected", reason: "no world loaded" };
     },
     PREPAY_LOAN: (cmd) => {
       if (rt.world) {
-        if (!playerOwnsHeya(rt.world, cmd.heyaId)) return;
+        if (!playerOwnsHeya(rt.world, cmd.heyaId))
+          return {
+            status: "rejected",
+            reason: "command is only available for a player-owned heya",
+          };
         const impact = loans.prepayLoan(rt.world, cmd.heyaId, cmd.loanId);
         rt.world = resolveImpacts(rt.world, [impact]);
         rt.syncAndDigest();
+        return { status: "applied" };
       }
+      return { status: "rejected", reason: "no world loaded" };
     },
     HIRE_STAFF: (cmd) => {
       if (rt.world) {
-        if (!playerOwnsHeya(rt.world, cmd.heyaId)) return;
+        if (!playerOwnsHeya(rt.world, cmd.heyaId))
+          return {
+            status: "rejected",
+            reason: "command is only available for a player-owned heya",
+          };
         const impact = staffService.hireStaff(rt.world, cmd.heyaId, cmd.role);
         rt.world = resolveImpacts(rt.world, [impact]);
         rt.syncAndDigest();
+        return { status: "applied" };
       }
+      return { status: "rejected", reason: "no world loaded" };
     },
     FIRE_STAFF: (cmd) => {
       if (rt.world) {
-        if (!playerOwnsHeya(rt.world, cmd.heyaId)) return;
+        if (!playerOwnsHeya(rt.world, cmd.heyaId))
+          return {
+            status: "rejected",
+            reason: "command is only available for a player-owned heya",
+          };
         const impact = staffService.fireStaff(rt.world, cmd.heyaId, cmd.staffId);
         rt.world = resolveImpacts(rt.world, [impact]);
         rt.syncAndDigest();
+        return { status: "applied" };
       }
+      return { status: "rejected", reason: "no world loaded" };
     },
     HIRE_STAFF_CANDIDATE: (cmd) => {
       if (rt.world) {
-        if (!playerOwnsHeya(rt.world, cmd.heyaId)) return;
+        if (!playerOwnsHeya(rt.world, cmd.heyaId))
+          return {
+            status: "rejected",
+            reason: "command is only available for a player-owned heya",
+          };
         const impact = hireStaffCandidate(rt.world, cmd.heyaId, cmd.candidateId);
         rt.world = resolveImpacts(rt.world, [impact]);
         rt.syncAndDigest();
+        return { status: "applied" };
       }
+      return { status: "rejected", reason: "no world loaded" };
     },
   };
 }

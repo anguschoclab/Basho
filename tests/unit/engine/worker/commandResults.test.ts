@@ -12,6 +12,7 @@ import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { metaCommands } from "@/engine/worker/commands/meta";
 import { lifecycleCommands } from "@/engine/worker/commands/lifecycle";
 import { governanceCommands } from "@/engine/worker/commands/governance";
+import { economyCommands } from "@/engine/worker/commands/economy";
 import type { WorkerRuntime } from "@/engine/worker/runtime";
 import type { WorldState } from "@/engine/types/world";
 import type { PendingExhibition } from "@/engine/types/world";
@@ -163,5 +164,55 @@ describe("command result contract — governance domain", () => {
       vote: "yes",
     });
     expect(result).toMatchObject({ status: "rejected", reason: "no world loaded" });
+  });
+});
+
+describe("command result contract — economy domain", () => {
+  it("BUY_MYOSEKI for a rival buyer heya returns rejected", () => {
+    const rt = makeRt(baseWorld());
+    const result = economyCommands(rt).BUY_MYOSEKI!({
+      type: "BUY_MYOSEKI",
+      myosekiId: "m-1",
+      buyerId: "o-1",
+      buyerHeyaId: RIVAL,
+    });
+    expect(result).toMatchObject({ status: "rejected" });
+  });
+
+  it("HIRE_STAFF targeting a rival heya returns rejected with ownership reason", () => {
+    const rt = makeRt(baseWorld());
+    const result = economyCommands(rt).HIRE_STAFF!({
+      type: "HIRE_STAFF",
+      heyaId: RIVAL,
+      role: "coach" as never,
+    });
+    expect(result).toMatchObject({ status: "rejected" });
+    expect((result as { reason?: string })?.reason).toMatch(/player/);
+  });
+
+  it("PREPAY_LOAN returns rejected when no world is loaded", () => {
+    const rt = makeRt(baseWorld());
+    rt.world = null;
+    const result = economyCommands(rt).PREPAY_LOAN!({
+      type: "PREPAY_LOAN",
+      heyaId: PLAYER,
+      loanId: "l-1",
+    });
+    expect(result).toMatchObject({ status: "rejected", reason: "no world loaded" });
+  });
+
+  it("LIST_MYOSEKI_FOR_SALE returns rejected when the holder does not match", () => {
+    const world = baseWorld({
+      myosekiMarket: {
+        stocks: { "m-1": { holderId: "someone-else", status: "held" } },
+      } as never,
+    });
+    const rt = makeRt(world);
+    const result = economyCommands(rt).LIST_MYOSEKI_FOR_SALE!({
+      type: "LIST_MYOSEKI_FOR_SALE",
+      myosekiId: "m-1",
+      holderId: "o-1",
+    });
+    expect(result).toMatchObject({ status: "rejected" });
   });
 });
