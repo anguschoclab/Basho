@@ -14,6 +14,7 @@ import { lifecycleCommands } from "@/engine/worker/commands/lifecycle";
 import { governanceCommands } from "@/engine/worker/commands/governance";
 import { economyCommands } from "@/engine/worker/commands/economy";
 import { recruitmentCommands } from "@/engine/worker/commands/recruitment";
+import { heyaCommands } from "@/engine/worker/commands/heya";
 import type { WorkerRuntime } from "@/engine/worker/runtime";
 import type { WorldState } from "@/engine/types/world";
 import type { PendingExhibition } from "@/engine/types/world";
@@ -262,5 +263,47 @@ describe("command result contract — recruitment domain", () => {
     });
     expect(result).toMatchObject({ status: "rejected" });
     expect((result as { reason?: string })?.reason).toBeTruthy();
+  });
+});
+
+describe("command result contract — heya domain", () => {
+  it("WITHDRAW_RIKISHI for a rival rikishi returns rejected", () => {
+    const rt = makeRt(baseWorld());
+    const result = heyaCommands(rt).WITHDRAW_RIKISHI!({
+      type: "WITHDRAW_RIKISHI",
+      rikishiId: "r-rival",
+    });
+    expect(result).toMatchObject({ status: "rejected" });
+  });
+
+  it("SET_HEYA_DIET for a rival heya returns rejected", () => {
+    const rt = makeRt(baseWorld());
+    const result = heyaCommands(rt).SET_HEYA_DIET!({
+      type: "SET_HEYA_DIET",
+      heyaId: RIVAL,
+      diet: "maintenance" as never,
+    });
+    expect(result).toMatchObject({ status: "rejected" });
+  });
+
+  it("ASSIGN_MENTOR with a rival apprentice returns rejected", () => {
+    const rt = makeRt(baseWorld());
+    const result = heyaCommands(rt).ASSIGN_MENTOR!({
+      type: "ASSIGN_MENTOR",
+      mentorId: "m-1",
+      apprenticeId: "r-rival",
+    });
+    expect(result).toMatchObject({ status: "rejected" });
+  });
+
+  it("TREAT_INJURY returns rejected when no world is loaded", () => {
+    const rt = makeRt(baseWorld());
+    rt.world = null;
+    const result = heyaCommands(rt).TREAT_INJURY!({
+      type: "TREAT_INJURY",
+      rikishiId: "r-1",
+      weeks: 2,
+    });
+    expect(result).toMatchObject({ status: "rejected", reason: "no world loaded" });
   });
 });
