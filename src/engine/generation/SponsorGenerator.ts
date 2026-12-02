@@ -239,15 +239,21 @@ export const INDUSTRY_TAGS = [
   "media",
 ];
 
-function pickArchetype(rng: SeededRNG, tier: SponsorTier, category: SponsorCategory): SponsorArchetype | undefined {
+function chooseArchetype(candidates: readonly SponsorArchetype[], rng: SeededRNG): SponsorArchetype {
+  const chosen = candidates[Math.floor(rng.next() * candidates.length)];
+  if (!chosen) throw new Error("Sponsor archetype table is empty");
+  return chosen;
+}
+
+function pickArchetype(rng: SeededRNG, tier: SponsorTier, category: SponsorCategory): SponsorArchetype {
   const candidates = ALL_ARCHETYPES.filter(
     (a) => a.tiers.includes(tier) && a.categories.includes(category)
   );
-  if (candidates.length > 0) return candidates[Math.floor(rng.next() * candidates.length)];
+  if (candidates.length > 0) return chooseArchetype(candidates, rng);
   // Loosen to tier-only, then to anything — every sponsor gets an archetype.
   const tierOnly = ALL_ARCHETYPES.filter((a) => a.tiers.includes(tier) && a.categories.some((c) => c !== "alumni_association" && c !== "cultural_foundation" && c !== "private_benefactor" && c !== "anonymous_patron"));
-  if (tierOnly.length > 0) return tierOnly[Math.floor(rng.next() * tierOnly.length)];
-  return ALL_ARCHETYPES[Math.floor(rng.next() * ALL_ARCHETYPES.length)];
+  if (tierOnly.length > 0) return chooseArchetype(tierOnly, rng);
+  return chooseArchetype(ALL_ARCHETYPES, rng);
 }
 
 /**
