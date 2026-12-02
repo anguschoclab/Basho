@@ -296,6 +296,18 @@ export function applyImpact(world: WorldState, impact: StateImpact): WorldState 
  * It sequentially returns shallow copies of the result and its internal Maps for each applied change,
  * resulting in multiple allocations. Do not assume O(1) in-place mutation when chaining impacts.
  */
+
+function mergeRecordWithRemovals<T>(existing: Record<string, T> | undefined, patch: Record<string, T | undefined>): Record<string, T> {
+  const merged: Record<string, T> = {};
+  for (const [key, value] of Object.entries(existing ?? {})) {
+    if (!(key in patch) || patch[key] !== undefined) merged[key] = value;
+  }
+  for (const [key, value] of Object.entries(patch)) {
+    if (value !== undefined) merged[key] = value;
+  }
+  return merged;
+}
+
 function _applyImpact(result: WorldState, impact: StateImpact): WorldState {
   // Apply entity updates
   result = applyEntityUpdates(result, impact.entities);
@@ -319,9 +331,9 @@ function _applyImpact(result: WorldState, impact: StateImpact): WorldState {
       heyas[heyaId] = {
         ...existing,
         ...patch,
-        knowledge: patch.knowledge ? { ...(existing.knowledge ?? {}), ...patch.knowledge } : existing.knowledge,
-        activeEffects: patch.activeEffects ? { ...(existing.activeEffects ?? {}), ...patch.activeEffects } : existing.activeEffects,
-        receipts: patch.receipts ? { ...(existing.receipts ?? {}), ...patch.receipts } : existing.receipts,
+        knowledge: patch.knowledge ? mergeRecordWithRemovals(existing.knowledge, patch.knowledge) : existing.knowledge,
+        activeEffects: patch.activeEffects ? mergeRecordWithRemovals(existing.activeEffects, patch.activeEffects) : existing.activeEffects,
+        receipts: patch.receipts ? mergeRecordWithRemovals(existing.receipts, patch.receipts) : existing.receipts,
       };
     }
     result = { ...result, culture: { version: 1, ...(result.culture ?? {}), heyas } };

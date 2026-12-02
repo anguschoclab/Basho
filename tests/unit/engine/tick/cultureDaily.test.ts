@@ -69,6 +69,8 @@ describe("culture date preparation", () => {
     const impact = prepareCultureForDate(world, { year: 2026, month: 1, day: 4 });
     const next = resolveImpacts(world, [impact]);
     expect(next.culture?.heyas.h?.activeEffects?.p).toBeUndefined();
+    expect(Object.keys(next.culture?.heyas.h?.activeEffects ?? {})).not.toContain("p");
+    expect(daysUntilNextCultureBreakpoint(next, { year: 2026, month: 1, day: 4 })).toBe(Number.MAX_SAFE_INTEGER);
   });
 
   it("reports the number of days to the next scheduled cultural breakpoint", () => {
