@@ -35,7 +35,7 @@ function withIdentity(world: WorldState, r: Rikishi, birthDate: { year: number; 
     birthDate,
     sex: "male",
   });
-  world.personIdentities.set(r.personId, identity);
+  world.personIdentities!.set(r.personId, identity);
 }
 
 function pairWorld(): { world: WorldState; a: Rikishi; b: Rikishi } {
@@ -73,15 +73,15 @@ describe("U20 interaction cultural response", () => {
     // Search a deterministic birthday grid for a genuinely unfavorable pair,
     // then show long familiarity dampens the negative response toward zero.
     const { world, a, b } = pairWorld();
-    const ia = world.personIdentities.get(a.personId!)!;
-    const ib = world.personIdentities.get(b.personId!)!;
+    const ia = world.personIdentities!.get(a.personId!)!;
+    const ib = world.personIdentities!.get(b.personId!)!;
     let hostile = assessAishoCompatibility(ia, ib).score;
     let dayB = 21;
     // deterministic search: vary b's birthday until compatibility is clearly negative
     while (hostile > -0.5 && dayB < 28) {
       dayB += 1;
       withIdentity(world, b, { year: 2001, month: 9, day: dayB });
-      hostile = assessAishoCompatibility(world.personIdentities.get(a.personId!)!, world.personIdentities.get(b.personId!)!).score;
+      hostile = assessAishoCompatibility(world.personIdentities!.get(a.personId!)!, world.personIdentities!.get(b.personId!)!).score;
     }
     expect(hostile).toBeLessThan(0);
     const fresh = interactionResponseDelta(hostile, 0, 0);
@@ -137,8 +137,8 @@ describe("U20 interaction cultural response", () => {
     let found = false;
     for (let mb = 1; mb <= 12 && !found; mb++) {
       withIdentity(world, b, { year: 2001, month: mb, day: 21 });
-      const ia = world.personIdentities.get(a.personId!)!;
-      const ib = world.personIdentities.get(b.personId!)!;
+      const ia = world.personIdentities!.get(a.personId!)!;
+      const ib = world.personIdentities!.get(b.personId!)!;
       const ab = sukuyoRelationship(calculateSukuyo(ia.birthDate).mansionInfo, calculateSukuyo(ib.birthDate).mansionInfo);
       const ba = sukuyoRelationship(calculateSukuyo(ib.birthDate).mansionInfo, calculateSukuyo(ia.birthDate).mansionInfo);
       if (ab.role !== ba.role) {

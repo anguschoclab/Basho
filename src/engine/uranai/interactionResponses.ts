@@ -36,7 +36,7 @@ const ROLE_ADJUST: Record<string, number> = {
 const EXPERIENCE_DOMINANCE_WEEKS = 26;
 const RESPONSE_CLAMP = 3;
 
-export function pairKey(personAId: string, personBId: string): string {
+export function personPairKey(personAId: string, personBId: string): string {
   return [personAId, personBId].sort().join("|");
 }
 
@@ -102,7 +102,7 @@ export function queueInteractionResponse(
   if (!ia || !ib) return;
 
   const culture = world.culture?.heyas?.[heyaId];
-  const key = pairKey(aPid, bPid);
+  const key = personPairKey(aPid, bPid);
   const familiarity = culture?.interactionFamiliarity?.[key] ?? 0;
 
   const compat = assessAishoCompatibility(ia, ib);
