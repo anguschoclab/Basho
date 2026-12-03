@@ -4,12 +4,11 @@
  * Extracted from calendar/schedule.ts in the Wave 6 monolith split — pure
  * pairing/ordering/fill helpers with no calls back into the scheduling
  * orchestration. Dependency direction is strictly schedule orchestration →
- * these helpers (the one type-level back-reference to DivisionCallupPlan is
- * type-only and erases at runtime; it moves properly when the callups
- * cluster extracts).
+ * these helpers; the shared DivisionCallupPlan type lives in the types
+ * layer (types/calendar.ts), so no back-reference exists at all.
  */
 
-import type { DivisionCallupPlan } from "./callups";
+import type { DivisionCallupPlan } from "@/engine/types/calendar";
 
 import type { BashoState, MatchSchedule } from "@/engine/types/basho";
 import type { Division } from "@/engine/types/banzuke";

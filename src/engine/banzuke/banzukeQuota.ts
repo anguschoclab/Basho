@@ -14,6 +14,7 @@ import {
   type BanzukeEntry,
   type BashoPerformance,
   type MovementEvent,
+  type SanyakuCounts,
 } from "@/engine/types/banzuke";
 import {
   formatRank,
@@ -25,7 +26,7 @@ import {
 } from "@/constants/engine/banzuke";
 import { buildFullSlotTemplate } from "@/engine/banzuke/banzukeTemplate";
 import type { ScoredCandidate } from "./banzukeScoring";
-import type { BanzukeUpdateResult } from "./banzukeOps";
+
 
 const SLOT_TIER_BY_DIVISION: Record<string, number> = {
   makuuchi: 5,
@@ -200,14 +201,14 @@ export function assertDivisionQuota(
  * @param {BanzukeEntry[]} current - The current banzuke entries.
  * @param {Map<string, BashoPerformance>} perfById - Map of performances.
  * @param {Set<string>} demoted - Set of rikishi IDs who were demoted from Ozeki.
- * @returns {BanzukeUpdateResult["sanyakuCounts"]} The counts for each Sanyaku rank.
+ * @returns {SanyakuCounts} The counts for each Sanyaku rank.
  */
 export function computeVariableSanyakuCounts(
   current: BanzukeEntry[],
   perfById: Map<string, BashoPerformance>,
   demoted: Set<string>,
   reclaimable?: Set<string>
-): BanzukeUpdateResult["sanyakuCounts"] {
+): SanyakuCounts {
   let yokozunaCount = 0;
   let promoteToYokozunaCount = 0;
   let ozekiNotDemotedCount = 0;

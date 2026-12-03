@@ -10,6 +10,7 @@
  */
 
 import type { BashoState, MatchSchedule } from "@/engine/types/basho";
+import type { DivisionCallupPlan } from "@/engine/types/calendar";
 import type { Division } from "@/engine/types/banzuke";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
@@ -38,17 +39,10 @@ import {
  * man), which can leave THAT division odd — the cascade continues down to
  * jonokuchi, where a maezumo entrant or an 8th bout (hachiban-zumo) fills.
  */
-export interface DivisionCallupPlan {
-  /** Per-division natives withheld from that division's Swiss pool — either
-   *  called UP to the division above, or reserved for a fixed cross bout. */
-  excludeIds: Map<Division, Set<string>>;
-  /** Juryo: makushita callups merged into the juryo Swiss pool. */
-  includePool: Map<Division, Rikishi[]>;
-  /** Fixed cross-division bouts appended to each receiving division's card. */
-  fixedBouts: Map<Division, MatchSchedule[]>;
-  /** Ephemeral maezumo entrants to persist via the schedule impact. */
-  maezumoToAdd: Rikishi[];
-}
+// DivisionCallupPlan lives in types/calendar.ts — shared with
+// torikumiHelpers without a circular back-reference. Re-exported here so
+// existing importers of this module keep working.
+export type { DivisionCallupPlan } from "@/engine/types/calendar";
 
 /**
  * Plan the juryo → makuuchi crossover for a day.

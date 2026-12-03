@@ -11,6 +11,7 @@ import {
   type BashoPerformance,
   type MovementEvent,
   type BanzukeSnapshot,
+  type SanyakuCounts,
 } from "@/engine/types/banzuke";
 export type { BanzukeEntry, BashoPerformance };
 import {
@@ -63,13 +64,7 @@ export interface BanzukeUpdateResult {
   updatedOzekiKadoban: OzekiKadobanMap;
   /** Committee deliberation records per rikishi (votes + rationale). */
   deliberations: Map<string, CommitteeDecision>;
-  sanyakuCounts: {
-    yokozuna: number;
-    ozeki: number;
-    sekiwake: number;
-    komusubi: number;
-    maegashira: number;
-  };
+  sanyakuCounts: SanyakuCounts;
   /** §3 banzuke-gai — rikishi dropped off the printed banzuke (full jonokuchi kyujo or slot overflow). */
   banzukeGai?: string[];
   banzukeGaiReasons?: Record<string, "kyujo" | "overflow">;

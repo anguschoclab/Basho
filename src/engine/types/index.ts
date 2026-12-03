@@ -20,6 +20,7 @@ export * from "@/engine/types/combat";
 export * from "@/engine/types/combat-spatial";
 export * from "@/engine/types/banzuke";
 export * from "@/engine/types/basho";
+export * from "@/engine/types/calendar";
 export * from "@/engine/types/attendance";
 export * from "@/engine/types/economy";
 export * from "@/engine/types/narrative";

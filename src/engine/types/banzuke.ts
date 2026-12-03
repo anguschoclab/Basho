@@ -7,6 +7,17 @@ import type { Id } from "@/engine/types/common";
 /** Type representing division. */
 export type Division = "makuuchi" | "juryo" | "makushita" | "sandanme" | "jonidan" | "jonokuchi";
 
+/** Required counts for each sanyaku rank after a banzuke update — the
+ *  shape `computeVariableSanyakuCounts` returns. Defined here so both the
+ *  banzuke writer and the quota logic share it without a circular reference. */
+export interface SanyakuCounts {
+  yokozuna: number;
+  ozeki: number;
+  sekiwake: number;
+  komusubi: number;
+  maegashira: number;
+}
+
 /** Type representing rank. */
 export type Rank =
   | "yokozuna"
