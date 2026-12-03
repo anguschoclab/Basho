@@ -60,7 +60,7 @@ function maxRivalryHeat(world: WorldState, ids: Set<Id>): number {
 
 function countYushoWins(world: WorldState, ids: Set<Id>): number {
   let wins = 0;
-  for (const basho of world.history ?? []) {
+  for (const basho of world.history.ledger ?? []) {
     if (ids.has(basho.yusho)) wins++;
   }
   return wins;

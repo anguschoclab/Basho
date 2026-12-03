@@ -10,7 +10,7 @@ describe("EraDriftService kimarite reset", () => {
     });
     const impact = processYearlyEraDrift(world);
     const after = resolveImpacts(world, [impact]);
-    expect(after.globalKimariteStats).toEqual({});
+    expect(after.history.globalKimariteStats).toEqual({});
   });
 
   it("preserves allTimeKimariteStats across the year boundary", () => {
@@ -20,7 +20,7 @@ describe("EraDriftService kimarite reset", () => {
     });
     const impact = processYearlyEraDrift(world);
     const after = resolveImpacts(world, [impact]);
-    expect(after.globalKimariteStats).toEqual({});
-    expect(after.allTimeKimariteStats).toEqual({ oshidashi: 4000, yorikiri: 2400, tsutaezori: 2 });
+    expect(after.history.globalKimariteStats).toEqual({});
+    expect(after.history.allTimeKimariteStats).toEqual({ oshidashi: 4000, yorikiri: 2400, tsutaezori: 2 });
   });
 });

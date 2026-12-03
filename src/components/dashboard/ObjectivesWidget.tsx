@@ -15,7 +15,7 @@ export function ObjectivesWidget() {
   const { state } = useGame();
   const { world, playerHeyaId } = state;
 
-  const objectives = world?.objectivesState?.active ?? [];
+  const objectives = world?.history.objectivesState?.active ?? [];
   const sandbox = world?.settings?.careerMode === "sandbox";
 
   if (!world || !playerHeyaId || sandbox || objectives.length === 0) {

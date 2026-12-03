@@ -87,12 +87,12 @@ describe("attendance serialization round-trip", () => {
         days: basho.attendance!.days,
       },
     };
-    const withHistory = { ...world, history: [historyEntry] };
+    const withHistory = { ...world, history: { ...world.history, ledger: [historyEntry] } };
     const restored = SerializationService.deserializeWorld(
       SerializationService.serializeWorld(withHistory)
     );
-    expect(restored.history[0].attendance?.totalTicketsSold).toBe(150000);
-    expect(restored.history[0].attendance?.selloutStreakAtEnd).toBe(190);
+    expect(restored.history.ledger[0].attendance?.totalTicketsSold).toBe(150000);
+    expect(restored.history.ledger[0].attendance?.selloutStreakAtEnd).toBe(190);
   });
 
   it("does not serialize the removed planetRating field", () => {

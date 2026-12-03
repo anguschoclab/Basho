@@ -36,7 +36,7 @@ describe("historyIndex", () => {
       const result = makeMockBashoResult();
       indexBashoResult(world, result);
 
-      const idx = world.historyIndex as HistoryIndex;
+      const idx = world.history.historyIndex as HistoryIndex;
       const key = makeBashoKey(2025, 1);
       expect(idx.basho[key]).toBeTruthy();
       expect(idx.basho[key]?.year).toBe(2025);
@@ -50,7 +50,7 @@ describe("historyIndex", () => {
       indexBashoResult(world, result);
       indexBashoResult(world, result);
 
-      const idx = world.historyIndex as HistoryIndex;
+      const idx = world.history.historyIndex as HistoryIndex;
       const key = makeBashoKey(2025, 1);
       expect(idx.bashoKeys.filter((k) => k === key).length).toBe(1);
     });
@@ -81,7 +81,7 @@ describe("historyIndex", () => {
       const result = makeMockBashoResult();
       indexBashoResult(world, result);
 
-      const idx = world.historyIndex as HistoryIndex;
+      const idx = world.history.historyIndex as HistoryIndex;
       const r1Entries = idx.rikishi["r1"];
       expect(r1Entries).toBeTruthy();
       expect(r1Entries?.some((e) => e.wins === 10 && e.losses === 5)).toBe(true);
@@ -112,7 +112,7 @@ describe("historyIndex", () => {
       const result = makeMockBashoResult();
       indexBashoResult(world, result);
 
-      const idx = world.historyIndex as HistoryIndex;
+      const idx = world.history.historyIndex as HistoryIndex;
       const r1Entries = idx.rikishi["r1"];
       expect(r1Entries).toBeTruthy();
       expect(r1Entries?.some((e) => e.wins === 12 && e.losses === 3)).toBe(true);
@@ -138,7 +138,7 @@ describe("historyIndex", () => {
       const result1 = makeMockBashoResult({ yusho: "r1" });
       indexBashoResult(world, result1);
 
-      const idx = world.historyIndex as HistoryIndex;
+      const idx = world.history.historyIndex as HistoryIndex;
       const key = makeBashoKey(2025, 1);
       const entry = idx.rikishi["r1"]?.find((e) => e.bashoKey === key);
       expect(entry).toBeTruthy();
@@ -165,7 +165,7 @@ describe("historyIndex", () => {
       const result = makeMockBashoResult();
       indexBashoResult(world, result);
 
-      const idx = world.historyIndex as HistoryIndex;
+      const idx = world.history.historyIndex as HistoryIndex;
       const key = makeBashoKey(2025, 1);
       expect(idx.basho[key]).toBeTruthy();
     });
@@ -175,7 +175,7 @@ describe("historyIndex", () => {
       const result = makeMockBashoResult({ yusho: "r1" });
       indexBashoResult(world, result);
 
-      const idx = world.historyIndex as HistoryIndex;
+      const idx = world.history.historyIndex as HistoryIndex;
       const key = makeBashoKey(2025, 1);
       expect(idx.basho[key]).toBeTruthy();
       expect(idx.rikishi["r1"]).toBeTruthy();
@@ -202,7 +202,7 @@ describe("historyIndex", () => {
       const result = makeMockBashoResult({ yusho: "r1", ginoSho: ["r1"] });
       indexBashoResult(world, result);
 
-      const idx = world.historyIndex as HistoryIndex;
+      const idx = world.history.historyIndex as HistoryIndex;
       const entries = idx.rikishi["r1"];
       expect(entries).toBeTruthy();
       expect(entries?.length).toBe(2);
@@ -238,7 +238,7 @@ describe("historyIndex", () => {
       const result = makeMockBashoResult({ yusho: "r1", shukunsho: ["r1"] });
       indexBashoResult(world, result);
 
-      const idx = world.historyIndex as HistoryIndex;
+      const idx = world.history.historyIndex as HistoryIndex;
       const entries = idx.rikishi["r1"];
       expect(entries?.length).toBe(2);
 
@@ -268,7 +268,7 @@ describe("historyIndex", () => {
       const result = makeMockBashoResult();
       indexBashoResult(world, result);
 
-      const idx = world.historyIndex as HistoryIndex;
+      const idx = world.history.historyIndex as HistoryIndex;
       const entries = idx.rikishi["r1"];
       expect(entries).toBeTruthy();
       expect(entries?.length).toBe(1);
@@ -303,7 +303,7 @@ describe("historyIndex", () => {
       const result = makeMockBashoResult();
       indexBashoResult(world, result);
 
-      const idx = world.historyIndex as HistoryIndex;
+      const idx = world.history.historyIndex as HistoryIndex;
       for (let i = 0; i < 100; i++) {
         const rid = `r${i}`;
         const entries = idx.rikishi[rid];
@@ -332,7 +332,7 @@ describe("V14-R02: duplicate same-named basho in one year", () => {
     const world = makeMockWorld();
     const first = makeMockBashoResult({ id: "hatsu-2026", year: 2026, yusho: "r-a" });
     const second = makeMockBashoResult({ id: "hatsu-2026-r2", year: 2026, yusho: "r-b" });
-    world.history = [first, second];
+    world.history.ledger = [first, second];
 
     const idx = buildHistoryIndex({ world });
     expect(idx.basho[makeBashoKey(2026, 1)]?.yusho).toBe("r-a");
@@ -344,12 +344,12 @@ describe("V14-R02: duplicate same-named basho in one year", () => {
     const world = makeMockWorld();
     const first = makeMockBashoResult({ id: "hatsu-2026", year: 2026, yusho: "r-a" });
     const second = makeMockBashoResult({ id: "hatsu-2026-r2", year: 2026, yusho: "r-b" });
-    world.history = [first, second];
+    world.history.ledger = [first, second];
 
     indexBashoResult(world, first);
     indexBashoResult(world, second);
 
-    const idx = world.historyIndex as HistoryIndex;
+    const idx = world.history.historyIndex as HistoryIndex;
     expect(idx.basho[makeBashoKey(2026, 1)]?.yusho).toBe("r-a");
     expect(idx.basho[makeBashoKey(2026, 1, 2)]?.yusho).toBe("r-b");
     // Re-indexing the same record stays idempotent.

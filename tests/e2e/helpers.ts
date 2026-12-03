@@ -54,9 +54,11 @@ export interface SerializedWorld {
       } & Record<string, unknown>)
     | null;
   currentBanzuke?: BanzukeSnapshot | null;
-  history: BashoResult[];
-  awardLog?: AwardLogEntry[];
-  historyIndex?: { banzukeByBasho?: Record<string, BanzukeSnapshot> } & Record<string, unknown>;
+  history: {
+    ledger: BashoResult[];
+    awardLog?: AwardLogEntry[];
+    historyIndex?: { banzukeByBasho?: Record<string, BanzukeSnapshot> } & Record<string, unknown>;
+  };
   rikishi?: Record<string, Rikishi>;
   historicalRikishi?: Record<string, unknown>;
   events?: { log?: Array<Record<string, unknown>> };
@@ -101,10 +103,12 @@ interface LiveWorldHandle {
   playerHeyaId?: string;
   pendingCrisis?: { id?: string; type?: string } | null;
   currentBasho?: { day?: number; currentDay?: number; matches?: unknown[] } | null;
-  history?: unknown[];
-  awardLog?: unknown[];
+  history?: {
+    ledger?: unknown[];
+    awardLog?: unknown[];
+    historyIndex?: { banzukeByBasho?: Record<string, unknown> };
+  };
   rikishi?: Map<string, unknown> | Record<string, unknown>;
-  historyIndex?: { banzukeByBasho?: Record<string, unknown> };
   yokozunaVacancyStreak?: number;
   pendingDecisions?: Array<{ id?: string; required?: boolean }>;
 }
@@ -158,11 +162,11 @@ export async function readLiveWorldMeta(page: Page): Promise<LiveWorldMeta | nul
               matchCount: w.currentBasho.matches?.length ?? 0,
             }
           : null,
-        historyLength: w.history?.length ?? 0,
-        awardLogLength: w.awardLog?.length ?? 0,
+        historyLength: w.history?.ledger?.length ?? 0,
+        awardLogLength: w.history?.awardLog?.length ?? 0,
         rikishiCount:
           w.rikishi instanceof Map ? w.rikishi.size : Object.keys(w.rikishi ?? {}).length,
-        banzukeIndexLength: Object.keys(w.historyIndex?.banzukeByBasho ?? {}).length,
+        banzukeIndexLength: Object.keys(w.history?.historyIndex?.banzukeByBasho ?? {}).length,
         yokozunaVacancyStreak: w.yokozunaVacancyStreak ?? 0,
         requiredDecisionCount: (w.pendingDecisions ?? []).filter((d) => d.required).length,
       };

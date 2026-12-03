@@ -35,9 +35,9 @@ describe("History array bounding (B2.5)", () => {
     const world = MockFactory.createWorld({ history });
     const bounded = boundHistoryArrays(world);
 
-    expect(bounded.history.length).toBeLessThanOrEqual(500);
+    expect(bounded.history.ledger.length).toBeLessThanOrEqual(500);
     // Most recent entries should be retained
-    expect(bounded.history[bounded.history.length - 1].id).toBe("b599");
+    expect(bounded.history.ledger[bounded.history.ledger.length - 1].id).toBe("b599");
   });
 
   it("bounds world.awardLog to HISTORY_MAX_ENTRIES", () => {
@@ -48,7 +48,7 @@ describe("History array bounding (B2.5)", () => {
     const world = MockFactory.createWorld({ awardLog } as any);
     const bounded = boundHistoryArrays(world);
 
-    expect((bounded.awardLog ?? []).length).toBeLessThanOrEqual(500);
+    expect((bounded.history.awardLog ?? []).length).toBeLessThanOrEqual(500);
   });
 
   it("does not truncate arrays under the cap", () => {
@@ -59,7 +59,7 @@ describe("History array bounding (B2.5)", () => {
     const world = MockFactory.createWorld({ history });
     const bounded = boundHistoryArrays(world);
 
-    expect(bounded.history.length).toBe(100);
+    expect(bounded.history.ledger.length).toBe(100);
   });
 
   it("preserves most recent entries when truncating", () => {
@@ -71,9 +71,9 @@ describe("History array bounding (B2.5)", () => {
     const bounded = boundHistoryArrays(world);
 
     // Should keep the last 500 entries
-    expect(bounded.history.length).toBe(500);
-    expect(bounded.history[0].id).toBe("b50");
-    expect(bounded.history[499].id).toBe("b549");
+    expect(bounded.history.ledger.length).toBe(500);
+    expect(bounded.history.ledger[0].id).toBe("b50");
+    expect(bounded.history.ledger[499].id).toBe("b549");
   });
 
   it("returns world unchanged when arrays are small", () => {
@@ -82,6 +82,6 @@ describe("History array bounding (B2.5)", () => {
     });
     const bounded = boundHistoryArrays(world);
 
-    expect(bounded.history.length).toBe(1);
+    expect(bounded.history.ledger.length).toBe(1);
   });
 });

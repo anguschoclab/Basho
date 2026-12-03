@@ -29,7 +29,7 @@ describe("BanzukePublisher", () => {
       });
       world.currentBasho = basho;
 
-      world.history.push({
+      world.history.ledger.push({
         year: 2025,
         bashoNumber: 1,
         bashoName: "hatsu",
@@ -72,7 +72,7 @@ describe("BanzukePublisher", () => {
       });
       world.currentBasho = basho;
 
-      world.history.push({
+      world.history.ledger.push({
         year: 2025,
         bashoNumber: 1,
         bashoName: "hatsu",
@@ -110,7 +110,7 @@ describe("BanzukePublisher", () => {
       });
       world.currentBasho = basho;
 
-      world.history.push({
+      world.history.ledger.push({
         year: 2025,
         bashoNumber: 1,
         bashoName: "hatsu",

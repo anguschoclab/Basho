@@ -177,7 +177,7 @@ describe("V20-E5 — maezumo exclusion", () => {
 
     const impact = onBashoEnded(world);
     const resolved = resolveImpacts(world, [impact]);
-    const boards = JSON.stringify(resolved.records ?? {});
+    const boards = JSON.stringify(resolved.history.records ?? {});
     expect(boards).not.toContain("mz-1");
   });
 });

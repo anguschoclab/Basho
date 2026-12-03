@@ -3,7 +3,7 @@ import type { Rikishi } from "@/engine/types/rikishi";
 import type { Heya } from "@/engine/types/heya";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { Id } from "@/engine/types/common";
-import type { BashoState } from "@/engine/types/basho";
+import type { BashoResult, BashoState } from "@/engine/types/basho";
 import type { Sponsor } from "@/engine/types/sponsors";
 import { createDefaultRecords } from "@/engine/types/records";
 import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
@@ -14,8 +14,50 @@ import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
  * Use for new tests requiring type-safe mocks. Supports createWorld, createRikishi, createHeya.
  * Do not mix with `utils.ts` helpers in the same file. Pick one and stick with it.
  */
+type MockWorldOverrides = Omit<Partial<WorldState>, "history"> & {
+  history?: Partial<WorldState["history"]> | BashoResult[];
+  historyIndex?: WorldState["history"]["historyIndex"];
+  hallOfFame?: WorldState["history"]["hallOfFame"];
+  awardLog?: WorldState["history"]["awardLog"];
+  almanacSnapshots?: WorldState["history"]["almanacSnapshots"];
+  records?: WorldState["history"]["records"];
+  globalKimariteStats?: WorldState["history"]["globalKimariteStats"];
+  allTimeKimariteStats?: WorldState["history"]["allTimeKimariteStats"];
+  objectivesState?: WorldState["history"]["objectivesState"];
+  achievements?: WorldState["history"]["achievements"];
+};
+
+function historyFromOverrides(overrides: MockWorldOverrides): WorldState["history"] {
+  const nested = Array.isArray(overrides.history) ? { ledger: overrides.history } : { ...(overrides.history ?? {}) };
+  for (const key of [
+    "historyIndex", "hallOfFame", "awardLog", "almanacSnapshots", "records",
+    "globalKimariteStats", "allTimeKimariteStats", "objectivesState", "achievements",
+  ] as const) {
+    if (overrides[key] !== undefined) (nested as Record<string, unknown>)[key] = overrides[key];
+  }
+  return {
+    ledger: [],
+    records: createDefaultRecords(),
+    globalKimariteStats: {},
+    ...nested,
+  };
+}
+
 export const MockFactory = {
-  createWorld(overrides: Partial<WorldState> = {}): WorldState {
+  createWorld(overrides: MockWorldOverrides = {}): WorldState {
+    const {
+      history: _historyOverride,
+      historyIndex: _historyIndex,
+      hallOfFame: _hallOfFame,
+      awardLog: _awardLog,
+      almanacSnapshots: _almanacSnapshots,
+      records: _records,
+      globalKimariteStats: _globalKimariteStats,
+      allTimeKimariteStats: _allTimeKimariteStats,
+      objectivesState: _objectivesState,
+      achievements: _achievements,
+      ...worldOverrides
+    } = overrides;
     // The engine derives the active roster from `activeRikishiIds`; keep it defined and in
     // sync with the rikishi map (excluding retired), including post-construction `.set(...)`.
     const rikishi = overrides.rikishi ?? new Map<Id, Rikishi>();
@@ -47,18 +89,16 @@ export const MockFactory = {
       heyas: new Map(),
       oyakata: new Map(),
       staff: new Map(),
-      history: [],
       ftue: { isActive: false, bashoCompleted: 0, suppressedEvents: [] },
       runtime: {},
       recruitment: {},
-      records: createDefaultRecords(),
       calendar: { year: DEFAULT_START_YEAR, month: 1, currentDay: 1, currentWeek: 1 },
       historicalRikishi: new Map(),
       meta: { tone: "classic", drift: {}, history: [] },
-      globalKimariteStats: {},
       settings: { archiveMode: "standard" },
       events: { version: "1.0.0", log: [], dedupe: {} },
-      ...overrides,
+      ...worldOverrides,
+      history: historyFromOverrides(overrides),
       economy: { mediaState: {
         version: "1.0.0",
         heyaPressure: {},

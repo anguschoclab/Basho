@@ -17,18 +17,13 @@ import type { Rikishi } from "@/engine/types/rikishi";
 import type { Heya } from "@/engine/types/heya";
 import type { TalentPoolWorldState } from "@/engine/types/talent";
 import type { CyclePhase, WorldState } from "@/engine/types/world";
-import type { BashoResult } from "@/engine/types/basho";
 import type { Sponsor, Koenkai } from "@/engine/types/sponsors";
 import type { ClosedHeyaRecord, PreBashoAssessment } from "@/engine/types/world";
 import type { Staff } from "@/engine/types/staff";
-import type { HistoryIndex } from "@/engine/history/historyIndex";
 import type { RetiredRikishiSummary } from "@/engine/types/history";
 import type { LineageEdge } from "@/engine/legacy/lineage";
-import type { WorldRecords } from "@/engine/types/records";
-import type { HallOfFameState } from "@/engine/history/hallOfFame";
 import type { RivalriesState } from "@/constants/engine/rivalry";
 import type { OzekiKadobanMap } from "@/engine/banzuke/ozekiLogic";
-import type { AlmanacSnapshot } from "@/engine/almanac/types";
 import type { HeyaTrainingState } from "@/engine/types/training";
 
 /** Element type of PreBashoAssessment.rikishiAssessments. */
@@ -142,6 +137,23 @@ export interface SerializedRecruitmentState {
   playerKnowledge?: import("@/engine/types/world").RecruitmentState["playerKnowledge"];
 }
 
+/**
+ * Serialized history segment — all ten fields persist. The ledger key is
+ * deliberately `ledger`, mirroring HistoryState and avoiding history.history.
+ */
+export interface SerializedHistoryState {
+  ledger?: import("@/engine/types/world").HistoryState["ledger"];
+  historyIndex?: import("@/engine/types/world").HistoryState["historyIndex"];
+  hallOfFame?: import("@/engine/types/world").HistoryState["hallOfFame"];
+  awardLog?: import("@/engine/types/world").HistoryState["awardLog"];
+  almanacSnapshots?: import("@/engine/types/world").HistoryState["almanacSnapshots"];
+  records?: import("@/engine/types/world").HistoryState["records"];
+  globalKimariteStats?: import("@/engine/types/world").HistoryState["globalKimariteStats"];
+  allTimeKimariteStats?: import("@/engine/types/world").HistoryState["allTimeKimariteStats"];
+  objectivesState?: import("@/engine/types/world").HistoryState["objectivesState"];
+  achievements?: import("@/engine/types/world").HistoryState["achievements"];
+}
+
 export interface SerializedWorldState {
   /** Canonical person identity registry, serialized as sorted records. */
   personIdentities?: Record<string, import("@/engine/types/person").PersonIdentity>;
@@ -163,12 +175,8 @@ export interface SerializedWorldState {
   staff: IdMap<Staff>;
 
   currentBasho?: SerializedBashoState;
-  history: BashoResult[];
-  historyIndex?: HistoryIndex;
 
   lineage: LineageEdge[];
-  records: WorldRecords;
-  hallOfFame?: HallOfFameState;
 
   events: EventsState;
   rivalriesState?: RivalriesState;
@@ -180,7 +188,6 @@ export interface SerializedWorldState {
 
 
   dayIndexGlobal: number;
-  almanacSnapshots: AlmanacSnapshot[];
 
   /** First-Time User Experience tracking */
   ftue?: {
@@ -212,11 +219,10 @@ export interface SerializedWorldState {
   runtime?: SerializedRuntimeControl;
   recruitment?: SerializedRecruitmentState;
   economy?: SerializedEconomyState;
+  history?: SerializedHistoryState;
 
   // ── Era drift & meta ────────────────────────────────────────────────────
   meta?: WorldState["meta"];
-  globalKimariteStats?: Record<string, number>;
-  allTimeKimariteStats?: Record<string, number>;
 
   // ── Player-owned state ──────────────────────────────────────────────────
   tutorialState?: WorldState["tutorialState"];
@@ -228,7 +234,6 @@ export interface SerializedWorldState {
   /** Sitting JSA board — the clan-quota election result persists. */
 
   // ── Long-horizon career state ───────────────────────────────────────────
-  awardLog?: WorldState["awardLog"];
   bloodlineRegistry?: WorldState["bloodlineRegistry"];
   yokozunaVacancyStreak?: number;
   /** League-wide commercial climate — public interest, streaks, trailing
@@ -252,8 +257,6 @@ export interface SerializedWorldState {
   pendingDegeikoInvites?: WorldState["pendingDegeikoInvites"];
   pendingExhibitions?: WorldState["pendingExhibitions"];
   matchmakingOverride?: WorldState["matchmakingOverride"];
-  objectivesState?: WorldState["objectivesState"];
-  achievements?: WorldState["achievements"];
   lastBoutResult?: WorldState["lastBoutResult"];
 
   // ── NPC & scheduling internals ──────────────────────────────────────────
@@ -297,7 +300,8 @@ export type SaveVersion =
   | "1.8.0"
   | "1.9.0"
   | "1.10.0"
-  | "1.11.0";
+  | "1.11.0"
+  | "1.12.0";
 
 /** All recognized save versions (oldest first). Used by SaveSlotService and MigrationService. */
 export const KNOWN_SAVE_VERSIONS: readonly SaveVersion[] = [
@@ -313,10 +317,11 @@ export const KNOWN_SAVE_VERSIONS: readonly SaveVersion[] = [
   "1.9.0",
   "1.10.0",
   "1.11.0",
+  "1.12.0",
 ] as const;
 
 /** The version new saves are written with. */
-export const CURRENT_SAVE_VERSION: SaveVersion = "1.11.0";
+export const CURRENT_SAVE_VERSION: SaveVersion = "1.12.0";
 
 /** Defines the structure for save game. */
 export interface SaveGame {

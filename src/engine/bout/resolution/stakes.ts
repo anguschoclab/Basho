@@ -104,13 +104,13 @@ export function applyStakesAndKensho(
 
     // E4: Track global kimarite stats for Era Drift (skip fusensho and non-decision draws)
     if (result.kimarite && result.kimarite !== "fusensho" && !result.isDraw) {
-      const stats = { ...(world.globalKimariteStats || {}) };
+      const stats = { ...(world.history.globalKimariteStats || {}) };
       stats[result.kimarite] = (stats[result.kimarite] || 0) + 1;
-      builder.updateWorldField("globalKimariteStats", stats);
+      builder.updateHistory({ globalKimariteStats: stats });
       // All-time accumulator — same counts, but never reset by era drift.
-      const allTime = { ...(world.allTimeKimariteStats || {}) };
+      const allTime = { ...(world.history.allTimeKimariteStats || {}) };
       allTime[result.kimarite] = (allTime[result.kimarite] || 0) + 1;
-      builder.updateWorldField("allTimeKimariteStats", allTime);
+      builder.updateHistory({ allTimeKimariteStats: allTime });
     }
 
     // Kensho banners/envelopes are a makuuchi-only tradition — lower-division

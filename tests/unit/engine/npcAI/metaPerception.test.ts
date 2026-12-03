@@ -77,7 +77,7 @@ describe("buildMetaPerception", () => {
 
     // Mid-year the crowd suddenly starts spamming push wins. Perception must
     // not react until EraDriftService completes the yearly assessment.
-    world.globalKimariteStats = { ...PUSH_HEAVY_STATS };
+    world.history.globalKimariteStats = { ...PUSH_HEAVY_STATS };
     const after = buildMetaPerception(world);
     expect(after.dominantFamily).toBe("belt");
     expect(after).toEqual(before);
@@ -201,7 +201,7 @@ describe("EraDriftService meta history", () => {
     for (let y = 0; y < 8; y++) {
       world.year += 1;
       // EraDriftService resets globalKimariteStats after each assessment.
-      world.globalKimariteStats = { ...PUSH_HEAVY_STATS };
+      world.history.globalKimariteStats = { ...PUSH_HEAVY_STATS };
       world = resolveImpacts(world, [processYearlyEraDrift(world)]);
     }
 

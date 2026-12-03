@@ -173,7 +173,7 @@ export function projectPressConferenceData(world: WorldState) {
   const playerHeya = getPlayerHeya(world);
   if (!playerHeya) return null;
 
-  const lastBasho = world.history[world.history.length - 1];
+  const lastBasho = world.history.ledger[world.history.ledger.length - 1];
 
   let totalWins = 0;
   let totalLosses = 0;

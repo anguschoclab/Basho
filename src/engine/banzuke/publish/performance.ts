@@ -287,7 +287,7 @@ export function recordBashoPerformance(
   builder: Builder
 ): void {
   const id = rikishi.id;
-  const history = world.history[world.history.length - 1];
+  const history = world.history.ledger[world.history.ledger.length - 1];
 
   const dayResults = buildDayResults(rikishiMatches, id);
 
@@ -528,7 +528,7 @@ export function buildPerformanceList(
   }
 
   // Loop-invariant: the just-published basho result is the same for every entry.
-  const history = world.history[world.history.length - 1];
+  const history = world.history.ledger[world.history.ledger.length - 1];
   const junYushoSet = new Set(history?.junYusho ?? []);
   const ginoShoSet = new Set(history?.ginoSho ?? []);
   const shukunShoSet = new Set(history?.shukunsho ?? []);

@@ -204,7 +204,7 @@ export function RecordsTab({
   world: WorldState;
   giantSlayers: RecordEntry[];
 }) {
-  const records = world.records || {
+  const records = world.history.records || {
     allTime: { careerWins: [], makuuchiWins: [], yusho: [], consecutiveYusho: [], kinboshi: [] },
     active: { careerWins: [], makuuchiWins: [], yusho: [], consecutiveYusho: [], kinboshi: [] },
   };

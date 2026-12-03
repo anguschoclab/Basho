@@ -147,7 +147,7 @@ describe("publishBanzukeUpdate — banzuke snapshot persistence", () => {
     const world = makePostBashoWorld();
     const newWorld = resolveImpacts(world, [publishBanzukeUpdate(world)]);
 
-    const last = newWorld.history.at(-1)!;
+    const last = newWorld.history.ledger.at(-1)!;
     expect(last.nextBanzuke).toBeDefined();
     expect(last.nextBanzuke).toEqual(newWorld.currentBanzuke);
     // The "next" banzuke is the one in force for haru (basho 2)
@@ -160,8 +160,8 @@ describe("publishBanzukeUpdate — banzuke snapshot persistence", () => {
     // A later writer appended an unrelated record after the completed
     // basho's — the positional history[last] assumption would patch (and
     // corrupt) the wrong record while leaving the completed basho's bare.
-    world.history = [
-      ...world.history,
+    world.history.ledger = [
+      ...world.history.ledger,
       {
         id: "res-2024-6-decoy",
         year: YEAR - 1,
@@ -175,11 +175,11 @@ describe("publishBanzukeUpdate — banzuke snapshot persistence", () => {
 
     const newWorld = resolveImpacts(world, [publishBanzukeUpdate(world)]);
 
-    const completed = newWorld.history.find((r) => r.id === `res-${COMPLETED_KEY}`)!;
+    const completed = newWorld.history.ledger.find((r) => r.id === `res-${COMPLETED_KEY}`)!;
     expect(completed.nextBanzuke).toBeDefined();
     expect(completed.nextBanzuke).toEqual(newWorld.currentBanzuke);
 
-    const decoy = newWorld.history.at(-1)!;
+    const decoy = newWorld.history.ledger.at(-1)!;
     expect(decoy.id).toBe("res-2024-6-decoy");
     expect(decoy.nextBanzuke).toBeUndefined();
   });
@@ -188,7 +188,7 @@ describe("publishBanzukeUpdate — banzuke snapshot persistence", () => {
     const world = makePostBashoWorld();
     const newWorld = resolveImpacts(world, [publishBanzukeUpdate(world)]);
 
-    const idx = newWorld.historyIndex;
+    const idx = newWorld.history.historyIndex;
     expect(idx).toBeDefined();
 
     // Post-completed-basho banzuke registered under the completed basho's key
@@ -212,7 +212,7 @@ describe("publishBanzukeUpdate — banzuke snapshot persistence", () => {
     const world = makePostBashoWorld();
     const newWorld = resolveImpacts(world, [publishBanzukeUpdate(world)]);
 
-    const idx = newWorld.historyIndex!;
+    const idx = newWorld.history.historyIndex!;
     const before = idx.banzukeByBasho[PREV_KEY];
     const after = idx.banzukeByBasho[COMPLETED_KEY];
 
@@ -241,7 +241,7 @@ describe("publishBanzukeUpdate — banzuke snapshot persistence", () => {
     const world = makePostBashoWorld();
     const newWorld = resolveImpacts(world, [publishBanzukeUpdate(world)]);
 
-    const idx = newWorld.historyIndex!;
+    const idx = newWorld.history.historyIndex!;
     expect(idx.basho[COMPLETED_KEY]).toBeDefined();
     expect(idx.basho[COMPLETED_KEY].hasBanzukeSnapshot).toBe(true);
     expect(idx.basho[COMPLETED_KEY].yusho).toBe("r_m5");
@@ -276,7 +276,7 @@ describe("publishBanzukeUpdate — banzuke snapshot persistence", () => {
       YEAR - 1,
       6
     );
-    world.historyIndex = {
+    world.history.historyIndex = {
       version: "1.0.0",
       bashoKeys: [],
       basho: {},
@@ -286,18 +286,18 @@ describe("publishBanzukeUpdate — banzuke snapshot persistence", () => {
     };
 
     const newWorld = resolveImpacts(world, [publishBanzukeUpdate(world)]);
-    expect(newWorld.historyIndex!.banzukeByBasho[PREV_KEY]).toEqual(sentinel);
+    expect(newWorld.history.historyIndex!.banzukeByBasho[PREV_KEY]).toEqual(sentinel);
     // ...while the completed-basho entry is still written
-    expect(newWorld.historyIndex!.banzukeByBasho[COMPLETED_KEY]).toBeDefined();
+    expect(newWorld.history.historyIndex!.banzukeByBasho[COMPLETED_KEY]).toBeDefined();
   });
 
   it("still writes snapshots when history is empty (defensive path)", () => {
     const world = makePostBashoWorld();
-    world.history = [];
+    world.history.ledger = [];
     const newWorld = resolveImpacts(world, [publishBanzukeUpdate(world)]);
 
     expect(newWorld.currentBanzuke).toBeDefined();
-    expect(newWorld.historyIndex?.banzukeByBasho[COMPLETED_KEY]).toBeDefined();
-    expect(newWorld.historyIndex?.banzukeByBasho[PREV_KEY]).toBeDefined();
+    expect(newWorld.history.historyIndex?.banzukeByBasho[COMPLETED_KEY]).toBeDefined();
+    expect(newWorld.history.historyIndex?.banzukeByBasho[PREV_KEY]).toBeDefined();
   });
 });

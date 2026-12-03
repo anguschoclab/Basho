@@ -53,7 +53,7 @@ function makeWorld(opts?: {
         ]),
       isActive: true,
     },
-    history: [],
+    history: { ledger: [] } as unknown as WorldState["history"],
   };
 
   const result: BoutResult = {

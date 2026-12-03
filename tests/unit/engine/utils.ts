@@ -8,7 +8,7 @@ import type { CombatArchetype } from "@/engine/types/combat";
 
 type Style = "oshi" | "yotsu" | "hybrid";
 import type { WorldState } from "@/engine/types/world";
-import type { BashoState } from "@/engine/types/basho";
+import type { BashoResult, BashoState } from "@/engine/types/basho";
 import type { Heya } from "@/engine/types/heya";
 import type { HeyaBrandIdentity, KeshoMawashi, YokozunaTsuna } from "@/engine/types/keshoMawashi";
 import { SeededRNG } from "@/engine/core/rng";
@@ -65,7 +65,6 @@ export function mockRikishi(
     injuryWeeksRemaining: 0,
     birthYear: 1995,
     h2h: {},
-    history: [],
     personalityTraits: [],
     condition: 90,
     motivation: 50,
@@ -135,7 +134,73 @@ export function makeMockHeya(id: string, overrides: Partial<Heya> = {}): Heya {
 
 // ── WorldState ─────────────────────────────────────────────────────────────
 
-export function makeMockWorld(overrides: Partial<WorldState> = {}): WorldState {
+/**
+ * Test-only override surface. Production WorldState exposes only the nested
+ * history segment; the extra flat keys here are migration conveniences for
+ * older test literals and are folded into world.history by this chokepoint —
+ * they never exist on the returned world.
+ */
+type MockWorldOverrides = Omit<Partial<WorldState>, "history"> & {
+  history?: Partial<WorldState["history"]> | BashoResult[];
+  historyIndex?: WorldState["history"]["historyIndex"];
+  hallOfFame?: WorldState["history"]["hallOfFame"];
+  awardLog?: WorldState["history"]["awardLog"];
+  almanacSnapshots?: WorldState["history"]["almanacSnapshots"];
+  records?: WorldState["history"]["records"];
+  globalKimariteStats?: WorldState["history"]["globalKimariteStats"];
+  allTimeKimariteStats?: WorldState["history"]["allTimeKimariteStats"];
+  objectivesState?: WorldState["history"]["objectivesState"];
+  achievements?: WorldState["history"]["achievements"];
+};
+
+function historyFromOverrides(overrides: MockWorldOverrides): WorldState["history"] {
+  const {
+    history: historyOverride,
+    historyIndex,
+    hallOfFame,
+    awardLog,
+    almanacSnapshots,
+    records,
+    globalKimariteStats,
+    allTimeKimariteStats,
+    objectivesState,
+    achievements,
+  } = overrides;
+  const nested: Partial<WorldState["history"]> = Array.isArray(historyOverride) ? { ledger: historyOverride } : { ...(historyOverride ?? {}) };
+  if (historyIndex !== undefined) nested.historyIndex = historyIndex;
+  if (hallOfFame !== undefined) nested.hallOfFame = hallOfFame;
+  if (awardLog !== undefined) nested.awardLog = awardLog;
+  if (almanacSnapshots !== undefined) nested.almanacSnapshots = almanacSnapshots;
+  if (records !== undefined) nested.records = records;
+  if (globalKimariteStats !== undefined) nested.globalKimariteStats = globalKimariteStats;
+  if (allTimeKimariteStats !== undefined) nested.allTimeKimariteStats = allTimeKimariteStats;
+  if (objectivesState !== undefined) nested.objectivesState = objectivesState;
+  if (achievements !== undefined) nested.achievements = achievements;
+  return {
+    ledger: [],
+    records: {
+      allTime: { careerWins: [], makuuchiWins: [], yusho: [], consecutiveYusho: [], kinboshi: [], careerBouts: [], makuuchiBouts: [], consecutiveAppearances: [], kinboshiConceded: [], oldestMakuuchiKachiKoshi: [], mostWinsInYear: [] },
+      active: { careerWins: [], makuuchiWins: [], yusho: [], consecutiveYusho: [], kinboshi: [], careerBouts: [], makuuchiBouts: [], consecutiveAppearances: [], kinboshiConceded: [], oldestMakuuchiKachiKoshi: [], mostWinsInYear: [] },
+    },
+    globalKimariteStats: {},
+    ...nested,
+  };
+}
+
+export function makeMockWorld(overrides: MockWorldOverrides = {}): WorldState {
+  const {
+    history: _historyOverride,
+    historyIndex: _historyIndex,
+    hallOfFame: _hallOfFame,
+    awardLog: _awardLog,
+    almanacSnapshots: _almanacSnapshots,
+    records: _records,
+    globalKimariteStats: _globalKimariteStats,
+    allTimeKimariteStats: _allTimeKimariteStats,
+    objectivesState: _objectivesState,
+    achievements: _achievements,
+    ...worldOverrides
+  } = overrides;
   const seed = overrides.seed || "test-seed";
   const rikishiMap = overrides.rikishi || new Map();
   // The engine derives the active roster from `activeRikishiIds` (a perf optimization),
@@ -165,7 +230,6 @@ export function makeMockWorld(overrides: Partial<WorldState> = {}): WorldState {
     staff: new Map(),
     oyakata: new Map(),
     events: { version: "1.0.0", log: [], dedupe: {} },
-    history: [],
     ftue: { isActive: false, bashoCompleted: 0, suppressedEvents: [] },
     year: DEFAULT_START_YEAR,
     week: 1,
@@ -176,15 +240,11 @@ export function makeMockWorld(overrides: Partial<WorldState> = {}): WorldState {
     runtime: {},
     recruitment: {},
     economy: {},
-    records: {
-      allTime: { careerWins: [], makuuchiWins: [], yusho: [], consecutiveYusho: [], kinboshi: [] },
-      active: { careerWins: [], makuuchiWins: [], yusho: [], consecutiveYusho: [], kinboshi: [] },
-    },
     settings: { archiveMode: "standard" },
     rng: new SeededRNG(seed),
     meta: { tone: "classic", drift: {} },
-    globalKimariteStats: {},
-    ...overrides,
+    ...worldOverrides,
+    history: historyFromOverrides(overrides),
   } as WorldState;
 }
 

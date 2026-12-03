@@ -59,7 +59,7 @@ async function main() {
       const impact = publishBanzukeUpdate(w);
       w = resolveImpacts(w, [impact]);
       world = w;
-      const last = world.history[world.history.length - 1];
+      const last = world.history.ledger[world.history.ledger.length - 1];
       const y = last ? (world.rikishi.get(last.yusho)?.shikona ?? last?.yusho) : "?";
       const jsonMB = (
         JSON.stringify(SerializationService.serializeWorld(world)).length / 1048576
@@ -67,7 +67,7 @@ async function main() {
       console.log(
         `basho ${b + 1} ended: yusho=${y} phase=${world.cyclePhase} ` +
           `events=${world.events?.log?.length} json=${jsonMB}MB ` +
-          `banzukeKeys=${Object.keys(world.historyIndex?.banzukeByBasho ?? {}).length}`
+          `banzukeKeys=${Object.keys(world.history.historyIndex?.banzukeByBasho ?? {}).length}`
       );
     } catch (e) {
       console.log(`basho ${b + 1} THREW at endBasho/publish:`);

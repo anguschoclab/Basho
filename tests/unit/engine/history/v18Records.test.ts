@@ -60,7 +60,7 @@ describe("phase06_yearly_boundary — stale-base worldFields merges", () => {
     const next = resolveImpacts(world, [phase06_yearly_boundary(world)]);
 
     // Both entries must land, sorted by value descending (r1: 300, r2: 200).
-    expect(next.records.allTime.careerWins.map((e) => e.rikishiId)).toEqual(["r1", "r2"]);
+    expect(next.history.records.allTime.careerWins.map((e) => e.rikishiId)).toEqual(["r1", "r2"]);
   });
 
   it("keeps EVERY succession's elder-stock transfer (DynastyService.tickSuccessionCheck)", () => {

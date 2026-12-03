@@ -117,9 +117,9 @@ function preserveRevenueExpenses(world: WorldState) {
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 function checkMoraleBoost(world: WorldState): boolean {
-  if (!world.playerHeyaId || !world.history?.length) return false;
+  if (!world.playerHeyaId || !world.history.ledger?.length) return false;
 
-  const lastBasho = world.history[world.history.length - 1];
+  const lastBasho = world.history.ledger[world.history.ledger.length - 1];
   if (!lastBasho) return false;
 
   // Get player rikishi IDs

@@ -85,7 +85,7 @@ describe("Phase 5 Depth: Institutional Power & Regional Mastery", () => {
     });
 
     // Mock records separately if needed, but WorldState now has proper structures
-    mockWorld.history = [
+    mockWorld.history.ledger = [
       {
         id: "basho-2025-kyushu",
         year: 2025,

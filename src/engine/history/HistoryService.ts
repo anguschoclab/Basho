@@ -19,7 +19,7 @@ export const HistoryService = {
    */
   updateAllTimeRecords(world: WorldState, rikishi: Rikishi): StateImpact {
     const builder = createImpactBuilder("updateAllTimeRecords");
-    const records = world.records || this.createEmptyRecords();
+    const records = world.history.records || this.createEmptyRecords();
 
     // Copy the lists this function touches — pushing/sorting the world's own
     // arrays would mutate the pre-resolution world in place.
@@ -64,7 +64,7 @@ export const HistoryService = {
     if (checkRecord(nextRecords.allTime.kinboshi, kinboshi)) changed = true;
 
     if (changed) {
-      builder.updateWorldField("records", nextRecords);
+      builder.updateHistory({ records: nextRecords });
       builder.logEvent(
         "RECORD_BROKEN",
         "narrative",
@@ -83,7 +83,7 @@ export const HistoryService = {
    * Generates a "Chronicler's Report" for the year end.
    */
   generateYearlySummary(world: WorldState): string {
-    const records = world.records;
+    const records = world.history.records;
     if (!records) return "The annals are empty for this year.";
 
     const topWrestler = records.allTime.careerWins[0];

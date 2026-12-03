@@ -34,7 +34,7 @@ describe("issueYearlyObjectives (T1.1)", () => {
   it("issues a sekitori objective in career mode", () => {
     const world = careerWorld();
     const resolved = resolveImpacts(world, [issueYearlyObjectives(world)]);
-    const active = resolved.objectivesState!.active;
+    const active = resolved.history.objectivesState!.active;
     expect(active.length).toBeGreaterThanOrEqual(1);
     expect(active.some((o) => o.kind === "sekitori_count")).toBe(true);
     expect(active.every((o) => o.outcome === "pending")).toBe(true);
@@ -43,25 +43,25 @@ describe("issueYearlyObjectives (T1.1)", () => {
   it("issues nothing in sandbox mode", () => {
     const world = careerWorld({ careerMode: "sandbox", archiveMode: "standard" });
     const resolved = resolveImpacts(world, [issueYearlyObjectives(world)]);
-    expect(resolved.objectivesState?.active ?? []).toHaveLength(0);
+    expect(resolved.history.objectivesState?.active ?? []).toHaveLength(0);
   });
 
   it("clears active objectives carried into sandbox mode", () => {
     const world = careerWorld({ careerMode: "sandbox", archiveMode: "standard" });
-    world.objectivesState = {
+    world.history.objectivesState = {
       active: [{ id: "o1" } as PlayerObjective],
       history: [],
     };
     const resolved = resolveImpacts(world, [issueYearlyObjectives(world)]);
-    expect(resolved.objectivesState!.active).toHaveLength(0);
-    expect(resolved.objectivesState!.history).toHaveLength(0);
+    expect(resolved.history.objectivesState!.active).toHaveLength(0);
+    expect(resolved.history.objectivesState!.history).toHaveLength(0);
   });
 
   it("is idempotent per year", () => {
     const world = careerWorld();
     const once = resolveImpacts(world, [issueYearlyObjectives(world)]);
     const twice = resolveImpacts(once, [issueYearlyObjectives(once)]);
-    expect(twice.objectivesState!.active).toHaveLength(once.objectivesState!.active.length);
+    expect(twice.history.objectivesState!.active).toHaveLength(once.history.objectivesState!.active.length);
   });
 });
 
@@ -81,29 +81,29 @@ describe("evaluateObjectives (T1.1)", () => {
   it("marks met and grants political capital when target reached", () => {
     const world = careerWorld();
     withSekitori(world, 3);
-    world.objectivesState = { active: [sekitoriObj], history: [] };
+    world.history.objectivesState = { active: [sekitoriObj], history: [] };
     const resolved = resolveImpacts(world, [evaluateObjectives(world)]);
-    expect(resolved.objectivesState!.active).toHaveLength(0);
-    expect(resolved.objectivesState!.history[0].outcome).toBe("met");
+    expect(resolved.history.objectivesState!.active).toHaveLength(0);
+    expect(resolved.history.objectivesState!.history[0].outcome).toBe("met");
     expect(resolved.heyas.get("h-player")!.politicalCapital).toBe(60);
   });
 
   it("marks failed and deducts capital when target missed", () => {
     const world = careerWorld();
     withSekitori(world, 1);
-    world.objectivesState = { active: [sekitoriObj], history: [] };
+    world.history.objectivesState = { active: [sekitoriObj], history: [] };
     const resolved = resolveImpacts(world, [evaluateObjectives(world)]);
-    expect(resolved.objectivesState!.history[0].outcome).toBe("failed");
+    expect(resolved.history.objectivesState!.history[0].outcome).toBe("failed");
     expect(resolved.heyas.get("h-player")!.politicalCapital).toBe(40);
   });
 
   it("leaves future-dated objectives pending", () => {
     const world = careerWorld();
-    world.objectivesState = {
+    world.history.objectivesState = {
       active: [{ ...sekitoriObj, deadlineYear: 2035 }],
       history: [],
     };
     const resolved = resolveImpacts(world, [evaluateObjectives(world)]);
-    expect(resolved.objectivesState!.active).toHaveLength(1);
+    expect(resolved.history.objectivesState!.active).toHaveLength(1);
   });
 });

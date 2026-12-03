@@ -34,7 +34,7 @@ function bashoMonth(name: BashoName): number {
 
 /** All kinboshi ledger entries, oldest → newest. */
 export function selectKinboshiLedger(world: WorldState): KinboshiLedgerEntry[] {
-  return (world.awardLog ?? [])
+  return (world.history.awardLog ?? [])
     .filter((e) => e.type === "kinboshi")
     .map((e) => ({
       winnerId: e.winnerId,

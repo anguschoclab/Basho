@@ -9,10 +9,10 @@ await BardEngine.loadDomains();
 let world = generateInitialWorld(process.argv[2] ?? "sim-25yr-diagnostic-v2");
 world = { ...world, playerHeyaId: undefined };
 
-console.log(`worldgen: history entries=${world.history?.length ?? 0}`);
+console.log(`worldgen: history entries=${world.history.ledger?.length ?? 0}`);
 const yushoCounts = new Map<string, number>();
 const ginoCounts = new Map<string, number>();
-for (const br of world.history ?? []) {
+for (const br of world.history.ledger ?? []) {
   if (br.yusho) yushoCounts.set(br.yusho, (yushoCounts.get(br.yusho) ?? 0) + 1);
   for (const id of br.ginoSho ?? []) ginoCounts.set(id, (ginoCounts.get(id) ?? 0) + 1);
 }
@@ -44,7 +44,7 @@ const result = runAutoSim(world, {
 });
 const fw = result.finalWorld;
 
-const inductees = fw.hallOfFame?.inductees ?? [];
+const inductees = fw.history.hallOfFame?.inductees ?? [];
 const byCat: Record<string, number> = {};
 for (const i of inductees) byCat[i.category] = (byCat[i.category] ?? 0) + 1;
 console.log(`post-sim: inductees=${inductees.length} byCategory=${JSON.stringify(byCat)}`);

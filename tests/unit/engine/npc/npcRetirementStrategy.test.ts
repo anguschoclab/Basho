@@ -49,7 +49,7 @@ describe("npcRetirementStrategy — year source and force-retire guard", () => {
       seed: "test-npc-bookkeeping",
     });
     world.rikishi.set("r45", r);
-    world.records = {
+    world.history.records = {
       ...createDefaultRecords(),
       active: {
         ...createDefaultRecords().active,
@@ -68,7 +68,7 @@ describe("npcRetirementStrategy — year source and force-retire guard", () => {
 
     // onRikishiRetired removes the retiree from active leaderboards
     const resolved = resolveImpacts(world, [impact]);
-    expect(resolved.records?.active?.careerWins?.some((e) => e.rikishiId === "r45")).toBeFalsy();
+    expect(resolved.history.records?.active?.careerWins?.some((e) => e.rikishiId === "r45")).toBeFalsy();
   });
 
   it("force-retire rule never targets rikishi under age 28", () => {

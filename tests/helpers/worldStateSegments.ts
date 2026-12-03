@@ -39,9 +39,10 @@ export const WORLDSTATE_SEGMENTS = {
     "chronicle", "pendingCrisis", "rivalriesState", "culture",
   ],
   history: [
-    "history", "historyIndex", "hallOfFame", "awardLog", "almanacSnapshots",
-    "records", "globalKimariteStats", "allTimeKimariteStats",
-    "objectivesState", "achievements",
+    // MIGRATED: the ten history/records subfields now live inside
+    // world.history physically — the map classifies top-level fields,
+    // so the segment entry is the substructure itself.
+    "history",
   ],
   runtime: [
     // MIGRATED (030c6b2aa): the ten runtime-control subfields now live inside

@@ -10,7 +10,7 @@ import { Award } from "lucide-react";
 
 export function AchievementsWidget() {
   const { state } = useGame();
-  const achievements = state.world?.achievements ?? [];
+  const achievements = state.world?.history.achievements ?? [];
 
   return (
     <BaseWidget title="Achievement Cabinet" icon={Award} className="h-full">

@@ -53,7 +53,7 @@ export function getHeyaStaffList(world: WorldState, heyaId: string): Staff[] {
 }
 
 export function getHistory(world: WorldState): BashoResult[] {
-  return world.history ?? [];
+  return world.history.ledger ?? [];
 }
 
 export function getHeyaCount(world: WorldState): number {

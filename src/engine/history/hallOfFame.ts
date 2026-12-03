@@ -182,7 +182,7 @@ export function processYearEndInduction(world: WorldState): HoFInductee[] {
 
   hof.lastProcessedYear = world.year;
 
-  const history: BashoResult[] = Array.isArray(world.history) ? world.history : [];
+  const history: BashoResult[] = Array.isArray(world.history.ledger) ? world.history.ledger : [];
   const newInductees: HoFInductee[] = [];
 
   processChampions(world, history, hof, newInductees);
@@ -201,10 +201,10 @@ export function processYearEndInduction(world: WorldState): HoFInductee[] {
  */
 function getOrCreateHoF(world: WorldState): HallOfFameState {
   const w = world;
-  if (!w.hallOfFame) {
-    w.hallOfFame = createEmptyHallOfFame();
+  if (!w.history.hallOfFame) {
+    w.history.hallOfFame = createEmptyHallOfFame();
   }
-  return w.hallOfFame;
+  return w.history.hallOfFame;
 }
 
 /**
@@ -213,7 +213,7 @@ function getOrCreateHoF(world: WorldState): HallOfFameState {
  *  * @returns The result.
  */
 export function getHallOfFame(world: WorldState): HallOfFameState {
-  return world.hallOfFame || createEmptyHallOfFame();
+  return world.history.hallOfFame || createEmptyHallOfFame();
 }
 
 /**

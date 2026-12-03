@@ -2,7 +2,7 @@
 
 > Status: GENERATED
 > Generated: 2026-12-03
-> Commit: 186bf1c6b
+> Commit: 5703e7e01
 > Methodology: Service filename scan plus exact basename references across tick, worker, presenter, and other source files.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: docs/audit/archive/subsystem-service-map-c2.md
@@ -27,9 +27,9 @@
 | `chainService` | events | `src/engine/events/chains/chainService.ts` | 1 | 0 | 0 | 1 |
 | `CandidatePoolService` | generation | `src/engine/generation/CandidatePoolService.ts` | 1 | 1 | 1 | 1 |
 | `FamilyBondService` | generation | `src/engine/generation/FamilyBondService.ts` | 0 | 0 | 0 | 1 |
-| `FamilyNetworkService` | generation | `src/engine/generation/FamilyNetworkService.ts` | 0 | 0 | 0 | 2 |
+| `FamilyNetworkService` | generation | `src/engine/generation/FamilyNetworkService.ts` | 0 | 0 | 0 | 7 |
 | `MaezumoService` | generation | `src/engine/generation/MaezumoService.ts` | 0 | 0 | 0 | 2 |
-| `PersonIdentityService` | generation | `src/engine/generation/PersonIdentityService.ts` | 0 | 0 | 0 | 11 |
+| `PersonIdentityService` | generation | `src/engine/generation/PersonIdentityService.ts` | 0 | 0 | 0 | 10 |
 | `TalentPoolService` | generation | `src/engine/generation/TalentPoolService.ts` | 3 | 1 | 3 | 3 |
 | `TalentPoolStateService` | generation | `src/engine/generation/TalentPoolStateService.ts` | 0 | 0 | 0 | 5 |
 | `GomenfudaService` | governance | `src/engine/governance/services/GomenfudaService.ts` | 1 | 1 | 1 | 0 |

@@ -149,17 +149,12 @@ function serializeWorld(world: WorldState): SerializedWorldState {
     oyakata: mapToObject(world.oyakata),
     staff: mapToObject(world.staff || new Map()),
     currentBasho: world.currentBasho ? serializeBashoState(world.currentBasho) : undefined,
-    history: world.history || [],
-    historyIndex: world.historyIndex,
     lineage: world.lineage || [],
-    records: world.records,
-    hallOfFame: world.hallOfFame,
     events: world.events,
     rivalriesState: world.rivalriesState,
     playerHeyaId: world.playerHeyaId,
     currentBanzuke: world.currentBanzuke,
     dayIndexGlobal: world.dayIndexGlobal,
-    almanacSnapshots: world.almanacSnapshots || [],
     ozekiKadoban: world.ozekiKadoban || {},
     trainingState: mapToObject(world.trainingState || new Map()),
     settings: world.settings,
@@ -171,8 +166,6 @@ function serializeWorld(world: WorldState): SerializedWorldState {
     calendar: world.calendar,
 
     meta: world.meta,
-    globalKimariteStats: world.globalKimariteStats,
-    allTimeKimariteStats: world.allTimeKimariteStats,
 
     tutorialState: world.tutorialState,
     boutTactics: world.boutTactics,
@@ -180,7 +173,6 @@ function serializeWorld(world: WorldState): SerializedWorldState {
     gyojiPool: world.gyojiPool,
     shimpanPool: world.shimpanPool,
 
-    awardLog: world.awardLog,
     bloodlineRegistry: world.bloodlineRegistry,
     yokozunaVacancyStreak: world.yokozunaVacancyStreak,
     attendanceState: world.attendanceState,
@@ -200,8 +192,6 @@ function serializeWorld(world: WorldState): SerializedWorldState {
     pendingDegeikoInvites: world.pendingDegeikoInvites,
     pendingExhibitions: world.pendingExhibitions,
     matchmakingOverride: world.matchmakingOverride,
-    objectivesState: world.objectivesState,
-    achievements: world.achievements,
     lastBoutResult: world.lastBoutResult,
     gameOver: world.gameOver,
 
@@ -247,6 +237,20 @@ function serializeWorld(world: WorldState): SerializedWorldState {
       mediaState: world.economy.mediaState,
       rikishiCouncil: world.economy.rikishiCouncil,
       encouragementLog: world.economy.encouragementLog,
+    },
+    // History segment — all ten fields persist; the completed-basho ledger
+    // is namespaced as ledger to avoid the history.history collision.
+    history: {
+      ledger: world.history.ledger || [],
+      historyIndex: world.history.historyIndex,
+      hallOfFame: world.history.hallOfFame,
+      awardLog: world.history.awardLog,
+      almanacSnapshots: world.history.almanacSnapshots || [],
+      records: world.history.records,
+      globalKimariteStats: world.history.globalKimariteStats,
+      allTimeKimariteStats: world.history.allTimeKimariteStats,
+      objectivesState: world.history.objectivesState,
+      achievements: world.history.achievements,
     },
     isInitialSeed: world.isInitialSeed,
   };
@@ -330,11 +334,7 @@ function deserializeWorld(serialized: SerializedWorldState): WorldState {
     currentBasho: serialized.currentBasho
       ? deserializeBashoState(serialized.currentBasho)
       : undefined,
-    history: serialized.history || [],
-    historyIndex: s.historyIndex,
     lineage: s.lineage || [],
-    records: s.records || createDefaultRecords(),
-    hallOfFame: s.hallOfFame,
     events: s.events || { version: "1.0.0", log: [], dedupe: {} },
     rivalriesState: s.rivalriesState,
 
@@ -342,11 +342,8 @@ function deserializeWorld(serialized: SerializedWorldState): WorldState {
     // Restore era drift rather than resetting it — a loaded save must continue
     // the metagame it was saved in, not revert to a fresh "classic" era.
     meta: s.meta ?? { tone: "classic" as const, drift: {} },
-    globalKimariteStats: s.globalKimariteStats ?? {},
-    allTimeKimariteStats: s.allTimeKimariteStats,
     playerHeyaId: serialized.playerHeyaId,
     currentBanzuke: serialized.currentBanzuke,
-    almanacSnapshots: s.almanacSnapshots || [],
     ozekiKadoban: s.ozekiKadoban,
     trainingState: objectToMap(s.trainingState || {}),
     settings: s.settings || { archiveMode: "standard" },
@@ -362,7 +359,6 @@ function deserializeWorld(serialized: SerializedWorldState): WorldState {
     gyojiPool: s.gyojiPool,
     shimpanPool: s.shimpanPool,
 
-    awardLog: s.awardLog,
     bloodlineRegistry: s.bloodlineRegistry,
     yokozunaVacancyStreak: s.yokozunaVacancyStreak,
     attendanceState: s.attendanceState,
@@ -374,8 +370,6 @@ function deserializeWorld(serialized: SerializedWorldState): WorldState {
     ...deserializePendingFields(s),
     pendingExhibitions: s.pendingExhibitions,
     matchmakingOverride: s.matchmakingOverride,
-    objectivesState: s.objectivesState,
-    achievements: s.achievements,
     lastBoutResult: s.lastBoutResult,
     gameOver: s.gameOver,
 
@@ -399,6 +393,18 @@ function deserializeWorld(serialized: SerializedWorldState): WorldState {
       mediaState: s.economy?.mediaState,
       rikishiCouncil: s.economy?.rikishiCouncil,
       encouragementLog: s.economy?.encouragementLog,
+    },
+    history: {
+      ledger: s.history?.ledger || [],
+      historyIndex: s.history?.historyIndex,
+      hallOfFame: s.history?.hallOfFame,
+      awardLog: s.history?.awardLog,
+      almanacSnapshots: s.history?.almanacSnapshots || [],
+      records: s.history?.records || createDefaultRecords(),
+      globalKimariteStats: s.history?.globalKimariteStats ?? {},
+      allTimeKimariteStats: s.history?.allTimeKimariteStats,
+      objectivesState: s.history?.objectivesState,
+      achievements: s.history?.achievements,
     },
     runtime: {
       interimDaysRemaining: s.runtime?.interimDaysRemaining,

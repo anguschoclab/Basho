@@ -473,7 +473,7 @@ describe("boutResultApplier — kinboshi award side-effects", () => {
         standings: new Map(),
         isActive: true,
       },
-      awardLog: [],
+      history: { awardLog: [] } as unknown as WorldState["history"],
     };
 
     const match: MatchSchedule = {

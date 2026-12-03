@@ -87,7 +87,7 @@ function kadobanRikishiIds(ctx: AIContext): string[] {
 /** Heya rikishi ids that won the most recent basho. */
 function reigningChampionIds(ctx: AIContext): string[] {
   const heya = getHeya(ctx.world, ctx.heyaId);
-  const last = ctx.world.history[ctx.world.history.length - 1];
+  const last = ctx.world.history.ledger[ctx.world.history.ledger.length - 1];
   if (!heya || !last?.yusho) return [];
   const ids = heya.rikishiIds ?? [];
   return ids.includes(last.yusho) ? [last.yusho] : [];

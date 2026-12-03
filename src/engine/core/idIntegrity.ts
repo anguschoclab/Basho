@@ -397,7 +397,7 @@ function auditRikishiRefs(ctx: AuditCtx): void {
 /** Pooled .id arrays: no duplicates. */
 function auditPooledArrayIds(ctx: AuditCtx): void {
   const { world, checkIdFieldInArray } = ctx;
-  checkIdFieldInArray("history", world.history);
+  checkIdFieldInArray("history", world.history.ledger);
   checkIdFieldInArray("events.log", world.events?.log);
   checkIdFieldInArray("pendingDecisions", world.pendingDecisions);
   checkIdFieldInArray("pendingRikishiRequests", world.pendingRikishiRequests);
@@ -413,7 +413,7 @@ function auditPooledArrayIds(ctx: AuditCtx): void {
 /** Dangling refs inside pooled arrays and history/snapshot structures. */
 function auditPooledArrayRefs(ctx: AuditCtx): void {
   const { world, sets, add, checkRef } = ctx;
-  for (const a of world.awardLog ?? []) {
+  for (const a of world.history.awardLog ?? []) {
     checkRef("awardLog", a.winnerId, sets.lifetimeIds, "awardLog winnerId");
     checkRef("awardLog", a.opponentId, sets.lifetimeIds, "awardLog opponentId");
   }
@@ -443,7 +443,7 @@ function auditPooledArrayRefs(ctx: AuditCtx): void {
     checkRef("events.log", e.rikishiId, sets.lifetimeIds, `event '${e.id}' rikishiId`);
     checkRef("events.log", e.heyaId, sets.heyaIds, `event '${e.id}' heyaId`);
   }
-  for (const b of world.history ?? []) {
+  for (const b of world.history.ledger ?? []) {
     checkRef("history", b.yusho, sets.lifetimeIds, `basho '${b.id}' yusho`);
     for (const id of b.ginoSho ?? [])
       checkRef("history", id, sets.lifetimeIds, `basho '${b.id}' ginoSho`);
@@ -454,7 +454,7 @@ function auditPooledArrayRefs(ctx: AuditCtx): void {
     for (const id of b.junYusho ?? [])
       checkRef("history", id, sets.lifetimeIds, `basho '${b.id}' junYusho`);
   }
-  for (const snapshot of world.almanacSnapshots ?? []) {
+  for (const snapshot of world.history.almanacSnapshots ?? []) {
     checkRef(
       "almanacSnapshots",
       snapshot.yushoWinner?.rikishiId,
@@ -474,7 +474,7 @@ function auditPooledArrayRefs(ctx: AuditCtx): void {
   }
   {
     const seen = new Set<string>();
-    for (const snapshot of world.almanacSnapshots ?? []) {
+    for (const snapshot of world.history.almanacSnapshots ?? []) {
       const key = `${snapshot.year}-${snapshot.bashoNumber}`;
       if (seen.has(key))
         add("duplicate_id", "almanacSnapshots", key, "duplicate snapshot for basho");
@@ -490,7 +490,7 @@ function auditPooledArrayRefs(ctx: AuditCtx): void {
       checkRef("chronicle", g.rikishiBId, sets.lifetimeIds, "chronicle greatestRivalries");
     }
   }
-  for (const board of [world.records?.allTime, world.records?.active]) {
+  for (const board of [world.history.records?.allTime, world.history.records?.active]) {
     if (!board) continue;
     for (const leaderboard of Object.values(board)) {
       for (const entry of (leaderboard as Array<{ rikishiId?: string }> | undefined) ?? []) {

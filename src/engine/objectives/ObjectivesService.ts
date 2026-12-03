@@ -29,7 +29,7 @@ function isCareerMode(world: WorldState): boolean {
  */
 export function evaluateObjectives(world: WorldState): StateImpact {
   const builder = createImpactBuilder("evaluateObjectives");
-  const state = world.objectivesState;
+  const state = world.history.objectivesState;
   if (!state || !world.playerHeyaId) return builder.build();
 
   const nextActive: PlayerObjective[] = [];
@@ -61,7 +61,7 @@ export function evaluateObjectives(world: WorldState): StateImpact {
   if (nextActive.length === state.active.length) return builder.build();
 
   const next: ObjectivesState = { active: nextActive, history: history.slice(0, HISTORY_CAP) };
-  builder.updateWorldField("objectivesState", next);
+  builder.updateHistory({ objectivesState: next });
   if (capitalDelta !== 0 && heya) {
     builder.updateHeya(world.playerHeyaId, {
       politicalCapital: Math.max(0, (heya.politicalCapital ?? 0) + capitalDelta),
@@ -80,11 +80,11 @@ export function issueYearlyObjectives(world: WorldState): StateImpact {
   const playerHeyaId = world.playerHeyaId;
   if (!playerHeyaId || !isCareerMode(world)) {
     // Sandbox: clear any active objectives carried over from a prior mode.
-    if (world.objectivesState?.active?.length) {
-      builder.updateWorldField("objectivesState", {
+    if (world.history.objectivesState?.active?.length) {
+      builder.updateHistory({ objectivesState: {
         active: [],
-        history: world.objectivesState.history ?? [],
-      } satisfies ObjectivesState);
+        history: world.history.objectivesState.history ?? [],
+      } satisfies ObjectivesState });
     }
     return builder.build();
   }
@@ -92,7 +92,7 @@ export function issueYearlyObjectives(world: WorldState): StateImpact {
   const heya = world.heyas.get(playerHeyaId);
   if (!heya) return builder.build();
 
-  const existing = world.objectivesState ?? { active: [], history: [] };
+  const existing = world.history.objectivesState ?? { active: [], history: [] };
   if (existing.active.some((o) => o.issuedYear === world.year)) return builder.build();
 
   const rng = rngForWorld(world, "objectives", `year_${world.year}_d${world.dayIndexGlobal ?? 0}`);
@@ -139,9 +139,9 @@ export function issueYearlyObjectives(world: WorldState): StateImpact {
     );
   }
 
-  builder.updateWorldField("objectivesState", {
+  builder.updateHistory({ objectivesState: {
     active: [...existing.active, ...objectives],
     history: existing.history ?? [],
-  } satisfies ObjectivesState);
+  } satisfies ObjectivesState });
   return builder.build();
 }

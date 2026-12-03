@@ -49,14 +49,11 @@ const PASSTHROUGH_FIELDS = [
   // field and drops without this passthrough (map-present, index-absent
   // integrity violation).
   "activeRikishiIds",
-  "globalKimariteStats",
-  "allTimeKimariteStats",
   "shimpanPool",
   "gyojiPool",
   "bashoNpcPosture",
   // boutResultApplier appends kinboshi/award entries via arrayAppends — a
   // new awardLog array on currentWorld that must be re-exported.
-  "awardLog",
   // resolveMorningOfDay (inside advanceBashoDay) surfaces kyujo_decisions
   // + pendingCrisis for injured player entrants on the next day's card —
   // without re-export they'd be silently dropped from the phase delta.
@@ -159,6 +156,14 @@ export function phase01_basho_bouts(world: WorldState): StateImpact {
   for (const field of PASSTHROUGH_FIELDS) {
     if (currentWorld[field] !== world[field]) {
       builder.updateWorldField(field, currentWorld[field]);
+    }
+  }
+
+  // History-segment passthrough — bout-side kimarite counters and award
+  // entries use the granular channel so sibling records/index state survives.
+  for (const field of ["globalKimariteStats", "allTimeKimariteStats", "awardLog"] as const) {
+    if (currentWorld.history[field] !== world.history[field]) {
+      builder.updateHistory({ [field]: currentWorld.history[field] });
     }
   }
 

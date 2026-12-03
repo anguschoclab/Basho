@@ -294,7 +294,7 @@ describe("O3 — oldest_kachi_record & earliest_kachi day-11 fix", () => {
     });
     const west = mockRikishi("r-west", { division: "makuuchi" });
     const world = makeBoutWorld(east, west) as FullWorld;
-    world.records.allTime.oldestMakuuchiKachiKoshi = [
+    world.history.records.allTime.oldestMakuuchiKachiKoshi = [
       {
         rikishiId: "kyokutenho",
         shikona: "Kyokutenho",
@@ -319,7 +319,7 @@ describe("O3 — oldest_kachi_record & earliest_kachi day-11 fix", () => {
     });
     const west = mockRikishi("r-west", { division: "makuuchi" });
     const world = makeBoutWorld(east42, west) as FullWorld;
-    world.records.allTime.oldestMakuuchiKachiKoshi = [];
+    world.history.records.allTime.oldestMakuuchiKachiKoshi = [];
     const lines = tagged(narrate(east42, west, world), "oldest_kachi_record");
     expect(lines.length).toBeGreaterThan(0);
     expect(lines[0]).toContain("42");

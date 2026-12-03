@@ -42,7 +42,7 @@ export function projectRosterEntry(
       const steps = Math.round(Math.abs(diff) / 2);
       rankDelta = { type: diff > 0 ? "up" : "down", steps };
     }
-  } else if (world && world.history && world.history.length > 0) {
+  } else if (world && world.history.ledger && world.history.ledger.length > 0) {
     rankDelta = { type: "new", steps: 0 };
   }
 

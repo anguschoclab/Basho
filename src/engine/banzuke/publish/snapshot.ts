@@ -36,7 +36,7 @@ export function persistBanzukeSnapshot(
 ): void {
   const next = getNextBasho(lastBasho.bashoName);
   const completedBashoNumber = lastBasho.bashoNumber;
-  const history = world.history ?? [];
+  const history = world.history.ledger ?? [];
 
   // Locate the completed basho's record by (year, bashoNumber) — not by
   // position. recordBashoHistory lands last today, but any writer between
@@ -82,23 +82,23 @@ export function persistBanzukeSnapshot(
 
   builder.updateWorldField("currentBanzuke", newSnapshot);
 
-  const idx = structuredClone(world.historyIndex ?? createEmptyHistoryIndex());
+  const idx = structuredClone(world.history.historyIndex ?? createEmptyHistoryIndex());
   if (recordIdx >= 0) {
     const patchedResult = { ...history[recordIdx], nextBanzuke: newSnapshot };
-    builder.updateWorldField("history", [
+    builder.updateHistory({ ledger: [
       ...history.slice(0, recordIdx),
       patchedResult,
       ...history.slice(recordIdx + 1),
-    ]);
+    ] });
     // indexBashoResult mutates the index object in place (basho summary,
     // nextBanzuke registration, per-rikishi entries) — point it at the clone.
-    indexBashoResult({ ...world, historyIndex: idx }, patchedResult);
+    indexBashoResult({ ...world, history: { ...world.history, historyIndex: idx } }, patchedResult);
   }
   idx.banzukeByBasho[prevKey] ??= foughtOnSnapshot;
   idx.banzukeByBasho[completedKey] = newSnapshot;
   const bashoSummary = idx.basho[completedKey];
   if (bashoSummary) bashoSummary.hasBanzukeSnapshot = true;
-  builder.updateWorldField("historyIndex", idx);
+  builder.updateHistory({ historyIndex: idx });
 
   builder.updateWorldField("currentBashoName", next);
   builder.updateWorldField("currentBasho", undefined);

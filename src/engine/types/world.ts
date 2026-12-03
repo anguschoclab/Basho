@@ -299,9 +299,37 @@ export interface RecruitmentState {
   };
 }
 
-export interface WorldState {
-  hallOfFame?: HallOfFameState;
+/**
+ * History/records-domain substructure of WorldState — the fourth
+ * incrementally migrated segmentation slice (Wave 6), following runtime,
+ * recruitment, and economy. Groups completed-basho history, indexed records,
+ * honors, almanac snapshots, technique tallies, objectives, and achievements.
+ *
+ * The pre-segmentation flat `history` ledger is deliberately renamed to
+ * `ledger` here: `world.history.history` would be needlessly confusing and
+ * would defeat flat-vs-nested grep auditability. All fields persist.
+ */
+export interface HistoryState {
+  /** Completed-basho ledger (formerly flat `world.history`). */
+  ledger: BashoResult[];
   historyIndex?: HistoryIndex;
+  hallOfFame?: HallOfFameState;
+  /** Persistent cross-basho award log (yusho, sansho, bout of the basho). */
+  awardLog?: AwardLogEntry[];
+  almanacSnapshots?: AlmanacSnapshot[];
+  records: WorldRecords;
+  /** Cumulative count of techniques used in the world (for drift calculations).
+   * Reset yearly by EraDriftService — this is the "current era" view. */
+  globalKimariteStats: Record<string, number>;
+  /** All-time cumulative count of techniques — never reset by era drift. */
+  allTimeKimariteStats?: Record<string, number>;
+  /** Yearly player objectives (T1.1). Active in career mode only. */
+  objectivesState?: import("@/engine/types/objectives").ObjectivesState;
+  /** Player achievement cabinet (T1.5) — awarded once, cosmetic. */
+  achievements?: import("@/engine/achievements/AchievementService").PlayerAchievement[];
+}
+
+export interface WorldState {
   staff: IdMapRuntime<Staff>;
   lineage?: LineageEdge[];
   id: string;
@@ -335,9 +363,6 @@ export interface WorldState {
   culture?: CulturalWorldState;
   oyakata: IdMapRuntime<Oyakata>;
 
-  history: BashoResult[];
-  /** Persistent cross-basho award log (yusho, sansho, bout of the basho). */
-  awardLog?: AwardLogEntry[];
   /**
    * Global Meta State (Era Drift) (E4)
    * Tracks the current style tone of the era and individual technique drift.
@@ -349,14 +374,7 @@ export interface WorldState {
     drift: Record<string, number>;
     history?: MetaHistoryEntry[];
   };
-  /** Cumulative count of techniques used in the world (for drift calculations).
-   * Reset yearly by EraDriftService — this is the "current era" view. */
-  globalKimariteStats: Record<string, number>;
-  /** All-time cumulative count of techniques — never reset by era drift. */
-  allTimeKimariteStats?: Record<string, number>;
-
   events: EventsState;
-  almanacSnapshots?: AlmanacSnapshot[];
   tutorialState?: TutorialState;
   playerHeyaId?: Id;
 
@@ -472,8 +490,6 @@ export interface WorldState {
     currentDay?: number;
   };
 
-  records: WorldRecords;
-
   /**
    * League-wide commercial climate: public interest, sellout/full-house
    * streaks, and trailing gate revenue. Written once per basho conclusion.
@@ -525,6 +541,9 @@ export interface WorldState {
   /** Economy/institutional-domain state — governance, factions, myoseki market, sponsors, media. See EconomyState. */
   economy: EconomyState;
 
+  /** History/records-domain state — completed basho ledger, honors, records, objectives, achievements. See HistoryState. */
+  history: HistoryState;
+
   // Heya brand identities for kesho-mawashi generation
   heyaBrandIdentities?: IdMapRuntime<import("@/engine/types/keshoMawashi").HeyaBrandIdentity>;
 
@@ -538,12 +557,6 @@ export interface WorldState {
   bloodlineRegistry?: BloodlineRegistry;
 
   isInitialSeed?: boolean;
-
-  /** Yearly player objectives (T1.1). Active in career mode only. */
-  objectivesState?: import("@/engine/types/objectives").ObjectivesState;
-
-  /** Player achievement cabinet (T1.5) — awarded once, cosmetic. */
-  achievements?: import("@/engine/achievements/AchievementService").PlayerAchievement[];
 
   matchmakingOverride?: {
     type: "avoid_rival";

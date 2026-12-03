@@ -28,9 +28,9 @@ export const ALMANAC_SNAPSHOTS_MAX = 6;
  * returns the original world unchanged (no allocation).
  */
 export function boundHistoryArrays(world: WorldState): WorldState {
-  const historyLen = world.history?.length ?? 0;
-  const awardLogLen = world.awardLog?.length ?? 0;
-  const almanacLen = world.almanacSnapshots?.length ?? 0;
+  const historyLen = world.history.ledger?.length ?? 0;
+  const awardLogLen = world.history.awardLog?.length ?? 0;
+  const almanacLen = world.history.almanacSnapshots?.length ?? 0;
   const governanceLen = world.economy.governanceLog?.length ?? 0;
   const encouragementLen = world.economy.encouragementLog?.length ?? 0;
   const councilHistoryLen = world.economy.rikishiCouncil?.history.length ?? 0;
@@ -47,17 +47,22 @@ export function boundHistoryArrays(world: WorldState): WorldState {
   }
 
   const updates: Partial<WorldState> = {};
+  const historyUpdates: Partial<WorldState["history"]> = {};
 
   if (historyLen > HISTORY_MAX_ENTRIES) {
-    updates.history = world.history.slice(historyLen - HISTORY_MAX_ENTRIES);
+    historyUpdates.ledger = world.history.ledger.slice(historyLen - HISTORY_MAX_ENTRIES);
   }
 
-  if (awardLogLen > HISTORY_MAX_ENTRIES && world.awardLog) {
-    updates.awardLog = world.awardLog.slice(awardLogLen - HISTORY_MAX_ENTRIES);
+  if (awardLogLen > HISTORY_MAX_ENTRIES && world.history.awardLog) {
+    historyUpdates.awardLog = world.history.awardLog.slice(awardLogLen - HISTORY_MAX_ENTRIES);
   }
 
-  if (almanacLen > ALMANAC_SNAPSHOTS_MAX && world.almanacSnapshots) {
-    updates.almanacSnapshots = world.almanacSnapshots.slice(almanacLen - ALMANAC_SNAPSHOTS_MAX);
+  if (almanacLen > ALMANAC_SNAPSHOTS_MAX && world.history.almanacSnapshots) {
+    historyUpdates.almanacSnapshots = world.history.almanacSnapshots.slice(almanacLen - ALMANAC_SNAPSHOTS_MAX);
+  }
+
+  if (Object.keys(historyUpdates).length > 0) {
+    updates.history = { ...world.history, ...historyUpdates };
   }
 
   const economyUpdates: Partial<WorldState["economy"]> = {};

@@ -172,7 +172,7 @@ describe("yusho_defense plan", () => {
     const champ = mockRikishi("champ-1", { heyaId: "h1", rank: "yokozuna" });
     world.rikishi.set("champ-1", champ);
     world.heyas.set("h1", makeMockHeya("h1", { rikishiIds: ["champ-1"] }));
-    world.history = [{ yusho: "champ-1" } as never];
+    world.history.ledger = [{ yusho: "champ-1" } as never];
 
     const ctx = buildCtx({ world, heyaId: "h1" }, { rosterStrengthBand: "dominant" });
     ctx.oyakata!.traits.ambition = 60;

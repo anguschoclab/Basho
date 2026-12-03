@@ -36,7 +36,7 @@ export interface UIHofInductee extends HoFInductee {
  */
 export function projectHOFUIDigest(world: WorldState): { inductees: UIHofInductee[] } {
   // Read the canonical world.hallOfFame field through the accessor.
-  const rawHof = world.hallOfFame ?? getHallOfFame(world);
+  const rawHof = world.history.hallOfFame ?? getHallOfFame(world);
 
   const inductees = rawHof.inductees.map((ind: HoFInductee) => {
     const rikishi = world.rikishi.get(ind.rikishiId);
@@ -64,7 +64,7 @@ export function projectHOFUIDigest(world: WorldState): { inductees: UIHofInducte
 
     // Yusho list projection — single-pass collect
     const yushoList: Array<{ year: number; bashoName: string }> = [];
-    for (const br of world.history) {
+    for (const br of world.history.ledger) {
       if (br.yusho === ind.rikishiId) {
         yushoList.push({ year: br.year, bashoName: br.bashoName });
       }

@@ -290,7 +290,7 @@ describe("S5-5 — meta-era record ids unique per record", () => {
     const findEraId = (imp: unknown) => JSON.stringify(imp).match(/meta-era-[^"]+/)?.[0];
 
     world.dayIndexGlobal = 300;
-    world.globalKimariteStats = pushStats;
+    world.history.globalKimariteStats = pushStats;
     const i1 = processYearlyEraDrift(world);
     const id1 = findEraId(i1);
     expect(id1).toBe("meta-era-2024-explosive-300");
@@ -298,10 +298,10 @@ describe("S5-5 — meta-era record ids unique per record", () => {
     // Flip dominance to belt ("classic") then back to push — the second
     // "explosive" headline re-mints the identical record id today.
     world.dayIndexGlobal = 330;
-    world.globalKimariteStats = beltStats;
+    world.history.globalKimariteStats = beltStats;
     processYearlyEraDrift(world);
     world.dayIndexGlobal = 400;
-    world.globalKimariteStats = pushStats;
+    world.history.globalKimariteStats = pushStats;
     const i3 = processYearlyEraDrift(world);
     const id3 = findEraId(i3);
     expect(id3).toBeDefined();
@@ -358,7 +358,7 @@ describe("S7-28 — evaluateCandidate uses real championship records", () => {
       currentBashoLosses: 1,
     });
     // History records show a DIFFERENT winner (not oz1).
-    (world as { history: unknown[] }).history = [
+    (world as unknown as { history: unknown[] }).history = [
       { year: 2024, bashoName: "hatsu", winnerRikishiId: "someone-else" },
       { year: 2023, bashoName: "kyushu", winnerRikishiId: "someone-else" },
     ] as never;

@@ -55,7 +55,7 @@ function bashoOccurrence(history: BashoResult[], br: BashoResult): number {
 
 /** Occurrence-aware key for a basho result within its world history. */
 export function bashoKeyForRecord(world: WorldState, br: BashoResult): BashoKey {
-  return makeBashoKey(br.year, br.bashoNumber, bashoOccurrence(world.history ?? [], br));
+  return makeBashoKey(br.year, br.bashoNumber, bashoOccurrence(world.history.ledger ?? [], br));
 }
 
 /** Minimal "what happened this basho" record for a rikishi */
@@ -142,7 +142,7 @@ export function buildHistoryIndex(args: {
 }): HistoryIndex {
   const { world, performanceByBasho } = args;
   const idx = createEmptyHistoryIndex();
-  const history: BashoResult[] = world.history || [];
+  const history: BashoResult[] = world.history.ledger || [];
 
   // V14-R02 — count prior same-(year, bashoNumber) records so duplicate
   // same-named basho in one year get distinct `#N` keys.
@@ -291,13 +291,13 @@ export function getRikishiHistory(index: HistoryIndex, rikishiId: Id): RikishiHi
 }
 
 export function indexBashoResult(world: WorldState, bashoResult: BashoResult): void {
-  if (!world.historyIndex) {
-    world.historyIndex = createEmptyHistoryIndex(); // @world-builder
+  if (!world.history.historyIndex) {
+    world.history.historyIndex = createEmptyHistoryIndex(); // @world-builder
   }
 
-  const idx = world.historyIndex;
+  const idx = world.history.historyIndex;
   const bashoKey = bashoKeyForRecord(world, bashoResult);
-  const occurrence = bashoOccurrence(world.history ?? [], bashoResult);
+  const occurrence = bashoOccurrence(world.history.ledger ?? [], bashoResult);
 
   if (idx.basho[bashoKey]) return;
 

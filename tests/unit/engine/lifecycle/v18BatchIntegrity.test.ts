@@ -111,8 +111,8 @@ describe("processAllRetirements — stale-base worldFields merges", () => {
 
     // Both active-record removals must survive — the second onRikishiRetired
     // snapshot is computed from the same stale world and overwrites the first.
-    expect(next.records.active.careerWins.map((e) => e.rikishiId)).toEqual([]);
-    expect(next.records.active.makuuchiWins.map((e) => e.rikishiId)).toEqual([]);
+    expect(next.history.records.active.careerWins.map((e) => e.rikishiId)).toEqual([]);
+    expect(next.history.records.active.makuuchiWins.map((e) => e.rikishiId)).toEqual([]);
   });
 
   it("registers a bloodline trait for EVERY accomplished retiree (LegacyService)", () => {

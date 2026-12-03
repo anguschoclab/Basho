@@ -42,7 +42,7 @@ export function buildBanzukeRevealEntries(
 ): BanzukeRevealEntry[] {
   if (!world || !lastBasho) return [];
   const currentBanzuke = world.currentBanzuke;
-  const historyIndex = world.historyIndex;
+  const historyIndex = world.history.historyIndex;
   if (!currentBanzuke || !historyIndex) return [];
 
   const bashoNumber = lastBasho.bashoNumber ?? 1;

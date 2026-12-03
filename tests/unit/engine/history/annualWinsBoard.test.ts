@@ -38,7 +38,7 @@ describe("onBashoEnded — W AA14 annual-wins board", () => {
     });
     (world as unknown as { activeRikishiIds: Set<string> }).activeRikishiIds = new Set(["r1"]);
     const impact = onBashoEnded(world);
-    const records = impact.worldFields?.records as {
+    const records = impact.historyUpdates?.records as {
       allTime: { mostWinsInYear: { rikishiId: string; value: number }[] };
     };
     const entry = records.allTime.mostWinsInYear.find((e) => e.rikishiId === "r1");

@@ -19,8 +19,8 @@ export function useAlmanacDerived(world: WorldState | null | undefined) {
 
   // Real recorded-ending totals per scope — shown on the toggle so the counts
   // behind each view are visible before switching.
-  const eraEndings = Object.values(world?.globalKimariteStats ?? {}).reduce((a, b) => a + b, 0);
-  const allTimeEndings = Object.values(world?.allTimeKimariteStats ?? {}).reduce(
+  const eraEndings = Object.values(world?.history.globalKimariteStats ?? {}).reduce((a, b) => a + b, 0);
+  const allTimeEndings = Object.values(world?.history.allTimeKimariteStats ?? {}).reduce(
     (a, b) => a + b,
     0
   );
@@ -41,7 +41,7 @@ export function useAlmanacDerived(world: WorldState | null | undefined) {
   const history = world ? getHistory(world) : [];
   const snapshotCount = history.length;
   // Hot-state almanac window (most recent 6). Older snapshots live in OPFS.
-  const hotSnapshotWindow = world?.almanacSnapshots?.length ?? 0;
+  const hotSnapshotWindow = world?.history.almanacSnapshots?.length ?? 0;
   const topKimarite = kimariteStats.slice(0, 5);
 
   const giantSlayers = useMemo(() => {

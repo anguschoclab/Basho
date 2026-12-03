@@ -64,7 +64,7 @@ for (let s = 0; s < SEEDS; s++) {
   const finalWorld = result.finalWorld;
 
   const summaries: BashoAttendanceSummary[] = [];
-  for (const entry of finalWorld.history) {
+  for (const entry of finalWorld.history.ledger) {
     if (!entry.attendance) continue;
     summaries.push(entry.attendance);
     const stats = venueStats.get(entry.bashoName) ?? {
@@ -87,8 +87,8 @@ for (let s = 0; s < SEEDS; s++) {
 
   // Annual gate revenue per year of this seed.
   const perYear = new Map<number, number>();
-  for (let i = 0; i < finalWorld.history.length; i++) {
-    const entry = finalWorld.history[i];
+  for (let i = 0; i < finalWorld.history.ledger.length; i++) {
+    const entry = finalWorld.history.ledger[i];
     if (!entry.attendance) continue;
     perYear.set(entry.year, (perYear.get(entry.year) ?? 0) + entry.attendance.totalGateRevenue);
   }

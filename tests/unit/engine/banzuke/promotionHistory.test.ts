@@ -6,7 +6,7 @@ import type { WorldState } from "@/engine/types/world";
 import { MAX_PROMOTION_HISTORY } from "@/engine/almanac/types";
 
 function pushHistoryEntry(world: WorldState, yusho: string = "none") {
-  world.history.push({
+  world.history.ledger.push({
     year: 2025,
     bashoNumber: 1,
     bashoName: "hatsu" as any,

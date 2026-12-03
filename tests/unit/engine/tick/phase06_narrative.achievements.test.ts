@@ -119,7 +119,7 @@ describe("deriveRecentAchievements — roster-scoped paths", () => {
     world.heyas.set("heya-player", makeMockHeya("heya-player", { rikishiIds: ["r-mine"] }));
     world.rikishi.set("r-mine", mockRikishi("r-mine", { heyaId: "heya-player" }));
     world.rikishi.set("r-theirs", mockRikishi("r-theirs", { heyaId: "heya-other" }));
-    world.history = [
+    world.history.ledger = [
       {
         id: "b1",
         year: 2026,

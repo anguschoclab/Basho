@@ -46,7 +46,7 @@ function worldWithInductee(): WorldState {
       inducted: { "ind1::champion": true },
     } as HallOfFameState,
     history: [],
-  } as Partial<WorldState>);
+  });
 }
 
 describe("projectHOFUIDigest — link ids", () => {

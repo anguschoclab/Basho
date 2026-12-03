@@ -49,10 +49,10 @@ export interface YokozunaCandidate {
  */
 export function getOzekiRunCandidates(world: WorldState): OzekiRunCandidate[] {
   const candidates: OzekiRunCandidate[] = [];
-  if (!world.historyIndex) return candidates;
+  if (!world.history.historyIndex) return candidates;
   const playerHeyaId = world.playerHeyaId;
 
-  const historyIndex = world.historyIndex;
+  const historyIndex = world.history.historyIndex;
 
   for (const r of selectPromotionCandidates(world)) {
     const history = getRikishiHistory(historyIndex, r.id);
@@ -96,9 +96,9 @@ export function getOzekiRunCandidates(world: WorldState): OzekiRunCandidate[] {
  */
 export function getYokozunaCandidates(world: WorldState): YokozunaCandidate[] {
   const candidates: YokozunaCandidate[] = [];
-  if (!world.historyIndex) return candidates;
+  if (!world.history.historyIndex) return candidates;
 
-  const historyIndex = world.historyIndex;
+  const historyIndex = world.history.historyIndex;
 
   for (const r of selectYokozunaCandidates(world)) {
     const history = getRikishiHistory(historyIndex, r.id);

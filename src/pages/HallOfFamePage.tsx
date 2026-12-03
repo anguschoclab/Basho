@@ -60,7 +60,7 @@ export default function HallOfFamePage() {
   }, [hof, world]);
 
   const totalInductees = hof?.inductees.length ?? 0;
-  const totalAwards = world ? (world.awardLog?.length ?? awardLog.length) : 0;
+  const totalAwards = awardLog.length;
 
   if (!world) {
     return (

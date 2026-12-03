@@ -67,7 +67,7 @@ describe("selectKeyBouts", () => {
   it("returns empty array when currentBasho is null and no history keyBouts", () => {
     const world = makeMockWorld();
     world.currentBasho = undefined;
-    world.history = [];
+    world.history.ledger = [];
     expect(selectKeyBouts(world)).toEqual([]);
   });
 
@@ -91,7 +91,7 @@ describe("selectKeyBouts", () => {
       prizes: { yushoAmount: 0, specialPrizes: 0 },
       keyBouts: [keyBoutEntry],
     };
-    world.history = [bashoResult as BashoResult];
+    world.history.ledger = [bashoResult as BashoResult];
 
     const moments = selectKeyBouts(world);
     expect(moments.length).toBe(1);

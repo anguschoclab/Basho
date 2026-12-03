@@ -157,8 +157,8 @@ describe("L4.9: save/load integrity — field parity", () => {
     world.runtime.postBashoDays = 2;
     world.runtime.daysSinceLastWeeklyTick = 3;
     world.meta = { tone: "technical", drift: { yorikiri: 0.4 } };
-    world.globalKimariteStats = { yorikiri: 12 };
-    world.allTimeKimariteStats = { yorikiri: 340, tsutaezori: 1 };
+    world.history.globalKimariteStats = { yorikiri: 12 };
+    world.history.allTimeKimariteStats = { yorikiri: 340, tsutaezori: 1 };
     world.recruitment.playerKnowledge = { scouting: {}, bookmarks: [] };
     world.economy.governanceLog = [];
     world.yokozunaVacancyStreak = 4;
@@ -173,8 +173,8 @@ describe("L4.9: save/load integrity — field parity", () => {
     expect(loaded.runtime.postBashoDays).toBe(2);
     expect(loaded.runtime.daysSinceLastWeeklyTick).toBe(3);
     expect(loaded.meta).toEqual({ tone: "technical", drift: { yorikiri: 0.4 } });
-    expect(loaded.globalKimariteStats).toEqual({ yorikiri: 12 });
-    expect(loaded.allTimeKimariteStats).toEqual({ yorikiri: 340, tsutaezori: 1 });
+    expect(loaded.history.globalKimariteStats).toEqual({ yorikiri: 12 });
+    expect(loaded.history.allTimeKimariteStats).toEqual({ yorikiri: 340, tsutaezori: 1 });
     expect(loaded.recruitment.playerKnowledge).toEqual({ scouting: {}, bookmarks: [] });
     expect(loaded.economy.governanceLog).toEqual([]);
     expect(loaded.yokozunaVacancyStreak).toBe(4);
@@ -245,7 +245,7 @@ describe("L4.9: save/load integrity — field parity", () => {
         jonokuchi: { division: "jonokuchi", slots: [], assignments: [] },
       },
     };
-    world.historyIndex = {
+    world.history.historyIndex = {
       version: "1.0.0",
       bashoKeys: ["2025-1"],
       basho: {
@@ -283,16 +283,16 @@ describe("L4.9: save/load integrity — field parity", () => {
     );
 
     expect(loaded.currentBanzuke).toEqual(world.currentBanzuke);
-    expect(loaded.historyIndex).toEqual(world.historyIndex);
+    expect(loaded.history.historyIndex).toEqual(world.history.historyIndex);
   });
 });
 
 describe("L4.9: save/load integrity — unbounded growth", () => {
   it("boundHistoryArrays caps world.history to HISTORY_MAX_ENTRIES (production code)", () => {
     const world = makeMockWorld();
-    world.history = [];
+    world.history.ledger = [];
     for (let i = 0; i < HISTORY_MAX_ENTRIES + 200; i++) {
-      world.history.push({
+      world.history.ledger.push({
         id: `b${i}`,
         year: 2020 + Math.floor(i / 6),
         bashoNumber: (i % 6) as 1 | 2 | 3 | 4 | 5 | 6,
@@ -305,15 +305,15 @@ describe("L4.9: save/load integrity — unbounded growth", () => {
 
     const bounded = boundHistoryArrays(world);
 
-    expect(bounded.history.length).toBeLessThanOrEqual(HISTORY_MAX_ENTRIES);
-    expect(bounded.history[bounded.history.length - 1].id).toBe(`b${HISTORY_MAX_ENTRIES + 199}`);
+    expect(bounded.history.ledger.length).toBeLessThanOrEqual(HISTORY_MAX_ENTRIES);
+    expect(bounded.history.ledger[bounded.history.ledger.length - 1].id).toBe(`b${HISTORY_MAX_ENTRIES + 199}`);
   });
 
   it("boundHistoryArrays is idempotent — serializing a bounded world round-trips correctly", () => {
     const world = makeMockWorld();
-    world.history = [];
+    world.history.ledger = [];
     for (let i = 0; i < HISTORY_MAX_ENTRIES + 100; i++) {
-      world.history.push({
+      world.history.ledger.push({
         id: `b${i}`,
         year: 2020 + Math.floor(i / 6),
         bashoNumber: (i % 6) as 1 | 2 | 3 | 4 | 5 | 6,
@@ -328,14 +328,14 @@ describe("L4.9: save/load integrity — unbounded growth", () => {
     const serialized = SerializationService.serializeWorld(bounded);
     const deserialized = SerializationService.deserializeWorld(serialized);
 
-    expect(deserialized.history.length).toBe(HISTORY_MAX_ENTRIES);
+    expect(deserialized.history.ledger.length).toBe(HISTORY_MAX_ENTRIES);
   });
 
   it("serialization handles large world without throwing", () => {
     const world = makeMockWorld();
-    world.history = [];
+    world.history.ledger = [];
     for (let i = 0; i < 1000; i++) {
-      world.history.push({
+      world.history.ledger.push({
         id: `b${i}`,
         year: 2020 + Math.floor(i / 6),
         bashoNumber: (i % 6) as 1 | 2 | 3 | 4 | 5 | 6,
@@ -349,7 +349,7 @@ describe("L4.9: save/load integrity — unbounded growth", () => {
     expect(() => {
       const serialized = SerializationService.serializeWorld(world);
       const deserialized = SerializationService.deserializeWorld(serialized);
-      expect(deserialized.history?.length).toBe(1000);
+      expect(deserialized.history.ledger?.length).toBe(1000);
     }).not.toThrow();
   });
 });

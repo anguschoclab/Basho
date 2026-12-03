@@ -270,7 +270,7 @@ describe("validateWorldIdIntegrity — dangling references", () => {
 describe("validateWorldIdIntegrity — pooled arrays", () => {
   it("flags duplicate ids in world.history", () => {
     const world = makeCleanWorld();
-    world.history = [{ id: "basho-1" }, { id: "basho-1" }] as never;
+    world.history.ledger = [{ id: "basho-1" }, { id: "basho-1" }] as never;
     expect(
       hasViolation(validateWorldIdIntegrity(world), "duplicate_id", "history", "basho-1")
     ).toBe(true);
@@ -303,7 +303,7 @@ describe("validateWorldIdIntegrity — pooled arrays", () => {
 
   it("flags a dangling awardLog winnerId", () => {
     const world = makeCleanWorld();
-    world.awardLog = [{ winnerId: "ghost" }] as never;
+    world.history.awardLog = [{ winnerId: "ghost" }] as never;
     expect(hasViolation(validateWorldIdIntegrity(world), "dangling_ref", "awardLog", "ghost")).toBe(
       true
     );
@@ -597,7 +597,7 @@ describe("validateWorldIdIntegrity — nested structures", () => {
 
   it("flags duplicate almanacSnapshots for the same basho and dangling snapshot rikishiIds", () => {
     const world = makeCleanWorld();
-    world.almanacSnapshots = [
+    world.history.almanacSnapshots = [
       {
         year: 2025,
         bashoNumber: 1,

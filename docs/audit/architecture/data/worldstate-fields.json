@@ -1,79 +1,7 @@
 {
   "generated": "2026-12-03",
-  "commit": "186bf1c6b",
+  "commit": "5703e7e01",
   "fields": [
-    {
-      "name": "achievements",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 45,
-      "writerCandidates": [
-        "src/engine/achievements/AchievementService.ts",
-        "src/engine/core/ImpactResolver.ts",
-        "src/engine/core/StateImpact.ts",
-        "src/engine/tick/phases/phase06_yearly_boundary.ts"
-      ],
-      "readerCandidates": [
-        "src/components/ceremony/IntaiCeremony.tsx",
-        "src/components/dashboard/AchievementsWidget.tsx",
-        "src/components/rikishi/RikishiCardSections.tsx",
-        "src/components/rikishi/RikishiGlobalCup.tsx",
-        "src/components/rikishi/RikishiProfileHeaderSections.tsx",
-        "src/components/stable/ChronicleRoomSections.tsx",
-        "src/constants/engine/committee.ts",
-        "src/constants/engine/training.ts",
-        "src/engine/bout/boutAchievements.ts",
-        "src/engine/bout/boutResolver.ts",
-        "src/engine/bout/boutResultApplier.ts",
-        "src/engine/bout/narrative/aftermath.ts",
-        "src/engine/bout/narrative/stakes.ts",
-        "src/engine/bout/resolution/enrichment.ts",
-        "src/engine/economy/MochikyukinService.ts",
-        "src/engine/economy/awards.ts",
-        "src/engine/economy/sponsorshipMutations.ts",
-        "src/engine/generation/CandidateBuilder.ts",
-        "src/engine/generation/CandidateGenerator.ts",
-        "src/engine/generation/HeyaFactory.ts",
-        "src/engine/history/HistoryService.ts",
-        "src/engine/history/records.ts",
-        "src/engine/legacy/lineage.ts",
-        "src/engine/legacy/successionAging.ts",
-        "src/engine/lifecycle/PostRetirementPath.ts",
-        "src/engine/lifecycle/PrizeDistribution.ts",
-        "src/engine/narrative/postBashoPress/prizes.ts",
-        "src/engine/npc/agents/NarrativeAgent.ts",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/recruitment/YouthAcademyService.ts",
-        "src/engine/types/dynasty.ts",
-        "src/engine/types/history.ts",
-        "src/engine/types/rikishi.ts",
-        "src/engine/types/save.ts",
-        "src/hooks/useAlmanacDerived.ts",
-        "src/pages/HistoryDashboard.tsx",
-        "src/presenters/projections/heyaUI.ts",
-        "src/presenters/rikishi/transformers/achievements.ts",
-        "src/presenters/rikishi/transformers/economics.ts",
-        "src/presenters/rikishi/transformers/index.ts",
-        "src/presenters/rikishi/types.ts"
-      ],
-      "presenterRefs": [
-        "src/presenters/projections/heyaUI.ts",
-        "src/presenters/rikishi/transformers/achievements.ts",
-        "src/presenters/rikishi/transformers/economics.ts",
-        "src/presenters/rikishi/transformers/index.ts",
-        "src/presenters/rikishi/types.ts"
-      ],
-      "uiRefs": [
-        "src/components/ceremony/IntaiCeremony.tsx",
-        "src/components/dashboard/AchievementsWidget.tsx",
-        "src/components/rikishi/RikishiCardSections.tsx",
-        "src/components/rikishi/RikishiGlobalCup.tsx",
-        "src/components/rikishi/RikishiProfileHeaderSections.tsx",
-        "src/components/stable/ChronicleRoomSections.tsx",
-        "src/pages/HistoryDashboard.tsx"
-      ],
-      "classification": "PERSISTED_CANDIDATE"
-    },
     {
       "name": "activeChains",
       "persisted": true,
@@ -157,57 +85,6 @@
       "classification": "PERSISTED_CANDIDATE"
     },
     {
-      "name": "allTimeKimariteStats",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 9,
-      "writerCandidates": [
-        "src/engine/bout/resolution/stakes.ts",
-        "src/engine/core/StateImpact.ts",
-        "src/engine/tick/phases/phase01_basho_bouts.ts"
-      ],
-      "readerCandidates": [
-        "src/engine/generation/WorldFactory.ts",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/simulation/TournamentSimulator.ts",
-        "src/engine/types/save.ts",
-        "src/hooks/useAlmanacDerived.ts",
-        "src/presenters/selectors.ts"
-      ],
-      "presenterRefs": [
-        "src/presenters/selectors.ts"
-      ],
-      "uiRefs": [],
-      "classification": "PERSISTED_CANDIDATE"
-    },
-    {
-      "name": "almanacSnapshots",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 12,
-      "writerCandidates": [
-        "src/engine/core/ImpactBuilder.ts",
-        "src/engine/core/ImpactResolver.ts",
-        "src/engine/core/StateImpact.ts",
-        "src/engine/lifecycle/BashoHistory.ts",
-        "src/engine/tick/phases/phase06_yearly_boundary.ts"
-      ],
-      "readerCandidates": [
-        "src/engine/core/idIntegrity.ts",
-        "src/engine/generation/WorldFactory.ts",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/tick/phases/boundHistoryArrays.ts",
-        "src/engine/types/save.ts",
-        "src/hooks/useAlmanacDerived.ts",
-        "src/presenters/selectors.ts"
-      ],
-      "presenterRefs": [
-        "src/presenters/selectors.ts"
-      ],
-      "uiRefs": [],
-      "classification": "PERSISTED_CANDIDATE"
-    },
-    {
       "name": "attendanceState",
       "persisted": true,
       "deliberatelyNonPersisted": false,
@@ -228,41 +105,6 @@
       ],
       "presenterRefs": [],
       "uiRefs": [],
-      "classification": "PERSISTED_CANDIDATE"
-    },
-    {
-      "name": "awardLog",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 17,
-      "writerCandidates": [
-        "src/engine/bout/boutResultApplier.ts",
-        "src/engine/core/ImpactBuilder.ts",
-        "src/engine/core/ImpactResolver.ts",
-        "src/engine/core/StateImpact.ts",
-        "src/engine/lifecycle/BashoHistory.ts",
-        "src/engine/tick/phases/phase01_basho_bouts.ts",
-        "src/engine/tick/phases/phase06_yearly_boundary.ts"
-      ],
-      "readerCandidates": [
-        "src/engine/bout/boutAchievements.ts",
-        "src/engine/core/idIntegrity.ts",
-        "src/engine/generation/WorldFactory.ts",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/tick/phases/boundHistoryArrays.ts",
-        "src/engine/types/save.ts",
-        "src/hooks/useAlmanacDerived.ts",
-        "src/pages/HallOfFamePage.tsx",
-        "src/presenters/projections/kinboshiLedger.ts",
-        "src/presenters/selectors.ts"
-      ],
-      "presenterRefs": [
-        "src/presenters/projections/kinboshiLedger.ts",
-        "src/presenters/selectors.ts"
-      ],
-      "uiRefs": [
-        "src/pages/HallOfFamePage.tsx"
-      ],
       "classification": "PERSISTED_CANDIDATE"
     },
     {
@@ -341,7 +183,7 @@
       "name": "calendar",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 148,
+      "referenceCount": 152,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",
@@ -399,6 +241,7 @@
         "src/engine/economy/loans.ts",
         "src/engine/economy/staffPosts.ts",
         "src/engine/events/events.ts",
+        "src/engine/generation/FamilyNetworkService.ts",
         "src/engine/generation/HeyaFactory.ts",
         "src/engine/generation/PersonIdentityService.ts",
         "src/engine/generation/PersonaAssignment.ts",
@@ -451,8 +294,7 @@
         "src/engine/tick/phases/phase01_monthly_market.ts",
         "src/engine/tick/phases/phase01_week_rikishi_agency.ts",
         "src/engine/tick/phases/phase01_week_rivalries.ts",
-        "src/engine/tick/phases/phase01_week_welfare.ts",
-        "src/engine/tick/phases/phase05_monthly_boundary.ts"
+        "src/engine/tick/phases/phase01_week_welfare.ts"
       ],
       "presenterRefs": [
         "src/presenters/engineAccess.ts",
@@ -581,7 +423,7 @@
       "name": "culture",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 34,
+      "referenceCount": 35,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",
@@ -612,6 +454,7 @@
         "src/engine/uranai/culturalActions.ts",
         "src/engine/uranai/datePreparation.ts",
         "src/engine/uranai/effectApplication.ts",
+        "src/engine/uranai/interactionResponses.ts",
         "src/engine/uranai/narrativeReadings.ts",
         "src/engine/worker/commands/culture.ts",
         "src/engine/worker/digestProjections.ts",
@@ -1197,7 +1040,7 @@
       "name": "events",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 172,
+      "referenceCount": 173,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",
@@ -1475,36 +1318,6 @@
       "classification": "PERSISTED_CANDIDATE"
     },
     {
-      "name": "globalKimariteStats",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 14,
-      "writerCandidates": [
-        "src/engine/bout/resolution/stakes.ts",
-        "src/engine/core/StateImpact.ts",
-        "src/engine/history/EraDriftService.ts",
-        "src/engine/tick/phases/phase01_basho_bouts.ts"
-      ],
-      "readerCandidates": [
-        "src/engine/generation/WorldFactory.ts",
-        "src/engine/npc/MetaPerception.ts",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/simulation/AutoSimService.ts",
-        "src/engine/simulation/SimTuningService.ts",
-        "src/engine/simulation/TournamentSimulator.ts",
-        "src/engine/types/save.ts",
-        "src/hooks/useAlmanacDerived.ts",
-        "src/presenters/selectors.ts",
-        "src/presenters/uiFormatters.ts"
-      ],
-      "presenterRefs": [
-        "src/presenters/selectors.ts",
-        "src/presenters/uiFormatters.ts"
-      ],
-      "uiRefs": [],
-      "classification": "PERSISTED_CANDIDATE"
-    },
-    {
       "name": "gyojiPool",
       "persisted": true,
       "deliberatelyNonPersisted": false,
@@ -1534,35 +1347,6 @@
       "classification": "PERSISTED_CANDIDATE"
     },
     {
-      "name": "hallOfFame",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 11,
-      "writerCandidates": [
-        "src/engine/core/StateImpact.ts",
-        "src/engine/tick/phases/phase06_yearly_boundary.ts"
-      ],
-      "readerCandidates": [
-        "src/app/routes.tsx",
-        "src/engine/history/hallOfFame.ts",
-        "src/engine/legacy/successionAging.ts",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/types/save.ts",
-        "src/presenters/engineAccess.ts",
-        "src/presenters/projections/hofProjection.ts",
-        "src/presenters/uiDigest.ts",
-        "src/presenters/uiDigestTypes.ts"
-      ],
-      "presenterRefs": [
-        "src/presenters/engineAccess.ts",
-        "src/presenters/projections/hofProjection.ts",
-        "src/presenters/uiDigest.ts",
-        "src/presenters/uiDigestTypes.ts"
-      ],
-      "uiRefs": [],
-      "classification": "PERSISTED_CANDIDATE"
-    },
-    {
       "name": "heyaBrandIdentities",
       "persisted": true,
       "deliberatelyNonPersisted": false,
@@ -1586,7 +1370,7 @@
       "name": "heyas",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 165,
+      "referenceCount": 166,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",
@@ -1820,14 +1604,16 @@
       "name": "history",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 168,
+      "referenceCount": 182,
       "writerCandidates": [
-        "src/engine/banzuke/publish/snapshot.ts",
         "src/engine/bout/boutResultApplier.ts",
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",
         "src/engine/core/StateImpact.ts",
+        "src/engine/core/impactMerge.ts",
         "src/engine/lifecycle/BashoHistory.ts",
+        "src/engine/tick/phases/phase01_basho_bouts.ts",
+        "src/engine/tick/phases/phase01_week_npc_ai.ts",
         "src/engine/tick/phases/phase06_yearly_boundary.ts"
       ],
       "readerCandidates": [
@@ -1835,7 +1621,9 @@
         "src/components/almanac/AlmanacTabs.tsx",
         "src/components/basho/HoshitoriChart.tsx",
         "src/components/ceremony/HoFInductionCeremony.tsx",
+        "src/components/dashboard/AchievementsWidget.tsx",
         "src/components/dashboard/FinancesWidget.tsx",
+        "src/components/dashboard/ObjectivesWidget.tsx",
         "src/components/economy/FinancialTrendsChart.tsx",
         "src/components/economy/SponsorsPanel.tsx",
         "src/components/economy/SponsorsPanelSections.tsx",
@@ -1871,6 +1659,7 @@
         "src/constants/ui/navigation.ts",
         "src/constants/ui/rivalry.ts",
         "src/constants/ui/wizard.ts",
+        "src/engine/achievements/AchievementService.ts",
         "src/engine/almanac/career.ts",
         "src/engine/almanac/narrativeEnrichment.ts",
         "src/engine/almanac/types.ts",
@@ -1880,12 +1669,16 @@
         "src/engine/banzuke/publish/newRanks.ts",
         "src/engine/banzuke/publish/performance.ts",
         "src/engine/banzuke/publish/records.ts",
+        "src/engine/banzuke/publish/snapshot.ts",
         "src/engine/basho/maezumoPrelims.ts",
         "src/engine/bout/h2h.ts",
         "src/engine/bout/narrative/aftermath.ts",
         "src/engine/bout/narrative/helpers.ts",
+        "src/engine/bout/narrative/interview.ts",
+        "src/engine/bout/narrative/postbout.ts",
         "src/engine/bout/narrative/prelude.ts",
         "src/engine/bout/narrative/stakes.ts",
+        "src/engine/bout/resolution/stakes.ts",
         "src/engine/bout/resolution/tactics.ts",
         "src/engine/bout/yaocho.ts",
         "src/engine/calendar/holiday.ts",
@@ -1904,14 +1697,17 @@
         "src/engine/governance/services/YokozunaService.ts",
         "src/engine/governance/services/governanceReview.ts",
         "src/engine/history/EraDriftService.ts",
+        "src/engine/history/HistoryService.ts",
         "src/engine/history/archival.ts",
         "src/engine/history/hallOfFame.ts",
         "src/engine/history/history.ts",
         "src/engine/history/historyIndex.ts",
         "src/engine/history/prestige.ts",
         "src/engine/history/records.ts",
+        "src/engine/legacy/LegacyService.ts",
         "src/engine/legacy/heirLoans.ts",
         "src/engine/legacy/lineage.ts",
+        "src/engine/legacy/successionAging.ts",
         "src/engine/legacy/successionEligibility.ts",
         "src/engine/legacy/successionExecution.ts",
         "src/engine/lifecycle/RegistryService.ts",
@@ -1920,17 +1716,7 @@
         "src/engine/lifecycle/keyBouts.ts",
         "src/engine/lifecycle/processRetirements.ts",
         "src/engine/lifecycle/retireeOyakataConversion.ts",
-        "src/engine/lifecycle/retirementNarrative.ts",
-        "src/engine/media/MediaBoutService.ts",
-        "src/engine/media/MediaStateService.ts",
-        "src/engine/npc/MemoryStore.ts",
-        "src/engine/npc/MetaPerception.ts",
-        "src/engine/npc/OpponentModel.ts",
-        "src/engine/npc/StrategicPlanner.ts",
-        "src/engine/npc/agency/RikishiAgencyService.ts",
-        "src/engine/npc/planOutcomes.ts",
-        "src/engine/npc/types.ts",
-        "src/engine/objectives/ObjectivesService.ts"
+        "src/engine/lifecycle/retirementNarrative.ts"
       ],
       "presenterRefs": [
         "src/presenters/engineAccess.ts",
@@ -1945,6 +1731,7 @@
         "src/presenters/projections/heyaProjections.ts",
         "src/presenters/projections/historyCohortProjections.ts",
         "src/presenters/projections/hofProjection.ts",
+        "src/presenters/projections/kinboshiLedger.ts",
         "src/presenters/projections/mediaProjection.ts",
         "src/presenters/projections/promotionProjections.ts",
         "src/presenters/projections/recapBanzukeRevealProjections.ts",
@@ -1963,7 +1750,9 @@
         "src/components/almanac/AlmanacTabs.tsx",
         "src/components/basho/HoshitoriChart.tsx",
         "src/components/ceremony/HoFInductionCeremony.tsx",
+        "src/components/dashboard/AchievementsWidget.tsx",
         "src/components/dashboard/FinancesWidget.tsx",
+        "src/components/dashboard/ObjectivesWidget.tsx",
         "src/components/economy/FinancialTrendsChart.tsx",
         "src/components/economy/SponsorsPanel.tsx",
         "src/components/economy/SponsorsPanelSections.tsx",
@@ -2002,39 +1791,10 @@
       "classification": "PERSISTED_CANDIDATE"
     },
     {
-      "name": "historyIndex",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 11,
-      "writerCandidates": [
-        "src/engine/banzuke/publish/snapshot.ts",
-        "src/engine/core/StateImpact.ts",
-        "src/engine/history/historyIndex.ts"
-      ],
-      "readerCandidates": [
-        "src/engine/banzuke/banzukeSnapshot.ts",
-        "src/engine/lifecycle/BashoHistory.ts",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/types/save.ts",
-        "src/presenters/engineAccess.ts",
-        "src/presenters/projections/promotionProjections.ts",
-        "src/presenters/projections/recapBanzukeRevealProjections.ts",
-        "src/presenters/uiDigest.ts"
-      ],
-      "presenterRefs": [
-        "src/presenters/engineAccess.ts",
-        "src/presenters/projections/promotionProjections.ts",
-        "src/presenters/projections/recapBanzukeRevealProjections.ts",
-        "src/presenters/uiDigest.ts"
-      ],
-      "uiRefs": [],
-      "classification": "PERSISTED_CANDIDATE"
-    },
-    {
       "name": "id",
       "persisted": false,
       "deliberatelyNonPersisted": true,
-      "referenceCount": 1026,
+      "referenceCount": 1027,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",
@@ -2876,30 +2636,10 @@
       "classification": "PERSISTED_CANDIDATE"
     },
     {
-      "name": "objectivesState",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 5,
-      "writerCandidates": [
-        "src/engine/core/StateImpact.ts",
-        "src/engine/objectives/ObjectivesService.ts"
-      ],
-      "readerCandidates": [
-        "src/components/dashboard/ObjectivesWidget.tsx",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/types/save.ts"
-      ],
-      "presenterRefs": [],
-      "uiRefs": [
-        "src/components/dashboard/ObjectivesWidget.tsx"
-      ],
-      "classification": "PERSISTED_CANDIDATE"
-    },
-    {
       "name": "oyakata",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 209,
+      "referenceCount": 210,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",
@@ -3258,7 +2998,7 @@
       "name": "personIdentities",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 24,
+      "referenceCount": 25,
       "writerCandidates": [
         "src/engine/core/ImpactResolver.ts",
         "src/engine/core/StateImpact.ts",
@@ -3272,7 +3012,6 @@
         "src/engine/economy/GlobalCupService.ts",
         "src/engine/economy/staff.ts",
         "src/engine/economy/staffPosts.ts",
-        "src/engine/generation/FamilyBondService.ts",
         "src/engine/generation/TalentPoolMaterialization.ts",
         "src/engine/legacy/successionExecution.ts",
         "src/engine/lifecycle/retireeOyakataConversion.ts",
@@ -3281,6 +3020,8 @@
         "src/engine/recruitment/YouthAcademyService.ts",
         "src/engine/types/save.ts",
         "src/engine/uranai/culturalActions.ts",
+        "src/engine/uranai/datePreparation.ts",
+        "src/engine/uranai/interactionResponses.ts",
         "src/engine/uranai/seasonalObservances.ts",
         "src/engine/uranai/socialTexture.ts",
         "src/presenters/projections/cultureProjections.ts",
@@ -3301,7 +3042,7 @@
       "name": "playerHeyaId",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 151,
+      "referenceCount": 152,
       "writerCandidates": [
         "src/engine/core/StateImpact.ts",
         "src/engine/events/chains/chainService.ts",
@@ -3391,6 +3132,7 @@
         "src/engine/training/DegeikoService.ts",
         "src/engine/training/weeklyTraining.ts",
         "src/engine/types/save.ts",
+        "src/engine/uranai/datePreparation.ts",
         "src/engine/worker/commands/culture.ts",
         "src/engine/worker/commands/economy.ts",
         "src/engine/worker/commands/governance.ts",
@@ -3411,8 +3153,7 @@
         "src/hooks/useRosterData.ts",
         "src/hooks/useSponsorsDerived.ts",
         "src/hooks/useTrainingProfile.ts",
-        "src/hooks/useTrainingState.ts",
-        "src/pages/CandidatePoolPage.tsx"
+        "src/hooks/useTrainingState.ts"
       ],
       "presenterRefs": [
         "src/presenters/projections/advisorProjections.ts",
@@ -3483,159 +3224,6 @@
         "src/pages/StablePage.tsx",
         "src/pages/TalentPoolPage.tsx",
         "src/pages/TrainingPage.tsx",
-        "src/pages/TrendsPage.tsx"
-      ],
-      "classification": "PERSISTED_CANDIDATE"
-    },
-    {
-      "name": "records",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 106,
-      "writerCandidates": [
-        "src/engine/core/ImpactBuilder.ts",
-        "src/engine/core/ImpactResolver.ts",
-        "src/engine/core/StateImpact.ts",
-        "src/engine/history/HistoryService.ts",
-        "src/engine/history/records.ts",
-        "src/engine/tick/phases/phase06_yearly_boundary.ts"
-      ],
-      "readerCandidates": [
-        "src/app/routes.tsx",
-        "src/components/almanac/AlmanacTabs.tsx",
-        "src/components/basho/BoutPreMatchOverlay.tsx",
-        "src/components/basho/boutReplay/feedModel.ts",
-        "src/components/history/historySort.ts",
-        "src/components/layout/Breadcrumbs.tsx",
-        "src/components/layout/sidebarConfig.ts",
-        "src/components/menu/HeyaPreviewSections.tsx",
-        "src/components/menu/SaveSlotManagerSections.tsx",
-        "src/components/rikishi/RikishiCareerTab.tsx",
-        "src/components/rikishi/RikishiPageSections.tsx",
-        "src/components/rikishi/RosterList.tsx",
-        "src/components/rikishi/career/DivisionRecordsCard.tsx",
-        "src/components/scouting/CompareModePanelSections.tsx",
-        "src/components/scouting/perceptionComponents.tsx",
-        "src/components/stable/ChronicleRoomSections.tsx",
-        "src/constants/engine/banzuke.ts",
-        "src/constants/engine/committee.ts",
-        "src/constants/engine/governanceExtended.ts",
-        "src/constants/engine/narrative.ts",
-        "src/constants/ui/navigation.ts",
-        "src/engine/almanac/index.ts",
-        "src/engine/banzuke/BanzukePublisher.ts",
-        "src/engine/banzuke/banzukeOps.ts",
-        "src/engine/banzuke/banzukeScoring.ts",
-        "src/engine/banzuke/promotionLogic.ts",
-        "src/engine/banzuke/publish/performance.ts",
-        "src/engine/banzuke/publish/snapshot.ts",
-        "src/engine/banzuke/specialPrizes.ts",
-        "src/engine/basho/NakabiService.ts",
-        "src/engine/basho/maezumoPrelims.ts",
-        "src/engine/bout/boutResultApplier.ts",
-        "src/engine/bout/h2h.ts",
-        "src/engine/bout/narrative/context.ts",
-        "src/engine/bout/narrative/interview.ts",
-        "src/engine/bout/narrative/pbpTypes.ts",
-        "src/engine/bout/narrative/postbout.ts",
-        "src/engine/bout/narrative/stakes.ts",
-        "src/engine/bout/resolution/gyoji.ts",
-        "src/engine/calendar/holiday.ts",
-        "src/engine/core/SimulationRunner.ts",
-        "src/engine/core/idIntegrity.ts",
-        "src/engine/economy/mergers.ts",
-        "src/engine/events/chains/chainRegistry.ts",
-        "src/engine/events/events.ts",
-        "src/engine/generation/CandidateBuilder.ts",
-        "src/engine/generation/CandidateCareer.ts",
-        "src/engine/generation/HeyaFactory.ts",
-        "src/engine/generation/TalentPoolMaterialization.ts",
-        "src/engine/generation/TalentPoolStateService.ts",
-        "src/engine/generation/WorldFactory.ts",
-        "src/engine/generation/applyOyakataConfig.ts",
-        "src/engine/generation/avatarGenerator.ts",
-        "src/engine/generation/birthplaceDistribution.ts",
-        "src/engine/governance/ichimon.ts",
-        "src/engine/governance/services/GomenfudaService.ts",
-        "src/engine/governance/services/YokozunaService.ts",
-        "src/engine/health/HealthActions.ts",
-        "src/engine/history/historyIndex.ts",
-        "src/engine/legacy/DynastyService.ts",
-        "src/engine/legacy/LegacyService.ts",
-        "src/engine/lifecycle/RegistryService.ts",
-        "src/engine/lifecycle/processRetirements.ts",
-        "src/engine/lifecycle/retirementCheck.ts",
-        "src/engine/matchmaking/MatchmakingPhases.ts",
-        "src/engine/media/MediaEventService.ts",
-        "src/engine/narrative/crisisRegistry.ts",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/recruitment/perceivedTalent.ts",
-        "src/engine/rikishi/signatureKimarite.ts",
-        "src/engine/simulation/AutoSimService.ts",
-        "src/engine/simulation/ChronicleService.ts",
-        "src/engine/simulation/TournamentSimulator.ts",
-        "src/engine/tick/phases/phase01_basho_npc_tactics.ts",
-        "src/engine/tick/phases/phase_pre_basho_assessment.ts",
-        "src/engine/types/basho.ts",
-        "src/engine/types/index.ts",
-        "src/engine/types/rikishi.ts",
-        "src/engine/types/save.ts",
-        "src/engine/worker/commands/heya.ts",
-        "src/hooks/useAlmanacDerived.ts",
-        "src/hooks/useFinancesData.ts",
-        "src/pages/AlmanacPage.tsx",
-        "src/pages/EconomyPage.tsx",
-        "src/pages/GovernancePage.tsx",
-        "src/pages/HistoryDashboard.tsx",
-        "src/pages/HistoryPage.tsx",
-        "src/pages/RecapPage.tsx",
-        "src/pages/RikishiPage.tsx",
-        "src/pages/TrendsPage.tsx",
-        "src/presenters/projections/boutPreviewUI.ts",
-        "src/presenters/projections/entitySearchProjections.ts",
-        "src/presenters/projections/heyaProjections.ts",
-        "src/presenters/projections/heyaUI.ts",
-        "src/presenters/projections/historyCohortProjections.ts",
-        "src/presenters/rikishi/transformers/career.ts",
-        "src/presenters/rikishi/transformers/visual.ts",
-        "src/presenters/rikishi/types.ts",
-        "src/presenters/uiDigest.ts",
-        "src/state/game/gameTypes.ts"
-      ],
-      "presenterRefs": [
-        "src/presenters/projections/boutPreviewUI.ts",
-        "src/presenters/projections/entitySearchProjections.ts",
-        "src/presenters/projections/heyaProjections.ts",
-        "src/presenters/projections/heyaUI.ts",
-        "src/presenters/projections/historyCohortProjections.ts",
-        "src/presenters/rikishi/transformers/career.ts",
-        "src/presenters/rikishi/transformers/visual.ts",
-        "src/presenters/rikishi/types.ts",
-        "src/presenters/uiDigest.ts"
-      ],
-      "uiRefs": [
-        "src/components/almanac/AlmanacTabs.tsx",
-        "src/components/basho/BoutPreMatchOverlay.tsx",
-        "src/components/basho/boutReplay/feedModel.ts",
-        "src/components/history/historySort.ts",
-        "src/components/layout/Breadcrumbs.tsx",
-        "src/components/layout/sidebarConfig.ts",
-        "src/components/menu/HeyaPreviewSections.tsx",
-        "src/components/menu/SaveSlotManagerSections.tsx",
-        "src/components/rikishi/RikishiCareerTab.tsx",
-        "src/components/rikishi/RikishiPageSections.tsx",
-        "src/components/rikishi/RosterList.tsx",
-        "src/components/rikishi/career/DivisionRecordsCard.tsx",
-        "src/components/scouting/CompareModePanelSections.tsx",
-        "src/components/scouting/perceptionComponents.tsx",
-        "src/components/stable/ChronicleRoomSections.tsx",
-        "src/pages/AlmanacPage.tsx",
-        "src/pages/EconomyPage.tsx",
-        "src/pages/GovernancePage.tsx",
-        "src/pages/HistoryDashboard.tsx",
-        "src/pages/HistoryPage.tsx",
-        "src/pages/RecapPage.tsx",
-        "src/pages/RikishiPage.tsx",
         "src/pages/TrendsPage.tsx"
       ],
       "classification": "PERSISTED_CANDIDATE"
@@ -3820,7 +3408,7 @@
       "name": "rikishi",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 628,
+      "referenceCount": 630,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",
@@ -4236,7 +3824,7 @@
       "name": "rng",
       "persisted": false,
       "deliberatelyNonPersisted": true,
-      "referenceCount": 203,
+      "referenceCount": 202,
       "writerCandidates": [
         "src/engine/events/chains/chainService.ts",
         "src/engine/tick/phases/phase01_week_governance.ts",
@@ -4339,11 +3927,11 @@
         "src/engine/generation/applyOyakataConfig.ts",
         "src/engine/generation/avatarGenerator.ts",
         "src/engine/generation/birthplaceDistribution.ts",
-        "src/engine/generation/data/sumo_geography.ts",
         "src/engine/generation/talentPoolScoutingOps.ts",
         "src/engine/governance/ceremonies/dohyoIri.ts",
         "src/engine/governance/ceremonies/yokozunaAttendants.ts",
-        "src/engine/governance/elections.ts"
+        "src/engine/governance/elections.ts",
+        "src/engine/governance/myosekiMarket.ts"
       ],
       "presenterRefs": [
         "src/presenters/engineAccess.ts",
@@ -4375,7 +3963,7 @@
       "name": "runtime",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 55,
+      "referenceCount": 56,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",
@@ -4397,10 +3985,10 @@
         "src/engine/basho/morningOfDay.ts",
         "src/engine/calendar/calendar.ts",
         "src/engine/calendar/holiday.ts",
-        "src/engine/calendar/torikumiHelpers.ts",
         "src/engine/core/selectors.ts",
         "src/engine/economy/koenkaiDemands.ts",
         "src/engine/generation/FamilyNetworkService.ts",
+        "src/engine/generation/PersonIdentityService.ts",
         "src/engine/generation/RecruitmentController.ts",
         "src/engine/generation/WorldFactory.ts",
         "src/engine/governance/services/governanceReview.ts",
@@ -4419,6 +4007,7 @@
         "src/engine/tick/phases/phase_pre_basho_assessment.ts",
         "src/engine/tick/tickDaily.ts",
         "src/engine/types/basho.ts",
+        "src/engine/types/calendar.ts",
         "src/engine/types/common.ts",
         "src/engine/types/save.ts",
         "src/engine/worker/commands/culture.ts",
@@ -4453,7 +4042,7 @@
       "name": "seed",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 198,
+      "referenceCount": 197,
       "writerCandidates": [
         "src/engine/tick/phases/phase01_week_recruitment.ts"
       ],
@@ -4552,12 +4141,12 @@
         "src/engine/generation/TalentPoolOffers.ts",
         "src/engine/generation/WorldFactory.ts",
         "src/engine/generation/avatarGenerator.ts",
-        "src/engine/generation/data/sumo_geography.ts",
         "src/engine/generation/talentPoolScoutingOps.ts",
         "src/engine/governance/ceremonies/dohyoIri.ts",
         "src/engine/governance/ceremonies/yokozunaAttendants.ts",
         "src/engine/governance/myosekiMarket.ts",
-        "src/engine/governance/services/YokozunaService.ts"
+        "src/engine/governance/services/YokozunaService.ts",
+        "src/engine/history/history.ts"
       ],
       "presenterRefs": [
         "src/presenters/engineAccess.ts",
@@ -4717,7 +4306,7 @@
       "name": "staff",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 74,
+      "referenceCount": 76,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",
@@ -4782,6 +4371,8 @@
         "src/engine/types/person.ts",
         "src/engine/types/save.ts",
         "src/engine/types/staff.ts",
+        "src/engine/uranai/datePreparation.ts",
+        "src/engine/uranai/interactionResponses.ts",
         "src/engine/welfare/WelfareCalculations.ts",
         "src/engine/welfare/harmony.ts",
         "src/engine/worker/commands/economy.ts",
@@ -4940,7 +4531,7 @@
       "name": "week",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 278,
+      "referenceCount": 279,
       "writerCandidates": [
         "src/engine/core/ImpactResolver.ts",
         "src/engine/core/StateImpact.ts",
@@ -5129,7 +4720,7 @@
       "name": "year",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 362,
+      "referenceCount": 363,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",

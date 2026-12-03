@@ -258,8 +258,8 @@ function persistBashoState(
   }
 
   // 3. Update Global Kimarite Stats (era + never-reset all-time accumulator)
-  const globalKimariteStats = { ...(workingWorld.globalKimariteStats || {}) };
-  const allTimeKimariteStats = { ...(workingWorld.allTimeKimariteStats || {}) };
+  const globalKimariteStats = { ...(workingWorld.history.globalKimariteStats || {}) };
+  const allTimeKimariteStats = { ...(workingWorld.history.allTimeKimariteStats || {}) };
   activeBasho.matches.forEach((m) => {
     if (m.result?.kimarite && !m.result.isDraw) {
       globalKimariteStats[m.result.kimarite] = (globalKimariteStats[m.result.kimarite] || 0) + 1;
@@ -414,8 +414,11 @@ export function simulateEntireBasho(
       ...workingWorld,
       rikishi: persisted.rikishi,
       heyas: persisted.heyas,
-      globalKimariteStats: persisted.globalKimariteStats,
-      allTimeKimariteStats: persisted.allTimeKimariteStats,
+      history: {
+        ...workingWorld.history,
+        globalKimariteStats: persisted.globalKimariteStats,
+        allTimeKimariteStats: persisted.allTimeKimariteStats,
+      },
     },
   };
 }

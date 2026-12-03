@@ -186,7 +186,7 @@ export function deriveRecentAchievements(world: WorldState): {
 } {
   const list: string[] = [];
   const subjects: Record<string, string> = {};
-  const lastBasho = world.history[world.history.length - 1];
+  const lastBasho = world.history.ledger[world.history.ledger.length - 1];
   if (lastBasho && world.playerHeyaId) {
     const roster = getHeyaRoster(world, world.playerHeyaId);
     const rosterIds = new Set(roster.map((r) => r.id));

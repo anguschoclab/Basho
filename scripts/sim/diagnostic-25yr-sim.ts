@@ -386,7 +386,7 @@ function snapshot(world: WorldState, errors: string[]): YearSnapshot {
   const jsaBoardElectedYear = world.economy.jsaBoard?.electedYear ?? 0;
 
   // ── Kimarite & roster trajectory ────────────────────────────────────────
-  const kimariteStats = { ...(world.allTimeKimariteStats ?? {}) };
+  const kimariteStats = { ...(world.history.allTimeKimariteStats ?? {}) };
   // Recount actives per heya — heya.rikishiIds can drift from reality (the
   // main loop's integrity pass exists because they do).
   const rosterByHeya: Record<string, number> = {};
@@ -408,7 +408,7 @@ function snapshot(world: WorldState, errors: string[]): YearSnapshot {
     makuuchiCount: makuuchi.length,
     insolventHeyas: insolvent,
     negativeHeyas: insolvent.length,
-    hofInductees: world.hallOfFame?.inductees?.length ?? 0,
+    hofInductees: world.history.hallOfFame?.inductees?.length ?? 0,
     globalCupComplete: globalCups.length > 0,
     globalCupChampion: latestCup?.championName ?? null,
     avgFunds: heyas.length ? Math.round(totalFunds / heyas.length) : 0,
@@ -1579,7 +1579,7 @@ if (metrics) {
   );
   console.log(
     `  Tsukebito:sekitori ${tsukebitoTotal}/${sekitoriHeadcount} | plan types: ${[...trainingProfiles].map(([k, v]) => `${k}=${v}`).join(", ")} | ` +
-      `objectives active: ${currentWorld.objectivesState?.active?.length ?? 0} | bonds: narrative-only`
+      `objectives active: ${currentWorld.history.objectivesState?.active?.length ?? 0} | bonds: narrative-only`
   );
   console.log(
     `  Stale intai flags (announced, still fighting): ${staleIntaiFlags} | id collisions: ${idCollisionCount} | ` +

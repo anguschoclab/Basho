@@ -151,7 +151,7 @@ export interface StableLeagueResult {
  * carries no occurrence key.
  */
 export function projectStableLeague(world: WorldState): StableLeagueResult | null {
-  const history = world.history ?? [];
+  const history = world.history.ledger ?? [];
   const last = history[history.length - 1];
   if (!last) return null;
 

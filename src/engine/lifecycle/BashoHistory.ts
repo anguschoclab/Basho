@@ -200,7 +200,7 @@ function archiveBasho(world: WorldState, basho: BashoState, builder: ImpactBuild
     // Archive Awards
     safeCall(() => {
       // Collect specific prizes from the current result
-      const yearAwards = (world.history || []).filter((h) => h.year === world.year);
+      const yearAwards = (world.history.ledger || []).filter((h) => h.year === world.year);
       const archiveService =
         typeof window !== "undefined" && window.__ELECTRON__ === true
           ? electronArchiveService
@@ -330,7 +330,7 @@ export function checkYokozunaPromotions(
   builder: ReturnType<typeof createImpactBuilder>,
   currentBasho?: { yusho: Id; junYushoIds: Id[] }
 ) {
-  if (!world.historyIndex) return;
+  if (!world.history.historyIndex) return;
 
   const ozekiIds: string[] = [];
   for (const id of world.activeRikishiIds) {
@@ -345,7 +345,7 @@ export function checkYokozunaPromotions(
     // historyIndex lags — the just-concluded basho is queued as a world-array
     // append, not indexed yet. Append a synthesized entry so `last` is THIS
     // basho, not the previous one (V16-B32).
-    const history = [...(world.historyIndex.rikishi[rid] || [])];
+    const history = [...(world.history.historyIndex.rikishi[rid] || [])];
     if (currentBasho) {
       history.push({
         yusho: currentBasho.yusho === rid,

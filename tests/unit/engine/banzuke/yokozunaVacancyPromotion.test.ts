@@ -18,7 +18,7 @@ function makeBashoWorld(overrides: Partial<WorldState> = {}): WorldState {
     standings: new Map(),
     divisionStandings: {},
   } as any;
-  world.history = [
+  world.history.ledger = [
     {
       year: 2025,
       bashoName: "hatsu",
@@ -55,7 +55,7 @@ describe("yokozuna vacancy streak prestige promotion", () => {
     ]);
 
     // Make yusho winner = oz-1 so isYusho is true (12 wins is yusho in a weak field)
-    world.history[0].yusho = "oz-1";
+    world.history.ledger[0].yusho = "oz-1";
 
     const impact = publishBanzukeUpdate(world);
     const newWorld = resolveImpacts(world, [impact]);
@@ -90,7 +90,7 @@ describe("yokozuna vacancy streak prestige promotion", () => {
       ["oz-2", { wins: YOKOZUNA_VACANCY_PRESTIGE_WINS, losses: 3, absences: 0 }],
     ]);
 
-    world.history[0].yusho = "oz-2";
+    world.history.ledger[0].yusho = "oz-2";
 
     const impact = publishBanzukeUpdate(world);
     const newWorld = resolveImpacts(world, [impact]);
@@ -118,7 +118,7 @@ describe("yokozuna promotion at measured win scale (11-win elite basho)", () => 
     world.currentBasho!.standings = new Map([
       ["oz-11", { wins: 11, losses: 4, absences: 0 }],
     ]);
-    world.history[0].yusho = "oz-11";
+    world.history.ledger[0].yusho = "oz-11";
 
     const next = resolveImpacts(world, [publishBanzukeUpdate(world)]);
     expect(next.rikishi.get("oz-11")!.rank).toBe("yokozuna");
@@ -140,7 +140,7 @@ describe("yokozuna promotion at measured win scale (11-win elite basho)", () => 
     world.currentBasho!.standings = new Map([
       ["oz-p11", { wins: 11, losses: 4, absences: 0 }],
     ]);
-    world.history[0].yusho = "oz-p11";
+    world.history.ledger[0].yusho = "oz-p11";
 
     const next = resolveImpacts(world, [publishBanzukeUpdate(world)]);
     expect(next.rikishi.get("oz-p11")!.rank).toBe("ozeki");
@@ -162,7 +162,7 @@ describe("yokozuna promotion at measured win scale (11-win elite basho)", () => 
     world.currentBasho!.standings = new Map([
       ["oz-10", { wins: 10, losses: 5, absences: 0 }],
     ]);
-    world.history[0].yusho = "oz-10";
+    world.history.ledger[0].yusho = "oz-10";
 
     const next = resolveImpacts(world, [publishBanzukeUpdate(world)]);
     expect(next.rikishi.get("oz-10")!.rank).toBe("ozeki");
@@ -189,8 +189,8 @@ describe("yokozuna deep-drought jun-yusho relief (D1)", () => {
     world.currentBasho!.standings = new Map([
       ["oz-deep", { wins: YOKOZUNA_VACANCY_JUN_WINS, losses: 2, absences: 0 }],
     ]);
-    world.history[0].yusho = "someone-else";
-    world.history[0].junYusho = ["oz-deep"];
+    world.history.ledger[0].yusho = "someone-else";
+    world.history.ledger[0].junYusho = ["oz-deep"];
 
     const next = resolveImpacts(world, [publishBanzukeUpdate(world)]);
     expect(next.rikishi.get("oz-deep")!.rank).toBe("yokozuna");
@@ -215,8 +215,8 @@ describe("yokozuna deep-drought jun-yusho relief (D1)", () => {
     world.currentBasho!.standings = new Map([
       ["oz-shallow", { wins: YOKOZUNA_VACANCY_JUN_WINS, losses: 2, absences: 0 }],
     ]);
-    world.history[0].yusho = "someone-else";
-    world.history[0].junYusho = ["oz-shallow"];
+    world.history.ledger[0].yusho = "someone-else";
+    world.history.ledger[0].junYusho = ["oz-shallow"];
 
     const next = resolveImpacts(world, [publishBanzukeUpdate(world)]);
     expect(next.rikishi.get("oz-shallow")!.rank).toBe("ozeki");
@@ -241,8 +241,8 @@ describe("yokozuna deep-drought jun-yusho relief (D1)", () => {
     world.currentBasho!.standings = new Map([
       ["oz-weak", { wins: YOKOZUNA_VACANCY_JUN_WINS, losses: 2, absences: 0 }],
     ]);
-    world.history[0].yusho = "someone-else";
-    world.history[0].junYusho = ["oz-weak"];
+    world.history.ledger[0].yusho = "someone-else";
+    world.history.ledger[0].junYusho = ["oz-weak"];
 
     const next = resolveImpacts(world, [publishBanzukeUpdate(world)]);
     expect(next.rikishi.get("oz-weak")!.rank).toBe("ozeki");

@@ -27,7 +27,7 @@ describe("RegistryService", () => {
             } as any,
           ],
         ]),
-        history: [
+        history: { ledger: [
           {
             id: "basho-1",
             year: 2025,
@@ -42,7 +42,7 @@ describe("RegistryService", () => {
               specialPrizes: jsaSanshoPrize(2026),
             },
           },
-        ],
+        ] } as unknown as WorldState["history"],
       };
 
       const impact = runCareerJournalUpdates(world as WorldState);
@@ -75,7 +75,7 @@ describe("RegistryService", () => {
             } as any,
           ],
         ]),
-        history: [
+        history: { ledger: [
           {
             id: "basho-1",
             year: 2025,
@@ -90,7 +90,7 @@ describe("RegistryService", () => {
               specialPrizes: jsaSanshoPrize(2026),
             },
           },
-        ],
+        ] } as unknown as WorldState["history"],
       };
 
       const impact = runCareerJournalUpdates(world as WorldState);
@@ -123,7 +123,7 @@ describe("RegistryService", () => {
             } as any,
           ],
         ]),
-        history: [
+        history: { ledger: [
           {
             id: "basho-1",
             year: 2025,
@@ -138,7 +138,7 @@ describe("RegistryService", () => {
               specialPrizes: jsaSanshoPrize(2026),
             },
           },
-        ],
+        ] } as unknown as WorldState["history"],
       };
 
       const impact = runCareerJournalUpdates(world as WorldState);
@@ -169,7 +169,7 @@ describe("RegistryService", () => {
             } as any,
           ],
         ]),
-        history: [
+        history: { ledger: [
           {
             id: "basho-1",
             year: 2025,
@@ -184,7 +184,7 @@ describe("RegistryService", () => {
               specialPrizes: jsaSanshoPrize(2026),
             },
           },
-        ],
+        ] } as unknown as WorldState["history"],
       };
 
       const impact = runCareerJournalUpdates(world as WorldState);
@@ -215,7 +215,7 @@ describe("RegistryService", () => {
             } as any,
           ],
         ]),
-        history: [
+        history: { ledger: [
           {
             id: "basho-1",
             year: 2025,
@@ -230,7 +230,7 @@ describe("RegistryService", () => {
               specialPrizes: jsaSanshoPrize(2026),
             },
           },
-        ],
+        ] } as unknown as WorldState["history"],
       };
 
       const impact = runCareerJournalUpdates(world as WorldState);
@@ -262,7 +262,7 @@ describe("RegistryService", () => {
             } as any,
           ],
         ]),
-        history: [
+        history: { ledger: [
           {
             id: "basho-1",
             year: 2025,
@@ -277,7 +277,7 @@ describe("RegistryService", () => {
               specialPrizes: jsaSanshoPrize(2026),
             },
           },
-        ],
+        ] } as unknown as WorldState["history"],
       };
 
       const impact = runCareerJournalUpdates(world as WorldState);

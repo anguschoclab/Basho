@@ -197,7 +197,7 @@ function beatOldestKachiRecord(p: PbpPipeline): void {
   if (winnerRikishi.division !== "makuuchi") return;
   const winnerAge = result.winner === "east" ? eastAge : westAge;
   if (winnerAge < OLDEST_KACHI_KOSHI_MIN_AGE) return;
-  const prevBest = world.records?.allTime?.oldestMakuuchiKachiKoshi?.[0];
+  const prevBest = world.history.records?.allTime?.oldestMakuuchiKachiKoshi?.[0];
   if (prevBest && winnerAge <= prevBest.value) return;
 
   if (prevBest && prevBest.rikishiId !== winnerRikishi.id) {

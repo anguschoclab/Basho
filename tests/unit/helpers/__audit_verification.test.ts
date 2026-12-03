@@ -377,7 +377,7 @@ describe("audit verification: boutNarrative streaks B.9-B.12", () => {
           ]),
         isActive: true,
       },
-      history: [],
+      history: { ledger: [] } as unknown as import("@/engine/types/world").WorldState["history"],
     };
 
     const result: BoutResult = {

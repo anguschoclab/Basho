@@ -69,9 +69,8 @@ describe("v7 pin — #975 TrendsWidget dynamic era tone", () => {
   it("renders the real era tone label", async () => {
     const { TrendsWidget } = await import("@/components/dashboard/TrendsWidget");
     mockUseGame({
-      history: [{ bashoName: "hatsu", year: 2026 }],
+      history: { ledger: [{ bashoName: "hatsu", year: 2026 }], globalKimariteStats: {} },
       meta: { tone: "explosive", drift: {} },
-      globalKimariteStats: {},
     } as Partial<WorldState>);
     withProviders(<TrendsWidget />);
     expect(screen.getByText(/Meta Bias:/).textContent).toContain("Explosive");

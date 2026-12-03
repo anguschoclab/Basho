@@ -163,7 +163,7 @@ export function phase06_yearly_boundary(world: WorldState): StateImpact {
 
 /** Hall of Fame inductions — clones the HoF for the mutative induction pass. */
 function processHallOfFameInductions(builder: ImpactBuilder, world: WorldState) {
-  const currentHoF = world.hallOfFame || createEmptyHallOfFame();
+  const currentHoF = world.history.hallOfFame || createEmptyHallOfFame();
   const clonedHoF = {
     ...currentHoF,
     inductees: [...currentHoF.inductees],
@@ -175,7 +175,7 @@ function processHallOfFameInductions(builder: ImpactBuilder, world: WorldState) 
   const mockWorld = { ...world, hallOfFame: clonedHoF };
   const inductees = processYearEndInduction(mockWorld);
 
-  builder.updateWorldField("hallOfFame", mockWorld.hallOfFame);
+  builder.updateHistory({ hallOfFame: mockWorld.hallOfFame });
 
   for (const inductee of inductees) {
     builder.logEvent(
@@ -260,11 +260,11 @@ function driftTrainingPhilosophies(builder: ImpactBuilder, world: WorldState): v
 /** Bound history arrays to prevent unbounded growth (B2.5). */
 function boundArrays(builder: ImpactBuilder, world: WorldState): void {
   const bounded = boundHistoryArrays(world);
-  if (bounded.history !== world.history) {
-    builder.updateWorldField("history", bounded.history);
+  if (bounded.history.ledger !== world.history.ledger) {
+    builder.updateHistory({ ledger: bounded.history.ledger });
   }
-  if (bounded.awardLog && bounded.awardLog !== world.awardLog) {
-    builder.updateWorldField("awardLog", bounded.awardLog);
+  if (bounded.history.awardLog && bounded.history.awardLog !== world.history.awardLog) {
+    builder.updateHistory({ awardLog: bounded.history.awardLog });
   }
   if (bounded.economy.governanceLog && bounded.economy.governanceLog !== world.economy.governanceLog) {
     builder.updateEconomy({ governanceLog: bounded.economy.governanceLog });
@@ -272,7 +272,7 @@ function boundArrays(builder: ImpactBuilder, world: WorldState): void {
   if (bounded.economy.encouragementLog && bounded.economy.encouragementLog !== world.economy.encouragementLog) {
     builder.updateEconomy({ encouragementLog: bounded.economy.encouragementLog });
   }
-  if (bounded.almanacSnapshots && bounded.almanacSnapshots !== world.almanacSnapshots) {
-    builder.updateWorldField("almanacSnapshots", bounded.almanacSnapshots);
+  if (bounded.history.almanacSnapshots && bounded.history.almanacSnapshots !== world.history.almanacSnapshots) {
+    builder.updateHistory({ almanacSnapshots: bounded.history.almanacSnapshots });
   }
 }

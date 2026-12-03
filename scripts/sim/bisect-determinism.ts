@@ -91,10 +91,12 @@ function publishBanzukeForSim(
           standings: standingsForPublish,
           isActive: false,
         },
-    history: [
-      ...(currentWorld.history || []),
+    history: {
+      ...currentWorld.history,
+      ledger: [
+        ...(currentWorld.history.ledger || []),
       {
-        id: nextBashoRecordId(currentWorld.history ?? [], bashoName, currentWorld.year),
+        id: nextBashoRecordId(currentWorld.history.ledger ?? [], bashoName, currentWorld.year),
         bashoName,
         year: currentWorld.year,
         bashoNumber: getBashoNumber(bashoName),
@@ -107,8 +109,9 @@ function publishBanzukeForSim(
           yushoAmount: jsaYushoPrize("makuuchi", currentWorld.year),
           specialPrizes: jsaSanshoPrize(currentWorld.year),
         },
-      },
-    ],
+        },
+      ],
+    },
   };
   const banzukeImpact = publishBanzukeUpdate(worldWithStandings);
   return resolveImpacts(worldWithStandings, [banzukeImpact]);

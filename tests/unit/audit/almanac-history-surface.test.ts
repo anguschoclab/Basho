@@ -31,9 +31,9 @@ describe("AlmanacPage — UI surface", () => {
     expect(tabs).toContain("getHistory");
   });
 
-  it("reads world.records for all-time and active records", () => {
+  it("reads world.history.records for all-time and active records", () => {
     const tabs = readSrcFile("components/almanac/AlmanacTabs.tsx");
-    expect(tabs).toContain("world.records");
+    expect(tabs).toContain("world.history.records");
   });
 
   it("uses getHistory(world).length for snapshot count, not bounded almanacSnapshots", () => {

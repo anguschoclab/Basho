@@ -152,7 +152,7 @@ describe("kinboshi pipeline — resolveBout → applyBoutResult → resolveImpac
     const { world: next, result } = simulateBoutForToday(world, 0);
     expect(result!.winnerRikishiId).toBe("r-east");
 
-    const entry = (next.awardLog ?? []).find((a) => a.type === "kinboshi");
+    const entry = (next.history.awardLog ?? []).find((a) => a.type === "kinboshi");
     expect(entry).toBeDefined();
     expect(entry!.winnerId).toBe("r-east");
     expect(entry!.opponentId).toBe("r-west");

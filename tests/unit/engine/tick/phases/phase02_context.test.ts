@@ -64,7 +64,7 @@ describe("Phase 2: Context", () => {
   });
 
   it("sets moraleBoost flag if a player rikishi won the last basho (does not bundle into facilityGrowthMult)", () => {
-    world.history = [{ yusho: "r1" }] as unknown as WorldState["history"];
+    world.history.ledger = [{ yusho: "r1" }] as never;
 
     world = applyImpact(world, phase02_context(world));
 

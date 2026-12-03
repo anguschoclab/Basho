@@ -175,7 +175,7 @@ describe("enrichAlmanacRecord", () => {
       westRikishiId: "r2",
     };
     const bashoResult = makeBashoResult({ keyBouts: [keyBout] });
-    world.history = [bashoResult];
+    world.history.ledger = [bashoResult];
     const enriched = enrichAlmanacRecord(record, world, rikishi);
     expect(enriched.notableBouts?.length).toBeGreaterThan(0);
   });
@@ -195,7 +195,7 @@ describe("enrichAlmanacRecord", () => {
       eastRikishiId: "r1",
       westRikishiId: "r2",
     };
-    world.history = [makeBashoResult({ keyBouts: [keyBout] })];
+    world.history.ledger = [makeBashoResult({ keyBouts: [keyBout] })];
     const enriched = enrichAlmanacRecord(record, world, rikishi);
     expect(enriched.notableBouts?.[0]?.boutId).toBe("kb-2");
     expect(enriched.notableBouts?.[0]?.isKinboshi).toBe(true);
@@ -215,7 +215,7 @@ describe("enrichAlmanacRecord", () => {
       eastRikishiId: "r1",
       westRikishiId: "r2",
     };
-    world.history = [makeBashoResult({ keyBouts: [keyBout] })];
+    world.history.ledger = [makeBashoResult({ keyBouts: [keyBout] })];
     record.notableBouts = [
       {
         boutId: "kb-3",
@@ -267,7 +267,7 @@ describe("enrichAlmanacRecord", () => {
       eastRikishiId: "r1",
       westRikishiId: "r2",
     };
-    world.history = [makeBashoResult({ keyBouts: [keyBout] })];
+    world.history.ledger = [makeBashoResult({ keyBouts: [keyBout] })];
     const enriched = enrichAlmanacRecord(record, world, rikishi);
     expect(enriched.narrativeHighlights?.some((h: { type: string }) => h.type === "kinboshi")).toBe(
       true
@@ -310,7 +310,7 @@ describe("enrichAlmanacRecord", () => {
       loserRikishiId: "r2",
       pbpLines: [makePbpLine("Milestone", { tags: ["milestone"] })],
     });
-    world.history = [
+    world.history.ledger = [
       makeBashoResult({
         year: 2024,
         keyBouts: [
@@ -358,7 +358,7 @@ describe("enrichAlmanacRecord", () => {
         westRikishiId: "r2",
       });
     }
-    world.history = [makeBashoResult({ keyBouts })];
+    world.history.ledger = [makeBashoResult({ keyBouts })];
     const enriched = enrichAlmanacRecord(record, world, rikishi);
     expect((enriched.notableBouts ?? []).length).toBeLessThanOrEqual(50);
   });
@@ -392,7 +392,7 @@ describe("enrichAlmanacRecord", () => {
       loserRikishiId: "r4",
       pbpLines: [makePbpLine("Milestone", { tags: ["milestone"] })],
     });
-    world.history = [
+    world.history.ledger = [
       makeBashoResult({
         keyBouts: [
           { label: "yusho_decider", bout, day: 15, eastRikishiId: "r3", westRikishiId: "r4" },

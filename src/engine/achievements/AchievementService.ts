@@ -79,8 +79,8 @@ export function checkYearlyAchievements(world: WorldState): StateImpact {
   const heyaId = world.playerHeyaId;
   if (!heyaId) return builder.build();
 
-  const awarded = new Set((world.achievements ?? []).map((a) => a.id));
-  const next: PlayerAchievement[] = [...(world.achievements ?? [])];
+  const awarded = new Set((world.history.achievements ?? []).map((a) => a.id));
+  const next: PlayerAchievement[] = [...(world.history.achievements ?? [])];
   let changed = false;
 
   for (const rule of RULES) {
@@ -100,6 +100,6 @@ export function checkYearlyAchievements(world: WorldState): StateImpact {
     changed = true;
   }
 
-  if (changed) builder.updateWorldField("achievements", next);
+  if (changed) builder.updateHistory({ achievements: next });
   return builder.build();
 }

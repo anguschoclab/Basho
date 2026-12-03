@@ -459,7 +459,7 @@ export function runGovernanceReview(world: WorldState): StateImpact {
  * Returns StateImpact with world field update instead of mutating state.
  */
 export function runAIMetaDrift(world: WorldState): StateImpact {
-  const lastBasho = world.history[world.history.length - 1];
+  const lastBasho = world.history.ledger[world.history.ledger.length - 1];
   if (!lastBasho) {
     return createImpactBuilder("aiMetaDrift").build();
   }

@@ -75,7 +75,7 @@ export function computeStatureBand(world: WorldState, heya: Heya): Heya["stature
  * Returns StateImpact describing prestige changes instead of mutating state.
  */
 export function runPrestigeDecay(world: WorldState): StateImpact {
-  const lastBasho = world.history[world.history.length - 1];
+  const lastBasho = world.history.ledger[world.history.ledger.length - 1];
   if (!lastBasho) {
     return createImpactBuilder("prestigeDecay").build();
   }

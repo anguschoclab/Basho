@@ -74,7 +74,7 @@ export function projectDashboardUIDigest(world: WorldState): DashboardUIDigest |
  */
 export function projectBanzukeUIDigest(world: WorldState): BanzukeUIDigest {
   const divisions = ["makuuchi", "juryo", "makushita", "sandanme", "jonidan", "jonokuchi"] as const;
-  const history = world.history || [];
+  const history = world.history.ledger || [];
 
   const prevScoreMap = buildPrevRankScores(history);
 

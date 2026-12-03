@@ -47,7 +47,7 @@ describe("Yokozuna promotion path", () => {
     });
 
     const newWorld = resolveImpacts(world, [concludeBashoCompetition(world)]);
-    const record = newWorld.history[newWorld.history.length - 1];
+    const record = newWorld.history.ledger[newWorld.history.ledger.length - 1];
     expect(record).toBeDefined();
     expect(record.yusho).toBe("m1");
   });
@@ -58,7 +58,7 @@ describe("Yokozuna promotion path", () => {
       standings: new Map([["r1", { wins: 14, losses: 1, absences: 0 }]]),
     });
     world.currentBasho = basho;
-    world.history.push({
+    world.history.ledger.push({
       year: 2025,
       bashoNumber: 1,
       bashoName: "hatsu",

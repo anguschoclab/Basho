@@ -25,12 +25,12 @@ describe("almanacSnapshots bounding", () => {
     const world = makeMockWorld({ almanacSnapshots: snapshots });
     const result = boundHistoryArrays(world);
 
-    expect(result.almanacSnapshots).toHaveLength(6);
+    expect(result.history.almanacSnapshots).toHaveLength(6);
     // Most recent 6 should be retained (last 6 of the array)
-    expect(result.almanacSnapshots![0].bashoNumber).toBe(1);
-    expect(result.almanacSnapshots![0].year).toBe(2001);
-    expect(result.almanacSnapshots![5].bashoNumber).toBe(6);
-    expect(result.almanacSnapshots![5].year).toBe(2001);
+    expect(result.history.almanacSnapshots![0].bashoNumber).toBe(1);
+    expect(result.history.almanacSnapshots![0].year).toBe(2001);
+    expect(result.history.almanacSnapshots![5].bashoNumber).toBe(6);
+    expect(result.history.almanacSnapshots![5].year).toBe(2001);
   });
 
   it("does not truncate under 6", () => {
@@ -39,7 +39,7 @@ describe("almanacSnapshots bounding", () => {
     const world = makeMockWorld({ almanacSnapshots: snapshots });
     const result = boundHistoryArrays(world);
 
-    expect(result.almanacSnapshots).toHaveLength(3);
+    expect(result.history.almanacSnapshots).toHaveLength(3);
   });
 
   it("preserves most recent entries when truncating", () => {
@@ -51,10 +51,10 @@ describe("almanacSnapshots bounding", () => {
     const world = makeMockWorld({ almanacSnapshots: snapshots });
     const result = boundHistoryArrays(world);
 
-    expect(result.almanacSnapshots).toHaveLength(6);
+    expect(result.history.almanacSnapshots).toHaveLength(6);
     // First 4 (years 2000-2003) should be dropped, last 6 (years 2004-2009) retained
-    expect(result.almanacSnapshots![0].year).toBe(2004);
-    expect(result.almanacSnapshots![5].year).toBe(2009);
+    expect(result.history.almanacSnapshots![0].year).toBe(2004);
+    expect(result.history.almanacSnapshots![5].year).toBe(2009);
   });
 
   it("returns world unchanged when under cap and history/awardLog under cap", () => {
@@ -77,7 +77,7 @@ describe("almanacSnapshots bounding", () => {
 
   it("handles undefined almanacSnapshots", () => {
     const world = makeMockWorld();
-    world.almanacSnapshots = undefined;
+    world.history.almanacSnapshots = undefined;
     const result = boundHistoryArrays(world);
     // Should not crash
     expect(result).toBe(world);

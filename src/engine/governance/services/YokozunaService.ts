@@ -86,7 +86,7 @@ function evaluateCandidate(world: WorldState, rikishi: Rikishi): YDCCandidate | 
   }
   if (rikishi.rank !== "ozeki") return null;
 
-  const history = world.history.slice(-2); // Last 2 basho
+  const history = world.history.ledger.slice(-2); // Last 2 basho
   if (history.length < 2) return null;
 
   // Real championship detection: a yusho is a tournament WIN, not a big

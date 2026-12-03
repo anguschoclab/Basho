@@ -115,7 +115,7 @@ export const LegacyService = {
     if (roll > 0.02) return null; // 2% chance
 
     // Must have records to draw from
-    const records = world.records?.allTime;
+    const records = world.history.records?.allTime;
     if (!records || records.yusho.length === 0) return null;
 
     // Pick a legend from the Yusho or Career Wins records

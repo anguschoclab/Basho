@@ -180,11 +180,15 @@ export const selectMakuuchiStandings = createSelector(
 // These surface previously write-only fields to the UI layer.
 
 export const selectAwardLog = createSelector((world: WorldState) => {
-  return world.awardLog ?? [];
+  return world.history.awardLog ?? [];
+});
+
+export const selectWorldRecords = createSelector((world: WorldState) => {
+  return world.history.records;
 });
 
 export const selectKimariteStats = createSelector((world: WorldState) => {
-  const stats = world.globalKimariteStats ?? {};
+  const stats = world.history.globalKimariteStats ?? {};
   const result: { kimarite: string; count: number }[] = [];
   for (const kimarite of Object.keys(stats)) {
     result.push({ kimarite, count: stats[kimarite] });
@@ -234,13 +238,13 @@ function buildKimariteRows(stats: Record<string, number>): KimaritePercentageRow
 
 /** Techniques view for the current era (globalKimariteStats resets yearly). */
 export const selectKimaritePercentages = createSelector(
-  (world: WorldState): KimaritePercentageRow[] => buildKimariteRows(world.globalKimariteStats ?? {})
+  (world: WorldState): KimaritePercentageRow[] => buildKimariteRows(world.history.globalKimariteStats ?? {})
 );
 
 /** Techniques view for all-time counts (allTimeKimariteStats never resets). */
 export const selectAllTimeKimaritePercentages = createSelector(
   (world: WorldState): KimaritePercentageRow[] =>
-    buildKimariteRows(world.allTimeKimariteStats ?? {})
+    buildKimariteRows(world.history.allTimeKimariteStats ?? {})
 );
 
 /**
@@ -252,7 +256,7 @@ export function selectKimariteObservedShare(
   world: WorldState,
   kimariteId: string
 ): number | undefined {
-  const stats = world.globalKimariteStats ?? {};
+  const stats = world.history.globalKimariteStats ?? {};
   const total = Object.values(stats).reduce((a, b) => a + b, 0);
   const count = stats[kimariteId];
   if (total <= 0 || !count) return undefined;
@@ -264,7 +268,7 @@ export const selectPlayerKnowledge = createSelector((world: WorldState) => {
 });
 
 export const selectAlmanacSnapshots = createSelector((world: WorldState) => {
-  return world.almanacSnapshots ?? [];
+  return world.history.almanacSnapshots ?? [];
 });
 
 export const selectClosedHeyas = createSelector((world: WorldState) => {

@@ -20,7 +20,7 @@ function makeOyakata(overrides: Partial<Oyakata> = {}): Oyakata {
   } as Oyakata;
 }
 
-function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
+function makeWorld(overrides: Omit<Partial<WorldState>, "history"> & { history?: BashoResult[] | WorldState["history"] } = {}): WorldState {
   const rikishi = new Map([
     [
       "r1",
@@ -52,6 +52,10 @@ function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
     ],
   ]);
   const oyakata = new Map([["oyakata-1", makeOyakata({ heyaId: "heya-1" })]]);
+  const { history: historyOverride, ...restOverrides } = overrides;
+  const nestedHistory = Array.isArray(historyOverride)
+    ? ({ ledger: historyOverride } as unknown as WorldState["history"])
+    : historyOverride;
   return {
     playerHeyaId: "heya-1",
     heyas,
@@ -62,7 +66,7 @@ function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
     week: 10,
     seed: "test-seed-agent",
     events: { version: "1.0.0", log: [], dedupe: {} },
-    history: [],
+    history: { ledger: [] } as unknown as WorldState["history"],
     transientContext: {
       deltas: {
         revenue: 1000,
@@ -71,7 +75,8 @@ function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
         statChanges: {},
       },
     },
-    ...overrides,
+    ...restOverrides,
+    ...(nestedHistory ? { history: nestedHistory } : {}),
     runtime: {},
   } as unknown as WorldState;
 }
@@ -133,7 +138,7 @@ describe("phase06_narrative — narrative agent surfacing", () => {
 
   it("retirement event in log → RETIREMENT_ANNOUNCED narrative event", () => {
     const world = makeWorld({
-      history: [],
+      history: { ledger: [] } as unknown as WorldState["history"],
       cyclePhase: "interim",
       events: {
         version: "1.0.0",
@@ -158,7 +163,7 @@ describe("phase06_narrative — narrative agent surfacing", () => {
 
   it("no achievements → no narrative event", () => {
     const world = makeWorld({
-      history: [],
+      history: { ledger: [] } as unknown as WorldState["history"],
       cyclePhase: "interim",
     });
     const impact = phase06_narrative(world);
@@ -197,7 +202,7 @@ describe("phase06_narrative — narrative agent surfacing", () => {
     const world = makeWorld({
       oyakata: new Map([["oyakata-1", oyakata]]),
       cyclePhase: "active_basho",
-      history: [],
+      history: { ledger: [] } as unknown as WorldState["history"],
     });
     const impact = phase06_narrative(world);
     const narrativeEvents = impact.events?.filter((e) => e.category === "narrative") ?? [];
@@ -239,7 +244,7 @@ describe("phase06_narrative — narrative agent surfacing", () => {
     const world = makeWorld({
       oyakata: new Map([["oyakata-1", oyakata]]),
       cyclePhase: "active_basho",
-      history: [],
+      history: { ledger: [] } as unknown as WorldState["history"],
     });
     const impact = phase06_narrative(world);
     const spotlightEvent = impact.events?.find(

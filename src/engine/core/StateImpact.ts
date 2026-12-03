@@ -94,19 +94,12 @@ export type WritableWorldFields = Pick<
   | "customKeshoConfigs"
   | "ozekiKadoban"
   | "calendar"
-  | "history"
-  | "awardLog"
-  | "almanacSnapshots"
   | "ftue"
   | "rivalriesState"
   | "activeRikishiIds"
-  | "objectivesState"
-  | "achievements"
   | "pendingExhibitions"
   | "bloodlineRegistry"
   | "sparringPairs"
-  | "records"
-  | "hallOfFame"
   | "staff"
   | "rikishi"
   | "oyakata"
@@ -115,8 +108,6 @@ export type WritableWorldFields = Pick<
   | "settings"
   | "globalCup"
   | "chronicle"
-  | "globalKimariteStats"
-  | "allTimeKimariteStats"
   | "meta"
   | "pendingCrisis"
   | "pendingDecisions"
@@ -137,7 +128,6 @@ export type WritableWorldFields = Pick<
   | "boutTactics"
   | "bashoNpcPosture"
   | "currentBanzuke"
-  | "historyIndex"
   | "heyaBrandIdentities"
   | "gameOver"
   | "personIdentities"
@@ -255,6 +245,13 @@ export interface StateImpact {
    */
   economyUpdates?: Partial<import("@/engine/types/world").EconomyState>;
 
+  /**
+   * Granular updates to world.history subfields — same composability
+   * contract as the other segment channels. `history` is deliberately
+   * excluded from WritableWorldFields; never write it whole-object.
+   */
+  historyUpdates?: Partial<import("@/engine/types/world").HistoryState>;
+
   /** Canonical person identity upserts, merged by person id. */
   personIdentityUpserts?: Map<string, PersonIdentity>;
   /** Per-heya cultural state patches, merged by heya id. */
@@ -335,6 +332,7 @@ export function isStateImpact(value: unknown): value is StateImpact {
     impact.runtimeUpdates ||
     impact.recruitmentUpdates ||
     impact.economyUpdates ||
+    impact.historyUpdates ||
     impact.arrayAppends ||
     impact.events
   );
@@ -346,7 +344,7 @@ export function isStateImpact(value: unknown): value is StateImpact {
  * Segmentation surfaced a defect class: hand-rolled emptiness checks across
  * the codebase tested only a subset of channels (typically `worldFields`) and
  * went silently blind when an impact carried effects exclusively through
- * newer channels (recruitmentUpdates / runtimeUpdates / culturePatches /
+ * newer channels (recruitmentUpdates / economyUpdates / historyUpdates / runtimeUpdates / culturePatches /
  * personIdentityUpserts). Every consumer deciding "did this impact do
  * anything?" — phase passthrough tests, NPC strategy execution gates,
  * overlay absorption — must use this helper rather than rolling its own
@@ -360,6 +358,7 @@ export function impactHasEffects(impact: StateImpact): boolean {
   if (nonEmptyKeys(impact.worldFields)) return true;
   if (nonEmptyKeys(impact.recruitmentUpdates)) return true;
   if (nonEmptyKeys(impact.economyUpdates)) return true;
+  if (nonEmptyKeys(impact.historyUpdates)) return true;
   if (nonEmptyKeys(impact.runtimeUpdates)) return true;
   if ((impact.events?.length ?? 0) > 0) return true;
   if ((impact.personIdentityUpserts?.size ?? 0) > 0) return true;

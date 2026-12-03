@@ -23,7 +23,7 @@ import {
  * Generates a career snapshot for a Rikishi based on their current state and the last basho's results.
  */
 export function generateCareerSnapshot(world: WorldState, rikishi: Rikishi): CareerSnapshot {
-  const lastBasho = world.history.length > 0 ? world.history[world.history.length - 1] : undefined;
+  const lastBasho = world.history.ledger.length > 0 ? world.history.ledger[world.history.ledger.length - 1] : undefined;
 
   const rng = rngForWorld(
     world,
@@ -95,7 +95,7 @@ export function runHistoryUpdates(world: WorldState): StateImpact {
     const year = world.year;
     const month = world.calendar?.month ?? 1;
     const lastBasho =
-      world.history.length > 0 ? world.history[world.history.length - 1] : undefined;
+      world.history.ledger.length > 0 ? world.history.ledger[world.history.ledger.length - 1] : undefined;
     const rng = rngForWorld(world, "history", `milestone_${rikishi.id}`);
 
     const updatedMilestones = [...milestones];

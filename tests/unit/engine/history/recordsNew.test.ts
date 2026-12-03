@@ -61,10 +61,10 @@ describe("onBashoEnded — new leaderboards", () => {
 
     const next = resolveImpacts(world, [onBashoEnded(world)]);
 
-    const board = next.records.allTime.careerBouts;
+    const board = next.history.records.allTime.careerBouts;
     expect(board[0]?.rikishiId).toBe("r_iron");
     expect(board[0]?.value).toBe(300 + 200 + 14);
-    expect(next.records.active.careerBouts[0]?.rikishiId).toBe("r_iron");
+    expect(next.history.records.active.careerBouts[0]?.rikishiId).toBe("r_iron");
   });
 
   it("populates consecutiveAppearances from consecutiveBashoFought", () => {
@@ -78,7 +78,7 @@ describe("onBashoEnded — new leaderboards", () => {
     });
 
     const next = resolveImpacts(world, [onBashoEnded(world)]);
-    expect(next.records.allTime.consecutiveAppearances[0]?.value).toBe(55);
+    expect(next.history.records.allTime.consecutiveAppearances[0]?.value).toBe(55);
   });
 
   it("populates makuuchiBouts from the makuuchi division record only", () => {
@@ -97,7 +97,7 @@ describe("onBashoEnded — new leaderboards", () => {
     const world = MockFactory.createWorld({ year: 2030, rikishi: new Map([["r_m", r]]) });
 
     const next = resolveImpacts(world, [onBashoEnded(world)]);
-    expect(next.records.allTime.makuuchiBouts[0]?.value).toBe(200);
+    expect(next.history.records.allTime.makuuchiBouts[0]?.value).toBe(200);
   });
 
   it("populates kinboshiConceded from the yokozuna achievements ledger", () => {
@@ -120,7 +120,7 @@ describe("onBashoEnded — new leaderboards", () => {
     const world = MockFactory.createWorld({ year: 2030, rikishi: new Map([["r_y", yoko]]) });
 
     const next = resolveImpacts(world, [onBashoEnded(world)]);
-    expect(next.records.allTime.kinboshiConceded[0]?.value).toBe(9);
+    expect(next.history.records.allTime.kinboshiConceded[0]?.value).toBe(9);
   });
 
   it("populates oldestMakuuchiKachiKoshi with age for makuuchi KK winners only", () => {
@@ -155,7 +155,7 @@ describe("onBashoEnded — new leaderboards", () => {
     });
 
     const next = resolveImpacts(world, [onBashoEnded(world)]);
-    const board = next.records.allTime.oldestMakuuchiKachiKoshi;
+    const board = next.history.records.allTime.oldestMakuuchiKachiKoshi;
     expect(board.map((e) => e.rikishiId)).toEqual(["r_old_mk"]);
     expect(board[0]?.value).toBe(42);
   });
@@ -205,8 +205,8 @@ describe("onRikishiRetired — active-board cleanup", () => {
       "kinboshiConceded",
       "oldestMakuuchiKachiKoshi",
     ] as const) {
-      expect(afterRetire.records.active[board].some((e) => e.rikishiId === "r_ret")).toBe(false);
-      expect(afterRetire.records.allTime[board].some((e) => e.rikishiId === "r_ret")).toBe(true);
+      expect(afterRetire.history.records.active[board].some((e) => e.rikishiId === "r_ret")).toBe(false);
+      expect(afterRetire.history.records.allTime[board].some((e) => e.rikishiId === "r_ret")).toBe(true);
     }
   });
 });

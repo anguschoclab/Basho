@@ -133,7 +133,7 @@ export function runAutoSim(
     daysSimulated += BASHO_DAYS + POST_BASHO_DAYS + INTERIM_DURATION_DAYS;
 
     // Accumulate kimarite stats before year-boundary reset wipes them
-    const bashoKimarite = currentWorld.globalKimariteStats ?? {};
+    const bashoKimarite = currentWorld.history.globalKimariteStats ?? {};
     for (const [k, v] of Object.entries(bashoKimarite)) {
       const prev = prevKimariteStats[k] ?? 0;
       const delta = v - prev;
@@ -329,10 +329,12 @@ function publishBanzukeForSim(
       currentWorld,
       concludingBasho as NonNullable<typeof currentWorld.currentBasho>
     ),
-    history: [
-      ...(currentWorld.history || []),
+    history: {
+      ...currentWorld.history,
+      ledger: [
+        ...(currentWorld.history.ledger || []),
       {
-        id: nextBashoRecordId(currentWorld.history ?? [], bashoName, currentWorld.year),
+        id: nextBashoRecordId(currentWorld.history.ledger ?? [], bashoName, currentWorld.year),
         bashoName,
         year: currentWorld.year,
         bashoNumber: getBashoNumber(bashoName),
@@ -346,8 +348,9 @@ function publishBanzukeForSim(
           specialPrizes: jsaSanshoPrize(currentWorld.year ?? DEFAULT_START_YEAR),
         },
         ...(attendanceSummary ? { attendance: attendanceSummary } : {}),
-      },
-    ],
+        },
+      ],
+    },
   };
 
   // 3. Run publishBanzukeUpdate — handles yokozuna promotion, careerHistory, council warnings

@@ -29,7 +29,7 @@ export type EraTone = "classic" | "explosive" | "technical" | "defensive";
  */
 export function processYearlyEraDrift(world: WorldState): StateImpact {
   const builder = createImpactBuilder("processYearlyEraDrift");
-  const stats = world.globalKimariteStats || {};
+  const stats = world.history.globalKimariteStats || {};
 
   // 1. Group by Tactical Family
   const familyTotals: Record<string, number> = {
@@ -103,7 +103,7 @@ export function processYearlyEraDrift(world: WorldState): StateImpact {
   });
 
   // 6. Reset global stats for the new era/year
-  builder.updateWorldField("globalKimariteStats", {});
+  builder.updateHistory({ globalKimariteStats: {} });
 
   // 7. Emit Narrative Event for Year End Review
   const eraNarratives: Record<EraTone, string> = {

@@ -357,6 +357,18 @@ export class ImpactBuilder {
     return this;
   }
 
+  /**
+   * Granular updates to world.history subfields — same composability contract
+   * as the other segment channels: key-level merge, never whole-object replacement.
+   */
+  updateHistory(fields: Partial<import("@/engine/types/world").HistoryState>): ImpactBuilder {
+    if (!this.impact.historyUpdates) {
+      this.impact.historyUpdates = {};
+    }
+    Object.assign(this.impact.historyUpdates, fields);
+    return this;
+  }
+
   updateWorldField<K extends keyof WritableWorldFields>(
     field: K,
     value: WorldState[K]
@@ -561,23 +573,12 @@ export class ImpactBuilder {
       for (const [heyaId, patch] of other.culturePatches) this.patchHeyaCulture(heyaId, patch);
     }
 
-    // Merge world fields
+    // Merge world fields and segmented world substructure channels.
     if (other.worldFields) {
       if (!this.impact.worldFields) this.impact.worldFields = {};
       Object.assign(this.impact.worldFields, other.worldFields);
     }
-    if (other.runtimeUpdates) {
-      if (!this.impact.runtimeUpdates) this.impact.runtimeUpdates = {};
-      Object.assign(this.impact.runtimeUpdates, other.runtimeUpdates);
-    }
-    if (other.recruitmentUpdates) {
-      if (!this.impact.recruitmentUpdates) this.impact.recruitmentUpdates = {};
-      Object.assign(this.impact.recruitmentUpdates, other.recruitmentUpdates);
-    }
-    if (other.economyUpdates) {
-      if (!this.impact.economyUpdates) this.impact.economyUpdates = {};
-      Object.assign(this.impact.economyUpdates, other.economyUpdates);
-    }
+    this.mergeSegmentChannels(other);
 
     // Merge array appends
     if (other.arrayAppends) {
@@ -600,6 +601,25 @@ export class ImpactBuilder {
       }
     }
     return this;
+  }
+
+  private mergeSegmentChannels(other: StateImpact): void {
+    if (other.runtimeUpdates) {
+      if (!this.impact.runtimeUpdates) this.impact.runtimeUpdates = {};
+      Object.assign(this.impact.runtimeUpdates, other.runtimeUpdates);
+    }
+    if (other.recruitmentUpdates) {
+      if (!this.impact.recruitmentUpdates) this.impact.recruitmentUpdates = {};
+      Object.assign(this.impact.recruitmentUpdates, other.recruitmentUpdates);
+    }
+    if (other.economyUpdates) {
+      if (!this.impact.economyUpdates) this.impact.economyUpdates = {};
+      Object.assign(this.impact.economyUpdates, other.economyUpdates);
+    }
+    if (other.historyUpdates) {
+      if (!this.impact.historyUpdates) this.impact.historyUpdates = {};
+      Object.assign(this.impact.historyUpdates, other.historyUpdates);
+    }
   }
 
   /**
@@ -677,6 +697,9 @@ export function worldWithQueuedFields(world: WorldState, builder: ImpactBuilder)
   }
   if (built.economyUpdates) {
     out = { ...out, economy: { ...out.economy, ...built.economyUpdates } };
+  }
+  if (built.historyUpdates) {
+    out = { ...out, history: { ...out.history, ...built.historyUpdates } };
   }
   if (built.runtimeUpdates) {
     out = { ...out, runtime: { ...out.runtime, ...built.runtimeUpdates } };

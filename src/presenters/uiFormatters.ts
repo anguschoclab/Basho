@@ -99,11 +99,11 @@ export interface MetaTrendPoint {
  * 25/33/50 values derived from a single `metaBias` string.
  */
 export function formatMetaTrends(world: WorldState): MetaTrendPoint[] {
-  if (!world.history || world.history.length === 0) return [];
+  if (!world.history.ledger || world.history.ledger.length === 0) return [];
 
   const tone: EraTone = (world.meta?.tone as EraTone) ?? "classic";
   const drift = world.meta?.drift ?? {};
-  const stats = world.globalKimariteStats ?? {};
+  const stats = world.history.globalKimariteStats ?? {};
 
   // Aggregate technique counts by chart band using real kimarite families
   const bandTotals: Record<"oshi" | "yotsu" | "hybrid", number> = {
@@ -144,7 +144,7 @@ export function formatMetaTrends(world: WorldState): MetaTrendPoint[] {
     .slice(0, 5)
     .map((id) => ({ id, value: drift[id] }));
 
-  return world.history.slice(-6).map((h) => ({
+  return world.history.ledger.slice(-6).map((h) => ({
     basho: `${h.bashoName.charAt(0).toUpperCase()}${h.year % 100}`,
     tone,
     oshi,

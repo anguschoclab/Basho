@@ -90,7 +90,7 @@ export function openRecruitmentWindow(
  * Returns StateImpact describing career updates instead of mutating state.
  */
 export function runCareerJournalUpdates(world: WorldState): StateImpact {
-  const lastBasho = world.history[world.history.length - 1];
+  const lastBasho = world.history.ledger[world.history.ledger.length - 1];
   if (!lastBasho) {
     return createImpactBuilder("careerJournalUpdates").build();
   }

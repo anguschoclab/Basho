@@ -37,7 +37,7 @@ function worldChecksum(world: ReturnType<typeof generateInitialWorld>): string {
     `dayIdx:${world.dayIndexGlobal}`,
     `rikishiCount:${world.rikishi?.size ?? 0}`,
     `heyas:${world.heyas?.size ?? 0}`,
-    `historyLen:${world.history?.length ?? 0}`,
+    `historyLen:${world.history.ledger?.length ?? 0}`,
   ];
 
   // Sum of all active rikishi power+fatigue as a quick drift detector

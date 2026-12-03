@@ -265,12 +265,21 @@ function applyArrayAppends(world: WorldState, appends: StateImpact["arrayAppends
   for (const [field, items] of fieldItems) {
     switch (field) {
       case "history":
-        result = { ...result, history: appendDeduped(result.history, items) as never };
+        result = {
+          ...result,
+          history: {
+            ...result.history,
+            ledger: appendDeduped(result.history.ledger, items) as never,
+          },
+        };
         break;
       case "almanacSnapshots":
         result = {
           ...result,
-          almanacSnapshots: appendDeduped(result.almanacSnapshots, items) as never,
+          history: {
+            ...result.history,
+            almanacSnapshots: appendDeduped(result.history.almanacSnapshots, items) as never,
+          },
         };
         break;
       case "basho.matches":
@@ -294,7 +303,13 @@ function applyArrayAppends(world: WorldState, appends: StateImpact["arrayAppends
         };
         break;
       case "awardLog":
-        result = { ...result, awardLog: appendDeduped(result.awardLog, items) as never };
+        result = {
+          ...result,
+          history: {
+            ...result.history,
+            awardLog: appendDeduped(result.history.awardLog, items) as never,
+          },
+        };
         break;
       case "myosekiMarket.history":
         if (result.economy?.myosekiMarket) {
@@ -426,6 +441,14 @@ function _applyImpact(result: WorldState, impact: StateImpact): WorldState {
     result = {
       ...result,
       economy: { ...result.economy, ...impact.economyUpdates },
+    };
+  }
+
+  // world.history — same granular-composition contract as the other segments.
+  if (impact.historyUpdates) {
+    result = {
+      ...result,
+      history: { ...result.history, ...impact.historyUpdates },
     };
   }
 

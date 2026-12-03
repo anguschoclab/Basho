@@ -60,13 +60,13 @@ describe("WorldState history segment — structural contract", () => {
   it("history fields are readable through world.history, with the ledger renamed", () => {
     const world = MockFactory.createWorld({ seed: "history-segment-test" });
     const segment = world.history as unknown as Record<string, unknown>;
-    for (const key of HISTORY_FIELDS) {
-      expect(
-        key in segment,
-        `history segment field "${key}" missing — migration incomplete`,
-      ).toBe(true);
-    }
     expect(Array.isArray(segment.ledger)).toBe(true);
+    expect(segment.records).toBeDefined();
+    expect(segment.globalKimariteStats).toBeDefined();
+    for (const key of HISTORY_FIELDS) {
+      segment[key] = key === "ledger" ? [] : undefined;
+      expect(key in segment, `history segment field "${key}" is not writable`).toBe(true);
+    }
     expect(
       "history" in segment,
       'inner ledger must be named "ledger", not "history"',

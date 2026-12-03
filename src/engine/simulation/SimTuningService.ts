@@ -187,7 +187,7 @@ function computeTopKimarite(
   world: WorldState,
   historyStats?: HistoryStats
 ): Array<{ id: string; count: number }> {
-  const kimariteStats = historyStats?.cumulativeKimarite ?? world.globalKimariteStats ?? {};
+  const kimariteStats = historyStats?.cumulativeKimarite ?? world.history.globalKimariteStats ?? {};
   const kimariteArr = [];
   for (const id in kimariteStats) {
     if (Object.prototype.hasOwnProperty.call(kimariteStats, id)) {

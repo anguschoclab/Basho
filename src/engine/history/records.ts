@@ -94,7 +94,7 @@ function updateLeaderboard(
 export function onBashoEnded(world: WorldState): StateImpact {
   const builder = createImpactBuilder("onBashoEnded");
 
-  const records = world.records || createDefaultRecords();
+  const records = world.history.records || createDefaultRecords();
 
   const year = world.year ?? DEFAULT_START_YEAR;
   const month = world.calendar?.month ?? 1;
@@ -128,7 +128,7 @@ export function onBashoEnded(world: WorldState): StateImpact {
     updateRikishiBoards(updatedRecords, rikishi, year, month);
   }
 
-  builder.updateWorldField("records", updatedRecords);
+  builder.updateHistory({ records: updatedRecords });
 
   // W AA14 — a new annual-wins leader crowned at the year's final basho is
   // a headline record ("most wins in a year — first since X").
@@ -238,7 +238,7 @@ function removeActiveRecord(list: RecordEntry[], rikishiId: Id) {
 export function onRikishiRetired(world: WorldState, rikishiId: Id): StateImpact {
   const builder = createImpactBuilder("onRikishiRetired");
 
-  const records = world.records || createDefaultRecords();
+  const records = world.history.records || createDefaultRecords();
 
   // Create deep copies of active leaderboards to avoid mutating
   const copyBoards = (b: RecordBoards): RecordBoards => ({
@@ -277,7 +277,7 @@ export function onRikishiRetired(world: WorldState, rikishiId: Id): StateImpact 
     removeActiveRecord(board, rikishiId);
   }
 
-  builder.updateWorldField("records", updatedRecords);
+  builder.updateHistory({ records: updatedRecords });
 
   return builder.build();
 }

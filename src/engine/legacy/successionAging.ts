@@ -85,7 +85,7 @@ export function buildRetirementDynastyRecord(
       globalCupWins: (world.chronicle?.globalCups ?? []).filter(
         (c) => c.championHeya === heya.id && c.year >= reignFrom && c.year <= world.year
       ).length,
-      hofInductees: (world.hallOfFame?.inductees ?? [])
+      hofInductees: (world.history.hallOfFame?.inductees ?? [])
         .filter(
           (i) =>
             i.inductionYear >= reignFrom &&

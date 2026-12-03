@@ -102,7 +102,7 @@ describe("Prestige System", () => {
 
   describe("runPrestigeDecay", () => {
     it("does nothing if there is no basho history", () => {
-      world.history = [];
+      world.history.ledger = [];
       const initialBand = heya.prestigeBand;
       const impact = runPrestigeDecay(world);
       const resolvedWorld = resolveImpacts(world, [impact]);
@@ -119,7 +119,7 @@ describe("Prestige System", () => {
       world.rikishi.set(r1.id, r1);
       heya.rikishiIds = [r1.id];
 
-      world.history = [
+      world.history.ledger = [
         {
           year: 2024,
           month: 1,
@@ -149,7 +149,7 @@ describe("Prestige System", () => {
       world.rikishi.set(r1.id, r1);
       heya.rikishiIds = [r1.id];
 
-      world.history = [
+      world.history.ledger = [
         {
           year: 2024,
           month: 1,
@@ -196,7 +196,7 @@ describe("Prestige System", () => {
         heya.rikishiIds?.push(r.id);
       }
 
-      world.history = [
+      world.history.ledger = [
         {
           year: 2024,
           month: 1,
@@ -233,7 +233,7 @@ describe("Prestige System", () => {
         heya.rikishiIds?.push(r.id);
       }
 
-      world.history = [
+      world.history.ledger = [
         {
           year: 2024,
           month: 1,
@@ -269,7 +269,7 @@ describe("Prestige System", () => {
         heya.rikishiIds?.push(r.id);
       }
 
-      world.history = [
+      world.history.ledger = [
         {
           year: 2024,
           month: 1,
@@ -304,7 +304,7 @@ describe("Prestige System", () => {
         heya.rikishiIds!.push(r.id);
       }
 
-      world.history = [
+      world.history.ledger = [
         {
           year: 2024,
           month: 1,

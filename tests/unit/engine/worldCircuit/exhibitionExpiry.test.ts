@@ -41,7 +41,7 @@ describe("V18-S7-18 exhibition invitation expiry", () => {
     const updated = resolveImpacts(world, [impact]);
 
     expect(updated.heyas.get("heya1")?.regionalPresence?.["Mongolia"] ?? 0).toBe(0);
-    expect(updated.history.length).toBe(0);
+    expect(updated.history.ledger.length).toBe(0);
   });
 
   it("processes a live invitation normally (control)", () => {

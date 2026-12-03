@@ -80,7 +80,7 @@ test("Full Basho Lifecycle: seed -> wizard -> 15-day basho -> awards + banzuke p
     world = await waitForWorld(page, postBashoPredicate, 90_000);
   }
 
-  const last = world.history[world.history.length - 1];
+  const last = world.history.ledger[world.history.ledger.length - 1];
   const rikishiById = world.rikishi ?? {};
   const bashoKey = `${last.year}-${last.bashoNumber}`;
 
@@ -91,7 +91,7 @@ test("Full Basho Lifecycle: seed -> wizard -> 15-day basho -> awards + banzuke p
   expect(yushoWinner, `yusho winner ${last.yusho} is a real rikishi`).toBeTruthy();
   expect(last.prizes?.yushoAmount, "yusho prize money recorded").toBeGreaterThan(0);
 
-  const log = awardLogFor(world.awardLog, last.year, last.bashoName);
+  const log = awardLogFor(world.history.awardLog, last.year, last.bashoName);
   const hasLogEntry = (type: string, winnerId: string, boutId?: string) =>
     log.some(
       (e) =>
@@ -145,7 +145,7 @@ test("Full Basho Lifecycle: seed -> wizard -> 15-day basho -> awards + banzuke p
   // currentBanzuke IS the snapshot the completed basho produced.
   expect(next).toEqual(current);
 
-  const indexed = world.historyIndex?.banzukeByBasho?.[bashoKey];
+  const indexed = world.history.historyIndex?.banzukeByBasho?.[bashoKey];
   expect(indexed?.divisions, `historyIndex has snapshot for ${bashoKey}`).toBeTruthy();
 
   // Assignments correspond to actual rikishi with coherent rank fields.
@@ -153,7 +153,7 @@ test("Full Basho Lifecycle: seed -> wizard -> 15-day basho -> awards + banzuke p
   let movedCount = 0;
   const prevKey =
     last.bashoNumber === 1 ? `${last.year - 1}-6` : `${last.year}-${last.bashoNumber - 1}`;
-  const foughtOn = world.historyIndex?.banzukeByBasho?.[prevKey];
+  const foughtOn = world.history.historyIndex?.banzukeByBasho?.[prevKey];
   const foughtOnPos = new Map<string, string>();
   if (foughtOn?.divisions) {
     for (const div of Object.values(foughtOn.divisions) as {

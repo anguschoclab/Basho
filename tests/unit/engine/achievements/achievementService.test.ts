@@ -17,7 +17,7 @@ describe("checkYearlyAchievements (T1.5)", () => {
       rikishi: new Map([["r1", mockRikishi("r1", { heyaId: "h1", division: "makuuchi" })]]),
     });
     const resolved = resolveImpacts(world, [checkYearlyAchievements(world)]);
-    expect(resolved.achievements?.some((a) => a.id === "first_sekitori")).toBe(true);
+    expect(resolved.history.achievements?.some((a) => a.id === "first_sekitori")).toBe(true);
   });
 
   it("awards solvent at ¥50M+ and never re-awards", () => {
@@ -29,10 +29,10 @@ describe("checkYearlyAchievements (T1.5)", () => {
       rikishi: new Map(),
     });
     const once = resolveImpacts(world, [checkYearlyAchievements(world)]);
-    expect(once.achievements?.some((a) => a.id === "solvent")).toBe(true);
-    const count = once.achievements!.length;
+    expect(once.history.achievements?.some((a) => a.id === "solvent")).toBe(true);
+    const count = once.history.achievements!.length;
     const twice = resolveImpacts(once, [checkYearlyAchievements(once)]);
-    expect(twice.achievements).toHaveLength(count);
+    expect(twice.history.achievements).toHaveLength(count);
   });
 
   it("awards nothing below all thresholds", () => {
@@ -44,6 +44,6 @@ describe("checkYearlyAchievements (T1.5)", () => {
       rikishi: new Map(),
     });
     const resolved = resolveImpacts(world, [checkYearlyAchievements(world)]);
-    expect(resolved.achievements ?? []).toHaveLength(0);
+    expect(resolved.history.achievements ?? []).toHaveLength(0);
   });
 });

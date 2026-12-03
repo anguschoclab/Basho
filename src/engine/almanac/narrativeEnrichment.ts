@@ -151,7 +151,7 @@ export function enrichAlmanacRecord(
   const newNotableBouts: NotableBoutEntry[] = [];
 
   // Scan world.history for keyBouts involving this rikishi
-  for (const bashoResult of world.history) {
+  for (const bashoResult of world.history.ledger) {
     const keyBouts = (bashoResult as BashoResult & { keyBouts?: KeyBoutEntry[] }).keyBouts;
     if (!keyBouts) continue;
     for (const kb of keyBouts) {

@@ -257,11 +257,11 @@ describe("resolveBout — kimarite stats accumulation", () => {
     const { result, impact } = resolveBout(ctx, east, west, basho, undefined, world);
 
     expect(result.kimarite).not.toBe("fusensho");
-    const era = impact.worldFields?.globalKimariteStats as Record<string, number>;
-    const allTime = impact.worldFields?.allTimeKimariteStats as Record<string, number>;
+    const era = impact.historyUpdates?.globalKimariteStats as Record<string, number>;
+    const allTime = impact.historyUpdates?.allTimeKimariteStats as Record<string, number>;
     // Whatever technique won is counted in both maps, preserving prior counts.
-    expect(era[result.kimarite]).toBe((world.globalKimariteStats[result.kimarite] ?? 0) + 1);
-    expect(allTime[result.kimarite]).toBe((world.allTimeKimariteStats?.[result.kimarite] ?? 0) + 1);
+    expect(era[result.kimarite]).toBe((world.history.globalKimariteStats[result.kimarite] ?? 0) + 1);
+    expect(allTime[result.kimarite]).toBe((world.history.allTimeKimariteStats?.[result.kimarite] ?? 0) + 1);
     expect(era.yorikiri).toBe(10);
     expect(allTime.yorikiri).toBe(100);
   });
@@ -271,12 +271,12 @@ describe("resolveBout — kimarite stats accumulation", () => {
     const west = mockRikishi("r-west", { injured: false });
     const basho = makeMockBasho({ year: 2025 });
     const world = makeMockWorld({ globalKimariteStats: {} });
-    delete world.allTimeKimariteStats;
+    delete world.history.allTimeKimariteStats;
     const ctx = makeBoutContext();
 
     const { result, impact } = resolveBout(ctx, east, west, basho, undefined, world);
 
-    const allTime = impact.worldFields?.allTimeKimariteStats as Record<string, number>;
+    const allTime = impact.historyUpdates?.allTimeKimariteStats as Record<string, number>;
     expect(allTime[result.kimarite]).toBe(1);
   });
 
@@ -294,7 +294,7 @@ describe("resolveBout — kimarite stats accumulation", () => {
 
     expect(result.kimarite).toBe("fusensho");
     // Fusensho returns early — no stats fields are written at all.
-    expect(impact.worldFields?.globalKimariteStats).toBeUndefined();
-    expect(impact.worldFields?.allTimeKimariteStats).toBeUndefined();
+    expect(impact.historyUpdates?.globalKimariteStats).toBeUndefined();
+    expect(impact.historyUpdates?.allTimeKimariteStats).toBeUndefined();
   });
 });

@@ -222,7 +222,7 @@ test(`Year of Bashos: 6 honbasho, calendar rollover, banzuke movement, award + w
       world = await waitForWorld(page, postBashoPredicate, 90_000);
     }
 
-    const last = world.history[i];
+    const last = world.history.ledger[i];
     const rikishiById = world.rikishi ?? {};
     const bashoKey = `${last.year}-${last.bashoNumber}`;
 
@@ -232,7 +232,7 @@ test(`Year of Bashos: 6 honbasho, calendar rollover, banzuke movement, award + w
     expect(yushoWinner, `yusho winner is a real rikishi`).toBeTruthy();
     expect(last.prizes?.yushoAmount, "yusho prize money recorded").toBeGreaterThan(0);
 
-    const log = (world.awardLog ?? []).filter(
+    const log = (world.history.awardLog ?? []).filter(
       (e: { year: number; bashoName: string; type: string; winnerId: string }) =>
         e.year === last.year && e.bashoName === last.bashoName
     );
@@ -283,7 +283,7 @@ test(`Year of Bashos: 6 honbasho, calendar rollover, banzuke movement, award + w
     expect(current?.divisions, `basho ${i + 1}: currentBanzuke published`).toBeTruthy();
     expect(last.nextBanzuke, `basho ${i + 1}: history entry carries nextBanzuke`).toBeTruthy();
     expect(last.nextBanzuke).toEqual(current);
-    const indexed = world.historyIndex?.banzukeByBasho;
+    const indexed = world.history.historyIndex?.banzukeByBasho;
     // The first publish also self-heals the inaugural (world-gen) banzuke
     // under the previous-basho key, so entries = completed basho + 1.
     expect(Object.keys(indexed ?? {}).length, `basho ${i + 1}: index grew by one`).toBe(i + 2);
@@ -444,7 +444,7 @@ test(`Year of Bashos: 6 honbasho, calendar rollover, banzuke movement, award + w
   if (newYearWorld.calendar?.month) monthsSeen.add(newYearWorld.calendar.month);
 
   // ── Year-level assertions ────────────────────────────────────────────
-  const history = newYearWorld.history ?? [];
+  const history = newYearWorld.history.ledger ?? [];
   expect(history.length, "six basho completed").toBeGreaterThanOrEqual(BASHO_COUNT);
   const firstSix = history.slice(0, BASHO_COUNT);
   expect(firstSix.map((b: { bashoNumber: number }) => b.bashoNumber)).toEqual([1, 2, 3, 4, 5, 6]);
@@ -465,7 +465,7 @@ test(`Year of Bashos: 6 honbasho, calendar rollover, banzuke movement, award + w
   expect(newYearWorld.calendar?.month, "month is in range").toBeLessThanOrEqual(12);
 
   // Banzuke index: one entry per completed basho + the inaugural snapshot.
-  const indexedKeys = Object.keys(newYearWorld.historyIndex?.banzukeByBasho ?? {});
+  const indexedKeys = Object.keys(newYearWorld.history.historyIndex?.banzukeByBasho ?? {});
   expect(indexedKeys.length).toBe(BASHO_COUNT + 1);
 
   // Winner diversity across the year.

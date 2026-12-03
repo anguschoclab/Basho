@@ -117,11 +117,9 @@ function makeWorldWithRetired(
     oyakata: new Map(),
     staff: new Map(),
     events: { version: "1.0.0", log: [], dedupe: {} },
-    history: [],
-    records: createDefaultRecords(),
+    history: { ledger: [], records: createDefaultRecords(), globalKimariteStats: {} },
     settings: { archiveMode: "standard" },
     meta: { tone: "classic", drift: {} },
-    globalKimariteStats: {},
   } as WorldState;
   return world;
 }

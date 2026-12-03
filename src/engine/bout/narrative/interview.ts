@@ -266,7 +266,7 @@ function selectInterviewType(p: PbpPipeline): InterviewSetup {
 function selectKachiKoshiType(p: PbpPipeline, makuuchiTournaments: number): string {
   const { day, result, winnerRikishi, winnerWins, world } = p;
   const winnerAge = result.winner === "east" ? p.eastAge : p.westAge;
-  const prevOldest = world?.records?.allTime?.oldestMakuuchiKachiKoshi?.[0];
+  const prevOldest = world?.history.records?.allTime?.oldestMakuuchiKachiKoshi?.[0];
   const kkThreshold = kachiKoshiThreshold(winnerRikishi.rank);
   const earliestMaxDay =
     kkThreshold >= 8 ? EARLIEST_KACHI_SEKITORI_MAX_DAY : EARLIEST_KACHI_LOWER_MAX_DAY;

@@ -87,7 +87,7 @@ describe("publishBanzukeUpdate — golden master", () => {
     const ozeki = world.rikishi.get("r_ozeki")!;
     ozeki.careerHistory = [{ bashoId: "prev", isYusho: true, wins: 13, rank: "ozeki" }] as never;
     world.currentBasho!.standings.set("r_ozeki", { wins: 14, losses: 1, absences: 0 });
-    world.history = [makeResultFixture("r_ozeki")];
+    world.history.ledger = [makeResultFixture("r_ozeki")];
     expect(digest(publishBanzukeUpdate(world))).toMatchSnapshot();
   });
 

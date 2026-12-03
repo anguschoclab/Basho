@@ -2,7 +2,7 @@ import { useState, useMemo } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { RECORDS_TABS } from "@/constants/ui/navigation";
 import { useGame } from "@/state/game/useGame";
-import { selectRetiredRikishi } from "@/presenters/selectors";
+import { selectRetiredRikishi, selectWorldRecords } from "@/presenters/selectors";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
@@ -32,6 +32,7 @@ export const HistoryDashboard = () => {
   const { state } = useGame();
   const world = state.world;
   const [activeTab, setActiveTab] = useState("records");
+  const records = world ? selectWorldRecords(world) : undefined;
 
   if (!world) {
     return (
@@ -73,7 +74,7 @@ export const HistoryDashboard = () => {
           </TabsList>
 
           <TabsContent value="records">
-            <RecordsTab records={world.records} />
+            <RecordsTab records={records} />
           </TabsContent>
 
           <TabsContent value="stables">

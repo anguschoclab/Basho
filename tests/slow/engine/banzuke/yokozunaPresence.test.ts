@@ -51,7 +51,7 @@ describe("Yokozuna Presence Logic Validation", () => {
       };
 
       // 3. Push to world history
-      if (!currentWorld.history) currentWorld.history = [];
+      if (!currentWorld.history.ledger) currentWorld.history.ledger = [];
       const record: BashoResult = {
         id: `basho-${i}`,
         year: currentWorld.year,
@@ -61,7 +61,7 @@ describe("Yokozuna Presence Logic Validation", () => {
         junYusho: [],
         prizes: { yushoAmount: 0, specialPrizes: 0 },
       };
-      currentWorld.history.push(record);
+      currentWorld.history.ledger.push(record);
 
       // 4. Trigger Post-Basho Pipeline (Promotions/Retirements)
       currentWorld.cyclePhase = "post_basho";

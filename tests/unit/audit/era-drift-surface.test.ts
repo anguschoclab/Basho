@@ -2,7 +2,7 @@
  * Phase 3c: Era drift surface regression tests.
  *
  * Proves that EraDriftService mutates world.meta (tone + drift) and
- * world.globalKimariteStats, is called from phase06_yearly_boundary,
+ * world.history.globalKimariteStats, is called from phase06_yearly_boundary,
  * and that TrendsPage renders era/meta data via formatMetaTrends.
  */
 
@@ -34,7 +34,7 @@ describe("EraDriftService — state mutation", () => {
 
   it("resets globalKimariteStats after processing", () => {
     const svc = readSrcFile("engine/history/EraDriftService.ts");
-    expect(svc).toContain('updateWorldField("globalKimariteStats"');
+    expect(svc).toContain("updateHistory({ globalKimariteStats");
   });
 
   it("emits WORLD_META_EVOLUTION event", () => {
@@ -42,7 +42,7 @@ describe("EraDriftService — state mutation", () => {
     expect(svc).toContain("WORLD_META_EVOLUTION");
   });
 
-  it("reads world.globalKimariteStats as input", () => {
+  it("reads world.history.globalKimariteStats as input", () => {
     const svc = readSrcFile("engine/history/EraDriftService.ts");
     expect(svc).toContain("globalKimariteStats");
   });

@@ -64,7 +64,7 @@ export function reportConflictingNestedWrites(
 }
 
 /**
- * Fold segment-channel writes (recruitment/economy) into the merged impact —
+ * Fold segment-channel writes (recruitment/economy/history) into the merged impact —
  * key-level so disjoint producers compose. Extracted module-level so
  * mergeImpacts stays inside the function-length budget as channels accrete.
  */
@@ -74,6 +74,9 @@ function mergeSegmentChannels(merged: StateImpact, impact: StateImpact): void {
   }
   if (impact.economyUpdates) {
     merged.economyUpdates = { ...(merged.economyUpdates || {}), ...impact.economyUpdates };
+  }
+  if (impact.historyUpdates) {
+    merged.historyUpdates = { ...(merged.historyUpdates || {}), ...impact.historyUpdates };
   }
 }
 

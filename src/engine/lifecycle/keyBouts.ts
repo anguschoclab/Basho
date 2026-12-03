@@ -76,7 +76,7 @@ export function selectKeyBouts(world: WorldState): KeyBoutMoment[] {
 
   // Fallback: currentBasho was cleared by publishBanzukeUpdate before recap render.
   // Reconstruct moments from persisted keyBouts in the last BashoResult.
-  const lastBasho = world.history?.[world.history.length - 1];
+  const lastBasho = world.history.ledger?.[world.history.ledger.length - 1];
   if (lastBasho?.keyBouts && lastBasho.keyBouts.length > 0) {
     return lastBasho.keyBouts.map((entry) => entryFromPersisted(entry, lastBasho.bashoName));
   }

@@ -192,8 +192,8 @@ describe("simulation history-storage invariants (Plan Step 3.4)", () => {
   });
 
   it("almanacSnapshots is bounded to <= 6 after year-end", async () => {
-    if (finalWorld.almanacSnapshots) {
-      expect(finalWorld.almanacSnapshots.length).toBeLessThanOrEqual(6);
+    if (finalWorld.history.almanacSnapshots) {
+      expect(finalWorld.history.almanacSnapshots.length).toBeLessThanOrEqual(6);
     }
   });
 
