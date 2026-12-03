@@ -343,6 +343,48 @@ export function isStateImpact(value: unknown): value is StateImpact {
 }
 
 /**
+ * Canonical impact-emptiness test — true when ANY channel carries ANY payload.
+ *
+ * Segmentation surfaced a defect class: hand-rolled emptiness checks across
+ * the codebase tested only a subset of channels (typically `worldFields`) and
+ * went silently blind when an impact carried effects exclusively through
+ * newer channels (recruitmentUpdates / runtimeUpdates / culturePatches /
+ * personIdentityUpserts). Every consumer deciding "did this impact do
+ * anything?" — phase passthrough tests, NPC strategy execution gates,
+ * overlay absorption — must use this helper rather than rolling its own
+ * subset test. Channel-aware: empty objects/arrays/Maps in a channel do not
+ * count as effects.
+ */
+export function impactHasEffects(impact: StateImpact): boolean {
+  const nonEmptyKeys = (obj: object | undefined): boolean =>
+    !!obj && Object.keys(obj).length > 0;
+
+  if (nonEmptyKeys(impact.worldFields)) return true;
+  if (nonEmptyKeys(impact.recruitmentUpdates)) return true;
+  if (nonEmptyKeys(impact.runtimeUpdates)) return true;
+  if ((impact.events?.length ?? 0) > 0) return true;
+  if ((impact.personIdentityUpserts?.size ?? 0) > 0) return true;
+  if ((impact.culturePatches?.size ?? 0) > 0) return true;
+  if (impact.arrayAppends?.some((a) => a.items.length > 0)) return true;
+
+  // Map-valued channels: entities / deletedEntities — any sub-map with any entry.
+  for (const bag of [impact.entities, impact.deletedEntities] as const) {
+    if (!bag) continue;
+    for (const v of Object.values(bag)) {
+      if (v instanceof Map && v.size > 0) return true;
+      if (Array.isArray(v) && v.length > 0) return true;
+    }
+  }
+  // Array-valued channel: collections — any sub-array with any entry.
+  if (impact.collections) {
+    for (const v of Object.values(impact.collections)) {
+      if (Array.isArray(v) && v.length > 0) return true;
+    }
+  }
+  return false;
+}
+
+/**
  * Creates an empty StateImpact with optional metadata.
  * Always generates a timestamp for tracking and ordering.
  *
