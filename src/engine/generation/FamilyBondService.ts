@@ -24,7 +24,6 @@ import { generateAvatarIdentity } from "@/engine/generation/avatarGenerator";
 import type { ImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { SeededRNG } from "@/engine/core/rng";
 import { convertCandidateToRikishi } from "@/engine/generation/CandidateBuilder";
-import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import { queueRikishiIdentityAndFamilyNetwork } from "@/engine/generation/FamilyNetworkService";
 import { candidateConsumesForeignSlot } from "@/engine/generation/talentPoolReads";
 import { assessMaezumo } from "@/engine/generation/MaezumoService";
@@ -133,18 +132,9 @@ function mintSibling(
   sibling.siblingIds = [rikishi.id];
   rikishi.siblingIds = [sibling.id];
 
-  if (!world.personIdentities?.has(siblingPersonId)) {
-    builder.upsertPersonIdentity(
-      createPersonIdentity({
-        id: siblingPersonId,
-        seed: world.seed,
-        birthYear: siblingBirthYear,
-        birthplaceContext: "active_rikishi",
-        originHint: candidate.originRegion,
-      })
-    );
-  }
-
+  // The canonical identity + family network are queued together by the
+  // helper — a separate upsert here would be overwritten in the impact's
+  // personIdentityUpserts map by the helper's own subject upsert anyway.
   queueRikishiIdentityAndFamilyNetwork(world, builder, sibling);
   builder.addRikishi(sibling);
   const sibHeya = world.heyas.get(siblingHeyaId);
