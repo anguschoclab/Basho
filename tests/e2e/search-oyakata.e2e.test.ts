@@ -121,7 +121,7 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
       const w = (window as unknown as { __BASHO_WORLD__?: any }).__BASHO_WORLD__;
       const ww = (window as unknown as { __BASHO_STORE__?: any }).__BASHO_STORE__?.getState?.()
         ?.workerWorld;
-      const pools = w?.talentPool?.pools ?? {};
+      const pools = w?.recruitment?.talentPool?.pools ?? {};
       return {
         populated: Object.values<any>(pools).some(
           (p: any) => (p?.candidatesHidden?.length ?? 0) + (p?.candidatesVisible?.length ?? 0) > 0
@@ -176,7 +176,7 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
     .waitForFunction(
       () => {
         const w = (window as unknown as { __BASHO_WORLD__?: any }).__BASHO_WORLD__;
-        const pools = w?.talentPool?.pools ?? {};
+        const pools = w?.recruitment?.talentPool?.pools ?? {};
         return Object.values<any>(pools).some(
           (p: any) => (p?.candidatesHidden?.length ?? 0) + (p?.candidatesVisible?.length ?? 0) > 0
         );
@@ -258,7 +258,7 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
   const grafted = await page.evaluate(() => {
     const w = (window as unknown as { __BASHO_WORLD__?: any }).__BASHO_WORLD__;
     const store = (window as unknown as { __BASHO_STORE__?: any }).__BASHO_STORE__;
-    const tp = w?.talentPool;
+    const tp = w?.recruitment?.talentPool;
     const cid = Object.keys(tp?.candidates ?? {})[0];
     if (!tp || !cid) return null;
     // Move the candidate into high_school — strip it from every other pool
@@ -330,7 +330,7 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
     await page.waitForFunction(
       (cid) => {
         const w = (window as unknown as { __BASHO_WORLD__?: any }).__BASHO_WORLD__;
-        const tp = w?.talentPool;
+        const tp = w?.recruitment?.talentPool;
         return (
           tp?.candidates?.[cid]?.visibilityBand === "public" &&
           (tp?.pools?.high_school?.candidatesVisible ?? []).includes(cid)
@@ -346,14 +346,14 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
       .evaluate((cid) => {
         const w = (window as unknown as { __BASHO_WORLD__?: any }).__BASHO_WORLD__;
         const st = (window as unknown as { __BASHO_STORE__?: any }).__BASHO_STORE__?.getState?.();
-        const tp = w?.talentPool;
+        const tp = w?.recruitment?.talentPool;
         return {
           dayIndex: w?.dayIndexGlobal,
           graftedBand: tp?.candidates?.[cid]?.visibilityBand,
           hsVisible: (tp?.pools?.high_school?.candidatesVisible ?? []).slice(0, 3),
           cidIn: (tp?.pools?.high_school?.candidatesVisible ?? []).includes(cid),
           workerDayIndex: st?.workerWorld?.dayIndexGlobal,
-          workerBand: st?.workerWorld?.talentPool?.candidates?.[cid]?.visibilityBand,
+          workerBand: st?.workerWorld?.recruitment?.talentPool?.candidates?.[cid]?.visibilityBand,
           pendingTick: !!st?.pendingTick,
           queuedTick: !!st?.queuedTick,
           rejected: st?.commandRejected ?? null,
@@ -404,7 +404,7 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
     );
     const allStaff = toArr(w.staff);
     const staff = allStaff.find((s: any) => s.name && uniqueName(allStaff, s)) ?? null;
-    const candidates = toArr(w.talentPool?.candidates);
+    const candidates = toArr(w.recruitment?.talentPool?.candidates);
     // Mirror the search gate exactly: only pools listVisibleCandidates can
     // return without regional-presence gating (foreign needs presence ≥40),
     // and names are knowable when public or scouted ≥65.
@@ -413,15 +413,15 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
       (c: any) =>
         c.name &&
         (c.visibilityBand === "public" ||
-          (w.talentPool?.playerScouting?.[c.candidateId]?.scoutingLevel ?? 0) >= 65) &&
+          (w.recruitment?.talentPool?.playerScouting?.[c.candidateId]?.scoutingLevel ?? 0) >= 65) &&
         searchablePools.some((pt) =>
-          w.talentPool?.pools?.[pt]?.candidatesVisible?.includes(c.candidateId)
+          w.recruitment?.talentPool?.pools?.[pt]?.candidatesVisible?.includes(c.candidateId)
         )
     );
     let candidatePool: string | null = null;
-    if (pub && w.talentPool?.pools) {
+    if (pub && w.recruitment?.talentPool?.pools) {
       for (const pt of searchablePools) {
-        if (w.talentPool.pools[pt]?.candidatesVisible?.includes(pub.candidateId)) {
+        if (w.recruitment?.talentPool.pools[pt]?.candidatesVisible?.includes(pub.candidateId)) {
           candidatePool = pt;
           break;
         }
@@ -550,7 +550,7 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
     );
     const graftRestored = await page.evaluate((cid: string) => {
       const w = (window as unknown as { __BASHO_WORLD__?: any }).__BASHO_WORLD__;
-      const tp = w?.talentPool;
+      const tp = w?.recruitment?.talentPool;
       return (
         tp?.candidates?.[cid]?.visibilityBand === "public" &&
         (tp?.pools?.high_school?.candidatesVisible ?? []).includes(cid)
@@ -574,7 +574,7 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
   const foreignGraft = await page.evaluate((excludeId: string | null) => {
     const w = (window as unknown as { __BASHO_WORLD__?: any }).__BASHO_WORLD__;
     const store = (window as unknown as { __BASHO_STORE__?: any }).__BASHO_STORE__;
-    const tp = w?.talentPool;
+    const tp = w?.recruitment?.talentPool;
     const excludeName = excludeId ? tp?.candidates?.[excludeId]?.name : null;
     const cid = Object.keys(tp?.candidates ?? {}).find(
       (id) =>
@@ -636,7 +636,7 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
   await page.waitForFunction(
     (cid: string) => {
       const w = (window as unknown as { __BASHO_WORLD__?: any }).__BASHO_WORLD__;
-      return (w?.talentPool?.pools?.foreign?.candidatesVisible ?? []).includes(cid);
+      return (w?.recruitment?.talentPool?.pools?.foreign?.candidatesVisible ?? []).includes(cid);
     },
     fCid,
     { timeout: 10000 }
