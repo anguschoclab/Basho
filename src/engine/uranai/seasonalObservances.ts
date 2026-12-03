@@ -1,0 +1,167 @@
+import { addDaysCivil, compareCivilDates, diffDaysCivil, formatCivilDate, type CivilDate } from "@/engine/calendar/civilDate";
+import { solarTermsForYear } from "@/engine/calendar/TraditionalCalendarService";
+import type { WorldState } from "@/engine/types/world";
+import type { CulturalEventKind, CulturalRitualKind } from "@/engine/types/uranai";
+import { calculateYakudoshi, findNextRokuyoDate } from "@/engine/uranai/calculations";
+
+export type SeasonalObservanceKind =
+  | "hatsumode"
+  | "setsubun"
+  | "shrine_anniversary"
+  | "yakudoshi_preparation"
+  | "taian_observance"
+  | "birthday";
+
+export interface SeasonalObservance {
+  id: string;
+  kind: SeasonalObservanceKind;
+  date: CivilDate;
+  dateLabel: string;
+  title: string;
+  description: string;
+  recommendedEventKind: CulturalEventKind;
+  recommendedRitual: CulturalRitualKind;
+  targetPersonId?: string;
+  targetName?: string;
+}
+
+function hashText(text: string): number {
+  let hash = 0;
+  for (let i = 0; i < text.length; i += 1) hash = (hash * 31 + text.charCodeAt(i)) >>> 0;
+  return hash;
+}
+
+function within(from: CivilDate, date: CivilDate, daysAhead: number): boolean {
+  const diff = diffDaysCivil(from, date);
+  return diff >= 0 && diff <= daysAhead;
+}
+
+function push(rows: SeasonalObservance[], row: SeasonalObservance, from: CivilDate, daysAhead: number) {
+  if (within(from, row.date, daysAhead)) rows.push(row);
+}
+
+function recurringCandidates(from: CivilDate, month: number, day: number): CivilDate[] {
+  return [from.year, from.year + 1].map((year) => ({ year, month, day }));
+}
+
+function stableFestivalDate(heyaId: string, year: number): CivilDate {
+  const hash = hashText(`local-shrine:${heyaId}`);
+  return { year, month: 4 + (hash % 6), day: 10 + (hash % 15) };
+}
+
+function rikishiName(rikishi: { shikona?: string; name?: string; id: string }): string {
+  return rikishi.shikona ?? rikishi.name ?? rikishi.id;
+}
+
+/** Build the stable's forward-looking cultural calendar. National dates use
+ * the validated Japanese calendar; the annual shrine festival is explicitly a
+ * deterministic fictional stable tradition rather than a claim about a real shrine. */
+export function upcomingSeasonalObservances(
+  world: WorldState,
+  heyaId: string,
+  from: CivilDate,
+  daysAhead = 60
+): SeasonalObservance[] {
+  const rows: SeasonalObservance[] = [];
+  const heya = world.heyas.get(heyaId);
+
+  for (const date of recurringCandidates(from, 1, 1)) {
+    push(rows, {
+      id: `hatsumode:${formatCivilDate(date)}`,
+      kind: "hatsumode",
+      date,
+      dateLabel: formatCivilDate(date),
+      title: "Hatsumōde",
+      description: "The first shrine visit of the year — a shared New Year observance for purification, resolve, and stable unity.",
+      recommendedEventKind: "hatsumode",
+      recommendedRitual: "kito",
+    }, from, daysAhead);
+  }
+
+  for (const year of [from.year, from.year + 1]) {
+    const risshun = solarTermsForYear(year).find((term) => term.longitude === 315);
+    if (!risshun) continue;
+    const [y, m, d] = risshun.date.slice(0, 10).split("-").map(Number);
+    const date = addDaysCivil({ year: y, month: m, day: d }, -1);
+    push(rows, {
+      id: `setsubun:${formatCivilDate(date)}`,
+      kind: "setsubun",
+      date,
+      dateLabel: formatCivilDate(date),
+      title: "Setsubun",
+      description: "The eve of Risshun, traditionally marked by driving out misfortune and welcoming the seasonal turning.",
+      recommendedEventKind: "setsubun",
+      recommendedRitual: "goma",
+    }, from, daysAhead);
+  }
+
+  if (heya) {
+    for (const year of [from.year, from.year + 1]) {
+      const date = stableFestivalDate(heyaId, year);
+      push(rows, {
+        id: `shrine-anniversary:${heyaId}:${formatCivilDate(date)}`,
+        kind: "shrine_anniversary",
+        date,
+        dateLabel: formatCivilDate(date),
+        title: `${heya.name} local shrine observance`,
+        description: "A deterministic fictional stable tradition honoring the local tutelary shrine; it is stable folklore, not a claim about a real shrine's festival date.",
+        recommendedEventKind: "shrine_anniversary",
+        recommendedRitual: "ema",
+      }, from, daysAhead);
+    }
+  }
+
+  for (const rikishi of Array.from(world.rikishi.values()).sort((a, b) => a.id.localeCompare(b.id))) {
+    if (rikishi.heyaId !== heyaId || rikishi.isRetired || !rikishi.personId) continue;
+    const person = world.personIdentities?.get(rikishi.personId);
+    if (!person) continue;
+    const name = rikishiName(rikishi);
+
+    for (const year of [from.year, from.year + 1]) {
+      const birthday = { year, month: person.birthDate.month, day: person.birthDate.day };
+      push(rows, {
+        id: `birthday:${person.id}:${year}`,
+        kind: "birthday",
+        date: birthday,
+        dateLabel: formatCivilDate(birthday),
+        title: `${name}'s birthday`,
+        description: "A personal milestone suitable for quiet recognition or a small blessing, without inventing objective fortune.",
+        recommendedEventKind: "birthday",
+        recommendedRitual: "ema",
+        targetPersonId: person.id,
+        targetName: name,
+      }, from, daysAhead);
+
+      const yaku = calculateYakudoshi(person.birthDate, year, person.sex);
+      if (yaku.phase === "main") {
+        const prep = { year, month: 1, day: 20 };
+        push(rows, {
+          id: `yakudoshi:${person.id}:${year}`,
+          kind: "yakudoshi_preparation",
+          date: prep,
+          dateLabel: formatCivilDate(prep),
+          title: `${name}: yakudoshi preparation`,
+          description: `Counted age ${yaku.countedAge} is a major yakudoshi year. Early purification is cultural reassurance, not protection from injury or loss.`,
+          recommendedEventKind: "yakudoshi_preparation",
+          recommendedRitual: "yakubarai",
+          targetPersonId: person.id,
+          targetName: name,
+        }, from, daysAhead);
+      }
+    }
+  }
+
+  const taian = findNextRokuyoDate(from, "taian");
+  push(rows, {
+    id: `taian:${formatCivilDate(taian)}`,
+    kind: "taian_observance",
+    date: taian,
+    dateLabel: formatCivilDate(taian),
+    title: "Next Taian",
+    description: "The next great-peace day in the rokuyō cycle, traditionally favored for beginnings and celebratory observances.",
+    recommendedEventKind: "taian_observance",
+    recommendedRitual: "omikuji",
+  }, from, daysAhead);
+
+  return rows.sort((a, b) => compareCivilDates(a.date, b.date) || a.id.localeCompare(b.id));
+}

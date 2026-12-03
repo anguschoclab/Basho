@@ -269,15 +269,56 @@ export function buildCulturalReading(args: {
   if (request.kind === "consultation") {
     return deterministicTraditionReading(world, request, person, actionKey);
   }
-  const strength = request.ritual === "yakubarai" ? 1 : 0.7;
-  const ritualName = request.ritual === "yakubarai" ? "Yakubarai purification" : request.ritual === "oharai" ? "Oharai purification" : "Kitō prayer";
+  const profiles: Record<string, { name: string; strength: number; detail: string }> = {
+    yakubarai: {
+      name: "Yakubarai purification",
+      strength: 1,
+      detail: "A formal misfortune-averting rite. It offers culturally meaningful reassurance before a dangerous year or anxious period; it does not alter eligibility, health, or objective talent.",
+    },
+    oharai: {
+      name: "Oharai purification",
+      strength: 0.75,
+      detail: "A purification rite focused on cleansing and reset. Its value is emotional and communal, never a medical or competitive guarantee.",
+    },
+    kito: {
+      name: "Kitō prayer",
+      strength: 0.7,
+      detail: "A formal prayer for safety and focus. It can become a meaningful shared ritual without promising victory or protection.",
+    },
+    ema: {
+      name: "Ema vow plaque",
+      strength: 0.45,
+      detail: "A written wish is offered on an ema plaque. The act makes hopes visible and communal while leaving outcomes uncertain.",
+    },
+    omamori: {
+      name: "Omamori charm",
+      strength: 0.6,
+      detail: "A protective charm is received as a personal reminder of care and resolve. It is a symbol, not a physical shield.",
+    },
+    hamaya: {
+      name: "Hamaya arrow",
+      strength: 0.6,
+      detail: "A ceremonial demon-destroying arrow is dedicated for the year ahead, marking a fresh start and warding symbolism rather than measurable protection.",
+    },
+    goma: {
+      name: "Goma fire ritual",
+      strength: 0.75,
+      detail: "A fire ritual frames the burning away of obstacles and restless thoughts. Its effect is reflective reassurance, not supernatural certainty.",
+    },
+    ofuda: {
+      name: "Ofuda household talisman",
+      strength: 0.55,
+      detail: "A shrine talisman is received for the stable or household as a continuing sign of respect and care, not a guarantee of safety.",
+    },
+  };
+  const profile = profiles[request.ritual ?? "kito"] ?? profiles.kito;
   return {
     reading: {
       ...readingBase(request, actionKey),
       sentiment: "auspicious",
-      headline: ritualName,
-      detail: "The rite provides culturally meaningful reassurance and a shared moment of focus; it does not alter eligibility, health, or objective talent.",
+      headline: profile.name,
+      detail: profile.detail,
     },
-    inputs: [{ kind: "ritual_reassurance", strength }],
+    inputs: [{ kind: "ritual_reassurance", strength: profile.strength }],
   };
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
-import { commitCulturalAction } from "@/engine/uranai/culturalActions";
+import { commitCulturalAction, executeScheduledCulturalActions } from "@/engine/uranai/culturalActions";
 import { buildCulturalReading, drawOmikuji } from "@/engine/uranai/readings";
 import { calculateRokuyo, calculateWesternSign, horoscopeRankingForDate } from "@/engine/uranai/calculations";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
@@ -130,6 +130,46 @@ describe("cultural readings", () => {
     expect(event?.summary).toContain("Blessing");
     const culture = buildEventSections(next).find((section) => section.id === "culture");
     expect(culture?.items.some((item) => item.id === event?.id)).toBe(true);
+  });
+
+  it("gives the expanded shrine practices distinct honest text and bounded strengths", () => {
+    const { world, person } = fixture();
+    const rituals = ["ema", "omamori", "hamaya", "goma", "ofuda"] as const;
+    const details = new Set<string>();
+    for (const ritual of rituals) {
+      const built = buildCulturalReading({
+        world,
+        person,
+        actionKey: `ritual-${ritual}`,
+        request: { kind: "ritual", ritual, actorHeyaId: "h-read", targetPersonId: "p-read", date: { year: 2026, month: 1, day: 3 } },
+      });
+      expect(built.reading.ritual).toBe(ritual);
+      expect(built.reading.detail).not.toContain("alter eligibility");
+      expect(built.inputs[0].strength).toBeGreaterThan(0.4);
+      expect(built.inputs[0].strength).toBeLessThanOrEqual(0.75);
+      details.add(built.reading.detail);
+    }
+    expect(details.size).toBe(rituals.length);
+  });
+
+  it("executes scheduled seasonal observances through their matching ritual path", () => {
+    const { world } = fixture();
+    const date = { year: 2026, month: 2, day: 3 };
+    const scheduled = commitCulturalAction(world, {
+      kind: "scheduled_event",
+      eventKind: "setsubun",
+      actorHeyaId: "h-read",
+      targetPersonId: "p-read",
+      date,
+      actor: "player",
+    });
+    expect(scheduled.result.status).toBe("applied");
+    const withSchedule = resolveImpacts(world, [scheduled.impact]);
+    const executed = executeScheduledCulturalActions(withSchedule, date);
+    expect(executed.results[0]?.status).toBe("applied");
+    const final = resolveImpacts(withSchedule, executed.impacts);
+    const readings = Object.values(final.culture?.heyas["h-read"]?.readings ?? {});
+    expect(readings.some((reading) => reading.ritual === "goma" && reading.headline === "Goma fire ritual")).toBe(true);
   });
 
 });

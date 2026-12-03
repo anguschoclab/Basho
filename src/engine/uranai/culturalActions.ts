@@ -245,9 +245,20 @@ export function commitCulturalAction(
 }
 
 function executionRequest(action: CulturalScheduledAction): CulturalActionRequest {
+  const ritual =
+    action.eventKind === "omikuji" || action.eventKind === "taian_observance"
+      ? "omikuji"
+      : action.eventKind === "yakubarai" || action.eventKind === "yakudoshi_preparation"
+        ? "yakubarai"
+        : action.eventKind === "setsubun"
+          ? "goma"
+          : action.eventKind === "shrine_anniversary" || action.eventKind === "birthday" || action.eventKind === "anniversary"
+            ? "ema"
+            : "kito";
   return {
     kind: "ritual",
-    ritual: action.eventKind === "omikuji" ? "omikuji" : "kito",
+    ritual,
+    eventKind: action.eventKind,
     actorHeyaId: action.heyaId,
     targetPersonId: action.targetPersonId ?? "",
     date: action.date,

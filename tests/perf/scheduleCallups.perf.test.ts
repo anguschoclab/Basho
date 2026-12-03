@@ -10,7 +10,7 @@
  * Run via: npm run test:perf
  */
 import { describe, it, expect } from "vitest";
-import { planDivisionCallups } from "@/engine/calendar/schedule";
+import { planDivisionCallups } from "@/engine/calendar/callups";
 import { mockRikishi, makeMockBasho, makeMockWorld } from "@tests/unit/engine/utils";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";

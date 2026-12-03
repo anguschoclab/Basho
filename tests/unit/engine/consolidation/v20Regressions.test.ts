@@ -11,7 +11,7 @@ import { isYushoContention, isPlayoffScenario } from "@/engine/bout/boutContenti
 import { applyNewRanks } from "@/engine/banzuke/publish/newRanks";
 import { applyBoutResult } from "@/engine/bout/boutResultApplier";
 import { onBashoEnded } from "@/engine/history/records";
-import { planDivisionCallups } from "@/engine/calendar/schedule";
+import { planDivisionCallups } from "@/engine/calendar/callups";
 import { materializeCandidateToRikishiInternal } from "@/engine/generation/TalentPoolMaterialization";
 import { fillVacanciesForNPCWithBidding } from "@/engine/generation/TalentPoolNPCRecruitment";
 import { finalizeSignedCandidates } from "@/engine/generation/TalentPoolMaterialization";

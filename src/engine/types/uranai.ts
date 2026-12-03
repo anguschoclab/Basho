@@ -8,8 +8,26 @@ export interface RitualPolicy {
   weeklyBudgetYen: number;
 }
 
-export type CulturalEventKind = "omikuji" | "yakubarai" | "hatsumode" | "anniversary" | "birthday";
-export type CulturalRitualKind = "omikuji" | "yakubarai" | "kito" | "oharai";
+export type CulturalEventKind =
+  | "omikuji"
+  | "yakubarai"
+  | "hatsumode"
+  | "anniversary"
+  | "birthday"
+  | "setsubun"
+  | "shrine_anniversary"
+  | "yakudoshi_preparation"
+  | "taian_observance";
+export type CulturalRitualKind =
+  | "omikuji"
+  | "yakubarai"
+  | "kito"
+  | "oharai"
+  | "ema"
+  | "omamori"
+  | "hamaya"
+  | "goma"
+  | "ofuda";
 
 
 export type OmikujiFortune = "daikichi" | "kichi" | "chukichi" | "shokichi" | "suekichi" | "kyo" | "daikyo";

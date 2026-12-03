@@ -111,6 +111,26 @@ export function StableCulturePanel({
           </div>
         )}
 
+        {projection.upcomingObservances.length > 0 && (
+          <div className="rounded border border-border/50 p-3">
+            <div className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Seasonal calendar</div>
+            <div className="mt-2 grid gap-2 md:grid-cols-2">
+              {projection.upcomingObservances.slice(0, 6).map((observance) => (
+                <div key={observance.id} className="text-xs rounded bg-muted/20 px-2 py-1.5">
+                  <div className="flex justify-between gap-2">
+                    <span className="font-bold">{observance.title}</span>
+                    <span className="text-muted-foreground">{observance.dateLabel}</span>
+                  </div>
+                  <div className="text-muted-foreground line-clamp-2">{observance.description}</div>
+                  <div className="mt-1 text-[10px] uppercase tracking-wider text-gold/80">
+                    suggested: {observance.recommendedRitual}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {(projection.scheduled.length > 0 || projection.recentReadings.length > 0) && (
           <div className="grid gap-3 md:grid-cols-2">
             {projection.scheduled.length > 0 && (

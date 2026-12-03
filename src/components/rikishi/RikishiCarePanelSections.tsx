@@ -81,6 +81,11 @@ const RITUALS: Array<[CulturalRitualCommand, string]> = [
   ["kito", "Kitō prayer"],
   ["oharai", "Oharai purification"],
   ["yakubarai", "Yakubarai purification"],
+  ["ema", "Ema vow plaque"],
+  ["omamori", "Omamori charm"],
+  ["hamaya", "Hamaya arrow"],
+  ["goma", "Goma fire ritual"],
+  ["ofuda", "Ofuda talisman"],
 ];
 
 /** Paid player-facing uranai actions. These are optional cultural reassurance

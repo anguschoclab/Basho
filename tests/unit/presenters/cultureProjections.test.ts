@@ -47,6 +47,10 @@ describe("projectStableCulture", () => {
     expect(dto.activeEffectCount).toBe(1);
     expect(dto.recentReadings[0].headline).toBe("Omikuji: kichi");
     expect(dto.yakudoshiWatch).toEqual([expect.objectContaining({ targetName: "Yakuman", phase: "main", countedAge: 42 })]);
+    expect(dto.upcomingObservances.some((row) => row.kind === "hatsumode")).toBe(true);
+    expect(dto.upcomingObservances.some((row) => row.kind === "setsubun")).toBe(true);
+    expect(dto.upcomingObservances.some((row) => row.kind === "yakudoshi_preparation" && row.targetName === "Yakuman")).toBe(true);
+    expect(dto.upcomingObservances.every((row) => row.recommendedRitual.length > 0)).toBe(true);
     expect(JSON.stringify(dto)).not.toContain("omenSensitivity");
     expect(JSON.stringify(dto)).not.toContain("birthTime");
   });

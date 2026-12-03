@@ -9,7 +9,7 @@
  * cluster extracts).
  */
 
-import type { DivisionCallupPlan } from "./schedule";
+import type { DivisionCallupPlan } from "./callups";
 
 import type { BashoState, MatchSchedule } from "@/engine/types/basho";
 import type { Division } from "@/engine/types/banzuke";
