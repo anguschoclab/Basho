@@ -23,6 +23,7 @@ import {
 } from "@/engine/narrative/postBashoPress/prizes";
 import { generateLowerDivisionChampionLines } from "@/engine/narrative/postBashoPress/lowerDivision";
 import { generateRunnerUpLines } from "@/engine/narrative/postBashoPress/runnerUp";
+import { recentCulturalReadingForRikishi } from "@/engine/uranai/narrativeReadings";
 
 export interface PressConferenceContext {
   yushoId: Id;
@@ -269,6 +270,26 @@ function emitPressNotables(
           rikishiId: r.id,
         }),
         `press-twilight-${r.id}-${bashoName}-${year}`,
+        "notable"
+      );
+      notables++;
+      continue;
+    }
+
+    // Cultural-reading texture — a deliberate consultation or rite can become
+    // a press question after the tournament. It is strictly narrative and the
+    // template must not imply that fortune decided sporting results.
+    const culturalReading = recentCulturalReadingForRikishi(world, r, 21);
+    if (culturalReading) {
+      emitLine(
+        lines,
+        BardEngine.resolve(pressRng, "post_basho_press.uranai_reading", {
+          SHIKONA: r.shikona,
+          READING_HEADLINE: culturalReading.headline,
+          SENTIMENT: culturalReading.sentiment,
+          rikishiId: r.id,
+        }),
+        `press-uranai-${r.id}-${bashoName}-${year}`,
         "notable"
       );
       notables++;

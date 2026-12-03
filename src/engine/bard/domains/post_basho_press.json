@@ -302,5 +302,13 @@
   "bubble_watch_escape": [
     "%SHIKONA% survived on the bubble — %N% losses, but just enough wins to cling to the division.",
     "\"I thought I was gone,\" %SHIKONA% admitted after %N% losses. \"A lucky escape — I have to rebuild.\""
+  ],
+  "uranai_reading": [
+    "%SHIKONA% is asked about %READING_HEADLINE%: 'The reading was a talking point, but sumo is decided on the dohyo.'",
+    "'I appreciated the ritual,' %SHIKONA% says of %READING_HEADLINE%. 'It settled my heart. It did not win any bouts for me.'",
+    "Questions turn to %READING_HEADLINE%. %SHIKONA% smiles faintly: 'Some people believe deeply, some don't. I only tried to prepare well.'",
+    "%SHIKONA% acknowledges the stable's recent observance — %READING_HEADLINE% — while insisting that training, not fortune, shaped the tournament.",
+    "The press asks whether %READING_HEADLINE% changed the basho. %SHIKONA% answers that omens are conversation and culture, never a substitute for good sumo.",
+    "After a %SENTIMENT% reading, %SHIKONA% says the rite mattered as a shared moment at the stable, not as a promise of wins."
   ]
 }

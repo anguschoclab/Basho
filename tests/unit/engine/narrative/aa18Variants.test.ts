@@ -165,3 +165,48 @@ describe("retirement variants", () => {
     expect(lines.some((l) => /basement|lower tiers|persistence|years/i.test(l.text))).toBe(true);
   });
 });
+
+describe("uranai post-basho press texture", () => {
+  it("references a recent reading without claiming fortune caused results", () => {
+    const c = champ();
+    const cultural = mockRikishi("cultural", {
+      division: "makuuchi",
+      rank: "maegashira",
+      personId: "p-cultural",
+      currentBashoWins: 8,
+      currentBashoLosses: 7,
+    });
+    const world = makeMockWorld({
+      rikishi: new Map([
+        ["champ", c],
+        ["cultural", cultural],
+      ]),
+      year: 2025,
+      activeRikishiIds: new Set(["champ", "cultural"]),
+    });
+    world.culture = {
+      version: 1,
+      heyas: {
+        [cultural.heyaId]: {
+          readings: {
+            reading1: {
+              actionKey: "reading1",
+              personId: "p-cultural",
+              date: { year: 2025, month: 1, day: 1 },
+              kind: "ritual",
+              ritual: "goma",
+              sentiment: "auspicious",
+              headline: "Goma fire ritual",
+              detail: "A fire ritual frames the burning away of obstacles.",
+            },
+          },
+        },
+      },
+    };
+    const lines = PostBashoPressService.generatePressConference(world, baseCtx);
+    const culturalLines = lines.filter((l) => l.id.includes("press-uranai-cultural"));
+    expect(culturalLines).toHaveLength(1);
+    expect(culturalLines[0].text).toContain("Goma fire ritual");
+    expect(culturalLines[0].text).toMatch(/not (win|a promise)|never a substitute|decided on the dohyo|not fortune/i);
+  });
+});
