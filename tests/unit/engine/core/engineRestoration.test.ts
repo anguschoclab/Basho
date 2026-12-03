@@ -59,7 +59,7 @@ describe("Engine Restoration Verification", () => {
     // Engine allows 0-2 Yokozuna (v1.2 realism rules)
     expect(yokozuna.length).toBeGreaterThanOrEqual(0);
     expect(yokozuna.length).toBeLessThanOrEqual(2);
-    expect(ozeki.length).toBeGreaterThanOrEqual(1); // Usually 2, but allow for varience
+    expect(ozeki.length).toBeGreaterThanOrEqual(1); // Usually 2, but allow for variance
     expect(sekiwake.length).toBeGreaterThanOrEqual(2);
     expect(komusubi.length).toBeGreaterThanOrEqual(2);
   });

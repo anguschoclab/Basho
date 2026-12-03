@@ -1,0 +1,51 @@
+# typos-cli configuration — sumo-manager-pro
+# Triaged 2026-12-03: the corpus is dominated by romanized Japanese sumo
+# vocabulary, deliberate abbreviations, and archived artifacts — NOT typos.
+
+[files]
+# Frozen history — archived audits/plans/baselines are verbatim artifacts;
+# spellchecking them adds noise with zero value.
+extend-exclude = [
+  "docs/audit/archive/**",
+  "docs/superpowers/plans/archive/**",
+  "docs/archive/**",
+]
+
+[default.extend-words]
+# --- Romanized Japanese sumo terms & name components ---
+eto = "eto"          #  zodiac (uranai compatibility: etoDelta, etoNote)
+Eto = "Eto"
+ba = "ba"            # /keiko-ba training ring; also suffix in compounds
+Ba = "Ba"
+BA = "BA"
+kake = "kake"        # kimarite technique family (uchigake etc.)
+tak = "tak"          # shikona component
+toi = "toi"          # shikona component
+mak = "mak"          # shikona/maku- compounds
+Ono = "Ono"          # Japanese surname
+Mitake = "Mitake"    # shikona component (cf. Mitakeumi)
+# --- Deliberate abbreviations in code/tests ---
+lits = "lits"        # literals (test locals)
+Lits = "Lits"
+opps = "opps"        # opponents arrays in tests
+strat = "strat"      # strategist ids/archetypes
+Strat = "Strat"
+anc = "anc"          # ancestral heya id fragments
+mis = "mis"          # hyphenated prefix usage (mis-categorized)
+PN = "PN"            # PNG refs in asset scripts
+# --- Chosen spellings (accepted variants, used consistently) ---
+vermillion = "vermillion"   # design-bible color name; variant spelling kept deliberately
+Vermillion = "Vermillion"
+togglable = "togglable"     # accepted variant of toggleable
+# --- Triaged remainder (round 2) ---
+hime = "hime"        # shikona suffix (princess) in FORMER_SHIKONA_SUFFIXES
+ake = "ake"          # shikona component / substring-search test input
+mor = "mor"          # test id fragments (mor-bN morning bouts)
+inh = "inh"          # inheritance test id fragments
+ede = "ede"          # hex fragments (commit hashes, avatar asset filenames)
+ded = "ded"          # hex fragments (commit hashes)
+collaps = "collaps"  # width-constrained ASCII-table abbreviation in design-bible
+browseable = "browseable"  # accepted variant spelling in constitution doc
+unparseable = "unparseable"  # standard tech usage (parse -> parseable)
+aways = "aways"      # deliberate noun coinage "walk-aways"
+forin = "forin"      # for...in loop contraction in test filename
