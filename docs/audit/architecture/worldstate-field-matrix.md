@@ -2,7 +2,7 @@
 
 > Status: GENERATED
 > Generated: 2026-12-03
-> Commit: 2ab24b647
+> Commit: 429386e82
 > Methodology: Direct-property extraction from WorldState plus persist/exclude and textual read/write candidate scan.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: none
@@ -63,6 +63,7 @@
 | `shimpanPool` | PERSISTED_CANDIDATE | yes | 14 | 3 | 1 | 1 |
 | `sparringPairs` | PERSISTED_CANDIDATE | yes | 7 | 3 | 0 | 1 |
 | `staff` | PERSISTED_CANDIDATE | yes | 76 | 8 | 6 | 18 |
+| `training` | UNCLASSIFIED | no | 197 | 13 | 10 | 51 |
 | `trainingState` | PERSISTED_CANDIDATE | yes | 25 | 4 | 2 | 5 |
 | `transientContext` | DELIBERATELY_NON_PERSISTED | no | 23 | 9 | 2 | 1 |
 | `tutorialState` | PERSISTED_CANDIDATE | yes | 7 | 2 | 0 | 1 |

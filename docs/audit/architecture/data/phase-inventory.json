@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-03",
-  "commit": "2ab24b647",
+  "commit": "429386e82",
   "phases": [
     {
       "path": "src/engine/tick/phases/boundHistoryArrays.ts",
@@ -2165,6 +2165,7 @@
         "src/engine/core/RNGRegistry.ts",
         "src/engine/core/StateImpact.ts",
         "src/engine/core/idIntegrity.ts",
+        "src/engine/core/impactMerge.ts",
         "src/engine/core/queries.ts",
         "src/engine/core/selectors.ts",
         "src/engine/economy/FinanceCalculator.ts",
@@ -2480,7 +2481,7 @@
     {
       "path": "src/engine/tick/phases/phase01_week_npc_ai.ts",
       "name": "phase01_week_npc_ai",
-      "lines": 705,
+      "lines": 708,
       "references": [
         "src/engine/tick/phases/index.ts",
         "src/engine/tick/phases/npc_ai/events.ts",

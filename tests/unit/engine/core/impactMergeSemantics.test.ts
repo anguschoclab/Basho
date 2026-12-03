@@ -299,3 +299,26 @@ describe("lossy-write discrimination — ambiguous superset replacement does not
     warnSpy.mockRestore();
   });
 });
+
+
+describe("trainingUpdates segment channel — migration infrastructure", () => {
+  it("trainingUpdates merge key-level — disjoint subfield writes compose without clobbering", () => {
+    const i1 = createImpactBuilder("t1").updateTraining({ bashoNpcPosture: { h1: "standard" } }).build();
+    const i2 = createImpactBuilder("t2").updateTraining({ customKeshoConfigs: { r1: {} } }).build();
+    const merged = mergeImpacts([i1, i2]);
+    expect(merged.trainingUpdates?.bashoNpcPosture).toEqual({ h1: "standard" });
+    expect(merged.trainingUpdates?.customKeshoConfigs).toEqual({ r1: {} });
+  });
+
+  it("trainingUpdates resolve granularly — sibling subfields survive disjoint writes", () => {
+    const world = MockFactory.createWorld();
+    world.training = {
+      bashoNpcPosture: { h1: "aggressive" },
+      sparringPairs: new Map([["h1", { heyaId: "h1", pairs: {} }]]),
+    };
+    const i1 = createImpactBuilder("t1").updateTraining({ bashoNpcPosture: {} }).build();
+    const out = resolveImpacts(world, [i1]);
+    expect(out.training?.bashoNpcPosture).toEqual({});
+    expect(out.training?.sparringPairs?.get("h1")?.heyaId).toBe("h1");
+  });
+});

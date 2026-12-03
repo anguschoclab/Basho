@@ -112,6 +112,9 @@ function absorbSegmentChannels(overlay: WorldState, impact: StateImpact): void {
   if (impact.historyUpdates) {
     overlay.history = { ...overlay.history, ...impact.historyUpdates };
   }
+  if (impact.trainingUpdates) {
+    overlay.training = { ...(overlay.training ?? {}), ...impact.trainingUpdates };
+  }
 }
 
 /**

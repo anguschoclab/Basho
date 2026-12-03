@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-03",
-  "commit": "2ab24b647",
+  "commit": "429386e82",
   "files": [
     {
       "path": "src/app/App.tsx",
@@ -4678,7 +4678,7 @@
       "path": "src/engine/core/ImpactBuilder.ts",
       "category": "ENGINE",
       "domain": "core",
-      "lines": 781,
+      "lines": 800,
       "importCount": 16,
       "exportCount": 11
     },
@@ -4686,7 +4686,7 @@
       "path": "src/engine/core/ImpactResolver.ts",
       "category": "ENGINE",
       "domain": "core",
-      "lines": 916,
+      "lines": 924,
       "importCount": 9,
       "exportCount": 3
     },
@@ -4718,7 +4718,7 @@
       "path": "src/engine/core/StateImpact.ts",
       "category": "ENGINE",
       "domain": "core",
-      "lines": 407,
+      "lines": 416,
       "importCount": 16,
       "exportCount": 7
     },
@@ -4734,7 +4734,7 @@
       "path": "src/engine/core/impactMerge.ts",
       "category": "ENGINE",
       "domain": "core",
-      "lines": 322,
+      "lines": 325,
       "importCount": 6,
       "exportCount": 5
     },
@@ -7086,7 +7086,7 @@
       "path": "src/engine/tick/phases/phase01_week_npc_ai.ts",
       "category": "ENGINE",
       "domain": "tick",
-      "lines": 705,
+      "lines": 708,
       "importCount": 33,
       "exportCount": 1
     },
@@ -7654,9 +7654,9 @@
       "path": "src/engine/types/world.ts",
       "category": "ENGINE",
       "domain": "types",
-      "lines": 581,
+      "lines": 601,
       "importCount": 35,
-      "exportCount": 18
+      "exportCount": 19
     },
     {
       "path": "src/engine/uranai/actions.ts",

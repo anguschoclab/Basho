@@ -452,6 +452,14 @@ function _applyImpact(result: WorldState, impact: StateImpact): WorldState {
     };
   }
 
+  // world.training — same granular-composition contract as the other segments.
+  if (impact.trainingUpdates) {
+    result = {
+      ...result,
+      training: { ...(result.training ?? {}), ...impact.trainingUpdates },
+    };
+  }
+
   // Apply array appends
   result = applyArrayAppends(result, impact.arrayAppends);
 

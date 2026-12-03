@@ -329,6 +329,23 @@ export interface HistoryState {
   achievements?: import("@/engine/achievements/AchievementService").PlayerAchievement[];
 }
 
+/**
+ * Training-domain substructure of WorldState — the fifth incremental
+ * segmentation slice (Wave 6). Groups per-heya training plans, sparring
+ * chemistry, active-basho NPC posture, and player custom kesho configuration.
+ * All fields persist.
+ *
+ * The pre-segmentation flat `trainingState` map is deliberately renamed to
+ * `heyaStates` here: `world.training.trainingState` would be needlessly
+ * repetitive. The map remains keyed by heya id.
+ */
+export interface TrainingState {
+  heyaStates?: IdMapRuntime<HeyaTrainingState>;
+  sparringPairs?: IdMapRuntime<SparringState>;
+  bashoNpcPosture?: Record<Id, "conservative" | "standard" | "aggressive">;
+  customKeshoConfigs?: Record<string, Partial<import("@/engine/types/keshoMawashi").KeshoMawashi>>;
+}
+
 export interface WorldState {
   staff: IdMapRuntime<Staff>;
   lineage?: LineageEdge[];
@@ -543,6 +560,9 @@ export interface WorldState {
 
   /** History/records-domain state — completed basho ledger, honors, records, objectives, achievements. See HistoryState. */
   history: HistoryState;
+
+  /** Training-domain state — heya training, sparring, NPC posture, custom kesho. See TrainingState. */
+  training?: TrainingState;
 
   // Heya brand identities for kesho-mawashi generation
   heyaBrandIdentities?: IdMapRuntime<import("@/engine/types/keshoMawashi").HeyaBrandIdentity>;
