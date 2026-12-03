@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-02",
-  "commit": "57bec0743",
+  "generated": "2026-12-03",
+  "commit": "b56a56ac5",
   "files": [
     {
       "path": "src/app/App.tsx",
@@ -1990,7 +1990,7 @@
       "path": "src/components/rikishi/RikishiCarePanelSections.tsx",
       "category": "UI",
       "domain": "rikishi",
-      "lines": 241,
+      "lines": 246,
       "importCount": 7,
       "exportCount": 4
     },
@@ -2102,7 +2102,7 @@
       "path": "src/components/rikishi/RikishiUranaiCard.tsx",
       "category": "UI",
       "domain": "rikishi",
-      "lines": 47,
+      "lines": 71,
       "importCount": 5,
       "exportCount": 1
     },
@@ -2486,7 +2486,7 @@
       "path": "src/components/stable/StableCulturePanel.tsx",
       "category": "UI",
       "domain": "stable",
-      "lines": 129,
+      "lines": 180,
       "importCount": 8,
       "exportCount": 1
     },
@@ -3926,9 +3926,25 @@
       "path": "src/engine/banzuke/banzukeOps.ts",
       "category": "ENGINE",
       "domain": "banzuke",
-      "lines": 1048,
-      "importCount": 14,
+      "lines": 501,
+      "importCount": 11,
       "exportCount": 5
+    },
+    {
+      "path": "src/engine/banzuke/banzukeQuota.ts",
+      "category": "ENGINE",
+      "domain": "banzuke",
+      "lines": 268,
+      "importCount": 6,
+      "exportCount": 6
+    },
+    {
+      "path": "src/engine/banzuke/banzukeScoring.ts",
+      "category": "ENGINE",
+      "domain": "banzuke",
+      "lines": 352,
+      "importCount": 11,
+      "exportCount": 4
     },
     {
       "path": "src/engine/banzuke/banzukeSnapshot.ts",
@@ -4366,8 +4382,8 @@
       "path": "src/engine/bout/narrative/interview.ts",
       "category": "ENGINE",
       "domain": "bout",
-      "lines": 469,
-      "importCount": 10,
+      "lines": 486,
+      "importCount": 12,
       "exportCount": 1
     },
     {
@@ -4579,6 +4595,14 @@
       "exportCount": 14
     },
     {
+      "path": "src/engine/calendar/callups.ts",
+      "category": "ENGINE",
+      "domain": "calendar",
+      "lines": 252,
+      "importCount": 8,
+      "exportCount": 3
+    },
+    {
       "path": "src/engine/calendar/civilDate.ts",
       "category": "ENGINE",
       "domain": "calendar",
@@ -4598,9 +4622,9 @@
       "path": "src/engine/calendar/schedule.ts",
       "category": "ENGINE",
       "domain": "calendar",
-      "lines": 1086,
-      "importCount": 18,
-      "exportCount": 10
+      "lines": 540,
+      "importCount": 12,
+      "exportCount": 7
     },
     {
       "path": "src/engine/calendar/scheduleHelpers.ts",
@@ -4609,6 +4633,14 @@
       "lines": 97,
       "importCount": 6,
       "exportCount": 5
+    },
+    {
+      "path": "src/engine/calendar/torikumiHelpers.ts",
+      "category": "ENGINE",
+      "domain": "calendar",
+      "lines": 370,
+      "importCount": 16,
+      "exportCount": 10
     },
     {
       "path": "src/engine/calendar/worldCivilDate.ts",
@@ -4646,9 +4678,9 @@
       "path": "src/engine/core/ImpactResolver.ts",
       "category": "ENGINE",
       "domain": "core",
-      "lines": 1079,
-      "importCount": 10,
-      "exportCount": 4
+      "lines": 817,
+      "importCount": 9,
+      "exportCount": 3
     },
     {
       "path": "src/engine/core/RNGRegistry.ts",
@@ -4670,8 +4702,8 @@
       "path": "src/engine/core/SimulationRunner.ts",
       "category": "ENGINE",
       "domain": "core",
-      "lines": 106,
-      "importCount": 13,
+      "lines": 107,
+      "importCount": 14,
       "exportCount": 2
     },
     {
@@ -4689,6 +4721,14 @@
       "lines": 763,
       "importCount": 2,
       "exportCount": 8
+    },
+    {
+      "path": "src/engine/core/impactMerge.ts",
+      "category": "ENGINE",
+      "domain": "core",
+      "lines": 297,
+      "importCount": 5,
+      "exportCount": 5
     },
     {
       "path": "src/engine/core/queries.ts",
@@ -5059,6 +5099,14 @@
       "exportCount": 1
     },
     {
+      "path": "src/engine/generation/FamilyNetworkService.ts",
+      "category": "ENGINE",
+      "domain": "generation",
+      "lines": 100,
+      "importCount": 7,
+      "exportCount": 2
+    },
+    {
       "path": "src/engine/generation/FightingNameEarly.ts",
       "category": "ENGINE",
       "domain": "generation",
@@ -5086,7 +5134,7 @@
       "path": "src/engine/generation/PersonIdentityService.ts",
       "category": "ENGINE",
       "domain": "generation",
-      "lines": 215,
+      "lines": 218,
       "importCount": 6,
       "exportCount": 8
     },
@@ -5198,8 +5246,8 @@
       "path": "src/engine/generation/WorldFactory.ts",
       "category": "ENGINE",
       "domain": "generation",
-      "lines": 301,
-      "importCount": 28,
+      "lines": 303,
+      "importCount": 29,
       "exportCount": 4
     },
     {
@@ -5694,8 +5742,8 @@
       "path": "src/engine/lifecycle/concludeBasho.ts",
       "category": "ENGINE",
       "domain": "lifecycle",
-      "lines": 503,
-      "importCount": 20,
+      "lines": 504,
+      "importCount": 21,
       "exportCount": 1
     },
     {
@@ -6926,8 +6974,8 @@
       "path": "src/engine/tick/phases/phase01_basho_bouts.ts",
       "category": "ENGINE",
       "domain": "tick",
-      "lines": 235,
-      "importCount": 9,
+      "lines": 236,
+      "importCount": 10,
       "exportCount": 1
     },
     {
@@ -6966,8 +7014,8 @@
       "path": "src/engine/tick/phases/phase01_daily_micro.ts",
       "category": "ENGINE",
       "domain": "tick",
-      "lines": 49,
-      "importCount": 8,
+      "lines": 50,
+      "importCount": 9,
       "exportCount": 1
     },
     {
@@ -7022,8 +7070,8 @@
       "path": "src/engine/tick/phases/phase01_week_governance.ts",
       "category": "ENGINE",
       "domain": "tick",
-      "lines": 308,
-      "importCount": 18,
+      "lines": 309,
+      "importCount": 19,
       "exportCount": 1
     },
     {
@@ -7094,8 +7142,8 @@
       "path": "src/engine/tick/phases/phase01_week_training.ts",
       "category": "ENGINE",
       "domain": "tick",
-      "lines": 172,
-      "importCount": 13,
+      "lines": 173,
+      "importCount": 14,
       "exportCount": 1
     },
     {
@@ -7126,8 +7174,8 @@
       "path": "src/engine/tick/phases/phase05_monthly_boundary.ts",
       "category": "ENGINE",
       "domain": "tick",
-      "lines": 303,
-      "importCount": 30,
+      "lines": 304,
+      "importCount": 31,
       "exportCount": 1
     },
     {
@@ -7510,9 +7558,9 @@
       "path": "src/engine/types/person.ts",
       "category": "ENGINE",
       "domain": "types",
-      "lines": 76,
+      "lines": 92,
       "importCount": 2,
-      "exportCount": 8
+      "exportCount": 11
     },
     {
       "path": "src/engine/types/records.ts",
@@ -7590,9 +7638,9 @@
       "path": "src/engine/types/uranai.ts",
       "category": "ENGINE",
       "domain": "types",
-      "lines": 99,
+      "lines": 140,
       "importCount": 3,
-      "exportCount": 13
+      "exportCount": 15
     },
     {
       "path": "src/engine/types/world.ts",
@@ -7614,15 +7662,15 @@
       "path": "src/engine/uranai/calculations.ts",
       "category": "ENGINE",
       "domain": "uranai",
-      "lines": 200,
+      "lines": 293,
       "importCount": 4,
-      "exportCount": 11
+      "exportCount": 18
     },
     {
       "path": "src/engine/uranai/compatibility.ts",
       "category": "ENGINE",
       "domain": "uranai",
-      "lines": 100,
+      "lines": 114,
       "importCount": 2,
       "exportCount": 3
     },
@@ -7630,7 +7678,7 @@
       "path": "src/engine/uranai/culturalActions.ts",
       "category": "ENGINE",
       "domain": "uranai",
-      "lines": 283,
+      "lines": 294,
       "importCount": 10,
       "exportCount": 8
     },
@@ -7638,9 +7686,17 @@
       "path": "src/engine/uranai/datePreparation.ts",
       "category": "ENGINE",
       "domain": "uranai",
-      "lines": 51,
-      "importCount": 6,
+      "lines": 52,
+      "importCount": 7,
       "exportCount": 2
+    },
+    {
+      "path": "src/engine/uranai/directions.ts",
+      "category": "ENGINE",
+      "domain": "uranai",
+      "lines": 276,
+      "importCount": 3,
+      "exportCount": 11
     },
     {
       "path": "src/engine/uranai/effectApplication.ts",
@@ -7659,11 +7715,35 @@
       "exportCount": 4
     },
     {
+      "path": "src/engine/uranai/narrativeReadings.ts",
+      "category": "ENGINE",
+      "domain": "uranai",
+      "lines": 27,
+      "importCount": 5,
+      "exportCount": 1
+    },
+    {
       "path": "src/engine/uranai/readings.ts",
       "category": "ENGINE",
       "domain": "uranai",
-      "lines": 237,
-      "importCount": 8,
+      "lines": 324,
+      "importCount": 10,
+      "exportCount": 2
+    },
+    {
+      "path": "src/engine/uranai/seasonalObservances.ts",
+      "category": "ENGINE",
+      "domain": "uranai",
+      "lines": 167,
+      "importCount": 5,
+      "exportCount": 3
+    },
+    {
+      "path": "src/engine/uranai/socialTexture.ts",
+      "category": "ENGINE",
+      "domain": "uranai",
+      "lines": 80,
+      "importCount": 2,
       "exportCount": 2
     },
     {
@@ -8726,8 +8806,8 @@
       "path": "src/presenters/projections/cultureProjections.ts",
       "category": "PRESENTER",
       "domain": "projections",
-      "lines": 85,
-      "importCount": 5,
+      "lines": 103,
+      "importCount": 7,
       "exportCount": 2
     },
     {
@@ -9046,8 +9126,8 @@
       "path": "src/presenters/projections/uranaiProjections.ts",
       "category": "PRESENTER",
       "domain": "projections",
-      "lines": 97,
-      "importCount": 2,
+      "lines": 110,
+      "importCount": 3,
       "exportCount": 2
     },
     {

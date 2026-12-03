@@ -1,8 +1,8 @@
 # Wiring Inventory
 
 > Status: GENERATED
-> Generated: 2026-12-02
-> Commit: 57bec0743
+> Generated: 2026-12-03
+> Commit: b56a56ac5
 > Methodology: AST-light source scan: every src TS/TSX file is inventoried; generated rows are evidence inputs, not automatic deletion verdicts.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: docs/audit/archive/wiring-inventory-2026-10-08.md
@@ -12,10 +12,10 @@ Exhaustive file rows live in [data/module-inventory.json](data/module-inventory.
 | Category | Files | Lines |
 | --- | --- | --- |
 | APP | 6 | 767 |
-| UI | 394 | 51845 |
+| UI | 394 | 51925 |
 | OTHER | 113 | 12718 |
-| ENGINE | 513 | 107888 |
+| ENGINE | 523 | 109014 |
 | LIB | 9 | 447 |
 | PAGE | 39 | 5951 |
-| PRESENTER | 82 | 8770 |
+| PRESENTER | 82 | 8801 |
 | STATE | 16 | 2428 |

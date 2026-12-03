@@ -1,8 +1,8 @@
 # Subsystem Service Map
 
 > Status: GENERATED
-> Generated: 2026-12-02
-> Commit: 57bec0743
+> Generated: 2026-12-03
+> Commit: b56a56ac5
 > Methodology: Service filename scan plus exact basename references across tick, worker, presenter, and other source files.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: docs/audit/archive/subsystem-service-map-c2.md
@@ -14,7 +14,7 @@
 | `ExhibitionBashoService` | basho | `src/engine/basho/ExhibitionBashoService.ts` | 1 | 0 | 0 | 0 |
 | `NakabiService` | basho | `src/engine/basho/NakabiService.ts` | 1 | 0 | 2 | 1 |
 | `BookmarkService` | bookmark | `src/engine/bookmark/BookmarkService.ts` | 0 | 1 | 1 | 1 |
-| `TraditionalCalendarService` | calendar | `src/engine/calendar/TraditionalCalendarService.ts` | 0 | 0 | 0 | 1 |
+| `TraditionalCalendarService` | calendar | `src/engine/calendar/TraditionalCalendarService.ts` | 0 | 0 | 0 | 3 |
 | `GlobalCupService` | economy | `src/engine/economy/GlobalCupService.ts` | 2 | 0 | 0 | 0 |
 | `InfrastructureService` | economy | `src/engine/economy/InfrastructureService.ts` | 2 | 1 | 1 | 3 |
 | `KachiNokoriService` | economy | `src/engine/economy/KachiNokoriService.ts` | 1 | 0 | 1 | 0 |
@@ -27,8 +27,9 @@
 | `chainService` | events | `src/engine/events/chains/chainService.ts` | 1 | 0 | 0 | 1 |
 | `CandidatePoolService` | generation | `src/engine/generation/CandidatePoolService.ts` | 1 | 1 | 1 | 1 |
 | `FamilyBondService` | generation | `src/engine/generation/FamilyBondService.ts` | 0 | 0 | 0 | 1 |
+| `FamilyNetworkService` | generation | `src/engine/generation/FamilyNetworkService.ts` | 0 | 0 | 0 | 1 |
 | `MaezumoService` | generation | `src/engine/generation/MaezumoService.ts` | 0 | 0 | 0 | 2 |
-| `PersonIdentityService` | generation | `src/engine/generation/PersonIdentityService.ts` | 0 | 0 | 0 | 10 |
+| `PersonIdentityService` | generation | `src/engine/generation/PersonIdentityService.ts` | 0 | 0 | 0 | 11 |
 | `TalentPoolService` | generation | `src/engine/generation/TalentPoolService.ts` | 3 | 1 | 3 | 3 |
 | `TalentPoolStateService` | generation | `src/engine/generation/TalentPoolStateService.ts` | 0 | 0 | 0 | 5 |
 | `GomenfudaService` | governance | `src/engine/governance/services/GomenfudaService.ts` | 1 | 1 | 1 | 0 |

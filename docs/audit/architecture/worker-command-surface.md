@@ -1,8 +1,8 @@
 # Worker Command Surface
 
 > Status: GENERATED
-> Generated: 2026-12-02
-> Commit: 57bec0743
+> Generated: 2026-12-03
+> Commit: b56a56ac5
 > Methodology: Exact extraction of type literals from engine/worker/types.ts, filtered against worker response types, plus textual dispatch/handler evidence.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: docs/audit/archive/worker-command-surface-c3.md
