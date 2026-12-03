@@ -2,7 +2,7 @@
 
 > Status: GENERATED
 > Generated: 2026-12-03
-> Commit: b56a56ac5
+> Commit: 562f701e2
 > Methodology: Exact extraction of type literals from engine/worker/types.ts, filtered against worker response types, plus textual dispatch/handler evidence.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: docs/audit/archive/worker-command-surface-c3.md
@@ -61,7 +61,7 @@
 | `RESUME_SIM` | HAS_EXACT_DISPATCH | 1 | `src/components/layout/TopNavBarSections.tsx`<br>`src/state/stores/gameStore.ts` | `src/components/layout/TopNavBarSections.tsx`<br>`src/state/stores/gameStore.ts` | 0 | playerHeyaId |
 | `RETIRE_RIKISHI` | HAS_EXACT_DISPATCH | 2 | `src/state/game/provider/useCommandActions.ts` | `src/state/game/provider/useCommandActions.ts` | 0 | playerHeyaId, if (! |
 | `RETURN_MYOSEKI_LEASE` | HAS_EXACT_DISPATCH | 1 | `src/hooks/useMyosekiMarket.ts` | `src/hooks/useMyosekiMarket.ts` | 0 | playerHeyaId |
-| `SCHEDULE_CULTURAL_EVENT` | HAS_INDIRECT_DISPATCH_CANDIDATE | 2 | — | `src/components/rikishi/RikishiCarePanelSections.tsx` | 0 | playerHeyaId, if (! |
+| `SCHEDULE_CULTURAL_EVENT` | HAS_EXACT_DISPATCH | 2 | `src/components/stable/StablePageTabs.tsx` | `src/components/rikishi/RikishiCarePanelSections.tsx`<br>`src/components/stable/StablePageTabs.tsx` | 0 | playerHeyaId, if (! |
 | `SCOUT_CANDIDATE` | HAS_EXACT_DISPATCH | 1 | `src/hooks/useRecruitingState.ts`<br>`src/pages/TalentPoolPage.tsx` | `src/hooks/useRecruitingState.ts`<br>`src/pages/TalentPoolPage.tsx` | 0 | playerHeyaId |
 | `SCOUT_POOL` | HAS_EXACT_DISPATCH | 1 | `src/hooks/useRecruitingState.ts`<br>`src/pages/TalentPoolPage.tsx` | `src/hooks/useRecruitingState.ts`<br>`src/pages/TalentPoolPage.tsx` | 0 | playerHeyaId |
 | `SEND_SCOUT` | HAS_EXACT_DISPATCH | 1 | `src/pages/ScoutingPage.tsx` | `src/pages/ScoutingPage.tsx` | 0 | playerHeyaId |

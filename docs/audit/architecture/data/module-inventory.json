@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-03",
-  "commit": "b56a56ac5",
+  "commit": "562f701e2",
   "files": [
     {
       "path": "src/app/App.tsx",
@@ -2486,7 +2486,7 @@
       "path": "src/components/stable/StableCulturePanel.tsx",
       "category": "UI",
       "domain": "stable",
-      "lines": 180,
+      "lines": 275,
       "importCount": 8,
       "exportCount": 1
     },
@@ -2526,7 +2526,7 @@
       "path": "src/components/stable/StablePageTabs.tsx",
       "category": "UI",
       "domain": "stable",
-      "lines": 332,
+      "lines": 343,
       "importCount": 33,
       "exportCount": 5
     },
@@ -4214,8 +4214,8 @@
       "path": "src/engine/bout/boutNarrative.ts",
       "category": "ENGINE",
       "domain": "bout",
-      "lines": 60,
-      "importCount": 12,
+      "lines": 61,
+      "importCount": 13,
       "exportCount": 3
     },
     {
@@ -4347,6 +4347,14 @@
       "exportCount": 6
     },
     {
+      "path": "src/engine/bout/narrative/aftermath.ts",
+      "category": "ENGINE",
+      "domain": "bout",
+      "lines": 1832,
+      "importCount": 19,
+      "exportCount": 1
+    },
+    {
       "path": "src/engine/bout/narrative/ceremony.ts",
       "category": "ENGINE",
       "domain": "bout",
@@ -4382,8 +4390,8 @@
       "path": "src/engine/bout/narrative/interview.ts",
       "category": "ENGINE",
       "domain": "bout",
-      "lines": 486,
-      "importCount": 12,
+      "lines": 512,
+      "importCount": 13,
       "exportCount": 1
     },
     {
@@ -4414,9 +4422,9 @@
       "path": "src/engine/bout/narrative/postbout.ts",
       "category": "ENGINE",
       "domain": "bout",
-      "lines": 2146,
-      "importCount": 21,
-      "exportCount": 2
+      "lines": 392,
+      "importCount": 7,
+      "exportCount": 1
     },
     {
       "path": "src/engine/bout/narrative/prelude.ts",
@@ -5102,9 +5110,9 @@
       "path": "src/engine/generation/FamilyNetworkService.ts",
       "category": "ENGINE",
       "domain": "generation",
-      "lines": 100,
-      "importCount": 7,
-      "exportCount": 2
+      "lines": 134,
+      "importCount": 8,
+      "exportCount": 4
     },
     {
       "path": "src/engine/generation/FightingNameEarly.ts",
@@ -5198,8 +5206,8 @@
       "path": "src/engine/generation/TalentPoolMaterialization.ts",
       "category": "ENGINE",
       "domain": "generation",
-      "lines": 347,
-      "importCount": 16,
+      "lines": 354,
+      "importCount": 17,
       "exportCount": 2
     },
     {
@@ -5942,8 +5950,8 @@
       "path": "src/engine/narrative/PostBashoPressService.ts",
       "category": "ENGINE",
       "domain": "narrative",
-      "lines": 311,
-      "importCount": 14,
+      "lines": 332,
+      "importCount": 15,
       "exportCount": 2
     },
     {
@@ -7950,7 +7958,7 @@
       "path": "src/engine/worker/commands/types.ts",
       "category": "ENGINE",
       "domain": "worker",
-      "lines": 24,
+      "lines": 23,
       "importCount": 1,
       "exportCount": 2
     },

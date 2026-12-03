@@ -8,13 +8,12 @@ import type { CommandResult, EngineCommand } from "@/engine/worker/types";
 
 /**
  * Handler outcome during the Wave 4 migration: unmigrated legacy handlers
- * still fall through with no return (void) and post no COMMAND_RESULT, while
- * migrated handlers return a CommandResult. `void` in the union is intentional
- * and required — it is the honest type of a fall-through handler. Tracked by
- * the migration ratchet (tests/unit/audit/commandResultMigration.test.ts).
+ * still fall through with no COMMAND_RESULT, while migrated handlers return a
+ * CommandResult. Contextual typing permits implementation bodies with no
+ * explicit return even though the declared absent case is undefined. Tracked
+ * by the migration ratchet (tests/unit/audit/commandResultMigration.test.ts).
  */
-// eslint-disable-next-line @typescript-eslint/no-invalid-void-type
-export type MaybeCommandResult = void | CommandResult;
+export type MaybeCommandResult = CommandResult | undefined;
 
 /** Map of command type -> handler. Handler modules return partial maps. */
 export type CommandHandlerMap = Partial<{

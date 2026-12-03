@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-03",
-  "commit": "b56a56ac5",
+  "commit": "562f701e2",
   "commands": [
     {
       "type": "ACCEPT_EXHIBITION",
@@ -1236,6 +1236,7 @@
       "type": "SCHEDULE_CULTURAL_EVENT",
       "references": [
         "src/components/rikishi/RikishiCarePanelSections.tsx",
+        "src/components/stable/StablePageTabs.tsx",
         "src/engine/worker/commands/culture.ts",
         "src/engine/worker/types.ts"
       ],
@@ -1244,16 +1245,19 @@
         "src/engine/worker/types.ts"
       ],
       "dispatchFiles": [
-        "src/components/rikishi/RikishiCarePanelSections.tsx"
+        "src/components/rikishi/RikishiCarePanelSections.tsx",
+        "src/components/stable/StablePageTabs.tsx"
       ],
-      "exactDispatchFiles": [],
+      "exactDispatchFiles": [
+        "src/components/stable/StablePageTabs.tsx"
+      ],
       "npcFiles": [],
       "presenterFiles": [],
       "validationSignals": [
         "playerHeyaId",
         "if (!"
       ],
-      "status": "HAS_INDIRECT_DISPATCH_CANDIDATE"
+      "status": "HAS_EXACT_DISPATCH"
     },
     {
       "type": "SCOUT_CANDIDATE",

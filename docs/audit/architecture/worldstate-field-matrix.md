@@ -2,7 +2,7 @@
 
 > Status: GENERATED
 > Generated: 2026-12-03
-> Commit: b56a56ac5
+> Commit: 562f701e2
 > Methodology: Direct-property extraction from WorldState plus persist/exclude and textual read/write candidate scan.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: none
@@ -37,7 +37,7 @@
 | `closedHeyas` | PERSISTED_CANDIDATE | yes | 11 | 2 | 1 | 1 |
 | `culture` | PERSISTED_CANDIDATE | yes | 34 | 5 | 2 | 5 |
 | `currentBanzuke` | PERSISTED_CANDIDATE | yes | 12 | 2 | 1 | 0 |
-| `currentBasho` | PERSISTED_CANDIDATE | yes | 129 | 14 | 15 | 21 |
+| `currentBasho` | PERSISTED_CANDIDATE | yes | 130 | 14 | 15 | 21 |
 | `currentBashoName` | PERSISTED_CANDIDATE | yes | 26 | 4 | 1 | 2 |
 | `customKeshoConfigs` | PERSISTED_CANDIDATE | yes | 8 | 2 | 2 | 1 |
 | `cyclePhase` | PERSISTED_CANDIDATE | yes | 50 | 25 | 3 | 6 |
@@ -56,7 +56,7 @@
 | `heyaBrandIdentities` | PERSISTED_CANDIDATE | yes | 7 | 3 | 0 | 0 |
 | `heyas` | PERSISTED_CANDIDATE | yes | 165 | 12 | 32 | 18 |
 | `historicalRikishi` | PERSISTED_CANDIDATE | yes | 37 | 5 | 7 | 1 |
-| `history` | PERSISTED_CANDIDATE | yes | 167 | 7 | 25 | 37 |
+| `history` | PERSISTED_CANDIDATE | yes | 168 | 7 | 25 | 38 |
 | `historyIndex` | PERSISTED_CANDIDATE | yes | 11 | 3 | 4 | 0 |
 | `id` | DELIBERATELY_NON_PERSISTED | no | 1026 | 19 | 64 | 397 |
 | `isInitialSeed` | PERSISTED_CANDIDATE | yes | 3 | 0 | 0 | 0 |
@@ -78,12 +78,12 @@
 | `pendingExhibitions` | PERSISTED_CANDIDATE | yes | 16 | 8 | 2 | 1 |
 | `pendingRikishiRequests` | PERSISTED_CANDIDATE | yes | 10 | 5 | 0 | 0 |
 | `perceptionCache` | DELIBERATELY_NON_PERSISTED | no | 6 | 2 | 0 | 0 |
-| `personIdentities` | PERSISTED_CANDIDATE | yes | 23 | 4 | 3 | 1 |
+| `personIdentities` | PERSISTED_CANDIDATE | yes | 24 | 4 | 3 | 1 |
 | `playerHeyaId` | PERSISTED_CANDIDATE | yes | 151 | 8 | 23 | 44 |
 | `playerKnowledge` | PERSISTED_CANDIDATE | yes | 12 | 4 | 3 | 1 |
 | `records` | PERSISTED_CANDIDATE | yes | 106 | 6 | 9 | 23 |
 | `resolvedDecisionIds` | PERSISTED_CANDIDATE | yes | 6 | 3 | 0 | 0 |
-| `rikishi` | PERSISTED_CANDIDATE | yes | 627 | 17 | 63 | 163 |
+| `rikishi` | PERSISTED_CANDIDATE | yes | 628 | 17 | 63 | 163 |
 | `rikishiCouncil` | PERSISTED_CANDIDATE | yes | 11 | 2 | 1 | 1 |
 | `rivalriesState` | PERSISTED_CANDIDATE | yes | 40 | 10 | 7 | 0 |
 | `rng` | DELIBERATELY_NON_PERSISTED | no | 203 | 7 | 11 | 9 |

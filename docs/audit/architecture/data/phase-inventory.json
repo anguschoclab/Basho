@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-03",
-  "commit": "b56a56ac5",
+  "commit": "562f701e2",
   "phases": [
     {
       "path": "src/engine/tick/phases/boundHistoryArrays.ts",
@@ -1116,6 +1116,7 @@
         "src/engine/bout/kimarite/kimariteStrategies.ts",
         "src/engine/bout/kimariteClassifier.ts",
         "src/engine/bout/kinjite.ts",
+        "src/engine/bout/narrative/aftermath.ts",
         "src/engine/bout/narrative/frames.ts",
         "src/engine/bout/narrative/helpers.ts",
         "src/engine/bout/narrative/interview.ts",
@@ -1708,10 +1709,10 @@
         "src/engine/basho/ExhibitionBashoService.ts",
         "src/engine/basho/NakabiService.ts",
         "src/engine/bout/boutResultApplier.ts",
+        "src/engine/bout/narrative/aftermath.ts",
         "src/engine/bout/narrative/frames.ts",
         "src/engine/bout/narrative/helpers.ts",
         "src/engine/bout/narrative/interview.ts",
-        "src/engine/bout/narrative/postbout.ts",
         "src/engine/bout/narrative/stakes.ts",
         "src/engine/bout/physics/tickBeltBattle.ts",
         "src/engine/bout/resolution/monoiiVerdict.ts",
