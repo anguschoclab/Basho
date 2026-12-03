@@ -295,15 +295,15 @@ function applyEffects(
   if (effects.heyaPressure && heyaId) {
     // Read the staged mediaState — updateWorldField is last-wins, so basing
     // the snapshot on world.mediaState drops every earlier same-batch write.
-    const ms = worldWithQueuedFields(world, builder).mediaState;
+    const ms = worldWithQueuedFields(world, builder).economy.mediaState;
     if (ms) {
-      builder.updateWorldField("mediaState", {
+      builder.updateEconomy({ mediaState: {
         ...ms,
         heyaPressure: {
           ...ms.heyaPressure,
           [heyaId]: clampStat((ms.heyaPressure?.[heyaId] ?? 0) + effects.heyaPressure),
         },
-      });
+      } });
     }
   }
 }

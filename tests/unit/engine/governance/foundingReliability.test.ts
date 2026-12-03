@@ -37,7 +37,7 @@ describe("founding reliability with exhausted myoseki", () => {
       heyas,
       rikishi: new Map([["legend", retiree]]),
       // Empty stocks object = fully exhausted, no available stock
-      myosekiMarket: { stocks: {}, history: [] } as any,
+      economy: { myosekiMarket: { stocks: {}, history: [] } as any }
     });
 
     // Sanity check: retiree is in activeRikishiIds (patched by makeMockWorld)
@@ -65,7 +65,7 @@ describe("founding reliability with exhausted myoseki", () => {
 
     // 2. The minted merit stock must be persisted as "held" in the returned world.
     //    This confirms the stock was minted AND transferred — not just created in memory.
-    const heldStocks = Object.values(next.myosekiMarket?.stocks ?? {}).filter(
+    const heldStocks = Object.values(next.economy.myosekiMarket?.stocks ?? {}).filter(
       (s: any) => s.status === "held"
     );
     expect(
@@ -106,7 +106,7 @@ describe("founding reliability with exhausted myoseki", () => {
       year: 2025,
       heyas,
       rikishi: new Map([["legend2", retiree]]),
-      myosekiMarket: {
+      economy: { myosekiMarket: {
         stocks: {
           [existingStockId]: {
             id: existingStockId,
@@ -119,18 +119,18 @@ describe("founding reliability with exhausted myoseki", () => {
           },
         },
         history: [],
-      } as any,
+      } as any }
     });
 
     const { impact } = processAllRetirements(world);
     const next = resolveImpacts(world, [impact]);
 
     // The existing stock should now be held (transferred, not minted)
-    const stock = (next.myosekiMarket?.stocks ?? {})[existingStockId];
+    const stock = (next.economy.myosekiMarket?.stocks ?? {})[existingStockId];
     expect(stock).toBeDefined();
     expect(stock.status).toBe("held");
     // No new stocks should have been minted
-    expect(Object.keys(next.myosekiMarket?.stocks ?? {}).length).toBe(1);
+    expect(Object.keys(next.economy.myosekiMarket?.stocks ?? {}).length).toBe(1);
   });
 
   it("does not convert a non-accomplished retiree", () => {
@@ -151,7 +151,7 @@ describe("founding reliability with exhausted myoseki", () => {
       year: 2025,
       heyas,
       rikishi: new Map([["journeyman", retiree]]),
-      myosekiMarket: { stocks: {}, history: [] } as any,
+      economy: { myosekiMarket: { stocks: {}, history: [] } as any }
     });
 
     const beforeOyakata = world.oyakata?.size ?? 0;
@@ -182,7 +182,7 @@ describe("founding reliability with exhausted myoseki", () => {
       year: 2025,
       heyas,
       rikishi: new Map([["young-yokozuna", retiree]]),
-      myosekiMarket: { stocks: {}, history: [] } as any,
+      economy: { myosekiMarket: { stocks: {}, history: [] } as any }
     });
 
     const beforeOyakata = world.oyakata?.size ?? 0;

@@ -39,7 +39,6 @@ import { announceConditionalSansho } from "@/engine/basho/conditionalSansho";
 const PASSTHROUGH_FIELDS = [
   "events",
   "boutTactics",
-  "mediaState",
   "rivalriesState",
   "transientContext",
   // Written by resolveBout / applyBoutResult into currentWorld; would be
@@ -58,9 +57,6 @@ const PASSTHROUGH_FIELDS = [
   // boutResultApplier appends kinboshi/award entries via arrayAppends — a
   // new awardLog array on currentWorld that must be re-exported.
   "awardLog",
-  // Officiating (hansoku/yaocho → reportScandal) appends rulings here —
-  // previously dropped silently along with the heya scandalScore writes.
-  "governanceLog",
   // resolveMorningOfDay (inside advanceBashoDay) surfaces kyujo_decisions
   // + pendingCrisis for injured player entrants on the next day's card —
   // without re-export they'd be silently dropped from the phase delta.
@@ -170,6 +166,17 @@ export function phase01_basho_bouts(world: WorldState): StateImpact {
   // semantics (re-export when the bout pipeline changed it), granular channel.
   if (currentWorld.recruitment.playerKnowledge !== world.recruitment.playerKnowledge) {
     builder.updateRecruitment({ playerKnowledge: currentWorld.recruitment.playerKnowledge });
+  }
+
+  // Economy-segment passthrough — same reference-diff semantics:
+  // mediaState: bout-side media effects mutate it inside the pipeline.
+  // governanceLog: officiating (hansoku/yaocho → reportScandal) appends
+  // rulings here — previously dropped silently along with the heya
+  // scandalScore writes.
+  for (const field of ["mediaState", "governanceLog"] as const) {
+    if (currentWorld.economy[field] !== world.economy[field]) {
+      builder.updateEconomy({ [field]: currentWorld.economy[field] });
+    }
   }
 
   reexportEntityDiffs(builder, world, currentWorld);

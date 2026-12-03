@@ -45,7 +45,7 @@ describe("share-proportional board seats", () => {
       world.heyas.set(`z${i}`, g);
       world.oyakata.set(`oya-z${i}`, MockFactory.createOyakata(`oya-z${i}`, { heyaId: `z${i}` }));
     }
-    world.myosekiMarket = { stocks, history: [] };
+    world.economy.myosekiMarket = { stocks, history: [] };
 
     const impact = runElections(world);
     const events = (impact.events ?? []) as Array<{

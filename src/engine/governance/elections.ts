@@ -52,7 +52,7 @@ function holderClan(world: WorldState, holderId: Id | undefined): ClanKey {
  */
 function kabuByHeya(world: WorldState): Map<Id, number> {
   const counts = new Map<Id, number>();
-  for (const stock of Object.values(world.myosekiMarket?.stocks ?? {})) {
+  for (const stock of Object.values(world.economy.myosekiMarket?.stocks ?? {})) {
     if (stock.status !== "held" && stock.status !== "leased") continue;
     const holder = stock.holderId;
     const heyaId = world.oyakata?.get(holder)?.heyaId ?? world.rikishi?.get(holder)?.heyaId;
@@ -70,7 +70,7 @@ export function computeClanElectorate(world: WorldState): Map<ClanKey, number> {
   const votes = new Map<ClanKey, number>();
   const bump = (clan: ClanKey) => votes.set(clan, (votes.get(clan) ?? 0) + 1);
   const holders = new Set<Id>();
-  for (const stock of Object.values(world.myosekiMarket?.stocks ?? {})) {
+  for (const stock of Object.values(world.economy.myosekiMarket?.stocks ?? {})) {
     if (stock.status !== "held" && stock.status !== "leased") continue;
     if (stock.holderId) holders.add(stock.holderId);
     bump(stock.ichimon ?? holderClan(world, stock.holderId));
@@ -260,12 +260,12 @@ export function runElections(world: WorldState): StateImpact {
       isChairman: c === chairman,
     };
   });
-  builder.updateWorldField("jsaBoard", {
+  builder.updateEconomy({ jsaBoard: {
     directors,
     externalSeats: EXTERNAL_BOARD_SEATS,
     clanSeats: Object.fromEntries(seats),
     electedYear: world.year,
-  });
+  } });
 
   if (chairman) {
     builder.logEvent("BASHO_STATUS", "basho", {

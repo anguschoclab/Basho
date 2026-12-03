@@ -53,7 +53,7 @@ export function projectFinanceSummary(world: WorldState): FinanceSummary | null 
     loanAmount += l.remainingBalance;
   }
 
-  const koenkai = world.sponsorPool?.koenkais?.get(heya.koenkaiId ?? "");
+  const koenkai = world.economy.sponsorPool?.koenkais?.get(heya.koenkaiId ?? "");
   const sponsorCount = koenkai?.members?.length ?? 0;
 
   const koenkaiIncome = Math.floor(

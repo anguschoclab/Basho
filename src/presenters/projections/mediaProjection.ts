@@ -13,7 +13,7 @@ import { projectRikishi } from "@/presenters/rikishi/index";
  * Project a list of recent headlines for the Media Page.
  */
 export function projectMediaUIDigest(world: WorldState) {
-  const mediaState = (world.mediaState || {
+  const mediaState = (world.economy.mediaState || {
     headlines: [],
     mediaHeat: {},
     heyaPressure: {},

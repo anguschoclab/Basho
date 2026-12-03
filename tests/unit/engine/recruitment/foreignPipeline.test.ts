@@ -46,6 +46,7 @@ describe("foreign pipeline — open-slot pursuit", () => {
       rikishi: new Map(),
       week: 1,
       recruitment: { talentPool: pool },
+      economy: {},
     });
   }
 

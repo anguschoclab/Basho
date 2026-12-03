@@ -249,6 +249,32 @@ export interface NpcBidPolicy {
  * `perceptionCache`, which is a derivable cache rebuilt on load (the
  * pre-migration serializer already excluded it — behavior preserved).
  */
+/**
+ * Economy/institutional-domain state — governance rulings, faction politics,
+ * the myoseki elder-stock market, sponsors, media, and the rikishi council.
+ * Segmented out of flat WorldState in the economy migration slice.
+ * All fields persist; the serialized save schema mirrors this nesting.
+ */
+export interface EconomyState {
+  governanceLog?: GovernanceRuling[];
+  factions?: Record<IchimonName, Faction>;
+  /** WS5 — per-ichimon posture elected weekly by the faction leader heya. */
+  factionPostures?: Partial<Record<IchimonName, import("@/engine/types/economy").FactionPosture>>;
+  sponsorPool?: SponsorPool;
+  mediaState?: MediaState;
+  myosekiMarket?: MyosekiMarket;
+  /**
+   * Sitting JSA board of directors — written by the biennial clan-quota
+   * election (runElections) and read by career projections. Absent until
+   * the first election resolves.
+   */
+  jsaBoard?: import("@/engine/types/economy").JsaBoard;
+  // B6: Injured rikishi encouragement log
+  encouragementLog?: Array<{ from: string; to: string; basho: string }>;
+  /** §3 Rikishi-kai / Rikishi-ken (力士会, Sekitori Wrestlers' Council) state. */
+  rikishiCouncil?: import("@/engine/types/rikishiCouncil").RikishiCouncilState;
+}
+
 export interface RecruitmentState {
   talentPool?: TalentPoolWorldState;
   candidatePool?: TalentPoolWorldState;
@@ -330,12 +356,6 @@ export interface WorldState {
   allTimeKimariteStats?: Record<string, number>;
 
   events: EventsState;
-  governanceLog?: GovernanceRuling[];
-  factions?: Record<IchimonName, Faction>;
-
-  /** WS5 — per-ichimon posture elected weekly by the faction leader heya. */
-  factionPostures?: Partial<Record<IchimonName, import("@/engine/types/economy").FactionPosture>>;
-
   almanacSnapshots?: AlmanacSnapshot[];
   tutorialState?: TutorialState;
   playerHeyaId?: Id;
@@ -352,10 +372,6 @@ export interface WorldState {
    * Tracks intra-heya sparring pairs that provide chemistry-based stat bonuses.
    */
   sparringPairs?: IdMapRuntime<SparringState>;
-
-  sponsorPool?: SponsorPool;
-
-  mediaState?: MediaState;
 
   /**
    * Per-NPC-heya basho posture (WS3) — written daily by phase01_basho_npc_tactics
@@ -456,15 +472,6 @@ export interface WorldState {
     currentDay?: number;
   };
 
-  myosekiMarket?: MyosekiMarket;
-
-  /**
-   * Sitting JSA board of directors — written by the biennial clan-quota
-   * election (runElections) and read by career projections. Absent until
-   * the first election resolves.
-   */
-  jsaBoard?: import("@/engine/types/economy").JsaBoard;
-
   records: WorldRecords;
 
   /**
@@ -515,6 +522,9 @@ export interface WorldState {
   /** Recruitment-domain state — talent pipeline, scouting, NPC recruiting posture. See RecruitmentState. */
   recruitment: RecruitmentState;
 
+  /** Economy/institutional-domain state — governance, factions, myoseki market, sponsors, media. See EconomyState. */
+  economy: EconomyState;
+
   // Heya brand identities for kesho-mawashi generation
   heyaBrandIdentities?: IdMapRuntime<import("@/engine/types/keshoMawashi").HeyaBrandIdentity>;
 
@@ -540,15 +550,10 @@ export interface WorldState {
     requesterId: string;
   };
 
-  // B6: Injured rikishi encouragement log
-  encouragementLog?: Array<{ from: string; to: string; basho: string }>;
-
   // Officials: gyoji and shimpan pools for bout officiation
   gyojiPool?: Gyoji[];
   shimpanPool?: Shimpan[];
 
-  /** §3 Rikishi-kai / Rikishi-ken (力士会, Sekitori Wrestlers' Council) state. */
-  rikishiCouncil?: import("@/engine/types/rikishiCouncil").RikishiCouncilState;
 }
 
 /** Pending exhibition tour invitation (WorldCircuitService). */

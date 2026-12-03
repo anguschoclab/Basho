@@ -38,11 +38,11 @@ describe("institutional state round-trip", () => {
     const h = MockFactory.createHeya("h1", {});
     h.legacyModifier = { planFamilyBias: "rebuilding", bashoRemaining: 2 };
     world.heyas.set("h1", h);
-    world.factionPostures = {
+    world.economy.factionPostures = {
       Dewanoumi: { posture: "coordinated_pressure", targetHeyaId: "h-x", setWeek: 9 },
     };
     const back = SerializationService.deserializeWorld(SerializationService.serializeWorld(world));
     expect(back.heyas.get("h1")!.legacyModifier).toEqual(h.legacyModifier);
-    expect(back.factionPostures).toEqual(world.factionPostures);
+    expect(back.economy.factionPostures).toEqual(world.economy.factionPostures);
   });
 });

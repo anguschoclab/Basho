@@ -52,7 +52,7 @@ describe("WS7 surfacing contract — emitted events reach the feed", () => {
     const impact = phase01_week_npc_ai(world);
     const resolved = resolveImpacts(world, [impact]);
 
-    expect(resolved.factionPostures?.Dewanoumi?.posture).toBe("coordinated_pressure");
+    expect(resolved.economy.factionPostures?.Dewanoumi?.posture).toBe("coordinated_pressure");
     const feed = projectNPCAgentActivity(resolved);
     expect(feed.decisions.some((d) => d.category === "faction")).toBe(true);
   });

@@ -297,6 +297,7 @@ describe("searchEntities", () => {
       oyakata: undefined,
       staff: undefined,
       recruitment: { talentPool: undefined },
+      economy: {},
     } as Partial<WorldState>);
     const res = searchEntities(world, "taka", "h1");
     expect(res).toEqual({
@@ -485,6 +486,7 @@ describe("searchEntities — candidates bucket", () => {
         { high_school: ["c1"], university: ["c2"] }
       ),
       },
+      economy: {},
     });
     const res = searchEntities(world, "yama", "h1");
     expect(res.candidates.map((c) => c.candidateId)).toEqual(expect.arrayContaining(["c1", "c2"]));
@@ -507,6 +509,7 @@ describe("searchEntities — candidates bucket", () => {
         { c1: { scoutingLevel: 70, lastScoutedWeek: 5 } }
       ),
       },
+      economy: {},
     });
     const res = searchEntities(world, "rumored ace", "h1");
     expect(res.candidates.map((c) => c.candidateId)).toEqual(expect.arrayContaining(["c1", "c3"]));
@@ -523,6 +526,7 @@ describe("searchEntities — candidates bucket", () => {
         { c1: { scoutingLevel: 100, lastScoutedWeek: 5 } }
       ),
       },
+      economy: {},
     });
     const res = searchEntities(world, "secret", "h1");
     expect(res.candidates).toEqual([]);
@@ -557,6 +561,7 @@ describe("searchEntities — candidates bucket", () => {
         { foreign: ["c1", "c2"] }
       ),
       },
+      economy: {},
     });
     const res = searchEntities(world, "a", "h1");
     const ids = res.candidates.map((c) => c.candidateId);
@@ -574,6 +579,7 @@ describe("searchEntities — candidates bucket", () => {
         high_school: candidates.map((c) => c.candidateId),
       }),
       },
+      economy: {},
     });
     const res = searchEntities(world, "prospect", "h1");
     expect(res.candidates.length).toBe(CANDIDATE_RESULT_CAP);

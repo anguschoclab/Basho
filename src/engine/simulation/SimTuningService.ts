@@ -210,10 +210,10 @@ function computeOyakataMetrics(
 
   let myosekiTotal = 0;
   let heldMyoseki = 0;
-  if (world.myosekiMarket?.stocks) {
-    for (const key in world.myosekiMarket.stocks) {
-      if (Object.prototype.hasOwnProperty.call(world.myosekiMarket.stocks, key)) {
-        const m = world.myosekiMarket.stocks[key];
+  if (world.economy.myosekiMarket?.stocks) {
+    for (const key in world.economy.myosekiMarket.stocks) {
+      if (Object.prototype.hasOwnProperty.call(world.economy.myosekiMarket.stocks, key)) {
+        const m = world.economy.myosekiMarket.stocks[key];
         myosekiTotal++;
         if (m.status === "held" || m.status === "leased") {
           heldMyoseki++;

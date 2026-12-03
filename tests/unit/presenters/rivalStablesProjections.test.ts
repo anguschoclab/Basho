@@ -73,7 +73,7 @@ function worldWithRival(opts: {
     };
   }
   if (opts.factionPosture && opts.ichimon) {
-    world.factionPostures = {
+    world.economy.factionPostures = {
       [opts.ichimon]: { posture: opts.factionPosture, setWeek: 1 } as never,
     };
   }

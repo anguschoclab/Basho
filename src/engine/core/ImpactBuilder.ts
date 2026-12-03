@@ -345,6 +345,18 @@ export class ImpactBuilder {
     return this;
   }
 
+  /**
+   * Granular updates to world.economy subfields — same composability contract
+   * as updateRecruitment: key-level merge, never whole-object replacement.
+   */
+  updateEconomy(fields: Partial<import("@/engine/types/world").EconomyState>): ImpactBuilder {
+    if (!this.impact.economyUpdates) {
+      this.impact.economyUpdates = {};
+    }
+    Object.assign(this.impact.economyUpdates, fields);
+    return this;
+  }
+
   updateWorldField<K extends keyof WritableWorldFields>(
     field: K,
     value: WorldState[K]
@@ -562,6 +574,10 @@ export class ImpactBuilder {
       if (!this.impact.recruitmentUpdates) this.impact.recruitmentUpdates = {};
       Object.assign(this.impact.recruitmentUpdates, other.recruitmentUpdates);
     }
+    if (other.economyUpdates) {
+      if (!this.impact.economyUpdates) this.impact.economyUpdates = {};
+      Object.assign(this.impact.economyUpdates, other.economyUpdates);
+    }
 
     // Merge array appends
     if (other.arrayAppends) {
@@ -658,6 +674,9 @@ export function worldWithQueuedFields(world: WorldState, builder: ImpactBuilder)
   // the input world's nested objects.
   if (built.recruitmentUpdates) {
     out = { ...out, recruitment: { ...out.recruitment, ...built.recruitmentUpdates } };
+  }
+  if (built.economyUpdates) {
+    out = { ...out, economy: { ...out.economy, ...built.economyUpdates } };
   }
   if (built.runtimeUpdates) {
     out = { ...out, runtime: { ...out.runtime, ...built.runtimeUpdates } };

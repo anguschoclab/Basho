@@ -221,6 +221,6 @@ describe("P3.7: Monthly market placement", () => {
     // The market phase should not have run (no myoseki market changes)
     // We can't directly spy on phase execution, but we can verify the world
     // didn't get market updates on a non-boundary day.
-    expect(result.myosekiMarket).toBeUndefined(); // no market initialized in mock
+    expect(result.economy.myosekiMarket).toBeUndefined(); // no market initialized in mock
   });
 });

@@ -27,12 +27,11 @@ describe("Phase 01: Week Welfare", () => {
     return {
       heyas: heyaMap,
       calendar: { currentWeek: 1 },
-      mediaState: mediaState ?? {
+      economy: { mediaState: mediaState ?? {
         heyaPressure: {},
         mediaHeat: {},
         headlines: [],
-      },
-    } as unknown as WorldState;
+      } },    } as unknown as WorldState;
   }
 
   function createWelfareHeya(
@@ -74,7 +73,7 @@ describe("Phase 01: Week Welfare", () => {
     vi.mocked(calculateWeeklyWelfareDelta).mockReturnValue({ delta: 0, reasons: [] });
 
     const impact = phase01_week_welfare(world);
-    expect(impact.worldFields?.mediaState).toBeUndefined();
+    expect(impact.economyUpdates?.mediaState).toBeUndefined();
   });
 
   it("applies media pressure changes to heyaPressure", () => {
@@ -89,7 +88,7 @@ describe("Phase 01: Week Welfare", () => {
     });
 
     const impact = phase01_week_welfare(world);
-    const mediaState = impact.worldFields?.mediaState as any;
+    const mediaState = impact.economyUpdates?.mediaState as any;
     expect(mediaState).toBeDefined();
     expect(mediaState.heyaPressure["h1"]).toBe(MEDIA_PRESSURE_WATCH);
   });
@@ -105,7 +104,7 @@ describe("Phase 01: Week Welfare", () => {
     vi.mocked(calculateWeeklyWelfareDelta).mockReturnValue({ delta: 40, reasons: ["test"] });
 
     const impact = phase01_week_welfare(world);
-    const mediaState = impact.worldFields?.mediaState as any;
+    const mediaState = impact.economyUpdates?.mediaState as any;
     expect(mediaState).toBeDefined();
     // (MAX_MEDIA_PRESSURE - 5) + 15 would exceed MAX_MEDIA_PRESSURE, should be capped
     expect(mediaState.heyaPressure["h1"]).toBe(MAX_MEDIA_PRESSURE);
@@ -120,7 +119,7 @@ describe("Phase 01: Week Welfare", () => {
     vi.mocked(calculateWeeklyWelfareDelta).mockReturnValue({ delta: 40, reasons: ["test"] });
 
     const impact = phase01_week_welfare(world);
-    const mediaState = impact.worldFields?.mediaState as any;
+    const mediaState = impact.economyUpdates?.mediaState as any;
     expect(mediaState).toBeDefined();
     expect(mediaState.heyaPressure["h1"]).toBe(MEDIA_PRESSURE_WATCH);
     expect(mediaState.heyaPressure["h2"]).toBe(MEDIA_PRESSURE_WATCH);
@@ -133,7 +132,7 @@ describe("Phase 01: Week Welfare", () => {
     vi.mocked(calculateWeeklyWelfareDelta).mockReturnValue({ delta: 40, reasons: ["test"] });
 
     const impact = phase01_week_welfare(world);
-    const mediaState = impact.worldFields?.mediaState as any;
+    const mediaState = impact.economyUpdates?.mediaState as any;
     expect(mediaState).toBeDefined();
     // Only h1 should be in heyaPressure, no inherited keys
     const keys = Object.keys(mediaState.heyaPressure);

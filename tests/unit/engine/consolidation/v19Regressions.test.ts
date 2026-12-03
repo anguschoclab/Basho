@@ -283,7 +283,7 @@ describe("S5-5 — meta-era record ids unique per record", () => {
   it("a repeated tone within one year mints distinct record ids", async () => {
     const { processYearlyEraDrift } = await import("@/engine/history/EraDriftService");
     const world = MockFactory.createWorld({ year: 2024 });
-    world.mediaState = { headlines: [] } as never;
+    world.economy.mediaState = { headlines: [] } as never;
     // "waridashi" is push-family → dominance pushes tone to "explosive".
     const pushStats = { waridashi: 1500, yorikiri: 300 } as never;
     const beltStats = { yorikiri: 1500, shitatenage: 500 } as never;

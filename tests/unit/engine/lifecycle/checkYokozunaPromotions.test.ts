@@ -44,10 +44,12 @@ describe("checkYokozunaPromotions", () => {
       rikishi,
       activeRikishiIds,
       historyIndex,
-      mediaState: {
+      economy: {
+        mediaState: {
         mediaHeat,
         heyaPressure: {},
-      } as any,
+      } as any
+      },
     } as unknown as WorldState;
   }
 

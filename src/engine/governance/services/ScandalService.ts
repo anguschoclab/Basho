@@ -49,7 +49,7 @@ export function reportScandal(
   const rng = rngForWorld(
     world,
     "governance",
-    `ruling_${world.dayIndexGlobal}_${heyaId}_${reason}_${world.governanceLog?.length ?? 0}`
+    `ruling_${world.dayIndexGlobal}_${heyaId}_${reason}_${world.economy.governanceLog?.length ?? 0}`
   );
   // WS-5 — a critical scandal that pushes a heya into the danger band
   // (~70) triggers a board-imposed CLOSURE process, not another warning.
@@ -193,10 +193,10 @@ export function issueGovernanceRuling(
   severity: "lenient" | "standard" | "harsh"
 ): StateImpact {
   const builder = createImpactBuilder("issueGovernanceRuling");
-  const rulingIndex = world.governanceLog?.findIndex((r) => r.id === rulingId);
+  const rulingIndex = world.economy.governanceLog?.findIndex((r) => r.id === rulingId);
 
-  if (rulingIndex !== undefined && rulingIndex >= 0 && world.governanceLog) {
-    const ruling = world.governanceLog[rulingIndex];
+  if (rulingIndex !== undefined && rulingIndex >= 0 && world.economy.governanceLog) {
+    const ruling = world.economy.governanceLog[rulingIndex];
     if (!ruling) return builder.build();
     if (world.playerHeyaId && ruling.heyaId && ruling.heyaId !== world.playerHeyaId) {
       return builder.build();
@@ -239,9 +239,9 @@ export function issueGovernanceRuling(
       };
 
       // Replace the ruling in governanceLog
-      const updatedGovernanceLog = [...world.governanceLog];
+      const updatedGovernanceLog = [...world.economy.governanceLog];
       updatedGovernanceLog[rulingIndex] = updatedRuling;
-      builder.updateWorldField("governanceLog", updatedGovernanceLog);
+      builder.updateEconomy({ governanceLog: updatedGovernanceLog });
 
       if (severity === "lenient") {
         updates.politicalCapital = Math.max(0, (heya.politicalCapital ?? 50) - 10);

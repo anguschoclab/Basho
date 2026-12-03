@@ -90,7 +90,7 @@ function buildWorld(opts: {
   }
 
   if (opts.withStock) {
-    world.myosekiMarket = {
+    world.economy.myosekiMarket = {
       stocks: {
         "ms-held": {
           id: "ms-held",
@@ -102,7 +102,7 @@ function buildWorld(opts: {
         },
       },
       history: [],
-    } as NonNullable<WorldState["myosekiMarket"]>;
+    } as NonNullable<import("@/engine/types/world").EconomyState["myosekiMarket"]>;
   }
 
   return { world, oya };
@@ -308,11 +308,11 @@ describe("succession closure — dying stable folds instead of trustee", () => {
 
   it("returns the master's held elder stock to the JSA pool on closure", () => {
     const { world, oya } = buildWorld({ dyingId: "h-stock", rosterSize: 2, withStock: true });
-    expect(world.myosekiMarket?.stocks["ms-held"].holderId).toBe(oya.id);
+    expect(world.economy.myosekiMarket?.stocks["ms-held"].holderId).toBe(oya.id);
 
     const next = resolveImpacts(world, [DynastyService.tickSuccessionCheck(world)]);
 
-    const stock = next.myosekiMarket?.stocks["ms-held"];
+    const stock = next.economy.myosekiMarket?.stocks["ms-held"];
     expect(stock?.status).toBe("available");
     expect(stock?.ownerId).toBe("JSA");
     expect(stock?.holderId).toBe("JSA");

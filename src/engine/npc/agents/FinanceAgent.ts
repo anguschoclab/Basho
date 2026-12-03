@@ -74,11 +74,11 @@ export function spawnFinanceAgent(ctx: FinanceAgentContext): FinanceAgentResult 
   const runwayMonths = monthlyBurn > 0 ? funds / monthlyBurn : 999;
 
   // Myoseki purchase decision
-  if (world.myosekiMarket && riskLevel !== "conservative") {
+  if (world.economy.myosekiMarket && riskLevel !== "conservative") {
     const minRunwayMonths = isRiskTaker ? 6 : 12;
 
     if (runwayMonths > minRunwayMonths && isAmbitious) {
-      const stocks = stableSort(Object.values(world.myosekiMarket.stocks), (x) => x.id);
+      const stocks = stableSort(Object.values(world.economy.myosekiMarket.stocks), (x) => x.id);
 
       // Filter and prioritize stocks
       const affordableStocks = stocks.filter(

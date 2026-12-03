@@ -156,15 +156,11 @@ function serializeWorld(world: WorldState): SerializedWorldState {
     hallOfFame: world.hallOfFame,
     events: world.events,
     rivalriesState: world.rivalriesState,
-    myosekiMarket: world.myosekiMarket,
-    jsaBoard: world.jsaBoard,
     playerHeyaId: world.playerHeyaId,
     currentBanzuke: world.currentBanzuke,
     dayIndexGlobal: world.dayIndexGlobal,
     almanacSnapshots: world.almanacSnapshots || [],
-    sponsorPool: serializeSponsorPool(world.sponsorPool),
     ozekiKadoban: world.ozekiKadoban || {},
-    mediaState: world.mediaState,
     trainingState: mapToObject(world.trainingState || new Map()),
     settings: world.settings,
     ftue: world.ftue,
@@ -181,11 +177,8 @@ function serializeWorld(world: WorldState): SerializedWorldState {
     tutorialState: world.tutorialState,
     boutTactics: world.boutTactics,
 
-    governanceLog: world.governanceLog,
-    factions: world.factions,
     gyojiPool: world.gyojiPool,
     shimpanPool: world.shimpanPool,
-    rikishiCouncil: world.rikishiCouncil,
 
     awardLog: world.awardLog,
     bloodlineRegistry: world.bloodlineRegistry,
@@ -197,7 +190,6 @@ function serializeWorld(world: WorldState): SerializedWorldState {
       ? mapToObject(world.heyaBrandIdentities)
       : undefined,
     customKeshoConfigs: world.customKeshoConfigs,
-    encouragementLog: world.encouragementLog,
 
     pendingCrisis: world.pendingCrisis,
     pendingDecisions: world.pendingDecisions,
@@ -214,7 +206,6 @@ function serializeWorld(world: WorldState): SerializedWorldState {
     gameOver: world.gameOver,
 
     bashoNpcPosture: world.bashoNpcPosture,
-    factionPostures: world.factionPostures,
     // Runtime-control segment — persisted progress subset only; the ephemeral
     // run-mode flags are never written to saves.
     // Convert the nested Map explicitly — JSON.stringify would otherwise
@@ -244,6 +235,19 @@ function serializeWorld(world: WorldState): SerializedWorldState {
       npcBidPolicies: world.recruitment.npcBidPolicies,
       playerKnowledge: world.recruitment.playerKnowledge,
     },
+    // Economy segment — all nine fields persist; sponsorPool keeps its
+    // specialized Map-aware serialization.
+    economy: {
+      governanceLog: world.economy.governanceLog,
+      factions: world.economy.factions,
+      factionPostures: world.economy.factionPostures,
+      jsaBoard: world.economy.jsaBoard,
+      myosekiMarket: world.economy.myosekiMarket,
+      sponsorPool: serializeSponsorPool(world.economy.sponsorPool),
+      mediaState: world.economy.mediaState,
+      rikishiCouncil: world.economy.rikishiCouncil,
+      encouragementLog: world.economy.encouragementLog,
+    },
     isInitialSeed: world.isInitialSeed,
   };
 }
@@ -258,7 +262,6 @@ function deserializePendingFields(s: SerializedWorldState): Partial<WorldState> 
     chainCooldowns: s.chainCooldowns,
     pendingRikishiRequests: s.pendingRikishiRequests,
     pendingDegeikoInvites: s.pendingDegeikoInvites,
-    rikishiCouncil: s.rikishiCouncil,
   };
 }
 
@@ -334,8 +337,6 @@ function deserializeWorld(serialized: SerializedWorldState): WorldState {
     hallOfFame: s.hallOfFame,
     events: s.events || { version: "1.0.0", log: [], dedupe: {} },
     rivalriesState: s.rivalriesState,
-    myosekiMarket: s.myosekiMarket,
-    jsaBoard: s.jsaBoard,
 
     ftue: serialized.ftue,
     // Restore era drift rather than resetting it — a loaded save must continue
@@ -346,9 +347,7 @@ function deserializeWorld(serialized: SerializedWorldState): WorldState {
     playerHeyaId: serialized.playerHeyaId,
     currentBanzuke: serialized.currentBanzuke,
     almanacSnapshots: s.almanacSnapshots || [],
-    sponsorPool: deserializeSponsorPool(s.sponsorPool),
     ozekiKadoban: s.ozekiKadoban,
-    mediaState: s.mediaState,
     trainingState: objectToMap(s.trainingState || {}),
     settings: s.settings || { archiveMode: "standard" },
 
@@ -360,8 +359,6 @@ function deserializeWorld(serialized: SerializedWorldState): WorldState {
     tutorialState: s.tutorialState,
     boutTactics: s.boutTactics,
 
-    governanceLog: s.governanceLog,
-    factions: s.factions,
     gyojiPool: s.gyojiPool,
     shimpanPool: s.shimpanPool,
 
@@ -373,7 +370,6 @@ function deserializeWorld(serialized: SerializedWorldState): WorldState {
     sparringPairs: s.sparringPairs ? objectToMap(s.sparringPairs) : undefined,
     heyaBrandIdentities: s.heyaBrandIdentities ? objectToMap(s.heyaBrandIdentities) : undefined,
     customKeshoConfigs: s.customKeshoConfigs,
-    encouragementLog: s.encouragementLog,
 
     ...deserializePendingFields(s),
     pendingExhibitions: s.pendingExhibitions,
@@ -384,7 +380,6 @@ function deserializeWorld(serialized: SerializedWorldState): WorldState {
     gameOver: s.gameOver,
 
     bashoNpcPosture: s.bashoNpcPosture,
-    factionPostures: s.factionPostures,
     recruitment: {
       talentPool: s.recruitment?.talentPool,
       candidatePool: s.recruitment?.candidatePool,
@@ -393,6 +388,17 @@ function deserializeWorld(serialized: SerializedWorldState): WorldState {
       npcScoutingPriorities: s.recruitment?.npcScoutingPriorities,
       npcBidPolicies: s.recruitment?.npcBidPolicies,
       playerKnowledge: s.recruitment?.playerKnowledge,
+    },
+    economy: {
+      governanceLog: s.economy?.governanceLog,
+      factions: s.economy?.factions,
+      factionPostures: s.economy?.factionPostures,
+      jsaBoard: s.economy?.jsaBoard,
+      myosekiMarket: s.economy?.myosekiMarket,
+      sponsorPool: deserializeSponsorPool(s.economy?.sponsorPool),
+      mediaState: s.economy?.mediaState,
+      rikishiCouncil: s.economy?.rikishiCouncil,
+      encouragementLog: s.economy?.encouragementLog,
     },
     runtime: {
       interimDaysRemaining: s.runtime?.interimDaysRemaining,

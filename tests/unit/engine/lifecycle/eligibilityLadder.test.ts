@@ -77,7 +77,7 @@ describe("jun-toshiyori grace — post-2006 Ōzeki-only", () => {
       careerHistory: [],
     });
     const world = foundingWorld(retiree);
-    world.myosekiMarket = exhaustedMarket();
+    world.economy.myosekiMarket = exhaustedMarket();
     const builder = createImpactBuilder("test");
     processRetireeOyakataConversion(world, retiree, builder);
     const impact = builder.build();

@@ -117,7 +117,7 @@ export function getYokozunaCandidates(world: WorldState): YokozunaCandidate[] {
     let consecutiveYushos = 0;
     for (let i = len - 1; i >= 0 && history[i].yusho; i--) consecutiveYushos++;
 
-    const heat = world.mediaState?.mediaHeat?.[r.id] ?? 0;
+    const heat = world.economy.mediaState?.mediaHeat?.[r.id] ?? 0;
     const runBand = PromotionNarrative.getYokozunaRunBand(yushos, junYushos, heat);
     const supportLevel = PromotionNarrative.getYokozunaSupportBand(heat);
     const isStrong = isYokozunaStrongCase(yushos, junYushos);

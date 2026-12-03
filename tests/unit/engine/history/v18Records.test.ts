@@ -124,10 +124,10 @@ describe("phase06_yearly_boundary — stale-base worldFields merges", () => {
         ["oyaA", oyaA],
         ["oyaB", oyaB],
       ]),
-      myosekiMarket: {
+      economy: { myosekiMarket: {
         stocks: { stockA: chairStock("stockA", "oyaA"), stockB: chairStock("stockB", "oyaB") },
         history: [],
-      },
+      } },
       transientContext: { boundaries: { yearBoundary: true } } as never,
     });
 
@@ -143,7 +143,7 @@ describe("phase06_yearly_boundary — stale-base worldFields merges", () => {
     // succession's myosekiMarket snapshot is rebuilt from the stale market
     // and overwrites the first reseat; the ref sweep then releases stockA
     // back to the JSA pool — a succession without the chair's stock.
-    expect(next.myosekiMarket!.stocks["stockA"].holderId).toBe("oyakata_promoted_sA");
-    expect(next.myosekiMarket!.stocks["stockB"].holderId).toBe("oyakata_promoted_sB");
+    expect(next.economy.myosekiMarket!.stocks["stockA"].holderId).toBe("oyakata_promoted_sA");
+    expect(next.economy.myosekiMarket!.stocks["stockB"].holderId).toBe("oyakata_promoted_sB");
   });
 });

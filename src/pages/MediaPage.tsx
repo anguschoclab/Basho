@@ -24,8 +24,8 @@ export default function MediaPage() {
   }, [world]);
 
   const pendingMediaEvents = useMemo(() => {
-    if (!world?.playerHeyaId || !world.governanceLog) return [];
-    return world.governanceLog.filter((r) => r.heyaId === world.playerHeyaId && !r.playerChoice);
+    if (!world?.playerHeyaId || !world.economy.governanceLog) return [];
+    return world.economy.governanceLog.filter((r) => r.heyaId === world.playerHeyaId && !r.playerChoice);
   }, [world]);
 
   if (!world) {

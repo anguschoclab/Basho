@@ -16,12 +16,14 @@ function makeWorld(cash = 10_000_000): WorldState {
           name: "Test Heya",
           economics: { cash },
           rikishiIds: [],
+          economy: {},
         } as any,
       ],
     ]),
     rikishi: new Map(),
     playerHeyaId: "h1",
     events: { log: [] },
+    economy: {},
   } as any;
 }
 

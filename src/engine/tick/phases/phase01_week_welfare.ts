@@ -94,7 +94,7 @@ export function phase01_week_welfare(world: WorldState): StateImpact {
 
   // Loop-invariant: rikishiCouncil policies cannot change inside the heya loop.
   const hasWelfareStandardsPolicy =
-    world.rikishiCouncil?.activePolicies.includes("welfare_standards") ?? false;
+    world.economy.rikishiCouncil?.activePolicies.includes("welfare_standards") ?? false;
 
   for (const [id, heya] of world.heyas) {
     const heyaUpdates: Partial<Heya> = {};
@@ -194,7 +194,7 @@ export function phase01_week_welfare(world: WorldState): StateImpact {
   // merged by the transition handlers above (they carry input-world
   // snapshots), so they must be composed here.
   if (collectedHeadlines.length > 0 || Object.keys(mediaPressureChanges).length > 0) {
-    const base = world.mediaState;
+    const base = world.economy.mediaState;
     if (base) {
       const heyaPressure = { ...(base.heyaPressure ?? {}) } as Record<string, number>;
       for (const heyaId in mediaPressureChanges) {
@@ -204,11 +204,11 @@ export function phase01_week_welfare(world: WorldState): StateImpact {
           (heyaPressure[heyaId] ?? 0) + mediaPressureChanges[heyaId]
         );
       }
-      builder.updateWorldField("mediaState", {
+      builder.updateEconomy({ mediaState: {
         ...base,
         headlines: [...(base.headlines ?? []), ...collectedHeadlines],
         heyaPressure,
-      });
+      } });
     }
   }
 

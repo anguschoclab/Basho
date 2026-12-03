@@ -52,7 +52,7 @@ function makeSponsorWorld(strength: 1 | 2 | 3 | 4 | 5 = 3): WorldState {
     koenkais: new Map(),
   };
   return makeMockWorld({
-    sponsorPool: pool,
+    economy: { sponsorPool: pool },
     week: 10,
   });
 }
@@ -67,7 +67,7 @@ function readFile(rel: string): string {
 describe("renewSponsorContract — hints optimization", () => {
   it("produces identical impact with hints vs without hints", () => {
     const world = makeSponsorWorld(3);
-    const sponsor = world.sponsorPool!.sponsors.get("s1")!;
+    const sponsor = world.economy.sponsorPool!.sponsors.get("s1")!;
     const relIndex = sponsor.relationships.findIndex((r) => r.relId === "rel1");
     const impactNoHints = renewSponsorContract(world, "rel1", "s1");
     const impactWithHints = renewSponsorContract(world, "rel1", "s1", {
@@ -81,7 +81,7 @@ describe("renewSponsorContract — hints optimization", () => {
 
   it("uses provided sponsor hint instead of pool lookup", () => {
     const world = makeSponsorWorld(3);
-    const sponsor = world.sponsorPool!.sponsors.get("s1")!;
+    const sponsor = world.economy.sponsorPool!.sponsors.get("s1")!;
     const relIndex = sponsor.relationships.findIndex((r) => r.relId === "rel1");
     // Pass a sponsorId that does NOT exist in the pool — if hints work, it still succeeds
     const impact = renewSponsorContract(world, "rel1", "nonexistent-sponsor", {
@@ -95,7 +95,7 @@ describe("renewSponsorContract — hints optimization", () => {
 
   it("falls back to findIndex when relIndex hint is out of bounds", () => {
     const world = makeSponsorWorld(3);
-    const sponsor = world.sponsorPool!.sponsors.get("s1")!;
+    const sponsor = world.economy.sponsorPool!.sponsors.get("s1")!;
     // Pass relIndex=999 (out of bounds) — should fall back to findIndex
     const impact = renewSponsorContract(world, "rel1", "s1", {
       sponsor,
@@ -115,10 +115,10 @@ describe("renewSponsorContract — hints optimization", () => {
       relId: "rel2",
     } as any);
     const world = makeMockWorld({
-      sponsorPool: {
+      economy: { sponsorPool: {
         sponsors: new Map([["s1", sponsor]]),
         koenkais: new Map(),
-      } as SponsorPool,
+      } as SponsorPool },
       week: 10,
     });
     // Pass relIndex=1 (points to "rel2") but request "rel1" — should fall back

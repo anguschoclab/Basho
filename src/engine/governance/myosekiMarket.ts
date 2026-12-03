@@ -327,7 +327,7 @@ export function generateMyosekiMarket(
  */
 export function releaseElderStockToPool(world: WorldState, oyakataId: Id): StateImpact {
   const builder = createImpactBuilder("releaseElderStockToPool");
-  const market = world.myosekiMarket;
+  const market = world.economy.myosekiMarket;
   if (!market?.stocks) return builder.build();
 
   const nextStocks = { ...market.stocks };
@@ -346,11 +346,11 @@ export function releaseElderStockToPool(world: WorldState, oyakataId: Id): State
     }
   }
   if (changed) {
-    builder.updateWorldField("myosekiMarket", {
+    builder.updateEconomy({ myosekiMarket: {
       ...market,
       history: market.history ?? [],
       stocks: nextStocks,
-    });
+    } });
   }
   return builder.build();
 }
@@ -362,9 +362,9 @@ export function releaseElderStockToPool(world: WorldState, oyakataId: Id): State
  */
 export function tickMyosekiMarket(world: WorldState): StateImpact {
   const builder = createImpactBuilder("tickMyosekiMarket");
-  if (!world.myosekiMarket) return builder.build();
+  if (!world.economy.myosekiMarket) return builder.build();
 
-  const market = world.myosekiMarket;
+  const market = world.economy.myosekiMarket;
   const rng = rngForWorld(world, "myoseki", `tick_${world.year ?? 0}_${world.week ?? 0}`);
 
   // Only run major logic during specific phases to save CPU? No, run weekly.
@@ -436,14 +436,14 @@ export function tickMyosekiMarket(world: WorldState): StateImpact {
     builder.updateHeya(heyaId, update);
   }
 
-  builder.updateWorldField("myosekiMarket", { ...market, stocks: updatedStocks });
+  builder.updateEconomy({ myosekiMarket: { ...market, stocks: updatedStocks } });
 
   return builder.build();
 }
 
 function getAvailableStock(world: WorldState, myosekiId: Id): MyosekiStock | null {
-  if (!world.myosekiMarket) return null;
-  const stock = world.myosekiMarket.stocks[myosekiId];
+  if (!world.economy.myosekiMarket) return null;
+  const stock = world.economy.myosekiMarket.stocks[myosekiId];
   if (!stock || stock.status !== "available" || !stock.askingPrice) return null;
   return stock;
 }
@@ -496,7 +496,7 @@ export function buyMyoseki(
   myosekiId: Id
 ): StateImpact {
   const builder = createImpactBuilder("buyMyoseki");
-  const stock = world.myosekiMarket?.stocks[myosekiId];
+  const stock = world.economy.myosekiMarket?.stocks[myosekiId];
   if (!stock || stock.status !== "available") return builder.build();
   // An "available" stock without an asking price transacts at its tier base.
   const amount = stock.askingPrice ?? MYOSEKI_FALLBACK_PRICES[stock.prestigeTier];

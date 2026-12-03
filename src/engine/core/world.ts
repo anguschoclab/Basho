@@ -56,10 +56,13 @@ export function startBasho(world: WorldState, bashoName?: BashoName): WorldState
   const updated = resolveImpacts(world, [impact]);
 
   // Reset basho-scoped media tracking (streaks, promo watch) — immutably
-  if (updated.mediaState) {
+  if (updated.economy.mediaState) {
     return {
       ...updated,
-      mediaState: resetBashoMediaTracking(updated.mediaState),
+      economy: {
+        ...updated.economy,
+        mediaState: resetBashoMediaTracking(updated.economy.mediaState),
+      },
     };
   }
   return updated;

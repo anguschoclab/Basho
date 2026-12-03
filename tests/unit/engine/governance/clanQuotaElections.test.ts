@@ -63,7 +63,7 @@ function clanWorld(
       } as MyosekiStock;
     }
   }
-  world.myosekiMarket = { stocks, history: [] };
+  world.economy.myosekiMarket = { stocks, history: [] };
   return world;
 }
 
@@ -118,7 +118,7 @@ describe("clan-quota apportionment", () => {
       yearsInCharge: 0,
     } as unknown as Oyakata);
     const next = resolveImpacts(world, [runElections(world)]);
-    expect(next.jsaBoard?.clanSeats?.["Nishonoseki"]).toBeGreaterThanOrEqual(1);
+    expect(next.economy.jsaBoard?.clanSeats?.["Nishonoseki"]).toBeGreaterThanOrEqual(1);
   });
 });
 
@@ -126,7 +126,7 @@ describe("persisted jsaBoard", () => {
   it("writes directors, clanSeats, externalSeats and electedYear to the world", () => {
     const world = clanWorld({ Dewanoumi: 30, Nishonoseki: 25, Tokitsukaze: 15 });
     const next = resolveImpacts(world, [runElections(world)]);
-    const board = next.jsaBoard;
+    const board = next.economy.jsaBoard;
     expect(board).toBeDefined();
     expect(board!.directors.length).toBe(BOARD_COMMITTEE.size);
     expect(board!.externalSeats).toBe(3);
@@ -152,7 +152,7 @@ describe("persisted jsaBoard", () => {
     world.heyas.get("Dewanoumi-0")!.reputation = 100;
     world.heyas.get("Nishonoseki-0")!.reputation = 80;
     const next = resolveImpacts(world, [runElections(world)]);
-    const chair = next.jsaBoard!.directors.find((d) => d.isChairman)!;
+    const chair = next.economy.jsaBoard!.directors.find((d) => d.isChairman)!;
     expect(chair.heyaId).toBe("Nishonoseki-0");
   });
 
@@ -160,6 +160,6 @@ describe("persisted jsaBoard", () => {
     const world = clanWorld({ Dewanoumi: 30, Nishonoseki: 20, Tokitsukaze: 10 });
     const a = resolveImpacts(world, [runElections(world)]);
     const b = resolveImpacts(world, [runElections(world)]);
-    expect(b.jsaBoard).toEqual(a.jsaBoard);
+    expect(b.economy.jsaBoard).toEqual(a.economy.jsaBoard);
   });
 });

@@ -183,7 +183,7 @@ export function updateMediaFromBout(args: {
   }
 
   // Update the mediaState world field
-  builder.updateWorldField("mediaState", nextState);
+  builder.updateEconomy({ mediaState: nextState });
 
   return builder.build();
 }
@@ -349,7 +349,7 @@ export function generateDayRecapHeadline(world: WorldState): StateImpact | null 
     recapSanyakuUpsetDay(world, todayResults, day);
   if (!candidate) return null;
 
-  const state = world.mediaState ?? createDefaultMediaState();
+  const state = world.economy.mediaState ?? createDefaultMediaState();
   const rng = rngForWorld(world, "media", `recap::${basho.id ?? basho.bashoName}::day${day}`);
   const { title, subtitle } = generateRecapHeadline({
     rng,
@@ -387,7 +387,7 @@ export function generateDayRecapHeadline(world: WorldState): StateImpact | null 
   };
 
   const builder = createImpactBuilder("generateDayRecapHeadline");
-  builder.updateWorldField("mediaState", applyHeadlineEffects(state, world, headline));
+  builder.updateEconomy({ mediaState: applyHeadlineEffects(state, world, headline) });
   builder.logEvent(
     "MEDIA_RESPONSE",
     "media",

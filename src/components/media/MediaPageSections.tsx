@@ -215,7 +215,7 @@ function HeatSparkline({ data }: { data: Array<{ basho: string; heat: number }> 
 }
 
 /** Pending media events awaiting a player response. */
-export function PendingMediaCard({ events }: { events: NonNullable<WorldState["governanceLog"]> }) {
+export function PendingMediaCard({ events }: { events: NonNullable<import("@/engine/types/world").EconomyState["governanceLog"]> }) {
   const sendCommand = useGameStore((s) => s.sendCommand);
 
   return (

@@ -97,7 +97,7 @@ function computeStarPower(world: WorldState): number {
     if (!r || r.isRetired || r.isKyujo) continue;
     if (r.rank !== "yokozuna" && r.rank !== "ozeki") continue;
     const marketability = r.marketability ?? STAR.defaultMarketability;
-    const heat = world.mediaState?.mediaHeat?.[id] ?? 0;
+    const heat = world.economy.mediaState?.mediaHeat?.[id] ?? 0;
     const ceiling = r.rank === "yokozuna" ? STAR.yokozunaCeiling : STAR.ozekiCeiling;
     contributions.push(
       ceiling * (marketability / 100) + Math.min(STAR.heatBonusCap, heat / STAR.heatPerPoint)

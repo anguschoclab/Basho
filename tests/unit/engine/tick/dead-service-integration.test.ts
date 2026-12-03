@@ -194,7 +194,7 @@ describe("InjuredEncouragement — functional integration", () => {
     }
 
     // Check for encouragement log entry
-    const encLog = updated.encouragementLog;
+    const encLog = updated.economy.encouragementLog;
     expect(encLog).toBeDefined();
     if (encLog && encLog.length > 0) {
       expect(encLog.some((e) => e.from === injured.id && e.to === active.id)).toBe(true);

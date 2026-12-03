@@ -112,21 +112,21 @@ describe("§3 Rikishi-kai / Rikishi-ken (力士会, Wrestlers' Council)", () => 
 
     // heya-3 has only jonokuchi rikishi — cannot propose a Rikishi-kai motion.
     const rejectedProposal = proposeCouncilMotion(world, "heya-3", "dohyo_safety");
-    expect(rejectedProposal.worldFields?.rikishiCouncil).toBeUndefined();
+    expect(rejectedProposal.economyUpdates?.rikishiCouncil).toBeUndefined();
 
     // heya-1 (player, has sekitori) proposes dohyo_safety and welfare_standards.
     world = resolveImpacts(world, [proposeCouncilMotion(world, "heya-1", "dohyo_safety")]);
     world = resolveImpacts(world, [proposeCouncilMotion(world, "heya-1", "welfare_standards")]);
-    expect(world.rikishiCouncil?.pendingMotions).toHaveLength(2);
+    expect(world.economy.rikishiCouncil?.pendingMotions).toHaveLength(2);
 
-    const motionId = world.rikishiCouncil!.pendingMotions[0].id;
+    const motionId = world.economy.rikishiCouncil!.pendingMotions[0].id;
     world = resolveImpacts(world, [voteCouncilMotion(world, motionId, "for")]);
-    expect(world.rikishiCouncil?.pendingMotions[0].playerVote).toBe("for");
+    expect(world.economy.rikishiCouncil?.pendingMotions[0].playerVote).toBe("for");
 
     // Convene session: motions pass and activate policies.
     world = resolveImpacts(world, [conveneRikishiCouncil(world)]);
-    expect(world.rikishiCouncil?.pendingMotions).toHaveLength(0);
-    expect(world.rikishiCouncil?.history).toHaveLength(2);
+    expect(world.economy.rikishiCouncil?.pendingMotions).toHaveLength(0);
+    expect(world.economy.rikishiCouncil?.history).toHaveLength(2);
     expect(hasActiveCouncilPolicy(world, "dohyo_safety")).toBe(true);
     expect(hasActiveCouncilPolicy(world, "welfare_standards")).toBe(true);
   });
@@ -137,20 +137,20 @@ describe("§3 Rikishi-kai / Rikishi-ken (力士会, Wrestlers' Council)", () => 
 
     // phase01_week_governance during post_basho convenes Rikishi-kai and grants political capital on benefit_relief.
     world = resolveImpacts(world, [phase01_week_governance(world)]);
-    expect(world.rikishiCouncil?.history.length).toBeGreaterThanOrEqual(1);
+    expect(world.economy.rikishiCouncil?.history.length).toBeGreaterThanOrEqual(1);
     expect(world.heyas.get("heya-1")?.politicalCapital).toBeGreaterThanOrEqual(52);
 
     // Activate welfare_standards and verify phase01_week_welfare applies the +3 morale charter bonus.
     const baselineWorld: WorldState = {
       ...world,
-      rikishiCouncil: { ...world.rikishiCouncil!, activePolicies: [] },
+      economy: { rikishiCouncil: { ...world.economy.rikishiCouncil!, activePolicies: [] } }
     };
     const charterWorld: WorldState = {
       ...world,
-      rikishiCouncil: {
-        ...world.rikishiCouncil!,
+      economy: { rikishiCouncil: {
+        ...world.economy.rikishiCouncil!,
         activePolicies: ["welfare_standards", "dohyo_safety"],
-      },
+      } }
     };
     const baseWelfare = resolveImpacts(baselineWorld, [phase01_week_welfare(baselineWorld)]);
     const charterWelfare = resolveImpacts(charterWorld, [phase01_week_welfare(charterWorld)]);

@@ -14,6 +14,7 @@ function makeWorld(): WorldState {
     rikishi: new Map(),
     oyakata: new Map(),
     activeRikishiIds: new Set(),
+    economy: {},
   } as any;
 }
 
@@ -83,13 +84,13 @@ describe("Injured Encouragement System (B6)", () => {
     const world = makeWorld();
 
     const impact = provideEncouragement(world, from, to, "2025-natsu");
-    const worldFields = impact.worldFields as any;
-    expect(worldFields).toBeDefined();
-    expect(worldFields.encouragementLog).toBeDefined();
-    expect(worldFields.encouragementLog).toHaveLength(1);
-    expect(worldFields.encouragementLog[0].from).toBe("enc-13");
-    expect(worldFields.encouragementLog[0].to).toBe("enc-14");
-    expect(worldFields.encouragementLog[0].basho).toBe("2025-natsu");
+    const economyUpdates = impact.economyUpdates as any;
+    expect(economyUpdates).toBeDefined();
+    expect(economyUpdates.encouragementLog).toBeDefined();
+    expect(economyUpdates.encouragementLog).toHaveLength(1);
+    expect(economyUpdates.encouragementLog[0].from).toBe("enc-13");
+    expect(economyUpdates.encouragementLog[0].to).toBe("enc-14");
+    expect(economyUpdates.encouragementLog[0].basho).toBe("2025-natsu");
   });
 
   it("provideEncouragement appends to existing encouragementLog", () => {
@@ -104,11 +105,11 @@ describe("Injured Encouragement System (B6)", () => {
       shikona: "ActiveMan",
     } as any);
     const world = makeWorld();
-    world.encouragementLog = [{ from: "other", to: "other2", basho: "2024-hatsu" }];
+    world.economy.encouragementLog = [{ from: "other", to: "other2", basho: "2024-hatsu" }];
 
     const impact = provideEncouragement(world, from, to, "2025-haru");
-    const worldFields = impact.worldFields as any;
-    expect(worldFields.encouragementLog).toHaveLength(2);
+    const economyUpdates = impact.economyUpdates as any;
+    expect(economyUpdates.encouragementLog).toHaveLength(2);
   });
 
   it("provideEncouragement logs a narrative event", () => {

@@ -45,7 +45,13 @@ function impactAffectsRosterQueries(impact: StateImpact): boolean {
  */
 interface EntityUpdateConfig {
   impactField: string;
-  worldField: keyof WorldState;
+  /**
+   * World container key — dot-separated for segment-nested containers
+   * ("economy.sponsorPool"). Top-level keys resolve exactly as before;
+   * the type is widened to string because segmentation moves fields out
+   * of keyof WorldState incrementally.
+   */
+  worldField: string;
   nestedField?: string;
   isRecord?: boolean;
   /** Entity ID-list fields deduplicated after each merge (ID integrity). */
@@ -85,24 +91,55 @@ export const ENTITY_UPDATE_CONFIGS: EntityUpdateConfig[] = [
   { impactField: "staffUpdates", worldField: "staff", condition: (w) => !!w.staff },
   {
     impactField: "sponsorUpdates",
-    worldField: "sponsorPool",
+    worldField: "economy.sponsorPool",
     nestedField: "sponsors",
-    condition: (w) => !!w.sponsorPool,
+    condition: (w) => !!w.economy.sponsorPool,
   },
   {
     impactField: "koenkaiUpdates",
-    worldField: "sponsorPool",
+    worldField: "economy.sponsorPool",
     nestedField: "koenkais",
-    condition: (w) => !!w.sponsorPool,
+    condition: (w) => !!w.economy.sponsorPool,
   },
   {
     impactField: "myosekiUpdates",
-    worldField: "myosekiMarket",
+    worldField: "economy.myosekiMarket",
     nestedField: "stocks",
     isRecord: true,
-    condition: (w) => !!w.myosekiMarket,
+    condition: (w) => !!w.economy.myosekiMarket,
   },
 ];
+
+/** Dotted-path read for segment-nested entity containers ("economy.sponsorPool"). */
+function resolveContainerPath(world: WorldState, path: string): unknown {
+  const parts = path.split(".");
+  let cur: unknown = world;
+  for (const part of parts) {
+    if (cur == null || typeof cur !== "object") return undefined;
+    cur = (cur as Record<string, unknown>)[part];
+  }
+  return cur;
+}
+
+/**
+ * Dotted-path immutable write-back — preserves every sibling along the path.
+ * Only depth-1/2 paths exist today; written generically so future segment
+ * migrations need no resolver changes.
+ */
+function withContainerPath(world: WorldState, path: string, value: unknown): WorldState {
+  const parts = path.split(".");
+  if (parts.length === 1) {
+    return { ...world, [parts[0]]: value } as WorldState;
+  }
+  const [head, ...rest] = parts;
+  const parent = (world as unknown as Record<string, unknown>)[head];
+  const inner = withContainerPath(
+    (parent ?? {}) as WorldState,
+    rest.join("."),
+    value
+  );
+  return { ...world, [head]: inner } as WorldState;
+}
 
 function applyEntityUpdates(world: WorldState, entities: StateImpact["entities"]): WorldState {
   if (!entities) return world;
@@ -115,7 +152,7 @@ function applyEntityUpdates(world: WorldState, entities: StateImpact["entities"]
     if (config.condition && !config.condition(result)) continue;
 
     if (config.isRecord) {
-      const parent = result[config.worldField] as Record<string, unknown> | undefined;
+      const parent = resolveContainerPath(result, config.worldField) as Record<string, unknown> | undefined;
       if (!parent || !config.nestedField) continue;
       const nextNested = { ...(parent[config.nestedField] as Record<string, unknown>) };
       for (const [id, update] of updates) {
@@ -124,9 +161,9 @@ function applyEntityUpdates(world: WorldState, entities: StateImpact["entities"]
           ? { ...existing, ...(update as Record<string, unknown>) }
           : update;
       }
-      result = { ...result, [config.worldField]: { ...parent, [config.nestedField]: nextNested } };
+      result = withContainerPath(result, config.worldField, { ...parent, [config.nestedField]: nextNested });
     } else if (config.nestedField) {
-      const parent = result[config.worldField] as Record<string, unknown> | undefined;
+      const parent = resolveContainerPath(result, config.worldField) as Record<string, unknown> | undefined;
       if (!parent) continue;
       const nextMap = new Map((parent[config.nestedField] as Map<string, unknown>) || new Map());
       for (const [id, update] of updates) {
@@ -136,9 +173,9 @@ function applyEntityUpdates(world: WorldState, entities: StateImpact["entities"]
           existing ? { ...existing, ...(update as Record<string, unknown>) } : update
         );
       }
-      result = { ...result, [config.worldField]: { ...parent, [config.nestedField]: nextMap } };
+      result = withContainerPath(result, config.worldField, { ...parent, [config.nestedField]: nextMap });
     } else {
-      const nextMap = new Map((result[config.worldField] as Map<string, unknown>) || new Map());
+      const nextMap = new Map((resolveContainerPath(result, config.worldField) as Map<string, unknown>) || new Map());
       for (const [id, update] of updates) {
         const existing = nextMap.get(id);
         const merged = existing ? { ...existing, ...(update as Record<string, unknown>) } : update;
@@ -147,7 +184,7 @@ function applyEntityUpdates(world: WorldState, entities: StateImpact["entities"]
           config.idListFields ? sanitizeIdListFields(merged, config.idListFields) : merged
         );
       }
-      result = { ...result, [config.worldField]: nextMap };
+      result = withContainerPath(result, config.worldField, nextMap);
     }
   }
 
@@ -250,19 +287,25 @@ function applyArrayAppends(world: WorldState, appends: StateImpact["arrayAppends
       case "governanceLog":
         result = {
           ...result,
-          governanceLog: appendDeduped(result.governanceLog, items) as never,
+          economy: {
+            ...result.economy,
+            governanceLog: appendDeduped(result.economy?.governanceLog, items) as never,
+          },
         };
         break;
       case "awardLog":
         result = { ...result, awardLog: appendDeduped(result.awardLog, items) as never };
         break;
       case "myosekiMarket.history":
-        if (result.myosekiMarket) {
+        if (result.economy?.myosekiMarket) {
           result = {
             ...result,
-            myosekiMarket: {
-              ...result.myosekiMarket,
-              history: appendDeduped(result.myosekiMarket.history, items) as never,
+            economy: {
+              ...result.economy,
+              myosekiMarket: {
+                ...result.economy.myosekiMarket,
+                history: appendDeduped(result.economy.myosekiMarket.history, items) as never,
+              },
             },
           };
         }
@@ -378,6 +421,14 @@ function _applyImpact(result: WorldState, impact: StateImpact): WorldState {
     };
   }
 
+  // world.economy — same granular-composition contract as recruitment.
+  if (impact.economyUpdates) {
+    result = {
+      ...result,
+      economy: { ...result.economy, ...impact.economyUpdates },
+    };
+  }
+
   // Apply array appends
   result = applyArrayAppends(result, impact.arrayAppends);
 
@@ -405,7 +456,7 @@ function collectRemovedIds(impact: StateImpact, into: Set<string>): void {
  * impact is also caught.
  */
 function sweepMyosekiRefsToRemovedOwners(world: WorldState, removedIds: Set<string>): WorldState {
-  const market = world.myosekiMarket;
+  const market = world.economy?.myosekiMarket;
   if (!market?.stocks || removedIds.size === 0) return world;
 
   let changed = false;
@@ -426,7 +477,10 @@ function sweepMyosekiRefsToRemovedOwners(world: WorldState, removedIds: Set<stri
     }
   }
   if (!changed) return world;
-  return { ...world, myosekiMarket: { ...market, stocks: nextStocks } };
+  return {
+    ...world,
+    economy: { ...world.economy, myosekiMarket: { ...market, stocks: nextStocks } },
+  };
 }
 
 /** Lazily-accumulated heya map shared across collection operations. */

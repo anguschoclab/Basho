@@ -217,7 +217,7 @@ export function calculateKenshoEnvelopes(
   // Baseline count reflects the actual sponsors who paid for banners
   let count = banners.length;
 
-  const mediaState = world.mediaState;
+  const mediaState = world.economy.mediaState;
   if (mediaState && mediaState.mediaHeat) {
     const heat = mediaState.mediaHeat[rikishi.id] || 0;
     const buzzMod = heat / MEDIA_HEAT_DIVISOR;

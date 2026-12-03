@@ -42,6 +42,7 @@ describe("Bard Engine Integration", () => {
         },
       },
       },
+      economy: {},
     } as any;
 
     const impact = TalentPoolService.tickWeekTalentPool(world);

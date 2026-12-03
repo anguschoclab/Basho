@@ -35,7 +35,7 @@ function playerOwnsHeya(world: WorldState, heyaId: Id | undefined): boolean {
 }
 
 function rulingOwnedByPlayer(world: WorldState, rulingId: string): boolean {
-  const ruling = world.governanceLog?.find((r) => r.id === rulingId);
+  const ruling = world.economy.governanceLog?.find((r) => r.id === rulingId);
   return !!ruling && playerOwnsHeya(world, ruling.heyaId);
 }
 
@@ -124,15 +124,18 @@ function crisisMediaGovernanceCommands(rt: WorkerRuntime): CommandHandlerMap {
           reputation,
           welfareState,
         });
-        const prevPressure = rt.world.mediaState?.heyaPressure?.[cmd.heyaId] ?? 0;
-        if (rt.world.mediaState) {
+        const prevPressure = rt.world.economy.mediaState?.heyaPressure?.[cmd.heyaId] ?? 0;
+        if (rt.world.economy.mediaState) {
           rt.world = {
             ...rt.world,
-            mediaState: {
-              ...rt.world.mediaState,
-              heyaPressure: {
-                ...(rt.world.mediaState.heyaPressure ?? {}),
-                [cmd.heyaId]: Math.max(0, prevPressure + cmd.mediaHeatDelta),
+            economy: {
+              ...rt.world.economy,
+              mediaState: {
+                ...rt.world.economy.mediaState,
+                heyaPressure: {
+                  ...(rt.world.economy.mediaState.heyaPressure ?? {}),
+                  [cmd.heyaId]: Math.max(0, prevPressure + cmd.mediaHeatDelta),
+                },
               },
             },
           };

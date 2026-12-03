@@ -287,7 +287,7 @@ export const selectBloodlineRegistry = createSelector((world: WorldState) => {
 });
 
 export const selectEncouragementLog = createSelector((world: WorldState) => {
-  return world.encouragementLog ?? [];
+  return world.economy.encouragementLog ?? [];
 });
 
 export const selectYokozunaVacancyStreak = createSelector((world: WorldState) => {

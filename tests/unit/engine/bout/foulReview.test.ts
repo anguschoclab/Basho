@@ -35,7 +35,7 @@ function makeOfficialsWorld(shimpanCount = 6): WorldState {
   return makeMockWorld({
     shimpanPool: Array.from({ length: shimpanCount }, (_, i) => makeShimpan(i)),
     gyojiPool: [makeGyoji()],
-    governanceLog: [],
+    economy: { governanceLog: [] },
     heyas: new Map([
       ["heya-r-east", makeMockHeya("heya-r-east")],
       ["heya-r-west", makeMockHeya("heya-r-west")],

@@ -28,7 +28,7 @@ for (const key of ["forced_succession", "succession", "insolvency_merger", "stab
   if (incidents[key]) console.log(`${key}:`, JSON.stringify(incidents[key]));
 }
 // governanceLog fallback if events are trimmed.
-const gl = (world.governanceLog ?? []) as { year?: number; incident?: string }[];
+const gl = (world.economy.governanceLog ?? []) as { year?: number; incident?: string }[];
 const glCount: Record<string, number> = {};
 for (const g of gl) {
   const inc = g.incident ?? "?";

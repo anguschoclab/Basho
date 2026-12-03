@@ -16,7 +16,7 @@ import { selectEncouragementLog } from "@/presenters/selectors";
 
 export function useTrainingDerived(world: WorldState | null, heya: Heya | null) {
   const encouragementLog = useMemo(
-    () => (world ? (world.encouragementLog ?? selectEncouragementLog(world)) : []),
+    () => (world ? (world.economy.encouragementLog ?? selectEncouragementLog(world)) : []),
     [world]
   );
   const encouragementCount = encouragementLog.length;

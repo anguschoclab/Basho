@@ -143,7 +143,7 @@ export function projectGovernanceDerived(world: WorldState, heya: Heya): Governa
           ? "Formal probation in effect"
           : "Serious sanctions applied";
 
-  const governanceLog = world.governanceLog ?? [];
+  const governanceLog = world.economy.governanceLog ?? [];
 
   const unresolvedRulings = governanceLog.filter(
     (r) => r.heyaId === world.playerHeyaId && !r.playerChoice
@@ -172,7 +172,7 @@ export function projectGovernanceDerived(world: WorldState, heya: Heya): Governa
     data?: { heyaname?: string; heya?: string; reason?: string; incident?: string };
   }>;
 
-  const factionList = Object.values(world.factions ?? {}).sort((a, b) => b.influence - a.influence);
+  const factionList = Object.values(world.economy.factions ?? {}).sort((a, b) => b.influence - a.influence);
   const rikishiCouncil = projectRikishiCouncil(world, heya);
 
   return {
@@ -204,7 +204,7 @@ export function projectGovernanceDerived(world: WorldState, heya: Heya): Governa
  * first biennial clan-quota election resolves (runElections).
  */
 function projectJsaBoard(world: WorldState, heya: Heya): JsaBoardProjection | undefined {
-  const board = world.jsaBoard;
+  const board = world.economy.jsaBoard;
   if (!board || board.directors.length === 0) return undefined;
   const directors = board.directors.map((d) => {
     const oyakata = world.oyakata?.get(d.oyakataId);
@@ -229,7 +229,7 @@ function projectJsaBoard(world: WorldState, heya: Heya): JsaBoardProjection | un
 }
 
 function projectRikishiCouncil(world: WorldState, heya: Heya): RikishiCouncilProjection {
-  const council = world.rikishiCouncil;
+  const council = world.economy.rikishiCouncil;
   const rawDelegates =
     council && council.delegates.length > 0
       ? council.delegates

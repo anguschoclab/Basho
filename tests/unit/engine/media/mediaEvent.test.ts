@@ -8,11 +8,12 @@ describe("handleMediaEvent", () => {
 
   beforeEach(() => {
     mockWorld = {
-      mediaState: {
-        mediaHeat: { rikishi1: 50, rikishi2: 20 },
-        heyaPressure: { heya1: 60, heya2: 10 },
-      },
-      governanceLog: [
+      economy: {
+        mediaState: {
+          mediaHeat: { rikishi1: 50, rikishi2: 20 },
+          heyaPressure: { heya1: 60, heya2: 10 },
+        },
+        governanceLog: [
         {
           id: "event1",
           heyaId: "heya1",
@@ -21,7 +22,8 @@ describe("handleMediaEvent", () => {
           severity: "medium",
           effects: {},
         },
-      ],
+        ],
+      },
       // Choice effects are scoped to the responding heya (ruling.heyaId):
       // apology cools that heya's roster only, denial pressures only that heya.
       heyas: new Map([
@@ -36,7 +38,7 @@ describe("handleMediaEvent", () => {
     const impact = handleMediaEvent(mockWorld, "event1", "apologize");
     const updatedWorld = resolveImpacts(mockWorld, [impact]);
 
-    const ruling = updatedWorld.governanceLog![0];
+    const ruling = updatedWorld.economy.governanceLog![0];
     expect(ruling.playerChoice).toBe("apologize");
     expect(ruling.playerResponse).toBe("Player chose: apologize");
   });
@@ -46,41 +48,41 @@ describe("handleMediaEvent", () => {
     const updatedWorld = resolveImpacts(mockWorld, [impact]);
 
     // Scoped to the responding heya's roster — rikishi2 (heya2) untouched.
-    expect(updatedWorld.mediaState!.mediaHeat["rikishi1"]).toBe(45);
-    expect(updatedWorld.mediaState!.mediaHeat["rikishi2"]).toBe(20);
-    expect(updatedWorld.mediaState!.heyaPressure["heya1"]).toBe(55);
+    expect(updatedWorld.economy.mediaState!.mediaHeat["rikishi1"]).toBe(45);
+    expect(updatedWorld.economy.mediaState!.mediaHeat["rikishi2"]).toBe(20);
+    expect(updatedWorld.economy.mediaState!.heyaPressure["heya1"]).toBe(55);
   });
 
   it("does not decrease heat below 0 when apologizing", () => {
-    mockWorld.mediaState!.mediaHeat["rikishi1"] = 3;
+    mockWorld.economy.mediaState!.mediaHeat["rikishi1"] = 3;
     const impact = handleMediaEvent(mockWorld, "event1", "apologize");
     const updatedWorld = resolveImpacts(mockWorld, [impact]);
 
-    expect(updatedWorld.mediaState!.mediaHeat["rikishi1"]).toBe(0);
+    expect(updatedWorld.economy.mediaState!.mediaHeat["rikishi1"]).toBe(0);
   });
 
   it("increases pressure when denying", () => {
     const impact = handleMediaEvent(mockWorld, "event1", "deny");
     const updatedWorld = resolveImpacts(mockWorld, [impact]);
 
-    expect(updatedWorld.mediaState!.heyaPressure["heya1"]).toBe(65);
-    expect(updatedWorld.mediaState!.heyaPressure["heya2"]).toBe(10);
+    expect(updatedWorld.economy.mediaState!.heyaPressure["heya1"]).toBe(65);
+    expect(updatedWorld.economy.mediaState!.heyaPressure["heya2"]).toBe(10);
   });
 
   it("does not increase pressure above 100 when denying", () => {
-    mockWorld.mediaState!.heyaPressure["heya1"] = 98;
+    mockWorld.economy.mediaState!.heyaPressure["heya1"] = 98;
     const impact = handleMediaEvent(mockWorld, "event1", "deny");
     const updatedWorld = resolveImpacts(mockWorld, [impact]);
 
-    expect(updatedWorld.mediaState!.heyaPressure["heya1"]).toBe(100);
+    expect(updatedWorld.economy.mediaState!.heyaPressure["heya1"]).toBe(100);
   });
 
   it("does not immediately change heat or pressure when ignoring", () => {
     const impact = handleMediaEvent(mockWorld, "event1", "ignore");
     const updatedWorld = resolveImpacts(mockWorld, [impact]);
 
-    expect(updatedWorld.mediaState!.mediaHeat["rikishi1"]).toBe(50);
-    expect(updatedWorld.mediaState!.heyaPressure["heya1"]).toBe(60);
+    expect(updatedWorld.economy.mediaState!.mediaHeat["rikishi1"]).toBe(50);
+    expect(updatedWorld.economy.mediaState!.heyaPressure["heya1"]).toBe(60);
   });
 
   it("rejects an unknown eventId without touching the player's stable (V18-S7-25)", () => {
@@ -91,11 +93,11 @@ describe("handleMediaEvent", () => {
     const impact = handleMediaEvent(mockWorld, "stale-ruling-id", "apologize");
     const updatedWorld = resolveImpacts(mockWorld, [impact]);
 
-    expect(updatedWorld.mediaState).toEqual(mockWorld.mediaState);
-    expect(updatedWorld.governanceLog).toEqual(mockWorld.governanceLog);
+    expect(updatedWorld.economy.mediaState).toEqual(mockWorld.economy.mediaState);
+    expect(updatedWorld.economy.governanceLog).toEqual(mockWorld.economy.governanceLog);
 
     const denyImpact = handleMediaEvent(mockWorld, "stale-ruling-id", "deny");
     const denyWorld = resolveImpacts(mockWorld, [denyImpact]);
-    expect(denyWorld.mediaState).toEqual(mockWorld.mediaState);
+    expect(denyWorld.economy.mediaState).toEqual(mockWorld.economy.mediaState);
   });
 });

@@ -310,6 +310,7 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
         pools: movedPools,
       },
       },
+      economy: {},
     };
     store?.getState?.().onWorldUpdated?.(patched);
     // sendCommand returns false when dropped (tick in progress) — surface
@@ -621,6 +622,7 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
         pools: movedPools,
       },
       },
+      economy: {},
     };
     store?.getState?.().onWorldUpdated?.(patched);
     const accepted = store

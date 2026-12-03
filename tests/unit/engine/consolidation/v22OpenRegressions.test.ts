@@ -408,7 +408,7 @@ describe("V22-35 — elections use the post-succession world", () => {
     const next = resolveImpacts(world, [phase06_yearly_boundary(world)]);
     const successorChair = next.heyas.get("h-election")?.oyakataId;
     expect(successorChair).toBe("oyakata_promoted_heir");
-    const director = next.jsaBoard?.directors.find((d) => d.heyaId === "h-election");
+    const director = next.economy.jsaBoard?.directors.find((d) => d.heyaId === "h-election");
     expect(director?.oyakataId).toBe(successorChair);
   });
 });

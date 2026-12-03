@@ -33,7 +33,7 @@ export function recruitSponsor(
   rng: SeededRNG
 ): StateImpact {
   const builder = createImpactBuilder("recruitSponsor");
-  const pool = world.sponsorPool;
+  const pool = world.economy.sponsorPool;
   if (!pool) return builder.build();
 
   const heya = getHeya(world, heyaId);
@@ -144,7 +144,7 @@ export function processSponsorChurn(world: WorldState, _rng?: SeededRNG): StateI
   const allChurned: string[] = [];
   let totalRetained = 0;
 
-  for (const [koenkaiId, koenkai] of world.sponsorPool?.koenkais || []) {
+  for (const [koenkaiId, koenkai] of world.economy.sponsorPool?.koenkais || []) {
     const membersToRemove: string[] = [];
 
     const heya = getHeya(world, koenkai.heyaId);
@@ -155,7 +155,7 @@ export function processSponsorChurn(world: WorldState, _rng?: SeededRNG): StateI
     const satisfaction = prestigeScore + starPower * STAR_POWER_SATISFACTION_WEIGHT;
 
     for (const member of koenkai.members) {
-      const sponsor = world.sponsorPool?.sponsors.get(member.sponsorId);
+      const sponsor = world.economy.sponsorPool?.sponsors.get(member.sponsorId);
       if (!sponsor) continue;
 
       // Satisfaction-based churn: sponsors leave if satisfaction is below their threshold
@@ -190,7 +190,7 @@ export function processSponsorChurn(world: WorldState, _rng?: SeededRNG): StateI
       });
 
       for (const sponsorId of membersToRemove) {
-        const sponsor = world.sponsorPool?.sponsors.get(sponsorId);
+        const sponsor = world.economy.sponsorPool?.sponsors.get(sponsorId);
         // Churn is free-agency, not death: the sponsor leaves this heya but
         // stays active in the pool, available to others. Previously churn
         // marked active:false — since filterEligibleSponsors skips inactive
@@ -220,12 +220,12 @@ export function processSponsorChurn(world: WorldState, _rng?: SeededRNG): StateI
   // campaign. Without this the worldgen population is the only population
   // that ever exists. Full object written through the update path — the
   // resolver creates the entity when no prior version exists.
-  if (world.sponsorPool) {
+  if (world.economy.sponsorPool) {
     const entrantRng = rngForWorld(world, "sponsorEntrants", `week_${world.week ?? 0}`);
     if (entrantRng.next() < SPONSOR_NEW_ENTRANT_CHANCE_PER_BASHO) {
       const roll = entrantRng.next();
       const tier = roll < 0.45 ? "T0" : roll < 0.8 ? "T1" : roll < 0.95 ? "T2" : "T3";
-      const existingIds = new Set(world.sponsorPool.sponsors.keys());
+      const existingIds = new Set(world.economy.sponsorPool.sponsors.keys());
       const entrant = generateSponsor(entrantRng, tier, world.week ?? 0, existingIds);
       (builder.updateSponsor as (id: string, u: Record<string, unknown>) => unknown)(
         entrant.sponsorId,
@@ -258,11 +258,11 @@ export function adjustKoenkaiBandToPrestige(world: WorldState): StateImpact {
   // `sr_${sponsorId}_${day}` rel ids, and a clobbered sponsor.relationships
   // list (each updateSponsor write replaces the previous one's array).
   const claimedSponsorIds = new Set<string>();
-  for (const [, koenkai] of world.sponsorPool?.koenkais || []) {
+  for (const [, koenkai] of world.economy.sponsorPool?.koenkais || []) {
     for (const m of koenkai.members) claimedSponsorIds.add(m.sponsorId);
   }
 
-  for (const [koenkaiId, koenkai] of world.sponsorPool?.koenkais || []) {
+  for (const [koenkaiId, koenkai] of world.economy.sponsorPool?.koenkais || []) {
     const heya = getHeya(world, koenkai.heyaId);
     if (!heya) continue;
 
@@ -295,7 +295,7 @@ export function adjustKoenkaiBandToPrestige(world: WorldState): StateImpact {
       // Early-exit loop with O(1) Set-based sponsor ID lookup to avoid O(N) allocations per iteration
       const existingSponsorIds = new Set(updatedMembers.map((m) => m.sponsorId));
       const picked: Sponsor[] = [];
-      for (const s of world.sponsorPool?.sponsors.values() ?? []) {
+      for (const s of world.economy.sponsorPool?.sponsors.values() ?? []) {
         if (picked.length >= addCount) break;
         if (
           !s.active &&
@@ -327,7 +327,7 @@ export function adjustKoenkaiBandToPrestige(world: WorldState): StateImpact {
     }
 
     for (const sponsorId of trimmedSponsorIds) {
-      const sponsor = world.sponsorPool?.sponsors.get(sponsorId);
+      const sponsor = world.economy.sponsorPool?.sponsors.get(sponsorId);
       builder.updateSponsor(sponsorId, {
         relationships: (sponsor?.relationships ?? []).filter(
           (r) => !(r.targetType === "heya" && r.targetId === heya.id)

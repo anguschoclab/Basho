@@ -46,6 +46,7 @@ function makeWorldWithRikishi(rikishi: Rikishi): WorldState {
     ]),
     activeRikishiIds: [rikishi.id],
     calendar: { currentWeek: 1, month: 1, currentDay: 1 },
+    economy: {},
   } as any;
 }
 

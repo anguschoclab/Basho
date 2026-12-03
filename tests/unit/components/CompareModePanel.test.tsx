@@ -52,7 +52,8 @@ describe("CompareModePanel — nested .stats.* access regression (Step 3.3)", ()
     const r1 = MockFactory.createRikishi("r1", { heyaId: "h1" });
     const r2 = MockFactory.createRikishi("r2", { heyaId: "h2" });
     mockState.world = {
-      recruitment: {},
+      recruitment:{},
+      economy: {},
       runtime: {},
       rikishi: new Map([
         ["r1", r1],
@@ -70,7 +71,8 @@ describe("CompareModePanel — nested .stats.* access regression (Step 3.3)", ()
 
   it("shows honest 'No public record' for a prospect outside the world roster", () => {
     const r1 = MockFactory.createRikishi("r1", { heyaId: "h1" });
-    mockState.world = { recruitment: {},rikishi: new Map([["r1", r1]])  };
+    mockState.world = { recruitment:{},
+                        economy: {},rikishi: new Map([["r1", r1]])  };
     const a = makeUIRikishi("r1");
     const b = makeUIRikishi("prospect-99"); // not in world.rikishi
     const { container } = render(<CompareModePanel rikishiA={a} rikishiB={b} />);
@@ -93,7 +95,8 @@ describe("CompareModePanel — nested .stats.* access regression (Step 3.3)", ()
     });
     const r2 = MockFactory.createRikishi("r2", { heyaId: "h2" });
     mockState.world = {
-      recruitment: {},
+      recruitment:{},
+      economy: {},
       runtime: {},
       rikishi: new Map([
         ["r1", r1],
@@ -141,7 +144,8 @@ describe("CompareModePanel — nested .stats.* access regression (Step 3.3)", ()
     });
 
     mockState.world = {
-      recruitment: {},
+      recruitment:{},
+      economy: {},
       runtime: {},
       playerHeyaId: "player_heya",
       rikishi: new Map([
@@ -167,7 +171,8 @@ describe("CompareModePanel — nested .stats.* access regression (Step 3.3)", ()
     const rival = MockFactory.createRikishi("r2", { heyaId: "rival_heya" });
 
     mockState.world = {
-      recruitment: {},
+      recruitment:{},
+      economy: {},
       runtime: {},
       playerHeyaId: "player_heya",
       rikishi: new Map([

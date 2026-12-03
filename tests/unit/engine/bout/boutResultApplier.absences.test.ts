@@ -60,6 +60,7 @@ function makeWorld(opts?: {
       ],
     ]),
     calendar: { currentWeek: 1, month: 1, currentDay: 1 },
+    economy: {},
     currentBasho: {
       id: "test-basho",
       year: 2025,
@@ -151,6 +152,7 @@ function makeFusenshoWorld(opts?: {
       ],
     ]),
     calendar: { currentWeek: 1, month: 1, currentDay: 1 },
+    economy: {},
     currentBasho: {
       id: "test-basho",
       year: 2025,

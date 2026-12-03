@@ -16,7 +16,7 @@ for (const r of w.rikishi.values()) {
 }
 console.log("sekitori:", [...sekByClan.entries()]);
 const heldByClan = new Map<string, number>();
-for (const s of Object.values(w.myosekiMarket?.stocks ?? {})) {
+for (const s of Object.values(w.economy.myosekiMarket?.stocks ?? {})) {
   if (s.status !== "held") continue;
   heldByClan.set(s.ichimon ?? "?", (heldByClan.get(s.ichimon ?? "?") ?? 0) + 1);
 }

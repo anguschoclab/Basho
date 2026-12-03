@@ -14,7 +14,8 @@ import type { Rikishi } from "@/engine/types/rikishi";
 
 function makeWorld(overrides: Record<string, unknown> = {}): WorldState {
   return {
-    recruitment: {},
+    recruitment:{},
+    economy: {},
     runtime: {},
     seed: "test",
     year: 1,

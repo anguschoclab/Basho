@@ -18,7 +18,7 @@ export interface SponsorView {
 
 export function useSponsorsDerived(world: WorldState | null, playerHeyaId: string | null) {
   return useMemo(() => {
-    if (!world?.sponsorPool || !playerHeyaId) {
+    if (!world?.economy.sponsorPool || !playerHeyaId) {
       return {
         activeSponsors: [] as SponsorView[],
         koenkai: null as Koenkai | null,
@@ -27,7 +27,7 @@ export function useSponsorsDerived(world: WorldState | null, playerHeyaId: strin
       };
     }
 
-    const pool = world.sponsorPool;
+    const pool = world.economy.sponsorPool;
 
     const active: SponsorView[] = [];
     const lost: Sponsor[] = [];

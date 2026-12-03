@@ -13,6 +13,9 @@ function makeWorld(cash = 10_000_000): WorldState {
     seed: "academy-phase-test",
     year: 2026,
     week: 5,
+    runtime: {},
+    recruitment: {},
+    economy: {},
     heyas: new Map([
       [
         "h1",

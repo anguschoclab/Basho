@@ -188,10 +188,10 @@ describe("V21-02 — sponsor renewal reads the resolved pool, not the base snaps
     } as unknown as Sponsor;
     const world = MockFactory.createWorld({
       week: 50,
-      sponsorPool: {
+      economy: { sponsorPool: {
         sponsors: new Map([["s1", sponsor]]),
         koenkais: new Map(),
-      } as never,
+      } as never }
     });
     return { world, sponsor };
   }
@@ -202,9 +202,12 @@ describe("V21-02 — sponsor renewal reads the resolved pool, not the base snaps
     const resolvedSponsor = { ...sponsor, relationships: [sponsor.relationships[0]] };
     const resolvedWorld = {
       ...world,
-      sponsorPool: {
-        ...world.sponsorPool!,
-        sponsors: new Map([["s1", resolvedSponsor]]),
+      economy: {
+        ...world.economy,
+        sponsorPool: {
+          ...world.economy.sponsorPool!,
+          sponsors: new Map([["s1", resolvedSponsor]]),
+        },
       },
     } as WorldState;
 
@@ -214,7 +217,7 @@ describe("V21-02 — sponsor renewal reads the resolved pool, not the base snaps
       relIndex: 0,
     });
     const next = resolveImpacts(resolvedWorld, [impact]);
-    const rels = next.sponsorPool!.sponsors.get("s1")!.relationships;
+    const rels = next.economy.sponsorPool!.sponsors.get("s1")!.relationships;
     expect(
       rels.find((r) => r.relId === "rel-1")?.endsAtTick,
       "rel-1 renewal should extend endsAtTick"
@@ -234,7 +237,7 @@ describe("V21-02 — sponsor renewal reads the resolved pool, not the base snaps
       relIndex: 1,
     });
     const final = resolveImpacts(mid, [second]);
-    const rels = final.sponsorPool!.sponsors.get("s1")!.relationships;
+    const rels = final.economy.sponsorPool!.sponsors.get("s1")!.relationships;
     expect(
       rels.find((r) => r.relId === "rel-1")?.endsAtTick,
       "first renewal's extension must survive the second renewal"

@@ -35,6 +35,7 @@ describe("bidding uses perceived (scouted) talent, not true talent", () => {
         pools: {} as never,
       },
       },
+      economy: {},
     });
     return world;
   }

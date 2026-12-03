@@ -236,11 +236,8 @@ function emitBashoEndEvents(
   );
 
   safeCall(() => {
-    if (world.mediaState) {
-      builder.updateWorldField(
-        "mediaState",
-        snapshotMediaHeatForBasho(world.mediaState, basho.bashoName)
-      );
+    if (world.economy.mediaState) {
+      builder.updateEconomy({ mediaState: snapshotMediaHeatForBasho(world.economy.mediaState, basho.bashoName) });
     }
   });
 
@@ -368,7 +365,7 @@ export function checkYokozunaPromotions(
     if (prev.junYusho) junYushos++;
 
     // Combo Logic: Stats + Political Pressure
-    const heat = world.mediaState?.mediaHeat?.[rid] || 0;
+    const heat = world.economy.mediaState?.mediaHeat?.[rid] || 0;
 
     if (isYokozunaStrongCase(yushos, junYushos)) {
       const isStrongSupport = heat >= YOKOZUNA_SUPPORT_STRONG_MIN;

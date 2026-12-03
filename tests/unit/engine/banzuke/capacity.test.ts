@@ -29,7 +29,7 @@ function makeWorld(n: number) {
     });
   }
   return {
-    world: { rikishi: new Map(), heyas: new Map() } as unknown as WorldState,
+    world: { rikishi: new Map(), heyas: new Map(), economy: {} } as unknown as WorldState,
     banzuke,
     perf,
   };

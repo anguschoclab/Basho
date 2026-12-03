@@ -20,7 +20,7 @@ export function useMyosekiMarket() {
   const [sortOrder, setSortOrder] = useState<SortDirection>("asc");
   const sendCommand = useGameStore((s) => s.sendCommand);
 
-  const market = world?.myosekiMarket;
+  const market = world?.economy?.myosekiMarket;
   const stocks = useMemo(() => (market ? Object.values(market.stocks) : []), [market]);
 
   const availableStocks = useMemo(() => {

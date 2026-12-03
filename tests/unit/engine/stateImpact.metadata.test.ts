@@ -81,6 +81,7 @@ function makeMockWorld(): WorldState {
       candidatePool: { candidates: [], lastRefreshWeek: 0 },
       playerKnowledge: {},
     },
+    economy: {},
     sparringPairs: [],
     records: {},
     hallOfFame: [],

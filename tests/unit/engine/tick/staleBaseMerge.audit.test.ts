@@ -76,7 +76,7 @@ describe("audit: stale-base snapshot merges", () => {
     const heya = makeMockHeya("npc", { funds: 10_000_000, rikishiIds: [] });
     const world = makeMockWorld({
       heyas: new Map([["npc", heya]]),
-      myosekiMarket: {
+      economy: { myosekiMarket: {
         stocks: {
           m1: {
             id: "m1",
@@ -87,12 +87,12 @@ describe("audit: stale-base snapshot merges", () => {
           },
         },
         history: [],
-      } as never,
+      } as never }
     });
     const impact = buyMyoseki(world, "npc" as never, "npc" as never, "m1" as never);
     const resolved = resolveImpacts(world, [impact]);
     // Stock transfers AND the buyer is debited — before the fix, NPCs paid nothing.
-    expect(resolved.myosekiMarket!.stocks["m1"].ownerId).toBe("npc");
+    expect(resolved.economy.myosekiMarket!.stocks["m1"].ownerId).toBe("npc");
     expect(resolved.heyas.get("npc")!.funds).toBe(10_000_000 - 3_000_000);
   });
 
@@ -127,6 +127,7 @@ describe("audit: stale-base snapshot merges", () => {
           },
         } as never,
       },
+      economy: {},
     });
 
     const resolved = resolveImpacts(world, [phase01_week_candidate_pool(world)]);
@@ -150,11 +151,11 @@ describe("audit: stale-base snapshot merges", () => {
       heyas: new Map([["h1", heya]]),
       calendar: { currentWeek: 2 } as never,
       week: 2,
-      mediaState: { headlines: [], heyaPressure: {}, mediaHeat: {} } as never,
+      economy: { mediaState: { headlines: [], heyaPressure: {}, mediaHeat: {} } as never }
     });
 
     const resolved = resolveImpacts(world, [phase01_week_welfare(world)]);
-    const ms = resolved.mediaState!;
+    const ms = resolved.economy.mediaState!;
     // Before the fix, the final mediaState write rebuilt from input and
     // dropped the headline merged inside the transition handlers.
     expect(ms.headlines.length).toBeGreaterThan(0);
@@ -175,7 +176,7 @@ describe("audit: stale-base snapshot merges", () => {
       heyas: new Map([["h1", heya]]),
       calendar: { currentWeek: 2 } as never,
       week: 2,
-      mediaState: { headlines: [], heyaPressure: {}, mediaHeat: {} } as never,
+      economy: { mediaState: { headlines: [], heyaPressure: {}, mediaHeat: {} } as never }
     });
     phase01_week_welfare(world);
     // The phase must not write into the live nested object.
@@ -219,6 +220,7 @@ describe("audit: stale-base snapshot merges", () => {
         },
       } as never,
       },
+      economy: {},
     });
     tickWeekTalentPool(world);
     expect(world.recruitment.talentPool!.pools.high_school.candidatesHidden).toEqual(["a", "b", "c"]);

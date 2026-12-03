@@ -8,7 +8,7 @@ import { FOUNDING_SEED_FUNDS, HEYA_COUNT_CAP, FOUNDING_CHANCE } from "@/constant
 
 function makeWorldWithMyoseki(overrides: Partial<WorldState> = {}): WorldState {
   const world = makeMockWorld(overrides);
-  world.myosekiMarket = {
+  world.economy.myosekiMarket = {
     stocks: {
       "ms-1": {
         id: "ms-1",

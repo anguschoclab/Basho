@@ -106,6 +106,9 @@ function absorbSegmentChannels(overlay: WorldState, impact: StateImpact): void {
   if (impact.runtimeUpdates) {
     overlay.runtime = { ...overlay.runtime, ...impact.runtimeUpdates };
   }
+  if (impact.economyUpdates) {
+    overlay.economy = { ...overlay.economy, ...impact.economyUpdates };
+  }
 }
 
 /**
@@ -540,7 +543,7 @@ function electAndPublishFactionPostures(
   builder: ReturnType<typeof createImpactBuilder>
 ): void {
   const elected = electFactionPostures(world, leaguePerception);
-  const prevPostures = world.factionPostures ?? {};
+  const prevPostures = world.economy.factionPostures ?? {};
   for (const [ichimon, fp] of Object.entries(elected) as [IchimonName, FactionPosture][]) {
     if (prevPostures[ichimon]?.posture === fp.posture) continue;
     builder.logEvent(
@@ -557,7 +560,7 @@ function electAndPublishFactionPostures(
     );
   }
   if (Object.keys(elected).length > 0) {
-    builder.updateWorldField("factionPostures", elected);
+    builder.updateEconomy({ factionPostures: elected });
   }
 }
 
@@ -660,8 +663,8 @@ function applyPostDecisionBookkeeping(
   // effects; rulings already resolved by anyone are skipped). `world` is the
   // field overlay here: each handleNPCMediaEvent snapshot must see the
   // actorChoice markings and pressure writes of the events merged before it.
-  if (world.governanceLog) {
-    for (const event of world.governanceLog) {
+  if (world.economy.governanceLog) {
+    for (const event of world.economy.governanceLog) {
       if (event.heyaId !== heya.id) continue;
       if (event.playerChoice || event.actorChoice) continue;
       const severity =

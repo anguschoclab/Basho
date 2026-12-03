@@ -117,11 +117,11 @@ describe("phase01_week_npc_ai — worldField snapshot composition", () => {
 
   it("marks every unresolved ruling resolved, not just the last merged", () => {
     const { world } = setupWorld();
-    world.mediaState = makeMediaState();
-    world.governanceLog = [makeRuling("r1", "h1"), makeRuling("r2", "h1")];
+    world.economy.mediaState = makeMediaState();
+    world.economy.governanceLog = [makeRuling("r1", "h1"), makeRuling("r2", "h1")];
 
     const impact = phase01_week_npc_ai(world);
-    const log = (impact.worldFields?.governanceLog ?? []) as GovernanceRuling[];
+    const log = (impact.economyUpdates?.governanceLog ?? []) as GovernanceRuling[];
     const byId = new Map(log.map((r) => [r.id, r]));
     expect(byId.get("r1")?.actorChoice).toBeDefined();
     expect(byId.get("r2")?.actorChoice).toBeDefined();

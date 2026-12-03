@@ -193,7 +193,7 @@ describe("V22-06 — governance/media commands are scoped to the player", () => 
   }
 
   it("ISSUE_RULING cannot resolve a ruling addressed to a rival heya", () => {
-    const world = baseWorld({ governanceLog: [rulingFor(RIVAL)] });
+    const world = baseWorld({ economy: { governanceLog: [rulingFor(RIVAL)] }});
     const before = world.heyas.get(RIVAL)!.scandalScore;
     const rt = makeRt(world);
     governanceCommands(rt).ISSUE_RULING!({
@@ -201,20 +201,20 @@ describe("V22-06 — governance/media commands are scoped to the player", () => 
       rulingId: `ruling-${RIVAL}`,
       severity: "harsh",
     });
-    expect(rt.world!.governanceLog?.[0]?.playerChoice).toBeUndefined();
+    expect(rt.world!.economy.governanceLog?.[0]?.playerChoice).toBeUndefined();
     expect(rt.world!.heyas.get(RIVAL)?.scandalScore).toBe(before);
     expect(rt.syncAndDigest).not.toHaveBeenCalled();
   });
 
   it("HANDLE_MEDIA_EVENT cannot resolve a ruling addressed to a rival heya", () => {
-    const world = baseWorld({ governanceLog: [rulingFor(RIVAL)] });
+    const world = baseWorld({ economy: { governanceLog: [rulingFor(RIVAL)] }});
     const rt = makeRt(world);
     governanceCommands(rt).HANDLE_MEDIA_EVENT!({
       type: "HANDLE_MEDIA_EVENT",
       eventId: `ruling-${RIVAL}`,
       choice: "apologize",
     });
-    expect(rt.world!.governanceLog?.[0]?.playerChoice).toBeUndefined();
+    expect(rt.world!.economy.governanceLog?.[0]?.playerChoice).toBeUndefined();
     expect(rt.syncAndDigest).not.toHaveBeenCalled();
   });
 

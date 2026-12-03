@@ -42,6 +42,7 @@ describe("SET_SCOUTING_INVESTMENT — canonical impact-resolved world write", ()
       ]),
       rikishi: new Map([["r-scout", target]]),
       recruitment: { playerKnowledge: { scouting: {} } },
+      economy: {},
     });
     const playerKnowledgeRef = world.recruitment.playerKnowledge;
     const rt = makeRt(world);

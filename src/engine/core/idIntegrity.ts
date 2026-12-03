@@ -146,8 +146,8 @@ function makeAuditCtx(world: WorldState, violations: IdIntegrityViolation[]): Au
     oyakataIds: new Set<string>(world.oyakata.keys()),
     staffIds: new Set<string>((world.staff ?? new Map()).keys()),
     brandIds: new Set<string>((world.heyaBrandIdentities ?? new Map()).keys()),
-    koenkaiIds: new Set<string>((world.sponsorPool?.koenkais ?? new Map()).keys()),
-    myosekiIds: new Set<string>(Object.keys(world.myosekiMarket?.stocks ?? {})),
+    koenkaiIds: new Set<string>((world.economy.sponsorPool?.koenkais ?? new Map()).keys()),
+    myosekiIds: new Set<string>(Object.keys(world.economy.myosekiMarket?.stocks ?? {})),
     // Myoseki owners/holders may be oyakata, (possibly retired) rikishi,
     // heyas (stable-held elder stock), or "JSA".
     personIds: new Set<string>([...rikishiIds, ...world.oyakata.keys(), ...heyaIds, "JSA"]),
@@ -404,9 +404,9 @@ function auditPooledArrayIds(ctx: AuditCtx): void {
   checkIdFieldInArray("gyojiPool", world.gyojiPool);
   checkIdFieldInArray("shimpanPool", world.shimpanPool);
   checkIdFieldInArray("pendingExhibitions", world.pendingExhibitions);
-  checkIdFieldInArray("governanceLog", world.governanceLog);
-  checkIdFieldInArray("myosekiMarket.history", world.myosekiMarket?.history);
-  checkIdFieldInArray("mediaState.headlines", world.mediaState?.headlines);
+  checkIdFieldInArray("governanceLog", world.economy.governanceLog);
+  checkIdFieldInArray("myosekiMarket.history", world.economy.myosekiMarket?.history);
+  checkIdFieldInArray("mediaState.headlines", world.economy.mediaState?.headlines);
   checkIdFieldInArray("globalCup.bracket", world.globalCup?.bracket);
 }
 
@@ -417,7 +417,7 @@ function auditPooledArrayRefs(ctx: AuditCtx): void {
     checkRef("awardLog", a.winnerId, sets.lifetimeIds, "awardLog winnerId");
     checkRef("awardLog", a.opponentId, sets.lifetimeIds, "awardLog opponentId");
   }
-  for (const e of world.encouragementLog ?? []) {
+  for (const e of world.economy.encouragementLog ?? []) {
     checkRef("encouragementLog", e.from, sets.lifetimeIds, "encouragementLog from");
     checkRef("encouragementLog", e.to, sets.lifetimeIds, "encouragementLog to");
   }
@@ -561,8 +561,8 @@ function auditRecordKeyed(ctx: AuditCtx): void {
   checkRecordKeys("bashoNpcPosture", world.bashoNpcPosture, sets.heyaIds);
   checkRecordKeys("customKeshoConfigs", world.customKeshoConfigs, sets.rikishiIds);
 
-  checkRecordKeyField("factions", world.factions, "id");
-  checkRecordKeyField("myosekiMarket.stocks", world.myosekiMarket?.stocks, "id");
+  checkRecordKeyField("factions", world.economy.factions, "id");
+  checkRecordKeyField("myosekiMarket.stocks", world.economy.myosekiMarket?.stocks, "id");
   checkRecordKeyField("playerKnowledge.scouting", world.recruitment.playerKnowledge?.scouting, "rikishiId");
   for (const entry of Object.values(world.recruitment.playerKnowledge?.scouting ?? {})) {
     checkRef("playerKnowledge.scouting", entry.rikishiId, sets.rikishiIds, "scouted rikishiId");
@@ -645,7 +645,7 @@ function auditTalentPools(ctx: AuditCtx): void {
 /** sponsorPool maps + relationship ids/refs. */
 function auditSponsorPool(ctx: AuditCtx): void {
   const { world, sets, add, checkRef } = ctx;
-  if (!world.sponsorPool) return;
+  if (!world.economy.sponsorPool) return;
   const checkRel = (
     rel: { relId?: string; targetType?: string; targetId?: string },
     seen: Set<string>,
@@ -666,7 +666,7 @@ function auditSponsorPool(ctx: AuditCtx): void {
   // relationships are deliberately mirrored into koenkai.members, so the same
   // relId appearing once in each is the intended shape, not a duplicate.
   const relIds = new Set<string>();
-  for (const [key, sp] of world.sponsorPool.sponsors ?? new Map()) {
+  for (const [key, sp] of world.economy.sponsorPool.sponsors ?? new Map()) {
     if (typeof sp.sponsorId === "string" && sp.sponsorId !== key) {
       add(
         "key_mismatch",
@@ -678,7 +678,7 @@ function auditSponsorPool(ctx: AuditCtx): void {
     for (const rel of sp.relationships ?? []) checkRel(rel, relIds, "sponsorPool.relationships");
   }
   const memberIds = new Set<string>();
-  for (const [key, k] of world.sponsorPool.koenkais ?? new Map()) {
+  for (const [key, k] of world.economy.sponsorPool.koenkais ?? new Map()) {
     if (typeof k.koenkaiId === "string" && k.koenkaiId !== key) {
       add(
         "key_mismatch",
@@ -695,12 +695,12 @@ function auditSponsorPool(ctx: AuditCtx): void {
 /** myosekiMarket stocks + transaction refs. */
 function auditMyosekiMarket(ctx: AuditCtx): void {
   const { world, sets, checkRef } = ctx;
-  if (!world.myosekiMarket) return;
-  for (const [key, stock] of Object.entries(world.myosekiMarket.stocks ?? {})) {
+  if (!world.economy.myosekiMarket) return;
+  for (const [key, stock] of Object.entries(world.economy.myosekiMarket.stocks ?? {})) {
     checkRef("myosekiMarket.stocks", stock.ownerId, sets.personIds, `stock '${key}' ownerId`);
     checkRef("myosekiMarket.stocks", stock.holderId, sets.personIds, `stock '${key}' holderId`);
   }
-  for (const t of world.myosekiMarket.history ?? []) {
+  for (const t of world.economy.myosekiMarket.history ?? []) {
     checkRef(
       "myosekiMarket.history",
       t.myosekiId,

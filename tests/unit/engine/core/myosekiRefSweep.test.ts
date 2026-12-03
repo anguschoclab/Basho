@@ -31,7 +31,7 @@ function worldWithMarket(oyakataIds: string[], stocks: MyosekiStock[]): WorldSta
   world.oyakata = new Map(
     oyakataIds.map((id) => [id, { id, heyaId: "h1", name: id } as unknown as Oyakata])
   );
-  world.myosekiMarket = {
+  world.economy.myosekiMarket = {
     stocks: Object.fromEntries(stocks.map((s) => [s.id, s])),
     history: [],
   } as unknown as MyosekiMarket;
@@ -49,13 +49,13 @@ describe("resolve-time myoseki ref sweep (V17-D02)", () => {
     impact.deletedEntities = { oyakataIds: ["o-old"] };
     impact.worldFields = {
       myosekiMarket: {
-        ...world.myosekiMarket!,
+        ...world.economy.myosekiMarket!,
         stocks: { m1: stock("m1", "o-old") },
       },
     } as never;
 
     const resolved = resolveImpacts(world, [impact]);
-    const s = resolved.myosekiMarket!.stocks["m1"];
+    const s = resolved.economy.myosekiMarket!.stocks["m1"];
     expect(s.ownerId).toBe("JSA");
     expect(s.holderId).toBe("JSA");
     expect(s.status).toBe("available");
@@ -64,15 +64,15 @@ describe("resolve-time myoseki ref sweep (V17-D02)", () => {
   it("leaves stock owned by a live oyakata untouched", () => {
     const world = worldWithMarket(["o-live"], [stock("m1", "o-live")]);
     const resolved = resolveImpacts(world, [createImpactBuilder("noop").build()]);
-    const s = resolved.myosekiMarket!.stocks["m1"];
+    const s = resolved.economy.myosekiMarket!.stocks["m1"];
     expect(s.ownerId).toBe("o-live");
     expect(s.status).toBe("held");
   });
 
   it("leaves JSA-owned stock untouched", () => {
     const world = worldWithMarket([], [stock("m1", "JSA")]);
-    world.myosekiMarket!.stocks["m1"].status = "available";
+    world.economy.myosekiMarket!.stocks["m1"].status = "available";
     const resolved = resolveImpacts(world, [createImpactBuilder("noop").build()]);
-    expect(resolved.myosekiMarket!.stocks["m1"].ownerId).toBe("JSA");
+    expect(resolved.economy.myosekiMarket!.stocks["m1"].ownerId).toBe("JSA");
   });
 });

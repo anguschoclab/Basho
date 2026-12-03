@@ -212,7 +212,7 @@ describe("V17-F07 myoseki lease fees", () => {
         ["oya-owner", { id: "oya-owner", heyaId: "h-owner" } as never],
         ["oya-lessee", { id: "oya-lessee", heyaId: "h-lessee" } as never],
       ]),
-      myosekiMarket: {
+      economy: { myosekiMarket: {
         stocks: {
           s1: {
             id: "s1",
@@ -226,7 +226,7 @@ describe("V17-F07 myoseki lease fees", () => {
           } as never,
         },
         history: [],
-      } as never,
+      } as never }
     });
     return world;
   }
@@ -280,7 +280,7 @@ describe("V17-F08 myoseki purchase proceeds", () => {
         ["oya-seller", { id: "oya-seller", heyaId: "h-seller" } as never],
         ["oya-buyer", { id: "oya-buyer", heyaId: "h-buyer" } as never],
       ]),
-      myosekiMarket: market,
+      economy: { myosekiMarket: market }
     });
     return { world, market };
   }
@@ -292,7 +292,7 @@ describe("V17-F08 myoseki purchase proceeds", () => {
     const resolved = resolveImpacts(world, [impact]);
     expect(resolved.heyas.get("h-buyer")?.funds).toBe(5_000 - 1000);
     expect(resolved.heyas.get("h-seller")?.funds).toBe(5_000 + 1000);
-    const stock = resolved.myosekiMarket?.stocks?.s1 as { ownerId?: string } | undefined;
+    const stock = resolved.economy.myosekiMarket?.stocks?.s1 as { ownerId?: string } | undefined;
     expect(stock?.ownerId).toBe("oya-buyer");
   });
 });
@@ -313,7 +313,7 @@ describe("V17-F09 buyMyoseki seller proceeds", () => {
         ["oya-seller", { id: "oya-seller", heyaId: "h-seller" } as never],
         ["oya-buyer", { id: "oya-buyer", heyaId: "h-buyer" } as never],
       ]),
-      myosekiMarket: {
+      economy: { myosekiMarket: {
         stocks: {
           s1: {
             id: "s1",
@@ -326,7 +326,7 @@ describe("V17-F09 buyMyoseki seller proceeds", () => {
           } as never,
         },
         history: [],
-      } as never,
+      } as never }
     });
     return world;
   }
@@ -347,7 +347,7 @@ describe("V17-F09 buyMyoseki seller proceeds", () => {
     const impact = buyMyoseki(world, "oya-seller", "h-seller", "s1");
     const resolved = resolveImpacts(world, [impact]);
     expect(resolved.heyas.get("h-seller")?.funds).toBe(before);
-    const stock = resolved.myosekiMarket?.stocks?.s1 as { status?: string } | undefined;
+    const stock = resolved.economy.myosekiMarket?.stocks?.s1 as { status?: string } | undefined;
     expect(stock?.status).toBe("available");
   });
 });
@@ -375,7 +375,7 @@ describe("V17-F10 retiree oyakata conversion stock eligibility", () => {
         ["h-player", makeMockHeya("h-player")],
       ]),
       oyakata: new Map([["oya-old", { id: "oya-old", heyaId: "h-old" } as never]]),
-      myosekiMarket: {
+      economy: { myosekiMarket: {
         stocks: {
           listed: {
             id: "listed",
@@ -388,19 +388,19 @@ describe("V17-F10 retiree oyakata conversion stock eligibility", () => {
           } as never,
         },
         history: [],
-      } as never,
+      } as never }
     });
     const builder = createImpactBuilder("test");
     processRetireeOyakataConversion(world, retiree, builder);
     const impact = builder.build();
     const resolved = resolveImpacts(world, [impact]);
-    const listed = resolved.myosekiMarket?.stocks?.listed as
+    const listed = resolved.economy.myosekiMarket?.stocks?.listed as
       { ownerId?: string; status?: string } | undefined;
     // The listed stock must remain untouched.
     expect(listed?.ownerId).toBe("oya-seller");
     expect(listed?.status).toBe("available");
     // A JSA stock must have been issued to the new oyakata instead.
-    const stocks = Object.values(resolved.myosekiMarket?.stocks ?? {}) as Array<{
+    const stocks = Object.values(resolved.economy.myosekiMarket?.stocks ?? {}) as Array<{
       ownerId?: string;
       status?: string;
     }>;
@@ -488,7 +488,7 @@ describe("V17-F11 succession successor viability", () => {
       historicalRikishi: new Map(),
       rikishi: new Map(),
       activeRikishiIds: new Set(),
-      myosekiMarket: {
+      economy: { myosekiMarket: {
         stocks: {
           s1: {
             id: "s1",
@@ -506,7 +506,7 @@ describe("V17-F11 succession successor viability", () => {
           } as never,
         },
         history: [],
-      } as never,
+      } as never }
     });
     const impact = DynastyService.tickSuccessionCheck(world);
     const resolved = resolveImpacts(world, [impact]);
@@ -518,7 +518,7 @@ describe("V17-F11 succession successor viability", () => {
       ...(resolved.heyas?.keys() ?? []),
       "JSA",
     ]);
-    for (const stock of Object.values(resolved.myosekiMarket?.stocks ?? {})) {
+    for (const stock of Object.values(resolved.economy.myosekiMarket?.stocks ?? {})) {
       const s = stock as { ownerId?: string; holderId?: string };
       if (s.ownerId) expect(liveIds.has(s.ownerId)).toBe(true);
       if (s.holderId) expect(liveIds.has(s.holderId)).toBe(true);

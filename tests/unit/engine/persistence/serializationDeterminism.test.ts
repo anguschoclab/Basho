@@ -138,6 +138,7 @@ describe("scenario round-trips — critical resume state", () => {
         { id: "sm-1", heyaId: "heya-1", region: "hokkaido", weeksRemaining: 3 } as never,
       ],
       },
+      economy: {},
     });
     const { original, resaved } = roundTripBytes(world);
     expect(resaved).toBe(original);

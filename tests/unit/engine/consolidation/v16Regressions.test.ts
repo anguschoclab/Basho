@@ -152,6 +152,7 @@ describe("V16-B12b talent-pool materialization roster", () => {
         },
       } as never,
       },
+      economy: {},
     });
 
     const impact = fillVacanciesForNPC(world, { "npc-heya": 2 });

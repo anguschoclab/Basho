@@ -62,7 +62,7 @@ function applyGovernanceHeadlineAndPressure(
     templatePath: "institutional.governance.welfare_headline",
     severity: "national",
   });
-  const headlines = impact.worldFields?.mediaState?.headlines;
+  const headlines = impact.economyUpdates?.mediaState?.headlines;
   if (headlines && headlines.length > 0) {
     collectedHeadlines.push(headlines[headlines.length - 1]);
   }

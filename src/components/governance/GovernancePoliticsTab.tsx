@@ -287,7 +287,7 @@ function IchimonRankings({
     const fn = accessor[factionSortKey];
     if (!fn) return derived.factionRows;
     const sorted = [...derived.factionList].sort((a, b) => compareBy(a, b, fn, factionSortOrder));
-    const chairmanIchimon = world.jsaBoard?.directors.find((d) => d.isChairman)?.ichimon;
+    const chairmanIchimon = world.economy.jsaBoard?.directors.find((d) => d.isChairman)?.ichimon;
     return sorted.map((fac) => ({
       id: fac.id,
       label: (

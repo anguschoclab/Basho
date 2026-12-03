@@ -19,7 +19,7 @@ import {
 
 export function phase01_daily_sponsors(world: WorldState): StateImpact {
   const builder = createImpactBuilder("phase01_daily_sponsors");
-  const pool = world.sponsorPool;
+  const pool = world.economy.sponsorPool;
   if (!pool?.sponsors) return builder.build();
 
   const rng = RNGRegistry.getSystemRNG(world, "economics", `sponsors-day-${world.dayIndexGlobal}`);
@@ -52,10 +52,10 @@ export function phase01_daily_sponsors(world: WorldState): StateImpact {
     nextSponsors.set(id, nextSponsor);
   }
 
-  builder.updateWorldField("sponsorPool", {
+  builder.updateEconomy({ sponsorPool: {
     ...pool,
     sponsors: nextSponsors,
-  });
+  } });
 
   return builder.build();
 }

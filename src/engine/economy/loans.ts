@@ -63,7 +63,7 @@ export function determineLoanTerms(
     interestRate = 0.06; // 6%
 
     // Attempt to find a high-tier sponsor to be the benefactor using authoritative service
-    const pool = world.sponsorPool;
+    const pool = world.economy.sponsorPool;
     const koenkai = pool?.koenkais.get(heya.koenkaiId ?? "");
     const benefactorSponsor = pool ? selectBenefactor(heya.id, pool, koenkai) : null;
 

@@ -278,6 +278,7 @@ describe("V18 worker ownership guards — recruitment commands", () => {
           candidates: { c1: MockFactory.createCandidate("c1") },
         }),
         },
+        economy: {},
       })
     );
     recruitmentCommands(rt).OFFER_CONTRACT!({
@@ -300,6 +301,7 @@ describe("V18 worker ownership guards — recruitment commands", () => {
           candidates: { c1: MockFactory.createCandidate("c1") },
         }),
         },
+        economy: {},
       })
     );
     recruitmentCommands(rt).POACH_CANDIDATE!({
@@ -320,6 +322,7 @@ describe("V18 worker ownership guards — recruitment commands", () => {
           candidates: { c1: MockFactory.createCandidate("c1") },
         }),
         },
+        economy: {},
       })
     );
     recruitmentCommands(rt).OFFER_CONTRACT!({

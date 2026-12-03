@@ -34,6 +34,9 @@ describe("pipelineRunner - PERF flag", () => {
       heyas: new Map(),
       rikishi: new Map(),
       count: 0,
+      runtime: {},
+      recruitment: {},
+      economy: {},
     } as any;
 
     const originalPerf = (globalThis as any).__PERF__;
@@ -98,6 +101,9 @@ describe("pipelineRunner", () => {
       heyas: new Map(),
       rikishi: new Map(),
       count: 0,
+      runtime: {},
+      recruitment: {},
+      economy: {},
     } as any;
 
     const phase1 = vi.fn((w) => ({ ...w, count: w.count + 1 }));
@@ -116,6 +122,9 @@ describe("pipelineRunner", () => {
       heyas: new Map(),
       rikishi: new Map(),
       count: 0,
+      runtime: {},
+      recruitment: {},
+      economy: {},
     } as any;
 
     const consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
@@ -145,6 +154,9 @@ describe("pipelineRunner", () => {
       heyas: new Map(),
       rikishi: new Map(),
       count: 0,
+      runtime: {},
+      recruitment: {},
+      economy: {},
     } as any;
 
     const consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
@@ -172,6 +184,9 @@ describe("pipelineRunner", () => {
       heyas: new Map([["h1", { name: "Test Heya", prestige: 10 }]]),
       rikishi: new Map(),
       count: 0,
+      runtime: {},
+      recruitment: {},
+      economy: {},
     } as any;
 
     const consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});

@@ -49,7 +49,7 @@ describe("PlayoffResolver (Bug 13 - missing injury side-effects)", () => {
         ["r2", r2],
       ]),
       currentBasho: basho,
-      sponsorPool: { sponsors: new Map(), koenkais: new Map() } as any,
+      economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } as any },
       rivalriesState: { pairs: {}, version: "1.0.0" },
     });
     const result = resolvePlayoffs(world, basho, ["r1", "r2"]);
@@ -64,7 +64,7 @@ describe("PlayoffResolver (Bug 13 - missing injury side-effects)", () => {
     const world = MockFactory.createWorld({
       rikishi,
       currentBasho: basho,
-      sponsorPool: { sponsors: new Map(), koenkais: new Map() } as any,
+      economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } as any },
       rivalriesState: { pairs: {}, version: "1.0.0" },
     });
     const result = resolvePlayoffs(world, basho, ["r1", "r2", "r3"]);
@@ -79,7 +79,7 @@ describe("PlayoffResolver (Bug 13 - missing injury side-effects)", () => {
     const world = MockFactory.createWorld({
       rikishi,
       currentBasho: basho,
-      sponsorPool: { sponsors: new Map(), koenkais: new Map() } as any,
+      economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } as any },
       rivalriesState: { pairs: {}, version: "1.0.0" },
     });
     const result = resolvePlayoffs(world, basho, ["r1", "r2", "r3", "r4"]);
@@ -97,7 +97,7 @@ describe("PlayoffResolver (Bug 13 - missing injury side-effects)", () => {
         ["r2", r2],
       ]),
       currentBasho: basho,
-      sponsorPool: { sponsors: new Map(), koenkais: new Map() } as any,
+      economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } as any },
       rivalriesState: { pairs: {}, version: "1.0.0" },
     });
     const result = resolvePlayoffs(world, basho, ["r1", "r2"]);
@@ -136,7 +136,7 @@ describe("PlayoffResolver (Bug 13 - missing injury side-effects)", () => {
         ["r2", r2],
       ]),
       currentBasho: basho,
-      sponsorPool: { sponsors: new Map(), koenkais: new Map() } as any,
+      economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } as any },
       rivalriesState: { pairs: {}, version: "1.0.0" },
     });
     const result = resolvePlayoffs(world, basho, ["r1", "r2"]);
@@ -153,7 +153,7 @@ describe("PlayoffResolver (Bug 13 - missing injury side-effects)", () => {
         ["r2", r2],
       ]),
       currentBasho: basho,
-      sponsorPool: { sponsors: new Map(), koenkais: new Map() } as any,
+      economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } as any },
       rivalriesState: { pairs: {}, version: "1.0.0" },
     });
     const result = resolvePlayoffs(world, basho, ["r1", "r2"]);
@@ -169,7 +169,7 @@ describe("PlayoffResolver (Bug 13 - missing injury side-effects)", () => {
     const world = MockFactory.createWorld({
       rikishi,
       currentBasho: basho,
-      sponsorPool: { sponsors: new Map(), koenkais: new Map() } as any,
+      economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } as any },
       rivalriesState: { pairs: {}, version: "1.0.0" },
     });
     const result = resolvePlayoffs(world, basho, ["r1", "r2", "r3", "r4"]);
@@ -188,7 +188,7 @@ describe("PlayoffResolver (Bug 13 - missing injury side-effects)", () => {
         ["y1", y1],
       ]),
       currentBasho: basho,
-      sponsorPool: { sponsors: new Map(), koenkais: new Map() } as any,
+      economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } as any },
       rivalriesState: { pairs: {}, version: "1.0.0" },
     });
     const result = resolvePlayoffs(world, basho, ["m1", "y1"]);
@@ -203,7 +203,7 @@ describe("PlayoffResolver (Bug 13 - missing injury side-effects)", () => {
     const world = MockFactory.createWorld({
       rikishi,
       currentBasho: basho,
-      sponsorPool: { sponsors: new Map(), koenkais: new Map() } as any,
+      economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } as any },
       rivalriesState: { pairs: {}, version: "1.0.0" },
     });
     const result = resolvePlayoffs(world, basho, ["r1", "r2", "r3", "r4", "r5"]);
@@ -217,7 +217,7 @@ describe("PlayoffResolver — tomoe-sen (JSA 3-way playoff)", () => {
     MockFactory.createWorld({
       rikishi: new Map(ids.map((id) => [id, makeRikishi(id)])),
       currentBasho: basho,
-      sponsorPool: { sponsors: new Map(), koenkais: new Map() } as any,
+      economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } as any },
       rivalriesState: { pairs: {}, version: "1.0.0" },
     });
   const makeBashoFor = (year: number, bashoName: BashoName): BashoState => ({
@@ -365,7 +365,7 @@ describe("PlayoffResolver — kinboshi exclusion (honbasho-only rule)", () => {
         ["y1", y1],
       ]),
       currentBasho: basho,
-      sponsorPool: { sponsors: new Map(), koenkais: new Map() } as any,
+      economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } as any },
       rivalriesState: { pairs: {}, version: "1.0.0" },
     });
 

@@ -40,6 +40,7 @@ function makeWorldForBidding(
     rikishi: new Map(),
     seed: "rival-heya-test-seed",
     recruitment: { talentPool: tp },
+    economy: {},
   });
 }
 

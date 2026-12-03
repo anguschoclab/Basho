@@ -87,7 +87,7 @@ describe("v7 equivalence — phase01_week_welfare injured/active partition (#991
     ]);
     const world = mkWorld({ heyas: new Map([["hW", heya]]), rikishi });
     const impact = phase01_week_welfare(world);
-    const encLog = impact.worldFields?.encouragementLog as
+    const encLog = impact.economyUpdates?.encouragementLog as
       { from: string; to: string; basho: string }[] | undefined;
     // Retired-injured rikishi must NOT encourage; "inj" encourages first active only.
     expect(encLog).toEqual([{ from: "inj", to: "act1", basho: "off-season" }]);
@@ -104,7 +104,7 @@ describe("v7 equivalence — phase01_week_welfare injured/active partition (#991
     ]);
     const world = mkWorld({ heyas: new Map([["hW", heya]]), rikishi });
     const impact = phase01_week_welfare(world);
-    expect(impact.worldFields?.encouragementLog).toBeUndefined();
+    expect(impact.economyUpdates?.encouragementLog).toBeUndefined();
   });
 });
 

@@ -8,11 +8,12 @@ describe("handleMediaEvent — for...in optimization safety", () => {
 
   beforeEach(() => {
     mockWorld = {
-      mediaState: {
-        mediaHeat: { r1: 50, r2: 20 },
-        heyaPressure: { h1: 60, h2: 10 },
-      },
-      governanceLog: [
+      economy: {
+        mediaState: {
+          mediaHeat: { r1: 50, r2: 20 },
+          heyaPressure: { h1: 60, h2: 10 },
+        },
+        governanceLog: [
         {
           id: "e1",
           heyaId: "h1",
@@ -21,7 +22,8 @@ describe("handleMediaEvent — for...in optimization safety", () => {
           severity: "medium",
           effects: {},
         },
-      ],
+        ],
+      },
       heyas: new Map([
         ["h1", { id: "h1", rikishiIds: ["r1"] }],
         ["h2", { id: "h2", rikishiIds: ["r2"] }],
@@ -38,33 +40,33 @@ describe("handleMediaEvent — for...in optimization safety", () => {
     const heatWithProto = Object.create(proto);
     heatWithProto.r1 = 50;
     heatWithProto.r2 = 20;
-    mockWorld.mediaState!.mediaHeat = heatWithProto;
+    mockWorld.economy.mediaState!.mediaHeat = heatWithProto;
 
     const impact = handleMediaEvent(mockWorld, "e1", "apologize");
     const updated = resolveImpacts(mockWorld, [impact]);
 
     // r1 (h1 roster) is cooled; r2 belongs to h2 and stays; "polluted" untouched.
-    expect(updated.mediaState!.mediaHeat["r1"]).toBe(45);
-    expect(updated.mediaState!.mediaHeat["r2"]).toBe(20);
-    expect(updated.mediaState!.mediaHeat["polluted"]).toBeUndefined();
+    expect(updated.economy.mediaState!.mediaHeat["r1"]).toBe(45);
+    expect(updated.economy.mediaState!.mediaHeat["r2"]).toBe(20);
+    expect(updated.economy.mediaState!.mediaHeat["polluted"]).toBeUndefined();
   });
 
   it("handles empty mediaHeat object gracefully on apologize", () => {
-    mockWorld.mediaState!.mediaHeat = {};
+    mockWorld.economy.mediaState!.mediaHeat = {};
 
     const impact = handleMediaEvent(mockWorld, "e1", "apologize");
     const updated = resolveImpacts(mockWorld, [impact]);
 
-    expect(updated.mediaState!.mediaHeat).toEqual({});
+    expect(updated.economy.mediaState!.mediaHeat).toEqual({});
   });
 
   it("handles empty heyaPressure object gracefully on deny", () => {
-    mockWorld.mediaState!.heyaPressure = {};
+    mockWorld.economy.mediaState!.heyaPressure = {};
 
     const impact = handleMediaEvent(mockWorld, "e1", "deny");
     const updated = resolveImpacts(mockWorld, [impact]);
 
     // Denial scopes to the responding heya — a missing entry starts from 0.
-    expect(updated.mediaState!.heyaPressure).toEqual({ h1: 5 });
+    expect(updated.economy.mediaState!.heyaPressure).toEqual({ h1: 5 });
   });
 });

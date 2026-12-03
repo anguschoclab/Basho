@@ -20,9 +20,9 @@ describe("phase01_monthly_market", () => {
       transientContext: {
         boundaries: { monthBoundary: true, yearBoundary: false },
       } as any,
-      myosekiMarket: {
+      economy: { myosekiMarket: {
         stocks: undefined,
-      } as any,
+      } as any }
     });
 
     const impact = phase01_monthly_market(world);
@@ -36,7 +36,7 @@ describe("phase01_monthly_market", () => {
       transientContext: {
         boundaries: { monthBoundary: true, yearBoundary: false },
       } as any,
-      myosekiMarket: {
+      economy: { myosekiMarket: {
         stocks: {
           stock1: {
             id: "stock1",
@@ -53,7 +53,7 @@ describe("phase01_monthly_market", () => {
             value: 100000000,
           },
         },
-      } as any,
+      } as any }
     });
 
     // Mock RNG to return a specific value (0.9) to make the price drift predictable
@@ -64,7 +64,7 @@ describe("phase01_monthly_market", () => {
 
     expect(impact.metadata).toBeDefined();
 
-    const newMarket = impact.worldFields?.myosekiMarket;
+    const newMarket = impact.economyUpdates?.myosekiMarket;
     expect(newMarket).toBeDefined();
     expect(newMarket!.stocks).toBeDefined();
 

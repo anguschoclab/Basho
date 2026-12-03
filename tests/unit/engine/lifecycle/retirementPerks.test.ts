@@ -48,13 +48,13 @@ describe("myoseki 105-cap", () => {
       year: 2025,
       rikishi: new Map([["vet", retiree]]),
       heyas: new Map([["h1", heya]]),
-      myosekiMarket: exhaustedMarket() as never,
+      economy: { myosekiMarket: exhaustedMarket() as never }
     });
     const builder = createImpactBuilder("test");
     processRetireeOyakataConversion(world, retiree, builder);
     const next = resolveImpacts(world, [builder.build()]);
     // No mint: stock count stays 105, and no oyakata is created.
-    expect(Object.keys(next.myosekiMarket!.stocks)).toHaveLength(MYOSEKI_TOTAL_COUNT);
+    expect(Object.keys(next.economy.myosekiMarket!.stocks)).toHaveLength(MYOSEKI_TOTAL_COUNT);
     expect([...(next.oyakata?.values() ?? [])]).toHaveLength(0);
   });
 });
@@ -74,7 +74,7 @@ describe("jun-toshiyori / ichidai-toshiyori (stock exhausted)", () => {
       year: 2025,
       rikishi: new Map([["oz", retiree]]),
       heyas: new Map([["h1", heya]]),
-      myosekiMarket: exhaustedMarket() as never,
+      economy: { myosekiMarket: exhaustedMarket() as never }
     });
     const builder = createImpactBuilder("test");
     processRetireeOyakataConversion(world, retiree, builder);
@@ -82,7 +82,7 @@ describe("jun-toshiyori / ichidai-toshiyori (stock exhausted)", () => {
     const oyakata = [...(next.oyakata?.values() ?? [])];
     expect(oyakata).toHaveLength(1);
     expect(oyakata[0].elderStatus).toBe("jun_toshiyori");
-    expect(Object.keys(next.myosekiMarket!.stocks)).toHaveLength(MYOSEKI_TOTAL_COUNT);
+    expect(Object.keys(next.economy.myosekiMarket!.stocks)).toHaveLength(MYOSEKI_TOTAL_COUNT);
   });
 
   it("a great yokozuna (20+ yusho) gets ichidai-toshiyori status", () => {
@@ -101,7 +101,7 @@ describe("jun-toshiyori / ichidai-toshiyori (stock exhausted)", () => {
       year: 2025,
       rikishi: new Map([["yz", retiree]]),
       heyas: new Map([["h1", heya]]),
-      myosekiMarket: exhaustedMarket() as never,
+      economy: { myosekiMarket: exhaustedMarket() as never }
     });
     const builder = createImpactBuilder("test");
     processRetireeOyakataConversion(world, retiree, builder);
@@ -135,7 +135,7 @@ describe("intai-kin retirement payment", () => {
       year: 2025,
       rikishi: new Map([["yz2", retiree]]),
       heyas: new Map([["h1", heya]]),
-      myosekiMarket: { stocks: {}, history: [] } as never,
+      economy: { myosekiMarket: { stocks: {}, history: [] } as never }
     });
     const builder = createImpactBuilder("test");
     retireRikishiFully(world, retiree, "Age", builder);
@@ -167,7 +167,7 @@ describe("intai-kin retirement payment", () => {
       year: 2025,
       rikishi: new Map([["ld", retiree]]),
       heyas: new Map([["h1", heya]]),
-      myosekiMarket: { stocks: {}, history: [] } as never,
+      economy: { myosekiMarket: { stocks: {}, history: [] } as never }
     });
     const builder = createImpactBuilder("test");
     retireRikishiFully(world, retiree, "Age", builder);

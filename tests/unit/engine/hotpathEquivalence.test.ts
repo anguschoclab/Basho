@@ -446,7 +446,7 @@ describe("phase01_week_welfare welfare_standards morale (perf-audit B1)", () => 
   function worldWithPolicies(policies: string[]): WorldState {
     return MockFactory.createWorld({
       heyas: new Map([["h1", MockFactory.createHeya("h1", { rikishiIds: [] })]]),
-      rikishiCouncil: { activePolicies: policies } as WorldState["rikishiCouncil"],
+      economy: { rikishiCouncil: { activePolicies: policies } as import("@/engine/types/world").EconomyState["rikishiCouncil"] }
     });
   }
 

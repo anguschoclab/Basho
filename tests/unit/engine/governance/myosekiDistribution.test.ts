@@ -25,7 +25,7 @@ function clanOf(world: WorldState, entityId: string): IchimonName | undefined {
 
 describe("genesis kabu distribution", () => {
   const world = generateInitialWorld(SEED);
-  const stocks = Object.values(world.myosekiMarket?.stocks ?? {});
+  const stocks = Object.values(world.economy.myosekiMarket?.stocks ?? {});
 
   it(`mints exactly ${MYOSEKI_TOTAL_COUNT} shares`, () => {
     expect(stocks.length).toBe(MYOSEKI_TOTAL_COUNT);
@@ -90,6 +90,6 @@ describe("genesis kabu distribution", () => {
 
   it("is deterministic per seed", () => {
     const again = generateInitialWorld(SEED);
-    expect(again.myosekiMarket?.stocks).toEqual(world.myosekiMarket?.stocks);
+    expect(again.economy.myosekiMarket?.stocks).toEqual(world.economy.myosekiMarket?.stocks);
   });
 });

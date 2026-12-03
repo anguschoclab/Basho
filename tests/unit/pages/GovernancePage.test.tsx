@@ -17,10 +17,13 @@ function setMockWorld(overrides: Record<string, any> = {}) {
     year: 2024,
     week: 10,
     playerHeyaId: "h1",
-    factions: {
+    economy: {
+      factions: {
       f1: { id: "f1", name: "Alpha Faction", influence: 80, oyakataLeaderId: "o1" },
       f2: { id: "f2", name: "Beta Faction", influence: 50, oyakataLeaderId: "o2" },
       f3: { id: "f3", name: "Gamma Faction", influence: 30, oyakataLeaderId: "o3" },
+    },
+      governanceLog: []
     },
     heyas: {
       h1: {
@@ -32,7 +35,6 @@ function setMockWorld(overrides: Record<string, any> = {}) {
         governanceStatus: "good_standing",
       },
     },
-    governanceLog: [],
     closedHeyas: [],
     yokozunaVacancyStreak: 0,
     ...overrides,
@@ -310,7 +312,8 @@ describe("GovernancePage — Resolved Rulings filter", () => {
           governanceStatus: "good_standing",
         },
       },
-      governanceLog: [
+      economy: {
+        governanceLog: [
         {
           id: "g1",
           date: "2024-W01",
@@ -328,7 +331,8 @@ describe("GovernancePage — Resolved Rulings filter", () => {
           reason: "z",
           playerSeverity: "lenient",
         },
-      ],
+      ]
+      },
     });
     render(React.createElement(GovernancePage));
     const cards = screen.getAllByTestId("list-card");
@@ -353,7 +357,7 @@ describe("GovernancePage — Resolved Rulings filter", () => {
           governanceStatus: "good_standing",
         },
       },
-      governanceLog: [{ id: "g1", date: "2024-W01", type: "fine", severity: "low", reason: "x" }],
+      economy: { governanceLog: [{ id: "g1", date: "2024-W01", type: "fine", severity: "low", reason: "x" }] },
     });
     render(React.createElement(GovernancePage));
     const cards = screen.getAllByTestId("list-card");
@@ -364,7 +368,7 @@ describe("GovernancePage — Resolved Rulings filter", () => {
 
   it("handles missing governanceLog gracefully (treated as empty)", () => {
     setMockWorld({
-      governanceLog: undefined,
+      economy: { governanceLog: undefined },
       heyas: {
         h1: {
           id: "h1",
@@ -400,7 +404,8 @@ describe("GovernancePage — Resolved Rulings filter", () => {
           governanceStatus: "good_standing",
         },
       },
-      governanceLog: [
+      economy: {
+        governanceLog: [
         // g1 first occurrence: no playerSeverity → should be EXCLUDED
         { id: "g1", date: "2024-W01", type: "fine", severity: "low", reason: "x" },
         // g1 duplicate: has playerSeverity → must NOT override the first match
@@ -421,7 +426,8 @@ describe("GovernancePage — Resolved Rulings filter", () => {
           reason: "y",
           playerSeverity: "lenient",
         },
-      ],
+      ]
+      },
     });
     render(React.createElement(GovernancePage));
     const cards = screen.getAllByTestId("list-card");

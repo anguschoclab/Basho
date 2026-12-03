@@ -78,6 +78,7 @@ function buildStallWorld(): WorldState {
     activeRikishiIds: activeIds,
     oyakata,
     recruitment: { talentPool: pool, npcBidPolicies },
+    economy: {},
     runtime: { populationTarget: POPULATION_TARGET },
   });
 }

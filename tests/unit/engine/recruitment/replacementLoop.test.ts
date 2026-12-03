@@ -93,6 +93,7 @@ function buildStabilityWorld(): WorldState {
     activeRikishiIds: activeIds,
     oyakata,
     recruitment: { talentPool: pool },
+    economy: {},
     runtime: { populationTarget: POPULATION_TARGET },
   });
 }

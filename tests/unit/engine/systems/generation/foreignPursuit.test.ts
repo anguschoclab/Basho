@@ -53,6 +53,7 @@ function makePursuitWorld(vacancyCase: "one" | "two"): WorldState {
     rikishi: new Map(),
     seed: `foreign-pursuit-${vacancyCase}`,
     recruitment: { talentPool: tp },
+    economy: {},
   });
 }
 
