@@ -192,6 +192,17 @@ export function HeyaTab({ world, heya }: { world: WorldState; heya: Heya }) {
         <StableCulturePanel
           projection={projectStableCulture(world, heya.id)}
           onSavePolicy={(policy) => sendCommand({ type: "SET_RITUAL_POLICY", heyaId: heya.id, policy })}
+          onScheduleObservance={(observance) =>
+            observance.targetPersonId
+              ? sendCommand({
+                  type: "SCHEDULE_CULTURAL_EVENT",
+                  heyaId: heya.id,
+                  targetPersonId: observance.targetPersonId,
+                  eventKind: observance.recommendedEventKind,
+                  date: observance.date,
+                })
+              : false
+          }
         />
       )}
       <StableHealthPanel

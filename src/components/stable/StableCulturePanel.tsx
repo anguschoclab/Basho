@@ -17,9 +17,11 @@ const OBSERVANCES: Array<[RitualPolicy["observance"], string]> = [
 export function StableCulturePanel({
   projection,
   onSavePolicy,
+  onScheduleObservance,
 }: {
   projection: StableCultureDTO;
   onSavePolicy: (policy: RitualPolicy) => boolean;
+  onScheduleObservance?: (observance: StableCultureDTO["upcomingObservances"][number]) => boolean;
 }) {
   const [observance, setObservance] = useState<RitualPolicy["observance"]>(projection.policy?.observance ?? "casual");
   const [budget, setBudget] = useState(String(projection.policy?.weeklyBudgetYen ?? 250_000));
@@ -30,6 +32,13 @@ export function StableCulturePanel({
     const accepted = onSavePolicy({ observance, weeklyBudgetYen: Math.round(budgetYen) });
     if (accepted) toast.success("Stable ritual policy updated");
     else toast.error("Ritual policy was rejected");
+  };
+
+  const schedule = (observance: StableCultureDTO["upcomingObservances"][number]) => {
+    if (!onScheduleObservance) return;
+    const accepted = onScheduleObservance(observance);
+    if (accepted) toast.success(`${observance.title} scheduled`);
+    else toast.error("Observance was rejected — check cooldowns, funds, and ritual budget.");
   };
 
   return (
@@ -122,8 +131,15 @@ export function StableCulturePanel({
                     <span className="text-muted-foreground">{observance.dateLabel}</span>
                   </div>
                   <div className="text-muted-foreground line-clamp-2">{observance.description}</div>
-                  <div className="mt-1 text-[10px] uppercase tracking-wider text-gold/80">
-                    suggested: {observance.recommendedRitual}
+                  <div className="mt-1 flex items-center justify-between gap-2">
+                    <span className="text-[10px] uppercase tracking-wider text-gold/80">
+                      suggested: {observance.recommendedRitual}
+                    </span>
+                    {observance.targetPersonId && onScheduleObservance && (
+                      <Button size="sm" variant="ghost" className="h-6 px-2 text-[10px]" onClick={() => schedule(observance)}>
+                        Schedule
+                      </Button>
+                    )}
                   </div>
                 </div>
               ))}
@@ -162,12 +178,20 @@ export function StableCulturePanel({
               </div>
             )}
             {projection.recentReadings.length > 0 && (
-              <div className="space-y-1">
-                <div className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Recent readings</div>
-                {projection.recentReadings.slice(0, 3).map((reading) => (
-                  <div key={reading.actionKey} className="text-xs">
-                    <span className="font-bold">{reading.targetName}</span> — {reading.headline}
-                    <div className="text-muted-foreground line-clamp-2">{reading.detail}</div>
+              <div className="space-y-2">
+                <div className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Reading history</div>
+                {projection.recentReadings.slice(0, 5).map((reading) => (
+                  <div key={reading.actionKey} className="text-xs rounded bg-muted/20 px-2 py-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold">{reading.targetName}</span>
+                      <span className="text-muted-foreground">{reading.dateLabel}</span>
+                    </div>
+                    <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
+                      <span>{reading.headline}</span>
+                      <Badge variant="outline" className="text-[9px] uppercase tracking-wider">{reading.sentiment}</Badge>
+                      {reading.fortune && <Badge variant="outline" className="text-[9px] uppercase tracking-wider">{reading.fortune}</Badge>}
+                    </div>
+                    <div className="mt-1 text-muted-foreground line-clamp-2">{reading.detail}</div>
                   </div>
                 ))}
               </div>
