@@ -218,6 +218,12 @@
       "You consulted the old calendar not long ago — %READING_HEADLINE%. Do you pay attention to fortunes like that?",
       "Was today's win part of the good fortune promised by %READING_HEADLINE%, or was it simply your sumo?",
       "Some wrestlers shrug off omens and some take comfort in them. After %READING_HEADLINE%, which are you?"
+    ],
+    "mentor_aisho": [
+      "%SHIKONA%, traditional compatibility readers call your pairing with %MENTOR% %AISHO_BAND%. Does that mean anything inside the stable?",
+      "There is talk that your mentor relationship with %MENTOR% is %AISHO_BAND% in the old aishō charts. Do you feel that folklore fits?",
+      "%MENTOR% has been guiding you closely. Do you put any stock in the %AISHO_BAND% compatibility reading people mention?",
+      "Is the partnership with %MENTOR% a matter of good aishō, or simply good teaching?"
     ]
   },
   "stoic": [

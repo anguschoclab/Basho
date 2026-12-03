@@ -1,0 +1,231 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`narrative pipeline characterization — golden masters > narrateAftermath — drawTorinaoshi 1`] = `[]`;
+
+exports[`narrative pipeline characterization — golden masters > narrateAftermath — hairDownMarathon 1`] = `
+[
+  "{"text":"No mono-ii needed here — the gyoji's call on [[rikishi:r-east:Wrestler-r-east]] is beyond dispute.","phase":"post_bout","tags":["close_call"]}",
+  "{"text":"A blistering fast encounter! [[rikishi:r-west:Wrestler-r-west]] gets the job done in seconds.","phase":"replay","tags":["drama"]}",
+]
+`;
+
+exports[`narrative pipeline characterization — golden masters > narrateAftermath — kachiKoshiEdge 1`] = `
+[
+  "{"text":"A blistering fast encounter! [[rikishi:r-east:Wrestler-r-east]] gets the job done in seconds.","phase":"replay","tags":["drama"]}",
+]
+`;
+
+exports[`narrative pipeline characterization — golden masters > narrateAftermath — kenshoHeavy 1`] = `
+[
+  "{"text":"Sponsor banners flutter as [[rikishi:r-east:Wrestler-r-east]] collects 12 kensho envelopes.","phase":"post_bout","tags":["kensho"]}",
+  "{"text":"A blistering fast encounter! [[rikishi:r-east:Wrestler-r-east]] gets the job done in seconds.","phase":"replay","tags":["drama"]}",
+]
+`;
+
+exports[`narrative pipeline characterization — golden masters > narrateAftermath — kinboshiUpset 1`] = `
+[
+  "{"text":"The kinboshi count climbs — [[rikishi:r-west:Wrestler-r-west]] now owns 1 gold stars over his career.","phase":"post_bout","tags":["kinboshi"]}",
+  "{"text":"A blistering fast encounter! [[rikishi:r-west:Wrestler-r-west]] gets the job done in seconds.","phase":"replay","tags":["drama"]}",
+]
+`;
+
+exports[`narrative pipeline characterization — golden masters > narrateAftermath — monoiiReview 1`] = `
+[
+  "{"text":"The gunbai goes up for [[rikishi:r-east:Wrestler-r-east]] — but wait, the judges are raising their hands.","phase":"mono_ii","tags":["drama","mono_ii"]}",
+  "{"text":"A chaotic scramble at the tawara leaves the gyoji looking to the judges for help.","phase":"mono_ii","tags":["drama","mono_ii"]}",
+  "{"text":"The judges want to talk it over. It's another mono-ii.","phase":"mono_ii","tags":["drama","mono_ii"]}",
+  "{"text":"The slow-motion replay shows just how tight the margin was at the tawara.","phase":"mono_ii","tags":["drama","mono_ii"]}",
+  "{"text":"It was determined that [[rikishi:r-west:Wrestler-r-west]] touched down first. So the gyoji's decision stands. The winner is [[rikishi:r-east:Wrestler-r-east]].","phase":"mono_ii","tags":["drama"]}",
+  "{"text":"A blistering fast encounter! [[rikishi:r-east:Wrestler-r-east]] gets the job done in seconds.","phase":"replay","tags":["drama"]}",
+]
+`;
+
+exports[`narrative pipeline characterization — golden masters > narrateAftermath — plainEastWin 1`] = `
+[
+  "{"text":"A blistering fast encounter! [[rikishi:r-east:Wrestler-r-east]] gets the job done in seconds.","phase":"replay","tags":["drama"]}",
+]
+`;
+
+exports[`narrative pipeline characterization — golden masters > narrateAftermath — playerTacticWin 1`] = `
+[
+  "{"text":"A blistering fast encounter! [[rikishi:r-east:Wrestler-r-east]] gets the job done in seconds.","phase":"replay","tags":["drama"]}",
+]
+`;
+
+exports[`narrative pipeline characterization — golden masters > narrateAftermath — rareKimarite 1`] = `
+[
+  "{"text":"That mitokorozeme finish from [[rikishi:r-west:Wrestler-r-west]] is a collector's item — one of the rarest techniques in the book.","phase":"post_bout","tags":["rare_technique"]}",
+  "{"text":"A blistering fast encounter! [[rikishi:r-west:Wrestler-r-west]] gets the job done in seconds.","phase":"replay","tags":["drama"]}",
+]
+`;
+
+exports[`narrative pipeline characterization — golden masters > narrateAftermath — yushoRaceDecider 1`] = `
+[
+  "{"text":"The dream is still alive! [[rikishi:r-west:Wrestler-r-west]] moves to 14 wins to keep pace with the leaders.","phase":"post_bout","tags":["yusho_race"]}",
+  "{"text":"A blistering fast encounter! [[rikishi:r-west:Wrestler-r-west]] gets the job done in seconds.","phase":"replay","tags":["drama"]}",
+]
+`;
+
+exports[`narrative pipeline characterization — golden masters > narratePostBout — drawTorinaoshi 1`] = `
+[
+  "{"text":"Brilliant execution of yorikiri gives [[rikishi:r-east:Wrestler-r-east]] the hard-fought victory.","phase":"post_bout","tags":[]}",
+  "{"text":"That's 9 wins now for [[rikishi:r-east:Wrestler-r-east]] against 4 losses.","phase":"post_bout","tags":[]}",
+  "{"text":"Another black star for [[rikishi:r-west:Wrestler-r-west]], who slips to 5-8.","phase":"post_bout","tags":[]}",
+  "{"text":"The winning record is confirmed — [[rikishi:r-east:Wrestler-r-east]] celebrates 9 wins.","phase":"post_bout","tags":["kachi_koshi"]}",
+  "{"text":"A difficult basho ends in disappointment for [[rikishi:r-west:Wrestler-r-west]] at 8 losses.","phase":"post_bout","tags":["make_koshi"]}",
+]
+`;
+
+exports[`narrative pipeline characterization — golden masters > narratePostBout — hairDownMarathon 1`] = `
+[
+  "{"text":"[[rikishi:r-west:Wrestler-r-west]] overpowers [[rikishi:r-east:Wrestler-r-east]], sealing the match with yorikiri.","phase":"post_bout","tags":[]}",
+  "{"text":"A vital victory that pushes [[rikishi:r-west:Wrestler-r-west]] to 9-4.","phase":"post_bout","tags":[]}",
+  "{"text":"[[rikishi:r-east:Wrestler-r-east]] drops to 5-8.","phase":"post_bout","tags":[]}",
+  "{"text":"[[rikishi:r-west:Wrestler-r-west]] crosses the finish line for a winning record, now sitting at 9 wins.","phase":"post_bout","tags":["kachi_koshi"]}",
+  "{"text":"[[rikishi:r-east:Wrestler-r-east]] hits the dreaded 8-loss mark, sealing a make-koshi finish.","phase":"post_bout","tags":["make_koshi"]}",
+]
+`;
+
+exports[`narrative pipeline characterization — golden masters > narratePostBout — kachiKoshiEdge 1`] = `
+[
+  "{"text":"[[rikishi:r-west:Wrestler-r-west]] could find no answer. [[rikishi:r-east:Wrestler-r-east]] controls the bout from start to finish.","phase":"post_bout","tags":[]}",
+  "{"text":"[[rikishi:r-east:Wrestler-r-east]] improves to 9 and 7.","phase":"post_bout","tags":[]}",
+  "{"text":"Another black star for [[rikishi:r-west:Wrestler-r-west]], who slips to 5-8.","phase":"post_bout","tags":[]}",
+  "{"text":"[[rikishi:r-east:Wrestler-r-east]] crosses the finish line for a winning record, now sitting at 9 wins.","phase":"post_bout","tags":["kachi_koshi"]}",
+  "{"text":"A tough reality for [[rikishi:r-west:Wrestler-r-west]] — 8 losses confirm a losing tournament.","phase":"post_bout","tags":["make_koshi"]}",
+]
+`;
+
+exports[`narrative pipeline characterization — golden masters > narratePostBout — kenshoHeavy 1`] = `
+[
+  "{"text":"[[rikishi:r-west:Wrestler-r-west]] could find no answer. [[rikishi:r-east:Wrestler-r-east]] controls the bout from start to finish.","phase":"post_bout","tags":[]}",
+  "{"text":"With that win, [[rikishi:r-east:Wrestler-r-east]]'s record stands at 9 and 4.","phase":"post_bout","tags":[]}",
+  "{"text":"Another black star for [[rikishi:r-west:Wrestler-r-west]], who slips to 5-8.","phase":"post_bout","tags":[]}",
+  "{"text":"[[rikishi:r-east:Wrestler-r-east]] completes the primary goal of any tournament: kachi-koshi with 9 wins.","phase":"post_bout","tags":["kachi_koshi"]}",
+  "{"text":"The math is unforgiving — 8 losses mean make-koshi for [[rikishi:r-west:Wrestler-r-west]].","phase":"post_bout","tags":["make_koshi"]}",
+]
+`;
+
+exports[`narrative pipeline characterization — golden masters > narratePostBout — kinboshiUpset 1`] = `
+[
+  "{"text":"[[rikishi:r-west:Wrestler-r-west]] leaves no room for error, finishing [[rikishi:r-east:Wrestler-r-east]] off swiftly.","phase":"post_bout","tags":[]}",
+  "{"text":"[[rikishi:r-west:Wrestler-r-west]] moves to 9-4 on the tournament.","phase":"post_bout","tags":[]}",
+  "{"text":"A tough day for [[rikishi:r-east:Wrestler-r-east]] — now at 5 wins and 8 losses.","phase":"post_bout","tags":[]}",
+  "{"text":"Kachi-koshi achieved! [[rikishi:r-west:Wrestler-r-west]] celebrates reaching 9 wins this basho.","phase":"post_bout","tags":["kachi_koshi"]}",
+  "{"text":"Make-koshi for [[rikishi:r-east:Wrestler-r-east]] — 8 losses confirm a losing tournament.","phase":"post_bout","tags":["make_koshi"]}",
+]
+`;
+
+exports[`narrative pipeline characterization — golden masters > narratePostBout — monoiiReview 1`] = `
+[
+  "{"text":"[[rikishi:r-west:Wrestler-r-west]] could find no answer. [[rikishi:r-east:Wrestler-r-east]] controls the bout from start to finish.","phase":"post_bout","tags":[]}",
+  "{"text":"A vital victory that pushes [[rikishi:r-east:Wrestler-r-east]] to 9-4.","phase":"post_bout","tags":[]}",
+  "{"text":"[[rikishi:r-west:Wrestler-r-west]]'s record takes a hit, now down to 5 wins and 8 losses.","phase":"post_bout","tags":[]}",
+  "{"text":"Kachi-koshi achieved! [[rikishi:r-east:Wrestler-r-east]] celebrates reaching 9 wins this basho.","phase":"post_bout","tags":["kachi_koshi"]}",
+  "{"text":"[[rikishi:r-west:Wrestler-r-west]] suffers his 8th defeat, sealing make-koshi.","phase":"post_bout","tags":["make_koshi"]}",
+]
+`;
+
+exports[`narrative pipeline characterization — golden masters > narratePostBout — plainEastWin 1`] = `
+[
+  "{"text":"Brilliant execution of yorikiri gives [[rikishi:r-east:Wrestler-r-east]] the hard-fought victory.","phase":"post_bout","tags":[]}",
+  "{"text":"With that win, [[rikishi:r-east:Wrestler-r-east]]'s record stands at 9 and 4.","phase":"post_bout","tags":[]}",
+  "{"text":"A tough day for [[rikishi:r-west:Wrestler-r-west]] — now at 5 wins and 8 losses.","phase":"post_bout","tags":[]}",
+  "{"text":"Win number 9 seals the deal. [[rikishi:r-east:Wrestler-r-east]] walks away with kachi-koshi.","phase":"post_bout","tags":["kachi_koshi"]}",
+  "{"text":"There's no escaping it now — 8 losses mean a losing record for [[rikishi:r-west:Wrestler-r-west]].","phase":"post_bout","tags":["make_koshi"]}",
+]
+`;
+
+exports[`narrative pipeline characterization — golden masters > narratePostBout — playerTacticWin 1`] = `
+[
+  "{"text":"The corner got it right today, as the sidestep gambit proved decisive.","phase":"post_bout","tags":[]}",
+  "{"text":"Total dominance on the dohyo today as [[rikishi:r-east:Wrestler-r-east]] handles [[rikishi:r-west:Wrestler-r-west]].","phase":"post_bout","tags":[]}",
+  "{"text":"With that win, [[rikishi:r-east:Wrestler-r-east]]'s record stands at 9 and 4.","phase":"post_bout","tags":[]}",
+  "{"text":"[[rikishi:r-west:Wrestler-r-west]] falls to 5 and 8.","phase":"post_bout","tags":[]}",
+  "{"text":"Kachi-koshi! [[rikishi:r-east:Wrestler-r-east]] secures a winning record at 9 wins.","phase":"post_bout","tags":["kachi_koshi"]}",
+  "{"text":"[[rikishi:r-west:Wrestler-r-west]] drops to make-koshi. The demotion talk will begin.","phase":"post_bout","tags":["make_koshi"]}",
+]
+`;
+
+exports[`narrative pipeline characterization — golden masters > narratePostBout — rareKimarite 1`] = `
+[
+  "{"text":"[[rikishi:r-west:Wrestler-r-west]] overpowers [[rikishi:r-east:Wrestler-r-east]], sealing the match with mitokorozeme.","phase":"post_bout","tags":[]}",
+  "{"text":"[[rikishi:r-west:Wrestler-r-west]] moves to 9-4 on the tournament.","phase":"post_bout","tags":[]}",
+  "{"text":"Another black star for [[rikishi:r-east:Wrestler-r-east]], who slips to 5-8.","phase":"post_bout","tags":[]}",
+  "{"text":"The milestone is reached — [[rikishi:r-west:Wrestler-r-west]] hits 9 wins for kachi-koshi.","phase":"post_bout","tags":["kachi_koshi"]}",
+  "{"text":"A basho to forget for [[rikishi:r-east:Wrestler-r-east]] as 8 losses guarantee make-koshi.","phase":"post_bout","tags":["make_koshi"]}",
+]
+`;
+
+exports[`narrative pipeline characterization — golden masters > narratePostBout — yushoRaceDecider 1`] = `
+[
+  "{"text":"A masterful display from [[rikishi:r-west:Wrestler-r-west]], dispatching [[rikishi:r-east:Wrestler-r-east]] with yorikiri.","phase":"post_bout","tags":[]}",
+  "{"text":"[[rikishi:r-west:Wrestler-r-west]] adds another white star, improving to 14-1.","phase":"post_bout","tags":[]}",
+  "{"text":"[[rikishi:r-east:Wrestler-r-east]] falls to 12 and 3.","phase":"post_bout","tags":[]}",
+  "{"text":"The winning record is confirmed — [[rikishi:r-west:Wrestler-r-west]] celebrates 14 wins.","phase":"post_bout","tags":["kachi_koshi"]}",
+]
+`;
+
+exports[`narrative pipeline characterization — golden masters > narrateStakes — drawTorinaoshi 1`] = `
+[
+  "{"text":"Day 12 — every bout from here carries championship implications.","phase":"pre_bout","tags":["tournament_context"]}",
+]
+`;
+
+exports[`narrative pipeline characterization — golden masters > narrateStakes — hairDownMarathon 1`] = `
+[
+  "{"text":"The tournament is entering its final stretch.","phase":"pre_bout","tags":["tournament_context"]}",
+]
+`;
+
+exports[`narrative pipeline characterization — golden masters > narrateStakes — kachiKoshiEdge 1`] = `
+[
+  "{"text":"The last day of the tournament. Champions are made on days like this.","phase":"pre_bout","tags":["senshuraku","tournament_context"]}",
+  "{"text":"Day fifteen — the culmination of two weeks of sumo.","phase":"pre_bout","tags":["tournament_context"]}",
+]
+`;
+
+exports[`narrative pipeline characterization — golden masters > narrateStakes — kenshoHeavy 1`] = `
+[
+  "{"text":"The tournament is entering its final stretch.","phase":"pre_bout","tags":["tournament_context"]}",
+  "{"text":"Sponsor banners line the kokugikan — 12 kensho envelopes await the winner of this bout.","phase":"pre_bout","tags":["kensho"]}",
+]
+`;
+
+exports[`narrative pipeline characterization — golden masters > narrateStakes — kinboshiUpset 1`] = `
+[
+  "{"text":"Day 12 — every bout from here carries championship implications.","phase":"pre_bout","tags":["tournament_context"]}",
+]
+`;
+
+exports[`narrative pipeline characterization — golden masters > narrateStakes — monoiiReview 1`] = `
+[
+  "{"text":"Day 12 — every bout from here carries championship implications.","phase":"pre_bout","tags":["tournament_context"]}",
+]
+`;
+
+exports[`narrative pipeline characterization — golden masters > narrateStakes — plainEastWin 1`] = `
+[
+  "{"text":"The tournament is entering its final stretch.","phase":"pre_bout","tags":["tournament_context"]}",
+]
+`;
+
+exports[`narrative pipeline characterization — golden masters > narrateStakes — playerTacticWin 1`] = `
+[
+  "{"text":"Entering the home stretch on day 12 — expect plenty more twists and turns before we crown our champion.","phase":"pre_bout","tags":["tournament_context"]}",
+]
+`;
+
+exports[`narrative pipeline characterization — golden masters > narrateStakes — rareKimarite 1`] = `
+[
+  "{"text":"Day 12 — every bout from here carries championship implications.","phase":"pre_bout","tags":["tournament_context"]}",
+]
+`;
+
+exports[`narrative pipeline characterization — golden masters > narrateStakes — yushoRaceDecider 1`] = `
+[
+  "{"text":"Senshuraku — the final day. Everything is on the line.","phase":"pre_bout","tags":["senshuraku","tournament_context"]}",
+  "{"text":"The last day of the basho. Champions will be decided today.","phase":"pre_bout","tags":["tournament_context"]}",
+  "{"text":"This bout could shape the final standings. The championship race is wide open.","phase":"pre_bout","tags":["yusho_race"]}",
+]
+`;
