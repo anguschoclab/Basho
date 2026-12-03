@@ -39,6 +39,28 @@ progressive (noise for big stables, ~35% deficit cut for the bottom tier).
 the documented ~7-10/36 band). No further lever needed; residual WARN is a
 small hard core, not a growing deficit.
 
+### D4 — Engine worker bundle weight reduction ⏸ OPEN (cap re-baselined 2026-12-03 as interim)
+
+`engine.worker` is a fully self-contained bundling of the entire static
+engine (tick, npc, generation, economy, governance, uranai, person-identity)
+and measured **1,182,403 bytes** against the **1,000,000-byte** budget on
+2026-12-03. Analysis found no waste or duplication to carve out cheaply:
+bard domain JSONs are already lazy-loaded shared chunks, and worker-internal
+chunk splitting would only re-slice the same bytes rather than reduce them.
+The cultural/person-identity slices contributed roughly half the breach
+(~100-150KB minified of the 182KB overage) as legitimate feature growth.
+
+- **Interim:** budget re-baselined 1.0MB → 1.25MB with documented
+  justification in `tests/slow/audit/bundleBudget.test.ts` (user-approved
+  2026-12-03).
+- **Deferred real work:** a long careful engine-weight reduction effort —
+  candidate levers are dead-weight audit inside the statically-inlined
+  subsystems (npc/tick/generation), slimmer serialization of hot type
+  unions, lazy-loading simulation phases where determinism permits, and
+  reviewing whether the worker genuinely needs every narrative/press system
+  statically linked. Any reduction work must preserve byte-level determinism
+  and re-measure with `bench-pipelines` + the bundleBudget gate.
+
 ## Verified-complete plans (deleted 2026-11-29)
 
 | Plan | Scope | Proof |

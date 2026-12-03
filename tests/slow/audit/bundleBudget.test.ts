@@ -18,7 +18,15 @@ const DIST_DIR = join(import.meta.dirname, "../../../", "dist", "assets");
 const BUDGETS: Record<string, number> = {
   index: 2_500_000,
   "page-BashoPage": 1_500_000,
-  "engine.worker": 1_000_000,
+  // engine.worker is a fully self-contained bundling of the entire static
+  // engine — worker builds are separate rolldown passes, so engine modules
+  // cannot share chunks with the main thread. Re-baselined 1.0MB → 1.25MB
+  // on 2026-12-03 after analysis showed the 1.18MB measurement is legitimate
+  // feature growth (uranai/person-identity/family systems added ~100-150KB
+  // minified) with no cheap duplication to remove: bard domain JSONs already
+  // lazy-load as shared chunks. Real weight reduction is deferred work —
+  // see docs/plans/deferred-sumo-backlog.md D4.
+  "engine.worker": 1_250_000,
   "engine-bout": 1_000_000, // covers engine-bout-core / -support / -narrative prefixes
 };
 const DEFAULT_BUDGET = 500_000;
