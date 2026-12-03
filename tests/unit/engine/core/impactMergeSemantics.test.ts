@@ -152,6 +152,37 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
     expect(out.economy.governanceLog).toHaveLength(1);
   });
 
+  it("historyUpdates merge key-level — disjoint subfield writes compose without clobbering", () => {
+    // Same segmentation-critical guarantee as the prior channels: the ten
+    // history fields were independent top-level world fields before the
+    // move; granular merging preserves exactly that composability.
+    const i1 = createImpactBuilder("t1").updateHistory({ records: { annualWinsBoard: [] } as never }).build();
+    const i2 = createImpactBuilder("t2").updateHistory({ awardLog: [] }).build();
+    const merged = mergeImpacts([i1, i2]);
+    expect(merged.historyUpdates?.records).toEqual({ annualWinsBoard: [] });
+    expect(merged.historyUpdates?.awardLog).toEqual([]);
+  });
+
+  it("historyUpdates resolve granularly — sibling subfields survive disjoint writes", () => {
+    const world = MockFactory.createWorld();
+    world.history.awardLog = [{ id: "award-1" } as never];
+    world.history.almanacSnapshots = [{ bashoKey: "2025-1" } as never];
+
+    const i1 = createImpactBuilder("t1").updateHistory({ awardLog: [] }).build();
+    const out = resolveImpacts(world, [i1]);
+    // The written subfield updates; the untouched sibling survives.
+    expect(out.history.awardLog).toEqual([]);
+    expect(out.history.almanacSnapshots).toEqual([{ bashoKey: "2025-1" }]);
+  });
+
+  it("historyUpdates last-write-wins per key across a batch", () => {
+    const world = MockFactory.createWorld();
+    const i1 = createImpactBuilder("t1").updateHistory({ globalKimariteStats: { yorikiri: 1 } }).build();
+    const i2 = createImpactBuilder("t2").updateHistory({ globalKimariteStats: {} }).build();
+    const out = resolveImpacts(world, [i1, i2]);
+    expect(out.history.globalKimariteStats).toEqual({});
+  });
+
   it("a later collection add supersedes an earlier delete of the same entity", () => {
     const del = createImpactBuilder("t1").deleteHeya("h1").build();
     const add = createImpactBuilder("t2").addHeya({ id: "h1" } as never).build();

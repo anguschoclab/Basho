@@ -193,6 +193,40 @@ describe("L4.9: save/load integrity — field parity", () => {
     expect(loaded.sparringPairs?.get("heya-0")).toEqual({ pairs: [] });
   });
 
+  it("serializes history as a nested v1.12.0 segment with the ledger renamed", () => {
+    const world = makeMockWorld();
+    const serialized = SerializationService.serializeWorld(world) as unknown as {
+      history?: Record<string, unknown>;
+      historyIndex?: unknown;
+      records?: unknown;
+      awardLog?: unknown;
+    };
+
+    expect(serialized.history, "serialized history segment missing").toBeDefined();
+    expect(Array.isArray(serialized.history?.ledger)).toBe(true);
+    expect(
+      serialized.history && "history" in serialized.history,
+      'nested ledger must be serialized as history.ledger, not history.history',
+    ).toBe(false);
+    for (const key of [
+      "historyIndex",
+      "hallOfFame",
+      "awardLog",
+      "almanacSnapshots",
+      "records",
+      "globalKimariteStats",
+      "allTimeKimariteStats",
+      "objectivesState",
+      "achievements",
+    ]) {
+      expect(key in serialized.history!, `history.${key} missing from serialized segment`).toBe(true);
+      expect(
+        key in serialized,
+        `legacy flat serialized field "${key}" still present`,
+      ).toBe(false);
+    }
+  });
+
   it("round-trips currentBanzuke and historyIndex (banzuke snapshot persistence)", () => {
     const world = makeMockWorld();
     world.currentBanzuke = {

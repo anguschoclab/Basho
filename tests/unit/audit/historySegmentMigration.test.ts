@@ -14,14 +14,27 @@ import { WORLDSTATE_SEGMENTS } from "@tests/helpers/worldStateSegments";
  * writers than economy (37), so channel composition is simpler; the cost
  * is receiver diversity, same as recruitment.
  *
- * Note the naming collision the slice must handle deliberately: the flat
- * field `history` (the event/record ledger) nests inside the `history`
- * segment, yielding `world.history.history` unless the slice renames the
- * inner field. The migration plan must document which choice it makes and
- * pin it here.
+ * Naming decision pinned by the campaign plan: the flat `history` ledger is
+ * renamed to `ledger` as it enters the segment, so the canonical path is
+ * `world.history.ledger` rather than the needlessly confusing
+ * `world.history.history`. Because the segment and the old flat field share
+ * the top-level key `history`, absence of the legacy field cannot be tested
+ * by key presence; it is tested by the object shape instead.
  */
 const HISTORY_FIELDS = [
-  "history",
+  "ledger",
+  "historyIndex",
+  "hallOfFame",
+  "awardLog",
+  "almanacSnapshots",
+  "records",
+  "globalKimariteStats",
+  "allTimeKimariteStats",
+  "objectivesState",
+  "achievements",
+] as const;
+
+const LEGACY_FLAT_FIELDS = [
   "historyIndex",
   "hallOfFame",
   "awardLog",
@@ -34,21 +47,35 @@ const HISTORY_FIELDS = [
 ] as const;
 
 describe("WorldState history segment — structural contract", () => {
-  it("world.history exists as a substructure", () => {
+  it("world.history exists as a non-array substructure", () => {
     const world = MockFactory.createWorld({ seed: "history-segment-test" });
     expect(world.history, "world.history substructure missing").toBeDefined();
     expect(typeof world.history).toBe("object");
+    expect(
+      Array.isArray(world.history),
+      "world.history is still the legacy flat BashoResult[] ledger",
+    ).toBe(false);
   });
 
-  it("history fields are readable through world.history", () => {
+  it("history fields are readable through world.history, with the ledger renamed", () => {
     const world = MockFactory.createWorld({ seed: "history-segment-test" });
-    world.history.records = {} as never;
-    expect(world.history.records).toEqual({});
+    const segment = world.history as unknown as Record<string, unknown>;
+    for (const key of HISTORY_FIELDS) {
+      expect(
+        key in segment,
+        `history segment field "${key}" missing — migration incomplete`,
+      ).toBe(true);
+    }
+    expect(Array.isArray(segment.ledger)).toBe(true);
+    expect(
+      "history" in segment,
+      'inner ledger must be named "ledger", not "history"',
+    ).toBe(false);
   });
 
   it("flat legacy history fields no longer exist on the world object", () => {
     const world = MockFactory.createWorld({ seed: "history-segment-test" });
-    for (const key of HISTORY_FIELDS) {
+    for (const key of LEGACY_FLAT_FIELDS) {
       expect(
         key in world,
         `legacy flat field "${key}" still present on world — migration incomplete`,
@@ -56,15 +83,14 @@ describe("WorldState history segment — structural contract", () => {
     }
   });
 
-  it("the segmentation map classifies the history segment, not the flat fields", () => {
-    const classified = Object.keys(WORLDSTATE_SEGMENTS);
-    expect(classified).toContain("history");
-    for (const key of HISTORY_FIELDS) {
-      if (key === "history") continue; // the field and segment share a name
+  it("the segmentation map classifies the history substructure, not the flat fields", () => {
+    const map = WORLDSTATE_SEGMENTS.history as readonly string[];
+    expect(map).toContain("history");
+    for (const key of LEGACY_FLAT_FIELDS) {
       expect(
-        classified,
-        `segmentation map still classifies flat "${key}" — should classify the segment`,
-      ).not.toContain(key);
+        map.includes(key),
+        `segmentation map still classifies flat field "${key}" as top-level`,
+      ).toBe(false);
     }
   });
 });
