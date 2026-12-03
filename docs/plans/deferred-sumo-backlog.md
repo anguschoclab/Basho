@@ -39,6 +39,18 @@ progressive (noise for big stables, ~35% deficit cut for the bottom tier).
 the documented ~7-10/36 band). No further lever needed; residual WARN is a
 small hard core, not a growing deficit.
 
+**2026-12-03 re-measurement (5-yr paired diagnostic, seed sim-25yr-diagnostic-v2,
+pre-cultural `186bf1c6b` vs merged cultural tip `4994c8dd8` — byte-identical in
+both runs, so pre-existing and cultural-neutral):** insolvency counts 7→16→16→15
+across years 2026-2029 with average funds declining ¥16.5M→¥12.1M and worst-heya
+min −¥15.4M. Years 1-5 are still inside the v15 genesis-settle transient window,
+so this does not contradict the steady-state verdict — but two new observations
+need classification in any future economy pass: (a) even multi-sekitori stables
+(Kokonoe 6sek, Oshima 5-6sek) sit in the insolvent set, i.e. the deficit is not
+exclusively small-stable; (b) `succession_no_heir` closures accumulate steadily
+(0→2→4 heyas by year 4), an heirless-succession funnel issue distinct from cash.
+A full 25-yr re-run on the merged tip is the confirming measurement.
+
 ### D4 — Engine worker bundle weight reduction ⏸ OPEN (cap re-baselined 2026-12-03 as interim)
 
 `engine.worker` is a fully self-contained bundling of the entire static
@@ -60,6 +72,21 @@ The cultural/person-identity slices contributed roughly half the breach
   reviewing whether the worker genuinely needs every narrative/press system
   statically linked. Any reduction work must preserve byte-level determinism
   and re-measure with `bench-pipelines` + the bundleBudget gate.
+
+### D5 — U20 cultural-compatibility interaction consumption ⏸ OPEN (only uranai-plan release gap)
+
+The uranai/cultural plan (section 3.4) requires folklore compatibility to
+influence the cultural *response* at actual interaction completion —
+`MentorshipService`, `SparringService`, `DegeikoService`, staff weekly
+context — with shared experience dominant. Verified 2026-12-03: none of those
+services reference compatibility/aishō at all, and no `culturalInteractions`
+test suite exists. What landed instead is display/social texture (stable
+aishō climate, interview mentions, profile display). Hard constraints from
+the plan: shared experience must dominate; compatibility stays folklore-only
+with zero objective ability/training/health/morale-math/judging/bout-outcome
+effect; consume once per completion, never farmed by repeated assignment;
+no O(N²) all-pairs precomputed matrix. Test-first per the plan contract:
+write the U20 suite before touching the interaction services.
 
 ## Verified-complete plans (deleted 2026-11-29)
 
