@@ -218,10 +218,10 @@ function reviewHeyaGovernance(
       // generateGovernanceHeadline snapshots mediaState off its input world,
       // so two heya transitions in one weekly review would otherwise keep
       // only the last headline under the last-wins worldFields merge.
-      const stagedMedia = builder.build().worldFields?.mediaState ?? world.mediaState;
+      const stagedMedia = builder.build().economyUpdates?.mediaState ?? world.economy.mediaState;
       builder.merge(
         generateGovernanceHeadline({
-          world: { ...world, mediaState: stagedMedia },
+          world: { ...world, economy: { ...world.economy, mediaState: stagedMedia } },
           heyaId: heya.id,
           templatePath:
             newStatus === "sanctioned"
@@ -277,7 +277,7 @@ function processNpcMyosekiPurchases(world: WorldState): {
   impacts: StateImpact[];
   world: WorldState;
 } {
-  const market = world.myosekiMarket;
+  const market = world.economy.myosekiMarket;
   const myosekiImpacts: StateImpact[] = [];
   let w = world;
   if (market && market.stocks) {
@@ -291,7 +291,7 @@ function processNpcMyosekiPurchases(world: WorldState): {
       // ~2% chance per NPC heya per week to attempt a purchase
       if (rng.next() > 0.02) continue;
       const heya = w.heyas.get(heyaId);
-      const m = w.myosekiMarket;
+      const m = w.economy.myosekiMarket;
       if (!heya || !m?.stocks) continue;
       const available = findAvailableStock(m);
       if (!available) continue;

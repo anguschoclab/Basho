@@ -173,7 +173,7 @@ export function projectSponsorUIDigest(world: WorldState) {
   const heya = getPlayerHeya(world);
   if (!heya) return null;
 
-  const pool = world.sponsorPool;
+  const pool = world.economy.sponsorPool;
   if (!pool) return null;
 
   const activeSponsors = buildAndSortActiveSponsors(pool, playerHeyaId, world);

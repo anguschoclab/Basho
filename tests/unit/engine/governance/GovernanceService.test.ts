@@ -72,26 +72,26 @@ describe("reportScandal — score bumps", () => {
 });
 
 describe("reportScandal — governance log", () => {
-  it("creates a ruling entry in world.governanceLog", () => {
+  it("creates a ruling entry in world.economy.governanceLog", () => {
     const world = makeWorld();
     const impact = reportScandal(world, "h1", "major", "betting");
     const updatedWorld = resolveImpacts(world, [impact]);
-    expect((updatedWorld as any).governanceLog).toHaveLength(1);
-    expect((updatedWorld as any).governanceLog[0].heyaId).toBe("h1");
+    expect((updatedWorld as any).economy.governanceLog).toHaveLength(1);
+    expect((updatedWorld as any).economy.governanceLog[0].heyaId).toBe("h1");
   });
 
   it("ruling records the correct scandalScoreDelta", () => {
     const world = makeWorld();
     const impact = reportScandal(world, "h1", "critical", "match fixing");
     const updatedWorld = resolveImpacts(world, [impact]);
-    expect((updatedWorld as any).governanceLog[0].effects.scandalScoreDelta).toBe(30);
+    expect((updatedWorld as any).economy.governanceLog[0].effects.scandalScoreDelta).toBe(30);
   });
 
   it("ruling severity maps: critical→high, major→medium, minor→low", () => {
     const world = makeWorld();
     const impact = reportScandal(world, "h1", "critical", "critical event");
     const updatedWorld = resolveImpacts(world, [impact]);
-    expect((updatedWorld as any).governanceLog[0].severity).toBe("high");
+    expect((updatedWorld as any).economy.governanceLog[0].severity).toBe("high");
   });
 });
 

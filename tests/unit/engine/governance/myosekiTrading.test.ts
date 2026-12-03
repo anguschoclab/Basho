@@ -39,7 +39,7 @@ function makeMarket(): MyosekiMarket {
 function makeWorldWithMarket(market?: MyosekiMarket) {
   const world = makeMockWorld({});
   if (market) {
-    (world as any).myosekiMarket = market;
+    (world as any).economy.myosekiMarket = market;
   }
   return world;
 }
@@ -74,7 +74,7 @@ describe("Myoseki sale listing", () => {
     const worldWithMarket = makeWorldWithMarket(market);
     const impact = listMyosekiForSale(worldWithMarket, market, stockId, 300_000_000);
     const updated = resolveImpacts(worldWithMarket, [impact]);
-    const updatedMarket = (updated as any).myosekiMarket as MyosekiMarket;
+    const updatedMarket = (updated as any).economy.myosekiMarket as MyosekiMarket;
 
     expect(updatedMarket.stocks[stockId].askingPrice).toBe(300_000_000);
     expect(updatedMarket.stocks[stockId].status).toBe("available");
@@ -90,7 +90,7 @@ describe("Myoseki sale listing", () => {
     const worldWithMarket = makeWorldWithMarket(market);
     const impact = listMyosekiForSale(worldWithMarket, market, stockId, 300_000_000);
     const updated = resolveImpacts(worldWithMarket, [impact]);
-    const updatedMarket = (updated as any).myosekiMarket as MyosekiMarket;
+    const updatedMarket = (updated as any).economy.myosekiMarket as MyosekiMarket;
 
     expect(updatedMarket.stocks[stockId].status).toBe("leased");
     expect(updatedMarket.stocks[stockId].askingPrice).not.toBe(300_000_000);
@@ -103,7 +103,7 @@ describe("Myoseki sale listing", () => {
     const worldWithMarket = makeWorldWithMarket(market);
     const impact = listMyosekiForSale(worldWithMarket, market, stockId, 300_000_000);
     const updated = resolveImpacts(worldWithMarket, [impact]);
-    const updatedMarket = (updated as any).myosekiMarket as MyosekiMarket;
+    const updatedMarket = (updated as any).economy.myosekiMarket as MyosekiMarket;
 
     // No change — stock still available with original asking price
     expect(updatedMarket.stocks[stockId].status).toBe("available");
@@ -119,7 +119,7 @@ describe("Myoseki purchase", () => {
     const worldWithMarket = makeWorldWithMarket(market);
     const impact = callPurchase(worldWithMarket, stockId, "oyakata-1", price + 1);
     const updated = resolveImpacts(worldWithMarket, [impact]);
-    const updatedMarket = (updated as any).myosekiMarket as MyosekiMarket;
+    const updatedMarket = (updated as any).economy.myosekiMarket as MyosekiMarket;
 
     expect(updatedMarket.stocks[stockId].ownerId).toBe("oyakata-1");
     expect(updatedMarket.stocks[stockId].holderId).toBe("oyakata-1");
@@ -137,7 +137,7 @@ describe("Myoseki purchase", () => {
     const worldWithMarket = makeWorldWithMarket(market);
     const impact = callPurchase(worldWithMarket, stockId, "oyakata-1", price - 1);
     const updated = resolveImpacts(worldWithMarket, [impact]);
-    const updatedMarket = (updated as any).myosekiMarket as MyosekiMarket;
+    const updatedMarket = (updated as any).economy.myosekiMarket as MyosekiMarket;
 
     expect(updatedMarket.stocks[stockId].ownerId).toBe("JSA");
     expect(updatedMarket.history.length).toBe(0);
@@ -152,7 +152,7 @@ describe("Myoseki purchase", () => {
     const worldWithMarket = makeWorldWithMarket(market);
     const impact = callPurchase(worldWithMarket, stockId, "oyakata-1", 999_999_999);
     const updated = resolveImpacts(worldWithMarket, [impact]);
-    const updatedMarket = (updated as any).myosekiMarket as MyosekiMarket;
+    const updatedMarket = (updated as any).economy.myosekiMarket as MyosekiMarket;
 
     expect(updatedMarket.stocks[stockId].ownerId).toBe("oyakata-existing");
   });
@@ -168,7 +168,7 @@ describe("Myoseki lease", () => {
     const worldWithMarket = makeWorldWithMarket(market);
     const impact = leaseMyoseki(worldWithMarket, "oyakata-lessee", stockId);
     const updated = resolveImpacts(worldWithMarket, [impact]);
-    const updatedMarket = (updated as any).myosekiMarket as MyosekiMarket;
+    const updatedMarket = (updated as any).economy.myosekiMarket as MyosekiMarket;
 
     expect(updatedMarket.stocks[stockId].ownerId).toBe("oyakata-owner");
     expect(updatedMarket.stocks[stockId].holderId).toBe("oyakata-lessee");
@@ -189,7 +189,7 @@ describe("Myoseki lease", () => {
     const worldWithMarket = makeWorldWithMarket(market);
     const impact = returnLeasedMyoseki(worldWithMarket, market, stockId);
     const updated = resolveImpacts(worldWithMarket, [impact]);
-    const updatedMarket = (updated as any).myosekiMarket as MyosekiMarket;
+    const updatedMarket = (updated as any).economy.myosekiMarket as MyosekiMarket;
 
     expect(updatedMarket.stocks[stockId].holderId).toBe("oyakata-owner");
     expect(updatedMarket.stocks[stockId].status).toBe("held");
@@ -242,11 +242,11 @@ describe("V18 — buyMyoseki self-purchase", () => {
       ]),
       oyakata: new Map([["oya-1", { id: "oya-1", heyaId: "h-self" } as never]]),
     });
-    (world as any).myosekiMarket = market;
+    (world as any).economy.myosekiMarket = market;
 
     const impact = buyMyoseki(world, "oya-1", "h-self", stockId);
     const resolved = resolveImpacts(world, [impact]);
-    const resolvedMarket = (resolved as any).myosekiMarket as MyosekiMarket;
+    const resolvedMarket = (resolved as any).economy.myosekiMarket as MyosekiMarket;
 
     // Guard parity with buyMyoseki: self-purchase is a no-op.
     expect(resolved.heyas.get("h-self")!.funds).toBe(600_000_000);
@@ -260,7 +260,7 @@ describe("V18 — leaseMyoseki self-lease", () => {
     const world = makeMockWorld({
       heyas: new Map([["h-self", makeMockHeya("h-self", { funds: 10_000, oyakataId: "oya-1" })]]),
       oyakata: new Map([["oya-1", { id: "oya-1", heyaId: "h-self" } as never]]),
-      myosekiMarket: {
+      economy: { myosekiMarket: {
         stocks: {
           s1: {
             id: "s1",
@@ -273,7 +273,7 @@ describe("V18 — leaseMyoseki self-lease", () => {
           },
         },
         history: [],
-      } as never,
+      } as never }
     });
 
     const afterLease = resolveImpacts(world, [leaseMyoseki(world, "oya-1", "s1")]);
@@ -283,7 +283,7 @@ describe("V18 — leaseMyoseki self-lease", () => {
     const afterTick = resolveImpacts(afterLease, [tickMyosekiMarket(afterLease)]);
     expect(afterTick.heyas.get("h-self")!.funds).toBe(10_000);
     // Owner-vs-lessee parity with buyMyoseki's self-purchase guard.
-    expect(afterLease.myosekiMarket!.stocks["s1"].status).toBe("available");
+    expect(afterLease.economy.myosekiMarket!.stocks["s1"].status).toBe("available");
   });
 });
 
@@ -305,13 +305,13 @@ describe("V18 — myoseki transaction id uniqueness", () => {
 
     // oya-1 buys from JSA → holds
     const w1 = resolveImpacts(world, [callPurchase(world, stockId, "oyakata-1", price)]);
-    const m1 = (w1 as any).myosekiMarket as MyosekiMarket;
+    const m1 = (w1 as any).economy.myosekiMarket as MyosekiMarket;
     // oya-1 re-lists → available again
     const w2 = resolveImpacts(w1, [listMyosekiForSale(w1, m1, stockId, price)]);
-    const m2 = (w2 as any).myosekiMarket as MyosekiMarket;
+    const m2 = (w2 as any).economy.myosekiMarket as MyosekiMarket;
     // oya-2 buys the same stock → second "purchase-${id}" label → same MT id
     const w3 = resolveImpacts(w2, [callPurchase(w2 as never, stockId, "oyakata-2", price)]);
-    const history = ((w3 as any).myosekiMarket as MyosekiMarket).history;
+    const history = ((w3 as any).economy.myosekiMarket as MyosekiMarket).history;
 
     expect(history.length).toBe(2);
     expect(new Set(history.map((t) => t.id)).size).toBe(2);
@@ -324,15 +324,15 @@ describe("V18 — myoseki transaction id uniqueness", () => {
 
     // lease → return → re-list → lease again → return again
     const w1 = resolveImpacts(world, [leaseMyoseki(world, "oyakata-a", stockId)]);
-    const m1 = (w1 as any).myosekiMarket as MyosekiMarket;
+    const m1 = (w1 as any).economy.myosekiMarket as MyosekiMarket;
     const w2 = resolveImpacts(w1, [returnLeasedMyoseki(w1, m1, stockId)]);
-    const m2 = (w2 as any).myosekiMarket as MyosekiMarket;
+    const m2 = (w2 as any).economy.myosekiMarket as MyosekiMarket;
     const w3 = resolveImpacts(w2, [listMyosekiForSale(w2, m2, stockId, 500_000_000)]);
-    const m3 = (w3 as any).myosekiMarket as MyosekiMarket;
+    const m3 = (w3 as any).economy.myosekiMarket as MyosekiMarket;
     const w4 = resolveImpacts(w3, [leaseMyoseki(w3, "oyakata-b", stockId)]);
-    const m4 = (w4 as any).myosekiMarket as MyosekiMarket;
+    const m4 = (w4 as any).economy.myosekiMarket as MyosekiMarket;
     const w5 = resolveImpacts(w4, [returnLeasedMyoseki(w4, m4, stockId)]);
-    const history = ((w5 as any).myosekiMarket as MyosekiMarket).history;
+    const history = ((w5 as any).economy.myosekiMarket as MyosekiMarket).history;
 
     // Both "return-${id}" labels minted the same MT id on identical rng streams.
     const returnIds = history.filter((t) => t.type === "return").map((t) => t.id);
@@ -350,7 +350,7 @@ describe("Transaction history", () => {
     const worldWithMarket = makeWorldWithMarket(market);
     const impact = callPurchase(worldWithMarket, stockId, "oyakata-1", price);
     const updated = resolveImpacts(worldWithMarket, [impact]);
-    const updatedMarket = (updated as any).myosekiMarket as MyosekiMarket;
+    const updatedMarket = (updated as any).economy.myosekiMarket as MyosekiMarket;
 
     expect(updatedMarket.history.length).toBe(1);
     expect(updatedMarket.history[0].myosekiId).toBe(stockId);
@@ -366,11 +366,11 @@ describe("Transaction history", () => {
     const worldWithMarket = makeWorldWithMarket(market);
     const impact1 = callPurchase(worldWithMarket, stockIds[0], "oyakata-1", price1);
     const updated1 = resolveImpacts(worldWithMarket, [impact1]);
-    const market1 = (updated1 as any).myosekiMarket as MyosekiMarket;
+    const market1 = (updated1 as any).economy.myosekiMarket as MyosekiMarket;
 
     const impact2 = callPurchase(updated1 as never, stockIds[1], "oyakata-2", price2);
     const updated2 = resolveImpacts(updated1, [impact2]);
-    const market2 = (updated2 as any).myosekiMarket as MyosekiMarket;
+    const market2 = (updated2 as any).economy.myosekiMarket as MyosekiMarket;
 
     expect(market2.history.length).toBe(2);
   });

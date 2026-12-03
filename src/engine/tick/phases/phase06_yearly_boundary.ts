@@ -266,11 +266,11 @@ function boundArrays(builder: ImpactBuilder, world: WorldState): void {
   if (bounded.awardLog && bounded.awardLog !== world.awardLog) {
     builder.updateWorldField("awardLog", bounded.awardLog);
   }
-  if (bounded.governanceLog && bounded.governanceLog !== world.governanceLog) {
-    builder.updateWorldField("governanceLog", bounded.governanceLog);
+  if (bounded.economy.governanceLog && bounded.economy.governanceLog !== world.economy.governanceLog) {
+    builder.updateEconomy({ governanceLog: bounded.economy.governanceLog });
   }
-  if (bounded.encouragementLog && bounded.encouragementLog !== world.encouragementLog) {
-    builder.updateWorldField("encouragementLog", bounded.encouragementLog);
+  if (bounded.economy.encouragementLog && bounded.economy.encouragementLog !== world.economy.encouragementLog) {
+    builder.updateEconomy({ encouragementLog: bounded.economy.encouragementLog });
   }
   if (bounded.almanacSnapshots && bounded.almanacSnapshots !== world.almanacSnapshots) {
     builder.updateWorldField("almanacSnapshots", bounded.almanacSnapshots);

@@ -59,6 +59,7 @@ describe("StableWidget — honesty", () => {
           heyas: new Map(),
           rikishi: new Map(),
           activeRikishiIds: new Set(),
+          economy: {},
         } as unknown as WorldState,
       },
       updateWorld: vi.fn(),

@@ -72,7 +72,7 @@ describe("spawnFinanceAgent", () => {
 
   it("does not buy myoseki when conservative", () => {
     const world = makeMockWorld({
-      myosekiMarket: { stocks: { s1: makeStock("s1") }, history: [] },
+      economy: { myosekiMarket: { stocks: { s1: makeStock("s1") }, history: [] } }
     });
     const result = spawnFinanceAgent(makeCtx({ world, runwayBand: "desperate" }));
     expect(result.shouldBuyMyoseki).toBe(false);
@@ -81,7 +81,7 @@ describe("spawnFinanceAgent", () => {
   it("buys myoseki when ambitious with comfortable runway and affordable stock", () => {
     const stock = makeStock("s1", { askingPrice: 50_000_000, prestigeTier: "elite" });
     const world = makeMockWorld({
-      myosekiMarket: { stocks: { s1: stock }, history: [] },
+      economy: { myosekiMarket: { stocks: { s1: stock }, history: [] } }
     });
     const oyakata = makeOyakata({
       traits: { ambition: 80, patience: 50, risk: 50, tradition: 30, compassion: 50 },
@@ -103,7 +103,7 @@ describe("spawnFinanceAgent", () => {
     const elite = makeStock("elite", { askingPrice: 40_000_000, prestigeTier: "elite" });
     const modest = makeStock("modest", { askingPrice: 30_000_000, prestigeTier: "modest" });
     const world = makeMockWorld({
-      myosekiMarket: { stocks: { elite, modest }, history: [] },
+      economy: { myosekiMarket: { stocks: { elite, modest }, history: [] } }
     });
     const oyakata = makeOyakata({
       traits: { ambition: 80, patience: 50, risk: 50, tradition: 30, compassion: 50 },
@@ -129,7 +129,7 @@ describe("spawnFinanceAgent", () => {
   it("does not buy when no affordable stocks (all above 50% of funds)", () => {
     const expensive = makeStock("s1", { askingPrice: 300_000_000 });
     const world = makeMockWorld({
-      myosekiMarket: { stocks: { s1: expensive }, history: [] },
+      economy: { myosekiMarket: { stocks: { s1: expensive }, history: [] } }
     });
     const oyakata = makeOyakata({
       traits: { ambition: 80, patience: 50, risk: 50, tradition: 30, compassion: 50 },

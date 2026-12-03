@@ -40,7 +40,7 @@ function KoenkaiMemberRow({
   member: Koenkai["members"][number];
   world: WorldState;
 }) {
-  const sponsor = world.sponsorPool?.sponsors.get(member.sponsorId);
+  const sponsor = world.economy.sponsorPool?.sponsors.get(member.sponsorId);
   if (!sponsor) return null;
   return (
     <div className="flex items-center justify-between text-sm">

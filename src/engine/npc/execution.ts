@@ -133,7 +133,7 @@ function tryMyosekiPurchase(
   let target: (typeof allStocks)[number] | undefined;
   let cheapestFallback: (typeof allStocks)[number] | undefined;
   let minAskingPrice = Infinity;
-  const allStocks = Object.values(world.myosekiMarket?.stocks ?? {});
+  const allStocks = Object.values(world.economy.myosekiMarket?.stocks ?? {});
   for (const s of allStocks) {
     if (
       s.status !== "available" ||
@@ -622,7 +622,7 @@ export function applyCrisisRescue(
   // sponsor_drive: emergency koenkai drive — a modest injection scaled to
   // existing koenkai strength, never exceeding one month of operating burn.
   const koenkaiMembers =
-    world.sponsorPool?.koenkais.get(heya.koenkaiId ?? "")?.members.length ?? 100;
+    world.economy.sponsorPool?.koenkais.get(heya.koenkaiId ?? "")?.members.length ?? 100;
   const boost = Math.min(2_000_000, Math.max(250_000, Math.floor(koenkaiMembers * 2000)));
   builder.updateHeya(heya.id, { funds: heya.funds + boost });
   builder.logEvent(

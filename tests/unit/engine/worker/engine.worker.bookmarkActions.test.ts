@@ -65,6 +65,7 @@ await import("@/engine/worker/engine.worker");
 function makeWorldWithBookmarks(bookmarks: any[] = []): WorldState {
   return makeMockWorld({
     recruitment: { playerKnowledge: { bookmarks } as any },
+    economy: {},
   });
 }
 

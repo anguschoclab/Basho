@@ -53,7 +53,7 @@ function dayWorld(day: number, matches: MatchSchedule[]): WorldState {
       ["j1", mockRikishi("j1", { rank: "juryo", division: "juryo", rankNumber: 2 })],
     ]),
     heyas: new Map([["h1", makeMockHeya("h1")]]),
-    mediaState: createDefaultMediaState(),
+    economy: { mediaState: createDefaultMediaState() },
     currentBasho: makeMockBasho({ day, matches }),
   });
 }
@@ -74,7 +74,7 @@ describe("generateDayRecapHeadline", () => {
 
     const impact = generateDayRecapHeadline(world);
     expect(impact).not.toBeNull();
-    const media = impact!.worldFields?.mediaState;
+    const media = impact!.economyUpdates?.mediaState;
     const recap = media?.headlines.at(-1);
     expect(recap?.tags).toContain("day_recap");
     expect(recap?.beat).toBe("upset");
@@ -118,7 +118,7 @@ describe("generateDayRecapHeadline", () => {
     ]);
 
     const impact = generateDayRecapHeadline(world);
-    const recap = impact!.worldFields?.mediaState?.headlines.at(-1);
+    const recap = impact!.economyUpdates?.mediaState?.headlines.at(-1);
     expect(recap?.tier).toBe("main_event");
     expect(recap?.title.length).toBeGreaterThan(0);
   });
@@ -165,7 +165,7 @@ describe("generateDayRecapHeadline", () => {
     ]);
 
     const impact = generateDayRecapHeadline(world);
-    const recap = impact!.worldFields?.mediaState?.headlines.at(-1);
+    const recap = impact!.economyUpdates?.mediaState?.headlines.at(-1);
     expect(recap?.beat).toBe("title_race");
     expect(recap?.rikishiIds).toContain("m1");
   });
@@ -187,8 +187,8 @@ describe("generateDayRecapHeadline", () => {
           makeResult({ boutId: "b2", winnerRikishiId: "m2", loserRikishiId: "ozeki1", upset: true })
         ),
       ]);
-    const a = generateDayRecapHeadline(build())!.worldFields?.mediaState?.headlines.at(-1);
-    const b = generateDayRecapHeadline(build())!.worldFields?.mediaState?.headlines.at(-1);
+    const a = generateDayRecapHeadline(build())!.economyUpdates?.mediaState?.headlines.at(-1);
+    const b = generateDayRecapHeadline(build())!.economyUpdates?.mediaState?.headlines.at(-1);
     expect(a).toEqual(b);
   });
 });
@@ -207,7 +207,7 @@ describe("advanceBashoDay integration", () => {
     ]);
 
     const next = advanceBashoDay(world);
-    const headlines = next.mediaState!.headlines;
+    const headlines = next.economy.mediaState!.headlines;
     expect(headlines.some((h) => h.tags.includes("day_recap"))).toBe(true);
     expect(next.currentBasho!.day).toBe(4);
   });

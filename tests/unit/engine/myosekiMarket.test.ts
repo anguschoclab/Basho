@@ -23,7 +23,8 @@ describe("buyMyoseki", () => {
 
     const world = {
       seed: "test",
-      myosekiMarket: {
+      economy: {
+        myosekiMarket: {
         stocks: {
           [stockId]: {
             id: stockId,
@@ -36,7 +37,8 @@ describe("buyMyoseki", () => {
             history: [],
           },
         },
-      } as unknown as MyosekiMarket,
+      } as unknown as MyosekiMarket
+      },
       heyas: mockHeyaMap as unknown as IdMapRuntime<any>,
     } as unknown as WorldState;
 
@@ -54,7 +56,8 @@ describe("leaseMyoseki", () => {
     const lesseeId = "oyakata_1" as Id;
 
     const world = {
-      myosekiMarket: {
+      economy: {
+        myosekiMarket: {
         stocks: {
           [stockId]: {
             id: stockId,
@@ -67,7 +70,8 @@ describe("leaseMyoseki", () => {
             history: [],
           },
         },
-      } as unknown as MyosekiMarket,
+      } as unknown as MyosekiMarket
+      },
     } as unknown as WorldState;
 
     const impact = leaseMyoseki(world, lesseeId, stockId);

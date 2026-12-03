@@ -151,9 +151,9 @@ function checkPhaseTransition(
           builder.updateRikishi(r.id, { isMaezumo: false });
         }
 
-        if (world.mediaState) {
-          const resetMedia = resetBashoMediaTracking(world.mediaState);
-          builder.updateWorldField("mediaState", resetMedia);
+        if (world.economy.mediaState) {
+          const resetMedia = resetBashoMediaTracking(world.economy.mediaState);
+          builder.updateEconomy({ mediaState: resetMedia });
         }
         // pre_basho → active_basho is the only transition that emits a
         // PHASE_TRANSITION event; the other arms only write governanceLog via

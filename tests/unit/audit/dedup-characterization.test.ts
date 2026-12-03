@@ -254,7 +254,7 @@ describe("D11 kihaku label ladder", () => {
 function myosekiWorld(opts: { priced?: boolean; ownerId?: string; tier?: string } = {}) {
   const world = MockFactory.createWorld({ year: 2026, week: 10 });
   const stockId = "stock-1";
-  world.myosekiMarket = {
+  world.economy.myosekiMarket = {
     stocks: {
       [stockId]: {
         id: stockId,

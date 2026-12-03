@@ -45,7 +45,7 @@ function buildHistoryRows(history: NonNullable<Heya["governanceHistory"]>) {
 function buildFactionRows(factionList: Faction[], heya: Heya, world: WorldState) {
   // The chairman's clan comes from the elected board (internal pick), not
   // from raw ichimon influence.
-  const chairmanIchimon = world.jsaBoard?.directors.find((d) => d.isChairman)?.ichimon;
+  const chairmanIchimon = world.economy.jsaBoard?.directors.find((d) => d.isChairman)?.ichimon;
   return factionList.map((fac) => ({
     id: fac.id,
     label: (
@@ -172,13 +172,13 @@ export function useGovernanceDerived(world: WorldState | null) {
   const resolvedRulingIds = useMemo(() => {
     const ids = new Set<string>();
     const seen = new Set<string>();
-    for (const g of world?.governanceLog ?? []) {
+    for (const g of world?.economy.governanceLog ?? []) {
       if (seen.has(g.id)) continue;
       seen.add(g.id);
       if (g.playerSeverity !== undefined) ids.add(g.id);
     }
     return ids;
-  }, [world?.governanceLog]);
+  }, [world?.economy.governanceLog]);
 
   return { heya, closedHeyas, yokozunaVacancyStreak, derived, resolvedRulingIds };
 }

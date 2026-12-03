@@ -470,11 +470,11 @@ function mergeMediaUpdate(
   east: Rikishi,
   builder: ImpactBuilder
 ): void {
-  const mediaState = world.mediaState ?? createDefaultMediaState();
+  const mediaState = world.economy.mediaState ?? createDefaultMediaState();
   // Hydrate mediaState BEFORE merging the bout update — otherwise the
   // pristine default last-write-wins over the bout's headlines/heat.
-  if (!world.mediaState) {
-    builder.updateWorldField("mediaState", mediaState);
+  if (!world.economy.mediaState) {
+    builder.updateEconomy({ mediaState: mediaState });
   }
   builder.merge(
     updateMediaFromBout({

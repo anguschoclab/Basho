@@ -280,7 +280,7 @@ describe("announceJsaBulletins — JSA rule-change news items", () => {
     makeMockWorld({
       year,
       calendar: { currentWeek: 1, month, currentDay: 1 },
-      mediaState: {
+      economy: { mediaState: {
         version: "1.0.0",
         headlines: [],
         mediaHeat: {},
@@ -293,11 +293,11 @@ describe("announceJsaBulletins — JSA rule-change news items", () => {
         injuryWithdrawalFired: {},
         mediaHeatHistory: {},
         absenceAnnouncements: [],
-      },
+      } }
     });
 
   const headlinesOf = (w: WorldState, impact: ReturnType<typeof announceJsaBulletins>) =>
-    resolveImpacts(w, [impact]).mediaState?.headlines ?? [];
+    resolveImpacts(w, [impact]).economy.mediaState?.headlines ?? [];
 
   it("emits the pay-revision announcement entering August 2026", () => {
     const world = worldAt(2026, 8);
@@ -329,7 +329,7 @@ describe("announceJsaBulletins — JSA rule-change news items", () => {
     const once = resolveImpacts(world, [announceJsaBulletins(world)]);
     const twice = resolveImpacts(once, [announceJsaBulletins(once)]);
     expect(
-      (twice.mediaState?.headlines ?? []).filter((x) =>
+      (twice.economy.mediaState?.headlines ?? []).filter((x) =>
         x.tags?.includes("jsa_pay_revision_announced")
       )
     ).toHaveLength(1);

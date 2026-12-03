@@ -63,6 +63,7 @@ function makeWorld(winnerFatigue: number = 0, loserFatigue: number = 0): WorldSt
       ]),
       isActive: true,
     },
+    economy: {},
   } as unknown as WorldState;
 }
 

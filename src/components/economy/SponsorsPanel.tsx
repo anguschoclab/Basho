@@ -19,7 +19,7 @@ export function SponsorsPanel() {
 
   const { activeSponsors, koenkai, churned, tierSummary } = useSponsorsDerived(world, playerHeyaId);
 
-  if (!world?.sponsorPool) {
+  if (!world?.economy.sponsorPool) {
     return (
       <Card className="paper">
         <CardContent className="pt-6">

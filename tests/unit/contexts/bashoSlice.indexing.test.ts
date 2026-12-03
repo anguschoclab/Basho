@@ -103,7 +103,7 @@ function makeState(matches: MatchSchedule[], day: number = 1): GameState {
       ["west", westRikishi],
     ]),
     heyas: new Map([["test-heya", heya]]),
-    sponsorPool: { sponsors: new Map(), koenkais: new Map() } as any,
+    economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } as any },
     rivalriesState: { pairs: {}, version: "1.0.0" },
   });
   return {

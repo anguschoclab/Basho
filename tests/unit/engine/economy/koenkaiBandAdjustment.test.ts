@@ -52,7 +52,7 @@ function makeWorldWithSponsors(
   return makeMockWorld({
     heyas: new Map([["h1", heya]]),
     rikishi: new Map([["r1", r1]]),
-    sponsorPool: sponsorPool as any,
+    economy: { sponsorPool: sponsorPool as any }
   });
 }
 
@@ -69,7 +69,7 @@ describe("adjustKoenkaiBandToPrestige — Set-based sponsor lookup", () => {
 
     const impact = adjustKoenkaiBandToPrestige(world);
     const resolved = resolveImpacts(world, [impact]);
-    const updated = resolved.sponsorPool?.koenkais.get("k_h1");
+    const updated = resolved.economy.sponsorPool?.koenkais.get("k_h1");
     const sponsorIds = updated?.members.map((m) => m.sponsorId);
     const uniqueIds = new Set(sponsorIds);
     expect(sponsorIds?.length).toBe(uniqueIds.size);
@@ -90,7 +90,7 @@ describe("adjustKoenkaiBandToPrestige — Set-based sponsor lookup", () => {
 
     const impact = adjustKoenkaiBandToPrestige(world);
     const resolved = resolveImpacts(world, [impact]);
-    const updated = resolved.sponsorPool?.koenkais.get("k_h1");
+    const updated = resolved.economy.sponsorPool?.koenkais.get("k_h1");
     // Yokozuna prestige=40 → "moderate" band, upgrade from "weak" → addCount=1
     expect(updated?.members.length).toBe(1);
   });
@@ -107,7 +107,7 @@ describe("adjustKoenkaiBandToPrestige — Set-based sponsor lookup", () => {
 
     const impact = adjustKoenkaiBandToPrestige(world);
     const resolved = resolveImpacts(world, [impact]);
-    const updated = resolved.sponsorPool?.koenkais.get("k_h1");
+    const updated = resolved.economy.sponsorPool?.koenkais.get("k_h1");
     expect(updated!.members.length).toBeLessThan(members.length);
     const remainingIds = updated!.members.map((m) => m.sponsorId);
     expect(remainingIds).not.toContain("s1");
@@ -121,7 +121,7 @@ describe("adjustKoenkaiBandToPrestige — Set-based sponsor lookup", () => {
 
     const impact = adjustKoenkaiBandToPrestige(world);
     const resolved = resolveImpacts(world, [impact]);
-    const updated = resolved.sponsorPool?.koenkais.get("k_h1");
+    const updated = resolved.economy.sponsorPool?.koenkais.get("k_h1");
     const sponsorIds = updated?.members.map((m) => m.sponsorId);
     // Band stays "moderate" (prestige=40 → moderate), no change → members stay as-is
     expect(sponsorIds?.length).toBe(2);
@@ -159,12 +159,12 @@ describe("V18 — one inactive sponsor cannot join two koenkais in one pass", ()
         ["r1", mockRikishi("r1", { heyaId: "h1", rank: "yokozuna" })],
         ["r2", mockRikishi("r2", { heyaId: "h2", rank: "yokozuna" })],
       ]),
-      sponsorPool: sponsorPool as never,
+      economy: { sponsorPool: sponsorPool as never }
     });
 
     const resolved = resolveImpacts(world, [adjustKoenkaiBandToPrestige(world)]);
-    const m1 = resolved.sponsorPool!.koenkais.get("k_h1")!.members;
-    const m2 = resolved.sponsorPool!.koenkais.get("k_h2")!.members;
+    const m1 = resolved.economy.sponsorPool!.koenkais.get("k_h1")!.members;
+    const m2 = resolved.economy.sponsorPool!.koenkais.get("k_h2")!.members;
 
     const s1Memberships = [...m1, ...m2].filter((m) => m.sponsorId === "s1").length;
     expect(s1Memberships).toBeLessThanOrEqual(1);
@@ -176,7 +176,7 @@ describe("V18 — one inactive sponsor cannot join two koenkais in one pass", ()
     // The sponsor's own relationship list must cover every membership it
     // actually holds — today the second updateSponsor write clobbers the
     // first, leaving a member the sponsor can't see.
-    const sponsor = resolved.sponsorPool!.sponsors.get("s1")!;
+    const sponsor = resolved.economy.sponsorPool!.sponsors.get("s1")!;
     expect((sponsor.relationships ?? []).length).toBe(s1Memberships);
   });
 });

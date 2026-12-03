@@ -47,11 +47,11 @@ export function provideEncouragement(
   builder.updateRikishi(to.id, { motivation: newMotivation });
 
   // Append to encouragement log
-  const existingLog = world.encouragementLog ?? [];
-  builder.updateWorldField("encouragementLog", [
+  const existingLog = world.economy.encouragementLog ?? [];
+  builder.updateEconomy({ encouragementLog: [
     ...existingLog,
     { from: from.id, to: to.id, basho },
-  ]);
+  ] });
 
   // Log narrative event
   builder.logEvent(

@@ -84,7 +84,7 @@ export function hasActiveCouncilPolicy(
   world: WorldState,
   policy: RikishiCouncilMotionType
 ): boolean {
-  return world.rikishiCouncil?.activePolicies.includes(policy) ?? false;
+  return world.economy.rikishiCouncil?.activePolicies.includes(policy) ?? false;
 }
 
 function compareSekitoriSeniority(a: Rikishi, b: Rikishi): number {
@@ -207,7 +207,7 @@ function buildDefaultMotion(world: WorldState, kaichoHeyaId: Id | undefined): Ri
 export function conveneRikishiCouncil(world: WorldState): StateImpact {
   const builder = createImpactBuilder("conveneRikishiCouncil");
   const { kaichoId, delegates } = electRikishiCouncilDelegates(world);
-  const existing: RikishiCouncilState = world.rikishiCouncil ?? {
+  const existing: RikishiCouncilState = world.economy.rikishiCouncil ?? {
     delegates: [],
     activePolicies: [],
     pendingMotions: [],
@@ -215,13 +215,13 @@ export function conveneRikishiCouncil(world: WorldState): StateImpact {
   };
 
   if (delegates.length === 0) {
-    builder.updateWorldField("rikishiCouncil", {
+    builder.updateEconomy({ rikishiCouncil: {
       ...existing,
       kaichoId: undefined,
       delegates: [],
       lastConvenedYear: world.year,
       lastConvenedWeek: world.week ?? 0,
-    });
+    } });
     return builder.build();
   }
 
@@ -300,7 +300,7 @@ export function conveneRikishiCouncil(world: WorldState): StateImpact {
     );
   }
 
-  builder.updateWorldField("rikishiCouncil", {
+  builder.updateEconomy({ rikishiCouncil: {
     kaichoId,
     delegates,
     activePolicies: nextPolicies,
@@ -308,7 +308,7 @@ export function conveneRikishiCouncil(world: WorldState): StateImpact {
     history: [...resolvedMotions, ...existing.history].slice(0, 50),
     lastConvenedYear: world.year,
     lastConvenedWeek: world.week ?? 0,
-  });
+  } });
 
   return builder.build();
 }
@@ -334,7 +334,7 @@ export function proposeCouncilMotion(
   if (!hasSekitori) return builder.build();
 
   const { kaichoId, delegates } = electRikishiCouncilDelegates(world);
-  const existing: RikishiCouncilState = world.rikishiCouncil ?? {
+  const existing: RikishiCouncilState = world.economy.rikishiCouncil ?? {
     kaichoId,
     delegates,
     activePolicies: [],
@@ -362,12 +362,12 @@ export function proposeCouncilMotion(
     ...(heyaId === world.playerHeyaId ? { playerVote: "for" as const } : {}),
   };
 
-  builder.updateWorldField("rikishiCouncil", {
+  builder.updateEconomy({ rikishiCouncil: {
     ...existing,
     kaichoId: existing.kaichoId ?? kaichoId,
     delegates: existing.delegates.length > 0 ? existing.delegates : delegates,
     pendingMotions: [...existing.pendingMotions, motion],
-  });
+  } });
 
   return builder.build();
 }
@@ -379,17 +379,17 @@ export function voteCouncilMotion(
   vote: "for" | "against"
 ): StateImpact {
   const builder = createImpactBuilder("voteCouncilMotion");
-  const council = world.rikishiCouncil;
+  const council = world.economy.rikishiCouncil;
   if (!council || !council.pendingMotions.some((m) => m.id === motionId)) {
     return builder.build();
   }
 
-  builder.updateWorldField("rikishiCouncil", {
+  builder.updateEconomy({ rikishiCouncil: {
     ...council,
     pendingMotions: council.pendingMotions.map((m) =>
       m.id === motionId ? { ...m, playerVote: vote } : m
     ),
-  });
+  } });
 
   return builder.build();
 }

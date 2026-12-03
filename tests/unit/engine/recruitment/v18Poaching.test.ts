@@ -57,6 +57,7 @@ function watchedCandidateWorld(week = 1): WorldState {
       [NPC, MockFactory.createHeya(NPC, { reputation: 100 })],
     ]),
     recruitment: { talentPool, candidatePool: MockFactory.createTalentPool() },
+    economy: {},
   });
 }
 
@@ -111,6 +112,7 @@ describe("S7-4a — player poach suitor survives the weekly candidate-pool tick"
         candidates: { ...w2.recruitment.candidatePool!.candidates, [CAND]: expired },
       },
       },
+      economy: {},
     };
     const w3 = resolveImpacts(w3in, [phase01_week_candidate_pool(w3in)]);
 
@@ -147,6 +149,7 @@ describe("S7-4b — signed candidatePool entries are materialized into rikishi",
       // The signing lives on the candidatePool (watchlist); the main talent
       // pool is empty — the only thing finalize could act on is the watchlist.
       recruitment: { talentPool: MockFactory.createTalentPool(), candidatePool },
+      economy: {},
     });
 
     const next = resolveImpacts(world, [finalizeSignedCandidates(world)]);

@@ -75,7 +75,7 @@ export function processRetireeOyakataConversion(
   // Read the market already queued on this builder so a same-batch transfer (a
   // second conversion, or a succession reseat) composes on it instead of
   // reverting to the pre-batch snapshot under last-wins merge (S1-3/S1-4).
-  const market = worldWithQueuedFields(world, builder).myosekiMarket ?? {
+  const market = worldWithQueuedFields(world, builder).economy.myosekiMarket ?? {
     stocks: {},
     history: [],
   };
@@ -217,7 +217,7 @@ function preserveRetireePersonIdentity(
   );
 }
 
-type Market = NonNullable<WorldState["myosekiMarket"]>;
+type Market = NonNullable<import("@/engine/types/world").EconomyState["myosekiMarket"]>;
 type Rng = ReturnType<typeof rngForWorld>;
 type Stock = Market["stocks"][string];
 type ElderStatus = NonNullable<import("@/engine/types/oyakata").Oyakata["elderStatus"]>;
@@ -329,11 +329,11 @@ function queueMeritStockTransfer(
     amount: txSpec.amount,
   };
 
-  builder.updateWorldField("myosekiMarket", {
+  builder.updateEconomy({ myosekiMarket: {
     ...market,
     stocks: nextStocks,
     history: [tx, ...market.history],
-  });
+  } });
 }
 
 /**

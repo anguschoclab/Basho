@@ -14,6 +14,9 @@ function createMockWorld(dayIndex: number): WorldState {
     rikishi: new Map([["rik1", { id: "rik1", shikona: "Test" }]]),
     activeRikishiIds: new Set(["rik1"]),
     dayIndexGlobal: dayIndex,
+    runtime: {},
+    recruitment: {},
+    economy: {},
   } as WorldState;
 }
 

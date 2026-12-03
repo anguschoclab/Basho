@@ -41,7 +41,7 @@ describe("CareerService.processRetirements — oyakata conversion + founding", (
       heyas,
       rikishi: new Map([["legend-cs", retiree]]),
       // Empty stocks object = fully exhausted, no available stock
-      myosekiMarket: { stocks: {}, history: [] } as any,
+      economy: { myosekiMarket: { stocks: {}, history: [] } as any }
     });
 
     // Sanity check: retiree is in activeRikishiIds (patched by makeMockWorld)
@@ -69,7 +69,7 @@ describe("CareerService.processRetirements — oyakata conversion + founding", (
 
     // 2. The minted merit stock must be persisted as "held" in the returned world.
     //    This confirms the stock was minted AND transferred — not just created in memory.
-    const heldStocks = Object.values(next.myosekiMarket?.stocks ?? {}).filter(
+    const heldStocks = Object.values(next.economy.myosekiMarket?.stocks ?? {}).filter(
       (s: any) => s.status === "held"
     );
     expect(

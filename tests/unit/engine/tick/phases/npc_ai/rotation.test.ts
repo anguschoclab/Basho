@@ -71,6 +71,7 @@ function buildWorldWithNpcHeyas(
       },
     },
     recruitment: { npcScoutingPriorities: opts.existingPriorities ?? {} },
+    economy: {},
     rivalriesState: { pairs: {}, version: "1.0.0" } as any,
   } as any);
 }

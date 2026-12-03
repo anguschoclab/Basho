@@ -123,7 +123,7 @@ describe("AdvisorService — WS7 league intel", () => {
   it("warns when an ichimon coordinates pressure against the player", () => {
     const world = baseWorld();
     world.heyas.set("h-rival", MockFactory.createHeya("h-rival", { ichimon: "Dewanoumi" }));
-    world.factionPostures = {
+    world.economy.factionPostures = {
       Dewanoumi: { posture: "coordinated_pressure", targetHeyaId: "h-player", setWeek: 9 },
     };
 

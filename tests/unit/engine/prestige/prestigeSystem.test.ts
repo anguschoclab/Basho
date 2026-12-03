@@ -18,6 +18,7 @@ describe("Prestige System", () => {
       rikishi: new Map(),
       history: [],
       dayIndexGlobal: 0,
+      economy: {},
     } as unknown as WorldState;
     heya = {
       id: "heya-1",

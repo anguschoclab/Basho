@@ -73,7 +73,7 @@ describe("MyosekiMarketPage", () => {
   it("disables Buy button when playerFunds < askingPrice", () => {
     const heya = { funds: 500 };
     const world = {
-      myosekiMarket: makeMarket({ stock1: makeStock({ askingPrice: 1000 }) }),
+      economy: { myosekiMarket: makeMarket({ stock1: makeStock({ askingPrice: 1000 }) }) },
       heyas: new Map([["heya1", heya]]),
       playerHeyaId: "heya1",
       rikishi: new Map(),
@@ -87,7 +87,7 @@ describe("MyosekiMarketPage", () => {
   it("enables Buy button when playerFunds >= askingPrice", () => {
     const heya = { funds: 2000 };
     const world = {
-      myosekiMarket: makeMarket({ stock1: makeStock({ askingPrice: 1000 }) }),
+      economy: { myosekiMarket: makeMarket({ stock1: makeStock({ askingPrice: 1000 }) }) },
       heyas: new Map([["heya1", heya]]),
       playerHeyaId: "heya1",
       rikishi: new Map(),
@@ -114,7 +114,7 @@ function makeSortWorld(stocks: any[]): any {
   const stockMap: Record<string, any> = {};
   for (const s of stocks) stockMap[s.id] = s;
   return {
-    myosekiMarket: { stocks: stockMap, history: [] },
+    economy: { myosekiMarket: { stocks: stockMap, history: [] } },
   };
 }
 
@@ -302,13 +302,15 @@ describe("MyosekiMarketPage — My Shares actions", () => {
     mockSendCommand(send);
     const heya = { funds: 0, oyakataId: "oy-player" };
     mockState({
-      myosekiMarket: makeMarket({
+      economy: {
+        myosekiMarket: makeMarket({
         stock1: makeStock({
           status: "held",
           ownerId: "oy-player",
           holderId: "oy-player",
         }),
-      }),
+      })
+      },
       heyas: new Map([["heya1", heya]]),
       playerHeyaId: "heya1",
       rikishi: new Map(),
@@ -326,14 +328,16 @@ describe("MyosekiMarketPage — My Shares actions", () => {
     mockSendCommand(send);
     const heya = { funds: 0, oyakataId: "oy-player" };
     mockState({
-      myosekiMarket: makeMarket({
+      economy: {
+        myosekiMarket: makeMarket({
         stock1: makeStock({
           status: "leased",
           ownerId: "oy-other",
           holderId: "oy-player",
           leaseFee: 5_000_000,
         }),
-      }),
+      })
+      },
       heyas: new Map([["heya1", heya]]),
       playerHeyaId: "heya1",
       rikishi: new Map(),

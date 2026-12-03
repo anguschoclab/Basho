@@ -362,7 +362,7 @@ function bandHeight(r: Rikishi, previous?: HeightBand): HeightBand {
  *  * @returns The result.
  */
 function getStableMediaHeat(world: WorldState, heyaId: Id): number {
-  const mediaState = world.mediaState;
+  const mediaState = world.economy.mediaState;
   if (!mediaState?.heyaPressure) return 0;
   return mediaState.heyaPressure[heyaId] ?? 0;
 }
@@ -374,7 +374,7 @@ function getStableMediaHeat(world: WorldState, heyaId: Id): number {
  *  * @returns The result.
  */
 function getRikishiMediaHeat(world: WorldState, rikishiId: Id): number {
-  const mediaState = world.mediaState;
+  const mediaState = world.economy.mediaState;
   if (!mediaState?.mediaHeat) return 0;
   return mediaState.mediaHeat[rikishiId] ?? 0;
 }

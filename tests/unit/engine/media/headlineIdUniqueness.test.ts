@@ -42,12 +42,12 @@ function worldWithPairing(year: number) {
       ["h1", makeMockHeya("h1")],
       ["h2", makeMockHeya("h2")],
     ]),
-    mediaState: createDefaultMediaState(),
+    economy: { mediaState: createDefaultMediaState() }
   });
 }
 
 function headlineIds(impact: ReturnType<typeof updateMediaFromBout>): string[] {
-  const media = impact.worldFields?.mediaState as { headlines?: { id: string }[] } | undefined;
+  const media = impact.economyUpdates?.mediaState as { headlines?: { id: string }[] } | undefined;
   return (media?.headlines ?? []).map((h) => h.id);
 }
 
@@ -122,7 +122,7 @@ describe("governance headline id uniqueness (V18)", () => {
       year: 2025,
       week: 10,
       heyas: new Map([["h1", makeMockHeya("h1")]]),
-      mediaState: createDefaultMediaState(),
+      economy: { mediaState: createDefaultMediaState() }
     });
 
     const w1 = resolveImpacts(world, [
@@ -142,7 +142,7 @@ describe("governance headline id uniqueness (V18)", () => {
       }),
     ]);
 
-    const headlines = w2.mediaState!.headlines;
+    const headlines = w2.economy.mediaState!.headlines;
     expect(headlines.length).toBe(2);
     expect(headlines[0].id).not.toBe(headlines[1].id);
   });
@@ -154,13 +154,13 @@ describe("governance headline id uniqueness (V18)", () => {
       year: 2025,
       week: 10,
       heyas: new Map([["h1", makeMockHeya("h1")]]),
-      mediaState: createDefaultMediaState(),
+      economy: { mediaState: createDefaultMediaState() }
     });
 
     const w1 = resolveImpacts(world, [reportScandal(world, "h1", "minor", "same misconduct")]);
     const w2 = resolveImpacts(w1, [reportScandal(w1, "h1", "minor", "same misconduct")]);
 
-    const headlines = w2.mediaState!.headlines;
+    const headlines = w2.economy.mediaState!.headlines;
     expect(headlines.length).toBe(2);
     expect(headlines[0].id).not.toBe(headlines[1].id);
   });
@@ -173,7 +173,7 @@ describe("governance headline id uniqueness (V18)", () => {
       year: 2025,
       week: 10,
       heyas: new Map([["h1", makeMockHeya("h1")]]),
-      mediaState: createDefaultMediaState(),
+      economy: { mediaState: createDefaultMediaState() }
     });
 
     const i1 = generateGovernanceHeadline({
@@ -192,7 +192,7 @@ describe("governance headline id uniqueness (V18)", () => {
     const w1 = resolveImpacts(world, [i1]);
     const w2 = resolveImpacts(w1, [i2]);
 
-    const ids = w2.mediaState!.headlines.map((h) => h.id);
+    const ids = w2.economy.mediaState!.headlines.map((h) => h.id);
     expect(new Set(ids).size).toBe(ids.length);
   });
 
@@ -203,7 +203,7 @@ describe("governance headline id uniqueness (V18)", () => {
       year: 2025,
       week: 10,
       heyas: new Map([["h1", makeMockHeya("h1")]]),
-      mediaState: {
+      economy: { mediaState: {
         ...createDefaultMediaState(),
         headlines: Array.from({ length: 250 }, (_, i) => ({
           id: `MH-OLD${i}`,
@@ -219,7 +219,7 @@ describe("governance headline id uniqueness (V18)", () => {
           tags: [],
         })),
         headlineSeq: 250,
-      },
+      } }
     });
 
     const w1 = resolveImpacts(world, [
@@ -239,7 +239,7 @@ describe("governance headline id uniqueness (V18)", () => {
       }),
     ]);
 
-    const headlines = w2.mediaState!.headlines;
+    const headlines = w2.economy.mediaState!.headlines;
     const newIds = headlines.filter((h) => !h.id.startsWith("MH-OLD")).map((h) => h.id);
     expect(newIds.length).toBe(2);
     expect(newIds[0]).not.toBe(newIds[1]);

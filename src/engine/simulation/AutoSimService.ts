@@ -203,7 +203,7 @@ export function runAutoSim(
   }
 
   // Final Metrics Calculation
-  const successions = (currentWorld.governanceLog || []).filter(
+  const successions = (currentWorld.economy.governanceLog || []).filter(
     (l) => l.incident === "oyakata_promotion" || l.data?.status === "oyakata_promotion"
   ).length;
 

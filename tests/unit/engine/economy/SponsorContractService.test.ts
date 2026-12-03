@@ -44,7 +44,7 @@ function makeSponsorWorld(strength: 1 | 2 | 3 | 4 | 5 = 3): WorldState {
     koenkais: new Map(),
   };
   return makeMockWorld({
-    sponsorPool: pool,
+    economy: { sponsorPool: pool },
     week: 10,
   });
 }
@@ -54,7 +54,7 @@ describe("Bug B: renewSponsorContract uses rel.strength (not rel.power)", () => 
     const world = makeSponsorWorld(3);
     const impact = renewSponsorContract(world, "rel1", "s1");
     const nextWorld = resolveImpacts(world, [impact]);
-    const updatedSponsor = nextWorld.sponsorPool?.sponsors.get("s1");
+    const updatedSponsor = nextWorld.economy.sponsorPool?.sponsors.get("s1");
     const updatedRel = updatedSponsor?.relationships.find((r) => r.relId === "rel1");
     expect(updatedRel?.strength).toBe(4);
   });
@@ -63,7 +63,7 @@ describe("Bug B: renewSponsorContract uses rel.strength (not rel.power)", () => 
     const world = makeSponsorWorld(5);
     const impact = renewSponsorContract(world, "rel1", "s1");
     const nextWorld = resolveImpacts(world, [impact]);
-    const updatedSponsor = nextWorld.sponsorPool?.sponsors.get("s1");
+    const updatedSponsor = nextWorld.economy.sponsorPool?.sponsors.get("s1");
     const updatedRel = updatedSponsor?.relationships.find((r) => r.relId === "rel1");
     expect(updatedRel?.strength).toBe(5);
   });
@@ -72,7 +72,7 @@ describe("Bug B: renewSponsorContract uses rel.strength (not rel.power)", () => 
     const world = makeSponsorWorld(3);
     const impact = renewSponsorContract(world, "rel1", "s1");
     const nextWorld = resolveImpacts(world, [impact]);
-    const updatedSponsor = nextWorld.sponsorPool?.sponsors.get("s1");
+    const updatedSponsor = nextWorld.economy.sponsorPool?.sponsors.get("s1");
     const updatedRel = updatedSponsor?.relationships.find((r) => r.relId === "rel1");
     expect(updatedRel?.strength).not.toBeNaN();
     expect(typeof updatedRel?.strength).toBe("number");
@@ -82,7 +82,7 @@ describe("Bug B: renewSponsorContract uses rel.strength (not rel.power)", () => 
     const world = makeSponsorWorld(3);
     const impact = renewSponsorContract(world, "rel1", "s1");
     const nextWorld = resolveImpacts(world, [impact]);
-    const updatedSponsor = nextWorld.sponsorPool?.sponsors.get("s1");
+    const updatedSponsor = nextWorld.economy.sponsorPool?.sponsors.get("s1");
     const updatedRel = updatedSponsor?.relationships.find((r) => r.relId === "rel1");
     expect(updatedRel?.endsAtTick).toBe(62); // week 10 + 52
   });

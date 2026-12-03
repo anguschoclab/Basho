@@ -35,6 +35,7 @@ describe("NPC AI Agentic Refactor", () => {
     week: 1,
     year: 1990,
     recruitment: { npcScoutingPriorities: {} },
+    economy: {},
   });
 
   const heya = MockFactory.createHeya(heyaId, {

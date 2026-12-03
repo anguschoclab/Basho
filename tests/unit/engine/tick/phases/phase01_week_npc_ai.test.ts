@@ -330,6 +330,7 @@ describe("phase01_week_npc_ai perceptionCache", () => {
       lineage: [],
       rivalriesState: { pairs: {}, version: "1.0.0" } as any,
       recruitment: { perceptionCache: { "stale-heya": stale } },
+      economy: {},
     });
 
     const impact = phase01_week_npc_ai(world);

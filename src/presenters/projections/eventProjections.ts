@@ -42,7 +42,7 @@ export function projectEventLogData(world: WorldState): EventLogData {
  */
 export function projectGovernanceSummary(world: WorldState): GovernanceSummary {
   return {
-    governanceLog: world.governanceLog ?? [],
+    governanceLog: world.economy.governanceLog ?? [],
     year: world.year,
     heyasCount: world.heyas.size,
   };

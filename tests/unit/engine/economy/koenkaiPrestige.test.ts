@@ -192,7 +192,7 @@ describe("adjustKoenkaiBandToPrestige", () => {
     return makeMockWorld({
       rikishi: rikishiMap,
       heyas: new Map([["h1", heya]]),
-      sponsorPool,
+      economy: { sponsorPool },
     } as any);
   }
 
@@ -222,7 +222,7 @@ describe("adjustKoenkaiBandToPrestige", () => {
     const impact = adjustKoenkaiBandToPrestige(world);
     const resolved = resolveImpacts(world, [impact]);
 
-    const updatedKoenkai = resolved.sponsorPool?.koenkais.get("k1");
+    const updatedKoenkai = resolved.economy.sponsorPool?.koenkais.get("k1");
     expect(updatedKoenkai?.strengthBand).toBe("none");
     expect(updatedKoenkai?.members.length).toBe(0);
     expect(resolved.heyas.get("h1")?.koenkaiBand).toBe("none");
@@ -268,7 +268,7 @@ describe("adjustKoenkaiBandToPrestige", () => {
     const impact = adjustKoenkaiBandToPrestige(world);
     const resolved = resolveImpacts(world, [impact]);
 
-    const updatedKoenkai = resolved.sponsorPool?.koenkais.get("k1");
+    const updatedKoenkai = resolved.economy.sponsorPool?.koenkais.get("k1");
     expect(updatedKoenkai?.strengthBand).toBe("moderate");
     // gap = 2, so 2 weakest members removed (strength 1 and 2), leaving the pillar
     expect(updatedKoenkai?.members.length).toBe(1);
@@ -293,18 +293,17 @@ describe("adjustKoenkaiBandToPrestige", () => {
     const world = makeMockWorld({
       rikishi: new Map([["r1", r]]),
       heyas: new Map([["h1", heya]]),
-      sponsorPool: { sponsors, koenkais: new Map([["k1", koenkai]]) } as any,
-    } as any);
+      economy: { sponsorPool: { sponsors, koenkais: new Map([["k1", koenkai]]) } as any },    } as any);
 
     const impact = adjustKoenkaiBandToPrestige(world);
     const resolved = resolveImpacts(world, [impact]);
 
-    const updatedKoenkai = resolved.sponsorPool?.koenkais.get("k1");
+    const updatedKoenkai = resolved.economy.sponsorPool?.koenkais.get("k1");
     expect(updatedKoenkai?.strengthBand).toBe("moderate");
     // gap = 3, capped at 2 new members
     expect(updatedKoenkai?.members.length).toBe(2);
-    expect(resolved.sponsorPool?.sponsors.get("s1")?.active).toBe(true);
-    expect(resolved.sponsorPool?.sponsors.get("s2")?.active).toBe(true);
+    expect(resolved.economy.sponsorPool?.sponsors.get("s1")?.active).toBe(true);
+    expect(resolved.economy.sponsorPool?.sponsors.get("s2")?.active).toBe(true);
     expect(resolved.heyas.get("h1")?.koenkaiBand).toBe("moderate");
   });
 
@@ -325,7 +324,7 @@ describe("adjustKoenkaiBandToPrestige", () => {
     const impact = adjustKoenkaiBandToPrestige(world);
     const resolved = resolveImpacts(world, [impact]);
 
-    const updatedKoenkai = resolved.sponsorPool?.koenkais.get("k1");
+    const updatedKoenkai = resolved.economy.sponsorPool?.koenkais.get("k1");
     expect(updatedKoenkai?.strengthBand).toBe("moderate");
     expect(updatedKoenkai?.members.length).toBe(1);
   });

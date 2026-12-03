@@ -82,19 +82,19 @@ export function SponsorRecruitmentWidget() {
   const { toast } = useToast();
   const world = state.world;
 
-  if (!world?.sponsorPool || !world.playerHeyaId) {
+  if (!world?.economy.sponsorPool || !world.playerHeyaId) {
     return null;
   }
 
   const heya = getPlayerHeya(world);
   if (!heya) return null;
 
-  const koenkai = world.sponsorPool.koenkais.get(heya.koenkaiId ?? "");
+  const koenkai = world.economy.sponsorPool.koenkais.get(heya.koenkaiId ?? "");
   const existingSponsorIds = new Set(koenkai?.members.map((m) => m.sponsorId) || []);
 
   // Filter available sponsors (active, not already recruited)
   const rawSponsors = [];
-  for (const s of world.sponsorPool.sponsors.values()) {
+  for (const s of world.economy.sponsorPool.sponsors.values()) {
     if (s.active && !existingSponsorIds.has(s.sponsorId)) {
       rawSponsors.push(s);
     }
@@ -112,11 +112,11 @@ export function SponsorRecruitmentWidget() {
     .slice(0, 10); // Show top 10 available sponsors
 
   function handleRecruit(sponsorId: string) {
-    if (!world?.sponsorPool || !world.playerHeyaId) return;
+    if (!world?.economy.sponsorPool || !world.playerHeyaId) return;
     const heya = getPlayerHeya(world);
     if (!heya) return;
 
-    const sponsor = world.sponsorPool.sponsors.get(sponsorId);
+    const sponsor = world.economy.sponsorPool.sponsors.get(sponsorId);
     if (!sponsor) return;
 
     const cost = RECRUITMENT_COSTS[sponsor.tier] || 0;

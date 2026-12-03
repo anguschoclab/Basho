@@ -31,7 +31,7 @@ describe("buildMediaDigest", () => {
 
   it("returns weeklyGazette with only non-empty titles", () => {
     const world = MockFactory.createWorld({
-      mediaState: {
+      economy: { mediaState: {
         version: "1.0.0",
         headlines: [
           makeHeadline({ id: "h1", title: "Valid Title", impact: 90 }),
@@ -48,15 +48,14 @@ describe("buildMediaDigest", () => {
         injuryWithdrawalFired: {},
         mediaHeatHistory: {},
         absenceAnnouncements: [],
-      } as any,
-    } as any);
+      } as any },    } as any);
     const digest = buildMediaDigest(world);
     expect(digest.weeklyGazette).toEqual(["Valid Title", "Another Valid"]);
   });
 
   it("returns empty weeklyGazette when no headlines have titles", () => {
     const world = MockFactory.createWorld({
-      mediaState: {
+      economy: { mediaState: {
         version: "1.0.0",
         headlines: [
           makeHeadline({ id: "h1", title: "", impact: 90 }),
@@ -72,8 +71,7 @@ describe("buildMediaDigest", () => {
         injuryWithdrawalFired: {},
         mediaHeatHistory: {},
         absenceAnnouncements: [],
-      } as any,
-    } as any);
+      } as any },    } as any);
     const digest = buildMediaDigest(world);
     expect(digest.weeklyGazette).toEqual([]);
   });
@@ -85,7 +83,7 @@ describe("buildMediaDigest", () => {
         ["r2", MockFactory.createRikishi("r2", { shikona: "Beta" })],
         ["r3", MockFactory.createRikishi("r3", { shikona: "Gamma" })],
       ]),
-      mediaState: {
+      economy: { mediaState: {
         version: "1.0.0",
         headlines: [],
         mediaHeat: { r1: 30, r2: 80, r3: 50 },
@@ -98,8 +96,7 @@ describe("buildMediaDigest", () => {
         injuryWithdrawalFired: {},
         mediaHeatHistory: {},
         absenceAnnouncements: [],
-      } as any,
-    } as any);
+      } as any },    } as any);
     const digest = buildMediaDigest(world);
     expect(digest.hotRikishi.length).toBe(3);
     expect(digest.hotRikishi[0].id).toBe("r2");
@@ -113,7 +110,7 @@ describe("buildMediaDigest", () => {
         ["h1", MockFactory.createHeya("h1", { name: "Stable One" })],
         ["h2", MockFactory.createHeya("h2", { name: "Stable Two" })],
       ]),
-      mediaState: {
+      economy: { mediaState: {
         version: "1.0.0",
         headlines: [],
         mediaHeat: {},
@@ -126,8 +123,7 @@ describe("buildMediaDigest", () => {
         injuryWithdrawalFired: {},
         mediaHeatHistory: {},
         absenceAnnouncements: [],
-      } as any,
-    } as any);
+      } as any },    } as any);
     const digest = buildMediaDigest(world);
     expect(digest.hotHeya.length).toBe(2);
     expect(digest.hotHeya[0].id).toBe("h2");
@@ -140,7 +136,7 @@ describe("buildMediaDigest", () => {
       headlines.push(makeHeadline({ id: `h${i}`, title: `Title ${i}`, impact: i * 10 }));
     }
     const world = MockFactory.createWorld({
-      mediaState: {
+      economy: { mediaState: {
         version: "1.0.0",
         headlines,
         mediaHeat: {},
@@ -153,8 +149,7 @@ describe("buildMediaDigest", () => {
         injuryWithdrawalFired: {},
         mediaHeatHistory: {},
         absenceAnnouncements: [],
-      } as any,
-    } as any);
+      } as any },    } as any);
     const digest = buildMediaDigest(world);
     expect(digest.topHeadlines.length).toBe(5);
     expect(digest.topHeadlines[0].impact).toBe(70);

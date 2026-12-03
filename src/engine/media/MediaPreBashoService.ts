@@ -28,7 +28,7 @@ export function triggerPreBashoJournalism(world: WorldState): StateImpact {
   const rng = rngForWorld(
     world,
     "media",
-    `pre_basho_${world.year}_${world.currentBasho?.name}_${world.week ?? 0}_${headlineMintSeq(world.mediaState)}`
+    `pre_basho_${world.year}_${world.currentBasho?.name}_${world.week ?? 0}_${headlineMintSeq(world.economy.mediaState)}`
   );
   const week = world.week ?? 0;
   const headlines: MediaHeadline[] = [];
@@ -97,22 +97,22 @@ export function triggerPreBashoJournalism(world: WorldState): StateImpact {
   }
 
   // C. Update Media State
-  const currentHeadlines = world.mediaState?.headlines || [];
-  builder.updateWorldField("mediaState", {
-    version: world.mediaState?.version ?? "1.0.0",
-    headlineSeq: headlineMintSeq(world.mediaState) + headlines.length,
+  const currentHeadlines = world.economy.mediaState?.headlines || [];
+  builder.updateEconomy({ mediaState: {
+    version: world.economy.mediaState?.version ?? "1.0.0",
+    headlineSeq: headlineMintSeq(world.economy.mediaState) + headlines.length,
     headlines: mergeHeadlines(currentHeadlines, headlines, MAX_HEADLINES),
-    mediaHeat: world.mediaState?.mediaHeat ?? {},
-    heyaPressure: world.mediaState?.heyaPressure ?? {},
-    bashoStreaks: world.mediaState?.bashoStreaks ?? {},
-    streakHeadlinesFired: world.mediaState?.streakHeadlinesFired ?? {},
-    promoWatchFired: world.mediaState?.promoWatchFired ?? {},
-    retirementWatchFired: world.mediaState?.retirementWatchFired ?? {},
-    titleRaceDayFired: world.mediaState?.titleRaceDayFired ?? {},
-    injuryWithdrawalFired: world.mediaState?.injuryWithdrawalFired ?? {},
-    mediaHeatHistory: world.mediaState?.mediaHeatHistory ?? {},
-    absenceAnnouncements: world.mediaState?.absenceAnnouncements ?? [],
-  });
+    mediaHeat: world.economy.mediaState?.mediaHeat ?? {},
+    heyaPressure: world.economy.mediaState?.heyaPressure ?? {},
+    bashoStreaks: world.economy.mediaState?.bashoStreaks ?? {},
+    streakHeadlinesFired: world.economy.mediaState?.streakHeadlinesFired ?? {},
+    promoWatchFired: world.economy.mediaState?.promoWatchFired ?? {},
+    retirementWatchFired: world.economy.mediaState?.retirementWatchFired ?? {},
+    titleRaceDayFired: world.economy.mediaState?.titleRaceDayFired ?? {},
+    injuryWithdrawalFired: world.economy.mediaState?.injuryWithdrawalFired ?? {},
+    mediaHeatHistory: world.economy.mediaState?.mediaHeatHistory ?? {},
+    absenceAnnouncements: world.economy.mediaState?.absenceAnnouncements ?? [],
+  } });
 
   // D. Emit Management Decision Event for UI Overlay (D1)
   const interviewPrompt = generateInterviewPrompt(world, rng);
@@ -187,7 +187,7 @@ export function buildMediaDigest(world: WorldState): {
   hotHeya: Array<{ id: string; name: string; pressure: number }>;
   weeklyGazette: string[];
 } {
-  const mediaState = world.mediaState;
+  const mediaState = world.economy.mediaState;
   if (!mediaState) {
     return { topHeadlines: [], hotRikishi: [], hotHeya: [], weeklyGazette: [] };
   }

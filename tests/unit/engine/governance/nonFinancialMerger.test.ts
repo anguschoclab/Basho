@@ -92,7 +92,7 @@ describe("non-financial merger — chronic underperformance + prestige collapse"
     world.rikishi.set("r1", mockRikishi("r1", { heyaId: "heya-source" }));
     world.rikishi.set("r2", mockRikishi("r2", { heyaId: "heya-source" }));
     world.oyakata.set("o-src", MockFactory.createOyakata("o-src", { heyaId: "heya-source" }));
-    world.myosekiMarket = {
+    world.economy.myosekiMarket = {
       stocks: {
         "ms-held": {
           id: "ms-held",
@@ -104,7 +104,7 @@ describe("non-financial merger — chronic underperformance + prestige collapse"
         },
       },
       history: [],
-    } as NonNullable<typeof world.myosekiMarket>;
+    } as NonNullable<typeof world.economy.myosekiMarket>;
 
     world.playerHeyaId = "heya-player";
     world.heyas.set("heya-player", makeMockHeya("heya-player"));
@@ -122,7 +122,7 @@ describe("non-financial merger — chronic underperformance + prestige collapse"
     // No orphaned oyakata pointing at a deleted stable, and the share it
     // held is back on the open market for the next generation.
     expect(next.oyakata.has("o-src")).toBe(false);
-    const stock = next.myosekiMarket?.stocks["ms-held"];
+    const stock = next.economy.myosekiMarket?.stocks["ms-held"];
     expect(stock?.status).toBe("available");
     expect(stock?.ownerId).toBe("JSA");
     expect(stock?.holderId).toBe("JSA");

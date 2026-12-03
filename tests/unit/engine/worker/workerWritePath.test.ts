@@ -113,12 +113,12 @@ describe("worker write path — player actions survive the next tick", () => {
         mediaHeatDelta: 15,
       },
       (world) => {
-        world.mediaState = { heyaPressure: { "heya-p": 5 } } as never;
+        world.economy.mediaState = { heyaPressure: { "heya-p": 5 } } as never;
       }
     );
     // Fixture heya has no welfareState.morale → base 50 + 7
     expect(w.heyas.get("heya-p")?.welfareState?.morale).toBe(57);
-    expect(w.mediaState?.heyaPressure?.["heya-p"]).toBe(20);
+    expect(w.economy.mediaState?.heyaPressure?.["heya-p"]).toBe(20);
   });
 
   it("APPLY_PRESS_CONFERENCE clamps reputation to 0..100", async () => {
@@ -160,15 +160,15 @@ describe("worker write path — player actions survive the next tick", () => {
         mediaHeatDelta: 15,
       },
       (world) => {
-        world.mediaState = {
+        world.economy.mediaState = {
           mediaHeat: {},
           heyaPressure: { "heya-p": 5 },
         } as never;
       }
     );
-    expect(w.mediaState?.heyaPressure?.["heya-p"]).toBe(20);
+    expect(w.economy.mediaState?.heyaPressure?.["heya-p"]).toBe(20);
     // mediaHeat stays rikishi-keyed — no dead heya-scoped key.
-    expect(w.mediaState?.mediaHeat?.["heya-p"]).toBeUndefined();
+    expect(w.economy.mediaState?.mediaHeat?.["heya-p"]).toBeUndefined();
   });
 
   it("SET_HEYA_DIET persists the diet regimen", async () => {

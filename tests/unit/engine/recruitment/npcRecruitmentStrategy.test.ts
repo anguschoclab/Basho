@@ -28,6 +28,7 @@ function buildWorld() {
       pools: {} as never,
     },
     },
+    economy: {},
   });
   return world;
 }

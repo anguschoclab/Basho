@@ -36,7 +36,7 @@ function applyKensho(
 ) {
   const kenshoRng = RNGRegistry.getSystemRNG(world, "kensho", `kensho-${result.boutId}`);
 
-  if (!world.sponsorPool) return;
+  if (!world.economy.sponsorPool) return;
 
   // Base banner count: random based on importance
   const baseCountMap = {
@@ -53,7 +53,7 @@ function applyKensho(
     result.boutId,
     bannerCount,
     importance,
-    world.sponsorPool,
+    world.economy.sponsorPool,
     kenshoRng
   );
   (result as BoutResult & { kenshoBanners?: unknown[] }).kenshoBanners = banners;

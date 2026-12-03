@@ -116,9 +116,9 @@
       ]
     },
     "fast": {
-      "totalDurationMs": 156405,
-      "fileCount": 1256,
-      "testCount": 11627,
+      "totalDurationMs": 156417,
+      "fileCount": 1257,
+      "testCount": 11631,
       "files": [
         {
           "file": "tests/unit/engine/simulation/worldCircuit.test.ts",
@@ -6153,6 +6153,11 @@
         {
           "file": "tests/unit/presenters/entityLinks.bugs.test.ts",
           "testCount": 5,
+          "durationMs": 12
+        },
+        {
+          "file": "tests/unit/audit/economySegmentMigration.test.ts",
+          "testCount": 4,
           "durationMs": 12
         },
         {

@@ -27,9 +27,7 @@ import type { LineageEdge } from "@/engine/legacy/lineage";
 import type { WorldRecords } from "@/engine/types/records";
 import type { HallOfFameState } from "@/engine/history/hallOfFame";
 import type { RivalriesState } from "@/constants/engine/rivalry";
-import type { MyosekiMarket } from "@/engine/types/myoseki";
 import type { OzekiKadobanMap } from "@/engine/banzuke/ozekiLogic";
-import type { MediaState } from "@/engine/types/media";
 import type { AlmanacSnapshot } from "@/engine/almanac/types";
 import type { HeyaTrainingState } from "@/engine/types/training";
 
@@ -117,6 +115,23 @@ export interface SerializedRuntimeControl {
  * load (the pre-migration serializer already excluded it — behavior
  * preserved exactly).
  */
+/**
+ * Serialized economy segment — all nine fields persist (no ephemeral
+ * exceptions, unlike runtime/recruitment). Indexed accesses reference
+ * EconomyState since the flat keys no longer exist on WorldState.
+ */
+export interface SerializedEconomyState {
+  governanceLog?: import("@/engine/types/world").EconomyState["governanceLog"];
+  factions?: import("@/engine/types/world").EconomyState["factions"];
+  factionPostures?: import("@/engine/types/world").EconomyState["factionPostures"];
+  jsaBoard?: import("@/engine/types/world").EconomyState["jsaBoard"];
+  myosekiMarket?: import("@/engine/types/world").EconomyState["myosekiMarket"];
+  sponsorPool?: SerializedSponsorPool;
+  mediaState?: import("@/engine/types/world").EconomyState["mediaState"];
+  rikishiCouncil?: import("@/engine/types/world").EconomyState["rikishiCouncil"];
+  encouragementLog?: import("@/engine/types/world").EconomyState["encouragementLog"];
+}
+
 export interface SerializedRecruitmentState {
   talentPool?: TalentPoolWorldState;
   candidatePool?: TalentPoolWorldState;
@@ -157,15 +172,12 @@ export interface SerializedWorldState {
 
   events: EventsState;
   rivalriesState?: RivalriesState;
-  myosekiMarket?: MyosekiMarket;
 
   playerHeyaId?: Id;
 
   currentBanzuke?: BanzukeSnapshot;
   ozekiKadoban?: OzekiKadobanMap;
 
-  sponsorPool?: SerializedSponsorPool;
-  mediaState?: MediaState;
 
   dayIndexGlobal: number;
   almanacSnapshots: AlmanacSnapshot[];
@@ -199,6 +211,7 @@ export interface SerializedWorldState {
   /** Runtime-control segment — persisted progress subset only. */
   runtime?: SerializedRuntimeControl;
   recruitment?: SerializedRecruitmentState;
+  economy?: SerializedEconomyState;
 
   // ── Era drift & meta ────────────────────────────────────────────────────
   meta?: WorldState["meta"];
@@ -210,13 +223,9 @@ export interface SerializedWorldState {
   boutTactics?: Record<string, string>;
 
   // ── Institutional / governance ──────────────────────────────────────────
-  governanceLog?: WorldState["governanceLog"];
-  factions?: WorldState["factions"];
   gyojiPool?: WorldState["gyojiPool"];
   shimpanPool?: WorldState["shimpanPool"];
-  rikishiCouncil?: WorldState["rikishiCouncil"];
   /** Sitting JSA board — the clan-quota election result persists. */
-  jsaBoard?: WorldState["jsaBoard"];
 
   // ── Long-horizon career state ───────────────────────────────────────────
   awardLog?: WorldState["awardLog"];
@@ -232,7 +241,6 @@ export interface SerializedWorldState {
   /** Runtime Map — stored as a record, rehydrated by objectToMap. */
   heyaBrandIdentities?: IdMap<import("@/engine/types/keshoMawashi").HeyaBrandIdentity>;
   customKeshoConfigs?: WorldState["customKeshoConfigs"];
-  encouragementLog?: WorldState["encouragementLog"];
 
   // ── Pending / in-flight state ───────────────────────────────────────────
   pendingCrisis?: WorldState["pendingCrisis"];
@@ -250,7 +258,6 @@ export interface SerializedWorldState {
 
   // ── NPC & scheduling internals ──────────────────────────────────────────
   bashoNpcPosture?: WorldState["bashoNpcPosture"];
-  factionPostures?: WorldState["factionPostures"];
   isInitialSeed?: boolean;
 }
 
@@ -289,7 +296,8 @@ export type SaveVersion =
   | "1.7.0"
   | "1.8.0"
   | "1.9.0"
-  | "1.10.0";
+  | "1.10.0"
+  | "1.11.0";
 
 /** All recognized save versions (oldest first). Used by SaveSlotService and MigrationService. */
 export const KNOWN_SAVE_VERSIONS: readonly SaveVersion[] = [
@@ -304,10 +312,11 @@ export const KNOWN_SAVE_VERSIONS: readonly SaveVersion[] = [
   "1.8.0",
   "1.9.0",
   "1.10.0",
+  "1.11.0",
 ] as const;
 
 /** The version new saves are written with. */
-export const CURRENT_SAVE_VERSION: SaveVersion = "1.10.0";
+export const CURRENT_SAVE_VERSION: SaveVersion = "1.11.0";
 
 /** Defines the structure for save game. */
 export interface SaveGame {

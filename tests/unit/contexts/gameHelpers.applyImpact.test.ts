@@ -24,6 +24,7 @@ function makeWorld(): WorldState {
     week: 1,
     heyas: new Map(),
     rikishi: new Map(),
+    economy: {},
   } as unknown as WorldState;
 }
 

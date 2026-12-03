@@ -100,9 +100,9 @@ export function snapshotMediaHeatForBasho(state: MediaState, bashoName: string):
 export function processWeeklyMediaBoundary(world: WorldState): StateImpact {
   const builder = createImpactBuilder("processWeeklyMediaBoundary");
 
-  if (!world.mediaState) return builder.build();
+  if (!world.economy.mediaState) return builder.build();
 
-  const state = world.mediaState;
+  const state = world.economy.mediaState;
   const nextHeat: Record<string, number> = {};
   for (const id in state.mediaHeat) {
     if (!Object.prototype.hasOwnProperty.call(state.mediaHeat, id)) continue;
@@ -117,11 +117,11 @@ export function processWeeklyMediaBoundary(world: WorldState): StateImpact {
     if (nv > 0) nextPressure[id] = nv;
   }
 
-  builder.updateWorldField("mediaState", {
+  builder.updateEconomy({ mediaState: {
     ...state,
     mediaHeat: nextHeat,
     heyaPressure: nextPressure,
-  });
+  } });
 
   return builder.build();
 }

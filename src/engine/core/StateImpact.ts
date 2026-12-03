@@ -97,15 +97,11 @@ export type WritableWorldFields = Pick<
   | "history"
   | "awardLog"
   | "almanacSnapshots"
-  | "mediaState"
   | "ftue"
   | "rivalriesState"
   | "activeRikishiIds"
-  | "sponsorPool"
-  | "myosekiMarket"
   | "objectivesState"
   | "achievements"
-  | "governanceLog"
   | "pendingExhibitions"
   | "bloodlineRegistry"
   | "sparringPairs"
@@ -130,18 +126,14 @@ export type WritableWorldFields = Pick<
   | "chainCooldowns"
   | "pendingRikishiRequests"
   | "pendingDegeikoInvites"
-  | "factionPostures"
   | "yokozunaVacancyStreak"
   | "attendanceState"
   | "events"
   | "lineage"
-  | "encouragementLog"
   | "matchmakingOverride"
   | "tutorialState"
   | "gyojiPool"
   | "shimpanPool"
-  | "rikishiCouncil"
-  | "jsaBoard"
   | "boutTactics"
   | "bashoNpcPosture"
   | "currentBanzuke"
@@ -257,6 +249,11 @@ export interface StateImpact {
    * excluded from WritableWorldFields; never write it whole-object.
    */
   recruitmentUpdates?: Partial<import("@/engine/types/world").RecruitmentState>;
+  /**
+   * Granular updates to world.economy subfields — key-level merge composes
+   * multiple producers in one phase without clobbering siblings.
+   */
+  economyUpdates?: Partial<import("@/engine/types/world").EconomyState>;
 
   /** Canonical person identity upserts, merged by person id. */
   personIdentityUpserts?: Map<string, PersonIdentity>;
@@ -337,6 +334,7 @@ export function isStateImpact(value: unknown): value is StateImpact {
     impact.worldFields ||
     impact.runtimeUpdates ||
     impact.recruitmentUpdates ||
+    impact.economyUpdates ||
     impact.arrayAppends ||
     impact.events
   );
@@ -361,6 +359,7 @@ export function impactHasEffects(impact: StateImpact): boolean {
 
   if (nonEmptyKeys(impact.worldFields)) return true;
   if (nonEmptyKeys(impact.recruitmentUpdates)) return true;
+  if (nonEmptyKeys(impact.economyUpdates)) return true;
   if (nonEmptyKeys(impact.runtimeUpdates)) return true;
   if ((impact.events?.length ?? 0) > 0) return true;
   if ((impact.personIdentityUpserts?.size ?? 0) > 0) return true;

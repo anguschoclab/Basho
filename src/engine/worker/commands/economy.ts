@@ -42,7 +42,7 @@ function playerOwnsPerson(world: WorldState, personId: Id | undefined): boolean 
 /** Resolves the owning heya of a sponsor relationship, when one exists —
  *  league/basho-targeted relationships are shared-system (no owner). */
 function sponsorRelOwnerHeya(world: WorldState, sponsorId: Id, relationshipId: Id): Id | undefined {
-  const rel = world.sponsorPool?.sponsors
+  const rel = world.economy.sponsorPool?.sponsors
     .get(sponsorId)
     ?.relationships.find((r) => r.relId === relationshipId);
   if (!rel) return undefined;
@@ -83,8 +83,8 @@ function myosekiEconomyCommands(rt: WorkerRuntime): CommandHandlerMap {
       return { status: "rejected", reason: "no world loaded" };
     },
     LIST_MYOSEKI_FOR_SALE: (cmd) => {
-      if (rt.world?.myosekiMarket) {
-        const stock = rt.world.myosekiMarket.stocks[cmd.myosekiId];
+      if (rt.world?.economy.myosekiMarket) {
+        const stock = rt.world.economy.myosekiMarket.stocks[cmd.myosekiId];
         if (!stock || stock.holderId !== cmd.holderId || stock.status !== "held")
           return {
             status: "rejected",
@@ -95,7 +95,7 @@ function myosekiEconomyCommands(rt: WorkerRuntime): CommandHandlerMap {
         const askingPrice = cmd.askingPrice ?? stock.askingPrice ?? MYOSEKI_BASE_ASKING_PRICE;
         const impact = myosekiTrading.listMyosekiForSale(
           rt.world,
-          rt.world.myosekiMarket,
+          rt.world.economy.myosekiMarket,
           cmd.myosekiId,
           askingPrice
         );
@@ -107,8 +107,8 @@ function myosekiEconomyCommands(rt: WorkerRuntime): CommandHandlerMap {
       return { status: "rejected", reason: "myoseki market is not initialized" };
     },
     RETURN_MYOSEKI_LEASE: (cmd) => {
-      if (rt.world?.myosekiMarket) {
-        const stock = rt.world.myosekiMarket.stocks[cmd.myosekiId];
+      if (rt.world?.economy.myosekiMarket) {
+        const stock = rt.world.economy.myosekiMarket.stocks[cmd.myosekiId];
         if (!stock || stock.holderId !== cmd.holderId || stock.status !== "leased")
           return {
             status: "rejected",
@@ -118,7 +118,7 @@ function myosekiEconomyCommands(rt: WorkerRuntime): CommandHandlerMap {
           return { status: "rejected", reason: "holder does not belong to a player-owned heya" };
         const impact = myosekiTrading.returnLeasedMyoseki(
           rt.world,
-          rt.world.myosekiMarket,
+          rt.world.economy.myosekiMarket,
           cmd.myosekiId
         );
         rt.world = resolveImpacts(rt.world, [impact]);

@@ -115,6 +115,7 @@ describe("listVisibleCandidates", () => {
         { high_school: { candidatesVisible: ["c1", "c2"], candidatesHidden: [] } }
       ),
       },
+      economy: {},
     } as any);
 
     const result = listVisibleCandidates(world, "high_school");
@@ -135,6 +136,7 @@ describe("listVisibleCandidates", () => {
         { foreign: { candidatesVisible: ["c1", "c2"], candidatesHidden: [] } }
       ),
       },
+      economy: {},
       playerHeyaId: "h1",
       heyas: new Map([["h1", heya]]),
     } as any);
@@ -154,6 +156,7 @@ describe("listVisibleCandidates", () => {
         { foreign: { candidatesVisible: ["c1", "c2"], candidatesHidden: [] } }
       ),
       },
+      economy: {},
     } as any);
 
     const result = listVisibleCandidates(world, "foreign");
@@ -169,6 +172,7 @@ describe("listVisibleCandidates", () => {
         { high_school: { candidatesVisible: ["c1", "ghost"], candidatesHidden: [] } }
       ),
       },
+      economy: {},
     } as any);
 
     const result = listVisibleCandidates(world, "high_school");

@@ -30,14 +30,14 @@ import { WEIGHT_JOURNEY_STALL_THRESHOLD } from "@/engine/training/WeightJourney"
 import { getRikishi } from "@/engine/core/queries";
 
 function getSortedMyosekiStocks(world: StrategyContext["world"]) {
-  if (!world.myosekiMarket) return [];
-  return stableSort(Object.values(world.myosekiMarket.stocks), (x) => x.id);
+  if (!world.economy.myosekiMarket) return [];
+  return stableSort(Object.values(world.economy.myosekiMarket.stocks), (x) => x.id);
 }
 
 const BUY_MYOSEKI_RULE: StrategyRule = {
   id: "fin_buy_myoseki",
   condition: (ctx) => {
-    if (!ctx.world.myosekiMarket) return false;
+    if (!ctx.world.economy.myosekiMarket) return false;
     if (!TraitChecks.isAmbitious(AMBITIOUS_TRAIT_THRESHOLD)(ctx.oyakata)) return false;
 
     const monthlyBurn = new Set(ctx.heya.rikishiIds ?? []).size * MONTHLY_BURN_PER_RIKISHI;

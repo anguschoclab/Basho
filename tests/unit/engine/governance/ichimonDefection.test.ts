@@ -73,7 +73,7 @@ describe("ichimon migration on succession", () => {
     world.activeRikishiIds.add("r-heir");
     // The chair's elder stock carries a DIFFERENT clan lineage — the model
     // for realignment.
-    world.myosekiMarket = {
+    world.economy.myosekiMarket = {
       stocks: {
         "ms-1": {
           id: "ms-1",
@@ -122,7 +122,7 @@ describe("ichimon migration on succession", () => {
 
   it("never migrates when the share's clan matches the heya's", () => {
     const world = successionWorld("same-clan");
-    world.myosekiMarket!.stocks["ms-1"].ichimon = "Dewanoumi";
+    world.economy.myosekiMarket!.stocks["ms-1"].ichimon = "Dewanoumi";
     const next = resolveImpacts(world, [triggerSuccession(world, "h1", "r-heir")]);
     expect(next.heyas.get("h1")!.ichimon).toBe("Dewanoumi");
   });

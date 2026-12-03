@@ -311,7 +311,7 @@ describe("validateWorldIdIntegrity — pooled arrays", () => {
 
   it("flags a dangling encouragementLog participant", () => {
     const world = makeCleanWorld();
-    world.encouragementLog = [{ from: "ghost", to: "r1", basho: "hatsu" }];
+    world.economy.encouragementLog = [{ from: "ghost", to: "r1", basho: "hatsu" }];
     expect(
       hasViolation(validateWorldIdIntegrity(world), "dangling_ref", "encouragementLog", "ghost")
     ).toBe(true);
@@ -380,7 +380,7 @@ describe("validateWorldIdIntegrity — record-keyed maps", () => {
 
   it("flags a factions record whose id does not match its key", () => {
     const world = makeCleanWorld();
-    world.factions = { kokonoe: { id: "takanohana" } } as unknown as WorldState["factions"];
+    world.economy.factions = { kokonoe: { id: "takanohana" } } as unknown as import("@/engine/types/world").EconomyState["factions"];
     expect(
       hasViolation(validateWorldIdIntegrity(world), "key_mismatch", "factions", "kokonoe")
     ).toBe(true);
@@ -388,7 +388,7 @@ describe("validateWorldIdIntegrity — record-keyed maps", () => {
 
   it("flags a myosekiMarket stock whose id does not match its key", () => {
     const world = makeCleanWorld();
-    world.myosekiMarket = {
+    world.economy.myosekiMarket = {
       stocks: { ms1: { id: "other" } as MyosekiStock },
       history: [],
     };
@@ -524,7 +524,7 @@ describe("validateWorldIdIntegrity — nested structures", () => {
 
   it("flags sponsor/koenkai map key mismatches and dangling koenkai heyaId", () => {
     const world = makeCleanWorld();
-    world.sponsorPool = {
+    world.economy.sponsorPool = {
       sponsors: new Map([["sp1", { sponsorId: "sp1" } as Sponsor]]),
       koenkais: new Map<string, Koenkai>([
         ["k1", { koenkaiId: "wrong", heyaId: "h1" } as Koenkai],
@@ -556,7 +556,7 @@ describe("validateWorldIdIntegrity — nested structures", () => {
 
   it("flags a dangling heyaId on a koenkai-linked heya", () => {
     const world = makeCleanWorld();
-    world.sponsorPool = { sponsors: new Map(), koenkais: new Map() };
+    world.economy.sponsorPool = { sponsors: new Map(), koenkais: new Map() };
     world.heyas.get("h1")!.koenkaiId = "ghost-koenkai";
     expect(
       hasViolation(

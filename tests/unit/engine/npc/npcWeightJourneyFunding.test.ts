@@ -41,7 +41,7 @@ describe("NPC Weight Journey Funding Awareness", () => {
     heya.funds = 100; // Very low funds — below stall threshold
 
     // Set up myoseki market to tempt purchase
-    world.myosekiMarket = {
+    world.economy.myosekiMarket = {
       stocks: {
         stock_power: {
           id: "stock_power",
@@ -75,7 +75,7 @@ describe("NPC Weight Journey Funding Awareness", () => {
     heya.rikishiIds = ["r1"];
     heya.funds = 1_000_000_000;
 
-    world.myosekiMarket = {
+    world.economy.myosekiMarket = {
       stocks: {
         stock_power: {
           id: "stock_power",
@@ -110,7 +110,7 @@ describe("NPC Weight Journey Funding Awareness", () => {
     // Need funds above 2x stall threshold (10000) AND sufficient runway (12 * 150000 = 1.8M)
     heya.funds = 2_000_000;
 
-    world.myosekiMarket = {
+    world.economy.myosekiMarket = {
       stocks: {
         stock_power: {
           id: "stock_power",

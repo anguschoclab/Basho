@@ -80,7 +80,7 @@ export function factionPlanBonus(
   const heya = world.heyas.get(heyaId);
   const ichimon = heya?.ichimon;
   if (!ichimon) return 0;
-  const posture = world.factionPostures?.[ichimon]?.posture;
+  const posture = world.economy.factionPostures?.[ichimon]?.posture;
   if (!posture) return 0;
 
   const aligned =

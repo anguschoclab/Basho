@@ -100,7 +100,7 @@ describe("processAllRetirements — stale-base worldFields merges", () => {
         ["h2", sanctionedHeya("h2")],
       ]),
       records,
-      myosekiMarket: { stocks: {}, history: [] } as MyosekiMarket,
+      economy: { myosekiMarket: { stocks: {}, history: [] } as MyosekiMarket }
     });
 
     const { impact } = processAllRetirements(world);
@@ -141,7 +141,7 @@ describe("processAllRetirements — stale-base worldFields merges", () => {
         ["h1", sanctionedHeya("h1")],
         ["h2", sanctionedHeya("h2")],
       ]),
-      myosekiMarket: { stocks: {}, history: [] } as MyosekiMarket,
+      economy: { myosekiMarket: { stocks: {}, history: [] } as MyosekiMarket }
     });
 
     const { impact } = processAllRetirements(world);
@@ -179,7 +179,7 @@ describe("processAllRetirements — stale-base worldFields merges", () => {
         ["h1", sanctionedHeya("h1")],
         ["h2", sanctionedHeya("h2")],
       ]),
-      myosekiMarket: { stocks: {}, history: [] } as MyosekiMarket,
+      economy: { myosekiMarket: { stocks: {}, history: [] } as MyosekiMarket }
     });
 
     const { impact } = processAllRetirements(world);
@@ -193,9 +193,9 @@ describe("processAllRetirements — stale-base worldFields merges", () => {
     // Each conversion mints a distinct merit stock held by its own oyakata, and
     // prepends one sale transaction. The second updateWorldField("myosekiMarket")
     // snapshot is rebuilt from the stale market and erases the first transfer.
-    const stocks = next.myosekiMarket!.stocks;
+    const stocks = next.economy.myosekiMarket!.stocks;
     expect(Object.keys(stocks)).toHaveLength(2);
-    expect(next.myosekiMarket!.history).toHaveLength(2);
+    expect(next.economy.myosekiMarket!.history).toHaveLength(2);
     expect(
       Object.values(stocks)
         .map((s) => s.ownerId)
@@ -238,7 +238,7 @@ describe("DynastyService.triggerSuccession — conversion vs elder-stock reseat"
       rikishi: new Map([["s1", s1]]),
       heyas: new Map([["h1", h1]]),
       oyakata: new Map([["oya1", oya1]]),
-      myosekiMarket: { stocks: { sChair: chairStock("sChair", "oya1") }, history: [] },
+      economy: { myosekiMarket: { stocks: { sChair: chairStock("sChair", "oya1") }, history: [] } }
     });
 
     const impact = DynastyService.triggerSuccession(world, "h1", "s1");
@@ -250,16 +250,16 @@ describe("DynastyService.triggerSuccession — conversion vs elder-stock reseat"
     expect(convOya).toBeDefined();
 
     // The chair's stock reseats on the promoted oyakata (the winning write).
-    expect(next.myosekiMarket!.stocks["sChair"].holderId).toBe("oyakata_promoted_s1");
+    expect(next.economy.myosekiMarket!.stocks["sChair"].holderId).toBe("oyakata_promoted_s1");
 
     // The retiree's merit-issued elder stock must exist and be held by the
     // conversion oyakata — otherwise he remains a ghost oyakata with no stock,
     // and the sale transaction is gone from market history.
     expect(
-      Object.values(next.myosekiMarket!.stocks).some(
+      Object.values(next.economy.myosekiMarket!.stocks).some(
         (s) => s.ownerId === convOya!.id || s.holderId === convOya!.id
       )
     ).toBe(true);
-    expect(next.myosekiMarket!.history).toHaveLength(1);
+    expect(next.economy.myosekiMarket!.history).toHaveLength(1);
   });
 });

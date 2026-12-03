@@ -37,7 +37,7 @@ export function calculateRunwayMonths(heya: Heya): number {
  * Counts a heya's active sponsors.
  */
 export function countSponsors(world: WorldState, heyaId: string): number {
-  const pool = world.sponsorPool;
+  const pool = world.economy.sponsorPool;
   if (!pool || !pool.sponsors) return 0;
 
   let count = 0;
@@ -62,7 +62,7 @@ export function filterEligibleSponsors(
   heyaId: string,
   options: SponsorFilterOptions = {}
 ) {
-  const pool = world.sponsorPool;
+  const pool = world.economy.sponsorPool;
   if (!pool || !pool.sponsors) return [];
 
   const { excludeTiers = [], includeTiers = [] } = options;
@@ -124,7 +124,7 @@ export function addSponsorRelationship(
   relationship: SponsorRelationship
 ): StateImpact {
   const builder = createImpactBuilder("addSponsorRelationship");
-  const pool = world.sponsorPool;
+  const pool = world.economy.sponsorPool;
   if (!pool || !pool.sponsors) return builder.build();
   const sponsor = pool.sponsors.get(sponsorId);
   if (!sponsor) return builder.build();
@@ -154,11 +154,11 @@ export function addSponsorRelationship(
     }
   }
 
-  builder.updateWorldField("sponsorPool", {
+  builder.updateEconomy({ sponsorPool: {
     ...pool,
     sponsors: updatedSponsors,
     koenkais: updatedKoenkais,
-  });
+  } });
 
   return builder.build();
 }
@@ -210,7 +210,7 @@ export function evaluateSponsorRecruitmentCommon(
   config: SponsorRecruitmentConfig
 ): StateImpact {
   const builder = createImpactBuilder("evaluateSponsorRecruitmentCommon");
-  const pool = world.sponsorPool;
+  const pool = world.economy.sponsorPool;
   if (!pool || !pool.sponsors) return builder.build();
 
   const currentSponsorCount = countSponsors(world, heya.id);

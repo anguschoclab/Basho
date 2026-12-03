@@ -201,8 +201,8 @@ export function extractTrainingModifiers(heya?: Heya, world?: WorldState): Train
 
   let degeikoMult = 1.0;
   if (heya && heya.ichimon) {
-    if (world?.factions) {
-      const faction = world.factions[heya.ichimon];
+    if (world?.economy.factions) {
+      const faction = world.economy.factions[heya.ichimon];
       if (faction && faction.influence >= 80) degeikoMult *= 1.1;
     }
 

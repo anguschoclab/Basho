@@ -58,15 +58,15 @@ describe("WorldFactory — myoseki market", () => {
   it("populates world.myosekiMarket with stocks and history", async () => {
     const { generateInitialWorld } = await import("@/engine/generation/WorldFactory");
     const world = generateInitialWorld("test-myoseki-market");
-    expect(world.myosekiMarket).toBeDefined();
-    expect(Object.keys(world.myosekiMarket!.stocks).length).toBeGreaterThan(0);
-    expect(Array.isArray(world.myosekiMarket!.history)).toBe(true);
+    expect(world.economy.myosekiMarket).toBeDefined();
+    expect(Object.keys(world.economy.myosekiMarket!.stocks).length).toBeGreaterThan(0);
+    expect(Array.isArray(world.economy.myosekiMarket!.history)).toBe(true);
   });
 
   it("assigns stock to active oyakata", async () => {
     const { generateInitialWorld } = await import("@/engine/generation/WorldFactory");
     const world = generateInitialWorld("test-myoseki-oyakata");
-    const stocks = Object.values(world.myosekiMarket!.stocks);
+    const stocks = Object.values(world.economy.myosekiMarket!.stocks);
     const owned = stocks.filter((s) => s.ownerId !== "JSA");
     expect(owned.length).toBeGreaterThan(0);
   });

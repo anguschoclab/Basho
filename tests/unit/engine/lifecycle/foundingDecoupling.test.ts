@@ -72,7 +72,7 @@ function worldFor(retiree: ReturnType<typeof mockRikishi>) {
     year: 2025,
     rikishi: new Map([[retiree.id, retiree]]),
     heyas: new Map([["h1", heya]]),
-    myosekiMarket: saturatedMarket(),
+    economy: { myosekiMarket: saturatedMarket() }
   });
 }
 
@@ -142,7 +142,7 @@ describe("founding decoupling — saturated kabu no longer blocks the branch eva
       year: 2025,
       rikishi: new Map([[retiree.id, retiree]]),
       heyas,
-      myosekiMarket: saturatedMarket(),
+      economy: { myosekiMarket: saturatedMarket() }
     });
     const builder = createImpactBuilder("test");
     const before = world.oyakata?.size ?? 0;
@@ -162,7 +162,7 @@ describe("founding decoupling — saturated kabu no longer blocks the branch eva
     processRetireeOyakataConversion(world, retiree, builder);
     const next = resolveImpacts(world, [builder.build()]);
 
-    expect(Object.keys(next.myosekiMarket?.stocks ?? {}).length).toBeLessThanOrEqual(
+    expect(Object.keys(next.economy.myosekiMarket?.stocks ?? {}).length).toBeLessThanOrEqual(
       MYOSEKI_TOTAL_COUNT
     );
   });
@@ -170,7 +170,7 @@ describe("founding decoupling — saturated kabu no longer blocks the branch eva
   it("with a free share, an eligible veteran still takes toshiyori (stock path wins over provisional)", () => {
     const retiree = eligibleVeteran("vet-stock");
     const world = worldFor(retiree);
-    world.myosekiMarket = {
+    world.economy.myosekiMarket = {
       stocks: {
         "MY-free": {
           id: "MY-free",

@@ -39,7 +39,8 @@ vi.mock("@tanstack/react-router", () => ({
 
 function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
   return {
-    recruitment: {},
+    recruitment:{},
+    economy: {},
     runtime: {},
     year: 2026,
     week: 5,
@@ -170,6 +171,7 @@ describe("MatchDayViewer", () => {
           },
         } as unknown as import("@/engine/types/world").RecruitmentState["playerKnowledge"],
       },
+      economy: {},
     });
     // West rikishi is the non-player-owned opponent.
     (match.westRikishi as { isPlayerOwned?: boolean }).isPlayerOwned = false;
@@ -187,6 +189,7 @@ describe("MatchDayViewer", () => {
           },
         } as unknown as import("@/engine/types/world").RecruitmentState["playerKnowledge"],
       },
+      economy: {},
     });
     render(<MatchDayViewer matches={[match]} world={world} onTacticChange={vi.fn()} />);
     expect(screen.queryByText(/Scouting:/)).toBeNull();

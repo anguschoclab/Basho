@@ -29,6 +29,7 @@ function makeWorld(heya: Heya = makeHeya()): WorldState {
     governanceLog: [],
     factions: {},
     events: { log: [] },
+    economy: {},
   } as unknown as WorldState;
 }
 
@@ -154,7 +155,7 @@ describe("projectGovernanceDerived", () => {
   it("returns unresolvedRulings for player heya", () => {
     const heya = makeHeya();
     const world = makeWorld(heya);
-    (world as any).governanceLog = [
+    (world as any).economy.governanceLog = [
       { id: "r1", heyaId: "h1", type: "scandal", playerChoice: undefined },
       { id: "r2", heyaId: "h1", type: "safety", playerChoice: "resolved" },
       { id: "r3", heyaId: "h2", type: "scandal", playerChoice: undefined },
@@ -167,7 +168,7 @@ describe("projectGovernanceDerived", () => {
   it("returns pendingRulings for player heya without playerSeverity", () => {
     const heya = makeHeya();
     const world = makeWorld(heya);
-    (world as any).governanceLog = [
+    (world as any).economy.governanceLog = [
       { id: "r1", heyaId: "h1", type: "scandal", playerSeverity: undefined },
       { id: "r2", heyaId: "h1", type: "safety", playerSeverity: "harsh" },
     ];
@@ -184,6 +185,7 @@ describe("projectGomenfuda", () => {
       playerHeyaId: "h1",
       year,
       events: { version: "1.0.0", log: events, dedupe: {} },
+      economy: {},
     } as any;
   }
 

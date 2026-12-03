@@ -135,7 +135,7 @@ describe("command result contract — governance domain", () => {
 
   it("ISSUE_RULING for a ruling outside the player heya returns rejected", () => {
     const world = baseWorld({
-      governanceLog: [{ id: "ruling-1", heyaId: RIVAL } as never],
+      economy: { governanceLog: [{ id: "ruling-1", heyaId: RIVAL } as never] }
     });
     const rt = makeRt(world);
     const result = governanceCommands(rt).ISSUE_RULING!({
@@ -205,9 +205,9 @@ describe("command result contract — economy domain", () => {
 
   it("LIST_MYOSEKI_FOR_SALE returns rejected when the holder does not match", () => {
     const world = baseWorld({
-      myosekiMarket: {
+      economy: { myosekiMarket: {
         stocks: { "m-1": { holderId: "someone-else", status: "held" } },
-      } as never,
+      } as never }
     });
     const rt = makeRt(world);
     const result = economyCommands(rt).LIST_MYOSEKI_FOR_SALE!({

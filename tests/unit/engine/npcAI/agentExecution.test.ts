@@ -33,7 +33,7 @@ function makeDecisions(overrides: Partial<AgentDecisions> = {}): AgentDecisions 
 interface WorldOpts {
   heyaOverrides?: Parameters<typeof MockFactory.createHeya>[1];
   oyakataOverrides?: Parameters<typeof MockFactory.createOyakata>[1];
-  myosekiMarket?: WorldState["myosekiMarket"];
+  myosekiMarket?: import("@/engine/types/world").EconomyState["myosekiMarket"];
   rivalriesState?: WorldState["rivalriesState"];
 }
 
@@ -50,13 +50,13 @@ function makeWorld(opts: WorldOpts = {}): { world: WorldState; oyakataId: string
   const world = MockFactory.createWorld({
     heyas: new Map([["heya-a", heya]]),
     oyakata: new Map([["oya-a", oyakata]]),
-    myosekiMarket: opts.myosekiMarket,
+    economy: { myosekiMarket: opts.myosekiMarket },
     rivalriesState: opts.rivalriesState,
   });
   return { world, oyakataId: "oya-a" };
 }
 
-function makeMarket(askingPrice: number): WorldState["myosekiMarket"] {
+function makeMarket(askingPrice: number): import("@/engine/types/world").EconomyState["myosekiMarket"] {
   return {
     stocks: {
       "stock-1": {
@@ -89,7 +89,7 @@ describe("executeAgentDecisions — finance", () => {
     );
     const resolved = applyImpact(world, impact);
     expect(resolved.heyas.get("heya-a")!.funds).toBeLessThan(before);
-    expect(resolved.myosekiMarket?.stocks["stock-1"].status).toBe("held");
+    expect(resolved.economy.myosekiMarket?.stocks["stock-1"].status).toBe("held");
   });
 
   it("shouldBuyMyoseki with no affordable stock → no funds change", () => {
@@ -149,8 +149,8 @@ describe("executeAgentDecisions — finance", () => {
       world.oyakata.get("oya-a")!
     );
     const resolved = applyImpact(world, impact);
-    expect(resolved.myosekiMarket?.stocks["stock-elite"].status).toBe("held");
-    expect(resolved.myosekiMarket?.stocks["stock-cheap"].status).toBe("available");
+    expect(resolved.economy.myosekiMarket?.stocks["stock-elite"].status).toBe("held");
+    expect(resolved.economy.myosekiMarket?.stocks["stock-cheap"].status).toBe("available");
     expect(resolved.heyas.get("heya-a")!.funds).toBe(999_999_999 - 50_000_000);
   });
 
@@ -189,7 +189,7 @@ describe("executeAgentDecisions — finance", () => {
       world.oyakata.get("oya-a")!
     );
     const resolved = applyImpact(world, impact);
-    expect(resolved.myosekiMarket?.stocks["stock-cheap"].status).toBe("held");
+    expect(resolved.economy.myosekiMarket?.stocks["stock-cheap"].status).toBe("held");
   });
 
   it("shouldInvestInFacilities → a facility level increases at a funds cost", () => {
@@ -243,7 +243,7 @@ describe("executeAgentDecisions — finance", () => {
       expect(heya.funds).toBe(50_000_000);
       const f = heya.facilities;
       expect(f.training + f.recovery + f.nutrition).toBe(3);
-      expect(resolved.myosekiMarket?.stocks["stock-1"].status).toBe("available");
+      expect(resolved.economy.myosekiMarket?.stocks["stock-1"].status).toBe("available");
     }
   });
 
@@ -592,6 +592,6 @@ describe("executeAgentDecisions — cooldowns", () => {
     const resolved = applyImpact(world, impact);
     // Cooldown active — funds untouched, stock still available.
     expect(resolved.heyas.get("heya-a")!.funds).toBe(999_999_999);
-    expect(resolved.myosekiMarket?.stocks["stock-1"].status).toBe("available");
+    expect(resolved.economy.myosekiMarket?.stocks["stock-1"].status).toBe("available");
   });
 });

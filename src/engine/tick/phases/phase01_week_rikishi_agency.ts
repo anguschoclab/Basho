@@ -70,13 +70,13 @@ export function phase01_week_rikishi_agency(world: WorldState): StateImpact {
           // values instead (precedent: governanceReview's queued-funds read).
           const staged = builder.build();
           const queuedHeya = staged.entities?.heyaUpdates?.get(r.heyaId);
-          const stagedMedia = staged.worldFields?.mediaState ?? world.mediaState;
+          const stagedMedia = staged.economyUpdates?.mediaState ?? world.economy.mediaState;
           let callWorld = world;
-          if (queuedHeya || stagedMedia !== world.mediaState) {
+          if (queuedHeya || stagedMedia !== world.economy.mediaState) {
             const baseHeya = getHeya(world, r.heyaId);
             const heyas = new Map(world.heyas);
             if (baseHeya && queuedHeya) heyas.set(r.heyaId, { ...baseHeya, ...queuedHeya });
-            callWorld = { ...world, heyas, mediaState: stagedMedia };
+            callWorld = { ...world, heyas, economy: { ...world.economy, mediaState: stagedMedia } };
           }
           builder.merge(
             reportScandal(

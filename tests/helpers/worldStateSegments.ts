@@ -22,9 +22,10 @@ export const WORLDSTATE_SEGMENTS = {
     "matchmakingOverride", "globalCup", "attendanceState", "pendingExhibitions",
   ],
   economy: [
-    "governanceLog", "factions", "factionPostures", "jsaBoard",
-    "myosekiMarket", "sponsorPool", "mediaState", "rikishiCouncil",
-    "encouragementLog",
+    // MIGRATED: the nine economy/institutional subfields now live inside
+    // world.economy physically — the map classifies top-level fields,
+    // so the segment entry is the substructure itself.
+    "economy",
   ],
   recruitment: [
     // MIGRATED: the eight recruitment subfields now live inside

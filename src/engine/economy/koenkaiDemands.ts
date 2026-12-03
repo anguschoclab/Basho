@@ -183,7 +183,7 @@ export function applyDemandOutcome(
     return; // Can't afford — treat as unresolved (UI gates the button too)
   }
 
-  const koenkai = world.sponsorPool?.koenkais?.get(heya.koenkaiId);
+  const koenkai = world.economy.sponsorPool?.koenkais?.get(heya.koenkaiId);
   const satisfactionDelta = comply ? def.complySatisfaction : def.declineSatisfaction;
 
   if (comply && def.feeYen > 0) {
@@ -192,7 +192,7 @@ export function applyDemandOutcome(
 
   if (koenkai) {
     // Satisfaction lives on the Sponsor entities referenced by member rels.
-    const sponsors = world.sponsorPool?.sponsors;
+    const sponsors = world.economy.sponsorPool?.sponsors;
     for (const member of koenkai.members ?? []) {
       const sponsor = sponsors?.get(member.sponsorId);
       if (!sponsor) continue;

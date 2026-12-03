@@ -101,7 +101,7 @@ function planCtx(world: WorldState, heyaId: string): AIContext {
 describe("faction plan alignment", () => {
   it("coordinated_pressure members lean into faction/rivalry plans", () => {
     const world = factionWorld();
-    world.factionPostures = {
+    world.economy.factionPostures = {
       Dewanoumi: {
         posture: "coordinated_pressure",
         targetHeyaId: "h-rival",
@@ -114,7 +114,7 @@ describe("faction plan alignment", () => {
 
   it("the bonus is bounded — it cannot override plan constraints or rescue junk", () => {
     const world = factionWorld();
-    world.factionPostures = {
+    world.economy.factionPostures = {
       Dewanoumi: {
         posture: "coordinated_pressure",
         targetHeyaId: "h-rival",

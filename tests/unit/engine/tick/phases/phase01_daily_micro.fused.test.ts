@@ -82,8 +82,8 @@ describe("Fused daily micro-phases (B1.3)", () => {
     const fusedFinal = resolveImpacts(world2, [fusedImpact]);
 
     // Compare sponsor satisfaction
-    const seqSponsors = seqFinal.sponsorPool?.sponsors;
-    const fusedSponsors = fusedFinal.sponsorPool?.sponsors;
+    const seqSponsors = seqFinal.economy.sponsorPool?.sponsors;
+    const fusedSponsors = fusedFinal.economy.sponsorPool?.sponsors;
     if (seqSponsors && fusedSponsors) {
       for (const [id, seqSponsor] of seqSponsors) {
         const fusedSponsor = fusedSponsors.get(id);

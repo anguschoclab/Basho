@@ -85,6 +85,7 @@ function buildWorldWithPool(opts: {
     activeRikishiIds: activeIds,
     oyakata,
     recruitment: { talentPool: pool },
+    economy: {},
     runtime: { interimDaysRemaining: 0, populationTarget: opts.populationTarget },
   });
 }

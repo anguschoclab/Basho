@@ -27,6 +27,7 @@ function makeMinimalWorld(overrides: Partial<WorldState> = {}): WorldState {
     records: {} as any,
     settings: { archiveMode: "standard" },
     ...overrides,
+    economy: {},
   } as unknown as WorldState;
 }
 

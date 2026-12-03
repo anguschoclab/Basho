@@ -74,6 +74,7 @@ describe("scouting noise calibration", () => {
         pools: {} as never,
       },
       },
+      economy: {},
     });
 
     let poorWins = 0;
@@ -125,6 +126,7 @@ describe("scouting noise calibration", () => {
         pools: {} as never,
       },
       },
+      economy: {},
     });
 
     const countUpsets = () => {
@@ -192,6 +194,7 @@ describe("competitive-balance handicap does not create absolute talent lockout",
         pools: {} as never,
       },
       },
+      economy: {},
     });
 
     // Sanity: "strong" (10 sekitori) is handicapped to the floor; "weak" (0 sekitori) is

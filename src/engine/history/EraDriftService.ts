@@ -133,7 +133,7 @@ export function processYearlyEraDrift(world: WorldState): StateImpact {
   // gazette digest (mediaState.headlines → buildMediaDigest). Deterministic:
   // id and title derive from year + tone, no RNG needed.
   const previousTone = world.meta?.tone ?? "classic";
-  if (newTone !== previousTone && world.mediaState?.headlines) {
+  if (newTone !== previousTone && world.economy.mediaState?.headlines) {
     const eraTitles: Record<EraTone, string> = {
       classic: "The 'Golden Belt' era takes hold",
       explosive: "The 'Tsuppari Rush' era begins",
@@ -156,10 +156,10 @@ export function processYearlyEraDrift(world: WorldState): StateImpact {
       impact: 40,
       tags: ["meta", "era", "feature"],
     };
-    builder.updateWorldField("mediaState", {
-      ...world.mediaState,
-      headlines: [...world.mediaState.headlines, headline].slice(-250),
-    });
+    builder.updateEconomy({ mediaState: {
+      ...world.economy.mediaState,
+      headlines: [...world.economy.mediaState.headlines, headline].slice(-250),
+    } });
   }
 
   return builder.build();

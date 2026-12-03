@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-03",
-  "commit": "794e57970",
+  "commit": "186bf1c6b",
   "files": [
     {
       "path": "src/app/App.tsx",
@@ -4678,7 +4678,7 @@
       "path": "src/engine/core/ImpactBuilder.ts",
       "category": "ENGINE",
       "domain": "core",
-      "lines": 709,
+      "lines": 740,
       "importCount": 16,
       "exportCount": 10
     },
@@ -4686,7 +4686,7 @@
       "path": "src/engine/core/ImpactResolver.ts",
       "category": "ENGINE",
       "domain": "core",
-      "lines": 835,
+      "lines": 889,
       "importCount": 9,
       "exportCount": 3
     },
@@ -4718,9 +4718,9 @@
       "path": "src/engine/core/StateImpact.ts",
       "category": "ENGINE",
       "domain": "core",
-      "lines": 367,
+      "lines": 408,
       "importCount": 16,
-      "exportCount": 6
+      "exportCount": 7
     },
     {
       "path": "src/engine/core/idIntegrity.ts",
@@ -4734,7 +4734,7 @@
       "path": "src/engine/core/impactMerge.ts",
       "category": "ENGINE",
       "domain": "core",
-      "lines": 305,
+      "lines": 308,
       "importCount": 5,
       "exportCount": 5
     },
@@ -4766,7 +4766,7 @@
       "path": "src/engine/core/world.ts",
       "category": "ENGINE",
       "domain": "core",
-      "lines": 348,
+      "lines": 351,
       "importCount": 16,
       "exportCount": 9
     },
@@ -5254,7 +5254,7 @@
       "path": "src/engine/generation/WorldFactory.ts",
       "category": "ENGINE",
       "domain": "generation",
-      "lines": 305,
+      "lines": 308,
       "importCount": 29,
       "exportCount": 4
     },
@@ -5270,7 +5270,7 @@
       "path": "src/engine/generation/avatarGenerator.ts",
       "category": "ENGINE",
       "domain": "generation",
-      "lines": 553,
+      "lines": 555,
       "importCount": 10,
       "exportCount": 14
     },
@@ -5678,7 +5678,7 @@
       "path": "src/engine/lifecycle/BashoHistory.ts",
       "category": "ENGINE",
       "domain": "lifecycle",
-      "lines": 393,
+      "lines": 390,
       "importCount": 20,
       "exportCount": 2
     },
@@ -6318,8 +6318,8 @@
       "path": "src/engine/npc/execution.ts",
       "category": "ENGINE",
       "domain": "npc",
-      "lines": 641,
-      "importCount": 25,
+      "lines": 640,
+      "importCount": 26,
       "exportCount": 2
     },
     {
@@ -6422,7 +6422,7 @@
       "path": "src/engine/npc/strategy/NPCStrategyFramework.ts",
       "category": "ENGINE",
       "domain": "npc",
-      "lines": 248,
+      "lines": 240,
       "importCount": 6,
       "exportCount": 14
     },
@@ -6558,7 +6558,7 @@
       "path": "src/engine/persistence/SerializationService.ts",
       "category": "ENGINE",
       "domain": "persistence",
-      "lines": 506,
+      "lines": 512,
       "importCount": 19,
       "exportCount": 1
     },
@@ -6846,7 +6846,7 @@
       "path": "src/engine/tick/phases/boundHistoryArrays.ts",
       "category": "ENGINE",
       "domain": "tick",
-      "lines": 79,
+      "lines": 85,
       "importCount": 1,
       "exportCount": 3
     },
@@ -6982,7 +6982,7 @@
       "path": "src/engine/tick/phases/phase01_basho_bouts.ts",
       "category": "ENGINE",
       "domain": "tick",
-      "lines": 241,
+      "lines": 248,
       "importCount": 10,
       "exportCount": 1
     },
@@ -7094,7 +7094,7 @@
       "path": "src/engine/tick/phases/phase01_week_npc_ai.ts",
       "category": "ENGINE",
       "domain": "tick",
-      "lines": 679,
+      "lines": 699,
       "importCount": 33,
       "exportCount": 1
     },
@@ -7126,8 +7126,8 @@
       "path": "src/engine/tick/phases/phase01_week_scouting.ts",
       "category": "ENGINE",
       "domain": "tick",
-      "lines": 28,
-      "importCount": 5,
+      "lines": 24,
+      "importCount": 6,
       "exportCount": 1
     },
     {
@@ -7598,9 +7598,9 @@
       "path": "src/engine/types/save.ts",
       "category": "ENGINE",
       "domain": "types",
-      "lines": 324,
-      "importCount": 24,
-      "exportCount": 12
+      "lines": 336,
+      "importCount": 22,
+      "exportCount": 13
     },
     {
       "path": "src/engine/types/sponsors.ts",
@@ -7654,9 +7654,9 @@
       "path": "src/engine/types/world.ts",
       "category": "ENGINE",
       "domain": "types",
-      "lines": 563,
+      "lines": 568,
       "importCount": 35,
-      "exportCount": 16
+      "exportCount": 17
     },
     {
       "path": "src/engine/uranai/actions.ts",
@@ -7918,7 +7918,7 @@
       "path": "src/engine/worker/commands/governance.ts",
       "category": "ENGINE",
       "domain": "worker",
-      "lines": 224,
+      "lines": 227,
       "importCount": 14,
       "exportCount": 1
     },
@@ -7934,7 +7934,7 @@
       "path": "src/engine/worker/commands/lifecycle.ts",
       "category": "ENGINE",
       "domain": "worker",
-      "lines": 220,
+      "lines": 226,
       "importCount": 11,
       "exportCount": 1
     },

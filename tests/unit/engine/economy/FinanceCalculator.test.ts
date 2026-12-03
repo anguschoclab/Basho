@@ -184,7 +184,7 @@ describe("FinanceCalculator — income components", () => {
     });
     const world = makeMockWorld({
       heyas: new Map([["h1", heya]]),
-      sponsorPool,
+      economy: { sponsorPool },
     } as any);
     const result = calculateHeyaWeeklyFinances(heya, world);
 
@@ -401,7 +401,7 @@ describe("FinanceCalculator — itemized breakdown (income/outgoings)", () => {
         ["r1", mockRikishi("r1", { heyaId: "heya-bd", rank: "maegashira" })],
         ["r2", mockRikishi("r2", { heyaId: "heya-bd", rank: "komusubi" })],
       ]),
-      sponsorPool: {
+      economy: { sponsorPool: {
         sponsors: new Map([
           ["s1", { id: "s1", tier: "gold" } as unknown as Sponsor],
           ["s2", { id: "s2", tier: "bronze" } as unknown as Sponsor],
@@ -415,7 +415,7 @@ describe("FinanceCalculator — itemized breakdown (income/outgoings)", () => {
             } as unknown as Koenkai,
           ],
         ]),
-      } as unknown as SponsorPool,
+      } as unknown as SponsorPool }
     });
 
     const result = calculateHeyaWeeklyFinances(heya, world);

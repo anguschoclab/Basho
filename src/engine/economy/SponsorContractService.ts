@@ -44,7 +44,7 @@ export function renewSponsorContract(
   hints?: { sponsor?: Sponsor; relIndex?: number }
 ): StateImpact {
   const builder = createImpactBuilder("renewSponsorContract");
-  const pool = world.sponsorPool;
+  const pool = world.economy.sponsorPool;
   if (!pool) return builder.build();
 
   // The resolved pool wins over hints.sponsor: collectSponsorRenewals

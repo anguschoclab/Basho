@@ -16,7 +16,7 @@ export function phase01_monthly_market(world: WorldState): StateImpact {
   const boundaries = world.transientContext?.boundaries;
   if (!boundaries?.monthBoundary) return builder.build();
 
-  const market = world.myosekiMarket;
+  const market = world.economy.myosekiMarket;
   if (!market?.stocks) return builder.build();
 
   const rng = RNGRegistry.getSystemRNG(
@@ -41,7 +41,7 @@ export function phase01_monthly_market(world: WorldState): StateImpact {
     }
   }
 
-  builder.updateWorldField("myosekiMarket", { ...market, stocks: updatedStocks });
+  builder.updateEconomy({ myosekiMarket: { ...market, stocks: updatedStocks } });
 
   return builder.build();
 }

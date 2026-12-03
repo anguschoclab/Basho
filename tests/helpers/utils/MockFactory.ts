@@ -58,7 +58,8 @@ export const MockFactory = {
       globalKimariteStats: {},
       settings: { archiveMode: "standard" },
       events: { version: "1.0.0", log: [], dedupe: {} },
-      mediaState: {
+      ...overrides,
+      economy: { mediaState: {
         version: "1.0.0",
         heyaPressure: {},
         mediaHeat: {},
@@ -71,8 +72,7 @@ export const MockFactory = {
         injuryWithdrawalFired: {},
         mediaHeatHistory: {},
         absenceAnnouncements: [],
-      },
-      ...overrides,
+      }, ...(overrides.economy ?? {}) },
     } satisfies WorldState;
   },
 

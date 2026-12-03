@@ -337,7 +337,7 @@ function intelRecommendations(world: WorldState, heyaId: Id): AIRecommendation[]
 
   // Faction pressure — an elected coordinated-pressure posture naming the
   // player is delivered as a governance ruling, so it is public.
-  for (const [ichimon, fp] of Object.entries(world.factionPostures ?? {})) {
+  for (const [ichimon, fp] of Object.entries(world.economy.factionPostures ?? {})) {
     if (fp?.posture === "coordinated_pressure" && fp.targetHeyaId === heyaId) {
       recs.push(
         rec(

@@ -11,7 +11,7 @@ describe("issueGovernanceRuling", () => {
       heyas: new Map([
         ["heya1", { id: "heya1", name: "Heya 1", scandalScore: 20, politicalCapital: 50 } as any],
       ]),
-      governanceLog: [
+      economy: { governanceLog: [
         {
           id: "ruling1",
           heyaId: "heya1",
@@ -20,15 +20,14 @@ describe("issueGovernanceRuling", () => {
           severity: "medium",
           effects: { scandalScoreDelta: 10 },
         },
-      ],
-    } as any;
+      ] },    } as any;
   });
 
   it("updates the ruling with the player severity and response", () => {
     const impact = issueGovernanceRuling(mockWorld, "ruling1", "harsh");
     const updatedWorld = resolveImpacts(mockWorld, [impact]);
 
-    const ruling = updatedWorld.governanceLog![0];
+    const ruling = updatedWorld.economy.governanceLog![0];
     expect(ruling.playerSeverity).toBe("harsh");
     expect(ruling.playerResponse).toBe("Player issued harsh ruling");
   });
@@ -47,7 +46,7 @@ describe("issueGovernanceRuling", () => {
     // capital 50 - 10 = 40
     expect(heya!.politicalCapital).toBe(40);
 
-    const ruling = updatedWorld.governanceLog![0];
+    const ruling = updatedWorld.economy.governanceLog![0];
     expect(ruling.effects.scandalScoreDelta).toBe(5);
   });
 
@@ -63,7 +62,7 @@ describe("issueGovernanceRuling", () => {
 
     expect(heya!.politicalCapital).toBe(50);
 
-    const ruling = updatedWorld.governanceLog![0];
+    const ruling = updatedWorld.economy.governanceLog![0];
     expect(ruling.effects.scandalScoreDelta).toBe(10);
   });
 
@@ -80,7 +79,7 @@ describe("issueGovernanceRuling", () => {
     // capital 50 + 5 = 55
     expect(heya!.politicalCapital).toBe(55);
 
-    const ruling = updatedWorld.governanceLog![0];
+    const ruling = updatedWorld.economy.governanceLog![0];
     expect(ruling.effects.scandalScoreDelta).toBe(15);
   });
 

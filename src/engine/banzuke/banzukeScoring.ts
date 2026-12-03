@@ -86,7 +86,7 @@ export function scoreBanzukeCandidates(
 
   // P2 — the seated JSA chairman informally weights deliberation: his oyakata
   // persona adds a bounded ±1 inclination inside the discretion cap.
-  const chairmanDirector = world.jsaBoard?.directors?.find((d) => d.isChairman);
+  const chairmanDirector = world.economy.jsaBoard?.directors?.find((d) => d.isChairman);
   const chairmanArchetype = chairmanDirector?.oyakataId
     ? world.oyakata.get(chairmanDirector.oyakataId)?.archetype
     : undefined;

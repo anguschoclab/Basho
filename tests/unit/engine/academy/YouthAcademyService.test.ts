@@ -29,12 +29,14 @@ function makeWorld(cash = 10_000_000): WorldState {
           name: "Test Heya",
           funds: cash,
           rikishiIds: [],
+          economy: {},
         } as any,
       ],
     ]),
     rikishi: new Map(),
     playerHeyaId: "h1",
     events: { log: [] },
+    economy: {},
   } as any;
 }
 
@@ -289,6 +291,7 @@ describe("YouthAcademyService", () => {
           ...w2.heyas.get("h1")!,
           youthAcademy: { ...academy, staff: [] },
         }),
+        economy: {},
       } as WorldState;
       const w3 = apply(cleared, [hireAcademyStaff(cleared, "h1", "head_coach")]);
       const secondId = getYouthAcademy(w3.heyas.get("h1")!)!.staff[0].id;

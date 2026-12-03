@@ -112,6 +112,12 @@ export function generateInitialWorld(seed: string): WorldState {
     currentBashoName: "hatsu",
     runtime: {},
     recruitment: {},
+    economy: {
+      factions: createInitialFactions(worldRng),
+      sponsorPool: generateInitialSponsorPool(seed),
+      // Elder share market: JSA-held pool + per-oyakata assignments + sekitori reserves
+      myosekiMarket: generateMyosekiMarket(seed, oyakataMap, heyaMap, rikishiMap),
+    },
     heyas: heyaMap,
     rikishi: rikishiMap,
     historicalRikishi: new Map(),
@@ -130,7 +136,6 @@ export function generateInitialWorld(seed: string): WorldState {
     ftue: { isActive: true, bashoCompleted: 0, suppressedEvents: [] },
     playerHeyaId: Array.from(heyaMap.keys())[0],
     almanacSnapshots: [],
-    factions: createInitialFactions(worldRng),
     calendar: {
       year: DEFAULT_START_YEAR,
       month: DEFAULT_START_MONTH,
@@ -140,13 +145,11 @@ export function generateInitialWorld(seed: string): WorldState {
     records: createDefaultRecords(),
     settings: { archiveMode: "standard" },
     isInitialSeed: true,
-    sponsorPool: generateInitialSponsorPool(seed),
     trainingState: new Map(),
     // Officials: gyoji and shimpan pools for bout officiation
     gyojiPool: generateInitialGyojiPool(seed),
     shimpanPool: generateInitialShimpanPool(seed),
     // Elder share market: JSA-held pool + per-oyakata assignments + sekitori reserves
-    myosekiMarket: generateMyosekiMarket(seed, oyakataMap, heyaMap, rikishiMap),
     // 2026 commercial-boom opening canon: high interest, real entering
     // streak positions, neutral trailing gate entries.
     attendanceState: createInitialLeagueAttendanceState(),
@@ -156,16 +159,16 @@ export function generateInitialWorld(seed: string): WorldState {
   world.heyaBrandIdentities = generateHeyaBrandIdentities(worldRng, world.heyas); // @world-builder
 
   // 4. Establish Initial Koenkai Relationships (Constitution A6)
-  if (world.sponsorPool) {
+  if (world.economy.sponsorPool) {
     for (const heya of world.heyas.values()) {
       const koenkai = createKoenkai(
         heya.id,
-        world.sponsorPool,
+        world.economy.sponsorPool,
         "unknown",
         worldRng,
         world.dayIndexGlobal
       );
-      world.sponsorPool.koenkais.set(koenkai.koenkaiId, koenkai);
+      world.economy.sponsorPool.koenkais.set(koenkai.koenkaiId, koenkai);
       // Link heya to koenkai
       heya.koenkaiId = koenkai.koenkaiId;
       heya.koenkaiBand = koenkai.strengthBand;

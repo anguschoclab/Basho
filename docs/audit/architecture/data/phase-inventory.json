@@ -1,11 +1,11 @@
 {
   "generated": "2026-12-03",
-  "commit": "794e57970",
+  "commit": "186bf1c6b",
   "phases": [
     {
       "path": "src/engine/tick/phases/boundHistoryArrays.ts",
       "name": "boundHistoryArrays",
-      "lines": 79,
+      "lines": 85,
       "references": [
         "src/constants/engine/bout.ts",
         "src/engine/bout/boutResultApplier.ts",
@@ -1777,7 +1777,6 @@
         "src/engine/tick/phases/phase01_basho_bouts.ts",
         "src/engine/tick/phases/phase01_week_npc_ai.ts",
         "src/engine/tick/phases/phase01_week_rivalries.ts",
-        "src/engine/tick/phases/phase01_week_scouting.ts",
         "src/engine/tick/phases/phase01_week_staff.ts",
         "src/engine/tick/phases/phase06_narrative.ts",
         "src/engine/tick/pipelines/bashoPipeline.ts",
@@ -2321,7 +2320,7 @@
     {
       "path": "src/engine/tick/phases/phase01_basho_bouts.ts",
       "name": "phase01_basho_bouts",
-      "lines": 241,
+      "lines": 248,
       "references": [
         "src/engine/basho/morningOfDay.ts",
         "src/engine/bout/bashoMatchIndex.ts",
@@ -2467,7 +2466,7 @@
     {
       "path": "src/engine/tick/phases/phase01_week_npc_ai.ts",
       "name": "phase01_week_npc_ai",
-      "lines": 679,
+      "lines": 699,
       "references": [
         "src/engine/tick/phases/index.ts",
         "src/engine/tick/phases/npc_ai/events.ts",
@@ -2514,7 +2513,7 @@
     {
       "path": "src/engine/tick/phases/phase01_week_scouting.ts",
       "name": "phase01_week_scouting",
-      "lines": 28,
+      "lines": 24,
       "references": [
         "src/engine/recruitment/scoutMissions.ts",
         "src/engine/tick/phases/index.ts",

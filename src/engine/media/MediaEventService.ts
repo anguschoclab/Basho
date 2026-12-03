@@ -26,7 +26,7 @@ export function generateGovernanceHeadline(args: {
   const { world, heyaId, templatePath, severity = "local" } = args;
   const builder = createImpactBuilder("generateGovernanceHeadline");
 
-  if (!world.mediaState || !world.mediaState.headlines) return builder.build();
+  if (!world.economy.mediaState || !world.economy.mediaState.headlines) return builder.build();
 
   const heya = getHeya(world, heyaId);
   const context = {
@@ -44,7 +44,7 @@ export function generateGovernanceHeadline(args: {
   const rng = rngForWorld(
     world,
     "media",
-    `gov::${heyaId}::${templatePath}::${week}::${world.dayIndexGlobal ?? 0}::${args.salt ?? ""}::${headlineMintSeq(world.mediaState)}`
+    `gov::${heyaId}::${templatePath}::${week}::${world.dayIndexGlobal ?? 0}::${args.salt ?? ""}::${headlineMintSeq(world.economy.mediaState)}`
   );
 
   // Resolve title from archive
@@ -65,15 +65,15 @@ export function generateGovernanceHeadline(args: {
   };
 
   // Update media state with new headline (id-dedup via mergeHeadlines)
-  builder.updateWorldField("mediaState", {
-    ...world.mediaState,
-    headlineSeq: headlineMintSeq(world.mediaState) + 1,
-    headlines: mergeHeadlines(world.mediaState.headlines, [headline], 250),
+  builder.updateEconomy({ mediaState: {
+    ...world.economy.mediaState,
+    headlineSeq: headlineMintSeq(world.economy.mediaState) + 1,
+    headlines: mergeHeadlines(world.economy.mediaState.headlines, [headline], 250),
     heyaPressure: {
-      ...world.mediaState.heyaPressure,
-      [heyaId]: Math.min(100, (world.mediaState.heyaPressure[heyaId] ?? 0) + headline.impact / 2),
+      ...world.economy.mediaState.heyaPressure,
+      [heyaId]: Math.min(100, (world.economy.mediaState.heyaPressure[heyaId] ?? 0) + headline.impact / 2),
     },
-  });
+  } });
 
   return builder.build();
 }
@@ -85,19 +85,19 @@ export function generateGovernanceHeadline(args: {
 export function handleMediaEvent(world: WorldState, eventId: string, choice: string): StateImpact {
   const builder = createImpactBuilder("handleMediaEvent");
 
-  if (!world.mediaState) return builder.build();
+  if (!world.economy.mediaState) return builder.build();
 
   // Find the event in the governance log or media state. Every id the UI can
   // dispatch is a governanceLog entry — a stale/unknown id must be a no-op,
   // not fall back to the player's stable (V18-S7-25).
-  const eventIndex = world.governanceLog?.findIndex((r) => r.id === eventId);
-  if (eventIndex === undefined || eventIndex < 0 || !world.governanceLog) {
+  const eventIndex = world.economy.governanceLog?.findIndex((r) => r.id === eventId);
+  if (eventIndex === undefined || eventIndex < 0 || !world.economy.governanceLog) {
     return builder.build();
   }
   let targetHeyaId = world.playerHeyaId;
-  if (world.governanceLog) {
+  if (world.economy.governanceLog) {
     // Update the ruling with the player's choice via ImpactBuilder
-    const ruling = world.governanceLog[eventIndex] as GovernanceRuling;
+    const ruling = world.economy.governanceLog[eventIndex] as GovernanceRuling;
     if (world.playerHeyaId && ruling.heyaId && ruling.heyaId !== world.playerHeyaId) {
       return builder.build();
     }
@@ -109,20 +109,20 @@ export function handleMediaEvent(world: WorldState, eventId: string, choice: str
     };
 
     // Replace the ruling in governanceLog by updating the entire array
-    const updatedGovernanceLog = [...world.governanceLog];
+    const updatedGovernanceLog = [...world.economy.governanceLog];
     updatedGovernanceLog[eventIndex] = updatedRuling;
-    builder.updateWorldField("governanceLog", updatedGovernanceLog);
+    builder.updateEconomy({ governanceLog: updatedGovernanceLog });
   }
 
   // Apply choice effects to media state — scoped to the responding heya,
   // matching the actor-scoped NPC variant: a player apology must not cool
   // every rikishi league-wide, and a denial must not pressure every heya.
-  const updatedMediaHeat = { ...world.mediaState.mediaHeat };
-  const updatedHeyaPressure = { ...world.mediaState.heyaPressure };
+  const updatedMediaHeat = { ...world.economy.mediaState.mediaHeat };
+  const updatedHeyaPressure = { ...world.economy.mediaState.heyaPressure };
 
   if (choice === "apologize" && targetHeyaId) {
     // Apologizing reduces heat but may hurt reputation
-    const mediaHeat = world.mediaState.mediaHeat;
+    const mediaHeat = world.economy.mediaState.mediaHeat;
     const roster = getHeya(world, targetHeyaId)?.rikishiIds ?? [];
     for (const id of roster) {
       if (!Object.prototype.hasOwnProperty.call(mediaHeat, id)) continue;
@@ -137,11 +137,11 @@ export function handleMediaEvent(world: WorldState, eventId: string, choice: str
     // Natural decay will happen in weekly boundary
   }
 
-  builder.updateWorldField("mediaState", {
-    ...world.mediaState,
+  builder.updateEconomy({ mediaState: {
+    ...world.economy.mediaState,
     mediaHeat: updatedMediaHeat,
     heyaPressure: updatedHeyaPressure,
-  });
+  } });
 
   return builder.build();
 }
@@ -162,26 +162,26 @@ export function handleMediaEventForHeya(
 ): StateImpact {
   const builder = createImpactBuilder("handleMediaEventForHeya");
 
-  if (!world.mediaState) return builder.build();
+  if (!world.economy.mediaState) return builder.build();
 
   // Record the NPC's resolution on the ruling (only when the ruling belongs
   // to the acting heya — never touch player or foreign rulings).
-  const eventIndex = world.governanceLog?.findIndex((r) => r.id === eventId);
-  if (eventIndex !== undefined && eventIndex >= 0 && world.governanceLog) {
-    const ruling = world.governanceLog[eventIndex] as GovernanceRuling;
+  const eventIndex = world.economy.governanceLog?.findIndex((r) => r.id === eventId);
+  if (eventIndex !== undefined && eventIndex >= 0 && world.economy.governanceLog) {
+    const ruling = world.economy.governanceLog[eventIndex] as GovernanceRuling;
     if (ruling.heyaId === heyaId) {
       const updatedRuling: GovernanceRuling = {
         ...ruling,
         actorChoice: choice,
         actorId: heyaId,
       };
-      const updatedGovernanceLog = [...world.governanceLog];
+      const updatedGovernanceLog = [...world.economy.governanceLog];
       updatedGovernanceLog[eventIndex] = updatedRuling;
-      builder.updateWorldField("governanceLog", updatedGovernanceLog);
+      builder.updateEconomy({ governanceLog: updatedGovernanceLog });
     }
   }
 
-  const updatedHeyaPressure = { ...world.mediaState.heyaPressure };
+  const updatedHeyaPressure = { ...world.economy.mediaState.heyaPressure };
   const own = updatedHeyaPressure[heyaId] ?? 0;
 
   if (choice === "apologize") {
@@ -204,10 +204,10 @@ export function handleMediaEventForHeya(
   }
   // "ignore" has no immediate effect; natural decay handles the rest.
 
-  builder.updateWorldField("mediaState", {
-    ...world.mediaState,
+  builder.updateEconomy({ mediaState: {
+    ...world.economy.mediaState,
     heyaPressure: updatedHeyaPressure,
-  });
+  } });
 
   return builder.build();
 }
@@ -230,7 +230,7 @@ export function handleMediaEventForHeya(
  */
 export function announceJsaBulletins(world: WorldState): StateImpact {
   const builder = createImpactBuilder("announceJsaBulletins");
-  const headlines = world.mediaState?.headlines;
+  const headlines = world.economy.mediaState?.headlines;
   if (!headlines) return builder.build();
 
   const year = world.year ?? 0;
@@ -276,7 +276,7 @@ export function announceJsaBulletins(world: WorldState): StateImpact {
   const rng = rngForWorld(
     world,
     "media",
-    `jsa-bulletins::${year}::${month}::${headlineMintSeq(world.mediaState)}`
+    `jsa-bulletins::${year}::${month}::${headlineMintSeq(world.economy.mediaState)}`
   );
   const minted: MediaHeadline[] = [];
   for (const b of fired) {
@@ -295,11 +295,11 @@ export function announceJsaBulletins(world: WorldState): StateImpact {
     });
   }
 
-  builder.updateWorldField("mediaState", {
-    ...(world.mediaState ?? createDefaultMediaState()),
-    headlineSeq: headlineMintSeq(world.mediaState) + minted.length,
+  builder.updateEconomy({ mediaState: {
+    ...(world.economy.mediaState ?? createDefaultMediaState()),
+    headlineSeq: headlineMintSeq(world.economy.mediaState) + minted.length,
     headlines: mergeHeadlines(headlines, minted, 250),
-  });
+  } });
   return builder.build();
 }
 
@@ -327,10 +327,10 @@ function hottestHeyaRival(world: WorldState, heyaId: string): string | undefined
 export function evaluateScandals(world: WorldState): StateImpact {
   const builder = createImpactBuilder("evaluateScandals");
 
-  if (!world.mediaState) return builder.build();
+  if (!world.economy.mediaState) return builder.build();
 
   // Scandal pressure: stables with high scandalScore get persistent heyaPressure bumps
-  const updatedHeyaPressure = { ...world.mediaState.heyaPressure };
+  const updatedHeyaPressure = { ...world.economy.mediaState.heyaPressure };
 
   for (const heya of world.heyas.values()) {
     if (!heya.scandalScore || heya.scandalScore <= 0) continue;
@@ -340,10 +340,10 @@ export function evaluateScandals(world: WorldState): StateImpact {
     }
   }
 
-  builder.updateWorldField("mediaState", {
-    ...world.mediaState,
+  builder.updateEconomy({ mediaState: {
+    ...world.economy.mediaState,
     heyaPressure: updatedHeyaPressure,
-  });
+  } });
 
   return builder.build();
 }

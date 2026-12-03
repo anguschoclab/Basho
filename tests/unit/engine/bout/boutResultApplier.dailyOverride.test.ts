@@ -62,6 +62,7 @@ function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
     currentBasho: basho,
     calendar: { currentWeek: 1, month: 1, currentDay: 1 },
     ...overrides,
+    economy: {},
   } as unknown as WorldState;
 }
 

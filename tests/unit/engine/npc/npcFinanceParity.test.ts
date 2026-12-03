@@ -11,7 +11,8 @@ describe("NPC Finance Style Parity", () => {
 
   beforeEach(() => {
     mockWorld = {
-      myosekiMarket: {
+      economy: {
+        myosekiMarket: {
         stocks: {
           stock_power: {
             id: "stock_power",
@@ -26,6 +27,7 @@ describe("NPC Finance Style Parity", () => {
             askingPrice: 100_000_000,
           },
         },
+      }
       },
       heyas: new Map(),
       oyakata: new Map(),

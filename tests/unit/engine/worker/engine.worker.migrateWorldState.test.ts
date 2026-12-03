@@ -143,6 +143,7 @@ describe("V21-07 — LOAD_WORLD backfills TalentCandidate.poolType", () => {
         },
       } as never,
       },
+      economy: {},
     });
 
     await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });

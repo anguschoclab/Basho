@@ -158,7 +158,7 @@ export function transferElderStock(
   // transaction). Read the queued snapshot so the reseat composes onto it —
   // reverting to the pre-batch market erases the minted stock and leaves the
   // conversion oyakata a ghost with no elder name (S1-4).
-  const market = worldWithQueuedFields(world, builder).myosekiMarket;
+  const market = worldWithQueuedFields(world, builder).economy.myosekiMarket;
   if (!market?.stocks) return;
   const nextStocks = { ...market.stocks };
   let changed = false;
@@ -180,11 +180,11 @@ export function transferElderStock(
     }
   }
   if (changed) {
-    builder.updateWorldField("myosekiMarket", {
+    builder.updateEconomy({ myosekiMarket: {
       ...market,
       history: market.history ?? [],
       stocks: nextStocks,
-    });
+    } });
   }
 }
 
@@ -291,7 +291,7 @@ export function triggerSuccession(
   // read the queued market snapshot for the lineage.
   {
     const stock = Object.values(
-      worldWithQueuedFields(world, builder).myosekiMarket?.stocks ?? {}
+      worldWithQueuedFields(world, builder).economy.myosekiMarket?.stocks ?? {}
     ).find((s) => s.holderId === newOyakataId);
     if (stock?.ichimon && stock.ichimon !== heya.ichimon) {
       const roll = rngForWorld(world, "governance", `ichimon_migration_${heyaId}`).bool(

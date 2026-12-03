@@ -211,7 +211,7 @@ describe("resolveBout — kensho banners", () => {
       koenkais: new Map(),
     } as unknown as SponsorPool;
 
-    const world = makeMockWorld({ sponsorPool });
+    const world = makeMockWorld({ economy: { sponsorPool } });
 
     const { result } = resolveBout(ctx, east, west, basho, undefined, world);
 

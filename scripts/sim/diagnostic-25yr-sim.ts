@@ -383,7 +383,7 @@ function snapshot(world: WorldState, errors: string[]): YearSnapshot {
     const clan = h.ichimon ?? "unaffiliated";
     ichimonCounts[clan] = (ichimonCounts[clan] ?? 0) + 1;
   }
-  const jsaBoardElectedYear = world.jsaBoard?.electedYear ?? 0;
+  const jsaBoardElectedYear = world.economy.jsaBoard?.electedYear ?? 0;
 
   // ── Kimarite & roster trajectory ────────────────────────────────────────
   const kimariteStats = { ...(world.allTimeKimariteStats ?? {}) };
@@ -834,7 +834,7 @@ function lifecycleAudit(world: WorldState, snaps: YearSnapshot[]): void {
   console.log(
     `  JSA board: ${electionYears.size} distinct elections seated over ${snaps.length}y ` +
       `(biennial ≈ ${Math.floor(snaps.length / 2)} expected) | chair clan seats: ` +
-      `${Object.entries(world.jsaBoard?.clanSeats ?? {}).map(([c, n]) => `${c.slice(0, 3)}:${n}`).join(" ") || "—"}`
+      `${Object.entries(world.economy.jsaBoard?.clanSeats ?? {}).map(([c, n]) => `${c.slice(0, 3)}:${n}`).join(" ") || "—"}`
   );
 
   // ── 6b. Career economics — do careers pay like real sumo? ───────────────

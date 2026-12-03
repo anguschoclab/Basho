@@ -28,6 +28,7 @@ function makeWorld(): WorldState {
     activeRikishiIds: new Set(),
     heyas: new Map(),
     playerHeyaId: "h1",
+    economy: {},
   } as unknown as WorldState;
 }
 

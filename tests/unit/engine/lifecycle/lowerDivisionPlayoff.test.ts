@@ -79,7 +79,7 @@ describe("resolveDivisionPlayoffs", () => {
         ["dr3", r3],
       ]),
       year: 2025,
-      sponsorPool: { sponsors: new Map() } as any,
+      economy: { sponsorPool: { sponsors: new Map() } as any }
     });
 
     const basho = {
@@ -135,7 +135,7 @@ describe("resolveDivisionPlayoffs", () => {
         ["dr5", r2],
       ]),
       year: 2025,
-      sponsorPool: { sponsors: new Map() } as any,
+      economy: { sponsorPool: { sponsors: new Map() } as any }
     });
 
     const basho = {
@@ -175,7 +175,7 @@ describe("resolveDivisionPlayoffs", () => {
         ["dr7", r2],
       ]),
       year: 2025,
-      sponsorPool: { sponsors: new Map() } as any,
+      economy: { sponsorPool: { sponsors: new Map() } as any }
     });
 
     const basho = {

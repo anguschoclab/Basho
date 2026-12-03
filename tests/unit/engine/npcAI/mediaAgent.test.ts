@@ -45,20 +45,22 @@ function makeWorld(): WorldState {
       ["oya-a", oyaA],
       ["oya-b", oyaB],
     ]),
-    governanceLog: [ruling("ev-1", "heya-a")],
-    mediaState: {
-      version: "1.0.0",
-      heyaPressure: { "heya-a": 50, "heya-b": 40 },
-      mediaHeat: { "heya-a": 30, "heya-b": 20 },
-      headlines: [],
-      bashoStreaks: {},
-      streakHeadlinesFired: {},
-      promoWatchFired: {},
-      retirementWatchFired: {},
-      titleRaceDayFired: {},
-      injuryWithdrawalFired: {},
-      mediaHeatHistory: {},
-      absenceAnnouncements: [],
+    economy: {
+      governanceLog: [ruling("ev-1", "heya-a")],
+      mediaState: {
+        version: "1.0.0",
+        heyaPressure: { "heya-a": 50, "heya-b": 40 },
+        mediaHeat: { "heya-a": 30, "heya-b": 20 },
+        headlines: [],
+        bashoStreaks: {},
+        streakHeadlinesFired: {},
+        promoWatchFired: {},
+        retirementWatchFired: {},
+        titleRaceDayFired: {},
+        injuryWithdrawalFired: {},
+        mediaHeatHistory: {},
+        absenceAnnouncements: [],
+      },
     },
     rivalriesState: {
       version: "1.0.0",
@@ -97,16 +99,16 @@ describe("handleMediaEventForHeya — actor-aware media effects", () => {
       world,
       handleMediaEventForHeya(world, "ev-1", "apologize", "heya-a")
     );
-    expect(resolved.mediaState?.heyaPressure["heya-a"]).toBe(45);
-    expect(resolved.mediaState?.heyaPressure["heya-b"]).toBe(40);
-    expect(resolved.mediaState?.mediaHeat["heya-b"]).toBe(20);
+    expect(resolved.economy.mediaState?.heyaPressure["heya-a"]).toBe(45);
+    expect(resolved.economy.mediaState?.heyaPressure["heya-b"]).toBe(40);
+    expect(resolved.economy.mediaState?.mediaHeat["heya-b"]).toBe(20);
   });
 
   it("deny raises only the acting heya's pressure", () => {
     const world = makeWorld();
     const resolved = applyImpact(world, handleMediaEventForHeya(world, "ev-1", "deny", "heya-a"));
-    expect(resolved.mediaState?.heyaPressure["heya-a"]).toBe(55);
-    expect(resolved.mediaState?.heyaPressure["heya-b"]).toBe(40);
+    expect(resolved.economy.mediaState?.heyaPressure["heya-a"]).toBe(55);
+    expect(resolved.economy.mediaState?.heyaPressure["heya-b"]).toBe(40);
   });
 
   it("deflect shifts pressure onto the hottest heya rival and costs reputation", () => {
@@ -115,15 +117,15 @@ describe("handleMediaEventForHeya — actor-aware media effects", () => {
       world,
       handleMediaEventForHeya(world, "ev-1", "deflect", "heya-a")
     );
-    expect(resolved.mediaState?.heyaPressure["heya-a"]).toBe(47);
-    expect(resolved.mediaState?.heyaPressure["heya-b"]).toBe(43);
+    expect(resolved.economy.mediaState?.heyaPressure["heya-a"]).toBe(47);
+    expect(resolved.economy.mediaState?.heyaPressure["heya-b"]).toBe(43);
     expect(resolved.heyas.get("heya-a")!.reputation).toBeLessThan(60);
   });
 
   it("records actorChoice/actorId on the ruling — never playerChoice or 'Player chose'", () => {
     const world = makeWorld();
     const resolved = applyImpact(world, handleMediaEventForHeya(world, "ev-1", "deny", "heya-a"));
-    const updated = resolved.governanceLog!.find((r) => r.id === "ev-1")!;
+    const updated = resolved.economy.governanceLog!.find((r) => r.id === "ev-1")!;
     expect(updated.actorChoice).toBe("deny");
     expect(updated.actorId).toBe("heya-a");
     expect(updated.playerChoice).toBeUndefined();
@@ -132,9 +134,9 @@ describe("handleMediaEventForHeya — actor-aware media effects", () => {
 
   it("leaves the player's own rulings untouched", () => {
     const world = makeWorld();
-    world.governanceLog = [...world.governanceLog!, ruling("ev-p", "player-heya")];
+    world.economy.governanceLog = [...world.economy.governanceLog!, ruling("ev-p", "player-heya")];
     const resolved = applyImpact(world, handleMediaEventForHeya(world, "ev-p", "deny", "heya-a"));
-    const playerRuling = resolved.governanceLog!.find((r) => r.id === "ev-p")!;
+    const playerRuling = resolved.economy.governanceLog!.find((r) => r.id === "ev-p")!;
     expect(playerRuling.actorChoice).toBeUndefined();
   });
 });

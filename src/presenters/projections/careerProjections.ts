@@ -70,7 +70,7 @@ function electionScore(
 /** Kabu held at each heya — mirrors runElections' slate weighting. */
 function kabuByHeya(world: WorldState): Map<Id, number> {
   const counts = new Map<Id, number>();
-  for (const stock of Object.values(world.myosekiMarket?.stocks ?? {})) {
+  for (const stock of Object.values(world.economy.myosekiMarket?.stocks ?? {})) {
     if (stock.status !== "held" && stock.status !== "leased") continue;
     const holder = stock.holderId;
     const hid = world.oyakata?.get(holder)?.heyaId ?? world.rikishi?.get(holder)?.heyaId;
@@ -128,7 +128,7 @@ export function projectManagerCareer(world: WorldState, heyaId: Id): ManagerCare
     (h?.reputation ?? 50) +
     (h?.politicalCapital ?? 50) +
     2 * (h?.oyakataId ? (world.oyakata?.get(h.oyakataId)?.yearsInCharge ?? 0) : 0);
-  const sittingChair = world.jsaBoard?.directors.find((d) => d.isChairman)?.heyaId;
+  const sittingChair = world.economy.jsaBoard?.directors.find((d) => d.isChairman)?.heyaId;
   const projectedChair = [...(world.heyas?.values() ?? [])].sort(
     (a, b) => chairmanScore(b) - chairmanScore(a) || (a.id < b.id ? -1 : 1)
   )[0]?.id;

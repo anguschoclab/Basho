@@ -22,6 +22,7 @@ function worldWithRoster(): { world: WorldState; heya: { id: string; rikishiIds:
     ]),
     year: 2020,
     week: 5,
+    economy: {},
   } as unknown as WorldState;
   return { world, heya };
 }

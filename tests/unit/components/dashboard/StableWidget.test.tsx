@@ -52,6 +52,7 @@ function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
     rikishi: new Map(),
     activeRikishiIds: new Set(),
     ...overrides,
+    economy: {},
   } as unknown as WorldState;
 }
 

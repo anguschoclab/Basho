@@ -207,7 +207,7 @@ function buildPlaythroughWorld(): WorldState {
     oyakata,
     cyclePhase: "interim",
     runtime: { daysSinceLastWeeklyTick: 0, interimDaysRemaining: 42 },
-    sponsorPool,
+    economy: { sponsorPool },
     calendar: {
       month: 1,
       currentDay: 1,

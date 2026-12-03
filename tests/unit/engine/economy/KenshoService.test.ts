@@ -119,7 +119,7 @@ describe("KenshoService", () => {
     it("calculates correctly with kinboshi", () => {
       const rng = rngFromSeed("test-kinboshi", "kensho", "envelopes");
       const rikishi = mockRikishi("r1");
-      const world = {} as WorldState;
+      const world = { economy: {} } as WorldState;
       const banners = new Array(0).fill({} as any);
       const res = calculateKenshoEnvelopes(world, rikishi, banners, "kinboshi", rng);
       expect(res).toBeGreaterThanOrEqual(15);
@@ -129,7 +129,7 @@ describe("KenshoService", () => {
     it("calculates correctly with ginboshi", () => {
       const rng = rngFromSeed("test-ginboshi", "kensho", "envelopes");
       const rikishi = mockRikishi("r1");
-      const world = {} as WorldState;
+      const world = { economy: {} } as WorldState;
       const banners = new Array(0).fill({} as any);
       const res = calculateKenshoEnvelopes(world, rikishi, banners, "ginboshi", rng);
       expect(res).toBeGreaterThanOrEqual(5);
@@ -139,7 +139,7 @@ describe("KenshoService", () => {
     it("calculates correctly with normal awards", () => {
       const rng = rngFromSeed("test-normal", "kensho", "envelopes");
       const rikishi = mockRikishi("r1");
-      const world = {} as WorldState;
+      const world = { economy: {} } as WorldState;
       const banners = new Array(3).fill({} as any);
       const res = calculateKenshoEnvelopes(world, rikishi, banners, undefined, rng);
       expect(res).toBe(3);
@@ -148,7 +148,7 @@ describe("KenshoService", () => {
     it("applies buzz modifier correctly", () => {
       const rng = rngFromSeed("test-buzz", "kensho", "envelopes");
       const rikishi = mockRikishi("r1");
-      const world = { mediaState: { mediaHeat: { r1: 80 } } } as unknown as WorldState;
+      const world = { economy: { mediaState: { mediaHeat: { r1: 80 } } } } as unknown as WorldState;
       const banners = new Array(4).fill({} as any);
       // count is 4. Mod is 80/80 = 1.0. Bonus = 4 * 1.0 = 4. Total = 8.
       const res = calculateKenshoEnvelopes(world, rikishi, banners, undefined, rng);

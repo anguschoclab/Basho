@@ -125,18 +125,20 @@ function gateWorld(): WorldState {
       ["r-player", playerRikishi],
     ]),
     oyakata: oyakata as never,
-    sponsorPool: {
-      sponsors: new Map([["s1", sponsor]]),
-      koenkais: new Map(),
-    } as never,
-    myosekiMarket: {
-      stocks: {
-        "m-held": { holderId: "o-rival", ownerId: "o-rival", status: "held" },
-        "m-leased": { holderId: "o-rival", ownerId: "o-rival", status: "leased" },
-        "m-held-p": { holderId: "o-player", ownerId: "o-player", status: "held" },
-        "m-leased-p": { holderId: "o-player", ownerId: "o-player", status: "leased" },
-      },
-    } as never,
+    economy: {
+      sponsorPool: {
+        sponsors: new Map([["s1", sponsor]]),
+        koenkais: new Map(),
+      } as never,
+      myosekiMarket: {
+        stocks: {
+          "m-held": { holderId: "o-rival", ownerId: "o-rival", status: "held" },
+          "m-leased": { holderId: "o-rival", ownerId: "o-rival", status: "leased" },
+          "m-held-p": { holderId: "o-player", ownerId: "o-player", status: "held" },
+          "m-leased-p": { holderId: "o-player", ownerId: "o-player", status: "leased" },
+        },
+      } as never,
+    },
   });
 }
 

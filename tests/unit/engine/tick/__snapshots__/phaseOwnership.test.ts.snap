@@ -8,7 +8,7 @@ exports[`phase ownership inventory — baseline-scenario channel matrix > invent
     "entities.heyaUpdates",
   ],
   "phase01_week_governance": [
-    "worldFields.mediaState",
+    "economyUpdates.mediaState",
   ],
   "phase01_week_health": [],
   "phase01_week_npc_ai": [

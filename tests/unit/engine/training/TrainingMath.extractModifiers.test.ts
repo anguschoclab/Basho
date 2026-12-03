@@ -112,7 +112,7 @@ describe("extractTrainingModifiers", () => {
       ichimon: "Dewanoumi",
     });
     const world = MockFactory.createWorld({
-      factions: { Dewanoumi: { influence: 85 } } as any,
+      economy: { factions: { Dewanoumi: { influence: 85 } } as any }
     });
     const mods = extractTrainingModifiers(heya, world);
     // 1.05 (ichimon) * 1.1 (faction) = 1.155

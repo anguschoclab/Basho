@@ -28,7 +28,7 @@ describe("person identity lifecycle continuity", () => {
       rikishi: new Map([["r-life", retiree]]),
       heyas: new Map([["h1", heya]]),
       personIdentities: new Map([["p-life", person]]),
-      myosekiMarket: { stocks: {}, history: [] },
+      economy: { myosekiMarket: { stocks: {}, history: [] } }
     });
     const builder = createImpactBuilder("test");
     processRetireeOyakataConversion(world, retiree, builder);
@@ -81,7 +81,7 @@ describe("person identity lifecycle continuity", () => {
       rikishi: new Map([["r-heir", successor]]),
       activeRikishiIds: new Set(["r-heir"]),
       personIdentities: new Map([["p-heir", person]]),
-      myosekiMarket: { stocks: {}, history: [] },
+      economy: { myosekiMarket: { stocks: {}, history: [] } }
     });
     const next = resolveImpacts(world, [DynastyService.triggerSuccession(world, "h-succession", "r-heir")]);
     const heirOyakata = next.oyakata.get("oyakata_promoted_r-heir");

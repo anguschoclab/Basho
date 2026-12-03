@@ -43,16 +43,19 @@ function worldWithSponsors(
   overrides: Partial<WorldState> = {}
 ): WorldState {
   return makeMockWorld({
-    sponsorPool: {
+    economy: { sponsorPool: {
       sponsors: new Map(sponsors.map((s) => [s.sponsorId, s])),
       koenkais: new Map(koenkais.map((k) => [k.koenkaiId, k])),
-    },
+    } },
     ...overrides,
   });
 }
 
-function pool(impact: { worldFields?: Record<string, unknown> }): SponsorPool | undefined {
-  return impact.worldFields?.sponsorPool as SponsorPool | undefined;
+function pool(impact: {
+  worldFields?: Record<string, unknown>;
+  economyUpdates?: { sponsorPool?: unknown };
+}): SponsorPool | undefined {
+  return impact.economyUpdates?.sponsorPool as SponsorPool | undefined;
 }
 
 describe("countSponsors", () => {
@@ -66,17 +69,17 @@ describe("countSponsors", () => {
 
   it("should return 0 if sponsorPool.sponsors is missing", () => {
     const world = makeMockWorld({
-      sponsorPool: {} as SponsorPool,
+      economy: { sponsorPool: {} as SponsorPool }
     });
     expect(countSponsors(world, "heya-1")).toBe(0);
   });
 
   it("should return 0 if there are no sponsors", () => {
     const world = makeMockWorld({
-      sponsorPool: {
+      economy: { sponsorPool: {
         sponsors: new Map(),
         koenkais: new Map(),
-      },
+      } }
     });
     expect(countSponsors(world, "heya-1")).toBe(0);
   });
@@ -119,10 +122,10 @@ describe("countSponsors", () => {
     sponsors.set("s2", sponsor2 as Sponsor);
 
     const world = makeMockWorld({
-      sponsorPool: {
+      economy: { sponsorPool: {
         sponsors,
         koenkais: new Map(),
-      },
+      } }
     });
 
     expect(countSponsors(world, heyaId)).toBe(2);
@@ -150,10 +153,10 @@ describe("countSponsors", () => {
     sponsors.set("s1", sponsor1 as Sponsor);
 
     const world = makeMockWorld({
-      sponsorPool: {
+      economy: { sponsorPool: {
         sponsors,
         koenkais: new Map(),
-      },
+      } }
     });
 
     expect(countSponsors(world, heyaId)).toBe(0);
@@ -182,10 +185,10 @@ describe("countSponsors", () => {
     sponsors.set("s1", sponsor1 as Sponsor);
 
     const world = makeMockWorld({
-      sponsorPool: {
+      economy: { sponsorPool: {
         sponsors,
         koenkais: new Map(),
-      },
+      } }
     });
 
     expect(countSponsors(world, heyaId)).toBe(0);
@@ -209,10 +212,10 @@ describe("countSponsors", () => {
     sponsors.set("s2", sponsor2 as Sponsor);
 
     const world = makeMockWorld({
-      sponsorPool: {
+      economy: { sponsorPool: {
         sponsors,
         koenkais: new Map(),
-      },
+      } }
     });
 
     expect(countSponsors(world, heyaId)).toBe(0);
@@ -434,12 +437,12 @@ describe("addSponsorRelationship", () => {
   it("returns an empty impact when the sponsor is missing", () => {
     const world = worldWithSponsors([makeSponsor("s1")]);
     const impact = addSponsorRelationship(world, "ghost", rel());
-    expect(impact.worldFields?.sponsorPool).toBeUndefined();
+    expect(impact.economyUpdates?.sponsorPool).toBeUndefined();
   });
 
   it("returns an empty impact when the sponsor pool is missing", () => {
     const impact = addSponsorRelationship(makeMockWorld(), "s1", rel());
-    expect(impact.worldFields?.sponsorPool).toBeUndefined();
+    expect(impact.economyUpdates?.sponsorPool).toBeUndefined();
   });
 });
 
@@ -502,7 +505,7 @@ describe("evaluateSponsorRecruitmentCommon", () => {
       oyakata,
       config
     );
-    expect(impact.worldFields?.sponsorPool).toBeUndefined();
+    expect(impact.economyUpdates?.sponsorPool).toBeUndefined();
     expect(impact.events ?? []).toHaveLength(0);
   });
 
@@ -522,13 +525,13 @@ describe("evaluateSponsorRecruitmentCommon", () => {
   it("runway-blocked heya still cannot sign T2+ corporate courtship", () => {
     const world = worldWithSponsors([makeSponsor("s1", { tier: "T2" })]);
     const impact = evaluateSponsorRecruitmentCommon(world, heyaWithFunds(100), oyakata, config);
-    expect(impact.worldFields?.sponsorPool).toBeUndefined();
+    expect(impact.economyUpdates?.sponsorPool).toBeUndefined();
   });
 
   it("does nothing when runway is below the threshold", () => {
     const world = worldWithSponsors([makeSponsor("s1")]);
     const impact = evaluateSponsorRecruitmentCommon(world, heyaWithFunds(100), oyakata, config);
-    expect(impact.worldFields?.sponsorPool).toBeUndefined();
+    expect(impact.economyUpdates?.sponsorPool).toBeUndefined();
     expect(impact.events ?? []).toHaveLength(0);
   });
 
@@ -575,7 +578,7 @@ describe("evaluateSponsorRecruitmentCommon", () => {
       oyakata,
       config
     );
-    expect(impact.worldFields?.sponsorPool).toBeUndefined();
+    expect(impact.economyUpdates?.sponsorPool).toBeUndefined();
   });
 
   it("does nothing when no sponsors are eligible", () => {
@@ -586,7 +589,7 @@ describe("evaluateSponsorRecruitmentCommon", () => {
       oyakata,
       config
     );
-    expect(impact.worldFields?.sponsorPool).toBeUndefined();
+    expect(impact.economyUpdates?.sponsorPool).toBeUndefined();
     expect(impact.events ?? []).toHaveLength(0);
   });
 
@@ -608,7 +611,7 @@ describe("evaluateSponsorRecruitmentCommon", () => {
     const heya = heyaWithFunds(300_000);
     const world = worldWithSponsors([makeSponsor("s1")], [], { heyas: new Map([["h1", heya]]) });
     const impact = evaluateSponsorRecruitmentCommon(world, heya, oyakata, config);
-    expect(impact.worldFields?.sponsorPool).toBeUndefined();
+    expect(impact.economyUpdates?.sponsorPool).toBeUndefined();
     expect(impact.entities?.heyaUpdates?.get("h1")).toBeUndefined();
   });
 

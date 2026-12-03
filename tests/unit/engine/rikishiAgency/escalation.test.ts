@@ -168,7 +168,7 @@ describe("V18 — same-heya escalations in one weekly batch", () => {
     // The rulings append correctly — proving all N reportScandal calls ran —
     // but each +5 bump is computed off the INPUT world's score, so the
     // merged builder keeps only the last +5 write.
-    expect((resolved.governanceLog ?? []).length).toBe(fired);
+    expect((resolved.economy.governanceLog ?? []).length).toBe(fired);
     expect(resolved.heyas.get("h-npc")!.scandalScore).toBe(5 * fired);
   });
 
@@ -179,7 +179,7 @@ describe("V18 — same-heya escalations in one weekly batch", () => {
     // Every reportScandal merges a headline impact that rebuilds
     // mediaState.headlines off the INPUT state — last write wins, so N
     // fired scandals land exactly one headline today.
-    expect(resolved.mediaState!.headlines.length).toBe(fired);
+    expect(resolved.economy.mediaState!.headlines.length).toBe(fired);
   });
 
   it("two same-heya welfare escalations in one phase each add welfare risk", () => {

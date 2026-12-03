@@ -285,9 +285,9 @@ function collectSponsorRenewals(world: WorldState): Array<{
     sponsor: Sponsor;
     relIndex: number;
   }> = [];
-  if (!world.sponsorPool) return renewals;
+  if (!world.economy.sponsorPool) return renewals;
   const currentWeek = world.week ?? 0;
-  for (const sponsor of world.sponsorPool.sponsors.values()) {
+  for (const sponsor of world.economy.sponsorPool.sponsors.values()) {
     if (!sponsor.active || sponsor.loyalty < SPONSOR_MIN_LOYALTY_FOR_RENEWAL) continue;
     for (let i = 0; i < sponsor.relationships.length; i++) {
       const rel = sponsor.relationships[i];

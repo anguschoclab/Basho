@@ -16,18 +16,18 @@ describe("sponsor churn — free agency not death", () => {
     // local_business churn threshold is 20 — a zero-prestige heya fails it
     const world = makeMockWorld({
       heyas: new Map([["heya-1", makeMockHeya("heya-1")]]),
-      sponsorPool: {
+      economy: { sponsorPool: {
         sponsors: new Map([["sp-1", sponsor]]),
         koenkais: new Map([
           ["k-1", { koenkaiId: "k-1", heyaId: "heya-1", strengthBand: "weak", members: [{ relId: "rel-sp-1", sponsorId: "sp-1", targetType: "heya", targetId: "heya-1", role: "koenkai_member", strength: 2, startedAtTick: 0 }], createdAtTick: 0, lastChangedTick: 0 } as Koenkai],
         ]),
-      } as never,
+      } as never }
     }) as never;
 
     const impact = processSponsorChurn(world);
     const resolved = resolveImpacts(world, [impact]);
 
-    const after = resolved.sponsorPool!.sponsors.get("sp-1")!;
+    const after = resolved.economy.sponsorPool!.sponsors.get("sp-1")!;
     // The regression being pinned: before the fix, churn stamped
     // active:false — the sponsor could never be re-recruited by anyone and
     // the league pool drained one-way.
@@ -50,12 +50,12 @@ describe("sponsor re-sign cooldown", () => {
     });
     const world = makeMockWorld({
       heyas: new Map([["heya-1", makeMockHeya("heya-1")]]),
-      sponsorPool: {
+      economy: { sponsorPool: {
         sponsors: new Map([["sp-1", sponsor]]),
         koenkais: new Map([
           ["k-1", { koenkaiId: "k-1", heyaId: "heya-1", strengthBand: "weak", members: [{ relId: "rel-sp-1", sponsorId: "sp-1", targetType: "heya", targetId: "heya-1", role: "koenkai_member", strength: 2, startedAtTick: 0 }], createdAtTick: 0, lastChangedTick: 0 } as Koenkai],
         ]),
-      } as never,
+      } as never }
     }) as never;
     const impact = processSponsorChurn(world);
     return resolveImpacts(world, [impact]);
@@ -63,7 +63,7 @@ describe("sponsor re-sign cooldown", () => {
 
   it("stamps departure memory on the churned sponsor", () => {
     const resolved = churnedWorld();
-    const after = resolved.sponsorPool!.sponsors.get("sp-1")!;
+    const after = resolved.economy.sponsorPool!.sponsors.get("sp-1")!;
     expect(after.departedHeyaId).toBe("heya-1");
     expect(after.departedAtTick).toBeTypeOf("number");
   });

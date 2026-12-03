@@ -22,17 +22,17 @@ describe("processWeeklyMediaBoundary", () => {
       mediaHeat: { r1: 80, r2: 5, r3: 50 },
       heyaPressure: { h1: 10 },
     });
-    const world = makeMockWorld({ mediaState } as Partial<WorldState>);
+    const world = makeMockWorld({ economy: { mediaState } } as Partial<WorldState>);
 
     const impact = processWeeklyMediaBoundary(world);
     const updated = resolveImpacts(world, [impact]);
 
     // 80 >= 70 (HIGH) → decay 4 → 76
-    expect(updated.mediaState!.mediaHeat["r1"]).toBe(76);
+    expect(updated.economy.mediaState!.mediaHeat["r1"]).toBe(76);
     // 5 < 40 (LOW) → decay 2 → 3
-    expect(updated.mediaState!.mediaHeat["r2"]).toBe(3);
+    expect(updated.economy.mediaState!.mediaHeat["r2"]).toBe(3);
     // 50 >= 40 (MEDIUM) → decay 3 → 47
-    expect(updated.mediaState!.mediaHeat["r3"]).toBe(47);
+    expect(updated.economy.mediaState!.mediaHeat["r3"]).toBe(47);
   });
 
   it("decays all pressure values and removes zeroed entries", () => {
@@ -40,21 +40,21 @@ describe("processWeeklyMediaBoundary", () => {
       mediaHeat: {},
       heyaPressure: { h1: 10, h2: 2, h3: 50 },
     });
-    const world = makeMockWorld({ mediaState } as Partial<WorldState>);
+    const world = makeMockWorld({ economy: { mediaState } } as Partial<WorldState>);
 
     const impact = processWeeklyMediaBoundary(world);
     const updated = resolveImpacts(world, [impact]);
 
     // All decay by 3 (PRESSURE_DECAY_RATE)
-    expect(updated.mediaState!.heyaPressure["h1"]).toBe(7);
+    expect(updated.economy.mediaState!.heyaPressure["h1"]).toBe(7);
     // 2 - 3 = -1 → clamped to 0 → removed
-    expect(updated.mediaState!.heyaPressure["h2"]).toBeUndefined();
-    expect(updated.mediaState!.heyaPressure["h3"]).toBe(47);
+    expect(updated.economy.mediaState!.heyaPressure["h2"]).toBeUndefined();
+    expect(updated.economy.mediaState!.heyaPressure["h3"]).toBe(47);
   });
 
   it("returns empty impact when mediaState is missing", () => {
     const world = makeMockWorld();
-    world.mediaState = undefined as unknown as MediaState;
+    world.economy.mediaState = undefined as unknown as MediaState;
 
     const impact = processWeeklyMediaBoundary(world);
     expect(impact.worldFields).toBeUndefined();
@@ -65,16 +65,16 @@ describe("processWeeklyMediaBoundary", () => {
       mediaHeat: { r1: 100, r2: 70, r3: 40, r4: 39 },
       heyaPressure: {},
     });
-    const world = makeMockWorld({ mediaState } as Partial<WorldState>);
+    const world = makeMockWorld({ economy: { mediaState } } as Partial<WorldState>);
 
     const impact = processWeeklyMediaBoundary(world);
     const updated = resolveImpacts(world, [impact]);
 
     // All should survive (100→96, 70→66, 40→37, 39→37)
-    expect(updated.mediaState!.mediaHeat["r1"]).toBe(96);
-    expect(updated.mediaState!.mediaHeat["r2"]).toBe(66);
-    expect(updated.mediaState!.mediaHeat["r3"]).toBe(37);
-    expect(updated.mediaState!.mediaHeat["r4"]).toBe(37);
+    expect(updated.economy.mediaState!.mediaHeat["r1"]).toBe(96);
+    expect(updated.economy.mediaState!.mediaHeat["r2"]).toBe(66);
+    expect(updated.economy.mediaState!.mediaHeat["r3"]).toBe(37);
+    expect(updated.economy.mediaState!.mediaHeat["r4"]).toBe(37);
   });
 });
 

@@ -64,10 +64,10 @@ function activeBashoWorld(): WorldState {
         ["west", { wins: 0, losses: 0 }],
       ]),
     }),
-    sponsorPool: {
+    economy: { sponsorPool: {
       sponsors: new Map(),
       koenkais: new Map(),
-    } as unknown as SponsorPool,
+    } as unknown as SponsorPool },
     rivalriesState: { pairs: {}, version: "1.0.0" } as never,
   });
 }

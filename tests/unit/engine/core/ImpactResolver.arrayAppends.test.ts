@@ -17,15 +17,15 @@ describe("Bug S: myosekiMarket.history uses append order (consistent with other 
       myosekiId: "m1",
     } as MyosekiTransaction;
     const world = makeMockWorld({
-      myosekiMarket: {
+      economy: { myosekiMarket: {
         stocks: {},
         history: [existingTx],
-      } as any,
+      } as any }
     });
     const builder = createImpactBuilder("test");
     builder.appendToWorldArray("myosekiMarket.history", [newTx]);
     const nextWorld = resolveImpacts(world, [builder.build()]);
-    const history = nextWorld.myosekiMarket?.history;
+    const history = nextWorld.economy.myosekiMarket?.history;
     expect(history).toBeDefined();
     expect(history).toHaveLength(2);
     // New item should be at the END (append), not the beginning (prepend)
@@ -37,7 +37,7 @@ describe("Bug S: myosekiMarket.history uses append order (consistent with other 
 describe("applyArrayAppends — id collision dedupe", () => {
   it("remints a colliding appended .id with a deterministic suffix", () => {
     const world = makeMockWorld({
-      governanceLog: [
+      economy: { governanceLog: [
         {
           id: "GR-AAAA",
           date: "Y1",
@@ -47,7 +47,7 @@ describe("applyArrayAppends — id collision dedupe", () => {
           reason: "r",
           effects: {},
         },
-      ] as any,
+      ] as any }
     });
     const builder = createImpactBuilder("test");
     // Two rulings minted the same GR id (same heya/day/reason batch).
@@ -72,7 +72,7 @@ describe("applyArrayAppends — id collision dedupe", () => {
       },
     ] as any);
     const next = resolveImpacts(world, [builder.build()]);
-    const ids = (next.governanceLog ?? []).map((g: any) => g.id);
+    const ids = (next.economy.governanceLog ?? []).map((g: any) => g.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids[0]).toBe("GR-AAAA");
     expect(ids[1]).not.toBe("GR-AAAA");
@@ -81,17 +81,17 @@ describe("applyArrayAppends — id collision dedupe", () => {
   });
 
   it("leaves unique appends untouched", () => {
-    const world = makeMockWorld({ governanceLog: [] as any });
+    const world = makeMockWorld({ economy: { governanceLog: [] as any }});
     const builder = createImpactBuilder("test");
     builder.appendToWorldArray("governanceLog", [{ id: "GR-1" }, { id: "GR-2" }] as any);
     const next = resolveImpacts(world, [builder.build()]);
-    expect((next.governanceLog ?? []).map((g: any) => g.id)).toEqual(["GR-1", "GR-2"]);
+    expect((next.economy.governanceLog ?? []).map((g: any) => g.id)).toEqual(["GR-1", "GR-2"]);
   });
 
   it("still remints intra-batch duplicate .id values when existing is empty", () => {
     // Edge the appendDeduped fast-path must preserve: dedupe runs even with an
     // empty existing array — two appended items sharing an id must not both land.
-    const world = makeMockWorld({ governanceLog: [] as any });
+    const world = makeMockWorld({ economy: { governanceLog: [] as any }});
     const builder = createImpactBuilder("test");
     builder.appendToWorldArray("governanceLog", [
       { id: "GR-DUP" },
@@ -99,7 +99,7 @@ describe("applyArrayAppends — id collision dedupe", () => {
       { id: "GR-OTHER" },
     ] as any);
     const next = resolveImpacts(world, [builder.build()]);
-    const ids = (next.governanceLog ?? []).map((g: any) => g.id);
+    const ids = (next.economy.governanceLog ?? []).map((g: any) => g.id);
     expect(new Set(ids).size).toBe(3);
     expect(ids[0]).toBe("GR-DUP");
     expect(ids[2]).toBe("GR-OTHER");
@@ -108,7 +108,7 @@ describe("applyArrayAppends — id collision dedupe", () => {
   it("appends items without an .id verbatim, preserving order", () => {
     // MatchSchedule-shaped items (keyed by boutId, no .id) must not be touched —
     // the dedupe pass is unreachable for them by construction.
-    const world = makeMockWorld({ governanceLog: [] as any });
+    const world = makeMockWorld({ economy: { governanceLog: [] as any }});
     const builder = createImpactBuilder("test");
     builder.appendToWorldArray("governanceLog", [
       { boutId: "b1", day: 1 },
@@ -116,7 +116,7 @@ describe("applyArrayAppends — id collision dedupe", () => {
       { boutId: "b3", day: 1 },
     ] as any);
     const next = resolveImpacts(world, [builder.build()]);
-    const items = next.governanceLog ?? [];
+    const items = next.economy.governanceLog ?? [];
     expect(items).toHaveLength(3);
     expect(items.map((m: any) => m.boutId)).toEqual(["b1", "b2", "b3"]);
   });

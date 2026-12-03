@@ -58,6 +58,7 @@ describe("fillVacanciesForNPC", () => {
     const world = MockFactory.createWorld({
       heyas: new Map([[heyaId, MockFactory.createHeya(heyaId)]]),
       recruitment: { talentPool: makeTalentPool("cand-1") },
+      economy: {},
     });
     // Empty all visible slots
     if (world.recruitment.talentPool) {
@@ -76,6 +77,7 @@ describe("fillVacanciesForNPC", () => {
       rikishi: new Map(),
       seed: "talent-test-seed",
       recruitment: { talentPool: makeTalentPool("cand-1") },
+      economy: {},
     });
 
     if (world.recruitment.talentPool) {
@@ -100,6 +102,7 @@ describe("fillVacanciesForNPC", () => {
       rikishi: new Map(),
       seed: "talent-test-seed",
       recruitment: { talentPool: makeTalentPool("cand-1") },
+      economy: {},
     });
 
     if (world.recruitment.talentPool) {
@@ -134,6 +137,7 @@ describe("materializeCandidateToRikishiInternal", () => {
   it("returns empty impact when candidate does not exist", () => {
     const world = MockFactory.createWorld({
       recruitment: { talentPool: makeTalentPool("cand-1") },
+      economy: {},
     });
     const impact = materialize(world, "non-existent-id" as Id, "some-heya" as Id).impact;
     expect(impact.entities?.rikishiUpdates?.size ?? 0).toBe(0);
@@ -146,6 +150,7 @@ describe("materializeCandidateToRikishiInternal", () => {
       heyas: new Map([[heyaId, heya]]),
       seed: "materialize-identity-seed",
       recruitment: { talentPool: makeTalentPool("cand-identity") },
+      economy: {},
     });
     const candidate = world.recruitment.talentPool!.candidates["cand-identity"];
 
@@ -172,6 +177,7 @@ describe("materializeCandidateToRikishiInternal", () => {
       heyas: new Map([[heyaId, heya]]),
       seed: "materialize-seed",
       recruitment: { talentPool: makeTalentPool("cand-1") },
+      economy: {},
     });
 
     const impact = materialize(world, "cand-1" as Id, heyaId).impact;
@@ -187,6 +193,7 @@ describe("materializeCandidateToRikishiInternal", () => {
       heyas: new Map([[heyaId, heya]]),
       seed: "materialize-seed",
       recruitment: { talentPool: makeTalentPool("cand-1") },
+      economy: {},
     });
 
     const impact = materialize(world, "cand-1" as Id, heyaId).impact;
@@ -204,6 +211,7 @@ describe("materializeCandidateToRikishiInternal", () => {
       heyas: new Map([[heyaId, heya]]),
       seed: "materialize-seed",
       recruitment: { talentPool: makeTalentPool("cand-1") },
+      economy: {},
     });
 
     const { impact, nextCandidates, nextPools } = materialize(world, "cand-1" as Id, heyaId);
@@ -230,6 +238,7 @@ describe("materialization duplicate guard", () => {
       rikishi: new Map([["person-cand-1" as Id, existing]]),
       seed: "dup-guard-seed",
       recruitment: { talentPool: makeTalentPool("cand-1") },
+      economy: {},
     });
 
     const { impact, nextCandidates, nextPools } = materialize(world, "cand-1" as Id, heyaId);
@@ -307,6 +316,7 @@ describe("finalizeSignedCandidates", () => {
   it("returns empty impact when no candidates are signed", () => {
     const world = MockFactory.createWorld({
       recruitment: { talentPool: makeTalentPool("cand-1", "available") },
+      economy: {},
     });
 
     const impact = finalizeSignedCandidates(world);
@@ -363,6 +373,7 @@ function makeWorldForBidding(heyaIds: string[], candidateIds: string[]): WorldSt
     rikishi: new Map(),
     seed: "bidding-test-seed",
     recruitment: { talentPool: tp },
+    economy: {},
   });
 }
 

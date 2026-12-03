@@ -31,9 +31,9 @@ export function boundHistoryArrays(world: WorldState): WorldState {
   const historyLen = world.history?.length ?? 0;
   const awardLogLen = world.awardLog?.length ?? 0;
   const almanacLen = world.almanacSnapshots?.length ?? 0;
-  const governanceLen = world.governanceLog?.length ?? 0;
-  const encouragementLen = world.encouragementLog?.length ?? 0;
-  const councilHistoryLen = world.rikishiCouncil?.history.length ?? 0;
+  const governanceLen = world.economy.governanceLog?.length ?? 0;
+  const encouragementLen = world.economy.encouragementLog?.length ?? 0;
+  const councilHistoryLen = world.economy.rikishiCouncil?.history.length ?? 0;
 
   if (
     historyLen <= HISTORY_MAX_ENTRIES &&
@@ -60,19 +60,25 @@ export function boundHistoryArrays(world: WorldState): WorldState {
     updates.almanacSnapshots = world.almanacSnapshots.slice(almanacLen - ALMANAC_SNAPSHOTS_MAX);
   }
 
-  if (governanceLen > HISTORY_MAX_ENTRIES && world.governanceLog) {
-    updates.governanceLog = world.governanceLog.slice(governanceLen - HISTORY_MAX_ENTRIES);
+  const economyUpdates: Partial<WorldState["economy"]> = {};
+
+  if (governanceLen > HISTORY_MAX_ENTRIES && world.economy.governanceLog) {
+    economyUpdates.governanceLog = world.economy.governanceLog.slice(governanceLen - HISTORY_MAX_ENTRIES);
   }
 
-  if (encouragementLen > HISTORY_MAX_ENTRIES && world.encouragementLog) {
-    updates.encouragementLog = world.encouragementLog.slice(encouragementLen - HISTORY_MAX_ENTRIES);
+  if (encouragementLen > HISTORY_MAX_ENTRIES && world.economy.encouragementLog) {
+    economyUpdates.encouragementLog = world.economy.encouragementLog.slice(encouragementLen - HISTORY_MAX_ENTRIES);
   }
 
-  if (councilHistoryLen > HISTORY_MAX_ENTRIES && world.rikishiCouncil) {
-    updates.rikishiCouncil = {
-      ...world.rikishiCouncil,
-      history: world.rikishiCouncil.history.slice(councilHistoryLen - HISTORY_MAX_ENTRIES),
+  if (councilHistoryLen > HISTORY_MAX_ENTRIES && world.economy.rikishiCouncil) {
+    economyUpdates.rikishiCouncil = {
+      ...world.economy.rikishiCouncil,
+      history: world.economy.rikishiCouncil.history.slice(councilHistoryLen - HISTORY_MAX_ENTRIES),
     };
+  }
+
+  if (Object.keys(economyUpdates).length > 0) {
+    updates.economy = { ...world.economy, ...economyUpdates };
   }
 
   return { ...world, ...updates };
