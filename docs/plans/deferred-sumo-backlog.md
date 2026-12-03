@@ -73,7 +73,7 @@ The cultural/person-identity slices contributed roughly half the breach
   statically linked. Any reduction work must preserve byte-level determinism
   and re-measure with `bench-pipelines` + the bundleBudget gate.
 
-### D5 — U20 cultural-compatibility interaction consumption ⏸ OPEN (only uranai-plan release gap)
+### D5 — U20 cultural-compatibility interaction consumption 🔶 PARTIAL (core landed; staff leg open)
 
 The uranai/cultural plan (section 3.4) requires folklore compatibility to
 influence the cultural *response* at actual interaction completion —
@@ -87,6 +87,15 @@ with zero objective ability/training/health/morale-math/judging/bout-outcome
 effect; consume once per completion, never farmed by repeated assignment;
 no O(N²) all-pairs precomputed matrix. Test-first per the plan contract:
 write the U20 suite before touching the interaction services.
+
+**2026-12-03 update:** core implemented and verified — `interactionResponses.ts`
+wired into mentor/sparring/degeiko weekly completion; 7-test U20 suite green
+covering once-per-completion, anti-farming, shared-experience dominance,
+directional asymmetry, no-matrix structure, and cross-heya degeiko; 225
+training/uranai/merge regression tests green. **Remaining open leg:** staff
+weekly context — no pairwise staff-completion event exists in the current
+staff system, so there is nothing to hook without first defining what a staff
+interaction completion is; needs a design decision before implementation.
 
 ## Verified-complete plans (deleted 2026-11-29)
 
