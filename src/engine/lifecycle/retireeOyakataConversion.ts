@@ -20,6 +20,7 @@ import { generateAvatarIdentity } from "@/engine/generation/avatarGenerator";
 import { recordOyakataHandover } from "@/engine/legacy/lineage";
 import { rngForWorld, SeededRNG } from "@/engine/core/rng";
 import { generateFullRikishi } from "@/engine/generation/CandidateBuilder";
+import { queueRikishiIdentityAndFamilyNetwork } from "@/engine/generation/FamilyNetworkService";
 import { enrollInMaezumo } from "@/engine/basho/maezumoPrelims";
 import {
   FOUNDING_CHANCE,
@@ -499,7 +500,9 @@ export function maybeFoundStable(
         rankNumber: i + 1,
       });
       seeded.push(r.id);
-      builder.addRikishi(enrollInMaezumo({ ...r, heyaId: result.heya.id }));
+      const enrolledDeshi = enrollInMaezumo({ ...r, heyaId: result.heya.id });
+      queueRikishiIdentityAndFamilyNetwork(world, builder, enrolledDeshi);
+      builder.addRikishi(enrolledDeshi);
     }
     result.heya.rikishiIds = seeded;
   }

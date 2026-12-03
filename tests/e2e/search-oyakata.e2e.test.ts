@@ -388,13 +388,17 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
     // within their bucket or the click lands on a different entity's page.
     const uniqueName = (list: any[], self: any) =>
       list.filter((x: any) => x.name === self.name).length === 1;
+    // Oyakata names are inherited elder names and legitimately repeat across
+    // historical incumbents. The click path already disambiguates with the
+    // heya name, so requiring a globally unique name made the fixture depend
+    // on incidental name-generation collisions rather than the behavior under
+    // test.
     const npcO = allOyakata.find(
       (o: any) =>
         o.heyaId !== playerHeyaId &&
         o.name &&
         !o.isEmeritus &&
-        !covered(o.heyaId) &&
-        uniqueName(allOyakata, o)
+        !covered(o.heyaId)
     );
     const allStaff = toArr(w.staff);
     const staff = allStaff.find((s: any) => s.name && uniqueName(allStaff, s)) ?? null;

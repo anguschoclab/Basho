@@ -20,6 +20,7 @@ import {
   type MatchPairing,
 } from "@/engine/matchmaking/index";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
+import { queueRikishiIdentityAndFamilyNetwork } from "@/engine/generation/FamilyNetworkService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import {
@@ -208,7 +209,10 @@ export function scheduleAllDivisionsDay(args: {
   });
 
   const builder = createImpactBuilder("scheduleAllDivisionsDay");
-  for (const maezumo of plan.maezumoToAdd) builder.addRikishi(maezumo);
+  for (const maezumo of plan.maezumoToAdd) {
+    queueRikishiIdentityAndFamilyNetwork(args.world, builder, maezumo);
+    builder.addRikishi(maezumo);
+  }
 
   // Surface callups involving the player's stable — a player's rikishi
   // stepping onto a higher card (or hosting one) is player-facing news.

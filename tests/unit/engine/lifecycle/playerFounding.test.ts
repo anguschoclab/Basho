@@ -86,6 +86,8 @@ describe("foundPlayerStable — effects", () => {
     expect(newHeya.branchedFromHeyaId).toBe("player_h");
     expect(newHeya.ichimon).toBe("Dewanoumi"); // inherits parent clan
     expect(newHeya.foundedYear).toBe(2026);
+    expect(newHeya.foundedDate).toEqual({ year: 2026, month: 1, day: 1 });
+    expect(newHeya.foundingProvenance).toBe("in_game_branch");
     expect(newHeya.oyakataId).toBe("player_o");
     expect(next.oyakata.get("player_o")?.heyaId).toBe(newHeyaId);
 
@@ -111,5 +113,10 @@ describe("foundPlayerStable — effects", () => {
     const newHeya = next.heyas.get(next.playerHeyaId!)!;
     expect(newHeya.rikishiIds!.length).toBeGreaterThanOrEqual(2);
     expect(newHeya.rikishiIds!.length).toBeLessThanOrEqual(3);
+    for (const id of newHeya.rikishiIds!) {
+      const rikishi = next.rikishi.get(id)!;
+      expect(rikishi.personId).toBeTruthy();
+      expect(next.personIdentities?.get(rikishi.personId!)).toBeDefined();
+    }
   });
 });

@@ -14,6 +14,7 @@
 
 import type { WorldState } from "@/engine/types/world";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
+import { queueRikishiIdentityAndFamilyNetwork } from "@/engine/generation/FamilyNetworkService";
 import type { ImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { Oyakata, OyakataArchetype, SuccessionReadiness } from "@/engine/types/oyakata";
 import { getHeya } from "@/engine/core/queries";
@@ -112,7 +113,9 @@ export function foundPlayerStable(world: WorldState, builder: ImpactBuilder): bo
         rankNumber: i + 1,
       });
       seeded.push(r.id);
-      builder.addRikishi(enrollInMaezumo({ ...r, heyaId: newHeyaId }));
+      const enrolledDeshi = enrollInMaezumo({ ...r, heyaId: newHeyaId });
+      queueRikishiIdentityAndFamilyNetwork(world, builder, enrolledDeshi);
+      builder.addRikishi(enrolledDeshi);
     }
     result.heya.rikishiIds = seeded;
   }

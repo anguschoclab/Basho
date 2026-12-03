@@ -109,6 +109,10 @@ describe("genesis foundedYear backfill (V22-15)", () => {
       expect(Number.isInteger(heya.foundedYear)).toBe(true);
       expect(heya.foundedYear!).toBeLessThanOrEqual(2026);
       expect(heya.foundedYear!).toBeGreaterThan(1800);
+      expect(heya.foundedDate?.year).toBe(heya.foundedYear);
+      expect(heya.foundedDate?.month).toBeGreaterThanOrEqual(1);
+      expect(heya.foundedDate?.month).toBeLessThanOrEqual(12);
+      expect(heya.foundingProvenance).toBe("genesis_fictional");
     }
   });
 
@@ -133,6 +137,7 @@ describe("genesis foundedYear backfill (V22-15)", () => {
     const byName = new Map([...again.heyaMap.values()].map((h) => [h.name, h]));
     for (const heya of heyaMap.values()) {
       expect(byName.get(heya.name)?.foundedYear).toBe(heya.foundedYear);
+      expect(byName.get(heya.name)?.foundedDate).toEqual(heya.foundedDate);
     }
   });
 });

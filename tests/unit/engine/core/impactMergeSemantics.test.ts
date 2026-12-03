@@ -85,6 +85,23 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
     expect(update).toEqual({ b: 2 });
   });
 
+  it("culture record patches merge key-by-key instead of discarding sibling receipts", () => {
+    const date = { year: 2026, month: 1, day: 2 };
+    const i1 = createImpactBuilder("t1").patchHeyaCulture("h", {
+      receipts: {
+        first: { actionKey: "first", heyaId: "h", targetPersonId: "p", date, kind: "ritual", resultBand: "accepted" },
+      },
+    }).build();
+    const i2 = createImpactBuilder("t2").patchHeyaCulture("h", {
+      receipts: {
+        second: { actionKey: "second", heyaId: "h", targetPersonId: "p", date, kind: "birthday", resultBand: "completed" },
+      },
+    }).build();
+    const merged = mergeImpacts([i1, i2]);
+    const receipts = merged.culturePatches?.get("h")?.receipts ?? {};
+    expect(Object.keys(receipts).sort()).toEqual(["first", "second"]);
+  });
+
   it("resolveImpacts never mutates the input world — results are new object graphs", () => {
     const world = MockFactory.createWorld();
     const r = MockFactory.createRikishi("r-merge");

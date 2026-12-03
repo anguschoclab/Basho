@@ -3,7 +3,8 @@ import type { ImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { FamilyRelation, FamilyRelationKind, PersonIdentity } from "@/engine/types/person";
 import type { WorldState } from "@/engine/types/world";
-import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
+import { createPersonIdentity, personIdForRole } from "@/engine/generation/PersonIdentityService";
+import { isValidCivilDate } from "@/engine/calendar/civilDate";
 import { JAPANESE_FAMILY_NAMES, JAPANESE_GIVEN_NAMES } from "@/constants/engine/generation";
 import { RANK_HIERARCHY } from "@/engine/types/banzuke";
 
@@ -122,6 +123,38 @@ export function ensureRikishiFamilyNetwork(world: WorldState, rikishi: Rikishi):
 /** Queue a runtime family network through the impact system. */
 export function queueRikishiFamilyNetwork(world: WorldState, builder: ImpactBuilder, rikishi: Rikishi): void {
   for (const person of buildRikishiFamilyNetworkUpserts(world, rikishi)) builder.upsertPersonIdentity(person);
+}
+
+/** Queue the rikishi's canonical person identity (when a runtime factory did
+ * not already mint one) together with the family-network upserts in one
+ * impact path. Runtime rikishi factories must use this helper rather than
+ * adding the wrestler first and hoping a later bootstrap pass backfills the
+ * person graph. */
+export function queueRikishiIdentityAndFamilyNetwork(world: WorldState, builder: ImpactBuilder, rikishi: Rikishi): void {
+  if (!rikishi.personId) rikishi.personId = personIdForRole("rikishi", rikishi.id);
+  let subject = world.personIdentities?.get(rikishi.personId);
+  if (!subject) {
+    const explicitBirthDate =
+      rikishi.birthMonth !== undefined && rikishi.birthDay !== undefined
+        ? { year: rikishi.birthYear, month: rikishi.birthMonth, day: rikishi.birthDay }
+        : undefined;
+    subject = createPersonIdentity({
+      id: rikishi.personId,
+      seed: world.seed,
+      birthYear: rikishi.birthYear,
+      birthDate: explicitBirthDate && isValidCivilDate(explicitBirthDate) ? explicitBirthDate : undefined,
+      birthplaceContext: "active_rikishi",
+      originHint: rikishi.origin,
+      sex: "male",
+    });
+    builder.upsertPersonIdentity(subject);
+  }
+  const identityWorld = {
+    ...world,
+    personIdentities: new Map(world.personIdentities ?? []),
+  };
+  identityWorld.personIdentities.set(subject.id, subject);
+  queueRikishiFamilyNetwork(identityWorld, builder, rikishi);
 }
 
 /** Bootstrap bounded family entities where they are most narratively relevant:

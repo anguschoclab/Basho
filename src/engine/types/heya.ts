@@ -1,3 +1,4 @@
+import type { CivilDate } from "@/engine/calendar/civilDate";
 /**
  * Heya (Stable) Types
  */
@@ -151,6 +152,12 @@ export interface Heya {
    * trustee, not a folding verdict.
    */
   foundedYear?: number;
+
+  /** Canonical founding anniversary. Genesis dates are explicitly fictional
+   * proleptic-Gregorian observance dates; in-game foundings use the live civil
+   * calendar date. `foundedYear` remains as the legacy indexed mirror. */
+  foundedDate?: CivilDate;
+  foundingProvenance?: "genesis_fictional" | "in_game_branch" | "in_game_founding";
 
   /**
    * Signature shikona prefix for the stable — most wrestlers inherit this

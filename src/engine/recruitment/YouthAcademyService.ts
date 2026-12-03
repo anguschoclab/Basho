@@ -23,6 +23,7 @@ import { rngFromSeed } from "@/engine/core/rng";
 import { ensureUniqueShikona } from "@/engine/shikona/uniqueness";
 import { generateAvatarIdentity } from "@/engine/generation/avatarGenerator";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
+import { queueRikishiIdentityAndFamilyNetwork } from "@/engine/generation/FamilyNetworkService";
 import type { Rikishi, RikishiStats } from "@/engine/types/rikishi";
 import type { Rank, Division } from "@/engine/types/banzuke";
 import { clamp, clampInt } from "@/engine/utils/math";
@@ -399,7 +400,9 @@ export function promoteIntake(world: WorldState, heyaId: string, prospectId: str
     newRikishi.name = uniqueName;
   }
   // §3 maezumo — academy graduates enter as unranked shin-deshi.
-  builder.addRikishi(enrollInMaezumo(newRikishi));
+  const enrolledProspect = enrollInMaezumo(newRikishi);
+  queueRikishiIdentityAndFamilyNetwork(world, builder, enrolledProspect);
+  builder.addRikishi(enrolledProspect);
 
   // Add to heya roster
   const currentRoster = dedupeIdList(heya.rikishiIds ?? []) ?? [];

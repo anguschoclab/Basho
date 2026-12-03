@@ -25,6 +25,7 @@ import type { ImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { SeededRNG } from "@/engine/core/rng";
 import { convertCandidateToRikishi } from "@/engine/generation/CandidateBuilder";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
+import { queueRikishiIdentityAndFamilyNetwork } from "@/engine/generation/FamilyNetworkService";
 import { candidateConsumesForeignSlot } from "@/engine/generation/talentPoolReads";
 import { assessMaezumo } from "@/engine/generation/MaezumoService";
 import { generateShikona } from "@/engine/shikona/generateShikona";
@@ -144,6 +145,7 @@ function mintSibling(
     );
   }
 
+  queueRikishiIdentityAndFamilyNetwork(world, builder, sibling);
   builder.addRikishi(sibling);
   const sibHeya = world.heyas.get(siblingHeyaId);
   if (sibHeya) {

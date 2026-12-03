@@ -14,6 +14,8 @@ import { generateOyakata } from "@/engine/npc/personas/oyakataPersonalities";
 import { generateAvatarIdentity } from "@/engine/generation/avatarGenerator";
 import { HEYA_SIGNATURE_PREFIXES, extractPrefixFromShikona } from "@/engine/shikona/heyaPrefixes";
 import { WorldState } from "@/engine/types/world";
+import { civilDaysInMonth, type CivilDate } from "@/engine/calendar/civilDate";
+import { getWorldCivilDate } from "@/engine/calendar/worldCivilDate";
 import { FOUNDING_SEED_FUNDS, HEYA_COUNT_CAP } from "@/constants/engine/economic";
 import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
 import {
@@ -83,6 +85,19 @@ export function foundingYearForGenesisStable(
   return lo + (stableNameHash(name) % (hi - lo + 1));
 }
 
+/** Deterministic genesis founding anniversary. Pre-1873 dates are fictional
+ * proleptic-Gregorian observance dates, explicitly not historical claims. */
+export function foundingDateForGenesisStable(
+  name: string,
+  band: NonNullable<Heya["statureBand"]>
+): CivilDate {
+  const year = foundingYearForGenesisStable(name, band);
+  const hash = stableNameHash(`${name}:anniversary`);
+  const month = 1 + (hash % 12);
+  const day = 1 + (Math.floor(hash / 12) % civilDaysInMonth(month, year));
+  return { year, month, day };
+}
+
 export function createHeyaWithOyakata(args: {
   id: string;
   name: string;
@@ -147,6 +162,8 @@ export function createHeyaWithOyakata(args: {
     // to its stature band's target.
     rosterTarget: HEYA_ROSTER_TARGETS[name] ?? ROSTER_TARGET_BY_STATURE[statureBand],
     foundedYear: foundingYearForGenesisStable(name, statureBand),
+    foundedDate: foundingDateForGenesisStable(name, statureBand),
+    foundingProvenance: "genesis_fictional",
     prestigeBand: tier < HEYA_ELITE_TIER_THRESHOLD ? "elite" : "respected",
     facilitiesBand: "adequate",
     koenkaiBand: "moderate",
@@ -217,6 +234,8 @@ export function foundStable(
   heya.funds = FOUNDING_SEED_FUNDS;
   heya.statureBand = "new";
   heya.foundedYear = world.year;
+  heya.foundedDate = getWorldCivilDate(world);
+  heya.foundingProvenance = opts?.parentHeyaId ? "in_game_branch" : "in_game_founding";
   heya.prestigeBand = "modest";
   heya.rikishiIds = [];
   // JSA branch model: a new stable is a dokuritsu branch of the founder's
