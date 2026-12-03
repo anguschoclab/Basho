@@ -70,7 +70,9 @@ describe("culture date preparation", () => {
     const next = resolveImpacts(world, [impact]);
     expect(next.culture?.heyas.h?.activeEffects?.p).toBeUndefined();
     expect(Object.keys(next.culture?.heyas.h?.activeEffects ?? {})).not.toContain("p");
-    expect(daysUntilNextCultureBreakpoint(next, { year: 2026, month: 1, day: 4 })).toBe(Number.MAX_SAFE_INTEGER);
+    // The expired effect no longer gates advancement; the next breakpoint is
+    // the New-Year yakudoshi boundary (2026-01-04 → 2027-01-01 = 362 days).
+    expect(daysUntilNextCultureBreakpoint(next, { year: 2026, month: 1, day: 4 })).toBe(362);
   });
 
   it("reports the number of days to the next scheduled cultural breakpoint", () => {

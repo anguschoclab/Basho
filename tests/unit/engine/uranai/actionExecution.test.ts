@@ -37,6 +37,24 @@ describe("cultural action execution", () => {
     expect(world.heyas.get("h")?.funds).toBe(5_000_000);
   });
 
+  it("accumulates payments, readings, receipts, and cooldowns across different successful actions", () => {
+    // Regression: the impact resolver used to replace (not merge) the nested
+    // payments/readings/scheduledActions/cooldowns records, so each new
+    // cultural action silently wiped the evidence of every prior one.
+    const world = worldWithPerson();
+    const first = commitCulturalAction(world, { kind: "consultation", tradition: "nineStarKi", actorHeyaId: "h", targetPersonId: "p", date: day });
+    const once = resolveImpacts(world, [first.impact]);
+    const second = commitCulturalAction(once, { kind: "consultation", tradition: "western", actorHeyaId: "h", targetPersonId: "p", date: day });
+    expect(second.result.status).toBe("applied");
+    const twice = resolveImpacts(once, [second.impact]);
+    const culture = twice.culture?.heyas.h;
+    expect(Object.keys(culture?.payments ?? {})).toHaveLength(2);
+    expect(Object.keys(culture?.readings ?? {})).toHaveLength(2);
+    expect(Object.keys(culture?.receipts ?? {})).toHaveLength(2);
+    expect(Object.keys(culture?.cooldowns ?? {})).toHaveLength(2);
+    expect(twice.heyas.get("h")?.funds).toBe(5_000_000 - 60_000);
+  });
+
   it("rejects a same-period semantic retry without rerolling or charging again", () => {
     const world = worldWithPerson();
     const request = { kind: "consultation" as const, tradition: "nineStarKi" as const, actorHeyaId: "h", targetPersonId: "p", date: day };

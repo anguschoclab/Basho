@@ -560,13 +560,31 @@ export class ImpactBuilder {
   patchHeyaCulture(heyaId: string, patch: Partial<HeyaCultureState>): ImpactBuilder {
     if (!this.impact.culturePatches) this.impact.culturePatches = new Map();
     const existing = this.impact.culturePatches.get(heyaId);
-    this.impact.culturePatches.set(heyaId, existing ? { ...existing, ...patch } : patch);
+    this.impact.culturePatches.set(heyaId, mergeHeyaCulturePatch(existing, patch));
     return this;
   }
 
   build(): StateImpact {
     return this.impact;
   }
+}
+
+/** Compose two partial heya-culture patches without clobbering sibling nested
+ * records. Producers write incremental single-key rows (one payment, one
+ * receipt, one cooldown), so a flat spread of the top-level patch object would
+ * silently discard every earlier nested row queued on the same builder/impact.
+ * Undefined nested values are preserved — they carry removal semantics for the
+ * resolver's mergeRecordWithRemovals. */
+export function mergeHeyaCulturePatch(
+  existing: Partial<HeyaCultureState> | undefined,
+  patch: Partial<HeyaCultureState>
+): Partial<HeyaCultureState> {
+  if (!existing) return patch;
+  const merged: Partial<HeyaCultureState> = { ...existing, ...patch };
+  for (const key of ["payments", "knowledge", "scheduledActions", "activeEffects", "receipts", "readings", "cooldowns"] as const) {
+    if (existing[key] || patch[key]) merged[key] = { ...(existing[key] ?? {}), ...(patch[key] ?? {}) } as never;
+  }
+  return merged;
 }
 
 /**

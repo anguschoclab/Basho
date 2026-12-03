@@ -110,7 +110,6 @@ export function CulturalCareControls({
   const nextTaian = today ? findNextRokuyoDate(today, "taian") : undefined;
   const consultCost = CULTURAL_ACTION_COSTS.consultation;
   const ritualCost = CULTURAL_ACTION_COSTS.ritual;
-  const scheduleCost = CULTURAL_ACTION_COSTS.scheduled_event;
   const selectClass = "bg-transparent border border-[hsl(var(--border))] rounded px-2 py-1";
   const buttonClass = "text-xs font-medium px-3 py-1.5 rounded border border-[hsl(var(--border))] disabled:opacity-40";
 
@@ -154,12 +153,12 @@ export function CulturalCareControls({
         {nextTaian && (
           <button
             type="button"
-            disabled={funds < scheduleCost}
+            disabled={funds < ritualCost}
             onClick={() => run({ type: "SCHEDULE_CULTURAL_EVENT", heyaId, targetPersonId: personId, eventKind: "omikuji", date: nextTaian }, `Omikuji scheduled for ${rikishi.shikona} on ${formatCivilDate(nextTaian)}`)}
             className={buttonClass}
-            title="Schedules an omikuji observance on the next Taian in the validated rokuyō calendar"
+            title="Schedules an omikuji observance on the next Taian in the validated rokuyō calendar. Scheduling is free; the ritual is charged on the day it executes."
           >
-            Omikuji on Taian {formatCivilDate(nextTaian)} · ¥{scheduleCost.toLocaleString("en-US")}
+            Omikuji on Taian {formatCivilDate(nextTaian)} · ¥{ritualCost.toLocaleString("en-US")} on the day
           </button>
         )}
       </div>

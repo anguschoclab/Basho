@@ -30,7 +30,10 @@ function successionWorld(opts: {
   predecessorTenure?: Partial<NonNullable<Oyakata["tenure"]>>;
   predecessorPlanId?: string;
 }): { world: WorldState; oya: Oyakata; heir: Rikishi } {
-  const world = MockFactory.createWorld({ week: 10, year: 5 });
+  // world.year is the civil year in production (worldgen starts at
+  // DEFAULT_START_YEAR); small institutional years produce invalid negative
+  // civil birth years now that person identities validate dates.
+  const world = MockFactory.createWorld({ week: 10, year: 2026 });
   const oya = {
     id: "o1",
     heyaId: "h1",

@@ -333,6 +333,10 @@ function _applyImpact(result: WorldState, impact: StateImpact): WorldState {
         knowledge: patch.knowledge ? mergeRecordWithRemovals(existing.knowledge, patch.knowledge) : existing.knowledge,
         activeEffects: patch.activeEffects ? mergeRecordWithRemovals(existing.activeEffects, patch.activeEffects) : existing.activeEffects,
         receipts: patch.receipts ? mergeRecordWithRemovals(existing.receipts, patch.receipts) : existing.receipts,
+        payments: patch.payments ? mergeRecordWithRemovals(existing.payments, patch.payments) : existing.payments,
+        readings: patch.readings ? mergeRecordWithRemovals(existing.readings, patch.readings) : existing.readings,
+        scheduledActions: patch.scheduledActions ? mergeRecordWithRemovals(existing.scheduledActions, patch.scheduledActions) : existing.scheduledActions,
+        cooldowns: patch.cooldowns ? mergeRecordWithRemovals(existing.cooldowns, patch.cooldowns) : existing.cooldowns,
       };
     }
     result = { ...result, culture: { version: 1, ...(result.culture ?? {}), heyas } };

@@ -15,7 +15,7 @@
 import { resolveImpacts, ENTITY_UPDATE_CONFIGS } from "./ImpactResolver";
 import type { WorldState } from "@/engine/types/world";
 import type { StateImpact } from "@/engine/core/StateImpact";
-import type { HeyaCultureState } from "@/engine/types/uranai";
+import { mergeHeyaCulturePatch } from "@/engine/core/ImpactBuilder";
 import { getNextTimestamp } from "@/engine/core/StateImpact";
 import { error, warn } from "@/engine/utils/Logger";
 
@@ -64,17 +64,6 @@ export function reportConflictingNestedWrites(
 }
 
 
-function mergeHeyaCulturePatch(
-  existing: Partial<HeyaCultureState> | undefined,
-  patch: Partial<HeyaCultureState>
-): Partial<HeyaCultureState> {
-  if (!existing) return patch;
-  const merged: Partial<HeyaCultureState> = { ...existing, ...patch };
-  for (const key of ["payments", "knowledge", "scheduledActions", "activeEffects", "receipts", "readings", "cooldowns"] as const) {
-    if (existing[key] || patch[key]) merged[key] = { ...(existing[key] ?? {}), ...(patch[key] ?? {}) } as never;
-  }
-  return merged;
-}
 
 export function mergeImpacts(impacts: StateImpact[]): StateImpact {
   const merged: StateImpact = {
