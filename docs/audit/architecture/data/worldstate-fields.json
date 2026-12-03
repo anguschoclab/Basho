@@ -1,208 +1,7 @@
 {
   "generated": "2026-12-03",
-  "commit": "562f701e2",
+  "commit": "030c6b2aa",
   "fields": [
-    {
-      "name": "_autonomousPolicy",
-      "persisted": false,
-      "deliberatelyNonPersisted": true,
-      "referenceCount": 6,
-      "writerCandidates": [],
-      "readerCandidates": [
-        "src/engine/basho/morningOfDay.ts",
-        "src/engine/calendar/holiday.ts",
-        "src/engine/simulation/AutoSimService.ts",
-        "src/engine/simulation/TournamentSimulator.ts",
-        "src/engine/tick/phases/phase00_preflight.ts",
-        "src/engine/types/save.ts"
-      ],
-      "presenterRefs": [],
-      "uiRefs": [],
-      "classification": "DELIBERATELY_NON_PERSISTED"
-    },
-    {
-      "name": "_autonomousSim",
-      "persisted": false,
-      "deliberatelyNonPersisted": true,
-      "referenceCount": 13,
-      "writerCandidates": [
-        "src/engine/events/chains/chainService.ts",
-        "src/engine/tick/phases/phase01_basho_bouts.ts"
-      ],
-      "readerCandidates": [
-        "src/engine/basho/morningOfDay.ts",
-        "src/engine/calendar/holiday.ts",
-        "src/engine/economy/koenkaiDemands.ts",
-        "src/engine/narrative/CrisisService.ts",
-        "src/engine/npc/decision/LoopDecisionEngine.ts",
-        "src/engine/simulation/AutoSimService.ts",
-        "src/engine/tick/advanceWithGates.ts",
-        "src/engine/tick/phases/phase00_preflight.ts",
-        "src/engine/tick/tickDaily.ts",
-        "src/engine/types/save.ts",
-        "src/engine/worker/digestProjections.ts"
-      ],
-      "presenterRefs": [],
-      "uiRefs": [],
-      "classification": "DELIBERATELY_NON_PERSISTED"
-    },
-    {
-      "name": "_daysSinceLastWeeklyTick",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 5,
-      "writerCandidates": [
-        "src/engine/core/StateImpact.ts"
-      ],
-      "readerCandidates": [
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/tick/phases/phase00_preflight.ts",
-        "src/engine/tick/tickDaily.ts",
-        "src/engine/types/save.ts"
-      ],
-      "presenterRefs": [],
-      "uiRefs": [],
-      "classification": "RUNTIME_OR_TRANSIENT_CANDIDATE"
-    },
-    {
-      "name": "_interimDaysRemaining",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 11,
-      "writerCandidates": [
-        "src/engine/banzuke/publish/snapshot.ts",
-        "src/engine/core/StateImpact.ts",
-        "src/engine/tick/phases/phase00_preflight.ts",
-        "src/engine/tick/phases/phase01_week_recruitment.ts"
-      ],
-      "readerCandidates": [
-        "src/components/dashboard/PreBashoAssessment.tsx",
-        "src/engine/calendar/holiday.ts",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/tick/phaseTransitions.ts",
-        "src/engine/tick/phases/phase_pre_basho_assessment.ts",
-        "src/engine/tick/tickDaily.ts",
-        "src/engine/types/save.ts"
-      ],
-      "presenterRefs": [],
-      "uiRefs": [
-        "src/components/dashboard/PreBashoAssessment.tsx"
-      ],
-      "classification": "RUNTIME_OR_TRANSIENT_CANDIDATE"
-    },
-    {
-      "name": "_populationTarget",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 5,
-      "writerCandidates": [
-        "src/engine/generation/WorldFactory.ts",
-        "src/engine/worker/commands/lifecycle.ts"
-      ],
-      "readerCandidates": [
-        "src/engine/generation/RecruitmentController.ts",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/types/save.ts"
-      ],
-      "presenterRefs": [],
-      "uiRefs": [],
-      "classification": "RUNTIME_OR_TRANSIENT_CANDIDATE"
-    },
-    {
-      "name": "_postBashoDays",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 9,
-      "writerCandidates": [
-        "src/engine/core/StateImpact.ts",
-        "src/engine/lifecycle/BashoHistory.ts",
-        "src/engine/tick/phases/phase00_preflight.ts"
-      ],
-      "readerCandidates": [
-        "src/engine/calendar/holiday.ts",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/simulation/AutoSimService.ts",
-        "src/engine/tick/phaseTransitions.ts",
-        "src/engine/tick/tickDaily.ts",
-        "src/engine/types/save.ts"
-      ],
-      "presenterRefs": [],
-      "uiRefs": [],
-      "classification": "RUNTIME_OR_TRANSIENT_CANDIDATE"
-    },
-    {
-      "name": "_postBashoMeta",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 5,
-      "writerCandidates": [
-        "src/engine/core/StateImpact.ts",
-        "src/engine/governance/services/governanceReview.ts"
-      ],
-      "readerCandidates": [
-        "src/engine/npc/personas/oyakataStylePreferences.ts",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/types/save.ts"
-      ],
-      "presenterRefs": [],
-      "uiRefs": [],
-      "classification": "RUNTIME_OR_TRANSIENT_CANDIDATE"
-    },
-    {
-      "name": "_preBashoAssessment",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 7,
-      "writerCandidates": [
-        "src/engine/core/StateImpact.ts",
-        "src/engine/tick/phases/phase_pre_basho_assessment.ts"
-      ],
-      "readerCandidates": [
-        "src/components/dashboard/PreBashoAssessment.tsx",
-        "src/engine/narrative/PostBashoPressService.ts",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/persistence/collectionCodec.ts",
-        "src/engine/types/save.ts"
-      ],
-      "presenterRefs": [],
-      "uiRefs": [
-        "src/components/dashboard/PreBashoAssessment.tsx"
-      ],
-      "classification": "RUNTIME_OR_TRANSIENT_CANDIDATE"
-    },
-    {
-      "name": "_recruitmentWindow",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 5,
-      "writerCandidates": [
-        "src/engine/core/StateImpact.ts",
-        "src/engine/lifecycle/RegistryService.ts",
-        "src/engine/tick/phases/phase01_week_recruitment.ts"
-      ],
-      "readerCandidates": [
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/types/save.ts"
-      ],
-      "presenterRefs": [],
-      "uiRefs": [],
-      "classification": "RUNTIME_OR_TRANSIENT_CANDIDATE"
-    },
-    {
-      "name": "_suppressPhaseTransition",
-      "persisted": false,
-      "deliberatelyNonPersisted": true,
-      "referenceCount": 3,
-      "writerCandidates": [],
-      "readerCandidates": [
-        "src/engine/tick/phases/phase00_preflight.ts",
-        "src/engine/tick/tickDaily.ts",
-        "src/engine/types/save.ts"
-      ],
-      "presenterRefs": [],
-      "uiRefs": [],
-      "classification": "DELIBERATELY_NON_PERSISTED"
-    },
     {
       "name": "achievements",
       "persisted": true,
@@ -4651,6 +4450,83 @@
         "src/pages/NewGameWizard.tsx"
       ],
       "classification": "DELIBERATELY_NON_PERSISTED"
+    },
+    {
+      "name": "runtime",
+      "persisted": true,
+      "deliberatelyNonPersisted": false,
+      "referenceCount": 54,
+      "writerCandidates": [
+        "src/engine/core/ImpactBuilder.ts",
+        "src/engine/core/ImpactResolver.ts",
+        "src/engine/core/StateImpact.ts",
+        "src/engine/core/impactMerge.ts",
+        "src/engine/events/chains/chainService.ts",
+        "src/engine/tick/phases/phase01_week_recruitment.ts"
+      ],
+      "readerCandidates": [
+        "src/app/main.tsx",
+        "src/components/avatar/polishedCatalog.ts",
+        "src/components/basho/boutReplay/replayFx.ts",
+        "src/components/basho/boutReplay/replayLoop.ts",
+        "src/components/basho/boutReplay/replayRuntime.ts",
+        "src/components/basho/boutReplay/useReplayClock.ts",
+        "src/components/dashboard/PreBashoAssessment.tsx",
+        "src/engine/banzuke/publish/snapshot.ts",
+        "src/engine/basho/morningOfDay.ts",
+        "src/engine/calendar/calendar.ts",
+        "src/engine/calendar/holiday.ts",
+        "src/engine/calendar/torikumiHelpers.ts",
+        "src/engine/core/selectors.ts",
+        "src/engine/economy/koenkaiDemands.ts",
+        "src/engine/generation/FamilyNetworkService.ts",
+        "src/engine/generation/RecruitmentController.ts",
+        "src/engine/generation/WorldFactory.ts",
+        "src/engine/governance/services/governanceReview.ts",
+        "src/engine/lifecycle/RegistryService.ts",
+        "src/engine/lifecycle/retireeOyakataConversion.ts",
+        "src/engine/narrative/CrisisService.ts",
+        "src/engine/narrative/PostBashoPressService.ts",
+        "src/engine/npc/decision/LoopDecisionEngine.ts",
+        "src/engine/npc/personas/oyakataStylePreferences.ts",
+        "src/engine/persistence/SerializationService.ts",
+        "src/engine/simulation/AutoSimService.ts",
+        "src/engine/simulation/TournamentSimulator.ts",
+        "src/engine/tick/advanceWithGates.ts",
+        "src/engine/tick/phaseTransitions.ts",
+        "src/engine/tick/phases/phase00_preflight.ts",
+        "src/engine/tick/phases/phase_pre_basho_assessment.ts",
+        "src/engine/tick/tickDaily.ts",
+        "src/engine/types/basho.ts",
+        "src/engine/types/common.ts",
+        "src/engine/types/save.ts",
+        "src/engine/worker/commands/culture.ts",
+        "src/engine/worker/commands/economy.ts",
+        "src/engine/worker/commands/governance.ts",
+        "src/engine/worker/commands/heya.ts",
+        "src/engine/worker/commands/lifecycle.ts",
+        "src/engine/worker/commands/meta.ts",
+        "src/engine/worker/commands/recruitment.ts",
+        "src/engine/worker/digestProjections.ts",
+        "src/engine/worker/engine.worker.ts",
+        "src/engine/worker/runtime.ts",
+        "src/lib/engineUtils.ts",
+        "src/pages/settingsHelpers.ts",
+        "src/presenters/projections/sponsorProjection.ts"
+      ],
+      "presenterRefs": [
+        "src/presenters/projections/sponsorProjection.ts"
+      ],
+      "uiRefs": [
+        "src/components/avatar/polishedCatalog.ts",
+        "src/components/basho/boutReplay/replayFx.ts",
+        "src/components/basho/boutReplay/replayLoop.ts",
+        "src/components/basho/boutReplay/replayRuntime.ts",
+        "src/components/basho/boutReplay/useReplayClock.ts",
+        "src/components/dashboard/PreBashoAssessment.tsx",
+        "src/pages/settingsHelpers.ts"
+      ],
+      "classification": "PERSISTED_CANDIDATE"
     },
     {
       "name": "seed",

@@ -42,13 +42,11 @@ export const WORLDSTATE_SEGMENTS = {
     "objectivesState", "achievements",
   ],
   runtime: [
-    // Persisted runtime-progress fields (mid-interim saves must resume —
-    // persistent truth despite the legacy underscore prefix).
-    "interimDaysRemaining", "postBashoDays", "daysSinceLastWeeklyTick",
-    "postBashoMeta", "populationTarget", "preBashoAssessment",
-    "recruitmentWindow",
-    // Truly non-persisted ephemeral run-mode/transient flags.
-    "autonomousSim", "autonomousPolicy", "suppressPhaseTransition",
+    // MIGRATED (030c6b2aa): the ten runtime-control subfields now live inside
+    // world.runtime physically — the map classifies top-level fields, so the
+    // segment entry is the substructure itself. transientContext belongs to
+    // this segment conceptually but is already self-namespaced at root.
+    "runtime",
     "transientContext",
   ],
   session: [

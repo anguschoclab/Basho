@@ -2,23 +2,13 @@
 
 > Status: GENERATED
 > Generated: 2026-12-03
-> Commit: 562f701e2
+> Commit: 030c6b2aa
 > Methodology: Direct-property extraction from WorldState plus persist/exclude and textual read/write candidate scan.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: none
 
 | Field | Class | Persisted | Refs | Writer candidates | Presenter refs | UI refs |
 | --- | --- | --- | --- | --- | --- | --- |
-| `_autonomousPolicy` | DELIBERATELY_NON_PERSISTED | no | 6 | 0 | 0 | 0 |
-| `_autonomousSim` | DELIBERATELY_NON_PERSISTED | no | 13 | 2 | 0 | 0 |
-| `_daysSinceLastWeeklyTick` | RUNTIME_OR_TRANSIENT_CANDIDATE | yes | 5 | 1 | 0 | 0 |
-| `_interimDaysRemaining` | RUNTIME_OR_TRANSIENT_CANDIDATE | yes | 11 | 4 | 0 | 1 |
-| `_populationTarget` | RUNTIME_OR_TRANSIENT_CANDIDATE | yes | 5 | 2 | 0 | 0 |
-| `_postBashoDays` | RUNTIME_OR_TRANSIENT_CANDIDATE | yes | 9 | 3 | 0 | 0 |
-| `_postBashoMeta` | RUNTIME_OR_TRANSIENT_CANDIDATE | yes | 5 | 2 | 0 | 0 |
-| `_preBashoAssessment` | RUNTIME_OR_TRANSIENT_CANDIDATE | yes | 7 | 2 | 0 | 1 |
-| `_recruitmentWindow` | RUNTIME_OR_TRANSIENT_CANDIDATE | yes | 5 | 3 | 0 | 0 |
-| `_suppressPhaseTransition` | DELIBERATELY_NON_PERSISTED | no | 3 | 0 | 0 | 0 |
 | `achievements` | PERSISTED_CANDIDATE | yes | 45 | 4 | 5 | 7 |
 | `activeChains` | PERSISTED_CANDIDATE | yes | 6 | 3 | 0 | 0 |
 | `activeRikishiIds` | PERSISTED_CANDIDATE | yes | 50 | 8 | 0 | 0 |
@@ -87,6 +77,7 @@
 | `rikishiCouncil` | PERSISTED_CANDIDATE | yes | 11 | 2 | 1 | 1 |
 | `rivalriesState` | PERSISTED_CANDIDATE | yes | 40 | 10 | 7 | 0 |
 | `rng` | DELIBERATELY_NON_PERSISTED | no | 203 | 7 | 11 | 9 |
+| `runtime` | PERSISTED_CANDIDATE | yes | 54 | 6 | 1 | 7 |
 | `seed` | PERSISTED_CANDIDATE | yes | 198 | 2 | 13 | 30 |
 | `selectedRikishiId` | DELIBERATELY_NON_PERSISTED | no | 2 | 0 | 0 | 0 |
 | `settings` | PERSISTED_CANDIDATE | yes | 18 | 1 | 0 | 6 |

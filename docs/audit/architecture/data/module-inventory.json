@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-03",
-  "commit": "562f701e2",
+  "commit": "030c6b2aa",
   "files": [
     {
       "path": "src/app/App.tsx",
@@ -4622,7 +4622,7 @@
       "path": "src/engine/calendar/holiday.ts",
       "category": "ENGINE",
       "domain": "calendar",
-      "lines": 528,
+      "lines": 531,
       "importCount": 10,
       "exportCount": 10
     },
@@ -4678,7 +4678,7 @@
       "path": "src/engine/core/ImpactBuilder.ts",
       "category": "ENGINE",
       "domain": "core",
-      "lines": 669,
+      "lines": 689,
       "importCount": 16,
       "exportCount": 10
     },
@@ -4686,7 +4686,7 @@
       "path": "src/engine/core/ImpactResolver.ts",
       "category": "ENGINE",
       "domain": "core",
-      "lines": 817,
+      "lines": 826,
       "importCount": 9,
       "exportCount": 3
     },
@@ -4718,7 +4718,7 @@
       "path": "src/engine/core/StateImpact.ts",
       "category": "ENGINE",
       "domain": "core",
-      "lines": 359,
+      "lines": 366,
       "importCount": 16,
       "exportCount": 6
     },
@@ -4734,7 +4734,7 @@
       "path": "src/engine/core/impactMerge.ts",
       "category": "ENGINE",
       "domain": "core",
-      "lines": 297,
+      "lines": 301,
       "importCount": 5,
       "exportCount": 5
     },
@@ -5254,7 +5254,7 @@
       "path": "src/engine/generation/WorldFactory.ts",
       "category": "ENGINE",
       "domain": "generation",
-      "lines": 303,
+      "lines": 304,
       "importCount": 29,
       "exportCount": 4
     },
@@ -5430,7 +5430,7 @@
       "path": "src/engine/governance/services/governanceReview.ts",
       "category": "ENGINE",
       "domain": "governance",
-      "lines": 506,
+      "lines": 508,
       "importCount": 17,
       "exportCount": 2
     },
@@ -5734,7 +5734,7 @@
       "path": "src/engine/lifecycle/RegistryService.ts",
       "category": "ENGINE",
       "domain": "lifecycle",
-      "lines": 167,
+      "lines": 169,
       "importCount": 6,
       "exportCount": 2
     },
@@ -6558,7 +6558,7 @@
       "path": "src/engine/persistence/SerializationService.ts",
       "category": "ENGINE",
       "domain": "persistence",
-      "lines": 491,
+      "lines": 500,
       "importCount": 19,
       "exportCount": 1
     },
@@ -6782,7 +6782,7 @@
       "path": "src/engine/simulation/AutoSimService.ts",
       "category": "ENGINE",
       "domain": "simulation",
-      "lines": 584,
+      "lines": 583,
       "importCount": 21,
       "exportCount": 10
     },
@@ -7102,7 +7102,7 @@
       "path": "src/engine/tick/phases/phase01_week_recruitment.ts",
       "category": "ENGINE",
       "domain": "tick",
-      "lines": 149,
+      "lines": 151,
       "importCount": 12,
       "exportCount": 1
     },
@@ -7270,7 +7270,7 @@
       "path": "src/engine/tick/tickDaily.ts",
       "category": "ENGINE",
       "domain": "tick",
-      "lines": 545,
+      "lines": 547,
       "importCount": 14,
       "exportCount": 5
     },
@@ -7598,9 +7598,9 @@
       "path": "src/engine/types/save.ts",
       "category": "ENGINE",
       "domain": "types",
-      "lines": 301,
+      "lines": 312,
       "importCount": 24,
-      "exportCount": 10
+      "exportCount": 11
     },
     {
       "path": "src/engine/types/sponsors.ts",
@@ -7654,9 +7654,9 @@
       "path": "src/engine/types/world.ts",
       "category": "ENGINE",
       "domain": "types",
-      "lines": 529,
+      "lines": 544,
       "importCount": 35,
-      "exportCount": 13
+      "exportCount": 14
     },
     {
       "path": "src/engine/uranai/actions.ts",

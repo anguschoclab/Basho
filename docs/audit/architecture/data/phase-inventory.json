@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-03",
-  "commit": "562f701e2",
+  "commit": "030c6b2aa",
   "phases": [
     {
       "path": "src/engine/tick/phases/boundHistoryArrays.ts",
@@ -2481,7 +2481,7 @@
     {
       "path": "src/engine/tick/phases/phase01_week_recruitment.ts",
       "name": "phase01_week_recruitment",
-      "lines": 149,
+      "lines": 151,
       "references": [
         "src/engine/tick/phases/index.ts",
         "src/engine/tick/phases/phase01_week_talent_pool.ts",

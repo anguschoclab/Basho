@@ -2,7 +2,7 @@
 
 > Status: GENERATED
 > Generated: 2026-12-03
-> Commit: 562f701e2
+> Commit: 030c6b2aa
 > Methodology: Seeded from validated plan evidence. Literal duplicate exports are already zero; this ledger tracks semantic review work.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: none

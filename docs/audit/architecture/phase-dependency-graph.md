@@ -2,7 +2,7 @@
 
 > Status: GENERATED
 > Generated: 2026-12-03
-> Commit: 562f701e2
+> Commit: 030c6b2aa
 > Methodology: Generated inventory of tick phase files and textual references; semantic dependency edges still require the Wave 6 contract pass.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: docs/audit/archive/phase-dependency-graph-c1.md
@@ -45,7 +45,7 @@ The executable pipeline order remains defined in `src/engine/tick/tickDaily.ts` 
 | `src/engine/tick/phases/phase01_week_governance.ts` | 309 | 4 |
 | `src/engine/tick/phases/phase01_week_health.ts` | 204 | 5 |
 | `src/engine/tick/phases/phase01_week_npc_ai.ts` | 679 | 8 |
-| `src/engine/tick/phases/phase01_week_recruitment.ts` | 149 | 4 |
+| `src/engine/tick/phases/phase01_week_recruitment.ts` | 151 | 4 |
 | `src/engine/tick/phases/phase01_week_rikishi_agency.ts` | 139 | 4 |
 | `src/engine/tick/phases/phase01_week_rivalries.ts` | 153 | 3 |
 | `src/engine/tick/phases/phase01_week_scouting.ts` | 28 | 4 |
