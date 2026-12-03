@@ -54,6 +54,20 @@ describe("annual cultural observances", () => {
     expect(repeat.events?.some((event) => event.data?.observance === "yakudoshi_preparation")).not.toBe(true);
   });
 
+  it("records rival-heya observances as receipts without flooding the news log", () => {
+    // Stable-internal observances are not public news: rival heyas still
+    // observe their own people (parity of the simulation), but only the
+    // player heya's observances surface as events. A whole-world Jan-1
+    // yakudoshi spike would otherwise flush the capped event log.
+    const world = worldWithBirthdayPerson();
+    world.playerHeyaId = "player-heya";
+    const birthday = { year: 2026, month: 1, day: 3 };
+    const impact = prepareCultureForDate(world, birthday);
+    const once = resolveImpacts(world, [impact]);
+    expect(once.culture?.heyas.h?.receipts?.["auto:birthday:p1:2026"]?.kind).toBe("birthday");
+    expect(impact.events?.filter((event) => event.data?.observance === "birthday") ?? []).toHaveLength(0);
+  });
+
   it("observes Feb 29 birthdays on Feb 28 outside leap years", () => {
     const world = worldWithBirthdayPerson();
     world.personIdentities!.get("p1")!.birthDate = { year: 1992, month: 2, day: 29 };

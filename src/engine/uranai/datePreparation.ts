@@ -52,12 +52,18 @@ function observanceReceipt(actionKey: string, heyaId: string, personId: string, 
 
 /** Emit birthday and New-Year yakudoshi observances once per heya/person/year.
  * These are observance records, not paid rituals: they make the calendar
- * visible without silently spending stable money. */
+ * visible without silently spending stable money. Receipts are universal —
+ * every stable observes its own people — but news events are emitted only
+ * for the player heya. Stable-internal observances are not public news, no
+ * system consumes the events, and emitting hundreds of them (the whole world
+ * shares a Jan-1 yakudoshi spike) would flush the capped event log and bury
+ * the feed. */
 function applyAnnualCulturalObservances(world: WorldState, working: WorldState, date: CivilDate, impacts: StateImpact[]): WorldState {
   let current = working;
   for (const heyaId of Object.keys(world.culture?.heyas ?? {}).sort()) {
     const subjects = heyaObservanceSubjects(world, heyaId);
     if (subjects.length === 0) continue;
+    const isPlayerHeya = heyaId === world.playerHeyaId;
     const existing = current.culture?.heyas?.[heyaId]?.receipts ?? {};
     const receipts: Record<string, CulturalActionReceipt> = {};
     const events: Array<{
@@ -73,14 +79,16 @@ function applyAnnualCulturalObservances(world: WorldState, working: WorldState, 
         const key = `auto:birthday:${subject.personId}:${date.year}`;
         if (!existing[key]) {
           receipts[key] = observanceReceipt(key, heyaId, subject.personId, date, "birthday");
-          events.push({
-            key,
-            subject,
-            kind: "birthday",
-            importance: "minor",
-            title: `${subject.displayName} observes a birthday`,
-            summary: `${subject.displayName}'s birthday falls on ${formatCivilDate(date)}. The stable marks it as a cultural observance, not a competitive omen.`,
-          });
+          if (isPlayerHeya) {
+            events.push({
+              key,
+              subject,
+              kind: "birthday",
+              importance: "minor",
+              title: `${subject.displayName} observes a birthday`,
+              summary: `${subject.displayName}'s birthday falls on ${formatCivilDate(date)}. The stable marks it as a cultural observance, not a competitive omen.`,
+            });
+          }
         }
       }
       if (date.month === 1 && date.day === 1) {
@@ -89,14 +97,16 @@ function applyAnnualCulturalObservances(world: WorldState, working: WorldState, 
           const key = `auto:yakudoshi:${subject.personId}:${date.year}`;
           if (!existing[key]) {
             receipts[key] = observanceReceipt(key, heyaId, subject.personId, date, "yakudoshi_preparation");
-            events.push({
-              key,
-              subject,
-              kind: "yakudoshi_preparation",
-              importance: "notable",
-              title: `${subject.displayName} enters a yakudoshi year`,
-              summary: `${subject.displayName} is in a ${yakudoshi.phase} calamity year at counted age ${yakudoshi.countedAge}. New-Year preparation is advisory folklore; purification may be scheduled through Fortune & Tradition.`,
-            });
+            if (isPlayerHeya) {
+              events.push({
+                key,
+                subject,
+                kind: "yakudoshi_preparation",
+                importance: "notable",
+                title: `${subject.displayName} enters a yakudoshi year`,
+                summary: `${subject.displayName} is in a ${yakudoshi.phase} calamity year at counted age ${yakudoshi.countedAge}. New-Year preparation is advisory folklore; purification may be scheduled through Fortune & Tradition.`,
+              });
+            }
           }
         }
       }
