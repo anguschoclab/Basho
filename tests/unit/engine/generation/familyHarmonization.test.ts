@@ -190,4 +190,51 @@ describe("sibling edge resolution in the network builder", () => {
     const subject = upserts.find((p) => p.id === "p-subj")!;
     expect(subject.familyRelations?.some((row) => row.personId === "p-brother-x" && row.relation === "sibling")).toBe(true);
   });
+
+  it("shared parent entities are byte-identical across both brothers' builds and anchored to the eldest sibling", async () => {
+    const { buildRikishiFamilyNetworkUpserts } = await import("@/engine/generation/FamilyNetworkService");
+    const { createPersonIdentity } = await import("@/engine/generation/PersonIdentityService");
+
+    // Eldest brother born 2000, younger born 2003 — the parent's age must be
+    // coherent for the FIRSTBORN, and whichever brother's network builds last
+    // must not decide the parent's birthYear.
+    const elder = MockFactory.createRikishi("r-elder", {
+      heyaId: "h1", shikona: "Elder", personId: "p-elder", rank: "maegashira",
+      birthYear: 2000, realName: "Ichiro Tanaka", siblingPersonIds: ["p-younger"],
+    });
+    const younger = MockFactory.createRikishi("r-younger", {
+      heyaId: "h2", shikona: "Younger", personId: "p-younger", rank: "juryo",
+      birthYear: 2003, realName: "Jiro Tanaka", siblingPersonIds: ["p-elder"],
+    });
+    // Inclusion rolls are unit-seeded; iterate seed variants until one mints
+    // the shared mother, then run the full assertion battery against it.
+    let elderVersion: import("@/engine/types/person").PersonIdentity | undefined;
+    let youngerVersion: import("@/engine/types/person").PersonIdentity | undefined;
+    for (const suffix of ["", "-b", "-c", "-d", "-e", "-f"]) {
+      const seed = `byte-ident${suffix}`;
+      const world = MockFactory.createWorld({ seed, rikishi: new Map([[elder.id, elder], [younger.id, younger]]) });
+      world.year = 2026;
+      world.personIdentities = new Map([
+        ["p-elder", createPersonIdentity({ id: "p-elder", seed, birthYear: 2000, sex: "male" })],
+        ["p-younger", createPersonIdentity({ id: "p-younger", seed, birthYear: 2003, sex: "male" })],
+      ]);
+      const parentId = `person:family:${["p-elder", "p-younger"].sort().join("+")}:mother`;
+      const ev = buildRikishiFamilyNetworkUpserts(world, elder).find((p) => p.id === parentId);
+      const yv = buildRikishiFamilyNetworkUpserts(world, younger).find((p) => p.id === parentId);
+      if (ev && yv) {
+        elderVersion = ev;
+        youngerVersion = yv;
+        break;
+      }
+    }
+    expect(elderVersion, "no seed variant minted a shared mother").toBeDefined();
+    expect(youngerVersion, "no seed variant minted a shared mother").toBeDefined();
+    // Byte-identical: no field may depend on which brother built the network.
+    expect(youngerVersion).toEqual(elderVersion);
+    // Demographically anchored to the firstborn (2000), not to whichever
+    // subject happened to build: mother must be of plausible childbearing age
+    // for the ELDEST brother.
+    expect(elderVersion!.birthDate.year).toBeLessThanOrEqual(2000 - 15);
+    expect(elderVersion!.birthDate.year).toBeGreaterThan(2000 - 60);
+  });
 });

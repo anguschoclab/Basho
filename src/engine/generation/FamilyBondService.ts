@@ -49,9 +49,10 @@ export function mintFamilyBonds(
   heyaId: string,
   rng: SeededRNG,
   anchorIdentity?: PersonIdentity
-): void {
-  mintSibling(world, builder, rikishi, candidate, heyaId, rng, anchorIdentity);
+): { familyAnchorBirthYear?: number; familyBirthPlace?: PersonIdentity["birthPlace"] } {
+  const minted = mintSibling(world, builder, rikishi, candidate, heyaId, rng, anchorIdentity);
   linkKeikoPartners(world, builder, rikishi, rng);
+  return minted ?? {};
 }
 
 function mintSibling(
@@ -62,11 +63,11 @@ function mintSibling(
   heyaId: string,
   rng: SeededRNG,
   anchorIdentity?: PersonIdentity
-): void {
-  if (rng.next() >= SIBLING_CHANCE) return;
+): { familyAnchorBirthYear: number; familyBirthPlace?: PersonIdentity["birthPlace"] } | undefined {
+  if (rng.next() >= SIBLING_CHANCE) return undefined;
   // A sibling minted out-of-band would bypass the foreign-slot invariant —
   // kyodai pairs are domestic recruits only.
-  if (candidateConsumesForeignSlot(candidate)) return;
+  if (candidateConsumesForeignSlot(candidate)) return undefined;
 
   const gap = (rng.bool(0.5) ? 1 : -1) * rng.int(1, SIBLING_MAX_AGE_GAP);
   const siblingPersonId = rng.uuid("person");
@@ -152,8 +153,14 @@ function mintSibling(
     anchorIdentity?.birthPlace ??
     world.personIdentities?.get(brotherPersonId)?.birthPlace ??
     birthplaceForOrigin(candidate.originRegion);
+  // The shared parents anchor to the eldest child of the family unit — both
+  // brothers' network builds must produce the byte-identical parent entity no
+  // matter which one the builder queue writes last.
+  const familyAnchorBirthYear = Math.min(candidate.birthYear, siblingBirthYear);
   queueRikishiIdentityAndFamilyNetwork(world, builder, sibling, {
     ...(sharedBirthPlace ? { birthPlace: sharedBirthPlace } : {}),
+    familyAnchorBirthYear,
+    ...(sharedBirthPlace ? { familyBirthPlace: sharedBirthPlace } : {}),
   });
   builder.addRikishi(sibling);
   const sibHeya = world.heyas.get(siblingHeyaId);
@@ -162,6 +169,7 @@ function mintSibling(
       rikishiIds: [...(sibHeya.rikishiIds || []), sibling.id],
     });
   }
+  return { familyAnchorBirthYear, ...(sharedBirthPlace ? { familyBirthPlace: sharedBirthPlace } : {}) };
 }
 
 function linkKeikoPartners(

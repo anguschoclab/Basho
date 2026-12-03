@@ -112,13 +112,16 @@ export function materializeCandidateToRikishiInternal(
       rikishi.maezumoCompleted = false;
     }
 
-    mintFamilyBonds(world, builder, rikishi, candidate, heyaId, rng, person);
+    const { familyAnchorBirthYear, familyBirthPlace } = mintFamilyBonds(world, builder, rikishi, candidate, heyaId, rng, person);
     const familyWorld = {
       ...world,
       personIdentities: new Map(world.personIdentities ?? []),
     };
     familyWorld.personIdentities.set(person.id, person);
-    queueRikishiFamilyNetwork(familyWorld, builder, rikishi);
+    queueRikishiFamilyNetwork(familyWorld, builder, rikishi, {
+      ...(familyAnchorBirthYear !== undefined ? { familyAnchorBirthYear } : {}),
+      ...(familyBirthPlace !== undefined ? { familyBirthPlace } : {}),
+    });
 
     builder.addRikishi(rikishi);
     newRikishiId = rikishi.id;
