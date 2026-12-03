@@ -234,7 +234,7 @@ function deterministicTraditionReading(world: WorldState, request: CulturalActio
   } else if (request.tradition === "sukuyo") {
     const sukuyo = calculateSukuyo(person.birthDate);
     headline = `Sukuyō mansion: ${sukuyo.mansion}`;
-    detail = "The lunar mansion is used for karma and relationship texture, never as a talent override.";
+    detail = `Converted to lunar ${sukuyo.lunar.month}/${sukuyo.lunar.day}${sukuyo.lunar.leap ? " (leap month)" : ""} under the Japanese JST lunisolar convention. The mansion is cultural relationship/timing texture, never a talent override.`;
   } else if (request.tradition === "yakudoshi") {
     const yaku = calculateYakudoshi(person.birthDate, request.date.year, person.sex);
     headline = yaku.phase === "none" ? "No major yakudoshi year" : `Yakudoshi: ${yaku.phase} year`;

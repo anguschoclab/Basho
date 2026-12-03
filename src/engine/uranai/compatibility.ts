@@ -1,5 +1,5 @@
 import type { PersonIdentity } from "@/engine/types/person";
-import { calculateEtoProfile, calculateNineStarKi, calculateWesternSign } from "@/engine/uranai/calculations";
+import { calculateEtoProfile, calculateNineStarKi, calculateSukuyo, calculateWesternSign, sukuyoRelationship } from "@/engine/uranai/calculations";
 
 export type CompatibilityBand = "harmonious" | "supportive" | "neutral" | "challenging" | "volatile";
 
@@ -10,6 +10,7 @@ export interface AishoCompatibility {
     eto: string;
     nineStarKi: string;
     western: string;
+    sukuyo: string;
     bloodType?: string;
   };
   explanation: string;
@@ -81,7 +82,20 @@ export function assessAishoCompatibility(
   const westernDelta = signA === signB ? 0.75 : westernHarmony ? 0.5 : -0.25;
   const westernNote = signA === signB ? `shared ${signA}` : westernHarmony ? `${signA}/${signB} sympathetic elements` : `${signA}/${signB} contrasting elements`;
 
-  let score = etoDelta + nineDelta + westernDelta;
+
+  const sukuyoA = calculateSukuyo(a.birthDate).mansionInfo;
+  const sukuyoB = calculateSukuyo(b.birthDate).mansionInfo;
+  const ab = sukuyoRelationship(sukuyoA, sukuyoB);
+  const ba = sukuyoRelationship(sukuyoB, sukuyoA);
+  const sukuyoDelta =
+    ab.family === "eishin" ? 0.75 :
+    ab.family === "mei" ? 0.4 :
+    ab.family === "yusui" ? 0.25 :
+    ab.family === "gyotai" ? 0 :
+    ab.family === "kisei" ? -0.15 : -0.5;
+  const sukuyoNote = `${sukuyoA.han}/${sukuyoB.han}: A→B ${ab.role}, B→A ${ba.role}, ${ab.family}/${ab.distanceBand}; directional folklore, not a relationship verdict`;
+
+  let score = etoDelta + nineDelta + westernDelta + sukuyoDelta;
   let bloodNote: string | undefined;
   if (options.includeBloodTypeFolklore) {
     const blood = bloodTypeFolklore(a.bloodType, b.bloodType);
@@ -93,8 +107,8 @@ export function assessAishoCompatibility(
   return {
     score: rounded,
     band: band(rounded),
-    dimensions: { eto: etoNote, nineStarKi: nineNote, western: westernNote, bloodType: bloodNote },
-    explanation: `Traditional compatibility folklore reads this pairing as ${band(rounded)} (${etoNote}; ${nineNote}; ${westernNote}${bloodNote ? `; ${bloodNote}` : ""}). It is cultural vocabulary only and never an objective ability or personality judgment.`,
+    dimensions: { eto: etoNote, nineStarKi: nineNote, western: westernNote, sukuyo: sukuyoNote, bloodType: bloodNote },
+    explanation: `Traditional compatibility folklore reads this pairing as ${band(rounded)} (${etoNote}; ${nineNote}; ${westernNote}; ${sukuyoNote}${bloodNote ? `; ${bloodNote}` : ""}). It is cultural vocabulary only and never an objective ability or personality judgment.`,
     objectiveAbilityEffect: false,
   };
 }

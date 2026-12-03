@@ -85,11 +85,98 @@ export function calculateRokuyo(date: CivilDate) {
   return { kind: kinds[(info.lunar.month + info.lunar.day) % kinds.length], lunar: info.lunar };
 }
 
-const SUKUYO_NAMES = [
-  "subaru","amefuri","tomobiki","kiyome","inami","hokuto","kagayaki","uroko","tatsuki","shukumei",
-  "kichijyo","kako","enmei","ichiyo","fudou","shintaku","kizuna","shuku","sei","hatsu","yui","toi","zui","so","gyo","ryo","kei",
-] as const;
+export interface SukuyoMansion {
+  id: string;
+  han: string;
+  english: string;
+}
 
+/** Japanese Sukuyō 27-mansion cycle. 牛 is intentionally absent, matching the
+ * modern Japanese roster rather than the Chinese 28-mansion roster. */
+export const SUKUYO_MANSIONS: SukuyoMansion[] = [
+  { id: "mao", han: "昴宿", english: "Pleiades" },
+  { id: "bi", han: "畢宿", english: "Net" },
+  { id: "zi", han: "觜宿", english: "Turtle Beak" },
+  { id: "shen", han: "参宿", english: "Three Stars" },
+  { id: "jing", han: "井宿", english: "Well" },
+  { id: "gui", han: "鬼宿", english: "Ghost" },
+  { id: "liu", han: "柳宿", english: "Willow" },
+  { id: "xing", han: "星宿", english: "Star" },
+  { id: "zhang", han: "張宿", english: "Extended Net" },
+  { id: "yi", han: "翼宿", english: "Wings" },
+  { id: "zhen", han: "軫宿", english: "Chariot" },
+  { id: "jiao", han: "角宿", english: "Horn" },
+  { id: "kang", han: "亢宿", english: "Neck" },
+  { id: "di", han: "氐宿", english: "Root" },
+  { id: "fang", han: "房宿", english: "Room" },
+  { id: "xin", han: "心宿", english: "Heart" },
+  { id: "wei_tail", han: "尾宿", english: "Tail" },
+  { id: "ji", han: "箕宿", english: "Winnowing Basket" },
+  { id: "dou", han: "斗宿", english: "Dipper" },
+  { id: "nyo", han: "女宿", english: "Girl" },
+  { id: "xu", han: "虚宿", english: "Emptiness" },
+  { id: "wei_rooftop", han: "危宿", english: "Rooftop" },
+  { id: "shi", han: "室宿", english: "Encampment" },
+  { id: "heki", han: "壁宿", english: "Wall" },
+  { id: "kei", han: "奎宿", english: "Legs" },
+  { id: "ru", han: "婁宿", english: "Bond" },
+  { id: "i", han: "胃宿", english: "Stomach" },
+];
+
+const MONTH_START_IDS = ["shi", "kei", "i", "bi", "shen", "gui", "zhang", "jiao", "di", "xin", "dou", "xu"] as const;
+
+export function sukuyoMansionForLunarDate(lunar: { month: number; day: number }): SukuyoMansion & { mansionIndex: number } {
+  if (lunar.month < 1 || lunar.month > 12 || lunar.day < 1 || lunar.day > 30) {
+    throw new Error(`Invalid lunar date ${lunar.month}/${lunar.day}`);
+  }
+  const startIndex = SUKUYO_MANSIONS.findIndex((m) => m.id === MONTH_START_IDS[lunar.month - 1]);
+  const mansionIndex = (startIndex + lunar.day - 1) % 27;
+  return { ...SUKUYO_MANSIONS[mansionIndex], mansionIndex };
+}
+
+export type SukuyoRole = "命" | "業" | "胎" | "栄" | "親" | "友" | "衰" | "安" | "壊" | "危" | "成";
+export type SukuyoFamily = "mei" | "gyotai" | "eishin" | "yusui" | "ankai" | "kisei";
+export interface SukuyoRelationship {
+  role: SukuyoRole;
+  family: SukuyoFamily;
+  forwardOffset: number;
+  shortestSeparation: number;
+  distanceBand: "near" | "middle" | "far" | "unbanded";
+}
+
+function mansionIndex(mansion: SukuyoMansion): number {
+  const index = SUKUYO_MANSIONS.findIndex((m) => m.id === mansion.id);
+  if (index < 0) throw new Error(`Unknown Sukuyō mansion ${mansion.id}`);
+  return index;
+}
+
+/** Directional Sukuyō relationship. A→B and B→A intentionally produce
+ * different roles for the same family; no relationship outcome is implied. */
+export function sukuyoRelationship(source: SukuyoMansion, target: SukuyoMansion): SukuyoRelationship {
+  const forwardOffset = (mansionIndex(target) - mansionIndex(source) + 27) % 27;
+  const shortestSeparation = Math.min(forwardOffset, 27 - forwardOffset);
+  let role: SukuyoRole;
+  if (forwardOffset === 0) role = "命";
+  else if (forwardOffset === 9) role = "業";
+  else if (forwardOffset === 18) role = "胎";
+  else {
+    role = (["栄", "衰", "安", "危", "成", "壊", "友", "親"] as const)[(forwardOffset % 9) - 1];
+  }
+  const family: SukuyoFamily =
+    role === "命" ? "mei" :
+    role === "業" || role === "胎" ? "gyotai" :
+    role === "栄" || role === "親" ? "eishin" :
+    role === "友" || role === "衰" ? "yusui" :
+    role === "安" || role === "壊" ? "ankai" : "kisei";
+  const distanceBand = shortestSeparation === 0 || shortestSeparation === 9
+    ? "unbanded"
+    : shortestSeparation <= 4
+      ? "near"
+      : shortestSeparation <= 8
+        ? "middle"
+        : "far";
+  return { role, family, forwardOffset, shortestSeparation, distanceBand };
+}
 
 /** Find the next occurrence of a rokuyō kind after `start`, searching forward
  * through the validated lunar-calendar cycle rather than approximating with a
@@ -111,9 +198,15 @@ export function findNextRokuyoDate(
 
 export function calculateSukuyo(date: CivilDate) {
   const info = getTraditionalCalendarInfo(date);
-  // 27-mansion cycle derived from the validated lunar day. The epoch anchor is part of the game ruleset.
-  const mansionIndex = (info.lunar.day - 1) % 27;
-  return { mansionIndex, mansion: SUKUYO_NAMES[mansionIndex], lunar: info.lunar };
+  const mansion = sukuyoMansionForLunarDate(info.lunar);
+  return {
+    mansionIndex: mansion.mansionIndex,
+    mansion: mansion.han,
+    mansionInfo: mansion,
+    lunar: info.lunar,
+    leapMonthPolicy: "same-as-base-month" as const,
+    calendarConvention: "japanese-lunisolar-jst-modern-27" as const,
+  };
 }
 
 export function calculateFourPillars(args: {

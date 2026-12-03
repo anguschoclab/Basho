@@ -29,4 +29,14 @@ describe("aisho compatibility", () => {
     expect(withBlood.dimensions.bloodType).toBeTruthy();
     expect(withBlood.explanation).toContain("not objective personality");
   });
+  it("adds directional Sukuyō relationship texture without treating it as a verdict", () => {
+    const a = person("a-suku", { year: 1990, month: 5, day: 15 });
+    const b = person("b-suku", { year: 1996, month: 6, day: 10 });
+    const result = assessAishoCompatibility(a, b);
+    expect(result.dimensions.sukuyo).toContain("危宿");
+    expect(result.dimensions.sukuyo).toMatch(/A→B .+B→A/);
+    expect(result.dimensions.sukuyo).toContain("not a relationship verdict");
+    expect(result.objectiveAbilityEffect).toBe(false);
+  });
+
 });
