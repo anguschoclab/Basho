@@ -114,9 +114,9 @@ export function buildRikishiFamilyNetworkUpserts(world: WorldState, rikishi: Rik
 /** Direct-write bootstrap path used during world generation. Runtime paths
  * should queue the same upserts through StateImpact instead. */
 export function ensureRikishiFamilyNetwork(world: WorldState, rikishi: Rikishi): PersonIdentity[] {
-  if (!world.personIdentities) world.personIdentities = new Map();
+  if (!world.personIdentities) world.personIdentities = new Map(); // @world-builder — worldgen bootstrap only; runtime paths queue StateImpact upserts
   const upserts = buildRikishiFamilyNetworkUpserts(world, rikishi);
-  for (const person of upserts) world.personIdentities.set(person.id, person);
+  for (const person of upserts) world.personIdentities.set(person.id, person); // @world-builder
   return upserts.filter((person) => person.id !== rikishi.personId);
 }
 

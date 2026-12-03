@@ -83,11 +83,11 @@ export function ensurePersonIdentity(
   birthplaceContext?: BirthplaceGenerationContext,
   originHint?: string
 ): PersonIdentity {
-  if (!world.personIdentities) world.personIdentities = new Map();
+  if (!world.personIdentities) world.personIdentities = new Map(); // @world-builder — worldgen bootstrap only; runtime paths queue StateImpact upserts
   const existing = world.personIdentities.get(personId);
   if (existing) return existing;
   const identity = createPersonIdentity({ id: personId, seed: world.seed, birthYear, birthDate, birthplaceContext, originHint });
-  world.personIdentities.set(personId, identity);
+  world.personIdentities.set(personId, identity); // @world-builder
   return identity;
 }
 
@@ -196,7 +196,7 @@ function assignIdentity(world: WorldState, kind: string, role: { id: string; per
 
 /** Bootstrap canonical identity coverage for generated person entities. */
 export function ensureWorldPersonCoverage(world: WorldState): void {
-  if (!world.personIdentities) world.personIdentities = new Map();
+  if (!world.personIdentities) world.personIdentities = new Map(); // @world-builder — worldgen bootstrap
   for (const r of world.rikishi?.values() ?? []) assignIdentity(world, "rikishi", r as never, r.birthYear ?? world.year - (r.age ?? 25));
   for (const o of world.oyakata?.values() ?? []) assignIdentity(world, "oyakata", o as never, world.year - (o.age ?? 55));
   for (const s of world.staff?.values() ?? []) assignIdentity(world, "staff", s as never, world.year - ((s as { age?: number }).age ?? 35));
