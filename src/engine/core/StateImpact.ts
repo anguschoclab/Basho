@@ -108,10 +108,6 @@ export type WritableWorldFields = Pick<
   | "governanceLog"
   | "pendingExhibitions"
   | "bloodlineRegistry"
-  | "npcScoutingPriorities"
-  | "npcBidPolicies"
-  | "talentPool"
-  | "candidatePool"
   | "sparringPairs"
   | "records"
   | "hallOfFame"
@@ -121,7 +117,6 @@ export type WritableWorldFields = Pick<
   | "heyas"
   | "transientContext"
   | "settings"
-  | "playerKnowledge"
   | "globalCup"
   | "chronicle"
   | "globalKimariteStats"
@@ -133,8 +128,6 @@ export type WritableWorldFields = Pick<
   | "playerHeyaId"
   | "activeChains"
   | "chainCooldowns"
-  | "activeScoutMissions"
-  | "staffCandidatePool"
   | "pendingRikishiRequests"
   | "pendingDegeikoInvites"
   | "factionPostures"
@@ -153,7 +146,6 @@ export type WritableWorldFields = Pick<
   | "bashoNpcPosture"
   | "currentBanzuke"
   | "historyIndex"
-  | "perceptionCache"
   | "heyaBrandIdentities"
   | "gameOver"
   | "personIdentities"
@@ -258,6 +250,14 @@ export interface StateImpact {
    */
   runtimeUpdates?: Partial<import("@/engine/types/world").RuntimeControlState>;
 
+  /**
+   * Recruitment-segment granular updates — same composability contract as
+   * runtimeUpdates: each subfield merges independently, exactly as the
+   * pre-segmentation flat world fields did. `recruitment` is deliberately
+   * excluded from WritableWorldFields; never write it whole-object.
+   */
+  recruitmentUpdates?: Partial<import("@/engine/types/world").RecruitmentState>;
+
   /** Canonical person identity upserts, merged by person id. */
   personIdentityUpserts?: Map<string, PersonIdentity>;
   /** Per-heya cultural state patches, merged by heya id. */
@@ -336,6 +336,7 @@ export function isStateImpact(value: unknown): value is StateImpact {
     impact.deletedEntities ||
     impact.worldFields ||
     impact.runtimeUpdates ||
+    impact.recruitmentUpdates ||
     impact.arrayAppends ||
     impact.events
   );

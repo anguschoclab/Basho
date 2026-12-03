@@ -367,7 +367,7 @@ describe("validateWorldIdIntegrity — record-keyed maps", () => {
 
   it("flags an npcScoutingPriorities key that is not a known heya", () => {
     const world = makeCleanWorld();
-    world.npcScoutingPriorities = { ghost: "active" };
+    world.recruitment.npcScoutingPriorities = { ghost: "active" };
     expect(
       hasViolation(
         validateWorldIdIntegrity(world),
@@ -399,7 +399,7 @@ describe("validateWorldIdIntegrity — record-keyed maps", () => {
 
   it("flags a playerKnowledge.scouting entry whose rikishiId does not match its key", () => {
     const world = makeCleanWorld();
-    world.playerKnowledge = {
+    world.recruitment.playerKnowledge = {
       scouting: { ghost: { rikishiId: "other-rikishi" } as ScoutedRikishi },
     };
     expect(
@@ -436,7 +436,7 @@ describe("validateWorldIdIntegrity — nested structures", () => {
 
   it("flags a candidate whose candidateId does not match its record key", () => {
     const world = makeCleanWorld();
-    world.talentPool = {
+    world.recruitment.talentPool = {
       version: "1.0.0",
       lastYearlyRefreshYear: 2025,
       candidates: { c1: makeCandidate("c-other", "p1") },
@@ -453,7 +453,7 @@ describe("validateWorldIdIntegrity — nested structures", () => {
 
   it("flags two candidates sharing the same personId", () => {
     const world = makeCleanWorld();
-    world.talentPool = {
+    world.recruitment.talentPool = {
       version: "1.0.0",
       lastYearlyRefreshYear: 2025,
       candidates: {
@@ -473,7 +473,7 @@ describe("validateWorldIdIntegrity — nested structures", () => {
 
   it("flags duplicates and dangling refs in pool candidate lists plus visible∩hidden overlap", () => {
     const world = makeCleanWorld();
-    world.talentPool = {
+    world.recruitment.talentPool = {
       version: "1.0.0",
       lastYearlyRefreshYear: 2025,
       candidates: { c1: makeCandidate("c1", "p1") },
@@ -502,7 +502,7 @@ describe("validateWorldIdIntegrity — nested structures", () => {
     c.competingSuitors = [
       { heyaId: "ghost", interestBand: "high", offerType: "standard", deadlineWeek: 1 },
     ];
-    world.talentPool = {
+    world.recruitment.talentPool = {
       version: "1.0.0",
       lastYearlyRefreshYear: 2025,
       candidates: { c1: c },

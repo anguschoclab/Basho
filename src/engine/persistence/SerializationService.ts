@@ -165,8 +165,6 @@ function serializeWorld(world: WorldState): SerializedWorldState {
     sponsorPool: serializeSponsorPool(world.sponsorPool),
     ozekiKadoban: world.ozekiKadoban || {},
     mediaState: world.mediaState,
-    talentPool: world.talentPool,
-    candidatePool: world.candidatePool,
     trainingState: mapToObject(world.trainingState || new Map()),
     settings: world.settings,
     ftue: world.ftue,
@@ -180,7 +178,6 @@ function serializeWorld(world: WorldState): SerializedWorldState {
     globalKimariteStats: world.globalKimariteStats,
     allTimeKimariteStats: world.allTimeKimariteStats,
 
-    playerKnowledge: world.playerKnowledge,
     tutorialState: world.tutorialState,
     boutTactics: world.boutTactics,
 
@@ -207,8 +204,6 @@ function serializeWorld(world: WorldState): SerializedWorldState {
     resolvedDecisionIds: world.resolvedDecisionIds,
     activeChains: world.activeChains,
     chainCooldowns: world.chainCooldowns,
-    activeScoutMissions: world.activeScoutMissions,
-    staffCandidatePool: world.staffCandidatePool,
     pendingRikishiRequests: world.pendingRikishiRequests,
     pendingDegeikoInvites: world.pendingDegeikoInvites,
     pendingExhibitions: world.pendingExhibitions,
@@ -218,8 +213,6 @@ function serializeWorld(world: WorldState): SerializedWorldState {
     lastBoutResult: world.lastBoutResult,
     gameOver: world.gameOver,
 
-    npcScoutingPriorities: world.npcScoutingPriorities,
-    npcBidPolicies: world.npcBidPolicies,
     bashoNpcPosture: world.bashoNpcPosture,
     factionPostures: world.factionPostures,
     // Runtime-control segment — persisted progress subset only; the ephemeral
@@ -240,6 +233,17 @@ function serializeWorld(world: WorldState): SerializedWorldState {
           }
         : undefined,
     },
+    // Recruitment segment — persisted subset only; perceptionCache is a
+    // derivable cache and never written to saves (pre-migration behavior).
+    recruitment: {
+      talentPool: world.recruitment.talentPool,
+      candidatePool: world.recruitment.candidatePool,
+      activeScoutMissions: world.recruitment.activeScoutMissions,
+      staffCandidatePool: world.recruitment.staffCandidatePool,
+      npcScoutingPriorities: world.recruitment.npcScoutingPriorities,
+      npcBidPolicies: world.recruitment.npcBidPolicies,
+      playerKnowledge: world.recruitment.playerKnowledge,
+    },
     isInitialSeed: world.isInitialSeed,
   };
 }
@@ -252,8 +256,6 @@ function deserializePendingFields(s: SerializedWorldState): Partial<WorldState> 
     resolvedDecisionIds: s.resolvedDecisionIds,
     activeChains: s.activeChains,
     chainCooldowns: s.chainCooldowns,
-    activeScoutMissions: s.activeScoutMissions,
-    staffCandidatePool: s.staffCandidatePool,
     pendingRikishiRequests: s.pendingRikishiRequests,
     pendingDegeikoInvites: s.pendingDegeikoInvites,
     rikishiCouncil: s.rikishiCouncil,
@@ -343,8 +345,6 @@ function deserializeWorld(serialized: SerializedWorldState): WorldState {
     allTimeKimariteStats: s.allTimeKimariteStats,
     playerHeyaId: serialized.playerHeyaId,
     currentBanzuke: serialized.currentBanzuke,
-    talentPool: s.talentPool,
-    candidatePool: s.candidatePool,
     almanacSnapshots: s.almanacSnapshots || [],
     sponsorPool: deserializeSponsorPool(s.sponsorPool),
     ozekiKadoban: s.ozekiKadoban,
@@ -357,7 +357,6 @@ function deserializeWorld(serialized: SerializedWorldState): WorldState {
 
     calendar: s.calendar,
 
-    playerKnowledge: s.playerKnowledge,
     tutorialState: s.tutorialState,
     boutTactics: s.boutTactics,
 
@@ -384,10 +383,17 @@ function deserializeWorld(serialized: SerializedWorldState): WorldState {
     lastBoutResult: s.lastBoutResult,
     gameOver: s.gameOver,
 
-    npcScoutingPriorities: s.npcScoutingPriorities,
-    npcBidPolicies: s.npcBidPolicies,
     bashoNpcPosture: s.bashoNpcPosture,
     factionPostures: s.factionPostures,
+    recruitment: {
+      talentPool: s.recruitment?.talentPool,
+      candidatePool: s.recruitment?.candidatePool,
+      activeScoutMissions: s.recruitment?.activeScoutMissions,
+      staffCandidatePool: s.recruitment?.staffCandidatePool,
+      npcScoutingPriorities: s.recruitment?.npcScoutingPriorities,
+      npcBidPolicies: s.recruitment?.npcBidPolicies,
+      playerKnowledge: s.recruitment?.playerKnowledge,
+    },
     runtime: {
       interimDaysRemaining: s.runtime?.interimDaysRemaining,
       postBashoDays: s.runtime?.postBashoDays,

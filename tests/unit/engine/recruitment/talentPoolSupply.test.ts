@@ -64,13 +64,13 @@ function buildWorldWithHiddenPool(opts: {
     week: 10,
     dayIndexGlobal: 70,
     activeRikishiIds: activeIds,
-    talentPool: pool,
+    recruitment: { talentPool: pool },
     runtime: { populationTarget: opts.populationTarget },
   });
 }
 
 function countVisibleCandidates(world: WorldState): number {
-  const tp = world.talentPool;
+  const tp = world.recruitment.talentPool;
   if (!tp) return 0;
   let count = 0;
   for (const pt of ["high_school", "university", "foreign"] as const) {
@@ -126,7 +126,7 @@ describe("tickWeekTalentPool — unsigned-candidate withdrawal", () => {
       populationTarget: 500,
       hiddenPerPool: 0,
     });
-    const tp = world.talentPool!;
+    const tp = world.recruitment.talentPool!;
 
     // Aged residue: unsigned at 24 — past NEW_APPRENTICE_MAX_AGE → hard band.
     const oldId = "cand-old-24";
@@ -159,13 +159,13 @@ describe("tickWeekTalentPool — unsigned-candidate withdrawal", () => {
     const impact = tickWeekTalentPool(world);
     const resolved = resolveImpacts(world, [impact]);
 
-    expect(resolved.talentPool!.candidates[oldId].availabilityState).toBe("withdrawn");
+    expect(resolved.recruitment.talentPool!.candidates[oldId].availabilityState).toBe("withdrawn");
     for (const pt of ["high_school", "university", "foreign"] as const) {
-      expect(resolved.talentPool!.pools[pt].candidatesVisible).not.toContain(oldId);
-      expect(resolved.talentPool!.pools[pt].candidatesHidden).not.toContain(oldId);
+      expect(resolved.recruitment.talentPool!.pools[pt].candidatesVisible).not.toContain(oldId);
+      expect(resolved.recruitment.talentPool!.pools[pt].candidatesHidden).not.toContain(oldId);
     }
-    expect(resolved.talentPool!.candidates[youngId].availabilityState).toBe("available");
-    expect(resolved.talentPool!.pools.high_school.candidatesVisible).toContain(youngId);
+    expect(resolved.recruitment.talentPool!.candidates[youngId].availabilityState).toBe("available");
+    expect(resolved.recruitment.talentPool!.pools.high_school.candidatesVisible).toContain(youngId);
   });
 
   it("foreign candidates withdraw on a +3 shifted curve — a 20yo foreigner stays", () => {
@@ -174,7 +174,7 @@ describe("tickWeekTalentPool — unsigned-candidate withdrawal", () => {
       populationTarget: 500,
       hiddenPerPool: 0,
     });
-    const tp = world.talentPool!;
+    const tp = world.recruitment.talentPool!;
 
     // Foreign recruits generate at 18-22 by design — a 20yo foreigner must
     // not drain on the domestic curve (eff age 17 < soft 19 → never rolls).
@@ -210,9 +210,9 @@ describe("tickWeekTalentPool — unsigned-candidate withdrawal", () => {
     const impact = tickWeekTalentPool(world);
     const resolved = resolveImpacts(world, [impact]);
 
-    expect(resolved.talentPool!.candidates[domesticId].availabilityState).toBe("withdrawn");
-    expect(resolved.talentPool!.candidates[foreignId].availabilityState).toBe("available");
-    expect(resolved.talentPool!.pools.foreign.candidatesVisible).toContain(foreignId);
+    expect(resolved.recruitment.talentPool!.candidates[domesticId].availabilityState).toBe("withdrawn");
+    expect(resolved.recruitment.talentPool!.candidates[foreignId].availabilityState).toBe("available");
+    expect(resolved.recruitment.talentPool!.pools.foreign.candidatesVisible).toContain(foreignId);
   });
 });
 

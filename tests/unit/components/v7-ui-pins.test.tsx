@@ -46,7 +46,7 @@ const withProviders = (ui: React.ReactElement) => render(<TooltipProvider>{ui}</
 
 function mockUseGame(world: Partial<WorldState> | null) {
   vi.mocked(GameContext.useGame).mockReturnValue({
-    state: { world },
+    state: { world: { runtime: {}, recruitment: {}, ...(world ?? {}) } },
   } as ReturnType<typeof GameContext.useGame>);
 }
 

@@ -144,7 +144,7 @@ export function refreshStaffCandidatePool(world: WorldState): StateImpact {
       reputationBand: skill >= 8 ? "renowned" : skill >= 6 ? "respected" : "unknown",
     });
   }
-  builder.updateWorldField("staffCandidatePool", pool);
+  builder.updateRecruitment({ staffCandidatePool: pool });
   return builder.build();
 }
 
@@ -156,7 +156,7 @@ export function hireStaffCandidate(
 ): StateImpact {
   const builder = createImpactBuilder("hireStaffCandidate");
   const heya = getHeya(world, heyaId);
-  const candidate = (world.staffCandidatePool ?? []).find((c) => c.id === candidateId);
+  const candidate = (world.recruitment.staffCandidatePool ?? []).find((c) => c.id === candidateId);
   if (!heya || !candidate) return builder.build();
   if (openSlots(world, heya, candidate.role) <= 0) return builder.build();
 
@@ -197,10 +197,9 @@ export function hireStaffCandidate(
     staffHireSeq: sequence,
   });
   builder.addStaff(staff);
-  builder.updateWorldField(
-    "staffCandidatePool",
-    (world.staffCandidatePool ?? []).filter((c) => c.id !== candidateId)
-  );
+  builder.updateRecruitment({
+    staffCandidatePool: (world.recruitment.staffCandidatePool ?? []).filter((c) => c.id !== candidateId),
+  });
   builder.logManagementDecision(
     "economy",
     {

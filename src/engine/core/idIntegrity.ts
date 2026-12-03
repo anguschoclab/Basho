@@ -155,10 +155,10 @@ function makeAuditCtx(world: WorldState, violations: IdIntegrityViolation[]): Au
     // (injectRikishiAsCandidate) rather than world.rikishi entries.
     cupIds: new Set<string>([
       ...rikishiIds,
-      ...Object.keys(world.talentPool?.candidates ?? {}),
-      ...Object.keys(world.candidatePool?.candidates ?? {}),
-      ...(world.talentPool?.departedIds ?? []),
-      ...(world.candidatePool?.departedIds ?? []),
+      ...Object.keys(world.recruitment.talentPool?.candidates ?? {}),
+      ...Object.keys(world.recruitment.candidatePool?.candidates ?? {}),
+      ...(world.recruitment.talentPool?.departedIds ?? []),
+      ...(world.recruitment.candidatePool?.departedIds ?? []),
     ]),
     // Person refs that outlive active-roster membership: materialized
     // candidates carry their rikishi id as personId, so events/awards/
@@ -168,14 +168,14 @@ function makeAuditCtx(world: WorldState, violations: IdIntegrityViolation[]): Au
     // events/requests recorded while they were live remain valid history.
     lifetimeIds: new Set<string>([
       ...rikishiIds,
-      ...Object.keys(world.talentPool?.candidates ?? {}),
-      ...Object.keys(world.candidatePool?.candidates ?? {}),
-      ...Object.values(world.talentPool?.candidates ?? {}).map((c) => c.personId),
-      ...Object.values(world.candidatePool?.candidates ?? {}).map(
+      ...Object.keys(world.recruitment.talentPool?.candidates ?? {}),
+      ...Object.keys(world.recruitment.candidatePool?.candidates ?? {}),
+      ...Object.values(world.recruitment.talentPool?.candidates ?? {}).map((c) => c.personId),
+      ...Object.values(world.recruitment.candidatePool?.candidates ?? {}).map(
         (c) => (c as { personId?: string }).personId ?? ""
       ),
-      ...(world.talentPool?.departedIds ?? []),
-      ...(world.candidatePool?.departedIds ?? []),
+      ...(world.recruitment.talentPool?.departedIds ?? []),
+      ...(world.recruitment.candidatePool?.departedIds ?? []),
     ]),
   };
 
@@ -555,19 +555,19 @@ function auditRecordKeyed(ctx: AuditCtx): void {
   const { world, sets, checkRef, checkRecordKeys, checkRecordKeyField } = ctx;
   checkRecordKeys("boutTactics", world.boutTactics, sets.rikishiIds);
   checkRecordKeys("ozekiKadoban", world.ozekiKadoban, sets.rikishiIds);
-  checkRecordKeys("perceptionCache", world.perceptionCache, sets.heyaIds);
-  checkRecordKeys("npcScoutingPriorities", world.npcScoutingPriorities, sets.heyaIds);
-  checkRecordKeys("npcBidPolicies", world.npcBidPolicies, sets.heyaIds);
+  checkRecordKeys("perceptionCache", world.recruitment.perceptionCache, sets.heyaIds);
+  checkRecordKeys("npcScoutingPriorities", world.recruitment.npcScoutingPriorities, sets.heyaIds);
+  checkRecordKeys("npcBidPolicies", world.recruitment.npcBidPolicies, sets.heyaIds);
   checkRecordKeys("bashoNpcPosture", world.bashoNpcPosture, sets.heyaIds);
   checkRecordKeys("customKeshoConfigs", world.customKeshoConfigs, sets.rikishiIds);
 
   checkRecordKeyField("factions", world.factions, "id");
   checkRecordKeyField("myosekiMarket.stocks", world.myosekiMarket?.stocks, "id");
-  checkRecordKeyField("playerKnowledge.scouting", world.playerKnowledge?.scouting, "rikishiId");
-  for (const entry of Object.values(world.playerKnowledge?.scouting ?? {})) {
+  checkRecordKeyField("playerKnowledge.scouting", world.recruitment.playerKnowledge?.scouting, "rikishiId");
+  for (const entry of Object.values(world.recruitment.playerKnowledge?.scouting ?? {})) {
     checkRef("playerKnowledge.scouting", entry.rikishiId, sets.rikishiIds, "scouted rikishiId");
   }
-  for (const b of world.playerKnowledge?.bookmarks ?? []) {
+  for (const b of world.recruitment.playerKnowledge?.bookmarks ?? []) {
     const into =
       b.entityType === "rikishi"
         ? sets.rikishiIds
@@ -582,8 +582,8 @@ function auditRecordKeyed(ctx: AuditCtx): void {
 function auditTalentPools(ctx: AuditCtx): void {
   const { world, sets, add, checkRef, checkRecordKeyField } = ctx;
   for (const [poolName, tp] of [
-    ["talentPool", world.talentPool],
-    ["candidatePool", world.candidatePool],
+    ["talentPool", world.recruitment.talentPool],
+    ["candidatePool", world.recruitment.candidatePool],
   ] as const) {
     if (!tp) continue;
     const candidates = tp.candidates ?? {};

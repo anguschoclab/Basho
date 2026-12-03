@@ -27,7 +27,7 @@ export function isRecruitmentPlayerRelevant(
   if (playerOffer) return "headline";
 
   // 2. Player has scouted this candidate deeply
-  const scoutingData = world.talentPool?.playerScouting?.[candidate.candidateId];
+  const scoutingData = world.recruitment.talentPool?.playerScouting?.[candidate.candidateId];
   if (scoutingData && scoutingData.scoutingLevel >= 2) return "major";
 
   // 3. Elite or Amateur Star

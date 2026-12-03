@@ -57,7 +57,7 @@ describe("fillVacanciesForNPC — uses perceived talent for scoring", () => {
     pool.pools.high_school.candidatesVisible = visibleIds;
 
     const world = buildHeyaWorld();
-    world.talentPool = pool;
+    world.recruitment.talentPool = pool;
 
     const impact = fillVacanciesForNPC(world, { [HEYA_ID]: 1 });
     const resolved = resolveImpacts(world, [impact]);

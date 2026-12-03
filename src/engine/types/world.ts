@@ -225,6 +225,54 @@ export interface RuntimeControlState {
   preBashoAssessment?: PreBashoAssessment;
 }
 
+/**
+ * Standing recruitment bid policy written by weekly NPC AI (WS4).
+ */
+export interface NpcBidPolicy {
+  shouldBid: boolean;
+  maxBid: number;
+  bidStrategy: "aggressive" | "moderate" | "conservative";
+  /**
+   * Meta-adaptation lever (WS2): candidates whose dominant family matches
+   * get their bid multiplied by (1 + weight).
+   */
+  familyBias?: { family: "push" | "belt" | "speed" | "trick"; weight: number };
+}
+
+/**
+ * Recruitment-domain substructure of WorldState — the second incrementally
+ * migrated segmentation slice (Wave 6), following the runtime template.
+ * Groups the talent pipeline: pools, scout missions, NPC recruiting posture,
+ * staff candidates, and the player's fog-of-war knowledge.
+ *
+ * Mixed persistence by design: everything here is persisted truth EXCEPT
+ * `perceptionCache`, which is a derivable cache rebuilt on load (the
+ * pre-migration serializer already excluded it — behavior preserved).
+ */
+export interface RecruitmentState {
+  talentPool?: TalentPoolWorldState;
+  candidatePool?: TalentPoolWorldState;
+
+  /** Active scout missions dispatched to talent pools (P4). */
+  activeScoutMissions?: import("@/engine/recruitment/scoutMissions").ScoutMission[];
+
+  /** Monthly-refreshed pool of staff candidates (P2). */
+  staffCandidatePool?: import("@/engine/types/staff").StaffCandidate[];
+
+  /** Derivable perception cache — NOT persisted, rebuilt on load. */
+  perceptionCache?: Record<Id, PerceptionSnapshot>;
+
+  npcScoutingPriorities?: Record<Id, "none" | "passive" | "active" | "aggressive">;
+  /** Standing recruitment bid policies written by weekly NPC AI (WS4). */
+  npcBidPolicies?: Record<Id, NpcBidPolicy>;
+
+  /** Player fog-of-war knowledge: scouted rikishi and bookmarks. */
+  playerKnowledge?: {
+    scouting?: Record<string, ScoutedRikishi>;
+    bookmarks?: BookmarkEntry[];
+  };
+}
+
 export interface WorldState {
   hallOfFame?: HallOfFameState;
   historyIndex?: HistoryIndex;
@@ -282,11 +330,6 @@ export interface WorldState {
   allTimeKimariteStats?: Record<string, number>;
 
   events: EventsState;
-  playerKnowledge?: {
-    scouting?: Record<string, ScoutedRikishi>;
-    bookmarks?: BookmarkEntry[];
-  };
-
   governanceLog?: GovernanceRuling[];
   factions?: Record<IchimonName, Faction>;
 
@@ -310,30 +353,9 @@ export interface WorldState {
    */
   sparringPairs?: IdMapRuntime<SparringState>;
 
-  talentPool?: TalentPoolWorldState;
-  candidatePool?: TalentPoolWorldState;
-
   sponsorPool?: SponsorPool;
 
   mediaState?: MediaState;
-
-  perceptionCache?: Record<Id, PerceptionSnapshot>;
-
-  npcScoutingPriorities?: Record<Id, "none" | "passive" | "active" | "aggressive">;
-  /** Standing recruitment bid policies written by weekly NPC AI (WS4). */
-  npcBidPolicies?: Record<
-    Id,
-    {
-      shouldBid: boolean;
-      maxBid: number;
-      bidStrategy: "aggressive" | "moderate" | "conservative";
-      /**
-       * Meta-adaptation lever (WS2): candidates whose dominant family matches
-       * get their bid multiplied by (1 + weight).
-       */
-      familyBias?: { family: "push" | "belt" | "speed" | "trick"; weight: number };
-    }
-  >;
 
   /**
    * Per-NPC-heya basho posture (WS3) — written daily by phase01_basho_npc_tactics
@@ -352,12 +374,6 @@ export interface WorldState {
   activeChains?: Record<Id, import("@/engine/events/chains/types").ActiveChain>;
   /** chainId → last-completed week (cooldown bookkeeping for event chains). */
   chainCooldowns?: Record<string, number>;
-
-  /** Active scout missions dispatched to talent pools (P4). */
-  activeScoutMissions?: import("@/engine/recruitment/scoutMissions").ScoutMission[];
-
-  /** Monthly-refreshed pool of staff candidates (P2). */
-  staffCandidatePool?: import("@/engine/types/staff").StaffCandidate[];
 
   /** Player loop decisions that block progress until resolved */
   pendingDecisions?: Array<{
@@ -495,6 +511,9 @@ export interface WorldState {
 
   /** Runtime-control state — tick-loop progress and run-mode flags. See RuntimeControlState. */
   runtime: RuntimeControlState;
+
+  /** Recruitment-domain state — talent pipeline, scouting, NPC recruiting posture. See RecruitmentState. */
+  recruitment: RecruitmentState;
 
   // Heya brand identities for kesho-mawashi generation
   heyaBrandIdentities?: IdMapRuntime<import("@/engine/types/keshoMawashi").HeyaBrandIdentity>;

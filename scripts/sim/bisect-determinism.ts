@@ -274,8 +274,8 @@ for (let i = 0; i < n; i++) {
         }
       }
       if (field === "npcBidPolicies") {
-        for (const [hid, p] of Object.entries(c2.world.npcBidPolicies ?? {})) {
-          const p1 = (c1.world.npcBidPolicies ?? {})[hid as never];
+        for (const [hid, p] of Object.entries(c2.world.recruitment.npcBidPolicies ?? {})) {
+          const p1 = (c1.world.recruitment.npcBidPolicies ?? {})[hid as never];
           if (JSON.stringify(p1) !== JSON.stringify(p)) {
             const oy1 = c1.world.heyas.get(hid)?.oyakataId;
             const o1 = oy1 ? c1.world.oyakata.get(oy1) : undefined;

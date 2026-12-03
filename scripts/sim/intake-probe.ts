@@ -21,7 +21,7 @@ let world = generateInitialWorld("intake-probe-seed");
 // Fill pools to caps (refreshAllPools tops hidden; simulate discovery by moving
 // most hidden -> visible so bidding has supply).
 world = resolveImpacts(world, [refreshAllPools(world)]);
-const tp = world.talentPool;
+const tp = world.recruitment.talentPool;
 if (!tp) throw new Error("intake-probe: world has no talentPool");
 const pools = { ...tp.pools };
 for (const pt of ["high_school", "university", "foreign"] as const) {
@@ -30,7 +30,7 @@ for (const pt of ["high_school", "university", "foreign"] as const) {
   p.candidatesVisible = [...p.candidatesVisible, ...p.candidatesHidden.splice(0, moveCount)];
   pools[pt] = p;
 }
-world = { ...world, talentPool: { ...tp, pools } };
+world = { ...world, recruitment: { ...world.recruitment, talentPool: { ...tp, pools } } };
 
 // Retire ~220 actives to force a big gap. Strip them from active set + rosters
 // the same way the retirement path does.
@@ -61,7 +61,7 @@ for (const heya of world.heyas.values()) {
   headroom += Math.max(0, getHeyaRosterTarget(heya) - (heya.rikishiIds ?? []).length);
 }
 
-const tpNow = world.talentPool;
+const tpNow = world.recruitment.talentPool;
 if (!tpNow) throw new Error("intake-probe: world lost talentPool");
 let visibleAvail = 0;
 for (const pt of ["high_school", "university", "foreign"] as const) {
@@ -80,7 +80,7 @@ const impact = phase01_week_recruitment(world);
 world = resolveImpacts(world, [impact]);
 const after = world.activeRikishiIds.size;
 
-const tpAfter = world.talentPool;
+const tpAfter = world.recruitment.talentPool;
 let visibleAvailAfter = 0;
 for (const pt of ["high_school", "university", "foreign"] as const) {
   for (const cid of tpAfter?.pools[pt].candidatesVisible ?? []) {

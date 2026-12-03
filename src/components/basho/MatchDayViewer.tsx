@@ -15,7 +15,7 @@ import type { MatchRowData } from "@/components/basho/boutCardTypes";
 
 // ── Types ──────────────────────────────────────────────
 
-type ScoutingMap = NonNullable<WorldState["playerKnowledge"]>["scouting"];
+type ScoutingMap = NonNullable<import("@/engine/types/world").RecruitmentState["playerKnowledge"]>["scouting"];
 
 /** Enriched display row: canonical BoutMatchUI plus BoutCard's east/west refs. */
 type ViewerMatch = Omit<BoutMatchUI, "result"> & {
@@ -80,7 +80,7 @@ export function MatchDayViewer({
   };
 
   const sortedMatches = useMemo(() => {
-    const scouting = world?.playerKnowledge?.scouting;
+    const scouting = world?.recruitment.playerKnowledge?.scouting;
     const mapped = [...matches].map((m): ViewerMatch | null => {
       if (!m) return m;
       const enriched: ViewerMatch = {
@@ -113,7 +113,7 @@ export function MatchDayViewer({
       });
       return compareRanks(aPos, bPos);
     });
-  }, [matches, world?.playerKnowledge?.scouting]);
+  }, [matches, world?.recruitment.playerKnowledge?.scouting]);
 
   const completedCount = useMemo(() => {
     let count = 0;

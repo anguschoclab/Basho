@@ -178,6 +178,10 @@ export function mergeImpacts(impacts: StateImpact[]): StateImpact {
       merged.runtimeUpdates = { ...(merged.runtimeUpdates || {}), ...impact.runtimeUpdates };
     }
 
+    if (impact.recruitmentUpdates) {
+      merged.recruitmentUpdates = { ...(merged.recruitmentUpdates || {}), ...impact.recruitmentUpdates };
+    }
+
     // Accumulate array appends by field
     if (impact.arrayAppends) {
       for (const append of impact.arrayAppends) {

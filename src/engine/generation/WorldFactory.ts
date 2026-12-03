@@ -111,6 +111,7 @@ export function generateInitialWorld(seed: string): WorldState {
     cyclePhase: "interim",
     currentBashoName: "hatsu",
     runtime: {},
+    recruitment: {},
     heyas: heyaMap,
     rikishi: rikishiMap,
     historicalRikishi: new Map(),
@@ -174,11 +175,11 @@ export function generateInitialWorld(seed: string): WorldState {
   // Initialize and populate talent pools — ensureTalentPoolState is pure, so
   // assign the hydrated shell explicitly, then resolve the first weekly tick's
   // impact (previously discarded, so the initial pool was never applied).
-  world.talentPool = talentpool.ensureTalentPoolState(world); // @world-builder
+  world.recruitment.talentPool = talentpool.ensureTalentPoolState(world); // @world-builder
   world = resolveImpacts(world, [talentpool.tickWeekTalentPool(world)]);
 
   // Initialize candidate pool (NPC watchlist)
-  world.candidatePool = ensureCandidatePoolState(world); // @world-builder
+  world.recruitment.candidatePool = ensureCandidatePoolState(world); // @world-builder
 
   // Capture equilibrium active population target for the replacement-rate
   // controller. Genesis already fields ~590 (real-2026 distribution); the

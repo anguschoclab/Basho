@@ -90,6 +90,37 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
     expect(out.runtime.interimDaysRemaining).toBe(29);
   });
 
+  it("recruitmentUpdates merge key-level — disjoint subfield writes compose without clobbering", () => {
+    // Same segmentation-critical guarantee as runtimeUpdates: the eight
+    // recruitment fields were independent top-level world fields before the
+    // move; granular merging preserves exactly that composability.
+    const i1 = createImpactBuilder("t1").updateRecruitment({ npcScoutingPriorities: { h1: "active" } }).build();
+    const i2 = createImpactBuilder("t2").updateRecruitment({ perceptionCache: { h1: {} as never } }).build();
+    const merged = mergeImpacts([i1, i2]);
+    expect(merged.recruitmentUpdates?.npcScoutingPriorities?.h1).toBe("active");
+    expect(merged.recruitmentUpdates?.perceptionCache?.h1).toEqual({});
+  });
+
+  it("recruitmentUpdates resolve granularly — sibling subfields survive disjoint writes", () => {
+    const world = MockFactory.createWorld();
+    world.recruitment.npcScoutingPriorities = { h1: "passive" };
+    world.recruitment.playerKnowledge = { scouting: {}, bookmarks: [] };
+
+    const i1 = createImpactBuilder("t1").updateRecruitment({ npcScoutingPriorities: { h1: "aggressive" } }).build();
+    const out = resolveImpacts(world, [i1]);
+    // The written subfield updates; the untouched sibling survives.
+    expect(out.recruitment.npcScoutingPriorities?.h1).toBe("aggressive");
+    expect(out.recruitment.playerKnowledge).toEqual({ scouting: {}, bookmarks: [] });
+  });
+
+  it("recruitmentUpdates last-write-wins per key across a batch", () => {
+    const world = MockFactory.createWorld();
+    const i1 = createImpactBuilder("t1").updateRecruitment({ npcScoutingPriorities: { h1: "active" } }).build();
+    const i2 = createImpactBuilder("t2").updateRecruitment({ npcScoutingPriorities: { h1: "none" } }).build();
+    const out = resolveImpacts(world, [i1, i2]);
+    expect(out.recruitment.npcScoutingPriorities?.h1).toBe("none");
+  });
+
   it("a later collection add supersedes an earlier delete of the same entity", () => {
     const del = createImpactBuilder("t1").deleteHeya("h1").build();
     const add = createImpactBuilder("t2").addHeya({ id: "h1" } as never).build();

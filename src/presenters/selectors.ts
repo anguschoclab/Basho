@@ -260,7 +260,7 @@ export function selectKimariteObservedShare(
 }
 
 export const selectPlayerKnowledge = createSelector((world: WorldState) => {
-  return world.playerKnowledge ?? { scouting: {}, bookmarks: [] };
+  return world.recruitment.playerKnowledge ?? { scouting: {}, bookmarks: [] };
 });
 
 export const selectAlmanacSnapshots = createSelector((world: WorldState) => {

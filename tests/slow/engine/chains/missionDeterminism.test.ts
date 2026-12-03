@@ -36,7 +36,7 @@ function run52(world: WorldState) {
   return {
     decisions: (w.pendingDecisions ?? []).map((d) => `${d.type}:${d.id}`).sort(),
     activeChains: Object.keys(w.activeChains ?? {}).sort(),
-    missions: (w.activeScoutMissions ?? []).map((m) => m.id).sort(),
+    missions: (w.recruitment.activeScoutMissions ?? []).map((m) => m.id).sort(),
     cooldowns: { ...(w.chainCooldowns ?? {}) },
   };
 }

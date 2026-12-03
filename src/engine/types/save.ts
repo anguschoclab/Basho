@@ -111,6 +111,22 @@ export interface SerializedRuntimeControl {
   preBashoAssessment?: SerializedPreBashoAssessment;
 }
 
+/**
+ * Serialized form of the recruitment segment — only the PERSISTED subset.
+ * `perceptionCache` is deliberately absent: a derivable cache rebuilt on
+ * load (the pre-migration serializer already excluded it — behavior
+ * preserved exactly).
+ */
+export interface SerializedRecruitmentState {
+  talentPool?: TalentPoolWorldState;
+  candidatePool?: TalentPoolWorldState;
+  activeScoutMissions?: import("@/engine/types/world").RecruitmentState["activeScoutMissions"];
+  staffCandidatePool?: import("@/engine/types/world").RecruitmentState["staffCandidatePool"];
+  npcScoutingPriorities?: import("@/engine/types/world").RecruitmentState["npcScoutingPriorities"];
+  npcBidPolicies?: import("@/engine/types/world").RecruitmentState["npcBidPolicies"];
+  playerKnowledge?: import("@/engine/types/world").RecruitmentState["playerKnowledge"];
+}
+
 export interface SerializedWorldState {
   /** Canonical person identity registry, serialized as sorted records. */
   personIdentities?: Record<string, import("@/engine/types/person").PersonIdentity>;
@@ -148,7 +164,6 @@ export interface SerializedWorldState {
   currentBanzuke?: BanzukeSnapshot;
   ozekiKadoban?: OzekiKadobanMap;
 
-  talentPool?: TalentPoolWorldState;
   sponsorPool?: SerializedSponsorPool;
   mediaState?: MediaState;
 
@@ -170,7 +185,6 @@ export interface SerializedWorldState {
   /** Ironman career end state (T1.2) — present once the run is over. */
   gameOver?: WorldState["gameOver"];
   trainingState?: Record<Id, HeyaTrainingState>;
-  candidatePool?: TalentPoolWorldState; // Talent acquisition pool
 
   /** Global Cup tournament state (Phase 5+) */
   globalCup?: import("@/engine/types/globalCup").GlobalCupState;
@@ -184,6 +198,7 @@ export interface SerializedWorldState {
 
   /** Runtime-control segment — persisted progress subset only. */
   runtime?: SerializedRuntimeControl;
+  recruitment?: SerializedRecruitmentState;
 
   // ── Era drift & meta ────────────────────────────────────────────────────
   meta?: WorldState["meta"];
@@ -191,7 +206,6 @@ export interface SerializedWorldState {
   allTimeKimariteStats?: Record<string, number>;
 
   // ── Player-owned state ──────────────────────────────────────────────────
-  playerKnowledge?: WorldState["playerKnowledge"];
   tutorialState?: WorldState["tutorialState"];
   boutTactics?: Record<string, string>;
 
@@ -226,8 +240,6 @@ export interface SerializedWorldState {
   resolvedDecisionIds?: WorldState["resolvedDecisionIds"];
   activeChains?: WorldState["activeChains"];
   chainCooldowns?: WorldState["chainCooldowns"];
-  activeScoutMissions?: WorldState["activeScoutMissions"];
-  staffCandidatePool?: WorldState["staffCandidatePool"];
   pendingRikishiRequests?: WorldState["pendingRikishiRequests"];
   pendingDegeikoInvites?: WorldState["pendingDegeikoInvites"];
   pendingExhibitions?: WorldState["pendingExhibitions"];
@@ -237,8 +249,6 @@ export interface SerializedWorldState {
   lastBoutResult?: WorldState["lastBoutResult"];
 
   // ── NPC & scheduling internals ──────────────────────────────────────────
-  npcScoutingPriorities?: WorldState["npcScoutingPriorities"];
-  npcBidPolicies?: WorldState["npcBidPolicies"];
   bashoNpcPosture?: WorldState["bashoNpcPosture"];
   factionPostures?: WorldState["factionPostures"];
   isInitialSeed?: boolean;
@@ -251,11 +261,14 @@ export interface SerializedWorldState {
  * WorldState fails the suite until an explicit persist-or-exclude decision
  * is made.
  */
+// NOTE: nested segments exclude their ephemeral subfields STRUCTURALLY —
+// perceptionCache is absent from SerializedRecruitmentState, the runtime
+// run-mode flags from SerializedRuntimeControl. Only top-level exclusions
+// belong in this registry.
 export const NON_PERSISTED_WORLD_FIELDS: Record<string, string> = {
   id: "Regenerated deterministically as `world_${seed}` on load.",
   rng: "Stateless — rngForWorld derives from world.seed on every call.",
   transientContext: "Ephemeral tick context; rebuilt by phase02_context on load.",
-  perceptionCache: "Derived cache; repopulated on demand.",
   selectedRikishiId: "UI selection, not simulation state.",
 };
 
@@ -275,7 +288,8 @@ export type SaveVersion =
   | "1.6.0"
   | "1.7.0"
   | "1.8.0"
-  | "1.9.0";
+  | "1.9.0"
+  | "1.10.0";
 
 /** All recognized save versions (oldest first). Used by SaveSlotService and MigrationService. */
 export const KNOWN_SAVE_VERSIONS: readonly SaveVersion[] = [
@@ -289,10 +303,11 @@ export const KNOWN_SAVE_VERSIONS: readonly SaveVersion[] = [
   "1.7.0",
   "1.8.0",
   "1.9.0",
+  "1.10.0",
 ] as const;
 
 /** The version new saves are written with. */
-export const CURRENT_SAVE_VERSION: SaveVersion = "1.9.0";
+export const CURRENT_SAVE_VERSION: SaveVersion = "1.10.0";
 
 /** Defines the structure for save game. */
 export interface SaveGame {

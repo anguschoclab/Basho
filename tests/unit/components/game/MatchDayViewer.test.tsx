@@ -39,6 +39,8 @@ vi.mock("@tanstack/react-router", () => ({
 
 function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
   return {
+    recruitment: {},
+    runtime: {},
     year: 2026,
     week: 5,
     rikishi: new Map(),
@@ -158,14 +160,16 @@ describe("MatchDayViewer", () => {
   it("shows scout hint for player bouts when the opponent is scouted", () => {
     const match = makeMatch({ isPlayerBout: true });
     const world = makeWorld({
-      playerKnowledge: {
-        scouting: {
-          r2: {
-            publicInfo: { archetype: "pusher" },
-            scoutingLevel: 3,
+      recruitment: {
+        playerKnowledge: {
+          scouting: {
+            r2: {
+              publicInfo: { archetype: "pusher" },
+              scoutingLevel: 3,
+            },
           },
-        },
-      } as unknown as WorldState["playerKnowledge"],
+        } as unknown as import("@/engine/types/world").RecruitmentState["playerKnowledge"],
+      },
     });
     // West rikishi is the non-player-owned opponent.
     (match.westRikishi as { isPlayerOwned?: boolean }).isPlayerOwned = false;
@@ -176,11 +180,13 @@ describe("MatchDayViewer", () => {
   it("does not show scout hint for non-player bouts", () => {
     const match = makeMatch({ isPlayerBout: false });
     const world = makeWorld({
-      playerKnowledge: {
-        scouting: {
-          r2: { publicInfo: { archetype: "pusher" }, scoutingLevel: 3 },
-        },
-      } as unknown as WorldState["playerKnowledge"],
+      recruitment: {
+        playerKnowledge: {
+          scouting: {
+            r2: { publicInfo: { archetype: "pusher" }, scoutingLevel: 3 },
+          },
+        } as unknown as import("@/engine/types/world").RecruitmentState["playerKnowledge"],
+      },
     });
     render(<MatchDayViewer matches={[match]} world={world} onTacticChange={vi.fn()} />);
     expect(screen.queryByText(/Scouting:/)).toBeNull();

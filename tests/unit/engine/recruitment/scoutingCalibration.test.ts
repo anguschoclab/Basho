@@ -66,11 +66,13 @@ describe("scouting noise calibration", () => {
     const world = makeMockWorld({
       heyas,
       rikishi: new Map(),
-      talentPool: {
+      recruitment: {
+          talentPool: {
         version: "1.0.0",
         lastYearlyRefreshYear: 2025,
         candidates,
         pools: {} as never,
+      },
       },
     });
 
@@ -115,11 +117,13 @@ describe("scouting noise calibration", () => {
     const world = makeMockWorld({
       heyas,
       rikishi: new Map(),
-      talentPool: {
+      recruitment: {
+          talentPool: {
         version: "1.0.0",
         lastYearlyRefreshYear: 2025,
         candidates,
         pools: {} as never,
+      },
       },
     });
 
@@ -180,11 +184,13 @@ describe("competitive-balance handicap does not create absolute talent lockout",
     const world = makeMockWorld({
       heyas,
       rikishi,
-      talentPool: {
+      recruitment: {
+          talentPool: {
         version: "1.0.0",
         lastYearlyRefreshYear: 2025,
         candidates,
         pools: {} as never,
+      },
       },
     });
 

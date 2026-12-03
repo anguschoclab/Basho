@@ -50,7 +50,7 @@ function buildForeignPresenceScenario(regionalPresence?: Record<string, number>)
     brazilian.candidateId,
     kazakh.candidateId,
   ];
-  world.talentPool = tp;
+  world.recruitment.talentPool = tp;
   return world;
 }
 

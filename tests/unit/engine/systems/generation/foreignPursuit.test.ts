@@ -52,7 +52,7 @@ function makePursuitWorld(vacancyCase: "one" | "two"): WorldState {
     oyakata,
     rikishi: new Map(),
     seed: `foreign-pursuit-${vacancyCase}`,
-    talentPool: tp,
+    recruitment: { talentPool: tp },
   });
 }
 

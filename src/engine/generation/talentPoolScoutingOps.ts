@@ -31,7 +31,7 @@ export function scoutPool(
   options: { revealCount: number } = { revealCount: 1 }
 ): { revealed: Id[]; impact: StateImpact } {
   const builder = createImpactBuilder("scoutPool");
-  const tp = world.talentPool;
+  const tp = world.recruitment.talentPool;
   if (!tp) return { revealed: [], impact: builder.build() };
 
   const pool = tp.pools[poolType];
@@ -67,11 +67,11 @@ export function scoutPool(
     },
   };
 
-  builder.updateWorldField("talentPool", {
+  builder.updateRecruitment({ talentPool: {
     ...tp,
     candidates: nextCandidates,
     pools: nextPools,
-  });
+  } });
 
   return { revealed, impact: builder.build() };
 }
@@ -85,7 +85,7 @@ export function scoutCandidate(
   options: { effort: number } = { effort: 1 }
 ): { ok: boolean; scoutingLevel: number; impact: StateImpact } {
   const builder = createImpactBuilder("scoutCandidate");
-  const tp = world.talentPool;
+  const tp = world.recruitment.talentPool;
   if (!tp) return { ok: false, scoutingLevel: 0, impact: builder.build() };
 
   const candidate = tp.candidates[candidateId];
@@ -123,11 +123,11 @@ export function scoutCandidate(
   }
   nextCandidates[candidateId] = nextCandidate;
 
-  builder.updateWorldField("talentPool", {
+  builder.updateRecruitment({ talentPool: {
     ...tp,
     playerScouting: nextPlayerScouting,
     candidates: nextCandidates,
-  });
+  } });
 
   return { ok: true, scoutingLevel: record.scoutingLevel, impact: builder.build() };
 }

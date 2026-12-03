@@ -26,7 +26,7 @@ export default function ScoutingPage() {
   const scouts = (heya?.staffIds ?? [])
     .map((id) => world?.staff.get(id))
     .filter((s): s is NonNullable<typeof s> => !!s && s.role === "scout");
-  const missions = world?.activeScoutMissions ?? [];
+  const missions = world?.recruitment.activeScoutMissions ?? [];
   const currentWeek = world?.week ?? 0;
 
   if (!world) {

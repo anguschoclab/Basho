@@ -91,7 +91,7 @@ export function tickWeekTalentPool(world: WorldState): StateImpact {
   let tp = ensureTalentPoolState(world);
   if (dayIndex > 0 && dayIndex % 14 === 0) {
     const refreshImpact = refreshAllPools(world);
-    const refreshedTp = refreshImpact.worldFields?.talentPool;
+    const refreshedTp = refreshImpact.recruitmentUpdates?.talentPool;
     if (refreshedTp) {
       tp = refreshedTp as typeof tp;
     }
@@ -206,12 +206,12 @@ export function tickWeekTalentPool(world: WorldState): StateImpact {
   }
 
   // 5. Update world state via impact (incorporates refresh + passive discovery + emergency reveal)
-  builder.updateWorldField("talentPool", {
+  builder.updateRecruitment({ talentPool: {
     ...tp,
     candidates: nextCandidates,
     pools: nextPools,
     playerScouting: nextScouting,
-  });
+  } });
 
   return builder.build();
 }

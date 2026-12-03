@@ -87,10 +87,10 @@ export function offerCandidate(
 
   nextCandidates[candidateId] = nextCandidate;
 
-  builder.updateWorldField("talentPool", {
+  builder.updateRecruitment({ talentPool: {
     ...tp,
     candidates: nextCandidates,
-  });
+  } });
 
   return { ok: true, impact: builder.build() };
 }

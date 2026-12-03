@@ -159,7 +159,7 @@ describe("L4.9: save/load integrity — field parity", () => {
     world.meta = { tone: "technical", drift: { yorikiri: 0.4 } };
     world.globalKimariteStats = { yorikiri: 12 };
     world.allTimeKimariteStats = { yorikiri: 340, tsutaezori: 1 };
-    world.playerKnowledge = { scouting: {}, bookmarks: [] };
+    world.recruitment.playerKnowledge = { scouting: {}, bookmarks: [] };
     world.governanceLog = [];
     world.yokozunaVacancyStreak = 4;
     world.runtime.populationTarget = 640;
@@ -175,7 +175,7 @@ describe("L4.9: save/load integrity — field parity", () => {
     expect(loaded.meta).toEqual({ tone: "technical", drift: { yorikiri: 0.4 } });
     expect(loaded.globalKimariteStats).toEqual({ yorikiri: 12 });
     expect(loaded.allTimeKimariteStats).toEqual({ yorikiri: 340, tsutaezori: 1 });
-    expect(loaded.playerKnowledge).toEqual({ scouting: {}, bookmarks: [] });
+    expect(loaded.recruitment.playerKnowledge).toEqual({ scouting: {}, bookmarks: [] });
     expect(loaded.governanceLog).toEqual([]);
     expect(loaded.yokozunaVacancyStreak).toBe(4);
     expect(loaded.runtime.populationTarget).toBe(640);

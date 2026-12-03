@@ -27,9 +27,10 @@ export const WORLDSTATE_SEGMENTS = {
     "encouragementLog",
   ],
   recruitment: [
-    "talentPool", "candidatePool", "activeScoutMissions",
-    "npcScoutingPriorities", "npcBidPolicies", "staffCandidatePool",
-    "perceptionCache", "playerKnowledge",
+    // MIGRATED: the eight recruitment subfields now live inside
+    // world.recruitment physically — the map classifies top-level fields,
+    // so the segment entry is the substructure itself.
+    "recruitment",
   ],
   narrative: [
     "events", "activeChains", "chainCooldowns", "pendingDecisions",

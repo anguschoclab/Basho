@@ -10,7 +10,7 @@ import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { StateImpact } from "@/engine/core/StateImpact";
 
 function getBookmarks(world: WorldState): BookmarkEntry[] {
-  return world.playerKnowledge?.bookmarks ?? [];
+  return world.recruitment.playerKnowledge?.bookmarks ?? [];
 }
 
 function makeKey(entityType: string, entityId: string): string {
@@ -19,11 +19,11 @@ function makeKey(entityType: string, entityId: string): string {
 
 function buildUpdatedKnowledge(world: WorldState, bookmarks: BookmarkEntry[]): StateImpact {
   const builder = createImpactBuilder("BookmarkService");
-  const currentKnowledge = world.playerKnowledge || {};
-  builder.updateWorldField("playerKnowledge", {
+  const currentKnowledge = world.recruitment.playerKnowledge || {};
+  builder.updateRecruitment({ playerKnowledge: {
     ...currentKnowledge,
     bookmarks,
-  });
+  } });
   return builder.build();
 }
 

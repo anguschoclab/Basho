@@ -351,7 +351,7 @@ describe("F2 candidate signing eligibility", () => {
     const tp = MockFactory.createTalentPool();
     tp.candidates["cand-1"] = cand;
     tp.pools.high_school.candidatesVisible = ["cand-1"];
-    world.talentPool = tp;
+    world.recruitment.talentPool = tp;
     const heya = MockFactory.createHeya("heya-1", { funds: 0, reputation: 10, rikishiIds: [] });
     world.heyas = new Map([["heya-1", heya]]);
     return { world, cand };
@@ -376,7 +376,7 @@ describe("F2 candidate signing eligibility", () => {
     // candidate must remain unsigned (still available in the pool write).
     const { world } = candidateWorld(30);
     const impact = fillVacanciesForNPC(world, { "heya-1": 1 });
-    const tpField = impact.worldFields?.talentPool;
+    const tpField = impact.recruitmentUpdates?.talentPool;
     expect(tpField?.candidates?.["cand-1"]?.availabilityState).toBe("available");
   });
 });

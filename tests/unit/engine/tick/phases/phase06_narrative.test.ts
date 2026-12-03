@@ -27,7 +27,6 @@ describe("Phase 6: Narrative", () => {
         },
       },
       runtime: {},
-      runtime: {},
   } as unknown as WorldState;
   });
 

@@ -375,7 +375,7 @@ function staffBucket(
 /** Recruits — only names the player can legitimately know (public or scouted). */
 function candidatesBucket(world: WorldState, q: string): CandidateSearchHit[] {
   const candidates: { hit: CandidateSearchHit; _score: number; name: string }[] = [];
-  if (!world.talentPool) return [];
+  if (!world.recruitment.talentPool) return [];
   for (const pool of TALENT_POOL_TYPES) {
     for (const c of listVisibleCandidates(world, pool)) {
       const knowable =

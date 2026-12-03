@@ -12,8 +12,8 @@ exports[`phase ownership inventory — baseline-scenario channel matrix > invent
   ],
   "phase01_week_health": [],
   "phase01_week_npc_ai": [
-    "worldFields.npcScoutingPriorities",
-    "worldFields.perceptionCache",
+    "recruitmentUpdates.npcScoutingPriorities",
+    "recruitmentUpdates.perceptionCache",
   ],
   "phase01_week_recruitment": [],
   "phase01_week_rikishi_agency": [
@@ -25,7 +25,7 @@ exports[`phase ownership inventory — baseline-scenario channel matrix > invent
   "phase01_week_scouting": [],
   "phase01_week_staff": [],
   "phase01_week_talent_pool": [
-    "worldFields.talentPool",
+    "recruitmentUpdates.talentPool",
   ],
   "phase01_week_training": [
     "entities.rikishiUpdates",

@@ -104,7 +104,7 @@ export function phase06_yearly_boundary(world: WorldState): StateImpact {
   const inductees = processHallOfFameInductions(builder, world);
 
   // 2. Talent Pool Refresh
-  if (world.talentPool) {
+  if (world.recruitment.talentPool) {
     builder.merge(TalentPoolService.tickTalentPoolYear(world));
   }
 

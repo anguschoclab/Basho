@@ -247,7 +247,7 @@ function runRecruitmentPass(
   const { perception, heya, reasoning } = ctx;
   const rosterSize = (heya?.rikishiIds ?? []).length || 0;
   const vacancies = heya ? Math.max(0, getHeyaRosterTarget(heya) - rosterSize) : 0;
-  if (vacancies <= 0 || !world.talentPool) return noVacancyResult();
+  if (vacancies <= 0 || !world.recruitment.talentPool) return noVacancyResult();
 
   // Evaluate the strongest available candidate through the fog channel —
   // the stable's scouted estimate (perceivedTalentSeed), never the true seed.
@@ -257,7 +257,7 @@ function runRecruitmentPass(
   const noiseSpread = scoutNoiseSpreadForHeya(world, heyaId);
   let bestCandidateId: string | undefined;
   let bestSeed = -Infinity;
-  for (const [id, c] of Object.entries(world.talentPool.candidates)) {
+  for (const [id, c] of Object.entries(world.recruitment.talentPool.candidates)) {
     if (c.availabilityState === "available") {
       const seed = perceivedTalentSeed(world, heyaId, c, noiseSpread);
       if (seed > bestSeed) {

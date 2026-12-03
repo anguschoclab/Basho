@@ -110,10 +110,10 @@ function collectHumanRoleCoverage(world: WorldState): HumanRoleCoverage[] {
   for (const [id, r] of world.historicalRikishi ?? []) push("historicalRikishi", id, (r as { personId?: string }).personId);
   for (const [id, r] of world.oyakata ?? []) push("oyakata", id, (r as { personId?: string }).personId);
   for (const [id, r] of world.staff ?? []) push("staff", id, (r as { personId?: string }).personId);
-  for (const c of world.staffCandidatePool ?? []) push("staffCandidate", c.id, (c as { personId?: string }).personId);
+  for (const c of world.recruitment.staffCandidatePool ?? []) push("staffCandidate", c.id, (c as { personId?: string }).personId);
   for (const r of world.gyojiPool ?? []) push("gyoji", r.id, (r as { personId?: string }).personId);
   for (const r of world.shimpanPool ?? []) push("shimpan", r.id, (r as { personId?: string }).personId);
-  for (const pool of [world.talentPool, world.candidatePool]) {
+  for (const pool of [world.recruitment.talentPool, world.recruitment.candidatePool]) {
     const candidates = (pool as { candidates?: Map<string, { personId?: string }> | Array<{ id: string; personId?: string }> | Record<string, { personId?: string }> } | undefined)?.candidates;
     if (candidates instanceof Map) for (const [id, c] of candidates) push("talentCandidate", id, c.personId);
     else if (Array.isArray(candidates)) for (const c of candidates) push("talentCandidate", c.id, c.personId);
@@ -209,8 +209,8 @@ export function ensureWorldPersonCoverage(world: WorldState): void {
       assignIdentity(world, "talentCandidate", c as never, c.birthYear ?? world.year - (c.age ?? 18));
     }
   };
-  scanPool(world.talentPool);
-  scanPool(world.candidatePool);
+  scanPool(world.recruitment.talentPool);
+  scanPool(world.recruitment.candidatePool);
   world.culture ??= { version: 1, heyas: {} };
   for (const heya of world.heyas?.values() ?? []) {
     world.culture.heyas[heya.id] ??= { ritualPolicy: { observance: "casual", weeklyBudgetYen: 100_000 } };

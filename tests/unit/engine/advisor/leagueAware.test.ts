@@ -66,7 +66,7 @@ describe("league-aware advisor recommendations", () => {
     world.heyas.get("heya-r")!.rikishiIds = ["x1"];
     world.rikishi.set("x1", MockFactory.createRikishi("x1", { heyaId: "heya-r" }));
     // Talent pool with a visible top recruit.
-    world.talentPool = {
+    world.recruitment.talentPool = {
       candidates: {
         "cand-1": {
           candidateId: "cand-1",

@@ -79,7 +79,7 @@ describe("staff posts (P2)", () => {
   it("candidate pool refresh is deterministic per (seed, month)", () => {
     const mk = () => {
       const w = MockFactory.createWorld({ year: 1, calendar: { currentWeek: 1, month: 3 } });
-      return refreshStaffCandidatePool(w).worldFields?.staffCandidatePool;
+      return refreshStaffCandidatePool(w).recruitmentUpdates?.staffCandidatePool;
     };
     const a = mk();
     const b = mk();
@@ -92,8 +92,8 @@ describe("staff posts (P2)", () => {
     const heya = MockFactory.createHeya("h1", { funds: 10_000_000, staffIds: [] });
     world.heyas = new Map([["h1", heya]]);
     world.playerHeyaId = "h1";
-    const pool = refreshStaffCandidatePool(world).worldFields!.staffCandidatePool!;
-    world.staffCandidatePool = pool;
+    const pool = refreshStaffCandidatePool(world).recruitmentUpdates!.staffCandidatePool!;
+    world.recruitment.staffCandidatePool = pool;
     const cand = pool[0];
     const impact = hireStaffCandidate(world, "h1", cand.id);
     const heyaUp = impact.entities?.heyaUpdates?.get("h1") as {

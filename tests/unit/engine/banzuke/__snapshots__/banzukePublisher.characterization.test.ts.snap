@@ -1394,8 +1394,10 @@ exports[`publishBanzukeUpdate — golden master > ozeki with consecutive yusho �
       }
     },
     "currentBashoName": "haru",
-    "cyclePhase": "interim",
-    "_interimDaysRemaining": 42
+    "cyclePhase": "interim"
+  },
+  "runtimeUpdates": {
+    "interimDaysRemaining": 42
   }
 }"
 `;
@@ -2640,8 +2642,10 @@ exports[`publishBanzukeUpdate — golden master > standard post_basho world — 
       }
     },
     "currentBashoName": "haru",
-    "cyclePhase": "interim",
-    "_interimDaysRemaining": 42
+    "cyclePhase": "interim"
+  },
+  "runtimeUpdates": {
+    "interimDaysRemaining": 42
   }
 }"
 `;
@@ -3886,8 +3890,10 @@ exports[`publishBanzukeUpdate — golden master > yokozuna with make-koshi → c
       }
     },
     "currentBashoName": "haru",
-    "cyclePhase": "interim",
-    "_interimDaysRemaining": 42
+    "cyclePhase": "interim"
+  },
+  "runtimeUpdates": {
+    "interimDaysRemaining": 42
   }
 }"
 `;

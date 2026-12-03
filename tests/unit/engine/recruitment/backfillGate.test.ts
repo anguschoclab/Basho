@@ -24,7 +24,7 @@ function buildStallWorld(): WorldState {
   const rikishi = new Map();
   const activeIds = new Set<string>();
   const oyakata = new Map();
-  const npcBidPolicies: NonNullable<WorldState["npcBidPolicies"]> = {};
+  const npcBidPolicies: NonNullable<import("@/engine/types/world").RecruitmentState["npcBidPolicies"]> = {};
 
   for (let i = 0; i <= NPC_HEYAS; i++) {
     const heyaId = `heya-${i}` as Id;
@@ -77,8 +77,7 @@ function buildStallWorld(): WorldState {
     rikishi,
     activeRikishiIds: activeIds,
     oyakata,
-    talentPool: pool,
-    npcBidPolicies,
+    recruitment: { talentPool: pool, npcBidPolicies },
     runtime: { populationTarget: POPULATION_TARGET },
   });
 }

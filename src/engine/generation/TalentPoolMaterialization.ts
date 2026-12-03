@@ -272,8 +272,8 @@ function processSignedCandidate(
  */
 export function finalizeSignedCandidates(world: WorldState): StateImpact {
   const builder = createImpactBuilder("finalizeSignedCandidates");
-  const tp = world.talentPool;
-  const cp = world.candidatePool;
+  const tp = world.recruitment.talentPool;
+  const cp = world.recruitment.candidatePool;
   if (!tp && !cp) return builder.build();
 
   let tpCandidates: Record<Id, TalentCandidate> = { ...(tp?.candidates ?? {}) };
@@ -336,18 +336,18 @@ export function finalizeSignedCandidates(world: WorldState): StateImpact {
   // Otherwise this overwrites upstream talent pool changes (e.g. from
   // fillVacanciesForNPCWithBidding) via Object.assign in the impact merge.
   if (tpChanged && tp) {
-    builder.updateWorldField("talentPool", {
+    builder.updateRecruitment({ talentPool: {
       ...tp,
       candidates: tpCandidates,
       pools: tpPools,
-    });
+    } });
   }
   if (cpChanged && cp) {
-    builder.updateWorldField("candidatePool", {
+    builder.updateRecruitment({ candidatePool: {
       ...cp,
       candidates: cpCandidates,
       pools: cpPools,
-    });
+    } });
   }
 
   return builder.build();

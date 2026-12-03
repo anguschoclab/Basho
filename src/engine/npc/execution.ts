@@ -528,13 +528,13 @@ export function executeAgentDecisions(
   // Standing policy consumed by fillVacanciesForNPCWithBidding at both call
   // sites (weekly gap controller + monthly NPC tick).
   {
-    const policies = { ...(world.npcBidPolicies ?? {}) };
+    const policies = { ...(world.recruitment.npcBidPolicies ?? {}) };
     policies[heyaId] = {
       shouldBid: decisions.recruitment.shouldBid,
       maxBid: decisions.recruitment.maxBid,
       bidStrategy: decisions.recruitment.bidStrategy,
     };
-    builder.updateWorldField("npcBidPolicies", policies);
+    builder.updateRecruitment({ npcBidPolicies: policies });
   }
 
   // ── Culture ────────────────────────────────────────────────────────────

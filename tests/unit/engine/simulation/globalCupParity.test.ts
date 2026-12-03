@@ -9,8 +9,8 @@ describe("Global Cup & Talent Pool Parity", () => {
 
     // Inject a specific foreign candidate
     const foreignCandidateId = "cd_mongolian_beast";
-    world.talentPool = TalentPoolService.ensureTalentPoolState(world);
-    world.talentPool.candidates[foreignCandidateId] = {
+    world.recruitment.talentPool = TalentPoolService.ensureTalentPoolState(world);
+    world.recruitment.talentPool.candidates[foreignCandidateId] = {
       candidateId: foreignCandidateId,
       name: "Mongolian Beast",
       nationality: "Mongolia",
@@ -30,7 +30,7 @@ describe("Global Cup & Talent Pool Parity", () => {
   it("SHOULD fallback to generated challengers if talent pool is empty", () => {
     const world = generateInitialWorld("test-seed-gc-fallback");
     // Ensure no foreign candidates
-    world.talentPool = { candidates: {} } as any;
+    world.recruitment.talentPool = { candidates: {} } as any;
 
     const participants = GlobalCupService.selectParticipants(world);
     const challengers = participants.filter((p) => p.isChallenger);

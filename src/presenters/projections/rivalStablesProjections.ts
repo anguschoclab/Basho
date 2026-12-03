@@ -50,7 +50,7 @@ export interface RivalStablesProjection {
 
 /** Player scouting coverage of a rival stable's roster. */
 export function hasScoutingCoverage(world: WorldState, heyaId: string): boolean {
-  const scouting = world.playerKnowledge?.scouting;
+  const scouting = world.recruitment.playerKnowledge?.scouting;
   if (!scouting) return false;
   return Object.values(scouting).some(
     (s) => s.publicInfo?.heyaId === heyaId && (s.timesObserved ?? 0) > 0

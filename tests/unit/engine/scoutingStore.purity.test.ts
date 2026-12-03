@@ -25,7 +25,7 @@ describe("scoutingStore read-path purity", () => {
 
     getOrCreateScouted(world, "r1");
 
-    expect(world.playerKnowledge).toBeUndefined();
+    expect(world.recruitment.playerKnowledge).toBeUndefined();
   });
 
   it("getOrCreateScouted does not write into an existing scouting table", () => {

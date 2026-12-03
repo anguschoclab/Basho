@@ -14,6 +14,8 @@ import type { Rikishi } from "@/engine/types/rikishi";
 
 function makeWorld(overrides: Record<string, unknown> = {}): WorldState {
   return {
+    recruitment: {},
+    runtime: {},
     seed: "test",
     year: 1,
     week: 1,
@@ -76,7 +78,7 @@ describe("autonomous sim suppression", () => {
     const world = makeWorld({
       cyclePhase: "pre_basho",
       playerHeyaId: "h1",
-      _autonomousSim: true,
+      runtime: { autonomousSim: true },
       heyas: new Map([["h1", heya]]),
       rikishi: new Map([["r1", r]]),
     });
@@ -89,7 +91,7 @@ describe("autonomous sim suppression", () => {
     const world = makeWorld({
       playerHeyaId: "h1",
       week: 9,
-      _autonomousSim: true,
+      runtime: { autonomousSim: true },
       heyas: new Map([["h1", makeHeya("h1", [])]]),
       pendingDecisions: [
         {

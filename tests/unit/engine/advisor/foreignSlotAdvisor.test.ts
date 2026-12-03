@@ -44,7 +44,7 @@ describe("advisor foreign-slot check uses canonical count (V17-D03)", () => {
       playerHeyaId: "h1",
       rikishi: new Map(),
     });
-    world.talentPool = makePool([
+    world.recruitment.talentPool = makePool([
       // Already signed by the player — occupies the foreign slot even
       // though no roster rikishi is foreign yet.
       makeCandidate({
@@ -71,7 +71,7 @@ describe("advisor foreign-slot check uses canonical count (V17-D03)", () => {
       playerHeyaId: "h1",
       rikishi: new Map(),
     });
-    world.talentPool = makePool([makeCandidate({ candidateId: "c-star", personId: "p-star" })]);
+    world.recruitment.talentPool = makePool([makeCandidate({ candidateId: "c-star", personId: "p-star" })]);
 
     const recs = generateRecommendations(world, "h1");
     expect(recs.some((r) => r.id === "contested-foreign-recruit")).toBe(true);

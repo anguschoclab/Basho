@@ -300,13 +300,15 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
       ...(w.playerKnowledge
         ? { playerKnowledge: { ...w.playerKnowledge, scouting: nextScouting } }
         : {}),
-      talentPool: {
+      recruitment: {
+        talentPool: {
         ...tp,
         candidates: {
           ...tp.candidates,
           [cid]: { ...tp.candidates[cid], visibilityBand: "public" },
         },
         pools: movedPools,
+      },
       },
     };
     store?.getState?.().onWorldUpdated?.(patched);
@@ -600,7 +602,8 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
     const patched = {
       ...w,
       heyas: nextHeyas,
-      talentPool: {
+      recruitment: {
+        talentPool: {
         ...tp,
         candidates: {
           ...tp.candidates,
@@ -612,6 +615,7 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
           },
         },
         pools: movedPools,
+      },
       },
     };
     store?.getState?.().onWorldUpdated?.(patched);

@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-03",
-  "commit": "030c6b2aa",
+  "commit": "794e57970",
   "phases": [
     {
       "path": "src/engine/tick/phases/boundHistoryArrays.ts",
@@ -893,6 +893,7 @@
         "src/components/basho/BoutResultDisplay.tsx",
         "src/components/basho/BoutResultDisplaySections.tsx",
         "src/components/basho/HoshitoriChart.tsx",
+        "src/components/basho/MatchDayViewer.tsx",
         "src/components/basho/PbpLineText.tsx",
         "src/components/basho/PlayoffBracket.tsx",
         "src/components/basho/ScheduleSections.tsx",
@@ -2320,7 +2321,7 @@
     {
       "path": "src/engine/tick/phases/phase01_basho_bouts.ts",
       "name": "phase01_basho_bouts",
-      "lines": 236,
+      "lines": 241,
       "references": [
         "src/engine/basho/morningOfDay.ts",
         "src/engine/bout/bashoMatchIndex.ts",

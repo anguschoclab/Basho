@@ -34,7 +34,7 @@ describe("phase01_week_npc_ai — decision impact wiring", () => {
   it("merges the NPC decision impact so agent executions reach the world", () => {
     const { world } = setupWorld();
     const impact = phase01_week_npc_ai(world);
-    const policies = impact.worldFields?.npcBidPolicies as
+    const policies = impact.recruitmentUpdates?.npcBidPolicies as
       Record<string, { shouldBid: boolean }> | undefined;
     expect(policies?.h1).toBeDefined();
   });
@@ -109,7 +109,7 @@ describe("phase01_week_npc_ai — worldField snapshot composition", () => {
     } as any);
 
     const impact = phase01_week_npc_ai(world);
-    const policies = impact.worldFields?.npcBidPolicies as
+    const policies = impact.recruitmentUpdates?.npcBidPolicies as
       Record<string, { shouldBid: boolean }> | undefined;
     expect(policies?.h1).toBeDefined();
     expect(policies?.h2).toBeDefined();

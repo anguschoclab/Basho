@@ -121,13 +121,13 @@ export default function StaffPage() {
         )}
 
         {/* P2 — monthly-refreshed staff candidate pool */}
-        {(world?.staffCandidatePool?.length ?? 0) > 0 && (
+        {(world?.recruitment.staffCandidatePool?.length ?? 0) > 0 && (
           <section className="space-y-3">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-[hsl(var(--muted-foreground))]">
               Candidate Pool
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {(world?.staffCandidatePool ?? []).map((c) => {
+              {(world?.recruitment.staffCandidatePool ?? []).map((c) => {
                 const signingFee = c.wageYen * 2;
                 const affordable = (heya.funds ?? 0) >= signingFee;
                 return (

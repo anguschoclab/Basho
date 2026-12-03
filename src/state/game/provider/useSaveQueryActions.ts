@@ -86,7 +86,7 @@ export function useSaveQueryActions(
 
   const isBookmarked = useCallback(
     (entityType: string, entityId: string) => {
-      const bookmarks = state.world?.playerKnowledge?.bookmarks ?? [];
+      const bookmarks = state.world?.recruitment.playerKnowledge?.bookmarks ?? [];
       return bookmarks.some((b) => b.entityType === entityType && b.entityId === entityId);
     },
     [state.world]

@@ -42,7 +42,6 @@ const PASSTHROUGH_FIELDS = [
   "mediaState",
   "rivalriesState",
   "transientContext",
-  "playerKnowledge",
   // Written by resolveBout / applyBoutResult into currentWorld; would be
   // dropped without re-export (kimarite era stats, official pool updates).
   // activeRikishiIds: ensureDaySchedule (inside advanceBashoDay) adds
@@ -165,6 +164,12 @@ export function phase01_basho_bouts(world: WorldState): StateImpact {
     if (currentWorld[field] !== world[field]) {
       builder.updateWorldField(field, currentWorld[field]);
     }
+  }
+
+  // playerKnowledge lives in the recruitment segment — same passthrough
+  // semantics (re-export when the bout pipeline changed it), granular channel.
+  if (currentWorld.recruitment.playerKnowledge !== world.recruitment.playerKnowledge) {
+    builder.updateRecruitment({ playerKnowledge: currentWorld.recruitment.playerKnowledge });
   }
 
   reexportEntityDiffs(builder, world, currentWorld);

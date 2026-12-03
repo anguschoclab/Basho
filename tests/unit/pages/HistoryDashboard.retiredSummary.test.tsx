@@ -104,6 +104,7 @@ function makeWorldWithRetired(
     id: "world-test",
     seed: "test",
     runtime: {},
+    recruitment: {},
     year: 2025,
     week: 1,
     dayIndexGlobal: 0,

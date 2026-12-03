@@ -10,7 +10,7 @@ import type { TalentPoolWorldState } from "@/engine/types/talent";
 
 function makeWorldWithTalentPool(overrides: Partial<WorldState> = {}): WorldState {
   const tp = MockFactory.createTalentPool({});
-  return MockFactory.createWorld({ talentPool: tp, ...overrides });
+  return MockFactory.createWorld({ recruitment: { talentPool: tp }, ...overrides });
 }
 
 function addSignedForeignCandidate(
@@ -72,8 +72,8 @@ describe("getForeignCountInHeya", () => {
       heyas: new Map([[heyaId, MockFactory.createHeya(heyaId)]]),
       rikishi: new Map(),
     });
-    if (world.talentPool) {
-      addSignedForeignCandidate(world.talentPool, "cand-1", heyaId, "Mongolia");
+    if (world.recruitment.talentPool) {
+      addSignedForeignCandidate(world.recruitment.talentPool, "cand-1", heyaId, "Mongolia");
     }
     expect(getForeignCountInHeya(world, heyaId)).toBe(1);
   });
@@ -88,8 +88,8 @@ describe("getForeignCountInHeya", () => {
       ]),
       rikishi: new Map(),
     });
-    if (world.talentPool) {
-      addSignedForeignCandidate(world.talentPool, "cand-1", heyaB, "Mongolia");
+    if (world.recruitment.talentPool) {
+      addSignedForeignCandidate(world.recruitment.talentPool, "cand-1", heyaB, "Mongolia");
     }
     expect(getForeignCountInHeya(world, heyaA)).toBe(0);
     expect(getForeignCountInHeya(world, heyaB)).toBe(1);
@@ -101,14 +101,14 @@ describe("getForeignCountInHeya", () => {
       heyas: new Map([[heyaId, MockFactory.createHeya(heyaId)]]),
       rikishi: new Map(),
     });
-    if (world.talentPool) {
+    if (world.recruitment.talentPool) {
       const available = MockFactory.createCandidate("cand-avail" as Id, {
         nationality: "Mongolia",
         availabilityState: "available",
         competingSuitors: [],
       });
-      world.talentPool.candidates["cand-avail"] = available;
-      world.talentPool.pools.foreign.candidatesVisible.push("cand-avail");
+      world.recruitment.talentPool.candidates["cand-avail"] = available;
+      world.recruitment.talentPool.pools.foreign.candidatesVisible.push("cand-avail");
 
       const inTalks = MockFactory.createCandidate("cand-talks" as Id, {
         nationality: "Mongolia",
@@ -117,8 +117,8 @@ describe("getForeignCountInHeya", () => {
           { heyaId, offerType: "standard", interestBand: "high", deadlineWeek: 5 },
         ],
       });
-      world.talentPool.candidates["cand-talks"] = inTalks;
-      world.talentPool.pools.foreign.candidatesVisible.push("cand-talks");
+      world.recruitment.talentPool.candidates["cand-talks"] = inTalks;
+      world.recruitment.talentPool.pools.foreign.candidatesVisible.push("cand-talks");
     }
     expect(getForeignCountInHeya(world, heyaId)).toBe(0);
   });
@@ -175,8 +175,8 @@ describe("getForeignCountInHeya", () => {
         ["r2", r2],
       ]),
     });
-    if (world.talentPool) {
-      addSignedForeignCandidate(world.talentPool, "cand-1", heyaId, "Brazil");
+    if (world.recruitment.talentPool) {
+      addSignedForeignCandidate(world.recruitment.talentPool, "cand-1", heyaId, "Brazil");
     }
     expect(getForeignCountInHeya(world, heyaId)).toBe(3);
   });
@@ -200,8 +200,8 @@ describe("getForeignCountsByHeya", () => {
         ["rB2", rB2],
       ]),
     });
-    if (world.talentPool) {
-      addSignedForeignCandidate(world.talentPool, "cand-A", hA, "Georgia");
+    if (world.recruitment.talentPool) {
+      addSignedForeignCandidate(world.recruitment.talentPool, "cand-A", hA, "Georgia");
     }
     const counts = getForeignCountsByHeya(world);
     expect(counts.get(hA)).toBe(2);
@@ -215,8 +215,8 @@ describe("getForeignCountsByHeya", () => {
       heyas: new Map([[heyaId, MockFactory.createHeya(heyaId, { rikishiIds: ["r1"] })]]),
       rikishi: new Map([["r1", r1]]),
     });
-    if (world.talentPool) {
-      addSignedForeignCandidate(world.talentPool, "cand-1", heyaId, "Hawaii");
+    if (world.recruitment.talentPool) {
+      addSignedForeignCandidate(world.recruitment.talentPool, "cand-1", heyaId, "Hawaii");
     }
     const counts = getForeignCountsByHeya(world);
     expect(counts.get(heyaId)).toBe(2);

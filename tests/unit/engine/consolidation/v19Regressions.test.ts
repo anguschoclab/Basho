@@ -217,12 +217,12 @@ describe("S7-35 — per-suitor deadline semantics", () => {
         { heyaId: "hB", interestBand: "all_in", deadlineWeek: 10 }, // still open
       ],
     };
-    world.candidatePool = {
+    world.recruitment.candidatePool = {
       candidates: { c1: candidate },
       pools: { watchlist: { candidatesVisible: ["c1"], candidatesHidden: [] } },
     } as never;
     const impact = tickWeekCandidatePool(world);
-    const next = impact.worldFields?.candidatePool?.candidates?.c1;
+    const next = impact.recruitmentUpdates?.candidatePool?.candidates?.c1;
     expect(next).toBeDefined();
     expect(next!.availabilityState).toBe("in_talks");
     expect(next!.competingSuitors.map((s: { heyaId: string }) => s.heyaId)).toEqual(["hB"]);

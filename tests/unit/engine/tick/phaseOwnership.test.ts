@@ -47,6 +47,12 @@ function impactChannels(impact: StateImpact): string[] {
   if (impact.worldFields) {
     for (const key of Object.keys(impact.worldFields)) channels.push(`worldFields.${key}`);
   }
+  if (impact.recruitmentUpdates) {
+    for (const key of Object.keys(impact.recruitmentUpdates)) channels.push(`recruitmentUpdates.${key}`);
+  }
+  if (impact.runtimeUpdates) {
+    for (const key of Object.keys(impact.runtimeUpdates)) channels.push(`runtimeUpdates.${key}`);
+  }
   if (impact.arrayAppends) {
     for (const append of impact.arrayAppends) {
       if (append.items.length > 0) channels.push(`arrayAppends.${String(append.field)}`);

@@ -86,7 +86,7 @@ function profileWorld(options: {
   for (const o of options.oyakata) world.oyakata.set(o.id, o);
   for (const h of options.heyas ?? []) world.heyas.set(h.id, h);
   if (options.scoutingHeyaIds?.length) {
-    world.playerKnowledge = {
+    world.recruitment.playerKnowledge = {
       scouting: Object.fromEntries(
         options.scoutingHeyaIds.map((hid, i) => [
           `s${i}`,

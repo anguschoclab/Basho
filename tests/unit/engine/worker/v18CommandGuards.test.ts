@@ -267,15 +267,17 @@ describe("V18 worker ownership guards — recruitment commands", () => {
       tier: "local",
     });
     expect(rt.world!.heyas.get(NPC)!.funds).toBe(HEYA_FUNDS);
-    expect(rt.world!.activeScoutMissions ?? []).toHaveLength(0);
+    expect(rt.world!.recruitment.activeScoutMissions ?? []).toHaveLength(0);
   });
 
   it("OFFER_CONTRACT for an NPC heya must not register the suitor", () => {
     const rt = makeRt(
       twoHeyaWorld([], {
-        talentPool: MockFactory.createTalentPool({
+        recruitment: {
+            talentPool: MockFactory.createTalentPool({
           candidates: { c1: MockFactory.createCandidate("c1") },
         }),
+        },
       })
     );
     recruitmentCommands(rt).OFFER_CONTRACT!({
@@ -285,7 +287,7 @@ describe("V18 worker ownership guards — recruitment commands", () => {
       offerType: "standard",
       interest: "high",
     });
-    const candidate = rt.world!.talentPool!.candidates["c1"];
+    const candidate = rt.world!.recruitment.talentPool!.candidates["c1"];
     expect(candidate.competingSuitors).toHaveLength(0);
     expect(candidate.availabilityState).toBe("available");
   });
@@ -293,9 +295,11 @@ describe("V18 worker ownership guards — recruitment commands", () => {
   it("POACH_CANDIDATE for an NPC heya must not register the suitor", () => {
     const rt = makeRt(
       twoHeyaWorld([], {
-        candidatePool: MockFactory.createTalentPool({
+        recruitment: {
+            candidatePool: MockFactory.createTalentPool({
           candidates: { c1: MockFactory.createCandidate("c1") },
         }),
+        },
       })
     );
     recruitmentCommands(rt).POACH_CANDIDATE!({
@@ -303,7 +307,7 @@ describe("V18 worker ownership guards — recruitment commands", () => {
       candidateId: "c1",
       heyaId: NPC,
     });
-    const candidate = rt.world!.candidatePool!.candidates["c1"];
+    const candidate = rt.world!.recruitment.candidatePool!.candidates["c1"];
     expect(candidate.competingSuitors).toHaveLength(0);
     expect(candidate.availabilityState).toBe("available");
   });
@@ -311,9 +315,11 @@ describe("V18 worker ownership guards — recruitment commands", () => {
   it("OFFER_CONTRACT for the player heya still applies (control)", () => {
     const rt = makeRt(
       twoHeyaWorld([], {
-        talentPool: MockFactory.createTalentPool({
+        recruitment: {
+            talentPool: MockFactory.createTalentPool({
           candidates: { c1: MockFactory.createCandidate("c1") },
         }),
+        },
       })
     );
     recruitmentCommands(rt).OFFER_CONTRACT!({
@@ -323,7 +329,7 @@ describe("V18 worker ownership guards — recruitment commands", () => {
       offerType: "standard",
       interest: "high",
     });
-    expect(rt.world!.talentPool!.candidates["c1"].competingSuitors).toHaveLength(1);
+    expect(rt.world!.recruitment.talentPool!.candidates["c1"].competingSuitors).toHaveLength(1);
   });
 });
 

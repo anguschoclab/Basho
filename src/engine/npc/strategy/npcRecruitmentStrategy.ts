@@ -107,7 +107,7 @@ export const DefaultRecruitmentStrategy: RecruitmentStrategy = {
     // candidate's talentSeed (not the true value — see perceivedTalent.ts) so
     // high-potential prospects trigger competitive bidding wars between stables,
     // without the richest stable always identifying the objectively best prospect.
-    const candidate = candidateId ? world.talentPool?.candidates?.[candidateId] : undefined;
+    const candidate = candidateId ? world.recruitment.talentPool?.candidates?.[candidateId] : undefined;
     const talentSeed = candidate ? perceivedTalentSeed(world, heya.id, candidate, noiseSpread) : 50;
     const talentMult = 0.5 + talentSeed / 100;
     maxBid *= talentMult;

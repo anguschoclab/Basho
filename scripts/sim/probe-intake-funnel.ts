@@ -45,7 +45,7 @@ for (let yr = 0; yr < YEARS; yr++) {
   let noOyakata = 0;
   let sanctioned = 0;
   let frozen = 0;
-  const tp = world.talentPool;
+  const tp = world.recruitment.talentPool;
   const visAvail = tp
     ? (["high_school", "university", "foreign"] as const).reduce(
         (a, pt) =>

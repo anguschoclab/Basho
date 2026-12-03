@@ -74,7 +74,7 @@ export function fillVacanciesForNPC(
   targetHeyas: Record<string, number>
 ): StateImpact {
   const builder = createImpactBuilder("fillVacanciesForNPC");
-  const tp = world.talentPool;
+  const tp = world.recruitment.talentPool;
   if (!tp) return builder.build();
 
   const rng = RNGRegistry.getSystemRNG(world, "scouting", `npc_fill_${world.week}`);
@@ -210,11 +210,11 @@ export function fillVacanciesForNPC(
     }
   }
 
-  builder.updateWorldField("talentPool", {
+  builder.updateRecruitment({ talentPool: {
     ...tp,
     candidates: currentCandidates,
     pools: currentPools,
-  });
+  } });
 
   return builder.build();
 }
@@ -235,7 +235,7 @@ export function fillVacanciesForNPCWithBidding(
   opts?: { systemBackfill?: boolean }
 ): StateImpact {
   const builder = createImpactBuilder("fillVacanciesForNPCWithBidding");
-  const tp = world.talentPool;
+  const tp = world.recruitment.talentPool;
   if (!tp) return builder.build();
 
   const allVisibleCandidates: TalentCandidate[] = [];
@@ -281,7 +281,7 @@ export function fillVacanciesForNPCWithBidding(
     const oyakata = world.oyakata.get(heya.oyakataId);
     if (!oyakata) continue;
 
-    const bidPolicy = world.npcBidPolicies?.[heyaId as Id];
+    const bidPolicy = world.recruitment.npcBidPolicies?.[heyaId as Id];
     if (!opts?.systemBackfill && bidPolicy && !bidPolicy.shouldBid) continue;
     const rivalHeyaId = rivalHeyaMap.get(heyaId as Id);
     const balanceMult = balanceMap.get(heyaId as Id) ?? 1;
@@ -344,11 +344,11 @@ export function fillVacanciesForNPCWithBidding(
     builder
   );
 
-  builder.updateWorldField("talentPool", {
+  builder.updateRecruitment({ talentPool: {
     ...tp,
     candidates: nextCandidates,
     pools: nextPools,
-  });
+  } });
 
   return builder.build();
 }
@@ -365,7 +365,7 @@ function computeNpcBid(
     slotAggression: number;
     systemBackfill?: boolean;
   },
-  bidPolicy: NonNullable<WorldState["npcBidPolicies"]>[Id] | undefined,
+  bidPolicy: NonNullable<import("@/engine/types/world").RecruitmentState["npcBidPolicies"]>[Id] | undefined,
   recruitmentStrat: ReturnType<typeof getRecruitmentStrategy>,
   noiseSpread?: number
 ): number {
@@ -417,7 +417,7 @@ function assignWinningBids(
   targetHeyas: Record<string, number>,
   foreignOccupied: Map<Id, boolean>,
   foreignPursuit: Set<Id>,
-  tp: NonNullable<WorldState["talentPool"]>,
+  tp: NonNullable<import("@/engine/types/world").RecruitmentState["talentPool"]>,
   builder: ReturnType<typeof createImpactBuilder>
 ): { nextCandidates: Record<string, TalentCandidate>; nextPools: typeof tp.pools } {
   const assignedCandidates = new Set<Id>();

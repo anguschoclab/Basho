@@ -89,7 +89,7 @@ describe("merger — foreign-slot exception (post-2010 JSA)", () => {
     });
     tp.candidates["cand-f"] = cand;
     tp.pools.foreign.candidatesVisible.push("cand-f");
-    merged.talentPool = tp;
+    merged.recruitment.talentPool = tp;
 
     const offer = offerCandidate(merged, "cand-f" as Id, "heya-target" as Id, "standard", "high");
     expect(offer.ok).toBe(false);

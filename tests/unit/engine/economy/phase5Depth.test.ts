@@ -30,7 +30,8 @@ describe("Phase 5 Depth: Institutional Power & Regional Mastery", () => {
           }),
         ],
       ]),
-      talentPool: {
+      recruitment: {
+          talentPool: {
         candidates: {
           c_1: {
             candidateId: "c_1",
@@ -79,6 +80,7 @@ describe("Phase 5 Depth: Institutional Power & Regional Mastery", () => {
         },
         lastYearlyRefreshYear: 2025,
       } as any,
+      },
     });
 
     // Mock records separately if needed, but WorldState now has proper structures

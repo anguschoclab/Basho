@@ -471,7 +471,7 @@ export function buildPerceptionSnapshot(world: WorldState, heyaId: Id): Percepti
  * Consumers should prefer this over buildPerceptionSnapshot for reads.
  */
 export function getCachedPerception(world: WorldState, heyaId: Id): PerceptionSnapshot {
-  const cached = world.perceptionCache?.[heyaId];
+  const cached = world.recruitment.perceptionCache?.[heyaId];
   if (cached) return cached;
   return buildPerceptionSnapshot(world, heyaId);
 }

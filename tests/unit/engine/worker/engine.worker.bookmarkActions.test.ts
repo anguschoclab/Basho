@@ -64,7 +64,7 @@ await import("@/engine/worker/engine.worker");
 
 function makeWorldWithBookmarks(bookmarks: any[] = []): WorldState {
   return makeMockWorld({
-    playerKnowledge: { bookmarks } as any,
+    recruitment: { playerKnowledge: { bookmarks } as any },
   });
 }
 
@@ -99,7 +99,7 @@ describe("engine.worker — BOOKMARK_ENTITY / UNBOOKMARK_ENTITY / UPDATE_BOOKMAR
 
     const updated = getWorldUpdated();
     expect(updated).toBeDefined();
-    const bookmarks = updated!.playerKnowledge?.bookmarks ?? [];
+    const bookmarks = updated!.recruitment.playerKnowledge?.bookmarks ?? [];
     expect(bookmarks).toHaveLength(1);
     expect(bookmarks[0].entityType).toBe("rikishi");
     expect(bookmarks[0].entityId).toBe("r1");
@@ -135,7 +135,7 @@ describe("engine.worker — BOOKMARK_ENTITY / UNBOOKMARK_ENTITY / UPDATE_BOOKMAR
 
     const updated = getWorldUpdated();
     expect(updated).toBeDefined();
-    const bookmarks = updated!.playerKnowledge?.bookmarks ?? [];
+    const bookmarks = updated!.recruitment.playerKnowledge?.bookmarks ?? [];
     expect(bookmarks[0].note).toBe("Promising talent");
   });
 
@@ -154,7 +154,7 @@ describe("engine.worker — BOOKMARK_ENTITY / UNBOOKMARK_ENTITY / UPDATE_BOOKMAR
 
     const updated = getWorldUpdated();
     expect(updated).toBeDefined();
-    const bookmarks = updated!.playerKnowledge?.bookmarks ?? [];
+    const bookmarks = updated!.recruitment.playerKnowledge?.bookmarks ?? [];
     expect(bookmarks).toHaveLength(1);
   });
 
@@ -174,7 +174,7 @@ describe("engine.worker — BOOKMARK_ENTITY / UNBOOKMARK_ENTITY / UPDATE_BOOKMAR
 
     const updated = getWorldUpdated();
     expect(updated).toBeDefined();
-    const bookmarks = updated!.playerKnowledge?.bookmarks ?? [];
+    const bookmarks = updated!.recruitment.playerKnowledge?.bookmarks ?? [];
     expect(bookmarks).toHaveLength(1);
     expect(bookmarks[0].entityType).toBe("heya");
     expect(bookmarks[0].entityId).toBe("h1");
@@ -194,7 +194,7 @@ describe("engine.worker — BOOKMARK_ENTITY / UNBOOKMARK_ENTITY / UPDATE_BOOKMAR
     // removeBookmark always returns an impact (even if nothing changed)
     const updated = getWorldUpdated();
     if (updated) {
-      const bookmarks = updated.playerKnowledge?.bookmarks ?? [];
+      const bookmarks = updated.recruitment.playerKnowledge?.bookmarks ?? [];
       expect(bookmarks).toHaveLength(0);
     }
   });
@@ -215,7 +215,7 @@ describe("engine.worker — BOOKMARK_ENTITY / UNBOOKMARK_ENTITY / UPDATE_BOOKMAR
 
     const updated = getWorldUpdated();
     expect(updated).toBeDefined();
-    const bookmarks = updated!.playerKnowledge?.bookmarks ?? [];
+    const bookmarks = updated!.recruitment.playerKnowledge?.bookmarks ?? [];
     expect(bookmarks).toHaveLength(1);
     expect(bookmarks[0].note).toBe("new note");
   });
@@ -234,7 +234,7 @@ describe("engine.worker — BOOKMARK_ENTITY / UNBOOKMARK_ENTITY / UPDATE_BOOKMAR
 
     const updated = getWorldUpdated();
     if (updated) {
-      const bookmarks = updated.playerKnowledge?.bookmarks ?? [];
+      const bookmarks = updated.recruitment.playerKnowledge?.bookmarks ?? [];
       expect(bookmarks).toHaveLength(0);
     }
   });

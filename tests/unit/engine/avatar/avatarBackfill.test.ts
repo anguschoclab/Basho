@@ -19,8 +19,8 @@ function stripAvatars(world: WorldState): void {
   for (const s of world.staff.values()) delete s.avatarConfig;
   for (const g of world.gyojiPool ?? []) delete g.avatarConfig;
   for (const s of world.shimpanPool ?? []) delete s.avatarConfig;
-  for (const c of Object.values(world.talentPool?.candidates ?? {})) delete c.avatarConfig;
-  for (const c of Object.values(world.candidatePool?.candidates ?? {})) delete c.avatarConfig;
+  for (const c of Object.values(world.recruitment.talentPool?.candidates ?? {})) delete c.avatarConfig;
+  for (const c of Object.values(world.recruitment.candidatePool?.candidates ?? {})) delete c.avatarConfig;
   for (const h of world.heyas.values()) {
     for (const p of h.youthAcademy?.prospects ?? []) delete p.avatarConfig;
     for (const s of h.youthAcademy?.staff ?? []) delete s.avatarConfig;
@@ -50,7 +50,7 @@ describe("ensureAvatarIdentities", () => {
       expect(s.avatarConfig?.version).toBe(2);
       expect(s.avatarConfig?.seed).toBe(s.id);
     }
-    for (const c of Object.values(world.talentPool?.candidates ?? {})) {
+    for (const c of Object.values(world.recruitment.talentPool?.candidates ?? {})) {
       expect(c.avatarConfig?.version).toBe(2);
       expect(c.avatarConfig?.seed).toBe(c.personId);
     }
@@ -63,7 +63,7 @@ describe("ensureAvatarIdentities", () => {
       personId: "PS-BF0001",
       name: "Backfill Test",
     } as any;
-    world.candidatePool = { version: 1, candidates: { "cand-bf-1": candidate }, pools: {} } as any;
+    world.recruitment.candidatePool = { version: 1, candidates: { "cand-bf-1": candidate }, pools: {} } as any;
 
     ensureAvatarIdentities(world);
 
@@ -162,9 +162,9 @@ describe("deserializeWorld — load-time avatar backfill", () => {
     for (const r of Object.values(serialized.rikishi ?? {})) delete (r as any).avatarConfig;
     for (const o of Object.values(serialized.oyakata ?? {})) delete (o as any).avatarConfig;
     for (const g of serialized.gyojiPool ?? []) delete (g as any).avatarConfig;
-    for (const c of Object.values(serialized.talentPool?.candidates ?? {}))
+    for (const c of Object.values(serialized.recruitment?.talentPool?.candidates ?? {}))
       delete (c as any).avatarConfig;
-    for (const c of Object.values(serialized.candidatePool?.candidates ?? {}))
+    for (const c of Object.values(serialized.recruitment?.candidatePool?.candidates ?? {}))
       delete (c as any).avatarConfig;
 
     const loaded = SerializationService.deserializeWorld(serialized);
@@ -180,11 +180,11 @@ describe("deserializeWorld — load-time avatar backfill", () => {
       expect(g.avatarConfig?.version, `gyoji ${g.id}`).toBe(2);
       expect(g.avatarConfig?.seed).toBe(g.id);
     }
-    for (const c of Object.values(loaded.talentPool?.candidates ?? {})) {
+    for (const c of Object.values(loaded.recruitment.talentPool?.candidates ?? {})) {
       expect(c.avatarConfig?.version, `candidate ${c.candidateId}`).toBe(2);
       expect(c.avatarConfig?.seed).toBe(c.personId);
     }
-    for (const c of Object.values(loaded.candidatePool?.candidates ?? {})) {
+    for (const c of Object.values(loaded.recruitment.candidatePool?.candidates ?? {})) {
       expect(c.avatarConfig?.version, `candidate ${c.candidateId}`).toBe(2);
       expect(c.avatarConfig?.seed).toBe(c.personId);
     }

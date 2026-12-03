@@ -94,6 +94,21 @@ function selectNPCHeyasForWeek(world: WorldState, npcHeyas: Heya[]): Heya[] {
 }
 
 /**
+ * Fold an impact's segment-channel writes into an overlay world — copy-on-write,
+ * never mutating the shared nested objects (overlay.recruitment IS the input
+ * world's recruitment under shallow copy). Extracted module-level so the phase
+ * body stays inside the function-length budget.
+ */
+function absorbSegmentChannels(overlay: WorldState, impact: StateImpact): void {
+  if (impact.recruitmentUpdates) {
+    overlay.recruitment = { ...overlay.recruitment, ...impact.recruitmentUpdates };
+  }
+  if (impact.runtimeUpdates) {
+    overlay.runtime = { ...overlay.runtime, ...impact.runtimeUpdates };
+  }
+}
+
+/**
  * Weekly NPC heya AI phase — mentors, sparring pairs, training and roster decisions for non-player stables.
  */
 export function phase01_week_npc_ai(world: WorldState): StateImpact {
@@ -111,10 +126,15 @@ export function phase01_week_npc_ai(world: WorldState): StateImpact {
   const mergeAbsorb = (b: ReturnType<typeof createImpactBuilder>, impact: StateImpact): void => {
     b.merge(impact);
     if (impact.worldFields) Object.assign(overlay, impact.worldFields);
+    // Segment channels compose into the overlay's nested substructures —
+    // copy-on-write, never Object.assign into the shared nested object
+    // (overlay.recruitment IS world.recruitment by shallow copy; mutating
+    // it would corrupt the input world).
+    absorbSegmentChannels(overlay, impact);
   };
 
   const scoutingMap: Record<Id, "none" | "passive" | "active" | "aggressive"> = {
-    ...(world.npcScoutingPriorities || {}),
+    ...(world.recruitment.npcScoutingPriorities || {}),
   };
   const leaguePerception = buildLeaguePerception(world);
 
@@ -231,12 +251,12 @@ export function phase01_week_npc_ai(world: WorldState): StateImpact {
 
   // Populate the declared-but-never-written perception cache so downstream
   // reads (getCachedPerception, buildFinanciallyFragileHeyas) hit real data.
-  builder.updateWorldField("perceptionCache", {
-    ...world.perceptionCache,
+  builder.updateRecruitment({ perceptionCache: {
+    ...world.recruitment.perceptionCache,
     ...perceptionWrites,
-  });
+  } });
 
-  builder.updateWorldField("npcScoutingPriorities", scoutingMap);
+  builder.updateRecruitment({ npcScoutingPriorities: scoutingMap });
 
   return builder.build();
 }
@@ -554,19 +574,19 @@ function overlayBidPolicyBias(
   builder: ReturnType<typeof createImpactBuilder>
 ): void {
   const policies = {
-    ...(decision.impact.worldFields?.npcBidPolicies ?? overlay.npcBidPolicies ?? {}),
+    ...(decision.impact.recruitmentUpdates?.npcBidPolicies ?? overlay.recruitment.npcBidPolicies ?? {}),
   };
   const cur = policies[heyaId];
   if (cur && adaptation.bidFamilyBias) {
     policies[heyaId] = { ...cur, familyBias: adaptation.bidFamilyBias };
-    builder.updateWorldField("npcBidPolicies", policies);
-    overlay.npcBidPolicies = policies;
+    builder.updateRecruitment({ npcBidPolicies: policies });
+    overlay.recruitment.npcBidPolicies = policies;
   } else if (cur?.familyBias && !adaptation.bidFamilyBias) {
     const next = { ...cur };
     delete next.familyBias;
     policies[heyaId] = next;
-    builder.updateWorldField("npcBidPolicies", policies);
-    overlay.npcBidPolicies = policies;
+    builder.updateRecruitment({ npcBidPolicies: policies });
+    overlay.recruitment.npcBidPolicies = policies;
   }
 }
 

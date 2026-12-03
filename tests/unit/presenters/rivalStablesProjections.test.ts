@@ -57,7 +57,7 @@ function worldWithRival(opts: {
     playerHeyaId: "h-player",
   });
   if (opts.scouted) {
-    world.playerKnowledge = {
+    world.recruitment.playerKnowledge = {
       scouting: {
         "r-foreign-1": {
           rikishiId: "r-foreign-1",

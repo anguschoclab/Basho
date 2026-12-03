@@ -89,7 +89,7 @@ function migrateWorldState(world: WorldState): WorldState {
   // `talentPool` and current `candidatePool` containers are serialized and
   // can hold candidates.
   let poolChanged = false;
-  const backfilled = { talentPool: world.talentPool, candidatePool: world.candidatePool };
+  const backfilled = { talentPool: world.recruitment.talentPool, candidatePool: world.recruitment.candidatePool };
   for (const key of ["talentPool", "candidatePool"] as const) {
     const pool = backfilled[key];
     if (!pool?.candidates || !pool.pools) continue;
@@ -115,7 +115,13 @@ function migrateWorldState(world: WorldState): WorldState {
     ...world,
     ...(rikishiChanged ? { rikishi: nextRikishi } : {}),
     ...(poolChanged
-      ? { talentPool: backfilled.talentPool, candidatePool: backfilled.candidatePool }
+      ? {
+          recruitment: {
+            ...world.recruitment,
+            talentPool: backfilled.talentPool,
+            candidatePool: backfilled.candidatePool,
+          },
+        }
       : {}),
   };
 }

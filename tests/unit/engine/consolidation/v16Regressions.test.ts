@@ -142,7 +142,8 @@ describe("V16-B12b talent-pool materialization roster", () => {
     const c2 = MockFactory.createCandidate("cand-2");
     const world = makeMockWorld({
       heyas: new Map([["npc-heya", heya]]),
-      talentPool: {
+      recruitment: {
+          talentPool: {
         candidates: { "cand-1": c1, "cand-2": c2 },
         pools: {
           high_school: { candidatesVisible: ["cand-1", "cand-2"], candidatesHidden: [] } as never,
@@ -150,6 +151,7 @@ describe("V16-B12b talent-pool materialization roster", () => {
           foreign: { candidatesVisible: [], candidatesHidden: [] } as never,
         },
       } as never,
+      },
     });
 
     const impact = fillVacanciesForNPC(world, { "npc-heya": 2 });

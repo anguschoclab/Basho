@@ -58,7 +58,7 @@ describe("makeNPCWeeklyDecision — agent context integrity", () => {
 
   it("evaluates the strongest available talent-pool candidate through the fog channel", () => {
     const { world } = setupWorld();
-    world.talentPool = {
+    world.recruitment.talentPool = {
       candidates: {
         weak: { candidateId: "weak", talentSeed: 30, availabilityState: "available" },
         strong: { candidateId: "strong", talentSeed: 95, availabilityState: "available" },
@@ -71,7 +71,7 @@ describe("makeNPCWeeklyDecision — agent context integrity", () => {
     const perceived = perceivedTalentSeed(
       world,
       "h1",
-      world.talentPool!.candidates.strong as never
+      world.recruitment.talentPool!.candidates.strong as never
     );
     expect(perceived).not.toBe(95); // fog applied — estimate ≠ truth
     expect(

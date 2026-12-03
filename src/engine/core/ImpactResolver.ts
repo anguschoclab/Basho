@@ -365,6 +365,15 @@ function _applyImpact(result: WorldState, impact: StateImpact): WorldState {
     };
   }
 
+  // Apply recruitment-segment updates — granular shallow merge into
+  // world.recruitment (never whole-object replacement; see StateImpact.recruitmentUpdates).
+  if (impact.recruitmentUpdates) {
+    result = {
+      ...result,
+      recruitment: { ...result.recruitment, ...impact.recruitmentUpdates },
+    };
+  }
+
   // Apply array appends
   result = applyArrayAppends(result, impact.arrayAppends);
 

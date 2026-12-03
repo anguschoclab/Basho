@@ -296,7 +296,7 @@ describe("searchEntities", () => {
       heyas: undefined,
       oyakata: undefined,
       staff: undefined,
-      talentPool: undefined,
+      recruitment: { talentPool: undefined },
     } as Partial<WorldState>);
     const res = searchEntities(world, "taka", "h1");
     expect(res).toEqual({
@@ -392,7 +392,7 @@ describe("searchEntities — oyakata bucket", () => {
         ["o3", oyakataFixture("o3", { name: "Unknown Elder", heyaId: "h3" })],
       ]),
     });
-    world.playerKnowledge = {
+    world.recruitment.playerKnowledge = {
       scouting: {
         s1: { publicInfo: { heyaId: "h2" }, timesObserved: 3 } as ScoutedRikishi,
       },
@@ -408,7 +408,7 @@ describe("searchEntities — oyakata bucket", () => {
     const world = worldFixture({
       oyakata: new Map([["o3", oyakataFixture("o3", { name: "Unknown Elder", heyaId: "h3" })]]),
     });
-    world.playerKnowledge = {
+    world.recruitment.playerKnowledge = {
       scouting: {
         s1: { publicInfo: { heyaId: "h3" }, timesObserved: 0 } as ScoutedRikishi,
       },
@@ -476,13 +476,15 @@ describe("searchEntities — staff bucket", () => {
 describe("searchEntities — candidates bucket", () => {
   it("returns public candidates from each pool's visible list", () => {
     const world = worldFixture({
-      talentPool: talentPoolFixture(
+      recruitment: {
+          talentPool: talentPoolFixture(
         [
           candidateFixture("c1", { name: "Yamada Taro" }),
           candidateFixture("c2", { name: "Yamamoto Ken" }),
         ],
         { high_school: ["c1"], university: ["c2"] }
       ),
+      },
     });
     const res = searchEntities(world, "yama", "h1");
     expect(res.candidates.map((c) => c.candidateId)).toEqual(expect.arrayContaining(["c1", "c2"]));
@@ -493,7 +495,8 @@ describe("searchEntities — candidates bucket", () => {
 
   it("returns non-public candidates only when the player has scouted them (level >= 65)", () => {
     const world = worldFixture({
-      talentPool: talentPoolFixture(
+      recruitment: {
+          talentPool: talentPoolFixture(
         [
           candidateFixture("c1", { name: "Rumored Ace", visibilityBand: "rumored" }),
           candidateFixture("c2", { name: "Rumored Ace Two", visibilityBand: "obscure" }),
@@ -503,6 +506,7 @@ describe("searchEntities — candidates bucket", () => {
         {},
         { c1: { scoutingLevel: 70, lastScoutedWeek: 5 } }
       ),
+      },
     });
     const res = searchEntities(world, "rumored ace", "h1");
     expect(res.candidates.map((c) => c.candidateId)).toEqual(expect.arrayContaining(["c1", "c3"]));
@@ -511,12 +515,14 @@ describe("searchEntities — candidates bucket", () => {
 
   it("never returns hidden-reserve candidates", () => {
     const world = worldFixture({
-      talentPool: talentPoolFixture(
+      recruitment: {
+          talentPool: talentPoolFixture(
         [candidateFixture("c1", { name: "Secret Prospect" })],
         {},
         { high_school: ["c1"] },
         { c1: { scoutingLevel: 100, lastScoutedWeek: 5 } }
       ),
+      },
     });
     const res = searchEntities(world, "secret", "h1");
     expect(res.candidates).toEqual([]);
@@ -534,7 +540,8 @@ describe("searchEntities — candidates bucket", () => {
           } as Partial<Heya>),
         ],
       ]),
-      talentPool: talentPoolFixture(
+      recruitment: {
+          talentPool: talentPoolFixture(
         [
           candidateFixture("c1", {
             name: "Bat Erdene",
@@ -549,6 +556,7 @@ describe("searchEntities — candidates bucket", () => {
         ],
         { foreign: ["c1", "c2"] }
       ),
+      },
     });
     const res = searchEntities(world, "a", "h1");
     const ids = res.candidates.map((c) => c.candidateId);
@@ -561,9 +569,11 @@ describe("searchEntities — candidates bucket", () => {
       candidateFixture(`c${i}`, { name: `Prospect${i}` })
     );
     const world = worldFixture({
-      talentPool: talentPoolFixture(candidates, {
+      recruitment: {
+          talentPool: talentPoolFixture(candidates, {
         high_school: candidates.map((c) => c.candidateId),
       }),
+      },
     });
     const res = searchEntities(world, "prospect", "h1");
     expect(res.candidates.length).toBe(CANDIDATE_RESULT_CAP);

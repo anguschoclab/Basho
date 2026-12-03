@@ -39,7 +39,7 @@ function makeWorldForBidding(
     oyakata,
     rikishi: new Map(),
     seed: "rival-heya-test-seed",
-    talentPool: tp,
+    recruitment: { talentPool: tp },
   });
 }
 
