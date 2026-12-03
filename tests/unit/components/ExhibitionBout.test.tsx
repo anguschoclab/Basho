@@ -90,6 +90,7 @@ const mockWorld = {
     ["r-1", mockRikishi("r-1", "East Wrestler")],
     ["r-2", mockRikishi("r-2", "West Wrestler")],
   ]),
+  history: { ledger: [], globalKimariteStats: {} },
 };
 
 const mockGameApi = {

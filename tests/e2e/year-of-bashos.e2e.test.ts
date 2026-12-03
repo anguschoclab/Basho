@@ -208,11 +208,11 @@ test(`Year of Bashos: 6 honbasho, calendar rollover, banzuke movement, award + w
     // fall back to finalize + one day advance if the publish world never
     // lands in localStorage.
     const postBashoPredicate = `(w) =>
-      Array.isArray(w.history) && w.history.length >= ${i + 1} &&
-      !!w.history[${i}] && !!w.history[${i}].nextBanzuke &&
-      !!w.currentBanzuke && !!w.historyIndex &&
-      !!w.historyIndex.banzukeByBasho[
-        w.history[${i}].year + "-" + w.history[${i}].bashoNumber]`;
+      Array.isArray(w.history?.ledger) && w.history.ledger.length >= ${i + 1} &&
+      !!w.history.ledger[${i}] && !!w.history.ledger[${i}].nextBanzuke &&
+      !!w.currentBanzuke && !!w.history.historyIndex &&
+      !!w.history.historyIndex.banzukeByBasho[
+        w.history.ledger[${i}].year + "-" + w.history.ledger[${i}].bashoNumber]`;
     let world;
     try {
       world = await waitForWorld(page, postBashoPredicate, 90_000);

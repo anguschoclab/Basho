@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-03",
-  "commit": "5703e7e01",
+  "commit": "2ab24b647",
   "files": [
     {
       "path": "src/app/App.tsx",
@@ -7198,7 +7198,7 @@
       "path": "src/engine/tick/phases/phase06_yearly_boundary.ts",
       "category": "ENGINE",
       "domain": "tick",
-      "lines": 278,
+      "lines": 283,
       "importCount": 23,
       "exportCount": 1
     },

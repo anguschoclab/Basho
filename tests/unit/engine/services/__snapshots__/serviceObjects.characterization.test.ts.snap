@@ -404,7 +404,7 @@ exports[`DynastyService — golden master > age 65 with eligible sekitori succes
       "r-sec"
     ]
   },
-  "worldFields": {
+  "historyUpdates": {
     "records": {
       "allTime": {
         "careerWins": [],
@@ -667,7 +667,7 @@ exports[`DynastyService — golden master > age 65 with only makushita-top10 dro
       "r-mak"
     ]
   },
-  "worldFields": {
+  "historyUpdates": {
     "records": {
       "allTime": {
         "careerWins": [],

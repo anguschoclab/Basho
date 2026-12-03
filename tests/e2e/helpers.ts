@@ -12,9 +12,9 @@ import type { Rikishi } from "../../src/engine/types/rikishi";
  * SerializationService.serializeWorld into `basho_save_autosave`.
  * Serialized shape notes (keep in sync with SerializationService):
  *   - `world.rikishi` / `world.heyas` are plain objects (Map → Record)
- *   - `world.history` is BashoResult[] (last entry = most recent basho)
- *   - `world.awardLog` is AwardLogEntry[]
- *   - `world.currentBanzuke` / `world.historyIndex` are plain snapshots/index
+ *   - `world.history.ledger` is BashoResult[] (last entry = most recent basho)
+ *   - `world.history.awardLog` is AwardLogEntry[]
+ *   - `world.currentBanzuke` / `world.history.historyIndex` are plain snapshots/index
  *   - `world.currentBasho` is the serialized BashoState or undefined
  */
 

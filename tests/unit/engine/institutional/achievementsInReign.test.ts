@@ -55,7 +55,7 @@ describe("triggerSuccession — achievementsInReign population", () => {
         },
       ],
     };
-    (world as any)["hallOfFame"] = {
+    world.history.hallOfFame = {
       inductees: [
         {
           rikishiId: "r-succ",
@@ -72,7 +72,7 @@ describe("triggerSuccession — achievementsInReign population", () => {
           stats: {},
         },
       ],
-    };
+    } as any;
 
     const impact = triggerSuccession(world, "h1", "r-succ");
     const next = resolveImpacts(world, [impact]);

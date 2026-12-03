@@ -53,6 +53,9 @@ function impactChannels(impact: StateImpact): string[] {
   if (impact.economyUpdates) {
     for (const key of Object.keys(impact.economyUpdates)) channels.push(`economyUpdates.${key}`);
   }
+  if (impact.historyUpdates) {
+    for (const key of Object.keys(impact.historyUpdates)) channels.push(`historyUpdates.${key}`);
+  }
   if (impact.runtimeUpdates) {
     for (const key of Object.keys(impact.runtimeUpdates)) channels.push(`runtimeUpdates.${key}`);
   }

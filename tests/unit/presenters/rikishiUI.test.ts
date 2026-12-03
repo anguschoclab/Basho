@@ -102,6 +102,7 @@ describe("projectRosterEntry", () => {
     const world = {
       heyas: new Map([["h1", { id: "h1" } as any]]),
       playerHeyaId: "h1",
+      history: { ledger: [] },
     } as unknown as WorldState;
 
     const entry = projectRosterEntry(baseRikishi, world);
@@ -115,6 +116,7 @@ describe("projectRosterEntry", () => {
     const worldWithDifferentHeya = {
       heyas: new Map([["h2", { id: "h2" } as any]]),
       playerHeyaId: "h2",
+      history: { ledger: [] },
     } as unknown as WorldState;
     const entryNotFound = projectRosterEntry(baseRikishi, worldWithDifferentHeya);
     expect(entryNotFound.isPlayerOwned).toBe(false);
@@ -139,7 +141,7 @@ describe("projectRosterEntry", () => {
   it('should set rankDelta to "new" if no prevScore but world history exists', () => {
     const worldWithHistory = {
       heyas: new Map(),
-      history: [{}], // mocked non-empty history
+      history: { ledger: [{}] }, // mocked non-empty history
     } as unknown as WorldState;
 
     const entry = projectRosterEntry(baseRikishi, worldWithHistory);
@@ -149,7 +151,7 @@ describe("projectRosterEntry", () => {
   it("should not set rankDelta if no prevScore and no world history", () => {
     const worldNoHistory = {
       heyas: new Map(),
-      history: [],
+      history: { ledger: [] },
     } as unknown as WorldState;
 
     const entry1 = projectRosterEntry(baseRikishi);

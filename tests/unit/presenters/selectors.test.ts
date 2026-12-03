@@ -594,20 +594,20 @@ describe("selectRetiredRikishi", () => {
 
 describe("selectKimariteStats", () => {
   it("returns an empty array if globalKimariteStats is undefined", () => {
-    const world = { globalKimariteStats: undefined } as unknown as WorldState;
+    const world = { history: { ledger: [], globalKimariteStats: undefined } } as unknown as WorldState;
     const result = selectKimariteStats(world);
     expect(result).toEqual([]);
   });
 
   it("returns an empty array if globalKimariteStats is empty", () => {
-    const world = { globalKimariteStats: {} } as unknown as WorldState;
+    const world = { history: { ledger: [], globalKimariteStats: {} } } as unknown as WorldState;
     const result = selectKimariteStats(world);
     expect(result).toEqual([]);
   });
 
   it("returns { kimarite, count } objects for populated stats", () => {
     const world = {
-      globalKimariteStats: { yorikiri: 10, uwatenage: 3 },
+      history: { ledger: [], globalKimariteStats: { yorikiri: 10, uwatenage: 3 } },
     } as unknown as WorldState;
     const result = selectKimariteStats(world);
     expect(result).toHaveLength(2);
@@ -617,7 +617,7 @@ describe("selectKimariteStats", () => {
 
   it("sorts descending by count", () => {
     const world = {
-      globalKimariteStats: { oshidashi: 5, yorikiri: 20, uwatenage: 3 },
+      history: { ledger: [], globalKimariteStats: { oshidashi: 5, yorikiri: 20, uwatenage: 3 } },
     } as unknown as WorldState;
     const result = selectKimariteStats(world);
     expect(result.map((r) => r.kimarite)).toEqual(["yorikiri", "oshidashi", "uwatenage"]);
@@ -632,22 +632,22 @@ describe("selectKimariteStats", () => {
       hatakikomi: 1,
       tsukiotoshi: 1,
     };
-    const world = { globalKimariteStats: input } as unknown as WorldState;
+    const world = { history: { ledger: [], globalKimariteStats: input } } as unknown as WorldState;
     const result = selectKimariteStats(world);
     expect(result).toHaveLength(5);
     expect(new Set(result.map((r) => r.kimarite))).toEqual(new Set(Object.keys(input)));
   });
 
   it("memoizes: same world reference returns same array reference", () => {
-    const world = { globalKimariteStats: { yorikiri: 10 } } as unknown as WorldState;
+    const world = { history: { ledger: [], globalKimariteStats: { yorikiri: 10 } } } as unknown as WorldState;
     const result1 = selectKimariteStats(world);
     const result2 = selectKimariteStats(world);
     expect(result1).toBe(result2);
   });
 
   it("returns distinct results for different world objects", () => {
-    const worldA = { globalKimariteStats: { yorikiri: 10 } } as unknown as WorldState;
-    const worldB = { globalKimariteStats: { oshidashi: 5 } } as unknown as WorldState;
+    const worldA = { history: { ledger: [], globalKimariteStats: { yorikiri: 10 } } } as unknown as WorldState;
+    const worldB = { history: { ledger: [], globalKimariteStats: { oshidashi: 5 } } } as unknown as WorldState;
     const resultA = selectKimariteStats(worldA);
     const resultB = selectKimariteStats(worldB);
     expect(resultA).not.toBe(resultB);

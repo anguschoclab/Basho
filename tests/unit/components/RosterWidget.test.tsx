@@ -59,6 +59,7 @@ function makeWorld(rikishiList: Rikishi[]): WorldState {
       ["h1", { id: "h1", name: "TestHeya", rikishiIds: rikishiList.map((r) => r.id) } as any],
     ]),
     playerHeyaId: "h1",
+    history: { ledger: [], globalKimariteStats: {} },
   } as unknown as WorldState;
 }
 

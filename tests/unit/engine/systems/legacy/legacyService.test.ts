@@ -8,10 +8,13 @@ describe("LegacyService", () => {
   const mockWorld = {
     year: 2025,
     bloodlineRegistry: { traits: {} },
-    records: {
-      allTime: {
-        yusho: [{ rikishiId: "legend1", shikona: "Legend", value: 30 }],
-        careerWins: [],
+    history: {
+      ledger: [],
+      records: {
+        allTime: {
+          yusho: [{ rikishiId: "legend1", shikona: "Legend", value: 30 }],
+          careerWins: [],
+        },
       },
     },
   } as any;

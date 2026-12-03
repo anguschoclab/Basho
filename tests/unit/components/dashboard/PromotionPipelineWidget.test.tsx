@@ -21,6 +21,7 @@ function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
     rikishi: new Map(),
     activeRikishiIds: new Set(),
     heyas: new Map(),
+    history: { ledger: [], globalKimariteStats: {} },
     ...overrides,
   } as unknown as WorldState;
 }

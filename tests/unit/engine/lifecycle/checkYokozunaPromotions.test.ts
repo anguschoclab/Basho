@@ -43,7 +43,7 @@ describe("checkYokozunaPromotions", () => {
       year: 2025,
       rikishi,
       activeRikishiIds,
-      historyIndex,
+      history: { ledger: [], historyIndex },
       economy: {
         mediaState: {
         mediaHeat,
@@ -57,7 +57,7 @@ describe("checkYokozunaPromotions", () => {
     const world = createMockWorld({
       rikishiEntries: [{ id: "oz-1", rank: "ozeki", heat: 80 }],
     });
-    (world as any).historyIndex = undefined;
+    world.history.historyIndex = undefined;
 
     const builder = createImpactBuilder("test");
     checkYokozunaPromotions(world, builder);

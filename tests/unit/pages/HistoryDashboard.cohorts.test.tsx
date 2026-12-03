@@ -20,7 +20,7 @@ vi.mock("@/state/game/useGame", () => ({
         heyas: new Map(),
         rikishi: new Map(),
         activeRikishiIds: [],
-        records: {},
+        history: { ledger: [], records: {} },
       },
     },
   }),
@@ -28,6 +28,7 @@ vi.mock("@/state/game/useGame", () => ({
 
 vi.mock("@/presenters/selectors", () => ({
   selectRetiredRikishi: () => [],
+  selectWorldRecords: (world: any) => world.history?.records,
 }));
 
 vi.mock("@/presenters/worldAccess", () => ({

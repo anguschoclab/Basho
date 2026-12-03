@@ -41,7 +41,7 @@ describe("Yokozuna Promotion Logic", () => {
       year: 2025,
       rikishi,
       activeRikishiIds: new Set([mockRikishiId]),
-      historyIndex,
+      history: { ledger: [], historyIndex },
       economy: { mediaState },
       currentBasho: {
         bashoName: "hatsu",
@@ -49,7 +49,6 @@ describe("Yokozuna Promotion Logic", () => {
         standings: new Map([[mockRikishiId, { wins: 15, losses: 0 }]]),
         matches: [],
       } as any,
-      history: [],
       heyas: new Map([
         ["heya-1", { id: "heya-1", name: "Test Stable", oyakataId: "oyakata-1" } as any],
       ]),

@@ -67,10 +67,10 @@ test("Full Basho Lifecycle: seed -> wizard -> 15-day basho -> awards + banzuke p
   // never land, finalize + advance a day to force a fresh world update
   // whose autosave still carries all the persisted post-basho state.
   const postBashoPredicate = `(w) =>
-    Array.isArray(w.history) && w.history.length >= 1 &&
-    !!w.history[w.history.length - 1].nextBanzuke &&
+    Array.isArray(w.history?.ledger) && w.history.ledger.length >= 1 &&
+    !!w.history.ledger[w.history.ledger.length - 1].nextBanzuke &&
     !!w.currentBanzuke &&
-    !!w.historyIndex`;
+    !!w.history.historyIndex`;
   let world;
   try {
     world = await waitForWorld(page, postBashoPredicate, 90_000);
@@ -226,7 +226,7 @@ test("Full Basho Lifecycle: seed -> wizard -> 15-day basho -> awards + banzuke p
   // Game remains usable: interim continues, autosave reflects post-basho world.
   const finalWorld = await waitForWorld(
     page,
-    `(w) => Array.isArray(w.history) && w.history.length >= 1 && !w.currentBasho`,
+    `(w) => Array.isArray(w.history?.ledger) && w.history.ledger.length >= 1 && !w.currentBasho`,
     30_000
   );
   expect(finalWorld.cyclePhase).not.toBe("active_basho");

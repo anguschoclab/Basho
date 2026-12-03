@@ -59,7 +59,7 @@ describe("Bard Engine Integration", () => {
 
   it("RegistryService logs LIFECYCLE_EVENT with wins_milestone status", () => {
     const world = {
-      history: [{}],
+      history: { ledger: [{}] },
 
       rikishi: new Map([
         ["r1", { id: "r1", shikona: "Wrestler 1", careerWins: 100, currentBashoWins: 1 }],

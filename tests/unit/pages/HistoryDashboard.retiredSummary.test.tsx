@@ -46,6 +46,7 @@ vi.mock("@/presenters/worldAccess", () => ({
 vi.mock("@/presenters/selectors", () => ({
   selectRetiredRikishi: (world: { historicalRikishi?: Map<string, unknown> }) =>
     world.historicalRikishi ? Array.from(world.historicalRikishi.values()) : [],
+  selectWorldRecords: (world: any) => world.history?.records,
 }));
 
 // Mock Radix Tabs to always render all content (jsdom doesn't support Radix tab switching)

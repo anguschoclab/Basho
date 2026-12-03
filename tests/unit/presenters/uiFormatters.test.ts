@@ -62,18 +62,20 @@ describe("formatRadarData", () => {
 
 describe("formatMetaTrends", () => {
   it("returns empty array if no history", () => {
-    const mockWorld: Partial<WorldState> = { history: [] } as any;
+    const mockWorld: Partial<WorldState> = { history: { ledger: [] } } as any;
     expect(formatMetaTrends(mockWorld as WorldState)).toEqual([]);
   });
 
   it("includes the real era tone from world.meta on each data point", () => {
     const mockWorld: Partial<WorldState> = {
       meta: { tone: "explosive", drift: {} },
-      globalKimariteStats: {},
-      history: [
+      history: {
+        ledger: [
         { bashoName: "hatsu", year: 2024 } as any,
         { bashoName: "haru", year: 2024 } as any,
       ],
+        globalKimariteStats: {},
+      },
     } as any;
 
     const result = formatMetaTrends(mockWorld as WorldState);
@@ -85,8 +87,10 @@ describe("formatMetaTrends", () => {
   it("reflects push-family dominance when tone is explosive", () => {
     const mockWorld: Partial<WorldState> = {
       meta: { tone: "explosive", drift: {} },
-      globalKimariteStats: { oshidashi: 60, yorikiri: 40 },
-      history: [{ bashoName: "hatsu", year: 2024 } as any],
+      history: {
+        ledger: [{ bashoName: "hatsu", year: 2024 } as any],
+        globalKimariteStats: { oshidashi: 60, yorikiri: 40 },
+      },
     } as any;
 
     const result = formatMetaTrends(mockWorld as WorldState);
@@ -99,8 +103,10 @@ describe("formatMetaTrends", () => {
   it("reflects belt-family dominance when tone is classic", () => {
     const mockWorld: Partial<WorldState> = {
       meta: { tone: "classic", drift: {} },
-      globalKimariteStats: { yorikiri: 50, uwatenage: 30, oshidashi: 20 },
-      history: [{ bashoName: "hatsu", year: 2024 } as any],
+      history: {
+        ledger: [{ bashoName: "hatsu", year: 2024 } as any],
+        globalKimariteStats: { yorikiri: 50, uwatenage: 30, oshidashi: 20 },
+      },
     } as any;
 
     const result = formatMetaTrends(mockWorld as WorldState);
@@ -112,8 +118,10 @@ describe("formatMetaTrends", () => {
   it("computes family percentages from globalKimariteStats, not fabricated constants", () => {
     const mockWorld: Partial<WorldState> = {
       meta: { tone: "explosive", drift: {} },
-      globalKimariteStats: { yorikiri: 100, oshidashi: 100, uwatenage: 0 },
-      history: [{ bashoName: "hatsu", year: 2024 } as any],
+      history: {
+        ledger: [{ bashoName: "hatsu", year: 2024 } as any],
+        globalKimariteStats: { yorikiri: 100, oshidashi: 100, uwatenage: 0 },
+      },
     } as any;
 
     const result = formatMetaTrends(mockWorld as WorldState);
@@ -131,8 +139,10 @@ describe("formatMetaTrends", () => {
         tone: "explosive",
         drift: { yorikiri: 1.5, oshidashi: 1.3, uwatenage: 0.8, tsukidashi: 1.1 },
       },
-      globalKimariteStats: {},
-      history: [{ bashoName: "hatsu", year: 2024 } as any],
+      history: {
+        ledger: [{ bashoName: "hatsu", year: 2024 } as any],
+        globalKimariteStats: {},
+      },
     } as any;
 
     const result = formatMetaTrends(mockWorld as WorldState);
@@ -147,8 +157,10 @@ describe("formatMetaTrends", () => {
   it("formats basho label as first-letter + 2-digit year", () => {
     const mockWorld: Partial<WorldState> = {
       meta: { tone: "classic", drift: {} },
-      globalKimariteStats: {},
-      history: [{ bashoName: "hatsu", year: 2024 } as any],
+      history: {
+        ledger: [{ bashoName: "hatsu", year: 2024 } as any],
+        globalKimariteStats: {},
+      },
     } as any;
 
     const result = formatMetaTrends(mockWorld as WorldState);
@@ -169,8 +181,10 @@ describe("formatMetaTrends", () => {
           golf: 0.9,
         },
       },
-      globalKimariteStats: {},
-      history: [{ bashoName: "hatsu", year: 2024 } as any],
+      history: {
+        ledger: [{ bashoName: "hatsu", year: 2024 } as any],
+        globalKimariteStats: {},
+      },
     } as any;
 
     const result = formatMetaTrends(mockWorld as WorldState);
@@ -190,8 +204,10 @@ describe("formatMetaTrends", () => {
   it("counts kimarite ids missing from the registry toward the hybrid band", () => {
     const mockWorld: Partial<WorldState> = {
       meta: { tone: "classic", drift: {} },
-      globalKimariteStats: { unregistered_technique: 100 },
-      history: [{ bashoName: "hatsu", year: 2024 } as any],
+      history: {
+        ledger: [{ bashoName: "hatsu", year: 2024 } as any],
+        globalKimariteStats: { unregistered_technique: 100 },
+      },
     } as any;
 
     const result = formatMetaTrends(mockWorld as WorldState);
@@ -201,14 +217,13 @@ describe("formatMetaTrends", () => {
   });
 
   it("returns at most 6 data points", () => {
-    const history = [];
+    const ledger = [];
     for (let i = 0; i < 10; i++) {
-      history.push({ bashoName: "hatsu", year: 2020 + i } as any);
+      ledger.push({ bashoName: "hatsu", year: 2020 + i } as any);
     }
     const mockWorld: Partial<WorldState> = {
       meta: { tone: "classic", drift: {} },
-      globalKimariteStats: {},
-      history,
+      history: { ledger, globalKimariteStats: {} },
     } as any;
 
     const result = formatMetaTrends(mockWorld as WorldState);

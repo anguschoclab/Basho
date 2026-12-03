@@ -21,6 +21,7 @@ vi.mock("@/components/layout/page-shell/index", () => ({
 
 vi.mock("@/presenters/selectors", () => ({
   selectRetiredRikishi: vi.fn(() => []),
+  selectWorldRecords: vi.fn((world: any) => world.history?.records),
 }));
 
 vi.mock("@/components/ui/tabs", () => {
@@ -107,19 +108,29 @@ function makeHeya(id: string, name: string, nameJa?: string, lineage: any[] = []
 }
 
 function makeWorld(overrides: Record<string, any> = {}) {
-  return {
-    records: {
-      allTime: {
-        careerWins: [],
-        makuuchiWins: [],
-        yusho: [],
-        consecutiveYusho: [],
-        kinboshi: [],
-      },
+  const { records: recordsOverride, history: historyOverride, ...worldOverrides } = overrides;
+  const defaultRecords = {
+    allTime: {
+      careerWins: [],
+      makuuchiWins: [],
+      yusho: [],
+      consecutiveYusho: [],
+      kinboshi: [],
     },
+  };
+  const history = {
+    ledger: [],
+    records: defaultRecords,
+    ...(historyOverride ?? {}),
+  };
+  if (Object.prototype.hasOwnProperty.call(overrides, "records")) {
+    history.records = recordsOverride;
+  }
+  return {
     heyas: new Map(),
     historicalRikishi: new Map(),
-    ...overrides,
+    ...worldOverrides,
+    history,
   } as any;
 }
 

@@ -358,7 +358,7 @@ describe("S7-28 — evaluateCandidate uses real championship records", () => {
       currentBashoLosses: 1,
     });
     // History records show a DIFFERENT winner (not oz1).
-    (world as unknown as { history: unknown[] }).history = [
+    world.history.ledger = [
       { year: 2024, bashoName: "hatsu", winnerRikishiId: "someone-else" },
       { year: 2023, bashoName: "kyushu", winnerRikishiId: "someone-else" },
     ] as never;

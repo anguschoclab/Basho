@@ -170,12 +170,17 @@ function processHallOfFameInductions(builder: ImpactBuilder, world: WorldState) 
     inducted: { ...currentHoF.inducted },
   };
 
-  // We temporarily mock world.hallOfFame for the mutative function call
-  // This is a "controlled mutation" within a local clone
-  const mockWorld = { ...world, hallOfFame: clonedHoF };
+  // Temporarily expose the clone through the nested history segment for the
+  // mutative induction pass. processYearEndInduction still treats the HoF as
+  // mutable internal scratch state; the controlled mutation must land on this
+  // clone, never on the input world's object.
+  const mockWorld = {
+    ...world,
+    history: { ...world.history, hallOfFame: clonedHoF },
+  };
   const inductees = processYearEndInduction(mockWorld);
 
-  builder.updateHistory({ hallOfFame: mockWorld.hallOfFame });
+  builder.updateHistory({ hallOfFame: mockWorld.history.hallOfFame });
 
   for (const inductee of inductees) {
     builder.logEvent(

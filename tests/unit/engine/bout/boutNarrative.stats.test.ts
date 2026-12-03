@@ -64,6 +64,7 @@ function makeWorld(opts?: {
       ["east", east],
       ["west", west],
     ]),
+    history: { ledger: [] },
   } as unknown as WorldState;
   return { world, east, west, result };
 }

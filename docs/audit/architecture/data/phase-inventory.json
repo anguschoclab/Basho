@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-03",
-  "commit": "5703e7e01",
+  "commit": "2ab24b647",
   "phases": [
     {
       "path": "src/engine/tick/phases/boundHistoryArrays.ts",
@@ -2646,7 +2646,7 @@
     {
       "path": "src/engine/tick/phases/phase06_yearly_boundary.ts",
       "name": "phase06_yearly_boundary",
-      "lines": 278,
+      "lines": 283,
       "references": [
         "src/engine/core/SimulationRunner.ts",
         "src/engine/economy/staff.ts",

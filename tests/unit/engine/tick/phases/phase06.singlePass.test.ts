@@ -2,7 +2,8 @@ import { describe, it, expect } from "vitest";
 import { phase06_yearly_boundary } from "@/engine/tick/phases/phase06_yearly_boundary";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { generateInitialWorld } from "@/engine/generation/WorldFactory";
-import { makeMockWorld } from "@tests/unit/engine/utils";
+import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
+import { createEmptyHallOfFame } from "@/engine/history/hallOfFame";
 
 describe("Single-pass yearly iteration (B2.1)", () => {
   it("phase06_yearly_boundary produces valid StateImpact with metadata", () => {
@@ -88,5 +89,48 @@ describe("Single-pass yearly iteration (B2.1)", () => {
     const result = resolveImpacts(world, [impact]);
 
     expect(result.year).toBe(2027);
+  });
+
+  it("hall of fame induction uses the nested history segment without mutating the input world", () => {
+    const world = makeMockWorld({
+      year: 2026,
+      calendar: { currentWeek: 1, month: 1, currentDay: 1 } as any,
+      globalCup: { isActive: true } as any,
+      transientContext: {
+        boundaries: { monthBoundary: false, yearBoundary: true },
+        pendingYearBoundary: true,
+      },
+    });
+    const originalHoF = createEmptyHallOfFame();
+    const originalInductees = originalHoF.inductees;
+    world.history.hallOfFame = originalHoF;
+    world.rikishi.set(
+      "iron-veteran",
+      mockRikishi("iron-veteran", {
+        shikona: "Iron Veteran",
+        rank: "maegashira",
+        careerWins: 200,
+        careerLosses: 160,
+      })
+    );
+
+    const impact = phase06_yearly_boundary(world);
+
+    expect(originalHoF.inductees).toBe(originalInductees);
+    expect(originalHoF.inductees).toHaveLength(0);
+    expect(originalHoF.inducted).toEqual({});
+    expect(
+      impact.historyUpdates?.hallOfFame?.inductees.some(
+        (inductee) => inductee.rikishiId === "iron-veteran" && inductee.category === "iron_man"
+      )
+    ).toBe(true);
+
+    const result = resolveImpacts(world, [impact]);
+    expect(result.history.hallOfFame).not.toBe(originalHoF);
+    expect(
+      result.history.hallOfFame?.inductees.some(
+        (inductee) => inductee.rikishiId === "iron-veteran" && inductee.category === "iron_man"
+      )
+    ).toBe(true);
   });
 });

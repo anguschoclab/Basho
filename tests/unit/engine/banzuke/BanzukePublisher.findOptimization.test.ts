@@ -26,19 +26,15 @@ function makeWorldForPublish(
     cyclePhase: "post_basho",
     ...overrides,
   });
-  (world as any).history = [
+  world.history.ledger = [
     {
-      bashoId: "hatsu-2025",
+      id: "hatsu-2025",
       year: 2025,
+      bashoNumber: 1,
       bashoName: "hatsu",
       yusho: rikishiList[0]?.id ?? "",
       junYusho: [],
-      shukunsho: null as any,
-      kantosho: null as any,
-      ginoSho: null as any,
-      promotions: [],
-      demotions: [],
-      notes: "",
+      prizes: { yushoAmount: 0, specialPrizes: 0 },
     },
   ];
   return world as WorldState;

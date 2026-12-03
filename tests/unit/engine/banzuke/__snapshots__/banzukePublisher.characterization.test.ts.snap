@@ -1007,7 +1007,11 @@ exports[`publishBanzukeUpdate — golden master > ozeki with consecutive yusho �
         }
       }
     },
-    "history": [
+    "currentBashoName": "haru",
+    "cyclePhase": "interim"
+  },
+  "historyUpdates": {
+    "ledger": [
       {
         "id": "res-2025-1",
         "year": 2025,
@@ -1392,9 +1396,7 @@ exports[`publishBanzukeUpdate — golden master > ozeki with consecutive yusho �
         "r_m5": "2025-1",
         "r_m10": "2025-1"
       }
-    },
-    "currentBashoName": "haru",
-    "cyclePhase": "interim"
+    }
   },
   "runtimeUpdates": {
     "interimDaysRemaining": 42
@@ -2255,7 +2257,11 @@ exports[`publishBanzukeUpdate — golden master > standard post_basho world — 
         }
       }
     },
-    "history": [
+    "currentBashoName": "haru",
+    "cyclePhase": "interim"
+  },
+  "historyUpdates": {
+    "ledger": [
       {
         "id": "res-2025-1",
         "year": 2025,
@@ -2640,9 +2646,7 @@ exports[`publishBanzukeUpdate — golden master > standard post_basho world — 
         "r_sek": "2025-1",
         "r_m10": "2025-1"
       }
-    },
-    "currentBashoName": "haru",
-    "cyclePhase": "interim"
+    }
   },
   "runtimeUpdates": {
     "interimDaysRemaining": 42
@@ -3503,7 +3507,11 @@ exports[`publishBanzukeUpdate — golden master > yokozuna with make-koshi → c
         }
       }
     },
-    "history": [
+    "currentBashoName": "haru",
+    "cyclePhase": "interim"
+  },
+  "historyUpdates": {
+    "ledger": [
       {
         "id": "res-2025-1",
         "year": 2025,
@@ -3888,9 +3896,7 @@ exports[`publishBanzukeUpdate — golden master > yokozuna with make-koshi → c
         "r_sek": "2025-1",
         "r_m10": "2025-1"
       }
-    },
-    "currentBashoName": "haru",
-    "cyclePhase": "interim"
+    }
   },
   "runtimeUpdates": {
     "interimDaysRemaining": 42

@@ -56,6 +56,7 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
         recruitment:{},
         economy: {},
         runtime: {},
+        history: { ledger: [] },
         rikishi: new Map(),
       } as unknown as WorldState;
       expect(getOzekiRunCandidates(world)).toEqual([]);
@@ -67,7 +68,7 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
         recruitment:{},
         economy: {},
         runtime: {},
-        historyIndex: { rikishi: {} },
+        history: { ledger: [], historyIndex: { rikishi: {} } },
         rikishi: new Map([["r1", mockR]]),
         heyas: new Map(),
       } as unknown as WorldState;
@@ -82,11 +83,11 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
         economy: {},
         runtime: {},
         playerHeyaId: "h1",
-        historyIndex: {
+        history: { ledger: [], historyIndex: {
           rikishi: {
             r1: [{ wins: 5 }, { wins: 8 }, { wins: 8 }, { wins: 10 }, { wins: 11 }],
           },
-        },
+        } },
         rikishi: new Map([["r1", mockR]]),
         heyas: new Map(),
       } as unknown as WorldState;
@@ -104,11 +105,11 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
         economy: {},
         runtime: {},
         playerHeyaId: "h1",
-        historyIndex: {
+        history: { ledger: [], historyIndex: {
           rikishi: {
             r1: [{ wins: 10 }, { wins: 10 }],
           },
-        },
+        } },
         rikishi: new Map([["r1", mockR]]),
         heyas: new Map(),
         currentBasho: {
@@ -131,12 +132,12 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
         economy: {},
         runtime: {},
         playerHeyaId: "player_heya",
-        historyIndex: {
+        history: { ledger: [], historyIndex: {
           rikishi: {
             r1: [{ wins: 5 }, { wins: 5 }],
             r2: [{ wins: 5 }, { wins: 5 }],
           },
-        },
+        } },
         rikishi: new Map([
           ["r1", npcR],
           ["r2", playerR],
@@ -160,12 +161,12 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
         economy: {},
         runtime: {},
         playerHeyaId: "player_heya",
-        historyIndex: {
+        history: { ledger: [], historyIndex: {
           rikishi: {
             r1: [{ wins: 11 }, { wins: 11 }, { wins: 11 }],
             r2: [{ wins: 12 }, { wins: 12 }, { wins: 10 }],
           },
-        },
+        } },
         rikishi: new Map([
           ["r1", r1],
           ["r2", r2],
