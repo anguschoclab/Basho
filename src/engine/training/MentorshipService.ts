@@ -20,6 +20,7 @@ import type { WorldState } from "@/engine/types/world";
 import { clamp, finiteOr } from "@/engine/utils/math";
 import { EntityCollection } from "@/engine/core/EntityCollection";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
+import { queueInteractionResponse } from "@/engine/uranai/interactionResponses";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import {
   MENTORSHIP_MAX_BLEED,
@@ -238,6 +239,9 @@ export function applyMentorshipBonuses(world: WorldState): StateImpact {
 
     // Validate mentorship is still valid
     if (!MentorshipService.canMentor(mentor, apprentice)) continue;
+
+    // U20: folklore compatibility consumed once per completed mentorship week.
+    queueInteractionResponse(builder, world, apprentice.heyaId, apprentice, mentor, "mentor");
 
     // Calculate bonuses
     const techniqueBleed = MentorshipService.calculateTechniqueBleed(mentor, apprentice);

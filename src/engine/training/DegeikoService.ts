@@ -20,6 +20,7 @@ import {
   DEGEIKO_TECHNIQUE_GAIN,
 } from "@/constants/engine/degeiko";
 import { createImpactBuilder, type ImpactBuilder } from "@/engine/core/ImpactBuilder";
+import { queueInteractionResponse } from "@/engine/uranai/interactionResponses";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import { rngForWorld } from "@/engine/core/rng";
 import { getHeya, getRikishi } from "@/engine/core/queries";
@@ -182,6 +183,16 @@ function applySession(
   const partners = [...hosts]
     .sort((a, b) => a.id.localeCompare(b.id))
     .slice(0, DEGEIKO_MAX_PARTNERS);
+  // U20: folklore compatibility consumed once per completed degeiko week for
+  // each visitor against the bounded partner set — never an all-pairs matrix.
+  for (const visitorId of rikishiIds) {
+    const visitor = world.rikishi.get(visitorId) ?? [...world.rikishi.values()].find((r) => r.id === visitorId);
+    if (!visitor) continue;
+    for (const partner of partners) {
+      if (partner.id === visitor.id) continue;
+      queueInteractionResponse(builder, world, heyaId, visitor, partner, "degeiko");
+    }
+  }
   const heya = getHeya(world, heyaId);
   const target = getHeya(world, targetHeyaId);
   // Accumulate host-side links per host id — sequential updateRikishi

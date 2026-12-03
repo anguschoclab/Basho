@@ -131,6 +131,8 @@ export interface HeyaCultureState {
   readings?: Record<string, CulturalReading>;
   /** Semantic cooldown key → first date the action family is available again. */
   cooldowns?: Record<string, CivilDate>;
+  /** Sorted person-pair key → completed weekly interaction count (U20 familiarity; increments once per weekly completion, never on assignment). */
+  interactionFamiliarity?: Record<string, number>;
 }
 
 export interface CulturalWorldState {

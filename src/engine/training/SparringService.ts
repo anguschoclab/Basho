@@ -21,6 +21,7 @@ import type { CombatArchetype } from "@/engine/types/combat";
 import { clamp, finiteOr } from "@/engine/utils/math";
 import { getEffectiveCeiling } from "@/engine/training/TrainingMath";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
+import { queueInteractionResponse } from "@/engine/uranai/interactionResponses";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import { RivalryService } from "@/engine/narrative/RivalryService";
 import {
@@ -438,6 +439,9 @@ export function applyWeeklySparring(world: WorldState): StateImpact {
         ...pair,
         weeksActive: newWeeksActive,
       };
+
+      // U20: folklore compatibility consumed once per completed shared week.
+      queueInteractionResponse(builder, world, heyaId, a, b, "sparring");
 
       // Calculate growth delta
       const growthDelta = SparringService.calculateGrowthDelta(a, b, pair.chemistry);

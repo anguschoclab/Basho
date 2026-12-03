@@ -621,7 +621,7 @@ export function mergeHeyaCulturePatch(
 ): Partial<HeyaCultureState> {
   if (!existing) return patch;
   const merged: Partial<HeyaCultureState> = { ...existing, ...patch };
-  for (const key of ["payments", "knowledge", "scheduledActions", "activeEffects", "receipts", "readings", "cooldowns"] as const) {
+  for (const key of ["payments", "knowledge", "scheduledActions", "activeEffects", "receipts", "readings", "cooldowns", "interactionFamiliarity"] as const) {
     if (existing[key] || patch[key]) merged[key] = { ...(existing[key] ?? {}), ...(patch[key] ?? {}) } as never;
   }
   return merged;
