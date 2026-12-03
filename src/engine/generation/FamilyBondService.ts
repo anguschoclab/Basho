@@ -22,7 +22,7 @@ import {
 import { NEW_APPRENTICE_MAX_AGE } from "@/constants/engine/recruitment";
 import { generateAvatarIdentity } from "@/engine/generation/avatarGenerator";
 import type { ImpactBuilder } from "@/engine/core/ImpactBuilder";
-import type { SeededRNG } from "@/engine/core/rng";
+import { SeededRNG } from "@/engine/core/rng";
 import { convertCandidateToRikishi } from "@/engine/generation/CandidateBuilder";
 import { queueRikishiIdentityAndFamilyNetwork } from "@/engine/generation/FamilyNetworkService";
 import { candidateConsumesForeignSlot } from "@/engine/generation/talentPoolReads";
@@ -34,6 +34,7 @@ import type { TalentCandidate } from "@/engine/types/talent";
 import type { WorldState } from "@/engine/types/world";
 import type { PersonIdentity } from "@/engine/types/person";
 import { birthplaceForOrigin } from "@/engine/generation/birthplaceDistribution";
+import { inheritFromGenotypes, parentalAllelesForUnit } from "@/engine/generation/familyGenetics";
 import { seededPick } from "@/engine/utils/random";
 
 /**
@@ -157,10 +158,33 @@ function mintSibling(
   // brothers' network builds must produce the byte-identical parent entity no
   // matter which one the builder queue writes last.
   const familyAnchorBirthYear = Math.min(candidate.birthYear, siblingBirthYear);
+  // Blood type is familial: both brothers inherit through Mendelian
+  // segregation from the pair-unit's latent parental alleles. The brother's
+  // identity was minted before the sibling existed (solo-unit inheritance),
+  // so it is corrected in place — the batch is pre-resolution, nothing has
+  // consumed the solo draw, and the network build copies the corrected
+  // subject because the override lands before it runs.
+  const pairUnitKey = [brotherPersonId, siblingPersonId].sort().join("+");
+  const pairAlleles = parentalAllelesForUnit(world.seed, pairUnitKey);
+  const siblingBloodType = inheritFromGenotypes(
+    new SeededRNG(`${world.seed}:family-genetics:segregation:${siblingPersonId}`),
+    pairAlleles.mother,
+    pairAlleles.father
+  );
+  if (anchorIdentity) {
+    anchorIdentity.bloodType = inheritFromGenotypes(
+      new SeededRNG(`${world.seed}:family-genetics:segregation:${brotherPersonId}`),
+      pairAlleles.mother,
+      pairAlleles.father
+    );
+    builder.upsertPersonIdentity(anchorIdentity);
+  }
   queueRikishiIdentityAndFamilyNetwork(world, builder, sibling, {
     ...(sharedBirthPlace ? { birthPlace: sharedBirthPlace } : {}),
     familyAnchorBirthYear,
     ...(sharedBirthPlace ? { familyBirthPlace: sharedBirthPlace } : {}),
+    bloodType: siblingBloodType,
+    familyUnitKey: pairUnitKey,
   });
   builder.addRikishi(sibling);
   const sibHeya = world.heyas.get(siblingHeyaId);

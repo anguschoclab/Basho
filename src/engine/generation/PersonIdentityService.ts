@@ -4,6 +4,7 @@ import { civilDaysInMonth, isValidCivilDate } from "@/engine/calendar/civilDate"
 import type { PersonCulturalProfile, PersonIdentity, PersonRoleReference, PersonSex, UranaiTradition } from "@/engine/types/person";
 import type { WorldState } from "@/engine/types/world";
 import { birthplaceForOrigin, publicOriginForBirthplace, rollBirthplace, type BirthplaceGenerationContext } from "@/engine/generation/birthplaceDistribution";
+import { inheritFromGenotypes, parentalAllelesForUnit } from "@/engine/generation/familyGenetics";
 
 
 const TRADITIONS: UranaiTradition[] = [
@@ -55,16 +56,27 @@ export function createPersonIdentity(args: {
   /** Canonical shared birthplace — blood kin inherit the family unit's place
    * rather than rolling independently from the national distribution. */
   birthPlace?: PersonIdentity["birthPlace"];
+  /** Explicit inherited blood type — family-context callers compute Mendelian
+   * inheritance and pass the result; the default derives from the person's
+   * own solo-unit latent parental alleles. */
+  bloodType?: PersonIdentity["bloodType"];
+  /** Family-unit key for the default inheritance path. Defaults to the
+   * person's own id (solo unit); sibling units pass the shared unit key. */
+  familyUnitKey?: string;
 }): PersonIdentity {
   const rng = new SeededRNG(`person:${args.seed}:${args.id}`);
   const birthDate = args.birthDate ?? rollCivilBirthDate(rng, args.birthYear);
   if (!isValidCivilDate(birthDate)) throw new Error(`Invalid birth date for person ${args.id}`);
   const context = args.birthplaceContext ?? "active_rikishi";
   const birthPlace = args.birthPlace ?? birthplaceForOrigin(args.originHint) ?? rollBirthplace(rng, context);
-  const bloodTypes = ["A", "B", "O", "AB"] as const;
-  // Japan's approximate population distribution: A 40%, O 30%, B 20%, AB 10%.
-  const bloodRoll = rng.int(1, 10);
-  const bloodType = bloodTypes[bloodRoll <= 4 ? 0 : bloodRoll <= 7 ? 2 : bloodRoll <= 9 ? 1 : 3];
+  // Blood type is familial: inherited through Mendelian segregation from the
+  // family unit's latent parental alleles rather than rolled independently.
+  // The alleles key off the family unit — a solo person's unit is their own
+  // id, so the default path stays consistent with the parents the network
+  // build later mints. Allele frequencies reproduce Japan's phenotype
+  // distribution (A 40% / O 30% / B 20% / AB 10%) at equilibrium.
+  const unitAlleles = parentalAllelesForUnit(args.seed, args.familyUnitKey ?? args.id);
+  const bloodType = args.bloodType ?? inheritFromGenotypes(rng, unitAlleles.mother, unitAlleles.father);
   return {
     id: args.id,
     birthDate,

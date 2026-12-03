@@ -4,6 +4,7 @@ import type { Rikishi } from "@/engine/types/rikishi";
 import type { FamilyRelation, FamilyRelationKind, PersonIdentity } from "@/engine/types/person";
 import type { WorldState } from "@/engine/types/world";
 import { createPersonIdentity, personIdForRole } from "@/engine/generation/PersonIdentityService";
+import { inheritFromPhenotypes, parentalAllelesForUnit, phenotypeOf } from "@/engine/generation/familyGenetics";
 import { isValidCivilDate } from "@/engine/calendar/civilDate";
 import { JAPANESE_FAMILY_NAMES, JAPANESE_GIVEN_NAMES } from "@/constants/engine/generation";
 import { RANK_HIERARCHY } from "@/engine/types/banzuke";
@@ -66,6 +67,8 @@ function createFamilyMember(args: {
   sex: "male" | "female";
   id: string;
   familyBirthPlace?: PersonIdentity["birthPlace"];
+  familyUnitKey?: string;
+  spouseBloodType?: PersonIdentity["bloodType"];
 }): PersonIdentity {
   const { world, rikishi, subject, relation, birthYear, sex, id } = args;
   const nameRng = new SeededRNG(`${world.seed}:family-name:${id}`);
@@ -77,6 +80,21 @@ function createFamilyMember(args: {
   // Married-in spouses keep the origin-hint path — they may come from elsewhere.
   const bloodKin = relation === "father" || relation === "mother" || relation === "child" || relation === "sibling";
   const inheritedBirthPlace = args.familyBirthPlace ?? subject.birthPlace;
+  // Blood type is genetic, so it follows the family unit:
+  // — the shared parents ARE the unit's latent allele pair: their phenotypes
+  //   are exactly the alleles the subject generation inherited from;
+  // — the subject's children inherit Mendelian-style from the subject's own
+  //   phenotype (plus the spouse's when she is part of this build);
+  // — married-in spouses keep their own solo-unit draw: they are blood
+  //   outsiders to the family unit.
+  let inheritedBloodType: PersonIdentity["bloodType"] | undefined;
+  if ((relation === "mother" || relation === "father") && args.familyUnitKey) {
+    const unitAlleles = parentalAllelesForUnit(world.seed, args.familyUnitKey);
+    inheritedBloodType = phenotypeOf(relation === "mother" ? unitAlleles.mother : unitAlleles.father);
+  } else if (relation === "child") {
+    const childRng = new SeededRNG(`${world.seed}:family-genetics:child:${id}`);
+    inheritedBloodType = inheritFromPhenotypes(childRng, subject.bloodType, args.spouseBloodType);
+  }
   const person = createPersonIdentity({
     id,
     seed: `${world.seed}:family`,
@@ -86,6 +104,7 @@ function createFamilyMember(args: {
     originHint: rikishi.origin,
     sex,
     ...(bloodKin && inheritedBirthPlace ? { birthPlace: { ...inheritedBirthPlace } } : {}),
+    ...(inheritedBloodType ? { bloodType: inheritedBloodType } : {}),
   });
   person.displayName = `${given} ${surname}`;
   return person;
@@ -170,9 +189,19 @@ export function buildRikishiFamilyNetworkUpserts(
     const sharedParent = spec.relation === "mother" || spec.relation === "father";
     const id = sharedParent ? parentMemberId(unitKey, spec.relation) : familyMemberId(subject, spec.relation, spec.birthYear);
     const existingMember = world.personIdentities?.get(id);
+    // The spouse spec precedes child specs in generation order, so when a
+    // wife is part of this family her edge is already on the subject — her
+    // phenotype joins the child's Mendelian inheritance. Otherwise the
+    // unobserved partner marginalizes to population allele frequencies.
+    const spouseRel = spec.relation === "child"
+      ? subject.familyRelations?.find((rel) => rel.relation === "spouse")
+      : undefined;
+    const spouseBloodType = spouseRel
+      ? upserts.get(spouseRel.personId)?.bloodType ?? world.personIdentities?.get(spouseRel.personId)?.bloodType
+      : undefined;
     const member = existingMember
       ? copyPerson(existingMember)
-      : createFamilyMember({ world, rikishi, subject, ...spec, id, familyBirthPlace });
+      : createFamilyMember({ world, rikishi, subject, ...spec, id, familyBirthPlace, familyUnitKey: unitKey, spouseBloodType });
     addRelation(subject, { personId: member.id, relation: spec.relation });
     // A shared parent belongs to the whole sibling unit: every kyodai brother
     // is the same child of the same mother/father. Child edges are written in
@@ -243,6 +272,8 @@ export function queueRikishiIdentityAndFamilyNetwork(
     birthPlace?: PersonIdentity["birthPlace"];
     familyAnchorBirthYear?: number;
     familyBirthPlace?: PersonIdentity["birthPlace"];
+    bloodType?: PersonIdentity["bloodType"];
+    familyUnitKey?: string;
   }
 ): void {
   if (!rikishi.personId) rikishi.personId = personIdForRole("rikishi", rikishi.id);
@@ -261,6 +292,8 @@ export function queueRikishiIdentityAndFamilyNetwork(
       originHint: rikishi.origin,
       sex: "male",
       ...(identityOverrides?.birthPlace ? { birthPlace: { ...identityOverrides.birthPlace } } : {}),
+      ...(identityOverrides?.bloodType ? { bloodType: identityOverrides.bloodType } : {}),
+      ...(identityOverrides?.familyUnitKey ? { familyUnitKey: identityOverrides.familyUnitKey } : {}),
     });
     builder.upsertPersonIdentity(subject);
   }

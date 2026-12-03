@@ -238,3 +238,107 @@ describe("sibling edge resolution in the network builder", () => {
     expect(elderVersion!.birthDate.year).toBeGreaterThan(2000 - 60);
   });
 });
+
+describe("blood type inheritance", () => {
+  /** Mendelian consistency: a child phenotype must be producible from the
+   * two parental phenotypes under ABO genetics. */
+  function mendelianPossible(mother: string, father: string, child: string): boolean {
+    const allelesOf = (type: string): string[][] => {
+      switch (type) {
+        case "A": return [["A", "A"], ["A", "O"]];
+        case "B": return [["B", "B"], ["B", "O"]];
+        case "O": return [["O", "O"]];
+        default: return [["A", "B"]];
+      }
+    };
+    const phenotypeOfChild = (a1: string, a2: string): string => {
+      if ((a1 === "A" || a2 === "A") && (a1 === "B" || a2 === "B")) return "AB";
+      if (a1 === "A" || a2 === "A") return "A";
+      if (a1 === "B" || a2 === "B") return "B";
+      return "O";
+    };
+    for (const mg of allelesOf(mother)) {
+      for (const fg of allelesOf(father)) {
+        for (const ma of mg) {
+          for (const fa of fg) {
+            if (phenotypeOfChild(ma, fa) === child) return true;
+          }
+        }
+      }
+    }
+    return false;
+  }
+
+  it("kyodai brothers and their shared parents never violate Mendelian genetics", async () => {
+    const { materializeCandidateToRikishiInternal } = await import("@/engine/generation/TalentPoolMaterialization");
+    let pairsChecked = 0;
+    for (let i = 0; i < 250 && pairsChecked < 4; i += 1) {
+      const candidate = MockFactory.createCandidate(`cand-blood-${i}`, {
+        availabilityState: "signed",
+        competingSuitors: [{ heyaId: "heya-1", score: 1 } as never],
+        originRegion: "Aomori",
+      });
+      const world = MockFactory.createWorld({
+        seed: `blood-${i}`,
+        heyas: new Map([
+          ["heya-1", MockFactory.createHeya("heya-1", { rikishiIds: [] })],
+          ["heya-2", MockFactory.createHeya("heya-2", { rikishiIds: [] })],
+        ]),
+        rikishi: new Map(),
+        year: 2026,
+      });
+      const result = materializeCandidateToRikishiInternal(world, candidate.candidateId, "heya-1", { [candidate.candidateId]: candidate }, {} as never);
+      const upserts = Array.from(result.impact.personIdentityUpserts?.values() ?? []);
+      const mother = upserts.find((p) => p.id.endsWith(":mother"));
+      const father = upserts.find((p) => p.id.endsWith(":father"));
+      const brother = upserts.find((p) => p.id === candidate.personId);
+      const sibling = upserts.find((p) => p.id !== candidate.personId && !p.id.startsWith("person:family:") && p.sex === "male");
+      if (!mother || !father || !brother || !sibling) continue;
+      pairsChecked += 1;
+      expect(
+        mendelianPossible(mother.bloodType, father.bloodType, brother.bloodType),
+        `brother ${brother.bloodType} impossible from ${mother.bloodType}x${father.bloodType}`
+      ).toBe(true);
+      expect(
+        mendelianPossible(mother.bloodType, father.bloodType, sibling.bloodType),
+        `sibling ${sibling.bloodType} impossible from ${mother.bloodType}x${father.bloodType}`
+      ).toBe(true);
+    }
+    expect(pairsChecked, "must exercise kyodai pairs with both parents").toBeGreaterThan(0);
+  });
+
+  it("two O parents can only have O children — exhaustive unit sweep", async () => {
+    const { parentalAllelesForUnit, phenotypeOf, inheritFromGenotypes } = await import("@/engine/generation/familyGenetics");
+    const { SeededRNG } = await import("@/engine/core/rng");
+    let ooPairs = 0;
+    for (let i = 0; i < 300; i += 1) {
+      const alleles = parentalAllelesForUnit("sweep", `unit-${i}`);
+      const motherType = phenotypeOf(alleles.mother);
+      const fatherType = phenotypeOf(alleles.father);
+      if (motherType !== "O" || fatherType !== "O") continue;
+      ooPairs += 1;
+      for (let c = 0; c < 8; c += 1) {
+        const childType = inheritFromGenotypes(new SeededRNG(`sweep:child-${i}-${c}`), alleles.mother, alleles.father);
+        expect(childType).toBe("O");
+      }
+    }
+    expect(ooPairs, "sweep must hit O x O pairs").toBeGreaterThan(0);
+  });
+
+  it("sibling blood types correlate beyond independence — same-type rate elevated", async () => {
+    const { parentalAllelesForUnit, inheritFromGenotypes } = await import("@/engine/generation/familyGenetics");
+    const { SeededRNG } = await import("@/engine/core/rng");
+    let same = 0;
+    const units = 200;
+    for (let i = 0; i < units; i += 1) {
+      const alleles = parentalAllelesForUnit("corr", `unit-${i}`);
+      const first = inheritFromGenotypes(new SeededRNG(`corr:a:${i}`), alleles.mother, alleles.father);
+      const second = inheritFromGenotypes(new SeededRNG(`corr:b:${i}`), alleles.mother, alleles.father);
+      if (first === second) same += 1;
+    }
+    // Independent Japan-distribution draws agree ~30% of the time
+    // (0.4²+0.3²+0.2²+0.1²); Mendelian siblings share parental alleles and
+    // must correlate clearly above that floor.
+    expect(same / units).toBeGreaterThan(0.38);
+  });
+});
