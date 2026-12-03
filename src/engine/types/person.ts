@@ -46,8 +46,20 @@ export interface PersonBirthTime {
   precision: "exact" | "approximate";
 }
 
+export type FamilyRelationKind = "father" | "mother" | "spouse" | "child" | "sibling";
+
+export interface FamilyRelation {
+  personId: PersonId;
+  relation: FamilyRelationKind;
+}
+
 export interface PersonIdentity {
   id: PersonId;
+  /** Public display name for people who do not have a separate role entity. */
+  displayName?: string;
+  /** Canonical persistent family graph edges. Stored on both endpoints so
+   * retirement or role transitions cannot orphan the relationship. */
+  familyRelations?: FamilyRelation[];
   birthDate: CivilDate;
   /** Unknown by default; when absent, Four Pillars readings are partial. */
   birthTime?: PersonBirthTime;

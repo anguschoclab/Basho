@@ -4,6 +4,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { CulturalReading, RitualPolicy } from "@/engine/types/uranai";
 import { calculateRokuyo, calculateYakudoshi, findNextRokuyoDate, horoscopeRankingForDate } from "@/engine/uranai/calculations";
 import { upcomingSeasonalObservances, type SeasonalObservance } from "@/engine/uranai/seasonalObservances";
+import { assessStableAishoClimate, type StableAishoClimate } from "@/engine/uranai/socialTexture";
 
 export interface StableCultureDTO {
   heyaId: string;
@@ -16,6 +17,7 @@ export interface StableCultureDTO {
   activeEffectCount: number;
   yakudoshiWatch: Array<{ personId: string; targetName: string; phase: "main" | "adjacent"; countedAge: number }>;
   upcomingObservances: SeasonalObservance[];
+  aishoClimate: StableAishoClimate;
   scheduled: Array<{
     id: string;
     targetPersonId?: string;
@@ -68,6 +70,7 @@ export function projectStableCulture(world: WorldState, heyaId: string): StableC
       })
       .sort((a, b) => (a.phase === b.phase ? a.targetName.localeCompare(b.targetName) : a.phase === "main" ? -1 : 1)),
     upcomingObservances: upcomingSeasonalObservances(world, heyaId, today, 60).slice(0, 10),
+    aishoClimate: assessStableAishoClimate(world, heyaId),
     scheduled: Object.values(culture?.scheduledActions ?? {})
       .sort((a, b) => compareCivilDates(a.date, b.date) || a.id.localeCompare(b.id))
       .slice(0, 8)

@@ -51,6 +51,8 @@ describe("projectStableCulture", () => {
     expect(dto.upcomingObservances.some((row) => row.kind === "setsubun")).toBe(true);
     expect(dto.upcomingObservances.some((row) => row.kind === "yakudoshi_preparation" && row.targetName === "Yakuman")).toBe(true);
     expect(dto.upcomingObservances.every((row) => row.recommendedRitual.length > 0)).toBe(true);
+    expect(dto.aishoClimate.objectiveAbilityEffect).toBe(false);
+    expect(dto.aishoClimate.summary).toContain("never changes talent");
     expect(JSON.stringify(dto)).not.toContain("omenSensitivity");
     expect(JSON.stringify(dto)).not.toContain("birthTime");
   });

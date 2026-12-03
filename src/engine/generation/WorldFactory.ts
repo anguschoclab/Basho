@@ -49,6 +49,7 @@ import { createRosters } from "@/engine/generation/RosterFactory";
 import { ensureCandidatePoolState } from "@/engine/generation/CandidatePoolService";
 import { generateGyoji, generateShimpan } from "@/engine/officials/GyojiService";
 import { ensureWorldPersonCoverage } from "@/engine/generation/PersonIdentityService";
+import { ensureWorldFamilyNetworks } from "@/engine/generation/FamilyNetworkService";
 import { ensureAvatarIdentities } from "@/engine/generation/avatarGenerator";
 import { generateMyosekiMarket } from "@/engine/governance/myosekiMarket";
 import { reportWorldIdIntegrity } from "@/engine/core/idIntegrity";
@@ -196,6 +197,7 @@ export function generateInitialWorld(seed: string): WorldState {
 
   // Canonical persistent birthdays/belief profiles for every generated human.
   ensureWorldPersonCoverage(world);
+  ensureWorldFamilyNetworks(world);
 
   // Guarantee every person entity carries a v2 avatar identity — the census
   // also catches anything generation sites missed.

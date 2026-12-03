@@ -131,6 +131,23 @@ export function StableCulturePanel({
           </div>
         )}
 
+        {projection.aishoClimate.pairCount > 0 && (
+          <div className="rounded border border-border/50 p-3 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Stable aishō climate</div>
+              <Badge variant="outline" className="text-[10px] uppercase tracking-widest">{projection.aishoClimate.climate}</Badge>
+            </div>
+            <p className="text-xs text-muted-foreground">{projection.aishoClimate.summary}</p>
+            <div className="flex flex-wrap gap-1.5">
+              {projection.aishoClimate.notablePairs.map((pair) => (
+                <Badge key={`${pair.personAId}:${pair.personBId}`} variant="outline" className="text-[10px] font-bold" title={pair.note}>
+                  {pair.targetAName} × {pair.targetBName}: {pair.band}
+                </Badge>
+              ))}
+            </div>
+          </div>
+        )}
+
         {(projection.scheduled.length > 0 || projection.recentReadings.length > 0) && (
           <div className="grid gap-3 md:grid-cols-2">
             {projection.scheduled.length > 0 && (
