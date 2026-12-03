@@ -123,7 +123,7 @@ console.log();
 
 // Test RecruitmentAgent
 console.log("--- RecruitmentAgent ---");
-const talentPool = world.talentPool?.candidates;
+const talentPool = world.recruitment.talentPool?.candidates;
 const candidateId = talentPool ? Object.keys(talentPool)[0] : "mock-candidate-001";
 const recruitmentCtx = {
   oyakata,

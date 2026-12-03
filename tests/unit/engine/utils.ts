@@ -173,6 +173,8 @@ export function makeMockWorld(overrides: Partial<WorldState> = {}): WorldState {
     id: "world-test",
     seed,
     cyclePhase: "interim",
+    runtime: {},
+    recruitment: {},
     records: {
       allTime: { careerWins: [], makuuchiWins: [], yusho: [], consecutiveYusho: [], kinboshi: [] },
       active: { careerWins: [], makuuchiWins: [], yusho: [], consecutiveYusho: [], kinboshi: [] },

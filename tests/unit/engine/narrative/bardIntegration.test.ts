@@ -22,7 +22,8 @@ describe("Bard Engine Integration", () => {
       heyas: new Map([["heya-1", { id: "heya-1", name: "Test Heya", reputation: 50 }]]),
       rikishi: new Map(),
       activeRikishiIds: new Set(),
-      talentPool: {
+      recruitment: {
+        talentPool: {
         candidates: {
           c1: {
             candidateId: "c1",
@@ -39,6 +40,7 @@ describe("Bard Engine Integration", () => {
           university: { candidatesVisible: [], candidatesHidden: [] },
           foreign: { candidatesVisible: [], candidatesHidden: [] },
         },
+      },
       },
     } as any;
 

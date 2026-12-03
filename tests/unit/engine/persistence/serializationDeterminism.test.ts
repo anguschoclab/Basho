@@ -133,9 +133,11 @@ describe("scenario round-trips — critical resume state", () => {
       activeChains: {
         "chain-1": { chainId: "chain-1", stage: 2, startedDay: 5 } as never,
       },
-      activeScoutMissions: [
+      recruitment: {
+          activeScoutMissions: [
         { id: "sm-1", heyaId: "heya-1", region: "hokkaido", weeksRemaining: 3 } as never,
       ],
+      },
     });
     const { original, resaved } = roundTripBytes(world);
     expect(resaved).toBe(original);

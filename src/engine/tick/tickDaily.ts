@@ -110,8 +110,8 @@ export function advanceOneDay(world: WorldState, opts?: AdvanceOptions): WorldSt
   if (world.gameOver) return world;
 
   // P3.2: Apply autonomous flag if specified
-  if (opts?.autonomous && !world._autonomousSim) {
-    world = { ...world, _autonomousSim: true };
+  if (opts?.autonomous && !world.runtime.autonomousSim) {
+    world = { ...world, runtime: { ...world.runtime, autonomousSim: true } };
   }
 
   // V7-B14: Tournament end is a hard lifecycle boundary — basho termination
@@ -120,7 +120,7 @@ export function advanceOneDay(world: WorldState, opts?: AdvanceOptions): WorldSt
   // (This runs before preflight, unlike the pending-decision halt below,
   // because no promotion step is needed and the day must not be consumed.)
   if (
-    !world._autonomousSim &&
+    !world.runtime.autonomousSim &&
     world.cyclePhase === "active_basho" &&
     (world.currentBasho?.day ?? 0) > BASHO_FINAL_DAY
   ) {
@@ -129,8 +129,8 @@ export function advanceOneDay(world: WorldState, opts?: AdvanceOptions): WorldSt
 
   // Transient suppression flag — lives only for this tick's pipeline and is
   // stripped from every returned world below.
-  if (opts?.suppressPhaseTransition && !world._suppressPhaseTransition) {
-    world = { ...world, _suppressPhaseTransition: true };
+  if (opts?.suppressPhaseTransition && !world.runtime.suppressPhaseTransition) {
+    world = { ...world, runtime: { ...world.runtime, suppressPhaseTransition: true } };
   }
 
   // 1. Run Preflight to advance calendar and determine boundaries
@@ -143,7 +143,7 @@ export function advanceOneDay(world: WorldState, opts?: AdvanceOptions): WorldSt
   // The calendar day was still consumed by preflight, so advance the weekly
   // counter too — otherwise a run of halted days starves the weekly tick
   // forever while days elapse.
-  if (!nextWorld._autonomousSim && shouldBlockTick(nextWorld)) {
+  if (!nextWorld.runtime.autonomousSim && shouldBlockTick(nextWorld)) {
     return haltBlockedTick(nextWorld);
   }
 
@@ -152,7 +152,7 @@ export function advanceOneDay(world: WorldState, opts?: AdvanceOptions): WorldSt
     yearBoundary: false,
   };
 
-  const daysSinceTick = (nextWorld._daysSinceLastWeeklyTick ?? 0) + 1;
+  const daysSinceTick = (nextWorld.runtime.daysSinceLastWeeklyTick ?? 0) + 1;
   const isWeeklyTick = daysSinceTick >= WEEKLY_TICK_THRESHOLD;
 
   // 2. Determine which phases to run
@@ -221,7 +221,7 @@ export function advanceOneDay(world: WorldState, opts?: AdvanceOptions): WorldSt
   // 5. Update Weekly Tick Counter purely
   nextWorld = {
     ...nextWorld,
-    _daysSinceLastWeeklyTick: isWeeklyTick ? 0 : daysSinceTick,
+    runtime: { ...nextWorld.runtime, daysSinceLastWeeklyTick: isWeeklyTick ? 0 : daysSinceTick },
   };
 
   // 6. Finalize report in transient context (skip for fast advance)
@@ -236,7 +236,7 @@ export function advanceOneDay(world: WorldState, opts?: AdvanceOptions): WorldSt
   }
 
   return opts?.suppressPhaseTransition
-    ? { ...nextWorld, _suppressPhaseTransition: undefined }
+    ? { ...nextWorld, runtime: { ...nextWorld.runtime, suppressPhaseTransition: undefined } }
     : nextWorld;
 }
 
@@ -259,7 +259,7 @@ export function advanceOneDay(world: WorldState, opts?: AdvanceOptions): WorldSt
  * world.year frozen at 2026 through the new-year basho).
  */
 function haltBlockedTick(nextWorld: WorldState): WorldState {
-  const daysSinceTick = (nextWorld._daysSinceLastWeeklyTick ?? 0) + 1;
+  const daysSinceTick = (nextWorld.runtime.daysSinceLastWeeklyTick ?? 0) + 1;
   return {
     ...nextWorld,
     // A halted tick produced no daily report — drop the one carried in
@@ -268,8 +268,7 @@ function haltBlockedTick(nextWorld: WorldState): WorldState {
     transientContext: nextWorld.transientContext
       ? { ...nextWorld.transientContext, lastReport: undefined }
       : nextWorld.transientContext,
-    _daysSinceLastWeeklyTick: Math.min(daysSinceTick, WEEKLY_TICK_THRESHOLD),
-    _suppressPhaseTransition: undefined,
+    runtime: { ...nextWorld.runtime, suppressPhaseTransition: undefined, daysSinceLastWeeklyTick: Math.min(daysSinceTick, WEEKLY_TICK_THRESHOLD) },
   };
 }
 
@@ -339,7 +338,7 @@ function buildDailyReport(world: WorldState, isWeekly: boolean): DailyTickReport
  * ```
  */
 export function advanceDays(world: WorldState, days: number, opts?: AdvanceOptions): WorldState {
-  let currentWorld = opts?.autonomous ? { ...world, _autonomousSim: true } : world;
+  let currentWorld = opts?.autonomous ? { ...world, runtime: { ...world.runtime, autonomousSim: true } } : world;
   if (days > MAX_DAYS_ADVANCE) {
     warn(`Input ${days} exceeds MAX_DAYS_ADVANCE (${MAX_DAYS_ADVANCE}); capping.`, "advanceDays");
   }
@@ -367,7 +366,7 @@ export function advanceDaysFast(
   days: number,
   opts?: AdvanceOptions
 ): WorldState {
-  let currentWorld = opts?.autonomous ? { ...world, _autonomousSim: true } : world;
+  let currentWorld = opts?.autonomous ? { ...world, runtime: { ...world.runtime, autonomousSim: true } } : world;
   if (days > MAX_DAYS_ADVANCE) {
     warn(
       `Input ${days} exceeds MAX_DAYS_ADVANCE (${MAX_DAYS_ADVANCE}); capping.`,
@@ -383,7 +382,7 @@ export function advanceDaysFast(
     // B1.1: Compute how many days we can safely batch-advance without
     // hitting a weekly gate, month/year boundary, or phase transition.
     // On those days we must run the full advanceOneDay pipeline.
-    const daysToWeekly = WEEKLY_TICK_THRESHOLD - ((currentWorld._daysSinceLastWeeklyTick ?? 0) + 1);
+    const daysToWeekly = WEEKLY_TICK_THRESHOLD - ((currentWorld.runtime.daysSinceLastWeeklyTick ?? 0) + 1);
     const daysToMonthBoundary = daysUntilMonthBoundary(currentWorld);
     const daysToYearBoundary = daysUntilYearBoundary(currentWorld);
     const daysToPhaseTransition = daysUntilPhaseTransition(currentWorld);
@@ -431,7 +430,7 @@ export function advanceDaysFast(
     // pipeline, so never spin past senshuraku. Autonomous runs (headless
     // playthroughs, tuning sims) keep their existing semantics.
     if (
-      !currentWorld._autonomousSim &&
+      !currentWorld.runtime.autonomousSim &&
       currentWorld.cyclePhase === "active_basho" &&
       (currentWorld.currentBasho?.day ?? 0) > BASHO_FINAL_DAY
     )
@@ -451,18 +450,21 @@ export function advanceDaysFast(
 function batchAdvanceCalendar(world: WorldState, days: number): WorldState {
   if (days <= 0) return world;
   const dayIndexGlobal = (world.dayIndexGlobal ?? 0) + days;
-  const _interimDaysRemaining = world._interimDaysRemaining != null ? world._interimDaysRemaining - days : undefined;
-  const _postBashoDays = world._postBashoDays != null ? world._postBashoDays - days : undefined;
+  const _interimDaysRemaining = world.runtime.interimDaysRemaining != null ? world.runtime.interimDaysRemaining - days : undefined;
+  const _postBashoDays = world.runtime.postBashoDays != null ? world.runtime.postBashoDays - days : undefined;
   const civil = addDaysCivil(getWorldCivilDate(world), days);
   const currentWeek = world.calendar?.currentWeek ?? 1;
-  const daysSinceTick = (world._daysSinceLastWeeklyTick ?? 0) + days;
+  const daysSinceTick = (world.runtime.daysSinceLastWeeklyTick ?? 0) + days;
 
   return {
     ...world,
     dayIndexGlobal,
-    _interimDaysRemaining,
-    _postBashoDays,
-    _daysSinceLastWeeklyTick: daysSinceTick,
+    runtime: {
+      ...world.runtime,
+      interimDaysRemaining: _interimDaysRemaining,
+      postBashoDays: _postBashoDays,
+      daysSinceLastWeeklyTick: daysSinceTick,
+    },
     // Institutional world.year intentionally does not roll here; yearly phases own it.
     calendar: { ...world.calendar, year: civil.year, currentDay: civil.day, month: civil.month, currentWeek },
     week: currentWeek,
@@ -510,7 +512,7 @@ function daysUntilPhaseTransition(world: WorldState): number {
   //   post_basho     → interim        at _postBashoDays <= 0
   // The transition check reads the pre-decrement counter, so the boundary
   // tick is (counter - threshold + 1) days out.
-  const interim = world._interimDaysRemaining;
+  const interim = world.runtime.interimDaysRemaining;
   if (interim != null) {
     const threshold =
       world.cyclePhase === "interim"
@@ -529,7 +531,7 @@ function daysUntilPhaseTransition(world: WorldState): number {
     minDays = 1;
   }
 
-  const postBasho = world._postBashoDays;
+  const postBasho = world.runtime.postBashoDays;
   if (postBasho != null) {
     minDays = Math.min(minDays, Math.max(1, postBasho + 1));
   } else if (world.cyclePhase === "post_basho") {

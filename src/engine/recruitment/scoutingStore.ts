@@ -54,7 +54,7 @@ function refreshTruthSnapshot(entry: ScoutedRikishi, truth: Rikishi): ScoutedRik
  * materialize world.playerKnowledge as a side effect (WS4-04).
  */
 function readScoutingTable(world: WorldState): Record<string, ScoutedRikishi> | null {
-  return (world.playerKnowledge?.scouting as Record<string, ScoutedRikishi>) ?? null;
+  return (world.recruitment.playerKnowledge?.scouting as Record<string, ScoutedRikishi>) ?? null;
 }
 
 /**
@@ -174,11 +174,11 @@ export function setScoutingInvestment(
   // Read-only table access — the rebuilt entry lands via the worldFields
   // patch, never by poking world.playerKnowledge in place.
   const table = readScoutingTable(world) ?? {};
-  const currentKnowledge = world.playerKnowledge || {};
-  builder.updateWorldField("playerKnowledge", {
+  const currentKnowledge = world.recruitment.playerKnowledge || {};
+  builder.updateRecruitment({ playerKnowledge: {
     ...currentKnowledge,
     scouting: { ...table, [rikishiId]: rebuilt },
-  });
+  } });
   return builder.build();
 }
 
@@ -201,11 +201,11 @@ function applyWeeklyScoutingDecay(world: WorldState): StateImpact {
     updatedTable[id] = applyScoutingDecay(table[id], currentWeek);
   }
 
-  const currentKnowledge = world.playerKnowledge || {};
-  builder.updateWorldField("playerKnowledge", {
+  const currentKnowledge = world.recruitment.playerKnowledge || {};
+  builder.updateRecruitment({ playerKnowledge: {
     ...currentKnowledge,
     scouting: updatedTable,
-  });
+  } });
 
   return builder.build();
 }
@@ -272,11 +272,11 @@ export function onBoutResolvedScouting(
       [westId]: updatedWest,
     };
 
-    const currentKnowledge = world.playerKnowledge || {};
-    builder.updateWorldField("playerKnowledge", {
+    const currentKnowledge = world.recruitment.playerKnowledge || {};
+    builder.updateRecruitment({ playerKnowledge: {
       ...currentKnowledge,
       scouting: updatedTable,
-    });
+    } });
   }
 
   return builder.build();

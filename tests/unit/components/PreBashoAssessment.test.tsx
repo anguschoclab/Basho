@@ -32,12 +32,14 @@ describe("PreBashoAssessment", () => {
   it("renders withdrawal button when withdrawalsThisAssessment > 0", () => {
     mockState({
       cyclePhase: "pre_basho",
-      _preBashoAssessment: {
-        withdrawalsThisAssessment: 2,
-        overallHealthScore: 60,
-        rikishiAssessments: new Map(),
+      runtime: {
+        preBashoAssessment: {
+          withdrawalsThisAssessment: 2,
+          overallHealthScore: 60,
+          rikishiAssessments: new Map(),
+        },
+        interimDaysRemaining: 5,
       },
-      _interimDaysRemaining: 5,
       rikishi: new Map(),
     });
     renderWithProvider(<PreBashoAssessmentPanel />);
@@ -47,12 +49,14 @@ describe("PreBashoAssessment", () => {
   it("hides withdrawal button when withdrawalsThisAssessment === 0", () => {
     mockState({
       cyclePhase: "pre_basho",
-      _preBashoAssessment: {
-        withdrawalsThisAssessment: 0,
-        overallHealthScore: 90,
-        rikishiAssessments: new Map(),
+      runtime: {
+        preBashoAssessment: {
+          withdrawalsThisAssessment: 0,
+          overallHealthScore: 90,
+          rikishiAssessments: new Map(),
+        },
+        interimDaysRemaining: 5,
       },
-      _interimDaysRemaining: 5,
       rikishi: new Map(),
     });
     renderWithProvider(<PreBashoAssessmentPanel />);
@@ -62,7 +66,7 @@ describe("PreBashoAssessment", () => {
   it("returns null when no assessment exists", () => {
     mockState({
       cyclePhase: "pre_basho",
-      _preBashoAssessment: undefined,
+      runtime: { preBashoAssessment: undefined },
       rikishi: new Map(),
     });
     const { container } = renderWithProvider(<PreBashoAssessmentPanel />);
@@ -72,10 +76,12 @@ describe("PreBashoAssessment", () => {
   it("returns null when not in pre_basho phase", () => {
     mockState({
       cyclePhase: "active_basho",
-      _preBashoAssessment: {
-        withdrawalsThisAssessment: 1,
-        overallHealthScore: 50,
-        rikishiAssessments: new Map(),
+      runtime: {
+        preBashoAssessment: {
+          withdrawalsThisAssessment: 1,
+          overallHealthScore: 50,
+          rikishiAssessments: new Map(),
+        },
       },
       rikishi: new Map(),
     });
@@ -93,12 +99,14 @@ describe("PreBashoAssessment", () => {
     });
     mockState({
       cyclePhase: "pre_basho",
-      _preBashoAssessment: {
-        withdrawalsThisAssessment: 0,
-        overallHealthScore: 75,
-        rikishiAssessments: assessments,
+      runtime: {
+        preBashoAssessment: {
+          withdrawalsThisAssessment: 0,
+          overallHealthScore: 75,
+          rikishiAssessments: assessments,
+        },
+        interimDaysRemaining: 3,
       },
-      _interimDaysRemaining: 3,
       rikishi: new Map([["r1", { id: "r1", shikona: "TestRikishi" }]]),
     });
     renderWithProvider(<PreBashoAssessmentPanel />);
@@ -108,12 +116,14 @@ describe("PreBashoAssessment", () => {
   it("renders days remaining in header content", () => {
     mockState({
       cyclePhase: "pre_basho",
-      _preBashoAssessment: {
-        withdrawalsThisAssessment: 0,
-        overallHealthScore: 80,
-        rikishiAssessments: new Map(),
+      runtime: {
+        preBashoAssessment: {
+          withdrawalsThisAssessment: 0,
+          overallHealthScore: 80,
+          rikishiAssessments: new Map(),
+        },
+        interimDaysRemaining: 7,
       },
-      _interimDaysRemaining: 7,
       rikishi: new Map(),
     });
     renderWithProvider(<PreBashoAssessmentPanel />);

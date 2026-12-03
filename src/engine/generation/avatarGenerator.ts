@@ -388,8 +388,10 @@ export function ensureAvatarIdentities(world: {
   staff?: Map<string, Staff> | Record<string, Staff>;
   gyojiPool?: Gyoji[];
   shimpanPool?: Shimpan[];
-  talentPool?: { candidates?: Record<string, TalentCandidate> };
-  candidatePool?: { candidates?: Record<string, TalentCandidate> };
+  recruitment?: {
+    talentPool?: { candidates?: Record<string, TalentCandidate> };
+    candidatePool?: { candidates?: Record<string, TalentCandidate> };
+  };
   heyas?: Map<string, HeyaLike> | Record<string, HeyaLike>;
 }): void {
   const rikishiVals = valuesOf(world.rikishi);
@@ -456,7 +458,7 @@ export function ensureAvatarIdentities(world: {
     }
   }
 
-  for (const pool of [world.talentPool, world.candidatePool]) {
+  for (const pool of [world.recruitment?.talentPool, world.recruitment?.candidatePool]) {
     for (const c of Object.values(pool?.candidates ?? {})) {
       if (!isV2Identity(c.avatarConfig)) {
         c.avatarConfig = generateAvatarIdentity({

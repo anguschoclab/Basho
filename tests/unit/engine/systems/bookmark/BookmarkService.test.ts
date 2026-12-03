@@ -21,12 +21,14 @@ function makeWorld(): WorldState {
     meta: { tone: "classic", drift: {} },
     events: { log: [], counter: 0 },
     records: {} as WorldState["records"],
+    runtime: {},
+    recruitment: {},
     settings: { archiveMode: "standard" },
   } as unknown as WorldState;
 }
 
-function getBookmarksFromImpact(impact: { worldFields?: any }): any[] {
-  return impact.worldFields?.playerKnowledge?.bookmarks ?? [];
+function getBookmarksFromImpact(impact: { recruitmentUpdates?: any }): any[] {
+  return impact.recruitmentUpdates?.playerKnowledge?.bookmarks ?? [];
 }
 
 describe("BookmarkService determinism", () => {
@@ -45,8 +47,11 @@ describe("BookmarkService determinism", () => {
     const impact1 = addBookmark(world, "rikishi", "r1", "first note");
     const world2: WorldState = {
       ...world,
-      playerKnowledge: {
-        bookmarks: getBookmarksFromImpact(impact1) as never,
+      recruitment: {
+        ...world.recruitment,
+        playerKnowledge: {
+          bookmarks: getBookmarksFromImpact(impact1) as never,
+        },
       },
     };
     const impact2 = addBookmark(world2, "rikishi", "r1", "first note");
@@ -59,8 +64,11 @@ describe("BookmarkService determinism", () => {
     const impact1 = addBookmark(world, "rikishi", "r1", "note1");
     const world2: WorldState = {
       ...world,
-      playerKnowledge: {
-        bookmarks: getBookmarksFromImpact(impact1) as never,
+      recruitment: {
+        ...world.recruitment,
+        playerKnowledge: {
+          bookmarks: getBookmarksFromImpact(impact1) as never,
+        },
       },
     };
     const impact2 = addBookmark(world2, "rikishi", "r1", "note2");
@@ -75,11 +83,14 @@ describe("BookmarkService determinism", () => {
     const impact2 = addBookmark(world, "rikishi", "r2");
     const world2: WorldState = {
       ...world,
-      playerKnowledge: {
-        bookmarks: [
-          ...getBookmarksFromImpact(impact1),
-          ...getBookmarksFromImpact(impact2),
-        ] as never,
+      recruitment: {
+        ...world.recruitment,
+        playerKnowledge: {
+          bookmarks: [
+            ...getBookmarksFromImpact(impact1),
+            ...getBookmarksFromImpact(impact2),
+          ] as never,
+        },
       },
     };
     const impact3 = removeBookmark(world2, "rikishi", "r1");

@@ -360,6 +360,24 @@ function _applyImpact(result: WorldState, impact: StateImpact): WorldState {
     };
   }
 
+  // Apply runtime-control segment updates — granular shallow merge into
+  // world.runtime (never whole-object replacement; see StateImpact.runtimeUpdates).
+  if (impact.runtimeUpdates) {
+    result = {
+      ...result,
+      runtime: { ...result.runtime, ...impact.runtimeUpdates },
+    };
+  }
+
+  // Apply recruitment-segment updates — granular shallow merge into
+  // world.recruitment (never whole-object replacement; see StateImpact.recruitmentUpdates).
+  if (impact.recruitmentUpdates) {
+    result = {
+      ...result,
+      recruitment: { ...result.recruitment, ...impact.recruitmentUpdates },
+    };
+  }
+
   // Apply array appends
   result = applyArrayAppends(result, impact.arrayAppends);
 

@@ -56,8 +56,7 @@ function watchedCandidateWorld(week = 1): WorldState {
       [PLAYER, MockFactory.createHeya(PLAYER)],
       [NPC, MockFactory.createHeya(NPC, { reputation: 100 })],
     ]),
-    talentPool,
-    candidatePool: MockFactory.createTalentPool(),
+    recruitment: { talentPool, candidatePool: MockFactory.createTalentPool() },
   });
 }
 
@@ -67,23 +66,23 @@ describe("S7-4a — player poach suitor survives the weekly candidate-pool tick"
 
     // First weekly tick: NPC interest populates the watchlist.
     const w1 = resolveImpacts(world, [phase01_week_candidate_pool(world)]);
-    expect(w1.candidatePool?.candidates[CAND]?.competingSuitors.length).toBeGreaterThan(0);
+    expect(w1.recruitment.candidatePool?.candidates[CAND]?.competingSuitors.length).toBeGreaterThan(0);
 
     // Player poaches: registers an "all_in" suitor with a week+4 deadline.
     const poach = poachCandidate(w1, CAND, PLAYER);
     expect(poach.ok).toBe(true);
     const w2 = resolveImpacts(w1, [poach.impact!]);
     expect(
-      w2.candidatePool?.candidates[CAND]?.competingSuitors.some((s) => s.heyaId === PLAYER)
+      w2.recruitment.candidatePool?.candidates[CAND]?.competingSuitors.some((s) => s.heyaId === PLAYER)
     ).toBe(true);
-    expect(w2.candidatePool?.candidates[CAND]?.availabilityState).toBe("in_talks");
+    expect(w2.recruitment.candidatePool?.candidates[CAND]?.availabilityState).toBe("in_talks");
 
     // Second weekly tick — the player's offer is still inside its 4-week window.
     const w3 = resolveImpacts(w2, [phase01_week_candidate_pool(w2)]);
 
     // PIN (currently RED): the player suitor must still be on the candidate.
     // simulateNPCInterest rebuilds candidates from the talent pool and wipes it.
-    const candidate = w3.candidatePool?.candidates[CAND];
+    const candidate = w3.recruitment.candidatePool?.candidates[CAND];
     expect(candidate?.availabilityState).toBe("in_talks");
     expect(candidate?.competingSuitors.some((s) => s.heyaId === PLAYER)).toBe(true);
   });
@@ -98,7 +97,7 @@ describe("S7-4a — player poach suitor survives the weekly candidate-pool tick"
 
     // Per-suitor deadlines (S7-35): only when EVERY suitor's deadline has
     // passed does the negotiation resolve — expire all of them.
-    const cand2 = w2.candidatePool!.candidates[CAND]!;
+    const cand2 = w2.recruitment.candidatePool!.candidates[CAND]!;
     const expired = {
       ...cand2,
       competingSuitors: cand2.competingSuitors.map((s) => ({ ...s, deadlineWeek: 5 })),
@@ -106,16 +105,18 @@ describe("S7-4a — player poach suitor survives the weekly candidate-pool tick"
     const w3in = {
       ...w2,
       week: 6,
-      candidatePool: {
-        ...w2.candidatePool!,
-        candidates: { ...w2.candidatePool!.candidates, [CAND]: expired },
+      recruitment: {
+          candidatePool: {
+        ...w2.recruitment.candidatePool!,
+        candidates: { ...w2.recruitment.candidatePool!.candidates, [CAND]: expired },
+      },
       },
     };
     const w3 = resolveImpacts(w3in, [phase01_week_candidate_pool(w3in)]);
 
     // PIN (currently RED): player ("all_in") outranks every NPC band, so the
     // deadline resolution must sign the candidate to the player's heya.
-    const signed = w3.candidatePool?.candidates[CAND];
+    const signed = w3.recruitment.candidatePool?.candidates[CAND];
     expect(signed?.availabilityState).toBe("signed");
     expect(signed?.competingSuitors[0]?.heyaId).toBe(PLAYER);
   });
@@ -145,8 +146,7 @@ describe("S7-4b — signed candidatePool entries are materialized into rikishi",
       heyas: new Map([[PLAYER, MockFactory.createHeya(PLAYER, { rikishiIds: [] })]]),
       // The signing lives on the candidatePool (watchlist); the main talent
       // pool is empty — the only thing finalize could act on is the watchlist.
-      talentPool: MockFactory.createTalentPool(),
-      candidatePool,
+      recruitment: { talentPool: MockFactory.createTalentPool(), candidatePool },
     });
 
     const next = resolveImpacts(world, [finalizeSignedCandidates(world)]);
@@ -158,6 +158,6 @@ describe("S7-4b — signed candidatePool entries are materialized into rikishi",
     expect(next.activeRikishiIds.has(candidate.personId)).toBe(true);
     expect(next.heyas.get(PLAYER)?.rikishiIds).toContain(candidate.personId);
     // The consumed watchlist entry must not linger as a ghost.
-    expect(next.candidatePool?.candidates[CAND]).toBeUndefined();
+    expect(next.recruitment.candidatePool?.candidates[CAND]).toBeUndefined();
   });
 });

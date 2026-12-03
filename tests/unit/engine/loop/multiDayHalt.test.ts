@@ -88,7 +88,7 @@ describe("shouldHaltAdvance", () => {
 describe("advanceOneDay halt behavior", () => {
   it("does not halt on pendingCrisis when _autonomousSim is true", () => {
     const world = makeMockWorld({
-      _autonomousSim: true,
+      runtime: { autonomousSim: true },
       pendingCrisis: {
         id: "c1",
         type: "loop_decision",
@@ -112,7 +112,7 @@ describe("advanceOneDay halt behavior", () => {
         description: "x",
         options: [],
       } as any,
-      _daysSinceLastWeeklyTick: 6, // Not a weekly tick, so no weekly phases would run anyway
+      runtime: { daysSinceLastWeeklyTick: 6 }, // Not a weekly tick, so no weekly phases would run anyway
     });
     const result = advanceOneDay(world);
     // Preflight still runs (advances calendar), but main phases should be skipped.
@@ -207,7 +207,7 @@ describe("advanceOneDay halt behavior", () => {
       year: 2026,
       week: 10,
       calendar: { currentWeek: 10, month: 3, currentDay: 9 },
-      _daysSinceLastWeeklyTick: 2,
+      runtime: { daysSinceLastWeeklyTick: 2 },
       cyclePhase: "active_basho",
       currentBasho: makeMockBasho({ day: 9, isActive: true }) as never,
       playerHeyaId: "heya-1",
@@ -242,7 +242,7 @@ describe("advanceOneDay halt behavior", () => {
     // roll takes two ticks: detectDueDecisions reads world.week from the
     // incoming world, so the first rolled tick writes week: 11 (and stays
     // unblocked — the w10 id is resolved), the second mints w11.
-    const rolled = advanceOneDay({ ...next, _daysSinceLastWeeklyTick: 6 });
+    const rolled = advanceOneDay({ ...next, runtime: { ...next.runtime, daysSinceLastWeeklyTick: 6 } });
     expect(rolled.week).toBe(11);
     expect(rolled.pendingCrisis).toBeUndefined();
     const reblocked = advanceOneDay(rolled);
@@ -271,7 +271,7 @@ describe("advanceOneDay halt behavior", () => {
       year: 2026,
       week: 10,
       calendar: { currentWeek: 10, month: 3, currentDay: 9 },
-      _daysSinceLastWeeklyTick: 2,
+      runtime: { daysSinceLastWeeklyTick: 2 },
       cyclePhase: "active_basho",
       currentBasho: makeMockBasho({ day: 9, isActive: true }) as never,
       playerHeyaId: "heya-1",
@@ -325,7 +325,7 @@ describe("advanceOneDay halt behavior", () => {
       year: 2026,
       week: 10,
       calendar: { currentWeek: 10, month: 3, currentDay: 9 },
-      _daysSinceLastWeeklyTick: 6, // one day from the weekly gate
+      runtime: { daysSinceLastWeeklyTick: 6 }, // one day from the weekly gate
       cyclePhase: "active_basho",
       currentBasho: makeMockBasho({ day: 1, isActive: true }) as never,
       playerHeyaId: "heya-1",
@@ -341,7 +341,7 @@ describe("advanceOneDay halt behavior", () => {
     const gateDay = advanceOneDay(world);
     expect(gateDay.week).toBe(11);
     expect(gateDay.pendingCrisis?.id).toBe("insolvency-test-seed-y2026-w10");
-    expect(gateDay._daysSinceLastWeeklyTick).toBe(7);
+    expect(gateDay.runtime.daysSinceLastWeeklyTick).toBe(7);
     expect(gateDay.year).toBe(2026);
     expect(gateDay.currentBasho?.day).toBe(1);
 
@@ -354,7 +354,7 @@ describe("advanceOneDay halt behavior", () => {
     const w11Day = advanceOneDay(afterW10);
     expect(w11Day.week).toBe(11); // no free-run — still the rolled week
     expect(w11Day.pendingCrisis?.id).toBe("insolvency-test-seed-y2026-w11");
-    expect(w11Day._daysSinceLastWeeklyTick).toBe(7);
+    expect(w11Day.runtime.daysSinceLastWeeklyTick).toBe(7);
     const afterW11 = resolveImpacts(w11Day, [
       resolveLoopDecision(w11Day, w11Day.pendingCrisis!.id as string, "austerity"),
     ]);
@@ -364,7 +364,7 @@ describe("advanceOneDay halt behavior", () => {
     // counter resets, and the basho day advances.
     const debtDay = advanceOneDay(afterW11);
     expect(debtDay.pendingCrisis).toBeUndefined();
-    expect(debtDay._daysSinceLastWeeklyTick).toBe(0);
+    expect(debtDay.runtime.daysSinceLastWeeklyTick).toBe(0);
     expect(debtDay.year).toBe(2027);
     expect(debtDay.transientContext?.pendingYearBoundary).toBeFalsy();
     expect(debtDay.currentBasho?.day).toBe(2);

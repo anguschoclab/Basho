@@ -21,7 +21,7 @@ function makeWorldWithCandidate(candidateId: string, birthYear: number) {
   });
   tp.candidates[candidateId] = cand;
   tp.pools.high_school.candidatesVisible.push(candidateId);
-  world.talentPool = tp;
+  world.recruitment.talentPool = tp;
   world.heyas.set("h1" as Id, MockFactory.createHeya("h1" as Id));
   return world;
 }

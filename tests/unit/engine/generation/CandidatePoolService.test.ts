@@ -28,7 +28,7 @@ describe("CandidatePoolService", () => {
     it("initializes candidatePool if missing", () => {
       const world = makeWorld();
       // WorldFactory now initializes candidatePool, so it should already exist
-      expect(world.candidatePool).toBeDefined();
+      expect(world.recruitment.candidatePool).toBeDefined();
       const cp = ensureCandidatePoolState(world);
       expect(cp).toBeDefined();
       expect(cp.version).toBe("1.0.0");
@@ -50,8 +50,8 @@ describe("CandidatePoolService", () => {
     it("writes the initialized pool to world.candidatePool", () => {
       const world = makeWorld();
       // WorldFactory already initializes it
-      expect(world.candidatePool).toBeDefined();
-      expect(world.candidatePool?.version).toBe("1.0.0");
+      expect(world.recruitment.candidatePool).toBeDefined();
+      expect(world.recruitment.candidatePool?.version).toBe("1.0.0");
     });
   });
 
@@ -60,15 +60,15 @@ describe("CandidatePoolService", () => {
       const world = makeWorld();
       // talentPool is initialized by WorldFactory, but candidates start hidden and empty.
       // Populate the pool by calling refreshAllPools, then reveal some.
-      const tp = world.talentPool!;
+      const tp = world.recruitment.talentPool!;
       const refreshImpact = refreshAllPools(world);
-      const refreshedTp = refreshImpact.worldFields?.talentPool as typeof tp;
+      const refreshedTp = refreshImpact.recruitmentUpdates?.talentPool as typeof tp;
       if (refreshedTp) {
-        world.talentPool = refreshedTp;
+        world.recruitment.talentPool = refreshedTp;
       }
 
       // Move some hidden candidates to visible
-      const tp2 = world.talentPool!;
+      const tp2 = world.recruitment.talentPool!;
       for (const pt of ["high_school", "university", "foreign"] as const) {
         const pool = tp2.pools[pt];
         const toReveal = Math.min(10, pool.candidatesHidden.length);
@@ -86,16 +86,16 @@ describe("CandidatePoolService", () => {
       expect(visibleIds.length).toBeGreaterThan(0);
 
       const impact = simulateNPCInterest(world);
-      expect(impact.worldFields?.candidatePool).toBeDefined();
+      expect(impact.recruitmentUpdates?.candidatePool).toBeDefined();
 
-      const cp = impact.worldFields?.candidatePool as TalentPoolWorldState;
+      const cp = impact.recruitmentUpdates?.candidatePool as TalentPoolWorldState;
       // Should have at least some candidates in the candidate pool
       expect(Object.keys(cp.candidates).length).toBeGreaterThan(0);
     });
 
     it("does not include candidates already signed or withdrawn", () => {
       const world = makeWorld();
-      const tp = world.talentPool!;
+      const tp = world.recruitment.talentPool!;
       // Mark some candidates as signed
       const ids = Object.keys(tp.candidates).slice(0, 3);
       for (const id of ids) {
@@ -103,7 +103,7 @@ describe("CandidatePoolService", () => {
       }
 
       const impact = simulateNPCInterest(world);
-      const cp = impact.worldFields?.candidatePool as TalentPoolWorldState;
+      const cp = impact.recruitmentUpdates?.candidatePool as TalentPoolWorldState;
       for (const id of ids) {
         expect(cp.candidates[id]).toBeUndefined();
       }
@@ -112,14 +112,14 @@ describe("CandidatePoolService", () => {
     it("assigns NPC suitor interest to candidates", () => {
       const world = makeWorld();
       // Populate and reveal candidates
-      const tp = world.talentPool!;
+      const tp = world.recruitment.talentPool!;
       const refreshImpact = refreshAllPools(world);
-      const refreshedTp = refreshImpact.worldFields?.talentPool as typeof tp;
+      const refreshedTp = refreshImpact.recruitmentUpdates?.talentPool as typeof tp;
       if (refreshedTp) {
-        world.talentPool = refreshedTp;
+        world.recruitment.talentPool = refreshedTp;
       }
 
-      const tp2 = world.talentPool!;
+      const tp2 = world.recruitment.talentPool!;
       for (const pt of ["high_school", "university", "foreign"] as const) {
         const pool = tp2.pools[pt];
         const toReveal = Math.min(10, pool.candidatesHidden.length);
@@ -130,7 +130,7 @@ describe("CandidatePoolService", () => {
       }
 
       const impact = simulateNPCInterest(world);
-      const cp = impact.worldFields?.candidatePool as TalentPoolWorldState;
+      const cp = impact.recruitmentUpdates?.candidatePool as TalentPoolWorldState;
 
       let hasSuitor = false;
       for (const id in cp.candidates) {
@@ -295,7 +295,7 @@ describe("CandidatePoolService", () => {
       world.week = 5;
 
       const impact = tickWeekCandidatePool(world);
-      const updatedCp = impact.worldFields?.candidatePool as TalentPoolWorldState;
+      const updatedCp = impact.recruitmentUpdates?.candidatePool as TalentPoolWorldState;
       // The expired candidate should have been resolved (signed or withdrawn)
       expect(updatedCp.candidates[candidateId]?.availabilityState).not.toBe("in_talks");
     });
@@ -303,7 +303,7 @@ describe("CandidatePoolService", () => {
     it("does nothing if candidatePool is not initialized", () => {
       const world = makeWorld();
       // WorldFactory initializes candidatePool, so manually delete it to test the no-op path
-      world.candidatePool = undefined;
+      world.recruitment.candidatePool = undefined;
       const impact = tickWeekCandidatePool(world);
       expect(impact).toBeDefined();
       // Should be a no-op impact
@@ -383,7 +383,7 @@ describe("CandidatePoolService", () => {
 
     it("returns empty array if candidatePool is not initialized", () => {
       const world = makeWorld();
-      world.candidatePool = undefined;
+      world.recruitment.candidatePool = undefined;
       const watched = listNPCWatchedCandidates(world);
       expect(watched).toEqual([]);
     });

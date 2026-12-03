@@ -18,7 +18,7 @@ function makeAssessmentWorld(rikishiOverrides: Record<string, unknown> = {}): Wo
 
   const world = makeMockWorld({
     cyclePhase: "pre_basho",
-    _interimDaysRemaining: 10,
+    runtime: { interimDaysRemaining: 10 },
     calendar: { currentWeek: 5, month: 1 },
     playerHeyaId: "heya-other",
   });
@@ -35,7 +35,7 @@ describe("phase_pre_basho_assessment — falsy zero handling", () => {
     const impact = phase_pre_basho_assessment(world);
     const newWorld = resolveImpacts(world, [impact]);
 
-    const assessment = newWorld._preBashoAssessment;
+    const assessment = newWorld.runtime.preBashoAssessment;
     expect(assessment).toBeDefined();
     const entry = assessment!.rikishiAssessments.get("r-test");
     expect(entry).toBeDefined();
@@ -48,7 +48,7 @@ describe("phase_pre_basho_assessment — falsy zero handling", () => {
     const impact = phase_pre_basho_assessment(world);
     const newWorld = resolveImpacts(world, [impact]);
 
-    const assessment = newWorld._preBashoAssessment;
+    const assessment = newWorld.runtime.preBashoAssessment;
     expect(assessment).toBeDefined();
     const entry = assessment!.rikishiAssessments.get("r-test");
     expect(entry).toBeDefined();
@@ -74,7 +74,7 @@ describe("phase_pre_basho_assessment — falsy zero handling", () => {
 
     const world = makeMockWorld({
       cyclePhase: "pre_basho",
-      _interimDaysRemaining: 10,
+      runtime: { interimDaysRemaining: 10 },
       calendar: { currentWeek: 5, month: 1 },
       playerHeyaId: "heya-other",
     });

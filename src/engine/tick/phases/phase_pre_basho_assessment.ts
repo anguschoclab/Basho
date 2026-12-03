@@ -41,12 +41,12 @@ export function phase_pre_basho_assessment(world: WorldState): StateImpact {
   }
 
   // Only run once per pre_basho phase (check if already assessed)
-  if (world._preBashoAssessment?.assessedAtWeek === world.calendar?.currentWeek) {
+  if (world.runtime.preBashoAssessment?.assessedAtWeek === world.calendar?.currentWeek) {
     return builder.build();
   }
 
   // Run assessment in the middle of pre_basho phase (interimDaysRemaining around 7-14)
-  const daysRemaining = world._interimDaysRemaining ?? 0;
+  const daysRemaining = world.runtime.interimDaysRemaining ?? 0;
   // The phase is entered at ≤6 days remaining — the previous [MIN, MAX] window
   // (7–14) was unreachable, so this assessment never ran.
   if (daysRemaining <= 0 || daysRemaining > ASSESSMENT_DAYS_MAX) {
@@ -124,7 +124,7 @@ export function phase_pre_basho_assessment(world: WorldState): StateImpact {
     withdrawalsThisAssessment: withdrawalsRecommended,
   };
 
-  builder.updateWorldField("_preBashoAssessment", assessment);
+  builder.updateRuntime({ preBashoAssessment: assessment });
 
   const baselineImpact = builder.build();
   const journalismImpact = triggerPreBashoJournalism(world);

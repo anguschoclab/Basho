@@ -98,7 +98,8 @@ describe("V21-07 — LOAD_WORLD backfills TalentCandidate.poolType", () => {
       playerHeyaId: "h-player",
       heyas: new Map([["h-player", makeMockHeya("h-player")]]),
       rikishi: new Map([["r1", mockRikishi("r1", { heyaId: "h-player" })]]),
-      candidatePool: {
+      recruitment: {
+          candidatePool: {
         version: "1.0.0",
         lastYearlyRefreshYear: 2025,
         candidates: { "c-legacy": legacyCandidate },
@@ -141,6 +142,7 @@ describe("V21-07 — LOAD_WORLD backfills TalentCandidate.poolType", () => {
           },
         },
       } as never,
+      },
     });
 
     await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
@@ -151,7 +153,7 @@ describe("V21-07 — LOAD_WORLD backfills TalentCandidate.poolType", () => {
 
     const synced = lastWorldUpdated();
     expect(synced).toBeDefined();
-    const migrated = synced!.candidatePool!.candidates["c-legacy"];
+    const migrated = synced!.recruitment.candidatePool!.candidates["c-legacy"];
     expect(migrated.poolType).toBe("university");
   });
 });

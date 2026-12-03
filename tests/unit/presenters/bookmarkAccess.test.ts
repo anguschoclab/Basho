@@ -3,7 +3,7 @@ import { getAllBookmarks, getBookmarksByType } from "@/presenters/worldAccess";
 import type { WorldState } from "@/engine/types/world";
 
 function worldWithBookmarks(bookmarks: any[]): WorldState {
-  return { playerKnowledge: { scouting: {}, bookmarks } } as WorldState;
+  return { recruitment: { playerKnowledge: { scouting: {}, bookmarks } } } as unknown as WorldState;
 }
 
 describe("worldAccess bookmark accessors", () => {
@@ -27,7 +27,7 @@ describe("worldAccess bookmark accessors", () => {
   });
 
   it("returns empty arrays when playerKnowledge is absent", () => {
-    const world = {} as WorldState;
+    const world = { recruitment: {} } as WorldState;
     expect(getAllBookmarks(world)).toEqual([]);
     expect(getBookmarksByType(world, "rikishi")).toEqual([]);
   });

@@ -92,8 +92,8 @@ describe("simulation history-storage invariants (Plan Step 3.4)", () => {
     // must keep resolving via the pool's departedIds tombstone, not dangle.
     const AGED_ID = "CD-AGEDOUT-PIN";
     const AGED_PERSON = "person-AGEDOUT-PIN";
-    if (simWorld.talentPool?.pools?.high_school) {
-      simWorld.talentPool.candidates[AGED_ID] = {
+    if (simWorld.recruitment.talentPool?.pools?.high_school) {
+      simWorld.recruitment.talentPool.candidates[AGED_ID] = {
         candidateId: AGED_ID,
         personId: AGED_PERSON,
         poolType: "high_school",
@@ -128,7 +128,7 @@ describe("simulation history-storage invariants (Plan Step 3.4)", () => {
         talentSeed: 50,
         temperament: { discipline: 50, volatility: 50 },
       };
-      simWorld.talentPool.pools.high_school.candidatesHidden.push(AGED_ID);
+      simWorld.recruitment.talentPool.pools.high_school.candidatesHidden.push(AGED_ID);
       simWorld.events.log.push({
         id: "ev-agedout-pin",
         type: "RECRUIT_DISCOVERED",
@@ -214,9 +214,9 @@ describe("simulation history-storage invariants (Plan Step 3.4)", () => {
     // introduced by any sim phase surface here. The seeded over-age prospect
     // must have been tombstoned at the yearly refresh so his person refs in
     // events.log/pendingRikishiRequests still resolve.
-    expect(finalWorld.talentPool?.candidates["CD-AGEDOUT-PIN"]).toBeUndefined();
-    expect(finalWorld.talentPool?.departedIds).toContain("CD-AGEDOUT-PIN");
-    expect(finalWorld.talentPool?.departedIds).toContain("person-AGEDOUT-PIN");
+    expect(finalWorld.recruitment.talentPool?.candidates["CD-AGEDOUT-PIN"]).toBeUndefined();
+    expect(finalWorld.recruitment.talentPool?.departedIds).toContain("CD-AGEDOUT-PIN");
+    expect(finalWorld.recruitment.talentPool?.departedIds).toContain("person-AGEDOUT-PIN");
     assertWorldIdIntegrity(finalWorld);
   });
 

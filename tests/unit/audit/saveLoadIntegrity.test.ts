@@ -153,32 +153,32 @@ describe("L4.9: save/load integrity — field parity", () => {
   it("round-trips calendar, phase counters, era drift and player knowledge", () => {
     const world = makeMockWorld();
     world.calendar = { currentWeek: 7, month: 3, currentDay: 4 };
-    world._interimDaysRemaining = 5;
-    world._postBashoDays = 2;
-    world._daysSinceLastWeeklyTick = 3;
+    world.runtime.interimDaysRemaining = 5;
+    world.runtime.postBashoDays = 2;
+    world.runtime.daysSinceLastWeeklyTick = 3;
     world.meta = { tone: "technical", drift: { yorikiri: 0.4 } };
     world.globalKimariteStats = { yorikiri: 12 };
     world.allTimeKimariteStats = { yorikiri: 340, tsutaezori: 1 };
-    world.playerKnowledge = { scouting: {}, bookmarks: [] };
+    world.recruitment.playerKnowledge = { scouting: {}, bookmarks: [] };
     world.governanceLog = [];
     world.yokozunaVacancyStreak = 4;
-    world._populationTarget = 640;
+    world.runtime.populationTarget = 640;
 
     const loaded = SerializationService.deserializeWorld(
       JSON.parse(JSON.stringify(SerializationService.serializeWorld(world)))
     );
 
     expect(loaded.calendar).toEqual({ currentWeek: 7, month: 3, currentDay: 4 });
-    expect(loaded._interimDaysRemaining).toBe(5);
-    expect(loaded._postBashoDays).toBe(2);
-    expect(loaded._daysSinceLastWeeklyTick).toBe(3);
+    expect(loaded.runtime.interimDaysRemaining).toBe(5);
+    expect(loaded.runtime.postBashoDays).toBe(2);
+    expect(loaded.runtime.daysSinceLastWeeklyTick).toBe(3);
     expect(loaded.meta).toEqual({ tone: "technical", drift: { yorikiri: 0.4 } });
     expect(loaded.globalKimariteStats).toEqual({ yorikiri: 12 });
     expect(loaded.allTimeKimariteStats).toEqual({ yorikiri: 340, tsutaezori: 1 });
-    expect(loaded.playerKnowledge).toEqual({ scouting: {}, bookmarks: [] });
+    expect(loaded.recruitment.playerKnowledge).toEqual({ scouting: {}, bookmarks: [] });
     expect(loaded.governanceLog).toEqual([]);
     expect(loaded.yokozunaVacancyStreak).toBe(4);
-    expect(loaded._populationTarget).toBe(640);
+    expect(loaded.runtime.populationTarget).toBe(640);
   });
 
   it("rehydrates Map-typed fields as Maps, not records", () => {

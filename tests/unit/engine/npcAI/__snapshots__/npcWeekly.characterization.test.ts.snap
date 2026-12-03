@@ -41,7 +41,7 @@ exports[`makeNPCWeeklyDecision — golden master > furious oyakata → punishing
       "source": "makeNPCWeeklyDecision",
       "timestamp": 1
     },
-    "worldFields": {
+    "recruitmentUpdates": {
       "npcBidPolicies": {
         "heya-1": {
           "shouldBid": false,
@@ -131,7 +131,7 @@ exports[`makeNPCWeeklyDecision — golden master > heya + oyakata + empty roster
       "source": "makeNPCWeeklyDecision",
       "timestamp": 1
     },
-    "worldFields": {
+    "recruitmentUpdates": {
       "npcBidPolicies": {
         "heya-1": {
           "shouldBid": false,
@@ -254,7 +254,7 @@ exports[`makeNPCWeeklyDecision — golden master > high-risk roster → injury-r
       "source": "makeNPCWeeklyDecision",
       "timestamp": 1
     },
-    "worldFields": {
+    "recruitmentUpdates": {
       "npcBidPolicies": {
         "heya-1": {
           "shouldBid": false,
@@ -347,7 +347,7 @@ exports[`makeNPCWeeklyDecision — golden master > kadoban ozeki → protect ins
       "source": "makeNPCWeeklyDecision",
       "timestamp": 1
     },
-    "worldFields": {
+    "recruitmentUpdates": {
       "npcBidPolicies": {
         "heya-1": {
           "shouldBid": false,
@@ -470,7 +470,7 @@ exports[`makeNPCWeeklyDecision — golden master > ozeki roster → promotion-aw
       "source": "makeNPCWeeklyDecision",
       "timestamp": 1
     },
-    "worldFields": {
+    "recruitmentUpdates": {
       "npcBidPolicies": {
         "heya-1": {
           "shouldBid": false,
@@ -563,7 +563,7 @@ exports[`makeNPCWeeklyDecision — golden master > sekiwake + komusubi → devel
       "source": "makeNPCWeeklyDecision",
       "timestamp": 1
     },
-    "worldFields": {
+    "recruitmentUpdates": {
       "npcBidPolicies": {
         "heya-1": {
           "shouldBid": false,
@@ -656,7 +656,7 @@ exports[`makeNPCWeeklyDecision — golden master > yokozuna with 2+ council warn
       "source": "makeNPCWeeklyDecision",
       "timestamp": 1
     },
-    "worldFields": {
+    "recruitmentUpdates": {
       "npcBidPolicies": {
         "heya-1": {
           "shouldBid": false,

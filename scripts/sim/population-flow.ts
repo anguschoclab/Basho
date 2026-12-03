@@ -33,7 +33,7 @@ const OUT =
   "scripts/sim/population-flow-results.txt";
 
 function stateCounts(world: WorldState) {
-  const tp = world.talentPool;
+  const tp = world.recruitment.talentPool;
   const counts = { available: 0, in_talks: 0, signed: 0, other: 0, hidden: 0 };
   if (!tp) return counts;
   const visibleIds: string[] = [];
@@ -73,7 +73,7 @@ writeFileSync(OUT, `# population-flow ${SEED} start=${new Date().toISOString()}\
 let world = generateInitialWorld(SEED);
 appendFileSync(
   OUT,
-  `worldgen active=${world.activeRikishiIds.size} target=${world._populationTarget}\n`
+  `worldgen active=${world.activeRikishiIds.size} target=${world.runtime.populationTarget}\n`
 );
 
 const startHist = () => new Set(world.historicalRikishi?.keys() ?? []);

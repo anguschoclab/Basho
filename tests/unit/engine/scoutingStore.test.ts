@@ -103,7 +103,7 @@ describe("scoutingStore - tickWeekScouting", () => {
   it("applies decay to scouting levels correctly", () => {
     const world = makeMockWorld();
     world.week = 10;
-    world.playerKnowledge = {
+    world.recruitment.playerKnowledge = {
       scouting: {
         "rikishi-1": {
           rikishiId: "rikishi-1",
@@ -157,9 +157,9 @@ describe("scoutingStore - tickWeekScouting", () => {
     const impact = tickWeekScouting(world);
 
     // Decay is 0.02 * weeksSince * 100 = 2 * (10 - 5) = 10
-    expect(impact.worldFields?.playerKnowledge?.scouting?.["rikishi-1"]?.scoutingLevel).toBe(70);
+    expect(impact.recruitmentUpdates?.playerKnowledge?.scouting?.["rikishi-1"]?.scoutingLevel).toBe(70);
     // Owned rikishi don't decay
-    expect(impact.worldFields?.playerKnowledge?.scouting?.["owned-rikishi"]?.scoutingLevel).toBe(
+    expect(impact.recruitmentUpdates?.playerKnowledge?.scouting?.["owned-rikishi"]?.scoutingLevel).toBe(
       100
     );
   });

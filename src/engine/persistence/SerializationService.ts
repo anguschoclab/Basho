@@ -165,8 +165,6 @@ function serializeWorld(world: WorldState): SerializedWorldState {
     sponsorPool: serializeSponsorPool(world.sponsorPool),
     ozekiKadoban: world.ozekiKadoban || {},
     mediaState: world.mediaState,
-    talentPool: world.talentPool,
-    candidatePool: world.candidatePool,
     trainingState: mapToObject(world.trainingState || new Map()),
     settings: world.settings,
     ftue: world.ftue,
@@ -175,15 +173,11 @@ function serializeWorld(world: WorldState): SerializedWorldState {
     chronicle: world.chronicle,
 
     calendar: world.calendar,
-    _interimDaysRemaining: world._interimDaysRemaining,
-    _postBashoDays: world._postBashoDays,
-    _daysSinceLastWeeklyTick: world._daysSinceLastWeeklyTick,
 
     meta: world.meta,
     globalKimariteStats: world.globalKimariteStats,
     allTimeKimariteStats: world.allTimeKimariteStats,
 
-    playerKnowledge: world.playerKnowledge,
     tutorialState: world.tutorialState,
     boutTactics: world.boutTactics,
 
@@ -210,8 +204,6 @@ function serializeWorld(world: WorldState): SerializedWorldState {
     resolvedDecisionIds: world.resolvedDecisionIds,
     activeChains: world.activeChains,
     chainCooldowns: world.chainCooldowns,
-    activeScoutMissions: world.activeScoutMissions,
-    staffCandidatePool: world.staffCandidatePool,
     pendingRikishiRequests: world.pendingRikishiRequests,
     pendingDegeikoInvites: world.pendingDegeikoInvites,
     pendingExhibitions: world.pendingExhibitions,
@@ -221,21 +213,37 @@ function serializeWorld(world: WorldState): SerializedWorldState {
     lastBoutResult: world.lastBoutResult,
     gameOver: world.gameOver,
 
-    npcScoutingPriorities: world.npcScoutingPriorities,
-    npcBidPolicies: world.npcBidPolicies,
     bashoNpcPosture: world.bashoNpcPosture,
     factionPostures: world.factionPostures,
-    _populationTarget: world._populationTarget,
-    _recruitmentWindow: world._recruitmentWindow,
-    _postBashoMeta: world._postBashoMeta,
+    // Runtime-control segment — persisted progress subset only; the ephemeral
+    // run-mode flags are never written to saves.
     // Convert the nested Map explicitly — JSON.stringify would otherwise
     // reduce rikishiAssessments to {} and crash PreBashoAssessment on load.
-    _preBashoAssessment: world._preBashoAssessment
-      ? {
-          ...world._preBashoAssessment,
-          rikishiAssessments: mapToObject(world._preBashoAssessment.rikishiAssessments),
-        }
-      : undefined,
+    runtime: {
+      interimDaysRemaining: world.runtime.interimDaysRemaining,
+      postBashoDays: world.runtime.postBashoDays,
+      daysSinceLastWeeklyTick: world.runtime.daysSinceLastWeeklyTick,
+      populationTarget: world.runtime.populationTarget,
+      recruitmentWindow: world.runtime.recruitmentWindow,
+      postBashoMeta: world.runtime.postBashoMeta,
+      preBashoAssessment: world.runtime.preBashoAssessment
+        ? {
+            ...world.runtime.preBashoAssessment,
+            rikishiAssessments: mapToObject(world.runtime.preBashoAssessment.rikishiAssessments),
+          }
+        : undefined,
+    },
+    // Recruitment segment — persisted subset only; perceptionCache is a
+    // derivable cache and never written to saves (pre-migration behavior).
+    recruitment: {
+      talentPool: world.recruitment.talentPool,
+      candidatePool: world.recruitment.candidatePool,
+      activeScoutMissions: world.recruitment.activeScoutMissions,
+      staffCandidatePool: world.recruitment.staffCandidatePool,
+      npcScoutingPriorities: world.recruitment.npcScoutingPriorities,
+      npcBidPolicies: world.recruitment.npcBidPolicies,
+      playerKnowledge: world.recruitment.playerKnowledge,
+    },
     isInitialSeed: world.isInitialSeed,
   };
 }
@@ -248,8 +256,6 @@ function deserializePendingFields(s: SerializedWorldState): Partial<WorldState> 
     resolvedDecisionIds: s.resolvedDecisionIds,
     activeChains: s.activeChains,
     chainCooldowns: s.chainCooldowns,
-    activeScoutMissions: s.activeScoutMissions,
-    staffCandidatePool: s.staffCandidatePool,
     pendingRikishiRequests: s.pendingRikishiRequests,
     pendingDegeikoInvites: s.pendingDegeikoInvites,
     rikishiCouncil: s.rikishiCouncil,
@@ -257,15 +263,18 @@ function deserializePendingFields(s: SerializedWorldState): Partial<WorldState> 
 }
 
 /** Pre-basho assessment revival — rikishiAssessments may arrive as a live Map, a Record, or a legacy husk. */
-function deserializePreBashoAssessment(s: SerializedWorldState): WorldState["_preBashoAssessment"] {
-  if (!s._preBashoAssessment) return undefined;
+function deserializePreBashoAssessment(
+  s: SerializedWorldState,
+): import("@/engine/types/world").RuntimeControlState["preBashoAssessment"] {
+  const flat = s.runtime?.preBashoAssessment;
+  if (!flat) return undefined;
   return {
-    ...s._preBashoAssessment,
+    ...flat,
     rikishiAssessments:
-      s._preBashoAssessment.rikishiAssessments instanceof Map
-        ? s._preBashoAssessment.rikishiAssessments
+      flat.rikishiAssessments instanceof Map
+        ? flat.rikishiAssessments
         : objectToMap(
-            (s._preBashoAssessment.rikishiAssessments ?? {}) as Record<
+            (flat.rikishiAssessments ?? {}) as Record<
               string,
               RikishiAssessmentEntry
             >
@@ -336,8 +345,6 @@ function deserializeWorld(serialized: SerializedWorldState): WorldState {
     allTimeKimariteStats: s.allTimeKimariteStats,
     playerHeyaId: serialized.playerHeyaId,
     currentBanzuke: serialized.currentBanzuke,
-    talentPool: s.talentPool,
-    candidatePool: s.candidatePool,
     almanacSnapshots: s.almanacSnapshots || [],
     sponsorPool: deserializeSponsorPool(s.sponsorPool),
     ozekiKadoban: s.ozekiKadoban,
@@ -349,11 +356,7 @@ function deserializeWorld(serialized: SerializedWorldState): WorldState {
     chronicle: s.chronicle,
 
     calendar: s.calendar,
-    _interimDaysRemaining: s._interimDaysRemaining,
-    _postBashoDays: s._postBashoDays,
-    _daysSinceLastWeeklyTick: s._daysSinceLastWeeklyTick,
 
-    playerKnowledge: s.playerKnowledge,
     tutorialState: s.tutorialState,
     boutTactics: s.boutTactics,
 
@@ -380,14 +383,26 @@ function deserializeWorld(serialized: SerializedWorldState): WorldState {
     lastBoutResult: s.lastBoutResult,
     gameOver: s.gameOver,
 
-    npcScoutingPriorities: s.npcScoutingPriorities,
-    npcBidPolicies: s.npcBidPolicies,
     bashoNpcPosture: s.bashoNpcPosture,
     factionPostures: s.factionPostures,
-    _populationTarget: s._populationTarget,
-    _recruitmentWindow: s._recruitmentWindow,
-    _postBashoMeta: s._postBashoMeta,
-    _preBashoAssessment: deserializePreBashoAssessment(s),
+    recruitment: {
+      talentPool: s.recruitment?.talentPool,
+      candidatePool: s.recruitment?.candidatePool,
+      activeScoutMissions: s.recruitment?.activeScoutMissions,
+      staffCandidatePool: s.recruitment?.staffCandidatePool,
+      npcScoutingPriorities: s.recruitment?.npcScoutingPriorities,
+      npcBidPolicies: s.recruitment?.npcBidPolicies,
+      playerKnowledge: s.recruitment?.playerKnowledge,
+    },
+    runtime: {
+      interimDaysRemaining: s.runtime?.interimDaysRemaining,
+      postBashoDays: s.runtime?.postBashoDays,
+      daysSinceLastWeeklyTick: s.runtime?.daysSinceLastWeeklyTick,
+      populationTarget: s.runtime?.populationTarget,
+      recruitmentWindow: s.runtime?.recruitmentWindow,
+      postBashoMeta: s.runtime?.postBashoMeta,
+      preBashoAssessment: deserializePreBashoAssessment(s),
+    },
     isInitialSeed: s.isInitialSeed,
   };
 

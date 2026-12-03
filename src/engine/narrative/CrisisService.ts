@@ -29,7 +29,7 @@ function checkForWeeklyCrisis(world: WorldState): StateImpact {
   const builder = createImpactBuilder("checkForWeeklyCrisis");
   // pendingCrisis is an interactive player gate — suppress during autonomous
   // sims, matching evaluatePendingDecisions' _autonomousSim guard.
-  if (world._autonomousSim) return builder.build();
+  if (world.runtime.autonomousSim) return builder.build();
   const rng = RNGRegistry.getSystemRNG(world, "narrative", `crisis_roll_${world.week}`);
 
   // P2: stable harmony weights the weekly roll — discord breeds crises.

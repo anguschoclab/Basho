@@ -114,14 +114,14 @@ export function PreBashoAssessmentPanel() {
   const navigate = useNavigate();
   const { state } = useGame();
   const world = state.world;
-  const assessment = world?._preBashoAssessment;
+  const assessment = world?.runtime.preBashoAssessment;
 
   // Only show during pre_basho phase
   if (world?.cyclePhase !== "pre_basho" || !assessment) {
     return null;
   }
 
-  const daysRemaining = world._interimDaysRemaining ?? 0;
+  const daysRemaining = world.runtime.interimDaysRemaining ?? 0;
 
   const footerAction =
     assessment.withdrawalsThisAssessment > 0

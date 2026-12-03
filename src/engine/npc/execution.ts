@@ -14,6 +14,7 @@ import type { Id } from "@/engine/types/common";
 import type { Heya } from "@/engine/types/heya";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { StateImpact } from "@/engine/core/StateImpact";
+import { impactHasEffects } from "@/engine/core/StateImpact";
 import type { AgentDecisions } from "@/engine/npc/npcTypes";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { getHeya, getRikishiAnywhere } from "@/engine/core/queries";
@@ -209,9 +210,7 @@ function tryPoliticalFavor(
   const impact = PoliticalFavorsService.requestFavor(world, heyaId, favorId);
   // Only count it as executed if the favor actually went through
   // (requestFavor returns an empty impact when capital is insufficient).
-  const didApply =
-    (impact.entities?.heyaUpdates?.size ?? 0) > 0 ||
-    Object.keys(impact.worldFields ?? {}).length > 0;
+  const didApply = impactHasEffects(impact);
   if (didApply) {
     builder.merge(impact);
     return true;
@@ -528,13 +527,13 @@ export function executeAgentDecisions(
   // Standing policy consumed by fillVacanciesForNPCWithBidding at both call
   // sites (weekly gap controller + monthly NPC tick).
   {
-    const policies = { ...(world.npcBidPolicies ?? {}) };
+    const policies = { ...(world.recruitment.npcBidPolicies ?? {}) };
     policies[heyaId] = {
       shouldBid: decisions.recruitment.shouldBid,
       maxBid: decisions.recruitment.maxBid,
       bidStrategy: decisions.recruitment.bidStrategy,
     };
-    builder.updateWorldField("npcBidPolicies", policies);
+    builder.updateRecruitment({ npcBidPolicies: policies });
   }
 
   // ── Culture ────────────────────────────────────────────────────────────

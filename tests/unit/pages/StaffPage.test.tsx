@@ -125,7 +125,7 @@ function makeStaff(id: string, overrides: any = {}): any {
 
 function mockUseGame(world: any | null) {
   vi.mocked(GameContext.useGame).mockReturnValue({
-    state: { world: world ?? {} },
+    state: { world: { runtime: {}, recruitment: {}, ...(world ?? {}) } },
   } as any);
 }
 

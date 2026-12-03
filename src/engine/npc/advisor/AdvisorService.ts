@@ -355,7 +355,7 @@ function intelRecommendations(world: WorldState, heyaId: Id): AIRecommendation[]
 
   // Contested foreign recruit — a visible standout while the player's
   // foreign slot is open. Only surfaced when it's actually actionable.
-  const pool = world.talentPool;
+  const pool = world.recruitment.talentPool;
   if (pool?.candidates) {
     const foreignStar = Object.values(pool.candidates).find(
       (c) =>

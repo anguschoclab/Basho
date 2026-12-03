@@ -271,11 +271,11 @@ function computeTargetDays(world: WorldState, target: HolidayTarget): number {
     nextBashoDay1: (world) => {
       const phase = world.cyclePhase;
       if (phase === "active_basho") return 0;
-      const interimRemaining = world._interimDaysRemaining ?? 0;
-      const preBashoDays = phase === "pre_basho" ? (world._interimDaysRemaining ?? 7) : 0;
+      const interimRemaining = world.runtime.interimDaysRemaining ?? 0;
+      const preBashoDays = phase === "pre_basho" ? (world.runtime.interimDaysRemaining ?? 7) : 0;
       if (phase === "interim") return interimRemaining + 7;
       if (phase === "pre_basho") return preBashoDays;
-      if (phase === "post_basho") return (world._postBashoDays ?? 7) + 42 + 7;
+      if (phase === "post_basho") return (world.runtime.postBashoDays ?? 7) + 42 + 7;
       return 42;
     },
     endOfBasho: (world) => {
@@ -401,14 +401,17 @@ export function runHoliday(world: WorldState, config: HolidayConfig): HolidayRes
   // Autonomous fast-forward: suppress interactive loop decisions so the tick
   // pipeline never freezes waiting for a choice nobody will make. The chosen
   // delegation policy drives auto-resolution (phase00_preflight reads
-  // world._autonomousPolicy) — previously never set, so every policy fell
+  // world.runtime.autonomousPolicy) — previously never set, so every policy fell
   // back to "balanced". "roleplay" has no dedicated table yet; it maps to
   // balanced until persona-aware delegation lands.
   const startWorld = concludeBashoIfOver({
     ...world,
-    _autonomousSim: true,
-    _autonomousPolicy:
-      config.delegationPolicy === "roleplay" ? "balanced" : config.delegationPolicy,
+    runtime: {
+      ...world.runtime,
+      autonomousSim: true,
+      autonomousPolicy:
+        config.delegationPolicy === "roleplay" ? "balanced" : config.delegationPolicy,
+    },
   });
   const startDay = startWorld.dayIndexGlobal ?? 0;
   const maxDays = computeTargetDays(startWorld, config.target);
@@ -456,7 +459,7 @@ export function runHoliday(world: WorldState, config: HolidayConfig): HolidayRes
   // records which delegation policy actually ran (V18-B02).
   const stripRunMode = (w: WorldState): WorldState => ({
     ...w,
-    _autonomousSim: undefined,
+    runtime: { ...w.runtime, autonomousSim: undefined },
   });
   const finalWorld = stripRunMode(result.world);
   const strippedReports = reports.map(stripRunMode);

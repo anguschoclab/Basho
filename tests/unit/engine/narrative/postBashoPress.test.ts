@@ -608,7 +608,7 @@ describe("PostBashoPressService — W AA6 champion enrichments", () => {
   it("emits doubted_entry when withdrawal was recommended but he entered", () => {
     const champ = mockRikishi("c2", { ...champBase, shikona: "Tough Champ", isKyujo: false });
     const world = makeMockWorld({ rikishi: new Map([["c2", champ]]), year: 2025 });
-    world._preBashoAssessment = {
+    world.runtime.preBashoAssessment = {
       rikishiAssessments: new Map([["c2", { withdrawalRecommended: true }]]),
     } as never;
     const lines = PostBashoPressService.generatePressConference(world, { yushoId: "c2", ...baseCtx });

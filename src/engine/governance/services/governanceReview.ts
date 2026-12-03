@@ -478,12 +478,14 @@ export function runAIMetaDrift(world: WorldState): StateImpact {
 
   const builder = createImpactBuilder("aiMetaDrift");
 
-  // Queue world field update for _postBashoMeta
-  builder.updateWorldField("_postBashoMeta", {
-    bashoNumber: lastBasho.bashoNumber,
-    metaBias,
-    yushoStyle: getRikishi(world, lastBasho.yusho)?.style ?? "hybrid",
-    recognitionEligibleWeek: world.week + 2, // 2-week recognition delay baseline
+  // Queue runtime segment update for postBashoMeta
+  builder.updateRuntime({
+    postBashoMeta: {
+      bashoNumber: lastBasho.bashoNumber,
+      metaBias,
+      yushoStyle: getRikishi(world, lastBasho.yusho)?.style ?? "hybrid",
+      recognitionEligibleWeek: world.week + 2, // 2-week recognition delay baseline
+    },
   });
 
   if (metaBias !== "neutral") {

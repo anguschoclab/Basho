@@ -1,208 +1,7 @@
 {
   "generated": "2026-12-03",
-  "commit": "562f701e2",
+  "commit": "794e57970",
   "fields": [
-    {
-      "name": "_autonomousPolicy",
-      "persisted": false,
-      "deliberatelyNonPersisted": true,
-      "referenceCount": 6,
-      "writerCandidates": [],
-      "readerCandidates": [
-        "src/engine/basho/morningOfDay.ts",
-        "src/engine/calendar/holiday.ts",
-        "src/engine/simulation/AutoSimService.ts",
-        "src/engine/simulation/TournamentSimulator.ts",
-        "src/engine/tick/phases/phase00_preflight.ts",
-        "src/engine/types/save.ts"
-      ],
-      "presenterRefs": [],
-      "uiRefs": [],
-      "classification": "DELIBERATELY_NON_PERSISTED"
-    },
-    {
-      "name": "_autonomousSim",
-      "persisted": false,
-      "deliberatelyNonPersisted": true,
-      "referenceCount": 13,
-      "writerCandidates": [
-        "src/engine/events/chains/chainService.ts",
-        "src/engine/tick/phases/phase01_basho_bouts.ts"
-      ],
-      "readerCandidates": [
-        "src/engine/basho/morningOfDay.ts",
-        "src/engine/calendar/holiday.ts",
-        "src/engine/economy/koenkaiDemands.ts",
-        "src/engine/narrative/CrisisService.ts",
-        "src/engine/npc/decision/LoopDecisionEngine.ts",
-        "src/engine/simulation/AutoSimService.ts",
-        "src/engine/tick/advanceWithGates.ts",
-        "src/engine/tick/phases/phase00_preflight.ts",
-        "src/engine/tick/tickDaily.ts",
-        "src/engine/types/save.ts",
-        "src/engine/worker/digestProjections.ts"
-      ],
-      "presenterRefs": [],
-      "uiRefs": [],
-      "classification": "DELIBERATELY_NON_PERSISTED"
-    },
-    {
-      "name": "_daysSinceLastWeeklyTick",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 5,
-      "writerCandidates": [
-        "src/engine/core/StateImpact.ts"
-      ],
-      "readerCandidates": [
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/tick/phases/phase00_preflight.ts",
-        "src/engine/tick/tickDaily.ts",
-        "src/engine/types/save.ts"
-      ],
-      "presenterRefs": [],
-      "uiRefs": [],
-      "classification": "RUNTIME_OR_TRANSIENT_CANDIDATE"
-    },
-    {
-      "name": "_interimDaysRemaining",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 11,
-      "writerCandidates": [
-        "src/engine/banzuke/publish/snapshot.ts",
-        "src/engine/core/StateImpact.ts",
-        "src/engine/tick/phases/phase00_preflight.ts",
-        "src/engine/tick/phases/phase01_week_recruitment.ts"
-      ],
-      "readerCandidates": [
-        "src/components/dashboard/PreBashoAssessment.tsx",
-        "src/engine/calendar/holiday.ts",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/tick/phaseTransitions.ts",
-        "src/engine/tick/phases/phase_pre_basho_assessment.ts",
-        "src/engine/tick/tickDaily.ts",
-        "src/engine/types/save.ts"
-      ],
-      "presenterRefs": [],
-      "uiRefs": [
-        "src/components/dashboard/PreBashoAssessment.tsx"
-      ],
-      "classification": "RUNTIME_OR_TRANSIENT_CANDIDATE"
-    },
-    {
-      "name": "_populationTarget",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 5,
-      "writerCandidates": [
-        "src/engine/generation/WorldFactory.ts",
-        "src/engine/worker/commands/lifecycle.ts"
-      ],
-      "readerCandidates": [
-        "src/engine/generation/RecruitmentController.ts",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/types/save.ts"
-      ],
-      "presenterRefs": [],
-      "uiRefs": [],
-      "classification": "RUNTIME_OR_TRANSIENT_CANDIDATE"
-    },
-    {
-      "name": "_postBashoDays",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 9,
-      "writerCandidates": [
-        "src/engine/core/StateImpact.ts",
-        "src/engine/lifecycle/BashoHistory.ts",
-        "src/engine/tick/phases/phase00_preflight.ts"
-      ],
-      "readerCandidates": [
-        "src/engine/calendar/holiday.ts",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/simulation/AutoSimService.ts",
-        "src/engine/tick/phaseTransitions.ts",
-        "src/engine/tick/tickDaily.ts",
-        "src/engine/types/save.ts"
-      ],
-      "presenterRefs": [],
-      "uiRefs": [],
-      "classification": "RUNTIME_OR_TRANSIENT_CANDIDATE"
-    },
-    {
-      "name": "_postBashoMeta",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 5,
-      "writerCandidates": [
-        "src/engine/core/StateImpact.ts",
-        "src/engine/governance/services/governanceReview.ts"
-      ],
-      "readerCandidates": [
-        "src/engine/npc/personas/oyakataStylePreferences.ts",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/types/save.ts"
-      ],
-      "presenterRefs": [],
-      "uiRefs": [],
-      "classification": "RUNTIME_OR_TRANSIENT_CANDIDATE"
-    },
-    {
-      "name": "_preBashoAssessment",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 7,
-      "writerCandidates": [
-        "src/engine/core/StateImpact.ts",
-        "src/engine/tick/phases/phase_pre_basho_assessment.ts"
-      ],
-      "readerCandidates": [
-        "src/components/dashboard/PreBashoAssessment.tsx",
-        "src/engine/narrative/PostBashoPressService.ts",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/persistence/collectionCodec.ts",
-        "src/engine/types/save.ts"
-      ],
-      "presenterRefs": [],
-      "uiRefs": [
-        "src/components/dashboard/PreBashoAssessment.tsx"
-      ],
-      "classification": "RUNTIME_OR_TRANSIENT_CANDIDATE"
-    },
-    {
-      "name": "_recruitmentWindow",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 5,
-      "writerCandidates": [
-        "src/engine/core/StateImpact.ts",
-        "src/engine/lifecycle/RegistryService.ts",
-        "src/engine/tick/phases/phase01_week_recruitment.ts"
-      ],
-      "readerCandidates": [
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/types/save.ts"
-      ],
-      "presenterRefs": [],
-      "uiRefs": [],
-      "classification": "RUNTIME_OR_TRANSIENT_CANDIDATE"
-    },
-    {
-      "name": "_suppressPhaseTransition",
-      "persisted": false,
-      "deliberatelyNonPersisted": true,
-      "referenceCount": 3,
-      "writerCandidates": [],
-      "readerCandidates": [
-        "src/engine/tick/phases/phase00_preflight.ts",
-        "src/engine/tick/tickDaily.ts",
-        "src/engine/types/save.ts"
-      ],
-      "presenterRefs": [],
-      "uiRefs": [],
-      "classification": "DELIBERATELY_NON_PERSISTED"
-    },
     {
       "name": "achievements",
       "persisted": true,
@@ -304,7 +103,6 @@
         "src/engine/core/ImpactResolver.ts",
         "src/engine/core/StateImpact.ts",
         "src/engine/core/impactMerge.ts",
-        "src/engine/generation/TalentPoolMaintenance.ts",
         "src/engine/tick/phases/phase01_basho_bouts.ts",
         "src/engine/tick/phases/phase01_week_governance.ts",
         "src/engine/tick/phases/phase06_yearly_boundary.ts"
@@ -323,6 +121,7 @@
         "src/engine/economy/OutsideIncomeService.ts",
         "src/engine/economy/TravelAllowanceService.ts",
         "src/engine/generation/RecruitmentController.ts",
+        "src/engine/generation/TalentPoolMaintenance.ts",
         "src/engine/generation/TalentPoolNPCRecruitment.ts",
         "src/engine/generation/WorldFactory.ts",
         "src/engine/generation/talentPoolReads.ts",
@@ -355,26 +154,6 @@
       ],
       "presenterRefs": [],
       "uiRefs": [],
-      "classification": "PERSISTED_CANDIDATE"
-    },
-    {
-      "name": "activeScoutMissions",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 5,
-      "writerCandidates": [
-        "src/engine/core/StateImpact.ts",
-        "src/engine/recruitment/scoutMissions.ts"
-      ],
-      "readerCandidates": [
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/types/save.ts",
-        "src/pages/ScoutingPage.tsx"
-      ],
-      "presenterRefs": [],
-      "uiRefs": [
-        "src/pages/ScoutingPage.tsx"
-      ],
       "classification": "PERSISTED_CANDIDATE"
     },
     {
@@ -712,34 +491,6 @@
         "src/components/training/WeightJourneysSection.tsx",
         "src/pages/SchedulePage.tsx",
         "src/pages/WeeklyDigestPage.tsx"
-      ],
-      "classification": "PERSISTED_CANDIDATE"
-    },
-    {
-      "name": "candidatePool",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 13,
-      "writerCandidates": [
-        "src/engine/core/StateImpact.ts",
-        "src/engine/core/impactMerge.ts",
-        "src/engine/generation/CandidatePoolService.ts",
-        "src/engine/generation/TalentPoolMaterialization.ts",
-        "src/engine/generation/WorldFactory.ts"
-      ],
-      "readerCandidates": [
-        "src/engine/core/idIntegrity.ts",
-        "src/engine/generation/PersonIdentityService.ts",
-        "src/engine/generation/avatarGenerator.ts",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/tick/phases/phase01_week_candidate_pool.ts",
-        "src/engine/types/save.ts",
-        "src/engine/worker/commands/lifecycle.ts",
-        "src/pages/CandidatePoolPage.tsx"
-      ],
-      "presenterRefs": [],
-      "uiRefs": [
-        "src/pages/CandidatePoolPage.tsx"
       ],
       "classification": "PERSISTED_CANDIDATE"
     },
@@ -1229,7 +980,6 @@
       "writerCandidates": [
         "src/engine/core/ImpactResolver.ts",
         "src/engine/core/StateImpact.ts",
-        "src/engine/generation/TalentPoolMaintenance.ts",
         "src/engine/tick/phases/phase00_preflight.ts"
       ],
       "readerCandidates": [
@@ -1242,6 +992,7 @@
         "src/engine/economy/koenkaiDemands.ts",
         "src/engine/economy/sponsorshipMutations.ts",
         "src/engine/events/events.ts",
+        "src/engine/generation/TalentPoolMaintenance.ts",
         "src/engine/generation/TalentPoolStateService.ts",
         "src/engine/generation/WorldFactory.ts",
         "src/engine/governance/services/ScandalService.ts",
@@ -2235,7 +1986,6 @@
         "src/engine/core/impactMerge.ts",
         "src/engine/core/world.ts",
         "src/engine/events/chains/chainService.ts",
-        "src/engine/generation/TalentPoolMaintenance.ts",
         "src/engine/npc/execution.ts",
         "src/engine/npc/strategy/NPCStrategyFramework.ts",
         "src/engine/recruitment/scoutingStore.ts",
@@ -3189,44 +2939,6 @@
       "classification": "PERSISTED_CANDIDATE"
     },
     {
-      "name": "npcBidPolicies",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 7,
-      "writerCandidates": [
-        "src/engine/core/StateImpact.ts",
-        "src/engine/generation/TalentPoolNPCRecruitment.ts",
-        "src/engine/npc/execution.ts",
-        "src/engine/tick/phases/phase01_week_npc_ai.ts"
-      ],
-      "readerCandidates": [
-        "src/engine/core/idIntegrity.ts",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/types/save.ts"
-      ],
-      "presenterRefs": [],
-      "uiRefs": [],
-      "classification": "PERSISTED_CANDIDATE"
-    },
-    {
-      "name": "npcScoutingPriorities",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 5,
-      "writerCandidates": [
-        "src/engine/core/StateImpact.ts",
-        "src/engine/tick/phases/phase01_week_npc_ai.ts"
-      ],
-      "readerCandidates": [
-        "src/engine/core/idIntegrity.ts",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/types/save.ts"
-      ],
-      "presenterRefs": [],
-      "uiRefs": [],
-      "classification": "PERSISTED_CANDIDATE"
-    },
-    {
       "name": "objectivesState",
       "persisted": true,
       "deliberatelyNonPersisted": false,
@@ -3609,25 +3321,6 @@
       "classification": "PERSISTED_CANDIDATE"
     },
     {
-      "name": "perceptionCache",
-      "persisted": false,
-      "deliberatelyNonPersisted": true,
-      "referenceCount": 6,
-      "writerCandidates": [
-        "src/engine/core/StateImpact.ts",
-        "src/engine/tick/phases/phase01_week_npc_ai.ts"
-      ],
-      "readerCandidates": [
-        "src/engine/core/idIntegrity.ts",
-        "src/engine/npc/LeaguePerception.ts",
-        "src/engine/npc/perception.ts",
-        "src/engine/types/save.ts"
-      ],
-      "presenterRefs": [],
-      "uiRefs": [],
-      "classification": "DELIBERATELY_NON_PERSISTED"
-    },
-    {
       "name": "personIdentities",
       "persisted": true,
       "deliberatelyNonPersisted": false,
@@ -3861,37 +3554,6 @@
       "classification": "PERSISTED_CANDIDATE"
     },
     {
-      "name": "playerKnowledge",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 12,
-      "writerCandidates": [
-        "src/engine/bookmark/BookmarkService.ts",
-        "src/engine/core/StateImpact.ts",
-        "src/engine/recruitment/scoutingStore.ts",
-        "src/engine/tick/phases/phase01_basho_bouts.ts"
-      ],
-      "readerCandidates": [
-        "src/components/basho/MatchDayViewer.tsx",
-        "src/engine/core/idIntegrity.ts",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/types/save.ts",
-        "src/presenters/projections/rivalStablesProjections.ts",
-        "src/presenters/selectors.ts",
-        "src/presenters/worldAccess.ts",
-        "src/state/game/provider/useSaveQueryActions.ts"
-      ],
-      "presenterRefs": [
-        "src/presenters/projections/rivalStablesProjections.ts",
-        "src/presenters/selectors.ts",
-        "src/presenters/worldAccess.ts"
-      ],
-      "uiRefs": [
-        "src/components/basho/MatchDayViewer.tsx"
-      ],
-      "classification": "PERSISTED_CANDIDATE"
-    },
-    {
       "name": "records",
       "persisted": true,
       "deliberatelyNonPersisted": false,
@@ -4045,6 +3707,165 @@
       "classification": "PERSISTED_CANDIDATE"
     },
     {
+      "name": "recruitment",
+      "persisted": true,
+      "deliberatelyNonPersisted": false,
+      "referenceCount": 138,
+      "writerCandidates": [
+        "src/engine/core/ImpactBuilder.ts",
+        "src/engine/core/ImpactResolver.ts",
+        "src/engine/core/StateImpact.ts",
+        "src/engine/core/impactMerge.ts",
+        "src/engine/core/world.ts",
+        "src/engine/npc/execution.ts",
+        "src/engine/recruitment/scoutingStore.ts",
+        "src/engine/tick/phases/phase01_basho_bouts.ts",
+        "src/engine/tick/phases/phase01_week_npc_ai.ts",
+        "src/engine/tick/phases/phase01_week_recruitment.ts",
+        "src/engine/tick/phases/phase01_week_scouting.ts",
+        "src/engine/tick/phases/phase06_yearly_boundary.ts",
+        "src/engine/tick/phases/welfare/transitions.ts",
+        "src/engine/worldCircuit/WorldCircuitService.ts"
+      ],
+      "readerCandidates": [
+        "src/components/basho/MatchDayViewer.tsx",
+        "src/components/dashboard/AdvisorPanel.tsx",
+        "src/components/dashboard/SponsorRecruitmentWidget.tsx",
+        "src/components/economy/IncomeExpensesCards.tsx",
+        "src/components/media/PressConference.tsx",
+        "src/components/npc/NPCAgentFeed.tsx",
+        "src/components/recruitment/YouthAcademyPanel.tsx",
+        "src/components/scouting/RecruitingTabSections.tsx",
+        "src/components/stable/ChronicleRoomSections.tsx",
+        "src/components/stable/StableHealthPanelSections.tsx",
+        "src/components/stable/StablePageTabs.tsx",
+        "src/constants/engine/economic.ts",
+        "src/constants/engine/economyExtended.ts",
+        "src/constants/engine/recruitment.ts",
+        "src/constants/engine/recruitmentBalance.ts",
+        "src/constants/engine/recruitmentExtended.ts",
+        "src/constants/engine/roster.ts",
+        "src/engine/bookmark/BookmarkService.ts",
+        "src/engine/bout/boutResultApplier.ts",
+        "src/engine/bout/narrative/prelude.ts",
+        "src/engine/calendar/holiday.ts",
+        "src/engine/core/SimulationConfig.ts",
+        "src/engine/core/SimulationRunner.ts",
+        "src/engine/core/idIntegrity.ts",
+        "src/engine/economy/FinanceCalculator.ts",
+        "src/engine/economy/GlobalCupService.ts",
+        "src/engine/economy/loans.ts",
+        "src/engine/economy/mergers.ts",
+        "src/engine/economy/sponsorshipMutations.ts",
+        "src/engine/economy/sponsorshipQueries.ts",
+        "src/engine/economy/staffPosts.ts",
+        "src/engine/events/domains/development.ts",
+        "src/engine/generation/CandidateBuilder.ts",
+        "src/engine/generation/CandidateGenerator.ts",
+        "src/engine/generation/CandidatePoolService.ts",
+        "src/engine/generation/CohortTracking.ts",
+        "src/engine/generation/FamilyBondService.ts",
+        "src/engine/generation/PersonIdentityService.ts",
+        "src/engine/generation/PreSumoBackground.ts",
+        "src/engine/generation/RecruitmentController.ts",
+        "src/engine/generation/RosterFactory.ts",
+        "src/engine/generation/TalentPoolMaintenance.ts",
+        "src/engine/generation/TalentPoolMaterialization.ts",
+        "src/engine/generation/TalentPoolNPCRecruitment.ts",
+        "src/engine/generation/TalentPoolOffers.ts",
+        "src/engine/generation/TalentPoolService.ts",
+        "src/engine/generation/TalentPoolStateService.ts",
+        "src/engine/generation/WorldFactory.ts",
+        "src/engine/generation/competitiveBalance.ts",
+        "src/engine/generation/talentPoolReads.ts",
+        "src/engine/generation/talentPoolScoutingOps.ts",
+        "src/engine/governance/services/governanceReview.ts",
+        "src/engine/legacy/TrainingPhilosophyService.ts",
+        "src/engine/lifecycle/RegistryService.ts",
+        "src/engine/lifecycle/processRetirements.ts",
+        "src/engine/lifecycle/retirementCheck.ts",
+        "src/engine/narrative/postBashoPress/prizes.ts",
+        "src/engine/npc/ForeignSlotPolicy.ts",
+        "src/engine/npc/LeaguePerception.ts",
+        "src/engine/npc/StrategicPlanner.ts",
+        "src/engine/npc/TacticalCoordinator.ts",
+        "src/engine/npc/advisor/AdvisorService.ts",
+        "src/engine/npc/agents/FinanceAgent.ts",
+        "src/engine/npc/agents/RecruitmentAgent.ts",
+        "src/engine/npc/eventSurfacing.ts",
+        "src/engine/npc/factions.ts",
+        "src/engine/npc/npcTypes.ts",
+        "src/engine/npc/perception.ts",
+        "src/engine/npc/personas/NPCPersonaService.ts",
+        "src/engine/npc/personas/oyakataStylePreferences.ts",
+        "src/engine/npc/planOutcomes.ts",
+        "src/engine/npc/strategy/npcRecruitmentStrategy.ts",
+        "src/engine/npc/strategy/npcSponsorStrategy.ts",
+        "src/engine/npc/strategy/npcSponsorStrategyHelpers.ts",
+        "src/engine/npc/ticks.ts",
+        "src/engine/npc/types.ts",
+        "src/engine/npc/weekly/agents.ts",
+        "src/engine/persistence/SerializationService.ts",
+        "src/engine/recruitment/FogOfWarService.ts",
+        "src/engine/recruitment/ScoutingService.ts",
+        "src/engine/recruitment/YouthAcademyService.ts",
+        "src/engine/recruitment/perceivedAbility.ts",
+        "src/engine/recruitment/perceivedTalent.ts",
+        "src/engine/recruitment/scoutMissions.ts",
+        "src/engine/simulation/AutoSimService.ts",
+        "src/engine/tick/phases/index.ts",
+        "src/engine/tick/phases/phase01_week_academy.ts",
+        "src/engine/tick/phases/phase01_week_talent_pool.ts",
+        "src/engine/tick/phases/phase05_monthly_boundary.ts",
+        "src/engine/tick/pipelines/bashoPipeline.ts",
+        "src/engine/tick/pipelines/offSeasonPipeline.ts",
+        "src/engine/types/dynasty.ts",
+        "src/engine/types/economy.ts",
+        "src/engine/types/heya.ts",
+        "src/engine/types/narrative.ts",
+        "src/engine/types/rikishi.ts",
+        "src/engine/types/save.ts",
+        "src/engine/types/talent.ts",
+        "src/engine/utils/citizenshipUtils.ts",
+        "src/engine/utils/identity.ts"
+      ],
+      "presenterRefs": [
+        "src/presenters/engineAccess.ts",
+        "src/presenters/projections/boutProjections.ts",
+        "src/presenters/projections/entitySearchProjections.ts",
+        "src/presenters/projections/historyCohortProjections.ts",
+        "src/presenters/projections/npcAgentProjections.ts",
+        "src/presenters/projections/rivalStablesProjections.ts",
+        "src/presenters/projections/signChanceProjection.ts",
+        "src/presenters/projections/youthAcademyProjections.ts",
+        "src/presenters/rikishi/transformers/publicInjury.ts",
+        "src/presenters/rikishi/transformers/roster.ts",
+        "src/presenters/rikishi/transformers/stats.ts",
+        "src/presenters/selectors.ts",
+        "src/presenters/uiDigest.ts",
+        "src/presenters/worldAccess.ts"
+      ],
+      "uiRefs": [
+        "src/components/basho/MatchDayViewer.tsx",
+        "src/components/dashboard/AdvisorPanel.tsx",
+        "src/components/dashboard/SponsorRecruitmentWidget.tsx",
+        "src/components/economy/IncomeExpensesCards.tsx",
+        "src/components/media/PressConference.tsx",
+        "src/components/npc/NPCAgentFeed.tsx",
+        "src/components/recruitment/YouthAcademyPanel.tsx",
+        "src/components/scouting/RecruitingTabSections.tsx",
+        "src/components/stable/ChronicleRoomSections.tsx",
+        "src/components/stable/StableHealthPanelSections.tsx",
+        "src/components/stable/StablePageTabs.tsx",
+        "src/pages/CandidatePoolPage.tsx",
+        "src/pages/ScoutingPage.tsx",
+        "src/pages/StaffPage.tsx",
+        "src/pages/TalentPoolPage.tsx",
+        "src/pages/YouthAcademyPage.tsx"
+      ],
+      "classification": "PERSISTED_CANDIDATE"
+    },
+    {
       "name": "resolvedDecisionIds",
       "persisted": true,
       "deliberatelyNonPersisted": false,
@@ -4075,7 +3896,6 @@
         "src/engine/core/impactMerge.ts",
         "src/engine/core/world.ts",
         "src/engine/events/chains/chainService.ts",
-        "src/engine/generation/TalentPoolMaintenance.ts",
         "src/engine/npc/execution.ts",
         "src/engine/persistence/SaveSlotService.ts",
         "src/engine/recruitment/scoutingStore.ts",
@@ -4517,7 +4337,6 @@
       "referenceCount": 203,
       "writerCandidates": [
         "src/engine/events/chains/chainService.ts",
-        "src/engine/generation/TalentPoolMaintenance.ts",
         "src/engine/npc/execution.ts",
         "src/engine/tick/phases/phase01_week_governance.ts",
         "src/engine/tick/phases/phase01_week_recruitment.ts",
@@ -4611,6 +4430,7 @@
         "src/engine/generation/QuirkAssignment.ts",
         "src/engine/generation/RosterFactory.ts",
         "src/engine/generation/SponsorGenerator.ts",
+        "src/engine/generation/TalentPoolMaintenance.ts",
         "src/engine/generation/TalentPoolMaterialization.ts",
         "src/engine/generation/TalentPoolNPCRecruitment.ts",
         "src/engine/generation/TalentPoolOffers.ts",
@@ -4623,8 +4443,7 @@
         "src/engine/generation/talentPoolScoutingOps.ts",
         "src/engine/governance/ceremonies/dohyoIri.ts",
         "src/engine/governance/ceremonies/yokozunaAttendants.ts",
-        "src/engine/governance/elections.ts",
-        "src/engine/governance/myosekiMarket.ts"
+        "src/engine/governance/elections.ts"
       ],
       "presenterRefs": [
         "src/presenters/engineAccess.ts",
@@ -4651,6 +4470,83 @@
         "src/pages/NewGameWizard.tsx"
       ],
       "classification": "DELIBERATELY_NON_PERSISTED"
+    },
+    {
+      "name": "runtime",
+      "persisted": true,
+      "deliberatelyNonPersisted": false,
+      "referenceCount": 54,
+      "writerCandidates": [
+        "src/engine/core/ImpactBuilder.ts",
+        "src/engine/core/ImpactResolver.ts",
+        "src/engine/core/StateImpact.ts",
+        "src/engine/core/impactMerge.ts",
+        "src/engine/events/chains/chainService.ts",
+        "src/engine/tick/phases/phase01_week_recruitment.ts"
+      ],
+      "readerCandidates": [
+        "src/app/main.tsx",
+        "src/components/avatar/polishedCatalog.ts",
+        "src/components/basho/boutReplay/replayFx.ts",
+        "src/components/basho/boutReplay/replayLoop.ts",
+        "src/components/basho/boutReplay/replayRuntime.ts",
+        "src/components/basho/boutReplay/useReplayClock.ts",
+        "src/components/dashboard/PreBashoAssessment.tsx",
+        "src/engine/banzuke/publish/snapshot.ts",
+        "src/engine/basho/morningOfDay.ts",
+        "src/engine/calendar/calendar.ts",
+        "src/engine/calendar/holiday.ts",
+        "src/engine/calendar/torikumiHelpers.ts",
+        "src/engine/core/selectors.ts",
+        "src/engine/economy/koenkaiDemands.ts",
+        "src/engine/generation/FamilyNetworkService.ts",
+        "src/engine/generation/RecruitmentController.ts",
+        "src/engine/generation/WorldFactory.ts",
+        "src/engine/governance/services/governanceReview.ts",
+        "src/engine/lifecycle/RegistryService.ts",
+        "src/engine/lifecycle/retireeOyakataConversion.ts",
+        "src/engine/narrative/CrisisService.ts",
+        "src/engine/narrative/PostBashoPressService.ts",
+        "src/engine/npc/decision/LoopDecisionEngine.ts",
+        "src/engine/npc/personas/oyakataStylePreferences.ts",
+        "src/engine/persistence/SerializationService.ts",
+        "src/engine/simulation/AutoSimService.ts",
+        "src/engine/simulation/TournamentSimulator.ts",
+        "src/engine/tick/advanceWithGates.ts",
+        "src/engine/tick/phaseTransitions.ts",
+        "src/engine/tick/phases/phase00_preflight.ts",
+        "src/engine/tick/phases/phase_pre_basho_assessment.ts",
+        "src/engine/tick/tickDaily.ts",
+        "src/engine/types/basho.ts",
+        "src/engine/types/common.ts",
+        "src/engine/types/save.ts",
+        "src/engine/worker/commands/culture.ts",
+        "src/engine/worker/commands/economy.ts",
+        "src/engine/worker/commands/governance.ts",
+        "src/engine/worker/commands/heya.ts",
+        "src/engine/worker/commands/lifecycle.ts",
+        "src/engine/worker/commands/meta.ts",
+        "src/engine/worker/commands/recruitment.ts",
+        "src/engine/worker/digestProjections.ts",
+        "src/engine/worker/engine.worker.ts",
+        "src/engine/worker/runtime.ts",
+        "src/lib/engineUtils.ts",
+        "src/pages/settingsHelpers.ts",
+        "src/presenters/projections/sponsorProjection.ts"
+      ],
+      "presenterRefs": [
+        "src/presenters/projections/sponsorProjection.ts"
+      ],
+      "uiRefs": [
+        "src/components/avatar/polishedCatalog.ts",
+        "src/components/basho/boutReplay/replayFx.ts",
+        "src/components/basho/boutReplay/replayLoop.ts",
+        "src/components/basho/boutReplay/replayRuntime.ts",
+        "src/components/basho/boutReplay/useReplayClock.ts",
+        "src/components/dashboard/PreBashoAssessment.tsx",
+        "src/pages/settingsHelpers.ts"
+      ],
+      "classification": "PERSISTED_CANDIDATE"
     },
     {
       "name": "seed",
@@ -5078,74 +4974,6 @@
       "classification": "PERSISTED_CANDIDATE"
     },
     {
-      "name": "staffCandidatePool",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 6,
-      "writerCandidates": [
-        "src/engine/core/StateImpact.ts",
-        "src/engine/economy/staffPosts.ts"
-      ],
-      "readerCandidates": [
-        "src/engine/generation/PersonIdentityService.ts",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/types/save.ts",
-        "src/pages/StaffPage.tsx"
-      ],
-      "presenterRefs": [],
-      "uiRefs": [
-        "src/pages/StaffPage.tsx"
-      ],
-      "classification": "PERSISTED_CANDIDATE"
-    },
-    {
-      "name": "talentPool",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 31,
-      "writerCandidates": [
-        "src/engine/core/StateImpact.ts",
-        "src/engine/generation/TalentPoolMaintenance.ts",
-        "src/engine/generation/TalentPoolMaterialization.ts",
-        "src/engine/generation/TalentPoolNPCRecruitment.ts",
-        "src/engine/generation/TalentPoolOffers.ts",
-        "src/engine/generation/TalentPoolStateService.ts",
-        "src/engine/generation/WorldFactory.ts",
-        "src/engine/generation/talentPoolScoutingOps.ts",
-        "src/engine/recruitment/scoutMissions.ts",
-        "src/engine/tick/phases/phase01_week_recruitment.ts",
-        "src/engine/tick/phases/phase06_yearly_boundary.ts"
-      ],
-      "readerCandidates": [
-        "src/engine/core/idIntegrity.ts",
-        "src/engine/economy/GlobalCupService.ts",
-        "src/engine/generation/CandidatePoolService.ts",
-        "src/engine/generation/FamilyBondService.ts",
-        "src/engine/generation/PersonIdentityService.ts",
-        "src/engine/generation/TalentPoolScouting.ts",
-        "src/engine/generation/avatarGenerator.ts",
-        "src/engine/generation/talentPoolReads.ts",
-        "src/engine/npc/ForeignSlotPolicy.ts",
-        "src/engine/npc/LeaguePerception.ts",
-        "src/engine/npc/advisor/AdvisorService.ts",
-        "src/engine/npc/agents/RecruitmentAgent.ts",
-        "src/engine/npc/eventSurfacing.ts",
-        "src/engine/npc/strategy/npcRecruitmentStrategy.ts",
-        "src/engine/npc/weekly/agents.ts",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/types/save.ts",
-        "src/engine/worker/commands/lifecycle.ts",
-        "src/presenters/projections/entitySearchProjections.ts",
-        "src/presenters/worldAccess.ts"
-      ],
-      "presenterRefs": [
-        "src/presenters/projections/entitySearchProjections.ts",
-        "src/presenters/worldAccess.ts"
-      ],
-      "uiRefs": [],
-      "classification": "PERSISTED_CANDIDATE"
-    },
-    {
       "name": "trainingState",
       "persisted": true,
       "deliberatelyNonPersisted": false,
@@ -5265,7 +5093,6 @@
         "src/engine/core/StateImpact.ts",
         "src/engine/core/world.ts",
         "src/engine/events/chains/chainService.ts",
-        "src/engine/generation/TalentPoolMaintenance.ts",
         "src/engine/npc/execution.ts",
         "src/engine/recruitment/scoutingStore.ts",
         "src/engine/tick/phases/phase00_preflight.ts",
@@ -5378,7 +5205,7 @@
         "src/engine/generation/HeyaFactory.ts",
         "src/engine/generation/PersonIdentityService.ts",
         "src/engine/generation/RecruitmentController.ts",
-        "src/engine/generation/TalentPoolMaterialization.ts"
+        "src/engine/generation/TalentPoolMaintenance.ts"
       ],
       "presenterRefs": [
         "src/presenters/projections/actionQueue.ts",
@@ -5459,7 +5286,6 @@
         "src/engine/core/ImpactResolver.ts",
         "src/engine/core/StateImpact.ts",
         "src/engine/events/chains/chainService.ts",
-        "src/engine/generation/TalentPoolMaintenance.ts",
         "src/engine/npc/execution.ts",
         "src/engine/tick/phases/phase01_week_governance.ts",
         "src/engine/tick/phases/phase01_week_npc_ai.ts",

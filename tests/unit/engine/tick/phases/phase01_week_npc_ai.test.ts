@@ -311,7 +311,7 @@ describe("phase01_week_npc_ai perceptionCache", () => {
     });
 
     const impact = phase01_week_npc_ai(world);
-    expect(impact.worldFields?.perceptionCache?.["h1"]).toBeDefined();
+    expect(impact.recruitmentUpdates?.perceptionCache?.["h1"]).toBeDefined();
   });
 
   it("merges new snapshots over the existing cache", () => {
@@ -329,11 +329,11 @@ describe("phase01_week_npc_ai perceptionCache", () => {
       playerHeyaId: "player",
       lineage: [],
       rivalriesState: { pairs: {}, version: "1.0.0" } as any,
-      perceptionCache: { "stale-heya": stale },
+      recruitment: { perceptionCache: { "stale-heya": stale } },
     });
 
     const impact = phase01_week_npc_ai(world);
-    const cache = impact.worldFields?.perceptionCache;
+    const cache = impact.recruitmentUpdates?.perceptionCache;
     expect(cache?.["stale-heya"]).toBe(stale);
     expect(cache?.["h1"]).toBeDefined();
   });

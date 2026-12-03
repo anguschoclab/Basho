@@ -64,7 +64,7 @@ export function listVisibleCandidates(
   world: WorldState,
   poolType: TalentPoolType
 ): TalentCandidate[] {
-  const tp = world.talentPool;
+  const tp = world.recruitment.talentPool;
   if (!tp) return [];
   const pool = tp.pools[poolType];
   if (!pool) return [];
@@ -98,7 +98,7 @@ export function listVisibleCandidates(
  * Gets the player's scouting level for a specific candidate.
  */
 export function getCandidateScoutingLevel(world: WorldState, candidateId: Id): number {
-  return world.talentPool?.playerScouting?.[candidateId]?.scoutingLevel ?? 0;
+  return world.recruitment.talentPool?.playerScouting?.[candidateId]?.scoutingLevel ?? 0;
 }
 
 /**
@@ -127,8 +127,8 @@ export function getForeignCountsByHeya(world: WorldState): Map<Id, number> {
     }
   }
 
-  if (world.talentPool) {
-    const tp = world.talentPool;
+  if (world.recruitment.talentPool) {
+    const tp = world.recruitment.talentPool;
     for (const pt of ["high_school", "university", "foreign"] as const) {
       const pool = tp.pools[pt];
       if (!pool) continue;

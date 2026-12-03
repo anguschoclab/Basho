@@ -42,7 +42,7 @@ export function spawnRecruitmentAgent(ctx: RecruitmentAgentContext): Recruitment
   const isRiskTaker = oyakata.traits.risk > 60;
   const isTraditionalist = oyakata.traits.tradition > 70;
 
-  const candidate = world.talentPool?.candidates[candidateId];
+  const candidate = world.recruitment.talentPool?.candidates[candidateId];
   if (!candidate) {
     return {
       maxBid: 0,

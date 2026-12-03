@@ -338,7 +338,7 @@ export function buildTrainingReportSection(world: WorldState): DigestSection | n
  */
 // @keep-export buildAdvisorSection — live via same-file/dispatch call or public API contract
 export function buildAdvisorSection(world: WorldState): DigestSection | null {
-  if (world._autonomousSim) return null;
+  if (world.runtime.autonomousSim) return null;
   const recs = generateRecommendations(world);
   if (!recs.length) return null;
   const items: DigestItem[] = recs.map((r) => ({

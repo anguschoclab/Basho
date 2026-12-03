@@ -50,7 +50,7 @@ describe("P3.7: Monthly market placement", () => {
     const world = makeMockWorld({
       cyclePhase: "interim",
       calendar: { month: 1, currentDay: 3, currentWeek: 1 } as any,
-      _daysSinceLastWeeklyTick: 0,
+      runtime: { daysSinceLastWeeklyTick: 0 },
     });
 
     // This should not throw or crash

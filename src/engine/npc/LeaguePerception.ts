@@ -121,8 +121,8 @@ function buildYushoRace(world: WorldState): YushoRaceSnapshot {
 
 function buildFinanciallyFragileHeyas(world: WorldState): Id[] {
   const ids: Id[] = [];
-  if (world.perceptionCache) {
-    for (const [heyaId, snapshot] of Object.entries(world.perceptionCache)) {
+  if (world.recruitment.perceptionCache) {
+    for (const [heyaId, snapshot] of Object.entries(world.recruitment.perceptionCache)) {
       if (snapshot.runwayBand === "desperate" || snapshot.runwayBand === "critical") {
         ids.push(heyaId);
       }
@@ -173,8 +173,8 @@ function buildRivalryClusters(world: WorldState): RivalryCluster[] {
 }
 
 function topRecruitAvailable(world: WorldState): boolean {
-  if (!world.talentPool?.candidates) return false;
-  return Object.values(world.talentPool.candidates).some(
+  if (!world.recruitment.talentPool?.candidates) return false;
+  return Object.values(world.recruitment.talentPool.candidates).some(
     (c) => c.isEmergentProdigy || c.tags?.includes("amateur_star")
   );
 }

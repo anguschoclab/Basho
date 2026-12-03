@@ -9,7 +9,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import type { Oyakata } from "@/engine/types/oyakata";
 
-import type { StateImpact } from "@/engine/core/StateImpact";
+import { impactHasEffects, type StateImpact } from "@/engine/core/StateImpact";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import {
   THRESHOLD_BOOST_HIGH,
@@ -79,10 +79,7 @@ export function evaluateRule(ctx: StrategyContext, rule: StrategyRule): StateImp
 
   const impact = rule.action(ctx);
   // Check if impact actually did something (rough check via events or updates)
-  const hasChanges =
-    (impact.entities && Object.keys(impact.entities).length > 0) ||
-    (impact.worldFields && Object.keys(impact.worldFields).length > 0) ||
-    (impact.arrayAppends && impact.arrayAppends.length > 0);
+  const hasChanges = impactHasEffects(impact);
 
   if (hasChanges) {
     const event = rule.buildEvent(ctx);
@@ -112,12 +109,7 @@ export function evaluateRule(ctx: StrategyContext, rule: StrategyRule): StateImp
 export function evaluateRulesExclusive(ctx: StrategyContext, rules: StrategyRule[]): StateImpact {
   for (const rule of rules) {
     const impact = evaluateRule(ctx, rule);
-    const hasChanges =
-      (impact.entities && Object.keys(impact.entities).length > 0) ||
-      (impact.worldFields && Object.keys(impact.worldFields).length > 0) ||
-      (impact.arrayAppends && impact.arrayAppends.length > 0) ||
-      (impact.events && impact.events.length > 0);
-    if (hasChanges) {
+    if (impactHasEffects(impact)) {
       return impact; // Stop after first match
     }
   }

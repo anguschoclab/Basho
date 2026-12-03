@@ -50,7 +50,7 @@ function worldWithOccupiedForeignSlot(): WorldState {
       joinedHeyaDate: "2029",
     } as never)
   );
-  world.talentPool = MockFactory.createTalentPool();
+  world.recruitment.talentPool = MockFactory.createTalentPool();
   return world;
 }
 
@@ -59,8 +59,8 @@ function addCandidate(
   pool: "foreign" | "high_school",
   c: TalentCandidate
 ): void {
-  world.talentPool!.candidates[c.candidateId] = c;
-  world.talentPool!.pools[pool].candidatesVisible.push(c.candidateId);
+  world.recruitment.talentPool!.candidates[c.candidateId] = c;
+  world.recruitment.talentPool!.pools[pool].candidatesVisible.push(c.candidateId);
 }
 
 function signedRikishiIds(world: WorldState, impact: StateImpact): Set<string> {
@@ -130,7 +130,7 @@ describe("fillVacanciesForNPCWithBidding — slot invariant", () => {
   it("with a free slot, a foreign candidate can be signed", () => {
     const world = makeMockWorld({ week: 1, year: 2030 });
     seedHeyaAndOyakata(world, []);
-    world.talentPool = MockFactory.createTalentPool();
+    world.recruitment.talentPool = MockFactory.createTalentPool();
     const foreignCand = MockFactory.createCandidate("fc2", {
       candidateId: "fc2",
       nationality: "Georgia",
@@ -151,7 +151,7 @@ describe("fillVacanciesForNPCWithBidding — slot invariant", () => {
     // bid on. The resolution loop must track slot consumption per heya.
     const world = makeMockWorld({ week: 1, year: 2030 });
     seedHeyaAndOyakata(world, []);
-    world.talentPool = MockFactory.createTalentPool();
+    world.recruitment.talentPool = MockFactory.createTalentPool();
     for (let i = 0; i < 3; i++) {
       addCandidate(
         world,
@@ -304,12 +304,12 @@ describe("offer path — slot semantics", () => {
     // The candidate must exist in BOTH stores — tickWeekCandidatePool prunes
     // candidatePool entries absent from the main talentPool.
     addCandidate(world, "foreign", foreignCand);
-    world.candidatePool = MockFactory.createTalentPool();
-    world.candidatePool.candidates[foreignCand.candidateId] = foreignCand;
+    world.recruitment.candidatePool = MockFactory.createTalentPool();
+    world.recruitment.candidatePool.candidates[foreignCand.candidateId] = foreignCand;
 
     const impact = tickWeekCandidatePool(world);
     const resolved = resolveImpacts(world, [impact]);
-    const cand = resolved.candidatePool?.candidates["fc-suitors"];
+    const cand = resolved.recruitment.candidatePool?.candidates["fc-suitors"];
     // Must not be signed to the occupied heya — either the eligible suitor
     // wins, or the candidate stays unsigned.
     expect(cand?.competingSuitors[0]?.heyaId).not.toBe(HEYA);
@@ -322,7 +322,7 @@ describe("finalizeSignedCandidates — last-line slot guard", () => {
       await import("@/engine/generation/TalentPoolMaterialization");
     const world = makeMockWorld({ week: 1, year: 2030 });
     seedHeyaAndOyakata(world, []);
-    world.talentPool = MockFactory.createTalentPool();
+    world.recruitment.talentPool = MockFactory.createTalentPool();
     for (let i = 0; i < 2; i++) {
       const c = MockFactory.createCandidate(`fc-final${i}`, {
         candidateId: `fc-final${i}`,
@@ -334,7 +334,7 @@ describe("finalizeSignedCandidates — last-line slot guard", () => {
       c.competingSuitors = [
         { heyaId: HEYA, offerType: "standard", interestBand: "high", deadlineWeek: 1 },
       ];
-      world.talentPool!.candidates[c.candidateId] = c;
+      world.recruitment.talentPool!.candidates[c.candidateId] = c;
     }
 
     const impact = finalizeSignedCandidates(world);
@@ -360,7 +360,7 @@ describe("fillVacanciesForNPC — citizenship-aware slot check", () => {
         joinedHeyaDate: "2024",
       } as never)
     );
-    world.talentPool = MockFactory.createTalentPool();
+    world.recruitment.talentPool = MockFactory.createTalentPool();
 
     const foreignCand = MockFactory.createCandidate("fc3", {
       candidateId: "fc3",
@@ -386,7 +386,7 @@ describe("fillVacanciesForNPC — citizenship-aware slot check", () => {
     // call must see the slot consumed by the first signing.
     const world = makeMockWorld({ week: 1, year: 2030 });
     seedHeyaAndOyakata(world, []);
-    world.talentPool = MockFactory.createTalentPool();
+    world.recruitment.talentPool = MockFactory.createTalentPool();
     for (let i = 0; i < 2; i++) {
       addCandidate(
         world,
@@ -427,7 +427,7 @@ describe("fillVacanciesForNPC — citizenship-aware slot check", () => {
     );
     // activeRikishiIds must reflect the desynced rikishi for the scan to see it.
     world.activeRikishiIds = new Set(["r-foreign"]);
-    world.talentPool = MockFactory.createTalentPool();
+    world.recruitment.talentPool = MockFactory.createTalentPool();
     addCandidate(
       world,
       "foreign",

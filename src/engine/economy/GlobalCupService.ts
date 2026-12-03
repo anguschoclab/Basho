@@ -24,7 +24,7 @@ import { SeededRNG } from "@/engine/core/rng";
 
 
 function findTalentCandidate(world: WorldState, id: string) {
-  const candidates = world.talentPool?.candidates;
+  const candidates = world.recruitment.talentPool?.candidates;
   if (!candidates) return undefined;
   return Object.values(candidates).find((c) => c.candidateId === id || c.personId === id);
 }
@@ -106,7 +106,7 @@ function selectParticipants(world: WorldState): GlobalCupParticipant[] {
     seed: i + 1,
   }));
 
-  const talentPool = world.talentPool;
+  const talentPool = world.recruitment.talentPool;
   const foreignCandidates = [];
   if (talentPool) {
     for (const c of Object.values(talentPool.candidates)) {

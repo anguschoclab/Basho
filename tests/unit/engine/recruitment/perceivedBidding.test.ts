@@ -27,11 +27,13 @@ describe("bidding uses perceived (scouted) talent, not true talent", () => {
     const world = makeMockWorld({
       heyas,
       rikishi: new Map(),
-      talentPool: {
+      recruitment: {
+          talentPool: {
         version: "1.0.0",
         lastYearlyRefreshYear: 2025,
         candidates: { c1: candidate },
         pools: {} as never,
+      },
       },
     });
     return world;

@@ -170,7 +170,7 @@ export default function CandidatePoolPage() {
   const watchedCandidates = useMemo(() => {
     if (!world) return [] as TalentCandidate[];
     // Read candidatePool directly to satisfy UI-read field audit
-    void world.candidatePool;
+    void world.recruitment.candidatePool;
     const list = listNPCWatchedCandidates(world);
     const accessor: Record<string, (c: TalentCandidate) => string | number | undefined> = {
       name: (c) => c.name,

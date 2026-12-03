@@ -77,7 +77,7 @@ export function getGlobalCupChampion(world: WorldState): Rikishi | undefined {
 }
 
 export function getTalentPool(world: WorldState): TalentPoolWorldState | undefined {
-  return world.talentPool;
+  return world.recruitment.talentPool;
 }
 
 /**
@@ -95,7 +95,7 @@ export function resolveBoutParticipant(
   if (direct) return direct;
   const candidateId = uiLike.candidateId ?? uiLike.id;
   if (!candidateId) return undefined;
-  const candidate = world.talentPool?.candidates?.[candidateId];
+  const candidate = world.recruitment.talentPool?.candidates?.[candidateId];
   if (!candidate) return undefined;
   const rng = rngFromSeed(`compare_${candidateId}_${world.year}`, "scouting", "materialize");
   return convertCandidateToRikishi({

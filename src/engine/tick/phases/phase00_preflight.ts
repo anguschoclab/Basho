@@ -33,11 +33,11 @@ export function phase00_preflight(world: WorldState): StateImpact {
   // 1. Shallow clone for base properties
   const dayIndexGlobal = (world.dayIndexGlobal ?? 0) + 1;
   const _interimDaysRemaining =
-    world._interimDaysRemaining != null
-      ? world._interimDaysRemaining - 1
-      : world._interimDaysRemaining;
+    world.runtime.interimDaysRemaining != null
+      ? world.runtime.interimDaysRemaining - 1
+      : world.runtime.interimDaysRemaining;
   const _postBashoDays =
-    world._postBashoDays != null ? world._postBashoDays - 1 : world._postBashoDays;
+    world.runtime.postBashoDays != null ? world.runtime.postBashoDays - 1 : world.runtime.postBashoDays;
 
   // 2. Advance calendar (day) - Purely
   const { calendar, monthBoundary, yearBoundary } = advanceCalendarDay(world);
@@ -45,8 +45,8 @@ export function phase00_preflight(world: WorldState): StateImpact {
 
   // Use ImpactBuilder for world field updates
   builder.updateWorldField("dayIndexGlobal", dayIndexGlobal);
-  builder.updateWorldField("_interimDaysRemaining", _interimDaysRemaining);
-  builder.updateWorldField("_postBashoDays", _postBashoDays);
+  builder.updateRuntime({ interimDaysRemaining: _interimDaysRemaining });
+  builder.updateRuntime({ postBashoDays: _postBashoDays });
   builder.updateWorldField("calendar", calendar);
   builder.updateWorldField("week", currentWeek);
 
@@ -70,8 +70,8 @@ export function phase00_preflight(world: WorldState): StateImpact {
   }
 
   // 5/6. Loop decisions: auto-resolve in autonomous runs, otherwise surface for the player.
-  if (world._autonomousSim) {
-    builder.merge(autonomouslyResolveDecisions(world, world._autonomousPolicy ?? "balanced"));
+  if (world.runtime.autonomousSim) {
+    builder.merge(autonomouslyResolveDecisions(world, world.runtime.autonomousPolicy ?? "balanced"));
   } else {
     const decisionsImpact = evaluatePendingDecisions(world);
     builder.merge(decisionsImpact);
@@ -106,7 +106,7 @@ function advanceCalendarDay(world: WorldState): {
 
   // The weekly gate fires only on the exact threshold crossing; blocked gate
   // days hold the counter there without re-rolling the week.
-  const daysSinceTick = (world._daysSinceLastWeeklyTick ?? 0) + 1;
+  const daysSinceTick = (world.runtime.daysSinceLastWeeklyTick ?? 0) + 1;
   if (daysSinceTick === WEEKLY_TICK_THRESHOLD) cal.currentWeek += 1;
 
   return {
@@ -123,13 +123,13 @@ function checkPhaseTransition(
   // V14-R04: advanceOneDay's suppressPhaseTransition opt pins the world in its
   // current phase for this tick — used by the AutoSim kyushu tail so the
   // deferred yearly boundary can roll without flipping into active_basho.
-  if (world._suppressPhaseTransition) return undefined;
+  if (world.runtime.suppressPhaseTransition) return undefined;
 
   const prev = world.cyclePhase;
 
   switch (world.cyclePhase) {
     case "pre_basho": {
-      if ((world._interimDaysRemaining ?? 0) <= 0) {
+      if ((world.runtime.interimDaysRemaining ?? 0) <= 0) {
         const bashoName = world.currentBashoName || "hatsu";
         const basho = initializeBasho(world, bashoName);
 
@@ -171,12 +171,12 @@ function checkPhaseTransition(
       break;
     }
     case "post_basho": {
-      if ((world._postBashoDays ?? 0) <= 0) {
+      if ((world.runtime.postBashoDays ?? 0) <= 0) {
         const nextPhase: CyclePhase = "interim";
         builder.updateWorldField("cyclePhase", nextPhase);
         const current = world.currentBashoName ?? "hatsu";
         const next = getNextBasho(current);
-        builder.updateWorldField("_interimDaysRemaining", getInterimWeeks(current, next) * 7 - 7);
+        builder.updateRuntime({ interimDaysRemaining: getInterimWeeks(current, next) * 7 - 7 });
         // Publish the next banzuke at the post_basho → interim boundary —
         // the same canonical publish the interactive END_BASHO and AutoSim
         // paths run. The tick-driven drain (holiday, headless advance) is the
@@ -192,7 +192,7 @@ function checkPhaseTransition(
       break;
     }
     case "interim": {
-      if ((world._interimDaysRemaining ?? 0) <= INTERIM_WARNING_THRESHOLD) {
+      if ((world.runtime.interimDaysRemaining ?? 0) <= INTERIM_WARNING_THRESHOLD) {
         const nextPhase: CyclePhase = "banzuke_reveal";
         builder.updateWorldField("cyclePhase", nextPhase);
         logTransition(world, prev, nextPhase, "The official banzuke has been published.");
@@ -201,7 +201,7 @@ function checkPhaseTransition(
       break;
     }
     case "banzuke_reveal": {
-      if ((world._interimDaysRemaining ?? 0) <= 7) {
+      if ((world.runtime.interimDaysRemaining ?? 0) <= 7) {
         const nextPhase: CyclePhase = "pre_basho";
         builder.updateWorldField("cyclePhase", nextPhase);
         logTransition(world, prev, nextPhase, "Final preparations for the upcoming basho begin.");

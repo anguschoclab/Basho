@@ -57,6 +57,70 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
     expect(statsUpdate.stats).toEqual({ speed: 70 });
   });
 
+  it("runtimeUpdates merge key-level — disjoint subfield writes compose without clobbering", () => {
+    // The segmentation-critical guarantee: runtime subfields were independent
+    // top-level world fields before the move; the runtimeUpdates channel must
+    // preserve exactly that composability or the migration is not behavior-
+    // preserving. A whole-object worldFields.runtime write would clobber
+    // siblings — which is why `runtime` is excluded from WritableWorldFields.
+    const i1 = createImpactBuilder("t1").updateRuntime({ interimDaysRemaining: 30 }).build();
+    const i2 = createImpactBuilder("t2").updateRuntime({ postBashoDays: 7 }).build();
+    const merged = mergeImpacts([i1, i2]);
+    expect(merged.runtimeUpdates?.interimDaysRemaining).toBe(30);
+    expect(merged.runtimeUpdates?.postBashoDays).toBe(7);
+  });
+
+  it("runtimeUpdates resolve granularly — sibling subfields survive disjoint writes", () => {
+    const world = MockFactory.createWorld();
+    world.runtime.interimDaysRemaining = 41;
+    world.runtime.populationTarget = 585;
+
+    const i1 = createImpactBuilder("t1").updateRuntime({ interimDaysRemaining: 40 }).build();
+    const out = resolveImpacts(world, [i1]);
+    // The written subfield updates; the untouched sibling survives.
+    expect(out.runtime.interimDaysRemaining).toBe(40);
+    expect(out.runtime.populationTarget).toBe(585);
+  });
+
+  it("runtimeUpdates last-write-wins per key across a batch", () => {
+    const world = MockFactory.createWorld();
+    const i1 = createImpactBuilder("t1").updateRuntime({ interimDaysRemaining: 30 }).build();
+    const i2 = createImpactBuilder("t2").updateRuntime({ interimDaysRemaining: 29 }).build();
+    const out = resolveImpacts(world, [i1, i2]);
+    expect(out.runtime.interimDaysRemaining).toBe(29);
+  });
+
+  it("recruitmentUpdates merge key-level — disjoint subfield writes compose without clobbering", () => {
+    // Same segmentation-critical guarantee as runtimeUpdates: the eight
+    // recruitment fields were independent top-level world fields before the
+    // move; granular merging preserves exactly that composability.
+    const i1 = createImpactBuilder("t1").updateRecruitment({ npcScoutingPriorities: { h1: "active" } }).build();
+    const i2 = createImpactBuilder("t2").updateRecruitment({ perceptionCache: { h1: {} as never } }).build();
+    const merged = mergeImpacts([i1, i2]);
+    expect(merged.recruitmentUpdates?.npcScoutingPriorities?.h1).toBe("active");
+    expect(merged.recruitmentUpdates?.perceptionCache?.h1).toEqual({});
+  });
+
+  it("recruitmentUpdates resolve granularly — sibling subfields survive disjoint writes", () => {
+    const world = MockFactory.createWorld();
+    world.recruitment.npcScoutingPriorities = { h1: "passive" };
+    world.recruitment.playerKnowledge = { scouting: {}, bookmarks: [] };
+
+    const i1 = createImpactBuilder("t1").updateRecruitment({ npcScoutingPriorities: { h1: "aggressive" } }).build();
+    const out = resolveImpacts(world, [i1]);
+    // The written subfield updates; the untouched sibling survives.
+    expect(out.recruitment.npcScoutingPriorities?.h1).toBe("aggressive");
+    expect(out.recruitment.playerKnowledge).toEqual({ scouting: {}, bookmarks: [] });
+  });
+
+  it("recruitmentUpdates last-write-wins per key across a batch", () => {
+    const world = MockFactory.createWorld();
+    const i1 = createImpactBuilder("t1").updateRecruitment({ npcScoutingPriorities: { h1: "active" } }).build();
+    const i2 = createImpactBuilder("t2").updateRecruitment({ npcScoutingPriorities: { h1: "none" } }).build();
+    const out = resolveImpacts(world, [i1, i2]);
+    expect(out.recruitment.npcScoutingPriorities?.h1).toBe("none");
+  });
+
   it("a later collection add supersedes an earlier delete of the same entity", () => {
     const del = createImpactBuilder("t1").deleteHeya("h1").build();
     const add = createImpactBuilder("t2").addHeya({ id: "h1" } as never).build();

@@ -22,7 +22,7 @@ describe("advanceOffSeason — kyushu year-roll tail", () => {
       cyclePhase: "post_basho",
       currentBashoName: "hatsu",
       calendar: { month: 11, currentDay: 10, currentWeek: 46 } as never,
-      _autonomousSim: true,
+      runtime: { autonomousSim: true },
     });
 
     const result = advanceOffSeason(world, "kyushu");

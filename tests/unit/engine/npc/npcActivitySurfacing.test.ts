@@ -24,7 +24,7 @@ describe("NPC Activity Surfacing Heuristics", () => {
 
     it("surfaces major importance for scouted talent", () => {
       const candidate = { candidateId: "c2" } as any;
-      world.talentPool = {
+      world.recruitment.talentPool = {
         playerScouting: {
           c2: { scoutingLevel: 2 },
         },

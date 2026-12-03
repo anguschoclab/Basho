@@ -13,16 +13,12 @@ import type { StateImpact } from "@/engine/core/StateImpact";
 import { tickWeekScouting } from "@/engine/recruitment/scoutingStore";
 import { tickScoutMissions } from "@/engine/recruitment/scoutMissions";
 import { mergeImpacts } from "@/engine/core/impactMerge";
+import { impactHasEffects } from "@/engine/core/StateImpact";
 
 export function phase01_week_scouting(world: WorldState): StateImpact {
   const base = tickWeekScouting(world);
   const missions = tickScoutMissions(world);
   // Passthrough when nothing returned — keeps the phase's impact shape
   // identical to tickWeekScouting's on quiet weeks.
-  const empty =
-    !missions.worldFields &&
-    !missions.entities &&
-    !missions.collections &&
-    !(missions.events?.length ?? 0);
-  return empty ? base : mergeImpacts([base, missions]);
+  return impactHasEffects(missions) ? mergeImpacts([base, missions]) : base;
 }

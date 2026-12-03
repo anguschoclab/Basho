@@ -109,26 +109,28 @@ describe("audit: stale-base snapshot merges", () => {
         ["npc", makeMockHeya("npc", { reputation: 100 })],
       ]),
       week: 3,
-      talentPool: {
-        candidates: { c1: candidate },
-        pools: {
-          high_school: { candidatesVisible: ["c1"], candidatesHidden: [] },
-          university: { candidatesVisible: [], candidatesHidden: [] },
-          foreign: { candidatesVisible: [], candidatesHidden: [] },
-        },
-      } as never,
-      candidatePool: {
-        candidates: {},
-        pools: {
-          high_school: { candidatesVisible: [], candidatesHidden: [] },
-          university: { candidatesVisible: [], candidatesHidden: [] },
-          foreign: { candidatesVisible: [], candidatesHidden: [] },
-        },
-      } as never,
+      recruitment: {
+        talentPool: {
+          candidates: { c1: candidate },
+          pools: {
+            high_school: { candidatesVisible: ["c1"], candidatesHidden: [] },
+            university: { candidatesVisible: [], candidatesHidden: [] },
+            foreign: { candidatesVisible: [], candidatesHidden: [] },
+          },
+        } as never,
+        candidatePool: {
+          candidates: {},
+          pools: {
+            high_school: { candidatesVisible: [], candidatesHidden: [] },
+            university: { candidatesVisible: [], candidatesHidden: [] },
+            foreign: { candidatesVisible: [], candidatesHidden: [] },
+          },
+        } as never,
+      },
     });
 
     const resolved = resolveImpacts(world, [phase01_week_candidate_pool(world)]);
-    const c = resolved.candidatePool!.candidates["c1"];
+    const c = resolved.recruitment.candidatePool!.candidates["c1"];
     // talentSeed 95 + rep 100 → probability >1 → guaranteed suitor.
     // Before the fix, tickWeekCandidatePool's stale snapshot erased them.
     expect(c?.competingSuitors?.length).toBeGreaterThan(0);
@@ -207,7 +209,8 @@ describe("audit: stale-base snapshot merges", () => {
   it("tickWeekTalentPool does not mutate the input world's pool arrays", () => {
     const world = makeMockWorld({
       week: 2,
-      talentPool: {
+      recruitment: {
+          talentPool: {
         candidates: {},
         pools: {
           high_school: { candidatesVisible: [], candidatesHidden: ["a", "b", "c"] },
@@ -215,10 +218,11 @@ describe("audit: stale-base snapshot merges", () => {
           foreign: { candidatesVisible: [], candidatesHidden: [] },
         },
       } as never,
+      },
     });
     tickWeekTalentPool(world);
-    expect(world.talentPool!.pools.high_school.candidatesHidden).toEqual(["a", "b", "c"]);
-    expect(world.talentPool!.pools.high_school.candidatesVisible).toEqual([]);
+    expect(world.recruitment.talentPool!.pools.high_school.candidatesHidden).toEqual(["a", "b", "c"]);
+    expect(world.recruitment.talentPool!.pools.high_school.candidatesVisible).toEqual([]);
   });
 
   it("withdrawRikishi detects in-bout injuries via the week the injury occurred", () => {

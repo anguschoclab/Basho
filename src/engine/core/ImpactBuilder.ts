@@ -313,6 +313,38 @@ export class ImpactBuilder {
    * The writable set is shared with StateImpact.worldFields — see
    * WritableWorldFields in StateImpact.ts.
    */
+  /**
+   * Write runtime-control segment subfields (interimDaysRemaining,
+   * postBashoDays, recruitmentWindow, ...). Granular and composable: each
+   * subfield merges independently, exactly as the pre-segmentation flat
+   * world fields did. Never use `updateWorldField` for runtime subfields —
+   * `runtime` is deliberately excluded from WritableWorldFields because
+   * whole-object replacement would clobber sibling subfields.
+   */
+  updateRuntime(fields: Partial<import("@/engine/types/world").RuntimeControlState>): ImpactBuilder {
+    if (!this.impact.runtimeUpdates) {
+      this.impact.runtimeUpdates = {};
+    }
+    Object.assign(this.impact.runtimeUpdates, fields);
+    return this;
+  }
+
+  /**
+   * Write recruitment-segment subfields (talentPool, candidatePool,
+   * playerKnowledge, ...). Granular and composable: each subfield merges
+   * independently, exactly as the pre-segmentation flat world fields did.
+   * Never use `updateWorldField` for recruitment subfields — `recruitment`
+   * is deliberately excluded from WritableWorldFields because whole-object
+   * replacement would clobber sibling subfields.
+   */
+  updateRecruitment(fields: Partial<import("@/engine/types/world").RecruitmentState>): ImpactBuilder {
+    if (!this.impact.recruitmentUpdates) {
+      this.impact.recruitmentUpdates = {};
+    }
+    Object.assign(this.impact.recruitmentUpdates, fields);
+    return this;
+  }
+
   updateWorldField<K extends keyof WritableWorldFields>(
     field: K,
     value: WorldState[K]
@@ -522,6 +554,14 @@ export class ImpactBuilder {
       if (!this.impact.worldFields) this.impact.worldFields = {};
       Object.assign(this.impact.worldFields, other.worldFields);
     }
+    if (other.runtimeUpdates) {
+      if (!this.impact.runtimeUpdates) this.impact.runtimeUpdates = {};
+      Object.assign(this.impact.runtimeUpdates, other.runtimeUpdates);
+    }
+    if (other.recruitmentUpdates) {
+      if (!this.impact.recruitmentUpdates) this.impact.recruitmentUpdates = {};
+      Object.assign(this.impact.recruitmentUpdates, other.recruitmentUpdates);
+    }
 
     // Merge array appends
     if (other.arrayAppends) {
@@ -609,8 +649,20 @@ export function createImpactBuilder(source: string): ImpactBuilder {
  * full progressive resolution use `resolveImpacts(world, [builder.build()])`.
  */
 export function worldWithQueuedFields(world: WorldState, builder: ImpactBuilder): WorldState {
-  const queued = builder.build().worldFields;
-  return queued ? ({ ...world, ...queued } as WorldState) : world;
+  const built = builder.build();
+  const queued = built.worldFields;
+  let out = queued ? ({ ...world, ...queued } as WorldState) : world;
+  // Segment channels must fold into the nested substructures or downstream
+  // read-modify-write producers compose on stale state — the same hole as
+  // the flat worldFields era, one level down. Copy-on-write: never mutate
+  // the input world's nested objects.
+  if (built.recruitmentUpdates) {
+    out = { ...out, recruitment: { ...out.recruitment, ...built.recruitmentUpdates } };
+  }
+  if (built.runtimeUpdates) {
+    out = { ...out, runtime: { ...out.runtime, ...built.runtimeUpdates } };
+  }
+  return out;
 }
 
 /**

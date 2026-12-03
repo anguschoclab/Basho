@@ -49,6 +49,8 @@ export const MockFactory = {
       staff: new Map(),
       history: [],
       ftue: { isActive: false, bashoCompleted: 0, suppressedEvents: [] },
+      runtime: {},
+      recruitment: {},
       records: createDefaultRecords(),
       calendar: { year: DEFAULT_START_YEAR, month: 1, currentDay: 1, currentWeek: 1 },
       historicalRikishi: new Map(),

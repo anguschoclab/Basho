@@ -72,7 +72,7 @@ function createDefaultTalentPoolState(world: WorldState): TalentPoolWorldState {
  * assigning it to the input world. Callers persist via updateWorldField.
  */
 export function ensureTalentPoolState(world: WorldState): TalentPoolWorldState {
-  return world.talentPool ?? createDefaultTalentPoolState(world);
+  return world.recruitment.talentPool ?? createDefaultTalentPoolState(world);
 }
 
 // Real JSA has no releases or free agency: a rikishi who leaves a stable
@@ -122,12 +122,12 @@ export function refreshAllPools(world: WorldState): StateImpact {
     nextPools[pt] = pool;
   });
 
-  builder.updateWorldField("talentPool", {
+  builder.updateRecruitment({ talentPool: {
     ...tp,
     candidates: nextCandidates,
     pools: nextPools,
     lastYearlyRefreshYear: world.year,
-  });
+  } });
 
   return builder.build();
 }
@@ -231,13 +231,13 @@ export function tickTalentPoolYear(world: WorldState): StateImpact {
     nextPools[poolType] = pool;
   }
 
-  builder.updateWorldField("talentPool", {
+  builder.updateRecruitment({ talentPool: {
     ...tp,
     pools: nextPools,
     candidates: nextCandidates,
     lastYearlyRefreshYear: currentYear,
     departedIds: departed.size > 0 ? [...departed] : tp.departedIds,
-  });
+  } });
 
   return builder.build();
 }

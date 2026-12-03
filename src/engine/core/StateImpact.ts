@@ -88,15 +88,11 @@ export type WritableWorldFields = Pick<
   | "week"
   | "dayIndexGlobal"
   | "cyclePhase"
-  | "_postBashoMeta"
-  | "_recruitmentWindow"
   | "closedHeyas"
   | "currentBasho"
   | "currentBashoName"
   | "customKeshoConfigs"
   | "ozekiKadoban"
-  | "_interimDaysRemaining"
-  | "_postBashoDays"
   | "calendar"
   | "history"
   | "awardLog"
@@ -105,19 +101,13 @@ export type WritableWorldFields = Pick<
   | "ftue"
   | "rivalriesState"
   | "activeRikishiIds"
-  | "_preBashoAssessment"
   | "sponsorPool"
   | "myosekiMarket"
   | "objectivesState"
   | "achievements"
-  | "_daysSinceLastWeeklyTick"
   | "governanceLog"
   | "pendingExhibitions"
   | "bloodlineRegistry"
-  | "npcScoutingPriorities"
-  | "npcBidPolicies"
-  | "talentPool"
-  | "candidatePool"
   | "sparringPairs"
   | "records"
   | "hallOfFame"
@@ -127,7 +117,6 @@ export type WritableWorldFields = Pick<
   | "heyas"
   | "transientContext"
   | "settings"
-  | "playerKnowledge"
   | "globalCup"
   | "chronicle"
   | "globalKimariteStats"
@@ -139,8 +128,6 @@ export type WritableWorldFields = Pick<
   | "playerHeyaId"
   | "activeChains"
   | "chainCooldowns"
-  | "activeScoutMissions"
-  | "staffCandidatePool"
   | "pendingRikishiRequests"
   | "pendingDegeikoInvites"
   | "factionPostures"
@@ -159,7 +146,6 @@ export type WritableWorldFields = Pick<
   | "bashoNpcPosture"
   | "currentBanzuke"
   | "historyIndex"
-  | "perceptionCache"
   | "heyaBrandIdentities"
   | "gameOver"
   | "personIdentities"
@@ -252,6 +238,26 @@ export interface StateImpact {
    */
   worldFields?: Partial<WritableWorldFields>;
 
+  /**
+   * Runtime-control segment updates — granular subfield writes merged
+   * shallowly into `world.runtime` at resolution time. This channel exists
+   * because the runtime segment's subfields are independently writable
+   * (they were independent top-level fields before segmentation): a
+   * whole-object `worldFields.runtime` write would clobber sibling
+   * subfields, so `runtime` is deliberately absent from WritableWorldFields.
+   * Merge semantics: key-level last-write-wins, matching the pre-migration
+   * flat-field behavior exactly.
+   */
+  runtimeUpdates?: Partial<import("@/engine/types/world").RuntimeControlState>;
+
+  /**
+   * Recruitment-segment granular updates — same composability contract as
+   * runtimeUpdates: each subfield merges independently, exactly as the
+   * pre-segmentation flat world fields did. `recruitment` is deliberately
+   * excluded from WritableWorldFields; never write it whole-object.
+   */
+  recruitmentUpdates?: Partial<import("@/engine/types/world").RecruitmentState>;
+
   /** Canonical person identity upserts, merged by person id. */
   personIdentityUpserts?: Map<string, PersonIdentity>;
   /** Per-heya cultural state patches, merged by heya id. */
@@ -329,9 +335,53 @@ export function isStateImpact(value: unknown): value is StateImpact {
     impact.collections ||
     impact.deletedEntities ||
     impact.worldFields ||
+    impact.runtimeUpdates ||
+    impact.recruitmentUpdates ||
     impact.arrayAppends ||
     impact.events
   );
+}
+
+/**
+ * Canonical impact-emptiness test — true when ANY channel carries ANY payload.
+ *
+ * Segmentation surfaced a defect class: hand-rolled emptiness checks across
+ * the codebase tested only a subset of channels (typically `worldFields`) and
+ * went silently blind when an impact carried effects exclusively through
+ * newer channels (recruitmentUpdates / runtimeUpdates / culturePatches /
+ * personIdentityUpserts). Every consumer deciding "did this impact do
+ * anything?" — phase passthrough tests, NPC strategy execution gates,
+ * overlay absorption — must use this helper rather than rolling its own
+ * subset test. Channel-aware: empty objects/arrays/Maps in a channel do not
+ * count as effects.
+ */
+export function impactHasEffects(impact: StateImpact): boolean {
+  const nonEmptyKeys = (obj: object | undefined): boolean =>
+    !!obj && Object.keys(obj).length > 0;
+
+  if (nonEmptyKeys(impact.worldFields)) return true;
+  if (nonEmptyKeys(impact.recruitmentUpdates)) return true;
+  if (nonEmptyKeys(impact.runtimeUpdates)) return true;
+  if ((impact.events?.length ?? 0) > 0) return true;
+  if ((impact.personIdentityUpserts?.size ?? 0) > 0) return true;
+  if ((impact.culturePatches?.size ?? 0) > 0) return true;
+  if (impact.arrayAppends?.some((a) => a.items.length > 0)) return true;
+
+  // Map-valued channels: entities / deletedEntities — any sub-map with any entry.
+  for (const bag of [impact.entities, impact.deletedEntities] as const) {
+    if (!bag) continue;
+    for (const v of Object.values(bag)) {
+      if (v instanceof Map && v.size > 0) return true;
+      if (Array.isArray(v) && v.length > 0) return true;
+    }
+  }
+  // Array-valued channel: collections — any sub-array with any entry.
+  if (impact.collections) {
+    for (const v of Object.values(impact.collections)) {
+      if (Array.isArray(v) && v.length > 0) return true;
+    }
+  }
+  return false;
 }
 
 /**

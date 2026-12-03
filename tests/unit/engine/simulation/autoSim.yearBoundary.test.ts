@@ -20,7 +20,7 @@ describe("P1.3: AutoSim year boundary (natural pipeline)", () => {
         currentDay: 31,
         currentWeek: 52,
       } as any,
-      _interimDaysRemaining: 10,
+      runtime: { interimDaysRemaining: 10 },
     });
 
     // Advance one day — should cross to Jan 1 of next year
@@ -43,7 +43,7 @@ describe("P1.3: AutoSim year boundary (natural pipeline)", () => {
         currentDay: 31,
         currentWeek: 52,
       } as any,
-      _interimDaysRemaining: 10,
+      runtime: { interimDaysRemaining: 10 },
     });
 
     const result = advanceOneDay(world);
@@ -62,7 +62,7 @@ describe("P1.3: AutoSim year boundary (natural pipeline)", () => {
         currentDay: 31,
         currentWeek: 52,
       } as any,
-      _interimDaysRemaining: 10,
+      runtime: { interimDaysRemaining: 10 },
     });
 
     let result = world;

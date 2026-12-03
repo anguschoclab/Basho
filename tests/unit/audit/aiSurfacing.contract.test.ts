@@ -70,7 +70,7 @@ describe("WS7 surfacing contract — emitted events reach the feed", () => {
     );
     world.oyakata.set("o-a", MockFactory.createOyakata("o-a", { heyaId: "heya-a" }));
     world.playerHeyaId = "h-player";
-    world.talentPool = MockFactory.createTalentPool();
+    world.recruitment.talentPool = MockFactory.createTalentPool();
     const foreignCand = MockFactory.createCandidate("fc1", {
       candidateId: "fc1",
       nationality: "Georgia",
@@ -79,8 +79,8 @@ describe("WS7 surfacing contract — emitted events reach the feed", () => {
       birthYear: 2012, // 18 in 2030 — inside the new-apprentice age window
       availabilityState: "available",
     });
-    world.talentPool.candidates[foreignCand.candidateId] = foreignCand;
-    world.talentPool.pools.foreign.candidatesVisible.push(foreignCand.candidateId);
+    world.recruitment.talentPool.candidates[foreignCand.candidateId] = foreignCand;
+    world.recruitment.talentPool.pools.foreign.candidatesVisible.push(foreignCand.candidateId);
 
     const impact = fillVacanciesForNPCWithBidding(world, { "heya-a": 1 });
     const resolved = resolveImpacts(world, [impact]);

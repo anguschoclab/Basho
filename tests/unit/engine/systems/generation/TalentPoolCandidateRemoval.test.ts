@@ -119,11 +119,11 @@ describe("TalentPoolStateService — candidate removal via tickTalentPoolYear", 
       }
     );
 
-    world.talentPool = tp;
+    world.recruitment.talentPool = tp;
 
     const impact = tickTalentPoolYear(world);
     const newWorld = resolveImpacts(world, [impact]);
-    const newTp = newWorld.talentPool!;
+    const newTp = newWorld.recruitment.talentPool!;
 
     expect(newTp.candidates["old-1"]).toBeUndefined();
     expect(newTp.candidates["young-1"]).toBeDefined();
@@ -144,11 +144,11 @@ describe("TalentPoolStateService — candidate removal via tickTalentPoolYear", 
       }
     );
 
-    world.talentPool = tp;
+    world.recruitment.talentPool = tp;
 
     const impact = tickTalentPoolYear(world);
     const newWorld = resolveImpacts(world, [impact]);
-    const newTp = newWorld.talentPool!;
+    const newTp = newWorld.recruitment.talentPool!;
 
     expect(newTp.candidates["keep-1"]).toBeDefined();
     expect(newTp.candidates["keep-2"]).toBeDefined();
@@ -169,11 +169,11 @@ describe("TalentPoolStateService — candidate removal via tickTalentPoolYear", 
       }
     );
 
-    world.talentPool = tp;
+    world.recruitment.talentPool = tp;
 
     const impact = tickTalentPoolYear(world);
     const newWorld = resolveImpacts(world, [impact]);
-    const newTp = newWorld.talentPool!;
+    const newTp = newWorld.recruitment.talentPool!;
 
     expect(Object.keys(newTp.candidates)).toContain("young-1");
     expect(Object.keys(newTp.candidates)).toContain("young-2");
@@ -192,11 +192,11 @@ describe("TalentPoolStateService — candidate removal via tickTalentPoolYear", 
       }
     );
 
-    world.talentPool = tp;
+    world.recruitment.talentPool = tp;
 
     const impact = tickTalentPoolYear(world);
     const newWorld = resolveImpacts(world, [impact]);
-    const newTp = newWorld.talentPool!;
+    const newTp = newWorld.recruitment.talentPool!;
 
     // Ghost IDs should be removed from visible list
     expect(newTp.pools.high_school.candidatesVisible).not.toContain("ghost-1");
@@ -214,7 +214,7 @@ describe("TalentPoolStateService — candidate removal via tickTalentPoolYear", 
       { "old-1": oldCandidate },
       { high_school: { candidatesVisible: ["old-1"], candidatesHidden: [] } }
     );
-    world.talentPool = tp;
+    world.recruitment.talentPool = tp;
 
     // A heya exists so request/heya refs resolve independently of the person
     // tombstone under test.
@@ -257,9 +257,9 @@ describe("TalentPoolStateService — candidate removal via tickTalentPoolYear", 
     const newWorld = resolveImpacts(world, [tickTalentPoolYear(world)]);
 
     // The prospect is gone from the pool but tombstoned with his personId.
-    expect(newWorld.talentPool!.candidates["old-1"]).toBeUndefined();
-    expect(newWorld.talentPool!.departedIds).toContain("old-1");
-    expect(newWorld.talentPool!.departedIds).toContain("person_old-1");
+    expect(newWorld.recruitment.talentPool!.candidates["old-1"]).toBeUndefined();
+    expect(newWorld.recruitment.talentPool!.departedIds).toContain("old-1");
+    expect(newWorld.recruitment.talentPool!.departedIds).toContain("person_old-1");
 
     const personViolations = validateWorldIdIntegrity(newWorld).filter(
       (v) => v.id === "person_old-1" || v.id === "old-1"

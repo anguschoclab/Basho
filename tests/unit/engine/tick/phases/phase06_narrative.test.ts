@@ -26,7 +26,8 @@ describe("Phase 6: Narrative", () => {
           statChanges: {},
         },
       },
-    } as unknown as WorldState;
+      runtime: {},
+  } as unknown as WorldState;
   });
 
   it("returns StateImpact with empty events if deltas are missing", () => {

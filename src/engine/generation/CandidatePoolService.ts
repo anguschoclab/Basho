@@ -55,7 +55,7 @@ function createDefaultCandidatePoolState(world: WorldState): TalentPoolWorldStat
  * assigning it to the input world. Callers persist via updateWorldField.
  */
 export function ensureCandidatePoolState(world: WorldState): TalentPoolWorldState {
-  return world.candidatePool ?? createDefaultCandidatePoolState(world);
+  return world.recruitment.candidatePool ?? createDefaultCandidatePoolState(world);
 }
 
 // ── NPC Interest Simulation ───────────────────────────────────────────────
@@ -71,7 +71,7 @@ export function ensureCandidatePoolState(world: WorldState): TalentPoolWorldStat
 export function simulateNPCInterest(world: WorldState): StateImpact {
   const builder = createImpactBuilder("simulateNPCInterest");
   const cp = ensureCandidatePoolState(world);
-  const tp = world.talentPool;
+  const tp = world.recruitment.talentPool;
   if (!tp) return builder.build();
 
   const rng = RNGRegistry.getSystemRNG(world, "scouting", `npc_interest_${world.week}`);
@@ -184,11 +184,11 @@ export function simulateNPCInterest(world: WorldState): StateImpact {
     nextPools[pt] = cpPool;
   }
 
-  builder.updateWorldField("candidatePool", {
+  builder.updateRecruitment({ candidatePool: {
     ...cp,
     candidates: nextCandidates,
     pools: nextPools,
-  });
+  } });
 
   return builder.build();
 }
@@ -212,7 +212,7 @@ export function poachCandidate(
   heyaId: Id
 ): { ok: boolean; reason?: string; impact?: StateImpact } {
   const builder = createImpactBuilder("poachCandidate");
-  const cp = world.candidatePool;
+  const cp = world.recruitment.candidatePool;
   if (!cp) return { ok: false, reason: "Candidate pool not initialized" };
 
   const candidate = cp.candidates[candidateId];
@@ -245,10 +245,10 @@ export function poachCandidate(
     ],
   };
 
-  builder.updateWorldField("candidatePool", {
+  builder.updateRecruitment({ candidatePool: {
     ...cp,
     candidates: nextCandidates,
-  });
+  } });
 
   return { ok: true, impact: builder.build() };
 }
@@ -263,9 +263,9 @@ export function poachCandidate(
  */
 export function tickWeekCandidatePool(world: WorldState): StateImpact {
   const builder = createImpactBuilder("tickWeekCandidatePool");
-  if (!world.candidatePool) return builder.build();
+  if (!world.recruitment.candidatePool) return builder.build();
 
-  const cp = world.candidatePool;
+  const cp = world.recruitment.candidatePool;
   const currentWeek = world.week ?? 0;
   const rng = RNGRegistry.getSystemRNG(world, "scouting", `cp_tick_${currentWeek}`);
 
@@ -337,8 +337,8 @@ export function tickWeekCandidatePool(world: WorldState): StateImpact {
 
   // 2. Remove candidates that are no longer available in the main talent pool
   //    (they may have been signed via the regular recruitment pipeline)
-  if (world.talentPool) {
-    const tp = world.talentPool;
+  if (world.recruitment.talentPool) {
+    const tp = world.recruitment.talentPool;
     const removeSet = new Set<Id>();
     for (const id in nextCandidates) {
       if (!Object.prototype.hasOwnProperty.call(nextCandidates, id)) continue;
@@ -387,10 +387,10 @@ export function tickWeekCandidatePool(world: WorldState): StateImpact {
     }
   }
 
-  builder.updateWorldField("candidatePool", {
+  builder.updateRecruitment({ candidatePool: {
     ...cp,
     candidates: nextCandidates,
-  });
+  } });
 
   return builder.build();
 }
@@ -402,7 +402,7 @@ export function tickWeekCandidatePool(world: WorldState): StateImpact {
  * Used by the UI to show the player which candidates NPC stables are watching.
  */
 export function listNPCWatchedCandidates(world: WorldState): TalentCandidate[] {
-  const cp = world.candidatePool;
+  const cp = world.recruitment.candidatePool;
   if (!cp) return [];
 
   const result: TalentCandidate[] = [];
@@ -424,7 +424,7 @@ export function getTopSuitor(
   world: WorldState,
   candidateId: Id
 ): { heyaId: Id; interestBand: SuitorInterestBand } | undefined {
-  const cp = world.candidatePool;
+  const cp = world.recruitment.candidatePool;
   if (!cp) return undefined;
   const candidate = cp.candidates[candidateId];
   if (!candidate || candidate.competingSuitors.length === 0) return undefined;

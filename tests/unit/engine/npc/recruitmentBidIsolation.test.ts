@@ -56,7 +56,7 @@ describe("Recruitment bid policy isolation (V14-B10)", () => {
       world.oyakata.set(oid, oya);
     }
     // No talentPool → runRecruitmentPass takes the no-vacancy path.
-    world.talentPool = undefined;
+    world.recruitment.talentPool = undefined;
   });
 
   it("a blitz plan's boostRecruitment must not leak shouldBid into other heyas' results", () => {

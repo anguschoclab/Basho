@@ -79,7 +79,7 @@ function publishBanzukeForSim(
   const worldWithStandings: WorldState = {
     ...currentWorld,
     cyclePhase: "post_basho",
-    _postBashoDays: 7,
+    runtime: { postBashoDays: 7 },
     currentBasho: currentWorld.currentBasho
       ? { ...currentWorld.currentBasho, standings: standingsForPublish }
       : {
@@ -120,7 +120,7 @@ function runOnce(out: Checkpoint[]): WorldState {
 
   let world = generateInitialWorld(SEED);
   world = { ...world, playerHeyaId: undefined };
-  world = { ...world, _autonomousSim: true, _autonomousPolicy: "balanced" };
+  world = { ...world, runtime: { ...world.runtime, autonomousSim: true, autonomousPolicy: "balanced" } };
   push("worldgen", world);
 
   for (let b = 0; b < BASHO_COUNT; b++) {
@@ -146,8 +146,8 @@ function runOnce(out: Checkpoint[]): WorldState {
     if (bashoName === "kyushu") {
       const startYear = world.year;
       for (let i = 0; i < 45 && world.year <= startYear; i++) {
-        if (world.cyclePhase === "pre_basho" && (world._interimDaysRemaining ?? 0) <= 0) {
-          world = { ...world, _interimDaysRemaining: 1 };
+        if (world.cyclePhase === "pre_basho" && (world.runtime.interimDaysRemaining ?? 0) <= 0) {
+          world = { ...world, runtime: { ...world.runtime, interimDaysRemaining: 1 } };
         }
         world = advanceOneDay(world);
         push(`b${b}-kyushu-tail-d${i + 1}`, world);
@@ -274,8 +274,8 @@ for (let i = 0; i < n; i++) {
         }
       }
       if (field === "npcBidPolicies") {
-        for (const [hid, p] of Object.entries(c2.world.npcBidPolicies ?? {})) {
-          const p1 = (c1.world.npcBidPolicies ?? {})[hid as never];
+        for (const [hid, p] of Object.entries(c2.world.recruitment.npcBidPolicies ?? {})) {
+          const p1 = (c1.world.recruitment.npcBidPolicies ?? {})[hid as never];
           if (JSON.stringify(p1) !== JSON.stringify(p)) {
             const oy1 = c1.world.heyas.get(hid)?.oyakataId;
             const o1 = oy1 ? c1.world.oyakata.get(oy1) : undefined;

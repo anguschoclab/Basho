@@ -19,7 +19,7 @@ export function enterPostBasho(world: WorldState): WorldState {
   return {
     ...world,
     cyclePhase: "post_basho",
-    _postBashoDays: POST_BASHO_DAYS,
+    runtime: { ...world.runtime, postBashoDays: POST_BASHO_DAYS },
   };
 }
 
@@ -28,6 +28,6 @@ export function enterInterim(world: WorldState): WorldState {
   return {
     ...world,
     cyclePhase: "interim",
-    _interimDaysRemaining: INTERIM_DAYS,
+    runtime: { ...world.runtime, interimDaysRemaining: INTERIM_DAYS },
   };
 }

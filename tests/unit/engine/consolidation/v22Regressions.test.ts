@@ -42,7 +42,7 @@ describe("V22-43 — tick-driven basho start schedules Day 1", () => {
   it("pre_basho → active_basho transition posts day-1 matches", () => {
     const world = MockFactory.createWorld({
       cyclePhase: "pre_basho",
-      _interimDaysRemaining: 0,
+      runtime: { interimDaysRemaining: 0 },
       currentBashoName: "hatsu",
     });
     // 10 makuuchi rikishi spread across three heyas — enough for a real

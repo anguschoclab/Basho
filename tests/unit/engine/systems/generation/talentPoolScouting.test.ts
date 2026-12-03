@@ -109,10 +109,12 @@ describe("listVisibleCandidates", () => {
     const c1 = makeCandidate("c1");
     const c2 = makeCandidate("c2");
     const world = makeMockWorld({
-      talentPool: makeTalentPool(
+      recruitment: {
+        talentPool: makeTalentPool(
         { c1, c2 },
         { high_school: { candidatesVisible: ["c1", "c2"], candidatesHidden: [] } }
       ),
+      },
     } as any);
 
     const result = listVisibleCandidates(world, "high_school");
@@ -127,10 +129,12 @@ describe("listVisibleCandidates", () => {
       regionalPresence: { Mongolia: 10, Georgia: 85 } as any,
     });
     const world = makeMockWorld({
-      talentPool: makeTalentPool(
+      recruitment: {
+        talentPool: makeTalentPool(
         { c1, c2 },
         { foreign: { candidatesVisible: ["c1", "c2"], candidatesHidden: [] } }
       ),
+      },
       playerHeyaId: "h1",
       heyas: new Map([["h1", heya]]),
     } as any);
@@ -144,10 +148,12 @@ describe("listVisibleCandidates", () => {
     const c1 = makeCandidate("c1", { originRegion: "Mongolia", poolType: "foreign" });
     const c2 = makeCandidate("c2", { originRegion: "Georgia", poolType: "foreign" });
     const world = makeMockWorld({
-      talentPool: makeTalentPool(
+      recruitment: {
+        talentPool: makeTalentPool(
         { c1, c2 },
         { foreign: { candidatesVisible: ["c1", "c2"], candidatesHidden: [] } }
       ),
+      },
     } as any);
 
     const result = listVisibleCandidates(world, "foreign");
@@ -157,10 +163,12 @@ describe("listVisibleCandidates", () => {
   it("does not include undefined candidates from visible list", () => {
     const c1 = makeCandidate("c1");
     const world = makeMockWorld({
-      talentPool: makeTalentPool(
+      recruitment: {
+        talentPool: makeTalentPool(
         { c1 },
         { high_school: { candidatesVisible: ["c1", "ghost"], candidatesHidden: [] } }
       ),
+      },
     } as any);
 
     const result = listVisibleCandidates(world, "high_school");

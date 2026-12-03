@@ -136,7 +136,7 @@ export function tickWeekEventChains(world: WorldState): StateImpact {
   const pendingDecisions = [...(world.pendingDecisions ?? [])];
   const currentWeek = world.week ?? 0;
 
-  if (world._autonomousSim) {
+  if (world.runtime.autonomousSim) {
     // Autonomous: advance due stages immediately via the stage's first option.
     for (const [instanceId, chain] of Object.entries(activeChains)) {
       if (chain.nextStageDueWeek > currentWeek) continue;

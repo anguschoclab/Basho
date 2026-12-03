@@ -101,7 +101,7 @@ export function sendScout(
   if (!heya || !def) return builder.build();
   const scout = world.staff.get(scoutStaffId);
   if (!scout || scout.heyaId !== heyaId || scout.role !== "scout") return builder.build();
-  const missions = world.activeScoutMissions ?? [];
+  const missions = world.recruitment.activeScoutMissions ?? [];
   if (missions.some((m) => m.scoutStaffId === scoutStaffId)) return builder.build();
   if ((heya.funds ?? 0) < def.costYen) return builder.build();
 
@@ -116,7 +116,7 @@ export function sendScout(
     costYen: def.costYen,
   };
   builder.updateHeya(heyaId, { funds: Math.round(heya.funds - def.costYen) });
-  builder.updateWorldField("activeScoutMissions", [...missions, mission]);
+  builder.updateRecruitment({ activeScoutMissions: [...missions, mission] });
   builder.logManagementDecision(
     "scouting",
     {
@@ -134,15 +134,15 @@ export function sendScout(
  */
 export function tickScoutMissions(world: WorldState): StateImpact {
   const builder = createImpactBuilder("tickScoutMissions");
-  const missions = world.activeScoutMissions ?? [];
+  const missions = world.recruitment.activeScoutMissions ?? [];
   const week = world.week ?? 0;
   const due = missions.filter((m) => m.returnsWeek <= week);
   if (due.length === 0) return builder.build();
 
   const remaining = missions.filter((m) => m.returnsWeek > week);
-  builder.updateWorldField("activeScoutMissions", remaining);
+  builder.updateRecruitment({ activeScoutMissions: remaining });
 
-  const pool = world.talentPool;
+  const pool = world.recruitment.talentPool;
   const nextPool = pool ? { ...pool, pools: { ...pool.pools } } : null;
   {
     for (const m of due) {
@@ -182,7 +182,7 @@ export function tickScoutMissions(world: WorldState): StateImpact {
         { heyaId: m.heyaId, importance: "notable" }
       );
     }
-    if (nextPool) builder.updateWorldField("talentPool", nextPool);
+    if (nextPool) builder.updateRecruitment({ talentPool: nextPool });
   }
   return builder.build();
 }

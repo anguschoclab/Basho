@@ -317,14 +317,14 @@ describe("V20-E14 — NPC-consumed candidates stay consumed", () => {
         candidatesVisible: ["c-open"],
       },
     };
-    world.talentPool = { ...pool, candidates, pools } as WorldState["talentPool"];
+    world.recruitment.talentPool = { ...pool, candidates, pools } as import("@/engine/types/world").RecruitmentState["talentPool"];
 
     // Non-vacuous: the NPC fill on its own must consume c-open (the bid
     // pipeline removes won candidates from the `candidates` record).
     const fillOnly = resolveImpacts(world, [
       fillVacanciesForNPCWithBidding(world, { [npcHeya.id]: 1 }, { systemBackfill: true }),
     ]);
-    const afterFill = fillOnly.talentPool?.candidates as Record<
+    const afterFill = fillOnly.recruitment.talentPool?.candidates as Record<
       string,
       { availabilityState?: string }
     >;
@@ -340,7 +340,7 @@ describe("V20-E14 — NPC-consumed candidates stay consumed", () => {
     builder.merge(finalizeSignedCandidates(worldWithQueuedFields(world, builder)));
     const resolved = resolveImpacts(world, [builder.build()]);
 
-    const post = resolved.talentPool?.candidates as Record<string, { availabilityState?: string }>;
+    const post = resolved.recruitment.talentPool?.candidates as Record<string, { availabilityState?: string }>;
     // The NPC fill's sign must survive finalize's whole-field write —
     // c-open must not come back as a signable `available` candidate.
     expect(post?.["c-open"]?.availabilityState ?? "removed").not.toBe("available");

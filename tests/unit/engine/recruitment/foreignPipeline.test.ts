@@ -45,7 +45,7 @@ describe("foreign pipeline — open-slot pursuit", () => {
       oyakata: new Map([["oy-1" as Id, oyakata]]),
       rikishi: new Map(),
       week: 1,
-      talentPool: pool,
+      recruitment: { talentPool: pool },
     });
   }
 

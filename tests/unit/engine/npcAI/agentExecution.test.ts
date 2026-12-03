@@ -522,7 +522,7 @@ describe("executeAgentDecisions — recruitment policy handoff", () => {
       world.oyakata.get("oya-a")!
     );
     const resolved = applyImpact(world, impact);
-    expect(resolved.npcBidPolicies?.["heya-a"]).toEqual({
+    expect(resolved.recruitment.npcBidPolicies?.["heya-a"]).toEqual({
       shouldBid: true,
       maxBid: 3_000_000,
       bidStrategy: "aggressive",

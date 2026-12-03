@@ -1,0 +1,76 @@
+/**
+ * Canonical WorldState segmentation map — the machine-verified migration
+ * guide for the Wave 6 segmentation campaign. See
+ * tests/unit/audit/worldStateSegmentation.test.ts for the completeness
+ * invariants this data is checked against.
+ */
+
+export const WORLDSTATE_SEGMENTS = {
+  core: [
+    "id", "seed", "year", "week", "dayIndexGlobal", "cyclePhase", "rng",
+    "settings", "meta", "isInitialSeed", "gameOver", "ftue", "tutorialState",
+    "playerHeyaId", "calendar",
+  ],
+  entities: [
+    "heyas", "rikishi", "historicalRikishi", "activeRikishiIds", "oyakata",
+    "staff", "personIdentities", "gyojiPool", "shimpanPool", "lineage",
+    "closedHeyas", "heyaBrandIdentities", "bloodlineRegistry",
+  ],
+  competition: [
+    "currentBashoName", "currentBasho", "currentBanzuke",
+    "yokozunaVacancyStreak", "ozekiKadoban", "lastBoutResult", "boutTactics",
+    "matchmakingOverride", "globalCup", "attendanceState", "pendingExhibitions",
+  ],
+  economy: [
+    "governanceLog", "factions", "factionPostures", "jsaBoard",
+    "myosekiMarket", "sponsorPool", "mediaState", "rikishiCouncil",
+    "encouragementLog",
+  ],
+  recruitment: [
+    // MIGRATED: the eight recruitment subfields now live inside
+    // world.recruitment physically — the map classifies top-level fields,
+    // so the segment entry is the substructure itself.
+    "recruitment",
+  ],
+  narrative: [
+    "events", "activeChains", "chainCooldowns", "pendingDecisions",
+    "resolvedDecisionIds", "pendingRikishiRequests", "pendingDegeikoInvites",
+    "chronicle", "pendingCrisis", "rivalriesState", "culture",
+  ],
+  history: [
+    "history", "historyIndex", "hallOfFame", "awardLog", "almanacSnapshots",
+    "records", "globalKimariteStats", "allTimeKimariteStats",
+    "objectivesState", "achievements",
+  ],
+  runtime: [
+    // MIGRATED (030c6b2aa): the ten runtime-control subfields now live inside
+    // world.runtime physically — the map classifies top-level fields, so the
+    // segment entry is the substructure itself. transientContext belongs to
+    // this segment conceptually but is already self-namespaced at root.
+    "runtime",
+    "transientContext",
+  ],
+  session: [
+    // UI/session state that is not simulation truth — target segment for a
+    // future migration slice.
+    "selectedRikishiId",
+  ],
+  training: [
+    // Heya training-cycle state — cohesive enough to be its own segment
+    // rather than absorbed into entities or economy.
+    "trainingState", "sparringPairs", "bashoNpcPosture", "customKeshoConfigs",
+  ],
+} as const;
+
+export const RUNTIME_SEGMENT_LEGACY_NAMES: Record<string, string> = {
+  _interimDaysRemaining: "interimDaysRemaining",
+  _postBashoDays: "postBashoDays",
+  _daysSinceLastWeeklyTick: "daysSinceLastWeeklyTick",
+  _postBashoMeta: "postBashoMeta",
+  _populationTarget: "populationTarget",
+  _preBashoAssessment: "preBashoAssessment",
+  _recruitmentWindow: "recruitmentWindow",
+  _autonomousSim: "autonomousSim",
+  _autonomousPolicy: "autonomousPolicy",
+  _suppressPhaseTransition: "suppressPhaseTransition",
+};

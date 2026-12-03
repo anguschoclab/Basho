@@ -26,9 +26,9 @@ export function phase01_week_recruitment(world: WorldState): StateImpact {
   const builder = createImpactBuilder("phase01_week_recruitment");
 
   // 1. Window Closing
-  const rw = world._recruitmentWindow;
+  const rw = world.runtime.recruitmentWindow;
   if (rw?.isOpen && world.week >= rw.closesAtWeek) {
-    builder.updateWorldField("_recruitmentWindow", { ...rw, isOpen: false });
+    builder.updateRuntime({ recruitmentWindow: { ...rw, isOpen: false } });
     if (world.playerHeyaId) {
       builder.logEvent(
         "RECRUIT_DISCOVERED",
@@ -47,18 +47,20 @@ export function phase01_week_recruitment(world: WorldState): StateImpact {
   // 3. Mid-Interim Openings
   if (world.cyclePhase === "interim") {
     const elapsedWeeks = Math.floor(
-      (INTERIM_DURATION_DAYS - (world._interimDaysRemaining ?? 0)) / DAYS_PER_WEEK
+      (INTERIM_DURATION_DAYS - (world.runtime.interimDaysRemaining ?? 0)) / DAYS_PER_WEEK
     );
-    if (elapsedWeeks === 3 && !world._recruitmentWindow?.isOpen) {
+    if (elapsedWeeks === 3 && !world.runtime.recruitmentWindow?.isOpen) {
       const playerHeya = world.playerHeyaId ? getHeya(world, world.playerHeyaId) : null;
 
       if (playerHeya && playerHeya.welfareState?.complianceState !== "sanctioned") {
-        builder.updateWorldField("_recruitmentWindow", {
-          openedAtWeek: world.week,
-          closesAtWeek: world.week + RECRUITMENT_WINDOW_CLOSES_WEEKS,
-          vacancies: 0,
-          isOpen: true,
-          phase: "mid_interim",
+        builder.updateRuntime({
+          recruitmentWindow: {
+            openedAtWeek: world.week,
+            closesAtWeek: world.week + RECRUITMENT_WINDOW_CLOSES_WEEKS,
+            vacancies: 0,
+            isOpen: true,
+            phase: "mid_interim",
+          },
         });
         builder.logEvent(
           "RECRUIT_DISCOVERED",

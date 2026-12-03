@@ -76,7 +76,7 @@ describe("buildLeaguePerception", () => {
     const world = makeMockWorld();
     const heya = makeMockHeya("h1", { funds: 1_000_000 });
     world.heyas.set("h1", heya);
-    world.perceptionCache = {
+    world.recruitment.perceptionCache = {
       h1: {
         runwayBand: "critical",
       } as unknown as import("@/engine/npc/perception").PerceptionSnapshot,
@@ -118,7 +118,7 @@ describe("buildLeaguePerception", () => {
 
   it("reports top recruit available when a prodigy exists", () => {
     const world = makeMockWorld();
-    world.talentPool = {
+    world.recruitment.talentPool = {
       version: "1.0.0",
       lastYearlyRefreshYear: world.year,
       candidates: {
@@ -136,7 +136,7 @@ describe("buildLeaguePerception", () => {
 
   it("reports no top recruit when candidates lack prodigy or amateur star tags", () => {
     const world = makeMockWorld();
-    world.talentPool = {
+    world.recruitment.talentPool = {
       version: "1.0.0",
       lastYearlyRefreshYear: world.year,
       candidates: {

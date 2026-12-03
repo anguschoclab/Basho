@@ -6,7 +6,7 @@ import { getHeyaRoster, clearQueryCaches } from "@/engine/core/queries";
 describe("clearQueryCaches weekly cadence (B1.2)", () => {
   it("does not clear roster cache on non-weekly daily ticks", () => {
     const world = generateInitialWorld("cache-test-seed-001");
-    const worldAtWeekStart = { ...world, _daysSinceLastWeeklyTick: 0 };
+    const worldAtWeekStart = { ...world, runtime: { ...world.runtime, daysSinceLastWeeklyTick: 0 } };
 
     // Populate cache by calling getHeyaRoster
     const firstHeyaId = Array.from(world.heyas.keys())[0];
@@ -24,7 +24,7 @@ describe("clearQueryCaches weekly cadence (B1.2)", () => {
   it("calls clearQueryCaches on weekly tick entry", () => {
     const world = generateInitialWorld("cache-test-seed-002");
     // Set daysSinceLastWeeklyTick to 6 so the next day (7th) triggers a weekly tick
-    const worldNearWeekly = { ...world, _daysSinceLastWeeklyTick: 6 };
+    const worldNearWeekly = { ...world, runtime: { ...world.runtime, daysSinceLastWeeklyTick: 6 } };
 
     // Populate cache
     const firstHeyaId = Array.from(world.heyas.keys())[0];
@@ -38,7 +38,7 @@ describe("clearQueryCaches weekly cadence (B1.2)", () => {
     });
 
     // After a weekly tick, _daysSinceLastWeeklyTick should reset
-    expect(afterWeekly._daysSinceLastWeeklyTick ?? 0).toBeLessThanOrEqual(1);
+    expect(afterWeekly.runtime.daysSinceLastWeeklyTick ?? 0).toBeLessThanOrEqual(1);
   });
 
   it("clearQueryCaches is exported and callable", () => {

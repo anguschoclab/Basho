@@ -297,7 +297,7 @@ const REQUEST_LABELS: Record<RikishiRequestType, string> = {
  */
 export function evaluatePendingDecisions(world: WorldState): StateImpact {
   const builder = createImpactBuilder("evaluatePendingDecisions");
-  if (world._autonomousSim) return builder.build();
+  if (world.runtime.autonomousSim) return builder.build();
 
   const existing = world.pendingDecisions ?? [];
   const newDecisions = detectDueDecisions(world);
@@ -771,7 +771,7 @@ const QUEUE_DEFAULTS: Record<string, string> = {
  */
 export function applyExpiredQueueDefaults(world: WorldState): StateImpact {
   const builder = createImpactBuilder("applyExpiredQueueDefaults");
-  if (world._autonomousSim) return builder.build();
+  if (world.runtime.autonomousSim) return builder.build();
   const decisions = world.pendingDecisions ?? [];
   const currentWeek = world.week ?? 1;
   const heya = getPlayerHeya(world);

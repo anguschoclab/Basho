@@ -10,7 +10,7 @@ describe("runtime personnel person identity", () => {
     const heya = MockFactory.createHeya("h-staff", { funds: 10_000_000 });
     world.heyas.set("h-staff", heya);
     world = resolveImpacts(world, [refreshStaffCandidatePool(world)]);
-    const candidate = world.staffCandidatePool?.[0];
+    const candidate = world.recruitment.staffCandidatePool?.[0];
     expect(candidate?.personId).toBeTruthy();
     expect(world.personIdentities?.has(candidate!.personId!)).toBe(true);
 

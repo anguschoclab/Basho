@@ -26,7 +26,7 @@ const res = runAutoSim(world, {
 });
 const w = res.finalWorld;
 
-const tp = w.talentPool;
+const tp = w.recruitment.talentPool;
 const fp = tp?.pools?.foreign;
 console.log(`foreign pool: hidden=${fp?.candidatesHidden?.length ?? 0} visible=${fp?.candidatesVisible?.length ?? 0}`);
 const fCands = (fp ? [...fp.candidatesHidden, ...fp.candidatesVisible] : [])

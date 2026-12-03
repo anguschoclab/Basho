@@ -95,7 +95,7 @@ describe("avatar identity invariant (generated world)", () => {
     for (const s of world.staff.values()) claim(s.avatarConfig?.seed, `staff:${s.id}`);
     for (const g of world.gyojiPool ?? []) claim(g.avatarConfig?.seed, `gyoji:${g.id}`);
     for (const s of world.shimpanPool ?? []) claim(s.avatarConfig?.seed, `shimpan:${s.id}`);
-    for (const c of Object.values(world.talentPool?.candidates ?? {}))
+    for (const c of Object.values(world.recruitment.talentPool?.candidates ?? {}))
       claim(c.avatarConfig?.seed, `candidate:${c.candidateId}`);
   });
 });

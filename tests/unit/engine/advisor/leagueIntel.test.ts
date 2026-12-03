@@ -143,7 +143,7 @@ describe("AdvisorService — WS7 league intel", () => {
     });
     pool.candidates[foreignStar.candidateId] = foreignStar;
     pool.pools.foreign.candidatesVisible.push(foreignStar.candidateId);
-    world.talentPool = pool;
+    world.recruitment.talentPool = pool;
 
     const recs = generateRecommendations(world, "h-player");
     const rec = recs.find((r) => r.id === "contested-foreign-recruit");
@@ -169,7 +169,7 @@ describe("AdvisorService — WS7 league intel", () => {
     });
     pool.candidates[foreignStar.candidateId] = foreignStar;
     pool.pools.foreign.candidatesVisible.push(foreignStar.candidateId);
-    world.talentPool = pool;
+    world.recruitment.talentPool = pool;
 
     const recs = generateRecommendations(world, "h-player");
     expect(recs.find((r) => r.id === "contested-foreign-recruit")).toBeUndefined();
