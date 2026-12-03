@@ -38,6 +38,18 @@ export function RikishiUranaiCard({
             <div key={reading.actionKey} className="text-xs">
               <div className="font-bold capitalize">{reading.headline}</div>
               <div className="text-muted-foreground leading-snug">{reading.detail}</div>
+              {reading.directional && (
+                <div className="mt-1 rounded border border-border/40 bg-background/40 p-2 space-y-1">
+                  <div className="text-[10px] uppercase tracking-widest opacity-70">
+                    Directions: favorable {reading.directional.favorableDirections.join(", ") || "none"} · caution {reading.directional.cautionDirections.join(", ") || "none"}
+                  </div>
+                  {reading.directional.journeys.slice(0, 3).map((journey) => (
+                    <div key={`${reading.actionKey}-${journey.destination}`} className="text-[10px] text-muted-foreground">
+                      {journey.origin} → {journey.destination}: {journey.direction} · {journey.verdict}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           ))}
         </div>

@@ -20,6 +20,31 @@ function fixture() {
 }
 
 describe("cultural readings", () => {
+
+  it("adds a real hōigaku direction board and geography-aware basho travel advisory", () => {
+    const { world, person, heya } = fixture();
+    heya.location = "Tokyo";
+    const date = { year: 2026, month: 5, day: 20 };
+    const request = {
+      kind: "consultation" as const,
+      tradition: "nineStarKi" as const,
+      actorHeyaId: "h-read",
+      targetPersonId: "p-read",
+      date,
+    };
+    const built = buildCulturalReading({ world, request, person, actionKey: "test-hoigaku" });
+    expect(built.reading.directional).toBeDefined();
+    expect(built.reading.directional?.annualCenter).toBe(1);
+    expect(built.reading.directional?.favorableDirections.length).toBeGreaterThanOrEqual(0);
+    const osaka = built.reading.directional?.journeys.find((j) => j.destination === "Osaka");
+    expect(osaka?.origin).toBe("Tokyo");
+    expect(osaka?.direction).toBe("west");
+    expect(osaka?.annualVerdict).toBeTruthy();
+    expect(osaka?.monthlyVerdict).toBeTruthy();
+    expect(built.reading.detail).toContain("Mandatory basho travel is never optional");
+    expect(built.reading.detail).toContain("Tokyo → Osaka");
+  });
+
   it("draws deterministic omikuji with both blessed and cautionary outcomes across seeds", () => {
     const date = { year: 2026, month: 1, day: 3 };
     const a = drawOmikuji("seed-a", "person-a", date);

@@ -5,6 +5,8 @@ import type { CulturalReading, OmikujiFortune } from "@/engine/types/uranai";
 import type { CulturalActionRequest } from "@/engine/uranai/culturalActions";
 import type { CulturalEffectInput } from "@/engine/uranai/effectComposer";
 import type { WorldState } from "@/engine/types/world";
+import { BASHO_CALENDAR } from "@/engine/calendar/calendar";
+import { calculateDirectionalBoard, evaluateJourneyDirection, type GeoPoint } from "@/engine/uranai/directions";
 import {
   calculateEtoProfile,
   calculateFourPillars,
@@ -170,7 +172,43 @@ function rokuyoReading(request: CulturalActionRequest, actionKey: string) {
   };
 }
 
-function deterministicTraditionReading(request: CulturalActionRequest, person: PersonIdentity, actionKey: string) {
+
+const CITY_COORDINATES: Record<string, GeoPoint> = {
+  Tokyo: { latitude: 35.6762, longitude: 139.6503 },
+  Osaka: { latitude: 34.6937, longitude: 135.5023 },
+  Nagoya: { latitude: 35.1815, longitude: 136.9064 },
+  Fukuoka: { latitude: 33.5904, longitude: 130.4017 },
+};
+
+function directionalSnapshot(world: WorldState, request: CulturalActionRequest, person: PersonIdentity) {
+  const board = calculateDirectionalBoard({ date: request.date, birthDate: person.birthDate });
+  const originName = world.heyas.get(request.actorHeyaId)?.location ?? "Tokyo";
+  const origin = CITY_COORDINATES[originName] ?? CITY_COORDINATES.Tokyo;
+  const destinations = Array.from(new Set(Object.values(BASHO_CALENDAR).map((basho) => basho.location)))
+    .filter((destination) => destination !== originName && CITY_COORDINATES[destination])
+    .sort();
+  const journeys = destinations.map((destination) => ({
+    origin: originName,
+    destination,
+    ...evaluateJourneyDirection({
+      origin,
+      destination: CITY_COORDINATES[destination],
+      date: request.date,
+      birthDate: person.birthDate,
+    }),
+  }));
+  return { board, snapshot: {
+    favorableDirections: board.favorableDirections,
+    cautionDirections: board.cautionDirections,
+    annualCenter: board.annual.center,
+    monthlyCenter: board.monthly.center,
+    centralNatalStarAnnual: board.annual.centralNatalStar,
+    centralNatalStarMonthly: board.monthly.centralNatalStar,
+    journeys,
+  }, journeys, originName };
+}
+
+function deterministicTraditionReading(world: WorldState, request: CulturalActionRequest, person: PersonIdentity, actionKey: string) {
   let headline = "Traditional consultation";
   let detail = "The reading is treated as contextual guidance, not a fixed measure of ability.";
   if (request.tradition === "eto") {
@@ -179,8 +217,16 @@ function deterministicTraditionReading(request: CulturalActionRequest, person: P
     detail = `The public zodiac year is ${eto.modernAnimal}; the solar-term chart animal is ${eto.solarAnimal}, keeping New Year display and traditional calculation separate.`;
   } else if (request.tradition === "nineStarKi") {
     const nine = calculateNineStarKi(person.birthDate);
+    const direction = directionalSnapshot(world, request, person);
     headline = `Nine Star Ki: ${nine.annualStar.number} ${nine.annualStar.color} ${nine.annualStar.element}`;
-    detail = "The reading is framed around timing, direction, and compatibility rather than objective fighting ability.";
+    const favorable = direction.snapshot.favorableDirections.length ? direction.snapshot.favorableDirections.join(", ") : "none this period";
+    const caution = direction.snapshot.cautionDirections.length ? direction.snapshot.cautionDirections.join(", ") : "none this period";
+    const travel = direction.journeys.map((j) => `${j.origin} → ${j.destination}: ${j.direction} (${j.verdict})`).join("; ");
+    detail = `Annual board center ${direction.snapshot.annualCenter}, monthly board center ${direction.snapshot.monthlyCenter}. Favorable directions: ${favorable}; caution directions: ${caution}. Regional travel texture — ${travel}. Mandatory basho travel is never optional; hōigaku here is reassurance and timing folklore, not permission, safety, or competitive prediction.`;
+    return {
+      reading: { ...readingBase(request, actionKey), sentiment: "neutral" as const, headline, detail, directional: direction.snapshot },
+      inputs: [{ kind: "consultation" as const, strength: 0.65 }],
+    };
   } else if (request.tradition === "fourPillars") {
     const chart = calculateFourPillars({ date: person.birthDate, time: person.birthTime, birthPlace: person.birthPlace });
     headline = chart.hourPillarKnown ? "Four Pillars: complete chart" : "Four Pillars: partial chart";
@@ -221,7 +267,7 @@ export function buildCulturalReading(args: {
     return rokuyoReading(request, actionKey);
   }
   if (request.kind === "consultation") {
-    return deterministicTraditionReading(request, person, actionKey);
+    return deterministicTraditionReading(world, request, person, actionKey);
   }
   const strength = request.ritual === "yakubarai" ? 1 : 0.7;
   const ritualName = request.ritual === "yakubarai" ? "Yakubarai purification" : request.ritual === "oharai" ? "Oharai purification" : "Kitō prayer";

@@ -37,6 +37,15 @@ describe("uranai presenter privacy", () => {
               sentiment: "auspicious",
               headline: "Omikuji: kichi",
               detail: "Blessing: steady effort attracts help from an unexpected senior.",
+              directional: {
+                favorableDirections: ["west"],
+                cautionDirections: ["south"],
+                annualCenter: 1,
+                monthlyCenter: 2,
+                centralNatalStarAnnual: false,
+                centralNatalStarMonthly: false,
+                journeys: [{ origin: "Tokyo", destination: "Osaka", bearingDegrees: 259, direction: "west", verdict: "favorable", annualVerdict: "favorable", monthlyVerdict: "favorable", malefics: [] }],
+              },
             },
           },
         },
@@ -49,6 +58,7 @@ describe("uranai presenter privacy", () => {
     expect(hidden.recentReadings).toHaveLength(1);
     expect(hidden.recentReadings[0].headline).toBe("Omikuji: kichi");
     expect(hidden.recentReadings[0]).not.toHaveProperty("birthTime");
+    expect(hidden.recentReadings[0].directional?.journeys[0]?.destination).toBe("Osaka");
 
     world.culture.heyas.h.knowledge = {
       p: { bloodTypeKnown: true, birthTimeKnown: true, beliefBand: "observant", lastConsultedOn: date },

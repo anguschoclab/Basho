@@ -1,4 +1,5 @@
 import type { WorldState } from "@/engine/types/world";
+import type { DirectionalReadingSnapshot } from "@/engine/types/uranai";
 import { calculateEtoProfile, calculateNineStarKi, calculateWesternSign, calculateYakudoshi } from "@/engine/uranai/calculations";
 
 export interface PersonUranaiDTO {
@@ -24,6 +25,7 @@ export interface PersonUranaiDTO {
     horoscopeRank?: number;
     luckyColor?: string;
     luckyItem?: string;
+    directional?: DirectionalReadingSnapshot;
     sentiment: "auspicious" | "neutral" | "inauspicious";
     headline: string;
     detail: string;
@@ -89,6 +91,7 @@ export function projectPersonUranai(world: WorldState, personId: string, viewerH
         horoscopeRank: reading.horoscopeRank,
         luckyColor: reading.luckyColor,
         luckyItem: reading.luckyItem,
+        directional: reading.directional,
         sentiment: reading.sentiment,
         headline: reading.headline,
         detail: reading.detail,

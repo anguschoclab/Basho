@@ -14,6 +14,28 @@ export type CulturalRitualKind = "omikuji" | "yakubarai" | "kito" | "oharai";
 
 export type OmikujiFortune = "daikichi" | "kichi" | "chukichi" | "shokichi" | "suekichi" | "kyo" | "daikyo";
 
+
+export interface DirectionalJourneyEvaluation {
+  origin: string;
+  destination: string;
+  bearingDegrees: number;
+  direction: string;
+  verdict: "favorable" | "neutral" | "caution";
+  annualVerdict: "favorable" | "neutral" | "caution";
+  monthlyVerdict: "favorable" | "neutral" | "caution";
+  malefics: string[];
+}
+
+export interface DirectionalReadingSnapshot {
+  favorableDirections: string[];
+  cautionDirections: string[];
+  annualCenter: number;
+  monthlyCenter: number;
+  centralNatalStarAnnual: boolean;
+  centralNatalStarMonthly: boolean;
+  journeys: DirectionalJourneyEvaluation[];
+}
+
 export interface CulturalReading {
   actionKey: string;
   personId: Id;
@@ -27,6 +49,7 @@ export interface CulturalReading {
   horoscopeRank?: number;
   luckyColor?: string;
   luckyItem?: string;
+  directional?: DirectionalReadingSnapshot;
   sentiment: "auspicious" | "neutral" | "inauspicious";
   headline: string;
   detail: string;
