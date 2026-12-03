@@ -1,4 +1,5 @@
 import { SeededRNG } from "@/engine/core/rng";
+import type { ImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { FamilyRelation, FamilyRelationKind, PersonIdentity } from "@/engine/types/person";
 import type { WorldState } from "@/engine/types/world";
@@ -13,6 +14,10 @@ const FEMALE_GIVEN_NAMES = [
 
 function pick<T>(rng: SeededRNG, rows: readonly T[]): T {
   return rows[rng.int(0, rows.length - 1)];
+}
+
+function copyPerson(person: PersonIdentity): PersonIdentity {
+  return { ...person, familyRelations: [...(person.familyRelations ?? [])] };
 }
 
 function addRelation(person: PersonIdentity, relation: FamilyRelation) {
@@ -33,19 +38,20 @@ function surnameFor(rikishi: Rikishi, rng: SeededRNG): string {
   return rikishi.realName?.split(/\s+/).at(-1) ?? pick(rng, JAPANESE_FAMILY_NAMES);
 }
 
-function makeFamilyMember(args: {
+function familyMemberId(subject: PersonIdentity, relation: FamilyRelationKind, birthYear: number): string {
+  return `person:family:${subject.id}:${relation}:${birthYear}`;
+}
+
+function createFamilyMember(args: {
   world: WorldState;
   rikishi: Rikishi;
   subject: PersonIdentity;
   relation: FamilyRelationKind;
   birthYear: number;
   sex: "male" | "female";
-  rng: SeededRNG;
 }): PersonIdentity {
   const { world, rikishi, subject, relation, birthYear, sex } = args;
-  const id = `person:family:${subject.id}:${relation}:${birthYear}`;
-  const existing = world.personIdentities?.get(id);
-  if (existing) return existing;
+  const id = familyMemberId(subject, relation, birthYear);
   const nameRng = new SeededRNG(`${world.seed}:family-name:${id}`);
   const surname = surnameFor(rikishi, nameRng);
   const given = sex === "female" ? pick(nameRng, FEMALE_GIVEN_NAMES) : pick(nameRng, JAPANESE_GIVEN_NAMES);
@@ -59,35 +65,63 @@ function makeFamilyMember(args: {
     sex,
   });
   person.displayName = `${given} ${surname}`;
-  world.personIdentities?.set(id, person);
   return person;
 }
 
-/** Ensure a bounded persistent family network for a rikishi. This is not a
- * full population simulation: parents, spouse, and at most one child are
- * minted only where age and deterministic family circumstances make them
- * relevant. Once minted they are canonical people and survive retirement. */
-export function ensureRikishiFamilyNetwork(world: WorldState, rikishi: Rikishi): PersonIdentity[] {
-  if (!rikishi.personId) return [];
-  const subject = world.personIdentities?.get(rikishi.personId);
-  if (!subject) return [];
-  if (!world.personIdentities) world.personIdentities = new Map();
+interface FamilySpec {
+  relation: FamilyRelationKind;
+  birthYear: number;
+  sex: "male" | "female";
+}
+
+function familySpecs(world: WorldState, rikishi: Rikishi, subject: PersonIdentity): FamilySpec[] {
   const rng = new SeededRNG(`${world.seed}:family-network:${rikishi.id}`);
   const age = Math.max(0, world.year - subject.birthDate.year);
-  const members: PersonIdentity[] = [];
-  const link = (relation: FamilyRelationKind, birthYear: number, sex: "male" | "female") => {
-    if (birthYear >= subject.birthDate.year && relation !== "child" && relation !== "spouse") return;
-    const member = makeFamilyMember({ world, rikishi, subject, relation, birthYear, sex, rng });
-    addRelation(subject, { personId: member.id, relation });
-    addRelation(member, { personId: subject.id, relation: reciprocal(relation, subject.sex) });
-    members.push(member);
-  };
+  const specs: FamilySpec[] = [];
+  if (rng.next() < 0.65) specs.push({ relation: "mother", birthYear: subject.birthDate.year - rng.int(20, 35), sex: "female" });
+  if (rng.next() < 0.55) specs.push({ relation: "father", birthYear: subject.birthDate.year - rng.int(21, 38), sex: "male" });
+  if (age >= 24 && rng.next() < 0.65) specs.push({ relation: "spouse", birthYear: subject.birthDate.year + rng.int(-4, 5), sex: "female" });
+  if (age >= 27 && rng.next() < 0.45) {
+    specs.push({ relation: "child", birthYear: subject.birthDate.year + rng.int(20, 31), sex: rng.next() < 0.5 ? "female" : "male" });
+  }
+  return specs.filter((spec) => spec.birthYear > 1900 && spec.birthYear <= world.year);
+}
 
-  if (rng.next() < 0.65) link("mother", subject.birthDate.year - rng.int(20, 35), "female");
-  if (rng.next() < 0.55) link("father", subject.birthDate.year - rng.int(21, 38), "male");
-  if (age >= 24 && rng.next() < 0.65) link("spouse", subject.birthDate.year + rng.int(-4, 5), "female");
-  if (age >= 27 && rng.next() < 0.45) link("child", subject.birthDate.year + rng.int(20, 31), rng.next() < 0.5 ? "female" : "male");
-  return members;
+/** Build the complete upsert set for a rikishi family network without
+ * mutating the live world. The subject is included because reciprocal edges
+ * live on both endpoints. */
+export function buildRikishiFamilyNetworkUpserts(world: WorldState, rikishi: Rikishi): PersonIdentity[] {
+  if (!rikishi.personId) return [];
+  const existingSubject = world.personIdentities?.get(rikishi.personId);
+  if (!existingSubject) return [];
+  const subject = copyPerson(existingSubject);
+  const upserts = new Map<string, PersonIdentity>();
+  for (const spec of familySpecs(world, rikishi, subject)) {
+    const id = familyMemberId(subject, spec.relation, spec.birthYear);
+    const existingMember = world.personIdentities?.get(id);
+    const member = existingMember
+      ? copyPerson(existingMember)
+      : createFamilyMember({ world, rikishi, subject, ...spec });
+    addRelation(subject, { personId: member.id, relation: spec.relation });
+    addRelation(member, { personId: subject.id, relation: reciprocal(spec.relation, subject.sex) });
+    upserts.set(member.id, member);
+  }
+  upserts.set(subject.id, subject);
+  return Array.from(upserts.values()).sort((a, b) => a.id.localeCompare(b.id));
+}
+
+/** Direct-write bootstrap path used during world generation. Runtime paths
+ * should queue the same upserts through StateImpact instead. */
+export function ensureRikishiFamilyNetwork(world: WorldState, rikishi: Rikishi): PersonIdentity[] {
+  if (!world.personIdentities) world.personIdentities = new Map();
+  const upserts = buildRikishiFamilyNetworkUpserts(world, rikishi);
+  for (const person of upserts) world.personIdentities.set(person.id, person);
+  return upserts.filter((person) => person.id !== rikishi.personId);
+}
+
+/** Queue a runtime family network through the impact system. */
+export function queueRikishiFamilyNetwork(world: WorldState, builder: ImpactBuilder, rikishi: Rikishi): void {
+  for (const person of buildRikishiFamilyNetworkUpserts(world, rikishi)) builder.upsertPersonIdentity(person);
 }
 
 /** Bootstrap bounded family entities where they are most narratively relevant:

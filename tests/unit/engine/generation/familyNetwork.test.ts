@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import { ensureRikishiFamilyNetwork } from "@/engine/generation/FamilyNetworkService";
+import { materializeCandidateToRikishiInternal } from "@/engine/generation/TalentPoolMaterialization";
 
 describe("persistent family-member person entities", () => {
   it("mints bounded named family members with reciprocal canonical relations", () => {
@@ -45,5 +46,35 @@ describe("persistent family-member person entities", () => {
       expect(world.personIdentities.has(member.id)).toBe(true);
       expect(member.familyRelations?.length).toBeGreaterThan(0);
     }
+  });
+
+  it("queues family-member identity upserts during runtime recruit materialization", () => {
+    for (let i = 0; i < 12; i += 1) {
+      const candidate = MockFactory.createCandidate(`cand-family-${i}`, {
+        availabilityState: "signed",
+        competingSuitors: [{ heyaId: "heya-1", score: 1 } as never],
+        originRegion: "Aomori",
+      });
+      const world = MockFactory.createWorld({
+        seed: `material-family-${i}`,
+        heyas: new Map([["heya-1", MockFactory.createHeya("heya-1", { rikishiIds: [] })]]),
+        rikishi: new Map(),
+        year: 2026,
+      });
+      const result = materializeCandidateToRikishiInternal(
+        world,
+        candidate.candidateId,
+        "heya-1",
+        { [candidate.candidateId]: candidate },
+        {} as never
+      );
+      const upserts = Array.from(result.impact.personIdentityUpserts?.values() ?? []);
+      if (upserts.some((person) => person.id.startsWith("person:family:"))) {
+        expect(upserts.some((person) => person.id === candidate.personId)).toBe(true);
+        expect(upserts.filter((person) => person.id.startsWith("person:family:")).every((person) => person.displayName)).toBe(true);
+        return;
+      }
+    }
+    throw new Error("no materialization seed produced a parent-family upsert");
   });
 });

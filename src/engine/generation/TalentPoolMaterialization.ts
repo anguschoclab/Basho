@@ -13,6 +13,7 @@ import {
   isCandidateAgeEligible,
 } from "@/engine/generation/talentPoolReads";
 import { mintFamilyBonds } from "@/engine/generation/FamilyBondService";
+import { queueRikishiFamilyNetwork } from "@/engine/generation/FamilyNetworkService";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import { publicOriginForBirthplace } from "@/engine/generation/birthplaceDistribution";
 import { ensureUniqueShikona } from "@/engine/shikona/uniqueness";
@@ -112,6 +113,12 @@ export function materializeCandidateToRikishiInternal(
     }
 
     mintFamilyBonds(world, builder, rikishi, candidate, heyaId, rng);
+    const familyWorld = {
+      ...world,
+      personIdentities: new Map(world.personIdentities ?? []),
+    };
+    familyWorld.personIdentities.set(person.id, person);
+    queueRikishiFamilyNetwork(familyWorld, builder, rikishi);
 
     builder.addRikishi(rikishi);
     newRikishiId = rikishi.id;
