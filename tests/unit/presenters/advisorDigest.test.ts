@@ -11,7 +11,7 @@ describe("buildAdvisorSection", () => {
   });
 
   it("returns null during autonomous simulation", () => {
-    const world = makeMockWorld({ playerHeyaId: PLAYER_HEYA_ID, _autonomousSim: true });
+    const world = makeMockWorld({ playerHeyaId: PLAYER_HEYA_ID, runtime: { autonomousSim: true } });
     expect(buildAdvisorSection(world)).toBeNull();
   });
 

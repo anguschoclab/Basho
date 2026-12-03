@@ -37,7 +37,7 @@ export function getHeyaRosterTarget(heya: Heya): number {
  * worlds with no heya map (bare test fixtures).
  */
 export function computePopulationTarget(world: WorldState): number {
-  if (world.heyas.size === 0) return world._populationTarget ?? 0;
+  if (world.heyas.size === 0) return world.runtime.populationTarget ?? 0;
   let target = 0;
   for (const h of world.heyas.values()) {
     if (h.id !== world.playerHeyaId) target += getHeyaRosterTarget(h);

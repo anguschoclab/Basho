@@ -109,7 +109,7 @@ function simulateDay(
   // the autosim applied the NPC matrix only, so player entrants competed
   // injured with no withdraw path.
   workingWorld = resolveImpacts(workingWorld, [
-    autonomouslyResolveDecisions(workingWorld, workingWorld._autonomousPolicy ?? "balanced"),
+    autonomouslyResolveDecisions(workingWorld, workingWorld.runtime.autonomousPolicy ?? "balanced"),
   ]);
 
   // Attendance: finalize today's crowd after scheduling + morning kyujo and

@@ -76,7 +76,7 @@ describe("tickMonthlyKoenkaiDemands", () => {
 
   it("suppresses demands in autonomous sims", () => {
     const { world } = makeWorld();
-    world._autonomousSim = true;
+    world.runtime.autonomousSim = true;
     const impact = tickMonthlyKoenkaiDemands(world);
     expect(impact.worldFields?.pendingDecisions).toBeUndefined();
   });

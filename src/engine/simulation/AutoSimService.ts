@@ -113,8 +113,7 @@ export function runAutoSim(
   // for an interactive choice that never comes).
   let currentWorld: WorldState = {
     ...world,
-    _autonomousSim: true,
-    _autonomousPolicy: config.delegationPolicy,
+    runtime: { ...world.runtime, autonomousPolicy: config.delegationPolicy, autonomousSim: true },
   };
   while (bashoSimulated < targetBasho) {
     const bashoName = currentWorld.currentBashoName || "hatsu";
@@ -324,7 +323,7 @@ function publishBanzukeForSim(
   const worldWithStandings: WorldState = {
     ...currentWorld,
     cyclePhase: "post_basho",
-    _postBashoDays: POST_BASHO_DAYS,
+    runtime: { ...currentWorld.runtime, postBashoDays: POST_BASHO_DAYS },
     currentBasho: concludingBasho,
     attendanceState: computeConcludedLeagueAttendance(
       currentWorld,

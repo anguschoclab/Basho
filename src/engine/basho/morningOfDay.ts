@@ -41,8 +41,8 @@ export function resolveMorningOfDay(world: WorldState): StateImpact {
   // Player-side decision surfacing — kyujo_decision entries for injured
   // player rikishi on today's card. Autonomous runs apply policy defaults
   // (never leave a blocking decision pending).
-  if (world._autonomousSim) {
-    builder.merge(autonomouslyResolveDecisions(world, world._autonomousPolicy ?? "balanced"));
+  if (world.runtime.autonomousSim) {
+    builder.merge(autonomouslyResolveDecisions(world, world.runtime.autonomousPolicy ?? "balanced"));
   } else {
     builder.merge(evaluatePendingDecisions(world));
   }

@@ -71,7 +71,7 @@ for (const pt of ["high_school", "university", "foreign"] as const) {
 }
 
 console.log(
-  `probe world: active=${world.activeRikishiIds.size} target=${world._populationTarget} ` +
+  `probe world: active=${world.activeRikishiIds.size} target=${world.runtime.populationTarget} ` +
     `gap=${gap} headroom=${headroom} allocTotal=${allocTotal} visibleAvail=${visibleAvail}`
 );
 

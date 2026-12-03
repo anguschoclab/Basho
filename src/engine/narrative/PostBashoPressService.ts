@@ -64,7 +64,7 @@ function generatePressConference(world: WorldState, context: PressConferenceCont
       (h) => h.isYusho && h.bashoName === bashoName
     );
     const doubtedEntry =
-      world._preBashoAssessment?.rikishiAssessments?.get(champion.id)?.withdrawalRecommended ===
+      world.runtime.preBashoAssessment?.rikishiAssessments?.get(champion.id)?.withdrawalRecommended ===
         true && !champion.isKyujo;
     lines.push(
       ...generateChampionLines(champion, pressRng, bashoName, year, {
@@ -175,7 +175,7 @@ function generatePressConference(world: WorldState, context: PressConferenceCont
             playoffPath: context.playoffDivisions?.has(division) === true,
             stablemateDecider,
             doubtedEntry:
-              world._preBashoAssessment?.rikishiAssessments?.get(divChamp.id)
+              world.runtime.preBashoAssessment?.rikishiAssessments?.get(divChamp.id)
                 ?.withdrawalRecommended === true && !divChamp.isKyujo,
           })
         );

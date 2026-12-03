@@ -15,8 +15,7 @@ describe("civil calendar progression", () => {
     const world = MockFactory.createWorld({
       year: 2026,
       cyclePhase: "interim",
-      _interimDaysRemaining: 80,
-      _daysSinceLastWeeklyTick: 6,
+      runtime: { daysSinceLastWeeklyTick: 6, interimDaysRemaining: 80 },
       calendar: { year: 2026, month: 12, currentDay: 31, currentWeek: 52 },
     });
     const next = advanceOneDay(world);
@@ -28,7 +27,7 @@ describe("civil calendar progression", () => {
     const world = MockFactory.createWorld({
       year: 2026,
       cyclePhase: "interim",
-      _interimDaysRemaining: 90,
+      runtime: { interimDaysRemaining: 90 },
       calendar: { year: 2026, month: 12, currentDay: 29, currentWeek: 52 },
     });
     const next = advanceDaysFast(world, 1);
@@ -40,7 +39,7 @@ describe("civil calendar progression", () => {
     const world = MockFactory.createWorld({
       year: 2026,
       cyclePhase: "interim",
-      _interimDaysRemaining: 80,
+      runtime: { interimDaysRemaining: 80 },
       calendar: { year: 2026, month: 1, currentDay: 2, currentWeek: 1 },
     });
     world.heyas.set("h", MockFactory.createHeya("h", { funds: 1_000_000 }));

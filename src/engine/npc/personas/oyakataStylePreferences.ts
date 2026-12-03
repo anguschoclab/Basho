@@ -66,7 +66,7 @@ export function getOyakataStyleProfile(world: WorldState, oyakata: Oyakata): Oya
       };
     },
     meta_chaser: () => {
-      const meta = world._postBashoMeta;
+      const meta = world.runtime.postBashoMeta;
       const metaStyle =
         meta?.metaBias === "oshi" ? "oshi" : meta?.metaBias === "yotsu" ? "yotsu" : "hybrid";
       return {

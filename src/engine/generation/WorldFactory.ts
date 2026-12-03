@@ -110,6 +110,7 @@ export function generateInitialWorld(seed: string): WorldState {
     // currentBashoName points at the upcoming basho (hatsu) so transitions flow correctly.
     cyclePhase: "interim",
     currentBashoName: "hatsu",
+    runtime: {},
     heyas: heyaMap,
     rikishi: rikishiMap,
     historicalRikishi: new Map(),
@@ -188,7 +189,7 @@ export function generateInitialWorld(seed: string): WorldState {
     if (heya.id === world.playerHeyaId) continue;
     targetPop += getHeyaRosterTarget(heya);
   }
-  world._populationTarget = targetPop; // @world-builder
+  world.runtime.populationTarget = targetPop; // @world-builder
 
   // Seed initial rivalries for narrative depth (P0-C1)
   // The returned impact must be resolved into the world — ensureRivalriesState

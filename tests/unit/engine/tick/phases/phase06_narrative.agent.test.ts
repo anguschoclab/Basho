@@ -72,6 +72,7 @@ function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
       },
     },
     ...overrides,
+    runtime: {},
   } as unknown as WorldState;
 }
 

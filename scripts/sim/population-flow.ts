@@ -73,7 +73,7 @@ writeFileSync(OUT, `# population-flow ${SEED} start=${new Date().toISOString()}\
 let world = generateInitialWorld(SEED);
 appendFileSync(
   OUT,
-  `worldgen active=${world.activeRikishiIds.size} target=${world._populationTarget}\n`
+  `worldgen active=${world.activeRikishiIds.size} target=${world.runtime.populationTarget}\n`
 );
 
 const startHist = () => new Set(world.historicalRikishi?.keys() ?? []);

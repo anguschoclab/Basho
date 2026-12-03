@@ -266,7 +266,7 @@ function emitBashoEndEvents(
   );
 
   builder.updateWorldField("cyclePhase", "post_basho");
-  builder.updateWorldField("_postBashoDays", 7);
+  builder.updateRuntime({ postBashoDays: 7 });
 }
 
 export function recordBashoHistory(

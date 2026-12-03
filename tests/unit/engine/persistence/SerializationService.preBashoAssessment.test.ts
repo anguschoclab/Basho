@@ -50,7 +50,7 @@ function makeAssessment(): PreBashoAssessment {
 describe("SerializationService — _preBashoAssessment nested Map", () => {
   it("survives a JSON round trip with rikishiAssessments intact as a Map", () => {
     const world = MockFactory.createWorld({
-      _preBashoAssessment: makeAssessment(),
+      runtime: { preBashoAssessment: makeAssessment() },
     });
 
     const serialized = SerializationService.serializeWorld(world);
@@ -58,7 +58,7 @@ describe("SerializationService — _preBashoAssessment nested Map", () => {
       JSON.parse(JSON.stringify(serialized))
     );
 
-    const restored = rehydrated._preBashoAssessment;
+    const restored = rehydrated.runtime.preBashoAssessment;
     expect(restored).toBeDefined();
     expect(restored!.rikishiAssessments).toBeInstanceOf(Map);
     expect(restored!.rikishiAssessments.size).toBe(2);
@@ -72,7 +72,7 @@ describe("SerializationService — _preBashoAssessment nested Map", () => {
     const rehydrated = SerializationService.deserializeWorld(
       JSON.parse(JSON.stringify(serialized))
     );
-    expect(rehydrated._preBashoAssessment).toBeUndefined();
+    expect(rehydrated.runtime.preBashoAssessment).toBeUndefined();
   });
 });
 

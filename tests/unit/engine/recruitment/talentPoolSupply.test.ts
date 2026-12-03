@@ -65,7 +65,7 @@ function buildWorldWithHiddenPool(opts: {
     dayIndexGlobal: 70,
     activeRikishiIds: activeIds,
     talentPool: pool,
-    _populationTarget: opts.populationTarget,
+    runtime: { populationTarget: opts.populationTarget },
   });
 }
 

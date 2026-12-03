@@ -133,7 +133,7 @@ function interimWorldWithPlayer(rikishi: import("@/engine/types/rikishi").Rikish
     heyas: new Map([["h-player", heya]]),
     rikishi: new Map(rikishi.map((r) => [r.id, r])),
     cyclePhase: "interim",
-    _interimDaysRemaining: 30,
+    runtime: { interimDaysRemaining: 30 },
     calendar: { month: 3, currentDay: 5, currentWeek: 10 } as never,
   });
 }
@@ -187,7 +187,7 @@ describe("V18-B01 — _autonomousSim must not leak into the live world", () => {
     // and bypasses the day>15 + shouldBlockTick guards (tickDaily:122-128,145).
     const finalWorld = result.reports[result.reports.length - 1];
     expect(finalWorld).toBeDefined();
-    expect(finalWorld._autonomousSim).toBeUndefined();
+    expect(finalWorld.runtime.autonomousSim).toBeUndefined();
   });
 
   it("a blocking loop decision still halts the next tick after a holiday", () => {
@@ -252,8 +252,8 @@ describe("V18-B02 — HolidayConfig.delegationPolicy must drive auto-resolution"
     expect(auto).toBeDefined();
     expect((auto!.data as { optionId?: string }).optionId).toBe("push");
     // The policy must be carried on the run-mode world so preflight uses it
-    // (phase00_preflight:73 reads world._autonomousPolicy ?? "balanced").
-    expect(after._autonomousPolicy).toBe("aggressive");
+    // (phase00_preflight:73 reads world.runtime.autonomousPolicy ?? "balanced").
+    expect(after.runtime.autonomousPolicy).toBe("aggressive");
   });
 });
 

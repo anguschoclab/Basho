@@ -44,7 +44,7 @@ function generateWorld(opts: {
     for (const h of world.heyas.values()) {
       if (h.id !== world.playerHeyaId) targetPop += getHeyaRosterTarget(h);
     }
-    world._populationTarget = targetPop; // @world-builder
+    world.runtime.populationTarget = targetPop; // @world-builder
   }
   if (opts.playerConfig?.oyakataConfig && world.playerHeyaId) {
     world = applyOyakataCreationConfig(world, world.playerHeyaId, opts.playerConfig.oyakataConfig);

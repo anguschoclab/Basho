@@ -9,7 +9,7 @@ import type { CombatArchetype, Style } from "@/engine/types/combat";
 describe("getOyakataStyleProfile — innovator includes defensive", () => {
   it("innovator philosophy lists defensive as a preferred archetype", () => {
     const world = MockFactory.createWorld({
-      _postBashoMeta: { metaBias: "oshi" } as any,
+      runtime: { postBashoMeta: { metaBias: "oshi" } as any },
     });
     const oyakata = MockFactory.createOyakata("oyakata-test", {
       archetype: "scientist",

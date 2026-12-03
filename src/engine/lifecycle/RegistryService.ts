@@ -41,13 +41,15 @@ export function openRecruitmentWindow(
   const playerVacancies = playerHeyaId ? (vacanciesByHeyaId[playerHeyaId] ?? 0) : 0;
 
   if (playerHeya) {
-    // Queue world field update for _recruitmentWindow
-    builder.updateWorldField("_recruitmentWindow", {
-      openedAtWeek: world.week,
-      closesAtWeek: world.week + RECRUITMENT_WINDOW_WEEKS, // 4-week window per Constitution
-      vacancies: playerVacancies,
-      isOpen: true,
-      phase: "post_basho",
+    // Queue runtime segment update for recruitmentWindow
+    builder.updateRuntime({
+      recruitmentWindow: {
+        openedAtWeek: world.week,
+        closesAtWeek: world.week + RECRUITMENT_WINDOW_WEEKS, // 4-week window per Constitution
+        vacancies: playerVacancies,
+        isOpen: true,
+        phase: "post_basho",
+      },
     });
 
     builder.logEvent(

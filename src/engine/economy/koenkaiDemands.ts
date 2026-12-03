@@ -99,7 +99,7 @@ function kindFromDecisionId(id: string): KoenkaiDemandKind | null {
  */
 export function tickMonthlyKoenkaiDemands(world: WorldState): StateImpact {
   const builder = createImpactBuilder("tickMonthlyKoenkaiDemands");
-  if (world._autonomousSim) {
+  if (world.runtime.autonomousSim) {
     // Autonomous: resolve silently via the comply outcome when affordable.
     const heya = getPlayerHeya(world);
     if (heya?.koenkaiId) applyDemandOutcome(world, builder, pickKind(world) ?? "tickets", "comply");

@@ -79,24 +79,24 @@ describe("tickDaily", () => {
 
     it("resets _daysSinceLastWeeklyTick on weekly tick (7 days)", () => {
       const world = makeMockWorld({
-        _daysSinceLastWeeklyTick: 6,
+        runtime: { daysSinceLastWeeklyTick: 6 },
         calendar: { month: 1, currentWeek: 1, currentDay: 7 },
       });
 
       const nextWorld = advanceOneDay(world);
 
-      expect(nextWorld._daysSinceLastWeeklyTick).toBe(0);
+      expect(nextWorld.runtime.daysSinceLastWeeklyTick).toBe(0);
     });
 
     it("increments _daysSinceLastWeeklyTick when not a weekly tick", () => {
       const world = makeMockWorld({
-        _daysSinceLastWeeklyTick: 3,
+        runtime: { daysSinceLastWeeklyTick: 3 },
         calendar: { month: 1, currentWeek: 1, currentDay: 4 },
       });
 
       const nextWorld = advanceOneDay(world);
 
-      expect(nextWorld._daysSinceLastWeeklyTick).toBe(4);
+      expect(nextWorld.runtime.daysSinceLastWeeklyTick).toBe(4);
     });
 
     it("runs month boundary logic when calendar crosses month", () => {
@@ -121,7 +121,7 @@ describe("tickDaily", () => {
     it("runs year boundary logic when calendar crosses year", () => {
       const world = makeMockWorld({
         calendar: { month: 12, currentWeek: 52, currentDay: 31 },
-        _daysSinceLastWeeklyTick: 6, // make it a weekly tick
+        runtime: { daysSinceLastWeeklyTick: 6 }, // make it a weekly tick
       });
 
       const runPipelineSpy = vi.spyOn(pipelineRunner, "runPipeline");
@@ -143,7 +143,7 @@ describe("tickDaily", () => {
       const world = makeMockWorld({
         calendar: { month: 12, currentWeek: 52, currentDay: 31 },
         cyclePhase: "active_basho",
-        _daysSinceLastWeeklyTick: 6, // weekly tick
+        runtime: { daysSinceLastWeeklyTick: 6 }, // weekly tick
         currentBasho: {
           id: "test-basho",
           year: 2025,
@@ -169,8 +169,7 @@ describe("tickDaily", () => {
       const world = makeMockWorld({
         dayIndexGlobal: 5,
         cyclePhase: "post_basho",
-        _postBashoDays: 5, // keep it in post_basho
-        _daysSinceLastWeeklyTick: 2,
+        runtime: { daysSinceLastWeeklyTick: 2, postBashoDays: 5 }, // keep it in post_basho
       });
 
       const nextWorld = advanceOneDay(world);
@@ -200,7 +199,7 @@ describe("tickDaily", () => {
         dayIndexGlobal: 0,
         // Keep the world out of the next basho — a 365-day advance would
         // otherwise legitimately halt at senshuraku (V7-B14).
-        _interimDaysRemaining: 400,
+        runtime: { interimDaysRemaining: 400 },
       });
       const nextWorld = advanceDays(world, 400);
       expect(nextWorld.dayIndexGlobal).toBe(365);
@@ -225,7 +224,7 @@ describe("tickDaily", () => {
         dayIndexGlobal: 0,
         // Keep the world out of the next basho — a 365-day advance would
         // otherwise legitimately halt at senshuraku (V7-B14).
-        _interimDaysRemaining: 400,
+        runtime: { interimDaysRemaining: 400 },
       });
       const nextWorld = advanceDaysFast(world, 400);
       expect(nextWorld.dayIndexGlobal).toBe(365);
@@ -261,7 +260,7 @@ describe("tickDaily", () => {
       const nextWorld = enterPostBasho(world);
 
       expect(nextWorld.cyclePhase).toBe("post_basho");
-      expect(nextWorld._postBashoDays).toBe(7);
+      expect(nextWorld.runtime.postBashoDays).toBe(7);
     });
 
     it("enterInterim sets correct phase and days", () => {
@@ -269,7 +268,7 @@ describe("tickDaily", () => {
       const nextWorld = enterInterim(world);
 
       expect(nextWorld.cyclePhase).toBe("interim");
-      expect(nextWorld._interimDaysRemaining).toBe(42);
+      expect(nextWorld.runtime.interimDaysRemaining).toBe(42);
     });
   });
 

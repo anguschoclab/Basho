@@ -41,7 +41,7 @@ function makeBashoWorld(day = 1, overrides: Partial<WorldState> = {}): WorldStat
     cyclePhase: "active_basho",
     currentBasho: basho as any,
     currentBashoName: "hatsu",
-    _daysSinceLastWeeklyTick: 0,
+    runtime: { daysSinceLastWeeklyTick: 0 },
     playerHeyaId: "heya-1",
     heyas: new Map([["heya-1", heya]]),
     rikishi: new Map([

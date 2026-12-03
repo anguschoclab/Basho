@@ -110,5 +110,5 @@ export function persistBanzukeSnapshot(
   });
 
   builder.updateWorldField("cyclePhase", interimWorld.cyclePhase);
-  builder.updateWorldField("_interimDaysRemaining", interimWorld._interimDaysRemaining);
+  builder.updateRuntime({ interimDaysRemaining: interimWorld.runtime.interimDaysRemaining });
 }

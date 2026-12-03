@@ -27,7 +27,7 @@ describe("P2.3: advanceDaysFast", () => {
       // Enough interim runway to stay out of the next basho — otherwise the
       // advance legitimately halts at senshuraku for the interactive
       // "End Basho" gate (V7-B14).
-      _interimDaysRemaining: 60,
+      runtime: { interimDaysRemaining: 60 },
       calendar: { month: 1, currentDay: 1, currentWeek: 1 } as any,
     });
 
@@ -71,7 +71,7 @@ describe("P2.3: advanceDaysFast", () => {
     const world = makeMockWorld({
       cyclePhase: "interim",
       dayIndexGlobal: 0,
-      _daysSinceLastWeeklyTick: 6, // tomorrow is a weekly tick so phase06 runs
+      runtime: { daysSinceLastWeeklyTick: 6 }, // tomorrow is a weekly tick so phase06 runs
       calendar: { month: 12, currentDay: 31, currentWeek: 52 } as any,
     });
 

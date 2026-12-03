@@ -206,8 +206,7 @@ function buildPlaythroughWorld(): WorldState {
     heyas,
     oyakata,
     cyclePhase: "interim",
-    _interimDaysRemaining: 42,
-    _daysSinceLastWeeklyTick: 0,
+    runtime: { daysSinceLastWeeklyTick: 0, interimDaysRemaining: 42 },
     sponsorPool,
     calendar: {
       month: 1,

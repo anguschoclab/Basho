@@ -79,7 +79,7 @@ function buildStallWorld(): WorldState {
     oyakata,
     talentPool: pool,
     npcBidPolicies,
-    _populationTarget: POPULATION_TARGET,
+    runtime: { populationTarget: POPULATION_TARGET },
   });
 }
 

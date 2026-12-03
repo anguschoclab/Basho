@@ -94,6 +94,23 @@ export interface SerializedBashoState {
 }
 
 /** Defines the structure for serialized world state. */
+/**
+ * Serialized form of the runtime-control segment — only the PERSISTED subset.
+ * The ephemeral run-mode flags (autonomousSim, autonomousPolicy,
+ * suppressPhaseTransition) are deliberately absent here: they are run-scoped,
+ * never part of a player save (the decision previously recorded in
+ * NON_PERSISTED_WORLD_FIELDS under the flat underscore keys).
+ */
+export interface SerializedRuntimeControl {
+  interimDaysRemaining?: number;
+  postBashoDays?: number;
+  daysSinceLastWeeklyTick?: number;
+  populationTarget?: number;
+  recruitmentWindow?: import("@/engine/types/world").RuntimeControlState["recruitmentWindow"];
+  postBashoMeta?: import("@/engine/types/world").RuntimeControlState["postBashoMeta"];
+  preBashoAssessment?: SerializedPreBashoAssessment;
+}
+
 export interface SerializedWorldState {
   /** Canonical person identity registry, serialized as sorted records. */
   personIdentities?: Record<string, import("@/engine/types/person").PersonIdentity>;
@@ -164,9 +181,9 @@ export interface SerializedWorldState {
   // Without these the tick pipeline restarts mid-cycle on load: phase00_preflight
   // falls back to its own defaults and the weekly gate fires immediately.
   calendar?: WorldState["calendar"];
-  _interimDaysRemaining?: number;
-  _postBashoDays?: number;
-  _daysSinceLastWeeklyTick?: number;
+
+  /** Runtime-control segment — persisted progress subset only. */
+  runtime?: SerializedRuntimeControl;
 
   // ── Era drift & meta ────────────────────────────────────────────────────
   meta?: WorldState["meta"];
@@ -224,10 +241,6 @@ export interface SerializedWorldState {
   npcBidPolicies?: WorldState["npcBidPolicies"];
   bashoNpcPosture?: WorldState["bashoNpcPosture"];
   factionPostures?: WorldState["factionPostures"];
-  _populationTarget?: number;
-  _recruitmentWindow?: WorldState["_recruitmentWindow"];
-  _postBashoMeta?: WorldState["_postBashoMeta"];
-  _preBashoAssessment?: SerializedPreBashoAssessment;
   isInitialSeed?: boolean;
 }
 
@@ -244,10 +257,6 @@ export const NON_PERSISTED_WORLD_FIELDS: Record<string, string> = {
   transientContext: "Ephemeral tick context; rebuilt by phase02_context on load.",
   perceptionCache: "Derived cache; repopulated on demand.",
   selectedRikishiId: "UI selection, not simulation state.",
-  _autonomousSim: "Run-mode flag for autonomous sims; never part of a player save.",
-  _suppressPhaseTransition:
-    "Transient advance opt; set and stripped within a single tick by advanceOneDay.",
-  _autonomousPolicy: "Run-mode policy for autonomous sims; never part of a player save.",
 };
 
 /**
@@ -265,7 +274,8 @@ export type SaveVersion =
   | "1.5.0"
   | "1.6.0"
   | "1.7.0"
-  | "1.8.0";
+  | "1.8.0"
+  | "1.9.0";
 
 /** All recognized save versions (oldest first). Used by SaveSlotService and MigrationService. */
 export const KNOWN_SAVE_VERSIONS: readonly SaveVersion[] = [
@@ -278,10 +288,11 @@ export const KNOWN_SAVE_VERSIONS: readonly SaveVersion[] = [
   "1.6.0",
   "1.7.0",
   "1.8.0",
+  "1.9.0",
 ] as const;
 
 /** The version new saves are written with. */
-export const CURRENT_SAVE_VERSION: SaveVersion = "1.8.0";
+export const CURRENT_SAVE_VERSION: SaveVersion = "1.9.0";
 
 /** Defines the structure for save game. */
 export interface SaveGame {

@@ -46,7 +46,7 @@ describe("P3.6: advanceWithGates", () => {
       dayIndexGlobal: 0,
       // Keep the world out of the next basho — the advance would otherwise
       // legitimately halt at senshuraku for the interactive End Basho gate.
-      _interimDaysRemaining: 60,
+      runtime: { interimDaysRemaining: 60 },
       calendar: { month: 1, currentDay: 1, currentWeek: 1 } as any,
     });
 
@@ -85,7 +85,7 @@ describe("P3.6: advanceWithGates", () => {
       cyclePhase: "interim",
       dayIndexGlobal: 0,
       calendar: { month: 1, currentDay: 1, currentWeek: 1 } as any,
-      _autonomousSim: false,
+      runtime: { autonomousSim: false },
     });
 
     const result = advanceWithGates(world, {
@@ -93,7 +93,7 @@ describe("P3.6: advanceWithGates", () => {
       autonomous: true,
     });
 
-    expect(result.world._autonomousSim).toBe(true);
+    expect(result.world.runtime.autonomousSim).toBe(true);
   });
 
   it("does not mutate input world", () => {

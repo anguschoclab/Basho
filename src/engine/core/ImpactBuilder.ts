@@ -313,6 +313,22 @@ export class ImpactBuilder {
    * The writable set is shared with StateImpact.worldFields — see
    * WritableWorldFields in StateImpact.ts.
    */
+  /**
+   * Write runtime-control segment subfields (interimDaysRemaining,
+   * postBashoDays, recruitmentWindow, ...). Granular and composable: each
+   * subfield merges independently, exactly as the pre-segmentation flat
+   * world fields did. Never use `updateWorldField` for runtime subfields —
+   * `runtime` is deliberately excluded from WritableWorldFields because
+   * whole-object replacement would clobber sibling subfields.
+   */
+  updateRuntime(fields: Partial<import("@/engine/types/world").RuntimeControlState>): ImpactBuilder {
+    if (!this.impact.runtimeUpdates) {
+      this.impact.runtimeUpdates = {};
+    }
+    Object.assign(this.impact.runtimeUpdates, fields);
+    return this;
+  }
+
   updateWorldField<K extends keyof WritableWorldFields>(
     field: K,
     value: WorldState[K]
@@ -521,6 +537,10 @@ export class ImpactBuilder {
     if (other.worldFields) {
       if (!this.impact.worldFields) this.impact.worldFields = {};
       Object.assign(this.impact.worldFields, other.worldFields);
+    }
+    if (other.runtimeUpdates) {
+      if (!this.impact.runtimeUpdates) this.impact.runtimeUpdates = {};
+      Object.assign(this.impact.runtimeUpdates, other.runtimeUpdates);
     }
 
     // Merge array appends

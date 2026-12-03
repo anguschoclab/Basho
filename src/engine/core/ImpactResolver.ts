@@ -356,6 +356,15 @@ function _applyImpact(result: WorldState, impact: StateImpact): WorldState {
     };
   }
 
+  // Apply runtime-control segment updates — granular shallow merge into
+  // world.runtime (never whole-object replacement; see StateImpact.runtimeUpdates).
+  if (impact.runtimeUpdates) {
+    result = {
+      ...result,
+      runtime: { ...result.runtime, ...impact.runtimeUpdates },
+    };
+  }
+
   // Apply array appends
   result = applyArrayAppends(result, impact.arrayAppends);
 

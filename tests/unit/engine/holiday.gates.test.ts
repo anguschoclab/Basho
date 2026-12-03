@@ -65,7 +65,7 @@ function worldWithPlayerRoster(roster: Rikishi[]): WorldState {
     heyas: new Map([["h-player", heya]]),
     rikishi: new Map(roster.map((r) => [r.id, r])),
     cyclePhase: "interim",
-    _interimDaysRemaining: 30,
+    runtime: { interimDaysRemaining: 30 },
     calendar: { month: 3, currentDay: 5, currentWeek: 10 } as never,
   });
 }

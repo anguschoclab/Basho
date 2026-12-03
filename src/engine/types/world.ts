@@ -176,6 +176,55 @@ export interface BookmarkEntry {
   createdAt: number;
 }
 
+/**
+ * Runtime-control substructure of WorldState — the first incrementally
+ * migrated segmentation slice (Wave 6). Groups tick-loop control state that
+ * was previously flat underscore-prefixed keys; the prefixes are dropped
+ * because nesting makes poor-man's namespacing redundant.
+ *
+ * Mixed persistence by design: the progress fields are PERSISTED truth
+ * (a mid-interim save must resume the count), while the run-mode flags are
+ * deliberately non-persisted (see NON_PERSISTED_WORLD_FIELDS).
+ */
+export interface RuntimeControlState {
+  interimDaysRemaining?: number;
+  postBashoDays?: number;
+  daysSinceLastWeeklyTick?: number;
+
+  /**
+   * Transient flag marking an autonomous run (AutoSim, holiday fast-forward).
+   * When set, player-facing loop decisions are not generated and the within-tick
+   * crisis halt is disabled, so the simulation never freezes waiting for an
+   * interactive choice that nobody will make. Never persisted.
+   */
+  autonomousSim?: boolean;
+
+  /** Delegation policy used to auto-resolve loop decisions during autonomous runs. Never persisted. */
+  autonomousPolicy?: "conservative" | "balanced" | "aggressive";
+
+  /**
+   * Transient flag set by advanceOneDay's `suppressPhaseTransition` option —
+   * while present, `checkPhaseTransition` cannot fire. Stripped from the
+   * world before the tick returns; never persisted.
+   */
+  suppressPhaseTransition?: boolean;
+
+  recruitmentWindow?: RecruitmentWindow;
+
+  postBashoMeta?: PostBashoMeta;
+
+  /**
+   * Worldgen seed for the active-rikishi demographic floor
+   * (Σ of NPC per-heya rosterTargets at generation time, ~585).
+   * RecruitmentController computes the live target from current heyas each
+   * tick; this field is only the fallback for degenerate worlds with no
+   * heyas (and a persisted record of the worldgen seed).
+   */
+  populationTarget?: number;
+
+  preBashoAssessment?: PreBashoAssessment;
+}
+
 export interface WorldState {
   hallOfFame?: HallOfFameState;
   historyIndex?: HistoryIndex;
@@ -292,41 +341,6 @@ export interface WorldState {
    */
   bashoNpcPosture?: Record<Id, "conservative" | "standard" | "aggressive">;
 
-  _interimDaysRemaining?: number;
-  _postBashoDays?: number;
-  _daysSinceLastWeeklyTick?: number;
-
-  /**
-   * Transient flag marking an autonomous run (AutoSim, holiday fast-forward).
-   * When set, player-facing loop decisions are not generated and the within-tick
-   * crisis halt is disabled, so the simulation never freezes waiting for an
-   * interactive choice that nobody will make.
-   */
-  _autonomousSim?: boolean;
-
-  /** Delegation policy used to auto-resolve loop decisions during autonomous runs. */
-  _autonomousPolicy?: "conservative" | "balanced" | "aggressive";
-
-  /**
-   * Transient flag set by advanceOneDay's `suppressPhaseTransition` option —
-   * while present, `checkPhaseTransition` cannot fire. Stripped from the
-   * world before the tick returns; never persisted.
-   */
-  _suppressPhaseTransition?: boolean;
-
-  _recruitmentWindow?: RecruitmentWindow;
-
-  _postBashoMeta?: PostBashoMeta;
-
-  /**
-   * Worldgen seed for the active-rikishi demographic floor
-   * (Σ of NPC per-heya rosterTargets at generation time, ~585).
-   * RecruitmentController computes the live target from current heyas each
-   * tick; this field is only the fallback for degenerate worlds with no
-   * heyas (and a persisted record of the worldgen seed).
-   */
-  _populationTarget?: number;
-
   rivalriesState?: RivalriesState;
 
   lastBoutResult?: BoutResult;
@@ -426,8 +440,6 @@ export interface WorldState {
     currentDay?: number;
   };
 
-  _preBashoAssessment?: PreBashoAssessment;
-
   myosekiMarket?: MyosekiMarket;
 
   /**
@@ -480,6 +492,9 @@ export interface WorldState {
    * Populated by phase02_context at the start of each pipeline run.
    */
   transientContext?: TransientContext;
+
+  /** Runtime-control state — tick-loop progress and run-mode flags. See RuntimeControlState. */
+  runtime: RuntimeControlState;
 
   // Heya brand identities for kesho-mawashi generation
   heyaBrandIdentities?: IdMapRuntime<import("@/engine/types/keshoMawashi").HeyaBrandIdentity>;

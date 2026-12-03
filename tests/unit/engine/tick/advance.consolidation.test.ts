@@ -69,11 +69,11 @@ describe("P3.2: Advance consolidation", () => {
       cyclePhase: "interim",
       dayIndexGlobal: 0,
       calendar: { month: 1, currentDay: 1, currentWeek: 1 } as any,
-      _autonomousSim: false,
+      runtime: { autonomousSim: false },
     });
 
     const result = advanceOneDay(world, { autonomous: true });
-    expect(result._autonomousSim).toBe(true);
+    expect(result.runtime.autonomousSim).toBe(true);
   });
 
   it("advanceDays with autonomous flag sets _autonomousSim", () => {
@@ -81,11 +81,11 @@ describe("P3.2: Advance consolidation", () => {
       cyclePhase: "interim",
       dayIndexGlobal: 0,
       calendar: { month: 1, currentDay: 1, currentWeek: 1 } as any,
-      _autonomousSim: false,
+      runtime: { autonomousSim: false },
     });
 
     const result = advanceDays(world, 3, { autonomous: true });
-    expect(result._autonomousSim).toBe(true);
+    expect(result.runtime.autonomousSim).toBe(true);
   });
 
   it("advanceDaysFast with autonomous flag sets _autonomousSim", () => {
@@ -93,11 +93,11 @@ describe("P3.2: Advance consolidation", () => {
       cyclePhase: "interim",
       dayIndexGlobal: 0,
       calendar: { month: 1, currentDay: 1, currentWeek: 1 } as any,
-      _autonomousSim: false,
+      runtime: { autonomousSim: false },
     });
 
     const result = advanceDaysFast(world, 3, { autonomous: true });
-    expect(result._autonomousSim).toBe(true);
+    expect(result.runtime.autonomousSim).toBe(true);
   });
 
   it("advanceDays calls onProgress after each day", () => {

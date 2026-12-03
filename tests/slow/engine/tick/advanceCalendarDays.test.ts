@@ -39,7 +39,7 @@ describe("Batch preflight (B1.1)", () => {
     });
 
     it("advanceDaysFast(N) produces same _daysSinceLastWeeklyTick as N × advanceOneDay", () => {
-      expect(batchNoSkip._daysSinceLastWeeklyTick).toBe(seqWorld._daysSinceLastWeeklyTick);
+      expect(batchNoSkip.runtime.daysSinceLastWeeklyTick).toBe(seqWorld.runtime.daysSinceLastWeeklyTick);
     });
 
     it("advanceDaysFast(N) produces same cyclePhase as N × advanceOneDay", () => {
@@ -55,7 +55,7 @@ describe("Batch preflight (B1.1)", () => {
       const batchWorld = advanceDaysFast(world, 7);
 
       // After 7 days, _daysSinceLastWeeklyTick should reset to 0 or 1
-      expect(batchWorld._daysSinceLastWeeklyTick ?? 0).toBeLessThanOrEqual(1);
+      expect(batchWorld.runtime.daysSinceLastWeeklyTick ?? 0).toBeLessThanOrEqual(1);
     });
 
     it("advanceDaysFast(1) is equivalent to advanceOneDay with skipDailyMicroPhases", () => {

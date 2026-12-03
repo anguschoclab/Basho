@@ -103,6 +103,7 @@ function makeWorldWithRetired(
   const world: WorldState = {
     id: "world-test",
     seed: "test",
+    runtime: {},
     year: 2025,
     week: 1,
     dayIndexGlobal: 0,

@@ -8,17 +8,17 @@ import { getHeyaRosterTarget } from "@/engine/generation/RecruitmentController";
 describe("populationTarget at worldgen", () => {
   it("captures _populationTarget as the Σ of NPC per-heya roster targets", () => {
     const world = generateInitialWorld("pop-target-seed");
-    expect(world._populationTarget).toBeDefined();
+    expect(world.runtime.populationTarget).toBeDefined();
     const expected = Array.from(world.heyas.values())
       .filter((h) => h.id !== world.playerHeyaId)
       .reduce((sum, h) => sum + getHeyaRosterTarget(h), 0);
-    expect(world._populationTarget).toBe(expected);
+    expect(world.runtime.populationTarget).toBe(expected);
   });
 
   it("lands near the real ~590 scale on a second seed", () => {
     const world = generateInitialWorld("pop-target-seed-2");
     // NPC total = 45-stable Σ minus the player's own target (~550–590).
-    expect(world._populationTarget!).toBeGreaterThan(500);
-    expect(world._populationTarget!).toBeLessThan(610);
+    expect(world.runtime.populationTarget!).toBeGreaterThan(500);
+    expect(world.runtime.populationTarget!).toBeLessThan(610);
   });
 });

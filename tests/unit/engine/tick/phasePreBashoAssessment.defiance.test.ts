@@ -22,7 +22,7 @@ describe("phase_pre_basho_assessment — NPC defiance", () => {
       rikishi,
       cyclePhase: "pre_basho",
       playerHeyaId: "player-heya",
-      _interimDaysRemaining: 10,
+      runtime: { interimDaysRemaining: 10 },
       calendar: { currentWeek: 5 },
     });
     (world as unknown as Record<string, unknown>).activeRikishiIds = [...rikishi.keys()];
@@ -51,7 +51,7 @@ describe("phase_pre_basho_assessment — NPC defiance", () => {
         rikishi,
         cyclePhase: "pre_basho",
         playerHeyaId: "player-heya",
-        _interimDaysRemaining: 10,
+        runtime: { interimDaysRemaining: 10 },
         calendar: { currentWeek: 5 },
       });
       (world as unknown as Record<string, unknown>).activeRikishiIds = [...rikishi.keys()];

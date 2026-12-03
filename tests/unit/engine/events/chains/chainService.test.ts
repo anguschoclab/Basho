@@ -88,7 +88,7 @@ describe("tickWeekEventChains", () => {
 
   it("suppresses decisions in autonomous sims but still advances chains", () => {
     const { world } = makeWorld();
-    world._autonomousSim = true;
+    world.runtime.autonomousSim = true;
     const impact = tickWeekEventChains(world);
     expect(impact.worldFields?.pendingDecisions).toBeUndefined();
     // bullying stage0 first option ("intervene") advances to "confrontation"

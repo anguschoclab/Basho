@@ -88,15 +88,11 @@ export type WritableWorldFields = Pick<
   | "week"
   | "dayIndexGlobal"
   | "cyclePhase"
-  | "_postBashoMeta"
-  | "_recruitmentWindow"
   | "closedHeyas"
   | "currentBasho"
   | "currentBashoName"
   | "customKeshoConfigs"
   | "ozekiKadoban"
-  | "_interimDaysRemaining"
-  | "_postBashoDays"
   | "calendar"
   | "history"
   | "awardLog"
@@ -105,12 +101,10 @@ export type WritableWorldFields = Pick<
   | "ftue"
   | "rivalriesState"
   | "activeRikishiIds"
-  | "_preBashoAssessment"
   | "sponsorPool"
   | "myosekiMarket"
   | "objectivesState"
   | "achievements"
-  | "_daysSinceLastWeeklyTick"
   | "governanceLog"
   | "pendingExhibitions"
   | "bloodlineRegistry"
@@ -252,6 +246,18 @@ export interface StateImpact {
    */
   worldFields?: Partial<WritableWorldFields>;
 
+  /**
+   * Runtime-control segment updates — granular subfield writes merged
+   * shallowly into `world.runtime` at resolution time. This channel exists
+   * because the runtime segment's subfields are independently writable
+   * (they were independent top-level fields before segmentation): a
+   * whole-object `worldFields.runtime` write would clobber sibling
+   * subfields, so `runtime` is deliberately absent from WritableWorldFields.
+   * Merge semantics: key-level last-write-wins, matching the pre-migration
+   * flat-field behavior exactly.
+   */
+  runtimeUpdates?: Partial<import("@/engine/types/world").RuntimeControlState>;
+
   /** Canonical person identity upserts, merged by person id. */
   personIdentityUpserts?: Map<string, PersonIdentity>;
   /** Per-heya cultural state patches, merged by heya id. */
@@ -329,6 +335,7 @@ export function isStateImpact(value: unknown): value is StateImpact {
     impact.collections ||
     impact.deletedEntities ||
     impact.worldFields ||
+    impact.runtimeUpdates ||
     impact.arrayAppends ||
     impact.events
   );

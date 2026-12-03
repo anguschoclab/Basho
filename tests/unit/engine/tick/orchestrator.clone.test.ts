@@ -11,8 +11,7 @@ describe("P2.1: tickOrchestrator does not clone input", () => {
   it("returns a new world reference (not the same object as input)", () => {
     const world = makeMockWorld({
       cyclePhase: "interim",
-      _interimDaysRemaining: 42,
-      _daysSinceLastWeeklyTick: 0,
+      runtime: { daysSinceLastWeeklyTick: 0, interimDaysRemaining: 42 },
     });
     const result = tickOrchestrator(world);
     expect(result).not.toBe(world);
@@ -21,8 +20,7 @@ describe("P2.1: tickOrchestrator does not clone input", () => {
   it("does not mutate the input world", () => {
     const world = makeMockWorld({
       cyclePhase: "interim",
-      _interimDaysRemaining: 42,
-      _daysSinceLastWeeklyTick: 0,
+      runtime: { daysSinceLastWeeklyTick: 0, interimDaysRemaining: 42 },
     });
     const originalDayIndex = world.dayIndexGlobal;
     tickOrchestrator(world);
@@ -33,8 +31,7 @@ describe("P2.1: tickOrchestrator does not clone input", () => {
   it("advances the day by exactly 1", () => {
     const world = makeMockWorld({
       cyclePhase: "interim",
-      _interimDaysRemaining: 42,
-      _daysSinceLastWeeklyTick: 0,
+      runtime: { daysSinceLastWeeklyTick: 0, interimDaysRemaining: 42 },
     });
     const result = tickOrchestrator(world);
     expect(result.dayIndexGlobal).toBe((world.dayIndexGlobal ?? 0) + 1);
@@ -45,8 +42,7 @@ describe("P2.1: advanceDaysFastOrchestrator does not clone input", () => {
   it("returns a new world reference (not the same object as input)", () => {
     const world = makeMockWorld({
       cyclePhase: "interim",
-      _interimDaysRemaining: 42,
-      _daysSinceLastWeeklyTick: 0,
+      runtime: { daysSinceLastWeeklyTick: 0, interimDaysRemaining: 42 },
     });
     const result = advanceDaysFastOrchestrator(world, 3);
     expect(result).not.toBe(world);
@@ -55,8 +51,7 @@ describe("P2.1: advanceDaysFastOrchestrator does not clone input", () => {
   it("does not mutate the input world", () => {
     const world = makeMockWorld({
       cyclePhase: "interim",
-      _interimDaysRemaining: 42,
-      _daysSinceLastWeeklyTick: 0,
+      runtime: { daysSinceLastWeeklyTick: 0, interimDaysRemaining: 42 },
     });
     const originalDayIndex = world.dayIndexGlobal;
     advanceDaysFastOrchestrator(world, 3);
@@ -66,8 +61,7 @@ describe("P2.1: advanceDaysFastOrchestrator does not clone input", () => {
   it("advances the day by exactly N", () => {
     const world = makeMockWorld({
       cyclePhase: "interim",
-      _interimDaysRemaining: 42,
-      _daysSinceLastWeeklyTick: 0,
+      runtime: { daysSinceLastWeeklyTick: 0, interimDaysRemaining: 42 },
     });
     const result = advanceDaysFastOrchestrator(world, 5);
     expect(result.dayIndexGlobal).toBe((world.dayIndexGlobal ?? 0) + 5);

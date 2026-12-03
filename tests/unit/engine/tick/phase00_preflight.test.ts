@@ -9,20 +9,20 @@ describe("phase00_preflight", () => {
       cyclePhase: "post_basho",
       currentBashoName: "natsu",
     });
-    world._postBashoDays = 0;
+    world.runtime.postBashoDays = 0;
 
     const impact = phase00_preflight(world);
     const expectedDays = INTERIM_WEEKS * DAYS_PER_WEEK - 7; // 35
 
     expect(impact.worldFields?.cyclePhase).toBe("interim");
-    expect(impact.worldFields?._interimDaysRemaining).toBe(expectedDays);
+    expect(impact.runtimeUpdates?.interimDaysRemaining).toBe(expectedDays);
   });
 
   it("transitions from interim to banzuke_reveal when threshold is reached", () => {
     const world = MockFactory.createWorld({
       cyclePhase: "interim",
     });
-    world._interimDaysRemaining = 14;
+    world.runtime.interimDaysRemaining = 14;
 
     const impact = phase00_preflight(world);
     expect(impact.worldFields?.cyclePhase).toBe("banzuke_reveal");
@@ -32,7 +32,7 @@ describe("phase00_preflight", () => {
     const world = MockFactory.createWorld({
       cyclePhase: "banzuke_reveal",
     });
-    world._interimDaysRemaining = 7;
+    world.runtime.interimDaysRemaining = 7;
 
     const impact = phase00_preflight(world);
     expect(impact.worldFields?.cyclePhase).toBe("pre_basho");

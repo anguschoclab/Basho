@@ -87,8 +87,8 @@ describe("simulateEntireBasho — harmonized application pipeline", () => {
       player.heyaId,
       MockFactory.createHeya(player.heyaId, { rikishiIds: [player.id] })
     );
-    world._autonomousSim = true;
-    world._autonomousPolicy = "balanced";
+    world.runtime.autonomousSim = true;
+    world.runtime.autonomousPolicy = "balanced";
     world.rikishi.set(player.id, {
       ...player,
       injured: true,
