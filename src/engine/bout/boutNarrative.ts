@@ -16,7 +16,8 @@ import { narrateStakes } from "@/engine/bout/narrative/stakes";
 import { narrateCeremony } from "@/engine/bout/narrative/ceremony";
 import { narrateFrames } from "@/engine/bout/narrative/frames";
 import { narrateResolution } from "@/engine/bout/narrative/resolution";
-import { narrateAftermath, narratePostBout } from "@/engine/bout/narrative/postbout";
+import { narratePostBout } from "@/engine/bout/narrative/postbout";
+import { narrateAftermath } from "@/engine/bout/narrative/aftermath";
 import { narrateInterview } from "@/engine/bout/narrative/interview";
 
 export type { PbpPhase, PbpVoice, PbpTag, PbpLine } from "@/engine/bout/narrative/pbpTypes";

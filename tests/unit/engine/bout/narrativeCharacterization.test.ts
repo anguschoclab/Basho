@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { narratePostBout, narrateAftermath } from "@/engine/bout/narrative/postbout";
+import { narratePostBout } from "@/engine/bout/narrative/postbout";
+import { narrateAftermath } from "@/engine/bout/narrative/aftermath";
 import { narrateStakes } from "@/engine/bout/narrative/stakes";
 import type { PbpPipeline } from "@/engine/bout/narrative/pipeline";
 import { SeededRNG } from "@/engine/core/rng";
