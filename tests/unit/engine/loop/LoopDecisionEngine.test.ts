@@ -13,9 +13,29 @@ import type { Heya } from "@/engine/types/heya";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 function makeWorld(overrides: Record<string, unknown> = {}): WorldState {
+  const {
+    training: nestedTraining,
+    trainingState,
+    sparringPairs,
+    bashoNpcPosture,
+    customKeshoConfigs,
+    ...worldOverrides
+  } = overrides as Record<string, unknown> & {
+    training?: Partial<WorldState["training"]>;
+    trainingState?: WorldState["training"]["heyaStates"];
+  };
+  const training = {
+    heyaStates: new Map(),
+    ...(nestedTraining ?? {}),
+    ...(trainingState ? { heyaStates: trainingState } : {}),
+    ...(sparringPairs ? { sparringPairs } : {}),
+    ...(bashoNpcPosture ? { bashoNpcPosture } : {}),
+    ...(customKeshoConfigs ? { customKeshoConfigs } : {}),
+  } as WorldState["training"];
   return {
     recruitment:{},
     economy: {},
+    training,
     runtime: {},
     seed: "test",
     year: 1,
@@ -30,7 +50,7 @@ function makeWorld(overrides: Record<string, unknown> = {}): WorldState {
     historicalRikishi: new Map(),
     meta: { tone: "classic", drift: {} },
     globalKimariteStats: {},
-    ...overrides,
+    ...worldOverrides,
   } as unknown as WorldState;
 }
 

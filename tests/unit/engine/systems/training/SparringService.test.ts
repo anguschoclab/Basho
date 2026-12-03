@@ -181,7 +181,7 @@ describe("assignSparringPair", () => {
     const world = makeSparringWorld([a, b]);
     const impact = assignSparringPair(world, "h1", "r1", "r2", 10);
     const updatedWorld = resolveImpacts(world, [impact]);
-    const sparringState = updatedWorld.sparringPairs!.get("h1")!;
+    const sparringState = updatedWorld.training.sparringPairs!.get("h1")!;
     const key = SparringService.makePairKey("r1", "r2");
     const pair = sparringState.pairs[key];
     expect(pair).toBeDefined();
@@ -220,7 +220,7 @@ describe("removeSparringPair", () => {
     const world = makeSparringWorld([a, b, c, d], new Map([["h1", sparringState]]));
     const impact = removeSparringPair(world, "h1", "r1", "r2");
     const updatedWorld = resolveImpacts(world, [impact]);
-    const state = updatedWorld.sparringPairs!.get("h1")!;
+    const state = updatedWorld.training.sparringPairs!.get("h1")!;
     expect(state.pairs[pair1.key]).toBeUndefined();
     expect(state.pairs[pair2.key]).toBeDefined();
   });
@@ -233,7 +233,7 @@ describe("removeSparringPair", () => {
     const world = makeSparringWorld([a, b], new Map([["h1", sparringState]]));
     const impact = removeSparringPair(world, "h1", "r1", "r2");
     const updatedWorld = resolveImpacts(world, [impact]);
-    expect(updatedWorld.sparringPairs!.has("h1")).toBe(false);
+    expect(updatedWorld.training.sparringPairs!.has("h1")).toBe(false);
   });
 });
 
@@ -250,7 +250,7 @@ describe("applyWeeklySparring", () => {
     const world = makeSparringWorld([], new Map([["h1", sparringState]]));
     const impact = applyWeeklySparring(world);
     const updatedWorld = resolveImpacts(world, [impact]);
-    expect(updatedWorld.sparringPairs!.has("h1")).toBe(false);
+    expect(updatedWorld.training.sparringPairs!.has("h1")).toBe(false);
   });
 
   it("pauses pair when either rikishi injured (S7-36)", () => {
@@ -263,7 +263,7 @@ describe("applyWeeklySparring", () => {
     const world = makeSparringWorld([a, b], new Map([["h1", sparringState]]));
     const impact = applyWeeklySparring(world);
     const updatedWorld = resolveImpacts(world, [impact]);
-    expect(updatedWorld.sparringPairs!.has("h1")).toBe(true);
+    expect(updatedWorld.training.sparringPairs!.has("h1")).toBe(true);
   });
 
   it("removes pair when either rikishi retired", () => {
@@ -274,7 +274,7 @@ describe("applyWeeklySparring", () => {
     const world = makeSparringWorld([a, b], new Map([["h1", sparringState]]));
     const impact = applyWeeklySparring(world);
     const updatedWorld = resolveImpacts(world, [impact]);
-    expect(updatedWorld.sparringPairs!.has("h1")).toBe(false);
+    expect(updatedWorld.training.sparringPairs!.has("h1")).toBe(false);
   });
 
   it("applies stat growth to weaker rikishi", () => {
@@ -296,7 +296,7 @@ describe("applyWeeklySparring", () => {
     const world = makeSparringWorld([a, b], new Map([["h1", sparringState]]));
     const impact = applyWeeklySparring(world);
     const updatedWorld = resolveImpacts(world, [impact]);
-    const state = updatedWorld.sparringPairs!.get("h1")!;
+    const state = updatedWorld.training.sparringPairs!.get("h1")!;
     const updatedPair = state.pairs[pair.key];
     expect(updatedPair.weeksActive).toBe(6);
   });
@@ -315,7 +315,7 @@ describe("applyWeeklySparring", () => {
     const world = makeSparringWorld([a, b, c, d], new Map([["h1", sparringState]]));
     const impact = applyWeeklySparring(world);
     const updatedWorld = resolveImpacts(world, [impact]);
-    const state = updatedWorld.sparringPairs!.get("h1")!;
+    const state = updatedWorld.training.sparringPairs!.get("h1")!;
     expect(state.pairs[pair1.key].weeksActive).toBe(4);
     expect(state.pairs[pair2.key].weeksActive).toBe(8);
   });

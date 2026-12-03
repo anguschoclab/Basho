@@ -39,7 +39,7 @@ async function verifyTrainingDecay() {
         { id: "stable-1", name: "Test Stable", funds: 1000000, rikishiIds: ["old-vet"] } as unknown,
       ],
     ]),
-    trainingState: new Map(),
+    training: { heyaStates: new Map() },
     calendar: { year: 2026, month: 1, week: 1 },
     seed: "test-seed",
     transientContext: {

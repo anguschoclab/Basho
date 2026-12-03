@@ -289,7 +289,7 @@ export function assignSparringPair(
   if (!SparringService.canSpar(a, b)) return builder.build();
 
   // Get or create sparring state for heya
-  const currentSparringState = world.sparringPairs?.get(heyaId);
+  const currentSparringState = world.training?.sparringPairs?.get(heyaId);
   const pairKey = SparringService.makePairKey(aId, bId);
 
   // Check if pair already exists
@@ -306,7 +306,7 @@ export function assignSparringPair(
   };
 
   // Update sparring state — clone the existing state (and its pairs map):
-  // reusing it would mutate the live world.sparringPairs entry in place.
+  // reusing it would mutate the live world.training?.sparringPairs entry in place.
   const updatedSparringState: SparringState = currentSparringState
     ? { ...currentSparringState, pairs: { ...currentSparringState.pairs } }
     : { heyaId, pairs: {} };
@@ -314,10 +314,10 @@ export function assignSparringPair(
   updatedSparringState.pairs[pairKey] = newPair;
 
   // Create sparring pairs map if it doesn't exist
-  const updatedSparringPairs = new Map(world.sparringPairs || []);
+  const updatedSparringPairs = new Map(world.training?.sparringPairs || []);
   updatedSparringPairs.set(heyaId, updatedSparringState);
 
-  builder.updateWorldField("sparringPairs", updatedSparringPairs);
+  builder.updateTraining({ sparringPairs: updatedSparringPairs });
 
   return builder.build();
 }
@@ -356,7 +356,7 @@ export function removeSparringPair(
 ): StateImpact {
   const builder = createImpactBuilder("removeSparringPair");
 
-  const currentSparringState = world.sparringPairs?.get(heyaId);
+  const currentSparringState = world.training?.sparringPairs?.get(heyaId);
   if (!currentSparringState) return builder.build();
 
   const pairKey = SparringService.makePairKey(aId, bId);
@@ -367,14 +367,14 @@ export function removeSparringPair(
   const updatedSparringState = { ...currentSparringState, pairs: remainingPairs };
 
   // If no pairs left, remove the heya from sparringPairs entirely
-  const updatedSparringPairs = new Map(world.sparringPairs || []);
+  const updatedSparringPairs = new Map(world.training?.sparringPairs || []);
   if (Object.keys(updatedSparringState.pairs).length === 0) {
     updatedSparringPairs.delete(heyaId);
   } else {
     updatedSparringPairs.set(heyaId, updatedSparringState);
   }
 
-  builder.updateWorldField("sparringPairs", updatedSparringPairs);
+  builder.updateTraining({ sparringPairs: updatedSparringPairs });
 
   return builder.build();
 }
@@ -399,11 +399,11 @@ export function removeSparringPair(
 export function applyWeeklySparring(world: WorldState): StateImpact {
   const builder = createImpactBuilder("applyWeeklySparring");
 
-  if (!world.sparringPairs) return builder.build();
+  if (!world.training?.sparringPairs) return builder.build();
 
-  const updatedSparringPairs = new Map(world.sparringPairs);
+  const updatedSparringPairs = new Map(world.training?.sparringPairs);
 
-  for (const [heyaId, sparringState] of world.sparringPairs) {
+  for (const [heyaId, sparringState] of world.training?.sparringPairs ?? []) {
     let updatedPairs: Record<string, SparringPair> = { ...sparringState.pairs };
 
     for (const pairKey in sparringState.pairs) {
@@ -500,7 +500,7 @@ export function applyWeeklySparring(world: WorldState): StateImpact {
     }
   }
 
-  builder.updateWorldField("sparringPairs", updatedSparringPairs);
+  builder.updateTraining({ sparringPairs: updatedSparringPairs });
 
   return builder.build();
 }

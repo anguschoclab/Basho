@@ -21,10 +21,10 @@ export function toVisualDTO(r: Rikishi, world: WorldState): RikishiVisualDTO {
       ...rikishiStageInput(r, world.year),
     }),
     avatarConfig: r.avatarConfig,
-    keshoMawashi: world.customKeshoConfigs?.[r.id]
+    keshoMawashi: world.training?.customKeshoConfigs?.[r.id]
       ? ({
           ...r.keshoMawashi,
-          ...world.customKeshoConfigs[r.id],
+          ...world.training?.customKeshoConfigs[r.id],
         } as RikishiVisualDTO["keshoMawashi"])
       : r.keshoMawashi,
     yokozunaTsuna: r.yokozunaTsuna,

@@ -1,7 +1,7 @@
 /**
  * useTrainingState.test.tsx
  * =========================
- * V17-F14 — the hook cached world.trainingState once at mount and never
+ * V17-F14 — the hook cached world.training.heyaStates once at mount and never
  * resynced on world/playerHeyaId change, leaving stale UI after LOAD_WORLD.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -19,7 +19,7 @@ function worldWithTraining(heyaId: string, intensity: "conservative" | "intensiv
   const ts = createDefaultTrainingState(heyaId);
   ts.activeProfile = { ...ts.activeProfile, intensity };
   return {
-    trainingState: new Map([[heyaId, ts]]),
+    training: { heyaStates: new Map([[heyaId, ts]]) },
   } as unknown as WorldState;
 }
 
@@ -43,10 +43,12 @@ describe("useTrainingState", () => {
     const tsB = createDefaultTrainingState("hB");
     tsB.activeProfile = { ...tsB.activeProfile, intensity: "intensive" };
     const world = {
-      trainingState: new Map([
-        ["hA", tsA],
-        ["hB", tsB],
-      ]),
+      training: {
+        heyaStates: new Map([
+          ["hA", tsA],
+          ["hB", tsB],
+        ]),
+      },
     } as unknown as WorldState;
     const { result, rerender } = renderHook(({ heyaId }) => useTrainingState(world, heyaId), {
       initialProps: { heyaId: "hA" },

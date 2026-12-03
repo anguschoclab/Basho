@@ -51,7 +51,6 @@ const PASSTHROUGH_FIELDS = [
   "activeRikishiIds",
   "shimpanPool",
   "gyojiPool",
-  "bashoNpcPosture",
   // boutResultApplier appends kinboshi/award entries via arrayAppends — a
   // new awardLog array on currentWorld that must be re-exported.
   // resolveMorningOfDay (inside advanceBashoDay) surfaces kyujo_decisions
@@ -159,6 +158,12 @@ export function phase01_basho_bouts(world: WorldState): StateImpact {
     }
   }
 
+  // Training-segment passthrough — bout resolution and NPC tactical selection
+  // can update basho NPC posture while advancing the day.
+  if (currentWorld.training?.bashoNpcPosture !== world.training?.bashoNpcPosture) {
+    builder.updateTraining({ bashoNpcPosture: currentWorld.training?.bashoNpcPosture });
+  }
+
   // History-segment passthrough — bout-side kimarite counters and award
   // entries use the granular channel so sibling records/index state survives.
   for (const field of ["globalKimariteStats", "allTimeKimariteStats", "awardLog"] as const) {
@@ -241,8 +246,8 @@ function reexportEntityDiffs(
   }
   // trainingState is a Map-valued collection — a world-field write can't
   // carry it, so it re-exports as an entity diff like the others (V20-E19).
-  const curTs = currentWorld.trainingState;
-  const baseTs = world.trainingState;
+  const curTs = currentWorld.training?.heyaStates;
+  const baseTs = world.training?.heyaStates;
   if (curTs && curTs !== baseTs) {
     for (const [id, ts] of curTs) {
       if (baseTs?.get(id) !== ts) {

@@ -116,11 +116,13 @@ test("Workstream UI: degeiko -> records boards -> venue chip -> schedule badges 
             window as unknown as {
               __BASHO_WORLD__?: {
                 playerHeyaId?: string;
-                trainingState?: Map<string, { pendingDegeiko?: unknown }>;
+                training?: {
+                  heyaStates?: Map<string, { pendingDegeiko?: unknown }>;
+                };
               };
             }
           ).__BASHO_WORLD__;
-          return !!w?.trainingState?.get?.(w.playerHeyaId ?? "")?.pendingDegeiko;
+          return !!w?.training?.heyaStates?.get?.(w.playerHeyaId ?? "")?.pendingDegeiko;
         },
         undefined,
         { timeout: 8_000 }

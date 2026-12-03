@@ -30,6 +30,7 @@ function makeMinimalWorld(overrides: Partial<WorldState> = {}): WorldState {
     runtime: {},
     recruitment: {},
     economy: {},
+    training: { heyaStates: new Map() },
     year: 2025,
     week: 1,
     dayIndexGlobal: 0,
@@ -89,7 +90,7 @@ describe("TrainingService.applyWeeklyTraining — injured rikishi on protect foc
     const world = makeMinimalWorld({
       rikishi: new Map([["r1", rikishi]]),
       heyas: new Map([["h1", heya]]),
-      trainingState: makeTrainingState("h1", "balanced", "normal", focusSlots) as any,
+      training: { heyaStates: makeTrainingState("h1", "balanced", "normal", focusSlots) as any },
     });
 
     const impact = TrainingService.applyWeeklyTraining(world);
@@ -114,7 +115,7 @@ describe("TrainingService.applyWeeklyTraining — injured rikishi on protect foc
     const world = makeMinimalWorld({
       rikishi: new Map([["r1", rikishi]]),
       heyas: new Map([["h1", heya]]),
-      trainingState: makeTrainingState("h1", "balanced", "high", focusSlots) as any,
+      training: { heyaStates: makeTrainingState("h1", "balanced", "high", focusSlots) as any },
     });
 
     const impact = TrainingService.applyWeeklyTraining(world);
@@ -142,7 +143,7 @@ describe("TrainingService.applyWeeklyTraining — injured rikishi with no protec
     const world = makeMinimalWorld({
       rikishi: new Map([["r1", rikishi]]),
       heyas: new Map([["h1", heya]]),
-      trainingState: makeTrainingState("h1", "punishing", "low") as any,
+      training: { heyaStates: makeTrainingState("h1", "punishing", "low") as any },
     });
 
     const impact = TrainingService.applyWeeklyTraining(world);
@@ -170,7 +171,7 @@ describe("TrainingService.applyWeeklyTraining — healthy rikishi growth", () =>
     const world = makeMinimalWorld({
       rikishi: new Map([["r1", rikishi]]),
       heyas: new Map([["h1", heya]]),
-      trainingState: makeTrainingState("h1", "intensive", "normal") as any,
+      training: { heyaStates: makeTrainingState("h1", "intensive", "normal") as any },
     });
 
     const powerBefore = rikishi.stats.power;
@@ -193,7 +194,7 @@ describe("TrainingService.applyWeeklyTraining — healthy rikishi growth", () =>
     const world = makeMinimalWorld({
       rikishi: new Map([["r1", rikishi]]),
       heyas: new Map([["h1", heya]]),
-      trainingState: makeTrainingState("h1", "punishing", "low") as any,
+      training: { heyaStates: makeTrainingState("h1", "punishing", "low") as any },
     });
 
     const impact = TrainingService.applyWeeklyTraining(world);

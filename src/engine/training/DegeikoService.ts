@@ -53,7 +53,7 @@ export function requestDegeiko(
     if (!r || r.heyaId !== heyaId || r.isRetired || r.injured) return builder.build();
     party.push(r);
   }
-  const state = world.trainingState?.get(heyaId);
+  const state = world.training?.heyaStates?.get(heyaId);
   if (state?.pendingDegeiko) return builder.build();
 
   // Player-as-host: the oyakata decides whether to open the stable, not a
@@ -113,7 +113,7 @@ export function evaluateNpcDegeiko(world: WorldState, heyaId: Id): StateImpact {
   const builder = createImpactBuilder("evaluateNpcDegeiko");
   const heya = getHeya(world, heyaId);
   if (!heya || heyaId === world.playerHeyaId) return builder.build();
-  if (world.trainingState?.get(heyaId)?.pendingDegeiko) return builder.build();
+  if (world.training?.heyaStates?.get(heyaId)?.pendingDegeiko) return builder.build();
   if ((world.pendingDegeikoInvites ?? []).some((i) => i.fromHeyaId === heyaId)) {
     return builder.build();
   }
@@ -153,7 +153,7 @@ export function evaluateNpcDegeiko(world: WorldState, heyaId: Id): StateImpact {
  */
 export function applyWeeklyDegeiko(world: WorldState): StateImpact {
   const builder = createImpactBuilder("applyWeeklyDegeiko");
-  const training = world.trainingState;
+  const training = world.training?.heyaStates;
   if (!training) return builder.build();
 
   for (const [heyaId, state] of training) {

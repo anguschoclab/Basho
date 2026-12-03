@@ -105,7 +105,7 @@ export function detectDueDecisions(world: WorldState): LoopDecision[] {
   // Decision 3: Weekly training emphasis (QUEUE)
   if (
     world.cyclePhase === "interim" &&
-    world.trainingState?.get(playerHeya.id) &&
+    world.training?.heyaStates?.get(playerHeya.id) &&
     !existing.some((d) => d.type === "weekly_training_emphasis")
   ) {
     out.push({
@@ -341,7 +341,7 @@ function setTrainingIntensity(
   heyaId: string,
   intensity: string
 ): void {
-  const current = world.trainingState?.get(heyaId);
+  const current = world.training?.heyaStates?.get(heyaId);
   const cp = current?.activeProfile;
   builder.updateTrainingState(heyaId, {
     heyaId,
@@ -500,7 +500,7 @@ function applyDegeikoInviteOutcome(
   if (!invite) return;
   const guest = world.heyas.get(invite.fromHeyaId);
   if (optionId === "accept") {
-    const state = world.trainingState?.get(invite.fromHeyaId);
+    const state = world.training?.heyaStates?.get(invite.fromHeyaId);
     builder.updateTrainingState(invite.fromHeyaId, {
       ...(state ?? { heyaId: invite.fromHeyaId, activeProfile: {} as never, focusSlots: [] }),
       pendingDegeiko: {

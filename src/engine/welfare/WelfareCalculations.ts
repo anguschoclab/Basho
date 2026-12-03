@@ -60,7 +60,7 @@ export function computeInjuryPressure(
   let seriousCount = 0;
   let negligenceCount = 0;
 
-  const trainingState = world.trainingState?.get(heya.id);
+  const trainingState = world.training?.heyaStates?.get(heya.id);
   const intensity = trainingState?.activeProfile.intensity || "balanced";
   const isHarsh = intensity === "punishing" || intensity === "intensive";
 
@@ -167,7 +167,7 @@ export function calculateWeeklyWelfareDelta(
   }
 
   // Training Context
-  const trainingState = world.trainingState?.get(heya.id);
+  const trainingState = world.training?.heyaStates?.get(heya.id);
   const intensity = trainingState?.activeProfile.intensity || "balanced";
   const recovery = trainingState?.activeProfile.recovery || "normal";
 

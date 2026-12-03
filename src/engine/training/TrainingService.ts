@@ -68,9 +68,9 @@ export function createDefaultTrainingState(heyaId: Id): HeyaTrainingState {
  * ```
  */
 export function ensureHeyaTrainingState(world: WorldState, heyaId: Id): HeyaTrainingState {
-  // Pure hydration — never writes into world.trainingState; a missing entry
+  // Pure hydration — never writes into world.training?.heyaStates; a missing entry
   // resolves to the same default on every read, so persistence is moot.
-  const state = world.trainingState?.get(heyaId);
+  const state = world.training?.heyaStates?.get(heyaId);
   if (!state) return createDefaultTrainingState(heyaId);
   // Backfill any missing fields on a COPY. Nested-field updates (e.g. a loop
   // decision writing `activeProfile.intensity`) can persist a PARTIAL

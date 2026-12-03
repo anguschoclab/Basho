@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-03",
-  "commit": "429386e82",
+  "commit": "30db5ad28",
   "files": [
     {
       "path": "src/app/App.tsx",
@@ -4718,7 +4718,7 @@
       "path": "src/engine/core/StateImpact.ts",
       "category": "ENGINE",
       "domain": "core",
-      "lines": 416,
+      "lines": 413,
       "importCount": 16,
       "exportCount": 7
     },
@@ -6550,8 +6550,8 @@
       "path": "src/engine/persistence/SerializationService.ts",
       "category": "ENGINE",
       "domain": "persistence",
-      "lines": 518,
-      "importCount": 19,
+      "lines": 524,
+      "importCount": 20,
       "exportCount": 1
     },
     {
@@ -6974,7 +6974,7 @@
       "path": "src/engine/tick/phases/phase01_basho_bouts.ts",
       "category": "ENGINE",
       "domain": "tick",
-      "lines": 253,
+      "lines": 258,
       "importCount": 10,
       "exportCount": 1
     },
@@ -7598,9 +7598,9 @@
       "path": "src/engine/types/save.ts",
       "category": "ENGINE",
       "domain": "types",
-      "lines": 341,
+      "lines": 348,
       "importCount": 17,
-      "exportCount": 14
+      "exportCount": 15
     },
     {
       "path": "src/engine/types/sponsors.ts",
@@ -7654,7 +7654,7 @@
       "path": "src/engine/types/world.ts",
       "category": "ENGINE",
       "domain": "types",
-      "lines": 601,
+      "lines": 592,
       "importCount": 35,
       "exportCount": 19
     },
@@ -7934,7 +7934,7 @@
       "path": "src/engine/worker/commands/heya.ts",
       "category": "ENGINE",
       "domain": "worker",
-      "lines": 393,
+      "lines": 395,
       "importCount": 20,
       "exportCount": 1
     },

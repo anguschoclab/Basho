@@ -174,7 +174,7 @@ describe("computeInjuryPressure", () => {
         recovery: "normal",
       },
     });
-    world.trainingState = new Map([["h1", ts]]);
+    world.training.heyaStates = new Map([["h1", ts]]);
     const result = computeInjuryPressure(world, heya);
     expect(result.negligenceCount).toBe(1);
   });
@@ -195,7 +195,7 @@ describe("computeInjuryPressure", () => {
       },
       focusSlots: [{ rikishiId: "r1", focusType: "protect" }],
     });
-    world.trainingState = new Map([["h1", ts]]);
+    world.training.heyaStates = new Map([["h1", ts]]);
     const result = computeInjuryPressure(world, heya);
     expect(result.negligenceCount).toBe(0);
   });
@@ -216,7 +216,7 @@ describe("computeInjuryPressure", () => {
       },
       focusSlots: [{ rikishiId: "r1", focusType: "rebuild" }],
     });
-    world.trainingState = new Map([["h1", ts]]);
+    world.training.heyaStates = new Map([["h1", ts]]);
     const result = computeInjuryPressure(world, heya);
     expect(result.negligenceCount).toBe(0);
   });
@@ -236,7 +236,7 @@ describe("computeInjuryPressure", () => {
         recovery: "normal",
       },
     });
-    world.trainingState = new Map([["h1", ts]]);
+    world.training.heyaStates = new Map([["h1", ts]]);
     const result = computeInjuryPressure(world, heya);
     expect(result.negligenceCount).toBe(0);
   });
@@ -247,7 +247,7 @@ describe("calculateWeeklyWelfareDelta", () => {
     const r1 = mockRikishi("r1", { heyaId: "h1", injured: false });
     const { world, heya } = setupHeya("h1", [r1]);
     const ts = makeTrainingState("h1");
-    world.trainingState = new Map([["h1", ts]]);
+    world.training.heyaStates = new Map([["h1", ts]]);
     const state = makeWelfareState();
     const result = calculateWeeklyWelfareDelta(world, heya, state);
     expect(result.delta).toBe(-WELFARE_HEALTHY_DRIFT_REDUCTION);
@@ -262,7 +262,7 @@ describe("calculateWeeklyWelfareDelta", () => {
     });
     const { world, heya } = setupHeya("h1", [r1]);
     const ts = makeTrainingState("h1");
-    world.trainingState = new Map([["h1", ts]]);
+    world.training.heyaStates = new Map([["h1", ts]]);
     const state = makeWelfareState();
     const result = calculateWeeklyWelfareDelta(world, heya, state);
     expect(result.delta).toBe(
@@ -286,7 +286,7 @@ describe("calculateWeeklyWelfareDelta", () => {
         recovery: "normal",
       },
     });
-    world.trainingState = new Map([["h1", ts]]);
+    world.training.heyaStates = new Map([["h1", ts]]);
     const state = makeWelfareState();
     const result = calculateWeeklyWelfareDelta(world, heya, state);
     const expectedPressure = Math.round(INJURY_PRESSURE_MODERATE / WELFARE_PRESSURE_DIVISOR);
@@ -305,7 +305,7 @@ describe("calculateWeeklyWelfareDelta", () => {
     });
     const { world, heya } = setupHeya("h1", [r1]);
     const ts = makeTrainingState("h1");
-    world.trainingState = new Map([["h1", ts]]);
+    world.training.heyaStates = new Map([["h1", ts]]);
     const state = makeWelfareState();
     const result = calculateWeeklyWelfareDelta(world, heya, state);
     expect(result.reasons).toContain("misfortune");
@@ -316,7 +316,7 @@ describe("calculateWeeklyWelfareDelta", () => {
     const r1 = mockRikishi("r1", { heyaId: "h1", injured: false });
     const { world, heya } = setupHeya("h1", [r1]);
     const ts = makeTrainingState("h1");
-    world.trainingState = new Map([["h1", ts]]);
+    world.training.heyaStates = new Map([["h1", ts]]);
     const state = makeWelfareState({ activeDiet: "austerity" });
     const result = calculateWeeklyWelfareDelta(world, heya, state);
     expect(result.delta).toBe(WELFARE_AUSTERITY_DIET_BONUS - WELFARE_HEALTHY_DRIFT_REDUCTION);
@@ -327,7 +327,7 @@ describe("calculateWeeklyWelfareDelta", () => {
     const r1 = mockRikishi("r1", { heyaId: "h1", injured: false });
     const { world, heya } = setupHeya("h1", [r1]);
     const ts = makeTrainingState("h1");
-    world.trainingState = new Map([["h1", ts]]);
+    world.training.heyaStates = new Map([["h1", ts]]);
     const state = makeWelfareState({ activeDiet: "premium" });
     const result = calculateWeeklyWelfareDelta(world, heya, state);
     expect(result.delta).toBe(-WELFARE_PREMIUM_DIET_REDUCTION - WELFARE_HEALTHY_DRIFT_REDUCTION);
@@ -345,7 +345,7 @@ describe("calculateWeeklyWelfareDelta", () => {
         recovery: "normal",
       },
     });
-    world.trainingState = new Map([["h1", ts]]);
+    world.training.heyaStates = new Map([["h1", ts]]);
     const state = makeWelfareState();
     const result = calculateWeeklyWelfareDelta(world, heya, state);
     expect(result.delta).toBe(WELFARE_PUNISHING_INTENSITY_BONUS);
@@ -363,7 +363,7 @@ describe("calculateWeeklyWelfareDelta", () => {
         recovery: "normal",
       },
     });
-    world.trainingState = new Map([["h1", ts]]);
+    world.training.heyaStates = new Map([["h1", ts]]);
     const state = makeWelfareState();
     const result = calculateWeeklyWelfareDelta(world, heya, state);
     expect(result.delta).toBe(WELFARE_INTENSIVE_INTENSITY_BONUS);
@@ -381,7 +381,7 @@ describe("calculateWeeklyWelfareDelta", () => {
         recovery: "low",
       },
     });
-    world.trainingState = new Map([["h1", ts]]);
+    world.training.heyaStates = new Map([["h1", ts]]);
     const state = makeWelfareState();
     const result = calculateWeeklyWelfareDelta(world, heya, state);
     expect(result.delta).toBe(WELFARE_LOW_RECOVERY_BONUS);
@@ -399,7 +399,7 @@ describe("calculateWeeklyWelfareDelta", () => {
         recovery: "high",
       },
     });
-    world.trainingState = new Map([["h1", ts]]);
+    world.training.heyaStates = new Map([["h1", ts]]);
     const state = makeWelfareState();
     const result = calculateWeeklyWelfareDelta(world, heya, state);
     expect(result.delta).toBe(-WELFARE_HIGH_RECOVERY_REDUCTION - WELFARE_HEALTHY_DRIFT_REDUCTION);
@@ -413,7 +413,7 @@ describe("calculateWeeklyWelfareDelta", () => {
       scandalScore: SCANDAL_WELFARE_THRESHOLD,
     });
     const ts = makeTrainingState("h1");
-    world.trainingState = new Map([["h1", ts]]);
+    world.training.heyaStates = new Map([["h1", ts]]);
     const state = makeWelfareState();
     const result = calculateWeeklyWelfareDelta(world, heya, state);
     expect(result.delta).toBe(WELFARE_SCANDAL_SYNERGY_BONUS - WELFARE_HEALTHY_DRIFT_REDUCTION);
@@ -426,7 +426,7 @@ describe("calculateWeeklyWelfareDelta", () => {
       facilities: { training: 50, recovery: 30, nutrition: 30 },
     });
     const ts = makeTrainingState("h1");
-    world.trainingState = new Map([["h1", ts]]);
+    world.training.heyaStates = new Map([["h1", ts]]);
     const state = makeWelfareState();
     const result = calculateWeeklyWelfareDelta(world, heya, state);
     const expectedFacDelta =
@@ -454,7 +454,7 @@ describe("calculateWeeklyWelfareDelta", () => {
         recovery: "low",
       },
     });
-    world.trainingState = new Map([["h1", ts]]);
+    world.training.heyaStates = new Map([["h1", ts]]);
     const state = makeWelfareState({ activeDiet: "austerity" });
     const result = calculateWeeklyWelfareDelta(world, heya, state);
 
@@ -483,7 +483,7 @@ describe("calculateWeeklyWelfareDelta", () => {
     }
     const { world, heya } = setupHeya("h1", injured);
     const ts = makeTrainingState("h1");
-    world.trainingState = new Map([["h1", ts]]);
+    world.training.heyaStates = new Map([["h1", ts]]);
     const state = makeWelfareState();
     const result = calculateWeeklyWelfareDelta(world, heya, state);
     const pressureComponent = Math.min(

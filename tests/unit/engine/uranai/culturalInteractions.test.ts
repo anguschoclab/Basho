@@ -96,7 +96,7 @@ describe("U20 interaction cultural response", () => {
     // Simulate two weekly completions through the real sparring path with the
     // pair dissolved and reassigned in between: familiarity must increment only
     // on weeks the pair actually completes a training week.
-    world.sparringPairs = new Map([
+    world.training.sparringPairs = new Map([
       ["h1", { heyaId: "h1", pairs: { "a1|b1": { key: "a1|b1", aId: a.id, bId: b.id, weeksActive: 0, establishedWeek: 0, chemistry: "neutral" } } }],
     ]);
     const impact1 = applyWeeklySparring(world);
@@ -161,7 +161,7 @@ describe("U20 interaction cultural response", () => {
     const h1 = makeMockHeya("h1", { rikishiIds: [a.id] } as never);
     const h2 = makeMockHeya("h2", { rikishiIds: [b.id] } as never);
     world.heyas = new Map([["h1", h1], ["h2", h2]]);
-    world.trainingState = new Map([
+    world.training.heyaStates = new Map([
       ["h1", { heyaId: "h1", pendingDegeiko: { targetHeyaId: "h2", rikishiIds: [a.id], week: 1 } as never } as never],
     ]);
     const impact = applyWeeklyDegeiko(world);
@@ -177,7 +177,7 @@ describe("U20 interaction cultural response", () => {
     const c = mockRikishi("c1", { heyaId: "h1" });
     withIdentity(world, c, { year: 2000, month: 1, day: 15 });
     world.rikishi.set(c.id, c);
-    world.sparringPairs = new Map([
+    world.training.sparringPairs = new Map([
       ["h1", { heyaId: "h1", pairs: { "a1|b1": { key: "a1|b1", aId: a.id, bId: b.id, weeksActive: 0, establishedWeek: 0, chemistry: "neutral" } } }],
     ]);
     const impact = applyWeeklySparring(world);

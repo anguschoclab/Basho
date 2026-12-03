@@ -11,7 +11,7 @@
  *   1. Day-of kyujo calls — an injured NPC rikishi scheduled to fight today
  *      may be withdrawn by the oyakata. Player rikishi are never touched.
  *   2. Basho posture — a banded per-heya stance (conservative/standard/
- *      aggressive) written to world.bashoNpcPosture and consumed by
+ *      aggressive) written to world.training?.bashoNpcPosture and consumed by
  *      chooseNpcSideTactic during bout resolution.
  *
  * Determinism: all randomized edges use seeded RNG streams keyed by
@@ -181,7 +181,7 @@ export function evaluateNpcMorningKyujo(world: WorldState, builder: ImpactBuilde
     }
   }
 
-  const postures: Record<Id, BashoPosture> = { ...(world.bashoNpcPosture ?? {}) };
+  const postures: Record<Id, BashoPosture> = { ...(world.training?.bashoNpcPosture ?? {}) };
   const playerHeyaId = world.playerHeyaId;
 
   for (const [heyaId, entrants] of entrantsByHeya) {
@@ -241,7 +241,7 @@ export function evaluateNpcMorningKyujo(world: WorldState, builder: ImpactBuilde
 
   evaluateMidBashoIntaiAnnouncements(world, builder, playerHeyaId);
 
-  builder.updateWorldField("bashoNpcPosture", postures);
+  builder.updateTraining({ bashoNpcPosture: postures });
 }
 
 /** Earliest basho day an intai announcement plausibly lands (needs the

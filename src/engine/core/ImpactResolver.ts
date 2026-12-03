@@ -87,7 +87,7 @@ export const ENTITY_UPDATE_CONFIGS: EntityUpdateConfig[] = [
   { impactField: "heyaUpdates", worldField: "heyas", idListFields: HEYA_ID_LIST_FIELDS },
   { impactField: "rikishiUpdates", worldField: "rikishi", idListFields: RIKISHI_ID_LIST_FIELDS },
   { impactField: "oyakataUpdates", worldField: "oyakata" },
-  { impactField: "trainingStateUpdates", worldField: "trainingState" },
+  { impactField: "trainingStateUpdates", worldField: "training.heyaStates" },
   { impactField: "staffUpdates", worldField: "staff", condition: (w) => !!w.staff },
   {
     impactField: "sponsorUpdates",

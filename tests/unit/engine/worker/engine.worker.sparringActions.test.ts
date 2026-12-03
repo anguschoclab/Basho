@@ -99,7 +99,7 @@ describe("engine.worker — ADD_SPARRING_PAIR / REMOVE_SPARRING_PAIR", () => {
     return call ? ((call[0] as { world: WorldState }).world as WorldState) : undefined;
   }
 
-  it("ADD_SPARRING_PAIR adds pair to world.sparringPairs using currentWorld.week", async () => {
+  it("ADD_SPARRING_PAIR adds pair to world.training.sparringPairs using currentWorld.week", async () => {
     const world = makeWorldWithRikishi();
     await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
@@ -113,7 +113,7 @@ describe("engine.worker — ADD_SPARRING_PAIR / REMOVE_SPARRING_PAIR", () => {
 
     const updated = getWorldUpdated();
     expect(updated).toBeDefined();
-    const sparringState = updated!.sparringPairs?.get("h1");
+    const sparringState = updated!.training.sparringPairs?.get("h1");
     expect(sparringState).toBeDefined();
     // makePairKey sorts IDs and joins with |
     const pairs = sparringState!.pairs;
@@ -155,7 +155,7 @@ describe("engine.worker — ADD_SPARRING_PAIR / REMOVE_SPARRING_PAIR", () => {
 
     const updated = getWorldUpdated();
     if (updated) {
-      const sparringState = updated.sparringPairs?.get("h1");
+      const sparringState = updated.training.sparringPairs?.get("h1");
       expect(sparringState?.pairs ?? {}).toEqual({});
     }
   });
@@ -177,7 +177,7 @@ describe("engine.worker — ADD_SPARRING_PAIR / REMOVE_SPARRING_PAIR", () => {
 
     const updated = getWorldUpdated();
     expect(updated).toBeDefined();
-    const sparringState = updated!.sparringPairs?.get("h1");
+    const sparringState = updated!.training.sparringPairs?.get("h1");
     const pairs = sparringState?.pairs ?? {};
     expect(Object.keys(pairs)).toHaveLength(0);
   });
@@ -216,7 +216,7 @@ describe("engine.worker — ADD_SPARRING_PAIR / REMOVE_SPARRING_PAIR", () => {
     // removeSparringPair returns empty impact when no pair exists
     const updated = getWorldUpdated();
     if (updated) {
-      const sparringState = updated.sparringPairs?.get("h1");
+      const sparringState = updated.training.sparringPairs?.get("h1");
       expect(sparringState?.pairs ?? {}).toEqual({});
     }
   });

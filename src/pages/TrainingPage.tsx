@@ -93,7 +93,7 @@ export default function TrainingPage() {
         <SparringPanel
           heyaRikishi={rikishiList}
           currentYear={world.year}
-          pairs={Object.values(world.sparringPairs?.get(playerHeyaId)?.pairs ?? {})}
+          pairs={Object.values(world.training?.sparringPairs?.get(playerHeyaId)?.pairs ?? {})}
           onAddPair={(aId, bId) => addSparringPair(playerHeyaId, aId, bId)}
           onRemovePair={(aId, bId) => removeSparringPair(playerHeyaId, aId, bId)}
         />
@@ -101,7 +101,7 @@ export default function TrainingPage() {
         {/* W I — degeiko request to a host stable */}
         <DegeikoPanel
           heyas={getAllHeyas(world)}
-          trainingState={world.trainingState}
+          trainingState={world.training?.heyaStates}
           playerHeyaId={playerHeyaId}
           heyaRikishi={rikishiList}
         />

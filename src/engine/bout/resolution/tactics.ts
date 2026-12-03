@@ -73,7 +73,7 @@ function chooseNpcSideTactic(
     opponentFatigue: opponent.fatigue,
     opponentModel,
     rankPressure: deriveRankPressure(record, bashoDay),
-    heyaPosture: rikishi.heyaId ? world.bashoNpcPosture?.[rikishi.heyaId] : undefined,
+    heyaPosture: rikishi.heyaId ? world.training?.bashoNpcPosture?.[rikishi.heyaId] : undefined,
     opponentFragile,
     usedHenkaYesterday,
     opponentUsedHenkaYesterday,

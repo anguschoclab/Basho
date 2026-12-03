@@ -28,14 +28,14 @@ export function useTrainingState(
 
   const [trainingState, setTrainingState] = useState<HeyaTrainingState>(() => {
     if (!world || !playerHeyaId) return createDefaultTrainingState(playerHeyaId || "");
-    return world.trainingState?.get(playerHeyaId) ?? createDefaultTrainingState(playerHeyaId || "");
+    return world.training?.heyaStates?.get(playerHeyaId) ?? createDefaultTrainingState(playerHeyaId || "");
   });
 
   // Resync when the world supplies a different state object — after
   // LOAD_WORLD, engine ticks, or playerHeyaId changes. Committed mutations
   // round-trip through SET_TRAINING_STATE so a resync of the same value
   // is a no-op.
-  const worldState = world && playerHeyaId ? world.trainingState?.get(playerHeyaId) : undefined;
+  const worldState = world && playerHeyaId ? world.training?.heyaStates?.get(playerHeyaId) : undefined;
   useEffect(() => {
     if (worldState) setTrainingState(worldState);
   }, [worldState]);

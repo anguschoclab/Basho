@@ -98,7 +98,7 @@ describe("validateWorldIdIntegrity — clean world", () => {
 describe("validateWorldIdIntegrity — entity map key consistency", () => {
   it("flags an entity whose id does not match its map key", () => {
     const world = makeCleanWorld();
-    world.trainingState = new Map([["wrong-key", { heyaId: "h1" } as never]]);
+    world.training.heyaStates = new Map([["wrong-key", { heyaId: "h1" } as never]]);
     expect(
       hasViolation(validateWorldIdIntegrity(world), "key_mismatch", "trainingState", "wrong-key")
     ).toBe(true);
@@ -351,7 +351,7 @@ describe("validateWorldIdIntegrity — pooled arrays", () => {
 describe("validateWorldIdIntegrity — record-keyed maps", () => {
   it("flags a customKeshoConfigs key that is not a known rikishi", () => {
     const world = makeCleanWorld();
-    world.customKeshoConfigs = { ghost: {} };
+    world.training.customKeshoConfigs = { ghost: {} };
     expect(
       hasViolation(validateWorldIdIntegrity(world), "dangling_ref", "customKeshoConfigs", "ghost")
     ).toBe(true);

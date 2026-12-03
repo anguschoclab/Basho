@@ -8,7 +8,7 @@ import type { NPCWeeklyDecision } from "@/engine/npc/npcTypes";
 describe("applyNPCDecisionPure", () => {
   it("updates training state with the decision's profile and focus slots", () => {
     const world = makeMockWorld();
-    world.trainingState = new Map();
+    world.training.heyaStates = new Map();
     TrainingService.ensureHeyaTrainingState(world, "h1");
 
     const decision: NPCWeeklyDecision = {
@@ -41,9 +41,9 @@ describe("applyNPCDecisionPure", () => {
 
   it("removes managed ids from existing focus slots but keeps others", () => {
     const world = makeMockWorld();
-    world.trainingState = new Map();
+    world.training.heyaStates = new Map();
     // ensureHeyaTrainingState is pure — write the seeded state into the Map.
-    world.trainingState.set("h1", {
+    world.training.heyaStates.set("h1", {
       ...TrainingService.ensureHeyaTrainingState(world, "h1"),
       focusSlots: [
         { rikishiId: "r1", focusType: "develop" },

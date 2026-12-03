@@ -35,7 +35,9 @@ function makeWorld(profile?: TrainingProfile | null, sanctions?: any): WorldStat
       ],
     ]),
     playerHeyaId: "h1",
-    trainingState: new Map([["h1", { activeProfile: profile ?? makeProfile() }]]),
+    training: {
+      heyaStates: new Map([["h1", { activeProfile: profile ?? makeProfile() }]]),
+    },
   };
   return world as unknown as WorldState;
 }

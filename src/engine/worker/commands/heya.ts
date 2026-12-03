@@ -344,9 +344,11 @@ function setKeshoConfigCmd(rt: WorkerRuntime, cmd: Cmd<"SET_KESHO_CONFIG">): Com
     // Canonical write through the impact pipeline — a direct `rt.world = {...}`
     // spread bypassed resolveImpacts (same non-canonical class fixed in V18).
     const impact = createImpactBuilder("setKeshoConfig")
-      .updateWorldField("customKeshoConfigs", {
-        ...(rt.world.customKeshoConfigs || {}),
-        [cmd.rikishiId]: cmd.config,
+      .updateTraining({
+        customKeshoConfigs: {
+          ...(rt.world.training?.customKeshoConfigs || {}),
+          [cmd.rikishiId]: cmd.config,
+        },
       })
       .build();
     rt.world = resolveImpacts(rt.world, [impact]);

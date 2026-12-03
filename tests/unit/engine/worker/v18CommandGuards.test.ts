@@ -245,7 +245,7 @@ describe("V18 worker ownership guards — kesho config", () => {
       rikishiId: "npc-r",
       config: { primaryColor: "#123456" },
     });
-    expect(rt.world!.customKeshoConfigs?.["npc-r"]).toBeUndefined();
+    expect(rt.world!.training.customKeshoConfigs?.["npc-r"]).toBeUndefined();
   });
 });
 

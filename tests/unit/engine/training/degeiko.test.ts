@@ -117,6 +117,6 @@ describe("applyWeeklyDegeiko", () => {
         (resolved.rikishi.get("host-b")!.practicePartners ?? []).includes("guest-a")
     ).toBe(true);
     // pending cleared
-    expect(resolved.trainingState!.get("heya-g")?.pendingDegeiko).toBeFalsy();
+    expect(resolved.training.heyaStates!.get("heya-g")?.pendingDegeiko).toBeFalsy();
   });
 });

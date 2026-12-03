@@ -159,9 +159,9 @@ export function phase01_week_npc_ai(world: WorldState): StateImpact {
   const perceptionWrites: Record<Id, ReturnType<typeof buildPerceptionSnapshot>> = {};
 
   // Sparring pairs accumulate across heyas into ONE working map — written
-  // once after the loop (see below). Reading world.sparringPairs per heya
+  // once after the loop (see below). Reading world.training?.sparringPairs per heya
   // and writing the whole field back meant last-write-wins per impact.
-  const sparringMap = new Map(world.sparringPairs ?? []);
+  const sparringMap = new Map(world.training?.sparringPairs ?? []);
   let sparringDirty = false;
 
   for (const heya of heyasToProcess) {
@@ -248,7 +248,7 @@ export function phase01_week_npc_ai(world: WorldState): StateImpact {
   // per-heya updateWorldField wrote from the ORIGINAL base world each time,
   // so only the last heya's pairs survived. Write the accumulated map once.
   if (sparringDirty) {
-    builder.updateWorldField("sparringPairs", sparringMap);
+    builder.updateTraining({ sparringPairs: sparringMap });
   }
 
   if (resolvedRequestIds.size > 0) {

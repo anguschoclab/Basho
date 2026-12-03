@@ -140,7 +140,7 @@ export function makeMockHeya(id: string, overrides: Partial<Heya> = {}): Heya {
  * older test literals and are folded into world.history by this chokepoint —
  * they never exist on the returned world.
  */
-type MockWorldOverrides = Omit<Partial<WorldState>, "history"> & {
+type MockWorldOverrides = Omit<Partial<WorldState>, "history" | "training"> & {
   history?: Partial<WorldState["history"]> | BashoResult[];
   historyIndex?: WorldState["history"]["historyIndex"];
   hallOfFame?: WorldState["history"]["hallOfFame"];
@@ -151,6 +151,11 @@ type MockWorldOverrides = Omit<Partial<WorldState>, "history"> & {
   allTimeKimariteStats?: WorldState["history"]["allTimeKimariteStats"];
   objectivesState?: WorldState["history"]["objectivesState"];
   achievements?: WorldState["history"]["achievements"];
+  training?: Partial<WorldState["training"]>;
+  trainingState?: WorldState["training"]["heyaStates"];
+  sparringPairs?: WorldState["training"]["sparringPairs"];
+  bashoNpcPosture?: WorldState["training"]["bashoNpcPosture"];
+  customKeshoConfigs?: WorldState["training"]["customKeshoConfigs"];
 };
 
 function historyFromOverrides(overrides: MockWorldOverrides): WorldState["history"] {
@@ -187,6 +192,19 @@ function historyFromOverrides(overrides: MockWorldOverrides): WorldState["histor
   };
 }
 
+
+function trainingFromOverrides(overrides: MockWorldOverrides): WorldState["training"] {
+  const nested: Partial<WorldState["training"]> = { ...(overrides.training ?? {}) };
+  if (overrides.trainingState !== undefined) nested.heyaStates = overrides.trainingState;
+  if (overrides.sparringPairs !== undefined) nested.sparringPairs = overrides.sparringPairs;
+  if (overrides.bashoNpcPosture !== undefined) nested.bashoNpcPosture = overrides.bashoNpcPosture;
+  if (overrides.customKeshoConfigs !== undefined) nested.customKeshoConfigs = overrides.customKeshoConfigs;
+  return {
+    heyaStates: new Map(),
+    ...nested,
+  };
+}
+
 export function makeMockWorld(overrides: MockWorldOverrides = {}): WorldState {
   const {
     history: _historyOverride,
@@ -199,6 +217,11 @@ export function makeMockWorld(overrides: MockWorldOverrides = {}): WorldState {
     allTimeKimariteStats: _allTimeKimariteStats,
     objectivesState: _objectivesState,
     achievements: _achievements,
+    training: _trainingOverride,
+    trainingState: _trainingState,
+    sparringPairs: _sparringPairs,
+    bashoNpcPosture: _bashoNpcPosture,
+    customKeshoConfigs: _customKeshoConfigs,
     ...worldOverrides
   } = overrides;
   const seed = overrides.seed || "test-seed";
@@ -245,6 +268,7 @@ export function makeMockWorld(overrides: MockWorldOverrides = {}): WorldState {
     meta: { tone: "classic", drift: {} },
     ...worldOverrides,
     history: historyFromOverrides(overrides),
+    training: trainingFromOverrides(overrides),
   } as WorldState;
 }
 

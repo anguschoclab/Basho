@@ -25,7 +25,7 @@ import { calculateInjurySummary } from "@/presenters/rikishi/transformers/injury
  */
 export function toStatusDTO(r: Rikishi, rng: SeededRNG, world?: WorldState): RikishiStatusDTO {
   const heya = world?.heyas.get(r.heyaId);
-  const focus = world?.trainingState
+  const focus = world?.training?.heyaStates
     ?.get(r.heyaId)
     ?.focusSlots?.find((f) => f.rikishiId === r.id)?.focusType;
   return {

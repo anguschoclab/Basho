@@ -253,8 +253,8 @@ function auditEntityMaps(ctx: AuditCtx): void {
   checkMapKeys("closedHeyas", world.closedHeyas);
   checkMapKeys("oyakata", world.oyakata);
   checkMapKeys("staff", world.staff);
-  checkMapKeys("trainingState", world.trainingState, "heyaId");
-  checkMapKeys("sparringPairs", world.sparringPairs, "heyaId");
+  checkMapKeys("trainingState", world.training?.heyaStates, "heyaId");
+  checkMapKeys("sparringPairs", world.training?.sparringPairs, "heyaId");
   checkMapKeys("heyaBrandIdentities", world.heyaBrandIdentities);
 }
 
@@ -558,8 +558,8 @@ function auditRecordKeyed(ctx: AuditCtx): void {
   checkRecordKeys("perceptionCache", world.recruitment.perceptionCache, sets.heyaIds);
   checkRecordKeys("npcScoutingPriorities", world.recruitment.npcScoutingPriorities, sets.heyaIds);
   checkRecordKeys("npcBidPolicies", world.recruitment.npcBidPolicies, sets.heyaIds);
-  checkRecordKeys("bashoNpcPosture", world.bashoNpcPosture, sets.heyaIds);
-  checkRecordKeys("customKeshoConfigs", world.customKeshoConfigs, sets.rikishiIds);
+  checkRecordKeys("bashoNpcPosture", world.training?.bashoNpcPosture, sets.heyaIds);
+  checkRecordKeys("customKeshoConfigs", world.training?.customKeshoConfigs, sets.rikishiIds);
 
   checkRecordKeyField("factions", world.economy.factions, "id");
   checkRecordKeyField("myosekiMarket.stocks", world.economy.myosekiMarket?.stocks, "id");

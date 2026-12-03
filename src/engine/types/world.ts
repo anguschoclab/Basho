@@ -400,20 +400,14 @@ export interface WorldState {
 
   ozekiKadoban?: OzekiKadobanMap;
 
-  trainingState?: IdMapRuntime<HeyaTrainingState>;
-
   /**
    * Map of heya IDs to sparring partnership states.
    * Tracks intra-heya sparring pairs that provide chemistry-based stat bonuses.
    */
-  sparringPairs?: IdMapRuntime<SparringState>;
-
   /**
    * Per-NPC-heya basho posture (WS3) — written daily by phase01_basho_npc_tactics
    * during active_basho and consumed by chooseNpcSideTactic in the bout resolver.
    */
-  bashoNpcPosture?: Record<Id, "conservative" | "standard" | "aggressive">;
-
   rivalriesState?: RivalriesState;
 
   lastBoutResult?: BoutResult;
@@ -562,13 +556,10 @@ export interface WorldState {
   history: HistoryState;
 
   /** Training-domain state — heya training, sparring, NPC posture, custom kesho. See TrainingState. */
-  training?: TrainingState;
+  training: TrainingState;
 
   // Heya brand identities for kesho-mawashi generation
   heyaBrandIdentities?: IdMapRuntime<import("@/engine/types/keshoMawashi").HeyaBrandIdentity>;
-
-  // Player-set custom kesho configs (Phase K)
-  customKeshoConfigs?: Record<string, Partial<import("@/engine/types/keshoMawashi").KeshoMawashi>>;
 
   /** Pending exhibition tour invitations (WorldCircuitService) */
   pendingExhibitions?: PendingExhibition[];

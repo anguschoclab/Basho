@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-03",
-  "commit": "429386e82",
+  "commit": "30db5ad28",
   "fields": [
     {
       "name": "activeChains",
@@ -101,26 +101,6 @@
         "src/engine/persistence/SerializationService.ts",
         "src/engine/simulation/AutoSimService.ts",
         "src/engine/types/attendance.ts",
-        "src/engine/types/save.ts"
-      ],
-      "presenterRefs": [],
-      "uiRefs": [],
-      "classification": "PERSISTED_CANDIDATE"
-    },
-    {
-      "name": "bashoNpcPosture",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 7,
-      "writerCandidates": [
-        "src/engine/core/StateImpact.ts",
-        "src/engine/tick/phases/phase01_basho_bouts.ts",
-        "src/engine/tick/phases/phase01_basho_npc_tactics.ts"
-      ],
-      "readerCandidates": [
-        "src/engine/bout/resolution/tactics.ts",
-        "src/engine/core/idIntegrity.ts",
-        "src/engine/persistence/SerializationService.ts",
         "src/engine/types/save.ts"
       ],
       "presenterRefs": [],
@@ -709,32 +689,6 @@
       "uiRefs": [
         "src/components/dashboard/CalendarWidget.tsx",
         "src/pages/BanzukePage.tsx"
-      ],
-      "classification": "PERSISTED_CANDIDATE"
-    },
-    {
-      "name": "customKeshoConfigs",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 8,
-      "writerCandidates": [
-        "src/engine/core/StateImpact.ts",
-        "src/engine/worker/commands/heya.ts"
-      ],
-      "readerCandidates": [
-        "src/components/kesho/KeshoEditor.tsx",
-        "src/engine/core/idIntegrity.ts",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/types/save.ts",
-        "src/presenters/rikishi/transformers/roster.ts",
-        "src/presenters/rikishi/transformers/visual.ts"
-      ],
-      "presenterRefs": [
-        "src/presenters/rikishi/transformers/roster.ts",
-        "src/presenters/rikishi/transformers/visual.ts"
-      ],
-      "uiRefs": [
-        "src/components/kesho/KeshoEditor.tsx"
       ],
       "classification": "PERSISTED_CANDIDATE"
     },
@@ -4281,28 +4235,6 @@
       "classification": "PERSISTED_CANDIDATE"
     },
     {
-      "name": "sparringPairs",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 7,
-      "writerCandidates": [
-        "src/engine/core/StateImpact.ts",
-        "src/engine/tick/phases/phase01_week_npc_ai.ts",
-        "src/engine/training/SparringService.ts"
-      ],
-      "readerCandidates": [
-        "src/engine/core/idIntegrity.ts",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/types/save.ts",
-        "src/pages/TrainingPage.tsx"
-      ],
-      "presenterRefs": [],
-      "uiRefs": [
-        "src/pages/TrainingPage.tsx"
-      ],
-      "classification": "PERSISTED_CANDIDATE"
-    },
-    {
       "name": "staff",
       "persisted": true,
       "deliberatelyNonPersisted": false,
@@ -4419,9 +4351,9 @@
     },
     {
       "name": "training",
-      "persisted": false,
+      "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 197,
+      "referenceCount": 202,
       "writerCandidates": [
         "src/engine/bout/boutResultApplier.ts",
         "src/engine/core/ImpactBuilder.ts",
@@ -4448,6 +4380,7 @@
         "src/components/dashboard/TrainingWidget.tsx",
         "src/components/economy/FacilityROIChart.tsx",
         "src/components/economy/FinancialHealthOverview.tsx",
+        "src/components/kesho/KeshoEditor.tsx",
         "src/components/layout/Breadcrumbs.tsx",
         "src/components/layout/eventLogHelpers.ts",
         "src/components/layout/sidebarConfig.ts",
@@ -4496,6 +4429,7 @@
         "src/constants/ui/wizard.ts",
         "src/engine/bard/BardEngine.ts",
         "src/engine/bout/narrative/context.ts",
+        "src/engine/bout/resolution/tactics.ts",
         "src/engine/calendar/holiday.ts",
         "src/engine/core/RNGRegistry.ts",
         "src/engine/core/idIntegrity.ts",
@@ -4535,9 +4469,7 @@
         "src/engine/npc/npcTypes.ts",
         "src/engine/npc/personas/NPCPersonaService.ts",
         "src/engine/npc/personas/oyakataPersonalities.ts",
-        "src/engine/npc/personas/oyakataStylePreferences.ts",
-        "src/engine/npc/strategy/NPCFinanceCalculator.ts",
-        "src/engine/npc/strategy/NPCStrategyService.ts"
+        "src/engine/npc/personas/oyakataStylePreferences.ts"
       ],
       "presenterRefs": [
         "src/presenters/engineAccess.ts",
@@ -4547,7 +4479,9 @@
         "src/presenters/projections/trainingAdvisoryProjections.ts",
         "src/presenters/projections/trainingProjections.ts",
         "src/presenters/projections/tsukebitoProjections.ts",
+        "src/presenters/rikishi/transformers/roster.ts",
         "src/presenters/rikishi/transformers/stats.ts",
+        "src/presenters/rikishi/transformers/visual.ts",
         "src/presenters/rikishi/types.ts",
         "src/presenters/uiDigest.ts"
       ],
@@ -4561,6 +4495,7 @@
         "src/components/dashboard/TrainingWidget.tsx",
         "src/components/economy/FacilityROIChart.tsx",
         "src/components/economy/FinancialHealthOverview.tsx",
+        "src/components/kesho/KeshoEditor.tsx",
         "src/components/layout/Breadcrumbs.tsx",
         "src/components/layout/eventLogHelpers.ts",
         "src/components/layout/sidebarConfig.ts",
@@ -4602,53 +4537,6 @@
         "src/pages/InjuryRecoveryPage.tsx",
         "src/pages/OyakataProfilePage.tsx",
         "src/pages/StaffPage.tsx",
-        "src/pages/TrainingPage.tsx"
-      ],
-      "classification": "UNCLASSIFIED"
-    },
-    {
-      "name": "trainingState",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 25,
-      "writerCandidates": [
-        "src/engine/core/ImpactBuilder.ts",
-        "src/engine/core/ImpactResolver.ts",
-        "src/engine/core/StateImpact.ts",
-        "src/engine/tick/phases/phase01_basho_bouts.ts"
-      ],
-      "readerCandidates": [
-        "src/components/training/BeyaWideRegime.tsx",
-        "src/components/training/DegeikoPanel.tsx",
-        "src/components/training/IndividualFocusSlots.tsx",
-        "src/components/training/TrainingAdvisorySections.tsx",
-        "src/engine/core/idIntegrity.ts",
-        "src/engine/generation/WorldFactory.ts",
-        "src/engine/npc/decision/LoopDecisionEngine.ts",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/training/DegeikoService.ts",
-        "src/engine/training/TrainingMath.ts",
-        "src/engine/training/TrainingService.ts",
-        "src/engine/types/heya.ts",
-        "src/engine/types/save.ts",
-        "src/engine/welfare/WelfareCalculations.ts",
-        "src/engine/worker/commands/heya.ts",
-        "src/engine/worker/types.ts",
-        "src/hooks/useTrainingProfile.ts",
-        "src/hooks/useTrainingState.ts",
-        "src/pages/TrainingPage.tsx",
-        "src/presenters/projections/trainingAdvisoryProjections.ts",
-        "src/presenters/rikishi/transformers/stats.ts"
-      ],
-      "presenterRefs": [
-        "src/presenters/projections/trainingAdvisoryProjections.ts",
-        "src/presenters/rikishi/transformers/stats.ts"
-      ],
-      "uiRefs": [
-        "src/components/training/BeyaWideRegime.tsx",
-        "src/components/training/DegeikoPanel.tsx",
-        "src/components/training/IndividualFocusSlots.tsx",
-        "src/components/training/TrainingAdvisorySections.tsx",
         "src/pages/TrainingPage.tsx"
       ],
       "classification": "PERSISTED_CANDIDATE"

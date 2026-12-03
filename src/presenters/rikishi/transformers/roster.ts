@@ -92,8 +92,8 @@ export function projectRosterEntry(
       ...rikishiStageInput(r, world?.year ?? DEFAULT_START_YEAR),
     }),
     avatarConfig: r.avatarConfig,
-    keshoMawashi: world?.customKeshoConfigs?.[r.id]
-      ? ({ ...r.keshoMawashi, ...world.customKeshoConfigs[r.id] } as KeshoMawashi)
+    keshoMawashi: world?.training?.customKeshoConfigs?.[r.id]
+      ? ({ ...r.keshoMawashi, ...world.training?.customKeshoConfigs[r.id] } as KeshoMawashi)
       : r.keshoMawashi,
     consecutiveStrongOzeki: r.consecutiveStrongOzeki ?? 0,
     consecutiveStrongSekiwake: r.consecutiveStrongSekiwake ?? 0,

@@ -85,8 +85,8 @@ describe("Player Agency Integration", () => {
       // ensureHeyaTrainingState is pure — persist the profile into the
       // world's trainingState Map explicitly.
       const worldLow = { ...world };
-      worldLow.trainingState = new Map(worldLow.trainingState ?? []);
-      worldLow.trainingState.set(east.heyaId, {
+      worldLow.training.heyaStates = new Map(worldLow.training.heyaStates ?? []);
+      worldLow.training.heyaStates.set(east.heyaId, {
         ...ensureHeyaTrainingState(worldLow, east.heyaId),
         activeProfile: lowIntensityProfile,
       });
@@ -97,8 +97,8 @@ describe("Player Agency Integration", () => {
 
       // Scenario 2: High Intensity
       const worldHigh = { ...world };
-      worldHigh.trainingState = new Map(worldHigh.trainingState ?? []);
-      worldHigh.trainingState.set(east.heyaId, {
+      worldHigh.training.heyaStates = new Map(worldHigh.training.heyaStates ?? []);
+      worldHigh.training.heyaStates.set(east.heyaId, {
         ...ensureHeyaTrainingState(worldHigh, east.heyaId),
         activeProfile: highIntensityProfile,
       });

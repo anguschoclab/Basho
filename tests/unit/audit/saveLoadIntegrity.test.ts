@@ -183,14 +183,14 @@ describe("L4.9: save/load integrity — field parity", () => {
 
   it("rehydrates Map-typed fields as Maps, not records", () => {
     const world = makeMockWorld();
-    world.sparringPairs = new Map([["heya-0", { pairs: [] } as never]]);
+    world.training.sparringPairs = new Map([["heya-0", { pairs: [] } as never]]);
 
     const loaded = SerializationService.deserializeWorld(
       JSON.parse(JSON.stringify(SerializationService.serializeWorld(world)))
     );
 
-    expect(loaded.sparringPairs).toBeInstanceOf(Map);
-    expect(loaded.sparringPairs?.get("heya-0")).toEqual({ pairs: [] });
+    expect(loaded.training.sparringPairs).toBeInstanceOf(Map);
+    expect(loaded.training.sparringPairs?.get("heya-0")).toEqual({ pairs: [] });
   });
 
   it("serializes history as a nested v1.12.0 segment with the ledger renamed", () => {

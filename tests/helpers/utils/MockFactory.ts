@@ -14,7 +14,7 @@ import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
  * Use for new tests requiring type-safe mocks. Supports createWorld, createRikishi, createHeya.
  * Do not mix with `utils.ts` helpers in the same file. Pick one and stick with it.
  */
-type MockWorldOverrides = Omit<Partial<WorldState>, "history"> & {
+type MockWorldOverrides = Omit<Partial<WorldState>, "history" | "training"> & {
   history?: Partial<WorldState["history"]> | BashoResult[];
   historyIndex?: WorldState["history"]["historyIndex"];
   hallOfFame?: WorldState["history"]["hallOfFame"];
@@ -25,6 +25,11 @@ type MockWorldOverrides = Omit<Partial<WorldState>, "history"> & {
   allTimeKimariteStats?: WorldState["history"]["allTimeKimariteStats"];
   objectivesState?: WorldState["history"]["objectivesState"];
   achievements?: WorldState["history"]["achievements"];
+  training?: Partial<WorldState["training"]>;
+  trainingState?: WorldState["training"]["heyaStates"];
+  sparringPairs?: WorldState["training"]["sparringPairs"];
+  bashoNpcPosture?: WorldState["training"]["bashoNpcPosture"];
+  customKeshoConfigs?: WorldState["training"]["customKeshoConfigs"];
 };
 
 function historyFromOverrides(overrides: MockWorldOverrides): WorldState["history"] {
@@ -43,6 +48,19 @@ function historyFromOverrides(overrides: MockWorldOverrides): WorldState["histor
   };
 }
 
+
+function trainingFromOverrides(overrides: MockWorldOverrides): WorldState["training"] {
+  const nested: Partial<WorldState["training"]> = { ...(overrides.training ?? {}) };
+  if (overrides.trainingState !== undefined) nested.heyaStates = overrides.trainingState;
+  if (overrides.sparringPairs !== undefined) nested.sparringPairs = overrides.sparringPairs;
+  if (overrides.bashoNpcPosture !== undefined) nested.bashoNpcPosture = overrides.bashoNpcPosture;
+  if (overrides.customKeshoConfigs !== undefined) nested.customKeshoConfigs = overrides.customKeshoConfigs;
+  return {
+    heyaStates: new Map(),
+    ...nested,
+  };
+}
+
 export const MockFactory = {
   createWorld(overrides: MockWorldOverrides = {}): WorldState {
     const {
@@ -56,6 +74,11 @@ export const MockFactory = {
       allTimeKimariteStats: _allTimeKimariteStats,
       objectivesState: _objectivesState,
       achievements: _achievements,
+      training: _trainingOverride,
+      trainingState: _trainingState,
+      sparringPairs: _sparringPairs,
+      bashoNpcPosture: _bashoNpcPosture,
+      customKeshoConfigs: _customKeshoConfigs,
       ...worldOverrides
     } = overrides;
     // The engine derives the active roster from `activeRikishiIds`; keep it defined and in
@@ -99,6 +122,7 @@ export const MockFactory = {
       events: { version: "1.0.0", log: [], dedupe: {} },
       ...worldOverrides,
       history: historyFromOverrides(overrides),
+      training: trainingFromOverrides(overrides),
       economy: { mediaState: {
         version: "1.0.0",
         heyaPressure: {},

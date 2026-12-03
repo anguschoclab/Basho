@@ -89,7 +89,7 @@ describe("NPC Sparring Pair Assignment", () => {
     const impact = phase01_week_npc_ai(world);
     const updatedWorld = resolveImpacts(world, [impact]);
 
-    const sparringState = updatedWorld.sparringPairs?.get(heyaId);
+    const sparringState = updatedWorld.training.sparringPairs?.get(heyaId);
     expect(sparringState).toBeDefined();
     const pairKeys = Object.keys(sparringState!.pairs);
     expect(pairKeys.length).toBe(1);
@@ -109,7 +109,7 @@ describe("NPC Sparring Pair Assignment", () => {
     const impact = phase01_week_npc_ai(world);
     const updatedWorld = resolveImpacts(world, [impact]);
 
-    const sparringState = updatedWorld.sparringPairs?.get(heyaId);
+    const sparringState = updatedWorld.training.sparringPairs?.get(heyaId);
     expect(sparringState).toBeDefined();
     const pairs = Object.values(sparringState!.pairs);
     expect(pairs.length).toBe(2);
@@ -143,12 +143,12 @@ describe("NPC Sparring Pair Assignment", () => {
         },
       },
     };
-    world.sparringPairs = new Map([[heyaId, existingState]]);
+    world.training.sparringPairs = new Map([[heyaId, existingState]]);
 
     const impact = phase01_week_npc_ai(world);
     const updatedWorld = resolveImpacts(world, [impact]);
 
-    const sparringState = updatedWorld.sparringPairs?.get(heyaId);
+    const sparringState = updatedWorld.training.sparringPairs?.get(heyaId);
     expect(sparringState).toBeDefined();
     const pairKeys = Object.keys(sparringState!.pairs);
     // r1 and r2 are already paired; r3 is alone — no new pair should be created
@@ -166,7 +166,7 @@ describe("NPC Sparring Pair Assignment", () => {
     const impact = phase01_week_npc_ai(world);
     const updatedWorld = resolveImpacts(world, [impact]);
 
-    const sparringState = updatedWorld.sparringPairs?.get(heyaId);
+    const sparringState = updatedWorld.training.sparringPairs?.get(heyaId);
     // r1 is injured, r2 alone — no pairs
     expect(sparringState).toBeUndefined();
   });
@@ -192,7 +192,7 @@ describe("NPC Sparring Pair Assignment", () => {
     const impact = phase01_week_npc_ai(world);
     const updatedWorld = resolveImpacts(world, [impact]);
 
-    const sparringState = updatedWorld.sparringPairs?.get(playerHeyaId);
+    const sparringState = updatedWorld.training.sparringPairs?.get(playerHeyaId);
     expect(sparringState).toBeUndefined();
   });
 
@@ -204,7 +204,7 @@ describe("NPC Sparring Pair Assignment", () => {
     const impact = phase01_week_npc_ai(world);
     const updatedWorld = resolveImpacts(world, [impact]);
 
-    const sparringState = updatedWorld.sparringPairs?.get(heyaId);
+    const sparringState = updatedWorld.training.sparringPairs?.get(heyaId);
     expect(sparringState).toBeUndefined();
   });
 
@@ -220,7 +220,7 @@ describe("NPC Sparring Pair Assignment", () => {
     const impact = phase01_week_npc_ai(world);
     const updatedWorld = resolveImpacts(world, [impact]);
 
-    const sparringState = updatedWorld.sparringPairs?.get(heyaId);
+    const sparringState = updatedWorld.training.sparringPairs?.get(heyaId);
     expect(sparringState).toBeDefined();
     const pairKeys = Object.keys(sparringState!.pairs);
     expect(pairKeys.length).toBe(1); // Only one pair, one rikishi left out
@@ -255,8 +255,8 @@ describe("NPC Sparring Pair Assignment", () => {
     const impact = phase01_week_npc_ai(world);
     const updatedWorld = resolveImpacts(world, [impact]);
 
-    const stateA = updatedWorld.sparringPairs?.get(heyaId);
-    const stateB = updatedWorld.sparringPairs?.get(heyaBId);
+    const stateA = updatedWorld.training.sparringPairs?.get(heyaId);
+    const stateB = updatedWorld.training.sparringPairs?.get(heyaBId);
     expect(stateA).toBeDefined();
     expect(stateB).toBeDefined();
     expect(Object.keys(stateA!.pairs).length).toBe(1);

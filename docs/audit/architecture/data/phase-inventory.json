@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-03",
-  "commit": "429386e82",
+  "commit": "30db5ad28",
   "phases": [
     {
       "path": "src/engine/tick/phases/boundHistoryArrays.ts",
@@ -2110,6 +2110,7 @@
         "src/components/dashboard/TrainingWidget.tsx",
         "src/components/economy/FacilityROIChart.tsx",
         "src/components/economy/FinancialHealthOverview.tsx",
+        "src/components/kesho/KeshoEditor.tsx",
         "src/components/layout/Breadcrumbs.tsx",
         "src/components/layout/eventLogHelpers.ts",
         "src/components/layout/sidebarConfig.ts",
@@ -2159,6 +2160,7 @@
         "src/engine/bard/BardEngine.ts",
         "src/engine/bout/boutResultApplier.ts",
         "src/engine/bout/narrative/context.ts",
+        "src/engine/bout/resolution/tactics.ts",
         "src/engine/calendar/holiday.ts",
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",
@@ -2230,6 +2232,7 @@
         "src/engine/tick/phases/npc_ai/events.ts",
         "src/engine/tick/phases/npc_ai/index.ts",
         "src/engine/tick/phases/phase01_basho_bouts.ts",
+        "src/engine/tick/phases/phase01_basho_npc_tactics.ts",
         "src/engine/tick/phases/phase01_week_npc_ai.ts",
         "src/engine/tick/phases/phase01_week_training.ts",
         "src/engine/tick/phases/phase02_context.ts",
@@ -2294,7 +2297,9 @@
         "src/presenters/projections/trainingAdvisoryProjections.ts",
         "src/presenters/projections/trainingProjections.ts",
         "src/presenters/projections/tsukebitoProjections.ts",
+        "src/presenters/rikishi/transformers/roster.ts",
         "src/presenters/rikishi/transformers/stats.ts",
+        "src/presenters/rikishi/transformers/visual.ts",
         "src/presenters/rikishi/types.ts",
         "src/presenters/uiDigest.ts"
       ]
@@ -2335,7 +2340,7 @@
     {
       "path": "src/engine/tick/phases/phase01_basho_bouts.ts",
       "name": "phase01_basho_bouts",
-      "lines": 253,
+      "lines": 258,
       "references": [
         "src/engine/basho/morningOfDay.ts",
         "src/engine/bout/bashoMatchIndex.ts",

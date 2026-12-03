@@ -186,7 +186,7 @@ describe("day-of kyujo decisions", () => {
 });
 
 describe("basho posture", () => {
-  it("writes a banded posture per NPC heya into world.bashoNpcPosture", () => {
+  it("writes a banded posture per NPC heya into world.training.bashoNpcPosture", () => {
     const world = bashoWorld({
       entrants: [
         { id: "r1", heyaId: "h-npc" },
@@ -195,9 +195,9 @@ describe("basho posture", () => {
       archetype: "tyrant",
     });
     const next = resolveImpacts(world, [phase01_basho_npc_tactics(world)]);
-    expect(["conservative", "standard", "aggressive"]).toContain(next.bashoNpcPosture?.["h-npc"]);
+    expect(["conservative", "standard", "aggressive"]).toContain(next.training.bashoNpcPosture?.["h-npc"]);
     // Player heya gets no NPC posture.
-    expect(next.bashoNpcPosture?.["h-player"]).toBeUndefined();
+    expect(next.training.bashoNpcPosture?.["h-player"]).toBeUndefined();
   });
 
   it("is deterministic — identical world yields identical posture and kyujo calls", () => {
@@ -214,7 +214,7 @@ describe("basho posture", () => {
     };
     const a = build();
     const b = build();
-    expect(a.bashoNpcPosture).toEqual(b.bashoNpcPosture);
+    expect(a.training.bashoNpcPosture).toEqual(b.training.bashoNpcPosture);
     expect(a.rikishi.get("r-inj")!.isKyujo).toBe(b.rikishi.get("r-inj")!.isKyujo);
   });
 });

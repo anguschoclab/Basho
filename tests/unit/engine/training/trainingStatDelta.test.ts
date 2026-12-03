@@ -76,7 +76,7 @@ describe("TrainingService TRAINING_STAT_DELTA events", () => {
     const world = makeMinimalWorld({
       rikishi: new Map([["r1", r1]]),
       heyas: new Map([["h1", { id: "h1", name: "H1", rikishiIds: ["r1"] } as any]]),
-      trainingState: makeTrainingState("h1", "balanced", "normal") as any,
+      training: { heyaStates: makeTrainingState("h1", "balanced", "normal") as any },
     });
 
     const impact = TrainingService.applyWeeklyTraining(world);
@@ -116,7 +116,7 @@ describe("TrainingService TRAINING_STAT_DELTA events", () => {
     const world = makeMinimalWorld({
       rikishi: new Map([["r1", r1]]),
       heyas: new Map([["h1", { id: "h1", name: "H1", rikishiIds: ["r1"] } as any]]),
-      trainingState: makeTrainingState("h1", "balanced", "normal") as any,
+      training: { heyaStates: makeTrainingState("h1", "balanced", "normal") as any },
     });
 
     const impact = TrainingService.applyWeeklyTraining(world);
@@ -150,7 +150,7 @@ describe("TrainingService TRAINING_STAT_DELTA events", () => {
     const world = makeMinimalWorld({
       rikishi: new Map([["r1", r1]]),
       heyas: new Map([["h1", { id: "h1", name: "H1", rikishiIds: ["r1"] } as any]]),
-      trainingState: makeTrainingState("h1", "balanced", "normal") as any,
+      training: { heyaStates: makeTrainingState("h1", "balanced", "normal") as any },
     });
 
     const impact = TrainingService.applyWeeklyTraining(world);
@@ -180,7 +180,7 @@ describe("TrainingService TRAINING_STAT_DELTA events", () => {
     const world = makeMinimalWorld({
       rikishi: new Map([["r1", r1]]),
       heyas: new Map([["h1", { id: "h1", name: "H1", rikishiIds: ["r1"] } as any]]),
-      trainingState: makeTrainingState("h1", "balanced", "normal") as any,
+      training: { heyaStates: makeTrainingState("h1", "balanced", "normal") as any },
     });
 
     const impact = TrainingService.applyWeeklyTraining(world);
@@ -214,7 +214,7 @@ describe("TrainingService TRAINING_STAT_DELTA events", () => {
     const world = makeMinimalWorld({
       rikishi: new Map([["r1", r1]]),
       heyas: new Map([["h1", { id: "h1", name: "H1", rikishiIds: ["r1"] } as any]]),
-      trainingState: makeTrainingState("h1", "balanced", "normal") as any,
+      training: { heyaStates: makeTrainingState("h1", "balanced", "normal") as any },
     });
 
     const impact = TrainingService.applyWeeklyTraining(world);

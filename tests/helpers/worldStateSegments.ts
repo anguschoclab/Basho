@@ -58,9 +58,10 @@ export const WORLDSTATE_SEGMENTS = {
     "selectedRikishiId",
   ],
   training: [
-    // Heya training-cycle state — cohesive enough to be its own segment
-    // rather than absorbed into entities or economy.
-    "trainingState", "sparringPairs", "bashoNpcPosture", "customKeshoConfigs",
+    // MIGRATED: the four training-cycle subfields now live inside
+    // world.training physically — the map classifies top-level fields,
+    // so the segment entry is the substructure itself.
+    "training",
   ],
 } as const;
 

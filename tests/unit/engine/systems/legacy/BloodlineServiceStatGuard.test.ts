@@ -25,7 +25,7 @@ function makeWorld(rikishi: ReturnType<typeof mockRikishi>, trait: BloodlineTrai
     rikishi: new Map([[rikishi.id, rikishi]]),
     heyas: new Map(),
     events: [],
-    trainingState: new Map(),
+    training: { heyaStates: new Map() },
     governanceLog: [],
     currentBasho: null,
     bloodlineRegistry: { traits: { [trait.traitId]: trait } },

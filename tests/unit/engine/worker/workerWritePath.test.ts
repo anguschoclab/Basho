@@ -195,7 +195,7 @@ describe("worker write path — player actions survive the next tick", () => {
       rikishiId: "rik-1",
       config: { primaryColor: "#123456" },
     });
-    expect(w.customKeshoConfigs?.["rik-1"]).toEqual({ primaryColor: "#123456" });
+    expect(w.training.customKeshoConfigs?.["rik-1"]).toEqual({ primaryColor: "#123456" });
   });
 
   it("RETIRE_RIKISHI persists the retirement", async () => {

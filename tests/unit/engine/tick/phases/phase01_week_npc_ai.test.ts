@@ -379,7 +379,7 @@ describe("phase01_week_npc_ai sparring", () => {
     });
 
     const impact = phase01_week_npc_ai(world);
-    const newPairs = impact.worldFields?.sparringPairs?.get("h1")?.pairs;
+    const newPairs = impact.trainingUpdates?.sparringPairs?.get("h1")?.pairs;
     expect(newPairs).toBeDefined();
 
     const pairValues = Object.values(newPairs!);

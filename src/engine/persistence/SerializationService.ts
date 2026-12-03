@@ -2,6 +2,7 @@ import { stableTieBreak } from "@/engine/utils/sort";
 import { phase02_context } from "@/engine/tick/phases/phase02_context";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { WorldState } from "@/engine/types/world";
+import type { HeyaTrainingState, SparringState } from "@/engine/types/training";
 import type { BashoState } from "@/engine/types/basho";
 import type { SerializedBashoState, RikishiAssessmentEntry } from "@/engine/types/save";
 import type { SponsorPool } from "@/engine/types/sponsors";
@@ -156,7 +157,6 @@ function serializeWorld(world: WorldState): SerializedWorldState {
     currentBanzuke: world.currentBanzuke,
     dayIndexGlobal: world.dayIndexGlobal,
     ozekiKadoban: world.ozekiKadoban || {},
-    trainingState: mapToObject(world.trainingState || new Map()),
     settings: world.settings,
     ftue: world.ftue,
 
@@ -177,11 +177,9 @@ function serializeWorld(world: WorldState): SerializedWorldState {
     yokozunaVacancyStreak: world.yokozunaVacancyStreak,
     attendanceState: world.attendanceState,
 
-    sparringPairs: world.sparringPairs ? mapToObject(world.sparringPairs) : undefined,
     heyaBrandIdentities: world.heyaBrandIdentities
       ? mapToObject(world.heyaBrandIdentities)
       : undefined,
-    customKeshoConfigs: world.customKeshoConfigs,
 
     pendingCrisis: world.pendingCrisis,
     pendingDecisions: world.pendingDecisions,
@@ -195,7 +193,6 @@ function serializeWorld(world: WorldState): SerializedWorldState {
     lastBoutResult: world.lastBoutResult,
     gameOver: world.gameOver,
 
-    bashoNpcPosture: world.bashoNpcPosture,
     // Runtime-control segment — persisted progress subset only; the ephemeral
     // run-mode flags are never written to saves.
     // Convert the nested Map explicitly — JSON.stringify would otherwise
@@ -237,6 +234,13 @@ function serializeWorld(world: WorldState): SerializedWorldState {
       mediaState: world.economy.mediaState,
       rikishiCouncil: world.economy.rikishiCouncil,
       encouragementLog: world.economy.encouragementLog,
+    },
+    // Training segment — all four fields persist; per-heya runtime Maps use records.
+    training: {
+      heyaStates: mapToObject(world.training?.heyaStates || new Map()),
+      sparringPairs: world.training?.sparringPairs ? mapToObject(world.training?.sparringPairs) : undefined,
+      bashoNpcPosture: world.training?.bashoNpcPosture,
+      customKeshoConfigs: world.training?.customKeshoConfigs,
     },
     // History segment — all ten fields persist; the completed-basho ledger
     // is namespaced as ledger to avoid the history.history collision.
@@ -345,7 +349,6 @@ function deserializeWorld(serialized: SerializedWorldState): WorldState {
     playerHeyaId: serialized.playerHeyaId,
     currentBanzuke: serialized.currentBanzuke,
     ozekiKadoban: s.ozekiKadoban,
-    trainingState: objectToMap(s.trainingState || {}),
     settings: s.settings || { archiveMode: "standard" },
 
     globalCup: s.globalCup,
@@ -363,9 +366,7 @@ function deserializeWorld(serialized: SerializedWorldState): WorldState {
     yokozunaVacancyStreak: s.yokozunaVacancyStreak,
     attendanceState: s.attendanceState,
 
-    sparringPairs: s.sparringPairs ? objectToMap(s.sparringPairs) : undefined,
     heyaBrandIdentities: s.heyaBrandIdentities ? objectToMap(s.heyaBrandIdentities) : undefined,
-    customKeshoConfigs: s.customKeshoConfigs,
 
     ...deserializePendingFields(s),
     pendingExhibitions: s.pendingExhibitions,
@@ -373,7 +374,6 @@ function deserializeWorld(serialized: SerializedWorldState): WorldState {
     lastBoutResult: s.lastBoutResult,
     gameOver: s.gameOver,
 
-    bashoNpcPosture: s.bashoNpcPosture,
     recruitment: {
       talentPool: s.recruitment?.talentPool,
       candidatePool: s.recruitment?.candidatePool,
@@ -393,6 +393,12 @@ function deserializeWorld(serialized: SerializedWorldState): WorldState {
       mediaState: s.economy?.mediaState,
       rikishiCouncil: s.economy?.rikishiCouncil,
       encouragementLog: s.economy?.encouragementLog,
+    },
+    training: {
+      heyaStates: objectToMap<HeyaTrainingState>(s.training?.heyaStates || {}),
+      sparringPairs: s.training?.sparringPairs ? objectToMap<SparringState>(s.training.sparringPairs) : undefined,
+      bashoNpcPosture: s.training?.bashoNpcPosture,
+      customKeshoConfigs: s.training?.customKeshoConfigs,
     },
     history: {
       ledger: s.history?.ledger || [],

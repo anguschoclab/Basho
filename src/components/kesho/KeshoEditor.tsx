@@ -26,7 +26,7 @@ export function KeshoEditor({ rikishi, open, onClose }: KeshoEditorProps) {
   const world = state.world;
 
   // Initialize with current config or default
-  const existingConfig = world?.customKeshoConfigs?.[rikishi.id] || {};
+  const existingConfig = world?.training?.customKeshoConfigs?.[rikishi.id] || {};
   const [config, setConfig] = useState<Partial<KeshoMawashi>>({
     primaryColor: rikishi.keshoMawashi?.primaryColor || KESHO_COLORS.crimson,
     secondaryColor: rikishi.keshoMawashi?.secondaryColor || KESHO_COLORS.silk,

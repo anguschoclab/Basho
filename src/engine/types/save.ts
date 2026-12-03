@@ -154,6 +154,14 @@ export interface SerializedHistoryState {
   achievements?: import("@/engine/types/world").HistoryState["achievements"];
 }
 
+/** Serialized training segment — all four fields persist; runtime Maps use records. */
+export interface SerializedTrainingState {
+  heyaStates?: Record<Id, HeyaTrainingState>;
+  sparringPairs?: IdMap<import("@/engine/types/training").SparringState>;
+  bashoNpcPosture?: WorldState["training"]["bashoNpcPosture"];
+  customKeshoConfigs?: WorldState["training"]["customKeshoConfigs"];
+}
+
 export interface SerializedWorldState {
   /** Canonical person identity registry, serialized as sorted records. */
   personIdentities?: Record<string, import("@/engine/types/person").PersonIdentity>;
@@ -203,7 +211,6 @@ export interface SerializedWorldState {
 
   /** Ironman career end state (T1.2) — present once the run is over. */
   gameOver?: WorldState["gameOver"];
-  trainingState?: Record<Id, HeyaTrainingState>;
 
   /** Global Cup tournament state (Phase 5+) */
   globalCup?: import("@/engine/types/globalCup").GlobalCupState;
@@ -220,6 +227,7 @@ export interface SerializedWorldState {
   recruitment?: SerializedRecruitmentState;
   economy?: SerializedEconomyState;
   history?: SerializedHistoryState;
+  training?: SerializedTrainingState;
 
   // ── Era drift & meta ────────────────────────────────────────────────────
   meta?: WorldState["meta"];
@@ -242,10 +250,8 @@ export interface SerializedWorldState {
 
   // ── Relationships & assignments ─────────────────────────────────────────
   /** Runtime Map — stored as a record, rehydrated by objectToMap. */
-  sparringPairs?: IdMap<import("@/engine/types/training").SparringState>;
   /** Runtime Map — stored as a record, rehydrated by objectToMap. */
   heyaBrandIdentities?: IdMap<import("@/engine/types/keshoMawashi").HeyaBrandIdentity>;
-  customKeshoConfigs?: WorldState["customKeshoConfigs"];
 
   // ── Pending / in-flight state ───────────────────────────────────────────
   pendingCrisis?: WorldState["pendingCrisis"];
@@ -260,7 +266,6 @@ export interface SerializedWorldState {
   lastBoutResult?: WorldState["lastBoutResult"];
 
   // ── NPC & scheduling internals ──────────────────────────────────────────
-  bashoNpcPosture?: WorldState["bashoNpcPosture"];
   isInitialSeed?: boolean;
 }
 
@@ -301,7 +306,8 @@ export type SaveVersion =
   | "1.9.0"
   | "1.10.0"
   | "1.11.0"
-  | "1.12.0";
+  | "1.12.0"
+  | "1.13.0";
 
 /** All recognized save versions (oldest first). Used by SaveSlotService and MigrationService. */
 export const KNOWN_SAVE_VERSIONS: readonly SaveVersion[] = [
@@ -318,10 +324,11 @@ export const KNOWN_SAVE_VERSIONS: readonly SaveVersion[] = [
   "1.10.0",
   "1.11.0",
   "1.12.0",
+  "1.13.0",
 ] as const;
 
 /** The version new saves are written with. */
-export const CURRENT_SAVE_VERSION: SaveVersion = "1.12.0";
+export const CURRENT_SAVE_VERSION: SaveVersion = "1.13.0";
 
 /** Defines the structure for save game. */
 export interface SaveGame {

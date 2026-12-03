@@ -1259,12 +1259,12 @@ for (let yr = 0; yr < YEARS; yr++) {
     trainingProfiles.clear();
     for (const [, h] of currentWorld.heyas) {
       grads += h.youthAcademy?.totalGraduated ?? 0;
-      // trainingState lives on world.trainingState (Map<heyaId, state>),
+      // trainingState lives on world.training.heyaStates (Map<heyaId, state>),
       // not on the heya object — reading h.trainingState always yielded
       // "none=46" (scan artifact). Unpersisted entries hydrate to the
       // balanced default on read, so report persisted intensity plus the
       // hydrated-default count.
-      const ts = currentWorld.trainingState?.get(h.id);
+      const ts = currentWorld.training.heyaStates?.get(h.id);
       const profileKey = ts?.activeProfile?.intensity ?? "unpersisted(balanced)";
       trainingProfiles.set(profileKey, (trainingProfiles.get(profileKey) ?? 0) + 1);
       let consumers = 0;

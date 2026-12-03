@@ -144,7 +144,7 @@ describe("stats integrity (no NaN, no wipe)", () => {
     world.rikishi.set("a1", a);
     world.rikishi.set("b1", b);
     world.activeRikishiIds = new Set(["a1", "b1"]);
-    (world as unknown as Record<string, unknown>).sparringPairs = new Map([
+    world.training.sparringPairs = new Map([
       [
         "h1",
         {
