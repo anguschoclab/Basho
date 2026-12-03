@@ -9,7 +9,8 @@
  */
 
 import { createImpactBuilder, ImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { mergeImpacts, resolveImpacts } from "@/engine/core/ImpactResolver";
+import { resolveImpacts } from "@/engine/core/ImpactResolver";
+import { mergeImpacts } from "@/engine/core/impactMerge";
 import { accumulateMochikyukinPoints } from "@/engine/economy/MochikyukinService";
 import { applyBashoPatronage } from "@/engine/economy/OutsideIncomeService";
 import type { WorldState } from "@/engine/types/world";

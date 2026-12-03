@@ -2,7 +2,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import { WorldCircuitService } from "@/engine/worldCircuit/WorldCircuitService";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { mergeImpacts } from "@/engine/core/ImpactResolver";
+import { mergeImpacts } from "@/engine/core/impactMerge";
 
 /**
  * Phase: World Circuit Processing (Weekly)

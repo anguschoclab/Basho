@@ -24,7 +24,8 @@ import {
   logNakabiCheckpoint,
   isNakabiDay,
 } from "@/engine/basho/NakabiService";
-import { mergeImpacts, applyImpact, resolveImpacts } from "@/engine/core/ImpactResolver";
+import { applyImpact, resolveImpacts } from "@/engine/core/ImpactResolver";
+import { mergeImpacts } from "@/engine/core/impactMerge";
 import { applyOyakataIntervention } from "@/engine/npc/OyakataIntervention";
 import { announceConditionalSansho } from "@/engine/basho/conditionalSansho";
 

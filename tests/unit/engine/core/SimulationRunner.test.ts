@@ -86,6 +86,7 @@ import { processAllRetirements } from "@/engine/lifecycle/processRetirements";
 import { onBashoEnded } from "@/engine/history/records";
 import { runElections } from "@/engine/governance/services/ScandalService";
 import * as ImpactResolver from "@/engine/core/ImpactResolver";
+import * as impactMergeNs from "@/engine/core/impactMerge";
 import { openRecruitmentWindow } from "@/engine/lifecycle/RegistryService";
 import { runRetiredRikishiSummarization } from "@/engine/history/archival";
 import type { WorldState } from "@/engine/types/world";
@@ -101,7 +102,7 @@ beforeEach(() => {
   // Call-through spy — sequenceImpacts internally calls the module-local
   // resolveImpacts binding (not the export), so its per-stage resolutions
   // never register on the resolveImpacts spy.
-  vi.spyOn(ImpactResolver, "sequenceImpacts");
+  vi.spyOn(impactMergeNs, "sequenceImpacts");
 });
 
 afterEach(() => {
@@ -161,11 +162,13 @@ describe("runPostBashoResolution", () => {
 
   it("sequences the main batch progressively, then resolves recruitment last", () => {
     runPostBashoResolution(makeWorld());
-    // Each post-basho stage resolves via sequenceImpacts (module-internal
-    // resolveImpacts calls don't hit the spy); only the final recruitment
-    // batch resolve registers here.
-    expect((ImpactResolver.sequenceImpacts as ReturnType<typeof vi.fn>).mock.calls).toHaveLength(1);
-    expect((ImpactResolver.resolveImpacts as ReturnType<typeof vi.fn>).mock.calls).toHaveLength(1);
+    // Each post-basho stage resolves via sequenceImpacts. Since the Wave 6
+    // impactMerge extraction, sequenceImpacts' per-stage resolveImpacts calls
+    // are cross-module and DO hit the spy — multiple resolutions registering
+    // here is the direct evidence of progressive sequencing. Recruitment-last
+    // ordering is verified by the adjacent test.
+    expect((impactMergeNs.sequenceImpacts as ReturnType<typeof vi.fn>).mock.calls).toHaveLength(1);
+    expect((ImpactResolver.resolveImpacts as ReturnType<typeof vi.fn>).mock.calls.length).toBeGreaterThan(1);
   });
 
   it("calls openRecruitmentWindow after main resolveImpacts", () => {
@@ -226,6 +229,6 @@ describe("runPostBashoInstitutionalSteps", () => {
 
   it("sequences progressively through ImpactResolver", () => {
     runPostBashoInstitutionalSteps(makeWorld());
-    expect((ImpactResolver.sequenceImpacts as ReturnType<typeof vi.fn>).mock.calls).toHaveLength(1);
+    expect((impactMergeNs.sequenceImpacts as ReturnType<typeof vi.fn>).mock.calls).toHaveLength(1);
   });
 });

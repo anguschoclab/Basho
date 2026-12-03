@@ -32,6 +32,18 @@ export function RikishiUranaiCard({
           </TooltipWrap>
         )}
       </div>
+      {uranai.familyMembers.length > 0 && (
+        <div className="pt-2 border-t border-border/40 space-y-1">
+          <div className="text-[10px] uppercase tracking-widest text-muted-foreground">Family</div>
+          <div className="flex flex-wrap gap-1.5">
+            {uranai.familyMembers.slice(0, 5).map((member) => (
+              <Badge key={member.personId} variant="outline" className="text-[10px] font-bold">
+                {member.relation}: {member.displayName} · b. {member.birthYear}
+              </Badge>
+            ))}
+          </div>
+        </div>
+      )}
       {uranai.recentReadings.length > 0 && (
         <div className="pt-2 border-t border-border/40 space-y-2">
           {uranai.recentReadings.slice(0, 2).map((reading) => (

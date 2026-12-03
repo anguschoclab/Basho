@@ -15,7 +15,8 @@
 import type { WorldState } from "@/engine/types/world";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { mergeImpacts, resolveImpacts } from "@/engine/core/ImpactResolver";
+import { resolveImpacts } from "@/engine/core/ImpactResolver";
+import { mergeImpacts } from "@/engine/core/impactMerge";
 import { phase01_daily_economy } from "@/engine/tick/phases/phase01_daily_economy";
 import { phase01_daily_welfare } from "@/engine/tick/phases/phase01_daily_welfare";
 import { phase01_daily_sponsors } from "@/engine/tick/phases/phase01_daily_sponsors";

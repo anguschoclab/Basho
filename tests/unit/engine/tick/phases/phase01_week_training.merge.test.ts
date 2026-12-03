@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { mergeImpacts } from "@/engine/core/ImpactResolver";
+import { mergeImpacts } from "@/engine/core/impactMerge";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 
 describe("Bug H: mergeImpacts correctly merges rikishiUpdates for same ID", () => {

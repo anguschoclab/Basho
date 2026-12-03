@@ -13,6 +13,7 @@ export interface PersonUranaiDTO {
   bloodType?: string;
   beliefBand: "skeptical" | "casual" | "observant" | "devout" | "unknown";
   chartAvailability: { fourPillars: "complete" | "partial" | "unavailable" };
+  familyMembers: Array<{ personId: string; relation: string; displayName: string; birthYear: number }>;
   recentReadings: Array<{
     actionKey: string;
     date: { year: number; month: number; day: number };
@@ -52,6 +53,7 @@ export function projectPersonUranai(world: WorldState, personId: string, viewerH
       bloodTypeVisibility: "unknown",
       beliefBand: "unknown",
       chartAvailability: { fourPillars: "unavailable" },
+      familyMembers: [],
       recentReadings: [],
     };
   }
@@ -73,6 +75,14 @@ export function projectPersonUranai(world: WorldState, personId: string, viewerH
     bloodType: knowsBlood ? person.bloodType : undefined,
     beliefBand: knowledge?.beliefBand ?? band(avg),
     chartAvailability: { fourPillars: person.birthTime && knowledge?.birthTimeKnown ? "complete" : "partial" },
+    familyMembers: (person.familyRelations ?? [])
+      .flatMap((relation) => {
+        const member = world.personIdentities?.get(relation.personId);
+        return member?.displayName
+          ? [{ personId: member.id, relation: relation.relation, displayName: member.displayName, birthYear: member.birthDate.year }]
+          : [];
+      })
+      .sort((a, b) => a.relation.localeCompare(b.relation) || a.displayName.localeCompare(b.displayName)),
     recentReadings: Object.values(world.culture?.heyas?.[viewerHeyaId ?? ""]?.readings ?? {})
       .filter((reading) => reading.personId === personId)
       .sort((a, b) =>

@@ -4,6 +4,7 @@
 
 import { describe, it, expect, beforeEach } from "vitest";
 import * as ImpactResolver from "@/engine/core/ImpactResolver";
+import * as impactMergeNs from "@/engine/core/impactMerge";
 import type { WorldState } from "@/engine/types/world";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import type { Heya } from "@/engine/types/heya";
@@ -179,7 +180,7 @@ describe("ImpactResolver", () => {
         metadata: { source: "impact2" },
       };
 
-      const merged = ImpactResolver.mergeImpacts([impact1, impact2]);
+      const merged = impactMergeNs.mergeImpacts([impact1, impact2]);
       expect(merged.entities?.heyaUpdates?.get("h1")).toEqual({ funds: 1000, reputation: 75 });
     });
 
@@ -198,7 +199,7 @@ describe("ImpactResolver", () => {
         metadata: { source: "impact2" },
       };
 
-      const merged = ImpactResolver.mergeImpacts([impact1, impact2]);
+      const merged = impactMergeNs.mergeImpacts([impact1, impact2]);
       expect(merged.collections?.rikishiToHistorical).toEqual(["r1", "r2"]);
     });
 
@@ -213,7 +214,7 @@ describe("ImpactResolver", () => {
         metadata: { source: "impact2" },
       };
 
-      const merged = ImpactResolver.mergeImpacts([impact1, impact2]);
+      const merged = impactMergeNs.mergeImpacts([impact1, impact2]);
       expect(merged.worldFields?.week).toBe(3);
     });
 
@@ -228,12 +229,12 @@ describe("ImpactResolver", () => {
         metadata: { source: "impact2" },
       };
 
-      const merged = ImpactResolver.mergeImpacts([impact1, impact2]);
+      const merged = impactMergeNs.mergeImpacts([impact1, impact2]);
       expect(merged.events?.length).toBe(2);
     });
 
     it("returns empty merged impact when input is empty", () => {
-      const merged = ImpactResolver.mergeImpacts([]);
+      const merged = impactMergeNs.mergeImpacts([]);
       // With lazy initialization, empty containers are absent rather than empty
       expect(merged.entities).toBeUndefined();
       expect(merged.collections).toBeUndefined();
@@ -531,7 +532,7 @@ describe("mergeImpacts add/delete ordering", () => {
       collections: { rikishiToAdd: [r1 as never] },
       metadata: { source: "b" },
     };
-    const merged = ImpactResolver.mergeImpacts([del, add]);
+    const merged = impactMergeNs.mergeImpacts([del, add]);
     // The merged impact must not contain a stale delete that would kill
     // the re-added rikishi (applyImpact runs collections before deletes).
     expect(merged.deletedEntities?.rikishiIds ?? []).not.toContain("r1");
@@ -548,7 +549,7 @@ describe("mergeImpacts add/delete ordering", () => {
       deletedEntities: { rikishiIds: ["r1"] },
       metadata: { source: "b" },
     };
-    const merged = ImpactResolver.mergeImpacts([add, del]);
+    const merged = impactMergeNs.mergeImpacts([add, del]);
     expect(merged.deletedEntities?.rikishiIds).toContain("r1");
     expect(merged.collections?.rikishiToAdd ?? []).toHaveLength(0);
     expect(merged.collections?.activeRikishiIdsToAdd ?? []).not.toContain("r1");
@@ -564,7 +565,7 @@ describe("sequenceImpacts fault isolation", () => {
       collections: { rikishiToAdd: [r as never] },
       metadata: { source: "t" },
     });
-    const { impacts, world: out } = ImpactResolver.sequenceImpacts(w, [
+    const { impacts, world: out } = impactMergeNs.sequenceImpacts(w, [
       () => mk(r1),
       () => {
         throw new Error("boom");

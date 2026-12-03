@@ -19,7 +19,8 @@ import type { Heya } from "@/engine/types/heya";
 import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
 import { createImpactBuilder, type ImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { StateImpact } from "@/engine/core/StateImpact";
-import { mergeImpacts, resolveImpacts, sequenceImpacts } from "@/engine/core/ImpactResolver";
+import { resolveImpacts } from "@/engine/core/ImpactResolver";
+import { mergeImpacts, sequenceImpacts } from "@/engine/core/impactMerge";
 import { isBashoMonth } from "@/engine/calendar/calendar";
 import {
   payTravelAllowance,

@@ -28,7 +28,8 @@
 
 import type { WorldState } from "@/engine/types/world";
 import type { StateImpact } from "@/engine/core/StateImpact";
-import { mergeImpacts, resolveImpacts, sequenceImpacts } from "@/engine/core/ImpactResolver";
+import { resolveImpacts } from "@/engine/core/ImpactResolver";
+import { mergeImpacts, sequenceImpacts } from "@/engine/core/impactMerge";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { TrainingService } from "@/engine/training/TrainingService";
 import { BloodlineService } from "@/engine/legacy/BloodlineService";

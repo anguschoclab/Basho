@@ -9,7 +9,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { StateImpact } from "@/engine/core/StateImpact";
-import { mergeImpacts } from "@/engine/core/ImpactResolver";
+import { mergeImpacts } from "@/engine/core/impactMerge";
 import { rngForWorld } from "@/engine/core/rng";
 import { stableSort } from "@/engine/utils/sort";
 import type { ActiveCrisis, CrisisType } from "@/engine/types/crises";

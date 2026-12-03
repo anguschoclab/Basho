@@ -6,7 +6,8 @@
 import type { WorldState } from "@/engine/types/world";
 import * as MediaService from "@/engine/media/MediaService";
 import { rngForWorld } from "@/engine/core/rng";
-import { resolveImpacts, sequenceImpacts } from "@/engine/core/ImpactResolver";
+import { resolveImpacts } from "@/engine/core/ImpactResolver";
+import { sequenceImpacts } from "@/engine/core/impactMerge";
 
 // Institutional System Imports
 import { runPrestigeDecay } from "@/engine/history/prestige";

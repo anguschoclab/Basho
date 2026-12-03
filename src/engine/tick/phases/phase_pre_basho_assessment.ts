@@ -11,7 +11,7 @@ import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import type { PreBashoAssessment } from "@/engine/types/world";
 import { triggerPreBashoJournalism } from "@/engine/media/MediaService";
-import { mergeImpacts } from "@/engine/core/ImpactResolver";
+import { mergeImpacts } from "@/engine/core/impactMerge";
 import { getRikishi } from "@/engine/core/queries";
 import { rngForWorld } from "@/engine/core/rng";
 import {

@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { resolveImpacts, mergeImpacts } from "@/engine/core/ImpactResolver";
+import { resolveImpacts } from "@/engine/core/ImpactResolver";
+import { mergeImpacts } from "@/engine/core/impactMerge";
 import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
 
 describe("addHeya impact op", () => {

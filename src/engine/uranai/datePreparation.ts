@@ -1,6 +1,7 @@
 import { compareCivilDates, diffDaysCivil, type CivilDate } from "@/engine/calendar/civilDate";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { mergeImpacts, resolveImpacts } from "@/engine/core/ImpactResolver";
+import { resolveImpacts } from "@/engine/core/ImpactResolver";
+import { mergeImpacts } from "@/engine/core/impactMerge";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import type { WorldState } from "@/engine/types/world";
 import { executeScheduledCulturalActions } from "@/engine/uranai/culturalActions";
