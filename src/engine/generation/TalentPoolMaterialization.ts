@@ -112,7 +112,7 @@ export function materializeCandidateToRikishiInternal(
       rikishi.maezumoCompleted = false;
     }
 
-    mintFamilyBonds(world, builder, rikishi, candidate, heyaId, rng);
+    mintFamilyBonds(world, builder, rikishi, candidate, heyaId, rng, person);
     const familyWorld = {
       ...world,
       personIdentities: new Map(world.personIdentities ?? []),

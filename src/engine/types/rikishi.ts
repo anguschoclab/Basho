@@ -110,6 +110,9 @@ export interface Rikishi {
 
   /** Sibling rikishi ids (kyodai). Siblings never meet on the dohyo. */
   siblingIds?: Id[];
+  /** Canonical person ids of sibling rikishi — the family-network graph keys
+   * parent entities off this set so kyodai share one family, not parallel ones. */
+  siblingPersonIds?: string[];
   /** Amateur school the rikishi came from (high school / university sumo program). */
   schoolOrigin?: string;
   /** Cross-heya keiko partners (degeiko / amateur-days practice). */

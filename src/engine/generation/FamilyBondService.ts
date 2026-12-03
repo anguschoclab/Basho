@@ -32,6 +32,8 @@ import { ensureUniqueShikona } from "@/engine/shikona/uniqueness";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { TalentCandidate } from "@/engine/types/talent";
 import type { WorldState } from "@/engine/types/world";
+import type { PersonIdentity } from "@/engine/types/person";
+import { birthplaceForOrigin } from "@/engine/generation/birthplaceDistribution";
 import { seededPick } from "@/engine/utils/random";
 
 /**
@@ -45,9 +47,10 @@ export function mintFamilyBonds(
   rikishi: Rikishi,
   candidate: TalentCandidate,
   heyaId: string,
-  rng: SeededRNG
+  rng: SeededRNG,
+  anchorIdentity?: PersonIdentity
 ): void {
-  mintSibling(world, builder, rikishi, candidate, heyaId, rng);
+  mintSibling(world, builder, rikishi, candidate, heyaId, rng, anchorIdentity);
   linkKeikoPartners(world, builder, rikishi, rng);
 }
 
@@ -57,7 +60,8 @@ function mintSibling(
   rikishi: Rikishi,
   candidate: TalentCandidate,
   heyaId: string,
-  rng: SeededRNG
+  rng: SeededRNG,
+  anchorIdentity?: PersonIdentity
 ): void {
   if (rng.next() >= SIBLING_CHANCE) return;
   // A sibling minted out-of-band would bypass the foreign-slot invariant —
@@ -131,11 +135,26 @@ function mintSibling(
 
   sibling.siblingIds = [rikishi.id];
   rikishi.siblingIds = [sibling.id];
+  // Person-level cross-reference: the family network keys the shared parent
+  // entities and sibling graph edges off these ids. Both brothers must carry
+  // the pairing BEFORE either family network builds.
+  const brotherPersonId = rikishi.personId ?? candidate.personId;
+  sibling.siblingPersonIds = [brotherPersonId];
+  rikishi.siblingPersonIds = [siblingPersonId];
 
   // The canonical identity + family network are queued together by the
   // helper — a separate upsert here would be overwritten in the impact's
   // personIdentityUpserts map by the helper's own subject upsert anyway.
-  queueRikishiIdentityAndFamilyNetwork(world, builder, sibling);
+  // Birthplace inheritance: brothers share one home town. The brother's
+  // canonical identity is authoritative when resolvable; the shared candidate
+  // origin pins the same prefecture/country as a deterministic fallback.
+  const sharedBirthPlace =
+    anchorIdentity?.birthPlace ??
+    world.personIdentities?.get(brotherPersonId)?.birthPlace ??
+    birthplaceForOrigin(candidate.originRegion);
+  queueRikishiIdentityAndFamilyNetwork(world, builder, sibling, {
+    ...(sharedBirthPlace ? { birthPlace: sharedBirthPlace } : {}),
+  });
   builder.addRikishi(sibling);
   const sibHeya = world.heyas.get(siblingHeyaId);
   if (sibHeya) {

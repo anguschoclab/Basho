@@ -43,6 +43,20 @@ function familyMemberId(subject: PersonIdentity, relation: FamilyRelationKind, b
   return `person:family:${subject.id}:${relation}:${birthYear}`;
 }
 
+/** The family unit is the sibling group the subject belongs to (or just the
+ * subject when he has no kyodai). Parent entities are keyed to the unit — not
+ * the individual — so brothers share one mother/father instead of minting
+ * parallel parents for what is literally the same family. Spouses and children
+ * stay subject-keyed: they are not shared across siblings. */
+export function familyUnitKey(subject: PersonIdentity, siblingPersonIds: readonly string[] | undefined): string {
+  const members = [subject.id, ...(siblingPersonIds ?? [])];
+  return Array.from(new Set(members)).sort().join("+");
+}
+
+function parentMemberId(unitKey: string, relation: FamilyRelationKind): string {
+  return `person:family:${unitKey}:${relation}`;
+}
+
 function createFamilyMember(args: {
   world: WorldState;
   rikishi: Rikishi;
@@ -50,12 +64,17 @@ function createFamilyMember(args: {
   relation: FamilyRelationKind;
   birthYear: number;
   sex: "male" | "female";
+  id: string;
 }): PersonIdentity {
-  const { world, rikishi, subject, relation, birthYear, sex } = args;
-  const id = familyMemberId(subject, relation, birthYear);
+  const { world, rikishi, subject, relation, birthYear, sex, id } = args;
   const nameRng = new SeededRNG(`${world.seed}:family-name:${id}`);
   const surname = surnameFor(rikishi, nameRng);
   const given = sex === "female" ? pick(nameRng, FEMALE_GIVEN_NAMES) : pick(nameRng, JAPANESE_GIVEN_NAMES);
+  // Blood kin share the family home: parents, children and siblings inherit
+  // the subject's canonical birthplace exactly (same city/region/country)
+  // rather than rolling independently from the national distribution.
+  // Married-in spouses keep the origin-hint path — they may come from elsewhere.
+  const bloodKin = relation === "father" || relation === "mother" || relation === "child" || relation === "sibling";
   const person = createPersonIdentity({
     id,
     seed: `${world.seed}:family`,
@@ -64,6 +83,7 @@ function createFamilyMember(args: {
     birthplaceContext: "japan_domestic",
     originHint: rikishi.origin,
     sex,
+    ...(bloodKin && subject.birthPlace ? { birthPlace: { ...subject.birthPlace } } : {}),
   });
   person.displayName = `${given} ${surname}`;
   return person;
@@ -76,7 +96,7 @@ interface FamilySpec {
 }
 
 function familySpecs(world: WorldState, rikishi: Rikishi, subject: PersonIdentity): FamilySpec[] {
-  const rng = new SeededRNG(`${world.seed}:family-network:${rikishi.id}`);
+  const rng = new SeededRNG(`${world.seed}:family-network:${familyUnitKey(subject, rikishi.siblingPersonIds)}`);
   const age = Math.max(0, world.year - subject.birthDate.year);
   const specs: FamilySpec[] = [];
   if (rng.next() < 0.65) specs.push({ relation: "mother", birthYear: subject.birthDate.year - rng.int(20, 35), sex: "female" });
@@ -97,15 +117,46 @@ export function buildRikishiFamilyNetworkUpserts(world: WorldState, rikishi: Rik
   if (!existingSubject) return [];
   const subject = copyPerson(existingSubject);
   const upserts = new Map<string, PersonIdentity>();
+  const unitKey = familyUnitKey(subject, rikishi.siblingPersonIds);
   for (const spec of familySpecs(world, rikishi, subject)) {
-    const id = familyMemberId(subject, spec.relation, spec.birthYear);
+    const sharedParent = spec.relation === "mother" || spec.relation === "father";
+    const id = sharedParent ? parentMemberId(unitKey, spec.relation) : familyMemberId(subject, spec.relation, spec.birthYear);
     const existingMember = world.personIdentities?.get(id);
     const member = existingMember
       ? copyPerson(existingMember)
-      : createFamilyMember({ world, rikishi, subject, ...spec });
+      : createFamilyMember({ world, rikishi, subject, ...spec, id });
     addRelation(subject, { personId: member.id, relation: spec.relation });
     addRelation(member, { personId: subject.id, relation: reciprocal(spec.relation, subject.sex) });
+    // A shared parent belongs to the whole sibling unit: every kyodai brother
+    // is the same child of the same mother/father. Because both brothers'
+    // network builds write these edges identically, the builder-queue last-write
+    // overwrite cannot drop either child link.
+    if (sharedParent) {
+      for (const siblingPersonId of rikishi.siblingPersonIds ?? []) {
+        if (siblingPersonId !== subject.id) addRelation(member, { personId: siblingPersonId, relation: "child" });
+      }
+    }
     upserts.set(member.id, member);
+  }
+  // Kyodai graph edges: siblingIds/siblingPersonIds are the wrestling-layer
+  // bond; the family network must be aware of the same reality. Each side of
+  // the pair adds its own subject edge when its network builds — reciprocal
+  // coverage is symmetric, and established siblings already in the registry
+  // pick up their reciprocal edge here directly.
+  const siblingPersonIds = new Set(rikishi.siblingPersonIds ?? []);
+  for (const siblingRikishiId of rikishi.siblingIds ?? []) {
+    const resolved = world.rikishi?.get(siblingRikishiId)?.personId;
+    if (resolved) siblingPersonIds.add(resolved);
+  }
+  for (const siblingPersonId of siblingPersonIds) {
+    if (siblingPersonId === subject.id) continue;
+    addRelation(subject, { personId: siblingPersonId, relation: "sibling" });
+    const existingSibling = world.personIdentities?.get(siblingPersonId);
+    if (existingSibling && !upserts.has(siblingPersonId)) {
+      const siblingCopy = copyPerson(existingSibling);
+      addRelation(siblingCopy, { personId: subject.id, relation: "sibling" });
+      upserts.set(siblingCopy.id, siblingCopy);
+    }
   }
   upserts.set(subject.id, subject);
   return Array.from(upserts.values()).sort((a, b) => a.id.localeCompare(b.id));
@@ -130,7 +181,12 @@ export function queueRikishiFamilyNetwork(world: WorldState, builder: ImpactBuil
  * impact path. Runtime rikishi factories must use this helper rather than
  * adding the wrestler first and hoping a later bootstrap pass backfills the
  * person graph. */
-export function queueRikishiIdentityAndFamilyNetwork(world: WorldState, builder: ImpactBuilder, rikishi: Rikishi): void {
+export function queueRikishiIdentityAndFamilyNetwork(
+  world: WorldState,
+  builder: ImpactBuilder,
+  rikishi: Rikishi,
+  identityOverrides?: { birthPlace?: PersonIdentity["birthPlace"] }
+): void {
   if (!rikishi.personId) rikishi.personId = personIdForRole("rikishi", rikishi.id);
   let subject = world.personIdentities?.get(rikishi.personId);
   if (!subject) {
@@ -146,6 +202,7 @@ export function queueRikishiIdentityAndFamilyNetwork(world: WorldState, builder:
       birthplaceContext: "active_rikishi",
       originHint: rikishi.origin,
       sex: "male",
+      ...(identityOverrides?.birthPlace ? { birthPlace: { ...identityOverrides.birthPlace } } : {}),
     });
     builder.upsertPersonIdentity(subject);
   }

@@ -52,12 +52,15 @@ export function createPersonIdentity(args: {
   birthplaceContext?: BirthplaceGenerationContext;
   originHint?: string;
   sex?: PersonSex;
+  /** Canonical shared birthplace — blood kin inherit the family unit's place
+   * rather than rolling independently from the national distribution. */
+  birthPlace?: PersonIdentity["birthPlace"];
 }): PersonIdentity {
   const rng = new SeededRNG(`person:${args.seed}:${args.id}`);
   const birthDate = args.birthDate ?? rollCivilBirthDate(rng, args.birthYear);
   if (!isValidCivilDate(birthDate)) throw new Error(`Invalid birth date for person ${args.id}`);
   const context = args.birthplaceContext ?? "active_rikishi";
-  const birthPlace = birthplaceForOrigin(args.originHint) ?? rollBirthplace(rng, context);
+  const birthPlace = args.birthPlace ?? birthplaceForOrigin(args.originHint) ?? rollBirthplace(rng, context);
   const bloodTypes = ["A", "B", "O", "AB"] as const;
   // Japan's approximate population distribution: A 40%, O 30%, B 20%, AB 10%.
   const bloodRoll = rng.int(1, 10);
