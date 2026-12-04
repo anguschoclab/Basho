@@ -10,6 +10,10 @@
  *   S2 — 7-day advance (one weekly gate): weekly pipeline cost
  *   S3 — 365-day advance (fast path, full year): yearly boundary + 52 weekly gates
  *   S4 — 25-year sim: determinism + long-run performance
+ *
+ * S3/S4 run the day loop with `runtime.autonomousSim` set — without it the
+ * interactive halt at senshuraku turns every post-basho iteration into a
+ * no-op and the scenarios measure ~16 real days instead of their labels.
  */
 
 import { generateInitialWorld } from "@/engine/generation/WorldFactory";
@@ -31,21 +35,28 @@ export interface ScenarioConfig {
   runs: number;
   warmup: number;
   /** When set, time runAutoSim for this many basho instead of the day loop —
-   *  the autonomous path covers senshuraku/playoffs/post-basho that
-   *  advanceDaysFast halts on (S3/S4 only measure ~16 real days). */
+   *  measures the autosim orchestration path rather than the player-facing
+   *  fast-advance pipeline. */
   autosimBasho?: number;
 }
 
 export const SCENARIOS: Record<string, ScenarioConfig> = {
   S1_single_day: { days: 1, fast: false, runs: 50, warmup: 5 },
   S2_weekly: { days: 7, fast: false, runs: 50, warmup: 5 },
-  S3_year: { days: 365, fast: true, runs: 50, warmup: 5 },
-  S4_25yr: { days: 25 * 365, fast: true, runs: 10, warmup: 2 },
+  // Every iteration now performs real work (~10s per game-year), so heavy
+  // scenarios use few repetitions — the CI gate runs this whole file.
+  S3_year: { days: 365, fast: true, runs: 5, warmup: 1 },
+  // Within-run year sampling: each 365-day chunk is timed individually, so a
+  // single 25-year run yields 25 samples whose spread shows aging drift
+  // directly. JIT warmup is pointless at this scale — real work dominates.
+  S4_25yr: { days: 25 * 365, fast: true, runs: 1, warmup: 0 },
   S5_autosim_basho: { days: 64, fast: true, runs: 10, warmup: 2, autosimBasho: 1 },
 };
 
 export interface BenchmarkResult {
   scenario: string;
+  /** p50 of samples — per-run totals for short scenarios, per-year chunk
+   *  costs for long horizons (days >= 365). Compare like with like. */
   p50_ms: number;
   p99_ms: number;
   mean_ms: number;
@@ -97,7 +108,12 @@ export function runScenario(name: string, cfg: ScenarioConfig): BenchmarkResult 
   let lastHash = "";
 
   for (let r = 0; r < cfg.runs + cfg.warmup; r++) {
-    const world = generateInitialWorld("bench-seed-0001");
+    const base = generateInitialWorld("bench-seed-0001");
+    // Day-loop scenarios must run autonomously — otherwise the interactive
+    // senshuraku halt consumes no day and later iterations measure no-ops.
+    const world: WorldState = cfg.autosimBasho
+      ? base
+      : { ...base, runtime: { ...base.runtime, autonomousSim: true } };
     const t0 = performance.now();
     let w = world;
     if (cfg.autosimBasho) {
@@ -108,6 +124,21 @@ export function runScenario(name: string, cfg: ScenarioConfig): BenchmarkResult 
         delegationPolicy: "balanced",
         observerMode: true,
       }).finalWorld;
+    } else if (cfg.days >= 365) {
+      // Long horizons: time each 365-day chunk within the run. The samples are
+      // per-year costs — their spread across the run exposes aging drift
+      // (world growth making later years costlier), which across-run
+      // repetition cannot see.
+      for (let chunk = 0; chunk < cfg.days; chunk += 365) {
+        const chunkDays = Math.min(365, cfg.days - chunk);
+        const c0 = performance.now();
+        for (let i = 0; i < chunkDays; i++) {
+          w = cfg.fast ? advanceDaysFast(w, 1, { skipDailyMicroPhases: true }) : advanceOneDay(w);
+        }
+        if (r >= cfg.warmup) {
+          samples.push(performance.now() - c0);
+        }
+      }
     } else {
       for (let i = 0; i < cfg.days; i++) {
         w = cfg.fast ? advanceDaysFast(w, 1, { skipDailyMicroPhases: true }) : advanceOneDay(w);
@@ -115,7 +146,7 @@ export function runScenario(name: string, cfg: ScenarioConfig): BenchmarkResult 
     }
     const elapsed = performance.now() - t0;
 
-    if (r >= cfg.warmup) {
+    if (r >= cfg.warmup && cfg.days < 365) {
       samples.push(elapsed);
     }
 
