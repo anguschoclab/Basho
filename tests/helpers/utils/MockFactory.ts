@@ -90,6 +90,18 @@ export const MockFactory = {
       sparringPairs: _sparringPairs,
       bashoNpcPosture: _bashoNpcPosture,
       customKeshoConfigs: _customKeshoConfigs,
+      competition: _competitionOverride,
+      currentBasho: _currentBasho,
+      currentBashoName: _currentBashoName,
+      currentBanzuke: _currentBanzuke,
+      yokozunaVacancyStreak: _yokozunaVacancyStreak,
+      ozekiKadoban: _ozekiKadoban,
+      lastBoutResult: _lastBoutResult,
+      boutTactics: _boutTactics,
+      matchmakingOverride: _matchmakingOverride,
+      globalCup: _globalCup,
+      attendanceState: _attendanceState,
+      pendingExhibitions: _pendingExhibitions,
       ...worldOverrides
     } = overrides;
     // The engine derives the active roster from `activeRikishiIds`; keep it defined and in

@@ -371,8 +371,10 @@ describe("getKadobanDrama", () => {
       recruitment:{},
       economy: {},
       runtime: {},
-      ozekiKadoban: {
-        r_1: { isKadoban: false, consecutiveMakeKoshi: 1 },
+      competition: {
+        ozekiKadoban: {
+          r_1: { isKadoban: false, consecutiveMakeKoshi: 1 },
+        },
       },
       rikishi: new Map([["r_1", r1]]),
       heyas: new Map(),
@@ -385,12 +387,12 @@ describe("getKadobanDrama", () => {
     const world = {      recruitment:{},
       economy: {},
       runtime: {},
-      ozekiKadoban: {
-        r_1: { isKadoban: true, consecutiveMakeKoshi: 2 },
-      },
       rikishi: new Map([["r_1", r1]]),
       heyas: new Map(),
       competition: {
+        ozekiKadoban: {
+          r_1: { isKadoban: true, consecutiveMakeKoshi: 2 },
+        },
         basho: {
         standings: new Map([["r_1", { wins: 0, losses: 8 }]]),
       },
@@ -407,12 +409,12 @@ describe("getKadobanDrama", () => {
     const world = {      recruitment:{},
       economy: {},
       runtime: {},
-      ozekiKadoban: {
-        r_1: { isKadoban: true, consecutiveMakeKoshi: 2 },
-      },
       rikishi: new Map([["r_1", r1]]),
       heyas: new Map(),
       competition: {
+        ozekiKadoban: {
+          r_1: { isKadoban: true, consecutiveMakeKoshi: 2 },
+        },
         basho: {
         standings: new Map([["r_1", { wins: 8, losses: 0 }]]),
       },
@@ -429,12 +431,12 @@ describe("getKadobanDrama", () => {
     const world = {      recruitment:{},
       economy: {},
       runtime: {},
-      ozekiKadoban: {
-        r_1: { isKadoban: true, consecutiveMakeKoshi: 2 },
-      },
       rikishi: new Map([["r_1", r1]]),
       heyas: new Map(),
       competition: {
+        ozekiKadoban: {
+          r_1: { isKadoban: true, consecutiveMakeKoshi: 2 },
+        },
         basho: {
         standings: new Map([["r_1", { wins: 7, losses: 7 }]]),
       },

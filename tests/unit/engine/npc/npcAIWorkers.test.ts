@@ -504,7 +504,7 @@ describe("spawnGlobalWorker", () => {
       ambition: 60,
       riskAppetite: 50,
       perception: makePerception(),
-      competition: { pendingExhibitions: [] },
+      pendingExhibitions: [],
       world,
     };
     const result = spawnGlobalWorker(ctx);
@@ -526,7 +526,7 @@ describe("spawnGlobalWorker", () => {
       perception: makePerception({
         rikishiPerceptions: [makeRikishiPerception({ rikishiId: "r1" })],
       }),
-      competition: { pendingExhibitions: [
+      pendingExhibitions: [
         {
           id: "e1",
           heyaId: "h1",
@@ -535,7 +535,7 @@ describe("spawnGlobalWorker", () => {
           dominantStyle: "oshi",
           expiresAtWeek: 10,
         },
-      ] },
+      ],
       world,
     };
     const result = spawnGlobalWorker(ctx);
@@ -557,7 +557,7 @@ describe("spawnGlobalWorker", () => {
       perception: makePerception({
         rikishiPerceptions: [makeRikishiPerception({ rikishiId: "r1" })],
       }),
-      competition: { pendingExhibitions: [
+      pendingExhibitions: [
         {
           id: "e1",
           heyaId: "h1",
@@ -567,7 +567,7 @@ describe("spawnGlobalWorker", () => {
           requiresRank: "maegashira",
           expiresAtWeek: 10,
         },
-      ] },
+      ],
       world,
     };
     const result = spawnGlobalWorker(ctx);
@@ -589,7 +589,7 @@ describe("spawnGlobalWorker", () => {
       perception: makePerception({
         rikishiPerceptions: [makeRikishiPerception({ rikishiId: "r1" })],
       }),
-      competition: { pendingExhibitions: [
+      pendingExhibitions: [
         {
           id: "e1",
           heyaId: "h1",
@@ -598,7 +598,7 @@ describe("spawnGlobalWorker", () => {
           dominantStyle: "yotsu",
           expiresAtWeek: 10,
         },
-      ] },
+      ],
       world,
     };
     const result = spawnGlobalWorker(ctx);
@@ -629,7 +629,7 @@ describe("spawnGlobalWorker", () => {
           makeRikishiPerception({ rikishiId: "mid" }),
         ],
       }),
-      competition: { pendingExhibitions: [
+      pendingExhibitions: [
         {
           id: "e1",
           heyaId: "h1",
@@ -638,7 +638,7 @@ describe("spawnGlobalWorker", () => {
           dominantStyle: "oshi",
           expiresAtWeek: 10,
         },
-      ] },
+      ],
       world,
     };
     const result = spawnGlobalWorker(ctx);
@@ -667,7 +667,7 @@ describe("spawnGlobalWorker", () => {
           makeRikishiPerception({ rikishiId: "b" }),
         ],
       }),
-      competition: { pendingExhibitions: [
+      pendingExhibitions: [
         {
           id: "e1",
           heyaId: "h1",
@@ -676,7 +676,7 @@ describe("spawnGlobalWorker", () => {
           dominantStyle: "oshi",
           expiresAtWeek: 10,
         },
-      ] },
+      ],
       world,
     };
     const result = spawnGlobalWorker(ctx);
@@ -712,7 +712,7 @@ describe("spawnGlobalWorker", () => {
           makeRikishiPerception({ rikishiId: "ok" }),
         ],
       }),
-      competition: { pendingExhibitions: [
+      pendingExhibitions: [
         {
           id: "e1",
           heyaId: "h1",
@@ -721,7 +721,7 @@ describe("spawnGlobalWorker", () => {
           dominantStyle: "oshi",
           expiresAtWeek: 10,
         },
-      ] },
+      ],
       world,
     };
     const result = spawnGlobalWorker(ctx);
@@ -742,7 +742,7 @@ describe("spawnGlobalWorker", () => {
       perception: makePerception({
         rikishiPerceptions: [makeRikishiPerception({ rikishiId: "r1" })],
       }),
-      competition: { pendingExhibitions: [
+      pendingExhibitions: [
         {
           id: "e1",
           heyaId: "h1",
@@ -752,7 +752,7 @@ describe("spawnGlobalWorker", () => {
           requiresRank: "juryo",
           expiresAtWeek: 10,
         },
-      ] },
+      ],
       world,
     };
     const result = spawnGlobalWorker(ctx);
@@ -773,9 +773,9 @@ describe("spawnGlobalWorker", () => {
       perception: makePerception({
         rikishiPerceptions: [makeRikishiPerception({ rikishiId: "r1" })],
       }),
-      competition: { pendingExhibitions: [
+      pendingExhibitions: [
         { id: "e1", heyaId: "h1", prestige: 60, region: "Mongolia", expiresAtWeek: 10 },
-      ] },
+      ],
       world,
     };
     const result = spawnGlobalWorker(ctx);
@@ -796,9 +796,9 @@ describe("spawnGlobalWorker", () => {
       perception: makePerception({
         rikishiPerceptions: [makeRikishiPerception({ rikishiId: "r1" })],
       }),
-      competition: { pendingExhibitions: [
+      pendingExhibitions: [
         { id: "e1", heyaId: "h2", prestige: 60, region: "Mongolia", expiresAtWeek: 10 },
-      ] },
+      ],
       world,
     };
     const result = spawnGlobalWorker(ctx);

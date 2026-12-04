@@ -120,7 +120,7 @@ function resolvePlayerTactic(
   boutId: string | undefined
 ): BoutTactic | undefined {
   return ((boutId ? world.competition.boutTactics?.[boutId] : undefined) ??
-    (boutId ? state.boutTactics[boutId] : undefined)) as BoutTactic | undefined;
+    (boutId ? state.boutTactics?.[boutId] : undefined)) as BoutTactic | undefined;
 }
 
 function simulateSingleBout(
@@ -149,7 +149,7 @@ function simulateSingleBout(
   const target = todays[unplayedIndex];
   if (!target) return state;
   const playerTactic = (state.world.competition.boutTactics?.[target.boutId] ??
-    state.boutTactics[target.boutId]) as BoutTactic | undefined;
+    state.boutTactics?.[target.boutId]) as BoutTactic | undefined;
   const { world, result } = worldEngine.simulateBoutForToday(
     state.world,
     unplayedIndex,

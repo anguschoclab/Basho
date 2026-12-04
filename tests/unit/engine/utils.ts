@@ -252,6 +252,16 @@ export function makeMockWorld(overrides: MockWorldOverrides = {}): WorldState {
     competition: _competitionOverride,
     currentBashoName: _currentBashoName,
     currentBanzuke: _currentBanzuke,
+    competition: _competitionOverride,
+    currentBasho: _currentBasho,
+    yokozunaVacancyStreak: _yokozunaVacancyStreak,
+    ozekiKadoban: _ozekiKadoban,
+    lastBoutResult: _lastBoutResult,
+    boutTactics: _boutTactics,
+    matchmakingOverride: _matchmakingOverride,
+    globalCup: _globalCup,
+    attendanceState: _attendanceState,
+    pendingExhibitions: _pendingExhibitions,
     ...worldOverrides
   } = overrides;
   const seed = overrides.seed || "test-seed";

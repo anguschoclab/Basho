@@ -187,7 +187,7 @@ describe("bashoSlice - indexing and bout result handling", () => {
 
     const action: GameAction = { type: "SIMULATE_ALL_BOUTS" };
     const newState = bashoSlice(state, action);
-    expect(newState.competition.lastBoutResult).not.toBeNull();
+    expect(newState.lastBoutResult).not.toBeNull();
   });
 
   it("Test 5.8: SIMULATE_BOUT increments currentBoutIndex", () => {

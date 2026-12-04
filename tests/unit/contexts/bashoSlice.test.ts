@@ -50,7 +50,7 @@ describe("bashoSlice - autosave errors", () => {
     // B4.1.2: autosave is now a side-effect in GameContext, not in the reducer
     expect(newState.phase).toBe("day_preview");
     expect(newState.currentBoutIndex).toBe(0);
-    expect(newState.competition.lastBoutResult).toBeNull();
+    expect(newState.lastBoutResult).toBeNull();
   });
 
   it("handles autosave errors gracefully on ADVANCE_DAY (day > 15)", () => {
@@ -111,7 +111,7 @@ describe("bashoSlice - autosave errors", () => {
     const newState = bashoSlice(initialState as GameState, action);
 
     expect(newState.phase).toBe("day_results");
-    expect(newState.competition.lastBoutResult).not.toBeNull();
+    expect(newState.lastBoutResult).not.toBeNull();
   });
 
   it("SIMULATE_ALL_BOUTS simulates multiple bouts and all are resolved", () => {
@@ -160,7 +160,7 @@ describe("bashoSlice - autosave errors", () => {
 
     expect(callCount).toBe(3);
     expect(newState.phase).toBe("day_results");
-    expect(newState.competition.lastBoutResult).not.toBeNull();
+    expect(newState.lastBoutResult).not.toBeNull();
     const allResolved = newState.world!.competition.basho!.matches.every((m: any) => m.result !== null);
     expect(allResolved).toBe(true);
   });
