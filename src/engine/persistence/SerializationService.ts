@@ -235,6 +235,12 @@ function serializeWorld(world: WorldState): SerializedWorldState {
       rikishiCouncil: world.economy.rikishiCouncil,
       encouragementLog: world.economy.encouragementLog,
     },
+    // Competition segment — fields migrate incrementally; bashoName/banzuke are
+    // JSON-safe. BashoState will need explicit Map handling when it migrates.
+    competition: {
+      bashoName: world.competition?.bashoName,
+      banzuke: world.competition?.banzuke,
+    },
     // Training segment — all four fields persist; per-heya runtime Maps use records.
     training: {
       heyaStates: mapToObject(world.training?.heyaStates || new Map()),
@@ -393,6 +399,10 @@ function deserializeWorld(serialized: SerializedWorldState): WorldState {
       mediaState: s.economy?.mediaState,
       rikishiCouncil: s.economy?.rikishiCouncil,
       encouragementLog: s.economy?.encouragementLog,
+    },
+    competition: {
+      bashoName: s.competition?.bashoName,
+      banzuke: s.competition?.banzuke,
     },
     training: {
       heyaStates: objectToMap<HeyaTrainingState>(s.training?.heyaStates || {}),

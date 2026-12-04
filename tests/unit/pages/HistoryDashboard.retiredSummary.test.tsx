@@ -106,7 +106,7 @@ function makeWorldWithRetired(
     seed: "test",
     runtime: {},
     recruitment: {},
-    training: { heyaStates: new Map() },
+    training: { heyaStates: new Map() }, competition: {},
       economy: {},
     year: 2025,
     week: 1,

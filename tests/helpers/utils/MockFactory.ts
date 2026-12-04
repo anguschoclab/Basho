@@ -123,6 +123,7 @@ export const MockFactory = {
       ...worldOverrides,
       history: historyFromOverrides(overrides),
       training: trainingFromOverrides(overrides),
+      competition: { ...(overrides.competition ?? {}) },
       economy: { mediaState: {
         version: "1.0.0",
         heyaPressure: {},

@@ -592,7 +592,7 @@ export interface WorldState {
   training: TrainingState;
 
   /** Competition-domain state — basho, banzuke, cup, attendance, exhibitions. See CompetitionState. */
-  competition?: CompetitionState;
+  competition: CompetitionState;
 
   // Heya brand identities for kesho-mawashi generation
   heyaBrandIdentities?: IdMapRuntime<import("@/engine/types/keshoMawashi").HeyaBrandIdentity>;

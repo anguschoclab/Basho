@@ -162,6 +162,12 @@ export interface SerializedTrainingState {
   customKeshoConfigs?: WorldState["training"]["customKeshoConfigs"];
 }
 
+/** Serialized competition segment — fields migrate incrementally; both current entries are JSON-safe. */
+export interface SerializedCompetitionState {
+  bashoName?: BashoName;
+  banzuke?: import("@/engine/types/banzuke").BanzukeSnapshot;
+}
+
 export interface SerializedWorldState {
   /** Canonical person identity registry, serialized as sorted records. */
   personIdentities?: Record<string, import("@/engine/types/person").PersonIdentity>;
@@ -172,6 +178,7 @@ export interface SerializedWorldState {
   week: number;
   cyclePhase: CyclePhase;
   currentBashoName?: BashoName;
+  competition?: SerializedCompetitionState;
 
   heyas: IdMap<Heya>;
   closedHeyas: IdMap<ClosedHeyaRecord>;
