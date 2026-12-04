@@ -346,6 +346,39 @@ export interface TrainingState {
   customKeshoConfigs?: Record<string, Partial<import("@/engine/types/keshoMawashi").KeshoMawashi>>;
 }
 
+/**
+ * Competition-domain substructure of WorldState — the sixth incremental
+ * segmentation slice (Wave 6). Groups the active/upcoming tournament, the
+ * published banzuke, kadoban/vacancy bookkeeping, bout tactics, matchmaking
+ * overrides, the Global Cup, league attendance, and the exhibition calendar.
+ * All fields persist.
+ *
+ * The `current` prefix was meaningful at world root but is noise inside the
+ * segment, so the three current-prefixed flat fields are renamed here:
+ * currentBasho → basho, currentBashoName → bashoName, currentBanzuke →
+ * banzuke (mirroring the trainingState → heyaStates precedent).
+ */
+export interface CompetitionState {
+  bashoName?: BashoName;
+  basho?: BashoState;
+  banzuke?: BanzukeSnapshot;
+  /** Consecutive basho with no active yokozuna — used for prestige promotion. */
+  yokozunaVacancyStreak?: number;
+  ozekiKadoban?: OzekiKadobanMap;
+  lastBoutResult?: BoutResult;
+  boutTactics?: Record<string, string>;
+  matchmakingOverride?: {
+    type: "avoid_rival";
+    requesterId: string;
+  };
+  /** Global Cup tournament state */
+  globalCup?: GlobalCupState;
+  /** League-wide commercial climate: interest, sellout streaks, trailing gate revenue. */
+  attendanceState?: import("@/engine/types/attendance").LeagueAttendanceState;
+  /** Pending exhibition tour invitations (WorldCircuitService) */
+  pendingExhibitions?: PendingExhibition[];
+}
+
 export interface WorldState {
   staff: IdMapRuntime<Staff>;
   lineage?: LineageEdge[];
@@ -557,6 +590,9 @@ export interface WorldState {
 
   /** Training-domain state — heya training, sparring, NPC posture, custom kesho. See TrainingState. */
   training: TrainingState;
+
+  /** Competition-domain state — basho, banzuke, cup, attendance, exhibitions. See CompetitionState. */
+  competition?: CompetitionState;
 
   // Heya brand identities for kesho-mawashi generation
   heyaBrandIdentities?: IdMapRuntime<import("@/engine/types/keshoMawashi").HeyaBrandIdentity>;

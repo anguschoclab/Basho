@@ -81,6 +81,9 @@ function mergeSegmentChannels(merged: StateImpact, impact: StateImpact): void {
   if (impact.trainingUpdates) {
     merged.trainingUpdates = { ...(merged.trainingUpdates || {}), ...impact.trainingUpdates };
   }
+  if (impact.competitionUpdates) {
+    merged.competitionUpdates = { ...(merged.competitionUpdates || {}), ...impact.competitionUpdates };
+  }
 }
 
 

@@ -1,8 +1,8 @@
 # Phase Dependency Graph
 
 > Status: GENERATED
-> Generated: 2026-12-03
-> Commit: 30db5ad28
+> Generated: 2026-12-04
+> Commit: 44e23fdd4
 > Methodology: Generated inventory of tick phase files and textual references; semantic dependency edges still require the Wave 6 contract pass.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: docs/audit/archive/phase-dependency-graph-c1.md
@@ -12,18 +12,18 @@ The executable pipeline order remains defined in `src/engine/tick/tickDaily.ts` 
 | Phase file | Lines | Reference count |
 | --- | --- | --- |
 | `src/engine/tick/phases/boundHistoryArrays.ts` | 90 | 4 |
-| `src/engine/tick/phases/index.ts` | 36 | 185 |
-| `src/engine/tick/phases/monthly/economics/index.ts` | 8 | 184 |
+| `src/engine/tick/phases/index.ts` | 36 | 186 |
+| `src/engine/tick/phases/monthly/economics/index.ts` | 8 | 185 |
 | `src/engine/tick/phases/monthly/economics/loans.ts` | 48 | 16 |
 | `src/engine/tick/phases/monthly/economics/salaries.ts` | 99 | 10 |
-| `src/engine/tick/phases/monthly/facilities/index.ts` | 8 | 184 |
+| `src/engine/tick/phases/monthly/facilities/index.ts` | 8 | 185 |
 | `src/engine/tick/phases/monthly/facilities/maintenance.ts` | 83 | 37 |
 | `src/engine/tick/phases/monthly/facilities/npcInvestment.ts` | 107 | 1 |
 | `src/engine/tick/phases/monthly/training/archetypeDrift.ts` | 53 | 1 |
-| `src/engine/tick/phases/monthly/training/index.ts` | 7 | 184 |
-| `src/engine/tick/phases/monthly/types.ts` | 18 | 765 |
+| `src/engine/tick/phases/monthly/training/index.ts` | 7 | 185 |
+| `src/engine/tick/phases/monthly/types.ts` | 18 | 766 |
 | `src/engine/tick/phases/npc_ai/events.ts` | 55 | 173 |
-| `src/engine/tick/phases/npc_ai/index.ts` | 13 | 184 |
+| `src/engine/tick/phases/npc_ai/index.ts` | 13 | 185 |
 | `src/engine/tick/phases/npc_ai/memory.ts` | 80 | 32 |
 | `src/engine/tick/phases/npc_ai/mood.ts` | 35 | 28 |
 | `src/engine/tick/phases/npc_ai/training.ts` | 51 | 202 |
@@ -44,7 +44,7 @@ The executable pipeline order remains defined in `src/engine/tick/tickDaily.ts` 
 | `src/engine/tick/phases/phase01_week_economy.ts` | 28 | 4 |
 | `src/engine/tick/phases/phase01_week_governance.ts` | 309 | 4 |
 | `src/engine/tick/phases/phase01_week_health.ts` | 204 | 5 |
-| `src/engine/tick/phases/phase01_week_npc_ai.ts` | 708 | 8 |
+| `src/engine/tick/phases/phase01_week_npc_ai.ts` | 711 | 8 |
 | `src/engine/tick/phases/phase01_week_recruitment.ts` | 151 | 4 |
 | `src/engine/tick/phases/phase01_week_rikishi_agency.ts` | 139 | 4 |
 | `src/engine/tick/phases/phase01_week_rivalries.ts` | 153 | 3 |
@@ -59,5 +59,5 @@ The executable pipeline order remains defined in `src/engine/tick/tickDaily.ts` 
 | `src/engine/tick/phases/phase06_narrative.ts` | 231 | 7 |
 | `src/engine/tick/phases/phase06_oyakata_prep.ts` | 38 | 3 |
 | `src/engine/tick/phases/phase06_yearly_boundary.ts` | 283 | 8 |
-| `src/engine/tick/phases/welfare/index.ts` | 14 | 184 |
+| `src/engine/tick/phases/welfare/index.ts` | 14 | 185 |
 | `src/engine/tick/phases/welfare/transitions.ts` | 328 | 22 |

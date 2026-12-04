@@ -1,8 +1,8 @@
 # Vertical Slice Matrix
 
 > Status: GENERATED
-> Generated: 2026-12-03
-> Commit: 30db5ad28
+> Generated: 2026-12-04
+> Commit: 44e23fdd4
 > Methodology: Generated per-engine-domain inventory counts. These rows are seeds for manual L1/L2/L3 verification, not final surfacing verdicts.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: none
@@ -23,7 +23,7 @@
 | development | 1 | 0 | 0 | 0 | SEEDED_REQUIRES_ROW_VERIFICATION | generated inventory counts only; complete L1/L2/L3 verification remains a Wave 9 task |
 | economy | 22 | 9 | 0 | 0 | SEEDED_REQUIRES_ROW_VERIFICATION | generated inventory counts only; complete L1/L2/L3 verification remains a Wave 9 task |
 | events | 12 | 1 | 0 | 3 | SEEDED_REQUIRES_ROW_VERIFICATION | generated inventory counts only; complete L1/L2/L3 verification remains a Wave 9 task |
-| generation | 32 | 7 | 0 | 0 | SEEDED_REQUIRES_ROW_VERIFICATION | generated inventory counts only; complete L1/L2/L3 verification remains a Wave 9 task |
+| generation | 33 | 7 | 0 | 0 | SEEDED_REQUIRES_ROW_VERIFICATION | generated inventory counts only; complete L1/L2/L3 verification remains a Wave 9 task |
 | governance | 15 | 8 | 0 | 0 | SEEDED_REQUIRES_ROW_VERIFICATION | generated inventory counts only; complete L1/L2/L3 verification remains a Wave 9 task |
 | health | 7 | 3 | 0 | 0 | SEEDED_REQUIRES_ROW_VERIFICATION | generated inventory counts only; complete L1/L2/L3 verification remains a Wave 9 task |
 | history | 8 | 2 | 0 | 0 | SEEDED_REQUIRES_ROW_VERIFICATION | generated inventory counts only; complete L1/L2/L3 verification remains a Wave 9 task |

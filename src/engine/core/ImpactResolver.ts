@@ -461,6 +461,14 @@ function _applyImpact(result: WorldState, impact: StateImpact): WorldState {
     };
   }
 
+  // world.competition — same granular-composition contract as the other segments.
+  if (impact.competitionUpdates) {
+    result = {
+      ...result,
+      competition: { ...(result.competition ?? {}), ...impact.competitionUpdates },
+    };
+  }
+
   // Apply array appends
   result = applyArrayAppends(result, impact.arrayAppends);
 

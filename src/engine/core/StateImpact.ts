@@ -256,6 +256,13 @@ export interface StateImpact {
    */
   trainingUpdates?: Partial<import("@/engine/types/world").TrainingState>;
 
+  /**
+   * Granular updates to world.competition subfields — same composability
+   * contract as the other segment channels. `competition` is deliberately
+   * excluded from WritableWorldFields; never write it whole-object.
+   */
+  competitionUpdates?: Partial<import("@/engine/types/world").CompetitionState>;
+
   /** Canonical person identity upserts, merged by person id. */
   personIdentityUpserts?: Map<string, PersonIdentity>;
   /** Per-heya cultural state patches, merged by heya id. */
@@ -338,6 +345,7 @@ export function isStateImpact(value: unknown): value is StateImpact {
     impact.economyUpdates ||
     impact.historyUpdates ||
     impact.trainingUpdates ||
+    impact.competitionUpdates ||
     impact.arrayAppends ||
     impact.events
   );
@@ -349,7 +357,7 @@ export function isStateImpact(value: unknown): value is StateImpact {
  * Segmentation surfaced a defect class: hand-rolled emptiness checks across
  * the codebase tested only a subset of channels (typically `worldFields`) and
  * went silently blind when an impact carried effects exclusively through
- * newer channels (recruitmentUpdates / economyUpdates / historyUpdates / trainingUpdates / runtimeUpdates / culturePatches /
+ * newer channels (recruitmentUpdates / economyUpdates / historyUpdates / trainingUpdates / competitionUpdates / runtimeUpdates / culturePatches /
  * personIdentityUpserts). Every consumer deciding "did this impact do
  * anything?" — phase passthrough tests, NPC strategy execution gates,
  * overlay absorption — must use this helper rather than rolling its own
@@ -365,6 +373,7 @@ export function impactHasEffects(impact: StateImpact): boolean {
   if (nonEmptyKeys(impact.economyUpdates)) return true;
   if (nonEmptyKeys(impact.historyUpdates)) return true;
   if (nonEmptyKeys(impact.trainingUpdates)) return true;
+  if (nonEmptyKeys(impact.competitionUpdates)) return true;
   if (nonEmptyKeys(impact.runtimeUpdates)) return true;
   if ((impact.events?.length ?? 0) > 0) return true;
   if ((impact.personIdentityUpserts?.size ?? 0) > 0) return true;

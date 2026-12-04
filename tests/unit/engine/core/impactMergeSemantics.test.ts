@@ -322,6 +322,41 @@ describe("lossy-write discrimination — ambiguous superset replacement does not
 });
 
 
+describe("competitionUpdates segment channel — migration infrastructure", () => {
+  it("competitionUpdates merge key-level — disjoint subfield writes compose without clobbering", () => {
+    const i1 = createImpactBuilder("c1").updateCompetition({ yokozunaVacancyStreak: 2 }).build();
+    const i2 = createImpactBuilder("c2").updateCompetition({ boutTactics: { r1: "defensive" } }).build();
+    const merged = mergeImpacts([i1, i2]);
+    expect(merged.competitionUpdates?.yokozunaVacancyStreak).toBe(2);
+    expect(merged.competitionUpdates?.boutTactics).toEqual({ r1: "defensive" });
+  });
+
+  it("competitionUpdates resolve granularly — sibling subfields survive disjoint writes", () => {
+    const world = MockFactory.createWorld();
+    world.competition = {
+      bashoName: "hatsu",
+      yokozunaVacancyStreak: 3,
+      boutTactics: { r1: "defensive" },
+    };
+    const i1 = createImpactBuilder("c1").updateCompetition({ yokozunaVacancyStreak: 4 }).build();
+    const out = resolveImpacts(world, [i1]);
+    expect(out.competition?.yokozunaVacancyStreak).toBe(4);
+    expect(out.competition?.bashoName).toBe("hatsu");
+    expect(out.competition?.boutTactics).toEqual({ r1: "defensive" });
+  });
+
+  it("competitionUpdates never mutate the input world", () => {
+    const world = MockFactory.createWorld();
+    world.competition = { bashoName: "haru", yokozunaVacancyStreak: 1 };
+    const before = world.competition;
+    const i1 = createImpactBuilder("c1").updateCompetition({ yokozunaVacancyStreak: 9 }).build();
+    const out = resolveImpacts(world, [i1]);
+    expect(world.competition).toBe(before);
+    expect(world.competition?.yokozunaVacancyStreak).toBe(1);
+    expect(out.competition?.yokozunaVacancyStreak).toBe(9);
+  });
+});
+
 describe("trainingUpdates segment channel — migration infrastructure", () => {
   it("trainingUpdates merge key-level — disjoint subfield writes compose without clobbering", () => {
     const i1 = createImpactBuilder("t1").updateTraining({ bashoNpcPosture: { h1: "standard" } }).build();

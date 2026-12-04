@@ -1,8 +1,8 @@
 # Duplicate and Divergence Ledger
 
 > Status: GENERATED
-> Generated: 2026-12-03
-> Commit: 30db5ad28
+> Generated: 2026-12-04
+> Commit: 44e23fdd4
 > Methodology: Seeded from validated plan evidence. Literal duplicate exports are already zero; this ledger tracks semantic review work.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: none

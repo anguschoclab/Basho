@@ -1,8 +1,8 @@
 # Presenter Boundary Matrix
 
 > Status: GENERATED
-> Generated: 2026-12-03
-> Commit: 30db5ad28
+> Generated: 2026-12-04
+> Commit: 44e23fdd4
 > Methodology: Import scan of components/pages importing @/engine modules; type-only imports are separated from runtime/value candidates.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: none

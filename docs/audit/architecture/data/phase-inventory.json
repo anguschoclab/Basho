@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-03",
-  "commit": "30db5ad28",
+  "generated": "2026-12-04",
+  "commit": "44e23fdd4",
   "phases": [
     {
       "path": "src/engine/tick/phases/boundHistoryArrays.ts",
@@ -136,6 +136,7 @@
         "src/engine/types/world.ts",
         "src/engine/uranai/calculations.ts",
         "src/engine/uranai/compatibility.ts",
+        "src/engine/uranai/datePreparation.ts",
         "src/engine/uranai/directions.ts",
         "src/engine/utils/Logger.ts",
         "src/engine/utils/asyncPool.ts",
@@ -327,6 +328,7 @@
         "src/engine/types/world.ts",
         "src/engine/uranai/calculations.ts",
         "src/engine/uranai/compatibility.ts",
+        "src/engine/uranai/datePreparation.ts",
         "src/engine/uranai/directions.ts",
         "src/engine/utils/Logger.ts",
         "src/engine/utils/asyncPool.ts",
@@ -558,6 +560,7 @@
         "src/engine/types/world.ts",
         "src/engine/uranai/calculations.ts",
         "src/engine/uranai/compatibility.ts",
+        "src/engine/uranai/datePreparation.ts",
         "src/engine/uranai/directions.ts",
         "src/engine/utils/Logger.ts",
         "src/engine/utils/asyncPool.ts",
@@ -809,6 +812,7 @@
         "src/engine/types/world.ts",
         "src/engine/uranai/calculations.ts",
         "src/engine/uranai/compatibility.ts",
+        "src/engine/uranai/datePreparation.ts",
         "src/engine/uranai/directions.ts",
         "src/engine/utils/Logger.ts",
         "src/engine/utils/asyncPool.ts",
@@ -1230,6 +1234,7 @@
         "src/engine/generation/avatarGenerator.ts",
         "src/engine/generation/birthplaceDistribution.ts",
         "src/engine/generation/competitiveBalance.ts",
+        "src/engine/generation/familyGenetics.ts",
         "src/engine/generation/talentPoolReads.ts",
         "src/engine/generation/talentPoolScoutingOps.ts",
         "src/engine/governance/ceremonies/dohyoIri.ts",
@@ -1952,6 +1957,7 @@
         "src/engine/types/world.ts",
         "src/engine/uranai/calculations.ts",
         "src/engine/uranai/compatibility.ts",
+        "src/engine/uranai/datePreparation.ts",
         "src/engine/uranai/directions.ts",
         "src/engine/utils/Logger.ts",
         "src/engine/utils/asyncPool.ts",
@@ -2486,7 +2492,7 @@
     {
       "path": "src/engine/tick/phases/phase01_week_npc_ai.ts",
       "name": "phase01_week_npc_ai",
-      "lines": 708,
+      "lines": 711,
       "references": [
         "src/engine/tick/phases/index.ts",
         "src/engine/tick/phases/npc_ai/events.ts",
@@ -2786,6 +2792,7 @@
         "src/engine/types/world.ts",
         "src/engine/uranai/calculations.ts",
         "src/engine/uranai/compatibility.ts",
+        "src/engine/uranai/datePreparation.ts",
         "src/engine/uranai/directions.ts",
         "src/engine/utils/Logger.ts",
         "src/engine/utils/asyncPool.ts",

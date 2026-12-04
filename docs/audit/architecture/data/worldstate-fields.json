@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-03",
-  "commit": "30db5ad28",
+  "generated": "2026-12-04",
+  "commit": "44e23fdd4",
   "fields": [
     {
       "name": "activeChains",
@@ -398,6 +398,35 @@
         "src/pages/GovernancePage.tsx"
       ],
       "classification": "PERSISTED_CANDIDATE"
+    },
+    {
+      "name": "competition",
+      "persisted": false,
+      "deliberatelyNonPersisted": false,
+      "referenceCount": 14,
+      "writerCandidates": [
+        "src/engine/core/ImpactBuilder.ts",
+        "src/engine/core/ImpactResolver.ts",
+        "src/engine/core/StateImpact.ts",
+        "src/engine/core/impactMerge.ts",
+        "src/engine/core/world.ts",
+        "src/engine/tick/phases/phase01_week_npc_ai.ts"
+      ],
+      "readerCandidates": [
+        "src/components/hof/HofTabs.tsx",
+        "src/engine/calendar/calendar.ts",
+        "src/engine/health/HealthActions.ts",
+        "src/engine/lifecycle/concludeBasho.ts",
+        "src/engine/narrative/glossary/terms.ts",
+        "src/engine/npc/advisor/AdvisorService.ts",
+        "src/engine/npc/agents/RecruitmentAgent.ts",
+        "src/engine/tick/pipelines/bashoPipeline.ts"
+      ],
+      "presenterRefs": [],
+      "uiRefs": [
+        "src/components/hof/HofTabs.tsx"
+      ],
+      "classification": "UNCLASSIFIED"
     },
     {
       "name": "culture",
@@ -1748,7 +1777,7 @@
       "name": "id",
       "persisted": false,
       "deliberatelyNonPersisted": true,
-      "referenceCount": 1027,
+      "referenceCount": 1029,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",
@@ -2952,7 +2981,7 @@
       "name": "personIdentities",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 25,
+      "referenceCount": 26,
       "writerCandidates": [
         "src/engine/core/ImpactResolver.ts",
         "src/engine/core/StateImpact.ts",
@@ -2966,6 +2995,7 @@
         "src/engine/economy/GlobalCupService.ts",
         "src/engine/economy/staff.ts",
         "src/engine/economy/staffPosts.ts",
+        "src/engine/generation/FamilyBondService.ts",
         "src/engine/generation/TalentPoolMaterialization.ts",
         "src/engine/legacy/successionExecution.ts",
         "src/engine/lifecycle/retireeOyakataConversion.ts",
@@ -3778,7 +3808,7 @@
       "name": "rng",
       "persisted": false,
       "deliberatelyNonPersisted": true,
-      "referenceCount": 202,
+      "referenceCount": 203,
       "writerCandidates": [
         "src/engine/events/chains/chainService.ts",
         "src/engine/tick/phases/phase01_week_governance.ts",
@@ -3881,11 +3911,11 @@
         "src/engine/generation/applyOyakataConfig.ts",
         "src/engine/generation/avatarGenerator.ts",
         "src/engine/generation/birthplaceDistribution.ts",
+        "src/engine/generation/familyGenetics.ts",
         "src/engine/generation/talentPoolScoutingOps.ts",
         "src/engine/governance/ceremonies/dohyoIri.ts",
         "src/engine/governance/ceremonies/yokozunaAttendants.ts",
-        "src/engine/governance/elections.ts",
-        "src/engine/governance/myosekiMarket.ts"
+        "src/engine/governance/elections.ts"
       ],
       "presenterRefs": [
         "src/presenters/engineAccess.ts",
@@ -3996,7 +4026,7 @@
       "name": "seed",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 197,
+      "referenceCount": 198,
       "writerCandidates": [
         "src/engine/tick/phases/phase01_week_recruitment.ts"
       ],
@@ -4095,12 +4125,12 @@
         "src/engine/generation/TalentPoolOffers.ts",
         "src/engine/generation/WorldFactory.ts",
         "src/engine/generation/avatarGenerator.ts",
+        "src/engine/generation/familyGenetics.ts",
         "src/engine/generation/talentPoolScoutingOps.ts",
         "src/engine/governance/ceremonies/dohyoIri.ts",
         "src/engine/governance/ceremonies/yokozunaAttendants.ts",
         "src/engine/governance/myosekiMarket.ts",
-        "src/engine/governance/services/YokozunaService.ts",
-        "src/engine/history/history.ts"
+        "src/engine/governance/services/YokozunaService.ts"
       ],
       "presenterRefs": [
         "src/presenters/engineAccess.ts",
@@ -4608,7 +4638,7 @@
       "name": "week",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 279,
+      "referenceCount": 281,
       "writerCandidates": [
         "src/engine/core/ImpactResolver.ts",
         "src/engine/core/StateImpact.ts",
@@ -4712,6 +4742,7 @@
         "src/engine/economy/loans.ts",
         "src/engine/economy/mergers.ts",
         "src/engine/economy/sponsorshipMutations.ts",
+        "src/engine/economy/staff.ts",
         "src/engine/economy/staffPosts.ts",
         "src/engine/events/chains/types.ts",
         "src/engine/events/events.ts",
@@ -4721,8 +4752,7 @@
         "src/engine/generation/FightingNameEarly.ts",
         "src/engine/generation/HeyaFactory.ts",
         "src/engine/generation/PersonIdentityService.ts",
-        "src/engine/generation/RecruitmentController.ts",
-        "src/engine/generation/TalentPoolMaintenance.ts"
+        "src/engine/generation/RecruitmentController.ts"
       ],
       "presenterRefs": [
         "src/presenters/projections/actionQueue.ts",

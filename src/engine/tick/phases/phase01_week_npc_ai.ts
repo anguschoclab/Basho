@@ -115,6 +115,9 @@ function absorbSegmentChannels(overlay: WorldState, impact: StateImpact): void {
   if (impact.trainingUpdates) {
     overlay.training = { ...(overlay.training ?? {}), ...impact.trainingUpdates };
   }
+  if (impact.competitionUpdates) {
+    overlay.competition = { ...(overlay.competition ?? {}), ...impact.competitionUpdates };
+  }
 }
 
 /**
