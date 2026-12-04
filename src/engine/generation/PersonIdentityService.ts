@@ -226,8 +226,8 @@ export function ensureWorldPersonCoverage(world: WorldState): void {
   };
   scanPool(world.recruitment.talentPool);
   scanPool(world.recruitment.candidatePool);
-  world.culture ??= { version: 1, heyas: {} };
+  world.narrative.culture ??= { version: 1, heyas: {} };
   for (const heya of world.heyas?.values() ?? []) {
-    world.culture.heyas[heya.id] ??= { ritualPolicy: { observance: "casual", weeklyBudgetYen: 100_000 } };
+    world.narrative.culture.heyas[heya.id] ??= { ritualPolicy: { observance: "casual", weeklyBudgetYen: 100_000 } };
   }
 }

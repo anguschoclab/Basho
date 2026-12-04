@@ -18,7 +18,7 @@ describe("projectStableCulture", () => {
       ["p1", createPersonIdentity({ id: "p1", seed: "s", birthYear: 1999 })],
       ["p2", createPersonIdentity({ id: "p2", seed: "s", birthYear: 1985, birthDate: { year: 1985, month: 2, day: 2 }, birthplaceContext: "active_rikishi" })],
     ]);
-    world.culture = {
+    world.narrative.culture = {
       version: 1,
       heyas: {
         h1: {

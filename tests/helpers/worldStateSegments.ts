@@ -41,11 +41,8 @@ export const WORLDSTATE_SEGMENTS = {
     "decisions",
   ],
   narrative: [
-    // PARTIAL: events/activeChains/chainCooldowns/chronicle/rivalriesState migrated into world.narrative physically — the shell is
-    // a required field and the map classifies it. The last field
-    // stay classified flat until their own slices land.
+    // COMPLETE: all six narrative-system fields live inside world.narrative.
     "narrative",
-    "culture",
   ],
   history: [
     // MIGRATED: the ten history/records subfields now live inside

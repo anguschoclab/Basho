@@ -103,7 +103,7 @@ describe("NPC cultural agent", () => {
     );
     const resolved = resolveImpacts(world, [impact]);
     expect(resolved.heyas.get("h-npc")?.funds).toBe(9_850_000);
-    expect(resolved.culture?.heyas["h-npc"]?.activeEffects?.["p-1"]?.trainingMultiplier).toBeGreaterThanOrEqual(0.99);
+    expect(resolved.narrative.culture?.heyas["h-npc"]?.activeEffects?.["p-1"]?.trainingMultiplier).toBeGreaterThanOrEqual(0.99);
     const feed = projectNPCAgentActivity(resolved as WorldState);
     expect(feed.decisions.some((d) => d.category === "culture" && d.decision.includes("Cultural observance"))).toBe(true);
   });
@@ -124,6 +124,6 @@ describe("NPC cultural agent", () => {
     );
     const resolved = resolveImpacts(world, [impact]);
     expect(resolved.heyas.get("h-npc")?.funds).toBe(10_000_000);
-    expect(resolved.culture?.heyas["h-npc"]?.payments ?? {}).toEqual({});
+    expect(resolved.narrative.culture?.heyas["h-npc"]?.payments ?? {}).toEqual({});
   });
 });

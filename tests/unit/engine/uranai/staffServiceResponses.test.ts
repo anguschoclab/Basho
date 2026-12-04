@@ -18,7 +18,7 @@ it("staff service completion writes bounded social responses for staff and rikis
     ["p-r1", createPersonIdentity({ id: "p-r1", seed: "staff-u20", birthYear: 2000, sex: "male" })],
     ["p-st1", createPersonIdentity({ id: "p-st1", seed: "staff-u20", birthYear: 1975, sex: "male" })],
   ]);
-  world.culture = { heyas: {} } as never;
+  world.narrative.culture = { heyas: {} } as never;
 
   const impact = tickStaffWeek(world);
   const patch = impact.culturePatches?.get("h1");
@@ -49,7 +49,7 @@ it("retired staff and staff without personId produce no responses", () => {
   world.personIdentities = new Map([
     ["p-r1", createPersonIdentity({ id: "p-r1", seed: "staff-u20-b", birthYear: 2000, sex: "male" })],
   ]);
-  world.culture = { heyas: {} } as never;
+  world.narrative.culture = { heyas: {} } as never;
   const impact = tickStaffWeek(world);
   expect(impact.culturePatches?.get("h1")).toBeUndefined();
 });
@@ -80,7 +80,7 @@ it("cohort influence accumulates across all served rikishi — not just the last
     ["p-r2", createPersonIdentity({ id: "p-r2", seed: "staff-accum-b", birthYear: 1999, sex: "male" })],
     ["p-st1", createPersonIdentity({ id: "p-st1", seed: "staff-accum", birthYear: 1975, sex: "male" })],
   ]);
-  world.culture = { heyas: {} } as never;
+  world.narrative.culture = { heyas: {} } as never;
 
   const builder = createImpactBuilder("test");
   queueStaffServiceResponses(builder, world, "h1");

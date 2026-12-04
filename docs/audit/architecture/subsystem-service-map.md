@@ -2,7 +2,7 @@
 
 > Status: GENERATED
 > Generated: 2026-12-04
-> Commit: 7bc344480
+> Commit: 5b2819403
 > Methodology: Service filename scan plus exact basename references across tick, worker, presenter, and other source files.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: docs/audit/archive/subsystem-service-map-c2.md

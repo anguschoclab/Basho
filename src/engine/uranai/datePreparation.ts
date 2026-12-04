@@ -148,11 +148,11 @@ function observanceReceipt(actionKey: string, heyaId: string, personId: string, 
  * the feed. */
 function applyAnnualCulturalObservances(world: WorldState, working: WorldState, date: CivilDate, impacts: StateImpact[]): WorldState {
   let current = working;
-  for (const heyaId of Object.keys(world.culture?.heyas ?? {}).sort()) {
+  for (const heyaId of Object.keys(world.narrative.culture?.heyas ?? {}).sort()) {
     const subjects = heyaObservanceSubjects(world, heyaId);
     if (subjects.length === 0) continue;
     const isPlayerHeya = heyaId === world.playerHeyaId;
-    const existing = current.culture?.heyas?.[heyaId]?.receipts ?? {};
+    const existing = current.narrative.culture?.heyas?.[heyaId]?.receipts ?? {};
     const receipts: Record<string, CulturalActionReceipt> = {};
     const events: Array<{
       key: string;
@@ -245,8 +245,8 @@ export function prepareCultureForDate(world: WorldState, date: CivilDate): State
   impacts.push(...scheduled.impacts);
 
   let working = resolveImpacts(world, impacts);
-  for (const heyaId of Object.keys(working.culture?.heyas ?? {}).sort()) {
-    const active = working.culture?.heyas?.[heyaId]?.activeEffects ?? {};
+  for (const heyaId of Object.keys(working.narrative.culture?.heyas ?? {}).sort()) {
+    const active = working.narrative.culture?.heyas?.[heyaId]?.activeEffects ?? {};
     const removals: typeof active = {};
     let changed = false;
     for (const [personId, effect] of Object.entries(active)) {
@@ -271,7 +271,7 @@ export function prepareCultureForDate(world: WorldState, date: CivilDate): State
  * or New-Year yakudoshi breakpoint; 0 when today is a breakpoint. */
 export function daysUntilNextCultureBreakpoint(world: WorldState, date: CivilDate): number {
   let best = Number.POSITIVE_INFINITY;
-  for (const culture of Object.values(world.culture?.heyas ?? {})) {
+  for (const culture of Object.values(world.narrative.culture?.heyas ?? {})) {
     for (const action of Object.values(culture.scheduledActions ?? {})) {
       if (action.status !== "scheduled") continue;
       const delta = diffDaysCivil(date, action.date);
@@ -282,7 +282,7 @@ export function daysUntilNextCultureBreakpoint(world: WorldState, date: CivilDat
       if (delta >= 0) best = Math.min(best, delta);
     }
   }
-  for (const heyaId of Object.keys(world.culture?.heyas ?? {}).sort()) {
+  for (const heyaId of Object.keys(world.narrative.culture?.heyas ?? {}).sort()) {
     for (const subject of heyaObservanceSubjects(world, heyaId)) {
       best = Math.min(best, nextBirthdayDelta(subject.birthDate, date));
     }

@@ -16,7 +16,7 @@ describe("cultural long-calendar fast advancement", () => {
       remaining -= step;
     }
 
-    const receipts = Object.values(world.culture?.heyas ?? {}).flatMap((culture) => Object.keys(culture.receipts ?? {}));
+    const receipts = Object.values(world.narrative.culture?.heyas ?? {}).flatMap((culture) => Object.keys(culture.receipts ?? {}));
     const birthdayReceipts = receipts.filter((key) => key.startsWith("auto:birthday:"));
     const yakudoshiReceipts = receipts.filter((key) => key.startsWith("auto:yakudoshi:"));
     expect(birthdayReceipts.length).toBeGreaterThan(0);

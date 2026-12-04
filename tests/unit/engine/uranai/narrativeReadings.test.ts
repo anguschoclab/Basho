@@ -7,7 +7,7 @@ describe("recentCulturalReadingForRikishi", () => {
     const rikishi = MockFactory.createRikishi("r1", { personId: "p1", heyaId: "h1" });
     const world = MockFactory.createWorld();
     world.calendar = { year: 2026, month: 1, currentDay: 10, currentWeek: 2 };
-    world.culture = {
+    world.narrative.culture = {
       version: 1,
       heyas: {
         h1: {

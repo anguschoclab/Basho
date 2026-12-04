@@ -24,7 +24,7 @@ function effectFixture(withEffect: boolean): { world: WorldState; rikishi: Rikis
   });
   ensureHeyaTrainingState(world, "heya-1");
   if (withEffect) {
-    world.culture = {
+    world.narrative.culture = {
       version: 1,
       heyas: {
         "heya-1": {
@@ -56,7 +56,7 @@ describe("cultural effect consumers", () => {
 
   it("does not apply expired or cross-heya cultural effects", () => {
     const { world, rikishi } = effectFixture(true);
-    world.culture!.heyas["heya-1"].activeEffects!["person-1"].expiresOn = { year: 2025, month: 12, day: 31 };
+    world.narrative.culture!.heyas["heya-1"].activeEffects!["person-1"].expiresOn = { year: 2025, month: 12, day: 31 };
     expect(applyCulturalBoutEffect(world, rikishi).stats.power).toBe(rikishi.stats.power);
   });
 

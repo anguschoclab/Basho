@@ -296,7 +296,7 @@ describe("generateBoutNarrative — cultural reading interviews", () => {
     });
     const world = makeBoutWorld(east, west);
     world.calendar = { year: 2026, month: 1, currentDay: 8, currentWeek: 2 };
-    world.culture = {
+    world.narrative.culture = {
       version: 1,
       heyas: {
         "heya-east": {

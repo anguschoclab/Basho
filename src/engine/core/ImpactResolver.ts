@@ -388,7 +388,7 @@ function _applyImpact(result: WorldState, impact: StateImpact): WorldState {
   // are shallow-composed; arrays and active-effect records supplied by a producer are
   // authoritative for that producer's patch key.
   if (impact.culturePatches?.size) {
-    const heyas = { ...(result.culture?.heyas ?? {}) };
+    const heyas = { ...(result.narrative.culture?.heyas ?? {}) };
     for (const [heyaId, patch] of impact.culturePatches) {
       const existing = heyas[heyaId] ?? {};
       heyas[heyaId] = {
@@ -404,7 +404,7 @@ function _applyImpact(result: WorldState, impact: StateImpact): WorldState {
         interactionFamiliarity: patch.interactionFamiliarity ? mergeRecordWithRemovals(existing.interactionFamiliarity, patch.interactionFamiliarity) : existing.interactionFamiliarity,
       };
     }
-    result = { ...result, culture: { version: 1, ...(result.culture ?? {}), heyas } };
+    result = { ...result, narrative: { ...result.narrative, culture: { version: 1 as const, ...(result.narrative.culture ?? {}), heyas } } };
   }
 
   // Apply collection operations

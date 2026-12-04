@@ -22,7 +22,7 @@ describe("uranai presenter privacy", () => {
     expect(person.birthTime).toBeDefined();
     world.personIdentities = new Map([["p", person]]);
     const date = { year: 2026, month: 1, day: 3 };
-    world.culture = {
+    world.narrative.culture = {
       version: 1,
       heyas: {
         h: {
@@ -60,7 +60,7 @@ describe("uranai presenter privacy", () => {
     expect(hidden.recentReadings[0]).not.toHaveProperty("birthTime");
     expect(hidden.recentReadings[0].directional?.journeys[0]?.destination).toBe("Osaka");
 
-    world.culture.heyas.h.knowledge = {
+    world.narrative.culture.heyas.h.knowledge = {
       p: { bloodTypeKnown: true, birthTimeKnown: true, beliefBand: "observant", lastConsultedOn: date },
     };
     const consulted = projectPersonUranai(world, "p", "h");

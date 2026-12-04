@@ -100,7 +100,7 @@ export function queueInteractionResponse(
   const ib = world.personIdentities?.get(bPid);
   if (!ia || !ib) return;
 
-  const culture = world.culture?.heyas?.[heyaId];
+  const culture = world.narrative.culture?.heyas?.[heyaId];
   const key = personPairKey(aPid, bPid);
   const familiarity = culture?.interactionFamiliarity?.[key] ?? 0;
 
@@ -122,7 +122,7 @@ export function queueInteractionResponse(
   const patches = new Map<string, { activeEffects: Record<string, CulturalActiveEffect>; interactionFamiliarity: Record<string, number> }>();
   for (const { rikishi, pid, delta } of participants) {
     const targetHeya = rikishi.heyaId ?? heyaId;
-    const targetCulture = world.culture?.heyas?.[targetHeya];
+    const targetCulture = world.narrative.culture?.heyas?.[targetHeya];
     let patch = patches.get(targetHeya);
     if (!patch) {
       patch = { activeEffects: {}, interactionFamiliarity: {} };
@@ -174,7 +174,7 @@ export function queueStaffServiceResponses(builder: ImpactBuilder, world: WorldS
   if (staffMembers.length === 0 || roster.length === 0) return;
 
   const now = getWorldCivilDate(world);
-  const culture = world.culture?.heyas?.[heyaId];
+  const culture = world.narrative.culture?.heyas?.[heyaId];
   const activeEffects: Record<string, CulturalActiveEffect> = {};
   const interactionFamiliarity: Record<string, number> = {};
   for (const staff of staffMembers) {

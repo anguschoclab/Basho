@@ -195,7 +195,6 @@ export interface SerializedWorldState {
   /** Canonical person identity registry, serialized as sorted records. */
   personIdentities?: Record<string, import("@/engine/types/person").PersonIdentity>;
   /** Cultural/uranai heya state. */
-  culture?: import("@/engine/types/uranai").CulturalWorldState;
   seed: string;
   year: number;
   week: number;
@@ -327,7 +326,8 @@ export type SaveVersion =
   | "1.19.0"
   | "1.20.0"
   | "1.21.0"
-  | "1.22.0";
+  | "1.22.0"
+  | "1.23.0";
 
 /** All recognized save versions (oldest first). Used by SaveSlotService and MigrationService. */
 export const KNOWN_SAVE_VERSIONS: readonly SaveVersion[] = [
@@ -354,10 +354,11 @@ export const KNOWN_SAVE_VERSIONS: readonly SaveVersion[] = [
   "1.20.0",
   "1.21.0",
   "1.22.0",
+  "1.23.0",
 ] as const;
 
 /** The version new saves are written with. */
-export const CURRENT_SAVE_VERSION: SaveVersion = "1.22.0";
+export const CURRENT_SAVE_VERSION: SaveVersion = "1.23.0";
 
 /** Defines the structure for save game. */
 export interface SaveGame {

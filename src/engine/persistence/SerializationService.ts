@@ -141,7 +141,6 @@ function serializeWorld(world: WorldState): SerializedWorldState {
     cyclePhase: world.cyclePhase,
     heyas: mapToObject(world.heyas),
     personIdentities: mapToObject(world.personIdentities || new Map()),
-    culture: world.culture,
     closedHeyas: mapToObject(world.closedHeyas || new Map()),
     rikishi: mapToObject(world.rikishi),
     historicalRikishi: mapToObject(world.historicalRikishi || new Map()),
@@ -155,6 +154,7 @@ function serializeWorld(world: WorldState): SerializedWorldState {
       chainCooldowns: world.narrative.chainCooldowns,
       chronicle: world.narrative.chronicle,
       rivalriesState: world.narrative.rivalriesState,
+      culture: world.narrative.culture,
     },
     playerHeyaId: world.playerHeyaId,
     dayIndexGlobal: world.dayIndexGlobal,
@@ -275,6 +275,7 @@ function deserializeNarrative(s: SerializedWorldState): import("@/engine/types/w
     chainCooldowns: s.narrative?.chainCooldowns,
     chronicle: s.narrative?.chronicle,
     rivalriesState: s.narrative?.rivalriesState,
+    culture: s.narrative?.culture,
   };
 }
 
@@ -336,7 +337,6 @@ function deserializeWorld(serialized: SerializedWorldState): WorldState {
 
     heyas: objectToMap(heyasObj),
     personIdentities: objectToMap(s.personIdentities || {}),
-    culture: s.culture,
     closedHeyas: objectToMap(s.closedHeyas || {}),
     rikishi: backfillRikishiDerived(objectToMap(rikishiObj)),
     historicalRikishi: objectToMap(s.historicalRikishi || {}),

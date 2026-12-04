@@ -61,7 +61,7 @@ export function projectPersonUranai(world: WorldState, personId: string, viewerH
   const nine = calculateNineStarKi(person.birthDate).annualStar;
   const western = calculateWesternSign(person.birthDate);
   const yaku = calculateYakudoshi(person.birthDate, world.calendar?.year ?? world.year, person.sex);
-  const knowledge = viewerHeyaId ? world.culture?.heyas?.[viewerHeyaId]?.knowledge?.[personId] : undefined;
+  const knowledge = viewerHeyaId ? world.narrative.culture?.heyas?.[viewerHeyaId]?.knowledge?.[personId] : undefined;
   const knowsBlood = knowledge?.bloodTypeKnown === true;
   const avg = Object.values(person.culturalProfile.belief).reduce((a, b) => a + b, 0) / Object.values(person.culturalProfile.belief).length;
   return {
@@ -83,7 +83,7 @@ export function projectPersonUranai(world: WorldState, personId: string, viewerH
           : [];
       })
       .sort((a, b) => a.relation.localeCompare(b.relation) || a.displayName.localeCompare(b.displayName)),
-    recentReadings: Object.values(world.culture?.heyas?.[viewerHeyaId ?? ""]?.readings ?? {})
+    recentReadings: Object.values(world.narrative.culture?.heyas?.[viewerHeyaId ?? ""]?.readings ?? {})
       .filter((reading) => reading.personId === personId)
       .sort((a, b) =>
         b.date.year - a.date.year || b.date.month - a.date.month || b.date.day - a.date.day || (a.actionKey < b.actionKey ? -1 : 1)

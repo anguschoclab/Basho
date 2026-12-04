@@ -102,7 +102,7 @@ describe("cultural readings", () => {
     });
     expect(committed.result.status).toBe("applied");
     const next = resolveImpacts(world, [committed.impact]);
-    const culture = next.culture?.heyas["h-read"];
+    const culture = next.narrative.culture?.heyas["h-read"];
     const reading = Object.values(culture?.readings ?? {})[0];
     expect(reading).toBeDefined();
     expect(reading.fortune).toBeTruthy();
@@ -168,7 +168,7 @@ describe("cultural readings", () => {
     const executed = executeScheduledCulturalActions(withSchedule, date);
     expect(executed.results[0]?.status).toBe("applied");
     const final = resolveImpacts(withSchedule, executed.impacts);
-    const readings = Object.values(final.culture?.heyas["h-read"]?.readings ?? {});
+    const readings = Object.values(final.narrative.culture?.heyas["h-read"]?.readings ?? {});
     expect(readings.some((reading) => reading.ritual === "goma" && reading.headline === "Goma fire ritual")).toBe(true);
   });
 

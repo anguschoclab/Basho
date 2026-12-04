@@ -230,7 +230,7 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
 
   it("resolves interactionFamiliarity key-by-key without wiping untouched pair familiarity", () => {
     const world = MockFactory.createWorld();
-    world.culture = {
+    world.narrative.culture = {
       version: 1,
       heyas: {
         h: {
@@ -242,11 +242,11 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
       .patchHeyaCulture("h", { interactionFamiliarity: { "touched|pair": 2 } })
       .build();
     const out = resolveImpacts(world, [impact]);
-    expect(out.culture?.heyas.h.interactionFamiliarity).toEqual({
+    expect(out.narrative.culture?.heyas.h.interactionFamiliarity).toEqual({
       "untouched|pair": 5,
       "touched|pair": 2,
     });
-    expect(world.culture?.heyas.h.interactionFamiliarity).toEqual({ "untouched|pair": 5 });
+    expect(world.narrative.culture?.heyas.h.interactionFamiliarity).toEqual({ "untouched|pair": 5 });
   });
 
   it("resolveImpacts never mutates the input world — results are new object graphs", () => {

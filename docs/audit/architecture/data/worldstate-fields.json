@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-04",
-  "commit": "7bc344480",
+  "commit": "5b2819403",
   "fields": [
     {
       "name": "activeRikishiIds",
@@ -430,63 +430,6 @@
         "src/pages/GlobalCupPage.tsx",
         "src/pages/SchedulePage.tsx",
         "src/pages/TrendsPage.tsx"
-      ],
-      "classification": "PERSISTED_CANDIDATE"
-    },
-    {
-      "name": "culture",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 35,
-      "writerCandidates": [
-        "src/engine/core/ImpactBuilder.ts",
-        "src/engine/core/ImpactResolver.ts",
-        "src/engine/core/StateImpact.ts",
-        "src/engine/core/impactMerge.ts"
-      ],
-      "readerCandidates": [
-        "src/components/npc/NPCAgentFeed.tsx",
-        "src/components/rikishi/RikishiProfileTab.tsx",
-        "src/components/stable/StableCulturePanel.tsx",
-        "src/components/stable/StablePageTabs.tsx",
-        "src/engine/core/selectors.ts",
-        "src/engine/generation/PersonIdentityService.ts",
-        "src/engine/generation/SponsorGenerator.ts",
-        "src/engine/narrative/crisisRegistry.ts",
-        "src/engine/narrative/glossary/GlossaryService.ts",
-        "src/engine/narrative/glossary/terms.ts",
-        "src/engine/npc/agents/CulturalAgent.ts",
-        "src/engine/npc/execution.ts",
-        "src/engine/npc/npcTypes.ts",
-        "src/engine/npc/weekly/agents.ts",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/tick/phases/index.ts",
-        "src/engine/tick/phases/phase01_culture_date.ts",
-        "src/engine/tick/tickDaily.ts",
-        "src/engine/types/events.ts",
-        "src/engine/types/save.ts",
-        "src/engine/uranai/culturalActions.ts",
-        "src/engine/uranai/datePreparation.ts",
-        "src/engine/uranai/effectApplication.ts",
-        "src/engine/uranai/interactionResponses.ts",
-        "src/engine/uranai/narrativeReadings.ts",
-        "src/engine/worker/commands/culture.ts",
-        "src/engine/worker/digestProjections.ts",
-        "src/engine/worker/engine.worker.ts",
-        "src/pages/GlossaryPage.tsx",
-        "src/presenters/projections/cultureProjections.ts",
-        "src/presenters/projections/uranaiProjections.ts"
-      ],
-      "presenterRefs": [
-        "src/presenters/projections/cultureProjections.ts",
-        "src/presenters/projections/uranaiProjections.ts"
-      ],
-      "uiRefs": [
-        "src/components/npc/NPCAgentFeed.tsx",
-        "src/components/rikishi/RikishiProfileTab.tsx",
-        "src/components/stable/StableCulturePanel.tsx",
-        "src/components/stable/StablePageTabs.tsx",
-        "src/pages/GlossaryPage.tsx"
       ],
       "classification": "PERSISTED_CANDIDATE"
     },
@@ -2208,7 +2151,7 @@
       "name": "narrative",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 285,
+      "referenceCount": 293,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",
@@ -2256,6 +2199,7 @@
         "src/components/rikishi/RikishiCareerTab.tsx",
         "src/components/rikishi/RikishiGlobalCup.tsx",
         "src/components/rikishi/RikishiPageSections.tsx",
+        "src/components/rikishi/RikishiProfileTab.tsx",
         "src/components/rikishi/career/CareerHistorySections.tsx",
         "src/components/rikishi/career/NotableBouts.tsx",
         "src/components/scouting/AttrChip.tsx",
@@ -2328,14 +2272,14 @@
         "src/engine/core/idIntegrity.ts",
         "src/engine/core/selectors.ts",
         "src/engine/development/caPa.ts",
-        "src/engine/economy/FinanceCalculator.ts",
-        "src/engine/economy/GlobalCupService.ts"
+        "src/engine/economy/FinanceCalculator.ts"
       ],
       "presenterRefs": [
         "src/presenters/engineAccess.ts",
         "src/presenters/projections/actionQueue.ts",
         "src/presenters/projections/bashoProjections.ts",
         "src/presenters/projections/boutProjections.ts",
+        "src/presenters/projections/cultureProjections.ts",
         "src/presenters/projections/eventProjections.ts",
         "src/presenters/projections/financeProjections.ts",
         "src/presenters/projections/globalCupProjections.ts",
@@ -2349,6 +2293,7 @@
         "src/presenters/projections/rivalriesProjections.ts",
         "src/presenters/projections/stableSelectionProjections.ts",
         "src/presenters/projections/trainingProjections.ts",
+        "src/presenters/projections/uranaiProjections.ts",
         "src/presenters/rikishi/transformers/rivals.ts",
         "src/presenters/rikishi/transformers/roster.ts",
         "src/presenters/rikishi/transformers/stats.ts",
@@ -2382,6 +2327,7 @@
         "src/components/rikishi/RikishiCareerTab.tsx",
         "src/components/rikishi/RikishiGlobalCup.tsx",
         "src/components/rikishi/RikishiPageSections.tsx",
+        "src/components/rikishi/RikishiProfileTab.tsx",
         "src/components/rikishi/career/CareerHistorySections.tsx",
         "src/components/rikishi/career/NotableBouts.tsx",
         "src/components/scouting/AttrChip.tsx",

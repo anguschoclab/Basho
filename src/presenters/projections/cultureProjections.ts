@@ -48,7 +48,7 @@ export function projectStableCulture(world: WorldState, heyaId: string): StableC
   const today = getWorldCivilDate(world);
   const rokuyo = calculateRokuyo(today);
   const rankings = horoscopeRankingForDate(today, world.seed);
-  const culture = world.culture?.heyas?.[heyaId];
+  const culture = world.narrative.culture?.heyas?.[heyaId];
   return {
     heyaId,
     dateLabel: formatCivilDate(today),

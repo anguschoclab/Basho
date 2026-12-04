@@ -101,14 +101,14 @@ describe("U20 interaction cultural response", () => {
     ]);
     const impact1 = applyWeeklySparring(world);
     const w2 = resolveImpacts(world, [impact1]);
-    const culture1 = w2.culture?.heyas?.["h1"];
+    const culture1 = w2.narrative.culture?.heyas?.["h1"];
     const fam1 = culture1?.interactionFamiliarity?.[[a.personId!, b.personId!].sort().join("|")];
     expect(fam1).toBe(1);
     // A second weekly application on the continuing pair increments once more —
     // proving increments key off weekly completion, not assignment events.
     const impact2 = applyWeeklySparring(w2);
     const w3 = resolveImpacts(w2, [impact2]);
-    const fam2 = w3.culture?.heyas?.["h1"]?.interactionFamiliarity?.[[a.personId!, b.personId!].sort().join("|")];
+    const fam2 = w3.narrative.culture?.heyas?.["h1"]?.interactionFamiliarity?.[[a.personId!, b.personId!].sort().join("|")];
     expect(fam2).toBe(2);
   });
 
@@ -201,7 +201,7 @@ describe("U20 interaction cultural response", () => {
     }
     expect(hostile).toBeLessThan(0);
     const key = [a.personId!, b.personId!].sort().join("|");
-    world.culture = { version: 1, heyas: { h1: { interactionFamiliarity: { [key]: 26 } } } } as never;
+    world.narrative.culture = { version: 1, heyas: { h1: { interactionFamiliarity: { [key]: 26 } } } } as never;
     const builder = createImpactBuilder("test");
     queueInteractionResponse(builder, world, "h1", a, b, "sparring");
     const patch = builder.build().culturePatches?.get("h1");
@@ -230,7 +230,7 @@ describe("U20 interaction cultural response", () => {
       trainingMultiplier: 1,
       socialResponse: -1.5,
     };
-    world.culture = { version: 1, heyas: { h1: {
+    world.narrative.culture = { version: 1, heyas: { h1: {
       interactionFamiliarity: { [key]: 26 },
       activeEffects: { [a.personId!]: residue },
     } } } as never;

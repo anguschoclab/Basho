@@ -108,7 +108,6 @@ export type WritableWorldFields = Pick<
   | "heyaBrandIdentities"
   | "gameOver"
   | "personIdentities"
-  | "culture"
 >;
 
 /**

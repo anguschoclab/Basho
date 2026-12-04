@@ -184,7 +184,7 @@ describe("uranai post-basho press texture", () => {
       year: 2025,
       activeRikishiIds: new Set(["champ", "cultural"]),
     });
-    world.culture = {
+    world.narrative.culture = {
       version: 1,
       heyas: {
         [cultural.heyaId]: {

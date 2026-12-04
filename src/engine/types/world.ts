@@ -466,7 +466,6 @@ export interface WorldState {
   /** Canonical registry of persistent human identity and birth data, keyed by stable personId. */
   personIdentities?: Map<string, PersonIdentity>;
   /** Per-heya cultural/uranai policy, knowledge, payments, schedules and active effects. */
-  culture?: CulturalWorldState;
   oyakata: IdMapRuntime<Oyakata>;
 
   /**

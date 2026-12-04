@@ -18,8 +18,8 @@ describe("person and culture impact operations", () => {
     const next = resolveImpacts(world, [impact]);
     expect(next.personIdentities?.get("p1")).toEqual(p1);
     expect(next.personIdentities?.get("p2")).toEqual(p2);
-    expect(next.culture?.heyas?.h1?.ritualPolicy?.observance).toBe("traditional");
-    expect(next.culture?.heyas?.h2?.ritualPolicy?.observance).toBe("casual");
+    expect(next.narrative.culture?.heyas?.h1?.ritualPolicy?.observance).toBe("traditional");
+    expect(next.narrative.culture?.heyas?.h2?.ritualPolicy?.observance).toBe("casual");
     expect(world.personIdentities?.size ?? 0).toBe(0);
   });
 });

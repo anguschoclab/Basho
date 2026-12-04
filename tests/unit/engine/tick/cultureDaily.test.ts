@@ -11,7 +11,7 @@ function worldWithSchedule(scheduledActions: Record<string, CulturalScheduledAct
   const world = MockFactory.createWorld({ seed: "culture-daily" });
   world.heyas.set("h", MockFactory.createHeya("h", { funds: 1_000_000 }));
   world.personIdentities = new Map([["p", createPersonIdentity({ id: "p", seed: "s", birthYear: 1990 }) ]]);
-  world.culture = { version: 1, heyas: { h: { scheduledActions } } };
+  world.narrative.culture = { version: 1, heyas: { h: { scheduledActions } } };
   return world;
 }
 
@@ -29,10 +29,10 @@ describe("culture date preparation", () => {
     const world = worldWithSchedule({ a1: action });
     const first = prepareCultureForDate(world, date);
     const once = resolveImpacts(world, [first]);
-    expect(Object.values(once.culture?.heyas.h?.scheduledActions ?? {})[0]?.status).toBe("completed");
+    expect(Object.values(once.narrative.culture?.heyas.h?.scheduledActions ?? {})[0]?.status).toBe("completed");
     const second = prepareCultureForDate(once, date);
     const twice = resolveImpacts(once, [second]);
-    expect(Object.values(twice.culture?.heyas.h?.payments ?? {})).toHaveLength(1);
+    expect(Object.values(twice.narrative.culture?.heyas.h?.payments ?? {})).toHaveLength(1);
   });
 
   it("does not execute future or cancelled actions", () => {
@@ -49,14 +49,14 @@ describe("culture date preparation", () => {
     const world = worldWithSchedule({ future, cancelled });
     const impact = prepareCultureForDate(world, date);
     const next = resolveImpacts(world, [impact]);
-    expect(next.culture?.heyas.h?.scheduledActions?.future.status).toBe("scheduled");
-    expect(next.culture?.heyas.h?.scheduledActions?.cancelled.status).toBe("cancelled");
-    expect(Object.keys(next.culture?.heyas.h?.payments ?? {})).toHaveLength(0);
+    expect(next.narrative.culture?.heyas.h?.scheduledActions?.future.status).toBe("scheduled");
+    expect(next.narrative.culture?.heyas.h?.scheduledActions?.cancelled.status).toBe("cancelled");
+    expect(Object.keys(next.narrative.culture?.heyas.h?.payments ?? {})).toHaveLength(0);
   });
 
   it("expires active effects by date comparison even if cleanup was delayed", () => {
     const world = worldWithSchedule({});
-    world.culture!.heyas.h!.activeEffects = {
+    world.narrative.culture!.heyas.h!.activeEffects = {
       p: {
         personId: "p",
         date,
@@ -68,8 +68,8 @@ describe("culture date preparation", () => {
     };
     const impact = prepareCultureForDate(world, { year: 2026, month: 1, day: 4 });
     const next = resolveImpacts(world, [impact]);
-    expect(next.culture?.heyas.h?.activeEffects?.p).toBeUndefined();
-    expect(Object.keys(next.culture?.heyas.h?.activeEffects ?? {})).not.toContain("p");
+    expect(next.narrative.culture?.heyas.h?.activeEffects?.p).toBeUndefined();
+    expect(Object.keys(next.narrative.culture?.heyas.h?.activeEffects ?? {})).not.toContain("p");
     // The expired effect no longer gates advancement; the next breakpoint is
     // the New-Year yakudoshi boundary (2026-01-04 → 2027-01-01 = 362 days).
     expect(daysUntilNextCultureBreakpoint(next, { year: 2026, month: 1, day: 4 })).toBe(362);

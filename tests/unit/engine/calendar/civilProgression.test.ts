@@ -53,9 +53,9 @@ describe("civil calendar progression", () => {
       actionKey: "a1-key",
       status: "scheduled",
     };
-    world.culture = { version: 1, heyas: { h: { scheduledActions: { a1: action } } } };
+    world.narrative.culture = { version: 1, heyas: { h: { scheduledActions: { a1: action } } } };
     const next = advanceDaysFast(world, 8);
-    expect(next.culture?.heyas.h?.scheduledActions?.a1?.status).toBe("completed");
-    expect(Object.values(next.culture?.heyas.h?.payments ?? {})).toHaveLength(1);
+    expect(next.narrative.culture?.heyas.h?.scheduledActions?.a1?.status).toBe("completed");
+    expect(Object.values(next.narrative.culture?.heyas.h?.payments ?? {})).toHaveLength(1);
   });
 });

@@ -170,7 +170,7 @@ function deriveMentorCompatibility(world: WorldState | undefined, rawRikishi: Ri
   const personA = world && rawRikishi.personId ? world.personIdentities?.get(rawRikishi.personId) : undefined;
   const personB = world && mentorPersonId ? world.personIdentities?.get(mentorPersonId) : undefined;
   if (!personA || !personB) return undefined;
-  const knowledge = world?.playerHeyaId ? world.culture?.heyas?.[world.playerHeyaId]?.knowledge : undefined;
+  const knowledge = world?.playerHeyaId ? world.narrative.culture?.heyas?.[world.playerHeyaId]?.knowledge : undefined;
   return assessAishoCompatibility(personA, personB, {
     includeBloodTypeFolklore: knowledge?.[personA.id]?.bloodTypeKnown === true && knowledge?.[personB.id]?.bloodTypeKnown === true,
   });

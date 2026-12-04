@@ -53,7 +53,7 @@ async function loadCultureWorld() {
   world.heyas.set("heya-p", MockFactory.createHeya("heya-p", { funds: 5_000_000 }));
   world.heyas.set("heya-npc", MockFactory.createHeya("heya-npc", { funds: 5_000_000 }));
   world.personIdentities = new Map([["person-1", createPersonIdentity({ id: "person-1", seed: "culture-worker", birthYear: 1995 })]]);
-  world.culture = { version: 1, heyas: { "heya-p": { ritualPolicy: { observance: "casual", weeklyBudgetYen: 500_000 } } } };
+  world.narrative.culture = { version: 1, heyas: { "heya-p": { ritualPolicy: { observance: "casual", weeklyBudgetYen: 500_000 } } } };
   await send({ type: "LOAD_WORLD", clientRevision: 0, world });
 }
 
@@ -79,8 +79,8 @@ describe("culture worker commands", () => {
     await send({ type: "TICK_DAY" });
     const world = lastSyncedWorld();
     expect(world.heyas.get("heya-p")?.funds).toBe(4_970_000);
-    expect(Object.values(world.culture?.heyas["heya-p"]?.payments ?? {})).toHaveLength(1);
-    expect(world.culture?.heyas["heya-p"]?.activeEffects?.["person-1"]).toBeDefined();
+    expect(Object.values(world.narrative.culture?.heyas["heya-p"]?.payments ?? {})).toHaveLength(1);
+    expect(world.narrative.culture?.heyas["heya-p"]?.activeEffects?.["person-1"]).toBeDefined();
   });
 
   it("PERFORM_RITUAL rejects a foreign heya without mutating either heya", async () => {
@@ -98,7 +98,7 @@ describe("culture worker commands", () => {
     await send({ type: "SET_RITUAL_POLICY", heyaId: "heya-p", policy: { observance: "traditional", weeklyBudgetYen: 250_000 } });
     expect(commandResults().at(-1)?.status).toBe("applied");
     await send({ type: "TICK_DAY" });
-    expect(lastSyncedWorld().culture?.heyas["heya-p"]?.ritualPolicy).toEqual({ observance: "traditional", weeklyBudgetYen: 250_000 });
+    expect(lastSyncedWorld().narrative.culture?.heyas["heya-p"]?.ritualPolicy).toEqual({ observance: "traditional", weeklyBudgetYen: 250_000 });
   });
 
   it("SCHEDULE_CULTURAL_EVENT creates a schedule row without charging immediately", async () => {
@@ -111,14 +111,14 @@ describe("culture worker commands", () => {
     });
     expect(commandResults().at(-1)?.status).toBe("applied");
     const world = lastSyncedWorld();
-    expect(Object.values(world.culture?.heyas["heya-p"]?.scheduledActions ?? {})).toHaveLength(1);
+    expect(Object.values(world.narrative.culture?.heyas["heya-p"]?.scheduledActions ?? {})).toHaveLength(1);
     expect(world.heyas.get("heya-p")?.funds).toBe(5_000_000);
   });
 
   it("SET_RITUAL_POLICY accepts skeptical observance as a legitimate stable culture", async () => {
     await send({ type: "SET_RITUAL_POLICY", heyaId: "heya-p", policy: { observance: "skeptical", weeklyBudgetYen: 50_000 } });
     expect(commandResults().at(-1)?.status).toBe("applied");
-    expect(lastSyncedWorld().culture?.heyas["heya-p"]?.ritualPolicy?.observance).toBe("skeptical");
+    expect(lastSyncedWorld().narrative.culture?.heyas["heya-p"]?.ritualPolicy?.observance).toBe("skeptical");
   });
 
 });

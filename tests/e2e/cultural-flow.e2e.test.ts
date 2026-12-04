@@ -189,7 +189,7 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
       const json = raw.startsWith("lz16:") ? LZString.decompressFromUTF16(raw.slice(5)) : raw;
       try {
         const saved = JSON.parse(json);
-        const rows = saved?.world?.culture?.heyas?.[fixture.heyaId]?.scheduledActions ?? {};
+        const rows = saved?.world?.narrative.culture?.heyas?.[fixture.heyaId]?.scheduledActions ?? {};
         if (Object.values(rows).some((a: any) => a.targetPersonId === target.personId && a.status === "scheduled")) {
           persisted = true;
           break;

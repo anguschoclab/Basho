@@ -14,7 +14,7 @@ export function recentCulturalReadingForRikishi(
 ): CulturalReading | undefined {
   const personId = rikishi.personId;
   if (!personId) return undefined;
-  const readings = world.culture?.heyas?.[rikishi.heyaId]?.readings;
+  const readings = world.narrative.culture?.heyas?.[rikishi.heyaId]?.readings;
   if (!readings) return undefined;
   const today = getWorldCivilDate(world);
   return Object.values(readings)

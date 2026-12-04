@@ -8,7 +8,7 @@ import type { WorldState } from "@/engine/types/world";
  * person, scoped strictly to the heya that purchased it and its expiry date. */
 export function getActiveCulturalEffect(world: WorldState | undefined, rikishi: Rikishi): CulturalActiveEffect | undefined {
   if (!world || !rikishi.personId) return undefined;
-  const effect = world.culture?.heyas?.[rikishi.heyaId]?.activeEffects?.[rikishi.personId];
+  const effect = world.narrative.culture?.heyas?.[rikishi.heyaId]?.activeEffects?.[rikishi.personId];
   if (!effect) return undefined;
   return compareCivilDates(getWorldCivilDate(world), effect.expiresOn) <= 0 ? effect : undefined;
 }

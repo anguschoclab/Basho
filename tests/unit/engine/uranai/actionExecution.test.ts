@@ -15,7 +15,7 @@ function worldWithPerson(funds = 5_000_000) {
   world.heyas.set("h", MockFactory.createHeya("h", { funds }));
   world.playerHeyaId = "h";
   world.personIdentities = new Map([["p", createPersonIdentity({ id: "p", seed: "s", birthYear: 1990 })]]);
-  world.culture = { version: 1, heyas: { h: { ritualPolicy: { observance: "casual", weeklyBudgetYen: 500_000 } } } };
+  world.narrative.culture = { version: 1, heyas: { h: { ritualPolicy: { observance: "casual", weeklyBudgetYen: 500_000 } } } };
   return world;
 }
 
@@ -28,7 +28,7 @@ describe("cultural action execution", () => {
     expect(result.status).toBe("applied");
     const next = resolveImpacts(world, [impact]);
     expect(next.heyas.get("h")?.funds).toBe(5_000_000 - quote.costYen);
-    const culture = next.culture?.heyas.h;
+    const culture = next.narrative.culture?.heyas.h;
     expect(Object.values(culture?.payments ?? {})).toHaveLength(1);
     expect(Object.values(culture?.payments ?? {})[0]?.amountYen).toBe(quote.costYen);
     expect(culture?.receipts?.[quote.actionKey]?.resultBand).toBe("accepted");
@@ -47,7 +47,7 @@ describe("cultural action execution", () => {
     const second = commitCulturalAction(once, { kind: "consultation", tradition: "western", actorHeyaId: "h", targetPersonId: "p", date: day });
     expect(second.result.status).toBe("applied");
     const twice = resolveImpacts(once, [second.impact]);
-    const culture = twice.culture?.heyas.h;
+    const culture = twice.narrative.culture?.heyas.h;
     expect(Object.keys(culture?.payments ?? {})).toHaveLength(2);
     expect(Object.keys(culture?.readings ?? {})).toHaveLength(2);
     expect(Object.keys(culture?.receipts ?? {})).toHaveLength(2);
@@ -65,7 +65,7 @@ describe("cultural action execution", () => {
     expect(second.result.reason).toMatch(/duplicate|already/i);
     const twice = resolveImpacts(once, [second.impact]);
     expect(twice.heyas.get("h")?.funds).toBe(once.heyas.get("h")?.funds);
-    expect(Object.values(twice.culture?.heyas.h?.payments ?? {})).toHaveLength(1);
+    expect(Object.values(twice.narrative.culture?.heyas.h?.payments ?? {})).toHaveLength(1);
   });
 
   it("leaves funds, receipts, and cooldowns untouched when funds are insufficient", () => {
@@ -76,8 +76,8 @@ describe("cultural action execution", () => {
     expect(result.reason).toMatch(/funds/i);
     const next = resolveImpacts(world, [impact]);
     expect(next.heyas.get("h")?.funds).toBe(1_000);
-    expect(Object.keys(next.culture?.heyas.h?.payments ?? {})).toHaveLength(0);
-    expect(Object.keys(next.culture?.heyas.h?.receipts ?? {})).toHaveLength(0);
+    expect(Object.keys(next.narrative.culture?.heyas.h?.payments ?? {})).toHaveLength(0);
+    expect(Object.keys(next.narrative.culture?.heyas.h?.receipts ?? {})).toHaveLength(0);
   });
 
   it("scheduling is free and execution charges on the due date, not before", () => {
@@ -88,7 +88,7 @@ describe("cultural action execution", () => {
     expect(scheduled.result.status).toBe("applied");
     const planned = resolveImpacts(world, [scheduled.impact]);
     expect(planned.heyas.get("h")?.funds).toBe(5_000_000);
-    expect(Object.values(planned.culture?.heyas.h?.scheduledActions ?? {})).toHaveLength(1);
+    expect(Object.values(planned.narrative.culture?.heyas.h?.scheduledActions ?? {})).toHaveLength(1);
 
     const early = executeScheduledCulturalActions(planned, { year: 2026, month: 1, day: 4 });
     expect(early.impacts).toHaveLength(0);
@@ -96,13 +96,13 @@ describe("cultural action execution", () => {
     expect(dueRun.impacts.length).toBeGreaterThan(0);
     const executed = resolveImpacts(planned, dueRun.impacts);
     expect(executed.heyas.get("h")?.funds).toBeLessThan(5_000_000);
-    expect(Object.values(executed.culture?.heyas.h?.scheduledActions ?? {})[0]?.status).toBe("completed");
-    expect(Object.values(executed.culture?.heyas.h?.payments ?? {})).toHaveLength(1);
+    expect(Object.values(executed.narrative.culture?.heyas.h?.scheduledActions ?? {})[0]?.status).toBe("completed");
+    expect(Object.values(executed.narrative.culture?.heyas.h?.payments ?? {})).toHaveLength(1);
   });
 
   it("enforces the weekly policy budget as an actual-spend cap", () => {
     const world = worldWithPerson();
-    world.culture!.heyas.h!.ritualPolicy = { observance: "traditional", weeklyBudgetYen: 20_000 };
+    world.narrative.culture!.heyas.h!.ritualPolicy = { observance: "traditional", weeklyBudgetYen: 20_000 };
     const request = { kind: "consultation" as const, tradition: "western" as const, actorHeyaId: "h", targetPersonId: "p", date: day };
     const { result } = commitCulturalAction(world, request);
     expect(result.status).toBe("rejected");

@@ -17,7 +17,7 @@ function worldWithBirthdayPerson(): WorldState {
   world.personIdentities = new Map([
     ["p1", createPersonIdentity({ id: "p1", seed: "s", birthYear: 1990, birthDate: { year: 1990, month: 1, day: 3 }, sex: "male" })],
   ]);
-  world.culture = { version: 1, heyas: { h: {} } };
+  world.narrative.culture = { version: 1, heyas: { h: {} } };
   return world;
 }
 
@@ -30,7 +30,7 @@ describe("annual cultural observances", () => {
     const birthday = { year: 2026, month: 1, day: 3 };
     const impact = prepareCultureForDate(world, birthday);
     const once = resolveImpacts(world, [impact]);
-    const receipts = once.culture?.heyas.h?.receipts ?? {};
+    const receipts = once.narrative.culture?.heyas.h?.receipts ?? {};
     expect(receipts["auto:birthday:p1:2026"]?.kind).toBe("birthday");
     expect(impact.events?.some((event) => event.data?.observance === "birthday")).toBe(true);
 
@@ -46,7 +46,7 @@ describe("annual cultural observances", () => {
     const newYear = { year: 2026, month: 1, day: 1 };
     const impact = prepareCultureForDate(world, newYear);
     const next = resolveImpacts(world, [impact]);
-    expect(next.culture?.heyas.h?.receipts?.["auto:yakudoshi:p1:2026"]?.kind).toBe("yakudoshi_preparation");
+    expect(next.narrative.culture?.heyas.h?.receipts?.["auto:yakudoshi:p1:2026"]?.kind).toBe("yakudoshi_preparation");
     expect(impact.events?.some((event) => event.data?.observance === "yakudoshi_preparation")).toBe(true);
     expect(impact.events?.find((event) => event.data?.observance === "yakudoshi_preparation")?.data?.summary).toMatch(/advisory folklore/);
 
@@ -64,7 +64,7 @@ describe("annual cultural observances", () => {
     const birthday = { year: 2026, month: 1, day: 3 };
     const impact = prepareCultureForDate(world, birthday);
     const once = resolveImpacts(world, [impact]);
-    expect(once.culture?.heyas.h?.receipts?.["auto:birthday:p1:2026"]?.kind).toBe("birthday");
+    expect(once.narrative.culture?.heyas.h?.receipts?.["auto:birthday:p1:2026"]?.kind).toBe("birthday");
     expect(impact.events?.filter((event) => event.data?.observance === "birthday") ?? []).toHaveLength(0);
   });
 
@@ -106,8 +106,8 @@ describe("annual cultural observances", () => {
     }));
     const expandedImpact = prepareCultureForDate(expanded, birthday);
     const once = resolveImpacts(expanded, [expandedImpact]);
-    expect(once.culture?.heyas.h?.receipts?.["auto:birthday:p1:2026"]?.kind).toBe("birthday");
-    expect(once.culture?.heyas.h?.receipts?.["auto:birthday:p2:2026"]?.kind).toBe("birthday");
+    expect(once.narrative.culture?.heyas.h?.receipts?.["auto:birthday:p1:2026"]?.kind).toBe("birthday");
+    expect(once.narrative.culture?.heyas.h?.receipts?.["auto:birthday:p2:2026"]?.kind).toBe("birthday");
   });
 
   it("characterization: birthday receipts fire on exactly the observance dates across full-year sweeps", () => {
@@ -131,7 +131,7 @@ describe("annual cultural observances", () => {
     world.heyas.set("h", MockFactory.createHeya("h", { rikishiIds }));
     world.playerHeyaId = "h";
     world.personIdentities = persons;
-    world.culture = { version: 1, heyas: { h: {} } };
+    world.narrative.culture = { version: 1, heyas: { h: {} } };
 
     const expected: Record<string, string[]> = {};
     const observed: Record<string, string[]> = {};
@@ -165,7 +165,7 @@ describe("annual cultural observances", () => {
     leapWorld.personIdentities = new Map([
       ["p-leap", createPersonIdentity({ id: "p-leap", seed: "s", birthYear: 1992, birthDate: { year: 1992, month: 2, day: 29 }, sex: "male" })],
     ]);
-    leapWorld.culture = { version: 1, heyas: { h: {} } };
+    leapWorld.narrative.culture = { version: 1, heyas: { h: {} } };
     let leapCurrent = leapWorld;
     for (let day = 26; day <= 29; day += 1) {
       const impact = prepareCultureForDate(leapCurrent, { year: 2028, month: 2, day });

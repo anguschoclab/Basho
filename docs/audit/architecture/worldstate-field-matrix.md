@@ -2,7 +2,7 @@
 
 > Status: GENERATED
 > Generated: 2026-12-04
-> Commit: 7bc344480
+> Commit: 5b2819403
 > Methodology: Direct-property extraction from WorldState plus persist/exclude and textual read/write candidate scan.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: none
@@ -14,7 +14,6 @@
 | `calendar` | PERSISTED_CANDIDATE | yes | 152 | 8 | 11 | 20 |
 | `closedHeyas` | PERSISTED_CANDIDATE | yes | 11 | 2 | 1 | 1 |
 | `competition` | PERSISTED_CANDIDATE | yes | 124 | 9 | 13 | 21 |
-| `culture` | PERSISTED_CANDIDATE | yes | 35 | 4 | 2 | 5 |
 | `cyclePhase` | PERSISTED_CANDIDATE | yes | 50 | 25 | 3 | 6 |
 | `dayIndexGlobal` | PERSISTED_CANDIDATE | yes | 27 | 3 | 0 | 0 |
 | `decisions` | PERSISTED_CANDIDATE | yes | 70 | 9 | 4 | 9 |
@@ -30,7 +29,7 @@
 | `isInitialSeed` | PERSISTED_CANDIDATE | yes | 3 | 0 | 0 | 0 |
 | `lineage` | PERSISTED_CANDIDATE | yes | 41 | 5 | 3 | 5 |
 | `meta` | PERSISTED_CANDIDATE | yes | 97 | 7 | 3 | 25 |
-| `narrative` | PERSISTED_CANDIDATE | yes | 285 | 18 | 23 | 32 |
+| `narrative` | PERSISTED_CANDIDATE | yes | 293 | 18 | 25 | 33 |
 | `oyakata` | PERSISTED_CANDIDATE | yes | 210 | 8 | 13 | 46 |
 | `personIdentities` | PERSISTED_CANDIDATE | yes | 26 | 4 | 3 | 1 |
 | `playerHeyaId` | PERSISTED_CANDIDATE | yes | 152 | 8 | 23 | 44 |
