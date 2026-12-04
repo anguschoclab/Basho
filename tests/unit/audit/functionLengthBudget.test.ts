@@ -37,11 +37,10 @@ const isObj = (m: Measurement) => m.kind === "const-obj" || m.kind === "const-ar
 const KNOWN_OVERBUDGET: Record<string, { loc: number; kind: string }> = {
   // boutNarrative.ts::generateBoutNarrative — split 2026-10 into bout/narrative/ beat modules
 
-  // Re-baselined 2026-11-07 after repo-wide prettier --write reflowed line
-  // counts (no semantic change): TalentPoolPage 298 -> 301.
-  "src/pages/TalentPoolPage.tsx::TalentPoolPage": { loc: 301, kind: "function" },
   // StablePage split 2026-11-18 — PerformanceTab extracted to StablePageTabs,
   // bringing the page back under budget; entry removed per the ratchet.
+  // TalentPoolPage split — CandidateCard + RecruitmentOverviewCard extracted to
+  // components/scouting/TalentPoolSections.tsx; entry removed per the ratchet.
 };
 
 /** Anonymous over-budget functions are tracked as a per-file count (line-keyed names are unstable). */
