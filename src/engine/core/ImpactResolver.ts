@@ -482,6 +482,13 @@ function _applyImpact(result: WorldState, impact: StateImpact): WorldState {
     };
   }
 
+  if (impact.narrativeUpdates) {
+    result = {
+      ...result,
+      narrative: { ...(result.narrative ?? {}), ...impact.narrativeUpdates } as import("@/engine/types/world").NarrativeState,
+    };
+  }
+
   // Apply array appends
   result = applyArrayAppends(result, impact.arrayAppends);
 

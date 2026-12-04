@@ -248,6 +248,7 @@ export interface StateImpact {
    */
   competitionUpdates?: Partial<import("@/engine/types/world").CompetitionState>;
   decisionsUpdates?: Partial<import("@/engine/types/world").DecisionsState>;
+  narrativeUpdates?: Partial<import("@/engine/types/world").NarrativeState>;
 
   /** Canonical person identity upserts, merged by person id. */
   personIdentityUpserts?: Map<string, PersonIdentity>;
@@ -333,6 +334,7 @@ export function isStateImpact(value: unknown): value is StateImpact {
     impact.trainingUpdates ||
     impact.competitionUpdates ||
     impact.decisionsUpdates ||
+    impact.narrativeUpdates ||
     impact.arrayAppends ||
     impact.events
   );

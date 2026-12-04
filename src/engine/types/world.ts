@@ -381,6 +381,42 @@ export interface DecisionsState {
   }>;
 }
 
+/**
+ * Narrative-system state (segmented in the narrative migration) — the event
+ * log, event chains, chronicle, rivalries, and cultural/uranai world state.
+ * `events` is required inside the segment, mirroring its pre-migration
+ * required-on-world semantics; the remaining fields stay optional as before.
+ */
+export interface NarrativeState {
+  events: EventsState;
+  activeChains?: Record<Id, import("@/engine/events/chains/types").ActiveChain>;
+  chainCooldowns?: Record<string, number>;
+  chronicle?: {
+    eraLabels: Array<{
+      year: number;
+      basho: string;
+      label: string;
+      description: string;
+    }>;
+    topChampions: Array<{
+      rikishiId: string;
+      shikona: string;
+      totalYusho: number;
+      peakRank: string;
+    }>;
+    greatestRivalries: Array<{
+      rikishiAId: string;
+      rikishiBId: string;
+      shikonaA: string;
+      shikonaB: string;
+      totalBouts: number;
+    }>;
+    globalCups?: GlobalCupHistoryEntry[];
+  };
+  rivalriesState?: RivalriesState;
+  culture?: CulturalWorldState;
+}
+
 export interface CompetitionState {
   bashoName?: BashoName;
   basho?: BashoState;
@@ -564,6 +600,8 @@ export interface WorldState {
   /** Competition-domain state — basho, banzuke, cup, attendance, exhibitions. See CompetitionState. */
   competition: CompetitionState;
   decisions: DecisionsState;
+  /** Narrative-system state — events, chains, chronicle, rivalries, culture. See NarrativeState. */
+  narrative?: NarrativeState;
 
   // Heya brand identities for kesho-mawashi generation
   heyaBrandIdentities?: IdMapRuntime<import("@/engine/types/keshoMawashi").HeyaBrandIdentity>;

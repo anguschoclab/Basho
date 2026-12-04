@@ -378,6 +378,27 @@ describe("decisionsUpdates segment channel — migration infrastructure", () => 
     expect(out.decisions?.pendingDegeikoInvites).toEqual([]);
   });
 
+  it("narrativeUpdates merge key-by-key — two impacts compose without clobbering", () => {
+    const i1 = createImpactBuilder("n1").updateNarrative({ chainCooldowns: { c1: 5 } }).build();
+    const i2 = createImpactBuilder("n2").updateNarrative({ rivalriesState: { rivalries: [], nextRivalryId: 1 } }).build();
+    const merged = mergeImpacts([i1, i2]);
+    expect(merged.narrativeUpdates?.chainCooldowns).toEqual({ c1: 5 });
+    expect(merged.narrativeUpdates?.rivalriesState).toEqual({ rivalries: [], nextRivalryId: 1 });
+  });
+
+  it("narrativeUpdates resolve granularly — sibling subfields survive disjoint writes", () => {
+    const world = MockFactory.createWorld();
+    (world as { narrative?: object }).narrative = {
+      events: { version: "1.0.0", log: [], dedupe: {} },
+      chainCooldowns: { c1: 5 },
+      activeChains: {},
+    };
+    const i1 = createImpactBuilder("n1").updateNarrative({ chainCooldowns: { c2: 7 } }).build();
+    const out = resolveImpacts(world, [i1]);
+    expect(out.narrative?.chainCooldowns).toEqual({ c2: 7 });
+    expect(out.narrative?.activeChains).toEqual({});
+  });
+
   it("resolution does not mutate the input world", () => {
     const world = MockFactory.createWorld();
     (world as { decisions?: object }).decisions = { resolvedDecisionIds: ["x"] };

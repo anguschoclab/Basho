@@ -121,6 +121,9 @@ function absorbSegmentChannels(overlay: WorldState, impact: StateImpact): void {
   if (impact.decisionsUpdates) {
     overlay.decisions = { ...(overlay.decisions ?? {}), ...impact.decisionsUpdates };
   }
+  if (impact.narrativeUpdates) {
+    overlay.narrative = { ...(overlay.narrative ?? {}), ...impact.narrativeUpdates } as import("@/engine/types/world").NarrativeState;
+  }
 }
 
 /**

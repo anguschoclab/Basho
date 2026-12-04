@@ -395,6 +395,14 @@ export class ImpactBuilder {
     return this;
   }
 
+  updateNarrative(fields: Partial<import("@/engine/types/world").NarrativeState>): ImpactBuilder {
+    if (!this.impact.narrativeUpdates) {
+      this.impact.narrativeUpdates = {};
+    }
+    Object.assign(this.impact.narrativeUpdates, fields);
+    return this;
+  }
+
   updateCompetition(fields: Partial<import("@/engine/types/world").CompetitionState>): ImpactBuilder {
     if (!this.impact.competitionUpdates) {
       this.impact.competitionUpdates = {};
@@ -662,6 +670,10 @@ export class ImpactBuilder {
       if (!this.impact.decisionsUpdates) this.impact.decisionsUpdates = {};
       Object.assign(this.impact.decisionsUpdates, other.decisionsUpdates);
     }
+    if (other.narrativeUpdates) {
+      if (!this.impact.narrativeUpdates) this.impact.narrativeUpdates = {};
+      Object.assign(this.impact.narrativeUpdates, other.narrativeUpdates);
+    }
     if (other.competitionUpdates) {
       if (!this.impact.competitionUpdates) this.impact.competitionUpdates = {};
       Object.assign(this.impact.competitionUpdates, other.competitionUpdates);
@@ -778,6 +790,9 @@ export function worldWithQueuedFields(world: WorldState, builder: ImpactBuilder)
   }
   if (built.decisionsUpdates) {
     out = { ...out, decisions: { ...(out.decisions ?? {}), ...built.decisionsUpdates } };
+  }
+  if (built.narrativeUpdates) {
+    out = { ...out, narrative: { ...(out.narrative ?? {}), ...built.narrativeUpdates } as import("@/engine/types/world").NarrativeState };
   }
   if (built.runtimeUpdates) {
     out = { ...out, runtime: { ...out.runtime, ...built.runtimeUpdates } };
