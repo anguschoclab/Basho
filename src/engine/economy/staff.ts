@@ -13,6 +13,7 @@ import type { Id } from "@/engine/types/common";
 import type { Heya } from "@/engine/types/heya";
 import type { WorldState } from "@/engine/types/world";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
+import { queueStaffServiceResponses } from "@/engine/uranai/interactionResponses";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import { getHeya } from "@/engine/core/queries";
 import { pushUniqueId } from "@/engine/core/idIntegrity";
@@ -168,6 +169,10 @@ export function tickStaffWeek(world: WorldState): StateImpact {
     const capacity = Math.max(1, staffCount * STAFF_CAPACITY_PER_STAFF);
     const overload = rikishiCount > capacity;
     const loadFactor = rikishiCount / capacity;
+
+    // U20 staff leg: the weekly service completion also consumes staff↔rikishi
+    // folklore compatibility into the bounded social-response channel.
+    queueStaffServiceResponses(builder, world, heya.id);
 
     for (const sId of staffIds) {
       const staff = world.staff.get(sId);

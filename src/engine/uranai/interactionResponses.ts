@@ -24,6 +24,7 @@ import { getWorldCivilDate } from "@/engine/calendar/worldCivilDate";
 import { assessAishoCompatibility } from "@/engine/uranai/compatibility";
 import { calculateSukuyo, sukuyoRelationship } from "@/engine/uranai/calculations";
 import type { CulturalActiveEffect } from "@/engine/types/uranai";
+import type { CivilDate as CivilDateType } from "@/engine/calendar/civilDate";
 
 /** Directional sukuyo role favorability — small folklore adjustments, ±0.15 max. */
 const ROLE_ADJUST: Record<string, number> = {
@@ -135,4 +136,78 @@ export function queueInteractionResponse(
     heyasTouched.add(targetHeya);
   }
   void kind;
+}
+
+/**
+ * Staff service completion — the U20 staff leg. A heya's staff serve the
+ * rikishi cohort every week (the canonical completion event is the weekly
+ * staff tick); their folklore compatibility colors the social climate of the
+ * service relationship.
+ *
+ * Scaling is structural, not tunable-texture: the staff member's influence
+ * on each rikishi is divided by the rikishi's staff count and vice versa, so
+ * the aggregate weekly staff contribution to any one person is bounded like
+ * a single training interaction — large stables cannot stack uncapped
+ * folklore pressure, and tiny stables gain no advantage. Familiarity is
+ * keyed per staff–rikishi pair exactly like the training paths: reassignment
+ * or roster churn never farms it, and shared service dominates unfavorable
+ * readings on the same 26-week horizon.
+ */
+export function queueStaffServiceResponses(builder: ImpactBuilder, world: WorldState, heyaId: string): void {
+  const heya = world.heyas?.get(heyaId);
+  if (!heya) return;
+  const staffMembers = (heya.staffIds ?? [])
+    .map((id) => world.staff?.get(id))
+    .filter((st): st is NonNullable<typeof st> => !!st && st.careerPhase !== "retired" && !!st.personId);
+  const roster = (heya.rikishiIds ?? [])
+    .map((id) => world.rikishi?.get(id))
+    .filter((r): r is Rikishi => !!r && !!r.personId);
+  if (staffMembers.length === 0 || roster.length === 0) return;
+
+  const now = getWorldCivilDate(world);
+  const culture = world.culture?.heyas?.[heyaId];
+  // Mansions are per-person constants — compute once per participant rather
+  // than once per pair (staff cohorts re-evaluate the same people all week).
+  const mansionCache = new Map<string, ReturnType<typeof calculateSukuyo>["mansionInfo"]>();
+  const mansionFor = (pid: string, birthDate: CivilDateType) => {
+    const cached = mansionCache.get(pid);
+    if (cached) return cached;
+    const info = calculateSukuyo(birthDate).mansionInfo;
+    mansionCache.set(pid, info);
+    return info;
+  };
+
+  for (const staff of staffMembers) {
+    const staffPid = staff.personId;
+    if (!staffPid) continue;
+    const staffIdentity = world.personIdentities?.get(staffPid);
+    if (!staffIdentity) continue;
+    for (const rikishi of roster) {
+      const rikishiPid = rikishi.personId;
+      if (!rikishiPid) continue;
+      const rikishiIdentity = world.personIdentities?.get(rikishiPid);
+      if (!rikishiIdentity) continue;
+
+      const key = personPairKey(staffPid, rikishiPid);
+      const familiarity = culture?.interactionFamiliarity?.[key] ?? 0;
+      const compat = assessAishoCompatibility(staffIdentity, rikishiIdentity);
+      const staffMansion = mansionFor(staffPid, staffIdentity.birthDate);
+      const rikishiMansion = mansionFor(rikishiPid, rikishiIdentity.birthDate);
+      const adjustStaff = ROLE_ADJUST[sukuyoRelationship(staffMansion, rikishiMansion).role] ?? 0;
+      const adjustRikishi = ROLE_ADJUST[sukuyoRelationship(rikishiMansion, staffMansion).role] ?? 0;
+
+      const staffScale = 1 / Math.max(1, roster.length);
+      const rikishiScale = 1 / Math.max(1, staffMembers.length);
+      const deltaStaff = interactionResponseDelta(compat.score, adjustStaff, familiarity) * staffScale;
+      const deltaRikishi = interactionResponseDelta(compat.score, adjustRikishi, familiarity) * rikishiScale;
+
+      builder.patchHeyaCulture(heyaId, {
+        activeEffects: {
+          [staffPid]: mergedEffect(culture?.activeEffects?.[staffPid], staffPid, now, deltaStaff),
+          [rikishiPid]: mergedEffect(culture?.activeEffects?.[rikishiPid], rikishiPid, now, deltaRikishi),
+        },
+        interactionFamiliarity: { [key]: familiarity + 1 },
+      });
+    }
+  }
 }
