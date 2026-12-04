@@ -25,7 +25,7 @@ export function bashoSlice(state: GameState, action: GameAction): GameState {
 
   switch (action.type) {
     case "START_BASHO": {
-      const world = worldEngine.startBasho(state.world, state.world.currentBashoName);
+      const world = worldEngine.startBasho(state.world, state.world.competition.bashoName);
       return {
         ...state,
         world,

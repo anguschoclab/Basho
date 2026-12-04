@@ -182,7 +182,7 @@ describe("buildPerformanceList — crossover evidence wiring", () => {
     const world = MockFactory.createWorld();
     world.rikishi.set("j1", MockFactory.createRikishi("j1", { division: "juryo", rank: "juryo" }));
     world.rikishi.set("msA", MockFactory.createRikishi("msA", { division: "makushita", rank: "makushita" }));
-    world.currentBanzuke = undefined;
+    world.competition.banzuke = undefined;
     world.activeRikishiIds = new Set(["j1", "msA"]);
 
     const basho = MockFactory.createBasho({

@@ -36,6 +36,7 @@ function makeWorldForBout(opts?: {
   west?: Partial<Rikishi>;
 }): { world: Partial<WorldState>; match: MatchSchedule; result: BoutResult } {
   const world: Partial<WorldState> = {
+    competition: {},
     economy: {},
     rikishi: new Map([
       [
@@ -352,6 +353,7 @@ describe("boutResultApplier", () => {
     it("Test 1.10: should handle missing currentBasho gracefully", () => {
       const { match, result } = makeWorldForBout();
       const worldNoBasho: Partial<WorldState> = {
+    competition: {},
         rikishi: new Map(),
         heyas: new Map(),
         calendar: { currentWeek: 1, month: 1, currentDay: 1 },
@@ -363,6 +365,7 @@ describe("boutResultApplier", () => {
     it("Test 1.11: should handle missing rikishi gracefully", () => {
       const { world, match, result } = makeWorldForBout();
       const worldNoRikishi: Partial<WorldState> = {
+    competition: {},
         ...world,
         rikishi: new Map(),
       };
@@ -419,6 +422,7 @@ describe("boutResultApplier — kinboshi award side-effects", () => {
   // owns every world/rikishi side-effect).
   function makeKinboshiBout() {
     const world: Partial<WorldState> = {
+    competition: {},
       economy: {},
       rikishi: new Map([
         [

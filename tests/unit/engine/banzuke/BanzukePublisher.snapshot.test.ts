@@ -5,7 +5,7 @@
  * consumers (Recap "Banzuke Reveal", BanzukePage rank deltas, historyIndex)
  * have real data instead of empty structures:
  *
- *   - world.currentBanzuke            -> snapshot of the NEW banzuke
+ *   - world.competition.banzuke            -> snapshot of the NEW banzuke
  *   - history[last].nextBanzuke       -> same snapshot, on the completed basho
  *   - historyIndex.banzukeByBasho[X]  -> the banzuke "produced by" basho X
  *   - historyIndex.basho[X]           -> summary incl. hasBanzukeSnapshot
@@ -120,11 +120,11 @@ describe("buildBanzukeSnapshot", () => {
 });
 
 describe("publishBanzukeUpdate — banzuke snapshot persistence", () => {
-  it("writes world.currentBanzuke matching the post-update rikishi ranks", () => {
+  it("writes world.competition.banzuke matching the post-update rikishi ranks", () => {
     const world = makePostBashoWorld();
     const newWorld = resolveImpacts(world, [publishBanzukeUpdate(world)]);
 
-    const snap = newWorld.currentBanzuke;
+    const snap = newWorld.competition.banzuke;
     expect(snap).toBeDefined();
 
     // Every assignment must equal the live rikishi's post-update rank fields
@@ -149,7 +149,7 @@ describe("publishBanzukeUpdate — banzuke snapshot persistence", () => {
 
     const last = newWorld.history.ledger.at(-1)!;
     expect(last.nextBanzuke).toBeDefined();
-    expect(last.nextBanzuke).toEqual(newWorld.currentBanzuke);
+    expect(last.nextBanzuke).toEqual(newWorld.competition.banzuke);
     // The "next" banzuke is the one in force for haru (basho 2)
     expect(last.nextBanzuke!.bashoNumber).toBe(2);
     expect(last.nextBanzuke!.year).toBe(YEAR);
@@ -177,7 +177,7 @@ describe("publishBanzukeUpdate — banzuke snapshot persistence", () => {
 
     const completed = newWorld.history.ledger.find((r) => r.id === `res-${COMPLETED_KEY}`)!;
     expect(completed.nextBanzuke).toBeDefined();
-    expect(completed.nextBanzuke).toEqual(newWorld.currentBanzuke);
+    expect(completed.nextBanzuke).toEqual(newWorld.competition.banzuke);
 
     const decoy = newWorld.history.ledger.at(-1)!;
     expect(decoy.id).toBe("res-2024-6-decoy");
@@ -192,7 +192,7 @@ describe("publishBanzukeUpdate — banzuke snapshot persistence", () => {
     expect(idx).toBeDefined();
 
     // Post-completed-basho banzuke registered under the completed basho's key
-    expect(idx!.banzukeByBasho[COMPLETED_KEY]).toEqual(newWorld.currentBanzuke);
+    expect(idx!.banzukeByBasho[COMPLETED_KEY]).toEqual(newWorld.competition.banzuke);
 
     // The banzuke the completed basho was fought on, keyed as "produced by
     // the previous basho" — self-healed for the inaugural basho. Its
@@ -259,7 +259,7 @@ describe("publishBanzukeUpdate — banzuke snapshot persistence", () => {
 
     expect(newWorld.cyclePhase).toBe("interim");
     expect(newWorld.currentBasho).toBeUndefined();
-    expect(newWorld.currentBashoName).toBe("haru");
+    expect(newWorld.competition.bashoName).toBe("haru");
   });
 
   it("does not clobber an existing banzukeByBasho prevKey entry", () => {
@@ -296,7 +296,7 @@ describe("publishBanzukeUpdate — banzuke snapshot persistence", () => {
     world.history.ledger = [];
     const newWorld = resolveImpacts(world, [publishBanzukeUpdate(world)]);
 
-    expect(newWorld.currentBanzuke).toBeDefined();
+    expect(newWorld.competition.banzuke).toBeDefined();
     expect(newWorld.history.historyIndex?.banzukeByBasho[COMPLETED_KEY]).toBeDefined();
     expect(newWorld.history.historyIndex?.banzukeByBasho[PREV_KEY]).toBeDefined();
   });

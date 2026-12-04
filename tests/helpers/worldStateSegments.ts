@@ -17,7 +17,11 @@ export const WORLDSTATE_SEGMENTS = {
     "closedHeyas", "heyaBrandIdentities", "bloodlineRegistry",
   ],
   competition: [
-    "currentBashoName", "currentBasho", "currentBanzuke",
+    // PARTIALLY MIGRATED: bashoName/banzuke now live inside the competition
+    // substructure physically. The shell itself classifies top-level, and
+    // the remaining nine flat fields stay listed until their own sub-slices.
+    "competition",
+    "currentBasho",
     "yokozunaVacancyStreak", "ozekiKadoban", "lastBoutResult", "boutTactics",
     "matchmakingOverride", "globalCup", "attendanceState", "pendingExhibitions",
   ],

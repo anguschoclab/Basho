@@ -19,7 +19,7 @@ describe("S5-4 — AutoSim bashoSeed uniqueness", () => {
     }));
     const { runAutoSim } = await import("@/engine/simulation/AutoSimService");
     const world = MockFactory.createWorld({ year: 2024, seed: "s5-4" });
-    delete (world as { currentBashoName?: string }).currentBashoName;
+    delete (world.competition as { bashoName?: string }).bashoName;
     runAutoSim(world, {
       duration: { type: "basho", count: 2 },
       verbosity: "minimal",

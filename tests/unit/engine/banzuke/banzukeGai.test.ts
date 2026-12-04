@@ -109,7 +109,7 @@ describe("§3 Banzuke-gai (off-banzuke)", () => {
     const dropped = afterPublish.rikishi.get("jk-kyujo");
     expect(dropped?.isBanzukeGai).toBe(true);
     expect(dropped?.banzukeGaiReason).toBe("kyujo");
-    expect(afterPublish.currentBanzuke?.banzukeGai).toEqual(["jk-kyujo"]);
+    expect(afterPublish.competition.banzuke?.banzukeGai).toEqual(["jk-kyujo"]);
 
     // Off the active division scheduling pool and teate payroll.
     expect(activeDivisionRoster(afterPublish, "jonokuchi").map((r) => r.id)).not.toContain(

@@ -29,7 +29,7 @@ while (world.cyclePhase !== "pre_basho" && guard++ < 40) {
 }
 
 for (let bashoNum = 0; bashoNum < 3; bashoNum++) {
-  world = startBasho(world, world.currentBashoName);
+  world = startBasho(world, world.competition.bashoName);
   for (let day = 1; day <= 15; day++) {
     const b = world.currentBasho;
     if (!b) break;

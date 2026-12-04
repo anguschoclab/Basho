@@ -19,7 +19,7 @@ type BanzukeResult = ReturnType<typeof updateBanzuke>;
 /**
  * Banzuke snapshot persistence + interim transition.
  *
- * Freezes the banzuke this publish produced (world.currentBanzuke +
+ * Freezes the banzuke this publish produced (world.competition.banzuke +
  * history[last].nextBanzuke) and registers it in the history index keyed by
  * the producing basho — the convention indexBashoResult and RecapPage's
  * previous-basho lookup already use. The snapshot's own year/bashoNumber
@@ -80,7 +80,7 @@ export function persistBanzukeSnapshot(
     completedBashoNumber
   );
 
-  builder.updateWorldField("currentBanzuke", newSnapshot);
+  builder.updateCompetition({ banzuke: newSnapshot });
 
   const idx = structuredClone(world.history.historyIndex ?? createEmptyHistoryIndex());
   if (recordIdx >= 0) {
@@ -100,12 +100,12 @@ export function persistBanzukeSnapshot(
   if (bashoSummary) bashoSummary.hasBanzukeSnapshot = true;
   builder.updateHistory({ historyIndex: idx });
 
-  builder.updateWorldField("currentBashoName", next);
+  builder.updateCompetition({ bashoName: next });
   builder.updateWorldField("currentBasho", undefined);
 
   const interimWorld = enterInterim({
     ...world,
-    currentBashoName: next,
+    competition: { ...world.competition, bashoName: next },
     currentBasho: undefined,
   });
 

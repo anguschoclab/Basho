@@ -480,9 +480,9 @@ function normalizeStandingEntries(
 
   const standingIds = new Set(normalizedEntries.map(([id]) => id));
   const eligibleIds: string[] = [];
-  if (world.currentBanzuke) {
+  if (world.competition.banzuke) {
     for (const division of DIVISIONS) {
-      const snap = world.currentBanzuke.divisions[division];
+      const snap = world.competition.banzuke.divisions[division];
       if (!snap) continue;
       for (const a of snap.assignments) {
         if (world.activeRikishiIds.has(a.rikishiId)) eligibleIds.push(a.rikishiId);

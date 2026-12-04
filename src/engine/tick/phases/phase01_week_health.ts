@@ -191,7 +191,7 @@ function processInjuryRoll(
     if (world.cyclePhase === "pre_basho" || world.cyclePhase === "interim") {
       const heya = world.heyas.get(r.heyaId);
       if (heya) {
-        const bashoName = world.currentBashoName ?? "upcoming";
+        const bashoName = world.competition.bashoName ?? "upcoming";
         const gomenfudaImpact = recordGomenfuda(world, heya, r, bashoName, "injury");
         builder.merge(gomenfudaImpact);
       }

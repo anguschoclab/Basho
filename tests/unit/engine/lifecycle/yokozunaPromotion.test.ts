@@ -43,6 +43,7 @@ describe("Yokozuna Promotion Logic", () => {
       activeRikishiIds: new Set([mockRikishiId]),
       history: { ledger: [], historyIndex },
       economy: { mediaState },
+      competition: {},
       currentBasho: {
         bashoName: "hatsu",
         bashoNumber: 1,

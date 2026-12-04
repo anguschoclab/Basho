@@ -229,7 +229,7 @@ describe("L4.9: save/load integrity — field parity", () => {
 
   it("round-trips currentBanzuke and historyIndex (banzuke snapshot persistence)", () => {
     const world = makeMockWorld();
-    world.currentBanzuke = {
+    world.competition.banzuke = {
       year: 2025,
       bashoNumber: 2,
       divisions: {
@@ -260,7 +260,7 @@ describe("L4.9: save/load integrity — field parity", () => {
           sortKey: "202501",
         },
       },
-      banzukeByBasho: { "2025-1": world.currentBanzuke },
+      banzukeByBasho: { "2025-1": world.competition.banzuke },
       rikishi: {
         r1: [
           {
@@ -282,7 +282,7 @@ describe("L4.9: save/load integrity — field parity", () => {
       JSON.parse(JSON.stringify(SerializationService.serializeWorld(world)))
     );
 
-    expect(loaded.currentBanzuke).toEqual(world.currentBanzuke);
+    expect(loaded.competition.banzuke).toEqual(world.competition.banzuke);
     expect(loaded.history.historyIndex).toEqual(world.history.historyIndex);
   });
 });

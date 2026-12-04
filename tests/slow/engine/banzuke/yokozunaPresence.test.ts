@@ -33,7 +33,7 @@ describe("Yokozuna Presence Logic Validation", () => {
     const TOTAL_BASHO = 12; // 2 years verification
 
     for (let i = 0; i < TOTAL_BASHO; i++) {
-      const bashoName = currentWorld.currentBashoName || "hatsu";
+      const bashoName = currentWorld.competition.bashoName || "hatsu";
       const simSeed = `${seed}-${i}`;
 
       // 1. Simulate matches

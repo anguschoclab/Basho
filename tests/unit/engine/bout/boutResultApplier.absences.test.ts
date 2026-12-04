@@ -45,6 +45,7 @@ function makeWorld(opts?: {
   });
 
   const world: Partial<WorldState> = {
+    competition: {},
     rikishi: new Map([
       ["east", east],
       ["west", west],
@@ -137,6 +138,7 @@ function makeFusenshoWorld(opts?: {
   });
 
   const world: Partial<WorldState> = {
+    competition: {},
     rikishi: new Map([
       ["east", east],
       ["west", west],

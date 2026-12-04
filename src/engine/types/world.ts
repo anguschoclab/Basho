@@ -389,7 +389,6 @@ export interface WorldState {
   dayIndexGlobal: number;
   cyclePhase: CyclePhase;
 
-  currentBashoName?: BashoName;
   currentBasho?: BashoState;
   /** Consecutive basho with no active yokozuna — used for prestige promotion. */
   yokozunaVacancyStreak?: number;
@@ -428,7 +427,6 @@ export interface WorldState {
   tutorialState?: TutorialState;
   playerHeyaId?: Id;
 
-  currentBanzuke?: BanzukeSnapshot;
   closedHeyas?: Map<Id, ClosedHeyaRecord>;
 
   ozekiKadoban?: OzekiKadobanMap;

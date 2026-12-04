@@ -105,7 +105,7 @@ describe("applyBashoPatronage", () => {
           economics: econ(0),
         })
       );
-      w.currentBashoName = "haru";
+      w.competition.bashoName = "haru";
       return w;
     };
     const a = resolveImpacts(mk(), [applyBashoPatronage(mk())]);

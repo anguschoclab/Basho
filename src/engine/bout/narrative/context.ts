@@ -398,7 +398,7 @@ function beatInjuryRecovery(p: PbpPipeline): void {
         r,
         "return_from_kyujo",
         { bashosMissed: 1 },
-        `return-kyujo-${r.id}-${world.year}-${world.currentBashoName ?? ""}`
+        `return-kyujo-${r.id}-${world.year}-${world.competition.bashoName ?? ""}`
       );
       for (const line of kyujoReturnLines) {
         push(line.text, "pre_bout", ["comeback", "injury"]);

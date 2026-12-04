@@ -23,7 +23,7 @@ function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
     year: 2026,
     week: 5,
     cyclePhase: "interim",
-    currentBashoName: "hatsu",
+    competition: { bashoName: "hatsu" },
     calendar: { currentWeek: 5 },
     rikishi: new Map(),
     activeRikishiIds: new Set(),

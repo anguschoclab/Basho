@@ -14,7 +14,7 @@ import type { Rikishi } from "../../src/engine/types/rikishi";
  *   - `world.rikishi` / `world.heyas` are plain objects (Map → Record)
  *   - `world.history.ledger` is BashoResult[] (last entry = most recent basho)
  *   - `world.history.awardLog` is AwardLogEntry[]
- *   - `world.currentBanzuke` / `world.history.historyIndex` are plain snapshots/index
+ *   - `world.competition.banzuke` / `world.history.historyIndex` are plain snapshots/index
  *   - `world.currentBasho` is the serialized BashoState or undefined
  */
 
@@ -53,7 +53,10 @@ export interface SerializedWorld {
         matches?: unknown[];
       } & Record<string, unknown>)
     | null;
-  currentBanzuke?: BanzukeSnapshot | null;
+  competition?: {
+    bashoName?: string;
+    banzuke?: BanzukeSnapshot | null;
+  };
   history: {
     ledger: BashoResult[];
     awardLog?: AwardLogEntry[];

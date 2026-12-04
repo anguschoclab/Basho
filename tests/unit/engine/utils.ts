@@ -156,6 +156,8 @@ type MockWorldOverrides = Omit<Partial<WorldState>, "history" | "training"> & {
   sparringPairs?: WorldState["training"]["sparringPairs"];
   bashoNpcPosture?: WorldState["training"]["bashoNpcPosture"];
   customKeshoConfigs?: WorldState["training"]["customKeshoConfigs"];
+  currentBashoName?: WorldState["competition"]["bashoName"];
+  currentBanzuke?: WorldState["competition"]["banzuke"];
 };
 
 function historyFromOverrides(overrides: MockWorldOverrides): WorldState["history"] {
@@ -205,6 +207,13 @@ function trainingFromOverrides(overrides: MockWorldOverrides): WorldState["train
   };
 }
 
+function competitionFromOverrides(overrides: MockWorldOverrides): WorldState["competition"] {
+  const nested: Partial<WorldState["competition"]> = { ...(overrides.competition ?? {}) };
+  if (overrides.currentBashoName !== undefined) nested.bashoName = overrides.currentBashoName;
+  if (overrides.currentBanzuke !== undefined) nested.banzuke = overrides.currentBanzuke;
+  return nested;
+}
+
 export function makeMockWorld(overrides: MockWorldOverrides = {}): WorldState {
   const {
     history: _historyOverride,
@@ -222,6 +231,9 @@ export function makeMockWorld(overrides: MockWorldOverrides = {}): WorldState {
     sparringPairs: _sparringPairs,
     bashoNpcPosture: _bashoNpcPosture,
     customKeshoConfigs: _customKeshoConfigs,
+    competition: _competitionOverride,
+    currentBashoName: _currentBashoName,
+    currentBanzuke: _currentBanzuke,
     ...worldOverrides
   } = overrides;
   const seed = overrides.seed || "test-seed";
@@ -269,6 +281,7 @@ export function makeMockWorld(overrides: MockWorldOverrides = {}): WorldState {
     ...worldOverrides,
     history: historyFromOverrides(overrides),
     training: trainingFromOverrides(overrides),
+    competition: competitionFromOverrides(overrides),
   } as WorldState;
 }
 

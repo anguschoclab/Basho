@@ -139,7 +139,7 @@ export function executeMerger(
   const record: ClosedHeyaRecord = {
     ...source,
     closedAtYear: world.year,
-    closedAtBasho: world.currentBashoName,
+    closedAtBasho: world.competition.bashoName,
     mergedInto: target.id,
     closureReason: reason,
     rikishiIds: transferredRikishiIds,

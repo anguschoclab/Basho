@@ -56,7 +56,7 @@ export function generateKeshoMawashi(
   const colors = generateColors(origin, palette, rng);
 
   // Apply seasonal influence
-  const season = getSeasonFromBasho(world.currentBashoName || "hatsu");
+  const season = getSeasonFromBasho(world.competition.bashoName || "hatsu");
   const seasonalColors = applySeasonalColorInfluence(colors, season, rng);
 
   // Generate pattern
@@ -124,7 +124,7 @@ export function generateKeshoMawashi(
     inspiredByOyakataId: oyakata?.id,
     inspiredByFormerShikona: oyakata?.formerShikona,
     heyaBrandId: heya?.brandIdentityId || "",
-    createdAt: { year: world.year, basho: world.currentBashoName || "unknown" },
+    createdAt: { year: world.year, basho: world.competition.bashoName || "unknown" },
     description: generateDescription(tier, origin, seasonalMainSymbol, palette),
   };
 }
@@ -156,7 +156,7 @@ export function upgradeKeshoMawashi(
     tier: newTier,
     goldThreadDensity: Math.max(mawashi.goldThreadDensity, newGoldDensity),
     tertiarySymbol: newTertiary,
-    updatedAt: { year: world.year, basho: world.currentBashoName || "unknown" },
+    updatedAt: { year: world.year, basho: world.competition.bashoName || "unknown" },
     description: `${mawashi.description} (Upgraded to ${newTier} tier)`,
   };
 }
@@ -178,7 +178,7 @@ export function generateYokozunaTsuna(world: WorldState, rikishi: Rikishi): Yoko
 
   return {
     rikishiId: rikishi.id,
-    conferredAt: { year: world.year, basho: world.currentBashoName || "unknown" },
+    conferredAt: { year: world.year, basho: world.competition.bashoName || "unknown" },
     style: rng.pick(styles),
     ropeColor,
     paperTassels: 5 + rng.int(0, 2), // 5-7 tassels

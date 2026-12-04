@@ -118,7 +118,7 @@ describe("V22-24 — san'yaku allowance composes with basho patronage", () => {
 
     const contested = 15; // 8 wins + 7 losses → full allowance band
     const allowance = jsaSanyakuBashoAllowance("komusubi", contested);
-    const bashoKey = `${world.year ?? 0}_${world.currentBashoName ?? world.week ?? 0}`;
+    const bashoKey = `${world.year ?? 0}_${world.competition.bashoName ?? world.week ?? 0}`;
     const patronRng = rngForWorld(world, "economy", `patronage_komu_${bashoKey}`);
     const gift = Math.round(
       PATRONAGE_BASHO_BASE_BY_RANK.komusubi *

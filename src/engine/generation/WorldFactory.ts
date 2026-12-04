@@ -109,7 +109,7 @@ export function generateInitialWorld(seed: string): WorldState {
     // Start in interim: preflight transitions interim → banzuke_reveal → pre_basho → active_basho.
     // currentBashoName points at the upcoming basho (hatsu) so transitions flow correctly.
     cyclePhase: "interim",
-    currentBashoName: "hatsu",
+    competition: { bashoName: "hatsu" },
     runtime: {},
     recruitment: {},
     economy: {
@@ -148,7 +148,6 @@ export function generateInitialWorld(seed: string): WorldState {
     settings: { archiveMode: "standard" },
     isInitialSeed: true,
     training: { heyaStates: new Map() },
-    competition: {},
     // Officials: gyoji and shimpan pools for bout officiation
     gyojiPool: generateInitialGyojiPool(seed),
     shimpanPool: generateInitialShimpanPool(seed),

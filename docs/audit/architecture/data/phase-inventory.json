@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-04",
-  "commit": "44e23fdd4",
+  "commit": "12328e6c2",
   "phases": [
     {
       "path": "src/engine/tick/phases/boundHistoryArrays.ts",

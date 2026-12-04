@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-04",
-  "commit": "44e23fdd4",
+  "commit": "12328e6c2",
   "fields": [
     {
       "name": "activeChains",
@@ -401,32 +401,65 @@
     },
     {
       "name": "competition",
-      "persisted": false,
+      "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 14,
+      "referenceCount": 42,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",
         "src/engine/core/StateImpact.ts",
         "src/engine/core/impactMerge.ts",
         "src/engine/core/world.ts",
+        "src/engine/tick/phases/phase01_week_governance.ts",
         "src/engine/tick/phases/phase01_week_npc_ai.ts"
       ],
       "readerCandidates": [
+        "src/components/dashboard/CalendarWidget.tsx",
         "src/components/hof/HofTabs.tsx",
+        "src/engine/almanac/career.ts",
+        "src/engine/banzuke/publish/performance.ts",
+        "src/engine/banzuke/publish/snapshot.ts",
+        "src/engine/bout/boutResultApplier.ts",
+        "src/engine/bout/narrative/context.ts",
         "src/engine/calendar/calendar.ts",
+        "src/engine/economy/OutsideIncomeService.ts",
+        "src/engine/economy/mergers.ts",
+        "src/engine/generation/WorldFactory.ts",
+        "src/engine/governance/services/YokozunaService.ts",
         "src/engine/health/HealthActions.ts",
+        "src/engine/history/history.ts",
+        "src/engine/history/historyIndex.ts",
+        "src/engine/history/records.ts",
+        "src/engine/keshoMawashi/KeshoMawashiFactory.ts",
+        "src/engine/lifecycle/BashoManager.ts",
         "src/engine/lifecycle/concludeBasho.ts",
         "src/engine/narrative/glossary/terms.ts",
         "src/engine/npc/advisor/AdvisorService.ts",
         "src/engine/npc/agents/RecruitmentAgent.ts",
-        "src/engine/tick/pipelines/bashoPipeline.ts"
+        "src/engine/persistence/SaveSlotService.ts",
+        "src/engine/persistence/SerializationService.ts",
+        "src/engine/persistence/saveload.ts",
+        "src/engine/simulation/AutoSimService.ts",
+        "src/engine/tick/phases/phase00_preflight.ts",
+        "src/engine/tick/phases/phase01_week_health.ts",
+        "src/engine/tick/pipelines/bashoPipeline.ts",
+        "src/engine/types/save.ts",
+        "src/engine/worker/commands/heya.ts",
+        "src/pages/BanzukePage.tsx",
+        "src/presenters/projections/dashboardProjections.ts",
+        "src/presenters/projections/recapBanzukeRevealProjections.ts",
+        "src/state/game/bashoSlice.ts"
       ],
-      "presenterRefs": [],
+      "presenterRefs": [
+        "src/presenters/projections/dashboardProjections.ts",
+        "src/presenters/projections/recapBanzukeRevealProjections.ts"
+      ],
       "uiRefs": [
-        "src/components/hof/HofTabs.tsx"
+        "src/components/dashboard/CalendarWidget.tsx",
+        "src/components/hof/HofTabs.tsx",
+        "src/pages/BanzukePage.tsx"
       ],
-      "classification": "UNCLASSIFIED"
+      "classification": "PERSISTED_CANDIDATE"
     },
     {
       "name": "culture",
@@ -486,37 +519,10 @@
       "classification": "PERSISTED_CANDIDATE"
     },
     {
-      "name": "currentBanzuke",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 12,
-      "writerCandidates": [
-        "src/engine/banzuke/publish/snapshot.ts",
-        "src/engine/core/StateImpact.ts"
-      ],
-      "readerCandidates": [
-        "src/engine/banzuke/BanzukePublisher.ts",
-        "src/engine/banzuke/banzukeOps.ts",
-        "src/engine/banzuke/banzukeQuota.ts",
-        "src/engine/banzuke/banzukeScoring.ts",
-        "src/engine/banzuke/banzukeSnapshot.ts",
-        "src/engine/banzuke/publish/performance.ts",
-        "src/engine/history/historyIndex.ts",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/types/save.ts",
-        "src/presenters/projections/recapBanzukeRevealProjections.ts"
-      ],
-      "presenterRefs": [
-        "src/presenters/projections/recapBanzukeRevealProjections.ts"
-      ],
-      "uiRefs": [],
-      "classification": "PERSISTED_CANDIDATE"
-    },
-    {
       "name": "currentBasho",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 130,
+      "referenceCount": 121,
       "writerCandidates": [
         "src/engine/banzuke/publish/snapshot.ts",
         "src/engine/bout/boutResultApplier.ts",
@@ -530,7 +536,6 @@
         "src/engine/lifecycle/concludeBasho.ts",
         "src/engine/tick/phases/phase00_preflight.ts",
         "src/engine/tick/phases/phase01_basho_bouts.ts",
-        "src/engine/tick/phases/phase01_week_governance.ts",
         "src/engine/tick/phases/phase01_week_health.ts"
       ],
       "readerCandidates": [
@@ -552,7 +557,6 @@
         "src/components/stable/StablePageTabs.tsx",
         "src/components/stable/StableStatsTable.tsx",
         "src/constants/ui/heyaPreview.ts",
-        "src/engine/almanac/career.ts",
         "src/engine/almanac/narrativeEnrichment.ts",
         "src/engine/almanac/snapshot.ts",
         "src/engine/attendance/attendanceNarrative.ts",
@@ -581,7 +585,6 @@
         "src/engine/economy/OutsideIncomeService.ts",
         "src/engine/economy/TravelAllowanceService.ts",
         "src/engine/economy/economics.ts",
-        "src/engine/economy/mergers.ts",
         "src/engine/events/events.ts",
         "src/engine/generation/CandidateBuilder.ts",
         "src/engine/generation/WorldFactory.ts",
@@ -592,7 +595,6 @@
         "src/engine/history/historyIndex.ts",
         "src/engine/history/prestige.ts",
         "src/engine/history/records.ts",
-        "src/engine/keshoMawashi/KeshoMawashiFactory.ts",
         "src/engine/lifecycle/BashoHistory.ts",
         "src/engine/lifecycle/PrizeDistribution.ts",
         "src/engine/lifecycle/RegistryService.ts",
@@ -610,9 +612,7 @@
         "src/engine/npc/decision/shouldHaltAdvance.ts",
         "src/engine/npc/planOutcomes.ts",
         "src/engine/npc/weekly/agents.ts",
-        "src/engine/persistence/SaveSlotService.ts",
         "src/engine/persistence/SerializationService.ts",
-        "src/engine/persistence/saveload.ts",
         "src/engine/recruitment/ScoutingService.ts",
         "src/engine/simulation/AutoSimService.ts",
         "src/engine/simulation/TournamentSimulator.ts",
@@ -625,22 +625,26 @@
         "src/engine/types/economy.ts",
         "src/engine/types/rikishi.ts",
         "src/engine/types/save.ts",
-        "src/engine/worker/commands/heya.ts",
         "src/engine/worker/digestProjections.ts",
         "src/hooks/useKenshoData.ts",
-        "src/pages/BanzukePage.tsx",
         "src/pages/BashoPage.tsx",
         "src/pages/SchedulePage.tsx",
         "src/pages/TrendsPage.tsx",
         "src/presenters/projections/bashoProjections.ts",
-        "src/presenters/projections/bashoUI.ts"
+        "src/presenters/projections/bashoUI.ts",
+        "src/presenters/projections/boutProjections.ts",
+        "src/presenters/projections/cornerAdviceProjection.ts",
+        "src/presenters/projections/eventProjections.ts",
+        "src/presenters/projections/kachiNokori.ts",
+        "src/presenters/projections/nakabiProjections.ts",
+        "src/presenters/projections/promotionProjections.ts",
+        "src/presenters/projections/recapKachiNokoriProjections.ts"
       ],
       "presenterRefs": [
         "src/presenters/projections/bashoProjections.ts",
         "src/presenters/projections/bashoUI.ts",
         "src/presenters/projections/boutProjections.ts",
         "src/presenters/projections/cornerAdviceProjection.ts",
-        "src/presenters/projections/dashboardProjections.ts",
         "src/presenters/projections/eventProjections.ts",
         "src/presenters/projections/kachiNokori.ts",
         "src/presenters/projections/nakabiProjections.ts",
@@ -670,54 +674,9 @@
         "src/components/scouting/MyStableTab.tsx",
         "src/components/stable/StablePageTabs.tsx",
         "src/components/stable/StableStatsTable.tsx",
-        "src/pages/BanzukePage.tsx",
         "src/pages/BashoPage.tsx",
         "src/pages/SchedulePage.tsx",
         "src/pages/TrendsPage.tsx"
-      ],
-      "classification": "PERSISTED_CANDIDATE"
-    },
-    {
-      "name": "currentBashoName",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 26,
-      "writerCandidates": [
-        "src/engine/banzuke/publish/snapshot.ts",
-        "src/engine/core/StateImpact.ts",
-        "src/engine/history/records.ts",
-        "src/engine/tick/phases/phase01_week_governance.ts"
-      ],
-      "readerCandidates": [
-        "src/components/dashboard/CalendarWidget.tsx",
-        "src/engine/almanac/career.ts",
-        "src/engine/bout/boutResultApplier.ts",
-        "src/engine/bout/narrative/context.ts",
-        "src/engine/economy/OutsideIncomeService.ts",
-        "src/engine/economy/mergers.ts",
-        "src/engine/generation/WorldFactory.ts",
-        "src/engine/governance/services/YokozunaService.ts",
-        "src/engine/history/history.ts",
-        "src/engine/keshoMawashi/KeshoMawashiFactory.ts",
-        "src/engine/lifecycle/BashoManager.ts",
-        "src/engine/persistence/SaveSlotService.ts",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/persistence/saveload.ts",
-        "src/engine/simulation/AutoSimService.ts",
-        "src/engine/tick/phases/phase00_preflight.ts",
-        "src/engine/tick/phases/phase01_week_health.ts",
-        "src/engine/types/save.ts",
-        "src/engine/worker/commands/heya.ts",
-        "src/pages/BanzukePage.tsx",
-        "src/presenters/projections/dashboardProjections.ts",
-        "src/state/game/bashoSlice.ts"
-      ],
-      "presenterRefs": [
-        "src/presenters/projections/dashboardProjections.ts"
-      ],
-      "uiRefs": [
-        "src/components/dashboard/CalendarWidget.tsx",
-        "src/pages/BanzukePage.tsx"
       ],
       "classification": "PERSISTED_CANDIDATE"
     },

@@ -176,9 +176,9 @@ export function buildHistoryIndex(args: {
 
   idx.bashoKeys = Array.from(new Set(idx.bashoKeys)).sort(compareBashoKey);
 
-  if (world.currentBanzuke) {
-    const ck = makeBashoKey(world.currentBanzuke.year, world.currentBanzuke.bashoNumber);
-    if (!idx.banzukeByBasho[ck]) idx.banzukeByBasho[ck] = world.currentBanzuke;
+  if (world.competition.banzuke) {
+    const ck = makeBashoKey(world.competition.banzuke.year, world.competition.banzuke.bashoNumber);
+    if (!idx.banzukeByBasho[ck]) idx.banzukeByBasho[ck] = world.competition.banzuke;
   }
 
   if (performanceByBasho) {

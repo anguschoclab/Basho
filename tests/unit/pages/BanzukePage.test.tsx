@@ -81,7 +81,7 @@ function makeRow(rankKey: string, eastName: string, westName: string, overrides:
 
 function mockUseGame(world: any | null) {
   vi.mocked(GameContext.useGame).mockReturnValue({
-    state: { world },
+    state: { world: world ? { competition: {}, ...world } : world },
     updateWorld: vi.fn(),
   } as any);
 }

@@ -16,7 +16,7 @@ describe("generateCareerRecord", () => {
   it("generates a predictable baseline career record", () => {
     const world = makeMockWorld();
     world.year = 2024;
-    world.currentBashoName = "hatsu";
+    world.competition.bashoName = "hatsu";
     const rikishi = mockRikishi("r1", { shikona: "Test", rank: "jonokuchi" });
 
     // Seed 123 provides a predictable sequence of numbers for generation
@@ -39,7 +39,7 @@ describe("generateCareerRecord", () => {
   it("calculates debut year and history duration predictably", () => {
     const world = makeMockWorld();
     world.year = 2024;
-    world.currentBashoName = "natsu";
+    world.competition.bashoName = "natsu";
     // Starting rank affects career length multiplier
     const rikishi = mockRikishi("r2", { shikona: "Test2", rank: "makushita", debutYear: 2020 });
 

@@ -132,7 +132,7 @@ export function onBashoEnded(world: WorldState): StateImpact {
 
   // W AA14 — a new annual-wins leader crowned at the year's final basho is
   // a headline record ("most wins in a year — first since X").
-  if (world.currentBashoName === "kyushu") {
+  if (world.competition.bashoName === "kyushu") {
     const newLeader = updatedRecords.allTime.mostWinsInYear[0];
     if (
       newLeader &&

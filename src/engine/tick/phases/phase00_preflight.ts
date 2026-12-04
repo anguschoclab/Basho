@@ -130,7 +130,7 @@ function checkPhaseTransition(
   switch (world.cyclePhase) {
     case "pre_basho": {
       if ((world.runtime.interimDaysRemaining ?? 0) <= 0) {
-        const bashoName = world.currentBashoName || "hatsu";
+        const bashoName = world.competition.bashoName || "hatsu";
         const basho = initializeBasho(world, bashoName);
 
         const nextPhase: CyclePhase = "active_basho";
@@ -174,7 +174,7 @@ function checkPhaseTransition(
       if ((world.runtime.postBashoDays ?? 0) <= 0) {
         const nextPhase: CyclePhase = "interim";
         builder.updateWorldField("cyclePhase", nextPhase);
-        const current = world.currentBashoName ?? "hatsu";
+        const current = world.competition.bashoName ?? "hatsu";
         const next = getNextBasho(current);
         builder.updateRuntime({ interimDaysRemaining: getInterimWeeks(current, next) * 7 - 7 });
         // Publish the next banzuke at the post_basho → interim boundary —

@@ -60,7 +60,7 @@ function withdrawRikishiCmd(rt: WorkerRuntime, cmd: Cmd<"WITHDRAW_RIKISHI">): Co
     const r = rt.world.rikishi.get(cmd.rikishiId);
     const heya = r ? rt.world.heyas.get(r.heyaId) : undefined;
     if (r && heya && rt.world.cyclePhase === "active_basho") {
-      const bashoName = rt.world.currentBashoName ?? "current";
+      const bashoName = rt.world.competition.bashoName ?? "current";
       impacts.push(recordGomenfuda(rt.world, heya, r, bashoName, "injury"));
     }
     rt.world = resolveImpacts(rt.world, impacts);

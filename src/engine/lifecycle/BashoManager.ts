@@ -48,7 +48,7 @@ export function buildStartBashoImpact(world: WorldState, bashoName?: BashoName):
   if (world.cyclePhase === "active_basho")
     return createImpactBuilder("buildStartBashoImpact").build();
 
-  const name: BashoName = bashoName || world.currentBashoName || "hatsu";
+  const name: BashoName = bashoName || world.competition.bashoName || "hatsu";
 
   // Initialize new basho state
   const basho = initializeBasho(world, name);

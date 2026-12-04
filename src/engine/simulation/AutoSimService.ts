@@ -116,7 +116,7 @@ export function runAutoSim(
     runtime: { ...world.runtime, autonomousPolicy: config.delegationPolicy, autonomousSim: true },
   };
   while (bashoSimulated < targetBasho) {
-    const bashoName = currentWorld.currentBashoName || "hatsu";
+    const bashoName = currentWorld.competition.bashoName || "hatsu";
     // `bashoSimulated` serial guarantees uniqueness: same-named basho can
     // legitimately repeat inside one world.year (mid-hatsu year roll —
     // see nextBashoRecordId), and year+name alone would re-mint the

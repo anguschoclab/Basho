@@ -139,7 +139,6 @@ function serializeWorld(world: WorldState): SerializedWorldState {
     year: world.year,
     week: world.week,
     cyclePhase: world.cyclePhase,
-    currentBashoName: world.currentBashoName,
     heyas: mapToObject(world.heyas),
     personIdentities: mapToObject(world.personIdentities || new Map()),
     culture: world.culture,
@@ -154,7 +153,6 @@ function serializeWorld(world: WorldState): SerializedWorldState {
     events: world.events,
     rivalriesState: world.rivalriesState,
     playerHeyaId: world.playerHeyaId,
-    currentBanzuke: world.currentBanzuke,
     dayIndexGlobal: world.dayIndexGlobal,
     ozekiKadoban: world.ozekiKadoban || {},
     settings: world.settings,
@@ -329,7 +327,6 @@ function deserializeWorld(serialized: SerializedWorldState): WorldState {
     week: serialized.week,
     dayIndexGlobal: serialized.dayIndexGlobal ?? 0,
     cyclePhase: serialized.cyclePhase || "interim",
-    currentBashoName: serialized.currentBashoName,
 
     heyas: objectToMap(heyasObj),
     personIdentities: objectToMap(s.personIdentities || {}),
@@ -353,7 +350,6 @@ function deserializeWorld(serialized: SerializedWorldState): WorldState {
     // the metagame it was saved in, not revert to a fresh "classic" era.
     meta: s.meta ?? { tone: "classic" as const, drift: {} },
     playerHeyaId: serialized.playerHeyaId,
-    currentBanzuke: serialized.currentBanzuke,
     ozekiKadoban: s.ozekiKadoban,
     settings: s.settings || { archiveMode: "standard" },
 

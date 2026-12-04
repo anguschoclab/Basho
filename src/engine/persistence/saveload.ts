@@ -155,7 +155,7 @@ export function exportSave(
 ): { json: string; filename: string } {
   const save = createSaveGame(world, undefined, undefined, timestampISO);
   const json = stringifySave(save, 2);
-  const base = filename?.trim() || `basho_${world.year}_${world.currentBashoName || "save"}`;
+  const base = filename?.trim() || `basho_${world.year}_${world.competition.bashoName || "save"}`;
   // Callers pass a display name ("Manual Save") — a downloaded file needs the
   // .json extension or the OS won't associate it (V18-B06).
   const resolvedFilename = /\.json$/i.test(base) ? base : `${base}.json`;

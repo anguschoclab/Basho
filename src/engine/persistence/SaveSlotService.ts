@@ -77,7 +77,7 @@ export const SaveSlotService = {
           key,
           slotName,
           year: save.world.year,
-          bashoName: save.world.currentBashoName,
+          bashoName: save.world.competition?.bashoName,
           playerHeyaName: playerHeya?.name,
           savedAt: save.lastSavedAtISO,
           version: save.version,

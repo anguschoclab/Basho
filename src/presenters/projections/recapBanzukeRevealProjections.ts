@@ -2,7 +2,7 @@
  * recapBanzukeRevealProjections.ts
  *
  * Builds the reveal entries for the post-basho BanzukeReveal overlay:
- * compares the just-published banzuke (world.currentBanzuke) against the
+ * compares the just-published banzuke (world.competition.banzuke) against the
  * snapshot the basho was fought on — indexed under the previous basho key
  * in historyIndex.banzukeByBasho — and maps each rank change to a display
  * row.
@@ -41,7 +41,7 @@ export function buildBanzukeRevealEntries(
   maxEntries = 20
 ): BanzukeRevealEntry[] {
   if (!world || !lastBasho) return [];
-  const currentBanzuke = world.currentBanzuke;
+  const currentBanzuke = world.competition.banzuke;
   const historyIndex = world.history.historyIndex;
   if (!currentBanzuke || !historyIndex) return [];
 

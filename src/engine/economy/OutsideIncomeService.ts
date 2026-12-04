@@ -92,7 +92,7 @@ export function payMonthlyEndorsements(world: WorldState): StateImpact {
  */
 export function applyBashoPatronage(world: WorldState): StateImpact {
   const builder = createImpactBuilder("applyBashoPatronage");
-  const bashoKey = `${world.year ?? 0}_${world.currentBashoName ?? world.week ?? 0}`;
+  const bashoKey = `${world.year ?? 0}_${world.competition.bashoName ?? world.week ?? 0}`;
 
   for (const rikishiId of world.activeRikishiIds) {
     const rikishi = getRikishi(world, rikishiId);

@@ -28,11 +28,11 @@ export function generateCareerSnapshot(world: WorldState, rikishi: Rikishi): Car
   const rng = rngForWorld(
     world,
     "history",
-    `career_${rikishi.id}_${world.year}_${world.currentBashoName}`
+    `career_${rikishi.id}_${world.year}_${world.competition.bashoName}`
   );
   const bashoId = lastBasho
     ? lastBasho.id
-    : `${world.year}-${world.currentBashoName || "Honbasho"}`;
+    : `${world.year}-${world.competition.bashoName || "Honbasho"}`;
 
   return {
     id: rng.uuid("CH"),
@@ -40,7 +40,7 @@ export function generateCareerSnapshot(world: WorldState, rikishi: Rikishi): Car
 
     year: world.year,
     month: world.calendar?.month ?? 1,
-    bashoName: world.currentBashoName || "Honbasho",
+    bashoName: world.competition.bashoName || "Honbasho",
 
     rank: rikishi.rank,
     division: rikishi.division,
@@ -106,7 +106,7 @@ export function runHistoryUpdates(world: WorldState): StateImpact {
         id: rng.uuid("ML"),
         type: "yusho",
         title: "Tournament Champion (優勝)",
-        description: `Won the ${world.currentBashoName || "basho"} with a record of ${rikishi.currentBashoWins}-${rikishi.currentBashoLosses}.`,
+        description: `Won the ${world.competition.bashoName || "basho"} with a record of ${rikishi.currentBashoWins}-${rikishi.currentBashoLosses}.`,
         date: { year, month },
       });
     }

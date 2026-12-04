@@ -36,7 +36,7 @@ export default function BanzukePage() {
         <PageHeader
           eyebrow="TOURNAMENT"
           title="Official Rankings"
-          lede={`${world.year} ${world.currentBashoName ?? "Upcoming"} · ${banzukeDigest.totalWrestlerCount} wrestlers listed`}
+          lede={`${world.year} ${world.competition.bashoName ?? "Upcoming"} · ${banzukeDigest.totalWrestlerCount} wrestlers listed`}
         />
 
         {/* Pyramid + controls row */}

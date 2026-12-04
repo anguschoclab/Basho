@@ -482,7 +482,7 @@ function mergeMediaUpdate(
       world,
       result,
       day: match.day,
-      bashoName: world.currentBashoName,
+      bashoName: world.competition.bashoName,
       division: east.division,
       rivalries: world.rivalriesState,
     })

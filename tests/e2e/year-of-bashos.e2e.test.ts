@@ -210,7 +210,7 @@ test(`Year of Bashos: 6 honbasho, calendar rollover, banzuke movement, award + w
     const postBashoPredicate = `(w) =>
       Array.isArray(w.history?.ledger) && w.history.ledger.length >= ${i + 1} &&
       !!w.history.ledger[${i}] && !!w.history.ledger[${i}].nextBanzuke &&
-      !!w.currentBanzuke && !!w.history.historyIndex &&
+      !!w.competition?.banzuke && !!w.history.historyIndex &&
       !!w.history.historyIndex.banzukeByBasho[
         w.history.ledger[${i}].year + "-" + w.history.ledger[${i}].bashoNumber]`;
     let world;
@@ -279,7 +279,7 @@ test(`Year of Bashos: 6 honbasho, calendar rollover, banzuke movement, award + w
     }
 
     // ── Banzuke publication ───────────────────────────────────────────
-    const current = world.currentBanzuke;
+    const current = world.competition?.banzuke;
     expect(current?.divisions, `basho ${i + 1}: currentBanzuke published`).toBeTruthy();
     expect(last.nextBanzuke, `basho ${i + 1}: history entry carries nextBanzuke`).toBeTruthy();
     expect(last.nextBanzuke).toEqual(current);

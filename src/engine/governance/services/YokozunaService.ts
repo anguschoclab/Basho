@@ -54,7 +54,7 @@ function getChairmanFavorite(world: WorldState): Id | null {
   const rng = rngForWorld(
     world,
     "narrative",
-    `ydc_favorite_${world.year}-${world.currentBashoName ?? "hatsu"}`
+    `ydc_favorite_${world.year}-${world.competition.bashoName ?? "hatsu"}`
   );
   return active[Math.floor(rng.next() * active.length)].id;
 }
@@ -265,7 +265,7 @@ function evaluateOneYokozuna(
   const kihakuScore = rikishi.kihakuIsenScore ?? 50;
 
   const ydcRng = rngFromSeed(
-    `ydc-${rikishi.id}-${world.year}-${world.currentBashoName ?? "hatsu"}`,
+    `ydc-${rikishi.id}-${world.year}-${world.competition.bashoName ?? "hatsu"}`,
     "narrative",
     "ydc"
   );
@@ -401,7 +401,7 @@ function evaluateActiveYokozuna(
   world: WorldState,
   builder: ReturnType<typeof createImpactBuilder>
 ): void {
-  const chairmanName = getChairmanName(`${world.year}-${world.currentBashoName ?? "hatsu"}`);
+  const chairmanName = getChairmanName(`${world.year}-${world.competition.bashoName ?? "hatsu"}`);
   const favoriteId = getChairmanFavorite(world);
 
   const kkYokozuna: Rikishi[] = [];
@@ -516,7 +516,7 @@ function processYDCCouncil(world: WorldState): StateImpact {
   // the tachiai, cushion-throwing after upsets).
   const etiquetteRng = rngForWorld(world, "narrative", "ydc_etiquette");
   if (etiquetteRng.next() < YDC_ETIQUETTE_CHANCE) {
-    const chairmanName = getChairmanName(`${world.year}-${world.currentBashoName ?? "hatsu"}`);
+    const chairmanName = getChairmanName(`${world.year}-${world.competition.bashoName ?? "hatsu"}`);
     const line = BardEngine.resolve(etiquetteRng, "ydc_accountability.fan_etiquette", {
       CHAIRMAN: chairmanName,
     });

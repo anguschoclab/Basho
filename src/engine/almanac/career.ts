@@ -90,7 +90,7 @@ export function generateCareerRecord(
   let currentWinStreak = 0;
   let longestWinStreak = 0;
 
-  const worldBasho = world.currentBashoName || "hatsu";
+  const worldBasho = world.competition.bashoName || "hatsu";
   const worldBashoIndex = bashoNames.indexOf(worldBasho);
 
   for (let i = 0; i < careerBasho; i++) {

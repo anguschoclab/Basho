@@ -30,6 +30,8 @@ type MockWorldOverrides = Omit<Partial<WorldState>, "history" | "training"> & {
   sparringPairs?: WorldState["training"]["sparringPairs"];
   bashoNpcPosture?: WorldState["training"]["bashoNpcPosture"];
   customKeshoConfigs?: WorldState["training"]["customKeshoConfigs"];
+  currentBashoName?: WorldState["competition"]["bashoName"];
+  currentBanzuke?: WorldState["competition"]["banzuke"];
 };
 
 function historyFromOverrides(overrides: MockWorldOverrides): WorldState["history"] {
@@ -123,7 +125,12 @@ export const MockFactory = {
       ...worldOverrides,
       history: historyFromOverrides(overrides),
       training: trainingFromOverrides(overrides),
-      competition: { ...(overrides.competition ?? {}) },
+      competition: (() => {
+        const nested = { ...(overrides.competition ?? {}) };
+        if (overrides.currentBashoName !== undefined) nested.bashoName = overrides.currentBashoName;
+        if (overrides.currentBanzuke !== undefined) nested.banzuke = overrides.currentBanzuke;
+        return nested;
+      })(),
       economy: { mediaState: {
         version: "1.0.0",
         heyaPressure: {},

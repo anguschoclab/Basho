@@ -110,7 +110,7 @@ function processPostBashoCouncil(builder: ImpactBuilder, world: WorldState): voi
     const pledgeRng = rngForWorld(world, "narrative", `pledge_${r.id}_${world.year}`);
     if (pledgeRng.next() >= PLEDGE_CHANCE) continue;
     builder.updateRikishi(r.id, {
-      pledge: { goal: "sekitori", madeYear: world.year, madeBasho: world.currentBashoName ?? "" },
+      pledge: { goal: "sekitori", madeYear: world.year, madeBasho: world.competition.bashoName ?? "" },
     });
     builder.logEvent(
       "BASHO_STATUS",

@@ -69,7 +69,7 @@ test("Full Basho Lifecycle: seed -> wizard -> 15-day basho -> awards + banzuke p
   const postBashoPredicate = `(w) =>
     Array.isArray(w.history?.ledger) && w.history.ledger.length >= 1 &&
     !!w.history.ledger[w.history.ledger.length - 1].nextBanzuke &&
-    !!w.currentBanzuke &&
+    !!w.competition?.banzuke &&
     !!w.history.historyIndex`;
   let world;
   try {
@@ -138,9 +138,9 @@ test("Full Basho Lifecycle: seed -> wizard -> 15-day basho -> awards + banzuke p
   }
 
   // ── 6. Banzuke publication ────────────────────────────────────────────
-  const current = world.currentBanzuke;
+  const current = world.competition?.banzuke;
   const next = last.nextBanzuke;
-  expect(current?.divisions, "world.currentBanzuke published").toBeTruthy();
+  expect(current?.divisions, "world.competition.banzuke published").toBeTruthy();
   expect(next?.divisions, "history entry carries nextBanzuke").toBeTruthy();
   // currentBanzuke IS the snapshot the completed basho produced.
   expect(next).toEqual(current);

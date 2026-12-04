@@ -134,7 +134,7 @@ export function projectBanzukeUIDigest(world: WorldState): BanzukeUIDigest {
 
   return {
     year: world.year,
-    basho: world.currentBashoName,
+    basho: world.competition.bashoName,
     divisions: dividerData,
     kadobanMap: world.ozekiKadoban || {},
     heyaNameMap,

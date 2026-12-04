@@ -39,7 +39,7 @@ async function runSim() {
 
     yokozunaHistory.push({
       year: currentWorld.year,
-      basho: currentWorld.currentBashoName || "hatsu",
+      basho: currentWorld.competition.bashoName || "hatsu",
       count: yokozunaCount,
     });
 

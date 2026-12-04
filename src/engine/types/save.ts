@@ -4,7 +4,6 @@
 
 import type { Id, IdMap } from "@/engine/types/common";
 import type { EventsState } from "@/engine/types/events";
-import type { BanzukeSnapshot } from "@/engine/types/banzuke";
 import type {
   BashoName,
   BashoState,
@@ -177,7 +176,6 @@ export interface SerializedWorldState {
   year: number;
   week: number;
   cyclePhase: CyclePhase;
-  currentBashoName?: BashoName;
   competition?: SerializedCompetitionState;
 
   heyas: IdMap<Heya>;
@@ -198,7 +196,6 @@ export interface SerializedWorldState {
 
   playerHeyaId?: Id;
 
-  currentBanzuke?: BanzukeSnapshot;
   ozekiKadoban?: OzekiKadobanMap;
 
 
@@ -314,7 +311,8 @@ export type SaveVersion =
   | "1.10.0"
   | "1.11.0"
   | "1.12.0"
-  | "1.13.0";
+  | "1.13.0"
+  | "1.14.0";
 
 /** All recognized save versions (oldest first). Used by SaveSlotService and MigrationService. */
 export const KNOWN_SAVE_VERSIONS: readonly SaveVersion[] = [
@@ -332,10 +330,11 @@ export const KNOWN_SAVE_VERSIONS: readonly SaveVersion[] = [
   "1.11.0",
   "1.12.0",
   "1.13.0",
+  "1.14.0",
 ] as const;
 
 /** The version new saves are written with. */
-export const CURRENT_SAVE_VERSION: SaveVersion = "1.13.0";
+export const CURRENT_SAVE_VERSION: SaveVersion = "1.14.0";
 
 /** Defines the structure for save game. */
 export interface SaveGame {

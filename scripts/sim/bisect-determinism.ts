@@ -127,7 +127,7 @@ function runOnce(out: Checkpoint[]): WorldState {
   push("worldgen", world);
 
   for (let b = 0; b < BASHO_COUNT; b++) {
-    const bashoName = (world.currentBashoName || "hatsu") as BashoName;
+    const bashoName = (world.competition.bashoName || "hatsu") as BashoName;
     const bashoSeed = `${world.seed}-basho-${world.year}-${bashoName}`;
     const br = simulateEntireBasho(world, bashoName, bashoSeed, {});
     world = br.finalWorld;
