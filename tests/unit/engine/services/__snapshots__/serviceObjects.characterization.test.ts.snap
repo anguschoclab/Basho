@@ -1012,8 +1012,8 @@ exports[`DynastyService — golden master > tickSuccessionCheck at oyakata age 6
           },
           "birthTime": {
             "precision": "exact",
-            "hour": 21,
-            "minute": 8
+            "hour": 3,
+            "minute": 51
           },
           "birthPlace": {
             "country": "Japan",
@@ -1024,23 +1024,23 @@ exports[`DynastyService — golden master > tickSuccessionCheck at oyakata age 6
           },
           "birthPlacePrecision": "region",
           "sex": "unspecified",
-          "bloodType": "A",
+          "bloodType": "AB",
           "culturalProfile": {
             "belief": {
-              "eto": 85,
-              "nineStarKi": 91,
-              "fourPillars": 27,
-              "western": 55,
-              "sukuyo": 61,
+              "eto": 91,
+              "nineStarKi": 27,
+              "fourPillars": 55,
+              "western": 61,
+              "sukuyo": 18,
               "rokuyo": 18,
-              "yakudoshi": 18,
-              "omikuji": 42,
-              "bloodType": 74
+              "yakudoshi": 42,
+              "omikuji": 74,
+              "bloodType": 98
             },
-            "ritualAffinity": 98,
-            "omenSensitivity": 85,
-            "reassuranceResponse": 55,
-            "socialConformity": 78
+            "ritualAffinity": 85,
+            "omenSensitivity": 55,
+            "reassuranceResponse": 78,
+            "socialConformity": 75
           },
           "provenance": "generated"
         }
@@ -1153,8 +1153,8 @@ exports[`DynastyService — golden master > tickSuccessionCheck at oyakata age 7
           },
           "birthTime": {
             "precision": "exact",
-            "hour": 21,
-            "minute": 8
+            "hour": 3,
+            "minute": 51
           },
           "birthPlace": {
             "country": "Japan",
@@ -1165,23 +1165,23 @@ exports[`DynastyService — golden master > tickSuccessionCheck at oyakata age 7
           },
           "birthPlacePrecision": "region",
           "sex": "unspecified",
-          "bloodType": "A",
+          "bloodType": "AB",
           "culturalProfile": {
             "belief": {
-              "eto": 85,
-              "nineStarKi": 91,
-              "fourPillars": 27,
-              "western": 55,
-              "sukuyo": 61,
+              "eto": 91,
+              "nineStarKi": 27,
+              "fourPillars": 55,
+              "western": 61,
+              "sukuyo": 18,
               "rokuyo": 18,
-              "yakudoshi": 18,
-              "omikuji": 42,
-              "bloodType": 74
+              "yakudoshi": 42,
+              "omikuji": 74,
+              "bloodType": 98
             },
-            "ritualAffinity": 98,
-            "omenSensitivity": 85,
-            "reassuranceResponse": 55,
-            "socialConformity": 78
+            "ritualAffinity": 85,
+            "omenSensitivity": 55,
+            "reassuranceResponse": 78,
+            "socialConformity": 75
           },
           "provenance": "generated"
         }
@@ -1210,8 +1210,8 @@ exports[`GlobalCupService — golden master > initializeTournament impact 1`] = 
           },
           "birthTime": {
             "precision": "exact",
-            "hour": 1,
-            "minute": 5
+            "hour": 2,
+            "minute": 50
           },
           "birthPlace": {
             "country": "Mongolia",
@@ -1224,23 +1224,23 @@ exports[`GlobalCupService — golden master > initializeTournament impact 1`] = 
           },
           "birthPlacePrecision": "exact",
           "sex": "male",
-          "bloodType": "AB",
+          "bloodType": "O",
           "culturalProfile": {
             "belief": {
-              "eto": 85,
-              "nineStarKi": 78,
-              "fourPillars": 34,
-              "western": 100,
-              "sukuyo": 32,
-              "rokuyo": 25,
-              "yakudoshi": 28,
-              "omikuji": 31,
-              "bloodType": 66
+              "eto": 78,
+              "nineStarKi": 34,
+              "fourPillars": 100,
+              "western": 32,
+              "sukuyo": 25,
+              "rokuyo": 28,
+              "yakudoshi": 31,
+              "omikuji": 66,
+              "bloodType": 34
             },
-            "ritualAffinity": 34,
-            "omenSensitivity": 64,
-            "reassuranceResponse": 23,
-            "socialConformity": 39
+            "ritualAffinity": 64,
+            "omenSensitivity": 23,
+            "reassuranceResponse": 39,
+            "socialConformity": 100
           },
           "provenance": "generated"
         }
@@ -1256,8 +1256,8 @@ exports[`GlobalCupService — golden master > initializeTournament impact 1`] = 
           },
           "birthTime": {
             "precision": "exact",
-            "hour": 10,
-            "minute": 35
+            "hour": 14,
+            "minute": 45
           },
           "birthPlace": {
             "country": "Estonia",
@@ -1270,23 +1270,23 @@ exports[`GlobalCupService — golden master > initializeTournament impact 1`] = 
           },
           "birthPlacePrecision": "exact",
           "sex": "male",
-          "bloodType": "A",
+          "bloodType": "AB",
           "culturalProfile": {
             "belief": {
-              "eto": 76,
-              "nineStarKi": 24,
-              "fourPillars": 33,
-              "western": 44,
-              "sukuyo": 67,
-              "rokuyo": 34,
-              "yakudoshi": 70,
-              "omikuji": 34,
-              "bloodType": 37
+              "eto": 24,
+              "nineStarKi": 33,
+              "fourPillars": 44,
+              "western": 67,
+              "sukuyo": 34,
+              "rokuyo": 70,
+              "yakudoshi": 34,
+              "omikuji": 37,
+              "bloodType": 49
             },
-            "ritualAffinity": 49,
-            "omenSensitivity": 97,
-            "reassuranceResponse": 92,
-            "socialConformity": 21
+            "ritualAffinity": 97,
+            "omenSensitivity": 92,
+            "reassuranceResponse": 21,
+            "socialConformity": 44
           },
           "provenance": "generated"
         }
@@ -1302,8 +1302,8 @@ exports[`GlobalCupService — golden master > initializeTournament impact 1`] = 
           },
           "birthTime": {
             "precision": "exact",
-            "hour": 19,
-            "minute": 35
+            "hour": 14,
+            "minute": 2
           },
           "birthPlace": {
             "country": "Japan",
@@ -1317,20 +1317,20 @@ exports[`GlobalCupService — golden master > initializeTournament impact 1`] = 
           "bloodType": "A",
           "culturalProfile": {
             "belief": {
-              "eto": 4,
-              "nineStarKi": 3,
-              "fourPillars": 80,
-              "western": 64,
-              "sukuyo": 1,
-              "rokuyo": 49,
-              "yakudoshi": 6,
-              "omikuji": 38,
-              "bloodType": 64
+              "eto": 3,
+              "nineStarKi": 80,
+              "fourPillars": 64,
+              "western": 1,
+              "sukuyo": 49,
+              "rokuyo": 6,
+              "yakudoshi": 38,
+              "omikuji": 64,
+              "bloodType": 22
             },
-            "ritualAffinity": 22,
-            "omenSensitivity": 91,
-            "reassuranceResponse": 57,
-            "socialConformity": 87
+            "ritualAffinity": 91,
+            "omenSensitivity": 57,
+            "reassuranceResponse": 87,
+            "socialConformity": 11
           },
           "provenance": "generated"
         }
@@ -1346,8 +1346,8 @@ exports[`GlobalCupService — golden master > initializeTournament impact 1`] = 
           },
           "birthTime": {
             "precision": "exact",
-            "hour": 10,
-            "minute": 14
+            "hour": 5,
+            "minute": 5
           },
           "birthPlace": {
             "country": "Japan",
@@ -1358,23 +1358,23 @@ exports[`GlobalCupService — golden master > initializeTournament impact 1`] = 
           },
           "birthPlacePrecision": "region",
           "sex": "male",
-          "bloodType": "A",
+          "bloodType": "AB",
           "culturalProfile": {
             "belief": {
-              "eto": 8,
-              "nineStarKi": 97,
-              "fourPillars": 4,
-              "western": 91,
-              "sukuyo": 7,
-              "rokuyo": 66,
-              "yakudoshi": 58,
-              "omikuji": 63,
-              "bloodType": 61
+              "eto": 97,
+              "nineStarKi": 4,
+              "fourPillars": 91,
+              "western": 7,
+              "sukuyo": 66,
+              "rokuyo": 58,
+              "yakudoshi": 63,
+              "omikuji": 61,
+              "bloodType": 33
             },
-            "ritualAffinity": 33,
-            "omenSensitivity": 0,
-            "reassuranceResponse": 72,
-            "socialConformity": 6
+            "ritualAffinity": 0,
+            "omenSensitivity": 72,
+            "reassuranceResponse": 6,
+            "socialConformity": 26
           },
           "provenance": "generated"
         }
@@ -1390,8 +1390,8 @@ exports[`GlobalCupService — golden master > initializeTournament impact 1`] = 
           },
           "birthTime": {
             "precision": "exact",
-            "hour": 0,
-            "minute": 51
+            "hour": 20,
+            "minute": 52
           },
           "birthPlace": {
             "country": "Japan",
@@ -1405,20 +1405,20 @@ exports[`GlobalCupService — golden master > initializeTournament impact 1`] = 
           "bloodType": "AB",
           "culturalProfile": {
             "belief": {
-              "eto": 87,
+              "eto": 81,
               "nineStarKi": 81,
-              "fourPillars": 81,
-              "western": 45,
-              "sukuyo": 57,
-              "rokuyo": 11,
-              "yakudoshi": 19,
-              "omikuji": 91,
+              "fourPillars": 45,
+              "western": 57,
+              "sukuyo": 11,
+              "rokuyo": 19,
+              "yakudoshi": 91,
+              "omikuji": 13,
               "bloodType": 13
             },
-            "ritualAffinity": 13,
-            "omenSensitivity": 52,
-            "reassuranceResponse": 19,
-            "socialConformity": 47
+            "ritualAffinity": 52,
+            "omenSensitivity": 19,
+            "reassuranceResponse": 47,
+            "socialConformity": 94
           },
           "provenance": "generated"
         }
@@ -1434,8 +1434,8 @@ exports[`GlobalCupService — golden master > initializeTournament impact 1`] = 
           },
           "birthTime": {
             "precision": "exact",
-            "hour": 22,
-            "minute": 19
+            "hour": 7,
+            "minute": 45
           },
           "birthPlace": {
             "country": "Japan",
@@ -1449,20 +1449,20 @@ exports[`GlobalCupService — golden master > initializeTournament impact 1`] = 
           "bloodType": "A",
           "culturalProfile": {
             "belief": {
-              "eto": 77,
-              "nineStarKi": 10,
-              "fourPillars": 25,
-              "western": 66,
-              "sukuyo": 44,
-              "rokuyo": 38,
-              "yakudoshi": 85,
-              "omikuji": 19,
-              "bloodType": 66
+              "eto": 10,
+              "nineStarKi": 25,
+              "fourPillars": 66,
+              "western": 44,
+              "sukuyo": 38,
+              "rokuyo": 85,
+              "yakudoshi": 19,
+              "omikuji": 66,
+              "bloodType": 46
             },
-            "ritualAffinity": 46,
-            "omenSensitivity": 44,
-            "reassuranceResponse": 20,
-            "socialConformity": 34
+            "ritualAffinity": 44,
+            "omenSensitivity": 20,
+            "reassuranceResponse": 34,
+            "socialConformity": 97
           },
           "provenance": "generated"
         }
@@ -1478,8 +1478,8 @@ exports[`GlobalCupService — golden master > initializeTournament impact 1`] = 
           },
           "birthTime": {
             "precision": "exact",
-            "hour": 17,
-            "minute": 47
+            "hour": 19,
+            "minute": 29
           },
           "birthPlace": {
             "country": "Japan",
@@ -1490,23 +1490,23 @@ exports[`GlobalCupService — golden master > initializeTournament impact 1`] = 
           },
           "birthPlacePrecision": "region",
           "sex": "male",
-          "bloodType": "B",
+          "bloodType": "O",
           "culturalProfile": {
             "belief": {
-              "eto": 49,
-              "nineStarKi": 9,
-              "fourPillars": 68,
-              "western": 90,
-              "sukuyo": 47,
-              "rokuyo": 23,
-              "yakudoshi": 61,
-              "omikuji": 92,
-              "bloodType": 48
+              "eto": 9,
+              "nineStarKi": 68,
+              "fourPillars": 90,
+              "western": 47,
+              "sukuyo": 23,
+              "rokuyo": 61,
+              "yakudoshi": 92,
+              "omikuji": 48,
+              "bloodType": 91
             },
-            "ritualAffinity": 91,
-            "omenSensitivity": 32,
-            "reassuranceResponse": 16,
-            "socialConformity": 10
+            "ritualAffinity": 32,
+            "omenSensitivity": 16,
+            "reassuranceResponse": 10,
+            "socialConformity": 84
           },
           "provenance": "generated"
         }
@@ -1522,8 +1522,8 @@ exports[`GlobalCupService — golden master > initializeTournament impact 1`] = 
           },
           "birthTime": {
             "precision": "exact",
-            "hour": 18,
-            "minute": 27
+            "hour": 11,
+            "minute": 56
           },
           "birthPlace": {
             "country": "Japan",
@@ -1537,20 +1537,20 @@ exports[`GlobalCupService — golden master > initializeTournament impact 1`] = 
           "bloodType": "A",
           "culturalProfile": {
             "belief": {
-              "eto": 95,
-              "nineStarKi": 52,
-              "fourPillars": 64,
-              "western": 97,
-              "sukuyo": 39,
-              "rokuyo": 91,
-              "yakudoshi": 23,
-              "omikuji": 50,
-              "bloodType": 78
+              "eto": 52,
+              "nineStarKi": 64,
+              "fourPillars": 97,
+              "western": 39,
+              "sukuyo": 91,
+              "rokuyo": 23,
+              "yakudoshi": 50,
+              "omikuji": 78,
+              "bloodType": 79
             },
-            "ritualAffinity": 79,
-            "omenSensitivity": 34,
-            "reassuranceResponse": 75,
-            "socialConformity": 57
+            "ritualAffinity": 34,
+            "omenSensitivity": 75,
+            "reassuranceResponse": 57,
+            "socialConformity": 33
           },
           "provenance": "generated"
         }
