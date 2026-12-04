@@ -11,17 +11,18 @@ import type { CulturalActionReceipt } from "@/engine/types/uranai";
 
 interface ObservanceSubject {
   personId: string;
-  displayName: string;
   role: "rikishi" | "oyakata" | "staff";
+  /** Entity lookup id for emission-time revalidation (rikishi/staff/oyakata id). */
+  entityId: string;
   rikishiId?: string;
   birthDate: CivilDate;
   sex?: "male" | "female" | "unspecified";
 }
 
 interface ObservanceSubjectCacheEntry {
-  rikishi: WorldState["rikishi"];
-  oyakata: WorldState["oyakata"];
-  staff: WorldState["staff"];
+  rikishiIds: unknown;
+  staffIds: unknown;
+  oyakataId: unknown;
   personIdentities: WorldState["personIdentities"];
   subjects: ObservanceSubject[];
   /** Birthday lookup inversion: "month-day" → celebrants, in subject (personId-sorted)
@@ -31,40 +32,46 @@ interface ObservanceSubjectCacheEntry {
   birthdayIndex: Map<string, ObservanceSubject[]>;
 }
 
-const observanceSubjectCache = new WeakMap<object, ObservanceSubjectCacheEntry>();
+// Keyed by heyaId string — NOT the heya object: entity objects recreate on any
+// update, which would orphan WeakMap entries daily and defeat the cache before
+// validation even runs. Bounded (fixed heya count).
+const observanceSubjectCache = new Map<string, ObservanceSubjectCacheEntry>();
 
 function heyaObservanceSubjects(world: WorldState, heyaId: string): ObservanceSubject[] {
   const heya = world.heyas.get(heyaId);
   if (!heya) return [];
-  const cached = observanceSubjectCache.get(heya);
+  const cached = observanceSubjectCache.get(heyaId);
   if (
     cached &&
-    cached.rikishi === world.rikishi &&
-    cached.oyakata === world.oyakata &&
-    cached.staff === world.staff &&
+    cached.rikishiIds === heya.rikishiIds &&
+    cached.staffIds === heya.staffIds &&
+    cached.oyakataId === heya.oyakataId &&
     cached.personIdentities === world.personIdentities
   ) {
     return cached.subjects;
   }
   const subjects: ObservanceSubject[] = [];
   const seen = new Set<string>();
-  const push = (role: ObservanceSubject["role"], entity: { id: string; personId?: string; name?: string; shikona?: string } | undefined, rikishiId?: string) => {
+  // Composition-only derivation: personId/birthDate/sex are immutable, so the
+  // cache survives entity updates. Retirement, entity removal, and displayName
+  // are revalidated per emission (celebrants/day ≈ a handful; the Jan-1
+  // yakudoshi scan is once per year) — outputs stay byte-identical.
+  const push = (role: ObservanceSubject["role"], entity: { id: string; personId?: string } | undefined, rikishiId?: string) => {
     if (!entity?.personId || seen.has(entity.personId)) return;
     const person = world.personIdentities?.get(entity.personId);
     if (!person) return;
     seen.add(entity.personId);
     subjects.push({
       personId: entity.personId,
-      displayName: entity.shikona ?? entity.name ?? person.displayName ?? entity.personId,
       role,
+      entityId: entity.id,
       rikishiId,
       birthDate: person.birthDate,
       sex: person.sex,
     });
   };
   for (const rikishiId of [...(heya.rikishiIds ?? [])].sort()) {
-    const rikishi = world.rikishi.get(rikishiId);
-    if (rikishi && !rikishi.isRetired) push("rikishi", rikishi, rikishiId);
+    push("rikishi", world.rikishi.get(rikishiId), rikishiId);
   }
   if (heya.oyakataId) push("oyakata", world.oyakata.get(heya.oyakataId));
   for (const staffId of [...(heya.staffIds ?? [])].sort()) push("staff", world.staff.get(staffId));
@@ -76,10 +83,10 @@ function heyaObservanceSubjects(world: WorldState, heyaId: string): ObservanceSu
     if (bucket) bucket.push(subject);
     else birthdayIndex.set(key, [subject]);
   }
-  observanceSubjectCache.set(heya, {
-    rikishi: world.rikishi,
-    oyakata: world.oyakata,
-    staff: world.staff,
+  observanceSubjectCache.set(heyaId, {
+    rikishiIds: heya.rikishiIds,
+    staffIds: heya.staffIds,
+    oyakataId: heya.oyakataId,
     personIdentities: world.personIdentities,
     subjects: sorted,
     birthdayIndex,
@@ -91,8 +98,7 @@ function heyaObservanceSubjects(world: WorldState, heyaId: string): ObservanceSu
  * invalidated by exactly the same container-reference changes. */
 function heyaBirthdayIndex(world: WorldState, heyaId: string): Map<string, ObservanceSubject[]> {
   heyaObservanceSubjects(world, heyaId); // populate/refresh the shared cache entry
-  const heya = world.heyas?.get(heyaId);
-  return (heya && observanceSubjectCache.get(heya)?.birthdayIndex) ?? new Map();
+  return observanceSubjectCache.get(heyaId)?.birthdayIndex ?? new Map();
 }
 
 function isLeapYearCivil(year: number): boolean {
@@ -111,6 +117,21 @@ function birthdayCelebrantsOn(world: WorldState, heyaId: string, date: CivilDate
     celebrants.sort((a, b) => a.personId.localeCompare(b.personId));
   }
   return celebrants;
+}
+
+/** Emission-time revalidation: resolves the live displayName and confirms the
+ * subject is still observable (entity present; rikishi not retired). Returns
+ * null when the emission must be skipped — exactly the set the original
+ * build-time filtering excluded, so outputs are byte-identical. */
+function emissionSubject(world: WorldState, subject: ObservanceSubject): { displayName: string } | null {
+  let entity: { personId?: string; name?: string; shikona?: string; isRetired?: boolean } | undefined;
+  if (subject.role === "rikishi") entity = world.rikishi.get(subject.entityId) as typeof entity;
+  else if (subject.role === "staff") entity = world.staff.get(subject.entityId) as typeof entity;
+  else entity = world.oyakata.get(subject.entityId) as typeof entity;
+  if (!entity?.personId) return null;
+  if (subject.role === "rikishi" && entity.isRetired) return null;
+  const person = world.personIdentities?.get(subject.personId);
+  return { displayName: entity.shikona ?? entity.name ?? person?.displayName ?? subject.personId };
 }
 
 function observanceReceipt(actionKey: string, heyaId: string, personId: string, date: CivilDate, kind: string): CulturalActionReceipt {
@@ -153,6 +174,8 @@ function applyAnnualCulturalObservances(world: WorldState, working: WorldState, 
       if (isBirthdayObservedOn(subject.birthDate, date)) {
         const key = `auto:birthday:${subject.personId}:${date.year}`;
         if (!existing[key]) {
+          const live = emissionSubject(world, subject);
+          if (!live) continue;
           receipts[key] = observanceReceipt(key, heyaId, subject.personId, date, "birthday");
           if (isPlayerHeya) {
             events.push({
@@ -160,8 +183,8 @@ function applyAnnualCulturalObservances(world: WorldState, working: WorldState, 
               subject,
               kind: "birthday",
               importance: "minor",
-              title: `${subject.displayName} observes a birthday`,
-              summary: `${subject.displayName}'s birthday falls on ${formatCivilDate(date)}. The stable marks it as a cultural observance, not a competitive omen.`,
+              title: `${live.displayName} observes a birthday`,
+              summary: `${live.displayName}'s birthday falls on ${formatCivilDate(date)}. The stable marks it as a cultural observance, not a competitive omen.`,
             });
           }
         }
@@ -171,6 +194,8 @@ function applyAnnualCulturalObservances(world: WorldState, working: WorldState, 
         if (yakudoshi.phase !== "none") {
           const key = `auto:yakudoshi:${subject.personId}:${date.year}`;
           if (!existing[key]) {
+            const live = emissionSubject(world, subject);
+            if (!live) continue;
             receipts[key] = observanceReceipt(key, heyaId, subject.personId, date, "yakudoshi_preparation");
             if (isPlayerHeya) {
               events.push({
@@ -178,8 +203,8 @@ function applyAnnualCulturalObservances(world: WorldState, working: WorldState, 
                 subject,
                 kind: "yakudoshi_preparation",
                 importance: "notable",
-                title: `${subject.displayName} enters a yakudoshi year`,
-                summary: `${subject.displayName} is in a ${yakudoshi.phase} calamity year at counted age ${yakudoshi.countedAge}. New-Year preparation is advisory folklore; purification may be scheduled through Fortune & Tradition.`,
+                title: `${live.displayName} enters a yakudoshi year`,
+                summary: `${live.displayName} is in a ${yakudoshi.phase} calamity year at counted age ${yakudoshi.countedAge}. New-Year preparation is advisory folklore; purification may be scheduled through Fortune & Tradition.`,
               });
             }
           }
