@@ -92,7 +92,7 @@ describe("tickWeekEventChains", () => {
     const impact = tickWeekEventChains(world);
     expect(impact.decisionsUpdates?.pendingDecisions).toBeUndefined();
     // bullying stage0 first option ("intervene") advances to "confrontation"
-    const active = impact.worldFields?.activeChains as Record<
+    const active = impact.narrativeUpdates?.activeChains as Record<
       string,
       { chainId: string; stageIdx: number }
     >;
@@ -102,7 +102,7 @@ describe("tickWeekEventChains", () => {
   it("serializes activeChains cleanly (plain record, no closures)", () => {
     const { world } = makeWorld();
     const impact = tickWeekEventChains(world);
-    const active = impact.worldFields?.activeChains;
+    const active = impact.narrativeUpdates?.activeChains;
     expect(() => structuredClone(active)).not.toThrow();
     expect(() => JSON.stringify(active)).not.toThrow();
   });
@@ -118,7 +118,7 @@ describe("resolveChainStage", () => {
     const builder = createImpactBuilder("test");
     resolveChainStage(world, builder, "chain_chain-bullying-y0-w5", "intervene");
     const impact = builder.build();
-    const active = impact.worldFields?.activeChains as Record<
+    const active = impact.narrativeUpdates?.activeChains as Record<
       string,
       { stageIdx: number; nextStageDueWeek: number }
     >;
@@ -135,7 +135,7 @@ describe("resolveChainStage", () => {
 
   it("completes the chain and starts its cooldown on terminal options", () => {
     const { world } = makeWorld();
-    world.activeChains = {
+    world.narrative.activeChains = {
       "chain-bullying-y0-w5": {
         chainId: "bullying",
         stageIdx: 4, // aftermath_quiet — terminal
@@ -147,16 +147,16 @@ describe("resolveChainStage", () => {
     const builder = createImpactBuilder("test");
     resolveChainStage(world, builder, "chain_chain-bullying-y0-w5", "rebuild");
     const impact = builder.build();
-    const active = impact.worldFields?.activeChains as Record<string, unknown>;
+    const active = impact.narrativeUpdates?.activeChains as Record<string, unknown>;
     expect(active["chain-bullying-y0-w5"]).toBeUndefined();
-    const cd = impact.worldFields?.chainCooldowns as Record<string, number>;
+    const cd = impact.narrativeUpdates?.chainCooldowns as Record<string, number>;
     expect(cd["bullying"]).toBe(10);
   });
 
   it("falls back to a free option when the paid option is unaffordable", () => {
     const { world } = makeWorld();
     world.heyas.get("h1")!.funds = 10; // can't afford ¥200,000 apology
-    world.activeChains = {
+    world.narrative.activeChains = {
       "chain-bullying-y0-w5": {
         chainId: "bullying",
         stageIdx: 3, // blowup — apology costs 200k, stonewall free
@@ -185,7 +185,7 @@ describe("resolveChainStage", () => {
 
   it("charges the fee for paid options", () => {
     const { world } = makeWorld();
-    world.activeChains = {
+    world.narrative.activeChains = {
       "chain-bullying-y0-w5": {
         chainId: "bullying",
         stageIdx: 3,
@@ -224,7 +224,7 @@ describe("chain_stage integration with LoopDecisionEngine", () => {
     const impact = resolveLoopDecision(world, "chain_chain-bullying-y0-w5", "intervene");
     const decisions = impact.decisionsUpdates?.pendingDecisions as Array<{ id: string }>;
     expect(decisions.length).toBe(0);
-    const active = impact.worldFields?.activeChains as Record<string, { stageIdx: number }>;
+    const active = impact.narrativeUpdates?.activeChains as Record<string, { stageIdx: number }>;
     expect(active["chain-bullying-y0-w5"].stageIdx).toBe(1);
   });
 
@@ -247,7 +247,7 @@ describe("chain_stage integration with LoopDecisionEngine", () => {
     const decisions = impact.decisionsUpdates?.pendingDecisions as Array<{ id: string }>;
     expect(decisions.length).toBe(0);
     // "first" default → option[0] = intervene → advances to stage 1
-    const active = impact.worldFields?.activeChains as Record<string, { stageIdx: number }>;
+    const active = impact.narrativeUpdates?.activeChains as Record<string, { stageIdx: number }>;
     expect(active["chain-bullying-y0-w5"].stageIdx).toBe(1);
   });
 

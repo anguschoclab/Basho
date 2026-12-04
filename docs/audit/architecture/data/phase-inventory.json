@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-04",
-  "commit": "a13ee1de5",
+  "commit": "1120e6bbb",
   "phases": [
     {
       "path": "src/engine/tick/phases/boundHistoryArrays.ts",
@@ -1724,6 +1724,7 @@
         "src/engine/bard/narrativeEventMap.ts",
         "src/engine/basho/ExhibitionBashoService.ts",
         "src/engine/basho/NakabiService.ts",
+        "src/engine/bout/boutResolver.ts",
         "src/engine/bout/boutResultApplier.ts",
         "src/engine/bout/narrative/aftermath.ts",
         "src/engine/bout/narrative/frames.ts",
@@ -2346,7 +2347,7 @@
     {
       "path": "src/engine/tick/phases/phase01_basho_bouts.ts",
       "name": "phase01_basho_bouts",
-      "lines": 282,
+      "lines": 285,
       "references": [
         "src/engine/basho/morningOfDay.ts",
         "src/engine/bout/bashoMatchIndex.ts",

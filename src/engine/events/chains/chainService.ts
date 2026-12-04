@@ -97,9 +97,9 @@ function pickSubject(world: WorldState, heyaId: string, chainId: string): string
 
 /** Is a chain eligible to fire this week? */
 function chainEligible(world: WorldState, def: EventChainDef): boolean {
-  const active = world.activeChains ?? {};
+  const active = world.narrative.activeChains ?? {};
   if (Object.values(active).some((c) => c.chainId === def.id)) return false;
-  const last = (world.chainCooldowns ?? {})[def.id];
+  const last = (world.narrative.chainCooldowns ?? {})[def.id];
   if (last !== undefined && (world.week ?? 0) - last < def.cooldownWeeks) return false;
   if (def.trigger.phases && !def.trigger.phases.includes(world.cyclePhase)) return false;
   const heya = getPlayerHeya(world);
@@ -132,7 +132,7 @@ function defWeight(def: EventChainDef, world: WorldState): number {
  */
 export function tickWeekEventChains(world: WorldState): StateImpact {
   const builder = createImpactBuilder("tickWeekEventChains");
-  let activeChains: Record<string, ActiveChain> = { ...(world.activeChains ?? {}) };
+  let activeChains: Record<string, ActiveChain> = { ...(world.narrative.activeChains ?? {}) };
   const pendingDecisions = [...(world.decisions.pendingDecisions ?? [])];
   const currentWeek = world.week ?? 0;
 
@@ -216,7 +216,7 @@ export function tickWeekEventChains(world: WorldState): StateImpact {
     }
   }
 
-  builder.updateWorldField("activeChains", activeChains);
+  builder.updateNarrative({ activeChains: activeChains });
   builder.updateDecisions({ pendingDecisions: enqueueDecisions(pendingDecisions, newStageDecisions) });
   return builder.build();
 }
@@ -313,10 +313,10 @@ const stagedChains = new WeakMap<ImpactBuilder, Record<string, ActiveChain>>();
 const stagedCooldowns = new WeakMap<ImpactBuilder, Record<string, number>>();
 
 function currentActive(world: WorldState, builder: ImpactBuilder): Record<string, ActiveChain> {
-  return stagedChains.get(builder) ?? { ...(world.activeChains ?? {}) };
+  return stagedChains.get(builder) ?? { ...(world.narrative.activeChains ?? {}) };
 }
 function currentCooldowns(world: WorldState, builder: ImpactBuilder): Record<string, number> {
-  return stagedCooldowns.get(builder) ?? { ...(world.chainCooldowns ?? {}) };
+  return stagedCooldowns.get(builder) ?? { ...(world.narrative.chainCooldowns ?? {}) };
 }
 
 /**
@@ -394,8 +394,8 @@ export function resolveChainStage(
   } else {
     const cooldowns = { ...currentCooldowns(world, builder), [chain.chainId]: world.week ?? 0 };
     stagedCooldowns.set(builder, cooldowns);
-    builder.updateWorldField("chainCooldowns", cooldowns);
+    builder.updateNarrative({ chainCooldowns: cooldowns });
   }
   stagedChains.set(builder, active);
-  builder.updateWorldField("activeChains", active);
+  builder.updateNarrative({ activeChains: active });
 }

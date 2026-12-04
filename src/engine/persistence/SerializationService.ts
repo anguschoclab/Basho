@@ -149,7 +149,11 @@ function serializeWorld(world: WorldState): SerializedWorldState {
     oyakata: mapToObject(world.oyakata),
     staff: mapToObject(world.staff || new Map()),
     lineage: world.lineage || [],
-    narrative: { events: world.narrative.events },
+    narrative: {
+      events: world.narrative.events,
+      activeChains: world.narrative.activeChains,
+      chainCooldowns: world.narrative.chainCooldowns,
+    },
     rivalriesState: world.rivalriesState,
     playerHeyaId: world.playerHeyaId,
     dayIndexGlobal: world.dayIndexGlobal,
@@ -173,8 +177,6 @@ function serializeWorld(world: WorldState): SerializedWorldState {
       ? mapToObject(world.heyaBrandIdentities)
       : undefined,
 
-    activeChains: world.activeChains,
-    chainCooldowns: world.chainCooldowns,
     gameOver: world.gameOver,
 
     // Runtime-control segment — persisted progress subset only; the ephemeral
@@ -265,12 +267,18 @@ function serializeWorld(world: WorldState): SerializedWorldState {
   };
 }
 
-/** Pending / in-flight decision + chain + mission state (keeps deserializeWorld under budget). */
-function deserializePendingFields(s: SerializedWorldState): Partial<WorldState> {
+/** Narrative segment revival — events are required inside the shell; chain bookkeeping is optional. */
+function deserializeNarrative(s: SerializedWorldState): import("@/engine/types/world").NarrativeState {
   return {
-    activeChains: s.activeChains,
-    chainCooldowns: s.chainCooldowns,
+    events: s.narrative?.events || { version: "1.0.0", log: [], dedupe: {} },
+    activeChains: s.narrative?.activeChains,
+    chainCooldowns: s.narrative?.chainCooldowns,
   };
+}
+
+/** Pending / in-flight decision + chain + mission state (keeps deserializeWorld under budget). */
+function deserializePendingFields(_s: SerializedWorldState): Partial<WorldState> {
+  return {};
 }
 
 /** Pre-basho assessment revival — rikishiAssessments may arrive as a live Map, a Record, or a legacy husk. */
@@ -335,7 +343,7 @@ function deserializeWorld(serialized: SerializedWorldState): WorldState {
     staff: objectToMap(s.staff || {}),
 
     lineage: s.lineage || [],
-    narrative: { events: s.narrative?.events || { version: "1.0.0", log: [], dedupe: {} } },
+    narrative: deserializeNarrative(s),
     rivalriesState: s.rivalriesState,
 
     ftue: serialized.ftue,

@@ -338,7 +338,7 @@ export function resolveBout(
     (basho.bashoName ?? basho.name) as BashoName | undefined,
     bout.day,
     `${result.boutId}-pbp`,
-    world || ({ competition: {}, narrative: { events: { version: "1.0.0", log: [], dedupe: {} } } } as WorldState)
+    world || ({ competition: {}, narrative: { events: { version: "1.0.0", log: [], dedupe: {} } } } as unknown as WorldState)
   );
 
   if (!world) {

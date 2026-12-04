@@ -2,18 +2,16 @@
 
 > Status: GENERATED
 > Generated: 2026-12-04
-> Commit: a13ee1de5
+> Commit: 1120e6bbb
 > Methodology: Direct-property extraction from WorldState plus persist/exclude and textual read/write candidate scan.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: none
 
 | Field | Class | Persisted | Refs | Writer candidates | Presenter refs | UI refs |
 | --- | --- | --- | --- | --- | --- | --- |
-| `activeChains` | PERSISTED_CANDIDATE | yes | 6 | 3 | 0 | 0 |
 | `activeRikishiIds` | PERSISTED_CANDIDATE | yes | 50 | 7 | 0 | 0 |
 | `bloodlineRegistry` | PERSISTED_CANDIDATE | yes | 11 | 3 | 1 | 1 |
 | `calendar` | PERSISTED_CANDIDATE | yes | 152 | 8 | 11 | 20 |
-| `chainCooldowns` | PERSISTED_CANDIDATE | yes | 5 | 3 | 0 | 0 |
 | `chronicle` | PERSISTED_CANDIDATE | yes | 19 | 2 | 1 | 5 |
 | `closedHeyas` | PERSISTED_CANDIDATE | yes | 11 | 2 | 1 | 1 |
 | `competition` | PERSISTED_CANDIDATE | yes | 124 | 9 | 13 | 21 |

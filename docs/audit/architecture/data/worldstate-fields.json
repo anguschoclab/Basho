@@ -1,26 +1,7 @@
 {
   "generated": "2026-12-04",
-  "commit": "a13ee1de5",
+  "commit": "1120e6bbb",
   "fields": [
-    {
-      "name": "activeChains",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 6,
-      "writerCandidates": [
-        "src/engine/core/StateImpact.ts",
-        "src/engine/events/chains/chainService.ts",
-        "src/engine/tick/phases/phase01_basho_bouts.ts"
-      ],
-      "readerCandidates": [
-        "src/engine/events/chains/types.ts",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/types/save.ts"
-      ],
-      "presenterRefs": [],
-      "uiRefs": [],
-      "classification": "PERSISTED_CANDIDATE"
-    },
     {
       "name": "activeRikishiIds",
       "persisted": true,
@@ -264,24 +245,6 @@
         "src/pages/SchedulePage.tsx",
         "src/pages/WeeklyDigestPage.tsx"
       ],
-      "classification": "PERSISTED_CANDIDATE"
-    },
-    {
-      "name": "chainCooldowns",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 5,
-      "writerCandidates": [
-        "src/engine/core/StateImpact.ts",
-        "src/engine/events/chains/chainService.ts",
-        "src/engine/tick/phases/phase01_basho_bouts.ts"
-      ],
-      "readerCandidates": [
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/types/save.ts"
-      ],
-      "presenterRefs": [],
-      "uiRefs": [],
       "classification": "PERSISTED_CANDIDATE"
     },
     {

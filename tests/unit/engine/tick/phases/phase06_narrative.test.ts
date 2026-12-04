@@ -29,6 +29,7 @@ describe("Phase 6: Narrative", () => {
       runtime: {},
       competition: {},
       decisions: {},
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
   } as unknown as WorldState;
   });
 

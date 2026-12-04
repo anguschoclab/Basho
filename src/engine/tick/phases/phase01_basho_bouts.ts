@@ -57,8 +57,6 @@ const PASSTHROUGH_FIELDS = [
   // Autonomous decision resolution (morning-of under _autonomousSim) writes
   // suppression ids + request queues; dropping resolvedDecisionIds caused a
   // duplicate DECISION_AUTO_RESOLVED per day (V20-E19).
-  "activeChains",
-  "chainCooldowns",
 ] as const;
 
 /**
@@ -86,6 +84,11 @@ function reexportSegmentPassthroughs(
   // mutation path reaches the output through the resolver's detach logic).
   if (currentWorld.narrative?.events !== world.narrative?.events) {
     builder.updateNarrative({ events: currentWorld.narrative?.events });
+  }
+  for (const field of ["activeChains", "chainCooldowns"] as const) {
+    if (currentWorld.narrative?.[field] !== world.narrative?.[field]) {
+      builder.updateNarrative({ [field]: currentWorld.narrative?.[field] });
+    }
   }
 
   for (const field of ["boutTactics", "matchmakingOverride"] as const) {

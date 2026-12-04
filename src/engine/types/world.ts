@@ -497,12 +497,6 @@ export interface WorldState {
   rivalriesState?: RivalriesState;
 
 
-  /** Live event-chain instances (P1) — ids/indices only, re-derived from registry. */
-  activeChains?: Record<Id, import("@/engine/events/chains/types").ActiveChain>;
-  /** chainId → last-completed week (cooldown bookkeeping for event chains). */
-  chainCooldowns?: Record<string, number>;
-
-
   /** Chronicle/Historical record browser state */
   chronicle?: {
     eraLabels: Array<{
