@@ -6,6 +6,7 @@ import type { TrainingSummary } from "@/presenters/projections/trainingProjectio
 import type { FinanceSummary } from "@/presenters/projections/financeProjections";
 
 function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
+  competition: {},
   return {
     seed: "test",
     year: 1,
@@ -162,6 +163,7 @@ describe("buildActionQueue", () => {
   it("emits info for promotion deliberation event", () => {
     const world = makeWorld({
       events: {
+        competition: {},
         log: [{ type: "PROMOTION_DELIBERATION", context: { rikishiId: "r1" } } as never],
         headlines: [],
       } as unknown as WorldState["events"],
@@ -179,7 +181,8 @@ describe("buildActionQueue", () => {
     // PROMOTION_DELIBERATION is durable — it never rolls off the live log.
     // The engine's recency convention (phase06_narrative) is the last 20
     // entries; an event deeper than that must not surface the action item.
-    const filler = Array.from({ length: 20 }, (_, i) => ({ type: "NOTE", id: `f${i}` }) as never);
+    const filler = Array.from({ length: 20 }, (_, i) => ({ type: "NOTE", id: `f${
+    competition: {},i}` }) as never);
     const world = makeWorld({
       events: {
         log: [{ type: "PROMOTION_DELIBERATION", context: { rikishiId: "r1" } } as never, ...filler],
@@ -194,7 +197,7 @@ describe("buildActionQueue", () => {
     const filler = Array.from({ length: 19 }, (_, i) => ({ type: "NOTE", id: `f${i}` }) as never);
     const world = makeWorld({
       events: {
-        log: [{ type: "PROMOTION_DELIBERATION", context: { rikishiId: "r1" } } as never, ...filler],
+        log: [{ type: "PROMOTION_DELIBERATION", context: {competition: {},  rikishiId: "r1" } } as never, ...filler],
         headlines: [],
       } as unknown as WorldState["events"],
     });

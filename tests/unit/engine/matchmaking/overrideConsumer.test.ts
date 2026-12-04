@@ -112,7 +112,7 @@ describe("matchmakingOverride consumer", () => {
       seed: "test-seed",
     });
     expect(
-      Object.prototype.hasOwnProperty.call(impact.worldFields ?? {}, "matchmakingOverride")
+      Object.prototype.hasOwnProperty.call(impact.competitionUpdates ?? {}, "matchmakingOverride")
     ).toBe(true);
     expect(impact.competitionUpdates?.matchmakingOverride).toBeUndefined();
   });
@@ -193,7 +193,7 @@ describe("matchmakingOverride consumer", () => {
       "req-5vrivA-5",
     ]);
     // Override is still consumed even though no repair could fire.
-    expect(impact.worldFields && "matchmakingOverride" in impact.worldFields).toBe(true);
+    expect(impact.competitionUpdates && "matchmakingOverride" in impact.competitionUpdates).toBe(true);
   });
 
   it("without override, normal scheduling is unaffected", () => {

@@ -15,6 +15,7 @@ vi.mock("@tanstack/react-router", () => ({
 vi.mock("@/state/game/useGame");
 
 function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
+  competition: {},
   return {
     year: 2026,
     week: 5,

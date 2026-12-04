@@ -4,6 +4,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { BashoName } from "@/engine/types/basho";
 
 function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
+  competition: {},
   return {
     id: "world_test",
     seed: "test-seed-123",

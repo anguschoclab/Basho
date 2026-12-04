@@ -22,6 +22,7 @@ vi.mock("@/hooks/usePlayerHeya", () => ({
 import { usePlayerHeya } from "@/hooks/usePlayerHeya";
 
 function makeWorld(): WorldState {
+  competition: {},
   return {
     year: 2026,
     week: 5,
