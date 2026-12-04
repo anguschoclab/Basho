@@ -134,7 +134,7 @@ describe("checkStopCondition", () => {
 
   it("should return true for scandal when a major scandal occurs in current year", () => {
     const world = makeMockWorld({ year: 2025 }) as any;
-    world.events.log = [
+    world.narrative.events.log = [
       {
         year: 2025,
         category: "discipline",
@@ -150,7 +150,7 @@ describe("checkStopCondition", () => {
 
   it("should return true for scandal when event log has a critical scandal", () => {
     const world = makeMockWorld({ year: 2025 }) as any;
-    world.events.log = [
+    world.narrative.events.log = [
       {
         year: 2025,
         category: "discipline",
@@ -166,7 +166,7 @@ describe("checkStopCondition", () => {
 
   it("should return false for scandal when no major scandal in current year", () => {
     const world = makeMockWorld({ year: 2025 }) as any;
-    world.events.log = [
+    world.narrative.events.log = [
       {
         year: 2024,
         category: "discipline",

@@ -95,7 +95,7 @@ describe("Bug K: consolidateOyakataMemoryPure does not mutate input oyakata", ()
       importance: "major",
       summary,
     });
-    world.events = {
+    world.narrative.events = {
       log: [mkEvent("Scandal ruling"), mkEvent("Scandal ruling"), mkEvent("Warning issued")],
     } as any;
 

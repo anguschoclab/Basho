@@ -54,7 +54,7 @@ export function shouldHaltAdvance(world: WorldState): boolean {
     return true;
   }
 
-  for (const e of world.events?.log ?? []) {
+  for (const e of world.narrative.events?.log ?? []) {
     if (e.year !== world.year || e.week !== world.week) continue;
     if (e.importance !== "major" && e.importance !== "headline") continue;
     if (e.heyaId === world.playerHeyaId || e.scope === "world") return true;

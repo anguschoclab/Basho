@@ -370,7 +370,7 @@ describe("S7-28 — evaluateCandidate uses real championship records", () => {
 });
 
 // ── S7-31: sanction history must survive event-log pruning ───────────────
-// countGomenfudaForHeya scans world.events.log — a pruned log resets the
+// countGomenfudaForHeya scans world.narrative.events.log — a pruned log resets the
 // offense count and sanctions silently vanish in long sims.
 describe("S7-31 — gomenfuda record persists beyond log pruning", () => {
   it("hasSanctionWarning survives an emptied events log", async () => {
@@ -386,7 +386,7 @@ describe("S7-31 — gomenfuda record persists beyond log pruning", () => {
       world = resolveImpacts(world, [recordGomenfuda(world, heya, r, "hatsu", "injury")]);
     }
     // Simulate the capped log dropping the gomenfuda events entirely.
-    world.events = { ...(world.events ?? {}), log: [] } as never;
+    world.narrative.events = { ...(world.narrative.events ?? {}), log: [] } as never;
     expect(hasSanctionWarning(world, "h1")).toBe(true);
   });
 });

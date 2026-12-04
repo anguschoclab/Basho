@@ -223,7 +223,7 @@ describe("TalentPoolStateService — candidate removal via tickTalentPoolYear", 
     // Records written while the prospect was live keep referencing his
     // personId after he leaves the pool (production: signing-offer events
     // log rikishiId = candidate.personId; pending requests carry the same).
-    world.events = {
+    world.narrative.events = {
       version: "1.0.0",
       log: [
         {

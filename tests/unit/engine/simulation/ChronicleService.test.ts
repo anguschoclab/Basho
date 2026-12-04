@@ -5,7 +5,7 @@ import { mockRikishi, makeMockWorld } from "@tests/unit/engine/utils";
 describe("ChronicleService.finalizeReport", () => {
   it("populates biggestScandals from discipline scandal events", () => {
     const world = makeMockWorld({ year: 2025 }) as any;
-    world.events.log = [
+    world.narrative.events.log = [
       {
         year: 2025,
         category: "discipline",

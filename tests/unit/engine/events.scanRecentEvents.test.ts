@@ -1,6 +1,6 @@
 /**
  * Ordering/filtering contract for scanRecentEvents — the canonical
- * most-recent-first extractor for the append-only `world.events.log`.
+ * most-recent-first extractor for the append-only `world.narrative.events.log`.
  *
  * Contract under test (pinned after the v11 consolidation replaced three
  * hand-rolled per-component extraction loops with this shared helper):

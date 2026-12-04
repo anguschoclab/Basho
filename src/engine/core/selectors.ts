@@ -122,7 +122,7 @@ export const selectInjuredRikishi = createSelector((world: WorldState): Rikishi[
 
 /** Events from this week and last week, bucketed by UI category. */
 export const selectRecentEvents = createSelector((world: WorldState) => {
-  const recentEvents = world.events?.log ? queryEvents(world, { limit: 120 }) : [];
+  const recentEvents = world.narrative.events?.log ? queryEvents(world, { limit: 120 }) : [];
   const thisWeek = world.week ?? 0;
 
   // Categorized bucket

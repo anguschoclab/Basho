@@ -246,7 +246,7 @@ describe("Phase 5: Headless 52-week playthrough", () => {
   });
 
   it("produces a non-empty event log", () => {
-    const log = result!.events?.log ?? [];
+    const log = result!.narrative.events?.log ?? [];
     expect(log.length).toBeGreaterThan(0);
   });
 
@@ -269,7 +269,7 @@ describe("Phase 5: Headless 52-week playthrough", () => {
       "ai_decision",
       "misc",
     ];
-    const log = result!.events?.log ?? [];
+    const log = result!.narrative.events?.log ?? [];
     const seen = new Set(log.map((e: any) => e.category as string).filter(Boolean));
     const missing = CORE_CATEGORIES.filter((c) => !seen.has(c));
     expect(
@@ -303,7 +303,7 @@ describe("Phase 5: Headless 52-week playthrough", () => {
     expect(result!.cyclePhase).toBeDefined();
     expect(result!.rikishi).toBeDefined();
     expect(result!.heyas).toBeDefined();
-    expect(result!.events).toBeDefined();
+    expect(result!.narrative.events).toBeDefined();
   });
 
   it("preserves rikishi count (no rikishi lost without retirement)", () => {

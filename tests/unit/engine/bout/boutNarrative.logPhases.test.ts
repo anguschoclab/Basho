@@ -35,6 +35,7 @@ describe("narrative handlers for new log phases (1.1-1.4)", () => {
     const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi" });
     const world = {
     competition: {},
+    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -65,6 +66,7 @@ describe("narrative handlers for new log phases (1.1-1.4)", () => {
         ["r1", east],
         ["r2", west],
       ]),
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
     } as unknown as WorldState;
     const log: BoutLogEntry[] = [
       {
@@ -98,6 +100,7 @@ describe("narrative handlers for new log phases (1.1-1.4)", () => {
         ["r1", east],
         ["r2", west],
       ]),
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
     } as unknown as WorldState;
     const log: BoutLogEntry[] = [
       {
@@ -124,6 +127,7 @@ describe("narrative handlers for new log phases (1.1-1.4)", () => {
         ["r1", east],
         ["r2", west],
       ]),
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
     } as unknown as WorldState;
     const log: BoutLogEntry[] = [
       {
@@ -163,6 +167,7 @@ describe("narrative handlers for new log phases (1.1-1.4)", () => {
         ["r1", east],
         ["r2", west],
       ]),
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
     } as unknown as WorldState;
     const log: BoutLogEntry[] = [
       {
@@ -199,6 +204,7 @@ describe("narrative handlers for new log phases (1.1-1.4)", () => {
         ["r1", east],
         ["r2", west],
       ]),
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
     } as unknown as WorldState;
     const result = makeBoutResult([]);
 

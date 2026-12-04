@@ -225,7 +225,7 @@ describe("phase01_basho_bouts", () => {
   it("AA1: resolves the sanshō committee impact into the sim world (logged exactly once)", () => {
     // Day 15 — east is a 7-7 sub-ōzeki with a cashable prize profile
     // (4 distinct kimarite → Ginō-shō). The committee's announcement must
-    // be INSIDE world.events while today's bouts resolve (the stakes beats
+    // be INSIDE world.narrative.events while today's bouts resolve (the stakes beats
     // read it there) and appear exactly once in the final log — not merged
     // into the phase delta (which would not reach the sim) and not double-
     // logged via merge + passthrough.
@@ -264,14 +264,14 @@ describe("phase01_basho_bouts", () => {
     const world = makeWorldForPhase(matches, { day: 15 });
 
     const result = resolveImpacts(world, [phase01_basho_bouts(world)]);
-    const sanshoEvents = (result.events?.log ?? []).filter(
+    const sanshoEvents = (result.narrative.events?.log ?? []).filter(
       (e) => e.data?.status === "sansho_conditional" && e.data?.rikishiId === "east"
     );
     expect(sanshoEvents).toHaveLength(1);
     expect(sanshoEvents[0].data?.condition).toBe("needs_win");
     expect(sanshoEvents[0].data?.prize).toBeDefined();
 
-    // The announcement reached world.events BEFORE the day's bouts resolved —
+    // The announcement reached world.narrative.events BEFORE the day's bouts resolved —
     // the stakes beat read it during narrative generation.
     const day15 = result.competition.basho!.matches.find((m) => m.boutId === "b-d15");
     const stakesLines = (day15?.result?.pbpLines ?? []).filter((l) =>

@@ -18,7 +18,7 @@ describe("resolveImpacts event immutability (V5-B11)", () => {
     const world = MockFactory.createWorld({
       events: { version: "1.0.0", log: [], dedupe: {} },
     });
-    const logRef = world.events!.log;
+    const logRef = world.narrative.events!.log;
     const before = logRef.length;
 
     const impact = createImpactBuilder("test")
@@ -27,24 +27,24 @@ describe("resolveImpacts event immutability (V5-B11)", () => {
     const next = resolveImpacts(world, [impact]);
 
     // The returned world must contain the new event…
-    expect(next.events!.log.length).toBe(before + 1);
+    expect(next.narrative.events!.log.length).toBe(before + 1);
     // …but the INPUT world's log must be untouched.
-    expect(world.events!.log.length).toBe(before);
-    expect(world.events!.log).toBe(logRef);
+    expect(world.narrative.events!.log.length).toBe(before);
+    expect(world.narrative.events!.log).toBe(logRef);
   });
 
   it("does not mutate the input world's events.dedupe map", () => {
     const world = MockFactory.createWorld({
       events: { version: "1.0.0", log: [], dedupe: {} },
     });
-    const dedupeRef = world.events!.dedupe;
+    const dedupeRef = world.narrative.events!.dedupe;
 
     const impact = createImpactBuilder("test")
       .logEvent("PHASE_TRANSITION", "misc", { from: "interim", to: "pre_basho" })
       .build();
     resolveImpacts(world, [impact]);
 
-    expect(Object.keys(world.events!.dedupe)).toHaveLength(0);
-    expect(world.events!.dedupe).toBe(dedupeRef);
+    expect(Object.keys(world.narrative.events!.dedupe)).toHaveLength(0);
+    expect(world.narrative.events!.dedupe).toBe(dedupeRef);
   });
 });

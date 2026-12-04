@@ -102,7 +102,7 @@ export function getPrestigeChanges(world: WorldState): Array<{
     oyakataAvatar?: AvatarRenderData;
   }> = [];
   if (!world) return changes;
-  const prestige_events = (world.events?.log || [])
+  const prestige_events = (world.narrative.events?.log || [])
     .filter(
       (e: EngineEvent) =>
         e.type.includes("PRESTIGE") || e.type.includes("STATURE") || e.category === "milestone"

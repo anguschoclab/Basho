@@ -105,12 +105,12 @@ export function EventFeed({ maxEvents = 10, filterTypes, minImportance }: EventF
 
   const events = useMemo(
     () =>
-      scanRecentEvents(workerWorld?.events?.log, {
+      scanRecentEvents(workerWorld?.narrative.events?.log, {
         types: filterTypes,
         minImportance,
         limit: maxEvents,
       }),
-    [workerWorld?.events?.log, maxEvents, filterTypes, minImportance]
+    [workerWorld?.narrative.events?.log, maxEvents, filterTypes, minImportance]
   );
 
   return (

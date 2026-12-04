@@ -10,7 +10,7 @@ function makeWorld(events: any[] = [], heyas: any[] = []): WorldState {
     week: 10,
     heyas: toIdMap(heyas),
     rikishi: new Map(),
-    events: { version: "1.0.0", log: events, dedupe: {} },
+    narrative: { events: { version: "1.0.0", log: events, dedupe: {} } },
   } as any;
 }
 

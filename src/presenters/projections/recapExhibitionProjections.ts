@@ -27,7 +27,7 @@ export function selectExhibitionResults(
   world: WorldState,
   playerHeyaId?: string
 ): ExhibitionResultDTO[] {
-  const log = world.events?.log ?? [];
+  const log = world.narrative.events?.log ?? [];
   const results: ExhibitionResultDTO[] = [];
 
   for (const event of log) {

@@ -16,8 +16,8 @@ import type { WorldState } from "@/engine/types/world";
 
 function buildDupRosterWorld(): WorldState {
   const world = makeMockWorld({ week: 10, year: 2030 });
-  if (!world.events) {
-    world.events = { version: "1.0.0", log: [], dedupe: {} } as never;
+  if (!world.narrative.events) {
+    world.narrative.events = { version: "1.0.0", log: [], dedupe: {} } as never;
   }
 
   const npcHeya = makeMockHeya("h-npc", {

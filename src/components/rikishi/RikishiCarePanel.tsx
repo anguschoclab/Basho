@@ -82,7 +82,7 @@ export function RikishiCarePanel({
         : `Best vs ${favoredStyles.map((s) => STYLE_LABELS[s]).join(" / ")}`;
 
   // Injury history — engine events of category "injury" scoped to this rikishi.
-  const injuryHistory = (world?.events?.log ?? [])
+  const injuryHistory = (world?.narrative.events?.log ?? [])
     .filter((e) => e.category === "injury" && e.rikishiId === rawRikishi.id)
     .slice(-4)
     .reverse();

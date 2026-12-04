@@ -160,7 +160,7 @@ export function projectGovernanceDerived(world: WorldState, heya: Heya): Governa
   const criticalHeyas = selectHeyasWithCriticalWelfare(world);
   const mergerCandidates = selectMergerCandidates(world);
 
-  const eventLog = world.events?.log ?? [];
+  const eventLog = world.narrative.events?.log ?? [];
   const completedMergerEvents = scanRecentEvents(eventLog, {
     types: ["GOVERNANCE_RULING"],
     limit: 10,
@@ -280,7 +280,7 @@ export interface GomenfudaProjection {
  */
 export function projectGomenfuda(world: WorldState, heyaId: string): GomenfudaProjection {
   const year = world.year;
-  const log = world.events?.log ?? [];
+  const log = world.narrative.events?.log ?? [];
   const SANCTION_THRESHOLD = 3;
 
   const gomenfudaEvents = scanRecentEvents(log, {

@@ -22,13 +22,13 @@ async function main() {
   }
   const counts = new Map<string, number>();
   const bytes = new Map<string, number>();
-  for (const e of world.events.log) {
+  for (const e of world.narrative.events.log) {
     const k = `${e.type}/${e.category}`;
     counts.set(k, (counts.get(k) ?? 0) + 1);
     bytes.set(k, (bytes.get(k) ?? 0) + JSON.stringify(e).length);
   }
   const sorted = [...bytes.entries()].sort((a, b) => b[1] - a[1]);
-  console.log(`total events: ${world.events.log.length}`);
+  console.log(`total events: ${world.narrative.events.log.length}`);
   for (const [k, n] of sorted.slice(0, 15))
     console.log(`  ${k}: n=${counts.get(k)} bytes=${(n / 1048576).toFixed(1)}MB`);
 }

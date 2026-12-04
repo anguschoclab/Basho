@@ -238,7 +238,7 @@ function selectInterviewType(p: PbpPipeline): InterviewSetup {
   // record-based pick but never the marquee headline (kinboshi, playoff…).
   let prize: string | undefined;
   if (!marquee && BardEngine.has("interview.questions.sansho_at_stake")) {
-    const ev = (world.events?.log ?? []).find(
+    const ev = (world.narrative.events?.log ?? []).find(
       (e) =>
         e.data?.status === "sansho_conditional" &&
         e.data?.rikishiId === winnerRikishi.id &&

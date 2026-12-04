@@ -270,7 +270,7 @@ function surfaceEvent(e: LogEvent, world?: WorldState): SurfacedRow | null {
  * Projects NPC agent activity for the AI-activity surface — decisions, agent, and rationale.
  */
 export function projectNPCAgentActivity(world: WorldState): NPCAgentProjection {
-  const log = world.events?.log ?? [];
+  const log = world.narrative.events?.log ?? [];
   const npcDecisions: NPCDecisionDTO[] = [];
 
   // Backward scan of the append-only log — avoids O(N) .map()/.filter()

@@ -61,7 +61,7 @@ function makeWorld(events: EngineEvent[], startDay = 0): WorldState {
     history: [],
     meta: { tone: "classic", drift: {} },
     globalKimariteStats: {},
-    events: eventsState,
+    narrative: { events: eventsState },
   } as unknown as WorldState;
 }
 
@@ -74,7 +74,7 @@ function buildHolidayDigest(
   gateTriggered: HolidayGateTriggered | null
 ) {
   const categories: { id: string; title: string; items: string[] }[] = [];
-  const allEvents = world.events?.log ?? [];
+  const allEvents = world.narrative.events?.log ?? [];
   const startWeek = Math.max(0, Math.floor(startDay / 7));
   const holidayEvents = allEvents.filter((e) => e.week >= startWeek);
 

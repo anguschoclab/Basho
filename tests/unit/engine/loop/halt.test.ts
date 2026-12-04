@@ -22,6 +22,7 @@ function makeWorld(overrides: Partial<WorldState> & LegacyDecisionOverrides = {}
   } = overrides;
   return {
     competition: {},
+    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
     decisions: {
       ...(overrides.decisions ?? {}),
       ...(pendingCrisis !== undefined ? { pendingCrisis } : {}),

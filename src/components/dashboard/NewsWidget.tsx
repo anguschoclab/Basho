@@ -116,8 +116,8 @@ export function NewsWidget() {
   const world = state.world;
 
   const recentEvents = useMemo(
-    () => scanRecentEvents(world?.events?.log, { limit: 15 }),
-    [world?.events?.log]
+    () => scanRecentEvents(world?.narrative.events?.log, { limit: 15 }),
+    [world?.narrative.events?.log]
   );
 
   return (

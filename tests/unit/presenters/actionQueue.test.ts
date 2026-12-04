@@ -16,7 +16,7 @@ function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
     heyas: new Map(),
     rikishi: new Map(),
     oyakata: new Map(),
-    events: { log: [], byWeek: {}, headlines: [] },
+    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
     ...overrides,
   } as WorldState;
 }
@@ -163,11 +163,13 @@ describe("buildActionQueue", () => {
 
   it("emits info for promotion deliberation event", () => {
     const world = makeWorld({
-      events: {
-        competition: {},
-        log: [{ type: "PROMOTION_DELIBERATION", context: { rikishiId: "r1" } } as never],
-        headlines: [],
-      } as unknown as WorldState["events"],
+      narrative: {
+        events: {
+          version: "1.0.0",
+          log: [{ type: "PROMOTION_DELIBERATION", context: { rikishiId: "r1" } } as never],
+          dedupe: {},
+        } as unknown as WorldState["narrative"]["events"],
+      },
     });
     const queue = buildActionQueue(world, null, makeTraining(), makeFinance());
     expect(queue).toHaveLength(1);
@@ -184,10 +186,13 @@ describe("buildActionQueue", () => {
     // entries; an event deeper than that must not surface the action item.
     const filler = Array.from({ length: 20 }, (_, i) => ({ type: "NOTE", id: `f${i}` }) as never);
     const world = makeWorld({
-      events: {
-        log: [{ type: "PROMOTION_DELIBERATION", context: { rikishiId: "r1" } } as never, ...filler],
-        headlines: [],
-      } as unknown as WorldState["events"],
+      narrative: {
+        events: {
+          version: "1.0.0",
+          log: [{ type: "PROMOTION_DELIBERATION", context: { rikishiId: "r1" } } as never, ...filler],
+          dedupe: {},
+        } as unknown as WorldState["narrative"]["events"],
+      },
     });
     const queue = buildActionQueue(world, null, makeTraining(), makeFinance());
     expect(queue.find((i) => i.title === "Promotion deliberation available")).toBeUndefined();
@@ -196,10 +201,13 @@ describe("buildActionQueue", () => {
   it("still surfaces a deliberation inside the recency window even with newer events after it", () => {
     const filler = Array.from({ length: 19 }, (_, i) => ({ type: "NOTE", id: `f${i}` }) as never);
     const world = makeWorld({
-      events: {
-        log: [{ type: "PROMOTION_DELIBERATION", context: {competition: {},  rikishiId: "r1" } } as never, ...filler],
-        headlines: [],
-      } as unknown as WorldState["events"],
+      narrative: {
+        events: {
+          version: "1.0.0",
+          log: [{ type: "PROMOTION_DELIBERATION", context: { rikishiId: "r1" } } as never, ...filler],
+          dedupe: {},
+        } as unknown as WorldState["narrative"]["events"],
+      },
     });
     const queue = buildActionQueue(world, null, makeTraining(), makeFinance());
     expect(queue.find((i) => i.title === "Promotion deliberation available")).toBeDefined();

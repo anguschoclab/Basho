@@ -20,7 +20,7 @@ interface MobileEventLogProps {
 
 export function MobileEventLog({ className }: MobileEventLogProps) {
   const [open, setOpen] = useState(false);
-  const events = useGameStore((s) => s.workerWorld?.events?.log);
+  const events = useGameStore((s) => s.workerWorld?.narrative.events?.log);
   const readIds = useEventReadStore((s) => s.readIds);
   const unreadCount = useMemo(
     () => (events ?? []).reduce((n, e) => (readIds.has(e.id) ? n : n + 1), 0),

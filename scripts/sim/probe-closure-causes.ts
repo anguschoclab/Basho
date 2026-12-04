@@ -52,7 +52,7 @@ for (const rec of world.closedHeyas?.values() ?? []) {
 
 console.log("\n=== FORCED SUCCESSION TRIGGERS ===");
 const triggers: Record<string, number> = {};
-for (const ev of world.events?.log ?? []) {
+for (const ev of world.narrative.events?.log ?? []) {
   const inc = (ev.data as { incident?: string }).incident;
   if (inc === "forced_succession" || inc === "stable_closure") {
     const reason = (ev.data as { reason?: string }).reason ?? "?";

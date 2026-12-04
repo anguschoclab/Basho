@@ -9,6 +9,7 @@ function makeMinimalWorld(overrides: Partial<WorldState> = {}): WorldState {
   const rikishiMap = overrides.rikishi || new Map();
   return {
     competition: {},
+    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
     rikishi: rikishiMap,
     historicalRikishi: new Map(),
     activeRikishiIds: new Set(Array.from(rikishiMap.keys())),
@@ -83,7 +84,7 @@ describe("TrainingService TRAINING_STAT_DELTA events", () => {
     const impact = TrainingService.applyWeeklyTraining(world);
     const updated = resolveImpacts(world, [impact]);
 
-    const deltaEvents = updated.events.log.filter((e: any) => e.type === "TRAINING_STAT_DELTA");
+    const deltaEvents = updated.narrative.events.log.filter((e: any) => e.type === "TRAINING_STAT_DELTA");
     expect(deltaEvents.length).toBeGreaterThan(0);
 
     const ev = deltaEvents[0];
@@ -123,7 +124,7 @@ describe("TrainingService TRAINING_STAT_DELTA events", () => {
     const impact = TrainingService.applyWeeklyTraining(world);
     const updated = resolveImpacts(world, [impact]);
 
-    const ev = updated.events.log.find(
+    const ev = updated.narrative.events.log.find(
       (e: any) => e.type === "TRAINING_STAT_DELTA" && e.rikishiId === "r1"
     );
     expect(ev).toBeDefined();
@@ -157,7 +158,7 @@ describe("TrainingService TRAINING_STAT_DELTA events", () => {
     const impact = TrainingService.applyWeeklyTraining(world);
     const updated = resolveImpacts(world, [impact]);
 
-    const deltaEvents = updated.events.log.filter(
+    const deltaEvents = updated.narrative.events.log.filter(
       (e: any) => e.type === "TRAINING_STAT_DELTA" && e.rikishiId === "r1"
     );
     expect(deltaEvents).toHaveLength(0);
@@ -187,10 +188,10 @@ describe("TrainingService TRAINING_STAT_DELTA events", () => {
     const impact = TrainingService.applyWeeklyTraining(world);
     const updated = resolveImpacts(world, [impact]);
 
-    const deltaEvents = updated.events.log.filter(
+    const deltaEvents = updated.narrative.events.log.filter(
       (e: any) => e.type === "TRAINING_STAT_DELTA" && e.rikishiId === "r1"
     );
-    const milestoneEvents = updated.events.log.filter(
+    const milestoneEvents = updated.narrative.events.log.filter(
       (e: any) => e.type === "TRAINING_UPDATE" && e.rikishiId === "r1"
     );
     expect(deltaEvents.length).toBeGreaterThan(0);
@@ -221,7 +222,7 @@ describe("TrainingService TRAINING_STAT_DELTA events", () => {
     const impact = TrainingService.applyWeeklyTraining(world);
     const updated = resolveImpacts(world, [impact]);
 
-    const ev = updated.events.log.find(
+    const ev = updated.narrative.events.log.find(
       (e: any) => e.type === "TRAINING_STAT_DELTA" && e.rikishiId === "r1"
     );
     expect(ev).toBeDefined();

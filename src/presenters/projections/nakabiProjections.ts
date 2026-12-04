@@ -19,7 +19,7 @@ export function projectNakabi(world: WorldState): NakabiProjection {
   const isNakabiDay = currentDay === 8;
 
   // Find the most recent nakabi_checkpoint event in the log
-  const log = world.events?.log ?? [];
+  const log = world.narrative.events?.log ?? [];
   for (let i = log.length - 1; i >= 0; i--) {
     const e = log[i];
     if (e.type === "BASHO_STATUS" && e.data?.status === "nakabi_checkpoint") {

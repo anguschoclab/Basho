@@ -24,7 +24,7 @@ vi.mock("@/engine/core/world", () => ({
 }));
 import * as worldEngine from "@/engine/core/world";
 
-const base = { decisions: { pendingCrisis: undefined, pendingDecisions: [] } } as unknown as WorldState;
+const base = { decisions: { pendingCrisis: undefined, pendingDecisions: [] }, narrative: { events: { version: "1.0.0", log: [], dedupe: {} } } } as unknown as WorldState;
 
 describe("shouldHaltAdvance", () => {
   it("does not halt when there is no blocking decision", () => {
@@ -174,6 +174,7 @@ describe("advanceOneDay halt behavior", () => {
         ["r-east", east as unknown as Rikishi],
         ["r-west", west as unknown as Rikishi],
       ]),
+      narrative: {
       events: {
         version: "1.0.0",
         dedupe: {},
@@ -192,6 +193,7 @@ describe("advanceOneDay halt behavior", () => {
           },
         ],
       } as never,
+      },
     });
 
     // The event still halts multi-day advance loops…

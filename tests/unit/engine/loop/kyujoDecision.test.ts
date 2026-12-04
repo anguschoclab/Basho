@@ -41,7 +41,7 @@ function makeWorld(overrides: Record<string, unknown> = {}): WorldState {
     rikishi: new Map(),
     oyakata: new Map(),
     events: {
-    log: [], headlines: [] } as unknown as WorldState["events"],
+    log: [], headlines: [] } as unknown as WorldState["narrative"]["events"],
     activeRikishiIds: new Set(),
     historicalRikishi: new Map(),
     meta: { tone: "classic", drift: {} },

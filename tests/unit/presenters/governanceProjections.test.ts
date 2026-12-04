@@ -28,7 +28,7 @@ function makeWorld(heya: Heya = makeHeya()): WorldState {
     playerHeyaId: heya.id,
     governanceLog: [],
     factions: {},
-    events: { log: [] },
+    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
     economy: {},
   } as unknown as WorldState;
 }
@@ -184,7 +184,7 @@ describe("projectGomenfuda", () => {
       heyas: new Map([["h1", { id: "h1", name: "Test" } as any]]),
       playerHeyaId: "h1",
       year,
-      events: { version: "1.0.0", log: events, dedupe: {} },
+      narrative: { events: { version: "1.0.0", log: events, dedupe: {} } },
       economy: {},
     } as any;
   }
@@ -306,7 +306,7 @@ describe("projectGovernanceDerived — completedMergerEvents extraction", () => 
     ];
     const heya = makeHeya();
     const world = makeWorld(heya);
-    (world.events as { log: EngineEvent[] }).log = log;
+    (world.narrative.events as { log: EngineEvent[] }).log = log;
     const out = projectGovernanceDerived(world, heya);
     expect(out.completedMergerEvents).toHaveLength(10);
     expect(out.completedMergerEvents[0].id).toBe("m11");
@@ -326,7 +326,7 @@ describe("projectGovernanceDerived — completedMergerEvents extraction", () => 
     ];
     const heya = makeHeya();
     const world = makeWorld(heya);
-    (world.events as { log: EngineEvent[] }).log = log;
+    (world.narrative.events as { log: EngineEvent[] }).log = log;
     const out = projectGovernanceDerived(world, heya);
     expect(out.completedMergerEvents.map((e) => e.id)).toEqual(["m4", "m3", "m2", "m1", "m0"]);
   });

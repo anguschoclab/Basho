@@ -152,10 +152,10 @@ export function reviewSource(content: string, filePath: string): Violation[] {
     // We look for actual assignment or mutating method calls on a world.* member,
     // not comparisons, destructuring, or safe reads.
     const hasWorldMutation =
-      /\bworld\.[A-Za-z_$][\w$]*(?:\[[^\]]+\])?\s*(?:(?:\+|-|\*|\/)?|\*\*|%)?=(?![=>])/.test(
+      /\bworld(?:\.[A-Za-z_$][\w$]*(?:\[[^\]]+\])?)+\s*(?:(?:\+|-|\*|\/)?|\*\*|%)?=(?![=>])/.test(
         line
       ) ||
-      /\bworld\.[A-Za-z_$][\w$]*(?:\[[^\]]+\])?\.(?:push|delete|splice|set|shift|unshift|pop|sort|reverse)\s*\(/.test(
+      /\bworld(?:\.[A-Za-z_$][\w$]*(?:\[[^\]]+\])?)+\.(?:push|delete|splice|set|shift|unshift|pop|sort|reverse)\s*\(/.test(
         line
       );
 

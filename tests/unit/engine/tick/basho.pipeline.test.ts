@@ -341,7 +341,7 @@ describe("P1.2: Basho pipeline — nakabi checkpoint on day 8", () => {
 
     const result = advanceOneDay(world);
 
-    const nakabi = (result.events?.log ?? []).find(
+    const nakabi = (result.narrative.events?.log ?? []).find(
       (e) => (e as { data?: { status?: string } }).data?.status === "nakabi_checkpoint"
     ) as { data?: { day?: number; leaderId?: string; leaderWins?: number } } | undefined;
 

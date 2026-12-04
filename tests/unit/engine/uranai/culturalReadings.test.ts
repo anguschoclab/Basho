@@ -125,7 +125,7 @@ describe("cultural readings", () => {
       actor: "player",
     });
     const next = resolveImpacts(world, [committed.impact]);
-    const event = next.events?.log.find((e) => e.type === "CULTURAL_ACTION");
+    const event = next.narrative.events?.log.find((e) => e.type === "CULTURAL_ACTION");
     expect(event?.title).toContain("Omikuji");
     expect(event?.summary).toContain("Blessing");
     const culture = buildEventSections(next).find((section) => section.id === "culture");

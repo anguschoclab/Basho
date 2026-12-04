@@ -47,6 +47,7 @@ describe("heya style pre-bout narrative (5.3)", () => {
     const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi", heyaId: "h2" });
     const world = {
     competition: {},
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -69,6 +70,7 @@ describe("heya style pre-bout narrative (5.3)", () => {
     const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi", heyaId: "h2" });
     const world = {
     competition: {},
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -97,6 +99,7 @@ describe("heya style pre-bout narrative (5.3)", () => {
     const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi", heyaId: "h2" });
     const world = {
     competition: {},
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -126,6 +129,7 @@ describe("heya style pre-bout narrative (5.3)", () => {
     const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi", heyaId: "h1" });
     const world = {
     competition: {},
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -163,6 +167,7 @@ describe("heya style pre-bout narrative (5.3)", () => {
     const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi", heyaId: "h2" });
     const world = {
     competition: {},
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
       rikishi: new Map([
         ["r1", east],
         ["r2", west],

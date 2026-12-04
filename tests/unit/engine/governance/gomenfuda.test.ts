@@ -45,7 +45,7 @@ describe("Gomenfuda reputation penalty", () => {
       rikishi: new Map([[riki.id, riki]]),
       heyas: new Map([["heya-1", heya as any]]),
     });
-    (world as any).events = {
+    (world as any).narrative = { ...(world as any).narrative, events: {
       version: "1.0.0",
       log: [
         {
@@ -55,7 +55,7 @@ describe("Gomenfuda reputation penalty", () => {
         },
       ],
       dedupe: {},
-    };
+    } };
 
     const impact = recordGomenfuda(world, heya as Heya, riki, "hatsu", "injury");
     const updated = resolveImpacts(world, [impact]);
@@ -99,7 +99,7 @@ describe("Gomenfuda sanction threshold", () => {
         data: { status: "gomenfuda_posted", heyaId: "heya-1", year: world.year },
       });
     }
-    (world as any).events = { version: "1.0.0", log: priorEvents, dedupe: {} };
+    (world as any).narrative = { ...(world as any).narrative, events: { version: "1.0.0", log: priorEvents, dedupe: {} } };
 
     const impact = recordGomenfuda(world, heya as Heya, riki, "hatsu", "scandal");
     // Should not throw and should include sanction warning event
@@ -134,7 +134,7 @@ describe("countGomenfudaForHeya", () => {
 
   it("counts gomenfuda events for the specified heya and year", () => {
     const world = makeMockWorld({});
-    (world as any).events = {
+    (world as any).narrative = { ...(world as any).narrative, events: {
       version: "1.0.0",
       log: [
         {
@@ -154,13 +154,13 @@ describe("countGomenfudaForHeya", () => {
         },
       ],
       dedupe: {},
-    };
+    } };
     expect(countGomenfudaForHeya(world, "heya-1", 2024)).toBe(2);
   });
 
   it("does not count events from other years", () => {
     const world = makeMockWorld({});
-    (world as any).events = {
+    (world as any).narrative = { ...(world as any).narrative, events: {
       version: "1.0.0",
       log: [
         {
@@ -175,7 +175,7 @@ describe("countGomenfudaForHeya", () => {
         },
       ],
       dedupe: {},
-    };
+    } };
     expect(countGomenfudaForHeya(world, "heya-1", 2024)).toBe(1);
   });
 });
@@ -191,13 +191,13 @@ describe("hasSanctionWarning", () => {
         data: { status: "gomenfuda_posted", heyaId: "heya-1", year: world.year },
       });
     }
-    (world as any).events = { version: "1.0.0", log: events, dedupe: {} };
+    (world as any).narrative = { ...(world as any).narrative, events: { version: "1.0.0", log: events, dedupe: {} } };
     expect(hasSanctionWarning(world, "heya-1")).toBe(true);
   });
 
   it("returns false below threshold", () => {
     const world = makeMockWorld({});
-    (world as any).events = {
+    (world as any).narrative = { ...(world as any).narrative, events: {
       version: "1.0.0",
       log: [
         {
@@ -207,7 +207,7 @@ describe("hasSanctionWarning", () => {
         },
       ],
       dedupe: {},
-    };
+    } };
     expect(hasSanctionWarning(world, "heya-1")).toBe(false);
   });
 });

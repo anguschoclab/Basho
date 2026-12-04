@@ -71,7 +71,7 @@ export const ChronicleService = {
 
     // Biggest scandals — discipline events reporting scandals at
     // major/critical severity, most recent last.
-    report.biggestScandals = (world.events?.log ?? [])
+    report.biggestScandals = (world.narrative.events?.log ?? [])
       .filter(
         (e) =>
           e.category === "discipline" &&

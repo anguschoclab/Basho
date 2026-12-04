@@ -244,7 +244,7 @@ describe("V18-B02 — HolidayConfig.delegationPolicy must drive auto-resolution"
 
     // The aggressive policy table picks "push" for pre_basho_readiness
     // (LoopDecisionEngine DELEGATION_DEFAULTS); "balanced" picks "rest".
-    const auto = (after.events?.log ?? []).find(
+    const auto = (after.narrative.events?.log ?? []).find(
       (e) =>
         e.type === "DECISION_AUTO_RESOLVED" &&
         (e.data as { decisionType?: string } | undefined)?.decisionType === "pre_basho_readiness"

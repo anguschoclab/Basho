@@ -1040,11 +1040,11 @@ function beatSanshoStakes(p: PbpPipeline): void {
   const { day, east, preBoutRng, push, west, world } = p;
   // W AA — senshuraku morning sanshō committee: a rikishi with a named prize
   // riding on today (needs_win) or already provisioned (secured) gets the
-  // "prize on the line" call. Events were logged into world.events before
+  // "prize on the line" call. Events were logged into world.narrative.events before
   // the day's card resolved.
   if (day !== 15) return;
   for (const r of [east, west]) {
-    const ev = (world.events?.log ?? []).find(
+    const ev = (world.narrative.events?.log ?? []).find(
       (e) => e.data?.status === "sansho_conditional" && e.data?.rikishiId === r.id && e.day === day
     );
     if (!ev) continue;

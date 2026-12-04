@@ -85,7 +85,7 @@ describe("v7 pin — #995 EventFeed uses ScrollArea", () => {
   it("wraps events in a radix scroll viewport", async () => {
     const { EventFeed } = await import("@/components/dashboard/EventFeed");
     mockStore({
-      events: {
+      narrative: { events: {
         log: [
           {
             id: "e1",
@@ -100,7 +100,7 @@ describe("v7 pin — #995 EventFeed uses ScrollArea", () => {
             summary: "S1",
           },
         ],
-      },
+      } },
     } as Partial<WorldState>);
     const { container } = render(<EventFeed />);
     expect(container.querySelector("[data-radix-scroll-area-viewport]")).not.toBeNull();

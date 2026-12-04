@@ -266,12 +266,12 @@ for (let i = 0; i < n; i++) {
       console.log(`  samples:`);
       for (const l of out.slice(0, 15)) console.log(`    ${l}`);
       if (field === "events") {
-        const l1 = (c1.world.events?.log ?? []).length;
-        const l2 = (c2.world.events?.log ?? []).length;
+        const l1 = (c1.world.narrative.events?.log ?? []).length;
+        const l2 = (c2.world.narrative.events?.log ?? []).length;
         console.log(`  events.log lengths: ${l1} vs ${l2}`);
         for (let ei = 0; ei < Math.max(l1, l2); ei++) {
-          const e1 = JSON.stringify(c1.world.events?.log?.[ei]);
-          const e2 = JSON.stringify(c2.world.events?.log?.[ei]);
+          const e1 = JSON.stringify(c1.world.narrative.events?.log?.[ei]);
+          const e2 = JSON.stringify(c2.world.narrative.events?.log?.[ei]);
           if (e1 !== e2) {
             console.log(`  event[${ei}] run1: ${e1?.slice(0, 2000)}`);
             console.log(`  event[${ei}] run2: ${e2?.slice(0, 2000)}`);

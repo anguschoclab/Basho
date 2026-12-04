@@ -26,8 +26,8 @@ import type { WorldState } from "@/engine/types/world";
 const ROOT = join(__dirname, "../../../");
 
 function withEvents(world: WorldState): WorldState {
-  if (!world.events) {
-    world.events = { version: "1.0.0", log: [], dedupe: {} } as never;
+  if (!world.narrative.events) {
+    world.narrative.events = { version: "1.0.0", log: [], dedupe: {} } as never;
   }
   return world;
 }

@@ -37,7 +37,6 @@ import { announceConditionalSansho } from "@/engine/basho/conditionalSansho";
  * immutability fix); mediaState/rivalriesState/etc. were already being lost.
  */
 const PASSTHROUGH_FIELDS = [
-  "events",
   "rivalriesState",
   "transientContext",
   // Written by resolveBout / applyBoutResult into currentWorld; would be
@@ -81,6 +80,14 @@ function reexportSegmentPassthroughs(
   currentWorld: WorldState,
   world: WorldState,
 ): void {
+  // Events — logEngineEvent mutates the live log in place, but resolveImpacts
+  // inside advanceBashoDay can produce a fresh events object on the working
+  // copy; reference-diff re-export covers exactly that case (the in-place
+  // mutation path reaches the output through the resolver's detach logic).
+  if (currentWorld.narrative?.events !== world.narrative?.events) {
+    builder.updateNarrative({ events: currentWorld.narrative?.events });
+  }
+
   for (const field of ["boutTactics", "matchmakingOverride"] as const) {
     if (currentWorld.competition[field] !== world.competition[field]) {
       builder.updateCompetition({ [field]: currentWorld.competition[field] });
@@ -133,9 +140,9 @@ export function phase01_basho_bouts(world: WorldState): StateImpact {
   // distributePrizes on the completed results.
   if (basho.day === 15) {
     // W AA — resolve (not merge) so the SANSHO_CONDITIONAL events land in
-    // currentWorld.events BEFORE today's bouts simulate: the stakes beats
+    // currentWorld.narrative.events BEFORE today's bouts simulate: the stakes beats
     // read them there mid-day. The "events" passthrough below re-exports
-    // currentWorld.events into the delta — merging instead would log the
+    // currentWorld.narrative.events into the delta — merging instead would log the
     // events twice (once in the delta's events array, once via passthrough).
     currentWorld = resolveImpacts(currentWorld, [announceConditionalSansho(currentWorld, basho)]);
   }

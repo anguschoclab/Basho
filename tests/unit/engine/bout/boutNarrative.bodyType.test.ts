@@ -48,6 +48,7 @@ describe("body type pre-bout narrative (5.1)", () => {
         ["r2", west],
       ]),
       year: 2025,
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
     } as unknown as WorldState;
     const result = makeBoutResult();
 
@@ -68,6 +69,7 @@ describe("body type pre-bout narrative (5.1)", () => {
         ["r2", west],
       ]),
       year: 2025,
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
     } as unknown as WorldState;
     const result = makeBoutResult();
 
@@ -92,6 +94,7 @@ describe("body type pre-bout narrative (5.1)", () => {
         ["r2", west],
       ]),
       year: 2025,
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
     } as unknown as WorldState;
     const result = makeBoutResult();
 
@@ -117,6 +120,7 @@ describe("body type pre-bout narrative (5.1)", () => {
         ["r2", west],
       ]),
       year: 2025,
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
     } as unknown as WorldState;
     const result = makeBoutResult();
 

@@ -217,7 +217,7 @@ describe("selectYokozunaCandidates", () => {
 describe("selectRecentEvents", () => {
   it("should return empty buckets if there are no events", () => {
     const world = {
-      events: { log: [], dedupe: {} },
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
       week: 10,
     } as unknown as WorldState;
 
@@ -241,7 +241,7 @@ describe("selectRecentEvents", () => {
 
   it("should filter out events older than thisWeek - 1", () => {
     const world = {
-      events: {
+      narrative: { events: {
         log: [
           {
             id: "e1",
@@ -298,7 +298,7 @@ describe("selectRecentEvents", () => {
         ],
         dedupe: {},
         version: "1.0.0",
-      },
+      } },
       week: 10,
     } as unknown as WorldState;
 
@@ -309,7 +309,7 @@ describe("selectRecentEvents", () => {
 
   it("should correctly categorize events based on category and type", () => {
     const world = {
-      events: {
+      narrative: { events: {
         log: [
           {
             id: "e1",
@@ -470,7 +470,7 @@ describe("selectRecentEvents", () => {
         ],
         dedupe: {},
         version: "1.0.0",
-      },
+      } },
       week: 10,
     } as unknown as WorldState;
 
@@ -487,7 +487,7 @@ describe("selectRecentEvents", () => {
 
   it("should memoize the result if the world object is the same", () => {
     const world = {
-      events: { log: [], dedupe: {} },
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
       week: 10,
     } as unknown as WorldState;
 

@@ -28,7 +28,7 @@ describe("F3: engine-reviewer self-test — known-good and known-bad samples", (
   });
 
   it("flags world.push mutation without builder", () => {
-    const violations = reviewSource("world.events.push(event);\n", "test.ts");
+    const violations = reviewSource("world.narrative.events.push(event);\n", "test.ts");
     expect(violations.some((v) => v.type === "Potential Mutable State Leak")).toBe(true);
   });
 
@@ -71,7 +71,7 @@ describe("F3: engine-reviewer self-test — known-good and known-bad samples", (
       "  const rikishi = world.rikishi.get(id);",
       "  if (!rikishi) return;",
       "  builder.updateWorldField('rikishi', updatedMap);",
-      "  // world.events = null  — not a real mutation, just a comment",
+      "  // world.narrative.events = null  — not a real mutation, just a comment",
       "  const label = `world.rikishi has ${world.rikishi.size} entries`;",
       "}",
     ].join("\n");
@@ -84,7 +84,7 @@ describe("F3: engine-reviewer self-test — known-good and known-bad samples", (
     const badCode = [
       "const r = Math.random();",
       "processHeyaFinances();",
-      "world.events.push({ type: 'TEST' });",
+      "world.narrative.events.push({ type: 'TEST' });",
       "if (token === %HEYA_NAME%) return;",
     ].join("\n");
 

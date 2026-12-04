@@ -39,6 +39,7 @@ describe("age-based decline narrative (6.4)", () => {
     const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi", birthYear: 1988 });
     const world = {
     competition: {},
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -61,6 +62,7 @@ describe("age-based decline narrative (6.4)", () => {
     const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi", birthYear: 1988 });
     const world = {
     competition: {},
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -84,6 +86,7 @@ describe("age-based decline narrative (6.4)", () => {
     });
     const world = {
     competition: {},
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -109,6 +112,7 @@ describe("age-based decline narrative (6.4)", () => {
     const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi", declinePhase: "peak" });
     const world = {
     competition: {},
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -133,6 +137,7 @@ describe("age-based decline narrative (6.4)", () => {
     const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi", declinePhase: "peak" });
     const world = {
     competition: {},
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
       rikishi: new Map([
         ["r1", east],
         ["r2", west],

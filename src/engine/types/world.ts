@@ -480,7 +480,6 @@ export interface WorldState {
     drift: Record<string, number>;
     history?: MetaHistoryEntry[];
   };
-  events: EventsState;
   tutorialState?: TutorialState;
   playerHeyaId?: Id;
 
@@ -601,7 +600,7 @@ export interface WorldState {
   competition: CompetitionState;
   decisions: DecisionsState;
   /** Narrative-system state — events, chains, chronicle, rivalries, culture. See NarrativeState. */
-  narrative?: NarrativeState;
+  narrative: NarrativeState;
 
   // Heya brand identities for kesho-mawashi generation
   heyaBrandIdentities?: IdMapRuntime<import("@/engine/types/keshoMawashi").HeyaBrandIdentity>;

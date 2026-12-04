@@ -23,7 +23,7 @@ describe("cultural long-calendar fast advancement", () => {
     expect(yakudoshiReceipts.length).toBeGreaterThan(0);
     expect(new Set(receipts).size).toBe(receipts.length);
 
-    const observanceKeys = (world.events?.log ?? [])
+    const observanceKeys = (world.narrative.events?.log ?? [])
       .map((event) => event.data?.actionKey)
       .filter((key): key is string => typeof key === "string" && key.startsWith("auto:"));
     expect(observanceKeys.length).toBeGreaterThan(0);

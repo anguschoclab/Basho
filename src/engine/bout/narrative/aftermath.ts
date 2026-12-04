@@ -927,7 +927,7 @@ function beatSanshoOutcome(p: PbpPipeline): void {
     [winnerRikishi, true],
     [loserRikishi, false],
   ] as const) {
-    const ev = (world.events?.log ?? []).find(
+    const ev = (world.narrative.events?.log ?? []).find(
       (e) =>
         e.data?.status === "sansho_conditional" &&
         e.data?.rikishiId === r.id &&

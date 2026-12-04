@@ -41,7 +41,11 @@ export const WORLDSTATE_SEGMENTS = {
     "decisions",
   ],
   narrative: [
-    "events", "activeChains", "chainCooldowns",
+    // PARTIAL: events migrated into world.narrative physically — the shell is
+    // a required field and the map classifies it. The remaining five fields
+    // stay classified flat until their own slices land.
+    "narrative",
+    "activeChains", "chainCooldowns",
     "chronicle", "rivalriesState", "culture",
   ],
   history: [

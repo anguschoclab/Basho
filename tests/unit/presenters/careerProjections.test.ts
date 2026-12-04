@@ -137,7 +137,7 @@ describe("projectManagerCareer", () => {
     // The chairman announcement names elected[0] — must match the id-tiebreak
     // winner the projector reports.
     const winnerName = world.heyas.get("a-heya")!.name;
-    expect(JSON.stringify(next.events?.log ?? [])).toContain(
+    expect(JSON.stringify(next.narrative.events?.log ?? [])).toContain(
       `${winnerName} has been appointed as Chairman`
     );
   });

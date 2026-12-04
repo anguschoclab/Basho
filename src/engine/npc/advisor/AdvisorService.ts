@@ -266,7 +266,7 @@ function intelRecommendations(world: WorldState, heyaId: Id): AIRecommendation[]
   const week = world.calendar?.currentWeek ?? world.week ?? 0;
 
   // Rival plan shift — recent plan changes are actionable intelligence.
-  const shift = scanRecentEvents(world.events?.log ?? [], {
+  const shift = scanRecentEvents(world.narrative.events?.log ?? [], {
     types: ["STRATEGY_SHIFT"],
     category: "ai_plan_change",
     limit: 1,

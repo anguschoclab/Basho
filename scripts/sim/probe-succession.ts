@@ -123,7 +123,7 @@ for (const h of currentWorld.heyas.values()) {
   openTenures += l.filter((t) => t.endYear === undefined).length;
 }
 console.log(`\nLegacy ledger: ${tenureTotal} tenures | ${emptyLedger} heyas with empty lineage | ${openTenures} open tenures`);
-const heirLoans = (currentWorld.events?.log ?? []).filter(
+const heirLoans = (currentWorld.narrative.events?.log ?? []).filter(
   (e) => (e.data as { incident?: string } | undefined)?.incident === "heir_loan"
 ).length;
 console.log(`Heir loans fired: ${heirLoans}`);

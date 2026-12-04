@@ -105,7 +105,6 @@ export type WritableWorldFields = Pick<
   | "playerHeyaId"
   | "activeChains"
   | "chainCooldowns"
-  | "events"
   | "lineage"
   | "tutorialState"
   | "gyojiPool"

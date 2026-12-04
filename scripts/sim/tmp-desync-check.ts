@@ -16,7 +16,7 @@ console.log("closures:", JSON.stringify(reasons));
 
 // Succession/insolvency churn: count governance incidents on the log by year.
 const incidents: Record<string, Record<string, number>> = {};
-const eventList = world.events instanceof Map ? [...world.events.values()] : Object.values(world.events ?? {});
+const eventList = world.narrative.events instanceof Map ? [...world.narrative.events.values()] : Object.values(world.narrative.events ?? {});
 for (const e of eventList) {
   const inc = (e.data?.incident ?? "") as string;
   if (!inc) continue;

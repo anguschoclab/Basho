@@ -32,7 +32,7 @@ export function useRecapDerived(
   useEffect(() => {
     if (!world || !world.playerHeyaId || !lastBasho) return;
 
-    const retirementEvents = (world.events?.log || []).filter(
+    const retirementEvents = (world.narrative.events?.log || []).filter(
       (e: EngineEvent) => e.category === "career" && (e.type as string).includes("RETIRE")
     );
 
@@ -73,7 +73,7 @@ export function useRecapDerived(
     [world]
   );
 
-  const events = world?.events?.log || [];
+  const events = world?.narrative.events?.log || [];
   const bashoEvents = getBashoWrapEvents(events, lastBasho?.bashoNumber);
   const groupedEvents = groupEventsByNarrative(bashoEvents);
   const prestigeChanges = world ? getPrestigeChanges(world) : [];

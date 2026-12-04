@@ -471,7 +471,7 @@ export function advanceOffSeason(currentWorld: WorldState, bashoName: string): W
 
 /** Collect auto-resolved decision events into chronicle highlights. */
 function collectAutoDecisionHighlights(currentWorld: WorldState, chronicle: ChronicleReport): void {
-  const decisionEvents = (currentWorld.events?.log ?? [])
+  const decisionEvents = (currentWorld.narrative.events?.log ?? [])
     .filter((e) => e.type === "DECISION_AUTO_RESOLVED")
     .slice(-10);
   for (const e of decisionEvents) {
@@ -511,7 +511,7 @@ export function checkStopCondition(
       config.playerHeyaId !== undefined &&
       getHeya(world, config.playerHeyaId)?.runwayBand === "desperate",
     scandal: (_bashoResult, world) =>
-      (world.events?.log ?? []).some(
+      (world.narrative.events?.log ?? []).some(
         (e) =>
           e.year === world.year &&
           e.category === "discipline" &&

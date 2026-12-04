@@ -29,7 +29,8 @@ function makeWorld(opts?: {
   const east = makeRikishi("east", opts?.east);
   const west = makeRikishi("west", opts?.west);
 
-  const world: Partial<WorldState> = {    rikishi: new Map([
+  const world: Partial<WorldState> = {    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
+    rikishi: new Map([
       ["east", east],
       ["west", west],
     ]),

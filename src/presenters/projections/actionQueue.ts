@@ -91,9 +91,9 @@ export function buildActionQueue(
   // (never evicted from the live log), so an unbounded existence check keeps
   // this item sticky forever. The engine's recency convention for it is the
   // last 20 log entries (see phase06_narrative).
-  if (world.events?.log) {
+  if (world.narrative.events?.log) {
     const hasDeliberation =
-      scanRecentEvents(world.events.log.slice(-20), {
+      scanRecentEvents(world.narrative.events.log.slice(-20), {
         types: ["PROMOTION_DELIBERATION"],
         limit: 1,
       }).length > 0;

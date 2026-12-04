@@ -44,6 +44,7 @@ describe("career phase template selection (6.1)", () => {
     const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi" });
     const world = {
     competition: {},
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -69,6 +70,7 @@ describe("career phase template selection (6.1)", () => {
     const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi" });
     const world = {
     competition: {},
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -91,6 +93,7 @@ describe("career phase template selection (6.1)", () => {
     const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi" });
     const world = {
     competition: {},
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -114,6 +117,7 @@ describe("career phase template selection (6.1)", () => {
     const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi" });
     const world = {
     competition: {},
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
       rikishi: new Map([
         ["r1", east],
         ["r2", west],

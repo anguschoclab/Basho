@@ -42,12 +42,13 @@ export { EventBus } from "@/engine/events/EventBus";
  * rather than writing to this state directly.
  */
 export function ensureEventsState(world: WorldState): EventsState {
-  if (world.events && world.events.version && Array.isArray(world.events.log)) {
-    if (!world.events.dedupe) world.events.dedupe = {};
-    return world.events as EventsState;
+  const nested = world.narrative.events;
+  if (nested && nested.version && Array.isArray(nested.log)) {
+    if (!nested.dedupe) nested.dedupe = {};
+    return nested as EventsState;
   }
-  world.events = { version: "1.0.0", log: [], dedupe: {} }; // @world-builder
-  return world.events;
+  world.narrative.events = { version: "1.0.0", log: [], dedupe: {} }; // @world-builder
+  return world.narrative.events;
 }
 
 /** Defines the structure for log engine event params. */
@@ -70,13 +71,13 @@ export interface LogEngineEventParams {
 /**
  * Log an engine event.
  *
- * CONTRACT: This function MUTATES `world.events` directly.
+ * CONTRACT: This function MUTATES `world.narrative.events` directly.
  * Do NOT call this function (or `EventBus` methods) directly from inside pure simulation phases.
  * Instead, simulation phases must push event definitions to `StateImpact.events`,
  * which will be applied atomically by `ImpactResolver`.
  *
  * @contract Deduplication is strictly scoped to the current `world.dayIndexGlobal`.
- * The dedupe map (`world.events.dedupe`) resets entirely on day rollover to prevent unbounded growth.
+ * The dedupe map (`world.narrative.events.dedupe`) resets entirely on day rollover to prevent unbounded growth.
  * Therefore, duplicate events spanning across different days will NOT be deduplicated.
  *
  * @contract Dedupe hits return the ORIGINAL event object from the live log.

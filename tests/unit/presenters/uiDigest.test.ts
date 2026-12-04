@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from "vitest";
 global.calculatePerceivedStats = vi.fn(() => ({ strength: "Dominant" }));
 vi.mock("@/engine/events/events", () => ({
   queryEvents: vi.fn(
-    (world: any) => world.events?.log?.map((e: any) => ({ ...e, type: e.type || "GENERIC" })) || []
+    (world: any) => world.narrative.events?.log?.map((e: any) => ({ ...e, type: e.type || "GENERIC" })) || []
   ),
 }));
 import type { StandingsTableRuntime } from "@/engine/types/basho";
@@ -54,6 +54,7 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
     it("returns empty array if no historyIndex", () => {
       const world = {
     competition: {},
+    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
         recruitment:{},
         economy: {},
         runtime: {},
@@ -73,6 +74,7 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
         history: { ledger: [], historyIndex: { rikishi: {} } },
         rikishi: new Map([["r1", mockR]]),
         heyas: new Map(),
+        narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
       } as unknown as WorldState;
 
       expect(getOzekiRunCandidates(world)).toEqual([]);
@@ -93,6 +95,7 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
         } },
         rikishi: new Map([["r1", mockR]]),
         heyas: new Map(),
+        narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
       } as unknown as WorldState;
 
       const res = getOzekiRunCandidates(world);
@@ -148,6 +151,7 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
           ["r2", playerR],
         ]),
         heyas: new Map(),
+        narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
       } as unknown as WorldState;
 
       const res = getOzekiRunCandidates(world);
@@ -178,6 +182,7 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
           ["r2", r2],
         ]),
         heyas: new Map(),
+        narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
       } as unknown as WorldState;
 
       const res = getOzekiRunCandidates(world);
@@ -211,7 +216,7 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
         cyclePhase: "training",
         rikishi: new Map(),
         heyas: new Map(),
-        events: { log: [] },
+        narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
       } as unknown as WorldState;
 
       const digest = buildWeeklyDigest(mockWorld);
@@ -247,7 +252,7 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
         cyclePhase: "training",
         rikishi: new Map([["r1", mockR]]),
         heyas: new Map(),
-        events: { log: [] },
+        narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
       } as unknown as WorldState;
 
       const digest = buildWeeklyDigest(mockWorld);
@@ -281,7 +286,7 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
           ["r2", r2],
         ]),
         heyas: new Map(),
-        events: { log: [] },
+        narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
       } as unknown as WorldState;
 
       const digest = buildWeeklyDigest(mockWorld);
@@ -301,7 +306,7 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
         cyclePhase: "training",
         rikishi: new Map(),
         heyas: new Map(),
-        events: {
+        narrative: { events: {
           log: [
             {
               id: "e1",
@@ -332,7 +337,7 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
               timestamp: Date.now(),
             },
           ],
-        },
+        } },
       } as unknown as WorldState;
 
       const digest = buildWeeklyDigest(mockWorld);
@@ -360,6 +365,7 @@ describe("getKadobanDrama", () => {
       ozekiKadoban: undefined,
       rikishi: new Map(),
       heyas: new Map(),
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
     } as unknown as WorldState;
     expect(getKadobanDrama(world)).toEqual([]);
   });
@@ -377,6 +383,7 @@ describe("getKadobanDrama", () => {
       runtime: {},
       rikishi: new Map([["r_1", r1]]),
       heyas: new Map(),
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
     } as unknown as WorldState;
     expect(getKadobanDrama(world)).toEqual([]);
   });

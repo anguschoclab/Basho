@@ -36,8 +36,8 @@ function seededWorld(): WorldState {
 function eventDigest(world: WorldState, ev: unknown) {
   return {
     event: ev,
-    logTail: world.events?.log?.slice(-3) ?? [],
-    logLen: world.events?.log?.length ?? 0,
+    logTail: world.narrative.events?.log?.slice(-3) ?? [],
+    logLen: world.narrative.events?.log?.length ?? 0,
   };
 }
 

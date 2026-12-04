@@ -75,6 +75,7 @@ describe("projectNakabi — avatar propagation", () => {
   it("enriches notable performers with resolved avatars from the roster", () => {
     const performer = rikishi("perf1");
     const world = worldWith([performer], {
+      narrative: {
       events: {
         log: [
           {
@@ -100,6 +101,7 @@ describe("projectNakabi — avatar propagation", () => {
           },
         ],
       } as any,
+      },
     });
 
     const { summary } = projectNakabi(world);

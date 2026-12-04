@@ -68,7 +68,7 @@ describe("EventFeed filtering", () => {
   }
 
   beforeEach(() => {
-    mockStore({ events: { log: mockEvents } });
+    mockStore({ narrative: { events: { version: "1.0.0", log: mockEvents, dedupe: {} } } });
   });
 
   afterEach(() => {
@@ -116,7 +116,7 @@ describe("EventFeed filtering", () => {
   });
 
   it("shows no events message when empty", () => {
-    mockStore({ events: { log: [] } });
+    mockStore({ narrative: { events: { version: "1.0.0", log: [], dedupe: {} } } });
     render(<EventFeed maxEvents={10} />);
     expect(screen.queryByText("No recent events")).toBeTruthy();
   });
@@ -149,7 +149,7 @@ describe("EventFeed clickable entities and dialog", () => {
         title: "[[rikishi:r-1:Asanoyama]] wins by yorikiri",
       }),
     ];
-    mockStore({ events: { log: events } });
+    mockStore({ narrative: { events: { version: "1.0.0", log: events, dedupe: {} } } });
     render(<EventFeed maxEvents={10} />);
     const link = screen.getByTestId("router-link");
     expect(link.getAttribute("href")).toBe("/rikishi/r-1");
@@ -162,7 +162,7 @@ describe("EventFeed clickable entities and dialog", () => {
         summary: "Defeated [[rikishi:r-2:Takakeisho]] in a decisive bout",
       }),
     ];
-    mockStore({ events: { log: events } });
+    mockStore({ narrative: { events: { version: "1.0.0", log: events, dedupe: {} } } });
     render(<EventFeed maxEvents={10} />);
     const links = screen.getAllByTestId("router-link");
     const takakeishoLink = links.find((l) => l.getAttribute("href") === "/rikishi/r-2");
@@ -172,7 +172,7 @@ describe("EventFeed clickable entities and dialog", () => {
 
   it("clicking an event opens EventDetailDialog", () => {
     const events = [makeEvent("e1", "BASHO_STATUS", "notable", 2026, 10)];
-    mockStore({ events: { log: events } });
+    mockStore({ narrative: { events: { version: "1.0.0", log: events, dedupe: {} } } });
     render(<EventFeed maxEvents={10} />);
     const items = screen.getAllByRole("button");
     fireEvent.click(items[0]);
@@ -183,7 +183,7 @@ describe("EventFeed clickable entities and dialog", () => {
 
   it("EventDetailDialog close button works", () => {
     const events = [makeEvent("e1", "BASHO_STATUS", "notable", 2026, 10)];
-    mockStore({ events: { log: events } });
+    mockStore({ narrative: { events: { version: "1.0.0", log: events, dedupe: {} } } });
     render(<EventFeed maxEvents={10} />);
     const items = screen.getAllByRole("button");
     fireEvent.click(items[0]);
@@ -194,7 +194,7 @@ describe("EventFeed clickable entities and dialog", () => {
 
   it("keyboard activation opens dialog", () => {
     const events = [makeEvent("e1", "BASHO_STATUS", "notable", 2026, 10)];
-    mockStore({ events: { log: events } });
+    mockStore({ narrative: { events: { version: "1.0.0", log: events, dedupe: {} } } });
     render(<EventFeed maxEvents={10} />);
     const items = screen.getAllByRole("button");
     fireEvent.keyDown(items[0], { key: "Enter" });

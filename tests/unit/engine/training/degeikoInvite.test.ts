@@ -88,7 +88,7 @@ describe("requestDegeiko — player as host", () => {
 
     expect(next.training.heyaStates?.get("heya_npc_a")?.pendingDegeiko).toBeUndefined();
     expect(next.decisions.pendingDegeikoInvites ?? []).toHaveLength(0);
-    const declined = (next.events?.log ?? []).filter((e) => e.type === "DEGEIKO_DECLINED");
+    const declined = (next.narrative.events?.log ?? []).filter((e) => e.type === "DEGEIKO_DECLINED");
     expect(declined.length).toBeGreaterThan(0);
   });
 });
@@ -135,7 +135,7 @@ describe("evaluateNpcDegeiko — NPC initiation", () => {
     // invite (player target) or a decline — but a request was attempted.
     const invited = (next.decisions.pendingDegeikoInvites ?? []).length > 0;
     const scheduled = !!next.training.heyaStates?.get("heya_npc_b")?.pendingDegeiko;
-    const declined = (next.events?.log ?? []).some((e) => e.type === "DEGEIKO_DECLINED");
+    const declined = (next.narrative.events?.log ?? []).some((e) => e.type === "DEGEIKO_DECLINED");
     expect(invited || scheduled || declined).toBe(true);
     if (invited) {
       expect(next.decisions.pendingDegeikoInvites![0].fromHeyaId).toBe("heya_npc_b");

@@ -34,7 +34,7 @@ vi.mock("@/state/game/useGame", () => ({
           ],
         ]),
         activeRikishiIds: ["r1", "r2"],
-        events: { log: [] },
+        narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
       },
     },
   }),

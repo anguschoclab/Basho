@@ -34,7 +34,7 @@ export function isEligibleForKanreki(rikishi: Rikishi, world: WorldState): boole
  * Uses the event log to find prior kanreki events.
  */
 export function hasHadKanrekiCeremony(world: WorldState, rikishiId: string): boolean {
-  const log = world.events?.log;
+  const log = world.narrative.events?.log;
   if (!log) return false;
 
   return log.some(

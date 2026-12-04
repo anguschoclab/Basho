@@ -55,7 +55,7 @@ describe("shouldHaltAdvance — advance-until-interesting", () => {
 
   it("halts on a major event scoped to the player's stable this week", () => {
     const world = base();
-    world.events = {
+    world.narrative.events = {
       version: "1.0.0",
       dedupe: {},
       log: [
@@ -79,7 +79,7 @@ describe("shouldHaltAdvance — advance-until-interesting", () => {
 
   it("does not halt on minor events or other stables' news", () => {
     const world = base();
-    world.events = {
+    world.narrative.events = {
       version: "1.0.0",
       dedupe: {},
       log: [
@@ -116,7 +116,7 @@ describe("shouldHaltAdvance — advance-until-interesting", () => {
 
   it("halts on a major event scoped to the whole world this week", () => {
     const world = base();
-    world.events = {
+    world.narrative.events = {
       version: "1.0.0",
       dedupe: {},
       log: [
@@ -139,7 +139,7 @@ describe("shouldHaltAdvance — advance-until-interesting", () => {
 
   it("halts on a headline event scoped to the player's stable", () => {
     const world = base();
-    world.events = {
+    world.narrative.events = {
       version: "1.0.0",
       dedupe: {},
       log: [
@@ -178,7 +178,7 @@ describe("shouldHaltAdvance — advance-until-interesting", () => {
 
   it("does not halt on major events from a different week or year", () => {
     const world = base();
-    world.events = {
+    world.narrative.events = {
       version: "1.0.0",
       dedupe: {},
       log: [

@@ -65,7 +65,7 @@ function makeWorld(overrides: Omit<Partial<WorldState>, "history"> & { history?:
     cyclePhase: "post_basho",
     week: 10,
     seed: "test-seed-agent",
-    events: { version: "1.0.0", log: [], dedupe: {} },
+    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
     history: { ledger: [] } as unknown as WorldState["history"],
     transientContext: {
       deltas: {
@@ -142,6 +142,7 @@ describe("phase06_narrative — narrative agent surfacing", () => {
     const world = makeWorld({
       history: { ledger: [] } as unknown as WorldState["history"],
       cyclePhase: "interim",
+      narrative: {
       events: {
         version: "1.0.0",
         log: [
@@ -155,6 +156,7 @@ describe("phase06_narrative — narrative agent surfacing", () => {
         ],
         dedupe: {},
       } as any,
+      },
     });
     const impact = phase06_narrative(world);
     const narrativeEvents = impact.events?.filter((e) => e.category === "narrative") ?? [];

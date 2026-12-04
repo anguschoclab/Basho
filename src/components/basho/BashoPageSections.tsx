@@ -177,7 +177,7 @@ export function NoActiveBashoEmpty() {
 
 /** Jungyo (exhibition) results from event log. */
 export function JungyoResultsCard({ world }: { world: WorldState }) {
-  const jungyoEvents = (world.events?.log ?? []).filter(
+  const jungyoEvents = (world.narrative.events?.log ?? []).filter(
     (e) =>
       e.category === "discipline" &&
       (e.data?.incident === "exhibition_victory" || e.data?.incident === "exhibition_defeat")

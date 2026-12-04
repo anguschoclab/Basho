@@ -401,7 +401,7 @@ describe("PR#1203 — oyakata incident dedup semantics", () => {
       summary,
       importance: "minor",
     });
-    world.events = {
+    world.narrative.events = {
       log: [mkEvent("dup"), mkEvent("dup"), mkEvent("uniq")],
     } as never;
     const perception = { moraleBand: "content", runwayBand: "comfortable" } as never;

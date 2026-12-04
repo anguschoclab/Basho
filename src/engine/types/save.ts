@@ -3,7 +3,6 @@
  */
 
 import type { Id, IdMap } from "@/engine/types/common";
-import type { EventsState } from "@/engine/types/events";
 import type {
   BashoName,
   BashoState,
@@ -162,6 +161,15 @@ export interface SerializedTrainingState {
 }
 
 /** Serialized competition segment — fields migrate incrementally; both current entries are JSON-safe. */
+export interface SerializedNarrativeState {
+  events?: import("@/engine/types/events").EventsState;
+  activeChains?: Record<string, import("@/engine/events/chains/types").ActiveChain>;
+  chainCooldowns?: Record<string, number>;
+  chronicle?: import("@/engine/types/world").NarrativeState["chronicle"];
+  rivalriesState?: import("@/engine/types/world").NarrativeState["rivalriesState"];
+  culture?: import("@/engine/types/world").NarrativeState["culture"];
+}
+
 export interface SerializedDecisionsState {
   pendingCrisis?: import("@/engine/types/world").DecisionsState["pendingCrisis"];
   pendingDecisions?: import("@/engine/types/world").DecisionsState["pendingDecisions"];
@@ -195,6 +203,7 @@ export interface SerializedWorldState {
   cyclePhase: CyclePhase;
   competition?: SerializedCompetitionState;
   decisions?: SerializedDecisionsState;
+  narrative?: SerializedNarrativeState;
 
   heyas: IdMap<Heya>;
   closedHeyas: IdMap<ClosedHeyaRecord>;
@@ -208,7 +217,6 @@ export interface SerializedWorldState {
 
   lineage: LineageEdge[];
 
-  events: EventsState;
   rivalriesState?: RivalriesState;
 
   playerHeyaId?: Id;
@@ -320,7 +328,8 @@ export type SaveVersion =
   | "1.15.0"
   | "1.16.0"
   | "1.17.0"
-  | "1.18.0";
+  | "1.18.0"
+  | "1.19.0";
 
 /** All recognized save versions (oldest first). Used by SaveSlotService and MigrationService. */
 export const KNOWN_SAVE_VERSIONS: readonly SaveVersion[] = [
@@ -343,10 +352,11 @@ export const KNOWN_SAVE_VERSIONS: readonly SaveVersion[] = [
   "1.16.0",
   "1.17.0",
   "1.18.0",
+  "1.19.0",
 ] as const;
 
 /** The version new saves are written with. */
-export const CURRENT_SAVE_VERSION: SaveVersion = "1.18.0";
+export const CURRENT_SAVE_VERSION: SaveVersion = "1.19.0";
 
 /** Defines the structure for save game. */
 export interface SaveGame {

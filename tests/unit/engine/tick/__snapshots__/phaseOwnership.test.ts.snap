@@ -20,7 +20,7 @@ exports[`phase ownership inventory — baseline-scenario channel matrix > invent
     "entities.rikishiUpdates",
   ],
   "phase01_week_rivalries": [
-    "worldFields.events",
+    "narrativeUpdates.events",
   ],
   "phase01_week_scouting": [],
   "phase01_week_staff": [],

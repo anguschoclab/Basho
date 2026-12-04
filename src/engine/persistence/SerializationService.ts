@@ -149,7 +149,7 @@ function serializeWorld(world: WorldState): SerializedWorldState {
     oyakata: mapToObject(world.oyakata),
     staff: mapToObject(world.staff || new Map()),
     lineage: world.lineage || [],
-    events: world.events,
+    narrative: { events: world.narrative.events },
     rivalriesState: world.rivalriesState,
     playerHeyaId: world.playerHeyaId,
     dayIndexGlobal: world.dayIndexGlobal,
@@ -335,7 +335,7 @@ function deserializeWorld(serialized: SerializedWorldState): WorldState {
     staff: objectToMap(s.staff || {}),
 
     lineage: s.lineage || [],
-    events: s.events || { version: "1.0.0", log: [], dedupe: {} },
+    narrative: { events: s.narrative?.events || { version: "1.0.0", log: [], dedupe: {} } },
     rivalriesState: s.rivalriesState,
 
     ftue: serialized.ftue,

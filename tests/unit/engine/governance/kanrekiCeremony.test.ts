@@ -74,7 +74,7 @@ describe("hasHadKanrekiCeremony", () => {
 
   it("returns true when prior ceremony exists", () => {
     const world = makeMockWorld({});
-    (world as any).events = {
+    (world as any).narrative = { ...(world as any).narrative, events: {
       version: "1.0.0",
       log: [
         {
@@ -84,7 +84,7 @@ describe("hasHadKanrekiCeremony", () => {
         },
       ],
       dedupe: {},
-    };
+    } };
     expect(hasHadKanrekiCeremony(world, "yoko-1")).toBe(true);
   });
 });
@@ -147,7 +147,7 @@ describe("performKanrekiCeremony", () => {
     const world = makeMockWorld({
       rikishi: new Map([[yoko.id, yoko]]),
     });
-    (world as any).events = {
+    (world as any).narrative = { ...(world as any).narrative, events: {
       version: "1.0.0",
       log: [
         {
@@ -157,7 +157,7 @@ describe("performKanrekiCeremony", () => {
         },
       ],
       dedupe: {},
-    };
+    } };
 
     const impact = performKanrekiCeremony(world, yoko);
     expect((impact.events ?? []).length).toBe(0);

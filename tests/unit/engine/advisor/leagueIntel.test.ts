@@ -25,7 +25,7 @@ describe("AdvisorService — WS7 league intel", () => {
   it("detects a rival stable's recent plan shift", () => {
     const world = baseWorld();
     world.heyas.set("h-rival", MockFactory.createHeya("h-rival"));
-    world.events = {
+    world.narrative.events = {
       version: "1.0.0",
       log: [
         {
@@ -48,7 +48,7 @@ describe("AdvisorService — WS7 league intel", () => {
   it("ignores stale plan shifts beyond the intel window", () => {
     const world = baseWorld();
     world.heyas.set("h-rival", MockFactory.createHeya("h-rival"));
-    world.events = {
+    world.narrative.events = {
       version: "1.0.0",
       log: [
         {

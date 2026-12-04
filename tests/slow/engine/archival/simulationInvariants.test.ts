@@ -129,7 +129,7 @@ describe("simulation history-storage invariants (Plan Step 3.4)", () => {
         temperament: { discipline: 50, volatility: 50 },
       };
       simWorld.recruitment.talentPool.pools.high_school.candidatesHidden.push(AGED_ID);
-      simWorld.events.log.push({
+      simWorld.narrative.events.log.push({
         id: "ev-agedout-pin",
         type: "RECRUIT_DISCOVERED",
         year: world.year,

@@ -380,10 +380,10 @@ describe("decisionsUpdates segment channel — migration infrastructure", () => 
 
   it("narrativeUpdates merge key-by-key — two impacts compose without clobbering", () => {
     const i1 = createImpactBuilder("n1").updateNarrative({ chainCooldowns: { c1: 5 } }).build();
-    const i2 = createImpactBuilder("n2").updateNarrative({ rivalriesState: { rivalries: [], nextRivalryId: 1 } }).build();
+    const i2 = createImpactBuilder("n2").updateNarrative({ rivalriesState: { version: "1.0.0" as const, pairs: {} } }).build();
     const merged = mergeImpacts([i1, i2]);
     expect(merged.narrativeUpdates?.chainCooldowns).toEqual({ c1: 5 });
-    expect(merged.narrativeUpdates?.rivalriesState).toEqual({ rivalries: [], nextRivalryId: 1 });
+    expect(merged.narrativeUpdates?.rivalriesState).toEqual({ version: "1.0.0", pairs: {} });
   });
 
   it("narrativeUpdates resolve granularly — sibling subfields survive disjoint writes", () => {

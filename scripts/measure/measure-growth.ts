@@ -16,7 +16,7 @@ async function main() {
     g = 0;
     while (world.cyclePhase === "active_basho" && (world.competition.basho?.day ?? 0) <= 15 && g++ < 10)
       world = advanceDaysFast(world, 7, { autonomous: true });
-    const evLen = world.events?.log?.length ?? 0;
+    const evLen = world.narrative.events?.log?.length ?? 0;
     const jsonBytes = JSON.stringify(world).length;
     const rss = process.memoryUsage().heapUsed / 1048576;
     console.log(

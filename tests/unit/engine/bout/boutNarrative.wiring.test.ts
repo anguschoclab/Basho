@@ -158,7 +158,7 @@ describe("boutNarrative.wiring — narrative system is wired to the bout engine"
       expect(boutEvents[0].rikishiId).toBe("east");
     });
 
-    it("events queued by applyBoutResult reach world.events.log after applyImpact", () => {
+    it("events queued by applyBoutResult reach world.narrative.events.log after applyImpact", () => {
       const east = mockRikishi("east", { injured: false, rank: "maegashira" });
       const west = mockRikishi("west", { injured: false, rank: "maegashira" });
       const world = makeTestWorld(east, west);
@@ -173,7 +173,7 @@ describe("boutNarrative.wiring — narrative system is wired to the bout engine"
       const impact = applyBoutResult(world, match, result);
       const updatedWorld = resolveImpacts(world, [impact]);
 
-      const log = updatedWorld.events.log;
+      const log = updatedWorld.narrative.events.log;
       const boutEvents = log.filter((e) => e.type === "BOUT_RESOLVED");
       expect(boutEvents.length).toBe(1);
       expect(boutEvents[0].category).toBe("match"); // category set by applyBoutResult builder.logEvent

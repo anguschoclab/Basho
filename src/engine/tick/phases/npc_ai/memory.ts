@@ -48,7 +48,7 @@ export function consolidateOyakataMemoryPure(
 
   // Record this week's heya-scoped incidents (governance rulings, rivalry
   // losses, sanctions) so crisis and plan scoring have recent context.
-  const log = world.events?.log;
+  const log = world.narrative.events?.log;
   if (log && log.length > 0) {
     const tail = log.slice(-100);
     const seenSummaries = new Set<string>();

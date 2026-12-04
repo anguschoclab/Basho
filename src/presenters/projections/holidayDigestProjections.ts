@@ -19,7 +19,7 @@ export interface HolidayDigestDTO {
 }
 
 export function selectHolidayDigest(world: WorldState): HolidayDigestDTO | null {
-  const log = world.events?.log ?? [];
+  const log = world.narrative.events?.log ?? [];
 
   // Find the most recent holiday return event
   for (let i = log.length - 1; i >= 0; i--) {

@@ -46,14 +46,14 @@ describe("BashoManager.buildStartBashoImpact — EventBus migration", () => {
     }
   });
 
-  it("no direct EventBus.bashoStatus call — world.events log is NOT mutated by buildStartBashoImpact alone", async () => {
+  it("no direct EventBus.bashoStatus call — world.narrative.events log is NOT mutated by buildStartBashoImpact alone", async () => {
     const { buildStartBashoImpact } = await import("@/engine/lifecycle/BashoManager");
     const world = makeWorldForBasho();
-    const initialLogLength = world.events?.log?.length ?? 0;
+    const initialLogLength = world.narrative.events?.log?.length ?? 0;
 
     buildStartBashoImpact(world, "hatsu");
 
-    // buildStartBashoImpact must NOT mutate world.events directly
-    expect(world.events?.log?.length ?? 0).toBe(initialLogLength);
+    // buildStartBashoImpact must NOT mutate world.narrative.events directly
+    expect(world.narrative.events?.log?.length ?? 0).toBe(initialLogLength);
   });
 });

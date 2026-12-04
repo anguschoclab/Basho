@@ -1088,7 +1088,7 @@ for (let yr = 0; yr < YEARS; yr++) {
     }
     cumYokozunaVacantBasho += result.tuningMetrics?.yokozunaVacantBashoCount ?? 0;
     // Event-family histogram — count this year's emissions by type.
-    for (const e of currentWorld.events?.log ?? []) {
+    for (const e of currentWorld.narrative.events?.log ?? []) {
       if (e.year === year) cumEventTypes.set(e.type, (cumEventTypes.get(e.type) ?? 0) + 1);
     }
     // Retirement-reason histogram — did each pressure channel fire?
@@ -1560,7 +1560,7 @@ if (metrics) {
     console.log(`    by division: ${JSON.stringify(sameHeyaByDiv)}`);
   console.log(
     `  Max officials age seen: ${maxOfficialsAge} (gyoji/shimpan retire at 65 too) | ` +
-      `events.log size at end: ${currentWorld.events?.log?.length ?? 0}`
+      `events.log size at end: ${currentWorld.narrative.events?.log?.length ?? 0}`
   );
 
   console.log("\nMatrix residuals:");

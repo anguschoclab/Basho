@@ -278,7 +278,7 @@ describe("validateWorldIdIntegrity — pooled arrays", () => {
 
   it("flags duplicate ids in events.log", () => {
     const world = makeCleanWorld();
-    world.events.log = [{ id: "ev1" }, { id: "ev1" }] as EngineEvent[];
+    world.narrative.events.log = [{ id: "ev1" }, { id: "ev1" }] as EngineEvent[];
     expect(hasViolation(validateWorldIdIntegrity(world), "duplicate_id", "events.log", "ev1")).toBe(
       true
     );

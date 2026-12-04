@@ -29,13 +29,13 @@ describe("events.test.ts - Core Bus", () => {
       expect(eventsState.dedupe).toBeDefined();
 
       // Modifies original object reference
-      expect(world.events).toBe(eventsState);
+      expect(world.narrative.events).toBe(eventsState);
     });
 
     it("returns existing events state if already present", () => {
       const world = MockFactory.createWorld();
       const existingState: EventsState = { version: "1.0.0", log: [], dedupe: {} };
-      world.events = existingState;
+      world.narrative.events = existingState;
 
       const eventsState = ensureEventsState(world);
       expect(eventsState).toBe(existingState);
@@ -60,8 +60,8 @@ describe("events.test.ts - Core Bus", () => {
       expect(event?.year).toBe(world.year);
       expect(event?.week).toBe(world.week);
 
-      expect(world.events.log.length).toBe(1);
-      expect(world.events.log[0]).toBe(event);
+      expect(world.narrative.events.log.length).toBe(1);
+      expect(world.narrative.events.log[0]).toBe(event);
     });
 
     it("prevents duplicates based on dedupe key", () => {
@@ -85,7 +85,7 @@ describe("events.test.ts - Core Bus", () => {
         data: {},
       });
 
-      expect(world.events.log.length).toBe(1);
+      expect(world.narrative.events.log.length).toBe(1);
       expect(event2).toBe(event1);
     });
 
@@ -110,7 +110,7 @@ describe("events.test.ts - Core Bus", () => {
         data: {},
       });
 
-      expect(world.events.log.length).toBe(1);
+      expect(world.narrative.events.log.length).toBe(1);
       expect(event2).toBe(event1);
     });
 
@@ -128,7 +128,7 @@ describe("events.test.ts - Core Bus", () => {
       });
 
       expect(originalEvent).toBeDefined();
-      world.events.log = [];
+      world.narrative.events.log = [];
 
       const duplicateEvent = logEngineEvent(world, {
         type: "GOVERNANCE_RULING" as EngineEventType,
@@ -140,7 +140,7 @@ describe("events.test.ts - Core Bus", () => {
       });
 
       expect(duplicateEvent).toBeUndefined();
-      expect(world.events.log.length).toBe(0);
+      expect(world.narrative.events.log.length).toBe(0);
     });
   });
 
@@ -158,7 +158,7 @@ describe("events.test.ts - Core Bus", () => {
         dedupeKey: "k1",
         data: {},
       });
-      world.events.log[0].year = 2024;
+      world.narrative.events.log[0].year = 2024;
 
       // Newer event
       logEngineEvent(world, {
@@ -355,7 +355,7 @@ describe("events.test.ts - Helpers & Cleanup", () => {
       expect(bashoEvent?.type).toBe("BASHO_STATUS");
       expect(bashoEvent?.data?.status).toBe("started");
 
-      expect(world.events.log.length).toBe(2);
+      expect(world.narrative.events.log.length).toBe(2);
     });
   });
 
@@ -375,7 +375,7 @@ describe("events.test.ts - Helpers & Cleanup", () => {
     it("bounds unprotected events while retaining durable classes", () => {
       const world = MockFactory.createWorld();
       ensureEventsState(world);
-      const events = world.events;
+      const events = world.narrative.events;
 
       // Durable events seeded first — must survive regardless of position.
       events.log.push(

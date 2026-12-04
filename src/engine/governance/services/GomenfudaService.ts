@@ -119,7 +119,7 @@ export function countGomenfudaForHeya(world: WorldState, heyaId: Id, year: numbe
   const persisted = world.heyas.get(heyaId)?.gomenfudaByYear?.[year];
   if (persisted !== undefined) return persisted;
 
-  const log = world.events?.log;
+  const log = world.narrative.events?.log;
   if (!log) return 0;
 
   return log.filter(

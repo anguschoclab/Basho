@@ -71,7 +71,7 @@ function makeBashoWorld(): WorldState {
  * only populate NarrativeContext fields (winner, loser, kimarite…).
  *
  * These assertions encode the REQUIRED post-fix behavior: every queued
- * event that lands in world.events.log must carry a human-readable
+ * event that lands in world.narrative.events.log must carry a human-readable
  * title and summary so digests/feed never render blank rows.
  */
 describe("queued event narrative text (V5-B05)", () => {
@@ -79,7 +79,7 @@ describe("queued event narrative text (V5-B05)", () => {
     const world = makeBashoWorld();
     const { world: next } = simulateBoutForToday(world, 0);
 
-    const boutEvents = next.events.log.filter((e) => e.type === "BOUT_RESOLVED");
+    const boutEvents = next.narrative.events.log.filter((e) => e.type === "BOUT_RESOLVED");
     expect(boutEvents.length).toBeGreaterThan(0);
     for (const ev of boutEvents) {
       expect(ev.title, `BOUT_RESOLVED event ${ev.id} must have a title`).not.toBe("");
@@ -90,7 +90,7 @@ describe("queued event narrative text (V5-B05)", () => {
     const world = makeBashoWorld();
     const { world: next } = simulateBoutForToday(world, 0);
 
-    const boutEvents = next.events.log.filter((e) => e.type === "BOUT_RESOLVED");
+    const boutEvents = next.narrative.events.log.filter((e) => e.type === "BOUT_RESOLVED");
     expect(boutEvents.length).toBeGreaterThan(0);
     for (const ev of boutEvents) {
       expect(ev.summary, `BOUT_RESOLVED event ${ev.id} must have a summary`).not.toBe("");
@@ -104,7 +104,7 @@ describe("queued event narrative text (V5-B05)", () => {
       .build();
     const next = resolveImpacts(world, [impact]);
 
-    const ev = next.events.log.find((e) => e.type === "PHASE_TRANSITION");
+    const ev = next.narrative.events.log.find((e) => e.type === "PHASE_TRANSITION");
     expect(ev).toBeDefined();
     expect(ev!.title).not.toBe("");
     expect(ev!.summary).not.toBe("");

@@ -44,6 +44,7 @@ export type MockWorldOverrides = Omit<Partial<WorldState>, "history" | "training
   resolvedDecisionIds?: WorldState["decisions"]["resolvedDecisionIds"];
   pendingRikishiRequests?: WorldState["decisions"]["pendingRikishiRequests"];
   pendingDegeikoInvites?: WorldState["decisions"]["pendingDegeikoInvites"];
+  events?: WorldState["narrative"]["events"];
   currentBashoName?: WorldState["competition"]["bashoName"];
   currentBanzuke?: WorldState["competition"]["banzuke"];
 };
@@ -113,6 +114,8 @@ export const MockFactory = {
       pendingRikishiRequests: _pendingRikishiRequests,
       pendingDegeikoInvites: _pendingDegeikoInvites,
       decisions: _decisionsOverride,
+      narrative: _narrativeOverride,
+      events: _events,
       ...worldOverrides
     } = overrides;
     // The engine derives the active roster from `activeRikishiIds`; keep it defined and in
@@ -153,7 +156,6 @@ export const MockFactory = {
       historicalRikishi: new Map(),
       meta: { tone: "classic", drift: {}, history: [] },
       settings: { archiveMode: "standard" },
-      events: { version: "1.0.0", log: [], dedupe: {} },
       ...worldOverrides,
       history: historyFromOverrides(overrides),
       training: trainingFromOverrides(overrides),
@@ -170,6 +172,11 @@ export const MockFactory = {
         if (overrides.pendingExhibitions !== undefined) nested.pendingExhibitions = overrides.pendingExhibitions;
         if (overrides.currentBashoName !== undefined) nested.bashoName = overrides.currentBashoName;
         if (overrides.currentBanzuke !== undefined) nested.banzuke = overrides.currentBanzuke;
+        return nested;
+      })(),
+      narrative: (() => {
+        const nested = { events: { version: "1.0.0" as const, log: [], dedupe: {} }, ...(overrides.narrative ?? {}) };
+        if (overrides.events !== undefined) nested.events = overrides.events;
         return nested;
       })(),
       decisions: (() => {

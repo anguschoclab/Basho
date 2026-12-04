@@ -103,7 +103,7 @@ function goOnHolidayCmd(rt: WorkerRuntime, cmd: Cmd<"GO_ON_HOLIDAY">): CommandRe
     }
     // Log a holiday_return event so selectHolidayDigest can surface the
     // digest on the Dashboard. Without this, the "Holiday Return Digest"
-    // section never renders — the projection scans world.events.log for
+    // section never renders — the projection scans world.narrative.events.log for
     // data.eventId === "holiday_return" / data.status === "holiday_return".
     if (result) {
       const incidents = result.digest.categories.flatMap((c) =>

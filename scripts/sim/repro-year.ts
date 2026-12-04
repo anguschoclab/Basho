@@ -66,7 +66,7 @@ async function main() {
       ).toFixed(1);
       console.log(
         `basho ${b + 1} ended: yusho=${y} phase=${world.cyclePhase} ` +
-          `events=${world.events?.log?.length} json=${jsonMB}MB ` +
+          `events=${world.narrative.events?.log?.length} json=${jsonMB}MB ` +
           `banzukeKeys=${Object.keys(world.history.historyIndex?.banzukeByBasho ?? {}).length}`
       );
     } catch (e) {

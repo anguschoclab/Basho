@@ -25,7 +25,7 @@ export function projectEventLogData(world: WorldState): EventLogData {
     heyaMap.set(h.id, { id: h.id, name: h.name });
   }
   return {
-    events: world.events?.log ?? [],
+    events: world.narrative.events?.log ?? [],
     getRikishi: (id: string) => {
       const r = world.rikishi.get(id);
       return r ? projectRikishi(r, world) : null;

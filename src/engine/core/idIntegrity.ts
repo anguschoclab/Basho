@@ -398,7 +398,7 @@ function auditRikishiRefs(ctx: AuditCtx): void {
 function auditPooledArrayIds(ctx: AuditCtx): void {
   const { world, checkIdFieldInArray } = ctx;
   checkIdFieldInArray("history", world.history.ledger);
-  checkIdFieldInArray("events.log", world.events?.log);
+  checkIdFieldInArray("events.log", world.narrative.events?.log);
   checkIdFieldInArray("pendingDecisions", world.decisions.pendingDecisions);
   checkIdFieldInArray("pendingRikishiRequests", world.decisions.pendingRikishiRequests);
   checkIdFieldInArray("gyojiPool", world.gyojiPool);
@@ -439,7 +439,7 @@ function auditPooledArrayRefs(ctx: AuditCtx): void {
   }
   // Event causalEventId is deliberately unchecked — events are pruned while
   // causal refs to them may legitimately remain.
-  for (const e of world.events?.log ?? []) {
+  for (const e of world.narrative.events?.log ?? []) {
     checkRef("events.log", e.rikishiId, sets.lifetimeIds, `event '${e.id}' rikishiId`);
     checkRef("events.log", e.heyaId, sets.heyaIds, `event '${e.id}' heyaId`);
   }

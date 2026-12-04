@@ -76,8 +76,8 @@ export function phase01_week_rivalries(world: WorldState): StateImpact {
   }
 
   // 2. Event Log Trimming
-  if (world.events) {
-    const eventsState = { ...world.events };
+  if (world.narrative.events) {
+    const eventsState = { ...world.narrative.events };
     // ev.week already stores the monotonic calendar.currentWeek — the old
     // `year * 52 + week` formula mixed calendar year with a never-resetting
     // week counter and double-counted, trimming events ~2x too early.
@@ -143,9 +143,11 @@ export function phase01_week_rivalries(world: WorldState): StateImpact {
 
     // Note: Dedupe cleanup is harder without mutation, so we'll just return the log for now
     // or we can recreate the dedupe set.
-    builder.updateWorldField("events", {
-      ...eventsState,
-      log: newLog,
+    builder.updateNarrative({
+      events: {
+        ...eventsState,
+        log: newLog,
+      },
     });
   }
 

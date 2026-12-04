@@ -204,7 +204,7 @@ export function deriveRecentAchievements(world: WorldState): {
       subjects.kinboshi = kinboshiWinner.bout.winnerRikishiId;
     }
   }
-  const recentEvents = (world.events?.log ?? []).slice(-20);
+  const recentEvents = (world.narrative.events?.log ?? []).slice(-20);
   const retirementEvent = scanRecentEvents(recentEvents, {
     types: ["RETIREMENT_ANNOUNCED"],
     limit: 1,

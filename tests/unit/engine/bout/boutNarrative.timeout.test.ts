@@ -39,6 +39,7 @@ describe("bout timeout narrative (8.5)", () => {
         ["r1", east],
         ["r2", west],
       ]),
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
     } as unknown as WorldState;
     const log: BoutLogEntry[] = [
       {
@@ -71,6 +72,7 @@ describe("bout timeout narrative (8.5)", () => {
         ["r1", east],
         ["r2", west],
       ]),
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
     } as unknown as WorldState;
     const log: BoutLogEntry[] = [
       {
@@ -104,6 +106,7 @@ describe("bout timeout narrative (8.5)", () => {
         ["r1", east],
         ["r2", west],
       ]),
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
     } as unknown as WorldState;
     const log: BoutLogEntry[] = [
       {
@@ -137,6 +140,7 @@ describe("bout timeout narrative (8.5)", () => {
         ["r1", east],
         ["r2", west],
       ]),
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
     } as unknown as WorldState;
     const result = makeBoutResult([]);
 

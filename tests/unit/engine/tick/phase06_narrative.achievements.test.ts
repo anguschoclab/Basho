@@ -42,7 +42,7 @@ function filler(i: number): EngineEvent {
 
 function worldWithLog(log: EngineEvent[]) {
   const world = makeMockWorld();
-  world.events = { version: "1.0.0", log, dedupe: {} };
+  world.narrative.events = { version: "1.0.0", log, dedupe: {} };
   return world;
 }
 

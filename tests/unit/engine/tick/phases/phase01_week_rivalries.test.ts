@@ -191,7 +191,7 @@ describe("phase01_week_rivalries", () => {
         type: "MEDICAL_REPORT",
       } as any;
 
-      world.events = {
+      world.narrative.events = {
         version: "1.0.0",
         log: [oldUnimportantEvent, oldHeadlineEvent, oldBashoEvent, recentUnimportantEvent],
         dedupe: {},
@@ -200,7 +200,7 @@ describe("phase01_week_rivalries", () => {
       const impact = phase01_week_rivalries(world);
       const nextWorld = resolveImpacts(world, [impact]);
 
-      const nextLog = nextWorld.events!.log;
+      const nextLog = nextWorld.narrative.events!.log;
 
       expect(nextLog.length).toBe(3);
       expect(nextLog.map((e) => e.id)).not.toContain("old1");

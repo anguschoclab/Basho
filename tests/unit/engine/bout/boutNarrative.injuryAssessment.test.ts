@@ -47,6 +47,7 @@ describe("post-bout injury assessment narrative (6.3)", () => {
     });
     const world = {
     competition: {},
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -77,6 +78,7 @@ describe("post-bout injury assessment narrative (6.3)", () => {
     const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi" });
     const world = {
     competition: {},
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -106,6 +108,7 @@ describe("post-bout injury assessment narrative (6.3)", () => {
     });
     const world = {
     competition: {},
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -145,6 +148,7 @@ describe("post-bout injury assessment narrative (6.3)", () => {
     });
     const world = {
     competition: {},
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
       rikishi: new Map([
         ["r1", east],
         ["r2", west],

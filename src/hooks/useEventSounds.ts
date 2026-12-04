@@ -8,7 +8,7 @@ import { playForEvent } from "@/lib/audio";
  */
 export function useEventSounds(): void {
   const { state } = useGame();
-  const last = state.world?.events?.log?.at(-1);
+  const last = state.world?.narrative.events?.log?.at(-1);
   const seenRef = useRef<string | undefined>(undefined);
   const initializedRef = useRef(false);
 
