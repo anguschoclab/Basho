@@ -53,3 +53,56 @@ it("retired staff and staff without personId produce no responses", () => {
   const impact = tickStaffWeek(world);
   expect(impact.culturePatches?.get("h1")).toBeUndefined();
 });
+
+import { queueStaffServiceResponses, interactionResponseDelta } from "@/engine/uranai/interactionResponses";
+import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
+import { scoreAishoCompatibility } from "@/engine/uranai/compatibility";
+
+it("cohort influence accumulates across all served rikishi — not just the last pair", () => {
+  // Regression pin for the overwrite bug: the per-pair loop previously re-read
+  // the base effect from culture on every iteration, so only the final pair's
+  // scaled contribution survived. The documented design is cohort-scaled
+  // ACCUMULATION: each pair contributes delta/rosterSize, summing to roughly
+  // one interaction's influence across the whole cohort.
+  const r1 = MockFactory.createRikishi("r1", { heyaId: "h1", personId: "p-r1" });
+  const r2 = MockFactory.createRikishi("r2", { heyaId: "h1", personId: "p-r2" });
+  const staff = { id: "st1", personId: "p-st1", careerPhase: "established", fatigue: 10, morale: 60 } as never;
+  const heya = MockFactory.createHeya("h1", { rikishiIds: ["r1", "r2"], staffIds: ["st1"] });
+  const world = MockFactory.createWorld({
+    seed: "staff-accum",
+    heyas: new Map([["h1", heya]]),
+    rikishi: new Map([["r1", r1], ["r2", r2]]),
+    year: 2026,
+  });
+  (world as { staff?: Map<string, unknown> }).staff = new Map([["st1", staff]]);
+  world.personIdentities = new Map([
+    ["p-r1", createPersonIdentity({ id: "p-r1", seed: "staff-accum", birthYear: 2000, sex: "male" })],
+    ["p-r2", createPersonIdentity({ id: "p-r2", seed: "staff-accum-b", birthYear: 1999, sex: "male" })],
+    ["p-st1", createPersonIdentity({ id: "p-st1", seed: "staff-accum", birthYear: 1975, sex: "male" })],
+  ]);
+  world.culture = { heyas: {} } as never;
+
+  const builder = createImpactBuilder("test");
+  queueStaffServiceResponses(builder, world, "h1");
+  const effects = builder.build().culturePatches?.get("h1")?.activeEffects ?? {};
+  const staffEffect = effects["p-st1"];
+  expect(staffEffect).toBeDefined();
+
+  // Expected accumulation: sum of both pairs' scaled contributions.
+  const stIdentity = world.personIdentities.get("p-st1")!;
+  const scale = 1 / 2; // roster of 2
+  let expectedSum = 0;
+  for (const pid of ["p-r1", "p-r2"]) {
+    const compat = scoreAishoCompatibility(stIdentity, world.personIdentities.get(pid)!);
+    const adjust = { "栄": 0.15, "親": 0.12, "友": 0.1, "成": 0.05, "安": 0.03, "命": 0, "業": 0, "胎": 0, "衰": -0.08, "危": -0.12, "壊": -0.15 }[compat.ab.role] ?? 0;
+    expectedSum += interactionResponseDelta(compat.score, adjust, 0) * scale;
+  }
+  const expected = Math.max(-3, Math.min(3, Math.round(expectedSum * 100) / 100));
+  // The buggy last-write-wins value would be only the second pair's share.
+  expect(Math.abs(staffEffect!.socialResponse - expected)).toBeLessThan(0.02);
+  // And materially different from single-pair share when both pulls align.
+  const singleShare = expectedSum / 2;
+  if (Math.abs(expectedSum) > Math.abs(singleShare) * 1.3) {
+    expect(Math.abs(staffEffect!.socialResponse)).toBeGreaterThan(Math.abs(singleShare) * 1.3);
+  }
+});

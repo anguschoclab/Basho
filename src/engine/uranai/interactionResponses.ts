@@ -128,7 +128,19 @@ export function queueInteractionResponse(
       patch = { activeEffects: {}, interactionFamiliarity: {} };
       patches.set(targetHeya, patch);
     }
-    patch.activeEffects[pid] = mergedEffect(targetCulture?.activeEffects?.[pid], pid, now, delta);
+    // P5 zero-delta gate: when the response is exactly zero (a dominated
+    // unfavorable reading at high familiarity) and no effect entry exists,
+    // the write would create a semantically inert record — neutral on every
+    // consumed channel. Skipping it is rigorous equivalence, not drift:
+    // getActiveCulturalEffect consumers treat absence and zero-values
+    // identically. The gate deliberately does NOT apply when an entry already
+    // exists — skipping there would let accumulated residue expire away,
+    // which IS a semantic change. Familiarity is always written: it is the
+    // experience-accumulation mechanism itself.
+    const existing = targetCulture?.activeEffects?.[pid];
+    if (delta !== 0 || existing) {
+      patch.activeEffects[pid] = mergedEffect(existing, pid, now, delta);
+    }
     patch.interactionFamiliarity[key] = familiarity + 1;
   }
   for (const [targetHeya, patch] of patches) builder.patchHeyaCulture(targetHeya, patch);
@@ -187,8 +199,20 @@ export function queueStaffServiceResponses(builder: ImpactBuilder, world: WorldS
       const deltaStaff = interactionResponseDelta(compat.score, adjustStaff, familiarity) * staffScale;
       const deltaRikishi = interactionResponseDelta(compat.score, adjustRikishi, familiarity) * rikishiScale;
 
-      activeEffects[staffPid] = mergedEffect(culture?.activeEffects?.[staffPid], staffPid, now, deltaStaff);
-      activeEffects[rikishiPid] = mergedEffect(culture?.activeEffects?.[rikishiPid], rikishiPid, now, deltaRikishi);
+      // Accumulate through the in-flight patch, not the culture base: each
+      // pair's scaled contribution must SUM across the cohort (the documented
+      // cohort-scaling design). Reading the base afresh per pair would keep
+      // only the last pair's share — the overwrite bug this ordering fixes.
+      // The P5 zero-delta gate applies per write: a dominated zero delta with
+      // no prior entry (neither in culture nor accumulated) writes nothing.
+      const staffBase = activeEffects[staffPid] ?? culture?.activeEffects?.[staffPid];
+      if (deltaStaff !== 0 || staffBase) {
+        activeEffects[staffPid] = mergedEffect(staffBase, staffPid, now, deltaStaff);
+      }
+      const rikishiBase = activeEffects[rikishiPid] ?? culture?.activeEffects?.[rikishiPid];
+      if (deltaRikishi !== 0 || rikishiBase) {
+        activeEffects[rikishiPid] = mergedEffect(rikishiBase, rikishiPid, now, deltaRikishi);
+      }
       interactionFamiliarity[key] = familiarity + 1;
     }
   }

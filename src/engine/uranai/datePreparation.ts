@@ -24,6 +24,11 @@ interface ObservanceSubjectCacheEntry {
   staff: WorldState["staff"];
   personIdentities: WorldState["personIdentities"];
   subjects: ObservanceSubject[];
+  /** Birthday lookup inversion: "month-day" → celebrants, in subject (personId-sorted)
+   * order. Buckets inherit ordering because they are built from the sorted subject
+   * list. Feb-29 birthdays stay bucketed at "2-29"; the Feb-28 observance fallback
+   * in non-leap years is handled at lookup time. */
+  birthdayIndex: Map<string, ObservanceSubject[]>;
 }
 
 const observanceSubjectCache = new WeakMap<object, ObservanceSubjectCacheEntry>();
@@ -64,14 +69,48 @@ function heyaObservanceSubjects(world: WorldState, heyaId: string): ObservanceSu
   if (heya.oyakataId) push("oyakata", world.oyakata.get(heya.oyakataId));
   for (const staffId of [...(heya.staffIds ?? [])].sort()) push("staff", world.staff.get(staffId));
   const sorted = subjects.sort((a, b) => a.personId.localeCompare(b.personId));
+  const birthdayIndex = new Map<string, ObservanceSubject[]>();
+  for (const subject of sorted) {
+    const key = `${subject.birthDate.month}-${subject.birthDate.day}`;
+    const bucket = birthdayIndex.get(key);
+    if (bucket) bucket.push(subject);
+    else birthdayIndex.set(key, [subject]);
+  }
   observanceSubjectCache.set(heya, {
     rikishi: world.rikishi,
     oyakata: world.oyakata,
     staff: world.staff,
     personIdentities: world.personIdentities,
     subjects: sorted,
+    birthdayIndex,
   });
   return sorted;
+}
+
+/** Cached birthday index for a heya — shares the subject cache entry so it is
+ * invalidated by exactly the same container-reference changes. */
+function heyaBirthdayIndex(world: WorldState, heyaId: string): Map<string, ObservanceSubject[]> {
+  heyaObservanceSubjects(world, heyaId); // populate/refresh the shared cache entry
+  const heya = world.heyas?.get(heyaId);
+  return (heya && observanceSubjectCache.get(heya)?.birthdayIndex) ?? new Map();
+}
+
+function isLeapYearCivil(year: number): boolean {
+  return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+}
+
+/** Celebrants observing a birthday on this date, in deterministic personId
+ * order. Inverts the scan: instead of checking every subject's birthdate
+ * against the date, look the date up directly. Feb-29 birthdays observe on
+ * Feb-28 in non-leap years (mirrors getBirthdayObservance). */
+function birthdayCelebrantsOn(world: WorldState, heyaId: string, date: CivilDate): ObservanceSubject[] {
+  const index = heyaBirthdayIndex(world, heyaId);
+  const celebrants = [...(index.get(`${date.month}-${date.day}`) ?? [])];
+  if (date.month === 2 && date.day === 28 && !isLeapYearCivil(date.year)) {
+    celebrants.push(...(index.get("2-29") ?? []));
+    celebrants.sort((a, b) => a.personId.localeCompare(b.personId));
+  }
+  return celebrants;
 }
 
 function observanceReceipt(actionKey: string, heyaId: string, personId: string, date: CivilDate, kind: string): CulturalActionReceipt {
@@ -102,7 +141,15 @@ function applyAnnualCulturalObservances(world: WorldState, working: WorldState, 
       kind: string;
       importance: "minor" | "notable";
     }> = [];
-    for (const subject of subjects) {
+    // Birthday lookup inversion: on ordinary days iterate only the indexed
+    // celebrants — exactly the subjects the full scan would have emitted for,
+    // in the same personId order, so output is byte-identical at zero scan
+    // cost for the ~362 non-event days per heya-year. New-Year's Day keeps the
+    // original full-cohort single pass verbatim because yakudoshi interleaves
+    // with birthday emission in iteration order.
+    const isNewYearsDay = date.month === 1 && date.day === 1;
+    const iterationOrder = isNewYearsDay ? subjects : birthdayCelebrantsOn(world, heyaId, date);
+    for (const subject of iterationOrder) {
       if (isBirthdayObservedOn(subject.birthDate, date)) {
         const key = `auto:birthday:${subject.personId}:${date.year}`;
         if (!existing[key]) {

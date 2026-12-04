@@ -185,4 +185,61 @@ describe("U20 interaction cultural response", () => {
     // c interacts with nobody — no response, no compatibility computation for c.
     expect(patch?.activeEffects?.[c.personId!]).toBeUndefined();
   });
+
+  it("P5 zero-delta gate: dominated pairs with no existing effect skip the inert write but still accrue familiarity", () => {
+    // A hostile pair at 26+ weeks familiarity produces an exactly-zero delta.
+    // Writing a zero-valued effect entry is semantically inert (neutral on
+    // every consumed channel) — the gate skips it. Familiarity MUST still
+    // increment: it is the escape mechanism itself.
+    const { world, a, b } = pairWorld();
+    let hostile = assessAishoCompatibility(world.personIdentities!.get(a.personId!)!, world.personIdentities!.get(b.personId!)!).score;
+    let dayB = 21;
+    while (hostile > -0.5 && dayB < 28) {
+      dayB += 1;
+      withIdentity(world, b, { year: 2001, month: 9, day: dayB });
+      hostile = assessAishoCompatibility(world.personIdentities!.get(a.personId!)!, world.personIdentities!.get(b.personId!)!).score;
+    }
+    expect(hostile).toBeLessThan(0);
+    const key = [a.personId!, b.personId!].sort().join("|");
+    world.culture = { version: 1, heyas: { h1: { interactionFamiliarity: { [key]: 26 } } } } as never;
+    const builder = createImpactBuilder("test");
+    queueInteractionResponse(builder, world, "h1", a, b, "sparring");
+    const patch = builder.build().culturePatches?.get("h1");
+    expect(patch?.interactionFamiliarity?.[key]).toBe(27);
+    expect(Object.keys(patch?.activeEffects ?? {})).toHaveLength(0);
+  });
+
+  it("P5 zero-delta gate: an existing effect still refreshes so accumulated response never silently evaporates", () => {
+    // When a dominated pair already carries accumulated negative residue,
+    // skipping the write would let the entry expire and the residue vanish —
+    // a semantic change. The gate must not apply: the refresh write happens.
+    const { world, a, b } = pairWorld();
+    let hostile = assessAishoCompatibility(world.personIdentities!.get(a.personId!)!, world.personIdentities!.get(b.personId!)!).score;
+    let dayB = 21;
+    while (hostile > -0.5 && dayB < 28) {
+      dayB += 1;
+      withIdentity(world, b, { year: 2001, month: 9, day: dayB });
+      hostile = assessAishoCompatibility(world.personIdentities!.get(a.personId!)!, world.personIdentities!.get(b.personId!)!).score;
+    }
+    const key = [a.personId!, b.personId!].sort().join("|");
+    const residue = {
+      personId: a.personId!,
+      date: { year: 2026, month: 1, day: 1 },
+      expiresOn: { year: 2026, month: 1, day: 8 },
+      boutEfficiency: 1,
+      trainingMultiplier: 1,
+      socialResponse: -1.5,
+    };
+    world.culture = { version: 1, heyas: { h1: {
+      interactionFamiliarity: { [key]: 26 },
+      activeEffects: { [a.personId!]: residue },
+    } } } as never;
+    const builder = createImpactBuilder("test");
+    queueInteractionResponse(builder, world, "h1", a, b, "sparring");
+    const patch = builder.build().culturePatches?.get("h1");
+    expect(patch?.activeEffects?.[a.personId!]).toBeDefined();
+    expect(patch?.activeEffects?.[a.personId!]?.socialResponse).toBe(-1.5);
+    // b has no existing entry and zero delta — gated off even in the same call.
+    expect(patch?.activeEffects?.[b.personId!]).toBeUndefined();
+  });
 });

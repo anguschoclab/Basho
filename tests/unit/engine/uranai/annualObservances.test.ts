@@ -109,4 +109,70 @@ describe("annual cultural observances", () => {
     expect(once.culture?.heyas.h?.receipts?.["auto:birthday:p1:2026"]?.kind).toBe("birthday");
     expect(once.culture?.heyas.h?.receipts?.["auto:birthday:p2:2026"]?.kind).toBe("birthday");
   });
+
+  it("characterization: birthday receipts fire on exactly the observance dates across full-year sweeps", () => {
+    // Strict sweep parity pin for the birthday-index inversion refactor:
+    // subjects scattered through the year plus a Feb-29 edge case — every
+    // receipt must fire on exactly its observance date (Feb 29 observes on
+    // Feb 28 in non-leap years, on Feb 29 in leap years) and nowhere else.
+    const world = MockFactory.createWorld({ seed: "sweep-observances" });
+    const specs: Array<[string, number, number]> = [
+      ["p-jan", 1, 1], ["p-mar", 3, 14], ["p-jun", 6, 30], ["p-leap", 2, 29],
+      ["p-nov", 11, 25], ["p-dec", 12, 31], ["p-feb28", 2, 28],
+    ];
+    const rikishiIds: string[] = [];
+    const persons = new Map();
+    for (const [pid, month, day] of specs) {
+      const rid = `r-${pid}`;
+      rikishiIds.push(rid);
+      world.rikishi.set(rid, MockFactory.createRikishi(rid, { heyaId: "h", personId: pid }));
+      persons.set(pid, createPersonIdentity({ id: pid, seed: "s", birthYear: 1992, birthDate: { year: 1992, month, day }, sex: "male" }));
+    }
+    world.heyas.set("h", MockFactory.createHeya("h", { rikishiIds }));
+    world.playerHeyaId = "h";
+    world.personIdentities = persons;
+    world.culture = { version: 1, heyas: { h: {} } };
+
+    const expected: Record<string, string[]> = {};
+    const observed: Record<string, string[]> = {};
+    const daysIn = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    let current = world;
+    for (let month = 1; month <= 12; month += 1) {
+      for (let day = 1; day <= daysIn[month - 1]; day += 1) {
+        const date = { year: 2026, month, day };
+        const impact = prepareCultureForDate(current, date);
+        const patch = impact.culturePatches?.get("h");
+        const keys = Object.keys(patch?.receipts ?? {}).filter((k) => k.includes(":birthday:"));
+        for (const key of keys) {
+          const pid = key.split(":")[2];
+          (observed[pid] ??= []).push(`${month}-${day}`);
+        }
+        if (keys.length > 0) current = resolveImpacts(current, [impact]);
+      }
+    }
+    for (const [pid, month, day] of specs) {
+      const expectedDay = month === 2 && day === 29 ? 28 : day; // 2026 is not a leap year
+      expected[pid] = [`${month}-${expectedDay}`];
+    }
+    expect(observed).toEqual(expected);
+
+    // Leap-year sweep across February only: Feb 29 observes on the 29th.
+    let febObserved: string[] = [];
+    const leapWorld = MockFactory.createWorld({ seed: "sweep-leap" });
+    leapWorld.rikishi.set("r-leap", MockFactory.createRikishi("r-leap", { heyaId: "h", personId: "p-leap" }));
+    leapWorld.heyas.set("h", MockFactory.createHeya("h", { rikishiIds: ["r-leap"] }));
+    leapWorld.playerHeyaId = "h";
+    leapWorld.personIdentities = new Map([
+      ["p-leap", createPersonIdentity({ id: "p-leap", seed: "s", birthYear: 1992, birthDate: { year: 1992, month: 2, day: 29 }, sex: "male" })],
+    ]);
+    leapWorld.culture = { version: 1, heyas: { h: {} } };
+    let leapCurrent = leapWorld;
+    for (let day = 26; day <= 29; day += 1) {
+      const impact = prepareCultureForDate(leapCurrent, { year: 2028, month: 2, day });
+      const keys = Object.keys(impact.culturePatches?.get("h")?.receipts ?? {}).filter((k) => k.includes(":birthday:"));
+      febObserved = febObserved.concat(keys.map(() => `2-${day}`));
+      if (keys.length > 0) leapCurrent = resolveImpacts(leapCurrent, [impact]);
+    }
+    expect(febObserved).toEqual(["2-29"]);
+  });
 });

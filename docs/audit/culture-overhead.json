@@ -1,6 +1,6 @@
 {
-  "timestamp": "2026-12-04T04:34:32.965Z",
-  "commit": "a84323cc301497a45a1f4cd53d80b2a08d92b2cc",
+  "timestamp": "2026-12-04T08:16:30.644Z",
+  "commit": "03f5604ec4b31c6064486ce5abbce9f5f4e067ba",
   "environment": {
     "platform": "darwin",
     "arch": "arm64",
@@ -9,23 +9,9 @@
   "methodology": {
     "comparison": "same-source control vs culture-ablated copy, paired seeds, alternating execution order; source is HEAD plus any uncommitted worktree overlay",
     "overlaidWorktreeFiles": [
-      "src/engine/calendar/TraditionalCalendarService.ts",
-      "src/engine/core/ImpactBuilder.ts",
-      "src/engine/core/ImpactResolver.ts",
-      "src/engine/uranai/compatibility.ts",
-      "src/engine/uranai/datePreparation.ts",
-      "src/engine/uranai/effectApplication.ts",
-      "src/engine/uranai/interactionResponses.ts",
-      "tests/unit/engine/core/impactMergeSemantics.test.ts",
-      "tests/unit/engine/generation/familyHarmonization.test.ts",
-      "tests/unit/engine/generation/familyNetwork.test.ts",
-      "tests/unit/engine/statsIntegrity.test.ts",
-      "tests/unit/engine/uranai/compatibility.test.ts",
-      "tests/unit/engine/uranai/traditionalCalendar.test.ts",
       "docs/audit/culture-overhead.json",
-      "scripts/measure/measure-culture-overhead.ts",
-      "scripts/measure/profile-culture-steady.ts",
-      "tests/perf/culturalCompatibility.perf.test.ts"
+      "src/engine/uranai/datePreparation.ts",
+      "tests/unit/engine/uranai/annualObservances.test.ts"
     ],
     "ablationGroups": [
       "daily",
@@ -47,26 +33,26 @@
     {
       "scenario": "steady_offseason_week",
       "runs": 20,
-      "controlP50Ms": 75,
-      "ablatedP50Ms": 68.5,
-      "controlMeanMs": 74.7,
-      "ablatedMeanMs": 68.3,
-      "overheadAtP50Pct": 8.6,
-      "medianPairedOverheadPct": 8.9,
-      "meanPairedOverheadPct": 12.3,
-      "medianPairedDeltaMs": 6.7
+      "controlP50Ms": 78.9,
+      "ablatedP50Ms": 73.3,
+      "controlMeanMs": 81.3,
+      "ablatedMeanMs": 83.9,
+      "overheadAtP50Pct": 7.1,
+      "medianPairedOverheadPct": 8.8,
+      "meanPairedOverheadPct": 3.9,
+      "medianPairedDeltaMs": 6.6
     },
     {
       "scenario": "autosim_basho",
       "runs": 6,
-      "controlP50Ms": 2875.1,
-      "ablatedP50Ms": 2751.9,
-      "controlMeanMs": 2962,
-      "ablatedMeanMs": 2841.3,
-      "overheadAtP50Pct": 4.3,
-      "medianPairedOverheadPct": 3.4,
-      "meanPairedOverheadPct": 4.1,
-      "medianPairedDeltaMs": 97.9
+      "controlP50Ms": 3177.3,
+      "ablatedP50Ms": 2920.7,
+      "controlMeanMs": 3114.8,
+      "ablatedMeanMs": 2985.8,
+      "overheadAtP50Pct": 8.1,
+      "medianPairedOverheadPct": 6.6,
+      "meanPairedOverheadPct": 4.2,
+      "medianPairedDeltaMs": 197.4
     }
   ]
 }
