@@ -28,7 +28,7 @@ function worldWithStars(
   );
   return MockFactory.createWorld({
     rikishi,
-    attendanceState: leagueState({ publicInterest: interest }),
+    competition: { attendanceState: leagueState({ publicInterest: interest }) },
   });
 }
 

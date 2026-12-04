@@ -126,12 +126,11 @@ interface BashoReport {
   departures: number;
   kinboshiBouts: number;
   yokozunaOnBanzuke: number;
-  yokozunaVacancyStreak: number | null;
+  competition: { yokozunaVacancyStreak: number | null;
   dayIndexGlobal: number;
   calMonth: number;
   calDay: number;
-  worldWeek: number;
-}
+  worldWeek: number; },}
 
 test(`Year of Bashos: 6 honbasho, calendar rollover, banzuke movement, award + winner diversity, yokozuna discipline`, async ({
   page,
@@ -385,7 +384,7 @@ test(`Year of Bashos: 6 honbasho, calendar rollover, banzuke movement, award + w
       departures,
       kinboshiBouts,
       yokozunaOnBanzuke: yokozunaIds.length,
-      yokozunaVacancyStreak: world.competition.yokozunaVacancyStreak ?? null,
+      competition: { yokozunaVacancyStreak: world.competition.yokozunaVacancyStreak ?? null },
       dayIndexGlobal: world.dayIndexGlobal,
       calMonth: world.calendar?.month ?? 0,
       calDay: world.calendar?.currentDay ?? 0,

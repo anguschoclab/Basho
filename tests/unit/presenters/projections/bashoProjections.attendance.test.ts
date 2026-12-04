@@ -15,7 +15,7 @@ function worldWithLiveBasho(withAttendance: boolean) {
   });
   const world = MockFactory.createWorld({
     rikishi: new Map([["y1", yoko]]),
-    attendanceState: createInitialLeagueAttendanceState(),
+    competition: { attendanceState: createInitialLeagueAttendanceState() },
     cyclePhase: "active_basho",
   });
   let basho = MockFactory.createBasho({ bashoName: "hatsu", day: 1 });

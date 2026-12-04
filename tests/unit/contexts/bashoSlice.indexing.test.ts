@@ -110,7 +110,7 @@ function makeState(matches: MatchSchedule[], day: number = 1): GameState {
     world,
     phase: "day_preview",
     currentBoutIndex: 0,
-    lastBoutResult: null,
+    competition: { lastBoutResult: null },
     boutTactics: {},
   } as unknown as GameState;
 }

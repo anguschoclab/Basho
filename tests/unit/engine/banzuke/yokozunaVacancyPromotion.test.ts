@@ -35,7 +35,7 @@ function makeBashoWorld(overrides: Partial<WorldState> = {}): WorldState {
 describe("yokozuna vacancy streak prestige promotion", () => {
   it("promotes ozeki with 12+ wins after extended vacancy streak (no yusho required)", () => {
     const world = makeBashoWorld({
-      yokozunaVacancyStreak: YOKOZUNA_VACANCY_STREAK_THRESHOLD,
+      competition: { yokozunaVacancyStreak: YOKOZUNA_VACANCY_STREAK_THRESHOLD },
     });
 
     // Add an ozeki with 12 wins (not a yusho — yusho is 14)
@@ -73,7 +73,7 @@ describe("yokozuna vacancy streak prestige promotion", () => {
 
   it("does NOT promote ozeki with 12 wins when vacancy streak is below threshold", () => {
     const world = makeBashoWorld({
-      yokozunaVacancyStreak: YOKOZUNA_VACANCY_STREAK_THRESHOLD - 1,
+      competition: { yokozunaVacancyStreak: YOKOZUNA_VACANCY_STREAK_THRESHOLD - 1 },
     });
 
     const ozeki = mockRikishi("oz-2", {
@@ -104,7 +104,7 @@ describe("yokozuna vacancy streak prestige promotion", () => {
 describe("yokozuna promotion at measured win scale (11-win elite basho)", () => {
   it("vacancy rescue promotes on an 11-win yusho after the streak threshold", () => {
     const world = makeBashoWorld({
-      yokozunaVacancyStreak: YOKOZUNA_VACANCY_STREAK_THRESHOLD,
+      competition: { yokozunaVacancyStreak: YOKOZUNA_VACANCY_STREAK_THRESHOLD },
     });
 
     const ozeki = mockRikishi("oz-11", {
@@ -126,7 +126,7 @@ describe("yokozuna promotion at measured win scale (11-win elite basho)", () => 
 
   it("an 11-win yusho with streak below threshold does NOT promote (vacancy gate holds)", () => {
     const world = makeBashoWorld({
-      yokozunaVacancyStreak: YOKOZUNA_VACANCY_STREAK_THRESHOLD - 1,
+      competition: { yokozunaVacancyStreak: YOKOZUNA_VACANCY_STREAK_THRESHOLD - 1 },
     });
 
     const ozeki = mockRikishi("oz-p11", {
@@ -148,7 +148,7 @@ describe("yokozuna promotion at measured win scale (11-win elite basho)", () => 
 
   it("a 10-win yusho still does NOT promote (elite bar holds)", () => {
     const world = makeBashoWorld({
-      yokozunaVacancyStreak: YOKOZUNA_VACANCY_STREAK_THRESHOLD,
+      competition: { yokozunaVacancyStreak: YOKOZUNA_VACANCY_STREAK_THRESHOLD },
     });
 
     const ozeki = mockRikishi("oz-10", {
@@ -172,7 +172,7 @@ describe("yokozuna promotion at measured win scale (11-win elite basho)", () => 
 describe("yokozuna deep-drought jun-yusho relief (D1)", () => {
   it("promotes an ozeki on consecutive 13+ jun-yusho past the deep streak", () => {
     const world = makeBashoWorld({
-      yokozunaVacancyStreak: YOKOZUNA_VACANCY_DEEP_STREAK,
+      competition: { yokozunaVacancyStreak: YOKOZUNA_VACANCY_DEEP_STREAK },
     });
 
     const ozeki = mockRikishi("oz-deep", {
@@ -198,7 +198,7 @@ describe("yokozuna deep-drought jun-yusho relief (D1)", () => {
 
   it("holds the jun-yusho relief at the shallow streak (yusho still required)", () => {
     const world = makeBashoWorld({
-      yokozunaVacancyStreak: YOKOZUNA_VACANCY_STREAK_THRESHOLD, // ≥4 but <8
+      competition: { yokozunaVacancyStreak: YOKOZUNA_VACANCY_STREAK_THRESHOLD }, // ≥4 but <8
     });
 
     const ozeki = mockRikishi("oz-shallow", {
@@ -224,7 +224,7 @@ describe("yokozuna deep-drought jun-yusho relief (D1)", () => {
 
   it("holds the relief when the previous jun-yusho was not dominant (<13)", () => {
     const world = makeBashoWorld({
-      yokozunaVacancyStreak: YOKOZUNA_VACANCY_DEEP_STREAK,
+      competition: { yokozunaVacancyStreak: YOKOZUNA_VACANCY_DEEP_STREAK },
     });
 
     const ozeki = mockRikishi("oz-weak", {

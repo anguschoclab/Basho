@@ -96,10 +96,10 @@ describe("buildActionQueue", () => {
 
   it("emits info for pending exhibitions", () => {
     const world = makeWorld({
-      pendingExhibitions: [
+      competition: { pendingExhibitions: [
         { id: "e1", heyaId: "h1", region: "Mongolia", prestige: 5, expiresAtWeek: 10 },
         { id: "e2", heyaId: "h1", region: "East_Asia", prestige: 3, expiresAtWeek: 10 },
-      ],
+      ] },
     });
     const playerHeya = { id: "h1" } as Heya;
     const queue = buildActionQueue(world, playerHeya, makeTraining(), makeFinance());
@@ -119,11 +119,11 @@ describe("buildActionQueue", () => {
   it("counts only the player heya's live invitations (V22-03)", () => {
     const world = makeWorld({
       week: 5,
-      pendingExhibitions: [
+      competition: { pendingExhibitions: [
         { id: "live", heyaId: "h1", region: "Mongolia", prestige: 5, expiresAtWeek: 10 },
         { id: "expired", heyaId: "h1", region: "Europe", prestige: 5, expiresAtWeek: 4 },
         { id: "rival", heyaId: "h2", region: "East_Asia", prestige: 5, expiresAtWeek: 10 },
-      ],
+      ] },
     });
     const playerHeya = { id: "h1" } as Heya;
     const queue = buildActionQueue(world, playerHeya, makeTraining(), makeFinance());
@@ -137,9 +137,9 @@ describe("buildActionQueue", () => {
   it("keeps an invitation expiring in the current week countable (V22-03 boundary)", () => {
     const world = makeWorld({
       week: 5,
-      pendingExhibitions: [
+      competition: { pendingExhibitions: [
         { id: "boundary", heyaId: "h1", region: "Mongolia", prestige: 5, expiresAtWeek: 5 },
-      ],
+      ] },
     });
     const playerHeya = { id: "h1" } as Heya;
     const queue = buildActionQueue(world, playerHeya, makeTraining(), makeFinance());
@@ -149,10 +149,10 @@ describe("buildActionQueue", () => {
   it("emits no exhibition item when only rivals or expired invitations exist (V22-03)", () => {
     const world = makeWorld({
       week: 5,
-      pendingExhibitions: [
+      competition: { pendingExhibitions: [
         { id: "expired", heyaId: "h1", region: "Europe", prestige: 5, expiresAtWeek: 4 },
         { id: "rival", heyaId: "h2", region: "East_Asia", prestige: 5, expiresAtWeek: 10 },
-      ],
+      ] },
     });
     const playerHeya = { id: "h1" } as Heya;
     const queue = buildActionQueue(world, playerHeya, makeTraining(), makeFinance());
@@ -216,9 +216,9 @@ describe("buildActionQueue", () => {
   it("sorts by severity (critical > warning > info)", () => {
     const world = makeWorld({
       cyclePhase: "pre_basho",
-      pendingExhibitions: [
+      competition: { pendingExhibitions: [
         { id: "e1", heyaId: "h1", region: "Mongolia", prestige: 5, expiresAtWeek: 10 },
-      ],
+      ] },
     });
     const training = makeTraining({ injuryRiskHighCount: 3 });
     const finance = makeFinance({ runwayBand: "critical", runwayMonths: 1 });

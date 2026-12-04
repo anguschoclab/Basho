@@ -49,7 +49,7 @@ vi.mock("@/engine/tick/tickOrchestrator", () => ({}));
 function makeState(day = 5): GameState {
   return {
     phase: "day_preview",
-    boutTactics: {},
+    competition: { boutTactics: {} },
     world: {
       competition: {
         basho: {

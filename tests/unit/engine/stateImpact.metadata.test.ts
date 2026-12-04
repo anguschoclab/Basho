@@ -73,7 +73,7 @@ function makeMockWorld(): WorldState {
     sponsorPool: { sponsors: [], koenkai: [] },
     myosekiMarket: { stocks: [], history: [], nextStockId: 1 },
     governanceLog: [],
-    pendingExhibitions: [],
+    competition: { pendingExhibitions: [] },
     encouragementLog: [],
     recruitment: {
       npcScoutingPriorities: [],
@@ -86,7 +86,7 @@ function makeMockWorld(): WorldState {
     records: {},
     hallOfFame: [],
     globalKimariteStats: {},
-    yokozunaVacancyStreak: 0,
+    competition: { yokozunaVacancyStreak: 0 },
     settings: { difficulty: "normal", autoSave: true },
     globalCup: { active: false, events: [], currentEventId: null },
     chronicle: { entries: [] },

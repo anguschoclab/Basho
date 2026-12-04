@@ -438,7 +438,7 @@ describe("TopNavBar", () => {
     const { advanceOneDay } = mockContext({
       world: makeWorld({
         cyclePhase: "interim",
-        globalCup: { isActive: true } as any,
+        competition: { globalCup: { isActive: true } as any },
       }),
     });
     const { container } = render(<TopNavBar />);

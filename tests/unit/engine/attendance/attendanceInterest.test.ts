@@ -15,7 +15,7 @@ function makeWorldWithStars(marketability: number, interest = 90) {
   });
   return MockFactory.createWorld({
     rikishi: new Map([["y1", yoko]]),
-    attendanceState: { ...createInitialLeagueAttendanceState(), publicInterest: interest },
+    competition: { attendanceState: { ...createInitialLeagueAttendanceState(), publicInterest: interest } },
   });
 }
 
@@ -68,7 +68,7 @@ describe("public interest drift", () => {
   it("starless scandal-heavy leagues drift interest downward", () => {
     const world = MockFactory.createWorld({
       rikishi: new Map(),
-      attendanceState: { ...createInitialLeagueAttendanceState(), publicInterest: 50 },
+      competition: { attendanceState: { ...createInitialLeagueAttendanceState(), publicInterest: 50 } },
     });
     const heya = MockFactory.createHeya("h1", { scandalScore: 95 });
     world.heyas.set("h1", heya);
@@ -93,7 +93,7 @@ describe("public interest drift", () => {
     // Second application with the key already set must be a no-op for interest.
     const worldAfter = {
       ...world,
-      attendanceState: once,
+      competition: { attendanceState: once },
     };
     const twice = computeConcludedLeagueAttendance(worldAfter as never, basho);
     expect(twice.publicInterest).toBe(once.publicInterest);

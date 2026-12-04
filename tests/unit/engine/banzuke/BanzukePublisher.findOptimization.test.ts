@@ -61,7 +61,7 @@ describe("BanzukePublisher.findOptimization — regression tests", () => {
     });
     const standings = new Map([["r-ozeki", { wins: 5, losses: 10, absences: 0 }]]);
     const world = makeWorldForPublish([r], standings, {
-      ozekiKadoban: { "r-ozeki": { isKadoban: true, consecutiveMakeKoshi: 1 } },
+      competition: { ozekiKadoban: { "r-ozeki": { isKadoban: true, consecutiveMakeKoshi: 1 } } },
     });
     const impact = publishBanzukeUpdate(world);
 

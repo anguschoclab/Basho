@@ -36,7 +36,7 @@ function setMockWorld(overrides: Record<string, any> = {}) {
       },
     },
     closedHeyas: [],
-    yokozunaVacancyStreak: 0,
+    competition: { yokozunaVacancyStreak: 0 },
     ...overrides,
   };
 }

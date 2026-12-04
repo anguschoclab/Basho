@@ -23,13 +23,13 @@ describe("GlobalCupService immutable tournament advance", () => {
       quarterfinal(4, "r7", "r8"),
     ];
     const world = MockFactory.createWorld({
-      globalCup: {
+      competition: { globalCup: {
         year: 2026,
         isActive: true,
         phase: "quarterfinals",
         participants: [],
         bracket,
-      } as never,
+      } as never },
     });
 
     GlobalCupService.advanceTournament(world);

@@ -107,7 +107,7 @@ describe("WorldState competition segment — structural contract", () => {
     const world = MockFactory.createWorld({
       seed: "competition-segment-test",
       currentBashoName: "hatsu",
-      yokozunaVacancyStreak: 0,
+      competition: { yokozunaVacancyStreak: 0 },
       ozekiKadoban: {},
       boutTactics: {},
       pendingExhibitions: [],

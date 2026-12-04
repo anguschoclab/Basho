@@ -78,7 +78,7 @@ describe("Single-pass yearly iteration (B2.1)", () => {
     const world = makeMockWorld({
       year: 2026,
       calendar: { currentWeek: 1, month: 1, currentDay: 1 } as any,
-      globalCup: { isActive: true } as any,
+      competition: { globalCup: { isActive: true } as any },
       transientContext: {
         boundaries: { monthBoundary: false, yearBoundary: true },
         pendingYearBoundary: true,
@@ -95,7 +95,7 @@ describe("Single-pass yearly iteration (B2.1)", () => {
     const world = makeMockWorld({
       year: 2026,
       calendar: { currentWeek: 1, month: 1, currentDay: 1 } as any,
-      globalCup: { isActive: true } as any,
+      competition: { globalCup: { isActive: true } as any },
       transientContext: {
         boundaries: { monthBoundary: false, yearBoundary: true },
         pendingYearBoundary: true,

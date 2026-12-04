@@ -17,7 +17,7 @@ function worldWithYokozuna() {
   });
   return MockFactory.createWorld({
     rikishi: new Map([["y1", yoko]]),
-    attendanceState: createInitialLeagueAttendanceState(),
+    competition: { attendanceState: createInitialLeagueAttendanceState() },
   });
 }
 

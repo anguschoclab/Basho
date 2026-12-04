@@ -335,7 +335,7 @@ describe("competitionUpdates segment channel — migration infrastructure", () =
     const world = MockFactory.createWorld();
     world.competition = {
       bashoName: "hatsu",
-      yokozunaVacancyStreak: 3,
+      competition: { yokozunaVacancyStreak: 3 },
       boutTactics: { r1: "defensive" },
     };
     const i1 = createImpactBuilder("c1").updateCompetition({ yokozunaVacancyStreak: 4 }).build();

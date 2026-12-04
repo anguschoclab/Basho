@@ -15,7 +15,7 @@ function worldWithAttendance() {
   });
   const world = MockFactory.createWorld({
     rikishi: new Map([["y1", yoko]]),
-    attendanceState: createInitialLeagueAttendanceState(),
+    competition: { attendanceState: createInitialLeagueAttendanceState() },
   });
   let basho: ReturnType<typeof MockFactory.createBasho> = {
     ...MockFactory.createBasho({ bashoName: "hatsu", day: 1 }),

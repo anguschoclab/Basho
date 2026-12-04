@@ -13,7 +13,7 @@ function makeWorld(pending: PendingExhibition[] = [], playerHeyaId = "h1"): Worl
     ]),
     rikishi: new Map(),
     playerHeyaId,
-    pendingExhibitions: pending,
+    competition: { pendingExhibitions: pending },
   } as any;
 }
 

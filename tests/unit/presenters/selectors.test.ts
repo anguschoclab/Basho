@@ -15,7 +15,7 @@ import { mockRikishi } from "@tests/unit/engine/utils";
 describe("selectKadobanRikishi", () => {
   it("should return an empty array if world.competition.ozekiKadoban is undefined", () => {
     const world = {
-      ozekiKadoban: undefined,
+      competition: { ozekiKadoban: undefined },
       rikishi: new Map(),
     } as unknown as WorldState;
 
@@ -25,7 +25,7 @@ describe("selectKadobanRikishi", () => {
 
   it("should return an empty array if world.competition.ozekiKadoban is empty", () => {
     const world = {
-      ozekiKadoban: {},
+      competition: { ozekiKadoban: {} },
       rikishi: new Map(),
     } as unknown as WorldState;
 
@@ -44,10 +44,10 @@ describe("selectKadobanRikishi", () => {
     rikishiMap.set("r3", r3);
 
     const world = {
-      ozekiKadoban: {
+      competition: { ozekiKadoban: {
         r1: true,
         r3: true,
-      },
+      } },
       rikishi: rikishiMap,
     } as unknown as WorldState;
 
@@ -65,10 +65,10 @@ describe("selectKadobanRikishi", () => {
     rikishiMap.set("r1", r1);
 
     const world = {
-      ozekiKadoban: {
+      competition: { ozekiKadoban: {
         r1: true,
         missing_id: true,
-      },
+      } },
       rikishi: rikishiMap,
     } as unknown as WorldState;
 
@@ -84,9 +84,9 @@ describe("selectKadobanRikishi", () => {
     rikishiMap.set("r1", r1);
 
     const world = {
-      ozekiKadoban: {
+      competition: { ozekiKadoban: {
         r1: true,
-      },
+      } },
       rikishi: rikishiMap,
     } as unknown as WorldState;
 

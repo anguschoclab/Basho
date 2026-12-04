@@ -83,7 +83,7 @@ describe("V22-12 — exhibition acceptance validates the selected rikishi", () =
     const playerRikishi = MockFactory.createRikishi("r-player", { heyaId: PLAYER });
     const invite = invitation(RIVAL);
     const world = baseWorld({
-      pendingExhibitions: [invite],
+      competition: { pendingExhibitions: [invite] },
       rikishi: new Map([[playerRikishi.id, playerRikishi]]),
     });
     // Ownership gate would already reject a rival invitation, so make the
@@ -111,7 +111,7 @@ describe("V22-12 — exhibition acceptance validates the selected rikishi", () =
     });
     const invite = invitation(PLAYER, { requiresRank: "sekiwake" });
     const world = baseWorld({
-      pendingExhibitions: [invite],
+      competition: { pendingExhibitions: [invite] },
       rikishi: new Map([[low.id, low]]),
     });
     const rt = makeRt(world);

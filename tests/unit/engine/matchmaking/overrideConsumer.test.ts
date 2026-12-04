@@ -76,9 +76,9 @@ function buildMakuuchiWorld(withOverride: boolean): WorldState {
     heyas,
     currentBasho: basho,
     rivalriesState,
-    matchmakingOverride: withOverride
+    competition: { matchmakingOverride: withOverride
       ? { type: "avoid_rival", requesterId: "heya-req" }
-      : undefined,
+      : undefined },
   });
 }
 
@@ -173,7 +173,7 @@ describe("matchmakingOverride consumer", () => {
           "heya-req|heya-rivB": mkPair("heya-req", "heya-rivB", 90),
         },
       } as never,
-      matchmakingOverride: { type: "avoid_rival", requesterId: "heya-req" } as never,
+      competition: { matchmakingOverride: { type: "avoid_rival", requesterId: "heya-req" } as never },
     });
 
     const { scheduled, impact } = scheduleDivisionDay({
@@ -266,7 +266,7 @@ function buildJuryoRequesterWorld(): WorldState {
     ]),
     currentBasho: basho,
     rivalriesState,
-    matchmakingOverride: { type: "avoid_rival", requesterId: "heya-req" },
+    competition: { matchmakingOverride: { type: "avoid_rival", requesterId: "heya-req" } },
   });
 }
 

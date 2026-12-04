@@ -172,7 +172,7 @@ function mockUseGame(world: any) {
     playerHeyaId: "h1",
     playerOyakataId: "o1",
     currentBoutIndex: 0,
-    lastBoutResult: null,
+    competition: { lastBoutResult: null },
     isAutoPlaying: false,
     boutTactics: {},
     digest: null,

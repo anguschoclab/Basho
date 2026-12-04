@@ -91,9 +91,8 @@ export interface LiveWorldMeta {
   awardLogLength: number;
   rikishiCount: number;
   banzukeIndexLength: number;
-  yokozunaVacancyStreak: number;
-  requiredDecisionCount: number;
-}
+  competition: { yokozunaVacancyStreak: number;
+  requiredDecisionCount: number; },}
 
 /** Live in-page world handle shape (Maps still live — unlike SerializedWorld). */
 interface LiveWorldHandle {
@@ -170,7 +169,7 @@ export async function readLiveWorldMeta(page: Page): Promise<LiveWorldMeta | nul
         rikishiCount:
           w.rikishi instanceof Map ? w.rikishi.size : Object.keys(w.rikishi ?? {}).length,
         banzukeIndexLength: Object.keys(w.history?.historyIndex?.banzukeByBasho ?? {}).length,
-        yokozunaVacancyStreak: w.competition.yokozunaVacancyStreak ?? 0,
+        competition: { yokozunaVacancyStreak: w.competition.yokozunaVacancyStreak ?? 0 },
         requiredDecisionCount: (w.pendingDecisions ?? []).filter((d) => d.required).length,
       };
     })

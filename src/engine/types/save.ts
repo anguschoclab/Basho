@@ -268,7 +268,6 @@ export interface SerializedWorldState {
   chainCooldowns?: WorldState["chainCooldowns"];
   pendingRikishiRequests?: WorldState["pendingRikishiRequests"];
   pendingDegeikoInvites?: WorldState["pendingDegeikoInvites"];
-  pendingExhibitions?: WorldState["pendingExhibitions"];
 
   // ── NPC & scheduling internals ──────────────────────────────────────────
   isInitialSeed?: boolean;

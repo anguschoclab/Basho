@@ -74,7 +74,7 @@ describe("command result contract — meta pilot domain", () => {
     const invite = invitation(PLAYER);
     const r = rikishiFor(PLAYER);
     const world = baseWorld({
-      pendingExhibitions: [invite],
+      competition: { pendingExhibitions: [invite] },
       rikishi: new Map([[r.id, r]]),
       activeRikishiIds: new Set([r.id]),
     });
