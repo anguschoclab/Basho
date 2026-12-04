@@ -166,6 +166,14 @@ export interface SerializedCompetitionState {
   bashoName?: BashoName;
   banzuke?: import("@/engine/types/banzuke").BanzukeSnapshot;
   basho?: SerializedBashoState;
+  yokozunaVacancyStreak?: number;
+  ozekiKadoban?: OzekiKadobanMap;
+  lastBoutResult?: BoutResult;
+  boutTactics?: Record<string, string>;
+  matchmakingOverride?: WorldState["competition"]["matchmakingOverride"];
+  globalCup?: import("@/engine/types/globalCup").GlobalCupState;
+  attendanceState?: import("@/engine/types/attendance").LeagueAttendanceState;
+  pendingExhibitions?: WorldState["competition"]["pendingExhibitions"];
 }
 
 export interface SerializedWorldState {
@@ -196,7 +204,6 @@ export interface SerializedWorldState {
 
   playerHeyaId?: Id;
 
-  ozekiKadoban?: OzekiKadobanMap;
 
 
   dayIndexGlobal: number;
@@ -217,7 +224,6 @@ export interface SerializedWorldState {
   gameOver?: WorldState["gameOver"];
 
   /** Global Cup tournament state (Phase 5+) */
-  globalCup?: import("@/engine/types/globalCup").GlobalCupState;
   /** Chronicle records (Phase 5+) */
   chronicle?: WorldState["chronicle"];
 
@@ -238,7 +244,6 @@ export interface SerializedWorldState {
 
   // ── Player-owned state ──────────────────────────────────────────────────
   tutorialState?: WorldState["tutorialState"];
-  boutTactics?: Record<string, string>;
 
   // ── Institutional / governance ──────────────────────────────────────────
   gyojiPool?: WorldState["gyojiPool"];
@@ -247,10 +252,8 @@ export interface SerializedWorldState {
 
   // ── Long-horizon career state ───────────────────────────────────────────
   bloodlineRegistry?: WorldState["bloodlineRegistry"];
-  yokozunaVacancyStreak?: number;
   /** League-wide commercial climate — public interest, streaks, trailing
    *  gate revenue. Written once per basho conclusion. */
-  attendanceState?: import("@/engine/types/attendance").LeagueAttendanceState;
 
   // ── Relationships & assignments ─────────────────────────────────────────
   /** Runtime Map — stored as a record, rehydrated by objectToMap. */
@@ -266,8 +269,6 @@ export interface SerializedWorldState {
   pendingRikishiRequests?: WorldState["pendingRikishiRequests"];
   pendingDegeikoInvites?: WorldState["pendingDegeikoInvites"];
   pendingExhibitions?: WorldState["pendingExhibitions"];
-  matchmakingOverride?: WorldState["matchmakingOverride"];
-  lastBoutResult?: WorldState["lastBoutResult"];
 
   // ── NPC & scheduling internals ──────────────────────────────────────────
   isInitialSeed?: boolean;
@@ -313,7 +314,9 @@ export type SaveVersion =
   | "1.12.0"
   | "1.13.0"
   | "1.14.0"
-  | "1.15.0";
+  | "1.15.0"
+  | "1.16.0"
+  | "1.17.0";
 
 /** All recognized save versions (oldest first). Used by SaveSlotService and MigrationService. */
 export const KNOWN_SAVE_VERSIONS: readonly SaveVersion[] = [
@@ -333,10 +336,12 @@ export const KNOWN_SAVE_VERSIONS: readonly SaveVersion[] = [
   "1.13.0",
   "1.14.0",
   "1.15.0",
+  "1.16.0",
+  "1.17.0",
 ] as const;
 
 /** The version new saves are written with. */
-export const CURRENT_SAVE_VERSION: SaveVersion = "1.15.0";
+export const CURRENT_SAVE_VERSION: SaveVersion = "1.17.0";
 
 /** Defines the structure for save game. */
 export interface SaveGame {

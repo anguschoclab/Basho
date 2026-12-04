@@ -390,7 +390,6 @@ export interface WorldState {
   cyclePhase: CyclePhase;
 
   /** Consecutive basho with no active yokozuna — used for prestige promotion. */
-  yokozunaVacancyStreak?: number;
   rng?: SeededRNG;
 
   heyas: IdMapRuntime<Heya>;
@@ -428,7 +427,6 @@ export interface WorldState {
 
   closedHeyas?: Map<Id, ClosedHeyaRecord>;
 
-  ozekiKadoban?: OzekiKadobanMap;
 
   /**
    * Map of heya IDs to sparring partnership states.
@@ -440,7 +438,6 @@ export interface WorldState {
    */
   rivalriesState?: RivalriesState;
 
-  lastBoutResult?: BoutResult;
 
   /** Crisis waiting to be presented to player (checked on Dashboard load) */
   pendingCrisis?: ActiveCrisis;
@@ -517,11 +514,9 @@ export interface WorldState {
   };
 
   /** Global Cup tournament state */
-  globalCup?: GlobalCupState;
 
   selectedRikishiId?: string;
 
-  boutTactics?: Record<string, string>;
 
   calendar?: {
     /** Proleptic Gregorian civil year. Distinct from institutional reporting `world.year` during refactor. */
@@ -535,7 +530,6 @@ export interface WorldState {
    * League-wide commercial climate: public interest, sellout/full-house
    * streaks, and trailing gate revenue. Written once per basho conclusion.
    */
-  attendanceState?: import("@/engine/types/attendance").LeagueAttendanceState;
 
   settings: {
     archiveMode: "aggressive" | "standard" | "preserve_player" | "keep_all";
@@ -595,17 +589,12 @@ export interface WorldState {
   heyaBrandIdentities?: IdMapRuntime<import("@/engine/types/keshoMawashi").HeyaBrandIdentity>;
 
   /** Pending exhibition tour invitations (WorldCircuitService) */
-  pendingExhibitions?: PendingExhibition[];
 
   /** Bloodline trait registry (BloodlineService) */
   bloodlineRegistry?: BloodlineRegistry;
 
   isInitialSeed?: boolean;
 
-  matchmakingOverride?: {
-    type: "avoid_rival";
-    requesterId: string;
-  };
 
   // Officials: gyoji and shimpan pools for bout officiation
   gyojiPool?: Gyoji[];

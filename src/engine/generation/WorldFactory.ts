@@ -109,7 +109,7 @@ export function generateInitialWorld(seed: string): WorldState {
     // Start in interim: preflight transitions interim → banzuke_reveal → pre_basho → active_basho.
     // currentBashoName points at the upcoming basho (hatsu) so transitions flow correctly.
     cyclePhase: "interim",
-    competition: { bashoName: "hatsu" },
+    competition: { bashoName: "hatsu", attendanceState: createInitialLeagueAttendanceState() },
     runtime: {},
     recruitment: {},
     economy: {
@@ -154,7 +154,6 @@ export function generateInitialWorld(seed: string): WorldState {
     // Elder share market: JSA-held pool + per-oyakata assignments + sekitori reserves
     // 2026 commercial-boom opening canon: high interest, real entering
     // streak positions, neutral trailing gate entries.
-    attendanceState: createInitialLeagueAttendanceState(),
   };
 
   // 3. Generate Heya Brand Identities (for kesho-mawashi designs)

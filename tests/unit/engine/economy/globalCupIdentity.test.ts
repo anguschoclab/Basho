@@ -25,7 +25,7 @@ describe("Global Cup person identity", () => {
       personIdentities: people,
     });
     const next = resolveImpacts(world, [GlobalCupService.initializeTournament(world)]);
-    const participants = next.globalCup?.participants ?? [];
+    const participants = next.competition.globalCup?.participants ?? [];
     expect(participants).toHaveLength(8);
     for (const r of rikishi) {
       expect(participants.find((p) => p.rikishiId === r.id)?.personId).toBe(r.personId);

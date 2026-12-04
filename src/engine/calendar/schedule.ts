@@ -133,7 +133,7 @@ export function scheduleDivisionDay(args: {
 
   // ── Political favor: matchmaking_avoid (day 1, one-shot) ──────────────
   // The requester's rikishi must not face their hottest rival heya today.
-  const override = world.matchmakingOverride;
+  const override = world.competition.matchmakingOverride;
   if (day === 1 && override?.type === "avoid_rival") {
     const { pairings, consumed } = applyMatchmakingAvoid(
       finalPairings,
@@ -142,7 +142,7 @@ export function scheduleDivisionDay(args: {
       world
     );
     finalPairings = pairings;
-    if (consumed) builder.updateWorldField("matchmakingOverride", undefined);
+    if (consumed) builder.updateCompetition({ matchmakingOverride: undefined });
   }
 
   const scheduled: MatchSchedule[] = finalPairings.map((p) => ({
@@ -397,7 +397,7 @@ export function scheduleJuryoWithCrossover(
   // Same rule as the makuuchi/lower-division path — without it a
   // juryo-only requester's favor survives the whole day-1 pipeline
   // because this function returns before the shared override block.
-  const override = world.matchmakingOverride;
+  const override = world.competition.matchmakingOverride;
   if (day === 1 && override?.type === "avoid_rival") {
     const { pairings, consumed } = applyMatchmakingAvoid(
       finalPairings,
@@ -406,7 +406,7 @@ export function scheduleJuryoWithCrossover(
       world
     );
     finalPairings = pairings;
-    if (consumed) builder.updateWorldField("matchmakingOverride", undefined);
+    if (consumed) builder.updateCompetition({ matchmakingOverride: undefined });
   }
 
   const scheduled: MatchSchedule[] = finalPairings.map((p) => {

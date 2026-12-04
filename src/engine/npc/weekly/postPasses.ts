@@ -32,7 +32,7 @@ export function applyPromotionAwareness(
     const rank = r.rank?.toLowerCase() ?? "";
 
     if (rank === "ozeki") {
-      const kadobanEntry = world.ozekiKadoban?.[rikishiId];
+      const kadobanEntry = world.competition.ozekiKadoban?.[rikishiId];
       const isKadoban = kadobanEntry?.isKadoban === true;
 
       if (isKadoban) {

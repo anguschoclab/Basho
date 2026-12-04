@@ -17,13 +17,10 @@ export const WORLDSTATE_SEGMENTS = {
     "closedHeyas", "heyaBrandIdentities", "bloodlineRegistry",
   ],
   competition: [
-    // PARTIALLY MIGRATED: bashoName/banzuke now live inside the competition
-    // substructure physically. The shell itself classifies top-level, and
-    // the remaining nine flat fields stay listed until their own sub-slices.
+    // MIGRATED: all eleven competition subfields now live inside
+    // world.competition physically — the map classifies top-level fields,
+    // so the segment entry is the substructure itself.
     "competition",
-    "currentBasho",
-    "yokozunaVacancyStreak", "ozekiKadoban", "lastBoutResult", "boutTactics",
-    "matchmakingOverride", "globalCup", "attendanceState", "pendingExhibitions",
   ],
   economy: [
     // MIGRATED: the nine economy/institutional subfields now live inside

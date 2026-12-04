@@ -83,7 +83,7 @@ describe("makeNPCWeeklyDecision — golden master", () => {
   it("kadoban ozeki → protect instead of push", () => {
     const ozeki = mockRikishi("r-kad", { shikona: "Kadoban", rank: "ozeki", heyaId: "heya-1" });
     const world = worldWithHeya([ozeki], {}, mockOyakata("oya-1"));
-    world.ozekiKadoban = { "r-kad": { isKadoban: true } } as never;
+    world.competition.ozekiKadoban = { "r-kad": { isKadoban: true } } as never;
     expect(digest(makeNPCWeeklyDecision(world, "heya-1"))).toMatchSnapshot();
   });
 

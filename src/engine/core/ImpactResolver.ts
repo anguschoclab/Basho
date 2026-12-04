@@ -331,7 +331,10 @@ function applyArrayAppends(world: WorldState, appends: StateImpact["arrayAppends
       case "pendingExhibitions":
         result = {
           ...result,
-          pendingExhibitions: appendDeduped(result.pendingExhibitions, items) as never,
+          competition: {
+            ...result.competition,
+            pendingExhibitions: appendDeduped(result.competition.pendingExhibitions, items) as never,
+          },
         };
         break;
     }

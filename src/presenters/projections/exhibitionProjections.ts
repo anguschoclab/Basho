@@ -28,7 +28,7 @@ function prestigeLabel(prestige: number): string {
 }
 
 export function projectExhibitions(world: WorldState, heyaId: string): ExhibitionProjection {
-  const pending = world.pendingExhibitions ?? [];
+  const pending = world.competition.pendingExhibitions ?? [];
   const invitations = pending
     // Lapsed invitations are dead letters (world.week > expiresAtWeek — the
     // engine's own expiry rule in WorldCircuitService) swept only at the

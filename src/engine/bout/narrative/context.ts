@@ -710,7 +710,7 @@ function beatKadobanMention(p: PbpPipeline): void {
   // 3j. Kadoban mention — gate on isKadoban, not entry presence: the map
   // also holds clean {isKadoban:false} resets and may carry a stale entry
   // for a rikishi who has since left the rank.
-  const kadobanMap = world.ozekiKadoban ?? {};
+  const kadobanMap = world.competition.ozekiKadoban ?? {};
   const eastKadoban = kadobanMap[east.id]?.isKadoban === true;
   const westKadoban = kadobanMap[west.id]?.isKadoban === true;
   if (eastKadoban || westKadoban) {

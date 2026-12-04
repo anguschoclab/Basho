@@ -375,7 +375,7 @@ function snapshot(world: WorldState, errors: string[]): YearSnapshot {
       if (r.stats?.weight != null) intakeWeights.push(r.stats.weight);
     }
   }
-  const kadobanOzeki = Object.values(world.ozekiKadoban ?? {}).filter(
+  const kadobanOzeki = Object.values(world.competition.ozekiKadoban ?? {}).filter(
     (e) => e?.isKadoban === true
   ).length;
   const ichimonCounts: Record<string, number> = {};

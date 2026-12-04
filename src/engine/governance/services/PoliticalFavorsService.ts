@@ -96,10 +96,10 @@ export const PoliticalFavorsService = {
         builder.updateHeya(heyaId, { scandalScore: Math.max(0, (heya.scandalScore ?? 0) - 10) });
       },
       matchmaking_avoid: () => {
-        builder.updateWorldField("matchmakingOverride", {
+        builder.updateCompetition({ matchmakingOverride: {
           type: "avoid_rival",
           requesterId: heyaId,
-        });
+        } });
       },
     };
 

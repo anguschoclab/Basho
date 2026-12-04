@@ -43,7 +43,7 @@ describe("ozeki demotion flow — demoted ozeki not re-seated in ozeki slot", ()
     ]);
 
     const world = makeMockWorld();
-    world.ozekiKadoban = {
+    world.competition.ozekiKadoban = {
       o1: { isKadoban: false, consecutiveMakeKoshi: 0 },
       o2: { isKadoban: true, consecutiveMakeKoshi: 1 },
     };
@@ -59,7 +59,7 @@ describe("ozeki demotion flow — demoted ozeki not re-seated in ozeki slot", ()
       );
     }
 
-    const result = updateBanzuke(entries, perfById, world, world.ozekiKadoban);
+    const result = updateBanzuke(entries, perfById, world, world.competition.ozekiKadoban);
 
     // Find where o2 was placed
     const o2Entry = result.newBanzuke.find((e) => e.rikishiId === "o2");

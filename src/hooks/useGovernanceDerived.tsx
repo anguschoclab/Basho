@@ -83,7 +83,7 @@ export function useGovernanceDerived(world: WorldState | null) {
     [world]
   );
   const yokozunaVacancyStreak = useMemo(
-    () => (world ? (world.yokozunaVacancyStreak ?? selectYokozunaVacancyStreak(world)) : 0),
+    () => (world ? (world.competition.yokozunaVacancyStreak ?? selectYokozunaVacancyStreak(world)) : 0),
     [world]
   );
 

@@ -180,7 +180,7 @@ describe("V18 worker sync ordering — uiWorldRevision must beat TICK_DAY", () =
     });
 
     const load = syncBeforeTick(sentCommands(), "SET_BOUT_TACTIC + advanceDay");
-    expect(load.world.boutTactics?.["b1"]).toBe("OSHI_THRUST");
+    expect(load.world.competition.boutTactics?.["b1"]).toBe("OSHI_THRUST");
   });
 
   it("control: a bare advanceDay with no pending mutation posts only TICK_DAY", () => {

@@ -2,7 +2,7 @@
  * ExhibitionInvitationsPanel — shows pending overseas exhibition invitations
  * and lets the player accept (sending a rikishi) or decline.
  *
- * Surfaces the real world.pendingExhibitions that were previously only
+ * Surfaces the real world.competition.pendingExhibitions that were previously only
  * processed by NPC AI. The player can now choose to participate.
  */
 import { Card, CardContent } from "@/components/ui/card";

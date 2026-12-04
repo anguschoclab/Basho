@@ -47,7 +47,7 @@ export function phase06_yearly_boundary(world: WorldState): StateImpact {
   const boundaries = world.transientContext?.boundaries;
   // 0.2 Global Cup — initialize on Jan 1 year boundary.
   // Advancement runs via phase_global_cup_advance in the off-season pipeline.
-  if (boundaries?.yearBoundary && !world.globalCup?.isActive) {
+  if (boundaries?.yearBoundary && !world.competition.globalCup?.isActive) {
     const cupImpact = GlobalCupService.initializeTournament(world);
     builder.merge(cupImpact);
   }
@@ -83,10 +83,10 @@ export function phase06_yearly_boundary(world: WorldState): StateImpact {
   for (const heyaId of world.heyas.keys()) {
     builder.merge(WorldCircuitService.generateYearlyInvitations(world, heyaId));
   }
-  if (world.pendingExhibitions?.some((i) => i.expiresAtWeek < (world.week ?? 0))) {
+  if (world.competition.pendingExhibitions?.some((i) => i.expiresAtWeek < (world.week ?? 0))) {
     builder.updateWorldField(
       "pendingExhibitions",
-      (world.pendingExhibitions ?? []).filter((i) => i.expiresAtWeek >= (world.week ?? 0))
+      (world.competition.pendingExhibitions ?? []).filter((i) => i.expiresAtWeek >= (world.week ?? 0))
     );
   }
 

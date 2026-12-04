@@ -13,10 +13,10 @@ describe("World Circuit System Integration", () => {
     const impact = phase06_yearly_boundary(world);
     world = resolveImpacts(world, [impact]);
 
-    expect(world.pendingExhibitions?.length).toBeGreaterThan(0);
+    expect(world.competition.pendingExhibitions?.length).toBeGreaterThan(0);
 
     // Verify player and some NPC stables got invitations
-    const invitations = world.pendingExhibitions || [];
+    const invitations = world.competition.pendingExhibitions || [];
     const playerInvitations = invitations.filter((i) => i.heyaId === world.playerHeyaId);
     expect(playerInvitations.length).toBeGreaterThan(0);
   });
@@ -33,7 +33,7 @@ describe("World Circuit System Integration", () => {
       prestige: 80,
       expiresAtWeek: world.week + 4,
     };
-    world.pendingExhibitions = [invitation];
+    world.competition.pendingExhibitions = [invitation];
 
     // Run the canonical weekly NPC phase. monthBoundary forces a full
     // sweep so the deterministic rotation can't skip our target heya.
@@ -46,7 +46,7 @@ describe("World Circuit System Integration", () => {
     expect(heya.regionalPresence?.Mongolia).toBeGreaterThan(0);
 
     // Invitation should be removed from pending
-    expect(world.pendingExhibitions?.find((i) => i.id === "npc-ex-1")).toBeUndefined();
+    expect(world.competition.pendingExhibitions?.find((i) => i.id === "npc-ex-1")).toBeUndefined();
   });
 
   it("SHOULD unlock Foreign Academy when presence hits threshold", () => {
@@ -87,7 +87,7 @@ describe("World Circuit System Integration", () => {
       prestige: 80,
       expiresAtWeek: world.week + 4,
     };
-    world.pendingExhibitions = [invitation];
+    world.competition.pendingExhibitions = [invitation];
 
     // With zero stats, rikishiPower = (0+0+0)/3 = 0
     // regionalChampion = 50 + 80/2 = 90
@@ -127,7 +127,7 @@ describe("World Circuit System Integration", () => {
         prestige: 80,
         expiresAtWeek: w.week + 4,
       };
-      w.pendingExhibitions = [invitation];
+      w.competition.pendingExhibitions = [invitation];
 
       const impact = WorldCircuitService.processExhibitionResult(w, hid, rid, invitation);
       const newWorld = resolveImpacts(w, [impact]);
@@ -159,7 +159,7 @@ describe("World Circuit System Integration", () => {
       prestige: 10, // low prestige → weak opponent → high win chance
       expiresAtWeek: world.week + 4,
     };
-    world.pendingExhibitions = [invitation];
+    world.competition.pendingExhibitions = [invitation];
 
     const impact = WorldCircuitService.processExhibitionResult(
       world,

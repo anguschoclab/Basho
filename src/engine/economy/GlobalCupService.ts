@@ -209,7 +209,7 @@ function initializeTournament(world: WorldState): StateImpact {
     startedAtWeek: world.week,
   };
 
-  builder.updateWorldField("globalCup", state);
+  builder.updateCompetition({ globalCup: state });
   builder.logEvent(
     "GLOBAL_CUP_START",
     "narrative",
@@ -286,7 +286,7 @@ function finalizeTournament(
  */
 function advanceTournament(world: WorldState): StateImpact {
   const builder = createImpactBuilder("GlobalCupService.advanceTournament");
-  const state = world.globalCup;
+  const state = world.competition.globalCup;
   if (!state || !state.isActive) return builder.build();
 
   const nextBracket = state.bracket.map((match) => ({ ...match }));
@@ -332,11 +332,11 @@ function advanceTournament(world: WorldState): StateImpact {
         day: world.dayIndexGlobal,
       },
     ];
-    builder.updateWorldField("globalCup", {
+    builder.updateCompetition({ globalCup: {
       ...state,
       phase: "semifinals",
       bracket: [...nextBracket, ...semis],
-    });
+    } });
   } else if (currentRound === "semifinals") {
     // Build Finale
     const winners = unresolved.map(getWinner);
@@ -348,11 +348,11 @@ function advanceTournament(world: WorldState): StateImpact {
       westRikishiId: winners[1],
       day: world.dayIndexGlobal,
     };
-    builder.updateWorldField("globalCup", {
+    builder.updateCompetition({ globalCup: {
       ...state,
       phase: "finale",
       bracket: [...nextBracket, finale],
-    });
+    } });
   } else if (currentRound === "finale") {
     // Complete
     const winnerId = getWinner(unresolved[0]);
@@ -365,12 +365,12 @@ function advanceTournament(world: WorldState): StateImpact {
       winner?.shikona || "Unknown",
       state.participants.map((p) => p.rikishiId)
     );
-    builder.updateWorldField("globalCup", {
+    builder.updateCompetition({ globalCup: {
       ...state,
       phase: "complete",
       isActive: false,
       championId: winnerId,
-    });
+    } });
   }
 
   return builder.build();

@@ -414,7 +414,7 @@ describe("executeAgentDecisions — governance", () => {
     const effective =
       heya.scandalScore < 20 ||
       heya.funds !== 999_999_999 ||
-      resolved.matchmakingOverride?.requesterId === "heya-a";
+      resolved.competition.matchmakingOverride?.requesterId === "heya-a";
     expect(effective).toBe(true);
   });
 });

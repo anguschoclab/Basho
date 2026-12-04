@@ -318,17 +318,20 @@ function publishBanzukeForSim(
   // were finalized inside simulateEntireBasho and are immutable facts.
   const attendanceSummary = buildAttendanceSummary(
     concludingBasho as NonNullable<typeof currentWorld.competition.basho>,
-    currentWorld.attendanceState?.consecutiveSelloutBasho ?? 0
+    currentWorld.competition.attendanceState?.consecutiveSelloutBasho ?? 0
   );
   const worldWithStandings: WorldState = {
     ...currentWorld,
     cyclePhase: "post_basho",
     runtime: { ...currentWorld.runtime, postBashoDays: POST_BASHO_DAYS },
-    competition: { ...currentWorld.competition, basho: concludingBasho },
-    attendanceState: computeConcludedLeagueAttendance(
-      currentWorld,
-      concludingBasho as NonNullable<typeof currentWorld.competition.basho>
-    ),
+    competition: {
+      ...currentWorld.competition,
+      basho: concludingBasho,
+      attendanceState: computeConcludedLeagueAttendance(
+        currentWorld,
+        concludingBasho as NonNullable<typeof currentWorld.competition.basho>
+      ),
+    },
     history: {
       ...currentWorld.history,
       ledger: [

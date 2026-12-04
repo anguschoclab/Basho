@@ -147,7 +147,7 @@ export function getYokozunaCandidates(world: WorldState): YokozunaCandidate[] {
 export function getKadobanDrama(
   world: WorldState
 ): Array<{ rikishi: UIRikishi; narrative: string; isDemoted: boolean }> {
-  const kadobanMap = world.ozekiKadoban ?? {};
+  const kadobanMap = world.competition.ozekiKadoban ?? {};
   const entries: Array<{
     rikishi: UIRikishi;
     narrative: string;

@@ -5,7 +5,7 @@
  *
  * Kept separate from AttendanceService so FinanceCalculator does not import
  * the full attendance lifecycle module (circular-dependency hygiene). Pure
- * functions of `world.attendanceState` — neutral when the state is absent,
+ * functions of `world.competition.attendanceState` — neutral when the state is absent,
  * so legacy-shaped test worlds degrade to the opening economy.
  *
  * Real-world grounding: JSA admission income is centralized and redistributed
@@ -37,7 +37,7 @@ const NEUTRAL_BASHO_GATE = REFERENCE_ANNUAL_GATE_REVENUE / TRAILING_GATE_WINDOW_
  * baseline rather than collapsing the ratio; absent state is exactly 1.0.
  */
 export function computeGateRatio(world: WorldState): number {
-  const trailing = world.attendanceState?.trailingGateRevenue ?? [];
+  const trailing = world.competition.attendanceState?.trailingGateRevenue ?? [];
   const padded = [...trailing];
   while (padded.length < TRAILING_GATE_WINDOW_BASHO) padded.push(NEUTRAL_BASHO_GATE);
   const annualized = padded.slice(-TRAILING_GATE_WINDOW_BASHO).reduce((sum, v) => sum + v, 0);

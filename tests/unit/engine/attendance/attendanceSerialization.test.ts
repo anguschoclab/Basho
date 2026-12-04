@@ -29,15 +29,15 @@ function worldWithAttendance() {
 }
 
 describe("attendance serialization round-trip", () => {
-  it("preserves world.attendanceState", () => {
+  it("preserves world.competition.attendanceState", () => {
     const { world } = worldWithAttendance();
     const serialized = SerializationService.serializeWorld(world);
-    expect(serialized.attendanceState).toBeDefined();
-    expect(serialized.attendanceState!.consecutiveSelloutDays).toBe(
-      world.attendanceState!.consecutiveSelloutDays
+    expect(serialized.competition.attendanceState).toBeDefined();
+    expect(serialized.competition.attendanceState!.consecutiveSelloutDays).toBe(
+      world.competition.attendanceState!.consecutiveSelloutDays
     );
     const restored = SerializationService.deserializeWorld(serialized);
-    expect(restored.attendanceState).toEqual(world.attendanceState);
+    expect(restored.competition.attendanceState).toEqual(world.competition.attendanceState);
   });
 
   it("preserves active basho attendance including immutable day entries", () => {

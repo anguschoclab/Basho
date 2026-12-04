@@ -403,11 +403,11 @@ function auditPooledArrayIds(ctx: AuditCtx): void {
   checkIdFieldInArray("pendingRikishiRequests", world.pendingRikishiRequests);
   checkIdFieldInArray("gyojiPool", world.gyojiPool);
   checkIdFieldInArray("shimpanPool", world.shimpanPool);
-  checkIdFieldInArray("pendingExhibitions", world.pendingExhibitions);
+  checkIdFieldInArray("pendingExhibitions", world.competition.pendingExhibitions);
   checkIdFieldInArray("governanceLog", world.economy.governanceLog);
   checkIdFieldInArray("myosekiMarket.history", world.economy.myosekiMarket?.history);
   checkIdFieldInArray("mediaState.headlines", world.economy.mediaState?.headlines);
-  checkIdFieldInArray("globalCup.bracket", world.globalCup?.bracket);
+  checkIdFieldInArray("globalCup.bracket", world.competition.globalCup?.bracket);
 }
 
 /** Dangling refs inside pooled arrays and history/snapshot structures. */
@@ -434,7 +434,7 @@ function auditPooledArrayRefs(ctx: AuditCtx): void {
     );
     checkRef("pendingRikishiRequests", q.heyaId, sets.heyaIds, `request '${q.id}' heyaId`);
   }
-  for (const e of world.pendingExhibitions ?? []) {
+  for (const e of world.competition.pendingExhibitions ?? []) {
     checkRef("pendingExhibitions", e.heyaId, sets.heyaIds, `exhibition '${e.id}' heyaId`);
   }
   // Event causalEventId is deliberately unchecked — events are pruned while
@@ -532,29 +532,29 @@ function auditTournaments(ctx: AuditCtx): void {
       checkRef("currentBasho.standings", key, sets.rikishiIds, "standings key");
     }
   }
-  if (world.globalCup) {
+  if (world.competition.globalCup) {
     const seen = new Set<string>();
-    for (const p of world.globalCup.participants ?? []) {
+    for (const p of world.competition.globalCup.participants ?? []) {
       if (seen.has(p.rikishiId))
         add("duplicate_id", "globalCup.participants", p.rikishiId, "duplicate participant");
       seen.add(p.rikishiId);
       checkRef("globalCup.participants", p.rikishiId, sets.cupIds, "participant rikishiId");
       checkRef("globalCup.participants", p.heyaId, sets.heyaIds, "participant heyaId");
     }
-    for (const m of world.globalCup.bracket ?? []) {
+    for (const m of world.competition.globalCup.bracket ?? []) {
       checkRef("globalCup.bracket", m.eastRikishiId, sets.cupIds, `match '${m.id}' east`);
       checkRef("globalCup.bracket", m.westRikishiId, sets.cupIds, `match '${m.id}' west`);
       checkRef("globalCup.bracket", m.winnerRikishiId, sets.cupIds, `match '${m.id}' winner`);
     }
-    checkRef("globalCup", world.globalCup.championId, sets.cupIds, "championId");
+    checkRef("globalCup", world.competition.globalCup.championId, sets.cupIds, "championId");
   }
 }
 
 /** Record-keyed maps + key↔field consistency (factions, myoseki, scouting). */
 function auditRecordKeyed(ctx: AuditCtx): void {
   const { world, sets, checkRef, checkRecordKeys, checkRecordKeyField } = ctx;
-  checkRecordKeys("boutTactics", world.boutTactics, sets.rikishiIds);
-  checkRecordKeys("ozekiKadoban", world.ozekiKadoban, sets.rikishiIds);
+  checkRecordKeys("boutTactics", world.competition.boutTactics, sets.rikishiIds);
+  checkRecordKeys("ozekiKadoban", world.competition.ozekiKadoban, sets.rikishiIds);
   checkRecordKeys("perceptionCache", world.recruitment.perceptionCache, sets.heyaIds);
   checkRecordKeys("npcScoutingPriorities", world.recruitment.npcScoutingPriorities, sets.heyaIds);
   checkRecordKeys("npcBidPolicies", world.recruitment.npcBidPolicies, sets.heyaIds);

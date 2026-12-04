@@ -223,7 +223,7 @@ async function main() {
         `wins f=${dd.b_win_foreign ?? 0}+${dd.f_win_foreign ?? 0} dual=${dd.b_win_dual ?? 0}+${dd.f_win_dual ?? 0} dom=${dd.b_win_domestic ?? 0}+${dd.f_win_domestic ?? 0}`
     );
     console.log(
-      `      | O=${ozeki.length} vacStreak=${cur.yokozunaVacancyStreak ?? 0} ozekiForm: ${ozekiForm.join(" ") || "—"}`
+      `      | O=${ozeki.length} vacStreak=${cur.competition.yokozunaVacancyStreak ?? 0} ozekiForm: ${ozekiForm.join(" ") || "—"}`
     );
     // ── C0) Talent realization / dominance spread ─────────────────────────
     const makuuchi = all.filter((r) => !r.isRetired && r.division === "makuuchi");

@@ -38,7 +38,7 @@ function meetsExhibitionRank(rank: string | undefined, required: string | undefi
 function acceptExhibitionCmd(rt: WorkerRuntime, cmd: Cmd<"ACCEPT_EXHIBITION">): CommandResult {
   if (rt.world) {
     const w = rt.world;
-    const pending = w.pendingExhibitions ?? [];
+    const pending = w.competition.pendingExhibitions ?? [];
     const invitation = pending.find((i) => i.id === cmd.invitationId);
     if (invitation) {
       if (cmd.heyaId !== invitation.heyaId || !playerOwnsHeya(w, invitation.heyaId))
@@ -74,11 +74,11 @@ function acceptExhibitionCmd(rt: WorkerRuntime, cmd: Cmd<"ACCEPT_EXHIBITION">): 
       rt.world = resolveImpacts(rt.world, [impact]);
       // Remove the accepted invitation through the impact pipeline rather
       // than a raw world spread.
-      const remaining = (rt.world.pendingExhibitions ?? []).filter(
+      const remaining = (rt.world.competition.pendingExhibitions ?? []).filter(
         (i) => i.id !== cmd.invitationId
       );
       const removal = createImpactBuilder("acceptExhibition")
-        .updateWorldField("pendingExhibitions", remaining)
+        .updateCompetition({ pendingExhibitions: remaining })
         .build();
       rt.world = resolveImpacts(rt.world, [removal]);
       rt.syncAndDigest();
@@ -201,7 +201,7 @@ export function metaCommands(rt: WorkerRuntime): CommandHandlerMap {
     ACCEPT_EXHIBITION: (cmd) => acceptExhibitionCmd(rt, cmd),
     DECLINE_EXHIBITION: (cmd) => {
       if (rt.world) {
-        const invitation = (rt.world.pendingExhibitions ?? []).find(
+        const invitation = (rt.world.competition.pendingExhibitions ?? []).find(
           (i) => i.id === cmd.invitationId
         );
         if (
@@ -210,11 +210,11 @@ export function metaCommands(rt: WorkerRuntime): CommandHandlerMap {
           !playerOwnsHeya(rt.world, invitation.heyaId)
         )
           return { status: "rejected", reason: "invitation not found or not player-owned" };
-        const remaining = (rt.world.pendingExhibitions ?? []).filter(
+        const remaining = (rt.world.competition.pendingExhibitions ?? []).filter(
           (i) => i.id !== cmd.invitationId
         );
         const impact = createImpactBuilder("declineExhibition")
-          .updateWorldField("pendingExhibitions", remaining)
+          .updateCompetition({ pendingExhibitions: remaining })
           .build();
         rt.world = resolveImpacts(rt.world, [impact]);
         rt.syncAndDigest();

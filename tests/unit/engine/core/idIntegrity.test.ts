@@ -338,7 +338,7 @@ describe("validateWorldIdIntegrity — pooled arrays", () => {
 
   it("flags duplicate exhibition ids and dangling heya refs", () => {
     const world = makeCleanWorld();
-    world.pendingExhibitions = [
+    world.competition.pendingExhibitions = [
       { id: "ex1", heyaId: "h1" },
       { id: "ex1", heyaId: "ghost" },
     ] as never;
@@ -359,7 +359,7 @@ describe("validateWorldIdIntegrity — record-keyed maps", () => {
 
   it("flags a boutTactics key that is not a known rikishi", () => {
     const world = makeCleanWorld();
-    world.boutTactics = { ghost: "defensive" };
+    world.competition.boutTactics = { ghost: "defensive" };
     expect(
       hasViolation(validateWorldIdIntegrity(world), "dangling_ref", "boutTactics", "ghost")
     ).toBe(true);

@@ -82,7 +82,7 @@ export function publishBanzukeUpdate(world: WorldState): StateImpact {
     currentBanzukeList,
     perfMap,
     world,
-    world.ozekiKadoban ?? {},
+    world.competition.ozekiKadoban ?? {},
     world.heyas
   );
   // §3 maezumo — this basho's shin-deshi debut at the foot of jonokuchi.

@@ -134,7 +134,7 @@ export function planPrimaryMetricOrdinal(
 function kadobanCount(world: WorldState, ids: Set<Id>): number {
   let n = 0;
   for (const id of ids) {
-    if (world.ozekiKadoban?.[id]?.isKadoban) n++;
+    if (world.competition.ozekiKadoban?.[id]?.isKadoban) n++;
   }
   return n;
 }

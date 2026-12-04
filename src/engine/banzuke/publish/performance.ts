@@ -81,7 +81,7 @@ function evaluateOzekiYokozunaBid(
   // mutually exclusive, and the else-if chain must not let the broad
   // stats.wins>=13 branch swallow jun-yusho-only results.
   else if (
-    (world.yokozunaVacancyStreak ?? 0) >= YOKOZUNA_VACANCY_DEEP_STREAK &&
+    (world.competition.yokozunaVacancyStreak ?? 0) >= YOKOZUNA_VACANCY_DEEP_STREAK &&
     isJunYusho &&
     currentWins >= YOKOZUNA_VACANCY_JUN_WINS &&
     wasJunYushoPrevious &&
@@ -106,7 +106,7 @@ function evaluateOzekiYokozunaBid(
   // After YOKOZUNA_VACANCY_STREAK_THRESHOLD basho with no yokozuna,
   // relax criteria: an elite-win yusho is sufficient.
   else if (
-    (world.yokozunaVacancyStreak ?? 0) >= YOKOZUNA_VACANCY_STREAK_THRESHOLD &&
+    (world.competition.yokozunaVacancyStreak ?? 0) >= YOKOZUNA_VACANCY_STREAK_THRESHOLD &&
     stats.wins >= YOKOZUNA_VACANCY_PRESTIGE_WINS &&
     isYusho
   ) {

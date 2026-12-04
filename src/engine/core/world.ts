@@ -94,7 +94,7 @@ export function advanceBashoDay(world: WorldState): WorldState {
     basho.matches.filter((m) => m.day >= nextDay && !m.result).map((m) => m.boutId)
   );
   const preservedTactics = Object.fromEntries(
-    Object.entries(currentWorld.boutTactics ?? {}).filter(([id]) => futureBoutIds.has(id))
+    Object.entries(currentWorld.competition.boutTactics ?? {}).filter(([id]) => futureBoutIds.has(id))
   );
   const dayUpdateBuilder = createImpactBuilder("advanceBashoDay")
     .updateCompetition({ basho: {
@@ -102,14 +102,14 @@ export function advanceBashoDay(world: WorldState): WorldState {
       day: nextDay,
       currentDay: nextDay,
     } })
-    .updateWorldField("boutTactics", preservedTactics);
+    .updateCompetition({ boutTactics: preservedTactics });
   // The matchmaking favor is scoped to the day-1 torikumi: anything not
   // consumed when day 1's card was built expires as day 1 ends. Cleared here
   // — before the day-2 schedule is generated below — so an unconsumed favor
   // (all-kyujo/maezumo requester, or a late purchase) never leaks into a
   // later day's pairings or the next basho (V22-47).
-  if (currentWorld.matchmakingOverride) {
-    dayUpdateBuilder.updateWorldField("matchmakingOverride", undefined);
+  if (currentWorld.competition.matchmakingOverride) {
+    dayUpdateBuilder.updateCompetition({ matchmakingOverride: undefined });
   }
   const dayUpdateImpact = dayUpdateBuilder.build();
   currentWorld = resolveImpacts(currentWorld, [dayUpdateImpact]);
@@ -155,9 +155,9 @@ export function advanceBashoDay(world: WorldState): WorldState {
 
 /** Consume a bout tactic after it has been applied (V5-B09 semantics). */
 function consumeBoutTactic(world: WorldState, boutId: string | undefined): WorldState {
-  if (!boutId || world.boutTactics?.[boutId] === undefined) return world;
+  if (!boutId || world.competition.boutTactics?.[boutId] === undefined) return world;
   const nextTactics = Object.fromEntries(
-    Object.entries(world.boutTactics).filter(([k]) => k !== boutId)
+    Object.entries(world.competition.boutTactics).filter(([k]) => k !== boutId)
   );
   // worldFields-only update — a direct spread is identical to routing through
   // resolveImpacts but skips its per-call bookkeeping on the per-bout hot path.
@@ -172,7 +172,7 @@ function consumeBoutTactic(world: WorldState, boutId: string | undefined): World
  *   (i.e., `basho.matches.filter(m => m.day === basho.day && !m.result)`).
  *   It is NOT the absolute index of the bout in the `basho.matches` array.
  * - On success the match result is persisted into `currentBasho.matches` and the
- *   `world.boutTactics` entry keyed by the resolved match's `boutId` is consumed.
+ *   `world.competition.boutTactics` entry keyed by the resolved match's `boutId` is consumed.
  * - `result` is absent when there is no active basho, the index resolves to no
  *   unplayed match, or the resolution produced no result — callers must handle
  *   the `result?: BoutResult` absence.
@@ -262,7 +262,7 @@ export function simulateBoutsForDay(world: WorldState): {
     const basho = getCurrentBasho(currentWorld);
     if (!basho || basho.day !== day) break;
 
-    const tactic = (match.boutId ? currentWorld.boutTactics?.[match.boutId] : undefined) as
+    const tactic = (match.boutId ? currentWorld.competition.boutTactics?.[match.boutId] : undefined) as
       import("@/engine/types/combat").BoutTactic | undefined;
 
     const {

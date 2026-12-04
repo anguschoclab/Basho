@@ -13,7 +13,7 @@ import type { Rikishi } from "@/engine/types/rikishi";
 import { mockRikishi } from "@tests/unit/engine/utils";
 
 describe("selectKadobanRikishi", () => {
-  it("should return an empty array if world.ozekiKadoban is undefined", () => {
+  it("should return an empty array if world.competition.ozekiKadoban is undefined", () => {
     const world = {
       ozekiKadoban: undefined,
       rikishi: new Map(),
@@ -23,7 +23,7 @@ describe("selectKadobanRikishi", () => {
     expect(result).toEqual([]);
   });
 
-  it("should return an empty array if world.ozekiKadoban is empty", () => {
+  it("should return an empty array if world.competition.ozekiKadoban is empty", () => {
     const world = {
       ozekiKadoban: {},
       rikishi: new Map(),

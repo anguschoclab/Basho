@@ -12,7 +12,7 @@ import { BASHO_FINAL_DAY } from "@/constants/engine/calendar";
  * P2.4: SIMULATE_ALL_BOUTS and SIM_FULL_BASHO pre-compute todays bouts
  * instead of using a 64-iteration loop with re-filtering.
  *
- * V5-B09: player tactics live on `world.boutTactics` (not reducer-only state)
+ * V5-B09: player tactics live on `world.competition.boutTactics` (not reducer-only state)
  * and every world-mutating case bumps `uiWorldRevision`, which GameContext
  * watches to push LOAD_WORLD to the worker. Without that sync the worker's
  * stale world re-resolved the day without tactics on the next TICK_DAY and
@@ -63,9 +63,12 @@ export function bashoSlice(state: GameState, action: GameAction): GameState {
         ...state,
         world: {
           ...state.world,
-          boutTactics: {
-            ...(state.world.boutTactics ?? {}),
-            [action.boutId]: action.tactic,
+          competition: {
+            ...state.world.competition,
+            boutTactics: {
+              ...(state.world.competition.boutTactics ?? {}),
+              [action.boutId]: action.tactic,
+            },
           },
         },
         boutTactics: {
@@ -116,7 +119,7 @@ function resolvePlayerTactic(
   world: WorldState,
   boutId: string | undefined
 ): BoutTactic | undefined {
-  return ((boutId ? world.boutTactics?.[boutId] : undefined) ??
+  return ((boutId ? world.competition.boutTactics?.[boutId] : undefined) ??
     (boutId ? state.boutTactics[boutId] : undefined)) as BoutTactic | undefined;
 }
 
@@ -145,7 +148,7 @@ function simulateSingleBout(
   }
   const target = todays[unplayedIndex];
   if (!target) return state;
-  const playerTactic = (state.world.boutTactics?.[target.boutId] ??
+  const playerTactic = (state.world.competition.boutTactics?.[target.boutId] ??
     state.boutTactics[target.boutId]) as BoutTactic | undefined;
   const { world, result } = worldEngine.simulateBoutForToday(
     state.world,

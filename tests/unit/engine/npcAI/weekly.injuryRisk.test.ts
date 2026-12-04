@@ -61,7 +61,7 @@ describe("makeNPCWeeklyDecision — applyInjuryRiskReduction", () => {
     });
     world.rikishi.set("r1", r1);
     heya.rikishiIds = ["r1"];
-    world.ozekiKadoban = { r1: { isKadoban: true, consecutiveMakeKoshi: 1 } } as any;
+    world.competition.ozekiKadoban = { r1: { isKadoban: true, consecutiveMakeKoshi: 1 } } as any;
 
     const decision = makeNPCWeeklyDecision(world, "h1");
     const protectCount = decision.individualProtects.filter((id) => id === "r1").length;
@@ -106,7 +106,7 @@ describe("makeNPCWeeklyDecision — applyPromotionAwareness", () => {
     });
     world.rikishi.set("r1", r1);
     heya.rikishiIds = ["r1"];
-    world.ozekiKadoban = { r1: { isKadoban: true, consecutiveMakeKoshi: 1 } } as any;
+    world.competition.ozekiKadoban = { r1: { isKadoban: true, consecutiveMakeKoshi: 1 } } as any;
 
     const decision = makeNPCWeeklyDecision(world, "h1");
     expect(decision.individualProtects).toContain("r1");
@@ -172,7 +172,7 @@ describe("makeNPCWeeklyDecision — applyPromotionAwareness", () => {
     });
     world.rikishi.set("r1", r1);
     heya.rikishiIds = ["r1"];
-    world.ozekiKadoban = { r1: { isKadoban: true, consecutiveMakeKoshi: 1 } } as any;
+    world.competition.ozekiKadoban = { r1: { isKadoban: true, consecutiveMakeKoshi: 1 } } as any;
 
     const decision = makeNPCWeeklyDecision(world, "h1");
     expect(decision.reasoning).not.toContain(expect.stringContaining("[PromotionAwareness]"));

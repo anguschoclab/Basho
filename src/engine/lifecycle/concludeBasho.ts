@@ -81,7 +81,7 @@ export function concludeBashoCompetition(world: WorldState): StateImpact {
   // League commercial climate updates exactly once per basho conclusion:
   // final streak positions, trailing gate revenue, interest drift.
   if (basho.attendance) {
-    builder.updateWorldField("attendanceState", computeConcludedLeagueAttendance(world, basho));
+    builder.updateCompetition({ attendanceState: computeConcludedLeagueAttendance(world, basho) });
   }
 
   // The headline yūshō is the MAKUUCHI championship — a lower-division

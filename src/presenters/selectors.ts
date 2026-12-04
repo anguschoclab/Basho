@@ -58,7 +58,7 @@ export const selectYokozunaCandidates = createSelector((world: WorldState) => {
  * Select all Ozeki in Kadoban status.
  */
 export const selectKadobanRikishi = createSelector((world: WorldState): Rikishi[] => {
-  const kadobanMap = world.ozekiKadoban ?? {};
+  const kadobanMap = world.competition.ozekiKadoban ?? {};
   const entries: Rikishi[] = [];
   if (!world.rikishi) return entries;
   for (const rid in kadobanMap) {
@@ -295,5 +295,5 @@ export const selectEncouragementLog = createSelector((world: WorldState) => {
 });
 
 export const selectYokozunaVacancyStreak = createSelector((world: WorldState) => {
-  return world.yokozunaVacancyStreak ?? 0;
+  return world.competition.yokozunaVacancyStreak ?? 0;
 });

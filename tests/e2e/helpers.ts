@@ -170,7 +170,7 @@ export async function readLiveWorldMeta(page: Page): Promise<LiveWorldMeta | nul
         rikishiCount:
           w.rikishi instanceof Map ? w.rikishi.size : Object.keys(w.rikishi ?? {}).length,
         banzukeIndexLength: Object.keys(w.history?.historyIndex?.banzukeByBasho ?? {}).length,
-        yokozunaVacancyStreak: w.yokozunaVacancyStreak ?? 0,
+        yokozunaVacancyStreak: w.competition.yokozunaVacancyStreak ?? 0,
         requiredDecisionCount: (w.pendingDecisions ?? []).filter((d) => d.required).length,
       };
     })

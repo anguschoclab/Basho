@@ -15,7 +15,7 @@ import type {
  * Project Global Cup data for UI consumption
  */
 export function projectGlobalCup(world: WorldState): GlobalCupProjection | null {
-  const cup = world.globalCup;
+  const cup = world.competition.globalCup;
   if (!cup || !cup.isActive) return null;
 
   const phaseLabels: Record<string, string> = {

@@ -54,7 +54,7 @@ describe("RegionalHubPage", () => {
   });
 
   it("renders pending exhibition invitations when present", () => {
-    mockWorld.pendingExhibitions = [
+    mockWorld.competition.pendingExhibitions = [
       {
         id: "inv_1",
         heyaId: "heya_player",

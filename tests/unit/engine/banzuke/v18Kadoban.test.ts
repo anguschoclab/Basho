@@ -57,7 +57,7 @@ function banzukeWith(rRank: string): BanzukeEntry[] {
 
 function worldFor(entries: BanzukeEntry[], kadoban: Parameters<typeof updateBanzuke>[3]) {
   const world = makeMockWorld();
-  world.ozekiKadoban = kadoban;
+  world.competition.ozekiKadoban = kadoban;
   for (const e of entries) {
     world.rikishi.set(
       e.rikishiId,

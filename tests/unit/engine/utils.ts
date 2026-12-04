@@ -157,6 +157,14 @@ type MockWorldOverrides = Omit<Partial<WorldState>, "history" | "training"> & {
   bashoNpcPosture?: WorldState["training"]["bashoNpcPosture"];
   customKeshoConfigs?: WorldState["training"]["customKeshoConfigs"];
   currentBasho?: WorldState["competition"]["basho"];
+  yokozunaVacancyStreak?: WorldState["competition"]["yokozunaVacancyStreak"];
+  ozekiKadoban?: WorldState["competition"]["ozekiKadoban"];
+  lastBoutResult?: WorldState["competition"]["lastBoutResult"];
+  boutTactics?: WorldState["competition"]["boutTactics"];
+  matchmakingOverride?: WorldState["competition"]["matchmakingOverride"];
+  globalCup?: WorldState["competition"]["globalCup"];
+  attendanceState?: WorldState["competition"]["attendanceState"];
+  pendingExhibitions?: WorldState["competition"]["pendingExhibitions"];
   currentBashoName?: WorldState["competition"]["bashoName"];
   currentBanzuke?: WorldState["competition"]["banzuke"];
 };
@@ -211,6 +219,14 @@ function trainingFromOverrides(overrides: MockWorldOverrides): WorldState["train
 function competitionFromOverrides(overrides: MockWorldOverrides): WorldState["competition"] {
   const nested: Partial<WorldState["competition"]> = { ...(overrides.competition ?? {}) };
   if (overrides.currentBasho !== undefined) nested.basho = overrides.currentBasho;
+  if (overrides.yokozunaVacancyStreak !== undefined) nested.yokozunaVacancyStreak = overrides.yokozunaVacancyStreak;
+  if (overrides.ozekiKadoban !== undefined) nested.ozekiKadoban = overrides.ozekiKadoban;
+  if (overrides.lastBoutResult !== undefined) nested.lastBoutResult = overrides.lastBoutResult;
+  if (overrides.boutTactics !== undefined) nested.boutTactics = overrides.boutTactics;
+  if (overrides.matchmakingOverride !== undefined) nested.matchmakingOverride = overrides.matchmakingOverride;
+  if (overrides.globalCup !== undefined) nested.globalCup = overrides.globalCup;
+  if (overrides.attendanceState !== undefined) nested.attendanceState = overrides.attendanceState;
+  if (overrides.pendingExhibitions !== undefined) nested.pendingExhibitions = overrides.pendingExhibitions;
   if (overrides.currentBashoName !== undefined) nested.bashoName = overrides.currentBashoName;
   if (overrides.currentBanzuke !== undefined) nested.banzuke = overrides.currentBanzuke;
   return nested;

@@ -96,14 +96,14 @@ for (let s = 0; s < SEEDS; s++) {
 
   // Public interest trajectory — resample world states isn't available from
   // runAutoSim, so use the final interest plus per-year history presence.
-  const interest = finalWorld.attendanceState?.publicInterest;
+  const interest = finalWorld.competition.attendanceState?.publicInterest;
   if (interest !== undefined) {
     interestSnapshots.final.push(interest);
     if (YEARS >= 1) interestSnapshots.year1.push(interest);
     if (YEARS >= 5) interestSnapshots.year5.push(interest);
   }
 
-  const trailing = finalWorld.attendanceState?.trailingGateRevenue ?? [];
+  const trailing = finalWorld.competition.attendanceState?.trailingGateRevenue ?? [];
   if (trailing.length > 0) {
     gateRatios.push(trailing.reduce((a, b) => a + b, 0) / REFERENCE_ANNUAL_GATE_REVENUE);
   }

@@ -329,7 +329,7 @@ export function AdvanceButton({ world }: { world: WorldState }) {
 
   const label = inBasho
     ? `Day ${bashoDay}`
-    : world.globalCup?.isActive
+    : world.competition.globalCup?.isActive
       ? "Global Cup"
       : cyclePhase === "banzuke_reveal"
         ? "Banzuke"

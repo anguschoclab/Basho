@@ -14,7 +14,7 @@ import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 
 export function phase_global_cup_advance(world: WorldState): StateImpact {
   const builder = createImpactBuilder("phase_global_cup_advance");
-  if (!world.globalCup?.isActive) return builder.build();
+  if (!world.competition.globalCup?.isActive) return builder.build();
   builder.merge(GlobalCupService.advanceTournament(world));
   return builder.build();
 }

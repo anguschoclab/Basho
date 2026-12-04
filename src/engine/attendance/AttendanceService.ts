@@ -173,7 +173,7 @@ export function computeBaselineDemand(
   scandalPressure: number;
   baseDemandPct: number;
 } {
-  const interest = world.attendanceState?.publicInterest ?? OPENING_PUBLIC_INTEREST;
+  const interest = world.competition.attendanceState?.publicInterest ?? OPENING_PUBLIC_INTEREST;
   const starPower = computeStarPower(world);
   const marketPower = computeMarketPower(world);
   const scandalPressure = computeScandalPressure(world);
@@ -216,7 +216,7 @@ export function initializeBashoAttendance(
 ): BashoAttendanceState {
   const profile = VENUE_ATTENDANCE_PROFILES[bashoName];
   const baseline = computeBaselineDemand(world, bashoName);
-  const league = world.attendanceState ?? createInitialLeagueAttendanceState();
+  const league = world.competition.attendanceState ?? createInitialLeagueAttendanceState();
   return {
     spectatorCapacity: profile.spectatorCapacity,
     ticketedCapacity: profile.ticketedCapacity,
@@ -501,7 +501,7 @@ export function computeConcludedLeagueAttendance(
   world: WorldState,
   basho: BashoState
 ): LeagueAttendanceState {
-  const prev = world.attendanceState ?? createInitialLeagueAttendanceState();
+  const prev = world.competition.attendanceState ?? createInitialLeagueAttendanceState();
   const attendance = basho.attendance;
   const updateKey = `${world.year}-${basho.bashoName}`;
 

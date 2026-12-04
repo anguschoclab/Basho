@@ -49,7 +49,7 @@ export function useGlobalStrategicDerived(world: WorldState, heyaId: Id) {
   }, [heya]);
 
   // Global Cup participation
-  const globalCup = world.globalCup;
+  const globalCup = world.competition.globalCup;
   const heyaParticipants = useMemo(() => {
     if (!globalCup) return [];
     return globalCup.participants

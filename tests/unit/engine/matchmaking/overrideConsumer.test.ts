@@ -8,7 +8,7 @@ import type { Rikishi } from "@/engine/types/rikishi";
 import type { RivalriesState } from "@/constants/engine/rivalry";
 
 /**
- * WS4 contract test — `world.matchmakingOverride` (written by
+ * WS4 contract test — `world.competition.matchmakingOverride` (written by
  * PoliticalFavorsService.requestFavor "matchmaking_avoid") must be CONSUMED by
  * day-1 schedule generation: the requester's rikishi must not be paired against
  * their hottest rival heya. Before this, the field was write-only.
@@ -114,7 +114,7 @@ describe("matchmakingOverride consumer", () => {
     expect(
       Object.prototype.hasOwnProperty.call(impact.worldFields ?? {}, "matchmakingOverride")
     ).toBe(true);
-    expect(impact.worldFields?.matchmakingOverride).toBeUndefined();
+    expect(impact.competitionUpdates?.matchmakingOverride).toBeUndefined();
   });
 
   it("characterization: equal-heat multi-rival schedule is pinned (rival-selection refactor must be byte-identical)", () => {
@@ -213,7 +213,7 @@ describe("matchmakingOverride consumer", () => {
 // ── V18-B08 — the one-shot favor must be consumed for a juryo-only requester ─
 // schedule.ts:124-131 returns early from the juryo branch, before the day-1
 // consumption at :137-149. A requester whose rikishi are all juryo never hits
-// `applyMatchmakingAvoid` in any division pool, so `world.matchmakingOverride`
+// `applyMatchmakingAvoid` in any division pool, so `world.competition.matchmakingOverride`
 // persists — and it is serialized (SerializationService.ts:177) into the next
 // basho, silently spending a favor meant for day 1 of THIS basho.
 
@@ -283,6 +283,6 @@ describe("V18-B08 — matchmakingOverride consumption for juryo-only requester",
     // The favor is one-shot: consumed by the requester's first scheduled day
     // regardless of division. Today it survives the whole day-1 pipeline.
     const resolved = resolveImpacts(world, [impact]);
-    expect(resolved.matchmakingOverride).toBeUndefined();
+    expect(resolved.competition.matchmakingOverride).toBeUndefined();
   });
 });

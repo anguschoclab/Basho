@@ -86,7 +86,7 @@ export function GovernanceOverviewTab({ world, heya, derived }: Props) {
         />
       )}
 
-      {world.globalCup && <GlobalCupCard world={world} />}
+      {world.competition.globalCup && <GlobalCupCard world={world} />}
     </TabsContent>
   );
 }
@@ -194,21 +194,21 @@ function YdcKihakuCard({ world }: { world: WorldState }) {
 }
 
 function GlobalCupCard({ world }: { world: WorldState }) {
-  if (!world.globalCup) return null;
+  if (!world.competition.globalCup) return null;
   return (
     <StatCard
       eyebrow="GLOBAL CUP"
-      title={`${world.globalCup.year} International Tournament`}
+      title={`${world.competition.globalCup.year} International Tournament`}
       stats={[
-        { label: "Phase", value: world.globalCup.phase, tone: "gold" },
-        { label: "Participants", value: world.globalCup.participants.length },
+        { label: "Phase", value: world.competition.globalCup.phase, tone: "gold" },
+        { label: "Participants", value: world.competition.globalCup.participants.length },
         {
           label: "Nations",
           value: new Set(
-            world.globalCup.participants.map((p: { nationality: string }) => p.nationality)
+            world.competition.globalCup.participants.map((p: { nationality: string }) => p.nationality)
           ).size,
         },
-        ...(world.globalCup.championId
+        ...(world.competition.globalCup.championId
           ? [
               {
                 label: "Champion",

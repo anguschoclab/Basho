@@ -66,7 +66,7 @@ export function runWeeklyWorkers(
     ambition: persona.traits.ambition,
     riskAppetite: persona.riskAppetite,
     perception,
-    pendingExhibitions: world.pendingExhibitions || [],
+    pendingExhibitions: world.competition.pendingExhibitions || [],
     world,
   };
   const globalProposal = spawnGlobalWorker(globalCtx);

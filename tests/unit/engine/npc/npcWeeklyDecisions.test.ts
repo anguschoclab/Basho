@@ -51,7 +51,7 @@ describe("NPC Weekly Decisions — promotion awareness", () => {
     });
     world.rikishi.set("r1", r1);
     heya.rikishiIds = ["r1"];
-    world.ozekiKadoban = { r1: { isKadoban: true } } as any;
+    world.competition.ozekiKadoban = { r1: { isKadoban: true } } as any;
 
     const decision = makeNPCWeeklyDecision(world, heyaId);
     expect(decision.individualProtects).toContain("r1");

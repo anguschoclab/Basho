@@ -232,7 +232,7 @@ describe("V22-47 — matchmaking_avoid refused during active_basho", () => {
     const updated = resolveImpacts(world, [impact]);
 
     expect(updated.heyas.get("h1")!.politicalCapital).toBe(100);
-    expect(updated.matchmakingOverride).toBeUndefined();
+    expect(updated.competition.matchmakingOverride).toBeUndefined();
   });
 
   it("still sells the favor outside active_basho (pre-basho purchase is the intended use)", () => {
@@ -244,6 +244,6 @@ describe("V22-47 — matchmaking_avoid refused during active_basho", () => {
     const updated = resolveImpacts(world, [impact]);
 
     expect(updated.heyas.get("h1")!.politicalCapital).toBe(85);
-    expect(updated.matchmakingOverride).toEqual({ type: "avoid_rival", requesterId: "h1" });
+    expect(updated.competition.matchmakingOverride).toEqual({ type: "avoid_rival", requesterId: "h1" });
   });
 });

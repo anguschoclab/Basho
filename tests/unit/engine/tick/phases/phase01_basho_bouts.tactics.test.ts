@@ -6,10 +6,10 @@ import { MockFactory } from "@tests/helpers/utils/MockFactory";
 
 /**
  * V5-B09 regression: player bout tactics chosen in the UI are stored in
- * reducer UI state only (`state.boutTactics`) and never reach the worker.
+ * reducer UI state only (`state.competition.boutTactics`) and never reach the worker.
  *
  * Post-fix contract being pinned here: tactics must live in WorldState
- * (world.boutTactics: Record<boutId, BoutTactic>) so the authoritative
+ * (world.competition.boutTactics: Record<boutId, BoutTactic>) so the authoritative
  * worker path can apply them during bout resolution. The phase resolves the
  * day's bouts via `simulateBoutsForDay` (batch, world.ts), which forwards the
  * stored tactic to `resolveBout` — spied here at the resolveBout boundary.
@@ -93,11 +93,11 @@ describe("phase01_basho_bouts player tactics (V5-B09)", () => {
   beforeEach(() => resolveSpy.mockClear());
   afterEach(() => resolveSpy.mockClear());
 
-  it("applies a tactic stored in world.boutTactics for the bout's id", () => {
+  it("applies a tactic stored in world.competition.boutTactics for the bout's id", () => {
     const world = makeWorld();
     // Post-fix contract: tactics chosen in the UI are persisted on the world
     // (surviving save/load and the worker boundary), keyed by boutId.
-    (world as unknown as Record<string, unknown>).boutTactics = {
+    (world as unknown as Record<string, unknown>).competition.boutTactics = {
       "player-bout": "HENKA",
     };
 

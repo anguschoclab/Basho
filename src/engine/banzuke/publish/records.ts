@@ -69,7 +69,7 @@ export function updatePromotionTracking(
   builder: Builder
 ): void {
   // Update ozekiKadoban world field
-  builder.updateWorldField("ozekiKadoban", result.updatedOzekiKadoban);
+  builder.updateCompetition({ ozekiKadoban: result.updatedOzekiKadoban });
 
   for (const newEntry of result.newBanzuke) {
     const r = getRikishi(world, newEntry.rikishiId);
@@ -98,6 +98,6 @@ export function updatePromotionTracking(
       break;
     }
   }
-  const nextVacancyStreak = hasActiveYokozuna ? 0 : (world.yokozunaVacancyStreak ?? 0) + 1;
-  builder.updateWorldField("yokozunaVacancyStreak", nextVacancyStreak);
+  const nextVacancyStreak = hasActiveYokozuna ? 0 : (world.competition.yokozunaVacancyStreak ?? 0) + 1;
+  builder.updateCompetition({ yokozunaVacancyStreak: nextVacancyStreak });
 }

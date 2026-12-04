@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-04",
-  "commit": "98f46847a",
+  "commit": "260370379",
   "fields": [
     {
       "name": "activeChains",
@@ -85,29 +85,6 @@
       "classification": "PERSISTED_CANDIDATE"
     },
     {
-      "name": "attendanceState",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 10,
-      "writerCandidates": [
-        "src/engine/core/StateImpact.ts",
-        "src/engine/lifecycle/concludeBasho.ts"
-      ],
-      "readerCandidates": [
-        "src/engine/attendance/AttendanceService.ts",
-        "src/engine/attendance/gateDistribution.ts",
-        "src/engine/generation/WorldFactory.ts",
-        "src/engine/lifecycle/BashoHistory.ts",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/simulation/AutoSimService.ts",
-        "src/engine/types/attendance.ts",
-        "src/engine/types/save.ts"
-      ],
-      "presenterRefs": [],
-      "uiRefs": [],
-      "classification": "PERSISTED_CANDIDATE"
-    },
-    {
       "name": "bloodlineRegistry",
       "persisted": true,
       "deliberatelyNonPersisted": false,
@@ -132,30 +109,6 @@
       ],
       "uiRefs": [
         "src/pages/HallOfFamePage.tsx"
-      ],
-      "classification": "PERSISTED_CANDIDATE"
-    },
-    {
-      "name": "boutTactics",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 9,
-      "writerCandidates": [
-        "src/engine/core/StateImpact.ts",
-        "src/engine/core/world.ts",
-        "src/engine/tick/phases/phase01_basho_bouts.ts"
-      ],
-      "readerCandidates": [
-        "src/engine/core/idIntegrity.ts",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/types/save.ts",
-        "src/pages/BashoPage.tsx",
-        "src/state/game/bashoSlice.ts",
-        "src/state/game/gameTypes.ts"
-      ],
-      "presenterRefs": [],
-      "uiRefs": [
-        "src/pages/BashoPage.tsx"
       ],
       "classification": "PERSISTED_CANDIDATE"
     },
@@ -403,7 +356,7 @@
       "name": "competition",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 94,
+      "referenceCount": 121,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",
@@ -412,23 +365,32 @@
         "src/engine/core/world.ts",
         "src/engine/tick/phases/phase01_basho_bouts.ts",
         "src/engine/tick/phases/phase01_week_governance.ts",
-        "src/engine/tick/phases/phase01_week_npc_ai.ts"
+        "src/engine/tick/phases/phase01_week_npc_ai.ts",
+        "src/engine/tick/phases/phase06_yearly_boundary.ts"
       ],
       "readerCandidates": [
+        "src/components/basho/BashoPageSections.tsx",
         "src/components/dashboard/BashoWidget.tsx",
         "src/components/dashboard/CalendarWidget.tsx",
         "src/components/dashboard/CalendarWidgetSections.tsx",
         "src/components/dashboard/YushoRaceWidget.tsx",
+        "src/components/exhibition/ExhibitionInvitationsPanel.tsx",
+        "src/components/governance/GovernanceOverviewTab.tsx",
         "src/components/hof/HofTabs.tsx",
         "src/components/layout/AppSidebar.tsx",
         "src/components/layout/TopNavBar.tsx",
         "src/components/layout/TopNavBarSections.tsx",
+        "src/components/rikishi/RikishiGlobalCup.tsx",
+        "src/components/rikishi/RikishiPageSections.tsx",
         "src/engine/almanac/career.ts",
         "src/engine/almanac/narrativeEnrichment.ts",
         "src/engine/almanac/snapshot.ts",
+        "src/engine/attendance/AttendanceService.ts",
         "src/engine/attendance/attendanceNarrative.ts",
+        "src/engine/attendance/gateDistribution.ts",
         "src/engine/banzuke/BanzukePublisher.ts",
         "src/engine/banzuke/publish/performance.ts",
+        "src/engine/banzuke/publish/records.ts",
         "src/engine/banzuke/publish/snapshot.ts",
         "src/engine/bard/dramaGenerator.ts",
         "src/engine/basho/morningOfDay.ts",
@@ -445,9 +407,11 @@
         "src/engine/core/SimulationRunner.ts",
         "src/engine/core/idIntegrity.ts",
         "src/engine/core/queries.ts",
+        "src/engine/economy/GlobalCupService.ts",
         "src/engine/economy/OutsideIncomeService.ts",
         "src/engine/economy/mergers.ts",
         "src/engine/events/events.ts",
+        "src/engine/generation/PersonIdentityService.ts",
         "src/engine/generation/WorldFactory.ts",
         "src/engine/governance/services/YokozunaService.ts",
         "src/engine/health/HealthActions.ts",
@@ -456,6 +420,7 @@
         "src/engine/history/historyIndex.ts",
         "src/engine/history/records.ts",
         "src/engine/keshoMawashi/KeshoMawashiFactory.ts",
+        "src/engine/lifecycle/BashoHistory.ts",
         "src/engine/lifecycle/BashoManager.ts",
         "src/engine/lifecycle/concludeBasho.ts",
         "src/engine/lifecycle/keyBouts.ts",
@@ -465,11 +430,16 @@
         "src/engine/narrative/glossary/terms.ts",
         "src/engine/npc/LeaguePerception.ts",
         "src/engine/npc/OyakataIntervention.ts",
+        "src/engine/npc/StrategicPlanner.ts",
         "src/engine/npc/advisor/AdvisorService.ts",
         "src/engine/npc/agents/RecruitmentAgent.ts",
         "src/engine/npc/decision/LoopDecisionEngine.ts",
         "src/engine/npc/decision/shouldHaltAdvance.ts",
+        "src/engine/npc/npcAIWorkers.ts",
         "src/engine/npc/planOutcomes.ts",
+        "src/engine/npc/weekly/agents.ts",
+        "src/engine/npc/weekly/postPasses.ts",
+        "src/engine/npc/weekly/workers.ts",
         "src/engine/persistence/SaveSlotService.ts",
         "src/engine/persistence/SerializationService.ts",
         "src/engine/persistence/saveload.ts",
@@ -479,49 +449,56 @@
         "src/engine/tick/phases/phase01_basho_npc_tactics.ts",
         "src/engine/tick/phases/phase01_week_health.ts",
         "src/engine/tick/phases/phase01_week_welfare.ts",
+        "src/engine/tick/phases/phase_global_cup.ts",
         "src/engine/tick/pipelines/bashoPipeline.ts",
         "src/engine/tick/tickDaily.ts",
+        "src/engine/types/attendance.ts",
         "src/engine/types/save.ts",
         "src/engine/worker/commands/heya.ts",
+        "src/engine/worker/commands/meta.ts",
         "src/engine/worker/digestProjections.ts",
+        "src/hooks/useGlobalStrategicDerived.ts",
+        "src/hooks/useGovernanceDerived.tsx",
         "src/hooks/useKenshoData.ts",
         "src/pages/BanzukePage.tsx",
         "src/pages/BashoPage.tsx",
         "src/pages/SchedulePage.tsx",
         "src/pages/TrendsPage.tsx",
+        "src/presenters/projections/actionQueue.ts",
+        "src/presenters/projections/bashoProjections.ts",
+        "src/presenters/projections/boutProjections.ts",
+        "src/presenters/projections/cornerAdviceProjection.ts",
+        "src/presenters/projections/dashboardProjections.ts"
+      ],
+      "presenterRefs": [
+        "src/presenters/projections/actionQueue.ts",
         "src/presenters/projections/bashoProjections.ts",
         "src/presenters/projections/boutProjections.ts",
         "src/presenters/projections/cornerAdviceProjection.ts",
         "src/presenters/projections/dashboardProjections.ts",
         "src/presenters/projections/eventProjections.ts",
+        "src/presenters/projections/exhibitionProjections.ts",
+        "src/presenters/projections/globalCupProjections.ts",
         "src/presenters/projections/nakabiProjections.ts",
         "src/presenters/projections/promotionProjections.ts",
         "src/presenters/projections/recapBanzukeRevealProjections.ts",
         "src/presenters/selectors.ts",
-        "src/state/game/bashoSlice.ts",
-        "src/state/game/gameHelpers.ts",
-        "src/state/game/provider/useFlowActions.ts"
-      ],
-      "presenterRefs": [
-        "src/presenters/projections/bashoProjections.ts",
-        "src/presenters/projections/boutProjections.ts",
-        "src/presenters/projections/cornerAdviceProjection.ts",
-        "src/presenters/projections/dashboardProjections.ts",
-        "src/presenters/projections/eventProjections.ts",
-        "src/presenters/projections/nakabiProjections.ts",
-        "src/presenters/projections/promotionProjections.ts",
-        "src/presenters/projections/recapBanzukeRevealProjections.ts",
-        "src/presenters/selectors.ts"
+        "src/presenters/worldAccess.ts"
       ],
       "uiRefs": [
+        "src/components/basho/BashoPageSections.tsx",
         "src/components/dashboard/BashoWidget.tsx",
         "src/components/dashboard/CalendarWidget.tsx",
         "src/components/dashboard/CalendarWidgetSections.tsx",
         "src/components/dashboard/YushoRaceWidget.tsx",
+        "src/components/exhibition/ExhibitionInvitationsPanel.tsx",
+        "src/components/governance/GovernanceOverviewTab.tsx",
         "src/components/hof/HofTabs.tsx",
         "src/components/layout/AppSidebar.tsx",
         "src/components/layout/TopNavBar.tsx",
         "src/components/layout/TopNavBarSections.tsx",
+        "src/components/rikishi/RikishiGlobalCup.tsx",
+        "src/components/rikishi/RikishiPageSections.tsx",
         "src/pages/BanzukePage.tsx",
         "src/pages/BashoPage.tsx",
         "src/pages/SchedulePage.tsx",
@@ -1101,67 +1078,6 @@
       "presenterRefs": [],
       "uiRefs": [
         "src/components/layout/GameOverDialog.tsx"
-      ],
-      "classification": "PERSISTED_CANDIDATE"
-    },
-    {
-      "name": "globalCup",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 30,
-      "writerCandidates": [
-        "src/engine/core/StateImpact.ts",
-        "src/engine/economy/GlobalCupService.ts",
-        "src/engine/tick/phases/phase06_yearly_boundary.ts"
-      ],
-      "readerCandidates": [
-        "src/app/routes.tsx",
-        "src/components/basho/BashoPageSections.tsx",
-        "src/components/charts/GlobalCupStats.tsx",
-        "src/components/dashboard/GlobalCupWidget.tsx",
-        "src/components/economy/GlobalCupBracket.tsx",
-        "src/components/economy/GlobalCupParticipant.tsx",
-        "src/components/economy/GlobalCupSections.tsx",
-        "src/components/governance/GovernanceOverviewTab.tsx",
-        "src/components/layout/TopNavBarSections.tsx",
-        "src/components/rikishi/RikishiGlobalCup.tsx",
-        "src/components/stable/ChronicleRoomSections.tsx",
-        "src/components/stable/GlobalStrategicHub.tsx",
-        "src/components/stable/GlobalStrategicHubSections.tsx",
-        "src/engine/core/idIntegrity.ts",
-        "src/engine/generation/PersonIdentityService.ts",
-        "src/engine/legacy/successionAging.ts",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/tick/phases/phase_global_cup.ts",
-        "src/engine/types/dynasty.ts",
-        "src/engine/types/index.ts",
-        "src/engine/types/person.ts",
-        "src/engine/types/save.ts",
-        "src/hooks/useGlobalStrategicDerived.ts",
-        "src/pages/GlobalCupPage.tsx",
-        "src/presenters/projections/globalCupProjections.ts",
-        "src/presenters/projections/index.ts",
-        "src/presenters/worldAccess.ts"
-      ],
-      "presenterRefs": [
-        "src/presenters/projections/globalCupProjections.ts",
-        "src/presenters/projections/index.ts",
-        "src/presenters/worldAccess.ts"
-      ],
-      "uiRefs": [
-        "src/components/basho/BashoPageSections.tsx",
-        "src/components/charts/GlobalCupStats.tsx",
-        "src/components/dashboard/GlobalCupWidget.tsx",
-        "src/components/economy/GlobalCupBracket.tsx",
-        "src/components/economy/GlobalCupParticipant.tsx",
-        "src/components/economy/GlobalCupSections.tsx",
-        "src/components/governance/GovernanceOverviewTab.tsx",
-        "src/components/layout/TopNavBarSections.tsx",
-        "src/components/rikishi/RikishiGlobalCup.tsx",
-        "src/components/stable/ChronicleRoomSections.tsx",
-        "src/components/stable/GlobalStrategicHub.tsx",
-        "src/components/stable/GlobalStrategicHubSections.tsx",
-        "src/pages/GlobalCupPage.tsx"
       ],
       "classification": "PERSISTED_CANDIDATE"
     },
@@ -2243,23 +2159,6 @@
       "classification": "PERSISTED_CANDIDATE"
     },
     {
-      "name": "lastBoutResult",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 5,
-      "writerCandidates": [],
-      "readerCandidates": [
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/types/save.ts",
-        "src/hooks/useBashoPageState.ts",
-        "src/state/game/bashoSlice.ts",
-        "src/state/game/gameTypes.ts"
-      ],
-      "presenterRefs": [],
-      "uiRefs": [],
-      "classification": "PERSISTED_CANDIDATE"
-    },
-    {
       "name": "lineage",
       "persisted": true,
       "deliberatelyNonPersisted": false,
@@ -2321,26 +2220,6 @@
         "src/pages/HistoryDashboard.tsx",
         "src/pages/OyakataProfilePage.tsx"
       ],
-      "classification": "PERSISTED_CANDIDATE"
-    },
-    {
-      "name": "matchmakingOverride",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 7,
-      "writerCandidates": [
-        "src/engine/calendar/schedule.ts",
-        "src/engine/core/StateImpact.ts",
-        "src/engine/core/world.ts",
-        "src/engine/governance/services/PoliticalFavorsService.ts",
-        "src/engine/tick/phases/phase01_basho_bouts.ts"
-      ],
-      "readerCandidates": [
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/types/save.ts"
-      ],
-      "presenterRefs": [],
-      "uiRefs": [],
       "classification": "PERSISTED_CANDIDATE"
     },
     {
@@ -2666,39 +2545,6 @@
       "classification": "PERSISTED_CANDIDATE"
     },
     {
-      "name": "ozekiKadoban",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 14,
-      "writerCandidates": [
-        "src/engine/banzuke/publish/records.ts",
-        "src/engine/core/StateImpact.ts"
-      ],
-      "readerCandidates": [
-        "src/components/rikishi/RikishiPageSections.tsx",
-        "src/engine/banzuke/BanzukePublisher.ts",
-        "src/engine/bout/narrative/context.ts",
-        "src/engine/core/idIntegrity.ts",
-        "src/engine/npc/StrategicPlanner.ts",
-        "src/engine/npc/planOutcomes.ts",
-        "src/engine/npc/weekly/postPasses.ts",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/types/save.ts",
-        "src/presenters/projections/dashboardProjections.ts",
-        "src/presenters/projections/promotionProjections.ts",
-        "src/presenters/selectors.ts"
-      ],
-      "presenterRefs": [
-        "src/presenters/projections/dashboardProjections.ts",
-        "src/presenters/projections/promotionProjections.ts",
-        "src/presenters/selectors.ts"
-      ],
-      "uiRefs": [
-        "src/components/rikishi/RikishiPageSections.tsx"
-      ],
-      "classification": "PERSISTED_CANDIDATE"
-    },
-    {
       "name": "pendingCrisis",
       "persisted": true,
       "deliberatelyNonPersisted": false,
@@ -2783,40 +2629,6 @@
       ],
       "presenterRefs": [],
       "uiRefs": [],
-      "classification": "PERSISTED_CANDIDATE"
-    },
-    {
-      "name": "pendingExhibitions",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 16,
-      "writerCandidates": [
-        "src/engine/core/ImpactBuilder.ts",
-        "src/engine/core/ImpactResolver.ts",
-        "src/engine/core/StateImpact.ts",
-        "src/engine/npc/weekly/agents.ts",
-        "src/engine/tick/phases/phase01_week_npc_ai.ts",
-        "src/engine/tick/phases/phase06_yearly_boundary.ts",
-        "src/engine/worker/commands/meta.ts",
-        "src/engine/worldCircuit/WorldCircuitService.ts"
-      ],
-      "readerCandidates": [
-        "src/components/exhibition/ExhibitionInvitationsPanel.tsx",
-        "src/engine/core/idIntegrity.ts",
-        "src/engine/npc/npcAIWorkers.ts",
-        "src/engine/npc/weekly/workers.ts",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/types/save.ts",
-        "src/presenters/projections/actionQueue.ts",
-        "src/presenters/projections/exhibitionProjections.ts"
-      ],
-      "presenterRefs": [
-        "src/presenters/projections/actionQueue.ts",
-        "src/presenters/projections/exhibitionProjections.ts"
-      ],
-      "uiRefs": [
-        "src/components/exhibition/ExhibitionInvitationsPanel.tsx"
-      ],
       "classification": "PERSISTED_CANDIDATE"
     },
     {
@@ -4938,31 +4750,6 @@
         "src/pages/TrainingPage.tsx",
         "src/pages/TrendsPage.tsx",
         "src/pages/WeeklyDigestPage.tsx"
-      ],
-      "classification": "PERSISTED_CANDIDATE"
-    },
-    {
-      "name": "yokozunaVacancyStreak",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 8,
-      "writerCandidates": [
-        "src/engine/banzuke/publish/records.ts",
-        "src/engine/core/StateImpact.ts"
-      ],
-      "readerCandidates": [
-        "src/engine/banzuke/publish/performance.ts",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/types/save.ts",
-        "src/hooks/useGovernanceDerived.tsx",
-        "src/pages/GovernancePage.tsx",
-        "src/presenters/selectors.ts"
-      ],
-      "presenterRefs": [
-        "src/presenters/selectors.ts"
-      ],
-      "uiRefs": [
-        "src/pages/GovernancePage.tsx"
       ],
       "classification": "PERSISTED_CANDIDATE"
     }

@@ -85,8 +85,8 @@ describe("§3 Torikumi posting cadence (rolling lookahead)", () => {
     expect(world.competition.basho?.day).toBe(2);
     expect(world.competition.basho?.postedThroughDay).toBe(3);
     expect(world.competition.basho?.matches.some((m) => m.day === 3)).toBe(true);
-    expect(world.boutTactics?.[day2BoutId]).toBe("henka_dodge");
-    expect(world.boutTactics?.[day1BoutId]).toBeUndefined();
+    expect(world.competition.boutTactics?.[day2BoutId]).toBe("henka_dodge");
+    expect(world.competition.boutTactics?.[day1BoutId]).toBeUndefined();
 
     // Jump to Day 13 and advance to Day 14: Day 15 must NOT be posted yet.
     world = {

@@ -136,7 +136,7 @@ export function projectBanzukeUIDigest(world: WorldState): BanzukeUIDigest {
     year: world.year,
     basho: world.competition.bashoName,
     divisions: dividerData,
-    kadobanMap: world.ozekiKadoban || {},
+    kadobanMap: world.competition.ozekiKadoban || {},
     heyaNameMap,
     hasPrevBasho: prevScoreMap.size > 0,
     totalWrestlerCount,

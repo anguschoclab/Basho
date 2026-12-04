@@ -64,13 +64,13 @@ describe("V18-S7-18 exhibition invitation expiry", () => {
     // The sweep is one absolute worldFields write inside phase06 — per-heya
     // generation must stay appends-only or merged batches are last-wins (S1).
     let world = generateInitialWorld("expiry-prune-seed");
-    world.pendingExhibitions = [invitation({ id: "EX-stale", expiresAtWeek: 0 })];
+    world.competition.pendingExhibitions = [invitation({ id: "EX-stale", expiresAtWeek: 0 })];
     world.transientContext = { boundaries: { monthBoundary: true, yearBoundary: true } };
 
     const impact = phase06_yearly_boundary(world);
     world = resolveImpacts(world, [impact]);
 
-    const pending = world.pendingExhibitions ?? [];
+    const pending = world.competition.pendingExhibitions ?? [];
     expect(pending.some((i) => i.id === "EX-stale")).toBe(false);
     expect(pending.length).toBeGreaterThan(0); // fresh invitations still land
     expect(pending.every((i) => i.expiresAtWeek >= (world.week ?? 0))).toBe(true);

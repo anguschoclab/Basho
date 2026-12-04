@@ -138,7 +138,7 @@ describe("simulateBoutsForDay", () => {
       _makeTestMatch("b2", 2, "east2", "west2"),
     ];
     const world = _makeTestWorld(matches, { day: 1 });
-    world.boutTactics = {
+    world.competition.boutTactics = {
       b1: "power_through" as never,
       b2: "endure" as never,
     };
@@ -147,8 +147,8 @@ describe("simulateBoutsForDay", () => {
 
     expect(result.results).toHaveLength(1);
     // The resolved bout's tactic is consumed; the day-2 tactic survives.
-    expect(result.world.boutTactics?.b1).toBeUndefined();
-    expect(result.world.boutTactics?.b2).toBe("endure");
+    expect(result.world.competition.boutTactics?.b1).toBeUndefined();
+    expect(result.world.competition.boutTactics?.b2).toBe("endure");
   });
 
   it("updates standings so wins+losses equal the number of resolved bouts", () => {

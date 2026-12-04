@@ -329,12 +329,12 @@ test(`Year of Bashos: 6 honbasho, calendar rollover, banzuke movement, award + w
       }
     }
     for (const id of yokozunaIds) everYokozuna.add(id);
-    if (typeof world.yokozunaVacancyStreak === "number") {
+    if (typeof world.competition.yokozunaVacancyStreak === "number") {
       if (yokozunaIds.length > 0) {
-        expect(world.yokozunaVacancyStreak, "vacancy streak resets with yokozuna present").toBe(0);
+        expect(world.competition.yokozunaVacancyStreak, "vacancy streak resets with yokozuna present").toBe(0);
       } else {
         expect(
-          world.yokozunaVacancyStreak,
+          world.competition.yokozunaVacancyStreak,
           "vacancy streak increments while no yokozuna"
         ).toBeGreaterThan(0);
       }
@@ -385,7 +385,7 @@ test(`Year of Bashos: 6 honbasho, calendar rollover, banzuke movement, award + w
       departures,
       kinboshiBouts,
       yokozunaOnBanzuke: yokozunaIds.length,
-      yokozunaVacancyStreak: world.yokozunaVacancyStreak ?? null,
+      yokozunaVacancyStreak: world.competition.yokozunaVacancyStreak ?? null,
       dayIndexGlobal: world.dayIndexGlobal,
       calMonth: world.calendar?.month ?? 0,
       calDay: world.calendar?.currentDay ?? 0,
@@ -502,7 +502,7 @@ test(`Year of Bashos: 6 honbasho, calendar rollover, banzuke movement, award + w
   ).length;
   console.log(
     `[year] yokozuna: start=${baselineYokozunaIds.length} end=${yokozunaNow} ` +
-      `kinboshi=${kinboshiTotal} vacancyStreak=${newYearWorld.yokozunaVacancyStreak ?? "n/a"}`
+      `kinboshi=${kinboshiTotal} vacancyStreak=${newYearWorld.competition.yokozunaVacancyStreak ?? "n/a"}`
   );
 
   // Retirements tracked (not asserted — a year can legitimately see none).

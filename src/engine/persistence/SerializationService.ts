@@ -153,11 +153,9 @@ function serializeWorld(world: WorldState): SerializedWorldState {
     rivalriesState: world.rivalriesState,
     playerHeyaId: world.playerHeyaId,
     dayIndexGlobal: world.dayIndexGlobal,
-    ozekiKadoban: world.ozekiKadoban || {},
     settings: world.settings,
     ftue: world.ftue,
 
-    globalCup: world.globalCup,
     chronicle: world.chronicle,
 
     calendar: world.calendar,
@@ -165,14 +163,11 @@ function serializeWorld(world: WorldState): SerializedWorldState {
     meta: world.meta,
 
     tutorialState: world.tutorialState,
-    boutTactics: world.boutTactics,
 
     gyojiPool: world.gyojiPool,
     shimpanPool: world.shimpanPool,
 
     bloodlineRegistry: world.bloodlineRegistry,
-    yokozunaVacancyStreak: world.yokozunaVacancyStreak,
-    attendanceState: world.attendanceState,
 
     heyaBrandIdentities: world.heyaBrandIdentities
       ? mapToObject(world.heyaBrandIdentities)
@@ -185,9 +180,6 @@ function serializeWorld(world: WorldState): SerializedWorldState {
     chainCooldowns: world.chainCooldowns,
     pendingRikishiRequests: world.pendingRikishiRequests,
     pendingDegeikoInvites: world.pendingDegeikoInvites,
-    pendingExhibitions: world.pendingExhibitions,
-    matchmakingOverride: world.matchmakingOverride,
-    lastBoutResult: world.lastBoutResult,
     gameOver: world.gameOver,
 
     // Runtime-control segment — persisted progress subset only; the ephemeral
@@ -237,6 +229,14 @@ function serializeWorld(world: WorldState): SerializedWorldState {
       bashoName: world.competition?.bashoName,
       banzuke: world.competition?.banzuke,
       basho: world.competition?.basho ? serializeBashoState(world.competition.basho) : undefined,
+      yokozunaVacancyStreak: world.competition?.yokozunaVacancyStreak,
+      ozekiKadoban: world.competition?.ozekiKadoban || {},
+      lastBoutResult: world.competition?.lastBoutResult,
+      boutTactics: world.competition?.boutTactics,
+      matchmakingOverride: world.competition?.matchmakingOverride,
+      globalCup: world.competition?.globalCup,
+      attendanceState: world.competition?.attendanceState,
+      pendingExhibitions: world.competition?.pendingExhibitions,
     },
     // Training segment — all four fields persist; per-heya runtime Maps use records.
     training: {
@@ -346,30 +346,22 @@ function deserializeWorld(serialized: SerializedWorldState): WorldState {
     // the metagame it was saved in, not revert to a fresh "classic" era.
     meta: s.meta ?? { tone: "classic" as const, drift: {} },
     playerHeyaId: serialized.playerHeyaId,
-    ozekiKadoban: s.ozekiKadoban,
     settings: s.settings || { archiveMode: "standard" },
 
-    globalCup: s.globalCup,
     chronicle: s.chronicle,
 
     calendar: s.calendar,
 
     tutorialState: s.tutorialState,
-    boutTactics: s.boutTactics,
 
     gyojiPool: s.gyojiPool,
     shimpanPool: s.shimpanPool,
 
     bloodlineRegistry: s.bloodlineRegistry,
-    yokozunaVacancyStreak: s.yokozunaVacancyStreak,
-    attendanceState: s.attendanceState,
 
     heyaBrandIdentities: s.heyaBrandIdentities ? objectToMap(s.heyaBrandIdentities) : undefined,
 
     ...deserializePendingFields(s),
-    pendingExhibitions: s.pendingExhibitions,
-    matchmakingOverride: s.matchmakingOverride,
-    lastBoutResult: s.lastBoutResult,
     gameOver: s.gameOver,
 
     recruitment: {
@@ -396,6 +388,14 @@ function deserializeWorld(serialized: SerializedWorldState): WorldState {
       bashoName: s.competition?.bashoName,
       banzuke: s.competition?.banzuke,
       basho: s.competition?.basho ? deserializeBashoState(s.competition.basho) : undefined,
+      yokozunaVacancyStreak: s.competition?.yokozunaVacancyStreak,
+      ozekiKadoban: s.competition?.ozekiKadoban,
+      lastBoutResult: s.competition?.lastBoutResult,
+      boutTactics: s.competition?.boutTactics,
+      matchmakingOverride: s.competition?.matchmakingOverride,
+      globalCup: s.competition?.globalCup,
+      attendanceState: s.competition?.attendanceState,
+      pendingExhibitions: s.competition?.pendingExhibitions,
     },
     training: {
       heyaStates: objectToMap<HeyaTrainingState>(s.training?.heyaStates || {}),

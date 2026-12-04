@@ -139,7 +139,7 @@ function collectHumanRoleCoverage(world: WorldState): HumanRoleCoverage[] {
     for (const p of academy?.prospects ?? []) push("academyProspect", p.id, p.personId);
     for (const s of academy?.staff ?? []) push("academyStaff", s.id, s.personId);
   }
-  for (const p of world.globalCup?.participants ?? []) push("globalCupParticipant", p.rikishiId, p.personId);
+  for (const p of world.competition.globalCup?.participants ?? []) push("globalCupParticipant", p.rikishiId, p.personId);
   return refs;
 }
 

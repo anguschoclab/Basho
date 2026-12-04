@@ -72,8 +72,8 @@ export function buildActionQueue(
   // dead-letter rule is expiresAtWeek < world.week (WorldCircuitService /
   // npcAIWorkers). Counting anything else sends the player to a page showing
   // fewer cards than the queue promised.
-  if (playerHeya && world.pendingExhibitions) {
-    const liveCount = world.pendingExhibitions.filter(
+  if (playerHeya && world.competition.pendingExhibitions) {
+    const liveCount = world.competition.pendingExhibitions.filter(
       (i) => i.heyaId === playerHeya.id && i.expiresAtWeek >= world.week
     ).length;
     if (liveCount > 0) {

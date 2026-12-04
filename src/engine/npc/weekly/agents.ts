@@ -310,7 +310,7 @@ export function buildWeeklyImpact(
   const builder = createImpactBuilder("makeNPCWeeklyDecision");
 
   if (globalProposal.acceptedExhibitionId && globalProposal.rikishiId) {
-    const invitation = (world.pendingExhibitions || []).find(
+    const invitation = (world.competition.pendingExhibitions || []).find(
       (i) => i.id === globalProposal.acceptedExhibitionId
     );
     if (invitation) {
@@ -322,10 +322,10 @@ export function buildWeeklyImpact(
           invitation
         )
       );
-      const nextPending = (world.pendingExhibitions || []).filter(
+      const nextPending = (world.competition.pendingExhibitions || []).filter(
         (i) => i.id !== globalProposal.acceptedExhibitionId
       );
-      builder.updateWorldField("pendingExhibitions", nextPending);
+      builder.updateCompetition({ pendingExhibitions: nextPending });
     }
   }
 

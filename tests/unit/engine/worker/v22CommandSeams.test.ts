@@ -60,7 +60,7 @@ describe("V22-05 — exhibition commands are ownership-gated", () => {
       heyaId: RIVAL,
       invitationId: invite.id,
     });
-    expect(rt.world!.pendingExhibitions).toHaveLength(1);
+    expect(rt.world!.competition.pendingExhibitions).toHaveLength(1);
     expect(rt.syncAndDigest).not.toHaveBeenCalled();
   });
 
@@ -73,7 +73,7 @@ describe("V22-05 — exhibition commands are ownership-gated", () => {
       heyaId: RIVAL,
       invitationId: invite.id,
     });
-    expect(rt.world!.pendingExhibitions).toHaveLength(1);
+    expect(rt.world!.competition.pendingExhibitions).toHaveLength(1);
     expect(rt.syncAndDigest).not.toHaveBeenCalled();
   });
 });
@@ -89,7 +89,7 @@ describe("V22-12 — exhibition acceptance validates the selected rikishi", () =
     // Ownership gate would already reject a rival invitation, so make the
     // invitation player-owned but supply a foreign rikishi to isolate validation.
     const playerInvite = invitation(PLAYER, { id: "ex-player" });
-    world.pendingExhibitions = [playerInvite];
+    world.competition.pendingExhibitions = [playerInvite];
     const foreign = MockFactory.createRikishi("r-foreign", { heyaId: RIVAL });
     world.rikishi.set(foreign.id, foreign);
     const rt = makeRt(world);
@@ -99,7 +99,7 @@ describe("V22-12 — exhibition acceptance validates the selected rikishi", () =
       invitationId: playerInvite.id,
       rikishiId: foreign.id,
     });
-    expect(rt.world!.pendingExhibitions).toHaveLength(1);
+    expect(rt.world!.competition.pendingExhibitions).toHaveLength(1);
     expect(rt.syncAndDigest).not.toHaveBeenCalled();
   });
 
@@ -121,7 +121,7 @@ describe("V22-12 — exhibition acceptance validates the selected rikishi", () =
       invitationId: invite.id,
       rikishiId: low.id,
     });
-    expect(rt.world!.pendingExhibitions).toHaveLength(1);
+    expect(rt.world!.competition.pendingExhibitions).toHaveLength(1);
     expect(rt.syncAndDigest).not.toHaveBeenCalled();
   });
 });

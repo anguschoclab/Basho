@@ -211,8 +211,8 @@ export function JungyoResultsCard({ world }: { world: WorldState }) {
 
 /** Global Cup Banner - During Interim Weeks. */
 export function GlobalCupBanner({ world, day }: { world: WorldState; day: number }) {
-  if (!world.globalCup?.isActive || day < 15) return null;
-  const cup = world.globalCup;
+  if (!world.competition.globalCup?.isActive || day < 15) return null;
+  const cup = world.competition.globalCup;
   return (
     <Card className="border-gold/30 bg-gold/10">
       <CardContent className="p-4">

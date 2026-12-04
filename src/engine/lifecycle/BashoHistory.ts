@@ -101,7 +101,7 @@ function buildBashoResult(
   // always carry it.
   const attendanceSummary = buildAttendanceSummary(
     basho,
-    world.attendanceState?.consecutiveSelloutBasho ?? 0
+    world.competition.attendanceState?.consecutiveSelloutBasho ?? 0
   );
   if (attendanceSummary) result.attendance = attendanceSummary;
 

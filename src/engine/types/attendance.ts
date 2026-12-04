@@ -102,7 +102,7 @@ export interface BashoAttendanceSummary {
 }
 
 /**
- * League-wide commercial climate, carried on `WorldState.attendanceState`.
+ * League-wide commercial climate, carried on `WorldState.competition.attendanceState`.
  * Updated once per basho conclusion — never written daily.
  */
 export interface LeagueAttendanceState {

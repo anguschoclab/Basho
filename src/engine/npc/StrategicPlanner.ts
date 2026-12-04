@@ -79,7 +79,7 @@ function kadobanRikishiIds(ctx: AIContext): string[] {
   const out: string[] = [];
   for (const id of heya.rikishiIds ?? []) {
     const r = ctx.world.rikishi.get(id);
-    if (r?.rank === "ozeki" && ctx.world.ozekiKadoban?.[id]?.isKadoban) out.push(id);
+    if (r?.rank === "ozeki" && ctx.world.competition.ozekiKadoban?.[id]?.isKadoban) out.push(id);
   }
   return out;
 }

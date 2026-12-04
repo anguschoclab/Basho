@@ -72,7 +72,7 @@ export function getHistoricalRikishi(
 }
 
 export function getGlobalCupChampion(world: WorldState): Rikishi | undefined {
-  const championId = world.globalCup?.championId;
+  const championId = world.competition.globalCup?.championId;
   return championId ? world.rikishi.get(championId) : undefined;
 }
 

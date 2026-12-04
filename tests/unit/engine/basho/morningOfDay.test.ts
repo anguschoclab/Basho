@@ -158,11 +158,11 @@ describe("V22-47 — advanceBashoDay expires matchmakingOverride after day 1", (
       currentBasho: MockFactory.createBasho({ day: 1, matches: [] }),
       rikishi: new Map(entrants.map((r) => [r.id, r])),
     });
-    world.matchmakingOverride = { type: "avoid_rival", requesterId: "heya-0" };
+    world.competition.matchmakingOverride = { type: "avoid_rival", requesterId: "heya-0" };
 
     const world2 = advanceBashoDay(world);
 
     expect(world2.competition.basho?.day).toBe(2);
-    expect(world2.matchmakingOverride).toBeUndefined();
+    expect(world2.competition.matchmakingOverride).toBeUndefined();
   });
 });

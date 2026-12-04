@@ -98,7 +98,7 @@ export function phase01_basho_bouts(world: WorldState): StateImpact {
   // simulateBoutsForDay owns one mutable copy of the matches array and writes
   // each bout result by index — the old per-bout loop re-scanned and re-mapped
   // the full matches array on every call (O(matches²) per day, ~2.7M element
-  // ops). Player tactics are read from world.boutTactics per bout (V5-B09).
+  // ops). Player tactics are read from world.competition.boutTactics per bout (V5-B09).
   currentWorld = simulateBoutsForDay(currentWorld).world;
 
   // Oyakata intervention: NPC oyakata may intervene with slumping rikishi

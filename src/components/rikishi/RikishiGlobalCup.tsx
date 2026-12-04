@@ -30,7 +30,7 @@ export function RikishiGlobalCup({ rikishiId, world }: RikishiGlobalCupProps) {
   );
 
   // Check current tournament participation
-  const currentCup = world.globalCup;
+  const currentCup = world.competition.globalCup;
   const isInCurrentTournament = currentCup?.participants.some(
     (p: { rikishiId: string }) => p.rikishiId === rikishiId
   );

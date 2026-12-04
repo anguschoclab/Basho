@@ -139,7 +139,7 @@ describe("kadoban_survival plan", () => {
     world.rikishi.set("oz-1", ozeki);
     const heya = makeMockHeya("h1", { rikishiIds: ["oz-1"] });
     world.heyas.set("h1", heya);
-    world.ozekiKadoban = { "oz-1": { isKadoban: true, consecutiveMakeKoshi: 1 } };
+    world.competition.ozekiKadoban = { "oz-1": { isKadoban: true, consecutiveMakeKoshi: 1 } };
 
     const ctx = buildCtx({ world, heyaId: "h1" });
     const plan = createPlan(ctx);
@@ -152,7 +152,7 @@ describe("kadoban_survival plan", () => {
     const ozeki = mockRikishi("oz-1", { heyaId: "h1", rank: "ozeki" });
     world.rikishi.set("oz-1", ozeki);
     world.heyas.set("h1", makeMockHeya("h1", { rikishiIds: ["oz-1"] }));
-    world.ozekiKadoban = { "oz-1": { isKadoban: true, consecutiveMakeKoshi: 1 } };
+    world.competition.ozekiKadoban = { "oz-1": { isKadoban: true, consecutiveMakeKoshi: 1 } };
 
     const ctx = buildCtx({ world, heyaId: "h1" });
     const plan = createPlan(ctx)!;

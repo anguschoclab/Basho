@@ -40,10 +40,10 @@ describe("basho initialization integration", () => {
     const world = worldWithYokozuna();
     const basho = initializeBasho(world, "hatsu");
     expect(basho.attendance!.enteringSelloutStreakDays).toBe(
-      world.attendanceState!.consecutiveSelloutDays
+      world.competition.attendanceState!.consecutiveSelloutDays
     );
     expect(basho.attendance!.enteringFullHouseStreakDays).toBe(
-      world.attendanceState!.consecutiveFullHouseDays
+      world.competition.attendanceState!.consecutiveFullHouseDays
     );
   });
 });

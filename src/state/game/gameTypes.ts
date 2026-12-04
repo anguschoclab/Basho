@@ -59,7 +59,7 @@ export interface GameState {
   /** Whether auto-play mode is enabled. */
   isAutoPlaying: boolean;
   /** Map of bout IDs to tactics set by the player (UI cache; the authoritative
-   * copy lives on world.boutTactics so it reaches the worker). */
+   * copy lives on world.competition.boutTactics so it reaches the worker). */
   boutTactics: Record<string, import("@/engine/types/combat").BoutTactic>;
   /**
    * Monotonic counter bumped by reducer actions that mutate state.world on the
