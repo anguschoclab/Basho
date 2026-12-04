@@ -101,6 +101,7 @@ function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
     year: 2026,
     week: 5,
     cyclePhase: "interim",
+    competition: {},
     heyas: new Map(),
     ...overrides,
   } as unknown as WorldState;
@@ -235,7 +236,9 @@ describe("TopNavBar", () => {
     mockContext({
       world: makeWorld({
         cyclePhase: phase,
-        ...(basho ? { currentBasho: basho as any } : {}),
+        ...(basho ? { competition: {
+   basho: basho as any,
+ }} : {}),
       }),
     });
     render(<TopNavBar />);
@@ -253,7 +256,9 @@ describe("TopNavBar", () => {
     mockContext({
       world: makeWorld({
         cyclePhase: "active_basho",
-        currentBasho: { day: 7 } as any,
+        competition: {
+          basho: { day: 7 } as any,
+        },
       }),
     });
     const { container: activeContainer } = render(<TopNavBar />);
@@ -382,7 +387,9 @@ describe("TopNavBar", () => {
     const { advanceOneDay } = mockContext({
       world: makeWorld({
         cyclePhase: "active_basho",
-        currentBasho: { day: 7 } as any,
+        competition: {
+          basho: { day: 7 } as any,
+        },
       }),
     });
     const { container } = render(<TopNavBar />);
@@ -460,7 +467,9 @@ describe("TopNavBar", () => {
     mockContext({
       world: makeWorld({
         cyclePhase: phase,
-        ...(phase === "active_basho" ? { currentBasho: { day: 1 } as any } : {}),
+        ...(phase === "active_basho" ? { competition: {
+   basho: { day: 1 } as any,
+ }} : {}),
       }),
     });
     render(<TopNavBar />);
@@ -482,7 +491,9 @@ describe("TopNavBar", () => {
 
   it("does not render Holiday button during active_basho", () => {
     mockContext({
-      world: makeWorld({ cyclePhase: "active_basho", currentBasho: { day: 1 } as any }),
+      world: makeWorld({ cyclePhase: "active_basho", competition: {
+   basho: { day: 1 } as any,
+ }}),
     });
     render(<TopNavBar />);
     expect(screen.queryByText("Holiday")).toBeNull();

@@ -65,7 +65,10 @@ export function buildStartBashoImpact(world: WorldState, bashoName?: BashoName):
   }
 
   // §3 JSA rolling torikumi — Days 1 and 2 are announced together pre-basho.
-  const scheduleImpact = ensureRollingTorikumi({ ...world, currentBasho: basho });
+  const scheduleImpact = ensureRollingTorikumi({
+    ...world,
+    competition: { ...world.competition, basho },
+  });
 
   builder.logEvent(
     "BASHO_STATUS",

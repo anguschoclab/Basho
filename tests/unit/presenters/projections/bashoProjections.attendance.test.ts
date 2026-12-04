@@ -26,7 +26,9 @@ function worldWithLiveBasho(withAttendance: boolean) {
     };
     basho = appendAttendanceDay(world, basho);
   }
-  return { ...world, currentBasho: basho };
+  return { ...world, competition: {
+   basho: basho,
+ }};
 }
 
 describe("projectBashoUIDigest — attendance projection", () => {

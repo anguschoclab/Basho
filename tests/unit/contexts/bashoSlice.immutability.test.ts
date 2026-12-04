@@ -9,7 +9,9 @@ vi.mock("@/state/game/gameHelpers", () => ({
 vi.mock("@/engine/core/world", () => ({
   advanceBashoDay: vi.fn((world: any) => ({
     ...world,
-    currentBasho: { ...world.competition.basho, day: world.competition.basho.day + 1 },
+    competition: {
+      basho: { ...world.competition.basho, day: world.competition.basho.day + 1 },
+    },
   })),
   simulateBoutForToday: vi.fn((world: any) => {
     const basho = world.competition.basho;
@@ -19,17 +21,21 @@ vi.mock("@/engine/core/world", () => ({
     return {
       world: {
         ...world,
-        currentBasho: {
+        competition: {
+          basho: {
           ...basho,
           matches: basho.matches.map((m: any) =>
             m.day === basho.day && !m.result ? { ...m, result: { winnerRikishiId: "r1" } } : m
           ),
         },
+        },
       },
       result: { winnerRikishiId: "r1" },
     };
   }),
-  endBasho: vi.fn((world: any) => ({ ...world, currentBasho: undefined })),
+  endBasho: vi.fn((world: any) => ({ ...world, competition: {
+   basho: undefined,
+ }})),
 }));
 
 vi.mock("@/engine/tick/tickOrchestrator", () => ({}));
@@ -45,12 +51,14 @@ function makeState(day = 5): GameState {
     phase: "day_preview",
     boutTactics: {},
     world: {
-      currentBasho: {
+      competition: {
+        basho: {
         day,
         matches: [
           { boutId: "b1", day, eastRikishiId: "r1", westRikishiId: "r2", result: undefined },
         ],
         standings: new Map(),
+      },
       },
     },
   } as unknown as GameState;

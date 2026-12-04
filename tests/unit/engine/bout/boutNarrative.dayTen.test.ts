@@ -261,7 +261,9 @@ function siblingWorld(
     day: 10,
     standings: new Map(standings),
   }) as BashoState;
-  const world = makeBoutWorld(east, west, { currentBasho: basho }) as FullWorld;
+  const world = makeBoutWorld(east, west, { competition: {
+   basho: basho,
+ }}) as FullWorld;
   world.rikishi.set(sibling.id, sibling);
   return world;
 }
@@ -328,7 +330,9 @@ describe("post_bout.phase_two", () => {
         },
       },
     }) as BashoState;
-    const world = makeBoutWorld(east, west, { currentBasho: basho }) as FullWorld;
+    const world = makeBoutWorld(east, west, { competition: {
+   basho: basho,
+ }}) as FullWorld;
     const result = narrate(
       east,
       west,
@@ -356,7 +360,9 @@ describe("post_bout.phase_two", () => {
         },
       },
     }) as BashoState;
-    const world = makeBoutWorld(east, west, { currentBasho: basho }) as FullWorld;
+    const world = makeBoutWorld(east, west, { competition: {
+   basho: basho,
+ }}) as FullWorld;
     const result = narrate(east, west, world, makeBoutResult({ tachiaiWinner: "west" }));
     expect(tagged(result, "phase_two")).toEqual([]);
   });
@@ -366,7 +372,8 @@ describe("post_bout.phase_two", () => {
 
 function applyFixture(east: Rikishi, west: Rikishi) {
   const world = makeBoutWorld(east, west, {
-    currentBasho: MockFactory.createBasho({
+    competition: {
+      basho: MockFactory.createBasho({
       id: "basho-1",
       day: 10,
       bashoName: BASHO,
@@ -375,6 +382,7 @@ function applyFixture(east: Rikishi, west: Rikishi) {
         [west.id, { wins: 5, losses: 4 }],
       ]),
     }) as BashoState,
+    },
   }) as FullWorld;
   const match: MatchSchedule = {
     boutId: "b-1",
@@ -386,7 +394,7 @@ function applyFixture(east: Rikishi, west: Rikishi) {
 }
 
 function metricsOf(impact: ReturnType<typeof applyBoutResult>, id: string) {
-  const basho = impact.worldFields?.competition.basho as BashoState | undefined;
+  const basho = impact.competitionUpdates?.basho as BashoState | undefined;
   return basho?.boutMetrics?.[id] as
     { tachiaiWins?: number; tachiaiWonButLost?: number; pullWins?: number } | undefined;
 }
@@ -465,7 +473,9 @@ describe("interview.questions — day-10 contexts", () => {
         },
       },
     }) as BashoState;
-    const world = makeBoutWorld(east, west, { currentBasho: basho }) as FullWorld;
+    const world = makeBoutWorld(east, west, { competition: {
+   basho: basho,
+ }}) as FullWorld;
     const q = interviewQuestionLine(east, west, world, makeBoutResult());
     expect(q.length).toBeGreaterThan(0); // an interview did fire
     // The first interview line is the question — it must ask about the

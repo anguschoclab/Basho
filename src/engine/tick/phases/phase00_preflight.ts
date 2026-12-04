@@ -143,7 +143,12 @@ function checkPhaseTransition(
         // loop starts at currentDay, so once advanceBashoDay bumps to day 2
         // a missed day 1 can never be backfilled — every tick-driven basho
         // silently fought 14 makuuchi bout-days instead of 15 (V22-43).
-        builder.merge(ensureRollingTorikumi({ ...world, currentBasho: basho }));
+        builder.merge(
+          ensureRollingTorikumi({
+            ...world,
+            competition: { ...world.competition, basho },
+          })
+        );
 
         // Tsukedashi debutants join the new basho's card — the debut gate
         // lifts at basho start; the publish path prints their TD slot.

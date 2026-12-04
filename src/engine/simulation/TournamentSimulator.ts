@@ -119,7 +119,10 @@ function simulateDay(
     const withCrowd = appendAttendanceDay(workingWorld, bashoNow);
     if (withCrowd !== bashoNow) {
       activeBasho = withCrowd;
-      workingWorld = { ...workingWorld, currentBasho: withCrowd };
+      workingWorld = {
+        ...workingWorld,
+        competition: { ...workingWorld.competition, basho: withCrowd },
+      };
     }
   }
 
@@ -165,7 +168,10 @@ function simulateDay(
     // which diverged, and the final day's results were never synced).
     if (updatedStandings) {
       activeBasho = { ...activeBasho, standings: updatedStandings };
-      workingWorld = { ...workingWorld, currentBasho: activeBasho };
+      workingWorld = {
+        ...workingWorld,
+        competition: { ...workingWorld.competition, basho: activeBasho },
+      };
     }
 
     // Track key bouts (upsets, high-rank, senshuraku)

@@ -41,7 +41,10 @@ export function finalizeDayAttendanceWithNarrative(world: WorldState, day: numbe
       ? before.days[before.days.length - 1].fullHouseStreakAfter
       : (before?.enteringFullHouseStreakDays ?? 0);
   const withCrowd = appendAttendanceDay(currentWorld, basho);
-  currentWorld = { ...currentWorld, currentBasho: withCrowd };
+  currentWorld = {
+    ...currentWorld,
+    competition: { ...currentWorld.competition, basho: withCrowd },
+  };
 
   // Milestone narrative — only configured crossings, never ordinary days.
   const entry = withCrowd.attendance?.days.find((d) => d.day === day);

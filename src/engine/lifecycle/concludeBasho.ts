@@ -74,7 +74,7 @@ export function concludeBashoCompetition(world: WorldState): StateImpact {
   // helper rather than mixing pre/post-completion objects.
   const basho = fillMissingAttendanceDays(world, world.competition.basho);
   if (basho !== world.competition.basho) {
-    world = { ...world, currentBasho: basho };
+    world = { ...world, competition: { ...world.competition, basho } };
     builder.updateCompetition({ basho: basho });
   }
 

@@ -14,9 +14,12 @@ vi.mock("@/engine/core/world", () => ({
   simulateBoutsForDay: vi.fn((w: WorldState) => ({ world: w, results: [] })),
   advanceBashoDay: vi.fn((w: WorldState) => ({
     ...w,
-    currentBasho: w.competition.basho
-      ? { ...w.competition.basho, day: (w.competition.basho.day ?? 0) + 1 }
-      : w.competition.basho,
+    competition: {
+      ...w.competition,
+      basho: w.competition.basho
+        ? { ...w.competition.basho, day: (w.competition.basho.day ?? 0) + 1 }
+        : w.competition.basho,
+    },
   })),
 }));
 import * as worldEngine from "@/engine/core/world";
@@ -150,7 +153,9 @@ describe("advanceOneDay halt behavior", () => {
       year: 2030,
       week: 5,
       cyclePhase: "active_basho",
-      currentBasho: makeMockBasho({ day: 1, matches, isActive: true }) as never,
+      competition: {
+        basho: makeMockBasho({ day: 1, matches, isActive: true }) as never,
+      },
       playerHeyaId: "heya-1",
       heyas: new Map([["heya-1", heya]]),
       rikishi: new Map([
@@ -209,7 +214,9 @@ describe("advanceOneDay halt behavior", () => {
       calendar: { currentWeek: 10, month: 3, currentDay: 9 },
       runtime: { daysSinceLastWeeklyTick: 2 },
       cyclePhase: "active_basho",
-      currentBasho: makeMockBasho({ day: 9, isActive: true }) as never,
+      competition: {
+        basho: makeMockBasho({ day: 9, isActive: true }) as never,
+      },
       playerHeyaId: "heya-1",
       heyas: new Map([["heya-1", heya]]),
       rikishi: new Map([["r-east", east as unknown as Rikishi]]),
@@ -273,7 +280,9 @@ describe("advanceOneDay halt behavior", () => {
       calendar: { currentWeek: 10, month: 3, currentDay: 9 },
       runtime: { daysSinceLastWeeklyTick: 2 },
       cyclePhase: "active_basho",
-      currentBasho: makeMockBasho({ day: 9, isActive: true }) as never,
+      competition: {
+        basho: makeMockBasho({ day: 9, isActive: true }) as never,
+      },
       playerHeyaId: "heya-1",
       heyas: new Map([["heya-1", heya]]),
       rikishi: new Map([["r-east", east as unknown as Rikishi]]),
@@ -327,7 +336,9 @@ describe("advanceOneDay halt behavior", () => {
       calendar: { currentWeek: 10, month: 3, currentDay: 9 },
       runtime: { daysSinceLastWeeklyTick: 6 }, // one day from the weekly gate
       cyclePhase: "active_basho",
-      currentBasho: makeMockBasho({ day: 1, isActive: true }) as never,
+      competition: {
+        basho: makeMockBasho({ day: 1, isActive: true }) as never,
+      },
       playerHeyaId: "heya-1",
       heyas: new Map([["heya-1", heya]]),
       rikishi: new Map([["r-east", east as unknown as Rikishi]]),
