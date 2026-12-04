@@ -7,7 +7,7 @@ describe("TournamentSimulator match resolution", () => {
     const world = generateInitialWorld("perf-sim-seed");
     const result = simulateEntireBasho(world, "hatsu", "perf-sim-seed");
 
-    const allResolved = result.finalWorld.currentBasho?.matches.every(
+    const allResolved = result.finalWorld.competition.basho?.matches.every(
       (m) => m.result !== undefined && m.result !== null
     );
     expect(allResolved).toBe(true);
@@ -17,9 +17,9 @@ describe("TournamentSimulator match resolution", () => {
     const world = generateInitialWorld("perf-sim-seed-2");
     const result = simulateEntireBasho(world, "hatsu", "perf-sim-seed-2");
 
-    const totalMatches = result.finalWorld.currentBasho?.matches.length ?? 0;
+    const totalMatches = result.finalWorld.competition.basho?.matches.length ?? 0;
     const resolvedMatches =
-      result.finalWorld.currentBasho?.matches.filter((m) => m.result).length ?? 0;
+      result.finalWorld.competition.basho?.matches.filter((m) => m.result).length ?? 0;
     expect(resolvedMatches).toBe(totalMatches);
   }, 60000);
 
@@ -39,7 +39,7 @@ describe("TournamentSimulator match resolution", () => {
     const world = generateInitialWorld("perf-daycount-seed");
     const result = simulateEntireBasho(world, "hatsu", "perf-daycount-seed");
 
-    const matches = result.finalWorld.currentBasho?.matches ?? [];
+    const matches = result.finalWorld.competition.basho?.matches ?? [];
     const dayCounts = new Map<number, number>();
     for (const m of matches) {
       if (m.result) {

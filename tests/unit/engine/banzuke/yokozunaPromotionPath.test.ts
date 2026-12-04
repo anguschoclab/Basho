@@ -39,7 +39,7 @@ describe("Yokozuna promotion path", () => {
     const m1 = mockRikishi("m1", { division: "makuuchi", rank: "maegashira" });
     world.rikishi.set("j1", j1);
     world.rikishi.set("m1", m1);
-    world.currentBasho = makeMockBasho({
+    world.competition.basho = makeMockBasho({
       standings: new Map([
         ["j1", { wins: 15, losses: 0, absences: 0 }],
         ["m1", { wins: 14, losses: 1, absences: 0 }],
@@ -57,7 +57,7 @@ describe("Yokozuna promotion path", () => {
       bashoName: "hatsu",
       standings: new Map([["r1", { wins: 14, losses: 1, absences: 0 }]]),
     });
-    world.currentBasho = basho;
+    world.competition.basho = basho;
     world.history.ledger.push({
       year: 2025,
       bashoNumber: 1,

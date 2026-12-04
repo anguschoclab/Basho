@@ -160,8 +160,8 @@ export interface EngineStandingEntry {
 
 export const selectMakuuchiStandings = createSelector(
   (world: WorldState): EngineStandingEntry[] => {
-    if (!world.currentBasho?.standings) return [];
-    const standings = world.currentBasho.standings;
+    if (!world.competition.basho?.standings) return [];
+    const standings = world.competition.basho.standings;
     const results: EngineStandingEntry[] = [];
     for (const r of world.rikishi.values()) {
       if (r.division === "makuuchi") {

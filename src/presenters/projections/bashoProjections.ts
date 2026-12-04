@@ -97,7 +97,7 @@ function projectAttendance(
  * Project tournament live data for BashoPage.
  */
 export function projectBashoUIDigest(world: WorldState): BashoUIDigest | null {
-  const basho = world.currentBasho;
+  const basho = world.competition.basho;
   if (!basho) return null;
 
   const playerHeya = getPlayerHeya(world);

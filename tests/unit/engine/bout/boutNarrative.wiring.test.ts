@@ -60,7 +60,9 @@ function makeTestWorld(
       [east.id, east],
       [west.id, west],
     ]),
-    currentBasho: basho,
+    competition: {
+      basho: basho,
+    },
     currentBashoName: "hatsu",
     heyas: new Map([
       [

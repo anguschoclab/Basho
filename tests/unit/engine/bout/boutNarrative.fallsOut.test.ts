@@ -29,8 +29,7 @@ function makeWorld(opts?: {
   const east = makeRikishi("east", opts?.east);
   const west = makeRikishi("west", opts?.west);
 
-  const world: Partial<WorldState> = {
-    rikishi: new Map([
+  const world: Partial<WorldState> = {    rikishi: new Map([
       ["east", east],
       ["west", west],
     ]),
@@ -38,7 +37,8 @@ function makeWorld(opts?: {
       ["test-heya", { id: "test-heya", name: "Test Heya", rikishiIds: ["east", "west"] } as any],
     ]),
     calendar: { currentWeek: 1, month: 1, currentDay: opts?.day ?? 7 },
-    currentBasho: {
+    competition: {
+      basho: {
       id: "test-basho",
       year: 2025,
       day: opts?.day ?? 7,
@@ -53,7 +53,9 @@ function makeWorld(opts?: {
         ]),
       isActive: true,
     },
-    history: { ledger: [] } as unknown as WorldState["history"],
+    },
+    history: {
+    competition: {}, ledger: [] } as unknown as WorldState["history"],
   };
 
   const result: BoutResult = {

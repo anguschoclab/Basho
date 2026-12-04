@@ -334,7 +334,7 @@ interface RecapCandidate {
  * Called from advanceBashoDay before day++ so `basho.day` is the resolved day.
  */
 export function generateDayRecapHeadline(world: WorldState): StateImpact | null {
-  const basho = world.currentBasho;
+  const basho = world.competition.basho;
   if (!basho) return null;
   const day = basho.day;
   const todayResults: BoutResult[] = [];
@@ -442,7 +442,7 @@ function recapLeaderChange(
     ctx: {
       leader: getRikishi(world, leaderNow)?.shikona ?? "Unknown",
       day,
-      basho: world.currentBasho?.bashoName ?? "basho",
+      basho: world.competition.basho?.bashoName ?? "basho",
     },
   };
 }

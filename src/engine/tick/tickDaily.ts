@@ -122,7 +122,7 @@ export function advanceOneDay(world: WorldState, opts?: AdvanceOptions): WorldSt
   if (
     !world.runtime.autonomousSim &&
     world.cyclePhase === "active_basho" &&
-    (world.currentBasho?.day ?? 0) > BASHO_FINAL_DAY
+    (world.competition.basho?.day ?? 0) > BASHO_FINAL_DAY
   ) {
     return world;
   }
@@ -432,7 +432,7 @@ export function advanceDaysFast(
     if (
       !currentWorld.runtime.autonomousSim &&
       currentWorld.cyclePhase === "active_basho" &&
-      (currentWorld.currentBasho?.day ?? 0) > BASHO_FINAL_DAY
+      (currentWorld.competition.basho?.day ?? 0) > BASHO_FINAL_DAY
     )
       break;
 

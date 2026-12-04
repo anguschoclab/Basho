@@ -98,7 +98,7 @@ describe("published cards are locked", () => {
       eastRikishiId: "c",
       westRikishiId: "d",
     } as MatchSchedule);
-    world.currentBasho = basho;
+    world.competition.basho = basho;
     world.rikishi.set("hurt", mk("hurt", "heya-h"));
     world.rikishi.set("opp", mk("opp", "heya-o"));
     world.rikishi.set("c", mk("c", "heya-c"));
@@ -106,7 +106,7 @@ describe("published cards are locked", () => {
 
     const impact = reconcileFutureScheduleForWithdrawals(world, "hurt");
     const next = resolveImpacts(world, [impact]);
-    const day8 = (next.currentBasho?.matches ?? []).filter(
+    const day8 = (next.competition.basho?.matches ?? []).filter(
       (m) => m.day === 8 && (m.eastRikishiId === "hurt" || m.westRikishiId === "hurt")
     );
     // The published day-8 match stays on the card — the opponent receives

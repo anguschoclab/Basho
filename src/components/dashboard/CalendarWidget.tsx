@@ -26,10 +26,10 @@ export function CalendarWidget() {
   const phase = world.cyclePhase || "interim";
   const phaseInfo = PHASE_LABELS[phase] ?? PHASE_LABELS.interim;
   const bashoName = world.competition.bashoName || "hatsu";
-  const inBasho = phase === "active_basho" && !!world.currentBasho;
+  const inBasho = phase === "active_basho" && !!world.competition.basho;
 
   // Basho day progress (1-15)
-  const bashoDay = inBasho && world.currentBasho ? world.currentBasho.day : 0;
+  const bashoDay = inBasho && world.competition.basho ? world.competition.basho.day : 0;
 
   return (
     <BaseWidget

@@ -76,8 +76,8 @@ describe("simulateEntireBasho — adaptive torikumi", () => {
   it("stays deterministic — same seed, same schedule and winner", () => {
     const a = simulateEntireBasho(mkWorld(["r0", "r1"]), "hatsu", "adaptive-seed-2");
     const b = simulateEntireBasho(mkWorld(["r0", "r1"]), "hatsu", "adaptive-seed-2");
-    const boutsA = a.finalWorld?.currentBasho?.matches.map((m) => m.boutId);
-    const boutsB = b.finalWorld?.currentBasho?.matches.map((m) => m.boutId);
+    const boutsA = a.finalWorld?.competition.basho?.matches.map((m) => m.boutId);
+    const boutsB = b.finalWorld?.competition.basho?.matches.map((m) => m.boutId);
     expect(boutsA).toEqual(boutsB);
     expect(a.yushoWinner.id).toBe(b.yushoWinner.id);
   });

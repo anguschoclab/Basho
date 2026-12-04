@@ -75,7 +75,7 @@ function selectStandardQuestionType(p: PbpPipeline, winnerAge: number): string {
   // sanyaku scalps is the press's first question (metrics are pre-bout, so
   // this win makes it prior+1).
   const sanyakuStreak =
-    (world?.currentBasho?.boutMetrics?.[winnerRikishi.id]?.sanyakuWinStreak ?? 0) +
+    (world?.competition.basho?.boutMetrics?.[winnerRikishi.id]?.sanyakuWinStreak ?? 0) +
     (isSanyakuRank(loserRikishi.rank ?? "") ? 1 : 0);
   if (sanyakuStreak >= 2 && BardEngine.has("interview.questions.sanyaku_streak")) {
     return "sanyaku_streak";
@@ -92,8 +92,8 @@ function selectStandardQuestionType(p: PbpPipeline, winnerAge: number): string {
     // W Z — "your little brother is at the top of the leaderboard in
     // Juryo too": the specific sibling-lead question outranks the
     // generic closing-days one.
-    world.currentBasho &&
-    getLeaderWins(world.currentBasho, world, winnerRikishi.division) - (winnerWins + 1) <=
+    world.competition.basho &&
+    getLeaderWins(world.competition.basho, world, winnerRikishi.division) - (winnerWins + 1) <=
       CONTENTION_WINDOW &&
     findDivisionLeadingSibling(world, winnerRikishi) &&
     BardEngine.has("interview.questions.sibling_lead")
@@ -103,8 +103,8 @@ function selectStandardQuestionType(p: PbpPipeline, winnerAge: number): string {
   if (
     // W P — "only N days left": the leader/chaser question late in the basho.
     day >= CLOSING_DAYS_MIN &&
-    world.currentBasho &&
-    getLeaderWins(world.currentBasho, world, winnerRikishi.division) - (winnerWins + 1) <=
+    world.competition.basho &&
+    getLeaderWins(world.competition.basho, world, winnerRikishi.division) - (winnerWins + 1) <=
       CONTENTION_WINDOW &&
     BardEngine.has("interview.questions.closing_days")
   ) {

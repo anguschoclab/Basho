@@ -381,7 +381,7 @@ export function indexBashoResult(world: WorldState, bashoResult: BashoResult): v
       rikishiId: rid,
     });
 
-  const bashoState = world.currentBasho;
+  const bashoState = world.competition.basho;
   const standingsMap = bashoState?.standings;
   if (standingsMap) {
     const entries =

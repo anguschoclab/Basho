@@ -65,7 +65,7 @@ export default function BashoPage() {
         <PageHeader
           eyebrow="TOURNAMENT"
           title={bashoInfo?.nameJa ?? "Basho"}
-          lede={`${dayInfo?.dayJa ?? `Day ${day}`} · ${bashoInfo?.location ?? "—"}${world?.currentBasho?.dohyoCondition ? ` · dohyo: ${world.currentBasho.dohyoCondition}` : ""} · ${completedBouts}/${matches.length} bouts complete${seasonalFlavor ? ` · ${seasonalFlavor}` : ""}`}
+          lede={`${dayInfo?.dayJa ?? `Day ${day}`} · ${bashoInfo?.location ?? "—"}${world?.competition.basho?.dohyoCondition ? ` · dohyo: ${world.competition.basho.dohyoCondition}` : ""} · ${completedBouts}/${matches.length} bouts complete${seasonalFlavor ? ` · ${seasonalFlavor}` : ""}`}
           actions={<BashoHeaderActions day={day} isNakabiDay={bashoDigest.isNakabiDay} />}
         />
         <BashoDayControls
@@ -131,9 +131,9 @@ export default function BashoPage() {
         </div>
 
         {/* Standings evolution chart — active basho only */}
-        {world.cyclePhase === "active_basho" && world.currentBasho && (
+        {world.cyclePhase === "active_basho" && world.competition.basho && (
           <BashoStandingsEvolution
-            basho={world.currentBasho}
+            basho={world.competition.basho}
             rikishiMap={getRikishiMap(world)}
             currentYear={world.year}
           />

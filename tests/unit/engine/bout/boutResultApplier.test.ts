@@ -35,9 +35,7 @@ function makeWorldForBout(opts?: {
   east?: Partial<Rikishi>;
   west?: Partial<Rikishi>;
 }): { world: Partial<WorldState>; match: MatchSchedule; result: BoutResult } {
-  const world: Partial<WorldState> = {
-    competition: {},
-    economy: {},
+  const world: Partial<WorldState> = {    economy: {},
     rikishi: new Map([
       [
         "east",
@@ -105,7 +103,8 @@ function makeWorldForBout(opts?: {
       ],
     ]),
     calendar: { currentWeek: 1, month: 1, currentDay: 1 },
-    currentBasho: {
+    competition: {
+      basho: {
       id: "test-basho",
       year: 2025,
       currentDay: 1,
@@ -118,6 +117,7 @@ function makeWorldForBout(opts?: {
         ["west", { wins: opts?.loserWins ?? 0, losses: opts?.loserLosses ?? 0 }],
       ]),
       isActive: true,
+    },
     },
   };
 
@@ -421,9 +421,7 @@ describe("boutResultApplier — kinboshi award side-effects", () => {
   // stamped on the result by the resolver (detection is pure — the applier
   // owns every world/rikishi side-effect).
   function makeKinboshiBout() {
-    const world: Partial<WorldState> = {
-    competition: {},
-      economy: {},
+    const world: Partial<WorldState> = {      economy: {},
       rikishi: new Map([
         [
           "east",
@@ -467,7 +465,8 @@ describe("boutResultApplier — kinboshi award side-effects", () => {
         ],
       ]),
       calendar: { currentWeek: 1, month: 1, currentDay: 1 },
-      currentBasho: {
+      competition: {
+        basho: {
         id: "test-basho",
         year: 2025,
         day: 1,
@@ -477,7 +476,9 @@ describe("boutResultApplier — kinboshi award side-effects", () => {
         standings: new Map(),
         isActive: true,
       },
-      history: { awardLog: [] } as unknown as WorldState["history"],
+      },
+      history: {
+    competition: {}, awardLog: [] } as unknown as WorldState["history"],
     };
 
     const match: MatchSchedule = {
@@ -516,7 +517,7 @@ describe("boutResultApplier — kinboshi award side-effects", () => {
     const { world, match, result } = makeKinboshiBout();
     const impact = applyBoutResult(world as WorldState, match, result);
 
-    const bashoUpdate = impact.worldFields?.currentBasho as
+    const bashoUpdate = impact.competitionUpdates?.basho as
       | { kinboshiThisBasho?: Record<string, number>; boutMetrics?: Record<string, unknown> }
       | undefined;
     expect(bashoUpdate).toBeDefined();
@@ -556,7 +557,7 @@ describe("boutResultApplier — kinboshi award side-effects", () => {
     result.isKinboshi = false;
     result.awardFact = undefined;
     const impact = applyBoutResult(world as WorldState, match, result);
-    const bashoUpdate = impact.worldFields?.currentBasho as
+    const bashoUpdate = impact.competitionUpdates?.basho as
       { kinboshiThisBasho?: Record<string, number> } | undefined;
     expect(bashoUpdate?.kinboshiThisBasho ?? {}).toEqual({});
     const appends = impact.arrayAppends?.filter((a) => a.field === "awardLog") ?? [];

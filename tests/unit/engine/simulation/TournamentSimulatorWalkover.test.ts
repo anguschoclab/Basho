@@ -63,7 +63,7 @@ describe("N9/N10: walkover semantics through the shared pipeline", () => {
     } as MatchSchedule;
     const { updatedStandings } = resolveAndApplyBout(
       world,
-      world.currentBasho!,
+      world.competition.basho!,
       match,
       undefined,
       "w4"

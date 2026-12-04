@@ -209,7 +209,7 @@ function EraInfoCards({
 
 /** League leaders snapshot — top rikishi by basho wins + top stables (T2.3). */
 function LeagueLeaders({ world }: { world: WorldState }) {
-  const standings = world.currentBasho?.standings;
+  const standings = world.competition.basho?.standings;
   const leaders = standings
     ? [...standings.entries()]
         .map(([id, s]) => ({ r: getRikishi(world, id), ...s }))

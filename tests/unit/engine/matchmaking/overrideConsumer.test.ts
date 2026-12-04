@@ -85,7 +85,7 @@ function buildMakuuchiWorld(withOverride: boolean): WorldState {
 describe("matchmakingOverride consumer", () => {
   it("day-1 schedule avoids pairing requester rikishi vs their hottest rival heya", () => {
     const world = buildMakuuchiWorld(true);
-    const basho = world.currentBasho!;
+    const basho = world.competition.basho!;
     const { scheduled } = scheduleDivisionDay({
       world,
       basho,
@@ -103,7 +103,7 @@ describe("matchmakingOverride consumer", () => {
 
   it("is a one-shot override — consumed override clears from world", () => {
     const world = buildMakuuchiWorld(true);
-    const basho = world.currentBasho!;
+    const basho = world.competition.basho!;
     const { impact } = scheduleDivisionDay({
       world,
       basho,
@@ -178,7 +178,7 @@ describe("matchmakingOverride consumer", () => {
 
     const { scheduled, impact } = scheduleDivisionDay({
       world,
-      basho: world.currentBasho!,
+      basho: world.competition.basho!,
       division: "makuuchi",
       day: 1,
       seed: "test-seed",
@@ -198,7 +198,7 @@ describe("matchmakingOverride consumer", () => {
 
   it("without override, normal scheduling is unaffected", () => {
     const world = buildMakuuchiWorld(false);
-    const basho = world.currentBasho!;
+    const basho = world.competition.basho!;
     const { scheduled } = scheduleDivisionDay({
       world,
       basho,
@@ -275,7 +275,7 @@ describe("V18-B08 — matchmakingOverride consumption for juryo-only requester",
     const world = buildJuryoRequesterWorld();
     const { scheduled, impact } = scheduleAllDivisionsDay({
       world,
-      basho: world.currentBasho!,
+      basho: world.competition.basho!,
       day: 1,
       seed: "test-seed",
     });

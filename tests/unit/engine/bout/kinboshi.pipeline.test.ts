@@ -110,7 +110,7 @@ describe("kinboshi pipeline — resolveBout → applyBoutResult → resolveImpac
     ]);
 
     // The award must persist on the scheduled match (serialization path).
-    const stored = next.currentBasho!.matches.find((m) => m.boutId === "bout-test-001");
+    const stored = next.competition.basho!.matches.find((m) => m.boutId === "bout-test-001");
     expect(stored?.result?.isKinboshi).toBe(true);
     expect(stored?.result?.awards?.[0]?.type).toBe("kinboshi");
   });
@@ -133,7 +133,7 @@ describe("kinboshi pipeline — resolveBout → applyBoutResult → resolveImpac
     const { world: next, result } = simulateBoutForToday(world, 0);
     expect(result!.winnerRikishiId).toBe("r-east");
 
-    expect(next.currentBasho?.kinboshiThisBasho?.["r-east"]).toBe(1);
+    expect(next.competition.basho?.kinboshiThisBasho?.["r-east"]).toBe(1);
   });
 
   it("does not mutate the input world's rikishi objects", () => {

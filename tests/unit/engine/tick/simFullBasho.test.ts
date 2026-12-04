@@ -32,8 +32,8 @@ describe("P2.4: SIM_FULL_BASHO bout resolution", () => {
     const result = advanceOneDay(world);
 
     // After advance, basho day should have advanced
-    expect(result.currentBasho).toBeDefined();
-    expect(result.currentBasho!.day).toBe(2);
+    expect(result.competition.basho).toBeDefined();
+    expect(result.competition.basho!.day).toBe(2);
   });
 
   it("advanceDaysFast does not exceed todays.length iterations per day", () => {
@@ -93,8 +93,8 @@ describe("P2.4: SIM_FULL_BASHO bout resolution", () => {
 
     // The phase should have run without crashing
     expect(result).toBeDefined();
-    expect(result.currentBasho).toBeDefined();
+    expect(result.competition.basho).toBeDefined();
     // Day should have advanced (phase01_basho_bouts calls advanceBashoDay)
-    expect(result.currentBasho!.day).toBe(2);
+    expect(result.competition.basho!.day).toBe(2);
   });
 });

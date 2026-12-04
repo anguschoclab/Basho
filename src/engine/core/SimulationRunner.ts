@@ -32,7 +32,7 @@ export function runPostBashoResolution(world: WorldState): WorldState {
   const rng = rngForWorld(
     world,
     "postBasho",
-    `sponsorChurn_${world.year}_${world.currentBasho?.bashoName ?? world.week}`
+    `sponsorChurn_${world.year}_${world.competition.basho?.bashoName ?? world.week}`
   );
 
   // Note: retired-rikishi summarization now happens at the year boundary in
@@ -95,7 +95,7 @@ export function runPostBashoInstitutionalSteps(world: WorldState): WorldState {
   const rng = rngForWorld(
     world,
     "postBasho",
-    `sponsorChurn_${world.year}_${world.currentBasho?.bashoName ?? world.week}`
+    `sponsorChurn_${world.year}_${world.competition.basho?.bashoName ?? world.week}`
   );
   return sequenceImpacts(world, [
     (w) => runPrestigeDecay(w),

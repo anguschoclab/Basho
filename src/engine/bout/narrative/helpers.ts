@@ -71,7 +71,7 @@ export function findDivisionLeadingSibling(
   world: Pick<WorldState, "currentBasho" | "rikishi">,
   focal: Rikishi
 ): { sibling: Rikishi; wins: number } | undefined {
-  const standings = world.currentBasho?.standings;
+  const standings = world.competition.basho?.standings;
   if (!standings) return undefined;
   const divisionMax = new Map<Division, number>();
   for (const [rid, rec] of standings) {

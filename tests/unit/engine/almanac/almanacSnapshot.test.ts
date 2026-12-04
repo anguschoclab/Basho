@@ -10,11 +10,11 @@ describe("buildAlmanacSnapshot (enriched)", () => {
   beforeEach(() => {
     world = makeMockWorld();
     const basho = makeMockBasho({ bashoName: "hatsu", year: 2025 });
-    world.currentBasho = basho;
+    world.competition.basho = basho;
   });
 
   it("returns null when no currentBasho", () => {
-    world.currentBasho = undefined;
+    world.competition.basho = undefined;
     expect(buildAlmanacSnapshot(world)).toBeNull();
   });
 

@@ -76,8 +76,8 @@ function beatPostBoutYushoRace(p: PbpPipeline): void {
 function beatPostBoutLeaderboard(p: PbpPipeline): void {
   const { day, loserRikishi, loserWins, postBoutRng, push, winnerRikishi, winnerWins, world } = p;
   // 15a. Post-bout leaderboard update — sole leader, falls out, ties leader
-  if (world.currentBasho && day >= 5) {
-    const standings = world.currentBasho.standings;
+  if (world.competition.basho && day >= 5) {
+    const standings = world.competition.basho.standings;
     let maxWins = 0;
     let coLeaders = 0;
     let preBoutMaxWins = 0;
@@ -156,7 +156,7 @@ function beatSpoilerStrike(p: PbpPipeline): void {
   // W P — "played the role of spoiler": a non-contender dents a contender's
   // title hopes late in the basho. Each side is measured against its own
   // division's lead (cross-division callups stay honest).
-  const basho = world.currentBasho;
+  const basho = world.competition.basho;
   if (!basho || day < 8) return;
   const loserLeader = getLeaderWins(basho, world, loserRikishi.division);
   if (loserLeader - loserWins > CONTENTION_WINDOW) return;
@@ -797,7 +797,7 @@ function beatSignatureGripAftermath(p: PbpPipeline): void {
   if (result.gripSecured?.[winnerSide] !== true) return;
   const pref = winnerRikishi.combatProfile?.preferredGrip;
   if (pref !== "migi" && pref !== "hidari") return;
-  const m = world?.currentBasho?.boutMetrics?.[winnerRikishi.id];
+  const m = world?.competition.basho?.boutMetrics?.[winnerRikishi.id];
   const secured = m?.preferredGripSecured ?? 0;
   const gripWins = m?.preferredGripWins ?? 0;
   if (secured < 2 || gripWins / secured < 0.7) return;
@@ -820,7 +820,7 @@ function beatSanyakuWinStreak(p: PbpPipeline): void {
   // over sanyaku-ranked opponents. Metrics are pre-bout, so this win makes
   // it streak+1 in a row.
   if (!isSanyakuRank(loserRikishi.rank ?? "")) return;
-  const prior = world?.currentBasho?.boutMetrics?.[winnerRikishi.id]?.sanyakuWinStreak ?? 0;
+  const prior = world?.competition.basho?.boutMetrics?.[winnerRikishi.id]?.sanyakuWinStreak ?? 0;
   const streak = prior + 1;
   if (streak < 2) return;
   push(
@@ -889,7 +889,7 @@ function beatYushoDeciderOutcome(p: PbpPipeline): void {
   const { east, loserRikishi, postBoutRng, push, west, winnerRikishi, world } = p;
   // W AA — the must-win bout's verdict: contender wins → playoff forced;
   // contender loses → the leader lifts the cup outright.
-  const basho = world.currentBasho;
+  const basho = world.competition.basho;
   if (!basho) return;
   const decider = getTitleDecider(east, west, basho, world);
   if (!decider) return;
@@ -1041,7 +1041,7 @@ function beatPhaseTwo(p: PbpPipeline): void {
   // won the tachiai, lost the bout — and it's a pattern (pre-bout metrics,
   // so this loss makes it prior+1).
   if (!result.tachiaiWinner || result.tachiaiWinner === result.winner) return;
-  const prior = world?.currentBasho?.boutMetrics?.[loserRikishi.id]?.tachiaiWonButLost ?? 0;
+  const prior = world?.competition.basho?.boutMetrics?.[loserRikishi.id]?.tachiaiWonButLost ?? 0;
   const count = prior + 1;
   if (count < PHASE_TWO_MIN) return;
   push(
@@ -1127,7 +1127,7 @@ function beatFollowupDelivered(p: PbpPipeline): void {
   // W P — "very good followup this time": a serial phase-two offender
   // actually converts the tachiai win today.
   if (!result.tachiaiWinner || result.tachiaiWinner !== result.winner) return;
-  const prior = world?.currentBasho?.boutMetrics?.[winnerRikishi.id]?.tachiaiWonButLost ?? 0;
+  const prior = world?.competition.basho?.boutMetrics?.[winnerRikishi.id]?.tachiaiWonButLost ?? 0;
   if (prior < FOLLOWUP_MIN_LETDOWNS) return;
   push(
     BardEngine.resolve(postBoutRng, "post_bout.followup_delivered", {
@@ -1150,7 +1150,7 @@ function beatEdgeLetdown(p: PbpPipeline): void {
     (e) => e.phase === "edge_crisis" && e.data?.side === result.winner && e.data?.escaped === true
   ).length;
   if (thisBout === 0) return;
-  const prior = world?.currentBasho?.boutMetrics?.[loserRikishi.id]?.edgeFailedConversions ?? 0;
+  const prior = world?.competition.basho?.boutMetrics?.[loserRikishi.id]?.edgeFailedConversions ?? 0;
   const total = prior + thisBout;
   if (total < EDGE_LETDOWN_MIN_FAILED) return;
   push(
@@ -1192,7 +1192,7 @@ function beatEliteScalpStreak(p: PbpPipeline): void {
   // W Q — "consecutive wins over yokozuna": today's elite victim follows an
   // earlier elite scalp this same basho.
   if (!ELITE_SCALP_RANKS.has(loserRikishi.rank ?? "")) return;
-  const basho = world?.currentBasho;
+  const basho = world?.competition.basho;
   if (!basho || !world?.rikishi) return;
   const bashoId = basho.id ?? `${basho.bashoName}-${world.year}`;
   const priorEliteWins = (winnerRikishi.history ?? []).filter(
@@ -1302,7 +1302,7 @@ function beatSkidSnapped(p: PbpPipeline): void {
 
 function beatMidBashoReturnWin(p: PbpPipeline): void {
   const { day, postBoutRng, push, winnerRikishi, world } = p;
-  const reenteredDay = world.currentBasho?.reenteredOnDay?.[winnerRikishi.id];
+  const reenteredDay = world.competition.basho?.reenteredOnDay?.[winnerRikishi.id];
   if (reenteredDay === undefined) return;
   if (day === reenteredDay) {
     push(
@@ -1536,7 +1536,7 @@ function beatGripConceded(p: PbpPipeline): void {
   if (lastMeeting && !lastMeeting.win && !lastMeeting.draw) {
     path = "post_bout.grip_conceded_homework";
   } else {
-    const m = world?.currentBasho?.boutMetrics?.[loserRikishi.id];
+    const m = world?.competition.basho?.boutMetrics?.[loserRikishi.id];
     if (
       (m?.preferredGripBouts ?? 0) >= GRIP_CONCEDED_MIN_BOUTS &&
       (m?.preferredGripSecured ?? 0) === 0
@@ -1561,7 +1561,7 @@ function beatVersatileKimarite(p: PbpPipeline): void {
   const { postBoutRng, push, result, winnerRikishi, world } = p;
   // W Z — "the versatile Hoshoryu": a different technique every night.
   // boutMetrics is pre-bout, so today's finish joins the tally here.
-  const used = world?.currentBasho?.boutMetrics?.[winnerRikishi.id]?.kimariteUsed;
+  const used = world?.competition.basho?.boutMetrics?.[winnerRikishi.id]?.kimariteUsed;
   const distinct = new Set(Object.keys(used ?? {}));
   if (result.kimarite) distinct.add(result.kimarite);
   if (distinct.size < VERSATILE_KIMARITE_MIN) return;

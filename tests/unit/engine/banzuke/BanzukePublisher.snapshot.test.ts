@@ -258,7 +258,7 @@ describe("publishBanzukeUpdate — banzuke snapshot persistence", () => {
     const newWorld = resolveImpacts(world, [publishBanzukeUpdate(world)]);
 
     expect(newWorld.cyclePhase).toBe("interim");
-    expect(newWorld.currentBasho).toBeUndefined();
+    expect(newWorld.competition.basho).toBeUndefined();
     expect(newWorld.competition.bashoName).toBe("haru");
   });
 

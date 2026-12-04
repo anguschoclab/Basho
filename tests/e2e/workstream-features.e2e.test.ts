@@ -154,8 +154,8 @@ test("Workstream UI: degeiko -> records boards -> venue chip -> schedule badges 
   }
 
   // ── W J — venue chip: location + dohyo condition in the lede ───────────
-  let world = await waitForWorld(page, `(w) => !!w.currentBasho`, 30_000);
-  const bashoName = (world.currentBasho?.bashoName ?? "hatsu") as BashoName;
+  let world = await waitForWorld(page, `(w) => !!w.competition.basho`, 30_000);
+  const bashoName = (world.competition.basho?.bashoName ?? "hatsu") as BashoName;
   const venueLocation = BASHO_CALENDAR[bashoName]?.location;
   expect(venueLocation, "basho has a venue location").toBeTruthy();
   await expect(page.getByText(venueLocation!).first()).toBeVisible({ timeout: 10_000 });
@@ -198,7 +198,7 @@ test("Workstream UI: degeiko -> records boards -> venue chip -> schedule badges 
               };
             }
           ).__BASHO_WORLD__;
-          const b = w?.currentBasho;
+          const b = w?.competition.basho;
           if (!b?.matches) return false;
           const today = b.day ?? 0;
           const todays = b.matches.filter((m) => m.day === today);
@@ -211,8 +211,8 @@ test("Workstream UI: degeiko -> records boards -> venue chip -> schedule badges 
     await resolveCrisisIfPresent(page); // player-bout auto viewer, crisis, etc.
 
     world = (await readWorldSnapshot(page)) ?? world;
-    const today = world.currentBasho?.day ?? 0;
-    const todayMatches = ((world.currentBasho?.matches ?? []) as FlaggedMatch[]).filter(
+    const today = world.competition.basho?.day ?? 0;
+    const todayMatches = ((world.competition.basho?.matches ?? []) as FlaggedMatch[]).filter(
       (m) => m.day === today && m.result
     );
 
@@ -265,7 +265,7 @@ test("Workstream UI: degeiko -> records boards -> venue chip -> schedule badges 
   // ── W L — schedule badges on /basho/schedule (checked after several days
   // so callups/8th-bouts had a chance to appear on the card) ─────────────
   world = (await readWorldSnapshot(page)) ?? world;
-  const flagged = ((world.currentBasho?.matches ?? []) as FlaggedMatch[]).find(
+  const flagged = ((world.competition.basho?.matches ?? []) as FlaggedMatch[]).find(
     (m) => m.crossDivisionCallupId || m.eighthBoutForRikishiId
   );
   if (flagged) {

@@ -31,7 +31,7 @@ while (world.cyclePhase !== "pre_basho" && guard++ < 40) {
 for (let bashoNum = 0; bashoNum < 3; bashoNum++) {
   world = startBasho(world, world.competition.bashoName);
   for (let day = 1; day <= 15; day++) {
-    const b = world.currentBasho;
+    const b = world.competition.basho;
     if (!b) break;
 
     const ids = new Map<string, number>();
@@ -57,7 +57,7 @@ for (let bashoNum = 0; bashoNum < 3; bashoNum++) {
     }
     world = simulateBoutsForDay(world).world;
 
-    if ((world.currentBasho?.day ?? 0) >= 15) break;
+    if ((world.competition.basho?.day ?? 0) >= 15) break;
     world = advanceBashoDay(world);
   }
 

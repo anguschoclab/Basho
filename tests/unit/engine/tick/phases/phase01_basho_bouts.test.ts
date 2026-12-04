@@ -87,7 +87,7 @@ describe("phase01_basho_bouts", () => {
     const world = makeWorldForPhase(matches);
     const impact = phase01_basho_bouts(world);
     const result = resolveImpacts(world, [impact]);
-    const basho = result.currentBasho!;
+    const basho = result.competition.basho!;
     const resolved = basho.matches.filter((m) => m.result);
     expect(resolved.length).toBe(2);
   });
@@ -116,7 +116,7 @@ describe("phase01_basho_bouts", () => {
     const world = makeWorldForPhase(matches);
     const impact = phase01_basho_bouts(world);
     const result = resolveImpacts(world, [impact]);
-    const basho = result.currentBasho!;
+    const basho = result.competition.basho!;
     const resolved = basho.matches.filter((m) => m.result);
     expect(resolved.length).toBe(2);
     // b1 should still have its original result
@@ -129,7 +129,7 @@ describe("phase01_basho_bouts", () => {
     const world = makeWorldForPhase(matches);
     const impact = phase01_basho_bouts(world);
     const result = resolveImpacts(world, [impact]);
-    expect(result.currentBasho!.day).toBe(2);
+    expect(result.competition.basho!.day).toBe(2);
   });
 
   it("Test 6.4: does nothing when cyclePhase is not active_basho", () => {
@@ -139,14 +139,14 @@ describe("phase01_basho_bouts", () => {
     const impact = phase01_basho_bouts(world);
     const result = resolveImpacts(world, [impact]);
     // No bouts should be resolved, day should not advance
-    expect(result.currentBasho?.day).toBe(1);
+    expect(result.competition.basho?.day).toBe(1);
   });
 
   it("Test 6.5: does nothing when no currentBasho", () => {
     const world = MockFactory.createWorld({ currentBasho: undefined, cyclePhase: "active_basho" });
     const impact = phase01_basho_bouts(world);
     const result = resolveImpacts(world, [impact]);
-    expect(result.currentBasho).toBeUndefined();
+    expect(result.competition.basho).toBeUndefined();
   });
 
   it("Test 6.6: does nothing when no unplayed bouts for today", () => {
@@ -173,7 +173,7 @@ describe("phase01_basho_bouts", () => {
     const impact = phase01_basho_bouts(world);
     const result = resolveImpacts(world, [impact]);
     // Day should still advance since all bouts are resolved
-    expect(result.currentBasho!.day).toBe(2);
+    expect(result.competition.basho!.day).toBe(2);
   });
 
   it("Test 6.7: sets match.result on all simulated matches", () => {
@@ -181,7 +181,7 @@ describe("phase01_basho_bouts", () => {
     const world = makeWorldForPhase(matches);
     const impact = phase01_basho_bouts(world);
     const result = resolveImpacts(world, [impact]);
-    const basho = result.currentBasho!;
+    const basho = result.competition.basho!;
     for (const match of basho.matches) {
       expect(match.result).toBeDefined();
       expect(match.result?.winnerRikishiId).toBeDefined();
@@ -273,7 +273,7 @@ describe("phase01_basho_bouts", () => {
 
     // The announcement reached world.events BEFORE the day's bouts resolved —
     // the stakes beat read it during narrative generation.
-    const day15 = result.currentBasho!.matches.find((m) => m.boutId === "b-d15");
+    const day15 = result.competition.basho!.matches.find((m) => m.boutId === "b-d15");
     const stakesLines = (day15?.result?.pbpLines ?? []).filter((l) =>
       l.tags?.includes("sansho_stakes" as never)
     );
@@ -289,7 +289,7 @@ describe("V22-47 — matchmakingOverride expires after Day 1 through the tick pa
 
     const result = resolveImpacts(world, [phase01_basho_bouts(world)]);
 
-    expect(result.currentBasho!.day).toBe(2);
+    expect(result.competition.basho!.day).toBe(2);
     // The favor is Day-1-scoped and one-shot: anything not consumed by the
     // day-1 torikumi must expire with day 1, not leak into a later basho.
     // Inside the phase the clear resolves into advanceBashoDay's working

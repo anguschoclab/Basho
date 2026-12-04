@@ -48,7 +48,7 @@ async function main() {
   let g = 0;
   while (bw.cyclePhase !== "active_basho" && g++ < 80)
     bw = advanceDaysFast(bw, 7, { autonomous: true });
-  console.log(`\nbasho world: cyclePhase=${bw.cyclePhase} day=${bw.currentBasho?.day}`);
+  console.log(`\nbasho world: cyclePhase=${bw.cyclePhase} day=${bw.competition.basho?.day}`);
   // advance a couple of days into the basho so matches exist
   bw = advanceOneDay(bw, { autonomous: true, skipDailyMicroPhases: true });
   timePhases(bw, bashoPipeline, "bashoPipeline x1");

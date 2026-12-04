@@ -129,7 +129,7 @@ describe("bashoSlice - indexing and bout result handling", () => {
     vi.doUnmock("@/engine/world");
     const action: GameAction = { type: "SIMULATE_ALL_BOUTS" };
     const newState = bashoSlice(state, action);
-    const basho = newState.world!.currentBasho!;
+    const basho = newState.world!.competition.basho!;
     const resolved = basho.matches.filter((m) => m.result);
     expect(resolved.length).toBe(3);
   });
@@ -145,7 +145,7 @@ describe("bashoSlice - indexing and bout result handling", () => {
 
     const action: GameAction = { type: "SIMULATE_ALL_BOUTS" };
     const newState = bashoSlice(state, action);
-    const basho = newState.world!.currentBasho!;
+    const basho = newState.world!.competition.basho!;
     const resolved = basho.matches.filter((m) => m.result);
     expect(resolved.length).toBe(4);
   });
@@ -156,7 +156,7 @@ describe("bashoSlice - indexing and bout result handling", () => {
 
     const action: GameAction = { type: "SIMULATE_BOUT", boutIndex: 0 } as any;
     const newState = bashoSlice(state, action);
-    const basho = newState.world!.currentBasho!;
+    const basho = newState.world!.competition.basho!;
     const b1 = basho.matches.find((m) => m.boutId === "b1");
     expect(b1?.result).toBeDefined();
   });
@@ -167,7 +167,7 @@ describe("bashoSlice - indexing and bout result handling", () => {
 
     const action: GameAction = { type: "SIMULATE_BOUT", boutIndex: 0, boutId: "b2" } as any;
     const newState = bashoSlice(state, action);
-    const basho = newState.world!.currentBasho!;
+    const basho = newState.world!.competition.basho!;
     const b2 = basho.matches.find((m) => m.boutId === "b2");
     expect(b2?.result).toBeDefined();
   });
@@ -216,7 +216,7 @@ describe("bashoSlice - indexing and bout result handling", () => {
     // todays[1] === b3 and skips b2 entirely.
     const action: GameAction = { type: "SIMULATE_BOUT", boutIndex: 1 } as any;
     const newState = bashoSlice(state, action);
-    const basho = newState.world!.currentBasho!;
+    const basho = newState.world!.competition.basho!;
     expect(basho.matches.find((m) => m.boutId === "b2")?.result).toBeDefined();
     expect(basho.matches.find((m) => m.boutId === "b3")?.result).toBeUndefined();
   });
@@ -238,7 +238,7 @@ describe("bashoSlice - indexing and bout result handling", () => {
       type: "SIMULATE_BOUT",
       boutIndex: clicked.currentBoutIndex,
     } as GameAction);
-    const basho = next.world!.currentBasho!;
+    const basho = next.world!.competition.basho!;
     // b1 is now the first unplayed bout and must be the one resolved.
     expect(basho.matches.find((m) => m.boutId === "b1")?.result).toBeDefined();
     expect(basho.matches.find((m) => m.boutId === "b3")?.result).toBeUndefined();

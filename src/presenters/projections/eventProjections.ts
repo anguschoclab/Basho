@@ -106,7 +106,7 @@ export function projectBashoResults(world: WorldState, lastBasho: BashoResult) {
   }
 
   const kinboshiPairs: Array<{ winnerId: string; loserId: string }> = [];
-  const liveMatches = world.currentBasho?.matches || [];
+  const liveMatches = world.competition.basho?.matches || [];
   if (liveMatches.length > 0) {
     for (const m of liveMatches) {
       if (!m.result?.isKinboshi) continue;

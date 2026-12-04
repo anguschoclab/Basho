@@ -55,7 +55,7 @@ export function buildStartBashoImpact(world: WorldState, bashoName?: BashoName):
 
   // Build impact with world field updates and queued event
   const builder = createImpactBuilder("buildStartBashoImpact")
-    .updateWorldField("currentBasho", basho)
+    .updateCompetition({ basho: basho })
     .updateWorldField("cyclePhase", "active_basho");
 
   // Tsukedashi debutants join the new basho's card — the debut gate lifts

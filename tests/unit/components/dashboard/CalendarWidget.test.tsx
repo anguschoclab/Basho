@@ -18,7 +18,8 @@ vi.mock("@/hooks/use-toast", () => ({
   useToast: () => ({ toast: vi.fn() }),
 }));
 
-function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
+function makeWorld(overrides: Partial<WorldState> = {
+    competition: {},}): WorldState {
   return {
     year: 2026,
     week: 5,
@@ -34,7 +35,7 @@ function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
 
 function mockUseGame(world: WorldState | null) {
   vi.mocked(GameContext.useGame).mockReturnValue({
-    state: { world },
+    state: { world: world ? { competition: {}, ...world } : world },
     advanceInterim: vi.fn(),
     advanceOneDay: vi.fn(),
     simulateAllBouts: vi.fn(),
@@ -75,7 +76,9 @@ describe("CalendarWidget", () => {
     mockUseGame(
       makeWorld({
         cyclePhase: "active_basho",
-        currentBasho: { day: 3 } as any,
+        competition: {
+          basho: { day: 3 },
+        } as any,
       })
     );
     renderWidget();
@@ -99,7 +102,9 @@ describe("CalendarWidget", () => {
     mockUseGame(
       makeWorld({
         cyclePhase: "active_basho",
-        currentBasho: { day: 3 } as any,
+        competition: {
+          basho: { day: 3 },
+        } as any,
       })
     );
     renderWidget();

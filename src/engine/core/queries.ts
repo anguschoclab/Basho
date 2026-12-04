@@ -262,7 +262,7 @@ export function getRikishiByDivision(world: WorldState, division: Division): Rik
  * Get the currently active basho state, or undefined if no basho is active.
  */
 export function getCurrentBasho(world: WorldState) {
-  return world.currentBasho;
+  return world.competition.basho;
 }
 /**
  * Get all staff associated with a specific heyaId.

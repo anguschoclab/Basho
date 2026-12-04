@@ -138,6 +138,7 @@ function makeWorld(
   return {
     year: 2024,
     week: opts.week ?? 10,
+    competition: {},
     cyclePhase: "interim",
     playerHeyaId: heyaId,
     heyas: new Map([[heyaId, { id: heyaId, oyakataId, name: "Test Stable", rikishiIds: [] }]]),

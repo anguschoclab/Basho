@@ -334,7 +334,7 @@ describe("V21-05 — divisionYushoMap records the kuji winner, not the last bout
     // Single clear makuuchi winner (no top playoff); juryo tied at the top →
     // division playoff path → our stub returns winner=j-kuji with the last
     // bout won by j-loser.
-    world.currentBasho = MockFactory.createBasho({
+    world.competition.basho = MockFactory.createBasho({
       day: 15,
       standings: new Map([
         ["m-lead", { wins: 13, losses: 2 }],

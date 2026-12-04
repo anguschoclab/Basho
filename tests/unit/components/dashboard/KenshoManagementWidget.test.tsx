@@ -53,6 +53,7 @@ function makeWorld(rikishiList: Rikishi[] = []): WorldState {
   const rikishi = new Map<string, Rikishi>();
   for (const r of rikishiList) rikishi.set(r.id, r);
   return {
+    competition: {},
     rikishi,
     activeRikishiIds: new Set(rikishiList.map((r) => r.id)),
     heyas: new Map([
@@ -64,7 +65,7 @@ function makeWorld(rikishiList: Rikishi[] = []): WorldState {
 
 function mockUseGame(world: WorldState | null) {
   vi.mocked(GameContext.useGame).mockReturnValue({
-    state: { world },
+    state: { world: world ? { competition: {}, ...world } : world },
   } as any);
 }
 
@@ -75,7 +76,8 @@ describe("KenshoManagementWidget", () => {
   });
 
   it("renders null when no heyaId", () => {
-    mockUseGame({} as WorldState);
+    mockUseGame({
+    competition: {},} as WorldState);
     const { container } = render(<KenshoManagementWidget />);
     expect(container.firstChild).toBeNull();
   });

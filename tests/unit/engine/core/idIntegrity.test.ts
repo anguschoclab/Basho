@@ -538,7 +538,7 @@ describe("validateWorldIdIntegrity — nested structures", () => {
 
   it("flags duplicate boutIds and dangling standings keys in currentBasho", () => {
     const world = makeCleanWorld();
-    world.currentBasho = {
+    world.competition.basho = {
       id: "b1",
       matches: [
         { boutId: "m1", eastRikishiId: "r1", westRikishiId: "r2" },

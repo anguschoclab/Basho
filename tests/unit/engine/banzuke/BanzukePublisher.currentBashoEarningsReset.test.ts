@@ -26,7 +26,7 @@ describe("BanzukePublisher — currentBashoEarnings reset", () => {
       bashoName: "hatsu",
       standings: new Map([["r1", { wins: 8, losses: 7, absences: 0 }]]),
     });
-    world.currentBasho = basho;
+    world.competition.basho = basho;
 
     world.history.ledger.push({
       year: 2025,
@@ -88,7 +88,7 @@ describe("BanzukePublisher — currentBashoEarnings reset", () => {
       bashoName: "hatsu",
       standings: new Map([["r1", { wins: 8, losses: 7, absences: 0 }]]),
     });
-    world.currentBasho = basho;
+    world.competition.basho = basho;
 
     world.history.ledger.push({
       year: 2025,

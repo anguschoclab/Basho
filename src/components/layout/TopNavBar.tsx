@@ -21,7 +21,7 @@ export function TopNavBar() {
   const { state } = useGame();
   const world = state.world;
   const inBasho = world?.cyclePhase === "active_basho";
-  const bashoDay = world?.currentBasho?.day ?? 1;
+  const bashoDay = world?.competition.basho?.day ?? 1;
 
   return (
     <header

@@ -40,7 +40,7 @@ vi.mock("@/presenters/worldAccess", () => ({
 }));
 
 function mockUseGame(world: any) {
-  vi.mocked(GameContext.useGame).mockReturnValue({ state: { world } } as any);
+  vi.mocked(GameContext.useGame).mockReturnValue({ state: { world: world ? { competition: {}, ...world } : world } } as any);
 }
 
 const freshWorld = { meta: { tone: "classic" }, history: [] };

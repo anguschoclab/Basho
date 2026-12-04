@@ -15,7 +15,7 @@ import type { Rikishi } from "../../src/engine/types/rikishi";
  *   - `world.history.ledger` is BashoResult[] (last entry = most recent basho)
  *   - `world.history.awardLog` is AwardLogEntry[]
  *   - `world.competition.banzuke` / `world.history.historyIndex` are plain snapshots/index
- *   - `world.currentBasho` is the serialized BashoState or undefined
+ *   - `world.competition.basho` is the serialized BashoState or undefined
  */
 
 export const AUTOSAVE_KEY = "basho_save_autosave";
@@ -159,10 +159,10 @@ export async function readLiveWorldMeta(page: Page): Promise<LiveWorldMeta | nul
           : null,
         playerHeyaId: w.playerHeyaId,
         pendingCrisis: w.pendingCrisis ? { id: w.pendingCrisis.id ?? w.pendingCrisis.type } : null,
-        currentBasho: w.currentBasho
+        currentBasho: w.competition.basho
           ? {
-              day: w.currentBasho.day ?? w.currentBasho.currentDay,
-              matchCount: w.currentBasho.matches?.length ?? 0,
+              day: w.competition.basho.day ?? w.competition.basho.currentDay,
+              matchCount: w.competition.basho.matches?.length ?? 0,
             }
           : null,
         historyLength: w.history?.ledger?.length ?? 0,
@@ -410,7 +410,7 @@ export async function advanceToBasho(page: Page): Promise<void> {
     }
     if (i % 5 === 4) {
       const w = await readLiveWorldMeta(page);
-      if (w?.cyclePhase === "active_basho" || w?.currentBasho) return;
+      if (w?.cyclePhase === "active_basho" || w?.competition.basho) return;
     }
 
     // A blocking decision can halt the interim advance — resolve it so
@@ -444,7 +444,7 @@ export async function advanceToBasho(page: Page): Promise<void> {
         .catch((): { state: string | null; hidden: string | null; text: string }[] => []);
       console.log(
         `[advanceToBasho] iter ${i + 1}: url=${page.url().replace(/.*:\d+/, "")} ` +
-          `world=${w ? `day${w.dayIndexGlobal} wk${w.week} ${w.cyclePhase}${w.currentBasho ? " bashoDay" + w.currentBasho.day : ""}${w.pendingCrisis ? " crisis:" + w.pendingCrisis.id : ""} reqDecisions=${w.requiredDecisionCount}` : "none"} ` +
+          `world=${w ? `day${w.dayIndexGlobal} wk${w.week} ${w.cyclePhase}${w.competition.basho ? " bashoDay" + w.competition.basho.day : ""}${w.pendingCrisis ? " crisis:" + w.pendingCrisis.id : ""} reqDecisions=${w.requiredDecisionCount}` : "none"} ` +
           `dialogs=${JSON.stringify(dlgInfo)}`
       );
     }
@@ -729,7 +729,7 @@ export async function driveBashoToRecap(page: Page): Promise<void> {
         }));
       console.log(
         `[driveBasho] iter ${i + 1}: url=${page.url().replace(/.*:\d+/, "")} ` +
-          `world=${w ? `day${w.dayIndexGlobal} ${w.cyclePhase}${w.currentBasho ? " bashoDay" + w.currentBasho.day + " matches" + w.currentBasho.matchCount : ""}${w.pendingCrisis ? " crisis:" + w.pendingCrisis.id : ""}` : "none"} ` +
+          `world=${w ? `day${w.dayIndexGlobal} ${w.cyclePhase}${w.competition.basho ? " bashoDay" + w.competition.basho.day + " matches" + w.competition.basho.matchCount : ""}${w.pendingCrisis ? " crisis:" + w.pendingCrisis.id : ""}` : "none"} ` +
           `tick={pending:${dlgInfo.pendingTick} queued:${dlgInfo.queuedTick} paused:${dlgInfo.simPaused} rejected:${dlgInfo.commandRejected} err:${dlgInfo.error}} ` +
           `dialogs=${JSON.stringify(dlgInfo.dialogs)}`
       );

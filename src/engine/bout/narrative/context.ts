@@ -370,7 +370,7 @@ function beatInjuryRecovery(p: PbpPipeline): void {
   const { day, east, preBoutRng, push, west, world } = p;
   // 3d-2. Injury recovery narrative (6.3): rikishi returning from injury
   for (const r of [east, west]) {
-    const reenteredDay = world.currentBasho?.reenteredOnDay?.[r.id];
+    const reenteredDay = world.competition.basho?.reenteredOnDay?.[r.id];
     if (reenteredDay !== undefined && day >= reenteredDay && day <= reenteredDay + 1) {
       push(
         BardEngine.resolve(preBoutRng, "pre_bout.mid_basho_return", {
@@ -779,7 +779,7 @@ function beatSpoiler(p: PbpPipeline): void {
     const isCurrentlyLower = spoiler.rank === "maegashira";
     if (!formerSanyaku || !isCurrentlyLower) continue;
     const contenderInContention =
-      (world.currentBasho && isYushoContention(contender, spoiler, world.currentBasho, world)) ||
+      (world.competition.basho && isYushoContention(contender, spoiler, world.competition.basho, world)) ||
       (contender.currentBashoWins ?? 0) >= 8;
     if (!contenderInContention) continue;
     const formerRank =

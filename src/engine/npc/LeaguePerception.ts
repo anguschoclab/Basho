@@ -32,7 +32,7 @@ function getStanding(
   world: WorldState,
   rikishiId: Id
 ): { wins: number; losses: number } | undefined {
-  return world.currentBasho?.standings?.get(rikishiId);
+  return world.competition.basho?.standings?.get(rikishiId);
 }
 
 function activeRikishiInDivision(world: WorldState, division: string): Rikishi[] {
@@ -45,7 +45,7 @@ function activeRikishiInDivision(world: WorldState, division: string): Rikishi[]
 }
 
 function buildDivisionPressure(world: WorldState, division: string): DivisionPressure {
-  const basho = world.currentBasho;
+  const basho = world.competition.basho;
   const rikishi = activeRikishiInDivision(world, division);
   const withRecords = [];
   for (const r of rikishi) {
@@ -87,7 +87,7 @@ function buildDivisionPressure(world: WorldState, division: string): DivisionPre
 }
 
 function buildYushoRace(world: WorldState): YushoRaceSnapshot {
-  const basho = world.currentBasho;
+  const basho = world.competition.basho;
   if (!basho || world.cyclePhase !== "active_basho") {
     return { leaders: [], isClinched: false };
   }

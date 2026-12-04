@@ -94,7 +94,7 @@ describe("P2.3: advanceDaysFast", () => {
 
     const result = advanceDaysFast(world, 10);
 
-    expect(result.currentBasho?.day ?? 0).toBeLessThanOrEqual(16);
+    expect(result.competition.basho?.day ?? 0).toBeLessThanOrEqual(16);
     expect(result.cyclePhase).toBe("active_basho");
   });
 
@@ -109,7 +109,7 @@ describe("P2.3: advanceDaysFast", () => {
 
     // Each of the 3 advanced days must run advanceOneDay, advancing the
     // basho day counter exactly once per calendar day.
-    expect(result.currentBasho?.day).toBe(13);
+    expect(result.competition.basho?.day).toBe(13);
     expect(result.dayIndexGlobal).toBe((world.dayIndexGlobal ?? 0) + 3);
   });
 });

@@ -20,7 +20,8 @@ import * as worldEngine from "@/engine/core/world";
  * not via bashoSlice mutable calls.
  */
 
-function makeBashoWorld(day = 1, overrides: Partial<WorldState> = {}): WorldState {
+function makeBashoWorld(day = 1, overrides: Partial<WorldState> = {
+    competition: {},}): WorldState {
   const heya = makeMockHeya("heya-1", { rikishiIds: ["r-east", "r-west"] });
   const east = mockRikishi("r-east", { heyaId: "heya-1", division: "makuuchi", rank: "yokozuna" });
   const west = mockRikishi("r-west", { heyaId: "heya-1", division: "makuuchi", rank: "yokozuna" });
@@ -39,7 +40,9 @@ function makeBashoWorld(day = 1, overrides: Partial<WorldState> = {}): WorldStat
 
   return makeMockWorld({
     cyclePhase: "active_basho",
-    currentBasho: basho as any,
+    competition: {
+      basho: basho as any,
+    },
     currentBashoName: "hatsu",
     runtime: { daysSinceLastWeeklyTick: 0 },
     playerHeyaId: "heya-1",
@@ -79,12 +82,14 @@ describe("P1.2: Basho pipeline — bout resolution in advanceOneDay", () => {
     const world = makeBashoWorld(1);
 
     (worldEngine.simulateBoutsForDay as any).mockImplementation((w: WorldState) => {
-      const basho = w.currentBasho;
+      const basho = w.competition.basho;
       if (!basho) return { world: w };
       return {
         world: {
           ...w,
-          currentBasho: {
+          competition: {
+            ...w.competition,
+            basho: {
             ...basho,
             matches: (basho.matches ?? []).map((m) =>
               m.day === basho.day && !m.result ? { ...m, result: mockBoutResult } : m
@@ -94,6 +99,7 @@ describe("P1.2: Basho pipeline — bout resolution in advanceOneDay", () => {
               ["r-west", { wins: 0, losses: 1 }],
             ]),
           },
+          },
         },
         results: [mockBoutResult],
       };
@@ -101,10 +107,13 @@ describe("P1.2: Basho pipeline — bout resolution in advanceOneDay", () => {
 
     (worldEngine.advanceBashoDay as any).mockImplementation((w: WorldState) => ({
       ...w,
-      currentBasho: {
-        ...w.currentBasho!,
-        day: (w.currentBasho?.day ?? 0) + 1,
-        currentDay: (w.currentBasho?.day ?? 0) + 1,
+      competition: {
+        ...w.competition,
+        basho: {
+        ...w.competition.basho!,
+        day: (w.competition.basho?.day ?? 0) + 1,
+        currentDay: (w.competition.basho?.day ?? 0) + 1,
+      },
       },
     }));
 
@@ -112,7 +121,7 @@ describe("P1.2: Basho pipeline — bout resolution in advanceOneDay", () => {
 
     expect(worldEngine.simulateBoutsForDay).toHaveBeenCalled();
     expect(worldEngine.advanceBashoDay).toHaveBeenCalled();
-    expect(result.currentBasho?.day).toBe(2);
+    expect(result.competition.basho?.day).toBe(2);
   });
 
   it("advanceOneDay during active_basho advances calendar in lockstep with basho day", () => {
@@ -121,11 +130,14 @@ describe("P1.2: Basho pipeline — bout resolution in advanceOneDay", () => {
     (worldEngine.simulateBoutsForDay as any).mockImplementation((w: WorldState) => ({
       world: {
         ...w,
-        currentBasho: {
-          ...w.currentBasho!,
-          matches: (w.currentBasho?.matches ?? []).map((m) =>
-            m.day === w.currentBasho!.day && !m.result ? { ...m, result: mockBoutResult } : m
+        competition: {
+          ...w.competition,
+          basho: {
+          ...w.competition.basho!,
+          matches: (w.competition.basho?.matches ?? []).map((m) =>
+            m.day === w.competition.basho!.day && !m.result ? { ...m, result: mockBoutResult } : m
           ),
+        },
         },
       },
       results: [mockBoutResult],
@@ -133,44 +145,55 @@ describe("P1.2: Basho pipeline — bout resolution in advanceOneDay", () => {
 
     (worldEngine.advanceBashoDay as any).mockImplementation((w: WorldState) => ({
       ...w,
-      currentBasho: { ...w.currentBasho!, day: 2, currentDay: 2 },
+      competition: {
+        ...w.competition,
+        basho: { ...w.competition.basho!, day: 2, currentDay: 2 },
+      },
     }));
 
     const result = advanceOneDay(world);
 
-    expect(result.currentBasho?.day).toBe(2);
+    expect(result.competition.basho?.day).toBe(2);
     expect(result.dayIndexGlobal).toBe((world.dayIndexGlobal ?? 0) + 1);
   });
 
   it("advanceOneDay does not mutate the input world (immutability)", () => {
     const world = makeBashoWorld(1);
-    const originalDay = world.currentBasho?.day;
-    const originalMatches = world.currentBasho?.matches;
+    const originalDay = world.competition.basho?.day;
+    const originalMatches = world.competition.basho?.matches;
 
     (worldEngine.simulateBoutsForDay as any).mockImplementation((w: WorldState) => ({
-      world: { ...w, currentBasho: { ...w.currentBasho!, day: 999 } },
+      world: { ...w, competition: {
+   ...w.competition,
+   basho: { ...w.competition.basho!, day: 999 },
+ } },
       results: [mockBoutResult],
     }));
     (worldEngine.advanceBashoDay as any).mockImplementation((w: WorldState) => ({
       ...w,
-      currentBasho: { ...w.currentBasho!, day: 2 },
+      competition: {
+        ...w.competition,
+        basho: { ...w.competition.basho!, day: 2 },
+      },
     }));
 
     advanceOneDay(world);
 
-    expect(world.currentBasho?.day).toBe(originalDay);
-    expect(world.currentBasho?.matches).toBe(originalMatches);
+    expect(world.competition.basho?.day).toBe(originalDay);
+    expect(world.competition.basho?.matches).toBe(originalMatches);
   });
 
   it("advanceOneDay resolves bouts and updates standings", () => {
     const world = makeBashoWorld(1);
 
     (worldEngine.simulateBoutsForDay as any).mockImplementation((w: WorldState) => {
-      const basho = w.currentBasho!;
+      const basho = w.competition.basho!;
       return {
         world: {
           ...w,
-          currentBasho: {
+          competition: {
+            ...w.competition,
+            basho: {
             ...basho,
             matches: (basho.matches ?? []).map((m) =>
               m.day === basho.day && !m.result ? { ...m, result: mockBoutResult } : m
@@ -180,6 +203,7 @@ describe("P1.2: Basho pipeline — bout resolution in advanceOneDay", () => {
               ["r-west", { wins: 0, losses: 1 }],
             ]),
           },
+          },
         },
         results: [mockBoutResult],
       };
@@ -187,12 +211,15 @@ describe("P1.2: Basho pipeline — bout resolution in advanceOneDay", () => {
 
     (worldEngine.advanceBashoDay as any).mockImplementation((w: WorldState) => ({
       ...w,
-      currentBasho: { ...w.currentBasho!, day: 2 },
+      competition: {
+        ...w.competition,
+        basho: { ...w.competition.basho!, day: 2 },
+      },
     }));
 
     const result = advanceOneDay(world);
 
-    const standings = result.currentBasho?.standings;
+    const standings = result.competition.basho?.standings;
     expect(standings).toBeDefined();
     if (standings) {
       const eastRecord = standings.get("r-east");
@@ -208,11 +235,14 @@ describe("P1.2: Basho pipeline — bout resolution in advanceOneDay", () => {
     (worldEngine.simulateBoutsForDay as any).mockImplementation((w: WorldState) => ({
       world: {
         ...w,
-        currentBasho: {
-          ...w.currentBasho!,
-          matches: (w.currentBasho?.matches ?? []).map((m) =>
-            m.day === w.currentBasho!.day && !m.result ? { ...m, result: mockBoutResult } : m
+        competition: {
+          ...w.competition,
+          basho: {
+          ...w.competition.basho!,
+          matches: (w.competition.basho?.matches ?? []).map((m) =>
+            m.day === w.competition.basho!.day && !m.result ? { ...m, result: mockBoutResult } : m
           ),
+        },
         },
       },
       results: [mockBoutResult],
@@ -220,11 +250,14 @@ describe("P1.2: Basho pipeline — bout resolution in advanceOneDay", () => {
 
     (worldEngine.advanceBashoDay as any).mockImplementation((w: WorldState) => ({
       ...w,
-      currentBasho: { ...w.currentBasho!, day: 16, currentDay: 16 },
+      competition: {
+        ...w.competition,
+        basho: { ...w.competition.basho!, day: 16, currentDay: 16 },
+      },
     }));
 
     const result = advanceOneDay(world);
-    expect(result.currentBasho?.day).toBeGreaterThan(15);
+    expect(result.competition.basho?.day).toBeGreaterThan(15);
   });
 });
 
@@ -235,13 +268,13 @@ describe("P1.2: Basho pipeline — already-played bouts are not re-simulated", (
 
   it("advanceOneDay does not re-simulate bouts that already have results", () => {
     const world = makeBashoWorld(1);
-    const matches = world.currentBasho!.matches!;
+    const matches = world.competition.basho!.matches!;
     matches[0].result = mockBoutResult;
 
     // All bouts already have results — the batch call must be a no-op
     // that preserves the existing results unchanged.
     (worldEngine.simulateBoutsForDay as any).mockImplementation((w: WorldState) => {
-      const basho = w.currentBasho;
+      const basho = w.competition.basho;
       const pending = (basho?.matches ?? []).filter((m) => m.day === basho!.day && !m.result);
       expect(pending.length).toBe(0);
       return { world: w, results: [] };
@@ -249,12 +282,15 @@ describe("P1.2: Basho pipeline — already-played bouts are not re-simulated", (
 
     (worldEngine.advanceBashoDay as any).mockImplementation((w: WorldState) => ({
       ...w,
-      currentBasho: { ...w.currentBasho!, day: 2 },
+      competition: {
+        ...w.competition,
+        basho: { ...w.competition.basho!, day: 2 },
+      },
     }));
 
     const result = advanceOneDay(world);
 
-    const day1Matches = result.currentBasho?.matches?.filter((m) => m.day === 1) ?? [];
+    const day1Matches = result.competition.basho?.matches?.filter((m) => m.day === 1) ?? [];
     expect(day1Matches[0].result?.winnerRikishiId).toBe("r-east");
   });
 });
@@ -294,10 +330,13 @@ describe("P1.2: Basho pipeline — nakabi checkpoint on day 8", () => {
 
     (worldEngine.advanceBashoDay as any).mockImplementation((w: WorldState) => ({
       ...w,
-      currentBasho: {
-        ...w.currentBasho!,
-        day: (w.currentBasho?.day ?? 0) + 1,
-        currentDay: (w.currentBasho?.day ?? 0) + 1,
+      competition: {
+        ...w.competition,
+        basho: {
+        ...w.competition.basho!,
+        day: (w.competition.basho?.day ?? 0) + 1,
+        currentDay: (w.competition.basho?.day ?? 0) + 1,
+      },
       },
     }));
 

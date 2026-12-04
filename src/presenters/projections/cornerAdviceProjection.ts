@@ -31,7 +31,7 @@ export function projectCornerAdvice(
   world: WorldState,
   playerRikishiIds: string[]
 ): CornerAdviceProjection | null {
-  const basho = world.currentBasho;
+  const basho = world.competition.basho;
   if (!basho || !basho.matches || world.cyclePhase !== "active_basho") return null;
   const day = basho.day ?? 1;
   const playerIds = new Set(playerRikishiIds);
@@ -57,7 +57,7 @@ export function projectCornerAdvice(
   const opponent = getRikishi(world, opponentId);
   if (!opponent) return null;
 
-  const stats = world.currentBasho?.standings?.get?.(playerId);
+  const stats = world.competition.basho?.standings?.get?.(playerId);
   const heya = playerRikishi.heyaId ? world.heyas.get(playerRikishi.heyaId) : undefined;
   const recs = getAdvice({
     playerRikishi,

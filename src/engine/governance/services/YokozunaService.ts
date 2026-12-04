@@ -223,7 +223,7 @@ function buildYdcReferences(
 
   // Count kinboshi conceded this basho from the real match records — a
   // yokozuna who hands out gold stars draws direct council criticism.
-  const kinboshiConceded = (world.currentBasho?.matches ?? []).filter(
+  const kinboshiConceded = (world.competition.basho?.matches ?? []).filter(
     (m) =>
       m.result?.isKinboshi === true &&
       (m.result.loserRikishiId === rikishi.id ||
@@ -233,7 +233,7 @@ function buildYdcReferences(
   const references: string[] = [];
   // W AA15 — an early-collapse → winning-record turnaround: ≥2 losses in
   // the first five days but still kachi-koshi shows comeback resolve.
-  const earlyLosses = (world.currentBasho?.matches ?? []).filter(
+  const earlyLosses = (world.competition.basho?.matches ?? []).filter(
     (m) => m.day <= 5 && m.result?.loserRikishiId === rikishi.id
   ).length;
   const comebackResolve = earlyLosses >= 2 && isKachiKoshi;

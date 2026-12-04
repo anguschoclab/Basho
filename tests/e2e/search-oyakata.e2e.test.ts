@@ -133,7 +133,7 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
         // the basho. The day-14 pool refresh lands before that wall, so a
         // frozen worker still means the pools exist; wait for the UI world
         // to converge rather than ticking forever.
-        wkFrozen: (ww?.currentBasho?.day ?? 0) > 15,
+        wkFrozen: (ww?.competition.basho?.day ?? 0) > 15,
       };
     });
 

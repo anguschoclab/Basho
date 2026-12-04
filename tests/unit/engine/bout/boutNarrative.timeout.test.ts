@@ -34,6 +34,7 @@ describe("bout timeout narrative (8.5)", () => {
     const east = mockRikishi("r1", { rank: "ozeki", division: "makuuchi" });
     const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi" });
     const world = {
+    competition: {},
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -65,6 +66,7 @@ describe("bout timeout narrative (8.5)", () => {
     const east = mockRikishi("r1", { rank: "ozeki", division: "makuuchi" });
     const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi" });
     const world = {
+    competition: {},
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -97,6 +99,7 @@ describe("bout timeout narrative (8.5)", () => {
     const east = mockRikishi("r1", { rank: "ozeki", division: "makuuchi" });
     const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi" });
     const world = {
+    competition: {},
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -129,6 +132,7 @@ describe("bout timeout narrative (8.5)", () => {
     const east = mockRikishi("r1", { rank: "ozeki", division: "makuuchi" });
     const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi" });
     const world = {
+    competition: {},
       rikishi: new Map([
         ["r1", east],
         ["r2", west],

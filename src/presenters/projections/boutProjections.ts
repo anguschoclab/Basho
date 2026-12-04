@@ -39,7 +39,7 @@ import {
  * Returns null if the bout or its participants cannot be found.
  */
 export function buildBoutPreviewUI(boutId: string, world: WorldState): BoutPreviewUI | null {
-  const match = world.currentBasho?.matches.find((m) => m.boutId === boutId);
+  const match = world.competition.basho?.matches.find((m) => m.boutId === boutId);
   if (!match) return null;
 
   const east = world.rikishi.get(match.eastRikishiId);
@@ -52,7 +52,7 @@ export function buildBoutPreviewUI(boutId: string, world: WorldState): BoutPrevi
 
   return {
     boutId,
-    day: match.day ?? world.currentBasho?.day ?? 1,
+    day: match.day ?? world.competition.basho?.day ?? 1,
     eastRikishi: projectRikishi(east, world),
     westRikishi: projectRikishi(west, world),
     h2hReport: getH2HReport(east, west),

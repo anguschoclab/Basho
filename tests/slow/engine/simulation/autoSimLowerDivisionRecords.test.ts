@@ -7,7 +7,7 @@ import { getTotalBashodays } from "@/engine/calendar/scheduleHelpers";
  * Regression — sim-published banzuke must carry lower-division results.
  *
  * `simulateEntireBasho` resolves every division's card and keeps the full
- * standings on `finalWorld.currentBasho.standings`, but its return-map
+ * standings on `finalWorld.competition.basho.standings`, but its return-map
  * `standings` is sekitori-only. `publishBanzukeForSim` previously wrote the
  * sekitori-only map back over `currentBasho.standings`, so every
  * makushita-and-below rikishi read as absent: synthesized 0-0-divisionDays

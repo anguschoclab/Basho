@@ -59,21 +59,21 @@ function makeWorldWithBasho(
     );
   }
   const basho = makeMockBasho({ matches, bashoName: "hatsu" });
-  world.currentBasho = basho;
+  world.competition.basho = basho;
   return world;
 }
 
 describe("selectKeyBouts", () => {
   it("returns empty array when currentBasho is null and no history keyBouts", () => {
     const world = makeMockWorld();
-    world.currentBasho = undefined;
+    world.competition.basho = undefined;
     world.history.ledger = [];
     expect(selectKeyBouts(world)).toEqual([]);
   });
 
   it("falls back to persisted keyBouts in world.history when currentBasho is null", () => {
     const world = makeMockWorld();
-    world.currentBasho = undefined;
+    world.competition.basho = undefined;
     const keyBoutEntry: KeyBoutEntry = {
       label: "yusho_decider",
       bout: makeResult({ boutId: "b-persisted" }),
@@ -195,7 +195,7 @@ describe("selectKeyBouts", () => {
       ),
     ];
     const basho = makeMockBasho({ matches, bashoName: "hatsu", day: 15 });
-    world.currentBasho = basho;
+    world.competition.basho = basho;
 
     const moments = selectKeyBouts(world);
     const upsetMoment = moments.find((m) => m.label === "biggest_upset");
@@ -237,7 +237,7 @@ describe("selectKeyBouts", () => {
       makeMatch("b-other-upset", 8, "r-juryo", "r-yokozuna", otherUpsetResult),
     ];
     const basho = makeMockBasho({ matches, bashoName: "hatsu", day: 15 });
-    world.currentBasho = basho;
+    world.competition.basho = basho;
 
     const moments = selectKeyBouts(world);
     expect(moments[0].label).toBe("yusho_decider");
@@ -283,7 +283,7 @@ describe("selectKeyBouts", () => {
       ),
     ];
     const basho = makeMockBasho({ matches, bashoName: "hatsu", day: 15 });
-    world.currentBasho = basho;
+    world.competition.basho = basho;
 
     const moments = selectKeyBouts(world);
     const kinboshiMoment = moments.find((m) => m.label === "kinboshi");
@@ -327,7 +327,7 @@ describe("selectKeyBouts", () => {
       makeMatch("b-kin2", 10, "r3", "r4", otherKinboshiResult),
     ];
     const basho = makeMockBasho({ matches, bashoName: "hatsu", day: 15 });
-    world.currentBasho = basho;
+    world.competition.basho = basho;
 
     const moments = selectKeyBouts(world);
     const upsetMoment = moments.find((m) => m.label === "biggest_upset");
@@ -405,7 +405,7 @@ describe("selectKeyBouts", () => {
       ),
     ];
     const basho = makeMockBasho({ matches, bashoName: "hatsu", day: 15 });
-    world.currentBasho = basho;
+    world.competition.basho = basho;
 
     const moments = selectKeyBouts(world);
     expect(moments.length).toBe(3);
@@ -439,7 +439,7 @@ describe("selectKeyBouts", () => {
       ),
     ];
     const basho = makeMockBasho({ matches, bashoName: "hatsu", day: 15 });
-    world.currentBasho = basho;
+    world.competition.basho = basho;
 
     const moments = selectKeyBouts(world);
     expect(moments.length).toBe(1);
@@ -469,7 +469,7 @@ describe("selectKeyBouts", () => {
       }),
     ];
     const basho = makeMockBasho({ matches, bashoName: "hatsu", day: 15 });
-    world.currentBasho = basho;
+    world.competition.basho = basho;
 
     const moments = selectKeyBouts(world);
     const boutIds = moments.map((m) => m.bout.boutId);
@@ -490,7 +490,7 @@ describe("selectKeyBouts", () => {
       }),
     ];
     const basho = makeMockBasho({ matches, bashoName: "nagoya", day: 15 });
-    world.currentBasho = basho;
+    world.competition.basho = basho;
 
     const moments = selectKeyBouts(world);
     expect(moments[0].day).toBe(15);
@@ -509,7 +509,7 @@ describe("selectKeyBouts", () => {
       makeMatch("b-d15", 15, "r1", "r2", makeResult({ boutId: "b-d15" })),
     ];
     const basho = makeMockBasho({ matches, bashoName: "hatsu", day: 15 });
-    world.currentBasho = basho;
+    world.competition.basho = basho;
 
     const moments = selectKeyBouts(world);
     expect(moments).toBeDefined();

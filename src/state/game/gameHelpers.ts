@@ -105,10 +105,10 @@ export function autosaveWithSignal(world: WorldState, opts?: { immediate?: boole
 
 /** Get matches for the current basho day with east/west rikishi attached */
 export function getMatchesForDay(world: WorldState | null) {
-  if (!world?.currentBasho) return [];
+  if (!world?.competition.basho) return [];
 
-  const day = world.currentBasho.day;
-  const index = buildBashoMatchIndex(world.currentBasho);
+  const day = world.competition.basho.day;
+  const index = buildBashoMatchIndex(world.competition.basho);
   return (index.get(day) ?? []).map((m) => ({
     ...m,
     east: world.rikishi.get(m.eastRikishiId),

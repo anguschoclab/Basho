@@ -65,10 +65,10 @@ describe("V22-43 — tick-driven basho start schedules Day 1", () => {
 
     const resolved = resolveImpacts(world, [phase00_preflight(world)]);
     expect(resolved.cyclePhase).toBe("active_basho");
-    expect(resolved.currentBasho).toBeDefined();
-    const day1 = (resolved.currentBasho?.matches ?? []).filter((m) => m.day === 1);
+    expect(resolved.competition.basho).toBeDefined();
+    const day1 = (resolved.competition.basho?.matches ?? []).filter((m) => m.day === 1);
     expect(day1.length, "tick-driven basho start must post Day 1 torikumi").toBeGreaterThan(0);
-    expect(resolved.currentBasho?.postedThroughDay ?? 0).toBeGreaterThanOrEqual(1);
+    expect(resolved.competition.basho?.postedThroughDay ?? 0).toBeGreaterThanOrEqual(1);
   });
 });
 
@@ -105,7 +105,7 @@ describe("V22-24 — san'yaku allowance composes with basho patronage", () => {
     const world = MockFactory.createWorld({ currentBashoName: "hatsu" });
     world.rikishi.set("komu", komu);
     world.rikishi.set("m-lead", leader);
-    world.currentBasho = MockFactory.createBasho({
+    world.competition.basho = MockFactory.createBasho({
       day: 15,
       bashoName: "hatsu",
       standings: new Map([

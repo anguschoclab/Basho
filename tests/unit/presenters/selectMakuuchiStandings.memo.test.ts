@@ -12,16 +12,17 @@ function makeWorld(rikishiWins: number): WorldState {
     id: "r2",
     division: "juryo",
   } as unknown as Rikishi;
-  return {
-    rikishi: new Map([
+  return {    rikishi: new Map([
       ["r1", rikishi],
       ["r2", juryo],
     ]),
-    currentBasho: {
+    competition: {
+      basho: {
       standings: new Map([
         ["r1", { wins: rikishiWins, losses: 15 - rikishiWins }],
         ["r2", { wins: 5, losses: 10 }],
       ]),
+    },
     },
   } as unknown as WorldState;
 }
@@ -51,7 +52,7 @@ describe("selectMakuuchiStandings memoization", () => {
   });
 
   it("returns empty array when no basho is active", () => {
-    const world = { rikishi: new Map(), currentBasho: null } as unknown as WorldState;
+    const world = { rikishi: new Map(), competition: {} } as unknown as WorldState;
     expect(selectMakuuchiStandings(world)).toEqual([]);
   });
 });

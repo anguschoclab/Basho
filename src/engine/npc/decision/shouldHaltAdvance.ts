@@ -35,7 +35,7 @@ export function shouldBlockTick(world: WorldState): boolean {
   // and no pipeline phase transitions out of `active_basho`. A multi-day
   // advance must stop at senshuraku instead of incrementing the day counter
   // into post-tournament limbo (observed live: day 33/15).
-  if (world.cyclePhase === "active_basho" && (world.currentBasho?.day ?? 0) > 15) {
+  if (world.cyclePhase === "active_basho" && (world.competition.basho?.day ?? 0) > 15) {
     return true;
   }
 

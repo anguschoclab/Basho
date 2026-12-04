@@ -362,20 +362,22 @@ describe("audit verification: boutNarrative streaks B.9-B.12", () => {
         ["test-heya", { id: "test-heya", name: "Test Heya", rikishiIds: ["east", "west"] } as any],
       ]),
       calendar: { currentWeek: 1, month: 1, currentDay: opts?.day ?? 5 },
-      currentBasho: {
-        id: "test-basho",
-        year: 2025,
-        day: opts?.day ?? 5,
-        bashoName: "hatsu" as BashoName,
-        bashoNumber: 1,
-        matches: [],
-        standings:
-          opts?.standings ??
-          new Map([
-            ["east", { wins: 0, losses: 0, absences: 0 }],
-            ["west", { wins: 0, losses: 0, absences: 0 }],
-          ]),
-        isActive: true,
+      competition: {
+        basho: {
+          id: "test-basho",
+          year: 2025,
+          day: opts?.day ?? 5,
+          bashoName: "hatsu" as BashoName,
+          bashoNumber: 1,
+          matches: [],
+          standings:
+            opts?.standings ??
+            new Map([
+              ["east", { wins: 0, losses: 0, absences: 0 }],
+              ["west", { wins: 0, losses: 0, absences: 0 }],
+            ]),
+          isActive: true,
+        },
       },
       history: { ledger: [] } as unknown as import("@/engine/types/world").WorldState["history"],
     };

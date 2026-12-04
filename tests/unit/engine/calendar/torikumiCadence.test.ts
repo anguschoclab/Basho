@@ -50,7 +50,7 @@ describe("§3 Torikumi posting cadence (rolling lookahead)", () => {
     const startImpact = buildStartBashoImpact(world, "hatsu");
     const active = resolveImpacts(world, [startImpact]);
 
-    const basho = active.currentBasho;
+    const basho = active.competition.basho;
     expect(basho).toBeDefined();
     expect(basho?.postedThroughDay).toBe(2);
 
@@ -72,8 +72,8 @@ describe("§3 Torikumi posting cadence (rolling lookahead)", () => {
     let world = resolveImpacts(base, [buildStartBashoImpact(base, "hatsu")]);
 
     // Advance from Day 1 → Day 2: Day 3 is now posted; queued Day 2 tactic survives.
-    const day2BoutId = world.currentBasho?.matches.find((m) => m.day === 2)?.boutId ?? "b2";
-    const day1BoutId = world.currentBasho?.matches.find((m) => m.day === 1)?.boutId ?? "b1";
+    const day2BoutId = world.competition.basho?.matches.find((m) => m.day === 2)?.boutId ?? "b2";
+    const day1BoutId = world.competition.basho?.matches.find((m) => m.day === 1)?.boutId ?? "b1";
     world = {
       ...world,
       boutTactics: {
@@ -82,28 +82,30 @@ describe("§3 Torikumi posting cadence (rolling lookahead)", () => {
       },
     };
     world = advanceBashoDay(world);
-    expect(world.currentBasho?.day).toBe(2);
-    expect(world.currentBasho?.postedThroughDay).toBe(3);
-    expect(world.currentBasho?.matches.some((m) => m.day === 3)).toBe(true);
+    expect(world.competition.basho?.day).toBe(2);
+    expect(world.competition.basho?.postedThroughDay).toBe(3);
+    expect(world.competition.basho?.matches.some((m) => m.day === 3)).toBe(true);
     expect(world.boutTactics?.[day2BoutId]).toBe("henka_dodge");
     expect(world.boutTactics?.[day1BoutId]).toBeUndefined();
 
     // Jump to Day 13 and advance to Day 14: Day 15 must NOT be posted yet.
     world = {
       ...world,
-      currentBasho: { ...world.currentBasho!, day: 13, currentDay: 13, postedThroughDay: 14 },
+      competition: {
+        basho: { ...world.competition.basho!, day: 13, currentDay: 13, postedThroughDay: 14 },
+      },
     };
     world = resolveImpacts(world, [ensureRollingTorikumi(world, 14)]);
     world = advanceBashoDay(world);
-    expect(world.currentBasho?.day).toBe(14);
-    expect(world.currentBasho?.postedThroughDay).toBe(14);
-    expect(world.currentBasho?.matches.some((m) => m.day === 15)).toBe(false);
+    expect(world.competition.basho?.day).toBe(14);
+    expect(world.competition.basho?.postedThroughDay).toBe(14);
+    expect(world.competition.basho?.matches.some((m) => m.day === 15)).toBe(false);
 
     // Advance from Day 14 → Day 15: Day 15 (Senshuraku) is now posted.
     world = advanceBashoDay(world);
-    expect(world.currentBasho?.day).toBe(15);
-    expect(world.currentBasho?.postedThroughDay).toBe(15);
-    expect(world.currentBasho?.matches.some((m) => m.day === 15)).toBe(true);
+    expect(world.competition.basho?.day).toBe(15);
+    expect(world.competition.basho?.postedThroughDay).toBe(15);
+    expect(world.competition.basho?.matches.some((m) => m.day === 15)).toBe(true);
   });
 
   it("keeps every posted bout on withdrawal — published cards are locked and resolve as fusenshō", () => {
@@ -114,10 +116,10 @@ describe("§3 Torikumi posting cadence (rolling lookahead)", () => {
     const withdrawImpact = withdrawRikishi(world, "m-1");
     world = resolveImpacts(world, [withdrawImpact]);
 
-    const day1WithM1 = (world.currentBasho?.matches ?? []).filter(
+    const day1WithM1 = (world.competition.basho?.matches ?? []).filter(
       (m) => m.day === 1 && (m.eastRikishiId === "m-1" || m.westRikishiId === "m-1")
     );
-    const day2WithM1 = (world.currentBasho?.matches ?? []).filter(
+    const day2WithM1 = (world.competition.basho?.matches ?? []).filter(
       (m) => m.day === 2 && (m.eastRikishiId === "m-1" || m.westRikishiId === "m-1")
     );
     // Real JSA rule: once a day's card is published it is LOCKED — both
@@ -127,6 +129,6 @@ describe("§3 Torikumi posting cadence (rolling lookahead)", () => {
 
     // Reconciliation never rewrites the card — only the kyūjō flag moves.
     const noop = reconcileFutureScheduleForWithdrawals(world, "m-1");
-    expect(noop.worldFields?.currentBasho).toBeUndefined();
+    expect(noop.competitionUpdates?.basho).toBeUndefined();
   });
 });

@@ -140,7 +140,7 @@ describe("V20-E5 — maezumo exclusion", () => {
     world.rikishi.set(filler.id, filler);
     world.rikishi.set(opp.id, opp);
     world.activeRikishiIds = new Set([filler.id, opp.id]);
-    world.currentBasho = MockFactory.createBasho({ standings: new Map() });
+    world.competition.basho = MockFactory.createBasho({ standings: new Map() });
 
     const impact = applyBoutResult(
       world,

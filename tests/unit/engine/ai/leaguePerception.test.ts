@@ -27,7 +27,7 @@ describe("buildLeaguePerception", () => {
     basho.standings.set("r1", { wins: 5, losses: 0 });
     basho.standings.set("r2", { wins: 4, losses: 1 });
     basho.standings.set("r3", { wins: 1, losses: 4 });
-    world.currentBasho = basho;
+    world.competition.basho = basho;
 
     const result = buildLeaguePerception(world);
     const makuuchi = result.divisionPressures["makuuchi"];
@@ -48,7 +48,7 @@ describe("buildLeaguePerception", () => {
     world.rikishi.set("r2", r2);
     basho.standings.set("r1", { wins: 8, losses: 2 });
     basho.standings.set("r2", { wins: 7, losses: 3 });
-    world.currentBasho = basho;
+    world.competition.basho = basho;
 
     const result = buildLeaguePerception(world);
     expect(result.yushoRace.leaders).toHaveLength(2);
@@ -66,7 +66,7 @@ describe("buildLeaguePerception", () => {
     world.rikishi.set("r2", r2);
     basho.standings.set("r1", { wins: 14, losses: 1 });
     basho.standings.set("r2", { wins: 12, losses: 3 });
-    world.currentBasho = basho;
+    world.competition.basho = basho;
 
     const result = buildLeaguePerception(world);
     expect(result.yushoRace.isClinched).toBe(true);

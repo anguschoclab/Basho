@@ -206,9 +206,9 @@ function pushKyujoDecisions(
   existing: LoopDecision[],
   out: LoopDecision[]
 ): void {
-  if (world.cyclePhase === "active_basho" && world.currentBasho) {
-    const bashoDay = world.currentBasho.day;
-    const todayMatches = world.currentBasho.matches.filter((m) => m.day === bashoDay && !m.result);
+  if (world.cyclePhase === "active_basho" && world.competition.basho) {
+    const bashoDay = world.competition.basho.day;
+    const todayMatches = world.competition.basho.matches.filter((m) => m.day === bashoDay && !m.result);
     for (const match of todayMatches) {
       const eastR = match.eastRikishiId ? world.rikishi.get(match.eastRikishiId) : undefined;
       const westR = match.westRikishiId ? world.rikishi.get(match.westRikishiId) : undefined;
@@ -435,7 +435,7 @@ export function applyDecisionEffect(
           "injury_withdrawal",
           {
             area: r.injuryStatus?.location ?? r.currentInjury?.area ?? "leg",
-            day: world.currentBasho?.day ?? 1,
+            day: world.competition.basho?.day ?? 1,
           },
           `kyujo-${rikishiId}-${world.week ?? 0}`
         );

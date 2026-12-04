@@ -386,7 +386,7 @@ function applyFixture(east: Rikishi, west: Rikishi) {
 }
 
 function metricsOf(impact: ReturnType<typeof applyBoutResult>, id: string) {
-  const basho = impact.worldFields?.currentBasho as BashoState | undefined;
+  const basho = impact.worldFields?.competition.basho as BashoState | undefined;
   return basho?.boutMetrics?.[id] as
     { tachiaiWins?: number; tachiaiWonButLost?: number; pullWins?: number } | undefined;
 }

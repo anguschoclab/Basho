@@ -86,14 +86,14 @@ describe("publishBanzukeUpdate — golden master", () => {
     const world = postBashoWorld();
     const ozeki = world.rikishi.get("r_ozeki")!;
     ozeki.careerHistory = [{ bashoId: "prev", isYusho: true, wins: 13, rank: "ozeki" }] as never;
-    world.currentBasho!.standings.set("r_ozeki", { wins: 14, losses: 1, absences: 0 });
+    world.competition.basho!.standings.set("r_ozeki", { wins: 14, losses: 1, absences: 0 });
     world.history.ledger = [makeResultFixture("r_ozeki")];
     expect(digest(publishBanzukeUpdate(world))).toMatchSnapshot();
   });
 
   it("yokozuna with make-koshi → council pressure events", () => {
     const world = postBashoWorld();
-    world.currentBasho!.standings.set("r_yoko", { wins: 5, losses: 10, absences: 0 });
+    world.competition.basho!.standings.set("r_yoko", { wins: 5, losses: 10, absences: 0 });
     expect(digest(publishBanzukeUpdate(world))).toMatchSnapshot();
   });
 });

@@ -24,7 +24,7 @@ export function withdrawRikishi(world: WorldState, rikishiId: string): StateImpa
     "injury_withdrawal",
     {
       area: r.injuryStatus?.location ?? r.currentInjury?.area ?? "leg",
-      day: world.currentBasho?.day ?? 1,
+      day: world.competition.basho?.day ?? 1,
       reason: isInBoutInjury ? "in-bout injury" : "injury",
     },
     `withdraw-${rikishiId}-${world.week ?? 0}`
@@ -75,14 +75,14 @@ export function treatInjury(world: WorldState, rikishiId: string, weeks: number)
       recentlyReturnedFromInjury: true,
     });
     builder.updateRikishiNestedField(rikishiId, "currentInjury", undefined);
-    if (r.isKyujo && world.cyclePhase === "active_basho" && world.currentBasho) {
-      builder.updateWorldField("currentBasho", {
-        ...world.currentBasho,
+    if (r.isKyujo && world.cyclePhase === "active_basho" && world.competition.basho) {
+      builder.updateCompetition({ basho: {
+        ...world.competition.basho,
         reenteredOnDay: {
-          ...(world.currentBasho.reenteredOnDay ?? {}),
-          [rikishiId]: world.currentBasho.day,
+          ...(world.competition.basho.reenteredOnDay ?? {}),
+          [rikishiId]: world.competition.basho.day,
         },
-      });
+      } });
     }
   } else {
     builder.updateRikishi(rikishiId, {

@@ -28,7 +28,7 @@ export function triggerPreBashoJournalism(world: WorldState): StateImpact {
   const rng = rngForWorld(
     world,
     "media",
-    `pre_basho_${world.year}_${world.currentBasho?.name}_${world.week ?? 0}_${headlineMintSeq(world.economy.mediaState)}`
+    `pre_basho_${world.year}_${world.competition.basho?.name}_${world.week ?? 0}_${headlineMintSeq(world.economy.mediaState)}`
   );
   const week = world.week ?? 0;
   const headlines: MediaHeadline[] = [];

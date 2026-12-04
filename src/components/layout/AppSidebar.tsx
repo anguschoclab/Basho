@@ -40,7 +40,7 @@ export function AppSidebar() {
     : undefined;
 
   const inBasho = world?.cyclePhase === "active_basho";
-  const bashoDay = world?.currentBasho?.day;
+  const bashoDay = world?.competition.basho?.day;
   const fundsLow =
     playerHeya && ["tight", "critical", "desperate"].includes(playerHeya.runwayBand ?? "");
   const fundsCritical =

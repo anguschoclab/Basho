@@ -503,8 +503,8 @@ function auditPooledArrayRefs(ctx: AuditCtx): void {
 /** currentBasho + globalCup structures. */
 function auditTournaments(ctx: AuditCtx): void {
   const { world, sets, add, checkRef, checkIdFieldInArray } = ctx;
-  if (world.currentBasho) {
-    const basho = world.currentBasho;
+  if (world.competition.basho) {
+    const basho = world.competition.basho;
     checkIdFieldInArray("currentBasho.matches", basho.matches);
     const seenBoutIds = new Set<string>();
     for (const m of basho.matches ?? []) {

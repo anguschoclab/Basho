@@ -434,7 +434,7 @@ test(`Year of Bashos: 6 honbasho, calendar rollover, banzuke movement, award + w
   }
   const newYearWorld = await waitForWorld(
     page,
-    `(w) => w.year >= ${startWorld.year + 1} || (w.currentBasho && w.currentBasho.year >= ${
+    `(w) => w.year >= ${startWorld.year + 1} || (w.competition.basho && w.competition.basho.year >= ${
       startWorld.year + 1
     })`,
     120_000
@@ -458,7 +458,7 @@ test(`Year of Bashos: 6 honbasho, calendar rollover, banzuke movement, award + w
   expect(monthsSeen.size, "all 12 calendar months passed").toBe(12);
   expect(
     newYearWorld.year >= startWorld.year + 1 ||
-      (newYearWorld.currentBasho?.year ?? 0) >= startWorld.year + 1,
+      (newYearWorld.competition.basho?.year ?? 0) >= startWorld.year + 1,
     "year ticked over"
   ).toBe(true);
   expect(newYearWorld.calendar?.month, "month is in range").toBeGreaterThanOrEqual(1);

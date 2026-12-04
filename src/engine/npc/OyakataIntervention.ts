@@ -46,7 +46,7 @@ export function applyOyakataIntervention(world: WorldState, rikishiId: string): 
     return { success: false, reason: "Not during active basho", impact: builder.build() };
   }
 
-  const basho = world.currentBasho;
+  const basho = world.competition.basho;
   if (!basho) {
     return { success: false, reason: "No active basho", impact: builder.build() };
   }

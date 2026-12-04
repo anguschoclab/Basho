@@ -135,7 +135,7 @@ describe("applyBoutResult edge-crisis metrics (PR #939)", () => {
 
   it("counts edge_crisis+escaped log entries toward edgeCrisisSurvived and comebackWins", () => {
     const world = makeBashoWorld();
-    const match = world.currentBasho!.matches[0];
+    const match = world.competition.basho!.matches[0];
     const result = {
       boutId: "b1",
       winner: "east",
@@ -162,7 +162,7 @@ describe("applyBoutResult edge-crisis metrics (PR #939)", () => {
 
     const impact = applyBoutResult(world, match, result);
     const next = resolveImpacts(world, [impact]);
-    const metrics = next.currentBasho!.boutMetrics?.["east"];
+    const metrics = next.competition.basho!.boutMetrics?.["east"];
     expect(metrics?.edgeCrisisSurvived).toBe(2);
     expect(metrics?.comebackWins).toBe(1);
   });

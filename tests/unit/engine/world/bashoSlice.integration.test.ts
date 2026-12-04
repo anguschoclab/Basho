@@ -78,7 +78,7 @@ describe("bashoSlice integration (full day simulation)", () => {
     const world = makeWorld(1, 2);
     const impact = phase01_basho_bouts(world);
     const result = resolveImpacts(world, [impact]);
-    const basho = result.currentBasho!;
+    const basho = result.competition.basho!;
     const day1Matches = basho.matches.filter((m) => m.day === 1);
     for (const m of day1Matches) {
       expect(m.result).toBeDefined();
@@ -89,14 +89,14 @@ describe("bashoSlice integration (full day simulation)", () => {
     const world = makeWorld(1, 1);
     const impact = phase01_basho_bouts(world);
     const result = resolveImpacts(world, [impact]);
-    expect(result.currentBasho!.day).toBe(2);
+    expect(result.competition.basho!.day).toBe(2);
   });
 
   it("Test 16.3: simulating bout-by-bout via simulateBoutForToday produces consistent state", () => {
     const world = makeWorld(1, 2);
     const r1 = simulateBoutForToday(world, 0);
     const r2 = simulateBoutForToday(r1.world, 0);
-    const basho = r2.world.currentBasho!;
+    const basho = r2.world.competition.basho!;
     const day1Matches = basho.matches.filter((m) => m.day === 1);
     const resolved = day1Matches.filter((m) => m.result);
     expect(resolved.length).toBe(2);
@@ -121,10 +121,10 @@ describe("bashoSlice integration (full day simulation)", () => {
       const impact = phase01_basho_bouts(currentWorld);
       currentWorld = resolveImpacts(currentWorld, [impact]);
       // phase01 advances the day, so we need to check if basho is still active
-      const basho = currentWorld.currentBasho;
+      const basho = currentWorld.competition.basho;
       if (!basho || basho.day > 15) break;
     }
-    const basho = currentWorld.currentBasho!;
+    const basho = currentWorld.competition.basho!;
     const resolved = basho.matches.filter((m: MatchSchedule) => m.result);
     expect(resolved.length).toBe(15);
   });
@@ -132,13 +132,13 @@ describe("bashoSlice integration (full day simulation)", () => {
   it("Test 16.6: advanceBashoDay increases day by 1", () => {
     const world = makeWorld(5, 1);
     const result = advanceBashoDay(world);
-    expect(result.currentBasho!.day).toBe(6);
+    expect(result.competition.basho!.day).toBe(6);
   });
 
   it("Test 16.7: advanceBashoDay at day 15 does not go beyond 15", () => {
     const world = makeWorld(15, 1);
     const result = advanceBashoDay(world);
     // Day 16 means basho is over
-    expect(result.currentBasho!.day).toBeGreaterThanOrEqual(16);
+    expect(result.competition.basho!.day).toBeGreaterThanOrEqual(16);
   });
 });

@@ -23,7 +23,7 @@ vi.mock("@/engine/core/world", () => ({
   startBasho: vi.fn((world: unknown) => world),
   advanceBashoDay: vi.fn((world: any) => ({
     ...world,
-    currentBasho: { ...world.currentBasho, day: (world.currentBasho?.day ?? 0) + 1 },
+    currentBasho: { ...world.competition.basho, day: (world.competition.basho?.day ?? 0) + 1 },
   })),
   simulateBoutForToday: vi.fn((world: unknown) => ({ world, result: null })),
   endBasho: vi.fn((world: unknown) => world),

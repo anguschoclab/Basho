@@ -38,9 +38,9 @@ export function bashoSlice(state: GameState, action: GameAction): GameState {
     }
 
     case "ADVANCE_DAY": {
-      if (!state.world.currentBasho) return state;
+      if (!state.world.competition.basho) return state;
       const world = worldEngine.advanceBashoDay(state.world);
-      const day = world.currentBasho?.day ?? 0;
+      const day = world.competition.basho?.day ?? 0;
       if (day > BASHO_FINAL_DAY) {
         return { ...state, world, phase: "basho_results", uiWorldRevision: bump + 1 };
       }
@@ -76,7 +76,7 @@ export function bashoSlice(state: GameState, action: GameAction): GameState {
       };
 
     case "SIMULATE_ALL_BOUTS": {
-      if (!state.world.currentBasho) return state;
+      if (!state.world.competition.basho) return state;
       const { world, lastResult } = simulateTodaysBouts(state, state.world);
       return {
         ...state,
@@ -91,7 +91,7 @@ export function bashoSlice(state: GameState, action: GameAction): GameState {
       return { ...state, phase: "day_results" };
 
     case "END_BASHO": {
-      if (!state.world.currentBasho) return state;
+      if (!state.world.competition.basho) return state;
       let world = worldEngine.endBasho(state.world);
       const banzukeImpact = worldEngine.publishBanzukeUpdate(world);
       world = resolveImpacts(world, [banzukeImpact]);
@@ -126,8 +126,8 @@ function simulateSingleBout(
   bump: number
 ): GameState {
   if (!state.world) return state;
-  if (!state.world.currentBasho) return state;
-  const basho = state.world.currentBasho;
+  if (!state.world.competition.basho) return state;
+  const basho = state.world.competition.basho;
   const todays = basho.matches.filter((m) => m.day === basho.day && !m.result);
   // V21-06: two index domains used to be conflated here — the no-boutId
   // path read action.boutIndex as an index into the UNPLAYED list while
@@ -173,7 +173,7 @@ function simulateTodaysBouts(
 ): { world: WorldState; lastResult: BoutResult | null } {
   let world = startWorld;
   let lastResult: BoutResult | null = null;
-  const basho = world.currentBasho;
+  const basho = world.competition.basho;
   if (!basho) return { world, lastResult };
   const todays = (basho.matches ?? []).filter((m) => m.day === basho.day && !m.result);
   for (const match of todays) {

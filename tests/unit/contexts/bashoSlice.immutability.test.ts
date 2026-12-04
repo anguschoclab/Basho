@@ -9,10 +9,10 @@ vi.mock("@/state/game/gameHelpers", () => ({
 vi.mock("@/engine/core/world", () => ({
   advanceBashoDay: vi.fn((world: any) => ({
     ...world,
-    currentBasho: { ...world.currentBasho, day: world.currentBasho.day + 1 },
+    currentBasho: { ...world.competition.basho, day: world.competition.basho.day + 1 },
   })),
   simulateBoutForToday: vi.fn((world: any) => {
-    const basho = world.currentBasho;
+    const basho = world.competition.basho;
     if (!basho) return { world };
     const todays = (basho.matches ?? []).filter((m: any) => m.day === basho.day && !m.result);
     if (todays.length === 0) return { world };
@@ -63,21 +63,21 @@ describe("P3.4: bashoSlice immutability", () => {
 
   it("ADVANCE_DAY does not mutate state.world", () => {
     const state = makeState(5);
-    const originalDay = (state.world as any).currentBasho.day;
-    const originalMatches = (state.world as any).currentBasho.matches;
+    const originalDay = (state.world as any).competition.basho.day;
+    const originalMatches = (state.world as any).competition.basho.matches;
 
     bashoSlice(state, { type: "ADVANCE_DAY" } as GameAction);
 
-    expect((state.world as any).currentBasho.day).toBe(originalDay);
-    expect((state.world as any).currentBasho.matches).toBe(originalMatches);
+    expect((state.world as any).competition.basho.day).toBe(originalDay);
+    expect((state.world as any).competition.basho.matches).toBe(originalMatches);
   });
 
   it("SIMULATE_BOUT does not mutate state.world", () => {
     const state = makeState(5);
-    const originalMatches = (state.world as any).currentBasho.matches;
+    const originalMatches = (state.world as any).competition.basho.matches;
 
     bashoSlice(state, { type: "SIMULATE_BOUT", boutIndex: 0 } as GameAction);
 
-    expect((state.world as any).currentBasho.matches).toBe(originalMatches);
+    expect((state.world as any).competition.basho.matches).toBe(originalMatches);
   });
 });

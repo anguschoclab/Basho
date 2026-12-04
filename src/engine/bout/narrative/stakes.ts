@@ -340,8 +340,8 @@ function beatLeaderboard(p: PbpPipeline): void {
   const { day, east, preBoutRng, push, world } = p;
   // 3p. Leaderboard summary (days 5+, when leader has enough wins) — scoped
   // to the bout's division; the standings map mixes every division.
-  if (day >= 5 && world.currentBasho) {
-    const standings = world.currentBasho.standings;
+  if (day >= 5 && world.competition.basho) {
+    const standings = world.competition.basho.standings;
     let maxWins = 0;
     const leaders: string[] = [];
     let chasers = 0;
@@ -382,8 +382,8 @@ function beatLeaderboard(p: PbpPipeline): void {
 function beatPlayoffImplications(p: PbpPipeline): void {
   const { east, preBoutRng, push, west, world } = p;
   // 3p2. Yusho contention / playoff implications
-  if (world.currentBasho) {
-    if (isYushoContention(east, west, world.currentBasho, world)) {
+  if (world.competition.basho) {
+    if (isYushoContention(east, west, world.competition.basho, world)) {
       push(
         BardEngine.resolve(preBoutRng, "pre_bout.yusho_race", {
           EAST: east.shikona,
@@ -395,7 +395,7 @@ function beatPlayoffImplications(p: PbpPipeline): void {
         ["yusho_race"]
       );
     }
-    if (isPlayoffScenario(east, west, world.currentBasho, world)) {
+    if (isPlayoffScenario(east, west, world.competition.basho, world)) {
       push(
         BardEngine.resolve(preBoutRng, "pre_bout.playoff_implications", {
           EAST: east.shikona,
@@ -409,7 +409,7 @@ function beatPlayoffImplications(p: PbpPipeline): void {
     }
     // W AA — "must win to force a playoff": one (or both) a win behind the
     // leader on senshuraku.
-    const decider = getTitleDecider(east, west, world.currentBasho, world);
+    const decider = getTitleDecider(east, west, world.competition.basho, world);
     if (decider) {
       const leaderName =
         decider.leaderIds.map((id) => world.rikishi.get(id)?.shikona ?? "").join(" and ") ||
@@ -597,8 +597,8 @@ function beatCoLeader(p: PbpPipeline): void {
   const { day, east, preBoutRng, push, west, world } = p;
   // 3p6. Co-leader callout — a participant tied for the lead gets the
   // "co-leader X at W-L" framing broadcasts use.
-  if (day >= 5 && world.currentBasho) {
-    const standings = world.currentBasho.standings;
+  if (day >= 5 && world.competition.basho) {
+    const standings = world.competition.basho.standings;
     let maxWins = 0;
     let leaders = 0;
     for (const [rid, rec] of standings) {
@@ -787,7 +787,7 @@ function beatGripPreview(p: PbpPipeline): void {
 function beatOneKimariteStreak(p: PbpPipeline): void {
   const { east, preBoutRng, push, west, world } = p;
   // W G: every win this basho by the same kimarite (≥3 wins).
-  const metrics = world?.currentBasho?.boutMetrics;
+  const metrics = world?.competition.basho?.boutMetrics;
   if (!metrics) return;
   for (const r of [east, west]) {
     const used = metrics[r.id]?.kimariteUsed;
@@ -873,7 +873,7 @@ const MEETING_MILESTONES = new Set([10, 20, 30, 40, 50, 75, 100]);
 function beatSignatureGrip(p: PbpPipeline): void {
   const { east, preBoutRng, push, west, world } = p;
   // W M: a preferrer who wins day after day once he lands his grip.
-  const metrics = world?.currentBasho?.boutMetrics;
+  const metrics = world?.competition.basho?.boutMetrics;
   if (!metrics) return;
   for (const r of [east, west]) {
     const pref = r.combatProfile?.preferredGrip;
@@ -1021,9 +1021,9 @@ function beatSanyakuArcs(p: PbpPipeline): void {
 
 function beatPostHenkaScrutiny(p: PbpPipeline): void {
   const { day, east, preBoutRng, push, west, world } = p;
-  if (day <= 1 || !world.currentBasho?.boutMetrics) return;
+  if (day <= 1 || !world.competition.basho?.boutMetrics) return;
   for (const r of [east, west]) {
-    if (world.currentBasho.boutMetrics[r.id]?.lastHenkaDay !== day - 1) continue;
+    if (world.competition.basho.boutMetrics[r.id]?.lastHenkaDay !== day - 1) continue;
     push(
       BardEngine.resolve(preBoutRng, "pre_bout.post_henka_scrutiny", {
         SHIKONA: r.shikona,
@@ -1156,7 +1156,7 @@ function beatWeekTwoSurge(p: PbpPipeline): void {
   const { east, preBoutRng, push, west, world } = p;
   // W P — "started 0-3, has turned it on in the second week": within-basho
   // turnaround derived from the per-bout MatchResultLog for this basho.
-  const basho = world.currentBasho;
+  const basho = world.competition.basho;
   if (!basho) return;
   const bashoId = basho.id ?? `${basho.bashoName}-${world.year}`;
   for (const r of [east, west]) {
@@ -1185,7 +1185,7 @@ function beatOzekiBid(p: PbpPipeline): void {
   const { east, preBoutRng, push, west, world } = p;
   // W Q — "possibly even earn promotion to ozeki": a sekiwake/komusubi riding
   // consecutive strong bashos and still alive in the title race.
-  const basho = world.currentBasho;
+  const basho = world.competition.basho;
   for (const r of [east, west]) {
     if (!OZEKI_BID_RANKS.has(r.rank ?? "")) continue;
     if ((r.consecutiveStrongSekiwake ?? 0) < 1) continue;
@@ -1208,7 +1208,7 @@ function beatCollapseShadow(p: PbpPipeline): void {
   const { east, preBoutRng, push, west, world } = p;
   // W Q — "doubts that lingered from the September collapse": last basho closed
   // on a losing skid; this basho is going strong enough to dispel it.
-  const basho = world.currentBasho;
+  const basho = world.competition.basho;
   if (!basho) return;
   const bashoId = basho.id ?? `${basho.bashoName}-${world.year}`;
   for (const r of [east, west]) {
@@ -1299,7 +1299,7 @@ function beatTitlePedigree(p: PbpPipeline): void {
   // back-to-back, the other still looking for his first". Single-rikishi
   // contention is measured against the division lead (isYushoContention is
   // a both-sides predicate — not applicable here). One line per bout.
-  const basho = world.currentBasho;
+  const basho = world.competition.basho;
   for (const r of [east, west]) {
     const wins = r.currentBashoWins ?? 0;
     const inWindow =

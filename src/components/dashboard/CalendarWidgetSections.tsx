@@ -29,9 +29,9 @@ export function CalendarDateBlock({
       </div>
       <div className="text-sm text-muted-foreground">
         Week {world.calendar?.currentWeek ?? world.week}
-        {inBasho && world.currentBasho && (
+        {inBasho && world.competition.basho && (
           <span className="ml-2 font-medium text-foreground">
-            · Day {world.currentBasho.day}
+            · Day {world.competition.basho.day}
             <span className="font-display text-xs ml-0.5">日目</span>
           </span>
         )}

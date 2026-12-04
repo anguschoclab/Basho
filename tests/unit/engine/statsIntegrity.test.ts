@@ -37,7 +37,7 @@ describe("stats integrity (no NaN, no wipe)", () => {
     });
     world.rikishi.set("r1", r);
     world.activeRikishiIds = new Set(["r1"]);
-    world.currentBasho = makeMockBasho({
+    world.competition.basho = makeMockBasho({
       bashoName: "hatsu",
       standings: new Map([["r1", { wins: 9, losses: 6, absences: 0 }]]),
     });
@@ -67,7 +67,7 @@ describe("stats integrity (no NaN, no wipe)", () => {
     });
     world.rikishi.set("r1", r);
     world.activeRikishiIds = new Set(["r1"]);
-    world.currentBasho = makeMockBasho({
+    world.competition.basho = makeMockBasho({
       bashoName: "hatsu",
       standings: new Map([["r1", { wins: 9, losses: 6, absences: 0 }]]),
     });

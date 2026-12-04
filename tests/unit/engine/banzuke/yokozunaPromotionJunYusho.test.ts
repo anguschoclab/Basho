@@ -20,7 +20,7 @@ function makeBashoWorldForPromotion(opts: {
     history: [],
   });
 
-  world.currentBasho = makeMockBasho({
+  world.competition.basho = makeMockBasho({
     bashoName: "hatsu",
     standings: new Map([
       [opts.ozekiId, { wins: opts.currentWins, losses: opts.currentLosses, absences: 0 }],

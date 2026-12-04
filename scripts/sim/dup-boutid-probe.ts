@@ -21,7 +21,7 @@ const seenBasho = new Set<string>();
 
 for (let step = 0; step < 140; step++) {
   world = advanceDaysFast(world, 1, { autonomous: true });
-  const b = world.currentBasho;
+  const b = world.competition.basho;
   if (!b || !b.isActive) continue;
   if (seenBasho.has(`${b.id}#${b.day}`)) continue;
   seenBasho.add(`${b.id}#${b.day}`);

@@ -135,7 +135,7 @@ describe("V18 worker sync ordering — uiWorldRevision must beat TICK_DAY", () =
 
     // Sanity: the interactive path really did resolve b1 on the main thread —
     // there is a real post-bout world to lose.
-    const resolved = result.current.state.world!.currentBasho!.matches.find(
+    const resolved = result.current.state.world!.competition.basho!.matches.find(
       (m) => m.boutId === "b1"
     );
     expect(resolved?.result, "sanity: SIMULATE_ALL_BOUTS resolved b1").toBeDefined();
@@ -158,7 +158,7 @@ describe("V18 worker sync ordering — uiWorldRevision must beat TICK_DAY", () =
       result.current.advanceDay();
     });
 
-    const resolved = result.current.state.world!.currentBasho!.matches.find(
+    const resolved = result.current.state.world!.competition.basho!.matches.find(
       (m) => m.boutId === "b1"
     );
     expect(resolved?.result, "sanity: SIMULATE_BOUT resolved b1").toBeDefined();

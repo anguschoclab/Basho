@@ -63,7 +63,7 @@ function publishBanzukeForSim(
   bashoResult: ReturnType<typeof simulateEntireBasho>,
   bashoName: BashoName
 ): WorldState {
-  const authoritativeStandings = currentWorld.currentBasho?.standings;
+  const authoritativeStandings = currentWorld.competition.basho?.standings;
   const source =
     authoritativeStandings && authoritativeStandings.size > 0
       ? authoritativeStandings
@@ -80,8 +80,8 @@ function publishBanzukeForSim(
     ...currentWorld,
     cyclePhase: "post_basho",
     runtime: { postBashoDays: 7 },
-    currentBasho: currentWorld.currentBasho
-      ? { ...currentWorld.currentBasho, standings: standingsForPublish }
+    currentBasho: currentWorld.competition.basho
+      ? { ...currentWorld.competition.basho, standings: standingsForPublish }
       : {
           bashoName,
           year: currentWorld.year,

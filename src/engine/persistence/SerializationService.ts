@@ -148,7 +148,6 @@ function serializeWorld(world: WorldState): SerializedWorldState {
     activeRikishiIds: Array.from(world.activeRikishiIds),
     oyakata: mapToObject(world.oyakata),
     staff: mapToObject(world.staff || new Map()),
-    currentBasho: world.currentBasho ? serializeBashoState(world.currentBasho) : undefined,
     lineage: world.lineage || [],
     events: world.events,
     rivalriesState: world.rivalriesState,
@@ -233,11 +232,11 @@ function serializeWorld(world: WorldState): SerializedWorldState {
       rikishiCouncil: world.economy.rikishiCouncil,
       encouragementLog: world.economy.encouragementLog,
     },
-    // Competition segment — fields migrate incrementally; bashoName/banzuke are
-    // JSON-safe. BashoState will need explicit Map handling when it migrates.
+    // Competition segment — bashoName/banzuke are JSON-safe; basho needs explicit Map handling.
     competition: {
       bashoName: world.competition?.bashoName,
       banzuke: world.competition?.banzuke,
+      basho: world.competition?.basho ? serializeBashoState(world.competition.basho) : undefined,
     },
     // Training segment — all four fields persist; per-heya runtime Maps use records.
     training: {
@@ -338,9 +337,6 @@ function deserializeWorld(serialized: SerializedWorldState): WorldState {
     oyakata: objectToMap(s.oyakata || {}),
     staff: objectToMap(s.staff || {}),
 
-    currentBasho: serialized.currentBasho
-      ? deserializeBashoState(serialized.currentBasho)
-      : undefined,
     lineage: s.lineage || [],
     events: s.events || { version: "1.0.0", log: [], dedupe: {} },
     rivalriesState: s.rivalriesState,
@@ -399,6 +395,7 @@ function deserializeWorld(serialized: SerializedWorldState): WorldState {
     competition: {
       bashoName: s.competition?.bashoName,
       banzuke: s.competition?.banzuke,
+      basho: s.competition?.basho ? deserializeBashoState(s.competition.basho) : undefined,
     },
     training: {
       heyaStates: objectToMap<HeyaTrainingState>(s.training?.heyaStates || {}),

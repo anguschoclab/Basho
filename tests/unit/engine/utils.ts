@@ -156,6 +156,7 @@ type MockWorldOverrides = Omit<Partial<WorldState>, "history" | "training"> & {
   sparringPairs?: WorldState["training"]["sparringPairs"];
   bashoNpcPosture?: WorldState["training"]["bashoNpcPosture"];
   customKeshoConfigs?: WorldState["training"]["customKeshoConfigs"];
+  currentBasho?: WorldState["competition"]["basho"];
   currentBashoName?: WorldState["competition"]["bashoName"];
   currentBanzuke?: WorldState["competition"]["banzuke"];
 };
@@ -209,6 +210,7 @@ function trainingFromOverrides(overrides: MockWorldOverrides): WorldState["train
 
 function competitionFromOverrides(overrides: MockWorldOverrides): WorldState["competition"] {
   const nested: Partial<WorldState["competition"]> = { ...(overrides.competition ?? {}) };
+  if (overrides.currentBasho !== undefined) nested.basho = overrides.currentBasho;
   if (overrides.currentBashoName !== undefined) nested.bashoName = overrides.currentBashoName;
   if (overrides.currentBanzuke !== undefined) nested.banzuke = overrides.currentBanzuke;
   return nested;

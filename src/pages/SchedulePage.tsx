@@ -17,7 +17,7 @@ import { ScheduleFilters, ScheduleBoutList } from "@/components/basho/ScheduleSe
 export default function SchedulePage() {
   const { state } = useGame();
   const world = state.world;
-  const currentBasho = world?.currentBasho;
+  const currentBasho = world?.competition.basho;
 
   const [selectedDivision, setSelectedDivision] = useState<Division>("makuuchi");
   // Manual pick is an override on the LIVE basho day — the old useState

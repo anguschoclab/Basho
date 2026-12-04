@@ -135,7 +135,7 @@ function checkPhaseTransition(
 
         const nextPhase: CyclePhase = "active_basho";
         builder.updateWorldField("cyclePhase", nextPhase);
-        builder.updateWorldField("currentBasho", basho);
+        builder.updateCompetition({ basho: basho });
 
         // §3 JSA rolling torikumi — the tick path must post Days 1+2 here
         // exactly like the interactive buildStartBashoImpact does:

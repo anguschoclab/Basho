@@ -22,7 +22,7 @@ import { graduateMaezumoRikishi } from "@/engine/basho/maezumoPrelims";
  * @returns The current BashoState or undefined if no basho is active
  */
 function getCurrentBasho(world: WorldState): BashoState | undefined {
-  return world.currentBasho;
+  return world.competition.basho;
 }
 
 /**

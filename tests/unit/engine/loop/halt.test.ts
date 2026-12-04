@@ -2,8 +2,10 @@ import { describe, it, expect } from "vitest";
 import { shouldHaltAdvance } from "@/engine/npc/decision/shouldHaltAdvance";
 import type { WorldState } from "@/engine/types/world";
 
-function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
+function makeWorld(overrides: Partial<WorldState> = {
+    competition: {},}): WorldState {
   return {
+    competition: {},
     year: 2025,
     week: 1,
     dayIndexGlobal: 0,
@@ -79,7 +81,10 @@ describe("P1.4: shouldHaltAdvance", () => {
   it("returns true when an active basho has passed senshuraku (day > 15)", () => {
     const world = makeWorld({
       cyclePhase: "active_basho",
-      currentBasho: { day: 16 } as unknown as WorldState["currentBasho"],
+      competition: {
+        basho: {
+    competition: {}, day: 16 },
+      } as unknown as WorldState["currentBasho"],
     });
     expect(shouldHaltAdvance(world)).toBe(true);
   });
@@ -87,7 +92,10 @@ describe("P1.4: shouldHaltAdvance", () => {
   it("returns false during active_basho on or before the final day", () => {
     const world = makeWorld({
       cyclePhase: "active_basho",
-      currentBasho: { day: 15 } as unknown as WorldState["currentBasho"],
+      competition: {
+        basho: {
+    competition: {}, day: 15 },
+      } as unknown as WorldState["currentBasho"],
     });
     expect(shouldHaltAdvance(world)).toBe(false);
   });
@@ -95,7 +103,10 @@ describe("P1.4: shouldHaltAdvance", () => {
   it("returns false for non-basho phases even with a stale currentBasho", () => {
     const world = makeWorld({
       cyclePhase: "interim",
-      currentBasho: { day: 20 } as unknown as WorldState["currentBasho"],
+      competition: {
+        basho: {
+    competition: {}, day: 20 },
+      } as unknown as WorldState["currentBasho"],
     });
     expect(shouldHaltAdvance(world)).toBe(false);
   });
@@ -103,7 +114,10 @@ describe("P1.4: shouldHaltAdvance", () => {
   it("returns true when basho is past day 15 AND a required decision exists", () => {
     const world = makeWorld({
       cyclePhase: "active_basho",
-      currentBasho: { day: 16 } as unknown as WorldState["currentBasho"],
+      competition: {
+        basho: {
+    competition: {}, day: 16 },
+      } as unknown as WorldState["currentBasho"],
       pendingDecisions: [{ id: "d1", required: true } as any],
     });
     expect(shouldHaltAdvance(world)).toBe(true);

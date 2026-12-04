@@ -68,7 +68,7 @@ function makeMoment(
  */
 export function selectKeyBouts(world: WorldState): KeyBoutMoment[] {
   // Primary path: currentBasho is still populated (during finalization)
-  const basho = world.currentBasho;
+  const basho = world.competition.basho;
   if (basho) {
     const moments = selectFromMatches(world, basho.matches, basho.bashoName);
     if (moments.length > 0) return moments;

@@ -60,7 +60,7 @@ test("JSA UI spot checks: raw roster count, juryo replay has no kensho, recap sh
             };
           }
         ).__BASHO_WORLD__;
-        const b = w?.currentBasho;
+        const b = w?.competition.basho;
         if (!b) return false;
         const today = b.matches.filter((m) => m.day === b.day);
         return today.length > 0 && today.every((m) => m.result);
@@ -133,7 +133,7 @@ test("JSA UI spot checks: raw roster count, juryo replay has no kensho, recap sh
           };
         }
       ).__BASHO_WORLD__;
-      const b = w?.currentBasho;
+      const b = w?.competition.basho;
       if (!b || !w?.rikishi) return null;
       const get =
         w.rikishi instanceof Map

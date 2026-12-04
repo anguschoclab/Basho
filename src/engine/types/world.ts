@@ -389,7 +389,6 @@ export interface WorldState {
   dayIndexGlobal: number;
   cyclePhase: CyclePhase;
 
-  currentBasho?: BashoState;
   /** Consecutive basho with no active yokozuna — used for prestige promotion. */
   yokozunaVacancyStreak?: number;
   rng?: SeededRNG;

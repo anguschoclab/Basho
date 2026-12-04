@@ -36,7 +36,7 @@ describe("promotion history in publishBanzukeUpdate", () => {
       year: 2025,
       standings: new Map([["r1", { wins: 12, losses: 3, absences: 0 }]]),
     });
-    world.currentBasho = basho;
+    world.competition.basho = basho;
     pushHistoryEntry(world, "r1");
 
     const impact = publishBanzukeUpdate(world);
@@ -56,7 +56,7 @@ describe("promotion history in publishBanzukeUpdate", () => {
       year: 2025,
       standings: new Map([["r1", { wins: 4, losses: 11, absences: 0 }]]),
     });
-    world.currentBasho = basho;
+    world.competition.basho = basho;
     pushHistoryEntry(world);
 
     const impact = publishBanzukeUpdate(world);
@@ -80,7 +80,7 @@ describe("promotion history in publishBanzukeUpdate", () => {
       year: 2025,
       standings: new Map([["r1", { wins: 7, losses: 8, absences: 0 }]]),
     });
-    world.currentBasho = basho;
+    world.competition.basho = basho;
     pushHistoryEntry(world);
 
     const impact = publishBanzukeUpdate(world);
@@ -102,7 +102,7 @@ describe("promotion history in publishBanzukeUpdate", () => {
       year: 2025,
       standings: new Map([["r1", { wins: 14, losses: 1, absences: 0 }]]),
     });
-    world.currentBasho = basho;
+    world.competition.basho = basho;
     pushHistoryEntry(world, "r1");
 
     const impact = publishBanzukeUpdate(world);
@@ -123,7 +123,7 @@ describe("promotion history in publishBanzukeUpdate", () => {
       year: 2025,
       standings: new Map([["r1", { wins: 13, losses: 2, absences: 0 }]]),
     });
-    world.currentBasho = basho;
+    world.competition.basho = basho;
     pushHistoryEntry(world, "r1");
 
     const impact = publishBanzukeUpdate(world);
@@ -143,7 +143,7 @@ describe("promotion history in publishBanzukeUpdate", () => {
       year: 2025,
       standings: new Map([["r1", { wins: 7, losses: 0, absences: 0 }]]),
     });
-    world.currentBasho = basho;
+    world.competition.basho = basho;
     pushHistoryEntry(world, "r1");
 
     const impact = publishBanzukeUpdate(world);
@@ -164,7 +164,7 @@ describe("promotion history in publishBanzukeUpdate", () => {
       year: 2025,
       standings: new Map([["r1", { wins: 12, losses: 3, absences: 0 }]]),
     });
-    world.currentBasho = basho;
+    world.competition.basho = basho;
     pushHistoryEntry(world, "r1");
 
     const impact = publishBanzukeUpdate(world);
@@ -213,7 +213,7 @@ describe("promotion history in publishBanzukeUpdate", () => {
       year: 2025,
       standings: new Map([["r1", { wins: 12, losses: 3, absences: 0 }]]),
     });
-    world.currentBasho = basho;
+    world.competition.basho = basho;
     pushHistoryEntry(world, "r1");
 
     const impact = publishBanzukeUpdate(world);
@@ -268,7 +268,7 @@ describe("promotion history in publishBanzukeUpdate", () => {
       year: 2025,
       standings: new Map([["r1", { wins: 12, losses: 3, absences: 0 }]]),
     });
-    world.currentBasho = basho;
+    world.competition.basho = basho;
     pushHistoryEntry(world, "r1");
 
     const impact = publishBanzukeUpdate(world);
@@ -283,7 +283,7 @@ describe("promotion history in publishBanzukeUpdate", () => {
       year: 2025,
       standings: new Map([["r-missing", { wins: 12, losses: 3, absences: 0 }]]),
     });
-    world.currentBasho = basho;
+    world.competition.basho = basho;
     pushHistoryEntry(world, "r-missing");
 
     // Should not throw

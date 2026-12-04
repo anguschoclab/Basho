@@ -50,7 +50,8 @@ function makeWorld(winnerFatigue: number = 0, loserFatigue: number = 0): WorldSt
       ],
     ]),
     calendar: { currentWeek: 1, month: 1, currentDay: 1 },
-    currentBasho: {
+    competition: {
+      basho: {
       id: "test-basho",
       year: 2025,
       currentDay: 1,
@@ -63,9 +64,8 @@ function makeWorld(winnerFatigue: number = 0, loserFatigue: number = 0): WorldSt
       ]),
       isActive: true,
     },
-    economy: {},
-    competition: {},
-  } as unknown as WorldState;
+    },
+    economy: {},  } as unknown as WorldState;
 }
 
 function makeMatch(): MatchSchedule {

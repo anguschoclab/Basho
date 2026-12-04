@@ -22,12 +22,13 @@ function mkWorld(
 ): WorldState {
   const rMap = new Map<string, Rikishi>();
   for (const r of rikishi) rMap.set(r.id, r);
-  return {
-    rikishi: rMap,
-    currentBasho: {
+  return {    rikishi: rMap,
+    competition: {
+      basho: {
       day: 5,
       standings,
       matches: [],
+    },
     },
   } as unknown as WorldState;
 }
@@ -63,17 +64,19 @@ describe("selectMakuuchiStandings", () => {
   });
 
   it("returns empty array when no currentBasho", () => {
-    const world = {
-      rikishi: new Map(),
-      currentBasho: null,
+    const world = {      rikishi: new Map(),
+      competition: {
+        basho: null,
+      },
     } as unknown as WorldState;
     expect(selectMakuuchiStandings(world)).toEqual([]);
   });
 
   it("returns empty array when no standings map", () => {
-    const world = {
-      rikishi: new Map(),
-      currentBasho: { day: 1, standings: undefined, matches: [] },
+    const world = {      rikishi: new Map(),
+      competition: {
+        basho: { day: 1, standings: undefined, matches: [] },
+      },
     } as unknown as WorldState;
     expect(selectMakuuchiStandings(world)).toEqual([]);
   });

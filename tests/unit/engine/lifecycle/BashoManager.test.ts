@@ -8,7 +8,9 @@ import type { WorldState } from "@/engine/types/world";
 function makeWorldForBasho(): WorldState {
   return MockFactory.createWorld({
     cyclePhase: "pre_basho",
-    currentBasho: undefined,
+    competition: {
+      basho: undefined,
+    },
     events: { version: "1.0.0", log: [], dedupe: {} },
   });
 }
@@ -24,7 +26,7 @@ describe("BashoManager.buildStartBashoImpact — EventBus migration", () => {
     if (impact.events) {
       const bashoEvent = impact.events.find((e: any) => e.type === "BASHO_STATUS");
       expect(bashoEvent).toBeDefined();
-    } else if (impact.currentBasho) {
+    } else if (impact.competition.basho) {
       // If it still returns WorldState, this test will fail
       expect(true).toBe(false);
     }
@@ -37,7 +39,7 @@ describe("BashoManager.buildStartBashoImpact — EventBus migration", () => {
 
     const impact = result as any;
     if (impact.worldFields) {
-      expect(impact.worldFields.currentBasho).toBeDefined();
+      expect(impact.competitionUpdates.basho).toBeDefined();
       expect(impact.worldFields.cyclePhase).toBe("active_basho");
     } else {
       expect(true).toBe(false);

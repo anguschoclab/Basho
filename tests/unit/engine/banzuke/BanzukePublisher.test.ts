@@ -27,7 +27,7 @@ describe("BanzukePublisher", () => {
         bashoName: "hatsu",
         standings: new Map([["r1", { wins: 14, losses: 1, absences: 0 }]]),
       });
-      world.currentBasho = basho;
+      world.competition.basho = basho;
 
       world.history.ledger.push({
         year: 2025,
@@ -70,7 +70,7 @@ describe("BanzukePublisher", () => {
         bashoName: "hatsu",
         standings: new Map([["r1", { wins: 9, losses: 6, absences: 0 }]]), // < 10 is subpar
       });
-      world.currentBasho = basho;
+      world.competition.basho = basho;
 
       world.history.ledger.push({
         year: 2025,
@@ -108,7 +108,7 @@ describe("BanzukePublisher", () => {
         bashoName: "hatsu",
         standings: new Map([["r1", { wins: 14, losses: 1, absences: 0 }]]),
       });
-      world.currentBasho = basho;
+      world.competition.basho = basho;
 
       world.history.ledger.push({
         year: 2025,

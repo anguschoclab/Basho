@@ -62,9 +62,9 @@ export function useKenshoData() {
   const recentBoutsWithKensho = useMemo(() => {
     const arr: KenshoBoutEntry[] = [];
 
-    if (world?.currentBasho?.matches && heya?.rikishiIds) {
+    if (world?.competition.basho?.matches && heya?.rikishiIds) {
       const rosterIdSet = new Set(heya.rikishiIds);
-      for (const match of world.currentBasho.matches) {
+      for (const match of world.competition.basho.matches) {
         const result = match.result as BoutResult | undefined;
         if (!result) continue;
 
@@ -100,7 +100,7 @@ export function useKenshoData() {
       }
     }
     return arr;
-  }, [world?.currentBasho?.matches, world?.rikishi, world?.year, heya?.rikishiIds]);
+  }, [world?.competition.basho?.matches, world?.rikishi, world?.year, heya?.rikishiIds]);
 
   return {
     heyaId,

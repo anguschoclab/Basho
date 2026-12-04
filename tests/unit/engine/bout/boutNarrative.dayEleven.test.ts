@@ -258,7 +258,7 @@ describe("O2 — post_henka_scrutiny & lastHenkaDay tracking", () => {
         tactics: { east: "HENKA", west: "STANDARD" },
       })
     );
-    const basho1 = impDeclared.worldFields?.currentBasho as BashoState;
+    const basho1 = impDeclared.worldFields?.competition.basho as BashoState;
     expect(basho1.boutMetrics?.["east"]?.lastHenkaDay).toBe(10);
     expect(basho1.boutMetrics?.["west"]?.lastHenkaDay).toBeUndefined();
 
@@ -276,7 +276,7 @@ describe("O2 — post_henka_scrutiny & lastHenkaDay tracking", () => {
         ],
       })
     );
-    const basho2 = impSpontaneous.worldFields?.currentBasho as BashoState;
+    const basho2 = impSpontaneous.worldFields?.competition.basho as BashoState;
     expect(basho2.boutMetrics?.["west"]?.lastHenkaDay).toBe(10);
   });
 });
@@ -588,13 +588,13 @@ describe("O6 — mid-basho kyujo re-entry & fusensho_injury", () => {
     }) as FullWorld;
 
     const impWeek = phase01_week_health(world);
-    expect((impWeek.worldFields?.currentBasho as BashoState)?.reenteredOnDay?.["r1"]).toBe(10);
+    expect((impWeek.worldFields?.competition.basho as BashoState)?.reenteredOnDay?.["r1"]).toBe(10);
 
     const impTreat = treatInjury(world, "r1", 1);
-    expect((impTreat.worldFields?.currentBasho as BashoState)?.reenteredOnDay?.["r1"]).toBe(10);
+    expect((impTreat.worldFields?.competition.basho as BashoState)?.reenteredOnDay?.["r1"]).toBe(10);
 
     const impPhysio = buyPhysioSession(world, "r1");
-    expect((impPhysio.worldFields?.currentBasho as BashoState)?.reenteredOnDay?.["r1"]).toBe(10);
+    expect((impPhysio.worldFields?.competition.basho as BashoState)?.reenteredOnDay?.["r1"]).toBe(10);
   });
 });
 

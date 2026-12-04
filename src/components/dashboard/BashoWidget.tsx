@@ -91,8 +91,8 @@ export function BashoWidget() {
   const world = state.world;
 
   const stats = useMemo(() => {
-    if (!world?.currentBasho) return null;
-    const basho = world.currentBasho;
+    if (!world?.competition.basho) return null;
+    const basho = world.competition.basho;
     const matches = basho.matches || [];
 
     // Single-pass loops to avoid allocating intermediate arrays
@@ -115,7 +115,7 @@ export function BashoWidget() {
 
   if (!world) return null;
 
-  if (!stats || !world.currentBasho) {
+  if (!stats || !world.competition.basho) {
     return (
       <BaseWidget title="Tournament" icon={Trophy}>
         <EmptyState
@@ -130,7 +130,7 @@ export function BashoWidget() {
 
   return (
     <BaseWidget
-      title={`${world.currentBasho.bashoName?.toUpperCase()} — Day ${stats.day}`}
+      title={`${world.competition.basho.bashoName?.toUpperCase()} — Day ${stats.day}`}
       icon={Trophy}
       className="border-primary/20 relative overflow-hidden"
       headerAction={headerAction}

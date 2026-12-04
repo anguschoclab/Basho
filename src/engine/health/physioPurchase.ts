@@ -35,14 +35,14 @@ export function buyPhysioSession(world: WorldState, rikishiId: string): StateImp
       ? { ...r.injuryStatus, weeksRemaining: nextWeeks, isInjured: nextWeeks > 0 }
       : r.injuryStatus,
   });
-  if (r.isKyujo && nextWeeks === 0 && world.cyclePhase === "active_basho" && world.currentBasho) {
-    builder.updateWorldField("currentBasho", {
-      ...world.currentBasho,
+  if (r.isKyujo && nextWeeks === 0 && world.cyclePhase === "active_basho" && world.competition.basho) {
+    builder.updateCompetition({ basho: {
+      ...world.competition.basho,
       reenteredOnDay: {
-        ...(world.currentBasho.reenteredOnDay ?? {}),
-        [rikishiId]: world.currentBasho.day,
+        ...(world.competition.basho.reenteredOnDay ?? {}),
+        [rikishiId]: world.competition.basho.day,
       },
-    });
+    } });
   }
   builder.logEvent(
     "MEDICAL_REPORT",

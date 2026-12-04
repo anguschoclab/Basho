@@ -25,7 +25,7 @@ function makeBoutWorld(): { world: WorldState; match: MatchSchedule; result: Bou
   const west = mockRikishi("west", { division: "makuuchi", rank: "maegashira" });
   world.rikishi.set("east", east);
   world.rikishi.set("west", west);
-  world.currentBasho = makeMockBasho({
+  world.competition.basho = makeMockBasho({
     id: "hatsu-2025",
     bashoName: "hatsu",
     year: 2025,

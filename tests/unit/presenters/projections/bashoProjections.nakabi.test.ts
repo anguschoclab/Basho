@@ -17,7 +17,8 @@ function makeWorld(day: number): WorldState {
     heyas: new Map([["h1", { id: "h1", name: "Test" }]]),
     rikishi: new Map(),
     activeRikishiIds: [],
-    currentBasho: {
+    competition: {
+      basho: {
       bashoId: "2026-01",
       year: 2026,
       month: 1,
@@ -25,6 +26,7 @@ function makeWorld(day: number): WorldState {
       phase: "active_basho",
       division: "makuuchi",
       bouts: [],
+    },
     },
     events: { log: [] },
   } as any;

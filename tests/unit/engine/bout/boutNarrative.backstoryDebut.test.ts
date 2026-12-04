@@ -72,6 +72,7 @@ describe("backstory debut narrative (5.2)", () => {
       careerHistory: makeCareerHistory("makuuchi"),
     });
     const world = {
+    competition: {},
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -100,6 +101,7 @@ describe("backstory debut narrative (5.2)", () => {
       careerHistory: makeCareerHistory("makuuchi"),
     });
     const world = {
+    competition: {},
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -127,6 +129,7 @@ describe("backstory debut narrative (5.2)", () => {
       careerHistory: makeCareerHistory("makuuchi"),
     });
     const world = {
+    competition: {},
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -156,6 +159,7 @@ describe("backstory debut narrative (5.2)", () => {
       careerHistory: makeCareerHistory("makuuchi"),
     });
     const world = {
+    competition: {},
       rikishi: new Map([
         ["r1", east],
         ["r2", west],

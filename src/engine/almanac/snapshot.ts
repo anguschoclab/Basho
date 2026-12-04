@@ -14,16 +14,16 @@ import { getRikishi } from "@/engine/core/queries";
 /**
  * Aggregate the current basho's state into an `AlmanacSnapshot`.
  *
- * @returns `null` when `world.currentBasho` is absent (e.g. called outside an
+ * @returns `null` when `world.competition.basho` is absent (e.g. called outside an
  *          active basho) — callers must handle the null case.
  */
 export function buildAlmanacSnapshot(
   world: WorldState,
   movements?: MovementEvent[]
 ): AlmanacSnapshot | null {
-  if (!world.currentBasho) return null;
+  if (!world.competition.basho) return null;
 
-  const basho = world.currentBasho;
+  const basho = world.competition.basho;
 
   let makuuchiRikishiCount = 0;
   let totalMakuuchiWins = 0;

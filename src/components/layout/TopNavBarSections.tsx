@@ -63,7 +63,7 @@ export function ContextCluster({ world }: { world: WorldState | null }) {
   const playerHeya = world ? (getPlayerHeya(world) ?? null) : null;
   const harmony = world && playerHeya ? deriveStableHarmony(world, playerHeya.id) : null;
   const inBasho = world?.cyclePhase === "active_basho";
-  const bashoDay = world?.currentBasho?.day ?? 1;
+  const bashoDay = world?.competition.basho?.day ?? 1;
   const cyclePhase = world?.cyclePhase ?? "interim";
   const phaseMeta = PHASE_LABELS[cyclePhase] ?? PHASE_LABELS.interim;
 
@@ -324,7 +324,7 @@ export function AdvanceButton({ world }: { world: WorldState }) {
   const { advanceOneDay } = useGame();
   const navigate = useNavigate();
   const inBasho = world.cyclePhase === "active_basho";
-  const bashoDay = world.currentBasho?.day ?? 1;
+  const bashoDay = world.competition.basho?.day ?? 1;
   const cyclePhase = world.cyclePhase ?? "interim";
 
   const label = inBasho

@@ -28,7 +28,7 @@ import { BardEngine } from "@/engine/bard/BardEngine";
  */
 export function finalizeDayAttendanceWithNarrative(world: WorldState, day: number): WorldState {
   let currentWorld = world;
-  const basho = currentWorld.currentBasho;
+  const basho = currentWorld.competition.basho;
   if (!basho) return currentWorld;
 
   const before = basho.attendance;

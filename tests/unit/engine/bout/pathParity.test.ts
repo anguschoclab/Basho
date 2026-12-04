@@ -60,8 +60,8 @@ describe("bout path parity — interactive vs batch", () => {
     const single = simulateBoutForToday(world, 0);
     const batch = simulateBoutsForDay(world);
 
-    const sA = single.world.currentBasho?.standings;
-    const sB = batch.world.currentBasho?.standings;
+    const sA = single.world.competition.basho?.standings;
+    const sB = batch.world.competition.basho?.standings;
     expect(sA?.size).toBe(sB?.size);
     for (const [id, rec] of sA ?? []) {
       expect(sB?.get(id)).toEqual(rec);

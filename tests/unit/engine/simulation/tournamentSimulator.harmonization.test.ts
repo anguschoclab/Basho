@@ -39,7 +39,7 @@ describe("simulateEntireBasho — harmonized application pipeline", () => {
 
     // The old sim path never ran applyBoutResult, so boutMetrics stayed
     // empty — this is the observable proof the shared pipeline now runs.
-    const metrics = sim.finalWorld.currentBasho?.boutMetrics ?? {};
+    const metrics = sim.finalWorld.competition.basho?.boutMetrics ?? {};
     expect(Object.keys(metrics).length).toBeGreaterThan(0);
   });
 
@@ -59,7 +59,7 @@ describe("simulateEntireBasho — harmonized application pipeline", () => {
     const { world } = sekitoriWorld();
     const sim = simulateEntireBasho(world, "hatsu", "harm-results");
 
-    const matches = sim.finalWorld.currentBasho?.matches ?? [];
+    const matches = sim.finalWorld.competition.basho?.matches ?? [];
     expect(matches.length).toBeGreaterThan(0);
     for (const m of matches) {
       expect(m.result, `match ${m.boutId} missing result`).toBeTruthy();
@@ -73,7 +73,7 @@ describe("simulateEntireBasho — harmonized application pipeline", () => {
     for (const [id, rec] of sim.standings) {
       const r = sim.finalWorld.rikishi.get(id)!;
       expect(["makuuchi", "juryo"]).toContain(r.division);
-      const bashoRec = sim.finalWorld.currentBasho?.standings?.get(id);
+      const bashoRec = sim.finalWorld.competition.basho?.standings?.get(id);
       expect(bashoRec?.wins).toBe(rec.wins);
       expect(bashoRec?.losses).toBe(rec.losses);
     }

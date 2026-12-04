@@ -47,7 +47,7 @@ export function computeBashoPosture(world: WorldState, heyaId: Id, entrantIds: I
   const oyakata = oyakataFor(world, heyaId);
   const archetype = oyakata?.archetype ?? "strategist";
   const traits = oyakata?.traits;
-  const basho = world.currentBasho;
+  const basho = world.competition.basho;
 
   const entrants: Rikishi[] = [];
   let injured = 0;
@@ -107,7 +107,7 @@ export function shouldWithdrawInjuredToday(
   oyakata: Oyakata | undefined,
   posture: BashoPosture
 ): boolean {
-  const basho = world.currentBasho;
+  const basho = world.competition.basho;
   if (!basho) return false;
 
   const severity = rikishi.injuryStatus?.severity ?? (rikishi.injured ? "moderate" : "none");
@@ -146,7 +146,7 @@ export function shouldWithdrawInjuredToday(
 export function phase01_basho_npc_tactics(world: WorldState): StateImpact {
   const builder = createImpactBuilder("phase01_basho_npc_tactics");
   if (world.cyclePhase !== "active_basho") return builder.build();
-  const basho = world.currentBasho;
+  const basho = world.competition.basho;
   if (!basho) return builder.build();
 
   evaluateNpcMorningKyujo(world, builder);
@@ -165,7 +165,7 @@ export function phase01_basho_npc_tactics(world: WorldState): StateImpact {
  *      entrant. Injured rikishi who stay entered fight with penalties.
  */
 export function evaluateNpcMorningKyujo(world: WorldState, builder: ImpactBuilder): void {
-  const basho = world.currentBasho;
+  const basho = world.competition.basho;
   if (!basho) return;
 
   // Heyas with entrants fighting today.
@@ -268,7 +268,7 @@ function evaluateMidBashoIntaiAnnouncements(
   builder: ImpactBuilder,
   playerHeyaId: Id | undefined
 ): void {
-  const basho = world.currentBasho;
+  const basho = world.competition.basho;
   if (!basho) return;
 
   for (const [rid, standing] of basho.standings) {

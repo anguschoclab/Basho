@@ -72,7 +72,7 @@ describe("simulateBoutsForDay", () => {
     expect(result.results[0].boutId).toBe("b1");
     expect(result.results[1].boutId).toBe("b2");
 
-    const updatedBasho = result.world.currentBasho!;
+    const updatedBasho = result.world.competition.basho!;
     expect(updatedBasho.matches[0].result).toBeDefined();
     expect(updatedBasho.matches[1].result).toBeDefined();
   });
@@ -88,7 +88,7 @@ describe("simulateBoutsForDay", () => {
     expect(result.results).toHaveLength(1);
     expect(result.results[0].boutId).toBe("b1");
 
-    const updatedBasho = result.world.currentBasho!;
+    const updatedBasho = result.world.competition.basho!;
     expect(updatedBasho.matches[0].result).toBeDefined();
     expect(updatedBasho.matches[1].result).toBeUndefined();
   });
@@ -159,7 +159,7 @@ describe("simulateBoutsForDay", () => {
     const world = _makeTestWorld(matches, { day: 1 });
 
     const result = simulateBoutsForDay(world);
-    const standings = result.world.currentBasho!.standings!;
+    const standings = result.world.competition.basho!.standings!;
 
     let wins = 0;
     let losses = 0;
@@ -200,7 +200,7 @@ describe("simulateBoutsForDay", () => {
     const result = simulateBoutsForDay(world);
 
     expect(result.results).toHaveLength(2);
-    const out = result.world.currentBasho!.matches;
+    const out = result.world.competition.basho!.matches;
     // Index-stable: the pre-resolved match keeps its original result object,
     // later slots get their own results — no drift or duplication.
     expect(out[0].result?.boutId).toBe("b0");

@@ -440,7 +440,7 @@ export function scheduleJuryoWithCrossover(
  */
 export function ensureDaySchedule(world: WorldState, day: number): StateImpact {
   const builder = createImpactBuilder("ensureDaySchedule");
-  const basho = world.currentBasho;
+  const basho = world.competition.basho;
   if (!basho) return builder.build();
 
   const needsMakuuchi = needsScheduleForDay("makuuchi", day);
@@ -482,7 +482,7 @@ export function computeRollingTorikumiTargetDay(currentDay: number): number {
  */
 export function ensureRollingTorikumi(world: WorldState, throughDay?: number): StateImpact {
   const builder = createImpactBuilder("ensureRollingTorikumi");
-  const basho = world.currentBasho;
+  const basho = world.competition.basho;
   if (!basho) return builder.build();
 
   const currentDay = Math.max(1, basho.day ?? 1);
@@ -492,7 +492,7 @@ export function ensureRollingTorikumi(world: WorldState, throughDay?: number): S
 
   let scheduledDays = new Set((basho.matches ?? []).map((m) => m.day ?? 1));
   for (let d = currentDay; d <= targetDay; d++) {
-    const currentBasho = runningWorld.currentBasho;
+    const currentBasho = runningWorld.competition.basho;
     if (!currentBasho) break;
     const alreadyScheduled = scheduledDays.has(d);
     if (!alreadyScheduled && needsScheduleForDay("makuuchi", d)) {
@@ -500,16 +500,16 @@ export function ensureRollingTorikumi(world: WorldState, throughDay?: number): S
       builder.merge(dayImpact);
       runningWorld = resolveImpacts(runningWorld, [dayImpact]);
       // matches grow as days are scheduled — rebuild the day index.
-      scheduledDays = new Set((runningWorld.currentBasho?.matches ?? []).map((m) => m.day ?? 1));
+      scheduledDays = new Set((runningWorld.competition.basho?.matches ?? []).map((m) => m.day ?? 1));
     }
     if (d > maxPosted) maxPosted = d;
   }
 
   if (basho.postedThroughDay !== maxPosted && maxPosted > 0) {
-    builder.updateWorldField("currentBasho", {
+    builder.updateCompetition({ basho: {
       ...basho,
       postedThroughDay: maxPosted,
-    });
+    } });
   }
 
   return builder.build();
@@ -527,7 +527,7 @@ export function reconcileFutureScheduleForWithdrawals(
   withdrawnRikishiId: string
 ): StateImpact {
   const builder = createImpactBuilder("reconcileFutureScheduleForWithdrawals");
-  const basho = world.currentBasho;
+  const basho = world.competition.basho;
   if (!basho || !Array.isArray(basho.matches)) return builder.build();
 
   const target = world.rikishi.get(withdrawnRikishiId);

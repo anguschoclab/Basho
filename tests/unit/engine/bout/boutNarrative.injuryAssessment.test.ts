@@ -46,6 +46,7 @@ describe("post-bout injury assessment narrative (6.3)", () => {
       shikona: "WestRiki",
     });
     const world = {
+    competition: {},
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -75,6 +76,7 @@ describe("post-bout injury assessment narrative (6.3)", () => {
     const east = mockRikishi("r1", { rank: "maegashira", division: "makuuchi" });
     const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi" });
     const world = {
+    competition: {},
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -103,6 +105,7 @@ describe("post-bout injury assessment narrative (6.3)", () => {
       shikona: "WestRiki",
     });
     const world = {
+    competition: {},
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -141,6 +144,7 @@ describe("post-bout injury assessment narrative (6.3)", () => {
       shikona: "WestRiki",
     });
     const world = {
+    competition: {},
       rikishi: new Map([
         ["r1", east],
         ["r2", west],

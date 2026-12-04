@@ -139,18 +139,18 @@ describe("V18-B05 — BashoState.id round-trip", () => {
     // produce identical bout outcomes — today the seeds diverge on "basho".
     const withId = {
       ...restored,
-      currentBasho: { ...restored.currentBasho!, id: "bs-live" },
+      currentBasho: { ...restored.competition.basho!, id: "bs-live" },
     };
     const tickedA = advanceOneDay(withId);
     const tickedB = advanceOneDay(restored);
     const outcomeOf = (w: typeof tickedA) =>
-      (w.currentBasho?.matches ?? [])
+      (w.competition.basho?.matches ?? [])
         .filter((m) => m.day === 3 && m.result)
         .map((m) => `${m.result!.winnerRikishiId}:${m.result!.kimarite}`);
     expect(outcomeOf(tickedB)).toEqual(outcomeOf(tickedA));
 
     // The basho id itself must round-trip — this is the dropped field.
-    expect(restored.currentBasho?.id).toBe("bs-live");
+    expect(restored.competition.basho?.id).toBe("bs-live");
   });
 });
 

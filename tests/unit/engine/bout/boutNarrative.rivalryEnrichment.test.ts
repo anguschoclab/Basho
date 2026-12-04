@@ -61,6 +61,7 @@ function makeWorldWithRivalry(pair?: RivalryPairState, eastId = "r1", westId = "
     pairs: pair ? { [pair.key]: pair } : {},
   };
   return {
+    competition: {},
     rikishi: new Map([
       [eastId, mockRikishi(eastId)],
       [westId, mockRikishi(westId)],

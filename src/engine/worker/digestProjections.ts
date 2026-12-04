@@ -240,7 +240,7 @@ export function buildHeadline(
   injuryCount: number
 ): string {
   const rng = world.rng || new SeededRNG(world.seed || "weekly_digest");
-  const basho = world.currentBasho;
+  const basho = world.competition.basho;
   return basho && world.cyclePhase === "active_basho"
     ? BardEngine.resolve(rng, "ui.digest.status.basho_day", {
         DAY: (basho.day ?? 1).toString(),
@@ -262,7 +262,7 @@ export function buildMatchupItems(world: WorldState): {
   section?: DigestSection;
 } {
   const matchupItems: DigestItem[] = [];
-  const basho = world.currentBasho;
+  const basho = world.competition.basho;
   if (basho && world.cyclePhase === "active_basho" && world.week > 1) {
     const day = basho.day ?? 1;
     let matchupCount = 0;

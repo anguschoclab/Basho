@@ -46,6 +46,7 @@ describe("heya style pre-bout narrative (5.3)", () => {
     const east = mockRikishi("r1", { rank: "maegashira", division: "makuuchi", heyaId: "h1" });
     const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi", heyaId: "h2" });
     const world = {
+    competition: {},
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -67,6 +68,7 @@ describe("heya style pre-bout narrative (5.3)", () => {
     const east = mockRikishi("r1", { rank: "maegashira", division: "makuuchi", heyaId: "h1" });
     const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi", heyaId: "h2" });
     const world = {
+    competition: {},
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -94,6 +96,7 @@ describe("heya style pre-bout narrative (5.3)", () => {
     const east = mockRikishi("r1", { rank: "maegashira", division: "makuuchi", heyaId: "h1" });
     const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi", heyaId: "h2" });
     const world = {
+    competition: {},
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -122,6 +125,7 @@ describe("heya style pre-bout narrative (5.3)", () => {
     const east = mockRikishi("r1", { rank: "maegashira", division: "makuuchi", heyaId: "h1" });
     const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi", heyaId: "h1" });
     const world = {
+    competition: {},
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -158,6 +162,7 @@ describe("heya style pre-bout narrative (5.3)", () => {
     const east = mockRikishi("r1", { rank: "maegashira", division: "makuuchi", heyaId: "h1" });
     const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi", heyaId: "h2" });
     const world = {
+    competition: {},
       rikishi: new Map([
         ["r1", east],
         ["r2", west],

@@ -244,7 +244,7 @@ describe("char — double-fusenpai records losses, no winner", () => {
     world.rikishi.set(e.id, e);
     world.rikishi.set(w.id, w);
     const basho = MockFactory.createBasho({ standings: new Map() });
-    world.currentBasho = basho;
+    world.competition.basho = basho;
     const match = { day: 1, eastRikishiId: "e1", westRikishiId: "w1" } as never;
     const result = {
       boutId: "b1",

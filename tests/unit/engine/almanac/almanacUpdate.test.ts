@@ -51,7 +51,7 @@ describe("runAlmanacNarrativeUpdate", () => {
   });
 
   it("returns empty impact when no currentBasho", () => {
-    world.currentBasho = undefined;
+    world.competition.basho = undefined;
     const impact = runAlmanacNarrativeUpdate(world);
     expect(impact.entities?.rikishiUpdates).toBeUndefined();
   });
@@ -72,7 +72,7 @@ describe("runAlmanacNarrativeUpdate", () => {
     const basho = makeMockBasho({
       matches: [makeMatch({ result })],
     });
-    world.currentBasho = basho;
+    world.competition.basho = basho;
 
     const impact = runAlmanacNarrativeUpdate(world);
     const newWorld = resolveImpacts(world, [impact]);
@@ -93,7 +93,7 @@ describe("runAlmanacNarrativeUpdate", () => {
       upset: true,
       pbpLines: [makePbpLine("Upset!", { tags: ["upset"] })],
     });
-    world.currentBasho = makeMockBasho({ matches: [makeMatch({ result })] });
+    world.competition.basho = makeMockBasho({ matches: [makeMatch({ result })] });
 
     const impact = runAlmanacNarrativeUpdate(world);
     const newWorld = resolveImpacts(world, [impact]);
@@ -138,7 +138,7 @@ describe("runAlmanacNarrativeUpdate", () => {
       isKinboshi: true,
       pbpLines: [makePbpLine("Kinboshi!", { tags: ["kinboshi"] })],
     });
-    world.currentBasho = makeMockBasho({ matches: [makeMatch({ result })] });
+    world.competition.basho = makeMockBasho({ matches: [makeMatch({ result })] });
 
     const impact = runAlmanacNarrativeUpdate(world);
     const newWorld = resolveImpacts(world, [impact]);
@@ -159,7 +159,7 @@ describe("runAlmanacNarrativeUpdate", () => {
       isKinboshi: true,
       pbpLines: [makePbpLine("Kinboshi!", { tags: ["kinboshi"] })],
     });
-    world.currentBasho = makeMockBasho({ matches: [makeMatch({ result })] });
+    world.competition.basho = makeMockBasho({ matches: [makeMatch({ result })] });
 
     const impact = runAlmanacNarrativeUpdate(world);
     const newWorld = resolveImpacts(world, [impact]);
@@ -180,7 +180,7 @@ describe("runAlmanacNarrativeUpdate", () => {
       isKinboshi: true,
       pbpLines: [makePbpLine("Kinboshi!", { tags: ["kinboshi"] })],
     });
-    world.currentBasho = makeMockBasho({ matches: [makeMatch({ result })] });
+    world.competition.basho = makeMockBasho({ matches: [makeMatch({ result })] });
 
     expect(r1.almanacRecord).toBeUndefined();
     const impact = runAlmanacNarrativeUpdate(world);
@@ -202,7 +202,7 @@ describe("runAlmanacNarrativeUpdate", () => {
       excitementScore: 10,
       pbpLines: [makePbpLine("Routine", { tags: ["crowd_roar"] })],
     });
-    world.currentBasho = makeMockBasho({ matches: [makeMatch({ result })] });
+    world.competition.basho = makeMockBasho({ matches: [makeMatch({ result })] });
 
     const impact = runAlmanacNarrativeUpdate(world);
     const newWorld = resolveImpacts(world, [impact]);
@@ -227,7 +227,7 @@ describe("runAlmanacNarrativeUpdate", () => {
       });
       matches.push(makeMatch({ boutId: `b-${i}`, result }));
     }
-    world.currentBasho = makeMockBasho({ matches });
+    world.competition.basho = makeMockBasho({ matches });
 
     const impact = runAlmanacNarrativeUpdate(world);
     const newWorld = resolveImpacts(world, [impact]);
@@ -257,7 +257,7 @@ describe("runAlmanacNarrativeUpdate", () => {
       isKinboshi: true,
       pbpLines: [makePbpLine("Kinboshi!", { tags: ["kinboshi"] })],
     });
-    world.currentBasho = makeMockBasho({
+    world.competition.basho = makeMockBasho({
       matches: [
         makeMatch({ boutId: "b-r2-beats-r1", result: bout12 }),
         makeMatch({ boutId: "b-r3-wins", result: bout34 }),
@@ -295,7 +295,7 @@ describe("runAlmanacNarrativeUpdate", () => {
       isKinboshi: true,
       pbpLines: [makePbpLine("Kinboshi!", { tags: ["kinboshi"] })],
     });
-    world.currentBasho = makeMockBasho({ matches: [makeMatch({ result })] });
+    world.competition.basho = makeMockBasho({ matches: [makeMatch({ result })] });
 
     const impact = runAlmanacNarrativeUpdate(world);
     const newWorld = resolveImpacts(world, [impact]);

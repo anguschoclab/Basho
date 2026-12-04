@@ -529,7 +529,7 @@ describe("P9 — edge_letdown beat + edgeFailedConversions metric", () => {
         ],
       })
     );
-    const basho1 = imp.worldFields?.currentBasho as BashoState;
+    const basho1 = imp.worldFields?.competition.basho as BashoState;
     expect(basho1.boutMetrics?.["west"]?.edgeFailedConversions).toBe(2);
     expect(basho1.boutMetrics?.["east"]?.edgeFailedConversions).toBe(1);
   });

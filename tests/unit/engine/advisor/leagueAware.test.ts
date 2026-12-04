@@ -45,7 +45,7 @@ describe("league-aware advisor recommendations", () => {
     world.heyas.get("heya-p")!.rikishiIds = ["r-p"];
     world.heyas.get("heya-r")!.rikishiIds = ["r-r"];
     world.cyclePhase = "active_basho";
-    world.currentBasho = MockFactory.createBasho({
+    world.competition.basho = MockFactory.createBasho({
       day: 10,
       standings: new Map([
         ["r-r", { wins: 10, losses: 0 } as never],
@@ -104,7 +104,7 @@ describe("league-aware advisor recommendations", () => {
     world.heyas.get("heya-p")!.rikishiIds = ["r-p"];
     world.heyas.get("heya-r")!.rikishiIds = ["r-r"];
     world.cyclePhase = "active_basho";
-    world.currentBasho = MockFactory.createBasho({
+    world.competition.basho = MockFactory.createBasho({
       day: 5,
       standings: new Map(),
       matches: [

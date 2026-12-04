@@ -52,12 +52,13 @@ function makeWorld(opts?: {
     inBoutInjury: null,
     isTimeout: false,
   };
-  const world = {
-    currentBasho: {
+  const world = {    competition: {
+      basho: {
       bashoName: "hatsu" as BashoName,
       day,
       standings,
       matches: [],
+    },
     },
     currentBashoName: "hatsu" as BashoName,
     rikishi: new Map([

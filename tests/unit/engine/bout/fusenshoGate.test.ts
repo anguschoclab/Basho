@@ -92,7 +92,9 @@ describe("resolveAndApplyBout — shared bout pipeline", () => {
   function worldWithBasho(rikishi: Rikishi[], day = 3) {
     const world = MockFactory.createWorld({
       cyclePhase: "active_basho",
-      currentBasho: MockFactory.createBasho({ day }),
+      competition: {
+        basho: MockFactory.createBasho({ day }),
+      },
     });
     for (const r of rikishi) world.rikishi.set(r.id, r);
     return world;
@@ -113,7 +115,7 @@ describe("resolveAndApplyBout — shared bout pipeline", () => {
     const world = worldWithBasho([east, west]);
     const { result, updatedStandings } = resolveAndApplyBout(
       world,
-      world.currentBasho!,
+      world.competition.basho!,
       match(east, west),
       undefined,
       "fallback"
@@ -132,7 +134,7 @@ describe("resolveAndApplyBout — shared bout pipeline", () => {
     const world = worldWithBasho([east, west]);
     const { result, updatedStandings } = resolveAndApplyBout(
       world,
-      world.currentBasho!,
+      world.competition.basho!,
       match(east, west),
       undefined,
       "fallback"
@@ -151,7 +153,7 @@ describe("resolveAndApplyBout — shared bout pipeline", () => {
     const world = worldWithBasho([east, west]);
     const { world: next, result } = resolveAndApplyBout(
       world,
-      world.currentBasho!,
+      world.competition.basho!,
       match(east, west),
       undefined,
       "fallback"

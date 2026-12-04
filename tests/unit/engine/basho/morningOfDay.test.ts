@@ -139,7 +139,7 @@ describe("advanceBashoDay — morning evaluation on the new day", () => {
 
     const world2 = advanceBashoDay(world);
 
-    expect(world2.currentBasho?.day).toBe(4);
+    expect(world2.competition.basho?.day).toBe(4);
     // The injured rikishi was scheduled (day 4 card exists) and then the
     // morning evaluation withdrew him — a fusensho for day 4, not silence.
     expect(world2.rikishi.get("r-serious")?.isKyujo).toBe(true);
@@ -162,7 +162,7 @@ describe("V22-47 — advanceBashoDay expires matchmakingOverride after day 1", (
 
     const world2 = advanceBashoDay(world);
 
-    expect(world2.currentBasho?.day).toBe(2);
+    expect(world2.competition.basho?.day).toBe(2);
     expect(world2.matchmakingOverride).toBeUndefined();
   });
 });

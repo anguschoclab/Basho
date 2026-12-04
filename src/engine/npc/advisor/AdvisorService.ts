@@ -155,10 +155,10 @@ function rivalryRecommendations(world: WorldState, heyaId: Id): AIRecommendation
 }
 
 function bashoRecommendations(world: WorldState, heyaId: Id): AIRecommendation[] {
-  if (!world.currentBasho) return [];
+  if (!world.competition.basho) return [];
   const recs: AIRecommendation[] = [];
-  const today = world.currentBasho.day;
-  const matches = world.currentBasho.matches.filter((m) => m.day === today && !m.result);
+  const today = world.competition.basho.day;
+  const matches = world.competition.basho.matches.filter((m) => m.day === today && !m.result);
   for (const match of matches) {
     const east = getRikishi(world, match.eastRikishiId);
     const west = getRikishi(world, match.westRikishiId);

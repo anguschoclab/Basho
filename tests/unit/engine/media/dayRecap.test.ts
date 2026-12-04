@@ -209,6 +209,6 @@ describe("advanceBashoDay integration", () => {
     const next = advanceBashoDay(world);
     const headlines = next.economy.mediaState!.headlines;
     expect(headlines.some((h) => h.tags.includes("day_recap"))).toBe(true);
-    expect(next.currentBasho!.day).toBe(4);
+    expect(next.competition.basho!.day).toBe(4);
   });
 });

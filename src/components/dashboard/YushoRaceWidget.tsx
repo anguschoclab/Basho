@@ -97,8 +97,8 @@ export const YushoRaceWidget = () => {
 
   const topContenders = useMemo((): UIRosterEntry[] => {
     const world = state.world;
-    if (!world?.currentBasho) return [];
-    const standings = world.currentBasho.standings;
+    if (!world?.competition.basho) return [];
+    const standings = world.competition.basho.standings;
 
     const contenders: { r: Rikishi; wins: number }[] = [];
     for (const r of getRikishiByDivision(world, "makuuchi")) {

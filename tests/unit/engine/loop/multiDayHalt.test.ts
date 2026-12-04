@@ -14,9 +14,9 @@ vi.mock("@/engine/core/world", () => ({
   simulateBoutsForDay: vi.fn((w: WorldState) => ({ world: w, results: [] })),
   advanceBashoDay: vi.fn((w: WorldState) => ({
     ...w,
-    currentBasho: w.currentBasho
-      ? { ...w.currentBasho, day: (w.currentBasho.day ?? 0) + 1 }
-      : w.currentBasho,
+    currentBasho: w.competition.basho
+      ? { ...w.competition.basho, day: (w.competition.basho.day ?? 0) + 1 }
+      : w.competition.basho,
   })),
 }));
 import * as worldEngine from "@/engine/core/world";
@@ -185,7 +185,7 @@ describe("advanceOneDay halt behavior", () => {
     const result = advanceOneDay(world);
     expect(worldEngine.simulateBoutsForDay).toHaveBeenCalled();
     expect(worldEngine.advanceBashoDay).toHaveBeenCalled();
-    expect(result.currentBasho?.day).toBe(2);
+    expect(result.competition.basho?.day).toBe(2);
   });
 
   /**
@@ -219,7 +219,7 @@ describe("advanceOneDay halt behavior", () => {
     // is consumed but the basho-day tick is swallowed.
     const blocked = advanceOneDay(world);
     expect(blocked.pendingCrisis?.type).toBe("loop_decision");
-    expect(blocked.currentBasho?.day).toBe(9);
+    expect(blocked.competition.basho?.day).toBe(9);
     const decisionId = blocked.pendingCrisis?.id as string;
     expect(decisionId).toBe("insolvency-test-seed-y2026-w10");
 
@@ -235,7 +235,7 @@ describe("advanceOneDay halt behavior", () => {
     // re-issue — the basho proceeds instead of freezing again.
     const next = advanceOneDay(resolved);
     expect(next.pendingCrisis).toBeUndefined();
-    expect(next.currentBasho?.day).toBe(10);
+    expect(next.competition.basho?.day).toBe(10);
 
     // …but a week rollover mints a NEW id, which still fires — suppression
     // is scoped to the resolved period, not the underlying trigger. The
@@ -248,7 +248,7 @@ describe("advanceOneDay halt behavior", () => {
     const reblocked = advanceOneDay(rolled);
     expect(reblocked.pendingCrisis?.type).toBe("loop_decision");
     expect(reblocked.pendingCrisis?.id).toBe("insolvency-test-seed-y2026-w11");
-    expect(reblocked.currentBasho?.day).toBe(11);
+    expect(reblocked.competition.basho?.day).toBe(11);
   });
 
   /**
@@ -343,7 +343,7 @@ describe("advanceOneDay halt behavior", () => {
     expect(gateDay.pendingCrisis?.id).toBe("insolvency-test-seed-y2026-w10");
     expect(gateDay.runtime.daysSinceLastWeeklyTick).toBe(7);
     expect(gateDay.year).toBe(2026);
-    expect(gateDay.currentBasho?.day).toBe(1);
+    expect(gateDay.competition.basho?.day).toBe(1);
 
     // Player resolves the w10 crisis. The runway is still critical — and
     // the week genuinely rolled — so the NEXT tick legitimately mints the
@@ -367,14 +367,14 @@ describe("advanceOneDay halt behavior", () => {
     expect(debtDay.runtime.daysSinceLastWeeklyTick).toBe(0);
     expect(debtDay.year).toBe(2027);
     expect(debtDay.transientContext?.pendingYearBoundary).toBeFalsy();
-    expect(debtDay.currentBasho?.day).toBe(2);
+    expect(debtDay.competition.basho?.day).toBe(2);
 
     // The year roll makes the resolved -y2026-w11 id period-stale: a still-
     // critical stable legitimately mints the same crisis under the new
     // year's tag on the next tick (one extra swallow, not a loop).
     const y27Day = advanceOneDay(debtDay);
     expect(y27Day.pendingCrisis?.id).toBe("insolvency-test-seed-y2027-w11");
-    expect(y27Day.currentBasho?.day).toBe(2);
+    expect(y27Day.competition.basho?.day).toBe(2);
     const afterY27 = resolveImpacts(y27Day, [
       resolveLoopDecision(y27Day, y27Day.pendingCrisis!.id as string, "austerity"),
     ]);
@@ -386,14 +386,14 @@ describe("advanceOneDay halt behavior", () => {
       expect(marching.pendingCrisis).toBeUndefined();
     }
     expect(marching.week).toBe(11);
-    expect(marching.currentBasho?.day).toBe(7);
+    expect(marching.competition.basho?.day).toBe(7);
 
     // Next gate crossing: preflight rolls to week 12, detection mints w11 —
     // already resolved → the tick proceeds instead of blocking.
     const crossed = advanceOneDay(marching);
     expect(crossed.week).toBe(12);
     expect(crossed.pendingCrisis).toBeUndefined();
-    expect(crossed.currentBasho?.day).toBe(8);
+    expect(crossed.competition.basho?.day).toBe(8);
 
     // …and the week-12 crisis fires on the following tick — exactly once.
     const w12Day = advanceOneDay(crossed);

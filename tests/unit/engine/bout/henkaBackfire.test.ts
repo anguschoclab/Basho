@@ -93,7 +93,9 @@ describe("applyBoutResult — henka day metrics on failed attempts", () => {
         [east.id, east],
         [west.id, west],
       ]),
-      currentBasho: basho,
+      competition: {
+        basho: basho,
+      },
       cyclePhase: "active_basho",
     });
     const match = {
@@ -111,7 +113,7 @@ describe("applyBoutResult — henka day metrics on failed attempts", () => {
     });
 
     const impact = applyBoutResult(world, match, result);
-    const metrics = impact.worldFields?.currentBasho?.boutMetrics?.[east.id];
+    const metrics = impact.competitionUpdates?.basho?.boutMetrics?.[east.id];
     expect(metrics?.lastHenkaDay).toBe(11);
   });
 
@@ -124,7 +126,9 @@ describe("applyBoutResult — henka day metrics on failed attempts", () => {
         [east.id, east],
         [west.id, west],
       ]),
-      currentBasho: basho,
+      competition: {
+        basho: basho,
+      },
       cyclePhase: "active_basho",
     });
     const match = {
@@ -144,7 +148,7 @@ describe("applyBoutResult — henka day metrics on failed attempts", () => {
     });
 
     const impact = applyBoutResult(world, match, result);
-    const metrics = impact.worldFields?.currentBasho?.boutMetrics?.[east.id];
+    const metrics = impact.competitionUpdates?.basho?.boutMetrics?.[east.id];
     expect(metrics?.lastHenkaDay).toBe(11);
   });
 });

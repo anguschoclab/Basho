@@ -31,7 +31,8 @@ function makeWorld(): WorldState {
     rikishi: new Map(),
     oyakata: new Map(),
     activeRikishiIds: new Set(),
-    currentBasho: {
+    competition: {
+      basho: {
       year: 2025,
       bashoNumber: 1,
       bashoName: "hatsu" as BashoName,
@@ -39,6 +40,7 @@ function makeWorld(): WorldState {
       matches: [],
       standings: new Map(),
       isActive: true,
+    },
     } as any,
   } as any;
 }

@@ -77,7 +77,7 @@ function bashoWorld(opts: {
     rikishi,
     week: 20,
   });
-  world.currentBasho = {
+  world.competition.basho = {
     id: "basho-test",
     year: world.year,
     bashoNumber: 3,

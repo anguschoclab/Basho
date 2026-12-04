@@ -56,6 +56,7 @@ function makeWorld(rikishiList: Rikishi[], heya?: Heya): WorldState {
   const rikishi = new Map<string, Rikishi>();
   for (const r of rikishiList) rikishi.set(r.id, r);
   return {
+    competition: {},
     rikishi,
     activeRikishiIds: new Set(rikishiList.map((r) => r.id)),
     heyas: new Map([["h1", heya ?? makeHeya()]]),
@@ -65,7 +66,7 @@ function makeWorld(rikishiList: Rikishi[], heya?: Heya): WorldState {
 
 function mockUseGame(world: WorldState | null) {
   vi.mocked(GameContext.useGame).mockReturnValue({
-    state: { world },
+    state: { world: world ? { competition: {}, ...world } : world },
   } as any);
 }
 
@@ -125,7 +126,7 @@ describe("useKenshoData", () => {
     const r2 = makeRikishi("r2");
     const r3 = makeRikishi("r3", { heyaId: "h-other" });
     const world = makeWorld([r1, r2, r3]);
-    world.currentBasho = {
+    world.competition.basho = {
       matches: [
         {
           boutId: "b1",

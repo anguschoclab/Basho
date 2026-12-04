@@ -258,7 +258,7 @@ describe("projectBashoResults", () => {
       winnerRikishiId: "m1",
       loserRikishiId: "y1",
     });
-    world.currentBasho = { matches: [match] } as any;
+    world.competition.basho = { matches: [match] } as any;
 
     const basho = makeBashoResult();
     const result = projectBashoResults(world, basho);
@@ -279,7 +279,7 @@ describe("projectBashoResults", () => {
         ["y1", yokozuna],
       ]),
     });
-    world.currentBasho = undefined;
+    world.competition.basho = undefined;
 
     const match = makeMatch("m1", "y1", {
       isKinboshi: true,
@@ -317,7 +317,7 @@ describe("projectBashoResults", () => {
     world.heyas.set("h2", { id: "h2", name: "H2" } as any);
 
     const match = makeMatch("r1", "r2", { isKinboshi: false });
-    world.currentBasho = { matches: [match] } as any;
+    world.competition.basho = { matches: [match] } as any;
 
     const basho = makeBashoResult();
     const result = projectBashoResults(world, basho);
@@ -380,7 +380,7 @@ describe("projectBashoResults", () => {
       winnerRikishiId: "m1",
       loserRikishiId: "y2",
     });
-    world.currentBasho = { matches: [match1, match2] } as any;
+    world.competition.basho = { matches: [match1, match2] } as any;
 
     const basho = makeBashoResult({ yusho: "m1" });
     const result = projectBashoResults(world, basho);
@@ -401,7 +401,7 @@ describe("projectBashoResults", () => {
       winnerRikishiId: "missing1",
       loserRikishiId: "missing2",
     });
-    world.currentBasho = { matches: [match] } as any;
+    world.competition.basho = { matches: [match] } as any;
 
     const basho = makeBashoResult();
     const result = projectBashoResults(world, basho);

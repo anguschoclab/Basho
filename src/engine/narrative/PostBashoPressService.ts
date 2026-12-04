@@ -220,8 +220,8 @@ function emitPressNotables(
     ...opts.prizeWinnerIdSet,
     ...(Object.values(context.divisionYushoMap ?? {}) as Id[]),
   ]);
-  const reentered = world.currentBasho?.reenteredOnDay ?? {};
-  const matches = world.currentBasho?.matches ?? [];
+  const reentered = world.competition.basho?.reenteredOnDay ?? {};
+  const matches = world.competition.basho?.matches ?? [];
   const MAX_NOTABLES = 4;
   let notables = 0;
   for (const rid of world.activeRikishiIds) {

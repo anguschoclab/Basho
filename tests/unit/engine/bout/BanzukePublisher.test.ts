@@ -150,7 +150,7 @@ describe("BanzukePublisher — dayResults (hoshitori) capture", () => {
 
     // Give the concluded basho two resolved matches for r-1: a plain win on
     // day 1 and a kinboshi on day 2.
-    world.currentBasho!.matches = [
+    world.competition.basho!.matches = [
       {
         boutId: "d1",
         day: 1,

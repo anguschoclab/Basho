@@ -280,11 +280,11 @@ function computeTargetDays(world: WorldState, target: HolidayTarget): number {
     },
     endOfBasho: (world) => {
       const phase = world.cyclePhase;
-      if (phase === "active_basho" && world.currentBasho) {
+      if (phase === "active_basho" && world.competition.basho) {
         // currentBasho.day is the next UNPLAYED day — from day 14 two ticks
         // remain (14 and 15), from senshuraku one. `15 - day` undercounted
         // by one, so a holiday from day 15 computed 0 and never advanced.
-        const remaining = BASHO_FINAL_DAY - (world.currentBasho.day ?? 1) + 1;
+        const remaining = BASHO_FINAL_DAY - (world.competition.basho.day ?? 1) + 1;
         return Math.max(0, remaining);
       }
       const toBasho = TARGET_DAYS.nextBashoDay1(world);
@@ -485,7 +485,7 @@ export function runHoliday(world: WorldState, config: HolidayConfig): HolidayRes
  */
 function concludeBashoIfOver(w: WorldState): WorldState {
   if (w.cyclePhase !== "active_basho") return w;
-  if ((w.currentBasho?.day ?? 0) <= BASHO_FINAL_DAY) return w;
+  if ((w.competition.basho?.day ?? 0) <= BASHO_FINAL_DAY) return w;
   return endBasho(w);
 }
 

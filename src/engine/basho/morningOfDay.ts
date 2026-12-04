@@ -33,7 +33,7 @@ import {
 
 export function resolveMorningOfDay(world: WorldState): StateImpact {
   const builder = createImpactBuilder("resolveMorningOfDay");
-  if (world.cyclePhase !== "active_basho" || !world.currentBasho) return builder.build();
+  if (world.cyclePhase !== "active_basho" || !world.competition.basho) return builder.build();
 
   // NPC day-of withdraw/compete matrix + posture computation.
   evaluateNpcMorningKyujo(world, builder);

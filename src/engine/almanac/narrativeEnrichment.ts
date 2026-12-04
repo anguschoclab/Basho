@@ -214,9 +214,9 @@ export function enrichAlmanacRecord(
 export function runAlmanacNarrativeUpdate(world: WorldState): StateImpact {
   const builder = createImpactBuilder("runAlmanacNarrativeUpdate");
 
-  if (!world.currentBasho) return builder.build();
+  if (!world.competition.basho) return builder.build();
 
-  const basho = world.currentBasho;
+  const basho = world.competition.basho;
   const bashoName = basho.bashoName;
   const year = basho.year;
   const matches = basho.matches;

@@ -42,12 +42,12 @@ async function main() {
     guard = 0;
     while (
       world.cyclePhase === "active_basho" &&
-      (world.currentBasho?.day ?? 0) <= 15 &&
+      (world.competition.basho?.day ?? 0) <= 15 &&
       guard++ < 10
     ) {
       world = advanceDaysFast(world, 7, { autonomous: true });
     }
-    const bs = world.currentBasho;
+    const bs = world.competition.basho;
     console.log(
       `basho ${b + 1}: ${bs?.bashoName} ${bs?.year} reached day=${bs?.day} ` +
         `standings=${bs?.standings ? bs.standings.size : "?"} matches=${bs?.matches?.length}`

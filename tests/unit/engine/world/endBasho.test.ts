@@ -29,7 +29,7 @@ describe("endBasho (Bug 6 - duplicate onBashoEnded)", () => {
     // verify endBasho returns a valid world state
     const result = endBasho(world);
     expect(result).toBeDefined();
-    expect(result.currentBasho).toBeDefined();
+    expect(result.competition.basho).toBeDefined();
   });
 
   it("Test 9.2: endBasho returns a world with basho results recorded", () => {

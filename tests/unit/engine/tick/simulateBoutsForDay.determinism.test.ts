@@ -65,12 +65,12 @@ describe("simulateBoutsForDay determinism", () => {
   it("two runs produce identical results", () => {
     const w1 = resolveImpacts(world(), [phase01_basho_bouts(world())]);
     const w2 = resolveImpacts(world(), [phase01_basho_bouts(world())]);
-    const r1 = w1.currentBasho!.matches.map((m) => m.result?.winnerRikishiId);
-    const r2 = w2.currentBasho!.matches.map((m) => m.result?.winnerRikishiId);
+    const r1 = w1.competition.basho!.matches.map((m) => m.result?.winnerRikishiId);
+    const r2 = w2.competition.basho!.matches.map((m) => m.result?.winnerRikishiId);
     expect(r1).toEqual(r2);
     expect(r1.filter(Boolean).length).toBe(8);
-    expect(JSON.stringify([...w1.currentBasho!.standings!])).toBe(
-      JSON.stringify([...w2.currentBasho!.standings!])
+    expect(JSON.stringify([...w1.competition.basho!.standings!])).toBe(
+      JSON.stringify([...w2.competition.basho!.standings!])
     );
   });
 });

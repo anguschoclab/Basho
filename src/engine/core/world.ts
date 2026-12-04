@@ -39,7 +39,7 @@ export { getActiveRikishi, getHeyaRoster, applyBoutResult, handleMediaEvent };
  * @returns {BashoState | undefined} The current basho state, or undefined if none is active.
  */
 function getCurrentBasho(world: WorldState): BashoState | undefined {
-  return world.currentBasho;
+  return world.competition.basho;
 }
 
 export { issueGovernanceRuling } from "@/engine/governance/services/ScandalService";
@@ -97,11 +97,11 @@ export function advanceBashoDay(world: WorldState): WorldState {
     Object.entries(currentWorld.boutTactics ?? {}).filter(([id]) => futureBoutIds.has(id))
   );
   const dayUpdateBuilder = createImpactBuilder("advanceBashoDay")
-    .updateWorldField("currentBasho", {
+    .updateCompetition({ basho: {
       ...basho,
       day: nextDay,
       currentDay: nextDay,
-    })
+    } })
     .updateWorldField("boutTactics", preservedTactics);
   // The matchmaking favor is scoped to the day-1 torikumi: anything not
   // consumed when day 1's card was built expires as day 1 ends. Cleared here
@@ -210,16 +210,19 @@ export function simulateBoutForToday(
   if (!result) return { world: currentWorld };
 
   // Persist match.result (and standings) into the current basho
-  if (currentWorld.currentBasho) {
-    const updatedMatches = currentWorld.currentBasho.matches.map((m) =>
+  if (currentWorld.competition.basho) {
+    const updatedMatches = currentWorld.competition.basho.matches.map((m) =>
       m.boutId === match.boutId ? { ...m, result } : m
     );
     currentWorld = {
       ...currentWorld,
-      currentBasho: {
-        ...currentWorld.currentBasho,
-        ...(updatedStandings ? { standings: updatedStandings } : {}),
-        matches: updatedMatches,
+      competition: {
+        ...currentWorld.competition,
+        basho: {
+          ...currentWorld.competition.basho,
+          ...(updatedStandings ? { standings: updatedStandings } : {}),
+          matches: updatedMatches,
+        },
       },
     };
   }
@@ -272,16 +275,19 @@ export function simulateBoutsForDay(world: WorldState): {
 
     matches[i] = { ...match, result };
 
-    if (currentWorld.currentBasho) {
+    if (currentWorld.competition.basho) {
       // worldFields-only update — direct spread is identical to resolveImpacts
       // here (no events, entities, or arrayAppends on this impact) and avoids
       // the resolver's per-call work on the per-bout hot path.
       currentWorld = {
         ...currentWorld,
-        currentBasho: {
-          ...currentWorld.currentBasho,
-          ...(updatedStandings ? { standings: updatedStandings } : {}),
-          matches,
+        competition: {
+          ...currentWorld.competition,
+          basho: {
+            ...currentWorld.competition.basho,
+            ...(updatedStandings ? { standings: updatedStandings } : {}),
+            matches,
+          },
         },
       };
     }
@@ -332,7 +338,7 @@ export { publishBanzukeUpdate } from "@/engine/banzuke/BanzukePublisher";
  * @returns {Object} An object containing wins, losses, and absences.
  */
 export function getRikishiBashoStats(world: WorldState, rikishiId: Id) {
-  const basho = world.currentBasho;
+  const basho = world.competition.basho;
   const standings = basho?.standings;
   if (!standings) {
     return { wins: 0, losses: 0, absences: 0 };

@@ -28,9 +28,7 @@ function makeWorld(opts?: { east?: Record<string, any>; west?: Record<string, an
   const east = makeRikishi("east", opts?.east);
   const west = makeRikishi("west", opts?.west);
 
-  const world: Partial<WorldState> = {
-    competition: {},
-    economy: {},
+  const world: Partial<WorldState> = {    economy: {},
     rikishi: new Map([
       ["east", east],
       ["west", west],
@@ -39,7 +37,8 @@ function makeWorld(opts?: { east?: Record<string, any>; west?: Record<string, an
       ["test-heya", { id: "test-heya", name: "Test Heya", rikishiIds: ["east", "west"] } as any],
     ]),
     calendar: { currentWeek: 1, month: 1, currentDay: 1 },
-    currentBasho: {
+    competition: {
+      basho: {
       id: "test-basho",
       year: 2025,
       currentDay: 1,
@@ -52,6 +51,7 @@ function makeWorld(opts?: { east?: Record<string, any>; west?: Record<string, an
         ["west", { wins: 0, losses: 0, absences: 0 }],
       ]),
       isActive: true,
+    },
     },
   };
 

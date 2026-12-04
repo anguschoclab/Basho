@@ -283,12 +283,15 @@ function applyArrayAppends(world: WorldState, appends: StateImpact["arrayAppends
         };
         break;
       case "basho.matches":
-        if (result.currentBasho) {
+        if (result.competition.basho) {
           result = {
             ...result,
-            currentBasho: {
-              ...result.currentBasho,
-              matches: appendDeduped(result.currentBasho.matches, items) as never,
+            competition: {
+              ...result.competition,
+              basho: {
+                ...result.competition.basho,
+                matches: appendDeduped(result.competition.basho.matches, items) as never,
+              },
             },
           };
         }

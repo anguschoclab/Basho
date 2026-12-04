@@ -20,7 +20,7 @@ import type { Rikishi } from "@/engine/types/rikishi";
 
 function makeWorldWithBasho(rikishi: Rikishi[], wins: number[]): WorldState {
   const world = MockFactory.createWorld();
-  world.currentBasho = MockFactory.createBasho({
+  world.competition.basho = MockFactory.createBasho({
     standings: toKeyedMap(
       rikishi,
       (r) => r.id,
@@ -46,7 +46,7 @@ describe("YushoRaceWidget", () => {
 
   it("renders EmptyState when no active basho", () => {
     const world = MockFactory.createWorld();
-    delete (world as any).currentBasho;
+    delete (world as any).competition.basho;
     mockUseGame.mockReturnValue({ state: { world } });
 
     render(
@@ -60,7 +60,7 @@ describe("YushoRaceWidget", () => {
 
   it("renders EmptyState when no contenders", () => {
     const world = MockFactory.createWorld();
-    world.currentBasho = MockFactory.createBasho({ standings: new Map() });
+    world.competition.basho = MockFactory.createBasho({ standings: new Map() });
     mockUseGame.mockReturnValue({ state: { world } });
 
     render(

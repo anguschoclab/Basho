@@ -30,6 +30,7 @@ function makeWorld(
   west: ReturnType<typeof mockRikishi>
 ): WorldState {
   return {
+    competition: {},
     rikishi: new Map([
       ["r1", east],
       ["r2", west],

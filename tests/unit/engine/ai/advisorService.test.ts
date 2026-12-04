@@ -67,7 +67,7 @@ describe("generateRecommendations", () => {
         boutId: "b1",
       } as unknown as import("@/engine/types/basho").MatchSchedule,
     ];
-    world.currentBasho = basho;
+    world.competition.basho = basho;
 
     const recs = generateRecommendations(world);
     const boutRecs = recs.filter((r) => r.category === "bout");

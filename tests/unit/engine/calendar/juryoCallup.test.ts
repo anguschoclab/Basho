@@ -207,7 +207,7 @@ describe("scheduleAllDivisionsDay — juryo → makuuchi callup", () => {
       crossDivisionCallupId: "j-call",
     };
     basho.matches = [match];
-    world.currentBasho = basho;
+    world.competition.basho = basho;
 
     const { result, world: after } = resolveAndApplyBout(world, basho, match, undefined, "fb");
 

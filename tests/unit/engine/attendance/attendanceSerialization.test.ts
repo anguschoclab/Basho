@@ -23,7 +23,9 @@ function worldWithAttendance() {
   };
   basho = appendAttendanceDay(world, basho) as typeof basho;
   basho = appendAttendanceDay(world, { ...basho, day: 2 }) as typeof basho;
-  return { world: { ...world, currentBasho: basho }, basho };
+  return { world: { ...world, competition: {
+   basho: basho },
+ }, basho };
 }
 
 describe("attendance serialization round-trip", () => {
@@ -41,11 +43,11 @@ describe("attendance serialization round-trip", () => {
   it("preserves active basho attendance including immutable day entries", () => {
     const { world, basho } = worldWithAttendance();
     const serialized = SerializationService.serializeWorld(world);
-    expect(serialized.currentBasho?.attendance).toBeDefined();
-    expect(serialized.currentBasho!.attendance!.days).toHaveLength(2);
+    expect(serialized.competition.basho?.attendance).toBeDefined();
+    expect(serialized.competition.basho!.attendance!.days).toHaveLength(2);
     const restored = SerializationService.deserializeWorld(serialized);
-    expect(restored.currentBasho?.attendance?.days).toHaveLength(2);
-    expect(JSON.stringify(restored.currentBasho?.attendance?.days)).toBe(
+    expect(restored.competition.basho?.attendance?.days).toHaveLength(2);
+    expect(JSON.stringify(restored.competition.basho?.attendance?.days)).toBe(
       JSON.stringify(basho.attendance!.days)
     );
   });
@@ -56,7 +58,7 @@ describe("attendance serialization round-trip", () => {
       SerializationService.serializeWorld(world)
     );
     // Re-finalizing the already-recorded day must be a no-op.
-    const refinalized = appendAttendanceDay(restored, restored.currentBasho!);
+    const refinalized = appendAttendanceDay(restored, restored.competition.basho!);
     expect(refinalized.attendance!.days).toHaveLength(2);
   });
 

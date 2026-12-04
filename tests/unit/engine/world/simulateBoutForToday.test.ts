@@ -85,7 +85,7 @@ describe("simulateBoutForToday", () => {
     const matches = [makeMatch("b1", 1), makeMatch("b2", 1)];
     const world = makeWorldWithMatches(matches);
     const result = simulateBoutForToday(world, 0);
-    const updatedBasho = result.world.currentBasho!;
+    const updatedBasho = result.world.competition.basho!;
     const match0 = updatedBasho.matches.find((m) => m.boutId === "b1");
     expect(match0?.result).toBeDefined();
     expect(match0?.result?.winnerRikishiId).toBeDefined();
@@ -164,7 +164,7 @@ describe("simulateBoutForToday", () => {
     const matches = [makeMatch("b1", 1)];
     const world = makeWorldWithMatches(matches);
     const result = simulateBoutForToday(world, 0);
-    const standings = result.world.currentBasho!.standings;
+    const standings = result.world.competition.basho!.standings;
     const winnerId = result.result?.winnerRikishiId!;
     const loserId = result.result?.loserRikishiId!;
     expect(standings.get(winnerId)?.wins).toBe(1);

@@ -15,7 +15,7 @@ export interface NakabiProjection {
 }
 
 export function projectNakabi(world: WorldState): NakabiProjection {
-  const currentDay = world.currentBasho?.day ?? 0;
+  const currentDay = world.competition.basho?.day ?? 0;
   const isNakabiDay = currentDay === 8;
 
   // Find the most recent nakabi_checkpoint event in the log

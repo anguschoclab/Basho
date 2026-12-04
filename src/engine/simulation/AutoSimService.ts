@@ -262,7 +262,7 @@ function publishBanzukeForSim(
   // ran and the result's sansho fields went unset (the history record wrote
   // `shukunsho: undefined` for 150 basho). Interactive credits these at
   // endBasho via distributePrizes; this is the parity call.
-  const bashoForPrizes = currentWorld.currentBasho;
+  const bashoForPrizes = currentWorld.competition.basho;
   if (bashoForPrizes?.matches?.length && bashoResult.yushoWinner.id) {
     const { prizes, impact } = distributePrizes(
       currentWorld,
@@ -276,13 +276,13 @@ function publishBanzukeForSim(
   }
 
   // 1. Build standings map in the format publishBanzukeUpdate expects.
-  // The authoritative source is `finalWorld.currentBasho.standings` — the
+  // The authoritative source is `finalWorld.competition.basho.standings` — the
   // sim's own `result.standings` is deliberately sekitori-only (it feeds the
   // yusho table), so publishing from it synthesized 0-0-divisionDays absence
   // rows for every lower-division rikishi, wiped their records, and starved
   // the Ms→J promotion feed. Use the full map; fall back to the result map
   // only when the basho standings are missing.
-  const authoritativeStandings = currentWorld.currentBasho?.standings;
+  const authoritativeStandings = currentWorld.competition.basho?.standings;
   const source =
     authoritativeStandings && authoritativeStandings.size > 0
       ? authoritativeStandings
@@ -302,8 +302,8 @@ function publishBanzukeForSim(
   });
 
   // 2. Inject standings + history record into world before calling publishBanzukeUpdate
-  const concludingBasho = currentWorld.currentBasho
-    ? { ...currentWorld.currentBasho, standings: standingsForPublish }
+  const concludingBasho = currentWorld.competition.basho
+    ? { ...currentWorld.competition.basho, standings: standingsForPublish }
     : {
         bashoName: bashoName,
         year: currentWorld.year,
@@ -317,17 +317,17 @@ function publishBanzukeForSim(
   // history record + league-state update must be applied here: day entries
   // were finalized inside simulateEntireBasho and are immutable facts.
   const attendanceSummary = buildAttendanceSummary(
-    concludingBasho as NonNullable<typeof currentWorld.currentBasho>,
+    concludingBasho as NonNullable<typeof currentWorld.competition.basho>,
     currentWorld.attendanceState?.consecutiveSelloutBasho ?? 0
   );
   const worldWithStandings: WorldState = {
     ...currentWorld,
     cyclePhase: "post_basho",
     runtime: { ...currentWorld.runtime, postBashoDays: POST_BASHO_DAYS },
-    currentBasho: concludingBasho,
+    competition: { ...currentWorld.competition, basho: concludingBasho },
     attendanceState: computeConcludedLeagueAttendance(
       currentWorld,
-      concludingBasho as NonNullable<typeof currentWorld.currentBasho>
+      concludingBasho as NonNullable<typeof currentWorld.competition.basho>
     ),
     history: {
       ...currentWorld.history,

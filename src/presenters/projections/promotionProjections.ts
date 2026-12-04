@@ -67,8 +67,8 @@ export function getOzekiRunCandidates(world: WorldState): OzekiRunCandidate[] {
 
     if (recentCount < 1) continue;
 
-    if (world.currentBasho?.standings) {
-      const stats = world.currentBasho.standings.get(r.id);
+    if (world.competition.basho?.standings) {
+      const stats = world.competition.basho.standings.get(r.id);
       if (stats) {
         recentWins += stats.wins;
       }
@@ -162,8 +162,8 @@ export function getKadobanDrama(
 
     let wins = 0;
     let losses = 0;
-    if (world.currentBasho?.standings) {
-      const stats = world.currentBasho.standings.get(rid);
+    if (world.competition.basho?.standings) {
+      const stats = world.competition.basho.standings.get(rid);
       if (stats) {
         wins = stats.wins;
         losses = stats.losses;

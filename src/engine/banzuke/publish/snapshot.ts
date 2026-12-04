@@ -101,12 +101,11 @@ export function persistBanzukeSnapshot(
   builder.updateHistory({ historyIndex: idx });
 
   builder.updateCompetition({ bashoName: next });
-  builder.updateWorldField("currentBasho", undefined);
+  builder.updateCompetition({ basho: undefined });
 
   const interimWorld = enterInterim({
     ...world,
-    competition: { ...world.competition, bashoName: next },
-    currentBasho: undefined,
+    competition: { ...world.competition, bashoName: next, basho: undefined },
   });
 
   builder.updateWorldField("cyclePhase", interimWorld.cyclePhase);

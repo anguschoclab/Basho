@@ -101,7 +101,8 @@ describe("boutTestHelpers", () => {
       const east = mockRikishi("r-east", { shikona: "Alpha" });
       const west = mockRikishi("r-west", { shikona: "Beta" });
       const world = makeBoutWorld(east, west, {
-        currentBasho: {
+        competition: {
+          basho: {
           id: "b1",
           year: 2025,
           bashoNumber: 1,
@@ -110,17 +111,18 @@ describe("boutTestHelpers", () => {
           matches: [],
           standings: new Map(),
           isActive: true,
+        },
         } as any,
       });
-      expect(world.currentBasho).toBeDefined();
-      expect(world.currentBasho!.day).toBe(10);
+      expect(world.competition.basho).toBeDefined();
+      expect(world.competition.basho!.day).toBe(10);
     });
 
     it("does not include currentBasho when not provided", () => {
       const east = mockRikishi("r-east", { shikona: "Alpha" });
       const west = mockRikishi("r-west", { shikona: "Beta" });
       const world = makeBoutWorld(east, west);
-      expect(world.currentBasho).toBeUndefined();
+      expect(world.competition.basho).toBeUndefined();
     });
   });
 });

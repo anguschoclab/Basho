@@ -89,7 +89,6 @@ export type WritableWorldFields = Pick<
   | "dayIndexGlobal"
   | "cyclePhase"
   | "closedHeyas"
-  | "currentBasho"
   | "ozekiKadoban"
   | "calendar"
   | "ftue"

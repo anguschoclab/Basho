@@ -97,7 +97,7 @@ export function logEngineEvent(
   // Basho-scoped events carry basho coordinates (B{n} D{d}), not the
   // calendar month-day — EngineEvent.day is documented as day-of-basho 1-15
   // and formatEventTime only renders B{n} when bashoNumber is populated.
-  const basho = world.currentBasho;
+  const basho = world.competition.basho;
   const day = basho?.day ?? world.calendar?.currentDay ?? 1;
   const bashoNumber = basho?.bashoNumber;
 

@@ -28,7 +28,7 @@ describe("LeaguePerception", () => {
     const world = MockFactory.createWorld({ cyclePhase: "active_basho" });
     const basho = MockFactory.createBasho();
     basho.day = 13;
-    world.currentBasho = basho;
+    world.competition.basho = basho;
 
     // Create makuuchi rikishi with different records
     const r1 = MockFactory.createRikishi("r1", { division: "makuuchi" });

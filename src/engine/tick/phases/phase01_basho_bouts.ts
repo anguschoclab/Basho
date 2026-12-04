@@ -76,7 +76,7 @@ export function phase01_basho_bouts(world: WorldState): StateImpact {
   const builder = createImpactBuilder("phase01_basho_bouts");
 
   if (world.cyclePhase !== "active_basho") return builder.build();
-  const basho = world.currentBasho;
+  const basho = world.competition.basho;
   if (!basho) return builder.build();
 
   let currentWorld = world;
@@ -131,7 +131,7 @@ export function phase01_basho_bouts(world: WorldState): StateImpact {
 
   // Nakabi checkpoint — log a mid-basho summary on day 8
   let nakabiImpact: StateImpact | null = null;
-  if (currentWorld.currentBasho && isNakabiDay(currentWorld.currentBasho.day)) {
+  if (currentWorld.competition.basho && isNakabiDay(currentWorld.competition.basho.day)) {
     const bashoRikishi: Rikishi[] = [];
     if (currentWorld.activeRikishiIds) {
       for (const id of currentWorld.activeRikishiIds) {
@@ -141,15 +141,15 @@ export function phase01_basho_bouts(world: WorldState): StateImpact {
     }
     const summary = generateNakabiSummary(
       currentWorld,
-      currentWorld.currentBasho.bashoName ?? "basho",
+      currentWorld.competition.basho.bashoName ?? "basho",
       bashoRikishi
     );
     nakabiImpact = logNakabiCheckpoint(currentWorld, summary);
   }
 
   // Emit the final currentBasho as a world field update
-  if (currentWorld.currentBasho) {
-    builder.updateWorldField("currentBasho", currentWorld.currentBasho);
+  if (currentWorld.competition.basho) {
+    builder.updateCompetition({ basho: currentWorld.competition.basho });
   }
 
   for (const field of PASSTHROUGH_FIELDS) {

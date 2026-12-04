@@ -160,7 +160,7 @@ export function phase01_week_welfare(world: WorldState): StateImpact {
   // (encouragementLog, recipient motivation) derived from its input world —
   // sequence them so later encouragements build on earlier ones instead of
   // being silently dropped by last-wins merge.
-  const bashoName = world.currentBasho?.bashoName ?? "off-season";
+  const bashoName = world.competition.basho?.bashoName ?? "off-season";
   let encWorld = world;
   const encImpacts: StateImpact[] = [];
   for (const [, heya] of world.heyas) {

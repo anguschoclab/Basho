@@ -226,7 +226,7 @@ test("Full Basho Lifecycle: seed -> wizard -> 15-day basho -> awards + banzuke p
   // Game remains usable: interim continues, autosave reflects post-basho world.
   const finalWorld = await waitForWorld(
     page,
-    `(w) => Array.isArray(w.history?.ledger) && w.history.ledger.length >= 1 && !w.currentBasho`,
+    `(w) => Array.isArray(w.history?.ledger) && w.history.ledger.length >= 1 && !w.competition.basho`,
     30_000
   );
   expect(finalWorld.cyclePhase).not.toBe("active_basho");

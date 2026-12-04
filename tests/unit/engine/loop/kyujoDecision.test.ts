@@ -13,6 +13,7 @@ import { makeMockBasho } from "@tests/unit/engine/utils";
 
 function makeWorld(overrides: Record<string, unknown> = {}): WorldState {
   return {
+    competition: {},
     seed: "test",
     year: 1,
     week: 1,
@@ -21,7 +22,8 @@ function makeWorld(overrides: Record<string, unknown> = {}): WorldState {
     heyas: new Map(),
     rikishi: new Map(),
     oyakata: new Map(),
-    events: { log: [], headlines: [] } as unknown as WorldState["events"],
+    events: {
+    competition: {}, log: [], headlines: [] } as unknown as WorldState["events"],
     activeRikishiIds: new Set(),
     historicalRikishi: new Map(),
     meta: { tone: "classic", drift: {} },
@@ -94,7 +96,9 @@ describe("kyujo_decision detection", () => {
       playerHeyaId: "h1",
       heyas: new Map([["h1", heya]]),
       rikishi: new Map([["r1", r]]),
-      currentBasho: basho,
+      competition: {
+        basho: basho,
+      },
     });
 
     const decisions = detectDueDecisions(world);
@@ -116,7 +120,9 @@ describe("kyujo_decision detection", () => {
       playerHeyaId: "h1",
       heyas: new Map([["h1", heya]]),
       rikishi: new Map([["r1", r]]),
-      currentBasho: makeMockBasho({ day: 5 }),
+      competition: {
+        basho: makeMockBasho({ day: 5 }),
+      },
     });
 
     const decisions = detectDueDecisions(world);
@@ -139,7 +145,9 @@ describe("kyujo_decision detection", () => {
       playerHeyaId: "h1",
       heyas: new Map([["h1", heya]]),
       rikishi: new Map([["r1", r]]),
-      currentBasho: basho,
+      competition: {
+        basho: basho,
+      },
     });
 
     const decisions = detectDueDecisions(world);
@@ -163,7 +171,9 @@ describe("kyujo_decision detection", () => {
       playerHeyaId: "h1",
       heyas: new Map([["h1", heya]]),
       rikishi: new Map([["r1", r]]),
-      currentBasho: basho,
+      competition: {
+        basho: basho,
+      },
     });
 
     const decisions = detectDueDecisions(world);
@@ -186,7 +196,9 @@ describe("kyujo_decision detection", () => {
       playerHeyaId: "h1",
       heyas: new Map([["h1", heya]]),
       rikishi: new Map([["r1", r]]),
-      currentBasho: basho,
+      competition: {
+        basho: basho,
+      },
     });
 
     const decisions = detectDueDecisions(world);
@@ -209,7 +221,9 @@ describe("kyujo_decision detection", () => {
       playerHeyaId: "h1",
       heyas: new Map([["h1", heya]]),
       rikishi: new Map([["r1", r]]),
-      currentBasho: basho,
+      competition: {
+        basho: basho,
+      },
       pendingDecisions: [
         {
           id: "kyujo_r1_5",
@@ -243,7 +257,9 @@ describe("kyujo_decision detection", () => {
       playerHeyaId: "h1",
       heyas: new Map([["h1", heya]]),
       rikishi: new Map([["r1", r]]),
-      currentBasho: basho,
+      competition: {
+        basho: basho,
+      },
     });
 
     const decisions = detectDueDecisions(world);
@@ -389,7 +405,9 @@ describe("kyujo_decision autonomous resolution", () => {
       playerHeyaId: "h1",
       heyas: new Map([["h1", heya]]),
       rikishi: new Map([["r1", r]]),
-      currentBasho: basho,
+      competition: {
+        basho: basho,
+      },
     });
 
     const impact = autonomouslyResolveDecisions(world, "conservative");
@@ -413,7 +431,9 @@ describe("kyujo_decision autonomous resolution", () => {
       playerHeyaId: "h1",
       heyas: new Map([["h1", heya]]),
       rikishi: new Map([["r1", r]]),
-      currentBasho: basho,
+      competition: {
+        basho: basho,
+      },
     });
 
     const impact = autonomouslyResolveDecisions(world, "aggressive");
@@ -452,7 +472,9 @@ describe("kyujo_decision — additional edge cases", () => {
         ["r1", r1],
         ["r2", r2],
       ]),
-      currentBasho: basho,
+      competition: {
+        basho: basho,
+      },
     });
 
     const decisions = detectDueDecisions(world);
@@ -479,7 +501,9 @@ describe("kyujo_decision — additional edge cases", () => {
       playerHeyaId: "h1",
       heyas: new Map([["h1", heya]]),
       rikishi: new Map([["r1", r]]),
-      currentBasho: basho,
+      competition: {
+        basho: basho,
+      },
     });
 
     const decisions = detectDueDecisions(world);
@@ -503,7 +527,9 @@ describe("kyujo_decision — additional edge cases", () => {
       playerHeyaId: "h1",
       heyas: new Map([["h1", heya]]),
       rikishi: new Map([["r1", r]]),
-      currentBasho: basho,
+      competition: {
+        basho: basho,
+      },
     });
 
     const decisions = detectDueDecisions(world);

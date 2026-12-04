@@ -95,7 +95,7 @@ function simulateDay(
     seed,
   });
   workingWorld = resolveImpacts(workingWorld, [impact]);
-  activeBasho = workingWorld.currentBasho ?? activeBasho;
+  activeBasho = workingWorld.competition.basho ?? activeBasho;
 
   // NPC day-of kyujo evaluation (W A parity): injured NPCs on the new
   // card withdraw per the same matrix the tick + interactive paths use —
@@ -115,7 +115,7 @@ function simulateDay(
   // Attendance: finalize today's crowd after scheduling + morning kyujo and
   // before bout resolution — same inputs as the tick/interactive paths.
   {
-    const bashoNow = workingWorld.currentBasho ?? activeBasho;
+    const bashoNow = workingWorld.competition.basho ?? activeBasho;
     const withCrowd = appendAttendanceDay(workingWorld, bashoNow);
     if (withCrowd !== bashoNow) {
       activeBasho = withCrowd;
@@ -155,7 +155,7 @@ function simulateDay(
       `${seed}-d${day}-b${boutIndex}`
     );
     workingWorld = nextWorld;
-    activeBasho = workingWorld.currentBasho ?? activeBasho;
+    activeBasho = workingWorld.competition.basho ?? activeBasho;
     if (!result) continue;
 
     match.result = result;
@@ -302,7 +302,7 @@ export function simulateEntireBasho(
     // pre_basho: morning-of-day kyujo detection and scheduling gates key off
     // active_basho. AutoSimService explicitly restores post_basho afterwards.
     cyclePhase: "active_basho",
-    currentBasho: basho,
+    competition: { ...world.competition, basho },
   };
 
   const standings: StandingsMap = new Map();
@@ -335,7 +335,7 @@ export function simulateEntireBasho(
   // current standings so Swiss pairing reacts to results — mirrors the
   // interactive path (ensureDaySchedule). A fully pre-generated schedule
   // let multiple rikishi finish undefeated without meeting.
-  let activeBasho = workingWorld.currentBasho ?? basho;
+  let activeBasho = workingWorld.competition.basho ?? basho;
 
   // Simulate all 15 days
   for (let day = 1; day <= BASHO_DAYS; day++) {

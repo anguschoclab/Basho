@@ -68,7 +68,7 @@ function countYushoWins(world: WorldState, ids: Set<Id>): number {
 
 /** True when a heya rikishi currently leads the active basho standings. */
 function heyaHasBashoLeader(world: WorldState, ids: Set<Id>): boolean {
-  const standings = world.currentBasho?.standings;
+  const standings = world.competition.basho?.standings;
   if (!standings || standings.size === 0) return false;
   let maxWins = 0;
   for (const rec of standings.values()) {

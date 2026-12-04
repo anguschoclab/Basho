@@ -40,7 +40,7 @@ describe("Yokozuna Presence Logic Validation", () => {
       const res = simulateEntireBasho(currentWorld, bashoName, simSeed);
 
       // 2. Wrap result into world
-      currentWorld.currentBasho = {
+      currentWorld.competition.basho = {
         bashoName: res.bashoName,
         year: currentWorld.year,
         bashoNumber: BASHO_NAME_TO_NUMBER[res.bashoName],

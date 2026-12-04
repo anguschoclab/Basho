@@ -157,7 +157,7 @@ export function checkBashoDayDrama(world: WorldState): StateImpact {
   const builder = createImpactBuilder("checkBashoDayDrama");
 
   if (world.cyclePhase !== "active_basho") return builder.build();
-  const basho = world.currentBasho;
+  const basho = world.competition.basho;
   if (!basho) return builder.build();
 
   const rng = rngForWorld(world, "narrative", `oversleeping_${world.dayIndexGlobal ?? 0}`);

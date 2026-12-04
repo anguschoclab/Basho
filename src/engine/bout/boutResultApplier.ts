@@ -197,11 +197,11 @@ function updateBoutMetrics(
       }
     : basho.kinboshiThisBasho;
 
-  builder.updateWorldField("currentBasho", {
+  builder.updateCompetition({ basho: {
     ...basho,
     boutMetrics,
     ...(kinboshiThisBasho ? { kinboshiThisBasho } : {}),
-  });
+  } });
 }
 
 // ─── Bout-duration fatigue ───────────────────────────────────────────────────
@@ -408,7 +408,7 @@ function notifySecondarySystems(
   kinboshiAwardCount: number,
   builder: ImpactBuilder
 ): void {
-  const bashoId = world.currentBasho?.id ?? "unknown";
+  const bashoId = world.competition.basho?.id ?? "unknown";
   const year = world.year ?? 0;
   builder.merge(updateH2H(winner, loser, result, bashoId, year, match.day));
 
@@ -672,7 +672,7 @@ export function applyBoutResult(
   result: BoutResult
 ): StateImpact {
   const builder = createImpactBuilder("boutResult");
-  const basho = world.currentBasho;
+  const basho = world.competition.basho;
   if (!basho) {
     return builder.build();
   }

@@ -99,7 +99,7 @@ describe("§3 Banzuke-gai (off-banzuke)", () => {
     const r1 = seedJonokuchi("jk-1", 1, "east");
     const rKyujo = seedJonokuchi("jk-kyujo", 10, "east", { isKyujo: true });
     const { world } = buildJonokuchiField([r1, rKyujo]);
-    world.currentBasho = makeMockBasho({
+    world.competition.basho = makeMockBasho({
       standings: new Map([["jk-1", { wins: 4, losses: 3, absences: 0 }]]),
     });
 

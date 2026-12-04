@@ -34,6 +34,6 @@ describe("advanceOffSeason — kyushu year-roll tail", () => {
     // initializeBasho ran and no bout days were resolved ahead of
     // simulateEntireBasho.
     expect(result.cyclePhase).not.toBe("active_basho");
-    expect(result.currentBasho).toBeUndefined();
+    expect(result.competition.basho).toBeUndefined();
   });
 });

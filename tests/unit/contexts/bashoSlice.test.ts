@@ -16,7 +16,9 @@ vi.mock("@/engine/core/ImpactResolver", () => ({
 vi.mock("@/engine/core/world", () => ({
   advanceBashoDay: vi.fn((world: any) => ({
     ...world,
-    currentBasho: { ...world.currentBasho, day: world.currentBasho.day + 1 },
+    competition: {
+      basho: { ...world.competition.basho, day: world.competition.basho.day + 1 },
+    },
   })),
   simulateBoutForToday: vi.fn((world: any) => ({
     world,
@@ -35,7 +37,9 @@ describe("bashoSlice - autosave errors", () => {
   it("handles autosave errors gracefully on ADVANCE_DAY (day <= 15)", () => {
     const initialState: Partial<GameState> = {
       world: {
-        currentBasho: { day: 10, matches: [] },
+        competition: {
+          basho: { day: 10, matches: [] },
+        },
       } as any,
     };
 
@@ -52,7 +56,9 @@ describe("bashoSlice - autosave errors", () => {
   it("handles autosave errors gracefully on ADVANCE_DAY (day > 15)", () => {
     const initialState: Partial<GameState> = {
       world: {
-        currentBasho: { day: 16, matches: [] },
+        competition: {
+          basho: { day: 16, matches: [] },
+        },
       } as any,
     };
 
@@ -70,7 +76,7 @@ describe("bashoSlice - autosave errors", () => {
     // Mock simulateBoutForToday to return a result with world updated (one bout at a time)
     (worldEngine.simulateBoutForToday as ReturnType<typeof vi.fn>).mockImplementation(
       (world: any) => {
-        const basho = world.currentBasho;
+        const basho = world.competition.basho;
         if (!basho) return { world, result: null };
         // Find the first unplayed match for today and resolve only that one
         const matchIdx = basho.matches.findIndex((m: any) => m.day === basho.day && !m.result);
@@ -81,7 +87,9 @@ describe("bashoSlice - autosave errors", () => {
         return {
           world: {
             ...world,
-            currentBasho: { ...basho, matches: updatedMatches },
+            competition: {
+              basho: { ...basho, matches: updatedMatches },
+            },
           },
           result: { winnerId: "w1", loserId: "l1", kimarite: "yorikiri" },
         };
@@ -90,7 +98,9 @@ describe("bashoSlice - autosave errors", () => {
 
     const initialState: Partial<GameState> = {
       world: {
-        currentBasho: { day: 10, matches: [{ day: 10, boutId: "b1", result: null }] },
+        competition: {
+          basho: { day: 10, matches: [{ day: 10, boutId: "b1", result: null }] },
+        },
       } as any,
       lastBoutResult: null,
       boutTactics: {},
@@ -108,7 +118,7 @@ describe("bashoSlice - autosave errors", () => {
     let callCount = 0;
     (worldEngine.simulateBoutForToday as ReturnType<typeof vi.fn>).mockImplementation(
       (world: any) => {
-        const basho = world.currentBasho;
+        const basho = world.competition.basho;
         if (!basho) return { world, result: null };
         const matchIdx = basho.matches.findIndex((m: any) => m.day === basho.day && !m.result);
         if (matchIdx < 0) return { world, result: null };
@@ -119,7 +129,9 @@ describe("bashoSlice - autosave errors", () => {
         return {
           world: {
             ...world,
-            currentBasho: { ...basho, matches: updatedMatches },
+            competition: {
+              basho: { ...basho, matches: updatedMatches },
+            },
           },
           result: { winnerId: `w${callCount}`, loserId: "l1", kimarite: "yorikiri" },
         };
@@ -128,13 +140,15 @@ describe("bashoSlice - autosave errors", () => {
 
     const initialState: Partial<GameState> = {
       world: {
-        currentBasho: {
+        competition: {
+          basho: {
           day: 10,
           matches: [
             { day: 10, boutId: "b1", result: null },
             { day: 10, boutId: "b2", result: null },
             { day: 10, boutId: "b3", result: null },
           ],
+        },
         },
       } as any,
       lastBoutResult: null,
@@ -147,7 +161,7 @@ describe("bashoSlice - autosave errors", () => {
     expect(callCount).toBe(3);
     expect(newState.phase).toBe("day_results");
     expect(newState.lastBoutResult).not.toBeNull();
-    const allResolved = newState.world!.currentBasho!.matches.every((m: any) => m.result !== null);
+    const allResolved = newState.world!.competition.basho!.matches.every((m: any) => m.result !== null);
     expect(allResolved).toBe(true);
   });
 });

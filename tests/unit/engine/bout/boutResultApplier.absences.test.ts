@@ -44,9 +44,7 @@ function makeWorld(opts?: {
     ...opts?.westRikishi,
   });
 
-  const world: Partial<WorldState> = {
-    competition: {},
-    rikishi: new Map([
+  const world: Partial<WorldState> = {    rikishi: new Map([
       ["east", east],
       ["west", west],
     ]),
@@ -62,7 +60,8 @@ function makeWorld(opts?: {
     ]),
     calendar: { currentWeek: 1, month: 1, currentDay: 1 },
     economy: {},
-    currentBasho: {
+    competition: {
+      basho: {
       id: "test-basho",
       year: 2025,
       currentDay: 1,
@@ -89,6 +88,7 @@ function makeWorld(opts?: {
         ],
       ]),
       isActive: true,
+    },
     },
   };
 
@@ -137,9 +137,7 @@ function makeFusenshoWorld(opts?: {
     isKyujo: opts?.westInjured ?? false,
   });
 
-  const world: Partial<WorldState> = {
-    competition: {},
-    rikishi: new Map([
+  const world: Partial<WorldState> = {    rikishi: new Map([
       ["east", east],
       ["west", west],
     ]),
@@ -155,7 +153,8 @@ function makeFusenshoWorld(opts?: {
     ]),
     calendar: { currentWeek: 1, month: 1, currentDay: 1 },
     economy: {},
-    currentBasho: {
+    competition: {
+      basho: {
       id: "test-basho",
       year: 2025,
       currentDay: 1,
@@ -168,6 +167,7 @@ function makeFusenshoWorld(opts?: {
         ["west", { wins: 0, losses: 0, absences: opts?.westAbsences ?? 0 }],
       ]),
       isActive: true,
+    },
     },
   };
 
@@ -265,9 +265,11 @@ describe("Bug 15 + N5: Absences tracking", () => {
     // Manually update the world's basho standings for the second call
     const updatedWorld = {
       ...world,
-      currentBasho: {
-        ...world.currentBasho!,
+      competition: {
+        basho: {
+        ...world.competition.basho!,
         standings: standings1,
+      },
       },
     };
     // Apply another fusensho
@@ -326,7 +328,9 @@ describe("Bug 15 + N5: Absences tracking", () => {
     const world = makeMockWorld({
       rikishi: new Map([["r1", r1]]),
       activeRikishiIds: new Set(["r1"]),
-      currentBasho: basho,
+      competition: {
+        basho: basho,
+      },
       cyclePhase: "post_basho",
       history: [
         {
@@ -379,7 +383,9 @@ describe("Bug 15 + N5: Absences tracking", () => {
     const world = makeMockWorld({
       rikishi: new Map([["r1", r1]]),
       activeRikishiIds: new Set(["r1"]),
-      currentBasho: basho,
+      competition: {
+        basho: basho,
+      },
       cyclePhase: "post_basho",
       history: [
         {

@@ -67,15 +67,15 @@ import { PostBashoPressService } from "@/engine/narrative/PostBashoPressService"
  */
 export function concludeBashoCompetition(world: WorldState): StateImpact {
   const builder = createImpactBuilder("concludeBashoCompetition");
-  if (!world.currentBasho) return builder.build();
+  if (!world.competition.basho) return builder.build();
 
   // Defensive attendance completion — normally a no-op; protects unusual
   // callers. Use the completed basho consistently for every downstream
   // helper rather than mixing pre/post-completion objects.
-  const basho = fillMissingAttendanceDays(world, world.currentBasho);
-  if (basho !== world.currentBasho) {
+  const basho = fillMissingAttendanceDays(world, world.competition.basho);
+  if (basho !== world.competition.basho) {
     world = { ...world, currentBasho: basho };
-    builder.updateWorldField("currentBasho", basho);
+    builder.updateCompetition({ basho: basho });
   }
 
   // League commercial climate updates exactly once per basho conclusion:
