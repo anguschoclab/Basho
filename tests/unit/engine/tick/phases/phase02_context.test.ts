@@ -26,6 +26,7 @@ describe("Phase 2: Context", () => {
       transientContext: {
         deltas: { revenue: 500, expenses: 200 },
       },
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
     } as unknown as WorldState;
   });
 

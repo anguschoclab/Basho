@@ -31,6 +31,7 @@ function makeWorld(
 ): WorldState {
   return {
     competition: {},
+    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
     rikishi: new Map([
       ["r1", east],
       ["r2", west],

@@ -228,7 +228,7 @@ describe("simulateExhibitionBasho", () => {
 
     const impact = simulateExhibitionBasho(world, "february-jungyo", [r1, r2]);
     const updated = resolveImpacts(world, [impact]);
-    const pairs = updated.rivalriesState?.pairs ?? {};
+    const pairs = updated.narrative.rivalriesState?.pairs ?? {};
     expect(Object.keys(pairs).length).toBeGreaterThan(0);
     const pair = Object.values(pairs)[0];
     expect(new Set([pair.aId, pair.bId])).toEqual(new Set(["r-1", "r-2"]));

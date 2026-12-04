@@ -60,7 +60,7 @@ export const HARMONY_CRISIS_WEIGHT: Record<HarmonyBand, number> = {
 function intraHeyaRivalryPairs(world: WorldState, heyaId: string): number {
   // Rikishi-level pairs live in rivalriesState.pairs — heyaRivalryPairs holds
   // heya-level {heyaAId, heyaBId} entries, so reading it here always yielded 0.
-  const pairs = world.rivalriesState?.pairs;
+  const pairs = world.narrative.rivalriesState?.pairs;
   if (!pairs) return 0;
   let count = 0;
   const list = Array.isArray(pairs) ? pairs : Object.values(pairs as Record<string, unknown>);

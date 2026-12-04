@@ -354,6 +354,7 @@ describe("audit verification: boutNarrative streaks B.9-B.12", () => {
     const west = makeStreakRikishi("west", opts?.west);
 
     const world: Partial<WorldState> = {
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
       rikishi: new Map([
         ["east", east],
         ["west", west],

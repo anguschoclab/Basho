@@ -2,7 +2,7 @@
 
 > Status: GENERATED
 > Generated: 2026-12-04
-> Commit: 154ca32ab
+> Commit: 7bc344480
 > Methodology: Import scan of components/pages importing @/engine modules; type-only imports are separated from runtime/value candidates.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: none

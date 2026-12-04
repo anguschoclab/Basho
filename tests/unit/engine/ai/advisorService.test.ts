@@ -36,7 +36,7 @@ describe("generateRecommendations", () => {
     const r1 = mockRikishi("r1", { heyaId: PLAYER_HEYA_ID });
     world.rikishi.set("r1", r1);
     heya.rikishiIds = ["r1"];
-    world.rivalriesState = {
+    world.narrative.rivalriesState = {
       pairs: {
         "r1-x": { aId: "r1", bId: "x", key: "r1-x", heat: 70, tone: "heated" },
       },

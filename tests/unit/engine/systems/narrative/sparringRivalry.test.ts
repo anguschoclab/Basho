@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { RivalryService } from "@/engine/narrative/RivalryService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { mockRikishi, makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { type MockWorldOverrides,  mockRikishi, makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 import type { RivalriesState } from "@/constants/engine/rivalry";
 import {
@@ -10,7 +10,7 @@ import {
   SPARRING_INITIAL_HEAT_MAX,
 } from "@/constants/engine/rivalry";
 
-function makeWorld(aId: string, bId: string, overrides: Partial<WorldState> = {}): WorldState {
+function makeWorld(aId: string, bId: string, overrides: MockWorldOverrides = {}): WorldState {
   const a = mockRikishi(aId, { heyaId: "h1" });
   const b = mockRikishi(bId, { heyaId: "h1" });
   const heya = makeMockHeya("h1", { rikishiIds: [aId, bId] });
@@ -36,13 +36,13 @@ describe("RivalryService.maybeSeedSparringRivalry", () => {
   it("returns empty impact for non-friction chemistry (neutral)", () => {
     const world = makeWorld("r1", "r2");
     const impact = RivalryService.maybeSeedSparringRivalry(world, "r1", "r2", "neutral", 20);
-    expect(impact.worldFields?.rivalriesState).toBeUndefined();
+    expect(impact.narrativeUpdates?.rivalriesState).toBeUndefined();
   });
 
   it("returns empty impact for non-friction chemistry (rut)", () => {
     const world = makeWorld("r1", "r2");
     const impact = RivalryService.maybeSeedSparringRivalry(world, "r1", "r2", "rut", 20);
-    expect(impact.worldFields?.rivalriesState).toBeUndefined();
+    expect(impact.narrativeUpdates?.rivalriesState).toBeUndefined();
   });
 
   it("returns empty impact for weeksActive below threshold", () => {
@@ -54,7 +54,7 @@ describe("RivalryService.maybeSeedSparringRivalry", () => {
       "friction",
       SPARRING_RIVALRY_WEEKS_THRESHOLD - 1
     );
-    expect(impact.worldFields?.rivalriesState).toBeUndefined();
+    expect(impact.narrativeUpdates?.rivalriesState).toBeUndefined();
   });
 
   it("returns empty impact if rivalry already exists", () => {
@@ -80,7 +80,7 @@ describe("RivalryService.maybeSeedSparringRivalry", () => {
       rivalriesState: existingState,
     });
     const impact = RivalryService.maybeSeedSparringRivalry(world, "r1", "r2", "friction", 20);
-    expect(impact.worldFields?.rivalriesState).toBeUndefined();
+    expect(impact.narrativeUpdates?.rivalriesState).toBeUndefined();
   });
 
   it("returns empty impact if either rikishi not found", () => {
@@ -92,7 +92,7 @@ describe("RivalryService.maybeSeedSparringRivalry", () => {
       "friction",
       20
     );
-    expect(impact.worldFields?.rivalriesState).toBeUndefined();
+    expect(impact.narrativeUpdates?.rivalriesState).toBeUndefined();
   });
 
   it("seeds rivalry with friction chemistry at threshold weeks (deterministic seed)", () => {
@@ -106,7 +106,7 @@ describe("RivalryService.maybeSeedSparringRivalry", () => {
     );
 
     const updatedWorld = resolveImpacts(world, [impact]);
-    const state = updatedWorld.rivalriesState;
+    const state = updatedWorld.narrative.rivalriesState;
     expect(state).toBeDefined();
     const key = RivalryService.makeRivalryKey("r1", "r2");
     const pair = state!.pairs[key];
@@ -127,7 +127,7 @@ describe("RivalryService.maybeSeedSparringRivalry", () => {
 
     const updatedWorld = resolveImpacts(world, [impact]);
     const key = RivalryService.makeRivalryKey("r1", "r2");
-    const pair = updatedWorld.rivalriesState!.pairs[key];
+    const pair = updatedWorld.narrative.rivalriesState!.pairs[key];
     expect(pair).toBeDefined();
     expect(["grudge", "bad_blood", "public_hype"]).toContain(pair.tone);
   });
@@ -145,7 +145,7 @@ describe("RivalryService.maybeSeedSparringRivalry", () => {
 
     const updatedWorld = resolveImpacts(world, [impact]);
     const key = RivalryService.makeRivalryKey("r1", "r2");
-    const pair = updatedWorld.rivalriesState!.pairs[key];
+    const pair = updatedWorld.narrative.rivalriesState!.pairs[key];
     expect(pair.triggers.sparring).toBe(weeksActive);
   });
 
@@ -172,7 +172,7 @@ describe("RivalryService.maybeSeedSparringRivalry", () => {
       for (let seedIndex = 0; seedIndex < 10; seedIndex++) {
         const world = makeWorld("r1", "r2", { seed: `test-seed-${seedIndex}` });
         const impact = RivalryService.maybeSeedSparringRivalry(world, "r1", "r2", chemistry, 20);
-        expect(impact.worldFields?.rivalriesState).toBeUndefined();
+        expect(impact.narrativeUpdates?.rivalriesState).toBeUndefined();
       }
     }
   });

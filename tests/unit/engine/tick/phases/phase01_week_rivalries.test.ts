@@ -32,7 +32,7 @@ describe("phase01_week_rivalries", () => {
         clone: vi.fn() as any,
         cyclePhase: "basho",
       } as any;
-      world.rivalriesState = {
+      world.narrative.rivalriesState = {
         pairs: {
           id1_id2: {
             heat: 50,
@@ -50,7 +50,7 @@ describe("phase01_week_rivalries", () => {
       const impact = phase01_week_rivalries(world);
       const nextWorld = resolveImpacts(world, [impact]);
 
-      const pair = nextWorld.rivalriesState!.pairs["id1_id2"];
+      const pair = nextWorld.narrative.rivalriesState!.pairs["id1_id2"];
       expect(pair.heat).toBe(50 - RIVALRY_DECAY_RATES.HEAT.SHORT);
       expect(pair.closeness).toBe(30 - RIVALRY_DECAY_RATES.CLOSENESS);
       expect(pair.spite).toBe(40 - RIVALRY_DECAY_RATES.SPITE);
@@ -67,7 +67,7 @@ describe("phase01_week_rivalries", () => {
         clone: vi.fn() as any,
         cyclePhase: "basho",
       } as any;
-      world.rivalriesState = {
+      world.narrative.rivalriesState = {
         pairs: {
           med_pair: {
             heat: 10,
@@ -94,12 +94,12 @@ describe("phase01_week_rivalries", () => {
       const impact = phase01_week_rivalries(world);
       const nextWorld = resolveImpacts(world, [impact]);
 
-      const medPair = nextWorld.rivalriesState!.pairs["med_pair"];
+      const medPair = nextWorld.narrative.rivalriesState!.pairs["med_pair"];
       expect(medPair.heat).toBe(10 - RIVALRY_DECAY_RATES.HEAT.MEDIUM);
       expect(medPair.closeness).toBe(0);
       expect(medPair.spite).toBe(0);
 
-      const longPair = nextWorld.rivalriesState!.pairs["long_pair"];
+      const longPair = nextWorld.narrative.rivalriesState!.pairs["long_pair"];
       expect(longPair.heat).toBe(10 - RIVALRY_DECAY_RATES.HEAT.LONG);
     });
 
@@ -117,7 +117,7 @@ describe("phase01_week_rivalries", () => {
       const heatThreshold = RIVALRY_PRUNING.MIN_HEAT;
       const meetingThreshold = RIVALRY_PRUNING.MIN_MEETINGS;
 
-      world.rivalriesState = {
+      world.narrative.rivalriesState = {
         pairs: {
           cold_pair: {
             heat: heatThreshold - 1, // Below minimum
@@ -136,7 +136,7 @@ describe("phase01_week_rivalries", () => {
       const nextWorld = resolveImpacts(world, [impact]);
 
       // Should be completely untouched
-      const coldPair = nextWorld.rivalriesState!.pairs["cold_pair"];
+      const coldPair = nextWorld.narrative.rivalriesState!.pairs["cold_pair"];
       expect(coldPair).toBeUndefined();
     });
   });

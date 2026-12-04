@@ -29,6 +29,7 @@ function makeWorld(opts?: { east?: Record<string, any>; west?: Record<string, an
   const west = makeRikishi("west", opts?.west);
 
   const world: Partial<WorldState> = {    economy: {},
+    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
     rikishi: new Map([
       ["east", east],
       ["west", west],

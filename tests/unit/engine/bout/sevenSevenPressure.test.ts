@@ -22,6 +22,7 @@ function makeBoutResult(winner: "east" | "west", kimarite = "yori-kiri"): BoutRe
 
 function makeWorld(): WorldState {
   return {
+    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
     seed: "test-77-pressure",
     year: 2025,
     week: 1,

@@ -77,7 +77,7 @@ export function runAgentLayer(
 
   const rivalryCtx: RivalryAgentContext = {
     oyakata,
-    activeRivalries: world.rivalriesState?.pairs || {},
+    activeRivalries: world.narrative.rivalriesState?.pairs || {},
     currentMood: persona.mood,
     grudgeRivalryKeys: grudgeRivalryKeys(world, oyakata),
   };
@@ -271,7 +271,7 @@ function runRecruitmentPass(
   // Rival pressure: the hottest heya-rivalry pair this stable sits in.
   let rivalHeyaId: string | undefined;
   let maxHeat = -Infinity;
-  for (const p of Object.values(world.rivalriesState?.heyaRivalryPairs ?? {})) {
+  for (const p of Object.values(world.narrative.rivalriesState?.heyaRivalryPairs ?? {})) {
     if (p.heyaAId === heyaId || p.heyaBId === heyaId) {
       if (p.heat > maxHeat) {
         maxHeat = p.heat;
@@ -373,7 +373,7 @@ function grudgeRivalryKeys(world: WorldState, oyakata: Oyakata): string[] {
     }
   }
   if (grudgedHeyas.size === 0) return [];
-  const pairs = world.rivalriesState?.pairs ?? {};
+  const pairs = world.narrative.rivalriesState?.pairs ?? {};
   const keys: string[] = [];
   for (const [key, pair] of Object.entries(pairs)) {
     const a = world.rikishi.get(pair.aId);

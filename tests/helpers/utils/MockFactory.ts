@@ -48,6 +48,7 @@ export type MockWorldOverrides = Omit<Partial<WorldState>, "history" | "training
   activeChains?: WorldState["narrative"]["activeChains"];
   chainCooldowns?: WorldState["narrative"]["chainCooldowns"];
   chronicle?: WorldState["narrative"]["chronicle"];
+  rivalriesState?: WorldState["narrative"]["rivalriesState"];
   currentBashoName?: WorldState["competition"]["bashoName"];
   currentBanzuke?: WorldState["competition"]["banzuke"];
 };
@@ -122,6 +123,7 @@ export const MockFactory = {
       activeChains: _activeChains,
       chainCooldowns: _chainCooldowns,
       chronicle: _chronicle,
+      rivalriesState: _rivalriesState,
       ...worldOverrides
     } = overrides;
     // The engine derives the active roster from `activeRikishiIds`; keep it defined and in
@@ -186,6 +188,7 @@ export const MockFactory = {
         if (overrides.activeChains !== undefined) nested.activeChains = overrides.activeChains;
         if (overrides.chainCooldowns !== undefined) nested.chainCooldowns = overrides.chainCooldowns;
         if (overrides.chronicle !== undefined) nested.chronicle = overrides.chronicle;
+if (overrides.rivalriesState !== undefined) nested.rivalriesState = overrides.rivalriesState;
         return nested;
       })(),
       decisions: (() => {

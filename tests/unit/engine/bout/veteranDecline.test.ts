@@ -22,6 +22,7 @@ function makeBoutResult(winner: "east" | "west"): BoutResult {
 
 function makeWorld(): WorldState {
   return {
+    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
     seed: "test-vet-decline",
     year: 2025,
     week: 1,

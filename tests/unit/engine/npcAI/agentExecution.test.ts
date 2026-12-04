@@ -34,7 +34,7 @@ interface WorldOpts {
   heyaOverrides?: Parameters<typeof MockFactory.createHeya>[1];
   oyakataOverrides?: Parameters<typeof MockFactory.createOyakata>[1];
   myosekiMarket?: import("@/engine/types/world").EconomyState["myosekiMarket"];
-  rivalriesState?: WorldState["rivalriesState"];
+  rivalriesState?: WorldState["narrative"]["rivalriesState"];
 }
 
 function makeWorld(opts: WorldOpts = {}): { world: WorldState; oyakataId: string } {
@@ -420,7 +420,7 @@ describe("executeAgentDecisions — governance", () => {
 });
 
 describe("executeAgentDecisions — rivalry", () => {
-  const rivalries = (heat: number): WorldState["rivalriesState"] =>
+  const rivalries = (heat: number): WorldState["narrative"]["rivalriesState"] =>
     ({
       version: 1,
       pairs: {
@@ -486,7 +486,7 @@ describe("executeAgentDecisions — rivalry", () => {
       world.oyakata.get("oya-a")!
     );
     const resolved = applyImpact(world, impact);
-    const pair = resolved.rivalriesState?.heyaRivalryPairs?.["heya-a|heya-b"];
+    const pair = resolved.narrative.rivalriesState?.heyaRivalryPairs?.["heya-a|heya-b"];
     expect(pair!.heat).toBeGreaterThan(50);
   });
 
@@ -505,7 +505,7 @@ describe("executeAgentDecisions — rivalry", () => {
       world.oyakata.get("oya-a")!
     );
     const resolved = applyImpact(world, impact);
-    const pair = resolved.rivalriesState?.heyaRivalryPairs?.["heya-a|heya-b"];
+    const pair = resolved.narrative.rivalriesState?.heyaRivalryPairs?.["heya-a|heya-b"];
     expect(pair!.heat).toBeLessThan(50);
   });
 });

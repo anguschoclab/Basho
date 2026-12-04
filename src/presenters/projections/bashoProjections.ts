@@ -46,7 +46,7 @@ function projectDayMatches(
     const record = uiEast.h2h?.[uiWest.id] || { wins: 0, losses: 0 };
     const h2h = { wins: record.wins, losses: record.losses };
 
-    const rivalriesState = world.rivalriesState;
+    const rivalriesState = world.narrative.rivalriesState;
     const rivalry = (rivalriesState ? getRivalry(rivalriesState, east.id, west.id) : null) ?? null;
     const heat = rivalry?.heat ?? 0;
     const heatBand: HeatBand = toRivalryHeatBand(heat);

@@ -34,8 +34,8 @@ describe("Service-to-UI Integration", () => {
       const world = makeIntegrationWorld();
       const impact = RivalryService.seedInitialRivalries(world);
       const updated = resolveImpacts(world, [impact]);
-      expect(updated.rivalriesState).toBeDefined();
-      expect(updated.rivalriesState!.pairs).toBeDefined();
+      expect(updated.narrative.rivalriesState).toBeDefined();
+      expect(updated.narrative.rivalriesState!.pairs).toBeDefined();
     });
 
     it("rivalry decay preserves state structure after resolve", () => {
@@ -44,8 +44,8 @@ describe("Service-to-UI Integration", () => {
       const seeded = resolveImpacts(world, [seedImpact]);
       const decayImpact = RivalryService.applyWeeklyDecay(seeded);
       const decayed = resolveImpacts(seeded, [decayImpact]);
-      expect(decayed.rivalriesState).toBeDefined();
-      expect(decayed.rivalriesState!.version).toBe("1.0.0");
+      expect(decayed.narrative.rivalriesState).toBeDefined();
+      expect(decayed.narrative.rivalriesState!.version).toBe("1.0.0");
     });
   });
 

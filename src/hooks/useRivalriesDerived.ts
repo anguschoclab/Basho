@@ -27,7 +27,7 @@ export function useRivalriesDerived(
 ) {
   const rivalriesState = useMemo<RivalriesState>(() => {
     if (!world) return createDefaultRivalriesState();
-    const rs = world.rivalriesState;
+    const rs = world.narrative.rivalriesState;
     return rs && typeof rs === "object" && rs.pairs ? rs : createDefaultRivalriesState();
   }, [world]);
 

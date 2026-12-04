@@ -78,7 +78,7 @@ describe("assignMentor", () => {
     const result = assignMentor(world, "aaa", "zzz");
     expect(result.ok).toBe(true);
 
-    const rivalriesState = result.impact?.worldFields?.rivalriesState as any;
+    const rivalriesState = result.impact?.narrativeUpdates?.rivalriesState as any;
     const pairs = rivalriesState?.pairs ?? {};
     const pairKeys = Object.keys(pairs);
     expect(pairKeys.length).toBeGreaterThan(0);
@@ -94,7 +94,7 @@ describe("assignMentor", () => {
     const result = assignMentor(world, "zzz", "aaa");
     expect(result.ok).toBe(true);
 
-    const rivalriesState = result.impact?.worldFields?.rivalriesState as any;
+    const rivalriesState = result.impact?.narrativeUpdates?.rivalriesState as any;
     const pairs = rivalriesState?.pairs ?? {};
     const pairKeys = Object.keys(pairs);
     expect(pairKeys.length).toBeGreaterThan(0);
@@ -110,7 +110,7 @@ describe("assignMentor", () => {
     const world1 = makeWorldWithRikishi("r99", "r01");
     const result1 = assignMentor(world1, "r99", "r01");
     expect(result1.ok).toBe(true);
-    const rivalriesState1 = result1.impact?.worldFields?.rivalriesState as any;
+    const rivalriesState1 = result1.impact?.narrativeUpdates?.rivalriesState as any;
     const pairs1 = rivalriesState1?.pairs ?? {};
     const pair1 = pairs1[Object.keys(pairs1)[0]];
     expect(pair1.aId).toBe("r01");
@@ -120,7 +120,7 @@ describe("assignMentor", () => {
     const world2 = makeWorldWithRikishi("r01", "r99");
     const result2 = assignMentor(world2, "r01", "r99");
     expect(result2.ok).toBe(true);
-    const rivalriesState2 = result2.impact?.worldFields?.rivalriesState as any;
+    const rivalriesState2 = result2.impact?.narrativeUpdates?.rivalriesState as any;
     const pairs2 = rivalriesState2?.pairs ?? {};
     const pair2 = pairs2[Object.keys(pairs2)[0]];
     expect(pair2.aId).toBe("r01");
@@ -215,7 +215,7 @@ describe("assignMentor eligibility", () => {
 
     expect(result.ok).toBe(true);
     expect(result.impact?.worldFields?.lineage).toHaveLength(1);
-    const pairKeys = Object.keys(result.impact?.worldFields?.rivalriesState?.pairs ?? {});
+    const pairKeys = Object.keys(result.impact?.narrativeUpdates?.rivalriesState?.pairs ?? {});
     expect(pairKeys.length).toBeGreaterThan(0);
   });
 });

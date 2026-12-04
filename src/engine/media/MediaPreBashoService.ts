@@ -34,7 +34,7 @@ export function triggerPreBashoJournalism(world: WorldState): StateImpact {
   const headlines: MediaHeadline[] = [];
 
   // A. Rivalry Watch
-  const rivalriesState = world.rivalriesState;
+  const rivalriesState = world.narrative.rivalriesState;
   if (rivalriesState?.pairs) {
     const hotPair = Object.values(rivalriesState.pairs).sort(
       (a: RivalryPairState, b: RivalryPairState) => b.heat - a.heat

@@ -36,6 +36,7 @@ function makeWorldForBout(opts?: {
   west?: Partial<Rikishi>;
 }): { world: Partial<WorldState>; match: MatchSchedule; result: BoutResult } {
   const world: Partial<WorldState> = {    economy: {},
+    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
     rikishi: new Map([
       [
         "east",
@@ -422,6 +423,7 @@ describe("boutResultApplier — kinboshi award side-effects", () => {
   // owns every world/rikishi side-effect).
   function makeKinboshiBout() {
     const world: Partial<WorldState> = {      economy: {},
+    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
       rikishi: new Map([
         [
           "east",

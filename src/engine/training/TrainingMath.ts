@@ -217,8 +217,8 @@ export function extractTrainingModifiers(heya?: Heya, world?: WorldState): Train
     if (bonus) degeikoMult *= bonus;
   }
 
-  if (world?.rivalriesState?.heyaRivalryPairs && heya) {
-    for (const pair of Object.values(world.rivalriesState.heyaRivalryPairs)) {
+  if (world?.narrative.rivalriesState?.heyaRivalryPairs && heya) {
+    for (const pair of Object.values(world.narrative.rivalriesState.heyaRivalryPairs)) {
       if ((pair.heyaAId === heya.id || pair.heyaBId === heya.id) && pair.heat >= 80) {
         degeikoMult *= DEGEIKO_PENALTY_MULTIPLIER;
         break;

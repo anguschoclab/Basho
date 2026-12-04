@@ -13,7 +13,7 @@ import type { UIRivalEntry } from "@/presenters/rikishi/types";
  */
 export function calculateTopRivals(r: Rikishi, world: WorldState): UIRivalEntry[] {
   const h2h = r.h2h ?? {};
-  const rivalriesState = world.rivalriesState;
+  const rivalriesState = world.narrative.rivalriesState;
 
   return Object.keys(h2h)
     .map((oppId) => {

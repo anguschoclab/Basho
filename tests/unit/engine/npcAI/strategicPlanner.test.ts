@@ -111,7 +111,7 @@ describe("createPlan", () => {
     world.rikishi.set("r2", r2);
     heya.rikishiIds = ["r1", "r2"];
 
-    world.rivalriesState = {
+    world.narrative.rivalriesState = {
       pairs: {
         "r1-x": { aId: "r1", bId: "x", key: "r1-x", heat: 65, tone: "heated" },
       },

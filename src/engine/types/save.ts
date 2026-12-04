@@ -20,7 +20,6 @@ import type { ClosedHeyaRecord, PreBashoAssessment } from "@/engine/types/world"
 import type { Staff } from "@/engine/types/staff";
 import type { RetiredRikishiSummary } from "@/engine/types/history";
 import type { LineageEdge } from "@/engine/legacy/lineage";
-import type { RivalriesState } from "@/constants/engine/rivalry";
 import type { OzekiKadobanMap } from "@/engine/banzuke/ozekiLogic";
 import type { HeyaTrainingState } from "@/engine/types/training";
 
@@ -217,7 +216,6 @@ export interface SerializedWorldState {
 
   lineage: LineageEdge[];
 
-  rivalriesState?: RivalriesState;
 
   playerHeyaId?: Id;
 
@@ -328,7 +326,8 @@ export type SaveVersion =
   | "1.18.0"
   | "1.19.0"
   | "1.20.0"
-  | "1.21.0";
+  | "1.21.0"
+  | "1.22.0";
 
 /** All recognized save versions (oldest first). Used by SaveSlotService and MigrationService. */
 export const KNOWN_SAVE_VERSIONS: readonly SaveVersion[] = [
@@ -354,10 +353,11 @@ export const KNOWN_SAVE_VERSIONS: readonly SaveVersion[] = [
   "1.19.0",
   "1.20.0",
   "1.21.0",
+  "1.22.0",
 ] as const;
 
 /** The version new saves are written with. */
-export const CURRENT_SAVE_VERSION: SaveVersion = "1.21.0";
+export const CURRENT_SAVE_VERSION: SaveVersion = "1.22.0";
 
 /** Defines the structure for save game. */
 export interface SaveGame {

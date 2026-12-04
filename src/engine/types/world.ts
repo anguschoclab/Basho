@@ -494,7 +494,6 @@ export interface WorldState {
    * Per-NPC-heya basho posture (WS3) — written daily by phase01_basho_npc_tactics
    * during active_basho and consumed by chooseNpcSideTactic in the bout resolver.
    */
-  rivalriesState?: RivalriesState;
 
 
 /** Global Cup tournament state */

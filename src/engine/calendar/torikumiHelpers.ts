@@ -312,7 +312,7 @@ export function applyMatchmakingAvoid(
   if (!requesterInPool) return { pairings, consumed: false };
 
   // Requester's hottest rival heya.
-  const rivalPairs = world.rivalriesState?.heyaRivalryPairs;
+  const rivalPairs = world.narrative.rivalriesState?.heyaRivalryPairs;
   // ⚡ Bolt: Replaced chained array methods (.filter().sort().map()[0]) with a single-pass loop
   // to reduce memory allocations (GC pressure) and algorithmic complexity (O(N log N) -> O(N)).
   let rivalHeyaId: string | undefined;

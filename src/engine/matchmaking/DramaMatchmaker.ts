@@ -286,7 +286,7 @@ function checkSenshurakuFinale(
   return null;
 }
 
-// Rivalry: canonical source is world.rivalriesState.pairs — the legacy
+// Rivalry: canonical source is world.narrative.rivalriesState.pairs — the legacy
 // rikishi.rivalries fallback read a field that was never populated (S7-44).
 function checkRivalry(
   a: Rikishi,

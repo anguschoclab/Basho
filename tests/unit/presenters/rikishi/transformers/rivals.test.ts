@@ -21,10 +21,14 @@ describe("calculateTopRivals", () => {
         ["opp1", opp1],
         ["opp2", opp2],
       ]),
-      rivalriesState: {
-        pairs: {
-          "opp1|r1": { heat: 50, tone: "respect" },
-          "opp2|r1": { heat: 80, tone: "grudge" },
+      narrative: {
+        events: { version: "1.0.0" as const, log: [], dedupe: {} },
+        rivalriesState: {
+          version: "1.0.0" as const,
+          pairs: {
+            "opp1|r1": { heat: 50, tone: "respect" },
+            "opp2|r1": { heat: 80, tone: "grudge" },
+          },
         },
       },
     } as unknown as WorldState;

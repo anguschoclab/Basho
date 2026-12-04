@@ -211,7 +211,7 @@ function bandRivalry(world: WorldState, heyaId: Id): RivalryPerceptionBand {
   const heya = getHeya(world, heyaId);
   if (!heya) return "dormant";
 
-  const rivalriesState: RivalriesState | undefined = world.rivalriesState;
+  const rivalriesState: RivalriesState | undefined = world.narrative.rivalriesState;
   if (!rivalriesState?.pairs) return "dormant";
 
   let maxHeat = 0;

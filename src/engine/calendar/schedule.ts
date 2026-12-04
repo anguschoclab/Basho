@@ -103,7 +103,7 @@ export function scheduleDivisionDay(args: {
         seed: `${args.seed}-swiss-makuuchi-day${day}`,
         division: "makuuchi",
         day,
-        rivalriesState: world.rivalriesState,
+        rivalriesState: world.narrative.rivalriesState,
       });
     }
   } else if (["makushita", "sandanme", "jonidan", "jonokuchi"].includes(division)) {
@@ -390,7 +390,7 @@ export function scheduleJuryoWithCrossover(
   let finalPairings = buildLowerDivisionSwiss(basho, pool, {
     seed: `${options.seed}-juryo-crossover-day${day}`,
     day,
-    rivalriesState: world.rivalriesState,
+    rivalriesState: world.narrative.rivalriesState,
   });
 
   // ── Political favor: matchmaking_avoid (day 1, one-shot) ──────────────

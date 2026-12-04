@@ -139,7 +139,7 @@ describe("WS7 surfacing contract — emitted events reach the feed", () => {
     world.heyas.set("h-a", makeMockHeya("h-a", { oyakataId: "o-a", funds: 50_000_000 }));
     world.heyas.set("h-b", makeMockHeya("h-b", {}));
     world.playerHeyaId = "h-player";
-    world.rivalriesState = {
+    world.narrative.rivalriesState = {
       version: "1.0.0",
       pairs: {},
       heyaRivalryPairs: {

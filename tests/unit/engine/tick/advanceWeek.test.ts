@@ -40,6 +40,7 @@ function makeMinimalWorld(overrides: Partial<WorldState> = {}): WorldState {
     records: {} as any,
     settings: { archiveMode: "standard" },
     ...overrides,
+    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
   } as unknown as WorldState;
 }
 

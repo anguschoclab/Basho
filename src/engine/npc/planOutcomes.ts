@@ -50,7 +50,7 @@ function countSekitori(world: WorldState, ids: Set<Id>): number {
 
 function maxRivalryHeat(world: WorldState, ids: Set<Id>): number {
   let max = 0;
-  for (const pair of Object.values(world.rivalriesState?.pairs ?? {})) {
+  for (const pair of Object.values(world.narrative.rivalriesState?.pairs ?? {})) {
     if ((ids.has(pair.aId) || ids.has(pair.bId)) && pair.heat > max) {
       max = pair.heat;
     }

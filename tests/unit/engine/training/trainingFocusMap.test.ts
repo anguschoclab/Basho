@@ -14,7 +14,7 @@ function makeMinimalWorld(overrides: Partial<WorldState> = {}): WorldState {
     heyas: new Map(),
     staff: new Map(),
     oyakata: new Map(),
-    events: { log: [], pendingEvents: [] } as any,
+    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
     history: [],
     ftue: {} as any,
     calendar: { month: 1, currentWeek: 1, currentDay: 1 },

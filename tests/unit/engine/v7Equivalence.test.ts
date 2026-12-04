@@ -8,7 +8,7 @@
  * after the intentional change lands.
  */
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { MockFactory, type MockWorldOverrides } from "@tests/helpers/utils/MockFactory";
 import { clearQueryCaches } from "@/engine/core/queries";
 import { phase05_monthly_boundary } from "@/engine/tick/phases/phase05_monthly_boundary";
 import { phase01_week_welfare } from "@/engine/tick/phases/phase01_week_welfare";
@@ -22,7 +22,7 @@ import { generateRecommendations } from "@/engine/npc/advisor/AdvisorService";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 
-const mkWorld = (o: Partial<WorldState>) => MockFactory.createWorld(o);
+const mkWorld = (o: MockWorldOverrides) => MockFactory.createWorld(o);
 const mkR = (id: string, o: Partial<Rikishi> = {}) => MockFactory.createRikishi({ id, ...o });
 const mkH = (id: string, o: Record<string, unknown> = {}) => MockFactory.createHeya(id, o);
 

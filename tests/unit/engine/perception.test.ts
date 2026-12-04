@@ -32,7 +32,7 @@ describe("bandRivalry (via buildPerceptionSnapshot)", () => {
     heya.rikishiIds = ["r1"];
     const world = MockFactory.createWorld();
     world.heyas.set("heya1", heya);
-    world.rivalriesState = undefined;
+    world.narrative.rivalriesState = undefined;
 
     const snap = buildPerceptionSnapshot(world, "heya1");
     expect(snap.rivalryPressureBand).toBe("dormant");
@@ -43,7 +43,7 @@ describe("bandRivalry (via buildPerceptionSnapshot)", () => {
     heya.rikishiIds = [];
     const world = MockFactory.createWorld();
     world.heyas.set("heya1", heya);
-    world.rivalriesState = {
+    world.narrative.rivalriesState = {
       version: "1.0.0",
       pairs: { "rA|rB": makePair("rA", "rB", 90) },
     } as RivalriesState;
@@ -57,7 +57,7 @@ describe("bandRivalry (via buildPerceptionSnapshot)", () => {
     heya.rikishiIds = ["r1"];
     const world = MockFactory.createWorld();
     world.heyas.set("heya1", heya);
-    world.rivalriesState = {
+    world.narrative.rivalriesState = {
       version: "1.0.0",
       pairs: { "r1|r2": makePair("r1", "r2", HEAT_BLAZING_THRESHOLD) },
     } as RivalriesState;
@@ -71,7 +71,7 @@ describe("bandRivalry (via buildPerceptionSnapshot)", () => {
     heya.rikishiIds = ["r1"];
     const world = MockFactory.createWorld();
     world.heyas.set("heya1", heya);
-    world.rivalriesState = {
+    world.narrative.rivalriesState = {
       version: "1.0.0",
       pairs: { "r1|r2": makePair("r1", "r2", HEAT_HOT_THRESHOLD) },
     } as RivalriesState;
@@ -85,7 +85,7 @@ describe("bandRivalry (via buildPerceptionSnapshot)", () => {
     heya.rikishiIds = ["r1"];
     const world = MockFactory.createWorld();
     world.heyas.set("heya1", heya);
-    world.rivalriesState = {
+    world.narrative.rivalriesState = {
       version: "1.0.0",
       pairs: { "r1|r2": makePair("r1", "r2", HEAT_WARM_THRESHOLD) },
     } as RivalriesState;
@@ -99,7 +99,7 @@ describe("bandRivalry (via buildPerceptionSnapshot)", () => {
     heya.rikishiIds = ["r1"];
     const world = MockFactory.createWorld();
     world.heyas.set("heya1", heya);
-    world.rivalriesState = {
+    world.narrative.rivalriesState = {
       version: "1.0.0",
       pairs: { "r1|r2": makePair("r1", "r2", HEAT_WARM_THRESHOLD - 1) },
     } as RivalriesState;
@@ -113,7 +113,7 @@ describe("bandRivalry (via buildPerceptionSnapshot)", () => {
     heya.rikishiIds = ["r1"];
     const world = MockFactory.createWorld();
     world.heyas.set("heya1", heya);
-    world.rivalriesState = {
+    world.narrative.rivalriesState = {
       version: "1.0.0",
       pairs: {
         "r2|r3": makePair("r2", "r3", 90),
@@ -130,7 +130,7 @@ describe("bandRivalry (via buildPerceptionSnapshot)", () => {
     heya.rikishiIds = ["r1"];
     const world = MockFactory.createWorld();
     world.heyas.set("heya1", heya);
-    world.rivalriesState = { version: "1.0.0", pairs: undefined as any };
+    world.narrative.rivalriesState = { version: "1.0.0", pairs: undefined as any };
 
     const snap = buildPerceptionSnapshot(world, "heya1");
     expect(snap.rivalryPressureBand).toBe("dormant");

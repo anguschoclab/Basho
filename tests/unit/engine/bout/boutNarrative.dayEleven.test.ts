@@ -92,7 +92,7 @@ function rivalryOf(
   aWins: number,
   bWins: number,
   meetings = aWins + bWins
-): FullWorld["rivalriesState"] {
+): FullWorld["narrative"]["rivalriesState"] {
   const key = RivalryService.makeRivalryKey(aId, bId);
   return {
     version: "1.0.0",
@@ -123,7 +123,7 @@ describe("O1 — H2H breakthroughs, giant-killer H2H & recent surge", () => {
     const east = mockRikishi("r-east", { division: "makuuchi" });
     const west = mockRikishi("r-west", { division: "makuuchi" });
     const world = makeBoutWorld(east, west) as FullWorld;
-    world.rivalriesState = rivalryOf(east.id, west.id, 0, 5, 5);
+    world.narrative.rivalriesState = rivalryOf(east.id, west.id, 0, 5, 5);
     const result = narrate(east, west, world, makeBoutResult({ winner: "east" }));
     const rivalryTexts = tagged(result, "rivalry");
     expect(rivalryTexts.some((t) => /first|monkey|breakthrough|skid/i.test(t))).toBe(true);
@@ -136,7 +136,7 @@ describe("O1 — H2H breakthroughs, giant-killer H2H & recent surge", () => {
     const east = mockRikishi("r-east", { division: "makuuchi" });
     const west = mockRikishi("r-west", { division: "makuuchi" });
     const world = makeBoutWorld(east, west) as FullWorld;
-    world.rivalriesState = rivalryOf(east.id, west.id, 1, 5, 6);
+    world.narrative.rivalriesState = rivalryOf(east.id, west.id, 1, 5, 6);
     const result = narrate(east, west, world, makeBoutResult({ winner: "east" }));
     const rivalryTexts = tagged(result, "rivalry");
     expect(rivalryTexts.some((t) => /chips away|pull back|measure of pride/i.test(t))).toBe(true);
@@ -149,7 +149,7 @@ describe("O1 — H2H breakthroughs, giant-killer H2H & recent surge", () => {
     const east = mockRikishi("r-east", { division: "makuuchi" });
     const west = mockRikishi("r-west", { division: "makuuchi" });
     const world = makeBoutWorld(east, west) as FullWorld;
-    world.rivalriesState = rivalryOf(east.id, west.id, 5, 0, 5);
+    world.narrative.rivalriesState = rivalryOf(east.id, west.id, 5, 0, 5);
     const result = narrate(east, west, world, makeBoutResult({ winner: "east" }));
     const rivalryTexts = tagged(result, "rivalry");
     expect(rivalryTexts.some((t) => /dominance|owns this matchup|beaten .* 6 times/i.test(t))).toBe(
@@ -161,7 +161,7 @@ describe("O1 — H2H breakthroughs, giant-killer H2H & recent surge", () => {
     const east = mockRikishi("r-east", { rank: "maegashira", division: "makuuchi" });
     const west = mockRikishi("r-west", { rank: "yokozuna", division: "makuuchi" });
     const world = makeBoutWorld(east, west) as FullWorld;
-    world.rivalriesState = rivalryOf(east.id, west.id, 2, 1, 3);
+    world.narrative.rivalriesState = rivalryOf(east.id, west.id, 2, 1, 3);
     const result = narrate(east, west, world);
     expect(tagged(result, "upset").some((t) => /2.*1/.test(t))).toBe(true);
   });
@@ -186,7 +186,7 @@ describe("O1 — H2H breakthroughs, giant-killer H2H & recent surge", () => {
     const east = mockRikishi("r-east", { division: "makuuchi", history });
     const west = mockRikishi("r-west", { division: "makuuchi" });
     const world = makeBoutWorld(east, west) as FullWorld;
-    world.rivalriesState = rivalryOf(east.id, west.id, 5, 8, 13);
+    world.narrative.rivalriesState = rivalryOf(east.id, west.id, 5, 8, 13);
     const result = narrate(east, west, world);
     const lines = tagged(result, "rivalry");
     expect(lines.some((t) => /5 of (?:the |their )?last 6|5 wins in their past 6/i.test(t))).toBe(

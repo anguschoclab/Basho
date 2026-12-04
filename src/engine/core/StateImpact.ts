@@ -91,7 +91,6 @@ export type WritableWorldFields = Pick<
   | "closedHeyas"
   | "calendar"
   | "ftue"
-  | "rivalriesState"
   | "activeRikishiIds"
   | "bloodlineRegistry"
   | "staff"

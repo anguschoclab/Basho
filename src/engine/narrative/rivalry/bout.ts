@@ -128,11 +128,11 @@ export function onBoutResolved(
     };
   }
 
-  builder.updateWorldField("rivalriesState", {
+  builder.updateNarrative({ rivalriesState: {
     version: state.version,
     pairs: updatedPairs,
     heyaRivalryPairs: updatedHeyaPairs,
-  });
+  } });
 
   return builder.build();
 }

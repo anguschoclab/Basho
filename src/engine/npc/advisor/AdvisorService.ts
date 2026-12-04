@@ -126,10 +126,10 @@ function rosterRecommendations(world: WorldState, heyaId: Id): AIRecommendation[
 
 function rivalryRecommendations(world: WorldState, heyaId: Id): AIRecommendation[] {
   const heya = getHeya(world, heyaId);
-  if (!heya || !world.rivalriesState) return [];
+  if (!heya || !world.narrative.rivalriesState) return [];
   const ids = new Set(heya.rikishiIds ?? []);
   const involved = [];
-  for (const p of Object.values(world.rivalriesState.pairs)) {
+  for (const p of Object.values(world.narrative.rivalriesState.pairs)) {
     if (ids.has(p.aId) || ids.has(p.bId)) {
       involved.push(p);
     }

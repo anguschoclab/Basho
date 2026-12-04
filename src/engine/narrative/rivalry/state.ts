@@ -29,7 +29,7 @@ export function getDecayRate(weeksSince: number): number {
  * Pure hydration — returns default without mutating the input world.
  */
 export function ensureRivalriesState(world: WorldState): RivalriesState {
-  return world.rivalriesState ?? { version: "1.0.0", pairs: {} };
+  return world.narrative.rivalriesState ?? { version: "1.0.0", pairs: {} };
 }
 
 /**

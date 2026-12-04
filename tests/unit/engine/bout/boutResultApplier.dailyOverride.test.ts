@@ -56,8 +56,7 @@ function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
     oyakata: new Map(),
     activeRikishiIds: new Set(["east", "west"]),
     historicalRikishi: new Map(),
-    events: {
-      log: [], headlines: [] } as unknown as WorldState["narrative"]["events"],
+    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
     meta: { tone: "classic", drift: {} },
     globalKimariteStats: {},
     competition: {

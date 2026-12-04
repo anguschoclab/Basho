@@ -181,7 +181,7 @@ const PLAN_CATALOG: PlanTemplate[] = [
     ],
     dynamicConstraints: (ctx) => {
       // Focus the plan on the heya's hottest inter-heya rivalry.
-      const pairs = ctx.world.rivalriesState?.heyaRivalryPairs ?? {};
+      const pairs = ctx.world.narrative.rivalriesState?.heyaRivalryPairs ?? {};
       // Single pass manual loop replaces .filter().sort()[0] for performance
       let top: { heyaAId: string; heyaBId: string; heat: number } | undefined;
       let maxHeat = -1;

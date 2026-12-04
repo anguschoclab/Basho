@@ -53,7 +53,8 @@ function makeWorld(opts?: {
     inBoutInjury: null,
     isTimeout: false,
   };
-  const world = {    competition: {
+  const world = {
+    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },    competition: {
       basho: {
       bashoName: "hatsu" as BashoName,
       day,

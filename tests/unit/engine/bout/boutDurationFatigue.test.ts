@@ -7,6 +7,7 @@ import type { Rikishi } from "@/engine/types/rikishi";
 
 function makeWorld(winnerFatigue: number = 0, loserFatigue: number = 0): WorldState {
   return {
+    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
     rikishi: new Map([
       [
         "east",

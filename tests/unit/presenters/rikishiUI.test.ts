@@ -103,6 +103,7 @@ describe("projectRosterEntry", () => {
       heyas: new Map([["h1", { id: "h1" } as any]]),
       playerHeyaId: "h1",
       history: { ledger: [] },
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
     } as unknown as WorldState;
 
     const entry = projectRosterEntry(baseRikishi, world);
@@ -117,6 +118,7 @@ describe("projectRosterEntry", () => {
       heyas: new Map([["h2", { id: "h2" } as any]]),
       playerHeyaId: "h2",
       history: { ledger: [] },
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
     } as unknown as WorldState;
     const entryNotFound = projectRosterEntry(baseRikishi, worldWithDifferentHeya);
     expect(entryNotFound.isPlayerOwned).toBe(false);
@@ -142,6 +144,7 @@ describe("projectRosterEntry", () => {
     const worldWithHistory = {
       heyas: new Map(),
       history: { ledger: [{}] }, // mocked non-empty history
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
     } as unknown as WorldState;
 
     const entry = projectRosterEntry(baseRikishi, worldWithHistory);
@@ -152,6 +155,7 @@ describe("projectRosterEntry", () => {
     const worldNoHistory = {
       heyas: new Map(),
       history: { ledger: [] },
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
     } as unknown as WorldState;
 
     const entry1 = projectRosterEntry(baseRikishi);
@@ -167,6 +171,7 @@ describe("projectRikishi - new band calculations", () => {
     year: 2020,
     heyas: new Map([["h1", { id: "h1", name: "Test Heya" }]]),
     rikishi: new Map(),
+    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
   } as unknown as WorldState;
 
   it("should expose debutYear and calculate yearsActive", () => {
@@ -316,6 +321,7 @@ describe("projectRikishi - economics DTO projection", () => {
     year: 2020,
     heyas: new Map([["h1", { id: "h1", name: "Test Heya" }]]),
     rikishi: new Map(),
+    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
   } as unknown as WorldState;
 
   it("exposes totalEarnings and cash from economics", () => {
@@ -362,6 +368,7 @@ describe("projectRikishi - agency disposition (loyaltyBand)", () => {
     year: 2020,
     heyas: new Map([["h1", { id: "h1", name: "Test Heya" }]]),
     rikishi: new Map(),
+    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
   } as unknown as WorldState;
 
   it("surfaces the weekly loyalty band written by the agency phase", () => {
@@ -395,6 +402,7 @@ describe("projectRikishi - division records", () => {
     year: 2020,
     heyas: new Map([["h1", { id: "h1", name: "Test Heya" }]]),
     rikishi: new Map(),
+    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
   } as unknown as WorldState;
 
   it("surfaces the per-division W-L ledger tracked by boutResultApplier", () => {

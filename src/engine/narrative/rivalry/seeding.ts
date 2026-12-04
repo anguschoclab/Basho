@@ -96,10 +96,10 @@ export function seedInitialRivalries(world: WorldState): StateImpact {
     nextPairs[key] = pair;
   }
 
-  builder.updateWorldField("rivalriesState", {
+  builder.updateNarrative({ rivalriesState: {
     ...state,
     pairs: nextPairs,
-  });
+  } });
 
   return builder.build();
 }
@@ -154,10 +154,10 @@ export function maybeSeedSparringRivalry(
   const updatedPairs = { ...state.pairs };
   updatedPairs[key] = pair;
 
-  builder.updateWorldField("rivalriesState", {
+  builder.updateNarrative({ rivalriesState: {
     ...state,
     pairs: updatedPairs,
-  });
+  } });
 
   // Log event
   builder.logEvent(

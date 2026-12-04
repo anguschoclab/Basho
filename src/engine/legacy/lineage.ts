@@ -83,11 +83,11 @@ export function assignMentor(
   builder.updateWorldField("lineage", currentLineage);
 
   // 2. Rivalry seeding
-  if (world.rivalriesState) {
-    let pair = getRivalry(world.rivalriesState, menteeId, mentorId);
+  if (world.narrative.rivalriesState) {
+    let pair = getRivalry(world.narrative.rivalriesState, menteeId, mentorId);
     const rivalriesState = {
-      ...world.rivalriesState,
-      pairs: { ...(world.rivalriesState.pairs || {}) },
+      ...world.narrative.rivalriesState,
+      pairs: { ...(world.narrative.rivalriesState.pairs || {}) },
     };
 
     if (!pair) {
@@ -115,7 +115,7 @@ export function assignMentor(
     }
 
     rivalriesState.pairs[pair.key] = pair;
-    builder.updateWorldField("rivalriesState", rivalriesState);
+    builder.updateNarrative({ rivalriesState: rivalriesState });
   }
 
   return { ok: true, impact: builder.build() };

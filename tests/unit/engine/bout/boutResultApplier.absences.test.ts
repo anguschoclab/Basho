@@ -44,7 +44,8 @@ function makeWorld(opts?: {
     ...opts?.westRikishi,
   });
 
-  const world: Partial<WorldState> = {    rikishi: new Map([
+  const world: Partial<WorldState> = {    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
+    rikishi: new Map([
       ["east", east],
       ["west", west],
     ]),
@@ -137,7 +138,8 @@ function makeFusenshoWorld(opts?: {
     isKyujo: opts?.westInjured ?? false,
   });
 
-  const world: Partial<WorldState> = {    rikishi: new Map([
+  const world: Partial<WorldState> = {    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
+    rikishi: new Map([
       ["east", east],
       ["west", west],
     ]),

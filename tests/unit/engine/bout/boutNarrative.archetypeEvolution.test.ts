@@ -45,7 +45,8 @@ describe("archetype evolution narrative (2.3)", () => {
       } as never,
     });
     const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi" });
-    const world = {
+    const world = {    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
+
     competition: {},
       rikishi: new Map([
         ["r1", east],
@@ -67,7 +68,8 @@ describe("archetype evolution narrative (2.3)", () => {
   it("no evolution line when archetypeHistory empty or undefined", () => {
     const east = mockRikishi("r1", { rank: "maegashira", division: "makuuchi" });
     const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi" });
-    const world = {
+    const world = {    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
+
     competition: {},
       rikishi: new Map([
         ["r1", east],
@@ -95,7 +97,8 @@ describe("archetype evolution narrative (2.3)", () => {
       } as never,
     });
     const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi" });
-    const world = {
+    const world = {    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
+
     competition: {},
       rikishi: new Map([
         ["r1", east],
@@ -124,7 +127,8 @@ describe("archetype evolution narrative (2.3)", () => {
       } as never,
     });
     const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi" });
-    const world = {
+    const world = {    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
+
     competition: {},
       rikishi: new Map([
         ["r1", east],

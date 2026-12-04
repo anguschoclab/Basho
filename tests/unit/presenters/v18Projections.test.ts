@@ -44,7 +44,7 @@ import type { GovernanceRuling } from "@/engine/types/economy";
  *      - achievements.specialPrizeCount: hardcoded 0; real source is roster
  *        rikishi stats.achievements.specialPrizes.
  *      - rivalStableIds: hardcoded []; real source is
- *        world.rivalriesState.heyaRivalryPairs (heyaAId/heyaBId).
+ *        world.narrative.rivalriesState.heyaRivalryPairs (heyaAId/heyaBId).
  *      - monthlyExpense: hardcoded 0; real source is the heya's computed burn,
  *        calculateHeyaWeeklyFinances(heya, world).totalBurn * 4.
  *    NOT pinned (verified non-fabrications): rosterLimit happens to equal
@@ -143,7 +143,7 @@ describe("projectHeya — fabricated fields must reflect real world state (V18-S
     ).toBe(4);
   });
 
-  it("rivalStableIds reflects world.rivalriesState.heyaRivalryPairs", () => {
+  it("rivalStableIds reflects world.narrative.rivalriesState.heyaRivalryPairs", () => {
     const heyaA = MockFactory.createHeya("heya-a");
     const heyaB = MockFactory.createHeya("heya-b");
     const world = MockFactory.createWorld({

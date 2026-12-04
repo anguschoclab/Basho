@@ -378,7 +378,7 @@ export function buildWeeklyDigest(world: WorldState | null): UIDigest | null {
 
   // Rivalry Highlights for pre-basho phase (C4)
   if (world.cyclePhase === "pre_basho") {
-    const rivalriesState = world.rivalriesState;
+    const rivalriesState = world.narrative.rivalriesState;
     if (rivalriesState?.pairs) {
       const hotPairs = Object.values(rivalriesState.pairs)
         .filter((p: RivalryPairState) => p.heat >= 40)

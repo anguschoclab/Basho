@@ -31,7 +31,7 @@ export interface RivalriesPageData {
 }
 
 export function projectRivalriesPage(world: WorldState): RivalriesPageData {
-  const rivalriesState = world.rivalriesState;
+  const rivalriesState = world.narrative.rivalriesState;
 
   if (!rivalriesState?.pairs) {
     return {

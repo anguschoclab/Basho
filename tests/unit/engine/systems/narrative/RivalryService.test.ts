@@ -52,7 +52,7 @@ describe("RivalryService.ensureRivalriesState", () => {
   it("returns existing rivalry state if present", () => {
     const world = makeWorld("r1", "r2");
     const existing = { version: "2.0.0", pairs: { "r1|r2": {} } } as any;
-    world.rivalriesState = existing;
+    world.narrative.rivalriesState = existing;
     const state = RivalryService.ensureRivalriesState(world);
     expect(state.version).toBe("2.0.0");
   });
@@ -110,7 +110,7 @@ describe("RivalryService.onBoutResolved", () => {
     const impact = RivalryService.onBoutResolved(world, {
       result: { winnerRikishiId: undefined, loserRikishiId: undefined } as any,
     });
-    expect(impact.worldFields?.rivalriesState).toBeUndefined();
+    expect(impact.narrativeUpdates?.rivalriesState).toBeUndefined();
   });
 
   it("creates a new rivalry pair from bout result", () => {
@@ -118,7 +118,7 @@ describe("RivalryService.onBoutResolved", () => {
     const result = makeBoutResult("r1", "r2");
     const impact = RivalryService.onBoutResolved(world, { result, day: 1 });
     const updated = resolveImpacts(world, [impact]);
-    const state = updated.rivalriesState!;
+    const state = updated.narrative.rivalriesState!;
     const key = RivalryService.makeRivalryKey("r1", "r2");
     expect(state.pairs[key]).toBeDefined();
     expect(state.pairs[key].meetings).toBe(1);
@@ -129,7 +129,7 @@ describe("RivalryService.onBoutResolved", () => {
     const result = makeBoutResult("r1", "r2");
     const impact = RivalryService.onBoutResolved(world, { result, day: 1 });
     const updated = resolveImpacts(world, [impact]);
-    const state = updated.rivalriesState!;
+    const state = updated.narrative.rivalriesState!;
     expect(state.heyaRivalryPairs).toBeDefined();
     const hKey = RivalryService.makeRivalryKey("h1", "h2");
     expect(state.heyaRivalryPairs![hKey]).toBeDefined();
@@ -141,7 +141,7 @@ describe("RivalryService.onBoutResolved", () => {
     const created = RivalryService.createFreshPair("r1", "r2", world);
     expect(created.sameHeya).toBe(false);
     const key = RivalryService.makeRivalryKey("r1", "r2");
-    world.rivalriesState = {
+    world.narrative.rivalriesState = {
       version: "1.0.0",
       pairs: { [key]: created },
     } as any;
@@ -153,7 +153,7 @@ describe("RivalryService.onBoutResolved", () => {
       day: 1,
     });
     const updated = resolveImpacts(world, [impact]);
-    expect(updated.rivalriesState!.pairs[key].sameHeya).toBe(true);
+    expect(updated.narrative.rivalriesState!.pairs[key].sameHeya).toBe(true);
   });
 });
 
@@ -161,7 +161,7 @@ describe("RivalryService.applyWeeklyDecay", () => {
   it("returns impact with empty pairs when no rivalry state exists", () => {
     const world = makeWorld("r1", "r2");
     const impact = RivalryService.applyWeeklyDecay(world);
-    const state = impact.worldFields?.rivalriesState as any;
+    const state = impact.narrativeUpdates?.rivalriesState as any;
     expect(state).toBeDefined();
     expect(state.pairs).toEqual({});
   });
@@ -171,7 +171,7 @@ describe("RivalryService.applyWeeklyDecay", () => {
     // Seed a rivalry with some heat
     const seedImpact = RivalryService.seedInitialRivalries(world);
     const seeded = resolveImpacts(world, [seedImpact]);
-    const state = seeded.rivalriesState!;
+    const state = seeded.narrative.rivalriesState!;
     const pairKeys = Object.keys(state.pairs);
     if (pairKeys.length > 0) {
       const beforeHeat = state.pairs[pairKeys[0]].heat;
@@ -179,7 +179,7 @@ describe("RivalryService.applyWeeklyDecay", () => {
       seeded.calendar = { currentWeek: 20 };
       const decayImpact = RivalryService.applyWeeklyDecay(seeded);
       const decayed = resolveImpacts(seeded, [decayImpact]);
-      const afterHeat = decayed.rivalriesState!.pairs[pairKeys[0]].heat;
+      const afterHeat = decayed.narrative.rivalriesState!.pairs[pairKeys[0]].heat;
       expect(afterHeat).toBeLessThanOrEqual(beforeHeat);
     }
   });
@@ -192,11 +192,11 @@ describe("RivalryService.applyWeeklyDecay", () => {
       day: 1,
     });
     const withBout = resolveImpacts(world, [boutImpact]);
-    expect(Object.keys(withBout.rivalriesState!.heyaRivalryPairs ?? {}).length).toBeGreaterThan(0);
+    expect(Object.keys(withBout.narrative.rivalriesState!.heyaRivalryPairs ?? {}).length).toBeGreaterThan(0);
 
     const decayImpact = RivalryService.applyWeeklyDecay(withBout);
     const decayed = resolveImpacts(withBout, [decayImpact]);
-    expect(Object.keys(decayed.rivalriesState!.heyaRivalryPairs ?? {}).length).toBeGreaterThan(0);
+    expect(Object.keys(decayed.narrative.rivalriesState!.heyaRivalryPairs ?? {}).length).toBeGreaterThan(0);
   });
 
   it("derives tone from decayed values, not the pre-decay pair", () => {
@@ -205,7 +205,7 @@ describe("RivalryService.applyWeeklyDecay", () => {
     // One decay tick (rate 1.5 long-gap) drops heat 36 → 34.5, below the
     // threshold — the tone must reflect the decayed state on this tick.
     const key = RivalryService.makeRivalryKey("r1", "r2");
-    world.rivalriesState = {
+    world.narrative.rivalriesState = {
       version: "1.0.0",
       pairs: {
         [key]: {
@@ -228,7 +228,7 @@ describe("RivalryService.applyWeeklyDecay", () => {
     world.calendar = { currentWeek: 40 } as any;
 
     const decayed = resolveImpacts(world, [RivalryService.applyWeeklyDecay(world)]);
-    const pair = decayed.rivalriesState!.pairs[key];
+    const pair = decayed.narrative.rivalriesState!.pairs[key];
     expect(pair.tone).toBe("respect");
   });
 });
@@ -248,7 +248,7 @@ describe("RivalryService.seedInitialRivalries", () => {
 
     const impact = RivalryService.seedInitialRivalries(world);
     const updated = resolveImpacts(world, [impact]);
-    const state = updated.rivalriesState!;
+    const state = updated.narrative.rivalriesState!;
     expect(Object.keys(state.pairs).length).toBeGreaterThan(0);
   });
 
@@ -265,7 +265,7 @@ describe("RivalryService.seedInitialRivalries", () => {
 
     const impact = RivalryService.seedInitialRivalries(world);
     const updated = resolveImpacts(world, [impact]);
-    const state = updated.rivalriesState!;
+    const state = updated.narrative.rivalriesState!;
     // Same-heya pairs should not be seeded
     const key = RivalryService.makeRivalryKey("r1", "r2");
     expect(state.pairs[key]).toBeUndefined();

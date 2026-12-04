@@ -142,9 +142,9 @@ function buildFinanciallyFragileHeyas(world: WorldState): Id[] {
 function buildRivalryClusters(world: WorldState): RivalryCluster[] {
   const clusters: Record<Id, RivalryCluster> = {};
   const clusterRivalSets: Record<Id, Set<Id>> = {};
-  if (!world.rivalriesState?.pairs) return [];
+  if (!world.narrative.rivalriesState?.pairs) return [];
 
-  for (const pair of Object.values(world.rivalriesState.pairs)) {
+  for (const pair of Object.values(world.narrative.rivalriesState.pairs)) {
     if (pair.heat < 40) continue;
     for (const [keyId, rivalId] of [
       [pair.aId, pair.bId],

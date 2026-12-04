@@ -66,6 +66,7 @@ function makeWorld(opts?: {
       ["west", west],
     ]),
     history: { ledger: [] },
+    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
   } as unknown as WorldState;
   return { world, east, west, result };
 }

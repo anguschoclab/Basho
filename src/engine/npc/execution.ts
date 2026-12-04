@@ -234,7 +234,7 @@ function tryRivalryShift(
     return false;
   }
   const delta = decisions.rivalry.escalateRivalry ? RIVALRY_HEAT_DELTA : -RIVALRY_HEAT_DELTA;
-  const rivalriesState = world.rivalriesState;
+  const rivalriesState = world.narrative.rivalriesState;
   const heyaPairs = rivalriesState?.heyaRivalryPairs;
   if (!rivalriesState || !heyaPairs) return false;
 
@@ -258,11 +258,11 @@ function tryRivalryShift(
     ...heyaPairs,
     [top.id]: { ...top, heat: Math.min(100, Math.max(0, top.heat + delta)) },
   };
-  builder.updateWorldField("rivalriesState", {
+  builder.updateNarrative({ rivalriesState: {
     version: rivalriesState.version,
     pairs: rivalriesState.pairs,
     heyaRivalryPairs: updated,
-  });
+  } });
   builder.logEvent(
     "RIVAL_POSTURE",
     "ai_rival_posture",

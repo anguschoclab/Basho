@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-04",
-  "commit": "154ca32ab",
+  "commit": "7bc344480",
   "phases": [
     {
       "path": "src/engine/tick/phases/boundHistoryArrays.ts",
@@ -2347,7 +2347,7 @@
     {
       "path": "src/engine/tick/phases/phase01_basho_bouts.ts",
       "name": "phase01_basho_bouts",
-      "lines": 285,
+      "lines": 284,
       "references": [
         "src/engine/basho/morningOfDay.ts",
         "src/engine/bout/bashoMatchIndex.ts",

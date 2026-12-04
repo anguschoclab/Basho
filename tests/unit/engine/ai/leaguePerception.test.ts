@@ -100,7 +100,7 @@ describe("buildLeaguePerception", () => {
 
   it("detects rivalry clusters above heat 40", () => {
     const world = makeMockWorld();
-    world.rivalriesState = {
+    world.narrative.rivalriesState = {
       pairs: {
         "r1-r2": { aId: "r1", bId: "r2", key: "r1-r2", heat: 65, tone: "heated" },
         "r1-r3": { aId: "r1", bId: "r3", key: "r1-r3", heat: 50, tone: "bitter" },

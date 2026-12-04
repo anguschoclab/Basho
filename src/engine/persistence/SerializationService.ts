@@ -154,8 +154,8 @@ function serializeWorld(world: WorldState): SerializedWorldState {
       activeChains: world.narrative.activeChains,
       chainCooldowns: world.narrative.chainCooldowns,
       chronicle: world.narrative.chronicle,
+      rivalriesState: world.narrative.rivalriesState,
     },
-    rivalriesState: world.rivalriesState,
     playerHeyaId: world.playerHeyaId,
     dayIndexGlobal: world.dayIndexGlobal,
     settings: world.settings,
@@ -274,6 +274,7 @@ function deserializeNarrative(s: SerializedWorldState): import("@/engine/types/w
     activeChains: s.narrative?.activeChains,
     chainCooldowns: s.narrative?.chainCooldowns,
     chronicle: s.narrative?.chronicle,
+    rivalriesState: s.narrative?.rivalriesState,
   };
 }
 
@@ -345,7 +346,6 @@ function deserializeWorld(serialized: SerializedWorldState): WorldState {
 
     lineage: s.lineage || [],
     narrative: deserializeNarrative(s),
-    rivalriesState: s.rivalriesState,
 
     ftue: serialized.ftue,
     // Restore era drift rather than resetting it — a loaded save must continue

@@ -125,7 +125,7 @@ describe("engine.worker — ASSIGN_MENTOR / REMOVE_MENTOR", () => {
     expect(
       updated!.lineage?.some((e) => e.mentorId === "mentor" && e.menteeId === "apprentice")
     ).toBe(true);
-    expect(updated!.rivalriesState?.pairs).toBeDefined();
+    expect(updated!.narrative.rivalriesState?.pairs).toBeDefined();
   });
 
   it("ASSIGN_MENTOR emits WORLD_UPDATED after successful assignment", async () => {

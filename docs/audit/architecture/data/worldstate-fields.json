@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-04",
-  "commit": "154ca32ab",
+  "commit": "7bc344480",
   "fields": [
     {
       "name": "activeRikishiIds",
@@ -442,8 +442,7 @@
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",
         "src/engine/core/StateImpact.ts",
-        "src/engine/core/impactMerge.ts",
-        "src/engine/npc/execution.ts"
+        "src/engine/core/impactMerge.ts"
       ],
       "readerCandidates": [
         "src/components/npc/NPCAgentFeed.tsx",
@@ -457,6 +456,7 @@
         "src/engine/narrative/glossary/GlossaryService.ts",
         "src/engine/narrative/glossary/terms.ts",
         "src/engine/npc/agents/CulturalAgent.ts",
+        "src/engine/npc/execution.ts",
         "src/engine/npc/npcTypes.ts",
         "src/engine/npc/weekly/agents.ts",
         "src/engine/persistence/SerializationService.ts",
@@ -714,7 +714,6 @@
         "src/engine/core/impactMerge.ts",
         "src/engine/core/world.ts",
         "src/engine/events/chains/chainService.ts",
-        "src/engine/npc/execution.ts",
         "src/engine/recruitment/scoutingStore.ts",
         "src/engine/tick/phases/phase01_basho_bouts.ts",
         "src/engine/tick/phases/phase01_week_governance.ts",
@@ -813,6 +812,7 @@
         "src/engine/npc/advisor/AdvisorService.ts",
         "src/engine/npc/agents/FinanceAgent.ts",
         "src/engine/npc/decision/LoopDecisionEngine.ts",
+        "src/engine/npc/execution.ts",
         "src/engine/npc/factions.ts",
         "src/engine/npc/perception.ts",
         "src/engine/npc/strategy/NPCFinanceCalculator.ts",
@@ -820,8 +820,7 @@
         "src/engine/npc/strategy/npcSponsorStrategyHelpers.ts",
         "src/engine/npc/ticks.ts",
         "src/engine/npc/weekly/agents.ts",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/recruitment/YouthAcademyService.ts"
+        "src/engine/persistence/SerializationService.ts"
       ],
       "presenterRefs": [
         "src/presenters/engineAccess.ts",
@@ -2209,7 +2208,7 @@
       "name": "narrative",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 274,
+      "referenceCount": 285,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",
@@ -2223,7 +2222,6 @@
         "src/engine/legacy/successionAging.ts",
         "src/engine/legacy/successionExecution.ts",
         "src/engine/npc/decision/LoopDecisionEngine.ts",
-        "src/engine/npc/execution.ts",
         "src/engine/tick/phases/phase01_basho_bouts.ts",
         "src/engine/tick/phases/phase01_week_governance.ts",
         "src/engine/tick/phases/phase01_week_npc_ai.ts",
@@ -2323,15 +2321,15 @@
         "src/engine/bout/resolution/tactics.ts",
         "src/engine/calendar/calendar.ts",
         "src/engine/calendar/holiday.ts",
+        "src/engine/calendar/schedule.ts",
+        "src/engine/calendar/torikumiHelpers.ts",
         "src/engine/core/RNGRegistry.ts",
         "src/engine/core/SimulationRunner.ts",
         "src/engine/core/idIntegrity.ts",
         "src/engine/core/selectors.ts",
         "src/engine/development/caPa.ts",
         "src/engine/economy/FinanceCalculator.ts",
-        "src/engine/economy/GlobalCupService.ts",
-        "src/engine/economy/facilities.ts",
-        "src/engine/economy/sponsorshipMutations.ts"
+        "src/engine/economy/GlobalCupService.ts"
       ],
       "presenterRefs": [
         "src/presenters/engineAccess.ts",
@@ -2342,13 +2340,16 @@
         "src/presenters/projections/financeProjections.ts",
         "src/presenters/projections/globalCupProjections.ts",
         "src/presenters/projections/governanceProjections.ts",
+        "src/presenters/projections/heyaUI.ts",
         "src/presenters/projections/holidayDigestProjections.ts",
         "src/presenters/projections/nakabiProjections.ts",
         "src/presenters/projections/npcAgentProjections.ts",
         "src/presenters/projections/promotionProjections.ts",
         "src/presenters/projections/recapExhibitionProjections.ts",
+        "src/presenters/projections/rivalriesProjections.ts",
         "src/presenters/projections/stableSelectionProjections.ts",
         "src/presenters/projections/trainingProjections.ts",
+        "src/presenters/rikishi/transformers/rivals.ts",
         "src/presenters/rikishi/transformers/roster.ts",
         "src/presenters/rikishi/transformers/stats.ts",
         "src/presenters/rikishi/types.ts",
@@ -2819,7 +2820,6 @@
         "src/engine/core/StateImpact.ts",
         "src/engine/core/impactMerge.ts",
         "src/engine/core/world.ts",
-        "src/engine/npc/execution.ts",
         "src/engine/recruitment/scoutingStore.ts",
         "src/engine/tick/phases/phase01_basho_bouts.ts",
         "src/engine/tick/phases/phase01_week_npc_ai.ts",
@@ -2894,6 +2894,7 @@
         "src/engine/npc/agents/FinanceAgent.ts",
         "src/engine/npc/agents/RecruitmentAgent.ts",
         "src/engine/npc/eventSurfacing.ts",
+        "src/engine/npc/execution.ts",
         "src/engine/npc/factions.ts",
         "src/engine/npc/npcTypes.ts",
         "src/engine/npc/perception.ts",
@@ -2926,8 +2927,7 @@
         "src/engine/types/economy.ts",
         "src/engine/types/heya.ts",
         "src/engine/types/narrative.ts",
-        "src/engine/types/rikishi.ts",
-        "src/engine/types/save.ts"
+        "src/engine/types/rikishi.ts"
       ],
       "presenterRefs": [
         "src/presenters/engineAccess.ts",
@@ -3318,67 +3318,6 @@
         "src/pages/TrainingPage.tsx",
         "src/pages/TrendsPage.tsx"
       ],
-      "classification": "PERSISTED_CANDIDATE"
-    },
-    {
-      "name": "rivalriesState",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 40,
-      "writerCandidates": [
-        "src/engine/basho/ExhibitionBashoService.ts",
-        "src/engine/core/StateImpact.ts",
-        "src/engine/legacy/lineage.ts",
-        "src/engine/narrative/rivalry/bout.ts",
-        "src/engine/narrative/rivalry/decay.ts",
-        "src/engine/narrative/rivalry/seeding.ts",
-        "src/engine/npc/execution.ts",
-        "src/engine/tick/phases/phase01_basho_bouts.ts",
-        "src/engine/tick/phases/phase01_week_npc_ai.ts",
-        "src/engine/tick/phases/phase01_week_rivalries.ts"
-      ],
-      "readerCandidates": [
-        "src/engine/bout/boutResultApplier.ts",
-        "src/engine/calendar/schedule.ts",
-        "src/engine/calendar/torikumiHelpers.ts",
-        "src/engine/matchmaking/DramaMatchmaker.ts",
-        "src/engine/matchmaking/LowerDivisionSwiss.ts",
-        "src/engine/matchmaking/SwissAlgorithm.ts",
-        "src/engine/matchmaking/swissShared.ts",
-        "src/engine/media/MediaEventService.ts",
-        "src/engine/media/MediaPreBashoService.ts",
-        "src/engine/narrative/rivalry/rivalriesState.ts",
-        "src/engine/narrative/rivalry/state.ts",
-        "src/engine/npc/LeaguePerception.ts",
-        "src/engine/npc/StrategicPlanner.ts",
-        "src/engine/npc/advisor/AdvisorService.ts",
-        "src/engine/npc/perception.ts",
-        "src/engine/npc/planOutcomes.ts",
-        "src/engine/npc/weekly/agents.ts",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/training/TrainingMath.ts",
-        "src/engine/types/save.ts",
-        "src/engine/welfare/harmony.ts",
-        "src/engine/worker/digestProjections.ts",
-        "src/hooks/useRivalriesDerived.ts",
-        "src/presenters/engineAccess.ts",
-        "src/presenters/projections/bashoProjections.ts",
-        "src/presenters/projections/boutProjections.ts",
-        "src/presenters/projections/heyaUI.ts",
-        "src/presenters/projections/rivalriesProjections.ts",
-        "src/presenters/rikishi/transformers/rivals.ts",
-        "src/presenters/uiDigest.ts"
-      ],
-      "presenterRefs": [
-        "src/presenters/engineAccess.ts",
-        "src/presenters/projections/bashoProjections.ts",
-        "src/presenters/projections/boutProjections.ts",
-        "src/presenters/projections/heyaUI.ts",
-        "src/presenters/projections/rivalriesProjections.ts",
-        "src/presenters/rikishi/transformers/rivals.ts",
-        "src/presenters/uiDigest.ts"
-      ],
-      "uiRefs": [],
       "classification": "PERSISTED_CANDIDATE"
     },
     {
@@ -3850,7 +3789,6 @@
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",
         "src/engine/core/StateImpact.ts",
-        "src/engine/npc/execution.ts",
         "src/engine/tick/phases/phase01_basho_bouts.ts",
         "src/engine/tick/phases/phase01_week_npc_ai.ts",
         "src/engine/tick/phases/phase06_yearly_boundary.ts",
@@ -3888,6 +3826,7 @@
         "src/engine/generation/avatarGenerator.ts",
         "src/engine/generation/talentPoolScoutingOps.ts",
         "src/engine/npc/TacticalCoordinator.ts",
+        "src/engine/npc/execution.ts",
         "src/engine/npc/npcTypes.ts",
         "src/engine/persistence/SerializationService.ts",
         "src/engine/recruitment/YouthAcademyService.ts",
@@ -3968,7 +3907,6 @@
         "src/engine/core/StateImpact.ts",
         "src/engine/core/impactMerge.ts",
         "src/engine/npc/decision/LoopDecisionEngine.ts",
-        "src/engine/npc/execution.ts",
         "src/engine/recruitment/scoutingStore.ts",
         "src/engine/tick/phases/phase01_basho_bouts.ts",
         "src/engine/tick/phases/phase01_week_npc_ai.ts",
@@ -4071,11 +4009,11 @@
         "src/engine/npc/agency/requests.ts",
         "src/engine/npc/agents/CrisisAgent.ts",
         "src/engine/npc/agents/FinanceAgent.ts",
+        "src/engine/npc/execution.ts",
         "src/engine/npc/npcAIWorkers.ts",
         "src/engine/npc/npcTypes.ts",
         "src/engine/npc/personas/NPCPersonaService.ts",
-        "src/engine/npc/personas/oyakataPersonalities.ts",
-        "src/engine/npc/personas/oyakataStylePreferences.ts"
+        "src/engine/npc/personas/oyakataPersonalities.ts"
       ],
       "presenterRefs": [
         "src/presenters/engineAccess.ts",

@@ -66,8 +66,7 @@ function makeWorldWithRivalry(pair?: RivalryPairState, eastId = "r1", westId = "
       [eastId, mockRikishi(eastId)],
       [westId, mockRikishi(westId)],
     ]),
-    rivalriesState,
-    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
+    narrative: { rivalriesState, events: { version: "1.0.0" as const, log: [], dedupe: {} } },
   } as unknown as WorldState;
 }
 

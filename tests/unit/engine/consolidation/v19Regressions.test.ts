@@ -65,7 +65,7 @@ describe("S7-23b — juryo crossover honors caller's day", () => {
 // `r.winStreak`/`justReturnedFromInjury`/`rivalries` are not Rikishi fields —
 // the canonical live fields are currentWinStreak (written by
 // boutResultApplier) and recentlyReturnedFromInjury (set by RecoveryService),
-// and the canonical rivalry store is world.rivalriesState.
+// and the canonical rivalry store is world.narrative.rivalriesState.
 describe("S7-44 — DramaMatchmaker reads canonical live fields", () => {
   // Standings with wins so the winless_warrior check (day>=4, 0 wins) can't
   // fire first and mask the assertion.

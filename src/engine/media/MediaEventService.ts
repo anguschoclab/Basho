@@ -305,7 +305,7 @@ export function announceJsaBulletins(world: WorldState): StateImpact {
 
 /** Deterministically pick the acting heya's hottest rival stable. */
 function hottestHeyaRival(world: WorldState, heyaId: string): string | undefined {
-  const pairs = world.rivalriesState?.heyaRivalryPairs;
+  const pairs = world.narrative.rivalriesState?.heyaRivalryPairs;
   if (!pairs) return undefined;
   let best: { id: string; heat: number } | undefined;
   for (const key of Object.keys(pairs).sort()) {

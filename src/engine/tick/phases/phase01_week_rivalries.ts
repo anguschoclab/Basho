@@ -32,10 +32,10 @@ export function phase01_week_rivalries(world: WorldState): StateImpact {
   const builder = createImpactBuilder("phase01_week_rivalries");
 
   // 1. Rivalry Decay
-  if (world.rivalriesState) {
+  if (world.narrative.rivalriesState) {
     const nextPairs: Record<string, RivalryPairState> = {};
     const week = world.calendar?.currentWeek ?? 0;
-    const currentPairs = world.rivalriesState.pairs || {};
+    const currentPairs = world.narrative.rivalriesState.pairs || {};
 
     for (const key in currentPairs) {
       if (!Object.prototype.hasOwnProperty.call(currentPairs, key)) continue;
@@ -69,10 +69,10 @@ export function phase01_week_rivalries(world: WorldState): StateImpact {
       nextPairs[key] = nextPair;
     }
 
-    builder.updateWorldField("rivalriesState", {
-      ...world.rivalriesState,
+    builder.updateNarrative({ rivalriesState: {
+      ...world.narrative.rivalriesState,
       pairs: nextPairs,
-    });
+    } });
   }
 
   // 2. Event Log Trimming

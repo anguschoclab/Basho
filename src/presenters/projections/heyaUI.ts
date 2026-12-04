@@ -68,7 +68,7 @@ export function projectHeya(h: Heya, world: WorldState): UIHeya {
   }
 
   // Real rivals — the other stable in each recorded rivalry pair (S8-1).
-  const rivalStableIds = Object.values(world.rivalriesState?.heyaRivalryPairs ?? {})
+  const rivalStableIds = Object.values(world.narrative.rivalriesState?.heyaRivalryPairs ?? {})
     .filter((p) => p.heyaAId === h.id || p.heyaBId === h.id)
     .map((p) => (p.heyaAId === h.id ? p.heyaBId : p.heyaAId));
 

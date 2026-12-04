@@ -37,7 +37,6 @@ import { announceConditionalSansho } from "@/engine/basho/conditionalSansho";
  * immutability fix); mediaState/rivalriesState/etc. were already being lost.
  */
 const PASSTHROUGH_FIELDS = [
-  "rivalriesState",
   "transientContext",
   // Written by resolveBout / applyBoutResult into currentWorld; would be
   // dropped without re-export (kimarite era stats, official pool updates).
@@ -85,7 +84,7 @@ function reexportSegmentPassthroughs(
   if (currentWorld.narrative?.events !== world.narrative?.events) {
     builder.updateNarrative({ events: currentWorld.narrative?.events });
   }
-  for (const field of ["activeChains", "chainCooldowns"] as const) {
+  for (const field of ["activeChains", "chainCooldowns", "rivalriesState"] as const) {
     if (currentWorld.narrative?.[field] !== world.narrative?.[field]) {
       builder.updateNarrative({ [field]: currentWorld.narrative?.[field] });
     }

@@ -484,7 +484,7 @@ function mergeMediaUpdate(
       day: match.day,
       bashoName: world.competition.bashoName,
       division: east.division,
-      rivalries: world.rivalriesState,
+      rivalries: world.narrative.rivalriesState,
     })
   );
 }

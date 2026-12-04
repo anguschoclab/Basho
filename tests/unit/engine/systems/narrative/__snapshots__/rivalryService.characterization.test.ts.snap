@@ -7,7 +7,7 @@ exports[`RivalryService — golden master > applyWeeklyDecay — empty + populat
     "source": "applyWeeklyDecay",
     "timestamp": 1
   },
-  "worldFields": {
+  "narrativeUpdates": {
     "rivalriesState": {
       "version": "1.0.0",
       "pairs": {}
@@ -19,7 +19,7 @@ exports[`RivalryService — golden master > applyWeeklyDecay — empty + populat
     "source": "applyWeeklyDecay",
     "timestamp": 2
   },
-  "worldFields": {
+  "narrativeUpdates": {
     "rivalriesState": {
       "version": "1.0.0",
       "pairs": {
@@ -122,7 +122,7 @@ exports[`RivalryService — golden master > maybeSeedSparringRivalry — gates +
     "source": "maybeSeedSparringRivalry",
     "timestamp": 3
   },
-  "worldFields": {
+  "narrativeUpdates": {
     "rivalriesState": {
       "version": "1.0.0",
       "pairs": {
@@ -167,7 +167,7 @@ exports[`RivalryService — golden master > maybeSeedSparringRivalry — gates +
     "source": "maybeSeedSparringRivalry",
     "timestamp": 4
   },
-  "worldFields": {
+  "narrativeUpdates": {
     "rivalriesState": {
       "version": "1.0.0",
       "pairs": {
@@ -223,7 +223,7 @@ exports[`RivalryService — golden master > onBoutResolved — existing pair wit
     "source": "onBoutResolvedRivalries",
     "timestamp": 3
   },
-  "worldFields": {
+  "narrativeUpdates": {
     "rivalriesState": {
       "version": "1.0.0",
       "pairs": {
@@ -257,7 +257,7 @@ exports[`RivalryService — golden master > onBoutResolved — existing pair wit
     "source": "onBoutResolvedRivalries",
     "timestamp": 1
   },
-  "worldFields": {
+  "narrativeUpdates": {
     "rivalriesState": {
       "version": "1.0.0",
       "pairs": {
@@ -290,7 +290,7 @@ exports[`RivalryService — golden master > onBoutResolved — existing pair wit
     "source": "onBoutResolvedRivalries",
     "timestamp": 2
   },
-  "worldFields": {
+  "narrativeUpdates": {
     "rivalriesState": {
       "version": "1.0.0",
       "pairs": {
@@ -328,7 +328,7 @@ exports[`RivalryService — golden master > onBoutResolved — new pair first bo
     "source": "onBoutResolvedRivalries",
     "timestamp": 1
   },
-  "worldFields": {
+  "narrativeUpdates": {
     "rivalriesState": {
       "version": "1.0.0",
       "pairs": {
@@ -365,7 +365,7 @@ exports[`RivalryService — golden master > seedInitialRivalries — empty world
     "source": "seedInitialRivalries",
     "timestamp": 1
   },
-  "worldFields": {
+  "narrativeUpdates": {
     "rivalriesState": {
       "version": "1.0.0",
       "pairs": {}
@@ -377,7 +377,7 @@ exports[`RivalryService — golden master > seedInitialRivalries — empty world
     "source": "seedInitialRivalries",
     "timestamp": 2
   },
-  "worldFields": {
+  "narrativeUpdates": {
     "rivalriesState": {
       "version": "1.0.0",
       "pairs": {

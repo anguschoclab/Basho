@@ -100,7 +100,7 @@ describe("RivalriesPage sorting", () => {
       p1: makePair("p1", { aName: "Alpha", bName: "Beta", heat: 60 }),
     };
     mockUseGame({
-      rivalriesState: { pairs },
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} }, rivalriesState: { pairs } },
       rikishi: new Map([
         ["a_p1", { shikona: "Alpha" }],
         ["b_p1", { shikona: "Beta" }],
@@ -117,7 +117,7 @@ describe("RivalriesPage sorting", () => {
       p3: makePair("p3", { aName: "Echo", bName: "Foxtrot", heat: 30 }),
     };
     mockUseGame({
-      rivalriesState: { pairs },
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} }, rivalriesState: { pairs } },
       rikishi: new Map(),
     });
     render(<RivalriesPage />);
@@ -131,7 +131,7 @@ describe("RivalriesPage sorting", () => {
       p1: makePair("p1", { aName: "Alpha", bName: "Beta", heat: 60 }),
     };
     mockUseGame({
-      rivalriesState: { pairs },
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} }, rivalriesState: { pairs } },
       rikishi: new Map(),
     });
     render(<RivalriesPage />);
@@ -152,7 +152,7 @@ describe("RivalriesPage sorting", () => {
       p3: makePair("p3", { aName: "Echo", bName: "Foxtrot", heat: 50 }),
     };
     mockUseGame({
-      rivalriesState: { pairs },
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} }, rivalriesState: { pairs } },
       rikishi: new Map(),
     });
     render(<RivalriesPage />);
