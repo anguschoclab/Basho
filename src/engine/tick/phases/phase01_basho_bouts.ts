@@ -38,7 +38,6 @@ import { announceConditionalSansho } from "@/engine/basho/conditionalSansho";
  */
 const PASSTHROUGH_FIELDS = [
   "events",
-  "boutTactics",
   "rivalriesState",
   "transientContext",
   // Written by resolveBout / applyBoutResult into currentWorld; would be
@@ -66,10 +65,6 @@ const PASSTHROUGH_FIELDS = [
   "pendingDegeikoInvites",
   "activeChains",
   "chainCooldowns",
-  // advanceBashoDay expires the day-1-scoped matchmaking favor into its
-  // working copy — without re-export the clear never lands on the tick
-  // path and the stale override leaks into later pairings (V22-47).
-  "matchmakingOverride",
 ] as const;
 
 export function phase01_basho_bouts(world: WorldState): StateImpact {
@@ -155,6 +150,16 @@ export function phase01_basho_bouts(world: WorldState): StateImpact {
   for (const field of PASSTHROUGH_FIELDS) {
     if (currentWorld[field] !== world[field]) {
       builder.updateWorldField(field, currentWorld[field]);
+    }
+  }
+
+  // Competition-segment passthrough — boutTactics entries are consumed and
+  // the day-1-scoped matchmaking favor expires inside advanceBashoDay's
+  // working copy; without re-export both writes vanish on the tick path
+  // (V22-47). advanceBashoDay also writes basho-adjacent competition state.
+  for (const field of ["boutTactics", "matchmakingOverride"] as const) {
+    if (currentWorld.competition[field] !== world.competition[field]) {
+      builder.updateCompetition({ [field]: currentWorld.competition[field] });
     }
   }
 

@@ -1557,7 +1557,7 @@ exports[`GlobalCupService — golden master > initializeTournament impact 1`] = 
       ]
     ]
   },
-  "worldFields": {
+  "competitionUpdates": {
     "globalCup": {
       "year": 2026,
       "phase": "quarterfinals",
