@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-04",
-  "commit": "5b2819403",
+  "commit": "9c93ac45a",
   "imports": [
     {
       "file": "src/components/academy/AcademyStaffList.tsx",
@@ -66,12 +66,6 @@
       "file": "src/components/basho/BashoStandingsEvolution.tsx",
       "specifier": "@/engine/types/rikishi",
       "clause": "type { Rikishi }",
-      "typeOnly": true
-    },
-    {
-      "file": "src/components/basho/BoutCard.tsx",
-      "specifier": "@/engine/types/combat",
-      "clause": "type { BoutTactic }",
       "typeOnly": true
     },
     {
@@ -151,6 +145,12 @@
       "specifier": "@/engine/types/banzuke",
       "clause": "{ Division }",
       "typeOnly": false
+    },
+    {
+      "file": "src/components/basho/boutCardComponents.tsx",
+      "specifier": "@/engine/types/combat",
+      "clause": "type { BoutTactic }",
+      "typeOnly": true
     },
     {
       "file": "src/components/basho/boutReplay/ReplayChrome.tsx",
@@ -819,6 +819,24 @@
       "typeOnly": true
     },
     {
+      "file": "src/components/scouting/TalentPoolSections.tsx",
+      "specifier": "@/engine/types/talent",
+      "clause": "type { TalentCandidate }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/scouting/TalentPoolSections.tsx",
+      "specifier": "@/engine/types/heya",
+      "clause": "type { Heya }",
+      "typeOnly": true
+    },
+    {
+      "file": "src/components/scouting/talentPoolLabels.ts",
+      "specifier": "@/engine/types/talent",
+      "clause": "type { VisibilityBand }",
+      "typeOnly": true
+    },
+    {
       "file": "src/components/shared/EventDetailDialog.tsx",
       "specifier": "@/engine/types/events",
       "clause": "type { EngineEvent }",
@@ -1301,7 +1319,7 @@
     {
       "file": "src/pages/TalentPoolPage.tsx",
       "specifier": "@/engine/types/talent",
-      "clause": "type { TalentPoolType, TalentCandidate, VisibilityBand }",
+      "clause": "type { TalentPoolType, TalentCandidate }",
       "typeOnly": true
     },
     {

@@ -16,7 +16,7 @@ import { talentpool } from "@/presenters/engineAccess";
 import { getPlayerHeya } from "@/presenters/engineAccess";
 import { getTalentPool } from "@/presenters/worldAccess";
 import {
-  CandidateCard,
+  TalentCandidateCard,
   RecruitmentOverviewCard,
 } from "@/components/scouting/TalentPoolSections";
 import { poolLabel } from "@/components/scouting/talentPoolLabels";
@@ -206,7 +206,7 @@ export default function TalentPoolPage() {
                   </Card>
                 ) : (
                   candidates.map((c) => (
-                    <CandidateCard
+                    <TalentCandidateCard
                       key={c.candidateId}
                       candidate={c}
                       world={world}

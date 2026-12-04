@@ -386,12 +386,6 @@ function auditRikishiRefs(ctx: AuditCtx): void {
     );
   }
   checkRef("world.playerHeyaId", world.playerHeyaId, sets.heyaIds, "playerHeyaId");
-  checkRef(
-    "world.selectedRikishiId",
-    world.selectedRikishiId,
-    sets.rikishiIds,
-    "selectedRikishiId"
-  );
 }
 
 /** Pooled .id arrays: no duplicates. */

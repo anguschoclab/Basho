@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-04",
-  "commit": "5b2819403",
+  "commit": "9c93ac45a",
   "fields": [
     {
       "name": "activeRikishiIds",
@@ -9,9 +9,9 @@
       "referenceCount": 50,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
-        "src/engine/core/ImpactResolver.ts",
         "src/engine/core/StateImpact.ts",
         "src/engine/core/impactMerge.ts",
+        "src/engine/core/impactRemovals.ts",
         "src/engine/tick/phases/phase01_basho_bouts.ts",
         "src/engine/tick/phases/phase01_week_governance.ts",
         "src/engine/tick/phases/phase06_yearly_boundary.ts"
@@ -279,7 +279,7 @@
       "name": "competition",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 124,
+      "referenceCount": 125,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",
@@ -332,6 +332,7 @@
         "src/engine/calendar/schedule.ts",
         "src/engine/core/SimulationRunner.ts",
         "src/engine/core/idIntegrity.ts",
+        "src/engine/core/impactFieldApplication.ts",
         "src/engine/core/queries.ts",
         "src/engine/economy/GlobalCupService.ts",
         "src/engine/economy/OutsideIncomeService.ts",
@@ -390,8 +391,7 @@
         "src/pages/GlobalCupPage.tsx",
         "src/pages/SchedulePage.tsx",
         "src/pages/TrendsPage.tsx",
-        "src/presenters/projections/actionQueue.ts",
-        "src/presenters/projections/bashoProjections.ts"
+        "src/presenters/projections/actionQueue.ts"
       ],
       "presenterRefs": [
         "src/presenters/projections/actionQueue.ts",
@@ -649,12 +649,13 @@
       "name": "economy",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 191,
+      "referenceCount": 193,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",
         "src/engine/core/StateImpact.ts",
         "src/engine/core/impactMerge.ts",
+        "src/engine/core/impactRemovals.ts",
         "src/engine/core/world.ts",
         "src/engine/events/chains/chainService.ts",
         "src/engine/recruitment/scoutingStore.ts",
@@ -712,6 +713,7 @@
         "src/engine/calendar/holiday.ts",
         "src/engine/core/SimulationRunner.ts",
         "src/engine/core/idIntegrity.ts",
+        "src/engine/core/impactFieldApplication.ts",
         "src/engine/core/selectors.ts",
         "src/engine/economy/FinanceCalculator.ts",
         "src/engine/economy/InfrastructureService.ts",
@@ -762,8 +764,7 @@
         "src/engine/npc/strategy/npcRecruitmentStrategy.ts",
         "src/engine/npc/strategy/npcSponsorStrategyHelpers.ts",
         "src/engine/npc/ticks.ts",
-        "src/engine/npc/weekly/agents.ts",
-        "src/engine/persistence/SerializationService.ts"
+        "src/engine/npc/weekly/agents.ts"
       ],
       "presenterRefs": [
         "src/presenters/engineAccess.ts",
@@ -919,11 +920,12 @@
       "name": "heyas",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 166,
+      "referenceCount": 168,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",
         "src/engine/core/StateImpact.ts",
+        "src/engine/core/impactRemovals.ts",
         "src/engine/persistence/SaveSlotService.ts",
         "src/engine/tick/phases/phase01_basho_bouts.ts",
         "src/engine/tick/phases/phase01_week_governance.ts",
@@ -959,6 +961,7 @@
         "src/engine/bout/yaocho.ts",
         "src/engine/core/EntityCollection.ts",
         "src/engine/core/idIntegrity.ts",
+        "src/engine/core/impactFieldApplication.ts",
         "src/engine/core/queries.ts",
         "src/engine/core/selectors.ts",
         "src/engine/economy/InfrastructureService.ts",
@@ -1030,8 +1033,7 @@
         "src/engine/tick/phases/welfare/transitions.ts",
         "src/engine/tick/pipelineRunner.ts",
         "src/engine/training/DegeikoService.ts",
-        "src/engine/training/weeklyTraining.ts",
-        "src/engine/types/heya.ts"
+        "src/engine/training/weeklyTraining.ts"
       ],
       "presenterRefs": [
         "src/presenters/projections/academyManagementProjections.ts",
@@ -1093,18 +1095,19 @@
       "name": "historicalRikishi",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 37,
+      "referenceCount": 38,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
-        "src/engine/core/ImpactResolver.ts",
         "src/engine/core/StateImpact.ts",
         "src/engine/core/impactMerge.ts",
+        "src/engine/core/impactRemovals.ts",
         "src/engine/tick/phases/phase06_yearly_boundary.ts"
       ],
       "readerCandidates": [
         "src/engine/banzuke/publish/newRanks.ts",
         "src/engine/core/SimulationRunner.ts",
         "src/engine/core/idIntegrity.ts",
+        "src/engine/core/impactFieldApplication.ts",
         "src/engine/core/queries.ts",
         "src/engine/generation/PersonIdentityService.ts",
         "src/engine/generation/WorldFactory.ts",
@@ -1153,7 +1156,7 @@
       "name": "history",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 182,
+      "referenceCount": 183,
       "writerCandidates": [
         "src/engine/bout/boutResultApplier.ts",
         "src/engine/core/ImpactBuilder.ts",
@@ -1233,6 +1236,7 @@
         "src/engine/calendar/holiday.ts",
         "src/engine/core/SimulationRunner.ts",
         "src/engine/core/idIntegrity.ts",
+        "src/engine/core/impactFieldApplication.ts",
         "src/engine/core/queries.ts",
         "src/engine/economy/GlobalCupService.ts",
         "src/engine/economy/mergers.ts",
@@ -1264,8 +1268,7 @@
         "src/engine/lifecycle/concludeBasho.ts",
         "src/engine/lifecycle/keyBouts.ts",
         "src/engine/lifecycle/processRetirements.ts",
-        "src/engine/lifecycle/retireeOyakataConversion.ts",
-        "src/engine/lifecycle/retirementNarrative.ts"
+        "src/engine/lifecycle/retireeOyakataConversion.ts"
       ],
       "presenterRefs": [
         "src/presenters/engineAccess.ts",
@@ -1343,12 +1346,13 @@
       "name": "id",
       "persisted": false,
       "deliberatelyNonPersisted": true,
-      "referenceCount": 1029,
+      "referenceCount": 1033,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",
         "src/engine/core/StateImpact.ts",
         "src/engine/core/impactMerge.ts",
+        "src/engine/core/impactRemovals.ts",
         "src/engine/core/world.ts",
         "src/engine/events/chains/chainService.ts",
         "src/engine/recruitment/scoutingStore.ts",
@@ -1793,7 +1797,9 @@
         "src/components/scouting/PerceptionOverview.tsx",
         "src/components/scouting/RecruitingTab.tsx",
         "src/components/scouting/RecruitingTabSections.tsx",
+        "src/components/scouting/TalentPoolSections.tsx",
         "src/components/scouting/perceptionComponents.tsx",
+        "src/components/scouting/talentPoolLabels.ts",
         "src/components/settings/SettingsSections.tsx",
         "src/components/shared/ClickableName.tsx",
         "src/components/shared/EventDetailDialog.tsx",
@@ -1927,21 +1933,6 @@
         "src/pages/settingsHelpers.ts"
       ],
       "classification": "DELIBERATELY_NON_PERSISTED"
-    },
-    {
-      "name": "isInitialSeed",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 3,
-      "writerCandidates": [],
-      "readerCandidates": [
-        "src/engine/generation/WorldFactory.ts",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/types/save.ts"
-      ],
-      "presenterRefs": [],
-      "uiRefs": [],
-      "classification": "PERSISTED_CANDIDATE"
     },
     {
       "name": "lineage",
@@ -2342,12 +2333,13 @@
       "name": "oyakata",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 210,
+      "referenceCount": 212,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",
         "src/engine/core/StateImpact.ts",
         "src/engine/core/impactMerge.ts",
+        "src/engine/core/impactRemovals.ts",
         "src/engine/tick/phases/phase01_basho_bouts.ts",
         "src/engine/tick/phases/phase01_week_governance.ts",
         "src/engine/tick/phases/phase01_week_npc_ai.ts",
@@ -2378,6 +2370,7 @@
         "src/components/oyakata/OyakataPageSections.tsx",
         "src/components/recap/NarrativeSummarySections.tsx",
         "src/components/recap/recapEventGroups.ts",
+        "src/components/scouting/TalentPoolSections.tsx",
         "src/components/scouting/perceptionComponents.tsx",
         "src/components/shared/ClickableName.tsx",
         "src/components/shared/MentionText.tsx",
@@ -2412,6 +2405,7 @@
         "src/engine/bard/dramaGenerator.ts",
         "src/engine/bout/resolution/tactics.ts",
         "src/engine/core/idIntegrity.ts",
+        "src/engine/core/impactFieldApplication.ts",
         "src/engine/core/queries.ts",
         "src/engine/economy/FinanceCalculator.ts",
         "src/engine/economy/facilities.ts",
@@ -2451,9 +2445,7 @@
         "src/engine/legacy/tenure.ts",
         "src/engine/lifecycle/PostRetirementPath.ts",
         "src/engine/lifecycle/playerFounding.ts",
-        "src/engine/lifecycle/processRetirements.ts",
-        "src/engine/lifecycle/retireeOyakataConversion.ts",
-        "src/engine/lifecycle/retirementNarrative.ts"
+        "src/engine/lifecycle/processRetirements.ts"
       ],
       "presenterRefs": [
         "src/presenters/entityLinks.ts",
@@ -2494,6 +2486,7 @@
         "src/components/oyakata/OyakataPageSections.tsx",
         "src/components/recap/NarrativeSummarySections.tsx",
         "src/components/recap/recapEventGroups.ts",
+        "src/components/scouting/TalentPoolSections.tsx",
         "src/components/scouting/perceptionComponents.tsx",
         "src/components/shared/ClickableName.tsx",
         "src/components/shared/MentionText.tsx",
@@ -2515,8 +2508,7 @@
         "src/pages/NewGameWizard.tsx",
         "src/pages/OyakataProfilePage.tsx",
         "src/pages/RivalStablesPage.tsx",
-        "src/pages/StaffPage.tsx",
-        "src/pages/TalentPoolPage.tsx"
+        "src/pages/StaffPage.tsx"
       ],
       "classification": "PERSISTED_CANDIDATE"
     },
@@ -2569,7 +2561,7 @@
       "name": "playerHeyaId",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 152,
+      "referenceCount": 153,
       "writerCandidates": [
         "src/engine/core/StateImpact.ts",
         "src/engine/events/chains/chainService.ts",
@@ -2604,6 +2596,7 @@
         "src/components/scouting/OpponentScoutingTab.tsx",
         "src/components/scouting/PerceptionOverview.tsx",
         "src/components/scouting/RecruitingTab.tsx",
+        "src/components/scouting/TalentPoolSections.tsx",
         "src/components/stable/StablePageTabs.tsx",
         "src/components/training/DegeikoPanel.tsx",
         "src/components/training/InjuryRecoveryPanel.tsx",
@@ -2679,8 +2672,7 @@
         "src/hooks/useRivalriesDerived.ts",
         "src/hooks/useRosterData.ts",
         "src/hooks/useSponsorsDerived.ts",
-        "src/hooks/useTrainingProfile.ts",
-        "src/hooks/useTrainingState.ts"
+        "src/hooks/useTrainingProfile.ts"
       ],
       "presenterRefs": [
         "src/presenters/projections/advisorProjections.ts",
@@ -2731,6 +2723,7 @@
         "src/components/scouting/OpponentScoutingTab.tsx",
         "src/components/scouting/PerceptionOverview.tsx",
         "src/components/scouting/RecruitingTab.tsx",
+        "src/components/scouting/TalentPoolSections.tsx",
         "src/components/stable/StablePageTabs.tsx",
         "src/components/training/DegeikoPanel.tsx",
         "src/components/training/InjuryRecoveryPanel.tsx",
@@ -2782,6 +2775,7 @@
         "src/components/npc/NPCAgentFeed.tsx",
         "src/components/recruitment/YouthAcademyPanel.tsx",
         "src/components/scouting/RecruitingTabSections.tsx",
+        "src/components/scouting/TalentPoolSections.tsx",
         "src/components/stable/ChronicleRoomSections.tsx",
         "src/components/stable/StableHealthPanelSections.tsx",
         "src/components/stable/StablePageTabs.tsx",
@@ -2872,8 +2866,7 @@
         "src/engine/types/dynasty.ts",
         "src/engine/types/economy.ts",
         "src/engine/types/heya.ts",
-        "src/engine/types/narrative.ts",
-        "src/engine/types/rikishi.ts"
+        "src/engine/types/narrative.ts"
       ],
       "presenterRefs": [
         "src/presenters/engineAccess.ts",
@@ -2900,13 +2893,13 @@
         "src/components/npc/NPCAgentFeed.tsx",
         "src/components/recruitment/YouthAcademyPanel.tsx",
         "src/components/scouting/RecruitingTabSections.tsx",
+        "src/components/scouting/TalentPoolSections.tsx",
         "src/components/stable/ChronicleRoomSections.tsx",
         "src/components/stable/StableHealthPanelSections.tsx",
         "src/components/stable/StablePageTabs.tsx",
         "src/pages/CandidatePoolPage.tsx",
         "src/pages/ScoutingPage.tsx",
         "src/pages/StaffPage.tsx",
-        "src/pages/TalentPoolPage.tsx",
         "src/pages/YouthAcademyPage.tsx"
       ],
       "classification": "PERSISTED_CANDIDATE"
@@ -2915,12 +2908,13 @@
       "name": "rikishi",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 630,
+      "referenceCount": 632,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",
         "src/engine/core/StateImpact.ts",
         "src/engine/core/impactMerge.ts",
+        "src/engine/core/impactRemovals.ts",
         "src/engine/core/world.ts",
         "src/engine/events/chains/chainService.ts",
         "src/engine/persistence/SaveSlotService.ts",
@@ -3644,20 +3638,6 @@
       "classification": "PERSISTED_CANDIDATE"
     },
     {
-      "name": "selectedRikishiId",
-      "persisted": false,
-      "deliberatelyNonPersisted": true,
-      "referenceCount": 2,
-      "writerCandidates": [],
-      "readerCandidates": [
-        "src/engine/core/idIntegrity.ts",
-        "src/engine/types/save.ts"
-      ],
-      "presenterRefs": [],
-      "uiRefs": [],
-      "classification": "DELIBERATELY_NON_PERSISTED"
-    },
-    {
       "name": "settings",
       "persisted": true,
       "deliberatelyNonPersisted": false,
@@ -3730,11 +3710,11 @@
       "name": "staff",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 76,
+      "referenceCount": 77,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
-        "src/engine/core/ImpactResolver.ts",
         "src/engine/core/StateImpact.ts",
+        "src/engine/core/impactRemovals.ts",
         "src/engine/tick/phases/phase01_basho_bouts.ts",
         "src/engine/tick/phases/phase01_week_npc_ai.ts",
         "src/engine/tick/phases/phase06_yearly_boundary.ts",
@@ -3762,6 +3742,7 @@
         "src/constants/engine/scoutingPerception.ts",
         "src/constants/ui/navigation.ts",
         "src/engine/core/idIntegrity.ts",
+        "src/engine/core/impactFieldApplication.ts",
         "src/engine/core/queries.ts",
         "src/engine/economy/FinanceCalculator.ts",
         "src/engine/economy/staff.ts",
@@ -3845,7 +3826,7 @@
       "name": "training",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 202,
+      "referenceCount": 203,
       "writerCandidates": [
         "src/engine/bout/boutResultApplier.ts",
         "src/engine/core/ImpactBuilder.ts",
@@ -3923,6 +3904,7 @@
         "src/engine/calendar/holiday.ts",
         "src/engine/core/RNGRegistry.ts",
         "src/engine/core/idIntegrity.ts",
+        "src/engine/core/impactFieldApplication.ts",
         "src/engine/core/queries.ts",
         "src/engine/core/selectors.ts",
         "src/engine/economy/FinanceCalculator.ts",
@@ -3958,8 +3940,7 @@
         "src/engine/npc/execution.ts",
         "src/engine/npc/npcAIWorkers.ts",
         "src/engine/npc/npcTypes.ts",
-        "src/engine/npc/personas/NPCPersonaService.ts",
-        "src/engine/npc/personas/oyakataPersonalities.ts"
+        "src/engine/npc/personas/NPCPersonaService.ts"
       ],
       "presenterRefs": [
         "src/presenters/engineAccess.ts",
@@ -4287,7 +4268,7 @@
       "name": "year",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 363,
+      "referenceCount": 364,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",
@@ -4357,6 +4338,7 @@
         "src/components/rikishi/career/NotableBouts.tsx",
         "src/components/rikishi/useRikishiData.ts",
         "src/components/rivalries/RivalryCard.tsx",
+        "src/components/scouting/TalentPoolSections.tsx",
         "src/components/scouting/perceptionComponents.tsx",
         "src/components/shared/EventDetailDialog.tsx",
         "src/components/stable/GlobalStrategicHubSections.tsx",
@@ -4397,8 +4379,7 @@
         "src/engine/almanac/types.ts",
         "src/engine/attendance/AttendanceService.ts",
         "src/engine/banzuke/banzukeSnapshot.ts",
-        "src/engine/banzuke/publish/newRanks.ts",
-        "src/engine/banzuke/publish/performance.ts"
+        "src/engine/banzuke/publish/newRanks.ts"
       ],
       "presenterRefs": [
         "src/presenters/projections/actionQueue.ts",
@@ -4503,6 +4484,7 @@
         "src/components/rikishi/career/NotableBouts.tsx",
         "src/components/rikishi/useRikishiData.ts",
         "src/components/rivalries/RivalryCard.tsx",
+        "src/components/scouting/TalentPoolSections.tsx",
         "src/components/scouting/perceptionComponents.tsx",
         "src/components/shared/EventDetailDialog.tsx",
         "src/components/stable/GlobalStrategicHubSections.tsx",

@@ -1,19 +1,46 @@
 # System Surfacing Audit
 
-> Generated 2026-12-01 by the `system-surfacing` skill — **baseline seeded at skill creation; a full sweep has not yet been run.** Point-in-time snapshot — rows may be superseded; re-verify before acting on them.
+> Generated 2026-12-08 by the `system-surfacing` skill — **first full sweep** (prior content was seeded structure). Point-in-time snapshot — rows may be superseded; re-verify before acting on them.
 
-## Legend
+## Method
 
-Layers: **L1 wired** (production call chain to tick phase / `COMMAND_HANDLERS` / boutResolver / presenters) · **L2 surfaced** (state/events reach `src/presenters/` or the digest/feed) · **L3 usable** (route + nav + honest UX).
+- Gate suite: `bun run test -- tests/unit/audit` — 76 files / 829 tests green at sweep time (includes 16 `*-surface` tests, `importBoundary`, `route-reachability`, `event-log-categories`, `dtoCompleteness`, `aiSurfacing.contract`, `orphanCatalogFreshness`, `dead-service-wiring`, `duplicateExportGate`).
+- Orphan catalog (`.devin/audit/ORPHAN-CATALOG.md`): all entries classified `intentional` — zero genuine orphans.
+- Command dispatch: all 75 `EngineCommand` union members have dispatch evidence — the six initially suspect (BUY_MYOSEKI, LEASE_MYOSEKI, LIST_MYOSEKI_FOR_SALE, RETURN_MYOSEKI_LEASE, REQUEST_BAILOUT, SET_TRAINING_STATE) dispatch through the hooks layer (`useMyosekiMarket`, `useEconomyDerived`, `useTrainingState`), which a components/pages/state-only scan misses.
+- Write-only scan: every top-level `WorldState` field (38 post-segmentation) checked for reads across `src/presenters`, `src/components`, `src/pages`, `src/state`, and engine consumers.
 
-Verdicts: `fully-surfaced` · `wired-unsurfaced` (curator) · `unwired` (mason) · `surfaced-dishonest` (ui-honesty-audit/polish) · `surfaced-unreachable` (polish) · `player-blind` (aiSurfacing contract) · `ux-incomplete` (polish) · `TOOL` (intentionally unwired harness).
+Layers: **L1 wired** · **L2 surfaced** · **L3 usable** — verdicts per the skill legend.
 
-## Sweep pending
+## Findings — resolved this sweep
 
-Run the `system-surfacing` skill to populate the matrix: inventory `src/engine/` domain dirs + tick phases + `EngineCommand` union, then trace each system through the L1→L2→L3 slice and classify. Use the canonical architecture baseline as the starting row-set: `docs/audit/architecture/wiring-inventory.md`, `docs/audit/architecture/subsystem-service-map.md`, `docs/audit/architecture/worker-command-surface.md`, plus `.devin/audit/ORPHAN-CATALOG.md`. Older inventory copies under `docs/audit/archive/` are historical evidence only.
-
-## Known precedent rows (from prior audits — re-verify)
-
-| Domain / system | L1 wired | L2 surfaced | L3 usable | Verdict | Evidence | Owner |
+| Domain / system | L1 | L2 | L3 | Verdict | Evidence | Resolution |
 | --- | --- | --- | --- | --- | --- | --- |
-| `world.matchmakingOverride` | written | none | — | write-only state | `governance/services/PoliticalFavorsService.ts` — serialized, zero consumers | curator/mason |
+| `world.isInitialSeed` | written at worldgen | none | — | write-only state | `WorldFactory.ts:150` wrote it; serialized both directions; zero logic reads anywhere | **deleted** — field, serialization, and write removed (save v1.24.0) |
+| `world.selectedRikishiId` | none | none | — | vestigial dead field | zero writes AND zero reads in all of `src/` — even the NON_PERSISTED justification ("UI selection, not simulation state") outlived the feature; only `idIntegrity` still validated the reference | **deleted** — interface entry, NON_PERSISTED entry, idIntegrity check removed |
+
+## Findings — gate fallout repaired this sweep
+
+| Item | Verdict | Evidence | Resolution |
+| --- | --- | --- | --- |
+| `CandidateCard` duplicate export | collision | `RecruitingTabSections.tsx` + `TalentPoolSections.tsx` both exported the name after the TalentPoolPage split | renamed to `TalentCandidateCard` in the latter |
+| `recruitment-surface` scan miss | scaffolding-follow | the surface test greps `TalentPoolPage.tsx` for `FOREIGN_RIKISHI_LIMIT_PER_HEYA`, which the split moved into the sections file | scan extended to both files — honest coverage, not weakened |
+
+## Verified rows
+
+| Domain / system | L1 wired | L2 surfaced | L3 usable | Verdict | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| Command dispatch surface (75 commands) | COMMAND_HANDLERS | hooks + pages | routed | fully-surfaced | hooks-layer dispatch verified for the six grep-invisible commands |
+| Orphan surface | — | — | — | clean | ORPHAN-CATALOG all-intentional; freshness gate green |
+| `world.ftue` | `BashoHistory.ts:244` reads `ftue.isActive` | — | — | wired (L1) | note: parallel `tutorialState` system exists — possible consolidation candidate, not a surfacing defect |
+| `world.heyaBrandIdentities` | engine-internal (kesho factory, succession) | indirect via kesho rendering | — | wired | not write-only |
+| `world.dayIndexGlobal` / `activeRikishiIds` / `isInitialSeed`-class internals | engine bookkeeping | n/a | n/a | internal-justified | engine-consumed; never meant for surfacing |
+
+## Coverage honesty note
+
+The sweep leaned on the 829-test gate suite for domain-level L1→L2→L3 verification rather than manual per-domain tracing of all ~40 engine domain dirs. The write-only scan was exhaustive for top-level fields. Segment-nested fields (inside `world.narrative`, `world.economy`, etc.) were NOT individually scanned this pass — a follow-up should extend the write-only scan into segment subfields now that segmentation is complete.
+
+## Follow-ups
+
+1. Extend the write-only scan into segment subfields (`economy.*`, `narrative.*`, `history.*`, `training.*`, `decisions.*`, `competition.*`).
+2. Investigate the `ftue` vs `tutorialState` parallelism — two tutorial-tracking states is duplication smell, though both are wired.
+3. ~~The v22 registry row for `world.matchmakingOverride`~~ — RE-VERIFIED this sweep: now consumed by `schedule.ts:136,400` (torikumi override mechanic) and cleared by `core/world.ts:111`. The original precedent row is stale; no action needed.

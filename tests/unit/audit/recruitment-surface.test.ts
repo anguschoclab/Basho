@@ -58,8 +58,11 @@ describe("TalentPoolPage — UI surface", () => {
 
   it("tracks foreign recruit count per heya", () => {
     const page = readSrcFile("pages/TalentPoolPage.tsx");
-    expect(page).toContain("getForeignCountInHeya");
-    expect(page).toContain("FOREIGN_RIKISHI_LIMIT_PER_HEYA");
+    const sections = readSrcFile("components/scouting/TalentPoolSections.tsx");
+    // After the TalentPoolPage split the counting lives in the page while the
+    // limit rendering lives in the extracted sections file — scan both.
+    expect(page + sections).toContain("getForeignCountInHeya");
+    expect(page + sections).toContain("FOREIGN_RIKISHI_LIMIT_PER_HEYA");
   });
 });
 

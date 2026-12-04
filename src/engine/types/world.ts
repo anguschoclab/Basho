@@ -497,7 +497,6 @@ export interface WorldState {
 
 /** Global Cup tournament state */
 
-  selectedRikishiId?: string;
 
 
   calendar?: {
@@ -578,7 +577,6 @@ export interface WorldState {
   /** Bloodline trait registry (BloodlineService) */
   bloodlineRegistry?: BloodlineRegistry;
 
-  isInitialSeed?: boolean;
 
 
   // Officials: gyoji and shimpan pools for bout officiation

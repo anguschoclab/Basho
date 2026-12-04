@@ -147,7 +147,6 @@ export function generateInitialWorld(seed: string): WorldState {
       currentDay: DEFAULT_START_DAY,
     },
     settings: { archiveMode: "standard" },
-    isInitialSeed: true,
     training: { heyaStates: new Map() },
     // Officials: gyoji and shimpan pools for bout officiation
     gyojiPool: generateInitialGyojiPool(seed),

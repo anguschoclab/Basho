@@ -123,7 +123,7 @@ export function RecruitmentOverviewCard({
 }
 
 /** A single talent-pool candidate card with intel fog and scout/offer actions. */
-export function CandidateCard({
+export function TalentCandidateCard({
   candidate: c,
   world,
   focusId,

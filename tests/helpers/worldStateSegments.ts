@@ -8,7 +8,7 @@
 export const WORLDSTATE_SEGMENTS = {
   core: [
     "id", "seed", "year", "week", "dayIndexGlobal", "cyclePhase", "rng",
-    "settings", "meta", "isInitialSeed", "gameOver", "ftue", "tutorialState",
+    "settings", "meta", "gameOver", "ftue", "tutorialState",
     "playerHeyaId", "calendar",
   ],
   entities: [
@@ -61,7 +61,7 @@ export const WORLDSTATE_SEGMENTS = {
   session: [
     // UI/session state that is not simulation truth — target segment for a
     // future migration slice.
-    "selectedRikishiId",
+    
   ],
   training: [
     // MIGRATED: the four training-cycle subfields now live inside

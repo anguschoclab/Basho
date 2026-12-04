@@ -263,7 +263,6 @@ function serializeWorld(world: WorldState): SerializedWorldState {
       objectivesState: world.history.objectivesState,
       achievements: world.history.achievements,
     },
-    isInitialSeed: world.isInitialSeed,
   };
 }
 
@@ -436,7 +435,6 @@ function deserializeWorld(serialized: SerializedWorldState): WorldState {
       postBashoMeta: s.runtime?.postBashoMeta,
       preBashoAssessment: deserializePreBashoAssessment(s),
     },
-    isInitialSeed: s.isInitialSeed,
   };
 
   // Backfill avatar identities for entities saved before v2 avatars (or any

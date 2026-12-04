@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-04",
-  "commit": "5b2819403",
+  "commit": "9c93ac45a",
   "files": [
     {
       "path": "src/app/App.tsx",
@@ -254,8 +254,8 @@
       "path": "src/components/basho/BoutCard.tsx",
       "category": "UI",
       "domain": "basho",
-      "lines": 196,
-      "importCount": 14,
+      "lines": 132,
+      "importCount": 11,
       "exportCount": 1
     },
     {
@@ -398,9 +398,9 @@
       "path": "src/components/basho/boutCardComponents.tsx",
       "category": "UI",
       "domain": "basho",
-      "lines": 170,
-      "importCount": 8,
-      "exportCount": 4
+      "lines": 251,
+      "importCount": 11,
+      "exportCount": 5
     },
     {
       "path": "src/components/basho/boutCardTypes.tsx",
@@ -2323,12 +2323,28 @@
       "exportCount": 5
     },
     {
+      "path": "src/components/scouting/TalentPoolSections.tsx",
+      "category": "UI",
+      "domain": "scouting",
+      "lines": 237,
+      "importCount": 16,
+      "exportCount": 3
+    },
+    {
       "path": "src/components/scouting/perceptionComponents.tsx",
       "category": "UI",
       "domain": "scouting",
       "lines": 557,
       "importCount": 19,
       "exportCount": 9
+    },
+    {
+      "path": "src/components/scouting/talentPoolLabels.ts",
+      "category": "UI",
+      "domain": "scouting",
+      "lines": 29,
+      "importCount": 1,
+      "exportCount": 2
     },
     {
       "path": "src/components/settings/SettingsSections.tsx",
@@ -4686,9 +4702,9 @@
       "path": "src/engine/core/ImpactResolver.ts",
       "category": "ENGINE",
       "domain": "core",
-      "lines": 956,
-      "importCount": 9,
-      "exportCount": 3
+      "lines": 385,
+      "importCount": 10,
+      "exportCount": 2
     },
     {
       "path": "src/engine/core/RNGRegistry.ts",
@@ -4726,17 +4742,33 @@
       "path": "src/engine/core/idIntegrity.ts",
       "category": "ENGINE",
       "domain": "core",
-      "lines": 763,
+      "lines": 757,
       "importCount": 2,
       "exportCount": 8
+    },
+    {
+      "path": "src/engine/core/impactFieldApplication.ts",
+      "category": "ENGINE",
+      "domain": "core",
+      "lines": 320,
+      "importCount": 3,
+      "exportCount": 11
     },
     {
       "path": "src/engine/core/impactMerge.ts",
       "category": "ENGINE",
       "domain": "core",
-      "lines": 334,
-      "importCount": 6,
+      "lines": 335,
+      "importCount": 7,
       "exportCount": 5
+    },
+    {
+      "path": "src/engine/core/impactRemovals.ts",
+      "category": "ENGINE",
+      "domain": "core",
+      "lines": 275,
+      "importCount": 3,
+      "exportCount": 6
     },
     {
       "path": "src/engine/core/queries.ts",
@@ -5254,7 +5286,7 @@
       "path": "src/engine/generation/WorldFactory.ts",
       "category": "ENGINE",
       "domain": "generation",
-      "lines": 310,
+      "lines": 309,
       "importCount": 29,
       "exportCount": 4
     },
@@ -6558,7 +6590,7 @@
       "path": "src/engine/persistence/SerializationService.ts",
       "category": "ENGINE",
       "domain": "persistence",
-      "lines": 539,
+      "lines": 537,
       "importCount": 20,
       "exportCount": 1
     },
@@ -7662,7 +7694,7 @@
       "path": "src/engine/types/world.ts",
       "category": "ENGINE",
       "domain": "types",
-      "lines": 599,
+      "lines": 597,
       "importCount": 35,
       "exportCount": 22
     },
@@ -8654,8 +8686,8 @@
       "path": "src/pages/TalentPoolPage.tsx",
       "category": "PAGE",
       "domain": "TalentPoolPage.tsx",
-      "lines": 445,
-      "importCount": 27,
+      "lines": 227,
+      "importCount": 20,
       "exportCount": 1
     },
     {
