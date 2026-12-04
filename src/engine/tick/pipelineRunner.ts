@@ -114,7 +114,7 @@ export function runPipeline(initialWorld: WorldState, phases: PipelinePhase[]): 
   // A2: Lightweight phase timer — only active when __PERF__ flag is set
   const perfEnabled =
     typeof globalThis !== "undefined" && (globalThis as Record<string, unknown>).__PERF__ === true;
-  const perfTrace: Array<{ phaseName: string; durationMs: number; impactSize?: number }> = [];
+  const perfTrace: Array<{ phaseName: string; durationMs: number; impactSize?: number; computeMs?: number; resolveMs?: number }> = [];
 
   for (const phase of phases) {
     // Free reference capture — the whole-world restore on failure. Entity-map
@@ -132,6 +132,7 @@ export function runPipeline(initialWorld: WorldState, phases: PipelinePhase[]): 
 
     try {
       const result = phase(currentWorld);
+      const perfPhaseEnd = perfEnabled ? performance.now() : 0;
 
       const isStateImpact = result && typeof result === "object" && "metadata" in result;
 
@@ -155,10 +156,13 @@ export function runPipeline(initialWorld: WorldState, phases: PipelinePhase[]): 
       }
 
       if (perfEnabled) {
+        const perfEnd = performance.now();
         perfTrace.push({
           phaseName: phase.name || "anonymous",
-          durationMs: performance.now() - perfStart,
+          durationMs: perfEnd - perfStart,
           impactSize,
+          computeMs: perfPhaseEnd - perfStart,
+          resolveMs: perfEnd - perfPhaseEnd,
         });
       }
     } catch (err) {
