@@ -35,12 +35,20 @@ Layers: **L1 wired** · **L2 surfaced** · **L3 usable** — verdicts per the sk
 | `world.heyaBrandIdentities` | engine-internal (kesho factory, succession) | indirect via kesho rendering | — | wired | not write-only |
 | `world.dayIndexGlobal` / `activeRikishiIds` / `isInitialSeed`-class internals | engine bookkeeping | n/a | n/a | internal-justified | engine-consumed; never meant for surfacing |
 
+## Segment-subfield scan extension (completed same day)
+
+The follow-up scan extended into all 8 segment interfaces (59 subfields). **No write-only fields found.** Every subfield without UI reads has engine consumers and falls into legitimate classes:
+
+- **tick bookkeeping** — RuntimeControlState (postBashoDays, autonomousSim/Policy, daysSinceLastWeeklyTick, …) — sim-control internals, never meant for surfacing
+- **resolution bookkeeping** — activeChains/chainCooldowns, resolvedDecisionIds — chain/decision lifecycle state; the player-visible output arrives through fired events, not raw state
+- **NPC-internal/fog-hidden** — perceptionCache, npcScoutingPriorities, npcBidPolicies, bashoNpcPosture — correctly invisible under fog-of-war; npcFog gate enforces the channel
+- **consumed-in-engine** — matchmakingOverride (schedule.ts), attendanceState (basho attendance sim), pendingRikishiRequests/pendingDegeikoInvites (pre-resolution queues whose resolutions emit events)
+
 ## Coverage honesty note
 
 The sweep leaned on the 829-test gate suite for domain-level L1→L2→L3 verification rather than manual per-domain tracing of all ~40 engine domain dirs. The write-only scan was exhaustive for top-level fields. Segment-nested fields (inside `world.narrative`, `world.economy`, etc.) were NOT individually scanned this pass — a follow-up should extend the write-only scan into segment subfields now that segmentation is complete.
 
 ## Follow-ups
 
-1. Extend the write-only scan into segment subfields (`economy.*`, `narrative.*`, `history.*`, `training.*`, `decisions.*`, `competition.*`).
-2. Investigate the `ftue` vs `tutorialState` parallelism — two tutorial-tracking states is duplication smell, though both are wired.
-3. ~~The v22 registry row for `world.matchmakingOverride`~~ — RE-VERIFIED this sweep: now consumed by `schedule.ts:136,400` (torikumi override mechanic) and cleared by `core/world.ts:111`. The original precedent row is stale; no action needed.
+1. Investigate the `ftue` vs `tutorialState` parallelism — two tutorial-tracking states is duplication smell, though both are wired.
+2. ~~The v22 registry row for `world.matchmakingOverride`~~ — RE-VERIFIED this sweep: now consumed by `schedule.ts:136,400` (torikumi override mechanic) and cleared by `core/world.ts:111`. The original precedent row is stale; no action needed.
