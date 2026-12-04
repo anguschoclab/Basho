@@ -2,7 +2,7 @@
 
 > Status: GENERATED
 > Generated: 2026-12-04
-> Commit: 9c93ac45a
+> Commit: ab8d91d88
 > Methodology: Direct-property extraction from WorldState plus persist/exclude and textual read/write candidate scan.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: none
@@ -18,7 +18,6 @@
 | `dayIndexGlobal` | PERSISTED_CANDIDATE | yes | 27 | 3 | 0 | 0 |
 | `decisions` | PERSISTED_CANDIDATE | yes | 70 | 9 | 4 | 9 |
 | `economy` | PERSISTED_CANDIDATE | yes | 193 | 12 | 18 | 38 |
-| `ftue` | PERSISTED_CANDIDATE | yes | 5 | 2 | 0 | 0 |
 | `gameOver` | PERSISTED_CANDIDATE | yes | 6 | 2 | 0 | 1 |
 | `gyojiPool` | PERSISTED_CANDIDATE | yes | 12 | 3 | 1 | 1 |
 | `heyaBrandIdentities` | PERSISTED_CANDIDATE | yes | 7 | 3 | 0 | 0 |

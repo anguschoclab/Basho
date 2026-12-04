@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-04",
-  "commit": "9c93ac45a",
+  "commit": "ab8d91d88",
   "files": [
     {
       "path": "src/app/App.tsx",
@@ -4734,7 +4734,7 @@
       "path": "src/engine/core/StateImpact.ts",
       "category": "ENGINE",
       "domain": "core",
-      "lines": 406,
+      "lines": 405,
       "importCount": 16,
       "exportCount": 7
     },
@@ -5286,7 +5286,7 @@
       "path": "src/engine/generation/WorldFactory.ts",
       "category": "ENGINE",
       "domain": "generation",
-      "lines": 309,
+      "lines": 308,
       "importCount": 29,
       "exportCount": 4
     },
@@ -5710,7 +5710,7 @@
       "path": "src/engine/lifecycle/BashoHistory.ts",
       "category": "ENGINE",
       "domain": "lifecycle",
-      "lines": 390,
+      "lines": 383,
       "importCount": 20,
       "exportCount": 2
     },
@@ -6590,7 +6590,7 @@
       "path": "src/engine/persistence/SerializationService.ts",
       "category": "ENGINE",
       "domain": "persistence",
-      "lines": 537,
+      "lines": 535,
       "importCount": 20,
       "exportCount": 1
     },
@@ -7638,7 +7638,7 @@
       "path": "src/engine/types/save.ts",
       "category": "ENGINE",
       "domain": "types",
-      "lines": 378,
+      "lines": 375,
       "importCount": 14,
       "exportCount": 18
     },
@@ -7694,7 +7694,7 @@
       "path": "src/engine/types/world.ts",
       "category": "ENGINE",
       "domain": "types",
-      "lines": 597,
+      "lines": 590,
       "importCount": 35,
       "exportCount": 22
     },

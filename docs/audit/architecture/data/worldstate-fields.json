@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-04",
-  "commit": "9c93ac45a",
+  "commit": "ab8d91d88",
   "fields": [
     {
       "name": "activeRikishiIds",
@@ -826,24 +826,6 @@
         "src/pages/StablePage.tsx",
         "src/pages/StaffPage.tsx"
       ],
-      "classification": "PERSISTED_CANDIDATE"
-    },
-    {
-      "name": "ftue",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 5,
-      "writerCandidates": [
-        "src/engine/core/StateImpact.ts",
-        "src/engine/lifecycle/BashoHistory.ts"
-      ],
-      "readerCandidates": [
-        "src/engine/generation/WorldFactory.ts",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/types/save.ts"
-      ],
-      "presenterRefs": [],
-      "uiRefs": [],
       "classification": "PERSISTED_CANDIDATE"
     },
     {
