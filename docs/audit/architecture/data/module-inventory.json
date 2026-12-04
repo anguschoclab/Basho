@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-04",
-  "commit": "12328e6c2",
+  "commit": "98f46847a",
   "files": [
     {
       "path": "src/app/App.tsx",
@@ -3878,7 +3878,7 @@
       "path": "src/engine/attendance/attendanceNarrative.ts",
       "category": "ENGINE",
       "domain": "attendance",
-      "lines": 112,
+      "lines": 115,
       "importCount": 7,
       "exportCount": 1
     },
@@ -4022,7 +4022,7 @@
       "path": "src/engine/banzuke/publish/snapshot.ts",
       "category": "ENGINE",
       "domain": "banzuke",
-      "lines": 114,
+      "lines": 113,
       "importCount": 9,
       "exportCount": 1
     },
@@ -4686,7 +4686,7 @@
       "path": "src/engine/core/ImpactResolver.ts",
       "category": "ENGINE",
       "domain": "core",
-      "lines": 933,
+      "lines": 936,
       "importCount": 9,
       "exportCount": 3
     },
@@ -4718,7 +4718,7 @@
       "path": "src/engine/core/StateImpact.ts",
       "category": "ENGINE",
       "domain": "core",
-      "lines": 420,
+      "lines": 419,
       "importCount": 16,
       "exportCount": 7
     },
@@ -4766,7 +4766,7 @@
       "path": "src/engine/core/world.ts",
       "category": "ENGINE",
       "domain": "core",
-      "lines": 351,
+      "lines": 357,
       "importCount": 16,
       "exportCount": 9
     },
@@ -5686,7 +5686,7 @@
       "path": "src/engine/lifecycle/BashoManager.ts",
       "category": "ENGINE",
       "domain": "lifecycle",
-      "lines": 86,
+      "lines": 89,
       "importCount": 7,
       "exportCount": 1
     },
@@ -6558,7 +6558,7 @@
       "path": "src/engine/persistence/SerializationService.ts",
       "category": "ENGINE",
       "domain": "persistence",
-      "lines": 530,
+      "lines": 527,
       "importCount": 20,
       "exportCount": 1
     },
@@ -6806,7 +6806,7 @@
       "path": "src/engine/simulation/TournamentSimulator.ts",
       "category": "ENGINE",
       "domain": "simulation",
-      "lines": 424,
+      "lines": 430,
       "importCount": 18,
       "exportCount": 1
     },
@@ -6974,7 +6974,7 @@
       "path": "src/engine/tick/phases/phase00_preflight.ts",
       "category": "ENGINE",
       "domain": "tick",
-      "lines": 228,
+      "lines": 233,
       "importCount": 18,
       "exportCount": 1
     },
@@ -7606,8 +7606,8 @@
       "path": "src/engine/types/save.ts",
       "category": "ENGINE",
       "domain": "types",
-      "lines": 355,
-      "importCount": 17,
+      "lines": 356,
+      "importCount": 16,
       "exportCount": 16
     },
     {
@@ -7662,7 +7662,7 @@
       "path": "src/engine/types/world.ts",
       "category": "ENGINE",
       "domain": "types",
-      "lines": 626,
+      "lines": 625,
       "importCount": 35,
       "exportCount": 20
     },

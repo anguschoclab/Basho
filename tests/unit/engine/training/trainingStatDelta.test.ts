@@ -5,8 +5,7 @@ import { mockRikishi } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 import type { HeyaTrainingState, IndividualFocus } from "@/engine/types/training";
 
-function makeMinimalWorld(overrides: Partial<WorldState> = {
-    competition: {},}): WorldState {
+function makeMinimalWorld(overrides: Partial<WorldState> = {}): WorldState {
   const rikishiMap = overrides.rikishi || new Map();
   return {
     competition: {},

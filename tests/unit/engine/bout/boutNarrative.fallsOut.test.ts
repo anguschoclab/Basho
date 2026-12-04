@@ -55,7 +55,7 @@ function makeWorld(opts?: {
     },
     },
     history: {
-    competition: {}, ledger: [] } as unknown as WorldState["history"],
+    ledger: [] } as unknown as WorldState["history"],
   };
 
   const result: BoutResult = {

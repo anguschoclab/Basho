@@ -20,8 +20,7 @@ import * as worldEngine from "@/engine/core/world";
  * not via bashoSlice mutable calls.
  */
 
-function makeBashoWorld(day = 1, overrides: Partial<WorldState> = {
-    competition: {},}): WorldState {
+function makeBashoWorld(day = 1, overrides: Partial<WorldState> = {}): WorldState {
   const heya = makeMockHeya("heya-1", { rikishiIds: ["r-east", "r-west"] });
   const east = mockRikishi("r-east", { heyaId: "heya-1", division: "makuuchi", rank: "yokozuna" });
   const west = mockRikishi("r-west", { heyaId: "heya-1", division: "makuuchi", rank: "yokozuna" });

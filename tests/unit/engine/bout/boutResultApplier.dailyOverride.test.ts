@@ -21,8 +21,7 @@ function makeRikishi(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
   } as Rikishi;
 }
 
-function makeWorld(overrides: Partial<WorldState> = {
-    competition: {},}): WorldState {
+function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
   const east = makeRikishi("east");
   const west = makeRikishi("west", { side: "west" });
   const basho: BashoState = {
@@ -58,7 +57,8 @@ function makeWorld(overrides: Partial<WorldState> = {
     activeRikishiIds: new Set(["east", "west"]),
     historicalRikishi: new Map(),
     events: {
-    competition: {}, log: [], headlines: [] } as unknown as WorldState["events"],    meta: { tone: "classic", drift: {} },
+      log: [], headlines: [] } as unknown as WorldState["events"],
+    meta: { tone: "classic", drift: {} },
     globalKimariteStats: {},
     competition: {
       basho: basho,

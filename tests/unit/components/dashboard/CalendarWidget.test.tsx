@@ -18,8 +18,7 @@ vi.mock("@/hooks/use-toast", () => ({
   useToast: () => ({ toast: vi.fn() }),
 }));
 
-function makeWorld(overrides: Partial<WorldState> = {
-    competition: {},}): WorldState {
+function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
   return {
     year: 2026,
     week: 5,

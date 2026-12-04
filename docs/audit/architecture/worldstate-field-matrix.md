@@ -2,7 +2,7 @@
 
 > Status: GENERATED
 > Generated: 2026-12-04
-> Commit: 12328e6c2
+> Commit: 98f46847a
 > Methodology: Direct-property extraction from WorldState plus persist/exclude and textual read/write candidate scan.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: none
@@ -18,9 +18,8 @@
 | `chainCooldowns` | PERSISTED_CANDIDATE | yes | 5 | 3 | 0 | 0 |
 | `chronicle` | PERSISTED_CANDIDATE | yes | 19 | 2 | 1 | 5 |
 | `closedHeyas` | PERSISTED_CANDIDATE | yes | 11 | 2 | 1 | 1 |
-| `competition` | PERSISTED_CANDIDATE | yes | 42 | 7 | 2 | 3 |
+| `competition` | PERSISTED_CANDIDATE | yes | 94 | 8 | 9 | 12 |
 | `culture` | PERSISTED_CANDIDATE | yes | 35 | 5 | 2 | 5 |
-| `currentBasho` | PERSISTED_CANDIDATE | yes | 121 | 13 | 14 | 20 |
 | `cyclePhase` | PERSISTED_CANDIDATE | yes | 50 | 25 | 3 | 6 |
 | `dayIndexGlobal` | PERSISTED_CANDIDATE | yes | 27 | 3 | 0 | 0 |
 | `economy` | PERSISTED_CANDIDATE | yes | 191 | 13 | 18 | 38 |

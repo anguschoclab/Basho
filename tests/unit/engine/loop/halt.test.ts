@@ -2,8 +2,7 @@ import { describe, it, expect } from "vitest";
 import { shouldHaltAdvance } from "@/engine/npc/decision/shouldHaltAdvance";
 import type { WorldState } from "@/engine/types/world";
 
-function makeWorld(overrides: Partial<WorldState> = {
-    competition: {},}): WorldState {
+function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
   return {
     competition: {},
     year: 2025,
@@ -83,7 +82,7 @@ describe("P1.4: shouldHaltAdvance", () => {
       cyclePhase: "active_basho",
       competition: {
         basho: {
-    competition: {}, day: 16 },
+    day: 16 },
       } as unknown as WorldState["currentBasho"],
     });
     expect(shouldHaltAdvance(world)).toBe(true);
@@ -94,7 +93,7 @@ describe("P1.4: shouldHaltAdvance", () => {
       cyclePhase: "active_basho",
       competition: {
         basho: {
-    competition: {}, day: 15 },
+    day: 15 },
       } as unknown as WorldState["currentBasho"],
     });
     expect(shouldHaltAdvance(world)).toBe(false);
@@ -105,7 +104,7 @@ describe("P1.4: shouldHaltAdvance", () => {
       cyclePhase: "interim",
       competition: {
         basho: {
-    competition: {}, day: 20 },
+    day: 20 },
       } as unknown as WorldState["currentBasho"],
     });
     expect(shouldHaltAdvance(world)).toBe(false);
@@ -116,7 +115,7 @@ describe("P1.4: shouldHaltAdvance", () => {
       cyclePhase: "active_basho",
       competition: {
         basho: {
-    competition: {}, day: 16 },
+    day: 16 },
       } as unknown as WorldState["currentBasho"],
       pendingDecisions: [{ id: "d1", required: true } as any],
     });

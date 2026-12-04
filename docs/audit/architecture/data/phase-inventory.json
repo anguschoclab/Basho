@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-04",
-  "commit": "12328e6c2",
+  "commit": "98f46847a",
   "phases": [
     {
       "path": "src/engine/tick/phases/boundHistoryArrays.ts",
@@ -2332,7 +2332,7 @@
     {
       "path": "src/engine/tick/phases/phase00_preflight.ts",
       "name": "phase00_preflight",
-      "lines": 228,
+      "lines": 233,
       "references": [
         "src/engine/basho/morningOfDay.ts",
         "src/engine/calendar/holiday.ts",
