@@ -2,7 +2,7 @@
 
 > Status: GENERATED
 > Generated: 2026-12-04
-> Commit: 260370379
+> Commit: 14d70769f
 > Methodology: Generated inventory of tick phase files and textual references; semantic dependency edges still require the Wave 6 contract pass.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: docs/audit/archive/phase-dependency-graph-c1.md
@@ -30,7 +30,7 @@ The executable pipeline order remains defined in `src/engine/tick/tickDaily.ts` 
 | `src/engine/tick/phases/phase_global_cup.ts` | 20 | 3 |
 | `src/engine/tick/phases/phase_pre_basho_assessment.ts` | 200 | 2 |
 | `src/engine/tick/phases/phase00_preflight.ts` | 233 | 7 |
-| `src/engine/tick/phases/phase01_basho_bouts.ts` | 258 | 7 |
+| `src/engine/tick/phases/phase01_basho_bouts.ts` | 263 | 7 |
 | `src/engine/tick/phases/phase01_basho_npc_tactics.ts` | 326 | 6 |
 | `src/engine/tick/phases/phase01_culture_date.ts` | 9 | 2 |
 | `src/engine/tick/phases/phase01_daily_drama.ts` | 13 | 2 |
@@ -44,7 +44,7 @@ The executable pipeline order remains defined in `src/engine/tick/tickDaily.ts` 
 | `src/engine/tick/phases/phase01_week_economy.ts` | 28 | 4 |
 | `src/engine/tick/phases/phase01_week_governance.ts` | 309 | 4 |
 | `src/engine/tick/phases/phase01_week_health.ts` | 204 | 5 |
-| `src/engine/tick/phases/phase01_week_npc_ai.ts` | 711 | 8 |
+| `src/engine/tick/phases/phase01_week_npc_ai.ts` | 714 | 8 |
 | `src/engine/tick/phases/phase01_week_recruitment.ts` | 151 | 4 |
 | `src/engine/tick/phases/phase01_week_rikishi_agency.ts` | 139 | 4 |
 | `src/engine/tick/phases/phase01_week_rivalries.ts` | 153 | 3 |
@@ -58,6 +58,6 @@ The executable pipeline order remains defined in `src/engine/tick/tickDaily.ts` 
 | `src/engine/tick/phases/phase05_monthly_boundary.ts` | 304 | 10 |
 | `src/engine/tick/phases/phase06_narrative.ts` | 231 | 7 |
 | `src/engine/tick/phases/phase06_oyakata_prep.ts` | 38 | 3 |
-| `src/engine/tick/phases/phase06_yearly_boundary.ts` | 283 | 8 |
+| `src/engine/tick/phases/phase06_yearly_boundary.ts` | 282 | 8 |
 | `src/engine/tick/phases/welfare/index.ts` | 14 | 185 |
 | `src/engine/tick/phases/welfare/transitions.ts` | 328 | 22 |

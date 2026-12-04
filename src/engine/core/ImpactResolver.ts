@@ -475,6 +475,13 @@ function _applyImpact(result: WorldState, impact: StateImpact): WorldState {
     };
   }
 
+  if (impact.decisionsUpdates) {
+    result = {
+      ...result,
+      decisions: { ...(result.decisions ?? {}), ...impact.decisionsUpdates },
+    };
+  }
+
   // Apply array appends
   result = applyArrayAppends(result, impact.arrayAppends);
 

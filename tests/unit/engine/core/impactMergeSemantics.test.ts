@@ -357,6 +357,37 @@ describe("competitionUpdates segment channel — migration infrastructure", () =
   });
 });
 
+describe("decisionsUpdates segment channel — migration infrastructure", () => {
+  it("decisionsUpdates merge key-level — disjoint subfield writes compose without clobbering", () => {
+    const i1 = createImpactBuilder("d1").updateDecisions({ resolvedDecisionIds: ["a"] }).build();
+    const i2 = createImpactBuilder("d2").updateDecisions({ pendingDecisions: [] }).build();
+    const merged = mergeImpacts([i1, i2]);
+    expect(merged.decisionsUpdates?.resolvedDecisionIds).toEqual(["a"]);
+    expect(merged.decisionsUpdates?.pendingDecisions).toEqual([]);
+  });
+
+  it("decisionsUpdates resolve granularly — sibling subfields survive disjoint writes", () => {
+    const world = MockFactory.createWorld();
+    (world as { decisions?: object }).decisions = {
+      resolvedDecisionIds: ["x"],
+      pendingDegeikoInvites: [],
+    };
+    const i1 = createImpactBuilder("d1").updateDecisions({ resolvedDecisionIds: ["y"] }).build();
+    const out = resolveImpacts(world, [i1]);
+    expect(out.decisions?.resolvedDecisionIds).toEqual(["y"]);
+    expect(out.decisions?.pendingDegeikoInvites).toEqual([]);
+  });
+
+  it("resolution does not mutate the input world", () => {
+    const world = MockFactory.createWorld();
+    (world as { decisions?: object }).decisions = { resolvedDecisionIds: ["x"] };
+    const before = JSON.stringify((world as { decisions?: object }).decisions);
+    const i1 = createImpactBuilder("d1").updateDecisions({ pendingDecisions: [] }).build();
+    resolveImpacts(world, [i1]);
+    expect(JSON.stringify((world as { decisions?: object }).decisions)).toBe(before);
+  });
+});
+
 describe("trainingUpdates segment channel — migration infrastructure", () => {
   it("trainingUpdates merge key-level — disjoint subfield writes compose without clobbering", () => {
     const i1 = createImpactBuilder("t1").updateTraining({ bashoNpcPosture: { h1: "standard" } }).build();

@@ -62,6 +62,9 @@ function impactChannels(impact: StateImpact): string[] {
   if (impact.competitionUpdates) {
     for (const key of Object.keys(impact.competitionUpdates)) channels.push(`competitionUpdates.${key}`);
   }
+  if (impact.decisionsUpdates) {
+    for (const key of Object.keys(impact.decisionsUpdates)) channels.push(`decisionsUpdates.${key}`);
+  }
   if (impact.runtimeUpdates) {
     for (const key of Object.keys(impact.runtimeUpdates)) channels.push(`runtimeUpdates.${key}`);
   }

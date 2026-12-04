@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-04",
-  "commit": "260370379",
+  "commit": "14d70769f",
   "fields": [
     {
       "name": "activeChains",
@@ -356,7 +356,7 @@
       "name": "competition",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 121,
+      "referenceCount": 120,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",
@@ -435,7 +435,6 @@
         "src/engine/npc/agents/RecruitmentAgent.ts",
         "src/engine/npc/decision/LoopDecisionEngine.ts",
         "src/engine/npc/decision/shouldHaltAdvance.ts",
-        "src/engine/npc/npcAIWorkers.ts",
         "src/engine/npc/planOutcomes.ts",
         "src/engine/npc/weekly/agents.ts",
         "src/engine/npc/weekly/postPasses.ts",
@@ -468,7 +467,8 @@
         "src/presenters/projections/bashoProjections.ts",
         "src/presenters/projections/boutProjections.ts",
         "src/presenters/projections/cornerAdviceProjection.ts",
-        "src/presenters/projections/dashboardProjections.ts"
+        "src/presenters/projections/dashboardProjections.ts",
+        "src/presenters/projections/eventProjections.ts"
       ],
       "presenterRefs": [
         "src/presenters/projections/actionQueue.ts",
@@ -676,6 +676,87 @@
       "presenterRefs": [],
       "uiRefs": [],
       "classification": "PERSISTED_CANDIDATE"
+    },
+    {
+      "name": "decisions",
+      "persisted": false,
+      "deliberatelyNonPersisted": false,
+      "referenceCount": 55,
+      "writerCandidates": [
+        "src/engine/core/ImpactBuilder.ts",
+        "src/engine/core/ImpactResolver.ts",
+        "src/engine/core/StateImpact.ts",
+        "src/engine/core/impactMerge.ts",
+        "src/engine/core/world.ts",
+        "src/engine/events/chains/chainService.ts",
+        "src/engine/tick/phases/phase01_basho_bouts.ts",
+        "src/engine/tick/phases/phase01_week_npc_ai.ts"
+      ],
+      "readerCandidates": [
+        "src/components/dashboard/ActionQueueWidget.tsx",
+        "src/components/governance/OyakataProfileDrawer.tsx",
+        "src/components/governance/RivalOyakataCard.tsx",
+        "src/components/npc/NPCAgentFeed.tsx",
+        "src/components/oyakata/OyakataPageSections.tsx",
+        "src/constants/engine/npcStrategy.ts",
+        "src/engine/banzuke/banzukeCommittee.ts",
+        "src/engine/banzuke/specialPrizes.ts",
+        "src/engine/basho/morningOfDay.ts",
+        "src/engine/bout/narrative/helpers.ts",
+        "src/engine/bout/shinitai.ts",
+        "src/engine/calendar/holiday.ts",
+        "src/engine/committee/committee.ts",
+        "src/engine/governance/elections.ts",
+        "src/engine/governance/services/RikishiCouncilService.ts",
+        "src/engine/legacy/DynastyService.ts",
+        "src/engine/narrative/glossary/terms.ts",
+        "src/engine/npc/ForeignSlotPolicy.ts",
+        "src/engine/npc/TacticalCoordinator.ts",
+        "src/engine/npc/agents/CrisisAgent.ts",
+        "src/engine/npc/agents/FinanceAgent.ts",
+        "src/engine/npc/agents/GovernanceAgent.ts",
+        "src/engine/npc/agents/MediaAgent.ts",
+        "src/engine/npc/agents/RecruitmentAgent.ts",
+        "src/engine/npc/decision/LoopDecisionEngine.ts",
+        "src/engine/npc/decision/decisionQueue.ts",
+        "src/engine/npc/decision/shouldHaltAdvance.ts",
+        "src/engine/npc/execution.ts",
+        "src/engine/npc/npcAIWorkers.ts",
+        "src/engine/npc/strategy/NPCFinanceCalculator.ts",
+        "src/engine/npc/strategy/NPCGovernanceCalculator.ts",
+        "src/engine/npc/strategy/NPCStrategyService.ts",
+        "src/engine/npc/types.ts",
+        "src/engine/npc/weekly/agents.ts",
+        "src/engine/simulation/AutoSimService.ts",
+        "src/engine/simulation/TournamentSimulator.ts",
+        "src/engine/tick/phases/phase00_preflight.ts",
+        "src/engine/tick/pipelines/bashoPipeline.ts",
+        "src/engine/tick/pipelines/offSeasonPipeline.ts",
+        "src/engine/tick/tickDaily.ts",
+        "src/engine/types/gyoji.ts",
+        "src/pages/OyakataProfilePage.tsx",
+        "src/pages/RivalStablesPage.tsx",
+        "src/pages/WeeklyDigestPage.tsx",
+        "src/presenters/projections/actionQueue.ts",
+        "src/presenters/projections/npcAgentProjections.ts",
+        "src/presenters/projections/rivalStablesProjections.ts"
+      ],
+      "presenterRefs": [
+        "src/presenters/projections/actionQueue.ts",
+        "src/presenters/projections/npcAgentProjections.ts",
+        "src/presenters/projections/rivalStablesProjections.ts"
+      ],
+      "uiRefs": [
+        "src/components/dashboard/ActionQueueWidget.tsx",
+        "src/components/governance/OyakataProfileDrawer.tsx",
+        "src/components/governance/RivalOyakataCard.tsx",
+        "src/components/npc/NPCAgentFeed.tsx",
+        "src/components/oyakata/OyakataPageSections.tsx",
+        "src/pages/OyakataProfilePage.tsx",
+        "src/pages/RivalStablesPage.tsx",
+        "src/pages/WeeklyDigestPage.tsx"
+      ],
+      "classification": "UNCLASSIFIED"
     },
     {
       "name": "economy",

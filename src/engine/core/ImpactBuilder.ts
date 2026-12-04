@@ -387,6 +387,14 @@ export class ImpactBuilder {
    * Granular updates to world.competition subfields — same composability contract
    * as the other segment channels: key-level merge, never whole-object replacement.
    */
+  updateDecisions(fields: Partial<import("@/engine/types/world").DecisionsState>): ImpactBuilder {
+    if (!this.impact.decisionsUpdates) {
+      this.impact.decisionsUpdates = {};
+    }
+    Object.assign(this.impact.decisionsUpdates, fields);
+    return this;
+  }
+
   updateCompetition(fields: Partial<import("@/engine/types/world").CompetitionState>): ImpactBuilder {
     if (!this.impact.competitionUpdates) {
       this.impact.competitionUpdates = {};
@@ -650,6 +658,10 @@ export class ImpactBuilder {
       if (!this.impact.trainingUpdates) this.impact.trainingUpdates = {};
       Object.assign(this.impact.trainingUpdates, other.trainingUpdates);
     }
+    if (other.decisionsUpdates) {
+      if (!this.impact.decisionsUpdates) this.impact.decisionsUpdates = {};
+      Object.assign(this.impact.decisionsUpdates, other.decisionsUpdates);
+    }
     if (other.competitionUpdates) {
       if (!this.impact.competitionUpdates) this.impact.competitionUpdates = {};
       Object.assign(this.impact.competitionUpdates, other.competitionUpdates);
@@ -763,6 +775,9 @@ export function worldWithQueuedFields(world: WorldState, builder: ImpactBuilder)
   }
   if (built.competitionUpdates) {
     out = { ...out, competition: { ...(out.competition ?? {}), ...built.competitionUpdates } };
+  }
+  if (built.decisionsUpdates) {
+    out = { ...out, decisions: { ...(out.decisions ?? {}), ...built.decisionsUpdates } };
   }
   if (built.runtimeUpdates) {
     out = { ...out, runtime: { ...out.runtime, ...built.runtimeUpdates } };

@@ -358,6 +358,29 @@ export interface TrainingState {
  * currentBasho → basho, currentBashoName → bashoName, currentBanzuke →
  * banzuke (mirroring the trainingState → heyaStates precedent).
  */
+/**
+ * Decision/request lifecycle state (segmented in the decisions migration).
+ */
+export interface DecisionsState {
+  pendingCrisis?: ActiveCrisis;
+  pendingDecisions?: Array<{
+    id: string;
+    type: string;
+    description: string;
+    deadlineWeek: number;
+    options: Array<{ id: string; label: string; impact: string }>;
+    required: boolean;
+  }>;
+  resolvedDecisionIds?: string[];
+  pendingRikishiRequests?: import("@/engine/npc/agency/types").RikishiRequest[];
+  pendingDegeikoInvites?: Array<{
+    id: string;
+    fromHeyaId: Id;
+    rikishiIds: Id[];
+    week: number;
+  }>;
+}
+
 export interface CompetitionState {
   bashoName?: BashoName;
   basho?: BashoState;
@@ -584,6 +607,7 @@ export interface WorldState {
 
   /** Competition-domain state — basho, banzuke, cup, attendance, exhibitions. See CompetitionState. */
   competition: CompetitionState;
+  decisions?: DecisionsState;
 
   // Heya brand identities for kesho-mawashi generation
   heyaBrandIdentities?: IdMapRuntime<import("@/engine/types/keshoMawashi").HeyaBrandIdentity>;

@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-04",
-  "commit": "260370379",
+  "commit": "14d70769f",
   "phases": [
     {
       "path": "src/engine/tick/phases/boundHistoryArrays.ts",
@@ -2346,7 +2346,7 @@
     {
       "path": "src/engine/tick/phases/phase01_basho_bouts.ts",
       "name": "phase01_basho_bouts",
-      "lines": 258,
+      "lines": 263,
       "references": [
         "src/engine/basho/morningOfDay.ts",
         "src/engine/bout/bashoMatchIndex.ts",
@@ -2492,7 +2492,7 @@
     {
       "path": "src/engine/tick/phases/phase01_week_npc_ai.ts",
       "name": "phase01_week_npc_ai",
-      "lines": 711,
+      "lines": 714,
       "references": [
         "src/engine/tick/phases/index.ts",
         "src/engine/tick/phases/npc_ai/events.ts",
@@ -2658,7 +2658,7 @@
     {
       "path": "src/engine/tick/phases/phase06_yearly_boundary.ts",
       "name": "phase06_yearly_boundary",
-      "lines": 283,
+      "lines": 282,
       "references": [
         "src/engine/core/SimulationRunner.ts",
         "src/engine/economy/staff.ts",

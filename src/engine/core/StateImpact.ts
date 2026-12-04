@@ -252,6 +252,7 @@ export interface StateImpact {
    * excluded from WritableWorldFields; never write it whole-object.
    */
   competitionUpdates?: Partial<import("@/engine/types/world").CompetitionState>;
+  decisionsUpdates?: Partial<import("@/engine/types/world").DecisionsState>;
 
   /** Canonical person identity upserts, merged by person id. */
   personIdentityUpserts?: Map<string, PersonIdentity>;
@@ -336,6 +337,7 @@ export function isStateImpact(value: unknown): value is StateImpact {
     impact.historyUpdates ||
     impact.trainingUpdates ||
     impact.competitionUpdates ||
+    impact.decisionsUpdates ||
     impact.arrayAppends ||
     impact.events
   );
@@ -364,6 +366,7 @@ export function impactHasEffects(impact: StateImpact): boolean {
   if (nonEmptyKeys(impact.historyUpdates)) return true;
   if (nonEmptyKeys(impact.trainingUpdates)) return true;
   if (nonEmptyKeys(impact.competitionUpdates)) return true;
+  if (nonEmptyKeys(impact.decisionsUpdates)) return true;
   if (nonEmptyKeys(impact.runtimeUpdates)) return true;
   if ((impact.events?.length ?? 0) > 0) return true;
   if ((impact.personIdentityUpserts?.size ?? 0) > 0) return true;
