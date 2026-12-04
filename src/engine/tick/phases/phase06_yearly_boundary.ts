@@ -84,10 +84,9 @@ export function phase06_yearly_boundary(world: WorldState): StateImpact {
     builder.merge(WorldCircuitService.generateYearlyInvitations(world, heyaId));
   }
   if (world.competition.pendingExhibitions?.some((i) => i.expiresAtWeek < (world.week ?? 0))) {
-    builder.updateWorldField(
-      "pendingExhibitions",
-      (world.competition.pendingExhibitions ?? []).filter((i) => i.expiresAtWeek >= (world.week ?? 0))
-    );
+    builder.updateCompetition({
+      pendingExhibitions: (world.competition.pendingExhibitions ?? []).filter((i) => i.expiresAtWeek >= (world.week ?? 0)),
+    });
   }
 
   // 0.4 JSA Board Elections (Phase 4: Bi-Annual)

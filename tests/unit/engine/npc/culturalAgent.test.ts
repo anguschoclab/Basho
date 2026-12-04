@@ -88,8 +88,7 @@ describe("NPC cultural agent", () => {
   });
 
   it("execution uses the same paid cultural service, records the effect, and surfaces a feed-visible decision", () => {
-    const {
-    competition: {}, world, oyakata } = culturalFixture();
+    const { world, oyakata } = culturalFixture();
     const impact = executeAgentDecisions(
       world,
       "h-npc",

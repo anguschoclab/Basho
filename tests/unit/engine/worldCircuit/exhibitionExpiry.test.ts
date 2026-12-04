@@ -88,7 +88,7 @@ describe("V18-S7-18 exhibition invitation expiry", () => {
       ambition: 80,
       riskAppetite: 80,
       perception,
-      competition: { pendingExhibitions: [invitation({ expiresAtWeek: 3 })] },
+      pendingExhibitions: [invitation({ expiresAtWeek: 3 })],
       world,
     });
     expect(stale.acceptedExhibitionId).toBeUndefined();
@@ -99,7 +99,7 @@ describe("V18-S7-18 exhibition invitation expiry", () => {
       ambition: 80,
       riskAppetite: 80,
       perception,
-      competition: { pendingExhibitions: [invitation({ expiresAtWeek: 20 })] },
+      pendingExhibitions: [invitation({ expiresAtWeek: 20 })],
       world,
     });
     expect(live.acceptedExhibitionId).toBe("EX-1");

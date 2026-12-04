@@ -6,8 +6,8 @@ import type { TrainingSummary } from "@/presenters/projections/trainingProjectio
 import type { FinanceSummary } from "@/presenters/projections/financeProjections";
 
 function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
-  competition: {},
   return {
+    competition: {},
     seed: "test",
     year: 1,
     week: 1,

@@ -161,7 +161,7 @@ function consumeBoutTactic(world: WorldState, boutId: string | undefined): World
   );
   // worldFields-only update — a direct spread is identical to routing through
   // resolveImpacts but skips its per-call bookkeeping on the per-bout hot path.
-  return { ...world, boutTactics: nextTactics };
+  return { ...world, competition: { ...world.competition, boutTactics: nextTactics } };
 }
 
 /**

@@ -24,6 +24,7 @@ function worldWithAttendance() {
   basho = appendAttendanceDay(world, basho) as typeof basho;
   basho = appendAttendanceDay(world, { ...basho, day: 2 }) as typeof basho;
   return { world: { ...world, competition: {
+   ...world.competition,
    basho: basho },
  }, basho };
 }

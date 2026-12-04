@@ -252,7 +252,6 @@ export function makeMockWorld(overrides: MockWorldOverrides = {}): WorldState {
     competition: _competitionOverride,
     currentBashoName: _currentBashoName,
     currentBanzuke: _currentBanzuke,
-    competition: _competitionOverride,
     currentBasho: _currentBasho,
     yokozunaVacancyStreak: _yokozunaVacancyStreak,
     ozekiKadoban: _ozekiKadoban,

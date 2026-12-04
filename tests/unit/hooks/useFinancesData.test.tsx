@@ -23,8 +23,8 @@ function makeHeya(overrides: Partial<Heya> = {}): Heya {
 }
 
 function makeWorld(): WorldState {
-  competition: {},
   return {
+    competition: {},
     rikishi: new Map(),
     activeRikishiIds: new Set(),
     heyas: new Map(),

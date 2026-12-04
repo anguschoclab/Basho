@@ -27,6 +27,7 @@ function worldWithLiveBasho(withAttendance: boolean) {
     basho = appendAttendanceDay(world, basho);
   }
   return { ...world, competition: {
+   ...world.competition,
    basho: basho,
  }};
 }
