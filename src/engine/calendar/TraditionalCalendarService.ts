@@ -30,24 +30,34 @@ export interface SolarTermInfo {
   timeZone: number;
 }
 
+const traditionalCalendarInfoCache = new Map<string, TraditionalCalendarInfo>();
+const solarTermsYearCache = new Map<number, SolarTermInfo[]>();
+
 export function getTraditionalCalendarInfo(date: CivilDate): TraditionalCalendarInfo {
   if (!isValidCivilDate(date)) throw new Error(`Invalid civil date ${formatCivilDate(date)}`);
-  const raw = toLunar(formatCivilDate(date), { country: "JP", terms: "pinyin" });
-  return {
+  const solarDate = formatCivilDate(date);
+  const cached = traditionalCalendarInfoCache.get(solarDate);
+  if (cached) return cached;
+  const raw = toLunar(solarDate, { country: "JP", terms: "pinyin" });
+  const info = {
     country: "JP",
     timeZone: 9,
-    solarDate: formatCivilDate(date),
+    solarDate,
     lunar: { year: raw.year, month: raw.month, day: raw.day, leap: raw.leap },
     lunarYearName: raw.yearName,
     lunarMonthName: raw.monthName,
     lunarDayName: raw.dayName,
     zodiac: raw.zodiac,
     solarTerm: raw.solarTerm,
-  };
+  } as const;
+  traditionalCalendarInfoCache.set(solarDate, info);
+  return info;
 }
 
 export function solarTermsForYear(year: number): SolarTermInfo[] {
-  return solarTerms(year, { country: "JP" }).map((term) => ({
+  const cached = solarTermsYearCache.get(year);
+  if (cached) return cached;
+  const terms = solarTerms(year, { country: "JP" }).map((term) => ({
     index: term.index,
     longitude: term.longitude,
     name: term.name,
@@ -56,4 +66,6 @@ export function solarTermsForYear(year: number): SolarTermInfo[] {
     time: term.time,
     timeZone: term.timeZone,
   }));
+  solarTermsYearCache.set(year, terms);
+  return terms;
 }

@@ -21,10 +21,8 @@ import type { Rikishi } from "@/engine/types/rikishi";
 import type { CivilDate } from "@/engine/calendar/civilDate";
 import { addDaysCivil } from "@/engine/calendar/civilDate";
 import { getWorldCivilDate } from "@/engine/calendar/worldCivilDate";
-import { assessAishoCompatibility } from "@/engine/uranai/compatibility";
-import { calculateSukuyo, sukuyoRelationship } from "@/engine/uranai/calculations";
+import { scoreAishoCompatibility } from "@/engine/uranai/compatibility";
 import type { CulturalActiveEffect } from "@/engine/types/uranai";
-import type { CivilDate as CivilDateType } from "@/engine/calendar/civilDate";
 
 /** Directional sukuyo role favorability — small folklore adjustments, ±0.15 max. */
 const ROLE_ADJUST: Record<string, number> = {
@@ -106,11 +104,9 @@ export function queueInteractionResponse(
   const key = personPairKey(aPid, bPid);
   const familiarity = culture?.interactionFamiliarity?.[key] ?? 0;
 
-  const compat = assessAishoCompatibility(ia, ib);
-  const mansionA = calculateSukuyo(ia.birthDate).mansionInfo;
-  const mansionB = calculateSukuyo(ib.birthDate).mansionInfo;
-  const adjustA = ROLE_ADJUST[sukuyoRelationship(mansionA, mansionB).role] ?? 0;
-  const adjustB = ROLE_ADJUST[sukuyoRelationship(mansionB, mansionA).role] ?? 0;
+  const compat = scoreAishoCompatibility(ia, ib);
+  const adjustA = ROLE_ADJUST[compat.ab.role] ?? 0;
+  const adjustB = ROLE_ADJUST[compat.ba.role] ?? 0;
 
   const deltaA = interactionResponseDelta(compat.score, adjustA, familiarity);
   const deltaB = interactionResponseDelta(compat.score, adjustB, familiarity);
@@ -123,18 +119,19 @@ export function queueInteractionResponse(
     { rikishi: a, pid: aPid, delta: deltaA },
     { rikishi: b, pid: bPid, delta: deltaB },
   ];
-  const heyasTouched = new Set<string>();
+  const patches = new Map<string, { activeEffects: Record<string, CulturalActiveEffect>; interactionFamiliarity: Record<string, number> }>();
   for (const { rikishi, pid, delta } of participants) {
     const targetHeya = rikishi.heyaId ?? heyaId;
     const targetCulture = world.culture?.heyas?.[targetHeya];
-    builder.patchHeyaCulture(targetHeya, {
-      activeEffects: {
-        [pid]: mergedEffect(targetCulture?.activeEffects?.[pid], pid, now, delta),
-      },
-      interactionFamiliarity: { [key]: familiarity + 1 },
-    });
-    heyasTouched.add(targetHeya);
+    let patch = patches.get(targetHeya);
+    if (!patch) {
+      patch = { activeEffects: {}, interactionFamiliarity: {} };
+      patches.set(targetHeya, patch);
+    }
+    patch.activeEffects[pid] = mergedEffect(targetCulture?.activeEffects?.[pid], pid, now, delta);
+    patch.interactionFamiliarity[key] = familiarity + 1;
   }
+  for (const [targetHeya, patch] of patches) builder.patchHeyaCulture(targetHeya, patch);
   void kind;
 }
 
@@ -166,17 +163,8 @@ export function queueStaffServiceResponses(builder: ImpactBuilder, world: WorldS
 
   const now = getWorldCivilDate(world);
   const culture = world.culture?.heyas?.[heyaId];
-  // Mansions are per-person constants — compute once per participant rather
-  // than once per pair (staff cohorts re-evaluate the same people all week).
-  const mansionCache = new Map<string, ReturnType<typeof calculateSukuyo>["mansionInfo"]>();
-  const mansionFor = (pid: string, birthDate: CivilDateType) => {
-    const cached = mansionCache.get(pid);
-    if (cached) return cached;
-    const info = calculateSukuyo(birthDate).mansionInfo;
-    mansionCache.set(pid, info);
-    return info;
-  };
-
+  const activeEffects: Record<string, CulturalActiveEffect> = {};
+  const interactionFamiliarity: Record<string, number> = {};
   for (const staff of staffMembers) {
     const staffPid = staff.personId;
     if (!staffPid) continue;
@@ -190,24 +178,21 @@ export function queueStaffServiceResponses(builder: ImpactBuilder, world: WorldS
 
       const key = personPairKey(staffPid, rikishiPid);
       const familiarity = culture?.interactionFamiliarity?.[key] ?? 0;
-      const compat = assessAishoCompatibility(staffIdentity, rikishiIdentity);
-      const staffMansion = mansionFor(staffPid, staffIdentity.birthDate);
-      const rikishiMansion = mansionFor(rikishiPid, rikishiIdentity.birthDate);
-      const adjustStaff = ROLE_ADJUST[sukuyoRelationship(staffMansion, rikishiMansion).role] ?? 0;
-      const adjustRikishi = ROLE_ADJUST[sukuyoRelationship(rikishiMansion, staffMansion).role] ?? 0;
+      const compat = scoreAishoCompatibility(staffIdentity, rikishiIdentity);
+      const adjustStaff = ROLE_ADJUST[compat.ab.role] ?? 0;
+      const adjustRikishi = ROLE_ADJUST[compat.ba.role] ?? 0;
 
       const staffScale = 1 / Math.max(1, roster.length);
       const rikishiScale = 1 / Math.max(1, staffMembers.length);
       const deltaStaff = interactionResponseDelta(compat.score, adjustStaff, familiarity) * staffScale;
       const deltaRikishi = interactionResponseDelta(compat.score, adjustRikishi, familiarity) * rikishiScale;
 
-      builder.patchHeyaCulture(heyaId, {
-        activeEffects: {
-          [staffPid]: mergedEffect(culture?.activeEffects?.[staffPid], staffPid, now, deltaStaff),
-          [rikishiPid]: mergedEffect(culture?.activeEffects?.[rikishiPid], rikishiPid, now, deltaRikishi),
-        },
-        interactionFamiliarity: { [key]: familiarity + 1 },
-      });
+      activeEffects[staffPid] = mergedEffect(culture?.activeEffects?.[staffPid], staffPid, now, deltaStaff);
+      activeEffects[rikishiPid] = mergedEffect(culture?.activeEffects?.[rikishiPid], rikishiPid, now, deltaRikishi);
+      interactionFamiliarity[key] = familiarity + 1;
     }
+  }
+  if (Object.keys(activeEffects).length > 0 || Object.keys(interactionFamiliarity).length > 0) {
+    builder.patchHeyaCulture(heyaId, { activeEffects, interactionFamiliarity });
   }
 }

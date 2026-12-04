@@ -1,0 +1,72 @@
+{
+  "timestamp": "2026-12-04T04:34:32.965Z",
+  "commit": "a84323cc301497a45a1f4cd53d80b2a08d92b2cc",
+  "environment": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "cpu": "Apple M1 Pro"
+  },
+  "methodology": {
+    "comparison": "same-source control vs culture-ablated copy, paired seeds, alternating execution order; source is HEAD plus any uncommitted worktree overlay",
+    "overlaidWorktreeFiles": [
+      "src/engine/calendar/TraditionalCalendarService.ts",
+      "src/engine/core/ImpactBuilder.ts",
+      "src/engine/core/ImpactResolver.ts",
+      "src/engine/uranai/compatibility.ts",
+      "src/engine/uranai/datePreparation.ts",
+      "src/engine/uranai/effectApplication.ts",
+      "src/engine/uranai/interactionResponses.ts",
+      "tests/unit/engine/core/impactMergeSemantics.test.ts",
+      "tests/unit/engine/generation/familyHarmonization.test.ts",
+      "tests/unit/engine/generation/familyNetwork.test.ts",
+      "tests/unit/engine/statsIntegrity.test.ts",
+      "tests/unit/engine/uranai/compatibility.test.ts",
+      "tests/unit/engine/uranai/traditionalCalendar.test.ts",
+      "docs/audit/culture-overhead.json",
+      "scripts/measure/measure-culture-overhead.ts",
+      "scripts/measure/profile-culture-steady.ts",
+      "tests/perf/culturalCompatibility.perf.test.ts"
+    ],
+    "ablationGroups": [
+      "daily",
+      "effects",
+      "interactions",
+      "narrative",
+      "npc"
+    ],
+    "ablatedRuntimePaths": [
+      "phase01_culture_date",
+      "mentor/sparring/degeiko/staff interaction compatibility responses",
+      "cultural bout and training effect application",
+      "NPC CulturalAgent decisions",
+      "cultural-reading interview/press lookups"
+    ],
+    "caveat": "Measures marginal runtime cost conditional on canonical person identities still existing. World-generation, serialization memory, and residual civil-date infrastructure costs are outside this ablation. The steady-offseason scenario intentionally uses a long-interim measurement fixture so training/staff interaction completions are actually exercised."
+  },
+  "results": [
+    {
+      "scenario": "steady_offseason_week",
+      "runs": 20,
+      "controlP50Ms": 75,
+      "ablatedP50Ms": 68.5,
+      "controlMeanMs": 74.7,
+      "ablatedMeanMs": 68.3,
+      "overheadAtP50Pct": 8.6,
+      "medianPairedOverheadPct": 8.9,
+      "meanPairedOverheadPct": 12.3,
+      "medianPairedDeltaMs": 6.7
+    },
+    {
+      "scenario": "autosim_basho",
+      "runs": 6,
+      "controlP50Ms": 2875.1,
+      "ablatedP50Ms": 2751.9,
+      "controlMeanMs": 2962,
+      "ablatedMeanMs": 2841.3,
+      "overheadAtP50Pct": 4.3,
+      "medianPairedOverheadPct": 3.4,
+      "meanPairedOverheadPct": 4.1,
+      "medianPairedDeltaMs": 97.9
+    }
+  ]
+}

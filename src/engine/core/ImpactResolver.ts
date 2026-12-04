@@ -395,6 +395,7 @@ function _applyImpact(result: WorldState, impact: StateImpact): WorldState {
         readings: patch.readings ? mergeRecordWithRemovals(existing.readings, patch.readings) : existing.readings,
         scheduledActions: patch.scheduledActions ? mergeRecordWithRemovals(existing.scheduledActions, patch.scheduledActions) : existing.scheduledActions,
         cooldowns: patch.cooldowns ? mergeRecordWithRemovals(existing.cooldowns, patch.cooldowns) : existing.cooldowns,
+        interactionFamiliarity: patch.interactionFamiliarity ? mergeRecordWithRemovals(existing.interactionFamiliarity, patch.interactionFamiliarity) : existing.interactionFamiliarity,
       };
     }
     result = { ...result, culture: { version: 1, ...(result.culture ?? {}), heyas } };

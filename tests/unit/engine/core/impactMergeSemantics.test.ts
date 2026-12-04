@@ -228,6 +228,27 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
     expect(Object.keys(receipts).sort()).toEqual(["first", "second"]);
   });
 
+  it("resolves interactionFamiliarity key-by-key without wiping untouched pair familiarity", () => {
+    const world = MockFactory.createWorld();
+    world.culture = {
+      version: 1,
+      heyas: {
+        h: {
+          interactionFamiliarity: { "untouched|pair": 5 },
+        },
+      },
+    };
+    const impact = createImpactBuilder("familiarity")
+      .patchHeyaCulture("h", { interactionFamiliarity: { "touched|pair": 2 } })
+      .build();
+    const out = resolveImpacts(world, [impact]);
+    expect(out.culture?.heyas.h.interactionFamiliarity).toEqual({
+      "untouched|pair": 5,
+      "touched|pair": 2,
+    });
+    expect(world.culture?.heyas.h.interactionFamiliarity).toEqual({ "untouched|pair": 5 });
+  });
+
   it("resolveImpacts never mutates the input world — results are new object graphs", () => {
     const world = MockFactory.createWorld();
     const r = MockFactory.createRikishi("r-merge");

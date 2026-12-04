@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
-import { assessAishoCompatibility } from "@/engine/uranai/compatibility";
+import { assessAishoCompatibility, scoreAishoCompatibility } from "@/engine/uranai/compatibility";
 
 function person(id: string, date: { year: number; month: number; day: number }) {
   return createPersonIdentity({ id, seed: "compat", birthYear: date.year, birthDate: date });
@@ -37,6 +37,31 @@ describe("aisho compatibility", () => {
     expect(result.dimensions.sukuyo).toMatch(/A→B .+B→A/);
     expect(result.dimensions.sukuyo).toContain("not a relationship verdict");
     expect(result.objectiveAbilityEffect).toBe(false);
+  });
+
+  it("exposes the same bounded score through the narrative-free hot-path scorer", () => {
+    const a = person("hot-a", { year: 1990, month: 5, day: 15 });
+    const b = person("hot-b", { year: 1996, month: 6, day: 10 });
+    for (const includeBloodTypeFolklore of [false, true]) {
+      const full = assessAishoCompatibility(a, b, { includeBloodTypeFolklore });
+      const hot = scoreAishoCompatibility(a, b, { includeBloodTypeFolklore });
+      expect(hot.score).toBe(full.score);
+      expect(hot.band).toBe(full.band);
+      expect(hot.mansionA.han).toBeTruthy();
+      expect(hot.mansionB.han).toBeTruthy();
+    }
+  });
+
+  it("preserves directional Sukuyō orientation when the memoized pair is queried in reverse", () => {
+    const a = person("orient-a", { year: 1990, month: 5, day: 15 });
+    const b = person("orient-b", { year: 1996, month: 6, day: 10 });
+    const forward = scoreAishoCompatibility(a, b);
+    const reverse = scoreAishoCompatibility(b, a);
+    expect(reverse.score).toBe(forward.score);
+    expect(reverse.mansionA).toEqual(forward.mansionB);
+    expect(reverse.mansionB).toEqual(forward.mansionA);
+    expect(reverse.ab).toEqual(forward.ba);
+    expect(reverse.ba).toEqual(forward.ab);
   });
 
 });

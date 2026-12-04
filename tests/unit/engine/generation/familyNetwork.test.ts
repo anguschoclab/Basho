@@ -35,7 +35,7 @@ describe("persistent family-member person entities", () => {
     }
     if (!world) throw new Error("no seed variant produced family members");
     expect(members.length).toBeGreaterThan(0);
-    const subject = world.personIdentities.get("p-family")!;
+    const subject = world.personIdentities!.get("p-family")!;
     for (const member of members) {
       expect(member.displayName).toBeTruthy();
       expect(member.birthDate.year).toBeGreaterThan(1900);

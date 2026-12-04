@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getTraditionalCalendarInfo, solarTermsForYear } from "@/engine/calendar/TraditionalCalendarService";
+import { calculateSukuyo } from "@/engine/uranai/calculations";
 
 describe("traditional calendar provider", () => {
   it("uses the Japan calendar and exposes lunar leap metadata", () => {
@@ -17,6 +18,19 @@ describe("traditional calendar provider", () => {
     const risshun = terms.find((t) => t.name === "Start of Spring");
     expect(risshun?.date).toBe("2027-02-04");
     expect(risshun?.timeZone).toBe(9);
+  });
+
+  it("returns stable equivalent lunar and Sukuyō results across repeated calls and year edges", () => {
+    for (let month = 1; month <= 12; month += 1) {
+      for (const day of [1, 15, 28]) {
+        const date = { year: 2026, month, day };
+        expect(getTraditionalCalendarInfo(date)).toEqual(getTraditionalCalendarInfo(date));
+        expect(calculateSukuyo(date)).toEqual(calculateSukuyo(date));
+      }
+    }
+    expect(getTraditionalCalendarInfo({ year: 2026, month: 1, day: 1 })).not.toEqual(
+      getTraditionalCalendarInfo({ year: 2027, month: 1, day: 1 })
+    );
   });
 
   it("rejects impossible or unsupported dates explicitly", () => {

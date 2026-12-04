@@ -18,9 +18,29 @@ interface ObservanceSubject {
   sex?: "male" | "female" | "unspecified";
 }
 
+interface ObservanceSubjectCacheEntry {
+  rikishi: WorldState["rikishi"];
+  oyakata: WorldState["oyakata"];
+  staff: WorldState["staff"];
+  personIdentities: WorldState["personIdentities"];
+  subjects: ObservanceSubject[];
+}
+
+const observanceSubjectCache = new WeakMap<object, ObservanceSubjectCacheEntry>();
+
 function heyaObservanceSubjects(world: WorldState, heyaId: string): ObservanceSubject[] {
   const heya = world.heyas.get(heyaId);
   if (!heya) return [];
+  const cached = observanceSubjectCache.get(heya);
+  if (
+    cached &&
+    cached.rikishi === world.rikishi &&
+    cached.oyakata === world.oyakata &&
+    cached.staff === world.staff &&
+    cached.personIdentities === world.personIdentities
+  ) {
+    return cached.subjects;
+  }
   const subjects: ObservanceSubject[] = [];
   const seen = new Set<string>();
   const push = (role: ObservanceSubject["role"], entity: { id: string; personId?: string; name?: string; shikona?: string } | undefined, rikishiId?: string) => {
@@ -43,7 +63,15 @@ function heyaObservanceSubjects(world: WorldState, heyaId: string): ObservanceSu
   }
   if (heya.oyakataId) push("oyakata", world.oyakata.get(heya.oyakataId));
   for (const staffId of [...(heya.staffIds ?? [])].sort()) push("staff", world.staff.get(staffId));
-  return subjects.sort((a, b) => a.personId.localeCompare(b.personId));
+  const sorted = subjects.sort((a, b) => a.personId.localeCompare(b.personId));
+  observanceSubjectCache.set(heya, {
+    rikishi: world.rikishi,
+    oyakata: world.oyakata,
+    staff: world.staff,
+    personIdentities: world.personIdentities,
+    subjects: sorted,
+  });
+  return sorted;
 }
 
 function observanceReceipt(actionKey: string, heyaId: string, personId: string, date: CivilDate, kind: string): CulturalActionReceipt {
@@ -160,7 +188,6 @@ export function prepareCultureForDate(world: WorldState, date: CivilDate): State
         activeEffects: removals,
       }).build();
       impacts.push(impact);
-      working = resolveImpacts(working, [impact]);
     }
   }
   working = applyAnnualCulturalObservances(world, working, date, impacts);

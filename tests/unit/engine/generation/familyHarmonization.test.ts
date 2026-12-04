@@ -38,7 +38,7 @@ function worldWithSubject(seed: string) {
 describe("family birthplace coherence", () => {
   it("blood-kin family members share the subject's canonical birthplace region", () => {
     const { world, rikishi } = worldWithSubject("harm-birth");
-    const subject = world.personIdentities.get("p-subj")!;
+    const subject = world.personIdentities!.get("p-subj")!;
     expect(subject.birthPlace.region).toBe("Kumamoto");
     const members = ensureRikishiFamilyNetwork(world, rikishi);
     expect(members.length).toBeGreaterThan(0);

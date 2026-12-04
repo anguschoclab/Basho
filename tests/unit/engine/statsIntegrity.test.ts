@@ -150,7 +150,7 @@ describe("stats integrity (no NaN, no wipe)", () => {
         {
           heyaId: "h1",
           pairs: {
-            "a1|b1": { aId: "a1", bId: "b1", chemistry: "friction", weeksActive: 0 },
+            "a1|b1": { key: "a1|b1", aId: "a1", bId: "b1", chemistry: "friction", weeksActive: 0, establishedWeek: world.week },
           },
         },
       ],

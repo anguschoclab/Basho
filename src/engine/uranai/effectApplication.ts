@@ -16,7 +16,7 @@ export function getActiveCulturalEffect(world: WorldState | undefined, rikishi: 
 /** Apply the tiny bounded ritual-confidence effect to a bout clone only. */
 export function applyCulturalBoutEffect(world: WorldState | undefined, rikishi: Rikishi): Rikishi {
   const effect = getActiveCulturalEffect(world, rikishi);
-  if (!effect || effect.boutEfficiency === 1) return { ...rikishi, stats: { ...rikishi.stats } };
+  if (!effect || effect.boutEfficiency === 1) return rikishi;
   const mult = Math.min(1.005, Math.max(0.995, effect.boutEfficiency));
   return {
     ...rikishi,

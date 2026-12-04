@@ -43,6 +43,8 @@ type ArrayAppendItem<K extends string> = K extends "history"
               ? unknown[]
               : never;
 
+const HEYA_CULTURE_RECORD_KEYS = ["payments", "knowledge", "scheduledActions", "activeEffects", "receipts", "readings", "cooldowns", "interactionFamiliarity"] as const;
+
 /**
  * Builder class for constructing StateImpact objects.
  * Provides a fluent API for building impacts.
@@ -652,7 +654,30 @@ export class ImpactBuilder {
   patchHeyaCulture(heyaId: string, patch: Partial<HeyaCultureState>): ImpactBuilder {
     if (!this.impact.culturePatches) this.impact.culturePatches = new Map();
     const existing = this.impact.culturePatches.get(heyaId);
-    this.impact.culturePatches.set(heyaId, mergeHeyaCulturePatch(existing, patch));
+    if (!existing) {
+      const owned: Partial<HeyaCultureState> = { ...patch };
+      for (const key of HEYA_CULTURE_RECORD_KEYS) {
+        if (patch[key]) owned[key] = { ...(patch[key] as Record<string, unknown>) } as never;
+      }
+      this.impact.culturePatches.set(heyaId, owned);
+      return this;
+    }
+
+    for (const key of Object.keys(patch) as Array<keyof HeyaCultureState>) {
+      if (!(HEYA_CULTURE_RECORD_KEYS as readonly string[]).includes(key)) {
+        (existing as Record<string, unknown>)[key] = patch[key];
+      }
+    }
+    for (const key of HEYA_CULTURE_RECORD_KEYS) {
+      const additions = patch[key] as Record<string, unknown> | undefined;
+      if (!additions) continue;
+      const target = existing[key] as Record<string, unknown> | undefined;
+      if (!target) {
+        (existing as Record<string, unknown>)[key] = { ...additions };
+      } else {
+        for (const [rowKey, rowValue] of Object.entries(additions)) target[rowKey] = rowValue;
+      }
+    }
     return this;
   }
 

@@ -75,4 +75,38 @@ describe("annual cultural observances", () => {
     const impact = prepareCultureForDate(world, { year: 2027, month: 2, day: 28 });
     expect(impact.events?.some((event) => event.data?.observance === "birthday")).toBe(true);
   });
+
+  it("invalidates cached observance subjects when roster membership or retirement state changes", () => {
+    const world = worldWithBirthdayPerson();
+    const birthday = { year: 2026, month: 1, day: 3 };
+    daysUntilNextCultureBreakpoint(world, { year: 2026, month: 1, day: 2 });
+
+    const retired = {
+      ...world,
+      rikishi: new Map(world.rikishi),
+    };
+    retired.rikishi.set("r1", { ...world.rikishi.get("r1")!, isRetired: true });
+    const retiredImpact = prepareCultureForDate(retired, birthday);
+    expect(retiredImpact.events?.some((event) => event.data?.observance === "birthday") ?? false).toBe(false);
+
+    const expanded = {
+      ...world,
+      heyas: new Map(world.heyas),
+      rikishi: new Map(world.rikishi),
+      personIdentities: new Map(world.personIdentities),
+    };
+    expanded.heyas.set("h", { ...world.heyas.get("h")!, rikishiIds: ["r1", "r2"] });
+    expanded.rikishi.set("r2", MockFactory.createRikishi("r2", { heyaId: "h", personId: "p2", shikona: "Added" }));
+    expanded.personIdentities!.set("p2", createPersonIdentity({
+      id: "p2",
+      seed: "s2",
+      birthYear: 1991,
+      birthDate: { year: 1991, month: 1, day: 3 },
+      sex: "male",
+    }));
+    const expandedImpact = prepareCultureForDate(expanded, birthday);
+    const once = resolveImpacts(expanded, [expandedImpact]);
+    expect(once.culture?.heyas.h?.receipts?.["auto:birthday:p1:2026"]?.kind).toBe("birthday");
+    expect(once.culture?.heyas.h?.receipts?.["auto:birthday:p2:2026"]?.kind).toBe("birthday");
+  });
 });
