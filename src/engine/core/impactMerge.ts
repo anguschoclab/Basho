@@ -12,7 +12,8 @@
  * supersession, loss-aware conflicting-write detection.
  */
 
-import { resolveImpacts, ENTITY_UPDATE_CONFIGS } from "./ImpactResolver";
+import { resolveImpacts } from "./ImpactResolver";
+import { ENTITY_UPDATE_CONFIGS } from "@/engine/core/impactFieldApplication";
 import type { WorldState } from "@/engine/types/world";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import { mergeHeyaCulturePatch } from "@/engine/core/ImpactBuilder";
