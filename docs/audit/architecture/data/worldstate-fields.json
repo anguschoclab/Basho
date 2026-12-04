@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-04",
-  "commit": "1120e6bbb",
+  "commit": "154ca32ab",
   "fields": [
     {
       "name": "activeRikishiIds",
@@ -244,46 +244,6 @@
         "src/components/training/WeightJourneysSection.tsx",
         "src/pages/SchedulePage.tsx",
         "src/pages/WeeklyDigestPage.tsx"
-      ],
-      "classification": "PERSISTED_CANDIDATE"
-    },
-    {
-      "name": "chronicle",
-      "persisted": true,
-      "deliberatelyNonPersisted": false,
-      "referenceCount": 19,
-      "writerCandidates": [
-        "src/engine/core/StateImpact.ts",
-        "src/engine/economy/GlobalCupService.ts"
-      ],
-      "readerCandidates": [
-        "src/components/rikishi/RikishiGlobalCup.tsx",
-        "src/components/stable/ChronicleRoom.tsx",
-        "src/components/stable/ChronicleRoomSections.tsx",
-        "src/components/stable/chronicleTiers.ts",
-        "src/engine/core/idIntegrity.ts",
-        "src/engine/generation/TalentPoolMaterialization.ts",
-        "src/engine/legacy/successionAging.ts",
-        "src/engine/persistence/SerializationService.ts",
-        "src/engine/shikona/uniqueness.ts",
-        "src/engine/simulation/AutoSimService.ts",
-        "src/engine/simulation/ChronicleService.ts",
-        "src/engine/simulation/run.ts",
-        "src/engine/types/records.ts",
-        "src/engine/types/save.ts",
-        "src/hooks/useGlobalStrategicDerived.ts",
-        "src/pages/StablePage.tsx",
-        "src/presenters/projections/globalCupProjections.ts"
-      ],
-      "presenterRefs": [
-        "src/presenters/projections/globalCupProjections.ts"
-      ],
-      "uiRefs": [
-        "src/components/rikishi/RikishiGlobalCup.tsx",
-        "src/components/stable/ChronicleRoom.tsx",
-        "src/components/stable/ChronicleRoomSections.tsx",
-        "src/components/stable/chronicleTiers.ts",
-        "src/pages/StablePage.tsx"
       ],
       "classification": "PERSISTED_CANDIDATE"
     },
@@ -2249,14 +2209,13 @@
       "name": "narrative",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 271,
+      "referenceCount": 274,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",
         "src/engine/core/StateImpact.ts",
         "src/engine/core/impactMerge.ts",
         "src/engine/core/world.ts",
-        "src/engine/economy/GlobalCupService.ts",
         "src/engine/economy/mergers.ts",
         "src/engine/events/chains/chainService.ts",
         "src/engine/governance/services/governanceReview.ts",
@@ -2297,6 +2256,7 @@
         "src/components/recap/recapEventGroups.ts",
         "src/components/rikishi/RikishiCarePanel.tsx",
         "src/components/rikishi/RikishiCareerTab.tsx",
+        "src/components/rikishi/RikishiGlobalCup.tsx",
         "src/components/rikishi/RikishiPageSections.tsx",
         "src/components/rikishi/career/CareerHistorySections.tsx",
         "src/components/rikishi/career/NotableBouts.tsx",
@@ -2369,10 +2329,9 @@
         "src/engine/core/selectors.ts",
         "src/engine/development/caPa.ts",
         "src/engine/economy/FinanceCalculator.ts",
+        "src/engine/economy/GlobalCupService.ts",
         "src/engine/economy/facilities.ts",
-        "src/engine/economy/sponsorshipMutations.ts",
-        "src/engine/events/chains/chainRegistry.ts",
-        "src/engine/events/chains/types.ts"
+        "src/engine/economy/sponsorshipMutations.ts"
       ],
       "presenterRefs": [
         "src/presenters/engineAccess.ts",
@@ -2381,6 +2340,7 @@
         "src/presenters/projections/boutProjections.ts",
         "src/presenters/projections/eventProjections.ts",
         "src/presenters/projections/financeProjections.ts",
+        "src/presenters/projections/globalCupProjections.ts",
         "src/presenters/projections/governanceProjections.ts",
         "src/presenters/projections/holidayDigestProjections.ts",
         "src/presenters/projections/nakabiProjections.ts",
@@ -2419,6 +2379,7 @@
         "src/components/recap/recapEventGroups.ts",
         "src/components/rikishi/RikishiCarePanel.tsx",
         "src/components/rikishi/RikishiCareerTab.tsx",
+        "src/components/rikishi/RikishiGlobalCup.tsx",
         "src/components/rikishi/RikishiPageSections.tsx",
         "src/components/rikishi/career/CareerHistorySections.tsx",
         "src/components/rikishi/career/NotableBouts.tsx",

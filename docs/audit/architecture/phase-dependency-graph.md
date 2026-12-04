@@ -2,7 +2,7 @@
 
 > Status: GENERATED
 > Generated: 2026-12-04
-> Commit: 1120e6bbb
+> Commit: 154ca32ab
 > Methodology: Generated inventory of tick phase files and textual references; semantic dependency edges still require the Wave 6 contract pass.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: docs/audit/archive/phase-dependency-graph-c1.md

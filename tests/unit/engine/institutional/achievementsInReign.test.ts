@@ -30,7 +30,7 @@ describe("triggerSuccession — achievementsInReign population", () => {
     const successor = mockRikishi("r-succ", { heyaId: "h1", division: "makuuchi" });
     world.rikishi.set("r-succ", successor);
     // Reign window: 2025–2030. One cup win inside, one outside; one HoF inductee inside.
-    world.chronicle = {
+    world.narrative.chronicle = {
       eraLabels: [],
       topChampions: [],
       greatestRivalries: [],

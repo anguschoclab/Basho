@@ -210,7 +210,7 @@ function snapshot(world: WorldState, errors: string[]): YearSnapshot {
     }
   }
 
-  const chronicle = world.chronicle;
+  const chronicle = world.narrative.chronicle;
   const globalCups = chronicle?.globalCups ?? [];
   const latestCup = globalCups.at(-1);
 
@@ -1413,11 +1413,11 @@ if (last) {
   console.log(
     `  Funds: avg=¥${(last.avgFunds / 1_000_000).toFixed(1)}M min=¥${(last.minFunds / 1_000_000).toFixed(1)}M max=¥${(last.maxFunds / 1_000_000).toFixed(1)}M`
   );
-  console.log(`  Global Cups held: ${currentWorld.chronicle?.globalCups?.length ?? 0}`);
+  console.log(`  Global Cups held: ${currentWorld.narrative.chronicle?.globalCups?.length ?? 0}`);
 }
 
 console.log(`\nGlobal Cup history:`);
-const cups = currentWorld.chronicle?.globalCups ?? [];
+const cups = currentWorld.narrative.chronicle?.globalCups ?? [];
 if (cups.length === 0) {
   console.log("  ⚠ NO GLOBAL CUPS RECORDED — tournament not firing");
 } else {

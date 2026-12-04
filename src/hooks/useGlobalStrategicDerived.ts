@@ -73,9 +73,9 @@ export function useGlobalStrategicDerived(world: WorldState, heyaId: Id) {
   // Count historical Global Cup wins for this heya
   const globalCupWins = useMemo(() => {
     if (!heya) return 0;
-    return (world.chronicle?.globalCups || []).filter((entry) => entry.championHeya === heya.name)
+    return (world.narrative.chronicle?.globalCups || []).filter((entry) => entry.championHeya === heya.name)
       .length;
-  }, [world.chronicle?.globalCups, heya]);
+  }, [world.narrative.chronicle?.globalCups, heya]);
 
   return {
     heya,

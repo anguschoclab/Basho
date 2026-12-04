@@ -100,7 +100,6 @@ export type WritableWorldFields = Pick<
   | "heyas"
   | "transientContext"
   | "settings"
-  | "chronicle"
   | "meta"
   | "playerHeyaId"
   | "lineage"

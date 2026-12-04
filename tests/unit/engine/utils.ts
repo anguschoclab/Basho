@@ -173,6 +173,7 @@ export type MockWorldOverrides = Omit<Partial<WorldState>, "history" | "training
   events?: WorldState["narrative"]["events"];
   activeChains?: WorldState["narrative"]["activeChains"];
   chainCooldowns?: WorldState["narrative"]["chainCooldowns"];
+  chronicle?: WorldState["narrative"]["chronicle"];
   currentBashoName?: WorldState["competition"]["bashoName"];
   currentBanzuke?: WorldState["competition"]["banzuke"];
 };
@@ -245,6 +246,7 @@ function narrativeFromOverrides(overrides: MockWorldOverrides): WorldState["narr
   if (overrides.events !== undefined) nested.events = overrides.events;
   if (overrides.activeChains !== undefined) nested.activeChains = overrides.activeChains;
   if (overrides.chainCooldowns !== undefined) nested.chainCooldowns = overrides.chainCooldowns;
+  if (overrides.chronicle !== undefined) nested.chronicle = overrides.chronicle;
   return nested;
 }
 
@@ -297,6 +299,7 @@ export function makeMockWorld(overrides: MockWorldOverrides = {}): WorldState {
     events: _events,
     activeChains: _activeChains,
     chainCooldowns: _chainCooldowns,
+    chronicle: _chronicle,
     ...worldOverrides
   } = overrides;
   const seed = overrides.seed || "test-seed";

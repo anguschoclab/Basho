@@ -153,6 +153,7 @@ function serializeWorld(world: WorldState): SerializedWorldState {
       events: world.narrative.events,
       activeChains: world.narrative.activeChains,
       chainCooldowns: world.narrative.chainCooldowns,
+      chronicle: world.narrative.chronicle,
     },
     rivalriesState: world.rivalriesState,
     playerHeyaId: world.playerHeyaId,
@@ -160,7 +161,6 @@ function serializeWorld(world: WorldState): SerializedWorldState {
     settings: world.settings,
     ftue: world.ftue,
 
-    chronicle: world.chronicle,
 
     calendar: world.calendar,
 
@@ -273,6 +273,7 @@ function deserializeNarrative(s: SerializedWorldState): import("@/engine/types/w
     events: s.narrative?.events || { version: "1.0.0", log: [], dedupe: {} },
     activeChains: s.narrative?.activeChains,
     chainCooldowns: s.narrative?.chainCooldowns,
+    chronicle: s.narrative?.chronicle,
   };
 }
 
@@ -353,7 +354,6 @@ function deserializeWorld(serialized: SerializedWorldState): WorldState {
     playerHeyaId: serialized.playerHeyaId,
     settings: s.settings || { archiveMode: "standard" },
 
-    chronicle: s.chronicle,
 
     calendar: s.calendar,
 

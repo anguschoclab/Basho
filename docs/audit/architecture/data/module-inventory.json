@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-04",
-  "commit": "1120e6bbb",
+  "commit": "154ca32ab",
   "files": [
     {
       "path": "src/app/App.tsx",
@@ -4718,7 +4718,7 @@
       "path": "src/engine/core/StateImpact.ts",
       "category": "ENGINE",
       "domain": "core",
-      "lines": 409,
+      "lines": 408,
       "importCount": 16,
       "exportCount": 7
     },
@@ -6558,7 +6558,7 @@
       "path": "src/engine/persistence/SerializationService.ts",
       "category": "ENGINE",
       "domain": "persistence",
-      "lines": 534,
+      "lines": 539,
       "importCount": 20,
       "exportCount": 1
     },
@@ -7606,7 +7606,7 @@
       "path": "src/engine/types/save.ts",
       "category": "ENGINE",
       "domain": "types",
-      "lines": 374,
+      "lines": 375,
       "importCount": 15,
       "exportCount": 18
     },
@@ -7662,7 +7662,7 @@
       "path": "src/engine/types/world.ts",
       "category": "ENGINE",
       "domain": "types",
-      "lines": 625,
+      "lines": 601,
       "importCount": 35,
       "exportCount": 22
     },

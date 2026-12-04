@@ -481,11 +481,11 @@ function auditPooledArrayRefs(ctx: AuditCtx): void {
       seen.add(key);
     }
   }
-  if (world.chronicle) {
-    for (const c of world.chronicle.topChampions ?? []) {
+  if (world.narrative.chronicle) {
+    for (const c of world.narrative.chronicle.topChampions ?? []) {
       checkRef("chronicle", c.rikishiId, sets.lifetimeIds, "chronicle topChampions");
     }
-    for (const g of world.chronicle.greatestRivalries ?? []) {
+    for (const g of world.narrative.chronicle.greatestRivalries ?? []) {
       checkRef("chronicle", g.rikishiAId, sets.lifetimeIds, "chronicle greatestRivalries");
       checkRef("chronicle", g.rikishiBId, sets.lifetimeIds, "chronicle greatestRivalries");
     }

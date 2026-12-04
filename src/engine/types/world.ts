@@ -497,31 +497,7 @@ export interface WorldState {
   rivalriesState?: RivalriesState;
 
 
-  /** Chronicle/Historical record browser state */
-  chronicle?: {
-    eraLabels: Array<{
-      year: number;
-      basho: string;
-      label: string;
-      description: string;
-    }>;
-    topChampions: Array<{
-      rikishiId: string;
-      shikona: string;
-      totalYusho: number;
-      peakRank: string;
-    }>;
-    greatestRivalries: Array<{
-      rikishiAId: string;
-      rikishiBId: string;
-      shikonaA: string;
-      shikonaB: string;
-      totalBouts: number;
-    }>;
-    globalCups?: GlobalCupHistoryEntry[];
-  };
-
-  /** Global Cup tournament state */
+/** Global Cup tournament state */
 
   selectedRikishiId?: string;
 

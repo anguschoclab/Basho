@@ -17,7 +17,7 @@ interface RikishiGlobalCupProps {
 
 export function RikishiGlobalCup({ rikishiId, world }: RikishiGlobalCupProps) {
   // Get Global Cup history from chronicle
-  const globalCupHistory = world.chronicle?.globalCups || [];
+  const globalCupHistory = world.narrative.chronicle?.globalCups || [];
 
   // Find all entries where this rikishi participated
   const rikishiEntries = globalCupHistory.filter((entry: GlobalCupHistoryEntry) => {

@@ -242,7 +242,6 @@ export interface SerializedWorldState {
 
   /** Global Cup tournament state (Phase 5+) */
   /** Chronicle records (Phase 5+) */
-  chronicle?: WorldState["chronicle"];
 
   // ── Calendar & phase counters ───────────────────────────────────────────
   // Without these the tick pipeline restarts mid-cycle on load: phase00_preflight
@@ -328,7 +327,8 @@ export type SaveVersion =
   | "1.17.0"
   | "1.18.0"
   | "1.19.0"
-  | "1.20.0";
+  | "1.20.0"
+  | "1.21.0";
 
 /** All recognized save versions (oldest first). Used by SaveSlotService and MigrationService. */
 export const KNOWN_SAVE_VERSIONS: readonly SaveVersion[] = [
@@ -353,10 +353,11 @@ export const KNOWN_SAVE_VERSIONS: readonly SaveVersion[] = [
   "1.18.0",
   "1.19.0",
   "1.20.0",
+  "1.21.0",
 ] as const;
 
 /** The version new saves are written with. */
-export const CURRENT_SAVE_VERSION: SaveVersion = "1.20.0";
+export const CURRENT_SAVE_VERSION: SaveVersion = "1.21.0";
 
 /** Defines the structure for save game. */
 export interface SaveGame {

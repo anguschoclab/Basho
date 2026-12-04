@@ -260,7 +260,7 @@ function finalizeTournament(
   );
 
   // History update
-  const chronicle = world.chronicle || {
+  const chronicle = world.narrative.chronicle || {
     eraLabels: [],
     topChampions: [],
     greatestRivalries: [],
@@ -275,10 +275,10 @@ function finalizeTournament(
     wasPlayerChampion: world.rikishi.get(winnerId)?.heyaId === world.playerHeyaId,
   };
 
-  builder.updateWorldField("chronicle", {
+  builder.updateNarrative({ chronicle: {
     ...chronicle,
     globalCups: [...(chronicle.globalCups || []), historyEntry],
-  });
+  } });
 }
 
 /**

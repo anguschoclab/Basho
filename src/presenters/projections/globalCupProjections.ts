@@ -87,7 +87,7 @@ export function projectGlobalCup(world: WorldState): GlobalCupProjection | null 
     participants,
     bracket,
     champion,
-    history: world.chronicle?.globalCups ?? [],
+    history: world.narrative.chronicle?.globalCups ?? [],
   };
 }
 
