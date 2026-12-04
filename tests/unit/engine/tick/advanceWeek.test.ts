@@ -25,7 +25,6 @@ function makeMinimalWorld(overrides: Partial<WorldState> = {}): WorldState {
     oyakata: new Map(),
     events: { log: [], pendingEvents: [] } as any,
     history: [],
-    ftue: {} as any,
     calendar: { month: 1, currentWeek: 1, currentDay: 1 },
     runtime: {},
     recruitment: {},

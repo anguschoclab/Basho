@@ -159,7 +159,6 @@ function serializeWorld(world: WorldState): SerializedWorldState {
     playerHeyaId: world.playerHeyaId,
     dayIndexGlobal: world.dayIndexGlobal,
     settings: world.settings,
-    ftue: world.ftue,
 
 
     calendar: world.calendar,
@@ -346,7 +345,6 @@ function deserializeWorld(serialized: SerializedWorldState): WorldState {
     lineage: s.lineage || [],
     narrative: deserializeNarrative(s),
 
-    ftue: serialized.ftue,
     // Restore era drift rather than resetting it — a loaded save must continue
     // the metagame it was saved in, not revert to a fresh "classic" era.
     meta: s.meta ?? { tone: "classic" as const, drift: {} },

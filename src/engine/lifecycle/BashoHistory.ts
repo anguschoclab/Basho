@@ -241,13 +241,6 @@ function emitBashoEndEvents(
     }
   });
 
-  if (world.ftue?.isActive) {
-    const newFtue = { ...world.ftue };
-    newFtue.bashoCompleted += 1;
-    if (newFtue.bashoCompleted >= 1) newFtue.isActive = false;
-    builder.updateWorldField("ftue", newFtue);
-  }
-
   builder.logEvent(
     "BASHO_STATUS",
     "basho",

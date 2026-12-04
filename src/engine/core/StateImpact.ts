@@ -90,7 +90,6 @@ export type WritableWorldFields = Pick<
   | "cyclePhase"
   | "closedHeyas"
   | "calendar"
-  | "ftue"
   | "activeRikishiIds"
   | "bloodlineRegistry"
   | "staff"

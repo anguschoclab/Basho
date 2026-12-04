@@ -18,7 +18,6 @@ function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
     oyakata: new Map(),
     staff: new Map(),
     history: [],
-    ftue: { isActive: false, bashoCompleted: 0, suppressedEvents: [] },
     records: {
       allTime: { careerWins: [], makuuchiWins: [], yusho: [], consecutiveYusho: [], kinboshi: [] },
       active: { careerWins: [], makuuchiWins: [], yusho: [], consecutiveYusho: [], kinboshi: [] },

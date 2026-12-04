@@ -31,7 +31,7 @@ Layers: **L1 wired** · **L2 surfaced** · **L3 usable** — verdicts per the sk
 | --- | --- | --- | --- | --- | --- |
 | Command dispatch surface (75 commands) | COMMAND_HANDLERS | hooks + pages | routed | fully-surfaced | hooks-layer dispatch verified for the six grep-invisible commands |
 | Orphan surface | — | — | — | clean | ORPHAN-CATALOG all-intentional; freshness gate green |
-| `world.ftue` | `BashoHistory.ts:244` reads `ftue.isActive` | — | — | wired (L1) | note: parallel `tutorialState` system exists — possible consolidation candidate, not a surfacing defect |
+| ~~`world.ftue`~~ | ~~write-only after all~~ | — | — | **DELETED** | the "wired" verdict was a regex artifact — BSD grep `\b` matched nothing literally, so the file-list check hit `tutorialState` readers instead. Rigorous rg recheck: zero UI/engine consumers outside the write path; BashoHistory read `isActive` only to increment its own counter; `suppressedEvents` never read. The FTUE suppression design was never wired — `tutorialState` is the live system. Deleted end-to-end; save schema v1.25.0. **Scan lesson: use rg, not BSD grep, for word boundaries.** |
 | `world.heyaBrandIdentities` | engine-internal (kesho factory, succession) | indirect via kesho rendering | — | wired | not write-only |
 | `world.dayIndexGlobal` / `activeRikishiIds` / `isInitialSeed`-class internals | engine bookkeeping | n/a | n/a | internal-justified | engine-consumed; never meant for surfacing |
 
@@ -50,5 +50,5 @@ The sweep leaned on the 829-test gate suite for domain-level L1→L2→L3 verifi
 
 ## Follow-ups
 
-1. Investigate the `ftue` vs `tutorialState` parallelism — two tutorial-tracking states is duplication smell, though both are wired.
+1. ~~Investigate the `ftue` vs `tutorialState` parallelism~~ — resolved: `ftue` was write-only (see table); deleted. `tutorialState` remains the live tutorial system.
 2. ~~The v22 registry row for `world.matchmakingOverride`~~ — RE-VERIFIED this sweep: now consumed by `schedule.ts:136,400` (torikumi override mechanic) and cleared by `core/world.ts:111`. The original precedent row is stale; no action needed.

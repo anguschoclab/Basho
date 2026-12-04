@@ -8,7 +8,7 @@
 export const WORLDSTATE_SEGMENTS = {
   core: [
     "id", "seed", "year", "week", "dayIndexGlobal", "cyclePhase", "rng",
-    "settings", "meta", "gameOver", "ftue", "tutorialState",
+    "settings", "meta", "gameOver", "tutorialState",
     "playerHeyaId", "calendar",
   ],
   entities: [

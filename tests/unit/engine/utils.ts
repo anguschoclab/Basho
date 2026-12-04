@@ -337,7 +337,6 @@ export function makeMockWorld(overrides: MockWorldOverrides = {}): WorldState {
     staff: new Map(),
     oyakata: new Map(),
     events: { version: "1.0.0", log: [], dedupe: {} },
-    ftue: { isActive: false, bashoCompleted: 0, suppressedEvents: [] },
     year: DEFAULT_START_YEAR,
     week: 1,
     dayIndexGlobal: 0,

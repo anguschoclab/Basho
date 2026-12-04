@@ -90,7 +90,6 @@ function makeMockWorld(): WorldState {
     globalCup: { active: false, events: [], currentEventId: null },
     chronicle: { entries: [] },
     lineage: { entries: [] },
-    ftue: { step: 0, completed: false },
     _interimDaysRemaining: 0,
     _postBashoDays: 0,
     _daysSinceLastWeeklyTick: 0,

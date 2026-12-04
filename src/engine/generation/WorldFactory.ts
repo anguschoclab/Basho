@@ -138,7 +138,6 @@ export function generateInitialWorld(seed: string): WorldState {
       drift: {},
     },
     narrative: { events: { version: "1.0.0", log: [], dedupe: {} } },
-    ftue: { isActive: true, bashoCompleted: 0, suppressedEvents: [] },
     playerHeyaId: Array.from(heyaMap.keys())[0],
     calendar: {
       year: DEFAULT_START_YEAR,
