@@ -159,7 +159,7 @@ export function phase01_week_npc_ai(world: WorldState): StateImpact {
   electAndPublishFactionPostures(world, leaguePerception, builder);
 
   // WS4 — pending rikishi requests awaiting NPC resolution this week.
-  const agencyRequests = world.pendingRikishiRequests ?? [];
+  const agencyRequests = world.decisions.pendingRikishiRequests ?? [];
   const resolvedRequestIds = new Set<string>();
 
   const perceptionWrites: Record<Id, ReturnType<typeof buildPerceptionSnapshot>> = {};
@@ -258,10 +258,7 @@ export function phase01_week_npc_ai(world: WorldState): StateImpact {
   }
 
   if (resolvedRequestIds.size > 0) {
-    builder.updateWorldField(
-      "pendingRikishiRequests",
-      agencyRequests.filter((q) => !resolvedRequestIds.has(q.id))
-    );
+    builder.updateDecisions({ pendingRikishiRequests: agencyRequests.filter((q) => !resolvedRequestIds.has(q.id)) });
   }
 
   // Populate the declared-but-never-written perception cache so downstream

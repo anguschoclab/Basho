@@ -34,7 +34,7 @@ function run52(world: WorldState) {
     w = resolveImpacts(w, [tickWeekEventChains(w), tickScoutMissions(w)]);
   }
   return {
-    decisions: (w.pendingDecisions ?? []).map((d) => `${d.type}:${d.id}`).sort(),
+    decisions: (w.decisions.pendingDecisions ?? []).map((d) => `${d.type}:${d.id}`).sort(),
     activeChains: Object.keys(w.activeChains ?? {}).sort(),
     missions: (w.recruitment.activeScoutMissions ?? []).map((m) => m.id).sort(),
     cooldowns: { ...(w.chainCooldowns ?? {}) },

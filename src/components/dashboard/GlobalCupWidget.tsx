@@ -18,7 +18,7 @@ export function GlobalCupWidget() {
   const { state } = useGame();
   const world = state.world;
 
-  const cup = world?.globalCup;
+  const cup = world?.competition.globalCup;
 
   const content = useMemo(() => {
     if (!cup || !cup.isActive) {

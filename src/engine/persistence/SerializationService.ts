@@ -173,13 +173,8 @@ function serializeWorld(world: WorldState): SerializedWorldState {
       ? mapToObject(world.heyaBrandIdentities)
       : undefined,
 
-    pendingCrisis: world.pendingCrisis,
-    pendingDecisions: world.pendingDecisions,
-    resolvedDecisionIds: world.resolvedDecisionIds,
     activeChains: world.activeChains,
     chainCooldowns: world.chainCooldowns,
-    pendingRikishiRequests: world.pendingRikishiRequests,
-    pendingDegeikoInvites: world.pendingDegeikoInvites,
     gameOver: world.gameOver,
 
     // Runtime-control segment — persisted progress subset only; the ephemeral
@@ -238,6 +233,13 @@ function serializeWorld(world: WorldState): SerializedWorldState {
       attendanceState: world.competition?.attendanceState,
       pendingExhibitions: world.competition?.pendingExhibitions,
     },
+    decisions: {
+      pendingCrisis: world.decisions?.pendingCrisis,
+      pendingDecisions: world.decisions?.pendingDecisions,
+      resolvedDecisionIds: world.decisions?.resolvedDecisionIds,
+      pendingRikishiRequests: world.decisions?.pendingRikishiRequests,
+      pendingDegeikoInvites: world.decisions?.pendingDegeikoInvites,
+    },
     // Training segment — all four fields persist; per-heya runtime Maps use records.
     training: {
       heyaStates: mapToObject(world.training?.heyaStates || new Map()),
@@ -266,13 +268,8 @@ function serializeWorld(world: WorldState): SerializedWorldState {
 /** Pending / in-flight decision + chain + mission state (keeps deserializeWorld under budget). */
 function deserializePendingFields(s: SerializedWorldState): Partial<WorldState> {
   return {
-    pendingCrisis: s.pendingCrisis,
-    pendingDecisions: s.pendingDecisions,
-    resolvedDecisionIds: s.resolvedDecisionIds,
     activeChains: s.activeChains,
     chainCooldowns: s.chainCooldowns,
-    pendingRikishiRequests: s.pendingRikishiRequests,
-    pendingDegeikoInvites: s.pendingDegeikoInvites,
   };
 }
 
@@ -397,6 +394,13 @@ function deserializeWorld(serialized: SerializedWorldState): WorldState {
       attendanceState: s.competition?.attendanceState,
       pendingExhibitions: s.competition?.pendingExhibitions,
     },
+    decisions: s.decisions ? {
+      pendingCrisis: s.decisions.pendingCrisis,
+      pendingDecisions: s.decisions.pendingDecisions,
+      resolvedDecisionIds: s.decisions.resolvedDecisionIds,
+      pendingRikishiRequests: s.decisions.pendingRikishiRequests,
+      pendingDegeikoInvites: s.decisions.pendingDegeikoInvites,
+    } : {},
     training: {
       heyaStates: objectToMap<HeyaTrainingState>(s.training?.heyaStates || {}),
       sparringPairs: s.training?.sparringPairs ? objectToMap<SparringState>(s.training.sparringPairs) : undefined,

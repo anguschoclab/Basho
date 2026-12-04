@@ -8,7 +8,7 @@
  * rejections instead of assuming success.
  */
 import { describe, expect, it, vi } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { MockFactory, type MockWorldOverrides } from "@tests/helpers/utils/MockFactory";
 import { metaCommands } from "@/engine/worker/commands/meta";
 import { lifecycleCommands } from "@/engine/worker/commands/lifecycle";
 import { governanceCommands } from "@/engine/worker/commands/governance";
@@ -36,7 +36,7 @@ function makeRt(world: WorldState): WorkerRuntime {
   };
 }
 
-function baseWorld(overrides: Partial<WorldState> = {}): WorldState {
+function baseWorld(overrides: MockWorldOverrides = {}): WorldState {
   return MockFactory.createWorld({
     playerHeyaId: PLAYER,
     heyas: new Map([

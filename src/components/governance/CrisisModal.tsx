@@ -46,7 +46,7 @@ export function CrisisModal() {
     // modal must stay open — otherwise a halted sim softlocks with no
     // way to re-attempt the resolution.
     // pendingCrisis may be a loop_decision; check the world state
-    if (world?.pendingCrisis?.type === "loop_decision") {
+    if (world?.decisions.pendingCrisis?.type === "loop_decision") {
       sendCommand({
         type: "RESOLVE_LOOP_DECISION",
         decisionId: crisis.id,

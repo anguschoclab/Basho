@@ -143,8 +143,8 @@ describe("simulation history-storage invariants (Plan Step 3.4)", () => {
         summary: "A scout filed a report.",
         data: {},
       });
-      simWorld.pendingRikishiRequests = [
-        ...(simWorld.pendingRikishiRequests ?? []),
+      simWorld.decisions.pendingRikishiRequests = [
+        ...(simWorld.decisions.pendingRikishiRequests ?? []),
         {
           id: "req-agedout-pin",
           rikishiId: AGED_PERSON,

@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-04",
-  "commit": "14d70769f",
+  "commit": "e748b5419",
   "files": [
     {
       "path": "src/app/App.tsx",
@@ -4718,7 +4718,7 @@
       "path": "src/engine/core/StateImpact.ts",
       "category": "ENGINE",
       "domain": "core",
-      "lines": 415,
+      "lines": 410,
       "importCount": 16,
       "exportCount": 7
     },
@@ -4902,7 +4902,7 @@
       "path": "src/engine/economy/koenkaiDemands.ts",
       "category": "ENGINE",
       "domain": "economy",
-      "lines": 257,
+      "lines": 254,
       "importCount": 8,
       "exportCount": 8
     },
@@ -4974,7 +4974,7 @@
       "path": "src/engine/events/chains/chainService.ts",
       "category": "ENGINE",
       "domain": "events",
-      "lines": 404,
+      "lines": 401,
       "importCount": 15,
       "exportCount": 5
     },
@@ -5254,7 +5254,7 @@
       "path": "src/engine/generation/WorldFactory.ts",
       "category": "ENGINE",
       "domain": "generation",
-      "lines": 309,
+      "lines": 310,
       "importCount": 29,
       "exportCount": 4
     },
@@ -6286,7 +6286,7 @@
       "path": "src/engine/npc/decision/LoopDecisionEngine.ts",
       "category": "ENGINE",
       "domain": "npc",
-      "lines": 810,
+      "lines": 799,
       "importCount": 13,
       "exportCount": 8
     },
@@ -6558,7 +6558,7 @@
       "path": "src/engine/persistence/SerializationService.ts",
       "category": "ENGINE",
       "domain": "persistence",
-      "lines": 527,
+      "lines": 531,
       "importCount": 20,
       "exportCount": 1
     },
@@ -6982,7 +6982,7 @@
       "path": "src/engine/tick/phases/phase01_basho_bouts.ts",
       "category": "ENGINE",
       "domain": "tick",
-      "lines": 263,
+      "lines": 267,
       "importCount": 10,
       "exportCount": 1
     },
@@ -7094,7 +7094,7 @@
       "path": "src/engine/tick/phases/phase01_week_npc_ai.ts",
       "category": "ENGINE",
       "domain": "tick",
-      "lines": 714,
+      "lines": 711,
       "importCount": 33,
       "exportCount": 1
     },
@@ -7606,9 +7606,9 @@
       "path": "src/engine/types/save.ts",
       "category": "ENGINE",
       "domain": "types",
-      "lines": 360,
+      "lines": 366,
       "importCount": 16,
-      "exportCount": 16
+      "exportCount": 17
     },
     {
       "path": "src/engine/types/sponsors.ts",
@@ -7662,7 +7662,7 @@
       "path": "src/engine/types/world.ts",
       "category": "ENGINE",
       "domain": "types",
-      "lines": 638,
+      "lines": 594,
       "importCount": 35,
       "exportCount": 21
     },

@@ -6,7 +6,7 @@
 import type { BoutResult } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { makeMockWorld } from "@tests/unit/engine/utils";
+import { makeMockWorld, type MockWorldOverrides } from "@tests/unit/engine/utils";
 
 /**
  * Full BoutResult mock with log entries (tachiai + finish phases).
@@ -70,7 +70,7 @@ export function makeMinimalBoutResult(overrides: Partial<BoutResult> = {}): Bout
 export function makeBoutWorld(
   east: Rikishi,
   west: Rikishi,
-  overrides: Partial<WorldState> = {}
+  overrides: MockWorldOverrides = {}
 ): WorldState {
   return makeMockWorld({
     rikishi: new Map([

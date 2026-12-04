@@ -55,17 +55,68 @@ const PASSTHROUGH_FIELDS = [
   // resolveMorningOfDay (inside advanceBashoDay) surfaces kyujo_decisions
   // + pendingCrisis for injured player entrants on the next day's card —
   // without re-export they'd be silently dropped from the phase delta.
-  "pendingDecisions",
-  "pendingCrisis",
   // Autonomous decision resolution (morning-of under _autonomousSim) writes
   // suppression ids + request queues; dropping resolvedDecisionIds caused a
   // duplicate DECISION_AUTO_RESOLVED per day (V20-E19).
-  "resolvedDecisionIds",
-  "pendingRikishiRequests",
-  "pendingDegeikoInvites",
   "activeChains",
   "chainCooldowns",
 ] as const;
+
+/**
+ * Re-export segment writes that advanceBashoDay's working copy accumulated —
+ * reference-diffed against the pre-phase world so unchanged sibling keys are
+ * never touched. Each segment uses its granular channel.
+ *
+ * Competition: boutTactics entries are consumed and the day-1-scoped
+ * matchmaking favor expires inside advanceBashoDay's working copy; without
+ * re-export both writes vanish on the tick path (V22-47).
+ * Decisions: morning-of decision resolution and kyujo crisis surfacing write
+ * decision queues inside the working copy.
+ * Economy: officiating (hansoku/yaocho → reportScandal) appends rulings to
+ * governanceLog — previously dropped silently along with the heya
+ * scandalScore writes.
+ */
+function reexportSegmentPassthroughs(
+  builder: ReturnType<typeof createImpactBuilder>,
+  currentWorld: WorldState,
+  world: WorldState,
+): void {
+  for (const field of ["boutTactics", "matchmakingOverride"] as const) {
+    if (currentWorld.competition[field] !== world.competition[field]) {
+      builder.updateCompetition({ [field]: currentWorld.competition[field] });
+    }
+  }
+
+  for (const field of ["pendingDecisions", "pendingCrisis", "resolvedDecisionIds", "pendingRikishiRequests", "pendingDegeikoInvites"] as const) {
+    if (currentWorld.decisions?.[field] !== world.decisions?.[field]) {
+      builder.updateDecisions({ [field]: currentWorld.decisions?.[field] });
+    }
+  }
+
+  // Training — bout resolution and NPC tactical selection can update basho
+  // NPC posture while advancing the day.
+  if (currentWorld.training?.bashoNpcPosture !== world.training?.bashoNpcPosture) {
+    builder.updateTraining({ bashoNpcPosture: currentWorld.training?.bashoNpcPosture });
+  }
+
+  // History — bout-side kimarite counters and award entries use the granular
+  // channel so sibling records/index state survives.
+  for (const field of ["globalKimariteStats", "allTimeKimariteStats", "awardLog"] as const) {
+    if (currentWorld.history[field] !== world.history[field]) {
+      builder.updateHistory({ [field]: currentWorld.history[field] });
+    }
+  }
+
+  if (currentWorld.recruitment.playerKnowledge !== world.recruitment.playerKnowledge) {
+    builder.updateRecruitment({ playerKnowledge: currentWorld.recruitment.playerKnowledge });
+  }
+
+  for (const field of ["mediaState", "governanceLog"] as const) {
+    if (currentWorld.economy[field] !== world.economy[field]) {
+      builder.updateEconomy({ [field]: currentWorld.economy[field] });
+    }
+  }
+}
 
 export function phase01_basho_bouts(world: WorldState): StateImpact {
   const builder = createImpactBuilder("phase01_basho_bouts");
@@ -153,46 +204,7 @@ export function phase01_basho_bouts(world: WorldState): StateImpact {
     }
   }
 
-  // Competition-segment passthrough — boutTactics entries are consumed and
-  // the day-1-scoped matchmaking favor expires inside advanceBashoDay's
-  // working copy; without re-export both writes vanish on the tick path
-  // (V22-47). advanceBashoDay also writes basho-adjacent competition state.
-  for (const field of ["boutTactics", "matchmakingOverride"] as const) {
-    if (currentWorld.competition[field] !== world.competition[field]) {
-      builder.updateCompetition({ [field]: currentWorld.competition[field] });
-    }
-  }
-
-  // Training-segment passthrough — bout resolution and NPC tactical selection
-  // can update basho NPC posture while advancing the day.
-  if (currentWorld.training?.bashoNpcPosture !== world.training?.bashoNpcPosture) {
-    builder.updateTraining({ bashoNpcPosture: currentWorld.training?.bashoNpcPosture });
-  }
-
-  // History-segment passthrough — bout-side kimarite counters and award
-  // entries use the granular channel so sibling records/index state survives.
-  for (const field of ["globalKimariteStats", "allTimeKimariteStats", "awardLog"] as const) {
-    if (currentWorld.history[field] !== world.history[field]) {
-      builder.updateHistory({ [field]: currentWorld.history[field] });
-    }
-  }
-
-  // playerKnowledge lives in the recruitment segment — same passthrough
-  // semantics (re-export when the bout pipeline changed it), granular channel.
-  if (currentWorld.recruitment.playerKnowledge !== world.recruitment.playerKnowledge) {
-    builder.updateRecruitment({ playerKnowledge: currentWorld.recruitment.playerKnowledge });
-  }
-
-  // Economy-segment passthrough — same reference-diff semantics:
-  // mediaState: bout-side media effects mutate it inside the pipeline.
-  // governanceLog: officiating (hansoku/yaocho → reportScandal) appends
-  // rulings here — previously dropped silently along with the heya
-  // scandalScore writes.
-  for (const field of ["mediaState", "governanceLog"] as const) {
-    if (currentWorld.economy[field] !== world.economy[field]) {
-      builder.updateEconomy({ [field]: currentWorld.economy[field] });
-    }
-  }
+  reexportSegmentPassthroughs(builder, currentWorld, world);
 
   reexportEntityDiffs(builder, world, currentWorld);
 

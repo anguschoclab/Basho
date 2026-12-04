@@ -80,9 +80,9 @@ describe("resolveMorningOfDay", () => {
 
     const world2 = resolveImpacts(world, [resolveMorningOfDay(world)]);
 
-    const decisions = world2.pendingDecisions ?? [];
+    const decisions = world2.decisions.pendingDecisions ?? [];
     expect(decisions.some((d) => d.id === "kyujo_r-player_4")).toBe(true);
-    expect(world2.pendingCrisis?.id).toBe("kyujo_r-player_4");
+    expect(world2.decisions.pendingCrisis?.id).toBe("kyujo_r-player_4");
     // The rikishi is NOT auto-withdrawn — the decision is the player's.
     expect(world2.rikishi.get("r-player")?.isKyujo).toBeFalsy();
   });
@@ -107,7 +107,7 @@ describe("resolveMorningOfDay", () => {
     );
 
     const world2 = resolveImpacts(world, [resolveMorningOfDay(world)]);
-    expect((world2.pendingDecisions ?? []).filter((d) => d.type === "kyujo_decision")).toHaveLength(
+    expect((world2.decisions.pendingDecisions ?? []).filter((d) => d.type === "kyujo_decision")).toHaveLength(
       0
     );
   });

@@ -4,7 +4,7 @@
  * `phase01_week_rikishi_agency` runs in BOTH weekly pipelines (the welfare
  * phase is off-season only, so it cannot own basho-time agency). It derives
  * dispositions for every rikishi, generates threshold-crossed requests into
- * `world.pendingRikishiRequests`, and never mutates outside ImpactBuilder.
+ * `world.decisions.pendingRikishiRequests`, and never mutates outside ImpactBuilder.
  */
 
 import { describe, it, expect } from "vitest";
@@ -49,7 +49,7 @@ describe("request generation", () => {
       behavior: { discipline: 50, mediaSavvy: 50, stress: 60 },
     } as Partial<Rikishi>);
     const next = resolveImpacts(worldWith([r]), [phase01_week_rikishi_agency(worldWith([r]))]);
-    const reqs = (next.pendingRikishiRequests ?? []).filter((q) => q.rikishiId === "r-tired");
+    const reqs = (next.decisions.pendingRikishiRequests ?? []).filter((q) => q.rikishiId === "r-tired");
     expect(reqs.some((q) => q.type === "request_rest")).toBe(true);
   });
 
@@ -61,7 +61,7 @@ describe("request generation", () => {
       behavior: { discipline: 50, mediaSavvy: 50, stress: 60 },
     } as Partial<Rikishi>);
     const world = worldWith([r]);
-    world.pendingRikishiRequests = [
+    world.decisions.pendingRikishiRequests = [
       {
         id: "req-1",
         rikishiId: "r-tired",
@@ -72,7 +72,7 @@ describe("request generation", () => {
       },
     ];
     const next = resolveImpacts(world, [phase01_week_rikishi_agency(world)]);
-    const rest = (next.pendingRikishiRequests ?? []).filter(
+    const rest = (next.decisions.pendingRikishiRequests ?? []).filter(
       (q) => q.rikishiId === "r-tired" && q.type === "request_rest"
     );
     expect(rest).toHaveLength(1);
@@ -86,7 +86,7 @@ describe("request generation", () => {
       behavior: { discipline: 50, mediaSavvy: 50, stress: 60 },
     } as Partial<Rikishi>);
     const world = worldWith([r]);
-    world.pendingRikishiRequests = [
+    world.decisions.pendingRikishiRequests = [
       {
         id: "req-other",
         rikishiId: "r-other",
@@ -97,7 +97,7 @@ describe("request generation", () => {
       },
     ];
     const next = resolveImpacts(world, [phase01_week_rikishi_agency(world)]);
-    const rest = (next.pendingRikishiRequests ?? []).filter(
+    const rest = (next.decisions.pendingRikishiRequests ?? []).filter(
       (q) => q.rikishiId === "r-tired" && q.type === "request_rest"
     );
     expect(rest).toHaveLength(1);
@@ -120,7 +120,7 @@ describe("request generation", () => {
     } as Partial<Rikishi>);
     const world = worldWith([r]);
     const next = resolveImpacts(world, [phase01_week_rikishi_agency(world)]);
-    expect(next.pendingRikishiRequests ?? []).toHaveLength(0);
+    expect(next.decisions.pendingRikishiRequests ?? []).toHaveLength(0);
   });
 
   it("healthy content rikishi generate no requests", () => {
@@ -133,7 +133,7 @@ describe("request generation", () => {
     } as Partial<Rikishi>);
     const world = worldWith([r]);
     const next = resolveImpacts(world, [phase01_week_rikishi_agency(world)]);
-    expect(next.pendingRikishiRequests ?? []).toHaveLength(0);
+    expect(next.decisions.pendingRikishiRequests ?? []).toHaveLength(0);
   });
 
   it("writes disposition state onto each rikishi", () => {

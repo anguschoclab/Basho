@@ -66,7 +66,7 @@ function makeWorld(rikishiList: Rikishi[], heya?: Heya): WorldState {
 
 function mockUseGame(world: WorldState | null) {
   vi.mocked(GameContext.useGame).mockReturnValue({
-    state: { world: world ? { competition: {}, ...world } : world },
+    state: { world: world },
   } as any);
 }
 

@@ -11,7 +11,7 @@ import type { Heya } from "@/engine/types/heya";
  *
  * An NPC heya carrying `activeCrisis` must have it resolved by the
  * CrisisAgent: a deterministic choice, the chosen option's real impact,
- * and the field cleared. `world.pendingCrisis` is never touched — the
+ * and the field cleared. `world.decisions.pendingCrisis` is never touched — the
  * player-blocking modal path is player-only.
  */
 
@@ -86,14 +86,14 @@ describe("resolveNPCCrisis", () => {
     expect(heya.funds, "seek_pardon must not inject funds").toBe(-1000);
   });
 
-  it("never sets world.pendingCrisis (the player modal path stays player-only)", () => {
+  it("never sets world.decisions.pendingCrisis (the player modal path stays player-only)", () => {
     const { world } = worldWithCrisisHeya({ risk: 80 });
     const triggered = triggerAndApply(world);
     const crisis = triggered.heyas.get("heya-a")!.activeCrisis!;
     const impact = resolveNPCCrisis(triggered, "heya-a", crisis);
-    expect(impact.worldFields?.pendingCrisis).toBeUndefined();
+    expect(impact.decisionsUpdates?.pendingCrisis).toBeUndefined();
     const resolved = applyImpact(triggered, impact);
-    expect(resolved.pendingCrisis).toBeUndefined();
+    expect(resolved.decisions.pendingCrisis).toBeUndefined();
   });
 
   it("is deterministic: identical worlds produce identical choices", () => {

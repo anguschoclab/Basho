@@ -78,6 +78,8 @@ function makeWorld(overrides: Omit<Partial<WorldState>, "history"> & { history?:
     ...restOverrides,
     ...(nestedHistory ? { history: nestedHistory } : {}),
     runtime: {},
+    decisions: {},
+    competition: {},
   } as unknown as WorldState;
 }
 

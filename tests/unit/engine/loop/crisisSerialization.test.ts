@@ -26,11 +26,11 @@ describe("world-stored crises are serializable", () => {
   it("checkForWeeklyCrisis stores a cloneable pendingCrisis (no impactGenerator)", () => {
     // Force the roll by probing weeks until a crisis fires, or construct
     // the stored shape directly via the impact the service produces.
-    let stored: WorldState["pendingCrisis"] | undefined;
+    let stored: WorldState["decisions"]["pendingCrisis"] | undefined;
     for (let week = 1; week <= 60 && !stored; week++) {
       const world = makeWorld({ week });
       const impact = CrisisService.checkForWeeklyCrisis(world);
-      stored = impact.worldFields?.pendingCrisis;
+      stored = impact.decisionsUpdates?.pendingCrisis;
     }
     expect(stored, "no crisis rolled across 60 weeks — check trigger probability").toBeDefined();
     expect(() => structuredClone(stored)).not.toThrow();
@@ -43,7 +43,7 @@ describe("world-stored crises are serializable", () => {
     const heya = MockFactory.createHeya("h1", { runwayBand: "desperate" } as never);
     const world = makeWorld({ heyas: new Map([["h1", heya]]) });
     const impact = evaluatePendingDecisions(world);
-    const stored = impact.worldFields?.pendingCrisis;
+    const stored = impact.decisionsUpdates?.pendingCrisis;
     expect(stored, "desperate runway must produce a blocking decision").toBeDefined();
     expect(() => structuredClone(stored)).not.toThrow();
     for (const opt of stored!.options) {

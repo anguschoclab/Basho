@@ -56,7 +56,7 @@ test("JSA UI spot checks: raw roster count, juryo replay has no kensho, recap sh
         const w = (
           window as unknown as {
             __BASHO_WORLD__?: {
-              currentBasho?: { day: number; matches: { day: number; result?: unknown }[] };
+              competition: { basho?: { day: number; matches: { day: number; result?: unknown }[] } };
             };
           }
         ).__BASHO_WORLD__;
@@ -118,14 +118,16 @@ test("JSA UI spot checks: raw roster count, juryo replay has no kensho, recap sh
       const w = (
         window as unknown as {
           __BASHO_WORLD__?: {
-            currentBasho?: {
-              day: number;
-              matches: {
+            competition: {
+              basho?: {
                 day: number;
-                eastRikishiId: string;
-                westRikishiId: string;
-                result?: { kenshoEnvelopes?: number; kenshoBanners?: unknown[] } | null;
-              }[];
+                matches: {
+                  day: number;
+                  eastRikishiId: string;
+                  westRikishiId: string;
+                  result?: { kenshoEnvelopes?: number; kenshoBanners?: unknown[] } | null;
+                }[];
+              };
             };
             rikishi?:
               | Map<string, { shikona?: string; division?: string }>

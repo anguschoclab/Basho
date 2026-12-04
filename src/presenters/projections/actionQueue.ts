@@ -153,8 +153,8 @@ export function buildActionQueue(
   }
 
   // 8. Pending loop decisions
-  if (world.pendingDecisions && world.pendingDecisions.length > 0) {
-    for (const decision of world.pendingDecisions) {
+  if (world.decisions.pendingDecisions && world.decisions.pendingDecisions.length > 0) {
+    for (const decision of world.decisions.pendingDecisions) {
       items.push({
         kind: "resolve",
         severity: decision.required ? "critical" : "warning",

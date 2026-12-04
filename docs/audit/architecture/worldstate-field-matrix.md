@@ -2,7 +2,7 @@
 
 > Status: GENERATED
 > Generated: 2026-12-04
-> Commit: 14d70769f
+> Commit: e748b5419
 > Methodology: Direct-property extraction from WorldState plus persist/exclude and textual read/write candidate scan.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: none
@@ -16,12 +16,12 @@
 | `chainCooldowns` | PERSISTED_CANDIDATE | yes | 5 | 3 | 0 | 0 |
 | `chronicle` | PERSISTED_CANDIDATE | yes | 19 | 2 | 1 | 5 |
 | `closedHeyas` | PERSISTED_CANDIDATE | yes | 11 | 2 | 1 | 1 |
-| `competition` | PERSISTED_CANDIDATE | yes | 120 | 9 | 13 | 17 |
+| `competition` | PERSISTED_CANDIDATE | yes | 124 | 9 | 13 | 21 |
 | `culture` | PERSISTED_CANDIDATE | yes | 35 | 5 | 2 | 5 |
 | `cyclePhase` | PERSISTED_CANDIDATE | yes | 50 | 25 | 3 | 6 |
 | `dayIndexGlobal` | PERSISTED_CANDIDATE | yes | 27 | 3 | 0 | 0 |
-| `decisions` | UNCLASSIFIED | no | 55 | 8 | 3 | 8 |
-| `economy` | PERSISTED_CANDIDATE | yes | 191 | 13 | 18 | 38 |
+| `decisions` | PERSISTED_CANDIDATE | yes | 70 | 9 | 4 | 9 |
+| `economy` | PERSISTED_CANDIDATE | yes | 191 | 12 | 18 | 38 |
 | `events` | PERSISTED_CANDIDATE | yes | 173 | 10 | 11 | 45 |
 | `ftue` | PERSISTED_CANDIDATE | yes | 5 | 2 | 0 | 0 |
 | `gameOver` | PERSISTED_CANDIDATE | yes | 6 | 2 | 0 | 1 |
@@ -35,14 +35,9 @@
 | `lineage` | PERSISTED_CANDIDATE | yes | 41 | 5 | 3 | 5 |
 | `meta` | PERSISTED_CANDIDATE | yes | 97 | 7 | 3 | 25 |
 | `oyakata` | PERSISTED_CANDIDATE | yes | 210 | 8 | 13 | 46 |
-| `pendingCrisis` | PERSISTED_CANDIDATE | yes | 17 | 7 | 1 | 1 |
-| `pendingDecisions` | PERSISTED_CANDIDATE | yes | 17 | 5 | 1 | 1 |
-| `pendingDegeikoInvites` | PERSISTED_CANDIDATE | yes | 6 | 4 | 0 | 0 |
-| `pendingRikishiRequests` | PERSISTED_CANDIDATE | yes | 10 | 5 | 0 | 0 |
 | `personIdentities` | PERSISTED_CANDIDATE | yes | 26 | 4 | 3 | 1 |
 | `playerHeyaId` | PERSISTED_CANDIDATE | yes | 152 | 8 | 23 | 44 |
 | `recruitment` | PERSISTED_CANDIDATE | yes | 139 | 12 | 14 | 16 |
-| `resolvedDecisionIds` | PERSISTED_CANDIDATE | yes | 6 | 3 | 0 | 0 |
 | `rikishi` | PERSISTED_CANDIDATE | yes | 630 | 14 | 63 | 163 |
 | `rivalriesState` | PERSISTED_CANDIDATE | yes | 40 | 10 | 7 | 0 |
 | `rng` | DELIBERATELY_NON_PERSISTED | no | 203 | 4 | 11 | 9 |
@@ -52,7 +47,7 @@
 | `settings` | PERSISTED_CANDIDATE | yes | 18 | 1 | 0 | 6 |
 | `shimpanPool` | PERSISTED_CANDIDATE | yes | 14 | 3 | 1 | 1 |
 | `staff` | PERSISTED_CANDIDATE | yes | 76 | 8 | 6 | 18 |
-| `training` | PERSISTED_CANDIDATE | yes | 202 | 13 | 12 | 52 |
+| `training` | PERSISTED_CANDIDATE | yes | 202 | 12 | 12 | 52 |
 | `transientContext` | DELIBERATELY_NON_PERSISTED | no | 23 | 9 | 2 | 1 |
 | `tutorialState` | PERSISTED_CANDIDATE | yes | 7 | 2 | 0 | 1 |
 | `week` | PERSISTED_CANDIDATE | yes | 281 | 11 | 18 | 45 |

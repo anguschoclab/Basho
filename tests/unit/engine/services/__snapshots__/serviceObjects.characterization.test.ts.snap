@@ -55,7 +55,7 @@ exports[`CrisisService — golden master > empty world across weeks (no-crisis v
       "importance": "major"
     }
   ],
-  "worldFields": {
+  "decisionsUpdates": {
     "pendingCrisis": {
       "id": "stomach_flu",
       "title": "Stomach Flu Outbreak",
@@ -94,7 +94,7 @@ exports[`CrisisService — golden master > empty world across weeks (no-crisis v
       "importance": "major"
     }
   ],
-  "worldFields": {
+  "decisionsUpdates": {
     "pendingCrisis": {
       "id": "media_firestorm",
       "title": "Media Firestorm",

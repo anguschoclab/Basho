@@ -34,7 +34,7 @@ function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
 
 function mockUseGame(world: WorldState | null) {
   vi.mocked(GameContext.useGame).mockReturnValue({
-    state: { world: world ? { competition: {}, ...world } : world },
+    state: { world: world },
     advanceInterim: vi.fn(),
     advanceOneDay: vi.fn(),
     simulateAllBouts: vi.fn(),

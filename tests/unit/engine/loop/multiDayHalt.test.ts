@@ -24,7 +24,7 @@ vi.mock("@/engine/core/world", () => ({
 }));
 import * as worldEngine from "@/engine/core/world";
 
-const base = { pendingCrisis: undefined, pendingDecisions: [] } as unknown as WorldState;
+const base = { decisions: { pendingCrisis: undefined, pendingDecisions: [] } } as unknown as WorldState;
 
 describe("shouldHaltAdvance", () => {
   it("does not halt when there is no blocking decision", () => {
@@ -33,16 +33,20 @@ describe("shouldHaltAdvance", () => {
   it("halts when a pendingCrisis exists", () => {
     const w = {
       ...base,
-      pendingCrisis: { id: "c1", type: "loop_decision", title: "x", description: "x", options: [] },
+      decisions: { ...base.decisions,
+        pendingCrisis: { id: "c1", type: "loop_decision", title: "x", description: "x", options: [] },
+      },
     } as unknown as WorldState;
     expect(shouldHaltAdvance(w)).toBe(true);
   });
   it("halts when a required pendingDecision exists even without a crisis", () => {
     const w = {
       ...base,
-      pendingDecisions: [
+      decisions: { ...base.decisions,
+        pendingDecisions: [
         { id: "d1", type: "x", description: "x", deadlineWeek: 1, required: true, options: [] },
       ],
+      },
     } as unknown as WorldState;
     expect(shouldHaltAdvance(w)).toBe(true);
   });
@@ -51,10 +55,12 @@ describe("shouldHaltAdvance", () => {
   it("halts when pendingDecisions has a required decision AND pendingCrisis is already set", () => {
     const w = {
       ...base,
-      pendingCrisis: { id: "c1", type: "loop_decision", title: "x", description: "x", options: [] },
-      pendingDecisions: [
+      decisions: { ...base.decisions,
+        pendingCrisis: { id: "c1", type: "loop_decision", title: "x", description: "x", options: [] },
+        pendingDecisions: [
         { id: "d2", type: "y", description: "y", deadlineWeek: 2, required: true, options: [] },
       ],
+      },
     } as unknown as WorldState;
     expect(shouldHaltAdvance(w)).toBe(true);
   });
@@ -62,9 +68,11 @@ describe("shouldHaltAdvance", () => {
   it("does not halt when pendingDecisions has only non-required decisions", () => {
     const w = {
       ...base,
-      pendingDecisions: [
+      decisions: { ...base.decisions,
+        pendingDecisions: [
         { id: "d1", type: "x", description: "x", deadlineWeek: 1, required: false, options: [] },
       ],
+      },
     } as unknown as WorldState;
     expect(shouldHaltAdvance(w)).toBe(false);
   });
@@ -72,8 +80,10 @@ describe("shouldHaltAdvance", () => {
   it("does not halt when pendingDecisions is empty and no pendingCrisis", () => {
     const w = {
       ...base,
-      pendingDecisions: [],
-      pendingCrisis: undefined,
+      decisions: { ...base.decisions,
+        pendingDecisions: [],
+        pendingCrisis: undefined,
+      },
     } as unknown as WorldState;
     expect(shouldHaltAdvance(w)).toBe(false);
   });
@@ -81,8 +91,10 @@ describe("shouldHaltAdvance", () => {
   it("resolved decisions (removed from pendingDecisions) do not halt", () => {
     const w = {
       ...base,
-      pendingDecisions: [],
-      pendingCrisis: undefined,
+      decisions: { ...base.decisions,
+        pendingDecisions: [],
+        pendingCrisis: undefined,
+      },
     } as unknown as WorldState;
     expect(shouldHaltAdvance(w)).toBe(false);
   });
@@ -225,9 +237,9 @@ describe("advanceOneDay halt behavior", () => {
     // First advance: insolvency fires → pendingCrisis → the calendar day
     // is consumed but the basho-day tick is swallowed.
     const blocked = advanceOneDay(world);
-    expect(blocked.pendingCrisis?.type).toBe("loop_decision");
+    expect(blocked.decisions.pendingCrisis?.type).toBe("loop_decision");
     expect(blocked.competition.basho?.day).toBe(9);
-    const decisionId = blocked.pendingCrisis?.id as string;
+    const decisionId = blocked.decisions.pendingCrisis?.id as string;
     expect(decisionId).toBe("insolvency-test-seed-y2026-w10");
 
     // Player picks "austerity" — injects no cash, so the trigger (critical
@@ -235,13 +247,13 @@ describe("advanceOneDay halt behavior", () => {
     const resolved = resolveImpacts(blocked, [
       resolveLoopDecision(blocked, decisionId, "austerity"),
     ]);
-    expect(resolved.pendingCrisis).toBeUndefined();
-    expect(resolved.resolvedDecisionIds).toContain(decisionId);
+    expect(resolved.decisions.pendingCrisis).toBeUndefined();
+    expect(resolved.decisions.resolvedDecisionIds).toContain(decisionId);
 
     // Next advance: trigger still live, but the resolved id must not
     // re-issue — the basho proceeds instead of freezing again.
     const next = advanceOneDay(resolved);
-    expect(next.pendingCrisis).toBeUndefined();
+    expect(next.decisions.pendingCrisis).toBeUndefined();
     expect(next.competition.basho?.day).toBe(10);
 
     // …but a week rollover mints a NEW id, which still fires — suppression
@@ -251,10 +263,10 @@ describe("advanceOneDay halt behavior", () => {
     // unblocked — the w10 id is resolved), the second mints w11.
     const rolled = advanceOneDay({ ...next, runtime: { ...next.runtime, daysSinceLastWeeklyTick: 6 } });
     expect(rolled.week).toBe(11);
-    expect(rolled.pendingCrisis).toBeUndefined();
+    expect(rolled.decisions.pendingCrisis).toBeUndefined();
     const reblocked = advanceOneDay(rolled);
-    expect(reblocked.pendingCrisis?.type).toBe("loop_decision");
-    expect(reblocked.pendingCrisis?.id).toBe("insolvency-test-seed-y2026-w11");
+    expect(reblocked.decisions.pendingCrisis?.type).toBe("loop_decision");
+    expect(reblocked.decisions.pendingCrisis?.id).toBe("insolvency-test-seed-y2026-w11");
     expect(reblocked.competition.basho?.day).toBe(11);
   });
 
@@ -299,13 +311,13 @@ describe("advanceOneDay halt behavior", () => {
     });
 
     const next = advanceOneDay(world);
-    const crisisId = next.pendingCrisis?.id;
+    const crisisId = next.decisions.pendingCrisis?.id;
     expect(crisisId).toBe("insolvency-test-seed-y2026-w10");
     // The expired queue decision is consumed…
-    expect((next.pendingDecisions ?? []).some((d) => d.id === "training-y2026-w9")).toBe(false);
+    expect((next.decisions.pendingDecisions ?? []).some((d) => d.id === "training-y2026-w9")).toBe(false);
     // …but the promoted crisis decision must still be queued — the modal
     // resolves it via resolveLoopDecision's pendingDecisions lookup.
-    expect((next.pendingDecisions ?? []).some((d) => d.id === crisisId)).toBe(true);
+    expect((next.decisions.pendingDecisions ?? []).some((d) => d.id === crisisId)).toBe(true);
   });
 
   /**
@@ -351,7 +363,7 @@ describe("advanceOneDay halt behavior", () => {
     // run — and the deferred year boundary stays pending.
     const gateDay = advanceOneDay(world);
     expect(gateDay.week).toBe(11);
-    expect(gateDay.pendingCrisis?.id).toBe("insolvency-test-seed-y2026-w10");
+    expect(gateDay.decisions.pendingCrisis?.id).toBe("insolvency-test-seed-y2026-w10");
     expect(gateDay.runtime.daysSinceLastWeeklyTick).toBe(7);
     expect(gateDay.year).toBe(2026);
     expect(gateDay.competition.basho?.day).toBe(1);
@@ -360,21 +372,21 @@ describe("advanceOneDay halt behavior", () => {
     // the week genuinely rolled — so the NEXT tick legitimately mints the
     // new-week id (w11). The held gate must NOT re-roll the week.
     const afterW10 = resolveImpacts(gateDay, [
-      resolveLoopDecision(gateDay, gateDay.pendingCrisis!.id as string, "austerity"),
+      resolveLoopDecision(gateDay, gateDay.decisions.pendingCrisis!.id as string, "austerity"),
     ]);
     const w11Day = advanceOneDay(afterW10);
     expect(w11Day.week).toBe(11); // no free-run — still the rolled week
-    expect(w11Day.pendingCrisis?.id).toBe("insolvency-test-seed-y2026-w11");
+    expect(w11Day.decisions.pendingCrisis?.id).toBe("insolvency-test-seed-y2026-w11");
     expect(w11Day.runtime.daysSinceLastWeeklyTick).toBe(7);
     const afterW11 = resolveImpacts(w11Day, [
-      resolveLoopDecision(w11Day, w11Day.pendingCrisis!.id as string, "austerity"),
+      resolveLoopDecision(w11Day, w11Day.decisions.pendingCrisis!.id as string, "austerity"),
     ]);
 
     // First unblocked tick: the held gate fires — weekly pipeline runs, the
     // deferred year boundary is consumed (world.year rolls to 2027), the
     // counter resets, and the basho day advances.
     const debtDay = advanceOneDay(afterW11);
-    expect(debtDay.pendingCrisis).toBeUndefined();
+    expect(debtDay.decisions.pendingCrisis).toBeUndefined();
     expect(debtDay.runtime.daysSinceLastWeeklyTick).toBe(0);
     expect(debtDay.year).toBe(2027);
     expect(debtDay.transientContext?.pendingYearBoundary).toBeFalsy();
@@ -384,17 +396,17 @@ describe("advanceOneDay halt behavior", () => {
     // critical stable legitimately mints the same crisis under the new
     // year's tag on the next tick (one extra swallow, not a loop).
     const y27Day = advanceOneDay(debtDay);
-    expect(y27Day.pendingCrisis?.id).toBe("insolvency-test-seed-y2027-w11");
+    expect(y27Day.decisions.pendingCrisis?.id).toBe("insolvency-test-seed-y2027-w11");
     expect(y27Day.competition.basho?.day).toBe(2);
     const afterY27 = resolveImpacts(y27Day, [
-      resolveLoopDecision(y27Day, y27Day.pendingCrisis!.id as string, "austerity"),
+      resolveLoopDecision(y27Day, y27Day.decisions.pendingCrisis!.id as string, "austerity"),
     ]);
 
     // The basho then marches on clean ticks for the rest of the week.
     let marching = afterY27;
     for (let i = 0; i < 5; i++) {
       marching = advanceOneDay(marching);
-      expect(marching.pendingCrisis).toBeUndefined();
+      expect(marching.decisions.pendingCrisis).toBeUndefined();
     }
     expect(marching.week).toBe(11);
     expect(marching.competition.basho?.day).toBe(7);
@@ -403,12 +415,12 @@ describe("advanceOneDay halt behavior", () => {
     // already resolved → the tick proceeds instead of blocking.
     const crossed = advanceOneDay(marching);
     expect(crossed.week).toBe(12);
-    expect(crossed.pendingCrisis).toBeUndefined();
+    expect(crossed.decisions.pendingCrisis).toBeUndefined();
     expect(crossed.competition.basho?.day).toBe(8);
 
     // …and the week-12 crisis fires on the following tick — exactly once.
     const w12Day = advanceOneDay(crossed);
-    expect(w12Day.pendingCrisis?.id).toBe("insolvency-test-seed-y2027-w12");
+    expect(w12Day.decisions.pendingCrisis?.id).toBe("insolvency-test-seed-y2027-w12");
   });
 
   /**
@@ -443,16 +455,16 @@ describe("advanceOneDay halt behavior", () => {
     const afterFirst = resolveImpacts(world, [resolveLoopDecision(world, "d1", "opt")]);
     // d1 consumed; the next required decision promotes immediately —
     // no intervening tick, no burned day.
-    expect(afterFirst.pendingCrisis?.id).toBe("d2");
-    expect((afterFirst.pendingDecisions ?? []).map((d) => d.id)).toEqual(["d2", "d3"]);
+    expect(afterFirst.decisions.pendingCrisis?.id).toBe("d2");
+    expect((afterFirst.decisions.pendingDecisions ?? []).map((d) => d.id)).toEqual(["d2", "d3"]);
 
     const afterSecond = resolveImpacts(afterFirst, [resolveLoopDecision(afterFirst, "d2", "opt")]);
-    expect(afterSecond.pendingCrisis?.id).toBe("d3");
+    expect(afterSecond.decisions.pendingCrisis?.id).toBe("d3");
 
     const afterThird = resolveImpacts(afterSecond, [resolveLoopDecision(afterSecond, "d3", "opt")]);
     // Queue drained — nothing required left, crisis clears for real.
-    expect(afterThird.pendingCrisis).toBeUndefined();
-    expect(afterThird.pendingDecisions).toEqual([]);
+    expect(afterThird.decisions.pendingCrisis).toBeUndefined();
+    expect(afterThird.decisions.pendingDecisions).toEqual([]);
     // …and the very next tick is unblocked.
     expect(shouldBlockTick(afterThird)).toBe(false);
   });

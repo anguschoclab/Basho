@@ -399,8 +399,8 @@ function auditPooledArrayIds(ctx: AuditCtx): void {
   const { world, checkIdFieldInArray } = ctx;
   checkIdFieldInArray("history", world.history.ledger);
   checkIdFieldInArray("events.log", world.events?.log);
-  checkIdFieldInArray("pendingDecisions", world.pendingDecisions);
-  checkIdFieldInArray("pendingRikishiRequests", world.pendingRikishiRequests);
+  checkIdFieldInArray("pendingDecisions", world.decisions.pendingDecisions);
+  checkIdFieldInArray("pendingRikishiRequests", world.decisions.pendingRikishiRequests);
   checkIdFieldInArray("gyojiPool", world.gyojiPool);
   checkIdFieldInArray("shimpanPool", world.shimpanPool);
   checkIdFieldInArray("pendingExhibitions", world.competition.pendingExhibitions);
@@ -425,7 +425,7 @@ function auditPooledArrayRefs(ctx: AuditCtx): void {
     checkRef("lineage", e.mentorId, sets.lifetimeIds, "lineage mentorId");
     checkRef("lineage", e.menteeId, sets.lifetimeIds, "lineage menteeId");
   }
-  for (const q of world.pendingRikishiRequests ?? []) {
+  for (const q of world.decisions.pendingRikishiRequests ?? []) {
     checkRef(
       "pendingRikishiRequests",
       q.rikishiId,

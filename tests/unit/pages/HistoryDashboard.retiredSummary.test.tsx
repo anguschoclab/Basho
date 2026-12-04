@@ -107,6 +107,7 @@ function makeWorldWithRetired(
     runtime: {},
     recruitment: {},
     training: { heyaStates: new Map() }, competition: {},
+    decisions: {},
       economy: {},
     year: 2025,
     week: 1,

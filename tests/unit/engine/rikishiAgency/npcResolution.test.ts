@@ -49,7 +49,7 @@ function npcWorld(opts: {
   );
   world.playerHeyaId = "h-player";
   world.heyas.set("h-player", MockFactory.createHeya("h-player", {}));
-  world.pendingRikishiRequests = opts.requests ?? [];
+  world.decisions.pendingRikishiRequests = opts.requests ?? [];
   return world;
 }
 
@@ -89,7 +89,7 @@ describe("phase01_week_npc_ai — request resolution", () => {
     const next = resolveImpacts(world, [phase01_week_npc_ai(world)]);
     const r = next.rikishi.get("r1")!;
     expect(r.fatigue).toBeLessThan(85);
-    expect((next.pendingRikishiRequests ?? []).some((q) => q.id === "req-rest-1")).toBe(false);
+    expect((next.decisions.pendingRikishiRequests ?? []).some((q) => q.id === "req-rest-1")).toBe(false);
     expect(r.agency?.grantedCount ?? 0).toBeGreaterThan(0);
   });
 
@@ -104,6 +104,6 @@ describe("phase01_week_npc_ai — request resolution", () => {
     const r = next.rikishi.get("r1")!;
     expect(r.agency?.deniedCount).toBe(1);
     expect(r.behavior.stress).toBeGreaterThan(40);
-    expect((next.pendingRikishiRequests ?? []).some((q) => q.id === "req-rest-1")).toBe(false);
+    expect((next.decisions.pendingRikishiRequests ?? []).some((q) => q.id === "req-rest-1")).toBe(false);
   });
 });

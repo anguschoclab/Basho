@@ -68,7 +68,7 @@ export function countAlternatingRecords(
  * anything per division — computed here in a single pass.
  */
 export function findDivisionLeadingSibling(
-  world: Pick<WorldState, "currentBasho" | "rikishi">,
+  world: Pick<WorldState, "competition" | "rikishi">,
   focal: Rikishi
 ): { sibling: Rikishi; wins: number } | undefined {
   const standings = world.competition.basho?.standings;

@@ -140,7 +140,7 @@ export function makeMockHeya(id: string, overrides: Partial<Heya> = {}): Heya {
  * older test literals and are folded into world.history by this chokepoint —
  * they never exist on the returned world.
  */
-type MockWorldOverrides = Omit<Partial<WorldState>, "history" | "training"> & {
+export type MockWorldOverrides = Omit<Partial<WorldState>, "history" | "training"> & {
   history?: Partial<WorldState["history"]> | BashoResult[];
   historyIndex?: WorldState["history"]["historyIndex"];
   hallOfFame?: WorldState["history"]["hallOfFame"];
@@ -165,6 +165,11 @@ type MockWorldOverrides = Omit<Partial<WorldState>, "history" | "training"> & {
   globalCup?: WorldState["competition"]["globalCup"];
   attendanceState?: WorldState["competition"]["attendanceState"];
   pendingExhibitions?: WorldState["competition"]["pendingExhibitions"];
+  pendingCrisis?: WorldState["decisions"]["pendingCrisis"];
+  pendingDecisions?: WorldState["decisions"]["pendingDecisions"];
+  resolvedDecisionIds?: WorldState["decisions"]["resolvedDecisionIds"];
+  pendingRikishiRequests?: WorldState["decisions"]["pendingRikishiRequests"];
+  pendingDegeikoInvites?: WorldState["decisions"]["pendingDegeikoInvites"];
   currentBashoName?: WorldState["competition"]["bashoName"];
   currentBanzuke?: WorldState["competition"]["banzuke"];
 };
@@ -232,6 +237,16 @@ function competitionFromOverrides(overrides: MockWorldOverrides): WorldState["co
   return nested;
 }
 
+function decisionsFromOverrides(overrides: MockWorldOverrides): WorldState["decisions"] {
+  const nested: Record<string, unknown> = { ...(overrides.decisions ?? {}) };
+  if (overrides.pendingCrisis !== undefined) nested.pendingCrisis = overrides.pendingCrisis;
+  if (overrides.pendingDecisions !== undefined) nested.pendingDecisions = overrides.pendingDecisions;
+  if (overrides.resolvedDecisionIds !== undefined) nested.resolvedDecisionIds = overrides.resolvedDecisionIds;
+  if (overrides.pendingRikishiRequests !== undefined) nested.pendingRikishiRequests = overrides.pendingRikishiRequests;
+  if (overrides.pendingDegeikoInvites !== undefined) nested.pendingDegeikoInvites = overrides.pendingDegeikoInvites;
+  return nested as WorldState["decisions"];
+}
+
 export function makeMockWorld(overrides: MockWorldOverrides = {}): WorldState {
   const {
     history: _historyOverride,
@@ -261,6 +276,12 @@ export function makeMockWorld(overrides: MockWorldOverrides = {}): WorldState {
     globalCup: _globalCup,
     attendanceState: _attendanceState,
     pendingExhibitions: _pendingExhibitions,
+    pendingCrisis: _pendingCrisis,
+    pendingDecisions: _pendingDecisions,
+    resolvedDecisionIds: _resolvedDecisionIds,
+    pendingRikishiRequests: _pendingRikishiRequests,
+    pendingDegeikoInvites: _pendingDegeikoInvites,
+    decisions: _decisionsOverride,
     ...worldOverrides
   } = overrides;
   const seed = overrides.seed || "test-seed";
@@ -309,6 +330,7 @@ export function makeMockWorld(overrides: MockWorldOverrides = {}): WorldState {
     history: historyFromOverrides(overrides),
     training: trainingFromOverrides(overrides),
     competition: competitionFromOverrides(overrides),
+    decisions: decisionsFromOverrides(overrides),
   } as WorldState;
 }
 

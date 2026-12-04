@@ -34,10 +34,15 @@ export const WORLDSTATE_SEGMENTS = {
     // so the segment entry is the substructure itself.
     "recruitment",
   ],
+  decisions: [
+    // MIGRATED: the five decision/request-lifecycle subfields now live inside
+    // world.decisions physically — the map classifies top-level fields,
+    // so the segment entry is the substructure itself.
+    "decisions",
+  ],
   narrative: [
-    "events", "activeChains", "chainCooldowns", "pendingDecisions",
-    "resolvedDecisionIds", "pendingRikishiRequests", "pendingDegeikoInvites",
-    "chronicle", "pendingCrisis", "rivalriesState", "culture",
+    "events", "activeChains", "chainCooldowns",
+    "chronicle", "rivalriesState", "culture",
   ],
   history: [
     // MIGRATED: the ten history/records subfields now live inside

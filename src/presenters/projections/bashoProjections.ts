@@ -28,7 +28,7 @@ import { isSanyakuBout, KORE_YORI_SANYAKU_ANNOUNCEMENT } from "@/constants/engin
 
 function projectDayMatches(
   world: WorldState,
-  allMatches: NonNullable<WorldState["currentBasho"]>["matches"],
+  allMatches: NonNullable<WorldState["competition"]["basho"]>["matches"],
   targetDay: number,
   playerRikishiIds: ReadonlySet<string>
 ): { matches: BoutMatchUI[]; completedBouts: number } {
@@ -74,7 +74,7 @@ function projectDayMatches(
  * day has not been finalized yet.
  */
 function projectAttendance(
-  basho: NonNullable<WorldState["currentBasho"]>,
+  basho: NonNullable<WorldState["competition"]["basho"]>,
   day: number
 ): import("@/presenters/uiDigestTypes").BashoAttendanceProjection | undefined {
   const entry = basho.attendance?.days.find((d) => d.day === day);

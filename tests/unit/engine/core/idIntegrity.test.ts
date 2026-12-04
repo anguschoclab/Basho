@@ -286,7 +286,7 @@ describe("validateWorldIdIntegrity — pooled arrays", () => {
 
   it("flags duplicate ids in pendingDecisions", () => {
     const world = makeCleanWorld();
-    world.pendingDecisions = [{ id: "d1" }, { id: "d1" }] as never;
+    world.decisions.pendingDecisions = [{ id: "d1" }, { id: "d1" }] as never;
     expect(
       hasViolation(validateWorldIdIntegrity(world), "duplicate_id", "pendingDecisions", "d1")
     ).toBe(true);
@@ -327,7 +327,7 @@ describe("validateWorldIdIntegrity — pooled arrays", () => {
 
   it("flags duplicate ids and dangling refs in pendingRikishiRequests", () => {
     const world = makeCleanWorld();
-    world.pendingRikishiRequests = [
+    world.decisions.pendingRikishiRequests = [
       { id: "q1", rikishiId: "r1", heyaId: "h1" },
       { id: "q1", rikishiId: "ghost", heyaId: "ghost2" },
     ] as never;

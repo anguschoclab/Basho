@@ -19,7 +19,7 @@ import type { GlobalCupParticipant } from "@/engine/types/globalCup";
 import type { WorldState } from "@/presenters/uiDigest";
 import type { projectGlobalCup } from "@/presenters/projections/globalCupProjections";
 
-type GlobalCupState = NonNullable<WorldState["globalCup"]>;
+type GlobalCupState = NonNullable<WorldState["competition"]["globalCup"]>;
 type CupProjection = ReturnType<typeof projectGlobalCup>;
 
 const CUP_PHASE_LABELS: Record<string, { label: string; description: string }> = {

@@ -89,7 +89,7 @@ describe("WorldState decisions segment — structural contract", () => {
   });
 
   it("the segmentation map classifies the decisions substructure, not the flat fields", () => {
-    const allEntries = Object.values(WORLDSTATE_SEGMENTS).flat();
+    const allEntries: string[] = Object.values(WORLDSTATE_SEGMENTS).flat();
     expect(
       allEntries.includes("decisions"),
       'segmentation map must classify the "decisions" substructure itself',

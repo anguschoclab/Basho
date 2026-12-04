@@ -7,7 +7,7 @@ import type { WorldState } from "@/engine/types/world";
  *
  * Why check `pendingDecisions` when `evaluatePendingDecisions` already promotes
  * the first blocking decision to `pendingCrisis`? Because promotion only fires
- * when `!world.pendingCrisis` — once a crisis is set, subsequent required
+ * when `!world.decisions.pendingCrisis` — once a crisis is set, subsequent required
  * decisions accumulate in `pendingDecisions` without being promoted. This
  * check ensures those accumulated decisions also halt the loop.
  *
@@ -29,7 +29,7 @@ import type { WorldState } from "@/engine/types/world";
 
 /** Conditions that legitimately swallow the remainder of a single day-tick. */
 export function shouldBlockTick(world: WorldState): boolean {
-  if (world.pendingCrisis) return true;
+  if (world.decisions.pendingCrisis) return true;
 
   // Basho termination is interactive — "End Basho" in the UI calls `endBasho`
   // and no pipeline phase transitions out of `active_basho`. A multi-day
@@ -39,18 +39,18 @@ export function shouldBlockTick(world: WorldState): boolean {
     return true;
   }
 
-  return (world.pendingDecisions ?? []).some((d) => d.required);
+  return (world.decisions.pendingDecisions ?? []).some((d) => d.required);
 }
 
 export function shouldHaltAdvance(world: WorldState): boolean {
   if (shouldBlockTick(world)) return true;
 
-  const decisions = world.pendingDecisions ?? [];
+  const decisions = world.decisions.pendingDecisions ?? [];
 
   const weekTag = `-y${world.year}-w${world.week}`;
   if (decisions.some((d) => d.id.endsWith(weekTag))) return true;
 
-  if ((world.pendingRikishiRequests ?? []).some((q) => q.createdWeek === world.week)) {
+  if ((world.decisions.pendingRikishiRequests ?? []).some((q) => q.createdWeek === world.week)) {
     return true;
   }
 

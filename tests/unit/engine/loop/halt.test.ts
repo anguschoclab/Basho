@@ -2,14 +2,39 @@ import { describe, it, expect } from "vitest";
 import { shouldHaltAdvance } from "@/engine/npc/decision/shouldHaltAdvance";
 import type { WorldState } from "@/engine/types/world";
 
-function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
+type LegacyDecisionOverrides = {
+  pendingCrisis?: WorldState["decisions"]["pendingCrisis"];
+  pendingDecisions?: WorldState["decisions"]["pendingDecisions"];
+  resolvedDecisionIds?: WorldState["decisions"]["resolvedDecisionIds"];
+  pendingRikishiRequests?: WorldState["decisions"]["pendingRikishiRequests"];
+  pendingDegeikoInvites?: WorldState["decisions"]["pendingDegeikoInvites"];
+};
+
+function makeWorld(overrides: Partial<WorldState> & LegacyDecisionOverrides = {}): WorldState {
+  const {
+    pendingCrisis,
+    pendingDecisions,
+    resolvedDecisionIds,
+    pendingRikishiRequests,
+    pendingDegeikoInvites,
+    decisions: _decisionsRaw,
+    ...rest
+  } = overrides;
   return {
     competition: {},
+    decisions: {
+      ...(overrides.decisions ?? {}),
+      ...(pendingCrisis !== undefined ? { pendingCrisis } : {}),
+      ...(pendingDecisions !== undefined ? { pendingDecisions } : {}),
+      ...(resolvedDecisionIds !== undefined ? { resolvedDecisionIds } : {}),
+      ...(pendingRikishiRequests !== undefined ? { pendingRikishiRequests } : {}),
+      ...(pendingDegeikoInvites !== undefined ? { pendingDegeikoInvites } : {}),
+    },
     year: 2025,
     week: 1,
     dayIndexGlobal: 0,
     cyclePhase: "interim",
-    ...overrides,
+    ...rest,
   } as unknown as WorldState;
 }
 
@@ -83,7 +108,7 @@ describe("P1.4: shouldHaltAdvance", () => {
       competition: {
         basho: {
     day: 16 },
-      } as unknown as WorldState["currentBasho"],
+      } as unknown as WorldState["competition"]["basho"],
     });
     expect(shouldHaltAdvance(world)).toBe(true);
   });
@@ -94,7 +119,7 @@ describe("P1.4: shouldHaltAdvance", () => {
       competition: {
         basho: {
     day: 15 },
-      } as unknown as WorldState["currentBasho"],
+      } as unknown as WorldState["competition"]["basho"],
     });
     expect(shouldHaltAdvance(world)).toBe(false);
   });
@@ -105,7 +130,7 @@ describe("P1.4: shouldHaltAdvance", () => {
       competition: {
         basho: {
     day: 20 },
-      } as unknown as WorldState["currentBasho"],
+      } as unknown as WorldState["competition"]["basho"],
     });
     expect(shouldHaltAdvance(world)).toBe(false);
   });
@@ -116,7 +141,7 @@ describe("P1.4: shouldHaltAdvance", () => {
       competition: {
         basho: {
     day: 16 },
-      } as unknown as WorldState["currentBasho"],
+      } as unknown as WorldState["competition"]["basho"],
       pendingDecisions: [{ id: "d1", required: true } as any],
     });
     expect(shouldHaltAdvance(world)).toBe(true);

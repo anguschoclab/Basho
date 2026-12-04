@@ -49,7 +49,7 @@ export function detectDueDecisions(world: WorldState): LoopDecision[] {
   const currentWeek = world.week ?? 1;
   const playerHeyaId = world.playerHeyaId;
   const playerHeya = getPlayerHeya(world);
-  const existing = world.pendingDecisions ?? [];
+  const existing = world.decisions.pendingDecisions ?? [];
   if (!playerHeya) return out;
 
   // Decision 1: Pre-basho readiness (BLOCKING)
@@ -160,7 +160,7 @@ export function detectDueDecisions(world: WorldState): LoopDecision[] {
   // the rikishi scheduled — and re-issuing re-sets pendingCrisis, which
   // soft-locks the advance loop (each blocked tick burns a calendar day
   // while bashoDay stays frozen; observed e2e: day 9 for 10+ days).
-  const resolved = new Set(world.resolvedDecisionIds ?? []);
+  const resolved = new Set(world.decisions.resolvedDecisionIds ?? []);
   return resolved.size === 0 ? out : out.filter((d) => !resolved.has(d.id));
 }
 
@@ -172,7 +172,7 @@ function pushDegeikoInvites(
   out: LoopDecision[]
 ): void {
   if (!playerHeyaId) return;
-  for (const inv of world.pendingDegeikoInvites ?? []) {
+  for (const inv of world.decisions.pendingDegeikoInvites ?? []) {
     const from = world.heyas.get(inv.fromHeyaId);
     const decisionId = `degeiko_${inv.id}`;
     if (existing.some((d) => d.id === decisionId)) continue;
@@ -262,7 +262,7 @@ function pushRikishiRequestDecisions(
   existing: LoopDecision[],
   out: LoopDecision[]
 ): void {
-  for (const req of world.pendingRikishiRequests ?? []) {
+  for (const req of world.decisions.pendingRikishiRequests ?? []) {
     if (req.heyaId !== playerHeyaId) continue;
     const r = world.rikishi.get(req.rikishiId);
     if (!r || r.isRetired) continue;
@@ -293,23 +293,23 @@ const REQUEST_LABELS: Record<RikishiRequestType, string> = {
 
 /**
  * Evaluate world state and return any new pending decisions as a StateImpact.
- * Non-blocking decisions are appended; blocking decisions set `world.pendingCrisis`.
+ * Non-blocking decisions are appended; blocking decisions set `world.decisions.pendingCrisis`.
  */
 export function evaluatePendingDecisions(world: WorldState): StateImpact {
   const builder = createImpactBuilder("evaluatePendingDecisions");
   if (world.runtime.autonomousSim) return builder.build();
 
-  const existing = world.pendingDecisions ?? [];
+  const existing = world.decisions.pendingDecisions ?? [];
   const newDecisions = detectDueDecisions(world);
 
   if (newDecisions.length > 0) {
-    builder.updateWorldField("pendingDecisions", enqueueDecisions(existing, newDecisions));
+    builder.updateDecisions({ pendingDecisions: enqueueDecisions(existing, newDecisions) });
   }
 
   const blocking = [...existing, ...newDecisions].filter((d) => d.required);
-  if (blocking.length > 0 && !world.pendingCrisis) {
+  if (blocking.length > 0 && !world.decisions.pendingCrisis) {
     const first = blocking[0];
-    builder.updateWorldField("pendingCrisis", {
+    builder.updateDecisions({ pendingCrisis: {
       id: first.id,
       type: "loop_decision",
       title: first.description,
@@ -323,7 +323,7 @@ export function evaluatePendingDecisions(world: WorldState): StateImpact {
         label: o.label,
         description: o.impact,
       })),
-    });
+    } });
   }
 
   return builder.build();
@@ -466,13 +466,12 @@ export function applyDecisionEffect(
   }
   if (decisionType === "rikishi_request" && decisionId) {
     const reqId = decisionId.startsWith("rikreq_") ? decisionId.slice("rikreq_".length) : "";
-    const req = (world.pendingRikishiRequests ?? []).find((q) => q.id === reqId);
+    const req = (world.decisions.pendingRikishiRequests ?? []).find((q) => q.id === reqId);
     if (req) {
       applyRequestOutcome(world, builder, req, optionId === "grant");
-      builder.updateWorldField(
-        "pendingRikishiRequests",
-        (world.pendingRikishiRequests ?? []).filter((q) => q.id !== reqId)
-      );
+      builder.updateDecisions({
+        pendingRikishiRequests: (world.decisions.pendingRikishiRequests ?? []).filter((q) => q.id !== reqId),
+      });
     }
   }
   if (decisionType === "degeiko_invite" && decisionId) {
@@ -492,11 +491,10 @@ function applyDegeikoInviteOutcome(
   hostHeyaName: string | undefined
 ): void {
   const invId = decisionId.startsWith("degeiko_") ? decisionId.slice("degeiko_".length) : "";
-  const invite = (world.pendingDegeikoInvites ?? []).find((i) => i.id === invId);
-  builder.updateWorldField(
-    "pendingDegeikoInvites",
-    (world.pendingDegeikoInvites ?? []).filter((i) => i.id !== invId)
-  );
+  const invite = (world.decisions.pendingDegeikoInvites ?? []).find((i) => i.id === invId);
+  builder.updateDecisions({
+    pendingDegeikoInvites: (world.decisions.pendingDegeikoInvites ?? []).filter((i) => i.id !== invId),
+  });
   if (!invite) return;
   const guest = world.heyas.get(invite.fromHeyaId);
   if (optionId === "accept") {
@@ -588,11 +586,11 @@ function decisionConsequenceSummary(
  */
 export function promoteNextBlockingDecision(
   builder: ImpactBuilder,
-  remaining: WorldState["pendingDecisions"]
+  remaining: WorldState["decisions"]["pendingDecisions"]
 ): void {
   const next = (remaining ?? []).find((d) => d.required);
   if (!next) return;
-  builder.updateWorldField("pendingCrisis", {
+  builder.updateDecisions({ pendingCrisis: {
     id: next.id,
     type: "loop_decision",
     title: next.description,
@@ -600,7 +598,7 @@ export function promoteNextBlockingDecision(
     // No impactGenerator on stored options — functions can't survive
     // structuredClone or JSON saves (see evaluatePendingDecisions).
     options: next.options.map((o) => ({ id: o.id, label: o.label, description: o.impact })),
-  });
+  } });
 }
 
 /**
@@ -613,7 +611,7 @@ export function resolveLoopDecision(
   optionId: string
 ): StateImpact {
   const builder = createImpactBuilder("resolveLoopDecision");
-  const decisions = world.pendingDecisions ?? [];
+  const decisions = world.decisions.pendingDecisions ?? [];
   const decision = decisions.find((d) => d.id === decisionId);
 
   if (!decision) {
@@ -622,30 +620,24 @@ export function resolveLoopDecision(
     // same shape). If this id IS the blocking crisis, still clear it —
     // otherwise the modal is unresolvable and shouldBlockTick swallows every
     // subsequent tick. The option's effect can't apply without the decision.
-    if (world.pendingCrisis?.id === decisionId) {
-      builder.updateWorldField("pendingCrisis", undefined);
+    if (world.decisions.pendingCrisis?.id === decisionId) {
+      builder.updateDecisions({ pendingCrisis: undefined });
       promoteNextBlockingDecision(builder, decisions);
-      builder.updateWorldField(
-        "resolvedDecisionIds",
-        [...(world.resolvedDecisionIds ?? []), decisionId].slice(-RESOLVED_DECISION_ID_CAP)
-      );
+      builder.updateDecisions({ resolvedDecisionIds: [...(world.decisions.resolvedDecisionIds ?? []), decisionId].slice(-RESOLVED_DECISION_ID_CAP) });
     }
     return builder.build();
   }
 
   // Remove the resolved decision
   const remaining = decisions.filter((d) => d.id !== decisionId);
-  builder.updateWorldField("pendingDecisions", remaining);
-  builder.updateWorldField(
-    "resolvedDecisionIds",
-    [...(world.resolvedDecisionIds ?? []), decisionId].slice(-RESOLVED_DECISION_ID_CAP)
-  );
+  builder.updateDecisions({ pendingDecisions: remaining });
+  builder.updateDecisions({ resolvedDecisionIds: [...(world.decisions.resolvedDecisionIds ?? []), decisionId].slice(-RESOLVED_DECISION_ID_CAP) });
 
   // Clear pendingCrisis if this was the blocking decision — then immediately
   // promote the next required decision from the queue so a backlog drains
   // back-to-back instead of one modal (and one burned day) per tick.
-  if (world.pendingCrisis?.id === decisionId) {
-    builder.updateWorldField("pendingCrisis", undefined);
+  if (world.decisions.pendingCrisis?.id === decisionId) {
+    builder.updateDecisions({ pendingCrisis: undefined });
     promoteNextBlockingDecision(builder, remaining);
   }
 
@@ -742,10 +734,7 @@ export function autonomouslyResolveDecisions(
   // period-deterministic id on the next tick (same suppression as the
   // interactive resolveLoopDecision path).
   if (resolvedIds.length > 0) {
-    builder.updateWorldField(
-      "resolvedDecisionIds",
-      [...(world.resolvedDecisionIds ?? []), ...resolvedIds].slice(-RESOLVED_DECISION_ID_CAP)
-    );
+    builder.updateDecisions({ resolvedDecisionIds: [...(world.decisions.resolvedDecisionIds ?? []), ...resolvedIds].slice(-RESOLVED_DECISION_ID_CAP) });
   }
   return builder.build();
 }
@@ -772,7 +761,7 @@ const QUEUE_DEFAULTS: Record<string, string> = {
 export function applyExpiredQueueDefaults(world: WorldState): StateImpact {
   const builder = createImpactBuilder("applyExpiredQueueDefaults");
   if (world.runtime.autonomousSim) return builder.build();
-  const decisions = world.pendingDecisions ?? [];
+  const decisions = world.decisions.pendingDecisions ?? [];
   const currentWeek = world.week ?? 1;
   const heya = getPlayerHeya(world);
 
@@ -805,6 +794,6 @@ export function applyExpiredQueueDefaults(world: WorldState): StateImpact {
   }
 
   const remaining = decisions.filter((d) => !expired.includes(d));
-  builder.updateWorldField("pendingDecisions", remaining);
+  builder.updateDecisions({ pendingDecisions: remaining });
   return builder.build();
 }

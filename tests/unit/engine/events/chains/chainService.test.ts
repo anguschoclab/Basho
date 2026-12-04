@@ -55,7 +55,7 @@ describe("tickWeekEventChains", () => {
   it("emits a chain_stage pendingDecision for a due stage", () => {
     const { world } = makeWorld();
     const impact = tickWeekEventChains(world);
-    const decisions = impact.worldFields?.pendingDecisions as Array<{
+    const decisions = impact.decisionsUpdates?.pendingDecisions as Array<{
       id: string;
       type: string;
       description: string;
@@ -71,7 +71,7 @@ describe("tickWeekEventChains", () => {
 
   it("does not double-emit when the decision already exists", () => {
     const { world } = makeWorld();
-    world.pendingDecisions = [
+    world.decisions.pendingDecisions = [
       {
         id: "chain_chain-bullying-y0-w5",
         type: "chain_stage",
@@ -82,7 +82,7 @@ describe("tickWeekEventChains", () => {
       },
     ];
     const impact = tickWeekEventChains(world);
-    const decisions = (impact.worldFields?.pendingDecisions ?? []) as Array<{ id: string }>;
+    const decisions = (impact.decisionsUpdates?.pendingDecisions ?? []) as Array<{ id: string }>;
     expect(decisions.filter((d) => d.id === "chain_chain-bullying-y0-w5").length).toBe(1);
   });
 
@@ -90,7 +90,7 @@ describe("tickWeekEventChains", () => {
     const { world } = makeWorld();
     world.runtime.autonomousSim = true;
     const impact = tickWeekEventChains(world);
-    expect(impact.worldFields?.pendingDecisions).toBeUndefined();
+    expect(impact.decisionsUpdates?.pendingDecisions).toBeUndefined();
     // bullying stage0 first option ("intervene") advances to "confrontation"
     const active = impact.worldFields?.activeChains as Record<
       string,
@@ -208,7 +208,7 @@ describe("chain_stage integration with LoopDecisionEngine", () => {
 
   it("resolveLoopDecision routes chain_stage decisions through the registry", () => {
     const { world } = makeWorld();
-    world.pendingDecisions = [
+    world.decisions.pendingDecisions = [
       {
         id: "chain_chain-bullying-y0-w5",
         type: "chain_stage",
@@ -222,7 +222,7 @@ describe("chain_stage integration with LoopDecisionEngine", () => {
       },
     ];
     const impact = resolveLoopDecision(world, "chain_chain-bullying-y0-w5", "intervene");
-    const decisions = impact.worldFields?.pendingDecisions as Array<{ id: string }>;
+    const decisions = impact.decisionsUpdates?.pendingDecisions as Array<{ id: string }>;
     expect(decisions.length).toBe(0);
     const active = impact.worldFields?.activeChains as Record<string, { stageIdx: number }>;
     expect(active["chain-bullying-y0-w5"].stageIdx).toBe(1);
@@ -230,7 +230,7 @@ describe("chain_stage integration with LoopDecisionEngine", () => {
 
   it("applyExpiredQueueDefaults resolves an expired chain decision via default", () => {
     const { world } = makeWorld();
-    world.pendingDecisions = [
+    world.decisions.pendingDecisions = [
       {
         id: "chain_chain-bullying-y0-w5",
         type: "chain_stage",
@@ -244,7 +244,7 @@ describe("chain_stage integration with LoopDecisionEngine", () => {
       },
     ];
     const impact = applyExpiredQueueDefaults(world);
-    const decisions = impact.worldFields?.pendingDecisions as Array<{ id: string }>;
+    const decisions = impact.decisionsUpdates?.pendingDecisions as Array<{ id: string }>;
     expect(decisions.length).toBe(0);
     // "first" default → option[0] = intervene → advances to stage 1
     const active = impact.worldFields?.activeChains as Record<string, { stageIdx: number }>;

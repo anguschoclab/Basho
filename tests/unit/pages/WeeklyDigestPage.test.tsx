@@ -31,7 +31,7 @@ describe("WeeklyDigestPage", () => {
   it("renders without crashing", () => {
     vi.spyOn(GameContext, "useGame").mockReturnValue({
       state: {
-        world: { week: 5, year: 2025 } as any,
+        world: { week: 5, year: 2025, competition: {}, decisions: {} } as any,
       },
       digest: {
         time: { label: "2025 — Week 5 (interim)" },
@@ -51,7 +51,7 @@ describe("WeeklyDigestPage", () => {
   it("displays digest sections", () => {
     vi.spyOn(GameContext, "useGame").mockReturnValue({
       state: {
-        world: { week: 5, year: 2025 } as any,
+        world: { week: 5, year: 2025, competition: {}, decisions: {} } as any,
       },
       digest: {
         time: { label: "2025 — Week 5 (interim)" },

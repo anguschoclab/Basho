@@ -22,7 +22,7 @@ import { DIVISIONS, DIVISION_NAMES } from "@/constants/engine/rankDisplay";
 import { getRikishi } from "@/presenters/worldAccess";
 import type { WorldState } from "@/presenters/uiDigest";
 
-type BashoMatch = NonNullable<WorldState["currentBasho"]>["matches"][number];
+type BashoMatch = NonNullable<WorldState["competition"]["basho"]>["matches"][number];
 
 /** Filter card — division select + day select (rest days marked). */
 export function ScheduleFilters({

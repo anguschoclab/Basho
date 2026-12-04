@@ -243,7 +243,7 @@ describe("TalentPoolStateService — candidate removal via tickTalentPoolYear", 
       ],
       dedupe: {},
     };
-    world.pendingRikishiRequests = [
+    world.decisions.pendingRikishiRequests = [
       {
         id: "req-1",
         rikishiId: "person_old-1",

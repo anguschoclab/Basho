@@ -162,6 +162,14 @@ export interface SerializedTrainingState {
 }
 
 /** Serialized competition segment — fields migrate incrementally; both current entries are JSON-safe. */
+export interface SerializedDecisionsState {
+  pendingCrisis?: import("@/engine/types/world").DecisionsState["pendingCrisis"];
+  pendingDecisions?: import("@/engine/types/world").DecisionsState["pendingDecisions"];
+  resolvedDecisionIds?: string[];
+  pendingRikishiRequests?: import("@/engine/types/world").DecisionsState["pendingRikishiRequests"];
+  pendingDegeikoInvites?: import("@/engine/types/world").DecisionsState["pendingDegeikoInvites"];
+}
+
 export interface SerializedCompetitionState {
   bashoName?: BashoName;
   banzuke?: import("@/engine/types/banzuke").BanzukeSnapshot;
@@ -186,6 +194,7 @@ export interface SerializedWorldState {
   week: number;
   cyclePhase: CyclePhase;
   competition?: SerializedCompetitionState;
+  decisions?: SerializedDecisionsState;
 
   heyas: IdMap<Heya>;
   closedHeyas: IdMap<ClosedHeyaRecord>;
@@ -261,13 +270,8 @@ export interface SerializedWorldState {
   heyaBrandIdentities?: IdMap<import("@/engine/types/keshoMawashi").HeyaBrandIdentity>;
 
   // ── Pending / in-flight state ───────────────────────────────────────────
-  pendingCrisis?: WorldState["pendingCrisis"];
-  pendingDecisions?: WorldState["pendingDecisions"];
-  resolvedDecisionIds?: WorldState["resolvedDecisionIds"];
   activeChains?: WorldState["activeChains"];
   chainCooldowns?: WorldState["chainCooldowns"];
-  pendingRikishiRequests?: WorldState["pendingRikishiRequests"];
-  pendingDegeikoInvites?: WorldState["pendingDegeikoInvites"];
 
   // ── NPC & scheduling internals ──────────────────────────────────────────
   isInitialSeed?: boolean;
@@ -315,7 +319,8 @@ export type SaveVersion =
   | "1.14.0"
   | "1.15.0"
   | "1.16.0"
-  | "1.17.0";
+  | "1.17.0"
+  | "1.18.0";
 
 /** All recognized save versions (oldest first). Used by SaveSlotService and MigrationService. */
 export const KNOWN_SAVE_VERSIONS: readonly SaveVersion[] = [
@@ -337,10 +342,11 @@ export const KNOWN_SAVE_VERSIONS: readonly SaveVersion[] = [
   "1.15.0",
   "1.16.0",
   "1.17.0",
+  "1.18.0",
 ] as const;
 
 /** The version new saves are written with. */
-export const CURRENT_SAVE_VERSION: SaveVersion = "1.17.0";
+export const CURRENT_SAVE_VERSION: SaveVersion = "1.18.0";
 
 /** Defines the structure for save game. */
 export interface SaveGame {

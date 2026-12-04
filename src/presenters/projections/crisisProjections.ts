@@ -22,7 +22,7 @@ export interface CrisisProjection {
 export function projectCrisisData(world: WorldState): CrisisProjection {
   const playerHeya = getPlayerHeya(world);
   const activeCrisis = playerHeya?.activeCrisis || null;
-  const pendingCrisis = world.pendingCrisis || null;
+  const pendingCrisis = world.decisions.pendingCrisis || null;
 
   return {
     isActive: !!activeCrisis || !!pendingCrisis,
@@ -37,14 +37,14 @@ export function projectCrisisData(world: WorldState): CrisisProjection {
  * Check if there's a pending crisis that needs attention
  */
 export function hasPendingCrisis(world: WorldState): boolean {
-  return !!world.pendingCrisis;
+  return !!world.decisions.pendingCrisis;
 }
 
 /**
  * Get the pending crisis details
  */
 export function getPendingCrisis(world: WorldState): ActiveCrisis | null {
-  return world.pendingCrisis || null;
+  return world.decisions.pendingCrisis || null;
 }
 
 /**

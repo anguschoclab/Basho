@@ -27,7 +27,7 @@ export default function WeeklyDigestPage() {
   }
 
   const weekLabel = `${world.year ?? DEFAULT_START_YEAR} — Week ${world.week ?? 0}`;
-  const decisions = world.pendingDecisions ?? [];
+  const decisions = world.decisions.pendingDecisions ?? [];
 
   return (
     <AppLayout pageTitle="Weekly Report">

@@ -20,7 +20,7 @@ export interface CrisisOption {
   /**
    * Live resolver for the option's engine effect. Present on registry
    * crises; intentionally absent on crises stored in world state
-   * (`world.pendingCrisis`, `heya.activeCrisis`) — functions cannot
+   * (`world.decisions.pendingCrisis`, `heya.activeCrisis`) — functions cannot
    * survive structuredClone/JSON persistence, so stored crises carry
    * only serializable fields and resolvers re-derive the effect.
    */

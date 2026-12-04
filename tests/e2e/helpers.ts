@@ -43,19 +43,23 @@ export interface SerializedWorld {
     unknown
   >;
   playerHeyaId?: string;
-  pendingCrisis?: { id?: string; type?: string } | null;
-  currentBasho?:
-    | ({
-        day?: number;
-        currentDay?: number;
-        bashoName?: string;
-        year?: number;
-        matches?: unknown[];
-      } & Record<string, unknown>)
-    | null;
-  competition?: {
+  competition: {
+    basho?:
+      | ({
+          day?: number;
+          currentDay?: number;
+          bashoName?: string;
+          year?: number;
+          matches?: unknown[];
+        } & Record<string, unknown>)
+      | null;
     bashoName?: string;
     banzuke?: BanzukeSnapshot | null;
+    yokozunaVacancyStreak?: number;
+  };
+  decisions: {
+    pendingCrisis?: { id?: string; type?: string } | null;
+    pendingDecisions?: Array<{ id?: string; required?: boolean }>;
   };
   history: {
     ledger: BashoResult[];
@@ -65,7 +69,6 @@ export interface SerializedWorld {
   rikishi?: Record<string, Rikishi>;
   historicalRikishi?: Record<string, unknown>;
   events?: { log?: Array<Record<string, unknown>> };
-  yokozunaVacancyStreak?: number;
   meta?: Record<string, unknown>;
   [key: string]: unknown;
 }
@@ -85,14 +88,19 @@ export interface LiveWorldMeta {
   year?: number;
   calendar: { month?: number; currentDay?: number; currentWeek?: number } | null;
   playerHeyaId?: string;
-  pendingCrisis: { id?: string } | null;
-  currentBasho: { day?: number; matchCount: number } | null;
+  competition: {
+    basho: { day?: number; matchCount: number } | null;
+    yokozunaVacancyStreak: number;
+  };
+  decisions: {
+    pendingCrisis: { id?: string } | null;
+  };
   historyLength: number;
   awardLogLength: number;
   rikishiCount: number;
   banzukeIndexLength: number;
-  competition: { yokozunaVacancyStreak: number;
-  requiredDecisionCount: number; },}
+  requiredDecisionCount: number;
+}
 
 /** Live in-page world handle shape (Maps still live — unlike SerializedWorld). */
 interface LiveWorldHandle {
@@ -103,16 +111,20 @@ interface LiveWorldHandle {
   year?: number;
   calendar?: { month?: number; currentDay?: number; currentWeek?: number };
   playerHeyaId?: string;
-  pendingCrisis?: { id?: string; type?: string } | null;
-  currentBasho?: { day?: number; currentDay?: number; matches?: unknown[] } | null;
+  competition: {
+    basho?: { day?: number; currentDay?: number; matches?: unknown[] } | null;
+    yokozunaVacancyStreak?: number;
+  };
+  decisions: {
+    pendingCrisis?: { id?: string; type?: string } | null;
+    pendingDecisions?: Array<{ id?: string; required?: boolean }>;
+  };
   history?: {
     ledger?: unknown[];
     awardLog?: unknown[];
     historyIndex?: { banzukeByBasho?: Record<string, unknown> };
   };
   rikishi?: Map<string, unknown> | Record<string, unknown>;
-  yokozunaVacancyStreak?: number;
-  pendingDecisions?: Array<{ id?: string; required?: boolean }>;
 }
 
 export async function readAutosaveSave(page: Page): Promise<SerializedSave | null> {
@@ -157,20 +169,26 @@ export async function readLiveWorldMeta(page: Page): Promise<LiveWorldMeta | nul
             }
           : null,
         playerHeyaId: w.playerHeyaId,
-        pendingCrisis: w.pendingCrisis ? { id: w.pendingCrisis.id ?? w.pendingCrisis.type } : null,
-        currentBasho: w.competition.basho
-          ? {
-              day: w.competition.basho.day ?? w.competition.basho.currentDay,
-              matchCount: w.competition.basho.matches?.length ?? 0,
-            }
-          : null,
+        competition: {
+          basho: w.competition.basho
+            ? {
+                day: w.competition.basho.day ?? w.competition.basho.currentDay,
+                matchCount: w.competition.basho.matches?.length ?? 0,
+              }
+            : null,
+          yokozunaVacancyStreak: w.competition.yokozunaVacancyStreak ?? 0,
+        },
+        decisions: {
+          pendingCrisis: w.decisions.pendingCrisis
+            ? { id: w.decisions.pendingCrisis.id ?? w.decisions.pendingCrisis.type }
+            : null,
+        },
         historyLength: w.history?.ledger?.length ?? 0,
         awardLogLength: w.history?.awardLog?.length ?? 0,
         rikishiCount:
           w.rikishi instanceof Map ? w.rikishi.size : Object.keys(w.rikishi ?? {}).length,
         banzukeIndexLength: Object.keys(w.history?.historyIndex?.banzukeByBasho ?? {}).length,
-        competition: { yokozunaVacancyStreak: w.competition.yokozunaVacancyStreak ?? 0 },
-        requiredDecisionCount: (w.pendingDecisions ?? []).filter((d) => d.required).length,
+        requiredDecisionCount: (w.decisions.pendingDecisions ?? []).filter((d) => d.required).length,
       };
     })
     .catch(() => null);
@@ -443,7 +461,7 @@ export async function advanceToBasho(page: Page): Promise<void> {
         .catch((): { state: string | null; hidden: string | null; text: string }[] => []);
       console.log(
         `[advanceToBasho] iter ${i + 1}: url=${page.url().replace(/.*:\d+/, "")} ` +
-          `world=${w ? `day${w.dayIndexGlobal} wk${w.week} ${w.cyclePhase}${w.competition.basho ? " bashoDay" + w.competition.basho.day : ""}${w.pendingCrisis ? " crisis:" + w.pendingCrisis.id : ""} reqDecisions=${w.requiredDecisionCount}` : "none"} ` +
+          `world=${w ? `day${w.dayIndexGlobal} wk${w.week} ${w.cyclePhase}${w.competition.basho ? " bashoDay" + w.competition.basho.day : ""}${w.decisions.pendingCrisis ? " crisis:" + w.decisions.pendingCrisis.id : ""} reqDecisions=${w.requiredDecisionCount}` : "none"} ` +
           `dialogs=${JSON.stringify(dlgInfo)}`
       );
     }
@@ -728,7 +746,7 @@ export async function driveBashoToRecap(page: Page): Promise<void> {
         }));
       console.log(
         `[driveBasho] iter ${i + 1}: url=${page.url().replace(/.*:\d+/, "")} ` +
-          `world=${w ? `day${w.dayIndexGlobal} ${w.cyclePhase}${w.competition.basho ? " bashoDay" + w.competition.basho.day + " matches" + w.competition.basho.matchCount : ""}${w.pendingCrisis ? " crisis:" + w.pendingCrisis.id : ""}` : "none"} ` +
+          `world=${w ? `day${w.dayIndexGlobal} ${w.cyclePhase}${w.competition.basho ? " bashoDay" + w.competition.basho.day + " matches" + w.competition.basho.matchCount : ""}${w.decisions.pendingCrisis ? " crisis:" + w.decisions.pendingCrisis.id : ""}` : "none"} ` +
           `tick={pending:${dlgInfo.pendingTick} queued:${dlgInfo.queuedTick} paused:${dlgInfo.simPaused} rejected:${dlgInfo.commandRejected} err:${dlgInfo.error}} ` +
           `dialogs=${JSON.stringify(dlgInfo.dialogs)}`
       );

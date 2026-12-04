@@ -83,7 +83,7 @@ export function resolveNPCRequest(
 
 /**
  * Apply grant/deny consequences. Mutates via ImpactBuilder only; callers are
- * responsible for removing the request from world.pendingRikishiRequests.
+ * responsible for removing the request from world.decisions.pendingRikishiRequests.
  */
 export function applyRequestOutcome(
   world: WorldState,

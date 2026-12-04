@@ -367,15 +367,14 @@ describe("getKadobanDrama", () => {
   it("should skip if !isKadoban and consecutiveMakeKoshi < 2", () => {
     const r1 = generateMockRikishi("r_1", { rank: "ozeki" });
     const world = {
-    competition: {},
-      recruitment:{},
-      economy: {},
-      runtime: {},
-      competition: {
+    competition: {
         ozekiKadoban: {
           r_1: { isKadoban: false, consecutiveMakeKoshi: 1 },
         },
       },
+      recruitment:{},
+      economy: {},
+      runtime: {},
       rikishi: new Map([["r_1", r1]]),
       heyas: new Map(),
     } as unknown as WorldState;

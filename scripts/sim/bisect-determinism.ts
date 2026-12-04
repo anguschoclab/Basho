@@ -80,17 +80,20 @@ function publishBanzukeForSim(
     ...currentWorld,
     cyclePhase: "post_basho",
     runtime: { postBashoDays: 7 },
-    currentBasho: currentWorld.competition.basho
-      ? { ...currentWorld.competition.basho, standings: standingsForPublish }
-      : {
-          bashoName,
-          year: currentWorld.year,
-          bashoNumber: getBashoNumber(bashoName) as 1 | 2 | 3 | 4 | 5 | 6,
-          day: 15,
-          matches: [],
-          standings: standingsForPublish,
-          isActive: false,
-        },
+    competition: {
+      ...currentWorld.competition,
+      basho: currentWorld.competition.basho
+        ? { ...currentWorld.competition.basho, standings: standingsForPublish }
+        : {
+            bashoName,
+            year: currentWorld.year,
+            bashoNumber: getBashoNumber(bashoName) as 1 | 2 | 3 | 4 | 5 | 6,
+            day: 15,
+            matches: [],
+            standings: standingsForPublish,
+            isActive: false,
+          },
+    },
     history: {
       ...currentWorld.history,
       ledger: [

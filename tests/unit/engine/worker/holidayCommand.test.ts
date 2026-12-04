@@ -205,7 +205,7 @@ describe("V18-B01 — _autonomousSim must not leak into the live world", () => {
     // and shouldBlockTick swallows the rest of the tick (no daily report).
     const ticked = advanceOneDay({
       ...afterHoliday,
-      pendingDecisions: [
+      decisions: { ...afterHoliday.decisions, pendingDecisions: [
         {
           id: "d-blocking",
           type: "insolvency_response",
@@ -217,11 +217,11 @@ describe("V18-B01 — _autonomousSim must not leak into the live world", () => {
           ],
           required: true,
         },
-      ],
+      ] },
     });
 
     // With the leaked flag the decision is never promoted and the halt is skipped.
-    expect(ticked.pendingCrisis).toBeDefined();
+    expect(ticked.decisions.pendingCrisis).toBeDefined();
     expect(ticked.transientContext?.lastReport).toBeUndefined();
   });
 });

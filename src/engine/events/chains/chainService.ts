@@ -133,7 +133,7 @@ function defWeight(def: EventChainDef, world: WorldState): number {
 export function tickWeekEventChains(world: WorldState): StateImpact {
   const builder = createImpactBuilder("tickWeekEventChains");
   let activeChains: Record<string, ActiveChain> = { ...(world.activeChains ?? {}) };
-  const pendingDecisions = [...(world.pendingDecisions ?? [])];
+  const pendingDecisions = [...(world.decisions.pendingDecisions ?? [])];
   const currentWeek = world.week ?? 0;
 
   if (world.runtime.autonomousSim) {
@@ -217,10 +217,7 @@ export function tickWeekEventChains(world: WorldState): StateImpact {
   }
 
   builder.updateWorldField("activeChains", activeChains);
-  builder.updateWorldField(
-    "pendingDecisions",
-    enqueueDecisions(pendingDecisions, newStageDecisions)
-  );
+  builder.updateDecisions({ pendingDecisions: enqueueDecisions(pendingDecisions, newStageDecisions) });
   return builder.build();
 }
 

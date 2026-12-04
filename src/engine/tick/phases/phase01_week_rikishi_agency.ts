@@ -7,7 +7,7 @@
  * is off-season only, so it cannot own basho-time agency):
  * 1. Derive each active rikishi's weekly disposition (satisfaction,
  *    restlessness, loyalty band) from visible state.
- * 2. Generate threshold-crossed requests into world.pendingRikishiRequests —
+ * 2. Generate threshold-crossed requests into world.decisions.pendingRikishiRequests —
  *    NPC heyas resolve them in phase01_week_npc_ai; the player's surface as
  *    `rikishi_request` pendingDecisions.
  * 3. Escalate ignored unrest into incidents via canonical paths only
@@ -40,7 +40,7 @@ export function phase01_week_rikishi_agency(world: WorldState): StateImpact {
   const builder = createImpactBuilder("phase01_week_rikishi_agency");
   const week = world.week ?? world.calendar?.currentWeek ?? 0;
 
-  const pending: RikishiRequest[] = [...(world.pendingRikishiRequests ?? [])];
+  const pending: RikishiRequest[] = [...(world.decisions.pendingRikishiRequests ?? [])];
   const pendingKeys = new Set(pending.map(pendingRequestKey));
   const newRequests: RikishiRequest[] = [];
 
@@ -132,7 +132,7 @@ export function phase01_week_rikishi_agency(world: WorldState): StateImpact {
   }
 
   if (newRequests.length > 0) {
-    builder.updateWorldField("pendingRikishiRequests", [...pending, ...newRequests]);
+    builder.updateDecisions({ pendingRikishiRequests: [...pending, ...newRequests] });
   }
 
   return builder.build();

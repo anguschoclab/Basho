@@ -10,7 +10,7 @@ function base(): WorldState {
 describe("shouldHaltAdvance — advance-until-interesting", () => {
   it("halts on a non-required decision posted this week", () => {
     const world = base();
-    world.pendingDecisions = [
+    world.decisions.pendingDecisions = [
       {
         id: "training-y2030-w5",
         type: "training",
@@ -25,7 +25,7 @@ describe("shouldHaltAdvance — advance-until-interesting", () => {
 
   it("does not halt on stale non-required decisions from prior weeks", () => {
     const world = base();
-    world.pendingDecisions = [
+    world.decisions.pendingDecisions = [
       {
         id: "training-y2030-w4",
         type: "training",
@@ -40,7 +40,7 @@ describe("shouldHaltAdvance — advance-until-interesting", () => {
 
   it("halts on a new rikishi request created this week", () => {
     const world = base();
-    world.pendingRikishiRequests = [
+    world.decisions.pendingRikishiRequests = [
       {
         id: "req-1",
         rikishiId: "r1",
@@ -163,7 +163,7 @@ describe("shouldHaltAdvance — advance-until-interesting", () => {
 
   it("does not halt on a rikishi request created in a prior week", () => {
     const world = base();
-    world.pendingRikishiRequests = [
+    world.decisions.pendingRikishiRequests = [
       {
         id: "req-1",
         rikishiId: "r1",

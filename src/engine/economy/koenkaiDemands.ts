@@ -119,14 +119,12 @@ export function tickMonthlyKoenkaiDemands(world: WorldState): StateImpact {
   const kind = pickKind(world);
   if (!kind) return builder.build();
 
-  const pending = world.pendingDecisions ?? [];
+  const pending = world.decisions.pendingDecisions ?? [];
   const id = koenkaiDemandDecisionId(kind, world);
   if (pending.some((d) => d.id === id || d.type === "koenkai_demand")) return builder.build();
 
   const def = KOENKAI_DEMANDS[kind];
-  builder.updateWorldField(
-    "pendingDecisions",
-    enqueueDecisions(pending, [
+  builder.updateDecisions({ pendingDecisions: enqueueDecisions(pending, [
       {
         id,
         type: "koenkai_demand",
@@ -146,8 +144,7 @@ export function tickMonthlyKoenkaiDemands(world: WorldState): StateImpact {
           },
         ],
       },
-    ])
-  );
+    ]) });
   return builder.build();
 }
 

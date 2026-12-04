@@ -24,7 +24,7 @@ function mockUseGame(world: unknown) {
 
 function buildWorldStub(globalCup: unknown) {
   return {
-    globalCup,
+    competition: { globalCup },
     rikishi: new Map([["r1", { id: "r1", shikona: "Terunofuji" }]]),
   };
 }

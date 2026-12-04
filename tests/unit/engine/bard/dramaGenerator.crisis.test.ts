@@ -8,11 +8,11 @@ function crisisSetOn(impact: StateImpact, heyaId: string): boolean {
   return update?.activeCrisis !== undefined;
 }
 
-/** The player's crisis surfaces on world.pendingCrisis — the canonical
+/** The player's crisis surfaces on world.decisions.pendingCrisis — the canonical
  *  player gate (CrisisModal/shouldBlockTick/RESOLVE_CRISIS). NPC crises
  *  stay on heya.activeCrisis for the weekly NPC AI sweep. */
 function playerCrisisSet(impact: StateImpact): boolean {
-  return impact.worldFields?.pendingCrisis !== undefined;
+  return impact.decisionsUpdates?.pendingCrisis !== undefined;
 }
 
 describe("checkTriggeredDrama — player vs NPC crisis routing", () => {

@@ -127,8 +127,8 @@ export function checkTriggeredDrama(world: WorldState): StateImpact {
         // Skip while a crisis is already open — otherwise the daily tick
         // re-fires CrisisModal and resets generatedAtWeek every day until the
         // weekly governance review flags riskIndicators.financial. The player
-        // crisis lives on world.pendingCrisis, so that is the gate to check.
-        if (!world.pendingCrisis && !heya.activeCrisis) {
+        // crisis lives on world.decisions.pendingCrisis, so that is the gate to check.
+        if (!world.decisions.pendingCrisis && !heya.activeCrisis) {
           const crisisImpact = triggerCrisis(world, heya.id, "financial_insolvency");
           crisisImpacts.push(crisisImpact);
         }
@@ -317,13 +317,13 @@ export function triggerCrisis(world: WorldState, heyaId: string, type: CrisisTyp
   }
 
   if (crisis) {
-    // Player crises surface on world.pendingCrisis — the only field the
+    // Player crises surface on world.decisions.pendingCrisis — the only field the
     // CrisisModal gate (useCrisisDetection), the sim halt (shouldBlockTick),
     // and RESOLVE_CRISIS resolution all read. heya.activeCrisis is the
     // NPC-autonomous surface; a player crisis written there was invisible,
     // never halted the sim, and could not be resolved (V18-S7-2).
     if (heyaId === world.playerHeyaId) {
-      builder.updateWorldField("pendingCrisis", crisis);
+      builder.updateDecisions({ pendingCrisis: crisis });
     } else {
       builder.updateHeya(heyaId, { activeCrisis: crisis });
     }

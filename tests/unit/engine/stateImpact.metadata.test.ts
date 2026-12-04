@@ -65,7 +65,6 @@ function makeMockWorld(): WorldState {
     history: [],
     almanacSnapshots: [],
     events: [],
-    pendingDecisions: [],
     transientContext: {},
     rivalriesState: { rivalries: [], nextRivalryId: 1 },
     bloodlineRegistry: { families: new Map(), nextFamilyId: 1 },
@@ -73,7 +72,8 @@ function makeMockWorld(): WorldState {
     sponsorPool: { sponsors: [], koenkai: [] },
     myosekiMarket: { stocks: [], history: [], nextStockId: 1 },
     governanceLog: [],
-    competition: { pendingExhibitions: [] },
+    competition: { pendingExhibitions: [], yokozunaVacancyStreak: 0 },
+    decisions: { pendingDecisions: [] },
     encouragementLog: [],
     recruitment: {
       npcScoutingPriorities: [],
@@ -86,7 +86,6 @@ function makeMockWorld(): WorldState {
     records: {},
     hallOfFame: [],
     globalKimariteStats: {},
-    competition: { yokozunaVacancyStreak: 0 },
     settings: { difficulty: "normal", autoSave: true },
     globalCup: { active: false, events: [], currentEventId: null },
     chronicle: { entries: [] },
@@ -100,9 +99,6 @@ function makeMockWorld(): WorldState {
     _populationTarget: 700,
     _preBashoAssessment: null,
     closedHeyas: [],
-    currentBasho: null,
-    currentBashoName: null,
-    ozekiKadoban: [],
     heyaBrandIdentities: new Map(),
   } as unknown as WorldState;
 }

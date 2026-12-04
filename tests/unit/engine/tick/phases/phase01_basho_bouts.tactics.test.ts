@@ -97,7 +97,7 @@ describe("phase01_basho_bouts player tactics (V5-B09)", () => {
     const world = makeWorld();
     // Post-fix contract: tactics chosen in the UI are persisted on the world
     // (surviving save/load and the worker boundary), keyed by boutId.
-    (world as unknown as Record<string, unknown>).competition.boutTactics = {
+    world.competition.boutTactics = {
       "player-bout": "HENKA",
     };
 

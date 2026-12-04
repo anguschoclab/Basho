@@ -57,7 +57,7 @@ describe("P3.6: advanceWithGates", () => {
       // advances, so an interactive world can legitimately halt.
       autonomous: true,
       haltOnPendingDecision: true,
-      isTargetReached: (w) => w.pendingCrisis !== undefined,
+      isTargetReached: (w) => w.decisions.pendingCrisis !== undefined,
     });
 
     // Without a pending crisis, it should run to maxDays

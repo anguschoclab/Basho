@@ -62,7 +62,7 @@ describe("tickMonthlyKoenkaiDemands", () => {
       const { world } = makeWorld();
       world.week = w;
       const impact = tickMonthlyKoenkaiDemands(world);
-      const dec = (impact.worldFields?.pendingDecisions ?? []).filter(
+      const dec = (impact.decisionsUpdates?.pendingDecisions ?? []).filter(
         (d: { type: string }) => d.type === "koenkai_demand"
       );
       if (dec.length > 0) {
@@ -78,7 +78,7 @@ describe("tickMonthlyKoenkaiDemands", () => {
     const { world } = makeWorld();
     world.runtime.autonomousSim = true;
     const impact = tickMonthlyKoenkaiDemands(world);
-    expect(impact.worldFields?.pendingDecisions).toBeUndefined();
+    expect(impact.decisionsUpdates?.pendingDecisions).toBeUndefined();
   });
 });
 

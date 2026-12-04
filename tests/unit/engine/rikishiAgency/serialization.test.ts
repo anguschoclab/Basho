@@ -1,7 +1,7 @@
 /**
  * WS4 — Rikishi agency: persistence.
  *
- * `world.pendingRikishiRequests` and `rikishi.agency` must survive a
+ * `world.decisions.pendingRikishiRequests` and `rikishi.agency` must survive a
  * serialize/deserialize round-trip — a mid-save request cannot silently
  * vanish or respawn.
  */
@@ -14,7 +14,7 @@ import type { Rikishi } from "@/engine/types/rikishi";
 describe("agency state persistence", () => {
   it("pendingRikishiRequests round-trips through save/load", () => {
     const world = MockFactory.createWorld();
-    world.pendingRikishiRequests = [
+    world.decisions.pendingRikishiRequests = [
       {
         id: "req-x",
         rikishiId: "r-p",
@@ -26,7 +26,7 @@ describe("agency state persistence", () => {
     ];
     const s = SerializationService.serializeWorld(world);
     const back = SerializationService.deserializeWorld(s);
-    expect(back.pendingRikishiRequests).toEqual(world.pendingRikishiRequests);
+    expect(back.decisions.pendingRikishiRequests).toEqual(world.decisions.pendingRikishiRequests);
   });
 
   it("rikishi.agency round-trips through save/load", () => {

@@ -462,55 +462,11 @@ export interface WorldState {
   rivalriesState?: RivalriesState;
 
 
-  /** Crisis waiting to be presented to player (checked on Dashboard load) */
-  pendingCrisis?: ActiveCrisis;
-
   /** Live event-chain instances (P1) — ids/indices only, re-derived from registry. */
   activeChains?: Record<Id, import("@/engine/events/chains/types").ActiveChain>;
   /** chainId → last-completed week (cooldown bookkeeping for event chains). */
   chainCooldowns?: Record<string, number>;
 
-  /** Player loop decisions that block progress until resolved */
-  pendingDecisions?: Array<{
-    id: string;
-    type: string;
-    description: string;
-    deadlineWeek: number;
-    options: Array<{ id: string; label: string; impact: string }>;
-    required: boolean;
-  }>;
-
-  /**
-   * Ids of loop decisions already resolved. Decision ids are period-
-   * deterministic (`…-y{year}-w{week}`, `kyujo_{rikishiId}_{bashoDay}`), so
-   * a resolved id must never be re-issued within its own period — without
-   * this, a decision whose trigger outlives resolution (insolvency
-   * austerity keeps runwayBand critical; kyujo "compete" leaves the
-   * rikishi scheduled) re-fires on the next tick, re-sets pendingCrisis,
-   * and soft-locks the advance loop: each swallowed tick burns a calendar
-   * day while bashoDay stays frozen. Bounded FIFO — an id only needs to
-   * outlive its own ≤7-day re-fire window.
-   */
-  resolvedDecisionIds?: string[];
-
-  /**
-   * WS4 — live rikishi requests awaiting resolution. Player-heya requests
-   * surface as `rikishi_request` pendingDecisions; NPC requests resolve in
-   * the weekly NPC phase.
-   */
-  pendingRikishiRequests?: import("@/engine/npc/agency/types").RikishiRequest[];
-
-  /**
-   * W L — degeiko requests NPC stables have made targeting the PLAYER's
-   * stable. Each entry surfaces as a `degeiko_invite` pendingDecision; the
-   * player (as host) accepts or declines. Expires with the decision.
-   */
-  pendingDegeikoInvites?: Array<{
-    id: string;
-    fromHeyaId: Id;
-    rikishiIds: Id[];
-    week: number;
-  }>;
 
   /** Chronicle/Historical record browser state */
   chronicle?: {
@@ -607,7 +563,7 @@ export interface WorldState {
 
   /** Competition-domain state — basho, banzuke, cup, attendance, exhibitions. See CompetitionState. */
   competition: CompetitionState;
-  decisions?: DecisionsState;
+  decisions: DecisionsState;
 
   // Heya brand identities for kesho-mawashi generation
   heyaBrandIdentities?: IdMapRuntime<import("@/engine/types/keshoMawashi").HeyaBrandIdentity>;

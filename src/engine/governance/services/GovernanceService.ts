@@ -21,7 +21,7 @@ export function resolveCrisis(world: WorldState, crisisId: string, choiceId: str
   // 1. Only the active pending player crisis is resolvable. The registry is
   // then consulted for the same id solely to rederive non-serializable option
   // generators; it must never make an unprompted crisis command effective.
-  const pending = world.pendingCrisis;
+  const pending = world.decisions.pendingCrisis;
   if (!pending || pending.id !== crisisId) return builder.build();
   const registry = CrisisService.getRegistry();
   const crisis = registry.find((c) => c.id === crisisId) ?? pending;
@@ -40,11 +40,11 @@ export function resolveCrisis(world: WorldState, crisisId: string, choiceId: str
       // Clear the pending crisis from the world state. This must be part
       // of the returned impact — returning the option's impact directly
       // would drop the clear and leave the halt/modal active forever.
-      builder.updateWorldField("pendingCrisis", undefined);
+      builder.updateDecisions({ pendingCrisis: undefined });
       // Chain-promote the next required queue decision — promotion
       // otherwise waits a full blocked tick (and burns a calendar day)
       // per queued decision (year-of-bashos soak wedge).
-      promoteNextBlockingDecision(builder, world.pendingDecisions);
+      promoteNextBlockingDecision(builder, world.decisions.pendingDecisions);
       // Also clear any residue on the NPC surface — a stuck activeCrisis
       // blocks every future crisis for this heya.
       builder.updateHeya(playerHeyaId, { activeCrisis: undefined });

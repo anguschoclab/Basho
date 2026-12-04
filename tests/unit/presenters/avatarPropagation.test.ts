@@ -49,7 +49,7 @@ function worldWith(rikishiList: Rikishi[], extra: Partial<WorldState> = {}): Wor
         }),
       ],
     ]),
-    currentBasho: { day: 8 } as WorldState["currentBasho"],
+    currentBasho: { day: 8 } as WorldState["competition"]["basho"],
     ...extra,
   });
 }

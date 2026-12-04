@@ -59,13 +59,13 @@ export function useCrisisDetection() {
 
   // Combine both crisis sources
   const crisis = useMemo<DetectedCrisis | null>(() => {
-    if (world?.pendingCrisis) {
+    if (world?.decisions.pendingCrisis) {
       return {
-        id: world.pendingCrisis.id,
-        title: world.pendingCrisis.title,
-        detail: world.pendingCrisis.description,
+        id: world.decisions.pendingCrisis.id,
+        title: world.decisions.pendingCrisis.title,
+        detail: world.decisions.pendingCrisis.description,
         type: "pending_crisis",
-        options: world.pendingCrisis.options,
+        options: world.decisions.pendingCrisis.options,
       };
     }
     if (welfareCrisis) return { ...welfareCrisis, id: "welfare_crisis" };
@@ -78,7 +78,7 @@ export function useCrisisDetection() {
       };
     }
     return null;
-  }, [world?.pendingCrisis, welfareCrisis, digestCrisis]);
+  }, [world?.decisions.pendingCrisis, welfareCrisis, digestCrisis]);
 
   // Auto-open when a NEW crisis appears. The crisis object is re-derived
   // on every world sync (new identity, same logical crisis), so gating on

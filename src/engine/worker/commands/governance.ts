@@ -50,7 +50,7 @@ function crisisMediaGovernanceCommands(rt: WorkerRuntime): CommandHandlerMap {
   return {
     RESOLVE_CRISIS: (cmd) => {
       if (rt.world) {
-        if (rt.world.pendingCrisis?.id !== cmd.crisisId)
+        if (rt.world.decisions.pendingCrisis?.id !== cmd.crisisId)
           return { status: "rejected", reason: "no pending crisis matches the given id" };
         const impact = governance.resolveCrisis(
           rt.world,

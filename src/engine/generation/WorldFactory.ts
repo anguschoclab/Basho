@@ -110,6 +110,7 @@ export function generateInitialWorld(seed: string): WorldState {
     // currentBashoName points at the upcoming basho (hatsu) so transitions flow correctly.
     cyclePhase: "interim",
     competition: { bashoName: "hatsu", attendanceState: createInitialLeagueAttendanceState() },
+    decisions: {},
     runtime: {},
     recruitment: {},
     economy: {

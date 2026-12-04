@@ -12,8 +12,26 @@ import type { Rikishi } from "@/engine/types/rikishi";
 import { makeMockBasho } from "@tests/unit/engine/utils";
 
 function makeWorld(overrides: Record<string, unknown> = {}): WorldState {
+  const {
+    decisions: nestedDecisions,
+    pendingCrisis,
+    pendingDecisions,
+    resolvedDecisionIds,
+    pendingRikishiRequests,
+    pendingDegeikoInvites,
+    ...rest
+  } = overrides;
+  const decisions = {
+    ...((nestedDecisions as object) ?? {}),
+    ...(pendingCrisis !== undefined ? { pendingCrisis } : {}),
+    ...(pendingDecisions !== undefined ? { pendingDecisions } : {}),
+    ...(resolvedDecisionIds !== undefined ? { resolvedDecisionIds } : {}),
+    ...(pendingRikishiRequests !== undefined ? { pendingRikishiRequests } : {}),
+    ...(pendingDegeikoInvites !== undefined ? { pendingDegeikoInvites } : {}),
+  } as WorldState["decisions"];
   return {
     competition: {},
+    decisions,
     seed: "test",
     year: 1,
     week: 1,
@@ -28,7 +46,7 @@ function makeWorld(overrides: Record<string, unknown> = {}): WorldState {
     historicalRikishi: new Map(),
     meta: { tone: "classic", drift: {} },
     globalKimariteStats: {},
-    ...overrides,
+    ...rest,
   } as unknown as WorldState;
 }
 
@@ -383,7 +401,7 @@ describe("kyujo_decision resolveLoopDecision", () => {
     const impact = resolveLoopDecision(world, "kyujo_r1_5", "withdraw");
     const upd = impact.entities?.rikishiUpdates?.get("r1");
     expect(upd?.isKyujo).toBe(true);
-    const remaining = impact.worldFields?.pendingDecisions as Array<{ id: string }>;
+    const remaining = impact.decisionsUpdates?.pendingDecisions as Array<{ id: string }>;
     expect(remaining).toEqual([]);
   });
 });

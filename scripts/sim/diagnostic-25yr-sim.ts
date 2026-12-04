@@ -86,6 +86,7 @@ interface YearSnapshot {
   retiredTotal: number;
   historicalTotal: number;
   /** WS6 — heyas holding more than one foreign-slot rikishi (canon §5.1). */
+  decisions: { pendingDecisions: number };
   foreignSlotViolations: string[];
   /** Actives whose heyaId points at a deleted heya (roster-list desync orphans). */
   orphanedRikishi: number;
@@ -145,8 +146,6 @@ interface YearSnapshot {
   ichimonCounts: Record<string, number>;
   /** Year the seated JSA board was elected — biennial elections should tick. */
   jsaBoardElectedYear: number;
-  /** Unresolved pendingDecisions — the backlog-treadmill fix keeps this ~0. */
-  pendingDecisions: number;
   // ── Kimarite & roster trajectory ─────────────────────────────────────────
   /** All-time winning-technique counts (world.allTimeKimariteStats copy —
    *  globalKimariteStats is era-scoped and resets at year boundary).
@@ -449,7 +448,7 @@ function snapshot(world: WorldState, errors: string[]): YearSnapshot {
     kadobanOzeki,
     ichimonCounts,
     jsaBoardElectedYear,
-    pendingDecisions: world.pendingDecisions?.length ?? 0,
+    decisions: { pendingDecisions: world.decisions.pendingDecisions?.length ?? 0 },
     kimariteStats,
     rosterByHeya,
     rosterMedian: median(rosterSizes),
@@ -502,8 +501,8 @@ function checkAnomalies(snap: YearSnapshot, prev: YearSnapshot | null): string[]
     issues.push(`WARN: juryo bloated (${snap.divisionCounts.juryo}) — division quota broken`);
   if (snap.banzukeGai > 6)
     issues.push(`WARN: ${snap.banzukeGai} rikishi off-banzuke — banzuke-gai accumulating`);
-  if (snap.pendingDecisions > 5)
-    issues.push(`WARN: ${snap.pendingDecisions} unresolved decisions — backlog treadmill`);
+  if (snap.decisions.pendingDecisions > 5)
+    issues.push(`WARN: ${snap.decisions.pendingDecisions} unresolved decisions — backlog treadmill`);
   // A clan dying out means defections/closures erased an ichimon line.
   for (const [clan, n] of Object.entries(snap.ichimonCounts))
     if (n === 0) issues.push(`WARN: ichimon ${clan} has no active heyas`);
@@ -1375,7 +1374,7 @@ for (let yr = 0; yr < YEARS; yr++) {
     .join(" ");
   console.log(
     `    fun | ${div} gai=${snap.banzukeGai} | debuts=${snap.debutsThisYear} ` +
-      `kadoban=${snap.kadobanOzeki} pend=${snap.pendingDecisions} | ` +
+      `kadoban=${snap.kadobanOzeki} pend=${snap.decisions.pendingDecisions} | ` +
       `board@${snap.jsaBoardElectedYear || "—"} clans ${clans} | ` +
       `kim ${kimDelta || "—"} | ros=${snap.rosterMedian}/${snap.rosterMin}-${snap.rosterMax}`
   );

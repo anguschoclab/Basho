@@ -33,8 +33,8 @@ describe("attendance serialization round-trip", () => {
   it("preserves world.competition.attendanceState", () => {
     const { world } = worldWithAttendance();
     const serialized = SerializationService.serializeWorld(world);
-    expect(serialized.competition.attendanceState).toBeDefined();
-    expect(serialized.competition.attendanceState!.consecutiveSelloutDays).toBe(
+    expect(serialized.competition!.attendanceState).toBeDefined();
+    expect(serialized.competition!.attendanceState!.consecutiveSelloutDays).toBe(
       world.competition.attendanceState!.consecutiveSelloutDays
     );
     const restored = SerializationService.deserializeWorld(serialized);
@@ -44,8 +44,8 @@ describe("attendance serialization round-trip", () => {
   it("preserves active basho attendance including immutable day entries", () => {
     const { world, basho } = worldWithAttendance();
     const serialized = SerializationService.serializeWorld(world);
-    expect(serialized.competition.basho?.attendance).toBeDefined();
-    expect(serialized.competition.basho!.attendance!.days).toHaveLength(2);
+    expect(serialized.competition!.basho?.attendance).toBeDefined();
+    expect(serialized.competition!.basho!.attendance!.days).toHaveLength(2);
     const restored = SerializationService.deserializeWorld(serialized);
     expect(restored.competition.basho?.attendance?.days).toHaveLength(2);
     expect(JSON.stringify(restored.competition.basho?.attendance?.days)).toBe(

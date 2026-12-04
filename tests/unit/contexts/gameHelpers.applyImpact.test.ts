@@ -10,7 +10,7 @@ function makeState(world: WorldState | null): GameState {
     world,
     digest: null,
     currentBoutIndex: 0,
-    competition: { lastBoutResult: null },
+    lastBoutResult: null,
     playerHeyaId: "h1",
     playerOyakataId: "o1",
     isAutoPlaying: false,

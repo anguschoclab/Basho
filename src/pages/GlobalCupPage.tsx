@@ -22,7 +22,7 @@ import {
 export default function GlobalCupPage() {
   const { state } = useGame();
   const world = state.world;
-  const cup = world?.globalCup;
+  const cup = world?.competition.globalCup;
 
   if (!cup || !cup.isActive) {
     return (

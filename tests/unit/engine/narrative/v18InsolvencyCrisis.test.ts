@@ -12,15 +12,15 @@ import type { WorldState } from "@/engine/types/world";
  *
  * Canonical player-crisis path (read of the UI + resolution code):
  *   - `useCrisisDetection` (src/hooks/useCrisisDetection.ts:62) reads ONLY
- *     `world.pendingCrisis` to open CrisisModal.
+ *     `world.decisions.pendingCrisis` to open CrisisModal.
  *   - `shouldBlockTick` (src/engine/npc/decision/shouldHaltAdvance.ts:32, the
  *     gate `shouldHaltAdvance` delegates to) halts the sim on
- *     `world.pendingCrisis` — `heya.activeCrisis` is never checked.
+ *     `world.decisions.pendingCrisis` — `heya.activeCrisis` is never checked.
  *   - CrisisModal → RESOLVE_CRISIS → `governance.resolveCrisis`
  *     (src/engine/governance/services/GovernanceService.ts:21) resolves via the
- *     weekly-crisis registry (`crisisRegistry.ts`) or `world.pendingCrisis`.
+ *     weekly-crisis registry (`crisisRegistry.ts`) or `world.decisions.pendingCrisis`.
  *     `financial_insolvency` is NOT in the registry and its generated id never
- *     matches `world.pendingCrisis` — resolution is a silent no-op.
+ *     matches `world.decisions.pendingCrisis` — resolution is a silent no-op.
  *   - `heya.activeCrisis` is the NPC-autonomous surface: only the weekly NPC AI
  *     phase resolves it (phase01_week_npc_ai.ts:643 → resolveNPCCrisis), and it
  *     iterates `getNPCHeyas` which excludes `world.playerHeyaId`.
@@ -29,7 +29,7 @@ import type { WorldState } from "@/engine/types/world";
  * to `heya.activeCrisis`, where it is invisible, unhalting, and unresolvable.
  *
  * These pins encode the required vertical slice: the triggered crisis must be
- * visible through `world.pendingCrisis`, must resolve through `resolveCrisis`
+ * visible through `world.decisions.pendingCrisis`, must resolve through `resolveCrisis`
  * with a real effect applied and all crisis state cleared, and `emergency_loan`
  * must record a real Loan entity (the option copy promises repayment at
  * "exorbitant interest rates") rather than granting free funds.
@@ -49,7 +49,7 @@ function worldWithInsolventPlayer(): WorldState {
 }
 
 describe("player financial_insolvency — canonical pendingCrisis path (V18-S7-2)", () => {
-  it("an insolvency trigger on the player heya surfaces through world.pendingCrisis", () => {
+  it("an insolvency trigger on the player heya surfaces through world.decisions.pendingCrisis", () => {
     const world = worldWithInsolventPlayer();
     const triggered = applyImpact(world, processDramaTick(world));
 
@@ -57,8 +57,8 @@ describe("player financial_insolvency — canonical pendingCrisis path (V18-S7-2
     // shouldHaltAdvance, and resolveCrisis. `heya.activeCrisis` is the NPC
     // surface — writing the player's crisis there leaves it invisible.
     expect(
-      triggered.pendingCrisis,
-      "player insolvency must surface via world.pendingCrisis — the only field " +
+      triggered.decisions.pendingCrisis,
+      "player insolvency must surface via world.decisions.pendingCrisis — the only field " +
         "the CrisisModal gate, sim halt, and RESOLVE_CRISIS resolution all read"
     ).toBeDefined();
     expect(hasPendingCrisis(triggered)).toBe(true);
@@ -68,7 +68,7 @@ describe("player financial_insolvency — canonical pendingCrisis path (V18-S7-2
     const world = worldWithInsolventPlayer();
     const triggered = applyImpact(world, checkTriggeredDrama(world));
 
-    const stored = triggered.pendingCrisis ?? triggered.heyas.get("player-heya")?.activeCrisis;
+    const stored = triggered.decisions.pendingCrisis ?? triggered.heyas.get("player-heya")?.activeCrisis;
     expect(stored, "trigger must produce a crisis object somewhere").toBeDefined();
     expect(stored!.type).toBe("financial_insolvency");
 
@@ -82,7 +82,7 @@ describe("player financial_insolvency — canonical pendingCrisis path (V18-S7-2
         "player heya (resolveCrisis currently finds neither the registry entry " +
         "nor a pendingCrisis, so the choice is a silent no-op)"
     ).toBe(9_000_000);
-    expect(resolved.pendingCrisis, "resolution must clear the world crisis gate").toBeUndefined();
+    expect(resolved.decisions.pendingCrisis, "resolution must clear the world crisis gate").toBeUndefined();
     expect(
       heya.activeCrisis,
       "resolution must clear heya.activeCrisis — a stuck value re-triggers nothing " +

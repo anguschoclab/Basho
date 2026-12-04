@@ -60,10 +60,10 @@ function checkForWeeklyCrisis(world: WorldState): StateImpact {
   // `impactGenerator` functions which cannot survive structuredClone
   // (worker WORLD_UPDATED postMessage) or JSON save/load. Resolution
   // re-derives the generator from the registry by crisis id.
-  builder.updateWorldField("pendingCrisis", {
+  builder.updateDecisions({ pendingCrisis: {
     ...event,
     options: event.options.map(({ id, label, description }) => ({ id, label, description })),
-  });
+  } });
 
   return builder.build();
 }

@@ -59,9 +59,9 @@ export function requestDegeiko(
   // Player-as-host: the oyakata decides whether to open the stable, not a
   // dice roll. The request queues as a `degeiko_invite` pendingDecision.
   if (targetHeyaId === world.playerHeyaId) {
-    const existing = world.pendingDegeikoInvites ?? [];
+    const existing = world.decisions.pendingDegeikoInvites ?? [];
     if (existing.some((i) => i.fromHeyaId === heyaId)) return builder.build();
-    builder.updateWorldField("pendingDegeikoInvites", [
+    builder.updateDecisions({ pendingDegeikoInvites: [
       ...existing,
       {
         id: `dg_${heyaId}_${world.week}`,
@@ -69,7 +69,7 @@ export function requestDegeiko(
         rikishiIds: [...rikishiIds],
         week: world.week,
       },
-    ]);
+    ] });
     return builder.build();
   }
 
@@ -114,7 +114,7 @@ export function evaluateNpcDegeiko(world: WorldState, heyaId: Id): StateImpact {
   const heya = getHeya(world, heyaId);
   if (!heya || heyaId === world.playerHeyaId) return builder.build();
   if (world.training?.heyaStates?.get(heyaId)?.pendingDegeiko) return builder.build();
-  if ((world.pendingDegeikoInvites ?? []).some((i) => i.fromHeyaId === heyaId)) {
+  if ((world.decisions.pendingDegeikoInvites ?? []).some((i) => i.fromHeyaId === heyaId)) {
     return builder.build();
   }
 

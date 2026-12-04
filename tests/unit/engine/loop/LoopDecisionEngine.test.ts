@@ -19,11 +19,25 @@ function makeWorld(overrides: Record<string, unknown> = {}): WorldState {
     sparringPairs,
     bashoNpcPosture,
     customKeshoConfigs,
+    decisions: nestedDecisions,
+    pendingCrisis,
+    pendingDecisions,
+    resolvedDecisionIds,
+    pendingRikishiRequests,
+    pendingDegeikoInvites,
     ...worldOverrides
   } = overrides as Record<string, unknown> & {
     training?: Partial<WorldState["training"]>;
     trainingState?: WorldState["training"]["heyaStates"];
   };
+  const decisions = {
+    ...(nestedDecisions ?? {}),
+    ...(pendingCrisis !== undefined ? { pendingCrisis } : {}),
+    ...(pendingDecisions !== undefined ? { pendingDecisions } : {}),
+    ...(resolvedDecisionIds !== undefined ? { resolvedDecisionIds } : {}),
+    ...(pendingRikishiRequests !== undefined ? { pendingRikishiRequests } : {}),
+    ...(pendingDegeikoInvites !== undefined ? { pendingDegeikoInvites } : {}),
+  } as WorldState["decisions"];
   const training = {
     heyaStates: new Map(),
     ...(nestedTraining ?? {}),
@@ -50,6 +64,8 @@ function makeWorld(overrides: Record<string, unknown> = {}): WorldState {
     historicalRikishi: new Map(),
     meta: { tone: "classic", drift: {} },
     globalKimariteStats: {},
+    competition: {},
+    decisions,
     ...worldOverrides,
   } as unknown as WorldState;
 }
@@ -104,8 +120,8 @@ describe("autonomous sim suppression", () => {
       rikishi: new Map([["r1", r]]),
     });
     const impact = evaluatePendingDecisions(world);
-    expect(impact.worldFields?.pendingDecisions).toBeUndefined();
-    expect(impact.worldFields?.pendingCrisis).toBeUndefined();
+    expect(impact.decisionsUpdates?.pendingDecisions).toBeUndefined();
+    expect(impact.decisionsUpdates?.pendingCrisis).toBeUndefined();
   });
 
   it("applyExpiredQueueDefaults is a no-op when _autonomousSim is set", () => {
@@ -126,7 +142,7 @@ describe("autonomous sim suppression", () => {
       ],
     });
     const impact = applyExpiredQueueDefaults(world);
-    expect(impact.worldFields?.pendingDecisions).toBeUndefined();
+    expect(impact.decisionsUpdates?.pendingDecisions).toBeUndefined();
   });
 });
 
@@ -134,8 +150,8 @@ describe("evaluatePendingDecisions — approved taxonomy", () => {
   it("returns empty impact when no decisions are pending", () => {
     const world = makeWorld();
     const impact = evaluatePendingDecisions(world);
-    expect(impact.worldFields?.pendingDecisions).toBeUndefined();
-    expect(impact.worldFields?.pendingCrisis).toBeUndefined();
+    expect(impact.decisionsUpdates?.pendingDecisions).toBeUndefined();
+    expect(impact.decisionsUpdates?.pendingCrisis).toBeUndefined();
   });
 
   it("pre_basho readiness is BLOCKING when a rikishi is fatigued", () => {
@@ -149,14 +165,14 @@ describe("evaluatePendingDecisions — approved taxonomy", () => {
       rikishi: new Map([["r1", r]]),
     });
     const impact = evaluatePendingDecisions(world);
-    const decisions = impact.worldFields?.pendingDecisions as Array<{
+    const decisions = impact.decisionsUpdates?.pendingDecisions as Array<{
       type: string;
       required: boolean;
     }>;
     const d = decisions.find((x) => x.type === "pre_basho_readiness");
     expect(d).toBeDefined();
     expect(d!.required).toBe(true);
-    expect(impact.worldFields?.pendingCrisis).toBeDefined();
+    expect(impact.decisionsUpdates?.pendingCrisis).toBeDefined();
   });
 
   it("insolvency is BLOCKING when runway is desperate", () => {
@@ -170,7 +186,7 @@ describe("evaluatePendingDecisions — approved taxonomy", () => {
       heyas: new Map([["h1", heya]]),
     });
     const impact = evaluatePendingDecisions(world);
-    const decisions = impact.worldFields?.pendingDecisions as Array<{
+    const decisions = impact.decisionsUpdates?.pendingDecisions as Array<{
       type: string;
       required: boolean;
     }>;
@@ -201,7 +217,7 @@ describe("evaluatePendingDecisions — approved taxonomy", () => {
       ]),
     });
     const impact = evaluatePendingDecisions(world);
-    const decisions = impact.worldFields?.pendingDecisions as Array<{
+    const decisions = impact.decisionsUpdates?.pendingDecisions as Array<{
       type: string;
       required: boolean;
     }>;
@@ -227,7 +243,7 @@ describe("evaluatePendingDecisions — approved taxonomy", () => {
       heyas: new Map([["h1", heya]]),
     });
     const impact = evaluatePendingDecisions(world);
-    const decisions = impact.worldFields?.pendingDecisions as Array<{
+    const decisions = impact.decisionsUpdates?.pendingDecisions as Array<{
       type: string;
       required: boolean;
     }>;
@@ -248,7 +264,7 @@ describe("resolveLoopDecision", () => {
     const world = makeWorld({ pendingDecisions: [decision] });
 
     const impact = resolveLoopDecision(world, "d1", "opt1");
-    const remaining = impact.worldFields?.pendingDecisions as Array<{ id: string }>;
+    const remaining = impact.decisionsUpdates?.pendingDecisions as Array<{ id: string }>;
     expect(remaining).toEqual([]);
   });
 
@@ -273,7 +289,7 @@ describe("resolveLoopDecision", () => {
     } as Partial<WorldState>);
 
     const impact = resolveLoopDecision(world, "d1", "rest");
-    expect(impact.worldFields?.pendingCrisis).toBeUndefined();
+    expect(impact.decisionsUpdates?.pendingCrisis).toBeUndefined();
   });
 
   it("does nothing for unknown decision id", () => {
@@ -313,8 +329,8 @@ describe("evaluatePendingDecisions — determinism", () => {
     };
     const a = evaluatePendingDecisions(make());
     const b = evaluatePendingDecisions(make());
-    const idsA = (a.worldFields?.pendingDecisions as Array<{ id: string }>).map((d) => d.id);
-    const idsB = (b.worldFields?.pendingDecisions as Array<{ id: string }>).map((d) => d.id);
+    const idsA = (a.decisionsUpdates?.pendingDecisions as Array<{ id: string }>).map((d) => d.id);
+    const idsB = (b.decisionsUpdates?.pendingDecisions as Array<{ id: string }>).map((d) => d.id);
     expect(idsA).toEqual(idsB);
   });
 });
@@ -393,7 +409,7 @@ describe("resolveLoopDecision — approved effects", () => {
   it("removes the decision after resolution", () => {
     const world = withDecision("welfare_diet", "premium");
     const impact = resolveLoopDecision(world, "welfare_diet-1", "premium");
-    expect(impact.worldFields?.pendingDecisions).toEqual([]);
+    expect(impact.decisionsUpdates?.pendingDecisions).toEqual([]);
   });
 });
 
@@ -437,7 +453,7 @@ describe("applyExpiredQueueDefaults", () => {
         ? impact.entities.trainingStateUpdates.get("h1")
         : undefined;
     expect(JSON.stringify(upd)).toContain("balanced");
-    expect(impact.worldFields?.pendingDecisions).toEqual([]);
+    expect(impact.decisionsUpdates?.pendingDecisions).toEqual([]);
   });
 
   it("does not touch a queue decision still within its deadline", () => {
@@ -458,7 +474,7 @@ describe("applyExpiredQueueDefaults", () => {
       ],
     });
     const impact = applyExpiredQueueDefaults(world);
-    expect(impact.worldFields?.pendingDecisions).toBeUndefined();
+    expect(impact.decisionsUpdates?.pendingDecisions).toBeUndefined();
   });
 });
 
@@ -883,7 +899,7 @@ describe("resolved decision suppression", () => {
       ],
     });
     const impact = resolveLoopDecision(world, "insolvency-s-y1-w2", "austerity");
-    expect(impact.worldFields?.resolvedDecisionIds).toContain("insolvency-s-y1-w2");
+    expect(impact.decisionsUpdates?.resolvedDecisionIds).toContain("insolvency-s-y1-w2");
   });
 
   it("an already-resolved insolvency id is not re-issued while runway stays critical", () => {
@@ -926,7 +942,7 @@ describe("resolved decision suppression", () => {
       rikishi: new Map([["r1", r]]),
     });
     const impact = autonomouslyResolveDecisions(world, "balanced");
-    expect(impact.worldFields?.resolvedDecisionIds).toContain("prebasho-auto-y1-w4");
+    expect(impact.decisionsUpdates?.resolvedDecisionIds).toContain("prebasho-auto-y1-w4");
   });
 
   it("clears pendingCrisis even when the decision is no longer in the queue", () => {
@@ -947,7 +963,7 @@ describe("resolved decision suppression", () => {
       },
     });
     const impact = resolveLoopDecision(world, "insolvency-s-y1-w5", "austerity");
-    expect(impact.worldFields).toHaveProperty("pendingCrisis", undefined);
-    expect(impact.worldFields?.resolvedDecisionIds).toContain("insolvency-s-y1-w5");
+    expect(impact.decisionsUpdates).toHaveProperty("pendingCrisis", undefined);
+    expect(impact.decisionsUpdates?.resolvedDecisionIds).toContain("insolvency-s-y1-w5");
   });
 });

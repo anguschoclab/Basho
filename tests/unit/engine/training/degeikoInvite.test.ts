@@ -47,7 +47,7 @@ describe("requestDegeiko — player as host", () => {
     // No session scheduled on the NPC's trainingState yet.
     expect(next.training.heyaStates?.get("heya_npc_a")?.pendingDegeiko).toBeUndefined();
     // An invite is queued for the player.
-    const invites = next.pendingDegeikoInvites ?? [];
+    const invites = next.decisions.pendingDegeikoInvites ?? [];
     expect(invites).toHaveLength(1);
     expect(invites[0].fromHeyaId).toBe("heya_npc_a");
     expect(invites[0].rikishiIds).toEqual(["r_guest1", "r_guest2"]);
@@ -70,11 +70,11 @@ describe("requestDegeiko — player as host", () => {
       requestDegeiko(world, "heya_npc_a", "heya_player", ["r_guest1", "r_guest2"]),
     ]);
     next = resolveImpacts(next, [evaluatePendingDecisions(next)]);
-    const invite = (next.pendingDecisions ?? []).find((d) => d.type === "degeiko_invite")!;
+    const invite = (next.decisions.pendingDecisions ?? []).find((d) => d.type === "degeiko_invite")!;
     next = resolveImpacts(next, [resolveLoopDecision(next, invite.id, "accept")]);
 
     expect(next.training.heyaStates?.get("heya_npc_a")?.pendingDegeiko?.targetHeyaId).toBe("heya_player");
-    expect(next.pendingDegeikoInvites ?? []).toHaveLength(0);
+    expect(next.decisions.pendingDegeikoInvites ?? []).toHaveLength(0);
   });
 
   it("decline → no session + declined event + invite cleared", () => {
@@ -83,11 +83,11 @@ describe("requestDegeiko — player as host", () => {
       requestDegeiko(world, "heya_npc_a", "heya_player", ["r_guest1"]),
     ]);
     next = resolveImpacts(next, [evaluatePendingDecisions(next)]);
-    const invite = (next.pendingDecisions ?? []).find((d) => d.type === "degeiko_invite")!;
+    const invite = (next.decisions.pendingDecisions ?? []).find((d) => d.type === "degeiko_invite")!;
     next = resolveImpacts(next, [resolveLoopDecision(next, invite.id, "decline")]);
 
     expect(next.training.heyaStates?.get("heya_npc_a")?.pendingDegeiko).toBeUndefined();
-    expect(next.pendingDegeikoInvites ?? []).toHaveLength(0);
+    expect(next.decisions.pendingDegeikoInvites ?? []).toHaveLength(0);
     const declined = (next.events?.log ?? []).filter((e) => e.type === "DEGEIKO_DECLINED");
     expect(declined.length).toBeGreaterThan(0);
   });
@@ -106,7 +106,7 @@ describe("requestDegeiko — NPC target keeps seeded acceptance", () => {
     const impact2 = requestDegeiko(world, "heya_npc_b", "heya_npc_a", ["r_b1"]);
     const next = resolveImpacts(world, [impact, impact2]);
     // Either accepted (pendingDegeiko set) or declined — never a player invite.
-    expect(next.pendingDegeikoInvites ?? []).toHaveLength(0);
+    expect(next.decisions.pendingDegeikoInvites ?? []).toHaveLength(0);
   });
 });
 
@@ -133,12 +133,12 @@ describe("evaluateNpcDegeiko — NPC initiation", () => {
 
     // Either a scheduled session (NPC target, rng accepted) or a pending
     // invite (player target) or a decline — but a request was attempted.
-    const invited = (next.pendingDegeikoInvites ?? []).length > 0;
+    const invited = (next.decisions.pendingDegeikoInvites ?? []).length > 0;
     const scheduled = !!next.training.heyaStates?.get("heya_npc_b")?.pendingDegeiko;
     const declined = (next.events?.log ?? []).some((e) => e.type === "DEGEIKO_DECLINED");
     expect(invited || scheduled || declined).toBe(true);
     if (invited) {
-      expect(next.pendingDegeikoInvites![0].fromHeyaId).toBe("heya_npc_b");
+      expect(next.decisions.pendingDegeikoInvites![0].fromHeyaId).toBe("heya_npc_b");
     }
   });
 
@@ -151,7 +151,7 @@ describe("evaluateNpcDegeiko — NPC initiation", () => {
     world.rikishi.set("r_vet", vet);
     const impact = evaluateNpcDegeiko(world, "heya_npc_b");
     const next = resolveImpacts(world, [impact]);
-    expect(next.pendingDegeikoInvites ?? []).toHaveLength(0);
+    expect(next.decisions.pendingDegeikoInvites ?? []).toHaveLength(0);
     expect(next.training.heyaStates?.get("heya_npc_b")?.pendingDegeiko).toBeUndefined();
   });
 });
