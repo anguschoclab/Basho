@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-04",
-  "commit": "ab8d91d88",
+  "generated": "2026-12-05",
+  "commit": "c8b1b8bbf",
   "phases": [
     {
       "path": "src/engine/tick/phases/boundHistoryArrays.ts",
@@ -653,6 +653,7 @@
         "src/engine/npc/agents/MediaAgent.ts",
         "src/engine/npc/decision/LoopDecisionEngine.ts",
         "src/engine/npc/ticks.ts",
+        "src/engine/npc/weekly/agents.ts",
         "src/engine/tick/phases/monthly/facilities/index.ts",
         "src/engine/tick/phases/monthly/facilities/npcInvestment.ts",
         "src/engine/tick/phases/phase01_daily_economy.ts",

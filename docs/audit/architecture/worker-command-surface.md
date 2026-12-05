@@ -1,8 +1,8 @@
 # Worker Command Surface
 
 > Status: GENERATED
-> Generated: 2026-12-04
-> Commit: ab8d91d88
+> Generated: 2026-12-05
+> Commit: c8b1b8bbf
 > Methodology: Exact extraction of type literals from engine/worker/types.ts, filtered against worker response types, plus textual dispatch/handler evidence.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: docs/audit/archive/worker-command-surface-c3.md
@@ -77,7 +77,7 @@
 | `SPEND_POLITICAL_CAPITAL` | HAS_EXACT_DISPATCH | 1 | `src/state/game/provider/useCommandActions.ts` | `src/state/game/provider/useCommandActions.ts` | 0 | playerHeyaId |
 | `START_WORLD` | HAS_EXACT_DISPATCH | 1 | `src/state/game/provider/useFlowActions.ts` | `src/state/game/provider/useFlowActions.ts` | 0 | playerHeyaId |
 | `TICK_DAY` | HAS_EXACT_DISPATCH | 2 | `src/state/game/provider/useWorkerSync.ts` | `src/state/game/provider/useWorkerSync.ts`<br>`src/state/stores/gameStore.ts` | 0 | if (!, warn(, playerHeyaId |
-| `TICK_MULTIPLE_DAYS` | HAS_EXACT_DISPATCH | 2 | `src/state/game/provider/useFlowActions.ts`<br>`src/state/stores/gameStore.ts` | `src/state/game/provider/useFlowActions.ts`<br>`src/state/stores/gameStore.ts` | 0 | if (!, warn(, playerHeyaId |
+| `TICK_MULTIPLE_DAYS` | HAS_EXACT_DISPATCH | 2 | `src/state/game/provider/useFlowActions.ts` | `src/state/game/provider/useFlowActions.ts`<br>`src/state/stores/gameStore.ts` | 0 | if (!, warn(, playerHeyaId |
 | `TREAT_INJURY` | HAS_EXACT_DISPATCH | 2 | `src/components/training/InjuryRecoveryPanel.tsx` | `src/components/training/InjuryRecoveryPanel.tsx` | 0 | playerHeyaId, if (! |
 | `TRIGGER_SUCCESSION` | HAS_EXACT_DISPATCH | 1 | `src/components/dashboard/DashboardStatusSections.tsx` | `src/components/dashboard/DashboardStatusSections.tsx` | 0 | playerHeyaId |
 | `UNBOOKMARK_ENTITY` | HAS_EXACT_DISPATCH | 1 | `src/state/game/provider/useCommandActions.ts` | `src/state/game/provider/useCommandActions.ts` | 0 | playerHeyaId |

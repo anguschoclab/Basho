@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-04",
-  "commit": "ab8d91d88",
+  "generated": "2026-12-05",
+  "commit": "c8b1b8bbf",
   "files": [
     {
       "path": "src/app/App.tsx",
@@ -5070,7 +5070,7 @@
       "path": "src/engine/events/events.ts",
       "category": "ENGINE",
       "domain": "events",
-      "lines": 295,
+      "lines": 299,
       "importCount": 5,
       "exportCount": 11
     },
@@ -5230,7 +5230,7 @@
       "path": "src/engine/generation/TalentPoolMaintenance.ts",
       "category": "ENGINE",
       "domain": "generation",
-      "lines": 217,
+      "lines": 224,
       "importCount": 12,
       "exportCount": 1
     },
@@ -6526,7 +6526,7 @@
       "path": "src/engine/npc/weekly/agents.ts",
       "category": "ENGINE",
       "domain": "npc",
-      "lines": 386,
+      "lines": 443,
       "importCount": 23,
       "exportCount": 2
     },
@@ -7494,7 +7494,7 @@
       "path": "src/engine/types/events.ts",
       "category": "ENGINE",
       "domain": "types",
-      "lines": 296,
+      "lines": 308,
       "importCount": 1,
       "exportCount": 8
     },
@@ -8022,8 +8022,8 @@
       "path": "src/engine/worker/engine.worker.ts",
       "category": "ENGINE",
       "domain": "worker",
-      "lines": 95,
-      "importCount": 12,
+      "lines": 108,
+      "importCount": 13,
       "exportCount": 0
     },
     {
@@ -9462,7 +9462,7 @@
       "path": "src/state/game/provider/useFlowActions.ts",
       "category": "STATE",
       "domain": "game",
-      "lines": 158,
+      "lines": 159,
       "importCount": 6,
       "exportCount": 1
     },
@@ -9478,7 +9478,7 @@
       "path": "src/state/game/provider/useWorkerSync.ts",
       "category": "STATE",
       "domain": "game",
-      "lines": 173,
+      "lines": 152,
       "importCount": 9,
       "exportCount": 1
     },
@@ -9510,7 +9510,7 @@
       "path": "src/state/stores/gameStore.ts",
       "category": "STATE",
       "domain": "stores",
-      "lines": 288,
+      "lines": 313,
       "importCount": 7,
       "exportCount": 1
     }

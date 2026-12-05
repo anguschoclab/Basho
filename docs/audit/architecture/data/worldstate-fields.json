@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-04",
-  "commit": "ab8d91d88",
+  "generated": "2026-12-05",
+  "commit": "c8b1b8bbf",
   "fields": [
     {
       "name": "activeRikishiIds",
@@ -2124,7 +2124,7 @@
       "name": "narrative",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 293,
+      "referenceCount": 294,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",

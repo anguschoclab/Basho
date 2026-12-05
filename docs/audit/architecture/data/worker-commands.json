@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-04",
-  "commit": "ab8d91d88",
+  "generated": "2026-12-05",
+  "commit": "c8b1b8bbf",
   "commands": [
     {
       "type": "ACCEPT_EXHIBITION",
@@ -1644,8 +1644,7 @@
         "src/state/stores/gameStore.ts"
       ],
       "exactDispatchFiles": [
-        "src/state/game/provider/useFlowActions.ts",
-        "src/state/stores/gameStore.ts"
+        "src/state/game/provider/useFlowActions.ts"
       ],
       "npcFiles": [],
       "presenterFiles": [],

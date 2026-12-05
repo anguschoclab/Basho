@@ -1,8 +1,8 @@
 # Subsystem Service Map
 
 > Status: GENERATED
-> Generated: 2026-12-04
-> Commit: ab8d91d88
+> Generated: 2026-12-05
+> Commit: c8b1b8bbf
 > Methodology: Service filename scan plus exact basename references across tick, worker, presenter, and other source files.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: docs/audit/archive/subsystem-service-map-c2.md
@@ -25,7 +25,7 @@
 | `SponsorshipService` | economy | `src/engine/economy/SponsorshipService.ts` | 0 | 0 | 3 | 8 |
 | `TravelAllowanceService` | economy | `src/engine/economy/TravelAllowanceService.ts` | 1 | 0 | 0 | 0 |
 | `chainService` | events | `src/engine/events/chains/chainService.ts` | 1 | 0 | 0 | 1 |
-| `CandidatePoolService` | generation | `src/engine/generation/CandidatePoolService.ts` | 1 | 1 | 1 | 1 |
+| `CandidatePoolService` | generation | `src/engine/generation/CandidatePoolService.ts` | 1 | 1 | 1 | 2 |
 | `FamilyBondService` | generation | `src/engine/generation/FamilyBondService.ts` | 0 | 0 | 0 | 1 |
 | `FamilyNetworkService` | generation | `src/engine/generation/FamilyNetworkService.ts` | 0 | 0 | 0 | 7 |
 | `MaezumoService` | generation | `src/engine/generation/MaezumoService.ts` | 0 | 0 | 0 | 2 |

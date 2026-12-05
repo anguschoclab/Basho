@@ -1,8 +1,8 @@
 # WorldState Field Matrix
 
 > Status: GENERATED
-> Generated: 2026-12-04
-> Commit: ab8d91d88
+> Generated: 2026-12-05
+> Commit: c8b1b8bbf
 > Methodology: Direct-property extraction from WorldState plus persist/exclude and textual read/write candidate scan.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: none
@@ -27,7 +27,7 @@
 | `id` | DELIBERATELY_NON_PERSISTED | no | 1033 | 14 | 64 | 399 |
 | `lineage` | PERSISTED_CANDIDATE | yes | 41 | 5 | 3 | 5 |
 | `meta` | PERSISTED_CANDIDATE | yes | 97 | 7 | 3 | 25 |
-| `narrative` | PERSISTED_CANDIDATE | yes | 293 | 18 | 25 | 33 |
+| `narrative` | PERSISTED_CANDIDATE | yes | 294 | 18 | 25 | 33 |
 | `oyakata` | PERSISTED_CANDIDATE | yes | 212 | 9 | 13 | 46 |
 | `personIdentities` | PERSISTED_CANDIDATE | yes | 26 | 4 | 3 | 1 |
 | `playerHeyaId` | PERSISTED_CANDIDATE | yes | 153 | 8 | 23 | 45 |

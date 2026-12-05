@@ -1,8 +1,8 @@
 # Phase Dependency Graph
 
 > Status: GENERATED
-> Generated: 2026-12-04
-> Commit: ab8d91d88
+> Generated: 2026-12-05
+> Commit: c8b1b8bbf
 > Methodology: Generated inventory of tick phase files and textual references; semantic dependency edges still require the Wave 6 contract pass.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: docs/audit/archive/phase-dependency-graph-c1.md
@@ -17,7 +17,7 @@ The executable pipeline order remains defined in `src/engine/tick/tickDaily.ts` 
 | `src/engine/tick/phases/monthly/economics/loans.ts` | 48 | 16 |
 | `src/engine/tick/phases/monthly/economics/salaries.ts` | 99 | 10 |
 | `src/engine/tick/phases/monthly/facilities/index.ts` | 8 | 185 |
-| `src/engine/tick/phases/monthly/facilities/maintenance.ts` | 83 | 37 |
+| `src/engine/tick/phases/monthly/facilities/maintenance.ts` | 83 | 38 |
 | `src/engine/tick/phases/monthly/facilities/npcInvestment.ts` | 107 | 1 |
 | `src/engine/tick/phases/monthly/training/archetypeDrift.ts` | 53 | 1 |
 | `src/engine/tick/phases/monthly/training/index.ts` | 7 | 185 |
