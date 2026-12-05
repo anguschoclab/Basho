@@ -149,8 +149,8 @@ export function phase01_culture_date(world: WorldState): StateImpact {
   if (groups.has("interactions"))
     replaceOnce(
       join(root, "src/engine/uranai/interactionResponses.ts"),
-      "export function queueStaffServiceResponses(builder: ImpactBuilder, world: WorldState, heyaId: string): void {\n",
-      "export function queueStaffServiceResponses(builder: ImpactBuilder, world: WorldState, heyaId: string): void {\n  return;\n"
+      "export function queueStaffServiceResponses(\n  builder: ImpactBuilder,\n  world: WorldState,\n  heyaId: string\n): void {\n",
+      "export function queueStaffServiceResponses(\n  builder: ImpactBuilder,\n  world: WorldState,\n  heyaId: string\n): void {\n  return;\n"
     );
 
   if (groups.has("effects"))
