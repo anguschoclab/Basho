@@ -10,7 +10,7 @@
  */
 
 import type { Id } from "@/engine/types/common";
-import { RANK_HIERARCHY } from "@/engine/types/banzuke";
+import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
 import type { StateImpact } from "@/engine/core/StateImpact";

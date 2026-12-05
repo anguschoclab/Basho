@@ -7,7 +7,7 @@
 
 import { Trophy, Shield, Target } from "lucide-react";
 import { RANK_NAMES } from "@/constants/engine/rankDisplay";
-import type { HoFCategory } from "@/presenters/engineAccess";
+import type { HoFCategory } from "@/presenters/types";
 import { compareBy, type SortDirection } from "@/lib/sortUtils";
 import type { UIHofInductee } from "@/presenters/projections/hofProjection";
 

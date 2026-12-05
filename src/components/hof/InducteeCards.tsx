@@ -10,10 +10,10 @@ import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import { Badge } from "@/components/ui/badge";
 import { RikishiName, StableName } from "@/components/shared/ClickableName";
 import { Trophy, Shield, Target, Crown, TrendingUp, Calendar, Swords } from "lucide-react";
-import type { HoFCategory } from "@/presenters/engineAccess";
+import type { HoFCategory } from "@/presenters/types";
 import { HOF_CATEGORY_LABELS } from "@/presenters/uiDigest";
 import type { UIHofInductee } from "@/presenters/projections/hofProjection";
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 import {
   CATEGORY_ICONS,
   CATEGORY_SURFACE,

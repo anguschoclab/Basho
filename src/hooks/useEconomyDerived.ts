@@ -7,12 +7,12 @@
 
 import { useMemo, useCallback } from "react";
 import { useGameStore } from "@/state/stores/gameStore";
-import { getPlayerHeya } from "@/presenters/engineAccess";
-import { getRikishi } from "@/presenters/worldAccess";
-import { calculateHeyaWeeklyFinances } from "@/presenters/engineAccess";
+import { getPlayerHeya } from "@/presenters/reads";
+import { getRikishi } from "@/presenters/reads";
+import { calculateHeyaWeeklyFinances } from "@/presenters/reads";
 import { toast } from "sonner";
 import { isSekitoriDivision } from "@/constants/engine/rankDisplay";
-import { error } from "@/presenters/engineAccess";
+import { error } from "@/presenters/utils";
 import { compareBy, type SortDirection } from "@/lib/sortUtils";
 import type { WorldState } from "@/presenters/uiDigest";
 

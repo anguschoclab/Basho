@@ -13,7 +13,8 @@ import type { Heya } from "@/engine/types/heya";
 import { getRikishi } from "@/engine/core/queries";
 import { calculateKoenkaiIncome, SPONSOR_TIER_INCOME } from "@/engine/economy/SponsorshipService";
 import { getHeyaStaffBonuses } from "@/engine/economy/staff";
-import { FACILITY_REGISTRY, type FacilityId } from "@/engine/types/infrastructure";
+import { type FacilityId } from "@/engine/types/infrastructure";
+import { FACILITY_REGISTRY } from "@/engine/economy/facilityRegistry";
 import {
   RECRUITMENT_BUDGET_WEEKLY,
   FACILITY_UPKEEP,

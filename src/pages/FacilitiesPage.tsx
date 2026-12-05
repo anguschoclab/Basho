@@ -5,10 +5,10 @@ import { OFFICE_TABS } from "@/constants/ui/navigation";
 import { useGame } from "@/state/game/useGame";
 import { FacilitiesManagementPanel } from "@/components/stable/FacilitiesManagementPanel";
 import { InfrastructurePanel } from "@/components/stable/InfrastructurePanel";
-import type { FacilityAxis } from "@/presenters/engineAccess";
+import type { FacilityAxis } from "@/presenters/types";
 import type { FacilityId } from "@/engine/types/infrastructure";
 import { FacilityROIChart } from "@/components/economy/FacilityROIChart";
-import { getPlayerHeya } from "@/presenters/engineAccess";
+import { getPlayerHeya } from "@/presenters/reads";
 import { LoadingPanel } from "@/components/ui/LoadingPanel";
 
 /** facilities page. */

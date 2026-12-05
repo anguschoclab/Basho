@@ -3,7 +3,7 @@
 
 import { cn } from "@/lib/utils";
 import type { BoutResult } from "@/engine/types/basho";
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 import { getKimarite } from "@/presenters/uiDigest";
 import { DRAW_OUTCOME_METADATA } from "@/constants/engine/bout";
 import {

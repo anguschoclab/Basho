@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Medal, Palette } from "lucide-react";
 import { KeshoMawashiDisplay } from "@/components/kesho/KeshoMawashiDisplay";
 import { YokozunaTsunaDisplay } from "@/components/kesho/keshoComponents";
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 import { useState } from "react";
 import { KeshoEditor } from "@/components/kesho/KeshoEditor";
 

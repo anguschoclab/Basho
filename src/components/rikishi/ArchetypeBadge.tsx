@@ -9,7 +9,7 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { getCombatArchetypeDescription } from "@/presenters/engineAccess";
+import { getCombatArchetypeDescription } from "@/presenters/format";
 import type { CombatArchetype } from "@/engine/types/combat";
 import { cn } from "@/lib/utils";
 

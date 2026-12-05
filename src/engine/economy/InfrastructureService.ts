@@ -17,7 +17,8 @@ import { Heya } from "@/engine/types/heya";
 import { Id } from "@/engine/types/common";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { StateImpact } from "@/engine/core/StateImpact";
-import { FACILITY_REGISTRY, FacilityId } from "@/engine/types/infrastructure";
+import { FacilityId } from "@/engine/types/infrastructure";
+import { FACILITY_REGISTRY } from "@/engine/economy/facilityRegistry";
 import { CONSTRUCTION_BUILD_TIME_THRESHOLD } from "@/constants/engine/economyExtended";
 import {
   validateConstruction,

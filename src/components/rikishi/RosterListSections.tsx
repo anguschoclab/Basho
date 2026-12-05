@@ -9,7 +9,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { TooltipWrap } from "@/components/ui/tooltip-wrap";
 import { Zap, Activity, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import { KeshoBadge } from "@/components/kesho/KeshoBadge";
 import { RankBadge } from "@/components/rikishi/RankBadge";

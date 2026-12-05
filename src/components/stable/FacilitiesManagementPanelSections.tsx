@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { TrendingUp, Wrench, AlertTriangle, Coins, ArrowUp } from "lucide-react";
 import type { Heya } from "@/engine/types/heya";
-import type { FacilityAxis } from "@/presenters/engineAccess";
+import type { FacilityAxis } from "@/presenters/types";
 import {
   getFacilityLevelColor as getLevelColor,
   getUpgradeCostEstimate,

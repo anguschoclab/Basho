@@ -7,7 +7,7 @@
 import { AppLayout } from "@/components/layout/AppLayout";
 import { useGame } from "@/state/game/useGame";
 import { useGameStore } from "@/state/stores/gameStore";
-import { getPlayerHeya } from "@/presenters/engineAccess";
+import { getPlayerHeya } from "@/presenters/reads";
 import { projectYouthAcademy } from "@/presenters/projections/youthAcademyProjections";
 import { YouthAcademyPanel } from "@/components/recruitment/YouthAcademyPanel";
 import { AcademyIntakeCard } from "@/components/academy/index";

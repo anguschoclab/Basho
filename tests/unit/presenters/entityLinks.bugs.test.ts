@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseEntityLinks } from "@/presenters/entityLinks";
+import { parseEntityLinks } from "@/presenters/format";
 
 describe("Bug O: entityLinks regex matches MentionText pattern", () => {
   it("parses rikishi entity links", () => {

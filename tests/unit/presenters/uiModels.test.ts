@@ -2,7 +2,8 @@ import { vi } from "vitest";
 // @ts-expect-error -- Test file global mock: calculatePerceivedStats is not typed on global
 global.calculatePerceivedStats = vi.fn(() => ({ power: "Dominant" }));
 import { describe, it, expect } from "vitest";
-import { projectRikishi, projectHeya } from "@/presenters/uiModels";
+import { projectHeya } from "@/presenters/projections/heyaUI";
+import { projectRikishi } from "@/presenters/rikishi";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { WorldState } from "@/engine/types/world";
 

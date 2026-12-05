@@ -1,9 +1,39 @@
 /**
- * uiDigest.ts — UI Projection Return Types
+ * presenters/types.ts — UI-facing type contracts.
  *
- * Central type definitions for all presenter projection functions.
- * These types bridge the gap between engine types and UI components.
+ * INTENTIONAL MODULE (Wave 7): every type a UI surface may consume is
+ * contracted here — both the DTO/view-model shapes defined in this file and
+ * the narrow set of engine domain types sanctioned as read-only contracts
+ * (ADR-007). UI code imports types from this module rather than reaching
+ * into engine type files for presenter-adjacent contracts.
  */
+
+// ── Sanctioned engine type re-exports (read-only contracts) ─────────────────
+
+export type { AIRecommendation } from "@/engine/npc/types";
+export type {
+  NotableBoutEntry,
+  NarrativeHighlight,
+  PromotionHistoryEntry,
+} from "@/engine/almanac/types";
+export type { BoutContext } from "@/engine/bout/boutPhysics";
+export type { PbpLine, PbpPhase } from "@/engine/bout/boutNarrative";
+export type { PbpTag } from "@/engine/bout/narrative/pbpTypes";
+export type { EngineCommand } from "@/engine/worker/types";
+export type { StableHarmony, HarmonyBand } from "@/engine/welfare/harmony";
+export type { FacilityAxis } from "@/engine/economy/facilities";
+export type { HeyaFinanceResult } from "@/engine/economy/FinanceCalculator";
+export type { HoFCategory, HoFInductee } from "@/engine/history/hallOfFame";
+export type { HolidayTarget, SafetyGate, DelegationPolicy } from "@/engine/calendar/holiday";
+export type { PerceptionSnapshot } from "@/engine/npc/perception";
+export type { RivalriesState, RivalryPairState, RivalryTrigger } from "@/constants/engine/rivalry";
+export type { RivalryHeatBand } from "@/engine/narrative/NarrativeBands";
+export type { PotentialBand } from "@/engine/narrative/descriptorBands";
+export type { GlossaryTerm } from "@/engine/narrative/glossary/GlossaryService";
+export type { BookmarkEntry } from "@/engine/types/world";
+export type { ScoutMissionTier } from "@/engine/recruitment/scoutMissions";
+export type { TacticProfile } from "@/engine/bout/tacticProfiles";
+export type { SaveSlotInfo } from "@/engine/persistence/saveload";
 
 import type { BashoName, MatchSchedule, BoutResult } from "@/engine/types/basho";
 import type { UIRikishi, UIRosterEntry } from "@/presenters/rikishi/index";

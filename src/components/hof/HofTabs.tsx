@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { Star, Award } from "lucide-react";
-import type { HoFCategory } from "@/presenters/engineAccess";
+import type { HoFCategory } from "@/presenters/types";
 import { HOF_CATEGORY_LABELS } from "@/presenters/uiDigest";
 import type { SortDirection } from "@/lib/sortUtils";
 import type { UIHofInductee } from "@/presenters/projections/hofProjection";

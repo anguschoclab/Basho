@@ -5,8 +5,8 @@
  * Extracted to comply with react-refresh/only-export-components rule.
  */
 
-import { toRivalryHeatBand } from "@/presenters/engineAccess";
-import type { RivalryHeatBand } from "@/presenters/engineAccess";
+import { toRivalryHeatBand } from "@/presenters/format";
+import type { RivalryHeatBand } from "@/presenters/types";
 
 /**
  * Map a rivalry heat score (0–100) to its display band.

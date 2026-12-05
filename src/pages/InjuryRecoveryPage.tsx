@@ -11,11 +11,11 @@ import { projectMedicalUIDigest } from "@/presenters/uiDigest";
 import { InjuryRiskHeatmap } from "@/components/training/InjuryRiskHeatmap";
 import type { DietRegimen } from "@/engine/types/economy";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { resolveRegistryLabel } from "@/presenters/uiUtilities";
+import { resolveRegistryLabel } from "@/presenters/format";
 import { resolveAvatar, rikishiStageInput } from "@/presenters/projections/avatarProjections";
-import { BardEngine } from "@/presenters/engineAccess";
-import { SeededRNG } from "@/presenters/engineAccess";
-import { getHeyaRoster } from "@/presenters/engineAccess";
+import { BardEngine } from "@/presenters/interactive";
+import { SeededRNG } from "@/presenters/interactive";
+import { getHeyaRoster } from "@/presenters/reads";
 import { useDomainsReady } from "@/hooks/useDomainsReady";
 
 /** Bard-resolved injury summary line for a roster row, or undefined when healthy. */

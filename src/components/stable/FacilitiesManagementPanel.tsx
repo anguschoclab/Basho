@@ -4,7 +4,7 @@
 
 import { useMemo, useState, useRef, useEffect } from "react";
 import type { Heya } from "@/engine/types/heya";
-import type { FacilityAxis } from "@/presenters/engineAccess";
+import type { FacilityAxis } from "@/presenters/types";
 import { getMonthlyMaintenanceCost } from "@/presenters/uiDigest";
 import {
   type UpgradeToast,

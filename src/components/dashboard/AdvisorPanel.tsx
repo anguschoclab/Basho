@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Sparkles, TrendingUp, Swords, Coins, Users, Dumbbell, Trophy, Star } from "lucide-react";
-import type { AIRecommendation } from "@/presenters/engineAccess";
+import type { AIRecommendation } from "@/presenters/types";
 
 interface AdvisorPanelProps {
   recommendations: AIRecommendation[];

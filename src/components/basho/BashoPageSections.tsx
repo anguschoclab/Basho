@@ -43,7 +43,7 @@ import { getTotalBashodays, needsScheduleForDay, isKeyDay } from "@/presenters/u
 import type { WorldState } from "@/presenters/uiDigest";
 import type { Division } from "@/engine/types/banzuke";
 import type { BashoName } from "@/engine/types/basho";
-import type { StandingEntry } from "@/presenters/uiDigestTypes";
+import type { StandingEntry } from "@/presenters/types";
 import { selectKimariteObservedShare } from "@/presenters/selectors";
 import type { SelectedBout } from "@/hooks/useBashoPageState";
 import type { projectOfficials } from "@/presenters/projections/officialsProjections";

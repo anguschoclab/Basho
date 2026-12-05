@@ -3,7 +3,7 @@ import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import { ArchiveDialogContent } from "@/components/menu/SaveSlotManagerSections";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import type { SaveSlotInfo } from "@/presenters/engineAccess";
+import type { SaveSlotInfo } from "@/presenters/types";
 
 function makeSlot(overrides: Partial<SaveSlotInfo> = {}): SaveSlotInfo {
   return {

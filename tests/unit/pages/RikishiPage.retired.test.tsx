@@ -45,7 +45,7 @@ const mockProjectRikishi = vi.fn((r: Rikishi, _w?: WorldState) => ({
   heyaId: r.heyaId,
 }));
 
-vi.mock("@/presenters/uiModels", () => ({
+vi.mock("@/presenters/rikishi", () => ({
   projectRikishi: (r: Rikishi, w: WorldState) => mockProjectRikishi(r, w),
 }));
 
@@ -64,10 +64,14 @@ vi.mock("@/components/rikishi/useRikishiData", () => ({
   useEarningsProgressionData: () => null,
 }));
 
-vi.mock("@/presenters/engineAccess", async (importOriginal) => ({
+vi.mock("@/presenters/reads", async (importOriginal) => ({
   ...((await importOriginal()) as Record<string, unknown>),
   getMentor: () => null,
   menteesOf: () => [],
+}));
+
+vi.mock("@/presenters/utils", async (importOriginal) => ({
+  ...((await importOriginal()) as Record<string, unknown>),
   EntityCollection: { getHeyaRoster: () => [] },
 }));
 

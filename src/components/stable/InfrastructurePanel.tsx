@@ -3,7 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Building2, Construction, CheckCircle2, Clock } from "lucide-react";
 import type { Heya } from "@/engine/types/heya";
-import { FACILITY_REGISTRY, type FacilityId } from "@/engine/types/infrastructure";
+import { type FacilityId } from "@/engine/types/infrastructure";
+import { FACILITY_REGISTRY } from "@/presenters/constants";
 import { formatYen } from "@/lib/engineUtils";
 
 interface InfrastructurePanelProps {

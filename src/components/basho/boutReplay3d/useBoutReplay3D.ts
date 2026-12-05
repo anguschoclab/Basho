@@ -8,9 +8,9 @@
 
 import { useRef } from "react";
 import type { BoutResult } from "@/engine/types/basho";
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 import type { ReplayPhase } from "@/components/basho/boutReplay/boutCanvas";
-import type { PbpLine } from "@/presenters/engineAccess";
+import type { PbpLine } from "@/presenters/types";
 import type { ReplayRefs } from "@/components/basho/boutReplay/replayRuntime";
 import {
   useReplayClock,

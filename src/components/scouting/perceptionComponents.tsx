@@ -17,8 +17,9 @@ import { resolveAvatar, rikishiStageInput } from "@/presenters/projections/avata
 import { useGame } from "@/state/game/useGame";
 import { projectH2HBetweenHeyas } from "@/presenters/uiDigest";
 import { COMPLIANCE_DISPLAY } from "@/constants/ui/welfare";
-import { toKeyedMap, type PerceptionSnapshot } from "@/presenters/engineAccess";
-import { getOyakataForHeya } from "@/presenters/worldAccess";
+import type { PerceptionSnapshot } from "@/presenters/types";
+import { toKeyedMap } from "@/presenters/utils";
+import { getOyakataForHeya } from "@/presenters/reads";
 import { activationKeyHandler } from "@/lib/a11y";
 import { oyakataStageInput } from "@/presenters/projections/avatarProjections";
 import type { H2HMatchupData } from "@/presenters/projections/boutProjections";

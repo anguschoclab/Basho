@@ -5,7 +5,7 @@
  */
 
 import type { Rikishi } from "@/engine/types/rikishi";
-import { resolveRegistryLabel, resolveRegistryLabelJa } from "@/presenters/uiUtilities";
+import { resolveRegistryLabel, resolveRegistryLabelJa } from "@/presenters/format";
 import type { RikishiRankDTO, RikishiStyleDTO } from "@/presenters/rikishi/types";
 import type { CombatArchetype } from "@/engine/types/combat";
 

@@ -556,6 +556,12 @@ function generate(): void {
           "ACTIVE",
           "persistence/codec exhaustiveness-by-construction; SaveValidationError paths; JSON-boundary collection tripwire; derived avatars/transientContext rebuilt at load; save v1.26.0",
         ],
+        [
+          "ADR-007",
+          "UI reaches engine only through intentional presenter modules (types/format/constants/reads/interactive/actions/utils); entities carrying fog-hidden fields must cross as projections, type-only raw contracts otherwise",
+          "ACTIVE",
+          "presenterBoundary contract (zero engine value-imports in pages/components/hooks); dissolved engineAccess/worldAccess/uiModels grab-bags; npcFog audit extended to pages/ with talentSeed leaks routed through perceivedTalentSeed",
+        ],
       ]
     )}`
   );

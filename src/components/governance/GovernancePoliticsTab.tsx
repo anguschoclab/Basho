@@ -20,7 +20,7 @@ import { POLITICAL_FAVORS } from "@/presenters/projections/governanceProjections
 import type { IchimonName } from "@/engine/types/economy";
 import { ICHIMON_DEFECTION_CAPITAL_COST } from "@/constants/engine/governance";
 import { RikishiCouncilPanel } from "@/components/governance/RikishiCouncilPanel";
-import { getOyakata } from "@/presenters/worldAccess";
+import { getOyakata } from "@/presenters/reads";
 import type { WorldState } from "@/presenters/uiDigest";
 import type { Heya } from "@/engine/types/heya";
 import type { Faction } from "@/engine/types/economy";

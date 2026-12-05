@@ -4,7 +4,7 @@ import { RikishiName, StableName } from "@/components/shared/ClickableName";
 import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import { resolveAvatar } from "@/presenters/projections/avatarProjections";
 import { Trophy, Shield, Target } from "lucide-react";
-import type { HoFInductee, HoFCategory } from "@/presenters/engineAccess";
+import type { HoFCategory, HoFInductee } from "@/presenters/types";
 import { NarrativeCeremonyDialog } from "@/components/ceremony/NarrativeCeremonyDialog";
 
 const CATEGORY_CEREMONY: Record<

@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { RikishiName, StableName } from "@/components/shared/ClickableName";
 import { Crown, Users } from "lucide-react";
 import { SumoAvatar } from "@/components/avatar/SumoAvatar";
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 import { NarrativeCeremonyDialog } from "@/components/ceremony/NarrativeCeremonyDialog";
 
 /** Defines the structure for deliberation props. */

@@ -3,7 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useGame } from "@/state/game/useGame";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import type { PerceptionSnapshot } from "@/presenters/engineAccess";
+import type { PerceptionSnapshot } from "@/presenters/types";
 import { BaseWidget } from "@/components/dashboard/BaseWidget";
 import { getCachedPerception } from "@/presenters/uiDigest";
 import { projectManagerCareer } from "@/presenters/projections/careerProjections";

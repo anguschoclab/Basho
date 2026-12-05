@@ -13,8 +13,8 @@ import { useGame } from "@/state/game/useGame";
 import { useRequireWorld } from "@/hooks/useRequireWorld";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { STABLE_TABS } from "@/constants/ui/navigation";
-import { projectRikishi } from "@/presenters/uiModels";
-import { getMentor, menteesOf } from "@/presenters/engineAccess";
+import { projectRikishi } from "@/presenters/rikishi";
+import { getMentor, menteesOf } from "@/presenters/reads";
 import { getHealthBadge } from "@/presenters/projections/PerceptionPresenter";
 import type { CareerSnapshot } from "@/engine/types/history";
 import type { Rikishi as RawRikishi } from "@/engine/types/rikishi";
@@ -22,8 +22,8 @@ import {
   useCareerProgressionData,
   useEarningsProgressionData,
 } from "@/components/rikishi/useRikishiData";
-import { EntityCollection } from "@/presenters/engineAccess";
-import { getRikishiAnywhere, isRetiredRikishiSummaryEntry } from "@/presenters/worldAccess";
+import { EntityCollection } from "@/presenters/utils";
+import { getRikishiAnywhere, isRetiredRikishiSummaryEntry } from "@/presenters/reads";
 import { RetiredRikishiProfile } from "@/components/rikishi/RetiredRikishiProfile";
 import {
   RosterListView,

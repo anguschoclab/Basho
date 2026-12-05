@@ -20,7 +20,8 @@
 // structural limits bound real movement.
 // =======================================================
 
-import { RANK_HIERARCHY, type BanzukeEntry, type BashoPerformance } from "@/engine/types/banzuke";
+import { type BanzukeEntry, type BashoPerformance } from "@/engine/types/banzuke";
+import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 import { conveneCommittee, type CommitteeDecision } from "@/engine/committee/committee";
 import { BANZUKE_COMMITTEE } from "@/constants/engine/committee";
 import {

@@ -8,7 +8,7 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Star, Swords } from "lucide-react";
 import { PbpLineText } from "@/components/basho/PbpLineText";
-import type { NotableBoutEntry } from "@/presenters/engineAccess";
+import type { NotableBoutEntry } from "@/presenters/types";
 
 export function NotableBouts({ notableBouts }: { notableBouts?: NotableBoutEntry[] }) {
   const [expandedBoutId, setExpandedBoutId] = useState<string | null>(null);

@@ -8,7 +8,7 @@ import { useGame } from "@/state/game/useGame";
 import { Coins, TrendingUp, Building2 } from "lucide-react";
 import { formatYen } from "@/lib/engineUtils";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { getPlayerHeya } from "@/presenters/engineAccess";
+import { getPlayerHeya } from "@/presenters/reads";
 import { SPONSOR_RECRUITMENT_COSTS } from "@/constants/engine/economic";
 import { SPONSOR_TIER_LABELS } from "@/constants/ui/labels";
 

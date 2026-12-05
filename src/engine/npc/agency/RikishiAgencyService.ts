@@ -15,7 +15,7 @@ import type {
   RikishiRequest,
   RikishiRequestType,
 } from "@/engine/npc/agency/types";
-import { RANK_HIERARCHY } from "@/engine/types/banzuke";
+import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 import { clamp } from "@/engine/utils/math";
 import {
   REQUEST_COOLDOWN_WEEKS,

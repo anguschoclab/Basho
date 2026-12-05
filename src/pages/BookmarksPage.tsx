@@ -9,16 +9,10 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { Bookmark, BookmarkX, ChevronDown, ChevronRight } from "lucide-react";
 import { RikishiCard } from "@/components/rikishi/RikishiCard";
 import { projectRikishi } from "@/presenters/rikishi/index";
-import {
-  getRikishi,
-  getHeya,
-  getOyakata,
-  getAllBookmarks,
-  getBookmarksByType,
-} from "@/presenters/worldAccess";
+import { getAllBookmarks, getBookmarksByType, getHeya, getOyakata, getRikishi } from "@/presenters/reads";
 import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import { resolveAvatar, oyakataStageInput } from "@/presenters/projections/avatarProjections";
-import type { BookmarkEntry } from "@/presenters/worldAccess";
+import type { BookmarkEntry } from "@/presenters/types";
 
 function BookmarkItem({
   bookmark,

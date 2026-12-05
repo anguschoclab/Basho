@@ -8,11 +8,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { TooltipWrap } from "@/components/ui/tooltip-wrap";
 import { TrendingUp, AlertTriangle, Users, Trophy, Swords, Flame, Shield, Zap } from "lucide-react";
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 import { RikishiName } from "@/components/shared/ClickableName";
 import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import type { MatchRowData, HEAT_CONFIG } from "@/components/basho/boutCardTypes";
-import { TACTIC_PROFILES, type TacticProfile } from "@/presenters/engineAccess";
+import { TACTIC_PROFILES } from "@/presenters/constants";
+import type { TacticProfile } from "@/presenters/types";
 import type { BoutTactic } from "@/engine/types/combat";
 import { activationKeyHandler } from "@/lib/a11y";
 

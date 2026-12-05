@@ -14,8 +14,8 @@ import { projectFinanceSummary } from "@/presenters/projections/financeProjectio
 import { isSekitoriRank } from "@/constants/engine/rankDisplay";
 import { projectTrainingSummary } from "@/presenters/projections/trainingProjections";
 import { buildActionQueue } from "@/presenters/projections/actionQueue";
-import { getPlayerHeya } from "@/presenters/engineAccess";
-import { getRikishi } from "@/presenters/worldAccess";
+import { getPlayerHeya } from "@/presenters/reads";
+import { getRikishi } from "@/presenters/reads";
 import {
   projectExhibitions,
   type ExhibitionProjection,

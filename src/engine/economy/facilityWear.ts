@@ -9,7 +9,7 @@
 import type { WorldState } from "@/engine/types/world";
 import type { Id } from "@/engine/types/common";
 import type { FacilityId } from "@/engine/types/infrastructure";
-import { FACILITY_REGISTRY } from "@/engine/types/infrastructure";
+import { FACILITY_REGISTRY } from "@/engine/economy/facilityRegistry";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import {

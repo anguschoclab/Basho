@@ -1,10 +1,10 @@
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 import type {
   RikishiState,
   Particle,
   ReplayPhase,
 } from "@/components/basho/boutReplay/boutCanvas/types";
-import type { BoutAnimationFamily } from "@/presenters/engineAccess";
+import type { BoutAnimationFamily } from "@/presenters/interactive";
 import { clamp } from "@/components/basho/boutReplay/boutCanvas/math";
 import {
   BOUT_FIGURE_COLORS,

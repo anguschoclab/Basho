@@ -16,7 +16,7 @@ vi.mock("@/components/avatar/SumoAvatar", () => ({
 }));
 
 import { KeshoEditor } from "@/components/kesho/KeshoEditor";
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 
 function makeRikishi(): UIRikishi {
   return {

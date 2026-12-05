@@ -39,7 +39,8 @@ vi.mock("@/engine/core/queries", () => ({
   getPlayerHeya: () => mockGetPlayerHeya(),
 }));
 
-vi.mock("@/presenters/worldAccess", () => ({
+vi.mock("@/presenters/reads", async (importOriginal) => ({
+  ...((await importOriginal()) as Record<string, unknown>),
   getRikishi: (_world: any, id: string) => mockRikishi.find((r) => r.id === id),
 }));
 

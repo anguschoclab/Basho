@@ -17,7 +17,7 @@ import {
 import { formatMetaTrends } from "@/presenters/uiDigest";
 import { EmptyState } from "@/components/ui/EmptyState";
 import type { WorldState } from "@/presenters/uiDigest";
-import { getAllHeyas, getAllRikishi, getRikishi } from "@/presenters/worldAccess";
+import { getAllHeyas, getAllRikishi, getRikishi } from "@/presenters/reads";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { TrendingUp, Info, AlertCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";

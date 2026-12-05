@@ -20,7 +20,7 @@ import {
   oyakataStageInput,
 } from "@/presenters/projections/avatarProjections";
 import { generateAvatarIdentity } from "@/engine/generation/avatarGenerator";
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { Heya } from "@/engine/types/heya";
 import type { Oyakata } from "@/engine/types/oyakata";

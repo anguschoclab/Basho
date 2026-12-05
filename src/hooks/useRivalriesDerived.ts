@@ -6,10 +6,11 @@
  */
 
 import { useMemo } from "react";
-import type { RivalryPairState } from "@/presenters/engineAccess";
-import { createDefaultRivalriesState, type RivalriesState } from "@/presenters/engineAccess";
+import type { RivalryPairState } from "@/presenters/types";
+import { createDefaultRivalriesState } from "@/presenters/reads";
+import type { RivalriesState } from "@/presenters/types";
 import { projectRivalriesPage } from "@/presenters/projections/rivalriesProjections";
-import { getPlayerHeya } from "@/presenters/engineAccess";
+import { getPlayerHeya } from "@/presenters/reads";
 import { compareBy, type SortDirection } from "@/lib/sortUtils";
 import type { WorldState } from "@/presenters/uiDigest";
 

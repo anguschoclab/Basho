@@ -1,5 +1,5 @@
 import type { BoutResult } from "@/engine/types/basho";
-import { sortStandings } from "@/presenters/engineAccess";
+import { sortStandings } from "@/presenters/reads";
 
 type ChartDataPoint = { day: number } & Record<string, number>;
 

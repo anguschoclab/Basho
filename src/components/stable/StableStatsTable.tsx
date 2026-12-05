@@ -5,7 +5,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { ArrowUpDown, TrendingUp, TrendingDown, Search } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SumoAvatar } from "@/components/avatar/SumoAvatar";
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 import { cn } from "@/lib/utils";
 import { useSortState } from "@/hooks/useSortState";
 import { compareBy } from "@/lib/sortUtils";

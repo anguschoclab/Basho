@@ -30,8 +30,8 @@ import {
   RecapModals,
 } from "@/components/recap/RecapSections";
 import { projectGovernanceSummary, projectBashoResults } from "@/presenters/uiDigest";
-import { getHistory } from "@/presenters/worldAccess";
-import type { HoFInductee } from "@/presenters/engineAccess";
+import { getHistory } from "@/presenters/reads";
+import type { HoFInductee } from "@/presenters/types";
 import { useRecapDerived } from "@/hooks/useRecapDerived";
 import { RecapAttendanceSection } from "@/components/recap/RecapAttendanceSection";
 

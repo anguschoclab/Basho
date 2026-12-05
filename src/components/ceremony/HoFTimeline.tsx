@@ -4,7 +4,7 @@
 import { useMemo } from "react";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { SumoAvatar } from "@/components/avatar/SumoAvatar";
-import type { HoFInductee } from "@/presenters/engineAccess";
+import type { HoFInductee } from "@/presenters/types";
 import type { AvatarRenderData } from "@/engine/types/avatar";
 
 export interface HofTimelineEntry {

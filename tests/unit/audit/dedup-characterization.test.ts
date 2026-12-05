@@ -28,7 +28,7 @@ import {
   isSekitoriRank,
   isSekitoriDivision,
 } from "@/constants/engine/rankDisplay";
-import { RANK_HIERARCHY } from "@/engine/types/banzuke";
+import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 import type { Rank, Division } from "@/engine/types/banzuke";
 import type { Rikishi } from "@/engine/types/rikishi";
 

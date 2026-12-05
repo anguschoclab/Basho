@@ -24,21 +24,34 @@ vi.mock("@/hooks/use-toast", () => ({
   toast: vi.fn(),
 }));
 
-vi.mock("@/engine/generation/TalentPoolService", () => ({
+vi.mock("@/presenters/constants", async (importOriginal) => ({
+  ...((await importOriginal()) as Record<string, unknown>),
+  FOREIGN_RIKISHI_LIMIT_PER_HEYA: 2,
+}));
+
+vi.mock("@/presenters/reads", async (importOriginal) => {
+  const actual = (await importOriginal()) as Record<string, unknown> & {
+    talentpool: Record<string, unknown>;
+  };
+  return {
+  ...actual,
+  talentpool: {
+    ...actual.talentpool,
+    listVisibleCandidates: () => mockCandidates,
+    getCandidateScoutingLevel: (_world: any, candidateId: string) => {
+      const c = mockCandidates.find((c) => c.candidateId === candidateId);
+      return c?.scoutLevel ?? 0;
+    },
+    getForeignCountInHeya: () => 0,
+  },
   listVisibleCandidates: () => mockCandidates,
   getCandidateScoutingLevel: (_world: any, candidateId: string) => {
     const c = mockCandidates.find((c) => c.candidateId === candidateId);
     return c?.scoutLevel ?? 0;
   },
   getForeignCountInHeya: () => 0,
-  FOREIGN_RIKISHI_LIMIT_PER_HEYA: 2,
-}));
-
-vi.mock("@/engine/core/queries", () => ({
+  perceivedTalentSeed: (_world: any, _heyaId: any, c: any) => c.talentSeed,
   getPlayerHeya: () => ({ id: "h1", name: "TestHeya", reputation: 50, runwayBand: "stable" }),
-}));
-
-vi.mock("@/presenters/worldAccess", () => ({
   getHeya: () => ({ id: "h1", name: "TestHeya" }),
   getOyakata: () => ({ archetype: "test" }),
   getTalentPool: () => ({
@@ -48,7 +61,8 @@ vi.mock("@/presenters/worldAccess", () => ({
       foreign: { candidatesVisible: [], candidatesHidden: [] },
     },
   }),
-}));
+  };
+});
 
 vi.mock("@/presenters/uiDigest", () => ({
   projectEventLogData: () => null,

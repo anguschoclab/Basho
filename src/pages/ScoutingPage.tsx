@@ -14,7 +14,8 @@ import { FirstVisitHint } from "@/components/onboarding/FirstVisitHint";
 import { PerceptionOverview } from "@/components/scouting/PerceptionOverview";
 import { useGameStore } from "@/state/stores/gameStore";
 import { toast } from "sonner";
-import { SCOUT_TIERS, type ScoutMissionTier } from "@/presenters/engineAccess";
+import { SCOUT_TIERS } from "@/presenters/constants";
+import type { ScoutMissionTier } from "@/presenters/types";
 import { Plane } from "lucide-react";
 
 export default function ScoutingPage() {

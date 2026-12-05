@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import type { Heya } from "@/engine/types/heya";
 import { STATURE_CONFIG } from "@/components/menu/statureConfig";
 import { sortRikishiByRank } from "@/lib/engineUtils";
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 import { RikishiDetailDialog } from "@/components/menu/RikishiDetailDialog";
 import {
   PreviewHero,

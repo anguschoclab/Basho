@@ -1,6 +1,6 @@
 import type { WorldState } from "@/engine/types/world";
 import type { BashoState } from "@/engine/types/basho";
-import { toRankPosition } from "@/engine/types/index";
+import { toRankPosition } from "@/engine/banzuke/banzukeHelpers";
 import type { BanzukeEntry } from "@/engine/types/banzuke";
 import type { MovementEvent } from "@/engine/types/banzuke";
 import { updateBanzuke } from "@/engine/banzuke/banzukeOps";

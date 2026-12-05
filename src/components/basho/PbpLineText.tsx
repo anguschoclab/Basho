@@ -1,5 +1,5 @@
 import { ClickableName } from "@/components/shared/ClickableName";
-import { parseEntityLinks, type ResolvedSegment } from "@/presenters/entityLinks";
+import { type ResolvedSegment, parseEntityLinks } from "@/presenters/format";
 import { cn } from "@/lib/utils";
 
 interface PbpLineTextProps {

@@ -28,13 +28,11 @@ import type { CandidateDigestEntry } from "@/presenters/projections/boutProjecti
 import { CompareModePanel } from "@/components/scouting/CompareModePanel";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Layers } from "lucide-react";
-import {
-  getCombatArchetypeDescription,
-  FOREIGN_RIKISHI_LIMIT_PER_HEYA,
-} from "@/presenters/engineAccess";
+import { FOREIGN_RIKISHI_LIMIT_PER_HEYA } from "@/presenters/constants";
+import { getCombatArchetypeDescription } from "@/presenters/format";
 import { cn } from "@/lib/utils";
 import { activationKeyHandler } from "@/lib/a11y";
-import { toPotentialBand } from "@/presenters/engineAccess";
+import { toPotentialBand } from "@/presenters/format";
 import { POTENTIAL_LABELS } from "@/constants/ui/labels";
 import { SortMenu, type SortOption } from "@/components/ui/SortMenu";
 import type { useRecruitingState } from "@/hooks/useRecruitingState";

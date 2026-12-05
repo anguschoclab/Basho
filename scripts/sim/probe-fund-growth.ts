@@ -6,7 +6,7 @@
 import { generateInitialWorld } from "@/engine/generation/WorldFactory";
 import { runAutoSim } from "@/engine/simulation/AutoSimService";
 import { calculateHeyaWeeklyFinances } from "@/engine/economy/FinanceCalculator";
-import { RANK_HIERARCHY } from "@/engine/types/banzuke";
+import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 import type { WorldState } from "@/engine/types/world";
 
 const SEED = "sim-25yr-diagnostic-v2";

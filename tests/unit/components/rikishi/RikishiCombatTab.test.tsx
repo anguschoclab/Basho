@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, cleanup } from "@testing-library/react";
 import { RikishiCombatTab } from "@/components/rikishi/RikishiCombatTab";
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 import type { Rikishi } from "@/engine/types/index";
 import type { UIRivalEntry } from "@/presenters/rikishi/types";
 
@@ -13,7 +13,8 @@ vi.mock("@/components/rikishi/RikishiPotentialPanel", () => ({
   RikishiPotentialPanel: () => null,
 }));
 
-vi.mock("@/presenters/engineAccess", () => ({
+vi.mock("@/presenters/format", async (importOriginal) => ({
+  ...((await importOriginal()) as Record<string, unknown>),
   getCombatArchetypeDescription: () => "archetype description",
 }));
 

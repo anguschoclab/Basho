@@ -8,16 +8,16 @@ import { TooltipWrap } from "@/components/ui/tooltip-wrap";
 import { Search, Globe, GraduationCap, School, Sparkles } from "lucide-react";
 import { BaseWidget } from "@/components/dashboard/BaseWidget";
 import { EmptyState } from "@/components/ui/EmptyState";
-import type { PotentialBand } from "@/presenters/engineAccess";
-import { toPotentialBand } from "@/presenters/engineAccess";
+import type { PotentialBand } from "@/presenters/types";
+import { toPotentialBand } from "@/presenters/format";
 import type { WorldState } from "@/presenters/uiDigest";
-import { talentpool, perceivedTalentSeed } from "@/presenters/engineAccess";
+import { perceivedTalentSeed, talentpool } from "@/presenters/reads";
 import type { TalentCandidate, TalentPoolType } from "@/engine/types/talent";
 import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import { resolveAvatar, candidateStageInput } from "@/presenters/projections/avatarProjections";
 import { POTENTIAL_LABELS } from "@/constants/ui/labels";
 import type { AvatarRenderData } from "@/engine/types/avatar";
-import { getCombatArchetypeDescription } from "@/presenters/engineAccess";
+import { getCombatArchetypeDescription } from "@/presenters/format";
 
 const POTENTIAL_COLORS: Record<PotentialBand, string> = {
   generational: "text-gold",

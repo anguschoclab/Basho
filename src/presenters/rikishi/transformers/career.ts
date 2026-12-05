@@ -6,7 +6,7 @@
 
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { RikishiCareerDTO } from "@/presenters/rikishi/types";
-import { RANK_HIERARCHY } from "@/engine/types/banzuke";
+import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 import {
   RANK_SCORE_TIER_MULTIPLIER,
   RANK_SCORE_POSITION_MULTIPLIER,

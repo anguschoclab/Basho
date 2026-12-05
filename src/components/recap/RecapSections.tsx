@@ -16,12 +16,12 @@ import { selectTopKihakuPerformers } from "@/presenters/projections/recapKihakuP
 import { selectKachiNokoriLeaders } from "@/presenters/projections/recapKachiNokoriProjections";
 import { selectExhibitionResults } from "@/presenters/projections/recapExhibitionProjections";
 import { SumoAvatar } from "@/components/avatar/SumoAvatar";
-import { getPlayerHeya } from "@/presenters/engineAccess";
-import { getHeya, getRikishi, getRikishiAnywhere } from "@/presenters/worldAccess";
+import { getPlayerHeya } from "@/presenters/reads";
+import { getHeya, getRikishi, getRikishiAnywhere } from "@/presenters/reads";
 import { projectPressConferenceData } from "@/presenters/uiDigest";
 import type { WorldState } from "@/presenters/uiDigest";
-import type { HoFInductee } from "@/presenters/engineAccess";
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { HoFInductee } from "@/presenters/types";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 
 /** Hero action buttons (right side of the recap page header). */
 export function RecapHeroActions({

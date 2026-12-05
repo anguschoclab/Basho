@@ -7,16 +7,10 @@ import { toast } from "sonner";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { EngineEvent } from "@/engine/types/events";
 import type { DietRegimen } from "@/engine/types/economy";
-import {
-  INJURY_TYPE_LABELS,
-  BODY_AREA_LABELS,
-  PHYSIO_SESSION_COST,
-  CULTURAL_ACTION_COSTS,
-  findNextRokuyoDate,
-  formatCivilDate,
-  getWorldCivilDate,
-  type EngineCommand,
-} from "@/presenters/engineAccess";
+import { CULTURAL_ACTION_COSTS, PHYSIO_SESSION_COST } from "@/presenters/constants";
+import { BODY_AREA_LABELS, INJURY_TYPE_LABELS, formatCivilDate } from "@/presenters/format";
+import { findNextRokuyoDate, getWorldCivilDate } from "@/presenters/reads";
+import type { EngineCommand } from "@/presenters/types";
 import type { WorldState } from "@/presenters/uiDigest";
 
 const DIETS: DietRegimen[] = ["austerity", "maintenance", "heavy_bulk", "premium"];

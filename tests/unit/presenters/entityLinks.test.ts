@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseEntityLinks } from "@/presenters/entityLinks";
+import { parseEntityLinks } from "@/presenters/format";
 
 describe("parseEntityLinks", () => {
   it("returns single text segment for plain text", () => {

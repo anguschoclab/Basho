@@ -7,7 +7,7 @@
  */
 
 import React, { useMemo } from "react";
-import { UIRikishi } from "@/presenters/uiModels";
+import { UIRikishi } from "@/presenters/rikishi/types";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {

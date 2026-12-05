@@ -9,7 +9,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import type { Id } from "@/engine/types/common";
 import type { FacilityId, FacilityDefinition } from "@/engine/types/infrastructure";
-import { FACILITY_REGISTRY } from "@/engine/types/infrastructure";
+import { FACILITY_REGISTRY } from "@/engine/economy/facilityRegistry";
 import { getHeya } from "@/engine/core/queries";
 import { CONSTRUCTION_COST_LEVEL_MULTIPLIER } from "@/constants/engine/economyExtended";
 

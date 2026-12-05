@@ -70,7 +70,7 @@ describe("TrendsPage — UI surface", () => {
 
 describe("formatMetaTrends — presenter reachability", () => {
   it("reads world.history for meta bias data", () => {
-    const fmt = readSrcFile("presenters/uiFormatters.ts");
+    const fmt = readSrcFile("presenters/format.ts");
     expect(fmt).toContain("formatMetaTrends");
     expect(fmt).toContain("world.history");
   });

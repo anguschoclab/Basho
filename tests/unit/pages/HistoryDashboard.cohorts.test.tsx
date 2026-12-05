@@ -31,7 +31,8 @@ vi.mock("@/presenters/selectors", () => ({
   selectWorldRecords: (world: any) => world.history?.records,
 }));
 
-vi.mock("@/presenters/worldAccess", () => ({
+vi.mock("@/presenters/reads", async (importOriginal) => ({
+  ...((await importOriginal()) as Record<string, unknown>),
   getAllHeyas: () => [],
 }));
 

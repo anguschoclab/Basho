@@ -19,7 +19,7 @@ import {
   Crown,
 } from "lucide-react";
 import type { Milestone } from "@/engine/types/history";
-import type { NarrativeHighlight, PromotionHistoryEntry } from "@/presenters/engineAccess";
+import type { NarrativeHighlight, PromotionHistoryEntry } from "@/presenters/types";
 
 const HIGHLIGHT_ICONS: Partial<Record<NarrativeHighlight["type"], typeof Star>> = {
   yusho: Trophy,

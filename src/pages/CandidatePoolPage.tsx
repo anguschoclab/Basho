@@ -22,8 +22,8 @@ import { toast } from "@/hooks/use-toast";
 import { Eye, Swords, TrendingUp, AlertCircle } from "lucide-react";
 
 import type { TalentCandidate, SuitorInterestBand } from "@/engine/types/talent";
-import { listNPCWatchedCandidates, getTopSuitor } from "@/presenters/engineAccess";
-import { getPlayerHeya, getHeya } from "@/presenters/engineAccess";
+import { perceivedTalentSeed, getTopSuitor, listNPCWatchedCandidates, talentpool } from "@/presenters/reads";
+import { getHeya, getPlayerHeya } from "@/presenters/reads";
 import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import { resolveAvatar, candidateStageInput } from "@/presenters/projections/avatarProjections";
 import { SortMenu, type SortOption } from "@/components/ui/SortMenu";
@@ -49,6 +49,7 @@ function CandidateRow({
   heyaName,
   playerHeyaId,
   currentYear,
+  perceivedTalent,
   onPoach,
 }: {
   candidate: TalentCandidate;
@@ -56,6 +57,7 @@ function CandidateRow({
   heyaName: string;
   playerHeyaId: string | undefined;
   currentYear: number;
+  perceivedTalent: number | undefined;
   onPoach: (candidateId: string) => void;
 }) {
   const canPoach =
@@ -96,7 +98,7 @@ function CandidateRow({
           <span>·</span>
           <span className="capitalize">{candidate.archetype}</span>
           <span>·</span>
-          <span>Talent: {candidate.talentSeed ?? "?"}</span>
+          <span>Talent: {perceivedTalent != null ? Math.round(perceivedTalent) : "?"}</span>
         </div>
       </div>
 
@@ -175,14 +177,17 @@ export default function CandidatePoolPage() {
     const accessor: Record<string, (c: TalentCandidate) => string | number | undefined> = {
       name: (c) => c.name,
       age: (c) => (world ? world.year - c.birthYear : undefined),
-      potential: (c) => c.talentSeed,
+      potential: (c) =>
+        playerHeyaId && talentpool.getCandidateScoutingLevel(world, c.candidateId) > 0
+          ? perceivedTalentSeed(world, playerHeyaId, c)
+          : undefined,
     };
     const fn = accessor[sortKey];
     if (fn) {
       return [...list].sort((a, b) => compareBy(a, b, fn, sortOrder));
     }
     return list;
-  }, [world, sortKey, sortOrder]);
+  }, [world, sortKey, sortOrder, playerHeyaId]);
 
   if (!world) {
     return (
@@ -280,6 +285,11 @@ export default function CandidatePoolPage() {
                       heyaName={heyaName}
                       playerHeyaId={playerHeyaId}
                       currentYear={world.year}
+                      perceivedTalent={
+                        playerHeyaId && talentpool.getCandidateScoutingLevel(world, candidate.candidateId) > 0
+                          ? perceivedTalentSeed(world, playerHeyaId, candidate)
+                          : undefined
+                      }
                       onPoach={onPoach}
                     />
                   );

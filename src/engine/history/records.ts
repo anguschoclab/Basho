@@ -1,6 +1,6 @@
 import type { WorldState } from "@/engine/types/world";
 import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
-import { createDefaultRecords, type RecordBoards, type RecordEntry } from "@/engine/types/records";
+import type { RecordBoards, RecordEntry, WorldRecords } from "@/engine/types/records";
 import type { Id } from "@/engine/types/common";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { CareerSnapshot } from "@/engine/types/history";
@@ -296,4 +296,24 @@ export function computeConsecutiveBashoFought(careerHistory: CareerSnapshot[] | 
     streak++;
   }
   return streak;
+}
+
+/** The single initializer for an empty WorldRecords — every construction
+ *  site uses this so a new board can't silently strand an old save.
+ *  (Canonical home since Wave 7 — types modules are type-only.) */
+export function createDefaultRecords(): WorldRecords {
+  const boards = (): RecordBoards => ({
+    careerWins: [],
+    makuuchiWins: [],
+    yusho: [],
+    consecutiveYusho: [],
+    kinboshi: [],
+    careerBouts: [],
+    makuuchiBouts: [],
+    consecutiveAppearances: [],
+    kinboshiConceded: [],
+    oldestMakuuchiKachiKoshi: [],
+    mostWinsInYear: [],
+  });
+  return { allTime: boards(), active: boards() };
 }

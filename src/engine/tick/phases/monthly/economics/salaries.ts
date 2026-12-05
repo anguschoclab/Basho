@@ -10,7 +10,7 @@ import type { Heya } from "@/engine/types/heya";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { HeyaUpdates } from "@/engine/tick/phases/monthly/types";
 import type { ImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { RANK_HIERARCHY } from "@/engine/types/banzuke";
+import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 import { jsaSekitoriSalary } from "@/constants/engine/jsaEra";
 import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
 import { getRikishi } from "@/engine/core/queries";

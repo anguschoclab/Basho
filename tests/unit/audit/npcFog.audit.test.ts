@@ -22,7 +22,7 @@ import { join } from "path";
 import { readFileSync } from "fs";
 import { findFiles, SRC, normalizePathSlashes } from "@tests/helpers/fsScan";
 
-const AUDITED_DIRS = [join(SRC, "engine", "npc"), join(SRC, "presenters"), join(SRC, "components")];
+const AUDITED_DIRS = [join(SRC, "engine", "npc"), join(SRC, "presenters"), join(SRC, "components"), join(SRC, "pages")];
 
 // Hidden-truth property reads — agent decisions and UI must go through the
 // fog channel (perceived*) instead.

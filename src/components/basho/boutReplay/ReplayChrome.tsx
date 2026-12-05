@@ -3,7 +3,7 @@
 
 import { cn } from "@/lib/utils";
 import type { BoutResult } from "@/engine/types/basho";
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import { REPLAY_PHASE_LABELS, CROWD_TEXT } from "@/components/basho/boutReplay/boutCanvas";
 import type { ReplayPhase } from "@/components/basho/boutReplay/boutCanvas";

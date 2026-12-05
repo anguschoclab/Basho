@@ -7,7 +7,7 @@
  */
 
 import type { RikishiState } from "@/components/basho/boutReplay/boutCanvas/types";
-import type { BoutScript } from "@/presenters/engineAccess";
+import type { BoutScript } from "@/presenters/interactive";
 import { lerp } from "@/components/basho/boutReplay/boutCanvas/math";
 import {
   getLoserBodyPhase,

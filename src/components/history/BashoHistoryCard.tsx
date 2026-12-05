@@ -22,7 +22,7 @@ import {
 import type { Rank } from "@/engine/types/banzuke";
 import type { BashoName } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { getHeya } from "@/presenters/worldAccess";
+import { getHeya } from "@/presenters/reads";
 import type { WorldState } from "@/presenters/uiDigest";
 import type { HistoryRecord } from "@/components/history/historySort";
 

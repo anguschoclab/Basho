@@ -10,7 +10,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { CalendarClock } from "lucide-react";
-import type { BoutMatchUI } from "@/presenters/uiDigestTypes";
+import type { BoutMatchUI } from "@/presenters/types";
 
 export function UpcomingTorikumiCard({
   day,

@@ -3,7 +3,7 @@ import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import { TopNavBar } from "@/components/layout/TopNavBar";
 import { useGame } from "@/state/game/useGame";
 import { useAutosaveIndicator } from "@/hooks/useAutosaveIndicator";
-import { getPlayerHeya } from "@/presenters/engineAccess";
+import { getPlayerHeya } from "@/presenters/reads";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 
@@ -33,7 +33,7 @@ vi.mock("@/hooks/useAutosaveIndicator", () => ({
   useAutosaveIndicator: vi.fn(),
 }));
 
-vi.mock("@/presenters/engineAccess", async (importOriginal) => ({
+vi.mock("@/presenters/reads", async (importOriginal) => ({
   ...((await importOriginal()) as Record<string, unknown>),
   getPlayerHeya: vi.fn(),
 }));

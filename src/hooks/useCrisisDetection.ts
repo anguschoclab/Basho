@@ -10,7 +10,7 @@
 import { useState, useMemo, useEffect, useRef } from "react";
 import { useGameStore } from "@/state/stores/gameStore";
 import { useGame } from "@/state/game/useGame";
-import { getPlayerHeya } from "@/presenters/engineAccess";
+import { getPlayerHeya } from "@/presenters/reads";
 import type { CrisisOption } from "@/engine/types/crises";
 
 export interface DetectedCrisis {

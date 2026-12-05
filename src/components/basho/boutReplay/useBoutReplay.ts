@@ -7,9 +7,9 @@
  */
 
 import type { BoutResult } from "@/engine/types/basho";
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 import type { ReplayPhase } from "@/components/basho/boutReplay/boutCanvas";
-import type { PbpLine } from "@/presenters/engineAccess";
+import type { PbpLine } from "@/presenters/types";
 import { drawReplayFrame, type ReplayRuntime } from "@/components/basho/boutReplay/replayFx";
 import { useReplayCanvas } from "@/components/basho/boutReplay/replayRuntime";
 import {

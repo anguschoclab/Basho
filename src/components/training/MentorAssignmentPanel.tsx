@@ -25,7 +25,7 @@ import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import { resolveAvatar, rikishiStageInput } from "@/presenters/projections/avatarProjections";
 import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { MentorshipService } from "@/presenters/engineAccess";
+import { MentorshipService } from "@/presenters/reads";
 
 /**
  * Props for MentorAssignmentPanel component.

@@ -7,7 +7,7 @@
 
 import React from "react";
 import { TooltipWrap } from "@/components/ui/tooltip-wrap";
-import { GlossaryService } from "@/presenters/engineAccess";
+import { GlossaryService } from "@/presenters/reads";
 import { cn } from "@/lib/utils";
 
 interface GlossaryTipProps {

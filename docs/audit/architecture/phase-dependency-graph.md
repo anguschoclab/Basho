@@ -2,7 +2,7 @@
 
 > Status: GENERATED
 > Generated: 2026-12-05
-> Commit: cd7950b71
+> Commit: 8e3a4dd8f
 > Methodology: Generated inventory of tick phase files and textual references; semantic dependency edges still require the Wave 6 contract pass.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: docs/audit/archive/phase-dependency-graph-c1.md
@@ -12,21 +12,21 @@ The executable pipeline order remains defined in `src/engine/tick/tickDaily.ts` 
 | Phase file | Lines | Reference count |
 | --- | --- | --- |
 | `src/engine/tick/phases/boundHistoryArrays.ts` | 96 | 4 |
-| `src/engine/tick/phases/index.ts` | 36 | 188 |
-| `src/engine/tick/phases/monthly/economics/index.ts` | 8 | 187 |
+| `src/engine/tick/phases/index.ts` | 36 | 184 |
+| `src/engine/tick/phases/monthly/economics/index.ts` | 8 | 183 |
 | `src/engine/tick/phases/monthly/economics/loans.ts` | 48 | 16 |
 | `src/engine/tick/phases/monthly/economics/salaries.ts` | 99 | 10 |
-| `src/engine/tick/phases/monthly/facilities/index.ts` | 8 | 187 |
-| `src/engine/tick/phases/monthly/facilities/maintenance.ts` | 83 | 39 |
+| `src/engine/tick/phases/monthly/facilities/index.ts` | 8 | 183 |
+| `src/engine/tick/phases/monthly/facilities/maintenance.ts` | 83 | 40 |
 | `src/engine/tick/phases/monthly/facilities/npcInvestment.ts` | 108 | 1 |
 | `src/engine/tick/phases/monthly/training/archetypeDrift.ts` | 53 | 1 |
-| `src/engine/tick/phases/monthly/training/index.ts` | 7 | 187 |
-| `src/engine/tick/phases/monthly/types.ts` | 18 | 776 |
-| `src/engine/tick/phases/npc_ai/events.ts` | 55 | 174 |
-| `src/engine/tick/phases/npc_ai/index.ts` | 13 | 187 |
+| `src/engine/tick/phases/monthly/training/index.ts` | 7 | 183 |
+| `src/engine/tick/phases/monthly/types.ts` | 18 | 823 |
+| `src/engine/tick/phases/npc_ai/events.ts` | 55 | 175 |
+| `src/engine/tick/phases/npc_ai/index.ts` | 13 | 183 |
 | `src/engine/tick/phases/npc_ai/memory.ts` | 80 | 33 |
 | `src/engine/tick/phases/npc_ai/mood.ts` | 35 | 29 |
-| `src/engine/tick/phases/npc_ai/training.ts` | 51 | 206 |
+| `src/engine/tick/phases/npc_ai/training.ts` | 51 | 207 |
 | `src/engine/tick/phases/phase_global_cup.ts` | 20 | 3 |
 | `src/engine/tick/phases/phase_pre_basho_assessment.ts` | 200 | 2 |
 | `src/engine/tick/phases/phase00_preflight.ts` | 237 | 7 |
@@ -59,5 +59,5 @@ The executable pipeline order remains defined in `src/engine/tick/tickDaily.ts` 
 | `src/engine/tick/phases/phase06_narrative.ts` | 231 | 7 |
 | `src/engine/tick/phases/phase06_oyakata_prep.ts` | 38 | 3 |
 | `src/engine/tick/phases/phase06_yearly_boundary.ts` | 293 | 8 |
-| `src/engine/tick/phases/welfare/index.ts` | 14 | 187 |
+| `src/engine/tick/phases/welfare/index.ts` | 14 | 183 |
 | `src/engine/tick/phases/welfare/transitions.ts` | 328 | 24 |

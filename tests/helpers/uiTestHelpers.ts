@@ -3,7 +3,7 @@
  * Consolidates identical local `mockRikishi` definitions previously copied
  * across BoutNarrativeModal, BoutResultDisplay and KeyBoutsSection tests.
  */
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 
 export function mockUIRikishi(
   id: string,

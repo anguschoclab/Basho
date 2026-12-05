@@ -11,7 +11,7 @@ import {
 } from "@/engine/generation/familyGenetics";
 import { isValidCivilDate } from "@/engine/calendar/civilDate";
 import { JAPANESE_FAMILY_NAMES, JAPANESE_GIVEN_NAMES } from "@/constants/engine/generation";
-import { RANK_HIERARCHY } from "@/engine/types/banzuke";
+import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 
 const FEMALE_GIVEN_NAMES = [
   "Yui",

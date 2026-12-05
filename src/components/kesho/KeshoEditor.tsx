@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { UIRikishi } from "@/presenters/uiModels";
+import { UIRikishi } from "@/presenters/rikishi/types";
 import {
   Dialog,
   DialogContent,
@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Palette, X, ShieldCheck } from "lucide-react";
 import { useGame } from "@/state/game/useGame";
-import { KeshoMawashi, TraditionalMotif } from "@/engine/types/keshoMawashi";
+import type { KeshoMawashi, TraditionalMotif } from "@/engine/types/keshoMawashi";
 import { KeshoPreview, KeshoEditorControls } from "@/components/kesho/KeshoEditorSections";
 import { KESHO_COLORS } from "@/constants/ui/drawingPalette";
 

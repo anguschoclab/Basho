@@ -8,7 +8,7 @@
 import { Button } from "@/components/ui/button";
 import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import { ArrowLeft } from "lucide-react";
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 import {
   HeaderBadges,
   HeaderIdentity,

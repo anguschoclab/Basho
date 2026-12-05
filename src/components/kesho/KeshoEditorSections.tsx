@@ -10,7 +10,7 @@ import { Slider } from "@/components/ui/slider";
 import { Badge } from "@/components/ui/badge";
 import { Sparkles } from "lucide-react";
 import { SumoAvatar } from "@/components/avatar/SumoAvatar";
-import { KeshoMawashi, TraditionalMotif } from "@/engine/types/keshoMawashi";
+import type { KeshoMawashi, TraditionalMotif } from "@/engine/types/keshoMawashi";
 import type { AvatarIdentity } from "@/engine/types/avatar";
 import { resolveAvatar } from "@/presenters/projections/avatarProjections";
 import { cn } from "@/lib/utils";

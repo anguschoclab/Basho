@@ -16,7 +16,8 @@ import { resolveAvatar, rikishiStageInput } from "@/presenters/projections/avata
 import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { SparringPair } from "@/engine/types/training";
-import { SparringService, toIdMap } from "@/presenters/engineAccess";
+import { SparringService } from "@/presenters/reads";
+import { toIdMap } from "@/presenters/utils";
 
 interface Props {
   heyaRikishi: Rikishi[];

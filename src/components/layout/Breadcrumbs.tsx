@@ -12,7 +12,7 @@ import { Link, useLocation } from "@tanstack/react-router";
 import { ChevronRight, Home } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { getHeya, getRikishiAnywhere } from "@/presenters/worldAccess";
+import { getHeya, getRikishiAnywhere } from "@/presenters/reads";
 import type { WorldState } from "@/presenters/uiDigest";
 
 interface BreadcrumbItem {

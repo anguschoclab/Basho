@@ -16,7 +16,7 @@ import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import { Button } from "@/components/ui/button";
 import { Swords } from "lucide-react";
 import type { BoutPreviewUI } from "@/presenters/projections/boutPreviewUI";
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 import type { H2HRecentMeeting } from "@/engine/types/records";
 import { getHeatBand, HEAT_CONFIG } from "@/components/basho/boutCardTypes";
 

@@ -15,7 +15,7 @@ import { Separator } from "@/components/ui/separator";
 import { Scissors, Heart } from "lucide-react";
 import { RikishiName, StableName } from "@/components/shared/ClickableName";
 import { SumoAvatar } from "@/components/avatar/SumoAvatar";
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 import { RANK_HIERARCHY } from "@/presenters/uiDigest";
 
 /** Defines the structure for intai ceremony props. */

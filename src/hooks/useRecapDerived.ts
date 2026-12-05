@@ -9,11 +9,11 @@ import { useState, useMemo, useEffect, useCallback } from "react";
 import type { WorldState } from "@/presenters/uiDigest";
 import type { EngineEvent } from "@/engine/types/events";
 import type { BashoResult } from "@/engine/types/basho";
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 import { selectKeyBouts } from "@/presenters/projections/recapProjections";
 import { buildBanzukeRevealEntries } from "@/presenters/projections/recapBanzukeRevealProjections";
-import { getRikishi, getRikishiAnywhere, getHeya } from "@/presenters/worldAccess";
-import { projectRikishi } from "@/presenters/uiModels";
+import { getHeya, getRikishi, getRikishiAnywhere } from "@/presenters/reads";
+import { projectRikishi } from "@/presenters/rikishi";
 import {
   getBashoWrapEvents,
   groupEventsByNarrative,

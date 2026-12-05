@@ -6,7 +6,7 @@
  */
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { getAllRikishi, isRetiredRikishiSummaryEntry } from "@/presenters/worldAccess";
+import { getAllRikishi, isRetiredRikishiSummaryEntry } from "@/presenters/reads";
 import { getCohortSummary, getCohortMembers } from "@/engine/generation/CohortTracking";
 
 export interface CohortDTO {

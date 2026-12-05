@@ -9,9 +9,9 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 
 import { BoutResultDisplay } from "@/components/basho/BoutResultDisplay";
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 import type { BoutResult, BashoName } from "@/engine/types/basho";
-import type { PbpLine } from "@/presenters/engineAccess";
+import type { PbpLine } from "@/presenters/types";
 import { computeActiveLineIndices } from "@/components/basho/boutReplay/boutCanvas";
 import type { BoutReplayProgress } from "@/components/basho/boutReplay/useBoutReplay";
 import { BoutModalHeader, BoutModalTabs } from "@/components/basho/BoutNarrativeModalSections";

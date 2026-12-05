@@ -6,12 +6,7 @@
  */
 
 import type { WorldState } from "@/engine/types/world";
-import type {
-  DashboardUIDigest,
-  FinancialStatus,
-  BanzukeUIDigest,
-  BanzukeDivisionData,
-} from "@/presenters/uiDigestTypes";
+import type { BanzukeDivisionData, BanzukeUIDigest, DashboardUIDigest, FinancialStatus } from "@/presenters/types";
 import { queryEvents } from "@/engine/events/events";
 import { selectTopRivals } from "@/presenters/selectors";
 import { getSekitoriInHeya } from "@/engine/core/queries";

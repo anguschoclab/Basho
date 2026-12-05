@@ -24,8 +24,8 @@ import {
   CoachAdvisoryPanel,
   ProjectedGainsPanel,
 } from "@/components/training/TrainingAdvisorySections";
-import { getPlayerHeya } from "@/presenters/engineAccess";
-import { getAllHeyas } from "@/presenters/worldAccess";
+import { getPlayerHeya } from "@/presenters/reads";
+import { getAllHeyas } from "@/presenters/reads";
 import { useTrainingState } from "@/hooks/useTrainingState";
 import { useTrainingDerived } from "@/hooks/useTrainingDerived";
 

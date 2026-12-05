@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { processHeyaEconomics } from "@/engine/tick/phases/monthly/economics/salaries";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { RANK_HIERARCHY } from "@/engine/types/banzuke";
+import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 import {
   SEKITORI_OVERHEAD_MONTHLY,
   NON_SEKITORI_OVERHEAD_MONTHLY,

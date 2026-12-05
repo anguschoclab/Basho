@@ -3,16 +3,8 @@
  * This file serves as the main entry point for banzuke updates and ranking logic.
  */
 
-import {
-  RANK_HIERARCHY,
-  type Division,
-  type RankPosition,
-  type BanzukeEntry,
-  type BashoPerformance,
-  type MovementEvent,
-  type BanzukeSnapshot,
-  type SanyakuCounts,
-} from "@/engine/types/banzuke";
+import { type BanzukeEntry, type BanzukeSnapshot, type BashoPerformance, type Division, type MovementEvent, type RankPosition, type SanyakuCounts } from "@/engine/types/banzuke";
+import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 export type { BanzukeEntry, BashoPerformance };
 import {
   isSanyakuRank,

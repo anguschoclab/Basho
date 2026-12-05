@@ -11,7 +11,7 @@ import {
   selectAllTimeKimaritePercentages,
   selectKimaritePercentages,
 } from "@/presenters/selectors";
-import { getAllRikishi, getHistory } from "@/presenters/worldAccess";
+import { getAllRikishi, getHistory } from "@/presenters/reads";
 import { selectLatestKinboshiDates } from "@/presenters/projections/kinboshiLedger";
 
 export function useAlmanacDerived(world: WorldState | null | undefined) {

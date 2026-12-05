@@ -6,7 +6,7 @@ import type { Ref } from "react";
 import { useImperativeHandle } from "react";
 import { cn } from "@/lib/utils";
 import type { BoutResult } from "@/engine/types/basho";
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 import type { BoutReplayProgress } from "@/components/basho/boutReplay/useBoutReplay";
 import { BoutControls } from "@/components/basho/boutReplay/BoutControls";
 import { NarrationFeed } from "@/components/basho/boutReplay/NarrationFeed";

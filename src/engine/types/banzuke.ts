@@ -48,7 +48,7 @@ export type RankPosition =
 /**
  * Type guard for ranks that carry a numeric east/west position.
  */
-function isNumberedRank(rank: Rank): rank is NumberedRank {
+export function isNumberedRank(rank: Rank): rank is NumberedRank {
   return (
     rank === "maegashira" ||
     rank === "juryo" ||
@@ -59,21 +59,6 @@ function isNumberedRank(rank: Rank): rank is NumberedRank {
   );
 }
 
-/**
- * Converts rank, number, and side into a comparable banzuke position.
- */
-export function toRankPosition(args: {
-  rank: Rank;
-  side: Side;
-  rankNumber?: number;
-}): RankPosition {
-  const { rank, side, rankNumber } = args;
-  if (isNumberedRank(rank)) {
-    if (!rankNumber || rankNumber < 1) throw new Error(`Rank ${rank} requires rankNumber >= 1`);
-    return { rank, side, rankNumber };
-  }
-  return { rank: rank as UnnumberedRank, side };
-}
 
 /** Defines the structure for banzuke assignment. */
 export interface BanzukeAssignment {
@@ -121,111 +106,6 @@ export interface RankInfo {
   fightsPerBasho: number;
 }
 
-/** Canonical rank hierarchy metadata used for ordering and display. */
-export const RANK_HIERARCHY: Record<Rank, RankInfo> = {
-  yokozuna: {
-    rank: "yokozuna",
-    division: "makuuchi",
-    nameJa: "横綱",
-    tier: 1,
-    salary: 3_000_000,
-    isSanyaku: true,
-    isSekitori: true,
-    fightsPerBasho: 15,
-  },
-  ozeki: {
-    rank: "ozeki",
-    division: "makuuchi",
-    nameJa: "大関",
-    tier: 2,
-    salary: 2_500_000,
-    isSanyaku: true,
-    isSekitori: true,
-    fightsPerBasho: 15,
-  },
-  sekiwake: {
-    rank: "sekiwake",
-    division: "makuuchi",
-    nameJa: "関脇",
-    tier: 3,
-    salary: 1_800_000,
-    isSanyaku: true,
-    isSekitori: true,
-    fightsPerBasho: 15,
-  },
-  komusubi: {
-    rank: "komusubi",
-    division: "makuuchi",
-    nameJa: "小結",
-    tier: 4,
-    // 三役 salary (komusubi is sanyaku, not hiramaku). This is the 2026
-    // schedule — jsaSekitoriSalary() applies the 2027+ revision by year.
-    salary: 1_800_000,
-    isSanyaku: true,
-    isSekitori: true,
-    fightsPerBasho: 15,
-  },
-  maegashira: {
-    rank: "maegashira",
-    division: "makuuchi",
-    nameJa: "前頭",
-    tier: 5,
-    salary: 1_400_000,
-    isSanyaku: false,
-    isSekitori: true,
-    fightsPerBasho: 15,
-  },
-  juryo: {
-    rank: "juryo",
-    division: "juryo",
-    nameJa: "十両",
-    tier: 6,
-    salary: 1_100_000,
-    isSanyaku: false,
-    isSekitori: true,
-    fightsPerBasho: 15,
-  },
-  makushita: {
-    rank: "makushita",
-    division: "makushita",
-    nameJa: "幕下",
-    tier: 7,
-    salary: 0,
-    isSanyaku: false,
-    isSekitori: false,
-    fightsPerBasho: 7,
-  },
-  sandanme: {
-    rank: "sandanme",
-    division: "sandanme",
-    nameJa: "三段目",
-    tier: 8,
-    salary: 0,
-    isSanyaku: false,
-    isSekitori: false,
-    fightsPerBasho: 7,
-  },
-  jonidan: {
-    rank: "jonidan",
-    division: "jonidan",
-    nameJa: "序二段",
-    tier: 9,
-    salary: 0,
-    isSanyaku: false,
-    isSekitori: false,
-    fightsPerBasho: 7,
-  },
-  jonokuchi: {
-    rank: "jonokuchi",
-    division: "jonokuchi",
-    nameJa: "序ノ口",
-    tier: 10,
-    salary: 0,
-    isSanyaku: false,
-    isSekitori: false,
-    fightsPerBasho: 7,
-  },
-};
 
 /** Defines the structure for banzuke entry. */
 export interface BanzukeEntry {

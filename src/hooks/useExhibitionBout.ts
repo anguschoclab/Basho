@@ -7,8 +7,8 @@
 
 import { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { useGame } from "@/state/game/useGame";
-import { resolveBout } from "@/presenters/engineAccess";
-import type { BoutContext } from "@/presenters/engineAccess";
+import { resolveBout } from "@/presenters/interactive";
+import type { BoutContext } from "@/presenters/types";
 import type { BashoState } from "@/engine/types/basho";
 import type { BoutResult } from "@/engine/types/basho";
 import { isSekitoriDivision } from "@/constants/engine/rankDisplay";

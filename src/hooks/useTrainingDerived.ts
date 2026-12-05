@@ -8,7 +8,7 @@
 import { useMemo } from "react";
 import { INTENSITY_MULTIPLIERS, FOCUS_BIAS_MATRIX, RANK_HIERARCHY } from "@/presenters/uiDigest";
 import type { TrainingIntensity, TrainingFocus } from "@/engine/types/training";
-import { getRikishi } from "@/presenters/worldAccess";
+import { getRikishi } from "@/presenters/reads";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/presenters/uiDigest";
 import type { Heya } from "@/engine/types/heya";

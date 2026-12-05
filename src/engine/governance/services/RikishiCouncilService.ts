@@ -16,7 +16,7 @@
 import type { Id } from "@/engine/types/common";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { RANK_HIERARCHY } from "@/engine/types/banzuke";
+import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 import type {
   RikishiCouncilDelegate,
   RikishiCouncilMotion,

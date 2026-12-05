@@ -16,7 +16,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { Id } from "@/engine/types/common";
 import type { RunwayBand } from "@/engine/types/narrative";
 import { getHeya } from "@/engine/core/queries";
-import { RANK_HIERARCHY } from "@/engine/types/banzuke";
+import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 
 interface PlanOutcome {
   outcome: "success" | "partial" | "abandoned";

@@ -15,7 +15,7 @@ import type { RecordEntry } from "@/engine/types/records";
 import type { BashoResult } from "@/engine/types/basho";
 import type { WorldState } from "@/presenters/uiDigest";
 import { Medal, Star, TrendingUp, Trophy, Users, Award, Swords } from "lucide-react";
-import { getRikishi, getHistory } from "@/presenters/worldAccess";
+import { getHistory, getRikishi } from "@/presenters/reads";
 import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import { resolveAvatar, rikishiStageInput } from "@/presenters/projections/avatarProjections";
 import { useGame } from "@/state/game/useGame";

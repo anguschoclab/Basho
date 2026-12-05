@@ -6,11 +6,7 @@
  */
 
 import type { CareerSnapshot, Milestone } from "@/engine/types/history";
-import type {
-  NotableBoutEntry,
-  NarrativeHighlight,
-  PromotionHistoryEntry,
-} from "@/presenters/engineAccess";
+import type { NarrativeHighlight, NotableBoutEntry, PromotionHistoryEntry } from "@/presenters/types";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { CareerProgressionChart } from "@/components/rikishi/career/CareerProgressionChart";
 import {

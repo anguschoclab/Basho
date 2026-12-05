@@ -7,10 +7,10 @@ import { Badge } from "@/components/ui/badge";
 import { Trophy } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PageHeader } from "@/components/layout/page-shell/index";
-import { Division } from "@/engine/types/banzuke";
+import type { Division } from "@/engine/types/banzuke";
 import { needsScheduleForDay } from "@/presenters/uiDigest";
 import { BASHO_DAYS } from "@/constants/engine/calendar";
-import { getRikishi } from "@/presenters/worldAccess";
+import { getRikishi } from "@/presenters/reads";
 import { ScheduleFilters, ScheduleBoutList } from "@/components/basho/ScheduleSections";
 
 /** schedule page. */

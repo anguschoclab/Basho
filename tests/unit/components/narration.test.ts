@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { getNarrationLines } from "@/components/basho/boutReplay/boutCanvas/narration";
 import type { BoutResult } from "@/engine/types/basho";
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 
 function makeUIRikishi(id: string, shikona: string): UIRikishi {
   return {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { getAllBookmarks, getBookmarksByType } from "@/presenters/worldAccess";
+import { getAllBookmarks, getBookmarksByType } from "@/presenters/reads";
 import type { WorldState } from "@/engine/types/world";
 
 function worldWithBookmarks(bookmarks: any[]): WorldState {

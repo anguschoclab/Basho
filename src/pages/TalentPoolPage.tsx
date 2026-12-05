@@ -12,9 +12,9 @@ import { Globe, GraduationCap, School } from "lucide-react";
 
 import type { TalentPoolType, TalentCandidate } from "@/engine/types/talent";
 import type { WorldState } from "@/presenters/uiDigest";
-import { talentpool } from "@/presenters/engineAccess";
-import { getPlayerHeya } from "@/presenters/engineAccess";
-import { getTalentPool } from "@/presenters/worldAccess";
+import { perceivedTalentSeed, talentpool } from "@/presenters/reads";
+import { getPlayerHeya } from "@/presenters/reads";
+import { getTalentPool } from "@/presenters/reads";
 import {
   TalentCandidateCard,
   RecruitmentOverviewCard,
@@ -56,7 +56,10 @@ function sortCandidates(
   const accessor: Record<string, (c: TalentCandidate) => string | number | undefined> = {
     name: (c) => c.name,
     age: (c) => (world ? world.year - c.birthYear : undefined),
-    potential: (c) => c.talentSeed,
+    potential: (c) =>
+      world?.playerHeyaId && talentpool.getCandidateScoutingLevel(world, c.candidateId) > 0
+        ? perceivedTalentSeed(world, world.playerHeyaId, c)
+        : undefined,
     intel: (c) => talentpool.getCandidateScoutingLevel(world, c.candidateId),
   };
   const fn = accessor[sortKey];

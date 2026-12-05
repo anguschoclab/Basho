@@ -11,8 +11,9 @@ import { Trophy, Building2, ScrollText, Crown, AlertCircle, Users } from "lucide
 import { EmptyState } from "@/components/ui/EmptyState";
 import type { Rikishi, Heya } from "@/presenters/uiDigest";
 import type { RetiredRikishiSummary } from "@/engine/types/history";
-import { createDefaultRecords, type RecordEntry, type WorldRecords } from "@/engine/types/records";
-import { getAllHeyas } from "@/presenters/worldAccess";
+import { type RecordEntry, type WorldRecords } from "@/engine/types/records";
+import { createDefaultRecords } from "@/presenters/reads";
+import { getAllHeyas } from "@/presenters/reads";
 import { SortMenu } from "@/components/ui/SortMenu";
 import { compareBy, type SortDirection } from "@/lib/sortUtils";
 import { RANK_HIERARCHY } from "@/presenters/uiDigest";

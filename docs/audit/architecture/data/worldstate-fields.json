@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-05",
-  "commit": "cd7950b71",
+  "commit": "8e3a4dd8f",
   "fields": [
     {
       "name": "activeRikishiIds",
@@ -97,7 +97,7 @@
       "name": "calendar",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 153,
+      "referenceCount": 155,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",
@@ -211,16 +211,18 @@
         "src/engine/tick/phases/phase01_week_rivalries.ts"
       ],
       "presenterRefs": [
-        "src/presenters/engineAccess.ts",
+        "src/presenters/format.ts",
         "src/presenters/projections/actionQueue.ts",
         "src/presenters/projections/bashoProjections.ts",
         "src/presenters/projections/cultureProjections.ts",
         "src/presenters/projections/kinboshiLedger.ts",
         "src/presenters/projections/uranaiProjections.ts",
+        "src/presenters/reads.ts",
         "src/presenters/rikishi/transformers/economics.ts",
         "src/presenters/rikishi/transformers/identity.ts",
         "src/presenters/rikishi/transformers/publicInjury.ts",
         "src/presenters/rikishi/transformers/roster.ts",
+        "src/presenters/types.ts",
         "src/presenters/uiDigest.ts"
       ],
       "uiRefs": [
@@ -405,8 +407,8 @@
         "src/presenters/projections/nakabiProjections.ts",
         "src/presenters/projections/promotionProjections.ts",
         "src/presenters/projections/recapBanzukeRevealProjections.ts",
-        "src/presenters/selectors.ts",
-        "src/presenters/worldAccess.ts"
+        "src/presenters/reads.ts",
+        "src/presenters/selectors.ts"
       ],
       "uiRefs": [
         "src/components/basho/BashoPageSections.tsx",
@@ -770,7 +772,7 @@
         "src/engine/npc/weekly/agents.ts"
       ],
       "presenterRefs": [
-        "src/presenters/engineAccess.ts",
+        "src/presenters/constants.ts",
         "src/presenters/projections/careerProjections.ts",
         "src/presenters/projections/economyProjections.ts",
         "src/presenters/projections/eventProjections.ts",
@@ -783,11 +785,12 @@
         "src/presenters/projections/recapKachiNokoriProjections.ts",
         "src/presenters/projections/rivalStablesProjections.ts",
         "src/presenters/projections/sponsorProjection.ts",
+        "src/presenters/reads.ts",
         "src/presenters/rikishi/transformers/economics.ts",
         "src/presenters/rikishi/types.ts",
         "src/presenters/selectors.ts",
-        "src/presenters/uiDigest.ts",
-        "src/presenters/uiDigestTypes.ts"
+        "src/presenters/types.ts",
+        "src/presenters/uiDigest.ts"
       ],
       "uiRefs": [
         "src/components/dashboard/DigestWidget.tsx",
@@ -1021,6 +1024,7 @@
         "src/engine/training/weeklyTraining.ts"
       ],
       "presenterRefs": [
+        "src/presenters/format.ts",
         "src/presenters/projections/academyManagementProjections.ts",
         "src/presenters/projections/actionQueue.ts",
         "src/presenters/projections/boutProjections.ts",
@@ -1047,12 +1051,11 @@
         "src/presenters/projections/trainingProjections.ts",
         "src/presenters/projections/uranaiProjections.ts",
         "src/presenters/projections/youthAcademyProjections.ts",
+        "src/presenters/reads.ts",
         "src/presenters/rikishi/transformers/identity.ts",
         "src/presenters/rikishi/transformers/stats.ts",
         "src/presenters/selectors.ts",
-        "src/presenters/uiDigestTypes.ts",
-        "src/presenters/uiUtilities.ts",
-        "src/presenters/worldAccess.ts"
+        "src/presenters/types.ts"
       ],
       "uiRefs": [
         "src/components/dashboard/RivalsWidget.tsx",
@@ -1122,8 +1125,8 @@
         "src/presenters/projections/heyaProjections.ts",
         "src/presenters/projections/historyCohortProjections.ts",
         "src/presenters/projections/hofProjection.ts",
-        "src/presenters/selectors.ts",
-        "src/presenters/worldAccess.ts"
+        "src/presenters/reads.ts",
+        "src/presenters/selectors.ts"
       ],
       "presenterRefs": [
         "src/presenters/projections/cultureProjections.ts",
@@ -1131,8 +1134,8 @@
         "src/presenters/projections/heyaProjections.ts",
         "src/presenters/projections/historyCohortProjections.ts",
         "src/presenters/projections/hofProjection.ts",
-        "src/presenters/selectors.ts",
-        "src/presenters/worldAccess.ts"
+        "src/presenters/reads.ts",
+        "src/presenters/selectors.ts"
       ],
       "uiRefs": [
         "src/pages/RikishiPage.tsx"
@@ -1143,7 +1146,7 @@
       "name": "history",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 186,
+      "referenceCount": 185,
       "writerCandidates": [
         "src/engine/bout/boutResultApplier.ts",
         "src/engine/core/ImpactBuilder.ts",
@@ -1258,7 +1261,7 @@
         "src/engine/lifecycle/retireeOyakataConversion.ts"
       ],
       "presenterRefs": [
-        "src/presenters/engineAccess.ts",
+        "src/presenters/format.ts",
         "src/presenters/projections/banzukeUI.ts",
         "src/presenters/projections/boutProjections.ts",
         "src/presenters/projections/dashboardProjections.ts",
@@ -1274,16 +1277,15 @@
         "src/presenters/projections/mediaProjection.ts",
         "src/presenters/projections/promotionProjections.ts",
         "src/presenters/projections/recapBanzukeRevealProjections.ts",
+        "src/presenters/reads.ts",
         "src/presenters/rikishi/transformers/career.ts",
         "src/presenters/rikishi/transformers/kimarite.ts",
         "src/presenters/rikishi/transformers/lineage.ts",
         "src/presenters/rikishi/transformers/publicInjury.ts",
         "src/presenters/rikishi/transformers/roster.ts",
         "src/presenters/selectors.ts",
-        "src/presenters/uiDigest.ts",
-        "src/presenters/uiDigestTypes.ts",
-        "src/presenters/uiFormatters.ts",
-        "src/presenters/worldAccess.ts"
+        "src/presenters/types.ts",
+        "src/presenters/uiDigest.ts"
       ],
       "uiRefs": [
         "src/components/almanac/AlmanacTabs.tsx",
@@ -1453,7 +1455,8 @@
         "src/components/dashboard/ScoutingWidget.tsx"
       ],
       "presenterRefs": [
-        "src/presenters/engineAccess.ts",
+        "src/presenters/actions.ts",
+        "src/presenters/format.ts",
         "src/presenters/projections/academyManagementProjections.ts",
         "src/presenters/projections/actionQueue.ts",
         "src/presenters/projections/avatarProjections.ts",
@@ -1498,6 +1501,7 @@
         "src/presenters/projections/tsukebitoProjections.ts",
         "src/presenters/projections/uranaiProjections.ts",
         "src/presenters/projections/youthAcademyProjections.ts",
+        "src/presenters/reads.ts",
         "src/presenters/rikishi/index.ts",
         "src/presenters/rikishi/transformers/career.ts",
         "src/presenters/rikishi/transformers/identity.ts",
@@ -1511,12 +1515,8 @@
         "src/presenters/rikishi/transformers/visual.ts",
         "src/presenters/rikishi/types.ts",
         "src/presenters/selectors.ts",
-        "src/presenters/uiDigest.ts",
-        "src/presenters/uiDigestTypes.ts",
-        "src/presenters/uiFormatters.ts",
-        "src/presenters/uiModels.ts",
-        "src/presenters/uiUtilities.ts",
-        "src/presenters/worldAccess.ts"
+        "src/presenters/types.ts",
+        "src/presenters/uiDigest.ts"
       ],
       "uiRefs": [
         "src/components/academy/AcademyIntakeCard.tsx",
@@ -1969,12 +1969,12 @@
         "src/engine/worker/commands/heya.ts",
         "src/pages/HistoryDashboard.tsx",
         "src/pages/OyakataProfilePage.tsx",
-        "src/presenters/engineAccess.ts",
+        "src/presenters/reads.ts",
         "src/presenters/rikishi/transformers/index.ts",
         "src/presenters/rikishi/transformers/lineage.ts"
       ],
       "presenterRefs": [
-        "src/presenters/engineAccess.ts",
+        "src/presenters/reads.ts",
         "src/presenters/rikishi/transformers/index.ts",
         "src/presenters/rikishi/transformers/lineage.ts"
       ],
@@ -2029,6 +2029,7 @@
         "src/constants/engine/kimariteTargets.ts",
         "src/constants/engine/perception.ts",
         "src/engine/attendance/gateDistribution.ts",
+        "src/engine/banzuke/rankHierarchy.ts",
         "src/engine/bard/BardEngine.ts",
         "src/engine/bard/narrativeContext.ts",
         "src/engine/bard/narrativeEventMap.ts",
@@ -2076,7 +2077,6 @@
         "src/engine/simulation/AutoSimService.ts",
         "src/engine/tick/phases/phase05_monthly_boundary.ts",
         "src/engine/tick/pipelineRunner.ts",
-        "src/engine/types/banzuke.ts",
         "src/engine/types/basho.ts",
         "src/engine/types/combat.ts",
         "src/engine/types/economy.ts",
@@ -2092,15 +2092,15 @@
         "src/pages/ScoutingPage.tsx",
         "src/pages/SettingsPage.tsx",
         "src/pages/TrendsPage.tsx",
+        "src/presenters/format.ts",
         "src/presenters/projections/commentaryProjections.ts",
         "src/presenters/projections/npcAgentProjections.ts",
-        "src/presenters/uiFormatters.ts",
         "src/state/stores/gameStore.ts"
       ],
       "presenterRefs": [
+        "src/presenters/format.ts",
         "src/presenters/projections/commentaryProjections.ts",
-        "src/presenters/projections/npcAgentProjections.ts",
-        "src/presenters/uiFormatters.ts"
+        "src/presenters/projections/npcAgentProjections.ts"
       ],
       "uiRefs": [
         "src/components/avatar/polishedCatalog.ts",
@@ -2135,7 +2135,7 @@
       "name": "narrative",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 295,
+      "referenceCount": 296,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",
@@ -2259,7 +2259,8 @@
         "src/engine/economy/FinanceCalculator.ts"
       ],
       "presenterRefs": [
-        "src/presenters/engineAccess.ts",
+        "src/presenters/format.ts",
+        "src/presenters/interactive.ts",
         "src/presenters/projections/actionQueue.ts",
         "src/presenters/projections/bashoProjections.ts",
         "src/presenters/projections/boutProjections.ts",
@@ -2278,12 +2279,13 @@
         "src/presenters/projections/stableSelectionProjections.ts",
         "src/presenters/projections/trainingProjections.ts",
         "src/presenters/projections/uranaiProjections.ts",
+        "src/presenters/reads.ts",
         "src/presenters/rikishi/transformers/rivals.ts",
         "src/presenters/rikishi/transformers/roster.ts",
         "src/presenters/rikishi/transformers/stats.ts",
         "src/presenters/rikishi/types.ts",
-        "src/presenters/uiDigest.ts",
-        "src/presenters/uiDigestTypes.ts"
+        "src/presenters/types.ts",
+        "src/presenters/uiDigest.ts"
       ],
       "uiRefs": [
         "src/components/app-shell/SplashScreen.tsx",
@@ -2441,7 +2443,7 @@
         "src/engine/lifecycle/processRetirements.ts"
       ],
       "presenterRefs": [
-        "src/presenters/entityLinks.ts",
+        "src/presenters/format.ts",
         "src/presenters/projections/avatarProjections.ts",
         "src/presenters/projections/careerProjections.ts",
         "src/presenters/projections/cultureProjections.ts",
@@ -2451,9 +2453,9 @@
         "src/presenters/projections/heyaUI.ts",
         "src/presenters/projections/npcAgentProjections.ts",
         "src/presenters/projections/rivalStablesProjections.ts",
-        "src/presenters/uiDigest.ts",
-        "src/presenters/uiDigestTypes.ts",
-        "src/presenters/worldAccess.ts"
+        "src/presenters/reads.ts",
+        "src/presenters/types.ts",
+        "src/presenters/uiDigest.ts"
       ],
       "uiRefs": [
         "src/components/avatar/SumoAvatar.tsx",
@@ -2685,12 +2687,12 @@
         "src/presenters/projections/rivalStablesProjections.ts",
         "src/presenters/projections/sponsorProjection.ts",
         "src/presenters/projections/trainingAdvisoryProjections.ts",
+        "src/presenters/reads.ts",
         "src/presenters/rikishi/transformers/identity.ts",
         "src/presenters/rikishi/transformers/roster.ts",
         "src/presenters/rikishi/transformers/stats.ts",
         "src/presenters/selectors.ts",
-        "src/presenters/uiDigestTypes.ts",
-        "src/presenters/worldAccess.ts"
+        "src/presenters/types.ts"
       ],
       "uiRefs": [
         "src/components/dashboard/BanzukeWidget.tsx",
@@ -2745,7 +2747,7 @@
       "name": "recruitment",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 141,
+      "referenceCount": 143,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",
@@ -2862,7 +2864,8 @@
         "src/engine/types/economy.ts"
       ],
       "presenterRefs": [
-        "src/presenters/engineAccess.ts",
+        "src/presenters/constants.ts",
+        "src/presenters/format.ts",
         "src/presenters/projections/boutProjections.ts",
         "src/presenters/projections/entitySearchProjections.ts",
         "src/presenters/projections/historyCohortProjections.ts",
@@ -2870,12 +2873,13 @@
         "src/presenters/projections/rivalStablesProjections.ts",
         "src/presenters/projections/signChanceProjection.ts",
         "src/presenters/projections/youthAcademyProjections.ts",
+        "src/presenters/reads.ts",
         "src/presenters/rikishi/transformers/publicInjury.ts",
         "src/presenters/rikishi/transformers/roster.ts",
         "src/presenters/rikishi/transformers/stats.ts",
         "src/presenters/selectors.ts",
-        "src/presenters/uiDigest.ts",
-        "src/presenters/worldAccess.ts"
+        "src/presenters/types.ts",
+        "src/presenters/uiDigest.ts"
       ],
       "uiRefs": [
         "src/components/basho/MatchDayViewer.tsx",
@@ -2901,7 +2905,7 @@
       "name": "rikishi",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 635,
+      "referenceCount": 647,
       "writerCandidates": [
         "src/engine/core/ImpactBuilder.ts",
         "src/engine/core/ImpactResolver.ts",
@@ -2926,24 +2930,39 @@
         "src/components/avatar/pixelCompose.ts",
         "src/components/banzuke/DivisionTable.tsx",
         "src/components/banzuke/RankChangeIndicator.tsx",
+        "src/components/banzuke/RikishiCell.tsx",
         "src/components/banzuke/YokozunaTrajectory.tsx",
         "src/components/basho/BashoPageSections.tsx",
         "src/components/basho/BashoStandingsEvolution.tsx",
         "src/components/basho/BoutCard.tsx",
+        "src/components/basho/BoutNarrativeModal.tsx",
+        "src/components/basho/BoutNarrativeModalSections.tsx",
         "src/components/basho/BoutPreMatchOverlay.tsx",
+        "src/components/basho/BoutReplayViewer.tsx",
+        "src/components/basho/BoutResultDisplay.tsx",
+        "src/components/basho/BoutResultDisplaySections.tsx",
         "src/components/basho/HoshitoriChart.tsx",
+        "src/components/basho/KeyBoutsSection.tsx",
         "src/components/basho/MatchDayViewer.tsx",
         "src/components/basho/NakabiHighlightCard.tsx",
         "src/components/basho/PbpLineText.tsx",
         "src/components/basho/PlayoffBracket.tsx",
         "src/components/basho/boutCardComponents.tsx",
+        "src/components/basho/boutCardTypes.tsx",
+        "src/components/basho/boutReplay/ReplayChrome.tsx",
         "src/components/basho/boutReplay/boutCanvas/draw.ts",
         "src/components/basho/boutReplay/boutCanvas/drawRikishiParts.ts",
         "src/components/basho/boutReplay/boutCanvas/narration.ts",
         "src/components/basho/boutReplay/boutCanvas/targetStates.ts",
         "src/components/basho/boutReplay/feedModel.ts",
+        "src/components/basho/boutReplay/replayFx.ts",
         "src/components/basho/boutReplay/replayLoop.ts",
+        "src/components/basho/boutReplay/replayRuntime.ts",
+        "src/components/basho/boutReplay/useBoutReplay.ts",
+        "src/components/basho/boutReplay/useReplayClock.ts",
+        "src/components/basho/boutReplay3d/BoutReplay3D.tsx",
         "src/components/basho/boutReplay3d/scene3d.ts",
+        "src/components/basho/boutReplay3d/useBoutReplay3D.ts",
         "src/components/basho/computeStandingsEvolution.ts",
         "src/components/ceremony/HoFInductionCeremony.tsx",
         "src/components/ceremony/HoFTimeline.tsx",
@@ -3004,26 +3023,10 @@
         "src/components/rikishi/KimariteDistributionChart.tsx",
         "src/components/rikishi/RankBadge.tsx",
         "src/components/rikishi/RankBadgeVariants.tsx",
-        "src/components/rikishi/RetiredRikishiProfile.tsx",
-        "src/components/rikishi/RikishiCard.tsx",
-        "src/components/rikishi/RikishiCardSections.tsx",
-        "src/components/rikishi/RikishiCarePanel.tsx",
-        "src/components/rikishi/RikishiCarePanelSections.tsx",
-        "src/components/rikishi/RikishiCareerTab.tsx",
-        "src/components/rikishi/RikishiCombatTab.tsx",
-        "src/components/rikishi/RikishiCombatTabSections.tsx",
-        "src/components/rikishi/RikishiGlobalCup.tsx",
-        "src/components/rikishi/RikishiKeshoMawashi.tsx",
-        "src/components/rikishi/RikishiLineage.tsx",
-        "src/components/rikishi/RikishiNaturalization.tsx",
-        "src/components/rikishi/RikishiPageSections.tsx",
-        "src/components/rikishi/RikishiPotentialPanel.tsx",
-        "src/components/rikishi/RikishiProfileHeader.tsx",
-        "src/components/rikishi/RikishiProfileHeaderSections.tsx"
+        "src/components/rikishi/RetiredRikishiProfile.tsx"
       ],
       "presenterRefs": [
-        "src/presenters/engineAccess.ts",
-        "src/presenters/entityLinks.ts",
+        "src/presenters/format.ts",
         "src/presenters/projections/PerceptionPresenter.ts",
         "src/presenters/projections/avatarProjections.ts",
         "src/presenters/projections/banzukeUI.ts",
@@ -3061,6 +3064,7 @@
         "src/presenters/projections/trainingAdvisoryProjections.ts",
         "src/presenters/projections/trainingProjections.ts",
         "src/presenters/projections/tsukebitoProjections.ts",
+        "src/presenters/reads.ts",
         "src/presenters/rikishi/index.ts",
         "src/presenters/rikishi/transformers/achievements.ts",
         "src/presenters/rikishi/transformers/career.ts",
@@ -3079,12 +3083,8 @@
         "src/presenters/rikishi/transformers/visual.ts",
         "src/presenters/rikishi/types.ts",
         "src/presenters/selectors.ts",
-        "src/presenters/uiDigest.ts",
-        "src/presenters/uiDigestTypes.ts",
-        "src/presenters/uiFormatters.ts",
-        "src/presenters/uiModels.ts",
-        "src/presenters/uiUtilities.ts",
-        "src/presenters/worldAccess.ts"
+        "src/presenters/types.ts",
+        "src/presenters/uiDigest.ts"
       ],
       "uiRefs": [
         "src/components/almanac/AlmanacTabs.tsx",
@@ -3092,24 +3092,39 @@
         "src/components/avatar/pixelCompose.ts",
         "src/components/banzuke/DivisionTable.tsx",
         "src/components/banzuke/RankChangeIndicator.tsx",
+        "src/components/banzuke/RikishiCell.tsx",
         "src/components/banzuke/YokozunaTrajectory.tsx",
         "src/components/basho/BashoPageSections.tsx",
         "src/components/basho/BashoStandingsEvolution.tsx",
         "src/components/basho/BoutCard.tsx",
+        "src/components/basho/BoutNarrativeModal.tsx",
+        "src/components/basho/BoutNarrativeModalSections.tsx",
         "src/components/basho/BoutPreMatchOverlay.tsx",
+        "src/components/basho/BoutReplayViewer.tsx",
+        "src/components/basho/BoutResultDisplay.tsx",
+        "src/components/basho/BoutResultDisplaySections.tsx",
         "src/components/basho/HoshitoriChart.tsx",
+        "src/components/basho/KeyBoutsSection.tsx",
         "src/components/basho/MatchDayViewer.tsx",
         "src/components/basho/NakabiHighlightCard.tsx",
         "src/components/basho/PbpLineText.tsx",
         "src/components/basho/PlayoffBracket.tsx",
         "src/components/basho/boutCardComponents.tsx",
+        "src/components/basho/boutCardTypes.tsx",
+        "src/components/basho/boutReplay/ReplayChrome.tsx",
         "src/components/basho/boutReplay/boutCanvas/draw.ts",
         "src/components/basho/boutReplay/boutCanvas/drawRikishiParts.ts",
         "src/components/basho/boutReplay/boutCanvas/narration.ts",
         "src/components/basho/boutReplay/boutCanvas/targetStates.ts",
         "src/components/basho/boutReplay/feedModel.ts",
+        "src/components/basho/boutReplay/replayFx.ts",
         "src/components/basho/boutReplay/replayLoop.ts",
+        "src/components/basho/boutReplay/replayRuntime.ts",
+        "src/components/basho/boutReplay/useBoutReplay.ts",
+        "src/components/basho/boutReplay/useReplayClock.ts",
+        "src/components/basho/boutReplay3d/BoutReplay3D.tsx",
         "src/components/basho/boutReplay3d/scene3d.ts",
+        "src/components/basho/boutReplay3d/useBoutReplay3D.ts",
         "src/components/basho/computeStandingsEvolution.ts",
         "src/components/ceremony/HoFInductionCeremony.tsx",
         "src/components/ceremony/HoFTimeline.tsx",
@@ -3257,7 +3272,7 @@
       "name": "rng",
       "persisted": false,
       "deliberatelyNonPersisted": true,
-      "referenceCount": 204,
+      "referenceCount": 203,
       "writerCandidates": [
         "src/engine/events/chains/chainService.ts",
         "src/engine/tick/phases/phase01_week_governance.ts",
@@ -3367,17 +3382,16 @@
         "src/engine/governance/elections.ts"
       ],
       "presenterRefs": [
-        "src/presenters/engineAccess.ts",
+        "src/presenters/format.ts",
+        "src/presenters/interactive.ts",
         "src/presenters/projections/promotionProjections.ts",
+        "src/presenters/reads.ts",
         "src/presenters/rikishi/index.ts",
         "src/presenters/rikishi/transformers/injury.ts",
         "src/presenters/rikishi/transformers/kimarite.ts",
         "src/presenters/rikishi/transformers/publicInjury.ts",
         "src/presenters/rikishi/transformers/roster.ts",
-        "src/presenters/rikishi/transformers/stats.ts",
-        "src/presenters/uiFormatters.ts",
-        "src/presenters/uiUtilities.ts",
-        "src/presenters/worldAccess.ts"
+        "src/presenters/rikishi/transformers/stats.ts"
       ],
       "uiRefs": [
         "src/components/basho/boutReplay/replayFx.ts",
@@ -3478,7 +3492,7 @@
       "name": "seed",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 199,
+      "referenceCount": 198,
       "writerCandidates": [
         "src/engine/tick/phases/phase01_week_recruitment.ts"
       ],
@@ -3585,7 +3599,7 @@
         "src/engine/governance/services/YokozunaService.ts"
       ],
       "presenterRefs": [
-        "src/presenters/engineAccess.ts",
+        "src/presenters/interactive.ts",
         "src/presenters/projections/bashoProjections.ts",
         "src/presenters/projections/boutProjections.ts",
         "src/presenters/projections/cultureProjections.ts",
@@ -3596,8 +3610,7 @@
         "src/presenters/projections/rivalStablesProjections.ts",
         "src/presenters/rikishi/index.ts",
         "src/presenters/rikishi/transformers/roster.ts",
-        "src/presenters/rikishi/transformers/stats.ts",
-        "src/presenters/uiUtilities.ts"
+        "src/presenters/rikishi/transformers/stats.ts"
       ],
       "uiRefs": [
         "src/components/avatar/polishedCatalog.ts",
@@ -3788,7 +3801,7 @@
         "src/presenters/projections/entitySearchProjections.ts",
         "src/presenters/projections/heyaUI.ts",
         "src/presenters/projections/youthAcademyProjections.ts",
-        "src/presenters/worldAccess.ts"
+        "src/presenters/reads.ts"
       ],
       "presenterRefs": [
         "src/presenters/projections/avatarProjections.ts",
@@ -3796,7 +3809,7 @@
         "src/presenters/projections/entitySearchProjections.ts",
         "src/presenters/projections/heyaUI.ts",
         "src/presenters/projections/youthAcademyProjections.ts",
-        "src/presenters/worldAccess.ts"
+        "src/presenters/reads.ts"
       ],
       "uiRefs": [
         "src/components/academy/AcademyStaffList.tsx",
@@ -3824,7 +3837,7 @@
       "name": "training",
       "persisted": true,
       "deliberatelyNonPersisted": false,
-      "referenceCount": 206,
+      "referenceCount": 207,
       "writerCandidates": [
         "src/engine/bout/boutResultApplier.ts",
         "src/engine/core/ImpactBuilder.ts",
@@ -3908,6 +3921,7 @@
         "src/engine/economy/FinanceCalculator.ts",
         "src/engine/economy/InfrastructureService.ts",
         "src/engine/economy/facilities.ts",
+        "src/engine/economy/facilityRegistry.ts",
         "src/engine/economy/mergers.ts",
         "src/engine/events/EventBus.ts",
         "src/engine/events/domains/development.ts",
@@ -3937,17 +3951,17 @@
         "src/engine/npc/agents/FinanceAgent.ts",
         "src/engine/npc/execution.ts",
         "src/engine/npc/npcAIWorkers.ts",
-        "src/engine/npc/npcTypes.ts",
-        "src/engine/npc/personas/NPCPersonaService.ts"
+        "src/engine/npc/npcTypes.ts"
       ],
       "presenterRefs": [
-        "src/presenters/engineAccess.ts",
+        "src/presenters/constants.ts",
         "src/presenters/projections/actionQueue.ts",
         "src/presenters/projections/index.ts",
         "src/presenters/projections/npcAgentProjections.ts",
         "src/presenters/projections/trainingAdvisoryProjections.ts",
         "src/presenters/projections/trainingProjections.ts",
         "src/presenters/projections/tsukebitoProjections.ts",
+        "src/presenters/reads.ts",
         "src/presenters/rikishi/transformers/roster.ts",
         "src/presenters/rikishi/transformers/stats.ts",
         "src/presenters/rikishi/transformers/visual.ts",
@@ -4212,7 +4226,7 @@
         "src/presenters/rikishi/transformers/injury.ts",
         "src/presenters/rikishi/transformers/publicInjury.ts",
         "src/presenters/rikishi/types.ts",
-        "src/presenters/uiDigestTypes.ts"
+        "src/presenters/types.ts"
       ],
       "uiRefs": [
         "src/components/basho/JungyoInvitationCard.tsx",
@@ -4381,6 +4395,7 @@
         "src/engine/banzuke/publish/newRanks.ts"
       ],
       "presenterRefs": [
+        "src/presenters/format.ts",
         "src/presenters/projections/actionQueue.ts",
         "src/presenters/projections/bashoProjections.ts",
         "src/presenters/projections/bashoUI.ts",
@@ -4411,6 +4426,7 @@
         "src/presenters/projections/trainingProjections.ts",
         "src/presenters/projections/tsukebitoProjections.ts",
         "src/presenters/projections/uranaiProjections.ts",
+        "src/presenters/reads.ts",
         "src/presenters/rikishi/index.ts",
         "src/presenters/rikishi/transformers/economics.ts",
         "src/presenters/rikishi/transformers/identity.ts",
@@ -4419,10 +4435,7 @@
         "src/presenters/rikishi/transformers/visual.ts",
         "src/presenters/rikishi/types.ts",
         "src/presenters/selectors.ts",
-        "src/presenters/uiDigestTypes.ts",
-        "src/presenters/uiFormatters.ts",
-        "src/presenters/uiUtilities.ts",
-        "src/presenters/worldAccess.ts"
+        "src/presenters/types.ts"
       ],
       "uiRefs": [
         "src/components/almanac/AlmanacTabs.tsx",

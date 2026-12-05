@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { RANK_HIERARCHY } from "@/engine/types/banzuke";
+import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 import { rankScore as monolithRankScore } from "@/presenters/rikishi/index";
 import { rankScore as decomposedRankScore } from "@/presenters/rikishi/transformers/career";
 import type { Rank } from "@/engine/types/banzuke";

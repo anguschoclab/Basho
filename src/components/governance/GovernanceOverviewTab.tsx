@@ -17,7 +17,7 @@ import { Link } from "@tanstack/react-router";
 import { useGameStore } from "@/state/stores/gameStore";
 import { projectGomenfuda } from "@/presenters/projections/governanceProjections";
 import { getYokozunaCandidates } from "@/presenters/projections/promotionProjections";
-import { getGlobalCupChampion } from "@/presenters/worldAccess";
+import { getGlobalCupChampion } from "@/presenters/reads";
 import type { WorldState } from "@/presenters/uiDigest";
 import type { Heya } from "@/engine/types/heya";
 import type { GovernanceDerivedData } from "@/hooks/useGovernanceDerived";

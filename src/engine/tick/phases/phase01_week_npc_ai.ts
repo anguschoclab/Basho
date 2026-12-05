@@ -46,7 +46,7 @@ import {
 import { ensurePersonaForOyakata } from "@/engine/npc/personas/NPCPersonaService";
 import { assignMentor } from "@/engine/legacy/lineage";
 import { MentorshipService } from "@/engine/training/MentorshipService";
-import { RANK_HIERARCHY } from "@/engine/types/banzuke";
+import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 import { SparringService } from "@/engine/training/SparringService";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { SparringChemistry, SparringPair, SparringState } from "@/engine/types/training";

@@ -10,8 +10,9 @@ import { useState, useMemo, useEffect, useRef } from "react";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useGame } from "@/state/game/useGame";
 import { useGameStore } from "@/state/stores/gameStore";
-import { generateToshiyoriName, makeDeterministicSeed } from "@/presenters/engineAccess";
-import { SeededRNG } from "@/presenters/engineAccess";
+import { makeDeterministicSeed } from "@/presenters/interactive";
+import { generateToshiyoriName } from "@/presenters/reads";
+import { SeededRNG } from "@/presenters/interactive";
 import type { Heya } from "@/engine/types/heya";
 import { ExhibitionBout } from "@/components/onboarding/ExhibitionBout";
 import { WizardHeader } from "@/components/wizard/WizardHeader";
@@ -22,7 +23,7 @@ import { StableStep } from "@/components/wizard/StableStep";
 import { LoadingState } from "@/components/wizard/LoadingState";
 import { OYAKATA_BACKSTORIES, ICHIMON_FACTIONS } from "@/constants/ui/wizard";
 import type { IchimonName } from "@/engine/types/economy";
-import { EntityCollection } from "@/presenters/engineAccess";
+import { EntityCollection } from "@/presenters/utils";
 
 export default function NewGameWizard() {
   const navigate = useNavigate();

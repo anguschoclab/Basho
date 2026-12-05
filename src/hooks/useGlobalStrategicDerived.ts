@@ -8,7 +8,7 @@
 import { useMemo } from "react";
 import type { WorldState } from "@/presenters/uiDigest";
 import type { Id } from "@/engine/types/common";
-import { listVisibleCandidates } from "@/presenters/engineAccess";
+import { listVisibleCandidates } from "@/presenters/reads";
 import {
   resolveAvatar,
   candidateStageInput,

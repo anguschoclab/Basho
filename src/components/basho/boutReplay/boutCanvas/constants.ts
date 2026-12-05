@@ -1,5 +1,5 @@
 import type { ReplayPhase } from "@/components/basho/boutReplay/boutCanvas/types";
-import type { PbpPhase } from "@/presenters/engineAccess";
+import type { PbpPhase } from "@/presenters/types";
 
 export const PHASES: ReplayPhase[] = [
   "ritual",

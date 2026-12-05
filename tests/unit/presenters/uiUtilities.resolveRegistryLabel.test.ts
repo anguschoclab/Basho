@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { resolveRegistryLabel, resolveRegistryLabelJa } from "@/presenters/uiUtilities";
+import { resolveRegistryLabel, resolveRegistryLabelJa } from "@/presenters/format";
 import { BardEngine } from "@/engine/bard/BardEngine";
 
 describe("resolveRegistryLabel", () => {

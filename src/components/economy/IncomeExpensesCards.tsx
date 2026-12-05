@@ -7,7 +7,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { TrendingUp, TrendingDown } from "lucide-react";
 import { formatYen } from "@/lib/engineUtils";
-import type { HeyaFinanceResult } from "@/presenters/engineAccess";
+import type { HeyaFinanceResult } from "@/presenters/types";
 
 type WeeklyFinances = HeyaFinanceResult;
 

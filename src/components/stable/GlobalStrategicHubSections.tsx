@@ -11,7 +11,8 @@ import { Badge } from "@/components/ui/badge";
 import { Globe, GraduationCap, MapPin, TrendingUp, Users, Trophy } from "lucide-react";
 import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import { Link } from "@tanstack/react-router";
-import { FACILITY_REGISTRY, type FacilityId } from "@/engine/types/infrastructure";
+import { type FacilityId } from "@/engine/types/infrastructure";
+import { FACILITY_REGISTRY } from "@/presenters/constants";
 import type { useGlobalStrategicDerived } from "@/hooks/useGlobalStrategicDerived";
 
 type Derived = ReturnType<typeof useGlobalStrategicDerived>;

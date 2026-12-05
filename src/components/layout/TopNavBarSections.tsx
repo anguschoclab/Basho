@@ -17,12 +17,8 @@ import { TooltipWrap } from "@/components/ui/tooltip-wrap";
 import { Sun, Moon, ChevronRight, Settings, Pause, Play } from "lucide-react";
 import { useGameStore } from "@/state/stores/gameStore";
 import { formatYen } from "@/lib/engineUtils";
-import {
-  getPlayerHeya,
-  deriveStableHarmony,
-  type HarmonyBand,
-  type StableHarmony,
-} from "@/presenters/engineAccess";
+import { deriveStableHarmony, getPlayerHeya } from "@/presenters/reads";
+import type { HarmonyBand, StableHarmony } from "@/presenters/types";
 import { EraToneBadge } from "@/components/layout/EraToneBadge";
 import { HolidayDialog } from "@/components/layout/HolidayDialog";
 import type { EraTone } from "@/presenters/projections/eraTone";

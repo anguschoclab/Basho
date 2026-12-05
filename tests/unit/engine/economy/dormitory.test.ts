@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { FACILITY_REGISTRY } from "@/engine/types/infrastructure";
+import { FACILITY_REGISTRY } from "@/engine/economy/facilityRegistry";
 import { InfrastructureService } from "@/engine/economy/InfrastructureService";
 import {
   tickFacilityCondition,

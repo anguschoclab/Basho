@@ -8,8 +8,8 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Users, Flame, Swords, Landmark } from "lucide-react";
-import type { RivalryPairState } from "@/presenters/engineAccess";
-import { toRivalryHeatBand } from "@/presenters/engineAccess";
+import type { RivalryPairState } from "@/presenters/types";
+import { toRivalryHeatBand } from "@/presenters/format";
 import { RIVALRY_HEAT_LABELS } from "@/constants/ui/labels";
 import { RivalryCard } from "@/components/rivalries/RivalryCard";
 import type { RivalriesPageData } from "@/presenters/projections/rivalriesProjections";

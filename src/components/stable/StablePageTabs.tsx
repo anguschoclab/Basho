@@ -49,7 +49,7 @@ import type { WorldState } from "@/presenters/uiDigest";
 import type { projectRikishi } from "@/presenters/rikishi/index";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { Heya } from "@/engine/types/heya";
-import { evaluatePlayerFounding } from "@/presenters/engineAccess";
+import { evaluatePlayerFounding } from "@/presenters/reads";
 import { FOUNDING_SEED_FUNDS, FOUNDING_FOLLOWER_MAX } from "@/constants/engine/economic";
 import { activationKeyHandler } from "@/lib/a11y";
 

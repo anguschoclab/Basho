@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BardEngine } from "@/engine/bard/BardEngine";
+import { BardEngine } from "@/presenters/interactive";
 
 /**
  * Returns `true` once all BardEngine narrative domains have been loaded.

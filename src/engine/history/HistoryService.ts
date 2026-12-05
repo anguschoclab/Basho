@@ -10,7 +10,8 @@ import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { StateImpact } from "@/engine/core/StateImpact";
-import { createDefaultRecords, type RecordEntry, type WorldRecords } from "@/engine/types/records";
+import { type RecordEntry, type WorldRecords } from "@/engine/types/records";
+import { createDefaultRecords } from "@/engine/history/records";
 
 export const HistoryService = {
   /**

@@ -2,7 +2,7 @@
 // Renders the trailing window of structured PbpLines with voice styling,
 // stakes badges, and plain-language explainers.
 
-import type { PbpLine } from "@/presenters/engineAccess";
+import type { PbpLine } from "@/presenters/types";
 import { cn } from "@/lib/utils";
 import {
   classifyLine,

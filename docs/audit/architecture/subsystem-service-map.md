@@ -2,7 +2,7 @@
 
 > Status: GENERATED
 > Generated: 2026-12-05
-> Commit: cd7950b71
+> Commit: 8e3a4dd8f
 > Methodology: Service filename scan plus exact basename references across tick, worker, presenter, and other source files.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: docs/audit/archive/subsystem-service-map-c2.md
@@ -16,7 +16,7 @@
 | `BookmarkService` | bookmark | `src/engine/bookmark/BookmarkService.ts` | 0 | 1 | 1 | 1 |
 | `TraditionalCalendarService` | calendar | `src/engine/calendar/TraditionalCalendarService.ts` | 0 | 0 | 0 | 3 |
 | `GlobalCupService` | economy | `src/engine/economy/GlobalCupService.ts` | 2 | 0 | 0 | 0 |
-| `InfrastructureService` | economy | `src/engine/economy/InfrastructureService.ts` | 2 | 1 | 1 | 3 |
+| `InfrastructureService` | economy | `src/engine/economy/InfrastructureService.ts` | 2 | 1 | 0 | 3 |
 | `KachiNokoriService` | economy | `src/engine/economy/KachiNokoriService.ts` | 1 | 0 | 1 | 0 |
 | `KenshoService` | economy | `src/engine/economy/KenshoService.ts` | 0 | 0 | 0 | 2 |
 | `MochikyukinService` | economy | `src/engine/economy/MochikyukinService.ts` | 1 | 0 | 0 | 2 |
@@ -30,7 +30,7 @@
 | `FamilyNetworkService` | generation | `src/engine/generation/FamilyNetworkService.ts` | 0 | 0 | 0 | 7 |
 | `MaezumoService` | generation | `src/engine/generation/MaezumoService.ts` | 0 | 0 | 0 | 2 |
 | `PersonIdentityService` | generation | `src/engine/generation/PersonIdentityService.ts` | 0 | 0 | 0 | 10 |
-| `TalentPoolService` | generation | `src/engine/generation/TalentPoolService.ts` | 3 | 1 | 3 | 3 |
+| `TalentPoolService` | generation | `src/engine/generation/TalentPoolService.ts` | 3 | 1 | 4 | 3 |
 | `TalentPoolStateService` | generation | `src/engine/generation/TalentPoolStateService.ts` | 0 | 0 | 0 | 5 |
 | `GomenfudaService` | governance | `src/engine/governance/services/GomenfudaService.ts` | 1 | 1 | 1 | 0 |
 | `GovernanceService` | governance | `src/engine/governance/services/GovernanceService.ts` | 0 | 1 | 0 | 1 |
@@ -46,7 +46,7 @@
 | `EraDriftService` | history | `src/engine/history/EraDriftService.ts` | 1 | 0 | 2 | 3 |
 | `HistoryService` | history | `src/engine/history/HistoryService.ts` | 1 | 0 | 0 | 0 |
 | `BloodlineService` | legacy | `src/engine/legacy/BloodlineService.ts` | 1 | 0 | 0 | 3 |
-| `DynastyService` | legacy | `src/engine/legacy/DynastyService.ts` | 2 | 1 | 1 | 10 |
+| `DynastyService` | legacy | `src/engine/legacy/DynastyService.ts` | 2 | 1 | 0 | 10 |
 | `LegacyService` | legacy | `src/engine/legacy/LegacyService.ts` | 0 | 0 | 0 | 2 |
 | `TrainingPhilosophyService` | legacy | `src/engine/legacy/TrainingPhilosophyService.ts` | 1 | 0 | 0 | 3 |
 | `CareerService` | lifecycle | `src/engine/lifecycle/CareerService.ts` | 1 | 0 | 0 | 2 |
@@ -63,7 +63,7 @@
 | `PostBashoPressService` | narrative | `src/engine/narrative/PostBashoPressService.ts` | 0 | 0 | 0 | 1 |
 | `RivalryHeatService` | narrative | `src/engine/narrative/RivalryHeatService.ts` | 1 | 0 | 0 | 5 |
 | `RivalryService` | narrative | `src/engine/narrative/RivalryService.ts` | 0 | 0 | 1 | 7 |
-| `GlossaryService` | narrative | `src/engine/narrative/glossary/GlossaryService.ts` | 0 | 0 | 1 | 3 |
+| `GlossaryService` | narrative | `src/engine/narrative/glossary/GlossaryService.ts` | 0 | 0 | 2 | 3 |
 | `AdvisorService` | npc | `src/engine/npc/advisor/AdvisorService.ts` | 0 | 1 | 1 | 1 |
 | `RikishiAgencyService` | npc | `src/engine/npc/agency/RikishiAgencyService.ts` | 1 | 0 | 0 | 0 |
 | `NPCPersonaService` | npc | `src/engine/npc/personas/NPCPersonaService.ts` | 1 | 0 | 0 | 2 |

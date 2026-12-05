@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { CareControls, CulturalCareControls } from "@/components/rikishi/RikishiCarePanelSections";
 import { toast } from "sonner";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import type { EngineCommand } from "@/presenters/engineAccess";
+import type { EngineCommand } from "@/presenters/types";
 
 vi.mock("sonner", () => ({
   toast: { success: vi.fn(), error: vi.fn() },

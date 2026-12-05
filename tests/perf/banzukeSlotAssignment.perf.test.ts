@@ -11,7 +11,7 @@
 import { describe, it, expect } from "vitest";
 import { updateBanzuke } from "@/engine/banzuke/banzukeOps";
 import type { BanzukeEntry, BashoPerformance } from "@/engine/types/banzuke";
-import { toRankPosition } from "@/engine/types/banzuke";
+import { toRankPosition } from "@/engine/banzuke/banzukeHelpers";
 import { makeMockWorld } from "@tests/unit/engine/utils";
 
 function makeLargeField(n: number): {

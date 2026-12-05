@@ -22,7 +22,7 @@ import type {
 import type { ImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { retireRikishiFully } from "@/engine/lifecycle/processRetirements";
 import { isYokozunaOrOzekiRank } from "@/constants/engine/rankDisplay";
-import { RANK_HIERARCHY } from "@/engine/types/banzuke";
+import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 import { createImpactBuilder, worldWithQueuedFields } from "@/engine/core/ImpactBuilder";
 import { StateImpact } from "@/engine/core/StateImpact";
 import { TrainingPhilosophyService } from "@/engine/legacy/TrainingPhilosophyService";

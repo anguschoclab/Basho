@@ -1,13 +1,13 @@
 {
   "generated": "2026-12-05",
-  "commit": "cd7950b71",
+  "commit": "8e3a4dd8f",
   "files": [
     {
       "path": "src/app/App.tsx",
       "category": "APP",
       "domain": "App.tsx",
-      "lines": 60,
-      "importCount": 15,
+      "lines": 68,
+      "importCount": 13,
       "exportCount": 1
     },
     {
@@ -38,8 +38,8 @@
       "path": "src/app/routes.tsx",
       "category": "APP",
       "domain": "routes.tsx",
-      "lines": 582,
-      "importCount": 5,
+      "lines": 595,
+      "importCount": 7,
       "exportCount": 1
     },
     {
@@ -398,16 +398,16 @@
       "path": "src/components/basho/boutCardComponents.tsx",
       "category": "UI",
       "domain": "basho",
-      "lines": 254,
-      "importCount": 11,
+      "lines": 255,
+      "importCount": 12,
       "exportCount": 5
     },
     {
       "path": "src/components/basho/boutCardTypes.tsx",
       "category": "UI",
       "domain": "basho",
-      "lines": 82,
-      "importCount": 4,
+      "lines": 83,
+      "importCount": 5,
       "exportCount": 6
     },
     {
@@ -734,8 +734,8 @@
       "path": "src/components/dashboard/BanzukeWidget.tsx",
       "category": "UI",
       "domain": "dashboard",
-      "lines": 151,
-      "importCount": 13,
+      "lines": 152,
+      "importCount": 14,
       "exportCount": 1
     },
     {
@@ -1510,8 +1510,8 @@
       "path": "src/components/layout/TopNavBarSections.tsx",
       "category": "UI",
       "domain": "layout",
-      "lines": 411,
-      "importCount": 17,
+      "lines": 407,
+      "importCount": 18,
       "exportCount": 4
     },
     {
@@ -1734,8 +1734,8 @@
       "path": "src/components/menu/SaveSlotManagerSections.tsx",
       "category": "UI",
       "domain": "menu",
-      "lines": 226,
-      "importCount": 11,
+      "lines": 227,
+      "importCount": 12,
       "exportCount": 2
     },
     {
@@ -1982,23 +1982,23 @@
       "path": "src/components/rikishi/RikishiCarePanel.tsx",
       "category": "UI",
       "domain": "rikishi",
-      "lines": 152,
-      "importCount": 7,
+      "lines": 153,
+      "importCount": 8,
       "exportCount": 1
     },
     {
       "path": "src/components/rikishi/RikishiCarePanelSections.tsx",
       "category": "UI",
       "domain": "rikishi",
-      "lines": 290,
-      "importCount": 7,
+      "lines": 284,
+      "importCount": 10,
       "exportCount": 4
     },
     {
       "path": "src/components/rikishi/RikishiCareerTab.tsx",
       "category": "UI",
       "domain": "rikishi",
-      "lines": 92,
+      "lines": 88,
       "importCount": 9,
       "exportCount": 1
     },
@@ -2318,24 +2318,24 @@
       "path": "src/components/scouting/RecruitingTabSections.tsx",
       "category": "UI",
       "domain": "scouting",
-      "lines": 396,
-      "importCount": 19,
+      "lines": 394,
+      "importCount": 20,
       "exportCount": 5
     },
     {
       "path": "src/components/scouting/TalentPoolSections.tsx",
       "category": "UI",
       "domain": "scouting",
-      "lines": 241,
-      "importCount": 16,
+      "lines": 242,
+      "importCount": 17,
       "exportCount": 3
     },
     {
       "path": "src/components/scouting/perceptionComponents.tsx",
       "category": "UI",
       "domain": "scouting",
-      "lines": 557,
-      "importCount": 19,
+      "lines": 558,
+      "importCount": 20,
       "exportCount": 9
     },
     {
@@ -2454,8 +2454,8 @@
       "path": "src/components/stable/GlobalStrategicHubSections.tsx",
       "category": "UI",
       "domain": "stable",
-      "lines": 225,
-      "importCount": 8,
+      "lines": 226,
+      "importCount": 9,
       "exportCount": 5
     },
     {
@@ -2470,24 +2470,24 @@
       "path": "src/components/stable/InfrastructureDashboard.tsx",
       "category": "UI",
       "domain": "stable",
-      "lines": 49,
-      "importCount": 5,
+      "lines": 50,
+      "importCount": 6,
       "exportCount": 1
     },
     {
       "path": "src/components/stable/InfrastructurePanel.tsx",
       "category": "UI",
       "domain": "stable",
-      "lines": 133,
-      "importCount": 7,
+      "lines": 134,
+      "importCount": 8,
       "exportCount": 1
     },
     {
       "path": "src/components/stable/InfrastructureSections.tsx",
       "category": "UI",
       "domain": "stable",
-      "lines": 320,
-      "importCount": 10,
+      "lines": 321,
+      "importCount": 11,
       "exportCount": 2
     },
     {
@@ -2726,8 +2726,8 @@
       "path": "src/components/training/SparringPanel.tsx",
       "category": "UI",
       "domain": "training",
-      "lines": 221,
-      "importCount": 13,
+      "lines": 222,
+      "importCount": 14,
       "exportCount": 1
     },
     {
@@ -3918,17 +3918,17 @@
       "path": "src/engine/banzuke/banzukeCommittee.ts",
       "category": "ENGINE",
       "domain": "banzuke",
-      "lines": 138,
-      "importCount": 5,
+      "lines": 139,
+      "importCount": 6,
       "exportCount": 2
     },
     {
       "path": "src/engine/banzuke/banzukeHelpers.ts",
       "category": "ENGINE",
       "domain": "banzuke",
-      "lines": 165,
-      "importCount": 4,
-      "exportCount": 11
+      "lines": 183,
+      "importCount": 5,
+      "exportCount": 12
     },
     {
       "path": "src/engine/banzuke/banzukeMovementNarrative.ts",
@@ -3942,24 +3942,24 @@
       "path": "src/engine/banzuke/banzukeOps.ts",
       "category": "ENGINE",
       "domain": "banzuke",
-      "lines": 481,
-      "importCount": 11,
+      "lines": 473,
+      "importCount": 12,
       "exportCount": 5
     },
     {
       "path": "src/engine/banzuke/banzukeQuota.ts",
       "category": "ENGINE",
       "domain": "banzuke",
-      "lines": 261,
-      "importCount": 5,
+      "lines": 256,
+      "importCount": 6,
       "exportCount": 6
     },
     {
       "path": "src/engine/banzuke/banzukeScoring.ts",
       "category": "ENGINE",
       "domain": "banzuke",
-      "lines": 344,
-      "importCount": 11,
+      "lines": 345,
+      "importCount": 12,
       "exportCount": 4
     },
     {
@@ -3990,8 +3990,8 @@
       "path": "src/engine/banzuke/promotionLogic.ts",
       "category": "ENGINE",
       "domain": "banzuke",
-      "lines": 129,
-      "importCount": 4,
+      "lines": 130,
+      "importCount": 5,
       "exportCount": 2
     },
     {
@@ -4040,6 +4040,14 @@
       "domain": "banzuke",
       "lines": 111,
       "importCount": 9,
+      "exportCount": 1
+    },
+    {
+      "path": "src/engine/banzuke/rankHierarchy.ts",
+      "category": "ENGINE",
+      "domain": "banzuke",
+      "lines": 113,
+      "importCount": 1,
       "exportCount": 1
     },
     {
@@ -4814,8 +4822,8 @@
       "path": "src/engine/economy/FinanceCalculator.ts",
       "category": "ENGINE",
       "domain": "economy",
-      "lines": 269,
-      "importCount": 11,
+      "lines": 270,
+      "importCount": 12,
       "exportCount": 3
     },
     {
@@ -4830,8 +4838,8 @@
       "path": "src/engine/economy/InfrastructureService.ts",
       "category": "ENGINE",
       "domain": "economy",
-      "lines": 265,
-      "importCount": 8,
+      "lines": 266,
+      "importCount": 9,
       "exportCount": 1
     },
     {
@@ -4913,6 +4921,14 @@
       "lines": 183,
       "importCount": 8,
       "exportCount": 7
+    },
+    {
+      "path": "src/engine/economy/facilityRegistry.ts",
+      "category": "ENGINE",
+      "domain": "economy",
+      "lines": 136,
+      "importCount": 2,
+      "exportCount": 1
     },
     {
       "path": "src/engine/economy/facilityWear.ts",
@@ -5534,8 +5550,8 @@
       "path": "src/engine/history/HistoryService.ts",
       "category": "ENGINE",
       "domain": "history",
-      "lines": 96,
-      "importCount": 6,
+      "lines": 97,
+      "importCount": 7,
       "exportCount": 1
     },
     {
@@ -5582,9 +5598,9 @@
       "path": "src/engine/history/records.ts",
       "category": "ENGINE",
       "domain": "history",
-      "lines": 299,
+      "lines": 319,
       "importCount": 9,
-      "exportCount": 3
+      "exportCount": 4
     },
     {
       "path": "src/engine/keshoMawashi/HeyaBrandGenerator.ts",
@@ -6350,8 +6366,8 @@
       "path": "src/engine/npc/execution.ts",
       "category": "ENGINE",
       "domain": "npc",
-      "lines": 646,
-      "importCount": 26,
+      "lines": 647,
+      "importCount": 27,
       "exportCount": 2
     },
     {
@@ -6870,8 +6886,8 @@
       "path": "src/engine/simulation/AutoSimService.ts",
       "category": "ENGINE",
       "domain": "simulation",
-      "lines": 589,
-      "importCount": 21,
+      "lines": 585,
+      "importCount": 22,
       "exportCount": 10
     },
     {
@@ -7478,9 +7494,9 @@
       "path": "src/engine/types/banzuke.ts",
       "category": "ENGINE",
       "domain": "types",
-      "lines": 290,
+      "lines": 170,
       "importCount": 1,
-      "exportCount": 19
+      "exportCount": 18
     },
     {
       "path": "src/engine/types/basho.ts",
@@ -7598,9 +7614,9 @@
       "path": "src/engine/types/infrastructure.ts",
       "category": "ENGINE",
       "domain": "types",
-      "lines": 182,
-      "importCount": 1,
-      "exportCount": 5
+      "lines": 54,
+      "importCount": 0,
+      "exportCount": 4
     },
     {
       "path": "src/engine/types/keshoMawashi.ts",
@@ -7670,9 +7686,9 @@
       "path": "src/engine/types/records.ts",
       "category": "ENGINE",
       "domain": "types",
-      "lines": 135,
+      "lines": 117,
       "importCount": 0,
-      "exportCount": 11
+      "exportCount": 10
     },
     {
       "path": "src/engine/types/rikishi.ts",
@@ -8086,7 +8102,7 @@
       "path": "src/engine/worker/runtime.ts",
       "category": "ENGINE",
       "domain": "worker",
-      "lines": 85,
+      "lines": 90,
       "importCount": 3,
       "exportCount": 2
     },
@@ -8150,7 +8166,7 @@
       "path": "src/hooks/useBashoPageState.ts",
       "category": "OTHER",
       "domain": "useBashoPageState.ts",
-      "lines": 176,
+      "lines": 180,
       "importCount": 11,
       "exportCount": 3
     },
@@ -8302,8 +8318,8 @@
       "path": "src/hooks/useRecruitingState.ts",
       "category": "OTHER",
       "domain": "useRecruitingState.ts",
-      "lines": 206,
-      "importCount": 10,
+      "lines": 203,
+      "importCount": 11,
       "exportCount": 1
     },
     {
@@ -8318,16 +8334,16 @@
       "path": "src/hooks/useRivalriesDerived.ts",
       "category": "OTHER",
       "domain": "useRivalriesDerived.ts",
-      "lines": 118,
-      "importCount": 7,
+      "lines": 119,
+      "importCount": 8,
       "exportCount": 1
     },
     {
       "path": "src/hooks/useRosterData.ts",
       "category": "OTHER",
       "domain": "useRosterData.ts",
-      "lines": 116,
-      "importCount": 8,
+      "lines": 117,
+      "importCount": 9,
       "exportCount": 2
     },
     {
@@ -8502,7 +8518,7 @@
       "path": "src/pages/BookmarksPage.tsx",
       "category": "PAGE",
       "domain": "BookmarksPage.tsx",
-      "lines": 182,
+      "lines": 176,
       "importCount": 15,
       "exportCount": 1
     },
@@ -8510,7 +8526,7 @@
       "path": "src/pages/CandidatePoolPage.tsx",
       "category": "PAGE",
       "domain": "CandidatePoolPage.tsx",
-      "lines": 294,
+      "lines": 304,
       "importCount": 20,
       "exportCount": 1
     },
@@ -8550,8 +8566,8 @@
       "path": "src/pages/GlossaryPage.tsx",
       "category": "PAGE",
       "domain": "GlossaryPage.tsx",
-      "lines": 115,
-      "importCount": 10,
+      "lines": 116,
+      "importCount": 11,
       "exportCount": 1
     },
     {
@@ -8574,8 +8590,8 @@
       "path": "src/pages/HistoryDashboard.tsx",
       "category": "PAGE",
       "domain": "HistoryDashboard.tsx",
-      "lines": 432,
-      "importCount": 23,
+      "lines": 433,
+      "importCount": 24,
       "exportCount": 1
     },
     {
@@ -8622,8 +8638,8 @@
       "path": "src/pages/NewGameWizard.tsx",
       "category": "PAGE",
       "domain": "NewGameWizard.tsx",
-      "lines": 158,
-      "importCount": 17,
+      "lines": 159,
+      "importCount": 18,
       "exportCount": 1
     },
     {
@@ -8702,8 +8718,8 @@
       "path": "src/pages/ScoutingPage.tsx",
       "category": "PAGE",
       "domain": "ScoutingPage.tsx",
-      "lines": 152,
-      "importCount": 15,
+      "lines": 153,
+      "importCount": 16,
       "exportCount": 1
     },
     {
@@ -8742,7 +8758,7 @@
       "path": "src/pages/TalentPoolPage.tsx",
       "category": "PAGE",
       "domain": "TalentPoolPage.tsx",
-      "lines": 227,
+      "lines": 230,
       "importCount": 20,
       "exportCount": 1
     },
@@ -8787,20 +8803,36 @@
       "exportCount": 4
     },
     {
-      "path": "src/presenters/engineAccess.ts",
+      "path": "src/presenters/actions.ts",
       "category": "PRESENTER",
-      "domain": "engineAccess.ts",
-      "lines": 142,
+      "domain": "actions.ts",
+      "lines": 11,
       "importCount": 0,
-      "exportCount": 73
+      "exportCount": 1
     },
     {
-      "path": "src/presenters/entityLinks.ts",
+      "path": "src/presenters/constants.ts",
       "category": "PRESENTER",
-      "domain": "entityLinks.ts",
-      "lines": 36,
+      "domain": "constants.ts",
+      "lines": 19,
       "importCount": 0,
-      "exportCount": 2
+      "exportCount": 11
+    },
+    {
+      "path": "src/presenters/format.ts",
+      "category": "PRESENTER",
+      "domain": "format.ts",
+      "lines": 239,
+      "importCount": 7,
+      "exportCount": 16
+    },
+    {
+      "path": "src/presenters/interactive.ts",
+      "category": "PRESENTER",
+      "domain": "interactive.ts",
+      "lines": 25,
+      "importCount": 0,
+      "exportCount": 6
     },
     {
       "path": "src/presenters/projections/PerceptionPresenter.ts",
@@ -8846,15 +8878,15 @@
       "path": "src/presenters/projections/banzukeUI.ts",
       "category": "PRESENTER",
       "domain": "projections",
-      "lines": 131,
-      "importCount": 5,
+      "lines": 132,
+      "importCount": 6,
       "exportCount": 3
     },
     {
       "path": "src/presenters/projections/bashoProjections.ts",
       "category": "PRESENTER",
       "domain": "projections",
-      "lines": 174,
+      "lines": 169,
       "importCount": 15,
       "exportCount": 1
     },
@@ -8926,7 +8958,7 @@
       "path": "src/presenters/projections/dashboardProjections.ts",
       "category": "PRESENTER",
       "domain": "projections",
-      "lines": 147,
+      "lines": 142,
       "importCount": 8,
       "exportCount": 2
     },
@@ -9126,8 +9158,8 @@
       "path": "src/presenters/projections/recapBanzukeRevealProjections.ts",
       "category": "PRESENTER",
       "domain": "projections",
-      "lines": 93,
-      "importCount": 6,
+      "lines": 90,
+      "importCount": 8,
       "exportCount": 2
     },
     {
@@ -9249,6 +9281,14 @@
       "lines": 95,
       "importCount": 4,
       "exportCount": 4
+    },
+    {
+      "path": "src/presenters/reads.ts",
+      "category": "PRESENTER",
+      "domain": "reads.ts",
+      "lines": 174,
+      "importCount": 10,
+      "exportCount": 46
     },
     {
       "path": "src/presenters/rikishi/index.ts",
@@ -9395,6 +9435,14 @@
       "exportCount": 25
     },
     {
+      "path": "src/presenters/types.ts",
+      "category": "PRESENTER",
+      "domain": "types.ts",
+      "lines": 280,
+      "importCount": 12,
+      "exportCount": 42
+    },
+    {
       "path": "src/presenters/uiDigest.ts",
       "category": "PRESENTER",
       "domain": "uiDigest.ts",
@@ -9403,50 +9451,18 @@
       "exportCount": 52
     },
     {
-      "path": "src/presenters/uiDigestTypes.ts",
+      "path": "src/presenters/utils.ts",
       "category": "PRESENTER",
-      "domain": "uiDigestTypes.ts",
-      "lines": 250,
-      "importCount": 12,
-      "exportCount": 22
-    },
-    {
-      "path": "src/presenters/uiFormatters.ts",
-      "category": "PRESENTER",
-      "domain": "uiFormatters.ts",
-      "lines": 155,
-      "importCount": 6,
-      "exportCount": 3
-    },
-    {
-      "path": "src/presenters/uiModels.ts",
-      "category": "PRESENTER",
-      "domain": "uiModels.ts",
-      "lines": 14,
+      "domain": "utils.ts",
+      "lines": 11,
       "importCount": 0,
-      "exportCount": 6
-    },
-    {
-      "path": "src/presenters/uiUtilities.ts",
-      "category": "PRESENTER",
-      "domain": "uiUtilities.ts",
-      "lines": 49,
-      "importCount": 5,
-      "exportCount": 3
-    },
-    {
-      "path": "src/presenters/worldAccess.ts",
-      "category": "PRESENTER",
-      "domain": "worldAccess.ts",
-      "lines": 107,
-      "importCount": 10,
-      "exportCount": 15
+      "exportCount": 4
     },
     {
       "path": "src/state/game/GameContext.tsx",
       "category": "STATE",
       "domain": "game",
-      "lines": 60,
+      "lines": 71,
       "importCount": 9,
       "exportCount": 2
     },
@@ -9518,7 +9534,7 @@
       "path": "src/state/game/provider/useFlowActions.ts",
       "category": "STATE",
       "domain": "game",
-      "lines": 159,
+      "lines": 160,
       "importCount": 6,
       "exportCount": 1
     },
@@ -9534,7 +9550,7 @@
       "path": "src/state/game/provider/useWorkerSync.ts",
       "category": "STATE",
       "domain": "game",
-      "lines": 152,
+      "lines": 195,
       "importCount": 9,
       "exportCount": 1
     },

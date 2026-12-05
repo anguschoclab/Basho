@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-05",
-  "commit": "cd7950b71",
+  "commit": "8e3a4dd8f",
   "imports": [
     {
       "file": "src/components/academy/AcademyStaffList.tsx",
@@ -143,8 +143,8 @@
     {
       "file": "src/components/basho/ScheduleSections.tsx",
       "specifier": "@/engine/types/banzuke",
-      "clause": "{ Division }",
-      "typeOnly": false
+      "clause": "type { Division }",
+      "typeOnly": true
     },
     {
       "file": "src/components/basho/boutCardComponents.tsx",
@@ -419,14 +419,14 @@
     {
       "file": "src/components/kesho/KeshoEditor.tsx",
       "specifier": "@/engine/types/keshoMawashi",
-      "clause": "{ KeshoMawashi, TraditionalMotif }",
-      "typeOnly": false
+      "clause": "type { KeshoMawashi, TraditionalMotif }",
+      "typeOnly": true
     },
     {
       "file": "src/components/kesho/KeshoEditorSections.tsx",
       "specifier": "@/engine/types/keshoMawashi",
-      "clause": "{ KeshoMawashi, TraditionalMotif }",
-      "typeOnly": false
+      "clause": "type { KeshoMawashi, TraditionalMotif }",
+      "typeOnly": true
     },
     {
       "file": "src/components/kesho/KeshoEditorSections.tsx",
@@ -497,8 +497,8 @@
     {
       "file": "src/components/media/MediaPageSections.tsx",
       "specifier": "@/engine/types/media",
-      "clause": "{ MediaHeadline, MediaBeat }",
-      "typeOnly": false
+      "clause": "type { MediaHeadline, MediaBeat }",
+      "typeOnly": true
     },
     {
       "file": "src/components/menu/HeyaCard.tsx",
@@ -796,12 +796,6 @@
     },
     {
       "file": "src/components/rivalries/RivalryCard.tsx",
-      "specifier": "@/engine/types/banzuke",
-      "clause": "{ toRankPosition }",
-      "typeOnly": false
-    },
-    {
-      "file": "src/components/rivalries/RivalryCard.tsx",
       "specifier": "@/engine/types/rikishi",
       "clause": "type { Rikishi }",
       "typeOnly": true
@@ -887,7 +881,7 @@
     {
       "file": "src/components/stable/GlobalStrategicHubSections.tsx",
       "specifier": "@/engine/types/infrastructure",
-      "clause": "{ FACILITY_REGISTRY, type FacilityId }",
+      "clause": "{ type FacilityId }",
       "typeOnly": false
     },
     {
@@ -899,8 +893,8 @@
     {
       "file": "src/components/stable/InfrastructureDashboard.tsx",
       "specifier": "@/engine/types/infrastructure",
-      "clause": "{ FACILITY_REGISTRY, FacilityId }",
-      "typeOnly": false
+      "clause": "type { FacilityId }",
+      "typeOnly": true
     },
     {
       "file": "src/components/stable/InfrastructureDashboard.tsx",
@@ -917,14 +911,14 @@
     {
       "file": "src/components/stable/InfrastructurePanel.tsx",
       "specifier": "@/engine/types/infrastructure",
-      "clause": "{ FACILITY_REGISTRY, type FacilityId }",
+      "clause": "{ type FacilityId }",
       "typeOnly": false
     },
     {
       "file": "src/components/stable/InfrastructureSections.tsx",
       "specifier": "@/engine/types/infrastructure",
-      "clause": "{ FACILITY_REGISTRY, FacilityId }",
-      "typeOnly": false
+      "clause": "type { FacilityId }",
+      "typeOnly": true
     },
     {
       "file": "src/components/stable/InfrastructureSections.tsx",
@@ -1235,7 +1229,7 @@
     {
       "file": "src/pages/HistoryDashboard.tsx",
       "specifier": "@/engine/types/records",
-      "clause": "{ createDefaultRecords, type RecordEntry, type WorldRecords }",
+      "clause": "{ type RecordEntry, type WorldRecords }",
       "typeOnly": false
     },
     {
@@ -1301,8 +1295,8 @@
     {
       "file": "src/pages/SchedulePage.tsx",
       "specifier": "@/engine/types/banzuke",
-      "clause": "{ Division }",
-      "typeOnly": false
+      "clause": "type { Division }",
+      "typeOnly": true
     },
     {
       "file": "src/pages/StablePage.tsx",

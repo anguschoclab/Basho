@@ -1,4 +1,4 @@
-import type { ReplayPhase } from "@/presenters/engineAccess";
+import type { ReplayPhase } from "@/presenters/interactive";
 
 export type { ReplayPhase };
 

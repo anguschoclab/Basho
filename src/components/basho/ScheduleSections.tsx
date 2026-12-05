@@ -16,10 +16,10 @@ import {
 } from "@/components/ui/select";
 import { CalendarDays, Swords } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { Division } from "@/engine/types/banzuke";
+import type { Division } from "@/engine/types/banzuke";
 import { needsScheduleForDay } from "@/presenters/uiDigest";
 import { DIVISIONS, DIVISION_NAMES } from "@/constants/engine/rankDisplay";
-import { getRikishi } from "@/presenters/worldAccess";
+import { getRikishi } from "@/presenters/reads";
 import type { WorldState } from "@/presenters/uiDigest";
 
 type BashoMatch = NonNullable<WorldState["competition"]["basho"]>["matches"][number];

@@ -2,10 +2,11 @@ import React, { useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useGame } from "@/state/game/useGame";
 import { useGameStore } from "@/state/stores/gameStore";
-import { projectRosterEntry, type UIRosterEntry, projectRikishi } from "@/presenters/uiModels";
+import { projectRikishi, projectRosterEntry } from "@/presenters/rikishi";
+import type { UIRosterEntry } from "@/presenters/rikishi/types";
 import { getHealthBadge } from "@/presenters/projections/PerceptionPresenter";
-import { toFatigueBand } from "@/engine/narrative/descriptorBands";
-import { getPlayerHeya } from "@/engine/core/queries";
+import { toFatigueBand } from "@/presenters/format";
+import { getPlayerHeya } from "@/presenters/reads";
 
 export type RosterEntryWithHealth = UIRosterEntry & { healthBadge: string };
 

@@ -10,15 +10,12 @@ import { useGame } from "@/state/game/useGame";
 import { useToast } from "@/hooks/use-toast";
 import { useGameStore } from "@/state/stores/gameStore";
 import { projectRecruitmentUIDigest } from "@/presenters/uiDigest";
-import {
-  FOREIGN_RIKISHI_LIMIT_PER_HEYA,
-  getHeyaForeignUsage,
-  getHeyaRoster,
-} from "@/presenters/engineAccess";
+import { FOREIGN_RIKISHI_LIMIT_PER_HEYA } from "@/presenters/constants";
+import { getHeyaForeignUsage, getHeyaRoster } from "@/presenters/reads";
 import { makePlayerSignChance } from "@/presenters/projections/signChanceProjection";
 import type { CandidateDigestEntry } from "@/presenters/projections/boutProjections";
 import { compareBy, type SortDirection } from "@/lib/sortUtils";
-import { toKeyedMap } from "@/engine/utils/index";
+import { toKeyedMap } from "@/presenters/utils";
 
 export function useRecruitingState(playerHeyaId: string | null) {
   const { state } = useGame();

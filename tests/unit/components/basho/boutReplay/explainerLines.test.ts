@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import type { BoutResult } from "@/engine/types/basho";
 import type { PbpLine } from "@/engine/bout/narrative/pbpTypes";
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 import {
   getNarrationPbp,
   classifyLine,

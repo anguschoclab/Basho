@@ -8,7 +8,7 @@ vi.mock("@/components/shared/ClickableName", () => ({
 }));
 
 import { ProgressionTracker } from "@/components/training/ProgressionTracker";
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 import type {
   OzekiRunCandidate,
   YokozunaCandidate,

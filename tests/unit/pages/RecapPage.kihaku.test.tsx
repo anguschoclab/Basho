@@ -77,21 +77,31 @@ vi.mock("@/presenters/projections/recapExhibitionProjections", () => ({
   selectExhibitionResults: () => [],
 }));
 
-vi.mock("@/presenters/engineAccess", () => ({
-  compareBanzuke: vi.fn(),
+vi.mock("@/presenters/format", async (importOriginal) => ({
+  ...((await importOriginal()) as Record<string, unknown>),
   formatRankPosition: vi.fn(),
+}));
+
+vi.mock("@/presenters/constants", async (importOriginal) => ({
+  ...((await importOriginal()) as Record<string, unknown>),
   RANK_HIERARCHY: {},
-  makeBashoKey: vi.fn(),
+}));
+
+vi.mock("@/presenters/utils", async (importOriginal) => ({
+  ...((await importOriginal()) as Record<string, unknown>),
   EntityCollection: vi.fn(),
-  getPlayerHeya: () => ({ id: "h1", name: "Test Heya" }),
-  getHeya: () => ({ id: "h1", name: "Test Heya" }),
-  getRikishi: () => null,
-  getRikishiAnywhere: () => null,
-  getRikishiMap: () => new Map(),
+}));
+
+vi.mock("@/presenters/selectors", async (importOriginal) => ({
+  ...((await importOriginal()) as Record<string, unknown>),
   selectRetiredRikishi: () => [],
 }));
 
-vi.mock("@/presenters/worldAccess", () => ({
+vi.mock("@/presenters/reads", async (importOriginal) => ({
+  ...((await importOriginal()) as Record<string, unknown>),
+  compareBanzuke: vi.fn(),
+  makeBashoKey: vi.fn(),
+  getPlayerHeya: () => ({ id: "h1", name: "Test Heya" }),
   getHeya: () => ({ id: "h1", name: "Test Heya" }),
   getRikishi: () => null,
   getRikishiAnywhere: () => null,
@@ -110,7 +120,8 @@ vi.mock("@/presenters/uiDigest", () => ({
   projectBashoResults: () => null,
 }));
 
-vi.mock("@/presenters/uiModels", () => ({
+vi.mock("@/presenters/rikishi", async (importOriginal) => ({
+  ...((await importOriginal()) as Record<string, unknown>),
   projectRikishi: () => null,
 }));
 

@@ -17,7 +17,7 @@ import type {
   DivisionBanzukeSnapshot,
   RankPosition,
 } from "@/engine/types/banzuke";
-import { RANK_HIERARCHY } from "@/engine/types/banzuke";
+import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 
 const DIVISIONS: Division[] = [
   "makuuchi",

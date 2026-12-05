@@ -1,4 +1,4 @@
-import type { PbpLine } from "@/presenters/engineAccess";
+import type { PbpLine } from "@/presenters/types";
 import {
   PHASES,
   CANVAS_PHASE_TO_PBP_PHASE,

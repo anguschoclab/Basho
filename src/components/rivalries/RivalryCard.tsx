@@ -14,8 +14,8 @@ import { formatRank, clamp } from "@/presenters/uiDigest";
 import { getDisplayHeatBand } from "@/components/rivalries/rivalryUtils.pure";
 import { H2HBar, HeatGauge } from "@/components/rivalries/rivalryUtils";
 import { HEAT_BAND_CONFIG, TONE_CONFIG, TRIGGER_LABELS } from "@/constants/ui/rivalry";
-import type { RivalryPairState, RivalryTrigger } from "@/presenters/engineAccess";
-import { toRankPosition } from "@/engine/types/banzuke";
+import type { RivalryPairState, RivalryTrigger } from "@/presenters/types";
+import { toRankPosition } from "@/presenters/format";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 interface RivalryCardProps {

@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { toRankPosition, type NumberedRank, type UnnumberedRank } from "@/engine/types/banzuke";
+import { type NumberedRank, type UnnumberedRank } from "@/engine/types/banzuke";
+import { toRankPosition } from "@/engine/banzuke/banzukeHelpers";
 
 const NUMBERED_RANKS: NumberedRank[] = [
   "maegashira",

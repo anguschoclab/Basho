@@ -6,7 +6,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { drawRikishi } from "@/components/basho/boutReplay/boutCanvas/draw";
 import type { RikishiState, BodyPhase } from "@/components/basho/boutReplay/boutCanvas/types";
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 
 // ---------------------------------------------------------------------------
 // Mock canvas context

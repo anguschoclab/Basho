@@ -15,8 +15,8 @@ import { Progress } from "@/components/ui/progress";
 import { UserPlus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TooltipWrap } from "@/components/ui/tooltip-wrap";
-import type { UIRikishi } from "@/presenters/uiModels";
-import { NATURALIZATION_YEARS } from "@/presenters/engineAccess";
+import type { UIRikishi } from "@/presenters/rikishi/types";
+import { NATURALIZATION_YEARS } from "@/presenters/constants";
 
 interface RikishiNaturalizationProps {
   rikishi: UIRikishi;

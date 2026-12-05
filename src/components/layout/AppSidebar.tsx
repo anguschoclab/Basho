@@ -10,7 +10,7 @@ import { useLocation } from "@tanstack/react-router";
 import { useRef, useEffect } from "react";
 import { useGame } from "@/state/game/useGame";
 import { getMenuGroups } from "@/components/layout/sidebarConfig";
-import { getPlayerHeya } from "@/presenters/engineAccess";
+import { getPlayerHeya } from "@/presenters/reads";
 import { resolveAvatar, oyakataStageInput } from "@/presenters/projections/avatarProjections";
 import {
   SidebarBrand,

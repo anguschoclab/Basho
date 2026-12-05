@@ -3,7 +3,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { RikishiProfileHeader } from "@/components/rikishi/RikishiProfileHeader";
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 
 function makeUIRikishi(overrides: Partial<UIRikishi> = {}): UIRikishi {
   const base = {

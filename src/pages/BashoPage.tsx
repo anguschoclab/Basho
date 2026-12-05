@@ -11,7 +11,7 @@ import { UpcomingTorikumiCard } from "@/components/basho/UpcomingTorikumiCard";
 import { BashoStandingsEvolution } from "@/components/basho/BashoStandingsEvolution";
 import { BASHO_CALENDAR, getDayName } from "@/presenters/uiDigest";
 import type { BashoName } from "@/engine/types/basho";
-import { getRikishiMap } from "@/presenters/worldAccess";
+import { getRikishiMap } from "@/presenters/reads";
 import { NakabiHighlightCard } from "@/components/basho/NakabiHighlightCard";
 import { OfficialsPanel } from "@/components/officials/OfficialsPanel";
 import { useBashoPageState } from "@/hooks/useBashoPageState";

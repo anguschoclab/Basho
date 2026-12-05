@@ -1,9 +1,9 @@
 import type { BoutResult } from "@/engine/types/basho";
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 import type { ReplayPhase } from "@/components/basho/boutReplay/boutCanvas/types";
 import { PHASES } from "@/components/basho/boutReplay/boutCanvas/constants";
 import { clamp } from "@/components/basho/boutReplay/boutCanvas/math";
-import { warn } from "@/presenters/engineAccess";
+import { warn } from "@/presenters/utils";
 
 export function getNarrationLines(result: BoutResult, east: UIRikishi, west: UIRikishi): string[] {
   if (result.pbpLines && result.pbpLines.length > 0) {

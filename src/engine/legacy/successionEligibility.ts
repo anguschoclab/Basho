@@ -12,7 +12,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { RetiredRikishiSummary } from "@/engine/types/history";
 import type { Rank } from "@/engine/types/banzuke";
-import { RANK_HIERARCHY } from "@/engine/types/banzuke";
+import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 import { isSekitoriDivision, isYokozunaOrOzekiRank } from "@/constants/engine/rankDisplay";
 import { getRikishi } from "@/engine/core/queries";
 import { OYAKATA_MANDATORY_RETIREMENT_AGE } from "@/constants/engine/succession";

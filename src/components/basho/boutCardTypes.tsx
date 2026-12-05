@@ -5,8 +5,9 @@
  */
 
 import React from "react";
-import type { UIRikishi } from "@/presenters/uiModels";
-import { toRivalryHeatBand, type RivalryHeatBand } from "@/presenters/engineAccess";
+import type { UIRikishi } from "@/presenters/rikishi/types";
+import { toRivalryHeatBand } from "@/presenters/format";
+import type { RivalryHeatBand } from "@/presenters/types";
 import { Flame, Thermometer, Snowflake } from "lucide-react";
 
 export type { RivalryHeatBand };

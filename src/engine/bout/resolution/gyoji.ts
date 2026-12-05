@@ -26,7 +26,7 @@ import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
 import { rngFromSeed } from "@/engine/core/rng";
 import { DEFAULT_DAY } from "@/constants/engine/physics";
 import { FOUL_REVIEW_MIN_SHIMPAN, MISSED_CALL_REVERSAL_BONUS } from "@/constants/engine/bout";
-import { RANK_HIERARCHY } from "@/engine/types/banzuke";
+import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 import {
   assignGyojiToBout,
   recordGyojiBout,

@@ -14,7 +14,7 @@ import React from "react";
 import { render, cleanup } from "@testing-library/react";
 import { InfrastructureDashboard } from "@/components/stable/InfrastructureDashboard";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { FACILITY_REGISTRY } from "@/engine/types/infrastructure";
+import { FACILITY_REGISTRY } from "@/engine/economy/facilityRegistry";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { Heya } from "@/engine/types/heya";
 

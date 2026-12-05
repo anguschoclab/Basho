@@ -31,7 +31,8 @@ vi.mock("@/presenters/uiDigest", () => ({
   }),
 }));
 
-vi.mock("@/presenters/uiUtilities", () => ({
+vi.mock("@/presenters/format", async (importOriginal) => ({
+  ...((await importOriginal()) as Record<string, unknown>),
   resolveRegistryLabel: () => "Yokozuna",
 }));
 

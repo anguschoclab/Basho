@@ -14,7 +14,7 @@ import { PageHeader } from "@/components/layout/page-shell/index";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ArrowLeft, Calendar } from "lucide-react";
-import { getHistory } from "@/presenters/worldAccess";
+import { getHistory } from "@/presenters/reads";
 import { SortMenu } from "@/components/ui/SortMenu";
 import type { SortDirection } from "@/lib/sortUtils";
 import { BashoHistoryCard } from "@/components/history/BashoHistoryCard";

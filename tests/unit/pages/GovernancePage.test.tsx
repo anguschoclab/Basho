@@ -178,7 +178,8 @@ vi.mock("@/presenters/selectors", () => ({
   selectYokozunaVacancyStreak: () => 0,
 }));
 
-vi.mock("@/presenters/worldAccess", () => ({
+vi.mock("@/presenters/reads", async (importOriginal) => ({
+  ...((await importOriginal()) as Record<string, unknown>),
   getOyakata: () => ({ name: "Oyakata Name" }),
   getGlobalCupChampion: () => null,
 }));

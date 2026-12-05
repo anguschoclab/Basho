@@ -1,5 +1,5 @@
 import type { Rank, Division } from "@/engine/types/banzuke";
-import { RANK_HIERARCHY } from "@/engine/types/banzuke";
+import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 
 export interface RankDisplayEntry {
   en: string;

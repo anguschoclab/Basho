@@ -1,22 +1,23 @@
 /**
- * Presenter facade ratchet — Wave 7 forward-guard.
+ * Presenter module ratchet — Wave 7 consolidation guard.
  *
- * The second-pass validation (plan, "Validation update — second-pass review")
- * found the presenter facades GREW during the campaign: engineAccess 53→73
- * export blocks, uiDigest 44→52, partly because the boundary lint forces every
- * extraction slice to route new module exports through these gateways. Left
- * unguarded, the grab-bag compounds while Waves 6/8 proceed.
+ * History: the pre-Wave-7 facades (engineAccess/uiDigest) grew monotonically
+ * because the boundary lint forced every extraction slice to route new module
+ * exports through the grab-bag gateways. Wave 7 dissolved the grab-bags into
+ * intentional modules with coherent surfaces (types/format/constants/reads/
+ * interactive/actions/utils), keeping uiDigest only as the digest gateway.
  *
- * This ratchet freezes export-block counts at current values. It may only be
- * amended DOWNWARD (consolidation) or with an explicit architecture-decision
- * entry in docs/audit/architecture/architecture-decisions.md. If you arrived
- * here because your slice legitimately needs a new presenter export, prefer
- * extending an existing export block or adding the surface to the correct
- * category facade instead of a new block.
+ * This ratchet pins two invariants:
+ *   1. The dissolved grab-bag barrels stay deleted — no resurrection.
+ *   2. The intentional modules' export-block counts may only move DOWNWARD
+ *      (consolidation) or with an explicit architecture-decision entry in
+ *      docs/audit/architecture/architecture-decisions.md. If you arrived here
+ *      because your slice legitimately needs a new presenter export, prefer
+ *      extending an existing export block in the correct category module.
  */
 
 import { describe, it, expect } from "vitest";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
 const ROOT = join(__dirname, "../../..");
@@ -26,21 +27,47 @@ function countExportBlocks(rel: string): number {
   return src.split("\n").filter((l) => l.startsWith("export ")).length;
 }
 
-// Frozen at the second-pass validation measurement. DOWNWARD-ONLY ratchet.
+const DISSOLVED = [
+  "src/presenters/engineAccess.ts",
+  "src/presenters/worldAccess.ts",
+  "src/presenters/uiModels.ts",
+  "src/presenters/uiFormatters.ts",
+  "src/presenters/uiUtilities.ts",
+  "src/presenters/entityLinks.ts",
+  "src/presenters/uiDigestTypes.ts",
+];
+
+// Frozen at the Wave 7 Slice A consolidation measurement. DOWNWARD-ONLY.
 const FROZEN: Record<string, number> = {
-  "src/presenters/engineAccess.ts": 73,
+  "src/presenters/types.ts": 42,
+  "src/presenters/format.ts": 16,
+  "src/presenters/constants.ts": 11,
+  "src/presenters/reads.ts": 46,
+  "src/presenters/interactive.ts": 6,
+  "src/presenters/actions.ts": 1,
+  "src/presenters/utils.ts": 4,
   "src/presenters/uiDigest.ts": 52,
 };
 
-describe("presenter facade ratchet", () => {
+describe("presenter module ratchet", () => {
+  it("dissolved grab-bag barrels stay deleted", () => {
+    for (const rel of DISSOLVED) {
+      expect(
+        existsSync(join(ROOT, rel)),
+        `${rel} has been resurrected. The Wave 7 intentional modules ` +
+          "(types/format/constants/reads/interactive/actions/utils) are the " +
+          "sanctioned homes — add exports there, never recreate the grab-bag."
+      ).toBe(false);
+    }
+  });
+
   for (const [file, frozen] of Object.entries(FROZEN)) {
     it(`${file} does not grow beyond ${frozen} export blocks`, () => {
       const count = countExportBlocks(file);
       expect(
         count,
         `${file} has ${count} export blocks, exceeding the frozen ${frozen}. ` +
-          "The facades are documented grab-bags under Wave 7 consolidation — " +
-          "extend an existing export block or use the correct category facade. " +
+          "Extend an existing export block or use the correct category module. " +
           "This budget may only move downward or with an architecture-decision entry."
       ).toBeLessThanOrEqual(frozen);
     });

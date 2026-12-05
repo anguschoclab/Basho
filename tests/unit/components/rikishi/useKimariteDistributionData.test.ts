@@ -8,7 +8,7 @@
 import { describe, it, expect } from "vitest";
 import { renderHook } from "@testing-library/react";
 import { useKimariteDistributionData } from "@/components/rikishi/useRikishiData";
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 
 function uiRikishi(detailed?: { kimarite: string; percentage: number; wins: number }[]): UIRikishi {
   return { favoredKimariteDetailed: detailed } as unknown as UIRikishi;

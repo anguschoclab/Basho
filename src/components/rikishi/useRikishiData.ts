@@ -6,8 +6,8 @@
 
 import { useMemo } from "react";
 import type { CareerSnapshot } from "@/engine/types/history";
-import type { UIRikishi } from "@/presenters/uiModels";
-import { currentAbility } from "@/presenters/engineAccess";
+import type { UIRikishi } from "@/presenters/rikishi/types";
+import { currentAbility } from "@/presenters/reads";
 
 export function useCareerProgressionData(history: CareerSnapshot[] | undefined) {
   return useMemo(() => {

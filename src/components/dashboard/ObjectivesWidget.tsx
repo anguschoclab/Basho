@@ -9,7 +9,7 @@ import { BaseWidget } from "@/components/dashboard/BaseWidget";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Badge } from "@/components/ui/badge";
 import { Target } from "lucide-react";
-import { objectiveProgress } from "@/presenters/engineAccess";
+import { objectiveProgress } from "@/presenters/reads";
 
 export function ObjectivesWidget() {
   const { state } = useGame();

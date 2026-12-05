@@ -6,12 +6,12 @@
  */
 
 import type { WorldState } from "@/engine/types/world";
-import type { HeyaDataUI } from "@/presenters/uiDigestTypes";
+import type { HeyaDataUI } from "@/presenters/types";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { projectRikishi } from "@/presenters/rikishi/index";
 import { getHeyaRoster } from "@/engine/core/queries";
 import { isKachiKoshi } from "@/engine/banzuke/banzukeHelpers";
-import { getAllRikishi, isRetiredRikishiSummaryEntry } from "@/presenters/worldAccess";
+import { getAllRikishi, isRetiredRikishiSummaryEntry } from "@/presenters/reads";
 import type { UIRikishi } from "@/presenters/rikishi/index";
 
 /**

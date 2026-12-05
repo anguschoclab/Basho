@@ -18,7 +18,8 @@ import type {
   Division,
   Rank,
 } from "@/engine/types/banzuke";
-import { toRankPosition, RANK_HIERARCHY } from "@/engine/types/banzuke";
+import { toRankPosition } from "@/engine/banzuke/banzukeHelpers";
+import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 

@@ -8,18 +8,13 @@
 import type { WorldState } from "@/engine/types/world";
 import { BASHO_DAYS } from "@/constants/engine/calendar";
 import type { Rikishi } from "@/engine/types/rikishi";
-import type {
-  BashoUIDigest,
-  BoutMatchUI,
-  HeatBand,
-  StandingEntry,
-} from "@/presenters/uiDigestTypes";
+import type { BashoUIDigest, BoutMatchUI, HeatBand, StandingEntry } from "@/presenters/types";
 import { projectRikishi } from "@/presenters/rikishi/index";
 import { generateH2HCommentary } from "@/engine/bout/h2h";
 import { getRivalry } from "@/engine/narrative/rivalry/rivalriesState";
 import { toRivalryHeatBand } from "@/engine/narrative/descriptorBands";
 import { compareRanks } from "@/engine/banzuke/banzukeHelpers";
-import { toRankPosition } from "@/engine/types/banzuke";
+import { toRankPosition } from "@/engine/banzuke/banzukeHelpers";
 import { sortStandings } from "@/engine/utils/sort";
 import { isKeyDay, getSeasonalFlavor, BASHO_CALENDAR } from "@/engine/calendar/calendar";
 import { isNakabiDay } from "@/engine/basho/NakabiService";
@@ -75,7 +70,7 @@ function projectDayMatches(
 function projectAttendance(
   basho: NonNullable<WorldState["competition"]["basho"]>,
   day: number
-): import("@/presenters/uiDigestTypes").BashoAttendanceProjection | undefined {
+): import("@/presenters/types").BashoAttendanceProjection | undefined {
   const entry = basho.attendance?.days.find((d) => d.day === day);
   if (!entry) return undefined;
   return {

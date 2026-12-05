@@ -8,7 +8,7 @@
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { RetiredRikishiSummary, CareerYearAggregate } from "@/engine/types/history";
 import type { Rank, Division } from "@/engine/types/banzuke";
-import { RANK_HIERARCHY } from "@/engine/types/banzuke";
+import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 import { currentAbility, potentialAbility } from "@/engine/development/caPa";
 
 /**

@@ -20,7 +20,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { Rank } from "@/engine/types/banzuke";
-import { RANK_HIERARCHY } from "@/engine/types/banzuke";
+import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 import type { RetiredRikishiSummary } from "@/engine/types/history";
 import { getHeyaRoster, getRikishi } from "@/engine/core/queries";
 import { getHeyaRosterTarget } from "@/engine/generation/RecruitmentController";

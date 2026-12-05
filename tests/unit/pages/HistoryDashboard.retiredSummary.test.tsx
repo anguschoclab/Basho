@@ -9,7 +9,7 @@ import type { Rikishi } from "@/engine/types/rikishi";
 import type { Heya } from "@/engine/types/heya";
 import type { WorldState } from "@/engine/types/world";
 import { toIdMap } from "@/engine/utils/index";
-import { createDefaultRecords } from "@/engine/types/records";
+import { createDefaultRecords } from "@/engine/history/records";
 
 // Mock AppLayout to avoid layout complexity
 vi.mock("@/components/layout/AppLayout", () => ({
@@ -34,7 +34,8 @@ vi.mock("@/lib/sortUtils", () => ({
   compareBy: () => 0,
 }));
 
-vi.mock("@/presenters/worldAccess", () => ({
+vi.mock("@/presenters/reads", async (importOriginal) => ({
+  ...((await importOriginal()) as Record<string, unknown>),
   getAllHeyas: (world: { heyas: Map<string, Heya> }) => Array.from(world.heyas.values()),
   getRikishi: () => undefined,
   getHeya: () => undefined,

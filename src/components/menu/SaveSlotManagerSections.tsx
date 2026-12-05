@@ -23,7 +23,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Save, Trash2, Upload, Clock, ArrowRight, Star } from "lucide-react";
-import { formatSaveDate, type SaveSlotInfo } from "@/presenters/engineAccess";
+import { formatSaveDate } from "@/presenters/format";
+import type { SaveSlotInfo } from "@/presenters/types";
 import type { BashoName } from "@/engine/types/basho";
 
 /** Display name for a save slot — autosave backups get their own label. */

@@ -15,7 +15,7 @@ import { RANK_HIERARCHY } from "@/presenters/uiDigest";
 import { StableName } from "@/components/shared/ClickableName";
 import { activationKeyHandler } from "@/lib/a11y";
 import { SumoAvatar } from "@/components/avatar/SumoAvatar";
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 import { HEYA_STATS } from "@/constants/ui/heyaPreview";
 
 import type { STATURE_CONFIG } from "@/components/menu/statureConfig";

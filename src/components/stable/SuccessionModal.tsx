@@ -17,7 +17,7 @@ import {
   rikishiStageInput,
   oyakataStageInput,
 } from "@/presenters/projections/avatarProjections";
-import { findEligibleSuccessors } from "@/presenters/engineAccess";
+import { findEligibleSuccessors } from "@/presenters/reads";
 import type { WorldState } from "@/presenters/uiDigest";
 import type { Id } from "@/engine/types/common";
 import { cn } from "@/lib/utils";

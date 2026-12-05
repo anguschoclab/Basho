@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import { RosterList } from "@/components/rikishi/RosterList";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 
 const STORAGE_KEY = "basho_sort_roster";
 

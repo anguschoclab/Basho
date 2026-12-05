@@ -27,7 +27,7 @@ import {
   isJuniorTsukebitoEligible,
 } from "@/engine/training/TsukebitoService";
 import { applyWeightJourneyTick } from "@/engine/training/WeightJourney";
-import { RANK_HIERARCHY } from "@/engine/types/banzuke";
+import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 
 // ── Tsukebito eligibility — rank-aware, not rankNumber ──────────────────────

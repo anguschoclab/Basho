@@ -2,7 +2,7 @@ import { memo } from "react";
 import { Badge } from "@/components/ui/badge";
 import { RikishiName } from "@/components/shared/ClickableName";
 import { RankChangeIndicator } from "@/components/banzuke/RankChangeIndicator";
-import type { UIRosterEntry } from "@/presenters/uiModels";
+import type { UIRosterEntry } from "@/presenters/rikishi/types";
 import { TooltipWrap } from "@/components/ui/tooltip-wrap";
 import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import { KeshoMiniIndicator } from "@/components/kesho/KeshoMiniIndicator";

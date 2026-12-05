@@ -19,7 +19,7 @@ import { Link } from "@tanstack/react-router";
 import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import type { AvatarRenderData } from "@/engine/types/avatar";
 import type { getMenuGroups } from "@/components/layout/sidebarConfig";
-import type { getPlayerHeya } from "@/presenters/engineAccess";
+import type { getPlayerHeya } from "@/presenters/reads";
 
 type MenuGroups = ReturnType<typeof getMenuGroups>;
 type MenuItem = MenuGroups[number]["items"][number];

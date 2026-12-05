@@ -26,7 +26,7 @@ import {
   DropdownMenuLabel,
 } from "@/components/ui/dropdown-menu";
 import { LineChart, Line, ResponsiveContainer, Tooltip, YAxis } from "recharts";
-import { MediaHeadline, MediaBeat } from "@/engine/types/media";
+import type { MediaHeadline, MediaBeat } from "@/engine/types/media";
 import { getMediaHeatLabel, getMediaToneColor } from "@/presenters/projections/PerceptionPresenter";
 import type { WorldState } from "@/presenters/uiDigest";
 import type { projectMediaUIDigest } from "@/presenters/uiDigest";

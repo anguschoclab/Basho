@@ -115,21 +115,3 @@ export interface WorldRecords {
   active: RecordBoards;
 }
 
-/** The single initializer for an empty WorldRecords — every construction
- *  site uses this so a new board can't silently strand an old save. */
-export function createDefaultRecords(): WorldRecords {
-  const boards = (): RecordBoards => ({
-    careerWins: [],
-    makuuchiWins: [],
-    yusho: [],
-    consecutiveYusho: [],
-    kinboshi: [],
-    careerBouts: [],
-    makuuchiBouts: [],
-    consecutiveAppearances: [],
-    kinboshiConceded: [],
-    oldestMakuuchiKachiKoshi: [],
-    mostWinsInYear: [],
-  });
-  return { allTime: boards(), active: boards() };
-}

@@ -78,7 +78,8 @@ vi.mock("sonner", () => ({
   },
 }));
 
-vi.mock("@/presenters/worldAccess", () => ({
+vi.mock("@/presenters/reads", async (importOriginal) => ({
+  ...((await importOriginal()) as Record<string, unknown>),
   getStaffMember: (_world: any, id: string) => mockStaff.find((s) => s.id === id),
 }));
 

@@ -33,7 +33,8 @@ vi.mock("@/presenters/uiDigest", () => ({
   formatMetaTrends: () => mockTrends,
 }));
 
-vi.mock("@/presenters/worldAccess", () => ({
+vi.mock("@/presenters/reads", async (importOriginal) => ({
+  ...((await importOriginal()) as Record<string, unknown>),
   getAllHeyas: () => [],
   getAllRikishi: () => [],
   getRikishi: () => undefined,

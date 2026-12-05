@@ -5,7 +5,7 @@
  */
 
 import { Scroll, Trophy, Award, Star } from "lucide-react";
-import type { generateDynastyReport } from "@/presenters/engineAccess";
+import type { generateDynastyReport } from "@/presenters/reads";
 
 export type DynastyReport = NonNullable<ReturnType<typeof generateDynastyReport>>;
 

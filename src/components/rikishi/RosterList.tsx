@@ -8,7 +8,7 @@
 
 import { useMemo, useState } from "react";
 import { Zap, Search } from "lucide-react";
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 import type { SortDirection } from "@/lib/sortUtils";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { sortRoster } from "@/components/rikishi/rosterSort";

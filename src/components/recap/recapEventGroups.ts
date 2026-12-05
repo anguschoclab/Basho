@@ -9,7 +9,7 @@
 import type { WorldState } from "@/presenters/uiDigest";
 import type { EngineEvent } from "@/engine/types/events";
 import type { AvatarRenderData } from "@/engine/types/avatar";
-import { getHeya } from "@/presenters/worldAccess";
+import { getHeya } from "@/presenters/reads";
 import { resolveAvatar, oyakataStageInput } from "@/presenters/projections/avatarProjections";
 
 /** Committee deliberation events — surfaced in the recap regardless of phase/category. */

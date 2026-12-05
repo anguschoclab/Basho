@@ -7,8 +7,8 @@
  */
 
 import type { BoutResult } from "@/engine/types/basho";
-import type { PbpLine, PbpTag } from "@/presenters/engineAccess";
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { PbpLine, PbpTag } from "@/presenters/types";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 
 export type LineClass = "headline" | "gyoji" | "action" | "setup";
 /** Back-compat alias — consumers import `FeedLineClass`. */

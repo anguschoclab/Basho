@@ -8,8 +8,8 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import { BoutCard } from "@/components/basho/BoutCard";
 import type { MatchRowData } from "@/components/basho/boutCardTypes";
-import type { UIRikishi } from "@/presenters/uiModels";
-import { TACTIC_PROFILES } from "@/presenters/engineAccess";
+import type { UIRikishi } from "@/presenters/rikishi/types";
+import { TACTIC_PROFILES } from "@/presenters/constants";
 
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),

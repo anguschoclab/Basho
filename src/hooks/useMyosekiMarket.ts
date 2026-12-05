@@ -10,7 +10,7 @@ import { useGame } from "@/state/game/useGame";
 import { useGameStore } from "@/state/stores/gameStore";
 import { toast } from "sonner";
 import type { MyosekiStock } from "@/engine/types/myoseki";
-import { getPlayerHeya } from "@/presenters/engineAccess";
+import { getPlayerHeya } from "@/presenters/reads";
 import { compareBy, type SortDirection } from "@/lib/sortUtils";
 
 export function useMyosekiMarket() {

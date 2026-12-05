@@ -34,7 +34,7 @@ import {
   createInitialLeagueAttendanceState,
   initializeBashoAttendance,
 } from "@/engine/attendance/AttendanceService";
-import { createDefaultRecords } from "@/engine/types/records";
+import { createDefaultRecords } from "@/engine/history/records";
 import {
   DEFAULT_START_YEAR,
   DEFAULT_START_MONTH,

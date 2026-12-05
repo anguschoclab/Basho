@@ -14,7 +14,7 @@ import { SortMenu } from "@/components/ui/SortMenu";
 import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import { resolveAvatar } from "@/presenters/projections/avatarProjections";
 import type { SortDirection } from "@/lib/sortUtils";
-import type { HoFCategory } from "@/presenters/engineAccess";
+import type { HoFCategory } from "@/presenters/types";
 import type { UIHofInductee } from "@/presenters/projections/hofProjection";
 import type { BloodlineTrait } from "@/engine/types/dynasty";
 import { HOF_SORT_OPTIONS } from "@/components/hof/hofMeta";

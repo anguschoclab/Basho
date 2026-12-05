@@ -3,9 +3,9 @@
 
 import { useState } from "react";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { resolveBoutParticipant } from "@/presenters/worldAccess";
+import { resolveBoutParticipant } from "@/presenters/reads";
 import { Button } from "@/components/ui/button";
-import { simulateBout } from "@/presenters/engineAccess";
+import { simulateBout } from "@/presenters/interactive";
 import { useGame } from "@/state/game/useGame";
 import { projectPublicInjuryAvailability } from "@/presenters/rikishi/transformers/publicInjury";
 import {

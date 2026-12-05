@@ -1,6 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { ArrowUp, ArrowDown, Minus, ChevronsUp, ChevronsDown, ArrowUpRight } from "lucide-react";
-import type { UIRankDelta } from "@/presenters/uiModels";
+import type { UIRankDelta } from "@/presenters/rikishi/types";
 
 /** Defines the structure for props. */
 interface Props {

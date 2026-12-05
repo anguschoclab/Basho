@@ -3,7 +3,7 @@ import type {
   RikishiState,
   BodyPhase,
 } from "@/components/basho/boutReplay/boutCanvas/types";
-import type { BoutScript, BoutAnimationFamily } from "@/presenters/engineAccess";
+import type { BoutAnimationFamily, BoutScript } from "@/presenters/interactive";
 import { lerp, easeOut, easeInOut } from "@/components/basho/boutReplay/boutCanvas/math";
 import {
   ritualTarget,

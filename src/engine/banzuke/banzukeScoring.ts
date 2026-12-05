@@ -10,7 +10,8 @@
  * guard this logic.
  */
 
-import { RANK_HIERARCHY, type BanzukeEntry, type BashoPerformance } from "@/engine/types/banzuke";
+import { type BanzukeEntry, type BashoPerformance } from "@/engine/types/banzuke";
+import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 import type { Heya } from "@/engine/types/heya";
 import type { CommitteeDecision } from "@/engine/committee/committee";
 import { resolveBanzukeTie, type BanzukeCandidate } from "@/engine/banzuke/banzukeHelpers";

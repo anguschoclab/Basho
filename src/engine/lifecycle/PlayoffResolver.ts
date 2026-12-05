@@ -10,7 +10,7 @@ import { BardEngine } from "@/engine/bard/BardEngine";
 import { rngFromSeed } from "@/engine/core/rng";
 import { SENSHURAKU_DAY } from "@/constants/engine/calendar";
 import { compareRanks } from "@/engine/banzuke/banzukeHelpers";
-import { toRankPosition } from "@/engine/types/banzuke";
+import { toRankPosition } from "@/engine/banzuke/banzukeHelpers";
 import type { PbpLine } from "@/engine/bout/boutNarrative";
 import { recordCareerHighlight } from "@/engine/bout/CareerHighlights";
 

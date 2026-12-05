@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, cleanup } from "@testing-library/react";
 import React from "react";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 
 function makeUIRikishi(id: string, overrides: Partial<UIRikishi> = {}): UIRikishi {
   return {

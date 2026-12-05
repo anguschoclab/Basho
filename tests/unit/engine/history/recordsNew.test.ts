@@ -12,7 +12,7 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { createDefaultRecords } from "@/engine/types/records";
+import { createDefaultRecords } from "@/engine/history/records";
 import { onBashoEnded, onRikishiRetired } from "@/engine/history/records";
 
 describe("createDefaultRecords", () => {

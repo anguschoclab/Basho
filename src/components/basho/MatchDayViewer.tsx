@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { CircleDot, Swords } from "lucide-react";
 import { compareRanks, buildBoutPreviewUI, toRankPosition } from "@/presenters/uiDigest";
 import { BoutPreMatchOverlay } from "@/components/basho/BoutPreMatchOverlay";
-import type { BoutMatchUI } from "@/presenters/uiDigestTypes";
+import type { BoutMatchUI } from "@/presenters/types";
 import type { UIRikishi } from "@/presenters/rikishi/index";
 import type { WorldState } from "@/presenters/uiDigest";
 import type { MatchRowData } from "@/components/basho/boutCardTypes";

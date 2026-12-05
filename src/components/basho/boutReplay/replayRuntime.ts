@@ -8,8 +8,8 @@
 
 import { useEffect, useRef, useMemo, type MutableRefObject } from "react";
 import type { BoutResult } from "@/engine/types/basho";
-import type { UIRikishi } from "@/presenters/uiModels";
-import type { BoutScript, SeededRNG } from "@/presenters/engineAccess";
+import type { UIRikishi } from "@/presenters/rikishi/types";
+import type { BoutScript, SeededRNG } from "@/presenters/interactive";
 import {
   PHASES,
   type ReplayPhase,

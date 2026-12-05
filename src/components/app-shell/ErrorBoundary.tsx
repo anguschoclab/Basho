@@ -18,7 +18,7 @@
  */
 
 import { Component, ErrorInfo, ReactNode } from "react";
-import { error } from "@/presenters/engineAccess";
+import { error } from "@/presenters/utils";
 
 /**
  * Props for ErrorBoundary component.

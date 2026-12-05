@@ -27,7 +27,7 @@ import { ShieldCheck, Zap, Heart, Award, Trash2 } from "lucide-react";
 import type { Staff } from "@/engine/types/staff";
 import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import { resolveAvatar, staffStageInput } from "@/presenters/projections/avatarProjections";
-import { toFatigueBand, toScandalBand } from "@/presenters/engineAccess";
+import { toFatigueBand, toScandalBand } from "@/presenters/format";
 import { FATIGUE_LABELS, SCANDAL_LABELS } from "@/constants/ui/labels";
 import { STAFF_BAND_COLORS, ROLE_LABELS, staffBonusText } from "@/components/staff/staffMeta";
 

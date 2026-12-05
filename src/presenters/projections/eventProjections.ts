@@ -7,7 +7,7 @@
 
 import type { WorldState } from "@/engine/types/world";
 import type { BashoResult } from "@/engine/types/basho";
-import type { EventLogData, GovernanceSummary } from "@/presenters/uiDigestTypes";
+import type { EventLogData, GovernanceSummary } from "@/presenters/types";
 import { getPlayerHeya, getHeyaRoster } from "@/engine/core/queries";
 import { projectRikishi } from "@/presenters/rikishi/index";
 import { EntityCollection } from "@/engine/core/EntityCollection";

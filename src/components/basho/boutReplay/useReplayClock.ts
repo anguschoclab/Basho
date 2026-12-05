@@ -10,13 +10,13 @@
 
 import { useState, useMemo, useCallback } from "react";
 import type { BoutResult } from "@/engine/types/basho";
-import type { UIRikishi } from "@/presenters/uiModels";
-import { getReplayPhaseDurations, buildBoutScript } from "@/presenters/engineAccess";
-import type { BoutScript } from "@/presenters/engineAccess";
-import { SeededRNG } from "@/presenters/engineAccess";
+import type { UIRikishi } from "@/presenters/rikishi/types";
+import { buildBoutScript, getReplayPhaseDurations } from "@/presenters/interactive";
+import type { BoutScript } from "@/presenters/interactive";
+import { SeededRNG } from "@/presenters/interactive";
 import type { ReplayPhase } from "@/components/basho/boutReplay/boutCanvas";
 import { getNarrationPbp } from "@/components/basho/boutReplay/feedModel";
-import type { PbpLine } from "@/presenters/engineAccess";
+import type { PbpLine } from "@/presenters/types";
 import { makeSpawnParticles, type ReplayRuntime } from "@/components/basho/boutReplay/replayFx";
 import {
   replayReset,

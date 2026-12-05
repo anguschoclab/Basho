@@ -11,7 +11,7 @@ import { NarrativeService } from "@/engine/narrative/NarrativeService";
 import { toPotentialBand } from "@/engine/narrative/descriptorBands";
 import { perceivedPA } from "@/engine/recruitment/perceivedAbility";
 import { getCitizenshipStatus, yearsUntilNaturalization } from "@/engine/utils/citizenshipUtils";
-import { resolveRegistryLabel, resolveRegistryLabelJa } from "@/presenters/uiUtilities";
+import { resolveRegistryLabel, resolveRegistryLabelJa } from "@/presenters/format";
 import type { UIRosterEntry, UIRankDelta } from "@/presenters/rikishi/types";
 import { rankScore, calculateStreak } from "@/presenters/rikishi/transformers/career";
 import type { KeshoMawashi } from "@/engine/types/keshoMawashi";

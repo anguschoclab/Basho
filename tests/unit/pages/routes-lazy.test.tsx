@@ -33,11 +33,13 @@ vi.mock("@/presenters/projections/stableSelectionProjections", () => ({
   selectRecommendedStables: () => [],
 }));
 
-vi.mock("@/presenters/engineAccess", () => ({
+vi.mock("@/presenters/reads", async (importOriginal) => ({
+  ...((await importOriginal()) as Record<string, unknown>),
   getSekitoriInHeya: () => 0,
 }));
 
-vi.mock("@/presenters/worldAccess", () => ({
+vi.mock("@/presenters/reads", async (importOriginal) => ({
+  ...((await importOriginal()) as Record<string, unknown>),
   getAllHeyas: () => [],
 }));
 

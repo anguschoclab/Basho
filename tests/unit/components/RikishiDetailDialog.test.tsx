@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import React from "react";
 import { render, screen, cleanup } from "@testing-library/react";
 import { RikishiDetailDialog } from "@/components/menu/RikishiDetailDialog";
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),

@@ -9,7 +9,7 @@ import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import { resolveAvatar, rikishiStageInput } from "@/presenters/projections/avatarProjections";
 import type { AvatarRenderData } from "@/engine/types/avatar";
 import { selectInjuredRikishi } from "@/presenters/selectors";
-import { sortStandings } from "@/presenters/engineAccess";
+import { sortStandings } from "@/presenters/reads";
 import { EmptyState } from "@/components/ui/EmptyState";
 import type { BashoState } from "@/engine/types/basho";
 

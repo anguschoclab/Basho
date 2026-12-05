@@ -9,13 +9,8 @@
  * divisionQuota/capacity/sekitoriBoundary/banzukeGai hard-rule suites.
  */
 
-import {
-  RANK_HIERARCHY,
-  type BanzukeEntry,
-  type BashoPerformance,
-  type MovementEvent,
-  type SanyakuCounts,
-} from "@/engine/types/banzuke";
+import { type BanzukeEntry, type BashoPerformance, type MovementEvent, type SanyakuCounts } from "@/engine/types/banzuke";
+import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 import { formatRank } from "@/engine/banzuke/banzukeHelpers";
 import { DIVISION_QUOTA, JONIDAN_MAX, JONOKUCHI_MIN } from "@/constants/engine/banzuke";
 import { buildFullSlotTemplate } from "@/engine/banzuke/banzukeTemplate";

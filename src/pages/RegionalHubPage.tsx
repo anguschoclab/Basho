@@ -6,7 +6,7 @@ import { useGameStore } from "@/state/stores/gameStore";
 import { TOURNAMENT_TABS } from "@/constants/ui/navigation";
 import { WidgetCard } from "@/components/ui/WidgetCard";
 import { WidgetHeader } from "@/components/ui/WidgetHeader";
-import { getPlayerHeya } from "@/presenters/engineAccess";
+import { getPlayerHeya } from "@/presenters/reads";
 import { AcademyManagementPanel } from "@/components/stable/AcademyManagementPanel";
 import {
   projectAcademyManagement,

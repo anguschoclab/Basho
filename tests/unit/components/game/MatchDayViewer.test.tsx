@@ -4,7 +4,7 @@ import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import { MatchDayViewer } from "@/components/basho/MatchDayViewer";
 import { buildBoutPreviewUI } from "@/presenters/uiDigest";
 import type { WorldState } from "@/engine/types/world";
-import type { BoutMatchUI } from "@/presenters/uiDigestTypes";
+import type { BoutMatchUI } from "@/presenters/types";
 
 vi.mock("@/presenters/uiDigest", () => ({
   compareRanks: vi.fn(() => 0),

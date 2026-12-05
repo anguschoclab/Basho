@@ -8,8 +8,8 @@
 import React, { useState, useMemo, useEffect, useCallback } from "react";
 import { useGame } from "@/state/game/useGame";
 import { useToast } from "@/hooks/use-toast";
-import type { SaveSlotInfo } from "@/presenters/engineAccess";
-import { deleteSave, exportSave, importSave } from "@/presenters/engineAccess";
+import type { SaveSlotInfo } from "@/presenters/types";
+import { deleteSave, exportSave, importSave } from "@/presenters/actions";
 import { openListeners } from "@/components/menu/saveLoadDialogSignal";
 
 /** Slot save/load/delete actions with overwrite+delete confirmation state. */

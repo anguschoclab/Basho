@@ -5,7 +5,7 @@
  * Ensures consistent seed generation, rank sorting, and data formatting.
  */
 
-import { RANK_HIERARCHY } from "@/engine/types/banzuke";
+import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 import type { Rank } from "@/engine/types/banzuke";
 import type { Side } from "@/engine/types/index";
 

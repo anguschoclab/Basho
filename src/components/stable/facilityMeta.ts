@@ -7,7 +7,7 @@
 
 import { Building, Bed, ChefHat } from "lucide-react";
 import type { FacilitiesBand } from "@/engine/types/narrative";
-import type { FacilityAxis } from "@/presenters/engineAccess";
+import type { FacilityAxis } from "@/presenters/types";
 
 export const AXIS_META: Record<
   FacilityAxis,

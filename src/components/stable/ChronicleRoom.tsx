@@ -2,7 +2,7 @@
 // and inherited training philosophy. Sections live in
 // ./ChronicleRoomSections.tsx.
 
-import { generateDynastyReport } from "@/presenters/engineAccess";
+import { generateDynastyReport } from "@/presenters/reads";
 import type { WorldState } from "@/presenters/uiDigest";
 import type { Id } from "@/engine/types/common";
 import {

@@ -9,7 +9,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { getHallOfFame } from "@/engine/history/hallOfFame";
 import type { HoFInductee } from "@/engine/history/hallOfFame";
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 import { projectRikishi } from "@/presenters/rikishi/index";
 
 export interface UIHofInductee extends HoFInductee {

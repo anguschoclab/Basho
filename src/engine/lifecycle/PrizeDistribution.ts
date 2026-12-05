@@ -17,7 +17,7 @@ import {
 } from "@/constants/engine/jsaEra";
 import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
 import { getTotalBashodays } from "@/engine/calendar/scheduleHelpers";
-import { RANK_HIERARCHY } from "@/engine/types/banzuke";
+import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 import { isSekitoriDivision } from "@/constants/engine/rankDisplay";
 import { BardEngine } from "@/engine/bard/BardEngine";
 import { rngFromSeed, rngForWorld } from "@/engine/core/rng";

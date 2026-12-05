@@ -41,7 +41,7 @@ describe("V17-F01 player-ownership derivation", () => {
   });
 
   it("projectRikishi DTO carries isPlayerOwned from playerHeyaId", async () => {
-    const { projectRikishi } = await import("@/presenters/uiModels");
+    const { projectRikishi } = await import("@/presenters/rikishi/index");
     const world = makeMockWorld({
       playerHeyaId: "h-player",
       heyas: new Map([["h-player", makeMockHeya("h-player")]]),

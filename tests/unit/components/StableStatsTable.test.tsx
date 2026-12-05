@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { StableStatsTable } from "@/components/stable/StableStatsTable";
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 
 function makeUIRikishi(overrides: Partial<UIRikishi> = {}): UIRikishi {
   return {

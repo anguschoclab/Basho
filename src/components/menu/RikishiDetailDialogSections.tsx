@@ -20,7 +20,7 @@ import {
   Shield,
 } from "lucide-react";
 import { RANK_HIERARCHY } from "@/presenters/uiDigest";
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 import { ArchetypeBadge } from "@/components/rikishi/ArchetypeBadge";
 import {
   RIKISHI_QUICK_STATS,

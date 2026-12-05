@@ -1,12 +1,12 @@
 import React, { useMemo } from "react";
 import { useGame } from "@/state/game/useGame";
-import { getLineageTree } from "@/presenters/engineAccess";
+import { getLineageTree } from "@/presenters/reads";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Crown, ChevronDown } from "lucide-react";
 import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import { resolveAvatar } from "@/presenters/projections/avatarProjections";
-import { getRikishiAnywhere } from "@/presenters/worldAccess";
+import { getRikishiAnywhere } from "@/presenters/reads";
 import type { AvatarRenderData } from "@/engine/types/avatar";
 import type { WorldState } from "@/presenters/uiDigest";
 

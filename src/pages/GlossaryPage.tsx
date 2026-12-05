@@ -5,7 +5,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Search } from "lucide-react";
-import { GlossaryService, type GlossaryTerm } from "@/presenters/engineAccess";
+import { GlossaryService } from "@/presenters/reads";
+import type { GlossaryTerm } from "@/presenters/types";
 import { cn } from "@/lib/utils";
 import { EmptyState } from "@/components/ui/EmptyState";
 

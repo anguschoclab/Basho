@@ -20,7 +20,7 @@ import { createImpactBuilder, logEventImpact } from "@/engine/core/ImpactBuilder
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { WorkerRuntime } from "@/engine/worker/runtime";
 import type { CommandHandlerMap } from "@/engine/worker/commands/types";
-import { RANK_HIERARCHY } from "@/engine/types/banzuke";
+import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 
 type Cmd<T extends EngineCommand["type"]> = Extract<EngineCommand, { type: T }>;
 

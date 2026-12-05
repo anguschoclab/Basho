@@ -6,10 +6,11 @@
  */
 
 import { useMemo } from "react";
-import { FACILITY_REGISTRY, FacilityId } from "@/engine/types/infrastructure";
+import type { FacilityId } from "@/engine/types/infrastructure";
+import { FACILITY_REGISTRY } from "@/presenters/constants";
 import type { Heya } from "@/engine/types/heya";
 import { InfrastructureOverview, FacilityCard } from "@/components/stable/InfrastructureSections";
-import { toKeyedMap } from "@/presenters/engineAccess";
+import { toKeyedMap } from "@/presenters/utils";
 
 interface InfrastructureDashboardProps {
   heya: Heya;

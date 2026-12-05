@@ -22,8 +22,9 @@ import {
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { FACILITY_REGISTRY, FacilityId } from "@/engine/types/infrastructure";
-import { repairCostFor } from "@/presenters/engineAccess";
+import type { FacilityId } from "@/engine/types/infrastructure";
+import { FACILITY_REGISTRY } from "@/presenters/constants";
+import { repairCostFor } from "@/presenters/reads";
 import { CONSTRUCTION_COST_LEVEL_MULTIPLIER } from "@/constants/engine/economyExtended";
 import type { Heya } from "@/engine/types/heya";
 

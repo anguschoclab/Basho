@@ -8,9 +8,9 @@ import React from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { TooltipWrap } from "@/components/ui/tooltip-wrap";
-import { formatSaveDate } from "@/presenters/engineAccess";
+import { formatSaveDate } from "@/presenters/format";
 import { Save, Trash2, Clock } from "lucide-react";
-import type { SaveSlotInfo } from "@/presenters/engineAccess";
+import type { SaveSlotInfo } from "@/presenters/types";
 import { activationKeyHandler } from "@/lib/a11y";
 
 export const SaveSlotItem = React.memo(

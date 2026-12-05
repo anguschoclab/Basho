@@ -5,7 +5,7 @@ import type { Oyakata } from "@/engine/types/oyakata";
 import type { Id } from "@/engine/types/common";
 import type { BashoResult, BashoState } from "@/engine/types/basho";
 import type { Sponsor } from "@/engine/types/sponsors";
-import { createDefaultRecords } from "@/engine/types/records";
+import { createDefaultRecords } from "@/engine/history/records";
 import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
 
 /**

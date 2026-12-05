@@ -21,7 +21,7 @@ import { Badge } from "@/components/ui/badge";
 import { Swords } from "lucide-react";
 import { GlossaryTip } from "@/components/ui/GlossaryTip";
 import type { WorldState } from "@/presenters/uiDigest";
-import { getAllRikishi } from "@/presenters/worldAccess";
+import { getAllRikishi } from "@/presenters/reads";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 const DIVISION_ORDER = ["makuuchi", "juryo", "makushita", "sandanme", "jonidan", "jonokuchi"];

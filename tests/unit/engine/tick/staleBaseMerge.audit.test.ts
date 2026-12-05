@@ -8,7 +8,7 @@ import { phase01_week_health } from "@/engine/tick/phases/phase01_week_health";
 import { buyMyoseki } from "@/engine/governance/myosekiMarket";
 import { tickWeekTalentPool } from "@/engine/generation/TalentPoolMaintenance";
 import { withdrawRikishi } from "@/engine/health/HealthActions";
-import { RANK_HIERARCHY } from "@/engine/types/banzuke";
+import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 import { TRAVEL_ALLOWANCE_YEARLY, TSUKEBITO_COSTS_MONTHLY } from "@/constants/engine/economic";
 import {
   MONTHLY_DIVISOR,

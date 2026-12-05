@@ -10,7 +10,7 @@ import type { Rikishi } from "@/engine/types/rikishi";
 import type { HeyaTrainingState } from "@/engine/types/training";
 import type { Id } from "@/engine/types/common";
 import { projectAdvisorRecommendations } from "@/presenters/projections/advisorProjections";
-import { calculateGains } from "@/presenters/engineAccess";
+import { calculateGains } from "@/presenters/reads";
 
 export type CoachNote = ReturnType<typeof projectAdvisorRecommendations>[number];
 

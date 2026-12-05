@@ -1,7 +1,7 @@
 import type { WorldState } from "@/engine/types/world";
 import type { BashoState, MatchSchedule } from "@/engine/types/basho";
 import type { BashoPerformance } from "@/engine/types/banzuke";
-import { RANK_HIERARCHY } from "@/engine/types/banzuke";
+import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 import { currentAbility } from "@/engine/development/caPa";
 import type { Rikishi, RikishiStats } from "@/engine/types/rikishi";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";

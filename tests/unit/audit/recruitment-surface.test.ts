@@ -31,9 +31,9 @@ describe("RecruitmentAgent — NPC wiring", () => {
 });
 
 describe("TalentPoolPage — UI surface", () => {
-  it("imports talent pool functions via presenters/engineAccess", () => {
+  it("imports talent pool functions via the presenter reads boundary", () => {
     const page = readSrcFile("pages/TalentPoolPage.tsx");
-    expect(page).toContain("engineAccess");
+    expect(page).toContain("@/presenters/reads");
   });
 
   it("lists visible candidates via listVisibleCandidates", () => {

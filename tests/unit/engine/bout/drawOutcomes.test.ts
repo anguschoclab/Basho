@@ -11,7 +11,7 @@ import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { deliberateBanzukeMovement } from "@/engine/banzuke/banzukeCommittee";
 import { generateInitialWorld } from "@/engine/generation/WorldFactory";
 import { SeededRNG } from "@/engine/core/rng";
-import { toRankPosition } from "@/engine/types/banzuke";
+import { toRankPosition } from "@/engine/banzuke/banzukeHelpers";
 import type { BashoState, BoutResult, MatchSchedule } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";

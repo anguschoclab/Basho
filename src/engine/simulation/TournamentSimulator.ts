@@ -10,7 +10,7 @@ import type {
 } from "@/engine/types/basho";
 import type { PromotionEvent, DemotionEvent } from "@/engine/types/banzuke";
 import { resolveAndApplyBout } from "@/engine/bout/boutPipeline";
-import { RANK_HIERARCHY } from "@/engine/types/banzuke";
+import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 import { initializeBasho } from "@/engine/generation/WorldFactory";
 import { scheduleAllDivisionsDay } from "@/engine/calendar/schedule";
 import { stableTieBreak, sortStandings } from "@/engine/utils/sort";

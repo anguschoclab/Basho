@@ -8,7 +8,7 @@ import { Crown, ShieldAlert, TrendingUp } from "lucide-react";
 import { RikishiName } from "@/components/shared/ClickableName";
 import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import type { AvatarRenderData } from "@/engine/types/avatar";
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 import React from "react";
 import {
   RANK_HIERARCHY,

@@ -1,7 +1,8 @@
 import { UIRosterEntry, rankScore } from "@/presenters/rikishi/index";
 import { isSanyakuRank, getRankDisplayEntry } from "@/constants/engine/rankDisplay";
 import { getRankTitleJa } from "@/engine/banzuke/banzukeHelpers";
-import { RANK_HIERARCHY, toRankPosition } from "@/engine/types/banzuke";
+import { toRankPosition } from "@/engine/banzuke/banzukeHelpers";
+import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 import type { Rank } from "@/engine/types/banzuke";
 
 export interface UIRankRow {

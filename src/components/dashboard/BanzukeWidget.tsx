@@ -6,10 +6,11 @@ import { ScrollText } from "lucide-react";
 import { RikishiName } from "@/components/shared/ClickableName";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SumoAvatar } from "@/components/avatar/SumoAvatar";
-import { projectRosterEntry, type UIRosterEntry } from "@/presenters/uiModels";
+import { projectRosterEntry } from "@/presenters/rikishi";
+import type { UIRosterEntry } from "@/presenters/rikishi/types";
 import { BaseWidget } from "@/components/dashboard/BaseWidget";
 import { RankInline } from "@/components/rikishi/RankBadge";
-import { getActiveRikishi } from "@/presenters/engineAccess";
+import { getActiveRikishi } from "@/presenters/reads";
 
 import type { AvatarRenderData } from "@/engine/types/avatar";
 

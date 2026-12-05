@@ -6,7 +6,7 @@
  */
 
 import { compareBy, type SortDirection } from "@/lib/sortUtils";
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 import { rankSeniority } from "@/constants/engine/rankDisplay";
 
 /** Sorts the roster by the selected key/order (rank uses division order). */

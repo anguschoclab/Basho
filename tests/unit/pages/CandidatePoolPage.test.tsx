@@ -34,6 +34,19 @@ vi.mock("@/engine/core/queries", () => ({
   getHeya: () => ({ id: "h2", name: "RivalHeya" }),
 }));
 
+vi.mock("@/engine/recruitment/perceivedTalent", async (importOriginal) => ({
+  ...((await importOriginal()) as Record<string, unknown>),
+  perceivedTalentSeed: (_world: any, _heyaId: any, c: any) => c.talentSeed,
+}));
+
+vi.mock("@/engine/generation/TalentPoolService", async (importOriginal) => ({
+  ...((await importOriginal()) as Record<string, unknown>),
+  getCandidateScoutingLevel: (_world: any, candidateId: string) => {
+    const c = mockCandidates.find((c) => c.candidateId === candidateId);
+    return c?.scoutLevel ?? 0;
+  },
+}));
+
 vi.mock("@/presenters/uiDigest", () => ({
   projectEventLogData: () => null,
 }));
@@ -89,6 +102,7 @@ describe("CandidatePoolPage sorting", () => {
         name: "Alpha",
         birthYear: 2008,
         talentSeed: 40,
+        scoutLevel: 30,
         availabilityState: "available",
         topSuitor: { heyaId: "h2", interestBand: "low" },
       }),
@@ -96,6 +110,7 @@ describe("CandidatePoolPage sorting", () => {
         name: "Bravo",
         birthYear: 2004,
         talentSeed: 85,
+        scoutLevel: 80,
         availabilityState: "in_talks",
         topSuitor: { heyaId: "h2", interestBand: "all_in" },
       }),
@@ -103,6 +118,7 @@ describe("CandidatePoolPage sorting", () => {
         name: "Charlie",
         birthYear: 2006,
         talentSeed: 60,
+        scoutLevel: 50,
         availabilityState: "available",
         topSuitor: { heyaId: "h2", interestBand: "medium" },
       }),

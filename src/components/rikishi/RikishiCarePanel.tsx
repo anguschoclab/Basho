@@ -9,7 +9,8 @@ import type { Rikishi } from "@/engine/types/rikishi";
 import type { Heya } from "@/engine/types/heya";
 import type { WorldState } from "@/presenters/uiDigest";
 import type { Style } from "@/engine/types/combat";
-import { deriveSignatureKimarite, PHYSIO_SESSION_COST } from "@/presenters/engineAccess";
+import { PHYSIO_SESSION_COST } from "@/presenters/constants";
+import { deriveSignatureKimarite } from "@/presenters/reads";
 import {
   InjuryCard,
   InjuryHistory,

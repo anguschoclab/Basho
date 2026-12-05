@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Play } from "lucide-react";
 import { BoutResultDisplay } from "@/components/basho/BoutResultDisplay";
 import { BoutNarrativeModal } from "@/components/basho/BoutNarrativeModal";
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 import type { KeyBoutMoment } from "@/presenters/projections/recapProjections";
 import { cn } from "@/lib/utils";
 

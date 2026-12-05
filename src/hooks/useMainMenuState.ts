@@ -8,13 +8,13 @@
 import { useState, useMemo, useEffect, useRef } from "react";
 import { useGame } from "@/state/game/useGame";
 import { useGameStore } from "@/state/stores/gameStore";
-import { makeDeterministicSeed } from "@/presenters/engineAccess";
+import { makeDeterministicSeed } from "@/presenters/interactive";
 import {
   selectStablesByStature,
   selectRecommendedStables,
 } from "@/presenters/projections/stableSelectionProjections";
-import { getSekitoriInHeya } from "@/presenters/engineAccess";
-import { getAllHeyas } from "@/presenters/worldAccess";
+import { getSekitoriInHeya } from "@/presenters/reads";
+import { getAllHeyas } from "@/presenters/reads";
 import type { Heya } from "@/engine/types/heya";
 import type { StatureBand, StableSelectionMode } from "@/engine/types/narrative";
 

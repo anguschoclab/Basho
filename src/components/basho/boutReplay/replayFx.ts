@@ -23,11 +23,11 @@ import {
   type RikishiState,
   type Particle,
 } from "@/components/basho/boutReplay/boutCanvas";
-import type { SeededRNG } from "@/presenters/engineAccess";
+import type { SeededRNG } from "@/presenters/interactive";
 import { BOUT_HUD_COLORS, FX_PARTICLES, withAlpha } from "@/constants/ui/drawingPalette";
 import type { BoutResult } from "@/engine/types/basho";
-import type { UIRikishi } from "@/presenters/uiModels";
-import type { BoutScript } from "@/presenters/engineAccess";
+import type { UIRikishi } from "@/presenters/rikishi/types";
+import type { BoutScript } from "@/presenters/interactive";
 
 /** Refs + params shared across the replay runtime helpers. */
 export interface ReplayRuntime {

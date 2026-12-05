@@ -17,12 +17,8 @@ import {
 import { ChronicleService } from "@/engine/simulation/ChronicleService";
 import { SimTuningService, type TuningMetrics } from "@/engine/simulation/SimTuningService";
 import type { ChronicleReport } from "@/engine/types/records";
-import {
-  RANK_HIERARCHY,
-  type PromotionEvent,
-  type DemotionEvent,
-  type Rank,
-} from "@/engine/types/banzuke";
+import { type DemotionEvent, type PromotionEvent, type Rank } from "@/engine/types/banzuke";
+import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 import { publishBanzukeUpdate } from "@/engine/banzuke/BanzukePublisher";
 import { getHeya, getRikishi, isRetiredRikishiSummaryEntry } from "@/engine/core/queries";
 import { jsaYushoPrize, jsaSanshoPrize } from "@/constants/engine/jsaEra";

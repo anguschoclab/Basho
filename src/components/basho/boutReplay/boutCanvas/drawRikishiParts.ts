@@ -7,8 +7,8 @@
  */
 
 import type { RikishiState } from "@/components/basho/boutReplay/boutCanvas/types";
-import type { BoutAnimationFamily } from "@/presenters/engineAccess";
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { BoutAnimationFamily } from "@/presenters/interactive";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 import { clamp } from "@/components/basho/boutReplay/boutCanvas/math";
 import { BOUT_FIGURE_COLORS } from "@/constants/ui/drawingPalette";
 

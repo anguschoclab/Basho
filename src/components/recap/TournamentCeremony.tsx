@@ -7,7 +7,7 @@
  */
 
 import type { BashoResult } from "@/engine/types/basho";
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 import {
   ChampionSection,
   JunYushoCard,

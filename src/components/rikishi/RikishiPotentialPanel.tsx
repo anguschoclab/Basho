@@ -10,11 +10,11 @@
 
 import type { Rikishi, NumericStat } from "@/engine/types/index";
 import { TrendingUp } from "lucide-react";
-import { NarrativeService } from "@/presenters/engineAccess";
-import { SeededRNG } from "@/presenters/engineAccess";
-import { toStatBand } from "@/presenters/engineAccess";
-import { perceivedCA, perceivedPA } from "@/presenters/engineAccess";
-import { abilityToStars, paPotentialBand } from "@/presenters/engineAccess";
+import { NarrativeService } from "@/presenters/interactive";
+import { SeededRNG } from "@/presenters/interactive";
+import { toStatBand } from "@/presenters/format";
+import { perceivedCA, perceivedPA } from "@/presenters/reads";
+import { abilityToStars, paPotentialBand } from "@/presenters/format";
 import type { WorldState } from "@/presenters/uiDigest";
 import { POTENTIAL_LABELS, STAT_LABELS as STAT_BAND_LABELS } from "@/constants/ui/labels";
 

@@ -16,8 +16,8 @@ import { ChronicleRoom } from "@/components/stable/ChronicleRoom";
 import { GlobalStrategicHub } from "@/components/stable/GlobalStrategicHub";
 import type { FacilityId } from "@/engine/types/infrastructure";
 import { KeshoMawashiGallery } from "@/components/stable/KeshoMawashiGallery";
-import { getHeyaRoster } from "@/presenters/engineAccess";
-import { deriveStableHarmony } from "@/presenters/engineAccess";
+import { getHeyaRoster } from "@/presenters/reads";
+import { deriveStableHarmony } from "@/presenters/reads";
 import {
   RosterTab,
   HeyaTab,

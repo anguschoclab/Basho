@@ -22,9 +22,9 @@ import {
 import { getRankDisplayEntry, DIVISION_NAMES } from "@/constants/engine/rankDisplay";
 import type { WorldState } from "@/presenters/uiDigest";
 import type { RetiredRikishiSummary } from "@/engine/types/history";
-import { getHeya } from "@/presenters/worldAccess";
+import { getHeya } from "@/presenters/reads";
 import { isInducted, HOF_CATEGORY_LABELS } from "@/presenters/uiDigest";
-import type { HoFCategory } from "@/presenters/engineAccess";
+import type { HoFCategory } from "@/presenters/types";
 
 const HOF_CATEGORIES: HoFCategory[] = ["champion", "iron_man", "technician"];
 

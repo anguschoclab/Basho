@@ -12,7 +12,7 @@ import { KimariteDistributionChart } from "@/components/rikishi/KimariteDistribu
 import { CombatArchetypeCard } from "@/components/rikishi/RikishiCombatTabSections";
 import { useKimariteDistributionData } from "@/components/rikishi/useRikishiData";
 import { cn } from "@/lib/utils";
-import type { UIRikishi } from "@/presenters/uiModels";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 import type { Rikishi } from "@/engine/types/index";
 import { RIVALRY_HEAT_HIGH_THRESHOLD } from "@/constants/ui/animation";
 import type { UIRivalEntry } from "@/presenters/rikishi/types";

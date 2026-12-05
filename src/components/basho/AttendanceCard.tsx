@@ -9,7 +9,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Users } from "lucide-react";
-import type { BashoAttendanceProjection } from "@/presenters/uiDigestTypes";
+import type { BashoAttendanceProjection } from "@/presenters/types";
 
 function formatCount(n: number): string {
   return n.toLocaleString("en-US");

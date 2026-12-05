@@ -8,7 +8,7 @@ import {
   getYokozunaCandidates,
   getKadobanDrama,
 } from "@/presenters/projections/promotionProjections";
-import { getHeyaCount } from "@/presenters/worldAccess";
+import { getHeyaCount } from "@/presenters/reads";
 
 import { OnboardingTourDialog } from "@/components/onboarding/OnboardingTourDialog";
 

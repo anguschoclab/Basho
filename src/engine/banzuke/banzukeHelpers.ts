@@ -1,10 +1,12 @@
+import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 import {
-  RANK_HIERARCHY,
+  isNumberedRank,
   type Rank,
+  type Side,
   type RankPosition,
+  type UnnumberedRank,
   type BanzukeEntry,
   type BashoPerformance,
-  toRankPosition,
 } from "@/engine/types/banzuke";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -162,4 +164,20 @@ export function isKachiKoshi(wins: number, _losses: number, rank: Rank): boolean
 export function isMakeKoshi(_wins: number, losses: number, rank: Rank, absences = 0): boolean {
   const requiredLosses = kachiKoshiThreshold(rank);
   return losses + absences >= requiredLosses;
+}
+
+/**
+ * Converts rank, number, and side into a comparable banzuke position.
+ */
+export function toRankPosition(args: {
+  rank: Rank;
+  side: Side;
+  rankNumber?: number;
+}): RankPosition {
+  const { rank, side, rankNumber } = args;
+  if (isNumberedRank(rank)) {
+    if (!rankNumber || rankNumber < 1) throw new Error(`Rank ${rank} requires rankNumber >= 1`);
+    return { rank, side, rankNumber };
+  }
+  return { rank: rank as UnnumberedRank, side };
 }

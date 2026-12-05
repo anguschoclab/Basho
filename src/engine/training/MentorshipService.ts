@@ -29,7 +29,7 @@ import {
 } from "@/constants/engine/training";
 import { getEffectiveCeiling } from "@/engine/training/TrainingMath";
 import { getRikishi } from "@/engine/core/queries";
-import { RANK_HIERARCHY } from "@/engine/types/banzuke";
+import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 
 /**
  * Maximum technique points that can bleed from mentor to apprentice per week.
