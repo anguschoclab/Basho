@@ -1,103 +1,224 @@
-# Deferred sumo backlog — consolidated from completed session plans (2026-11-29)
+# Deferred sumo backlog — consolidated from completed session plans
 
-Sweep of all Basho/sumo session plans (formerly `~/.devin/plans/`). Every plan
-verified item-by-item against the codebase and git history: **all 9 are
-complete and were deleted**. The deferred items they left behind are now
-**all resolved** (D1/D2/D3 below — D3's balance watch confirmed healthy in
-the v15 25-yr diagnostic). Repo-canonical registers remain
-`docs/plans/megaplan.md` §3 and `docs/audit/bug-registry-v22.md`.
+Canonical companion register to `docs/plans/megaplan.md` §3 and
+`docs/audit/bug-registry-v22.md`. This file is for deliberately deferred or
+newly discovered work that is **not** part of the live bug-fix queue.
 
-## Deferred items
+Last session-plan sweep: **2026-12-05**. Eight project-related plans in
+`~/.devin/plans/` were reviewed against the current codebase. Completion was
+checked, as applicable, against plan closeout notes, commit ancestry, current
+source/artifacts, and targeted regression runs; unfinished work is consolidated
+below. Horse-racing/stable-lords plans in the same directory belong to a
+different repo and were intentionally ignored.
+
+## Open deferred items
+
+### D3 — Economy/intake long-run balance 🔶 OPEN (previously only "addressed")
+
+The 2026-11-29 grant increase (`JSA_STABLE_WEEKLY_GRANT` 50k → 120k) improved
+the small-stable structural deficit, but it did **not** close the broader
+long-run economy/intake workstream.
+
+Measured evidence now available:
+
+- Paired 5-year diagnostic (2026-12-03, pre-cultural `186bf1c6b` vs merged
+  cultural tip `4994c8dd8`) was byte-identical, proving the warnings are
+  pre-existing and culture-neutral: insolvency counts 7→16→16→15 across
+  2026–2029, average funds declining ¥16.5M→¥12.1M, worst-heya minimum
+  −¥15.4M.
+- The attendance-era full 25-year diagnostic completed through 2049 with
+  **zero captured engine errors**, but still showed chronic economic/intake
+  residuals: early 15→23 insolvent heyas, a persistent later band of roughly
+  5–14 insolvent heyas/year, 9 cumulative closures by 2049 of which 8 were
+  `succession_no_heir` versus 1 financial-insolvency closure, active rikishi
+  population drift 691→593, and 16 foreign-slot bypasses.
+- Multi-sekitori stables appear in the insolvent set, so this is not solely a
+  small-stable problem.
+
+Scope when picked up:
+
+1. Explain and rebalance the income-side starvation trajectory rather than
+   merely raising grants again.
+2. Investigate the `succession_no_heir` funnel separately from cash
+   insolvency.
+3. Triage foreign-slot bypasses and related intake/sekitori calibration
+   residuals in the same economy/intake pass.
+4. Re-run the full 25-year diagnostic after any fix; use paired pre/post
+   seeds to separate real improvement from noise.
+
+### D4 — Engine worker bundle weight reduction ⏸ OPEN (cap re-baselined as interim)
+
+`engine.worker` is a fully self-contained bundling of the static engine. It
+measured **1,182,403 bytes** against the former **1,000,000-byte** budget on
+2026-12-03; the cap was re-baselined to 1.25MB with the real reduction
+explicitly deferred. A current local production artifact is still about
+**1.1MB**, so the interim cap is not a solution.
+
+Candidate levers: dead-weight audit inside statically inlined subsystems
+(npc/tick/generation), slimmer serialization of hot type unions, lazy-loading
+simulation phases where determinism permits, and reviewing whether the worker
+genuinely needs every narrative/press system statically linked. Any reduction
+must preserve byte-level determinism and re-measure with `bench-pipelines`
+plus the `bundleBudget` gate.
+
+### D6 — Culture/runtime merge-resolve overhead 🔶 OPEN / actively investigated
+
+Cultural-overhead reduction landed substantial first-pass slices
+(`03f5604ec`, `1f893cd36`, `44e23fdd4`), but the strict low-single-digit
+overhead aspiration remains unmet.
+
+Measured state and attribution:
+
+- Older paired measurement after the first reduction: steady offseason week
+  **8.6% at p50 / 8.9% median-paired**, autosim basho **4.3% / 3.4%**.
+- The last end-to-end audit artifact (`docs/audit/culture-overhead.json`,
+  2026-12-04) measured **19.2% at p50 / 13.3% median-paired** over 20 paired
+  runs, but it predates `44e23fdd4`; do not treat it as current.
+- `44e23fdd4` then fixed the observance-subject cache keying and reduced
+  `phase01_culture_date` weekly cost in the steady-offseason fixture from
+  **5.3ms to 2.35ms**. No refreshed end-to-end culture-overhead artifact has
+  been recorded after that fix — re-measure before deciding the next slice.
+- Pre-`44e23fdd4` attribution found direct cultural compute small (about
+  2.5–3.5ms/week) and roughly half the measured cultural cost in merge/resolve
+  amplification of many small writes. Resolver cost is engine-wide: about 19%
+  of a weekly tick, with training compute and NPC AI still dominating absolute
+  runtime. The remaining leverage is therefore structural write-volume /
+  merge-resolve cost, not more culture-function micro-optimization.
+- Birthday breakpoint redesign is explicitly deprioritized: dense birthdays
+  make batches effectively daily, but instrumentation showed the scan itself
+  is not the residual cost driver.
+
+Work remaining: first refresh `docs/audit/culture-overhead.json` against
+current HEAD. Then finish the update-volume/no-op attribution harnesses,
+measure exact patch entry/write volume per weekly tick, and decide whether an
+engine-wide resolver/write-volume project is justified. Re-run year-horizon
+determinism and the broader perf gate after any structural slice.
+
+### D7 — Worldgen kyodai ❄ OPEN realism gap (deferred)
+
+Sibling pairs currently mint only through intake/materialization
+(`TalentPoolMaterialization` → `mintFamilyBonds`). The initial worldgen roster
+path (`RosterFactory` / genesis population) does not create pre-existing
+brother pairs, even though established kyodai are a real sumo texture.
+
+First decide the design target (how many genesis pairs, ages/divisions,
+same-heya prohibition at intake versus established-career exceptions), then
+implement through the canonical family-network path so shared birthplace,
+shared parents, blood-type inheritance, and observer-safe identity surfaces
+remain consistent.
+
+### D8 — Family-life simulation depth ❄ FUTURE EXPANSION
+
+The uranai/family release intentionally stopped at persistent family entities
+and social/cultural texture. It is not a full family-life simulation:
+marriage, births, deaths, aging-independent arcs, and long-term household
+story simulation remain future expansion.
+
+There is already limited marriage/event-chain texture, but no systemic life
+simulation. If picked up, design it as its own workstream with contract tests
+first; do not bolt it onto the uranai release criteria.
+
+### D9 — Seasonal/shrine coverage breadth ❄ OPTIONAL EXPANSION
+
+Launch coverage exists (`seasonalObservances`, annual observances, stable
+rituals, ema/omamori/hamaya/goma/ofuda texture), but regional tradition
+breadth is intentionally bounded rather than exhaustive. More regional and
+local customs are optional content expansion. Fictional stable customs must
+remain clearly fictional and template/context-key validated.
+
+### D10 — Attendance deep-collapse tail tuning 🔻 LOW-PRIORITY CALIBRATION
+
+The attendance model is implemented and its healthy-era calibration targets
+were met in the v6 measurement: plausible sell-through, sellouts common but
+not guaranteed, full houses more common than sellouts, Kyushu softer, annual
+gate near the real ¥6B scale, and no runaway interest ratchet.
+
+Residual approximation: deep-collapse scenarios land around 60–65% demand
+rather than the 2011-crisis-scale roughly 48% tail noted during calibration.
+This is directionally correct and bounded, so it was not release-blocking.
+Future work is scenario-seeded crisis-tail harness tuning only; do not disturb
+the healthy-era calibration without paired measurements.
+
+### D11 — Codebase messiness audit 🧭 RESEARCH/AUDIT DELIVERABLE
+
+The project-specific "Codebase Messiness Audit" plan has no persisted report
+or other evidence in the repo that it was executed. The open deliverable is a
+calibrated, evidence-grounded answer to "how messy is this project?":
+
+1. Measure scale/file-shape distribution.
+2. Measure exact and structural duplication, separating meaningful duplication
+   from UI boilerplate.
+3. Audit semantic divergence using
+   `docs/audit/architecture/duplicate-divergence-ledger.md` as a starting
+   point, but re-verify every verdict.
+4. Review architecture drift, dead/orphaned surfaces, surfacing/parity audit
+   artifacts, god modules, and layering breadth.
+5. Measure verification health and warning signals (`ts-ignore`, `any`,
+   eslint disables, TODO/FIXME/HACK, direct `Math.random`).
+6. Deliver a prioritized cleanup-leverage report with file/line evidence.
+   Decide then whether it belongs in `docs/audit/` or only as a session
+   report.
+
+## Resolved deferred items
 
 ### D1 — O8 yokozuna-count terminal drought ✅ RESOLVED 2026-11-29
 
-25-yr probe (v6) proved the vacancy-relief paths fire (promotions at Y2034 /
-Y2038 / Y2043), but a terminal drought ran 2045→2049: no ozeki won an 11+ yusho
-in ~30 basho, and relief is yusho-gated, so a weak-ozeki cohort can out-wait the
-valve.
-
-- **Fix landed:** deep-drought relief — after `YOKOZUNA_VACANCY_DEEP_STREAK`=8
-  vacant basho, consecutive 13+ jun-yusho promote (no yusho required), ordered
-  ahead of the broad 13+ prestige gate in the else-if chain.
-  `src/engine/banzuke/publish/performance.ts` + 3 regression tests.
+Deep-drought relief landed: after `YOKOZUNA_VACANCY_DEEP_STREAK`=8 vacant
+basho, consecutive 13+ jun-yusho promote without requiring a yusho. Verified
+in the v15 25-year diagnostic: the drought lasted exactly one year (2044) and
+relief fired by 2045.
 
 ### D2 — `StrategicPlanner` includes()-over-Set ✅ RESOLVED 2026-11-29
 
-`StrategicPlanner.ts` `hasYushoLeaderInHeya` / `involvedInRivalryCluster`
-iterated leaders × roster per heya per plan. Now a WeakMap-keyed inverted
-index over the `LeaguePerception` object (rebuilt per pass → no staleness):
-one O(leaders+clusters) build, then O(roster) per heya.
+`hasYushoLeaderInHeya` / `involvedInRivalryCluster` now use a WeakMap-keyed
+inverted index over `LeaguePerception`, rebuilt per pass to avoid staleness.
 
-### D3 — Small-stable structural deficit ✅ ADDRESSED 2026-11-29 (watch confirmed healthy in v15)
+### D5 — U20 cultural-compatibility interaction consumption ✅ RESOLVED 2026-12-04
 
-v7 confirmed the WARN persists (~7-10/36 heyas chronically insolvent).
-`JSA_STABLE_WEEKLY_GRANT` 50k → 120k — the figure predated roster-scaled
-overhead and left ~¥200k/wk structural deficit on small stables. Effect is
-progressive (noise for big stables, ~35% deficit cut for the bottom tier).
-**v15 25-yr diagnostic confirmed the trajectory downward**: transient
-26-27/45 at genesis settle → chronic core ~8-14/46 steady-state (better than
-the documented ~7-10/36 band). No further lever needed; residual WARN is a
-small hard core, not a growing deficit.
+All four planned interaction contexts are now wired: mentorship, sparring,
+degeiko, and weekly staff service. The staff leg closed in `94f15189e`.
+Compatibility remains folklore-only, bounded, anti-farmed, pair-scoped rather
+than O(N²), and dominated by shared experience. Regression coverage lives in
+`tests/unit/engine/uranai/culturalInteractions.test.ts` and
+`tests/unit/engine/uranai/staffServiceResponses.test.ts`.
 
-**2026-12-03 re-measurement (5-yr paired diagnostic, seed sim-25yr-diagnostic-v2,
-pre-cultural `186bf1c6b` vs merged cultural tip `4994c8dd8` — byte-identical in
-both runs, so pre-existing and cultural-neutral):** insolvency counts 7→16→16→15
-across years 2026-2029 with average funds declining ¥16.5M→¥12.1M and worst-heya
-min −¥15.4M. Years 1-5 are still inside the v15 genesis-settle transient window,
-so this does not contradict the steady-state verdict — but two new observations
-need classification in any future economy pass: (a) even multi-sekitori stables
-(Kokonoe 6sek, Oshima 5-6sek) sit in the insolvent set, i.e. the deficit is not
-exclusively small-stable; (b) `succession_no_heir` closures accumulate steadily
-(0→2→4 heyas by year 4), an heirless-succession funnel issue distinct from cash.
-A full 25-yr re-run on the merged tip is the confirming measurement.
+## 2026-12-05 session-plan sweep disposition
 
-### D4 — Engine worker bundle weight reduction ⏸ OPEN (cap re-baselined 2026-12-03 as interim)
+Project-related plans reviewed and accounted for:
 
-`engine.worker` is a fully self-contained bundling of the entire static
-engine (tick, npc, generation, economy, governance, uranai, person-identity)
-and measured **1,182,403 bytes** against the **1,000,000-byte** budget on
-2026-12-03. Analysis found no waste or duplication to carve out cheaply:
-bard domain JSONs are already lazy-loaded shared chunks, and worker-internal
-chunk splitting would only re-slice the same bytes rather than reduce them.
-The cultural/person-identity slices contributed roughly half the breach
-(~100-150KB minified of the 182KB overage) as legitimate feature growth.
+| Plan | Scope | Disposition |
+| --- | --- | --- |
+| `plan-490432d050478e45` | Universal birthdays / uranai / family / culture performance | Release and validation criteria complete; remaining work moved to D3/D4/D6/D7/D8/D9 |
+| `plan-1b2c200b55a547a0` | Codebase messiness audit | No persisted completion evidence; moved to D11 |
+| `plan-fc0c81971faa731b` | Real tournament attendance model | Implemented and verified; only D10 low-priority crisis-tail calibration remains |
+| `plan-9685e4d45e63371e` | V22 UI honesty, persistence, matchmaking expiry | Complete; key commit `5fb59f595` is an ancestor of HEAD and targeted pins pass |
+| `plan-bc885a733445380b` | V22 top-8 P0/P1 fixes | Complete; all cited commits are ancestors of HEAD and targeted pins pass |
+| `plan-a254a8aaf17cdd57` | `player-npc-parity` + `system-surfacing` skills | Complete; both skills exist, audit reports now exist, inventory/stale-docs gates pass |
+| `plan-29fc7f447acd8d30` | `more-better`, scanner coverage, skill/agent consolidation | Accounted for as superseded/complete in evolved form: exact scanner commits are absent, but current `staleDocs` + `skillsAgentsInventory` gates cover `.claude/` references and inventory drift, and the later skill consolidation landed |
+| `plan-a77422292192d782` | V21 bug squash + platform updates | Complete; key commits are ancestors of HEAD and targeted regression pins pass |
 
-- **Interim:** budget re-baselined 1.0MB → 1.25MB with documented
-  justification in `tests/slow/audit/bundleBudget.test.ts` (user-approved
-  2026-12-03).
-- **Deferred real work:** a long careful engine-weight reduction effort —
-  candidate levers are dead-weight audit inside the statically-inlined
-  subsystems (npc/tick/generation), slimmer serialization of hot type
-  unions, lazy-loading simulation phases where determinism permits, and
-  reviewing whether the worker genuinely needs every narrative/press system
-  statically linked. Any reduction work must preserve byte-level determinism
-  and re-measure with `bench-pipelines` + the bundleBudget gate.
+Targeted verification run during the sweep:
 
-### D5 — U20 cultural-compatibility interaction consumption 🔶 PARTIAL (core landed; staff leg open)
+- Attendance + uranai/staff compatibility + skills/stale-docs: **14 files,
+  91 tests passed**.
+- V22 regression/UI/persistence pins: **6 files, 44 tests passed**.
+- V21 regression/worker/basho-slice pins: **5 files, 55 tests passed**.
 
-The uranai/cultural plan (section 3.4) requires folklore compatibility to
-influence the cultural *response* at actual interaction completion —
-`MentorshipService`, `SparringService`, `DegeikoService`, staff weekly
-context — with shared experience dominant. Verified 2026-12-03: none of those
-services reference compatibility/aishō at all, and no `culturalInteractions`
-test suite exists. What landed instead is display/social texture (stable
-aishō climate, interview mentions, profile display). Hard constraints from
-the plan: shared experience must dominate; compatibility stays folklore-only
-with zero objective ability/training/health/morale-math/judging/bout-outcome
-effect; consume once per completion, never farmed by repeated assignment;
-no O(N²) all-pairs precomputed matrix. Test-first per the plan contract:
-write the U20 suite before touching the interaction services.
+Non-project plans left untouched because they belong to the horse-racing /
+stable-lords repo, not Basho/sumo:
 
-**2026-12-03 update:** core implemented and verified — `interactionResponses.ts`
-wired into mentor/sparring/degeiko weekly completion; 7-test U20 suite green
-covering once-per-completion, anti-farming, shared-experience dominance,
-directional asymmetry, no-matrix structure, and cross-heya degeiko; 225
-training/uranai/merge regression tests green. **Remaining open leg:** staff
-weekly context — no pairwise staff-completion event exists in the current
-staff system, so there is nothing to hook without first defining what a staff
-interaction completion is; needs a design decision before implementation.
+- `plan-b504b40e575f5e7d` — horse-racing utility/validator tests
+- `plan-d5fcd00f8169c397` — horse-racing auction/breeding function splits
+- `plan-b8bf81c49e0580a0` — Gallop localStorage security documentation
+- `plan-b7cf011ba247ef81` — horse-scan performance batch
+- `plan-ea87b14930e7302c` — horse live-race snapshots/TODO tooling
 
-## Verified-complete plans (deleted 2026-11-29)
+## Earlier verified-complete plans (deleted 2026-11-29)
+
+Historical note: `plan-bc885a733445380b` appears both here and in the
+2026-12-05 sweep table. The earlier register used that id for the CA/PA/fog
+closeout, while the current session file with the same filename was the later
+V22 top-8 plan. Treat the row below as historical provenance only.
 
 | Plan | Scope | Proof |
 | --- | --- | --- |
@@ -114,8 +235,7 @@ interaction completion is; needs a design decision before implementation.
 ## Notes for the next session
 
 - Stable-lords/arena plans (MEGAPLAN V25–V31, horses, warriors, tourney
-  classes, secret-scan fix, backlog audit) were left untouched — different repo.
-- `docs/plans/megaplan.md` §3 is the canonical deferred register; D1–D3 folded
-  in as resolved at the 2026-11-30 harmonization pass.
-- Live watch items live in `docs/audit/bug-registry-v22.md` (v15 residuals +
-  the two remaining §2 open rows: V20-E20, V20-D1 `jsaFee` sliver).
+  classes, secret-scan fix, backlog audit) remain outside this repo.
+- `docs/plans/megaplan.md` §3 is the long-lived deferred register; keep this
+  file and that section consistent when items are opened or closed.
+- Live bug work belongs in `docs/audit/bug-registry-v22.md`, not here.

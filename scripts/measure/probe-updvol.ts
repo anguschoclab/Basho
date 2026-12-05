@@ -1,10 +1,9 @@
 // Entity-update volume probe — reads counters accumulated in globalThis by
 // temporary instrumentation inside applyEntityUpdates (impactFieldApplication.ts).
 //
-// To use: instrument the non-nested merge loop of applyEntityUpdates with the
-// recipe documented in docs/audit/perf-current.json or the plan file
-// (count updates.size per config.impactField into globalThis.__UPDVOL, and the
-// no-op ratio into globalThis.__NOOP), run this probe, then restore the file.
+// To use: instrument the non-nested merge loop of applyEntityUpdates so it
+// counts updates.size per config.impactField into globalThis.__UPDVOL and the
+// no-op ratio into globalThis.__NOOP; run this probe, then restore the file.
 // ES module namespaces are frozen — monkey-patching the export does NOT work,
 // which is why the instrumentation must live in the source temporarily.
 import { generateInitialWorld } from "@/engine/generation/WorldFactory";

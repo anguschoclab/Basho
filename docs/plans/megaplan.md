@@ -60,7 +60,7 @@ Last harmonized: 2026-11-20 (sources: the 8 plans in `docs/plans/archive/` + W R
 
 ## 3. Deferred items registry (documented, deliberately not built)
 
-Companion register: `docs/plans/deferred-sumo-backlog.md` — all swept items now resolved (O8 deep-drought relief shipped + v15-verified, StrategicPlanner includes-over-Set inverted index, small-stable grant 50k→120k with v15-confirmed downward insolvency trajectory). Folded into this section at the 2026-11-30 harmonization pass.
+Companion register: `docs/plans/deferred-sumo-backlog.md` — consolidated session-plan deferrals and their current open/resolved status. The 2026-11-29 batch below remains resolved; newer open items are tracked in the companion register rather than duplicated here.
 
 ### JSA real-rule gaps (catalog)
 
@@ -83,7 +83,7 @@ Minted maezumo + 8th-bout + unpaired-odd-man edge · kensho fame-envelope mechan
 - ~~**Avatar `nationality` backfill**~~ — **LANDED `b54358f7`**: oyakata inherit former-rikishi nationality; academy prospects derive from `region` (international ORIGINS names). Officials correctly remain Japan.
 - ~~**`OyakataName.heyaId` prop**~~ — **LANDED `8ec9336c`**: vestigial prop removed (no production callers).
 
-### Active deferred backlog (audited + re-prioritized 2026-11-29 — all resolved 2026-11-30)
+### 2026-11-29 deferred batch (audited + re-prioritized — all resolved 2026-11-30)
 
 | P     | Group          | Item                                                        | Source    | Assessment & scope                                                                                                                                                                                                                                                                                                 |
 | ----- | -------------- | ----------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
