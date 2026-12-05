@@ -4,6 +4,7 @@ import { render, screen, cleanup } from "@testing-library/react";
 import { CalendarWidget } from "@/components/dashboard/CalendarWidget";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import * as GameContext from "@/state/game/useGame";
+import { useGameStore } from "@/state/stores/gameStore";
 import type { WorldState } from "@/engine/types/world";
 
 vi.mock("@tanstack/react-router", () => ({
@@ -109,5 +110,49 @@ describe("CalendarWidget", () => {
     renderWidget();
     expect(screen.getByText("Sim Day")).toBeTruthy();
     expect(screen.getByText("Sim All")).toBeTruthy();
+  });
+
+  function setWorkerBusy(busy: boolean) {
+    useGameStore.setState({
+      worldSync: { ...useGameStore.getState().worldSync, workerBusy: busy },
+    });
+  }
+
+  it("disables Sim Day and Sim All while a worker tick is in flight", () => {
+    // Both handlers fire drop-guarded mutations — an enabled button lets the
+    // click race a multi-day tick and the command is silently eaten while the
+    // UI toasts success (year-of-bashos soak stall: Sim All dropped after the
+    // final advanceToBasho week-tick, world frozen mid-basho).
+    mockUseGame(
+      makeWorld({
+        cyclePhase: "active_basho",
+        competition: { basho: { day: 3 } } as any,
+      })
+    );
+    setWorkerBusy(true);
+    try {
+      renderWidget();
+      const simDay = screen.getByRole("button", { name: /simulate all bouts for the current tournament day/i });
+      const simAll = screen.getByRole("button", { name: /automatically simulate the remainder/i });
+      expect((simDay as HTMLButtonElement).disabled).toBe(true);
+      expect((simAll as HTMLButtonElement).disabled).toBe(true);
+    } finally {
+      setWorkerBusy(false);
+    }
+  });
+
+  it("enables Sim Day and Sim All when no tick is in flight", () => {
+    mockUseGame(
+      makeWorld({
+        cyclePhase: "active_basho",
+        competition: { basho: { day: 3 } } as any,
+      })
+    );
+    setWorkerBusy(false);
+    renderWidget();
+    const simDay = screen.getByRole("button", { name: /simulate all bouts for the current tournament day/i });
+    const simAll = screen.getByRole("button", { name: /automatically simulate the remainder/i });
+    expect((simDay as HTMLButtonElement).disabled).toBe(false);
+    expect((simAll as HTMLButtonElement).disabled).toBe(false);
   });
 });

@@ -6,6 +6,7 @@
  */
 
 import { Button } from "@/components/ui/button";
+import { useGameStore } from "@/state/stores/gameStore";
 import { FastForward, ArrowRight, Repeat, Calendar, ChevronRight, SkipForward } from "lucide-react";
 import type { BashoName } from "@/engine/types/basho";
 import { BASHO_CALENDAR, getSeasonalFlavor } from "@/presenters/uiDigest";
@@ -113,6 +114,11 @@ export function CalendarActions({
     navToBasho,
   } = handlers;
 
+  // Sim Day / Sim All fire drop-guarded mutations — clicking either mid-tick
+  // loses the command while the UI toasts success and navigates, the same
+  // dead-end class as the pre-match overlay (year-of-bashos soak stall).
+  const workerBusy = useGameStore((s) => s.worldSync.workerBusy);
+
   return (
     <div className="flex flex-wrap gap-1.5 pt-1">
       {!inBasho ? (
@@ -142,6 +148,7 @@ export function CalendarActions({
             size="sm"
             onClick={handleSimDay}
             className="gap-1.5 h-7 text-xs"
+            disabled={workerBusy}
             tooltip="Simulate all bouts for the current tournament day"
           >
             <FastForward className="h-3 w-3" /> Sim Day
@@ -151,6 +158,7 @@ export function CalendarActions({
             variant="secondary"
             onClick={handleSimFullBasho}
             className="gap-1.5 h-7 text-xs"
+            disabled={workerBusy}
             tooltip="Automatically simulate the remainder of the tournament"
           >
             <SkipForward className="h-3 w-3" /> Sim All
