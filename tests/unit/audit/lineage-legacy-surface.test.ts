@@ -98,7 +98,8 @@ describe("OyakataProfilePage — legacy UI surface", () => {
   });
 
   it("uses menteesOf from lineage module", () => {
-    const page = readSrcFile("pages/OyakataProfilePage.tsx");
-    expect(page).toContain("menteesOf");
+    // Wave 7 Slice D: the derivation lives in the projections module the page consumes.
+    const projections = readSrcFile("presenters/projections/oyakataProjections.ts");
+    expect(projections).toContain("menteesOf");
   });
 });

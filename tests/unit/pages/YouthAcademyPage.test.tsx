@@ -79,7 +79,7 @@ describe("YouthAcademyPage", () => {
   it("renders no game loaded message when world is null", () => {
     mockUseGame.mockReturnValue({ state: { world: null } });
     render(<YouthAcademyPage />);
-    expect(screen.getByText("No game loaded.")).toBeDefined();
+    expect(screen.getByText("Loading Youth Academy")).toBeDefined();
   });
 
   it("renders youth academy page with panel", () => {

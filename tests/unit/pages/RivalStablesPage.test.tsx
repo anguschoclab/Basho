@@ -66,7 +66,7 @@ describe("RivalStablesPage", () => {
   it("renders no game loaded message when world is null", () => {
     mockUseGame.mockReturnValue({ state: { world: null } });
     render(<RivalStablesPage />);
-    expect(screen.getByText("No game loaded.")).toBeDefined();
+    expect(screen.getByText("Loading Rival Stables")).toBeDefined();
   });
 
   it("renders rival stables page with rival count", () => {
