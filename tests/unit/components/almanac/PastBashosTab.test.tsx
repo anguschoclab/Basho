@@ -6,11 +6,11 @@ import type { BashoResult } from "@/engine/types/basho";
 import type { BashoAttendanceSummary } from "@/engine/types/attendance";
 import type { WorldState } from "@/engine/types/world";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { retiredSummary } from "@tests/helpers/retiredSummary";
 
-vi.mock("@tanstack/react-router", () => ({
-  Link: ({ children, to, ...props }: any) =>
-    React.createElement("a", { href: to, ...props }, children),
-}));
+vi.mock("@tanstack/react-router", async () =>
+  (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
+);
 
 function makeBashoResult(overrides: Partial<BashoResult> = {}): BashoResult {
   return {
@@ -81,5 +81,22 @@ describe("PastBashosTab — conditional attendance honesty", () => {
   it("renders the empty state when no bashos are recorded", () => {
     render(<PastBashosTab world={worldWith([])} />);
     expect(screen.getByText(/No tournaments have been completed yet/i)).toBeDefined();
+  });
+});
+
+describe("PastBashosTab — rikishi identity navigation", () => {
+  afterEach(() => cleanup());
+
+  it("links a retired yūshō winner through active+historical lookup", () => {
+    const world = worldWith([makeBashoResult({ yusho: "retired-r1" })]);
+    world.historicalRikishi.set(
+      "retired-r1",
+      retiredSummary("retired-r1", { shikona: "Aobajo" })
+    );
+
+    render(<PastBashosTab world={world} />);
+    const link = screen.getByRole("link", { name: /Aobajo/ });
+    expect(link.getAttribute("href")).toBe("/rikishi/retired-r1");
+    expect(link.querySelector("[data-avatar]")).not.toBeNull();
   });
 });

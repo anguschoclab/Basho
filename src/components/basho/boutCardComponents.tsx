@@ -10,6 +10,7 @@ import { TooltipWrap } from "@/components/ui/tooltip-wrap";
 import { TrendingUp, AlertTriangle, Users, Trophy, Swords, Flame, Shield, Zap } from "lucide-react";
 import type { UIRikishi } from "@/presenters/rikishi/types";
 import { RikishiName } from "@/components/shared/ClickableName";
+import { RikishiLink } from "@/components/shared/RikishiEntityLink";
 import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import type { MatchRowData, HEAT_CONFIG } from "@/components/basho/boutCardTypes";
 import { TACTIC_PROFILES } from "@/presenters/constants";
@@ -30,12 +31,10 @@ export function RikishiSide({
   rikishi,
   side,
   isWinner,
-  onClick,
 }: {
   rikishi: UIRikishi;
   side: "east" | "west";
   isWinner: boolean;
-  onClick: () => void;
 }) {
   const isEast = side === "east";
   return (
@@ -51,19 +50,14 @@ export function RikishiSide({
         className="shrink-0"
       />
       <div className="min-w-0">
-        <Button
-          variant="ghost"
-          onClick={(e) => {
-            e.stopPropagation();
-            onClick();
-          }}
+        <RikishiLink
+          id={rikishi.id}
+          name={rikishi.shikona}
           className={`
-          font-display text-sm truncate max-w-full h-auto p-0 hover:bg-transparent
+          font-display text-sm truncate max-w-full h-auto p-0 hover:bg-transparent no-underline
           ${isWinner ? "font-bold winner-glow text-success hover:text-success/80" : "text-foreground"}
         `}
-        >
-          {rikishi.shikona}
-        </Button>
+        />
         <div
           className="flex items-center gap-1.5 text-xs text-muted-foreground mt-0.5"
           style={{ justifyContent: isEast ? "flex-end" : "flex-start" }}

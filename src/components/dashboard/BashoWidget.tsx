@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { RikishiName } from "@/components/shared/ClickableName";
 import { Trophy, Crown, Star, Swords, HeartPulse } from "lucide-react";
 import { BaseWidget } from "@/components/dashboard/BaseWidget";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
+import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
 import { resolveAvatar, rikishiStageInput } from "@/presenters/projections/avatarProjections";
 import type { AvatarRenderData } from "@/engine/types/avatar";
 import { selectInjuredRikishi } from "@/presenters/selectors";
@@ -62,7 +62,7 @@ const LeaderboardRow = React.memo(
         >
           {i + 1}
         </span>
-        <SumoAvatar avatar={avatar} size="xs" fallback={shikona} />
+        <RikishiAvatarLink id={id} name={shikona} avatar={avatar} size="xs" fallback={shikona} />
         {i === 0 && <Crown className="h-3.5 w-3.5 text-gold" />}
         <RikishiName id={id} name={shikona} className="flex-1 font-medium truncate" />
 

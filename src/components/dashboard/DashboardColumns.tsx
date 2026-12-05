@@ -23,6 +23,7 @@ import { projectNakabi } from "@/presenters/projections/nakabiProjections";
 import { formatYen } from "@/lib/engineUtils";
 import { FATIGUE_LABELS } from "@/constants/ui/labels";
 import type { DashboardDerived } from "@/hooks/useDashboardDerived";
+import { RikishiIdentityLink } from "@/components/shared/RikishiEntityLink";
 
 type Derived = Pick<
   DashboardDerived,
@@ -208,6 +209,14 @@ export function DashboardTrainingColumn({ training }: { training: DashboardDeriv
               value={rs.fatigue}
               tone={rs.fatigue > 70 ? "destructive" : rs.fatigue > 40 ? "warning" : "success"}
               showValue={false}
+              identity={
+                <RikishiIdentityLink
+                  id={rs.id}
+                  name={rs.shikona}
+                  fallback={rs.shikona}
+                  avatar={rs.avatar}
+                />
+              }
             />
           ))}
         </div>

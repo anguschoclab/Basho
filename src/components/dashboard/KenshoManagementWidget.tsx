@@ -5,7 +5,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Coins, TrendingUp, Calendar } from "lucide-react";
 import { formatYen } from "@/lib/engineUtils";
 import { RikishiName } from "@/components/shared/ClickableName";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
+import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
 import { resolveAvatar, rikishiStageInput } from "@/presenters/projections/avatarProjections";
 import { useKenshoData } from "@/hooks/useKenshoData";
 import { KENSHO_AMOUNT_PER_ENVELOPE } from "@/constants/engine/economic";
@@ -70,7 +70,13 @@ export function KenshoManagementWidget() {
                     className="flex items-center justify-between p-2 rounded border bg-card"
                   >
                     <div className="flex items-center gap-2">
-                      <SumoAvatar avatar={bout.avatar} size="xs" fallback={bout.rikishiName} />
+                      <RikishiAvatarLink
+                        id={bout.rikishiId}
+                        name={bout.rikishiName}
+                        avatar={bout.avatar}
+                        size="xs"
+                        fallback={bout.rikishiName}
+                      />
                       <div>
                         <div className="font-medium text-sm">
                           <RikishiName id={bout.rikishiId} name={bout.rikishiName} />
@@ -115,7 +121,9 @@ export function KenshoManagementWidget() {
                     className="flex items-center justify-between p-2 rounded border bg-card"
                   >
                     <div className="flex items-center gap-2">
-                      <SumoAvatar
+                      <RikishiAvatarLink
+                        id={rikishi.id}
+                        name={rikishi.shikona || rikishi.id}
                         avatar={resolveAvatar({
                           id: rikishi.id,
                           stored: rikishi.avatarConfig,

@@ -13,12 +13,11 @@
 import React from "react";
 import { Link } from "@tanstack/react-router";
 import { cn } from "@/lib/utils";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
-import type { AvatarRenderData } from "@/engine/types/avatar";
+import { SumoAvatar, type SumoAvatarProps } from "@/components/avatar/SumoAvatar";
 
 const SAFE_ID_PATTERN = /^[a-zA-Z0-9_-]+$/;
 
-function safeRikishiId(id: string): string | null {
+function safeRikishiId(id: string | null | undefined): string | null {
   return id && SAFE_ID_PATTERN.test(id) ? id : null;
 }
 
@@ -27,8 +26,10 @@ const LINK_FOCUS_CLASSES =
 
 const stopPropagation = (e: React.MouseEvent) => e.stopPropagation();
 
+type RikishiAvatarProps = Omit<SumoAvatarProps, "className" | "fallback" | "size">;
+
 interface RikishiLinkProps {
-  id: string;
+  id?: string | null;
   name: string;
   className?: string;
   children?: React.ReactNode;
@@ -52,12 +53,11 @@ export function RikishiLink({ id, name, className, children }: RikishiLinkProps)
   );
 }
 
-interface RikishiAvatarLinkProps {
-  id: string;
+interface RikishiAvatarLinkProps extends RikishiAvatarProps {
+  id?: string | null;
   name: string;
   fallback?: string;
-  avatar?: AvatarRenderData;
-  size?: "xs" | "sm" | "md" | "lg" | "xl";
+  size?: SumoAvatarProps["size"];
   avatarClassName?: string;
   className?: string;
 }
@@ -67,14 +67,19 @@ export function RikishiAvatarLink({
   id,
   name,
   fallback,
-  avatar,
   size = "md",
   avatarClassName,
   className,
+  ...avatarProps
 }: RikishiAvatarLinkProps) {
   const safeId = safeRikishiId(id);
   const avatarNode = (
-    <SumoAvatar avatar={avatar} size={size} fallback={fallback ?? name} className={avatarClassName} />
+    <SumoAvatar
+      {...avatarProps}
+      size={size}
+      fallback={fallback ?? name}
+      className={avatarClassName}
+    />
   );
   if (!safeId) {
     return avatarNode;
@@ -95,12 +100,13 @@ export function RikishiAvatarLink({
   );
 }
 
-interface RikishiIdentityLinkProps {
-  id: string;
+interface RikishiIdentityLinkProps extends RikishiAvatarProps {
+  id?: string | null;
   name: string;
   fallback?: string;
-  avatar?: AvatarRenderData;
-  size?: "xs" | "sm" | "md" | "lg" | "xl";
+  size?: SumoAvatarProps["size"];
+  avatarClassName?: string;
+  nameClassName?: string;
   className?: string;
   children?: React.ReactNode;
 }
@@ -110,20 +116,29 @@ export function RikishiIdentityLink({
   id,
   name,
   fallback,
-  avatar,
   size = "xs",
+  avatarClassName,
+  nameClassName,
   className,
   children,
+  ...avatarProps
 }: RikishiIdentityLinkProps) {
   const safeId = safeRikishiId(id);
   const inner = (
     <>
-      <SumoAvatar avatar={avatar} size={size} fallback={fallback ?? name} />
-      <span className="truncate">{children ?? name}</span>
+      <SumoAvatar
+        {...avatarProps}
+        size={size}
+        fallback={fallback ?? name}
+        className={avatarClassName}
+      />
+      <span className={cn("truncate", nameClassName)}>{children ?? name}</span>
     </>
   );
   if (!safeId) {
-    return <span className={cn("inline-flex items-center gap-1.5 min-w-0", className)}>{inner}</span>;
+    return (
+      <span className={cn("inline-flex items-center gap-1.5 min-w-0", className)}>{inner}</span>
+    );
   }
   return (
     <Link

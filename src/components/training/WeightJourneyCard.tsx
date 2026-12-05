@@ -11,6 +11,7 @@ import { Progress } from "@/components/ui/progress";
 import { Dumbbell, AlertTriangle, Zap } from "lucide-react";
 import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import type { AvatarRenderData } from "@/engine/types/avatar";
+import { RikishiIdentityLink } from "@/components/shared/RikishiEntityLink";
 
 interface WeightJourneyData {
   targetKg: number;
@@ -23,9 +24,10 @@ interface Props {
   journey?: WeightJourneyData;
   shikona: string;
   avatar?: AvatarRenderData;
+  rikishiId?: string;
 }
 
-export function WeightJourneyCard({ journey, shikona, avatar }: Props) {
+export function WeightJourneyCard({ journey, shikona, avatar, rikishiId }: Props) {
   if (!journey) return null;
 
   const progressPercent = Math.min(100, (journey.progressKg / journey.targetKg) * 100);
@@ -46,8 +48,20 @@ export function WeightJourneyCard({ journey, shikona, avatar }: Props) {
           )}
         </div>
         <p className="text-sm text-muted-foreground flex items-center gap-2">
-          <SumoAvatar avatar={avatar} size="xs" fallback={shikona} />
-          {shikona}
+          {rikishiId ? (
+            <RikishiIdentityLink
+              id={rikishiId}
+              name={shikona}
+              fallback={shikona}
+              avatar={avatar}
+              size="xs"
+            />
+          ) : (
+            <>
+              <SumoAvatar avatar={avatar} size="xs" fallback={shikona} />
+              {shikona}
+            </>
+          )}
         </p>
       </CardHeader>
       <CardContent className="space-y-3">

@@ -8,8 +8,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Users, Plus, X } from "lucide-react";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import type { TsukebitoProjection } from "@/presenters/projections/tsukebitoProjections";
+import { RikishiIdentityLink, RikishiLink } from "@/components/shared/RikishiEntityLink";
 
 export function TsukebitoPanel({
   projection,
@@ -39,8 +39,14 @@ export function TsukebitoPanel({
                 data-testid={`tsukebito-assignment-${a.seniorId}`}
               >
                 <div className="flex items-center gap-2 mb-2">
-                  <SumoAvatar avatar={a.seniorAvatar} size="xs" fallback={a.seniorShikona} />
-                  <span className="text-sm font-medium">{a.seniorShikona}</span>
+                  <RikishiIdentityLink
+                    id={a.seniorId}
+                    name={a.seniorShikona}
+                    fallback={a.seniorShikona}
+                    avatar={a.seniorAvatar}
+                    size="xs"
+                    className="text-sm font-medium"
+                  />
                   <Badge variant="outline" className="text-[10px] uppercase tracking-widest">
                     {a.seniorRankLabel}
                   </Badge>
@@ -49,8 +55,13 @@ export function TsukebitoPanel({
                   {a.tsukebito.map((t) => (
                     <div key={t.id} className="flex items-center justify-between text-xs">
                       <span className="flex items-center gap-1.5">
-                        <SumoAvatar avatar={t.avatar} size="xs" fallback={t.shikona} />
-                        {t.shikona}
+                        <RikishiIdentityLink
+                          id={t.id}
+                          name={t.shikona}
+                          fallback={t.shikona}
+                          avatar={t.avatar}
+                          size="xs"
+                        />
                       </span>
                       <Button
                         size="sm"
@@ -86,8 +97,14 @@ export function TsukebitoPanel({
                   data-testid={`tsukebito-senior-${s.id}`}
                 >
                   <div className="flex items-center gap-2 mb-2">
-                    <SumoAvatar avatar={s.avatar} size="xs" fallback={s.shikona} />
-                    <span className="text-sm font-medium">{s.shikona}</span>
+                    <RikishiIdentityLink
+                      id={s.id}
+                      name={s.shikona}
+                      fallback={s.shikona}
+                      avatar={s.avatar}
+                      size="xs"
+                      className="text-sm font-medium"
+                    />
                     <Badge variant="outline" className="text-[10px] uppercase tracking-widest">
                       {s.rankLabel}
                     </Badge>
@@ -98,17 +115,19 @@ export function TsukebitoPanel({
                   {canAssign ? (
                     <div className="flex flex-wrap gap-1">
                       {availableJuniors.map((j) => (
-                        <Button
-                          key={j.id}
-                          size="sm"
-                          variant="outline"
-                          onClick={() => onSet(s.id, j.id)}
-                          className="h-6 text-xs gap-1"
-                          data-testid={`set-tsukebito-${s.id}-${j.id}`}
-                        >
-                          <Plus className="h-3 w-3" />
-                          {j.shikona}
-                        </Button>
+                        <span key={j.id} className="inline-flex items-center gap-1">
+                          <RikishiLink id={j.id} name={j.shikona} className="text-xs" />
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => onSet(s.id, j.id)}
+                            className="h-6 text-xs gap-1 px-1.5"
+                            data-testid={`set-tsukebito-${s.id}-${j.id}`}
+                            aria-label={`Assign ${j.shikona} to ${s.shikona}`}
+                          >
+                            <Plus className="h-3 w-3" />
+                          </Button>
+                        </span>
                       ))}
                     </div>
                   ) : (

@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { AlertTriangle, Shield, Activity, UserMinus } from "lucide-react";
 import { TooltipWrap } from "@/components/ui/tooltip-wrap";
 import { RikishiName } from "@/components/shared/ClickableName";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
+import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
 import { resolveAvatar, rikishiStageInput } from "@/presenters/projections/avatarProjections";
 import { BaseWidget } from "@/components/dashboard/BaseWidget";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -40,7 +40,7 @@ const AssessmentRow = React.memo(
     return (
       <div className="flex items-center justify-between py-1 px-2 rounded-md hover:bg-muted/50 text-xs">
         <div className="flex items-center gap-2 flex-1 min-w-0">
-          <SumoAvatar avatar={avatar} size="xs" fallback={shikona} />
+          <RikishiAvatarLink id={rikishiId} name={shikona} avatar={avatar} size="xs" fallback={shikona} />
           <span className="font-medium truncate">
             <RikishiName id={rikishiId} name={shikona} />
           </span>

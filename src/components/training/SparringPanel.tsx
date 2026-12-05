@@ -11,13 +11,13 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Swords, Plus, X } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import { resolveAvatar, rikishiStageInput } from "@/presenters/projections/avatarProjections";
 import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { SparringPair } from "@/engine/types/training";
 import { SparringService } from "@/presenters/reads";
 import { toIdMap } from "@/presenters/utils";
+import { RikishiIdentityLink } from "@/components/shared/RikishiEntityLink";
 
 interface Props {
   heyaRikishi: Rikishi[];
@@ -45,10 +45,13 @@ function RikishiOption({
   avatarOf: (r: Rikishi) => ReturnType<typeof resolveAvatar>;
 }) {
   return (
-    <span className="flex items-center gap-1.5">
-      <SumoAvatar avatar={avatarOf(rikishi)} size="xs" fallback={rikishi.shikona} />
-      {rikishi.shikona}
-    </span>
+    <RikishiIdentityLink
+      id={rikishi.id}
+      name={rikishi.shikona}
+      fallback={rikishi.shikona}
+      avatar={avatarOf(rikishi)}
+      size="xs"
+    />
   );
 }
 

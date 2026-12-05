@@ -1,8 +1,6 @@
 import React from "react";
 import { Badge } from "@/components/ui/badge";
-import { useNavigate } from "@tanstack/react-router";
 import { Star, Eye, CircleDot } from "lucide-react";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import { GlossaryTip } from "@/components/ui/GlossaryTip";
 import { BookmarkButton } from "@/components/bookmark/BookmarkButton";
 import type { MatchRowData } from "@/components/basho/boutCardTypes";
@@ -14,6 +12,7 @@ import {
   TacticPrepPanel,
 } from "@/components/basho/boutCardComponents";
 import { activationKeyHandler } from "@/lib/a11y";
+import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
 
 export const BoutCard = React.memo(
   ({
@@ -29,7 +28,6 @@ export const BoutCard = React.memo(
     onTacticChange?: (boutId: string, tactic: string) => void;
     playerTactics?: Record<string, string>;
   }) => {
-    const navigate = useNavigate();
     const hasResult = !!match.result;
     return (
       <div
@@ -57,19 +55,17 @@ export const BoutCard = React.memo(
             <Star className="h-3.5 w-3.5 text-primary shrink-0" fill="currentColor" />
           )}
 
-          <SumoAvatar
+          <RikishiAvatarLink
+            id={match.east.id}
+            name={match.east.shikona}
+            fallback={match.east.shikona}
             avatar={match.east.avatar}
             size="sm"
-            fallback={match.east.shikona}
-            expression={match.east.condition < 50 ? "intense" : "neutral"}
           />
           <RikishiSide
             rikishi={match.east}
             side="east"
             isWinner={!match.result?.isDraw && match.result?.winner === "east"}
-            onClick={() =>
-              navigate({ to: "/rikishi/$rikishiId", params: { rikishiId: match.east.id } })
-            }
           />
 
           <H2HCenter wins={match.h2h.wins} losses={match.h2h.losses} />
@@ -78,15 +74,13 @@ export const BoutCard = React.memo(
             rikishi={match.west}
             side="west"
             isWinner={!match.result?.isDraw && match.result?.winner === "west"}
-            onClick={() =>
-              navigate({ to: "/rikishi/$rikishiId", params: { rikishiId: match.west.id } })
-            }
           />
-          <SumoAvatar
+          <RikishiAvatarLink
+            id={match.west.id}
+            name={match.west.shikona}
+            fallback={match.west.shikona}
             avatar={match.west.avatar}
             size="sm"
-            fallback={match.west.shikona}
-            expression={match.west.condition < 50 ? "intense" : "neutral"}
           />
 
           <div className="shrink-0 ml-1 flex items-center gap-1.5">

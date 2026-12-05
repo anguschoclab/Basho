@@ -72,6 +72,11 @@ vi.mock("@/components/ui/tabs", () => {
 });
 
 import { selectRetiredRikishi } from "@/presenters/selectors";
+import { retiredSummary } from "@tests/helpers/retiredSummary";
+
+vi.mock("@tanstack/react-router", async () =>
+  (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
+);
 
 // ── Helpers ────────────────────────────────────────────────
 
@@ -606,5 +611,33 @@ describe("HistoryDashboard — Retired Legends sorting", () => {
     const order = getRetiredNames();
     // desc name: Charlie, Bravo, Alpha
     expect(order).toEqual(["Charlie", "Bravo", "Alpha"]);
+  });
+});
+
+describe("HistoryDashboard — rikishi identity navigation", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("links retired record holders using active+historical identity resolution", () => {
+    const world = makeWorld({
+      records: {
+        allTime: {
+          careerWins: [makeRecordEntry("retired-r1", "Aobajo", 500)],
+          makuuchiWins: [],
+          yusho: [],
+          consecutiveYusho: [],
+          kinboshi: [],
+        },
+      },
+    });
+    world.historicalRikishi.set(
+      "retired-r1",
+      retiredSummary("retired-r1", { shikona: "Aobajo" })
+    );
+    mockUseGame(world);
+
+    render(<HistoryDashboard />);
+    const link = screen.getByRole("link", { name: /Aobajo/ });
+    expect(link.getAttribute("href")).toBe("/rikishi/retired-r1");
+    expect(link.querySelector("[data-avatar]")).not.toBeNull();
   });
 });

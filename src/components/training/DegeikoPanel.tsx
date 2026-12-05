@@ -15,6 +15,7 @@ import type { Heya } from "@/engine/types/heya";
 import type { HeyaTrainingState } from "@/engine/types/training";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { DEGEIKO_MAX_PARTICIPANTS } from "@/constants/engine/degeiko";
+import { RikishiLink } from "@/components/shared/RikishiEntityLink";
 
 interface Props {
   heyas: Heya[];
@@ -109,7 +110,7 @@ export function DegeikoPanel({ heyas, trainingState, playerHeyaId, heyaRikishi }
                   className="cursor-pointer select-none"
                   onClick={() => toggle(r.id)}
                 >
-                  {r.shikona}
+                  <RikishiLink id={r.id} name={r.shikona} className="no-underline" />
                 </Badge>
               ))}
             </div>

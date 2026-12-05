@@ -77,7 +77,9 @@ export function GlobalCupWidget() {
               <div className="p-2 rounded bg-gold/10 border border-gold/20">
                 <span className="text-[10px] uppercase text-muted-foreground">Champion</span>
                 <div className="font-bold text-gold flex items-center gap-2 mt-1">
-                  <SumoAvatar
+                  <RikishiIdentityLink
+                    id={champion?.id}
+                    name={champion?.shikona || "—"}
                     avatar={
                       champion
                         ? resolveAvatar({
@@ -91,7 +93,6 @@ export function GlobalCupWidget() {
                     size="xs"
                     fallback={champion?.shikona}
                   />
-                  {champion?.shikona || "—"}
                 </div>
               </div>
             );

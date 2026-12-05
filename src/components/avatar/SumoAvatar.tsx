@@ -16,7 +16,7 @@ import { composeAvatar } from "@/components/avatar/pixelCompose";
 import { resolvePolishedAvatar } from "@/components/avatar/polishedCatalog";
 import { cn } from "@/lib/utils";
 
-interface SumoAvatarProps {
+export interface SumoAvatarProps {
   /** Resolved {identity, stage} pair from a presenter — preferred. */
   avatar?: AvatarRenderData;
   /** Stored identity; renders with `stage` prop or a default stage. */

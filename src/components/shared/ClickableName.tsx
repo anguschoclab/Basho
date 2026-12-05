@@ -2,6 +2,7 @@
 import { use } from "react";
 import { Link } from "@tanstack/react-router";
 import { cn } from "@/lib/utils";
+import { RikishiLink } from "@/components/shared/RikishiEntityLink";
 import { GameContext } from "@/state/game/gameContextInstance";
 
 /** Type representing name type. */
@@ -70,6 +71,16 @@ export function ClickableName({ type, id, name, className, children }: Clickable
   // renders plain text rather than a href to a bare "/rikishi/" dead end.
   if (!safeId) {
     return <span className={className}>{children ?? name}</span>;
+  }
+
+  // The rikishi path delegates to the shared real-anchor primitive so every
+  // consumer inherits the accessible-anchor behavior in one place.
+  if (type === "rikishi") {
+    return (
+      <RikishiLink id={safeId} name={name} className={className}>
+        {children}
+      </RikishiLink>
+    );
   }
 
   const to = `${routeMap[type]}/${safeId}`;

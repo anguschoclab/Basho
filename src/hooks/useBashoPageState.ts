@@ -32,6 +32,17 @@ export function makePairKey(a: string, b: string) {
   return a < b ? `${a}__${b}` : `${b}__${a}`;
 }
 
+/** Projects a completed bout card into modal detail state, or null while the bout is pending. */
+function toSelectedBout(match: BoutMatchUI): SelectedBout | null {
+  if (!match.result || !match.eastRikishi || !match.westRikishi) return null;
+  return {
+    east: match.eastRikishi,
+    west: match.westRikishi,
+    result: match.result,
+    isPlayerBout: match.isPlayerBout,
+  };
+}
+
 export function useBashoPageState() {
   const navigate = useNavigate();
   const { state, simulateBout, simulateAllBouts, advanceDay, endBasho, setBoutTactic } = useGame();
@@ -142,15 +153,19 @@ export function useBashoPageState() {
     navigate({ to: "/recap" });
   }, [endBasho, navigate]);
 
-  const handleBoutClick = useCallback((match: BoutMatchUI) => {
-    if (!match.result || !match.eastRikishi || !match.westRikishi) return;
-    setSelectedBout({
-      east: match.eastRikishi,
-      west: match.westRikishi,
-      result: match.result,
-      isPlayerBout: match.isPlayerBout,
-    });
-  }, []);
+  const handleBoutClick = useCallback(
+    (match: BoutMatchUI) => {
+      const completed = toSelectedBout(match);
+      if (completed) {
+        setSelectedBout(completed);
+        return;
+      }
+      // SIMULATE_BOUT re-resolves the unplayed index from boutId (V21-06);
+      // the numeric index is vestigial on this path.
+      if (match.isPlayerBout && match.boutId) simulateBout(0, match.boutId);
+    },
+    [simulateBout]
+  );
 
   return {
     state,

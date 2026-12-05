@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollText } from "lucide-react";
 import { RikishiName } from "@/components/shared/ClickableName";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
+import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
 import { projectRosterEntry } from "@/presenters/rikishi";
 import type { UIRosterEntry } from "@/presenters/rikishi/types";
 import { BaseWidget } from "@/components/dashboard/BaseWidget";
@@ -53,7 +53,14 @@ const BanzukeEntryRow = React.memo(
       >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <SumoAvatar avatar={avatar} size="xs" rankTier={rank} fallback={shikona} />
+            <RikishiAvatarLink
+              id={id}
+              name={shikona}
+              avatar={avatar}
+              size="xs"
+              rankTier={rank}
+              fallback={shikona}
+            />
             <RankInline
               rank={rank}
               rankNumber={rankNumber}

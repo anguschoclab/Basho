@@ -27,6 +27,7 @@ export function WeightJourneysSection({
           .map((r) => (
             <WeightJourneyCard
               key={r.id}
+              rikishiId={r.id}
               journey={r.weightJourney}
               shikona={r.shikona}
               avatar={resolveAvatar({

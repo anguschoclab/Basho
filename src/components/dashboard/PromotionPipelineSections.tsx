@@ -6,7 +6,7 @@
  */
 
 import { Badge } from "@/components/ui/badge";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
+import { RikishiIdentityLink } from "@/components/shared/RikishiEntityLink";
 import { AlertTriangle, Trophy, ChevronUp } from "lucide-react";
 import { BarChart, Bar, Cell, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 import {
@@ -55,8 +55,14 @@ function OzekiRow({ candidate }: { candidate: OzekiRunCandidate }) {
   return (
     <div className="space-y-1 py-1.5">
       <div className="flex items-center gap-2">
-        <SumoAvatar avatar={rikishi.avatar} size="xs" fallback={rikishi.shikona} />
-        <span className="text-xs font-semibold truncate flex-1">{rikishi.shikona}</span>
+        <RikishiIdentityLink
+          id={rikishi.id}
+          name={rikishi.shikona}
+          avatar={rikishi.avatar}
+          size="xs"
+          fallback={rikishi.shikona}
+          className="text-xs font-semibold flex-1"
+        />
         <MiniRankBadge rank={rikishi.rank} />
         <span className="text-[10px] font-mono text-muted-foreground tabular-nums shrink-0">
           {recentWins}/{threshold}W
@@ -85,9 +91,15 @@ function YokozunaRow({ candidate }: { candidate: YokozunaCandidate }) {
           : `${recentJunYushos} Jun-Y`;
   return (
     <div className="flex items-center gap-2 py-1.5">
-      <SumoAvatar avatar={rikishi.avatar} size="xs" fallback={rikishi.shikona} />
+      <RikishiIdentityLink
+        id={rikishi.id}
+        name={rikishi.shikona}
+        avatar={rikishi.avatar}
+        size="xs"
+        fallback={rikishi.shikona}
+        className="text-xs font-semibold flex-1"
+      />
       <Trophy className="h-3 w-3 text-gold shrink-0" />
-      <span className="text-xs font-semibold truncate flex-1">{rikishi.shikona}</span>
       <MiniRankBadge rank={rikishi.rank} />
       <span className={`text-[10px] font-mono tabular-nums shrink-0 ${supportColor}`}>{label}</span>
     </div>
@@ -98,11 +110,17 @@ function KadobanRow({ entry }: { entry: ReturnType<typeof getKadobanDrama>[numbe
   const { rikishi, isDemoted } = entry;
   return (
     <div className="flex items-center gap-2 py-1.5 px-2 rounded-md bg-destructive/5 border border-destructive/20">
-      <SumoAvatar avatar={rikishi.avatar} size="xs" fallback={rikishi.shikona} />
+      <RikishiIdentityLink
+        id={rikishi.id}
+        name={rikishi.shikona}
+        avatar={rikishi.avatar}
+        size="xs"
+        fallback={rikishi.shikona}
+        className="text-xs font-semibold flex-1"
+      />
       <AlertTriangle
         className={`h-3 w-3 shrink-0 ${isDemoted ? "text-destructive animate-pulse" : "text-warning"}`}
       />
-      <span className="text-xs font-semibold truncate flex-1">{rikishi.shikona}</span>
       <MiniRankBadge rank={rikishi.rank} />
       {isDemoted ? (
         <span className="text-[10px] font-bold text-destructive uppercase tracking-wide shrink-0">

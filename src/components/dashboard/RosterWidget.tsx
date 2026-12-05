@@ -3,8 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { BaseWidget } from "@/components/dashboard/BaseWidget";
 import { Users, HeartPulse, AlertTriangle, Activity, Star, UserMinus, Layers } from "lucide-react";
-import { RikishiName } from "@/components/shared/ClickableName";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
+import { RikishiIdentityLink } from "@/components/shared/RikishiEntityLink";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { TooltipWrap } from "@/components/ui/tooltip-wrap";
 import { cn } from "@/lib/utils";
@@ -60,8 +59,14 @@ const RosterEntryRow = React.memo(
             isSelected ? "bg-primary" : "bg-muted group-hover:bg-muted-foreground/30"
           )}
         />
-        <SumoAvatar avatar={avatar} size="xs" fallback={shikona} />
-        <RikishiName id={id} name={shikona} className="flex-1 font-medium truncate" />
+        <RikishiIdentityLink
+          id={id}
+          name={shikona}
+          fallback={shikona}
+          avatar={avatar}
+          size="xs"
+          className="flex-1 font-medium truncate"
+        />
         <span className="text-[10px] text-muted-foreground capitalize w-14 text-right">{rank}</span>
         <Badge
           variant="outline"

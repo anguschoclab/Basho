@@ -1,3 +1,5 @@
+import { createElement } from "react";
+import { RikishiLink } from "@/components/shared/RikishiEntityLink";
 /**
  * useDashboardDerived.ts
  *
@@ -25,7 +27,7 @@ import { projectAdvisorRecommendations } from "@/presenters/projections/advisorP
 
 export interface RosterRow {
   id: string;
-  label: string;
+  label: React.ReactNode;
   value: string;
   sub?: string;
   tone?: "default" | "warning" | "destructive";
@@ -71,7 +73,7 @@ function buildRosterRows(
         : "—";
       rows.push({
         id,
-        label: r.shikona ?? r.name ?? id,
+        label: createElement(RikishiLink, { id, name: r.shikona ?? r.name ?? id }),
         value: rankLabel,
         sub: r.injured ? "injured" : r.isKyujo ? "kyujo" : undefined,
         tone: r.injured

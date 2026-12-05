@@ -36,9 +36,9 @@ vi.mock("@/components/bookmark/BookmarkButton", () => ({
   BookmarkButton: () => null,
 }));
 
-vi.mock("@tanstack/react-router", () => ({
-  useNavigate: () => vi.fn(),
-}));
+vi.mock("@tanstack/react-router", async () =>
+  (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
+);
 
 function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
   return {

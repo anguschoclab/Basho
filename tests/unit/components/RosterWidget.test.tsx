@@ -7,11 +7,9 @@ import * as GameContext from "@/state/game/useGame";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 
-vi.mock("@tanstack/react-router", () => ({
-  useNavigate: () => vi.fn(),
-  Link: ({ children, to, ...props }: any) =>
-    React.createElement("a", { href: to, ...props }, children),
-}));
+vi.mock("@tanstack/react-router", async () =>
+  (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
+);
 
 vi.mock("@/state/game/useGame");
 
@@ -162,5 +160,42 @@ describe("RosterWidget a11y", () => {
     expect(overview.getAttribute("aria-valuemin")).toBe("0");
     expect(overview.getAttribute("aria-valuemax")).toBe("100");
     expect(Number(overview.getAttribute("aria-valuenow"))).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe("RosterWidget rikishi identity navigation", () => {
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+  });
+
+  it("keeps avatar and shikona in a rikishi profile link inside the selectable row", () => {
+    mockUseGame(makeWorld([makeRikishi("r1")]));
+    render(
+      <TooltipProvider>
+        <RosterWidget />
+      </TooltipProvider>
+    );
+
+    const link = screen.getByRole("link", { name: /Wrestler-r1/ });
+    expect(link.getAttribute("href")).toBe("/rikishi/r1");
+    expect(link.querySelector("[data-avatar]")).not.toBeNull();
+  });
+
+  it("clicking identity does not select the row, while neutral row space still selects", () => {
+    mockUseGame(makeWorld([makeRikishi("r1")]));
+    render(
+      <TooltipProvider>
+        <RosterWidget />
+      </TooltipProvider>
+    );
+
+    const link = screen.getByRole("link", { name: /Wrestler-r1/ });
+    fireEvent.click(link);
+    const row = screen.getByRole("button", { name: "Select Wrestler-r1" });
+    expect(row.className).not.toContain("bg-primary/10");
+
+    fireEvent.click(screen.getByText("maegashira"));
+    expect(row.className).toContain("bg-primary/10");
   });
 });

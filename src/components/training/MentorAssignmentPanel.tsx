@@ -23,6 +23,7 @@ import {
 import { UserMinus, GraduationCap } from "lucide-react";
 import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import { resolveAvatar, rikishiStageInput } from "@/presenters/projections/avatarProjections";
+import { RikishiIdentityLink } from "@/components/shared/RikishiEntityLink";
 import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { MentorshipService } from "@/presenters/reads";
@@ -119,12 +120,15 @@ export function MentorAssignmentPanel({
          */
         <div className="flex items-center justify-between gap-2">
           <Badge variant="secondary" className="text-xs gap-1.5 pl-1">
-            <SumoAvatar
+            <RikishiIdentityLink
+              id={currentMentor.id}
+              name={currentMentor.shikona}
+              fallback={currentMentor.shikona}
               avatar={avatarOf(currentMentor)}
               size="xs"
-              fallback={currentMentor.shikona}
-            />
-            Mentor: {currentMentor.shikona} ({currentMentor.rank})
+            >
+              Mentor: {currentMentor.shikona} ({currentMentor.rank})
+            </RikishiIdentityLink>
           </Badge>
           <Button
             variant="ghost"

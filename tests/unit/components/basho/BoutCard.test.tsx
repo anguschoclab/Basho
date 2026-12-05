@@ -11,9 +11,9 @@ import type { MatchRowData } from "@/components/basho/boutCardTypes";
 import type { UIRikishi } from "@/presenters/rikishi/types";
 import { TACTIC_PROFILES } from "@/presenters/constants";
 
-vi.mock("@tanstack/react-router", () => ({
-  useNavigate: () => vi.fn(),
-}));
+vi.mock("@tanstack/react-router", async () =>
+  (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
+);
 
 vi.mock("@/components/bookmark/BookmarkButton", () => ({
   BookmarkButton: () => null,
@@ -64,13 +64,14 @@ describe("BoutCard characterization", () => {
     expect(onTacticChange).toHaveBeenCalledWith("bout-1", first.id);
   });
 
-  it("confirm badge fires onBoutClick", () => {
+  it("confirm badge fires onBoutClick with the exact match object", () => {
     const onBoutClick = vi.fn();
+    const match = makeMatch();
     render(
-      <BoutCard match={makeMatch()} idx={0} onTacticChange={vi.fn()} onBoutClick={onBoutClick} />
+      <BoutCard match={match} idx={0} onTacticChange={vi.fn()} onBoutClick={onBoutClick} />
     );
     fireEvent.click(screen.getByText(/Confirm & Sim Bout/));
-    expect(onBoutClick).toHaveBeenCalled();
+    expect(onBoutClick).toHaveBeenCalledWith(match);
   });
 
   it("resolved bout shows the kimarite name and no tactic panel", () => {
@@ -87,5 +88,34 @@ describe("BoutCard characterization", () => {
       <BoutCard match={makeMatch({ isPlayerBout: false })} idx={0} onTacticChange={vi.fn()} />
     );
     expect(screen.queryByText("Shikiri Prep: Set Tactic")).toBeNull();
+  });
+});
+
+describe("BoutCard rikishi identity navigation", () => {
+  it("links east and west names and avatars without opening bout detail", () => {
+    const onBoutClick = vi.fn();
+    const match = makeMatch({
+      result: { winner: "east", kimariteName: "yorikiri", kimarite: "yorikiri" },
+    });
+    const { container } = render(<BoutCard match={match} idx={0} onBoutClick={onBoutClick} />);
+
+    for (const [id, shikona] of [
+      ["east-1", "Eastuma"],
+      ["west-1", "Westama"],
+    ] as const) {
+      const nameLink = screen.getByRole("link", { name: shikona });
+      expect(nameLink.getAttribute("href")).toBe(`/rikishi/${id}`);
+      const avatarLink = screen.getByRole("link", { name: `View ${shikona} profile` });
+      expect(avatarLink.getAttribute("href")).toBe(`/rikishi/${id}`);
+      expect(avatarLink.querySelector("[data-avatar]")).not.toBeNull();
+      fireEvent.click(nameLink);
+      fireEvent.click(avatarLink);
+    }
+
+    expect(onBoutClick).not.toHaveBeenCalled();
+    expect(container.querySelector("button a")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: /View bout detail/ }));
+    expect(onBoutClick).toHaveBeenCalledTimes(1);
   });
 });
