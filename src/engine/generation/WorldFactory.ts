@@ -168,10 +168,10 @@ export function generateInitialWorld(seed: string): WorldState {
         worldRng,
         world.dayIndexGlobal
       );
-      world.economy.sponsorPool.koenkais.set(koenkai.koenkaiId, koenkai);
+      world.economy.sponsorPool.koenkais.set(koenkai.koenkaiId, koenkai); // @world-builder
       // Link heya to koenkai
-      heya.koenkaiId = koenkai.koenkaiId;
-      heya.koenkaiBand = koenkai.strengthBand;
+      heya.koenkaiId = koenkai.koenkaiId; // @world-builder
+      heya.koenkaiBand = koenkai.strengthBand; // @world-builder
     }
   }
 

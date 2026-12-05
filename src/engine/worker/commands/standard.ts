@@ -34,7 +34,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { CommandResult, EngineCommand } from "@/engine/worker/types";
 import type { WorkerRuntime } from "@/engine/worker/runtime";
 
-export interface StandardCommandOpts<C extends EngineCommand> {
+interface StandardCommandOpts<C extends EngineCommand> {
   /**
    * Optional gate — return a rejection reason to refuse the command, or
    * null/undefined to proceed. Evaluated before any mutation.
