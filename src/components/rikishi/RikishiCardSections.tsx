@@ -11,7 +11,7 @@ import { CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { RikishiName, StableName } from "@/components/shared/ClickableName";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
+import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
 import { Globe } from "lucide-react";
 import { ArchetypeBadge } from "@/components/rikishi/ArchetypeBadge";
 import { BookmarkButton } from "@/components/bookmark/BookmarkButton";
@@ -22,7 +22,7 @@ export function RikishiCardHeader({ rikishi }: { rikishi: UIRikishi }) {
     <CardHeader className="pb-2">
       <div className="flex justify-between items-start">
         <div className="flex items-center gap-3">
-          <SumoAvatar
+          <RikishiAvatarLink id={rikishi.id} name={rikishi.shikona}
             avatar={rikishi.avatar}
             size="md"
             expression={

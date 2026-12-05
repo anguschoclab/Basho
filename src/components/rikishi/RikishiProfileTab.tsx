@@ -26,6 +26,7 @@ import { assessAishoCompatibility, projectPersonUranai, type WorldState } from "
 import { RankBadge } from "@/components/rikishi/RankBadge";
 import { KihakuStatRow } from "@/components/rikishi/KihakuStatRow";
 import { RikishiUranaiCard } from "@/components/rikishi/RikishiUranaiCard";
+import { RikishiLink } from "@/components/shared/RikishiEntityLink";
 
 // ── Scout Note Generator ──────────────────────────────────────────────────────
 
@@ -300,9 +301,9 @@ export function RikishiProfileTab({
             {(tachimochi || tsuyuharai) && (
               <div className="flex items-center gap-1 text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
                 <Sword className="h-3 w-3" />
-                {tachimochi && <span>Tachimochi: {tachimochi.shikona}</span>}
+                {tachimochi && <span>Tachimochi: <RikishiLink id={tachimochi.id} name={tachimochi.shikona} /></span>}
                 {tachimochi && tsuyuharai && <span className="text-border">|</span>}
-                {tsuyuharai && <span>Tsuyuharai: {tsuyuharai.shikona}</span>}
+                {tsuyuharai && <span>Tsuyuharai: <RikishiLink id={tsuyuharai.id} name={tsuyuharai.shikona} /></span>}
               </div>
             )}
           </div>

@@ -25,6 +25,7 @@ import type { WorldState } from "@/presenters/uiDigest";
 import { getAllRikishi } from "@/presenters/reads";
 import { DIVISION_ORDER } from "@/presenters/constants";
 import type { Rikishi } from "@/engine/types/rikishi";
+import { RikishiLink } from "@/components/shared/RikishiEntityLink";
 
 const STAT_KEYS = [
   ["power", "Power"],
@@ -95,7 +96,7 @@ function RikishiCard({ rikishi }: { rikishi: Rikishi }) {
     <Card className="paper">
       <CardHeader className="pb-2">
         <CardTitle className="flex items-center justify-between">
-          <span className="text-xl font-display">{rikishi.shikona}</span>
+          <span className="text-xl font-display"><RikishiLink id={rikishi.id} name={rikishi.shikona} /></span>
           <Badge variant="outline" className="capitalize">
             <GlossaryTip termId={rikishi.rank}>{rikishi.rank}</GlossaryTip> {rikishi.side}
           </Badge>
@@ -168,7 +169,7 @@ export default function RikishiComparePage() {
             <CardContent>
               {h2h && (h2h.aWins > 0 || h2h.bWins > 0) ? (
                 <p className="font-mono text-center text-lg">
-                  {a.shikona} {h2h.aWins} — {h2h.bWins} {b.shikona}
+                  <><RikishiLink id={a.id} name={a.shikona} /> {h2h.aWins} — {h2h.bWins} <RikishiLink id={b.id} name={b.shikona} /></>
                 </p>
               ) : (
                 <p className="text-sm text-muted-foreground text-center">No recorded meetings.</p>

@@ -5,10 +5,10 @@
  */
 
 import { cn } from "@/lib/utils";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import { useGame } from "@/state/game/useGame";
 import { resolveAvatar, rikishiStageInput } from "@/presenters/projections/avatarProjections";
 import type { GlobalCupMatch } from "@/engine/types/globalCup";
+import { RikishiAvatarLink, RikishiLink } from "@/components/shared/RikishiEntityLink";
 
 /** Resolves a rikishi avatar chip from world state by id. */
 function BracketAvatarChip({ rikishiId, name }: { rikishiId: string; name: string }) {
@@ -22,7 +22,7 @@ function BracketAvatarChip({ rikishiId, name }: { rikishiId: string; name: strin
         ...rikishiStageInput(rikishi, state.world?.year ?? 0),
       })
     : undefined;
-  return <SumoAvatar avatar={avatar} size="xs" fallback={name} />;
+  return <RikishiAvatarLink id={rikishiId} name={name} avatar={avatar} size="xs" fallback={name} />;
 }
 
 interface GlobalCupBracketProps {
@@ -58,7 +58,7 @@ function MatchCard({
         <span className="font-mono text-[10px] text-muted-foreground">E</span>
         <span className="truncate flex items-center gap-1">
           <BracketAvatarChip rikishiId={match.eastRikishiId} name={eastName} />
-          {eastName}
+          <RikishiLink id={match.eastRikishiId} name={eastName} />
         </span>
         {isEastWinner && <span className="text-success">●</span>}
       </div>
@@ -76,7 +76,7 @@ function MatchCard({
         <span className="font-mono text-[10px] text-muted-foreground">W</span>
         <span className="truncate flex items-center gap-1">
           <BracketAvatarChip rikishiId={match.westRikishiId} name={westName} />
-          {westName}
+          <RikishiLink id={match.westRikishiId} name={westName} />
         </span>
         {isWestWinner && <span className="text-success">●</span>}
       </div>

@@ -10,7 +10,7 @@ import type { BoutResult } from "@/engine/types/basho";
 import type { UIRikishi } from "@/presenters/rikishi/types";
 import { Badge } from "@/components/ui/badge";
 import { RikishiName } from "@/components/shared/ClickableName";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
+import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
 import { Trophy, Zap, Timer, Shield } from "lucide-react";
 import { formatStance } from "@/presenters/uiDigest";
 import { KimariteTag } from "@/components/ui/KimariteTag";
@@ -43,12 +43,12 @@ export function WinnerReveal({
         <div className="flex items-center justify-center gap-6 mb-3">
           {east && (
             <div className="flex flex-col items-center gap-1">
-              <SumoAvatar
+              <RikishiAvatarLink id={east.id} name={east.shikona}
                 avatar={east.avatar}
                 size="xl"
                 expression="neutral"
                 fallback={east.shikona}
-                className="border-2 border-east/50 shadow-xs"
+                avatarClassName="border-2 border-east/50 shadow-xs"
               />
               <span className="text-xs text-muted-foreground">East</span>
             </div>
@@ -56,12 +56,12 @@ export function WinnerReveal({
           <div className="text-2xl font-bold text-muted-foreground">△</div>
           {west && (
             <div className="flex flex-col items-center gap-1">
-              <SumoAvatar
+              <RikishiAvatarLink id={west.id} name={west.shikona}
                 avatar={west.avatar}
                 size="xl"
                 expression="neutral"
                 fallback={west.shikona}
-                className="border-2 border-west/50 shadow-xs"
+                avatarClassName="border-2 border-west/50 shadow-xs"
               />
               <span className="text-xs text-muted-foreground">West</span>
             </div>
@@ -93,12 +93,12 @@ export function WinnerReveal({
       <div className="flex items-center justify-center gap-6 mb-3">
         {winner && (
           <div className="flex flex-col items-center gap-1">
-            <SumoAvatar
+            <RikishiAvatarLink id={winner.id} name={winner.shikona}
               avatar={winner.avatar}
               size="xl"
               expression="confident"
               fallback={winner.shikona}
-              className="border-2 border-gold/50 shadow-lg"
+              avatarClassName="border-2 border-gold/50 shadow-lg"
             />
             <span className="text-xs text-muted-foreground">Winner</span>
           </div>
@@ -106,12 +106,12 @@ export function WinnerReveal({
         <div className="text-2xl font-bold text-muted-foreground">VS</div>
         {loser && (
           <div className="flex flex-col items-center gap-1">
-            <SumoAvatar
+            <RikishiAvatarLink id={loser.id} name={loser.shikona}
               avatar={loser.avatar}
               size="xl"
               expression="neutral"
               fallback={loser.shikona}
-              className="border-2 border-muted opacity-70"
+              avatarClassName="border-2 border-muted opacity-70"
             />
             <span className="text-xs text-muted-foreground">Loser</span>
           </div>

@@ -1,11 +1,11 @@
 // HoFInductionCeremony.tsx — Hall of Fame induction narrative ceremony
 import { Badge } from "@/components/ui/badge";
 import { RikishiName, StableName } from "@/components/shared/ClickableName";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import { resolveAvatar } from "@/presenters/projections/avatarProjections";
 import { Trophy, Shield, Target } from "lucide-react";
 import type { HoFCategory, HoFInductee } from "@/presenters/types";
 import { NarrativeCeremonyDialog } from "@/components/ceremony/NarrativeCeremonyDialog";
+import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
 
 const CATEGORY_CEREMONY: Record<
   HoFCategory,
@@ -78,7 +78,7 @@ export function HoFInductionCeremony({
       cardClassName="flex items-center gap-4 p-4 rounded-lg bg-muted/60 border"
       cardContent={
         <>
-          <SumoAvatar
+          <RikishiAvatarLink id={inductee.rikishiId} name={inductee.shikona}
             avatar={resolveAvatar({
               id: inductee.rikishiId,
               role: "rikishi",
@@ -88,7 +88,7 @@ export function HoFInductionCeremony({
             size="xl"
             fallback={inductee.shikona}
             expression={inductee.category === "champion" ? "confident" : "determined"}
-            className={`border-2 ${ceremony.color}`}
+            avatarClassName={`border-2 ${ceremony.color}`}
           />
           <div>
             <p className="text-xl font-display font-bold">

@@ -8,7 +8,7 @@ import { useMemo } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useGame } from "@/state/game/useGame";
 import { Trophy, Users, Calendar } from "lucide-react";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
+import { RikishiIdentityLink } from "@/components/shared/RikishiEntityLink";
 import { resolveAvatar, rikishiStageInput } from "@/presenters/projections/avatarProjections";
 import { BaseWidget } from "@/components/dashboard/BaseWidget";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -78,7 +78,7 @@ export function GlobalCupWidget() {
                 <span className="text-[10px] uppercase text-muted-foreground">Champion</span>
                 <div className="font-bold text-gold flex items-center gap-2 mt-1">
                   <RikishiIdentityLink
-                    id={champion?.id}
+                    id={champion?.id ?? ""}
                     name={champion?.shikona || "—"}
                     avatar={
                       champion

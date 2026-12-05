@@ -9,8 +9,7 @@ import type { ReactNode } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Trophy, Medal, Award, Star } from "lucide-react";
-import { RikishiName, StableName } from "@/components/shared/ClickableName";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
+import { StableName } from "@/components/shared/ClickableName";
 import { resolveAvatar, rikishiStageInput } from "@/presenters/projections/avatarProjections";
 import type { AvatarRenderData } from "@/engine/types/avatar";
 import { BASHO_CALENDAR, getBashoByNumber, getBashoIndex } from "@/presenters/uiDigest";
@@ -21,6 +20,7 @@ import type { Rikishi } from "@/engine/types/rikishi";
 import { getHeya } from "@/presenters/reads";
 import type { WorldState } from "@/presenters/uiDigest";
 import type { HistoryRecord } from "@/components/history/historySort";
+import { RikishiIdentityLink } from "@/components/shared/RikishiEntityLink";
 
 /**
  * Converts yen to millions when the input is finite, otherwise returns null.
@@ -126,12 +126,13 @@ export function BashoHistoryCard({
                 <span className="text-sm font-medium text-gold">優勝 Yūshō</span>
               </div>
               <div className="font-display text-xl font-bold flex items-center gap-2">
-                <SumoAvatar
+                <RikishiIdentityLink
+                  id={yushoRikishi.id}
+                  name={yushoRikishi.shikona}
+                  fallback={yushoRikishi.shikona}
                   avatar={avatarOf(yushoRikishi)}
                   size="sm"
-                  fallback={yushoRikishi.shikona}
                 />
-                <RikishiName id={yushoRikishi.id} name={yushoRikishi.shikona} />
               </div>
               <div className="text-sm text-muted-foreground">
                 {safeRankJa(yushoRikishi.rank)} •{" "}
@@ -162,8 +163,13 @@ export function BashoHistoryCard({
                   .filter((e): e is { rid: string; rikishi: Rikishi } => e.rikishi !== null)
                   .map(({ rid, rikishi }) => (
                     <div key={rid} className="font-display flex items-center gap-2">
-                      <SumoAvatar avatar={avatarOf(rikishi)} size="xs" fallback={rikishi.shikona} />
-                      <RikishiName id={rid} name={rikishi.shikona} />
+                      <RikishiIdentityLink
+                        id={rid}
+                        name={rikishi.shikona}
+                        fallback={rikishi.shikona}
+                        avatar={avatarOf(rikishi)}
+                        size="xs"
+                      />
                     </div>
                   ))}
               </div>
@@ -206,8 +212,13 @@ function PrizeCell({
         <div className="text-sm font-display flex flex-col items-center gap-1">
           {winners.map((r) => (
             <div key={r.id} className="flex items-center justify-center gap-1.5">
-              <SumoAvatar avatar={avatarOf(r)} size="xs" fallback={r.shikona} />
-              <RikishiName id={r.id} name={r.shikona} />
+              <RikishiIdentityLink
+                id={r.id}
+                name={r.shikona}
+                fallback={r.shikona}
+                avatar={avatarOf(r)}
+                size="xs"
+              />
             </div>
           ))}
         </div>

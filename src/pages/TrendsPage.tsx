@@ -25,6 +25,7 @@ import { Badge } from "@/components/ui/badge";
 import type { EraTone } from "@/presenters/projections/eraTone";
 import { ERA_TONE_DESCRIPTIONS } from "@/presenters/projections/eraTone";
 import { isSekitoriDivision } from "@/constants/engine/rankDisplay";
+import { RikishiLink } from "@/components/shared/RikishiEntityLink";
 
 const TONE_LABELS: Record<EraTone, string> = {
   classic: "CLASSIC (Yotsu)",
@@ -253,7 +254,7 @@ function LeagueLeaders({ world }: { world: WorldState }) {
                 className="flex items-center justify-between py-1.5 border-b border-border/40 last:border-0"
               >
                 <span className="text-sm">
-                  {r.shikona} <span className="text-muted-foreground text-xs">· {r.rank}</span>
+                  <RikishiLink id={r.id} name={r.shikona} /> <span className="text-muted-foreground text-xs">· {r.rank}</span>
                 </span>
                 <span className="font-mono text-sm">
                   {wins}–{losses}

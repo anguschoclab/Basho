@@ -9,7 +9,6 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Dumbbell, AlertTriangle, Zap } from "lucide-react";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import type { AvatarRenderData } from "@/engine/types/avatar";
 import { RikishiIdentityLink } from "@/components/shared/RikishiEntityLink";
 
@@ -47,22 +46,15 @@ export function WeightJourneyCard({ journey, shikona, avatar, rikishiId }: Props
             </Badge>
           )}
         </div>
-        <p className="text-sm text-muted-foreground flex items-center gap-2">
-          {rikishiId ? (
-            <RikishiIdentityLink
-              id={rikishiId}
-              name={shikona}
-              fallback={shikona}
-              avatar={avatar}
-              size="xs"
-            />
-          ) : (
-            <>
-              <SumoAvatar avatar={avatar} size="xs" fallback={shikona} />
-              {shikona}
-            </>
-          )}
-        </p>
+        <div className="text-sm text-muted-foreground flex items-center gap-2">
+          <RikishiIdentityLink
+            id={rikishiId ?? ""}
+            name={shikona}
+            fallback={shikona}
+            avatar={avatar}
+            size="xs"
+          />
+        </div>
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="flex justify-between text-sm">

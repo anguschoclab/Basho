@@ -4,7 +4,7 @@ import { RikishiName } from "@/components/shared/ClickableName";
 import { RankChangeIndicator } from "@/components/banzuke/RankChangeIndicator";
 import type { UIRosterEntry } from "@/presenters/rikishi/types";
 import { TooltipWrap } from "@/components/ui/tooltip-wrap";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
+import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
 import { KeshoMiniIndicator } from "@/components/kesho/KeshoMiniIndicator";
 
 interface Props {
@@ -39,7 +39,7 @@ export const RikishiCell = memo(function RikishiCell({
             <span className="shrink-0 h-1.5 w-1.5 rounded-full bg-primary animate-pulse-glow cursor-help" />
           </TooltipWrap>
         )}
-        <SumoAvatar avatar={entry.avatar} size="xs" fallback={entry.shikona} />
+        <RikishiAvatarLink id={entry.id} name={entry.shikona} avatar={entry.avatar} size="xs" fallback={entry.shikona} />
         {/* Kesho indicator for sekitori */}
         {entry.keshoMawashi && (
           <TooltipWrap content={`Kesho-mawashi (${entry.keshoMawashi.tier})`} side="top">

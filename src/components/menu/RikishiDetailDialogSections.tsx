@@ -6,7 +6,7 @@
  */
 
 import { Badge } from "@/components/ui/badge";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
+import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
 import {
   MapPin,
   Calendar,
@@ -39,11 +39,11 @@ export function DossierHeader({ rikishi }: { rikishi: UIRikishi }) {
         {rikishi.rank}
       </div>
       <div className="space-y-2 relative z-10 flex items-center gap-4">
-        <SumoAvatar
+        <RikishiAvatarLink id={rikishi.id} name={rikishi.shikona}
           avatar={rikishi.avatar}
           size="xl"
           fallback={rikishi.shikona}
-          className="border-2 border-on-scrim/20"
+          avatarClassName="border-2 border-on-scrim/20"
         />
         <div className="space-y-2">
           <div className="flex items-center gap-2">

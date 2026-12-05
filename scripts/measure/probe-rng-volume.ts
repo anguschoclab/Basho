@@ -10,7 +10,7 @@ import { BardEngine } from "@/engine/bard/BardEngine";
 // sampling profile. Lightweight proxy: count rngFromSeed/rngForWorld invocations
 // with a prototype-free counter injected through module state.
 await BardEngine.loadDomains();
-let world: any = generateInitialWorld("probe-rng-vol");
+let world = generateInitialWorld("probe-rng-vol");
 world = { ...world, playerHeyaId: world.heyas.keys().next().value };
 // measure boundary vs non-boundary day cost across a year boundary
 const samples: { day: number; ms: number; boundary: boolean }[] = [];

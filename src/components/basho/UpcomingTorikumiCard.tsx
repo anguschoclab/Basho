@@ -11,6 +11,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { CalendarClock } from "lucide-react";
 import type { BoutMatchUI } from "@/presenters/types";
+import { RikishiLink } from "@/components/shared/RikishiEntityLink";
 
 export function UpcomingTorikumiCard({
   day,
@@ -64,7 +65,7 @@ export function UpcomingTorikumiCard({
                     : "border-border/50 bg-background/60 text-muted-foreground"
                 }`}
               >
-                {m.eastRikishi.shikona} vs {m.westRikishi.shikona}
+                <><RikishiLink id={m.eastRikishi.id} name={m.eastRikishi.shikona} /> vs <RikishiLink id={m.westRikishi.id} name={m.westRikishi.shikona} /></>
               </span>
             ))}
           </div>

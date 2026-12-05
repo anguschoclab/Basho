@@ -4,7 +4,7 @@ import { getLineageTree } from "@/presenters/reads";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Crown, ChevronDown } from "lucide-react";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
+import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
 import { resolveAvatar } from "@/presenters/projections/avatarProjections";
 import { getRikishiAnywhere } from "@/presenters/reads";
 import type { AvatarRenderData } from "@/engine/types/avatar";
@@ -80,11 +80,11 @@ export const LineageTree = ({ rikishiId }: LineageTreeProps) => {
             <React.Fragment key={node.id}>
               <div className="flex items-center gap-4 group">
                 <div className="relative flex flex-col items-center">
-                  <SumoAvatar
+                  <RikishiAvatarLink id={node.id} name={node.shikona}
                     avatar={avatarById.get(node.id)}
                     size="md"
                     fallback={node.shikona}
-                    className="border-2 border-border group-hover:border-gold transition-colors"
+                    avatarClassName="border-2 border-border group-hover:border-gold transition-colors"
                   />
                   {index < lineage.length - 1 && <div className="w-0.5 h-8 bg-border" />}
                 </div>

@@ -18,6 +18,7 @@ import {
   type RikishiCouncilProjection,
   type RikishiCouncilMotionType,
 } from "@/presenters/projections/governanceProjections";
+import { RikishiLink } from "@/components/shared/RikishiEntityLink";
 
 export function RikishiCouncilPanel({
   heyaId,
@@ -58,7 +59,7 @@ export function RikishiCouncilPanel({
             </div>
             {council.kaicho && (
               <Badge variant="outline" className="text-xs font-mono">
-                Kaichō: {council.kaicho.shikona} ({council.kaicho.rank})
+                Kaichō: <RikishiLink id={council.kaicho.rikishiId} name={council.kaicho.shikona} /> ({council.kaicho.rank})
               </Badge>
             )}
           </div>
@@ -76,7 +77,7 @@ export function RikishiCouncilPanel({
                   }`}
                 >
                   {d.role === "kaicho" ? "会長 · " : ""}
-                  {d.shikona} ({d.division === "makuuchi" ? "Makuuchi" : "Juryo"}
+                  <RikishiLink id={d.rikishiId} name={d.shikona} /> ({d.division === "makuuchi" ? "Makuuchi" : "Juryo"}
                   {d.heyaName ? ` · ${d.heyaName}` : ""})
                 </span>
               ))}

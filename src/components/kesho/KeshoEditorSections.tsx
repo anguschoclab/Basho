@@ -9,13 +9,13 @@ import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Badge } from "@/components/ui/badge";
 import { Sparkles } from "lucide-react";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import type { KeshoMawashi, TraditionalMotif } from "@/engine/types/keshoMawashi";
 import type { AvatarIdentity } from "@/engine/types/avatar";
 import { resolveAvatar } from "@/presenters/projections/avatarProjections";
 import { cn } from "@/lib/utils";
 import { MOTIFS, PRESET_PALETTES } from "@/components/kesho/keshoEditorData";
 import { KESHO_COLORS } from "@/constants/ui/drawingPalette";
+import { RikishiAvatarLink, RikishiLink } from "@/components/shared/RikishiEntityLink";
 
 /** Left pane — live avatar preview plus design-summary badges. */
 export function KeshoPreview({
@@ -41,12 +41,12 @@ export function KeshoPreview({
       <div className="relative z-10 text-center space-y-4">
         {/* Large Preview */}
         <div className="p-8 rounded-full bg-background border border-primary/10 shadow-2xl">
-          <SumoAvatar avatar={previewAvatar} size="xl" expression="determined" />
+          <RikishiAvatarLink id={rikishi.id} name={rikishi.shikona} avatar={previewAvatar} size="xl" expression="determined" />
         </div>
 
         <div>
           <h3 className="font-display font-bold text-2xl uppercase tracking-tight">
-            {rikishi.shikona}
+            <RikishiLink id={rikishi.id} name={rikishi.shikona} />
           </h3>
           <p className="text-sm text-muted-foreground uppercase tracking-widest font-medium">
             Design Preview

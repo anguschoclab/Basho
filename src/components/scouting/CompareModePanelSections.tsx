@@ -11,12 +11,12 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Sword, RotateCcw, TrendingUp, TrendingDown, Minus } from "lucide-react";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import { cn } from "@/lib/utils";
 import type {
   PublicInjuryAvailability,
   PublicAvailabilityStatus,
 } from "@/presenters/rikishi/transformers/publicInjury";
+import { RikishiAvatarLink, RikishiLink } from "@/components/shared/RikishiEntityLink";
 
 /**
  * Minimal contract for one side of the comparison panel. Both `UIRikishi`
@@ -64,9 +64,9 @@ export function CompareRikishiHeader({
         highlight ? "bg-primary/5 border-primary/20" : "bg-muted/20 border-primary/10"
       )}
     >
-      <SumoAvatar avatar={rikishi.avatar} size="xl" className="mx-auto" expression="neutral" />
+      <RikishiAvatarLink id={rikishi.id} name={rikishi.shikona ?? rikishi.name ?? "—"} avatar={rikishi.avatar} size="xl" avatarClassName="mx-auto" expression="neutral" />
       <h3 className={cn("font-display font-bold text-lg", highlight && "text-primary")}>
-        {rikishi.shikona ?? rikishi.name}
+        <RikishiLink id={rikishi.id} name={rikishi.shikona ?? rikishi.name ?? "—"} />
       </h3>
       {rikishi.heyaName && (
         <p className="text-[10px] uppercase tracking-widest text-muted-foreground">

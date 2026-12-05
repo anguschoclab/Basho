@@ -12,7 +12,6 @@
 
 import { Badge } from "@/components/ui/badge";
 import { RikishiName } from "@/components/shared/ClickableName";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import { Button } from "@/components/ui/button";
 import { Swords } from "lucide-react";
 import type { BoutPreviewUI } from "@/presenters/projections/boutPreviewUI";
@@ -20,6 +19,7 @@ import type { UIRikishi } from "@/presenters/rikishi/types";
 import type { H2HRecentMeeting } from "@/engine/types/records";
 import { HEAT_CONFIG } from "@/components/basho/boutCardTypes";
 import { toRivalryHeatBand } from "@/presenters/format";
+import { RikishiIdentityLink } from "@/components/shared/RikishiEntityLink";
 
 interface BoutPreMatchOverlayProps {
   preview: BoutPreviewUI;
@@ -175,28 +175,22 @@ export function BoutPreMatchOverlay({ preview, onDismiss, onBegin }: BoutPreMatc
           {showHeat && (
             <div className="flex items-center gap-3">
               <div className="text-right">
-                <SumoAvatar
-                  avatar={eastRikishi.avatar}
-                  size="md"
-                  fallback={eastRikishi.shikona}
-                  className="mb-1"
-                />
-                <RikishiName
+                <RikishiIdentityLink
                   id={eastRikishi.id}
                   name={eastRikishi.shikona}
+                  fallback={eastRikishi.shikona}
+                  avatar={eastRikishi.avatar}
+                  size="md"
                   className="font-bold text-sm"
                 />
               </div>
               <div className="text-left">
-                <SumoAvatar
-                  avatar={westRikishi.avatar}
-                  size="md"
-                  fallback={westRikishi.shikona}
-                  className="mb-1"
-                />
-                <RikishiName
+                <RikishiIdentityLink
                   id={westRikishi.id}
                   name={westRikishi.shikona}
+                  fallback={westRikishi.shikona}
+                  avatar={westRikishi.avatar}
+                  size="md"
                   className="font-bold text-sm"
                 />
               </div>

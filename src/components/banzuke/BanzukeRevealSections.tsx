@@ -9,7 +9,7 @@ import { motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import { ArrowUp, ArrowDown, Minus, Star, ArrowRight } from "lucide-react";
 import { RikishiName } from "@/components/shared/ClickableName";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
+import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
 
 import type { BanzukeRevealEntry } from "@/presenters/projections/recapBanzukeRevealProjections";
 
@@ -64,7 +64,7 @@ export function RevealEntryCard({ entry, isCurrent }: { entry: RevealEntry; isCu
       }`}
     >
       <div className="flex items-center gap-3">
-        <SumoAvatar avatar={entry.avatar} size="md" fallback={entry.shikona} />
+        <RikishiAvatarLink id={entry.id} name={entry.shikona} avatar={entry.avatar} size="md" fallback={entry.shikona} />
         <div className="flex flex-col">
           <span className="text-xs text-muted-foreground uppercase font-bold tabular-nums">
             Rank Change

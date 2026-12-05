@@ -12,7 +12,7 @@ import {
   TacticPrepPanel,
 } from "@/components/basho/boutCardComponents";
 import { activationKeyHandler } from "@/lib/a11y";
-import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
+import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 
 export const BoutCard = React.memo(
   ({
@@ -55,12 +55,11 @@ export const BoutCard = React.memo(
             <Star className="h-3.5 w-3.5 text-primary shrink-0" fill="currentColor" />
           )}
 
-          <RikishiAvatarLink
-            id={match.east.id}
-            name={match.east.shikona}
-            fallback={match.east.shikona}
+          <SumoAvatar
             avatar={match.east.avatar}
             size="sm"
+            fallback={match.east.shikona}
+            expression={match.east.condition < 50 ? "intense" : "neutral"}
           />
           <RikishiSide
             rikishi={match.east}
@@ -75,12 +74,11 @@ export const BoutCard = React.memo(
             side="west"
             isWinner={!match.result?.isDraw && match.result?.winner === "west"}
           />
-          <RikishiAvatarLink
-            id={match.west.id}
-            name={match.west.shikona}
-            fallback={match.west.shikona}
+          <SumoAvatar
             avatar={match.west.avatar}
             size="sm"
+            fallback={match.west.shikona}
+            expression={match.west.condition < 50 ? "intense" : "neutral"}
           />
 
           <div className="shrink-0 ml-1 flex items-center gap-1.5">

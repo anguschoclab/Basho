@@ -12,12 +12,12 @@ import { GlobalCupParticipantCard } from "@/components/economy/GlobalCupParticip
 import { ProgressArc } from "@/components/charts/ProgressArc";
 import { GlobalCupDashboardStats } from "@/components/charts/GlobalCupStats";
 import { EventFeed } from "@/components/dashboard/EventFeed";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import { useGame } from "@/state/game/useGame";
 import { resolveAvatar, rikishiStageInput } from "@/presenters/projections/avatarProjections";
 import type { GlobalCupParticipant } from "@/engine/types/globalCup";
 import type { WorldState } from "@/presenters/uiDigest";
 import type { projectGlobalCup } from "@/presenters/projections/globalCupProjections";
+import { RikishiAvatarLink, RikishiLink } from "@/components/shared/RikishiEntityLink";
 
 type GlobalCupState = NonNullable<WorldState["competition"]["globalCup"]>;
 type CupProjection = ReturnType<typeof projectGlobalCup>;
@@ -200,7 +200,9 @@ export function CupChampionBanner({
     <div className="p-6 rounded-lg bg-gold/10 border border-gold/30">
       <div className="flex items-center gap-4">
         <Trophy className="h-12 w-12 text-gold" />
-        <SumoAvatar
+        <RikishiAvatarLink
+          id={cup.championId}
+          name={rikishiNames.get(cup.championId) || "?"}
           avatar={championAvatar}
           size="xl"
           fallback={rikishiNames.get(cup.championId) || "?"}
@@ -210,7 +212,7 @@ export function CupChampionBanner({
             {cup.year} Champion
           </div>
           <div className="text-2xl font-display font-bold text-gold">
-            {rikishiNames.get(cup.championId) || "—"}
+            <RikishiLink id={cup.championId} name={rikishiNames.get(cup.championId) || "—"} />
           </div>
           <div className="text-sm text-muted-foreground">Winner of the Global Cup - 世界大相撲</div>
         </div>

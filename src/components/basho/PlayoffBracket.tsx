@@ -1,11 +1,10 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Trophy } from "lucide-react";
-import { RikishiName } from "@/components/shared/ClickableName";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import { resolveAvatar, rikishiStageInput } from "@/presenters/projections/avatarProjections";
 import type { MatchSchedule } from "@/engine/types/index";
 import type { WorldState } from "@/presenters/uiDigest";
 import type { Rikishi } from "@/engine/types/rikishi";
+import { RikishiAvatarLink, RikishiIdentityLink } from "@/components/shared/RikishiEntityLink";
 
 interface PlayoffBracketProps {
   matches: MatchSchedule[];
@@ -57,7 +56,7 @@ export function PlayoffBracket({ matches, world }: PlayoffBracketProps) {
               Champion via Playoff
             </p>
             <div className="flex items-center justify-center gap-3">
-              <SumoAvatar avatar={avatarOf(champion)} size="md" fallback={champion.shikona} />
+              <RikishiAvatarLink id={champion.id} name={champion.shikona} avatar={avatarOf(champion)} size="md" fallback={champion.shikona} />
               <p className="text-xl font-display font-bold">{champion.shikona}</p>
             </div>
             {finalMatch?.result && (
@@ -92,10 +91,12 @@ export function PlayoffBracket({ matches, world }: PlayoffBracketProps) {
                         }`}
                       >
                         <div className="w-1 h-4 rounded-full bg-east" />
-                        <SumoAvatar avatar={avatarOf(east)} size="xs" fallback={east?.shikona} />
-                        <RikishiName
+                        <RikishiIdentityLink
                           id={m.eastRikishiId}
                           name={east?.shikona || "???"}
+                          fallback={east?.shikona}
+                          avatar={avatarOf(east)}
+                          size="xs"
                           className={eastWon ? "font-bold" : ""}
                         />
                         {eastWon && <Trophy className="h-3 w-3 text-gold ml-auto" />}
@@ -107,10 +108,12 @@ export function PlayoffBracket({ matches, world }: PlayoffBracketProps) {
                         }`}
                       >
                         <div className="w-1 h-4 rounded-full bg-west" />
-                        <SumoAvatar avatar={avatarOf(west)} size="xs" fallback={west?.shikona} />
-                        <RikishiName
+                        <RikishiIdentityLink
                           id={m.westRikishiId}
                           name={west?.shikona || "???"}
+                          fallback={west?.shikona}
+                          avatar={avatarOf(west)}
+                          size="xs"
                           className={westWon ? "font-bold" : ""}
                         />
                         {westWon && <Trophy className="h-3 w-3 text-gold ml-auto" />}

@@ -10,6 +10,7 @@ import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Globe, GraduationCap, MapPin, TrendingUp, Users, Trophy } from "lucide-react";
 import { SumoAvatar } from "@/components/avatar/SumoAvatar";
+import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
 import { Link } from "@tanstack/react-router";
 import { type FacilityId } from "@/engine/types/infrastructure";
 import { FACILITY_REGISTRY } from "@/presenters/constants";
@@ -164,7 +165,7 @@ export function GlobalCupCard({
               variant="outline"
               className="text-[10px] border-gold/30 text-gold flex items-center gap-1.5 py-1 pl-1"
             >
-              <SumoAvatar avatar={p.avatar} size="xs" fallback={p.shikona} />#{p.seed} {p.shikona}
+              <RikishiAvatarLink id={p.rikishiId} name={p.shikona} avatar={p.avatar} size="xs" fallback={p.shikona} />#{p.seed} {p.shikona}
             </Badge>
           ))}
         </div>

@@ -1,12 +1,11 @@
 import { useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { KeshoMawashiDisplay } from "@/components/kesho/KeshoMawashiDisplay";
-import { RikishiName } from "@/components/shared/ClickableName";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import { resolveAvatar, rikishiStageInput } from "@/presenters/projections/avatarProjections";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { Badge } from "@/components/ui/badge";
 import { Palette, Award, ShieldCheck } from "lucide-react";
+import { RikishiIdentityLink } from "@/components/shared/RikishiEntityLink";
 
 interface KeshoMawashiGalleryProps {
   world: {
@@ -68,7 +67,10 @@ export function KeshoMawashiGallery({ world, heyaId }: KeshoMawashiGalleryProps)
             <CardHeader className="p-4 pb-0 flex flex-row items-center justify-between space-y-0">
               <div className="space-y-1">
                 <CardTitle className="text-sm flex items-center gap-2">
-                  <SumoAvatar
+                  <RikishiIdentityLink
+                    id={rikishi.id}
+                    name={rikishi.shikona}
+                    fallback={rikishi.shikona}
                     avatar={resolveAvatar({
                       id: rikishi.id,
                       stored: rikishi.avatarConfig,
@@ -76,11 +78,6 @@ export function KeshoMawashiGallery({ world, heyaId }: KeshoMawashiGalleryProps)
                       ...rikishiStageInput(rikishi, world.year),
                     })}
                     size="xs"
-                    fallback={rikishi.shikona}
-                  />
-                  <RikishiName
-                    id={rikishi.id}
-                    name={rikishi.shikona}
                     className="hover:text-primary transition-colors"
                   />
                 </CardTitle>

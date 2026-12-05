@@ -4,6 +4,10 @@ import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import { TsukebitoPanel } from "@/components/training/TsukebitoPanel";
 import type { TsukebitoProjection } from "@/presenters/projections/tsukebitoProjections";
 
+vi.mock("@tanstack/react-router", async () =>
+  (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
+);
+
 function makeProjection(overrides: Partial<TsukebitoProjection> = {}): TsukebitoProjection {
   return {
     assignments: [],

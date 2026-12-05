@@ -4,9 +4,9 @@ import { GlobalCupWidget } from "@/components/dashboard/GlobalCupWidget";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import * as GameContext from "@/state/game/useGame";
 
-vi.mock("@tanstack/react-router", () => ({
-  useNavigate: () => vi.fn(),
-}));
+vi.mock("@tanstack/react-router", async () =>
+  (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
+);
 
 vi.mock("@/state/game/useGame");
 
@@ -89,6 +89,6 @@ describe("GlobalCupWidget", () => {
       })
     );
     renderWidget();
-    expect(screen.getByText("—")).toBeTruthy();
+    expect(screen.getAllByText("—").length).toBeGreaterThan(0);
   });
 });

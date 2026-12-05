@@ -21,6 +21,7 @@ import { needsScheduleForDay } from "@/presenters/uiDigest";
 import { DIVISIONS, DIVISION_NAMES } from "@/constants/engine/rankDisplay";
 import { getRikishi } from "@/presenters/reads";
 import type { WorldState } from "@/presenters/uiDigest";
+import { RikishiLink } from "@/components/shared/RikishiEntityLink";
 
 type BashoMatch = NonNullable<WorldState["competition"]["basho"]>["matches"][number];
 
@@ -121,7 +122,7 @@ function MatchCard({
           <div
             className={`font-bold text-lg ${result && !result.isDraw && result.winner === "east" ? "text-primary" : ""}`}
           >
-            {east?.shikona || match.eastRikishiId}
+            <RikishiLink id={match.eastRikishiId} name={east?.shikona || match.eastRikishiId} />
           </div>
           <div className="text-sm text-muted-foreground">
             East{callupIsEast && callupLabel ? ` · ${callupLabel}` : ""}
@@ -150,7 +151,7 @@ function MatchCard({
           <div
             className={`font-bold text-lg ${result && !result.isDraw && result.winner === "west" ? "text-primary" : ""}`}
           >
-            {west?.shikona || match.westRikishiId}
+            <RikishiLink id={match.westRikishiId} name={west?.shikona || match.westRikishiId} />
           </div>
           <div className="text-sm text-muted-foreground">
             West{callupIsWest && callupLabel ? ` · ${callupLabel}` : ""}

@@ -27,7 +27,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { GlossaryTip } from "@/components/ui/GlossaryTip";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
+import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
 import { BoutNarrativeModal } from "@/components/basho/BoutNarrativeModal";
 import {
   Play,
@@ -359,7 +359,7 @@ export function BashoStandingsSidebar({
                   {idx === 0 ? <Crown className="h-3 w-3 text-gold inline" /> : `${idx + 1}`}
                 </span>
                 {isPlayer && <Star className="h-2.5 w-2.5 shrink-0" fill="currentColor" />}
-                <SumoAvatar
+                <RikishiAvatarLink id={entry?.rikishi?.id ?? ""} name={entry?.rikishi?.shikona ?? "—"}
                   avatar={entry?.rikishi?.avatar}
                   size="xs"
                   fallback={entry?.rikishi?.shikona}

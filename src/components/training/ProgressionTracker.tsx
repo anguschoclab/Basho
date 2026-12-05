@@ -6,13 +6,13 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Crown, ShieldAlert, TrendingUp } from "lucide-react";
 import { RikishiName } from "@/components/shared/ClickableName";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import type { AvatarRenderData } from "@/engine/types/avatar";
 import type { UIRikishi } from "@/presenters/rikishi/types";
 import React from "react";
 import { type OzekiRunCandidate, type YokozunaCandidate } from "@/presenters/uiDigest";
 import { RANK_HIERARCHY } from "@/presenters/constants";
 import type { Rank } from "@/engine/types/banzuke";
+import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
 
 const YokozunaRow = React.memo(
   ({
@@ -36,7 +36,7 @@ const YokozunaRow = React.memo(
   }) => {
     return (
       <div className="flex items-start gap-3">
-        <SumoAvatar avatar={avatar} size="sm" fallback={shikona} />
+        <RikishiAvatarLink id={rikishiId} name={shikona} avatar={avatar} size="sm" fallback={shikona} />
         <div className="flex-1">
           <div className="flex items-center gap-2">
             <span className="font-display font-bold">
@@ -81,7 +81,7 @@ const OzekiRow = React.memo(
     return (
       <div className="space-y-2">
         <div className="flex items-center gap-2">
-          <SumoAvatar avatar={avatar} size="xs" fallback={shikona} />
+          <RikishiAvatarLink id={rikishiId} name={shikona} avatar={avatar} size="xs" fallback={shikona} />
           <span className="font-display font-bold">
             <RikishiName id={rikishiId} name={shikona} />
           </span>
@@ -120,7 +120,7 @@ const KadobanRow = React.memo(
   }) => {
     return (
       <div className="flex items-start gap-3">
-        <SumoAvatar avatar={avatar} size="sm" fallback={shikona} />
+        <RikishiAvatarLink id={rikishiId} name={shikona} avatar={avatar} size="sm" fallback={shikona} />
         <div className="flex-1">
           <div className="flex items-center gap-2">
             <span className="font-display font-bold">

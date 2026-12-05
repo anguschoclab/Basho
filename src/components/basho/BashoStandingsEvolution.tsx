@@ -17,14 +17,13 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
-import { RikishiName } from "@/components/shared/ClickableName";
 import { resolveAvatar, rikishiStageInput } from "@/presenters/projections/avatarProjections";
 import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
 import type { BoutResult } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { computeStandingsEvolution } from "@/components/basho/computeStandingsEvolution";
 import { CHART_SERIES } from "@/constants/ui/drawingPalette";
+import { RikishiIdentityLink } from "@/components/shared/RikishiEntityLink";
 
 /** Color palette cycling through primary + 7 accent colors */
 const LINE_COLORS = [
@@ -111,8 +110,14 @@ export function BashoStandingsEvolution({
             <div className="flex flex-wrap gap-3 pb-3">
               {leaderChips.map((chip) => (
                 <div key={chip.id} className="flex items-center gap-1.5 text-xs">
-                  <SumoAvatar avatar={chip.avatar} size="xs" fallback={chip.rikishi.shikona} />
-                  <RikishiName id={chip.id} name={chip.rikishi.shikona} className="font-medium" />
+                  <RikishiIdentityLink
+                    id={chip.id}
+                    name={chip.rikishi.shikona}
+                    fallback={chip.rikishi.shikona}
+                    avatar={chip.avatar}
+                    size="xs"
+                    className="font-medium"
+                  />
                   {chip.record && (
                     <span className="text-muted-foreground tabular-nums">{chip.record}</span>
                   )}

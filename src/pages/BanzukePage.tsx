@@ -11,6 +11,7 @@ import { DivisionTable } from "@/components/banzuke/DivisionTable";
 import { BanzukeControlsRow, MovementLegend } from "@/components/banzuke/BanzukeControls";
 import { useBanzukeDerived, DIVISION_KEYS } from "@/hooks/useBanzukeDerived";
 import type { SortDirection } from "@/lib/sortUtils";
+import { RikishiLink } from "@/components/shared/RikishiEntityLink";
 
 /** banzuke page. */
 export default function BanzukePage() {
@@ -122,7 +123,7 @@ export default function BanzukePage() {
                   key={entry.id}
                   className="text-xs px-2.5 py-1 rounded-md border border-border/60 bg-muted/30 font-medium"
                 >
-                  {entry.shikona}
+                  <RikishiLink id={entry.id} name={entry.shikona} />
                   {heyaNameMap.get(entry.heyaId) ? ` (${heyaNameMap.get(entry.heyaId)})` : ""}
                 </span>
               ))}

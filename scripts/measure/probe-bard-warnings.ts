@@ -11,7 +11,7 @@ console.warn = (...args: unknown[]) => {
   origWarn(...args);
 };
 await BardEngine.loadDomains();
-let world: any = generateInitialWorld("probe-bard-census");
+let world = generateInitialWorld("probe-bard-census");
 world = { ...world, playerHeyaId: world.heyas.keys().next().value };
 for (let d = 0; d < 30; d++) world = advanceOneDay(world);
 console.warn = origWarn;

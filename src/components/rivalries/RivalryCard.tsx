@@ -8,7 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Flame } from "lucide-react";
 import { RikishiName, StableName } from "@/components/shared/ClickableName";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
+import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
 import { resolveAvatar, rikishiStageInput } from "@/presenters/projections/avatarProjections";
 import { formatRank } from "@/presenters/uiDigest";
 import { clamp } from "@/presenters/utils";
@@ -106,7 +106,7 @@ export function RivalryCard({ pair, world, isPlayerRivalry, index }: RivalryCard
               <div className="font-display font-bold text-base">
                 <RikishiName id={rikishiA.id} name={rikishiA.shikona} />
               </div>
-              <SumoAvatar
+              <RikishiAvatarLink id={rikishiA.id} name={rikishiA.shikona}
                 avatar={rivalAvatar(rikishiA, world.year ?? 2025)}
                 size="sm"
                 fallback={rikishiA.shikona}
@@ -126,7 +126,7 @@ export function RivalryCard({ pair, world, isPlayerRivalry, index }: RivalryCard
           </div>
           <div className="flex-1 space-y-0.5">
             <div className="flex items-center gap-2">
-              <SumoAvatar
+              <RikishiAvatarLink id={rikishiB.id} name={rikishiB.shikona}
                 avatar={rivalAvatar(rikishiB, world.year ?? 2025)}
                 size="sm"
                 fallback={rikishiB.shikona}

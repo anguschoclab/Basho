@@ -25,6 +25,7 @@ import { cn } from "@/lib/utils";
 import { GlossaryTip } from "@/components/ui/GlossaryTip";
 import { PHASE_STYLE, TAG_ICONS } from "@/components/basho/boutModalConstants";
 import { generateAnnouncerLines } from "@/presenters/projections/commentaryProjections";
+import { RikishiLink } from "@/components/shared/RikishiEntityLink";
 
 /** Shimpan/mono-ii verdict + foul-review chips shown under the VS header. */
 function OfficiatingBadges({ result }: { result: BoutResult }) {
@@ -129,7 +130,7 @@ export function BoutModalHeader({
             <p
               className={`font-display text-lg font-bold truncate ${result.winner === "east" ? "winner-glow text-success" : "text-foreground"}`}
             >
-              {east.shikona}
+              <RikishiLink id={east.id} name={east.shikona} />
             </p>
             <p className="text-[10px] text-east uppercase tracking-widest">East</p>
           </div>
@@ -142,7 +143,7 @@ export function BoutModalHeader({
             <p
               className={`font-display text-lg font-bold truncate ${result.winner === "west" ? "winner-glow text-success" : "text-foreground"}`}
             >
-              {west.shikona}
+              <RikishiLink id={west.id} name={west.shikona} />
             </p>
             <p className="text-[10px] text-west uppercase tracking-widest">West</p>
           </div>

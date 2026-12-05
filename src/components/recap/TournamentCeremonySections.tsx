@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 import type { UIRikishi } from "@/presenters/rikishi/types";
 import { RikishiName } from "@/components/shared/ClickableName";
 import { StableName } from "@/components/shared/ClickableName";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
+import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
 
 /** Yūshō champion heraldry block. */
 export function ChampionSection({
@@ -53,7 +53,7 @@ export function ChampionSection({
         <CardContent className="pt-4 pb-8 flex flex-col md:flex-row items-center gap-12 px-8">
           <div className="relative">
             <div className="h-32 w-32 bg-gold/10 rounded-full flex items-center justify-center border-4 border-gold/20 relative z-10 overflow-hidden">
-              <SumoAvatar
+              <RikishiAvatarLink id={champion.rikishi.id} name={champion.rikishi.shikona}
                 avatar={champion.rikishi.avatar}
                 size="xl"
                 fallback={champion.rikishi.shikona}

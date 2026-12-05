@@ -6,7 +6,7 @@
  */
 
 import { Button } from "@/components/ui/button";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
+import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
 import { ArrowLeft } from "lucide-react";
 import type { UIRikishi } from "@/presenters/rikishi/types";
 import {
@@ -61,12 +61,12 @@ export function RikishiProfileHeader({
 
           <div className="flex flex-col lg:flex-row items-start justify-between gap-6 relative z-10">
             <div className="flex items-center gap-6">
-              <SumoAvatar
+              <RikishiAvatarLink id={rikishi.id} name={rikishi.shikona}
                 avatar={rikishi.avatar}
                 size="xl"
                 expression={rikishi.isInjured ? "intense" : "determined"}
                 fallback={rikishi.shikona}
-                className="border-4 border-on-scrim/20 shadow-2xl"
+                avatarClassName="border-4 border-on-scrim/20 shadow-2xl"
               />
               <div className="space-y-4">
                 <HeaderBadges

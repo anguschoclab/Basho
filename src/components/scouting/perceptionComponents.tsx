@@ -23,6 +23,7 @@ import { getOyakataForHeya } from "@/presenters/reads";
 import { activationKeyHandler } from "@/lib/a11y";
 import { oyakataStageInput } from "@/presenters/projections/avatarProjections";
 import type { H2HMatchupData } from "@/presenters/projections/boutProjections";
+import { RikishiIdentityLink } from "@/components/shared/RikishiEntityLink";
 import {
   STATURE_COLOR,
   ROSTER_COLOR,
@@ -369,8 +370,14 @@ export const MatchupRow = React.memo(({ m }: { m: H2HMatchupData }) => {
         <span className={m.bWins > m.aWins ? "text-primary font-bold" : ""}>{m.bWins}</span>
       </div>
       <div className="flex-1 truncate flex items-center gap-1.5">
-        <SumoAvatar avatar={m.avatarB} size="xs" fallback={m.rikishiBName} />
-        <RikishiName id={m.rikishiBId} name={m.rikishiBName} className="text-xs font-medium" />
+        <RikishiIdentityLink
+          id={m.rikishiBId}
+          name={m.rikishiBName}
+          fallback={m.rikishiBName}
+          avatar={m.avatarB}
+          size="xs"
+          className="text-xs font-medium"
+        />
       </div>
       {m.lastKimarite && (
         <Badge variant="outline" className="text-[10px] ml-2 shrink-0">

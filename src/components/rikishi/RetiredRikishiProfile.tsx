@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StableName } from "@/components/shared/ClickableName";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
+import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
 import {
   resolveAvatar,
   retiredSummaryStageInput,
@@ -70,7 +70,7 @@ export function RetiredRikishiProfile({
         </Button>
 
         <div className="flex items-center gap-4">
-          <SumoAvatar avatar={avatar} size="xl" fallback={summary.shikona} />
+          <RikishiAvatarLink id={summary.id} name={summary.shikona} avatar={avatar} size="xl" fallback={summary.shikona} />
           <div className="space-y-1">
             <div className="flex items-center gap-3">
               <h1 className="text-3xl font-display font-black tracking-tight">{summary.shikona}</h1>

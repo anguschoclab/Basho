@@ -6,7 +6,7 @@
  */
 
 import { Card, CardContent } from "@/components/ui/card";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
+import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
 import { Badge } from "@/components/ui/badge";
 import { RikishiName, StableName } from "@/components/shared/ClickableName";
 import { Trophy, Shield, Target, Crown, TrendingUp, Calendar, Swords } from "lucide-react";
@@ -33,14 +33,14 @@ export function RikishiPortrait({
   const accent = CATEGORY_ACCENT[category];
 
   return (
-    <SumoAvatar
+    <RikishiAvatarLink id={rikishi?.id ?? ""} name={rikishi?.shikona ?? "—"}
       avatar={rikishi?.avatar}
       size="xl"
       fallback={rikishi?.shikona}
       expression={
         category === "champion" ? "confident" : category === "technician" ? "determined" : "neutral"
       }
-      className={`border-2 ${accent}`}
+      avatarClassName={`border-2 ${accent}`}
     />
   );
 }

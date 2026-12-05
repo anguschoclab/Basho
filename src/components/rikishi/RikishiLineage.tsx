@@ -1,11 +1,11 @@
 import { Badge } from "@/components/ui/badge";
 import { Users } from "lucide-react";
 import { RikishiName } from "@/components/shared/ClickableName";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import { resolveAvatar, rikishiStageInput } from "@/presenters/projections/avatarProjections";
 import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { LineageTree } from "@/components/history/LineageTree";
+import { RikishiAvatarLink, RikishiIdentityLink } from "@/components/shared/RikishiEntityLink";
 
 interface RikishiLineageProps {
   mentor: Rikishi | null;
@@ -41,7 +41,7 @@ export function RikishiLineage({
               <p className="text-[10px] text-muted-foreground uppercase mb-2">Primary Mentor</p>
               {mentor ? (
                 <div className="flex items-center gap-3 p-3 bg-card/50 border border-border/50 rounded-lg group hover:border-gold/50 transition-colors">
-                  <SumoAvatar avatar={avatarOf(mentor)} size="sm" fallback={mentor.shikona} />
+                  <RikishiAvatarLink id={mentor.id} name={mentor.shikona} avatar={avatarOf(mentor)} size="sm" fallback={mentor.shikona} />
                   <div>
                     <RikishiName
                       id={mentor.id}
@@ -70,8 +70,14 @@ export function RikishiLineage({
                           className="flex items-center justify-between p-2 hover:bg-card/30 rounded-md transition-colors"
                         >
                           <span className="flex items-center gap-2 min-w-0">
-                            <SumoAvatar avatar={avatarOf(m)} size="xs" fallback={m.shikona} />
-                            <RikishiName id={m.id} name={m.shikona} className="text-xs" />
+                            <RikishiIdentityLink
+                              id={m.id}
+                              name={m.shikona}
+                              fallback={m.shikona}
+                              avatar={avatarOf(m)}
+                              size="xs"
+                              className="text-xs"
+                            />
                           </span>
                           <Badge variant="outline" className="text-[10px] px-1 py-0">
                             {m.rank}

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T12:53:56.328Z",
+  "generatedAt": "2026-12-05T13:38:42.728Z",
   "suites": {
     "slow": {
       "totalDurationMs": 232416,
@@ -116,9 +116,9 @@
       ]
     },
     "fast": {
-      "totalDurationMs": 90238,
-      "fileCount": 1273,
-      "testCount": 11755,
+      "totalDurationMs": 90487,
+      "fileCount": 1275,
+      "testCount": 11773,
       "files": [
         {
           "file": "tests/unit/engine/simulation/worldCircuit.test.ts",
@@ -539,6 +539,11 @@
           "file": "tests/unit/engine/consolidation/v16Regressions.test.ts",
           "testCount": 7,
           "durationMs": 175
+        },
+        {
+          "file": "tests/unit/pages/BashoPage.interactiveBout.test.tsx",
+          "testCount": 2,
+          "durationMs": 173
         },
         {
           "file": "tests/unit/presenters/projections/bashoProjections.officials.test.ts",
@@ -988,6 +993,11 @@
         {
           "file": "tests/unit/hooks/useDomainsReady.test.tsx",
           "testCount": 4,
+          "durationMs": 76
+        },
+        {
+          "file": "tests/unit/components/shared/RikishiEntityLink.test.tsx",
+          "testCount": 16,
           "durationMs": 76
         },
         {

@@ -31,7 +31,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { RikishiName } from "@/components/shared/ClickableName";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
+import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
 import { resolveAvatar, rikishiStageInput } from "@/presenters/projections/avatarProjections";
 import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
 import { FATIGUE_LABELS } from "@/presenters/uiDigest";
@@ -277,7 +277,7 @@ function RikishiRow({
 
       {/* Profile Cell */}
       <div className="flex items-center gap-3 pl-2">
-        <SumoAvatar
+        <RikishiAvatarLink id={rikishi.id} name={rikishi.shikona}
           avatar={resolveAvatar({
             id: rikishi.id,
             stored: rikishi.avatarConfig,
@@ -286,7 +286,7 @@ function RikishiRow({
           })}
           size="sm"
           fallback={rikishi.shikona}
-          className={cn(rikishi.injured && "ring-2 ring-destructive/40")}
+          avatarClassName={cn(rikishi.injured && "ring-2 ring-destructive/40")}
         />
         <div className="min-w-0 pr-4">
           <div className="font-display font-black text-sm uppercase tracking-tighter truncate">

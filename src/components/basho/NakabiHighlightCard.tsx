@@ -7,7 +7,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Flag, TrendingUp } from "lucide-react";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
+import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
 import { RikishiName } from "@/components/shared/ClickableName";
 import type { NakabiProjection } from "@/presenters/projections/nakabiProjections";
 
@@ -48,7 +48,7 @@ export function NakabiHighlightCard({ projection }: { projection: NakabiProjecti
           <div className="p-2 rounded bg-muted/20">
             <div className="text-muted-foreground">Leader</div>
             <div className="flex items-center gap-2 mt-0.5">
-              <SumoAvatar
+              <RikishiAvatarLink id={summary.leaderId ?? ""} name={summary.leaderShikona ?? "—"}
                 avatar={summary.leaderAvatar}
                 size="xs"
                 fallback={summary.leaderShikona}
@@ -86,7 +86,7 @@ export function NakabiHighlightCard({ projection }: { projection: NakabiProjecti
                 data-testid={`nakabi-performer-${p.rikishiId}`}
               >
                 <div className="flex items-center gap-2">
-                  <SumoAvatar avatar={p.avatar} size="xs" fallback={p.shikona} />
+                  <RikishiAvatarLink id={p.rikishiId} name={p.shikona} avatar={p.avatar} size="xs" fallback={p.shikona} />
                   <span className="font-medium">{p.shikona}</span>
                   <span className="text-muted-foreground ml-2 tabular-nums">
                     {p.wins}-{p.losses}

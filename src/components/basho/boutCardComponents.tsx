@@ -10,8 +10,7 @@ import { TooltipWrap } from "@/components/ui/tooltip-wrap";
 import { TrendingUp, AlertTriangle, Users, Trophy, Swords, Flame, Shield, Zap } from "lucide-react";
 import type { UIRikishi } from "@/presenters/rikishi/types";
 import { RikishiName } from "@/components/shared/ClickableName";
-import { RikishiLink } from "@/components/shared/RikishiEntityLink";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
+import { RikishiAvatarLink, RikishiLink } from "@/components/shared/RikishiEntityLink";
 import type { MatchRowData, HEAT_CONFIG } from "@/components/basho/boutCardTypes";
 import { TACTIC_PROFILES } from "@/presenters/constants";
 import type { TacticProfile } from "@/presenters/types";
@@ -43,11 +42,11 @@ export function RikishiSide({
         isEast ? "flex-row-reverse text-right" : "text-left"
       }`}
     >
-      <SumoAvatar
+      <RikishiAvatarLink id={rikishi.id} name={rikishi.shikona}
         avatar={rikishi.avatar}
         size="sm"
         fallback={rikishi.shikona}
-        className="shrink-0"
+        avatarClassName="shrink-0"
       />
       <div className="min-w-0">
         <RikishiLink

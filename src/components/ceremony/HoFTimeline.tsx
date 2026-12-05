@@ -3,9 +3,9 @@
 
 import { useMemo } from "react";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import type { HoFInductee } from "@/presenters/types";
 import type { AvatarRenderData } from "@/engine/types/avatar";
+import { RikishiIdentityLink } from "@/components/shared/RikishiEntityLink";
 
 export interface HofTimelineEntry {
   shikona: string;
@@ -29,15 +29,16 @@ function TimelinePortrait({
   const name = rikishi?.shikona ?? inductee.rikishiId;
   return (
     <div className="flex flex-col items-center gap-1">
-      <SumoAvatar
+      <RikishiIdentityLink
+        id={inductee.rikishiId}
+        name={name}
+        fallback={name}
         avatar={rikishi?.avatar}
         size="sm"
-        fallback={name}
-        className="border border-primary/30"
+        avatarClassName="border border-primary/30"
+        className="flex-col gap-1"
+        nameClassName="text-[10px] text-muted-foreground max-w-[60px] text-center"
       />
-      <span className="text-[10px] text-muted-foreground max-w-[60px] truncate text-center">
-        {name}
-      </span>
     </div>
   );
 }

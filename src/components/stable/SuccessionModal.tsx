@@ -12,6 +12,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { Award, ArrowRight } from "lucide-react";
 import { SumoAvatar } from "@/components/avatar/SumoAvatar";
+import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
 import {
   resolveAvatar,
   rikishiStageInput,
@@ -106,7 +107,7 @@ export function SuccessionModal({
                   )}
                 >
                   <div className="flex items-center gap-4">
-                    <SumoAvatar
+                    <RikishiAvatarLink id={c.id} name={c.shikona}
                       avatar={resolveAvatar({
                         id: c.id,
                         stored: c.avatarConfig,

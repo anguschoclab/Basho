@@ -8,7 +8,7 @@
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BoutResult } from "@/engine/types/basho";
 import type { WorldState } from "@/presenters/uiDigest";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
+import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
 import { resolveAvatar, rikishiStageInput } from "@/presenters/projections/avatarProjections";
 import type { AvatarRenderData } from "@/engine/types/avatar";
 import { Button } from "@/components/ui/button";
@@ -53,11 +53,11 @@ export function ExhibitionHeader({
 
       <div className="flex items-center gap-4">
         <div className="flex-1 text-center space-y-2">
-          <SumoAvatar
+          <RikishiAvatarLink id={east.id} name={east.shikona ?? east.name}
             avatar={exhibitionAvatar(east, currentYear)}
             size="xl"
             fallback={east.shikona}
-            className="mx-auto"
+            avatarClassName="mx-auto"
           />
           <div className="text-lg font-display font-black uppercase">
             {east.shikona ?? east.name}
@@ -70,11 +70,11 @@ export function ExhibitionHeader({
           <Swords className="h-6 w-6 text-muted-foreground" />
         </div>
         <div className="flex-1 text-center space-y-2">
-          <SumoAvatar
+          <RikishiAvatarLink id={west.id} name={west.shikona ?? west.name}
             avatar={exhibitionAvatar(west, currentYear)}
             size="xl"
             fallback={west.shikona}
-            className="mx-auto"
+            avatarClassName="mx-auto"
           />
           <div className="text-lg font-display font-black uppercase">
             {west.shikona ?? west.name}
@@ -134,11 +134,11 @@ export function ExhibitionResultBanner({
 }) {
   return (
     <div className="flex items-center gap-3 bg-primary/10 border border-primary/20 rounded-lg p-4 animate-in fade-in duration-500">
-      <SumoAvatar
+      <RikishiAvatarLink id={winnerRikishi.id} name={winnerRikishi.shikona ?? winnerRikishi.name}
         avatar={exhibitionAvatar(winnerRikishi, world.year)}
         size="md"
         fallback={winnerRikishi.shikona}
-        className="shrink-0"
+        avatarClassName="shrink-0"
       />
       <div>
         <p className="text-[10px] font-black uppercase tracking-widest text-primary">Result</p>

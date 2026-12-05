@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Swords, Plus, X } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import { resolveAvatar, rikishiStageInput } from "@/presenters/projections/avatarProjections";
 import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -40,10 +41,20 @@ const CHEM_STYLES = {
 function RikishiOption({
   rikishi,
   avatarOf,
+  linked = false,
 }: {
   rikishi: Rikishi;
   avatarOf: (r: Rikishi) => ReturnType<typeof resolveAvatar>;
+  linked?: boolean;
 }) {
+  if (!linked) {
+    return (
+      <span className="flex items-center gap-1.5">
+        <SumoAvatar avatar={avatarOf(rikishi)} size="xs" fallback={rikishi.shikona} />
+        <span>{rikishi.shikona}</span>
+      </span>
+    );
+  }
   return (
     <RikishiIdentityLink
       id={rikishi.id}
@@ -73,9 +84,9 @@ function SparringPairRow({
   return (
     <div className="flex items-center justify-between gap-2 py-1">
       <span className="flex items-center gap-2 text-sm">
-        <RikishiOption rikishi={a} avatarOf={avatarOf} />
+        <RikishiOption rikishi={a} avatarOf={avatarOf} linked />
         <span className="text-muted-foreground">vs</span>
-        <RikishiOption rikishi={b} avatarOf={avatarOf} />
+        <RikishiOption rikishi={b} avatarOf={avatarOf} linked />
       </span>
       <Badge variant="outline" className={`font-mono text-[10px] tracking-wider ${chem.className}`}>
         {chem.label}

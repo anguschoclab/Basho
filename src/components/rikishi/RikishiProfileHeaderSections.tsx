@@ -16,6 +16,7 @@ import { getCombatArchetypeDescription } from "@/presenters/format";
 import { SEKIWAKE_33_WIN_THRESHOLD } from "@/constants/engine/banzuke";
 import { IRON_MAN_BEAT_THRESHOLD } from "@/constants/engine/generation";
 import { isLowerSanyakuRank } from "@/constants/engine/rankDisplay";
+import { RikishiLink } from "@/components/shared/RikishiEntityLink";
 
 /** Health/ownership/status badge row. */
 export function HeaderBadges({
@@ -233,7 +234,7 @@ export function HeaderIdentity({ rikishi }: { rikishi: UIRikishi }) {
     <>
       <div>
         <h1 className="font-display text-5xl font-black tracking-tight uppercase leading-none mb-1">
-          {rikishi.shikona}
+          <RikishiLink id={rikishi.id} name={rikishi.shikona} className="text-inherit hover:text-inherit" />
         </h1>
         <p className="text-on-scrim/60 font-display text-sm tracking-widest uppercase">
           {rikishi.heyaName} • {rikishi.styleName}

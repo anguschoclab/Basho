@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { Activity, Users } from "lucide-react";
 import { RikishiName } from "@/components/shared/ClickableName";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
+import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
 import { resolveAvatar, rikishiStageInput } from "@/presenters/projections/avatarProjections";
 import { FATIGUE_LABELS, getCareerPhase } from "@/presenters/uiDigest";
 import { toFatigueBand } from "@/presenters/format";
@@ -65,7 +65,7 @@ export function IndividualFocusSlots({
               style={{ animationDelay: `${idx * 50}ms` }}
             >
               <div className="flex-1 min-w-0 flex items-center gap-6">
-                <SumoAvatar
+                <RikishiAvatarLink id={rikishi.id} name={rikishi.shikona}
                   avatar={resolveAvatar({
                     id: rikishi.id,
                     stored: rikishi.avatarConfig,

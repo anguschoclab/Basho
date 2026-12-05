@@ -5,7 +5,7 @@
  */
 
 import { cn } from "@/lib/utils";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
+import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
 import { useGame } from "@/state/game/useGame";
 import { resolveAvatar, rikishiStageInput } from "@/presenters/projections/avatarProjections";
 import { getFlagForNationality } from "@/presenters/projections/globalCupProjections";
@@ -47,7 +47,7 @@ export function GlobalCupParticipantCard({
     >
       <div className="flex items-center gap-3">
         <div className="relative">
-          <SumoAvatar avatar={avatar} size="sm" fallback={participant.shikona} />
+          <RikishiAvatarLink id={participant.rikishiId} name={participant.shikona} avatar={avatar} size="sm" fallback={participant.shikona} />
           <span className="absolute -bottom-1 -right-1 text-[10px] leading-none">{flag}</span>
         </div>
         <div className="flex-1 min-w-0">

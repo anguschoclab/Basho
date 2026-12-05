@@ -14,7 +14,7 @@ import type { Heya } from "@/engine/types/heya";
 import { RANK_HIERARCHY } from "@/presenters/constants";
 import { StableName } from "@/components/shared/ClickableName";
 import { activationKeyHandler } from "@/lib/a11y";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
+import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
 import type { UIRikishi } from "@/presenters/rikishi/types";
 import { HEYA_STATS } from "@/constants/ui/heyaPreview";
 
@@ -118,11 +118,11 @@ function RosterRow({
       style={{ animationDelay: `${index * 30}ms` }}
     >
       <div className="flex items-center gap-3 min-w-0">
-        <SumoAvatar
+        <RikishiAvatarLink id={r.rikishi.id} name={r.rikishi.shikona}
           avatar={r.rikishi.avatar}
           size="sm"
           fallback={r.rikishi.shikona}
-          className={isSekitori ? "ring-2 ring-primary/40" : ""}
+          avatarClassName={isSekitori ? "ring-2 ring-primary/40" : ""}
         />
         <div className="min-w-0">
           <div className="flex items-center gap-2">

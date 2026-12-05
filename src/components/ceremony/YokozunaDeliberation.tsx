@@ -2,7 +2,7 @@
 import { Badge } from "@/components/ui/badge";
 import { RikishiName, StableName } from "@/components/shared/ClickableName";
 import { Crown, Users } from "lucide-react";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
+import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
 import type { UIRikishi } from "@/presenters/rikishi/types";
 import { NarrativeCeremonyDialog } from "@/components/ceremony/NarrativeCeremonyDialog";
 
@@ -76,11 +76,11 @@ export function YokozunaDeliberation({
       subtitle="Yokozuna Deliberation Council"
       cardContent={
         <>
-          <SumoAvatar
+          <RikishiAvatarLink id={rikishi.id} name={rikishi.shikona}
             avatar={rikishi.avatar}
             size="xl"
             fallback={rikishi.shikona}
-            className="border-2 border-gold/40"
+            avatarClassName="border-2 border-gold/40"
           />
           <div>
             <p className="text-lg font-display font-bold">

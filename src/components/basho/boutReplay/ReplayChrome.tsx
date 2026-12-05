@@ -4,7 +4,7 @@
 import { cn } from "@/lib/utils";
 import type { BoutResult } from "@/engine/types/basho";
 import type { UIRikishi } from "@/presenters/rikishi/types";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
+import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
 import { REPLAY_PHASE_LABELS, CROWD_TEXT } from "@/components/basho/boutReplay/boutCanvas";
 import type { ReplayPhase } from "@/components/basho/boutReplay/boutCanvas";
 import { GlossaryTip } from "@/components/ui/GlossaryTip";
@@ -21,7 +21,7 @@ export function ReplayHeader({
   return (
     <div className="flex items-center justify-between px-4 py-2 bg-muted/50 border-b border-border text-sm">
       <div className="flex items-center gap-2">
-        <SumoAvatar avatar={eastRikishi.avatar} size="xs" fallback={eastRikishi.shikona} />
+        <RikishiAvatarLink id={eastRikishi.id} name={eastRikishi.shikona} avatar={eastRikishi.avatar} size="xs" fallback={eastRikishi.shikona} />
         <span className="font-semibold">{eastRikishi.shikona}</span>
         <span className="text-muted-foreground text-xs">{eastRikishi.rankLabel}</span>
       </div>
@@ -29,7 +29,7 @@ export function ReplayHeader({
       <div className="flex items-center gap-2">
         <span className="text-muted-foreground text-xs">{westRikishi.rankLabel}</span>
         <span className="font-semibold">{westRikishi.shikona}</span>
-        <SumoAvatar avatar={westRikishi.avatar} size="xs" fallback={westRikishi.shikona} />
+        <RikishiAvatarLink id={westRikishi.id} name={westRikishi.shikona} avatar={westRikishi.avatar} size="xs" fallback={westRikishi.shikona} />
         <span aria-hidden="true" className="inline-block w-2.5 h-2.5 rounded-full bg-destructive" />
       </div>
     </div>

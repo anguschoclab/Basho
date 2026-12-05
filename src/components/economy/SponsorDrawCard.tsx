@@ -9,11 +9,11 @@ import { Badge } from "@/components/ui/badge";
 import { Award } from "lucide-react";
 import { GlossaryTip } from "@/components/ui/GlossaryTip";
 import { RikishiName } from "@/components/shared/ClickableName";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import { resolveAvatar, rikishiStageInput } from "@/presenters/projections/avatarProjections";
 import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
 import { kenshoTierLabel } from "@/components/economy/economyUtils";
 import type { Rikishi } from "@/engine/types/index";
+import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
 
 interface SponsorDrawCardProps {
   topEarners: Rikishi[];
@@ -51,7 +51,7 @@ export function SponsorDrawCard({
                   <span className="text-2xl font-display font-bold text-muted-foreground shrink-0">
                     {i + 1}
                   </span>
-                  <SumoAvatar
+                  <RikishiAvatarLink id={r?.id} name={r?.shikona ?? "—"}
                     avatar={
                       r
                         ? resolveAvatar({

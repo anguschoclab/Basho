@@ -15,7 +15,7 @@ import { YokozunaDeliberation } from "@/components/ceremony/YokozunaDeliberation
 import { selectTopKihakuPerformers } from "@/presenters/projections/recapKihakuProjections";
 import { selectKachiNokoriLeaders } from "@/presenters/projections/recapKachiNokoriProjections";
 import { selectExhibitionResults } from "@/presenters/projections/recapExhibitionProjections";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
+import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
 import { getPlayerHeya } from "@/presenters/reads";
 import { getHeya, getRikishi, getRikishiAnywhere } from "@/presenters/reads";
 import { projectPressConferenceData } from "@/presenters/uiDigest";
@@ -85,7 +85,7 @@ export function KihakuSection({ world }: { world: WorldState }) {
           >
             <div className="flex items-center gap-3">
               <span className="text-muted-foreground tabular-nums text-sm">#{i + 1}</span>
-              <SumoAvatar avatar={p.avatar} size="xs" fallback={p.shikona} />
+              <RikishiAvatarLink id={p.rikishiId} name={p.shikona} avatar={p.avatar} size="xs" fallback={p.shikona} />
               <span className="font-medium">{p.shikona}</span>
               <span className="text-xs text-muted-foreground">{p.heyaName}</span>
             </div>
@@ -118,7 +118,7 @@ export function KachiNokoriSection({ world }: { world: WorldState }) {
           >
             <div className="flex items-center gap-3">
               <span className="text-muted-foreground tabular-nums text-sm">#{i + 1}</span>
-              <SumoAvatar avatar={k.avatar} size="xs" fallback={k.shikona} />
+              <RikishiAvatarLink id={k.rikishiId} name={k.shikona} avatar={k.avatar} size="xs" fallback={k.shikona} />
               <span className="font-medium">{k.shikona}</span>
               <span className="text-xs text-muted-foreground">{k.heyaName}</span>
             </div>
@@ -158,7 +158,7 @@ export function ExhibitionSection({ world }: { world: WorldState }) {
                 {ex.results.slice(0, 5).map((r, i) => (
                   <div key={i} className="flex justify-between">
                     <span className="flex items-center gap-2">
-                      <SumoAvatar avatar={r.avatar} size="xs" fallback={r.shikona} />
+                      <RikishiAvatarLink id={r.rikishiId} name={r.shikona} avatar={r.avatar} size="xs" fallback={r.shikona} />
                       {r.shikona}
                     </span>
                     <span className="tabular-nums">
