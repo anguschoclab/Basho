@@ -125,13 +125,13 @@ function RosterRow({
           fallback={r.rikishi.shikona}
           avatarClassName={isSekitori ? "ring-2 ring-primary/40" : ""}
         />
-        <RikishiLink
-          id={r.rikishi.id}
-          name={r.rikishi.shikona}
-          className={`font-display font-black truncate ${isSekitori ? "text-primary" : "text-foreground"}`}
-        />
         <div className="min-w-0">
           <div className="flex items-center gap-2">
+            <RikishiLink
+              id={r.rikishi.id}
+              name={r.rikishi.shikona}
+              className={`font-display font-black truncate ${isSekitori ? "text-primary" : "text-foreground"}`}
+            />
             <Button
               type="button"
               variant="ghost"

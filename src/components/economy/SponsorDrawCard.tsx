@@ -68,7 +68,6 @@ export function SponsorDrawCard({
                     className="font-medium"
                   />
                   <div className="min-w-0">
-                    <p className="font-medium truncate sr-only">{r?.shikona ?? "—"}</p>
                     <p className="text-xs text-muted-foreground">{tier.detail}</p>
                   </div>
                 </div>

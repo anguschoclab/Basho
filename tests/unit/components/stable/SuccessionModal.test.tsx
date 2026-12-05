@@ -143,7 +143,7 @@ describe("SuccessionModal", () => {
         onSelect={vi.fn()}
       />
     );
-    fireEvent.click(screen.getByText("Hakuho"));
+    fireEvent.click(screen.getByLabelText("Select successor Hakuho"));
     // The selected candidate row gets bg-gold/10 class
     const selectedRow = screen.getByText("Hakuho").closest("[class*='bg-gold']");
     expect(selectedRow).toBeTruthy();
@@ -197,7 +197,7 @@ describe("SuccessionModal", () => {
     );
     const finalizeBtn = screen.getByText("Finalize Succession").closest("button");
     expect(finalizeBtn?.disabled).toBe(true);
-    fireEvent.click(screen.getByText("Hakuho"));
+    fireEvent.click(screen.getByLabelText("Select successor Hakuho"));
     const finalizeBtnAfter = screen.getByText("Finalize Succession").closest("button");
     expect(finalizeBtnAfter?.disabled).toBe(false);
   });
@@ -215,7 +215,7 @@ describe("SuccessionModal", () => {
         onSelect={onSelect}
       />
     );
-    fireEvent.click(screen.getByText("Hakuho"));
+    fireEvent.click(screen.getByLabelText("Select successor Hakuho"));
     fireEvent.click(screen.getByText("Finalize Succession"));
     expect(onSelect).toHaveBeenCalledWith("r1");
   });
