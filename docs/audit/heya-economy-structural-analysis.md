@@ -139,5 +139,52 @@ structural arithmetic here identifies *where* the sign flips are, not which leve
 - Constants and channel structure verified against source @ `7dea12b2e` (links above).
 - Arithmetic in the per-rikishi table is exact from constants; the heya-level baseline
   uses the neutral gate ratio.
-- NOT yet verified: distribution of actual income across channels in the live sim
-  (`measure-breakdown.ts`), 25-year paired diagnostic. Both pending quiet-machine time.
+
+## Measured reconciliation @ HEAD (`4936cb9ef`) — 2026-12-05
+
+The verification step overturned the "structural starvation" framing. Two instruments:
+
+**1. Weekly-breakdown probe** (`scripts/measure/probe-heya-economy.ts`, canonical
+`advanceOneDay` path — an early version used `advanceDaysFast`, which skips daily
+micro-phases outside basho; artifact caught and fixed): across the first 3 years the
+*average* heya is rich and getting richer — funds ¥48.8M → ¥120M, operating net
++¥1.5M/week, **0% of sampled heya-weeks operating-negative in every bucket**, and
+sponsor tier income (~¥2M/week average) dominates all other channels even for
+`none`-band koenkai heyas. But actual funds deltas diverge from explained operating
+channels by roughly **−¥0.9M/week** — money is leaving through channels outside the
+weekly model: NPC facility/infrastructure investment, loan cycles, one-offs.
+
+**2. Canonical 10-year diagnostic** (`diagnostic-25yr-sim.ts`, runAutoSim path, HEAD):
+insolvency reproduces exactly as the backlog documented — 5 → 10 → 15 → **19** insolvent
+heyas over the first four years, then declining 11 → 10 → 4. The insolvent set matches
+the structural signature predicted above: Isegahama chronically insolvent with a 34–40
+rikishi roster and 1–4 sekitori (big-roster cost trap), multi-sekitori stables
+(Tatsunami 5sek, Kokonoe 5sek, Yamahibiki 4–5sek, Kise 5sek — the sekitori inversion),
+and persistent thin-roster never-escapees (Shikoroyama, Oshiogawa, Nakamura, Nishiiwa).
+
+**Reconciled mechanism — not starvation, but a shakeout plus an investment ratchet:**
+- Heyas do not starve on operations. Operating income is positive nearly everywhere.
+  They go bankrupt through the residual channel — discretionary NPC investment
+  (facility upgrades carry 1.5×–4× cost multipliers at level 40/60/80) and loan
+  cycles, spending cash faster than operations replenish it, then getting stuck with
+  an elevated permanent upkeep base.
+- The pattern is non-monotonic (peaks year ~4, then recovers) because it is partly an
+  **initial-conditions shakeout**: heyas whose founding roster/finance structure
+  doesn't fit the cost model go under, close, and survivors accumulate. Yet a chronic
+  band of 4–11 insolvent heyas persists — consistent with the backlog's later-years
+  evidence — so the shakeout is not the whole story.
+- Sponsor income is winner-take-all compounding: averages accumulate while the tail
+  starves. Distribution, not mean, is the right frame.
+
+**What this changes for lever design:** the fix is unlikely to be income-side grants.
+Candidate levers in priority order: (a) NPC investment discipline — the auto-investment
+runway test uses an honest all-in burn (fixed in an earlier wave) but evidently still
+permits bankrupting spend, so examine the cash-reserve floor it keeps; (b) the loan
+cycle's interaction with investment timing; (c) the sekitori inversion — non-sanyaku
+sekitori are structural cost centers with no heya share of kensho/prize money;
+(d) sponsor-income concentration — whether churn/retention produces the skewed tail.
+
+**Still open (next measurement steps):** decompose the residual channel per insolvent
+heya — what exactly bankrupts them, investment vs loans vs one-offs — before choosing
+levers; foreign-slot bypasses (16 in the 25-yr evidence) not yet investigated;
+succession funnel mapped but not measured against this economy.
