@@ -17,7 +17,7 @@ export default defineConfig({
     {
       name: "smoke",
       testMatch:
-        /(golden-path|reload-restore|career-surface|workstream-features|search-oyakata|cultural-flow)\.e2e\.test\.ts/,
+        /(golden-path|reload-restore|career-surface|workstream-features|search-oyakata|cultural-flow|interactive-bout)\.e2e\.test\.ts/,
       use: { ...devices["Desktop Chrome"] },
     },
     {
