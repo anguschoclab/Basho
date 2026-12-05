@@ -9,8 +9,6 @@ import { ThemeProvider } from "@/components/app-shell/ThemeProvider";
 import { TitleBar } from "@/components/app-shell/TitleBar";
 import { router } from "@/app/routes";
 import { WorkerInitializer } from "@/components/worker/WorkerInitializer";
-import { InboxNewsTicker } from "@/components/media/InboxNewsTicker";
-import { CrisisModal } from "@/components/governance/CrisisModal";
 import { GlobalErrorBanner } from "@/components/layout/GlobalErrorBanner";
 
 import { ErrorBoundary } from "@/components/app-shell/ErrorBoundary";
@@ -28,8 +26,20 @@ const App = () => {
         const anyOpen = document.querySelector(
           '[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"]'
         );
-        if (!anyOpen && document.body.style.pointerEvents === "none") {
-          document.body.style.pointerEvents = "";
+        if (!anyOpen) {
+          if (document.body.style.pointerEvents === "none") {
+            document.body.style.pointerEvents = "";
+          }
+          // Orphaned scrim: a data-state=open overlay whose dialog content
+          // already unmounted mid-close-animation. Radix itself marks it
+          // aria-hidden (visually/inertly closed) but it still intercepts
+          // every pointer event — a dead click shield over the whole app.
+          // No live dialog owns it, so remove it.
+          document
+            .querySelectorAll(
+              'div.fixed.inset-0[data-state="open"][aria-hidden="true"][class*="bg-scrim"]'
+            )
+            .forEach((el) => el.remove());
         }
       }, 400);
     });
@@ -42,8 +52,6 @@ const App = () => {
         <TooltipProvider>
           <GameProvider>
             <WorkerInitializer />
-            <InboxNewsTicker />
-            <CrisisModal />
             <GlobalErrorBanner />
             <Toaster />
             <OpfsQuotaListener />

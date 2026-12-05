@@ -76,3 +76,40 @@ describe("useFlowActions — world-mutating dispatchers vs pendingTick", () => {
     expect(dispatch, `${label} should dispatch when idle`).toHaveBeenCalled();
   });
 });
+
+describe("useFlowActions — mutation dispatch acceptance is reported", () => {
+  beforeEach(() => {
+    useGameStore.setState({
+      worldSync: toWorldSyncSnapshot(createWorldSyncState()),
+      commandRejected: null,
+      worker: { postMessage: vi.fn() } as unknown as Worker,
+    });
+  });
+
+  it("endBasho returns false when the dispatch is dropped mid-tick", () => {
+    useGameStore.getState().dispatchSyncEvent({ type: "tickStarted" });
+    const { result } = renderFlowActions();
+
+    const accepted = result.current.endBasho();
+
+    expect(accepted, "a dropped END_BASHO must report non-acceptance").toBe(false);
+  });
+
+  it("endBasho returns true when the dispatch lands", () => {
+    const { result, dispatch } = renderFlowActions();
+
+    const accepted = result.current.endBasho();
+
+    expect(dispatch).toHaveBeenCalled();
+    expect(accepted, "an accepted END_BASHO must report acceptance").toBe(true);
+  });
+
+  it("startBasho reports acceptance uniformly through the same gate", () => {
+    const { result, dispatch } = renderFlowActions();
+    expect(result.current.startBasho()).toBe(true);
+    expect(dispatch).toHaveBeenCalled();
+
+    useGameStore.getState().dispatchSyncEvent({ type: "tickStarted" });
+    expect(result.current.startBasho()).toBe(false);
+  });
+});

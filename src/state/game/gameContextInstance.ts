@@ -26,7 +26,7 @@ export interface GameContextValue {
   setBoutTactic: (boutId: string, tactic: import("@/engine/types/combat").BoutTactic) => void;
   simulateAllBouts: () => void;
   endDay: () => void;
-  endBasho: () => void;
+  endBasho: () => boolean;
   simFullBasho: () => void;
   tickMultipleDays: (days: number) => void;
   advanceInterim: (weeks?: number) => void;

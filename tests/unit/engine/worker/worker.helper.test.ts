@@ -101,3 +101,77 @@ describe("P3.3: syncAndDigest helper", () => {
     expect(worldUpdated.length).toBe(1);
   });
 });
+
+/**
+ * T1 — worker event ordering invariant (RED pin for the syncAndDigest fix).
+ * WORLD_UPDATED must be posted before the digest/tick completion it pairs
+ * with, so the main thread's workerUpdatePending gate arms before busy
+ * clears and no completion is ever observed ahead of the world it describes.
+ */
+describe("T1: WORLD_UPDATED precedes completion/digest events", () => {
+  beforeEach(() => {
+    mockPostMessage.mockClear();
+  });
+
+  function postedTypes(): string[] {
+    return mockPostMessage.mock.calls.map((call) => (call[0] as { type: string }).type);
+  }
+
+  it("TICK_DAY posts WORLD_UPDATED before TICK_COMPLETED", async () => {
+    await sendCommand({ type: "START_WORLD", seed: "order-tick", playerHeyaId: "h1" } as any);
+    mockPostMessage.mockClear();
+
+    await sendCommand({ type: "TICK_DAY" });
+
+    const types = postedTypes();
+    const worldIdx = types.indexOf("WORLD_UPDATED");
+    const completedIdx = types.indexOf("TICK_COMPLETED");
+    expect(worldIdx, "expected WORLD_UPDATED to be posted").toBeGreaterThanOrEqual(0);
+    expect(completedIdx, "expected TICK_COMPLETED to be posted").toBeGreaterThanOrEqual(0);
+    expect(
+      worldIdx,
+      `WORLD_UPDATED (index ${worldIdx}) must precede TICK_COMPLETED (index ${completedIdx}); got ${types.join(",")}`
+    ).toBeLessThan(completedIdx);
+  });
+
+  it("TICK_MULTIPLE_DAYS posts WORLD_UPDATED before TICK_COMPLETED", async () => {
+    await sendCommand({ type: "START_WORLD", seed: "order-multi", playerHeyaId: "h1" } as any);
+    mockPostMessage.mockClear();
+
+    await sendCommand({ type: "TICK_MULTIPLE_DAYS", days: 2 });
+
+    const types = postedTypes();
+    const worldIdx = types.indexOf("WORLD_UPDATED");
+    const completedIdx = types.indexOf("TICK_COMPLETED");
+    expect(worldIdx).toBeGreaterThanOrEqual(0);
+    expect(completedIdx).toBeGreaterThanOrEqual(0);
+    expect(
+      worldIdx,
+      `WORLD_UPDATED (index ${worldIdx}) must precede TICK_COMPLETED (index ${completedIdx}); got ${types.join(",")}`
+    ).toBeLessThan(completedIdx);
+  });
+
+  it("a non-tick syncAndDigest command posts WORLD_UPDATED before DIGEST_UPDATED", async () => {
+    const world = MockFactory.createWorld({ seed: "order-nontick" });
+    world.playerHeyaId = "heya-p";
+    world.heyas.set("heya-p", MockFactory.createHeya("heya-p", { funds: 5_000_000 }));
+    await sendCommand({ type: "LOAD_WORLD", clientRevision: 0, world } as any);
+    mockPostMessage.mockClear();
+
+    await sendCommand({
+      type: "SET_RITUAL_POLICY",
+      heyaId: "heya-p",
+      policy: { observance: "casual", weeklyBudgetYen: 1000 },
+    } as any);
+
+    const types = postedTypes();
+    const worldIdx = types.indexOf("WORLD_UPDATED");
+    const digestIdx = types.indexOf("DIGEST_UPDATED");
+    expect(worldIdx, `expected WORLD_UPDATED in ${types.join(",")}`).toBeGreaterThanOrEqual(0);
+    expect(digestIdx, `expected DIGEST_UPDATED in ${types.join(",")}`).toBeGreaterThanOrEqual(0);
+    expect(
+      worldIdx,
+      `WORLD_UPDATED (index ${worldIdx}) must precede DIGEST_UPDATED (index ${digestIdx}); got ${types.join(",")}`
+    ).toBeLessThan(digestIdx);
+  });
+});

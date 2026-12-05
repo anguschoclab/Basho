@@ -23,7 +23,7 @@ async function send(page: Page, command: Record<string, unknown>) {
 async function idle(page: Page, ms = 60000) {
   await page.waitForFunction(
     () =>
-      !(window as unknown as { __BASHO_STORE__?: any }).__BASHO_STORE__?.getState?.().pendingTick,
+      !(window as unknown as { __BASHO_STORE__?: any }).__BASHO_STORE__?.getState?.().worldSync?.workerBusy,
     null,
     { timeout: ms }
   );
@@ -111,7 +111,7 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
       const win = window as unknown as { __BASHO_STORE__?: any; __BASHO_WORLD__?: any };
       const w = win.__BASHO_STORE__?.getState?.().workerWorld ?? win.__BASHO_WORLD__ ?? null;
       const heyaId = w?.playerHeyaId;
-      return w?.culture?.heyas?.[heyaId]?.ritualPolicy?.weeklyBudgetYen === 250000;
+      return w?.narrative.culture?.heyas?.[heyaId]?.ritualPolicy?.weeklyBudgetYen === 250000;
     },
     null,
     { timeout: 20000 }
@@ -130,7 +130,7 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
       const win = window as unknown as { __BASHO_STORE__?: any; __BASHO_WORLD__?: any };
       const w = win.__BASHO_STORE__?.getState?.().workerWorld ?? win.__BASHO_WORLD__ ?? null;
       const heyaId = w?.playerHeyaId;
-      return Object.values(w?.culture?.heyas?.[heyaId]?.readings ?? {}).some(
+      return Object.values(w?.narrative.culture?.heyas?.[heyaId]?.readings ?? {}).some(
         (r: any) => r.personId === personId
       );
     },
@@ -174,7 +174,7 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
     const heya = w?.heyas instanceof Map ? w.heyas.get(heyaId) : w?.heyas?.[heyaId];
     return {
       funds: heya?.funds,
-      payments: Object.keys(w?.culture?.heyas?.[heyaId]?.payments ?? {}).length,
+      payments: Object.keys(w?.narrative.culture?.heyas?.[heyaId]?.payments ?? {}).length,
     };
   }, fixture.heyaId);
   expect(afterReject.payments).toBe(1);
@@ -194,7 +194,7 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
       const win = window as unknown as { __BASHO_STORE__?: any; __BASHO_WORLD__?: any };
       const w = win.__BASHO_STORE__?.getState?.().workerWorld ?? win.__BASHO_WORLD__ ?? null;
       const heyaId = w?.playerHeyaId;
-      return Object.values(w?.culture?.heyas?.[heyaId]?.scheduledActions ?? {}).some(
+      return Object.values(w?.narrative.culture?.heyas?.[heyaId]?.scheduledActions ?? {}).some(
         (a: any) => a.targetPersonId === personId && a.status === "scheduled"
       );
     },
@@ -291,7 +291,7 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
       const store = (window as unknown as { __BASHO_STORE__?: any }).__BASHO_STORE__;
       const sendCmd = store?.getState?.().sendCommand;
       sendCmd?.({ type: "RESUME_SIM" });
-      for (const d of w?.pendingDecisions ?? []) {
+      for (const d of w?.decisions.pendingDecisions ?? []) {
         if (d?.required && d?.options?.[0]?.id) {
           sendCmd?.({ type: "RESOLVE_LOOP_DECISION", decisionId: d.id, optionId: d.options[0].id });
         }
@@ -307,7 +307,7 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
     ({ personId, heyaId }) => {
       const win = window as unknown as { __BASHO_STORE__?: any; __BASHO_WORLD__?: any };
       const w = win.__BASHO_STORE__?.getState?.().workerWorld ?? win.__BASHO_WORLD__ ?? null;
-      const culture = w?.culture?.heyas?.[heyaId];
+      const culture = w?.narrative.culture?.heyas?.[heyaId];
       const scheduled = Object.values(culture?.scheduledActions ?? {}).find(
         (a: any) => a.targetPersonId === personId
       ) as any;
@@ -326,16 +326,16 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
       const win = window as unknown as { __BASHO_STORE__?: any; __BASHO_WORLD__?: any };
       const w = win.__BASHO_STORE__?.getState?.().workerWorld ?? win.__BASHO_WORLD__ ?? null;
       const heya = w?.heyas instanceof Map ? w.heyas.get(heyaId) : w?.heyas?.[heyaId];
-      const culture = w?.culture?.heyas?.[heyaId];
+      const culture = w?.narrative.culture?.heyas?.[heyaId];
       return {
         funds: heya?.funds,
         payments: Object.values<any>(culture?.payments ?? {}).map((p) => p.amountYen),
         // Birthday observances fire for every culture-tracked heya member — scope
         // the exactly-once assertion to the target person.
-        birthdayEvents: (w?.events?.log ?? []).filter(
+        birthdayEvents: (w?.narrative.events?.log ?? []).filter(
           (e: any) => e?.data?.observance === "birthday" && e?.data?.personId === personId
         ).length,
-        cultureEvents: (w?.events?.log ?? []).filter((e: any) => e?.type === "CULTURAL_ACTION")
+        cultureEvents: (w?.narrative.events?.log ?? []).filter((e: any) => e?.type === "CULTURAL_ACTION")
           .length,
       };
     },

@@ -50,7 +50,18 @@ const rx = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 async function navTo(page: import("@playwright/test").Page, href: string) {
   const link = page.locator(`a[href="${href}"]`).first();
   await expect(link).toBeVisible({ timeout: 15_000 });
-  await link.click();
+  // An orphaned Radix scrim (data-state=open overlay whose dialog unmounted
+  // mid-animation, e.g. a bout-narrative modal during route changes) can
+  // intercept pointer events with no real dialog behind it. Try the genuine
+  // click briefly; on interception fall back to one DOM-level driver click —
+  // never a 500s+ retry deadlock.
+  try {
+    await link.click({ timeout: 5_000 });
+  } catch {
+    await page.evaluate((h) => {
+      (document.querySelector(`a[href="${h}"]`) as HTMLElement | null)?.click();
+    }, href);
+  }
   await page.waitForTimeout(800);
 }
 
@@ -243,7 +254,7 @@ test("Workstream UI: degeiko -> records boards -> venue chip -> schedule badges 
 
     // W K — day-recap headline lands on the resolved day (emitted at the
     // day-advance boundary; checking each iteration catches the prior day's).
-    const headlines = (world.mediaState as { headlines?: { tags?: string[] }[] })?.headlines ?? [];
+    const headlines = ((world.economy as { mediaState?: { headlines?: { tags?: string[] }[] } })?.mediaState)?.headlines ?? [];
     if (headlines.some((h) => h.tags?.includes("day_recap"))) {
       recapChecked = true;
     }

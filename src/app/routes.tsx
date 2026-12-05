@@ -14,6 +14,8 @@ const MainMenu = lazy(() => import("@/pages/MainMenu"));
 const NewGameWizard = lazy(() => import("@/pages/NewGameWizard"));
 const Dashboard = lazy(() => import("@/pages/Dashboard"));
 import { withSuspense, withWorldGuard } from "@/app/routes-helpers";
+import { InboxNewsTicker } from "@/components/media/InboxNewsTicker";
+import { CrisisModal } from "@/components/governance/CrisisModal";
 
 const StablePage = lazy(() => import("@/pages/StablePage"));
 const TrainingPage = lazy(() => import("@/pages/TrainingPage"));
@@ -72,7 +74,18 @@ const isElectronProd =
 
 // Root route
 const rootRoute = createRootRoute({
-  component: () => <Outlet />,
+  // Global overlays that depend on router context (Link/useNavigate — e.g.
+  // MentionText → ClickableName inside news items) MUST render inside the
+  // RouterProvider tree. They previously mounted in App.tsx next to
+  // RouterProvider, where the first mention-bearing news item crashed the
+  // whole app with "Cannot read properties of null (reading 'isServer')".
+  component: () => (
+    <>
+      <Outlet />
+      <InboxNewsTicker />
+      <CrisisModal />
+    </>
+  ),
   notFoundComponent: () => {
     warn("404: Not Found Component Triggered", "Routes");
     return <NotFound />;

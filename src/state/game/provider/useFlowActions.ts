@@ -51,9 +51,10 @@ export function useFlowActions(
         const notice = `Action "${label}" dropped - tick in progress`;
         warn(notice, "GameContext");
         useGameStore.setState({ commandRejected: notice });
-        return;
+        return false;
       }
       dispatch(action);
+      return true;
     },
     [dispatch]
   );

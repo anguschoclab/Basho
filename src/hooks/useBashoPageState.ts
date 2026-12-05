@@ -133,8 +133,12 @@ export function useBashoPageState() {
   );
 
   const confirmEndBasho = useCallback(() => {
+    // END_BASHO is dropped when a tick is still in flight — navigating to
+    // /recap anyway would strand the player on a bogus recap screen while
+    // the basho is still active. Stay put so the action can be retried; the
+    // drop already surfaces through the commandRejected notice.
+    if (!endBasho()) return;
     setShowEndBashoConfirm(false);
-    endBasho();
     navigate({ to: "/recap" });
   }, [endBasho, navigate]);
 

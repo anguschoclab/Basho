@@ -12,7 +12,7 @@
  * @see gameTypes for type definitions
  */
 
-import { useReducer, useMemo, useTransition, ReactNode } from "react";
+import { useReducer, useMemo, useTransition, useEffect, ReactNode } from "react";
 import { registerElectronStorage } from "@/state/game/electronStorageProvider";
 
 // Register electron-store as the engine's storage backend (falls back to localStorage for web builds)
@@ -52,6 +52,17 @@ export function GameProvider({ children }: { children: ReactNode }) {
     () => ({ state, digest, isPending, ...flow, ...commands, ...saves }),
     [state, digest, isPending, flow, commands, saves]
   );
+
+  // E2E/debug bridge — the canonical updateWorld + syncWorld pair, exposed
+  // alongside the existing __BASHO_WORLD__/__BASHO_STORE__ handles so test
+  // fixtures graft world state through the real uiWorldRevision → LOAD_WORLD
+  // sync instead of posting raw clientRevision:0 loads to the worker.
+  useEffect(() => {
+    (window as { __BASHO_GAME_ACTIONS__?: unknown }).__BASHO_GAME_ACTIONS__ = {
+      updateWorld: flow.updateWorld,
+      syncWorld: flow.syncWorld,
+    };
+  }, [flow]);
 
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>;
 }

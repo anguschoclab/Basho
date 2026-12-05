@@ -75,10 +75,15 @@ export function createWorkerRuntime(): WorkerRuntime {
     /**
      * Emits the UI digest and syncs the world state to the main thread.
      * Consolidates the repeated emitDigest() + syncWorld() pattern.
+     *
+     * WORLD_UPDATED goes FIRST: the main thread arms workerUpdatePending on
+     * receipt and must never observe TICK_COMPLETED/DIGEST_UPDATED ahead of
+     * the world they describe — otherwise busy clears while the replacement
+     * world is still in transit and the stale-UI action window opens.
      */
     syncAndDigest() {
-      rt.emitDigest();
       rt.syncWorld();
+      rt.emitDigest();
     },
   };
   return rt;

@@ -17,6 +17,37 @@ import * as actions from "@/state/game/gameActions";
 import { useGameStore } from "@/state/stores/gameStore";
 import { requiredWorldSyncActions } from "@/state/game/worldSyncMachine";
 
+
+/**
+ * V22-01/WS3-04 world-update handler: a WORLD_UPDATED posted while an
+ * unsynced UI revision is outstanding (uiRev > sentRevision) was computed off
+ * the pre-mutation copy — applying it would silently revert the newer world
+ * (e.g. a mid-tick save load whose LOAD_WORLD is deferred on pendingTick).
+ * Drop it; the deferred sync re-pushes the real world once the tick clears.
+ * Otherwise the delivered object is tracked in pendingWorkerWorldRef and
+ * committed through a transition; workerWorldApplied fires only when that
+ * exact object reference lands in state.world (see the disarm effect).
+ */
+function createWorldUpdateHandler(opts: {
+  uiRevRef: { current: number };
+  pendingWorkerWorldRef: { current: WorldState | null };
+  applySyncEvent: (event: import("@/state/game/worldSyncMachine").WorldSyncEvent) => void;
+  startTransition: (cb: () => void) => void;
+  dispatch: React.Dispatch<import("@/state/game/gameTypes").GameAction>;
+}) {
+  const { uiRevRef, pendingWorkerWorldRef, applySyncEvent, startTransition, dispatch } = opts;
+  return (world: WorldState) => {
+    applySyncEvent({ type: "workerWorldReceived" });
+    if (uiRevRef.current > useGameStore.getState().worldSync.sentRevision) {
+      pendingWorkerWorldRef.current = null;
+      applySyncEvent({ type: "staleWorkerWorldDropped" });
+      return;
+    }
+    pendingWorkerWorldRef.current = world;
+    startTransition(() => dispatch(actions.updateWorld(world)));
+  };
+}
+
 export function useWorkerSync(
   state: GameState,
   dispatch: React.Dispatch<import("@/state/game/gameTypes").GameAction>,
@@ -54,25 +85,37 @@ export function useWorkerSync(
     }
   }, [storeDigest, state.world]);
 
+  // The world object the worker most recently delivered but which has not
+  // yet committed into the React tree. workerWorldApplied is dispatched only
+  // when state.world IS this object — before that, the machine's
+  // workerUpdatePending facet must stay armed so LOAD_WORLD pushes and tick
+  // drains genuinely wait for the commit (previously the applied event fired
+  // in the same callback that scheduled the transition, so the facet never
+  // represented reality and the gate never gated anything).
+  const pendingWorkerWorldRef = useRef<WorldState | null>(null);
+
   // Initialize worker once on mount and wire world-update sync
   useEffect(() => {
     initWorker();
-    setOnWorldUpdated((world: WorldState) => {
-      // V22-01/WS3-04: a WORLD_UPDATED posted while an unsynced UI revision
-      // is outstanding (uiRev > lastSynced) was computed off the pre-mutation
-      // copy — applying it would silently revert the newer world (e.g. a
-      // mid-tick save load whose LOAD_WORLD is deferred on pendingTick).
-      // Drop it; the deferred sync below re-pushes the real world once the
-      // tick flag clears.
-      applySyncEvent({ type: "workerWorldReceived" });
-      if (uiRevRef.current > useGameStore.getState().worldSync.sentRevision) {
-        applySyncEvent({ type: "staleWorkerWorldDropped" });
-        return;
-      }
-      applySyncEvent({ type: "workerWorldApplied" });
-      startTransition(() => dispatch(actions.updateWorld(world)));
-    });
+    setOnWorldUpdated(
+      createWorldUpdateHandler({ uiRevRef, pendingWorkerWorldRef, applySyncEvent, startTransition, dispatch })
+    );
   }, [initWorker, setOnWorldUpdated, dispatch, startTransition, applySyncEvent]);
+
+  // Disarm workerUpdatePending only when the delivered object actually
+  // commits (reference equality — the structured-clone object passes through
+  // the reducer unchanged). If a newer UI revision supersedes the delivery
+  // before it lands, the conflict machinery owns resync and the pending
+  // delivery no longer matters, so the facet clears as well.
+  useEffect(() => {
+    const pending = pendingWorkerWorldRef.current;
+    if (!pending) return;
+    const machine = useGameStore.getState().worldSync;
+    if (state.world === pending || (state.uiWorldRevision ?? 0) > machine.sentRevision) {
+      pendingWorkerWorldRef.current = null;
+      applySyncEvent({ type: "workerWorldApplied" });
+    }
+  }, [state.world, state.uiWorldRevision, applySyncEvent]);
 
   // B4.1.2: Autosave as a side-effect of world changes, not inside the reducer.
   // This preserves reducer purity. The effect debounces via the world reference.

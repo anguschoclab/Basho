@@ -113,7 +113,7 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
   const idle = (ms = 120000) =>
     page.waitForFunction(
       () =>
-        !(window as unknown as { __BASHO_STORE__?: any }).__BASHO_STORE__?.getState?.().pendingTick,
+        !(window as unknown as { __BASHO_STORE__?: any }).__BASHO_STORE__?.getState?.().worldSync?.workerBusy,
       { timeout: ms }
     );
   const poolSnap = () =>
@@ -222,7 +222,7 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
         const st = (window as unknown as { __BASHO_STORE__?: any }).__BASHO_STORE__?.getState?.();
         const w = (window as unknown as { __BASHO_WORLD__?: any }).__BASHO_WORLD__;
         const reqLeft = (w?.pendingDecisions ?? []).filter((d: any) => d?.required).length;
-        return (st?.worldVersion ?? 0) > prevVer && !st?.pendingTick && reqLeft === 0;
+        return (st?.worldVersion ?? 0) > prevVer && !st?.worldSync?.workerBusy && reqLeft === 0;
       },
       sentResolutions.beforeVer,
       { timeout: 30000 }
@@ -252,7 +252,7 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
   //    its pendingTick wait via .catch, so idle is not guaranteed here.
   await page.waitForFunction(
     () =>
-      !(window as unknown as { __BASHO_STORE__?: any }).__BASHO_STORE__?.getState?.().pendingTick,
+      !(window as unknown as { __BASHO_STORE__?: any }).__BASHO_STORE__?.getState?.().worldSync?.workerBusy,
     { timeout: 90000 }
   );
   const grafted = await page.evaluate(() => {
@@ -286,7 +286,7 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
       (o: any) =>
         o.heyaId !== w.playerHeyaId && o.name && !o.isEmeritus && uniqueName(allOyakata, o)
     );
-    const prevScouting = w.playerKnowledge?.scouting ?? {};
+    const prevScouting = w.recruitment.playerKnowledge?.scouting ?? {};
     const nextScouting = targetNpcO
       ? Object.fromEntries(
           Object.entries<any>(prevScouting).map(([k, v]) => [
@@ -297,10 +297,9 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
       : prevScouting;
     const patched = {
       ...w,
-      ...(w.playerKnowledge
-        ? { playerKnowledge: { ...w.playerKnowledge, scouting: nextScouting } }
-        : {}),
       recruitment: {
+        ...w.recruitment,
+        playerKnowledge: { ...w.recruitment?.playerKnowledge, scouting: nextScouting },
         talentPool: {
           ...tp,
           candidates: {
@@ -310,7 +309,6 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
           pools: movedPools,
         },
       },
-      economy: {},
     };
     store?.getState?.().onWorldUpdated?.(patched);
     // sendCommand returns false when dropped (tick in progress) — surface
@@ -355,8 +353,8 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
           cidIn: (tp?.pools?.high_school?.candidatesVisible ?? []).includes(cid),
           workerDayIndex: st?.workerWorld?.dayIndexGlobal,
           workerBand: st?.workerWorld?.recruitment?.talentPool?.candidates?.[cid]?.visibilityBand,
-          pendingTick: !!st?.pendingTick,
-          queuedTick: !!st?.queuedTick,
+          pendingTick: !!st?.worldSync?.workerBusy,
+          tickQueued: !!st?.worldSync?.tickQueued,
           rejected: st?.commandRejected ?? null,
           error: st?.error ?? null,
         };
@@ -383,7 +381,7 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
     // only rendered when the player's knowledge already covers that heya —
     // so the "label absent" assertion needs an UNSCOUTED rival, not just any.
     const covered = (heyaId: string) =>
-      Object.values<any>(w.playerKnowledge?.scouting ?? {}).some(
+      Object.values<any>(w.recruitment.playerKnowledge?.scouting ?? {}).some(
         (s: any) => s?.publicInfo?.heyaId === heyaId && (s?.timesObserved ?? 0) > 0
       );
     // Same-named elders/staff are legal in this world — optionIdInGroup
@@ -514,8 +512,10 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
 
   // ── 3. /oyakata directory + legacy /stable/oyakata redirect ──
   await page.goto("/oyakata");
+  // Full-reload deep link under parallel load: the restored world can be
+  // deep in a basho (hundreds of ticker items) — allow generous hydration time.
   await expect(page.getByRole("heading", { name: /Elders of the Kyokai/i })).toBeVisible({
-    timeout: 10000,
+    timeout: 30000,
   });
   await expect(page.getByText("All Oyakata")).toBeVisible();
   await expect(page.locator("main").getByText(fx.npcOyakataName!).first()).toBeVisible();
@@ -604,6 +604,7 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
       ...w,
       heyas: nextHeyas,
       recruitment: {
+        ...w.recruitment,
         talentPool: {
           ...tp,
           candidates: {
@@ -618,7 +619,6 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
           pools: movedPools,
         },
       },
-      economy: {},
     };
     store?.getState?.().onWorldUpdated?.(patched);
     const accepted = store
