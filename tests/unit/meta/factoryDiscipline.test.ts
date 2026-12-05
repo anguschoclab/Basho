@@ -101,7 +101,6 @@ const ALLOWED_LOCAL_FACTORIES = new Set([
   "unit/engine/npcAI/opponentLearning.test.ts",
   "unit/engine/npcAI/planOutcomes.test.ts",
   "unit/engine/npcAI/staffAcademy.test.ts",
-  "unit/engine/persistence/SerializationService.sanitizeRikishi.test.ts",
   "unit/engine/queries.getHeyaRoster.test.ts",
   "unit/engine/queries.getPlayerHeya.test.ts",
   "unit/engine/queries.updateHeyaInWorld.test.ts",

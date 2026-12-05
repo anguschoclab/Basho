@@ -78,8 +78,8 @@ describe("SaveSlotService.isValidSave", () => {
 
   // ── V18-B07 — hollow-world guard must reject non-Map collections ──────────
   // SaveSlotService.ts:123 checks `typeof world.rikishi === "object"` — an
-  // ARRAY passes, then objectToMap(Object.keys([])) → empty Map → a hollow
-  // world loads instead of failing validation.
+  // ARRAY passes that sniff, so without the guard a hollow world shape would
+  // reach the codec layer instead of failing validation up front.
   it("rejects a save whose world.rikishi is an array", () => {
     expect(
       SaveSlotService.isValidSave({

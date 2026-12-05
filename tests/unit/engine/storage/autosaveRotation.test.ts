@@ -7,7 +7,7 @@
  * N snapshots (autosave, autosave_1, autosave_2) so `loadAutosave` can fall
  * back to a previous good state.
  */
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import {
   autosave,
   loadAutosave,
@@ -19,12 +19,6 @@ import type { IStorageProvider } from "@/engine/persistence/storageProvider";
 import { SaveSlotService } from "@/engine/persistence/SaveSlotService";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 
-vi.mock("@/engine/persistence/SerializationService", () => ({
-  SerializationService: {
-    serializeWorld: vi.fn((world) => world),
-    deserializeWorld: vi.fn((serialized) => serialized),
-  },
-}));
 
 function createMemStorage(): IStorageProvider & { dump: Record<string, string> } {
   const dump: Record<string, string> = {};

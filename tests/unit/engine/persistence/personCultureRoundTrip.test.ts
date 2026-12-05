@@ -5,7 +5,7 @@ import { stringifySave, parseSave } from "@/engine/persistence/collectionCodec";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 
 describe("person/culture serialization", () => {
-  it("round-trips person registry and culture state through JSON collection codecs", () => {
+  it("round-trips person registry and culture state through the save boundary", () => {
     const world = MockFactory.createWorld({ seed: "serialize-culture" });
     world.personIdentities = new Map([
       ["p1", createPersonIdentity({ id: "p1", seed: "s", birthYear: 1990 })],
@@ -14,8 +14,11 @@ describe("person/culture serialization", () => {
       version: 1,
       heyas: { h1: { ritualPolicy: { observance: "casual", weeklyBudgetYen: 1000 } } },
     } as never;
-    const text = stringifySave(world);
-    const revived = parseSave(text) as typeof world;
+    // Codec-era boundary: the world crosses through serializeWorld (strict
+    // encode), JSON text, parseSave, and deserializeWorld (strict decode) —
+    // the same path a real save file takes.
+    const text = stringifySave(SerializationService.serializeWorld(world));
+    const revived = SerializationService.deserializeWorld(parseSave(text) as never);
     expect(revived.personIdentities?.get("p1")?.birthDate).toEqual({
       year: 1990,
       month: world.personIdentities.get("p1")!.birthDate.month,

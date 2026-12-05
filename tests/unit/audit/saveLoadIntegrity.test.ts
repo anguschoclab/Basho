@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { SerializationService } from "@/engine/persistence/SerializationService";
+import { worldCodec } from "@/engine/persistence/codec/worldCodec";
 import { NON_PERSISTED_WORLD_FIELDS } from "@/engine/types/save";
 import { boundHistoryArrays, HISTORY_MAX_ENTRIES } from "@/engine/tick/phases/boundHistoryArrays";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
@@ -34,11 +35,13 @@ function makeMockWorld() {
     const id = `rik-${i}`;
     world.rikishi.set(id, MockFactory.createRikishi(id, { shikona: `Rikishi ${i}` }));
   }
-  world.heyas.set("heya-0", {
-    id: "heya-0",
-    name: "Test Heya",
-    rikishiIds: ["rik-0", "rik-1", "rik-2", "rik-3", "rik-4"],
-  } as never);
+  world.heyas.set(
+    "heya-0",
+    MockFactory.createHeya("heya-0", {
+      name: "Test Heya",
+      rikishiIds: ["rik-0", "rik-1", "rik-2", "rik-3", "rik-4"],
+    })
+  );
   return world;
 }
 
@@ -118,15 +121,18 @@ describe("L4.9: save/load integrity — field parity", () => {
     );
   });
 
-  it("serializeWorld writes every field declared on SerializedWorldState", () => {
+  it("every field declared on SerializedWorldState is covered by the world codec spec", () => {
+    // Codec-era write-side parity: the compile-enforced spec keys are the
+    // coverage evidence. Absent optional fields are correctly omitted from
+    // output (the tolerance-era serializer wrote undefined keys instead), so
+    // instance-key comparison is meaningless — the codec spec is authoritative.
     const declared = interfaceFields("engine/types/save.ts", "SerializedWorldState");
-    const world = makeMockWorld();
-    const written = new Set(Object.keys(SerializationService.serializeWorld(world)));
+    const covered = new Set((worldCodec as unknown as { specKeys: readonly string[] }).specKeys);
 
-    const missing = declared.filter((f) => !written.has(f));
+    const missing = declared.filter((f) => !covered.has(f));
     expect(
       missing,
-      `Declared on SerializedWorldState but never written by serializeWorld: ${missing.join(", ")}`
+      `Declared on SerializedWorldState but absent from the world codec spec: ${missing.join(", ")}`
     ).toEqual([]);
   });
 
@@ -195,6 +201,18 @@ describe("L4.9: save/load integrity — field parity", () => {
 
   it("serializes history as a nested v1.12.0 segment with the ledger renamed", () => {
     const world = makeMockWorld();
+    // Populate every history subfield — the codec omits absent optionals, so
+    // key-presence assertions require the data to actually exist.
+    world.history.ledger = [];
+    world.history.historyIndex = {} as never;
+    world.history.hallOfFame = {} as never;
+    world.history.awardLog = [];
+    world.history.almanacSnapshots = [];
+    world.history.records = {} as never;
+    world.history.globalKimariteStats = {};
+    world.history.allTimeKimariteStats = {};
+    world.history.objectivesState = {} as never;
+    world.history.achievements = {} as never;
     const serialized = SerializationService.serializeWorld(world) as unknown as {
       history?: Record<string, unknown>;
       historyIndex?: unknown;

@@ -369,7 +369,7 @@ export const MockFactory = {
       personalityTraits: [],
       condition: 100,
       motivation: 70,
-      behavior: { stoicism: 50, aggression: 50, discipline: 50 },
+      behavior: { discipline: 50, mediaSavvy: 50, stress: 0 },
       ...overrides,
     } as Rikishi;
   },

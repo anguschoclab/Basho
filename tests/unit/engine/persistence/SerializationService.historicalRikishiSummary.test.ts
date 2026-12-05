@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { SerializationService } from "@/engine/persistence/SerializationService";
-import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { RetiredRikishiSummary } from "@/engine/types/history";
 import { retiredSummary } from "../../../helpers/retiredSummary";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -62,7 +63,7 @@ describe("SerializationService historicalRikishi with RetiredRikishiSummary", ()
   it("serializes and deserializes historicalRikishi with full Rikishi entries", () => {
     const world = makeMockWorld();
     world.historicalRikishi = new Map([
-      ["r-full", mockRikishi("r-full", { isRetired: true, careerWins: 300 })],
+      ["r-full", MockFactory.createRikishi("r-full", { isRetired: true, careerWins: 300 })],
     ]);
 
     const serialized = SerializationService.serializeWorld(world);
@@ -79,7 +80,7 @@ describe("SerializationService historicalRikishi with RetiredRikishiSummary", ()
     const world = makeMockWorld();
     world.historicalRikishi = new Map<string, Rikishi | RetiredRikishiSummary>([
       ["r-sum", makeSummary("r-sum")],
-      ["r-full", mockRikishi("r-full", { isRetired: true })],
+      ["r-full", MockFactory.createRikishi("r-full", { isRetired: true })],
     ]);
 
     const serialized = SerializationService.serializeWorld(world);

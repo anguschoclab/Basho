@@ -325,9 +325,10 @@ describe("processHeyaEconomics — unknown rank fallback overhead (target behavi
     world = MockFactory.createWorld();
   });
 
-  // RANK_HIERARCHY is exhaustive over Rank, but SerializationService.sanitizeRikishi
-  // does NOT validate rank on load — a corrupted/legacy save can produce a
-  // rikishi with an unrecognized rank string. The current source silently skips
+  // RANK_HIERARCHY is exhaustive over Rank. The codec layer rejects invalid
+  // rank strings at load, but the salary path must not trust that invariant
+  // blindly — a rikishi with an unrecognized rank string must not become a
+  // free rider. The current source silently skips
   // such rikishi (zero salary, zero overhead), creating a free-rider exploit.
   // Target behavior: charge NON_SEKITORI_OVERHEAD_MONTHLY as a safe fallback.
   it("charges NON_SEKITORI_OVERHEAD_MONTHLY for a rikishi with unrecognized rank", () => {

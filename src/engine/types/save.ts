@@ -318,7 +318,8 @@ export type SaveVersion =
   | "1.22.0"
   | "1.23.0"
   | "1.24.0"
-  | "1.25.0";
+  | "1.25.0"
+  | "1.26.0";
 
 /** All recognized save versions (oldest first). Used by SaveSlotService and MigrationService. */
 export const KNOWN_SAVE_VERSIONS: readonly SaveVersion[] = [
@@ -348,10 +349,11 @@ export const KNOWN_SAVE_VERSIONS: readonly SaveVersion[] = [
   "1.23.0",
   "1.24.0",
   "1.25.0",
+  "1.26.0",
 ] as const;
 
 /** The version new saves are written with. */
-export const CURRENT_SAVE_VERSION: SaveVersion = "1.25.0";
+export const CURRENT_SAVE_VERSION: SaveVersion = "1.26.0";
 
 /** Defines the structure for save game. */
 export interface SaveGame {

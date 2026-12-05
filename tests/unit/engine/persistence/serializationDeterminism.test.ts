@@ -164,7 +164,25 @@ describe("scenario round-trips — critical resume state", () => {
       consecutiveBashoFought: 1,
       avatarConfig: { version: 2, seed: "rik-test", role: "rikishi" } as never,
       careerHistory: [
-        { year: 2025, bashoName: "hatsu", division: "makuuchi", wins: 10, losses: 5 } as never,
+        {
+          id: "snap-1",
+          bashoId: "b-2025-1",
+          year: 2025,
+          month: 1,
+          bashoName: "hatsu",
+          rank: "maegashira",
+          division: "makuuchi",
+          rankNumber: 5,
+          side: "east",
+          wins: 10,
+          losses: 5,
+          absences: 0,
+          isYusho: false,
+          isJunYusho: false,
+          specialPrizes: { shukunsho: false, kantosho: false, ginosho: false },
+          weight: 140,
+          momentum: 0,
+        } as never,
       ],
     });
     const world = MockFactory.createWorld({

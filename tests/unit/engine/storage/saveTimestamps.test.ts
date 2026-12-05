@@ -8,19 +8,13 @@
  * wall-clock ISO string from the UI layer (engine code may not call
  * `new Date()`). These tests pin the wire format that lands in storage.
  */
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { saveGame, autosave, quickSave } from "@/engine/persistence/saveload";
 import { setStorageProvider, resetStorageProvider } from "@/engine/persistence/storageProvider";
 import { SaveSlotService } from "@/engine/persistence/SaveSlotService";
 import type { IStorageProvider } from "@/engine/persistence/storageProvider";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 
-vi.mock("@/engine/persistence/SerializationService", () => ({
-  SerializationService: {
-    serializeWorld: vi.fn((world) => world),
-    deserializeWorld: vi.fn((serialized) => serialized),
-  },
-}));
 
 function createMemStorage(): IStorageProvider & { dump: Record<string, string> } {
   const dump: Record<string, string> = {};

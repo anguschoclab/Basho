@@ -3,7 +3,8 @@ import { SerializationService } from "@/engine/persistence/SerializationService"
 import type { SerializedBashoState } from "@/engine/types/save";
 import type { BashoState, AwardLogEntry, MatchSchedule } from "@/engine/types/basho";
 import { advanceOneDay } from "@/engine/tick/tickDaily";
-import { makeMockWorld, makeMockBasho, mockRikishi, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockBasho } from "@tests/unit/engine/utils";
+import { MockFactory } from "@tests/helpers/utils/MockFactory";
 
 const baseBasho = (): BashoState =>
   ({
@@ -105,7 +106,7 @@ describe("V18-B05 — BashoState.id round-trip", () => {
     // 8 makuuchi rikishi → 4 day-3 bouts through the real tick path.
     const ids = ["r-e1", "r-w1", "r-e2", "r-w2", "r-e3", "r-w3", "r-e4", "r-w4"];
     const rikishi = ids.map((id) =>
-      mockRikishi(id, {
+      MockFactory.createRikishi(id, {
         heyaId: "h-npc",
         division: "makuuchi",
         side: id.includes("e") ? "east" : "west",
@@ -119,7 +120,7 @@ describe("V18-B05 — BashoState.id round-trip", () => {
     ];
     const world = makeMockWorld({
       rikishi: new Map(rikishi.map((r) => [r.id, r])),
-      heyas: new Map([["h-npc", makeMockHeya("h-npc", { rikishiIds: ids })]]),
+      heyas: new Map([["h-npc", MockFactory.createHeya("h-npc", { rikishiIds: ids })]]),
       currentBasho: makeMockBasho({
         id: "bs-live",
         day: 3,

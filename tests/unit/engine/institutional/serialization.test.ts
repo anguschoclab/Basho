@@ -5,30 +5,30 @@
 import { describe, it, expect } from "vitest";
 import { SerializationService } from "@/engine/persistence/SerializationService";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import type { Oyakata } from "@/engine/types/oyakata";
 
 describe("institutional state round-trip", () => {
   it("oyakata.tenure survives save/load", () => {
     const world = MockFactory.createWorld();
-    world.oyakata.set("o1", {
-      id: "o1",
-      heyaId: "h1",
-      archetype: "traditionalist",
-      traits: { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 },
-      age: 55,
-      yearsInCharge: 4,
-      shikona: "Oya",
-      name: "Oya",
-      tenure: {
-        startedYear: 2,
-        bashoServed: 7,
-        championships: 1,
-        sekitoriProduced: 2,
-        insolvencyEvents: 0,
-        majorScandals: 1,
-        forcedMergers: 0,
-      },
-    } as unknown as Oyakata);
+    world.oyakata.set(
+      "o1",
+      MockFactory.createOyakata("o1", {
+        heyaId: "h1",
+        age: 55,
+        yearsInCharge: 4,
+        tenure: {
+          startedYear: 2,
+          bashoServed: 7,
+          championships: 1,
+          sekitoriProduced: 2,
+          sanyakuProduced: 1,
+          ozekiProduced: 0,
+          yokozunaProduced: 0,
+          insolvencyEvents: 0,
+          majorScandals: 1,
+          forcedMergers: 0,
+        },
+      })
+    );
     const back = SerializationService.deserializeWorld(SerializationService.serializeWorld(world));
     expect(back.oyakata.get("o1")!.tenure).toEqual(world.oyakata.get("o1")!.tenure);
   });
