@@ -93,7 +93,7 @@ function StockCard({ stock, market }: { stock: MyosekiStock; market: Market }) {
             <>
               <SumoAvatar
                 avatar={(() => {
-                  const owner = market.world?.oyakata.get(stock.ownerId);
+                  const owner = market.world?.oyakata?.get(stock.ownerId);
                   return owner
                     ? resolveAvatar({
                         id: owner.id,

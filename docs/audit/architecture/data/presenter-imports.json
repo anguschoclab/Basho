@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-05",
-  "commit": "8e3a4dd8f",
+  "commit": "a00cf403e",
   "imports": [
     {
       "file": "src/components/academy/AcademyStaffList.tsx",
@@ -1266,12 +1266,6 @@
       "file": "src/pages/OyakataProfilePage.tsx",
       "specifier": "@/engine/types/oyakata",
       "clause": "type { Oyakata }",
-      "typeOnly": true
-    },
-    {
-      "file": "src/pages/OyakataProfilePage.tsx",
-      "specifier": "@/engine/types/rikishi",
-      "clause": "type { Rikishi }",
       "typeOnly": true
     },
     {

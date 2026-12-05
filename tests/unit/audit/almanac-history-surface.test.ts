@@ -54,7 +54,9 @@ describe("HistoryPage — UI surface", () => {
   it("renders past basho history with BASHO_CALENDAR", () => {
     const card = readSrcFile("components/history/BashoHistoryCard.tsx");
     expect(card).toContain("BASHO_CALENDAR");
-    expect(card).toContain("RikishiName");
+    // Approved rikishi identity mechanism — RikishiName (legacy delegate) or
+    // the consolidated RikishiIdentityLink the migration upgraded this card to.
+    expect(card.includes("RikishiName") || card.includes("RikishiIdentityLink")).toBe(true);
   });
 });
 

@@ -2,7 +2,7 @@
 
 > Status: GENERATED
 > Generated: 2026-12-05
-> Commit: 8e3a4dd8f
+> Commit: a00cf403e
 > Methodology: Import scan of components/pages importing @/engine modules; type-only imports are separated from runtime/value candidates.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: none
@@ -11,7 +11,7 @@ Runtime/value import candidates are the boundary review queue; type-only imports
 
 | Kind | Count |
 | --- | --- |
-| type-only | 219 |
+| type-only | 218 |
 | runtime/value candidates | 3 |
 
 

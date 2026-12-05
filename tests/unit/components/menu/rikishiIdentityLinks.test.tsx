@@ -23,7 +23,9 @@ describe("pre-game dossier rikishi identity links", () => {
       <PreviewRoster roster={[{ rikishi, age: 28 }]} onSelect={onSelect} />
     );
 
-    const link = screen.getByRole("link", { name: /Aobajo/ });
+    // The regex /Aobajo/ matches both the avatar link ("View Aobajo profile")
+    // and the shikona link — the avatar link is the one carrying [data-avatar].
+    const link = screen.getByRole("link", { name: "View Aobajo profile" });
     expect(link.getAttribute("href")).toBe("/rikishi/r1");
     expect(link.querySelector("[data-avatar]")).not.toBeNull();
     fireEvent.click(link);
@@ -38,7 +40,9 @@ describe("pre-game dossier rikishi identity links", () => {
     const rikishi = mockUIRikishi("r1", "Aobajo");
     render(<DossierHeader rikishi={rikishi} />);
 
-    const link = screen.getByRole("link", { name: /Aobajo/ });
+    // The regex /Aobajo/ matches both the avatar link ("View Aobajo profile")
+    // and the shikona link — the avatar link is the one carrying [data-avatar].
+    const link = screen.getByRole("link", { name: "View Aobajo profile" });
     expect(link.getAttribute("href")).toBe("/rikishi/r1");
     expect(link.querySelector("[data-avatar]")).not.toBeNull();
   });

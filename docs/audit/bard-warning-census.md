@@ -1,6 +1,6 @@
 # BardEngine Warning Census — 1.3 GB popflow-console.log synthesis
 
-> **Status:** RESOLVED 2026-12-07 — root cause was scripts bypassing `BardEngine.loadDomains()`. Both headless entry points (`engine/simulation/run.ts`, `scripts/sim/population-flow.ts`) now preload domains before simulating. Re-verified with `scripts/measure/probe-bard-warnings.ts`: **zero "No options found" warnings across 30 simulated days**. The census below is retained as a point-in-time historical record of the 2026-11-06 pre-fix artifact.
+> **Status:** RESOLVED 2026-12-07 — root cause was scripts bypassing `BardEngine.loadDomains()`. Both headless entry points (`engine/simulation/run.ts`, `scripts/sim/population-flow.ts`) now preload domains before simulating. Re-verified with `scripts/measure/probe-bard-warnings.ts`: **zero "No options found" warnings across 30 simulated days**. The census below is retained for historical reference as a point-in-time record of the 2026-11-06 pre-fix artifact.
 
 ## Provenance
 

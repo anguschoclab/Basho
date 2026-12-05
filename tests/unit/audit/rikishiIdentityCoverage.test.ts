@@ -81,6 +81,13 @@ describe("rikishi identity coverage audit", () => {
         continue;
       }
 
+      if (file === "src/components/basho/BoutCard.tsx") {
+        if (!source.includes("RikishiSide")) {
+          failures.push(`${file}: does not delegate identity rendering to RikishiSide`);
+        }
+        continue;
+      }
+
       if (!hasApprovedIdentityMechanism(source)) {
         failures.push(`${file}: no approved rikishi link mechanism`);
         continue;

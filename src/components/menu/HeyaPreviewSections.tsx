@@ -13,7 +13,7 @@ import { Star, ArrowRight, User, Info, Trophy, MapPin, Building } from "lucide-r
 import type { Heya } from "@/engine/types/heya";
 import { RANK_HIERARCHY } from "@/presenters/constants";
 import { StableName } from "@/components/shared/ClickableName";
-import { RikishiIdentityLink } from "@/components/shared/RikishiEntityLink";
+import { RikishiAvatarLink, RikishiLink } from "@/components/shared/RikishiEntityLink";
 import type { UIRikishi } from "@/presenters/rikishi/types";
 import { HEYA_STATS } from "@/constants/ui/heyaPreview";
 
@@ -117,14 +117,18 @@ function RosterRow({
       style={{ animationDelay: `${index * 30}ms` }}
     >
       <div className="flex items-center gap-3 min-w-0">
-        <RikishiIdentityLink
+        <RikishiAvatarLink
           id={r.rikishi.id}
           name={r.rikishi.shikona}
           avatar={r.rikishi.avatar}
           size="sm"
           fallback={r.rikishi.shikona}
           avatarClassName={isSekitori ? "ring-2 ring-primary/40" : ""}
-          className={`font-display font-black ${isSekitori ? "text-primary" : "text-foreground"}`}
+        />
+        <RikishiLink
+          id={r.rikishi.id}
+          name={r.rikishi.shikona}
+          className={`font-display font-black truncate ${isSekitori ? "text-primary" : "text-foreground"}`}
         />
         <div className="min-w-0">
           <div className="flex items-center gap-2">
