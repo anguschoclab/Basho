@@ -111,16 +111,22 @@ describe("training rikishi identity links", () => {
     expect(container.querySelector("button a")).toBeNull();
   });
 
-  it("degeiko identity clicks do not toggle participant selection", () => {
+  it("degeiko participant chips are plain-text selection controls, not nested links", () => {
+    // The chips' only purpose is choosing participants: the shikona is the
+    // control label and the entire hit target. A nested profile link both
+    // swallows the toggle click (stopPropagation) and navigates away mid-task —
+    // the exact regression the workstream e2e caught. Same exemption class as
+    // transient select options.
     const rikishi = MockFactory.createRikishi("r1", { shikona: "Aobajo", heyaId: "player" });
     const host = MockFactory.createHeya("host", { name: "Host Stable" });
-    render(
+    const { container } = render(
       <DegeikoPanel heyas={[host]} playerHeyaId="player" heyaRikishi={[rikishi]} />
     );
 
-    const link = screen.getByRole("link", { name: /Aobajo/ });
-    expect(link.getAttribute("href")).toBe("/rikishi/r1");
-    fireEvent.click(link);
-    expect(screen.queryByText(/Request degeiko \(1\//)).toBeNull();
+    expect(screen.queryByRole("link", { name: /Aobajo/ })).toBeNull();
+    expect(container.innerHTML).not.toContain("/rikishi/");
+
+    fireEvent.click(screen.getByText("Aobajo"));
+    expect(screen.getByText(/Request degeiko \(1\//)).toBeTruthy();
   });
 });

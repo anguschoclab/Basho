@@ -91,7 +91,7 @@ export const RIKISHI_IDENTITY_COVERAGE_MANIFEST: Record<string, RikishiIdentityM
   "src/components/training/TsukebitoPanel.tsx": target("dom"),
   "src/components/training/SparringPanel.tsx": target("dom"),
   "src/components/training/MentorAssignmentPanel.tsx": target("dom"),
-  "src/components/training/DegeikoPanel.tsx": target("dom"),
+  "src/components/training/DegeikoPanel.tsx": exempt("exempt-select-control", "participant picker chips are toggle controls — the shikona is the control label and entire hit target; nested links swallow the toggle and navigate away mid-selection (workstream e2e regression)"),
   "src/components/scouting/perceptionComponents.tsx": target(),
   "src/components/scouting/CompareModePanelSections.tsx": target("dom"),
   "src/pages/RikishiComparePage.tsx": target("shared+static-wiring", { requiresAvatarLink: false }),
