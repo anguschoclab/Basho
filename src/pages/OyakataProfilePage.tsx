@@ -24,7 +24,7 @@ import {
 import { useGame } from "@/state/game/useGame";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/page-shell/index";
-import { SimpleRankBadge } from "@/components/layout/page-shell/RankBadge";
+import { RankBadge } from "@/components/rikishi/RankBadge";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -450,7 +450,7 @@ export default function OyakataProfilePage() {
           {o.isEmeritus && <Badge variant="secondary">Emeritus</Badge>}
           {o.isCaretaker && <Badge variant="outline">Caretaker</Badge>}
           {status && <Badge variant="outline">{status}</Badge>}
-          {o.highestRank && <SimpleRankBadge rank={o.highestRank} />}
+          {o.highestRank && <RankBadge rank={o.highestRank} variant="pill" />}
         </div>
 
         <div className="grid gap-6 lg:grid-cols-2">

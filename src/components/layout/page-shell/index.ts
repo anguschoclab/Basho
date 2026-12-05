@@ -18,7 +18,6 @@
  *   HeroDossier    — prominent decision/narrative banners (gold/vermillion/indigo)
  *   ProgressRow    — standalone progress bar; also used inside StatCard
  *   KanjiTile      — decorative kanji accent (used inside HeroDossier)
- *   RankBadge      — division/rank chip
  *   SideIndicator  — east/west color strip
  */
 
@@ -32,6 +31,5 @@ export type { StatItem, ProgressItem } from "@/components/layout/page-shell/Stat
 export { ListCard } from "@/components/layout/page-shell/ListCard";
 export type { ListRow } from "@/components/layout/page-shell/ListCard";
 export { ProgressRow } from "@/components/layout/page-shell/ProgressRow";
-export { SimpleRankBadge } from "@/components/layout/page-shell/RankBadge";
 export { DataTable } from "@/components/layout/page-shell/DataTable";
 export type { Column } from "@/components/layout/page-shell/DataTable";
