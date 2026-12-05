@@ -84,14 +84,20 @@ The baseline margin before roster costs and koenkai/sponsor income is therefore
 **+¥170,000/wk minus staff/facilities/recruitment** — thinly positive at best, and the
 recruitment budget alone nearly zeroes it.
 
-## The equilibrating mechanism is the recruitment clamp
+## The recruitment clamp is cosmetic — intake is NOT financially coupled
 
-`calculateHeyaWeeklyFinances` clamps away only the discretionary ¥100k recruitment budget
-when income < totalBurn; `baseBurn` is always paid in full. The measured long-run average
-decline (−¥21k/wk) is small precisely because struggling stables stop investing in intake —
-**the clamp converts financial stress into recruitment starvation**, which is the direct
-link between the economy residual and the intake residual (population drift 691→593,
-foreign-slot bypasses). The economy problem and the intake problem are the same problem.
+`calculateHeyaWeeklyFinances` charges a ¥100k/week "recruitment budget" and clamps it
+away when income < totalBurn. **Correction after tracing the intake pipeline: nothing
+reads this budget.** Neither `TalentPoolNPCRecruitment` nor `TalentPoolMaterialization`
+references funds, runway, or affordability — candidate generation, suitor competition,
+and signing proceed identically for rich and poor stables. Offers are suitor-competition
+events, not big signing-fee transactions. The clamp therefore does NOT mechanically
+convert financial stress into intake starvation; the economy↔intake coupling, if real,
+must arise elsewhere (roster-collapse closures dispersing/removing rikishi, demographic
+generation-vs-retirement balance, or roster-target dynamics). This is exactly the kind of
+mechanism error the measurement pass exists to catch — the per-channel quantitative probe
+(`scripts/measure/probe-heya-economy.ts`) closes the accounting identity before any lever
+is chosen.
 
 ## The decisive variable: koenkai band
 
