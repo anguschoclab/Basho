@@ -3,14 +3,13 @@
  * Generates a world, advances to a weekly gate in each cyclePhase, and times
  * every pipeline phase individually. Scratch tool — not committed.
  */
-import { generateInitialWorld } from "@/engine/generation/WorldFactory";
+import { setupSimWorld } from "../lib/simSetup";
 import { advanceDaysFast, advanceOneDay } from "@/engine/tick/tickDaily";
 import { offSeasonPipeline } from "@/engine/tick/pipelines/offSeasonPipeline";
 import { bashoPipeline } from "@/engine/tick/pipelines/bashoPipeline";
 import { runPipeline } from "@/engine/tick/pipelineRunner";
 import type { PipelinePhase } from "@/engine/tick/pipelineRunner";
 import type { WorldState } from "@/engine/types/world";
-import { BardEngine } from "@/engine/bard/BardEngine";
 import { performance } from "node:perf_hooks";
 
 function timePhases(world: WorldState, phases: PipelinePhase[], label: string) {
@@ -28,9 +27,7 @@ function timePhases(world: WorldState, phases: PipelinePhase[], label: string) {
 }
 
 async function main() {
-  await BardEngine.loadDomains();
-  let world = generateInitialWorld("bolt-profile-v1");
-  world = { ...world, playerHeyaId: world.heyas.keys().next().value };
+    let world = await setupSimWorld("bolt-profile-v1");
 
   console.log(`rikishi=${world.rikishi.size} heyas=${world.heyas.size}`);
 

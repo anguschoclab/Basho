@@ -9,10 +9,9 @@
  *
  * Run before/after the change; hashes must match exactly.
  */
-import { generateInitialWorld } from "@/engine/generation/WorldFactory";
+import { setupSimWorld } from "../lib/simSetup";
 import { advanceDaysFast } from "@/engine/tick/tickDaily";
 import { applyWeeklyTraining } from "@/engine/training/TrainingService";
-import { BardEngine } from "@/engine/bard/BardEngine";
 import { createHash } from "node:crypto";
 
 function hash(v: unknown): string {
@@ -26,9 +25,7 @@ function hash(v: unknown): string {
 }
 
 async function main() {
-  await BardEngine.loadDomains();
-  let world = generateInitialWorld("bolt-determinism-v1");
-  world = { ...world, playerHeyaId: world.heyas.keys().next().value };
+    let world = await setupSimWorld("bolt-determinism-v1");
 
   // Push through the first basho into the off-season (autonomous fast path
   // runs weekly gates incl. training weeks).

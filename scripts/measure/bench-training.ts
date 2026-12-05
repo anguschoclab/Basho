@@ -2,17 +2,14 @@
  * bench-training.ts — median wall-clock for applyWeeklyTraining on a
  * mid-game world. Run before/after the change.
  */
-import { generateInitialWorld } from "@/engine/generation/WorldFactory";
+import { setupSimWorld } from "../lib/simSetup";
 import { advanceDaysFast } from "@/engine/tick/tickDaily";
 import { applyWeeklyTraining } from "@/engine/training/TrainingService";
 import { phase01_week_training } from "@/engine/tick/phases/phase01_week_training";
-import { BardEngine } from "@/engine/bard/BardEngine";
 import { performance } from "node:perf_hooks";
 
 async function main() {
-  await BardEngine.loadDomains();
-  let world = generateInitialWorld("bolt-profile-v1");
-  world = { ...world, playerHeyaId: world.heyas.keys().next().value };
+    let world = await setupSimWorld("bolt-profile-v1");
   world = advanceDaysFast(world, 300, { autonomous: true });
   console.log(`rikishi=${world.rikishi.size} heyas=${world.heyas.size}`);
 

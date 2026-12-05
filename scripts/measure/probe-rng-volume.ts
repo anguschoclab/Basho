@@ -9,12 +9,6 @@ import { BardEngine } from "@/engine/bard/BardEngine";
 // the measured flat ~14.5ms and multiply by construction rate observed in a
 // sampling profile. Lightweight proxy: count rngFromSeed/rngForWorld invocations
 // with a prototype-free counter injected through module state.
-const rngMod = await import("@/engine/core/rng");
-let constructions = 0;
-const origForWorld = rngMod.rngForWorld;
-const origFromSeed = rngMod.rngFromSeed;
-// @ts-expect-error test instrumentation
-if (rngMod.__setConstructionCounter) rngMod.__setConstructionCounter(() => constructions++);
 await BardEngine.loadDomains();
 let world: any = generateInitialWorld("probe-rng-vol");
 world = { ...world, playerHeyaId: world.heyas.keys().next().value };
@@ -25,7 +19,6 @@ for (let d = 0; d < 400; d++) {
   const t = performance.now();
   world = advanceOneDay(world);
   const ms = performance.now() - t;
-  const month = Math.floor((before % 360) / 30);
   const dayInMonth = before % 30;
   samples.push({ day: before, ms, boundary: dayInMonth === 0 || before % 360 === 0 });
 }

@@ -1,14 +1,11 @@
-import { generateInitialWorld } from "@/engine/generation/WorldFactory";
+import { setupSimWorld } from "../lib/simSetup";
 import { advanceDaysFast } from "@/engine/tick/tickDaily";
 import { endBasho, publishBanzukeUpdate } from "@/engine/core/world";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { BardEngine } from "@/engine/bard/BardEngine";
 
 const SEED = "e2e-year-of-bashos-v1";
 async function main() {
-  await BardEngine.loadDomains();
-  let world = generateInitialWorld(SEED);
-  world = { ...world, playerHeyaId: world.heyas.keys().next().value };
+    let world = await setupSimWorld(SEED);
   // pick one active makuuchi rikishi
   const target = [...world.rikishi.values()].find((r) => r.division === "makuuchi");
   if (!target) throw new Error("no makuuchi rikishi in generated world");

@@ -1,7 +1,7 @@
 /**
  * profile-training.ts — drill into phase01_week_training internals.
  */
-import { generateInitialWorld } from "@/engine/generation/WorldFactory";
+import { setupSimWorld } from "../lib/simSetup";
 import { advanceDaysFast } from "@/engine/tick/tickDaily";
 import { TrainingService } from "@/engine/training/TrainingService";
 import { BloodlineService } from "@/engine/legacy/BloodlineService";
@@ -11,7 +11,6 @@ import { applyWeeklyDegeiko } from "@/engine/training/DegeikoService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { sequenceImpacts, mergeImpacts } from "@/engine/core/impactMerge";
 import { EntityCollection } from "@/engine/core/EntityCollection";
-import { BardEngine } from "@/engine/bard/BardEngine";
 import type { WorldState } from "@/engine/types/world";
 import { performance } from "node:perf_hooks";
 
@@ -23,9 +22,7 @@ function t<T>(label: string, fn: () => T): T {
 }
 
 async function main() {
-  await BardEngine.loadDomains();
-  let world = generateInitialWorld("bolt-profile-v1");
-  world = { ...world, playerHeyaId: world.heyas.keys().next().value };
+    let world = await setupSimWorld("bolt-profile-v1");
   world = advanceDaysFast(world, 300, { autonomous: true });
   console.log(`rikishi=${world.rikishi.size} heyas=${world.heyas.size} phase=${world.cyclePhase}`);
 
