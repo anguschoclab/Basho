@@ -293,4 +293,16 @@ export interface EventsState {
    * backward compatibility with older saves.
    */
   dedupeDay?: number;
+  /**
+   * Appends since the last trim pass — the trim trigger. Durable events never
+   * leave the log, so once durable entries alone exceed the cap the raw-length
+   * trigger (`liveLen > MAX + SLACK`) stays permanently true and every single
+   * append ran the O(N) filter — the dominant aging-drift cost at year 15+
+   * (~N entry-visits per append instead of the designed N/SLACK amortization).
+   * Triggering on append count restores the intended amortization: at most
+   * one filter pass per SLACK appends regardless of durable accumulation.
+   * Serialized so save/load preserves trim timing exactly (event ids derive
+   * from log length — a mistimed trim forked the id stream).
+   */
+  appendsSinceTrim?: number;
 }

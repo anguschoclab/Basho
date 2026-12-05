@@ -171,9 +171,13 @@ export function logEngineEvent(
   // (long-range checks like hasHadKanrekiCeremony, gomenfuda counts, and
   // retirement ceremonies scan them); the rest roll off past the cap.
   const liveLen = events.log.length;
-  if (liveLen > MAX_LIVE_EVENT_LOG + EVENT_LOG_TRIM_SLACK) {
+  const appends = (events.appendsSinceTrim ?? 0) + 1;
+  if (appends >= EVENT_LOG_TRIM_SLACK && liveLen > MAX_LIVE_EVENT_LOG) {
     const cutoff = liveLen - MAX_LIVE_EVENT_LOG;
     events.log = events.log.filter((e, i) => i >= cutoff || isDurableEvent(e));
+    events.appendsSinceTrim = 0;
+  } else {
+    events.appendsSinceTrim = appends;
   }
   return ev;
 }
