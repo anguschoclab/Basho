@@ -14,7 +14,7 @@ Statuses: `symmetric` · `player-only-justified` · `npc-only-justified` · `GAP
 
 | Lever / capability | Direction | Status | Evidence | Action |
 | --- | --- | --- | --- | --- |
-| SET_HEYA_DIET / SET_RIKISHI_DIET | player→NPC | **GAP — low** | Diet state is consumed by `src/engine/welfare/WelfareCalculations.ts` and the daily economy/welfare phases (food cost, weight/welfare tradeoffs). Zero references under `src/engine/npc/` — NPC rikishi run the default regimen permanently while the player can tune per-rikishi diets around injury recovery and weight-class goals. | Low severity because the default regimen is roughly neutral — NPCs are not penalized, they just cannot optimize. Either document as an accepted simplification or extend the NPC training/worker proposals with diet adjustments for injured/underweight rikishi. |
+| SET_HEYA_DIET / SET_RIKISHI_DIET | player→NPC | **CLOSED** | NPC heyas now manage `activeDiet` weekly through `applyNpcDietManagement` in `src/engine/npc/weekly/agents.ts` — premium when welfare risk enters the 35+ pre-consequence band (council consequences begin at 45) with comfortable finances, austerity when the runway is critical/desperate, maintenance hysteresis on recovery (risk < 20 / runway restored). Regression coverage: `tests/unit/engine/npc/npcDietManagement.test.ts` (6 cases). Verified in simulation: heyas near the consequence band defend themselves; healthy heyas stay on maintenance. heavy_bulk remains player-only by design — its weight-gain tradeoff is roster construction, not welfare management; per-rikishi diet overrides likewise remain a player optimization layer. |
 
 ## Verified symmetric clusters
 
@@ -53,7 +53,7 @@ Enforced by green gates: `npcFinanceParity` (same calculators), `npcFog` (percei
 
 ## Follow-ups
 
-1. Decide the diet GAP (low) — document as accepted simplification or implement NPC diet management.
+1. ~~Decide the diet GAP (low)~~ — RESOLVED: implemented NPC diet management (heya-level welfare lever); see the SET_HEYA_DIET row.
 2. Deepen verification on academy execution paths (planning references confirmed; execution-level evidence thinner).
 3. Verify kesho config is truly cosmetic-only.
 4. Update `worker-command-surface.md` — it still documents 67 commands; the union now has 75.

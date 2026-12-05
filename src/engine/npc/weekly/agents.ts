@@ -349,6 +349,11 @@ export function buildWeeklyImpact(
     builder.merge(executeAgentDecisions(world, heyaId, agentDecisions, oyakata));
   }
 
+  // Parity — NPC heyas manage the same welfare-diet lever the player has:
+  // premium when welfare risk is high and cash allows, austerity when the
+  // financial runway is critical, maintenance otherwise.
+  applyNpcDietManagement(world, heyaId, ctx, builder);
+
   // W L — NPC stables also initiate degeiko: a weaker stable sends its
   // developing rikishi to train at a stronger one.
   builder.merge(evaluateNpcDegeiko(world, heyaId));
@@ -383,4 +388,56 @@ function grudgeRivalryKeys(world: WorldState, oyakata: Oyakata): string[] {
     }
   }
   return keys.sort();
+}
+
+/**
+ * Weekly diet management for NPC heyas — closes the player/NPC parity GAP on
+ * the diet lever. Uses only perception-channel data (welfare risk is public
+ * compliance information, runway is the heya's own finances).
+ *
+ * Ladder logic with hysteresis: escalate to premium when risk enters the
+ * 35+ pre-consequence band (council consequences begin at 45) AND funds are
+ * comfortable; drop to austerity only when the runway is critical; return to
+ * maintenance when the pressure that justified the premium/austerity regime
+ * has passed (risk < 20 / runway recovered). heavy_bulk is left to player
+ * choice — its weight-gain tradeoff is a roster-construction decision, not
+ * welfare management.
+ */
+function applyNpcDietManagement(
+  world: WorldState,
+  heyaId: Id,
+  ctx: WeeklyContext,
+  builder: ReturnType<typeof createImpactBuilder>
+): void {
+  const heya = world.heyas.get(heyaId);
+  const welfare = heya?.welfareState;
+  if (!heya || !welfare) return;
+
+  const current = welfare.activeDiet ?? "maintenance";
+  const risk = welfare.welfareRisk ?? 0;
+  const runway = ctx.perception.runwayBand;
+  const cashStrained = runway === "critical" || runway === "desperate";
+  const cashComfortable = runway === "secure" || runway === "comfortable";
+
+  let target = current;
+  if (cashStrained && current !== "austerity") {
+    target = "austerity";
+  } else if (!cashStrained && risk >= 35 && current !== "premium" && cashComfortable) {
+    // Proactive defense: council consequences begin at risk 45 — escalate
+    // before the consequence band, not after it.
+    target = "premium";
+  } else if (current === "premium" && risk < 20) {
+    target = "maintenance";
+  } else if (current === "austerity" && !cashStrained) {
+    target = "maintenance";
+  }
+
+  if (target === current) return;
+
+  ctx.reasoning.push(
+    `[Welfare] Diet adjusted ${current} → ${target} (risk ${risk}, runway ${runway}).`
+  );
+  builder.updateHeya(heyaId, {
+    welfareState: { ...welfare, activeDiet: target },
+  });
 }
