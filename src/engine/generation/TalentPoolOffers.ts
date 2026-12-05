@@ -176,7 +176,7 @@ export function resolveCandidateSuitor(
   let event = undefined;
 
   // High-talent signing: fire fame event and give reputation boost
-  if (candidate.talentSeed >= 80) {
+  if ((candidate.talentSeed ?? 0) >= 80) {
     const heya = getHeya(world, winner.heyaId);
     if (heya) {
       winnerHeyaUpdate = {

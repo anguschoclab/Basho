@@ -81,7 +81,13 @@ export function perceivedTalentSeed(
   const rng = rngFromSeed(`scout_${heyaId}_${candidate.candidateId}`, "scouting", "estimate");
   const noise = (rng.next() * 2 - 1) * spread;
 
-  return Math.max(0, Math.min(100, candidate.talentSeed + noise));
+  // talentSeed is type-optional (codecs preserve absence honestly). When absent
+  // there is no truth to perceive — the honest prior is the uninformative center
+  // of the 0-100 range rather than NaN (which silently corrupts bid arithmetic)
+  // or a fabricated specific estimate. 50 asserts nothing: it is what a scout
+  // believes about a prospect before any evidence exists.
+  const truth = candidate.talentSeed ?? 50;
+  return Math.max(0, Math.min(100, truth + noise));
 }
 
 /**

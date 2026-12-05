@@ -124,7 +124,7 @@ function selectParticipants(world: WorldState): GlobalCupParticipant[] {
     }
   }
   const sortedForeignCandidates = [...foreignCandidates].sort(
-    (a, b) => (b.talentSeed || 0) - (a.talentSeed || 0)
+    (a, b) => (b.talentSeed ?? 0) - (a.talentSeed ?? 0)
   );
 
   // Pick or generate challenger 1

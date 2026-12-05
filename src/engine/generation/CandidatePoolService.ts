@@ -140,16 +140,17 @@ export function simulateNPCInterest(world: WorldState): StateImpact {
       const suitors: TalentCandidate["competingSuitors"] = [];
       for (const npc of sortedNpcHeyas) {
         // Probability: base 15% + reputation factor + talent factor
-        const talentFactor = (candidate.talentSeed ?? 50) / 200; // 0–0.5
+        const talentForBands = candidate.talentSeed ?? 50; // uninformative prior when absent — consistent with the factor below
+        const talentFactor = talentForBands / 200; // 0–0.5
         const repFactor = npc.reputation / 200; // 0–0.5
         const probability = 0.15 + talentFactor + repFactor;
         if (rng.next() < probability) {
           const interestBand: SuitorInterestBand =
-            candidate.talentSeed > 80
+            talentForBands > 80
               ? "all_in"
-              : candidate.talentSeed > 65
+              : talentForBands > 65
                 ? "high"
-                : candidate.talentSeed > 45
+                : talentForBands > 45
                   ? "medium"
                   : "low";
           const offerType: SuitorOfferType =
