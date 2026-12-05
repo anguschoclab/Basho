@@ -36,6 +36,7 @@ const ALLOWED_LOCAL_FACTORIES = new Set([
   "unit/components/dashboard/TrainingWidget.test.tsx",
   "unit/components/game/FacilitiesManagementPanel.test.tsx",
   "unit/components/game/MatchDayViewer.test.tsx",
+  "unit/components/basho/BoutPreMatchOverlay.test.tsx",
   "unit/components/game/MentorAssignmentPanel.test.tsx",
   "unit/components/game/SparringPanel.test.tsx",
   "unit/components/layout/TopNavBar.test.tsx",

@@ -160,11 +160,8 @@ export function useBashoPageState() {
         setSelectedBout(completed);
         return true;
       }
-      // SIMULATE_BOUT re-resolves the unplayed index from boutId (V21-06);
-      // the numeric index is vestigial on this path. The boolean propagates
-      // the drop-guard outcome so callers can keep their pre-match UI open.
-      if (match.isPlayerBout && match.boutId) return simulateBout(0, match.boutId);
-      return true;
+      // boutId re-resolves the index (V21-06); boolean propagates the drop-guard (V23).
+      return match.isPlayerBout && match.boutId ? simulateBout(0, match.boutId) : true;
     },
     [simulateBout]
   );
