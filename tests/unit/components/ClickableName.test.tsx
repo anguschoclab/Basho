@@ -14,30 +14,9 @@ import type { Oyakata } from "@/engine/types/oyakata";
 
 // ── Mock TanStack Router Link ─────────────────────────────
 // Render a real <a> so we can inspect props and fire events.
-vi.mock("@tanstack/react-router", () => ({
-  Link: ({
-    to,
-    params,
-    className,
-    onClick,
-    children,
-  }: {
-    to: string;
-    params?: Record<string, string>;
-    className?: string;
-    onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
-    children?: React.ReactNode;
-  }) => {
-    // Resolve $param placeholders the way TanStack Router does
-    const resolved = params ? to.replace(/\$(\w+)/g, (m, k: string) => params[k] ?? m) : to;
-    const safeHref = resolved.startsWith("/") && !resolved.includes("://") ? resolved : "#";
-    return (
-      <a href={safeHref} className={className} onClick={onClick} data-testid="router-link">
-        {children}
-      </a>
-    );
-  },
-}));
+vi.mock("@tanstack/react-router", async () =>
+  (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
+);
 
 // ── Helpers ────────────────────────────────────────────────
 function worldWithOyakata(id: string): WorldState {
@@ -149,44 +128,36 @@ describe("ClickableName", () => {
     expect(screen.queryByText("Takakeisho")).toBeNull();
   });
 
-  it("handles empty-string id", () => {
+  it("renders plain text for an empty-string id", () => {
     render(<ClickableName type="rikishi" id="" name="Test" />);
-    const link = screen.getByTestId("router-link");
-    expect(link.getAttribute("href")).toBe("/rikishi/");
+    expect(screen.queryByTestId("router-link")).toBeNull();
+    expect(screen.getByText("Test")).toBeTruthy();
   });
 
-  it("sanitizes id with javascript: protocol scheme", () => {
+  it("renders plain text for a javascript: protocol id", () => {
     render(<ClickableName type="rikishi" id="javascript:alert(1)" name="Test" />);
-    const link = screen.getByTestId("router-link");
-    const href = link.getAttribute("href");
-    expect(href).not.toContain("javascript:");
-    expect(href).toBe("/rikishi/");
+    expect(screen.queryByTestId("router-link")).toBeNull();
+    expect(screen.getByText("Test")).toBeTruthy();
   });
 
-  it("sanitizes id with data: protocol scheme", () => {
+  it("renders plain text for a data: protocol id", () => {
     render(
       <ClickableName type="rikishi" id="data:text/html,<script>alert(1)</script>" name="Test" />
     );
-    const link = screen.getByTestId("router-link");
-    const href = link.getAttribute("href");
-    expect(href).not.toContain("data:");
-    expect(href).toBe("/rikishi/");
+    expect(screen.queryByTestId("router-link")).toBeNull();
+    expect(screen.getByText("Test")).toBeTruthy();
   });
 
-  it("sanitizes id with path traversal (..)", () => {
+  it("renders plain text for path traversal ids", () => {
     render(<ClickableName type="rikishi" id="../etc/passwd" name="Test" />);
-    const link = screen.getByTestId("router-link");
-    const href = link.getAttribute("href");
-    expect(href).not.toContain("..");
-    expect(href).toBe("/rikishi/");
+    expect(screen.queryByTestId("router-link")).toBeNull();
+    expect(screen.getByText("Test")).toBeTruthy();
   });
 
-  it("sanitizes id with leading slash (absolute path injection)", () => {
+  it("renders plain text for leading-slash ids", () => {
     render(<ClickableName type="rikishi" id="/admin" name="Test" />);
-    const link = screen.getByTestId("router-link");
-    const href = link.getAttribute("href");
-    expect(href).not.toContain("/admin");
-    expect(href).toBe("/rikishi/");
+    expect(screen.queryByTestId("router-link")).toBeNull();
+    expect(screen.getByText("Test")).toBeTruthy();
   });
 
   it("preserves safe alphanumeric id", () => {
@@ -206,9 +177,8 @@ describe("sanitizeId security hardening", () => {
     ["朝乃山", "unicode shikona as id"],
   ])("rejects unsafe id: %s (%s)", (unsafeId) => {
     render(<ClickableName type="rikishi" id={unsafeId} name="Test" />);
-    const link = screen.getByTestId("router-link");
-    const href = link.getAttribute("href");
-    expect(href).toBe("/rikishi/");
+    expect(screen.queryByTestId("router-link")).toBeNull();
+    expect(screen.getByText("Test")).toBeTruthy();
   });
 
   it.each([
@@ -222,10 +192,10 @@ describe("sanitizeId security hardening", () => {
     expect(link.getAttribute("href")).toBe(expectedHref);
   });
 
-  it("handles null id without crashing", () => {
+  it("handles null id without crashing or linking", () => {
     render(<ClickableName type="rikishi" id={null as unknown as string} name="Test" />);
-    const link = screen.getByTestId("router-link");
-    expect(link.getAttribute("href")).toBe("/rikishi/");
+    expect(screen.queryByTestId("router-link")).toBeNull();
+    expect(screen.getByText("Test")).toBeTruthy();
   });
 });
 

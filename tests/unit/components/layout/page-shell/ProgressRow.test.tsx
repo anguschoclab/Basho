@@ -100,6 +100,36 @@ describe("ProgressRow", () => {
     expect(wrapper.classList.contains("custom-class")).toBe(true);
   });
 
+  describe("caller-supplied identity slot", () => {
+    it("renders the identity node instead of the default inert avatar/name pair", () => {
+      render(
+        <ProgressRow
+          name="Aobajo"
+          value={50}
+          identity={<a href="/rikishi/r1">Aobajo identity</a>}
+        />
+      );
+      expect(screen.getByRole("link", { name: "Aobajo identity" })).toBeTruthy();
+      expect(screen.queryByText("Aobajo", { selector: "span" })).toBeNull();
+    });
+
+    it("preserves progressbar labeling and value behavior with a custom identity", () => {
+      render(
+        <ProgressRow
+          name="Aobajo"
+          value={150}
+          subtitle="Exhausted"
+          identity={<a href="/rikishi/r1">Aobajo identity</a>}
+        />
+      );
+      const bar = screen.getByRole("progressbar");
+      expect(bar.getAttribute("aria-label")).toBe("Aobajo");
+      expect(bar.getAttribute("aria-valuenow")).toBe("100");
+      expect(screen.getByText("Exhausted")).toBeTruthy();
+      expect(screen.getByText("100%")).toBeTruthy();
+    });
+  });
+
   describe("accessibility (PR #1042 payload)", () => {
     it("exposes role=progressbar with value range on the track", () => {
       const { container } = render(<ProgressRow name="Fatigue" value={42} />);

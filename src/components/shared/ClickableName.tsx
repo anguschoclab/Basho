@@ -66,6 +66,12 @@ export function ClickableName({ type, id, name, className, children }: Clickable
     );
   }
 
+  // Same dead-link honesty as the oyakata branch: an unsafe or empty id
+  // renders plain text rather than a href to a bare "/rikishi/" dead end.
+  if (!safeId) {
+    return <span className={className}>{children ?? name}</span>;
+  }
+
   const to = `${routeMap[type]}/${safeId}`;
 
   return (

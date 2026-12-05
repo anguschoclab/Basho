@@ -5,6 +5,7 @@
  * Used inside StatCard or standalone in lists.
  */
 
+import type React from "react";
 import { cn } from "@/lib/utils";
 import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import type { AvatarRenderData } from "@/engine/types/avatar";
@@ -17,6 +18,9 @@ interface ProgressRowProps {
   tone?: "default" | "gold" | "east" | "west" | "success" | "warning" | "destructive";
   showValue?: boolean;
   className?: string;
+  /** Caller-supplied identity slot (e.g. a RikishiIdentityLink) — replaces the
+   * default inert avatar/name pair. `name` still drives progressbar labeling. */
+  identity?: React.ReactNode;
 }
 
 const BAR_TONE: Record<string, string> = {
@@ -47,6 +51,7 @@ export function ProgressRow({
   tone = "default",
   showValue = true,
   className,
+  identity,
 }: ProgressRowProps) {
   const clamped = Math.min(Math.max(value, 0), 100);
 
@@ -54,11 +59,18 @@ export function ProgressRow({
     <div className={cn("space-y-1", className)}>
       <div className="flex items-baseline justify-between gap-2">
         <div className="flex items-center gap-1.5 min-w-0">
-          {avatar && <SumoAvatar avatar={avatar} size="xs" fallback={name} />}
-          <div className="min-w-0">
-            <span className="text-xs font-medium truncate block">{name}</span>
-            {subtitle && <span className="text-[10px] text-muted-foreground">{subtitle}</span>}
-          </div>
+          {identity ?? (
+            <>
+              {avatar && <SumoAvatar avatar={avatar} size="xs" fallback={name} />}
+              <div className="min-w-0">
+                <span className="text-xs font-medium truncate block">{name}</span>
+                {subtitle && <span className="text-[10px] text-muted-foreground">{subtitle}</span>}
+              </div>
+            </>
+          )}
+          {identity && subtitle && (
+            <span className="text-[10px] text-muted-foreground">{subtitle}</span>
+          )}
         </div>
         {showValue && (
           <span

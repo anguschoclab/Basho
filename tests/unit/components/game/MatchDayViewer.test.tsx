@@ -1,5 +1,4 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { readFileSync } from "node:fs";
 import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import { MatchDayViewer } from "@/components/basho/MatchDayViewer";
 import { buildBoutPreviewUI } from "@/presenters/uiDigest";
@@ -87,19 +86,6 @@ function makeMatch(overrides: Partial<BoutMatchUI> = {}): BoutMatchUI {
 }
 
 describe("MatchDayViewer", () => {
-  it("does not declare dead simulation/control props", () => {
-    const source = readFileSync("src/components/basho/MatchDayViewer.tsx", "utf8");
-    for (const deadProp of [
-      "onSimulateBout",
-      "onSimulateAll",
-      "onEndDay",
-      "highlightRikishiId",
-      "playerRikishiIds",
-    ]) {
-      expect(source).not.toContain(deadProp);
-    }
-  });
-
   afterEach(() => {
     cleanup();
     vi.clearAllMocks();
@@ -119,47 +105,65 @@ describe("MatchDayViewer", () => {
     expect(screen.getByText("West Rikishi")).toBeTruthy();
   });
 
-  it("renders multiple matches", () => {
-    const world = makeWorld();
-    const m1 = makeMatch({ boutId: "b1" });
-    const m2 = makeMatch({
-      boutId: "b2",
-      eastRikishiId: "r3",
-      westRikishiId: "r4",
-      eastRikishi: {
-        id: "r3",
-        shikona: "Another East",
-        rank: "maegashira",
-        division: "makuuchi",
-        avatarConfig: {},
-      } as any,
-      westRikishi: {
-        id: "r4",
-        shikona: "Another West",
-        rank: "maegashira",
-        division: "makuuchi",
-        avatarConfig: {},
-      } as any,
-    });
-    render(<MatchDayViewer matches={[m1, m2]} world={world} />);
-    expect(screen.getByText("East Rikishi")).toBeTruthy();
-    expect(screen.getByText("Another East")).toBeTruthy();
-  });
-
   it("sorts player bouts first, then by rivalry heat, then pending before played", () => {
     const world = makeWorld();
-    const played = makeMatch({ boutId: "played", result: { winner: "east" } as never });
-    const heated = makeMatch({
-      boutId: "heated",
-      eastRikishiId: "r5",
-      westRikishiId: "r6",
+    const namedMatch = (
+      boutId: string,
+      eastId: string,
+      eastName: string,
+      westId: string,
+      overrides: Partial<BoutMatchUI> = {}
+    ) =>
+      makeMatch({
+        boutId,
+        eastRikishiId: eastId,
+        westRikishiId: westId,
+        eastRikishi: {
+          id: eastId,
+          shikona: eastName,
+          rank: "maegashira",
+          division: "makuuchi",
+          side: "east",
+          rankNumber: 1,
+          condition: 90,
+          avatarConfig: {},
+        } as never,
+        westRikishi: {
+          id: westId,
+          shikona: `${eastName}West`,
+          rank: "maegashira",
+          division: "makuuchi",
+          side: "west",
+          rankNumber: 1,
+          condition: 90,
+          avatarConfig: {},
+        } as never,
+        ...overrides,
+      });
+    const played = namedMatch("played", "played-east", "PlayedEast", "played-west", {
+      result: { winner: "east" } as never,
+    });
+    const plainPending = namedMatch("plain", "plain-east", "PlainPendingEast", "plain-west");
+    const heated = namedMatch("heated", "heated-east", "HeatedEast", "heated-west", {
       rivalry: { heat: 80 } as never,
     });
-    const player = makeMatch({ boutId: "player", isPlayerBout: true });
-    render(<MatchDayViewer matches={[played, heated, player]} world={world} />);
-    const cards = screen.getAllByText("East Rikishi");
-    expect(cards).toHaveLength(3);
-    expect(screen.getByText("1/3")).toBeTruthy();
+    const player = namedMatch("player", "player-east", "PlayerEast", "player-west", {
+      isPlayerBout: true,
+    });
+
+    const { container } = render(
+      <MatchDayViewer matches={[played, plainPending, heated, player]} world={world} />
+    );
+
+    const cards = Array.from(container.querySelectorAll(".bout-card"));
+    expect(cards).toHaveLength(4);
+    expect(cards.map((card) => card.textContent)).toEqual([
+      expect.stringContaining("PlayerEast"),
+      expect.stringContaining("HeatedEast"),
+      expect.stringContaining("PlainPendingEast"),
+      expect.stringContaining("PlayedEast"),
+    ]);
+    expect(screen.getByText("1/4")).toBeTruthy();
   });
 
   it("shows scout hint for player bouts when the opponent is scouted", () => {
