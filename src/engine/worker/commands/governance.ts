@@ -15,10 +15,10 @@ import {
 } from "@/engine/governance/services/PoliticalFavorsService";
 import { RikishiCouncilService } from "@/engine/governance/services/RikishiCouncilService";
 import { changeHeyaIchimon } from "@/engine/governance/ichimon";
-import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { updateHeyaInWorld } from "@/engine/core/queries";
 import type { WorkerRuntime } from "@/engine/worker/runtime";
 import type { CommandHandlerMap } from "@/engine/worker/commands/types";
+import { standardCommand } from "@/engine/worker/commands/standard";
 import type { Id } from "@/engine/types/common";
 import type { WorldState } from "@/engine/types/world";
 
@@ -48,52 +48,29 @@ export function governanceCommands(rt: WorkerRuntime): CommandHandlerMap {
 
 function crisisMediaGovernanceCommands(rt: WorkerRuntime): CommandHandlerMap {
   return {
-    RESOLVE_CRISIS: (cmd) => {
-      if (rt.world) {
-        if (rt.world.decisions.pendingCrisis?.id !== cmd.crisisId)
-          return { status: "rejected", reason: "no pending crisis matches the given id" };
-        const impact = governance.resolveCrisis(
-          rt.world,
-          cmd.crisisId,
-          cmd.choice as "harsh" | "cover_up"
-        );
-        rt.world = resolveImpacts(rt.world, [impact]);
-        rt.syncAndDigest();
-        return { status: "applied" };
-      }
-      return { status: "rejected", reason: "no world loaded" };
-    },
-    RESOLVE_LOOP_DECISION: (cmd) => {
-      if (rt.world) {
-        const impact = resolveLoopDecision(rt.world, cmd.decisionId, cmd.optionId);
-        rt.world = resolveImpacts(rt.world, [impact]);
-        rt.syncAndDigest();
-        return { status: "applied" };
-      }
-      return { status: "rejected", reason: "no world loaded" };
-    },
-    ISSUE_RULING: (cmd) => {
-      if (rt.world) {
-        if (!rulingOwnedByPlayer(rt.world, cmd.rulingId))
-          return { status: "rejected", reason: "ruling not found or not player-owned" };
-        const impact = issueGovernanceRuling(rt.world, cmd.rulingId, cmd.severity);
-        rt.world = resolveImpacts(rt.world, [impact]);
-        rt.syncAndDigest();
-        return { status: "applied" };
-      }
-      return { status: "rejected", reason: "no world loaded" };
-    },
-    HANDLE_MEDIA_EVENT: (cmd) => {
-      if (rt.world) {
-        if (!rulingOwnedByPlayer(rt.world, cmd.eventId))
-          return { status: "rejected", reason: "media event not found or not player-owned" };
-        const impact = handleMediaEvent(rt.world, cmd.eventId, cmd.choice);
-        rt.world = resolveImpacts(rt.world, [impact]);
-        rt.syncAndDigest();
-        return { status: "applied" };
-      }
-      return { status: "rejected", reason: "no world loaded" };
-    },
+    RESOLVE_CRISIS: standardCommand(rt, {
+      gate: (world, cmd) =>
+        world.decisions.pendingCrisis?.id === cmd.crisisId
+          ? null
+          : "no pending crisis matches the given id",
+      impacts: (world, cmd) =>
+        governance.resolveCrisis(world, cmd.crisisId, cmd.choice as "harsh" | "cover_up"),
+    }),
+    RESOLVE_LOOP_DECISION: standardCommand(rt, {
+      impacts: (world, cmd) => resolveLoopDecision(world, cmd.decisionId, cmd.optionId),
+    }),
+    ISSUE_RULING: standardCommand(rt, {
+      gate: (world, cmd) =>
+        rulingOwnedByPlayer(world, cmd.rulingId) ? null : "ruling not found or not player-owned",
+      impacts: (world, cmd) => issueGovernanceRuling(world, cmd.rulingId, cmd.severity),
+    }),
+    HANDLE_MEDIA_EVENT: standardCommand(rt, {
+      gate: (world, cmd) =>
+        rulingOwnedByPlayer(world, cmd.eventId)
+          ? null
+          : "media event not found or not player-owned",
+      impacts: (world, cmd) => handleMediaEvent(world, cmd.eventId, cmd.choice),
+    }),
     APPLY_PRESS_CONFERENCE: (cmd) => {
       if (rt.world) {
         if (!playerOwnsHeya(rt.world, cmd.heyaId))
@@ -150,78 +127,38 @@ function crisisMediaGovernanceCommands(rt: WorkerRuntime): CommandHandlerMap {
 
 function politicalGovernanceCommands(rt: WorkerRuntime): CommandHandlerMap {
   return {
-    SPEND_POLITICAL_CAPITAL: (cmd) => {
-      if (rt.world) {
-        if (!playerOwnsHeya(rt.world, cmd.heyaId))
-          return {
-            status: "rejected",
-            reason: "command is only available for a player-owned heya",
-          };
-        const impact = spendPoliticalCapital(rt.world, cmd.heyaId, cmd.amount);
-        rt.world = resolveImpacts(rt.world, [impact]);
-        rt.syncAndDigest();
-        return { status: "applied" };
-      }
-      return { status: "rejected", reason: "no world loaded" };
-    },
-    REQUEST_POLITICAL_FAVOR: (cmd) => {
-      if (rt.world) {
-        if (!playerOwnsHeya(rt.world, cmd.heyaId))
-          return {
-            status: "rejected",
-            reason: "command is only available for a player-owned heya",
-          };
-        const impact = PoliticalFavorsService.requestFavor(
-          rt.world,
-          cmd.heyaId,
-          cmd.favorId as FavorType
-        );
-        rt.world = resolveImpacts(rt.world, [impact]);
-        rt.syncAndDigest();
-        return { status: "applied" };
-      }
-      return { status: "rejected", reason: "no world loaded" };
-    },
-    PROPOSE_COUNCIL_MOTION: (cmd) => {
-      if (rt.world) {
-        if (!playerOwnsHeya(rt.world, cmd.heyaId))
-          return {
-            status: "rejected",
-            reason: "command is only available for a player-owned heya",
-          };
-        const impact = RikishiCouncilService.proposeCouncilMotion(
-          rt.world,
-          cmd.heyaId,
-          cmd.motionType
-        );
-        rt.world = resolveImpacts(rt.world, [impact]);
-        rt.syncAndDigest();
-        return { status: "applied" };
-      }
-      return { status: "rejected", reason: "no world loaded" };
-    },
-    VOTE_COUNCIL_MOTION: (cmd) => {
-      if (rt.world) {
-        const impact = RikishiCouncilService.voteCouncilMotion(rt.world, cmd.motionId, cmd.vote);
-        rt.world = resolveImpacts(rt.world, [impact]);
-        rt.syncAndDigest();
-        return { status: "applied" };
-      }
-      return { status: "rejected", reason: "no world loaded" };
-    },
-    CHANGE_ICHIMON: (cmd) => {
-      if (rt.world) {
-        if (!playerOwnsHeya(rt.world, cmd.heyaId))
-          return {
-            status: "rejected",
-            reason: "command is only available for a player-owned heya",
-          };
-        const impact = changeHeyaIchimon(rt.world, cmd.heyaId, cmd.ichimon);
-        rt.world = resolveImpacts(rt.world, [impact]);
-        rt.syncAndDigest();
-        return { status: "applied" };
-      }
-      return { status: "rejected", reason: "no world loaded" };
-    },
+    SPEND_POLITICAL_CAPITAL: standardCommand(rt, {
+      gate: (world, cmd) =>
+        playerOwnsHeya(world, cmd.heyaId)
+          ? null
+          : "command is only available for a player-owned heya",
+      impacts: (world, cmd) => spendPoliticalCapital(world, cmd.heyaId, cmd.amount),
+    }),
+    REQUEST_POLITICAL_FAVOR: standardCommand(rt, {
+      gate: (world, cmd) =>
+        playerOwnsHeya(world, cmd.heyaId)
+          ? null
+          : "command is only available for a player-owned heya",
+      impacts: (world, cmd) =>
+        PoliticalFavorsService.requestFavor(world, cmd.heyaId, cmd.favorId as FavorType),
+    }),
+    PROPOSE_COUNCIL_MOTION: standardCommand(rt, {
+      gate: (world, cmd) =>
+        playerOwnsHeya(world, cmd.heyaId)
+          ? null
+          : "command is only available for a player-owned heya",
+      impacts: (world, cmd) =>
+        RikishiCouncilService.proposeCouncilMotion(world, cmd.heyaId, cmd.motionType),
+    }),
+    VOTE_COUNCIL_MOTION: standardCommand(rt, {
+      impacts: (world, cmd) => RikishiCouncilService.voteCouncilMotion(world, cmd.motionId, cmd.vote),
+    }),
+    CHANGE_ICHIMON: standardCommand(rt, {
+      gate: (world, cmd) =>
+        playerOwnsHeya(world, cmd.heyaId)
+          ? null
+          : "command is only available for a player-owned heya",
+      impacts: (world, cmd) => changeHeyaIchimon(world, cmd.heyaId, cmd.ichimon),
+    }),
   };
 }

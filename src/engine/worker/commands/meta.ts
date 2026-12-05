@@ -21,6 +21,7 @@ import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { WorkerRuntime } from "@/engine/worker/runtime";
 import type { CommandHandlerMap } from "@/engine/worker/commands/types";
 import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
+import { standardCommand } from "@/engine/worker/commands/standard";
 
 type Cmd<T extends EngineCommand["type"]> = Extract<EngineCommand, { type: T }>;
 
@@ -135,69 +136,34 @@ function goOnHolidayCmd(rt: WorkerRuntime, cmd: Cmd<"GO_ON_HOLIDAY">): CommandRe
 
 export function metaCommands(rt: WorkerRuntime): CommandHandlerMap {
   return {
-    BOOKMARK_ENTITY: (cmd) => {
-      if (rt.world) {
-        const impact = addBookmark(rt.world, cmd.entityType, cmd.entityId, cmd.note);
-        rt.world = resolveImpacts(rt.world, [impact]);
-        rt.syncWorld();
-        return { status: "applied" };
-      }
-      return { status: "rejected", reason: "no world loaded" };
-    },
-    UNBOOKMARK_ENTITY: (cmd) => {
-      if (rt.world) {
-        const impact = removeBookmark(rt.world, cmd.entityType, cmd.entityId);
-        rt.world = resolveImpacts(rt.world, [impact]);
-        rt.syncWorld();
-        return { status: "applied" };
-      }
-      return { status: "rejected", reason: "no world loaded" };
-    },
-    UPDATE_BOOKMARK_NOTE: (cmd) => {
-      if (rt.world) {
-        const impact = updateBookmarkNote(rt.world, cmd.entityType, cmd.entityId, cmd.note);
-        rt.world = resolveImpacts(rt.world, [impact]);
-        rt.syncWorld();
-        return { status: "applied" };
-      }
-      return { status: "rejected", reason: "no world loaded" };
-    },
-    ADVANCE_TUTORIAL_STEP: (cmd) => {
-      if (rt.world) {
-        const impact = svcAdvanceTutorialStep(rt.world, cmd.step);
-        rt.world = resolveImpacts(rt.world, [impact]);
-        rt.syncWorld();
-        return { status: "applied" };
-      }
-      return { status: "rejected", reason: "no world loaded" };
-    },
-    SET_TUTORIAL_FLAG: (cmd) => {
-      if (rt.world) {
-        const impact = svcSetTutorialFlag(rt.world, cmd.flag);
-        rt.world = resolveImpacts(rt.world, [impact]);
-        rt.syncWorld();
-        return { status: "applied" };
-      }
-      return { status: "rejected", reason: "no world loaded" };
-    },
-    FINISH_EXHIBITION: (cmd) => {
-      if (rt.world) {
-        const impact = svcFinishExhibition(rt.world, cmd.flag, cmd.step);
-        rt.world = resolveImpacts(rt.world, [impact]);
-        rt.syncWorld();
-        return { status: "applied" };
-      }
-      return { status: "rejected", reason: "no world loaded" };
-    },
-    COMPLETE_TUTORIAL: () => {
-      if (rt.world) {
-        const impact = svcCompleteTutorial(rt.world);
-        rt.world = resolveImpacts(rt.world, [impact]);
-        rt.syncWorld();
-        return { status: "applied" };
-      }
-      return { status: "rejected", reason: "no world loaded" };
-    },
+    BOOKMARK_ENTITY: standardCommand(rt, {
+      sync: "worldOnly",
+      impacts: (world, cmd) => addBookmark(world, cmd.entityType, cmd.entityId, cmd.note),
+    }),
+    UNBOOKMARK_ENTITY: standardCommand(rt, {
+      sync: "worldOnly",
+      impacts: (world, cmd) => removeBookmark(world, cmd.entityType, cmd.entityId),
+    }),
+    UPDATE_BOOKMARK_NOTE: standardCommand(rt, {
+      sync: "worldOnly",
+      impacts: (world, cmd) => updateBookmarkNote(world, cmd.entityType, cmd.entityId, cmd.note),
+    }),
+    ADVANCE_TUTORIAL_STEP: standardCommand(rt, {
+      sync: "worldOnly",
+      impacts: (world, cmd) => svcAdvanceTutorialStep(world, cmd.step),
+    }),
+    SET_TUTORIAL_FLAG: standardCommand(rt, {
+      sync: "worldOnly",
+      impacts: (world, cmd) => svcSetTutorialFlag(world, cmd.flag),
+    }),
+    FINISH_EXHIBITION: standardCommand(rt, {
+      sync: "worldOnly",
+      impacts: (world, cmd) => svcFinishExhibition(world, cmd.flag, cmd.step),
+    }),
+    COMPLETE_TUTORIAL: standardCommand(rt, {
+      sync: "worldOnly",
+      impacts: (world) => svcCompleteTutorial(world),
+    }),
     ACCEPT_EXHIBITION: (cmd) => acceptExhibitionCmd(rt, cmd),
     DECLINE_EXHIBITION: (cmd) => {
       if (rt.world) {

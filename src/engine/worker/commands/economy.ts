@@ -11,11 +11,11 @@ import * as sponsorService from "@/engine/economy/SponsorContractService";
 import * as staffService from "@/engine/economy/staff";
 import { hireStaffCandidate } from "@/engine/economy/staffPosts";
 import * as loans from "@/engine/economy/loans";
-import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { recruitSponsor } from "@/engine/economy/sponsorshipMutations";
 import { rngForWorld } from "@/engine/core/rng";
 import type { WorkerRuntime } from "@/engine/worker/runtime";
 import type { CommandHandlerMap } from "@/engine/worker/commands/types";
+import { standardCommand } from "@/engine/worker/commands/standard";
 import type { Id } from "@/engine/types/common";
 import type { WorldState } from "@/engine/types/world";
 
@@ -60,188 +60,121 @@ export function economyCommands(rt: WorkerRuntime): CommandHandlerMap {
 
 function myosekiEconomyCommands(rt: WorkerRuntime): CommandHandlerMap {
   return {
-    BUY_MYOSEKI: (cmd) => {
-      if (rt.world) {
-        if (!playerOwnsHeya(rt.world, cmd.buyerHeyaId))
-          return { status: "rejected", reason: "buyer heya is not player-owned" };
-        const impact = myoseki.buyMyoseki(rt.world, cmd.buyerId, cmd.buyerHeyaId, cmd.myosekiId);
-        rt.world = resolveImpacts(rt.world, [impact]);
-        rt.syncAndDigest();
-        return { status: "applied" };
-      }
-      return { status: "rejected", reason: "no world loaded" };
-    },
-    LEASE_MYOSEKI: (cmd) => {
-      if (rt.world) {
-        if (!playerOwnsPerson(rt.world, cmd.buyerId))
-          return { status: "rejected", reason: "buyer does not belong to a player-owned heya" };
-        const impact = myoseki.leaseMyoseki(rt.world, cmd.buyerId, cmd.myosekiId);
-        rt.world = resolveImpacts(rt.world, [impact]);
-        rt.syncAndDigest();
-        return { status: "applied" };
-      }
-      return { status: "rejected", reason: "no world loaded" };
-    },
-    LIST_MYOSEKI_FOR_SALE: (cmd) => {
-      if (rt.world?.economy.myosekiMarket) {
-        const stock = rt.world.economy.myosekiMarket.stocks[cmd.myosekiId];
+    BUY_MYOSEKI: standardCommand(rt, {
+      gate: (world, cmd) =>
+        playerOwnsHeya(world, cmd.buyerHeyaId) ? null : "buyer heya is not player-owned",
+      impacts: (world, cmd) => myoseki.buyMyoseki(world, cmd.buyerId, cmd.buyerHeyaId, cmd.myosekiId),
+    }),
+    LEASE_MYOSEKI: standardCommand(rt, {
+      gate: (world, cmd) =>
+        playerOwnsPerson(world, cmd.buyerId)
+          ? null
+          : "buyer does not belong to a player-owned heya",
+      impacts: (world, cmd) => myoseki.leaseMyoseki(world, cmd.buyerId, cmd.myosekiId),
+    }),
+    LIST_MYOSEKI_FOR_SALE: standardCommand(rt, {
+      gate: (world, cmd) => {
+        const market = world.economy.myosekiMarket;
+        if (!market) return "myoseki market is not initialized";
+        const stock = market.stocks[cmd.myosekiId];
         if (!stock || stock.holderId !== cmd.holderId || stock.status !== "held")
-          return {
-            status: "rejected",
-            reason: "myoseki stock not found, not held, or holder mismatch",
-          };
-        if (!playerOwnsPerson(rt.world, cmd.holderId))
-          return { status: "rejected", reason: "holder does not belong to a player-owned heya" };
+          return "myoseki stock not found, not held, or holder mismatch";
+        if (!playerOwnsPerson(world, cmd.holderId))
+          return "holder does not belong to a player-owned heya";
+        return null;
+      },
+      impacts: (world, cmd) => {
+        // Gate already validated market+stock existence — re-derive with a
+        // loud invariant throw rather than a silent non-null assertion.
+        const market = world.economy.myosekiMarket;
+        const stock = market?.stocks[cmd.myosekiId];
+        if (!market || !stock) throw new Error("LIST_MYOSEKI_FOR_SALE gate invariant violated");
         const askingPrice = cmd.askingPrice ?? stock.askingPrice ?? MYOSEKI_BASE_ASKING_PRICE;
-        const impact = myosekiTrading.listMyosekiForSale(
-          rt.world,
-          rt.world.economy.myosekiMarket,
-          cmd.myosekiId,
-          askingPrice
-        );
-        rt.world = resolveImpacts(rt.world, [impact]);
-        rt.syncAndDigest();
-        return { status: "applied" };
-      }
-      if (!rt.world) return { status: "rejected", reason: "no world loaded" };
-      return { status: "rejected", reason: "myoseki market is not initialized" };
-    },
-    RETURN_MYOSEKI_LEASE: (cmd) => {
-      if (rt.world?.economy.myosekiMarket) {
-        const stock = rt.world.economy.myosekiMarket.stocks[cmd.myosekiId];
+        return myosekiTrading.listMyosekiForSale(world, market, cmd.myosekiId, askingPrice);
+      },
+    }),
+    RETURN_MYOSEKI_LEASE: standardCommand(rt, {
+      gate: (world, cmd) => {
+        const market = world.economy.myosekiMarket;
+        if (!market) return "myoseki market is not initialized";
+        const stock = market.stocks[cmd.myosekiId];
         if (!stock || stock.holderId !== cmd.holderId || stock.status !== "leased")
-          return {
-            status: "rejected",
-            reason: "myoseki stock not found, not leased, or holder mismatch",
-          };
-        if (!playerOwnsPerson(rt.world, cmd.holderId))
-          return { status: "rejected", reason: "holder does not belong to a player-owned heya" };
-        const impact = myosekiTrading.returnLeasedMyoseki(
-          rt.world,
-          rt.world.economy.myosekiMarket,
-          cmd.myosekiId
-        );
-        rt.world = resolveImpacts(rt.world, [impact]);
-        rt.syncAndDigest();
-        return { status: "applied" };
-      }
-      if (!rt.world) return { status: "rejected", reason: "no world loaded" };
-      return { status: "rejected", reason: "myoseki market is not initialized" };
-    },
+          return "myoseki stock not found, not leased, or holder mismatch";
+        if (!playerOwnsPerson(world, cmd.holderId))
+          return "holder does not belong to a player-owned heya";
+        return null;
+      },
+      impacts: (world, cmd) => {
+        const market = world.economy.myosekiMarket;
+        if (!market) throw new Error("RETURN_MYOSEKI_LEASE gate invariant violated");
+        return myosekiTrading.returnLeasedMyoseki(world, market, cmd.myosekiId);
+      },
+    }),
   };
 }
 
 function sponsorFinanceStaffCommands(rt: WorkerRuntime): CommandHandlerMap {
   return {
-    RENEW_SPONSOR: (cmd) => {
-      if (rt.world) {
-        // Gate on the relationship's owning heya — a shared-system
-        // (league/basho) relationship has no owner and stays unguarded.
-        const ownerHeya = sponsorRelOwnerHeya(rt.world, cmd.sponsorId, cmd.relationshipId);
-        if (ownerHeya !== undefined && !playerOwnsHeya(rt.world, ownerHeya))
-          return {
-            status: "rejected",
-            reason: "sponsor relationship belongs to a non-player heya",
-          };
-        const impact = sponsorService.renewSponsorContract(
-          rt.world,
-          cmd.relationshipId,
-          cmd.sponsorId
-        );
-        rt.world = resolveImpacts(rt.world, [impact]);
-        rt.syncAndDigest();
-        return { status: "applied" };
-      }
-      return { status: "rejected", reason: "no world loaded" };
-    },
-    RECRUIT_SPONSOR: (cmd) => {
-      if (rt.world) {
-        if (!playerOwnsHeya(rt.world, cmd.heyaId))
-          return {
-            status: "rejected",
-            reason: "command is only available for a player-owned heya",
-          };
+    RENEW_SPONSOR: standardCommand(rt, {
+      // Gate on the relationship's owning heya — a shared-system
+      // (league/basho) relationship has no owner and stays unguarded.
+      gate: (world, cmd) => {
+        const ownerHeya = sponsorRelOwnerHeya(world, cmd.sponsorId, cmd.relationshipId);
+        return ownerHeya !== undefined && !playerOwnsHeya(world, ownerHeya)
+          ? "sponsor relationship belongs to a non-player heya"
+          : null;
+      },
+      impacts: (world, cmd) =>
+        sponsorService.renewSponsorContract(world, cmd.relationshipId, cmd.sponsorId),
+    }),
+    RECRUIT_SPONSOR: standardCommand(rt, {
+      gate: (world, cmd) =>
+        playerOwnsHeya(world, cmd.heyaId)
+          ? null
+          : "command is only available for a player-owned heya",
+      impacts: (world, cmd) => {
         const rng = rngForWorld(
-          rt.world,
+          world,
           "sponsors",
-          `recruit_${cmd.heyaId}_${cmd.sponsorId}_${rt.world.dayIndexGlobal}`
+          `recruit_${cmd.heyaId}_${cmd.sponsorId}_${world.dayIndexGlobal}`
         );
-        const impact = recruitSponsor(rt.world, cmd.heyaId, cmd.sponsorId, rng);
-        rt.world = resolveImpacts(rt.world, [impact]);
-        rt.syncAndDigest();
-        return { status: "applied" };
-      }
-      return { status: "rejected", reason: "no world loaded" };
-    },
-    REQUEST_BAILOUT: (cmd) => {
-      if (rt.world) {
-        if (!playerOwnsHeya(rt.world, cmd.heyaId))
-          return {
-            status: "rejected",
-            reason: "command is only available for a player-owned heya",
-          };
-        const impact = loans.issueBailoutLoanIfNeeded(rt.world, cmd.heyaId);
-        rt.world = resolveImpacts(rt.world, [impact]);
-        rt.syncAndDigest();
-        return { status: "applied" };
-      }
-      return { status: "rejected", reason: "no world loaded" };
-    },
-    PREPAY_LOAN: (cmd) => {
-      if (rt.world) {
-        if (!playerOwnsHeya(rt.world, cmd.heyaId))
-          return {
-            status: "rejected",
-            reason: "command is only available for a player-owned heya",
-          };
-        const impact = loans.prepayLoan(rt.world, cmd.heyaId, cmd.loanId);
-        rt.world = resolveImpacts(rt.world, [impact]);
-        rt.syncAndDigest();
-        return { status: "applied" };
-      }
-      return { status: "rejected", reason: "no world loaded" };
-    },
-    HIRE_STAFF: (cmd) => {
-      if (rt.world) {
-        if (!playerOwnsHeya(rt.world, cmd.heyaId))
-          return {
-            status: "rejected",
-            reason: "command is only available for a player-owned heya",
-          };
-        const impact = staffService.hireStaff(rt.world, cmd.heyaId, cmd.role);
-        rt.world = resolveImpacts(rt.world, [impact]);
-        rt.syncAndDigest();
-        return { status: "applied" };
-      }
-      return { status: "rejected", reason: "no world loaded" };
-    },
-    FIRE_STAFF: (cmd) => {
-      if (rt.world) {
-        if (!playerOwnsHeya(rt.world, cmd.heyaId))
-          return {
-            status: "rejected",
-            reason: "command is only available for a player-owned heya",
-          };
-        const impact = staffService.fireStaff(rt.world, cmd.heyaId, cmd.staffId);
-        rt.world = resolveImpacts(rt.world, [impact]);
-        rt.syncAndDigest();
-        return { status: "applied" };
-      }
-      return { status: "rejected", reason: "no world loaded" };
-    },
-    HIRE_STAFF_CANDIDATE: (cmd) => {
-      if (rt.world) {
-        if (!playerOwnsHeya(rt.world, cmd.heyaId))
-          return {
-            status: "rejected",
-            reason: "command is only available for a player-owned heya",
-          };
-        const impact = hireStaffCandidate(rt.world, cmd.heyaId, cmd.candidateId);
-        rt.world = resolveImpacts(rt.world, [impact]);
-        rt.syncAndDigest();
-        return { status: "applied" };
-      }
-      return { status: "rejected", reason: "no world loaded" };
-    },
+        return recruitSponsor(world, cmd.heyaId, cmd.sponsorId, rng);
+      },
+    }),
+    REQUEST_BAILOUT: standardCommand(rt, {
+      gate: (world, cmd) =>
+        playerOwnsHeya(world, cmd.heyaId)
+          ? null
+          : "command is only available for a player-owned heya",
+      impacts: (world, cmd) => loans.issueBailoutLoanIfNeeded(world, cmd.heyaId),
+    }),
+    PREPAY_LOAN: standardCommand(rt, {
+      gate: (world, cmd) =>
+        playerOwnsHeya(world, cmd.heyaId)
+          ? null
+          : "command is only available for a player-owned heya",
+      impacts: (world, cmd) => loans.prepayLoan(world, cmd.heyaId, cmd.loanId),
+    }),
+    HIRE_STAFF: standardCommand(rt, {
+      gate: (world, cmd) =>
+        playerOwnsHeya(world, cmd.heyaId)
+          ? null
+          : "command is only available for a player-owned heya",
+      impacts: (world, cmd) => staffService.hireStaff(world, cmd.heyaId, cmd.role),
+    }),
+    FIRE_STAFF: standardCommand(rt, {
+      gate: (world, cmd) =>
+        playerOwnsHeya(world, cmd.heyaId)
+          ? null
+          : "command is only available for a player-owned heya",
+      impacts: (world, cmd) => staffService.fireStaff(world, cmd.heyaId, cmd.staffId),
+    }),
+    HIRE_STAFF_CANDIDATE: standardCommand(rt, {
+      gate: (world, cmd) =>
+        playerOwnsHeya(world, cmd.heyaId)
+          ? null
+          : "command is only available for a player-owned heya",
+      impacts: (world, cmd) => hireStaffCandidate(world, cmd.heyaId, cmd.candidateId),
+    }),
   };
 }
