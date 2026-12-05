@@ -8,12 +8,16 @@ import type { BoutMatchUI } from "@/presenters/types";
 
 vi.mock("@/presenters/uiDigest", () => ({
   compareRanks: vi.fn(() => 0),
+  buildBoutPreviewUI: vi.fn(() => null),
+}));
+
+vi.mock("@/presenters/format", async (importOriginal) => ({
+  ...((await importOriginal()) as Record<string, unknown>),
   toRankPosition: vi.fn((args: { rank: string; side: string; rankNumber?: number }) => ({
     rank: args.rank,
     side: args.side,
     rankNumber: args.rankNumber,
   })),
-  buildBoutPreviewUI: vi.fn(() => null),
 }));
 
 vi.mock("@/components/basho/BoutPreMatchOverlay", () => ({

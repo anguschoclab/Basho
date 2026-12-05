@@ -6,9 +6,12 @@ const mockImportSave = vi.fn();
 const mockDeleteSave = vi.fn();
 const mockToast = vi.fn();
 
-vi.mock("@/presenters/uiDigest", () => ({
+vi.mock("@/presenters/actions", () => ({
   importSave: (...args: unknown[]) => mockImportSave(...args),
   deleteSave: (...args: unknown[]) => mockDeleteSave(...args),
+}));
+
+vi.mock("@/presenters/uiDigest", () => ({
   BASHO_CALENDAR: {
     hatsu: { nameEn: "Hatsu Basho" },
     haru: { nameEn: "Haru Basho" },

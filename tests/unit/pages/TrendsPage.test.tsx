@@ -29,7 +29,8 @@ vi.mock("recharts", () => ({
 
 let mockTrends: unknown[] = [];
 
-vi.mock("@/presenters/uiDigest", () => ({
+vi.mock("@/presenters/format", async (importOriginal) => ({
+  ...((await importOriginal()) as Record<string, unknown>),
   formatMetaTrends: () => mockTrends,
 }));
 
