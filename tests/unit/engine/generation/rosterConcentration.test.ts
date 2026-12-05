@@ -17,9 +17,7 @@ describe("genesis roster concentration", () => {
   it("produces at least one powerhouse stable (>= 25 rikishi)", () => {
     for (const seed of SEEDS) {
       const world = generateInitialWorld(seed);
-      const max = Math.max(
-        ...[...world.heyas.values()].map((h) => (h.rikishiIds ?? []).length)
-      );
+      const max = Math.max(...[...world.heyas.values()].map((h) => (h.rikishiIds ?? []).length));
       expect(max).toBeGreaterThanOrEqual(25);
     }
   });
@@ -27,8 +25,7 @@ describe("genesis roster concentration", () => {
   it("keeps the whole field housed — every rikishi has a heya", () => {
     const world = generateInitialWorld(SEEDS[0]);
     const housed = new Set<string>();
-    for (const h of world.heyas.values())
-      for (const id of h.rikishiIds ?? []) housed.add(id);
+    for (const h of world.heyas.values()) for (const id of h.rikishiIds ?? []) housed.add(id);
     expect(housed.size).toBe(world.rikishi.size);
   });
 

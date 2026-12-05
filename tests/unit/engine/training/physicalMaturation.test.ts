@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { applyPhysicalMaturationTick, applyWeightJourneyTick } from "@/engine/training/WeightJourney";
+import {
+  applyPhysicalMaturationTick,
+  applyWeightJourneyTick,
+} from "@/engine/training/WeightJourney";
 import { mockRikishi } from "@tests/unit/engine/utils";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { WorldState } from "@/engine/types/world";
@@ -21,7 +24,13 @@ function teen(over: Record<string, any>) {
   return mockRikishi("teen-1", {
     birthYear: 2025 - 16, // age 16
     stats: { height: 170, weight: 95, power: 40 } as any,
-    potential: { heightCm: 185, weightKg: 150, developmentSpeed: 1.0, peakAgeOffset: 0, ceilingFraction: 1.0 } as any,
+    potential: {
+      heightCm: 185,
+      weightKg: 150,
+      developmentSpeed: 1.0,
+      peakAgeOffset: 0,
+      ceilingFraction: 1.0,
+    } as any,
     injured: false,
     ...over,
   } as any);
@@ -42,7 +51,13 @@ describe("physical maturation — height", () => {
     const impact = applyPhysicalMaturationTick(
       teen({
         birthYear: 2025 - 20,
-        potential: { heightCm: 190, weightKg: 160, developmentSpeed: 0.75, peakAgeOffset: 2, ceilingFraction: 1.0 },
+        potential: {
+          heightCm: 190,
+          weightKg: 160,
+          developmentSpeed: 0.75,
+          peakAgeOffset: 2,
+          ceilingFraction: 1.0,
+        },
       }),
       HEYA,
       W
@@ -96,8 +111,19 @@ describe("development-speed spectrum on physical growth", () => {
     const mk = (speed: number) =>
       mockRikishi(`wj-${speed}`, {
         stats: { weight: 100, power: 50, balance: 50 } as any,
-        potential: { weightKg: 160, developmentSpeed: speed, peakAgeOffset: 0, ceilingFraction: 1.0 } as any,
-        weightJourney: { targetKg: 160, progressKg: 0, stalled: false, phases: ["bulking"], startWeight: 100 },
+        potential: {
+          weightKg: 160,
+          developmentSpeed: speed,
+          peakAgeOffset: 0,
+          ceilingFraction: 1.0,
+        } as any,
+        weightJourney: {
+          targetKg: 160,
+          progressKg: 0,
+          stalled: false,
+          phases: ["bulking"],
+          startWeight: 100,
+        },
         injured: false,
       } as any);
     const slow = applyWeightJourneyTick(mk(0.7), HEYA, W);

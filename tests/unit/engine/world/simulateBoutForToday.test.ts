@@ -63,10 +63,12 @@ function makeWorldWithMatches(
     ]),
     currentBasho: basho,
     cyclePhase: "active_basho",
-    economy: { sponsorPool: {
-      sponsors: new Map(),
-      koenkais: new Map(),
-    } as unknown as import("@/engine/types/sponsors").SponsorPool },
+    economy: {
+      sponsorPool: {
+        sponsors: new Map(),
+        koenkais: new Map(),
+      } as unknown as import("@/engine/types/sponsors").SponsorPool,
+    },
     rivalriesState: { pairs: {}, version: "1.0.0" },
   });
 }

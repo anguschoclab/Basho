@@ -24,22 +24,34 @@ for (let yr = 0; yr < 15; yr++) {
 const bands: Record<string, Map<string, [number, number]>> = {}; // band -> phase -> [totalMs, count]
 for (const { yr, t } of traces) {
   const band = yr < 2 ? "yr0-1" : yr < 5 ? "yr2-4" : yr < 9 ? "yr5-8" : "yr9-14";
-  (bands[band] ??= new Map());
+  bands[band] ??= new Map();
   const m = bands[band];
   const cur = m.get(t.phaseName) ?? [0, 0];
-  cur[0] += t.durationMs; cur[1] += 1;
+  cur[0] += t.durationMs;
+  cur[1] += 1;
   m.set(t.phaseName, cur);
 }
 // compare early vs late: avg ms per execution
-const early = bands["yr0-1"], late = bands["yr9-14"];
-console.log("phase".padEnd(38), "early/exe".padStart(10), "late/exe".padStart(10), "growth".padStart(8));
+const early = bands["yr0-1"],
+  late = bands["yr9-14"];
+console.log(
+  "phase".padEnd(38),
+  "early/exe".padStart(10),
+  "late/exe".padStart(10),
+  "growth".padStart(8)
+);
 const rows: [string, number, number][] = [];
 for (const [name, [lt, lc]] of late ?? []) {
   const e = early?.get(name);
   if (!e) continue;
   rows.push([name, e[0] / e[1], lt / lc]);
 }
-rows.sort((a, b) => (b[2] - b[1]) - (a[2] - a[1]));
+rows.sort((a, b) => b[2] - b[1] - (a[2] - a[1]));
 for (const [n, e, l] of rows.slice(0, 10)) {
-  console.log(n.slice(0, 36).padEnd(38), (e.toFixed(1) + "ms").padStart(10), (l.toFixed(1) + "ms").padStart(10), ("+" + (l - e).toFixed(1)).padStart(8));
+  console.log(
+    n.slice(0, 36).padEnd(38),
+    (e.toFixed(1) + "ms").padStart(10),
+    (l.toFixed(1) + "ms").padStart(10),
+    ("+" + (l - e).toFixed(1)).padStart(8)
+  );
 }

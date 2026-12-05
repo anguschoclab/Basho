@@ -117,11 +117,13 @@ export function processWeeklyMediaBoundary(world: WorldState): StateImpact {
     if (nv > 0) nextPressure[id] = nv;
   }
 
-  builder.updateEconomy({ mediaState: {
-    ...state,
-    mediaHeat: nextHeat,
-    heyaPressure: nextPressure,
-  } });
+  builder.updateEconomy({
+    mediaState: {
+      ...state,
+      mediaHeat: nextHeat,
+      heyaPressure: nextPressure,
+    },
+  });
 
   return builder.build();
 }

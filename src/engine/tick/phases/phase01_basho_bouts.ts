@@ -75,7 +75,7 @@ const PASSTHROUGH_FIELDS = [
 function reexportSegmentPassthroughs(
   builder: ReturnType<typeof createImpactBuilder>,
   currentWorld: WorldState,
-  world: WorldState,
+  world: WorldState
 ): void {
   // Events — logEngineEvent mutates the live log in place, but resolveImpacts
   // inside advanceBashoDay can produce a fresh events object on the working
@@ -96,7 +96,13 @@ function reexportSegmentPassthroughs(
     }
   }
 
-  for (const field of ["pendingDecisions", "pendingCrisis", "resolvedDecisionIds", "pendingRikishiRequests", "pendingDegeikoInvites"] as const) {
+  for (const field of [
+    "pendingDecisions",
+    "pendingCrisis",
+    "resolvedDecisionIds",
+    "pendingRikishiRequests",
+    "pendingDegeikoInvites",
+  ] as const) {
     if (currentWorld.decisions?.[field] !== world.decisions?.[field]) {
       builder.updateDecisions({ [field]: currentWorld.decisions?.[field] });
     }

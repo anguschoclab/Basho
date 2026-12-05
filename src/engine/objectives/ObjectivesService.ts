@@ -81,10 +81,12 @@ export function issueYearlyObjectives(world: WorldState): StateImpact {
   if (!playerHeyaId || !isCareerMode(world)) {
     // Sandbox: clear any active objectives carried over from a prior mode.
     if (world.history.objectivesState?.active?.length) {
-      builder.updateHistory({ objectivesState: {
-        active: [],
-        history: world.history.objectivesState.history ?? [],
-      } satisfies ObjectivesState });
+      builder.updateHistory({
+        objectivesState: {
+          active: [],
+          history: world.history.objectivesState.history ?? [],
+        } satisfies ObjectivesState,
+      });
     }
     return builder.build();
   }
@@ -139,9 +141,11 @@ export function issueYearlyObjectives(world: WorldState): StateImpact {
     );
   }
 
-  builder.updateHistory({ objectivesState: {
-    active: [...existing.active, ...objectives],
-    history: existing.history ?? [],
-  } satisfies ObjectivesState });
+  builder.updateHistory({
+    objectivesState: {
+      active: [...existing.active, ...objectives],
+      history: existing.history ?? [],
+    } satisfies ObjectivesState,
+  });
   return builder.build();
 }

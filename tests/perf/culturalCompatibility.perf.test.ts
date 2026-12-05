@@ -68,8 +68,12 @@ describe("cultural compatibility performance", () => {
     const impact = builder.build();
     const elapsedMs = performance.now() - started;
 
-    expect(Object.keys(impact.culturePatches?.get("heya")?.activeEffects ?? {})).toHaveLength(1_200);
-    expect(Object.keys(impact.culturePatches?.get("heya")?.interactionFamiliarity ?? {})).toHaveLength(1_200);
+    expect(Object.keys(impact.culturePatches?.get("heya")?.activeEffects ?? {})).toHaveLength(
+      1_200
+    );
+    expect(
+      Object.keys(impact.culturePatches?.get("heya")?.interactionFamiliarity ?? {})
+    ).toHaveLength(1_200);
     expect(elapsedMs).toBeLessThan(25);
   });
 

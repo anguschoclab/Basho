@@ -111,7 +111,14 @@ export function runAgentLayer(
   const recruitmentResult = runRecruitmentPass(world, heyaId, ctx, oyakata);
 
   const agentDecisions = assembleAgentDecisions(
-    { financeResult, governanceResult, recruitmentResult, rivalryResult, narrativeResult, culturalResult },
+    {
+      financeResult,
+      governanceResult,
+      recruitmentResult,
+      rivalryResult,
+      narrativeResult,
+      culturalResult,
+    },
     heya?.governanceStatus
   );
 

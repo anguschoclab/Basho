@@ -26,9 +26,17 @@ import type { CulturalActiveEffect } from "@/engine/types/uranai";
 
 /** Directional sukuyo role favorability — small folklore adjustments, ±0.15 max. */
 const ROLE_ADJUST: Record<string, number> = {
-  "栄": 0.15, "親": 0.12, "友": 0.1, "成": 0.05, "安": 0.03,
-  "命": 0, "業": 0, "胎": 0,
-  "衰": -0.08, "危": -0.12, "壊": -0.15,
+  栄: 0.15,
+  親: 0.12,
+  友: 0.1,
+  成: 0.05,
+  安: 0.03,
+  命: 0,
+  業: 0,
+  胎: 0,
+  衰: -0.08,
+  危: -0.12,
+  壊: -0.15,
 };
 
 /** Familiarity (in completed shared weeks) at which unfavorable folklore is fully dominated by shared experience. */
@@ -119,7 +127,13 @@ export function queueInteractionResponse(
     { rikishi: a, pid: aPid, delta: deltaA },
     { rikishi: b, pid: bPid, delta: deltaB },
   ];
-  const patches = new Map<string, { activeEffects: Record<string, CulturalActiveEffect>; interactionFamiliarity: Record<string, number> }>();
+  const patches = new Map<
+    string,
+    {
+      activeEffects: Record<string, CulturalActiveEffect>;
+      interactionFamiliarity: Record<string, number>;
+    }
+  >();
   for (const { rikishi, pid, delta } of participants) {
     const targetHeya = rikishi.heyaId ?? heyaId;
     const targetCulture = world.narrative.culture?.heyas?.[targetHeya];
@@ -162,12 +176,18 @@ export function queueInteractionResponse(
  * or roster churn never farms it, and shared service dominates unfavorable
  * readings on the same 26-week horizon.
  */
-export function queueStaffServiceResponses(builder: ImpactBuilder, world: WorldState, heyaId: string): void {
+export function queueStaffServiceResponses(
+  builder: ImpactBuilder,
+  world: WorldState,
+  heyaId: string
+): void {
   const heya = world.heyas?.get(heyaId);
   if (!heya) return;
   const staffMembers = (heya.staffIds ?? [])
     .map((id) => world.staff?.get(id))
-    .filter((st): st is NonNullable<typeof st> => !!st && st.careerPhase !== "retired" && !!st.personId);
+    .filter(
+      (st): st is NonNullable<typeof st> => !!st && st.careerPhase !== "retired" && !!st.personId
+    );
   const roster = (heya.rikishiIds ?? [])
     .map((id) => world.rikishi?.get(id))
     .filter((r): r is Rikishi => !!r && !!r.personId);
@@ -196,8 +216,10 @@ export function queueStaffServiceResponses(builder: ImpactBuilder, world: WorldS
 
       const staffScale = 1 / Math.max(1, roster.length);
       const rikishiScale = 1 / Math.max(1, staffMembers.length);
-      const deltaStaff = interactionResponseDelta(compat.score, adjustStaff, familiarity) * staffScale;
-      const deltaRikishi = interactionResponseDelta(compat.score, adjustRikishi, familiarity) * rikishiScale;
+      const deltaStaff =
+        interactionResponseDelta(compat.score, adjustStaff, familiarity) * staffScale;
+      const deltaRikishi =
+        interactionResponseDelta(compat.score, adjustRikishi, familiarity) * rikishiScale;
 
       // Accumulate through the in-flight patch, not the culture base: each
       // pair's scaled contribution must SUM across the cohort (the documented

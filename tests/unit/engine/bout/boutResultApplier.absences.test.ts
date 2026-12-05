@@ -44,7 +44,8 @@ function makeWorld(opts?: {
     ...opts?.westRikishi,
   });
 
-  const world: Partial<WorldState> = {    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
+  const world: Partial<WorldState> = {
+    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
     rikishi: new Map([
       ["east", east],
       ["west", west],
@@ -63,33 +64,33 @@ function makeWorld(opts?: {
     economy: {},
     competition: {
       basho: {
-      id: "test-basho",
-      year: 2025,
-      currentDay: 1,
-      day: 1,
-      bashoName: "hatsu" as BashoName,
-      bashoNumber: 1,
-      matches: [],
-      standings: new Map([
-        [
-          "east",
-          {
-            wins: opts?.eastWins ?? 0,
-            losses: opts?.eastLosses ?? 0,
-            absences: opts?.eastAbsences ?? 0,
-          },
-        ],
-        [
-          "west",
-          {
-            wins: opts?.westWins ?? 0,
-            losses: opts?.westLosses ?? 0,
-            absences: opts?.westAbsences ?? 0,
-          },
-        ],
-      ]),
-      isActive: true,
-    },
+        id: "test-basho",
+        year: 2025,
+        currentDay: 1,
+        day: 1,
+        bashoName: "hatsu" as BashoName,
+        bashoNumber: 1,
+        matches: [],
+        standings: new Map([
+          [
+            "east",
+            {
+              wins: opts?.eastWins ?? 0,
+              losses: opts?.eastLosses ?? 0,
+              absences: opts?.eastAbsences ?? 0,
+            },
+          ],
+          [
+            "west",
+            {
+              wins: opts?.westWins ?? 0,
+              losses: opts?.westLosses ?? 0,
+              absences: opts?.westAbsences ?? 0,
+            },
+          ],
+        ]),
+        isActive: true,
+      },
     },
   };
 
@@ -138,7 +139,8 @@ function makeFusenshoWorld(opts?: {
     isKyujo: opts?.westInjured ?? false,
   });
 
-  const world: Partial<WorldState> = {    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
+  const world: Partial<WorldState> = {
+    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
     rikishi: new Map([
       ["east", east],
       ["west", west],
@@ -157,19 +159,19 @@ function makeFusenshoWorld(opts?: {
     economy: {},
     competition: {
       basho: {
-      id: "test-basho",
-      year: 2025,
-      currentDay: 1,
-      day: 1,
-      bashoName: "hatsu" as BashoName,
-      bashoNumber: 1,
-      matches: [],
-      standings: new Map([
-        ["east", { wins: 0, losses: 0, absences: opts?.eastAbsences ?? 0 }],
-        ["west", { wins: 0, losses: 0, absences: opts?.westAbsences ?? 0 }],
-      ]),
-      isActive: true,
-    },
+        id: "test-basho",
+        year: 2025,
+        currentDay: 1,
+        day: 1,
+        bashoName: "hatsu" as BashoName,
+        bashoNumber: 1,
+        matches: [],
+        standings: new Map([
+          ["east", { wins: 0, losses: 0, absences: opts?.eastAbsences ?? 0 }],
+          ["west", { wins: 0, losses: 0, absences: opts?.westAbsences ?? 0 }],
+        ]),
+        isActive: true,
+      },
     },
   };
 
@@ -269,9 +271,9 @@ describe("Bug 15 + N5: Absences tracking", () => {
       ...world,
       competition: {
         basho: {
-        ...world.competition.basho!,
-        standings: standings1,
-      },
+          ...world.competition.basho!,
+          standings: standings1,
+        },
       },
     };
     // Apply another fusensho

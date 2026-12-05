@@ -16,10 +16,7 @@ import { warn } from "@/engine/utils/Logger";
 
 // Local implementations for missing scouting functions
 /**
- * Apply scouting decay.
- *  * @param entry - The Entry.
- *  * @param currentWeek - The Current week.
- *  * @returns The result.
+ * Decays non-owned scouting confidence as weeks pass without a fresh observation.
  */
 function applyScoutingDecay(entry: ScoutedRikishi, currentWeek: number): ScoutedRikishi {
   const weeksSince = currentWeek - entry.lastObservedWeek;
@@ -30,10 +27,7 @@ function applyScoutingDecay(entry: ScoutedRikishi, currentWeek: number): Scouted
 }
 
 /**
- * Refresh truth snapshot.
- *  * @param entry - The Entry.
- *  * @param truth - The Truth.
- *  * @returns The result.
+ * Refreshes public factual fields in a scouting entry from the canonical rikishi record.
  */
 function refreshTruthSnapshot(entry: ScoutedRikishi, truth: Rikishi): ScoutedRikishi {
   return {
@@ -57,24 +51,13 @@ function readScoutingTable(world: WorldState): Record<string, ScoutedRikishi> | 
   return (world.recruitment.playerKnowledge?.scouting as Record<string, ScoutedRikishi>) ?? null;
 }
 
-/**
- * Get world week.
- *  * @param world - The World.
- *  * @returns The result.
- */
-/**
- * Get world week.
- *  * @param world - The World.
- *  * @returns The result.
- */
+/** Returns the world's current simulation week. */
 function getWorldWeek(world: WorldState): number {
   return world.week ?? 0;
 }
 
 /**
- * Get player heya id.
- *  * @param world - The World.
- *  * @returns The result.
+ * Returns the player-controlled heya id when one is selected.
  */
 function getPlayerHeyaId(world: WorldState): string | null {
   return world.playerHeyaId ?? null;
@@ -175,10 +158,12 @@ export function setScoutingInvestment(
   // patch, never by poking world.playerKnowledge in place.
   const table = readScoutingTable(world) ?? {};
   const currentKnowledge = world.recruitment.playerKnowledge || {};
-  builder.updateRecruitment({ playerKnowledge: {
-    ...currentKnowledge,
-    scouting: { ...table, [rikishiId]: rebuilt },
-  } });
+  builder.updateRecruitment({
+    playerKnowledge: {
+      ...currentKnowledge,
+      scouting: { ...table, [rikishiId]: rebuilt },
+    },
+  });
   return builder.build();
 }
 
@@ -202,10 +187,12 @@ function applyWeeklyScoutingDecay(world: WorldState): StateImpact {
   }
 
   const currentKnowledge = world.recruitment.playerKnowledge || {};
-  builder.updateRecruitment({ playerKnowledge: {
-    ...currentKnowledge,
-    scouting: updatedTable,
-  } });
+  builder.updateRecruitment({
+    playerKnowledge: {
+      ...currentKnowledge,
+      scouting: updatedTable,
+    },
+  });
 
   return builder.build();
 }
@@ -273,10 +260,12 @@ export function onBoutResolvedScouting(
     };
 
     const currentKnowledge = world.recruitment.playerKnowledge || {};
-    builder.updateRecruitment({ playerKnowledge: {
-      ...currentKnowledge,
-      scouting: updatedTable,
-    } });
+    builder.updateRecruitment({
+      playerKnowledge: {
+        ...currentKnowledge,
+        scouting: updatedTable,
+      },
+    });
   }
 
   return builder.build();

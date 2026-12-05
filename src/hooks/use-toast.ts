@@ -122,8 +122,7 @@ const listeners: Array<(state: State) => void> = [];
 let memoryState: State = { toasts: [] };
 
 /**
- * Dispatch.
- *  * @param action - The Action.
+ * Dispatches a toast state transition to all subscribed listeners.
  */
 function dispatch(action: Action) {
   memoryState = reducer(memoryState, action);
@@ -136,8 +135,7 @@ function dispatch(action: Action) {
 type Toast = Omit<ToasterToast, "id">;
 
 /**
- * Toast.
- *  * @param { ...props } - The { ...props }.
+ * Creates and dispatches a toast, returning dismiss/update controls.
  */
 function toast({ ...props }: Toast) {
   const id = genId();
@@ -168,7 +166,7 @@ function toast({ ...props }: Toast) {
   };
 }
 
-/** Use toast. */
+/** Subscribes to global toast state and returns toast/dismiss helpers. */
 function useToast() {
   const [state, setState] = React.useState<State>(memoryState);
 

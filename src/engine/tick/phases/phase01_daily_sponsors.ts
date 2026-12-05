@@ -52,10 +52,12 @@ export function phase01_daily_sponsors(world: WorldState): StateImpact {
     nextSponsors.set(id, nextSponsor);
   }
 
-  builder.updateEconomy({ sponsorPool: {
-    ...pool,
-    sponsors: nextSponsors,
-  } });
+  builder.updateEconomy({
+    sponsorPool: {
+      ...pool,
+      sponsors: nextSponsors,
+    },
+  });
 
   return builder.build();
 }

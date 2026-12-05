@@ -244,6 +244,9 @@ describe("V22-47 — matchmaking_avoid refused during active_basho", () => {
     const updated = resolveImpacts(world, [impact]);
 
     expect(updated.heyas.get("h1")!.politicalCapital).toBe(85);
-    expect(updated.competition.matchmakingOverride).toEqual({ type: "avoid_rival", requesterId: "h1" });
+    expect(updated.competition.matchmakingOverride).toEqual({
+      type: "avoid_rival",
+      requesterId: "h1",
+    });
   });
 });

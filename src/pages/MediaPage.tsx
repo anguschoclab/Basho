@@ -25,7 +25,9 @@ export default function MediaPage() {
 
   const pendingMediaEvents = useMemo(() => {
     if (!world?.playerHeyaId || !world.economy.governanceLog) return [];
-    return world.economy.governanceLog.filter((r) => r.heyaId === world.playerHeyaId && !r.playerChoice);
+    return world.economy.governanceLog.filter(
+      (r) => r.heyaId === world.playerHeyaId && !r.playerChoice
+    );
   }, [world]);
 
   if (!world) {

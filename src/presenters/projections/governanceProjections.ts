@@ -172,7 +172,9 @@ export function projectGovernanceDerived(world: WorldState, heya: Heya): Governa
     data?: { heyaname?: string; heya?: string; reason?: string; incident?: string };
   }>;
 
-  const factionList = Object.values(world.economy.factions ?? {}).sort((a, b) => b.influence - a.influence);
+  const factionList = Object.values(world.economy.factions ?? {}).sort(
+    (a, b) => b.influence - a.influence
+  );
   const rikishiCouncil = projectRikishiCouncil(world, heya);
 
   return {

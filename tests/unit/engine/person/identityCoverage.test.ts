@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { generateInitialWorld } from "@/engine/generation/WorldFactory";
-import { collectHumanPersonReferences, validatePersonIdentityRegistry } from "@/engine/generation/PersonIdentityService";
+import {
+  collectHumanPersonReferences,
+  validatePersonIdentityRegistry,
+} from "@/engine/generation/PersonIdentityService";
 
 describe("universal person identity coverage", () => {
   it("covers every named human role in a generated world", () => {
@@ -20,11 +23,13 @@ describe("universal person identity coverage", () => {
     const world = generateInitialWorld("uranai-census-officials");
     const refs = collectHumanPersonReferences(world);
     for (const kind of ["rikishi", "oyakata", "gyoji", "shimpan"]) {
-      expect(refs.some((r) => r.kind === kind), kind).toBe(true);
+      expect(
+        refs.some((r) => r.kind === kind),
+        kind
+      ).toBe(true);
     }
     expect(refs.every((r) => typeof r.personId === "string" && r.personId.length > 0)).toBe(true);
   });
-
 
   it("keeps rikishi public origin synchronized with canonical birthplace facts", () => {
     const world = generateInitialWorld("uranai-origin-sync");
@@ -49,5 +54,4 @@ describe("universal person identity coverage", () => {
     }
     expect(checked).toBeGreaterThan(20);
   });
-
 });

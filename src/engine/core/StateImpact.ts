@@ -347,8 +347,7 @@ export function isStateImpact(value: unknown): value is StateImpact {
  * count as effects.
  */
 export function impactHasEffects(impact: StateImpact): boolean {
-  const nonEmptyKeys = (obj: object | undefined): boolean =>
-    !!obj && Object.keys(obj).length > 0;
+  const nonEmptyKeys = (obj: object | undefined): boolean => !!obj && Object.keys(obj).length > 0;
 
   if (nonEmptyKeys(impact.worldFields)) return true;
   if (nonEmptyKeys(impact.recruitmentUpdates)) return true;

@@ -89,15 +89,15 @@ describe("P1.2: Basho pipeline — bout resolution in advanceOneDay", () => {
           competition: {
             ...w.competition,
             basho: {
-            ...basho,
-            matches: (basho.matches ?? []).map((m) =>
-              m.day === basho.day && !m.result ? { ...m, result: mockBoutResult } : m
-            ),
-            standings: new Map([
-              ["r-east", { wins: 1, losses: 0 }],
-              ["r-west", { wins: 0, losses: 1 }],
-            ]),
-          },
+              ...basho,
+              matches: (basho.matches ?? []).map((m) =>
+                m.day === basho.day && !m.result ? { ...m, result: mockBoutResult } : m
+              ),
+              standings: new Map([
+                ["r-east", { wins: 1, losses: 0 }],
+                ["r-west", { wins: 0, losses: 1 }],
+              ]),
+            },
           },
         },
         results: [mockBoutResult],
@@ -109,10 +109,10 @@ describe("P1.2: Basho pipeline — bout resolution in advanceOneDay", () => {
       competition: {
         ...w.competition,
         basho: {
-        ...w.competition.basho!,
-        day: (w.competition.basho?.day ?? 0) + 1,
-        currentDay: (w.competition.basho?.day ?? 0) + 1,
-      },
+          ...w.competition.basho!,
+          day: (w.competition.basho?.day ?? 0) + 1,
+          currentDay: (w.competition.basho?.day ?? 0) + 1,
+        },
       },
     }));
 
@@ -132,11 +132,11 @@ describe("P1.2: Basho pipeline — bout resolution in advanceOneDay", () => {
         competition: {
           ...w.competition,
           basho: {
-          ...w.competition.basho!,
-          matches: (w.competition.basho?.matches ?? []).map((m) =>
-            m.day === w.competition.basho!.day && !m.result ? { ...m, result: mockBoutResult } : m
-          ),
-        },
+            ...w.competition.basho!,
+            matches: (w.competition.basho?.matches ?? []).map((m) =>
+              m.day === w.competition.basho!.day && !m.result ? { ...m, result: mockBoutResult } : m
+            ),
+          },
         },
       },
       results: [mockBoutResult],
@@ -162,10 +162,13 @@ describe("P1.2: Basho pipeline — bout resolution in advanceOneDay", () => {
     const originalMatches = world.competition.basho?.matches;
 
     (worldEngine.simulateBoutsForDay as any).mockImplementation((w: WorldState) => ({
-      world: { ...w, competition: {
-   ...w.competition,
-   basho: { ...w.competition.basho!, day: 999 },
- } },
+      world: {
+        ...w,
+        competition: {
+          ...w.competition,
+          basho: { ...w.competition.basho!, day: 999 },
+        },
+      },
       results: [mockBoutResult],
     }));
     (worldEngine.advanceBashoDay as any).mockImplementation((w: WorldState) => ({
@@ -193,15 +196,15 @@ describe("P1.2: Basho pipeline — bout resolution in advanceOneDay", () => {
           competition: {
             ...w.competition,
             basho: {
-            ...basho,
-            matches: (basho.matches ?? []).map((m) =>
-              m.day === basho.day && !m.result ? { ...m, result: mockBoutResult } : m
-            ),
-            standings: new Map([
-              ["r-east", { wins: 1, losses: 0 }],
-              ["r-west", { wins: 0, losses: 1 }],
-            ]),
-          },
+              ...basho,
+              matches: (basho.matches ?? []).map((m) =>
+                m.day === basho.day && !m.result ? { ...m, result: mockBoutResult } : m
+              ),
+              standings: new Map([
+                ["r-east", { wins: 1, losses: 0 }],
+                ["r-west", { wins: 0, losses: 1 }],
+              ]),
+            },
           },
         },
         results: [mockBoutResult],
@@ -237,11 +240,11 @@ describe("P1.2: Basho pipeline — bout resolution in advanceOneDay", () => {
         competition: {
           ...w.competition,
           basho: {
-          ...w.competition.basho!,
-          matches: (w.competition.basho?.matches ?? []).map((m) =>
-            m.day === w.competition.basho!.day && !m.result ? { ...m, result: mockBoutResult } : m
-          ),
-        },
+            ...w.competition.basho!,
+            matches: (w.competition.basho?.matches ?? []).map((m) =>
+              m.day === w.competition.basho!.day && !m.result ? { ...m, result: mockBoutResult } : m
+            ),
+          },
         },
       },
       results: [mockBoutResult],
@@ -332,10 +335,10 @@ describe("P1.2: Basho pipeline — nakabi checkpoint on day 8", () => {
       competition: {
         ...w.competition,
         basho: {
-        ...w.competition.basho!,
-        day: (w.competition.basho?.day ?? 0) + 1,
-        currentDay: (w.competition.basho?.day ?? 0) + 1,
-      },
+          ...w.competition.basho!,
+          day: (w.competition.basho?.day ?? 0) + 1,
+          currentDay: (w.competition.basho?.day ?? 0) + 1,
+        },
       },
     }));
 

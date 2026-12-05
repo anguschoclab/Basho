@@ -67,11 +67,13 @@ export function scoutPool(
     },
   };
 
-  builder.updateRecruitment({ talentPool: {
-    ...tp,
-    candidates: nextCandidates,
-    pools: nextPools,
-  } });
+  builder.updateRecruitment({
+    talentPool: {
+      ...tp,
+      candidates: nextCandidates,
+      pools: nextPools,
+    },
+  });
 
   return { revealed, impact: builder.build() };
 }
@@ -123,11 +125,13 @@ export function scoutCandidate(
   }
   nextCandidates[candidateId] = nextCandidate;
 
-  builder.updateRecruitment({ talentPool: {
-    ...tp,
-    playerScouting: nextPlayerScouting,
-    candidates: nextCandidates,
-  } });
+  builder.updateRecruitment({
+    talentPool: {
+      ...tp,
+      playerScouting: nextPlayerScouting,
+      candidates: nextCandidates,
+    },
+  });
 
   return { ok: true, scoutingLevel: record.scoutingLevel, impact: builder.build() };
 }

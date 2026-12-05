@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createPersonIdentity, collectHumanPersonReferences } from "@/engine/generation/PersonIdentityService";
+import {
+  createPersonIdentity,
+  collectHumanPersonReferences,
+} from "@/engine/generation/PersonIdentityService";
 import { GlobalCupService } from "@/engine/economy/GlobalCupService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 
@@ -15,7 +18,10 @@ describe("Global Cup person identity", () => {
       })
     );
     const people = new Map(
-      rikishi.map((r) => [r.personId!, createPersonIdentity({ id: r.personId!, seed: "cup", birthYear: r.birthYear })])
+      rikishi.map((r) => [
+        r.personId!,
+        createPersonIdentity({ id: r.personId!, seed: "cup", birthYear: r.birthYear }),
+      ])
     );
     const world = MockFactory.createWorld({
       seed: "cup-identity",
@@ -40,7 +46,10 @@ describe("Global Cup person identity", () => {
       expect(person?.birthTime?.precision).toBe("exact");
       expect(
         collectHumanPersonReferences(next).some(
-          (ref) => ref.kind === "globalCupParticipant" && ref.roleId === challenger.rikishiId && ref.personId === challenger.personId
+          (ref) =>
+            ref.kind === "globalCupParticipant" &&
+            ref.roleId === challenger.rikishiId &&
+            ref.personId === challenger.personId
         )
       ).toBe(true);
     }

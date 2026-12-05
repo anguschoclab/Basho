@@ -76,9 +76,11 @@ function buildMakuuchiWorld(withOverride: boolean): WorldState {
     heyas,
     currentBasho: basho,
     rivalriesState,
-    competition: { matchmakingOverride: withOverride
-      ? { type: "avoid_rival", requesterId: "heya-req" }
-      : undefined },
+    competition: {
+      matchmakingOverride: withOverride
+        ? { type: "avoid_rival", requesterId: "heya-req" }
+        : undefined,
+    },
   });
 }
 
@@ -173,7 +175,9 @@ describe("matchmakingOverride consumer", () => {
           "heya-req|heya-rivB": mkPair("heya-req", "heya-rivB", 90),
         },
       } as never,
-      competition: { matchmakingOverride: { type: "avoid_rival", requesterId: "heya-req" } as never },
+      competition: {
+        matchmakingOverride: { type: "avoid_rival", requesterId: "heya-req" } as never,
+      },
     });
 
     const { scheduled, impact } = scheduleDivisionDay({
@@ -193,7 +197,9 @@ describe("matchmakingOverride consumer", () => {
       "req-5vrivA-5",
     ]);
     // Override is still consumed even though no repair could fire.
-    expect(impact.competitionUpdates && "matchmakingOverride" in impact.competitionUpdates).toBe(true);
+    expect(impact.competitionUpdates && "matchmakingOverride" in impact.competitionUpdates).toBe(
+      true
+    );
   });
 
   it("without override, normal scheduling is unaffected", () => {

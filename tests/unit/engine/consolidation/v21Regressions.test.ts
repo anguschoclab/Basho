@@ -115,8 +115,7 @@ describe("V21-01 — conditional sansho leader is makuuchi-scoped", () => {
     });
     const pendingE = MockFactory.createRikishi("pend-e", { division: "juryo" });
     const pendingW = MockFactory.createRikishi("pend-w", { division: "juryo" });
-    for (const r of [jLeader, mLeader, candidate, pendingE, pendingW])
-      world.rikishi.set(r.id, r);
+    for (const r of [jLeader, mLeader, candidate, pendingE, pendingW]) world.rikishi.set(r.id, r);
 
     // Resolved day<15 bouts: candidate racks up 8 wins, one scalp = m-lead.
     const resolved: MatchSchedule[] = [];
@@ -150,8 +149,7 @@ describe("V21-01 — conditional sansho leader is makuuchi-scoped", () => {
     const impact = announceConditionalSansho(world, basho);
     const shukun = (impact.events ?? []).find(
       (e) =>
-        e.type === "SANSHO_CONDITIONAL" &&
-        (e.data as { prize?: string })?.prize === "Shukun-sho"
+        e.type === "SANSHO_CONDITIONAL" && (e.data as { prize?: string })?.prize === "Shukun-sho"
     );
     // "cand" beat the TRUE makuuchi leader — only a makuuchi-scoped yushoId
     // puts him on the board; the buggy flat scan points at "j-lead" and
@@ -188,10 +186,12 @@ describe("V21-02 — sponsor renewal reads the resolved pool, not the base snaps
     } as unknown as Sponsor;
     const world = MockFactory.createWorld({
       week: 50,
-      economy: { sponsorPool: {
-        sponsors: new Map([["s1", sponsor]]),
-        koenkais: new Map(),
-      } as never }
+      economy: {
+        sponsorPool: {
+          sponsors: new Map([["s1", sponsor]]),
+          koenkais: new Map(),
+        } as never,
+      },
     });
     return { world, sponsor };
   }

@@ -37,10 +37,22 @@ describe("civil date primitives", () => {
   });
 
   it("performs calendar arithmetic across month, year, and leap boundaries", () => {
-    expect(addDaysCivil({ year: 2026, month: 12, day: 31 }, 1)).toEqual({ year: 2027, month: 1, day: 1 });
-    expect(addDaysCivil({ year: 2028, month: 2, day: 28 }, 1)).toEqual({ year: 2028, month: 2, day: 29 });
-    expect(diffDaysCivil({ year: 2026, month: 12, day: 30 }, { year: 2027, month: 1, day: 2 })).toBe(3);
-    expect(compareCivilDates({ year: 2027, month: 1, day: 2 }, { year: 2026, month: 12, day: 30 })).toBeGreaterThan(0);
+    expect(addDaysCivil({ year: 2026, month: 12, day: 31 }, 1)).toEqual({
+      year: 2027,
+      month: 1,
+      day: 1,
+    });
+    expect(addDaysCivil({ year: 2028, month: 2, day: 28 }, 1)).toEqual({
+      year: 2028,
+      month: 2,
+      day: 29,
+    });
+    expect(
+      diffDaysCivil({ year: 2026, month: 12, day: 30 }, { year: 2027, month: 1, day: 2 })
+    ).toBe(3);
+    expect(
+      compareCivilDates({ year: 2027, month: 1, day: 2 }, { year: 2026, month: 12, day: 30 })
+    ).toBeGreaterThan(0);
   });
 });
 
@@ -69,7 +81,6 @@ describe("person identity generation", () => {
   });
 });
 
-
 describe("person birthplaces", () => {
   it("assigns deterministic validated birthplace facts independently of observer knowledge", () => {
     const a = createPersonIdentity({ id: "place-a", seed: "world", birthYear: 1990 });
@@ -90,7 +101,6 @@ describe("person birthplaces", () => {
     }
   });
 });
-
 
 describe("intrinsic hidden birth hour", () => {
   it("assigns a deterministic exact birth time while keeping it out of public biography facts", () => {

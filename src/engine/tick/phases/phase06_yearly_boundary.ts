@@ -85,7 +85,9 @@ export function phase06_yearly_boundary(world: WorldState): StateImpact {
   }
   if (world.competition.pendingExhibitions?.some((i) => i.expiresAtWeek < (world.week ?? 0))) {
     builder.updateCompetition({
-      pendingExhibitions: (world.competition.pendingExhibitions ?? []).filter((i) => i.expiresAtWeek >= (world.week ?? 0)),
+      pendingExhibitions: (world.competition.pendingExhibitions ?? []).filter(
+        (i) => i.expiresAtWeek >= (world.week ?? 0)
+      ),
     });
   }
 
@@ -270,13 +272,22 @@ function boundArrays(builder: ImpactBuilder, world: WorldState): void {
   if (bounded.history.awardLog && bounded.history.awardLog !== world.history.awardLog) {
     builder.updateHistory({ awardLog: bounded.history.awardLog });
   }
-  if (bounded.economy.governanceLog && bounded.economy.governanceLog !== world.economy.governanceLog) {
+  if (
+    bounded.economy.governanceLog &&
+    bounded.economy.governanceLog !== world.economy.governanceLog
+  ) {
     builder.updateEconomy({ governanceLog: bounded.economy.governanceLog });
   }
-  if (bounded.economy.encouragementLog && bounded.economy.encouragementLog !== world.economy.encouragementLog) {
+  if (
+    bounded.economy.encouragementLog &&
+    bounded.economy.encouragementLog !== world.economy.encouragementLog
+  ) {
     builder.updateEconomy({ encouragementLog: bounded.economy.encouragementLog });
   }
-  if (bounded.history.almanacSnapshots && bounded.history.almanacSnapshots !== world.history.almanacSnapshots) {
+  if (
+    bounded.history.almanacSnapshots &&
+    bounded.history.almanacSnapshots !== world.history.almanacSnapshots
+  ) {
     builder.updateHistory({ almanacSnapshots: bounded.history.almanacSnapshots });
   }
 }

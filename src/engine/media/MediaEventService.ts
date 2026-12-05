@@ -65,15 +65,20 @@ export function generateGovernanceHeadline(args: {
   };
 
   // Update media state with new headline (id-dedup via mergeHeadlines)
-  builder.updateEconomy({ mediaState: {
-    ...world.economy.mediaState,
-    headlineSeq: headlineMintSeq(world.economy.mediaState) + 1,
-    headlines: mergeHeadlines(world.economy.mediaState.headlines, [headline], 250),
-    heyaPressure: {
-      ...world.economy.mediaState.heyaPressure,
-      [heyaId]: Math.min(100, (world.economy.mediaState.heyaPressure[heyaId] ?? 0) + headline.impact / 2),
+  builder.updateEconomy({
+    mediaState: {
+      ...world.economy.mediaState,
+      headlineSeq: headlineMintSeq(world.economy.mediaState) + 1,
+      headlines: mergeHeadlines(world.economy.mediaState.headlines, [headline], 250),
+      heyaPressure: {
+        ...world.economy.mediaState.heyaPressure,
+        [heyaId]: Math.min(
+          100,
+          (world.economy.mediaState.heyaPressure[heyaId] ?? 0) + headline.impact / 2
+        ),
+      },
     },
-  } });
+  });
 
   return builder.build();
 }
@@ -137,11 +142,13 @@ export function handleMediaEvent(world: WorldState, eventId: string, choice: str
     // Natural decay will happen in weekly boundary
   }
 
-  builder.updateEconomy({ mediaState: {
-    ...world.economy.mediaState,
-    mediaHeat: updatedMediaHeat,
-    heyaPressure: updatedHeyaPressure,
-  } });
+  builder.updateEconomy({
+    mediaState: {
+      ...world.economy.mediaState,
+      mediaHeat: updatedMediaHeat,
+      heyaPressure: updatedHeyaPressure,
+    },
+  });
 
   return builder.build();
 }
@@ -204,10 +211,12 @@ export function handleMediaEventForHeya(
   }
   // "ignore" has no immediate effect; natural decay handles the rest.
 
-  builder.updateEconomy({ mediaState: {
-    ...world.economy.mediaState,
-    heyaPressure: updatedHeyaPressure,
-  } });
+  builder.updateEconomy({
+    mediaState: {
+      ...world.economy.mediaState,
+      heyaPressure: updatedHeyaPressure,
+    },
+  });
 
   return builder.build();
 }
@@ -295,11 +304,13 @@ export function announceJsaBulletins(world: WorldState): StateImpact {
     });
   }
 
-  builder.updateEconomy({ mediaState: {
-    ...(world.economy.mediaState ?? createDefaultMediaState()),
-    headlineSeq: headlineMintSeq(world.economy.mediaState) + minted.length,
-    headlines: mergeHeadlines(headlines, minted, 250),
-  } });
+  builder.updateEconomy({
+    mediaState: {
+      ...(world.economy.mediaState ?? createDefaultMediaState()),
+      headlineSeq: headlineMintSeq(world.economy.mediaState) + minted.length,
+      headlines: mergeHeadlines(headlines, minted, 250),
+    },
+  });
   return builder.build();
 }
 
@@ -340,10 +351,12 @@ export function evaluateScandals(world: WorldState): StateImpact {
     }
   }
 
-  builder.updateEconomy({ mediaState: {
-    ...world.economy.mediaState,
-    heyaPressure: updatedHeyaPressure,
-  } });
+  builder.updateEconomy({
+    mediaState: {
+      ...world.economy.mediaState,
+      heyaPressure: updatedHeyaPressure,
+    },
+  });
 
   return builder.build();
 }

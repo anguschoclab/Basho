@@ -280,10 +280,8 @@ function snapshot(world: WorldState, errors: string[]): YearSnapshot {
       const agg = r.yearlyAggregates;
       return (
         isYokozunaOrOzekiRank(r.peakRank) ||
-        Math.max(
-          r.sanyakuBashoCount ?? 0,
-          agg.filter((y) => SANYAKU.has(y.rank)).length * 6
-        ) >= BRANCH_FOUNDING_SANYAKU_BASHO ||
+        Math.max(r.sanyakuBashoCount ?? 0, agg.filter((y) => SANYAKU.has(y.rank)).length * 6) >=
+          BRANCH_FOUNDING_SANYAKU_BASHO ||
         Math.max(
           r.makuuchiBashoCount ?? 0,
           agg.filter((y) => y.division === "makuuchi").length * 6
@@ -479,9 +477,7 @@ function checkAnomalies(snap: YearSnapshot, prev: YearSnapshot | null): string[]
   if (snap.foreignSlotViolations.length > 0)
     issues.push(`ERROR: foreign-slot limit violated: ${snap.foreignSlotViolations.join(", ")}`);
   if (snap.orphanedRikishi > 0)
-    issues.push(
-      `ERROR: ${snap.orphanedRikishi} rikishi point at deleted heyas — roster desync`
-    );
+    issues.push(`ERROR: ${snap.orphanedRikishi} rikishi point at deleted heyas — roster desync`);
   // WS-1 — real occupancy ~69%; wide band flags both dead and saturated pipelines.
   if (snap.foreignOccupancy < 0.4)
     issues.push(
@@ -502,7 +498,9 @@ function checkAnomalies(snap: YearSnapshot, prev: YearSnapshot | null): string[]
   if (snap.banzukeGai > 6)
     issues.push(`WARN: ${snap.banzukeGai} rikishi off-banzuke — banzuke-gai accumulating`);
   if (snap.decisions.pendingDecisions > 5)
-    issues.push(`WARN: ${snap.decisions.pendingDecisions} unresolved decisions — backlog treadmill`);
+    issues.push(
+      `WARN: ${snap.decisions.pendingDecisions} unresolved decisions — backlog treadmill`
+    );
   // A clan dying out means defections/closures erased an ichimon line.
   for (const [clan, n] of Object.entries(snap.ichimonCounts))
     if (n === 0) issues.push(`WARN: ichimon ${clan} has no active heyas`);
@@ -568,8 +566,11 @@ function lifecycleAudit(world: WorldState, snaps: YearSnapshot[]): void {
   const retiredYearOf = (r: Rikishi | RetiredRikishiSummary): number =>
     isSummary(r) ? r.retirementYear : (r.retirementYear ?? Y);
   const careerLen = (r: Rikishi | RetiredRikishiSummary): number =>
-    r.debutYear ? Math.max(1, retiredYearOf(r) - r.debutYear)
-      : isSummary(r) ? r.yearlyAggregates.length : r.careerHistory.length;
+    r.debutYear
+      ? Math.max(1, retiredYearOf(r) - r.debutYear)
+      : isSummary(r)
+        ? r.yearlyAggregates.length
+        : r.careerHistory.length;
   const allRetired: (Rikishi | RetiredRikishiSummary)[] = [...retiredFull, ...summaries];
   const peakDivOf = (r: Rikishi | RetiredRikishiSummary) =>
     isSummary(r) ? r.peakDivision : peakDiv(r);
@@ -596,8 +597,7 @@ function lifecycleAudit(world: WorldState, snaps: YearSnapshot[]): void {
       realizations.push(Math.min(1, s.peakAbility / s.potentialAbility));
     }
   }
-  const bucket = (lo: number, hi: number) =>
-    realizations.filter((x) => x >= lo && x < hi).length;
+  const bucket = (lo: number, hi: number) => realizations.filter((x) => x >= lo && x < hi).length;
 
   console.log(`\nCareer outcomes (${allRetired.length} careers):`);
   console.log(
@@ -651,7 +651,13 @@ function lifecycleAudit(world: WorldState, snaps: YearSnapshot[]): void {
   const paMean8 = (r: (typeof withPot)[number]) => {
     const s = r.potential.stats;
     return (
-      (s.power + s.technique + s.speed + s.stamina + s.mental + s.adaptability + s.balance +
+      (s.power +
+        s.technique +
+        s.speed +
+        s.stamina +
+        s.mental +
+        s.adaptability +
+        s.balance +
         s.aggression) /
       8
     );
@@ -714,7 +720,9 @@ function lifecycleAudit(world: WorldState, snaps: YearSnapshot[]): void {
     ["24+", 24, 99],
   ];
   console.log(`\nMaturation (actives — ratio of current ÷ potential):`);
-  console.log(`  ${"age".padEnd(6)} ${"n".padStart(4)} ${"height".padStart(8)} ${"weight".padStart(8)}`);
+  console.log(
+    `  ${"age".padEnd(6)} ${"n".padStart(4)} ${"height".padStart(8)} ${"weight".padStart(8)}`
+  );
   for (const [label, lo, hi] of bands) {
     const cohort = active.filter((r) => {
       const a = ageOf(r);
@@ -742,7 +750,13 @@ function lifecycleAudit(world: WorldState, snaps: YearSnapshot[]): void {
       const a = ageOf(r);
       const h = r.stats?.height;
       const ph = r.potential?.heightCm;
-      return r.potential?.profile === p && a >= lo && a <= hi && ph != null && ph > 0 && h != null && h > 0
+      return r.potential?.profile === p &&
+        a >= lo &&
+        a <= hi &&
+        ph != null &&
+        ph > 0 &&
+        h != null &&
+        h > 0
         ? [h / ph]
         : [];
     });
@@ -818,9 +832,7 @@ function lifecycleAudit(world: WorldState, snaps: YearSnapshot[]): void {
   }
   // Deshi-follow: founders seed their branch with juniors — a young branch
   // at roster ~1 means the seeded-deshi path failed.
-  const youngBranches = branches.filter(
-    (h) => h.foundedYear != null && Y - h.foundedYear <= 5
-  );
+  const youngBranches = branches.filter((h) => h.foundedYear != null && Y - h.foundedYear <= 5);
   if (youngBranches.length) {
     const rosters = youngBranches.map((h) => h.rikishiIds?.length ?? 0);
     console.log(
@@ -833,7 +845,11 @@ function lifecycleAudit(world: WorldState, snaps: YearSnapshot[]): void {
   console.log(
     `  JSA board: ${electionYears.size} distinct elections seated over ${snaps.length}y ` +
       `(biennial ≈ ${Math.floor(snaps.length / 2)} expected) | chair clan seats: ` +
-      `${Object.entries(world.economy.jsaBoard?.clanSeats ?? {}).map(([c, n]) => `${c.slice(0, 3)}:${n}`).join(" ") || "—"}`
+      `${
+        Object.entries(world.economy.jsaBoard?.clanSeats ?? {})
+          .map(([c, n]) => `${c.slice(0, 3)}:${n}`)
+          .join(" ") || "—"
+      }`
   );
 
   // ── 6b. Career economics — do careers pay like real sumo? ───────────────
@@ -859,7 +875,9 @@ function lifecycleAudit(world: WorldState, snaps: YearSnapshot[]): void {
   // Scan the full archive (summaries included) — pruned careers only exist
   // there, so a retiredFull-only scan undercounts.
   const yokozunaEverAll = [...allRetired, ...active].filter((r) =>
-    isSummary(r) ? r.peakRank === "yokozuna" : r.careerPeakRank === "yokozuna" || r.rank === "yokozuna"
+    isSummary(r)
+      ? r.peakRank === "yokozuna"
+      : r.careerPeakRank === "yokozuna" || r.rank === "yokozuna"
   );
   console.log(`\nYokozuna lineage: ${yokozunaEverAll.length} rikishi ever held the rank`);
   for (const r of yokozunaEverAll.slice(0, 8)) {
@@ -889,9 +907,9 @@ function lifecycleAudit(world: WorldState, snaps: YearSnapshot[]): void {
     for (const k of top) {
       const share = ((k.total / (totalWins || 1)) * 100).toFixed(1);
       const firstShare =
-        (((first.kimariteStats[k.id] ?? 0) /
+        ((first.kimariteStats[k.id] ?? 0) /
           (Object.values(first.kimariteStats).reduce((a, n) => a + n, 0) || 1)) *
-          100) || 0;
+          100 || 0;
       console.log(
         `    ${k.id.padEnd(14)} ${share}% of wins (was ${firstShare.toFixed(1)}% at start)`
       );
@@ -991,24 +1009,41 @@ const successions: { year: number; heyaName: string; outAge: number; kind: strin
 /** Torikumi integrity (matrix D): same-heya pairings are barred outside
  *  playoffs — a nonzero count = hard-rule violation. Callups + 8th-bout
  *  counts sample odd-card handling. Officials drift + events.log growth. */
-let sameHeyaBouts = 0, sameHeyaTransfers = 0, sameHeyaDay15 = 0, maxOfficialsAge = 0;
+let sameHeyaBouts = 0,
+  sameHeyaTransfers = 0,
+  sameHeyaDay15 = 0,
+  maxOfficialsAge = 0;
 const sameHeyaByDiv: Record<string, number> = {};
 /** Matrix residuals — draws / crossovers / byes / yokozuna back-loading all
  *  sample via careerHistory dayResults (currentBasho clears at publish).
  *  Retiree-field integrity, academy grads, foreign-slot bypass, tsukebito
  *  ratio, plan distribution, stale intai flags, id collisions sample
  *  directly at year-end. */
-let drawCount = 0, crossoverBouts = 0, suspectedByes = 0, ambiguousByes = 0;
-let yokoLateSanyaku = 0, yokoEarlySanyaku = 0, yokoLateNonSanyaku = 0, yokoEarlyNonSanyaku = 0;
-let foreignSlotViolations = 0, tsukebitoTotal = 0, sekitoriHeadcount = 0;
-let staleIntaiFlags = 0, idCollisionCount = 0;
+let drawCount = 0,
+  crossoverBouts = 0,
+  suspectedByes = 0,
+  ambiguousByes = 0;
+let yokoLateSanyaku = 0,
+  yokoEarlySanyaku = 0,
+  yokoLateNonSanyaku = 0,
+  yokoEarlyNonSanyaku = 0;
+let foreignSlotViolations = 0,
+  tsukebitoTotal = 0,
+  sekitoriHeadcount = 0;
+let staleIntaiFlags = 0,
+  idCollisionCount = 0;
 let academyGradsCum = 0;
 const retireeFieldMisses = { peakDivision: 0, reason: 0, potential: 0 };
 const trainingProfiles = new Map<string, number>();
 const drawTypes = new Map<string, number>();
 const saveLoadFieldLoss: string[] = [];
 const EXPECTED_BOUTS: Record<string, number> = {
-  makuuchi: 15, juryo: 15, makushita: 7, sandanme: 7, jonidan: 7, jonokuchi: 7,
+  makuuchi: 15,
+  juryo: 15,
+  makushita: 7,
+  sandanme: 7,
+  jonidan: 7,
+  jonokuchi: 7,
 };
 
 for (let yr = 0; yr < YEARS; yr++) {
@@ -1041,8 +1076,7 @@ for (let yr = 0; yr < YEARS; yr++) {
         if (r.pendingIntaiReason && !after?.pendingIntaiReason)
           saveLoadFieldLoss.push(`pendingIntaiReason@${id}`);
         if (
-          (r as { potential?: { eliteCeiling?: boolean } }).potential?.eliteCeiling !==
-            undefined &&
+          (r as { potential?: { eliteCeiling?: boolean } }).potential?.eliteCeiling !== undefined &&
           (after as { potential?: { eliteCeiling?: boolean } } | undefined)?.potential
             ?.eliteCeiling === undefined
         )
@@ -1075,9 +1109,7 @@ for (let yr = 0; yr < YEARS; yr++) {
       }
       delete json.objectivesState;
       delete json.jsaBoard;
-      currentWorld = SerializationService.deserializeWorld(
-        json as unknown as SerializedWorldState
-      );
+      currentWorld = SerializationService.deserializeWorld(json as unknown as SerializedWorldState);
     }
     for (const c of result.chronicle.topChampions) {
       const prev = cumChampions.get(c.rikishiId);
@@ -1178,7 +1210,10 @@ for (let yr = 0; yr < YEARS; yr++) {
     // opponent's standing AT THAT BASHO (draws, crossovers, yokozuna
     // back-loading). Built from live + historical full entries.
     const divRankAtBasho = new Map<string, Map<string, { division: string; rank: string }>>();
-    const indexSnaps = (r: { id?: string; careerHistory?: { year: number; bashoName: string; division: string; rank: string }[] }) => {
+    const indexSnaps = (r: {
+      id?: string;
+      careerHistory?: { year: number; bashoName: string; division: string; rank: string }[];
+    }) => {
       const rid = r.id;
       if (!rid) return;
       for (const snap of r.careerHistory ?? []) {
@@ -1212,7 +1247,10 @@ for (let yr = 0; yr < YEARS; yr++) {
         for (const d of cells) {
           if (d.outcome === "draw") {
             drawCount++;
-            drawTypes.set(d.drawType ?? "unspecified", (drawTypes.get(d.drawType ?? "unspecified") ?? 0) + 1);
+            drawTypes.set(
+              d.drawType ?? "unspecified",
+              (drawTypes.get(d.drawType ?? "unspecified") ?? 0) + 1
+            );
           }
           if (!d.opponentId) continue;
           const opp = divRankAtBasho.get(key)?.get(d.opponentId);
@@ -1300,7 +1338,8 @@ for (let yr = 0; yr < YEARS; yr++) {
     // set; a growing delta = orphan/zombie drift (matrix K).
     const mapActives = [...currentWorld.rikishi.values()].filter((r) => !r.isRetired).length;
     const idDelta = Math.abs((currentWorld.activeRikishiIds?.size ?? mapActives) - mapActives);
-    if (idDelta > 0) yearErrors.push(`ID-drift: activeRikishiIds vs map actives differ by ${idDelta}`);
+    if (idDelta > 0)
+      yearErrors.push(`ID-drift: activeRikishiIds vs map actives differ by ${idDelta}`);
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
     yearErrors.push(`CRASH: ${msg}`);
@@ -1507,7 +1546,9 @@ if (metrics) {
   );
   const topCum = [...cumChampions.values()].sort((a, b) => b.yusho - a.yusho).slice(0, 5);
   if (topCum.length) {
-    console.log(`  Top champions (25y):     ${topCum.map((c) => `${c.shikona} ${c.yusho}`).join(" | ")}`);
+    console.log(
+      `  Top champions (25y):     ${topCum.map((c) => `${c.shikona} ${c.yusho}`).join(" | ")}`
+    );
   }
 
   console.log("\nEvent-family histogram (cumulative — emission rates of every system):");
@@ -1525,7 +1566,10 @@ if (metrics) {
   // ── Succession audit (matrix F2) + torikumi integrity (matrix D) ─────
   const heirN = successions.filter((s) => s.kind === "heir").length;
   const trusteeN = successions.length - heirN;
-  const outAges = successions.map((s) => s.outAge).filter((a) => a > 0).sort((a, b) => a - b);
+  const outAges = successions
+    .map((s) => s.outAge)
+    .filter((a) => a > 0)
+    .sort((a, b) => a - b);
   const over65 = outAges.filter((a) => a > 65);
   console.log("\nSuccession audit (ownership changes on surviving heyas):");
   console.log(
@@ -1536,7 +1580,14 @@ if (metrics) {
           ` | over-65 exits: ${over65.length}${over65.length ? "  <-- 65-rule LEAK" : ""}`
         : "")
   );
-  console.log(`  Trustees: ${successions.filter((s) => s.kind === "trustee").map((s) => `${s.heyaName}@${s.year}`).join(", ") || "none"}`);
+  console.log(
+    `  Trustees: ${
+      successions
+        .filter((s) => s.kind === "trustee")
+        .map((s) => `${s.heyaName}@${s.year}`)
+        .join(", ") || "none"
+    }`
+  );
 
   // Legacy-ledger coverage (matrix F2): every detected transition should have
   // landed as a closed tenure + an open successor tenure on heya.lineage.
@@ -1556,8 +1607,7 @@ if (metrics) {
     `  Same-heya pairings days 1-14 (hard-rule): ${sameHeyaBouts}${sameHeyaBouts ? "  <-- HARD-RULE VIOLATION" : " (clean)"} | ` +
       `day-15 (playoff-legal): ${sameHeyaDay15} | transfer artifacts: ${sameHeyaTransfers}`
   );
-  if (sameHeyaBouts > 0)
-    console.log(`    by division: ${JSON.stringify(sameHeyaByDiv)}`);
+  if (sameHeyaBouts > 0) console.log(`    by division: ${JSON.stringify(sameHeyaByDiv)}`);
   console.log(
     `  Max officials age seen: ${maxOfficialsAge} (gyoji/shimpan retire at 65 too) | ` +
       `events.log size at end: ${currentWorld.narrative.events?.log?.length ?? 0}`

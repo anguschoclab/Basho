@@ -31,14 +31,20 @@ function worldWithTwoHeyas(opts?: { targetRosterSize?: number; sourceRosterSize?
   target.rikishiIds = [];
   for (let i = 0; i < targetRosterSize; i++) {
     const id = `target-r${i}`;
-    world.rikishi.set(id, mockRikishi(id, { heyaId: target.id, birthYear: 2005, division: "jonidan" }));
+    world.rikishi.set(
+      id,
+      mockRikishi(id, { heyaId: target.id, birthYear: 2005, division: "jonidan" })
+    );
     world.activeRikishiIds.add(id);
     target.rikishiIds.push(id);
   }
   source.rikishiIds = [];
   for (let i = 0; i < sourceRosterSize; i++) {
     const id = `source-r${i}`;
-    world.rikishi.set(id, mockRikishi(id, { heyaId: source.id, birthYear: 2005, division: "jonidan" }));
+    world.rikishi.set(
+      id,
+      mockRikishi(id, { heyaId: source.id, birthYear: 2005, division: "jonidan" })
+    );
     world.activeRikishiIds.add(id);
     source.rikishiIds.push(id);
   }

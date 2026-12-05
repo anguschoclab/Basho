@@ -67,5 +67,9 @@ export function gateDistributionMultiplier(world: WorldState): number {
  */
 export function gateSubsidyMultiplier(world: WorldState): number {
   const ratio = computeGateRatio(world);
-  return clamp(1 + (ratio - 1) * GATE_SUBSIDY_COUPLING, GATE_SUBSIDY_MIN_MULT, GATE_SUBSIDY_MAX_MULT);
+  return clamp(
+    1 + (ratio - 1) * GATE_SUBSIDY_COUPLING,
+    GATE_SUBSIDY_MIN_MULT,
+    GATE_SUBSIDY_MAX_MULT
+  );
 }

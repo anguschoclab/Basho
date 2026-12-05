@@ -302,13 +302,13 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
         : {}),
       recruitment: {
         talentPool: {
-        ...tp,
-        candidates: {
-          ...tp.candidates,
-          [cid]: { ...tp.candidates[cid], visibilityBand: "public" },
+          ...tp,
+          candidates: {
+            ...tp.candidates,
+            [cid]: { ...tp.candidates[cid], visibilityBand: "public" },
+          },
+          pools: movedPools,
         },
-        pools: movedPools,
-      },
       },
       economy: {},
     };
@@ -397,11 +397,7 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
     // on incidental name-generation collisions rather than the behavior under
     // test.
     const npcO = allOyakata.find(
-      (o: any) =>
-        o.heyaId !== playerHeyaId &&
-        o.name &&
-        !o.isEmeritus &&
-        !covered(o.heyaId)
+      (o: any) => o.heyaId !== playerHeyaId && o.name && !o.isEmeritus && !covered(o.heyaId)
     );
     const allStaff = toArr(w.staff);
     const staff = allStaff.find((s: any) => s.name && uniqueName(allStaff, s)) ?? null;
@@ -609,18 +605,18 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
       heyas: nextHeyas,
       recruitment: {
         talentPool: {
-        ...tp,
-        candidates: {
-          ...tp.candidates,
-          [cid]: {
-            ...cand,
-            originRegion: "Russia",
-            nationality: "Russia",
-            visibilityBand: "public",
+          ...tp,
+          candidates: {
+            ...tp.candidates,
+            [cid]: {
+              ...cand,
+              originRegion: "Russia",
+              nationality: "Russia",
+              visibilityBand: "public",
+            },
           },
+          pools: movedPools,
         },
-        pools: movedPools,
-      },
       },
       economy: {},
     };

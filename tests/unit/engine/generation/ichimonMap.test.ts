@@ -17,9 +17,7 @@ import { rngFromSeed } from "@/engine/core/rng";
 
 describe("genesis ichimon alignment", () => {
   const { heyaMap } = createStables(rngFromSeed("ichimon-map", "worldgen", "world"));
-  const byName = new Map(
-    [...heyaMap.values()].map((h) => [h.name, h.ichimon])
-  );
+  const byName = new Map([...heyaMap.values()].map((h) => [h.name, h.ichimon]));
 
   it("matches the real 17/14/5/5/4 clan distribution", () => {
     const counts = new Map<string, number>();

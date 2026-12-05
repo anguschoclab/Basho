@@ -46,8 +46,7 @@ const withProviders = (ui: React.ReactElement) => render(<TooltipProvider>{ui}</
 
 function mockUseGame(world: Partial<WorldState> | null) {
   vi.mocked(GameContext.useGame).mockReturnValue({
-    state: { world: { runtime: {}, recruitment:{},
-                                   economy: {}, ...(world ?? {}) } },
+    state: { world: { runtime: {}, recruitment: {}, economy: {}, ...(world ?? {}) } },
   } as ReturnType<typeof GameContext.useGame>);
 }
 
@@ -85,22 +84,24 @@ describe("v7 pin — #995 EventFeed uses ScrollArea", () => {
   it("wraps events in a radix scroll viewport", async () => {
     const { EventFeed } = await import("@/components/dashboard/EventFeed");
     mockStore({
-      narrative: { events: {
-        log: [
-          {
-            id: "e1",
-            type: "BASHO_STATUS",
-            year: 2026,
-            week: 1,
-            phase: "weekly",
-            category: "basho",
-            importance: "minor",
-            scope: "world",
-            title: "T1",
-            summary: "S1",
-          },
-        ],
-      } },
+      narrative: {
+        events: {
+          log: [
+            {
+              id: "e1",
+              type: "BASHO_STATUS",
+              year: 2026,
+              week: 1,
+              phase: "weekly",
+              category: "basho",
+              importance: "minor",
+              scope: "world",
+              title: "T1",
+              summary: "S1",
+            },
+          ],
+        },
+      },
     } as Partial<WorldState>);
     const { container } = render(<EventFeed />);
     expect(container.querySelector("[data-radix-scroll-area-viewport]")).not.toBeNull();

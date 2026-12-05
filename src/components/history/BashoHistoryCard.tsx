@@ -27,8 +27,7 @@ import type { WorldState } from "@/presenters/uiDigest";
 import type { HistoryRecord } from "@/components/history/historySort";
 
 /**
- * Safe millions.
- *  * @param yen - The Yen.
+ * Converts yen to millions when the input is finite, otherwise returns null.
  */
 function safeMillions(yen?: number) {
   if (!Number.isFinite(yen)) return null;
@@ -36,9 +35,7 @@ function safeMillions(yen?: number) {
 }
 
 /**
- * Safe rank ja.
- *  * @param rank - The Rank.
- *  * @returns The result.
+ * Returns the Japanese rank label with an em-dash fallback.
  */
 function safeRankJa(rank: string | null | undefined): string {
   const info = rank ? RANK_HIERARCHY[rank as Rank] : undefined;

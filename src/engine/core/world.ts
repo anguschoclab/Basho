@@ -94,14 +94,18 @@ export function advanceBashoDay(world: WorldState): WorldState {
     basho.matches.filter((m) => m.day >= nextDay && !m.result).map((m) => m.boutId)
   );
   const preservedTactics = Object.fromEntries(
-    Object.entries(currentWorld.competition.boutTactics ?? {}).filter(([id]) => futureBoutIds.has(id))
+    Object.entries(currentWorld.competition.boutTactics ?? {}).filter(([id]) =>
+      futureBoutIds.has(id)
+    )
   );
   const dayUpdateBuilder = createImpactBuilder("advanceBashoDay")
-    .updateCompetition({ basho: {
-      ...basho,
-      day: nextDay,
-      currentDay: nextDay,
-    } })
+    .updateCompetition({
+      basho: {
+        ...basho,
+        day: nextDay,
+        currentDay: nextDay,
+      },
+    })
     .updateCompetition({ boutTactics: preservedTactics });
   // The matchmaking favor is scoped to the day-1 torikumi: anything not
   // consumed when day 1's card was built expires as day 1 ends. Cleared here
@@ -262,8 +266,9 @@ export function simulateBoutsForDay(world: WorldState): {
     const basho = getCurrentBasho(currentWorld);
     if (!basho || basho.day !== day) break;
 
-    const tactic = (match.boutId ? currentWorld.competition.boutTactics?.[match.boutId] : undefined) as
-      import("@/engine/types/combat").BoutTactic | undefined;
+    const tactic = (
+      match.boutId ? currentWorld.competition.boutTactics?.[match.boutId] : undefined
+    ) as import("@/engine/types/combat").BoutTactic | undefined;
 
     const {
       world: appliedWorld,

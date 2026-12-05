@@ -27,22 +27,24 @@ describe("RegistryService", () => {
             } as any,
           ],
         ]),
-        history: { ledger: [
-          {
-            id: "basho-1",
-            year: 2025,
-            bashoNumber: 1,
-            bashoName: "hatsu",
-            yusho: "rikishi-1",
-            junYusho: [],
-            playoffMatches: [],
-            prizes: {
-              yushoAmount: jsaYushoPrize("makuuchi", 2026),
+        history: {
+          ledger: [
+            {
+              id: "basho-1",
+              year: 2025,
+              bashoNumber: 1,
+              bashoName: "hatsu",
+              yusho: "rikishi-1",
+              junYusho: [],
+              playoffMatches: [],
+              prizes: {
+                yushoAmount: jsaYushoPrize("makuuchi", 2026),
 
-              specialPrizes: jsaSanshoPrize(2026),
+                specialPrizes: jsaSanshoPrize(2026),
+              },
             },
-          },
-        ] } as unknown as WorldState["history"],
+          ],
+        } as unknown as WorldState["history"],
       };
 
       const impact = runCareerJournalUpdates(world as WorldState);
@@ -75,22 +77,24 @@ describe("RegistryService", () => {
             } as any,
           ],
         ]),
-        history: { ledger: [
-          {
-            id: "basho-1",
-            year: 2025,
-            bashoNumber: 1,
-            bashoName: "hatsu",
-            yusho: "rikishi-1",
-            junYusho: [],
-            playoffMatches: [],
-            prizes: {
-              yushoAmount: jsaYushoPrize("makuuchi", 2026),
+        history: {
+          ledger: [
+            {
+              id: "basho-1",
+              year: 2025,
+              bashoNumber: 1,
+              bashoName: "hatsu",
+              yusho: "rikishi-1",
+              junYusho: [],
+              playoffMatches: [],
+              prizes: {
+                yushoAmount: jsaYushoPrize("makuuchi", 2026),
 
-              specialPrizes: jsaSanshoPrize(2026),
+                specialPrizes: jsaSanshoPrize(2026),
+              },
             },
-          },
-        ] } as unknown as WorldState["history"],
+          ],
+        } as unknown as WorldState["history"],
       };
 
       const impact = runCareerJournalUpdates(world as WorldState);
@@ -123,22 +127,24 @@ describe("RegistryService", () => {
             } as any,
           ],
         ]),
-        history: { ledger: [
-          {
-            id: "basho-1",
-            year: 2025,
-            bashoNumber: 1,
-            bashoName: "hatsu",
-            yusho: "rikishi-1",
-            junYusho: [],
-            playoffMatches: [],
-            prizes: {
-              yushoAmount: jsaYushoPrize("makuuchi", 2026),
+        history: {
+          ledger: [
+            {
+              id: "basho-1",
+              year: 2025,
+              bashoNumber: 1,
+              bashoName: "hatsu",
+              yusho: "rikishi-1",
+              junYusho: [],
+              playoffMatches: [],
+              prizes: {
+                yushoAmount: jsaYushoPrize("makuuchi", 2026),
 
-              specialPrizes: jsaSanshoPrize(2026),
+                specialPrizes: jsaSanshoPrize(2026),
+              },
             },
-          },
-        ] } as unknown as WorldState["history"],
+          ],
+        } as unknown as WorldState["history"],
       };
 
       const impact = runCareerJournalUpdates(world as WorldState);
@@ -169,22 +175,24 @@ describe("RegistryService", () => {
             } as any,
           ],
         ]),
-        history: { ledger: [
-          {
-            id: "basho-1",
-            year: 2025,
-            bashoNumber: 1,
-            bashoName: "hatsu",
-            yusho: "other-rikishi",
-            junYusho: [],
-            playoffMatches: [],
-            prizes: {
-              yushoAmount: jsaYushoPrize("makuuchi", 2026),
+        history: {
+          ledger: [
+            {
+              id: "basho-1",
+              year: 2025,
+              bashoNumber: 1,
+              bashoName: "hatsu",
+              yusho: "other-rikishi",
+              junYusho: [],
+              playoffMatches: [],
+              prizes: {
+                yushoAmount: jsaYushoPrize("makuuchi", 2026),
 
-              specialPrizes: jsaSanshoPrize(2026),
+                specialPrizes: jsaSanshoPrize(2026),
+              },
             },
-          },
-        ] } as unknown as WorldState["history"],
+          ],
+        } as unknown as WorldState["history"],
       };
 
       const impact = runCareerJournalUpdates(world as WorldState);
@@ -215,22 +223,24 @@ describe("RegistryService", () => {
             } as any,
           ],
         ]),
-        history: { ledger: [
-          {
-            id: "basho-1",
-            year: 2025,
-            bashoNumber: 1,
-            bashoName: "hatsu",
-            yusho: "rikishi-1",
-            junYusho: [],
-            playoffMatches: [],
-            prizes: {
-              yushoAmount: jsaYushoPrize("makuuchi", 2026),
+        history: {
+          ledger: [
+            {
+              id: "basho-1",
+              year: 2025,
+              bashoNumber: 1,
+              bashoName: "hatsu",
+              yusho: "rikishi-1",
+              junYusho: [],
+              playoffMatches: [],
+              prizes: {
+                yushoAmount: jsaYushoPrize("makuuchi", 2026),
 
-              specialPrizes: jsaSanshoPrize(2026),
+                specialPrizes: jsaSanshoPrize(2026),
+              },
             },
-          },
-        ] } as unknown as WorldState["history"],
+          ],
+        } as unknown as WorldState["history"],
       };
 
       const impact = runCareerJournalUpdates(world as WorldState);
@@ -262,22 +272,24 @@ describe("RegistryService", () => {
             } as any,
           ],
         ]),
-        history: { ledger: [
-          {
-            id: "basho-1",
-            year: 2025,
-            bashoNumber: 1,
-            bashoName: "hatsu",
-            yusho: "other-rikishi",
-            junYusho: [],
-            playoffMatches: [],
-            prizes: {
-              yushoAmount: jsaYushoPrize("makuuchi", 2026),
+        history: {
+          ledger: [
+            {
+              id: "basho-1",
+              year: 2025,
+              bashoNumber: 1,
+              bashoName: "hatsu",
+              yusho: "other-rikishi",
+              junYusho: [],
+              playoffMatches: [],
+              prizes: {
+                yushoAmount: jsaYushoPrize("makuuchi", 2026),
 
-              specialPrizes: jsaSanshoPrize(2026),
+                specialPrizes: jsaSanshoPrize(2026),
+              },
             },
-          },
-        ] } as unknown as WorldState["history"],
+          ],
+        } as unknown as WorldState["history"],
       };
 
       const impact = runCareerJournalUpdates(world as WorldState);

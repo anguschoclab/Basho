@@ -3,7 +3,11 @@ import { makeMockWorld, makeMockHeya, mockRikishi } from "@tests/unit/engine/uti
 import { makeNPCWeeklyDecision } from "@/engine/npc/weekly";
 import type { Heya } from "@/engine/types/heya";
 
-function worldWithHeya(welfareRisk: number, runwayBand: "secure" | "comfortable" | "tight" | "critical" | "desperate", activeDiet: "austerity" | "maintenance" | "heavy_bulk" | "premium" = "maintenance") {
+function worldWithHeya(
+  welfareRisk: number,
+  runwayBand: "secure" | "comfortable" | "tight" | "critical" | "desperate",
+  activeDiet: "austerity" | "maintenance" | "heavy_bulk" | "premium" = "maintenance"
+) {
   const world = makeMockWorld();
   const heya = makeMockHeya("h1", {
     oyakataId: "o1",
@@ -33,8 +37,7 @@ function worldWithHeya(welfareRisk: number, runwayBand: "secure" | "comfortable"
 
 function dietInImpact(decision: ReturnType<typeof makeNPCWeeklyDecision>): string | undefined {
   const updates = decision.impact?.entities?.heyaUpdates as
-    | Map<string, { welfareState?: { activeDiet?: string } }>
-    | undefined;
+    Map<string, { welfareState?: { activeDiet?: string } }> | undefined;
   return updates?.get("h1")?.welfareState?.activeDiet;
 }
 

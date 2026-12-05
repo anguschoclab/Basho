@@ -142,13 +142,13 @@ describe("bashoSlice - autosave errors", () => {
       world: {
         competition: {
           basho: {
-          day: 10,
-          matches: [
-            { day: 10, boutId: "b1", result: null },
-            { day: 10, boutId: "b2", result: null },
-            { day: 10, boutId: "b3", result: null },
-          ],
-        },
+            day: 10,
+            matches: [
+              { day: 10, boutId: "b1", result: null },
+              { day: 10, boutId: "b2", result: null },
+              { day: 10, boutId: "b3", result: null },
+            ],
+          },
         },
       } as any,
       lastBoutResult: null,
@@ -161,7 +161,9 @@ describe("bashoSlice - autosave errors", () => {
     expect(callCount).toBe(3);
     expect(newState.phase).toBe("day_results");
     expect(newState.lastBoutResult).not.toBeNull();
-    const allResolved = newState.world!.competition.basho!.matches.every((m: any) => m.result !== null);
+    const allResolved = newState.world!.competition.basho!.matches.every(
+      (m: any) => m.result !== null
+    );
     expect(allResolved).toBe(true);
   });
 });

@@ -32,14 +32,18 @@ describe("Nine Star Ki directional board", () => {
   });
 
   it("matches documented solar-month centers, including the previous-year Ox month", () => {
-    expect(calculateDirectionalBoard({
-      date: { year: 2027, month: 5, day: 20 },
-      birthDate: { year: 1990, month: 5, day: 1 },
-    }).monthly.center).toBe(2);
-    expect(calculateDirectionalBoard({
-      date: { year: 2028, month: 1, day: 10 },
-      birthDate: { year: 1990, month: 5, day: 1 },
-    }).monthly.center).toBe(3);
+    expect(
+      calculateDirectionalBoard({
+        date: { year: 2027, month: 5, day: 20 },
+        birthDate: { year: 1990, month: 5, day: 1 },
+      }).monthly.center
+    ).toBe(2);
+    expect(
+      calculateDirectionalBoard({
+        date: { year: 2028, month: 1, day: 10 },
+        birthDate: { year: 1990, month: 5, day: 1 },
+      }).monthly.center
+    ).toBe(3);
   });
 
   it("uses Kyusei cardinal 30-degree and ordinal 60-degree sectors", () => {

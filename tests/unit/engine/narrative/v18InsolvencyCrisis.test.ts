@@ -68,7 +68,8 @@ describe("player financial_insolvency — canonical pendingCrisis path (V18-S7-2
     const world = worldWithInsolventPlayer();
     const triggered = applyImpact(world, checkTriggeredDrama(world));
 
-    const stored = triggered.decisions.pendingCrisis ?? triggered.heyas.get("player-heya")?.activeCrisis;
+    const stored =
+      triggered.decisions.pendingCrisis ?? triggered.heyas.get("player-heya")?.activeCrisis;
     expect(stored, "trigger must produce a crisis object somewhere").toBeDefined();
     expect(stored!.type).toBe("financial_insolvency");
 
@@ -82,7 +83,10 @@ describe("player financial_insolvency — canonical pendingCrisis path (V18-S7-2
         "player heya (resolveCrisis currently finds neither the registry entry " +
         "nor a pendingCrisis, so the choice is a silent no-op)"
     ).toBe(9_000_000);
-    expect(resolved.decisions.pendingCrisis, "resolution must clear the world crisis gate").toBeUndefined();
+    expect(
+      resolved.decisions.pendingCrisis,
+      "resolution must clear the world crisis gate"
+    ).toBeUndefined();
     expect(
       heya.activeCrisis,
       "resolution must clear heya.activeCrisis — a stuck value re-triggers nothing " +

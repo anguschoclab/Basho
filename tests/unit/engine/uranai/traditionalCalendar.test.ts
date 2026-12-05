@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { getTraditionalCalendarInfo, solarTermsForYear } from "@/engine/calendar/TraditionalCalendarService";
+import {
+  getTraditionalCalendarInfo,
+  solarTermsForYear,
+} from "@/engine/calendar/TraditionalCalendarService";
 import { calculateSukuyo } from "@/engine/uranai/calculations";
 
 describe("traditional calendar provider", () => {

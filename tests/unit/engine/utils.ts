@@ -193,7 +193,9 @@ function historyFromOverrides(overrides: MockWorldOverrides): WorldState["histor
     objectivesState,
     achievements,
   } = overrides;
-  const nested: Partial<WorldState["history"]> = Array.isArray(historyOverride) ? { ledger: historyOverride } : { ...(historyOverride ?? {}) };
+  const nested: Partial<WorldState["history"]> = Array.isArray(historyOverride)
+    ? { ledger: historyOverride }
+    : { ...(historyOverride ?? {}) };
   if (historyIndex !== undefined) nested.historyIndex = historyIndex;
   if (hallOfFame !== undefined) nested.hallOfFame = hallOfFame;
   if (awardLog !== undefined) nested.awardLog = awardLog;
@@ -206,21 +208,45 @@ function historyFromOverrides(overrides: MockWorldOverrides): WorldState["histor
   return {
     ledger: [],
     records: {
-      allTime: { careerWins: [], makuuchiWins: [], yusho: [], consecutiveYusho: [], kinboshi: [], careerBouts: [], makuuchiBouts: [], consecutiveAppearances: [], kinboshiConceded: [], oldestMakuuchiKachiKoshi: [], mostWinsInYear: [] },
-      active: { careerWins: [], makuuchiWins: [], yusho: [], consecutiveYusho: [], kinboshi: [], careerBouts: [], makuuchiBouts: [], consecutiveAppearances: [], kinboshiConceded: [], oldestMakuuchiKachiKoshi: [], mostWinsInYear: [] },
+      allTime: {
+        careerWins: [],
+        makuuchiWins: [],
+        yusho: [],
+        consecutiveYusho: [],
+        kinboshi: [],
+        careerBouts: [],
+        makuuchiBouts: [],
+        consecutiveAppearances: [],
+        kinboshiConceded: [],
+        oldestMakuuchiKachiKoshi: [],
+        mostWinsInYear: [],
+      },
+      active: {
+        careerWins: [],
+        makuuchiWins: [],
+        yusho: [],
+        consecutiveYusho: [],
+        kinboshi: [],
+        careerBouts: [],
+        makuuchiBouts: [],
+        consecutiveAppearances: [],
+        kinboshiConceded: [],
+        oldestMakuuchiKachiKoshi: [],
+        mostWinsInYear: [],
+      },
     },
     globalKimariteStats: {},
     ...nested,
   };
 }
 
-
 function trainingFromOverrides(overrides: MockWorldOverrides): WorldState["training"] {
   const nested: Partial<WorldState["training"]> = { ...(overrides.training ?? {}) };
   if (overrides.trainingState !== undefined) nested.heyaStates = overrides.trainingState;
   if (overrides.sparringPairs !== undefined) nested.sparringPairs = overrides.sparringPairs;
   if (overrides.bashoNpcPosture !== undefined) nested.bashoNpcPosture = overrides.bashoNpcPosture;
-  if (overrides.customKeshoConfigs !== undefined) nested.customKeshoConfigs = overrides.customKeshoConfigs;
+  if (overrides.customKeshoConfigs !== undefined)
+    nested.customKeshoConfigs = overrides.customKeshoConfigs;
   return {
     heyaStates: new Map(),
     ...nested,
@@ -230,37 +256,47 @@ function trainingFromOverrides(overrides: MockWorldOverrides): WorldState["train
 function competitionFromOverrides(overrides: MockWorldOverrides): WorldState["competition"] {
   const nested: Partial<WorldState["competition"]> = { ...(overrides.competition ?? {}) };
   if (overrides.currentBasho !== undefined) nested.basho = overrides.currentBasho;
-  if (overrides.yokozunaVacancyStreak !== undefined) nested.yokozunaVacancyStreak = overrides.yokozunaVacancyStreak;
+  if (overrides.yokozunaVacancyStreak !== undefined)
+    nested.yokozunaVacancyStreak = overrides.yokozunaVacancyStreak;
   if (overrides.ozekiKadoban !== undefined) nested.ozekiKadoban = overrides.ozekiKadoban;
   if (overrides.lastBoutResult !== undefined) nested.lastBoutResult = overrides.lastBoutResult;
   if (overrides.boutTactics !== undefined) nested.boutTactics = overrides.boutTactics;
-  if (overrides.matchmakingOverride !== undefined) nested.matchmakingOverride = overrides.matchmakingOverride;
+  if (overrides.matchmakingOverride !== undefined)
+    nested.matchmakingOverride = overrides.matchmakingOverride;
   if (overrides.globalCup !== undefined) nested.globalCup = overrides.globalCup;
   if (overrides.attendanceState !== undefined) nested.attendanceState = overrides.attendanceState;
-  if (overrides.pendingExhibitions !== undefined) nested.pendingExhibitions = overrides.pendingExhibitions;
+  if (overrides.pendingExhibitions !== undefined)
+    nested.pendingExhibitions = overrides.pendingExhibitions;
   if (overrides.currentBashoName !== undefined) nested.bashoName = overrides.currentBashoName;
   if (overrides.currentBanzuke !== undefined) nested.banzuke = overrides.currentBanzuke;
   return nested;
 }
 
 function narrativeFromOverrides(overrides: MockWorldOverrides): WorldState["narrative"] {
-  const nested = { events: { version: "1.0.0" as const, log: [], dedupe: {} }, ...(overrides.narrative ?? {}) } as WorldState["narrative"];
+  const nested = {
+    events: { version: "1.0.0" as const, log: [], dedupe: {} },
+    ...(overrides.narrative ?? {}),
+  } as WorldState["narrative"];
   if (overrides.events !== undefined) nested.events = overrides.events;
   if (overrides.activeChains !== undefined) nested.activeChains = overrides.activeChains;
   if (overrides.chainCooldowns !== undefined) nested.chainCooldowns = overrides.chainCooldowns;
   if (overrides.chronicle !== undefined) nested.chronicle = overrides.chronicle;
-if (overrides.rivalriesState !== undefined) nested.rivalriesState = overrides.rivalriesState;
-if (overrides.culture !== undefined) nested.culture = overrides.culture;
+  if (overrides.rivalriesState !== undefined) nested.rivalriesState = overrides.rivalriesState;
+  if (overrides.culture !== undefined) nested.culture = overrides.culture;
   return nested;
 }
 
 function decisionsFromOverrides(overrides: MockWorldOverrides): WorldState["decisions"] {
   const nested: Record<string, unknown> = { ...(overrides.decisions ?? {}) };
   if (overrides.pendingCrisis !== undefined) nested.pendingCrisis = overrides.pendingCrisis;
-  if (overrides.pendingDecisions !== undefined) nested.pendingDecisions = overrides.pendingDecisions;
-  if (overrides.resolvedDecisionIds !== undefined) nested.resolvedDecisionIds = overrides.resolvedDecisionIds;
-  if (overrides.pendingRikishiRequests !== undefined) nested.pendingRikishiRequests = overrides.pendingRikishiRequests;
-  if (overrides.pendingDegeikoInvites !== undefined) nested.pendingDegeikoInvites = overrides.pendingDegeikoInvites;
+  if (overrides.pendingDecisions !== undefined)
+    nested.pendingDecisions = overrides.pendingDecisions;
+  if (overrides.resolvedDecisionIds !== undefined)
+    nested.resolvedDecisionIds = overrides.resolvedDecisionIds;
+  if (overrides.pendingRikishiRequests !== undefined)
+    nested.pendingRikishiRequests = overrides.pendingRikishiRequests;
+  if (overrides.pendingDegeikoInvites !== undefined)
+    nested.pendingDegeikoInvites = overrides.pendingDegeikoInvites;
   return nested as WorldState["decisions"];
 }
 

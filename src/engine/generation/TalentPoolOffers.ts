@@ -87,10 +87,12 @@ export function offerCandidate(
 
   nextCandidates[candidateId] = nextCandidate;
 
-  builder.updateRecruitment({ talentPool: {
-    ...tp,
-    candidates: nextCandidates,
-  } });
+  builder.updateRecruitment({
+    talentPool: {
+      ...tp,
+      candidates: nextCandidates,
+    },
+  });
 
   return { ok: true, impact: builder.build() };
 }

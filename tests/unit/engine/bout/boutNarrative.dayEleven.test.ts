@@ -215,9 +215,11 @@ describe("O2 — post_henka_scrutiny & lastHenkaDay tracking", () => {
         },
       },
     }) as BashoState;
-    const worldYest = makeBoutWorld(east, west, { competition: {
-   basho: bashoYesterday,
- }}) as FullWorld;
+    const worldYest = makeBoutWorld(east, west, {
+      competition: {
+        basho: bashoYesterday,
+      },
+    }) as FullWorld;
     expect(
       tagged(narrate(east, west, worldYest, makeBoutResult(), 11), "post_henka_scrutiny").length
     ).toBeGreaterThan(0);
@@ -235,14 +237,14 @@ describe("O2 — post_henka_scrutiny & lastHenkaDay tracking", () => {
     const world = makeBoutWorld(east, west, {
       competition: {
         basho: MockFactory.createBasho({
-        id: "b1",
-        day: 10,
-        bashoName: BASHO,
-        standings: new Map([
-          ["east", { wins: 5, losses: 4 }],
-          ["west", { wins: 5, losses: 4 }],
-        ]),
-      }) as BashoState,
+          id: "b1",
+          day: 10,
+          bashoName: BASHO,
+          standings: new Map([
+            ["east", { wins: 5, losses: 4 }],
+            ["west", { wins: 5, losses: 4 }],
+          ]),
+        }) as BashoState,
       },
     }) as FullWorld;
     const match: MatchSchedule = {
@@ -506,9 +508,11 @@ describe("O5 — losing_skid, skid_snapped, giants, prefecture showdown, proven_
     const east = mockRikishi("r-east", { division: "makuuchi", siblingIds: ["sib-1"] });
     const west = mockRikishi("r-west", { division: "makuuchi" });
     const basho = MockFactory.createBasho({ day: 11, standings: new Map() }) as BashoState;
-    const world = makeBoutWorld(east, west, { competition: {
-   basho: basho,
- }}) as FullWorld;
+    const world = makeBoutWorld(east, west, {
+      competition: {
+        basho: basho,
+      },
+    }) as FullWorld;
     world.rikishi.set(sib.id, sib);
     const r = narrate(east, west, world);
     expect(tagged(r, "sibling_kyujo").length).toBe(1);
@@ -526,9 +530,11 @@ describe("O6 — mid-basho kyujo re-entry & fusensho_injury", () => {
       day: 10,
       reenteredOnDay: { "r-east": 10 },
     }) as BashoState;
-    const w10 = makeBoutWorld(east, west, { competition: {
-   basho: basho10,
- }}) as FullWorld;
+    const w10 = makeBoutWorld(east, west, {
+      competition: {
+        basho: basho10,
+      },
+    }) as FullWorld;
     const r10 = narrate(east, west, w10, makeBoutResult(), 10);
     expect(tagged(r10, "mid_basho_return").length).toBe(2); // pre-bout + return_win
     expect(r10.pbpLines?.some((l) => /1 basho/i.test(l.text))).toBe(false);
@@ -538,9 +544,11 @@ describe("O6 — mid-basho kyujo re-entry & fusensho_injury", () => {
       day: 11,
       reenteredOnDay: { "r-east": 10 },
     }) as BashoState;
-    const w11 = makeBoutWorld(east11, west, { competition: {
-   basho: basho11,
- }}) as FullWorld;
+    const w11 = makeBoutWorld(east11, west, {
+      competition: {
+        basho: basho11,
+      },
+    }) as FullWorld;
     const r11 = narrate(east11, west, w11, makeBoutResult(), 11);
     expect(
       tagged(r11, "mid_basho_return").some((t) => /back-to-back|two wins in two days/i.test(t))
@@ -560,9 +568,11 @@ describe("O6 — mid-basho kyujo re-entry & fusensho_injury", () => {
       },
     });
     const basho = MockFactory.createBasho({ day: 11 }) as BashoState;
-    const world = makeBoutWorld(east, west, { competition: {
-   basho: basho,
- }}) as FullWorld;
+    const world = makeBoutWorld(east, west, {
+      competition: {
+        basho: basho,
+      },
+    }) as FullWorld;
     const { result } = resolveBout(
       { id: "b-fus", day: 11, rikishiEastId: east.id, rikishiWestId: west.id },
       east,

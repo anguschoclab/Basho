@@ -87,9 +87,7 @@ describe("ROSTER_TARGET_BY_STATURE", () => {
     expect(ROSTER_TARGET_BY_STATURE.legendary).toBeGreaterThan(
       ROSTER_TARGET_BY_STATURE.established
     );
-    expect(ROSTER_TARGET_BY_STATURE.established).toBeGreaterThan(
-      ROSTER_TARGET_BY_STATURE.new
-    );
+    expect(ROSTER_TARGET_BY_STATURE.established).toBeGreaterThan(ROSTER_TARGET_BY_STATURE.new);
     expect(ROSTER_TARGET_BY_STATURE.new).toBeGreaterThanOrEqual(4);
   });
 });

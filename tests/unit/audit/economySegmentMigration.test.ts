@@ -44,7 +44,7 @@ describe("WorldState economy segment — structural contract", () => {
     for (const key of ECONOMY_FIELDS) {
       expect(
         key in world,
-        `legacy flat field "${key}" still present on world — migration incomplete`,
+        `legacy flat field "${key}" still present on world — migration incomplete`
       ).toBe(false);
     }
   });
@@ -55,7 +55,7 @@ describe("WorldState economy segment — structural contract", () => {
     for (const key of ECONOMY_FIELDS) {
       expect(
         map.includes(key),
-        `segmentation map still classifies flat field "${key}" as top-level`,
+        `segmentation map still classifies flat field "${key}" as top-level`
       ).toBe(false);
     }
   });

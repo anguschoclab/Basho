@@ -167,8 +167,7 @@ function makeWorld(
 
 function mockUseGame(world: any) {
   const gameState: Partial<GameState> = {
-    world: { runtime: {}, recruitment:{},
-                          economy: {}, ...(world ?? {}) },
+    world: { runtime: {}, recruitment: {}, economy: {}, ...(world ?? {}) },
     phase: "interim",
     playerHeyaId: "h1",
     playerOyakataId: "o1",

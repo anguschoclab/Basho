@@ -197,11 +197,13 @@ function updateBoutMetrics(
       }
     : basho.kinboshiThisBasho;
 
-  builder.updateCompetition({ basho: {
-    ...basho,
-    boutMetrics,
-    ...(kinboshiThisBasho ? { kinboshiThisBasho } : {}),
-  } });
+  builder.updateCompetition({
+    basho: {
+      ...basho,
+      boutMetrics,
+      ...(kinboshiThisBasho ? { kinboshiThisBasho } : {}),
+    },
+  });
 }
 
 // ─── Bout-duration fatigue ───────────────────────────────────────────────────

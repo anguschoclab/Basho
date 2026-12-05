@@ -39,21 +39,36 @@ export function spawnCulturalAgent(ctx: CulturalAgentContext): CulturalAgentResu
   const tradition = oyakata.traits?.tradition ?? 50;
 
   if ((heya.rikishiIds ?? []).length === 0) {
-    return { shouldAct: false, reasoning: ["[Culture Agent] No rikishi available for cultural observance"] };
+    return {
+      shouldAct: false,
+      reasoning: ["[Culture Agent] No rikishi available for cultural observance"],
+    };
   }
   if (tradition < 25) {
-    return { shouldAct: false, reasoning: ["[Culture Agent] Skeptical oyakata sees no need for ritual expenditure"] };
+    return {
+      shouldAct: false,
+      reasoning: ["[Culture Agent] Skeptical oyakata sees no need for ritual expenditure"],
+    };
   }
 
   const rng = rngForWorld(world, "culture", `npc-cultural-${heya.id}-${week}`);
-  type Candidate = { rikishi: Rikishi; personId: Id; score: number; yakudoshi: "main" | "adjacent" | "none" };
+  type Candidate = {
+    rikishi: Rikishi;
+    personId: Id;
+    score: number;
+    yakudoshi: "main" | "adjacent" | "none";
+  };
   const candidates: Candidate[] = [];
   for (const rikishiId of heya.rikishiIds ?? []) {
     const rikishi = world.rikishi.get(rikishiId);
     const personId = rikishi?.personId;
     const person = personId ? world.personIdentities?.get(personId) : undefined;
     if (!rikishi || !personId || !person || rikishi.isRetired) continue;
-    const yakudoshi = calculateYakudoshi(person.birthDate, world.calendar?.year ?? world.year, person.sex);
+    const yakudoshi = calculateYakudoshi(
+      person.birthDate,
+      world.calendar?.year ?? world.year,
+      person.sex
+    );
     let score = yakudoshi.phase === "main" ? 100 : yakudoshi.phase === "adjacent" ? 70 : 20;
     if (rikishi.injured || (rikishi.injuryWeeksRemaining ?? 0) > 0) score += 15;
     if ((rikishi.currentBashoLosses ?? 0) > (rikishi.currentBashoWins ?? 0)) score += 10;
@@ -64,7 +79,10 @@ export function spawnCulturalAgent(ctx: CulturalAgentContext): CulturalAgentResu
   candidates.sort((a, b) => b.score - a.score || a.personId.localeCompare(b.personId));
   const best = candidates[0];
   if (!best) {
-    return { shouldAct: false, reasoning: ["[Culture Agent] No canonical person identity available for the roster"] };
+    return {
+      shouldAct: false,
+      reasoning: ["[Culture Agent] No canonical person identity available for the roster"],
+    };
   }
 
   const strongYakudoshiCase = best.yakudoshi !== "none" && tradition >= 50;
@@ -73,12 +91,16 @@ export function spawnCulturalAgent(ctx: CulturalAgentContext): CulturalAgentResu
   if (!strongYakudoshiCase && !observantCase && !backgroundPractice) {
     return {
       shouldAct: false,
-      reasoning: [`[Culture Agent] Tradition ${tradition}; no sufficiently pressing cultural concern this week`],
+      reasoning: [
+        `[Culture Agent] Tradition ${tradition}; no sufficiently pressing cultural concern this week`,
+      ],
     };
   }
 
   if (best.yakudoshi !== "none") {
-    reasoning.push(`[Culture Agent] ${best.rikishi.shikona} is in a ${best.yakudoshi} yakudoshi year — arranging yakubarai`);
+    reasoning.push(
+      `[Culture Agent] ${best.rikishi.shikona} is in a ${best.yakudoshi} yakudoshi year — arranging yakubarai`
+    );
     return {
       shouldAct: true,
       targetPersonId: best.personId,
@@ -91,7 +113,9 @@ export function spawnCulturalAgent(ctx: CulturalAgentContext): CulturalAgentResu
 
   const useConsultation = rng.next() < 0.5;
   if (useConsultation) {
-    reasoning.push(`[Culture Agent] Seeking Nine Star Ki guidance for ${best.rikishi.shikona}'s timing and direction`);
+    reasoning.push(
+      `[Culture Agent] Seeking Nine Star Ki guidance for ${best.rikishi.shikona}'s timing and direction`
+    );
     return {
       shouldAct: true,
       targetPersonId: best.personId,

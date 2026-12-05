@@ -168,7 +168,9 @@ describe("runPostBashoResolution", () => {
     // here is the direct evidence of progressive sequencing. Recruitment-last
     // ordering is verified by the adjacent test.
     expect((impactMergeNs.sequenceImpacts as ReturnType<typeof vi.fn>).mock.calls).toHaveLength(1);
-    expect((ImpactResolver.resolveImpacts as ReturnType<typeof vi.fn>).mock.calls.length).toBeGreaterThan(1);
+    expect(
+      (ImpactResolver.resolveImpacts as ReturnType<typeof vi.fn>).mock.calls.length
+    ).toBeGreaterThan(1);
   });
 
   it("calls openRecruitmentWindow after main resolveImpacts", () => {

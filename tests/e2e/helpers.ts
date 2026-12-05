@@ -188,7 +188,8 @@ export async function readLiveWorldMeta(page: Page): Promise<LiveWorldMeta | nul
         rikishiCount:
           w.rikishi instanceof Map ? w.rikishi.size : Object.keys(w.rikishi ?? {}).length,
         banzukeIndexLength: Object.keys(w.history?.historyIndex?.banzukeByBasho ?? {}).length,
-        requiredDecisionCount: (w.decisions.pendingDecisions ?? []).filter((d) => d.required).length,
+        requiredDecisionCount: (w.decisions.pendingDecisions ?? []).filter((d) => d.required)
+          .length,
       };
     })
     .catch(() => null);
@@ -719,6 +720,8 @@ export async function driveBashoToRecap(page: Page): Promise<void> {
               __BASHO_STORE__?: { getState?: () => Record<string, unknown> };
             }
           ).__BASHO_STORE__?.getState?.();
+          const worldSync = st?.worldSync as
+            { workerBusy?: unknown; tickQueued?: unknown; simPaused?: unknown } | undefined;
           return {
             dialogs: [...document.querySelectorAll('[role="dialog"], [role="alertdialog"]')].map(
               (d) => ({
@@ -730,9 +733,9 @@ export async function driveBashoToRecap(page: Page): Promise<void> {
               })
             ),
             // Wave 4: the booleans folded into the sync machine's facets.
-            pendingTick: !!st?.worldSync?.workerBusy,
-            queuedTick: !!st?.worldSync?.tickQueued,
-            simPaused: !!st?.worldSync?.simPaused,
+            pendingTick: !!worldSync?.workerBusy,
+            queuedTick: !!worldSync?.tickQueued,
+            simPaused: !!worldSync?.simPaused,
             commandRejected: st?.commandRejected ?? null,
             error: st?.error ?? null,
           };

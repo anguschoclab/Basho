@@ -71,7 +71,10 @@ export function reportConflictingNestedWrites(
  */
 function mergeSegmentChannels(merged: StateImpact, impact: StateImpact): void {
   if (impact.recruitmentUpdates) {
-    merged.recruitmentUpdates = { ...(merged.recruitmentUpdates || {}), ...impact.recruitmentUpdates };
+    merged.recruitmentUpdates = {
+      ...(merged.recruitmentUpdates || {}),
+      ...impact.recruitmentUpdates,
+    };
   }
   if (impact.economyUpdates) {
     merged.economyUpdates = { ...(merged.economyUpdates || {}), ...impact.economyUpdates };
@@ -83,7 +86,10 @@ function mergeSegmentChannels(merged: StateImpact, impact: StateImpact): void {
     merged.trainingUpdates = { ...(merged.trainingUpdates || {}), ...impact.trainingUpdates };
   }
   if (impact.competitionUpdates) {
-    merged.competitionUpdates = { ...(merged.competitionUpdates || {}), ...impact.competitionUpdates };
+    merged.competitionUpdates = {
+      ...(merged.competitionUpdates || {}),
+      ...impact.competitionUpdates,
+    };
   }
   if (impact.decisionsUpdates) {
     merged.decisionsUpdates = { ...(merged.decisionsUpdates || {}), ...impact.decisionsUpdates };
@@ -92,7 +98,6 @@ function mergeSegmentChannels(merged: StateImpact, impact: StateImpact): void {
     merged.narrativeUpdates = { ...(merged.narrativeUpdates || {}), ...impact.narrativeUpdates };
   }
 }
-
 
 export function mergeImpacts(impacts: StateImpact[]): StateImpact {
   const merged: StateImpact = {
@@ -191,7 +196,8 @@ export function mergeImpacts(impacts: StateImpact[]): StateImpact {
 
     if (impact.personIdentityUpserts?.size) {
       if (!merged.personIdentityUpserts) merged.personIdentityUpserts = new Map();
-      for (const [id, person] of impact.personIdentityUpserts) merged.personIdentityUpserts.set(id, person);
+      for (const [id, person] of impact.personIdentityUpserts)
+        merged.personIdentityUpserts.set(id, person);
     }
 
     if (impact.culturePatches?.size) {

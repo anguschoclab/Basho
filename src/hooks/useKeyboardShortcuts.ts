@@ -27,8 +27,7 @@ const QUICK_NAV: Record<string, string> = {
 };
 
 /**
- * Use keyboard shortcuts.
- *  * @param { eventLogOpen, onToggleEventLog, onOpenSaveLoad } - The { event log open, on toggle event log, on open save load }.
+ * Registers global keyboard shortcuts for navigation, time control, and game actions.
  */
 export function useKeyboardShortcuts({ onToggleEventLog, onOpenSaveLoad }: ShortcutOptions) {
   const navigate = useNavigate();

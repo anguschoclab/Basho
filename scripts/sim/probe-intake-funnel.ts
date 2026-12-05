@@ -9,7 +9,11 @@
 import { generateInitialWorld } from "@/engine/generation/WorldFactory";
 import { runAutoSim } from "@/engine/simulation/AutoSimService";
 import { INTAKE_DIAG } from "@/engine/generation/TalentPoolNPCRecruitment";
-import { computeReplacementGap, allocateVacancies, getHeyaRosterTarget } from "@/engine/generation/RecruitmentController";
+import {
+  computeReplacementGap,
+  allocateVacancies,
+  getHeyaRosterTarget,
+} from "@/engine/generation/RecruitmentController";
 
 const YEARS = Number(process.argv[2] ?? 4);
 const SEED = "sim-25yr-diagnostic-v2";
@@ -36,10 +40,7 @@ for (let yr = 0; yr < YEARS; yr++) {
   const gap = computeReplacementGap(world);
   const alloc = allocateVacancies(world, gap);
   const allocTotal = Object.values(alloc).reduce((a, n) => a + n, 0);
-  const target = Array.from(world.heyas.values()).reduce(
-    (a, h) => a + getHeyaRosterTarget(h),
-    0
-  );
+  const target = Array.from(world.heyas.values()).reduce((a, h) => a + getHeyaRosterTarget(h), 0);
 
   // bid-eligibility audit
   let noOyakata = 0;

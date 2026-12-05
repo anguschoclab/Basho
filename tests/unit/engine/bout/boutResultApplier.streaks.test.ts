@@ -28,7 +28,8 @@ function makeWorld(opts?: { east?: Record<string, any>; west?: Record<string, an
   const east = makeRikishi("east", opts?.east);
   const west = makeRikishi("west", opts?.west);
 
-  const world: Partial<WorldState> = {    economy: {},
+  const world: Partial<WorldState> = {
+    economy: {},
     narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
     rikishi: new Map([
       ["east", east],
@@ -40,19 +41,19 @@ function makeWorld(opts?: { east?: Record<string, any>; west?: Record<string, an
     calendar: { currentWeek: 1, month: 1, currentDay: 1 },
     competition: {
       basho: {
-      id: "test-basho",
-      year: 2025,
-      currentDay: 1,
-      day: 1,
-      bashoName: "hatsu" as BashoName,
-      bashoNumber: 1,
-      matches: [],
-      standings: new Map([
-        ["east", { wins: 0, losses: 0, absences: 0 }],
-        ["west", { wins: 0, losses: 0, absences: 0 }],
-      ]),
-      isActive: true,
-    },
+        id: "test-basho",
+        year: 2025,
+        currentDay: 1,
+        day: 1,
+        bashoName: "hatsu" as BashoName,
+        bashoNumber: 1,
+        matches: [],
+        standings: new Map([
+          ["east", { wins: 0, losses: 0, absences: 0 }],
+          ["west", { wins: 0, losses: 0, absences: 0 }],
+        ]),
+        isActive: true,
+      },
     },
   };
 

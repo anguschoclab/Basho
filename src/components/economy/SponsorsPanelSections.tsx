@@ -24,7 +24,6 @@ const ROLE_LABELS: Record<string, string> = {
 
 /**
  * Tier icon.
- *  * @param tier - The Tier.
  */
 function tierIcon(tier: SponsorTier) {
   if (tier === "T5") return <Crown className="h-3.5 w-3.5" />;

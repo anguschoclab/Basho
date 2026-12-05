@@ -204,11 +204,13 @@ export function phase01_week_welfare(world: WorldState): StateImpact {
           (heyaPressure[heyaId] ?? 0) + mediaPressureChanges[heyaId]
         );
       }
-      builder.updateEconomy({ mediaState: {
-        ...base,
-        headlines: [...(base.headlines ?? []), ...collectedHeadlines],
-        heyaPressure,
-      } });
+      builder.updateEconomy({
+        mediaState: {
+          ...base,
+          headlines: [...(base.headlines ?? []), ...collectedHeadlines],
+          heyaPressure,
+        },
+      });
     }
   }
 

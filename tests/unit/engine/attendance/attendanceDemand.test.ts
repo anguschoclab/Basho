@@ -7,12 +7,19 @@ import {
 import { createInitialLeagueAttendanceState } from "@/engine/attendance/AttendanceService";
 import type { BashoName } from "@/engine/types/basho";
 
-function leagueState(overrides: Partial<ReturnType<typeof createInitialLeagueAttendanceState>> = {}) {
+function leagueState(
+  overrides: Partial<ReturnType<typeof createInitialLeagueAttendanceState>> = {}
+) {
   return { ...createInitialLeagueAttendanceState(), ...overrides };
 }
 
 function worldWithStars(
-  stars: Array<{ id: string; rank: "yokozuna" | "ozeki" | "maegashira"; marketability: number; isKyujo?: boolean }>,
+  stars: Array<{
+    id: string;
+    rank: "yokozuna" | "ozeki" | "maegashira";
+    marketability: number;
+    isKyujo?: boolean;
+  }>,
   interest = 90
 ) {
   const rikishi = new Map(

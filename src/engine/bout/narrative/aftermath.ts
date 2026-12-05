@@ -56,7 +56,6 @@ import { getRankDisplayEntry, isSanyakuRank } from "@/constants/engine/rankDispl
 
 const ELITE_SCALP_RANKS = new Set(["yokozuna", "ozeki"]);
 
-
 function beatPostBoutYushoRace(p: PbpPipeline): void {
   const { postBoutRng, push, result, winnerRikishi, winnerWins } = p;
   // 15. Post-bout yusho race update
@@ -680,16 +679,20 @@ function beatForeignHomelandWin(p: PbpPipeline): void {
   const facts = buildPersonGeographyFacts(world, winnerRikishi, bashoInfo?.location);
   if (!facts.isForeign) return;
   push(
-    BardEngine.resolve(postBoutRng, facts.isHawaiian ? "post_bout.hawaii_win" : "post_bout.foreign_homeland_win", {
-      WINNER: winnerRikishi.shikona,
-      winnerId: winnerRikishi.id,
-      LOCATION: bashoInfo?.location,
-      ORIGIN: facts.origin,
-      ORIGIN_COUNTRY: facts.country,
-      ORIGIN_REGION: facts.region ?? facts.country,
-      ORIGIN_CITY: facts.city ?? facts.region ?? facts.country,
-      BIRTHPLACE: facts.birthplaceLabel,
-    }).text,
+    BardEngine.resolve(
+      postBoutRng,
+      facts.isHawaiian ? "post_bout.hawaii_win" : "post_bout.foreign_homeland_win",
+      {
+        WINNER: winnerRikishi.shikona,
+        winnerId: winnerRikishi.id,
+        LOCATION: bashoInfo?.location,
+        ORIGIN: facts.origin,
+        ORIGIN_COUNTRY: facts.country,
+        ORIGIN_REGION: facts.region ?? facts.country,
+        ORIGIN_CITY: facts.city ?? facts.region ?? facts.country,
+        BIRTHPLACE: facts.birthplaceLabel,
+      }
+    ).text,
     "post_bout",
     facts.isHawaiian ? ["homeland", "hawaii"] : ["homeland"]
   );
@@ -700,7 +703,12 @@ function beatBelatedBirthday(p: PbpPipeline): void {
   // 16d. Belated birthday — winner grabs their belated birthday gift. The
   // diff is against the day-of-month (basho day N is the (startDay + N − 1)th
   // of the month), not the raw basho day.
-  if (bashoInfo && dayOfMonth !== undefined && winnerRikishi.birthMonth === bashoInfo.month && winnerRikishi.birthDay) {
+  if (
+    bashoInfo &&
+    dayOfMonth !== undefined &&
+    winnerRikishi.birthMonth === bashoInfo.month &&
+    winnerRikishi.birthDay
+  ) {
     const dayDiff = dayOfMonth - winnerRikishi.birthDay;
     if (dayDiff >= 1 && dayDiff <= BIRTHDAY_WINDOW_DAYS) {
       push(
@@ -1150,7 +1158,8 @@ function beatEdgeLetdown(p: PbpPipeline): void {
     (e) => e.phase === "edge_crisis" && e.data?.side === result.winner && e.data?.escaped === true
   ).length;
   if (thisBout === 0) return;
-  const prior = world?.competition.basho?.boutMetrics?.[loserRikishi.id]?.edgeFailedConversions ?? 0;
+  const prior =
+    world?.competition.basho?.boutMetrics?.[loserRikishi.id]?.edgeFailedConversions ?? 0;
   const total = prior + thisBout;
   if (total < EDGE_LETDOWN_MIN_FAILED) return;
   push(

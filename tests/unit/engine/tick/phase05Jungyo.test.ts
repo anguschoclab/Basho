@@ -32,7 +32,16 @@ function addYokozuna(world: WorldState, id: string, injured: boolean, extra: any
     rank: "yokozuna",
     heyaId: "heya-1",
     ...(injured
-      ? { currentInjury: { id: "inj-y1", severity: "moderate", area: "knee", type: "sprain", weeksOut: 4, weekOccurred: 0 } }
+      ? {
+          currentInjury: {
+            id: "inj-y1",
+            severity: "moderate",
+            area: "knee",
+            type: "sprain",
+            weeksOut: 4,
+            weekOccurred: 0,
+          },
+        }
       : {}),
     ...extra,
   });
@@ -88,7 +97,14 @@ describe("phase05 jungyō — yokozuna tour attendance", () => {
       division: "juryo",
       rank: "juryo",
       heyaId: "heya-1",
-      currentInjury: { id: "inj-j1", severity: "minor", area: "ankle", type: "sprain", weeksOut: 2, weekOccurred: 0 },
+      currentInjury: {
+        id: "inj-j1",
+        severity: "minor",
+        area: "ankle",
+        type: "sprain",
+        weeksOut: 2,
+        weekOccurred: 0,
+      },
     });
     world.rikishi.set("j1", j);
     world.activeRikishiIds.add("j1");

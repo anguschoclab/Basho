@@ -24,7 +24,9 @@ function buildStallWorld(): WorldState {
   const rikishi = new Map();
   const activeIds = new Set<string>();
   const oyakata = new Map();
-  const npcBidPolicies: NonNullable<import("@/engine/types/world").RecruitmentState["npcBidPolicies"]> = {};
+  const npcBidPolicies: NonNullable<
+    import("@/engine/types/world").RecruitmentState["npcBidPolicies"]
+  > = {};
 
   for (let i = 0; i <= NPC_HEYAS; i++) {
     const heyaId = `heya-${i}` as Id;

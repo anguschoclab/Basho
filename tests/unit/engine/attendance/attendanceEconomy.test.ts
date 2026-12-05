@@ -16,10 +16,12 @@ import { JSA_STABLE_WEEKLY_GRANT } from "@/constants/engine/economic";
 
 function worldWithGate(trailing: number[]) {
   return MockFactory.createWorld({
-    competition: { attendanceState: {
-      ...createInitialLeagueAttendanceState(),
-      trailingGateRevenue: trailing,
-    } },
+    competition: {
+      attendanceState: {
+        ...createInitialLeagueAttendanceState(),
+        trailingGateRevenue: trailing,
+      },
+    },
   });
 }
 
@@ -61,13 +63,9 @@ describe("weekly gate distribution", () => {
 
   it("is clamped between 0.5x and 1.15x of baseline", () => {
     const boom = worldWithGate(Array(6).fill(NEUTRAL_BASHO_GATE * 3));
-    expect(weeklyGateDistribution(boom)).toBe(
-      Math.round(GATE_DISTRIBUTION_BASELINE_WEEKLY * 1.15)
-    );
+    expect(weeklyGateDistribution(boom)).toBe(Math.round(GATE_DISTRIBUTION_BASELINE_WEEKLY * 1.15));
     const bust = worldWithGate(Array(6).fill(0));
-    expect(weeklyGateDistribution(bust)).toBe(
-      Math.round(GATE_DISTRIBUTION_BASELINE_WEEKLY * 0.5)
-    );
+    expect(weeklyGateDistribution(bust)).toBe(Math.round(GATE_DISTRIBUTION_BASELINE_WEEKLY * 0.5));
   });
 });
 
@@ -103,10 +101,12 @@ describe("FinanceCalculator integration", () => {
         heyas: new Map([["h1", heya]]),
         ...(trailing
           ? {
-              competition: { attendanceState: {
-                ...createInitialLeagueAttendanceState(),
-                trailingGateRevenue: trailing,
-              } },
+              competition: {
+                attendanceState: {
+                  ...createInitialLeagueAttendanceState(),
+                  trailingGateRevenue: trailing,
+                },
+              },
             }
           : { attendanceState: createInitialLeagueAttendanceState() }),
       }),
@@ -134,20 +134,24 @@ describe("FinanceCalculator integration", () => {
 
     const boomWorld = {
       ...neutralWorld,
-      competition: { attendanceState: {
-        ...createInitialLeagueAttendanceState(),
-        trailingGateRevenue: Array(6).fill(NEUTRAL_BASHO_GATE * 1.15),
-      } },
+      competition: {
+        attendanceState: {
+          ...createInitialLeagueAttendanceState(),
+          trailingGateRevenue: Array(6).fill(NEUTRAL_BASHO_GATE * 1.15),
+        },
+      },
     };
     const boom = calculateHeyaWeeklyFinances(heya, boomWorld);
     expect(boom.income.gateDistribution).toBeGreaterThan(neutral.income.gateDistribution);
 
     const bustWorld = {
       ...neutralWorld,
-      competition: { attendanceState: {
-        ...createInitialLeagueAttendanceState(),
-        trailingGateRevenue: Array(6).fill(NEUTRAL_BASHO_GATE * 0.5),
-      } },
+      competition: {
+        attendanceState: {
+          ...createInitialLeagueAttendanceState(),
+          trailingGateRevenue: Array(6).fill(NEUTRAL_BASHO_GATE * 0.5),
+        },
+      },
     };
     const bust = calculateHeyaWeeklyFinances(heya, bustWorld);
     expect(bust.income.gateDistribution).toBeLessThan(neutral.income.gateDistribution);

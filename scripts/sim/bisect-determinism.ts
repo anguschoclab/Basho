@@ -98,20 +98,20 @@ function publishBanzukeForSim(
       ...currentWorld.history,
       ledger: [
         ...(currentWorld.history.ledger || []),
-      {
-        id: nextBashoRecordId(currentWorld.history.ledger ?? [], bashoName, currentWorld.year),
-        bashoName,
-        year: currentWorld.year,
-        bashoNumber: getBashoNumber(bashoName),
-        yusho: bashoResult.yushoWinner.id,
-        junYusho: bashoResult.junYusho ?? [],
-        ginoSho: bashoResult.ginoSho,
-        shukunsho: bashoResult.shukunsho,
-        kantosho: bashoResult.kantosho,
-        prizes: {
-          yushoAmount: jsaYushoPrize("makuuchi", currentWorld.year),
-          specialPrizes: jsaSanshoPrize(currentWorld.year),
-        },
+        {
+          id: nextBashoRecordId(currentWorld.history.ledger ?? [], bashoName, currentWorld.year),
+          bashoName,
+          year: currentWorld.year,
+          bashoNumber: getBashoNumber(bashoName),
+          yusho: bashoResult.yushoWinner.id,
+          junYusho: bashoResult.junYusho ?? [],
+          ginoSho: bashoResult.ginoSho,
+          shukunsho: bashoResult.shukunsho,
+          kantosho: bashoResult.kantosho,
+          prizes: {
+            yushoAmount: jsaYushoPrize("makuuchi", currentWorld.year),
+            specialPrizes: jsaSanshoPrize(currentWorld.year),
+          },
         },
       ],
     },
@@ -126,7 +126,10 @@ function runOnce(out: Checkpoint[]): WorldState {
 
   let world = generateInitialWorld(SEED);
   world = { ...world, playerHeyaId: undefined };
-  world = { ...world, runtime: { ...world.runtime, autonomousSim: true, autonomousPolicy: "balanced" } };
+  world = {
+    ...world,
+    runtime: { ...world.runtime, autonomousSim: true, autonomousPolicy: "balanced" },
+  };
   push("worldgen", world);
 
   for (let b = 0; b < BASHO_COUNT; b++) {

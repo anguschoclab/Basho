@@ -34,8 +34,8 @@ describe("narrative handlers for new log phases (1.1-1.4)", () => {
     const east = mockRikishi("r1", { rank: "ozeki", division: "makuuchi" });
     const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi" });
     const world = {
-    competition: {},
-    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
+      competition: {},
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -61,7 +61,7 @@ describe("narrative handlers for new log phases (1.1-1.4)", () => {
     const east = mockRikishi("r1", { rank: "ozeki", division: "makuuchi" });
     const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi" });
     const world = {
-    competition: {},
+      competition: {},
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -95,7 +95,7 @@ describe("narrative handlers for new log phases (1.1-1.4)", () => {
     const east = mockRikishi("r1", { rank: "ozeki", division: "makuuchi" });
     const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi" });
     const world = {
-    competition: {},
+      competition: {},
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -122,7 +122,7 @@ describe("narrative handlers for new log phases (1.1-1.4)", () => {
     const east = mockRikishi("r1", { rank: "ozeki", division: "makuuchi" });
     const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi" });
     const world = {
-    competition: {},
+      competition: {},
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -162,7 +162,7 @@ describe("narrative handlers for new log phases (1.1-1.4)", () => {
     const east = mockRikishi("r1", { rank: "ozeki", division: "makuuchi" });
     const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi" });
     const world = {
-    competition: {},
+      competition: {},
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -199,7 +199,7 @@ describe("narrative handlers for new log phases (1.1-1.4)", () => {
     const east = mockRikishi("r1", { rank: "ozeki", division: "makuuchi" });
     const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi" });
     const world = {
-    competition: {},
+      competition: {},
       rikishi: new Map([
         ["r1", east],
         ["r2", west],

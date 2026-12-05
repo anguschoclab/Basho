@@ -96,14 +96,14 @@ function applyFixture(east: Rikishi, west: Rikishi): { world: FullWorld; match: 
   const world = makeBoutWorld(east, west, {
     competition: {
       basho: MockFactory.createBasho({
-      id: "basho-1",
-      day: 9,
-      bashoName: "kyushu" as BashoName,
-      standings: new Map([
-        [east.id, { wins: 4, losses: 4 }],
-        [west.id, { wins: 4, losses: 4 }],
-      ]),
-    }) as BashoState,
+        id: "basho-1",
+        day: 9,
+        bashoName: "kyushu" as BashoName,
+        standings: new Map([
+          [east.id, { wins: 4, losses: 4 }],
+          [west.id, { wins: 4, losses: 4 }],
+        ]),
+      }) as BashoState,
     },
   }) as FullWorld;
   const match: MatchSchedule = {
@@ -330,9 +330,11 @@ describe("pre_bout.signature_grip", () => {
       day: 9,
       boutMetrics: { "r-east": gripMetrics(4, 4, 5) },
     });
-    const world = makeBoutWorld(east, west, { competition: {
-   basho: basho as BashoState,
- }}) as FullWorld;
+    const world = makeBoutWorld(east, west, {
+      competition: {
+        basho: basho as BashoState,
+      },
+    }) as FullWorld;
     const result = narrate(east, west, world);
     expect(tagged(result, "signature_grip").length).toBeGreaterThan(0);
   });
@@ -344,9 +346,11 @@ describe("pre_bout.signature_grip", () => {
       day: 9,
       boutMetrics: { "r-east": gripMetrics(4, 1, 5) },
     });
-    const world = makeBoutWorld(east, west, { competition: {
-   basho: basho as BashoState,
- }}) as FullWorld;
+    const world = makeBoutWorld(east, west, {
+      competition: {
+        basho: basho as BashoState,
+      },
+    }) as FullWorld;
     const result = narrate(east, west, world);
     expect(tagged(result, "signature_grip")).toEqual([]);
   });
@@ -383,9 +387,11 @@ describe("post_bout.signature_grip", () => {
       day: 9,
       boutMetrics: { "r-east": gripMetrics(4, 4, 5) },
     });
-    const world = makeBoutWorld(east, west, { competition: {
-   basho: basho as BashoState,
- }}) as FullWorld;
+    const world = makeBoutWorld(east, west, {
+      competition: {
+        basho: basho as BashoState,
+      },
+    }) as FullWorld;
     const result = makeBoutResult({ gripSecured: { east: true } });
     narrate(east, west, world, result);
     expect(tagged(result, "signature_grip").length).toBeGreaterThan(0);
@@ -612,9 +618,11 @@ describe("post_bout.sanyaku_streak", () => {
         },
       },
     });
-    const world = makeBoutWorld(east, west, { competition: {
-   basho: basho as BashoState,
- }}) as FullWorld;
+    const world = makeBoutWorld(east, west, {
+      competition: {
+        basho: basho as BashoState,
+      },
+    }) as FullWorld;
     const result = narrate(east, west, world);
     const lines = tagged(result, "sanyaku_streak");
     expect(lines.length).toBeGreaterThan(0);

@@ -35,9 +35,7 @@ describe("changeHeyaIchimon — voluntary defection", () => {
         reputation: 50,
       })
     );
-    const next = resolveImpacts(world, [
-      changeHeyaIchimon(world, "h1", "Isegahama"),
-    ]);
+    const next = resolveImpacts(world, [changeHeyaIchimon(world, "h1", "Isegahama")]);
     const h = next.heyas.get("h1")!;
     expect(h.ichimon).toBe("Isegahama");
     expect(h.politicalCapital!).toBeLessThan(60);
@@ -56,13 +54,8 @@ describe("ichimon migration on succession", () => {
   function successionWorld(seed: string): WorldState {
     const world = baseWorld();
     world.seed = seed;
-    world.heyas.set(
-      "h1",
-      MockFactory.createHeya("h1", { ichimon: "Dewanoumi", oyakataId: "o1" })
-    );
-    world.oyakata = new Map([
-      ["o1", MockFactory.createOyakata("o1", { heyaId: "h1", age: 66 })],
-    ]);
+    world.heyas.set("h1", MockFactory.createHeya("h1", { ichimon: "Dewanoumi", oyakataId: "o1" }));
+    world.oyakata = new Map([["o1", MockFactory.createOyakata("o1", { heyaId: "h1", age: 66 })]]);
     const heir = MockFactory.createRikishi("r-heir", {
       heyaId: "h1",
       division: "makuuchi",

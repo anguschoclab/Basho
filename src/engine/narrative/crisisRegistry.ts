@@ -84,13 +84,15 @@ function applyHeyaPressure(
 ): void {
   const ms = world.economy.mediaState;
   if (!ms) return;
-  b.updateEconomy({ mediaState: {
-    ...ms,
-    heyaPressure: {
-      ...ms.heyaPressure,
-      [heyaId]: clampStat((ms.heyaPressure?.[heyaId] ?? 0) + delta),
+  b.updateEconomy({
+    mediaState: {
+      ...ms,
+      heyaPressure: {
+        ...ms.heyaPressure,
+        [heyaId]: clampStat((ms.heyaPressure?.[heyaId] ?? 0) + delta),
+      },
     },
-  } });
+  });
 }
 
 /** Pick one active rikishi of `heyaId` deterministically (crisis resolution RNG). */

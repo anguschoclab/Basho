@@ -47,7 +47,7 @@ function makeWorld(overrides: Record<string, unknown> = {}): WorldState {
     ...(customKeshoConfigs ? { customKeshoConfigs } : {}),
   } as WorldState["training"];
   return {
-    recruitment:{},
+    recruitment: {},
     economy: {},
     training,
     runtime: {},

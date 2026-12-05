@@ -12,7 +12,9 @@ describe("person and culture impact operations", () => {
     const impact = createImpactBuilder("test")
       .upsertPersonIdentity(p1)
       .upsertPersonIdentity(p2)
-      .patchHeyaCulture("h1", { ritualPolicy: { observance: "traditional", weeklyBudgetYen: 1000 } })
+      .patchHeyaCulture("h1", {
+        ritualPolicy: { observance: "traditional", weeklyBudgetYen: 1000 },
+      })
       .patchHeyaCulture("h2", { ritualPolicy: { observance: "casual", weeklyBudgetYen: 500 } })
       .build();
     const next = resolveImpacts(world, [impact]);

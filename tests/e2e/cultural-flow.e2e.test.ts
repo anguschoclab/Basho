@@ -1,6 +1,11 @@
 import { test, expect, type Page } from "@playwright/test";
 import LZString from "lz-string";
-import { createNewGame, dismissOnboardingTour, resolveCrisisIfPresent, setWorldSeed } from "./helpers";
+import {
+  createNewGame,
+  dismissOnboardingTour,
+  resolveCrisisIfPresent,
+  setWorldSeed,
+} from "./helpers";
 
 /** NOTE: page.waitForFunction's signature is (fn, arg, options). Passing the
  * options object as the SECOND argument silently treats it as `arg` and the
@@ -9,19 +14,24 @@ import { createNewGame, dismissOnboardingTour, resolveCrisisIfPresent, setWorldS
 
 async function send(page: Page, command: Record<string, unknown>) {
   await page.evaluate((cmd) => {
-    (window as unknown as { __BASHO_STORE__?: any }).__BASHO_STORE__?.getState?.().sendCommand?.(cmd);
+    (window as unknown as { __BASHO_STORE__?: any }).__BASHO_STORE__
+      ?.getState?.()
+      .sendCommand?.(cmd);
   }, command);
 }
 
 async function idle(page: Page, ms = 60000) {
   await page.waitForFunction(
-    () => !(window as unknown as { __BASHO_STORE__?: any }).__BASHO_STORE__?.getState?.().pendingTick,
+    () =>
+      !(window as unknown as { __BASHO_STORE__?: any }).__BASHO_STORE__?.getState?.().pendingTick,
     null,
     { timeout: ms }
   );
 }
 
-test("cultural flow: policy, consultation, rejection, scheduling, birthday execution, and reload", async ({ page }) => {
+test("cultural flow: policy, consultation, rejection, scheduling, birthday execution, and reload", async ({
+  page,
+}) => {
   test.setTimeout(300000);
   await page.goto("/");
   await expect(page.locator("h1").first()).toContainText(/Basho/i, { timeout: 60000 });
@@ -34,8 +44,9 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
     const w = (window as unknown as { __BASHO_WORLD__?: any }).__BASHO_WORLD__;
     const heyaId = w.playerHeyaId;
     const heya = w.heyas instanceof Map ? w.heyas.get(heyaId) : w.heyas[heyaId];
-    const rikishi = [...(w.rikishi instanceof Map ? w.rikishi.values() : Object.values(w.rikishi ?? {}))]
-      .filter((r: any) => r.heyaId === heyaId && r.personId && !r.isRetired);
+    const rikishi = [
+      ...(w.rikishi instanceof Map ? w.rikishi.values() : Object.values(w.rikishi ?? {})),
+    ].filter((r: any) => r.heyaId === heyaId && r.personId && !r.isRetired);
     const dayOfYear = (month: number, day: number) => {
       const days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
       return days.slice(0, month - 1).reduce((a, b) => a + b, 0) + day;
@@ -69,9 +80,22 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
       calendar: { year: w.calendar?.year, month: w.calendar?.month, day: w.calendar?.currentDay },
     };
   });
-  expect(fixture.target, "player roster has a person identity with an upcoming birthday").toBeTruthy();
-  expect(fixture.target.diff, "fixed cultural fixture crosses a birthday within ten days").toBeLessThanOrEqual(10);
-  console.log("[culture-e2e] fixture", JSON.stringify({ diff: fixture.target.diff, target: fixture.target.targetDate, cal: fixture.calendar }));
+  expect(
+    fixture.target,
+    "player roster has a person identity with an upcoming birthday"
+  ).toBeTruthy();
+  expect(
+    fixture.target.diff,
+    "fixed cultural fixture crosses a birthday within ten days"
+  ).toBeLessThanOrEqual(10);
+  console.log(
+    "[culture-e2e] fixture",
+    JSON.stringify({
+      diff: fixture.target.diff,
+      target: fixture.target.targetDate,
+      cal: fixture.calendar,
+    })
+  );
 
   // Stable-level policy is saved through the real UI control, not injected state.
   await page.goto("/stable");
@@ -95,13 +119,20 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
   console.log("[culture-e2e] policy applied");
 
   const target = fixture.target;
-  await send(page, { type: "CONSULT_URANAI", heyaId: fixture.heyaId, targetPersonId: target.personId, tradition: "western" });
+  await send(page, {
+    type: "CONSULT_URANAI",
+    heyaId: fixture.heyaId,
+    targetPersonId: target.personId,
+    tradition: "western",
+  });
   await page.waitForFunction(
     (personId) => {
       const win = window as unknown as { __BASHO_STORE__?: any; __BASHO_WORLD__?: any };
       const w = win.__BASHO_STORE__?.getState?.().workerWorld ?? win.__BASHO_WORLD__ ?? null;
       const heyaId = w?.playerHeyaId;
-      return Object.values(w?.culture?.heyas?.[heyaId]?.readings ?? {}).some((r: any) => r.personId === personId);
+      return Object.values(w?.culture?.heyas?.[heyaId]?.readings ?? {}).some(
+        (r: any) => r.personId === personId
+      );
     },
     target.personId,
     { timeout: 20000 }
@@ -117,13 +148,23 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
     (window as unknown as { __REJECTIONS__?: string[] }).__REJECTIONS__ = [];
     store.subscribe?.((state: any) => {
       if (state?.commandRejected) {
-        (window as unknown as { __REJECTIONS__?: string[] }).__REJECTIONS__?.push(state.commandRejected);
+        (window as unknown as { __REJECTIONS__?: string[] }).__REJECTIONS__?.push(
+          state.commandRejected
+        );
       }
     });
   });
-  await send(page, { type: "CONSULT_URANAI", heyaId: fixture.heyaId, targetPersonId: target.personId, tradition: "western" });
+  await send(page, {
+    type: "CONSULT_URANAI",
+    heyaId: fixture.heyaId,
+    targetPersonId: target.personId,
+    tradition: "western",
+  });
   await page.waitForFunction(
-    () => ((window as unknown as { __REJECTIONS__?: string[] }).__REJECTIONS__ ?? []).some((r) => r.includes("CONSULT_URANAI")),
+    () =>
+      ((window as unknown as { __REJECTIONS__?: string[] }).__REJECTIONS__ ?? []).some((r) =>
+        r.includes("CONSULT_URANAI")
+      ),
     null,
     { timeout: 20000 }
   );
@@ -131,7 +172,10 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
     const win = window as unknown as { __BASHO_STORE__?: any; __BASHO_WORLD__?: any };
     const w = win.__BASHO_STORE__?.getState?.().workerWorld ?? win.__BASHO_WORLD__ ?? null;
     const heya = w?.heyas instanceof Map ? w.heyas.get(heyaId) : w?.heyas?.[heyaId];
-    return { funds: heya?.funds, payments: Object.keys(w?.culture?.heyas?.[heyaId]?.payments ?? {}).length };
+    return {
+      funds: heya?.funds,
+      payments: Object.keys(w?.culture?.heyas?.[heyaId]?.payments ?? {}).length,
+    };
   }, fixture.heyaId);
   expect(afterReject.payments).toBe(1);
   expect(afterReject.funds).toBe(fixture.heyaFunds - 30000);
@@ -171,7 +215,10 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
           const req = indexedDB.open("basho-saves", 1);
           req.onsuccess = () => {
             try {
-              const get = req.result.transaction("kv", "readonly").objectStore("kv").get("basho_save_autosave");
+              const get = req.result
+                .transaction("kv", "readonly")
+                .objectStore("kv")
+                .get("basho_save_autosave");
               get.onsuccess = () => res((get.result as string) ?? null);
               get.onerror = () => res(null);
             } catch {
@@ -189,8 +236,13 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
       const json = raw.startsWith("lz16:") ? LZString.decompressFromUTF16(raw.slice(5)) : raw;
       try {
         const saved = JSON.parse(json);
-        const rows = saved?.world?.narrative.culture?.heyas?.[fixture.heyaId]?.scheduledActions ?? {};
-        if (Object.values(rows).some((a: any) => a.targetPersonId === target.personId && a.status === "scheduled")) {
+        const rows =
+          saved?.world?.narrative.culture?.heyas?.[fixture.heyaId]?.scheduledActions ?? {};
+        if (
+          Object.values(rows).some(
+            (a: any) => a.targetPersonId === target.personId && a.status === "scheduled"
+          )
+        ) {
           persisted = true;
           break;
         }
@@ -204,7 +256,9 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
   console.log("[culture-e2e] autosave captured");
   await page.goto("/stable");
   await page.waitForFunction(
-    () => typeof (window as unknown as { __BASHO_WORLD__?: any }).__BASHO_WORLD__?.dayIndexGlobal === "number",
+    () =>
+      typeof (window as unknown as { __BASHO_WORLD__?: any }).__BASHO_WORLD__?.dayIndexGlobal ===
+      "number",
     null,
     { timeout: 20000 }
   );
@@ -225,7 +279,8 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
         (w?.calendar?.year ?? 0) > targetDate.year ||
         ((w?.calendar?.year ?? 0) === targetDate.year &&
           ((w?.calendar?.month ?? 0) > targetDate.month ||
-            ((w?.calendar?.month ?? 0) === targetDate.month && (w?.calendar?.currentDay ?? 0) >= targetDate.day)))
+            ((w?.calendar?.month ?? 0) === targetDate.month &&
+              (w?.calendar?.currentDay ?? 0) >= targetDate.day)))
       );
     }, target.targetDate);
     if (done) break;
@@ -253,8 +308,12 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
       const win = window as unknown as { __BASHO_STORE__?: any; __BASHO_WORLD__?: any };
       const w = win.__BASHO_STORE__?.getState?.().workerWorld ?? win.__BASHO_WORLD__ ?? null;
       const culture = w?.culture?.heyas?.[heyaId];
-      const scheduled = Object.values(culture?.scheduledActions ?? {}).find((a: any) => a.targetPersonId === personId) as any;
-      const birthdayReceipt = Object.keys(culture?.receipts ?? {}).some((key) => key.startsWith(`auto:birthday:${personId}:`));
+      const scheduled = Object.values(culture?.scheduledActions ?? {}).find(
+        (a: any) => a.targetPersonId === personId
+      ) as any;
+      const birthdayReceipt = Object.keys(culture?.receipts ?? {}).some((key) =>
+        key.startsWith(`auto:birthday:${personId}:`)
+      );
       return scheduled?.status === "completed" && birthdayReceipt;
     },
     { personId: target.personId, heyaId: fixture.heyaId },
@@ -262,20 +321,26 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
   );
   console.log("[culture-e2e] birthday execution verified");
 
-  const finalSnap = await page.evaluate(({ heyaId, personId }) => {
-    const win = window as unknown as { __BASHO_STORE__?: any; __BASHO_WORLD__?: any };
-    const w = win.__BASHO_STORE__?.getState?.().workerWorld ?? win.__BASHO_WORLD__ ?? null;
-    const heya = w?.heyas instanceof Map ? w.heyas.get(heyaId) : w?.heyas?.[heyaId];
-    const culture = w?.culture?.heyas?.[heyaId];
-    return {
-      funds: heya?.funds,
-      payments: Object.values<any>(culture?.payments ?? {}).map((p) => p.amountYen),
-      // Birthday observances fire for every culture-tracked heya member — scope
-      // the exactly-once assertion to the target person.
-      birthdayEvents: (w?.events?.log ?? []).filter((e: any) => e?.data?.observance === "birthday" && e?.data?.personId === personId).length,
-      cultureEvents: (w?.events?.log ?? []).filter((e: any) => e?.type === "CULTURAL_ACTION").length,
-    };
-  }, { heyaId: fixture.heyaId, personId: target.personId });
+  const finalSnap = await page.evaluate(
+    ({ heyaId, personId }) => {
+      const win = window as unknown as { __BASHO_STORE__?: any; __BASHO_WORLD__?: any };
+      const w = win.__BASHO_STORE__?.getState?.().workerWorld ?? win.__BASHO_WORLD__ ?? null;
+      const heya = w?.heyas instanceof Map ? w.heyas.get(heyaId) : w?.heyas?.[heyaId];
+      const culture = w?.culture?.heyas?.[heyaId];
+      return {
+        funds: heya?.funds,
+        payments: Object.values<any>(culture?.payments ?? {}).map((p) => p.amountYen),
+        // Birthday observances fire for every culture-tracked heya member — scope
+        // the exactly-once assertion to the target person.
+        birthdayEvents: (w?.events?.log ?? []).filter(
+          (e: any) => e?.data?.observance === "birthday" && e?.data?.personId === personId
+        ).length,
+        cultureEvents: (w?.events?.log ?? []).filter((e: any) => e?.type === "CULTURAL_ACTION")
+          .length,
+      };
+    },
+    { heyaId: fixture.heyaId, personId: target.personId }
+  );
 
   // Scheduling itself is free by design — the executed ritual charges on the
   // due date, so exactly two payments exist: consultation + execution.

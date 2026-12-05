@@ -76,31 +76,31 @@ describe("projectNakabi — avatar propagation", () => {
     const performer = rikishi("perf1");
     const world = worldWith([performer], {
       narrative: {
-      events: {
-        log: [
-          {
-            type: "BASHO_STATUS",
-            data: {
-              status: "nakabi_checkpoint",
-              bashoName: "hatsu",
-              year: 2025,
-              leaderId: "perf1",
-              leaderWins: 8,
-              leaderLosses: 0,
-              undefeatedCount: 1,
-              notablePerformers: [
-                {
-                  rikishiId: "perf1",
-                  shikona: "Rikishi-perf1",
-                  wins: 8,
-                  losses: 0,
-                  note: "Leading",
-                },
-              ],
+        events: {
+          log: [
+            {
+              type: "BASHO_STATUS",
+              data: {
+                status: "nakabi_checkpoint",
+                bashoName: "hatsu",
+                year: 2025,
+                leaderId: "perf1",
+                leaderWins: 8,
+                leaderLosses: 0,
+                undefeatedCount: 1,
+                notablePerformers: [
+                  {
+                    rikishiId: "perf1",
+                    shikona: "Rikishi-perf1",
+                    wins: 8,
+                    losses: 0,
+                    note: "Leading",
+                  },
+                ],
+              },
             },
-          },
-        ],
-      } as any,
+          ],
+        } as any,
       },
     });
 

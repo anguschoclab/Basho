@@ -3,7 +3,8 @@ import { describe, it, expect, vi } from "vitest";
 global.calculatePerceivedStats = vi.fn(() => ({ strength: "Dominant" }));
 vi.mock("@/engine/events/events", () => ({
   queryEvents: vi.fn(
-    (world: any) => world.narrative.events?.log?.map((e: any) => ({ ...e, type: e.type || "GENERIC" })) || []
+    (world: any) =>
+      world.narrative.events?.log?.map((e: any) => ({ ...e, type: e.type || "GENERIC" })) || []
   ),
 }));
 import type { StandingsTableRuntime } from "@/engine/types/basho";
@@ -53,9 +54,9 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
   describe("getOzekiRunCandidates", () => {
     it("returns empty array if no historyIndex", () => {
       const world = {
-    competition: {},
-    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-        recruitment:{},
+        competition: {},
+        narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
+        recruitment: {},
         economy: {},
         runtime: {},
         history: { ledger: [] },
@@ -67,8 +68,8 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
     it("returns empty array if no candidates (sekiwake/komusubi)", () => {
       const mockR = generateMockRikishi("r1", { rank: "maegashira" });
       const world = {
-    competition: {},
-        recruitment:{},
+        competition: {},
+        recruitment: {},
         economy: {},
         runtime: {},
         history: { ledger: [], historyIndex: { rikishi: {} } },
@@ -83,16 +84,19 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
     it("calculates recent wins from last 3 basho results", () => {
       const mockR = generateMockRikishi("r1", { rank: "sekiwake", heyaId: "h2" });
       const world = {
-    competition: {},
-        recruitment:{},
+        competition: {},
+        recruitment: {},
         economy: {},
         runtime: {},
         playerHeyaId: "h1",
-        history: { ledger: [], historyIndex: {
-          rikishi: {
-            r1: [{ wins: 5 }, { wins: 8 }, { wins: 8 }, { wins: 10 }, { wins: 11 }],
+        history: {
+          ledger: [],
+          historyIndex: {
+            rikishi: {
+              r1: [{ wins: 5 }, { wins: 8 }, { wins: 8 }, { wins: 10 }, { wins: 11 }],
+            },
           },
-        } },
+        },
         rikishi: new Map([["r1", mockR]]),
         heyas: new Map(),
         narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
@@ -106,21 +110,25 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
 
     it("includes current basho standings in recent wins", () => {
       const mockR = generateMockRikishi("r1", { rank: "sekiwake", heyaId: "h2" });
-      const world = {        recruitment:{},
+      const world = {
+        recruitment: {},
         economy: {},
         runtime: {},
         playerHeyaId: "h1",
-        history: { ledger: [], historyIndex: {
-          rikishi: {
-            r1: [{ wins: 10 }, { wins: 10 }],
+        history: {
+          ledger: [],
+          historyIndex: {
+            rikishi: {
+              r1: [{ wins: 10 }, { wins: 10 }],
+            },
           },
-        } },
+        },
         rikishi: new Map([["r1", mockR]]),
         heyas: new Map(),
         competition: {
           basho: {
-          standings: new Map([["r1", { wins: 12 }]]) as StandingsTableRuntime,
-        },
+            standings: new Map([["r1", { wins: 12 }]]) as StandingsTableRuntime,
+          },
         },
       } as unknown as WorldState;
 
@@ -135,17 +143,20 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
       const playerR = generateMockRikishi("r2", { rank: "komusubi", heyaId: "player_heya" });
 
       const world = {
-    competition: {},
-        recruitment:{},
+        competition: {},
+        recruitment: {},
         economy: {},
         runtime: {},
         playerHeyaId: "player_heya",
-        history: { ledger: [], historyIndex: {
-          rikishi: {
-            r1: [{ wins: 5 }, { wins: 5 }],
-            r2: [{ wins: 5 }, { wins: 5 }],
+        history: {
+          ledger: [],
+          historyIndex: {
+            rikishi: {
+              r1: [{ wins: 5 }, { wins: 5 }],
+              r2: [{ wins: 5 }, { wins: 5 }],
+            },
           },
-        } },
+        },
         rikishi: new Map([
           ["r1", npcR],
           ["r2", playerR],
@@ -166,17 +177,20 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
       const r2 = generateMockRikishi("r2", { rank: "komusubi", heyaId: "h" });
 
       const world = {
-    competition: {},
-        recruitment:{},
+        competition: {},
+        recruitment: {},
         economy: {},
         runtime: {},
         playerHeyaId: "player_heya",
-        history: { ledger: [], historyIndex: {
-          rikishi: {
-            r1: [{ wins: 11 }, { wins: 11 }, { wins: 11 }],
-            r2: [{ wins: 12 }, { wins: 12 }, { wins: 10 }],
+        history: {
+          ledger: [],
+          historyIndex: {
+            rikishi: {
+              r1: [{ wins: 11 }, { wins: 11 }, { wins: 11 }],
+              r2: [{ wins: 12 }, { wins: 12 }, { wins: 10 }],
+            },
           },
-        } },
+        },
         rikishi: new Map([
           ["r1", r1],
           ["r2", r2],
@@ -209,8 +223,8 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
 
     it("returns a basic digest when no events or injuries exist", () => {
       const mockWorld = {
-    competition: {},
-        recruitment:{},
+        competition: {},
+        recruitment: {},
         economy: {},
         runtime: {},
         cyclePhase: "training",
@@ -245,8 +259,8 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
         injured: true,
       });
       const mockWorld = {
-    competition: {},
-        recruitment:{},
+        competition: {},
+        recruitment: {},
         economy: {},
         runtime: {},
         cyclePhase: "training",
@@ -270,16 +284,17 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
       const r1 = generateMockRikishi("r1", { shikona: "East1" });
       const r2 = generateMockRikishi("r2", { shikona: "West1" });
 
-      const mockWorld = {        recruitment:{},
+      const mockWorld = {
+        recruitment: {},
         economy: {},
         runtime: {},
         week: 2, // Must be > 1 to include matchups
         cyclePhase: "active_basho",
         competition: {
           basho: {
-          day: 1,
-          matches: [{ day: 1, eastRikishiId: "r1", westRikishiId: "r2" }],
-        },
+            day: 1,
+            matches: [{ day: 1, eastRikishiId: "r1", westRikishiId: "r2" }],
+          },
         },
         rikishi: new Map([
           ["r1", r1],
@@ -299,45 +314,47 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
 
     it("groups engine events into correct sections", () => {
       const mockWorld = {
-    competition: {},
-        recruitment:{},
+        competition: {},
+        recruitment: {},
         economy: {},
         runtime: {},
         cyclePhase: "training",
         rikishi: new Map(),
         heyas: new Map(),
-        narrative: { events: {
-          log: [
-            {
-              id: "e1",
-              category: "training",
-              title: "Training Camp",
-              summary: "Good training",
-              timestamp: Date.now(),
-            },
-            {
-              id: "e2",
-              category: "economy",
-              title: "Sponsor Bonus",
-              summary: "Money earned",
-              timestamp: Date.now(),
-            },
-            {
-              id: "e3",
-              category: "scouting",
-              title: "New Recruit",
-              summary: "Found someone",
-              timestamp: Date.now(),
-            },
-            {
-              id: "e4",
-              category: "narrative",
-              title: "Rumor",
-              summary: "Something happened",
-              timestamp: Date.now(),
-            },
-          ],
-        } },
+        narrative: {
+          events: {
+            log: [
+              {
+                id: "e1",
+                category: "training",
+                title: "Training Camp",
+                summary: "Good training",
+                timestamp: Date.now(),
+              },
+              {
+                id: "e2",
+                category: "economy",
+                title: "Sponsor Bonus",
+                summary: "Money earned",
+                timestamp: Date.now(),
+              },
+              {
+                id: "e3",
+                category: "scouting",
+                title: "New Recruit",
+                summary: "Found someone",
+                timestamp: Date.now(),
+              },
+              {
+                id: "e4",
+                category: "narrative",
+                title: "Rumor",
+                summary: "Something happened",
+                timestamp: Date.now(),
+              },
+            ],
+          },
+        },
       } as unknown as WorldState;
 
       const digest = buildWeeklyDigest(mockWorld);
@@ -358,8 +375,8 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
 describe("getKadobanDrama", () => {
   it("should return empty array if ozekiKadoban is undefined/empty", () => {
     const world = {
-    competition: {},
-      recruitment:{},
+      competition: {},
+      recruitment: {},
       economy: {},
       runtime: {},
       ozekiKadoban: undefined,
@@ -373,12 +390,12 @@ describe("getKadobanDrama", () => {
   it("should skip if !isKadoban and consecutiveMakeKoshi < 2", () => {
     const r1 = generateMockRikishi("r_1", { rank: "ozeki" });
     const world = {
-    competition: {
+      competition: {
         ozekiKadoban: {
           r_1: { isKadoban: false, consecutiveMakeKoshi: 1 },
         },
       },
-      recruitment:{},
+      recruitment: {},
       economy: {},
       runtime: {},
       rikishi: new Map([["r_1", r1]]),
@@ -390,7 +407,8 @@ describe("getKadobanDrama", () => {
 
   it('should return "Failed to clear Kadoban. Demotion to Sekiwake confirmed." when demoted', () => {
     const r1 = generateMockRikishi("r_1", { rank: "ozeki" });
-    const world = {      recruitment:{},
+    const world = {
+      recruitment: {},
       economy: {},
       runtime: {},
       rikishi: new Map([["r_1", r1]]),
@@ -400,8 +418,8 @@ describe("getKadobanDrama", () => {
           r_1: { isKadoban: true, consecutiveMakeKoshi: 2 },
         },
         basho: {
-        standings: new Map([["r_1", { wins: 0, losses: 8 }]]),
-      },
+          standings: new Map([["r_1", { wins: 0, losses: 8 }]]),
+        },
       },
     } as unknown as WorldState;
     const result = getKadobanDrama(world);
@@ -412,7 +430,8 @@ describe("getKadobanDrama", () => {
 
   it('should return "Cleared Kadoban. Retains Ozeki rank." when cleared', () => {
     const r1 = generateMockRikishi("r_1", { rank: "ozeki" });
-    const world = {      recruitment:{},
+    const world = {
+      recruitment: {},
       economy: {},
       runtime: {},
       rikishi: new Map([["r_1", r1]]),
@@ -422,8 +441,8 @@ describe("getKadobanDrama", () => {
           r_1: { isKadoban: true, consecutiveMakeKoshi: 2 },
         },
         basho: {
-        standings: new Map([["r_1", { wins: 8, losses: 0 }]]),
-      },
+          standings: new Map([["r_1", { wins: 8, losses: 0 }]]),
+        },
       },
     } as unknown as WorldState;
     const result = getKadobanDrama(world);
@@ -434,7 +453,8 @@ describe("getKadobanDrama", () => {
 
   it('should return "Fighting for survival as Kadoban Ozeki." when isKadoban is true and < 8 wins/losses', () => {
     const r1 = generateMockRikishi("r_1", { rank: "ozeki" });
-    const world = {      recruitment:{},
+    const world = {
+      recruitment: {},
       economy: {},
       runtime: {},
       rikishi: new Map([["r_1", r1]]),
@@ -444,8 +464,8 @@ describe("getKadobanDrama", () => {
           r_1: { isKadoban: true, consecutiveMakeKoshi: 2 },
         },
         basho: {
-        standings: new Map([["r_1", { wins: 7, losses: 7 }]]),
-      },
+          standings: new Map([["r_1", { wins: 7, losses: 7 }]]),
+        },
       },
     } as unknown as WorldState;
     const result = getKadobanDrama(world);

@@ -98,6 +98,8 @@ export function updatePromotionTracking(
       break;
     }
   }
-  const nextVacancyStreak = hasActiveYokozuna ? 0 : (world.competition.yokozunaVacancyStreak ?? 0) + 1;
+  const nextVacancyStreak = hasActiveYokozuna
+    ? 0
+    : (world.competition.yokozunaVacancyStreak ?? 0) + 1;
   builder.updateCompetition({ yokozunaVacancyStreak: nextVacancyStreak });
 }

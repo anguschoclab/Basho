@@ -212,21 +212,23 @@ describe("V17-F07 myoseki lease fees", () => {
         ["oya-owner", { id: "oya-owner", heyaId: "h-owner" } as never],
         ["oya-lessee", { id: "oya-lessee", heyaId: "h-lessee" } as never],
       ]),
-      economy: { myosekiMarket: {
-        stocks: {
-          s1: {
-            id: "s1",
-            name: "Test Myoseki",
-            prestigeTier: "modest",
-            ownerId: "oya-owner",
-            holderId: "oya-lessee",
-            status: "leased",
-            leaseFee: 5200, // weekly = 100
-            askingPrice: undefined,
-          } as never,
-        },
-        history: [],
-      } as never }
+      economy: {
+        myosekiMarket: {
+          stocks: {
+            s1: {
+              id: "s1",
+              name: "Test Myoseki",
+              prestigeTier: "modest",
+              ownerId: "oya-owner",
+              holderId: "oya-lessee",
+              status: "leased",
+              leaseFee: 5200, // weekly = 100
+              askingPrice: undefined,
+            } as never,
+          },
+          history: [],
+        } as never,
+      },
     });
     return world;
   }
@@ -280,7 +282,7 @@ describe("V17-F08 myoseki purchase proceeds", () => {
         ["oya-seller", { id: "oya-seller", heyaId: "h-seller" } as never],
         ["oya-buyer", { id: "oya-buyer", heyaId: "h-buyer" } as never],
       ]),
-      economy: { myosekiMarket: market }
+      economy: { myosekiMarket: market },
     });
     return { world, market };
   }
@@ -313,20 +315,22 @@ describe("V17-F09 buyMyoseki seller proceeds", () => {
         ["oya-seller", { id: "oya-seller", heyaId: "h-seller" } as never],
         ["oya-buyer", { id: "oya-buyer", heyaId: "h-buyer" } as never],
       ]),
-      economy: { myosekiMarket: {
-        stocks: {
-          s1: {
-            id: "s1",
-            name: "Listed Myoseki",
-            prestigeTier: "modest",
-            ownerId: "oya-seller",
-            holderId: "oya-seller",
-            status: "available",
-            askingPrice: 1000,
-          } as never,
-        },
-        history: [],
-      } as never }
+      economy: {
+        myosekiMarket: {
+          stocks: {
+            s1: {
+              id: "s1",
+              name: "Listed Myoseki",
+              prestigeTier: "modest",
+              ownerId: "oya-seller",
+              holderId: "oya-seller",
+              status: "available",
+              askingPrice: 1000,
+            } as never,
+          },
+          history: [],
+        } as never,
+      },
     });
     return world;
   }
@@ -375,20 +379,22 @@ describe("V17-F10 retiree oyakata conversion stock eligibility", () => {
         ["h-player", makeMockHeya("h-player")],
       ]),
       oyakata: new Map([["oya-old", { id: "oya-old", heyaId: "h-old" } as never]]),
-      economy: { myosekiMarket: {
-        stocks: {
-          listed: {
-            id: "listed",
-            name: "NPC Listed Stock",
-            prestigeTier: "modest",
-            ownerId: "oya-seller",
-            holderId: "oya-seller",
-            status: "available",
-            askingPrice: 5000,
-          } as never,
-        },
-        history: [],
-      } as never }
+      economy: {
+        myosekiMarket: {
+          stocks: {
+            listed: {
+              id: "listed",
+              name: "NPC Listed Stock",
+              prestigeTier: "modest",
+              ownerId: "oya-seller",
+              holderId: "oya-seller",
+              status: "available",
+              askingPrice: 5000,
+            } as never,
+          },
+          history: [],
+        } as never,
+      },
     });
     const builder = createImpactBuilder("test");
     processRetireeOyakataConversion(world, retiree, builder);
@@ -488,25 +494,27 @@ describe("V17-F11 succession successor viability", () => {
       historicalRikishi: new Map(),
       rikishi: new Map(),
       activeRikishiIds: new Set(),
-      economy: { myosekiMarket: {
-        stocks: {
-          s1: {
-            id: "s1",
-            name: "Chair Stock",
-            ownerId: "oya-old",
-            holderId: "oya-old",
-            status: "held",
-          } as never,
-          s2: {
-            id: "s2",
-            name: "Leased Stock",
-            ownerId: "oya-old",
-            holderId: "oya-other",
-            status: "leased",
-          } as never,
-        },
-        history: [],
-      } as never }
+      economy: {
+        myosekiMarket: {
+          stocks: {
+            s1: {
+              id: "s1",
+              name: "Chair Stock",
+              ownerId: "oya-old",
+              holderId: "oya-old",
+              status: "held",
+            } as never,
+            s2: {
+              id: "s2",
+              name: "Leased Stock",
+              ownerId: "oya-old",
+              holderId: "oya-other",
+              status: "leased",
+            } as never,
+          },
+          history: [],
+        } as never,
+      },
     });
     const impact = DynastyService.tickSuccessionCheck(world);
     const resolved = resolveImpacts(world, [impact]);

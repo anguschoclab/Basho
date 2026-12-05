@@ -43,7 +43,16 @@ type ArrayAppendItem<K extends string> = K extends "history"
               ? unknown[]
               : never;
 
-const HEYA_CULTURE_RECORD_KEYS = ["payments", "knowledge", "scheduledActions", "activeEffects", "receipts", "readings", "cooldowns", "interactionFamiliarity"] as const;
+const HEYA_CULTURE_RECORD_KEYS = [
+  "payments",
+  "knowledge",
+  "scheduledActions",
+  "activeEffects",
+  "receipts",
+  "readings",
+  "cooldowns",
+  "interactionFamiliarity",
+] as const;
 
 /**
  * Builder class for constructing StateImpact objects.
@@ -323,7 +332,9 @@ export class ImpactBuilder {
    * `runtime` is deliberately excluded from WritableWorldFields because
    * whole-object replacement would clobber sibling subfields.
    */
-  updateRuntime(fields: Partial<import("@/engine/types/world").RuntimeControlState>): ImpactBuilder {
+  updateRuntime(
+    fields: Partial<import("@/engine/types/world").RuntimeControlState>
+  ): ImpactBuilder {
     if (!this.impact.runtimeUpdates) {
       this.impact.runtimeUpdates = {};
     }
@@ -339,7 +350,9 @@ export class ImpactBuilder {
    * is deliberately excluded from WritableWorldFields because whole-object
    * replacement would clobber sibling subfields.
    */
-  updateRecruitment(fields: Partial<import("@/engine/types/world").RecruitmentState>): ImpactBuilder {
+  updateRecruitment(
+    fields: Partial<import("@/engine/types/world").RecruitmentState>
+  ): ImpactBuilder {
     if (!this.impact.recruitmentUpdates) {
       this.impact.recruitmentUpdates = {};
     }
@@ -403,7 +416,9 @@ export class ImpactBuilder {
     return this;
   }
 
-  updateCompetition(fields: Partial<import("@/engine/types/world").CompetitionState>): ImpactBuilder {
+  updateCompetition(
+    fields: Partial<import("@/engine/types/world").CompetitionState>
+  ): ImpactBuilder {
     if (!this.impact.competitionUpdates) {
       this.impact.competitionUpdates = {};
     }
@@ -738,8 +753,18 @@ export function mergeHeyaCulturePatch(
 ): Partial<HeyaCultureState> {
   if (!existing) return patch;
   const merged: Partial<HeyaCultureState> = { ...existing, ...patch };
-  for (const key of ["payments", "knowledge", "scheduledActions", "activeEffects", "receipts", "readings", "cooldowns", "interactionFamiliarity"] as const) {
-    if (existing[key] || patch[key]) merged[key] = { ...(existing[key] ?? {}), ...(patch[key] ?? {}) } as never;
+  for (const key of [
+    "payments",
+    "knowledge",
+    "scheduledActions",
+    "activeEffects",
+    "receipts",
+    "readings",
+    "cooldowns",
+    "interactionFamiliarity",
+  ] as const) {
+    if (existing[key] || patch[key])
+      merged[key] = { ...(existing[key] ?? {}), ...(patch[key] ?? {}) } as never;
   }
   return merged;
 }
@@ -792,7 +817,13 @@ export function worldWithQueuedFields(world: WorldState, builder: ImpactBuilder)
     out = { ...out, decisions: { ...(out.decisions ?? {}), ...built.decisionsUpdates } };
   }
   if (built.narrativeUpdates) {
-    out = { ...out, narrative: { ...(out.narrative ?? {}), ...built.narrativeUpdates } as import("@/engine/types/world").NarrativeState };
+    out = {
+      ...out,
+      narrative: {
+        ...(out.narrative ?? {}),
+        ...built.narrativeUpdates,
+      } as import("@/engine/types/world").NarrativeState,
+    };
   }
   if (built.runtimeUpdates) {
     out = { ...out, runtime: { ...out.runtime, ...built.runtimeUpdates } };

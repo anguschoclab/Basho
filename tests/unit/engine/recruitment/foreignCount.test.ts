@@ -10,8 +10,7 @@ import type { TalentPoolWorldState } from "@/engine/types/talent";
 
 function makeWorldWithTalentPool(overrides: Partial<WorldState> = {}): WorldState {
   const tp = MockFactory.createTalentPool({});
-  return MockFactory.createWorld({ recruitment: { talentPool: tp },
-                                   economy: {}, ...overrides });
+  return MockFactory.createWorld({ recruitment: { talentPool: tp }, economy: {}, ...overrides });
 }
 
 function addSignedForeignCandidate(

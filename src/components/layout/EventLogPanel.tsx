@@ -21,8 +21,7 @@ interface EventLogPanelProps {
 }
 
 /**
- * event log panel.
- *  * @param { eventLogData, className } - The component props.
+ * Renders the event log panel.
  */
 export function EventLogPanel({ eventLogData, className }: EventLogPanelProps) {
   const [filter, setFilter] = useState<string>("all");

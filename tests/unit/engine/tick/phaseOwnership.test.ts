@@ -48,7 +48,8 @@ function impactChannels(impact: StateImpact): string[] {
     for (const key of Object.keys(impact.worldFields)) channels.push(`worldFields.${key}`);
   }
   if (impact.recruitmentUpdates) {
-    for (const key of Object.keys(impact.recruitmentUpdates)) channels.push(`recruitmentUpdates.${key}`);
+    for (const key of Object.keys(impact.recruitmentUpdates))
+      channels.push(`recruitmentUpdates.${key}`);
   }
   if (impact.economyUpdates) {
     for (const key of Object.keys(impact.economyUpdates)) channels.push(`economyUpdates.${key}`);
@@ -60,13 +61,16 @@ function impactChannels(impact: StateImpact): string[] {
     for (const key of Object.keys(impact.trainingUpdates)) channels.push(`trainingUpdates.${key}`);
   }
   if (impact.competitionUpdates) {
-    for (const key of Object.keys(impact.competitionUpdates)) channels.push(`competitionUpdates.${key}`);
+    for (const key of Object.keys(impact.competitionUpdates))
+      channels.push(`competitionUpdates.${key}`);
   }
   if (impact.decisionsUpdates) {
-    for (const key of Object.keys(impact.decisionsUpdates)) channels.push(`decisionsUpdates.${key}`);
+    for (const key of Object.keys(impact.decisionsUpdates))
+      channels.push(`decisionsUpdates.${key}`);
   }
   if (impact.narrativeUpdates) {
-    for (const key of Object.keys(impact.narrativeUpdates)) channels.push(`narrativeUpdates.${key}`);
+    for (const key of Object.keys(impact.narrativeUpdates))
+      channels.push(`narrativeUpdates.${key}`);
   }
   if (impact.runtimeUpdates) {
     for (const key of Object.keys(impact.runtimeUpdates)) channels.push(`runtimeUpdates.${key}`);
@@ -112,7 +116,10 @@ describe("phase ownership inventory — baseline-scenario channel matrix", () =>
   for (const { name, fn, world } of phases) {
     try {
       const result = fn(world) as StateImpact;
-      inventory[name] = result && typeof result === "object" && "metadata" in result ? impactChannels(result) : ["<legacy-worldstate-return>"];
+      inventory[name] =
+        result && typeof result === "object" && "metadata" in result
+          ? impactChannels(result)
+          : ["<legacy-worldstate-return>"];
     } catch {
       inventory[name] = "THREW";
     }

@@ -48,9 +48,7 @@ describe("even-day west priority", () => {
 
   it("odd day pulls the east man up from the lower record bucket", () => {
     const pairings = pullUpScenario(9);
-    const pullUpBout = pairings.find(
-      (p) => p.eastId === "m5e" || p.westId === "m5e"
-    );
+    const pullUpBout = pairings.find((p) => p.eastId === "m5e" || p.westId === "m5e");
     expect(pullUpBout).toBeDefined();
     const opp = pullUpBout!.eastId === "m5e" ? pullUpBout!.westId : pullUpBout!.eastId;
     expect(opp).toBe("m8e");
@@ -58,9 +56,7 @@ describe("even-day west priority", () => {
 
   it("even day pulls the west man up from the lower record bucket", () => {
     const pairings = pullUpScenario(10);
-    const pullUpBout = pairings.find(
-      (p) => p.eastId === "m5e" || p.westId === "m5e"
-    );
+    const pullUpBout = pairings.find((p) => p.eastId === "m5e" || p.westId === "m5e");
     expect(pullUpBout).toBeDefined();
     const opp = pullUpBout!.eastId === "m5e" ? pullUpBout!.westId : pullUpBout!.eastId;
     expect(opp).toBe("m8w");
@@ -87,15 +83,11 @@ describe("bubble pairing — days 13–15 (verification)", () => {
       division: "makuuchi",
     });
     const bubbleBout = pairings.find(
-      (p) =>
-        (p.eastId === "ba" && p.westId === "bb") ||
-        (p.eastId === "bb" && p.westId === "ba")
+      (p) => (p.eastId === "ba" && p.westId === "bb") || (p.eastId === "bb" && p.westId === "ba")
     );
     expect(bubbleBout).toBeDefined();
     const winnerBout = pairings.find(
-      (p) =>
-        (p.eastId === "w1" && p.westId === "w2") ||
-        (p.eastId === "w2" && p.westId === "w1")
+      (p) => (p.eastId === "w1" && p.westId === "w2") || (p.eastId === "w2" && p.westId === "w1")
     );
     expect(winnerBout).toBeDefined();
   });

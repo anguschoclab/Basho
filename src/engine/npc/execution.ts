@@ -258,11 +258,13 @@ function tryRivalryShift(
     ...heyaPairs,
     [top.id]: { ...top, heat: Math.min(100, Math.max(0, top.heat + delta)) },
   };
-  builder.updateNarrative({ rivalriesState: {
-    version: rivalriesState.version,
-    pairs: rivalriesState.pairs,
-    heyaRivalryPairs: updated,
-  } });
+  builder.updateNarrative({
+    rivalriesState: {
+      version: rivalriesState.version,
+      pairs: rivalriesState.pairs,
+      heyaRivalryPairs: updated,
+    },
+  });
   builder.logEvent(
     "RIVAL_POSTURE",
     "ai_rival_posture",
@@ -336,7 +338,6 @@ function tryInfrastructure(
   }
 }
 
-
 /** Culture: NPCs use the exact paid consultation/ritual service available to the player. */
 function tryCulturalAction(
   world: WorldState,
@@ -348,7 +349,12 @@ function tryCulturalAction(
   builder: ReturnType<typeof createImpactBuilder>
 ): boolean {
   const culture = decisions.culture;
-  if (!culture?.shouldAct || !culture.targetPersonId || !culture.action || onCooldown(oyakata.memory, "culture", week)) {
+  if (
+    !culture?.shouldAct ||
+    !culture.targetPersonId ||
+    !culture.action ||
+    onCooldown(oyakata.memory, "culture", week)
+  ) {
     return false;
   }
   const request = {

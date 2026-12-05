@@ -141,7 +141,9 @@ describe("recordBashoHistory — jun-yusho is a label only (JSA: no prize, no po
 
   it("the jun-yusho label is still recorded in history and the award log", () => {
     const resolved = setup();
-    const lastEntry = (resolved.history.ledger || [])[((resolved.history.ledger || []).length - 1) as number];
+    const lastEntry = (resolved.history.ledger || [])[
+      ((resolved.history.ledger || []).length - 1) as number
+    ];
     expect(lastEntry?.junYusho).toEqual(["r2"]);
     const awardLog = resolved.history.awardLog || [];
     expect(awardLog.some((e) => e.type === "junYusho" && e.winnerId === "r2")).toBe(true);
@@ -149,7 +151,9 @@ describe("recordBashoHistory — jun-yusho is a label only (JSA: no prize, no po
 
   it("result.prizes records no jun-yusho amount", () => {
     const resolved = setup();
-    const lastEntry = (resolved.history.ledger || [])[((resolved.history.ledger || []).length - 1) as number];
+    const lastEntry = (resolved.history.ledger || [])[
+      ((resolved.history.ledger || []).length - 1) as number
+    ];
     expect(
       (lastEntry?.prizes as Record<string, unknown> | undefined)?.junYushoAmount
     ).toBeUndefined();

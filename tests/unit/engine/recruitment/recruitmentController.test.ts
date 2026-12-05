@@ -14,11 +14,7 @@ import type { Heya } from "@/engine/types/heya";
 const TARGET_A = 20;
 const TARGET_B = 10;
 
-function targetedHeya(
-  id: string,
-  target: number,
-  overrides?: Partial<Heya>
-): Heya {
+function targetedHeya(id: string, target: number, overrides?: Partial<Heya>): Heya {
   return makeMockHeya(id, { rosterTarget: target, ...overrides });
 }
 

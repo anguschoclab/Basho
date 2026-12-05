@@ -260,8 +260,12 @@ describe("resolveBout — kimarite stats accumulation", () => {
     const era = impact.historyUpdates?.globalKimariteStats as Record<string, number>;
     const allTime = impact.historyUpdates?.allTimeKimariteStats as Record<string, number>;
     // Whatever technique won is counted in both maps, preserving prior counts.
-    expect(era[result.kimarite]).toBe((world.history.globalKimariteStats[result.kimarite] ?? 0) + 1);
-    expect(allTime[result.kimarite]).toBe((world.history.allTimeKimariteStats?.[result.kimarite] ?? 0) + 1);
+    expect(era[result.kimarite]).toBe(
+      (world.history.globalKimariteStats[result.kimarite] ?? 0) + 1
+    );
+    expect(allTime[result.kimarite]).toBe(
+      (world.history.allTimeKimariteStats?.[result.kimarite] ?? 0) + 1
+    );
     expect(era.yorikiri).toBe(10);
     expect(allTime.yorikiri).toBe(100);
   });

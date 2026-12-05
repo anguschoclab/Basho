@@ -10,7 +10,18 @@ function effectFixture(withEffect: boolean): { world: WorldState; rikishi: Rikis
   const rikishi = MockFactory.createRikishi("r-1", {
     heyaId: "heya-1",
     personId: "person-1",
-    stats: { power: 50, speed: 50, technique: 50, balance: 50, stamina: 50, mental: 50, adaptability: 50, weight: 140, experience: 20, aggression: 50 } as never,
+    stats: {
+      power: 50,
+      speed: 50,
+      technique: 50,
+      balance: 50,
+      stamina: 50,
+      mental: 50,
+      adaptability: 50,
+      weight: 140,
+      experience: 20,
+      aggression: 50,
+    } as never,
   });
   const heya = MockFactory.createHeya("heya-1", { rikishiIds: ["r-1"] });
   const world = MockFactory.createWorld({
@@ -56,7 +67,11 @@ describe("cultural effect consumers", () => {
 
   it("does not apply expired or cross-heya cultural effects", () => {
     const { world, rikishi } = effectFixture(true);
-    world.narrative.culture!.heyas["heya-1"].activeEffects!["person-1"].expiresOn = { year: 2025, month: 12, day: 31 };
+    world.narrative.culture!.heyas["heya-1"].activeEffects!["person-1"].expiresOn = {
+      year: 2025,
+      month: 12,
+      day: 31,
+    };
     expect(applyCulturalBoutEffect(world, rikishi).stats.power).toBe(rikishi.stats.power);
   });
 

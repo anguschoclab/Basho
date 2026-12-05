@@ -20,10 +20,12 @@ function makeKey(entityType: string, entityId: string): string {
 function buildUpdatedKnowledge(world: WorldState, bookmarks: BookmarkEntry[]): StateImpact {
   const builder = createImpactBuilder("BookmarkService");
   const currentKnowledge = world.recruitment.playerKnowledge || {};
-  builder.updateRecruitment({ playerKnowledge: {
-    ...currentKnowledge,
-    bookmarks,
-  } });
+  builder.updateRecruitment({
+    playerKnowledge: {
+      ...currentKnowledge,
+      bookmarks,
+    },
+  });
   return builder.build();
 }
 

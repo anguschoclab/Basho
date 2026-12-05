@@ -20,9 +20,11 @@ describe("phase01_monthly_market", () => {
       transientContext: {
         boundaries: { monthBoundary: true, yearBoundary: false },
       } as any,
-      economy: { myosekiMarket: {
-        stocks: undefined,
-      } as any }
+      economy: {
+        myosekiMarket: {
+          stocks: undefined,
+        } as any,
+      },
     });
 
     const impact = phase01_monthly_market(world);
@@ -36,24 +38,26 @@ describe("phase01_monthly_market", () => {
       transientContext: {
         boundaries: { monthBoundary: true, yearBoundary: false },
       } as any,
-      economy: { myosekiMarket: {
-        stocks: {
-          stock1: {
-            id: "stock1",
-            name: "Test Myoseki",
-            status: "available",
-            askingPrice: 100000000,
-            value: 100000000,
+      economy: {
+        myosekiMarket: {
+          stocks: {
+            stock1: {
+              id: "stock1",
+              name: "Test Myoseki",
+              status: "available",
+              askingPrice: 100000000,
+              value: 100000000,
+            },
+            stock2: {
+              id: "stock2",
+              name: "Owned Myoseki",
+              status: "owned",
+              heyaId: "heya1",
+              value: 100000000,
+            },
           },
-          stock2: {
-            id: "stock2",
-            name: "Owned Myoseki",
-            status: "owned",
-            heyaId: "heya1",
-            value: 100000000,
-          },
-        },
-      } as any }
+        } as any,
+      },
     });
 
     // Mock RNG to return a specific value (0.9) to make the price drift predictable

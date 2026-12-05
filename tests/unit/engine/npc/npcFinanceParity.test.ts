@@ -13,21 +13,21 @@ describe("NPC Finance Style Parity", () => {
     mockWorld = {
       economy: {
         myosekiMarket: {
-        stocks: {
-          stock_power: {
-            id: "stock_power",
-            bonusType: "power",
-            status: "available",
-            askingPrice: 100_000_000,
-          },
-          stock_speed: {
-            id: "stock_speed",
-            bonusType: "speed",
-            status: "available",
-            askingPrice: 100_000_000,
+          stocks: {
+            stock_power: {
+              id: "stock_power",
+              bonusType: "power",
+              status: "available",
+              askingPrice: 100_000_000,
+            },
+            stock_speed: {
+              id: "stock_speed",
+              bonusType: "speed",
+              status: "available",
+              askingPrice: 100_000_000,
+            },
           },
         },
-      }
       },
       heyas: new Map(),
       oyakata: new Map(),

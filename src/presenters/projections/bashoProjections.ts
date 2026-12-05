@@ -67,7 +67,6 @@ function projectDayMatches(
   return { matches, completedBouts };
 }
 
-
 /**
  * Project the current day's persisted crowd facts — never a forecast.
  * Returns undefined when the basho carries no attendance or the current

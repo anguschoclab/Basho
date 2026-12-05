@@ -1,12 +1,59 @@
 import { castBaZi } from "@nhatnguyet/bazi";
 import { SeededRNG } from "@/engine/core/rng";
-import { addDaysCivil, formatCivilDate, getCountedAge, isValidCivilDate, parseCivilDate, type CivilDate } from "@/engine/calendar/civilDate";
-import { getTraditionalCalendarInfo, solarTermsForYear } from "@/engine/calendar/TraditionalCalendarService";
+import {
+  addDaysCivil,
+  formatCivilDate,
+  getCountedAge,
+  isValidCivilDate,
+  parseCivilDate,
+  type CivilDate,
+} from "@/engine/calendar/civilDate";
+import {
+  getTraditionalCalendarInfo,
+  solarTermsForYear,
+} from "@/engine/calendar/TraditionalCalendarService";
 
-export type ZodiacAnimal = "rat"|"ox"|"tiger"|"rabbit"|"dragon"|"snake"|"horse"|"goat"|"monkey"|"rooster"|"dog"|"pig";
-export type WesternSign = "aries"|"taurus"|"gemini"|"cancer"|"leo"|"virgo"|"libra"|"scorpio"|"sagittarius"|"capricorn"|"aquarius"|"pisces";
+export type ZodiacAnimal =
+  | "rat"
+  | "ox"
+  | "tiger"
+  | "rabbit"
+  | "dragon"
+  | "snake"
+  | "horse"
+  | "goat"
+  | "monkey"
+  | "rooster"
+  | "dog"
+  | "pig";
+export type WesternSign =
+  | "aries"
+  | "taurus"
+  | "gemini"
+  | "cancer"
+  | "leo"
+  | "virgo"
+  | "libra"
+  | "scorpio"
+  | "sagittarius"
+  | "capricorn"
+  | "aquarius"
+  | "pisces";
 
-const ANIMALS: ZodiacAnimal[] = ["rat","ox","tiger","rabbit","dragon","snake","horse","goat","monkey","rooster","dog","pig"];
+const ANIMALS: ZodiacAnimal[] = [
+  "rat",
+  "ox",
+  "tiger",
+  "rabbit",
+  "dragon",
+  "snake",
+  "horse",
+  "goat",
+  "monkey",
+  "rooster",
+  "dog",
+  "pig",
+];
 
 function assertValid(date: CivilDate) {
   if (!isValidCivilDate(date)) throw new Error(`Invalid civil date ${formatCivilDate(date)}`);
@@ -31,18 +78,27 @@ export function calculateEtoProfile(date: CivilDate) {
   return {
     modernAnimal,
     solarAnimal,
-    solarStemBranch: { branch: solarAnimal, stemIndex: (chartYear - 4) % 10, branchIndex: (chartYear - 4) % 12 },
+    solarStemBranch: {
+      branch: solarAnimal,
+      stemIndex: (chartYear - 4) % 10,
+      branchIndex: (chartYear - 4) % 12,
+    },
     yearBoundary: "modern-gregorian-display/solar-risshun-chart",
   };
 }
 
-export function calculateYakudoshi(birthDate: CivilDate, year: number, sex: "male" | "female" | "unspecified" = "unspecified") {
+export function calculateYakudoshi(
+  birthDate: CivilDate,
+  year: number,
+  sex: "male" | "female" | "unspecified" = "unspecified"
+) {
   assertValid(birthDate);
   const countedAge = getCountedAge(birthDate, year);
   const profileKnown = sex !== "unspecified";
   const mainAges = sex === "male" ? [25, 42, 61] : sex === "female" ? [19, 33, 37] : [];
   const isMain = profileKnown && mainAges.includes(countedAge);
-  const isAdjacent = profileKnown && mainAges.some((age) => countedAge === age - 1 || countedAge === age + 1);
+  const isAdjacent =
+    profileKnown && mainAges.some((age) => countedAge === age - 1 || countedAge === age + 1);
   return {
     countedAge,
     profileKnown,
@@ -54,12 +110,42 @@ export function calculateYakudoshi(birthDate: CivilDate, year: number, sex: "mal
 export function calculateNineStarKi(date: CivilDate) {
   assertValid(date);
   const chartYear = isBeforeRisshun(date) ? date.year - 1 : date.year;
-  const digits = String(Math.abs(chartYear)).split("").reduce((sum, ch) => sum + Number(ch), 0);
-  const reduced = digits > 9 ? String(digits).split("").reduce((sum, ch) => sum + Number(ch), 0) : digits;
+  const digits = String(Math.abs(chartYear))
+    .split("")
+    .reduce((sum, ch) => sum + Number(ch), 0);
+  const reduced =
+    digits > 9
+      ? String(digits)
+          .split("")
+          .reduce((sum, ch) => sum + Number(ch), 0)
+      : digits;
   const number = ((11 - reduced - 1) % 9) + 1;
-  const elements = ["water","earth","wood","wood","earth","metal","metal","earth","fire"] as const;
-  const colors = ["white","black","blue","green","yellow","white","red","white","purple"] as const;
-  return { annualStar: { number, element: elements[number - 1], color: colors[number - 1] }, chartYear };
+  const elements = [
+    "water",
+    "earth",
+    "wood",
+    "wood",
+    "earth",
+    "metal",
+    "metal",
+    "earth",
+    "fire",
+  ] as const;
+  const colors = [
+    "white",
+    "black",
+    "blue",
+    "green",
+    "yellow",
+    "white",
+    "red",
+    "white",
+    "purple",
+  ] as const;
+  return {
+    annualStar: { number, element: elements[number - 1], color: colors[number - 1] },
+    chartYear,
+  };
 }
 
 export function calculateWesternSign(date: CivilDate): WesternSign {
@@ -123,9 +209,25 @@ export const SUKUYO_MANSIONS: SukuyoMansion[] = [
   { id: "i", han: "胃宿", english: "Stomach" },
 ];
 
-const MONTH_START_IDS = ["shi", "kei", "i", "bi", "shen", "gui", "zhang", "jiao", "di", "xin", "dou", "xu"] as const;
+const MONTH_START_IDS = [
+  "shi",
+  "kei",
+  "i",
+  "bi",
+  "shen",
+  "gui",
+  "zhang",
+  "jiao",
+  "di",
+  "xin",
+  "dou",
+  "xu",
+] as const;
 
-export function sukuyoMansionForLunarDate(lunar: { month: number; day: number }): SukuyoMansion & { mansionIndex: number } {
+export function sukuyoMansionForLunarDate(lunar: {
+  month: number;
+  day: number;
+}): SukuyoMansion & { mansionIndex: number } {
   if (lunar.month < 1 || lunar.month > 12 || lunar.day < 1 || lunar.day > 30) {
     throw new Error(`Invalid lunar date ${lunar.month}/${lunar.day}`);
   }
@@ -152,7 +254,10 @@ function mansionIndex(mansion: SukuyoMansion): number {
 
 /** Directional Sukuyō relationship. A→B and B→A intentionally produce
  * different roles for the same family; no relationship outcome is implied. */
-export function sukuyoRelationship(source: SukuyoMansion, target: SukuyoMansion): SukuyoRelationship {
+export function sukuyoRelationship(
+  source: SukuyoMansion,
+  target: SukuyoMansion
+): SukuyoRelationship {
   const forwardOffset = (mansionIndex(target) - mansionIndex(source) + 27) % 27;
   const shortestSeparation = Math.min(forwardOffset, 27 - forwardOffset);
   let role: SukuyoRole;
@@ -163,18 +268,25 @@ export function sukuyoRelationship(source: SukuyoMansion, target: SukuyoMansion)
     role = (["栄", "衰", "安", "危", "成", "壊", "友", "親"] as const)[(forwardOffset % 9) - 1];
   }
   const family: SukuyoFamily =
-    role === "命" ? "mei" :
-    role === "業" || role === "胎" ? "gyotai" :
-    role === "栄" || role === "親" ? "eishin" :
-    role === "友" || role === "衰" ? "yusui" :
-    role === "安" || role === "壊" ? "ankai" : "kisei";
-  const distanceBand = shortestSeparation === 0 || shortestSeparation === 9
-    ? "unbanded"
-    : shortestSeparation <= 4
-      ? "near"
-      : shortestSeparation <= 8
-        ? "middle"
-        : "far";
+    role === "命"
+      ? "mei"
+      : role === "業" || role === "胎"
+        ? "gyotai"
+        : role === "栄" || role === "親"
+          ? "eishin"
+          : role === "友" || role === "衰"
+            ? "yusui"
+            : role === "安" || role === "壊"
+              ? "ankai"
+              : "kisei";
+  const distanceBand =
+    shortestSeparation === 0 || shortestSeparation === 9
+      ? "unbanded"
+      : shortestSeparation <= 4
+        ? "near"
+        : shortestSeparation <= 8
+          ? "middle"
+          : "far";
   return { role, family, forwardOffset, shortestSeparation, distanceBand };
 }
 
@@ -212,7 +324,7 @@ export function calculateSukuyo(date: CivilDate) {
 export function calculateFourPillars(args: {
   date: CivilDate;
   time?: { hour: number; minute: number };
-  gender?: "male"|"female";
+  gender?: "male" | "female";
   birthPlace?: {
     longitude?: number;
     timeZoneOffsetMinutes?: number;
@@ -220,7 +332,10 @@ export function calculateFourPillars(args: {
   };
 }) {
   assertValid(args.date);
-  if (args.time && (args.time.hour < 0 || args.time.hour > 23 || args.time.minute < 0 || args.time.minute > 59)) {
+  if (
+    args.time &&
+    (args.time.hour < 0 || args.time.hour > 23 || args.time.minute < 0 || args.time.minute > 59)
+  ) {
     throw new Error("Invalid birth time");
   }
 
@@ -234,7 +349,9 @@ export function calculateFourPillars(args: {
     Number.isFinite(args.birthPlace?.longitude) &&
     Number.isFinite(args.birthPlace?.timeZoneOffsetMinutes) &&
     (args.birthPlace?.precision === "exact" || args.birthPlace?.precision === "city");
-  const standardMeridian = canApplyLongitude ? ((args.birthPlace?.timeZoneOffsetMinutes ?? 0) / 60) * 15 : 0;
+  const standardMeridian = canApplyLongitude
+    ? ((args.birthPlace?.timeZoneOffsetMinutes ?? 0) / 60) * 15
+    : 0;
   const solarTimeAdjustmentMinutes = canApplyLongitude
     ? Math.round(4 * ((args.birthPlace?.longitude ?? standardMeridian) - standardMeridian))
     : 0;
@@ -251,7 +368,11 @@ export function calculateFourPillars(args: {
 
   const chart = castBaZi({
     date: formatCivilDate(chartDate),
-    ...(chartTime ? { time: `${String(chartTime.hour).padStart(2, "0")}:${String(chartTime.minute).padStart(2, "0")}` } : {}),
+    ...(chartTime
+      ? {
+          time: `${String(chartTime.hour).padStart(2, "0")}:${String(chartTime.minute).padStart(2, "0")}`,
+        }
+      : {}),
     gender: args.gender ?? "male",
   });
   const names = ["year", "month", "day", "hour"] as const;
@@ -260,7 +381,14 @@ export function calculateFourPillars(args: {
     .map((name) => {
       const p = chart.pillars[name];
       if (!p) throw new Error(`BaZi chart missing ${name} pillar`);
-      return { position: name, label: p.label, stem: p.stem, branch: p.branch, stemElement: p.stemElement, branchElement: p.branchElement };
+      return {
+        position: name,
+        label: p.label,
+        stem: p.stem,
+        branch: p.branch,
+        stemElement: p.stemElement,
+        branchElement: p.branchElement,
+      };
     });
   return {
     pillars,
@@ -279,11 +407,52 @@ export function calculateFourPillars(args: {
 
 export function horoscopeRankingForDate(date: CivilDate, seed: string) {
   assertValid(date);
-  const signs: WesternSign[] = ["aries","taurus","gemini","cancer","leo","virgo","libra","scorpio","sagittarius","capricorn","aquarius","pisces"];
+  const signs: WesternSign[] = [
+    "aries",
+    "taurus",
+    "gemini",
+    "cancer",
+    "leo",
+    "virgo",
+    "libra",
+    "scorpio",
+    "sagittarius",
+    "capricorn",
+    "aquarius",
+    "pisces",
+  ];
   const rng = new SeededRNG(`horoscope:${seed}:${formatCivilDate(date)}`);
-  const keyed = signs.map((sign) => ({ sign, key: rng.next() })).sort((a, b) => a.key - b.key || signs.indexOf(a.sign) - signs.indexOf(b.sign));
-  const luckyColors = ["red","blue","white","gold","green","black","purple","silver","yellow","indigo","coral","teal"];
-  const luckyItems = ["chanko ladle","folding fan","train pass","towel","salt pouch","notebook","lucky coin","tea cup","ribbon","comb","strap","postcard"];
+  const keyed = signs
+    .map((sign) => ({ sign, key: rng.next() }))
+    .sort((a, b) => a.key - b.key || signs.indexOf(a.sign) - signs.indexOf(b.sign));
+  const luckyColors = [
+    "red",
+    "blue",
+    "white",
+    "gold",
+    "green",
+    "black",
+    "purple",
+    "silver",
+    "yellow",
+    "indigo",
+    "coral",
+    "teal",
+  ];
+  const luckyItems = [
+    "chanko ladle",
+    "folding fan",
+    "train pass",
+    "towel",
+    "salt pouch",
+    "notebook",
+    "lucky coin",
+    "tea cup",
+    "ribbon",
+    "comb",
+    "strap",
+    "postcard",
+  ];
   return keyed.map((entry, index) => ({
     sign: entry.sign,
     rank: index + 1,

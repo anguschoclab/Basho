@@ -62,22 +62,7 @@ const POOL_ICONS: Record<string, React.ReactNode> = {
 };
 
 /**
- * recruit signing dialog.
- *  * @param {
- *   open,
- *   onConfirm,
- *   onCancel,
- *   candidate,
- *   playerHeyaName,
- *   rosterSize,
- * } - The {
- *   open,
- *   on confirm,
- *   on cancel,
- *   candidate,
- *   player heya name,
- *   roster size,
- * }.
+ * Renders the recruit signing dialog.
  */
 export function RecruitSigningDialog({
   open,

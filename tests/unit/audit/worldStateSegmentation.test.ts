@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { RUNTIME_SEGMENT_LEGACY_NAMES, WORLDSTATE_SEGMENTS } from "@tests/helpers/worldStateSegments";
+import {
+  RUNTIME_SEGMENT_LEGACY_NAMES,
+  WORLDSTATE_SEGMENTS,
+} from "@tests/helpers/worldStateSegments";
 
 /**
  * WorldState segmentation map — the machine-verified migration guide for the
@@ -21,15 +24,14 @@ import { RUNTIME_SEGMENT_LEGACY_NAMES, WORLDSTATE_SEGMENTS } from "@tests/helper
  * in the campaign plan.
  */
 
-
 /** Fields in their pre-migration flat spelling, for slices in flight. */
 
 describe("WorldState segmentation map", () => {
   const inventory = JSON.parse(
     readFileSync(
       resolve(__dirname, "../../../docs/audit/architecture/data/worldstate-fields.json"),
-      "utf-8",
-    ),
+      "utf-8"
+    )
   ) as { fields: Array<{ name: string }> };
   const inventoryNames = inventory.fields.map((f) => f.name);
 
@@ -39,7 +41,7 @@ describe("WorldState segmentation map", () => {
       for (const field of fields) {
         expect(
           assigned.has(field),
-          `field "${field}" assigned to both "${assigned.get(field)}" and "${segment}"`,
+          `field "${field}" assigned to both "${assigned.get(field)}" and "${segment}"`
         ).toBe(false);
         assigned.set(field, segment);
       }
@@ -55,10 +57,7 @@ describe("WorldState segmentation map", () => {
         unclassified.push(name);
       }
     }
-    expect(
-      unclassified,
-      `unclassified WorldState fields: ${unclassified.join(", ")}`,
-    ).toEqual([]);
+    expect(unclassified, `unclassified WorldState fields: ${unclassified.join(", ")}`).toEqual([]);
   });
 
   it("covers exactly the inventory — no phantom fields in the map", () => {
@@ -66,20 +65,23 @@ describe("WorldState segmentation map", () => {
     for (const fields of Object.values(WORLDSTATE_SEGMENTS)) {
       for (const field of fields) {
         const legacySpelling = Object.entries(RUNTIME_SEGMENT_LEGACY_NAMES).find(
-          ([, canonical]) => canonical === field,
+          ([, canonical]) => canonical === field
         )?.[0];
         if (!inventoryNames.includes(field) && !inventoryNames.includes(legacySpelling ?? "")) {
           phantoms.push(field);
         }
       }
     }
-    expect(phantoms, `map entries with no matching WorldState field: ${phantoms.join(", ")}`).toEqual([]);
+    expect(
+      phantoms,
+      `map entries with no matching WorldState field: ${phantoms.join(", ")}`
+    ).toEqual([]);
   });
 
   it("map size matches inventory size (93 fields at segmentation design time)", () => {
     const totalMapped = Object.values(WORLDSTATE_SEGMENTS).reduce(
       (n, fields) => n + fields.length,
-      0,
+      0
     );
     // Derived dynamically — a hardcoded count would itself silently stale
     // (the exact failure the second-pass validation corrected). The pin is

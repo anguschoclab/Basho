@@ -76,18 +76,20 @@ describe("audit: stale-base snapshot merges", () => {
     const heya = makeMockHeya("npc", { funds: 10_000_000, rikishiIds: [] });
     const world = makeMockWorld({
       heyas: new Map([["npc", heya]]),
-      economy: { myosekiMarket: {
-        stocks: {
-          m1: {
-            id: "m1",
-            status: "available",
-            askingPrice: 3_000_000,
-            prestigeTier: "standard",
-            ownerId: "old",
+      economy: {
+        myosekiMarket: {
+          stocks: {
+            m1: {
+              id: "m1",
+              status: "available",
+              askingPrice: 3_000_000,
+              prestigeTier: "standard",
+              ownerId: "old",
+            },
           },
-        },
-        history: [],
-      } as never }
+          history: [],
+        } as never,
+      },
     });
     const impact = buyMyoseki(world, "npc" as never, "npc" as never, "m1" as never);
     const resolved = resolveImpacts(world, [impact]);
@@ -151,7 +153,7 @@ describe("audit: stale-base snapshot merges", () => {
       heyas: new Map([["h1", heya]]),
       calendar: { currentWeek: 2 } as never,
       week: 2,
-      economy: { mediaState: { headlines: [], heyaPressure: {}, mediaHeat: {} } as never }
+      economy: { mediaState: { headlines: [], heyaPressure: {}, mediaHeat: {} } as never },
     });
 
     const resolved = resolveImpacts(world, [phase01_week_welfare(world)]);
@@ -176,7 +178,7 @@ describe("audit: stale-base snapshot merges", () => {
       heyas: new Map([["h1", heya]]),
       calendar: { currentWeek: 2 } as never,
       week: 2,
-      economy: { mediaState: { headlines: [], heyaPressure: {}, mediaHeat: {} } as never }
+      economy: { mediaState: { headlines: [], heyaPressure: {}, mediaHeat: {} } as never },
     });
     phase01_week_welfare(world);
     // The phase must not write into the live nested object.
@@ -211,19 +213,23 @@ describe("audit: stale-base snapshot merges", () => {
     const world = makeMockWorld({
       week: 2,
       recruitment: {
-          talentPool: {
-        candidates: {},
-        pools: {
-          high_school: { candidatesVisible: [], candidatesHidden: ["a", "b", "c"] },
-          university: { candidatesVisible: [], candidatesHidden: [] },
-          foreign: { candidatesVisible: [], candidatesHidden: [] },
-        },
-      } as never,
+        talentPool: {
+          candidates: {},
+          pools: {
+            high_school: { candidatesVisible: [], candidatesHidden: ["a", "b", "c"] },
+            university: { candidatesVisible: [], candidatesHidden: [] },
+            foreign: { candidatesVisible: [], candidatesHidden: [] },
+          },
+        } as never,
       },
       economy: {},
     });
     tickWeekTalentPool(world);
-    expect(world.recruitment.talentPool!.pools.high_school.candidatesHidden).toEqual(["a", "b", "c"]);
+    expect(world.recruitment.talentPool!.pools.high_school.candidatesHidden).toEqual([
+      "a",
+      "b",
+      "c",
+    ]);
     expect(world.recruitment.talentPool!.pools.high_school.candidatesVisible).toEqual([]);
   });
 

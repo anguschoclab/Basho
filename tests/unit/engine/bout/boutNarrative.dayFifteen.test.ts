@@ -75,9 +75,7 @@ describe("AA1 — day-15 sanshō stakes", () => {
   it("narrates 'prize on the line' for a needs_win holder (names the prize)", () => {
     const east = mockRikishi("e-prize", { rank: "maegashira", division: "makuuchi" });
     const west = mockRikishi("w-plain", { rank: "maegashira", division: "makuuchi" });
-    const world = worldWithSansho(east, west, [
-      sanshoEvent(east.id, "needs_win", "Gino-sho"),
-    ]);
+    const world = worldWithSansho(east, west, [sanshoEvent(east.id, "needs_win", "Gino-sho")]);
     const r = narrate(east, west, world, makeBoutResult({ winner: "east" }));
     const lines = tagged(r, "sansho_stakes");
     expect(lines.length).toBeGreaterThan(0);
@@ -87,9 +85,7 @@ describe("AA1 — day-15 sanshō stakes", () => {
   it("narrates 'prize in the bag' for a secured holder", () => {
     const east = mockRikishi("e-sec", { rank: "sekiwake", division: "makuuchi" });
     const west = mockRikishi("w-plain", { rank: "maegashira", division: "makuuchi" });
-    const world = worldWithSansho(east, west, [
-      sanshoEvent(east.id, "secured", "Kanto-sho"),
-    ]);
+    const world = worldWithSansho(east, west, [sanshoEvent(east.id, "secured", "Kanto-sho")]);
     const r = narrate(east, west, world);
     expect(tagged(r, "sansho_stakes").join("\n")).toMatch(/Kanto/);
   });
@@ -97,9 +93,7 @@ describe("AA1 — day-15 sanshō stakes", () => {
   it("clinches the prize when a needs_win holder wins", () => {
     const east = mockRikishi("e-clinch", { rank: "maegashira", division: "makuuchi" });
     const west = mockRikishi("w-plain", { rank: "maegashira", division: "makuuchi" });
-    const world = worldWithSansho(east, west, [
-      sanshoEvent(east.id, "needs_win", "Shukun-sho"),
-    ]);
+    const world = worldWithSansho(east, west, [sanshoEvent(east.id, "needs_win", "Shukun-sho")]);
     const r = narrate(east, west, world, makeBoutResult({ winner: "east" }));
     expect(tagged(r, "sansho_stakes").join("\n")).toMatch(/Shukun/);
   });
@@ -107,9 +101,7 @@ describe("AA1 — day-15 sanshō stakes", () => {
   it("laments the missed prize when a needs_win holder loses", () => {
     const east = mockRikishi("e-miss", { rank: "maegashira", division: "makuuchi" });
     const west = mockRikishi("w-win", { rank: "maegashira", division: "makuuchi" });
-    const world = worldWithSansho(east, west, [
-      sanshoEvent(east.id, "needs_win", "Gino-sho"),
-    ]);
+    const world = worldWithSansho(east, west, [sanshoEvent(east.id, "needs_win", "Gino-sho")]);
     const r = narrate(east, west, world, makeBoutResult({ winner: "west" }));
     const lines = tagged(r, "sansho_stakes");
     expect(lines.length).toBeGreaterThan(0);
@@ -340,11 +332,16 @@ describe("AA8 — yokozuna showdown recall", () => {
   it("does not fire for non-yokozuna pairings or before day 13", () => {
     const east = mockRikishi("e-yoko", { rank: "yokozuna", division: "makuuchi" });
     const west = mockRikishi("w-ozeki", { rank: "ozeki", division: "makuuchi" });
-    expect(tagged(narrate(east, west, showdownWorld(east, west)), "yokozuna_showdown")).toHaveLength(0);
+    expect(
+      tagged(narrate(east, west, showdownWorld(east, west)), "yokozuna_showdown")
+    ).toHaveLength(0);
 
     const west2 = mockRikishi("w-yoko", { rank: "yokozuna", division: "makuuchi" });
     expect(
-      tagged(narrate(east, west2, showdownWorld(east, west2, 12), makeBoutResult(), 12), "yokozuna_showdown")
+      tagged(
+        narrate(east, west2, showdownWorld(east, west2, 12), makeBoutResult(), 12),
+        "yokozuna_showdown"
+      )
     ).toHaveLength(0);
   });
 });
@@ -389,7 +386,14 @@ describe("AA17 — interview additions", () => {
     const west = mockRikishi("w-plain", { rank: "maegashira", division: "makuuchi" });
     let interviews = 0;
     for (const seed of SEEDS) {
-      const r = narrate(east, west, ivWorld(east, west), makeBoutResult({ winner: "east" }), 15, seed);
+      const r = narrate(
+        east,
+        west,
+        ivWorld(east, west),
+        makeBoutResult({ winner: "east" }),
+        15,
+        seed
+      );
       if (tagged(r, "interview").length > 0) interviews++;
     }
     // 25% gate — over 12 seeds at least one should skip entirely.
@@ -409,7 +413,12 @@ describe("AA17 — interview additions", () => {
         15,
         seed
       );
-      if (tagged(r, "interview").join("\n").match(/Gino-sho|prize/i)) asked++;
+      if (
+        tagged(r, "interview")
+          .join("\n")
+          .match(/Gino-sho|prize/i)
+      )
+        asked++;
     }
     expect(asked).toBeGreaterThan(0);
   });
@@ -444,7 +453,12 @@ describe("AA17 — interview additions", () => {
     let asked = 0;
     for (const seed of Array.from({ length: 30 }, (_, i) => `vet-${i}`)) {
       const r = narrate(east, west, world, makeBoutResult({ winner: "east" }), 15, seed);
-      if (tagged(r, "interview").join("\n").match(/energy|longevity|keeps you going/i)) asked++;
+      if (
+        tagged(r, "interview")
+          .join("\n")
+          .match(/energy|longevity|keeps you going/i)
+      )
+        asked++;
     }
     expect(asked).toBeGreaterThan(0);
   });
@@ -481,7 +495,12 @@ describe("AA17 — interview additions", () => {
     let asked = 0;
     for (const seed of Array.from({ length: 24 }, (_, i) => `mom-${i}`)) {
       const r = narrate(east, west, world, makeBoutResult({ winner: "east" }), 15, seed);
-      if (tagged(r, "interview").join("\n").match(/fifteen days|momentum|senshuraku|evaluate your tournament/i)) asked++;
+      if (
+        tagged(r, "interview")
+          .join("\n")
+          .match(/fifteen days|momentum|senshuraku|evaluate your tournament/i)
+      )
+        asked++;
     }
     expect(asked).toBeGreaterThan(0);
   });

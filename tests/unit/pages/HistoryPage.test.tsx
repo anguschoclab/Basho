@@ -64,16 +64,18 @@ describe("HistoryPage", () => {
 
   it("renders correctly with partial history record (guard checks)", () => {
     const mockWorld = {
-      history: { ledger: [
-        {
-          year: 2024,
-          bashoNumber: 1,
-          // Missing bashoName intentionally to test fallback
-          yusho: "r1",
-          // Missing junYusho
-          // Missing prizes
-        },
-      ] },
+      history: {
+        ledger: [
+          {
+            year: 2024,
+            bashoNumber: 1,
+            // Missing bashoName intentionally to test fallback
+            yusho: "r1",
+            // Missing junYusho
+            // Missing prizes
+          },
+        ],
+      },
       heyas: new Map([["h1", { id: "h1", name: "Mock Stable" }]]),
     };
 
@@ -104,13 +106,15 @@ describe("HistoryPage", () => {
 
   it("handles missing rank in RANK_HIERARCHY gracefully", () => {
     const mockWorld = {
-      history: { ledger: [
-        {
-          year: 2024,
-          bashoNumber: 1,
-          yusho: "r1",
-        },
-      ] },
+      history: {
+        ledger: [
+          {
+            year: 2024,
+            bashoNumber: 1,
+            yusho: "r1",
+          },
+        ],
+      },
       heyas: new Map([["h1", { id: "h1", name: "Mock Stable" }]]),
     };
 
@@ -178,11 +182,13 @@ describe("HistoryPage sorting", () => {
     vi.spyOn(GameContext, "useGame").mockReturnValue({
       state: {
         world: {
-          history: { ledger: [
-            { year: 2024, bashoNumber: 0, bashoName: "Hatsu", yusho: "r1" },
-            { year: 2022, bashoNumber: 0, bashoName: "Aki", yusho: "r2" },
-            { year: 2023, bashoNumber: 0, bashoName: "Kyushu", yusho: "r3" },
-          ] },
+          history: {
+            ledger: [
+              { year: 2024, bashoNumber: 0, bashoName: "Hatsu", yusho: "r1" },
+              { year: 2022, bashoNumber: 0, bashoName: "Aki", yusho: "r2" },
+              { year: 2023, bashoNumber: 0, bashoName: "Kyushu", yusho: "r3" },
+            ],
+          },
           heyas: new Map([["h1", { id: "h1", name: "Stable" }]]),
         },
       },
@@ -221,11 +227,13 @@ describe("HistoryPage sorting", () => {
     vi.spyOn(GameContext, "useGame").mockReturnValue({
       state: {
         world: {
-          history: { ledger: [
-            { year: 2024, bashoNumber: 0, bashoName: "Hatsu", yusho: "r1" },
-            { year: 2022, bashoNumber: 0, bashoName: "Aki", yusho: "r2" },
-            { year: 2023, bashoNumber: 0, bashoName: "Kyushu", yusho: "r3" },
-          ] },
+          history: {
+            ledger: [
+              { year: 2024, bashoNumber: 0, bashoName: "Hatsu", yusho: "r1" },
+              { year: 2022, bashoNumber: 0, bashoName: "Aki", yusho: "r2" },
+              { year: 2023, bashoNumber: 0, bashoName: "Kyushu", yusho: "r3" },
+            ],
+          },
           heyas: new Map([["h1", { id: "h1", name: "Stable" }]]),
         },
       },

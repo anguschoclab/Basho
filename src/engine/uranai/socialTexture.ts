@@ -28,7 +28,13 @@ function rikishiName(rikishi: { shikona?: string; name?: string; id: string }): 
  * objective ability model. */
 export function assessStableAishoClimate(world: WorldState, heyaId: string): StableAishoClimate {
   const roster = Array.from(world.rikishi.values())
-    .filter((rikishi) => rikishi.heyaId === heyaId && !rikishi.isRetired && rikishi.personId && world.personIdentities?.has(rikishi.personId))
+    .filter(
+      (rikishi) =>
+        rikishi.heyaId === heyaId &&
+        !rikishi.isRetired &&
+        rikishi.personId &&
+        world.personIdentities?.has(rikishi.personId)
+    )
     .sort((a, b) => a.id.localeCompare(b.id));
   const pairs: StableAishoClimate["notablePairs"] = [];
   let total = 0;
@@ -40,7 +46,9 @@ export function assessStableAishoClimate(world: WorldState, heyaId: string): Sta
       const personA = a.personId ? world.personIdentities?.get(a.personId) : undefined;
       const personB = b.personId ? world.personIdentities?.get(b.personId) : undefined;
       if (!personA || !personB) continue;
-      const result = assessAishoCompatibility(personA, personB, { includeBloodTypeFolklore: false });
+      const result = assessAishoCompatibility(personA, personB, {
+        includeBloodTypeFolklore: false,
+      });
       total += result.score;
       count += 1;
       pairs.push({
@@ -65,9 +73,18 @@ export function assessStableAishoClimate(world: WorldState, heyaId: string): Sta
     };
   }
   const averageScore = Math.round((total / count) * 100) / 100;
-  const climate = averageScore >= 1 ? "cohesive" : averageScore >= 0.35 ? "warm" : averageScore <= -0.75 ? "brittle" : "mixed";
+  const climate =
+    averageScore >= 1
+      ? "cohesive"
+      : averageScore >= 0.35
+        ? "warm"
+        : averageScore <= -0.75
+          ? "brittle"
+          : "mixed";
   const notablePairs = pairs
-    .sort((a, b) => Math.abs(b.score) - Math.abs(a.score) || a.targetAName.localeCompare(b.targetAName))
+    .sort(
+      (a, b) => Math.abs(b.score) - Math.abs(a.score) || a.targetAName.localeCompare(b.targetAName)
+    )
     .slice(0, 4);
   return {
     pairCount: count,

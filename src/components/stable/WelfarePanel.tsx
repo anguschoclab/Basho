@@ -15,7 +15,7 @@ interface WelfarePanelProps {
 }
 
 /**
- * welfare panel.
+ * Renders the welfare panel.
  */
 export function WelfarePanel({ digest, onSetDiet }: WelfarePanelProps) {
   const { welfare, perception } = digest;

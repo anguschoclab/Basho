@@ -50,8 +50,10 @@ const STAT_KEYS = [
   "aggression",
 ] as const;
 const caOf = (r: Rikishi): number =>
-  STAT_KEYS.reduce((s, k) => s + ((r.stats as unknown as Record<string, number> | undefined)?.[k] ?? 0), 0) /
-  STAT_KEYS.length;
+  STAT_KEYS.reduce(
+    (s, k) => s + ((r.stats as unknown as Record<string, number> | undefined)?.[k] ?? 0),
+    0
+  ) / STAT_KEYS.length;
 const paOf = (r: Rikishi): number =>
   (STAT_KEYS.reduce(
     (s, k) => s + ((r.potential?.stats as Record<string, number> | undefined)?.[k] ?? 0),
@@ -244,16 +246,21 @@ async function main() {
     // ozeki/sekiwake), plus yusho concentration across the career set.
     const ranked = [...makuuchi].sort((a, b) => {
       const order = (r: Rikishi) =>
-        ({ yokozuna: 0, ozeki: 1, sekiwake: 2, komusubi: 3, maegashira: 4 } as Record<string, number>)[
-          r.rank ?? "maegashira"
-        ] ?? 4;
+        (
+          ({ yokozuna: 0, ozeki: 1, sekiwake: 2, komusubi: 3, maegashira: 4 }) as Record<
+            string,
+            number
+          >
+        )[r.rank ?? "maegashira"] ?? 4;
       return order(a) - order(b) || (a.rankNumber ?? 99) - (b.rankNumber ?? 99);
     });
     const topRanked = ranked.slice(0, 5);
     const lastWins = topRanked.map((r) => (r.careerHistory ?? []).at(-1)?.wins ?? 0);
     const yushoCounts = new Map<string, number>();
     for (const r of all) {
-      const n = (r.careerHistory ?? []).filter((e) => e.isYusho && e.division === "makuuchi").length;
+      const n = (r.careerHistory ?? []).filter(
+        (e) => e.isYusho && e.division === "makuuchi"
+      ).length;
       if (n > 0) yushoCounts.set(r.id, n);
     }
     const maxYusho = Math.max(0, ...yushoCounts.values());

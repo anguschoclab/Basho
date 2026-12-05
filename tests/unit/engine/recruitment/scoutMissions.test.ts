@@ -79,7 +79,9 @@ describe("SEND_SCOUT (P4)", () => {
     ).toBeUndefined();
     const { world: w2 } = mk();
     w2.staff.get("scout1")!.role = "administrator";
-    expect(sendScout(w2, "h1", "scout1", "local").recruitmentUpdates?.activeScoutMissions).toBeUndefined();
+    expect(
+      sendScout(w2, "h1", "scout1", "local").recruitmentUpdates?.activeScoutMissions
+    ).toBeUndefined();
   });
 });
 
@@ -140,8 +142,11 @@ describe("tickScoutMissions (P4)", () => {
       ];
       const impact = tickScoutMissions(world);
       const visible =
-        (impact.recruitmentUpdates?.talentPool as { pools?: { foreign?: { candidatesVisible?: string[] } } })
-          ?.pools?.foreign?.candidatesVisible ?? [];
+        (
+          impact.recruitmentUpdates?.talentPool as {
+            pools?: { foreign?: { candidatesVisible?: string[] } };
+          }
+        )?.pools?.foreign?.candidatesVisible ?? [];
       return visible.length;
     };
 

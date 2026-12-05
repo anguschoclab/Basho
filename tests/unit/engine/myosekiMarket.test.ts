@@ -25,19 +25,19 @@ describe("buyMyoseki", () => {
       seed: "test",
       economy: {
         myosekiMarket: {
-        stocks: {
-          [stockId]: {
-            id: stockId,
-            name: "Test Name",
-            prestigeTier: "standard",
-            basePrice: 100,
-            askingPrice: 1000,
-            status: "available",
-            holderId: "jsa",
-            history: [],
+          stocks: {
+            [stockId]: {
+              id: stockId,
+              name: "Test Name",
+              prestigeTier: "standard",
+              basePrice: 100,
+              askingPrice: 1000,
+              status: "available",
+              holderId: "jsa",
+              history: [],
+            },
           },
-        },
-      } as unknown as MyosekiMarket
+        } as unknown as MyosekiMarket,
       },
       heyas: mockHeyaMap as unknown as IdMapRuntime<any>,
     } as unknown as WorldState;
@@ -58,19 +58,19 @@ describe("leaseMyoseki", () => {
     const world = {
       economy: {
         myosekiMarket: {
-        stocks: {
-          [stockId]: {
-            id: stockId,
-            name: "Test Name",
-            prestigeTier: "standard",
-            basePrice: 100,
-            askingPrice: 1000000,
-            status: "available",
-            holderId: "jsa",
-            history: [],
+          stocks: {
+            [stockId]: {
+              id: stockId,
+              name: "Test Name",
+              prestigeTier: "standard",
+              basePrice: 100,
+              askingPrice: 1000000,
+              status: "available",
+              holderId: "jsa",
+              history: [],
+            },
           },
-        },
-      } as unknown as MyosekiMarket
+        } as unknown as MyosekiMarket,
       },
     } as unknown as WorldState;
 

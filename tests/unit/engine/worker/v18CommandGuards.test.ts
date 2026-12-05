@@ -274,9 +274,9 @@ describe("V18 worker ownership guards — recruitment commands", () => {
     const rt = makeRt(
       twoHeyaWorld([], {
         recruitment: {
-            talentPool: MockFactory.createTalentPool({
-          candidates: { c1: MockFactory.createCandidate("c1") },
-        }),
+          talentPool: MockFactory.createTalentPool({
+            candidates: { c1: MockFactory.createCandidate("c1") },
+          }),
         },
         economy: {},
       })
@@ -297,9 +297,9 @@ describe("V18 worker ownership guards — recruitment commands", () => {
     const rt = makeRt(
       twoHeyaWorld([], {
         recruitment: {
-            candidatePool: MockFactory.createTalentPool({
-          candidates: { c1: MockFactory.createCandidate("c1") },
-        }),
+          candidatePool: MockFactory.createTalentPool({
+            candidates: { c1: MockFactory.createCandidate("c1") },
+          }),
         },
         economy: {},
       })
@@ -318,9 +318,9 @@ describe("V18 worker ownership guards — recruitment commands", () => {
     const rt = makeRt(
       twoHeyaWorld([], {
         recruitment: {
-            talentPool: MockFactory.createTalentPool({
-          candidates: { c1: MockFactory.createCandidate("c1") },
-        }),
+          talentPool: MockFactory.createTalentPool({
+            candidates: { c1: MockFactory.createCandidate("c1") },
+          }),
         },
         economy: {},
       })

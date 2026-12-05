@@ -115,10 +115,12 @@ describe("renewSponsorContract — hints optimization", () => {
       relId: "rel2",
     } as any);
     const world = makeMockWorld({
-      economy: { sponsorPool: {
-        sponsors: new Map([["s1", sponsor]]),
-        koenkais: new Map(),
-      } as SponsorPool },
+      economy: {
+        sponsorPool: {
+          sponsors: new Map([["s1", sponsor]]),
+          koenkais: new Map(),
+        } as SponsorPool,
+      },
       week: 10,
     });
     // Pass relIndex=1 (points to "rel2") but request "rel1" — should fall back

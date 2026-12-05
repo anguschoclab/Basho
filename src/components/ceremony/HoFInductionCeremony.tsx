@@ -51,8 +51,7 @@ interface Props {
 }
 
 /**
- * ho f induction ceremony.
- *  * @param { inductee, rikishi, heyaName, isPlayerRikishi, open, onClose } - The component props.
+ * Renders the hall of fame induction ceremony.
  */
 export function HoFInductionCeremony({
   inductee,

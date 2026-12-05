@@ -10,8 +10,7 @@ import { INTENSITY_ICONS, FOCUS_LABELS, RECOVERY_LABELS } from "@/constants/ui/t
 import { useTrainingProfile } from "@/hooks/useTrainingProfile";
 
 /**
- * profile row.
- *  * @param { label, icon, value, options, onChange } - The { label, icon, value, options, on change }.
+ * Renders the profile row.
  */
 const ProfileRow = React.memo(
   ({

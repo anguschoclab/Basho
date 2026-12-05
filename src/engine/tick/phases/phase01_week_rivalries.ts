@@ -69,10 +69,12 @@ export function phase01_week_rivalries(world: WorldState): StateImpact {
       nextPairs[key] = nextPair;
     }
 
-    builder.updateNarrative({ rivalriesState: {
-      ...world.narrative.rivalriesState,
-      pairs: nextPairs,
-    } });
+    builder.updateNarrative({
+      rivalriesState: {
+        ...world.narrative.rivalriesState,
+        pairs: nextPairs,
+      },
+    });
   }
 
   // 2. Event Log Trimming

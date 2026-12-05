@@ -63,10 +63,7 @@ export function getLevelBand(level: number): string {
 }
 
 /**
- * Get effect percent.
- *  * @param axis - The Axis.
- *  * @param level - The Level.
- *  * @returns The result.
+ * Formats the gameplay effect percentage for one facility axis and level.
  */
 export function getEffectPercent(axis: FacilityAxis, level: number): string {
   if (axis === "training") {

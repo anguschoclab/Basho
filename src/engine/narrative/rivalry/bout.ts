@@ -128,11 +128,13 @@ export function onBoutResolved(
     };
   }
 
-  builder.updateNarrative({ rivalriesState: {
-    version: state.version,
-    pairs: updatedPairs,
-    heyaRivalryPairs: updatedHeyaPairs,
-  } });
+  builder.updateNarrative({
+    rivalriesState: {
+      version: state.version,
+      pairs: updatedPairs,
+      heyaRivalryPairs: updatedHeyaPairs,
+    },
+  });
 
   return builder.build();
 }

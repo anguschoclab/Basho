@@ -25,7 +25,12 @@ function hawaiiPerson(id: string) {
 
 describe("person geography narrative facts", () => {
   it("resolves public city/region/country facts without exposing hidden birth time", () => {
-    const rikishi = mockRikishi("r-hawaii", { shikona: "AkebonoTest", origin: "United States", nationality: "USA", personId: "p-hawaii" });
+    const rikishi = mockRikishi("r-hawaii", {
+      shikona: "AkebonoTest",
+      origin: "United States",
+      nationality: "USA",
+      personId: "p-hawaii",
+    });
     const world = makeBoutWorld(rikishi, mockRikishi("r-japan"), {
       personIdentities: new Map([["p-hawaii", hawaiiPerson("p-hawaii")]]),
     });
@@ -44,17 +49,40 @@ describe("expandable geography narrative templates", () => {
   it("ships meaningful variety for hometown, shared-origin, birthday, and homeland families", () => {
     const pre = JSON.parse(readFileSync("src/engine/bard/domains/pre_bout.json", "utf8"));
     const post = JSON.parse(readFileSync("src/engine/bard/domains/post_bout.json", "utf8"));
-    for (const key of ["hometown", "hometown_region", "shared_origin", "birthday_exact", "foreign_homeland", "hawaii_legacy"]) {
+    for (const key of [
+      "hometown",
+      "hometown_region",
+      "shared_origin",
+      "birthday_exact",
+      "foreign_homeland",
+      "hawaii_legacy",
+    ]) {
       expect(pre[key]?.length ?? 0, key).toBeGreaterThanOrEqual(7);
     }
-    for (const key of ["hometown_win", "hometown_region_win", "shared_origin_win", "belated_birthday", "foreign_homeland_win", "hawaii_win"]) {
+    for (const key of [
+      "hometown_win",
+      "hometown_region_win",
+      "shared_origin_win",
+      "belated_birthday",
+      "foreign_homeland_win",
+      "hawaii_win",
+    ]) {
       expect(post[key]?.length ?? 0, key).toBeGreaterThanOrEqual(6);
     }
   });
 
   it("uses canonical Hawaiian birthplace facts in pre-bout homeland commentary", () => {
-    const east = mockRikishi("r-hawaii", { shikona: "AkebonoTest", origin: "United States", nationality: "USA", personId: "p-hawaii" });
-    const west = mockRikishi("r-japan", { shikona: "TokyoTest", origin: "Tokyo", nationality: "Japan" });
+    const east = mockRikishi("r-hawaii", {
+      shikona: "AkebonoTest",
+      origin: "United States",
+      nationality: "USA",
+      personId: "p-hawaii",
+    });
+    const west = mockRikishi("r-japan", {
+      shikona: "TokyoTest",
+      origin: "Tokyo",
+      nationality: "Japan",
+    });
     const world = makeBoutWorld(east, west, {
       personIdentities: new Map([["p-hawaii", hawaiiPerson("p-hawaii")]]),
     });
@@ -67,14 +95,29 @@ describe("expandable geography narrative templates", () => {
   });
 
   it("uses geography-aware post-bout commentary for a Hawaiian winner", () => {
-    const east = mockRikishi("r-hawaii", { shikona: "MusashimaruTest", origin: "United States", nationality: "USA", personId: "p-hawaii" });
-    const west = mockRikishi("r-japan", { shikona: "OsakaTest", origin: "Osaka", nationality: "Japan" });
+    const east = mockRikishi("r-hawaii", {
+      shikona: "MusashimaruTest",
+      origin: "United States",
+      nationality: "USA",
+      personId: "p-hawaii",
+    });
+    const west = mockRikishi("r-japan", {
+      shikona: "OsakaTest",
+      origin: "Osaka",
+      nationality: "Japan",
+    });
     const world = makeBoutWorld(east, west, {
       personIdentities: new Map([["p-hawaii", hawaiiPerson("p-hawaii")]]),
     });
-    const result = makeBoutResult({ winner: "east", winnerRikishiId: east.id, loserRikishiId: west.id });
+    const result = makeBoutResult({
+      winner: "east",
+      winnerRikishiId: east.id,
+      loserRikishiId: west.id,
+    });
     generateBoutNarrative(result, east, west, "hatsu" as BashoName, 1, "geo-narrative-post", world);
-    const lines = (result.pbpLines ?? []).filter((l) => l.phase === "post_bout" && l.tags?.includes("homeland"));
+    const lines = (result.pbpLines ?? []).filter(
+      (l) => l.phase === "post_bout" && l.tags?.includes("homeland")
+    );
     expect(lines.length).toBeGreaterThan(0);
     expect(lines.some((l) => l.text.includes("Hawaii") || l.text.includes("Honolulu"))).toBe(true);
   });

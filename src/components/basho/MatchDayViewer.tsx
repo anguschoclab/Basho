@@ -15,7 +15,9 @@ import type { MatchRowData } from "@/components/basho/boutCardTypes";
 
 // ── Types ──────────────────────────────────────────────
 
-type ScoutingMap = NonNullable<import("@/engine/types/world").RecruitmentState["playerKnowledge"]>["scouting"];
+type ScoutingMap = NonNullable<
+  import("@/engine/types/world").RecruitmentState["playerKnowledge"]
+>["scouting"];
 
 /** Enriched display row: canonical BoutMatchUI plus BoutCard's east/west refs. */
 type ViewerMatch = Omit<BoutMatchUI, "result"> & {

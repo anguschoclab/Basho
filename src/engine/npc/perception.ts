@@ -151,9 +151,7 @@ export interface PerceptionSnapshot {
 // === Band derivation helpers ===
 
 /**
- * Band health.
- *  * @param r - The R.
- *  * @returns The result.
+ * Maps condition to the perceived health band.
  */
 function bandHealth(r: Rikishi): HealthBand {
   const c = r.condition ?? 100;
@@ -165,9 +163,7 @@ function bandHealth(r: Rikishi): HealthBand {
 }
 
 /**
- * Band welfare risk.
- *  * @param risk - The Risk.
- *  * @returns The result.
+ * Maps welfare risk to the perceived risk band.
  */
 function bandWelfareRisk(risk: number): WelfareRiskBand {
   if (risk <= RISK_SAFE_THRESHOLD) return "safe";
@@ -177,10 +173,7 @@ function bandWelfareRisk(risk: number): WelfareRiskBand {
 }
 
 /**
- * Band governance pressure.
- *  * @param scandalScore - The Scandal score.
- *  * @param status - The Status.
- *  * @returns The result.
+ * Maps scandal score and governance status to the perceived pressure band.
  */
 function bandGovernancePressure(scandalScore: number, status: string): GovernancePressureBand {
   if (status === "sanctioned") return "severe";
@@ -190,9 +183,7 @@ function bandGovernancePressure(scandalScore: number, status: string): Governanc
 }
 
 /**
- * Band media heat.
- *  * @param heat - The Heat.
- *  * @returns The result.
+ * Maps media heat to the perceived heat band.
  */
 function bandMediaHeat(heat: number): MediaHeatBand {
   if (heat >= HEAT_BLAZING_THRESHOLD) return "blazing";
@@ -202,10 +193,7 @@ function bandMediaHeat(heat: number): MediaHeatBand {
 }
 
 /**
- * Band rivalry.
- *  * @param world - The World.
- *  * @param heyaId - The Heya id.
- *  * @returns The result.
+ * Maps active rivalry state to the perceived rivalry band.
  */
 function bandRivalry(world: WorldState, heyaId: Id): RivalryPerceptionBand {
   const heya = getHeya(world, heyaId);
@@ -234,10 +222,7 @@ function bandRivalry(world: WorldState, heyaId: Id): RivalryPerceptionBand {
 }
 
 /**
- * Band roster strength.
- *  * @param heya - The Heya.
- *  * @param world - The World.
- *  * @returns The result.
+ * Maps roster rank strength to the perceived strength band.
  */
 function bandRosterStrength(heya: Heya, world: WorldState): RosterStrengthBand {
   const RANK_WEIGHT: Record<string, number> = {
@@ -268,10 +253,7 @@ function bandRosterStrength(heya: Heya, world: WorldState): RosterStrengthBand {
 }
 
 /**
- * Band morale.
- *  * @param heya - The Heya.
- *  * @param world - The World.
- *  * @returns The result.
+ * Maps stable morale signals to the perceived morale band.
  */
 function bandMorale(heya: Heya, world: WorldState): MoraleBand {
   // Use stored morale from welfareState, fall back to derivation for uninitialized heyas
@@ -303,9 +285,7 @@ function bandMorale(heya: Heya, world: WorldState): MoraleBand {
 }
 
 /**
- * Band rikishi momentum.
- *  * @param m - The M.
- *  * @returns The result.
+ * Maps momentum to the perceived rikishi momentum band.
  */
 function bandRikishiMomentum(m: number): "rising" | "steady" | "declining" {
   if (m >= MOMENTUM_RISING_THRESHOLD) return "rising";
@@ -314,11 +294,8 @@ function bandRikishiMomentum(m: number): "rising" | "steady" | "declining" {
 }
 
 /**
- * Band rikishi age.
- *  * @param r - The Rikishi.
- *  * @param world - The World.
- *  * @param previous - The previous AgeBand for hysteresis.
- *  * @returns The result.
+ * Maps age to a stable perceived age band, preserving hysteresis.
+ * @param previous - The previous AgeBand for hysteresis.
  */
 function bandAge(r: Rikishi, world: WorldState, previous?: AgeBand): AgeBand {
   const age = world.year - r.birthYear;
@@ -326,40 +303,31 @@ function bandAge(r: Rikishi, world: WorldState, previous?: AgeBand): AgeBand {
 }
 
 /**
- * Band rikishi experience.
- *  * @param r - The Rikishi.
- *  * @param previous - The previous ExperienceBand for hysteresis.
- *  * @returns The result.
+ * Maps experience to a stable perceived experience band, preserving hysteresis.
+ * @param previous - The previous ExperienceBand for hysteresis.
  */
 function bandExperience(r: Rikishi, previous?: ExperienceBand): ExperienceBand {
   return NarrativeService.getExperienceBand(r.stats.experience ?? 0, previous);
 }
 
 /**
- * Band rikishi weight.
- *  * @param r - The Rikishi.
- *  * @param previous - The previous WeightBand for hysteresis.
- *  * @returns The result.
+ * Maps weight to a stable perceived weight band, preserving hysteresis.
+ * @param previous - The previous WeightBand for hysteresis.
  */
 function bandWeight(r: Rikishi, previous?: WeightBand): WeightBand {
   return NarrativeService.getWeightBand(r.weight ?? 0, previous);
 }
 
 /**
- * Band rikishi height.
- *  * @param r - The Rikishi.
- *  * @param previous - The previous HeightBand for hysteresis.
- *  * @returns The result.
+ * Maps height to a stable perceived height band, preserving hysteresis.
+ * @param previous - The previous HeightBand for hysteresis.
  */
 function bandHeight(r: Rikishi, previous?: HeightBand): HeightBand {
   return NarrativeService.getHeightBand(r.height ?? 0, previous);
 }
 
 /**
- * Get stable media heat.
- *  * @param world - The World.
- *  * @param heyaId - The Heya id.
- *  * @returns The result.
+ * Returns the current media heat associated with a stable.
  */
 function getStableMediaHeat(world: WorldState, heyaId: Id): number {
   const mediaState = world.economy.mediaState;
@@ -368,10 +336,7 @@ function getStableMediaHeat(world: WorldState, heyaId: Id): number {
 }
 
 /**
- * Get rikishi media heat.
- *  * @param world - The World.
- *  * @param rikishiId - The Rikishi id.
- *  * @returns The result.
+ * Returns the current media heat associated with a rikishi.
  */
 function getRikishiMediaHeat(world: WorldState, rikishiId: Id): number {
   const mediaState = world.economy.mediaState;

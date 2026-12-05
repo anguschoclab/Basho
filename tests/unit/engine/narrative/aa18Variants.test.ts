@@ -207,6 +207,8 @@ describe("uranai post-basho press texture", () => {
     const culturalLines = lines.filter((l) => l.id.includes("press-uranai-cultural"));
     expect(culturalLines).toHaveLength(1);
     expect(culturalLines[0].text).toContain("Goma fire ritual");
-    expect(culturalLines[0].text).toMatch(/not (win|a promise)|never a substitute|decided on the dohyo|not fortune/i);
+    expect(culturalLines[0].text).toMatch(
+      /not (win|a promise)|never a substitute|decided on the dohyo|not fortune/i
+    );
   });
 });

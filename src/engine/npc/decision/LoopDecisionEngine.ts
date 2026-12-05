@@ -208,7 +208,9 @@ function pushKyujoDecisions(
 ): void {
   if (world.cyclePhase === "active_basho" && world.competition.basho) {
     const bashoDay = world.competition.basho.day;
-    const todayMatches = world.competition.basho.matches.filter((m) => m.day === bashoDay && !m.result);
+    const todayMatches = world.competition.basho.matches.filter(
+      (m) => m.day === bashoDay && !m.result
+    );
     for (const match of todayMatches) {
       const eastR = match.eastRikishiId ? world.rikishi.get(match.eastRikishiId) : undefined;
       const westR = match.westRikishiId ? world.rikishi.get(match.westRikishiId) : undefined;
@@ -309,21 +311,23 @@ export function evaluatePendingDecisions(world: WorldState): StateImpact {
   const blocking = [...existing, ...newDecisions].filter((d) => d.required);
   if (blocking.length > 0 && !world.decisions.pendingCrisis) {
     const first = blocking[0];
-    builder.updateDecisions({ pendingCrisis: {
-      id: first.id,
-      type: "loop_decision",
-      title: first.description,
-      description: first.description,
-      // No impactGenerator on stored options — functions can't survive
-      // structuredClone (worker sync) or JSON saves. Loop decisions are
-      // resolved by resolveLoopDecision via applyDecisionEffect, which
-      // looks the decision up in pendingDecisions by id.
-      options: first.options.map((o) => ({
-        id: o.id,
-        label: o.label,
-        description: o.impact,
-      })),
-    } });
+    builder.updateDecisions({
+      pendingCrisis: {
+        id: first.id,
+        type: "loop_decision",
+        title: first.description,
+        description: first.description,
+        // No impactGenerator on stored options — functions can't survive
+        // structuredClone (worker sync) or JSON saves. Loop decisions are
+        // resolved by resolveLoopDecision via applyDecisionEffect, which
+        // looks the decision up in pendingDecisions by id.
+        options: first.options.map((o) => ({
+          id: o.id,
+          label: o.label,
+          description: o.impact,
+        })),
+      },
+    });
   }
 
   return builder.build();
@@ -470,7 +474,9 @@ export function applyDecisionEffect(
     if (req) {
       applyRequestOutcome(world, builder, req, optionId === "grant");
       builder.updateDecisions({
-        pendingRikishiRequests: (world.decisions.pendingRikishiRequests ?? []).filter((q) => q.id !== reqId),
+        pendingRikishiRequests: (world.decisions.pendingRikishiRequests ?? []).filter(
+          (q) => q.id !== reqId
+        ),
       });
     }
   }
@@ -493,7 +499,9 @@ function applyDegeikoInviteOutcome(
   const invId = decisionId.startsWith("degeiko_") ? decisionId.slice("degeiko_".length) : "";
   const invite = (world.decisions.pendingDegeikoInvites ?? []).find((i) => i.id === invId);
   builder.updateDecisions({
-    pendingDegeikoInvites: (world.decisions.pendingDegeikoInvites ?? []).filter((i) => i.id !== invId),
+    pendingDegeikoInvites: (world.decisions.pendingDegeikoInvites ?? []).filter(
+      (i) => i.id !== invId
+    ),
   });
   if (!invite) return;
   const guest = world.heyas.get(invite.fromHeyaId);
@@ -590,15 +598,17 @@ export function promoteNextBlockingDecision(
 ): void {
   const next = (remaining ?? []).find((d) => d.required);
   if (!next) return;
-  builder.updateDecisions({ pendingCrisis: {
-    id: next.id,
-    type: "loop_decision",
-    title: next.description,
-    description: next.description,
-    // No impactGenerator on stored options — functions can't survive
-    // structuredClone or JSON saves (see evaluatePendingDecisions).
-    options: next.options.map((o) => ({ id: o.id, label: o.label, description: o.impact })),
-  } });
+  builder.updateDecisions({
+    pendingCrisis: {
+      id: next.id,
+      type: "loop_decision",
+      title: next.description,
+      description: next.description,
+      // No impactGenerator on stored options — functions can't survive
+      // structuredClone or JSON saves (see evaluatePendingDecisions).
+      options: next.options.map((o) => ({ id: o.id, label: o.label, description: o.impact })),
+    },
+  });
 }
 
 /**
@@ -623,7 +633,11 @@ export function resolveLoopDecision(
     if (world.decisions.pendingCrisis?.id === decisionId) {
       builder.updateDecisions({ pendingCrisis: undefined });
       promoteNextBlockingDecision(builder, decisions);
-      builder.updateDecisions({ resolvedDecisionIds: [...(world.decisions.resolvedDecisionIds ?? []), decisionId].slice(-RESOLVED_DECISION_ID_CAP) });
+      builder.updateDecisions({
+        resolvedDecisionIds: [...(world.decisions.resolvedDecisionIds ?? []), decisionId].slice(
+          -RESOLVED_DECISION_ID_CAP
+        ),
+      });
     }
     return builder.build();
   }
@@ -631,7 +645,11 @@ export function resolveLoopDecision(
   // Remove the resolved decision
   const remaining = decisions.filter((d) => d.id !== decisionId);
   builder.updateDecisions({ pendingDecisions: remaining });
-  builder.updateDecisions({ resolvedDecisionIds: [...(world.decisions.resolvedDecisionIds ?? []), decisionId].slice(-RESOLVED_DECISION_ID_CAP) });
+  builder.updateDecisions({
+    resolvedDecisionIds: [...(world.decisions.resolvedDecisionIds ?? []), decisionId].slice(
+      -RESOLVED_DECISION_ID_CAP
+    ),
+  });
 
   // Clear pendingCrisis if this was the blocking decision — then immediately
   // promote the next required decision from the queue so a backlog drains
@@ -734,7 +752,11 @@ export function autonomouslyResolveDecisions(
   // period-deterministic id on the next tick (same suppression as the
   // interactive resolveLoopDecision path).
   if (resolvedIds.length > 0) {
-    builder.updateDecisions({ resolvedDecisionIds: [...(world.decisions.resolvedDecisionIds ?? []), ...resolvedIds].slice(-RESOLVED_DECISION_ID_CAP) });
+    builder.updateDecisions({
+      resolvedDecisionIds: [...(world.decisions.resolvedDecisionIds ?? []), ...resolvedIds].slice(
+        -RESOLVED_DECISION_ID_CAP
+      ),
+    });
   }
   return builder.build();
 }

@@ -2,7 +2,8 @@ import { compareCivilDates, parseCivilDate, type CivilDate } from "@/engine/cale
 import { solarTermsForYear } from "@/engine/calendar/TraditionalCalendarService";
 import { calculateEtoProfile, calculateNineStarKi } from "@/engine/uranai/calculations";
 
-export type CompassDirection = "north" | "northeast" | "east" | "southeast" | "south" | "southwest" | "west" | "northwest";
+export type CompassDirection =
+  "north" | "northeast" | "east" | "southeast" | "south" | "southwest" | "west" | "northwest";
 export type DirectionVerdict = "favorable" | "neutral" | "caution";
 export type FiveElement = "wood" | "fire" | "earth" | "metal" | "water";
 
@@ -44,7 +45,16 @@ export interface DirectionalBoard {
   cautionDirections: CompassDirection[];
 }
 
-const DIRECTIONS: CompassDirection[] = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"];
+const DIRECTIONS: CompassDirection[] = [
+  "north",
+  "northeast",
+  "east",
+  "southeast",
+  "south",
+  "southwest",
+  "west",
+  "northwest",
+];
 const HOME_STAR: Record<CompassDirection, number> = {
   north: 1,
   northeast: 8,
@@ -55,16 +65,54 @@ const HOME_STAR: Record<CompassDirection, number> = {
   west: 7,
   northwest: 6,
 };
-const ELEMENTS: FiveElement[] = ["water", "earth", "wood", "wood", "earth", "metal", "metal", "earth", "fire"];
-const GENERATES: Record<FiveElement, FiveElement> = { wood: "fire", fire: "earth", earth: "metal", metal: "water", water: "wood" };
-const CONTROLS: Record<FiveElement, FiveElement> = { wood: "earth", earth: "water", water: "fire", fire: "metal", metal: "wood" };
+const ELEMENTS: FiveElement[] = [
+  "water",
+  "earth",
+  "wood",
+  "wood",
+  "earth",
+  "metal",
+  "metal",
+  "earth",
+  "fire",
+];
+const GENERATES: Record<FiveElement, FiveElement> = {
+  wood: "fire",
+  fire: "earth",
+  earth: "metal",
+  metal: "water",
+  water: "wood",
+};
+const CONTROLS: Record<FiveElement, FiveElement> = {
+  wood: "earth",
+  earth: "water",
+  water: "fire",
+  fire: "metal",
+  metal: "wood",
+};
 const OPPOSITE: Record<CompassDirection, CompassDirection> = {
-  north: "south", northeast: "southwest", east: "west", southeast: "northwest",
-  south: "north", southwest: "northeast", west: "east", northwest: "southeast",
+  north: "south",
+  northeast: "southwest",
+  east: "west",
+  southeast: "northwest",
+  south: "north",
+  southwest: "northeast",
+  west: "east",
+  northwest: "southeast",
 };
 const BRANCH_DIRECTION: Record<string, CompassDirection> = {
-  rat: "north", ox: "northeast", tiger: "northeast", rabbit: "east", dragon: "southeast", snake: "southeast",
-  horse: "south", goat: "southwest", monkey: "southwest", rooster: "west", dog: "northwest", pig: "northwest",
+  rat: "north",
+  ox: "northeast",
+  tiger: "northeast",
+  rabbit: "east",
+  dragon: "southeast",
+  snake: "southeast",
+  horse: "south",
+  goat: "southwest",
+  monkey: "southwest",
+  rooster: "west",
+  dog: "northwest",
+  pig: "northwest",
 };
 const SOLAR_MONTHS = [
   { branch: "tiger", animal: "tiger", term: "Start of Spring" },
@@ -82,7 +130,7 @@ const SOLAR_MONTHS = [
 ] as const;
 
 function wrapStar(value: number): number {
-  return ((value - 1) % 9 + 9) % 9 + 1;
+  return ((((value - 1) % 9) + 9) % 9) + 1;
 }
 
 function starElement(star: number): FiveElement {
@@ -97,7 +145,10 @@ function locationOfStar(center: number, star: number): CompassDirection | undefi
   return DIRECTIONS.find((direction) => directionStar(HOME_STAR[direction], center) === star);
 }
 
-function elementRelation(personElement: FiveElement, directionElement: FiveElement): DirectionCell["relation"] {
+function elementRelation(
+  personElement: FiveElement,
+  directionElement: FiveElement
+): DirectionCell["relation"] {
   if (personElement === directionElement) return "hiwa";
   if (GENERATES[directionElement] === personElement) return "seiki";
   if (GENERATES[personElement] === directionElement) return "taiki";
@@ -128,15 +179,22 @@ function solarMonthForDate(date: CivilDate): { index: number; branch: string; an
   for (const term of terms) {
     const month = SOLAR_MONTHS.find((m) => m.term === term.name);
     if (!month) continue;
-    if (compareCivilDates(term.civil, date) <= 0) current = { index: SOLAR_MONTHS.indexOf(month), branch: month.branch, animal: month.animal };
+    if (compareCivilDates(term.civil, date) <= 0)
+      current = { index: SOLAR_MONTHS.indexOf(month), branch: month.branch, animal: month.animal };
   }
-  if (!current) throw new Error(`Unable to determine solar month for ${date.year}-${date.month}-${date.day}`);
+  if (!current)
+    throw new Error(`Unable to determine solar month for ${date.year}-${date.month}-${date.day}`);
   return current;
 }
 
 function monthlyCenterStar(solarYear: number, monthIndex: number): number {
   const yearStar = annualCenterStar(solarYear);
-  const tigerStar = yearStar === 1 || yearStar === 4 || yearStar === 7 ? 8 : yearStar === 2 || yearStar === 5 || yearStar === 8 ? 2 : 5;
+  const tigerStar =
+    yearStar === 1 || yearStar === 4 || yearStar === 7
+      ? 8
+      : yearStar === 2 || yearStar === 5 || yearStar === 8
+        ? 2
+        : 5;
   return wrapStar(tigerStar - monthIndex);
 }
 
@@ -151,7 +209,9 @@ function chartForCenter(args: {
   const darkSwordDirection = fiveYellowDirection ? OPPOSITE[fiveYellowDirection] : undefined;
   const natalStarDirection = locationOfStar(args.center, args.natalStar);
   const natalStarCounterDirection = natalStarDirection ? OPPOSITE[natalStarDirection] : undefined;
-  const breakDirection = args.zodiacBreakAnimal ? OPPOSITE[BRANCH_DIRECTION[args.zodiacBreakAnimal]] : undefined;
+  const breakDirection = args.zodiacBreakAnimal
+    ? OPPOSITE[BRANCH_DIRECTION[args.zodiacBreakAnimal]]
+    : undefined;
   const directions = DIRECTIONS.map((direction) => {
     const star = directionStar(HOME_STAR[direction], args.center);
     const element = starElement(star);
@@ -161,9 +221,15 @@ function chartForCenter(args: {
     if (direction === darkSwordDirection) malefics.push("ankensatsu");
     if (direction === natalStarDirection) malefics.push("honmeisatsu");
     if (direction === natalStarCounterDirection) malefics.push("honmeitekisatsu");
-    if (breakDirection === direction) malefics.push(args.breakKey === "yearBreakDirection" ? "saiha" : "geppa");
+    if (breakDirection === direction)
+      malefics.push(args.breakKey === "yearBreakDirection" ? "saiha" : "geppa");
     const compatible = relation === "seiki" || relation === "taiki" || relation === "hiwa";
-    const verdict: DirectionVerdict = malefics.length > 0 || relation === "sakki" || relation === "shiki" ? "caution" : compatible ? "favorable" : "neutral";
+    const verdict: DirectionVerdict =
+      malefics.length > 0 || relation === "sakki" || relation === "shiki"
+        ? "caution"
+        : compatible
+          ? "favorable"
+          : "neutral";
     return { direction, star, element, relation, malefics, verdict };
   });
   return {
@@ -174,21 +240,36 @@ function chartForCenter(args: {
     natalStarDirection,
     natalStarCounterDirection,
     centralNatalStar: natalStarDirection === undefined,
-    ...(args.breakKey === "yearBreakDirection" ? { yearBreakDirection: breakDirection } : { monthBreakDirection: breakDirection }),
+    ...(args.breakKey === "yearBreakDirection"
+      ? { yearBreakDirection: breakDirection }
+      : { monthBreakDirection: breakDirection }),
   };
 }
 
 /** Calculate the annual/monthly directional board. The board is traditional
  * timing/folklore information only; it is not a probability or ability model. */
-export function calculateDirectionalBoard(args: { date: CivilDate; birthDate: CivilDate }): DirectionalBoard {
+export function calculateDirectionalBoard(args: {
+  date: CivilDate;
+  birthDate: CivilDate;
+}): DirectionalBoard {
   const natal = calculateNineStarKi(args.birthDate).annualStar;
   const solarYear = solarYearForDate(args.date);
   const solarMonth = solarMonthForDate(args.date);
   const annualCenter = annualCenterStar(solarYear);
   const monthlyCenter = monthlyCenterStar(solarYear, solarMonth.index);
   const yearAnimal = calculateEtoProfile({ year: solarYear, month: 6, day: 1 }).solarAnimal;
-  const annual = chartForCenter({ center: annualCenter, natalStar: natal.number, zodiacBreakAnimal: yearAnimal, breakKey: "yearBreakDirection" });
-  const monthly = chartForCenter({ center: monthlyCenter, natalStar: natal.number, zodiacBreakAnimal: solarMonth.animal, breakKey: "monthBreakDirection" });
+  const annual = chartForCenter({
+    center: annualCenter,
+    natalStar: natal.number,
+    zodiacBreakAnimal: yearAnimal,
+    breakKey: "yearBreakDirection",
+  });
+  const monthly = chartForCenter({
+    center: monthlyCenter,
+    natalStar: natal.number,
+    zodiacBreakAnimal: solarMonth.animal,
+    breakKey: "monthBreakDirection",
+  });
   const combined = annual.directions.map((annualCell) => {
     const monthlyCell = monthly.directions.find((cell) => cell.direction === annualCell.direction);
     if (!monthlyCell) throw new Error(`Missing monthly direction ${annualCell.direction}`);
@@ -212,8 +293,12 @@ export function calculateDirectionalBoard(args: { date: CivilDate; birthDate: Ci
     annual,
     monthly,
     combined,
-    favorableDirections: combined.filter((cell) => cell.verdict === "favorable").map((cell) => cell.direction),
-    cautionDirections: combined.filter((cell) => cell.verdict === "caution").map((cell) => cell.direction),
+    favorableDirections: combined
+      .filter((cell) => cell.verdict === "favorable")
+      .map((cell) => cell.direction),
+    cautionDirections: combined
+      .filter((cell) => cell.verdict === "caution")
+      .map((cell) => cell.direction),
   };
 }
 
@@ -241,7 +326,10 @@ function initialBearingDegrees(origin: GeoPoint, destination: GeoPoint): number 
   return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
 }
 
-export function bearingDirection(origin: GeoPoint, destination: GeoPoint): { bearingDegrees: number; direction: CompassDirection } {
+export function bearingDirection(
+  origin: GeoPoint,
+  destination: GeoPoint
+): { bearingDegrees: number; direction: CompassDirection } {
   const bearingDegrees = initialBearingDegrees(origin, destination);
   return { bearingDegrees, direction: classifyNineStarDirection(bearingDegrees) };
 }
@@ -264,7 +352,8 @@ export function evaluateJourneyDirection(args: {
   const annual = board.annual.directions.find((cell) => cell.direction === bearing.direction);
   const monthly = board.monthly.directions.find((cell) => cell.direction === bearing.direction);
   const combined = board.combined.find((cell) => cell.direction === bearing.direction);
-  if (!annual || !monthly || !combined) throw new Error(`Missing directional evaluation for ${bearing.direction}`);
+  if (!annual || !monthly || !combined)
+    throw new Error(`Missing directional evaluation for ${bearing.direction}`);
   return {
     bearingDegrees: bearing.bearingDegrees,
     direction: bearing.direction,

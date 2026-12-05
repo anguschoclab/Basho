@@ -38,7 +38,7 @@ describe("age-based decline narrative (6.4)", () => {
     const east = mockRikishi("r1", { rank: "maegashira", division: "makuuchi", birthYear: 1990 });
     const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi", birthYear: 1988 });
     const world = {
-    competition: {},
+      competition: {},
       narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
       rikishi: new Map([
         ["r1", east],
@@ -61,7 +61,7 @@ describe("age-based decline narrative (6.4)", () => {
     const east = mockRikishi("r1", { rank: "maegashira", division: "makuuchi", birthYear: 2000 });
     const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi", birthYear: 1988 });
     const world = {
-    competition: {},
+      competition: {},
       narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
       rikishi: new Map([
         ["r1", east],
@@ -85,7 +85,7 @@ describe("age-based decline narrative (6.4)", () => {
       declinePhase: "early-decline",
     });
     const world = {
-    competition: {},
+      competition: {},
       narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
       rikishi: new Map([
         ["r1", east],
@@ -111,7 +111,7 @@ describe("age-based decline narrative (6.4)", () => {
     });
     const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi", declinePhase: "peak" });
     const world = {
-    competition: {},
+      competition: {},
       narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
       rikishi: new Map([
         ["r1", east],
@@ -136,7 +136,7 @@ describe("age-based decline narrative (6.4)", () => {
     const east = mockRikishi("r1", { rank: "ozeki", division: "makuuchi", declinePhase: "peak" });
     const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi", declinePhase: "peak" });
     const world = {
-    competition: {},
+      competition: {},
       narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
       rikishi: new Map([
         ["r1", east],

@@ -95,7 +95,11 @@ export {
 export { FOREIGN_RIKISHI_LIMIT_PER_HEYA } from "@/engine/generation/TalentPoolService";
 export * as talentpool from "@/engine/generation/TalentPoolService";
 export { DynastyService } from "@/engine/legacy/DynastyService";
-export { generateDynastyReport, getLegacyTierTrainingBonus, deriveLegacyTier } from "@/engine/legacy/legacyTiers";
+export {
+  generateDynastyReport,
+  getLegacyTierTrainingBonus,
+  deriveLegacyTier,
+} from "@/engine/legacy/legacyTiers";
 export { findEligibleSuccessors } from "@/engine/legacy/successionEligibility";
 export { MentorshipService } from "@/engine/training/MentorshipService";
 export { SparringService } from "@/engine/training/SparringService";

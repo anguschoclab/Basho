@@ -19,14 +19,14 @@ function makeWorld(day: number): WorldState {
     activeRikishiIds: [],
     competition: {
       basho: {
-      bashoId: "2026-01",
-      year: 2026,
-      month: 1,
-      day,
-      phase: "active_basho",
-      division: "makuuchi",
-      bouts: [],
-    },
+        bashoId: "2026-01",
+        year: 2026,
+        month: 1,
+        day,
+        phase: "active_basho",
+        division: "makuuchi",
+        bouts: [],
+      },
     },
     events: { log: [] },
   } as any;

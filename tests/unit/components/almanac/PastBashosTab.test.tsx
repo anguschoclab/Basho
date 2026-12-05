@@ -25,7 +25,9 @@ function makeBashoResult(overrides: Partial<BashoResult> = {}): BashoResult {
   } as BashoResult;
 }
 
-function makeAttendanceSummary(overrides: Partial<BashoAttendanceSummary> = {}): BashoAttendanceSummary {
+function makeAttendanceSummary(
+  overrides: Partial<BashoAttendanceSummary> = {}
+): BashoAttendanceSummary {
   return {
     spectatorCapacity: 11098,
     ticketedCapacity: 10816,

@@ -210,11 +210,13 @@ export function fillVacanciesForNPC(
     }
   }
 
-  builder.updateRecruitment({ talentPool: {
-    ...tp,
-    candidates: currentCandidates,
-    pools: currentPools,
-  } });
+  builder.updateRecruitment({
+    talentPool: {
+      ...tp,
+      candidates: currentCandidates,
+      pools: currentPools,
+    },
+  });
 
   return builder.build();
 }
@@ -344,11 +346,13 @@ export function fillVacanciesForNPCWithBidding(
     builder
   );
 
-  builder.updateRecruitment({ talentPool: {
-    ...tp,
-    candidates: nextCandidates,
-    pools: nextPools,
-  } });
+  builder.updateRecruitment({
+    talentPool: {
+      ...tp,
+      candidates: nextCandidates,
+      pools: nextPools,
+    },
+  });
 
   return builder.build();
 }
@@ -365,7 +369,8 @@ function computeNpcBid(
     slotAggression: number;
     systemBackfill?: boolean;
   },
-  bidPolicy: NonNullable<import("@/engine/types/world").RecruitmentState["npcBidPolicies"]>[Id] | undefined,
+  bidPolicy:
+    NonNullable<import("@/engine/types/world").RecruitmentState["npcBidPolicies"]>[Id] | undefined,
   recruitmentStrat: ReturnType<typeof getRecruitmentStrategy>,
   noiseSpread?: number
 ): number {

@@ -712,7 +712,6 @@ function beatMakuuchiBoutMilestone(p: PbpPipeline): void {
   }
 }
 
-
 function beatForeignHomeland(p: PbpPipeline): void {
   const { bashoInfo, day, east, preBoutRng, push, west, world } = p;
   // Foreign-homeland texture is deliberately periodic rather than constant:
@@ -720,22 +719,29 @@ function beatForeignHomeland(p: PbpPipeline): void {
   // every foreign rikishi's daily card into a repeated biography segment.
   if (![1, 8, 15].includes(day)) return;
   const candidates = [east, west]
-    .map((rikishi) => ({ rikishi, facts: buildPersonGeographyFacts(world, rikishi, bashoInfo?.location) }))
+    .map((rikishi) => ({
+      rikishi,
+      facts: buildPersonGeographyFacts(world, rikishi, bashoInfo?.location),
+    }))
     .filter(({ facts }) => facts.isForeign);
   if (candidates.length === 0) return;
   const chosen = candidates.find(({ facts }) => facts.isHawaiian) ?? candidates[0];
   const { rikishi, facts } = chosen;
   push(
-    BardEngine.resolve(preBoutRng, facts.isHawaiian ? "pre_bout.hawaii_legacy" : "pre_bout.foreign_homeland", {
-      SHIKONA: rikishi.shikona,
-      rikishiId: rikishi.id,
-      LOCATION: bashoInfo?.location,
-      ORIGIN: facts.origin,
-      ORIGIN_COUNTRY: facts.country,
-      ORIGIN_REGION: facts.region ?? facts.country,
-      ORIGIN_CITY: facts.city ?? facts.region ?? facts.country,
-      BIRTHPLACE: facts.birthplaceLabel,
-    }).text,
+    BardEngine.resolve(
+      preBoutRng,
+      facts.isHawaiian ? "pre_bout.hawaii_legacy" : "pre_bout.foreign_homeland",
+      {
+        SHIKONA: rikishi.shikona,
+        rikishiId: rikishi.id,
+        LOCATION: bashoInfo?.location,
+        ORIGIN: facts.origin,
+        ORIGIN_COUNTRY: facts.country,
+        ORIGIN_REGION: facts.region ?? facts.country,
+        ORIGIN_CITY: facts.city ?? facts.region ?? facts.country,
+        BIRTHPLACE: facts.birthplaceLabel,
+      }
+    ).text,
     "pre_bout",
     facts.isHawaiian ? ["homeland", "hawaii"] : ["homeland"]
   );

@@ -6,7 +6,11 @@
 
 import type { WorldState } from "@/engine/types/world";
 import type { StateImpact } from "@/engine/core/StateImpact";
-import { sanitizeIdListFields, HEYA_ID_LIST_FIELDS, RIKISHI_ID_LIST_FIELDS } from "@/engine/core/impactFieldApplication";
+import {
+  sanitizeIdListFields,
+  HEYA_ID_LIST_FIELDS,
+  RIKISHI_ID_LIST_FIELDS,
+} from "@/engine/core/impactFieldApplication";
 
 /** Entity ids removed from the world by this impact (any collection or deletion op). */
 export function collectRemovedIds(impact: StateImpact, into: Set<string>): void {
@@ -28,7 +32,10 @@ export function collectRemovedIds(impact: StateImpact, into: Set<string>): void 
  * releaseElderStockToPool. Runs once per batch so resurrection by a later
  * impact is also caught.
  */
-export function sweepMyosekiRefsToRemovedOwners(world: WorldState, removedIds: Set<string>): WorldState {
+export function sweepMyosekiRefsToRemovedOwners(
+  world: WorldState,
+  removedIds: Set<string>
+): WorldState {
   const market = world.economy?.myosekiMarket;
   if (!market?.stocks || removedIds.size === 0) return world;
 

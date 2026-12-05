@@ -52,7 +52,10 @@ function buildWorld(entries: BanzukeEntry[]): WorldState {
 }
 
 /** Full lower-sheet so landings have real slots. */
-function fullSheet(kyujoId: string): { entries: BanzukeEntry[]; perfs: Map<string, BashoPerformance> } {
+function fullSheet(kyujoId: string): {
+  entries: BanzukeEntry[];
+  perfs: Map<string, BashoPerformance>;
+} {
   const entries: BanzukeEntry[] = [];
   const perfs = new Map<string, BashoPerformance>();
   for (let i = 1; i <= 42; i++) {
@@ -109,7 +112,13 @@ describe("jōi cushion (K–M4 demotion relief)", () => {
       entry("k1", "komusubi", undefined, "east", "makuuchi"),
       entry("m10", "maegashira", 10, "east", "makuuchi"),
       ...Array.from({ length: 40 }, (_, i) =>
-        entry(`m${i + 1}`, "maegashira", i + 1 <= 9 ? i + 1 : i + 2, i % 2 ? "west" : "east", "makuuchi")
+        entry(
+          `m${i + 1}`,
+          "maegashira",
+          i + 1 <= 9 ? i + 1 : i + 2,
+          i % 2 ? "west" : "east",
+          "makuuchi"
+        )
       ),
     ];
     const perfs = new Map<string, BashoPerformance>([

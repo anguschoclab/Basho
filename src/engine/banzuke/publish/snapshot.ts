@@ -85,11 +85,9 @@ export function persistBanzukeSnapshot(
   const idx = structuredClone(world.history.historyIndex ?? createEmptyHistoryIndex());
   if (recordIdx >= 0) {
     const patchedResult = { ...history[recordIdx], nextBanzuke: newSnapshot };
-    builder.updateHistory({ ledger: [
-      ...history.slice(0, recordIdx),
-      patchedResult,
-      ...history.slice(recordIdx + 1),
-    ] });
+    builder.updateHistory({
+      ledger: [...history.slice(0, recordIdx), patchedResult, ...history.slice(recordIdx + 1)],
+    });
     // indexBashoResult mutates the index object in place (basho summary,
     // nextBanzuke registration, per-rikishi entries) — point it at the clone.
     indexBashoResult({ ...world, history: { ...world.history, historyIndex: idx } }, patchedResult);

@@ -24,12 +24,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { buildKeshoSections, type KeshoSheetItem } from "./lib/kesho-sheet";
 import { sheetHtml } from "./lib/avatar-sheet";
-import {
-  callGeminiImage,
-  loadApiKey,
-  pickImageModel,
-  withRetry,
-} from "./lib/gemini-image";
+import { callGeminiImage, loadApiKey, pickImageModel, withRetry } from "./lib/gemini-image";
 
 const KESHO_PROMPT = `This is a flat vector illustration of a kesho-mawashi — the ceremonial silk apron a sumo wrestler wears during ring-entering ceremonies. Redraw it as polished high-definition textile art: keep the exact same layout — same apron shape, border style, base pattern, all symbols and their positions, fringe, corner emblem, and the same color scheme. Rich fabric texture, embroidered gold thread detail, subtle sheen — but the same design, same colors, same composition. Output a single rectangular image containing only the apron.`;
 
@@ -110,12 +105,7 @@ await Promise.all(
         try {
           const src = readFileSync(join(srcDir, `${it.key}.png`));
           const out = await withRetry(() =>
-            callGeminiImage(
-              API_KEY,
-              model,
-              src,
-              it.kind === "crest" ? CREST_PROMPT : KESHO_PROMPT
-            )
+            callGeminiImage(API_KEY, model, src, it.kind === "crest" ? CREST_PROMPT : KESHO_PROMPT)
           );
           writeFileSync(outPath, out);
         } catch (e) {
@@ -154,7 +144,9 @@ console.log(`wrote ${htmlPath}`);
   try {
     const page = await browser.newPage({ deviceScaleFactor: 2 });
     await page.goto(`file://${htmlPath}`, { waitUntil: "load" });
-    await page.locator("#sheet").screenshot({ path: join(outDir, "kesho-contact-sheet-polished.png") });
+    await page
+      .locator("#sheet")
+      .screenshot({ path: join(outDir, "kesho-contact-sheet-polished.png") });
     console.log(`wrote ${join(outDir, "kesho-contact-sheet-polished.png")}`);
   } finally {
     await browser.close();

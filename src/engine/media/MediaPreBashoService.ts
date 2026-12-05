@@ -98,21 +98,23 @@ export function triggerPreBashoJournalism(world: WorldState): StateImpact {
 
   // C. Update Media State
   const currentHeadlines = world.economy.mediaState?.headlines || [];
-  builder.updateEconomy({ mediaState: {
-    version: world.economy.mediaState?.version ?? "1.0.0",
-    headlineSeq: headlineMintSeq(world.economy.mediaState) + headlines.length,
-    headlines: mergeHeadlines(currentHeadlines, headlines, MAX_HEADLINES),
-    mediaHeat: world.economy.mediaState?.mediaHeat ?? {},
-    heyaPressure: world.economy.mediaState?.heyaPressure ?? {},
-    bashoStreaks: world.economy.mediaState?.bashoStreaks ?? {},
-    streakHeadlinesFired: world.economy.mediaState?.streakHeadlinesFired ?? {},
-    promoWatchFired: world.economy.mediaState?.promoWatchFired ?? {},
-    retirementWatchFired: world.economy.mediaState?.retirementWatchFired ?? {},
-    titleRaceDayFired: world.economy.mediaState?.titleRaceDayFired ?? {},
-    injuryWithdrawalFired: world.economy.mediaState?.injuryWithdrawalFired ?? {},
-    mediaHeatHistory: world.economy.mediaState?.mediaHeatHistory ?? {},
-    absenceAnnouncements: world.economy.mediaState?.absenceAnnouncements ?? [],
-  } });
+  builder.updateEconomy({
+    mediaState: {
+      version: world.economy.mediaState?.version ?? "1.0.0",
+      headlineSeq: headlineMintSeq(world.economy.mediaState) + headlines.length,
+      headlines: mergeHeadlines(currentHeadlines, headlines, MAX_HEADLINES),
+      mediaHeat: world.economy.mediaState?.mediaHeat ?? {},
+      heyaPressure: world.economy.mediaState?.heyaPressure ?? {},
+      bashoStreaks: world.economy.mediaState?.bashoStreaks ?? {},
+      streakHeadlinesFired: world.economy.mediaState?.streakHeadlinesFired ?? {},
+      promoWatchFired: world.economy.mediaState?.promoWatchFired ?? {},
+      retirementWatchFired: world.economy.mediaState?.retirementWatchFired ?? {},
+      titleRaceDayFired: world.economy.mediaState?.titleRaceDayFired ?? {},
+      injuryWithdrawalFired: world.economy.mediaState?.injuryWithdrawalFired ?? {},
+      mediaHeatHistory: world.economy.mediaState?.mediaHeatHistory ?? {},
+      absenceAnnouncements: world.economy.mediaState?.absenceAnnouncements ?? [],
+    },
+  });
 
   // D. Emit Management Decision Event for UI Overlay (D1)
   const interviewPrompt = generateInterviewPrompt(world, rng);

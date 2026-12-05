@@ -88,8 +88,8 @@ describe("SeriousIllnessService — progression", () => {
       tickSeriousIllness(world, r, builder);
       const impact = builder.build();
       dead =
-        (impact.entities?.rikishiUpdates?.get("r3") as Record<string, unknown> | undefined)?.deceased ===
-          true || r.deceased === true;
+        (impact.entities?.rikishiUpdates?.get("r3") as Record<string, unknown> | undefined)
+          ?.deceased === true || r.deceased === true;
     }
     expect(dead).toBe(true);
     // The dead take no elder stock — no oyakata was created.
@@ -155,6 +155,8 @@ describe("deceasedRikishi — bookkeeping", () => {
     expect(upd?.deceasedYear).toBe(2026);
     expect(upd?.isRetired).toBe(true);
     // Condolence credit applied to the estate.
-    expect((upd?.economics as Record<string, unknown> | undefined)?.totalEarnings).toBeGreaterThan(5000);
+    expect((upd?.economics as Record<string, unknown> | undefined)?.totalEarnings).toBeGreaterThan(
+      5000
+    );
   });
 });

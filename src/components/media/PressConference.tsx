@@ -22,9 +22,8 @@ interface PressQuestion {
 }
 
 /**
- * Generate press questions.
- *  * @param pressData - The press conference data from UIDigest.
- *  * @returns The result.
+ * Builds the ordered press-conference question set for the current media context.
+ * @param pressData - The press conference data from UIDigest.
  */
 function generatePressQuestions(pressData: {
   phase?: "pre_basho" | "post_basho";
@@ -166,8 +165,7 @@ interface PressConferenceProps {
 }
 
 /**
- * press conference.
- *  * @param { pressData, open, onClose } - The component props.
+ * Renders the press conference.
  */
 export function PressConference({
   phase = "post_basho",

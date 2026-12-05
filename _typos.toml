@@ -24,6 +24,7 @@ toi = "toi"          # shikona component
 mak = "mak"          # shikona/maku- compounds
 Ono = "Ono"          # Japanese surname
 Mitake = "Mitake"    # shikona component (cf. Mitakeumi)
+Rin = "Rin"          # common Japanese given name in generated-family name tables
 # --- Deliberate abbreviations in code/tests ---
 lits = "lits"        # literals (test locals)
 Lits = "Lits"

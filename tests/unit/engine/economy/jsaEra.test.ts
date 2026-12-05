@@ -280,20 +280,22 @@ describe("announceJsaBulletins — JSA rule-change news items", () => {
     makeMockWorld({
       year,
       calendar: { currentWeek: 1, month, currentDay: 1 },
-      economy: { mediaState: {
-        version: "1.0.0",
-        headlines: [],
-        mediaHeat: {},
-        heyaPressure: {},
-        bashoStreaks: {},
-        streakHeadlinesFired: {},
-        promoWatchFired: {},
-        retirementWatchFired: {},
-        titleRaceDayFired: {},
-        injuryWithdrawalFired: {},
-        mediaHeatHistory: {},
-        absenceAnnouncements: [],
-      } }
+      economy: {
+        mediaState: {
+          version: "1.0.0",
+          headlines: [],
+          mediaHeat: {},
+          heyaPressure: {},
+          bashoStreaks: {},
+          streakHeadlinesFired: {},
+          promoWatchFired: {},
+          retirementWatchFired: {},
+          titleRaceDayFired: {},
+          injuryWithdrawalFired: {},
+          mediaHeatHistory: {},
+          absenceAnnouncements: [],
+        },
+      },
     });
 
   const headlinesOf = (w: WorldState, impact: ReturnType<typeof announceJsaBulletins>) =>

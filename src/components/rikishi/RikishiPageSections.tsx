@@ -196,7 +196,9 @@ export function RikishiProfileBody({
         rikishi={rikishi}
         isOwned={isOwned}
         healthBadge={healthBadge}
-        isKadoban={rikishi.rank === "ozeki" && !!world.competition.ozekiKadoban?.[rikishi.id]?.isKadoban}
+        isKadoban={
+          rikishi.rank === "ozeki" && !!world.competition.ozekiKadoban?.[rikishi.id]?.isKadoban
+        }
         onBack={onBack}
       />
 

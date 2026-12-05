@@ -35,12 +35,8 @@ describe("CA_STAT_WEIGHTS", () => {
 
 describe("mass in CA", () => {
   it("a bigger frame reads higher CA at equal skill — Enho vs an ozeki physique", () => {
-    const light = currentAbility(
-      mockRikishi("l", { stats: { ...stats(60), weight: 100 } })
-    );
-    const heavy = currentAbility(
-      mockRikishi("h", { stats: { ...stats(60), weight: 200 } })
-    );
+    const light = currentAbility(mockRikishi("l", { stats: { ...stats(60), weight: 100 } }));
+    const heavy = currentAbility(mockRikishi("h", { stats: { ...stats(60), weight: 200 } }));
     expect(heavy).toBeGreaterThan(light);
     // 100kg → massScore ~8 vs 200kg → ~92: ~17 CA points of pure frame
     expect(heavy - light).toBeGreaterThanOrEqual(15);

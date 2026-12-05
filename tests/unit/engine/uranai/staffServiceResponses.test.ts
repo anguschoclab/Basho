@@ -5,7 +5,13 @@ import { createPersonIdentity } from "@/engine/generation/PersonIdentityService"
 
 it("staff service completion writes bounded social responses for staff and rikishi", () => {
   const rikishi = MockFactory.createRikishi("r1", { heyaId: "h1", personId: "p-r1" });
-  const staff = { id: "st1", personId: "p-st1", careerPhase: "established", fatigue: 10, morale: 60 } as never;
+  const staff = {
+    id: "st1",
+    personId: "p-st1",
+    careerPhase: "established",
+    fatigue: 10,
+    morale: 60,
+  } as never;
   const heya = MockFactory.createHeya("h1", { rikishiIds: ["r1"], staffIds: ["st1"] });
   const world = MockFactory.createWorld({
     seed: "staff-u20",
@@ -16,7 +22,10 @@ it("staff service completion writes bounded social responses for staff and rikis
   (world as { staff?: Map<string, unknown> }).staff = new Map([["st1", staff]]);
   world.personIdentities = new Map([
     ["p-r1", createPersonIdentity({ id: "p-r1", seed: "staff-u20", birthYear: 2000, sex: "male" })],
-    ["p-st1", createPersonIdentity({ id: "p-st1", seed: "staff-u20", birthYear: 1975, sex: "male" })],
+    [
+      "p-st1",
+      createPersonIdentity({ id: "p-st1", seed: "staff-u20", birthYear: 1975, sex: "male" }),
+    ],
   ]);
   world.narrative.culture = { heyas: {} } as never;
 
@@ -37,7 +46,13 @@ it("staff service completion writes bounded social responses for staff and rikis
 
 it("retired staff and staff without personId produce no responses", () => {
   const rikishi = MockFactory.createRikishi("r1", { heyaId: "h1", personId: "p-r1" });
-  const retired = { id: "st1", personId: "p-st1", careerPhase: "retired", fatigue: 0, morale: 50 } as never;
+  const retired = {
+    id: "st1",
+    personId: "p-st1",
+    careerPhase: "retired",
+    fatigue: 0,
+    morale: 50,
+  } as never;
   const heya = MockFactory.createHeya("h1", { rikishiIds: ["r1"], staffIds: ["st1"] });
   const world = MockFactory.createWorld({
     seed: "staff-u20-b",
@@ -47,14 +62,20 @@ it("retired staff and staff without personId produce no responses", () => {
   });
   (world as { staff?: Map<string, unknown> }).staff = new Map([["st1", retired]]);
   world.personIdentities = new Map([
-    ["p-r1", createPersonIdentity({ id: "p-r1", seed: "staff-u20-b", birthYear: 2000, sex: "male" })],
+    [
+      "p-r1",
+      createPersonIdentity({ id: "p-r1", seed: "staff-u20-b", birthYear: 2000, sex: "male" }),
+    ],
   ]);
   world.narrative.culture = { heyas: {} } as never;
   const impact = tickStaffWeek(world);
   expect(impact.culturePatches?.get("h1")).toBeUndefined();
 });
 
-import { queueStaffServiceResponses, interactionResponseDelta } from "@/engine/uranai/interactionResponses";
+import {
+  queueStaffServiceResponses,
+  interactionResponseDelta,
+} from "@/engine/uranai/interactionResponses";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { scoreAishoCompatibility } from "@/engine/uranai/compatibility";
 
@@ -66,19 +87,37 @@ it("cohort influence accumulates across all served rikishi — not just the last
   // one interaction's influence across the whole cohort.
   const r1 = MockFactory.createRikishi("r1", { heyaId: "h1", personId: "p-r1" });
   const r2 = MockFactory.createRikishi("r2", { heyaId: "h1", personId: "p-r2" });
-  const staff = { id: "st1", personId: "p-st1", careerPhase: "established", fatigue: 10, morale: 60 } as never;
+  const staff = {
+    id: "st1",
+    personId: "p-st1",
+    careerPhase: "established",
+    fatigue: 10,
+    morale: 60,
+  } as never;
   const heya = MockFactory.createHeya("h1", { rikishiIds: ["r1", "r2"], staffIds: ["st1"] });
   const world = MockFactory.createWorld({
     seed: "staff-accum",
     heyas: new Map([["h1", heya]]),
-    rikishi: new Map([["r1", r1], ["r2", r2]]),
+    rikishi: new Map([
+      ["r1", r1],
+      ["r2", r2],
+    ]),
     year: 2026,
   });
   (world as { staff?: Map<string, unknown> }).staff = new Map([["st1", staff]]);
   world.personIdentities = new Map([
-    ["p-r1", createPersonIdentity({ id: "p-r1", seed: "staff-accum", birthYear: 2000, sex: "male" })],
-    ["p-r2", createPersonIdentity({ id: "p-r2", seed: "staff-accum-b", birthYear: 1999, sex: "male" })],
-    ["p-st1", createPersonIdentity({ id: "p-st1", seed: "staff-accum", birthYear: 1975, sex: "male" })],
+    [
+      "p-r1",
+      createPersonIdentity({ id: "p-r1", seed: "staff-accum", birthYear: 2000, sex: "male" }),
+    ],
+    [
+      "p-r2",
+      createPersonIdentity({ id: "p-r2", seed: "staff-accum-b", birthYear: 1999, sex: "male" }),
+    ],
+    [
+      "p-st1",
+      createPersonIdentity({ id: "p-st1", seed: "staff-accum", birthYear: 1975, sex: "male" }),
+    ],
   ]);
   world.narrative.culture = { heyas: {} } as never;
 
@@ -94,7 +133,20 @@ it("cohort influence accumulates across all served rikishi — not just the last
   let expectedSum = 0;
   for (const pid of ["p-r1", "p-r2"]) {
     const compat = scoreAishoCompatibility(stIdentity, world.personIdentities.get(pid)!);
-    const adjust = { "栄": 0.15, "親": 0.12, "友": 0.1, "成": 0.05, "安": 0.03, "命": 0, "業": 0, "胎": 0, "衰": -0.08, "危": -0.12, "壊": -0.15 }[compat.ab.role] ?? 0;
+    const adjust =
+      {
+        栄: 0.15,
+        親: 0.12,
+        友: 0.1,
+        成: 0.05,
+        安: 0.03,
+        命: 0,
+        業: 0,
+        胎: 0,
+        衰: -0.08,
+        危: -0.12,
+        壊: -0.15,
+      }[compat.ab.role] ?? 0;
     expectedSum += interactionResponseDelta(compat.score, adjust, 0) * scale;
   }
   const expected = Math.max(-3, Math.min(3, Math.round(expectedSum * 100) / 100));

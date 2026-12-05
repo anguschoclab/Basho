@@ -23,7 +23,11 @@ function census(w: WorldState): string {
   count("chainCooldowns", w.narrative?.chainCooldowns);
   count("chronicle", w.narrative?.chronicle);
   count("rivalries", (w.narrative?.rivalriesState as { pairs?: Record<string, unknown> })?.pairs);
-  count("heyaPairs", (w.narrative?.rivalriesState as { heyaRivalryPairs?: Record<string, unknown> })?.heyaRivalryPairs);
+  count(
+    "heyaPairs",
+    (w.narrative?.rivalriesState as { heyaRivalryPairs?: Record<string, unknown> })
+      ?.heyaRivalryPairs
+  );
   count("govLog", w.economy?.governanceLog);
   count("ledger", w.history?.ledger);
   count("awardLog", w.history?.awardLog);

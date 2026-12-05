@@ -58,17 +58,21 @@ describe("EraDriftService tactical-family grouping", () => {
     const world = makeMockWorld({
       globalKimariteStats: { oshidashi: 100, yorikiri: 80, hatakikomi: 40 },
       // meta.tone starts undefined → resolved tone "explosive" is a change.
-      economy: { mediaState: {
-        heyaPressure: {},
-        mediaHeat: {},
-        headlines: [],
-        pressConferenceActive: false,
-      } as never }
+      economy: {
+        mediaState: {
+          heyaPressure: {},
+          mediaHeat: {},
+          headlines: [],
+          pressConferenceActive: false,
+        } as never,
+      },
     });
     const impact = processYearlyEraDrift(world);
     const after = resolveImpacts(world, [impact]);
 
-    const metaHeadline = (after.economy.mediaState?.headlines ?? []).find((h) => h.tags?.includes("meta"));
+    const metaHeadline = (after.economy.mediaState?.headlines ?? []).find((h) =>
+      h.tags?.includes("meta")
+    );
     expect(metaHeadline).toBeDefined();
     expect(metaHeadline!.title.length).toBeGreaterThan(0);
 

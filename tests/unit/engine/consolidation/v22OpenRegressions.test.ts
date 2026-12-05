@@ -107,15 +107,10 @@ function beltTorqueAdvantageAfterOneTick(eastCounter: TacticalFamily): number {
   const belt = initBeltBattle(new SeededRNG("v22-25-grips"), east, west, "west");
   st.phase = { tag: "belt_battle", state: belt, push: zeroPushState() };
   const boutLog: BoutLogEntry[] = [];
-  tickBeltBattle(
-    new SeededRNG("v22-25-tick"),
-    east,
-    west,
-    st,
-    boutLog,
-    "makuuchi",
-    { tone: "classic", drift: {} }
-  );
+  tickBeltBattle(new SeededRNG("v22-25-tick"), east, west, st, boutLog, "makuuchi", {
+    tone: "classic",
+    drift: {},
+  });
   const engagement = boutLog.find((entry) => entry.phase === "engagement");
   const data = engagement?.data as { torqueAdvantage?: number } | undefined;
   if (typeof data?.torqueAdvantage !== "number") {
@@ -370,7 +365,6 @@ describe("V22-38 — chaired legends do not count as available heirs", () => {
   });
 });
 
-
 describe("V22-35 — elections use the post-succession world", () => {
   it("the new board director is the successor, not the retired predecessor", () => {
     const world = MockFactory.createWorld({
@@ -413,7 +407,6 @@ describe("V22-35 — elections use the post-succession world", () => {
   });
 });
 
-
 describe("V22-45 — fast advance keeps basho-day micro effects", () => {
   it("advanceDaysFast matches advanceOneDay fatigue recovery during active_basho", () => {
     const rikishi = MockFactory.createRikishi("r-fast", {
@@ -441,9 +434,7 @@ describe("V22-45 — fast advance keeps basho-day micro effects", () => {
     const fast = advanceDaysFast(world, 1);
     const stepped = advanceOneDay(world);
 
-    expect(fast.rikishi.get(rikishi.id)?.fatigue).toBe(
-      stepped.rikishi.get(rikishi.id)?.fatigue
-    );
+    expect(fast.rikishi.get(rikishi.id)?.fatigue).toBe(stepped.rikishi.get(rikishi.id)?.fatigue);
     expect(fast.rikishi.get(rikishi.id)?.fatigue).toBeLessThan(10);
   });
 });

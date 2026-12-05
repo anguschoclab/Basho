@@ -67,14 +67,18 @@ describe("S7-4a — player poach suitor survives the weekly candidate-pool tick"
 
     // First weekly tick: NPC interest populates the watchlist.
     const w1 = resolveImpacts(world, [phase01_week_candidate_pool(world)]);
-    expect(w1.recruitment.candidatePool?.candidates[CAND]?.competingSuitors.length).toBeGreaterThan(0);
+    expect(w1.recruitment.candidatePool?.candidates[CAND]?.competingSuitors.length).toBeGreaterThan(
+      0
+    );
 
     // Player poaches: registers an "all_in" suitor with a week+4 deadline.
     const poach = poachCandidate(w1, CAND, PLAYER);
     expect(poach.ok).toBe(true);
     const w2 = resolveImpacts(w1, [poach.impact!]);
     expect(
-      w2.recruitment.candidatePool?.candidates[CAND]?.competingSuitors.some((s) => s.heyaId === PLAYER)
+      w2.recruitment.candidatePool?.candidates[CAND]?.competingSuitors.some(
+        (s) => s.heyaId === PLAYER
+      )
     ).toBe(true);
     expect(w2.recruitment.candidatePool?.candidates[CAND]?.availabilityState).toBe("in_talks");
 
@@ -107,10 +111,10 @@ describe("S7-4a — player poach suitor survives the weekly candidate-pool tick"
       ...w2,
       week: 6,
       recruitment: {
-          candidatePool: {
-        ...w2.recruitment.candidatePool!,
-        candidates: { ...w2.recruitment.candidatePool!.candidates, [CAND]: expired },
-      },
+        candidatePool: {
+          ...w2.recruitment.candidatePool!,
+          candidates: { ...w2.recruitment.candidatePool!.candidates, [CAND]: expired },
+        },
       },
       economy: {},
     };

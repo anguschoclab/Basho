@@ -43,8 +43,7 @@ interface RankBadgeProps {
 }
 
 /**
- * bout result display.
- *  * @param { rank, rankNumber, side, variant, showJapanese, className } - Props.
+ * Renders the rank badge.
  */
 export function RankBadge({
   rank,

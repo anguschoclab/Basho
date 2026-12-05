@@ -12,30 +12,20 @@
 
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
-import type {
-  Oyakata,
-} from "@/engine/types/oyakata";
+import type { Oyakata } from "@/engine/types/oyakata";
 import type { ImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { StateImpact } from "@/engine/core/StateImpact";
-import {
-  endIronmanCareer,
-  expireSanyoAdvisors,
-} from "@/engine/legacy/successionAging";
-import {
-  isSummary,
-  findEligibleSuccessors,
-} from "@/engine/legacy/successionEligibility";
+import { endIronmanCareer, expireSanyoAdvisors } from "@/engine/legacy/successionAging";
+import { isSummary, findEligibleSuccessors } from "@/engine/legacy/successionEligibility";
 import {
   triggerSuccession,
   triggerSuccessionWithGeneric,
   closeIfHeirlessAndDying,
 } from "@/engine/legacy/successionExecution";
 import { getRikishi } from "@/engine/core/queries";
-import {
-  LOAN_ISSUANCE_THRESHOLD,
-} from "@/constants/engine/economic";
+import { LOAN_ISSUANCE_THRESHOLD } from "@/constants/engine/economic";
 import { OYAKATA_MANDATORY_RETIREMENT_AGE } from "@/constants/engine/succession";
 
 import {
@@ -43,12 +33,6 @@ import {
   SUCCESSION_MAJOR_SCANDALS,
   SUCCESSION_UNDERPERFORMANCE_BASHO,
 } from "@/constants/engine/succession";
-
-
-
-
-
-
 
 /** WS5 — canon §16.1 non-age triggers apply to every heya, including the
  * player's: repeated insolvency, major scandals, or chronic
@@ -147,7 +131,11 @@ function tickSuccessionCheck(world: WorldState): StateImpact {
     // Readiness reaches 100 at age 65 (JSA Rules)
     const readinessValue = Math.max(0, Math.min(100, (age - 55) * 10));
     const readiness: "stable" | "transitioning" | "mandatory" =
-      age >= OYAKATA_MANDATORY_RETIREMENT_AGE ? "mandatory" : age >= 60 ? "transitioning" : "stable";
+      age >= OYAKATA_MANDATORY_RETIREMENT_AGE
+        ? "mandatory"
+        : age >= 60
+          ? "transitioning"
+          : "stable";
 
     if (oyakata.successionReadiness !== readiness) {
       builder.updateOyakata(oyakata.id, { successionReadiness: readiness });
@@ -215,13 +203,6 @@ function tickSuccessionCheck(world: WorldState): StateImpact {
 
   return builder.build();
 }
-
-
-
-
-
-
-
 
 /**
  * Namespace preserving the public DynastyService.* surface.

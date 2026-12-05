@@ -131,10 +131,12 @@ describe("AdvisorService.generateRecommendations — recommendation id uniquenes
     const world = MockFactory.createWorld({
       heyas: new Map([["h1", heya]]),
       playerHeyaId: "h1",
-      economy: { factionPostures: {
-        Dewanoumi: { posture: "coordinated_pressure", targetHeyaId: "h1", setWeek: 1 },
-        Nishonoseki: { posture: "coordinated_pressure", targetHeyaId: "h1", setWeek: 1 },
-      } }
+      economy: {
+        factionPostures: {
+          Dewanoumi: { posture: "coordinated_pressure", targetHeyaId: "h1", setWeek: 1 },
+          Nishonoseki: { posture: "coordinated_pressure", targetHeyaId: "h1", setWeek: 1 },
+        },
+      },
     });
 
     const recs = generateRecommendations(world, "h1");

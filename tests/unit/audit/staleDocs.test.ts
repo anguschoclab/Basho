@@ -9,9 +9,11 @@ const CLAUDE_DIR = join(PROJECT_ROOT, ".claude");
 const README = join(PROJECT_ROOT, "README.md");
 const PKG_SCRIPTS = new Set(
   Object.keys(
-    (JSON.parse(readFileSync(join(PROJECT_ROOT, "package.json"), "utf-8")) as {
-      scripts?: Record<string, string>;
-    }).scripts ?? {}
+    (
+      JSON.parse(readFileSync(join(PROJECT_ROOT, "package.json"), "utf-8")) as {
+        scripts?: Record<string, string>;
+      }
+    ).scripts ?? {}
   )
 );
 
@@ -84,7 +86,9 @@ describe("L1.2: stale documentation audit", () => {
     const stale: string[] = [];
 
     for (const mdFile of claudeMdFiles) {
-      const rel = mdFile.replaceAll("\\", "/").replace(PROJECT_ROOT.replaceAll("\\", "/") + "/", "");
+      const rel = mdFile
+        .replaceAll("\\", "/")
+        .replace(PROJECT_ROOT.replaceAll("\\", "/") + "/", "");
       const content = readFileSync(mdFile, "utf-8");
 
       // `bun run <script>` — must exist in package.json scripts

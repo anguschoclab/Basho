@@ -23,19 +23,22 @@ vi.mock("@/engine/core/world", () => ({
         ...world,
         competition: {
           basho: {
-          ...basho,
-          matches: basho.matches.map((m: any) =>
-            m.day === basho.day && !m.result ? { ...m, result: { winnerRikishiId: "r1" } } : m
-          ),
-        },
+            ...basho,
+            matches: basho.matches.map((m: any) =>
+              m.day === basho.day && !m.result ? { ...m, result: { winnerRikishiId: "r1" } } : m
+            ),
+          },
         },
       },
       result: { winnerRikishiId: "r1" },
     };
   }),
-  endBasho: vi.fn((world: any) => ({ ...world, competition: {
-   basho: undefined,
- }})),
+  endBasho: vi.fn((world: any) => ({
+    ...world,
+    competition: {
+      basho: undefined,
+    },
+  })),
 }));
 
 vi.mock("@/engine/tick/tickOrchestrator", () => ({}));
@@ -53,12 +56,12 @@ function makeState(day = 5): GameState {
     world: {
       competition: {
         basho: {
-        day,
-        matches: [
-          { boutId: "b1", day, eastRikishiId: "r1", westRikishiId: "r2", result: undefined },
-        ],
-        standings: new Map(),
-      },
+          day,
+          matches: [
+            { boutId: "b1", day, eastRikishiId: "r1", westRikishiId: "r2", result: undefined },
+          ],
+          standings: new Map(),
+        },
       },
     },
   } as unknown as GameState;

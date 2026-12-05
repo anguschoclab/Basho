@@ -62,7 +62,12 @@ export function materializeCandidateToRikishiInternal(
     if (!world.personIdentities?.has(candidate.personId)) {
       builder.upsertPersonIdentity(person);
     }
-    const converted = convertCandidateToRikishi({ candidate, rng, currentYear: world.year, heyaId });
+    const converted = convertCandidateToRikishi({
+      candidate,
+      rng,
+      currentYear: world.year,
+      heyaId,
+    });
     const rikishi = {
       ...converted,
       personId: candidate.personId,
@@ -112,7 +117,15 @@ export function materializeCandidateToRikishiInternal(
       rikishi.maezumoCompleted = false;
     }
 
-    const { familyAnchorBirthYear, familyBirthPlace } = mintFamilyBonds(world, builder, rikishi, candidate, heyaId, rng, person);
+    const { familyAnchorBirthYear, familyBirthPlace } = mintFamilyBonds(
+      world,
+      builder,
+      rikishi,
+      candidate,
+      heyaId,
+      rng,
+      person
+    );
     const familyWorld = {
       ...world,
       personIdentities: new Map(world.personIdentities ?? []),
@@ -339,18 +352,22 @@ export function finalizeSignedCandidates(world: WorldState): StateImpact {
   // Otherwise this overwrites upstream talent pool changes (e.g. from
   // fillVacanciesForNPCWithBidding) via Object.assign in the impact merge.
   if (tpChanged && tp) {
-    builder.updateRecruitment({ talentPool: {
-      ...tp,
-      candidates: tpCandidates,
-      pools: tpPools,
-    } });
+    builder.updateRecruitment({
+      talentPool: {
+        ...tp,
+        candidates: tpCandidates,
+        pools: tpPools,
+      },
+    });
   }
   if (cpChanged && cp) {
-    builder.updateRecruitment({ candidatePool: {
-      ...cp,
-      candidates: cpCandidates,
-      pools: cpPools,
-    } });
+    builder.updateRecruitment({
+      candidatePool: {
+        ...cp,
+        candidates: cpCandidates,
+        pools: cpPools,
+      },
+    });
   }
 
   return builder.build();

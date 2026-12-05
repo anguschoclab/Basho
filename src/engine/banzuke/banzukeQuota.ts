@@ -16,17 +16,10 @@ import {
   type MovementEvent,
   type SanyakuCounts,
 } from "@/engine/types/banzuke";
-import {
-  formatRank,
-} from "@/engine/banzuke/banzukeHelpers";
-import {
-  DIVISION_QUOTA,
-  JONIDAN_MAX,
-  JONOKUCHI_MIN,
-} from "@/constants/engine/banzuke";
+import { formatRank } from "@/engine/banzuke/banzukeHelpers";
+import { DIVISION_QUOTA, JONIDAN_MAX, JONOKUCHI_MIN } from "@/constants/engine/banzuke";
 import { buildFullSlotTemplate } from "@/engine/banzuke/banzukeTemplate";
 import type { ScoredCandidate } from "./banzukeScoring";
-
 
 const SLOT_TIER_BY_DIVISION: Record<string, number> = {
   makuuchi: 5,
@@ -34,7 +27,6 @@ const SLOT_TIER_BY_DIVISION: Record<string, number> = {
   makushita: 7,
   sandanme: 8,
 };
-
 
 /**
  * Dynamic division capacity: scale lower divisions to the active field so no

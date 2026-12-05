@@ -178,8 +178,8 @@ export function PastBashosTab({ world }: { world: WorldState }) {
                         {basho.attendance.totalAttendance.toLocaleString("en-US")}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        {basho.attendance.selloutDays}/15 sellout ·{" "}
-                        {basho.attendance.fullHouseDays}/15 full house
+                        {basho.attendance.selloutDays}/15 sellout · {basho.attendance.fullHouseDays}
+                        /15 full house
                       </p>
                     </div>
                   )}

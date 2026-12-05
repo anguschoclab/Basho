@@ -156,10 +156,12 @@ export function processYearlyEraDrift(world: WorldState): StateImpact {
       impact: 40,
       tags: ["meta", "era", "feature"],
     };
-    builder.updateEconomy({ mediaState: {
-      ...world.economy.mediaState,
-      headlines: [...world.economy.mediaState.headlines, headline].slice(-250),
-    } });
+    builder.updateEconomy({
+      mediaState: {
+        ...world.economy.mediaState,
+        headlines: [...world.economy.mediaState.headlines, headline].slice(-250),
+      },
+    });
   }
 
   return builder.build();

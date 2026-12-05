@@ -205,7 +205,9 @@ function GlobalCupCard({ world }: { world: WorldState }) {
         {
           label: "Nations",
           value: new Set(
-            world.competition.globalCup.participants.map((p: { nationality: string }) => p.nationality)
+            world.competition.globalCup.participants.map(
+              (p: { nationality: string }) => p.nationality
+            )
           ).size,
         },
         ...(world.competition.globalCup.championId

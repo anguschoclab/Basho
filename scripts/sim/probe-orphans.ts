@@ -32,8 +32,7 @@ for (let y = 0; y < years; y++) {
   );
   const fresh = orphans.filter((r) => !reported.has(r.id));
   console.log(
-    `yr ${world.year}: orphans=${orphans.length}` +
-      (fresh.length ? ` (+${fresh.length} new)` : "")
+    `yr ${world.year}: orphans=${orphans.length}` + (fresh.length ? ` (+${fresh.length} new)` : "")
   );
   for (const r of fresh) {
     reported.add(r.id);

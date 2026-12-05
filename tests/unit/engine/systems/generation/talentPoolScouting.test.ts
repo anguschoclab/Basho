@@ -111,9 +111,9 @@ describe("listVisibleCandidates", () => {
     const world = makeMockWorld({
       recruitment: {
         talentPool: makeTalentPool(
-        { c1, c2 },
-        { high_school: { candidatesVisible: ["c1", "c2"], candidatesHidden: [] } }
-      ),
+          { c1, c2 },
+          { high_school: { candidatesVisible: ["c1", "c2"], candidatesHidden: [] } }
+        ),
       },
       economy: {},
     } as any);
@@ -132,9 +132,9 @@ describe("listVisibleCandidates", () => {
     const world = makeMockWorld({
       recruitment: {
         talentPool: makeTalentPool(
-        { c1, c2 },
-        { foreign: { candidatesVisible: ["c1", "c2"], candidatesHidden: [] } }
-      ),
+          { c1, c2 },
+          { foreign: { candidatesVisible: ["c1", "c2"], candidatesHidden: [] } }
+        ),
       },
       economy: {},
       playerHeyaId: "h1",
@@ -152,9 +152,9 @@ describe("listVisibleCandidates", () => {
     const world = makeMockWorld({
       recruitment: {
         talentPool: makeTalentPool(
-        { c1, c2 },
-        { foreign: { candidatesVisible: ["c1", "c2"], candidatesHidden: [] } }
-      ),
+          { c1, c2 },
+          { foreign: { candidatesVisible: ["c1", "c2"], candidatesHidden: [] } }
+        ),
       },
       economy: {},
     } as any);
@@ -168,9 +168,9 @@ describe("listVisibleCandidates", () => {
     const world = makeMockWorld({
       recruitment: {
         talentPool: makeTalentPool(
-        { c1 },
-        { high_school: { candidatesVisible: ["c1", "ghost"], candidatesHidden: [] } }
-      ),
+          { c1 },
+          { high_school: { candidatesVisible: ["c1", "ghost"], candidatesHidden: [] } }
+        ),
       },
       economy: {},
     } as any);

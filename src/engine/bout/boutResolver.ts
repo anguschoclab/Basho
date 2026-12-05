@@ -243,7 +243,14 @@ export function resolveBout(
     }
   }
 
-  const { eastBout, westBout } = buildBoutClones(east, west, eastRivalry, westRivalry, basho, world);
+  const { eastBout, westBout } = buildBoutClones(
+    east,
+    west,
+    eastRivalry,
+    westRivalry,
+    basho,
+    world
+  );
 
   const { eastTactic, westTactic, ctxFinal } = resolveSideTactics(
     bout,
@@ -338,7 +345,11 @@ export function resolveBout(
     (basho.bashoName ?? basho.name) as BashoName | undefined,
     bout.day,
     `${result.boutId}-pbp`,
-    world || ({ competition: {}, narrative: { events: { version: "1.0.0", log: [], dedupe: {} } } } as unknown as WorldState)
+    world ||
+      ({
+        competition: {},
+        narrative: { events: { version: "1.0.0", log: [], dedupe: {} } },
+      } as unknown as WorldState)
   );
 
   if (!world) {
@@ -365,7 +376,10 @@ function buildBoutClones(
   const cloneFor = (r: Rikishi, rivalry: { heat: number; spite: number }) =>
     applyDohyoCondition(
       applyHometownBonus(
-        applyCulturalBoutEffect(world, applyCompetingInjuryPenalty(applyRivalryToRikishi(r, rivalry))),
+        applyCulturalBoutEffect(
+          world,
+          applyCompetingInjuryPenalty(applyRivalryToRikishi(r, rivalry))
+        ),
         hometownTier(r.origin, bashoLocation)
       ),
       basho.dohyoCondition

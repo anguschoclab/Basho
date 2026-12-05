@@ -42,7 +42,7 @@ function worldWithPairing(year: number) {
       ["h1", makeMockHeya("h1")],
       ["h2", makeMockHeya("h2")],
     ]),
-    economy: { mediaState: createDefaultMediaState() }
+    economy: { mediaState: createDefaultMediaState() },
   });
 }
 
@@ -122,7 +122,7 @@ describe("governance headline id uniqueness (V18)", () => {
       year: 2025,
       week: 10,
       heyas: new Map([["h1", makeMockHeya("h1")]]),
-      economy: { mediaState: createDefaultMediaState() }
+      economy: { mediaState: createDefaultMediaState() },
     });
 
     const w1 = resolveImpacts(world, [
@@ -154,7 +154,7 @@ describe("governance headline id uniqueness (V18)", () => {
       year: 2025,
       week: 10,
       heyas: new Map([["h1", makeMockHeya("h1")]]),
-      economy: { mediaState: createDefaultMediaState() }
+      economy: { mediaState: createDefaultMediaState() },
     });
 
     const w1 = resolveImpacts(world, [reportScandal(world, "h1", "minor", "same misconduct")]);
@@ -173,7 +173,7 @@ describe("governance headline id uniqueness (V18)", () => {
       year: 2025,
       week: 10,
       heyas: new Map([["h1", makeMockHeya("h1")]]),
-      economy: { mediaState: createDefaultMediaState() }
+      economy: { mediaState: createDefaultMediaState() },
     });
 
     const i1 = generateGovernanceHeadline({
@@ -203,23 +203,25 @@ describe("governance headline id uniqueness (V18)", () => {
       year: 2025,
       week: 10,
       heyas: new Map([["h1", makeMockHeya("h1")]]),
-      economy: { mediaState: {
-        ...createDefaultMediaState(),
-        headlines: Array.from({ length: 250 }, (_, i) => ({
-          id: `MH-OLD${i}`,
-          week: 9,
-          tier: "local" as const,
-          beat: "feature" as const,
-          tone: "neutral" as const,
-          rikishiIds: [],
-          heyaIds: [],
-          title: `old ${i}`,
-          subtitle: "",
-          impact: 10,
-          tags: [],
-        })),
-        headlineSeq: 250,
-      } }
+      economy: {
+        mediaState: {
+          ...createDefaultMediaState(),
+          headlines: Array.from({ length: 250 }, (_, i) => ({
+            id: `MH-OLD${i}`,
+            week: 9,
+            tier: "local" as const,
+            beat: "feature" as const,
+            tone: "neutral" as const,
+            rikishiIds: [],
+            heyaIds: [],
+            title: `old ${i}`,
+            subtitle: "",
+            impact: 10,
+            tags: [],
+          })),
+          headlineSeq: 250,
+        },
+      },
     });
 
     const w1 = resolveImpacts(world, [

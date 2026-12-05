@@ -16,8 +16,7 @@ import {
 } from "@/components/stable/StableHealthPanelSections";
 
 /**
- * stable health panel.
- *  * @param { heya, oyakata, oyakataQuirks, oyakataTraits } - The component props.
+ * Renders the stable health panel.
  */
 export function StableHealthPanel({
   heya,

@@ -148,13 +148,12 @@ describe("tickWeekTalentPool — unsigned-candidate withdrawal", () => {
     // Force the scouting withdrawal roll to fire — other pool systems get the
     // real RNG (they need uuid() etc.).
     const realGetSystemRNG = RNGRegistry.getSystemRNG.bind(RNGRegistry);
-    vi.spyOn(RNGRegistry, "getSystemRNG").mockImplementation(
-      (w, system, cadence) =>
-        cadence?.startsWith("withdraw_")
-          ? ({ next: () => 0.0001, bool: () => true } as unknown as ReturnType<
-              typeof RNGRegistry.getSystemRNG
-            >)
-          : realGetSystemRNG(w, system, cadence)
+    vi.spyOn(RNGRegistry, "getSystemRNG").mockImplementation((w, system, cadence) =>
+      cadence?.startsWith("withdraw_")
+        ? ({ next: () => 0.0001, bool: () => true } as unknown as ReturnType<
+            typeof RNGRegistry.getSystemRNG
+          >)
+        : realGetSystemRNG(w, system, cadence)
     );
 
     const impact = tickWeekTalentPool(world);
@@ -167,7 +166,9 @@ describe("tickWeekTalentPool — unsigned-candidate withdrawal", () => {
       expect(resolved.recruitment.talentPool!.pools[pt].candidatesVisible).not.toContain(oldId);
       expect(resolved.recruitment.talentPool!.pools[pt].candidatesHidden).not.toContain(oldId);
     }
-    expect(resolved.recruitment.talentPool!.candidates[youngId].availabilityState).toBe("available");
+    expect(resolved.recruitment.talentPool!.candidates[youngId].availabilityState).toBe(
+      "available"
+    );
     expect(resolved.recruitment.talentPool!.pools.high_school.candidatesVisible).toContain(youngId);
   });
 
@@ -201,20 +202,21 @@ describe("tickWeekTalentPool — unsigned-candidate withdrawal", () => {
     tp.pools.high_school.candidatesVisible = [domesticId];
 
     const realGetSystemRNG = RNGRegistry.getSystemRNG.bind(RNGRegistry);
-    vi.spyOn(RNGRegistry, "getSystemRNG").mockImplementation(
-      (w, system, cadence) =>
-        cadence?.startsWith("withdraw_")
-          ? ({ next: () => 0.0001, bool: () => true } as unknown as ReturnType<
-              typeof RNGRegistry.getSystemRNG
-            >)
-          : realGetSystemRNG(w, system, cadence)
+    vi.spyOn(RNGRegistry, "getSystemRNG").mockImplementation((w, system, cadence) =>
+      cadence?.startsWith("withdraw_")
+        ? ({ next: () => 0.0001, bool: () => true } as unknown as ReturnType<
+            typeof RNGRegistry.getSystemRNG
+          >)
+        : realGetSystemRNG(w, system, cadence)
     );
 
     const impact = tickWeekTalentPool(world);
     const resolved = resolveImpacts(world, [impact]);
 
     expect(resolved.recruitment.talentPool!.candidates[domesticId]).toBeUndefined();
-    expect(resolved.recruitment.talentPool!.candidates[foreignId].availabilityState).toBe("available");
+    expect(resolved.recruitment.talentPool!.candidates[foreignId].availabilityState).toBe(
+      "available"
+    );
     expect(resolved.recruitment.talentPool!.pools.foreign.candidatesVisible).toContain(foreignId);
   });
 });

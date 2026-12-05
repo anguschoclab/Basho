@@ -48,7 +48,7 @@ describe("myoseki 105-cap", () => {
       year: 2025,
       rikishi: new Map([["vet", retiree]]),
       heyas: new Map([["h1", heya]]),
-      economy: { myosekiMarket: exhaustedMarket() as never }
+      economy: { myosekiMarket: exhaustedMarket() as never },
     });
     const builder = createImpactBuilder("test");
     processRetireeOyakataConversion(world, retiree, builder);
@@ -74,7 +74,7 @@ describe("jun-toshiyori / ichidai-toshiyori (stock exhausted)", () => {
       year: 2025,
       rikishi: new Map([["oz", retiree]]),
       heyas: new Map([["h1", heya]]),
-      economy: { myosekiMarket: exhaustedMarket() as never }
+      economy: { myosekiMarket: exhaustedMarket() as never },
     });
     const builder = createImpactBuilder("test");
     processRetireeOyakataConversion(world, retiree, builder);
@@ -101,7 +101,7 @@ describe("jun-toshiyori / ichidai-toshiyori (stock exhausted)", () => {
       year: 2025,
       rikishi: new Map([["yz", retiree]]),
       heyas: new Map([["h1", heya]]),
-      economy: { myosekiMarket: exhaustedMarket() as never }
+      economy: { myosekiMarket: exhaustedMarket() as never },
     });
     const builder = createImpactBuilder("test");
     processRetireeOyakataConversion(world, retiree, builder);
@@ -135,7 +135,7 @@ describe("intai-kin retirement payment", () => {
       year: 2025,
       rikishi: new Map([["yz2", retiree]]),
       heyas: new Map([["h1", heya]]),
-      economy: { myosekiMarket: { stocks: {}, history: [] } as never }
+      economy: { myosekiMarket: { stocks: {}, history: [] } as never },
     });
     const builder = createImpactBuilder("test");
     retireRikishiFully(world, retiree, "Age", builder);
@@ -167,7 +167,7 @@ describe("intai-kin retirement payment", () => {
       year: 2025,
       rikishi: new Map([["ld", retiree]]),
       heyas: new Map([["h1", heya]]),
-      economy: { myosekiMarket: { stocks: {}, history: [] } as never }
+      economy: { myosekiMarket: { stocks: {}, history: [] } as never },
     });
     const builder = createImpactBuilder("test");
     retireRikishiFully(world, retiree, "Age", builder);

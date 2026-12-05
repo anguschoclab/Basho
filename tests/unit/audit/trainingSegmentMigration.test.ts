@@ -68,7 +68,7 @@ describe("WorldState training segment — structural contract", () => {
     }
     expect(
       "trainingState" in segment,
-      'inner per-heya map must be named "heyaStates", not "trainingState"',
+      'inner per-heya map must be named "heyaStates", not "trainingState"'
     ).toBe(false);
   });
 
@@ -87,7 +87,7 @@ describe("WorldState training segment — structural contract", () => {
     for (const key of LEGACY_FLAT_FIELDS) {
       expect(
         key in world,
-        `legacy flat field "${key}" still present on world — migration incomplete`,
+        `legacy flat field "${key}" still present on world — migration incomplete`
       ).toBe(false);
     }
   });
@@ -98,7 +98,7 @@ describe("WorldState training segment — structural contract", () => {
     for (const key of LEGACY_FLAT_FIELDS) {
       expect(
         map.includes(key),
-        `segmentation map still classifies flat field "${key}" as top-level`,
+        `segmentation map still classifies flat field "${key}" as top-level`
       ).toBe(false);
     }
   });

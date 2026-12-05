@@ -19,9 +19,9 @@ describe("impactHasEffects", () => {
   });
 
   it("treats metadata-only impacts as effect-free", () => {
-    expect(
-      impactHasEffects({ metadata: { source: "test", timestamp: 1 } } as StateImpact)
-    ).toBe(false);
+    expect(impactHasEffects({ metadata: { source: "test", timestamp: 1 } } as StateImpact)).toBe(
+      false
+    );
   });
 
   it("treats empty channel objects as effect-free", () => {
@@ -34,9 +34,7 @@ describe("impactHasEffects", () => {
     expect(impactHasEffects({ entities: { rikishiUpdates: new Map() } })).toBe(false);
     expect(impactHasEffects({ personIdentityUpserts: new Map() })).toBe(false);
     expect(impactHasEffects({ culturePatches: new Map() })).toBe(false);
-    expect(
-      impactHasEffects({ arrayAppends: [{ field: "governanceLog", items: [] }] })
-    ).toBe(false);
+    expect(impactHasEffects({ arrayAppends: [{ field: "governanceLog", items: [] }] })).toBe(false);
   });
 
   it("detects worldFields payloads", () => {
@@ -44,9 +42,7 @@ describe("impactHasEffects", () => {
   });
 
   it("detects recruitmentUpdates payloads — the segmentation blindness class", () => {
-    expect(
-      impactHasEffects({ recruitmentUpdates: { activeScoutMissions: [] } })
-    ).toBe(true);
+    expect(impactHasEffects({ recruitmentUpdates: { activeScoutMissions: [] } })).toBe(true);
   });
 
   it("detects runtimeUpdates payloads", () => {
@@ -54,37 +50,29 @@ describe("impactHasEffects", () => {
   });
 
   it("detects entity updates", () => {
-    expect(
-      impactHasEffects({ entities: { heyaUpdates: new Map([["h1", { funds: 5 }]]) } })
-    ).toBe(true);
+    expect(impactHasEffects({ entities: { heyaUpdates: new Map([["h1", { funds: 5 }]]) } })).toBe(
+      true
+    );
   });
 
   it("detects collection operations", () => {
-    expect(
-      impactHasEffects({ collections: { rikishiToRemove: ["r1"] } })
-    ).toBe(true);
+    expect(impactHasEffects({ collections: { rikishiToRemove: ["r1"] } })).toBe(true);
   });
 
   it("detects deletedEntities", () => {
-    expect(
-      impactHasEffects({ deletedEntities: { staff: ["s1"] } as never })
-    ).toBe(true);
+    expect(impactHasEffects({ deletedEntities: { staff: ["s1"] } as never })).toBe(true);
   });
 
   it("detects events", () => {
     expect(
       impactHasEffects({
-        events: [
-          { type: "NPC_MANAGER_DECISION", category: "narrative", data: {} },
-        ] as never,
+        events: [{ type: "NPC_MANAGER_DECISION", category: "narrative", data: {} }] as never,
       })
     ).toBe(true);
   });
 
   it("detects personIdentityUpserts and culturePatches", () => {
-    expect(
-      impactHasEffects({ personIdentityUpserts: new Map([["p1", {} as never]]) })
-    ).toBe(true);
+    expect(impactHasEffects({ personIdentityUpserts: new Map([["p1", {} as never]]) })).toBe(true);
     expect(impactHasEffects({ culturePatches: new Map([["h1", {}]]) })).toBe(true);
   });
 

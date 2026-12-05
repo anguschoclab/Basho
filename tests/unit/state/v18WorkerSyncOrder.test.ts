@@ -65,10 +65,12 @@ function activeBashoWorld(): WorldState {
         ["west", { wins: 0, losses: 0 }],
       ]),
     }),
-    economy: { sponsorPool: {
-      sponsors: new Map(),
-      koenkais: new Map(),
-    } as unknown as SponsorPool },
+    economy: {
+      sponsorPool: {
+        sponsors: new Map(),
+        koenkais: new Map(),
+      } as unknown as SponsorPool,
+    },
     rivalriesState: { pairs: {}, version: "1.0.0" } as never,
   });
 }
@@ -115,7 +117,10 @@ describe("V18 worker sync ordering — uiWorldRevision must beat TICK_DAY", () =
   });
 
   afterEach(() => {
-    useGameStore.setState({ onWorldUpdated: null, worldSync: toWorldSyncSnapshot(createWorldSyncState()) });
+    useGameStore.setState({
+      onWorldUpdated: null,
+      worldSync: toWorldSyncSnapshot(createWorldSyncState()),
+    });
   });
 
   it("handleSimDay: LOAD_WORLD carrying the post-bout world reaches the worker before TICK_DAY", () => {

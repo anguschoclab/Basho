@@ -18,10 +18,6 @@ interface HoFTimelineProps {
   rikishiMap: Map<string, HofTimelineEntry>;
 }
 
-/**
- * ho f timeline.
- *  * @param { inductees, rikishiMap } - The component props.
- */
 /** Inline portrait used in the induction timeline. */
 function TimelinePortrait({
   inductee,
@@ -46,6 +42,7 @@ function TimelinePortrait({
   );
 }
 
+/** Renders a horizontal timeline of Hall of Fame inductions grouped by year. */
 export function HoFTimeline({ inductees, rikishiMap }: HoFTimelineProps) {
   const yearGroups = useMemo(() => {
     const map = new Map<number, HoFInductee[]>();

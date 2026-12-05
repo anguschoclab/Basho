@@ -73,9 +73,7 @@ describe("no rematches outside ketteisen", () => {
     const pool = [mk("a", "heya-a"), mk("b", "heya-b")];
     for (const r of pool) basho.standings.set(r.id, { wins: 5, losses: 3 });
     const pairings = buildSwissTorikumi(basho, pool, { seed: "t", day: 9 });
-    const rematch = pairings.filter(
-      (p) => [p.eastId, p.westId].sort().join("|") === "a|b"
-    );
+    const rematch = pairings.filter((p) => [p.eastId, p.westId].sort().join("|") === "a|b");
     expect(rematch).toHaveLength(0);
   });
 });

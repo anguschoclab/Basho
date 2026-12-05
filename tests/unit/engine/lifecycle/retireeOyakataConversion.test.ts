@@ -32,7 +32,7 @@ describe("processRetireeOyakataConversion — guard conditions", () => {
       year: 2025,
       rikishi: new Map([["young", retiree]]),
       heyas: new Map([["h1", heya]]),
-      economy: { myosekiMarket: { stocks: {}, history: [] } as any }
+      economy: { myosekiMarket: { stocks: {}, history: [] } as any },
     });
     const builder = createImpactBuilder("test");
     const beforeOyakata = world.oyakata?.size ?? 0;
@@ -56,7 +56,7 @@ describe("processRetireeOyakataConversion — guard conditions", () => {
       year: 2025,
       rikishi: new Map([["journeyman", retiree]]),
       heyas: new Map([["h1", heya]]),
-      economy: { myosekiMarket: { stocks: {}, history: [] } as any }
+      economy: { myosekiMarket: { stocks: {}, history: [] } as any },
     });
     const builder = createImpactBuilder("test");
     const beforeOyakata = world.oyakata?.size ?? 0;
@@ -81,7 +81,7 @@ describe("processRetireeOyakataConversion — guard conditions", () => {
       year: 2025,
       rikishi: new Map([["seki", retiree]]),
       heyas: new Map([["h1", heya]]),
-      economy: { myosekiMarket: { stocks: {}, history: [] } as any }
+      economy: { myosekiMarket: { stocks: {}, history: [] } as any },
     });
     const builder = createImpactBuilder("test");
     const beforeOyakata = world.oyakata?.size ?? 0;
@@ -106,7 +106,7 @@ describe("processRetireeOyakataConversion — guard conditions", () => {
       year: 2025,
       rikishi: new Map([["veteran", retiree]]),
       heyas: new Map([["h1", heya]]),
-      economy: { myosekiMarket: { stocks: {}, history: [] } as any }
+      economy: { myosekiMarket: { stocks: {}, history: [] } as any },
     });
     const builder = createImpactBuilder("test");
     const beforeOyakata = world.oyakata?.size ?? 0;
@@ -124,7 +124,7 @@ describe("processRetireeOyakataConversion — citizenship gate (JSA rule: Japane
       year: 2025,
       rikishi: new Map([[retiree.id, retiree]]),
       heyas: new Map([["h1", makeMockHeya("h1", { rikishiIds: [retiree.id] })]]),
-      economy: { myosekiMarket: { stocks: {}, history: [] } as any }
+      economy: { myosekiMarket: { stocks: {}, history: [] } as any },
     });
 
   it("blocks an accomplished retiree who is still a foreign national", () => {
@@ -184,7 +184,7 @@ describe("processRetireeOyakataConversion — myoseki market", () => {
       year: 2025,
       rikishi: new Map([["legend", retiree]]),
       heyas: new Map([["h1", heya]]),
-      economy: { myosekiMarket: undefined as any }
+      economy: { myosekiMarket: undefined as any },
     });
     const builder = createImpactBuilder("test");
 
@@ -212,20 +212,22 @@ describe("processRetireeOyakataConversion — myoseki market", () => {
       year: 2025,
       rikishi: new Map([["legend2", retiree]]),
       heyas: new Map([["h1", heya]]),
-      economy: { myosekiMarket: {
-        stocks: {
-          [stockId]: {
-            id: stockId,
-            name: "TestElder",
-            prestigeTier: "modest",
-            ownerId: "JSA",
-            holderId: "JSA",
-            status: "available",
-            askingPrice: 100_000_000,
+      economy: {
+        myosekiMarket: {
+          stocks: {
+            [stockId]: {
+              id: stockId,
+              name: "TestElder",
+              prestigeTier: "modest",
+              ownerId: "JSA",
+              holderId: "JSA",
+              status: "available",
+              askingPrice: 100_000_000,
+            },
           },
-        },
-        history: [],
-      } as any }
+          history: [],
+        } as any,
+      },
     });
     const builder = createImpactBuilder("test");
 
@@ -253,7 +255,7 @@ describe("processRetireeOyakataConversion — myoseki market", () => {
       year: 2025,
       rikishi: new Map([["legend3", retiree]]),
       heyas: new Map([["h1", heya]]),
-      economy: { myosekiMarket: { stocks: {}, history: [] } as any }
+      economy: { myosekiMarket: { stocks: {}, history: [] } as any },
     });
     const builder = createImpactBuilder("test");
 
@@ -280,20 +282,22 @@ describe("processRetireeOyakataConversion — myoseki market", () => {
       year: 2025,
       rikishi: new Map([["reserved", retiree]]),
       heyas: new Map([["h1", heya]]),
-      economy: { myosekiMarket: {
-        stocks: {
-          "MY-reserve": {
-            id: "MY-reserve",
-            name: "ReserveElder",
-            prestigeTier: "respected",
-            ownerId: "reserved",
-            holderId: "reserved",
-            status: "held",
-            ichimon: "Dewanoumi",
+      economy: {
+        myosekiMarket: {
+          stocks: {
+            "MY-reserve": {
+              id: "MY-reserve",
+              name: "ReserveElder",
+              prestigeTier: "respected",
+              ownerId: "reserved",
+              holderId: "reserved",
+              status: "held",
+              ichimon: "Dewanoumi",
+            },
           },
-        },
-        history: [],
-      } as any }
+          history: [],
+        } as any,
+      },
     });
     const builder = createImpactBuilder("test");
 
@@ -329,7 +333,7 @@ describe("processRetireeOyakataConversion — myoseki market", () => {
       year: 2025,
       rikishi: new Map([["legend4", retiree]]),
       heyas: new Map([["h1", heya]]),
-      economy: { myosekiMarket: { stocks: {}, history: [] } as any }
+      economy: { myosekiMarket: { stocks: {}, history: [] } as any },
     });
     const builder = createImpactBuilder("test");
 
@@ -357,7 +361,7 @@ describe("processRetireeOyakataConversion — oyakata generation", () => {
       year: 2025,
       rikishi: new Map([["legend5", retiree]]),
       heyas: new Map([["h1", heya]]),
-      economy: { myosekiMarket: { stocks: {}, history: [] } as any }
+      economy: { myosekiMarket: { stocks: {}, history: [] } as any },
     });
     const builder = createImpactBuilder("test");
 
@@ -386,7 +390,7 @@ describe("processRetireeOyakataConversion — oyakata generation", () => {
       year: 2025,
       rikishi: new Map([["legend6", retiree]]),
       heyas: new Map([["h1", heya]]),
-      economy: { myosekiMarket: { stocks: {}, history: [] } as any }
+      economy: { myosekiMarket: { stocks: {}, history: [] } as any },
     });
     const builder = createImpactBuilder("test");
 
@@ -421,7 +425,7 @@ describe("processRetireeOyakataConversion — stable founding", () => {
       year: 2025,
       rikishi: new Map([["legend7", retiree]]),
       heyas,
-      economy: { myosekiMarket: { stocks: {}, history: [] } as any }
+      economy: { myosekiMarket: { stocks: {}, history: [] } as any },
     });
     const builder = createImpactBuilder("test");
     const beforeHeyaCount = world.heyas.size;
@@ -664,7 +668,9 @@ describe("evaluateFoundingEligibility — JSA waiver below HEYA_COUNT_FLOOR", ()
   };
 
   it("waives a sanctioned parent below HEYA_COUNT_FLOOR — JSA affiliates the founder directly", () => {
-    const heyas = new Map([["parent", makeMockHeya("parent", { funds: 100_000_000, welfareState: sanctionedWelfare })]]);
+    const heyas = new Map([
+      ["parent", makeMockHeya("parent", { funds: 100_000_000, welfareState: sanctionedWelfare })],
+    ]);
     const world = makeMockWorld({ year: 2025, heyas });
     const retiree = accomplished({ economics: { retirementFund: 1_000_000 } as any });
     const e = evaluateFoundingEligibility(world, retiree);
@@ -675,7 +681,12 @@ describe("evaluateFoundingEligibility — JSA waiver below HEYA_COUNT_FLOOR", ()
   });
 
   it("a sanctioned rich parent cannot sponsor — falls through to JSA backing", () => {
-    const heyas = new Map([["parent", makeMockHeya("parent", { funds: FOUNDING_SEED_FUNDS * 2, welfareState: sanctionedWelfare })]]);
+    const heyas = new Map([
+      [
+        "parent",
+        makeMockHeya("parent", { funds: FOUNDING_SEED_FUNDS * 2, welfareState: sanctionedWelfare }),
+      ],
+    ]);
     const world = makeMockWorld({ year: 2025, heyas });
     const retiree = accomplished({ economics: { retirementFund: 1_000_000 } as any });
     const e = evaluateFoundingEligibility(world, retiree);
@@ -695,7 +706,10 @@ describe("evaluateFoundingEligibility — JSA waiver below HEYA_COUNT_FLOOR", ()
 
   it("waives a missing parent below HEYA_COUNT_FLOOR — orphan founds under JSA affiliation", () => {
     const world = makeMockWorld({ year: 2025, heyas: new Map() });
-    const retiree = accomplished({ heyaId: "ghost-parent", economics: { retirementFund: 1_000_000 } as any });
+    const retiree = accomplished({
+      heyaId: "ghost-parent",
+      economics: { retirementFund: 1_000_000 } as any,
+    });
     const e = evaluateFoundingEligibility(world, retiree);
     expect(e.canFound).toBe(true);
     expect(e.jsaBacked).toBe(true);
@@ -705,7 +719,10 @@ describe("evaluateFoundingEligibility — JSA waiver below HEYA_COUNT_FLOOR", ()
 
   it("an orphan founder self-funds without JSA backing when personally solvent", () => {
     const world = makeMockWorld({ year: 2025, heyas: new Map() });
-    const retiree = accomplished({ heyaId: "ghost-parent", economics: { retirementFund: FOUNDING_SEED_FUNDS } as any });
+    const retiree = accomplished({
+      heyaId: "ghost-parent",
+      economics: { retirementFund: FOUNDING_SEED_FUNDS } as any,
+    });
     const e = evaluateFoundingEligibility(world, retiree);
     expect(e.canFound).toBe(true);
     expect(e.jsaBacked).toBe(false);
@@ -782,7 +799,10 @@ describe("maybeFoundStable — orphan and sanctioned foundings", () => {
     const world = makeMockWorld({
       year: 2025,
       heyas: new Map([["parent", parent]]),
-      rikishi: new Map([["jr1", jr1], ["jr2", jr2]]),
+      rikishi: new Map([
+        ["jr1", jr1],
+        ["jr2", jr2],
+      ]),
     });
     const retiree = mockRikishi("candidate", {
       heyaId: "parent",
@@ -859,16 +879,14 @@ describe("processRetireeOyakataConversion — saturated kabu market (founding ga
       year: 2025,
       rikishi: new Map([["fallen", retiree]]),
       heyas: new Map([["h1", heya]]),
-      economy: { myosekiMarket: saturatedMarket() }
+      economy: { myosekiMarket: saturatedMarket() },
     });
     const builder = createImpactBuilder("test");
 
     processRetireeOyakataConversion(world, retiree, builder);
     const next = resolveImpacts(world, [builder.build()]);
 
-    const newOyakata = Array.from(next.oyakata?.values() ?? []).find(
-      (o) => o.heyaId === "h1"
-    );
+    const newOyakata = Array.from(next.oyakata?.values() ?? []).find((o) => o.heyaId === "h1");
     expect(newOyakata).toBeDefined();
     expect(newOyakata?.elderStatus).toBe("jun_toshiyori");
   });
@@ -888,7 +906,7 @@ describe("processRetireeOyakataConversion — saturated kabu market (founding ga
       year: 2025,
       rikishi: new Map([["lifer", retiree]]),
       heyas: new Map([["h1", heya]]),
-      economy: { myosekiMarket: saturatedMarket() }
+      economy: { myosekiMarket: saturatedMarket() },
     });
     const builder = createImpactBuilder("test");
     const beforeOyakata = world.oyakata?.size ?? 0;

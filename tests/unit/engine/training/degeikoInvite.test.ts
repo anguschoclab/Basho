@@ -70,10 +70,14 @@ describe("requestDegeiko — player as host", () => {
       requestDegeiko(world, "heya_npc_a", "heya_player", ["r_guest1", "r_guest2"]),
     ]);
     next = resolveImpacts(next, [evaluatePendingDecisions(next)]);
-    const invite = (next.decisions.pendingDecisions ?? []).find((d) => d.type === "degeiko_invite")!;
+    const invite = (next.decisions.pendingDecisions ?? []).find(
+      (d) => d.type === "degeiko_invite"
+    )!;
     next = resolveImpacts(next, [resolveLoopDecision(next, invite.id, "accept")]);
 
-    expect(next.training.heyaStates?.get("heya_npc_a")?.pendingDegeiko?.targetHeyaId).toBe("heya_player");
+    expect(next.training.heyaStates?.get("heya_npc_a")?.pendingDegeiko?.targetHeyaId).toBe(
+      "heya_player"
+    );
     expect(next.decisions.pendingDegeikoInvites ?? []).toHaveLength(0);
   });
 
@@ -83,12 +87,16 @@ describe("requestDegeiko — player as host", () => {
       requestDegeiko(world, "heya_npc_a", "heya_player", ["r_guest1"]),
     ]);
     next = resolveImpacts(next, [evaluatePendingDecisions(next)]);
-    const invite = (next.decisions.pendingDecisions ?? []).find((d) => d.type === "degeiko_invite")!;
+    const invite = (next.decisions.pendingDecisions ?? []).find(
+      (d) => d.type === "degeiko_invite"
+    )!;
     next = resolveImpacts(next, [resolveLoopDecision(next, invite.id, "decline")]);
 
     expect(next.training.heyaStates?.get("heya_npc_a")?.pendingDegeiko).toBeUndefined();
     expect(next.decisions.pendingDegeikoInvites ?? []).toHaveLength(0);
-    const declined = (next.narrative.events?.log ?? []).filter((e) => e.type === "DEGEIKO_DECLINED");
+    const declined = (next.narrative.events?.log ?? []).filter(
+      (e) => e.type === "DEGEIKO_DECLINED"
+    );
     expect(declined.length).toBeGreaterThan(0);
   });
 });

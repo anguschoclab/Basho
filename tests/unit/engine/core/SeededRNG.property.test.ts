@@ -18,7 +18,7 @@ const NUM_RUNS = 50;
 const rangeArb = fc
   .tuple(
     fc.integer({ min: -(2 ** 31), max: 2 ** 31 }),
-    fc.integer({ min: -(2 ** 31), max: 2 ** 31 }),
+    fc.integer({ min: -(2 ** 31), max: 2 ** 31 })
   )
   .map(([a, b]): [number, number] => (a <= b ? [a, b] : [b, a]));
 
@@ -39,7 +39,7 @@ describe("SeededRNG properties", () => {
           expect(v).toBeLessThan(1);
         }
       }),
-      { numRuns: NUM_RUNS },
+      { numRuns: NUM_RUNS }
     );
   });
 
@@ -54,7 +54,7 @@ describe("SeededRNG properties", () => {
           expect(v).toBeLessThanOrEqual(max);
         }
       }),
-      { numRuns: NUM_RUNS },
+      { numRuns: NUM_RUNS }
     );
   });
 
@@ -64,7 +64,7 @@ describe("SeededRNG properties", () => {
         const rng = new SeededRNG(seed);
         expect(rng.int(n, n)).toBe(n);
       }),
-      { numRuns: NUM_RUNS },
+      { numRuns: NUM_RUNS }
     );
   });
 
@@ -80,7 +80,7 @@ describe("SeededRNG properties", () => {
           expect(rng2.bool(1)).toBe(true);
         }
       }),
-      { numRuns: NUM_RUNS },
+      { numRuns: NUM_RUNS }
     );
   });
 
@@ -91,7 +91,7 @@ describe("SeededRNG properties", () => {
         const b = stream(rngFromSeed(seed, "training", "drill"), 20);
         expect(a).toEqual(b);
       }),
-      { numRuns: NUM_RUNS },
+      { numRuns: NUM_RUNS }
     );
   });
 
@@ -99,16 +99,19 @@ describe("SeededRNG properties", () => {
     fc.assert(
       fc.property(
         seedArb,
-        fc.tuple(fc.string({ minLength: 1, maxLength: 20 }), fc.string({ minLength: 1, maxLength: 20 })).filter(
-          ([a, b]) => a !== b,
-        ),
+        fc
+          .tuple(
+            fc.string({ minLength: 1, maxLength: 20 }),
+            fc.string({ minLength: 1, maxLength: 20 })
+          )
+          .filter(([a, b]) => a !== b),
         (seed, [labelA, labelB]) => {
           const a = stream(rngFromSeed(seed, "subsys", labelA), 10);
           const b = stream(rngFromSeed(seed, "subsys", labelB), 10);
           expect(a).not.toEqual(b);
-        },
+        }
       ),
-      { numRuns: NUM_RUNS },
+      { numRuns: NUM_RUNS }
     );
   });
 
@@ -120,7 +123,7 @@ describe("SeededRNG properties", () => {
           expect(arr).toContain(rng.pick(arr));
         }
       }),
-      { numRuns: NUM_RUNS },
+      { numRuns: NUM_RUNS }
     );
   });
 
@@ -133,7 +136,7 @@ describe("SeededRNG properties", () => {
         expect(copy.length).toBe(arr.length);
         expect([...copy].sort((x, y) => x - y)).toEqual([...arr].sort((x, y) => x - y));
       }),
-      { numRuns: NUM_RUNS },
+      { numRuns: NUM_RUNS }
     );
   });
 
@@ -149,7 +152,7 @@ describe("SeededRNG properties", () => {
           ids.add(id);
         }
       }),
-      { numRuns: NUM_RUNS },
+      { numRuns: NUM_RUNS }
     );
   });
 });

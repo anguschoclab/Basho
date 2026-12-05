@@ -106,9 +106,11 @@ function standingsWorld(
     day: 12,
     standings: new Map(standings),
   }) as BashoState;
-  const world = makeBoutWorld(east, west, { competition: {
-   basho: basho,
- }}) as FullWorld;
+  const world = makeBoutWorld(east, west, {
+    competition: {
+      basho: basho,
+    },
+  }) as FullWorld;
   world.rikishi.set(leader.id, leader);
   return world;
 }
@@ -369,9 +371,11 @@ describe("P7 — followup_delivered", () => {
         },
       },
     }) as BashoState;
-    const world = makeBoutWorld(east, west, { competition: {
-   basho: basho,
- }}) as FullWorld;
+    const world = makeBoutWorld(east, west, {
+      competition: {
+        basho: basho,
+      },
+    }) as FullWorld;
     const result = narrate(
       east,
       west,
@@ -399,9 +403,11 @@ describe("P7 — followup_delivered", () => {
         },
       },
     }) as BashoState;
-    const world = makeBoutWorld(east, west, { competition: {
-   basho: basho,
- }}) as FullWorld;
+    const world = makeBoutWorld(east, west, {
+      competition: {
+        basho: basho,
+      },
+    }) as FullWorld;
     const result = narrate(
       east,
       west,
@@ -467,9 +473,11 @@ describe("P9 — edge_letdown beat + edgeFailedConversions metric", () => {
         },
       },
     }) as BashoState;
-    const world = makeBoutWorld(east, west, { competition: {
-   basho: basho,
- }}) as FullWorld;
+    const world = makeBoutWorld(east, west, {
+      competition: {
+        basho: basho,
+      },
+    }) as FullWorld;
     // West (loser) pushed east to the edge but east escaped — 2 prior + 1 new = 3.
     const result = narrate(
       east,
@@ -506,14 +514,14 @@ describe("P9 — edge_letdown beat + edgeFailedConversions metric", () => {
     const world = makeBoutWorld(east, west, {
       competition: {
         basho: MockFactory.createBasho({
-        id: "b1",
-        day: 10,
-        bashoName: BASHO,
-        standings: new Map([
-          ["east", { wins: 5, losses: 4 }],
-          ["west", { wins: 5, losses: 4 }],
-        ]),
-      }) as BashoState,
+          id: "b1",
+          day: 10,
+          bashoName: BASHO,
+          standings: new Map([
+            ["east", { wins: 5, losses: 4 }],
+            ["west", { wins: 5, losses: 4 }],
+          ]),
+        }) as BashoState,
       },
     }) as FullWorld;
     const match: MatchSchedule = {
@@ -579,9 +587,11 @@ describe("P11 — mid_basho_return_streak", () => {
       day: 12,
       reenteredOnDay: { "r-east": 9 },
     }) as BashoState;
-    const world = makeBoutWorld(east, west, { competition: {
-   basho: basho,
- }}) as FullWorld;
+    const world = makeBoutWorld(east, west, {
+      competition: {
+        basho: basho,
+      },
+    }) as FullWorld;
     const result = narrate(east, west, world, makeBoutResult({ winner: "east" }), 12);
     const lines = tagged(result, "mid_basho_return");
     expect(lines.length).toBeGreaterThan(0);

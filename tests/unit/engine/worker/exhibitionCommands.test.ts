@@ -66,7 +66,9 @@ describe("Exhibition command — accept/decline via WorldCircuitService", () => 
     world.competition.pendingExhibitions = [invitation];
 
     // Simulate decline: just remove from pending
-    const remaining = (world.competition.pendingExhibitions ?? []).filter((i) => i.id !== invitation.id);
+    const remaining = (world.competition.pendingExhibitions ?? []).filter(
+      (i) => i.id !== invitation.id
+    );
     expect(remaining).toHaveLength(0);
   });
 
@@ -75,7 +77,10 @@ describe("Exhibition command — accept/decline via WorldCircuitService", () => 
     const heyaId = world.playerHeyaId ?? "";
     const rikishiId = Array.from(world.rikishi.keys())[0];
     const invitation = makeInvitation(heyaId);
-    world.competition.pendingExhibitions = [invitation, makeInvitation(heyaId, { id: "ex-test-2" })];
+    world.competition.pendingExhibitions = [
+      invitation,
+      makeInvitation(heyaId, { id: "ex-test-2" }),
+    ];
 
     const impact = WorldCircuitService.processExhibitionResult(
       world,
@@ -86,7 +91,9 @@ describe("Exhibition command — accept/decline via WorldCircuitService", () => 
     const updated = resolveImpacts(world, [impact]);
 
     // Remove the accepted invitation
-    const remaining = (updated.competition.pendingExhibitions ?? []).filter((i) => i.id !== invitation.id);
+    const remaining = (updated.competition.pendingExhibitions ?? []).filter(
+      (i) => i.id !== invitation.id
+    );
     expect(remaining).toHaveLength(1);
     expect(remaining[0].id).toBe("ex-test-2");
   });

@@ -43,10 +43,12 @@ function worldWithSponsors(
   overrides: Partial<WorldState> = {}
 ): WorldState {
   return makeMockWorld({
-    economy: { sponsorPool: {
-      sponsors: new Map(sponsors.map((s) => [s.sponsorId, s])),
-      koenkais: new Map(koenkais.map((k) => [k.koenkaiId, k])),
-    } },
+    economy: {
+      sponsorPool: {
+        sponsors: new Map(sponsors.map((s) => [s.sponsorId, s])),
+        koenkais: new Map(koenkais.map((k) => [k.koenkaiId, k])),
+      },
+    },
     ...overrides,
   });
 }
@@ -69,17 +71,19 @@ describe("countSponsors", () => {
 
   it("should return 0 if sponsorPool.sponsors is missing", () => {
     const world = makeMockWorld({
-      economy: { sponsorPool: {} as SponsorPool }
+      economy: { sponsorPool: {} as SponsorPool },
     });
     expect(countSponsors(world, "heya-1")).toBe(0);
   });
 
   it("should return 0 if there are no sponsors", () => {
     const world = makeMockWorld({
-      economy: { sponsorPool: {
-        sponsors: new Map(),
-        koenkais: new Map(),
-      } }
+      economy: {
+        sponsorPool: {
+          sponsors: new Map(),
+          koenkais: new Map(),
+        },
+      },
     });
     expect(countSponsors(world, "heya-1")).toBe(0);
   });
@@ -122,10 +126,12 @@ describe("countSponsors", () => {
     sponsors.set("s2", sponsor2 as Sponsor);
 
     const world = makeMockWorld({
-      economy: { sponsorPool: {
-        sponsors,
-        koenkais: new Map(),
-      } }
+      economy: {
+        sponsorPool: {
+          sponsors,
+          koenkais: new Map(),
+        },
+      },
     });
 
     expect(countSponsors(world, heyaId)).toBe(2);
@@ -153,10 +159,12 @@ describe("countSponsors", () => {
     sponsors.set("s1", sponsor1 as Sponsor);
 
     const world = makeMockWorld({
-      economy: { sponsorPool: {
-        sponsors,
-        koenkais: new Map(),
-      } }
+      economy: {
+        sponsorPool: {
+          sponsors,
+          koenkais: new Map(),
+        },
+      },
     });
 
     expect(countSponsors(world, heyaId)).toBe(0);
@@ -185,10 +193,12 @@ describe("countSponsors", () => {
     sponsors.set("s1", sponsor1 as Sponsor);
 
     const world = makeMockWorld({
-      economy: { sponsorPool: {
-        sponsors,
-        koenkais: new Map(),
-      } }
+      economy: {
+        sponsorPool: {
+          sponsors,
+          koenkais: new Map(),
+        },
+      },
     });
 
     expect(countSponsors(world, heyaId)).toBe(0);
@@ -212,10 +222,12 @@ describe("countSponsors", () => {
     sponsors.set("s2", sponsor2 as Sponsor);
 
     const world = makeMockWorld({
-      economy: { sponsorPool: {
-        sponsors,
-        koenkais: new Map(),
-      } }
+      economy: {
+        sponsorPool: {
+          sponsors,
+          koenkais: new Map(),
+        },
+      },
     });
 
     expect(countSponsors(world, heyaId)).toBe(0);

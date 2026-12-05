@@ -114,7 +114,13 @@ export function runPipeline(initialWorld: WorldState, phases: PipelinePhase[]): 
   // A2: Lightweight phase timer — only active when __PERF__ flag is set
   const perfEnabled =
     typeof globalThis !== "undefined" && (globalThis as Record<string, unknown>).__PERF__ === true;
-  const perfTrace: Array<{ phaseName: string; durationMs: number; impactSize?: number; computeMs?: number; resolveMs?: number }> = [];
+  const perfTrace: Array<{
+    phaseName: string;
+    durationMs: number;
+    impactSize?: number;
+    computeMs?: number;
+    resolveMs?: number;
+  }> = [];
 
   for (const phase of phases) {
     // Free reference capture — the whole-world restore on failure. Entity-map

@@ -238,7 +238,8 @@ function buildKimariteRows(stats: Record<string, number>): KimaritePercentageRow
 
 /** Techniques view for the current era (globalKimariteStats resets yearly). */
 export const selectKimaritePercentages = createSelector(
-  (world: WorldState): KimaritePercentageRow[] => buildKimariteRows(world.history.globalKimariteStats ?? {})
+  (world: WorldState): KimaritePercentageRow[] =>
+    buildKimariteRows(world.history.globalKimariteStats ?? {})
 );
 
 /** Techniques view for all-time counts (allTimeKimariteStats never resets). */

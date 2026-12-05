@@ -134,9 +134,9 @@ describe("scenario round-trips — critical resume state", () => {
         "chain-1": { chainId: "chain-1", stage: 2, startedDay: 5 } as never,
       },
       recruitment: {
-          activeScoutMissions: [
-        { id: "sm-1", heyaId: "heya-1", region: "hokkaido", weeksRemaining: 3 } as never,
-      ],
+        activeScoutMissions: [
+          { id: "sm-1", heyaId: "heya-1", region: "hokkaido", weeksRemaining: 3 } as never,
+        ],
       },
       economy: {},
     });
@@ -146,9 +146,7 @@ describe("scenario round-trips — critical resume state", () => {
 
   it("nested Map fields (trainingState, sparringPairs) round-trip to identical bytes", () => {
     const world = MockFactory.createWorld({
-      trainingState: new Map([
-        ["heya-1", { intensity: "hard", focus: "power" } as never],
-      ]),
+      trainingState: new Map([["heya-1", { intensity: "hard", focus: "power" } as never]]),
       sparringPairs: new Map([["heya-1", [{ aId: "r1", bId: "r2" }] as never]]),
     });
     const { original, resaved } = roundTripBytes(world);

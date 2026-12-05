@@ -72,7 +72,7 @@ function worldFor(retiree: ReturnType<typeof mockRikishi>) {
     year: 2025,
     rikishi: new Map([[retiree.id, retiree]]),
     heyas: new Map([["h1", heya]]),
-    economy: { myosekiMarket: saturatedMarket() }
+    economy: { myosekiMarket: saturatedMarket() },
   });
 }
 
@@ -142,7 +142,7 @@ describe("founding decoupling — saturated kabu no longer blocks the branch eva
       year: 2025,
       rikishi: new Map([[retiree.id, retiree]]),
       heyas,
-      economy: { myosekiMarket: saturatedMarket() }
+      economy: { myosekiMarket: saturatedMarket() },
     });
     const builder = createImpactBuilder("test");
     const before = world.oyakata?.size ?? 0;

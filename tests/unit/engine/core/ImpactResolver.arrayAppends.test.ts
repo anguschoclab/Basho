@@ -17,10 +17,12 @@ describe("Bug S: myosekiMarket.history uses append order (consistent with other 
       myosekiId: "m1",
     } as MyosekiTransaction;
     const world = makeMockWorld({
-      economy: { myosekiMarket: {
-        stocks: {},
-        history: [existingTx],
-      } as any }
+      economy: {
+        myosekiMarket: {
+          stocks: {},
+          history: [existingTx],
+        } as any,
+      },
     });
     const builder = createImpactBuilder("test");
     builder.appendToWorldArray("myosekiMarket.history", [newTx]);
@@ -37,17 +39,19 @@ describe("Bug S: myosekiMarket.history uses append order (consistent with other 
 describe("applyArrayAppends — id collision dedupe", () => {
   it("remints a colliding appended .id with a deterministic suffix", () => {
     const world = makeMockWorld({
-      economy: { governanceLog: [
-        {
-          id: "GR-AAAA",
-          date: "Y1",
-          heyaId: "h1",
-          type: "warning",
-          severity: "low",
-          reason: "r",
-          effects: {},
-        },
-      ] as any }
+      economy: {
+        governanceLog: [
+          {
+            id: "GR-AAAA",
+            date: "Y1",
+            heyaId: "h1",
+            type: "warning",
+            severity: "low",
+            reason: "r",
+            effects: {},
+          },
+        ] as any,
+      },
     });
     const builder = createImpactBuilder("test");
     // Two rulings minted the same GR id (same heya/day/reason batch).
@@ -81,7 +85,7 @@ describe("applyArrayAppends — id collision dedupe", () => {
   });
 
   it("leaves unique appends untouched", () => {
-    const world = makeMockWorld({ economy: { governanceLog: [] as any }});
+    const world = makeMockWorld({ economy: { governanceLog: [] as any } });
     const builder = createImpactBuilder("test");
     builder.appendToWorldArray("governanceLog", [{ id: "GR-1" }, { id: "GR-2" }] as any);
     const next = resolveImpacts(world, [builder.build()]);
@@ -91,7 +95,7 @@ describe("applyArrayAppends — id collision dedupe", () => {
   it("still remints intra-batch duplicate .id values when existing is empty", () => {
     // Edge the appendDeduped fast-path must preserve: dedupe runs even with an
     // empty existing array — two appended items sharing an id must not both land.
-    const world = makeMockWorld({ economy: { governanceLog: [] as any }});
+    const world = makeMockWorld({ economy: { governanceLog: [] as any } });
     const builder = createImpactBuilder("test");
     builder.appendToWorldArray("governanceLog", [
       { id: "GR-DUP" },
@@ -108,7 +112,7 @@ describe("applyArrayAppends — id collision dedupe", () => {
   it("appends items without an .id verbatim, preserving order", () => {
     // MatchSchedule-shaped items (keyed by boutId, no .id) must not be touched —
     // the dedupe pass is unreachable for them by construction.
-    const world = makeMockWorld({ economy: { governanceLog: [] as any }});
+    const world = makeMockWorld({ economy: { governanceLog: [] as any } });
     const builder = createImpactBuilder("test");
     builder.appendToWorldArray("governanceLog", [
       { boutId: "b1", day: 1 },

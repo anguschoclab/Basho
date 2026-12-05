@@ -85,12 +85,7 @@ export interface HolidayDigestCategory {
 // ============================================================================
 
 /**
- * Evaluate gates.
- *  * @param world - The World.
- *  * @param gates - The Gates.
- *  * @param playerHeyaId - The Player heya id.
- *  * @param startDay - The Start day.
- *  * @returns The result.
+ * Evaluates holiday safety gates in order and returns the first triggered gate.
  */
 function evaluateGates(
   world: WorldState,
@@ -110,13 +105,7 @@ function evaluateGates(
 }
 
 /**
- * Check gate.
- *  * @param gate - The Gate.
- *  * @param world - The World.
- *  * @param heya - The Heya.
- *  * @param playerHeyaId - The Player heya id.
- *  * @param startDay - The Start day.
- *  * @returns The result.
+ * Evaluates one holiday safety gate against the player's current stable state.
  */
 function checkGate(
   gate: SafetyGate,
@@ -238,9 +227,7 @@ function checkGate(
 }
 
 /**
- * Get rank tier.
- *  * @param rank - The Rank.
- *  * @returns The result.
+ * Maps a rank label to the coarse tier ordering used by safety gates.
  */
 function getRankTier(rank?: string): number {
   if (!rank) return 999;
@@ -258,10 +245,7 @@ function getRankTier(rank?: string): number {
 // ============================================================================
 
 /**
- * Compute target days.
- *  * @param world - The World.
- *  * @param target - The Target.
- *  * @returns The result.
+ * Resolves a holiday target into the number of days to advance.
  */
 function computeTargetDays(world: WorldState, target: HolidayTarget): number {
   const TARGET_DAYS: Record<HolidayTarget, (world: WorldState) => number> = {
@@ -302,12 +286,7 @@ function computeTargetDays(world: WorldState, target: HolidayTarget): number {
 // ============================================================================
 
 /**
- * Build holiday digest.
- *  * @param world - The World.
- *  * @param startDay - The Start day.
- *  * @param daysAdvanced - The Days advanced.
- *  * @param gateTriggered - The Gate triggered.
- *  * @returns The result.
+ * Builds the categorized digest of events that occurred during a holiday fast-forward.
  */
 function buildHolidayDigest(
   world: WorldState,
@@ -490,12 +469,7 @@ function concludeBashoIfOver(w: WorldState): WorldState {
 }
 
 /**
- * Is target reached.
- *  * @param world - The World.
- *  * @param target - The Target.
- *  * @param startDay - The Start day.
- *  * @param daysAdvanced - The Days advanced.
- *  * @returns The result.
+ * Checks whether the selected holiday target has been reached.
  */
 function isTargetReached(
   world: WorldState,
@@ -523,7 +497,7 @@ function isTargetReached(
 // DEFAULT GATES
 // ============================================================================
 
-/** d e f a u l t_ c r i t i c a l_ g a t e s. */
+/** Default critical safety gates that interrupt holiday fast-forwarding. */
 export const DEFAULT_CRITICAL_GATES: SafetyGate[] = [
   "topRikishiInjury",
   "insolvencyWarning",

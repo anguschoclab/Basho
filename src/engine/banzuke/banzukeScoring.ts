@@ -10,17 +10,10 @@
  * guard this logic.
  */
 
-import {
-  RANK_HIERARCHY,
-  type BanzukeEntry,
-  type BashoPerformance,
-} from "@/engine/types/banzuke";
+import { RANK_HIERARCHY, type BanzukeEntry, type BashoPerformance } from "@/engine/types/banzuke";
 import type { Heya } from "@/engine/types/heya";
 import type { CommitteeDecision } from "@/engine/committee/committee";
-import {
-  resolveBanzukeTie,
-  type BanzukeCandidate,
-} from "@/engine/banzuke/banzukeHelpers";
+import { resolveBanzukeTie, type BanzukeCandidate } from "@/engine/banzuke/banzukeHelpers";
 import type { WorldState } from "@/engine/types/world";
 import { type OzekiKadobanMap } from "@/engine/banzuke/ozekiLogic";
 import { bestTierAllowed } from "@/engine/banzuke/promotionLogic";
@@ -40,7 +33,6 @@ export type ScoredCandidate = {
   eligibleBestTier: number;
   decision: CommitteeDecision;
 };
-
 
 /**
  * Generates a unique numeric key for a banzuke entry to facilitate sorting.

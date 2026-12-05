@@ -24,39 +24,20 @@ interface BoutResultDisplayProps {
   kimariteObservedPct?: number;
 }
 
-/**
- * Safe string.
- *  * @param v - The V.
- *  * @param fallback - The Fallback.
- *  * @returns The result.
- */
+/** Returns a string value or the supplied fallback. */
 function safeString(v: unknown, fallback = ""): string {
   return typeof v === "string" ? v : fallback;
 }
 
 /**
- * Safe number.
- *  * @param v - The V.
- *  * @param fallback - The Fallback.
- *  * @returns The result.
+ * Returns a finite numeric value or the supplied fallback.
  */
 function safeNumber(v: unknown, fallback = 0): number {
   return typeof v === "number" && Number.isFinite(v) ? v : fallback;
 }
 
 /**
- * bout result display.
- *  * @param {
- *   result,
- *   eastRikishi,
- *   westRikishi,
- *   className,
- * } - The {
- *   result,
- *   east rikishi,
- *   west rikishi,
- *   class name,
- * }.
+ * Renders the bout result display.
  */
 export function BoutResultDisplay({
   result,

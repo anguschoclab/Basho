@@ -72,8 +72,7 @@ function makeCandidate(id: string, overrides: any = {}): any {
 
 function mockUseGame(world: any | null) {
   vi.mocked(GameContext.useGame).mockReturnValue({
-    state: { world: { runtime: {}, recruitment:{},
-                                   economy: {}, ...(world ?? {}) } },
+    state: { world: { runtime: {}, recruitment: {}, economy: {}, ...(world ?? {}) } },
   } as any);
 }
 

@@ -7,7 +7,10 @@
 import { describe, expect, it } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
-import { ensureRikishiFamilyNetwork, buildRikishiFamilyNetworkUpserts } from "@/engine/generation/FamilyNetworkService";
+import {
+  ensureRikishiFamilyNetwork,
+  buildRikishiFamilyNetworkUpserts,
+} from "@/engine/generation/FamilyNetworkService";
 import { materializeCandidateToRikishiInternal } from "@/engine/generation/TalentPoolMaterialization";
 
 function worldWithSubject(seed: string) {
@@ -188,23 +191,38 @@ describe("sibling edge resolution in the network builder", () => {
     rikishi.siblingPersonIds = ["p-brother-x"];
     const upserts = buildRikishiFamilyNetworkUpserts(world, rikishi);
     const subject = upserts.find((p) => p.id === "p-subj")!;
-    expect(subject.familyRelations?.some((row) => row.personId === "p-brother-x" && row.relation === "sibling")).toBe(true);
+    expect(
+      subject.familyRelations?.some(
+        (row) => row.personId === "p-brother-x" && row.relation === "sibling"
+      )
+    ).toBe(true);
   });
 
   it("shared parent entities are byte-identical across both brothers' builds and anchored to the eldest sibling", async () => {
-    const { buildRikishiFamilyNetworkUpserts } = await import("@/engine/generation/FamilyNetworkService");
+    const { buildRikishiFamilyNetworkUpserts } =
+      await import("@/engine/generation/FamilyNetworkService");
     const { createPersonIdentity } = await import("@/engine/generation/PersonIdentityService");
 
     // Eldest brother born 2000, younger born 2003 — the parent's age must be
     // coherent for the FIRSTBORN, and whichever brother's network builds last
     // must not decide the parent's birthYear.
     const elder = MockFactory.createRikishi("r-elder", {
-      heyaId: "h1", shikona: "Elder", personId: "p-elder", rank: "maegashira",
-      birthYear: 2000, realName: "Ichiro Tanaka", siblingPersonIds: ["p-younger"],
+      heyaId: "h1",
+      shikona: "Elder",
+      personId: "p-elder",
+      rank: "maegashira",
+      birthYear: 2000,
+      realName: "Ichiro Tanaka",
+      siblingPersonIds: ["p-younger"],
     });
     const younger = MockFactory.createRikishi("r-younger", {
-      heyaId: "h2", shikona: "Younger", personId: "p-younger", rank: "juryo",
-      birthYear: 2003, realName: "Jiro Tanaka", siblingPersonIds: ["p-elder"],
+      heyaId: "h2",
+      shikona: "Younger",
+      personId: "p-younger",
+      rank: "juryo",
+      birthYear: 2003,
+      realName: "Jiro Tanaka",
+      siblingPersonIds: ["p-elder"],
     });
     // Inclusion rolls are unit-seeded; iterate seed variants until one mints
     // the shared mother, then run the full assertion battery against it.
@@ -212,11 +230,20 @@ describe("sibling edge resolution in the network builder", () => {
     let youngerVersion: import("@/engine/types/person").PersonIdentity | undefined;
     for (const suffix of ["", "-b", "-c", "-d", "-e", "-f"]) {
       const seed = `byte-ident${suffix}`;
-      const world = MockFactory.createWorld({ seed, rikishi: new Map([[elder.id, elder], [younger.id, younger]]) });
+      const world = MockFactory.createWorld({
+        seed,
+        rikishi: new Map([
+          [elder.id, elder],
+          [younger.id, younger],
+        ]),
+      });
       world.year = 2026;
       world.personIdentities = new Map([
         ["p-elder", createPersonIdentity({ id: "p-elder", seed, birthYear: 2000, sex: "male" })],
-        ["p-younger", createPersonIdentity({ id: "p-younger", seed, birthYear: 2003, sex: "male" })],
+        [
+          "p-younger",
+          createPersonIdentity({ id: "p-younger", seed, birthYear: 2003, sex: "male" }),
+        ],
       ]);
       const parentId = `person:family:${["p-elder", "p-younger"].sort().join("+")}:mother`;
       const ev = buildRikishiFamilyNetworkUpserts(world, elder).find((p) => p.id === parentId);
@@ -245,10 +272,20 @@ describe("blood type inheritance", () => {
   function mendelianPossible(mother: string, father: string, child: string): boolean {
     const allelesOf = (type: string): string[][] => {
       switch (type) {
-        case "A": return [["A", "A"], ["A", "O"]];
-        case "B": return [["B", "B"], ["B", "O"]];
-        case "O": return [["O", "O"]];
-        default: return [["A", "B"]];
+        case "A":
+          return [
+            ["A", "A"],
+            ["A", "O"],
+          ];
+        case "B":
+          return [
+            ["B", "B"],
+            ["B", "O"],
+          ];
+        case "O":
+          return [["O", "O"]];
+        default:
+          return [["A", "B"]];
       }
     };
     const phenotypeOfChild = (a1: string, a2: string): string => {
@@ -270,7 +307,8 @@ describe("blood type inheritance", () => {
   }
 
   it("kyodai brothers and their shared parents never violate Mendelian genetics", async () => {
-    const { materializeCandidateToRikishiInternal } = await import("@/engine/generation/TalentPoolMaterialization");
+    const { materializeCandidateToRikishiInternal } =
+      await import("@/engine/generation/TalentPoolMaterialization");
     let pairsChecked = 0;
     for (let i = 0; i < 250 && pairsChecked < 4; i += 1) {
       const candidate = MockFactory.createCandidate(`cand-blood-${i}`, {
@@ -287,12 +325,20 @@ describe("blood type inheritance", () => {
         rikishi: new Map(),
         year: 2026,
       });
-      const result = materializeCandidateToRikishiInternal(world, candidate.candidateId, "heya-1", { [candidate.candidateId]: candidate }, {} as never);
+      const result = materializeCandidateToRikishiInternal(
+        world,
+        candidate.candidateId,
+        "heya-1",
+        { [candidate.candidateId]: candidate },
+        {} as never
+      );
       const upserts = Array.from(result.impact.personIdentityUpserts?.values() ?? []);
       const mother = upserts.find((p) => p.id.endsWith(":mother"));
       const father = upserts.find((p) => p.id.endsWith(":father"));
       const brother = upserts.find((p) => p.id === candidate.personId);
-      const sibling = upserts.find((p) => p.id !== candidate.personId && !p.id.startsWith("person:family:") && p.sex === "male");
+      const sibling = upserts.find(
+        (p) => p.id !== candidate.personId && !p.id.startsWith("person:family:") && p.sex === "male"
+      );
       if (!mother || !father || !brother || !sibling) continue;
       pairsChecked += 1;
       expect(
@@ -308,7 +354,8 @@ describe("blood type inheritance", () => {
   });
 
   it("two O parents can only have O children — exhaustive unit sweep", async () => {
-    const { parentalAllelesForUnit, phenotypeOf, inheritFromGenotypes } = await import("@/engine/generation/familyGenetics");
+    const { parentalAllelesForUnit, phenotypeOf, inheritFromGenotypes } =
+      await import("@/engine/generation/familyGenetics");
     const { SeededRNG } = await import("@/engine/core/rng");
     let ooPairs = 0;
     for (let i = 0; i < 300; i += 1) {
@@ -318,7 +365,11 @@ describe("blood type inheritance", () => {
       if (motherType !== "O" || fatherType !== "O") continue;
       ooPairs += 1;
       for (let c = 0; c < 8; c += 1) {
-        const childType = inheritFromGenotypes(new SeededRNG(`sweep:child-${i}-${c}`), alleles.mother, alleles.father);
+        const childType = inheritFromGenotypes(
+          new SeededRNG(`sweep:child-${i}-${c}`),
+          alleles.mother,
+          alleles.father
+        );
         expect(childType).toBe("O");
       }
     }
@@ -326,14 +377,23 @@ describe("blood type inheritance", () => {
   });
 
   it("sibling blood types correlate beyond independence — same-type rate elevated", async () => {
-    const { parentalAllelesForUnit, inheritFromGenotypes } = await import("@/engine/generation/familyGenetics");
+    const { parentalAllelesForUnit, inheritFromGenotypes } =
+      await import("@/engine/generation/familyGenetics");
     const { SeededRNG } = await import("@/engine/core/rng");
     let same = 0;
     const units = 200;
     for (let i = 0; i < units; i += 1) {
       const alleles = parentalAllelesForUnit("corr", `unit-${i}`);
-      const first = inheritFromGenotypes(new SeededRNG(`corr:a:${i}`), alleles.mother, alleles.father);
-      const second = inheritFromGenotypes(new SeededRNG(`corr:b:${i}`), alleles.mother, alleles.father);
+      const first = inheritFromGenotypes(
+        new SeededRNG(`corr:a:${i}`),
+        alleles.mother,
+        alleles.father
+      );
+      const second = inheritFromGenotypes(
+        new SeededRNG(`corr:b:${i}`),
+        alleles.mother,
+        alleles.father
+      );
       if (first === second) same += 1;
     }
     // Independent Japan-distribution draws agree ~30% of the time

@@ -16,8 +16,7 @@ interface SaveLoadDialogProps {
 }
 
 /**
- * save load dialog.
- *  * @param { trigger } - The { trigger }.
+ * Renders the save load dialog.
  */
 export function SaveLoadDialog({ trigger }: SaveLoadDialogProps) {
   const state = useSaveLoadState();

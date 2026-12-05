@@ -184,11 +184,13 @@ export function simulateNPCInterest(world: WorldState): StateImpact {
     nextPools[pt] = cpPool;
   }
 
-  builder.updateRecruitment({ candidatePool: {
-    ...cp,
-    candidates: nextCandidates,
-    pools: nextPools,
-  } });
+  builder.updateRecruitment({
+    candidatePool: {
+      ...cp,
+      candidates: nextCandidates,
+      pools: nextPools,
+    },
+  });
 
   return builder.build();
 }
@@ -245,10 +247,12 @@ export function poachCandidate(
     ],
   };
 
-  builder.updateRecruitment({ candidatePool: {
-    ...cp,
-    candidates: nextCandidates,
-  } });
+  builder.updateRecruitment({
+    candidatePool: {
+      ...cp,
+      candidates: nextCandidates,
+    },
+  });
 
   return { ok: true, impact: builder.build() };
 }
@@ -387,10 +391,12 @@ export function tickWeekCandidatePool(world: WorldState): StateImpact {
     }
   }
 
-  builder.updateRecruitment({ candidatePool: {
-    ...cp,
-    candidates: nextCandidates,
-  } });
+  builder.updateRecruitment({
+    candidatePool: {
+      ...cp,
+      candidates: nextCandidates,
+    },
+  });
 
   return builder.build();
 }

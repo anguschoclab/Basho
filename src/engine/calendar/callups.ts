@@ -20,10 +20,7 @@ import {
   needsScheduleForDay,
 } from "@/engine/calendar/scheduleHelpers";
 import { getActiveRikishi } from "@/engine/core/selectors";
-import {
-  CALLUP_CASCADE_ORDER,
-  EIGHTH_BOUT_DAY,
-} from "@/constants/engine/matchmaking";
+import { CALLUP_CASCADE_ORDER, EIGHTH_BOUT_DAY } from "@/constants/engine/matchmaking";
 import {
   byTopRank,
   byBottomRank,

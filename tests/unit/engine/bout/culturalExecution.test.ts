@@ -14,9 +14,24 @@ describe("bout cultural execution", () => {
     ]);
     world.rikishi.set("east", east);
     world.rikishi.set("west", west);
-    const basho = { id: "b", year: 2026, bashoName: "hatsu", day: 1, matches: [], standings: new Map(), startDate: { year: 2026, month: 1, day: 11 } } as never;
+    const basho = {
+      id: "b",
+      year: 2026,
+      bashoName: "hatsu",
+      day: 1,
+      matches: [],
+      standings: new Map(),
+      startDate: { year: 2026, month: 1, day: 11 },
+    } as never;
     const before = east.stats.technique;
-    const { result } = resolveBout({ id: "bout", day: 1, rikishiEastId: "east", rikishiWestId: "west" }, east, west, basho, undefined, world);
+    const { result } = resolveBout(
+      { id: "bout", day: 1, rikishiEastId: "east", rikishiWestId: "west" },
+      east,
+      west,
+      basho,
+      undefined,
+      world
+    );
     expect(result.boutId).toBe("bout");
     expect(east.stats.technique).toBe(before);
   });
@@ -24,8 +39,20 @@ describe("bout cultural execution", () => {
   it("standalone preview bouts are explicitly culturally neutral", () => {
     const east = MockFactory.createRikishi("east");
     const west = MockFactory.createRikishi("west");
-    const basho = { id: "b", year: 2026, bashoName: "hatsu", day: 1, matches: [], standings: new Map() } as never;
-    const { result } = resolveBout({ id: "preview", day: 1, rikishiEastId: "east", rikishiWestId: "west" }, east, west, basho);
+    const basho = {
+      id: "b",
+      year: 2026,
+      bashoName: "hatsu",
+      day: 1,
+      matches: [],
+      standings: new Map(),
+    } as never;
+    const { result } = resolveBout(
+      { id: "preview", day: 1, rikishiEastId: "east", rikishiWestId: "west" },
+      east,
+      west,
+      basho
+    );
     expect(result.debug?.culturalNeutral).toBe(true);
   });
 });

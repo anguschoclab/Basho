@@ -14,14 +14,14 @@ describe("handleMediaEvent", () => {
           heyaPressure: { heya1: 60, heya2: 10 },
         },
         governanceLog: [
-        {
-          id: "event1",
-          heyaId: "heya1",
-          reason: "Test event",
-          type: "warning",
-          severity: "medium",
-          effects: {},
-        },
+          {
+            id: "event1",
+            heyaId: "heya1",
+            reason: "Test event",
+            type: "warning",
+            severity: "medium",
+            effects: {},
+          },
         ],
       },
       // Choice effects are scoped to the responding heya (ruling.heyaId):

@@ -77,7 +77,8 @@ describe("KenshoManagementWidget", () => {
 
   it("renders null when no heyaId", () => {
     mockUseGame({
-    competition: {},} as WorldState);
+      competition: {},
+    } as WorldState);
     const { container } = render(<KenshoManagementWidget />);
     expect(container.firstChild).toBeNull();
   });

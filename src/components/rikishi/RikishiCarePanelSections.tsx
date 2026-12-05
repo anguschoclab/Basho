@@ -111,10 +111,15 @@ export function CulturalCareControls({
   const consultCost = CULTURAL_ACTION_COSTS.consultation;
   const ritualCost = CULTURAL_ACTION_COSTS.ritual;
   const selectClass = "bg-transparent border border-[hsl(var(--border))] rounded px-2 py-1";
-  const buttonClass = "text-xs font-medium px-3 py-1.5 rounded border border-[hsl(var(--border))] disabled:opacity-40";
+  const buttonClass =
+    "text-xs font-medium px-3 py-1.5 rounded border border-[hsl(var(--border))] disabled:opacity-40";
 
   if (!personId) {
-    return <div className="text-xs text-[hsl(var(--muted-foreground))]">Cultural profile unavailable for this person.</div>;
+    return (
+      <div className="text-xs text-[hsl(var(--muted-foreground))]">
+        Cultural profile unavailable for this person.
+      </div>
+    );
   }
 
   const run = (cmd: EngineCommand, success: string) => {
@@ -124,28 +129,56 @@ export function CulturalCareControls({
 
   return (
     <div className="rounded border border-[hsl(var(--border))] bg-muted/10 p-3 space-y-2 text-xs">
-      <div className="font-medium uppercase tracking-wider text-[hsl(var(--muted-foreground))]">Uranai & Observances</div>
+      <div className="font-medium uppercase tracking-wider text-[hsl(var(--muted-foreground))]">
+        Uranai & Observances
+      </div>
       <div className="flex flex-wrap items-center gap-2">
-        <select value={tradition} onChange={(e) => setTradition(e.target.value as UranaiTraditionCommand)} className={selectClass}>
-          {TRADITIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        <select
+          value={tradition}
+          onChange={(e) => setTradition(e.target.value as UranaiTraditionCommand)}
+          className={selectClass}
+        >
+          {TRADITIONS.map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
         </select>
         <button
           type="button"
           disabled={funds < consultCost}
-          onClick={() => run({ type: "CONSULT_URANAI", heyaId, targetPersonId: personId, tradition }, `Consultation arranged for ${rikishi.shikona}`)}
+          onClick={() =>
+            run(
+              { type: "CONSULT_URANAI", heyaId, targetPersonId: personId, tradition },
+              `Consultation arranged for ${rikishi.shikona}`
+            )
+          }
           className={buttonClass}
         >
           Consult · ¥{consultCost.toLocaleString("en-US")}
         </button>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <select value={ritual} onChange={(e) => setRitual(e.target.value as CulturalRitualCommand)} className={selectClass}>
-          {RITUALS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        <select
+          value={ritual}
+          onChange={(e) => setRitual(e.target.value as CulturalRitualCommand)}
+          className={selectClass}
+        >
+          {RITUALS.map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
         </select>
         <button
           type="button"
           disabled={funds < ritualCost}
-          onClick={() => run({ type: "PERFORM_RITUAL", heyaId, targetPersonId: personId, ritual }, `Ritual performed for ${rikishi.shikona}`)}
+          onClick={() =>
+            run(
+              { type: "PERFORM_RITUAL", heyaId, targetPersonId: personId, ritual },
+              `Ritual performed for ${rikishi.shikona}`
+            )
+          }
           className={buttonClass}
         >
           Perform · ¥{ritualCost.toLocaleString("en-US")}
@@ -154,11 +187,23 @@ export function CulturalCareControls({
           <button
             type="button"
             disabled={funds < ritualCost}
-            onClick={() => run({ type: "SCHEDULE_CULTURAL_EVENT", heyaId, targetPersonId: personId, eventKind: "omikuji", date: nextTaian }, `Omikuji scheduled for ${rikishi.shikona} on ${formatCivilDate(nextTaian)}`)}
+            onClick={() =>
+              run(
+                {
+                  type: "SCHEDULE_CULTURAL_EVENT",
+                  heyaId,
+                  targetPersonId: personId,
+                  eventKind: "omikuji",
+                  date: nextTaian,
+                },
+                `Omikuji scheduled for ${rikishi.shikona} on ${formatCivilDate(nextTaian)}`
+              )
+            }
             className={buttonClass}
             title="Schedules an omikuji observance on the next Taian in the validated rokuyō calendar. Scheduling is free; the ritual is charged on the day it executes."
           >
-            Omikuji on Taian {formatCivilDate(nextTaian)} · ¥{ritualCost.toLocaleString("en-US")} on the day
+            Omikuji on Taian {formatCivilDate(nextTaian)} · ¥{ritualCost.toLocaleString("en-US")} on
+            the day
           </button>
         )}
       </div>

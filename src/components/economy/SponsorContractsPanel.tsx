@@ -92,8 +92,7 @@ const SponsorContractItem = React.memo(
 );
 
 /**
- * sponsor contracts panel.
- *  * @param { digest } - The projected sponsorship data.
+ * Renders the sponsor contracts panel.
  */
 export function SponsorContractsPanel({
   digest,

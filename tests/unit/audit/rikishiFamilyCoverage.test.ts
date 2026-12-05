@@ -19,7 +19,8 @@ describe("runtime rikishi family-network coverage", () => {
       const text = readFileSync(file, "utf8");
       if (!text.includes("builder.addRikishi")) continue;
       const centralPath = file.endsWith("src/engine/generation/TalentPoolMaterialization.ts");
-      if (!centralPath && !text.includes("queueRikishiIdentityAndFamilyNetwork")) offenders.push(file);
+      if (!centralPath && !text.includes("queueRikishiIdentityAndFamilyNetwork"))
+        offenders.push(file);
       if (centralPath && !text.includes("queueRikishiFamilyNetwork")) offenders.push(file);
     }
     expect(offenders).toEqual([]);

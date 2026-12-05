@@ -206,7 +206,7 @@ describe("L4.9: save/load integrity — field parity", () => {
     expect(Array.isArray(serialized.history?.ledger)).toBe(true);
     expect(
       serialized.history && "history" in serialized.history,
-      'nested ledger must be serialized as history.ledger, not history.history',
+      "nested ledger must be serialized as history.ledger, not history.history"
     ).toBe(false);
     for (const key of [
       "historyIndex",
@@ -219,11 +219,10 @@ describe("L4.9: save/load integrity — field parity", () => {
       "objectivesState",
       "achievements",
     ]) {
-      expect(key in serialized.history!, `history.${key} missing from serialized segment`).toBe(true);
-      expect(
-        key in serialized,
-        `legacy flat serialized field "${key}" still present`,
-      ).toBe(false);
+      expect(key in serialized.history!, `history.${key} missing from serialized segment`).toBe(
+        true
+      );
+      expect(key in serialized, `legacy flat serialized field "${key}" still present`).toBe(false);
     }
   });
 
@@ -306,7 +305,9 @@ describe("L4.9: save/load integrity — unbounded growth", () => {
     const bounded = boundHistoryArrays(world);
 
     expect(bounded.history.ledger.length).toBeLessThanOrEqual(HISTORY_MAX_ENTRIES);
-    expect(bounded.history.ledger[bounded.history.ledger.length - 1].id).toBe(`b${HISTORY_MAX_ENTRIES + 199}`);
+    expect(bounded.history.ledger[bounded.history.ledger.length - 1].id).toBe(
+      `b${HISTORY_MAX_ENTRIES + 199}`
+    );
   });
 
   it("boundHistoryArrays is idempotent — serializing a bounded world round-trips correctly", () => {

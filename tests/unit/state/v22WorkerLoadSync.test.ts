@@ -59,7 +59,10 @@ describe("V22-01 — mid-tick save load must survive the in-flight tick", () => 
   });
 
   afterEach(() => {
-    useGameStore.setState({ onWorldUpdated: null, worldSync: toWorldSyncSnapshot(createWorldSyncState()) });
+    useGameStore.setState({
+      onWorldUpdated: null,
+      worldSync: toWorldSyncSnapshot(createWorldSyncState()),
+    });
   });
 
   it("a WORLD_UPDATED older than the newest UI revision is dropped, not applied", () => {
@@ -145,7 +148,10 @@ describe("V22-02 — world-sync requests survive pendingTick", () => {
   });
 
   afterEach(() => {
-    useGameStore.setState({ onWorldUpdated: null, worldSync: toWorldSyncSnapshot(createWorldSyncState()) });
+    useGameStore.setState({
+      onWorldUpdated: null,
+      worldSync: toWorldSyncSnapshot(createWorldSyncState()),
+    });
   });
 
   it("SYNC_WORLD bumps uiWorldRevision and leaves world + phase untouched", () => {

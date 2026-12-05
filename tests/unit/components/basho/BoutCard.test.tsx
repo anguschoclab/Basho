@@ -83,7 +83,9 @@ describe("BoutCard characterization", () => {
   });
 
   it("non-player pending bout renders no tactic panel", () => {
-    render(<BoutCard match={makeMatch({ isPlayerBout: false })} idx={0} onTacticChange={vi.fn()} />);
+    render(
+      <BoutCard match={makeMatch({ isPlayerBout: false })} idx={0} onTacticChange={vi.fn()} />
+    );
     expect(screen.queryByText("Shikiri Prep: Set Tactic")).toBeNull();
   });
 });

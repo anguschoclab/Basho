@@ -44,7 +44,18 @@ describe("uranai presenter privacy", () => {
                 monthlyCenter: 2,
                 centralNatalStarAnnual: false,
                 centralNatalStarMonthly: false,
-                journeys: [{ origin: "Tokyo", destination: "Osaka", bearingDegrees: 259, direction: "west", verdict: "favorable", annualVerdict: "favorable", monthlyVerdict: "favorable", malefics: [] }],
+                journeys: [
+                  {
+                    origin: "Tokyo",
+                    destination: "Osaka",
+                    bearingDegrees: 259,
+                    direction: "west",
+                    verdict: "favorable",
+                    annualVerdict: "favorable",
+                    monthlyVerdict: "favorable",
+                    malefics: [],
+                  },
+                ],
               },
             },
           },
@@ -61,11 +72,15 @@ describe("uranai presenter privacy", () => {
     expect(hidden.recentReadings[0].directional?.journeys[0]?.destination).toBe("Osaka");
 
     world.narrative.culture.heyas.h.knowledge = {
-      p: { bloodTypeKnown: true, birthTimeKnown: true, beliefBand: "observant", lastConsultedOn: date },
+      p: {
+        bloodTypeKnown: true,
+        birthTimeKnown: true,
+        beliefBand: "observant",
+        lastConsultedOn: date,
+      },
     };
     const consulted = projectPersonUranai(world, "p", "h");
     expect(consulted.chartAvailability.fourPillars).toBe("complete");
     expect(consulted.bloodType).toBe(person.bloodType);
   });
-
 });

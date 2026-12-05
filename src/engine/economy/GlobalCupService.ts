@@ -22,14 +22,16 @@ import { getRikishi } from "@/engine/core/queries";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import { SeededRNG } from "@/engine/core/rng";
 
-
 function findTalentCandidate(world: WorldState, id: string) {
   const candidates = world.recruitment.talentPool?.candidates;
   if (!candidates) return undefined;
   return Object.values(candidates).find((c) => c.candidateId === id || c.personId === id);
 }
 
-function personIdForParticipant(world: WorldState, participant: Omit<GlobalCupParticipant, "personId">): string {
+function personIdForParticipant(
+  world: WorldState,
+  participant: Omit<GlobalCupParticipant, "personId">
+): string {
   const rikishi = world.rikishi.get(participant.rikishiId);
   if (rikishi?.personId) return rikishi.personId;
   if (rikishi) return `person:rikishi:${rikishi.id}`;
@@ -38,7 +40,10 @@ function personIdForParticipant(world: WorldState, participant: Omit<GlobalCupPa
   return `person:globalCup:${participant.rikishiId}`;
 }
 
-function withPersonIds(world: WorldState, participants: Array<Omit<GlobalCupParticipant, "personId">>): GlobalCupParticipant[] {
+function withPersonIds(
+  world: WorldState,
+  participants: Array<Omit<GlobalCupParticipant, "personId">>
+): GlobalCupParticipant[] {
   return participants.map((p) => ({ ...p, personId: personIdForParticipant(world, p) }));
 }
 
@@ -52,7 +57,10 @@ function upsertParticipantIdentities(
     if (!personId || world.personIdentities?.has(personId)) continue;
     const rikishi = world.rikishi.get(participant.rikishiId);
     const candidate = rikishi ? undefined : findTalentCandidate(world, participant.rikishiId);
-    const fallbackAge = new SeededRNG(`globalcup-age:${world.seed}:${participant.rikishiId}`).int(23, 31);
+    const fallbackAge = new SeededRNG(`globalcup-age:${world.seed}:${participant.rikishiId}`).int(
+      23,
+      31
+    );
     const birthYear = rikishi?.birthYear ?? candidate?.birthYear ?? world.year - fallbackAge;
     const birthDate =
       rikishi?.birthMonth && rikishi.birthDay
@@ -275,10 +283,12 @@ function finalizeTournament(
     wasPlayerChampion: world.rikishi.get(winnerId)?.heyaId === world.playerHeyaId,
   };
 
-  builder.updateNarrative({ chronicle: {
-    ...chronicle,
-    globalCups: [...(chronicle.globalCups || []), historyEntry],
-  } });
+  builder.updateNarrative({
+    chronicle: {
+      ...chronicle,
+      globalCups: [...(chronicle.globalCups || []), historyEntry],
+    },
+  });
 }
 
 /**
@@ -332,11 +342,13 @@ function advanceTournament(world: WorldState): StateImpact {
         day: world.dayIndexGlobal,
       },
     ];
-    builder.updateCompetition({ globalCup: {
-      ...state,
-      phase: "semifinals",
-      bracket: [...nextBracket, ...semis],
-    } });
+    builder.updateCompetition({
+      globalCup: {
+        ...state,
+        phase: "semifinals",
+        bracket: [...nextBracket, ...semis],
+      },
+    });
   } else if (currentRound === "semifinals") {
     // Build Finale
     const winners = unresolved.map(getWinner);
@@ -348,11 +360,13 @@ function advanceTournament(world: WorldState): StateImpact {
       westRikishiId: winners[1],
       day: world.dayIndexGlobal,
     };
-    builder.updateCompetition({ globalCup: {
-      ...state,
-      phase: "finale",
-      bracket: [...nextBracket, finale],
-    } });
+    builder.updateCompetition({
+      globalCup: {
+        ...state,
+        phase: "finale",
+        bracket: [...nextBracket, finale],
+      },
+    });
   } else if (currentRound === "finale") {
     // Complete
     const winnerId = getWinner(unresolved[0]);
@@ -365,12 +379,14 @@ function advanceTournament(world: WorldState): StateImpact {
       winner?.shikona || "Unknown",
       state.participants.map((p) => p.rikishiId)
     );
-    builder.updateCompetition({ globalCup: {
-      ...state,
-      phase: "complete",
-      isActive: false,
-      championId: winnerId,
-    } });
+    builder.updateCompetition({
+      globalCup: {
+        ...state,
+        phase: "complete",
+        isActive: false,
+        championId: winnerId,
+      },
+    });
   }
 
   return builder.build();

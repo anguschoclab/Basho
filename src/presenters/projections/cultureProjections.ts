@@ -2,8 +2,16 @@ import { compareCivilDates, formatCivilDate } from "@/engine/calendar/civilDate"
 import { getWorldCivilDate } from "@/engine/calendar/worldCivilDate";
 import type { WorldState } from "@/engine/types/world";
 import type { CulturalReading, RitualPolicy } from "@/engine/types/uranai";
-import { calculateRokuyo, calculateYakudoshi, findNextRokuyoDate, horoscopeRankingForDate } from "@/engine/uranai/calculations";
-import { upcomingSeasonalObservances, type SeasonalObservance } from "@/engine/uranai/seasonalObservances";
+import {
+  calculateRokuyo,
+  calculateYakudoshi,
+  findNextRokuyoDate,
+  horoscopeRankingForDate,
+} from "@/engine/uranai/calculations";
+import {
+  upcomingSeasonalObservances,
+  type SeasonalObservance,
+} from "@/engine/uranai/seasonalObservances";
 import { assessStableAishoClimate, type StableAishoClimate } from "@/engine/uranai/socialTexture";
 
 export interface StableCultureDTO {
@@ -15,7 +23,12 @@ export interface StableCultureDTO {
   horoscopeBottom?: { sign: string; rank: number; luckyColor: string; luckyItem: string };
   policy?: RitualPolicy;
   activeEffectCount: number;
-  yakudoshiWatch: Array<{ personId: string; targetName: string; phase: "main" | "adjacent"; countedAge: number }>;
+  yakudoshiWatch: Array<{
+    personId: string;
+    targetName: string;
+    phase: "main" | "adjacent";
+    countedAge: number;
+  }>;
   upcomingObservances: SeasonalObservance[];
   aishoClimate: StableAishoClimate;
   scheduled: Array<{
@@ -26,19 +39,41 @@ export interface StableCultureDTO {
     dateLabel: string;
     status: string;
   }>;
-  recentReadings: Array<Pick<CulturalReading, "actionKey" | "personId" | "date" | "kind" | "tradition" | "ritual" | "fortune" | "sentiment" | "headline" | "detail"> & { targetName: string; dateLabel: string }>;
+  recentReadings: Array<
+    Pick<
+      CulturalReading,
+      | "actionKey"
+      | "personId"
+      | "date"
+      | "kind"
+      | "tradition"
+      | "ritual"
+      | "fortune"
+      | "sentiment"
+      | "headline"
+      | "detail"
+    > & { targetName: string; dateLabel: string }
+  >;
 }
 
 function personName(world: WorldState, personId?: string): string {
   if (!personId) return "Stable observance";
-  for (const r of world.rikishi.values()) if (r.personId === personId) return r.shikona ?? r.name ?? r.id;
-  for (const r of world.historicalRikishi?.values() ?? []) if ((r as { personId?: string }).personId === personId) return (r as { shikona?: string }).shikona ?? personId;
-  for (const o of world.oyakata?.values() ?? []) if ((o as { personId?: string }).personId === personId) return o.name ?? o.shikona ?? o.id;
-  for (const s of world.staff?.values() ?? []) if ((s as { personId?: string }).personId === personId) return s.name ?? s.id;
+  for (const r of world.rikishi.values())
+    if (r.personId === personId) return r.shikona ?? r.name ?? r.id;
+  for (const r of world.historicalRikishi?.values() ?? [])
+    if ((r as { personId?: string }).personId === personId)
+      return (r as { shikona?: string }).shikona ?? personId;
+  for (const o of world.oyakata?.values() ?? [])
+    if ((o as { personId?: string }).personId === personId) return o.name ?? o.shikona ?? o.id;
+  for (const s of world.staff?.values() ?? [])
+    if ((s as { personId?: string }).personId === personId) return s.name ?? s.id;
   return personId;
 }
 
-function sortDateDesc(a: { date: { year: number; month: number; day: number } }, b: { date: { year: number; month: number; day: number } }) {
+function sortDateDesc(
+  a: { date: { year: number; month: number; day: number } },
+  b: { date: { year: number; month: number; day: number } }
+) {
   return compareCivilDates(b.date, a.date);
 }
 
@@ -57,7 +92,9 @@ export function projectStableCulture(world: WorldState, heyaId: string): StableC
     horoscopeTop: rankings.slice(0, 3),
     horoscopeBottom: rankings.at(-1),
     policy: culture?.ritualPolicy,
-    activeEffectCount: Object.values(culture?.activeEffects ?? {}).filter((effect) => compareCivilDates(today, effect.expiresOn) <= 0).length,
+    activeEffectCount: Object.values(culture?.activeEffects ?? {}).filter(
+      (effect) => compareCivilDates(today, effect.expiresOn) <= 0
+    ).length,
     yakudoshiWatch: Array.from(world.rikishi.values())
       .filter((rikishi) => rikishi.heyaId === heyaId && !rikishi.isRetired && rikishi.personId)
       .flatMap((rikishi) => {
@@ -65,10 +102,19 @@ export function projectStableCulture(world: WorldState, heyaId: string): StableC
         if (!person) return [];
         const yaku = calculateYakudoshi(person.birthDate, today.year, person.sex);
         return yaku.phase === "main" || yaku.phase === "adjacent"
-          ? [{ personId: person.id, targetName: rikishi.shikona ?? rikishi.name ?? rikishi.id, phase: yaku.phase, countedAge: yaku.countedAge }]
+          ? [
+              {
+                personId: person.id,
+                targetName: rikishi.shikona ?? rikishi.name ?? rikishi.id,
+                phase: yaku.phase,
+                countedAge: yaku.countedAge,
+              },
+            ]
           : [];
       })
-      .sort((a, b) => (a.phase === b.phase ? a.targetName.localeCompare(b.targetName) : a.phase === "main" ? -1 : 1)),
+      .sort((a, b) =>
+        a.phase === b.phase ? a.targetName.localeCompare(b.targetName) : a.phase === "main" ? -1 : 1
+      ),
     upcomingObservances: upcomingSeasonalObservances(world, heyaId, today, 60).slice(0, 10),
     aishoClimate: assessStableAishoClimate(world, heyaId),
     scheduled: Object.values(culture?.scheduledActions ?? {})

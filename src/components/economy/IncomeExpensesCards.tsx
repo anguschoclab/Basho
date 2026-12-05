@@ -85,8 +85,8 @@ export function IncomeExpensesCards({ weeklyFinances }: IncomeExpensesCardsProps
           <CardDescription>Where your heya's support typically comes from</CardDescription>
           {typeof weeklyFinances?.income.gateDistribution === "number" && (
             <p className="text-xs text-muted-foreground mt-1">
-              JSA redistribution reflects trailing six-tournament centralized gate health —
-              strong gates lift the subsidy and distribution; weak gates squeeze both.
+              JSA redistribution reflects trailing six-tournament centralized gate health — strong
+              gates lift the subsidy and distribution; weak gates squeeze both.
             </p>
           )}
         </CardHeader>

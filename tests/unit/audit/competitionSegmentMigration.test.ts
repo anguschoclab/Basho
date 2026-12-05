@@ -88,13 +88,19 @@ describe("WorldState competition segment — structural contract", () => {
     segment.globalCup = undefined;
     segment.attendanceState = undefined;
     segment.pendingExhibitions = [];
-    for (const key of ["bashoName", "yokozunaVacancyStreak", "ozekiKadoban", "boutTactics", "pendingExhibitions"] as const) {
+    for (const key of [
+      "bashoName",
+      "yokozunaVacancyStreak",
+      "ozekiKadoban",
+      "boutTactics",
+      "pendingExhibitions",
+    ] as const) {
       expect(key in segment, `competition segment field "${key}" is not writable`).toBe(true);
     }
     for (const key of RENAMED_INNER_KEYS) {
       expect(
         key in segment,
-        `inner key must be renamed — "${key}" must not appear inside world.competition`,
+        `inner key must be renamed — "${key}" must not appear inside world.competition`
       ).toBe(false);
     }
   });
@@ -115,7 +121,7 @@ describe("WorldState competition segment — structural contract", () => {
     for (const key of LEGACY_FLAT_FIELDS) {
       expect(
         key in world,
-        `legacy flat field "${key}" still present on world — migration incomplete`,
+        `legacy flat field "${key}" still present on world — migration incomplete`
       ).toBe(false);
     }
   });
@@ -126,7 +132,7 @@ describe("WorldState competition segment — structural contract", () => {
     for (const key of LEGACY_FLAT_FIELDS) {
       expect(
         map.includes(key),
-        `segmentation map still classifies flat field "${key}" as top-level`,
+        `segmentation map still classifies flat field "${key}" as top-level`
       ).toBe(false);
     }
   });

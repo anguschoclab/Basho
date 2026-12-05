@@ -183,10 +183,7 @@ describe("Z3 — deja_vu / h2h_adaptation finish recall", () => {
 
   it("fires h2h_adaptation when prior wins over this opponent used different kimarite", () => {
     const east = mockRikishi("r-east", {
-      history: [
-        h2hEntry({ kimarite: "yorikiri" }),
-        h2hEntry({ kimarite: "oshidashi" }),
-      ],
+      history: [h2hEntry({ kimarite: "yorikiri" }), h2hEntry({ kimarite: "oshidashi" })],
     });
     const west = mockRikishi("r-west");
     const world = makeBoutWorld(east, west) as FullWorld;
@@ -383,12 +380,10 @@ describe("Z11 — matta narration, mutual consent flavor, clean_call", () => {
     );
     expect(tagged(withMonoii, "close_call")).toHaveLength(0);
 
-    const cleanResult = narrate(
-      east,
-      west,
-      world,
-      { ...makeBoutResult({ kimarite: "yorikiri" }), pbpLines: [] } as BoutResult
-    );
+    const cleanResult = narrate(east, west, world, {
+      ...makeBoutResult({ kimarite: "yorikiri" }),
+      pbpLines: [],
+    } as BoutResult);
     expect(tagged(cleanResult, "close_call")).toHaveLength(0);
   });
 });

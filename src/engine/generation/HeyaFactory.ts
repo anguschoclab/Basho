@@ -185,9 +185,15 @@ export function createHeyaWithOyakata(args: {
       // building, not a 30-man hall — the uniform default charged every
       // genesis stable big-stable upkeep regardless of size (25-yr
       // diagnostic: development stables structurally insolvent in year 1).
-      training: genesisFacilityLevel(HEYA_ROSTER_TARGETS[name] ?? ROSTER_TARGET_BY_STATURE[statureBand]),
-      recovery: genesisFacilityLevel(HEYA_ROSTER_TARGETS[name] ?? ROSTER_TARGET_BY_STATURE[statureBand]),
-      nutrition: genesisFacilityLevel(HEYA_ROSTER_TARGETS[name] ?? ROSTER_TARGET_BY_STATURE[statureBand]),
+      training: genesisFacilityLevel(
+        HEYA_ROSTER_TARGETS[name] ?? ROSTER_TARGET_BY_STATURE[statureBand]
+      ),
+      recovery: genesisFacilityLevel(
+        HEYA_ROSTER_TARGETS[name] ?? ROSTER_TARGET_BY_STATURE[statureBand]
+      ),
+      nutrition: genesisFacilityLevel(
+        HEYA_ROSTER_TARGETS[name] ?? ROSTER_TARGET_BY_STATURE[statureBand]
+      ),
     },
     riskIndicators: { financial: false, governance: false, rivalry: false },
     // Real 2026 clan membership is fixed per stable (17/14/5/5/4), not a

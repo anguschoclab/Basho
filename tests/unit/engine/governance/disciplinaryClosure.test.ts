@@ -54,8 +54,10 @@ describe("custody (azukari) state", () => {
     r1.inCustodyOf = "heya-host";
     // The roster query used everywhere (torikumi, finance, training)
     // must still see the in-custody rikishi and its host.
-    expect((world.heyas.get("heya-bad") as { custodyStatus?: { hostHeyaId: string } })
-      .custodyStatus?.hostHeyaId).toBe("heya-host");
+    expect(
+      (world.heyas.get("heya-bad") as { custodyStatus?: { hostHeyaId: string } }).custodyStatus
+        ?.hostHeyaId
+    ).toBe("heya-host");
     expect((world.rikishi.get("r1") as { inCustodyOf?: string }).inCustodyOf).toBe("heya-host");
   });
 });

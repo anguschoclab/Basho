@@ -63,10 +63,7 @@ describe("gameHelpers", () => {
       // Settle window (1.5s after the last call) — one save, latest world wins.
       vi.advanceTimersByTime(500);
       expect(mockAutosave).toHaveBeenCalledTimes(1);
-      expect(mockAutosave).toHaveBeenCalledWith(
-        w2,
-        expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/)
-      );
+      expect(mockAutosave).toHaveBeenCalledWith(w2, expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/));
     });
 
     it("coalesces a rapid burst into a single save", () => {

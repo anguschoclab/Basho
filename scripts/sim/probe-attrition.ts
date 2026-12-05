@@ -27,7 +27,11 @@ writeFileSync(OUT, `=== attrition probe seed=${SEED} years=${YEARS} ===\n`);
 
 let world = generateInitialWorld(SEED);
 const startYear = world.year;
-writeFileSync(OUT, `init: ${world.rikishi.size} rikishi, ${world.heyas.size} heyas, year ${startYear}\n`, { flag: "a" } as never);
+writeFileSync(
+  OUT,
+  `init: ${world.rikishi.size} rikishi, ${world.heyas.size} heyas, year ${startYear}\n`,
+  { flag: "a" } as never
+);
 
 const seenRetired = new Set<string>();
 let cumDropouts = 0;
@@ -105,7 +109,8 @@ for (let y = 0; y < YEARS; y++) {
   console.log(line);
 }
 
-const avg = (xs: number[]) => (xs.length ? (xs.reduce((a, b) => a + b, 0) / xs.length).toFixed(1) : "-");
+const avg = (xs: number[]) =>
+  xs.length ? (xs.reduce((a, b) => a + b, 0) / xs.length).toFixed(1) : "-";
 const tail =
   `\n=== totals over ${YEARS}y ===\n` +
   `youth dropouts: ${cumDropouts} (mean age ${avg(dropoutAges)})\n` +

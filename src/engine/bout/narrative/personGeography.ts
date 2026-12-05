@@ -45,7 +45,7 @@ export function buildPersonGeographyFacts(
   const country = normalizeCountry(place?.country ?? rikishi.nationality);
   const region = place?.region;
   const city = place?.city;
-  const origin = rikishi.origin ?? (country === "Japan" ? region ?? "Japan" : country);
+  const origin = rikishi.origin ?? (country === "Japan" ? (region ?? "Japan") : country);
   return {
     personId: rikishi.personId,
     origin,

@@ -47,9 +47,11 @@ function makeWorld(withKoenkai = true) {
     week: 10,
     playerHeyaId: "h1",
     heyas: new Map([["h1", heya]]),
-    economy: { sponsorPool: withKoenkai
-      ? ({ koenkais: new Map([["k1", koenkai]]), sponsors } as never)
-      : undefined }
+    economy: {
+      sponsorPool: withKoenkai
+        ? ({ koenkais: new Map([["k1", koenkai]]), sponsors } as never)
+        : undefined,
+    },
   });
   return { world, heya, koenkai };
 }

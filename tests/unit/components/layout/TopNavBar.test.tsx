@@ -236,9 +236,13 @@ describe("TopNavBar", () => {
     mockContext({
       world: makeWorld({
         cyclePhase: phase,
-        ...(basho ? { competition: {
-   basho: basho as any,
- }} : {}),
+        ...(basho
+          ? {
+              competition: {
+                basho: basho as any,
+              },
+            }
+          : {}),
       }),
     });
     render(<TopNavBar />);
@@ -467,9 +471,13 @@ describe("TopNavBar", () => {
     mockContext({
       world: makeWorld({
         cyclePhase: phase,
-        ...(phase === "active_basho" ? { competition: {
-   basho: { day: 1 } as any,
- }} : {}),
+        ...(phase === "active_basho"
+          ? {
+              competition: {
+                basho: { day: 1 } as any,
+              },
+            }
+          : {}),
       }),
     });
     render(<TopNavBar />);
@@ -491,9 +499,12 @@ describe("TopNavBar", () => {
 
   it("does not render Holiday button during active_basho", () => {
     mockContext({
-      world: makeWorld({ cyclePhase: "active_basho", competition: {
-   basho: { day: 1 } as any,
- }}),
+      world: makeWorld({
+        cyclePhase: "active_basho",
+        competition: {
+          basho: { day: 1 } as any,
+        },
+      }),
     });
     render(<TopNavBar />);
     expect(screen.queryByText("Holiday")).toBeNull();

@@ -108,7 +108,8 @@ describe("P1.4: shouldHaltAdvance", () => {
       cyclePhase: "active_basho",
       competition: {
         basho: {
-    day: 16 },
+          day: 16,
+        },
       } as unknown as WorldState["competition"]["basho"],
     });
     expect(shouldHaltAdvance(world)).toBe(true);
@@ -119,7 +120,8 @@ describe("P1.4: shouldHaltAdvance", () => {
       cyclePhase: "active_basho",
       competition: {
         basho: {
-    day: 15 },
+          day: 15,
+        },
       } as unknown as WorldState["competition"]["basho"],
     });
     expect(shouldHaltAdvance(world)).toBe(false);
@@ -130,7 +132,8 @@ describe("P1.4: shouldHaltAdvance", () => {
       cyclePhase: "interim",
       competition: {
         basho: {
-    day: 20 },
+          day: 20,
+        },
       } as unknown as WorldState["competition"]["basho"],
     });
     expect(shouldHaltAdvance(world)).toBe(false);
@@ -141,7 +144,8 @@ describe("P1.4: shouldHaltAdvance", () => {
       cyclePhase: "active_basho",
       competition: {
         basho: {
-    day: 16 },
+          day: 16,
+        },
       } as unknown as WorldState["competition"]["basho"],
       pendingDecisions: [{ id: "d1", required: true } as any],
     });

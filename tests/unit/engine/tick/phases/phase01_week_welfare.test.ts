@@ -25,14 +25,17 @@ describe("Phase 01: Week Welfare", () => {
     const heyaMap = new Map<string, Heya>();
     for (const h of heyas) heyaMap.set(h.id, h);
     return {
-    competition: {},
+      competition: {},
       heyas: heyaMap,
       calendar: { currentWeek: 1 },
-      economy: { mediaState: mediaState ?? {
-        heyaPressure: {},
-        mediaHeat: {},
-        headlines: [],
-      } },    } as unknown as WorldState;
+      economy: {
+        mediaState: mediaState ?? {
+          heyaPressure: {},
+          mediaHeat: {},
+          headlines: [],
+        },
+      },
+    } as unknown as WorldState;
   }
 
   function createWelfareHeya(

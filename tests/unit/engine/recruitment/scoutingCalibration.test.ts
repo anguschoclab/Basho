@@ -67,12 +67,12 @@ describe("scouting noise calibration", () => {
       heyas,
       rikishi: new Map(),
       recruitment: {
-          talentPool: {
-        version: "1.0.0",
-        lastYearlyRefreshYear: 2025,
-        candidates,
-        pools: {} as never,
-      },
+        talentPool: {
+          version: "1.0.0",
+          lastYearlyRefreshYear: 2025,
+          candidates,
+          pools: {} as never,
+        },
       },
       economy: {},
     });
@@ -119,12 +119,12 @@ describe("scouting noise calibration", () => {
       heyas,
       rikishi: new Map(),
       recruitment: {
-          talentPool: {
-        version: "1.0.0",
-        lastYearlyRefreshYear: 2025,
-        candidates,
-        pools: {} as never,
-      },
+        talentPool: {
+          version: "1.0.0",
+          lastYearlyRefreshYear: 2025,
+          candidates,
+          pools: {} as never,
+        },
       },
       economy: {},
     });
@@ -187,12 +187,12 @@ describe("competitive-balance handicap does not create absolute talent lockout",
       heyas,
       rikishi,
       recruitment: {
-          talentPool: {
-        version: "1.0.0",
-        lastYearlyRefreshYear: 2025,
-        candidates,
-        pools: {} as never,
-      },
+        talentPool: {
+          version: "1.0.0",
+          lastYearlyRefreshYear: 2025,
+          candidates,
+          pools: {} as never,
+        },
       },
       economy: {},
     });

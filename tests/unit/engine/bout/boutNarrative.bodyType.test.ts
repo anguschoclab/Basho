@@ -42,7 +42,7 @@ describe("body type pre-bout narrative (5.1)", () => {
       bodyType: "barrel",
     });
     const world = {
-    competition: {},
+      competition: {},
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -63,7 +63,7 @@ describe("body type pre-bout narrative (5.1)", () => {
     const east = mockRikishi("r1", { rank: "maegashira", division: "makuuchi" });
     const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi" });
     const world = {
-    competition: {},
+      competition: {},
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -88,7 +88,7 @@ describe("body type pre-bout narrative (5.1)", () => {
     });
     const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi" });
     const world = {
-    competition: {},
+      competition: {},
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -114,7 +114,7 @@ describe("body type pre-bout narrative (5.1)", () => {
     });
     const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi" });
     const world = {
-    competition: {},
+      competition: {},
       rikishi: new Map([
         ["r1", east],
         ["r2", west],

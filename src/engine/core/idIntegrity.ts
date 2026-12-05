@@ -557,7 +557,11 @@ function auditRecordKeyed(ctx: AuditCtx): void {
 
   checkRecordKeyField("factions", world.economy.factions, "id");
   checkRecordKeyField("myosekiMarket.stocks", world.economy.myosekiMarket?.stocks, "id");
-  checkRecordKeyField("playerKnowledge.scouting", world.recruitment.playerKnowledge?.scouting, "rikishiId");
+  checkRecordKeyField(
+    "playerKnowledge.scouting",
+    world.recruitment.playerKnowledge?.scouting,
+    "rikishiId"
+  );
   for (const entry of Object.values(world.recruitment.playerKnowledge?.scouting ?? {})) {
     checkRef("playerKnowledge.scouting", entry.rikishiId, sets.rikishiIds, "scouted rikishiId");
   }

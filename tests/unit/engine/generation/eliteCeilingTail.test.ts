@@ -31,7 +31,9 @@ describe("elite ceiling tail — yokozuna tier", () => {
       const rank = rollCeilingRank(new SeededRNG(`ceiling-${i}`));
       counts.set(rank, (counts.get(rank) ?? 0) + 1);
     }
-    expect(counts.get("yokozuna") ?? 0, `0/${N} yokozuna ceilings rolled`).toBeGreaterThanOrEqual(1);
+    expect(counts.get("yokozuna") ?? 0, `0/${N} yokozuna ceilings rolled`).toBeGreaterThanOrEqual(
+      1
+    );
     expect(counts.get("ozeki") ?? 0).toBeGreaterThanOrEqual(1);
     // And the tail still means something — most rolls stay jonokuchi.
     expect(counts.get("jonokuchi") ?? 0).toBeGreaterThan(N * 0.9);

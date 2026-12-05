@@ -28,12 +28,12 @@ describe("bidding uses perceived (scouted) talent, not true talent", () => {
       heyas,
       rikishi: new Map(),
       recruitment: {
-          talentPool: {
-        version: "1.0.0",
-        lastYearlyRefreshYear: 2025,
-        candidates: { c1: candidate },
-        pools: {} as never,
-      },
+        talentPool: {
+          version: "1.0.0",
+          lastYearlyRefreshYear: 2025,
+          candidates: { c1: candidate },
+          pools: {} as never,
+        },
       },
       economy: {},
     });

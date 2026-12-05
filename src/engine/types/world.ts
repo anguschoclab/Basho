@@ -484,7 +484,6 @@ export interface WorldState {
 
   closedHeyas?: Map<Id, ClosedHeyaRecord>;
 
-
   /**
    * Map of heya IDs to sparring partnership states.
    * Tracks intra-heya sparring pairs that provide chemistry-based stat bonuses.
@@ -494,10 +493,7 @@ export interface WorldState {
    * during active_basho and consumed by chooseNpcSideTactic in the bout resolver.
    */
 
-
-/** Global Cup tournament state */
-
-
+  /** Global Cup tournament state */
 
   calendar?: {
     /** Proleptic Gregorian civil year. Distinct from institutional reporting `world.year` during refactor. */
@@ -570,12 +566,9 @@ export interface WorldState {
   /** Bloodline trait registry (BloodlineService) */
   bloodlineRegistry?: BloodlineRegistry;
 
-
-
   // Officials: gyoji and shimpan pools for bout officiation
   gyojiPool?: Gyoji[];
   shimpanPool?: Shimpan[];
-
 }
 
 /** Pending exhibition tour invitation (WorldCircuitService). */

@@ -95,7 +95,9 @@ export function projectRivalStables(
     const oyakata = scouted ? getOyakataForHeya(world, heya.id) : undefined;
     // Faces are public record (stablemasters appear at every basho).
     const face = getOyakataForHeya(world, heya.id);
-    const posture = heya.ichimon ? world.economy.factionPostures?.[heya.ichimon]?.posture : undefined;
+    const posture = heya.ichimon
+      ? world.economy.factionPostures?.[heya.ichimon]?.posture
+      : undefined;
     rivals.push({
       heyaId: heya.id,
       heyaName: heya.name,

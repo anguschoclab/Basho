@@ -6,7 +6,11 @@ import type { CulturalActionRequest } from "@/engine/uranai/culturalActions";
 import type { CulturalEffectInput } from "@/engine/uranai/effectComposer";
 import type { WorldState } from "@/engine/types/world";
 import { BASHO_CALENDAR } from "@/engine/calendar/calendar";
-import { calculateDirectionalBoard, evaluateJourneyDirection, type GeoPoint } from "@/engine/uranai/directions";
+import {
+  calculateDirectionalBoard,
+  evaluateJourneyDirection,
+  type GeoPoint,
+} from "@/engine/uranai/directions";
 import {
   calculateEtoProfile,
   calculateFourPillars,
@@ -59,7 +63,11 @@ const FORTUNE_LINES: Record<OmikujiFortune, string[]> = {
   ],
 };
 
-export function drawOmikuji(seed: string, personId: string, date: CivilDate): { fortune: OmikujiFortune; detail: string } {
+export function drawOmikuji(
+  seed: string,
+  personId: string,
+  date: CivilDate
+): { fortune: OmikujiFortune; detail: string } {
   const rng = new SeededRNG(`omikuji:${seed}:${personId}:${formatCivilDate(date)}`);
   const roll = rng.next();
   let acc = 0;
@@ -81,7 +89,10 @@ function fortuneSentiment(fortune: OmikujiFortune): CulturalReading["sentiment"]
   return "auspicious";
 }
 
-function readingBase(request: CulturalActionRequest, actionKey: string): Omit<CulturalReading, "sentiment" | "headline" | "detail"> {
+function readingBase(
+  request: CulturalActionRequest,
+  actionKey: string
+): Omit<CulturalReading, "sentiment" | "headline" | "detail"> {
   return {
     actionKey,
     personId: request.targetPersonId,
@@ -95,7 +106,12 @@ function readingBase(request: CulturalActionRequest, actionKey: string): Omit<Cu
 function omikujiReading(world: WorldState, request: CulturalActionRequest, actionKey: string) {
   const draw = drawOmikuji(world.seed, request.targetPersonId, request.date);
   const sentiment = fortuneSentiment(draw.fortune);
-  const strength = draw.fortune === "daikichi" || draw.fortune === "daikyo" ? 0.7 : draw.fortune === "kichi" || draw.fortune === "kyo" ? 0.5 : 0.35;
+  const strength =
+    draw.fortune === "daikichi" || draw.fortune === "daikyo"
+      ? 0.7
+      : draw.fortune === "kichi" || draw.fortune === "kyo"
+        ? 0.5
+        : 0.35;
   const inputs: CulturalEffectInput[] =
     request.kind === "ritual"
       ? [{ kind: "ritual_reassurance", strength: sentiment === "inauspicious" ? 0.25 : 0.55 }]
@@ -114,14 +130,24 @@ function omikujiReading(world: WorldState, request: CulturalActionRequest, actio
   };
 }
 
-function horoscopeReading(world: WorldState, request: CulturalActionRequest, person: PersonIdentity, actionKey: string) {
+function horoscopeReading(
+  world: WorldState,
+  request: CulturalActionRequest,
+  person: PersonIdentity,
+  actionKey: string
+) {
   const sign = calculateWesternSign(person.birthDate);
   const row = horoscopeRankingForDate(request.date, world.seed).find((r) => r.sign === sign);
   const rank = row?.rank ?? 12;
-  const sentiment: CulturalReading["sentiment"] = rank <= 4 ? "auspicious" : rank >= 9 ? "inauspicious" : "neutral";
-  const inputs: CulturalEffectInput[] = [{ kind: "consultation", strength: sentiment === "inauspicious" ? 0.25 : 0.65 }];
-  if (sentiment === "auspicious") inputs.push({ kind: "auspicious_day", strength: rank === 1 ? 0.55 : 0.4 });
-  if (sentiment === "inauspicious") inputs.push({ kind: "inauspicious_day", strength: rank === 12 ? 0.55 : 0.4 });
+  const sentiment: CulturalReading["sentiment"] =
+    rank <= 4 ? "auspicious" : rank >= 9 ? "inauspicious" : "neutral";
+  const inputs: CulturalEffectInput[] = [
+    { kind: "consultation", strength: sentiment === "inauspicious" ? 0.25 : 0.65 },
+  ];
+  if (sentiment === "auspicious")
+    inputs.push({ kind: "auspicious_day", strength: rank === 1 ? 0.55 : 0.4 });
+  if (sentiment === "inauspicious")
+    inputs.push({ kind: "inauspicious_day", strength: rank === 12 ? 0.55 : 0.4 });
   return {
     reading: {
       ...readingBase(request, actionKey),
@@ -145,9 +171,13 @@ function rokuyoReading(request: CulturalActionRequest, actionKey: string) {
       : rokuyo.kind === "butsumetsu" || rokuyo.kind === "shakku"
         ? "inauspicious"
         : "neutral";
-  const inputs: CulturalEffectInput[] = [{ kind: "consultation", strength: sentiment === "inauspicious" ? 0.25 : 0.65 }];
-  if (sentiment === "auspicious") inputs.push({ kind: "auspicious_day", strength: rokuyo.kind === "taian" ? 0.55 : 0.35 });
-  if (sentiment === "inauspicious") inputs.push({ kind: "inauspicious_day", strength: rokuyo.kind === "butsumetsu" ? 0.55 : 0.4 });
+  const inputs: CulturalEffectInput[] = [
+    { kind: "consultation", strength: sentiment === "inauspicious" ? 0.25 : 0.65 },
+  ];
+  if (sentiment === "auspicious")
+    inputs.push({ kind: "auspicious_day", strength: rokuyo.kind === "taian" ? 0.55 : 0.35 });
+  if (sentiment === "inauspicious")
+    inputs.push({ kind: "inauspicious_day", strength: rokuyo.kind === "butsumetsu" ? 0.55 : 0.4 });
   const note =
     rokuyo.kind === "taian"
       ? "great peace — traditionally favored for celebrations and decisive beginnings"
@@ -172,7 +202,6 @@ function rokuyoReading(request: CulturalActionRequest, actionKey: string) {
   };
 }
 
-
 const CITY_COORDINATES: Record<string, GeoPoint> = {
   Tokyo: { latitude: 35.6762, longitude: 139.6503 },
   Osaka: { latitude: 34.6937, longitude: 135.5023 },
@@ -180,11 +209,17 @@ const CITY_COORDINATES: Record<string, GeoPoint> = {
   Fukuoka: { latitude: 33.5904, longitude: 130.4017 },
 };
 
-function directionalSnapshot(world: WorldState, request: CulturalActionRequest, person: PersonIdentity) {
+function directionalSnapshot(
+  world: WorldState,
+  request: CulturalActionRequest,
+  person: PersonIdentity
+) {
   const board = calculateDirectionalBoard({ date: request.date, birthDate: person.birthDate });
   const originName = world.heyas.get(request.actorHeyaId)?.location ?? "Tokyo";
   const origin = CITY_COORDINATES[originName] ?? CITY_COORDINATES.Tokyo;
-  const destinations = Array.from(new Set(Object.values(BASHO_CALENDAR).map((basho) => basho.location)))
+  const destinations = Array.from(
+    new Set(Object.values(BASHO_CALENDAR).map((basho) => basho.location))
+  )
     .filter((destination) => destination !== originName && CITY_COORDINATES[destination])
     .sort();
   const journeys = destinations.map((destination) => ({
@@ -197,18 +232,28 @@ function directionalSnapshot(world: WorldState, request: CulturalActionRequest, 
       birthDate: person.birthDate,
     }),
   }));
-  return { board, snapshot: {
-    favorableDirections: board.favorableDirections,
-    cautionDirections: board.cautionDirections,
-    annualCenter: board.annual.center,
-    monthlyCenter: board.monthly.center,
-    centralNatalStarAnnual: board.annual.centralNatalStar,
-    centralNatalStarMonthly: board.monthly.centralNatalStar,
+  return {
+    board,
+    snapshot: {
+      favorableDirections: board.favorableDirections,
+      cautionDirections: board.cautionDirections,
+      annualCenter: board.annual.center,
+      monthlyCenter: board.monthly.center,
+      centralNatalStarAnnual: board.annual.centralNatalStar,
+      centralNatalStarMonthly: board.monthly.centralNatalStar,
+      journeys,
+    },
     journeys,
-  }, journeys, originName };
+    originName,
+  };
 }
 
-function deterministicTraditionReading(world: WorldState, request: CulturalActionRequest, person: PersonIdentity, actionKey: string) {
+function deterministicTraditionReading(
+  world: WorldState,
+  request: CulturalActionRequest,
+  person: PersonIdentity,
+  actionKey: string
+) {
   let headline = "Traditional consultation";
   let detail = "The reading is treated as contextual guidance, not a fixed measure of ability.";
   if (request.tradition === "eto") {
@@ -219,17 +264,35 @@ function deterministicTraditionReading(world: WorldState, request: CulturalActio
     const nine = calculateNineStarKi(person.birthDate);
     const direction = directionalSnapshot(world, request, person);
     headline = `Nine Star Ki: ${nine.annualStar.number} ${nine.annualStar.color} ${nine.annualStar.element}`;
-    const favorable = direction.snapshot.favorableDirections.length ? direction.snapshot.favorableDirections.join(", ") : "none this period";
-    const caution = direction.snapshot.cautionDirections.length ? direction.snapshot.cautionDirections.join(", ") : "none this period";
-    const travel = direction.journeys.map((j) => `${j.origin} → ${j.destination}: ${j.direction} (${j.verdict})`).join("; ");
+    const favorable = direction.snapshot.favorableDirections.length
+      ? direction.snapshot.favorableDirections.join(", ")
+      : "none this period";
+    const caution = direction.snapshot.cautionDirections.length
+      ? direction.snapshot.cautionDirections.join(", ")
+      : "none this period";
+    const travel = direction.journeys
+      .map((j) => `${j.origin} → ${j.destination}: ${j.direction} (${j.verdict})`)
+      .join("; ");
     detail = `Annual board center ${direction.snapshot.annualCenter}, monthly board center ${direction.snapshot.monthlyCenter}. Favorable directions: ${favorable}; caution directions: ${caution}. Regional travel texture — ${travel}. Mandatory basho travel is never optional; hōigaku here is reassurance and timing folklore, not permission, safety, or competitive prediction.`;
     return {
-      reading: { ...readingBase(request, actionKey), sentiment: "neutral" as const, headline, detail, directional: direction.snapshot },
+      reading: {
+        ...readingBase(request, actionKey),
+        sentiment: "neutral" as const,
+        headline,
+        detail,
+        directional: direction.snapshot,
+      },
       inputs: [{ kind: "consultation" as const, strength: 0.65 }],
     };
   } else if (request.tradition === "fourPillars") {
-    const chart = calculateFourPillars({ date: person.birthDate, time: person.birthTime, birthPlace: person.birthPlace });
-    headline = chart.hourPillarKnown ? "Four Pillars: complete chart" : "Four Pillars: partial chart";
+    const chart = calculateFourPillars({
+      date: person.birthDate,
+      time: person.birthTime,
+      birthPlace: person.birthPlace,
+    });
+    headline = chart.hourPillarKnown
+      ? "Four Pillars: complete chart"
+      : "Four Pillars: partial chart";
     detail = `${chart.pillars.length} pillars are available. ${chart.locationPrecisionApplied ? "Birthplace solar-time correction was applied." : "No false birthplace precision is assumed."}`;
   } else if (request.tradition === "sukuyo") {
     const sukuyo = calculateSukuyo(person.birthDate);
@@ -241,10 +304,16 @@ function deterministicTraditionReading(world: WorldState, request: CulturalActio
     detail = `Traditional counted age is ${yaku.countedAge}; purification is cultural reassurance, not medical or competitive certainty.`;
   } else if (request.tradition === "bloodType") {
     headline = `Blood type folklore: ${person.bloodType}`;
-    detail = "This is recorded strictly as social folklore and conversational belief; it does not determine objective personality or ability.";
+    detail =
+      "This is recorded strictly as social folklore and conversational belief; it does not determine objective personality or ability.";
   }
   return {
-    reading: { ...readingBase(request, actionKey), sentiment: "neutral" as const, headline, detail },
+    reading: {
+      ...readingBase(request, actionKey),
+      sentiment: "neutral" as const,
+      headline,
+      detail,
+    },
     inputs: [{ kind: "consultation" as const, strength: 0.65 }],
   };
 }
@@ -257,7 +326,11 @@ export function buildCulturalReading(args: {
   actionKey: string;
 }): { reading: CulturalReading; inputs: CulturalEffectInput[] } {
   const { world, request, person, actionKey } = args;
-  if (request.ritual === "omikuji" || request.tradition === "omikuji" || request.eventKind === "omikuji") {
+  if (
+    request.ritual === "omikuji" ||
+    request.tradition === "omikuji" ||
+    request.eventKind === "omikuji"
+  ) {
     return omikujiReading(world, request, actionKey);
   }
   if (request.kind === "consultation" && request.tradition === "western") {
@@ -273,42 +346,50 @@ export function buildCulturalReading(args: {
     yakubarai: {
       name: "Yakubarai purification",
       strength: 1,
-      detail: "A formal misfortune-averting rite. It offers culturally meaningful reassurance before a dangerous year or anxious period; it does not alter eligibility, health, or objective talent.",
+      detail:
+        "A formal misfortune-averting rite. It offers culturally meaningful reassurance before a dangerous year or anxious period; it does not alter eligibility, health, or objective talent.",
     },
     oharai: {
       name: "Oharai purification",
       strength: 0.75,
-      detail: "A purification rite focused on cleansing and reset. Its value is emotional and communal, never a medical or competitive guarantee.",
+      detail:
+        "A purification rite focused on cleansing and reset. Its value is emotional and communal, never a medical or competitive guarantee.",
     },
     kito: {
       name: "Kitō prayer",
       strength: 0.7,
-      detail: "A formal prayer for safety and focus. It can become a meaningful shared ritual without promising victory or protection.",
+      detail:
+        "A formal prayer for safety and focus. It can become a meaningful shared ritual without promising victory or protection.",
     },
     ema: {
       name: "Ema vow plaque",
       strength: 0.45,
-      detail: "A written wish is offered on an ema plaque. The act makes hopes visible and communal while leaving outcomes uncertain.",
+      detail:
+        "A written wish is offered on an ema plaque. The act makes hopes visible and communal while leaving outcomes uncertain.",
     },
     omamori: {
       name: "Omamori charm",
       strength: 0.6,
-      detail: "A protective charm is received as a personal reminder of care and resolve. It is a symbol, not a physical shield.",
+      detail:
+        "A protective charm is received as a personal reminder of care and resolve. It is a symbol, not a physical shield.",
     },
     hamaya: {
       name: "Hamaya arrow",
       strength: 0.6,
-      detail: "A ceremonial demon-destroying arrow is dedicated for the year ahead, marking a fresh start and warding symbolism rather than measurable protection.",
+      detail:
+        "A ceremonial demon-destroying arrow is dedicated for the year ahead, marking a fresh start and warding symbolism rather than measurable protection.",
     },
     goma: {
       name: "Goma fire ritual",
       strength: 0.75,
-      detail: "A fire ritual frames the burning away of obstacles and restless thoughts. Its effect is reflective reassurance, not supernatural certainty.",
+      detail:
+        "A fire ritual frames the burning away of obstacles and restless thoughts. Its effect is reflective reassurance, not supernatural certainty.",
     },
     ofuda: {
       name: "Ofuda household talisman",
       strength: 0.55,
-      detail: "A shrine talisman is received for the stable or household as a continuing sign of respect and care, not a guarantee of safety.",
+      detail:
+        "A shrine talisman is received for the stable or household as a continuing sign of respect and care, not a guarantee of safety.",
     },
   };
   const profile = profiles[request.ritual ?? "kito"] ?? profiles.kito;

@@ -87,7 +87,10 @@ describe("tsukedashi debut gate", () => {
   });
 
   it("a pending TD debutant is held off the running card — not in activeDivisionRoster", () => {
-    const world = worldWithRikishi([pendingTdRikishi("td-1"), mockRikishi("ms-1", { division: "makushita", rank: "makushita" })]);
+    const world = worldWithRikishi([
+      pendingTdRikishi("td-1"),
+      mockRikishi("ms-1", { division: "makushita", rank: "makushita" }),
+    ]);
     const roster = activeDivisionRoster(world, "makushita").map((r) => r.id);
     expect(roster).not.toContain("td-1");
     expect(roster).toContain("ms-1");

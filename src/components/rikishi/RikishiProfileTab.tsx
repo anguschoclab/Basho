@@ -22,7 +22,11 @@ import { NarrativeService } from "@/presenters/engineAccess";
 import { rngFromSeed, type SeededRNG } from "@/presenters/engineAccess";
 import type { UIRikishi } from "@/presenters/uiModels";
 import type { Rikishi } from "@/engine/types/index";
-import { assessAishoCompatibility, projectPersonUranai, type WorldState } from "@/presenters/uiDigest";
+import {
+  assessAishoCompatibility,
+  projectPersonUranai,
+  type WorldState,
+} from "@/presenters/uiDigest";
 import { RankBadge } from "@/components/rikishi/RankBadge";
 import { KihakuStatRow } from "@/components/rikishi/KihakuStatRow";
 import { RikishiUranaiCard } from "@/components/rikishi/RikishiUranaiCard";
@@ -164,15 +168,21 @@ function generateBadges(rikishi: UIRikishi, rawRikishi: Rikishi): string[] {
   return badges.slice(0, 4);
 }
 
-
 function deriveMentorCompatibility(world: WorldState | undefined, rawRikishi: Rikishi) {
-  const mentorPersonId = rawRikishi.mentorId ? world?.rikishi.get(rawRikishi.mentorId)?.personId : undefined;
-  const personA = world && rawRikishi.personId ? world.personIdentities?.get(rawRikishi.personId) : undefined;
+  const mentorPersonId = rawRikishi.mentorId
+    ? world?.rikishi.get(rawRikishi.mentorId)?.personId
+    : undefined;
+  const personA =
+    world && rawRikishi.personId ? world.personIdentities?.get(rawRikishi.personId) : undefined;
   const personB = world && mentorPersonId ? world.personIdentities?.get(mentorPersonId) : undefined;
   if (!personA || !personB) return undefined;
-  const knowledge = world?.playerHeyaId ? world.narrative.culture?.heyas?.[world.playerHeyaId]?.knowledge : undefined;
+  const knowledge = world?.playerHeyaId
+    ? world.narrative.culture?.heyas?.[world.playerHeyaId]?.knowledge
+    : undefined;
   return assessAishoCompatibility(personA, personB, {
-    includeBloodTypeFolklore: knowledge?.[personA.id]?.bloodTypeKnown === true && knowledge?.[personB.id]?.bloodTypeKnown === true,
+    includeBloodTypeFolklore:
+      knowledge?.[personA.id]?.bloodTypeKnown === true &&
+      knowledge?.[personB.id]?.bloodTypeKnown === true,
   });
 }
 
@@ -192,9 +202,10 @@ export function RikishiProfileTab({
   const noteRng = rngFromSeed(worldSeed, "scout-note", rikishi.id);
   const note = generateScoutNote(rikishi, rawRikishi, noteRng);
   const badges = generateBadges(rikishi, rawRikishi);
-  const uranai = world && rawRikishi.personId
-    ? projectPersonUranai(world, rawRikishi.personId, world.playerHeyaId)
-    : undefined;
+  const uranai =
+    world && rawRikishi.personId
+      ? projectPersonUranai(world, rawRikishi.personId, world.playerHeyaId)
+      : undefined;
   const mentorCompatibility = deriveMentorCompatibility(world, rawRikishi);
 
   const dohyoIriStyle = rawRikishi.dohyoIriStyle;

@@ -48,7 +48,11 @@ export interface CulturalActionCommitResult {
   actionKey?: string;
 }
 
-export const CULTURAL_ACTION_COSTS = { consultation: 30_000, ritual: 150_000, scheduled_event: 20_000 } as const;
+export const CULTURAL_ACTION_COSTS = {
+  consultation: 30_000,
+  ritual: 150_000,
+  scheduled_event: 20_000,
+} as const;
 const COSTS = CULTURAL_ACTION_COSTS;
 const COOLDOWNS = { consultation: 28, ritual: 90, scheduled_event: 7 } as const;
 
@@ -56,7 +60,10 @@ function specificity(request: CulturalActionRequest): string {
   return request.tradition ?? request.ritual ?? request.eventKind ?? "none";
 }
 
-export function validateCulturalAction(request: CulturalActionRequest): { ok: boolean; reasons: string[] } {
+export function validateCulturalAction(request: CulturalActionRequest): {
+  ok: boolean;
+  reasons: string[];
+} {
   const reasons: string[] = [];
   if (!request.actorHeyaId) reasons.push("missing-actor-heya");
   if (!request.targetPersonId) reasons.push("missing-target-person");
@@ -83,10 +90,13 @@ export function quoteCulturalAction(request: CulturalActionRequest): CulturalAct
 }
 
 function actualSpendInWindow(world: WorldState, heyaId: string, date: CivilDate): number {
-  return Object.values(world.narrative.culture?.heyas?.[heyaId]?.payments ?? {}).reduce((sum, payment) => {
-    const age = diffDaysCivil(payment.date, date);
-    return age >= 0 && age < 7 ? sum + payment.amountYen : sum;
-  }, 0);
+  return Object.values(world.narrative.culture?.heyas?.[heyaId]?.payments ?? {}).reduce(
+    (sum, payment) => {
+      const age = diffDaysCivil(payment.date, date);
+      return age >= 0 && age < 7 ? sum + payment.amountYen : sum;
+    },
+    0
+  );
 }
 
 function rejection(reason: string, quote: CulturalActionQuote) {
@@ -96,13 +106,18 @@ function rejection(reason: string, quote: CulturalActionQuote) {
   };
 }
 
-function validateLiveRequest(world: WorldState, request: CulturalActionRequest, quote: CulturalActionQuote): string | undefined {
+function validateLiveRequest(
+  world: WorldState,
+  request: CulturalActionRequest,
+  quote: CulturalActionQuote
+): string | undefined {
   if (!quote.ok) return quote.reasons.join(",");
   if (!world.heyas.get(request.actorHeyaId)) return "heya not found";
   if (!world.personIdentities?.has(request.targetPersonId)) return "target person not found";
   if (world.closedHeyas?.has(request.actorHeyaId)) return "heya is inactive";
   const culture = world.narrative.culture?.heyas?.[request.actorHeyaId];
-  if (culture?.receipts?.[quote.actionKey]) return "duplicate cultural action already recorded for this person/date period";
+  if (culture?.receipts?.[quote.actionKey])
+    return "duplicate cultural action already recorded for this person/date period";
   const availableOn = culture?.cooldowns?.[quote.cooldownKey];
   if (availableOn && compareCivilDates(request.date, availableOn) < 0) return "cooldown active";
   return undefined;
@@ -150,7 +165,10 @@ export function commitCulturalAction(
   if (!heya) return rejection("heya not found", quote);
   if ((heya.funds ?? 0) < quote.costYen) return rejection("insufficient funds", quote);
   const cap = world.narrative.culture?.heyas?.[request.actorHeyaId]?.ritualPolicy?.weeklyBudgetYen;
-  if (cap !== undefined && actualSpendInWindow(world, request.actorHeyaId, now) + quote.costYen > cap) {
+  if (
+    cap !== undefined &&
+    actualSpendInWindow(world, request.actorHeyaId, now) + quote.costYen > cap
+  ) {
     return rejection("cultural budget cap exceeded", quote);
   }
 
@@ -190,12 +208,20 @@ export function commitCulturalAction(
     readings: { [quote.actionKey]: builtReading.reading },
     knowledge: {
       [request.targetPersonId]: {
-        ...(world.narrative.culture?.heyas?.[request.actorHeyaId]?.knowledge?.[request.targetPersonId] ?? {}),
+        ...(world.narrative.culture?.heyas?.[request.actorHeyaId]?.knowledge?.[
+          request.targetPersonId
+        ] ?? {}),
         bloodTypeKnown:
-          (world.narrative.culture?.heyas?.[request.actorHeyaId]?.knowledge?.[request.targetPersonId]?.bloodTypeKnown ?? false) ||
+          (world.narrative.culture?.heyas?.[request.actorHeyaId]?.knowledge?.[
+            request.targetPersonId
+          ]?.bloodTypeKnown ??
+            false) ||
           request.tradition === "bloodType",
         birthTimeKnown:
-          (world.narrative.culture?.heyas?.[request.actorHeyaId]?.knowledge?.[request.targetPersonId]?.birthTimeKnown ?? false) ||
+          (world.narrative.culture?.heyas?.[request.actorHeyaId]?.knowledge?.[
+            request.targetPersonId
+          ]?.birthTimeKnown ??
+            false) ||
           request.tradition === "fourPillars",
         beliefBand:
           person.culturalProfile.ritualAffinity >= 75
@@ -252,7 +278,9 @@ function executionRequest(action: CulturalScheduledAction): CulturalActionReques
         ? "yakubarai"
         : action.eventKind === "setsubun"
           ? "goma"
-          : action.eventKind === "shrine_anniversary" || action.eventKind === "birthday" || action.eventKind === "anniversary"
+          : action.eventKind === "shrine_anniversary" ||
+              action.eventKind === "birthday" ||
+              action.eventKind === "anniversary"
             ? "ema"
             : "kito";
   return {
@@ -274,17 +302,23 @@ export function executeScheduledCulturalActions(
   const results: CulturalActionCommitResult[] = [];
   let working = world;
   for (const heyaId of Object.keys(world.narrative.culture?.heyas ?? {}).sort()) {
-    const scheduled = Object.values(world.narrative.culture?.heyas?.[heyaId]?.scheduledActions ?? {}).sort((a, b) =>
-      a.id < b.id ? -1 : a.id > b.id ? 1 : 0
-    );
+    const scheduled = Object.values(
+      world.narrative.culture?.heyas?.[heyaId]?.scheduledActions ?? {}
+    ).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
     for (const action of scheduled) {
       if (action.status !== "scheduled" || compareCivilDates(action.date, date) !== 0) continue;
       const committed = commitCulturalAction(working, executionRequest(action));
-      const completion = createImpactBuilder("culturalSchedule.completion").patchHeyaCulture(heyaId, {
-        scheduledActions: {
-          [action.id]: { ...action, status: committed.result.status === "applied" ? "completed" : "failed" },
-        },
-      });
+      const completion = createImpactBuilder("culturalSchedule.completion").patchHeyaCulture(
+        heyaId,
+        {
+          scheduledActions: {
+            [action.id]: {
+              ...action,
+              status: committed.result.status === "applied" ? "completed" : "failed",
+            },
+          },
+        }
+      );
       impacts.push(committed.impact, completion.build());
       working = resolveImpacts(working, [committed.impact, completion.build()]);
       results.push(committed.result);

@@ -19,7 +19,10 @@ export function useAlmanacDerived(world: WorldState | null | undefined) {
 
   // Real recorded-ending totals per scope — shown on the toggle so the counts
   // behind each view are visible before switching.
-  const eraEndings = Object.values(world?.history.globalKimariteStats ?? {}).reduce((a, b) => a + b, 0);
+  const eraEndings = Object.values(world?.history.globalKimariteStats ?? {}).reduce(
+    (a, b) => a + b,
+    0
+  );
   const allTimeEndings = Object.values(world?.history.allTimeKimariteStats ?? {}).reduce(
     (a, b) => a + b,
     0

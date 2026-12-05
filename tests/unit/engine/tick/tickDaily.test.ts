@@ -1,9 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import {
-  advanceOneDay,
-  advanceDays,
-  advanceDaysFast,
-} from "@/engine/tick/tickDaily";
+import { advanceOneDay, advanceDays, advanceDaysFast } from "@/engine/tick/tickDaily";
 import { enterPostBasho, enterInterim } from "@/engine/tick/phaseTransitions";
 import { makeMockWorld } from "@tests/unit/engine/utils";
 import * as pipelineRunner from "@/engine/tick/pipelineRunner";

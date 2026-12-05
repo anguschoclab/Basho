@@ -131,9 +131,7 @@ describe("V22-24 — san'yaku allowance composes with basho patronage", () => {
     // base as the allowance's) replaces it wholesale → cash = 1000 + gift,
     // the allowance vanishes. Correct: 1000 + allowance + gift.
     expect(resolved.rikishi.get("komu")!.economics!.cash).toBe(1000 + allowance + gift);
-    expect(resolved.rikishi.get("komu")!.economics!.totalEarnings).toBe(
-      5000 + allowance + gift
-    );
+    expect(resolved.rikishi.get("komu")!.economics!.totalEarnings).toBe(5000 + allowance + gift);
   });
 });
 
@@ -245,10 +243,7 @@ describe("V22-33 — ichimon bailout skips benefactors queued for deletion", () 
     );
     // Fillers — mergers are blocked at or below HEYA_FLOOR.
     for (let i = 10; world.heyas.size <= HEYA_FLOOR; i++) {
-      world.heyas.set(
-        `heya-${i}`,
-        MockFactory.createHeya(`heya-${i}`, { prestigeBand: "modest" })
-      );
+      world.heyas.set(`heya-${i}`, MockFactory.createHeya(`heya-${i}`, { prestigeBand: "modest" }));
     }
 
     const impact = runGovernanceReview(world);
@@ -259,14 +254,10 @@ describe("V22-33 — ichimon bailout skips benefactors queued for deletion", () 
     // FACTION_BAILOUT_AMOUNT minted. Correct: no funds write on a deleted
     // entity and no ichimon_bailout gift at all (it was the only clan-x
     // benefactor).
-    expect(
-      impact.entities?.heyaUpdates?.get("heya-00-benefactor")?.funds
-    ).toBeUndefined();
+    expect(impact.entities?.heyaUpdates?.get("heya-00-benefactor")?.funds).toBeUndefined();
     // The minted credit is the other half: no gift → no funds write on the
     // receiver either (loan skipped via existing benefactor loan).
-    expect(
-      impact.entities?.heyaUpdates?.get("heya-01-distressed")?.funds
-    ).toBeUndefined();
+    expect(impact.entities?.heyaUpdates?.get("heya-01-distressed")?.funds).toBeUndefined();
     const gifts = (impact.events ?? []).filter(
       (e) => (e.data as Record<string, unknown>)?.incident === "ichimon_bailout"
     );
@@ -315,10 +306,7 @@ describe("V22-34 — donor roster reads the queued list, not the frozen one", ()
     // recv-a iterate first.
     for (const hid of ["heya-recv-a", "heya-recv-b"]) {
       const members = [`${hid}-m1`, `${hid}-m2`, `${hid}-m3`];
-      world.heyas.set(
-        hid,
-        MockFactory.createHeya(hid, { rikishiIds: members, rosterTarget: 4 })
-      );
+      world.heyas.set(hid, MockFactory.createHeya(hid, { rikishiIds: members, rosterTarget: 4 }));
       world.oyakata.set(
         `oyakata_${hid}`,
         MockFactory.createOyakata(`oyakata_${hid}`, { heyaId: hid, age: 65 })

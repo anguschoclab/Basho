@@ -304,12 +304,12 @@ describe("MyosekiMarketPage — My Shares actions", () => {
     mockState({
       economy: {
         myosekiMarket: makeMarket({
-        stock1: makeStock({
-          status: "held",
-          ownerId: "oy-player",
-          holderId: "oy-player",
+          stock1: makeStock({
+            status: "held",
+            ownerId: "oy-player",
+            holderId: "oy-player",
+          }),
         }),
-      })
       },
       heyas: new Map([["heya1", heya]]),
       playerHeyaId: "heya1",
@@ -330,13 +330,13 @@ describe("MyosekiMarketPage — My Shares actions", () => {
     mockState({
       economy: {
         myosekiMarket: makeMarket({
-        stock1: makeStock({
-          status: "leased",
-          ownerId: "oy-other",
-          holderId: "oy-player",
-          leaseFee: 5_000_000,
+          stock1: makeStock({
+            status: "leased",
+            ownerId: "oy-other",
+            holderId: "oy-player",
+            leaseFee: 5_000_000,
+          }),
         }),
-      })
       },
       heyas: new Map([["heya1", heya]]),
       playerHeyaId: "heya1",

@@ -35,10 +35,7 @@ import {
   pairCrossDivisionLeftovers,
   applyMatchmakingAvoid,
 } from "./torikumiHelpers";
-import {
-  planDivisionCallups,
-} from "./callups";
-
+import { planDivisionCallups } from "./callups";
 
 // === CORE SCHEDULING ===
 
@@ -163,17 +160,7 @@ export function scheduleDivisionDay(args: {
   return { scheduled: ordered, impact: builder.build() };
 }
 
-
 // ── W L: No-byes callup cascade ────────────────────────────────────────────────
-
-
-
-
-
-
-
-
-
 
 /**
  * Schedule all divisions for a single day.
@@ -290,7 +277,6 @@ export function scheduleAllDivisionsDay(args: {
   }
   return { scheduled: out, impact: builder.build() };
 }
-
 
 /**
  * Schedule Juryo with crossover from Makushita.
@@ -500,16 +486,20 @@ export function ensureRollingTorikumi(world: WorldState, throughDay?: number): S
       builder.merge(dayImpact);
       runningWorld = resolveImpacts(runningWorld, [dayImpact]);
       // matches grow as days are scheduled — rebuild the day index.
-      scheduledDays = new Set((runningWorld.competition.basho?.matches ?? []).map((m) => m.day ?? 1));
+      scheduledDays = new Set(
+        (runningWorld.competition.basho?.matches ?? []).map((m) => m.day ?? 1)
+      );
     }
     if (d > maxPosted) maxPosted = d;
   }
 
   if (basho.postedThroughDay !== maxPosted && maxPosted > 0) {
-    builder.updateCompetition({ basho: {
-      ...basho,
-      postedThroughDay: maxPosted,
-    } });
+    builder.updateCompetition({
+      basho: {
+        ...basho,
+        postedThroughDay: maxPosted,
+      },
+    });
   }
 
   return builder.build();
@@ -541,4 +531,3 @@ export function reconcileFutureScheduleForWithdrawals(
 }
 
 // ── Matchmaking override consumer (political favor) ─────────────────────────
-

@@ -198,7 +198,9 @@ export function hireStaffCandidate(
   });
   builder.addStaff(staff);
   builder.updateRecruitment({
-    staffCandidatePool: (world.recruitment.staffCandidatePool ?? []).filter((c) => c.id !== candidateId),
+    staffCandidatePool: (world.recruitment.staffCandidatePool ?? []).filter(
+      (c) => c.id !== candidateId
+    ),
   });
   builder.logManagementDecision(
     "economy",

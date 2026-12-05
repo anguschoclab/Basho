@@ -258,7 +258,8 @@ describe("simulateExhibitionBasho", () => {
     );
 
     const augFatigue = resolveImpacts(august.world, [augImpact]).rikishi.get("r-aug")?.fatigue ?? 0;
-    const febFatigue = resolveImpacts(february.world, [febImpact]).rikishi.get("r-feb")?.fatigue ?? 0;
+    const febFatigue =
+      resolveImpacts(february.world, [febImpact]).rikishi.get("r-feb")?.fatigue ?? 0;
 
     expect(augFatigue).toBeGreaterThan(0);
     expect(febFatigue).toBeGreaterThan(0);

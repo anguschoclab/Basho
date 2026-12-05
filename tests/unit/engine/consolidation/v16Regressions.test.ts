@@ -143,14 +143,14 @@ describe("V16-B12b talent-pool materialization roster", () => {
     const world = makeMockWorld({
       heyas: new Map([["npc-heya", heya]]),
       recruitment: {
-          talentPool: {
-        candidates: { "cand-1": c1, "cand-2": c2 },
-        pools: {
-          high_school: { candidatesVisible: ["cand-1", "cand-2"], candidatesHidden: [] } as never,
-          university: { candidatesVisible: [], candidatesHidden: [] } as never,
-          foreign: { candidatesVisible: [], candidatesHidden: [] } as never,
-        },
-      } as never,
+        talentPool: {
+          candidates: { "cand-1": c1, "cand-2": c2 },
+          pools: {
+            high_school: { candidatesVisible: ["cand-1", "cand-2"], candidatesHidden: [] } as never,
+            university: { candidatesVisible: [], candidatesHidden: [] } as never,
+            foreign: { candidatesVisible: [], candidatesHidden: [] } as never,
+          },
+        } as never,
       },
       economy: {},
     });
@@ -253,9 +253,7 @@ describe("V16-B12c governanceReview funds composition", () => {
       0
     );
     expect(loanPrincipal).toBeGreaterThan(0);
-    expect(rLoanRescued.funds).toBe(
-      LOAN_ISSUANCE_THRESHOLD - 1_000_000 + loanPrincipal
-    );
+    expect(rLoanRescued.funds).toBe(LOAN_ISSUANCE_THRESHOLD - 1_000_000 + loanPrincipal);
   });
 });
 

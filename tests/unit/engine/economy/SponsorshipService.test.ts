@@ -283,7 +283,7 @@ describe("SponsorshipService", () => {
       const world = MockFactory.createWorld({
         heyas: new Map([["h1", heya]]),
         rikishi: new Map(),
-        economy: { sponsorPool: { sponsors, koenkais } }
+        economy: { sponsorPool: { sponsors, koenkais } },
       });
 
       const result = processSponsorChurn(world);
@@ -304,7 +304,9 @@ describe("SponsorshipService", () => {
           .get("s_local")
           ?.relationships.some((r) => r.targetId === "h1")
       ).toBe(false);
-      expect(resolvedWorld.economy.sponsorPool?.sponsors.get("s_local")?.satisfaction).toBeLessThanOrEqual(25);
+      expect(
+        resolvedWorld.economy.sponsorPool?.sponsors.get("s_local")?.satisfaction
+      ).toBeLessThanOrEqual(25);
 
       const updatedKoenkai = resolvedWorld.economy.sponsorPool?.koenkais.get("koenkai_h1");
       expect(updatedKoenkai?.members.length).toBe(0);
@@ -332,7 +334,7 @@ describe("SponsorshipService", () => {
           ["r1", mockRikishi("r1", { rank: "yokozuna", division: "makuuchi" })],
           ["r2", mockRikishi("r2", { rank: "maegashira", division: "makuuchi" })],
         ]),
-        economy: { sponsorPool: { sponsors, koenkais } }
+        economy: { sponsorPool: { sponsors, koenkais } },
       });
 
       const result = processSponsorChurn(world);
@@ -401,10 +403,12 @@ describe("SponsorshipService", () => {
       const world = MockFactory.createWorld({
         heyas: new Map([["h1", heya]]),
         rikishi: new Map(),
-        economy: { sponsorPool: {
-          sponsors: new Map([["sp1", sponsor]]),
-          koenkais: new Map([["k1", koenkai]]),
-        } },
+        economy: {
+          sponsorPool: {
+            sponsors: new Map([["sp1", sponsor]]),
+            koenkais: new Map([["k1", koenkai]]),
+          },
+        },
         week: 1,
       });
 
@@ -588,10 +592,12 @@ describe("SponsorshipService", () => {
       const world = MockFactory.createWorld({
         heyas: new Map([["h1", heya]]),
         rikishi: new Map(),
-        economy: { sponsorPool: {
-          sponsors: new Map(),
-          koenkais: new Map([["k1", koenkai]]),
-        } }
+        economy: {
+          sponsorPool: {
+            sponsors: new Map(),
+            koenkais: new Map([["k1", koenkai]]),
+          },
+        },
       });
 
       const impact = adjustKoenkaiBandToPrestige(world);
@@ -615,10 +621,12 @@ describe("SponsorshipService", () => {
       const world = MockFactory.createWorld({
         heyas: new Map([["h1", heya]]),
         rikishi: new Map(),
-        economy: { sponsorPool: {
-          sponsors: new Map(),
-          koenkais: new Map([["k1", koenkai]]),
-        } }
+        economy: {
+          sponsorPool: {
+            sponsors: new Map(),
+            koenkais: new Map([["k1", koenkai]]),
+          },
+        },
       });
 
       const impact = adjustKoenkaiBandToPrestige(world);
@@ -692,10 +700,12 @@ describe("SponsorshipService", () => {
       const world = MockFactory.createWorld({
         heyas: new Map([["h1", heya]]),
         rikishi: rikishiMap,
-        economy: { sponsorPool: {
-          sponsors: opts.sponsors,
-          koenkais: new Map([["k1", koenkai]]),
-        } },
+        economy: {
+          sponsorPool: {
+            sponsors: opts.sponsors,
+            koenkais: new Map([["k1", koenkai]]),
+          },
+        },
         dayIndexGlobal: 100,
       });
 

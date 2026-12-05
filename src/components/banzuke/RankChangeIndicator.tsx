@@ -7,10 +7,7 @@ interface Props {
   delta: UIRankDelta;
 }
 
-/**
- * rank change indicator.
- * @param { delta } - The rank delta token from the projection layer.
- */
+/** Renders the directional rank-change badge for a projected rikishi. */
 export function RankChangeIndicator({ delta }: Props) {
   if (delta.type === "new") {
     return (

@@ -132,7 +132,10 @@ async function main() {
   );
 
   const fmt = (arr: number[]) =>
-    arr.map((n, i) => (n > 0 ? `${i}w:${n}` : "")).filter(Boolean).join(" ");
+    arr
+      .map((n, i) => (n > 0 ? `${i}w:${n}` : ""))
+      .filter(Boolean)
+      .join(" ");
 
   // CA spread at the top: potentialStats mean for top-M-and-up actives.
   const topMen = Array.from(cur.rikishi.values()).filter(

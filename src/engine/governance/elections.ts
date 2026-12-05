@@ -260,12 +260,14 @@ export function runElections(world: WorldState): StateImpact {
       isChairman: c === chairman,
     };
   });
-  builder.updateEconomy({ jsaBoard: {
-    directors,
-    externalSeats: EXTERNAL_BOARD_SEATS,
-    clanSeats: Object.fromEntries(seats),
-    electedYear: world.year,
-  } });
+  builder.updateEconomy({
+    jsaBoard: {
+      directors,
+      externalSeats: EXTERNAL_BOARD_SEATS,
+      clanSeats: Object.fromEntries(seats),
+      electedYear: world.year,
+    },
+  });
 
   if (chairman) {
     builder.logEvent("BASHO_STATUS", "basho", {

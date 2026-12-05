@@ -16,17 +16,11 @@
  */
 
 import type { WorldState, CyclePhase } from "@/engine/types/world";
-import {
-  WEEKLY_TICK_THRESHOLD,
-  MAX_DAYS_ADVANCE,
-} from "@/constants/engine/npcStrategy";
+import { WEEKLY_TICK_THRESHOLD, MAX_DAYS_ADVANCE } from "@/constants/engine/npcStrategy";
 import { addDaysCivil, civilDaysInMonth } from "@/engine/calendar/civilDate";
 import { getWorldCivilDate } from "@/engine/calendar/worldCivilDate";
 import { daysUntilNextCultureBreakpoint } from "@/engine/uranai/datePreparation";
-import {
-  MAX_MONTH,
-  INTERIM_WARNING_THRESHOLD,
-} from "@/constants/engine/calendarExtended";
+import { MAX_MONTH, INTERIM_WARNING_THRESHOLD } from "@/constants/engine/calendarExtended";
 import { BASHO_FINAL_DAY } from "@/constants/engine/calendar";
 import { warn } from "@/engine/utils/Logger";
 import { shouldBlockTick, shouldHaltAdvance } from "@/engine/npc/decision/shouldHaltAdvance";
@@ -268,7 +262,11 @@ function haltBlockedTick(nextWorld: WorldState): WorldState {
     transientContext: nextWorld.transientContext
       ? { ...nextWorld.transientContext, lastReport: undefined }
       : nextWorld.transientContext,
-    runtime: { ...nextWorld.runtime, suppressPhaseTransition: undefined, daysSinceLastWeeklyTick: Math.min(daysSinceTick, WEEKLY_TICK_THRESHOLD) },
+    runtime: {
+      ...nextWorld.runtime,
+      suppressPhaseTransition: undefined,
+      daysSinceLastWeeklyTick: Math.min(daysSinceTick, WEEKLY_TICK_THRESHOLD),
+    },
   };
 }
 
@@ -338,7 +336,9 @@ function buildDailyReport(world: WorldState, isWeekly: boolean): DailyTickReport
  * ```
  */
 export function advanceDays(world: WorldState, days: number, opts?: AdvanceOptions): WorldState {
-  let currentWorld = opts?.autonomous ? { ...world, runtime: { ...world.runtime, autonomousSim: true } } : world;
+  let currentWorld = opts?.autonomous
+    ? { ...world, runtime: { ...world.runtime, autonomousSim: true } }
+    : world;
   if (days > MAX_DAYS_ADVANCE) {
     warn(`Input ${days} exceeds MAX_DAYS_ADVANCE (${MAX_DAYS_ADVANCE}); capping.`, "advanceDays");
   }
@@ -366,7 +366,9 @@ export function advanceDaysFast(
   days: number,
   opts?: AdvanceOptions
 ): WorldState {
-  let currentWorld = opts?.autonomous ? { ...world, runtime: { ...world.runtime, autonomousSim: true } } : world;
+  let currentWorld = opts?.autonomous
+    ? { ...world, runtime: { ...world.runtime, autonomousSim: true } }
+    : world;
   if (days > MAX_DAYS_ADVANCE) {
     warn(
       `Input ${days} exceeds MAX_DAYS_ADVANCE (${MAX_DAYS_ADVANCE}); capping.`,
@@ -382,7 +384,8 @@ export function advanceDaysFast(
     // B1.1: Compute how many days we can safely batch-advance without
     // hitting a weekly gate, month/year boundary, or phase transition.
     // On those days we must run the full advanceOneDay pipeline.
-    const daysToWeekly = WEEKLY_TICK_THRESHOLD - ((currentWorld.runtime.daysSinceLastWeeklyTick ?? 0) + 1);
+    const daysToWeekly =
+      WEEKLY_TICK_THRESHOLD - ((currentWorld.runtime.daysSinceLastWeeklyTick ?? 0) + 1);
     const daysToMonthBoundary = daysUntilMonthBoundary(currentWorld);
     const daysToYearBoundary = daysUntilYearBoundary(currentWorld);
     const daysToPhaseTransition = daysUntilPhaseTransition(currentWorld);
@@ -450,8 +453,12 @@ export function advanceDaysFast(
 function batchAdvanceCalendar(world: WorldState, days: number): WorldState {
   if (days <= 0) return world;
   const dayIndexGlobal = (world.dayIndexGlobal ?? 0) + days;
-  const _interimDaysRemaining = world.runtime.interimDaysRemaining != null ? world.runtime.interimDaysRemaining - days : undefined;
-  const _postBashoDays = world.runtime.postBashoDays != null ? world.runtime.postBashoDays - days : undefined;
+  const _interimDaysRemaining =
+    world.runtime.interimDaysRemaining != null
+      ? world.runtime.interimDaysRemaining - days
+      : undefined;
+  const _postBashoDays =
+    world.runtime.postBashoDays != null ? world.runtime.postBashoDays - days : undefined;
   const civil = addDaysCivil(getWorldCivilDate(world), days);
   const currentWeek = world.calendar?.currentWeek ?? 1;
   const daysSinceTick = (world.runtime.daysSinceLastWeeklyTick ?? 0) + days;
@@ -466,7 +473,13 @@ function batchAdvanceCalendar(world: WorldState, days: number): WorldState {
       daysSinceLastWeeklyTick: daysSinceTick,
     },
     // Institutional world.year intentionally does not roll here; yearly phases own it.
-    calendar: { ...world.calendar, year: civil.year, currentDay: civil.day, month: civil.month, currentWeek },
+    calendar: {
+      ...world.calendar,
+      year: civil.year,
+      currentDay: civil.day,
+      month: civil.month,
+      currentWeek,
+    },
     week: currentWeek,
   };
 }
@@ -544,4 +557,3 @@ function daysUntilPhaseTransition(world: WorldState): number {
 // ====
 // PHASE INITIALIZERS (called by world.ts on phase entry)
 // ====
-

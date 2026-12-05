@@ -13,7 +13,9 @@ describe("cultural fairness cohorts", () => {
   it("keeps hidden cultural response distributions independent of birth cohorts across seeds", () => {
     const seeds = ["fairness-a", "fairness-b", "fairness-c", "fairness-d"];
     const people = seeds.flatMap((seed) =>
-      Array.from({ length: 600 }, (_, i) => createPersonIdentity({ id: `p-${seed}-${i}`, seed, birthYear: 1990 + (i % 20) }))
+      Array.from({ length: 600 }, (_, i) =>
+        createPersonIdentity({ id: `p-${seed}-${i}`, seed, birthYear: 1990 + (i % 20) })
+      )
     );
     expect(people).toHaveLength(2400);
 
@@ -24,7 +26,10 @@ describe("cultural fairness cohorts", () => {
       monthCounts[person.birthDate.month - 1] += 1;
       const sign = calculateWesternSign(person.birthDate);
       bySign.set(sign, [...(bySign.get(sign) ?? []), person.culturalProfile.reassuranceResponse]);
-      byBlood.set(person.bloodType, [...(byBlood.get(person.bloodType) ?? []), person.culturalProfile.ritualAffinity]);
+      byBlood.set(person.bloodType, [
+        ...(byBlood.get(person.bloodType) ?? []),
+        person.culturalProfile.ritualAffinity,
+      ]);
     }
 
     for (const count of monthCounts) {

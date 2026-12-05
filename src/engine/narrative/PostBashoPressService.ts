@@ -64,8 +64,8 @@ function generatePressConference(world: WorldState, context: PressConferenceCont
       (h) => h.isYusho && h.bashoName === bashoName
     );
     const doubtedEntry =
-      world.runtime.preBashoAssessment?.rikishiAssessments?.get(champion.id)?.withdrawalRecommended ===
-        true && !champion.isKyujo;
+      world.runtime.preBashoAssessment?.rikishiAssessments?.get(champion.id)
+        ?.withdrawalRecommended === true && !champion.isKyujo;
     lines.push(
       ...generateChampionLines(champion, pressRng, bashoName, year, {
         wonViaPlayoff: context.wonViaPlayoff,

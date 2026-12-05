@@ -51,7 +51,13 @@ describe("onBashoEnded — W AA14 annual-wins board", () => {
       division: "makuuchi",
       shikona: "Year King",
       currentBashoWins: 14,
-      careerHistory: [snap("hatsu", 13), snap("haru", 13), snap("natsu", 13), snap("nagoya", 13), snap("aki", 13)],
+      careerHistory: [
+        snap("hatsu", 13),
+        snap("haru", 13),
+        snap("natsu", 13),
+        snap("nagoya", 13),
+        snap("aki", 13),
+      ],
     });
     const records = createDefaultRecords();
     records.allTime.mostWinsInYear.push({
@@ -69,7 +75,10 @@ describe("onBashoEnded — W AA14 annual-wins board", () => {
       currentBashoName: "kyushu",
       records,
     });
-    (world as unknown as { activeRikishiIds: Set<string> }).activeRikishiIds = new Set(["r0", "r1"]);
+    (world as unknown as { activeRikishiIds: Set<string> }).activeRikishiIds = new Set([
+      "r0",
+      "r1",
+    ]);
     const impact = onBashoEnded(world);
     const broken = (impact.events ?? []).filter((e) => e.type === "RECORD_BROKEN");
     expect(broken).toHaveLength(1);

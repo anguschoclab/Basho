@@ -98,18 +98,30 @@ console.log(`\n${"═".repeat(70)}`);
 console.log(`  SUCCESSION AUDIT — ${YEARS}y`);
 console.log(`${"═".repeat(70)}`);
 console.log(`Heyas alive at end: ${finalHeyaIds.size}`);
-console.log(`Ownership changes total: ${transitions.length} across ${changedHeyas.size} distinct heyas`);
-console.log(`  heir successions: ${heirTakes.length} | trustee fallbacks: ${trustees.length} | unknown: ${transitions.length - heirTakes.length - trustees.length}`);
-console.log(`Heyas never changing master (of end-state set): ${finalHeyaIds.size - changedHeyas.size}`);
+console.log(
+  `Ownership changes total: ${transitions.length} across ${changedHeyas.size} distinct heyas`
+);
+console.log(
+  `  heir successions: ${heirTakes.length} | trustee fallbacks: ${trustees.length} | unknown: ${transitions.length - heirTakes.length - trustees.length}`
+);
+console.log(
+  `Heyas never changing master (of end-state set): ${finalHeyaIds.size - changedHeyas.size}`
+);
 if (outAges.length) {
   outAges.sort((a, b) => a - b);
   const med = outAges[Math.floor(outAges.length / 2)];
-  console.log(`\nOutgoing master ages: n=${outAges.length} min=${outAges[0]} med=${med} max=${outAges[outAges.length - 1]}`);
-  console.log(`  at exactly 65: ${outAges.filter((a) => a === 65).length} | under 65: ${under65.length} | OVER 65: ${over65.length}${over65.length ? "  <-- 65-rule leak" : ""}`);
+  console.log(
+    `\nOutgoing master ages: n=${outAges.length} min=${outAges[0]} med=${med} max=${outAges[outAges.length - 1]}`
+  );
+  console.log(
+    `  at exactly 65: ${outAges.filter((a) => a === 65).length} | under 65: ${under65.length} | OVER 65: ${over65.length}${over65.length ? "  <-- 65-rule leak" : ""}`
+  );
 }
 console.log(`\nTransitions:`);
 for (const t of transitions) {
-  console.log(`  ${t.year} ${t.heyaName.padEnd(20)} ${t.outName} (age ${t.outAge}) -> ${t.kind} [${t.inId.slice(0, 24)}]`);
+  console.log(
+    `  ${t.year} ${t.heyaName.padEnd(20)} ${t.outName} (age ${t.outAge}) -> ${t.kind} [${t.inId.slice(0, 24)}]`
+  );
 }
 
 // ── Legacy-ledger coverage: every transition should land on heya.lineage ──
@@ -122,7 +134,9 @@ for (const h of currentWorld.heyas.values()) {
   if (!l.length) emptyLedger++;
   openTenures += l.filter((t) => t.endYear === undefined).length;
 }
-console.log(`\nLegacy ledger: ${tenureTotal} tenures | ${emptyLedger} heyas with empty lineage | ${openTenures} open tenures`);
+console.log(
+  `\nLegacy ledger: ${tenureTotal} tenures | ${emptyLedger} heyas with empty lineage | ${openTenures} open tenures`
+);
 const heirLoans = (currentWorld.narrative.events?.log ?? []).filter(
   (e) => (e.data as { incident?: string } | undefined)?.incident === "heir_loan"
 ).length;
@@ -130,6 +144,8 @@ console.log(`Heir loans fired: ${heirLoans}`);
 for (const h of currentWorld.heyas.values()) {
   const l = h.lineage ?? [];
   if (l.length > 1) {
-    console.log(`  ${h.name.padEnd(20)} ${l.map((t) => `${t.name}(${t.startYear}-${t.endYear ?? "…"}${t.notes ? `:${t.notes}` : ""})`).join(" -> ")}`);
+    console.log(
+      `  ${h.name.padEnd(20)} ${l.map((t) => `${t.name}(${t.startYear}-${t.endYear ?? "…"}${t.notes ? `:${t.notes}` : ""})`).join(" -> ")}`
+    );
   }
 }

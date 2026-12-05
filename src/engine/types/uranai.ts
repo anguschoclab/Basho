@@ -19,19 +19,10 @@ export type CulturalEventKind =
   | "yakudoshi_preparation"
   | "taian_observance";
 export type CulturalRitualKind =
-  | "omikuji"
-  | "yakubarai"
-  | "kito"
-  | "oharai"
-  | "ema"
-  | "omamori"
-  | "hamaya"
-  | "goma"
-  | "ofuda";
+  "omikuji" | "yakubarai" | "kito" | "oharai" | "ema" | "omamori" | "hamaya" | "goma" | "ofuda";
 
-
-export type OmikujiFortune = "daikichi" | "kichi" | "chukichi" | "shokichi" | "suekichi" | "kyo" | "daikyo";
-
+export type OmikujiFortune =
+  "daikichi" | "kichi" | "chukichi" | "shokichi" | "suekichi" | "kyo" | "daikyo";
 
 export interface DirectionalJourneyEvaluation {
   origin: string;

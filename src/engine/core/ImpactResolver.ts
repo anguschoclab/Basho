@@ -3,8 +3,17 @@ import type { NarrativeContext } from "@/engine/types/events";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import { logEngineEvent } from "@/engine/events/events";
 import { error } from "@/engine/utils/Logger";
-import { applyEntityUpdates, applyArrayAppends, mergeRecordWithRemovals } from "@/engine/core/impactFieldApplication";
-import { collectRemovedIds, sweepMyosekiRefsToRemovedOwners, applyCollections, applyDeletedEntities } from "@/engine/core/impactRemovals";
+import {
+  applyEntityUpdates,
+  applyArrayAppends,
+  mergeRecordWithRemovals,
+} from "@/engine/core/impactFieldApplication";
+import {
+  collectRemovedIds,
+  sweepMyosekiRefsToRemovedOwners,
+  applyCollections,
+  applyDeletedEntities,
+} from "@/engine/core/impactRemovals";
 import { clearQueryCaches } from "@/engine/core/queries";
 import { calculateTenureAchievements } from "@/engine/legacy/lineage";
 import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
@@ -41,7 +50,6 @@ function impactAffectsRosterQueries(impact: StateImpact): boolean {
   return false;
 }
 
-
 /**
  * ID-list fields enforced unique on entities when they are created or
  * patched. Central list for both the update merge path and collection adds.
@@ -63,7 +71,6 @@ export function applyImpact(world: WorldState, impact: StateImpact): WorldState 
  * It sequentially returns shallow copies of the result and its internal Maps for each applied change,
  * resulting in multiple allocations. Do not assume O(1) in-place mutation when chaining impacts.
  */
-
 
 function _applyImpact(result: WorldState, impact: StateImpact): WorldState {
   // Apply entity updates
@@ -88,17 +95,39 @@ function _applyImpact(result: WorldState, impact: StateImpact): WorldState {
       heyas[heyaId] = {
         ...existing,
         ...patch,
-        knowledge: patch.knowledge ? mergeRecordWithRemovals(existing.knowledge, patch.knowledge) : existing.knowledge,
-        activeEffects: patch.activeEffects ? mergeRecordWithRemovals(existing.activeEffects, patch.activeEffects) : existing.activeEffects,
-        receipts: patch.receipts ? mergeRecordWithRemovals(existing.receipts, patch.receipts) : existing.receipts,
-        payments: patch.payments ? mergeRecordWithRemovals(existing.payments, patch.payments) : existing.payments,
-        readings: patch.readings ? mergeRecordWithRemovals(existing.readings, patch.readings) : existing.readings,
-        scheduledActions: patch.scheduledActions ? mergeRecordWithRemovals(existing.scheduledActions, patch.scheduledActions) : existing.scheduledActions,
-        cooldowns: patch.cooldowns ? mergeRecordWithRemovals(existing.cooldowns, patch.cooldowns) : existing.cooldowns,
-        interactionFamiliarity: patch.interactionFamiliarity ? mergeRecordWithRemovals(existing.interactionFamiliarity, patch.interactionFamiliarity) : existing.interactionFamiliarity,
+        knowledge: patch.knowledge
+          ? mergeRecordWithRemovals(existing.knowledge, patch.knowledge)
+          : existing.knowledge,
+        activeEffects: patch.activeEffects
+          ? mergeRecordWithRemovals(existing.activeEffects, patch.activeEffects)
+          : existing.activeEffects,
+        receipts: patch.receipts
+          ? mergeRecordWithRemovals(existing.receipts, patch.receipts)
+          : existing.receipts,
+        payments: patch.payments
+          ? mergeRecordWithRemovals(existing.payments, patch.payments)
+          : existing.payments,
+        readings: patch.readings
+          ? mergeRecordWithRemovals(existing.readings, patch.readings)
+          : existing.readings,
+        scheduledActions: patch.scheduledActions
+          ? mergeRecordWithRemovals(existing.scheduledActions, patch.scheduledActions)
+          : existing.scheduledActions,
+        cooldowns: patch.cooldowns
+          ? mergeRecordWithRemovals(existing.cooldowns, patch.cooldowns)
+          : existing.cooldowns,
+        interactionFamiliarity: patch.interactionFamiliarity
+          ? mergeRecordWithRemovals(existing.interactionFamiliarity, patch.interactionFamiliarity)
+          : existing.interactionFamiliarity,
       };
     }
-    result = { ...result, narrative: { ...result.narrative, culture: { version: 1 as const, ...(result.narrative.culture ?? {}), heyas } } };
+    result = {
+      ...result,
+      narrative: {
+        ...result.narrative,
+        culture: { version: 1 as const, ...(result.narrative.culture ?? {}), heyas },
+      },
+    };
   }
 
   // Apply collection operations
@@ -179,7 +208,10 @@ function _applyImpact(result: WorldState, impact: StateImpact): WorldState {
   if (impact.narrativeUpdates) {
     result = {
       ...result,
-      narrative: { ...(result.narrative ?? {}), ...impact.narrativeUpdates } as import("@/engine/types/world").NarrativeState,
+      narrative: {
+        ...(result.narrative ?? {}),
+        ...impact.narrativeUpdates,
+      } as import("@/engine/types/world").NarrativeState,
     };
   }
 
@@ -188,7 +220,6 @@ function _applyImpact(result: WorldState, impact: StateImpact): WorldState {
 
   return result;
 }
-
 
 /** "BOUT_RESOLVED" -> "Bout Resolved" */
 function humanizeEventType(type: string): string {
@@ -244,11 +275,16 @@ export function resolveImpacts(world: WorldState, impacts: StateImpact[]): World
         // logEngineEvent mutates world.narrative.events in place. The shallow copy above
         // shares that object with the caller's input, so detach it first or the
         // event log/dedupe writes would leak into the pre-resolution world.
-        if (result.narrative?.events !== undefined && result.narrative.events === world.narrative?.events) {
+        if (
+          result.narrative?.events !== undefined &&
+          result.narrative.events === world.narrative?.events
+        ) {
           // dedupe keys are versioned with @dayIndex — keys from prior days
           // are unreachable dead weight, so don't pay to copy them.
           const dedupe =
-            result.narrative.events.dedupeDay === result.dayIndexGlobal ? { ...result.narrative.events.dedupe } : {};
+            result.narrative.events.dedupeDay === result.dayIndexGlobal
+              ? { ...result.narrative.events.dedupe }
+              : {};
           result = {
             ...result,
             narrative: {
@@ -379,7 +415,3 @@ function reconcileOyakataLineage(
  * Merges multiple StateImpact objects into a single impact.
  * Uses lazy sub-map creation and Map-based array append merging.
  */
-
-
-
-

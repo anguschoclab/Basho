@@ -55,10 +55,19 @@ export type MockWorldOverrides = Omit<Partial<WorldState>, "history" | "training
 };
 
 function historyFromOverrides(overrides: MockWorldOverrides): WorldState["history"] {
-  const nested = Array.isArray(overrides.history) ? { ledger: overrides.history } : { ...(overrides.history ?? {}) };
+  const nested = Array.isArray(overrides.history)
+    ? { ledger: overrides.history }
+    : { ...(overrides.history ?? {}) };
   for (const key of [
-    "historyIndex", "hallOfFame", "awardLog", "almanacSnapshots", "records",
-    "globalKimariteStats", "allTimeKimariteStats", "objectivesState", "achievements",
+    "historyIndex",
+    "hallOfFame",
+    "awardLog",
+    "almanacSnapshots",
+    "records",
+    "globalKimariteStats",
+    "allTimeKimariteStats",
+    "objectivesState",
+    "achievements",
   ] as const) {
     if (overrides[key] !== undefined) (nested as Record<string, unknown>)[key] = overrides[key];
   }
@@ -70,13 +79,13 @@ function historyFromOverrides(overrides: MockWorldOverrides): WorldState["histor
   };
 }
 
-
 function trainingFromOverrides(overrides: MockWorldOverrides): WorldState["training"] {
   const nested: Partial<WorldState["training"]> = { ...(overrides.training ?? {}) };
   if (overrides.trainingState !== undefined) nested.heyaStates = overrides.trainingState;
   if (overrides.sparringPairs !== undefined) nested.sparringPairs = overrides.sparringPairs;
   if (overrides.bashoNpcPosture !== undefined) nested.bashoNpcPosture = overrides.bashoNpcPosture;
-  if (overrides.customKeshoConfigs !== undefined) nested.customKeshoConfigs = overrides.customKeshoConfigs;
+  if (overrides.customKeshoConfigs !== undefined)
+    nested.customKeshoConfigs = overrides.customKeshoConfigs;
   return {
     heyaStates: new Map(),
     ...nested,
@@ -171,51 +180,68 @@ export const MockFactory = {
       competition: (() => {
         const nested = { ...(overrides.competition ?? {}) };
         if (overrides.currentBasho !== undefined) nested.basho = overrides.currentBasho;
-        if (overrides.yokozunaVacancyStreak !== undefined) nested.yokozunaVacancyStreak = overrides.yokozunaVacancyStreak;
+        if (overrides.yokozunaVacancyStreak !== undefined)
+          nested.yokozunaVacancyStreak = overrides.yokozunaVacancyStreak;
         if (overrides.ozekiKadoban !== undefined) nested.ozekiKadoban = overrides.ozekiKadoban;
-        if (overrides.lastBoutResult !== undefined) nested.lastBoutResult = overrides.lastBoutResult;
+        if (overrides.lastBoutResult !== undefined)
+          nested.lastBoutResult = overrides.lastBoutResult;
         if (overrides.boutTactics !== undefined) nested.boutTactics = overrides.boutTactics;
-        if (overrides.matchmakingOverride !== undefined) nested.matchmakingOverride = overrides.matchmakingOverride;
+        if (overrides.matchmakingOverride !== undefined)
+          nested.matchmakingOverride = overrides.matchmakingOverride;
         if (overrides.globalCup !== undefined) nested.globalCup = overrides.globalCup;
-        if (overrides.attendanceState !== undefined) nested.attendanceState = overrides.attendanceState;
-        if (overrides.pendingExhibitions !== undefined) nested.pendingExhibitions = overrides.pendingExhibitions;
+        if (overrides.attendanceState !== undefined)
+          nested.attendanceState = overrides.attendanceState;
+        if (overrides.pendingExhibitions !== undefined)
+          nested.pendingExhibitions = overrides.pendingExhibitions;
         if (overrides.currentBashoName !== undefined) nested.bashoName = overrides.currentBashoName;
         if (overrides.currentBanzuke !== undefined) nested.banzuke = overrides.currentBanzuke;
         return nested;
       })(),
       narrative: (() => {
-        const nested = { events: { version: "1.0.0" as const, log: [], dedupe: {} }, ...(overrides.narrative ?? {}) };
+        const nested = {
+          events: { version: "1.0.0" as const, log: [], dedupe: {} },
+          ...(overrides.narrative ?? {}),
+        };
         if (overrides.events !== undefined) nested.events = overrides.events;
         if (overrides.activeChains !== undefined) nested.activeChains = overrides.activeChains;
-        if (overrides.chainCooldowns !== undefined) nested.chainCooldowns = overrides.chainCooldowns;
+        if (overrides.chainCooldowns !== undefined)
+          nested.chainCooldowns = overrides.chainCooldowns;
         if (overrides.chronicle !== undefined) nested.chronicle = overrides.chronicle;
-if (overrides.rivalriesState !== undefined) nested.rivalriesState = overrides.rivalriesState;
-if (overrides.culture !== undefined) nested.culture = overrides.culture;
+        if (overrides.rivalriesState !== undefined)
+          nested.rivalriesState = overrides.rivalriesState;
+        if (overrides.culture !== undefined) nested.culture = overrides.culture;
         return nested;
       })(),
       decisions: (() => {
         const nested = { ...(overrides.decisions ?? {}) };
         if (overrides.pendingCrisis !== undefined) nested.pendingCrisis = overrides.pendingCrisis;
-        if (overrides.pendingDecisions !== undefined) nested.pendingDecisions = overrides.pendingDecisions;
-        if (overrides.resolvedDecisionIds !== undefined) nested.resolvedDecisionIds = overrides.resolvedDecisionIds;
-        if (overrides.pendingRikishiRequests !== undefined) nested.pendingRikishiRequests = overrides.pendingRikishiRequests;
-        if (overrides.pendingDegeikoInvites !== undefined) nested.pendingDegeikoInvites = overrides.pendingDegeikoInvites;
+        if (overrides.pendingDecisions !== undefined)
+          nested.pendingDecisions = overrides.pendingDecisions;
+        if (overrides.resolvedDecisionIds !== undefined)
+          nested.resolvedDecisionIds = overrides.resolvedDecisionIds;
+        if (overrides.pendingRikishiRequests !== undefined)
+          nested.pendingRikishiRequests = overrides.pendingRikishiRequests;
+        if (overrides.pendingDegeikoInvites !== undefined)
+          nested.pendingDegeikoInvites = overrides.pendingDegeikoInvites;
         return nested;
       })(),
-      economy: { mediaState: {
-        version: "1.0.0",
-        heyaPressure: {},
-        mediaHeat: {},
-        headlines: [],
-        bashoStreaks: {},
-        streakHeadlinesFired: {},
-        promoWatchFired: {},
-        retirementWatchFired: {},
-        titleRaceDayFired: {},
-        injuryWithdrawalFired: {},
-        mediaHeatHistory: {},
-        absenceAnnouncements: [],
-      }, ...(overrides.economy ?? {}) },
+      economy: {
+        mediaState: {
+          version: "1.0.0",
+          heyaPressure: {},
+          mediaHeat: {},
+          headlines: [],
+          bashoStreaks: {},
+          streakHeadlinesFired: {},
+          promoWatchFired: {},
+          retirementWatchFired: {},
+          titleRaceDayFired: {},
+          injuryWithdrawalFired: {},
+          mediaHeatHistory: {},
+          absenceAnnouncements: [],
+        },
+        ...(overrides.economy ?? {}),
+      },
     } satisfies WorldState;
   },
 

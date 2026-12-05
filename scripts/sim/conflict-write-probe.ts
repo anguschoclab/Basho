@@ -29,7 +29,7 @@ async function main() {
       counts.set(key, (counts.get(key) ?? 0) + 1);
       if (total <= 5) original(`SAMPLE: ${text}`);
     }
-    return original(msg as never, ...rest as never[]);
+    return original(msg as never, ...(rest as never[]));
   }) as never;
 
   const world = generateInitialWorld(SEED);

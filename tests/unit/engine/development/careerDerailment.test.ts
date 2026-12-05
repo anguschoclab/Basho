@@ -20,7 +20,16 @@ import type { BoutResult } from "@/engine/types/basho";
  */
 
 const basePotential = {
-  stats: { power: 90, technique: 90, speed: 90, stamina: 90, mental: 90, adaptability: 90, balance: 90, aggression: 90 } as any,
+  stats: {
+    power: 90,
+    technique: 90,
+    speed: 90,
+    stamina: 90,
+    mental: 90,
+    adaptability: 90,
+    balance: 90,
+    aggression: 90,
+  } as any,
   heightCm: 190,
   weightKg: 170,
   developmentSpeed: 1.0,
@@ -168,7 +177,8 @@ describe("reachable ceiling — injury derailment", () => {
       east,
       west: victim,
     });
-    const derail = (impact.entities?.rikishiUpdates?.get(victim.id)?.potential as any)?.injuryDerailment;
+    const derail = (impact.entities?.rikishiUpdates?.get(victim.id)?.potential as any)
+      ?.injuryDerailment;
     expect(derail).toBeLessThan(0.9);
   });
 });

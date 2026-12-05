@@ -34,7 +34,9 @@ export function RecapAttendanceSection({
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div>
             <div className="text-xs text-muted-foreground">Total attendance</div>
-            <div className="tabular-nums font-medium">{formatCount(attendance.totalAttendance)}</div>
+            <div className="tabular-nums font-medium">
+              {formatCount(attendance.totalAttendance)}
+            </div>
           </div>
           <div>
             <div className="text-xs text-muted-foreground">Avg daily crowd</div>
@@ -76,11 +78,7 @@ export function RecapAttendanceSection({
                 key={d.day}
                 title={`Day ${d.day}: ${formatCount(d.turnstileAttendance)} (${d.occupancyPct}%)${d.sellout ? " — sellout" : ""}${d.fullHouse ? " — full house" : ""}`}
                 className={`h-6 flex-1 rounded-xs ${
-                  d.sellout
-                    ? "bg-success"
-                    : d.fullHouse
-                      ? "bg-warning"
-                      : "bg-muted"
+                  d.sellout ? "bg-success" : d.fullHouse ? "bg-warning" : "bg-muted"
                 }`}
               />
             ))}

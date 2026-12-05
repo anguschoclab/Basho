@@ -205,7 +205,9 @@ describe("FinanceCalculator — income components", () => {
     const world = makeMockWorld({ heyas: new Map([["h1", heya]]) });
     const result = calculateHeyaWeeklyFinances(heya, world);
     // With no roster/sponsors: income = JSA grant + oyakata salary + supporter floor
-    expect(result.revenue).toBe(JSA_STABLE_WEEKLY_GRANT + OYAKATA_SALARY_MONTHLY / 4 + NONE_BAND_WEEKLY);
+    expect(result.revenue).toBe(
+      JSA_STABLE_WEEKLY_GRANT + OYAKATA_SALARY_MONTHLY / 4 + NONE_BAND_WEEKLY
+    );
   });
 
   it("includes oyakata salary as heya income (JSA model)", () => {
@@ -401,21 +403,23 @@ describe("FinanceCalculator — itemized breakdown (income/outgoings)", () => {
         ["r1", mockRikishi("r1", { heyaId: "heya-bd", rank: "maegashira" })],
         ["r2", mockRikishi("r2", { heyaId: "heya-bd", rank: "komusubi" })],
       ]),
-      economy: { sponsorPool: {
-        sponsors: new Map([
-          ["s1", { id: "s1", tier: "gold" } as unknown as Sponsor],
-          ["s2", { id: "s2", tier: "bronze" } as unknown as Sponsor],
-        ]),
-        koenkais: new Map([
-          [
-            "koen-1",
-            {
-              id: "koen-1",
-              members: [{ sponsorId: "s1" }, { sponsorId: "s2" }],
-            } as unknown as Koenkai,
-          ],
-        ]),
-      } as unknown as SponsorPool }
+      economy: {
+        sponsorPool: {
+          sponsors: new Map([
+            ["s1", { id: "s1", tier: "gold" } as unknown as Sponsor],
+            ["s2", { id: "s2", tier: "bronze" } as unknown as Sponsor],
+          ]),
+          koenkais: new Map([
+            [
+              "koen-1",
+              {
+                id: "koen-1",
+                members: [{ sponsorId: "s1" }, { sponsorId: "s2" }],
+              } as unknown as Koenkai,
+            ],
+          ]),
+        } as unknown as SponsorPool,
+      },
     });
 
     const result = calculateHeyaWeeklyFinances(heya, world);

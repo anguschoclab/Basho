@@ -63,5 +63,4 @@ describe("aisho compatibility", () => {
     expect(reverse.ab).toEqual(forward.ba);
     expect(reverse.ba).toEqual(forward.ab);
   });
-
 });

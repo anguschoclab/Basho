@@ -72,7 +72,7 @@ describe("WorldState narrative segment — structural contract", () => {
     for (const key of NARRATIVE_FIELDS) {
       expect(
         Object.prototype.hasOwnProperty.call(segment, key) || key in segment,
-        `world.narrative.${key} is not an own/inherited property of the segment`,
+        `world.narrative.${key} is not an own/inherited property of the segment`
       ).toBe(true);
     }
   });
@@ -82,7 +82,7 @@ describe("WorldState narrative segment — structural contract", () => {
     for (const key of LEGACY_FLAT_FIELDS) {
       expect(
         Object.prototype.hasOwnProperty.call(world, key),
-        `flat legacy field "${key}" still present on world`,
+        `flat legacy field "${key}" still present on world`
       ).toBe(false);
     }
   });
@@ -91,12 +91,12 @@ describe("WorldState narrative segment — structural contract", () => {
     const allEntries: string[] = Object.values(WORLDSTATE_SEGMENTS).flat();
     expect(
       allEntries.includes("narrative"),
-      'segmentation map must classify the "narrative" substructure itself',
+      'segmentation map must classify the "narrative" substructure itself'
     ).toBe(true);
     for (const key of LEGACY_FLAT_FIELDS) {
       expect(
         allEntries.includes(key),
-        `segmentation map still classifies flat field "${key}" — should classify the segment instead`,
+        `segmentation map still classifies flat field "${key}" — should classify the segment instead`
       ).toBe(false);
     }
   });

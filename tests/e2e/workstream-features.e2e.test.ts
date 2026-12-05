@@ -194,7 +194,9 @@ test("Workstream UI: degeiko -> records boards -> venue chip -> schedule badges 
           const w = (
             window as unknown as {
               __BASHO_WORLD__?: {
-                competition: { basho?: { day?: number; matches?: { day: number; result?: unknown }[] } };
+                competition: {
+                  basho?: { day?: number; matches?: { day: number; result?: unknown }[] };
+                };
               };
             }
           ).__BASHO_WORLD__;

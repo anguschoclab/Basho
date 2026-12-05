@@ -1,6 +1,11 @@
 import type { WorldState } from "@/engine/types/world";
 import type { DirectionalReadingSnapshot } from "@/engine/types/uranai";
-import { calculateEtoProfile, calculateNineStarKi, calculateWesternSign, calculateYakudoshi } from "@/engine/uranai/calculations";
+import {
+  calculateEtoProfile,
+  calculateNineStarKi,
+  calculateWesternSign,
+  calculateYakudoshi,
+} from "@/engine/uranai/calculations";
 
 export interface PersonUranaiDTO {
   personId: string;
@@ -13,7 +18,12 @@ export interface PersonUranaiDTO {
   bloodType?: string;
   beliefBand: "skeptical" | "casual" | "observant" | "devout" | "unknown";
   chartAvailability: { fourPillars: "complete" | "partial" | "unavailable" };
-  familyMembers: Array<{ personId: string; relation: string; displayName: string; birthYear: number }>;
+  familyMembers: Array<{
+    personId: string;
+    relation: string;
+    displayName: string;
+    birthYear: number;
+  }>;
   recentReadings: Array<{
     actionKey: string;
     date: { year: number; month: number; day: number };
@@ -40,7 +50,11 @@ function band(score: number): PersonUranaiDTO["beliefBand"] {
   return "devout";
 }
 
-export function projectPersonUranai(world: WorldState, personId: string, viewerHeyaId?: string): PersonUranaiDTO {
+export function projectPersonUranai(
+  world: WorldState,
+  personId: string,
+  viewerHeyaId?: string
+): PersonUranaiDTO {
   const person = world.personIdentities?.get(personId);
   if (!person) {
     return {
@@ -61,9 +75,13 @@ export function projectPersonUranai(world: WorldState, personId: string, viewerH
   const nine = calculateNineStarKi(person.birthDate).annualStar;
   const western = calculateWesternSign(person.birthDate);
   const yaku = calculateYakudoshi(person.birthDate, world.calendar?.year ?? world.year, person.sex);
-  const knowledge = viewerHeyaId ? world.narrative.culture?.heyas?.[viewerHeyaId]?.knowledge?.[personId] : undefined;
+  const knowledge = viewerHeyaId
+    ? world.narrative.culture?.heyas?.[viewerHeyaId]?.knowledge?.[personId]
+    : undefined;
   const knowsBlood = knowledge?.bloodTypeKnown === true;
-  const avg = Object.values(person.culturalProfile.belief).reduce((a, b) => a + b, 0) / Object.values(person.culturalProfile.belief).length;
+  const avg =
+    Object.values(person.culturalProfile.belief).reduce((a, b) => a + b, 0) /
+    Object.values(person.culturalProfile.belief).length;
   return {
     personId,
     birthDate: person.birthDate,
@@ -74,19 +92,36 @@ export function projectPersonUranai(world: WorldState, personId: string, viewerH
     bloodTypeVisibility: knowsBlood ? "visible" : "unknown",
     bloodType: knowsBlood ? person.bloodType : undefined,
     beliefBand: knowledge?.beliefBand ?? band(avg),
-    chartAvailability: { fourPillars: person.birthTime && knowledge?.birthTimeKnown ? "complete" : "partial" },
+    chartAvailability: {
+      fourPillars: person.birthTime && knowledge?.birthTimeKnown ? "complete" : "partial",
+    },
     familyMembers: (person.familyRelations ?? [])
       .flatMap((relation) => {
         const member = world.personIdentities?.get(relation.personId);
         return member?.displayName
-          ? [{ personId: member.id, relation: relation.relation, displayName: member.displayName, birthYear: member.birthDate.year }]
+          ? [
+              {
+                personId: member.id,
+                relation: relation.relation,
+                displayName: member.displayName,
+                birthYear: member.birthDate.year,
+              },
+            ]
           : [];
       })
-      .sort((a, b) => a.relation.localeCompare(b.relation) || a.displayName.localeCompare(b.displayName)),
-    recentReadings: Object.values(world.narrative.culture?.heyas?.[viewerHeyaId ?? ""]?.readings ?? {})
+      .sort(
+        (a, b) => a.relation.localeCompare(b.relation) || a.displayName.localeCompare(b.displayName)
+      ),
+    recentReadings: Object.values(
+      world.narrative.culture?.heyas?.[viewerHeyaId ?? ""]?.readings ?? {}
+    )
       .filter((reading) => reading.personId === personId)
-      .sort((a, b) =>
-        b.date.year - a.date.year || b.date.month - a.date.month || b.date.day - a.date.day || (a.actionKey < b.actionKey ? -1 : 1)
+      .sort(
+        (a, b) =>
+          b.date.year - a.date.year ||
+          b.date.month - a.date.month ||
+          b.date.day - a.date.day ||
+          (a.actionKey < b.actionKey ? -1 : 1)
       )
       .slice(0, 5)
       .map((reading) => ({

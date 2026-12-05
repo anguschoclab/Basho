@@ -39,7 +39,7 @@ vi.mock("@tanstack/react-router", () => ({
 
 function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
   return {
-    recruitment:{},
+    recruitment: {},
     economy: {},
     runtime: {},
     year: 2026,

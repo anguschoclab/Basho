@@ -3,14 +3,8 @@
  * Code moved verbatim; dependencies arrive via the shared PbpPipeline.
  */
 import type { PbpPipeline } from "@/engine/bout/narrative/pipeline";
-import {
-  CAREER_BOUT_MILESTONES,
-  CAREER_WIN_MILESTONES,
-} from "@/constants/engine/generation";
-import {
-  KACHI_DROUGHT_MIN_BASHO,
-  OLDEST_KACHI_KOSHI_MIN_AGE,
-} from "@/constants/engine/narrative";
+import { CAREER_BOUT_MILESTONES, CAREER_WIN_MILESTONES } from "@/constants/engine/generation";
+import { KACHI_DROUGHT_MIN_BASHO, OLDEST_KACHI_KOSHI_MIN_AGE } from "@/constants/engine/narrative";
 import { isKachiKoshi, isMakeKoshi, kachiKoshiThreshold } from "@/engine/banzuke/banzukeHelpers";
 import { countKachiKoshiDrought } from "@/engine/bout/narrative/helpers";
 import { BardEngine } from "@/engine/bard/BardEngine";
@@ -333,60 +327,4 @@ export function narratePostBout(p: PbpPipeline): void {
   beatPostBoutKachi(p);
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /** W P — kimarite whose replay is narrated as an overcommit/overlean finish. */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

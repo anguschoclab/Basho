@@ -48,10 +48,9 @@ export function provideEncouragement(
 
   // Append to encouragement log
   const existingLog = world.economy.encouragementLog ?? [];
-  builder.updateEconomy({ encouragementLog: [
-    ...existingLog,
-    { from: from.id, to: to.id, basho },
-  ] });
+  builder.updateEconomy({
+    encouragementLog: [...existingLog, { from: from.id, to: to.id, basho }],
+  });
 
   // Log narrative event
   builder.logEvent(

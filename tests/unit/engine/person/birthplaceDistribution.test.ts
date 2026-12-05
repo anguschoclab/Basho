@@ -21,6 +21,6 @@ describe("real-world sumo birthplace distribution data", () => {
     const hawaii = legacyPersonnelForeignWeights().find((x) => x.region === "Hawaii");
     expect(hawaii).toBeDefined();
     expect(hawaii?.city).toBe("Honolulu");
-    expect((hawaii?.weight ?? 0)).toBeGreaterThanOrEqual(25);
+    expect(hawaii?.weight ?? 0).toBeGreaterThanOrEqual(25);
   });
 });

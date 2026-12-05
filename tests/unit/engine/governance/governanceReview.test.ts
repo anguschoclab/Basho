@@ -307,9 +307,7 @@ describe("governanceReview", () => {
       const events = impact.events || [];
 
       // No gift thrown at a lost cause — the patron keeps its money.
-      expect(
-        events.some((e) => e.data?.incident === "ichimon_bailout")
-      ).toBe(false);
+      expect(events.some((e) => e.data?.incident === "ichimon_bailout")).toBe(false);
       // Terminal debt reaches the merger check unrescued.
       expect(
         events.some(

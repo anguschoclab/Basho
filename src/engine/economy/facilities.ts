@@ -53,9 +53,7 @@ const MAX_FACILITY = MAX_FACILITY_LEVEL;
 // === FACILITY BAND CALCULATION ===
 
 /**
- * Compute facilities band.
- *  * @param heya - The Heya.
- *  * @returns The result.
+ * Computes the aggregate facilities band from training, recovery, and nutrition levels.
  */
 export function computeFacilitiesBand(heya: Heya): FacilitiesBand {
   const avg = (heya.facilities.training + heya.facilities.recovery + heya.facilities.nutrition) / 3;
@@ -67,8 +65,7 @@ export function computeFacilitiesBand(heya: Heya): FacilitiesBand {
 }
 
 /**
- * Update facilities band.
- *  * @param heya - The Heya.
+ * Recomputes and writes the heya's facilities band in place.
  */
 export function updateFacilitiesBand(heya: Heya): void {
   heya.facilitiesBand = computeFacilitiesBand(heya);

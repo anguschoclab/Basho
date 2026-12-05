@@ -65,6 +65,12 @@ for (const heya of world.heyas.values()) {
     );
   }
 }
-console.log("\nReason frequency:", [...reasonCount.entries()].sort((a, b) => b[1] - a[1]));
-console.log("Delta avg by state:", Object.fromEntries(Object.entries(byState).map(([k, v]) => [k, (v.deltaSum / v.n).toFixed(1)])));
+console.log(
+  "\nReason frequency:",
+  [...reasonCount.entries()].sort((a, b) => b[1] - a[1])
+);
+console.log(
+  "Delta avg by state:",
+  Object.fromEntries(Object.entries(byState).map(([k, v]) => [k, (v.deltaSum / v.n).toFixed(1)]))
+);
 console.warn = originalWarn;

@@ -21,10 +21,22 @@ describe("persistent family-member person entities", () => {
     let world: WorldState | undefined;
     let members: ReturnType<typeof ensureRikishiFamilyNetwork> = [];
     for (const seedSuffix of ["", "-b", "-c", "-d", "-e"]) {
-      const candidate = MockFactory.createWorld({ seed: `family${seedSuffix}`, rikishi: new Map([[rikishi.id, rikishi]]) });
+      const candidate = MockFactory.createWorld({
+        seed: `family${seedSuffix}`,
+        rikishi: new Map([[rikishi.id, rikishi]]),
+      });
       candidate.year = 2026;
       candidate.personIdentities = new Map([
-        ["p-family", createPersonIdentity({ id: "p-family", seed: "family", birthYear: 1994, birthDate: { year: 1994, month: 4, day: 8 }, sex: "male" })],
+        [
+          "p-family",
+          createPersonIdentity({
+            id: "p-family",
+            seed: "family",
+            birthYear: 1994,
+            birthDate: { year: 1994, month: 4, day: 8 },
+            sex: "male",
+          }),
+        ],
       ]);
       const produced = ensureRikishiFamilyNetwork(candidate, rikishi);
       if (produced.length > 0) {
@@ -47,11 +59,21 @@ describe("persistent family-member person entities", () => {
   });
 
   it("keeps family identity independent of the wrestling role so retirement cannot orphan it", () => {
-    const rikishi = MockFactory.createRikishi("r-retire", { heyaId: "h1", personId: "p-retire", rank: "juryo" });
-    const world = MockFactory.createWorld({ seed: "family-retire", rikishi: new Map([[rikishi.id, rikishi]]) });
+    const rikishi = MockFactory.createRikishi("r-retire", {
+      heyaId: "h1",
+      personId: "p-retire",
+      rank: "juryo",
+    });
+    const world = MockFactory.createWorld({
+      seed: "family-retire",
+      rikishi: new Map([[rikishi.id, rikishi]]),
+    });
     world.year = 2026;
     world.personIdentities = new Map([
-      ["p-retire", createPersonIdentity({ id: "p-retire", seed: "family", birthYear: 1990, sex: "male" })],
+      [
+        "p-retire",
+        createPersonIdentity({ id: "p-retire", seed: "family", birthYear: 1990, sex: "male" }),
+      ],
     ]);
     const members = ensureRikishiFamilyNetwork(world, rikishi);
     rikishi.isRetired = true;
@@ -85,7 +107,11 @@ describe("persistent family-member person entities", () => {
       const upserts = Array.from(result.impact.personIdentityUpserts?.values() ?? []);
       if (upserts.some((person) => person.id.startsWith("person:family:"))) {
         expect(upserts.some((person) => person.id === candidate.personId)).toBe(true);
-        expect(upserts.filter((person) => person.id.startsWith("person:family:")).every((person) => person.displayName)).toBe(true);
+        expect(
+          upserts
+            .filter((person) => person.id.startsWith("person:family:"))
+            .every((person) => person.displayName)
+        ).toBe(true);
         return;
       }
     }

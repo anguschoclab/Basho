@@ -41,7 +41,9 @@ function worldWith(
     rikishi: new Map(rikishi.map((r) => [r.id, r])),
   });
   if (opts.scouting) {
-    world.recruitment.playerKnowledge = { scouting: opts.scouting } as import("@/engine/types/world").RecruitmentState["playerKnowledge"];
+    world.recruitment.playerKnowledge = {
+      scouting: opts.scouting,
+    } as import("@/engine/types/world").RecruitmentState["playerKnowledge"];
   }
   return world;
 }

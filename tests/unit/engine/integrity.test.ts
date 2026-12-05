@@ -22,8 +22,20 @@ describe("determinism at calibrated touch-points", () => {
   const perf = { rikishiId: "r1", wins: 9, losses: 6, absences: 0 };
 
   it("banzuke deliberation is identical across fresh identical RNGs", () => {
-    const a = deliberateBanzukeMovement(entry, perf, new Set(), new SeededRNG("det-seed"), "dewanoumi");
-    const b = deliberateBanzukeMovement(entry, perf, new Set(), new SeededRNG("det-seed"), "dewanoumi");
+    const a = deliberateBanzukeMovement(
+      entry,
+      perf,
+      new Set(),
+      new SeededRNG("det-seed"),
+      "dewanoumi"
+    );
+    const b = deliberateBanzukeMovement(
+      entry,
+      perf,
+      new Set(),
+      new SeededRNG("det-seed"),
+      "dewanoumi"
+    );
     expect(a.delta).toBe(b.delta);
     expect(a.decision.score).toBe(b.decision.score);
   });

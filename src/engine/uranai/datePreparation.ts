@@ -1,4 +1,11 @@
-import { compareCivilDates, diffDaysCivil, formatCivilDate, getBirthdayObservance, isBirthdayObservedOn, type CivilDate } from "@/engine/calendar/civilDate";
+import {
+  compareCivilDates,
+  diffDaysCivil,
+  formatCivilDate,
+  getBirthdayObservance,
+  isBirthdayObservedOn,
+  type CivilDate,
+} from "@/engine/calendar/civilDate";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { mergeImpacts } from "@/engine/core/impactMerge";
@@ -7,7 +14,6 @@ import type { WorldState } from "@/engine/types/world";
 import { executeScheduledCulturalActions } from "@/engine/uranai/culturalActions";
 import { calculateYakudoshi } from "@/engine/uranai/calculations";
 import type { CulturalActionReceipt } from "@/engine/types/uranai";
-
 
 interface ObservanceSubject {
   personId: string;
@@ -56,7 +62,11 @@ function heyaObservanceSubjects(world: WorldState, heyaId: string): ObservanceSu
   // cache survives entity updates. Retirement, entity removal, and displayName
   // are revalidated per emission (celebrants/day ≈ a handful; the Jan-1
   // yakudoshi scan is once per year) — outputs stay byte-identical.
-  const push = (role: ObservanceSubject["role"], entity: { id: string; personId?: string } | undefined, rikishiId?: string) => {
+  const push = (
+    role: ObservanceSubject["role"],
+    entity: { id: string; personId?: string } | undefined,
+    rikishiId?: string
+  ) => {
     if (!entity?.personId || seen.has(entity.personId)) return;
     const person = world.personIdentities?.get(entity.personId);
     if (!person) return;
@@ -109,7 +119,11 @@ function isLeapYearCivil(year: number): boolean {
  * order. Inverts the scan: instead of checking every subject's birthdate
  * against the date, look the date up directly. Feb-29 birthdays observe on
  * Feb-28 in non-leap years (mirrors getBirthdayObservance). */
-function birthdayCelebrantsOn(world: WorldState, heyaId: string, date: CivilDate): ObservanceSubject[] {
+function birthdayCelebrantsOn(
+  world: WorldState,
+  heyaId: string,
+  date: CivilDate
+): ObservanceSubject[] {
   const index = heyaBirthdayIndex(world, heyaId);
   const celebrants = [...(index.get(`${date.month}-${date.day}`) ?? [])];
   if (date.month === 2 && date.day === 28 && !isLeapYearCivil(date.year)) {
@@ -123,8 +137,12 @@ function birthdayCelebrantsOn(world: WorldState, heyaId: string, date: CivilDate
  * subject is still observable (entity present; rikishi not retired). Returns
  * null when the emission must be skipped — exactly the set the original
  * build-time filtering excluded, so outputs are byte-identical. */
-function emissionSubject(world: WorldState, subject: ObservanceSubject): { displayName: string } | null {
-  let entity: { personId?: string; name?: string; shikona?: string; isRetired?: boolean } | undefined;
+function emissionSubject(
+  world: WorldState,
+  subject: ObservanceSubject
+): { displayName: string } | null {
+  let entity:
+    { personId?: string; name?: string; shikona?: string; isRetired?: boolean } | undefined;
   if (subject.role === "rikishi") entity = world.rikishi.get(subject.entityId) as typeof entity;
   else if (subject.role === "staff") entity = world.staff.get(subject.entityId) as typeof entity;
   else entity = world.oyakata.get(subject.entityId) as typeof entity;
@@ -134,7 +152,13 @@ function emissionSubject(world: WorldState, subject: ObservanceSubject): { displ
   return { displayName: entity.shikona ?? entity.name ?? person?.displayName ?? subject.personId };
 }
 
-function observanceReceipt(actionKey: string, heyaId: string, personId: string, date: CivilDate, kind: string): CulturalActionReceipt {
+function observanceReceipt(
+  actionKey: string,
+  heyaId: string,
+  personId: string,
+  date: CivilDate,
+  kind: string
+): CulturalActionReceipt {
   return { actionKey, heyaId, targetPersonId: personId, date, kind, resultBand: "completed" };
 }
 
@@ -146,7 +170,12 @@ function observanceReceipt(actionKey: string, heyaId: string, personId: string, 
  * system consumes the events, and emitting hundreds of them (the whole world
  * shares a Jan-1 yakudoshi spike) would flush the capped event log and bury
  * the feed. */
-function applyAnnualCulturalObservances(world: WorldState, working: WorldState, date: CivilDate, impacts: StateImpact[]): WorldState {
+function applyAnnualCulturalObservances(
+  world: WorldState,
+  working: WorldState,
+  date: CivilDate,
+  impacts: StateImpact[]
+): WorldState {
   let current = working;
   for (const heyaId of Object.keys(world.narrative.culture?.heyas ?? {}).sort()) {
     const subjects = heyaObservanceSubjects(world, heyaId);
@@ -196,7 +225,13 @@ function applyAnnualCulturalObservances(world: WorldState, working: WorldState, 
           if (!existing[key]) {
             const live = emissionSubject(world, subject);
             if (!live) continue;
-            receipts[key] = observanceReceipt(key, heyaId, subject.personId, date, "yakudoshi_preparation");
+            receipts[key] = observanceReceipt(
+              key,
+              heyaId,
+              subject.personId,
+              date,
+              "yakudoshi_preparation"
+            );
             if (isPlayerHeya) {
               events.push({
                 key,
@@ -212,17 +247,24 @@ function applyAnnualCulturalObservances(world: WorldState, working: WorldState, 
       }
     }
     if (Object.keys(receipts).length === 0) continue;
-    const builder = createImpactBuilder("cultureDate.annualObservances").patchHeyaCulture(heyaId, { receipts });
+    const builder = createImpactBuilder("cultureDate.annualObservances").patchHeyaCulture(heyaId, {
+      receipts,
+    });
     for (const event of events) {
-      builder.logEvent("CULTURAL_ACTION", "culture", {
-        heyaId,
-        personId: event.subject.personId,
-        observance: event.kind,
-        actionKey: event.key,
-        date: formatCivilDate(date),
-        title: event.title,
-        summary: event.summary,
-      }, { importance: event.importance, heyaId, rikishiId: event.subject.rikishiId });
+      builder.logEvent(
+        "CULTURAL_ACTION",
+        "culture",
+        {
+          heyaId,
+          personId: event.subject.personId,
+          observance: event.kind,
+          actionKey: event.key,
+          date: formatCivilDate(date),
+          title: event.title,
+          summary: event.summary,
+        },
+        { importance: event.importance, heyaId, rikishiId: event.subject.rikishiId }
+      );
     }
     const impact = builder.build();
     impacts.push(impact);
@@ -256,9 +298,11 @@ export function prepareCultureForDate(world: WorldState, date: CivilDate): State
       }
     }
     if (changed) {
-      const impact = createImpactBuilder("cultureDate.expiry").patchHeyaCulture(heyaId, {
-        activeEffects: removals,
-      }).build();
+      const impact = createImpactBuilder("cultureDate.expiry")
+        .patchHeyaCulture(heyaId, {
+          activeEffects: removals,
+        })
+        .build();
       impacts.push(impact);
     }
   }
@@ -287,9 +331,14 @@ export function daysUntilNextCultureBreakpoint(world: WorldState, date: CivilDat
       best = Math.min(best, nextBirthdayDelta(subject.birthDate, date));
     }
   }
-  const newYearDelta = date.month === 1 && date.day === 1
-    ? 0
-    : diffDaysCivil(date, { year: date.year + (date.month > 1 || date.day > 1 ? 1 : 0), month: 1, day: 1 });
+  const newYearDelta =
+    date.month === 1 && date.day === 1
+      ? 0
+      : diffDaysCivil(date, {
+          year: date.year + (date.month > 1 || date.day > 1 ? 1 : 0),
+          month: 1,
+          day: 1,
+        });
   best = Math.min(best, newYearDelta);
   return Number.isFinite(best) ? best : Number.MAX_SAFE_INTEGER;
 }

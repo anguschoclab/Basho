@@ -2,7 +2,12 @@ import type { CivilDate } from "@/engine/calendar/civilDate";
 import type { PersonIdentity } from "@/engine/types/person";
 
 export interface CulturalEffectInput {
-  kind: "ritual_reassurance" | "auspicious_day" | "inauspicious_day" | "consultation" | "social_pressure";
+  kind:
+    | "ritual_reassurance"
+    | "auspicious_day"
+    | "inauspicious_day"
+    | "consultation"
+    | "social_pressure";
   strength: number;
 }
 
@@ -24,7 +29,13 @@ export function composeCulturalEffects(args: {
   inputs: CulturalEffectInput[];
 }): ComposedCulturalEffects {
   if (args.inputs.length === 0) {
-    return { boutEfficiency: 1, trainingMultiplier: 1, socialResponse: 0, capped: false, inputCount: 0 };
+    return {
+      boutEfficiency: 1,
+      trainingMultiplier: 1,
+      socialResponse: 0,
+      capped: false,
+      inputCount: 0,
+    };
   }
   const sensitivity = (args.person?.culturalProfile.omenSensitivity ?? 50) / 100;
   const reassurance = (args.person?.culturalProfile.reassuranceResponse ?? 50) / 100;
@@ -47,7 +58,10 @@ export function composeCulturalEffects(args: {
   };
 }
 
-export function applyCulturalTrainingFactor<T extends Record<string, number>>(growth: T, multiplier: number): T {
+export function applyCulturalTrainingFactor<T extends Record<string, number>>(
+  growth: T,
+  multiplier: number
+): T {
   const bounded = clamp(multiplier, 0.99, 1.01);
   const out: Record<string, number> = { ...growth };
   for (const key of Object.keys(out)) {

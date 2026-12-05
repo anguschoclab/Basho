@@ -55,8 +55,7 @@ export interface HallOfFameState {
 // === INITIALIZATION ===
 
 /**
- * Create empty hall of fame.
- *  * @returns The result.
+ * Creates the initial empty Hall of Fame state.
  */
 export function createEmptyHallOfFame(): HallOfFameState {
   return {
@@ -195,9 +194,7 @@ export function processYearEndInduction(world: WorldState): HoFInductee[] {
 // === HELPERS ===
 
 /**
- * Get or create ho f.
- *  * @param world - The World.
- *  * @returns The result.
+ * Returns the stored Hall of Fame state, materializing the default in-place when absent.
  */
 function getOrCreateHoF(world: WorldState): HallOfFameState {
   const w = world;
@@ -208,19 +205,14 @@ function getOrCreateHoF(world: WorldState): HallOfFameState {
 }
 
 /**
- * Get hall of fame.
- *  * @param world - The World.
- *  * @returns The result.
+ * Returns the Hall of Fame state or a transient empty default when none has been stored.
  */
 export function getHallOfFame(world: WorldState): HallOfFameState {
   return world.history.hallOfFame || createEmptyHallOfFame();
 }
 
 /**
- * Get inductees by category.
- *  * @param world - The World.
- *  * @param category - The Category.
- *  * @returns The result.
+ * Returns Hall of Fame inductees filtered to one induction category.
  */
 // @keep-export getInducteesByCategory — live via same-file/dispatch call or public API contract
 export function getInducteesByCategory(world: WorldState, category: HoFCategory): HoFInductee[] {
@@ -229,11 +221,7 @@ export function getInducteesByCategory(world: WorldState, category: HoFCategory)
 }
 
 /**
- * Is inducted.
- *  * @param world - The World.
- *  * @param rikishiId - The Rikishi id.
- *  * @param category - The Category.
- *  * @returns The result.
+ * Returns whether a rikishi has already been inducted in a category.
  */
 export function isInducted(world: WorldState, rikishiId: Id, category: HoFCategory): boolean {
   const hof = getHallOfFame(world);
@@ -242,7 +230,7 @@ export function isInducted(world: WorldState, rikishiId: Id, category: HoFCatego
 
 // === LABELS ===
 
-/** h o f_ c a t e g o r y_ l a b e l s. */
+/** Display labels, Japanese names, and icons for Hall of Fame categories. */
 export const HOF_CATEGORY_LABELS: Record<
   HoFCategory,
   { name: string; nameJa: string; icon: string }

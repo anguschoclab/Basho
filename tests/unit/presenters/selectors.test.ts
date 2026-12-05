@@ -44,10 +44,12 @@ describe("selectKadobanRikishi", () => {
     rikishiMap.set("r3", r3);
 
     const world = {
-      competition: { ozekiKadoban: {
-        r1: true,
-        r3: true,
-      } },
+      competition: {
+        ozekiKadoban: {
+          r1: true,
+          r3: true,
+        },
+      },
       rikishi: rikishiMap,
     } as unknown as WorldState;
 
@@ -65,10 +67,12 @@ describe("selectKadobanRikishi", () => {
     rikishiMap.set("r1", r1);
 
     const world = {
-      competition: { ozekiKadoban: {
-        r1: true,
-        missing_id: true,
-      } },
+      competition: {
+        ozekiKadoban: {
+          r1: true,
+          missing_id: true,
+        },
+      },
       rikishi: rikishiMap,
     } as unknown as WorldState;
 
@@ -84,9 +88,11 @@ describe("selectKadobanRikishi", () => {
     rikishiMap.set("r1", r1);
 
     const world = {
-      competition: { ozekiKadoban: {
-        r1: true,
-      } },
+      competition: {
+        ozekiKadoban: {
+          r1: true,
+        },
+      },
       rikishi: rikishiMap,
     } as unknown as WorldState;
 
@@ -241,64 +247,66 @@ describe("selectRecentEvents", () => {
 
   it("should filter out events older than thisWeek - 1", () => {
     const world = {
-      narrative: { events: {
-        log: [
-          {
-            id: "e1",
-            category: "media",
-            week: 8,
-            type: "TEST",
-            year: 2025,
-            phase: "weekly",
-            importance: "minor",
-            scope: "world",
-            title: "",
-            summary: "",
-            data: {},
-          }, // too old
-          {
-            id: "e2",
-            category: "media",
-            week: 9,
-            type: "TEST",
-            year: 2025,
-            phase: "weekly",
-            importance: "minor",
-            scope: "world",
-            title: "",
-            summary: "",
-            data: {},
-          }, // valid
-          {
-            id: "e3",
-            category: "media",
-            week: 10,
-            type: "TEST",
-            year: 2025,
-            phase: "weekly",
-            importance: "minor",
-            scope: "world",
-            title: "",
-            summary: "",
-            data: {},
-          }, // valid
-          {
-            id: "e4",
-            category: "media",
-            week: 11,
-            type: "TEST",
-            year: 2025,
-            phase: "weekly",
-            importance: "minor",
-            scope: "world",
-            title: "",
-            summary: "",
-            data: {},
-          }, // future
-        ],
-        dedupe: {},
-        version: "1.0.0",
-      } },
+      narrative: {
+        events: {
+          log: [
+            {
+              id: "e1",
+              category: "media",
+              week: 8,
+              type: "TEST",
+              year: 2025,
+              phase: "weekly",
+              importance: "minor",
+              scope: "world",
+              title: "",
+              summary: "",
+              data: {},
+            }, // too old
+            {
+              id: "e2",
+              category: "media",
+              week: 9,
+              type: "TEST",
+              year: 2025,
+              phase: "weekly",
+              importance: "minor",
+              scope: "world",
+              title: "",
+              summary: "",
+              data: {},
+            }, // valid
+            {
+              id: "e3",
+              category: "media",
+              week: 10,
+              type: "TEST",
+              year: 2025,
+              phase: "weekly",
+              importance: "minor",
+              scope: "world",
+              title: "",
+              summary: "",
+              data: {},
+            }, // valid
+            {
+              id: "e4",
+              category: "media",
+              week: 11,
+              type: "TEST",
+              year: 2025,
+              phase: "weekly",
+              importance: "minor",
+              scope: "world",
+              title: "",
+              summary: "",
+              data: {},
+            }, // future
+          ],
+          dedupe: {},
+          version: "1.0.0",
+        },
+      },
       week: 10,
     } as unknown as WorldState;
 
@@ -309,168 +317,170 @@ describe("selectRecentEvents", () => {
 
   it("should correctly categorize events based on category and type", () => {
     const world = {
-      narrative: { events: {
-        log: [
-          {
-            id: "e1",
-            category: "misc",
-            type: "SCANDAL_MINOR",
-            week: 10,
-            year: 2025,
-            phase: "weekly",
-            importance: "minor",
-            scope: "world",
-            title: "",
-            summary: "",
-            data: {},
-          }, // media via type
-          {
-            id: "e2",
-            category: "economy",
-            type: "TEST",
-            week: 10,
-            year: 2025,
-            phase: "weekly",
-            importance: "minor",
-            scope: "world",
-            title: "",
-            summary: "",
-            data: {},
-          }, // economy via category
-          {
-            id: "e3",
-            category: "sponsor",
-            type: "TEST",
-            week: 10,
-            year: 2025,
-            phase: "weekly",
-            importance: "minor",
-            scope: "world",
-            title: "",
-            summary: "",
-            data: {},
-          }, // economy via category sponsor
-          {
-            id: "e4",
-            category: "scouting",
-            type: "TEST",
-            week: 10,
-            year: 2025,
-            phase: "weekly",
-            importance: "minor",
-            scope: "world",
-            title: "",
-            summary: "",
-            data: {},
-          }, // scouting via category
-          {
-            id: "e5",
-            category: "training",
-            type: "TEST",
-            week: 10,
-            year: 2025,
-            phase: "weekly",
-            importance: "minor",
-            scope: "world",
-            title: "",
-            summary: "",
-            data: {},
-          }, // training via category
-          {
-            id: "e6",
-            category: "career",
-            type: "TEST",
-            week: 10,
-            year: 2025,
-            phase: "weekly",
-            importance: "minor",
-            scope: "world",
-            title: "",
-            summary: "",
-            data: {},
-          }, // career via category
-          {
-            id: "e7",
-            category: "rivalry",
-            type: "TEST",
-            week: 10,
-            year: 2025,
-            phase: "weekly",
-            importance: "minor",
-            scope: "world",
-            title: "",
-            summary: "",
-            data: {},
-          }, // rivalry via category
-          {
-            id: "e8",
-            category: "misc",
-            type: "GOVERNANCE_WARNING",
-            week: 10,
-            year: 2025,
-            phase: "weekly",
-            importance: "minor",
-            scope: "world",
-            title: "",
-            summary: "",
-            data: {},
-          }, // governance via type GOVERNANCE
-          {
-            id: "e9",
-            category: "discipline",
-            type: "TEST",
-            week: 10,
-            year: 2025,
-            phase: "weekly",
-            importance: "minor",
-            scope: "world",
-            title: "",
-            summary: "",
-            data: {},
-          }, // governance via category discipline
-          {
-            id: "e10",
-            category: "welfare",
-            type: "TEST",
-            week: 10,
-            year: 2025,
-            phase: "weekly",
-            importance: "minor",
-            scope: "world",
-            title: "",
-            summary: "",
-            data: {},
-          }, // welfare via category
-          {
-            id: "e11",
-            category: "misc",
-            type: "COMPLIANCE_CHECK",
-            week: 10,
-            year: 2025,
-            phase: "weekly",
-            importance: "minor",
-            scope: "world",
-            title: "",
-            summary: "",
-            data: {},
-          }, // welfare via type COMPLIANCE
-          {
-            id: "e12",
-            category: "misc",
-            type: "WELFARE_BONUS",
-            week: 10,
-            year: 2025,
-            phase: "weekly",
-            importance: "minor",
-            scope: "world",
-            title: "",
-            summary: "",
-            data: {},
-          }, // welfare via type WELFARE
-        ],
-        dedupe: {},
-        version: "1.0.0",
-      } },
+      narrative: {
+        events: {
+          log: [
+            {
+              id: "e1",
+              category: "misc",
+              type: "SCANDAL_MINOR",
+              week: 10,
+              year: 2025,
+              phase: "weekly",
+              importance: "minor",
+              scope: "world",
+              title: "",
+              summary: "",
+              data: {},
+            }, // media via type
+            {
+              id: "e2",
+              category: "economy",
+              type: "TEST",
+              week: 10,
+              year: 2025,
+              phase: "weekly",
+              importance: "minor",
+              scope: "world",
+              title: "",
+              summary: "",
+              data: {},
+            }, // economy via category
+            {
+              id: "e3",
+              category: "sponsor",
+              type: "TEST",
+              week: 10,
+              year: 2025,
+              phase: "weekly",
+              importance: "minor",
+              scope: "world",
+              title: "",
+              summary: "",
+              data: {},
+            }, // economy via category sponsor
+            {
+              id: "e4",
+              category: "scouting",
+              type: "TEST",
+              week: 10,
+              year: 2025,
+              phase: "weekly",
+              importance: "minor",
+              scope: "world",
+              title: "",
+              summary: "",
+              data: {},
+            }, // scouting via category
+            {
+              id: "e5",
+              category: "training",
+              type: "TEST",
+              week: 10,
+              year: 2025,
+              phase: "weekly",
+              importance: "minor",
+              scope: "world",
+              title: "",
+              summary: "",
+              data: {},
+            }, // training via category
+            {
+              id: "e6",
+              category: "career",
+              type: "TEST",
+              week: 10,
+              year: 2025,
+              phase: "weekly",
+              importance: "minor",
+              scope: "world",
+              title: "",
+              summary: "",
+              data: {},
+            }, // career via category
+            {
+              id: "e7",
+              category: "rivalry",
+              type: "TEST",
+              week: 10,
+              year: 2025,
+              phase: "weekly",
+              importance: "minor",
+              scope: "world",
+              title: "",
+              summary: "",
+              data: {},
+            }, // rivalry via category
+            {
+              id: "e8",
+              category: "misc",
+              type: "GOVERNANCE_WARNING",
+              week: 10,
+              year: 2025,
+              phase: "weekly",
+              importance: "minor",
+              scope: "world",
+              title: "",
+              summary: "",
+              data: {},
+            }, // governance via type GOVERNANCE
+            {
+              id: "e9",
+              category: "discipline",
+              type: "TEST",
+              week: 10,
+              year: 2025,
+              phase: "weekly",
+              importance: "minor",
+              scope: "world",
+              title: "",
+              summary: "",
+              data: {},
+            }, // governance via category discipline
+            {
+              id: "e10",
+              category: "welfare",
+              type: "TEST",
+              week: 10,
+              year: 2025,
+              phase: "weekly",
+              importance: "minor",
+              scope: "world",
+              title: "",
+              summary: "",
+              data: {},
+            }, // welfare via category
+            {
+              id: "e11",
+              category: "misc",
+              type: "COMPLIANCE_CHECK",
+              week: 10,
+              year: 2025,
+              phase: "weekly",
+              importance: "minor",
+              scope: "world",
+              title: "",
+              summary: "",
+              data: {},
+            }, // welfare via type COMPLIANCE
+            {
+              id: "e12",
+              category: "misc",
+              type: "WELFARE_BONUS",
+              week: 10,
+              year: 2025,
+              phase: "weekly",
+              importance: "minor",
+              scope: "world",
+              title: "",
+              summary: "",
+              data: {},
+            }, // welfare via type WELFARE
+          ],
+          dedupe: {},
+          version: "1.0.0",
+        },
+      },
       week: 10,
     } as unknown as WorldState;
 
@@ -594,7 +604,9 @@ describe("selectRetiredRikishi", () => {
 
 describe("selectKimariteStats", () => {
   it("returns an empty array if globalKimariteStats is undefined", () => {
-    const world = { history: { ledger: [], globalKimariteStats: undefined } } as unknown as WorldState;
+    const world = {
+      history: { ledger: [], globalKimariteStats: undefined },
+    } as unknown as WorldState;
     const result = selectKimariteStats(world);
     expect(result).toEqual([]);
   });
@@ -639,15 +651,21 @@ describe("selectKimariteStats", () => {
   });
 
   it("memoizes: same world reference returns same array reference", () => {
-    const world = { history: { ledger: [], globalKimariteStats: { yorikiri: 10 } } } as unknown as WorldState;
+    const world = {
+      history: { ledger: [], globalKimariteStats: { yorikiri: 10 } },
+    } as unknown as WorldState;
     const result1 = selectKimariteStats(world);
     const result2 = selectKimariteStats(world);
     expect(result1).toBe(result2);
   });
 
   it("returns distinct results for different world objects", () => {
-    const worldA = { history: { ledger: [], globalKimariteStats: { yorikiri: 10 } } } as unknown as WorldState;
-    const worldB = { history: { ledger: [], globalKimariteStats: { oshidashi: 5 } } } as unknown as WorldState;
+    const worldA = {
+      history: { ledger: [], globalKimariteStats: { yorikiri: 10 } },
+    } as unknown as WorldState;
+    const worldB = {
+      history: { ledger: [], globalKimariteStats: { oshidashi: 5 } },
+    } as unknown as WorldState;
     const resultA = selectKimariteStats(worldA);
     const resultB = selectKimariteStats(worldB);
     expect(resultA).not.toBe(resultB);

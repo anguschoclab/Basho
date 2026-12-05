@@ -271,10 +271,12 @@ export function simulateExhibitionBasho(
   }
 
   if (Object.keys(seededPairs).length > 0) {
-    builder.updateNarrative({ rivalriesState: {
-      ...rivalriesOverlay,
-      pairs: { ...rivalriesOverlay.pairs, ...seededPairs },
-    } });
+    builder.updateNarrative({
+      rivalriesState: {
+        ...rivalriesOverlay,
+        pairs: { ...rivalriesOverlay.pairs, ...seededPairs },
+      },
+    });
   }
 
   return builder.build();

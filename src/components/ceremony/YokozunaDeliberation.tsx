@@ -50,8 +50,7 @@ const DELIBERATION_DIALOGUE = {
 };
 
 /**
- * yokozuna deliberation.
- *  * @param { rikishi, heyaName, isPlayerRikishi, open, onClose, verdict, reasoning } - The component props.
+ * Renders the yokozuna deliberation.
  */
 export function YokozunaDeliberation({
   rikishi,

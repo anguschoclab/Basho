@@ -53,20 +53,21 @@ function makeWorld(winnerFatigue: number = 0, loserFatigue: number = 0): WorldSt
     calendar: { currentWeek: 1, month: 1, currentDay: 1 },
     competition: {
       basho: {
-      id: "test-basho",
-      year: 2025,
-      currentDay: 1,
-      bashoName: "hatsu" as BashoName,
-      bashoNumber: 1,
-      matches: [],
-      standings: new Map([
-        ["east", { wins: 0, losses: 0 }],
-        ["west", { wins: 0, losses: 0 }],
-      ]),
-      isActive: true,
+        id: "test-basho",
+        year: 2025,
+        currentDay: 1,
+        bashoName: "hatsu" as BashoName,
+        bashoNumber: 1,
+        matches: [],
+        standings: new Map([
+          ["east", { wins: 0, losses: 0 }],
+          ["west", { wins: 0, losses: 0 }],
+        ]),
+        isActive: true,
+      },
     },
-    },
-    economy: {},  } as unknown as WorldState;
+    economy: {},
+  } as unknown as WorldState;
 }
 
 function makeMatch(): MatchSchedule {

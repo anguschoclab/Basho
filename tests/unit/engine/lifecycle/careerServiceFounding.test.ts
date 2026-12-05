@@ -41,7 +41,7 @@ describe("CareerService.processRetirements — oyakata conversion + founding", (
       heyas,
       rikishi: new Map([["legend-cs", retiree]]),
       // Empty stocks object = fully exhausted, no available stock
-      economy: { myosekiMarket: { stocks: {}, history: [] } as any }
+      economy: { myosekiMarket: { stocks: {}, history: [] } as any },
     });
 
     // Sanity check: retiree is in activeRikishiIds (patched by makeMockWorld)

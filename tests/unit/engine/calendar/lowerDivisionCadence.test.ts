@@ -99,7 +99,9 @@ describe("lower-division 7-bout cadence", () => {
     for (const [id, n] of boutsPer) {
       const div = world.rikishi.get(id)?.division;
       if (div && LOWER.has(div)) {
-        expect(n, `${id} fought ${n} home-division bouts — division cap is 7`).toBeLessThanOrEqual(7);
+        expect(n, `${id} fought ${n} home-division bouts — division cap is 7`).toBeLessThanOrEqual(
+          7
+        );
       }
     }
   });

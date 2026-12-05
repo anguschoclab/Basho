@@ -85,7 +85,8 @@ export function projectBashoResults(world: WorldState, lastBasho: BashoResult) {
   );
   const championRecord = championSnapshot
     ? { wins: championSnapshot.wins, losses: championSnapshot.losses }
-    : championEntity && (championEntity.currentBashoWins ?? 0) + (championEntity.currentBashoLosses ?? 0) > 0
+    : championEntity &&
+        (championEntity.currentBashoWins ?? 0) + (championEntity.currentBashoLosses ?? 0) > 0
       ? {
           wins: championEntity.currentBashoWins ?? 0,
           losses: championEntity.currentBashoLosses ?? 0,

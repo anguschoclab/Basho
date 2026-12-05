@@ -30,7 +30,7 @@ describe("Phase 6: Narrative", () => {
       competition: {},
       decisions: {},
       narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-  } as unknown as WorldState;
+    } as unknown as WorldState;
   });
 
   it("returns StateImpact with empty events if deltas are missing", () => {

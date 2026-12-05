@@ -13,7 +13,11 @@ import {
   targetKoenkaiBandFromPrestige,
 } from "@/engine/economy/sponsorshipQueries";
 import {
-  CHURNED_SPONSOR_SATISFACTION_CAP, KOENKAI_MEMBER_STRENGTH, SPONSOR_RESIGN_COOLDOWN_WEEKS, SPONSOR_NEW_ENTRANT_CHANCE_PER_BASHO } from "@/constants/engine/economyExtended";
+  CHURNED_SPONSOR_SATISFACTION_CAP,
+  KOENKAI_MEMBER_STRENGTH,
+  SPONSOR_RESIGN_COOLDOWN_WEEKS,
+  SPONSOR_NEW_ENTRANT_CHANCE_PER_BASHO,
+} from "@/constants/engine/economyExtended";
 import { generateSponsor } from "@/engine/generation/SponsorGenerator";
 import { rngForWorld } from "@/engine/core/rng";
 import { SPONSOR_RECRUITMENT_COSTS } from "@/constants/engine/economic";

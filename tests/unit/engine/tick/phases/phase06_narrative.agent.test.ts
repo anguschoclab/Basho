@@ -20,7 +20,11 @@ function makeOyakata(overrides: Partial<Oyakata> = {}): Oyakata {
   } as Oyakata;
 }
 
-function makeWorld(overrides: Omit<Partial<WorldState>, "history"> & { history?: BashoResult[] | WorldState["history"] } = {}): WorldState {
+function makeWorld(
+  overrides: Omit<Partial<WorldState>, "history"> & {
+    history?: BashoResult[] | WorldState["history"];
+  } = {}
+): WorldState {
   const rikishi = new Map([
     [
       "r1",
@@ -143,19 +147,19 @@ describe("phase06_narrative — narrative agent surfacing", () => {
       history: { ledger: [] } as unknown as WorldState["history"],
       cyclePhase: "interim",
       narrative: {
-      events: {
-        version: "1.0.0",
-        log: [
-          {
-            type: "RETIREMENT_ANNOUNCED",
-            category: "career",
-            data: { rikishiId: "r2" },
-            rikishiId: "r2",
-            week: 5,
-          },
-        ],
-        dedupe: {},
-      } as any,
+        events: {
+          version: "1.0.0",
+          log: [
+            {
+              type: "RETIREMENT_ANNOUNCED",
+              category: "career",
+              data: { rikishiId: "r2" },
+              rikishiId: "r2",
+              week: 5,
+            },
+          ],
+          dedupe: {},
+        } as any,
       },
     });
     const impact = phase06_narrative(world);

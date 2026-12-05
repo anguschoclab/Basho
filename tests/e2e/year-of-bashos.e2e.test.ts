@@ -331,7 +331,10 @@ test(`Year of Bashos: 6 honbasho, calendar rollover, banzuke movement, award + w
     for (const id of yokozunaIds) everYokozuna.add(id);
     if (typeof world.competition.yokozunaVacancyStreak === "number") {
       if (yokozunaIds.length > 0) {
-        expect(world.competition.yokozunaVacancyStreak, "vacancy streak resets with yokozuna present").toBe(0);
+        expect(
+          world.competition.yokozunaVacancyStreak,
+          "vacancy streak resets with yokozuna present"
+        ).toBe(0);
       } else {
         expect(
           world.competition.yokozunaVacancyStreak,

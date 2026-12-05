@@ -65,7 +65,7 @@ function worldWithRuling(): { world: WorldState; ruling: GovernanceRuling } {
   const world = MockFactory.createWorld({
     playerHeyaId: "player-heya",
     heyas: new Map([["player-heya", MockFactory.createHeya("player-heya", { scandalScore: 40 })]]),
-    economy: { governanceLog: [ruling] }
+    economy: { governanceLog: [ruling] },
   });
   return { world, ruling };
 }

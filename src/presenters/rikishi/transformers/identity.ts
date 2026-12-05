@@ -9,11 +9,15 @@ import type { WorldState } from "@/engine/types/world";
 import type { RikishiIdentityDTO } from "@/presenters/rikishi/types";
 import { formatCivilDate } from "@/engine/calendar/civilDate";
 
-
-function birthplaceLabel(place: { country: string; region?: string; city?: string } | undefined, fallback: string): string {
+function birthplaceLabel(
+  place: { country: string; region?: string; city?: string } | undefined,
+  fallback: string
+): string {
   if (!place) return fallback;
-  if (place.country === "Japan" || place.country === "JP") return place.city ?? place.region ?? "Japan";
-  if (place.city && place.region && place.city !== place.region) return `${place.city}, ${place.region}, ${place.country}`;
+  if (place.country === "Japan" || place.country === "JP")
+    return place.city ?? place.region ?? "Japan";
+  if (place.city && place.region && place.city !== place.region)
+    return `${place.city}, ${place.region}, ${place.country}`;
   if (place.city) return `${place.city}, ${place.country}`;
   if (place.region && place.region !== place.country) return `${place.region}, ${place.country}`;
   return place.country;

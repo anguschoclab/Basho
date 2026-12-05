@@ -122,12 +122,14 @@ export function refreshAllPools(world: WorldState): StateImpact {
     nextPools[pt] = pool;
   });
 
-  builder.updateRecruitment({ talentPool: {
-    ...tp,
-    candidates: nextCandidates,
-    pools: nextPools,
-    lastYearlyRefreshYear: world.year,
-  } });
+  builder.updateRecruitment({
+    talentPool: {
+      ...tp,
+      candidates: nextCandidates,
+      pools: nextPools,
+      lastYearlyRefreshYear: world.year,
+    },
+  });
 
   return builder.build();
 }
@@ -231,13 +233,15 @@ export function tickTalentPoolYear(world: WorldState): StateImpact {
     nextPools[poolType] = pool;
   }
 
-  builder.updateRecruitment({ talentPool: {
-    ...tp,
-    pools: nextPools,
-    candidates: nextCandidates,
-    lastYearlyRefreshYear: currentYear,
-    departedIds: departed.size > 0 ? [...departed] : tp.departedIds,
-  } });
+  builder.updateRecruitment({
+    talentPool: {
+      ...tp,
+      pools: nextPools,
+      candidates: nextCandidates,
+      lastYearlyRefreshYear: currentYear,
+      departedIds: departed.size > 0 ? [...departed] : tp.departedIds,
+    },
+  });
 
   return builder.build();
 }

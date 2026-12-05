@@ -252,7 +252,7 @@ describe("NHK Narrative Integration — 8 Gaps", () => {
         activeRikishiIds: new Set([r1.id, r2.id]),
         year: 2025,
         seed: "playoff-test",
-        economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } }
+        economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } },
       }) as WorldState;
       const basho = makeMockBasho({ bashoName: "hatsu", year: 2025 }) as BashoState;
       const result = resolvePlayoffs(world, basho, [r1.id, r2.id]);
@@ -286,7 +286,7 @@ describe("NHK Narrative Integration — 8 Gaps", () => {
         ]),
         activeRikishiIds: new Set([r1.id, r2.id]),
         seed: "playoff-missing",
-        economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } }
+        economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } },
       }) as WorldState;
       const basho = makeMockBasho({ bashoName: "hatsu" }) as BashoState;
       const result = resolvePlayoffs(world, basho, [r1.id, r2.id]);

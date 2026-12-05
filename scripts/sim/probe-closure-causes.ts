@@ -39,7 +39,9 @@ for (let yr = 0; yr < YEARS; yr++) {
     observerMode: true,
   });
   world = result.finalWorld;
-  console.log(`Year ${world.year}: heyas=${world.heyas.size} closed=${world.closedHeyas?.size ?? 0} (+${(world.closedHeyas?.size ?? 0) - prevClosed})`);
+  console.log(
+    `Year ${world.year}: heyas=${world.heyas.size} closed=${world.closedHeyas?.size ?? 0} (+${(world.closedHeyas?.size ?? 0) - prevClosed})`
+  );
 }
 
 console.log("\n=== CLOSED HEYAS ===");

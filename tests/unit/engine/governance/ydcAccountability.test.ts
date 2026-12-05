@@ -294,8 +294,7 @@ describe("YokozunaService — YDC Accountability", () => {
     // the warm 50–74 band fires as biased_praise (AA15).
     const warmEvent = impact.events?.find(
       (e) =>
-        (e.data as any).status === "encouragement" ||
-        (e.data as any).status === "biased_praise"
+        (e.data as any).status === "encouragement" || (e.data as any).status === "biased_praise"
     );
     expect(warmEvent).toBeDefined();
   });
@@ -557,7 +556,9 @@ describe("W AA15 — YDC variants", () => {
       currentBasho: { matches: [earlyLoss("y1", 12), earlyLoss("y1", 14)] } as never,
     });
     const impact = YokozunaService.processYDCCouncil(world);
-    expect(impact.events?.find((e) => (e.data as any).status === "comeback_resolve")).toBeUndefined();
+    expect(
+      impact.events?.find((e) => (e.data as any).status === "comeback_resolve")
+    ).toBeUndefined();
   });
 
   it("aspiration fires once when ≥2 yokozuna finish kachi-koshi", () => {

@@ -26,7 +26,10 @@ function worldWithElites() {
   });
 }
 
-function honbashoWithAttendance(world: ReturnType<typeof worldWithElites>, bashoName: BashoState["bashoName"] = "hatsu"): BashoState {
+function honbashoWithAttendance(
+  world: ReturnType<typeof worldWithElites>,
+  bashoName: BashoState["bashoName"] = "hatsu"
+): BashoState {
   const basho = MockFactory.createBasho({ bashoName, day: 1 });
   return { ...basho, attendance: initializeBashoAttendance(world, bashoName) };
 }
@@ -104,7 +107,9 @@ describe("attendance model — determinism and capacity invariants", () => {
     const once = appendAttendanceDay(world, honbashoWithAttendance(world));
     const twice = appendAttendanceDay(world, once);
     expect(twice.attendance!.days).toHaveLength(1);
-    expect(JSON.stringify(twice.attendance!.days[0])).toBe(JSON.stringify(once.attendance!.days[0]));
+    expect(JSON.stringify(twice.attendance!.days[0])).toBe(
+      JSON.stringify(once.attendance!.days[0])
+    );
   });
 
   it("uses the venue profile capacities for the basho venue", () => {

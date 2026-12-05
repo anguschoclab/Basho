@@ -14,14 +14,9 @@ import type { BashoState, MatchSchedule } from "@/engine/types/basho";
 import type { Division } from "@/engine/types/banzuke";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
-import {
-  type MatchPairing,
-} from "@/engine/matchmaking/index";
+import { type MatchPairing } from "@/engine/matchmaking/index";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
-import {
-  activeDivisionRoster,
-  needsScheduleForDay,
-} from "@/engine/calendar/scheduleHelpers";
+import { activeDivisionRoster, needsScheduleForDay } from "@/engine/calendar/scheduleHelpers";
 import {
   MAEZUMO_MINT_CAP,
   MAEZUMO_CALLUP_STAT,

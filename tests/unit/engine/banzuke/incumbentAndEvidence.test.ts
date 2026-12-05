@@ -36,7 +36,12 @@ function entry(
     division: division as BanzukeEntry["division"],
   };
 }
-const perf = (id: string, w: number, l: number, x: Partial<BashoPerformance> = {}): BashoPerformance => ({
+const perf = (
+  id: string,
+  w: number,
+  l: number,
+  x: Partial<BashoPerformance> = {}
+): BashoPerformance => ({
   rikishiId: id,
   wins: w,
   losses: l,
@@ -71,7 +76,7 @@ function bubbleSheet(j1Extra: Partial<BashoPerformance> = {}) {
   for (let i = 1; i <= 35; i++) {
     const id = i === 35 ? "m35" : `m${i}`;
     entries.push(entry(id, "maegashira", i, i % 2 ? "east" : "west", "makuuchi"));
-    perfs.set(id, perf(id, ...(i === 35 ? [7, 8] : [8, 7]) as [number, number]));
+    perfs.set(id, perf(id, ...((i === 35 ? [7, 8] : [8, 7]) as [number, number])));
   }
   for (let i = 1; i <= 28; i++) {
     const id = i === 1 ? "j1" : `j${i}`;
@@ -181,7 +186,10 @@ describe("buildPerformanceList — crossover evidence wiring", () => {
   it("counts wins and the pulled-up flag from tagged crossover bouts", () => {
     const world = MockFactory.createWorld();
     world.rikishi.set("j1", MockFactory.createRikishi("j1", { division: "juryo", rank: "juryo" }));
-    world.rikishi.set("msA", MockFactory.createRikishi("msA", { division: "makushita", rank: "makushita" }));
+    world.rikishi.set(
+      "msA",
+      MockFactory.createRikishi("msA", { division: "makushita", rank: "makushita" })
+    );
     world.competition.banzuke = undefined;
     world.activeRikishiIds = new Set(["j1", "msA"]);
 

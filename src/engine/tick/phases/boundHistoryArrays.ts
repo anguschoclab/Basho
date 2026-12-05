@@ -58,7 +58,9 @@ export function boundHistoryArrays(world: WorldState): WorldState {
   }
 
   if (almanacLen > ALMANAC_SNAPSHOTS_MAX && world.history.almanacSnapshots) {
-    historyUpdates.almanacSnapshots = world.history.almanacSnapshots.slice(almanacLen - ALMANAC_SNAPSHOTS_MAX);
+    historyUpdates.almanacSnapshots = world.history.almanacSnapshots.slice(
+      almanacLen - ALMANAC_SNAPSHOTS_MAX
+    );
   }
 
   if (Object.keys(historyUpdates).length > 0) {
@@ -68,11 +70,15 @@ export function boundHistoryArrays(world: WorldState): WorldState {
   const economyUpdates: Partial<WorldState["economy"]> = {};
 
   if (governanceLen > HISTORY_MAX_ENTRIES && world.economy.governanceLog) {
-    economyUpdates.governanceLog = world.economy.governanceLog.slice(governanceLen - HISTORY_MAX_ENTRIES);
+    economyUpdates.governanceLog = world.economy.governanceLog.slice(
+      governanceLen - HISTORY_MAX_ENTRIES
+    );
   }
 
   if (encouragementLen > HISTORY_MAX_ENTRIES && world.economy.encouragementLog) {
-    economyUpdates.encouragementLog = world.economy.encouragementLog.slice(encouragementLen - HISTORY_MAX_ENTRIES);
+    economyUpdates.encouragementLog = world.economy.encouragementLog.slice(
+      encouragementLen - HISTORY_MAX_ENTRIES
+    );
   }
 
   if (councilHistoryLen > HISTORY_MAX_ENTRIES && world.economy.rikishiCouncil) {

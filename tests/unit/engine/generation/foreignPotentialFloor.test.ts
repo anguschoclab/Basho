@@ -24,9 +24,7 @@ function foreignPool(): TalentCandidate[] {
   const rng = rngFromSeed("foreign-funnel-spec", "generation", "test");
   const out: TalentCandidate[] = [];
   for (let i = 0; i < SAMPLE; i++) {
-    out.push(
-      generateCandidate({ id: `f-${i}`, rng, currentYear: YEAR, poolType: "foreign" })
-    );
+    out.push(generateCandidate({ id: `f-${i}`, rng, currentYear: YEAR, poolType: "foreign" }));
   }
   return out;
 }

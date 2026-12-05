@@ -28,7 +28,6 @@ export interface PersonCulturalProfile {
   socialConformity: number;
 }
 
-
 export interface PersonBirthPlace {
   country: string;
   region?: string;

@@ -57,7 +57,12 @@ export function phase01_week_health(world: WorldState): StateImpact {
       // recovery progress is persisted.
       const wasKyujo = r.isKyujo;
       r = processRecovery(world, r, builder);
-      if (wasKyujo && !r.isKyujo && world.cyclePhase === "active_basho" && world.competition.basho) {
+      if (
+        wasKyujo &&
+        !r.isKyujo &&
+        world.cyclePhase === "active_basho" &&
+        world.competition.basho
+      ) {
         reenteredIds.push(id);
       }
       changed = true;
@@ -82,10 +87,12 @@ export function phase01_week_health(world: WorldState): StateImpact {
     for (const rid of reenteredIds) {
       nextMap[rid] = world.competition.basho.day;
     }
-    builder.updateCompetition({ basho: {
-      ...world.competition.basho,
-      reenteredOnDay: nextMap,
-    } });
+    builder.updateCompetition({
+      basho: {
+        ...world.competition.basho,
+        reenteredOnDay: nextMap,
+      },
+    });
   }
 
   return builder.build();

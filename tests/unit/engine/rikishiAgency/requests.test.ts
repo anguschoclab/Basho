@@ -49,7 +49,9 @@ describe("request generation", () => {
       behavior: { discipline: 50, mediaSavvy: 50, stress: 60 },
     } as Partial<Rikishi>);
     const next = resolveImpacts(worldWith([r]), [phase01_week_rikishi_agency(worldWith([r]))]);
-    const reqs = (next.decisions.pendingRikishiRequests ?? []).filter((q) => q.rikishiId === "r-tired");
+    const reqs = (next.decisions.pendingRikishiRequests ?? []).filter(
+      (q) => q.rikishiId === "r-tired"
+    );
     expect(reqs.some((q) => q.type === "request_rest")).toBe(true);
   });
 

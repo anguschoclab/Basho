@@ -54,13 +54,14 @@ function makeWorld(opts?: {
     isTimeout: false,
   };
   const world = {
-    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },    competition: {
+    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
+    competition: {
       basho: {
-      bashoName: "hatsu" as BashoName,
-      day,
-      standings,
-      matches: [],
-    },
+        bashoName: "hatsu" as BashoName,
+        day,
+        standings,
+        matches: [],
+      },
     },
     currentBashoName: "hatsu" as BashoName,
     rikishi: new Map([

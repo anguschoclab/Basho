@@ -63,7 +63,9 @@ describe("player request decisions", () => {
     const next = resolveImpacts(world, [resolveLoopDecision(world, d.id, "grant")]);
     expect(next.rikishi.get("r-p")!.fatigue).toBeLessThan(85);
     expect(next.rikishi.get("r-p")!.agency?.grantedCount).toBe(1);
-    expect((next.decisions.pendingRikishiRequests ?? []).some((q) => q.id === "req-p-1")).toBe(false);
+    expect((next.decisions.pendingRikishiRequests ?? []).some((q) => q.id === "req-p-1")).toBe(
+      false
+    );
     expect(next.decisions.pendingDecisions ?? []).toHaveLength(0);
   });
 
@@ -81,7 +83,9 @@ describe("player request decisions", () => {
     const r = next.rikishi.get("r-p")!;
     expect(r.agency?.deniedCount).toBe(1);
     expect(r.behavior.stress).toBeGreaterThan(40);
-    expect((next.decisions.pendingRikishiRequests ?? []).some((q) => q.id === "req-p-1")).toBe(false);
+    expect((next.decisions.pendingRikishiRequests ?? []).some((q) => q.id === "req-p-1")).toBe(
+      false
+    );
   });
 
   it("expired request defaults to deny with its consequence applied", () => {
@@ -98,6 +102,8 @@ describe("player request decisions", () => {
     const r = next.rikishi.get("r-p")!;
     expect(r.agency?.deniedCount).toBe(1);
     expect(next.decisions.pendingDecisions ?? []).toHaveLength(0);
-    expect((next.decisions.pendingRikishiRequests ?? []).some((q) => q.id === "req-p-1")).toBe(false);
+    expect((next.decisions.pendingRikishiRequests ?? []).some((q) => q.id === "req-p-1")).toBe(
+      false
+    );
   });
 });

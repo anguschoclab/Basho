@@ -21,7 +21,10 @@ function noWorld(): CommandResult {
   return { status: "rejected", reason: "no world loaded" };
 }
 
-function executeCultureAction(rt: WorkerRuntime, request: Omit<CulturalActionRequest, "date" | "actor"> & { date?: CulturalActionRequest["date"] }): CommandResult {
+function executeCultureAction(
+  rt: WorkerRuntime,
+  request: Omit<CulturalActionRequest, "date" | "actor"> & { date?: CulturalActionRequest["date"] }
+): CommandResult {
   if (!rt.world) return noWorld();
   const gate = playerHeyaGate(rt.world, request.actorHeyaId);
   if (gate) return { status: "rejected", reason: gate };
@@ -71,7 +74,10 @@ function performRitualCmd(rt: WorkerRuntime, cmd: Cmd<"PERFORM_RITUAL">): Comman
   });
 }
 
-function scheduleCulturalEventCmd(rt: WorkerRuntime, cmd: Cmd<"SCHEDULE_CULTURAL_EVENT">): CommandResult {
+function scheduleCulturalEventCmd(
+  rt: WorkerRuntime,
+  cmd: Cmd<"SCHEDULE_CULTURAL_EVENT">
+): CommandResult {
   if (!isValidCivilDate(cmd.date)) return { status: "rejected", reason: "invalid scheduled date" };
   return executeCultureAction(rt, {
     kind: "scheduled_event",

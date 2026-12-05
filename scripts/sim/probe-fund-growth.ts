@@ -21,9 +21,7 @@ world = { ...world, playerHeyaId: undefined };
 function report(w: WorldState, label: string) {
   const rows = [...w.heyas.values()].map((h) => {
     const fin = calculateHeyaWeeklyFinances(h, w);
-    const roster = (h.rikishiIds ?? [])
-      .map((id) => w.rikishi.get(id))
-      .filter((r) => r != null);
+    const roster = (h.rikishiIds ?? []).map((id) => w.rikishi.get(id)).filter((r) => r != null);
     const sekitori = roster.filter((r) => RANK_HIERARCHY[r.rank]?.isSekitori).length;
     return { h, fin, roster: roster.length, sekitori, weeklyNet: fin.revenue - fin.expenses };
   });
@@ -43,7 +41,7 @@ function report(w: WorldState, label: string) {
         `    outgo/wk:  fac=${(o.facilityUpkeep / 1e3).toFixed(0)}k staff=${(o.staffUpkeep / 1e3).toFixed(0)}k ` +
         `fixed=${(o.fixedOverhead / 1e3).toFixed(0)}k recr=${(o.recruitment / 1e3).toFixed(0)}k ` +
         `infra=${(o.infrastructureUpkeep / 1e3).toFixed(0)}k | BURN=${(p.fin.expenses / 1e3).toFixed(0)}k ` +
-        `| NET/wk=${(p.weeklyNet / 1e3).toFixed(0)}k => ${(p.weeklyNet * 52 / 1e6).toFixed(1)}M/yr`
+        `| NET/wk=${(p.weeklyNet / 1e3).toFixed(0)}k => ${((p.weeklyNet * 52) / 1e6).toFixed(1)}M/yr`
     );
   }
 }

@@ -22,7 +22,7 @@ describe("Command queue (B4.1.3)", () => {
     const mockPostMessage = vi.fn();
     const mockWorker = { postMessage: mockPostMessage } as any;
     useGameStore.setState({
-      worker: mockWorker
+      worker: mockWorker,
     });
     useGameStore.getState().dispatchSyncEvent({ type: "tickStarted" });
 
@@ -66,7 +66,7 @@ describe("Command queue (B4.1.3)", () => {
     const mockPostMessage = vi.fn();
     const mockWorker = { postMessage: mockPostMessage } as any;
     useGameStore.setState({
-      worker: mockWorker
+      worker: mockWorker,
     });
     useGameStore.getState().dispatchSyncEvent({ type: "tickStarted" });
 

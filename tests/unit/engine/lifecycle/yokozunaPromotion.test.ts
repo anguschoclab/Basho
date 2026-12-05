@@ -42,13 +42,14 @@ describe("Yokozuna Promotion Logic", () => {
       rikishi,
       activeRikishiIds: new Set([mockRikishiId]),
       history: { ledger: [], historyIndex },
-      economy: { mediaState },      competition: {
+      economy: { mediaState },
+      competition: {
         basho: {
-        bashoName: "hatsu",
-        bashoNumber: 1,
-        standings: new Map([[mockRikishiId, { wins: 15, losses: 0 }]]),
-        matches: [],
-      },
+          bashoName: "hatsu",
+          bashoNumber: 1,
+          standings: new Map([[mockRikishiId, { wins: 15, losses: 0 }]]),
+          matches: [],
+        },
       } as any,
       heyas: new Map([
         ["heya-1", { id: "heya-1", name: "Test Stable", oyakataId: "oyakata-1" } as any],

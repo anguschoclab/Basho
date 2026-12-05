@@ -25,7 +25,9 @@ const rows = (process.argv[3] ?? "pro,flash25,flash31").split(",").map((spec) =>
   return { name, dir };
 });
 
-const items = buildSections().flatMap((s) => s.items).slice(0, 8);
+const items = buildSections()
+  .flatMap((s) => s.items)
+  .slice(0, 8);
 
 const html = sheetHtml(
   "Model comparison — same source avatars",

@@ -113,10 +113,7 @@ describe("JSA canon — venue (#30)", () => {
   // dead export; the combat spatial model uses its own sim-scale units in
   // types/combat-spatial.ts. The durable venue pin lives below.
   it("Nagoya moved to IG Arena from 2025 (era-aware venue)", () => {
-    const src = readFileSync(
-      join(PROJECT_ROOT, "src/engine/bard/narrativeContext.ts"),
-      "utf-8"
-    );
+    const src = readFileSync(join(PROJECT_ROOT, "src/engine/bard/narrativeContext.ts"), "utf-8");
     // era override threshold — venueNameFor("Nagoya", year>=2025) → "IG Arena"
     expect(src).toContain('"IG Arena"');
     expect(src).toMatch(/year >= 2025/);

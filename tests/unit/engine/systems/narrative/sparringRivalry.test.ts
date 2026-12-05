@@ -1,7 +1,12 @@
 import { describe, it, expect } from "vitest";
 import { RivalryService } from "@/engine/narrative/RivalryService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { type MockWorldOverrides,  mockRikishi, makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import {
+  type MockWorldOverrides,
+  mockRikishi,
+  makeMockWorld,
+  makeMockHeya,
+} from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 import type { RivalriesState } from "@/constants/engine/rivalry";
 import {

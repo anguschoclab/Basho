@@ -1,6 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { calculateHeyaWeeklyFinances } from "@/engine/economy/FinanceCalculator";
-import { OYAKATA_SALARY_MONTHLY, JSA_STABLE_WEEKLY_GRANT, KOENKAI_INCOME_SPLIT } from "@/constants/engine/economic";
+import {
+  OYAKATA_SALARY_MONTHLY,
+  JSA_STABLE_WEEKLY_GRANT,
+  KOENKAI_INCOME_SPLIT,
+} from "@/constants/engine/economic";
 import { KOENKAI_INCOME_NONE } from "@/constants/engine/economyExtended";
 
 // Even a none-band heya draws the informal-supporter floor — the heya
@@ -37,7 +41,9 @@ describe("Oyakata salary as heya income", () => {
     const result = calculateHeyaWeeklyFinances(heya, world);
     // Revenue = oyakata salary + JSA base grant + none-band supporter floor
     // (no wrestlers, no koenkai members, no sponsors)
-    expect(result.revenue).toBe(OYAKATA_SALARY_MONTHLY / 4 + JSA_STABLE_WEEKLY_GRANT + NONE_BAND_WEEKLY);
+    expect(result.revenue).toBe(
+      OYAKATA_SALARY_MONTHLY / 4 + JSA_STABLE_WEEKLY_GRANT + NONE_BAND_WEEKLY
+    );
   });
 
   it("no maintenance subsidy when funds < 0", () => {
@@ -53,7 +59,9 @@ describe("Oyakata salary as heya income", () => {
     const result = calculateHeyaWeeklyFinances(heya, world);
     // With safety nets removed, revenue is oyakata + JSA grant + supporter floor
     // (no maintenance subsidy, no survival floor)
-    expect(result.revenue).toBe(OYAKATA_SALARY_MONTHLY / 4 + JSA_STABLE_WEEKLY_GRANT + NONE_BAND_WEEKLY);
+    expect(result.revenue).toBe(
+      OYAKATA_SALARY_MONTHLY / 4 + JSA_STABLE_WEEKLY_GRANT + NONE_BAND_WEEKLY
+    );
   });
 
   it("no KOENKAI_SURVIVAL_FLOOR applied", () => {

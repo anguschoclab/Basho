@@ -205,7 +205,11 @@ export function TalentCandidateCard({
             <Search className="h-4 w-4 mr-2" />
             Scout
           </Button>
-          <Button className="flex-1" onClick={() => onOffer(c.candidateId)} disabled={!playerHeyaId}>
+          <Button
+            className="flex-1"
+            onClick={() => onOffer(c.candidateId)}
+            disabled={!playerHeyaId}
+          >
             <UserPlus className="h-4 w-4 mr-2" />
             Offer
           </Button>

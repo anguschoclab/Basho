@@ -98,15 +98,14 @@ export function withContainerPath(world: WorldState, path: string, value: unknow
   }
   const [head, ...rest] = parts;
   const parent = (world as unknown as Record<string, unknown>)[head];
-  const inner = withContainerPath(
-    (parent ?? {}) as WorldState,
-    rest.join("."),
-    value
-  );
+  const inner = withContainerPath((parent ?? {}) as WorldState, rest.join("."), value);
   return { ...world, [head]: inner } as WorldState;
 }
 
-export function applyEntityUpdates(world: WorldState, entities: StateImpact["entities"]): WorldState {
+export function applyEntityUpdates(
+  world: WorldState,
+  entities: StateImpact["entities"]
+): WorldState {
   if (!entities) return world;
   let result = world;
   const entityMap = entities as Record<string, Map<string, unknown> | undefined>;
@@ -117,7 +116,8 @@ export function applyEntityUpdates(world: WorldState, entities: StateImpact["ent
     if (config.condition && !config.condition(result)) continue;
 
     if (config.isRecord) {
-      const parent = resolveContainerPath(result, config.worldField) as Record<string, unknown> | undefined;
+      const parent = resolveContainerPath(result, config.worldField) as
+        Record<string, unknown> | undefined;
       if (!parent || !config.nestedField) continue;
       const nextNested = { ...(parent[config.nestedField] as Record<string, unknown>) };
       for (const [id, update] of updates) {
@@ -126,9 +126,13 @@ export function applyEntityUpdates(world: WorldState, entities: StateImpact["ent
           ? { ...existing, ...(update as Record<string, unknown>) }
           : update;
       }
-      result = withContainerPath(result, config.worldField, { ...parent, [config.nestedField]: nextNested });
+      result = withContainerPath(result, config.worldField, {
+        ...parent,
+        [config.nestedField]: nextNested,
+      });
     } else if (config.nestedField) {
-      const parent = resolveContainerPath(result, config.worldField) as Record<string, unknown> | undefined;
+      const parent = resolveContainerPath(result, config.worldField) as
+        Record<string, unknown> | undefined;
       if (!parent) continue;
       const nextMap = new Map((parent[config.nestedField] as Map<string, unknown>) || new Map());
       for (const [id, update] of updates) {
@@ -138,9 +142,14 @@ export function applyEntityUpdates(world: WorldState, entities: StateImpact["ent
           existing ? { ...existing, ...(update as Record<string, unknown>) } : update
         );
       }
-      result = withContainerPath(result, config.worldField, { ...parent, [config.nestedField]: nextMap });
+      result = withContainerPath(result, config.worldField, {
+        ...parent,
+        [config.nestedField]: nextMap,
+      });
     } else {
-      const nextMap = new Map((resolveContainerPath(result, config.worldField) as Map<string, unknown>) || new Map());
+      const nextMap = new Map(
+        (resolveContainerPath(result, config.worldField) as Map<string, unknown>) || new Map()
+      );
       for (const [id, update] of updates) {
         const existing = nextMap.get(id);
         const merged = existing ? { ...existing, ...(update as Record<string, unknown>) } : update;
@@ -212,7 +221,10 @@ export function appendDeduped<T>(existing: readonly T[] | undefined, items: read
   return out;
 }
 
-export function applyArrayAppends(world: WorldState, appends: StateImpact["arrayAppends"]): WorldState {
+export function applyArrayAppends(
+  world: WorldState,
+  appends: StateImpact["arrayAppends"]
+): WorldState {
   if (!appends || appends.length === 0) return world;
 
   // Batch items by field to avoid intermediate array allocations
@@ -298,7 +310,10 @@ export function applyArrayAppends(world: WorldState, appends: StateImpact["array
           ...result,
           competition: {
             ...result.competition,
-            pendingExhibitions: appendDeduped(result.competition.pendingExhibitions, items) as never,
+            pendingExhibitions: appendDeduped(
+              result.competition.pendingExhibitions,
+              items
+            ) as never,
           },
         };
         break;
@@ -308,7 +323,10 @@ export function applyArrayAppends(world: WorldState, appends: StateImpact["array
   return result;
 }
 
-export function mergeRecordWithRemovals<T>(existing: Record<string, T> | undefined, patch: Record<string, T | undefined>): Record<string, T> {
+export function mergeRecordWithRemovals<T>(
+  existing: Record<string, T> | undefined,
+  patch: Record<string, T | undefined>
+): Record<string, T> {
   const merged: Record<string, T> = {};
   for (const [key, value] of Object.entries(existing ?? {})) {
     if (!(key in patch) || patch[key] !== undefined) merged[key] = value;

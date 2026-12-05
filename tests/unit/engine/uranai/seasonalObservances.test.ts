@@ -6,7 +6,11 @@ import { solarTermsForYear } from "@/engine/calendar/TraditionalCalendarService"
 
 describe("seasonal observance calendar", () => {
   it("combines national observances, yakudoshi preparation, birthdays, Taian, and stable tradition", () => {
-    const rikishi = MockFactory.createRikishi("r1", { heyaId: "h1", shikona: "Yakuman", personId: "p1" });
+    const rikishi = MockFactory.createRikishi("r1", {
+      heyaId: "h1",
+      shikona: "Yakuman",
+      personId: "p1",
+    });
     const world = MockFactory.createWorld({
       seed: "seasonal",
       rikishi: new Map([["r1", rikishi]]),
@@ -15,7 +19,16 @@ describe("seasonal observance calendar", () => {
     world.calendar = { year: 2026, month: 1, currentDay: 1, currentWeek: 1 };
     world.heyas.set("h1", { ...world.heyas.get("h1")!, id: "h1", name: "Test Stable" });
     world.personIdentities = new Map([
-      ["p1", createPersonIdentity({ id: "p1", seed: "s", birthYear: 1985, birthDate: { year: 1985, month: 2, day: 2 }, sex: "male" })],
+      [
+        "p1",
+        createPersonIdentity({
+          id: "p1",
+          seed: "s",
+          birthYear: 1985,
+          birthDate: { year: 1985, month: 2, day: 2 },
+          sex: "male",
+        }),
+      ],
     ]);
 
     const rows = upcomingSeasonalObservances(world, "h1", { year: 2026, month: 1, day: 1 }, 270);
@@ -27,12 +40,19 @@ describe("seasonal observance calendar", () => {
     expect(kinds).toContain("taian_observance");
     expect(kinds).toContain("shrine_anniversary");
 
-    const risshun = solarTermsForYear(2026).find((term) => term.name === "Li Chun" || term.name === "Risshun" || term.longitude === 315)!;
+    const risshun = solarTermsForYear(2026).find(
+      (term) => term.name === "Li Chun" || term.name === "Risshun" || term.longitude === 315
+    )!;
     const setsubun = rows.find((row) => row.kind === "setsubun")!;
     expect(setsubun.date.month).toBe(2);
     expect(setsubun.date.day).toBe(Number(risshun.date.slice(8, 10)) - 1);
-    expect(rows.find((row) => row.kind === "yakudoshi_preparation")).toMatchObject({ targetName: "Yakuman", recommendedRitual: "yakubarai" });
-    expect(rows.find((row) => row.kind === "shrine_anniversary")!.description).toContain("stable tradition");
+    expect(rows.find((row) => row.kind === "yakudoshi_preparation")).toMatchObject({
+      targetName: "Yakuman",
+      recommendedRitual: "yakubarai",
+    });
+    expect(rows.find((row) => row.kind === "shrine_anniversary")!.description).toContain(
+      "stable tradition"
+    );
   });
 
   it("is deterministic and does not expose hidden beliefs or exact birth time", () => {

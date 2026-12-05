@@ -49,7 +49,6 @@ describe("CareControls command acknowledgement", () => {
   });
 });
 
-
 describe("CulturalCareControls worker commands", () => {
   afterEach(() => {
     cleanup();
@@ -57,7 +56,10 @@ describe("CulturalCareControls worker commands", () => {
   });
 
   it("sends a paid consultation for the rikishi canonical person", () => {
-    const rikishi = MockFactory.createRikishi("r-culture", { shikona: "CultureTest", personId: "p-culture" });
+    const rikishi = MockFactory.createRikishi("r-culture", {
+      shikona: "CultureTest",
+      personId: "p-culture",
+    });
     const world = MockFactory.createWorld();
     const sendCommand = vi.fn((_: EngineCommand) => true);
     render(
@@ -81,7 +83,10 @@ describe("CulturalCareControls worker commands", () => {
   });
 
   it("schedules omikuji on a future validated Taian date", () => {
-    const rikishi = MockFactory.createRikishi("r-culture", { shikona: "CultureTest", personId: "p-culture" });
+    const rikishi = MockFactory.createRikishi("r-culture", {
+      shikona: "CultureTest",
+      personId: "p-culture",
+    });
     const world = MockFactory.createWorld();
     const sendCommand = vi.fn((_: EngineCommand) => true);
     render(

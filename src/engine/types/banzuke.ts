@@ -46,9 +46,7 @@ export type RankPosition =
   | { rank: NumberedRank; rankNumber: number; side: Side };
 
 /**
- * Is numbered rank.
- *  * @param rank - The Rank.
- *  * @returns The result.
+ * Type guard for ranks that carry a numeric east/west position.
  */
 function isNumberedRank(rank: Rank): rank is NumberedRank {
   return (
@@ -62,9 +60,7 @@ function isNumberedRank(rank: Rank): rank is NumberedRank {
 }
 
 /**
- * To rank position.
- *  * @param args - The Args.
- *  * @returns The result.
+ * Converts rank, number, and side into a comparable banzuke position.
  */
 export function toRankPosition(args: {
   rank: Rank;
@@ -125,7 +121,7 @@ export interface RankInfo {
   fightsPerBasho: number;
 }
 
-/** r a n k_ h i e r a r c h y. */
+/** Canonical rank hierarchy metadata used for ordering and display. */
 export const RANK_HIERARCHY: Record<Rank, RankInfo> = {
   yokozuna: {
     rank: "yokozuna",

@@ -61,7 +61,9 @@ describe("issueYearlyObjectives (T1.1)", () => {
     const world = careerWorld();
     const once = resolveImpacts(world, [issueYearlyObjectives(world)]);
     const twice = resolveImpacts(once, [issueYearlyObjectives(once)]);
-    expect(twice.history.objectivesState!.active).toHaveLength(once.history.objectivesState!.active.length);
+    expect(twice.history.objectivesState!.active).toHaveLength(
+      once.history.objectivesState!.active.length
+    );
   });
 });
 

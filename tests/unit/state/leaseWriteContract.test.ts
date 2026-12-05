@@ -41,16 +41,19 @@ describe("lease write contract — new world reference requires a revision bump"
     { label: "SYNC_WORLD", action: actions.syncWorld() },
   ];
 
-  it.each(actionCases)("$label: a changed world reference always carries a revision bump", ({ action }) => {
-    const prev = stateWith(world);
-    const next = gameReducer(prev, action);
-    if (next.world && next.world !== prev.world) {
-      expect(
-        next.uiWorldRevision ?? 0,
-        "world reference changed without bumping uiWorldRevision — a hidden write the worker will never see"
-      ).toBeGreaterThan(prev.uiWorldRevision ?? 0);
+  it.each(actionCases)(
+    "$label: a changed world reference always carries a revision bump",
+    ({ action }) => {
+      const prev = stateWith(world);
+      const next = gameReducer(prev, action);
+      if (next.world && next.world !== prev.world) {
+        expect(
+          next.uiWorldRevision ?? 0,
+          "world reference changed without bumping uiWorldRevision — a hidden write the worker will never see"
+        ).toBeGreaterThan(prev.uiWorldRevision ?? 0);
+      }
     }
-  });
+  );
 
   it("SYNC_WORLD always bumps even though the world reference is unchanged (explicit re-order)", () => {
     const prev = stateWith(world);

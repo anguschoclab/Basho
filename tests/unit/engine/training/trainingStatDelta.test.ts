@@ -83,7 +83,9 @@ describe("TrainingService TRAINING_STAT_DELTA events", () => {
     const impact = TrainingService.applyWeeklyTraining(world);
     const updated = resolveImpacts(world, [impact]);
 
-    const deltaEvents = updated.narrative.events.log.filter((e: any) => e.type === "TRAINING_STAT_DELTA");
+    const deltaEvents = updated.narrative.events.log.filter(
+      (e: any) => e.type === "TRAINING_STAT_DELTA"
+    );
     expect(deltaEvents.length).toBeGreaterThan(0);
 
     const ev = deltaEvents[0];

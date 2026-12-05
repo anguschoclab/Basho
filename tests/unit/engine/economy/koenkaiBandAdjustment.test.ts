@@ -52,7 +52,7 @@ function makeWorldWithSponsors(
   return makeMockWorld({
     heyas: new Map([["h1", heya]]),
     rikishi: new Map([["r1", r1]]),
-    economy: { sponsorPool: sponsorPool as any }
+    economy: { sponsorPool: sponsorPool as any },
   });
 }
 
@@ -159,7 +159,7 @@ describe("V18 — one inactive sponsor cannot join two koenkais in one pass", ()
         ["r1", mockRikishi("r1", { heyaId: "h1", rank: "yokozuna" })],
         ["r2", mockRikishi("r2", { heyaId: "h2", rank: "yokozuna" })],
       ]),
-      economy: { sponsorPool: sponsorPool as never }
+      economy: { sponsorPool: sponsorPool as never },
     });
 
     const resolved = resolveImpacts(world, [adjustKoenkaiBandToPrestige(world)]);

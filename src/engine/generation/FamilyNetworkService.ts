@@ -4,14 +4,36 @@ import type { Rikishi } from "@/engine/types/rikishi";
 import type { FamilyRelation, FamilyRelationKind, PersonIdentity } from "@/engine/types/person";
 import type { WorldState } from "@/engine/types/world";
 import { createPersonIdentity, personIdForRole } from "@/engine/generation/PersonIdentityService";
-import { inheritFromPhenotypes, parentalAllelesForUnit, phenotypeOf } from "@/engine/generation/familyGenetics";
+import {
+  inheritFromPhenotypes,
+  parentalAllelesForUnit,
+  phenotypeOf,
+} from "@/engine/generation/familyGenetics";
 import { isValidCivilDate } from "@/engine/calendar/civilDate";
 import { JAPANESE_FAMILY_NAMES, JAPANESE_GIVEN_NAMES } from "@/constants/engine/generation";
 import { RANK_HIERARCHY } from "@/engine/types/banzuke";
 
 const FEMALE_GIVEN_NAMES = [
-  "Yui", "Aoi", "Hina", "Sakura", "Mei", "Rin", "Mio", "Yuna", "Akari", "Saki",
-  "Emi", "Keiko", "Yoko", "Naoko", "Tomoko", "Michiko", "Chiyo", "Hana", "Aya", "Mai",
+  "Yui",
+  "Aoi",
+  "Hina",
+  "Sakura",
+  "Mei",
+  "Rin",
+  "Mio",
+  "Yuna",
+  "Akari",
+  "Saki",
+  "Emi",
+  "Keiko",
+  "Yoko",
+  "Naoko",
+  "Tomoko",
+  "Michiko",
+  "Chiyo",
+  "Hana",
+  "Aya",
+  "Mai",
 ] as const;
 
 function pick<T>(rng: SeededRNG, rows: readonly T[]): T {
@@ -24,12 +46,19 @@ function copyPerson(person: PersonIdentity): PersonIdentity {
 
 function addRelation(person: PersonIdentity, relation: FamilyRelation) {
   person.familyRelations ??= [];
-  if (!person.familyRelations.some((row) => row.personId === relation.personId && row.relation === relation.relation)) {
+  if (
+    !person.familyRelations.some(
+      (row) => row.personId === relation.personId && row.relation === relation.relation
+    )
+  ) {
     person.familyRelations.push(relation);
   }
 }
 
-function reciprocal(relation: FamilyRelationKind, subjectSex: PersonIdentity["sex"]): FamilyRelationKind {
+function reciprocal(
+  relation: FamilyRelationKind,
+  subjectSex: PersonIdentity["sex"]
+): FamilyRelationKind {
   if (relation === "spouse") return "spouse";
   if (relation === "father" || relation === "mother") return "child";
   if (relation === "child") return subjectSex === "female" ? "mother" : "father";
@@ -40,7 +69,11 @@ function surnameFor(rikishi: Rikishi, rng: SeededRNG): string {
   return rikishi.realName?.split(/\s+/).at(-1) ?? pick(rng, JAPANESE_FAMILY_NAMES);
 }
 
-function familyMemberId(subject: PersonIdentity, relation: FamilyRelationKind, birthYear: number): string {
+function familyMemberId(
+  subject: PersonIdentity,
+  relation: FamilyRelationKind,
+  birthYear: number
+): string {
   return `person:family:${subject.id}:${relation}:${birthYear}`;
 }
 
@@ -49,7 +82,10 @@ function familyMemberId(subject: PersonIdentity, relation: FamilyRelationKind, b
  * the individual — so brothers share one mother/father instead of minting
  * parallel parents for what is literally the same family. Spouses and children
  * stay subject-keyed: they are not shared across siblings. */
-export function familyUnitKey(subject: PersonIdentity, siblingPersonIds: readonly string[] | undefined): string {
+export function familyUnitKey(
+  subject: PersonIdentity,
+  siblingPersonIds: readonly string[] | undefined
+): string {
   const members = [subject.id, ...(siblingPersonIds ?? [])];
   return Array.from(new Set(members)).sort().join("+");
 }
@@ -73,12 +109,17 @@ function createFamilyMember(args: {
   const { world, rikishi, subject, relation, birthYear, sex, id } = args;
   const nameRng = new SeededRNG(`${world.seed}:family-name:${id}`);
   const surname = surnameFor(rikishi, nameRng);
-  const given = sex === "female" ? pick(nameRng, FEMALE_GIVEN_NAMES) : pick(nameRng, JAPANESE_GIVEN_NAMES);
+  const given =
+    sex === "female" ? pick(nameRng, FEMALE_GIVEN_NAMES) : pick(nameRng, JAPANESE_GIVEN_NAMES);
   // Blood kin share the family home: parents, children and siblings inherit
   // the subject's canonical birthplace exactly (same city/region/country)
   // rather than rolling independently from the national distribution.
   // Married-in spouses keep the origin-hint path — they may come from elsewhere.
-  const bloodKin = relation === "father" || relation === "mother" || relation === "child" || relation === "sibling";
+  const bloodKin =
+    relation === "father" ||
+    relation === "mother" ||
+    relation === "child" ||
+    relation === "sibling";
   const inheritedBirthPlace = args.familyBirthPlace ?? subject.birthPlace;
   // Blood type is genetic, so it follows the family unit:
   // — the shared parents ARE the unit's latent allele pair: their phenotypes
@@ -90,7 +131,9 @@ function createFamilyMember(args: {
   let inheritedBloodType: PersonIdentity["bloodType"] | undefined;
   if ((relation === "mother" || relation === "father") && args.familyUnitKey) {
     const unitAlleles = parentalAllelesForUnit(world.seed, args.familyUnitKey);
-    inheritedBloodType = phenotypeOf(relation === "mother" ? unitAlleles.mother : unitAlleles.father);
+    inheritedBloodType = phenotypeOf(
+      relation === "mother" ? unitAlleles.mother : unitAlleles.father
+    );
   } else if (relation === "child") {
     const childRng = new SeededRNG(`${world.seed}:family-genetics:child:${id}`);
     inheritedBloodType = inheritFromPhenotypes(childRng, subject.bloodType, args.spouseBloodType);
@@ -116,18 +159,44 @@ interface FamilySpec {
   sex: "male" | "female";
 }
 
-function familySpecs(world: WorldState, rikishi: Rikishi, subject: PersonIdentity, parentAnchorBirthYear: number): FamilySpec[] {
-  const rng = new SeededRNG(`${world.seed}:family-network:${familyUnitKey(subject, rikishi.siblingPersonIds)}`);
+function familySpecs(
+  world: WorldState,
+  rikishi: Rikishi,
+  subject: PersonIdentity,
+  parentAnchorBirthYear: number
+): FamilySpec[] {
+  const rng = new SeededRNG(
+    `${world.seed}:family-network:${familyUnitKey(subject, rikishi.siblingPersonIds)}`
+  );
   const age = Math.max(0, world.year - subject.birthDate.year);
   const specs: FamilySpec[] = [];
   // Shared parents anchor to the family unit's eldest child, never to the
   // subject — the same draw must yield the same parent no matter which
   // sibling's network is building.
-  if (rng.next() < 0.65) specs.push({ relation: "mother", birthYear: parentAnchorBirthYear - rng.int(20, 35), sex: "female" });
-  if (rng.next() < 0.55) specs.push({ relation: "father", birthYear: parentAnchorBirthYear - rng.int(21, 38), sex: "male" });
-  if (age >= 24 && rng.next() < 0.65) specs.push({ relation: "spouse", birthYear: subject.birthDate.year + rng.int(-4, 5), sex: "female" });
+  if (rng.next() < 0.65)
+    specs.push({
+      relation: "mother",
+      birthYear: parentAnchorBirthYear - rng.int(20, 35),
+      sex: "female",
+    });
+  if (rng.next() < 0.55)
+    specs.push({
+      relation: "father",
+      birthYear: parentAnchorBirthYear - rng.int(21, 38),
+      sex: "male",
+    });
+  if (age >= 24 && rng.next() < 0.65)
+    specs.push({
+      relation: "spouse",
+      birthYear: subject.birthDate.year + rng.int(-4, 5),
+      sex: "female",
+    });
   if (age >= 27 && rng.next() < 0.45) {
-    specs.push({ relation: "child", birthYear: subject.birthDate.year + rng.int(20, 31), sex: rng.next() < 0.5 ? "female" : "male" });
+    specs.push({
+      relation: "child",
+      birthYear: subject.birthDate.year + rng.int(20, 31),
+      sex: rng.next() < 0.5 ? "female" : "male",
+    });
   }
   return specs.filter((spec) => spec.birthYear > 1900 && spec.birthYear <= world.year);
 }
@@ -139,7 +208,11 @@ function familySpecs(world: WorldState, rikishi: Rikishi, subject: PersonIdentit
  * for shared parents. Explicit plumbing wins (fresh-mint pairs are not yet in
  * the world); otherwise the eldest world-resolvable sibling; otherwise the
  * subject alone. */
-export function resolveFamilyAnchorBirthYear(world: WorldState, subject: PersonIdentity, siblingPersonIds: readonly string[] | undefined): number {
+export function resolveFamilyAnchorBirthYear(
+  world: WorldState,
+  subject: PersonIdentity,
+  siblingPersonIds: readonly string[] | undefined
+): number {
   let anchor = subject.birthDate.year;
   for (const siblingPersonId of siblingPersonIds ?? []) {
     const siblingYear = world.personIdentities?.get(siblingPersonId)?.birthDate.year;
@@ -162,9 +235,8 @@ export function resolveFamilyBirthPlace(
 ): PersonIdentity["birthPlace"] {
   const unitIds = Array.from(new Set([subject.id, ...(siblingPersonIds ?? [])])).sort();
   for (const id of unitIds) {
-    const birthPlace = id === subject.id
-      ? subject.birthPlace
-      : world.personIdentities?.get(id)?.birthPlace;
+    const birthPlace =
+      id === subject.id ? subject.birthPlace : world.personIdentities?.get(id)?.birthPlace;
     if (birthPlace) return birthPlace;
   }
   return subject.birthPlace;
@@ -182,26 +254,40 @@ export function buildRikishiFamilyNetworkUpserts(
   const upserts = new Map<string, PersonIdentity>();
   const unitKey = familyUnitKey(subject, rikishi.siblingPersonIds);
   const parentAnchorBirthYear =
-    options?.familyAnchorBirthYear ?? resolveFamilyAnchorBirthYear(world, subject, rikishi.siblingPersonIds);
+    options?.familyAnchorBirthYear ??
+    resolveFamilyAnchorBirthYear(world, subject, rikishi.siblingPersonIds);
   const familyBirthPlace =
     options?.familyBirthPlace ?? resolveFamilyBirthPlace(world, subject, rikishi.siblingPersonIds);
   for (const spec of familySpecs(world, rikishi, subject, parentAnchorBirthYear)) {
     const sharedParent = spec.relation === "mother" || spec.relation === "father";
-    const id = sharedParent ? parentMemberId(unitKey, spec.relation) : familyMemberId(subject, spec.relation, spec.birthYear);
+    const id = sharedParent
+      ? parentMemberId(unitKey, spec.relation)
+      : familyMemberId(subject, spec.relation, spec.birthYear);
     const existingMember = world.personIdentities?.get(id);
     // The spouse spec precedes child specs in generation order, so when a
     // wife is part of this family her edge is already on the subject — her
     // phenotype joins the child's Mendelian inheritance. Otherwise the
     // unobserved partner marginalizes to population allele frequencies.
-    const spouseRel = spec.relation === "child"
-      ? subject.familyRelations?.find((rel) => rel.relation === "spouse")
-      : undefined;
+    const spouseRel =
+      spec.relation === "child"
+        ? subject.familyRelations?.find((rel) => rel.relation === "spouse")
+        : undefined;
     const spouseBloodType = spouseRel
-      ? upserts.get(spouseRel.personId)?.bloodType ?? world.personIdentities?.get(spouseRel.personId)?.bloodType
+      ? (upserts.get(spouseRel.personId)?.bloodType ??
+        world.personIdentities?.get(spouseRel.personId)?.bloodType)
       : undefined;
     const member = existingMember
       ? copyPerson(existingMember)
-      : createFamilyMember({ world, rikishi, subject, ...spec, id, familyBirthPlace, familyUnitKey: unitKey, spouseBloodType });
+      : createFamilyMember({
+          world,
+          rikishi,
+          subject,
+          ...spec,
+          id,
+          familyBirthPlace,
+          familyUnitKey: unitKey,
+          spouseBloodType,
+        });
     addRelation(subject, { personId: member.id, relation: spec.relation });
     // A shared parent belongs to the whole sibling unit: every kyodai brother
     // is the same child of the same mother/father. Child edges are written in
@@ -209,10 +295,16 @@ export function buildRikishiFamilyNetworkUpserts(
     // produce byte-identical parent entities and the builder-queue last-write
     // overwrite is a no-op rather than an arbitrary winner.
     if (sharedParent) {
-      const unitChildIds = Array.from(new Set([subject.id, ...(rikishi.siblingPersonIds ?? [])])).sort();
-      for (const childId of unitChildIds) addRelation(member, { personId: childId, relation: "child" });
+      const unitChildIds = Array.from(
+        new Set([subject.id, ...(rikishi.siblingPersonIds ?? [])])
+      ).sort();
+      for (const childId of unitChildIds)
+        addRelation(member, { personId: childId, relation: "child" });
     } else {
-      addRelation(member, { personId: subject.id, relation: reciprocal(spec.relation, subject.sex) });
+      addRelation(member, {
+        personId: subject.id,
+        relation: reciprocal(spec.relation, subject.sex),
+      });
     }
     upserts.set(member.id, member);
   }
@@ -256,7 +348,8 @@ export function queueRikishiFamilyNetwork(
   rikishi: Rikishi,
   options?: { familyAnchorBirthYear?: number; familyBirthPlace?: PersonIdentity["birthPlace"] }
 ): void {
-  for (const person of buildRikishiFamilyNetworkUpserts(world, rikishi, options)) builder.upsertPersonIdentity(person);
+  for (const person of buildRikishiFamilyNetworkUpserts(world, rikishi, options))
+    builder.upsertPersonIdentity(person);
 }
 
 /** Queue the rikishi's canonical person identity (when a runtime factory did
@@ -287,13 +380,16 @@ export function queueRikishiIdentityAndFamilyNetwork(
       id: rikishi.personId,
       seed: world.seed,
       birthYear: rikishi.birthYear,
-      birthDate: explicitBirthDate && isValidCivilDate(explicitBirthDate) ? explicitBirthDate : undefined,
+      birthDate:
+        explicitBirthDate && isValidCivilDate(explicitBirthDate) ? explicitBirthDate : undefined,
       birthplaceContext: "active_rikishi",
       originHint: rikishi.origin,
       sex: "male",
       ...(identityOverrides?.birthPlace ? { birthPlace: { ...identityOverrides.birthPlace } } : {}),
       ...(identityOverrides?.bloodType ? { bloodType: identityOverrides.bloodType } : {}),
-      ...(identityOverrides?.familyUnitKey ? { familyUnitKey: identityOverrides.familyUnitKey } : {}),
+      ...(identityOverrides?.familyUnitKey
+        ? { familyUnitKey: identityOverrides.familyUnitKey }
+        : {}),
     });
     builder.upsertPersonIdentity(subject);
   }
@@ -315,8 +411,11 @@ export function queueRikishiIdentityAndFamilyNetwork(
 /** Bootstrap bounded family entities where they are most narratively relevant:
  * sekitori and every member of the player stable. */
 export function ensureWorldFamilyNetworks(world: WorldState): void {
-  for (const rikishi of Array.from(world.rikishi.values()).sort((a, b) => a.id.localeCompare(b.id))) {
-    const relevant = rikishi.heyaId === world.playerHeyaId || RANK_HIERARCHY[rikishi.rank]?.isSekitori === true;
+  for (const rikishi of Array.from(world.rikishi.values()).sort((a, b) =>
+    a.id.localeCompare(b.id)
+  )) {
+    const relevant =
+      rikishi.heyaId === world.playerHeyaId || RANK_HIERARCHY[rikishi.rank]?.isSekitori === true;
     if (!rikishi.isRetired && relevant) ensureRikishiFamilyNetwork(world, rikishi);
   }
 }

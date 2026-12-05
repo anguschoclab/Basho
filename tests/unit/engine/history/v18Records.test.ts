@@ -124,10 +124,12 @@ describe("phase06_yearly_boundary — stale-base worldFields merges", () => {
         ["oyaA", oyaA],
         ["oyaB", oyaB],
       ]),
-      economy: { myosekiMarket: {
-        stocks: { stockA: chairStock("stockA", "oyaA"), stockB: chairStock("stockB", "oyaB") },
-        history: [],
-      } },
+      economy: {
+        myosekiMarket: {
+          stocks: { stockA: chairStock("stockA", "oyaA"), stockB: chairStock("stockB", "oyaB") },
+          history: [],
+        },
+      },
       transientContext: { boundaries: { yearBoundary: true } } as never,
     });
 

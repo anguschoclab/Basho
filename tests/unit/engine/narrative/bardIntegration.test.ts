@@ -24,23 +24,23 @@ describe("Bard Engine Integration", () => {
       activeRikishiIds: new Set(),
       recruitment: {
         talentPool: {
-        candidates: {
-          c1: {
-            candidateId: "c1",
-            personId: "c1",
-            name: "Prospect",
-            birthYear: 2008,
-            talentSeed: 95,
-            availabilityState: "in_talks",
-            competingSuitors: [{ heyaId: "heya-1", interestBand: "all_in", deadlineWeek: 1 }],
+          candidates: {
+            c1: {
+              candidateId: "c1",
+              personId: "c1",
+              name: "Prospect",
+              birthYear: 2008,
+              talentSeed: 95,
+              availabilityState: "in_talks",
+              competingSuitors: [{ heyaId: "heya-1", interestBand: "all_in", deadlineWeek: 1 }],
+            },
+          },
+          pools: {
+            high_school: { candidatesVisible: ["c1"], candidatesHidden: [] },
+            university: { candidatesVisible: [], candidatesHidden: [] },
+            foreign: { candidatesVisible: [], candidatesHidden: [] },
           },
         },
-        pools: {
-          high_school: { candidatesVisible: ["c1"], candidatesHidden: [] },
-          university: { candidatesVisible: [], candidatesHidden: [] },
-          foreign: { candidatesVisible: [], candidatesHidden: [] },
-        },
-      },
       },
       economy: {},
     } as any;

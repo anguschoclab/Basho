@@ -39,17 +39,14 @@ const phaseColors: Record<string, string> = {
 };
 
 /**
- * Safe phase.
- *  * @param phase - The Phase.
- *  * @returns The result.
+ * Normalizes an unknown phase value to a display-safe phase key.
  */
 function safePhase(phase: unknown): string {
   return typeof phase === "string" && phase.length > 0 ? phase : "other";
 }
 
 /**
- * bout log.
- *  * @param { log, className } - The { log, class name }.
+ * Renders the bout log.
  */
 export function BoutLog({ log, className }: BoutLogProps) {
   const entries = Array.isArray(log) ? log : [];

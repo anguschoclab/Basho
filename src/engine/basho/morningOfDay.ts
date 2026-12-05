@@ -42,7 +42,9 @@ export function resolveMorningOfDay(world: WorldState): StateImpact {
   // player rikishi on today's card. Autonomous runs apply policy defaults
   // (never leave a blocking decision pending).
   if (world.runtime.autonomousSim) {
-    builder.merge(autonomouslyResolveDecisions(world, world.runtime.autonomousPolicy ?? "balanced"));
+    builder.merge(
+      autonomouslyResolveDecisions(world, world.runtime.autonomousPolicy ?? "balanced")
+    );
   } else {
     builder.merge(evaluatePendingDecisions(world));
   }

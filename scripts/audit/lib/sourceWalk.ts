@@ -69,9 +69,7 @@ function collect(dir: string, pattern: string): string[] {
   const bun = (globalThis as { Bun?: BunLike }).Bun;
   if (bun?.Glob) {
     const glob = new bun.Glob(pattern);
-    return [
-      ...glob.scanSync({ cwd: dir, absolute: true, onlyFiles: true, dot: false }),
-    ];
+    return [...glob.scanSync({ cwd: dir, absolute: true, onlyFiles: true, dot: false })];
   }
   // Node/tsx fallback — same result set, sorted later by the caller.
   const out: string[] = [];
@@ -91,10 +89,7 @@ function collect(dir: string, pattern: string): string[] {
   return out;
 }
 
-export function* walkSources(
-  dir: string,
-  opts: WalkSourcesOptions = {}
-): Generator<string> {
+export function* walkSources(dir: string, opts: WalkSourcesOptions = {}): Generator<string> {
   if (!existsSync(dir)) return;
   const extensions = opts.extensions ?? DEFAULT_EXTENSIONS;
   const skip = new Set(opts.skipDirs ?? DEFAULT_SKIP);

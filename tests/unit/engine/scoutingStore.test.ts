@@ -157,10 +157,12 @@ describe("scoutingStore - tickWeekScouting", () => {
     const impact = tickWeekScouting(world);
 
     // Decay is 0.02 * weeksSince * 100 = 2 * (10 - 5) = 10
-    expect(impact.recruitmentUpdates?.playerKnowledge?.scouting?.["rikishi-1"]?.scoutingLevel).toBe(70);
-    // Owned rikishi don't decay
-    expect(impact.recruitmentUpdates?.playerKnowledge?.scouting?.["owned-rikishi"]?.scoutingLevel).toBe(
-      100
+    expect(impact.recruitmentUpdates?.playerKnowledge?.scouting?.["rikishi-1"]?.scoutingLevel).toBe(
+      70
     );
+    // Owned rikishi don't decay
+    expect(
+      impact.recruitmentUpdates?.playerKnowledge?.scouting?.["owned-rikishi"]?.scoutingLevel
+    ).toBe(100);
   });
 });

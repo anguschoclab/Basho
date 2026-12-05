@@ -425,9 +425,14 @@ describe("PostBashoPressService — W AA ordinals + snub", () => {
       heyaId: "heya-1",
     });
     // Career counter already incremented by awardSansho — this is his second.
-    (winner as { stats: { achievements: { specialPrizes: object } } }).stats.achievements.specialPrizes =
-      { shukunSho: 0, kantoSho: 2, ginoSho: 0 };
-    const champ = mockRikishi("champ", { rank: "yokozuna", division: "makuuchi", currentBashoWins: 14 });
+    (
+      winner as { stats: { achievements: { specialPrizes: object } } }
+    ).stats.achievements.specialPrizes = { shukunSho: 0, kantoSho: 2, ginoSho: 0 };
+    const champ = mockRikishi("champ", {
+      rank: "yokozuna",
+      division: "makuuchi",
+      currentBashoWins: 14,
+    });
     const world = makeMockWorld({
       rikishi: new Map([
         ["pw1", winner],
@@ -455,7 +460,11 @@ describe("PostBashoPressService — W AA ordinals + snub", () => {
       currentBashoWins: 11,
       heyaId: "heya-1",
     });
-    const champ = mockRikishi("champ", { rank: "yokozuna", division: "makuuchi", currentBashoWins: 14 });
+    const champ = mockRikishi("champ", {
+      rank: "yokozuna",
+      division: "makuuchi",
+      currentBashoWins: 14,
+    });
     const world = makeMockWorld({
       rikishi: new Map([
         ["snub1", snubbed],
@@ -482,7 +491,11 @@ describe("PostBashoPressService — W AA ordinals + snub", () => {
       currentBashoWins: 11,
       heyaId: "heya-1",
     });
-    const champ = mockRikishi("champ", { rank: "yokozuna", division: "makuuchi", currentBashoWins: 14 });
+    const champ = mockRikishi("champ", {
+      rank: "yokozuna",
+      division: "makuuchi",
+      currentBashoWins: 14,
+    });
     const world = makeMockWorld({
       rikishi: new Map([
         ["pw2", winner],
@@ -538,7 +551,11 @@ describe("PostBashoPressService — W AA jun-yūshō press", () => {
   });
 
   it("gives the runner-up a sansho consolation line when he also took a prize", () => {
-    const champ = mockRikishi("champ", { rank: "yokozuna", division: "makuuchi", currentBashoWins: 14 });
+    const champ = mockRikishi("champ", {
+      rank: "yokozuna",
+      division: "makuuchi",
+      currentBashoWins: 14,
+    });
     const runner = mockRikishi("ru2", {
       shikona: "Prized Runner",
       rank: "sekiwake",
@@ -597,12 +614,35 @@ describe("PostBashoPressService — W AA6 champion enrichments", () => {
       ...champBase,
       shikona: "Venue King",
       careerHistory: [
-        { id: "cs0", bashoId: "hatsu-2024", month: 1, bashoName: "hatsu", year: 2024, isYusho: true, isJunYusho: false, division: "makuuchi", wins: 13, losses: 2, absences: 0, rank: "ozeki", rankNumber: 1, side: "east", specialPrizes: { shukunsho: false, kantosho: false, ginosho: false }, weight: 150, momentum: 0 },
+        {
+          id: "cs0",
+          bashoId: "hatsu-2024",
+          month: 1,
+          bashoName: "hatsu",
+          year: 2024,
+          isYusho: true,
+          isJunYusho: false,
+          division: "makuuchi",
+          wins: 13,
+          losses: 2,
+          absences: 0,
+          rank: "ozeki",
+          rankNumber: 1,
+          side: "east",
+          specialPrizes: { shukunsho: false, kantosho: false, ginosho: false },
+          weight: 150,
+          momentum: 0,
+        },
       ],
     });
     const world = makeMockWorld({ rikishi: new Map([["c1", champ]]), year: 2025 });
-    const lines = PostBashoPressService.generatePressConference(world, { yushoId: "c1", ...baseCtx });
-    expect(lines.map((l) => l.text).join("\n")).toMatch(/Venue King.*kyushu|kyushu.*Venue King|first.*crown/i);
+    const lines = PostBashoPressService.generatePressConference(world, {
+      yushoId: "c1",
+      ...baseCtx,
+    });
+    expect(lines.map((l) => l.text).join("\n")).toMatch(
+      /Venue King.*kyushu|kyushu.*Venue King|first.*crown/i
+    );
   });
 
   it("emits doubted_entry when withdrawal was recommended but he entered", () => {
@@ -611,35 +651,54 @@ describe("PostBashoPressService — W AA6 champion enrichments", () => {
     world.runtime.preBashoAssessment = {
       rikishiAssessments: new Map([["c2", { withdrawalRecommended: true }]]),
     } as never;
-    const lines = PostBashoPressService.generatePressConference(world, { yushoId: "c2", ...baseCtx });
-    expect(lines.map((l) => l.text).join("\n")).toMatch(/kyujo|withdraw|rest the injury|did not enter/i);
+    const lines = PostBashoPressService.generatePressConference(world, {
+      yushoId: "c2",
+      ...baseCtx,
+    });
+    expect(lines.map((l) => l.text).join("\n")).toMatch(
+      /kyujo|withdraw|rest the injury|did not enter/i
+    );
   });
 
   it("does NOT emit doubted_entry when no assessment recommended withdrawal", () => {
     const champ = mockRikishi("c3", { ...champBase, shikona: "Clean Champ" });
     const world = makeMockWorld({ rikishi: new Map([["c3", champ]]), year: 2025 });
-    const lines = PostBashoPressService.generatePressConference(world, { yushoId: "c3", ...baseCtx });
-    expect(lines.map((l) => l.text).join("\n")).not.toMatch(/rest the injury|did not enter at all|advised me to sit/);
+    const lines = PostBashoPressService.generatePressConference(world, {
+      yushoId: "c3",
+      ...baseCtx,
+    });
+    expect(lines.map((l) => l.text).join("\n")).not.toMatch(
+      /rest the injury|did not enter at all|advised me to sit/
+    );
   });
 
   it("emits sibling_thanks when the champion has a sibling", () => {
     const champ = mockRikishi("c4", { ...champBase, shikona: "Bro Champ", siblingIds: ["bro1"] });
     const world = makeMockWorld({ rikishi: new Map([["c4", champ]]), year: 2025 });
-    const lines = PostBashoPressService.generatePressConference(world, { yushoId: "c4", ...baseCtx });
+    const lines = PostBashoPressService.generatePressConference(world, {
+      yushoId: "c4",
+      ...baseCtx,
+    });
     expect(lines.map((l) => l.text).join("\n")).toMatch(/brother/i);
   });
 
   it("emits form_assessment for high kihakuIsenScore", () => {
     const champ = mockRikishi("c5", { ...champBase, kihakuIsenScore: 80 });
     const world = makeMockWorld({ rikishi: new Map([["c5", champ]]), year: 2025 });
-    const lines = PostBashoPressService.generatePressConference(world, { yushoId: "c5", ...baseCtx });
+    const lines = PostBashoPressService.generatePressConference(world, {
+      yushoId: "c5",
+      ...baseCtx,
+    });
     expect(lines.map((l) => l.text).join("\n")).toMatch(/yokozuna|fiercer|attack/i);
   });
 
   it("always emits cup_presentation and next_year_goals", () => {
     const champ = mockRikishi("c6", { ...champBase });
     const world = makeMockWorld({ rikishi: new Map([["c6", champ]]), year: 2025 });
-    const lines = PostBashoPressService.generatePressConference(world, { yushoId: "c6", ...baseCtx });
+    const lines = PostBashoPressService.generatePressConference(world, {
+      yushoId: "c6",
+      ...baseCtx,
+    });
     const text = lines.map((l) => l.text).join("\n");
     expect(text).toMatch(/Emperor's Cup/);
     expect(text).toMatch(/15 wins|zensho/i);
@@ -650,9 +709,24 @@ describe("PostBashoPressService — W AA7 lower-division enrichments", () => {
   const divCtx = { bashoName: "kyushu" as const, year: 2025, junYushoIds: [] as string[] };
 
   it("emits playoff_path when the division title went to a playoff", () => {
-    const champ = mockRikishi("d1", { shikona: "Playoff Lower", division: "juryo", rank: "juryo", currentBashoWins: 12 });
-    const maku = mockRikishi("m1", { division: "makuuchi", rank: "yokozuna", currentBashoWins: 14 });
-    const world = makeMockWorld({ rikishi: new Map([["d1", champ], ["m1", maku]]), year: 2025 });
+    const champ = mockRikishi("d1", {
+      shikona: "Playoff Lower",
+      division: "juryo",
+      rank: "juryo",
+      currentBashoWins: 12,
+    });
+    const maku = mockRikishi("m1", {
+      division: "makuuchi",
+      rank: "yokozuna",
+      currentBashoWins: 14,
+    });
+    const world = makeMockWorld({
+      rikishi: new Map([
+        ["d1", champ],
+        ["m1", maku],
+      ]),
+      year: 2025,
+    });
     const lines = PostBashoPressService.generatePressConference(world, {
       yushoId: "m1",
       ...divCtx,
@@ -664,11 +738,29 @@ describe("PostBashoPressService — W AA7 lower-division enrichments", () => {
   });
 
   it("emits stablemate_decider when a playoff rival shared the heya", () => {
-    const champ = mockRikishi("d2", { division: "juryo", rank: "juryo", heyaId: "hA", currentBashoWins: 12 });
-    const mate = mockRikishi("d2m", { division: "juryo", rank: "juryo", heyaId: "hA", currentBashoWins: 12 });
-    const maku = mockRikishi("m1", { division: "makuuchi", rank: "yokozuna", currentBashoWins: 14 });
+    const champ = mockRikishi("d2", {
+      division: "juryo",
+      rank: "juryo",
+      heyaId: "hA",
+      currentBashoWins: 12,
+    });
+    const mate = mockRikishi("d2m", {
+      division: "juryo",
+      rank: "juryo",
+      heyaId: "hA",
+      currentBashoWins: 12,
+    });
+    const maku = mockRikishi("m1", {
+      division: "makuuchi",
+      rank: "yokozuna",
+      currentBashoWins: 14,
+    });
     const world = makeMockWorld({
-      rikishi: new Map([["d2", champ], ["d2m", mate], ["m1", maku]]),
+      rikishi: new Map([
+        ["d2", champ],
+        ["d2m", mate],
+        ["m1", maku],
+      ]),
       year: 2025,
     });
     const lines = PostBashoPressService.generatePressConference(world, {
@@ -687,11 +779,39 @@ describe("PostBashoPressService — W AA7 lower-division enrichments", () => {
       rank: "makushita",
       currentBashoWins: 7,
       careerHistory: [
-        { id: "cs1", bashoId: "aki-2025", month: 9, bashoName: "aki", year: 2025, isYusho: false, isJunYusho: false, division: "makushita", wins: 0, losses: 0, absences: 7, rank: "makushita", rankNumber: 5, side: "west", specialPrizes: { shukunsho: false, kantosho: false, ginosho: false }, weight: 130, momentum: 0 },
+        {
+          id: "cs1",
+          bashoId: "aki-2025",
+          month: 9,
+          bashoName: "aki",
+          year: 2025,
+          isYusho: false,
+          isJunYusho: false,
+          division: "makushita",
+          wins: 0,
+          losses: 0,
+          absences: 7,
+          rank: "makushita",
+          rankNumber: 5,
+          side: "west",
+          specialPrizes: { shukunsho: false, kantosho: false, ginosho: false },
+          weight: 130,
+          momentum: 0,
+        },
       ],
     });
-    const maku = mockRikishi("m1", { division: "makuuchi", rank: "yokozuna", currentBashoWins: 14 });
-    const world = makeMockWorld({ rikishi: new Map([["d3", champ], ["m1", maku]]), year: 2025 });
+    const maku = mockRikishi("m1", {
+      division: "makuuchi",
+      rank: "yokozuna",
+      currentBashoWins: 14,
+    });
+    const world = makeMockWorld({
+      rikishi: new Map([
+        ["d3", champ],
+        ["m1", maku],
+      ]),
+      year: 2025,
+    });
     const lines = PostBashoPressService.generatePressConference(world, {
       yushoId: "m1",
       ...divCtx,
@@ -706,12 +826,58 @@ describe("PostBashoPressService — W AA7 lower-division enrichments", () => {
       rank: "juryo",
       currentBashoWins: 12,
       careerHistory: [
-        { id: "cs2", bashoId: "kyushu-2024", month: 11, bashoName: "kyushu", year: 2024, isYusho: true, isJunYusho: false, division: "makushita", wins: 7, losses: 0, absences: 0, rank: "makushita", rankNumber: 2, side: "east", specialPrizes: { shukunsho: false, kantosho: false, ginosho: false }, weight: 140, momentum: 0 },
-        { id: "cs3", bashoId: "hatsu-2025", month: 1, bashoName: "hatsu", year: 2025, isYusho: false, isJunYusho: false, division: "juryo", wins: 8, losses: 7, absences: 0, rank: "juryo", rankNumber: 8, side: "east", specialPrizes: { shukunsho: false, kantosho: false, ginosho: false }, weight: 140, momentum: 0 },
+        {
+          id: "cs2",
+          bashoId: "kyushu-2024",
+          month: 11,
+          bashoName: "kyushu",
+          year: 2024,
+          isYusho: true,
+          isJunYusho: false,
+          division: "makushita",
+          wins: 7,
+          losses: 0,
+          absences: 0,
+          rank: "makushita",
+          rankNumber: 2,
+          side: "east",
+          specialPrizes: { shukunsho: false, kantosho: false, ginosho: false },
+          weight: 140,
+          momentum: 0,
+        },
+        {
+          id: "cs3",
+          bashoId: "hatsu-2025",
+          month: 1,
+          bashoName: "hatsu",
+          year: 2025,
+          isYusho: false,
+          isJunYusho: false,
+          division: "juryo",
+          wins: 8,
+          losses: 7,
+          absences: 0,
+          rank: "juryo",
+          rankNumber: 8,
+          side: "east",
+          specialPrizes: { shukunsho: false, kantosho: false, ginosho: false },
+          weight: 140,
+          momentum: 0,
+        },
       ],
     });
-    const maku = mockRikishi("m1", { division: "makuuchi", rank: "yokozuna", currentBashoWins: 14 });
-    const world = makeMockWorld({ rikishi: new Map([["d4", champ], ["m1", maku]]), year: 2025 });
+    const maku = mockRikishi("m1", {
+      division: "makuuchi",
+      rank: "yokozuna",
+      currentBashoWins: 14,
+    });
+    const world = makeMockWorld({
+      rikishi: new Map([
+        ["d4", champ],
+        ["m1", maku],
+      ]),
+      year: 2025,
+    });
     const lines = PostBashoPressService.generatePressConference(world, {
       yushoId: "m1",
       ...divCtx,
@@ -728,8 +894,18 @@ describe("PostBashoPressService — W AA7 lower-division enrichments", () => {
       currentBashoWins: 7,
       careerHistory: [],
     });
-    const maku = mockRikishi("m1", { division: "makuuchi", rank: "yokozuna", currentBashoWins: 14 });
-    const world = makeMockWorld({ rikishi: new Map([["d5", champ], ["m1", maku]]), year: 2025 });
+    const maku = mockRikishi("m1", {
+      division: "makuuchi",
+      rank: "yokozuna",
+      currentBashoWins: 14,
+    });
+    const world = makeMockWorld({
+      rikishi: new Map([
+        ["d5", champ],
+        ["m1", maku],
+      ]),
+      year: 2025,
+    });
     const lines = PostBashoPressService.generatePressConference(world, {
       yushoId: "m1",
       ...divCtx,

@@ -36,7 +36,8 @@ export function processNpcAutoInvestment(
     // upgrades they could never afford and sank deeper into insolvency.
     const weekly = calculateHeyaWeeklyFinances(heya, world);
     const rosterCount = (heya.rikishiIds ?? []).length;
-    const dietCost = DIET_COSTS[heya.welfareState?.activeDiet ?? "maintenance"] ?? DIET_COSTS.maintenance;
+    const dietCost =
+      DIET_COSTS[heya.welfareState?.activeDiet ?? "maintenance"] ?? DIET_COSTS.maintenance;
     const foodMonthly = dietCost * rosterCount * DAYS_PER_WEEK * WEEKS_PER_MONTH;
     const monthlyBurn = Math.max(
       1,

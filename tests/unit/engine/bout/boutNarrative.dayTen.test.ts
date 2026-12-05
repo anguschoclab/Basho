@@ -261,9 +261,11 @@ function siblingWorld(
     day: 10,
     standings: new Map(standings),
   }) as BashoState;
-  const world = makeBoutWorld(east, west, { competition: {
-   basho: basho,
- }}) as FullWorld;
+  const world = makeBoutWorld(east, west, {
+    competition: {
+      basho: basho,
+    },
+  }) as FullWorld;
   world.rikishi.set(sibling.id, sibling);
   return world;
 }
@@ -330,9 +332,11 @@ describe("post_bout.phase_two", () => {
         },
       },
     }) as BashoState;
-    const world = makeBoutWorld(east, west, { competition: {
-   basho: basho,
- }}) as FullWorld;
+    const world = makeBoutWorld(east, west, {
+      competition: {
+        basho: basho,
+      },
+    }) as FullWorld;
     const result = narrate(
       east,
       west,
@@ -360,9 +364,11 @@ describe("post_bout.phase_two", () => {
         },
       },
     }) as BashoState;
-    const world = makeBoutWorld(east, west, { competition: {
-   basho: basho,
- }}) as FullWorld;
+    const world = makeBoutWorld(east, west, {
+      competition: {
+        basho: basho,
+      },
+    }) as FullWorld;
     const result = narrate(east, west, world, makeBoutResult({ tachiaiWinner: "west" }));
     expect(tagged(result, "phase_two")).toEqual([]);
   });
@@ -374,14 +380,14 @@ function applyFixture(east: Rikishi, west: Rikishi) {
   const world = makeBoutWorld(east, west, {
     competition: {
       basho: MockFactory.createBasho({
-      id: "basho-1",
-      day: 10,
-      bashoName: BASHO,
-      standings: new Map([
-        [east.id, { wins: 5, losses: 4 }],
-        [west.id, { wins: 5, losses: 4 }],
-      ]),
-    }) as BashoState,
+        id: "basho-1",
+        day: 10,
+        bashoName: BASHO,
+        standings: new Map([
+          [east.id, { wins: 5, losses: 4 }],
+          [west.id, { wins: 5, losses: 4 }],
+        ]),
+      }) as BashoState,
     },
   }) as FullWorld;
   const match: MatchSchedule = {
@@ -473,9 +479,11 @@ describe("interview.questions — day-10 contexts", () => {
         },
       },
     }) as BashoState;
-    const world = makeBoutWorld(east, west, { competition: {
-   basho: basho,
- }}) as FullWorld;
+    const world = makeBoutWorld(east, west, {
+      competition: {
+        basho: basho,
+      },
+    }) as FullWorld;
     const q = interviewQuestionLine(east, west, world, makeBoutResult());
     expect(q.length).toBeGreaterThan(0); // an interview did fire
     // The first interview line is the question — it must ask about the

@@ -16,9 +16,7 @@ function run(world: ReturnType<typeof makeMockWorld>, events = [PROMO]) {
   const builder = createImpactBuilder("test");
   emitSekitoriPresser(world, events, builder);
   const impact = builder.build();
-  const pressers = (impact.events ?? []).filter(
-    (e) => e.data?.status === "sekitori_presser"
-  );
+  const pressers = (impact.events ?? []).filter((e) => e.data?.status === "sekitori_presser");
   return pressers;
 }
 
@@ -76,7 +74,25 @@ describe("emitSekitoriPresser — W AA11", () => {
       division: "juryo",
       shikona: "Brofuji",
       careerHistory: [
-        { id: "c1", bashoId: "hatsu-2025", month: 1, bashoName: "hatsu", year: 2025, isYusho: false, isJunYusho: false, division: "juryo", wins: 8, losses: 7, absences: 0, rank: "juryo", rankNumber: 10, side: "east", specialPrizes: { shukunsho: false, kantosho: false, ginosho: false }, weight: 140, momentum: 0 },
+        {
+          id: "c1",
+          bashoId: "hatsu-2025",
+          month: 1,
+          bashoName: "hatsu",
+          year: 2025,
+          isYusho: false,
+          isJunYusho: false,
+          division: "juryo",
+          wins: 8,
+          losses: 7,
+          absences: 0,
+          rank: "juryo",
+          rankNumber: 10,
+          side: "east",
+          specialPrizes: { shukunsho: false, kantosho: false, ginosho: false },
+          weight: 140,
+          momentum: 0,
+        },
       ],
     });
     const r = mockRikishi("r1", { division: "juryo", siblingIds: ["sib1"] });

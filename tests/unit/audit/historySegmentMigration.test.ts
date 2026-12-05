@@ -53,7 +53,7 @@ describe("WorldState history segment — structural contract", () => {
     expect(typeof world.history).toBe("object");
     expect(
       Array.isArray(world.history),
-      "world.history is still the legacy flat BashoResult[] ledger",
+      "world.history is still the legacy flat BashoResult[] ledger"
     ).toBe(false);
   });
 
@@ -67,10 +67,7 @@ describe("WorldState history segment — structural contract", () => {
       segment[key] = key === "ledger" ? [] : undefined;
       expect(key in segment, `history segment field "${key}" is not writable`).toBe(true);
     }
-    expect(
-      "history" in segment,
-      'inner ledger must be named "ledger", not "history"',
-    ).toBe(false);
+    expect("history" in segment, 'inner ledger must be named "ledger", not "history"').toBe(false);
   });
 
   it("flat legacy history fields no longer exist on the world object", () => {
@@ -78,7 +75,7 @@ describe("WorldState history segment — structural contract", () => {
     for (const key of LEGACY_FLAT_FIELDS) {
       expect(
         key in world,
-        `legacy flat field "${key}" still present on world — migration incomplete`,
+        `legacy flat field "${key}" still present on world — migration incomplete`
       ).toBe(false);
     }
   });
@@ -89,7 +86,7 @@ describe("WorldState history segment — structural contract", () => {
     for (const key of LEGACY_FLAT_FIELDS) {
       expect(
         map.includes(key),
-        `segmentation map still classifies flat field "${key}" as top-level`,
+        `segmentation map still classifies flat field "${key}" as top-level`
       ).toBe(false);
     }
   });

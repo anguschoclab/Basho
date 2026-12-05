@@ -237,7 +237,9 @@ function emitBashoEndEvents(
 
   safeCall(() => {
     if (world.economy.mediaState) {
-      builder.updateEconomy({ mediaState: snapshotMediaHeatForBasho(world.economy.mediaState, basho.bashoName) });
+      builder.updateEconomy({
+        mediaState: snapshotMediaHeatForBasho(world.economy.mediaState, basho.bashoName),
+      });
     }
   });
 

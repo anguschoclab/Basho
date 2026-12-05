@@ -19,8 +19,10 @@ function stripAvatars(world: WorldState): void {
   for (const s of world.staff.values()) delete s.avatarConfig;
   for (const g of world.gyojiPool ?? []) delete g.avatarConfig;
   for (const s of world.shimpanPool ?? []) delete s.avatarConfig;
-  for (const c of Object.values(world.recruitment.talentPool?.candidates ?? {})) delete c.avatarConfig;
-  for (const c of Object.values(world.recruitment.candidatePool?.candidates ?? {})) delete c.avatarConfig;
+  for (const c of Object.values(world.recruitment.talentPool?.candidates ?? {}))
+    delete c.avatarConfig;
+  for (const c of Object.values(world.recruitment.candidatePool?.candidates ?? {}))
+    delete c.avatarConfig;
   for (const h of world.heyas.values()) {
     for (const p of h.youthAcademy?.prospects ?? []) delete p.avatarConfig;
     for (const s of h.youthAcademy?.staff ?? []) delete s.avatarConfig;
@@ -63,7 +65,11 @@ describe("ensureAvatarIdentities", () => {
       personId: "PS-BF0001",
       name: "Backfill Test",
     } as any;
-    world.recruitment.candidatePool = { version: 1, candidates: { "cand-bf-1": candidate }, pools: {} } as any;
+    world.recruitment.candidatePool = {
+      version: 1,
+      candidates: { "cand-bf-1": candidate },
+      pools: {},
+    } as any;
 
     ensureAvatarIdentities(world);
 

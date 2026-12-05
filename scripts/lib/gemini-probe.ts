@@ -37,7 +37,9 @@ async function probeGenerateContent(model: string): Promise<string> {
     }),
   });
   if (res.ok) return `${res.status} OK`;
-  const j = (await res.json()) as { error?: { message?: string; details?: { retryDelay?: string }[] } };
+  const j = (await res.json()) as {
+    error?: { message?: string; details?: { retryDelay?: string }[] };
+  };
   const retry = j.error?.details?.find((d) => d.retryDelay)?.retryDelay;
   return `${res.status} ${(j.error?.message ?? "").slice(0, 60)}${retry ? ` retry=${retry}` : ""}`;
 }
@@ -52,7 +54,9 @@ async function probePredict(model: string): Promise<string> {
     }),
   });
   if (res.ok) return `${res.status} OK`;
-  const j = (await res.json()) as { error?: { message?: string; details?: { retryDelay?: string }[] } };
+  const j = (await res.json()) as {
+    error?: { message?: string; details?: { retryDelay?: string }[] };
+  };
   const retry = j.error?.details?.find((d) => d.retryDelay)?.retryDelay;
   return `${res.status} ${(j.error?.message ?? "").slice(0, 60)}${retry ? ` retry=${retry}` : ""}`;
 }

@@ -478,13 +478,13 @@ describe("searchEntities — candidates bucket", () => {
   it("returns public candidates from each pool's visible list", () => {
     const world = worldFixture({
       recruitment: {
-          talentPool: talentPoolFixture(
-        [
-          candidateFixture("c1", { name: "Yamada Taro" }),
-          candidateFixture("c2", { name: "Yamamoto Ken" }),
-        ],
-        { high_school: ["c1"], university: ["c2"] }
-      ),
+        talentPool: talentPoolFixture(
+          [
+            candidateFixture("c1", { name: "Yamada Taro" }),
+            candidateFixture("c2", { name: "Yamamoto Ken" }),
+          ],
+          { high_school: ["c1"], university: ["c2"] }
+        ),
       },
       economy: {},
     });
@@ -498,16 +498,16 @@ describe("searchEntities — candidates bucket", () => {
   it("returns non-public candidates only when the player has scouted them (level >= 65)", () => {
     const world = worldFixture({
       recruitment: {
-          talentPool: talentPoolFixture(
-        [
-          candidateFixture("c1", { name: "Rumored Ace", visibilityBand: "rumored" }),
-          candidateFixture("c2", { name: "Rumored Ace Two", visibilityBand: "obscure" }),
-          candidateFixture("c3", { name: "Rumored Ace Three", visibilityBand: "public" }),
-        ],
-        { high_school: ["c1", "c2", "c3"] },
-        {},
-        { c1: { scoutingLevel: 70, lastScoutedWeek: 5 } }
-      ),
+        talentPool: talentPoolFixture(
+          [
+            candidateFixture("c1", { name: "Rumored Ace", visibilityBand: "rumored" }),
+            candidateFixture("c2", { name: "Rumored Ace Two", visibilityBand: "obscure" }),
+            candidateFixture("c3", { name: "Rumored Ace Three", visibilityBand: "public" }),
+          ],
+          { high_school: ["c1", "c2", "c3"] },
+          {},
+          { c1: { scoutingLevel: 70, lastScoutedWeek: 5 } }
+        ),
       },
       economy: {},
     });
@@ -519,12 +519,12 @@ describe("searchEntities — candidates bucket", () => {
   it("never returns hidden-reserve candidates", () => {
     const world = worldFixture({
       recruitment: {
-          talentPool: talentPoolFixture(
-        [candidateFixture("c1", { name: "Secret Prospect" })],
-        {},
-        { high_school: ["c1"] },
-        { c1: { scoutingLevel: 100, lastScoutedWeek: 5 } }
-      ),
+        talentPool: talentPoolFixture(
+          [candidateFixture("c1", { name: "Secret Prospect" })],
+          {},
+          { high_school: ["c1"] },
+          { c1: { scoutingLevel: 100, lastScoutedWeek: 5 } }
+        ),
       },
       economy: {},
     });
@@ -545,21 +545,21 @@ describe("searchEntities — candidates bucket", () => {
         ],
       ]),
       recruitment: {
-          talentPool: talentPoolFixture(
-        [
-          candidateFixture("c1", {
-            name: "Bat Erdene",
-            nationality: "Mongolia",
-            originRegion: "Mongolia",
-          }),
-          candidateFixture("c2", {
-            name: "Kai Nakamura",
-            nationality: "USA",
-            originRegion: "Hawaii",
-          }),
-        ],
-        { foreign: ["c1", "c2"] }
-      ),
+        talentPool: talentPoolFixture(
+          [
+            candidateFixture("c1", {
+              name: "Bat Erdene",
+              nationality: "Mongolia",
+              originRegion: "Mongolia",
+            }),
+            candidateFixture("c2", {
+              name: "Kai Nakamura",
+              nationality: "USA",
+              originRegion: "Hawaii",
+            }),
+          ],
+          { foreign: ["c1", "c2"] }
+        ),
       },
       economy: {},
     });
@@ -575,9 +575,9 @@ describe("searchEntities — candidates bucket", () => {
     );
     const world = worldFixture({
       recruitment: {
-          talentPool: talentPoolFixture(candidates, {
-        high_school: candidates.map((c) => c.candidateId),
-      }),
+        talentPool: talentPoolFixture(candidates, {
+          high_school: candidates.map((c) => c.candidateId),
+        }),
       },
       economy: {},
     });

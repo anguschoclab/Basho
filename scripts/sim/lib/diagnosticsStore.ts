@@ -45,10 +45,7 @@ function headlineScalars(m: Record<string, unknown>): Array<[string, number]> {
   return out;
 }
 
-export async function recordDiagnosticRun(
-  script: string,
-  run: DiagnosticRun
-): Promise<void> {
+export async function recordDiagnosticRun(script: string, run: DiagnosticRun): Promise<void> {
   const bun = (globalThis as { Bun?: BunLike }).Bun;
   if (!bun?.SQL) return; // non-Bun runtime — skip silently
 
@@ -88,9 +85,7 @@ export async function recordDiagnosticRun(
       await sql`INSERT INTO metric_history (run_id, key, value)
         VALUES (${runId}, ${key}, ${value})`;
     }
-    console.log(
-      `  diagnostics store: run #${runId} recorded (${scalars.length} scalar metrics)`
-    );
+    console.log(`  diagnostics store: run #${runId} recorded (${scalars.length} scalar metrics)`);
   } finally {
     await sql.close();
   }

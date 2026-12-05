@@ -191,7 +191,9 @@ export function HeyaTab({ world, heya }: { world: WorldState; heya: Heya }) {
       {heya.id === world.playerHeyaId && (
         <StableCulturePanel
           projection={projectStableCulture(world, heya.id)}
-          onSavePolicy={(policy) => sendCommand({ type: "SET_RITUAL_POLICY", heyaId: heya.id, policy })}
+          onSavePolicy={(policy) =>
+            sendCommand({ type: "SET_RITUAL_POLICY", heyaId: heya.id, policy })
+          }
           onScheduleObservance={(observance) =>
             observance.targetPersonId
               ? sendCommand({

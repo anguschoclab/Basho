@@ -380,7 +380,9 @@ export function promoteIntake(world: WorldState, heyaId: string, prospectId: str
   // Create a new rikishi from the prospect and add to roster
   const newRikishiId = prospectId;
   const { newRikishi } = buildPromotedRikishi(world, heya, prospect, newRikishiId, heyaId);
-  const prospectPerson = prospect.personId ? world.personIdentities?.get(prospect.personId) : undefined;
+  const prospectPerson = prospect.personId
+    ? world.personIdentities?.get(prospect.personId)
+    : undefined;
   if (prospect.personId) newRikishi.personId = prospect.personId;
   if (prospectPerson) {
     newRikishi.birthYear = prospectPerson.birthDate.year;

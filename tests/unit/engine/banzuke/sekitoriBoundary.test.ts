@@ -36,7 +36,12 @@ function entry(
     division: division as BanzukeEntry["division"],
   };
 }
-const perf = (id: string, w: number, l: number, x: Partial<BashoPerformance> = {}): BashoPerformance => ({
+const perf = (
+  id: string,
+  w: number,
+  l: number,
+  x: Partial<BashoPerformance> = {}
+): BashoPerformance => ({
   rikishiId: id,
   wins: w,
   losses: l,
@@ -75,15 +80,16 @@ function boundarySheet(
   for (let i = 1; i <= 28; i++) {
     const spec = jEntries.find((j) => j.num === i);
     const id = spec?.id ?? `j${i}`;
-    if (!jNums.has(i) || spec) entries.push(entry(id, "juryo", i, i % 2 ? "east" : "west", "juryo"));
-    perfs.set(id, perf(id, ...(spec?.rec ?? [8, 7] as [number, number])));
+    if (!jNums.has(i) || spec)
+      entries.push(entry(id, "juryo", i, i % 2 ? "east" : "west", "juryo"));
+    perfs.set(id, perf(id, ...(spec?.rec ?? ([8, 7] as [number, number]))));
   }
   const msNums = new Set(msEntries.map((s) => s.num));
   for (let i = 1; i <= 60; i++) {
     const spec = msEntries.find((s) => s.num === i);
     const id = spec?.id ?? `ms${i}`;
     entries.push(entry(id, "makushita", i, i % 2 ? "east" : "west", "makushita"));
-    perfs.set(id, perf(id, ...(spec?.rec ?? [4, 3] as [number, number])));
+    perfs.set(id, perf(id, ...(spec?.rec ?? ([4, 3] as [number, number]))));
   }
   return { entries, perfs };
 }

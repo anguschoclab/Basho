@@ -14,7 +14,11 @@ import { makeBoutResult } from "@tests/helpers/boutTestHelpers";
 
 const SEEDS = Array.from({ length: 40 }, (_, i) => `hb-${i}`);
 
-function runTachiai(east: ReturnType<typeof mockRikishi>, west: ReturnType<typeof mockRikishi>, seed: string) {
+function runTachiai(
+  east: ReturnType<typeof mockRikishi>,
+  west: ReturnType<typeof mockRikishi>,
+  seed: string
+) {
   const bout = {
     id: `b-${seed}`,
     day: 11,

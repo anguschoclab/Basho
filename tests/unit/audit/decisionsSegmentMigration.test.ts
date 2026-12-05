@@ -63,7 +63,12 @@ describe("WorldState decisions segment — structural contract", () => {
     segment.resolvedDecisionIds = [];
     segment.pendingRikishiRequests = [];
     segment.pendingDegeikoInvites = [];
-    for (const key of ["pendingDecisions", "resolvedDecisionIds", "pendingRikishiRequests", "pendingDegeikoInvites"] as const) {
+    for (const key of [
+      "pendingDecisions",
+      "resolvedDecisionIds",
+      "pendingRikishiRequests",
+      "pendingDegeikoInvites",
+    ] as const) {
       expect(key in segment, `decisions segment field "${key}" is not writable`).toBe(true);
     }
   });
@@ -83,7 +88,7 @@ describe("WorldState decisions segment — structural contract", () => {
     for (const key of LEGACY_FLAT_FIELDS) {
       expect(
         key in world,
-        `legacy flat field "${key}" still present on world — migration incomplete`,
+        `legacy flat field "${key}" still present on world — migration incomplete`
       ).toBe(false);
     }
   });
@@ -92,12 +97,12 @@ describe("WorldState decisions segment — structural contract", () => {
     const allEntries: string[] = Object.values(WORLDSTATE_SEGMENTS).flat();
     expect(
       allEntries.includes("decisions"),
-      'segmentation map must classify the "decisions" substructure itself',
+      'segmentation map must classify the "decisions" substructure itself'
     ).toBe(true);
     for (const key of LEGACY_FLAT_FIELDS) {
       expect(
         allEntries.includes(key),
-        `segmentation map still classifies flat field "${key}" — should classify the segment instead`,
+        `segmentation map still classifies flat field "${key}" — should classify the segment instead`
       ).toBe(false);
     }
   });

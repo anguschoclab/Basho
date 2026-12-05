@@ -7,11 +7,20 @@ import { createPersonIdentity } from "@/engine/generation/PersonIdentityService"
 describe("person/culture serialization", () => {
   it("round-trips person registry and culture state through JSON collection codecs", () => {
     const world = MockFactory.createWorld({ seed: "serialize-culture" });
-    world.personIdentities = new Map([["p1", createPersonIdentity({ id: "p1", seed: "s", birthYear: 1990 })]]);
-    world.narrative.culture = { version: 1, heyas: { h1: { ritualPolicy: { observance: "casual", weeklyBudgetYen: 1000 } } } } as never;
+    world.personIdentities = new Map([
+      ["p1", createPersonIdentity({ id: "p1", seed: "s", birthYear: 1990 })],
+    ]);
+    world.narrative.culture = {
+      version: 1,
+      heyas: { h1: { ritualPolicy: { observance: "casual", weeklyBudgetYen: 1000 } } },
+    } as never;
     const text = stringifySave(world);
     const revived = parseSave(text) as typeof world;
-    expect(revived.personIdentities?.get("p1")?.birthDate).toEqual({ year: 1990, month: world.personIdentities.get("p1")!.birthDate.month, day: world.personIdentities.get("p1")!.birthDate.day });
+    expect(revived.personIdentities?.get("p1")?.birthDate).toEqual({
+      year: 1990,
+      month: world.personIdentities.get("p1")!.birthDate.month,
+      day: world.personIdentities.get("p1")!.birthDate.day,
+    });
     expect(revived.narrative.culture?.heyas?.h1?.ritualPolicy?.weeklyBudgetYen).toBe(1000);
   });
 

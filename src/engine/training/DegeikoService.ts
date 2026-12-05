@@ -61,15 +61,17 @@ export function requestDegeiko(
   if (targetHeyaId === world.playerHeyaId) {
     const existing = world.decisions.pendingDegeikoInvites ?? [];
     if (existing.some((i) => i.fromHeyaId === heyaId)) return builder.build();
-    builder.updateDecisions({ pendingDegeikoInvites: [
-      ...existing,
-      {
-        id: `dg_${heyaId}_${world.week}`,
-        fromHeyaId: heyaId,
-        rikishiIds: [...rikishiIds],
-        week: world.week,
-      },
-    ] });
+    builder.updateDecisions({
+      pendingDegeikoInvites: [
+        ...existing,
+        {
+          id: `dg_${heyaId}_${world.week}`,
+          fromHeyaId: heyaId,
+          rikishiIds: [...rikishiIds],
+          week: world.week,
+        },
+      ],
+    });
     return builder.build();
   }
 
@@ -186,7 +188,8 @@ function applySession(
   // U20: folklore compatibility consumed once per completed degeiko week for
   // each visitor against the bounded partner set — never an all-pairs matrix.
   for (const visitorId of rikishiIds) {
-    const visitor = world.rikishi.get(visitorId) ?? [...world.rikishi.values()].find((r) => r.id === visitorId);
+    const visitor =
+      world.rikishi.get(visitorId) ?? [...world.rikishi.values()].find((r) => r.id === visitorId);
     if (!visitor) continue;
     for (const partner of partners) {
       if (partner.id === visitor.id) continue;

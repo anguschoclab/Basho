@@ -122,7 +122,10 @@ function absorbSegmentChannels(overlay: WorldState, impact: StateImpact): void {
     overlay.decisions = { ...(overlay.decisions ?? {}), ...impact.decisionsUpdates };
   }
   if (impact.narrativeUpdates) {
-    overlay.narrative = { ...(overlay.narrative ?? {}), ...impact.narrativeUpdates } as import("@/engine/types/world").NarrativeState;
+    overlay.narrative = {
+      ...(overlay.narrative ?? {}),
+      ...impact.narrativeUpdates,
+    } as import("@/engine/types/world").NarrativeState;
   }
 }
 
@@ -261,15 +264,19 @@ export function phase01_week_npc_ai(world: WorldState): StateImpact {
   }
 
   if (resolvedRequestIds.size > 0) {
-    builder.updateDecisions({ pendingRikishiRequests: agencyRequests.filter((q) => !resolvedRequestIds.has(q.id)) });
+    builder.updateDecisions({
+      pendingRikishiRequests: agencyRequests.filter((q) => !resolvedRequestIds.has(q.id)),
+    });
   }
 
   // Populate the declared-but-never-written perception cache so downstream
   // reads (getCachedPerception, buildFinanciallyFragileHeyas) hit real data.
-  builder.updateRecruitment({ perceptionCache: {
-    ...world.recruitment.perceptionCache,
-    ...perceptionWrites,
-  } });
+  builder.updateRecruitment({
+    perceptionCache: {
+      ...world.recruitment.perceptionCache,
+      ...perceptionWrites,
+    },
+  });
 
   builder.updateRecruitment({ npcScoutingPriorities: scoutingMap });
 
@@ -589,7 +596,9 @@ function overlayBidPolicyBias(
   builder: ReturnType<typeof createImpactBuilder>
 ): void {
   const policies = {
-    ...(decision.impact.recruitmentUpdates?.npcBidPolicies ?? overlay.recruitment.npcBidPolicies ?? {}),
+    ...(decision.impact.recruitmentUpdates?.npcBidPolicies ??
+      overlay.recruitment.npcBidPolicies ??
+      {}),
   };
   const cur = policies[heyaId];
   if (cur && adaptation.bidFamilyBias) {

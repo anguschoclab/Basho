@@ -193,7 +193,10 @@ function mintSibling(
       rikishiIds: [...(sibHeya.rikishiIds || []), sibling.id],
     });
   }
-  return { familyAnchorBirthYear, ...(sharedBirthPlace ? { familyBirthPlace: sharedBirthPlace } : {}) };
+  return {
+    familyAnchorBirthYear,
+    ...(sharedBirthPlace ? { familyBirthPlace: sharedBirthPlace } : {}),
+  };
 }
 
 function linkKeikoPartners(

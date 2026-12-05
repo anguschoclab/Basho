@@ -32,17 +32,12 @@ interface BanzukeChange {
 
 // Re-export helpers and local logic
 
-import {
-  formatRank,
-} from "@/engine/banzuke/banzukeHelpers";
+import { formatRank } from "@/engine/banzuke/banzukeHelpers";
 import type { WorldState } from "@/engine/types/world";
 import { getOzekiStatus, type OzekiKadobanMap } from "@/engine/banzuke/ozekiLogic";
 import type { CommitteeDecision } from "@/engine/committee/committee";
 import { toKeyedMap } from "@/engine/utils/index";
-import {
-  scoreBanzukeCandidates,
-  assignBanzukeSlots,
-} from "./banzukeScoring";
+import { scoreBanzukeCandidates, assignBanzukeSlots } from "./banzukeScoring";
 import {
   computeDivisionTemplate,
   extendJonokuchiTail,
@@ -73,7 +68,6 @@ export interface BanzukeUpdateResult {
   /** WS-13 — Juryo→Makuuchi moves stay embargoed until the banzuke reveal. */
   embargoedMovements: Array<{ rikishiId: string }>;
 }
-
 
 /**
  * Compares the current banzuke snapshot with a previous one to detect rank changes (up/down/new).
@@ -385,16 +379,12 @@ function resolveOzekiStatuses(
   return { updatedOzekiKadoban: prunedOzekiKadoban, demotedOzeki, reclaimableOzeki };
 }
 
-
 /**
  * WS-13 — kyūjō landing semantics live in scoreBanzukeCandidates'
  * placement pass (lands at a fixed depth in the next band down) and in
  * bestTierAllowed's floor-tier branch (the absentee is ineligible for
  * his own division's slots).
  */
-
-
-
 
 /**
  * HARD INVARIANT — the fixed tiers always meet quota
@@ -407,10 +397,6 @@ function resolveOzekiStatuses(
  * absentee never promotes), so they don't count. Jonidan/jonokuchi
  * are unfixed and exempt by design.
  */
-
-
-
-
 
 /**
  * Generates movement events (promotion, demotion, lateral, status) by comparing old and new banzuke assignments.
@@ -493,4 +479,3 @@ function banzukeMovementEvents(
   }
   return events;
 }
-

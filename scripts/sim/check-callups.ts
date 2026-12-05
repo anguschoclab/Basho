@@ -16,6 +16,8 @@ for (const day of [2, 4]) {
   for (const m of lower.slice(0, 10)) {
     const a = world.rikishi.get(m.eastRikishiId);
     const b = world.rikishi.get(m.westRikishiId);
-    console.log(`  ${a?.division}/${a?.shikona} vs ${b?.division}/${b?.shikona} callup=${m.crossDivisionCallupId ?? "-"}`);
+    console.log(
+      `  ${a?.division}/${a?.shikona} vs ${b?.division}/${b?.shikona} callup=${m.crossDivisionCallupId ?? "-"}`
+    );
   }
 }

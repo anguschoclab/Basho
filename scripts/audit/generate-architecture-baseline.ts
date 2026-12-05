@@ -38,8 +38,7 @@ function sourceText(file: string): string {
 }
 
 const rel = (f: string) => relative(ROOT, f).replaceAll("\\", "/");
-const lineCount = (s: string) =>
-  s.length ? s.split("\n").length - (s.endsWith("\n") ? 1 : 0) : 0;
+const lineCount = (s: string) => (s.length ? s.split("\n").length - (s.endsWith("\n") ? 1 : 0) : 0);
 
 function categoryOf(path: string): string {
   const r = rel(path);
@@ -80,7 +79,9 @@ const RESPONSE_TYPES = new Set([
   "PERF_TRACE",
 ]);
 const workerTypes = readFileSync(join(SRC, "engine/worker/types.ts"), "utf-8");
-const commandTypes = [...new Set([...workerTypes.matchAll(/type:\s*"([A-Z_]+)"/g)].map((m) => m[1]))]
+const commandTypes = [
+  ...new Set([...workerTypes.matchAll(/type:\s*"([A-Z_]+)"/g)].map((m) => m[1])),
+]
   .filter((t) => !RESPONSE_TYPES.has(t))
   .sort();
 
@@ -164,7 +165,9 @@ function interfaceFields(path: string, name: string): string[] {
 }
 
 const worldFieldNames = interfaceFields(join(SRC, "engine/types/world.ts"), "WorldState");
-const serializedNames = new Set(interfaceFields(join(SRC, "engine/types/save.ts"), "SerializedWorldState"));
+const serializedNames = new Set(
+  interfaceFields(join(SRC, "engine/types/save.ts"), "SerializedWorldState")
+);
 const saveTypeSource = readFileSync(join(SRC, "engine/types/save.ts"), "utf-8");
 const nonPersistedBlock = saveTypeSource.slice(
   saveTypeSource.indexOf("export const NON_PERSISTED_WORLD_FIELDS"),
@@ -184,7 +187,9 @@ const worldFields = worldFieldNames.map((name) => {
     );
   });
   const presenterRefs = directRefs.filter((f) => f.startsWith("src/presenters/"));
-  const uiRefs = directRefs.filter((f) => f.startsWith("src/components/") || f.startsWith("src/pages/"));
+  const uiRefs = directRefs.filter(
+    (f) => f.startsWith("src/components/") || f.startsWith("src/pages/")
+  );
   return {
     name,
     persisted: serializedNames.has(name),
@@ -255,14 +260,20 @@ const services = serviceFiles.map((file) => {
   };
 });
 
-const domains = [...new Set(moduleInventory.filter((m) => m.category === "ENGINE").map((m) => m.domain))].sort();
+const domains = [
+  ...new Set(moduleInventory.filter((m) => m.category === "ENGINE").map((m) => m.domain)),
+].sort();
 const verticalSlices = domains.map((domain) => {
   const files = moduleInventory.filter((m) => m.category === "ENGINE" && m.domain === domain);
-  const commandCount = commands.filter((c) =>
-    c.handlerFiles.some((f) => f.includes(`/${domain}/`)) || c.references.some((f) => f.includes(`/engine/${domain}/`))
+  const commandCount = commands.filter(
+    (c) =>
+      c.handlerFiles.some((f) => f.includes(`/${domain}/`)) ||
+      c.references.some((f) => f.includes(`/engine/${domain}/`))
   ).length;
   const serviceCount = services.filter((s) => s.domain === domain).length;
-  const eventRefs = filesContaining("logEngineEvent").filter((f) => f.startsWith(`src/engine/${domain}/`)).length;
+  const eventRefs = filesContaining("logEngineEvent").filter((f) =>
+    f.startsWith(`src/engine/${domain}/`)
+  ).length;
   return {
     domain,
     fileCount: files.length,
@@ -270,7 +281,8 @@ const verticalSlices = domains.map((domain) => {
     commandCount,
     eventRefFiles: eventRefs,
     verdict: "SEEDED_REQUIRES_ROW_VERIFICATION",
-    evidence: "generated inventory counts only; complete L1/L2/L3 verification remains a Wave 9 task",
+    evidence:
+      "generated inventory counts only; complete L1/L2/L3 verification remains a Wave 9 task",
   };
 });
 
@@ -282,8 +294,17 @@ function writeJson(name: string, value: unknown): void {
   writeFileSync(join(DATA, name), `${JSON.stringify(value, null, 2)}\n`);
 }
 
-function writeDoc(name: string, title: string, methodology: string, body: string, supersedes?: string): void {
-  writeFileSync(join(OUT, name), `# ${title}\n\n${meta("GENERATED", methodology, supersedes)}${body}`);
+function writeDoc(
+  name: string,
+  title: string,
+  methodology: string,
+  body: string,
+  supersedes?: string
+): void {
+  writeFileSync(
+    join(OUT, name),
+    `# ${title}\n\n${meta("GENERATED", methodology, supersedes)}${body}`
+  );
 }
 
 function mdTable(headers: string[], rows: string[][]): string {
@@ -301,7 +322,11 @@ function generate(): void {
   writeJson("worker-commands.json", { generated: DATE, commit: COMMIT, commands });
   writeJson("worldstate-fields.json", { generated: DATE, commit: COMMIT, fields: worldFields });
   writeJson("routes.json", { generated: DATE, commit: COMMIT, routes });
-  writeJson("presenter-imports.json", { generated: DATE, commit: COMMIT, imports: presenterImports });
+  writeJson("presenter-imports.json", {
+    generated: DATE,
+    commit: COMMIT,
+    imports: presenterImports,
+  });
   writeJson("phase-inventory.json", { generated: DATE, commit: COMMIT, phases: phaseFiles });
 
   const categoryRows = Object.entries(
@@ -361,7 +386,15 @@ function generate(): void {
     "Worker Command Surface",
     "Exact extraction of type literals from engine/worker/types.ts, filtered against worker response types, plus textual dispatch/handler evidence.",
     `${mdTable(
-      ["Command", "Status", "Handler refs", "Exact dispatch", "Indirect candidates", "NPC refs", "Validation signals"],
+      [
+        "Command",
+        "Status",
+        "Handler refs",
+        "Exact dispatch",
+        "Indirect candidates",
+        "NPC refs",
+        "Validation signals",
+      ],
       commands.map((c) => [
         `\`${c.type}\``,
         c.status,
@@ -434,7 +467,11 @@ function generate(): void {
       ]
     )}\n\n## Runtime/value candidates\n\n${mdTable(
       ["File", "Specifier", "Clause"],
-      runtimeImports.map((i) => [`\`${i.file}\``, `\`${i.specifier}\``, `\`${i.clause.replaceAll("|", "\\|")}\``])
+      runtimeImports.map((i) => [
+        `\`${i.file}\``,
+        `\`${i.specifier}\``,
+        `\`${i.clause.replaceAll("|", "\\|")}\``,
+      ])
     )}`
   );
 
@@ -445,13 +482,33 @@ function generate(): void {
     `${mdTable(
       ["Candidate", "Current verdict", "Required next step"],
       [
-        ["sponsor tier labels/economics", "OPEN", "characterize both paths; merge unique behavior; migrate consumers"],
-        ["rank/division ordering/display", "OPEN", "inventory canonical helpers and UI display variants"],
+        [
+          "sponsor tier labels/economics",
+          "OPEN",
+          "characterize both paths; merge unique behavior; migrate consumers",
+        ],
+        [
+          "rank/division ordering/display",
+          "OPEN",
+          "inventory canonical helpers and UI display variants",
+        ],
         ["rivalry heat bands", "OPEN", "equivalence-test before consolidation"],
         ["kachi-koshi/kachi-nokori logic", "OPEN", "verify V22-26 and canonicalize"],
-        ["finance/NPC parity calculators", "OPEN", "compare player/NPC calculations; shared-rule calculator where required"],
-        ["uiDigest/engineAccess/worldAccess overlap", "OPEN", "narrow presenter API after boundary decision"],
-        ["test factories/mock builders", "OPEN", "migrate through sanctioned helpers after characterization"],
+        [
+          "finance/NPC parity calculators",
+          "OPEN",
+          "compare player/NPC calculations; shared-rule calculator where required",
+        ],
+        [
+          "uiDigest/engineAccess/worldAccess overlap",
+          "OPEN",
+          "narrow presenter API after boundary decision",
+        ],
+        [
+          "test factories/mock builders",
+          "OPEN",
+          "migrate through sanctioned helpers after characterization",
+        ],
       ]
     )}`
   );
@@ -463,11 +520,36 @@ function generate(): void {
     `${mdTable(
       ["ID", "Decision", "Status", "Evidence"],
       [
-        ["ADR-001", "worker remains canonical engine owner", "ACTIVE", "worker command path + import boundary"],
-        ["ADR-002", "interactive basho uses a formally isolated main-thread session adapter for animation", "ACTIVE", "bashoSlice; animation continuity constraint; worldSyncMachine lease facts"],
-        ["ADR-003", "worker remains canonical owner; UI mutations are a checked-out interactive-session lease that must be ordered back before ticks", "ACTIVE", "uiWorldRevision ordering pins + revisioned LOAD_WORLD acknowledgement"],
-        ["ADR-004", "zero-save-backcompatibility is allowed, but deterministic round-trip integrity remains mandatory", "ACTIVE", "save version gate + saveLoadIntegrity"],
-        ["ADR-005", "world synchronization must be an explicit serializable state machine, not emergent refs/booleans", "ACTIVE", "gameStore-owned worldSyncMachine; pendingTick/queuedTick/simPaused booleans deleted; dispatchSyncEvent sole mutation path"],
+        [
+          "ADR-001",
+          "worker remains canonical engine owner",
+          "ACTIVE",
+          "worker command path + import boundary",
+        ],
+        [
+          "ADR-002",
+          "interactive basho uses a formally isolated main-thread session adapter for animation",
+          "ACTIVE",
+          "bashoSlice; animation continuity constraint; worldSyncMachine lease facts",
+        ],
+        [
+          "ADR-003",
+          "worker remains canonical owner; UI mutations are a checked-out interactive-session lease that must be ordered back before ticks",
+          "ACTIVE",
+          "uiWorldRevision ordering pins + revisioned LOAD_WORLD acknowledgement",
+        ],
+        [
+          "ADR-004",
+          "zero-save-backcompatibility is allowed, but deterministic round-trip integrity remains mandatory",
+          "ACTIVE",
+          "save version gate + saveLoadIntegrity",
+        ],
+        [
+          "ADR-005",
+          "world synchronization must be an explicit serializable state machine, not emergent refs/booleans",
+          "ACTIVE",
+          "gameStore-owned worldSyncMachine; pendingTick/queuedTick/simPaused booleans deleted; dispatchSyncEvent sole mutation path",
+        ],
       ]
     )}`
   );

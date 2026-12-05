@@ -154,11 +154,13 @@ export function addSponsorRelationship(
     }
   }
 
-  builder.updateEconomy({ sponsorPool: {
-    ...pool,
-    sponsors: updatedSponsors,
-    koenkais: updatedKoenkais,
-  } });
+  builder.updateEconomy({
+    sponsorPool: {
+      ...pool,
+      sponsors: updatedSponsors,
+      koenkais: updatedKoenkais,
+    },
+  });
 
   return builder.build();
 }

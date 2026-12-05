@@ -161,7 +161,7 @@ describe("Insolvency pressure and wealth stratification", () => {
     const world = makeMockWorld({
       heyas: new Map([["heya-strong", strongHeya]]),
       rikishi: rikishiMap,
-      economy: { sponsorPool: { sponsors, koenkais } as any }
+      economy: { sponsorPool: { sponsors, koenkais } as any },
     });
 
     const trajectory = simulateMonths(strongHeya, world, 12);

@@ -103,7 +103,10 @@ describe("streak continuation across days and basho boundaries", () => {
         },
       ],
     };
-    const basho = { ...MockFactory.createBasho({ bashoName: "hatsu", day: 2 }), attendance: bashoAttendance };
+    const basho = {
+      ...MockFactory.createBasho({ bashoName: "hatsu", day: 2 }),
+      attendance: bashoAttendance,
+    };
     const next = appendAttendanceDay(world, basho);
     const day2 = next.attendance!.days[1];
     if (day2.sellout) {

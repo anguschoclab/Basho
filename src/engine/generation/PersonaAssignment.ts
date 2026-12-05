@@ -119,7 +119,10 @@ export function assignPersonalityTraits(
  * impossible otherwise). Exactly two RNG draws regardless of month, so the
  * stream shape is unchanged.
  */
-export function rollBirthday(rng: SeededRNG, birthYear: number): { birthMonth: number; birthDay: number } {
+export function rollBirthday(
+  rng: SeededRNG,
+  birthYear: number
+): { birthMonth: number; birthDay: number } {
   const birthMonth = rng.int(1, 12);
   return {
     birthMonth,

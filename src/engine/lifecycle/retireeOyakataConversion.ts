@@ -192,7 +192,6 @@ export function processRetireeOyakataConversion(
   }
 }
 
-
 function preserveRetireePersonIdentity(
   world: WorldState,
   retiree: Rikishi,
@@ -202,9 +201,10 @@ function preserveRetireePersonIdentity(
   if (!retiree.personId) return;
   newOyakata.personId = retiree.personId;
   if (world.personIdentities?.has(retiree.personId)) return;
-  const birthDate = retiree.birthMonth && retiree.birthDay
-    ? { year: retiree.birthYear, month: retiree.birthMonth, day: retiree.birthDay }
-    : undefined;
+  const birthDate =
+    retiree.birthMonth && retiree.birthDay
+      ? { year: retiree.birthYear, month: retiree.birthMonth, day: retiree.birthDay }
+      : undefined;
   builder.upsertPersonIdentity(
     createPersonIdentity({
       id: retiree.personId,
@@ -329,11 +329,13 @@ function queueMeritStockTransfer(
     amount: txSpec.amount,
   };
 
-  builder.updateEconomy({ myosekiMarket: {
-    ...market,
-    stocks: nextStocks,
-    history: [tx, ...market.history],
-  } });
+  builder.updateEconomy({
+    myosekiMarket: {
+      ...market,
+      stocks: nextStocks,
+      history: [tx, ...market.history],
+    },
+  });
 }
 
 /**

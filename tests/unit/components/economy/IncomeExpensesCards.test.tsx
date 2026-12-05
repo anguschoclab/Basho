@@ -79,17 +79,13 @@ describe("IncomeExpensesCards — gate-linked distribution", () => {
   }
 
   it("renders the gate-linked JSA distribution row when present", () => {
-    render(
-      <IncomeExpensesCards weeklyFinances={makeFinancesWithGate(50_000) as any} />
-    );
+    render(<IncomeExpensesCards weeklyFinances={makeFinancesWithGate(50_000) as any} />);
     expect(screen.getByText(/Gate-linked JSA distribution/i)).toBeTruthy();
     expect(screen.getByText(yen(50_000))).toBeTruthy();
   });
 
   it("explains the trailing six-tournament centralized gate basis", () => {
-    render(
-      <IncomeExpensesCards weeklyFinances={makeFinancesWithGate(50_000) as any} />
-    );
+    render(<IncomeExpensesCards weeklyFinances={makeFinancesWithGate(50_000) as any} />);
     expect(screen.getByText(/trailing/i)).toBeTruthy();
   });
 

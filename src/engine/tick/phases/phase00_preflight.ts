@@ -37,7 +37,9 @@ export function phase00_preflight(world: WorldState): StateImpact {
       ? world.runtime.interimDaysRemaining - 1
       : world.runtime.interimDaysRemaining;
   const _postBashoDays =
-    world.runtime.postBashoDays != null ? world.runtime.postBashoDays - 1 : world.runtime.postBashoDays;
+    world.runtime.postBashoDays != null
+      ? world.runtime.postBashoDays - 1
+      : world.runtime.postBashoDays;
 
   // 2. Advance calendar (day) - Purely
   const { calendar, monthBoundary, yearBoundary } = advanceCalendarDay(world);
@@ -71,7 +73,9 @@ export function phase00_preflight(world: WorldState): StateImpact {
 
   // 5/6. Loop decisions: auto-resolve in autonomous runs, otherwise surface for the player.
   if (world.runtime.autonomousSim) {
-    builder.merge(autonomouslyResolveDecisions(world, world.runtime.autonomousPolicy ?? "balanced"));
+    builder.merge(
+      autonomouslyResolveDecisions(world, world.runtime.autonomousPolicy ?? "balanced")
+    );
   } else {
     const decisionsImpact = evaluatePendingDecisions(world);
     builder.merge(decisionsImpact);

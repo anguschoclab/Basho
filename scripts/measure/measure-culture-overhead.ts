@@ -15,7 +15,17 @@
  */
 
 import { execFileSync } from "node:child_process";
-import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir, platform, arch, cpus } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -109,15 +119,17 @@ function overlayWorktreeChanges(destination: string): string[] {
 
 function replaceOnce(path: string, before: string, after: string): void {
   const source = readFileSync(path, "utf8");
-  if (!source.includes(before)) throw new Error(`Ablation patch target missing in ${path}: ${before.slice(0, 100)}`);
+  if (!source.includes(before))
+    throw new Error(`Ablation patch target missing in ${path}: ${before.slice(0, 100)}`);
   writeFileSync(path, source.replace(before, after));
 }
 
 /** Patch the copied tree into a culture-ablated measurement variant. */
 function ablateCultureTree(root: string, groups: Set<string>): void {
-  if (groups.has("daily")) writeFileSync(
-    join(root, "src/engine/tick/phases/phase01_culture_date.ts"),
-    `import { createEmptyImpact } from "@/engine/core/StateImpact";
+  if (groups.has("daily"))
+    writeFileSync(
+      join(root, "src/engine/tick/phases/phase01_culture_date.ts"),
+      `import { createEmptyImpact } from "@/engine/core/StateImpact";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import type { WorldState } from "@/engine/types/world";
 
@@ -126,41 +138,47 @@ export function phase01_culture_date(world: WorldState): StateImpact {
   return createEmptyImpact({ source: "perf-ablation.culture-date" });
 }
 `
-  );
+    );
 
-  if (groups.has("interactions")) replaceOnce(
-    join(root, "src/engine/uranai/interactionResponses.ts"),
-    "): void {\n  const aPid = a.personId;",
-    "): void {\n  return;\n  const aPid = a.personId;"
-  );
-  if (groups.has("interactions")) replaceOnce(
-    join(root, "src/engine/uranai/interactionResponses.ts"),
-    "export function queueStaffServiceResponses(builder: ImpactBuilder, world: WorldState, heyaId: string): void {\n",
-    "export function queueStaffServiceResponses(builder: ImpactBuilder, world: WorldState, heyaId: string): void {\n  return;\n"
-  );
+  if (groups.has("interactions"))
+    replaceOnce(
+      join(root, "src/engine/uranai/interactionResponses.ts"),
+      "): void {\n  const aPid = a.personId;",
+      "): void {\n  return;\n  const aPid = a.personId;"
+    );
+  if (groups.has("interactions"))
+    replaceOnce(
+      join(root, "src/engine/uranai/interactionResponses.ts"),
+      "export function queueStaffServiceResponses(builder: ImpactBuilder, world: WorldState, heyaId: string): void {\n",
+      "export function queueStaffServiceResponses(builder: ImpactBuilder, world: WorldState, heyaId: string): void {\n  return;\n"
+    );
 
-  if (groups.has("effects")) replaceOnce(
-    join(root, "src/engine/uranai/effectApplication.ts"),
-    "export function applyCulturalBoutEffect(world: WorldState | undefined, rikishi: Rikishi): Rikishi {\n",
-    "export function applyCulturalBoutEffect(world: WorldState | undefined, rikishi: Rikishi): Rikishi {\n  return rikishi;\n"
-  );
-  if (groups.has("effects")) replaceOnce(
-    join(root, "src/engine/uranai/effectApplication.ts"),
-    "export function culturalTrainingMultiplier(world: WorldState, rikishi: Rikishi): number {\n",
-    "export function culturalTrainingMultiplier(world: WorldState, rikishi: Rikishi): number {\n  return 1;\n"
-  );
+  if (groups.has("effects"))
+    replaceOnce(
+      join(root, "src/engine/uranai/effectApplication.ts"),
+      "export function applyCulturalBoutEffect(world: WorldState | undefined, rikishi: Rikishi): Rikishi {\n",
+      "export function applyCulturalBoutEffect(world: WorldState | undefined, rikishi: Rikishi): Rikishi {\n  return rikishi;\n"
+    );
+  if (groups.has("effects"))
+    replaceOnce(
+      join(root, "src/engine/uranai/effectApplication.ts"),
+      "export function culturalTrainingMultiplier(world: WorldState, rikishi: Rikishi): number {\n",
+      "export function culturalTrainingMultiplier(world: WorldState, rikishi: Rikishi): number {\n  return 1;\n"
+    );
 
-  if (groups.has("npc")) replaceOnce(
-    join(root, "src/engine/npc/agents/CulturalAgent.ts"),
-    "export function spawnCulturalAgent(ctx: CulturalAgentContext): CulturalAgentResult {\n",
-    "export function spawnCulturalAgent(ctx: CulturalAgentContext): CulturalAgentResult {\n  return { shouldAct: false, reasoning: [] };\n"
-  );
+  if (groups.has("npc"))
+    replaceOnce(
+      join(root, "src/engine/npc/agents/CulturalAgent.ts"),
+      "export function spawnCulturalAgent(ctx: CulturalAgentContext): CulturalAgentResult {\n",
+      "export function spawnCulturalAgent(ctx: CulturalAgentContext): CulturalAgentResult {\n  return { shouldAct: false, reasoning: [] };\n"
+    );
 
-  if (groups.has("narrative")) replaceOnce(
-    join(root, "src/engine/uranai/narrativeReadings.ts"),
-    "): CulturalReading | undefined {\n",
-    "): CulturalReading | undefined {\n  return undefined;\n"
-  );
+  if (groups.has("narrative"))
+    replaceOnce(
+      join(root, "src/engine/uranai/narrativeReadings.ts"),
+      "): CulturalReading | undefined {\n",
+      "): CulturalReading | undefined {\n  return undefined;\n"
+    );
 }
 
 async function importEngine(root: string): Promise<EngineImpl> {
@@ -283,7 +301,9 @@ function measureScenario(
 async function main(): Promise<void> {
   const weeklyRuns = numericArg("weekly-runs", 20);
   const bashoRuns = numericArg("basho-runs", 6);
-  const ablationGroups = new Set(stringArg("ablate", "daily,interactions,effects,npc,narrative").split(",").filter(Boolean));
+  const ablationGroups = new Set(
+    stringArg("ablate", "daily,interactions,effects,npc,narrative").split(",").filter(Boolean)
+  );
   const head = git(["rev-parse", "HEAD"]);
   const tempRoot = mkdtempSync(join(tmpdir(), "basho-culture-overhead-"));
 
@@ -291,13 +311,18 @@ async function main(): Promise<void> {
     const archivePath = join(tempRoot, "head.tar");
     const controlRoot = join(tempRoot, "control");
     const ablatedRoot = join(tempRoot, "ablated");
-    execFileSync("git", ["archive", "--format=tar", `--output=${archivePath}`, "HEAD"], { cwd: repoRoot });
+    execFileSync("git", ["archive", "--format=tar", `--output=${archivePath}`, "HEAD"], {
+      cwd: repoRoot,
+    });
     extractHeadArchive(controlRoot, archivePath);
     const overlaidFiles = overlayWorktreeChanges(controlRoot);
     cpSync(controlRoot, ablatedRoot, { recursive: true, verbatimSymlinks: true });
     ablateCultureTree(ablatedRoot, ablationGroups);
 
-    const [control, ablated] = await Promise.all([importEngine(controlRoot), importEngine(ablatedRoot)]);
+    const [control, ablated] = await Promise.all([
+      importEngine(controlRoot),
+      importEngine(ablatedRoot),
+    ]);
 
     // Warm both module graphs and JIT paths before measuring. These runs are
     // deliberately not sampled.
@@ -305,8 +330,18 @@ async function main(): Promise<void> {
     timeSteadyOffseasonWeek(ablated, "culture-overhead-warm-ablated");
 
     const results = [];
-    if (weeklyRuns > 0) results.push(measureScenario("steady_offseason_week", weeklyRuns, control, ablated, timeSteadyOffseasonWeek));
-    if (bashoRuns > 0) results.push(measureScenario("autosim_basho", bashoRuns, control, ablated, timeAutosimBasho));
+    if (weeklyRuns > 0)
+      results.push(
+        measureScenario(
+          "steady_offseason_week",
+          weeklyRuns,
+          control,
+          ablated,
+          timeSteadyOffseasonWeek
+        )
+      );
+    if (bashoRuns > 0)
+      results.push(measureScenario("autosim_basho", bashoRuns, control, ablated, timeAutosimBasho));
 
     const report = {
       timestamp: new Date().toISOString(),
@@ -317,7 +352,8 @@ async function main(): Promise<void> {
         cpu: cpus()[0]?.model ?? "unknown",
       },
       methodology: {
-        comparison: "same-source control vs culture-ablated copy, paired seeds, alternating execution order; source is HEAD plus any uncommitted worktree overlay",
+        comparison:
+          "same-source control vs culture-ablated copy, paired seeds, alternating execution order; source is HEAD plus any uncommitted worktree overlay",
         overlaidWorktreeFiles: overlaidFiles,
         ablationGroups: [...ablationGroups].sort(),
         ablatedRuntimePaths: [
@@ -327,7 +363,8 @@ async function main(): Promise<void> {
           "NPC CulturalAgent decisions",
           "cultural-reading interview/press lookups",
         ],
-        caveat: "Measures marginal runtime cost conditional on canonical person identities still existing. World-generation, serialization memory, and residual civil-date infrastructure costs are outside this ablation. The steady-offseason scenario intentionally uses a long-interim measurement fixture so training/staff interaction completions are actually exercised.",
+        caveat:
+          "Measures marginal runtime cost conditional on canonical person identities still existing. World-generation, serialization memory, and residual civil-date infrastructure costs are outside this ablation. The steady-offseason scenario intentionally uses a long-interim measurement fixture so training/staff interaction completions are actually exercised.",
       },
       results,
     };

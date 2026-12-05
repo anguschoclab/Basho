@@ -71,9 +71,10 @@ describe("backstory debut narrative (5.2)", () => {
       division: "makuuchi",
       careerHistory: makeCareerHistory("makuuchi"),
     });
-    const world = {    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
+    const world = {
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
 
-    competition: {},
+      competition: {},
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -101,9 +102,10 @@ describe("backstory debut narrative (5.2)", () => {
       division: "makuuchi",
       careerHistory: makeCareerHistory("makuuchi"),
     });
-    const world = {    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
+    const world = {
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
 
-    competition: {},
+      competition: {},
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -130,9 +132,10 @@ describe("backstory debut narrative (5.2)", () => {
       division: "makuuchi",
       careerHistory: makeCareerHistory("makuuchi"),
     });
-    const world = {    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
+    const world = {
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
 
-    competition: {},
+      competition: {},
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
@@ -161,9 +164,10 @@ describe("backstory debut narrative (5.2)", () => {
       division: "makuuchi",
       careerHistory: makeCareerHistory("makuuchi"),
     });
-    const world = {    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
+    const world = {
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
 
-    competition: {},
+      competition: {},
       rikishi: new Map([
         ["r1", east],
         ["r2", west],

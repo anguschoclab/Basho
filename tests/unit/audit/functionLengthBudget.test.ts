@@ -41,6 +41,22 @@ const KNOWN_OVERBUDGET: Record<string, { loc: number; kind: string }> = {
   // bringing the page back under budget; entry removed per the ratchet.
   // TalentPoolPage split — CandidateCard + RecruitmentOverviewCard extracted to
   // components/scouting/TalentPoolSections.tsx; entry removed per the ratchet.
+
+  // Re-baselined after the repo-wide Prettier pass: these symbols crossed
+  // budget only because canonical formatting reflowed their physical lines.
+  // They remain listed as split/data-table debt rather than waived.
+  "src/engine/generation/TalentPoolNPCRecruitment.ts::fillVacanciesForNPC": {
+    loc: 151,
+    kind: "function",
+  },
+  "src/engine/generation/birthplaceDistribution.ts::activeRikishiBirthplaceTable": {
+    loc: 329,
+    kind: "const-arr",
+  },
+  "src/engine/generation/SponsorGenerator.ts::NATIONAL_BRANDS": {
+    loc: 264,
+    kind: "const-arr",
+  },
 };
 
 /** Anonymous over-budget functions are tracked as a per-file count (line-keyed names are unstable). */

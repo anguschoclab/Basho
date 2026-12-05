@@ -56,7 +56,11 @@ function pref(g: "migi" | "hidari" | "none") {
   };
 }
 
-function snap(wins: number, losses: number, overrides: Partial<CareerSnapshot> = {}): CareerSnapshot {
+function snap(
+  wins: number,
+  losses: number,
+  overrides: Partial<CareerSnapshot> = {}
+): CareerSnapshot {
   return {
     id: `s-${wins}-${losses}-${overrides.rank ?? "maegashira"}-${overrides.year ?? 2026}`,
     bashoId: "aki-2026",
@@ -355,8 +359,11 @@ describe("Z8 — versatile_kimarite", () => {
       boutMetrics: {
         "r-east": {
           kimariteUsed: { oshidashi: 2, uwatenage: 1, hatakikomi: 1 },
-          upsetCount: 0, boutDurations: [], edgeCrisisSurvived: 0,
-          comebackWins: 0, opponentTiers: [],
+          upsetCount: 0,
+          boutDurations: [],
+          edgeCrisisSurvived: 0,
+          comebackWins: 0,
+          opponentTiers: [],
         },
       },
     }) as BashoState;
@@ -373,7 +380,16 @@ describe("Z8 — versatile_kimarite", () => {
       bashoName: "kyushu",
       day: 14,
       standings: new Map(),
-      boutMetrics: { "r-east": { kimariteUsed: { oshidashi: 3 }, upsetCount: 0, boutDurations: [], edgeCrisisSurvived: 0, comebackWins: 0, opponentTiers: [] } },
+      boutMetrics: {
+        "r-east": {
+          kimariteUsed: { oshidashi: 3 },
+          upsetCount: 0,
+          boutDurations: [],
+          edgeCrisisSurvived: 0,
+          comebackWins: 0,
+          opponentTiers: [],
+        },
+      },
     }) as BashoState;
     const world = makeBoutWorld(east, west, { currentBasho: basho }) as FullWorld;
     const result = narrate(east, west, world, makeBoutResult({ kimarite: "yorikiri" }));

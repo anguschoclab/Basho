@@ -35,24 +35,7 @@ interface BoutNarrativeModalProps {
 }
 
 /**
- * bout narrative modal.
- *  * @param {
- *   open,
- *   onOpenChange,
- *   east,
- *   west,
- *   result,
- *   bashoName,
- *   day,
- * } - The {
- *   open,
- *   on open change,
- *   east,
- *   west,
- *   result,
- *   basho name,
- *   day,
- * }.
+ * Renders the bout narrative modal.
  */
 export function BoutNarrativeModal({
   open,

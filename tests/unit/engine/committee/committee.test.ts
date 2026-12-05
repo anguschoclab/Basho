@@ -61,7 +61,7 @@ describe("conveneCommittee — shared deliberation contract", () => {
 
   it("chairman persona tilts deliberation inside the cap (P2)", () => {
     const cs = cases([
-      { subjectId: "riser", baseScore: 0, merits: 2 },     // spectacular performer
+      { subjectId: "riser", baseScore: 0, merits: 2 }, // spectacular performer
       { subjectId: "faller", baseScore: -2, demerits: 0 }, // demotion case
       { subjectId: "clan", baseScore: 0, merits: 1, faction: "n" }, // faction case
     ]);
@@ -98,7 +98,7 @@ describe("conveneCommittee — shared deliberation contract", () => {
 
   it("chairman influence never escapes the discretion cap", () => {
     const cs = cases([
-      { baseScore: 0, merits: 50 },   // max merit + hard-driver chair
+      { baseScore: 0, merits: 50 }, // max merit + hard-driver chair
       { baseScore: 0, demerits: 50 }, // max demerit + protective chair
     ]);
     for (const archetype of ["tyrant", "nurturer"] as const) {

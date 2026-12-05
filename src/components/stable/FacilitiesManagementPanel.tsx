@@ -36,8 +36,7 @@ function detectFacilityUpgrade(prev: Heya, heya: Heya): UpgradeToast | null {
 }
 
 /**
- * facilities management panel.
- *  * @param { heya, isOwner, onUpgrade } - The component props.
+ * Renders the facilities management panel.
  */
 export function FacilitiesManagementPanel({
   heya,

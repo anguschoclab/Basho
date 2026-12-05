@@ -194,7 +194,10 @@ export function TacticPrepPanel({
   onConfirm: () => void;
 }) {
   return (
-    <div className="mt-3 p-3 bg-card border rounded-md shadow-xs" onClick={(e) => e.stopPropagation()}>
+    <div
+      className="mt-3 p-3 bg-card border rounded-md shadow-xs"
+      onClick={(e) => e.stopPropagation()}
+    >
       <div className="flex items-center gap-2 mb-2 pb-2 border-b">
         <Swords className="h-4 w-4 text-primary" />
         <h4 className="font-semibold text-sm">Shikiri Prep: Set Tactic</h4>

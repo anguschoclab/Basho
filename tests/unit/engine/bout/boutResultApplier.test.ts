@@ -35,7 +35,8 @@ function makeWorldForBout(opts?: {
   east?: Partial<Rikishi>;
   west?: Partial<Rikishi>;
 }): { world: Partial<WorldState>; match: MatchSchedule; result: BoutResult } {
-  const world: Partial<WorldState> = {    economy: {},
+  const world: Partial<WorldState> = {
+    economy: {},
     narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
     rikishi: new Map([
       [
@@ -106,19 +107,19 @@ function makeWorldForBout(opts?: {
     calendar: { currentWeek: 1, month: 1, currentDay: 1 },
     competition: {
       basho: {
-      id: "test-basho",
-      year: 2025,
-      currentDay: 1,
-      day: 1,
-      bashoName: "hatsu" as BashoName,
-      bashoNumber: 1,
-      matches: [],
-      standings: new Map([
-        ["east", { wins: opts?.winnerWins ?? 0, losses: opts?.winnerLosses ?? 0 }],
-        ["west", { wins: opts?.loserWins ?? 0, losses: opts?.loserLosses ?? 0 }],
-      ]),
-      isActive: true,
-    },
+        id: "test-basho",
+        year: 2025,
+        currentDay: 1,
+        day: 1,
+        bashoName: "hatsu" as BashoName,
+        bashoNumber: 1,
+        matches: [],
+        standings: new Map([
+          ["east", { wins: opts?.winnerWins ?? 0, losses: opts?.winnerLosses ?? 0 }],
+          ["west", { wins: opts?.loserWins ?? 0, losses: opts?.loserLosses ?? 0 }],
+        ]),
+        isActive: true,
+      },
     },
   };
 
@@ -354,7 +355,7 @@ describe("boutResultApplier", () => {
     it("Test 1.10: should handle missing currentBasho gracefully", () => {
       const { match, result } = makeWorldForBout();
       const worldNoBasho: Partial<WorldState> = {
-    competition: {},
+        competition: {},
         rikishi: new Map(),
         heyas: new Map(),
         calendar: { currentWeek: 1, month: 1, currentDay: 1 },
@@ -366,7 +367,7 @@ describe("boutResultApplier", () => {
     it("Test 1.11: should handle missing rikishi gracefully", () => {
       const { world, match, result } = makeWorldForBout();
       const worldNoRikishi: Partial<WorldState> = {
-    competition: {},
+        competition: {},
         ...world,
         rikishi: new Map(),
       };
@@ -422,8 +423,9 @@ describe("boutResultApplier — kinboshi award side-effects", () => {
   // stamped on the result by the resolver (detection is pure — the applier
   // owns every world/rikishi side-effect).
   function makeKinboshiBout() {
-    const world: Partial<WorldState> = {      economy: {},
-    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
+    const world: Partial<WorldState> = {
+      economy: {},
+      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
       rikishi: new Map([
         [
           "east",
@@ -469,18 +471,19 @@ describe("boutResultApplier — kinboshi award side-effects", () => {
       calendar: { currentWeek: 1, month: 1, currentDay: 1 },
       competition: {
         basho: {
-        id: "test-basho",
-        year: 2025,
-        day: 1,
-        bashoName: "hatsu" as BashoName,
-        bashoNumber: 1,
-        matches: [],
-        standings: new Map(),
-        isActive: true,
-      },
+          id: "test-basho",
+          year: 2025,
+          day: 1,
+          bashoName: "hatsu" as BashoName,
+          bashoNumber: 1,
+          matches: [],
+          standings: new Map(),
+          isActive: true,
+        },
       },
       history: {
-    awardLog: [] } as unknown as WorldState["history"],
+        awardLog: [],
+      } as unknown as WorldState["history"],
     };
 
     const match: MatchSchedule = {

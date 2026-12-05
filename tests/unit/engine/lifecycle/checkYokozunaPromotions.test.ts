@@ -46,9 +46,9 @@ describe("checkYokozunaPromotions", () => {
       history: { ledger: [], historyIndex },
       economy: {
         mediaState: {
-        mediaHeat,
-        heyaPressure: {},
-      } as any
+          mediaHeat,
+          heyaPressure: {},
+        } as any,
       },
     } as unknown as WorldState;
   }

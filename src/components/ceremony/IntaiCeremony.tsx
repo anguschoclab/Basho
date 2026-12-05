@@ -29,10 +29,7 @@ interface IntaiCeremonyProps {
 }
 
 /**
- * Get career narrative.
- *  * @param r - The R.
- *  * @param reason - The Reason.
- *  * @returns The result.
+ * Builds the career-summary narrative lines shown in the retirement ceremony.
  */
 function getCareerNarrative(r: UIRikishi, reason: string): string[] {
   const lines: string[] = [];
@@ -78,8 +75,7 @@ function getCareerNarrative(r: UIRikishi, reason: string): string[] {
 }
 
 /**
- * intai ceremony.
- *  * @param { rikishi, reason, heyaName, isPlayerRikishi, open, onClose } - The component props.
+ * Renders the intai ceremony.
  */
 export function IntaiCeremony({
   rikishi,

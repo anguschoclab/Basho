@@ -25,7 +25,11 @@ import { applyWeeklySparring } from "@/engine/training/SparringService";
 import { applyMentorshipBonuses } from "@/engine/training/MentorshipService";
 import { applyWeeklyDegeiko } from "@/engine/training/DegeikoService";
 
-function withIdentity(world: WorldState, r: Rikishi, birthDate: { year: number; month: number; day: number }): void {
+function withIdentity(
+  world: WorldState,
+  r: Rikishi,
+  birthDate: { year: number; month: number; day: number }
+): void {
   if (!r.personId) r.personId = r.id;
   if (!world.personIdentities) world.personIdentities = new Map();
   const identity = createPersonIdentity({
@@ -41,7 +45,12 @@ function withIdentity(world: WorldState, r: Rikishi, birthDate: { year: number; 
 function pairWorld(): { world: WorldState; a: Rikishi; b: Rikishi } {
   const a = mockRikishi("a1", { heyaId: "h1" });
   const b = mockRikishi("b1", { heyaId: "h1" });
-  const world = makeMockWorld({ rikishi: new Map([[a.id, a], [b.id, b]]) });
+  const world = makeMockWorld({
+    rikishi: new Map([
+      [a.id, a],
+      [b.id, b],
+    ]),
+  });
   // Divergent birth years make accidental symmetry unlikely; tests that need
   // a specific relationship search explicitly instead of assuming one.
   withIdentity(world, a, { year: 1998, month: 3, day: 7 });
@@ -81,7 +90,10 @@ describe("U20 interaction cultural response", () => {
     while (hostile > -0.5 && dayB < 28) {
       dayB += 1;
       withIdentity(world, b, { year: 2001, month: 9, day: dayB });
-      hostile = assessAishoCompatibility(world.personIdentities!.get(a.personId!)!, world.personIdentities!.get(b.personId!)!).score;
+      hostile = assessAishoCompatibility(
+        world.personIdentities!.get(a.personId!)!,
+        world.personIdentities!.get(b.personId!)!
+      ).score;
     }
     expect(hostile).toBeLessThan(0);
     const fresh = interactionResponseDelta(hostile, 0, 0);
@@ -97,7 +109,22 @@ describe("U20 interaction cultural response", () => {
     // pair dissolved and reassigned in between: familiarity must increment only
     // on weeks the pair actually completes a training week.
     world.training.sparringPairs = new Map([
-      ["h1", { heyaId: "h1", pairs: { "a1|b1": { key: "a1|b1", aId: a.id, bId: b.id, weeksActive: 0, establishedWeek: 0, chemistry: "neutral" } } }],
+      [
+        "h1",
+        {
+          heyaId: "h1",
+          pairs: {
+            "a1|b1": {
+              key: "a1|b1",
+              aId: a.id,
+              bId: b.id,
+              weeksActive: 0,
+              establishedWeek: 0,
+              chemistry: "neutral",
+            },
+          },
+        },
+      ],
     ]);
     const impact1 = applyWeeklySparring(world);
     const w2 = resolveImpacts(world, [impact1]);
@@ -108,13 +135,20 @@ describe("U20 interaction cultural response", () => {
     // proving increments key off weekly completion, not assignment events.
     const impact2 = applyWeeklySparring(w2);
     const w3 = resolveImpacts(w2, [impact2]);
-    const fam2 = w3.narrative.culture?.heyas?.["h1"]?.interactionFamiliarity?.[[a.personId!, b.personId!].sort().join("|")];
+    const fam2 =
+      w3.narrative.culture?.heyas?.["h1"]?.interactionFamiliarity?.[
+        [a.personId!, b.personId!].sort().join("|")
+      ];
     expect(fam2).toBe(2);
   });
 
   it("mentor completion path consumes the response for mentor and apprentice", () => {
     const { world, a, b } = pairWorld();
-    const mentor = mockRikishi("m1", { heyaId: "h1", division: "makuuchi" as never, rank: "ozeki" as never });
+    const mentor = mockRikishi("m1", {
+      heyaId: "h1",
+      division: "makuuchi" as never,
+      rank: "ozeki" as never,
+    });
     withIdentity(world, mentor, { year: 1990, month: 5, day: 12 });
     world.rikishi.set(mentor.id, mentor);
     (a as { rank: string }).rank = "jonokuchi";
@@ -139,8 +173,14 @@ describe("U20 interaction cultural response", () => {
       withIdentity(world, b, { year: 2001, month: mb, day: 21 });
       const ia = world.personIdentities!.get(a.personId!)!;
       const ib = world.personIdentities!.get(b.personId!)!;
-      const ab = sukuyoRelationship(calculateSukuyo(ia.birthDate).mansionInfo, calculateSukuyo(ib.birthDate).mansionInfo);
-      const ba = sukuyoRelationship(calculateSukuyo(ib.birthDate).mansionInfo, calculateSukuyo(ia.birthDate).mansionInfo);
+      const ab = sukuyoRelationship(
+        calculateSukuyo(ia.birthDate).mansionInfo,
+        calculateSukuyo(ib.birthDate).mansionInfo
+      );
+      const ba = sukuyoRelationship(
+        calculateSukuyo(ib.birthDate).mansionInfo,
+        calculateSukuyo(ia.birthDate).mansionInfo
+      );
       if (ab.role !== ba.role) {
         found = true;
         const builder = createImpactBuilder("test");
@@ -160,16 +200,27 @@ describe("U20 interaction cultural response", () => {
     (b as { heyaId: string }).heyaId = "h2";
     const h1 = makeMockHeya("h1", { rikishiIds: [a.id] } as never);
     const h2 = makeMockHeya("h2", { rikishiIds: [b.id] } as never);
-    world.heyas = new Map([["h1", h1], ["h2", h2]]);
+    world.heyas = new Map([
+      ["h1", h1],
+      ["h2", h2],
+    ]);
     world.training.heyaStates = new Map([
-      ["h1", { heyaId: "h1", pendingDegeiko: { targetHeyaId: "h2", rikishiIds: [a.id], week: 1 } as never } as never],
+      [
+        "h1",
+        {
+          heyaId: "h1",
+          pendingDegeiko: { targetHeyaId: "h2", rikishiIds: [a.id], week: 1 } as never,
+        } as never,
+      ],
     ]);
     const impact = applyWeeklyDegeiko(world);
     const guest = impact.culturePatches?.get("h1");
     const host = impact.culturePatches?.get("h2");
     expect(guest?.activeEffects?.[a.personId!]).toBeDefined();
     expect(host?.activeEffects?.[b.personId!]).toBeDefined();
-    expect(Math.abs(guest?.activeEffects?.[a.personId!]?.socialResponse ?? 9)).toBeLessThanOrEqual(1);
+    expect(Math.abs(guest?.activeEffects?.[a.personId!]?.socialResponse ?? 9)).toBeLessThanOrEqual(
+      1
+    );
   });
 
   it("no all-pairs matrix: a heya of N rikishi triggers responses only for actual interaction pairs", () => {
@@ -178,7 +229,22 @@ describe("U20 interaction cultural response", () => {
     withIdentity(world, c, { year: 2000, month: 1, day: 15 });
     world.rikishi.set(c.id, c);
     world.training.sparringPairs = new Map([
-      ["h1", { heyaId: "h1", pairs: { "a1|b1": { key: "a1|b1", aId: a.id, bId: b.id, weeksActive: 0, establishedWeek: 0, chemistry: "neutral" } } }],
+      [
+        "h1",
+        {
+          heyaId: "h1",
+          pairs: {
+            "a1|b1": {
+              key: "a1|b1",
+              aId: a.id,
+              bId: b.id,
+              weeksActive: 0,
+              establishedWeek: 0,
+              chemistry: "neutral",
+            },
+          },
+        },
+      ],
     ]);
     const impact = applyWeeklySparring(world);
     const patch = impact.culturePatches?.get("h1");
@@ -192,16 +258,25 @@ describe("U20 interaction cultural response", () => {
     // every consumed channel) — the gate skips it. Familiarity MUST still
     // increment: it is the escape mechanism itself.
     const { world, a, b } = pairWorld();
-    let hostile = assessAishoCompatibility(world.personIdentities!.get(a.personId!)!, world.personIdentities!.get(b.personId!)!).score;
+    let hostile = assessAishoCompatibility(
+      world.personIdentities!.get(a.personId!)!,
+      world.personIdentities!.get(b.personId!)!
+    ).score;
     let dayB = 21;
     while (hostile > -0.5 && dayB < 28) {
       dayB += 1;
       withIdentity(world, b, { year: 2001, month: 9, day: dayB });
-      hostile = assessAishoCompatibility(world.personIdentities!.get(a.personId!)!, world.personIdentities!.get(b.personId!)!).score;
+      hostile = assessAishoCompatibility(
+        world.personIdentities!.get(a.personId!)!,
+        world.personIdentities!.get(b.personId!)!
+      ).score;
     }
     expect(hostile).toBeLessThan(0);
     const key = [a.personId!, b.personId!].sort().join("|");
-    world.narrative.culture = { version: 1, heyas: { h1: { interactionFamiliarity: { [key]: 26 } } } } as never;
+    world.narrative.culture = {
+      version: 1,
+      heyas: { h1: { interactionFamiliarity: { [key]: 26 } } },
+    } as never;
     const builder = createImpactBuilder("test");
     queueInteractionResponse(builder, world, "h1", a, b, "sparring");
     const patch = builder.build().culturePatches?.get("h1");
@@ -214,12 +289,18 @@ describe("U20 interaction cultural response", () => {
     // skipping the write would let the entry expire and the residue vanish —
     // a semantic change. The gate must not apply: the refresh write happens.
     const { world, a, b } = pairWorld();
-    let hostile = assessAishoCompatibility(world.personIdentities!.get(a.personId!)!, world.personIdentities!.get(b.personId!)!).score;
+    let hostile = assessAishoCompatibility(
+      world.personIdentities!.get(a.personId!)!,
+      world.personIdentities!.get(b.personId!)!
+    ).score;
     let dayB = 21;
     while (hostile > -0.5 && dayB < 28) {
       dayB += 1;
       withIdentity(world, b, { year: 2001, month: 9, day: dayB });
-      hostile = assessAishoCompatibility(world.personIdentities!.get(a.personId!)!, world.personIdentities!.get(b.personId!)!).score;
+      hostile = assessAishoCompatibility(
+        world.personIdentities!.get(a.personId!)!,
+        world.personIdentities!.get(b.personId!)!
+      ).score;
     }
     const key = [a.personId!, b.personId!].sort().join("|");
     const residue = {
@@ -230,10 +311,15 @@ describe("U20 interaction cultural response", () => {
       trainingMultiplier: 1,
       socialResponse: -1.5,
     };
-    world.narrative.culture = { version: 1, heyas: { h1: {
-      interactionFamiliarity: { [key]: 26 },
-      activeEffects: { [a.personId!]: residue },
-    } } } as never;
+    world.narrative.culture = {
+      version: 1,
+      heyas: {
+        h1: {
+          interactionFamiliarity: { [key]: 26 },
+          activeEffects: { [a.personId!]: residue },
+        },
+      },
+    } as never;
     const builder = createImpactBuilder("test");
     queueInteractionResponse(builder, world, "h1", a, b, "sparring");
     const patch = builder.build().culturePatches?.get("h1");

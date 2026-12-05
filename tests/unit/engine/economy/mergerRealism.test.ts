@@ -20,8 +20,7 @@ import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { makeMockWorld, makeMockHeya, mockRikishi } from "@tests/unit/engine/utils";
 import type { Heya } from "@/engine/types/heya";
 
-const withIchimon = (heya: Heya, ichimon: string): Heya =>
-  ({ ...heya, ichimon }) as Heya;
+const withIchimon = (heya: Heya, ichimon: string): Heya => ({ ...heya, ichimon }) as Heya;
 
 describe("findMergerTarget — ichimon coordination", () => {
   it("prefers a viable same-ichimon heya over a richer out-of-clan one", () => {
@@ -79,16 +78,22 @@ describe("mandated absorption — foreign-slot exception tracking", () => {
     world.heyas.set("heya-tgt", target);
     world.rikishi.set(
       "f1",
-      mockRikishi("f1", { heyaId: "heya-tgt", nationality: "Mongolia", citizenshipStatus: "foreign" })
+      mockRikishi("f1", {
+        heyaId: "heya-tgt",
+        nationality: "Mongolia",
+        citizenshipStatus: "foreign",
+      })
     );
     world.rikishi.set(
       "f2",
-      mockRikishi("f2", { heyaId: "heya-src", nationality: "Mongolia", citizenshipStatus: "foreign" })
+      mockRikishi("f2", {
+        heyaId: "heya-src",
+        nationality: "Mongolia",
+        citizenshipStatus: "foreign",
+      })
     );
 
-    const next = resolveImpacts(world, [
-      executeMerger(world, "heya-src", "heya-tgt", "mandated"),
-    ]);
+    const next = resolveImpacts(world, [executeMerger(world, "heya-src", "heya-tgt", "mandated")]);
     const g = (next.heyas.get("heya-tgt") as { grandfatheredForeignCount?: number })
       ?.grandfatheredForeignCount;
     expect(g).toBe(1);
@@ -106,11 +111,19 @@ describe("mandated absorption — foreign-slot exception tracking", () => {
     world.heyas.set("heya-tgt", target);
     world.rikishi.set(
       "f1",
-      mockRikishi("f1", { heyaId: "heya-tgt", nationality: "Mongolia", citizenshipStatus: "foreign" })
+      mockRikishi("f1", {
+        heyaId: "heya-tgt",
+        nationality: "Mongolia",
+        citizenshipStatus: "foreign",
+      })
     );
     world.rikishi.set(
       "f2",
-      mockRikishi("f2", { heyaId: "heya-src", nationality: "Mongolia", citizenshipStatus: "foreign" })
+      mockRikishi("f2", {
+        heyaId: "heya-src",
+        nationality: "Mongolia",
+        citizenshipStatus: "foreign",
+      })
     );
 
     const next = resolveImpacts(world, [

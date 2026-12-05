@@ -103,7 +103,10 @@ function worldSpecs(w: AnyRec): EntitySpec[] {
   const year = (w.year ?? w.currentYear ?? 2030) as number;
   const specs: EntitySpec[] = [];
 
-  const rikishiVals = [...vals<AnyRec>(w.rikishi as AnyRec), ...vals<AnyRec>(w.historicalRikishi as AnyRec)];
+  const rikishiVals = [
+    ...vals<AnyRec>(w.rikishi as AnyRec),
+    ...vals<AnyRec>(w.historicalRikishi as AnyRec),
+  ];
   const rikishiById = new Map(rikishiVals.map((r) => [String(r.id), r]));
 
   for (const r of rikishiVals) {
@@ -132,7 +135,11 @@ function worldSpecs(w: AnyRec): EntitySpec[] {
       seed: String((o.avatarConfig as AnyRec | undefined)?.seed ?? o.formerRikishiId ?? o.id),
       nationality: String(former?.nationality ?? "Japan"),
       role: "oyakata",
-      stageInput: { role: "oyakata", age: o.age as number | undefined, weight: o.weight as number | undefined },
+      stageInput: {
+        role: "oyakata",
+        age: o.age as number | undefined,
+        weight: o.weight as number | undefined,
+      },
     });
   }
 
@@ -280,7 +287,9 @@ const manifest: Record<string, string> = existsSync(MANIFEST_PATH)
   : {};
 
 const pending = specs.filter((s) => !(s.seed in manifest));
-console.log(`${specs.length} specs, ${pending.length} to polish (${specs.length - pending.length} cached)`);
+console.log(
+  `${specs.length} specs, ${pending.length} to polish (${specs.length - pending.length} cached)`
+);
 
 // ---------------------------------------------------------------------------
 // Render + polish

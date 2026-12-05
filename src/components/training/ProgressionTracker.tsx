@@ -150,8 +150,7 @@ interface ProgressionTrackerProps {
 }
 
 /**
- * progression tracker.
- *  * @param { ozekiRuns, yokozunaCandidates, kadobanDrama, playerHeyaId } - The computed data from UIDigest.
+ * Renders the progression tracker.
  */
 export function ProgressionTracker({
   ozekiRuns,

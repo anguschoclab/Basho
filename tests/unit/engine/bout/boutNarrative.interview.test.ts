@@ -275,7 +275,6 @@ describe("generateBoutNarrative — interview question priority (kinboshi / hans
   });
 });
 
-
 describe("generateBoutNarrative — cultural reading interviews", () => {
   beforeEach(() => {
     BardEngine.resetCache();
@@ -321,7 +320,9 @@ describe("generateBoutNarrative — cultural reading interviews", () => {
     for (let i = 0; i < 60 && !text; i++) {
       const result = makeBoutResult();
       generateBoutNarrative(result, east, west, BASHO, 8, `seed-culture-int-${i}`, world);
-      text = getInterviewLines(result).map((l) => l.text).join(" ");
+      text = getInterviewLines(result)
+        .map((l) => l.text)
+        .join(" ");
     }
     expect(text).toContain("Omikuji kichi");
     expect(text).not.toContain("omenSensitivity");

@@ -18,7 +18,10 @@ describe("bounded cultural effects", () => {
       personId: "p",
       date,
       person,
-      inputs: [{ kind: "ritual_reassurance", strength: 1 }, { kind: "auspicious_day", strength: 1 }],
+      inputs: [
+        { kind: "ritual_reassurance", strength: 1 },
+        { kind: "auspicious_day", strength: 1 },
+      ],
     });
     expect(energized.boutEfficiency).toBeGreaterThan(1);
     expect(energized.boutEfficiency).toBeLessThanOrEqual(1.005);
@@ -29,12 +32,34 @@ describe("bounded cultural effects", () => {
 
 describe("cultural action validation and quoting", () => {
   it("quotes deterministic costs and validates ownership/funds/cooldowns", () => {
-    const quote = quoteCulturalAction({ kind: "consultation", tradition: "nineStarKi", actorHeyaId: "h", targetPersonId: "p", date });
+    const quote = quoteCulturalAction({
+      kind: "consultation",
+      tradition: "nineStarKi",
+      actorHeyaId: "h",
+      targetPersonId: "p",
+      date,
+    });
     expect(quote.costYen).toBeGreaterThan(0);
-    expect(quote.actionKey).toBe(quoteCulturalAction({ kind: "consultation", tradition: "nineStarKi", actorHeyaId: "h", targetPersonId: "p", date }).actionKey);
+    expect(quote.actionKey).toBe(
+      quoteCulturalAction({
+        kind: "consultation",
+        tradition: "nineStarKi",
+        actorHeyaId: "h",
+        targetPersonId: "p",
+        date,
+      }).actionKey
+    );
   });
 
   it("rejects malformed actions without hidden side effects", () => {
-    expect(validateCulturalAction({ kind: "consultation", tradition: "nineStarKi", actorHeyaId: "", targetPersonId: "", date }).ok).toBe(false);
+    expect(
+      validateCulturalAction({
+        kind: "consultation",
+        tradition: "nineStarKi",
+        actorHeyaId: "",
+        targetPersonId: "",
+        date,
+      }).ok
+    ).toBe(false);
   });
 });

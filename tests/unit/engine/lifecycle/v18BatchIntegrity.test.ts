@@ -100,7 +100,7 @@ describe("processAllRetirements — stale-base worldFields merges", () => {
         ["h2", sanctionedHeya("h2")],
       ]),
       records,
-      economy: { myosekiMarket: { stocks: {}, history: [] } as MyosekiMarket }
+      economy: { myosekiMarket: { stocks: {}, history: [] } as MyosekiMarket },
     });
 
     const { impact } = processAllRetirements(world);
@@ -141,7 +141,7 @@ describe("processAllRetirements — stale-base worldFields merges", () => {
         ["h1", sanctionedHeya("h1")],
         ["h2", sanctionedHeya("h2")],
       ]),
-      economy: { myosekiMarket: { stocks: {}, history: [] } as MyosekiMarket }
+      economy: { myosekiMarket: { stocks: {}, history: [] } as MyosekiMarket },
     });
 
     const { impact } = processAllRetirements(world);
@@ -179,7 +179,7 @@ describe("processAllRetirements — stale-base worldFields merges", () => {
         ["h1", sanctionedHeya("h1")],
         ["h2", sanctionedHeya("h2")],
       ]),
-      economy: { myosekiMarket: { stocks: {}, history: [] } as MyosekiMarket }
+      economy: { myosekiMarket: { stocks: {}, history: [] } as MyosekiMarket },
     });
 
     const { impact } = processAllRetirements(world);
@@ -238,7 +238,7 @@ describe("DynastyService.triggerSuccession — conversion vs elder-stock reseat"
       rikishi: new Map([["s1", s1]]),
       heyas: new Map([["h1", h1]]),
       oyakata: new Map([["oya1", oya1]]),
-      economy: { myosekiMarket: { stocks: { sChair: chairStock("sChair", "oya1") }, history: [] } }
+      economy: { myosekiMarket: { stocks: { sChair: chairStock("sChair", "oya1") }, history: [] } },
     });
 
     const impact = DynastyService.triggerSuccession(world, "h1", "s1");

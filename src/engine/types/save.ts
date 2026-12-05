@@ -212,13 +212,9 @@ export interface SerializedWorldState {
   oyakata: IdMap<Oyakata>;
   staff: IdMap<Staff>;
 
-
   lineage: LineageEdge[];
 
-
   playerHeyaId?: Id;
-
-
 
   dayIndexGlobal: number;
 

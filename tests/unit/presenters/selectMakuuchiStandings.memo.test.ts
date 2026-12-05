@@ -12,17 +12,18 @@ function makeWorld(rikishiWins: number): WorldState {
     id: "r2",
     division: "juryo",
   } as unknown as Rikishi;
-  return {    rikishi: new Map([
+  return {
+    rikishi: new Map([
       ["r1", rikishi],
       ["r2", juryo],
     ]),
     competition: {
       basho: {
-      standings: new Map([
-        ["r1", { wins: rikishiWins, losses: 15 - rikishiWins }],
-        ["r2", { wins: 5, losses: 10 }],
-      ]),
-    },
+        standings: new Map([
+          ["r1", { wins: rikishiWins, losses: 15 - rikishiWins }],
+          ["r2", { wins: 5, losses: 10 }],
+        ]),
+      },
     },
   } as unknown as WorldState;
 }

@@ -9,12 +9,7 @@
  *   bun scripts/lib/gen-polished-manifest.ts
  */
 import { writeFileSync } from "node:fs";
-import {
-  BASE_IDENTITY,
-  BASE_STAGE,
-  MATRIX_GROUPS,
-  slug,
-} from "./avatar-sheet";
+import { BASE_IDENTITY, BASE_STAGE, MATRIX_GROUPS, slug } from "./avatar-sheet";
 
 interface ManifestEntry {
   /** polished/<key>.png stem — mirrors buildSections() key formula. */

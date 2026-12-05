@@ -1,11 +1,21 @@
 import { SeededRNG } from "@/engine/core/rng";
 import type { CivilDate } from "@/engine/calendar/civilDate";
 import { civilDaysInMonth, isValidCivilDate } from "@/engine/calendar/civilDate";
-import type { PersonCulturalProfile, PersonIdentity, PersonRoleReference, PersonSex, UranaiTradition } from "@/engine/types/person";
+import type {
+  PersonCulturalProfile,
+  PersonIdentity,
+  PersonRoleReference,
+  PersonSex,
+  UranaiTradition,
+} from "@/engine/types/person";
 import type { WorldState } from "@/engine/types/world";
-import { birthplaceForOrigin, publicOriginForBirthplace, rollBirthplace, type BirthplaceGenerationContext } from "@/engine/generation/birthplaceDistribution";
+import {
+  birthplaceForOrigin,
+  publicOriginForBirthplace,
+  rollBirthplace,
+  type BirthplaceGenerationContext,
+} from "@/engine/generation/birthplaceDistribution";
 import { inheritFromGenotypes, parentalAllelesForUnit } from "@/engine/generation/familyGenetics";
-
 
 const TRADITIONS: UranaiTradition[] = [
   "eto",
@@ -30,10 +40,9 @@ function rollCivilBirthDate(rng: SeededRNG, birthYear: number): CivilDate {
 }
 
 function rollCulturalProfile(rng: SeededRNG): PersonCulturalProfile {
-  const belief = Object.fromEntries(TRADITIONS.map((tradition) => [tradition, rng.int(0, 100)])) as Record<
-    UranaiTradition,
-    number
-  >;
+  const belief = Object.fromEntries(
+    TRADITIONS.map((tradition) => [tradition, rng.int(0, 100)])
+  ) as Record<UranaiTradition, number>;
   return {
     belief,
     ritualAffinity: rng.int(0, 100),
@@ -68,7 +77,8 @@ export function createPersonIdentity(args: {
   const birthDate = args.birthDate ?? rollCivilBirthDate(rng, args.birthYear);
   if (!isValidCivilDate(birthDate)) throw new Error(`Invalid birth date for person ${args.id}`);
   const context = args.birthplaceContext ?? "active_rikishi";
-  const birthPlace = args.birthPlace ?? birthplaceForOrigin(args.originHint) ?? rollBirthplace(rng, context);
+  const birthPlace =
+    args.birthPlace ?? birthplaceForOrigin(args.originHint) ?? rollBirthplace(rng, context);
   // Blood type is familial: inherited through Mendelian segregation from the
   // family unit's latent parental alleles rather than rolled independently.
   // The alleles key off the family unit — a solo person's unit is their own
@@ -76,14 +86,17 @@ export function createPersonIdentity(args: {
   // build later mints. Allele frequencies reproduce Japan's phenotype
   // distribution (A 40% / O 30% / B 20% / AB 10%) at equilibrium.
   const unitAlleles = parentalAllelesForUnit(args.seed, args.familyUnitKey ?? args.id);
-  const bloodType = args.bloodType ?? inheritFromGenotypes(rng, unitAlleles.mother, unitAlleles.father);
+  const bloodType =
+    args.bloodType ?? inheritFromGenotypes(rng, unitAlleles.mother, unitAlleles.father);
   return {
     id: args.id,
     birthDate,
     birthTime: { precision: "exact", hour: rng.int(0, 23), minute: rng.int(0, 59) },
     birthPlace,
     birthPlacePrecision: birthPlace.latitude === undefined ? "region" : "exact",
-    sex: args.sex ?? (context === "active_rikishi" || context === "legacy_personnel" ? "male" : "unspecified"),
+    sex:
+      args.sex ??
+      (context === "active_rikishi" || context === "legacy_personnel" ? "male" : "unspecified"),
     bloodType,
     culturalProfile: rollCulturalProfile(rng),
     provenance: args.provenance ?? "generated",
@@ -101,13 +114,23 @@ export function ensurePersonIdentity(
   if (!world.personIdentities) world.personIdentities = new Map(); // @world-builder — worldgen bootstrap only; runtime paths queue StateImpact upserts
   const existing = world.personIdentities.get(personId);
   if (existing) return existing;
-  const identity = createPersonIdentity({ id: personId, seed: world.seed, birthYear, birthDate, birthplaceContext, originHint });
+  const identity = createPersonIdentity({
+    id: personId,
+    seed: world.seed,
+    birthYear,
+    birthDate,
+    birthplaceContext,
+    originHint,
+  });
   world.personIdentities.set(personId, identity); // @world-builder
   return identity;
 }
 
 export function personCoversRole(role: { personId?: string } | Record<string, unknown>): boolean {
-  return typeof (role as { personId?: unknown }).personId === "string" && (role as { personId: string }).personId.length > 0;
+  return (
+    typeof (role as { personId?: unknown }).personId === "string" &&
+    (role as { personId: string }).personId.length > 0
+  );
 }
 
 export interface HumanRoleCoverage {
@@ -121,30 +144,57 @@ function collectHumanRoleCoverage(world: WorldState): HumanRoleCoverage[] {
   const push = (kind: PersonRoleReference["kind"], roleId: string, personId?: string) => {
     refs.push({ kind, roleId, personId });
   };
-  for (const [id, r] of world.rikishi ?? []) push("rikishi", id, (r as { personId?: string }).personId);
-  for (const [id, r] of world.historicalRikishi ?? []) push("historicalRikishi", id, (r as { personId?: string }).personId);
-  for (const [id, r] of world.oyakata ?? []) push("oyakata", id, (r as { personId?: string }).personId);
+  for (const [id, r] of world.rikishi ?? [])
+    push("rikishi", id, (r as { personId?: string }).personId);
+  for (const [id, r] of world.historicalRikishi ?? [])
+    push("historicalRikishi", id, (r as { personId?: string }).personId);
+  for (const [id, r] of world.oyakata ?? [])
+    push("oyakata", id, (r as { personId?: string }).personId);
   for (const [id, r] of world.staff ?? []) push("staff", id, (r as { personId?: string }).personId);
-  for (const c of world.recruitment.staffCandidatePool ?? []) push("staffCandidate", c.id, (c as { personId?: string }).personId);
+  for (const c of world.recruitment.staffCandidatePool ?? [])
+    push("staffCandidate", c.id, (c as { personId?: string }).personId);
   for (const r of world.gyojiPool ?? []) push("gyoji", r.id, (r as { personId?: string }).personId);
-  for (const r of world.shimpanPool ?? []) push("shimpan", r.id, (r as { personId?: string }).personId);
+  for (const r of world.shimpanPool ?? [])
+    push("shimpan", r.id, (r as { personId?: string }).personId);
   for (const pool of [world.recruitment.talentPool, world.recruitment.candidatePool]) {
-    const candidates = (pool as { candidates?: Map<string, { personId?: string }> | Array<{ id: string; personId?: string }> | Record<string, { personId?: string }> } | undefined)?.candidates;
-    if (candidates instanceof Map) for (const [id, c] of candidates) push("talentCandidate", id, c.personId);
-    else if (Array.isArray(candidates)) for (const c of candidates) push("talentCandidate", c.id, c.personId);
-    else if (candidates) for (const [id, c] of Object.entries(candidates)) push("talentCandidate", id, c.personId);
+    const candidates = (
+      pool as
+        | {
+            candidates?:
+              | Map<string, { personId?: string }>
+              | Array<{ id: string; personId?: string }>
+              | Record<string, { personId?: string }>;
+          }
+        | undefined
+    )?.candidates;
+    if (candidates instanceof Map)
+      for (const [id, c] of candidates) push("talentCandidate", id, c.personId);
+    else if (Array.isArray(candidates))
+      for (const c of candidates) push("talentCandidate", c.id, c.personId);
+    else if (candidates)
+      for (const [id, c] of Object.entries(candidates)) push("talentCandidate", id, c.personId);
   }
   for (const heya of world.heyas?.values() ?? []) {
-    const academy = (heya as { youthAcademy?: { prospects?: Array<{ id: string; personId?: string }>; staff?: Array<{ id: string; personId?: string }> } }).youthAcademy;
+    const academy = (
+      heya as {
+        youthAcademy?: {
+          prospects?: Array<{ id: string; personId?: string }>;
+          staff?: Array<{ id: string; personId?: string }>;
+        };
+      }
+    ).youthAcademy;
     for (const p of academy?.prospects ?? []) push("academyProspect", p.id, p.personId);
     for (const s of academy?.staff ?? []) push("academyStaff", s.id, s.personId);
   }
-  for (const p of world.competition.globalCup?.participants ?? []) push("globalCupParticipant", p.rikishiId, p.personId);
+  for (const p of world.competition.globalCup?.participants ?? [])
+    push("globalCupParticipant", p.rikishiId, p.personId);
   return refs;
 }
 
 export function collectHumanPersonReferences(world: WorldState): PersonRoleReference[] {
-  return collectHumanRoleCoverage(world).filter((ref): ref is PersonRoleReference => typeof ref.personId === "string" && ref.personId.length > 0);
+  return collectHumanRoleCoverage(world).filter(
+    (ref): ref is PersonRoleReference => typeof ref.personId === "string" && ref.personId.length > 0
+  );
 }
 
 export function validatePersonIdentityRegistry(world: WorldState): string[] {
@@ -160,14 +210,22 @@ export function validatePersonIdentityRegistry(world: WorldState): string[] {
     }
     const person = world.personIdentities?.get(ref.personId);
     if (!person) failures.push(`missing identity ${ref.personId} for ${roleKey}`);
-    else if (!isValidCivilDate(person.birthDate)) failures.push(`invalid birthdate for ${ref.personId}`);
+    else if (!isValidCivilDate(person.birthDate))
+      failures.push(`invalid birthdate for ${ref.personId}`);
   }
   return failures;
 }
 
 function birthplaceContextFor(kind: string): BirthplaceGenerationContext {
   if (kind === "oyakata" || kind === "historicalRikishi") return "legacy_personnel";
-  if (kind === "staff" || kind === "staffCandidate" || kind === "gyoji" || kind === "shimpan" || kind === "academyStaff") return "japan_domestic";
+  if (
+    kind === "staff" ||
+    kind === "staffCandidate" ||
+    kind === "gyoji" ||
+    kind === "shimpan" ||
+    kind === "academyStaff"
+  )
+    return "japan_domestic";
   return "active_rikishi";
 }
 
@@ -181,7 +239,11 @@ function roleOriginHint(role: Record<string, unknown>): string | undefined {
 /** Keep legacy role mirrors derived from the canonical person identity. The
  * mirrors remain during the schema transition so existing age/origin consumers
  * cannot diverge from the person registry. */
-function syncRoleIdentityMirrors(kind: string, role: Record<string, unknown>, person: PersonIdentity): void {
+function syncRoleIdentityMirrors(
+  kind: string,
+  role: Record<string, unknown>,
+  person: PersonIdentity
+): void {
   role.personId = person.id;
   const publicOrigin = publicOriginForBirthplace(person.birthPlace);
   if (kind === "rikishi" || kind === "historicalRikishi") {
@@ -195,7 +257,12 @@ function syncRoleIdentityMirrors(kind: string, role: Record<string, unknown>, pe
   }
 }
 
-function assignIdentity(world: WorldState, kind: string, role: { id: string; personId?: string }, birthYear: number): void {
+function assignIdentity(
+  world: WorldState,
+  kind: string,
+  role: { id: string; personId?: string },
+  birthYear: number
+): void {
   if (!role.personId) role.personId = personIdForRole(kind, role.id);
   const record = role as Record<string, unknown>;
   const person = ensurePersonIdentity(
@@ -212,22 +279,44 @@ function assignIdentity(world: WorldState, kind: string, role: { id: string; per
 /** Bootstrap canonical identity coverage for generated person entities. */
 export function ensureWorldPersonCoverage(world: WorldState): void {
   if (!world.personIdentities) world.personIdentities = new Map(); // @world-builder — worldgen bootstrap
-  for (const r of world.rikishi?.values() ?? []) assignIdentity(world, "rikishi", r as never, r.birthYear ?? world.year - (r.age ?? 25));
-  for (const o of world.oyakata?.values() ?? []) assignIdentity(world, "oyakata", o as never, world.year - (o.age ?? 55));
-  for (const s of world.staff?.values() ?? []) assignIdentity(world, "staff", s as never, world.year - ((s as { age?: number }).age ?? 35));
-  for (const g of world.gyojiPool ?? []) assignIdentity(world, "gyoji", g as never, world.year - (g.age ?? 45));
-  for (const j of world.shimpanPool ?? []) assignIdentity(world, "shimpan", j as never, world.year - (j.age ?? 60));
+  for (const r of world.rikishi?.values() ?? [])
+    assignIdentity(world, "rikishi", r as never, r.birthYear ?? world.year - (r.age ?? 25));
+  for (const o of world.oyakata?.values() ?? [])
+    assignIdentity(world, "oyakata", o as never, world.year - (o.age ?? 55));
+  for (const s of world.staff?.values() ?? [])
+    assignIdentity(world, "staff", s as never, world.year - ((s as { age?: number }).age ?? 35));
+  for (const g of world.gyojiPool ?? [])
+    assignIdentity(world, "gyoji", g as never, world.year - (g.age ?? 45));
+  for (const j of world.shimpanPool ?? [])
+    assignIdentity(world, "shimpan", j as never, world.year - (j.age ?? 60));
   const scanPool = (pool: unknown) => {
     const candidates = (pool as { candidates?: unknown } | undefined)?.candidates;
-    const values = candidates instanceof Map ? Array.from(candidates.values()) : Array.isArray(candidates) ? candidates : [];
-    for (const c of values as Array<{ id: string; personId?: string; age?: number; birthYear?: number }>) {
-      assignIdentity(world, "talentCandidate", c as never, c.birthYear ?? world.year - (c.age ?? 18));
+    const values =
+      candidates instanceof Map
+        ? Array.from(candidates.values())
+        : Array.isArray(candidates)
+          ? candidates
+          : [];
+    for (const c of values as Array<{
+      id: string;
+      personId?: string;
+      age?: number;
+      birthYear?: number;
+    }>) {
+      assignIdentity(
+        world,
+        "talentCandidate",
+        c as never,
+        c.birthYear ?? world.year - (c.age ?? 18)
+      );
     }
   };
   scanPool(world.recruitment.talentPool);
   scanPool(world.recruitment.candidatePool);
   world.narrative.culture ??= { version: 1, heyas: {} };
   for (const heya of world.heyas?.values() ?? []) {
-    world.narrative.culture.heyas[heya.id] ??= { ritualPolicy: { observance: "casual", weeklyBudgetYen: 100_000 } };
+    world.narrative.culture.heyas[heya.id] ??= {
+      ritualPolicy: { observance: "casual", weeklyBudgetYen: 100_000 },
+    };
   }
 }

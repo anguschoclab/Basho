@@ -260,20 +260,22 @@ describe("V18 — leaseMyoseki self-lease", () => {
     const world = makeMockWorld({
       heyas: new Map([["h-self", makeMockHeya("h-self", { funds: 10_000, oyakataId: "oya-1" })]]),
       oyakata: new Map([["oya-1", { id: "oya-1", heyaId: "h-self" } as never]]),
-      economy: { myosekiMarket: {
-        stocks: {
-          s1: {
-            id: "s1",
-            name: "SelfStock",
-            prestigeTier: "respected",
-            ownerId: "oya-1",
-            holderId: "oya-1",
-            status: "available",
-            askingPrice: 520_000,
+      economy: {
+        myosekiMarket: {
+          stocks: {
+            s1: {
+              id: "s1",
+              name: "SelfStock",
+              prestigeTier: "respected",
+              ownerId: "oya-1",
+              holderId: "oya-1",
+              status: "available",
+              askingPrice: 520_000,
+            },
           },
-        },
-        history: [],
-      } as never }
+          history: [],
+        } as never,
+      },
     });
 
     const afterLease = resolveImpacts(world, [leaseMyoseki(world, "oya-1", "s1")]);

@@ -30,7 +30,7 @@ import {
   DEFAULT_HEYA_TIER,
 } from "@/constants/engine/npcStrategy";
 
-/** o y a k a t a_ a r c h e t y p e s. */
+/** Canonical oyakata archetype identifiers. */
 export const OYAKATA_ARCHETYPES: Record<OyakataArchetype, OyakataTraits> = {
   traditionalist: {
     ambition: 50,
@@ -144,9 +144,7 @@ export function pickUnique<T>(
 }
 
 /**
- * Generate random shikona.
- *  * @param seed - The Seed.
- *  * @returns The result.
+ * Generates a deterministic former-rikishi shikona from a seed string.
  */
 function generateRandomShikona(seed: string): string {
   // Simple deterministic generation based on seed length/chars
@@ -189,17 +187,11 @@ function generateRankByTier(rng: SeededRNG, tier: number): string {
 }
 
 /**
- * Generate oyakata.
- *  * @param id - The Id.
- *  * @param heyaId - The Heya id.
- *  * @param name - The Name.
- *  * @param age - The Age.
- *  * @param archetype - The Archetype.
- *  * @param rikishiTraits - Optional rikishi traits to inherit from retiring rikishi.
- *  * @param formerRank - Optional former rank (from retiring rikishi).
- *  * @param formerShikona - Optional former shikona (from retiring rikishi).
- *  * @param heyaTier - Optional heya tier for realistic rank distribution.
- *  * @returns The result.
+ * Generates an oyakata persona, optionally inheriting traits and identity from a retiring rikishi.
+ * @param rikishiTraits - Optional rikishi traits to inherit from retiring rikishi.
+ * @param formerRank - Optional former rank (from retiring rikishi).
+ * @param formerShikona - Optional former shikona (from retiring rikishi).
+ * @param heyaTier - Optional heya tier for realistic rank distribution.
  */
 export function generateOyakata(
   id: string,
@@ -317,9 +309,7 @@ export function generateOyakata(
 }
 
 /**
- * Get archetype description.
- *  * @param type - The Type.
- *  * @returns The result.
+ * Returns the human-readable description for an oyakata archetype.
  */
 export function getArchetypeDescription(type: OyakataArchetype): string {
   return ARCHETYPE_DESCRIPTIONS[type];

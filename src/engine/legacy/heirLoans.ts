@@ -242,9 +242,7 @@ export function planHeirLoans(world: WorldState): StateImpact {
       rikishiIds: queuedDonorIds.filter((id) => id !== heir.id),
     });
     const queuedReceiverIds =
-      builder.build().entities?.heyaUpdates?.get(heya.id)?.rikishiIds ??
-      heya.rikishiIds ??
-      [];
+      builder.build().entities?.heyaUpdates?.get(heya.id)?.rikishiIds ?? heya.rikishiIds ?? [];
     builder.updateHeya(heya.id, {
       rikishiIds: [...queuedReceiverIds, heir.id],
     });

@@ -34,10 +34,12 @@ export function listMyosekiForSale(
     [myosekiId]: { ...stock, askingPrice, status: "available" as const },
   };
 
-  builder.updateEconomy({ myosekiMarket: {
-    ...market,
-    stocks: updatedStocks,
-  } });
+  builder.updateEconomy({
+    myosekiMarket: {
+      ...market,
+      stocks: updatedStocks,
+    },
+  });
 
   return builder.build();
 }
@@ -84,11 +86,13 @@ export function returnLeasedMyoseki(
     },
   };
 
-  builder.updateEconomy({ myosekiMarket: {
-    ...market,
-    stocks: updatedStocks,
-    history: [tx, ...market.history],
-  } });
+  builder.updateEconomy({
+    myosekiMarket: {
+      ...market,
+      stocks: updatedStocks,
+      history: [tx, ...market.history],
+    },
+  });
 
   return builder.build();
 }

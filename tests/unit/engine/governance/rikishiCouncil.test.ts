@@ -143,14 +143,16 @@ describe("§3 Rikishi-kai / Rikishi-ken (力士会, Wrestlers' Council)", () => 
     // Activate welfare_standards and verify phase01_week_welfare applies the +3 morale charter bonus.
     const baselineWorld: WorldState = {
       ...world,
-      economy: { rikishiCouncil: { ...world.economy.rikishiCouncil!, activePolicies: [] } }
+      economy: { rikishiCouncil: { ...world.economy.rikishiCouncil!, activePolicies: [] } },
     };
     const charterWorld: WorldState = {
       ...world,
-      economy: { rikishiCouncil: {
-        ...world.economy.rikishiCouncil!,
-        activePolicies: ["welfare_standards", "dohyo_safety"],
-      } }
+      economy: {
+        rikishiCouncil: {
+          ...world.economy.rikishiCouncil!,
+          activePolicies: ["welfare_standards", "dohyo_safety"],
+        },
+      },
     };
     const baseWelfare = resolveImpacts(baselineWorld, [phase01_week_welfare(baselineWorld)]);
     const charterWelfare = resolveImpacts(charterWorld, [phase01_week_welfare(charterWorld)]);

@@ -6,7 +6,10 @@ import { getHeyaRoster, clearQueryCaches } from "@/engine/core/queries";
 describe("clearQueryCaches weekly cadence (B1.2)", () => {
   it("does not clear roster cache on non-weekly daily ticks", () => {
     const world = generateInitialWorld("cache-test-seed-001");
-    const worldAtWeekStart = { ...world, runtime: { ...world.runtime, daysSinceLastWeeklyTick: 0 } };
+    const worldAtWeekStart = {
+      ...world,
+      runtime: { ...world.runtime, daysSinceLastWeeklyTick: 0 },
+    };
 
     // Populate cache by calling getHeyaRoster
     const firstHeyaId = Array.from(world.heyas.keys())[0];

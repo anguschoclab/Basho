@@ -141,14 +141,10 @@ describe("persisted jsaBoard", () => {
   it("chairman is an internal board pick, not the top influence score", () => {
     // Dewanoumi-0 outscores everyone, but Nishonoseki-0's 30-year elder is the
     // consensus chairman (rep + polCap + 2×yearsInCharge).
-    const world = clanWorld(
-      { Dewanoumi: 30, Nishonoseki: 30 },
-      3,
-      {
-        polCap: { "Dewanoumi-0": 100, "Nishonoseki-0": 80 },
-        oyakataYears: { "Nishonoseki-0": 30 },
-      }
-    );
+    const world = clanWorld({ Dewanoumi: 30, Nishonoseki: 30 }, 3, {
+      polCap: { "Dewanoumi-0": 100, "Nishonoseki-0": 80 },
+      oyakataYears: { "Nishonoseki-0": 30 },
+    });
     world.heyas.get("Dewanoumi-0")!.reputation = 100;
     world.heyas.get("Nishonoseki-0")!.reputation = 80;
     const next = resolveImpacts(world, [runElections(world)]);

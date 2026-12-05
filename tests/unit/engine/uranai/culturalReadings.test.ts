@@ -1,9 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
-import { commitCulturalAction, executeScheduledCulturalActions } from "@/engine/uranai/culturalActions";
+import {
+  commitCulturalAction,
+  executeScheduledCulturalActions,
+} from "@/engine/uranai/culturalActions";
 import { buildCulturalReading, drawOmikuji } from "@/engine/uranai/readings";
-import { calculateRokuyo, calculateWesternSign, horoscopeRankingForDate } from "@/engine/uranai/calculations";
+import {
+  calculateRokuyo,
+  calculateWesternSign,
+  horoscopeRankingForDate,
+} from "@/engine/uranai/calculations";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { buildEventSections } from "@/engine/worker/digestProjections";
 
@@ -14,13 +21,17 @@ function fixture() {
     seed: "reading-world",
     heyas: new Map([["h-read", heya]]),
     personIdentities: new Map([["p-read", person]]),
-    culture: { version: 1, heyas: { "h-read": { ritualPolicy: { observance: "traditional", weeklyBudgetYen: 1_000_000 } } } },
+    culture: {
+      version: 1,
+      heyas: {
+        "h-read": { ritualPolicy: { observance: "traditional", weeklyBudgetYen: 1_000_000 } },
+      },
+    },
   });
   return { world, person, heya };
 }
 
 describe("cultural readings", () => {
-
   it("adds a real hōigaku direction board and geography-aware basho travel advisory", () => {
     const { world, person, heya } = fixture();
     heya.location = "Tokyo";
@@ -49,7 +60,9 @@ describe("cultural readings", () => {
     const date = { year: 2026, month: 1, day: 3 };
     const a = drawOmikuji("seed-a", "person-a", date);
     expect(drawOmikuji("seed-a", "person-a", date)).toEqual(a);
-    const outcomes = new Set(Array.from({ length: 80 }, (_, i) => drawOmikuji(`seed-${i}`, "person-a", date).fortune));
+    const outcomes = new Set(
+      Array.from({ length: 80 }, (_, i) => drawOmikuji(`seed-${i}`, "person-a", date).fortune)
+    );
     expect(outcomes.has("daikichi") || outcomes.has("kichi")).toBe(true);
     expect(outcomes.has("kyo") || outcomes.has("daikyo")).toBe(true);
   });
@@ -141,7 +154,13 @@ describe("cultural readings", () => {
         world,
         person,
         actionKey: `ritual-${ritual}`,
-        request: { kind: "ritual", ritual, actorHeyaId: "h-read", targetPersonId: "p-read", date: { year: 2026, month: 1, day: 3 } },
+        request: {
+          kind: "ritual",
+          ritual,
+          actorHeyaId: "h-read",
+          targetPersonId: "p-read",
+          date: { year: 2026, month: 1, day: 3 },
+        },
       });
       expect(built.reading.ritual).toBe(ritual);
       expect(built.reading.detail).not.toContain("alter eligibility");
@@ -169,7 +188,10 @@ describe("cultural readings", () => {
     expect(executed.results[0]?.status).toBe("applied");
     const final = resolveImpacts(withSchedule, executed.impacts);
     const readings = Object.values(final.narrative.culture?.heyas["h-read"]?.readings ?? {});
-    expect(readings.some((reading) => reading.ritual === "goma" && reading.headline === "Goma fire ritual")).toBe(true);
+    expect(
+      readings.some(
+        (reading) => reading.ritual === "goma" && reading.headline === "Goma fire ritual"
+      )
+    ).toBe(true);
   });
-
 });

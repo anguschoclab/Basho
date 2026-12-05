@@ -103,15 +103,15 @@ describe("boutTestHelpers", () => {
       const world = makeBoutWorld(east, west, {
         competition: {
           basho: {
-          id: "b1",
-          year: 2025,
-          bashoNumber: 1,
-          bashoName: "hatsu",
-          day: 10,
-          matches: [],
-          standings: new Map(),
-          isActive: true,
-        },
+            id: "b1",
+            year: 2025,
+            bashoNumber: 1,
+            bashoName: "hatsu",
+            day: 10,
+            matches: [],
+            standings: new Map(),
+            isActive: true,
+          },
         } as any,
       });
       expect(world.competition.basho).toBeDefined();

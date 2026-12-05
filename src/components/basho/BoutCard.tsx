@@ -7,7 +7,12 @@ import { GlossaryTip } from "@/components/ui/GlossaryTip";
 import { BookmarkButton } from "@/components/bookmark/BookmarkButton";
 import type { MatchRowData } from "@/components/basho/boutCardTypes";
 import { HEAT_CONFIG } from "@/components/basho/boutCardTypes";
-import { RikishiSide, H2HCenter, MatchFooter, TacticPrepPanel } from "@/components/basho/boutCardComponents";
+import {
+  RikishiSide,
+  H2HCenter,
+  MatchFooter,
+  TacticPrepPanel,
+} from "@/components/basho/boutCardComponents";
 import { activationKeyHandler } from "@/lib/a11y";
 
 export const BoutCard = React.memo(

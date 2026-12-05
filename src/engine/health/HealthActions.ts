@@ -76,13 +76,15 @@ export function treatInjury(world: WorldState, rikishiId: string, weeks: number)
     });
     builder.updateRikishiNestedField(rikishiId, "currentInjury", undefined);
     if (r.isKyujo && world.cyclePhase === "active_basho" && world.competition.basho) {
-      builder.updateCompetition({ basho: {
-        ...world.competition.basho,
-        reenteredOnDay: {
-          ...(world.competition.basho.reenteredOnDay ?? {}),
-          [rikishiId]: world.competition.basho.day,
+      builder.updateCompetition({
+        basho: {
+          ...world.competition.basho,
+          reenteredOnDay: {
+            ...(world.competition.basho.reenteredOnDay ?? {}),
+            [rikishiId]: world.competition.basho.day,
+          },
         },
-      } });
+      });
     }
   } else {
     builder.updateRikishi(rikishiId, {

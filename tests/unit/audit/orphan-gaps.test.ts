@@ -54,7 +54,7 @@ describe("Write-only state fields — surface to UI", () => {
         const selectorPattern = new RegExp(`select${field[0].toUpperCase()}${field.slice(1)}\\b`);
         expect(
           pattern.test(uiBlob) || selectorPattern.test(uiBlob),
-          `${field} is not read by any UI-layer file`,
+          `${field} is not read by any UI-layer file`
         ).toBe(true);
       });
 

@@ -138,9 +138,7 @@ describe("ChronicleService.finalizeReport", () => {
     const report = ChronicleService.finalizeReport(
       world,
       ChronicleService.createEmptyReport(),
-      new Map([
-        ["r-gone", { yusho: 5, shikona: "Phantom", bestRank: "ozeki" }],
-      ]),
+      new Map([["r-gone", { yusho: 5, shikona: "Phantom", bestRank: "ozeki" }]]),
       2020
     );
 

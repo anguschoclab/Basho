@@ -25,8 +25,7 @@ interface AppLayoutProps {
 }
 
 /**
- * app layout.
- * FM-inspired 3-pane layout: Sidebar | Main Content | Event Log
+ * FM-inspired three-pane application layout: sidebar, main content, and event log.
  */
 export function AppLayout({
   children,

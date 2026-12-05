@@ -9,7 +9,9 @@ import { projectNPCAgentActivity } from "@/presenters/projections/npcAgentProjec
 import type { AgentDecisions } from "@/engine/npc/npcTypes";
 import type { WorldState } from "@/engine/types/world";
 
-function culturalFixture(options: { tradition?: number; funds?: number; cultureMemoryWeek?: number } = {}) {
+function culturalFixture(
+  options: { tradition?: number; funds?: number; cultureMemoryWeek?: number } = {}
+) {
   const tradition = options.tradition ?? 90;
   const heya = MockFactory.createHeya("h-npc", {
     oyakataId: "o-npc",
@@ -56,7 +58,11 @@ function decisionsWithCulture(culture: NonNullable<AgentDecisions["culture"]>): 
       shouldBuildReserves: true,
       riskLevel: "moderate",
     },
-    governance: { shouldReduceScandal: false, shouldUsePoliticalFavor: false, shouldSabotageRival: false },
+    governance: {
+      shouldReduceScandal: false,
+      shouldUsePoliticalFavor: false,
+      shouldSabotageRival: false,
+    },
     recruitment: { maxBid: 0, shouldBid: false, bidStrategy: "conservative" },
     rivalry: { escalateRivalry: false, deescalateRivalry: false, targetRivalForMatchmaking: [] },
     narrative: { shouldTriggerEvent: false, narrativeTone: "neutral" },
@@ -103,9 +109,15 @@ describe("NPC cultural agent", () => {
     );
     const resolved = resolveImpacts(world, [impact]);
     expect(resolved.heyas.get("h-npc")?.funds).toBe(9_850_000);
-    expect(resolved.narrative.culture?.heyas["h-npc"]?.activeEffects?.["p-1"]?.trainingMultiplier).toBeGreaterThanOrEqual(0.99);
+    expect(
+      resolved.narrative.culture?.heyas["h-npc"]?.activeEffects?.["p-1"]?.trainingMultiplier
+    ).toBeGreaterThanOrEqual(0.99);
     const feed = projectNPCAgentActivity(resolved as WorldState);
-    expect(feed.decisions.some((d) => d.category === "culture" && d.decision.includes("Cultural observance"))).toBe(true);
+    expect(
+      feed.decisions.some(
+        (d) => d.category === "culture" && d.decision.includes("Cultural observance")
+      )
+    ).toBe(true);
   });
 
   it("does not execute while the NPC culture domain cooldown is active", () => {

@@ -368,7 +368,11 @@ describe("findEligibleSuccessors (perf-audit A5)", () => {
       heyaHistory: [{ heyaId: "h1", joinWeek: 1 }],
     });
     const world = MockFactory.createWorld({
-      rikishi: new Map([["in-1", inside], ["al-1", alum], ["no-1", under]]),
+      rikishi: new Map([
+        ["in-1", inside],
+        ["al-1", alum],
+        ["no-1", under],
+      ]),
       heyas: new Map([
         ["h1", MockFactory.createHeya("h1", { rikishiIds: ["in-1"] })],
         ["h2", MockFactory.createHeya("h2", { rikishiIds: ["al-1", "no-1"] })],
@@ -428,7 +432,10 @@ describe("runHistoryUpdates career-win milestones (perf-audit A6)", () => {
     });
     const world = MockFactory.createWorld({
       year: 2030,
-      rikishi: new Map([["r-new", fresh], ["r-done", done]]),
+      rikishi: new Map([
+        ["r-new", fresh],
+        ["r-done", done],
+      ]),
       history: [],
     });
     const impact = runHistoryUpdates(world);
@@ -446,7 +453,11 @@ describe("phase01_week_welfare welfare_standards morale (perf-audit B1)", () => 
   function worldWithPolicies(policies: string[]): WorldState {
     return MockFactory.createWorld({
       heyas: new Map([["h1", MockFactory.createHeya("h1", { rikishiIds: [] })]]),
-      economy: { rikishiCouncil: { activePolicies: policies } as import("@/engine/types/world").EconomyState["rikishiCouncil"] }
+      economy: {
+        rikishiCouncil: {
+          activePolicies: policies,
+        } as import("@/engine/types/world").EconomyState["rikishiCouncil"],
+      },
     });
   }
 
@@ -495,13 +506,21 @@ describe("applyWeeklyDegeiko host selection (perf-audit B3)", () => {
   it("a retired rikishi still on the host roster is never chosen as host", () => {
     const guest = MockFactory.createRikishi({ id: "guest-a", heyaId: "heya-g" });
     const hostA = MockFactory.createRikishi({ id: "host-a", heyaId: "heya-h" });
-    const hostRet = MockFactory.createRikishi({ id: "host-ret", heyaId: "heya-h", isRetired: true });
+    const hostRet = MockFactory.createRikishi({
+      id: "host-ret",
+      heyaId: "heya-h",
+      isRetired: true,
+    });
     const world = MockFactory.createWorld({
       heyas: new Map([
         ["heya-g", MockFactory.createHeya("heya-g", { rikishiIds: ["guest-a"] })],
         ["heya-h", MockFactory.createHeya("heya-h", { rikishiIds: ["host-a", "host-ret"] })],
       ]),
-      rikishi: new Map([["guest-a", guest], ["host-a", hostA], ["host-ret", hostRet]]),
+      rikishi: new Map([
+        ["guest-a", guest],
+        ["host-a", hostA],
+        ["host-ret", hostRet],
+      ]),
       trainingState: new Map([
         [
           "heya-g",
@@ -532,7 +551,11 @@ describe("projectCornerAdvice match selection (perf-audit B4)", () => {
       { boutId: "m2", day: 6, eastRikishiId: "other", westRikishiId: "o1" } as MatchSchedule,
     ];
     const world = MockFactory.createWorld({
-      rikishi: new Map([["p1", p1], ["o1", o1], ["other", other]]),
+      rikishi: new Map([
+        ["p1", p1],
+        ["o1", o1],
+        ["other", other],
+      ]),
       heyas: new Map([
         ["h1", MockFactory.createHeya("h1", { rikishiIds: ["p1"] })],
         ["h2", MockFactory.createHeya("h2", { rikishiIds: ["o1", "other"] })],

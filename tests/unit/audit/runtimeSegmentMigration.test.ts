@@ -34,7 +34,7 @@ describe("WorldState runtime segment — structural contract", () => {
     for (const key of legacyKeys) {
       expect(
         key in world,
-        `legacy flat field "${key}" still present on world — migration incomplete`,
+        `legacy flat field "${key}" still present on world — migration incomplete`
       ).toBe(false);
     }
   });

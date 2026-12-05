@@ -23,9 +23,19 @@ describe("sponsor generator variety", () => {
   it("includes the real press outlets that define sumo media culture", () => {
     const names = new Set(sponsors.map((s) => s.displayName));
     const realMedia = [
-      "Nikkan Sports", "Sports Nippon", "Tokyo Sports", "Daily Sports",
-      "Sankei Sports", "Sports Hochi", "Yomiuri Shimbun", "Asahi Shimbun",
-      "Nippon TV", "TBS", "Fuji TV", "TV Asahi", "TV Tokyo",
+      "Nikkan Sports",
+      "Sports Nippon",
+      "Tokyo Sports",
+      "Daily Sports",
+      "Sankei Sports",
+      "Sports Hochi",
+      "Yomiuri Shimbun",
+      "Asahi Shimbun",
+      "Nippon TV",
+      "TBS",
+      "Fuji TV",
+      "TV Asahi",
+      "TV Tokyo",
     ];
     expect(realMedia.some((n) => names.has(n))).toBe(true);
   });
@@ -42,7 +52,11 @@ describe("sponsor generator variety", () => {
       if (/Bank|Securities|Insurance|Shinkin/.test(s.displayName)) {
         expect(s.industryTag).toBe("finance");
       }
-      if (/Shimbun|Sports Nippon|Nikkan Sports|Television|Broadcasting|TV|Publishing/.test(s.displayName)) {
+      if (
+        /Shimbun|Sports Nippon|Nikkan Sports|Television|Broadcasting|TV|Publishing/.test(
+          s.displayName
+        )
+      ) {
         expect(s.industryTag).toBe("media");
       }
     }

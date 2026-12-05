@@ -75,7 +75,7 @@ export interface MatchmakingRules {
   allowRepeatsWhenForced: boolean;
 }
 
-/** d e f a u l t_ m a t c h m a k i n g_ r u l e s. */
+/** Default pairing constraints and scoring rules for torikumi matchmaking. */
 export const DEFAULT_MATCHMAKING_RULES: MatchmakingRules = {
   avoidSameHeya: true,
   avoidRepeatOpponents: true,
@@ -152,11 +152,15 @@ function assignSides(
 
 // ── Public: scorePairing ───────────────────────────────────────────────────────
 
+/** True for maegashira ranked M1–M4, the joi-jin scheduling band. */
+function isJoiMaegashira(r: Rikishi): boolean {
+  return r.rank === "maegashira" && (r.rankNumber ?? 99) <= M1_TO_M4_THRESHOLD;
+}
+
 /**
- * Score a pairing between two rikishi.
- * Returns null if a hard rule is violated (unless allowed by caller).
+ * Scores a candidate pairing and returns null when a hard pairing rule rejects it.
  *
- * Algorithm:
+ * Evaluation order:
  * 1. Check for same rikishi (reject)
  * 2. Check for same heya (reject if rule enabled)
  * 3. Check for repeat opponents (reject if rule enabled)
@@ -181,10 +185,6 @@ function assignSides(
  * if (pairing) console.log(`Score: ${pairing.score}, Reasons: ${pairing.reasons.join(", ")}`);
  * ```
  */
-function isJoiMaegashira(r: Rikishi): boolean {
-  return r.rank === "maegashira" && (r.rankNumber ?? 99) <= M1_TO_M4_THRESHOLD;
-}
-
 export function scorePairing(args: {
   basho: BashoState;
   a: Rikishi;

@@ -29,7 +29,8 @@ function makeWorld(opts?: {
   const east = makeRikishi("east", opts?.east);
   const west = makeRikishi("west", opts?.west);
 
-  const world: Partial<WorldState> = {    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
+  const world: Partial<WorldState> = {
+    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
     rikishi: new Map([
       ["east", east],
       ["west", west],
@@ -40,23 +41,24 @@ function makeWorld(opts?: {
     calendar: { currentWeek: 1, month: 1, currentDay: opts?.day ?? 7 },
     competition: {
       basho: {
-      id: "test-basho",
-      year: 2025,
-      day: opts?.day ?? 7,
-      bashoName: "hatsu" as BashoName,
-      bashoNumber: 1,
-      matches: [],
-      standings:
-        opts?.standings ??
-        new Map([
-          ["east", { wins: 0, losses: 0, absences: 0 }],
-          ["west", { wins: 0, losses: 0, absences: 0 }],
-        ]),
-      isActive: true,
-    },
+        id: "test-basho",
+        year: 2025,
+        day: opts?.day ?? 7,
+        bashoName: "hatsu" as BashoName,
+        bashoNumber: 1,
+        matches: [],
+        standings:
+          opts?.standings ??
+          new Map([
+            ["east", { wins: 0, losses: 0, absences: 0 }],
+            ["west", { wins: 0, losses: 0, absences: 0 }],
+          ]),
+        isActive: true,
+      },
     },
     history: {
-    ledger: [] } as unknown as WorldState["history"],
+      ledger: [],
+    } as unknown as WorldState["history"],
   };
 
   const result: BoutResult = {

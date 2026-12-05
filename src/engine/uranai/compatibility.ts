@@ -9,7 +9,8 @@ import {
   type SukuyoRelationship,
 } from "@/engine/uranai/calculations";
 
-export type CompatibilityBand = "harmonious" | "supportive" | "neutral" | "challenging" | "volatile";
+export type CompatibilityBand =
+  "harmonious" | "supportive" | "neutral" | "challenging" | "volatile";
 
 export interface AishoCompatibility {
   score: number;
@@ -35,15 +36,48 @@ export interface AishoCompatibilityScore {
   ba: SukuyoRelationship;
 }
 
-const GENERATING: Record<string, string> = { water: "wood", wood: "fire", fire: "earth", earth: "metal", metal: "water" };
-const CONTROLLING: Record<string, string> = { water: "fire", fire: "metal", metal: "wood", wood: "earth", earth: "water" };
-const WESTERN_ELEMENT: Record<string, "fire" | "earth" | "air" | "water"> = {
-  aries: "fire", leo: "fire", sagittarius: "fire",
-  taurus: "earth", virgo: "earth", capricorn: "earth",
-  gemini: "air", libra: "air", aquarius: "air",
-  cancer: "water", scorpio: "water", pisces: "water",
+const GENERATING: Record<string, string> = {
+  water: "wood",
+  wood: "fire",
+  fire: "earth",
+  earth: "metal",
+  metal: "water",
 };
-const ANIMALS = ["rat","ox","tiger","rabbit","dragon","snake","horse","goat","monkey","rooster","dog","pig"];
+const CONTROLLING: Record<string, string> = {
+  water: "fire",
+  fire: "metal",
+  metal: "wood",
+  wood: "earth",
+  earth: "water",
+};
+const WESTERN_ELEMENT: Record<string, "fire" | "earth" | "air" | "water"> = {
+  aries: "fire",
+  leo: "fire",
+  sagittarius: "fire",
+  taurus: "earth",
+  virgo: "earth",
+  capricorn: "earth",
+  gemini: "air",
+  libra: "air",
+  aquarius: "air",
+  cancer: "water",
+  scorpio: "water",
+  pisces: "water",
+};
+const ANIMALS = [
+  "rat",
+  "ox",
+  "tiger",
+  "rabbit",
+  "dragon",
+  "snake",
+  "horse",
+  "goat",
+  "monkey",
+  "rooster",
+  "dog",
+  "pig",
+];
 
 function band(score: number): CompatibilityBand {
   if (score >= 2) return "harmonious";
@@ -79,7 +113,13 @@ interface PersonCompatibilityProfile {
 }
 
 const compatibilityProfiles = new WeakMap<PersonIdentity, PersonCompatibilityProfile>();
-const pairScoreCache = new WeakMap<PersonIdentity, WeakMap<PersonIdentity, { withBlood?: AishoCompatibilityScore; withoutBlood?: AishoCompatibilityScore }>>();
+const pairScoreCache = new WeakMap<
+  PersonIdentity,
+  WeakMap<
+    PersonIdentity,
+    { withBlood?: AishoCompatibilityScore; withoutBlood?: AishoCompatibilityScore }
+  >
+>();
 
 function compatibilityProfile(person: PersonIdentity): PersonCompatibilityProfile {
   const cached = compatibilityProfiles.get(person);
@@ -129,36 +169,64 @@ function evaluatePair(
   const diff = Math.abs(ANIMALS.indexOf(profileA.animal) - ANIMALS.indexOf(profileB.animal)) % 12;
   let etoDelta = 0;
   let etoRelation: PairEvaluation["etoRelation"] = "neutral";
-  if (diff === 0) { etoDelta = 0.25; etoRelation = "shared"; }
-  else if (diff === 4 || diff === 8) { etoDelta = 1; etoRelation = "trine"; }
-  else if (diff === 6) { etoDelta = -1.25; etoRelation = "opposition"; }
+  if (diff === 0) {
+    etoDelta = 0.25;
+    etoRelation = "shared";
+  } else if (diff === 4 || diff === 8) {
+    etoDelta = 1;
+    etoRelation = "trine";
+  } else if (diff === 6) {
+    etoDelta = -1.25;
+    etoRelation = "opposition";
+  }
 
   let nineDelta = profileA.nineElement === profileB.nineElement ? 0.25 : 0;
-  let nineRelation: PairEvaluation["nineRelation"] = profileA.nineElement === profileB.nineElement ? "shared" : "neutral";
-  if (GENERATING[profileA.nineElement] === profileB.nineElement || GENERATING[profileB.nineElement] === profileA.nineElement) {
+  let nineRelation: PairEvaluation["nineRelation"] =
+    profileA.nineElement === profileB.nineElement ? "shared" : "neutral";
+  if (
+    GENERATING[profileA.nineElement] === profileB.nineElement ||
+    GENERATING[profileB.nineElement] === profileA.nineElement
+  ) {
     nineDelta = 0.75;
     nineRelation = "generating";
-  } else if (CONTROLLING[profileA.nineElement] === profileB.nineElement || CONTROLLING[profileB.nineElement] === profileA.nineElement) {
+  } else if (
+    CONTROLLING[profileA.nineElement] === profileB.nineElement ||
+    CONTROLLING[profileB.nineElement] === profileA.nineElement
+  ) {
     nineDelta = -0.75;
     nineRelation = "controlling";
   }
 
   const westernHarmony =
-    profileA.westernSign === profileB.westernSign || profileA.westernElement === profileB.westernElement ||
-    ((profileA.westernElement === "fire" || profileA.westernElement === "air") && (profileB.westernElement === "fire" || profileB.westernElement === "air")) ||
-    ((profileA.westernElement === "earth" || profileA.westernElement === "water") && (profileB.westernElement === "earth" || profileB.westernElement === "water"));
-  const westernDelta = profileA.westernSign === profileB.westernSign ? 0.75 : westernHarmony ? 0.5 : -0.25;
+    profileA.westernSign === profileB.westernSign ||
+    profileA.westernElement === profileB.westernElement ||
+    ((profileA.westernElement === "fire" || profileA.westernElement === "air") &&
+      (profileB.westernElement === "fire" || profileB.westernElement === "air")) ||
+    ((profileA.westernElement === "earth" || profileA.westernElement === "water") &&
+      (profileB.westernElement === "earth" || profileB.westernElement === "water"));
+  const westernDelta =
+    profileA.westernSign === profileB.westernSign ? 0.75 : westernHarmony ? 0.5 : -0.25;
   const westernRelation: PairEvaluation["westernRelation"] =
-    profileA.westernSign === profileB.westernSign ? "shared" : westernHarmony ? "sympathetic" : "contrasting";
+    profileA.westernSign === profileB.westernSign
+      ? "shared"
+      : westernHarmony
+        ? "sympathetic"
+        : "contrasting";
 
   const ab = sukuyoRelationship(profileA.mansionInfo, profileB.mansionInfo);
   const ba = sukuyoRelationship(profileB.mansionInfo, profileA.mansionInfo);
   const sukuyoDelta =
-    ab.family === "eishin" ? 0.75 :
-    ab.family === "mei" ? 0.4 :
-    ab.family === "yusui" ? 0.25 :
-    ab.family === "gyotai" ? 0 :
-    ab.family === "kisei" ? -0.15 : -0.5;
+    ab.family === "eishin"
+      ? 0.75
+      : ab.family === "mei"
+        ? 0.4
+        : ab.family === "yusui"
+          ? 0.25
+          : ab.family === "gyotai"
+            ? 0
+            : ab.family === "kisei"
+              ? -0.15
+              : -0.5;
 
   let score = etoDelta + nineDelta + westernDelta + sukuyoDelta;
   let bloodNote: string | undefined;
@@ -248,25 +316,39 @@ export function assessAishoCompatibility(
 ): AishoCompatibility {
   const evaluation = evaluatePair(a, b, options);
   const etoNote =
-    evaluation.etoRelation === "shared" ? `shared ${evaluation.animalA} year` :
-    evaluation.etoRelation === "trine" ? `${evaluation.animalA}/${evaluation.animalB} trine harmony` :
-    evaluation.etoRelation === "opposition" ? `${evaluation.animalA}/${evaluation.animalB} opposition` :
-    `${evaluation.animalA}/${evaluation.animalB} neutral branches`;
+    evaluation.etoRelation === "shared"
+      ? `shared ${evaluation.animalA} year`
+      : evaluation.etoRelation === "trine"
+        ? `${evaluation.animalA}/${evaluation.animalB} trine harmony`
+        : evaluation.etoRelation === "opposition"
+          ? `${evaluation.animalA}/${evaluation.animalB} opposition`
+          : `${evaluation.animalA}/${evaluation.animalB} neutral branches`;
   const nineNote =
-    evaluation.nineRelation === "shared" ? `shared ${evaluation.nineElementA} star element` :
-    evaluation.nineRelation === "generating" ? `${evaluation.nineElementA}/${evaluation.nineElementB} generating cycle` :
-    evaluation.nineRelation === "controlling" ? `${evaluation.nineElementA}/${evaluation.nineElementB} controlling cycle` :
-    "no strong elemental relation";
+    evaluation.nineRelation === "shared"
+      ? `shared ${evaluation.nineElementA} star element`
+      : evaluation.nineRelation === "generating"
+        ? `${evaluation.nineElementA}/${evaluation.nineElementB} generating cycle`
+        : evaluation.nineRelation === "controlling"
+          ? `${evaluation.nineElementA}/${evaluation.nineElementB} controlling cycle`
+          : "no strong elemental relation";
   const westernNote =
-    evaluation.westernRelation === "shared" ? `shared ${evaluation.westernSignA}` :
-    evaluation.westernRelation === "sympathetic" ? `${evaluation.westernSignA}/${evaluation.westernSignB} sympathetic elements` :
-    `${evaluation.westernSignA}/${evaluation.westernSignB} contrasting elements`;
+    evaluation.westernRelation === "shared"
+      ? `shared ${evaluation.westernSignA}`
+      : evaluation.westernRelation === "sympathetic"
+        ? `${evaluation.westernSignA}/${evaluation.westernSignB} sympathetic elements`
+        : `${evaluation.westernSignA}/${evaluation.westernSignB} contrasting elements`;
   const sukuyoNote = `${evaluation.mansionA.han}/${evaluation.mansionB.han}: A→B ${evaluation.ab.role}, B→A ${evaluation.ba.role}, ${evaluation.ab.family}/${evaluation.ab.distanceBand}; directional folklore, not a relationship verdict`;
 
   return {
     score: evaluation.score,
     band: evaluation.band,
-    dimensions: { eto: etoNote, nineStarKi: nineNote, western: westernNote, sukuyo: sukuyoNote, bloodType: evaluation.bloodNote },
+    dimensions: {
+      eto: etoNote,
+      nineStarKi: nineNote,
+      western: westernNote,
+      sukuyo: sukuyoNote,
+      bloodType: evaluation.bloodNote,
+    },
     explanation: `Traditional compatibility folklore reads this pairing as ${evaluation.band} (${etoNote}; ${nineNote}; ${westernNote}; ${sukuyoNote}${evaluation.bloodNote ? `; ${evaluation.bloodNote}` : ""}). It is cultural vocabulary only and never an objective ability or personality judgment.`,
     objectiveAbilityEffect: false,
   };

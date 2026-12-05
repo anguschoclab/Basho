@@ -7,9 +7,20 @@ describe("youth academy person identity", () => {
   it("mints identity at intake and carries it unchanged into promotion", () => {
     const heya = MockFactory.createHeya("h-academy", {
       rikishiIds: [],
-      youthAcademy: { level: 1, prospects: [], totalGraduated: 0, budget: 0, staff: [], lastIntakeYear: 0 },
+      youthAcademy: {
+        level: 1,
+        prospects: [],
+        totalGraduated: 0,
+        budget: 0,
+        staff: [],
+        lastIntakeYear: 0,
+      },
     });
-    let world = MockFactory.createWorld({ seed: "academy-id", year: 2026, heyas: new Map([["h-academy", heya]]) });
+    let world = MockFactory.createWorld({
+      seed: "academy-id",
+      year: 2026,
+      heyas: new Map([["h-academy", heya]]),
+    });
     world = resolveImpacts(world, [generateYearlyIntake(world, "h-academy")]);
     const prospect = world.heyas.get("h-academy")?.youthAcademy?.prospects[0];
     expect(prospect?.personId).toBeTruthy();

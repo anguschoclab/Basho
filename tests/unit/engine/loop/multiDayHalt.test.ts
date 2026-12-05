@@ -24,7 +24,10 @@ vi.mock("@/engine/core/world", () => ({
 }));
 import * as worldEngine from "@/engine/core/world";
 
-const base = { decisions: { pendingCrisis: undefined, pendingDecisions: [] }, narrative: { events: { version: "1.0.0", log: [], dedupe: {} } } } as unknown as WorldState;
+const base = {
+  decisions: { pendingCrisis: undefined, pendingDecisions: [] },
+  narrative: { events: { version: "1.0.0", log: [], dedupe: {} } },
+} as unknown as WorldState;
 
 describe("shouldHaltAdvance", () => {
   it("does not halt when there is no blocking decision", () => {
@@ -33,8 +36,15 @@ describe("shouldHaltAdvance", () => {
   it("halts when a pendingCrisis exists", () => {
     const w = {
       ...base,
-      decisions: { ...base.decisions,
-        pendingCrisis: { id: "c1", type: "loop_decision", title: "x", description: "x", options: [] },
+      decisions: {
+        ...base.decisions,
+        pendingCrisis: {
+          id: "c1",
+          type: "loop_decision",
+          title: "x",
+          description: "x",
+          options: [],
+        },
       },
     } as unknown as WorldState;
     expect(shouldHaltAdvance(w)).toBe(true);
@@ -42,10 +52,11 @@ describe("shouldHaltAdvance", () => {
   it("halts when a required pendingDecision exists even without a crisis", () => {
     const w = {
       ...base,
-      decisions: { ...base.decisions,
+      decisions: {
+        ...base.decisions,
         pendingDecisions: [
-        { id: "d1", type: "x", description: "x", deadlineWeek: 1, required: true, options: [] },
-      ],
+          { id: "d1", type: "x", description: "x", deadlineWeek: 1, required: true, options: [] },
+        ],
       },
     } as unknown as WorldState;
     expect(shouldHaltAdvance(w)).toBe(true);
@@ -55,11 +66,18 @@ describe("shouldHaltAdvance", () => {
   it("halts when pendingDecisions has a required decision AND pendingCrisis is already set", () => {
     const w = {
       ...base,
-      decisions: { ...base.decisions,
-        pendingCrisis: { id: "c1", type: "loop_decision", title: "x", description: "x", options: [] },
+      decisions: {
+        ...base.decisions,
+        pendingCrisis: {
+          id: "c1",
+          type: "loop_decision",
+          title: "x",
+          description: "x",
+          options: [],
+        },
         pendingDecisions: [
-        { id: "d2", type: "y", description: "y", deadlineWeek: 2, required: true, options: [] },
-      ],
+          { id: "d2", type: "y", description: "y", deadlineWeek: 2, required: true, options: [] },
+        ],
       },
     } as unknown as WorldState;
     expect(shouldHaltAdvance(w)).toBe(true);
@@ -68,10 +86,11 @@ describe("shouldHaltAdvance", () => {
   it("does not halt when pendingDecisions has only non-required decisions", () => {
     const w = {
       ...base,
-      decisions: { ...base.decisions,
+      decisions: {
+        ...base.decisions,
         pendingDecisions: [
-        { id: "d1", type: "x", description: "x", deadlineWeek: 1, required: false, options: [] },
-      ],
+          { id: "d1", type: "x", description: "x", deadlineWeek: 1, required: false, options: [] },
+        ],
       },
     } as unknown as WorldState;
     expect(shouldHaltAdvance(w)).toBe(false);
@@ -80,10 +99,7 @@ describe("shouldHaltAdvance", () => {
   it("does not halt when pendingDecisions is empty and no pendingCrisis", () => {
     const w = {
       ...base,
-      decisions: { ...base.decisions,
-        pendingDecisions: [],
-        pendingCrisis: undefined,
-      },
+      decisions: { ...base.decisions, pendingDecisions: [], pendingCrisis: undefined },
     } as unknown as WorldState;
     expect(shouldHaltAdvance(w)).toBe(false);
   });
@@ -91,10 +107,7 @@ describe("shouldHaltAdvance", () => {
   it("resolved decisions (removed from pendingDecisions) do not halt", () => {
     const w = {
       ...base,
-      decisions: { ...base.decisions,
-        pendingDecisions: [],
-        pendingCrisis: undefined,
-      },
+      decisions: { ...base.decisions, pendingDecisions: [], pendingCrisis: undefined },
     } as unknown as WorldState;
     expect(shouldHaltAdvance(w)).toBe(false);
   });
@@ -175,24 +188,24 @@ describe("advanceOneDay halt behavior", () => {
         ["r-west", west as unknown as Rikishi],
       ]),
       narrative: {
-      events: {
-        version: "1.0.0",
-        dedupe: {},
-        log: [
-          {
-            id: "e1",
-            type: "BASHO_RESULT",
-            year: 2030,
-            week: 5,
-            phase: "interim",
-            category: "basho",
-            importance: "headline",
-            scope: "world",
-            title: "t",
-            summary: "s",
-          },
-        ],
-      } as never,
+        events: {
+          version: "1.0.0",
+          dedupe: {},
+          log: [
+            {
+              id: "e1",
+              type: "BASHO_RESULT",
+              year: 2030,
+              week: 5,
+              phase: "interim",
+              category: "basho",
+              importance: "headline",
+              scope: "world",
+              title: "t",
+              summary: "s",
+            },
+          ],
+        } as never,
       },
     });
 
@@ -263,7 +276,10 @@ describe("advanceOneDay halt behavior", () => {
     // roll takes two ticks: detectDueDecisions reads world.week from the
     // incoming world, so the first rolled tick writes week: 11 (and stays
     // unblocked — the w10 id is resolved), the second mints w11.
-    const rolled = advanceOneDay({ ...next, runtime: { ...next.runtime, daysSinceLastWeeklyTick: 6 } });
+    const rolled = advanceOneDay({
+      ...next,
+      runtime: { ...next.runtime, daysSinceLastWeeklyTick: 6 },
+    });
     expect(rolled.week).toBe(11);
     expect(rolled.decisions.pendingCrisis).toBeUndefined();
     const reblocked = advanceOneDay(rolled);
@@ -316,7 +332,9 @@ describe("advanceOneDay halt behavior", () => {
     const crisisId = next.decisions.pendingCrisis?.id;
     expect(crisisId).toBe("insolvency-test-seed-y2026-w10");
     // The expired queue decision is consumed…
-    expect((next.decisions.pendingDecisions ?? []).some((d) => d.id === "training-y2026-w9")).toBe(false);
+    expect((next.decisions.pendingDecisions ?? []).some((d) => d.id === "training-y2026-w9")).toBe(
+      false
+    );
     // …but the promoted crisis decision must still be queued — the modal
     // resolves it via resolveLoopDecision's pendingDecisions lookup.
     expect((next.decisions.pendingDecisions ?? []).some((d) => d.id === crisisId)).toBe(true);

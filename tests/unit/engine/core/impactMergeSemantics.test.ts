@@ -30,7 +30,9 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
     const withR = { ...world, rikishi: new Map([[r.id, r]]) };
 
     const i1 = createImpactBuilder("t1").updateRikishi(r.id, { injured: true }).build();
-    const i2 = createImpactBuilder("t2").updateRikishi(r.id, { popularity: 99 } as never).build();
+    const i2 = createImpactBuilder("t2")
+      .updateRikishi(r.id, { popularity: 99 } as never)
+      .build();
     const out = resolveImpacts(withR, [i1, i2]);
     const merged = out.rikishi.get(r.id)!;
     expect(merged.injured).toBe(true);
@@ -94,8 +96,12 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
     // Same segmentation-critical guarantee as runtimeUpdates: the eight
     // recruitment fields were independent top-level world fields before the
     // move; granular merging preserves exactly that composability.
-    const i1 = createImpactBuilder("t1").updateRecruitment({ npcScoutingPriorities: { h1: "active" } }).build();
-    const i2 = createImpactBuilder("t2").updateRecruitment({ perceptionCache: { h1: {} as never } }).build();
+    const i1 = createImpactBuilder("t1")
+      .updateRecruitment({ npcScoutingPriorities: { h1: "active" } })
+      .build();
+    const i2 = createImpactBuilder("t2")
+      .updateRecruitment({ perceptionCache: { h1: {} as never } })
+      .build();
     const merged = mergeImpacts([i1, i2]);
     expect(merged.recruitmentUpdates?.npcScoutingPriorities?.h1).toBe("active");
     expect(merged.recruitmentUpdates?.perceptionCache?.h1).toEqual({});
@@ -106,7 +112,9 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
     world.recruitment.npcScoutingPriorities = { h1: "passive" };
     world.recruitment.playerKnowledge = { scouting: {}, bookmarks: [] };
 
-    const i1 = createImpactBuilder("t1").updateRecruitment({ npcScoutingPriorities: { h1: "aggressive" } }).build();
+    const i1 = createImpactBuilder("t1")
+      .updateRecruitment({ npcScoutingPriorities: { h1: "aggressive" } })
+      .build();
     const out = resolveImpacts(world, [i1]);
     // The written subfield updates; the untouched sibling survives.
     expect(out.recruitment.npcScoutingPriorities?.h1).toBe("aggressive");
@@ -115,8 +123,12 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
 
   it("recruitmentUpdates last-write-wins per key across a batch", () => {
     const world = MockFactory.createWorld();
-    const i1 = createImpactBuilder("t1").updateRecruitment({ npcScoutingPriorities: { h1: "active" } }).build();
-    const i2 = createImpactBuilder("t2").updateRecruitment({ npcScoutingPriorities: { h1: "none" } }).build();
+    const i1 = createImpactBuilder("t1")
+      .updateRecruitment({ npcScoutingPriorities: { h1: "active" } })
+      .build();
+    const i2 = createImpactBuilder("t2")
+      .updateRecruitment({ npcScoutingPriorities: { h1: "none" } })
+      .build();
     const out = resolveImpacts(world, [i1, i2]);
     expect(out.recruitment.npcScoutingPriorities?.h1).toBe("none");
   });
@@ -125,7 +137,9 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
     // Same segmentation-critical guarantee as the prior channels: the nine
     // economy fields were independent top-level world fields before the
     // move; granular merging preserves exactly that composability.
-    const i1 = createImpactBuilder("t1").updateEconomy({ mediaState: { version: "1.0.0" } as never }).build();
+    const i1 = createImpactBuilder("t1")
+      .updateEconomy({ mediaState: { version: "1.0.0" } as never })
+      .build();
     const i2 = createImpactBuilder("t2").updateEconomy({ governanceLog: [] }).build();
     const merged = mergeImpacts([i1, i2]);
     expect(merged.economyUpdates?.mediaState).toEqual({ version: "1.0.0" });
@@ -137,7 +151,9 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
     world.economy.governanceLog = [];
     world.economy.encouragementLog = [{ from: "a", to: "b", basho: "x" }];
 
-    const i1 = createImpactBuilder("t1").updateEconomy({ governanceLog: [{ id: "r1" } as never] }).build();
+    const i1 = createImpactBuilder("t1")
+      .updateEconomy({ governanceLog: [{ id: "r1" } as never] })
+      .build();
     const out = resolveImpacts(world, [i1]);
     // The written subfield updates; the untouched sibling survives.
     expect(out.economy.governanceLog).toHaveLength(1);
@@ -147,7 +163,9 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
   it("economyUpdates last-write-wins per key across a batch", () => {
     const world = MockFactory.createWorld();
     const i1 = createImpactBuilder("t1").updateEconomy({ governanceLog: [] }).build();
-    const i2 = createImpactBuilder("t2").updateEconomy({ governanceLog: [{ id: "r2" } as never] }).build();
+    const i2 = createImpactBuilder("t2")
+      .updateEconomy({ governanceLog: [{ id: "r2" } as never] })
+      .build();
     const out = resolveImpacts(world, [i1, i2]);
     expect(out.economy.governanceLog).toHaveLength(1);
   });
@@ -156,7 +174,9 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
     // Same segmentation-critical guarantee as the prior channels: the ten
     // history fields were independent top-level world fields before the
     // move; granular merging preserves exactly that composability.
-    const i1 = createImpactBuilder("t1").updateHistory({ records: { annualWinsBoard: [] } as never }).build();
+    const i1 = createImpactBuilder("t1")
+      .updateHistory({ records: { annualWinsBoard: [] } as never })
+      .build();
     const i2 = createImpactBuilder("t2").updateHistory({ awardLog: [] }).build();
     const merged = mergeImpacts([i1, i2]);
     expect(merged.historyUpdates?.records).toEqual({ annualWinsBoard: [] });
@@ -177,7 +197,9 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
 
   it("historyUpdates last-write-wins per key across a batch", () => {
     const world = MockFactory.createWorld();
-    const i1 = createImpactBuilder("t1").updateHistory({ globalKimariteStats: { yorikiri: 1 } }).build();
+    const i1 = createImpactBuilder("t1")
+      .updateHistory({ globalKimariteStats: { yorikiri: 1 } })
+      .build();
     const i2 = createImpactBuilder("t2").updateHistory({ globalKimariteStats: {} }).build();
     const out = resolveImpacts(world, [i1, i2]);
     expect(out.history.globalKimariteStats).toEqual({});
@@ -185,7 +207,9 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
 
   it("a later collection add supersedes an earlier delete of the same entity", () => {
     const del = createImpactBuilder("t1").deleteHeya("h1").build();
-    const add = createImpactBuilder("t2").addHeya({ id: "h1" } as never).build();
+    const add = createImpactBuilder("t2")
+      .addHeya({ id: "h1" } as never)
+      .build();
     const merged = mergeImpacts([del, add]);
     // Delete was superseded — the add survives, the delete is dropped.
     const deletes = (merged.deletedEntities as Record<string, string[]> | undefined)?.heyaIds ?? [];
@@ -193,7 +217,9 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
   });
 
   it("a later delete supersedes an earlier collection add of the same entity", () => {
-    const add = createImpactBuilder("t1").addHeya({ id: "h1" } as never).build();
+    const add = createImpactBuilder("t1")
+      .addHeya({ id: "h1" } as never)
+      .build();
     const del = createImpactBuilder("t2").deleteHeya("h1").build();
     const merged = mergeImpacts([add, del]);
     const adds = (merged.collections as Record<string, unknown[]> | undefined)?.heyaToAdd ?? [];
@@ -203,26 +229,51 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
   });
 
   it("historicalRikishi updates are full replacement — last writer wins wholesale", () => {
-    const i1 = createImpactBuilder("t1").updateHistoricalRikishi("r1", { a: 1 } as never).build();
-    const i2 = createImpactBuilder("t2").updateHistoricalRikishi("r1", { b: 2 } as never).build();
+    const i1 = createImpactBuilder("t1")
+      .updateHistoricalRikishi("r1", { a: 1 } as never)
+      .build();
+    const i2 = createImpactBuilder("t2")
+      .updateHistoricalRikishi("r1", { b: 2 } as never)
+      .build();
     const merged = mergeImpacts([i1, i2]);
-    const update = merged.entities?.historicalRikishiUpdates?.get("r1") as unknown as Record<string, unknown>;
+    const update = merged.entities?.historicalRikishiUpdates?.get("r1") as unknown as Record<
+      string,
+      unknown
+    >;
     // No merge of {a:1} and {b:2} — the second replaces the first entirely.
     expect(update).toEqual({ b: 2 });
   });
 
   it("culture record patches merge key-by-key instead of discarding sibling receipts", () => {
     const date = { year: 2026, month: 1, day: 2 };
-    const i1 = createImpactBuilder("t1").patchHeyaCulture("h", {
-      receipts: {
-        first: { actionKey: "first", heyaId: "h", targetPersonId: "p", date, kind: "ritual", resultBand: "accepted" },
-      },
-    }).build();
-    const i2 = createImpactBuilder("t2").patchHeyaCulture("h", {
-      receipts: {
-        second: { actionKey: "second", heyaId: "h", targetPersonId: "p", date, kind: "birthday", resultBand: "completed" },
-      },
-    }).build();
+    const i1 = createImpactBuilder("t1")
+      .patchHeyaCulture("h", {
+        receipts: {
+          first: {
+            actionKey: "first",
+            heyaId: "h",
+            targetPersonId: "p",
+            date,
+            kind: "ritual",
+            resultBand: "accepted",
+          },
+        },
+      })
+      .build();
+    const i2 = createImpactBuilder("t2")
+      .patchHeyaCulture("h", {
+        receipts: {
+          second: {
+            actionKey: "second",
+            heyaId: "h",
+            targetPersonId: "p",
+            date,
+            kind: "birthday",
+            resultBand: "completed",
+          },
+        },
+      })
+      .build();
     const merged = mergeImpacts([i1, i2]);
     const receipts = merged.culturePatches?.get("h")?.receipts ?? {};
     expect(Object.keys(receipts).sort()).toEqual(["first", "second"]);
@@ -246,7 +297,9 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
       "untouched|pair": 5,
       "touched|pair": 2,
     });
-    expect(world.narrative.culture?.heyas.h.interactionFamiliarity).toEqual({ "untouched|pair": 5 });
+    expect(world.narrative.culture?.heyas.h.interactionFamiliarity).toEqual({
+      "untouched|pair": 5,
+    });
   });
 
   it("resolveImpacts never mutates the input world — results are new object graphs", () => {
@@ -282,11 +335,11 @@ describe("conflicting nested writes — loud rejection (Wave 6 item 2)", () => {
   it("does not warn for disjoint writes on the same entity", () => {
     const warnSpy = vi.spyOn(logger, "warn").mockImplementation(() => {});
     const i1 = createImpactBuilder("t1").updateRikishi("r1", { injured: true }).build();
-    const i2 = createImpactBuilder("t2").updateRikishi("r1", { popularity: 9 } as never).build();
+    const i2 = createImpactBuilder("t2")
+      .updateRikishi("r1", { popularity: 9 } as never)
+      .build();
     mergeImpacts([i1, i2]);
-    expect(
-      warnSpy.mock.calls.some((c) => String(c[0]).includes("lossy nested write"))
-    ).toBe(false);
+    expect(warnSpy.mock.calls.some((c) => String(c[0]).includes("lossy nested write"))).toBe(false);
     warnSpy.mockRestore();
   });
 
@@ -296,9 +349,7 @@ describe("conflicting nested writes — loud rejection (Wave 6 item 2)", () => {
     const i1 = createImpactBuilder("t1").updateRikishi("r1", { stats: shared }).build();
     const i2 = createImpactBuilder("t2").updateRikishi("r1", { stats: shared }).build();
     mergeImpacts([i1, i2]);
-    expect(
-      warnSpy.mock.calls.some((c) => String(c[0]).includes("lossy nested write"))
-    ).toBe(false);
+    expect(warnSpy.mock.calls.some((c) => String(c[0]).includes("lossy nested write"))).toBe(false);
     warnSpy.mockRestore();
   });
 });
@@ -321,11 +372,12 @@ describe("lossy-write discrimination — ambiguous superset replacement does not
   });
 });
 
-
 describe("competitionUpdates segment channel — migration infrastructure", () => {
   it("competitionUpdates merge key-level — disjoint subfield writes compose without clobbering", () => {
     const i1 = createImpactBuilder("c1").updateCompetition({ yokozunaVacancyStreak: 2 }).build();
-    const i2 = createImpactBuilder("c2").updateCompetition({ boutTactics: { r1: "defensive" } }).build();
+    const i2 = createImpactBuilder("c2")
+      .updateCompetition({ boutTactics: { r1: "defensive" } })
+      .build();
     const merged = mergeImpacts([i1, i2]);
     expect(merged.competitionUpdates?.yokozunaVacancyStreak).toBe(2);
     expect(merged.competitionUpdates?.boutTactics).toEqual({ r1: "defensive" });
@@ -359,7 +411,9 @@ describe("competitionUpdates segment channel — migration infrastructure", () =
 
 describe("decisionsUpdates segment channel — migration infrastructure", () => {
   it("decisionsUpdates merge key-level — disjoint subfield writes compose without clobbering", () => {
-    const i1 = createImpactBuilder("d1").updateDecisions({ resolvedDecisionIds: ["a"] }).build();
+    const i1 = createImpactBuilder("d1")
+      .updateDecisions({ resolvedDecisionIds: ["a"] })
+      .build();
     const i2 = createImpactBuilder("d2").updateDecisions({ pendingDecisions: [] }).build();
     const merged = mergeImpacts([i1, i2]);
     expect(merged.decisionsUpdates?.resolvedDecisionIds).toEqual(["a"]);
@@ -372,15 +426,21 @@ describe("decisionsUpdates segment channel — migration infrastructure", () => 
       resolvedDecisionIds: ["x"],
       pendingDegeikoInvites: [],
     };
-    const i1 = createImpactBuilder("d1").updateDecisions({ resolvedDecisionIds: ["y"] }).build();
+    const i1 = createImpactBuilder("d1")
+      .updateDecisions({ resolvedDecisionIds: ["y"] })
+      .build();
     const out = resolveImpacts(world, [i1]);
     expect(out.decisions?.resolvedDecisionIds).toEqual(["y"]);
     expect(out.decisions?.pendingDegeikoInvites).toEqual([]);
   });
 
   it("narrativeUpdates merge key-by-key — two impacts compose without clobbering", () => {
-    const i1 = createImpactBuilder("n1").updateNarrative({ chainCooldowns: { c1: 5 } }).build();
-    const i2 = createImpactBuilder("n2").updateNarrative({ rivalriesState: { version: "1.0.0" as const, pairs: {} } }).build();
+    const i1 = createImpactBuilder("n1")
+      .updateNarrative({ chainCooldowns: { c1: 5 } })
+      .build();
+    const i2 = createImpactBuilder("n2")
+      .updateNarrative({ rivalriesState: { version: "1.0.0" as const, pairs: {} } })
+      .build();
     const merged = mergeImpacts([i1, i2]);
     expect(merged.narrativeUpdates?.chainCooldowns).toEqual({ c1: 5 });
     expect(merged.narrativeUpdates?.rivalriesState).toEqual({ version: "1.0.0", pairs: {} });
@@ -393,7 +453,9 @@ describe("decisionsUpdates segment channel — migration infrastructure", () => 
       chainCooldowns: { c1: 5 },
       activeChains: {},
     };
-    const i1 = createImpactBuilder("n1").updateNarrative({ chainCooldowns: { c2: 7 } }).build();
+    const i1 = createImpactBuilder("n1")
+      .updateNarrative({ chainCooldowns: { c2: 7 } })
+      .build();
     const out = resolveImpacts(world, [i1]);
     expect(out.narrative?.chainCooldowns).toEqual({ c2: 7 });
     expect(out.narrative?.activeChains).toEqual({});
@@ -411,8 +473,12 @@ describe("decisionsUpdates segment channel — migration infrastructure", () => 
 
 describe("trainingUpdates segment channel — migration infrastructure", () => {
   it("trainingUpdates merge key-level — disjoint subfield writes compose without clobbering", () => {
-    const i1 = createImpactBuilder("t1").updateTraining({ bashoNpcPosture: { h1: "standard" } }).build();
-    const i2 = createImpactBuilder("t2").updateTraining({ customKeshoConfigs: { r1: {} } }).build();
+    const i1 = createImpactBuilder("t1")
+      .updateTraining({ bashoNpcPosture: { h1: "standard" } })
+      .build();
+    const i2 = createImpactBuilder("t2")
+      .updateTraining({ customKeshoConfigs: { r1: {} } })
+      .build();
     const merged = mergeImpacts([i1, i2]);
     expect(merged.trainingUpdates?.bashoNpcPosture).toEqual({ h1: "standard" });
     expect(merged.trainingUpdates?.customKeshoConfigs).toEqual({ r1: {} });

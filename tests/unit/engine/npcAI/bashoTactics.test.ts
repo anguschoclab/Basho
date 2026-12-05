@@ -195,7 +195,9 @@ describe("basho posture", () => {
       archetype: "tyrant",
     });
     const next = resolveImpacts(world, [phase01_basho_npc_tactics(world)]);
-    expect(["conservative", "standard", "aggressive"]).toContain(next.training.bashoNpcPosture?.["h-npc"]);
+    expect(["conservative", "standard", "aggressive"]).toContain(
+      next.training.bashoNpcPosture?.["h-npc"]
+    );
     // Player heya gets no NPC posture.
     expect(next.training.bashoNpcPosture?.["h-player"]).toBeUndefined();
   });

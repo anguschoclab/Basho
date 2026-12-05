@@ -41,7 +41,10 @@ function divisionCounts(world: WorldState): Map<string, number> {
 }
 
 function inertCounts(world: WorldState): string {
-  let gai = 0, maezumo = 0, eph = 0, kyujo = 0;
+  let gai = 0,
+    maezumo = 0,
+    eph = 0,
+    kyujo = 0;
   for (const r of world.rikishi.values()) {
     if (r.isRetired) continue;
     if (r.isBanzukeGai) gai++;
@@ -70,7 +73,11 @@ for (let yr = 0; yr < YEARS; yr++) {
     world = result.finalWorld;
 
     // Gross cross-seam flows this basho.
-    let msToJ = 0, jToM = 0, mToJ = 0, jToMs = 0, retirements = 0;
+    let msToJ = 0,
+      jToM = 0,
+      mToJ = 0,
+      jToMs = 0,
+      retirements = 0;
     for (const r of world.rikishi.values()) {
       const before = prevDiv.get(r.id);
       if (before === undefined) continue;

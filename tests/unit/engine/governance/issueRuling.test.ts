@@ -11,16 +11,19 @@ describe("issueGovernanceRuling", () => {
       heyas: new Map([
         ["heya1", { id: "heya1", name: "Heya 1", scandalScore: 20, politicalCapital: 50 } as any],
       ]),
-      economy: { governanceLog: [
-        {
-          id: "ruling1",
-          heyaId: "heya1",
-          reason: "Test event",
-          type: "warning",
-          severity: "medium",
-          effects: { scandalScoreDelta: 10 },
-        },
-      ] },    } as any;
+      economy: {
+        governanceLog: [
+          {
+            id: "ruling1",
+            heyaId: "heya1",
+            reason: "Test event",
+            type: "warning",
+            severity: "medium",
+            effects: { scandalScoreDelta: 10 },
+          },
+        ],
+      },
+    } as any;
   });
 
   it("updates the ruling with the player severity and response", () => {

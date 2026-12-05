@@ -7,7 +7,10 @@ import type { CulturalScheduledAction } from "@/engine/types/uranai";
 
 describe("civil calendar progression", () => {
   it("exposes a complete civil date separate from the institutional reporting year", () => {
-    const world = MockFactory.createWorld({ year: 2026, calendar: { year: 2027, month: 2, currentDay: 3, currentWeek: 5 } });
+    const world = MockFactory.createWorld({
+      year: 2026,
+      calendar: { year: 2027, month: 2, currentDay: 3, currentWeek: 5 },
+    });
     expect(getWorldCivilDate(world)).toEqual({ year: 2027, month: 2, day: 3 });
   });
 
@@ -43,7 +46,9 @@ describe("civil calendar progression", () => {
       calendar: { year: 2026, month: 1, currentDay: 2, currentWeek: 1 },
     });
     world.heyas.set("h", MockFactory.createHeya("h", { funds: 1_000_000 }));
-    world.personIdentities = new Map([["p", createPersonIdentity({ id: "p", seed: "s", birthYear: 1990 })]]);
+    world.personIdentities = new Map([
+      ["p", createPersonIdentity({ id: "p", seed: "s", birthYear: 1990 })],
+    ]);
     const action: CulturalScheduledAction = {
       id: "a1",
       heyaId: "h",

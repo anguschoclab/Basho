@@ -56,7 +56,9 @@ test("JSA UI spot checks: raw roster count, juryo replay has no kensho, recap sh
         const w = (
           window as unknown as {
             __BASHO_WORLD__?: {
-              competition: { basho?: { day: number; matches: { day: number; result?: unknown }[] } };
+              competition: {
+                basho?: { day: number; matches: { day: number; result?: unknown }[] };
+              };
             };
           }
         ).__BASHO_WORLD__;

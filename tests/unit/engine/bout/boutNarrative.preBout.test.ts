@@ -82,7 +82,9 @@ describe("generateBoutNarrative — pre-bout context", () => {
       const east = mockRikishi("r-east", { shikona: "OzekiAlpha", rank: "ozeki", rankNumber: 2 });
       const west = mockRikishi("r-west", { shikona: "Beta" });
       const world = makeBoutWorld(east, west, {
-        competition: { ozekiKadoban: { "r-east": { isKadoban: true, consecutiveMakeKoshi: 1 } } as any },
+        competition: {
+          ozekiKadoban: { "r-east": { isKadoban: true, consecutiveMakeKoshi: 1 } } as any,
+        },
       });
       const result = makeBoutResult();
       generateBoutNarrative(result, east, west, BASHO, 5, "seed-kadoban", world);

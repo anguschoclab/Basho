@@ -160,7 +160,6 @@ function serializeWorld(world: WorldState): SerializedWorldState {
     dayIndexGlobal: world.dayIndexGlobal,
     settings: world.settings,
 
-
     calendar: world.calendar,
 
     meta: world.meta,
@@ -244,7 +243,9 @@ function serializeWorld(world: WorldState): SerializedWorldState {
     // Training segment — all four fields persist; per-heya runtime Maps use records.
     training: {
       heyaStates: mapToObject(world.training?.heyaStates || new Map()),
-      sparringPairs: world.training?.sparringPairs ? mapToObject(world.training?.sparringPairs) : undefined,
+      sparringPairs: world.training?.sparringPairs
+        ? mapToObject(world.training?.sparringPairs)
+        : undefined,
       bashoNpcPosture: world.training?.bashoNpcPosture,
       customKeshoConfigs: world.training?.customKeshoConfigs,
     },
@@ -266,7 +267,9 @@ function serializeWorld(world: WorldState): SerializedWorldState {
 }
 
 /** Narrative segment revival — events are required inside the shell; chain bookkeeping is optional. */
-function deserializeNarrative(s: SerializedWorldState): import("@/engine/types/world").NarrativeState {
+function deserializeNarrative(
+  s: SerializedWorldState
+): import("@/engine/types/world").NarrativeState {
   return {
     events: s.narrative?.events || { version: "1.0.0", log: [], dedupe: {} },
     activeChains: s.narrative?.activeChains,
@@ -284,7 +287,7 @@ function deserializePendingFields(_s: SerializedWorldState): Partial<WorldState>
 
 /** Pre-basho assessment revival — rikishiAssessments may arrive as a live Map, a Record, or a legacy husk. */
 function deserializePreBashoAssessment(
-  s: SerializedWorldState,
+  s: SerializedWorldState
 ): import("@/engine/types/world").RuntimeControlState["preBashoAssessment"] {
   const flat = s.runtime?.preBashoAssessment;
   if (!flat) return undefined;
@@ -293,12 +296,7 @@ function deserializePreBashoAssessment(
     rikishiAssessments:
       flat.rikishiAssessments instanceof Map
         ? flat.rikishiAssessments
-        : objectToMap(
-            (flat.rikishiAssessments ?? {}) as Record<
-              string,
-              RikishiAssessmentEntry
-            >
-          ),
+        : objectToMap((flat.rikishiAssessments ?? {}) as Record<string, RikishiAssessmentEntry>),
   };
 }
 
@@ -351,7 +349,6 @@ function deserializeWorld(serialized: SerializedWorldState): WorldState {
     playerHeyaId: serialized.playerHeyaId,
     settings: s.settings || { archiveMode: "standard" },
 
-
     calendar: s.calendar,
 
     tutorialState: s.tutorialState,
@@ -399,16 +396,20 @@ function deserializeWorld(serialized: SerializedWorldState): WorldState {
       attendanceState: s.competition?.attendanceState,
       pendingExhibitions: s.competition?.pendingExhibitions,
     },
-    decisions: s.decisions ? {
-      pendingCrisis: s.decisions.pendingCrisis,
-      pendingDecisions: s.decisions.pendingDecisions,
-      resolvedDecisionIds: s.decisions.resolvedDecisionIds,
-      pendingRikishiRequests: s.decisions.pendingRikishiRequests,
-      pendingDegeikoInvites: s.decisions.pendingDegeikoInvites,
-    } : {},
+    decisions: s.decisions
+      ? {
+          pendingCrisis: s.decisions.pendingCrisis,
+          pendingDecisions: s.decisions.pendingDecisions,
+          resolvedDecisionIds: s.decisions.resolvedDecisionIds,
+          pendingRikishiRequests: s.decisions.pendingRikishiRequests,
+          pendingDegeikoInvites: s.decisions.pendingDegeikoInvites,
+        }
+      : {},
     training: {
       heyaStates: objectToMap<HeyaTrainingState>(s.training?.heyaStates || {}),
-      sparringPairs: s.training?.sparringPairs ? objectToMap<SparringState>(s.training.sparringPairs) : undefined,
+      sparringPairs: s.training?.sparringPairs
+        ? objectToMap<SparringState>(s.training.sparringPairs)
+        : undefined,
       bashoNpcPosture: s.training?.bashoNpcPosture,
       customKeshoConfigs: s.training?.customKeshoConfigs,
     },

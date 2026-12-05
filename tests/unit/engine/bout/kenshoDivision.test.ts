@@ -42,10 +42,12 @@ function worldWithSponsor(rikishi: Map<string, Rikishi>, basho: BashoState): Wor
   return MockFactory.createWorld({
     rikishi,
     currentBasho: basho,
-    economy: { sponsorPool: {
-      sponsors: new Map([["sp1", sponsorFixture("sp1")]]),
-      koenkais: new Map(),
-    } },
+    economy: {
+      sponsorPool: {
+        sponsors: new Map([["sp1", sponsorFixture("sp1")]]),
+        koenkais: new Map(),
+      },
+    },
     rivalriesState: { pairs: {}, version: "1.0.0" },
   });
 }

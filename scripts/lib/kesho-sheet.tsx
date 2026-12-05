@@ -50,8 +50,7 @@ export interface KeshoSection {
   items: KeshoSheetItem[];
 }
 
-const rsm = (node: React.ReactNode) =>
-  renderToStaticMarkup(node as React.ReactElement);
+const rsm = (node: React.ReactNode) => renderToStaticMarkup(node as React.ReactElement);
 
 // ---------------------------------------------------------------------------
 // Mawashi render — mirrors KeshoMawashiDisplay's svg layer order
@@ -108,7 +107,11 @@ function mawashiSvg(m: KeshoDesign, px = 200): string {
   const layers = [
     rsm(renderBorder(m.borderStyle, m.accentColor)),
     rsm(
-      renderEmbroideryEffect(m.embroideryStyle, m.accentColor, m.goldThreadDensity) as React.ReactElement
+      renderEmbroideryEffect(
+        m.embroideryStyle,
+        m.accentColor,
+        m.goldThreadDensity
+      ) as React.ReactElement
     ),
     rsm(renderBasePattern(m.basePattern, m.primaryColor, m.secondaryColor) as React.ReactElement),
     rsm(renderSymbol(m.mainSymbol, 100, 120, m.accentColor) as React.ReactElement),
@@ -185,9 +188,26 @@ const MAWASHI_GROUPS: { title: string; cells: AxisCell[] }[] = [
     title: "Base patterns",
     cells: (
       [
-        "solid", "striped", "gradient", "cloud", "ray", "checkered", "waves", "scales",
-        "geometric", "dragon", "phoenix", "floral", "tribal", "lattice", "hexagonal",
-        "damask", "ikat", "plaid", "chevron", "paisley",
+        "solid",
+        "striped",
+        "gradient",
+        "cloud",
+        "ray",
+        "checkered",
+        "waves",
+        "scales",
+        "geometric",
+        "dragon",
+        "phoenix",
+        "floral",
+        "tribal",
+        "lattice",
+        "hexagonal",
+        "damask",
+        "ikat",
+        "plaid",
+        "chevron",
+        "paisley",
       ] as const
     ).map((p) => ({ label: p, design: { basePattern: p } })),
   },
@@ -209,16 +229,30 @@ const MAWASHI_GROUPS: { title: string; cells: AxisCell[] }[] = [
     title: "Symbols",
     cells: (
       [
-        "dragon", "phoenix", "tiger", "mt_fuji", "waves", "sakura", "pine", "crane",
-        "rising_sun", "lightning", "carp", "lotus", "thunder", "cloud", "moon", "star",
+        "dragon",
+        "phoenix",
+        "tiger",
+        "mt_fuji",
+        "waves",
+        "sakura",
+        "pine",
+        "crane",
+        "rising_sun",
+        "lightning",
+        "carp",
+        "lotus",
+        "thunder",
+        "cloud",
+        "moon",
+        "star",
       ] as const
     ).map((v) => ({ label: v, design: { mainSymbol: sym(v) } })),
   },
   {
     title: "Secondary symbols",
-    cells: (
-      ["waves", "sakura", "pine", "crane", "carp", "lotus", "cloud", "moon"] as const
-    ).map((v) => ({ label: `+${v}`, design: { secondarySymbol: sym(v, "corners") } })),
+    cells: (["waves", "sakura", "pine", "crane", "carp", "lotus", "cloud", "moon"] as const).map(
+      (v) => ({ label: `+${v}`, design: { secondarySymbol: sym(v, "corners") } })
+    ),
   },
   {
     title: "Gold thread density",
@@ -230,14 +264,38 @@ const MAWASHI_GROUPS: { title: string; cells: AxisCell[] }[] = [
   {
     title: "Color schemes",
     cells: [
-      { label: "indigo/gold", design: { primaryColor: "#1f2a44", secondaryColor: "#101827", accentColor: "#c9a227" } },
-      { label: "crimson/silver", design: { primaryColor: "#5f1f24", secondaryColor: "#2e0d12", accentColor: "#c0c0c8" } },
-      { label: "forest/bronze", design: { primaryColor: "#1e3a28", secondaryColor: "#0e2016", accentColor: "#a06828" } },
-      { label: "royal purple", design: { primaryColor: "#3a2450", secondaryColor: "#1e1230", accentColor: "#c9a227" } },
-      { label: "navy/white", design: { primaryColor: "#16263e", secondaryColor: "#0a1420", accentColor: "#e8e8ec" } },
-      { label: "black/gold", design: { primaryColor: "#181818", secondaryColor: "#080808", accentColor: "#c9a227" } },
-      { label: "rust/cream", design: { primaryColor: "#6e3a1e", secondaryColor: "#3a1e0e", accentColor: "#e8d8b0" } },
-      { label: "teal/silver", design: { primaryColor: "#163e42", secondaryColor: "#0a2024", accentColor: "#c0c0c8" } },
+      {
+        label: "indigo/gold",
+        design: { primaryColor: "#1f2a44", secondaryColor: "#101827", accentColor: "#c9a227" },
+      },
+      {
+        label: "crimson/silver",
+        design: { primaryColor: "#5f1f24", secondaryColor: "#2e0d12", accentColor: "#c0c0c8" },
+      },
+      {
+        label: "forest/bronze",
+        design: { primaryColor: "#1e3a28", secondaryColor: "#0e2016", accentColor: "#a06828" },
+      },
+      {
+        label: "royal purple",
+        design: { primaryColor: "#3a2450", secondaryColor: "#1e1230", accentColor: "#c9a227" },
+      },
+      {
+        label: "navy/white",
+        design: { primaryColor: "#16263e", secondaryColor: "#0a1420", accentColor: "#e8e8ec" },
+      },
+      {
+        label: "black/gold",
+        design: { primaryColor: "#181818", secondaryColor: "#080808", accentColor: "#c9a227" },
+      },
+      {
+        label: "rust/cream",
+        design: { primaryColor: "#6e3a1e", secondaryColor: "#3a1e0e", accentColor: "#e8d8b0" },
+      },
+      {
+        label: "teal/silver",
+        design: { primaryColor: "#163e42", secondaryColor: "#0a2024", accentColor: "#c0c0c8" },
+      },
     ],
   },
 ];
@@ -247,8 +305,16 @@ const CREST_GROUPS: { title: string; cells: AxisCell[] }[] = [
     title: "Crest styles",
     cells: (
       [
-        "circular", "shield", "diamond", "oval", "square", "hexagonal", "star",
-        "octagonal", "triangular", "crescent",
+        "circular",
+        "shield",
+        "diamond",
+        "oval",
+        "square",
+        "hexagonal",
+        "star",
+        "octagonal",
+        "triangular",
+        "crescent",
       ] as const
     ).map((s) => ({ label: s, crest: { crestStyle: s } })),
   },
@@ -256,34 +322,148 @@ const CREST_GROUPS: { title: string; cells: AxisCell[] }[] = [
     title: "Crest motifs",
     cells: (
       [
-        "mountain", "wave", "waves", "circle", "diamond", "star", "chrysanthemum",
-        "bamboo", "pine", "plum", "crane", "torii", "dragon", "phoenix", "tiger",
-        "sakura", "rising_sun", "lightning", "waterfall", "temple", "carp",
+        "mountain",
+        "wave",
+        "waves",
+        "circle",
+        "diamond",
+        "star",
+        "chrysanthemum",
+        "bamboo",
+        "pine",
+        "plum",
+        "crane",
+        "torii",
+        "dragon",
+        "phoenix",
+        "tiger",
+        "sakura",
+        "rising_sun",
+        "lightning",
+        "waterfall",
+        "temple",
+        "carp",
       ] as const
     ).map((m) => ({ label: m.replace(/_/g, " "), crest: { crestMotif: m } })),
   },
   {
     title: "Crest palettes",
     cells: [
-      { label: "indigo/gold", crest: { primaryColor: "#2a3f5f", secondaryColor: "#7a2230", accentColor: "#c9a227" } },
-      { label: "crimson/silver", crest: { primaryColor: "#5f1f24", secondaryColor: "#20344e", accentColor: "#c0c0c8" } },
-      { label: "forest/bronze", crest: { primaryColor: "#1e3a28", secondaryColor: "#4a2e14", accentColor: "#a06828" } },
-      { label: "purple/gold", crest: { primaryColor: "#3a2450", secondaryColor: "#5f1f24", accentColor: "#c9a227" } },
-      { label: "navy/white", crest: { primaryColor: "#16263e", secondaryColor: "#3a4a5e", accentColor: "#e8e8ec" } },
-      { label: "black/gold", crest: { primaryColor: "#181818", secondaryColor: "#3a3a20", accentColor: "#c9a227" } },
+      {
+        label: "indigo/gold",
+        crest: { primaryColor: "#2a3f5f", secondaryColor: "#7a2230", accentColor: "#c9a227" },
+      },
+      {
+        label: "crimson/silver",
+        crest: { primaryColor: "#5f1f24", secondaryColor: "#20344e", accentColor: "#c0c0c8" },
+      },
+      {
+        label: "forest/bronze",
+        crest: { primaryColor: "#1e3a28", secondaryColor: "#4a2e14", accentColor: "#a06828" },
+      },
+      {
+        label: "purple/gold",
+        crest: { primaryColor: "#3a2450", secondaryColor: "#5f1f24", accentColor: "#c9a227" },
+      },
+      {
+        label: "navy/white",
+        crest: { primaryColor: "#16263e", secondaryColor: "#3a4a5e", accentColor: "#e8e8ec" },
+      },
+      {
+        label: "black/gold",
+        crest: { primaryColor: "#181818", secondaryColor: "#3a3a20", accentColor: "#c9a227" },
+      },
     ],
   },
 ];
 
 const KESHO_VARIETY: AxisCell[] = [
-  { label: "v01 dragon waves", design: { basePattern: "waves", mainSymbol: sym("dragon"), primaryColor: "#16263e", secondaryColor: "#0a1420", accentColor: "#e8e8ec" } },
-  { label: "v02 fuji checkered", design: { basePattern: "checkered", mainSymbol: sym("mt_fuji"), primaryColor: "#5f1f24", secondaryColor: "#2e0d12", accentColor: "#c0c0c8" } },
-  { label: "v03 crane lattice", design: { basePattern: "lattice", mainSymbol: sym("crane"), primaryColor: "#3a2450", secondaryColor: "#1e1230", accentColor: "#c9a227" } },
-  { label: "v04 tiger scales", design: { basePattern: "scales", mainSymbol: sym("tiger"), borderStyle: "rope", primaryColor: "#6e3a1e", secondaryColor: "#3a1e0e", accentColor: "#e8d8b0" } },
-  { label: "v05 sakura cloud", design: { basePattern: "cloud", mainSymbol: sym("sakura"), embroideryStyle: "satin", primaryColor: "#163e42", secondaryColor: "#0a2024", accentColor: "#e8b8c8" } },
-  { label: "v06 carp ray", design: { basePattern: "ray", mainSymbol: sym("carp"), secondarySymbol: sym("waves", "lower"), primaryColor: "#1f2a44", secondaryColor: "#101827", accentColor: "#c9a227" } },
-  { label: "v07 lightning geo", design: { basePattern: "geometric", mainSymbol: sym("lightning"), borderStyle: "simple", primaryColor: "#181818", secondaryColor: "#080808", accentColor: "#e8d838" } },
-  { label: "v08 phoenix damask", design: { basePattern: "damask", mainSymbol: sym("phoenix"), embroideryStyle: "couching", goldThreadDensity: 0.9, primaryColor: "#5f1f24", secondaryColor: "#2e0d12", accentColor: "#c9a227" } },
+  {
+    label: "v01 dragon waves",
+    design: {
+      basePattern: "waves",
+      mainSymbol: sym("dragon"),
+      primaryColor: "#16263e",
+      secondaryColor: "#0a1420",
+      accentColor: "#e8e8ec",
+    },
+  },
+  {
+    label: "v02 fuji checkered",
+    design: {
+      basePattern: "checkered",
+      mainSymbol: sym("mt_fuji"),
+      primaryColor: "#5f1f24",
+      secondaryColor: "#2e0d12",
+      accentColor: "#c0c0c8",
+    },
+  },
+  {
+    label: "v03 crane lattice",
+    design: {
+      basePattern: "lattice",
+      mainSymbol: sym("crane"),
+      primaryColor: "#3a2450",
+      secondaryColor: "#1e1230",
+      accentColor: "#c9a227",
+    },
+  },
+  {
+    label: "v04 tiger scales",
+    design: {
+      basePattern: "scales",
+      mainSymbol: sym("tiger"),
+      borderStyle: "rope",
+      primaryColor: "#6e3a1e",
+      secondaryColor: "#3a1e0e",
+      accentColor: "#e8d8b0",
+    },
+  },
+  {
+    label: "v05 sakura cloud",
+    design: {
+      basePattern: "cloud",
+      mainSymbol: sym("sakura"),
+      embroideryStyle: "satin",
+      primaryColor: "#163e42",
+      secondaryColor: "#0a2024",
+      accentColor: "#e8b8c8",
+    },
+  },
+  {
+    label: "v06 carp ray",
+    design: {
+      basePattern: "ray",
+      mainSymbol: sym("carp"),
+      secondarySymbol: sym("waves", "lower"),
+      primaryColor: "#1f2a44",
+      secondaryColor: "#101827",
+      accentColor: "#c9a227",
+    },
+  },
+  {
+    label: "v07 lightning geo",
+    design: {
+      basePattern: "geometric",
+      mainSymbol: sym("lightning"),
+      borderStyle: "simple",
+      primaryColor: "#181818",
+      secondaryColor: "#080808",
+      accentColor: "#e8d838",
+    },
+  },
+  {
+    label: "v08 phoenix damask",
+    design: {
+      basePattern: "damask",
+      mainSymbol: sym("phoenix"),
+      embroideryStyle: "couching",
+      goldThreadDensity: 0.9,
+      primaryColor: "#5f1f24",
+      secondaryColor: "#2e0d12",
+      accentColor: "#c9a227",
+    },
+  },
 ];
 
 export function buildKeshoSections(): KeshoSection[] {
@@ -303,7 +483,8 @@ export function buildKeshoSections(): KeshoSection[] {
         embroideryStyle: d.embroideryStyle,
         mainSymbol: String(d.mainSymbol.value),
         secondarySymbol: d.secondarySymbol ? String(d.secondarySymbol.value) : undefined,
-        goldThreadTier: d.goldThreadDensity < 0.3 ? "low" : d.goldThreadDensity < 0.7 ? "mid" : "high",
+        goldThreadTier:
+          d.goldThreadDensity < 0.3 ? "low" : d.goldThreadDensity < 0.7 ? "mid" : "high",
         primaryColor: d.primaryColor,
         secondaryColor: d.secondaryColor,
         accentColor: d.accentColor,

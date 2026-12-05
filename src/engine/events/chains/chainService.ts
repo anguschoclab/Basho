@@ -217,7 +217,9 @@ export function tickWeekEventChains(world: WorldState): StateImpact {
   }
 
   builder.updateNarrative({ activeChains: activeChains });
-  builder.updateDecisions({ pendingDecisions: enqueueDecisions(pendingDecisions, newStageDecisions) });
+  builder.updateDecisions({
+    pendingDecisions: enqueueDecisions(pendingDecisions, newStageDecisions),
+  });
   return builder.build();
 }
 
@@ -294,13 +296,15 @@ function applyEffects(
     // the snapshot on world.mediaState drops every earlier same-batch write.
     const ms = worldWithQueuedFields(world, builder).economy.mediaState;
     if (ms) {
-      builder.updateEconomy({ mediaState: {
-        ...ms,
-        heyaPressure: {
-          ...ms.heyaPressure,
-          [heyaId]: clampStat((ms.heyaPressure?.[heyaId] ?? 0) + effects.heyaPressure),
+      builder.updateEconomy({
+        mediaState: {
+          ...ms,
+          heyaPressure: {
+            ...ms.heyaPressure,
+            [heyaId]: clampStat((ms.heyaPressure?.[heyaId] ?? 0) + effects.heyaPressure),
+          },
         },
-      } });
+      });
     }
   }
 }

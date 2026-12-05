@@ -293,7 +293,8 @@ describe("adjustKoenkaiBandToPrestige", () => {
     const world = makeMockWorld({
       rikishi: new Map([["r1", r]]),
       heyas: new Map([["h1", heya]]),
-      economy: { sponsorPool: { sponsors, koenkais: new Map([["k1", koenkai]]) } as any },    } as any);
+      economy: { sponsorPool: { sponsors, koenkais: new Map([["k1", koenkai]]) } as any },
+    } as any);
 
     const impact = adjustKoenkaiBandToPrestige(world);
     const resolved = resolveImpacts(world, [impact]);

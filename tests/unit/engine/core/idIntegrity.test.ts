@@ -380,7 +380,9 @@ describe("validateWorldIdIntegrity — record-keyed maps", () => {
 
   it("flags a factions record whose id does not match its key", () => {
     const world = makeCleanWorld();
-    world.economy.factions = { kokonoe: { id: "takanohana" } } as unknown as import("@/engine/types/world").EconomyState["factions"];
+    world.economy.factions = {
+      kokonoe: { id: "takanohana" },
+    } as unknown as import("@/engine/types/world").EconomyState["factions"];
     expect(
       hasViolation(validateWorldIdIntegrity(world), "key_mismatch", "factions", "kokonoe")
     ).toBe(true);

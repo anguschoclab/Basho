@@ -29,12 +29,14 @@ describe("phase_pre_basho_assessment — NPC defiance", () => {
 
     const impact = phase_pre_basho_assessment(world);
 
-    const kyujoUpdates = [
-      ...(impact.entities?.rikishiUpdates?.entries() ?? []),
-    ].filter(([, changes]) => changes.isKyujo === true);
+    const kyujoUpdates = [...(impact.entities?.rikishiUpdates?.entries() ?? [])].filter(
+      ([, changes]) => changes.isKyujo === true
+    );
     const defiedIds = new Set(
       (impact.events ?? [])
-        .filter((e) => e.type === "MEDICAL_REPORT" && e.data?.incident === "Defied Withdrawal Advice")
+        .filter(
+          (e) => e.type === "MEDICAL_REPORT" && e.data?.incident === "Defied Withdrawal Advice"
+        )
         .map((e) => e.data?.rikishiId)
     );
     expect(kyujoUpdates.length + defiedIds.size).toBe(40);

@@ -44,9 +44,7 @@ const opt = (name: string, dflt: string) => {
 
 const outDir = resolve(opt("--out", join("docs", "avatar-contact-sheet")));
 const srcDir = join(outDir, "src-png");
-const polishedDir = resolve(
-  opt("--polished-dir", join("src", "components", "avatar", "polished"))
-);
+const polishedDir = resolve(opt("--polished-dir", join("src", "components", "avatar", "polished")));
 for (const d of [srcDir, polishedDir]) mkdirSync(d, { recursive: true });
 const CONCURRENCY = Math.max(1, parseInt(opt("--concurrency", "4"), 10) || 4);
 const API_KEY = loadApiKey();

@@ -34,14 +34,14 @@ function makeWorld(): WorldState {
     activeRikishiIds: new Set(),
     competition: {
       basho: {
-      year: 2025,
-      bashoNumber: 1,
-      bashoName: "hatsu" as BashoName,
-      day: 14,
-      matches: [],
-      standings: new Map(),
-      isActive: true,
-    },
+        year: 2025,
+        bashoNumber: 1,
+        bashoName: "hatsu" as BashoName,
+        day: 14,
+        matches: [],
+        standings: new Map(),
+        isActive: true,
+      },
     } as any,
   } as any;
 }

@@ -56,7 +56,9 @@ function makeWorld(opts: WorldOpts = {}): { world: WorldState; oyakataId: string
   return { world, oyakataId: "oya-a" };
 }
 
-function makeMarket(askingPrice: number): import("@/engine/types/world").EconomyState["myosekiMarket"] {
+function makeMarket(
+  askingPrice: number
+): import("@/engine/types/world").EconomyState["myosekiMarket"] {
   return {
     stocks: {
       "stock-1": {

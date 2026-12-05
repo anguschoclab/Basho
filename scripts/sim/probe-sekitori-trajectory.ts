@@ -54,8 +54,12 @@ function bashoToSekitori(r: Rikishi): number {
 }
 
 function trajectoryReport(world: Map<string, Rikishi> | { rikishi: Map<string, Rikishi> }): string {
-  const rikishi = "rikishi" in world ? Array.from(world.rikishi.values()) : Array.from(world.values());
-  const stats = { f: { reach: [] as number[], below: 0, belowRet: 0 }, d: { reach: [] as number[], below: 0, belowRet: 0 } };
+  const rikishi =
+    "rikishi" in world ? Array.from(world.rikishi.values()) : Array.from(world.values());
+  const stats = {
+    f: { reach: [] as number[], below: 0, belowRet: 0 },
+    d: { reach: [] as number[], below: 0, belowRet: 0 },
+  };
   for (const [id, deb] of debuts) {
     const r = rikishi.find((x) => x.id === id);
     if (!r || !(r.careerHistory ?? []).length) continue;
@@ -120,7 +124,10 @@ async function main() {
       // ozeki promotion: last entry ozeki, previous top-division entry not ozeki
       const last = h.at(-1);
       if (last?.year === Y && last.rank === "ozeki" && !countedPromo.has(r.id)) {
-        const prev = h.slice(0, -1).reverse().find((e) => e.division === "makuuchi");
+        const prev = h
+          .slice(0, -1)
+          .reverse()
+          .find((e) => e.division === "makuuchi");
         if (prev && prev.rank !== "ozeki") {
           ozekiPromotions++;
           countedPromo.add(r.id);
@@ -147,7 +154,15 @@ async function main() {
         const sum = cur3.wins + prev1.wins + prev2.wins;
         windowsThisYear++;
         const bucket =
-          sum >= 33 ? "33+" : sum >= 30 ? "30-32" : sum >= 27 ? "27-29" : sum >= 24 ? "24-26" : "<24";
+          sum >= 33
+            ? "33+"
+            : sum >= 30
+              ? "30-32"
+              : sum >= 27
+                ? "27-29"
+                : sum >= 24
+                  ? "24-26"
+                  : "<24";
         sumBuckets.set(bucket, (sumBuckets.get(bucket) ?? 0) + 1);
         if (sum >= 30 && sum < 33) nearMiss++;
         if (sum >= SEKIWAKE_33_WIN_THRESHOLD && cur3.wins >= SEKIWAKE_OZEKI_RECLAIM_WINS)
@@ -170,7 +185,10 @@ async function main() {
 
   console.log(
     `\n=== FINAL ===\n${trajectoryReport(cur)}\n` +
-      `win-sum histogram: ${[...sumBuckets.entries()].sort().map(([b, n]) => `${b}:${n}`).join(" ")}\n` +
+      `win-sum histogram: ${[...sumBuckets.entries()]
+        .sort()
+        .map(([b, n]) => `${b}:${n}`)
+        .join(" ")}\n` +
       `eligible 33+/10+ windows=${eligibleWindows} | ozeki promotions=${ozekiPromotions} demotions=${ozekiDemotions}`
   );
 }

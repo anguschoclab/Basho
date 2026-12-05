@@ -222,10 +222,21 @@ function selectInterviewType(p: PbpPipeline): InterviewSetup {
       questionType = "uranai_reading";
     } else if (questionType === "general_win" || questionType === "debut_win") {
       const mentor = winnerRikishi.mentorId ? world.rikishi.get(winnerRikishi.mentorId) : undefined;
-      const winnerPerson = winnerRikishi.personId ? world.personIdentities?.get(winnerRikishi.personId) : undefined;
-      const mentorPerson = mentor?.personId ? world.personIdentities?.get(mentor.personId) : undefined;
-      if (mentor && winnerPerson && mentorPerson && BardEngine.has("interview.questions.mentor_aisho")) {
-        const compatibility = assessAishoCompatibility(winnerPerson, mentorPerson, { includeBloodTypeFolklore: false });
+      const winnerPerson = winnerRikishi.personId
+        ? world.personIdentities?.get(winnerRikishi.personId)
+        : undefined;
+      const mentorPerson = mentor?.personId
+        ? world.personIdentities?.get(mentor.personId)
+        : undefined;
+      if (
+        mentor &&
+        winnerPerson &&
+        mentorPerson &&
+        BardEngine.has("interview.questions.mentor_aisho")
+      ) {
+        const compatibility = assessAishoCompatibility(winnerPerson, mentorPerson, {
+          includeBloodTypeFolklore: false,
+        });
         if (compatibility.band === "harmonious" || compatibility.band === "volatile") {
           questionType = "mentor_aisho";
         }
@@ -311,16 +322,20 @@ function runInterviewLoop(p: PbpPipeline, setup: InterviewSetup): void {
   // W Z — sibling-lead questions carry the brother's name/division tokens.
   const leadSibling =
     questionType === "sibling_lead" ? findDivisionLeadingSibling(world, winnerRikishi) : undefined;
-  const mentor = questionType === "mentor_aisho" && winnerRikishi.mentorId
-    ? world.rikishi.get(winnerRikishi.mentorId)
-    : undefined;
-  const winnerPerson = questionType === "mentor_aisho" && winnerRikishi.personId
-    ? world.personIdentities?.get(winnerRikishi.personId)
-    : undefined;
+  const mentor =
+    questionType === "mentor_aisho" && winnerRikishi.mentorId
+      ? world.rikishi.get(winnerRikishi.mentorId)
+      : undefined;
+  const winnerPerson =
+    questionType === "mentor_aisho" && winnerRikishi.personId
+      ? world.personIdentities?.get(winnerRikishi.personId)
+      : undefined;
   const mentorPerson = mentor?.personId ? world.personIdentities?.get(mentor.personId) : undefined;
-  const mentorAishoBand = winnerPerson && mentorPerson
-    ? assessAishoCompatibility(winnerPerson, mentorPerson, { includeBloodTypeFolklore: false }).band
-    : "";
+  const mentorAishoBand =
+    winnerPerson && mentorPerson
+      ? assessAishoCompatibility(winnerPerson, mentorPerson, { includeBloodTypeFolklore: false })
+          .band
+      : "";
 
   for (let q = 0; q < numQuestions; q++) {
     const qRng = rngFromSeed(seed, "pbp", `interview-q${q}`);

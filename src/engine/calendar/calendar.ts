@@ -25,7 +25,7 @@ import { DAYS_IN_MONTH } from "@/constants/engine/calendarExtended";
 // startDay is computed via getSecondSunday(...) at runtime helpers;
 // we store month/location/venue metadata here.
 
-/** b a s h o_ c a l e n d a r. */
+/** Canonical metadata for the six annual basho. */
 export const BASHO_CALENDAR: Record<
   BashoName,
   Omit<BashoInfo, "startDay"> & { startDay?: number }
@@ -100,14 +100,12 @@ export const BASHO_CALENDAR: Record<
 };
 
 // Basho order for iteration
-/** b a s h o_ o r d e r. */
+/** Canonical annual ordering of the six basho. */
 export const BASHO_ORDER: BashoName[] = ["hatsu", "haru", "natsu", "nagoya", "aki", "kyushu"];
 
 // Get basho by number (1-6)
 /**
- * Get basho by number.
- *  * @param num - The Num.
- *  * @returns The result.
+ * Returns canonical metadata for a basho number in the annual 1–6 cycle.
  */
 export function getBashoByNumber(num: 1 | 2 | 3 | 4 | 5 | 6): BashoInfo {
   const name = BASHO_ORDER[num - 1];
@@ -116,9 +114,7 @@ export function getBashoByNumber(num: 1 | 2 | 3 | 4 | 5 | 6): BashoInfo {
 
 // Get next basho in sequence
 /**
- * Get next basho.
- *  * @param current - The Current.
- *  * @returns The result.
+ * Returns the next basho in the annual cycle.
  */
 export function getNextBasho(current: BashoName): BashoName {
   const idx = BASHO_ORDER.indexOf(current);
@@ -127,9 +123,7 @@ export function getNextBasho(current: BashoName): BashoName {
 
 // Get basho index (0-5)
 /**
- * Get basho index.
- *  * @param name - The Name.
- *  * @returns The result.
+ * Returns the zero-based annual index for a basho.
  */
 export function getBashoIndex(name: BashoName): number {
   return BASHO_ORDER.indexOf(name);
@@ -179,7 +173,7 @@ export function getBashoInfo(name: BashoName, year?: number): BashoInfo {
 
 // === Seasonal flavor text ===
 
-/** s e a s o n a l_ f l a v o r. */
+/** Seasonal flavor text used in basho narratives. */
 const SEASONAL_FLAVOR: Record<BashoInfo["season"], string[]> = {
   winter: [
     "Cold winds blow across the kokugikan as the new year begins.",
@@ -218,9 +212,7 @@ export function getSeasonalFlavor(season: BashoInfo["season"], seed?: string): s
 
 // Tournament day names (for display)
 /**
- * Get day name.
- *  * @param day - The Day.
- *  * @returns The result.
+ * Returns English and Japanese display labels for a tournament day.
  */
 export function getDayName(day: number): { dayNum: string; dayJa: string } {
   const dayNames: Record<number, string> = {
@@ -238,9 +230,7 @@ export function getDayName(day: number): { dayNum: string; dayJa: string } {
 
 // Check if it's a key day (extra narrative weight)
 /**
- * Is key day.
- *  * @param day - The Day.
- *  * @returns The result.
+ * Returns whether a tournament day is a narratively significant milestone.
  */
 export function isKeyDay(day: number): boolean {
   return KEY_DAYS.includes(day);

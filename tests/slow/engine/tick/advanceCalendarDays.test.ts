@@ -39,7 +39,9 @@ describe("Batch preflight (B1.1)", () => {
     });
 
     it("advanceDaysFast(N) produces same _daysSinceLastWeeklyTick as N × advanceOneDay", () => {
-      expect(batchNoSkip.runtime.daysSinceLastWeeklyTick).toBe(seqWorld.runtime.daysSinceLastWeeklyTick);
+      expect(batchNoSkip.runtime.daysSinceLastWeeklyTick).toBe(
+        seqWorld.runtime.daysSinceLastWeeklyTick
+      );
     });
 
     it("advanceDaysFast(N) produces same cyclePhase as N × advanceOneDay", () => {

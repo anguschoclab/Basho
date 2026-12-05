@@ -89,7 +89,10 @@ function migrateWorldState(world: WorldState): WorldState {
   // `talentPool` and current `candidatePool` containers are serialized and
   // can hold candidates.
   let poolChanged = false;
-  const backfilled = { talentPool: world.recruitment.talentPool, candidatePool: world.recruitment.candidatePool };
+  const backfilled = {
+    talentPool: world.recruitment.talentPool,
+    candidatePool: world.recruitment.candidatePool,
+  };
   for (const key of ["talentPool", "candidatePool"] as const) {
     const pool = backfilled[key];
     if (!pool?.candidates || !pool.pools) continue;

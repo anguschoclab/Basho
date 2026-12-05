@@ -15,7 +15,9 @@ function makeWorldWithStars(marketability: number, interest = 90) {
   });
   return MockFactory.createWorld({
     rikishi: new Map([["y1", yoko]]),
-    competition: { attendanceState: { ...createInitialLeagueAttendanceState(), publicInterest: interest } },
+    competition: {
+      attendanceState: { ...createInitialLeagueAttendanceState(), publicInterest: interest },
+    },
   });
 }
 
@@ -68,7 +70,9 @@ describe("public interest drift", () => {
   it("starless scandal-heavy leagues drift interest downward", () => {
     const world = MockFactory.createWorld({
       rikishi: new Map(),
-      competition: { attendanceState: { ...createInitialLeagueAttendanceState(), publicInterest: 50 } },
+      competition: {
+        attendanceState: { ...createInitialLeagueAttendanceState(), publicInterest: 50 },
+      },
     });
     const heya = MockFactory.createHeya("h1", { scandalScore: 95 });
     world.heyas.set("h1", heya);

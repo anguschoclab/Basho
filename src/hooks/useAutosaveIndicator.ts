@@ -8,14 +8,13 @@ type AutosaveStatus = "idle" | "saving" | "done";
 const listeners = new Set<(status: AutosaveStatus) => void>();
 
 /**
- * Signal autosave.
- *  * @param status - The Status.
+ * Broadcasts an autosave status transition to subscribed indicators.
  */
 export function signalAutosave(status: AutosaveStatus) {
   listeners.forEach((fn) => fn(status));
 }
 
-/** Use autosave indicator. */
+/** Subscribes to autosave status transitions for display in the UI. */
 export function useAutosaveIndicator() {
   const [status, setStatus] = useState<AutosaveStatus>("idle");
 

@@ -62,6 +62,8 @@ describe("SET_SCOUTING_INVESTMENT — canonical impact-resolved world write", ()
     expect(rt.world).not.toBe(world);
     // Control: the investment write itself did land (on whichever world the
     // handler exposes) — proves the real path ran end to end.
-    expect(rt.world?.recruitment.playerKnowledge?.scouting?.["r-scout"]?.scoutingInvestment).toBe("deep");
+    expect(rt.world?.recruitment.playerKnowledge?.scouting?.["r-scout"]?.scoutingInvestment).toBe(
+      "deep"
+    );
   });
 });

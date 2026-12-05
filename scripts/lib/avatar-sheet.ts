@@ -166,16 +166,21 @@ const VARIETY_CELLS: Cell[] = Array.from({ length: 24 }, (_, i) => {
   const age = 17 + ((i * 7) % 22); // 17–38
   const weight = 95 + ((i * 13) % 110); // 95–204
   const rank = division === "makuuchi" && i % 5 === 0 ? "yokozuna" : undefined;
-  return rikishi(`v${String(i + 1).padStart(2, "0")}`, i + 100, {
-    age,
-    division,
-    rank,
-    weight,
-    glasses: i % 11 === 0,
-    injured: i % 13 === 0,
-    aggression: (i * 29) % 100,
-    momentum: (i * 37) % 100,
-  }, nat);
+  return rikishi(
+    `v${String(i + 1).padStart(2, "0")}`,
+    i + 100,
+    {
+      age,
+      division,
+      rank,
+      weight,
+      glasses: i % 11 === 0,
+      injured: i % 13 === 0,
+      aggression: (i * 29) % 100,
+      momentum: (i * 37) % 100,
+    },
+    nat
+  );
 });
 
 // ---------------------------------------------------------------------------
@@ -283,9 +288,10 @@ export const MATRIX_GROUPS: { title: string; cells: MatrixCell[] }[] = [
   },
   {
     title: "Hairstyles",
-    cells: (["shaved", "chonmage", "oichomage", "short", "receding", "bald"] as const).map(
-      (h) => ({ label: h, stage: { hairstyle: h } })
-    ),
+    cells: (["shaved", "chonmage", "oichomage", "short", "receding", "bald"] as const).map((h) => ({
+      label: h,
+      stage: { hairstyle: h },
+    })),
   },
   {
     title: "Fullness (weight)",
@@ -334,9 +340,10 @@ export const MATRIX_GROUPS: { title: string; cells: MatrixCell[] }[] = [
   },
   {
     title: "Expressions",
-    cells: (["neutral", "determined", "confident", "intense", "worried"] as const).map(
-      (e) => ({ label: e, stage: { expression: e } })
-    ),
+    cells: (["neutral", "determined", "confident", "intense", "worried"] as const).map((e) => ({
+      label: e,
+      stage: { expression: e },
+    })),
   },
   {
     // Stage combos measured missing on a generated roster — the matrix above
@@ -399,7 +406,10 @@ export const MATRIX_GROUPS: { title: string; cells: MatrixCell[] }[] = [
         } as Partial<AvatarStage>,
       })),
       // shimpan: judge attire + bald/receding
-      { label: "shimpan bald", stage: { role: "shimpan", attire: "shimpan", hairstyle: "bald", fullness: 0 } },
+      {
+        label: "shimpan bald",
+        stage: { role: "shimpan", attire: "shimpan", hairstyle: "bald", fullness: 0 },
+      },
       {
         label: "shimpan receding",
         stage: { role: "shimpan", attire: "shimpan", hairstyle: "receding", fullness: 0 },
@@ -424,9 +434,7 @@ export const MATRIX_GROUPS: { title: string; cells: MatrixCell[] }[] = [
 // ---------------------------------------------------------------------------
 
 export function svgFromPaths(paths: Map<string, string>, px: number): string {
-  const inner = [...paths.entries()]
-    .map(([hex, d]) => `<path fill="${hex}" d="${d}"/>`)
-    .join("");
+  const inner = [...paths.entries()].map(([hex, d]) => `<path fill="${hex}" d="${d}"/>`).join("");
   return `<svg viewBox="0 0 24 24" width="${px}" height="${px}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
 }
 
@@ -460,9 +468,7 @@ function partSvg(runs: PixelRun[], px = 96): string {
     const piece = `M${r.x} ${r.y}h${r.len}v1H${r.x}z`;
     byColor.set(hex, (byColor.get(hex) ?? "") + piece);
   }
-  const inner = [...byColor.entries()]
-    .map(([hex, d]) => `<path fill="${hex}" d="${d}"/>`)
-    .join("");
+  const inner = [...byColor.entries()].map(([hex, d]) => `<path fill="${hex}" d="${d}"/>`).join("");
   return (
     `<svg viewBox="0 0 24 24" width="${px}" height="${px}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">` +
     `<rect width="24" height="24" fill="#2a3444"/>${inner}</svg>`

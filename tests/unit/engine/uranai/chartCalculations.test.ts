@@ -29,7 +29,9 @@ describe("uranai chart calculations", () => {
   });
 
   it("computes Nine Star Ki annual stars across Risshun", () => {
-    expect(calculateNineStarKi(d(2026, 2, 3)).annualStar.number).not.toBe(calculateNineStarKi(d(2026, 2, 4)).annualStar.number);
+    expect(calculateNineStarKi(d(2026, 2, 3)).annualStar.number).not.toBe(
+      calculateNineStarKi(d(2026, 2, 4)).annualStar.number
+    );
     expect(calculateNineStarKi(d(2026, 2, 4)).annualStar.number).toBeGreaterThanOrEqual(1);
     expect(calculateNineStarKi(d(2026, 2, 4)).annualStar.number).toBeLessThanOrEqual(9);
   });
@@ -53,7 +55,6 @@ describe("uranai chart calculations", () => {
     expect(sukuyo.mansionIndex).toBeGreaterThanOrEqual(0);
     expect(sukuyo.mansionIndex).toBeLessThan(27);
   });
-
 
   it("applies birthplace mean-solar-time correction across midnight for precise locations", () => {
     const tokyo = calculateFourPillars({
@@ -100,5 +101,4 @@ describe("uranai chart calculations", () => {
     expect(diffDaysCivil(start, nextTaian)).toBeGreaterThan(0);
     expect(diffDaysCivil(start, nextTaian)).toBeLessThanOrEqual(6);
   });
-
 });

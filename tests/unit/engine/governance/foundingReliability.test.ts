@@ -37,7 +37,7 @@ describe("founding reliability with exhausted myoseki", () => {
       heyas,
       rikishi: new Map([["legend", retiree]]),
       // Empty stocks object = fully exhausted, no available stock
-      economy: { myosekiMarket: { stocks: {}, history: [] } as any }
+      economy: { myosekiMarket: { stocks: {}, history: [] } as any },
     });
 
     // Sanity check: retiree is in activeRikishiIds (patched by makeMockWorld)
@@ -106,20 +106,22 @@ describe("founding reliability with exhausted myoseki", () => {
       year: 2025,
       heyas,
       rikishi: new Map([["legend2", retiree]]),
-      economy: { myosekiMarket: {
-        stocks: {
-          [existingStockId]: {
-            id: existingStockId,
-            name: "TestElderName",
-            prestigeTier: "modest",
-            ownerId: "JSA",
-            holderId: "JSA",
-            status: "available",
-            askingPrice: 100000000,
+      economy: {
+        myosekiMarket: {
+          stocks: {
+            [existingStockId]: {
+              id: existingStockId,
+              name: "TestElderName",
+              prestigeTier: "modest",
+              ownerId: "JSA",
+              holderId: "JSA",
+              status: "available",
+              askingPrice: 100000000,
+            },
           },
-        },
-        history: [],
-      } as any }
+          history: [],
+        } as any,
+      },
     });
 
     const { impact } = processAllRetirements(world);
@@ -151,7 +153,7 @@ describe("founding reliability with exhausted myoseki", () => {
       year: 2025,
       heyas,
       rikishi: new Map([["journeyman", retiree]]),
-      economy: { myosekiMarket: { stocks: {}, history: [] } as any }
+      economy: { myosekiMarket: { stocks: {}, history: [] } as any },
     });
 
     const beforeOyakata = world.oyakata?.size ?? 0;
@@ -182,7 +184,7 @@ describe("founding reliability with exhausted myoseki", () => {
       year: 2025,
       heyas,
       rikishi: new Map([["young-yokozuna", retiree]]),
-      economy: { myosekiMarket: { stocks: {}, history: [] } as any }
+      economy: { myosekiMarket: { stocks: {}, history: [] } as any },
     });
 
     const beforeOyakata = world.oyakata?.size ?? 0;

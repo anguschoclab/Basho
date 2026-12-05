@@ -34,7 +34,10 @@ function sortGenotype(a1: Allele, a2: Allele): Genotype {
  * from the unit key — never stored — so the child generation (minted first)
  * and the parent entities (minted by the network build) independently derive
  * the same alleles. */
-export function parentalAllelesForUnit(seed: string, unitKey: string): { mother: Genotype; father: Genotype } {
+export function parentalAllelesForUnit(
+  seed: string,
+  unitKey: string
+): { mother: Genotype; father: Genotype } {
   const rng = new SeededRNG(`${seed}:family-genetics:${unitKey}`);
   return {
     mother: sortGenotype(drawAllele(rng), drawAllele(rng)),
@@ -53,7 +56,8 @@ export function genotypeConditionedOnPhenotype(rng: SeededRNG, phenotype: BloodT
     for (const a2 of alleles) {
       const genotype = sortGenotype(a1, a2);
       if (phenotypeOf(genotype) !== phenotype) continue;
-      if (combos.some((c) => c.genotype[0] === genotype[0] && c.genotype[1] === genotype[1])) continue;
+      if (combos.some((c) => c.genotype[0] === genotype[0] && c.genotype[1] === genotype[1]))
+        continue;
       combos.push({ genotype, weight: freqs[a1] * freqs[a2] * (a1 === a2 ? 1 : 2) });
     }
   }
@@ -68,7 +72,11 @@ export function genotypeConditionedOnPhenotype(rng: SeededRNG, phenotype: BloodT
 
 /** Mendelian segregation: the child receives one random allele from each
  * parent's genotype. */
-export function inheritFromGenotypes(rng: SeededRNG, mother: Genotype, father: Genotype): BloodType {
+export function inheritFromGenotypes(
+  rng: SeededRNG,
+  mother: Genotype,
+  father: Genotype
+): BloodType {
   const maternal = mother[rng.int(0, 1)];
   const paternal = father[rng.int(0, 1)];
   return phenotypeOf(sortGenotype(maternal, paternal));
@@ -77,7 +85,11 @@ export function inheritFromGenotypes(rng: SeededRNG, mother: Genotype, father: G
 /** Inherit a child's blood type from observed parental phenotypes. A missing
  * parent's alleles are drawn from the population frequency — the correct
  * marginalization over an unobserved partner. */
-export function inheritFromPhenotypes(rng: SeededRNG, parentA: BloodType, parentB?: BloodType): BloodType {
+export function inheritFromPhenotypes(
+  rng: SeededRNG,
+  parentA: BloodType,
+  parentB?: BloodType
+): BloodType {
   const genotypeA = genotypeConditionedOnPhenotype(rng, parentA);
   const genotypeB: Genotype = parentB
     ? genotypeConditionedOnPhenotype(rng, parentB)

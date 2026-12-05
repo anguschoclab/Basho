@@ -346,11 +346,13 @@ export function releaseElderStockToPool(world: WorldState, oyakataId: Id): State
     }
   }
   if (changed) {
-    builder.updateEconomy({ myosekiMarket: {
-      ...market,
-      history: market.history ?? [],
-      stocks: nextStocks,
-    } });
+    builder.updateEconomy({
+      myosekiMarket: {
+        ...market,
+        history: market.history ?? [],
+        stocks: nextStocks,
+      },
+    });
   }
   return builder.build();
 }

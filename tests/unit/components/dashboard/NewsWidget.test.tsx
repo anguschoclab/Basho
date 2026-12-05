@@ -32,7 +32,9 @@ function makeEvent(overrides: Partial<EngineEvent>): EngineEvent {
 }
 
 function renderWithEvents(log: EngineEvent[]) {
-  mockUseGame.mockReturnValue({ state: { world: { narrative: { events: { version: "1.0.0", log, dedupe: {} } } } } });
+  mockUseGame.mockReturnValue({
+    state: { world: { narrative: { events: { version: "1.0.0", log, dedupe: {} } } } },
+  });
   return render(<NewsWidget />);
 }
 

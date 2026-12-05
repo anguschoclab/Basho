@@ -10,18 +10,48 @@ describe("sponsor churn — free agency not death", () => {
   it("churned sponsor stays active and re-eligible for other heyas", () => {
     const sponsor = MockFactory.createSponsor("sp-1", {
       relationships: [
-        { relId: "rel-sp-1", sponsorId: "sp-1", targetType: "heya", targetId: "heya-1", role: "koenkai_member", strength: 2, startedAtTick: 0 },
+        {
+          relId: "rel-sp-1",
+          sponsorId: "sp-1",
+          targetType: "heya",
+          targetId: "heya-1",
+          role: "koenkai_member",
+          strength: 2,
+          startedAtTick: 0,
+        },
       ],
     });
     // local_business churn threshold is 20 — a zero-prestige heya fails it
     const world = makeMockWorld({
       heyas: new Map([["heya-1", makeMockHeya("heya-1")]]),
-      economy: { sponsorPool: {
-        sponsors: new Map([["sp-1", sponsor]]),
-        koenkais: new Map([
-          ["k-1", { koenkaiId: "k-1", heyaId: "heya-1", strengthBand: "weak", members: [{ relId: "rel-sp-1", sponsorId: "sp-1", targetType: "heya", targetId: "heya-1", role: "koenkai_member", strength: 2, startedAtTick: 0 }], createdAtTick: 0, lastChangedTick: 0 } as Koenkai],
-        ]),
-      } as never }
+      economy: {
+        sponsorPool: {
+          sponsors: new Map([["sp-1", sponsor]]),
+          koenkais: new Map([
+            [
+              "k-1",
+              {
+                koenkaiId: "k-1",
+                heyaId: "heya-1",
+                strengthBand: "weak",
+                members: [
+                  {
+                    relId: "rel-sp-1",
+                    sponsorId: "sp-1",
+                    targetType: "heya",
+                    targetId: "heya-1",
+                    role: "koenkai_member",
+                    strength: 2,
+                    startedAtTick: 0,
+                  },
+                ],
+                createdAtTick: 0,
+                lastChangedTick: 0,
+              } as Koenkai,
+            ],
+          ]),
+        } as never,
+      },
     }) as never;
 
     const impact = processSponsorChurn(world);
@@ -45,17 +75,47 @@ describe("sponsor re-sign cooldown", () => {
   function churnedWorld() {
     const sponsor = MockFactory.createSponsor("sp-1", {
       relationships: [
-        { relId: "rel-sp-1", sponsorId: "sp-1", targetType: "heya", targetId: "heya-1", role: "koenkai_member", strength: 2, startedAtTick: 0 },
+        {
+          relId: "rel-sp-1",
+          sponsorId: "sp-1",
+          targetType: "heya",
+          targetId: "heya-1",
+          role: "koenkai_member",
+          strength: 2,
+          startedAtTick: 0,
+        },
       ],
     });
     const world = makeMockWorld({
       heyas: new Map([["heya-1", makeMockHeya("heya-1")]]),
-      economy: { sponsorPool: {
-        sponsors: new Map([["sp-1", sponsor]]),
-        koenkais: new Map([
-          ["k-1", { koenkaiId: "k-1", heyaId: "heya-1", strengthBand: "weak", members: [{ relId: "rel-sp-1", sponsorId: "sp-1", targetType: "heya", targetId: "heya-1", role: "koenkai_member", strength: 2, startedAtTick: 0 }], createdAtTick: 0, lastChangedTick: 0 } as Koenkai],
-        ]),
-      } as never }
+      economy: {
+        sponsorPool: {
+          sponsors: new Map([["sp-1", sponsor]]),
+          koenkais: new Map([
+            [
+              "k-1",
+              {
+                koenkaiId: "k-1",
+                heyaId: "heya-1",
+                strengthBand: "weak",
+                members: [
+                  {
+                    relId: "rel-sp-1",
+                    sponsorId: "sp-1",
+                    targetType: "heya",
+                    targetId: "heya-1",
+                    role: "koenkai_member",
+                    strength: 2,
+                    startedAtTick: 0,
+                  },
+                ],
+                createdAtTick: 0,
+                lastChangedTick: 0,
+              } as Koenkai,
+            ],
+          ]),
+        } as never,
+      },
     }) as never;
     const impact = processSponsorChurn(world);
     return resolveImpacts(world, [impact]);

@@ -7,14 +7,34 @@
 
 export const WORLDSTATE_SEGMENTS = {
   core: [
-    "id", "seed", "year", "week", "dayIndexGlobal", "cyclePhase", "rng",
-    "settings", "meta", "gameOver", "tutorialState",
-    "playerHeyaId", "calendar",
+    "id",
+    "seed",
+    "year",
+    "week",
+    "dayIndexGlobal",
+    "cyclePhase",
+    "rng",
+    "settings",
+    "meta",
+    "gameOver",
+    "tutorialState",
+    "playerHeyaId",
+    "calendar",
   ],
   entities: [
-    "heyas", "rikishi", "historicalRikishi", "activeRikishiIds", "oyakata",
-    "staff", "personIdentities", "gyojiPool", "shimpanPool", "lineage",
-    "closedHeyas", "heyaBrandIdentities", "bloodlineRegistry",
+    "heyas",
+    "rikishi",
+    "historicalRikishi",
+    "activeRikishiIds",
+    "oyakata",
+    "staff",
+    "personIdentities",
+    "gyojiPool",
+    "shimpanPool",
+    "lineage",
+    "closedHeyas",
+    "heyaBrandIdentities",
+    "bloodlineRegistry",
   ],
   competition: [
     // MIGRATED: all eleven competition subfields now live inside
@@ -61,7 +81,6 @@ export const WORLDSTATE_SEGMENTS = {
   session: [
     // UI/session state that is not simulation truth — target segment for a
     // future migration slice.
-    
   ],
   training: [
     // MIGRATED: the four training-cycle subfields now live inside

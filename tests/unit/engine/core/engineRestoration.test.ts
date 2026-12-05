@@ -19,7 +19,9 @@ describe("Engine Restoration Verification", () => {
     expect(Object.keys(world1.recruitment.talentPool?.candidates ?? {}).length).toBe(0);
 
     // Check if pools have hidden candidates
-    expect(world1.recruitment.talentPool?.pools.high_school.candidatesHidden.length).toBeGreaterThanOrEqual(0);
+    expect(
+      world1.recruitment.talentPool?.pools.high_school.candidatesHidden.length
+    ).toBeGreaterThanOrEqual(0);
   });
 
   it("should be deterministic (same seed, same world)", () => {

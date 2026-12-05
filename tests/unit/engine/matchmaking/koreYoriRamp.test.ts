@@ -64,12 +64,9 @@ describe("koreYoriRamp — contender pairing begins days 13–14", () => {
       division: "makuuchi",
     });
 
-    const leaderBout = pairings.find(
-      (p) => p.eastId === "m8-leader" || p.westId === "m8-leader"
-    );
+    const leaderBout = pairings.find((p) => p.eastId === "m8-leader" || p.westId === "m8-leader");
     expect(leaderBout).toBeDefined();
-    const opponent =
-      leaderBout?.eastId === "m8-leader" ? leaderBout?.westId : leaderBout?.eastId;
+    const opponent = leaderBout?.eastId === "m8-leader" ? leaderBout?.westId : leaderBout?.eastId;
     // The top elite (yokozuna) is the natural step-up opponent.
     expect(opponent).toBe("yoko");
     expect(leaderBout?.reasons).toContain("leader_steps_up");

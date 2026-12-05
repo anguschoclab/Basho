@@ -195,7 +195,7 @@ export function tickWeekTalentPool(world: WorldState): StateImpact {
     // withdrawn one. Residue otherwise accumulates ~150/yr forever and every
     // per-heya NPC recruitment scan pays for the dead weight (aging-drift
     // measurement: talentPool 958→2865 by yr14, npc_ai phase +8ms/tick).
-    const pruned: Record<string, typeof tp.candidates[string]> = {};
+    const pruned: Record<string, (typeof tp.candidates)[string]> = {};
     for (const id in nextCandidates) {
       if (!withdrawnIds.has(id)) pruned[id] = nextCandidates[id];
     }
@@ -213,12 +213,14 @@ export function tickWeekTalentPool(world: WorldState): StateImpact {
   }
 
   // 5. Update world state via impact (incorporates refresh + passive discovery + emergency reveal)
-  builder.updateRecruitment({ talentPool: {
-    ...tp,
-    candidates: nextCandidates,
-    pools: nextPools,
-    playerScouting: nextScouting,
-  } });
+  builder.updateRecruitment({
+    talentPool: {
+      ...tp,
+      candidates: nextCandidates,
+      pools: nextPools,
+      playerScouting: nextScouting,
+    },
+  });
 
   return builder.build();
 }

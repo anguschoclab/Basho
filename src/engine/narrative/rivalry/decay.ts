@@ -48,13 +48,15 @@ export function applyWeeklyDecay(world: WorldState): StateImpact {
     }
   }
 
-  builder.updateNarrative({ rivalriesState: {
-    version: state.version,
-    pairs: finalPairs,
-    // updateWorldField replaces the whole field — preserve the
-    // stable-level rivalries accumulated by onBoutResolved.
-    heyaRivalryPairs: state.heyaRivalryPairs,
-  } });
+  builder.updateNarrative({
+    rivalriesState: {
+      version: state.version,
+      pairs: finalPairs,
+      // updateWorldField replaces the whole field — preserve the
+      // stable-level rivalries accumulated by onBoutResolved.
+      heyaRivalryPairs: state.heyaRivalryPairs,
+    },
+  });
 
   return builder.build();
 }

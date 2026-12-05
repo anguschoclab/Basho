@@ -182,7 +182,8 @@ export function computeBaselineDemand(
   // Hot markets shrink regional penalties — a true boom sells tickets
   // nationwide rather than only in Tokyo. Cold markets feel the full bias.
   const venueDamping = clamp(
-    1 - (interest - ATTENDANCE_VENUE_DAMPING.interestPivot) / ATTENDANCE_VENUE_DAMPING.interestScale,
+    1 -
+      (interest - ATTENDANCE_VENUE_DAMPING.interestPivot) / ATTENDANCE_VENUE_DAMPING.interestScale,
     ATTENDANCE_VENUE_DAMPING.floor,
     1
   );
@@ -340,10 +341,9 @@ export function appendAttendanceDay(world: WorldState, basho: BashoState): Basho
 
   // Streak continuation: day 1 reads the entering league streaks; later days
   // continue from the most recent prior entry.
-  const prior = attendance.days.length > 0 ? attendance.days[attendance.days.length - 1] : undefined;
-  const prevSelloutStreak = prior
-    ? prior.selloutStreakAfter
-    : attendance.enteringSelloutStreakDays;
+  const prior =
+    attendance.days.length > 0 ? attendance.days[attendance.days.length - 1] : undefined;
+  const prevSelloutStreak = prior ? prior.selloutStreakAfter : attendance.enteringSelloutStreakDays;
   const prevFullHouseStreak = prior
     ? prior.fullHouseStreakAfter
     : attendance.enteringFullHouseStreakDays;
@@ -542,7 +542,9 @@ export function computeConcludedLeagueAttendance(
 
   return {
     publicInterest,
-    trailingGateRevenue: [...prev.trailingGateRevenue, totalGate].slice(-TRAILING_GATE_WINDOW_BASHO),
+    trailingGateRevenue: [...prev.trailingGateRevenue, totalGate].slice(
+      -TRAILING_GATE_WINDOW_BASHO
+    ),
     consecutiveSelloutDays: finalDay.selloutStreakAfter,
     consecutiveFullHouseDays: finalDay.fullHouseStreakAfter,
     consecutiveSelloutBasho: selloutDays === BASHO_DAYS ? prev.consecutiveSelloutBasho + 1 : 0,

@@ -27,23 +27,14 @@ import { createImpactBuilder, worldWithQueuedFields } from "@/engine/core/Impact
 import { StateImpact } from "@/engine/core/StateImpact";
 import { TrainingPhilosophyService } from "@/engine/legacy/TrainingPhilosophyService";
 import { deriveLegacyTier } from "@/engine/legacy/legacyTiers";
-import {
-  buildRetirementDynastyRecord,
-} from "@/engine/legacy/successionAging";
-import {
-  isSummary,
-  computeHighestRank,
-} from "@/engine/legacy/successionEligibility";
+import { buildRetirementDynastyRecord } from "@/engine/legacy/successionAging";
+import { isSummary, computeHighestRank } from "@/engine/legacy/successionEligibility";
 import { getHeya, getRikishi, getHeyaRoster } from "@/engine/core/queries";
 import { adjustBrandForOyakata } from "@/engine/keshoMawashi/HeyaBrandGenerator";
 import type { Id } from "@/engine/types/common";
 import { executeMerger, findMergerTarget } from "@/engine/economy/mergers";
 import { getHeyaRosterTarget } from "@/engine/generation/RecruitmentController";
-import {
-  HEYA_FLOOR,
-  PRESTIGE_COLLAPSE_BAND,
-  MERGER_THRESHOLD,
-} from "@/constants/engine/economic";
+import { HEYA_FLOOR, PRESTIGE_COLLAPSE_BAND, MERGER_THRESHOLD } from "@/constants/engine/economic";
 import { OYAKATA_MANDATORY_RETIREMENT_AGE } from "@/constants/engine/succession";
 import { rngForWorld } from "@/engine/core/rng";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
@@ -56,19 +47,26 @@ import {
   SUCCESSION_CLOSURE_SANCTION_WEEKS,
 } from "@/constants/engine/succession";
 
-export function upsertSuccessorIdentity(builder: ImpactBuilder, world: WorldState, rikishi: Rikishi): void {
+export function upsertSuccessorIdentity(
+  builder: ImpactBuilder,
+  world: WorldState,
+  rikishi: Rikishi
+): void {
   if (!rikishi.personId || world.personIdentities?.has(rikishi.personId)) return;
-  const birthDate = rikishi.birthMonth && rikishi.birthDay
-    ? { year: rikishi.birthYear, month: rikishi.birthMonth, day: rikishi.birthDay }
-    : undefined;
-  builder.upsertPersonIdentity(createPersonIdentity({
-    id: rikishi.personId,
-    seed: world.seed,
-    birthYear: rikishi.birthYear,
-    birthDate,
-    birthplaceContext: "legacy_personnel",
-    originHint: rikishi.origin,
-  }));
+  const birthDate =
+    rikishi.birthMonth && rikishi.birthDay
+      ? { year: rikishi.birthYear, month: rikishi.birthMonth, day: rikishi.birthDay }
+      : undefined;
+  builder.upsertPersonIdentity(
+    createPersonIdentity({
+      id: rikishi.personId,
+      seed: world.seed,
+      birthYear: rikishi.birthYear,
+      birthDate,
+      birthplaceContext: "legacy_personnel",
+      originHint: rikishi.origin,
+    })
+  );
 }
 
 /** Builds the promoted Oyakata entity; traits inherit career + predecessor reign. */
@@ -180,11 +178,13 @@ export function transferElderStock(
     }
   }
   if (changed) {
-    builder.updateEconomy({ myosekiMarket: {
-      ...market,
-      history: market.history ?? [],
-      stocks: nextStocks,
-    } });
+    builder.updateEconomy({
+      myosekiMarket: {
+        ...market,
+        history: market.history ?? [],
+        stocks: nextStocks,
+      },
+    });
   }
 }
 
@@ -258,7 +258,8 @@ export function triggerSuccession(
   // retiring at the mandatory 65 may serve the JSA as a sanyo (consultant)
   // until 70 — he stays in the registry as an emeritus advisor.
   const sanyoEligible =
-    currentOyakata.age >= OYAKATA_MANDATORY_RETIREMENT_AGE && (currentOyakata.elderStatus ?? "toshiyori") !== "jun_toshiyori";
+    currentOyakata.age >= OYAKATA_MANDATORY_RETIREMENT_AGE &&
+    (currentOyakata.elderStatus ?? "toshiyori") !== "jun_toshiyori";
   if (sanyoEligible) {
     builder.updateOyakata(currentOyakata.id, {
       isEmeritus: true,
@@ -404,7 +405,10 @@ export function triggerSuccessionWithGeneric(
   });
   // Same sanyo rule as the heir path: a stockholding elder retiring at the
   // mandatory 65 may stay in the JSA as a consultant until 70.
-  if (currentOyakata.age >= OYAKATA_MANDATORY_RETIREMENT_AGE && (currentOyakata.elderStatus ?? "toshiyori") !== "jun_toshiyori") {
+  if (
+    currentOyakata.age >= OYAKATA_MANDATORY_RETIREMENT_AGE &&
+    (currentOyakata.elderStatus ?? "toshiyori") !== "jun_toshiyori"
+  ) {
     builder.updateOyakata(currentOyakata.id, {
       isEmeritus: true,
       elderStatus: "sanyo",
@@ -456,7 +460,11 @@ export function triggerSuccessionWithGeneric(
  *
  * @returns true when the stable was closed (merger merged into `builder`).
  */
-export function closeIfHeirlessAndDying(world: WorldState, heya: Heya, builder: ImpactBuilder): boolean {
+export function closeIfHeirlessAndDying(
+  world: WorldState,
+  heya: Heya,
+  builder: ImpactBuilder
+): boolean {
   if (heya.id === world.playerHeyaId) return false;
   if (world.heyas.size <= HEYA_FLOOR) return false;
 

@@ -71,9 +71,9 @@ describe("formatMetaTrends", () => {
       meta: { tone: "explosive", drift: {} },
       history: {
         ledger: [
-        { bashoName: "hatsu", year: 2024 } as any,
-        { bashoName: "haru", year: 2024 } as any,
-      ],
+          { bashoName: "hatsu", year: 2024 } as any,
+          { bashoName: "haru", year: 2024 } as any,
+        ],
         globalKimariteStats: {},
       },
     } as any;

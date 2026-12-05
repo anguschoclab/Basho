@@ -205,8 +205,12 @@ describe("onRikishiRetired — active-board cleanup", () => {
       "kinboshiConceded",
       "oldestMakuuchiKachiKoshi",
     ] as const) {
-      expect(afterRetire.history.records.active[board].some((e) => e.rikishiId === "r_ret")).toBe(false);
-      expect(afterRetire.history.records.allTime[board].some((e) => e.rikishiId === "r_ret")).toBe(true);
+      expect(afterRetire.history.records.active[board].some((e) => e.rikishiId === "r_ret")).toBe(
+        false
+      );
+      expect(afterRetire.history.records.allTime[board].some((e) => e.rikishiId === "r_ret")).toBe(
+        true
+      );
     }
   });
 });

@@ -76,10 +76,13 @@ describe("§3 Torikumi posting cadence (rolling lookahead)", () => {
     const day1BoutId = world.competition.basho?.matches.find((m) => m.day === 1)?.boutId ?? "b1";
     world = {
       ...world,
-      competition: { ...world.competition, boutTactics: {
-        [day1BoutId]: "yorikiri_push" as never,
-        [day2BoutId]: "henka_dodge" as never,
-      } },
+      competition: {
+        ...world.competition,
+        boutTactics: {
+          [day1BoutId]: "yorikiri_push" as never,
+          [day2BoutId]: "henka_dodge" as never,
+        },
+      },
     };
     world = advanceBashoDay(world);
     expect(world.competition.basho?.day).toBe(2);
