@@ -1,7 +1,11 @@
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { vi, describe, it, expect, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { StableStatsTable } from "@/components/stable/StableStatsTable";
 import type { UIRikishi } from "@/presenters/rikishi/types";
+
+vi.mock("@tanstack/react-router", async () =>
+  (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
+);
 
 function makeUIRikishi(overrides: Partial<UIRikishi> = {}): UIRikishi {
   return {

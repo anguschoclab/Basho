@@ -15,7 +15,7 @@ import { YokozunaDeliberation } from "@/components/ceremony/YokozunaDeliberation
 import { selectTopKihakuPerformers } from "@/presenters/projections/recapKihakuProjections";
 import { selectKachiNokoriLeaders } from "@/presenters/projections/recapKachiNokoriProjections";
 import { selectExhibitionResults } from "@/presenters/projections/recapExhibitionProjections";
-import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
+import { RikishiAvatarLink, RikishiLink } from "@/components/shared/RikishiEntityLink";
 import { getPlayerHeya } from "@/presenters/reads";
 import { getHeya, getRikishi, getRikishiAnywhere } from "@/presenters/reads";
 import { projectPressConferenceData } from "@/presenters/uiDigest";
@@ -86,7 +86,7 @@ export function KihakuSection({ world }: { world: WorldState }) {
             <div className="flex items-center gap-3">
               <span className="text-muted-foreground tabular-nums text-sm">#{i + 1}</span>
               <RikishiAvatarLink id={p.rikishiId} name={p.shikona} avatar={p.avatar} size="xs" fallback={p.shikona} />
-              <span className="font-medium">{p.shikona}</span>
+              <RikishiLink id={p.rikishiId} name={p.shikona} className="font-medium" />
               <span className="text-xs text-muted-foreground">{p.heyaName}</span>
             </div>
             <div className="flex items-center gap-2">
@@ -119,7 +119,7 @@ export function KachiNokoriSection({ world }: { world: WorldState }) {
             <div className="flex items-center gap-3">
               <span className="text-muted-foreground tabular-nums text-sm">#{i + 1}</span>
               <RikishiAvatarLink id={k.rikishiId} name={k.shikona} avatar={k.avatar} size="xs" fallback={k.shikona} />
-              <span className="font-medium">{k.shikona}</span>
+              <RikishiLink id={k.rikishiId} name={k.shikona} className="font-medium" />
               <span className="text-xs text-muted-foreground">{k.heyaName}</span>
             </div>
             <div className="flex items-center gap-3 text-sm tabular-nums">
@@ -159,7 +159,7 @@ export function ExhibitionSection({ world }: { world: WorldState }) {
                   <div key={i} className="flex justify-between">
                     <span className="flex items-center gap-2">
                       <RikishiAvatarLink id={r.rikishiId} name={r.shikona} avatar={r.avatar} size="xs" fallback={r.shikona} />
-                      {r.shikona}
+                      <RikishiLink id={r.rikishiId} name={r.shikona} />
                     </span>
                     <span className="tabular-nums">
                       {r.wins}-{r.losses}

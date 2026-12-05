@@ -13,8 +13,7 @@ import { Star, ArrowRight, User, Info, Trophy, MapPin, Building } from "lucide-r
 import type { Heya } from "@/engine/types/heya";
 import { RANK_HIERARCHY } from "@/presenters/constants";
 import { StableName } from "@/components/shared/ClickableName";
-import { activationKeyHandler } from "@/lib/a11y";
-import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
+import { RikishiIdentityLink } from "@/components/shared/RikishiEntityLink";
 import type { UIRikishi } from "@/presenters/rikishi/types";
 import { HEYA_STATS } from "@/constants/ui/heyaPreview";
 
@@ -118,23 +117,27 @@ function RosterRow({
       style={{ animationDelay: `${index * 30}ms` }}
     >
       <div className="flex items-center gap-3 min-w-0">
-        <RikishiAvatarLink id={r.rikishi.id} name={r.rikishi.shikona}
+        <RikishiIdentityLink
+          id={r.rikishi.id}
+          name={r.rikishi.shikona}
           avatar={r.rikishi.avatar}
           size="sm"
           fallback={r.rikishi.shikona}
           avatarClassName={isSekitori ? "ring-2 ring-primary/40" : ""}
+          className={`font-display font-black ${isSekitori ? "text-primary" : "text-foreground"}`}
         />
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <span
-              role="button"
-              tabIndex={0}
-              className={`font-display font-black truncate cursor-pointer hover:underline underline-offset-2 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary rounded-xs ${isSekitori ? "text-primary" : "text-foreground"}`}
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-6 px-2 text-[10px] uppercase font-black"
+              aria-label={`View ${r.rikishi.shikona} dossier`}
               onClick={() => onSelect(r.rikishi)}
-              onKeyDown={activationKeyHandler(() => onSelect(r.rikishi))}
             >
-              {r.rikishi.shikona}
-            </span>
+              Dossier
+            </Button>
             {isSekitori && (
               <Badge className="bg-gold/20 text-gold-foreground border-gold/30 text-[10px] h-4 font-black">
                 SEKITORI

@@ -5,7 +5,7 @@
  */
 
 import { cn } from "@/lib/utils";
-import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
+import { RikishiAvatarLink, RikishiLink } from "@/components/shared/RikishiEntityLink";
 import { useGame } from "@/state/game/useGame";
 import { resolveAvatar, rikishiStageInput } from "@/presenters/projections/avatarProjections";
 import { getFlagForNationality } from "@/presenters/projections/globalCupProjections";
@@ -55,7 +55,7 @@ export function GlobalCupParticipantCard({
             <span className="text-[10px] font-mono font-bold text-muted-foreground uppercase">
               #{participant.seed}
             </span>
-            <span className="font-bold truncate">{participant.shikona}</span>
+            <RikishiLink id={participant.rikishiId} name={participant.shikona} className="font-bold truncate" />
           </div>
           <div className="text-xs text-muted-foreground">
             {participant.rank}

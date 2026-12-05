@@ -5,6 +5,10 @@ import { render, screen } from "@testing-library/react";
 import { RikishiProfileHeader } from "@/components/rikishi/RikishiProfileHeader";
 import type { UIRikishi } from "@/presenters/rikishi/types";
 
+vi.mock("@tanstack/react-router", async () =>
+  (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
+);
+
 function makeUIRikishi(overrides: Partial<UIRikishi> = {}): UIRikishi {
   const base = {
     id: "r1",

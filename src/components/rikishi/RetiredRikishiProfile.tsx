@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StableName } from "@/components/shared/ClickableName";
-import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
+import { RikishiAvatarLink, RikishiLink } from "@/components/shared/RikishiEntityLink";
 import {
   resolveAvatar,
   retiredSummaryStageInput,
@@ -73,7 +73,7 @@ export function RetiredRikishiProfile({
           <RikishiAvatarLink id={summary.id} name={summary.shikona} avatar={avatar} size="xl" fallback={summary.shikona} />
           <div className="space-y-1">
             <div className="flex items-center gap-3">
-              <h1 className="text-3xl font-display font-black tracking-tight">{summary.shikona}</h1>
+              <h1 className="text-3xl font-display font-black tracking-tight"><RikishiLink id={summary.id} name={summary.shikona} className="text-inherit hover:text-inherit" /></h1>
               <Badge variant="secondary" className="uppercase tracking-widest text-[10px]">
                 {summary.deceased ? "† Deceased" : "Retired"}{" "}
                 {summary.deceased

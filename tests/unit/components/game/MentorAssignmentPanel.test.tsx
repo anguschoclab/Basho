@@ -6,6 +6,10 @@ import { MentorAssignmentPanel } from "@/components/training/MentorAssignmentPan
 import { TooltipProvider } from "@/components/ui/tooltip";
 import type { Rikishi } from "@/engine/types/rikishi";
 
+vi.mock("@tanstack/react-router", async () =>
+  (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
+);
+
 function makeRikishi(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
   return {
     id,

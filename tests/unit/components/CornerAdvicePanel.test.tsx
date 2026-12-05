@@ -1,6 +1,10 @@
-import { describe, it, expect } from "vitest";
+import { vi, describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { CornerAdvicePanel } from "@/components/basho/CornerAdvicePanel";
+
+vi.mock("@tanstack/react-router", async () =>
+  (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
+);
 
 describe("CornerAdvicePanel", () => {
   it("renders nothing when there is no advice", () => {

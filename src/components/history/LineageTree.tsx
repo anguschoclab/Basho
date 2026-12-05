@@ -4,7 +4,7 @@ import { getLineageTree } from "@/presenters/reads";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Crown, ChevronDown } from "lucide-react";
-import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
+import { RikishiAvatarLink, RikishiLink } from "@/components/shared/RikishiEntityLink";
 import { resolveAvatar } from "@/presenters/projections/avatarProjections";
 import { getRikishiAnywhere } from "@/presenters/reads";
 import type { AvatarRenderData } from "@/engine/types/avatar";
@@ -92,7 +92,7 @@ export const LineageTree = ({ rikishiId }: LineageTreeProps) => {
                 <div className="flex-1">
                   <div className="flex items-center justify-between">
                     <p className="font-display font-bold text-muted-foreground group-hover:text-gold transition-colors">
-                      {node.shikona}
+                      <RikishiLink id={node.id} name={node.shikona} />
                     </p>
                     <Badge variant="outline" className="bg-card/50 text-[10px] uppercase font-mono">
                       {node.rank}

@@ -20,8 +20,8 @@ import { RANK_HIERARCHY } from "@/presenters/constants";
 import type { WorldState } from "@/presenters/uiDigest";
 import type { Rank } from "@/engine/types/banzuke";
 import { selectCohortSummaries } from "@/presenters/projections/historyCohortProjections";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import { resolveAvatar, rikishiStageInput } from "@/presenters/projections/avatarProjections";
+import { RikishiAvatarLink, RikishiIdentityLink, RikishiLink } from "@/components/shared/RikishiEntityLink";
 
 /**
  * HistoryDashboard - The Museum of Sumo
@@ -107,7 +107,7 @@ function RikishiAvatarChip({ rikishiId, name }: { rikishiId: string; name: strin
         ...rikishiStageInput(rikishi, state.world?.year ?? 0),
       })
     : undefined;
-  return <SumoAvatar avatar={avatar} size="xs" fallback={name} />;
+  return <RikishiIdentityLink id={rikishiId} name={name} avatar={avatar} size="xs" fallback={name} />;
 }
 
 function LeaderboardCard({
@@ -145,7 +145,6 @@ function LeaderboardCard({
                   {idx + 1}
                 </span>
                 <RikishiAvatarChip rikishiId={entry.rikishiId} name={entry.shikona} />
-                <span className="flex-1 font-display truncate">{entry.shikona}</span>
                 <Badge variant="outline" className="font-mono text-xs tabular-nums">
                   {entry.value}
                 </Badge>
@@ -338,13 +337,17 @@ const StablesTab = ({
               });
               return (
                 <Card key={r.id} className="paper p-3 text-center">
-                  <SumoAvatar
+                  <RikishiAvatarLink
+                    id={r.id}
+                    name={r.shikona}
                     avatar={avatar}
                     size="md"
                     fallback={r.shikona}
-                    className="mx-auto mb-2"
+                    avatarClassName="mx-auto mb-2"
                   />
-                  <div className="font-display font-semibold text-sm mb-1">{r.shikona}</div>
+                  <div className="font-display font-semibold text-sm mb-1">
+                    <RikishiLink id={r.id} name={r.shikona} />
+                  </div>
                   <div className="text-[10px] text-muted-foreground uppercase tracking-wider font-mono mb-1">
                     {rankLabel || "—"}
                   </div>
@@ -415,7 +418,6 @@ function CohortsTab({ world }: { world: WorldState }) {
                         className={`flex items-center gap-1.5 ${p.isRetired ? "text-muted-foreground" : ""}`}
                       >
                         <RikishiAvatarChip rikishiId={p.rikishiId} name={p.shikona} />
-                        <span className={p.isRetired ? "line-through" : ""}>{p.shikona}</span>
                       </span>
                       <Badge variant="outline" className="text-[10px]">
                         {p.rank}

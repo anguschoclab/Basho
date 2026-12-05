@@ -1,3 +1,4 @@
+import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
 /**
  * MediaPageSections.tsx
  *
@@ -12,7 +13,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { RikishiName, StableName } from "@/components/shared/ClickableName";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import { resolveAvatar, rikishiStageInput } from "@/presenters/projections/avatarProjections";
 import { useGame } from "@/state/game/useGame";
 import { Flame, TrendingUp, Building2, Zap, Filter, MessageSquare } from "lucide-react";
@@ -46,7 +46,7 @@ function RikishiAvatarChip({ rikishiId, name }: { rikishiId: string; name: strin
         ...rikishiStageInput(rikishi, state.world?.year ?? 0),
       })
     : undefined;
-  return <SumoAvatar avatar={avatar} size="xs" fallback={name} />;
+  return <RikishiAvatarLink id={rikishiId} name={name} avatar={avatar} size="xs" fallback={name} />;
 }
 
 /* ── Style maps ── */
@@ -379,7 +379,7 @@ export function HotRikishiCard({ digest }: { digest: MediaDigest }) {
               const heatLabel = getMediaHeatLabel(heat);
               return (
                 <div key={id} className="flex items-center gap-3">
-                  <SumoAvatar avatar={rikishi?.avatar} size="xs" fallback={rikishi?.shikona} />
+                  <RikishiAvatarLink id={id} name={rikishi?.shikona || "—"} avatar={rikishi?.avatar} size="xs" fallback={rikishi?.shikona} />
                   <div className="flex-1 min-w-0">
                     <RikishiName
                       id={id}

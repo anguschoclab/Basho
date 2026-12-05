@@ -2,7 +2,7 @@ import React from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Sparkles, Swords } from "lucide-react";
-import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
+import { RikishiAvatarLink, RikishiLink } from "@/components/shared/RikishiEntityLink";
 import type { CornerAdviceProjection } from "@/presenters/projections/cornerAdviceProjection";
 
 interface CornerAdvicePanelProps {
@@ -28,14 +28,14 @@ export const CornerAdvicePanel = React.memo(function CornerAdvicePanel({
               size="xs"
               fallback={advice.playerRikishi.shikona}
             />
-            <span>{advice.playerRikishi.shikona ?? advice.playerRikishi.name}</span>
+            <RikishiLink id={advice.playerRikishi.id} name={advice.playerRikishi.shikona ?? advice.playerRikishi.name} />
             <Swords className="h-3 w-3 mx-0.5" />
             <RikishiAvatarLink id={advice.opponent.id} name={advice.opponent.shikona ?? advice.opponent.name}
               avatar={advice.opponent.avatar}
               size="xs"
               fallback={advice.opponent.shikona}
             />
-            <span>{advice.opponent.shikona ?? advice.opponent.name}</span>
+            <RikishiLink id={advice.opponent.id} name={advice.opponent.shikona ?? advice.opponent.name} />
           </Badge>
         </div>
         <div className="space-y-2">

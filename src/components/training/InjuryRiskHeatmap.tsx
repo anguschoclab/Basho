@@ -5,7 +5,7 @@ import { toFatigueBand } from "@/presenters/format";
 import { FATIGUE_LABELS } from "@/constants/ui/labels";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Activity } from "lucide-react";
-import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
+import { RikishiAvatarLink, RikishiLink } from "@/components/shared/RikishiEntityLink";
 import type { AvatarRenderData } from "@/engine/types/avatar";
 
 interface InjuryRiskHeatmapProps {
@@ -132,7 +132,7 @@ export function InjuryRiskHeatmap({ rikishiList }: InjuryRiskHeatmapProps) {
                       >
                         <span className="cursor-default inline-flex items-center gap-2">
                           <RikishiAvatarLink id={r.id} name={r.shikona} avatar={r.avatar} size="xs" fallback={r.shikona} />
-                          <span className="font-medium">{r.shikona}</span>
+                          <RikishiLink id={r.id} name={r.shikona} className="font-medium" />
                           <span className="ml-2 text-xs text-muted-foreground">{r.rankLabel}</span>
                           {r.isInjured && (
                             <span className="ml-2 text-xs font-semibold text-destructive">INJ</span>

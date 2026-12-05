@@ -7,6 +7,10 @@ import type { Rikishi } from "@/engine/types/rikishi";
 import type { SparringPair } from "@/engine/types/training";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 
+vi.mock("@tanstack/react-router", async () =>
+  (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
+);
+
 function makeRikishi(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
   return MockFactory.createRikishi(id, {
     shikona: `Rikishi ${id}`,

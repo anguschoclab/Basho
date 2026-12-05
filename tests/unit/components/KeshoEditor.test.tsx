@@ -18,6 +18,10 @@ vi.mock("@/components/avatar/SumoAvatar", () => ({
 import { KeshoEditor } from "@/components/kesho/KeshoEditor";
 import type { UIRikishi } from "@/presenters/rikishi/types";
 
+vi.mock("@tanstack/react-router", async () =>
+  (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
+);
+
 function makeRikishi(): UIRikishi {
   return {
     id: "r1",

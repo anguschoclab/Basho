@@ -1,7 +1,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
+import { RikishiAvatarLink, RikishiLink } from "@/components/shared/RikishiEntityLink";
 import type { YokozunaCandidate } from "@/presenters/projections/promotionProjections";
 
 interface YokozunaTrajectoryProps {
@@ -110,7 +110,7 @@ function CandidateCard({ candidate }: { candidate: YokozunaCandidate }) {
         {/* Header */}
         <div className="flex items-center gap-2 flex-wrap">
           <RikishiAvatarLink id={rikishi.id} name={rikishi.shikona} avatar={rikishi.avatar} size="sm" fallback={rikishi.shikona} />
-          <span className="font-display font-bold text-base tracking-tight">{rikishi.shikona}</span>
+          <RikishiLink id={rikishi.id} name={rikishi.shikona} className="font-display font-bold text-base tracking-tight" />
           <Badge variant="gold">{rikishi.rankLabel}</Badge>
           {rikishi.isPlayerOwned && (
             <Badge variant="outline" className="border-primary/40 text-primary text-[10px]">

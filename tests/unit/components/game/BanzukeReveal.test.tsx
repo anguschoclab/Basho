@@ -2,6 +2,10 @@ import { render, screen, cleanup, act } from "@testing-library/react";
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
 import { BanzukeReveal } from "@/components/banzuke/BanzukeReveal";
 
+vi.mock("@tanstack/react-router", async () =>
+  (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
+);
+
 // RikishiName uses TanStack Router Link — render it as plain text here.
 vi.mock("@/components/shared/ClickableName", () => ({
   RikishiName: ({ name }: { name: string }) => <span>{name}</span>,

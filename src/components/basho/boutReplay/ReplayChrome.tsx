@@ -4,7 +4,7 @@
 import { cn } from "@/lib/utils";
 import type { BoutResult } from "@/engine/types/basho";
 import type { UIRikishi } from "@/presenters/rikishi/types";
-import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
+import { RikishiAvatarLink, RikishiLink } from "@/components/shared/RikishiEntityLink";
 import { REPLAY_PHASE_LABELS, CROWD_TEXT } from "@/components/basho/boutReplay/boutCanvas";
 import type { ReplayPhase } from "@/components/basho/boutReplay/boutCanvas";
 import { GlossaryTip } from "@/components/ui/GlossaryTip";
@@ -22,13 +22,13 @@ export function ReplayHeader({
     <div className="flex items-center justify-between px-4 py-2 bg-muted/50 border-b border-border text-sm">
       <div className="flex items-center gap-2">
         <RikishiAvatarLink id={eastRikishi.id} name={eastRikishi.shikona} avatar={eastRikishi.avatar} size="xs" fallback={eastRikishi.shikona} />
-        <span className="font-semibold">{eastRikishi.shikona}</span>
+        <RikishiLink id={eastRikishi.id} name={eastRikishi.shikona} className="font-semibold" />
         <span className="text-muted-foreground text-xs">{eastRikishi.rankLabel}</span>
       </div>
       <span className="text-muted-foreground font-medium tracking-widest text-xs">VS</span>
       <div className="flex items-center gap-2">
         <span className="text-muted-foreground text-xs">{westRikishi.rankLabel}</span>
-        <span className="font-semibold">{westRikishi.shikona}</span>
+        <RikishiLink id={westRikishi.id} name={westRikishi.shikona} className="font-semibold" />
         <RikishiAvatarLink id={westRikishi.id} name={westRikishi.shikona} avatar={westRikishi.avatar} size="xs" fallback={westRikishi.shikona} />
         <span aria-hidden="true" className="inline-block w-2.5 h-2.5 rounded-full bg-destructive" />
       </div>

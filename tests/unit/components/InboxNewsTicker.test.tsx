@@ -5,13 +5,9 @@ vi.mock("@/state/game/useGame", () => ({
   useGame: vi.fn(),
 }));
 
-vi.mock("@tanstack/react-router", () => ({
-  Link: ({ to, children }: any) => (
-    <a href={to} data-testid="router-link">
-      {children}
-    </a>
-  ),
-}));
+vi.mock("@tanstack/react-router", async () =>
+  (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
+);
 
 import { InboxNewsTicker } from "@/components/media/InboxNewsTicker";
 import { useGame } from "@/state/game/useGame";

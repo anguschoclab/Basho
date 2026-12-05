@@ -1,20 +1,16 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 
-const mockNavigate = vi.fn();
+import { routerNavigateSpy } from "@tests/helpers/routerMock";
+const mockNavigate = routerNavigateSpy;
 
 vi.mock("@/state/game/useGame", () => ({
   useGame: vi.fn(),
 }));
 
-vi.mock("@tanstack/react-router", () => ({
-  Link: ({ to, children }: any) => (
-    <a href={to} data-testid="router-link">
-      {children}
-    </a>
-  ),
-  useNavigate: () => (opts: any) => mockNavigate(opts),
-}));
+vi.mock("@tanstack/react-router", async () =>
+  (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
+);
 
 vi.mock("@/presenters/projections/digestProjections", () => ({
   buildWeeklyDigest: vi.fn(() => null),

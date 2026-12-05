@@ -6,7 +6,7 @@
  */
 
 import { Badge } from "@/components/ui/badge";
-import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
+import { RikishiAvatarLink, RikishiLink } from "@/components/shared/RikishiEntityLink";
 import {
   MapPin,
   Calendar,
@@ -58,7 +58,7 @@ export function DossierHeader({ rikishi }: { rikishi: UIRikishi }) {
             </Badge>
           </div>
           <h2 className="text-3xl font-display font-black tracking-tight sumi-e-ink">
-            {rikishi.shikona}
+            <RikishiLink id={rikishi.id} name={rikishi.shikona} className="text-inherit hover:text-inherit" />
           </h2>
         </div>
       </div>

@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { ArrowUpDown, TrendingUp, TrendingDown, Search } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
+import { RikishiAvatarLink, RikishiLink } from "@/components/shared/RikishiEntityLink";
 import type { UIRikishi } from "@/presenters/rikishi/types";
 import { cn } from "@/lib/utils";
 import { useSortState } from "@/hooks/useSortState";
@@ -255,7 +255,7 @@ const StableStatsRow = React.memo(function StableStatsRow({ r }: { r: UIRikishi 
       <td className="py-3 px-4 font-medium">
         <div className="flex items-center gap-2">
           <RikishiAvatarLink id={r.id} name={r.shikona} avatar={r.avatar} size="xs" fallback={r.shikona} />
-          <span className="truncate">{r.shikona}</span>
+          <RikishiLink id={r.id} name={r.shikona} className="truncate" />
         </div>
       </td>
       <td className="py-3 px-4 capitalize text-muted-foreground">{r.division}</td>

@@ -165,9 +165,9 @@ vi.mock("@/components/ui/button", () => ({
   Button: ({ children, ...props }: any) => React.createElement("button", props, children),
 }));
 
-vi.mock("@tanstack/react-router", () => ({
-  useNavigate: () => vi.fn(),
-}));
+vi.mock("@tanstack/react-router", async () =>
+  (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
+);
 
 import RecapPage from "@/pages/RecapPage";
 

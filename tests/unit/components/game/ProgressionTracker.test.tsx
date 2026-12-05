@@ -14,6 +14,11 @@ import type {
   YokozunaCandidate,
 } from "@/presenters/projections/promotionProjections";
 
+vi.mock("@tanstack/react-router", async () =>
+  (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
+);
+
+
 function rikishi(id: string, shikona: string, heyaId = "h_other"): UIRikishi {
   return { id, shikona, heyaId, rank: "ozeki" } as unknown as UIRikishi;
 }

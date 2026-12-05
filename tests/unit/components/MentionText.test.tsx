@@ -3,16 +3,9 @@ import { render, screen } from "@testing-library/react";
 import React from "react";
 import { MentionText } from "@/components/shared/MentionText";
 
-vi.mock("@tanstack/react-router", () => ({
-  Link: ({ to, children }: { to: string; children?: React.ReactNode }) => {
-    const safeHref = to.startsWith("/") && !to.includes("://") ? to : "#";
-    return (
-      <a href={safeHref} data-testid="router-link">
-        {children}
-      </a>
-    );
-  },
-}));
+vi.mock("@tanstack/react-router", async () =>
+  (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
+);
 
 describe("MentionText regex hardening", () => {
   it("renders valid entity link as ClickableName", () => {

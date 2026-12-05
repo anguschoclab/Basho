@@ -1,3 +1,4 @@
+import { RikishiLink } from "@/components/shared/RikishiEntityLink";
 /**
  * MyosekiMarketSections.tsx
  *
@@ -57,6 +58,9 @@ export function MarketStatCards({ market }: { market: Market }) {
 
 /** Single stock card in the acquisition grid. */
 function StockCard({ stock, market }: { stock: MyosekiStock; market: Market }) {
+  const oyakataOwner = market.world?.oyakata?.get(stock.ownerId);
+  const rikishiOwner = market.world?.rikishi?.get(stock.ownerId);
+  const ownerName = oyakataOwner?.name ?? rikishiOwner?.shikona ?? stock.ownerId;
   return (
     <Card className="bg-muted/50">
       <CardHeader className="pb-2">
@@ -84,7 +88,7 @@ function StockCard({ stock, market }: { stock: MyosekiStock; market: Market }) {
         <CardDescription className="flex items-center gap-2">
           Owned by:
           {stock.ownerId === "JSA" ? (
-            "Sumo Association"
+            <span>Sumo Association</span>
           ) : (
             <>
               <SumoAvatar
@@ -102,9 +106,11 @@ function StockCard({ stock, market }: { stock: MyosekiStock; market: Market }) {
                 size="xs"
                 fallback={stock.ownerId}
               />
-              {market.world?.oyakata.get(stock.ownerId)?.name ??
-                market.world?.rikishi.get(stock.ownerId)?.shikona ??
-                stock.ownerId}
+              {rikishiOwner ? (
+                <RikishiLink id={rikishiOwner.id} name={rikishiOwner.shikona} />
+              ) : (
+                ownerName
+              )}
             </>
           )}
         </CardDescription>

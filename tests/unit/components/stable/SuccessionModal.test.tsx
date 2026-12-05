@@ -10,6 +10,10 @@ vi.mock("@/engine/legacy/successionEligibility", () => ({
 
 import { findEligibleSuccessors } from "@/engine/legacy/successionEligibility";
 
+vi.mock("@tanstack/react-router", async () =>
+  (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
+);
+
 function renderWithProvider(ui: React.ReactElement) {
   return render(<TooltipProvider>{ui}</TooltipProvider>);
 }

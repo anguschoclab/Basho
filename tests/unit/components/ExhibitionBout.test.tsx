@@ -5,6 +5,10 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ExhibitionBout } from "@/components/onboarding/ExhibitionBout";
 import { resolveBout } from "@/engine/bout/boutResolver";
 
+vi.mock("@tanstack/react-router", async () =>
+  (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
+);
+
 // Mock GameContext
 const mockUseGame = vi.fn();
 vi.mock("@/state/game/useGame", () => ({

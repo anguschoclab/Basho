@@ -8,7 +8,7 @@
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BoutResult } from "@/engine/types/basho";
 import type { WorldState } from "@/presenters/uiDigest";
-import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
+import { RikishiAvatarLink, RikishiLink } from "@/components/shared/RikishiEntityLink";
 import { resolveAvatar, rikishiStageInput } from "@/presenters/projections/avatarProjections";
 import type { AvatarRenderData } from "@/engine/types/avatar";
 import { Button } from "@/components/ui/button";
@@ -60,7 +60,7 @@ export function ExhibitionHeader({
             avatarClassName="mx-auto"
           />
           <div className="text-lg font-display font-black uppercase">
-            {east.shikona ?? east.name}
+            <RikishiLink id={east.id} name={east.shikona ?? east.name} />
           </div>
           <Badge variant="outline" className="text-[10px] uppercase tracking-wider mt-1">
             {east.rank}
@@ -77,7 +77,7 @@ export function ExhibitionHeader({
             avatarClassName="mx-auto"
           />
           <div className="text-lg font-display font-black uppercase">
-            {west.shikona ?? west.name}
+            <RikishiLink id={west.id} name={west.shikona ?? west.name} />
           </div>
           <Badge variant="outline" className="text-[10px] uppercase tracking-wider mt-1">
             {west.rank}
@@ -143,7 +143,7 @@ export function ExhibitionResultBanner({
       <div>
         <p className="text-[10px] font-black uppercase tracking-widest text-primary">Result</p>
         <p className="font-display font-black text-lg uppercase">
-          {winnerRikishi.shikona ?? winnerRikishi.name} wins by{" "}
+          <RikishiLink id={winnerRikishi.id} name={winnerRikishi.shikona ?? winnerRikishi.name} /> wins by{" "}
           <KimariteTag
             kimariteId={boutResult.kimarite}
             kimariteName={boutResult.kimariteName}
@@ -151,7 +151,7 @@ export function ExhibitionResultBanner({
           />
         </p>
         <p className="text-xs text-muted-foreground">
-          {loserRikishi.shikona ?? loserRikishi.name} defeated
+          <RikishiLink id={loserRikishi.id} name={loserRikishi.shikona ?? loserRikishi.name} /> defeated
         </p>
       </div>
     </div>

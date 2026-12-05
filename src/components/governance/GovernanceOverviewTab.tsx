@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatCard, ListCard, SectionHeader } from "@/components/layout/page-shell/index";
-import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
+import { RikishiAvatarLink, RikishiLink } from "@/components/shared/RikishiEntityLink";
 import { TabsContent } from "@/components/ui/tabs";
 import { Globe } from "lucide-react";
 import { Link } from "@tanstack/react-router";
@@ -168,7 +168,7 @@ function YdcKihakuCard({ world }: { world: WorldState }) {
           >
             <div className="flex items-center gap-2">
               <RikishiAvatarLink id={c.rikishi.id} name={c.rikishi.shikona} avatar={c.rikishi.avatar} size="xs" fallback={c.rikishi.shikona} />
-              <span className="font-medium">{c.rikishi.shikona}</span>
+              <RikishiLink id={c.rikishi.id} name={c.rikishi.shikona} className="font-medium" />
               <Badge
                 variant={c.supportLevel === "strong" ? "default" : "outline"}
                 className="text-[10px]"

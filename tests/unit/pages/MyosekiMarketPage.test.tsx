@@ -31,6 +31,10 @@ vi.mock("@/components/ui/tooltip-wrap", () => ({
 import { useGame } from "@/state/game/useGame";
 import { useGameStore } from "@/state/stores/gameStore";
 
+vi.mock("@tanstack/react-router", async () =>
+  (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
+);
+
 function makeStock(overrides: Partial<any> = {}): any {
   return {
     id: "stock1",

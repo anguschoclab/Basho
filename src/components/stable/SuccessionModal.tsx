@@ -12,7 +12,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { Award, ArrowRight } from "lucide-react";
 import { SumoAvatar } from "@/components/avatar/SumoAvatar";
-import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
+import { RikishiAvatarLink, RikishiLink } from "@/components/shared/RikishiEntityLink";
 import {
   resolveAvatar,
   rikishiStageInput,
@@ -118,7 +118,7 @@ export function SuccessionModal({
                       fallback={c.shikona}
                     />
                     <div>
-                      <div className="font-bold font-display text-lg">{c.shikona}</div>
+                      <div className="font-bold font-display text-lg"><RikishiLink id={c.id} name={c.shikona} /></div>
                       <div className="text-xs text-muted-foreground flex items-center gap-2">
                         <Badge variant="secondary" className="text-[10px] uppercase font-black">
                           {c.rank}

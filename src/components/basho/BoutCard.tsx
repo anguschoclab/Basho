@@ -12,7 +12,6 @@ import {
   TacticPrepPanel,
 } from "@/components/basho/boutCardComponents";
 import { activationKeyHandler } from "@/lib/a11y";
-import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 
 export const BoutCard = React.memo(
   ({
@@ -54,13 +53,6 @@ export const BoutCard = React.memo(
           {match.isPlayerBout && (
             <Star className="h-3.5 w-3.5 text-primary shrink-0" fill="currentColor" />
           )}
-
-          <SumoAvatar
-            avatar={match.east.avatar}
-            size="sm"
-            fallback={match.east.shikona}
-            expression={match.east.condition < 50 ? "intense" : "neutral"}
-          />
           <RikishiSide
             rikishi={match.east}
             side="east"
@@ -74,13 +66,6 @@ export const BoutCard = React.memo(
             side="west"
             isWinner={!match.result?.isDraw && match.result?.winner === "west"}
           />
-          <SumoAvatar
-            avatar={match.west.avatar}
-            size="sm"
-            fallback={match.west.shikona}
-            expression={match.west.condition < 50 ? "intense" : "neutral"}
-          />
-
           <div className="shrink-0 ml-1 flex items-center gap-1.5">
             <BookmarkButton entityType="rikishi" entityId={match.east.id} size="sm" />
             <BookmarkButton entityType="rikishi" entityId={match.west.id} size="sm" />

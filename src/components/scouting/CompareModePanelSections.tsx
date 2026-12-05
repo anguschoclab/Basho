@@ -16,7 +16,7 @@ import type {
   PublicInjuryAvailability,
   PublicAvailabilityStatus,
 } from "@/presenters/rikishi/transformers/publicInjury";
-import { RikishiAvatarLink, RikishiLink } from "@/components/shared/RikishiEntityLink";
+import { RikishiIdentityLink } from "@/components/shared/RikishiEntityLink";
 
 /**
  * Minimal contract for one side of the comparison panel. Both `UIRikishi`
@@ -64,10 +64,16 @@ export function CompareRikishiHeader({
         highlight ? "bg-primary/5 border-primary/20" : "bg-muted/20 border-primary/10"
       )}
     >
-      <RikishiAvatarLink id={rikishi.id} name={rikishi.shikona ?? rikishi.name ?? "—"} avatar={rikishi.avatar} size="xl" avatarClassName="mx-auto" expression="neutral" />
-      <h3 className={cn("font-display font-bold text-lg", highlight && "text-primary")}>
-        <RikishiLink id={rikishi.id} name={rikishi.shikona ?? rikishi.name ?? "—"} />
-      </h3>
+      <RikishiIdentityLink
+        id={rikishi.id}
+        name={rikishi.shikona ?? rikishi.name ?? "—"}
+        avatar={rikishi.avatar}
+        size="xl"
+        avatarClassName="mx-auto"
+        expression="neutral"
+        className="flex-col gap-2"
+        nameClassName={cn("font-display font-bold text-lg", highlight && "text-primary")}
+      />
       {rikishi.heyaName && (
         <p className="text-[10px] uppercase tracking-widest text-muted-foreground">
           {rikishi.heyaName}

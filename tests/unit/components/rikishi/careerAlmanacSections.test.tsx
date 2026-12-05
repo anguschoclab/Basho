@@ -6,23 +6,9 @@ import { PromotionHistory } from "@/components/rikishi/career/CareerHistorySecti
 import type { NotableBoutEntry, PromotionHistoryEntry } from "@/engine/almanac/types";
 
 // PbpLineText → ClickableName renders TanStack Link — stub it as a plain <a>.
-vi.mock("@tanstack/react-router", () => ({
-  Link: ({
-    to,
-    className,
-    onClick,
-    children,
-  }: {
-    to: string;
-    className?: string;
-    onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
-    children?: React.ReactNode;
-  }) => (
-    <a href={to} className={className} onClick={onClick} data-testid="router-link">
-      {children}
-    </a>
-  ),
-}));
+vi.mock("@tanstack/react-router", async () =>
+  (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
+);
 
 const bout: NotableBoutEntry = {
   boutId: "b-2026-hatsu-d12-RK-1-RK-2",

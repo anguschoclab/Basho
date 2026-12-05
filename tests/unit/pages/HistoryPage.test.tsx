@@ -5,9 +5,9 @@ import HistoryPage from "@/pages/HistoryPage";
 import * as GameContext from "@/state/game/useGame";
 
 // Mock dependencies
-vi.mock("@tanstack/react-router", () => ({
-  useNavigate: () => vi.fn(),
-}));
+vi.mock("@tanstack/react-router", async () =>
+  (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
+);
 
 vi.mock("@/components/layout/AppLayout", () => ({
   AppLayout: ({ children }: { children: React.ReactNode }) => (

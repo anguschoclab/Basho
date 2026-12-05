@@ -1,3 +1,4 @@
+import { RikishiIdentityLink } from "@/components/shared/RikishiEntityLink";
 /**
  * AlmanacTabs.tsx
  *
@@ -15,9 +16,9 @@ import type { RecordEntry } from "@/engine/types/records";
 import type { BashoResult } from "@/engine/types/basho";
 import type { WorldState } from "@/presenters/uiDigest";
 import { Medal, Star, TrendingUp, Trophy, Users, Award, Swords } from "lucide-react";
-import { getHistory, getRikishi } from "@/presenters/reads";
+import { getHistory, getRikishiAnywhere, isRetiredRikishiSummaryEntry } from "@/presenters/reads";
 import { SumoAvatar } from "@/components/avatar/SumoAvatar";
-import { resolveAvatar, rikishiStageInput } from "@/presenters/projections/avatarProjections";
+import { resolveAvatar, retiredSummaryStageInput, rikishiStageInput } from "@/presenters/projections/avatarProjections";
 import { useGame } from "@/state/game/useGame";
 import { projectOfficials } from "@/presenters/projections/officialsProjections";
 import { OfficialsPanel } from "@/components/officials/OfficialsPanel";
@@ -136,13 +137,16 @@ export function PastBashosTab({ world }: { world: WorldState }) {
         </Card>
       ) : (
         [...getHistory(world)].reverse().map((basho: BashoResult, idx) => {
-          const yushoRikishi = getRikishi(world, basho.yusho);
+          const yushoRikishi = getRikishiAnywhere(world, basho.yusho);
           const yushoAvatar = yushoRikishi
             ? resolveAvatar({
                 id: yushoRikishi.id,
                 stored: yushoRikishi.avatarConfig,
-                nationality: yushoRikishi.nationality,
-                ...rikishiStageInput(yushoRikishi, world.year),
+                nationality:
+                  "nationality" in yushoRikishi ? yushoRikishi.nationality : undefined,
+                ...(isRetiredRikishiSummaryEntry(yushoRikishi)
+                  ? retiredSummaryStageInput(yushoRikishi, world.year)
+                  : rikishiStageInput(yushoRikishi, world.year)),
               })
             : undefined;
           return (
@@ -162,10 +166,17 @@ export function PastBashosTab({ world }: { world: WorldState }) {
                     Yūshō Winner
                   </p>
                   <p className="font-display font-bold text-lg flex items-center gap-2">
-                    {yushoRikishi && (
-                      <SumoAvatar avatar={yushoAvatar} size="xs" fallback={yushoRikishi.shikona} />
+                    {yushoRikishi ? (
+                      <RikishiIdentityLink
+                        id={yushoRikishi.id}
+                        name={yushoRikishi.shikona}
+                        fallback={yushoRikishi.shikona}
+                        avatar={yushoAvatar}
+                        size="xs"
+                      />
+                    ) : (
+                      basho.yusho ?? "Reserved"
                     )}
-                    {yushoRikishi?.shikona ?? basho.yusho ?? "Reserved"}
                   </p>
                 </div>
                 <div className="text-right space-y-1">

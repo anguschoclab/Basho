@@ -4,6 +4,10 @@ import React from "react";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { UIRikishi } from "@/presenters/rikishi/types";
 
+vi.mock("@tanstack/react-router", async () =>
+  (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
+);
+
 function makeUIRikishi(id: string, overrides: Partial<UIRikishi> = {}): UIRikishi {
   return {
     id,

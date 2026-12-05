@@ -10,9 +10,9 @@ vi.mock("@/state/game/useGame", () => ({
   useGame: vi.fn(),
 }));
 
-vi.mock("@tanstack/react-router", () => ({
-  useNavigate: vi.fn(() => ({ to: () => {} })),
-}));
+vi.mock("@tanstack/react-router", async () =>
+  (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
+);
 
 vi.mock("@/components/shared/ClickableName", () => ({
   RikishiName: ({ name }: { name: string }) => <span>{name}</span>,

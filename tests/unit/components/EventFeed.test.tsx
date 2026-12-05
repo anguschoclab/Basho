@@ -30,13 +30,9 @@ vi.mock("@/state/stores/gameStore", () => ({
   useGameStore: vi.fn(),
 }));
 
-vi.mock("@tanstack/react-router", () => ({
-  Link: ({ to, children, onClick }: any) => (
-    <a href={to} data-testid="router-link" onClick={onClick}>
-      {children}
-    </a>
-  ),
-}));
+vi.mock("@tanstack/react-router", async () =>
+  (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
+);
 
 vi.mock("@/components/shared/EventDetailDialog", () => ({
   EventDetailDialog: ({ event, isOpen, onClose }: any) => {

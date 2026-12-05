@@ -5,6 +5,10 @@ import { BoutResultDisplay } from "@/components/basho/BoutResultDisplay";
 import type { BoutResult } from "@/engine/types/basho";
 import { mockUIRikishi } from "@tests/helpers/uiTestHelpers";
 
+vi.mock("@tanstack/react-router", async () =>
+  (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
+);
+
 // Mock ClickableName to avoid router dependency
 vi.mock("@/components/shared/ClickableName", () => ({
   RikishiName: ({ name }: { name?: string }) => React.createElement("span", null, name),

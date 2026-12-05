@@ -8,12 +8,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Award } from "lucide-react";
 import { GlossaryTip } from "@/components/ui/GlossaryTip";
-import { RikishiName } from "@/components/shared/ClickableName";
 import { resolveAvatar, rikishiStageInput } from "@/presenters/projections/avatarProjections";
 import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
 import { kenshoTierLabel } from "@/components/economy/economyUtils";
 import type { Rikishi } from "@/engine/types/index";
-import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
+import { RikishiIdentityLink } from "@/components/shared/RikishiEntityLink";
 
 interface SponsorDrawCardProps {
   topEarners: Rikishi[];
@@ -51,7 +50,9 @@ export function SponsorDrawCard({
                   <span className="text-2xl font-display font-bold text-muted-foreground shrink-0">
                     {i + 1}
                   </span>
-                  <RikishiAvatarLink id={r?.id} name={r?.shikona ?? "—"}
+                  <RikishiIdentityLink
+                    id={r?.id}
+                    name={r?.shikona ?? "—"}
                     avatar={
                       r
                         ? resolveAvatar({
@@ -64,11 +65,10 @@ export function SponsorDrawCard({
                     }
                     size="sm"
                     fallback={r?.shikona}
+                    className="font-medium"
                   />
                   <div className="min-w-0">
-                    <p className="font-medium truncate">
-                      <RikishiName id={r?.id} name={r?.shikona ?? "—"} />
-                    </p>
+                    <p className="font-medium truncate sr-only">{r?.shikona ?? "—"}</p>
                     <p className="text-xs text-muted-foreground">{tier.detail}</p>
                   </div>
                 </div>

@@ -28,10 +28,18 @@ export function MockRouterLink({ to, params, children, ...props }: MockLinkProps
  *   (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
  * );
  */
+/**
+ * Singleton navigate spy shared across every consumer of the router mock.
+ * Tests asserting navigation import this and check calls — a per-call vi.fn()
+ * would be invisible to the test because production captures the function
+ * inside the component render.
+ */
+export const routerNavigateSpy = vi.fn();
+
 export function createTanStackRouterMock() {
   return {
     Link: MockRouterLink,
-    useNavigate: () => vi.fn(),
+    useNavigate: () => routerNavigateSpy,
     useParams: () => ({}),
     useSearch: () => ({}),
   };

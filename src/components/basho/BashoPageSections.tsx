@@ -27,7 +27,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { GlossaryTip } from "@/components/ui/GlossaryTip";
-import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
+import { RikishiAvatarLink, RikishiLink } from "@/components/shared/RikishiEntityLink";
 import { BoutNarrativeModal } from "@/components/basho/BoutNarrativeModal";
 import {
   Play,
@@ -364,9 +364,11 @@ export function BashoStandingsSidebar({
                   size="xs"
                   fallback={entry?.rikishi?.shikona}
                 />
-                <span className="flex-1 font-display truncate">
-                  {entry?.rikishi?.shikona ?? "—"}
-                </span>
+                <RikishiLink
+                  id={entry?.rikishi?.id ?? ""}
+                  name={entry?.rikishi?.shikona ?? "—"}
+                  className="flex-1 font-display truncate"
+                />
                 <span className="font-mono shrink-0">
                   {entry?.wins ?? 0}-{entry?.losses ?? 0}
                 </span>

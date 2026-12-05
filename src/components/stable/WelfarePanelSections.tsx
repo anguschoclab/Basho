@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
-import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
+import { RikishiAvatarLink, RikishiLink } from "@/components/shared/RikishiEntityLink";
 import { Utensils, Shield, Heart, Activity } from "lucide-react";
 import type { DietRegimen } from "@/engine/types/economy";
 import type { projectMedicalUIDigest } from "@/presenters/uiDigest";
@@ -191,7 +191,7 @@ export function HealthOverviewCard({ perception }: { perception: Perception }) {
             <div key={rp.rikishiId} className="flex items-center gap-3 text-sm">
               <RikishiAvatarLink id={rp.rikishiId} name={rp.shikona} avatar={rp.avatar} size="xs" fallback={rp.shikona} />
               <div className="flex-1 min-w-0 truncate">
-                <span className="font-medium">{rp.shikona}</span>
+                <RikishiLink id={rp.rikishiId} name={rp.shikona} className="font-medium" />
                 <span className="text-xs text-muted-foreground ml-1">({rp.rank})</span>
               </div>
               <Badge
