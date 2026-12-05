@@ -110,12 +110,12 @@ describe("Basho UI Presenters", () => {
 
       const result = projectBoutRow(match as MatchSchedule, world as WorldState);
 
-      expect(result.eastShikona).toBe("Unknown");
+      expect(result.eastShikona).toBe("—");
       expect(result.eastRank).toBe("??");
       expect(result.eastRankShort).toBe("??");
       expect(result.eastRecord).toBe("0-0");
 
-      expect(result.westShikona).toBe("Unknown");
+      expect(result.westShikona).toBe("—");
       expect(result.westRank).toBe("??");
       expect(result.westRankShort).toBe("??");
       expect(result.westRecord).toBe("0-0");

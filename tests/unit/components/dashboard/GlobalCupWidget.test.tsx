@@ -78,7 +78,7 @@ describe("GlobalCupWidget", () => {
     expect(screen.getByText("Terunofuji")).toBeTruthy();
   });
 
-  it("falls back to Unknown for an unresolvable champion", () => {
+  it("renders an honest em dash for an unresolvable champion", () => {
     mockUseGame(
       buildWorldStub({
         isActive: true,
@@ -89,6 +89,6 @@ describe("GlobalCupWidget", () => {
       })
     );
     renderWidget();
-    expect(screen.getByText("Unknown")).toBeTruthy();
+    expect(screen.getByText("—")).toBeTruthy();
   });
 });
