@@ -8,9 +8,9 @@
 
 import { useState } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { LoadingPanel } from "@/components/ui/LoadingPanel";
 import { RECORDS_TABS } from "@/constants/ui/navigation";
 import { useGame } from "@/state/game/useGame";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { History, Award, Gavel, Swords, Trophy } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-shell/index";
@@ -34,12 +34,7 @@ export default function AlmanacPage() {
   if (!world) {
     return (
       <AppLayout pageTitle="Almanac" subNavTabs={RECORDS_TABS} activeSubTab="almanac">
-        <Card className="paper py-12 text-center">
-          <CardHeader>
-            <CardTitle>Almanac unavailable</CardTitle>
-            <CardDescription>The world state is not loaded yet.</CardDescription>
-          </CardHeader>
-        </Card>
+        <LoadingPanel title="Loading Almanac" description="Preparing the historical record..." />
       </AppLayout>
     );
   }

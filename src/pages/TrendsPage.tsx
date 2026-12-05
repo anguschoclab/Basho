@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { LoadingPanel } from "@/components/ui/LoadingPanel";
 import { ASSOCIATION_TABS } from "@/constants/ui/navigation";
 import { PageHeader } from "@/components/layout/page-shell/index";
 import { useGame } from "@/state/game/useGame";
@@ -41,7 +42,13 @@ export default function TrendsPage() {
     return formatMetaTrends(world);
   }, [world]);
 
-  if (!world) return null;
+  if (!world) {
+    return (
+      <AppLayout subNavTabs={ASSOCIATION_TABS} activeSubTab="trends" pageTitle="JSA Trends">
+        <LoadingPanel title="Loading JSA Trends" description="Compiling era analytics..." />
+      </AppLayout>
+    );
+  }
 
   const currentTone: EraTone = (world.meta?.tone as EraTone) ?? "classic";
   const toneLabel = TONE_LABELS[currentTone] ?? "CLASSIC";

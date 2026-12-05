@@ -5,6 +5,7 @@
  * and view their youth academy development pipeline.
  */
 import { AppLayout } from "@/components/layout/AppLayout";
+import { LoadingPanel } from "@/components/ui/LoadingPanel";
 import { useGame } from "@/state/game/useGame";
 import { useGameStore } from "@/state/stores/gameStore";
 import { getPlayerHeya } from "@/presenters/reads";
@@ -22,7 +23,7 @@ export default function YouthAcademyPage() {
     return (
       <AppLayout pageTitle="Youth Academy">
         <title>Youth Academy — Basho</title>
-        <p className="text-muted-foreground text-sm p-4">No game loaded.</p>
+        <LoadingPanel title="Loading Youth Academy" description="Preparing the academy intake..." />
       </AppLayout>
     );
   }

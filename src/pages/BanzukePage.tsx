@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { LoadingPanel } from "@/components/ui/LoadingPanel";
 import { useGame } from "@/state/game/useGame";
 import { TOURNAMENT_TABS } from "@/constants/ui/navigation";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -23,7 +24,13 @@ export default function BanzukePage() {
   const { banzukeDigest, pyramidData, yokozunaCandidates, filteredRowsByDivision } =
     useBanzukeDerived(world, searchQuery, sortKey, sortOrder);
 
-  if (!world || !banzukeDigest) return null;
+  if (!world || !banzukeDigest) {
+    return (
+      <AppLayout pageTitle="Official Banzuke" subNavTabs={TOURNAMENT_TABS} activeSubTab="banzuke">
+        <LoadingPanel title="Loading Banzuke" description="Preparing the ranking sheet..." />
+      </AppLayout>
+    );
+  }
 
   const { kadobanMap, heyaNameMap, hasPrevBasho } = banzukeDigest;
 

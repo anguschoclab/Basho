@@ -2,6 +2,7 @@
 // Surfaces headlines, media heat, and heya pressure from media.ts engine
 import { useMemo } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { LoadingPanel } from "@/components/ui/LoadingPanel";
 import { ASSOCIATION_TABS } from "@/constants/ui/navigation";
 import { useGame } from "@/state/game/useGame";
 import { PageHeader } from "@/components/layout/page-shell/index";
@@ -33,9 +34,7 @@ export default function MediaPage() {
   if (!world) {
     return (
       <AppLayout subNavTabs={ASSOCIATION_TABS} activeSubTab="media" pageTitle="Media">
-        <div className="flex items-center justify-center h-64 text-muted-foreground">
-          No world loaded
-        </div>
+        <LoadingPanel title="Loading Media" description="Fetching press coverage..." />
       </AppLayout>
     );
   }

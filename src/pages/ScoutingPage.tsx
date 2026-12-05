@@ -5,6 +5,7 @@ import { OpponentScoutingTab } from "@/components/scouting/OpponentScoutingTab";
 import { MyStableTab } from "@/components/scouting/MyStableTab";
 import { RecruitingTab } from "@/components/scouting/RecruitingTab";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { LoadingPanel } from "@/components/ui/LoadingPanel";
 import { OFFICE_TABS } from "@/constants/ui/navigation";
 import { useGame } from "@/state/game/useGame";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -33,7 +34,7 @@ export default function ScoutingPage() {
   if (!world) {
     return (
       <AppLayout pageTitle="Scouting Network" subNavTabs={OFFICE_TABS} activeSubTab="scouting">
-        <div className="p-6 text-center text-muted-foreground">No world loaded.</div>
+        <LoadingPanel title="Loading Scouting Network" description="Fetching scouting intelligence..." />
       </AppLayout>
     );
   }

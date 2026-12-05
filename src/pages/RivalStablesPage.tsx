@@ -6,6 +6,7 @@
  */
 import { useState } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { LoadingPanel } from "@/components/ui/LoadingPanel";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Users } from "lucide-react";
 import { useGame } from "@/state/game/useGame";
@@ -26,7 +27,7 @@ export default function RivalStablesPage() {
     return (
       <AppLayout pageTitle="Rival Stables">
         <title>Rival Stables — Basho</title>
-        <p className="text-muted-foreground text-sm p-4">No game loaded.</p>
+        <LoadingPanel title="Loading Rival Stables" description="Surveying the sumo world..." />
       </AppLayout>
     );
   }

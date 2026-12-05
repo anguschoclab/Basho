@@ -85,6 +85,8 @@ export function AppSidebar() {
   return (
     <Sidebar
       collapsible="icon"
+      role="navigation"
+      aria-label="Primary"
       className="border-r-0 bg-[hsl(var(--sidebar-background))]"
       style={{
         /* Subtle washi paper dot texture */

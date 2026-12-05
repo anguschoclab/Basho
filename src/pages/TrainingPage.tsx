@@ -9,6 +9,7 @@
 
 import { useGame } from "@/state/game/useGame";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { LoadingPanel } from "@/components/ui/LoadingPanel";
 import { STABLE_TABS } from "@/constants/ui/navigation";
 import type { TrainingIntensity } from "@/engine/types/training";
 import { TrainingHeader } from "@/components/training/TrainingHeader";
@@ -48,7 +49,13 @@ export default function TrainingPage() {
     handleMultiBulkUpdate,
   } = useTrainingState(world, playerHeyaId);
 
-  if (!world || !playerHeyaId || !heya) return null;
+  if (!world || !playerHeyaId || !heya) {
+    return (
+      <AppLayout pageTitle="Training Management" subNavTabs={STABLE_TABS} activeSubTab="training">
+        <LoadingPanel title="Loading Training" description="Fetching training state..." />
+      </AppLayout>
+    );
+  }
 
   const currentIntensity = trainingState.activeProfile.intensity as TrainingIntensity;
 

@@ -1,6 +1,6 @@
 import { AppLayout } from "@/components/layout/AppLayout";
+import { LoadingPanel } from "@/components/ui/LoadingPanel";
 import { PageHeader } from "@/components/layout/page-shell/index";
-import { Card, CardContent } from "@/components/ui/card";
 import { TOURNAMENT_TABS } from "@/constants/ui/navigation";
 import { useState } from "react";
 import { useGame } from "@/state/game/useGame";
@@ -32,11 +32,7 @@ export default function RivalriesPage() {
   if (!world) {
     return (
       <AppLayout pageTitle="Rivalries & Feuds">
-        <Card>
-          <CardContent className="p-12 text-center text-muted-foreground">
-            No world loaded.
-          </CardContent>
-        </Card>
+        <LoadingPanel title="Loading Rivalries" description="Reading the feud ledger..." />
       </AppLayout>
     );
   }

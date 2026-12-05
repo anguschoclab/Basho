@@ -4,6 +4,7 @@
 import { useMemo } from "react";
 import { TOURNAMENT_TABS } from "@/constants/ui/navigation";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { LoadingPanel } from "@/components/ui/LoadingPanel";
 import { PageHeader } from "@/components/layout/page-shell/index";
 import { MatchDayViewer } from "@/components/basho/MatchDayViewer";
 import { CornerAdvicePanel } from "@/components/basho/CornerAdvicePanel";
@@ -40,7 +41,13 @@ export default function BashoPage() {
     [bashoDigest?.playerRikishiIds]
   );
 
-  if (!world) return null;
+  if (!world) {
+    return (
+      <AppLayout pageTitle="Tournament" subNavTabs={TOURNAMENT_TABS} activeSubTab="basho">
+        <LoadingPanel title="Loading Basho" description="Preparing the tournament hall..." />
+      </AppLayout>
+    );
+  }
 
   if (!bashoDigest) {
     return <NoActiveBashoEmpty />;

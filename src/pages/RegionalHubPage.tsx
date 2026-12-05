@@ -1,5 +1,6 @@
 import { Building2 } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { LoadingPanel } from "@/components/ui/LoadingPanel";
 import { PageHeader } from "@/components/layout/page-shell/index";
 import { useGame } from "@/state/game/useGame";
 import { useGameStore } from "@/state/stores/gameStore";
@@ -42,9 +43,7 @@ export default function RegionalHubPage() {
         subNavTabs={TOURNAMENT_TABS}
         activeSubTab="world-circuit"
       >
-        <div className="flex items-center justify-center h-96 text-muted-foreground">
-          No world loaded. Start a game to access the World Circuit.
-        </div>
+        <LoadingPanel title="Loading World Circuit" description="Charting the regional tours..." />
       </AppLayout>
     );
   }

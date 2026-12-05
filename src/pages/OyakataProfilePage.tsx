@@ -33,74 +33,20 @@ import { TraitsCard, CareerAsRikishiCard } from "@/components/oyakata/OyakataPag
 import { ManagerCareerCard } from "@/components/oyakata/ManagerCareerCard";
 import { StableName, RikishiName } from "@/components/shared/ClickableName";
 import { getAllOyakata, getHeya, getOyakata, getRikishi } from "@/presenters/reads";
-import { getPlayerHeya, menteesOf } from "@/presenters/reads";
-import { hasScoutingCoverage } from "@/presenters/projections/rivalStablesProjections";
+import { getPlayerHeya } from "@/presenters/reads";
+import {
+  tenureOf,
+  elderStatusLabel,
+  canSeeOyakataIntel,
+  rosterCounts,
+  mentorshipPairs,
+} from "@/presenters/projections/oyakataProjections";
 import { projectNPCAgentActivity } from "@/presenters/projections/npcAgentProjections";
 import { resolveAvatar, oyakataStageInput } from "@/presenters/projections/avatarProjections";
-import { getRankDisplayEntry, isSekitoriDivision } from "@/constants/engine/rankDisplay";
 import { activationKeyHandler } from "@/lib/a11y";
-import { baseTenure } from "@/presenters/reads";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { WorldState } from "@/presenters/uiDigest";
-import type { Rikishi } from "@/engine/types/rikishi";
 
-const ZERO_TENURE = baseTenure(0);
-
-type Tenure = ReturnType<typeof baseTenure>;
-
-function tenureOf(o: Oyakata): Tenure {
-  return { ...ZERO_TENURE, ...o.tenure };
-}
-
-function elderStatusLabel(o: Oyakata): string | null {
-  switch (o.elderStatus) {
-    case "ichidai_toshiyori":
-      return "Ichidai Toshiyori";
-    case "jun_toshiyori":
-      return "Jun Toshiyori";
-    case "toshiyori":
-      return "Toshiyori";
-    default:
-      return null;
-  }
-}
-
-/** Whether the viewer may see this elder's private intel. */
-function canSeeOyakataIntel(world: WorldState, o: Oyakata, playerHeyaId?: string | null): boolean {
-  return (!!playerHeyaId && o.heyaId === playerHeyaId) || hasScoutingCoverage(world, o.heyaId);
-}
-
-/** Roster counts for the stable snapshot card. */
-function rosterCounts(world: WorldState, heyaId: string) {
-  const heya = getHeya(world, heyaId);
-  if (!heya) return null;
-  let sekitori = 0;
-  let sanyaku = 0;
-  let counted = 0;
-  for (const id of heya.rikishiIds ?? []) {
-    const r = getRikishi(world, id);
-    if (!r) continue;
-    counted++;
-    const entry = r.rank ? getRankDisplayEntry(r.rank) : undefined;
-    if (entry && isSekitoriDivision(entry.division)) sekitori++;
-    if (entry?.isSanyaku) sanyaku++;
-  }
-  return { heya, roster: heya.rikishiIds?.length ?? counted, sekitori, sanyaku };
-}
-
-/** Mentor→mentee pairs inside the oyakata's stable (training internals). */
-function mentorshipPairs(world: WorldState, heyaId: string) {
-  const heya = getHeya(world, heyaId);
-  const pairs: { mentor: Rikishi; mentees: Rikishi[] }[] = [];
-  if (!heya?.rikishiIds) return pairs;
-  for (const id of [...new Set(heya.rikishiIds)]) {
-    const r = getRikishi(world, id);
-    if (!r) continue;
-    const mentees = menteesOf(world, r);
-    if (mentees.length > 0) pairs.push({ mentor: r, mentees });
-  }
-  return pairs;
-}
 
 function StatCell({ value, label }: { value: number | string; label: string }) {
   return (

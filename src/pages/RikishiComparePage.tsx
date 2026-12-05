@@ -6,6 +6,7 @@
 
 import { useMemo, useState } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { LoadingPanel } from "@/components/ui/LoadingPanel";
 import { ASSOCIATION_TABS } from "@/constants/ui/navigation";
 import { PageHeader } from "@/components/layout/page-shell/index";
 import { useGame } from "@/state/game/useGame";
@@ -132,7 +133,13 @@ export default function RikishiComparePage() {
     };
   }, [a, b]);
 
-  if (!world) return null;
+  if (!world) {
+    return (
+      <AppLayout subNavTabs={ASSOCIATION_TABS} pageTitle="Rikishi Comparison">
+        <LoadingPanel title="Loading Compare" description="Preparing comparison data..." />
+      </AppLayout>
+    );
+  }
 
   return (
     <AppLayout subNavTabs={ASSOCIATION_TABS} pageTitle="Rikishi Comparison">
