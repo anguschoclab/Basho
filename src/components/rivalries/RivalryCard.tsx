@@ -11,7 +11,7 @@ import { RikishiName, StableName } from "@/components/shared/ClickableName";
 import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import { resolveAvatar, rikishiStageInput } from "@/presenters/projections/avatarProjections";
 import { formatRank, clamp } from "@/presenters/uiDigest";
-import { getDisplayHeatBand } from "@/components/rivalries/rivalryUtils.pure";
+import { toRivalryHeatBand } from "@/presenters/format";
 import { H2HBar, HeatGauge } from "@/components/rivalries/rivalryUtils";
 import { HEAT_BAND_CONFIG, TONE_CONFIG, TRIGGER_LABELS } from "@/constants/ui/rivalry";
 import type { RivalryPairState, RivalryTrigger } from "@/presenters/types";
@@ -48,7 +48,7 @@ export function RivalryCard({ pair, world, isPlayerRivalry, index }: RivalryCard
   const heyaB = world.heyas.get(rikishiB.heyaId);
 
   const heat = clamp(pair.heat || 0, 0, 100);
-  const heatBand = getDisplayHeatBand(heat);
+  const heatBand = toRivalryHeatBand(heat);
   const heatConfig = HEAT_BAND_CONFIG[heatBand];
   const toneInfo = TONE_CONFIG[pair.tone || "respect"];
 

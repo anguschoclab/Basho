@@ -6,7 +6,7 @@
  * no machinery, no state.
  */
 
-export { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
+export { RANK_HIERARCHY, DIVISION_ORDER, DIVISION_LABELS } from "@/engine/banzuke/rankHierarchy";
 export { FOREIGN_RIKISHI_LIMIT_PER_HEYA } from "@/engine/generation/TalentPoolService";
 export { PHYSIO_SESSION_COST } from "@/engine/health/physioPurchase";
 export { SCOUT_TIERS } from "@/engine/recruitment/scoutMissions";

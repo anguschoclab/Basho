@@ -6,7 +6,6 @@
 
 import React from "react";
 import type { UIRikishi } from "@/presenters/rikishi/types";
-import { toRivalryHeatBand } from "@/presenters/format";
 import type { RivalryHeatBand } from "@/presenters/types";
 import { Flame, Thermometer, Snowflake } from "lucide-react";
 
@@ -40,10 +39,6 @@ export interface MatchRowData extends MatchLike {
   isPlayerBout: boolean;
   h2hCommentary: string;
   scoutHint?: string;
-}
-
-export function getHeatBand(heat: number): RivalryHeatBand {
-  return toRivalryHeatBand(heat);
 }
 
 export const HEAT_CONFIG: Record<

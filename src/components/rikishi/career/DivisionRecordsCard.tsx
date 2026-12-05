@@ -10,28 +10,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Layers } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Rikishi } from "@/engine/types/rikishi";
+import { DIVISION_ORDER, DIVISION_LABELS } from "@/presenters/constants";
 
 type DivisionRecords = Rikishi["divisionRecords"];
-type DivisionKey = keyof DivisionRecords;
-
-const DIVISION_ORDER: DivisionKey[] = [
-  "makuuchi",
-  "juryo",
-  "makushita",
-  "sandanme",
-  "jonidan",
-  "jonokuchi",
-];
-
-const DIVISION_LABELS: Record<DivisionKey, string> = {
-  makuuchi: "Makuuchi",
-  juryo: "Juryo",
-  makushita: "Makushita",
-  sandanme: "Sandanme",
-  jonidan: "Jonidan",
-  jonokuchi: "Jonokuchi",
-};
-
 export function DivisionRecordsCard({ records }: { records?: DivisionRecords }) {
   const rows = DIVISION_ORDER.map((div) => ({ div, rec: records?.[div] })).filter(
     ({ rec }) => (rec?.wins ?? 0) + (rec?.losses ?? 0) > 0

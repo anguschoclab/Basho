@@ -4,6 +4,7 @@ import type { SeededRNG } from "@/engine/core/rng";
 import { conveneCommittee, type CommitteeDecision } from "@/engine/committee/committee";
 import { SANSHO_COMMITTEE } from "@/constants/engine/committee";
 import { isYokozunaOrOzekiRank } from "@/constants/engine/rankDisplay";
+import { kachiKoshiThreshold } from "@/engine/banzuke/banzukeHelpers";
 
 /**
  * Resulting special prizes for a tournament.
@@ -82,7 +83,7 @@ export function determineSpecialPrizes(
     // the champion from merit prizes — real committees award shukun/kantō
     // to dominant champions).
     const s = stats.get(r.id);
-    if (s && s.wins >= 8) candidates.push(r);
+    if (s && s.wins >= kachiKoshiThreshold(r.rank)) candidates.push(r);
   }
 
   if (candidates.length === 0) return result;

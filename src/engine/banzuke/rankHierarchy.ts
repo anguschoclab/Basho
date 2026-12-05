@@ -111,3 +111,30 @@ export const RANK_HIERARCHY: Record<Rank, RankInfo> = {
     fightsPerBasho: 7,
   },
 };
+
+/**
+ * Canonical division ordering, highest to lowest.
+ *
+ * The single source for division iteration order — before Wave 8, five
+ * consumers hand-rolled this array and one component re-defined the label
+ * map. Division order is domain truth: it derives from the hierarchy
+ * above and must never drift between engine, presenters, and UI.
+ */
+export const DIVISION_ORDER = [
+  "makuuchi",
+  "juryo",
+  "makushita",
+  "sandanme",
+  "jonidan",
+  "jonokuchi",
+] as const satisfies readonly import("@/engine/types/banzuke").Division[];
+
+/** Canonical English display labels for divisions. */
+export const DIVISION_LABELS: Record<import("@/engine/types/banzuke").Division, string> = {
+  makuuchi: "Makuuchi",
+  juryo: "Juryo",
+  makushita: "Makushita",
+  sandanme: "Sandanme",
+  jonidan: "Jonidan",
+  jonokuchi: "Jonokuchi",
+};

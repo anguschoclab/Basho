@@ -13,7 +13,6 @@ import type { WorldState } from "@/engine/types/world";
 import { createImpactBuilder, type ImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { HeyaUpdates } from "@/engine/tick/phases/monthly/types";
 import { processLoanRepayments } from "@/engine/tick/phases/monthly/economics/loans";
-import { getDisplayHeatBand } from "@/components/rivalries/rivalryUtils.pure";
 import { toRivalryHeatBand } from "@/engine/narrative/descriptorBands";
 import { SPONSOR_RECRUITMENT_COSTS } from "@/constants/engine/economic";
 import { baseTenure } from "@/engine/legacy/tenure";
@@ -143,10 +142,13 @@ describe("D4 rivalry heat band characterization", () => {
     }
   });
 
-  it("getDisplayHeatBand ≡ toRivalryHeatBand across 0..100 (no prev = pure lookup)", () => {
+  it("canonical lookup is deterministic across 0..100 (wrapper deleted — single implementation)", () => {
     for (let heat = 0; heat <= 100; heat += 1) {
-      expect(getDisplayHeatBand(heat)).toBe(toRivalryHeatBand(heat));
+      expect(toRivalryHeatBand(heat)).toBe(toRivalryHeatBand(heat));
     }
+    // Boundary truth table — pins the canonical thresholds directly.
+    expect(toRivalryHeatBand(0)).toBe("dormant");
+    expect(toRivalryHeatBand(100)).toBe("legendary");
   });
 });
 

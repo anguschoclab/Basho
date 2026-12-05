@@ -18,7 +18,8 @@ import { Swords } from "lucide-react";
 import type { BoutPreviewUI } from "@/presenters/projections/boutPreviewUI";
 import type { UIRikishi } from "@/presenters/rikishi/types";
 import type { H2HRecentMeeting } from "@/engine/types/records";
-import { getHeatBand, HEAT_CONFIG } from "@/components/basho/boutCardTypes";
+import { HEAT_CONFIG } from "@/components/basho/boutCardTypes";
+import { toRivalryHeatBand } from "@/presenters/format";
 
 interface BoutPreMatchOverlayProps {
   preview: BoutPreviewUI;
@@ -102,7 +103,7 @@ function RecentMeetingsTable({
 export function BoutPreMatchOverlay({ preview, onDismiss, onBegin }: BoutPreMatchOverlayProps) {
   const { eastRikishi, westRikishi, h2hReport, rivalryHeat, day } = preview;
 
-  const heatBand = getHeatBand(rivalryHeat);
+  const heatBand = toRivalryHeatBand(rivalryHeat);
   const heatConfig = HEAT_CONFIG[heatBand];
   const showHeat = heatBand !== "dormant";
 

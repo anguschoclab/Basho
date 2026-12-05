@@ -23,9 +23,8 @@ import { Swords } from "lucide-react";
 import { GlossaryTip } from "@/components/ui/GlossaryTip";
 import type { WorldState } from "@/presenters/uiDigest";
 import { getAllRikishi } from "@/presenters/reads";
+import { DIVISION_ORDER } from "@/presenters/constants";
 import type { Rikishi } from "@/engine/types/rikishi";
-
-const DIVISION_ORDER = ["makuuchi", "juryo", "makushita", "sandanme", "jonidan", "jonokuchi"];
 
 const STAT_KEYS = [
   ["power", "Power"],

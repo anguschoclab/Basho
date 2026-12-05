@@ -13,6 +13,7 @@ import { getSekitoriInHeya } from "@/engine/core/queries";
 import { buildPrevRankScores, buildBanzukeRows } from "@/presenters/projections/banzukeUI";
 import { projectRosterEntry, UIRosterEntry } from "@/presenters/rikishi/index";
 import { EntityCollection } from "@/engine/core/EntityCollection";
+import { DIVISION_ORDER } from "@/engine/banzuke/rankHierarchy";
 
 /**
  * Project dashboard data for the main overview.
@@ -68,7 +69,7 @@ export function projectDashboardUIDigest(world: WorldState): DashboardUIDigest |
  * Project banzuke and rank movement data.
  */
 export function projectBanzukeUIDigest(world: WorldState): BanzukeUIDigest {
-  const divisions = ["makuuchi", "juryo", "makushita", "sandanme", "jonidan", "jonokuchi"] as const;
+  const divisions = DIVISION_ORDER;
   const history = world.history.ledger || [];
 
   const prevScoreMap = buildPrevRankScores(history);
