@@ -133,8 +133,12 @@ async function main() {
     const groups = new Map<string, HeyaSample[]>();
     for (const s of samples) {
       const k = keyFn(s);
-      if (!groups.has(k)) groups.set(k, []);
-      groups.get(k)!.push(s);
+      let arr = groups.get(k);
+      if (!arr) {
+        arr = [];
+        groups.set(k, arr);
+      }
+      arr.push(s);
     }
     for (const k of keyOrder) {
       const rows = groups.get(k);
@@ -163,8 +167,12 @@ async function main() {
   console.log("\n═══ PER-YEAR TRAJECTORY (all heyas) ═══");
   const byYear = new Map<number, HeyaSample[]>();
   for (const s of samples) {
-    if (!byYear.has(s.year)) byYear.set(s.year, []);
-    byYear.get(s.year)!.push(s);
+    let yearRows = byYear.get(s.year);
+    if (!yearRows) {
+      yearRows = [];
+      byYear.set(s.year, yearRows);
+    }
+    yearRows.push(s);
   }
   for (const [y, rows] of [...byYear.entries()].sort()) {
     const avg = (f: (s: HeyaSample) => number) => rows.reduce((a, s) => a + f(s), 0) / rows.length;
