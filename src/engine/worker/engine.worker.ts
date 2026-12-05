@@ -11,6 +11,7 @@
 import type { EngineCommand } from "@/engine/worker/types";
 import { WORKER_PROTOCOL_VERSION } from "@/engine/worker/types";
 import { warn } from "@/engine/utils/Logger";
+import { BardEngine } from "@/engine/bard/BardEngine";
 import { createWorkerRuntime } from "@/engine/worker/runtime";
 import type { CommandHandlerMap, MaybeCommandResult } from "@/engine/worker/commands/types";
 import { lifecycleCommands } from "@/engine/worker/commands/lifecycle";
@@ -46,7 +47,19 @@ const COMMAND_HANDLERS: CommandHandlerMap = {
 // pending window early and the sendCommand drop-guard fails open.
 const PENDING_TICK_COMMANDS = new Set(["TICK_DAY", "TICK_MULTIPLE_DAYS", "GO_ON_HOLIDAY"]);
 
+// Kick off domain loading at module evaluation; every command handler awaits
+// it before dispatch (see onmessage). loadDomains() caches its own promise,
+// so this is a one-shot cost shared with any other caller in this thread.
+const domainsReady = BardEngine.loadDomains();
+
 self.onmessage = async (event: MessageEvent<EngineCommand>) => {
+  // BardEngine domains load async and the module cache is per-thread — the
+  // main thread's bootstrap preload does NOT cover the worker. Without this
+  // gate every resolve() here (digest titles, fast-forward bout narrative)
+  // hit an empty cache, warned, and silently returned "".
+  // A rejected preload must not brick command handling — resolution degrades
+  // to the pre-fix empty-cache behavior rather than hanging the worker.
+  await domainsReady.catch(() => undefined);
   const command = event.data;
 
   try {

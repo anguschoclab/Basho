@@ -46,6 +46,21 @@ four scripts that drive bout simulation without it:
 
 Verified post-fix: `compare-engines --count=100` → 0 warnings (was ~1,500+).
 
+## Follow-up — worker-thread cache isolation (fixed)
+
+The preload fix above covered scripts, but a second instance of the same
+root cause existed in production: **the engine worker thread never preloaded
+domains.** `domainCache` is module-scoped, and the worker runs in its own
+thread with its own module graph — the main thread's `bootstrap.tsx` preload
+does not transfer. Every worker-side `BardEngine.resolve` (digest section
+titles in `worker/digestProjections.ts`, fast-forward bout narrative) hit an
+empty cache, warned, and silently returned `""`.
+
+Fixed in `src/engine/worker/engine.worker.ts`: `BardEngine.loadDomains()` is
+kicked off at module evaluation and every command handler awaits the promise
+before dispatch (rejection degrades to the old empty-cache behavior rather
+than bricking the worker — preload failure must not hang command handling).
+
 ## Residual value extracted
 
 The census doubles as a **requested-path map** for the pbp pipeline — every

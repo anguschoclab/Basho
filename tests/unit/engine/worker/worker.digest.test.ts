@@ -60,9 +60,11 @@ await import("@/engine/worker/engine.worker");
  * the correct number of TICK_COMPLETED / WORLD_UPDATED messages.
  */
 
-function sendCommand(cmd: EngineCommand) {
+async function sendCommand(cmd: EngineCommand) {
   const event = { data: cmd } as MessageEvent<EngineCommand>;
-  mockGlobal.onmessage!(event);
+  // The handler is async (it awaits the BardEngine domain preload before
+  // dispatch) — callers must await completion or messages lag assertions.
+  await (mockGlobal.onmessage as (e: MessageEvent<EngineCommand>) => Promise<void>)!(event);
 }
 
 function getMessagesOfType(type: string): any[] {
@@ -74,21 +76,21 @@ describe("P2.2: Worker digest emission", () => {
     mockPostMessage.mockClear();
   });
 
-  it("TICK_DAY emits exactly 1 TICK_COMPLETED", () => {
-    sendCommand({ type: "START_WORLD", seed: "test-digest", playerHeyaId: "h1" } as any);
+  it("TICK_DAY emits exactly 1 TICK_COMPLETED", async () => {
+    await sendCommand({ type: "START_WORLD", seed: "test-digest", playerHeyaId: "h1" } as any);
     mockPostMessage.mockClear();
 
-    sendCommand({ type: "TICK_DAY" });
+    await sendCommand({ type: "TICK_DAY" });
 
     const tickCompleted = getMessagesOfType("TICK_COMPLETED");
     expect(tickCompleted.length).toBe(1);
   });
 
-  it("TICK_MULTIPLE_DAYS emits 1 TICK_COMPLETED (not per-day)", () => {
-    sendCommand({ type: "START_WORLD", seed: "test-digest2", playerHeyaId: "h1" } as any);
+  it("TICK_MULTIPLE_DAYS emits 1 TICK_COMPLETED (not per-day)", async () => {
+    await sendCommand({ type: "START_WORLD", seed: "test-digest2", playerHeyaId: "h1" } as any);
     mockPostMessage.mockClear();
 
-    sendCommand({ type: "TICK_MULTIPLE_DAYS", days: 3 });
+    await sendCommand({ type: "TICK_MULTIPLE_DAYS", days: 3 });
 
     const tickCompleted = getMessagesOfType("TICK_COMPLETED");
     expect(tickCompleted.length).toBe(1);

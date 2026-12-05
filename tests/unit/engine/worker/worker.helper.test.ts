@@ -54,9 +54,11 @@ vi.mock("@/engine/tick/tickOrchestrator", () => ({
 
 await import("@/engine/worker/engine.worker");
 
-function sendCommand(cmd: EngineCommand) {
+async function sendCommand(cmd: EngineCommand) {
   const event = { data: cmd } as MessageEvent<EngineCommand>;
-  mockGlobal.onmessage!(event);
+  // The handler is async (it awaits the BardEngine domain preload before
+  // dispatch) — callers must await completion or messages lag assertions.
+  await (mockGlobal.onmessage as (e: MessageEvent<EngineCommand>) => Promise<void>)!(event);
 }
 
 function getMessagesOfType(type: string): any[] {
@@ -75,11 +77,11 @@ describe("P3.3: syncAndDigest helper", () => {
     mockPostMessage.mockClear();
   });
 
-  it("TICK_DAY emits both TICK_COMPLETED and WORLD_UPDATED (syncAndDigest)", () => {
-    sendCommand({ type: "START_WORLD", seed: "test-helper", playerHeyaId: "h1" } as any);
+  it("TICK_DAY emits both TICK_COMPLETED and WORLD_UPDATED (syncAndDigest)", async () => {
+    await sendCommand({ type: "START_WORLD", seed: "test-helper", playerHeyaId: "h1" } as any);
     mockPostMessage.mockClear();
 
-    sendCommand({ type: "TICK_DAY" });
+    await sendCommand({ type: "TICK_DAY" });
 
     const tickCompleted = getMessagesOfType("TICK_COMPLETED");
     const worldUpdated = getMessagesOfType("WORLD_UPDATED");
@@ -87,11 +89,11 @@ describe("P3.3: syncAndDigest helper", () => {
     expect(worldUpdated.length).toBe(1);
   });
 
-  it("TICK_MULTIPLE_DAYS emits both TICK_COMPLETED and WORLD_UPDATED", () => {
-    sendCommand({ type: "START_WORLD", seed: "test-helper2", playerHeyaId: "h1" } as any);
+  it("TICK_MULTIPLE_DAYS emits both TICK_COMPLETED and WORLD_UPDATED", async () => {
+    await sendCommand({ type: "START_WORLD", seed: "test-helper2", playerHeyaId: "h1" } as any);
     mockPostMessage.mockClear();
 
-    sendCommand({ type: "TICK_MULTIPLE_DAYS", days: 3 });
+    await sendCommand({ type: "TICK_MULTIPLE_DAYS", days: 3 });
 
     const tickCompleted = getMessagesOfType("TICK_COMPLETED");
     const worldUpdated = getMessagesOfType("WORLD_UPDATED");
