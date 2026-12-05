@@ -51,9 +51,31 @@ jobs:
           git config --global user.name "perf-gate-bot"
           git config --global user.email "perf-gate-bot@basho.app"
           if [ -f docs/audit/perf-current.json ]; then
-            cp docs/audit/perf-current.json docs/audit/perf-baseline.json
+            cp docs/audit/perf-current.json /tmp/perf-baseline-new.json
+            # Commit atop the perf-baseline branch tip — NOT atop main HEAD.
+            # The old flow committed on main's tree, so every baseline push
+            # carried a different mainline lineage: once the branch diverged
+            # from main, every subsequent push was non-fast-forward and the
+            # self-heal silently stopped reseeding (the branch froze at
+            # 2026-11-02 while the gate kept comparing a month of feature
+            # growth and a harness semantics change against it).
+            git fetch origin perf-baseline --depth=1 2>/dev/null || true
+            if git rev-parse FETCH_HEAD >/dev/null 2>&1; then
+              # -f: the comparison step overwrote the in-repo baseline file
+              # with the branch copy — that dirty artifact must not block
+              # the checkout, and /tmp/perf-baseline-new.json already holds
+              # the only content this commit needs.
+              git checkout -f -B perf-baseline-update FETCH_HEAD
+            else
+              echo "no perf-baseline branch — first reseed establishes the lineage"
+            fi
+            cp /tmp/perf-baseline-new.json docs/audit/perf-baseline.json
             git add docs/audit/perf-baseline.json
-            git commit -m "Update perf baseline [skip ci]" || echo "No baseline changes to commit"
+            # --no-verify: this artifact-only commit must not trigger repo
+            # hooks — the pre-commit eslint runs against whichever tree is
+            # checked out (now the baseline branch tip, not main) and would
+            # block or corrupt the reseed for reasons unrelated to the data.
+            git commit --no-verify -m "Update perf baseline [skip ci]" || echo "No baseline changes to commit"
             git push origin HEAD:refs/heads/perf-baseline || echo "baseline push failed — keeping run result"
           else
             echo "perf-current.json missing — benchmark step failed; skipping baseline update"
