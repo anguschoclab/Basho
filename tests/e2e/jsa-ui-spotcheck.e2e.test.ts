@@ -215,17 +215,33 @@ test("JSA UI spot checks: raw roster count, juryo replay has no kensho, recap sh
     const w = (
       window as unknown as {
         __BASHO_WORLD__?: {
-          events?: { log?: { category?: string; data?: { status?: string } }[] };
+          narrative?: { events?: { log?: { category?: string; data?: { status?: string } }[] } };
         };
       }
     ).__BASHO_WORLD__;
-    return (w?.events?.log ?? []).filter(
+    return (w?.narrative?.events?.log ?? []).filter(
       (e) =>
         e.category === "banzuke_committee" ||
         e.data?.status === "committee_deliberation" ||
         e.data?.status === "sansho_committee"
     ).length;
   });
+  if (committeeEventCount === 0) {
+    // Diagnostic: dump what the log actually contains so a zero-count failure
+    // distinguishes "no committee content this basho" from "events missing".
+    const histogram = await page.evaluate(() => {
+      const w = (
+        window as unknown as { __BASHO_WORLD__?: { narrative?: { events?: { log?: { category?: string; data?: { status?: string } }[] } } } }
+      ).__BASHO_WORLD__;
+      const counts: Record<string, number> = {};
+      for (const e of w?.narrative?.events?.log ?? []) {
+        const key = `${e.category}/${e.data?.status ?? "-"}`;
+        counts[key] = (counts[key] ?? 0) + 1;
+      }
+      return { total: (w?.narrative?.events?.log ?? []).length, counts };
+    });
+    console.log(`[spotcheck] events histogram: ${JSON.stringify(histogram)}`);
+  }
   expect(committeeEventCount, "committee feed events were logged").toBeGreaterThan(0);
 
   await expect(page.getByText("Committee Deliberations")).toBeVisible({ timeout: 15_000 });
