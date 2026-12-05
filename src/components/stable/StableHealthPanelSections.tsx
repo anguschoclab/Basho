@@ -13,14 +13,9 @@ import { resolveAvatar, oyakataStageInput } from "@/presenters/projections/avata
 import { formatYen } from "@/lib/engineUtils";
 import type { Heya } from "@/engine/types/heya";
 import type { Oyakata, OyakataArchetype, OyakataTraits } from "@/engine/types/oyakata";
-import {
-  SCANDAL_LABELS,
-  TRAIT_LABELS,
-  clamp,
-  getArchetypeDescription,
-  toScandalBand,
-  toTraitBand,
-} from "@/presenters/uiDigest";
+import { SCANDAL_LABELS, TRAIT_LABELS, getArchetypeDescription, toTraitBand } from "@/presenters/uiDigest";
+import { toScandalBand } from "@/presenters/format";
+import { clamp } from "@/presenters/utils";
 
 export type WelfarePanelState = {
   welfareRisk?: number;

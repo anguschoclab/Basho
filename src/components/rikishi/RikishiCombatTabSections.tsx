@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Shield } from "lucide-react";
 import { getCombatArchetypeDescription } from "@/presenters/format";
-import { resolveRegistryLabel } from "@/presenters/uiDigest";
+import { resolveRegistryLabel } from "@/presenters/format";
 import type { UIRikishi } from "@/presenters/rikishi/types";
 import type { Rikishi } from "@/engine/types/index";
 

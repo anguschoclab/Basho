@@ -2,7 +2,8 @@ import { useState, useEffect, useCallback } from "react";
 import type { SaveSlotInfo } from "@/engine/persistence/saveload";
 import type { BashoName } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
-import { BASHO_CALENDAR, deleteSave, importSave } from "@/presenters/uiDigest";
+import { BASHO_CALENDAR } from "@/presenters/uiDigest";
+import { deleteSave, importSave } from "@/presenters/actions";
 import { toast } from "@/hooks/use-toast";
 
 export interface UseSaveSlotManagerProps {

@@ -12,10 +12,7 @@ import { Progress } from "@/components/ui/progress";
 import { TrendingUp, Wrench, AlertTriangle, Coins, ArrowUp } from "lucide-react";
 import type { Heya } from "@/engine/types/heya";
 import type { FacilityAxis } from "@/presenters/types";
-import {
-  getFacilityLevelColor as getLevelColor,
-  getUpgradeCostEstimate,
-} from "@/presenters/uiDigest";
+import { getFacilityLevelColor as getLevelColor, getUpgradeCostEstimate } from "@/presenters/uiDigest";
 import { formatYen } from "@/lib/engineUtils";
 import {
   AXIS_META,

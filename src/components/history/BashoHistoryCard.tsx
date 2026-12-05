@@ -13,12 +13,8 @@ import { RikishiName, StableName } from "@/components/shared/ClickableName";
 import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import { resolveAvatar, rikishiStageInput } from "@/presenters/projections/avatarProjections";
 import type { AvatarRenderData } from "@/engine/types/avatar";
-import {
-  BASHO_CALENDAR,
-  RANK_HIERARCHY,
-  getBashoByNumber,
-  getBashoIndex,
-} from "@/presenters/uiDigest";
+import { BASHO_CALENDAR, getBashoByNumber, getBashoIndex } from "@/presenters/uiDigest";
+import { RANK_HIERARCHY } from "@/presenters/constants";
 import type { Rank } from "@/engine/types/banzuke";
 import type { BashoName } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";

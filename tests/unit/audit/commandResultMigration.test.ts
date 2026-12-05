@@ -44,11 +44,18 @@ describe("command-result migration ratchet", () => {
       const keys = handlerKeys(source);
       expect(keys.length, `${file} should define handlers`).toBeGreaterThan(0);
       const appliedReturns = (source.match(/status: "applied"/g) ?? []).length;
+      // Wave 8: handlers consolidated onto standardCommand have no literal
+      // applied return in-file — the helper itself returns CommandResult on
+      // every path (it cannot forget), which is strictly stronger than the
+      // hand-written boilerplate this ratchet originally measured. Count
+      // helper-backed handlers as compliant alongside literal returns.
+      const helperBacked = (source.match(/standardCommand\s*[<(]/g) ?? []).length;
+      const compliant = appliedReturns + helperBacked;
       // Every handler must have at least one applied return; gates add the
       // rejected returns on top. Rejections without applications are impossible.
       expect(
-        appliedReturns,
-        `${file}: ${keys.length} handlers but only ${appliedReturns} applied returns — migration incomplete`
+        compliant,
+        `${file}: ${keys.length} handlers but only ${compliant} compliant returns (${appliedReturns} literal + ${helperBacked} helper-backed) — migration incomplete`
       ).toBeGreaterThanOrEqual(keys.length);
     }
   });

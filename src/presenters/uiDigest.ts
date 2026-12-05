@@ -79,23 +79,17 @@ export {
   projectPlayerContext,
 } from "@/presenters/projections/index";
 
-// Re-exports from utilities
-export { resolveRegistryLabel, enrichRikishiForUI } from "@/presenters/format";
 
 // Original re-exports from existing modules (preserved for compatibility)
 export { projectRikishi } from "@/presenters/rikishi/index";
-export { formatRadarData, formatMetaTrends } from "@/presenters/format";
 export { getHallOfFame, isInducted } from "@/engine/history/hallOfFame";
 // Re-exports re-pointed to current source modules (uiConstants barrel removed)
 export { FATIGUE_LABELS, TRAIT_LABELS, SCANDAL_LABELS } from "@/constants/ui/labels";
 export { RANK_NAMES } from "@/constants/engine/recruitment";
-export { clamp, clampInt } from "@/engine/utils/index";
+export { clampInt } from "@/engine/utils/index";
 export { formatRank, compareRanks } from "@/engine/banzuke/banzukeHelpers";
-export { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
-export { toRankPosition } from "@/engine/banzuke/banzukeHelpers";
 export { formatStance, formatFinePenalty, formatEventTime } from "@/engine/utils/formatters";
 export { HOF_CATEGORY_LABELS } from "@/engine/history/hallOfFame";
-export { deleteSave, importSave } from "@/engine/persistence/saveload";
 export { getArchetypeDescription } from "@/engine/npc/personas/oyakataPersonalities";
 export { getKimarite } from "@/engine/bout/kimarite/kimariteRegistry";
 export { setScoutingInvestment } from "@/engine/recruitment/scoutingStore";
@@ -125,7 +119,7 @@ export {
 // ─────────────────────────────────────────
 export { getMonthlyMaintenanceCost, getUpgradeCostEstimate } from "@/engine/economy/facilities";
 export { describeTrainingEffect } from "@/engine/narrative/narrativeDescriptions";
-export { createDefaultRivalriesState, getRivalry } from "@/engine/narrative/rivalry/rivalriesState";
+export { getRivalry } from "@/engine/narrative/rivalry/rivalriesState";
 export {
   createScoutedView,
   describeScoutingLevel,
@@ -159,12 +153,8 @@ export {
   DEFAULT_DIVISION_DAYS,
 } from "@/engine/calendar/scheduleHelpers";
 export {
-  toFatigueBand,
-  toScandalBand,
   toTraitBand,
-  toPotentialBand,
   toPrizeBand,
-  toRivalryHeatBand,
 } from "@/engine/narrative/descriptorBands";
 
 // Type exports for UI layer (re-exported from engine to comply with no-restricted-imports rule)

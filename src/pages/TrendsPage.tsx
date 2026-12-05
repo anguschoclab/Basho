@@ -15,7 +15,7 @@ import {
   ResponsiveContainer,
   Legend,
 } from "recharts";
-import { formatMetaTrends } from "@/presenters/uiDigest";
+import { formatMetaTrends } from "@/presenters/format";
 import { EmptyState } from "@/components/ui/EmptyState";
 import type { WorldState } from "@/presenters/uiDigest";
 import { getAllHeyas, getAllRikishi, getRikishi } from "@/presenters/reads";

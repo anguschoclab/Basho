@@ -19,7 +19,7 @@ import {
   TrendingUp,
   Shield,
 } from "lucide-react";
-import { RANK_HIERARCHY } from "@/presenters/uiDigest";
+import { RANK_HIERARCHY } from "@/presenters/constants";
 import type { UIRikishi } from "@/presenters/rikishi/types";
 import { ArchetypeBadge } from "@/components/rikishi/ArchetypeBadge";
 import {

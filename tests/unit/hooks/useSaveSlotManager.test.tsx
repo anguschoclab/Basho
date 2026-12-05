@@ -8,6 +8,9 @@ vi.mock("@/presenters/uiDigest", () => ({
     hatsu: { nameEn: "January" },
     haru: { nameEn: "March" },
   },
+}));
+
+vi.mock("@/presenters/actions", () => ({
   deleteSave: vi.fn(),
   importSave: vi.fn(),
 }));
@@ -141,7 +144,7 @@ describe("useSaveSlotManager", () => {
   });
 
   it("confirmDeleteAction calls deleteSave and clears confirmDelete", async () => {
-    const { deleteSave } = await import("@/presenters/uiDigest");
+    const { deleteSave } = await import("@/presenters/actions");
     const props = makeProps();
     const { result } = renderHook(() => useSaveSlotManager(props));
     act(() => result.current.handleDeleteSlot("slot_1"));
@@ -157,7 +160,7 @@ describe("useSaveSlotManager", () => {
   });
 
   it("handleImportSave passes the imported world to loadWorldDirect — never regenerates via createWorld", async () => {
-    const { importSave } = await import("@/presenters/uiDigest");
+    const { importSave } = await import("@/presenters/actions");
     const importedWorld = { seed: "seed-x", playerHeyaId: "heya-1", year: 2031 } as any;
     vi.mocked(importSave).mockResolvedValue(importedWorld);
 
@@ -181,7 +184,7 @@ describe("useSaveSlotManager", () => {
   });
 
   it("handleImportSave never falls back to createWorld — seed regeneration discards save progress", async () => {
-    const { importSave } = await import("@/presenters/uiDigest");
+    const { importSave } = await import("@/presenters/actions");
     const importedWorld = { seed: "seed-y", playerHeyaId: "h1" } as any;
     vi.mocked(importSave).mockResolvedValue(importedWorld);
 

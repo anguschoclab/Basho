@@ -8,14 +8,7 @@ import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { TooltipWrap } from "@/components/ui/tooltip-wrap";
 import { LayoutDashboard, Target, Heart } from "lucide-react";
-import {
-  INTENSITY_MULTIPLIERS,
-  FOCUS_BIAS_MATRIX,
-  RECOVERY_MULTIPLIERS,
-  describeTrainingEffect,
-  getFocusLabel,
-  getRecoveryLabel,
-} from "@/presenters/uiDigest";
+import { INTENSITY_MULTIPLIERS, FOCUS_BIAS_MATRIX, RECOVERY_MULTIPLIERS, describeTrainingEffect, getFocusLabel, getRecoveryLabel } from "@/presenters/uiDigest";
 import type {
   TrainingIntensity,
   TrainingFocus,

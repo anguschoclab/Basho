@@ -6,7 +6,8 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Search } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useToast } from "@/hooks/use-toast";
-import { projectOpponentScoutingUIDigest, RANK_HIERARCHY } from "@/presenters/uiDigest";
+import { projectOpponentScoutingUIDigest } from "@/presenters/uiDigest";
+import { RANK_HIERARCHY } from "@/presenters/constants";
 import { compareBy, type SortDirection } from "@/lib/sortUtils";
 import { ScoutingFilterRow, OpponentCard } from "@/components/scouting/OpponentScoutingSections";
 

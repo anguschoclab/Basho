@@ -23,7 +23,7 @@ import {
   Users,
 } from "lucide-react";
 import { RecruitSigningDialog } from "@/components/recruitment/RecruitSigningDialog";
-import { resolveRegistryLabel } from "@/presenters/uiDigest";
+import { resolveRegistryLabel } from "@/presenters/format";
 import type { CandidateDigestEntry } from "@/presenters/projections/boutProjections";
 import { CompareModePanel } from "@/components/scouting/CompareModePanel";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";

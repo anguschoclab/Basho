@@ -6,7 +6,7 @@ import {
   PolarRadiusAxis,
   ResponsiveContainer,
 } from "recharts";
-import { formatRadarData } from "@/presenters/uiDigest";
+import { formatRadarData } from "@/presenters/format";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 interface RikishiRadarChartProps {

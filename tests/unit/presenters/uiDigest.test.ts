@@ -9,11 +9,11 @@ vi.mock("@/engine/events/events", () => ({
 }));
 import type { StandingsTableRuntime } from "@/engine/types/basho";
 import {
-  enrichRikishiForUI,
   getOzekiRunCandidates,
   buildWeeklyDigest,
   getKadobanDrama,
 } from "@/presenters/uiDigest";
+import { enrichRikishiForUI } from "@/presenters/format";
 import { mockRikishi as generateMockRikishi } from "@tests/unit/engine/utils";
 import type { RikishiStats } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";

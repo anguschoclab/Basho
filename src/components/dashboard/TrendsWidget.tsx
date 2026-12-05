@@ -5,7 +5,7 @@ import { BaseWidget } from "@/components/dashboard/BaseWidget";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 import { useNavigate } from "@tanstack/react-router";
-import { formatMetaTrends } from "@/presenters/uiDigest";
+import { formatMetaTrends } from "@/presenters/format";
 import type { EraTone } from "@/presenters/projections/eraTone";
 import { ERA_TONE_LABELS, ERA_TONE_COLORS } from "@/presenters/projections/eraTone";
 

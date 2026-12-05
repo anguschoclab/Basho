@@ -10,11 +10,8 @@ import { SumoAvatar } from "@/components/avatar/SumoAvatar";
 import type { AvatarRenderData } from "@/engine/types/avatar";
 import type { UIRikishi } from "@/presenters/rikishi/types";
 import React from "react";
-import {
-  RANK_HIERARCHY,
-  type OzekiRunCandidate,
-  type YokozunaCandidate,
-} from "@/presenters/uiDigest";
+import { type OzekiRunCandidate, type YokozunaCandidate } from "@/presenters/uiDigest";
+import { RANK_HIERARCHY } from "@/presenters/constants";
 import type { Rank } from "@/engine/types/banzuke";
 
 const YokozunaRow = React.memo(

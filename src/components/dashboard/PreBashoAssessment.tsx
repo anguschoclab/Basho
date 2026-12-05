@@ -16,10 +16,7 @@ import { resolveAvatar, rikishiStageInput } from "@/presenters/projections/avata
 import { BaseWidget } from "@/components/dashboard/BaseWidget";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import type {
-  PreBashoAssessment as PreBashoAssessmentType,
-  WorldState,
-} from "@/presenters/uiDigest";
+import type { PreBashoAssessment as PreBashoAssessmentType, WorldState } from "@/presenters/uiDigest";
 import type { AvatarRenderData } from "@/engine/types/avatar";
 
 const AssessmentRow = React.memo(

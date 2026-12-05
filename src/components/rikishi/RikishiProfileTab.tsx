@@ -22,11 +22,7 @@ import { NarrativeService } from "@/presenters/interactive";
 import { type SeededRNG, rngFromSeed } from "@/presenters/interactive";
 import type { UIRikishi } from "@/presenters/rikishi/types";
 import type { Rikishi } from "@/engine/types/index";
-import {
-  assessAishoCompatibility,
-  projectPersonUranai,
-  type WorldState,
-} from "@/presenters/uiDigest";
+import { assessAishoCompatibility, projectPersonUranai, type WorldState } from "@/presenters/uiDigest";
 import { RankBadge } from "@/components/rikishi/RankBadge";
 import { KihakuStatRow } from "@/components/rikishi/KihakuStatRow";
 import { RikishiUranaiCard } from "@/components/rikishi/RikishiUranaiCard";

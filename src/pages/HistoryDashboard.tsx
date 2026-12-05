@@ -16,7 +16,7 @@ import { createDefaultRecords } from "@/presenters/reads";
 import { getAllHeyas } from "@/presenters/reads";
 import { SortMenu } from "@/components/ui/SortMenu";
 import { compareBy, type SortDirection } from "@/lib/sortUtils";
-import { RANK_HIERARCHY } from "@/presenters/uiDigest";
+import { RANK_HIERARCHY } from "@/presenters/constants";
 import type { WorldState } from "@/presenters/uiDigest";
 import type { Rank } from "@/engine/types/banzuke";
 import { selectCohortSummaries } from "@/presenters/projections/historyCohortProjections";

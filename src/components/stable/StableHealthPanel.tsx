@@ -7,7 +7,7 @@ import { Separator } from "@/components/ui/separator";
 import { Shield } from "lucide-react";
 import type { Heya } from "@/engine/types/heya";
 import type { Oyakata, OyakataTraits } from "@/engine/types/oyakata";
-import { clamp } from "@/presenters/uiDigest";
+import { clamp } from "@/presenters/utils";
 import {
   WelfareSection,
   GovernanceSection,

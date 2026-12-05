@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Star, ArrowRight, User, Info, Trophy, MapPin, Building } from "lucide-react";
 import type { Heya } from "@/engine/types/heya";
-import { RANK_HIERARCHY } from "@/presenters/uiDigest";
+import { RANK_HIERARCHY } from "@/presenters/constants";
 import { StableName } from "@/components/shared/ClickableName";
 import { activationKeyHandler } from "@/lib/a11y";
 import { SumoAvatar } from "@/components/avatar/SumoAvatar";

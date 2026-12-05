@@ -151,7 +151,6 @@ export { deriveSignatureKimarite } from "@/engine/rikishi/signatureKimarite";
 export { generateToshiyoriName } from "@/engine/shikona/toshiyoriNames";
 export { getWorldCivilDate } from "@/engine/calendar/worldCivilDate";
 export { findNextRokuyoDate } from "@/engine/uranai/calculations";
-export { scanRecentEvents } from "@/engine/events/events";
 export { createDefaultRivalriesState } from "@/engine/narrative/rivalry/rivalriesState";
 export { createDefaultRecords } from "@/engine/history/records";
 export * as talentpool from "@/engine/generation/TalentPoolService";
