@@ -427,14 +427,17 @@ test(`Year of Bashos: 6 honbasho, calendar rollover, banzuke movement, award + w
 
   // ── Advance across the year boundary ─────────────────────────────────
   await advanceToBasho(page);
-  // If the interim ended in December, the next Sim All click produces the
-  // Hatsu basho of the new year; either way world.year must reach 2027.
-  const simAllBtn = page
-    .getByRole("button", { name: /Automatically simulate the remainder/i })
-    .first();
-  if (await simAllBtn.isVisible().catch(() => false)) {
-    await simAllBtn.click({ timeout: 5_000 }).catch(() => {});
-  }
+  // Drive the boundary basho all the way through. The single best-effort
+  // Sim All click this replaces raced the final advanceToBasho week tick —
+  // the command was drop-guarded mid-tick (or the click timed out while the
+  // button was correctly disabled) and the catch swallowed it, freezing the
+  // world mid-basho with nothing left to drive it. The proven helpers cost
+  // minutes but cannot strand the world: the year boundary is processed by
+  // weekly ticks whenever the calendar crosses it, so any continued
+  // advancing flips world.year regardless of exact basho scheduling.
+  await driveBashoToRecap(page);
+  await finalizeRecap(page);
+  await advanceToBasho(page);
   const newYearWorld = await waitForWorld(
     page,
     `(w) => w.year >= ${startWorld.year + 1} || (w.competition.basho && w.competition.basho.year >= ${
@@ -468,8 +471,11 @@ test(`Year of Bashos: 6 honbasho, calendar rollover, banzuke movement, award + w
   expect(newYearWorld.calendar?.month, "month is in range").toBeLessThanOrEqual(12);
 
   // Banzuke index: one entry per completed basho + the inaugural snapshot.
+  // At-least semantics: the boundary drive legitimately completes the
+  // year-crossing basho too, publishing one extra banzuke depending on
+  // exactly where the calendar lands — same semantics as the ledger above.
   const indexedKeys = Object.keys(newYearWorld.history.historyIndex?.banzukeByBasho ?? {});
-  expect(indexedKeys.length).toBe(BASHO_COUNT + 1);
+  expect(indexedKeys.length).toBeGreaterThanOrEqual(BASHO_COUNT + 1);
 
   // Winner diversity across the year.
   const yushoWinners = reports.map((r) => r.yushoWinner);
