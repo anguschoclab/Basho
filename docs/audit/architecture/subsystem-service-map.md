@@ -2,7 +2,7 @@
 
 > Status: GENERATED
 > Generated: 2026-12-05
-> Commit: c8b1b8bbf
+> Commit: cd7950b71
 > Methodology: Service filename scan plus exact basename references across tick, worker, presenter, and other source files.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: docs/audit/archive/subsystem-service-map-c2.md
@@ -70,9 +70,9 @@
 | `NPCStrategyService` | npc | `src/engine/npc/strategy/NPCStrategyService.ts` | 0 | 0 | 0 | 2 |
 | `ObjectivesService` | objectives | `src/engine/objectives/ObjectivesService.ts` | 1 | 0 | 0 | 0 |
 | `GyojiService` | officials | `src/engine/officials/GyojiService.ts` | 0 | 0 | 0 | 3 |
-| `MigrationService` | persistence | `src/engine/persistence/MigrationService.ts` | 0 | 0 | 0 | 2 |
+| `MigrationService` | persistence | `src/engine/persistence/MigrationService.ts` | 0 | 0 | 0 | 3 |
 | `SaveSlotService` | persistence | `src/engine/persistence/SaveSlotService.ts` | 0 | 0 | 0 | 3 |
-| `SerializationService` | persistence | `src/engine/persistence/SerializationService.ts` | 0 | 0 | 0 | 2 |
+| `SerializationService` | persistence | `src/engine/persistence/SerializationService.ts` | 0 | 0 | 0 | 3 |
 | `FogOfWarService` | recruitment | `src/engine/recruitment/FogOfWarService.ts` | 0 | 0 | 0 | 4 |
 | `ScoutingService` | recruitment | `src/engine/recruitment/ScoutingService.ts` | 0 | 0 | 2 | 2 |
 | `YouthAcademyService` | recruitment | `src/engine/recruitment/YouthAcademyService.ts` | 2 | 1 | 1 | 1 |

@@ -1,11 +1,11 @@
 {
   "generated": "2026-12-05",
-  "commit": "c8b1b8bbf",
+  "commit": "cd7950b71",
   "phases": [
     {
       "path": "src/engine/tick/phases/boundHistoryArrays.ts",
       "name": "boundHistoryArrays",
-      "lines": 90,
+      "lines": 96,
       "references": [
         "src/constants/engine/bout.ts",
         "src/engine/bout/boutResultApplier.ts",
@@ -111,6 +111,8 @@
         "src/engine/npc/weekly/agents.ts",
         "src/engine/officials/GyojiService.ts",
         "src/engine/persistence/SaveSlotService.ts",
+        "src/engine/persistence/codec/core.ts",
+        "src/engine/persistence/codec/index.ts",
         "src/engine/persistence/saveload.ts",
         "src/engine/persistence/storageProvider.ts",
         "src/engine/shikona/generation.ts",
@@ -304,6 +306,8 @@
         "src/engine/npc/weekly/agents.ts",
         "src/engine/officials/GyojiService.ts",
         "src/engine/persistence/SaveSlotService.ts",
+        "src/engine/persistence/codec/core.ts",
+        "src/engine/persistence/codec/index.ts",
         "src/engine/persistence/saveload.ts",
         "src/engine/persistence/storageProvider.ts",
         "src/engine/shikona/generation.ts",
@@ -536,6 +540,8 @@
         "src/engine/npc/weekly/agents.ts",
         "src/engine/officials/GyojiService.ts",
         "src/engine/persistence/SaveSlotService.ts",
+        "src/engine/persistence/codec/core.ts",
+        "src/engine/persistence/codec/index.ts",
         "src/engine/persistence/saveload.ts",
         "src/engine/persistence/storageProvider.ts",
         "src/engine/shikona/generation.ts",
@@ -654,6 +660,7 @@
         "src/engine/npc/decision/LoopDecisionEngine.ts",
         "src/engine/npc/ticks.ts",
         "src/engine/npc/weekly/agents.ts",
+        "src/engine/persistence/codec/shared.ts",
         "src/engine/tick/phases/monthly/facilities/index.ts",
         "src/engine/tick/phases/monthly/facilities/npcInvestment.ts",
         "src/engine/tick/phases/phase01_daily_economy.ts",
@@ -678,7 +685,7 @@
     {
       "path": "src/engine/tick/phases/monthly/facilities/npcInvestment.ts",
       "name": "npcInvestment",
-      "lines": 107,
+      "lines": 108,
       "references": [
         "src/engine/tick/phases/monthly/facilities/index.ts"
       ]
@@ -789,6 +796,8 @@
         "src/engine/npc/weekly/agents.ts",
         "src/engine/officials/GyojiService.ts",
         "src/engine/persistence/SaveSlotService.ts",
+        "src/engine/persistence/codec/core.ts",
+        "src/engine/persistence/codec/index.ts",
         "src/engine/persistence/saveload.ts",
         "src/engine/persistence/storageProvider.ts",
         "src/engine/shikona/generation.ts",
@@ -1386,6 +1395,12 @@
         "src/engine/persistence/MigrationService.ts",
         "src/engine/persistence/SaveSlotService.ts",
         "src/engine/persistence/SerializationService.ts",
+        "src/engine/persistence/codec/core.ts",
+        "src/engine/persistence/codec/entities.ts",
+        "src/engine/persistence/codec/rikishiCodec.ts",
+        "src/engine/persistence/codec/segments.ts",
+        "src/engine/persistence/codec/shared.ts",
+        "src/engine/persistence/codec/worldCodec.ts",
         "src/engine/persistence/saveload.ts",
         "src/engine/persistence/storage/electronArchive.ts",
         "src/engine/persistence/storage/opfsArchive.ts",
@@ -1788,7 +1803,7 @@
         "src/engine/npc/execution.ts",
         "src/engine/npc/strategy/NPCStrategyFramework.ts",
         "src/engine/npc/ticks.ts",
-        "src/engine/persistence/SerializationService.ts",
+        "src/engine/persistence/codec/segments.ts",
         "src/engine/persistence/storage/opfsArchive.ts",
         "src/engine/simulation/AutoSimService.ts",
         "src/engine/simulation/ChronicleService.ts",
@@ -1939,6 +1954,8 @@
         "src/engine/npc/weekly/agents.ts",
         "src/engine/officials/GyojiService.ts",
         "src/engine/persistence/SaveSlotService.ts",
+        "src/engine/persistence/codec/core.ts",
+        "src/engine/persistence/codec/index.ts",
         "src/engine/persistence/saveload.ts",
         "src/engine/persistence/storageProvider.ts",
         "src/engine/shikona/generation.ts",
@@ -2058,6 +2075,7 @@
         "src/engine/npc/personas/oyakataPersonalities.ts",
         "src/engine/npc/planOutcomes.ts",
         "src/engine/npc/types.ts",
+        "src/engine/persistence/codec/entities.ts",
         "src/engine/persistence/collectionCodec.ts",
         "src/engine/persistence/saveload.ts",
         "src/engine/recruitment/scoutingStore.ts",
@@ -2096,6 +2114,7 @@
         "src/engine/npc/weekly.ts",
         "src/engine/npc/weekly/agents.ts",
         "src/engine/npc/weekly/workers.ts",
+        "src/engine/persistence/codec/entities.ts",
         "src/engine/tick/phases/npc_ai/index.ts",
         "src/engine/tick/phases/npc_ai/memory.ts",
         "src/engine/tick/phases/phase01_week_npc_ai.ts",
@@ -2231,7 +2250,10 @@
         "src/engine/npc/weekly/context.ts",
         "src/engine/npc/weekly/postPasses.ts",
         "src/engine/npc/weekly/workers.ts",
-        "src/engine/persistence/SerializationService.ts",
+        "src/engine/persistence/codec/entities.ts",
+        "src/engine/persistence/codec/rikishiCodec.ts",
+        "src/engine/persistence/codec/segments.ts",
+        "src/engine/persistence/codec/worldCodec.ts",
         "src/engine/recruitment/YouthAcademyService.ts",
         "src/engine/recruitment/scoutingStore.ts",
         "src/engine/simulation/AutoSimService.ts",
@@ -2339,7 +2361,7 @@
     {
       "path": "src/engine/tick/phases/phase00_preflight.ts",
       "name": "phase00_preflight",
-      "lines": 233,
+      "lines": 237,
       "references": [
         "src/engine/basho/morningOfDay.ts",
         "src/engine/calendar/holiday.ts",
@@ -2353,7 +2375,7 @@
     {
       "path": "src/engine/tick/phases/phase01_basho_bouts.ts",
       "name": "phase01_basho_bouts",
-      "lines": 284,
+      "lines": 290,
       "references": [
         "src/engine/basho/morningOfDay.ts",
         "src/engine/bout/bashoMatchIndex.ts",
@@ -2417,7 +2439,7 @@
     {
       "path": "src/engine/tick/phases/phase01_daily_sponsors.ts",
       "name": "phase01_daily_sponsors",
-      "lines": 61,
+      "lines": 63,
       "references": [
         "src/engine/tick/phases/index.ts",
         "src/engine/tick/phases/phase01_daily_micro.ts"
@@ -2476,7 +2498,7 @@
     {
       "path": "src/engine/tick/phases/phase01_week_governance.ts",
       "name": "phase01_week_governance",
-      "lines": 309,
+      "lines": 313,
       "references": [
         "src/engine/lifecycle/processRetirements.ts",
         "src/engine/tick/phases/index.ts",
@@ -2487,7 +2509,7 @@
     {
       "path": "src/engine/tick/phases/phase01_week_health.ts",
       "name": "phase01_week_health",
-      "lines": 204,
+      "lines": 211,
       "references": [
         "src/engine/health/SeriousIllnessService.ts",
         "src/engine/tick/phases/index.ts",
@@ -2499,7 +2521,7 @@
     {
       "path": "src/engine/tick/phases/phase01_week_npc_ai.ts",
       "name": "phase01_week_npc_ai",
-      "lines": 714,
+      "lines": 723,
       "references": [
         "src/engine/tick/phases/index.ts",
         "src/engine/tick/phases/npc_ai/events.ts",
@@ -2536,7 +2558,7 @@
     {
       "path": "src/engine/tick/phases/phase01_week_rivalries.ts",
       "name": "phase01_week_rivalries",
-      "lines": 155,
+      "lines": 157,
       "references": [
         "src/engine/tick/phases/index.ts",
         "src/engine/tick/pipelines/bashoPipeline.ts",
@@ -2587,7 +2609,7 @@
     {
       "path": "src/engine/tick/phases/phase01_week_welfare.ts",
       "name": "phase01_week_welfare",
-      "lines": 277,
+      "lines": 279,
       "references": [
         "src/engine/tick/phases/index.ts",
         "src/engine/tick/phases/welfare/transitions.ts",
@@ -2611,6 +2633,7 @@
       "references": [
         "src/components/dashboard/TrainingWidget.tsx",
         "src/engine/persistence/SerializationService.ts",
+        "src/engine/persistence/codec/worldCodec.ts",
         "src/engine/tick/phases/index.ts",
         "src/engine/tick/phases/phase01_week_health.ts",
         "src/engine/tick/pipelines/bashoPipeline.ts",
@@ -2665,7 +2688,7 @@
     {
       "path": "src/engine/tick/phases/phase06_yearly_boundary.ts",
       "name": "phase06_yearly_boundary",
-      "lines": 282,
+      "lines": 293,
       "references": [
         "src/engine/core/SimulationRunner.ts",
         "src/engine/economy/staff.ts",
@@ -2775,6 +2798,8 @@
         "src/engine/npc/weekly/agents.ts",
         "src/engine/officials/GyojiService.ts",
         "src/engine/persistence/SaveSlotService.ts",
+        "src/engine/persistence/codec/core.ts",
+        "src/engine/persistence/codec/index.ts",
         "src/engine/persistence/saveload.ts",
         "src/engine/persistence/storageProvider.ts",
         "src/engine/shikona/generation.ts",
@@ -2895,6 +2920,7 @@
         "src/engine/tutorial/TutorialService.ts",
         "src/engine/types/person.ts",
         "src/engine/welfare/WelfareService.ts",
+        "src/hooks/useAutosaveIndicator.ts",
         "src/state/game/gameReducer.ts",
         "src/state/game/provider/useFlowActions.ts"
       ]

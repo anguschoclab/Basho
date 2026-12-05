@@ -2,7 +2,7 @@
 
 > Status: GENERATED
 > Generated: 2026-12-05
-> Commit: c8b1b8bbf
+> Commit: cd7950b71
 > Methodology: Append-only decision log seeded from the validated refactoring plan. New decisions must include evidence and reversibility/migration notes.
 > Refresh: `bun scripts/audit/generate-architecture-baseline.ts`
 > Supersedes: none
@@ -14,3 +14,4 @@
 | ADR-003 | worker remains canonical owner; UI mutations are a checked-out interactive-session lease that must be ordered back before ticks | ACTIVE | uiWorldRevision ordering pins + revisioned LOAD_WORLD acknowledgement |
 | ADR-004 | zero-save-backcompatibility is allowed, but deterministic round-trip integrity remains mandatory | ACTIVE | save version gate + saveLoadIntegrity |
 | ADR-005 | world synchronization must be an explicit serializable state machine, not emergent refs/booleans | ACTIVE | gameStore-owned worldSyncMachine; pendingTick/queuedTick/simPaused booleans deleted; dispatchSyncEvent sole mutation path |
+| ADR-006 | save schema is an explicit compile-enforced codec layer; corrupt input rejects honestly — no sanitizers, backfills, or silent repairs | ACTIVE | persistence/codec exhaustiveness-by-construction; SaveValidationError paths; JSON-boundary collection tripwire; derived avatars/transientContext rebuilt at load; save v1.26.0 |
