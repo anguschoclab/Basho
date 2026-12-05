@@ -182,6 +182,48 @@ than O(N²), and dominated by shared experience. Regression coverage lives in
 `tests/unit/engine/uranai/culturalInteractions.test.ts` and
 `tests/unit/engine/uranai/staffServiceResponses.test.ts`.
 
+## 2026-12-05 verification-tier sweep (e2e + acceptance)
+
+Full verification sweep across build / perf / e2e smoke / e2e soak. Findings
+and dispositions:
+
+- **Smoke tier: 8/8 green** (CI-confirmed). Two genuine defects found and fixed:
+  - Degeiko participant chips: the rikishi-identity migration nested profile
+    anchors inside picker chips whose entire surface is the selection control —
+    the link swallowed the toggle and no degeiko could ever be requested.
+    Chips are plain-text control labels now (`cdeded48d`).
+  - Interactive bout path raced multi-day worker ticks: `SIMULATE_BOUT` /
+    `TICK_MULTIPLE_DAYS` are drop-guarded while `worldSync.workerBusy`, but the
+    UI let clicks land mid-tick and silently eat the action (pre-match overlay
+    even closed first, stranding the player). All bout/sim controls
+    (Begin Bout, Next Bout, Sim All, dashboard Sim Day/Sim All) now disable
+    while busy with stable accessible names, and the overlay closes only when
+    the mutation actually dispatched (`cc7ff8178`, `b490f6f95`). Same honest-UI
+    pattern `confirmEndBasho` already used.
+- **Soak tier: 3/3 green** (validated piecewise: full-basho-lifecycle in the
+  combined run, jsa-ui-spotcheck + year-of-bashos standalone). The tier had
+  silently bit-rotted — nightly cron soaks keep getting cancelled by
+  push-triggered smoke runs sharing the same concurrency group, so nothing
+  had completed since 2026-12-01. Two spec defects, zero engine defects:
+  - jsa-ui-spotcheck probed `world.events.log` — the pre-narrative-migration
+    path; events live at `world.narrative.events` (`98c620d05`).
+  - year-of-bashos relied on one best-effort Sim All click for the year
+    rollover — the exact drop race above, frozen forever when it missed. Now
+    drives the boundary basho with the proven helpers; banzuke-index count
+    relaxed to at-least semantics (`037e6ecf7`).
+- **Perf tier**: parallel-contamination flake + perf-gate self-heal CI breakage
+  fixed (`71c5e1ab9`).
+- **Residual verification gap**: the slow gate suite (`bun run test:slow`) was
+  not re-run at final HEAD in this sweep — the parallel heya-economy
+  workstream's slow-tier acceptance (`7dea12b2e`) covers the engine side, and
+  this sweep's changes are UI/e2e-spec-only, but a clean full slow run at the
+  final tree is still owed. NOTE: the fast suite currently cannot go fully
+  green in the working tree until the parallel agent's uncommitted
+  `baseline-orphans.json` / `orphan-tracker.csv` regeneration is finished
+  (catalog regen + classification updates) — verified by swap test that all
+  nine audit tests pass against the committed baseline, so committed code is
+  clean; the failure is purely working-tree drift from that workstream.
+
 ## 2026-12-05 session-plan sweep disposition
 
 Project-related plans reviewed and accounted for:
