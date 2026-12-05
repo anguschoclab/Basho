@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-05",
-  "commit": "a00cf403e",
+  "commit": "4ea055fe6",
   "files": [
     {
       "path": "src/app/App.tsx",
@@ -78,7 +78,7 @@
       "path": "src/components/almanac/AlmanacTabs.tsx",
       "category": "UI",
       "domain": "almanac",
-      "lines": 416,
+      "lines": 419,
       "importCount": 17,
       "exportCount": 7
     },
@@ -238,7 +238,7 @@
       "path": "src/components/basho/BashoPageSections.tsx",
       "category": "UI",
       "domain": "basho",
-      "lines": 483,
+      "lines": 485,
       "importCount": 23,
       "exportCount": 9
     },
@@ -254,8 +254,8 @@
       "path": "src/components/basho/BoutCard.tsx",
       "category": "UI",
       "domain": "basho",
-      "lines": 129,
-      "importCount": 10,
+      "lines": 114,
+      "importCount": 9,
       "exportCount": 1
     },
     {
@@ -1070,8 +1070,8 @@
       "path": "src/components/economy/SponsorDrawCard.tsx",
       "category": "UI",
       "domain": "economy",
-      "lines": 86,
-      "importCount": 10,
+      "lines": 85,
+      "importCount": 9,
       "exportCount": 1
     },
     {
@@ -1646,8 +1646,8 @@
       "path": "src/components/menu/HeyaPreviewSections.tsx",
       "category": "UI",
       "domain": "menu",
-      "lines": 233,
-      "importCount": 13,
+      "lines": 240,
+      "importCount": 12,
       "exportCount": 5
     },
     {
@@ -2254,7 +2254,7 @@
       "path": "src/components/scouting/CompareModePanelSections.tsx",
       "category": "UI",
       "domain": "scouting",
-      "lines": 368,
+      "lines": 374,
       "importCount": 9,
       "exportCount": 5
     },
@@ -3110,7 +3110,7 @@
       "path": "src/components/ui/tooltip-wrap.tsx",
       "category": "UI",
       "domain": "ui",
-      "lines": 44,
+      "lines": 46,
       "importCount": 2,
       "exportCount": 1
     },
@@ -8590,7 +8590,7 @@
       "path": "src/pages/HistoryDashboard.tsx",
       "category": "PAGE",
       "domain": "HistoryDashboard.tsx",
-      "lines": 437,
+      "lines": 435,
       "importCount": 24,
       "exportCount": 1
     },
