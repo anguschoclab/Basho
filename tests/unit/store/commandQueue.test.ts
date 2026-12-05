@@ -5,12 +5,13 @@
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { useGameStore } from "@/state/stores/gameStore";
+import { createWorldSyncState, toWorldSyncSnapshot } from "@/state/game/worldSyncMachine";
 
 describe("Command queue (B4.1.3)", () => {
   beforeEach(() => {
     // Reset store state
     useGameStore.setState({
-      pendingTick: false,
+      worldSync: toWorldSyncSnapshot(createWorldSyncState()),
       worker: null,
       error: null,
     });
@@ -21,9 +22,9 @@ describe("Command queue (B4.1.3)", () => {
     const mockPostMessage = vi.fn();
     const mockWorker = { postMessage: mockPostMessage } as any;
     useGameStore.setState({
-      worker: mockWorker,
-      pendingTick: true,
+      worker: mockWorker
     });
+    useGameStore.getState().dispatchSyncEvent({ type: "tickStarted" });
 
     // Try to send a non-tick command
     useGameStore
@@ -39,7 +40,7 @@ describe("Command queue (B4.1.3)", () => {
     const mockWorker = { postMessage: mockPostMessage } as any;
     useGameStore.setState({
       worker: mockWorker,
-      pendingTick: false,
+      worldSync: toWorldSyncSnapshot(createWorldSyncState()),
     });
 
     useGameStore
@@ -54,7 +55,7 @@ describe("Command queue (B4.1.3)", () => {
     const mockWorker = { postMessage: mockPostMessage } as any;
     useGameStore.setState({
       worker: mockWorker,
-      pendingTick: false,
+      worldSync: toWorldSyncSnapshot(createWorldSyncState()),
     });
 
     useGameStore.getState().sendCommand({ type: "TICK_DAY" });
@@ -65,9 +66,9 @@ describe("Command queue (B4.1.3)", () => {
     const mockPostMessage = vi.fn();
     const mockWorker = { postMessage: mockPostMessage } as any;
     useGameStore.setState({
-      worker: mockWorker,
-      pendingTick: true,
+      worker: mockWorker
     });
+    useGameStore.getState().dispatchSyncEvent({ type: "tickStarted" });
 
     useGameStore.getState().sendCommand({ type: "TICK_DAY" });
     expect(mockPostMessage).not.toHaveBeenCalled();

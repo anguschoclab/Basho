@@ -729,9 +729,10 @@ export async function driveBashoToRecap(page: Page): Promise<void> {
                   .slice(0, 6),
               })
             ),
-            pendingTick: !!st?.pendingTick,
-            queuedTick: !!st?.queuedTick,
-            simPaused: !!st?.simPaused,
+            // Wave 4: the booleans folded into the sync machine's facets.
+            pendingTick: !!st?.worldSync?.workerBusy,
+            queuedTick: !!st?.worldSync?.tickQueued,
+            simPaused: !!st?.worldSync?.simPaused,
             commandRejected: st?.commandRejected ?? null,
             error: st?.error ?? null,
           };

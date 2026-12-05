@@ -25,6 +25,7 @@ import { renderHook, act } from "@testing-library/react";
 import { GameProvider } from "@/state/game/GameContext";
 import { useGame } from "@/state/game/useGame";
 import { useGameStore } from "@/state/stores/gameStore";
+import { createWorldSyncState, toWorldSyncSnapshot } from "@/state/game/worldSyncMachine";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { EngineCommand } from "@/engine/worker/types";
 import type { WorldState } from "@/engine/types/world";
@@ -44,7 +45,7 @@ describe("V22-01 — mid-tick save load must survive the in-flight tick", () => 
     workerPostMessage.mockClear();
     useGameStore.setState({
       worker: fakeWorker,
-      pendingTick: false,
+      worldSync: toWorldSyncSnapshot(createWorldSyncState()),
       commandRejected: null,
       error: null,
       digest: null,
@@ -52,14 +53,13 @@ describe("V22-01 — mid-tick save load must survive the in-flight tick", () => 
       workerWorld: null,
       worldVersion: 0,
       isSimulating: false,
-      simPaused: false,
       progress: null,
       onWorldUpdated: null,
     });
   });
 
   afterEach(() => {
-    useGameStore.setState({ onWorldUpdated: null, pendingTick: false });
+    useGameStore.setState({ onWorldUpdated: null, worldSync: toWorldSyncSnapshot(createWorldSyncState()) });
   });
 
   it("a WORLD_UPDATED older than the newest UI revision is dropped, not applied", () => {
@@ -70,7 +70,7 @@ describe("V22-01 — mid-tick save load must survive the in-flight tick", () => 
 
     // A tick goes in flight — sendCommand drops commands while pendingTick.
     act(() => {
-      useGameStore.setState({ pendingTick: true });
+      useGameStore.getState().dispatchSyncEvent({ type: "tickStarted" });
     });
 
     // The player imports a save mid-tick: reducer LOAD_WORLD replaces the
@@ -97,7 +97,7 @@ describe("V22-01 — mid-tick save load must survive the in-flight tick", () => 
     // world to the worker — not the tick output it would have carried
     // pre-fix (state.world already reverted).
     act(() => {
-      useGameStore.setState({ pendingTick: false });
+      useGameStore.getState().dispatchSyncEvent({ type: "tickCompleted" });
     });
     const loads = sentCommands().filter((c) => c.type === "LOAD_WORLD");
     expect(loads.at(-1)?.world, "the deferred LOAD_WORLD must carry the loaded save").toBe(loaded);
@@ -131,7 +131,7 @@ describe("V22-02 — world-sync requests survive pendingTick", () => {
     workerPostMessage.mockClear();
     useGameStore.setState({
       worker: fakeWorker,
-      pendingTick: false,
+      worldSync: toWorldSyncSnapshot(createWorldSyncState()),
       commandRejected: null,
       error: null,
       digest: null,
@@ -139,14 +139,13 @@ describe("V22-02 — world-sync requests survive pendingTick", () => {
       workerWorld: null,
       worldVersion: 0,
       isSimulating: false,
-      simPaused: false,
       progress: null,
       onWorldUpdated: null,
     });
   });
 
   afterEach(() => {
-    useGameStore.setState({ onWorldUpdated: null, pendingTick: false });
+    useGameStore.setState({ onWorldUpdated: null, worldSync: toWorldSyncSnapshot(createWorldSyncState()) });
   });
 
   it("SYNC_WORLD bumps uiWorldRevision and leaves world + phase untouched", () => {
@@ -172,7 +171,7 @@ describe("V22-02 — world-sync requests survive pendingTick", () => {
     // Tick in flight — a raw sendCommand(LOAD_WORLD) here is dropped with no
     // retry (exactly how the pre-fix drift toggle was lost).
     act(() => {
-      useGameStore.setState({ pendingTick: true });
+      useGameStore.getState().dispatchSyncEvent({ type: "tickStarted" });
     });
 
     // The settings-toggle contract: swap the world, then request the sync.
@@ -190,7 +189,7 @@ describe("V22-02 — world-sync requests survive pendingTick", () => {
 
     // Flag clears → the deferred effect must push the TOGGLED world.
     act(() => {
-      useGameStore.setState({ pendingTick: false });
+      useGameStore.getState().dispatchSyncEvent({ type: "tickCompleted" });
     });
     const loads = sentCommands().filter((c) => c.type === "LOAD_WORLD");
     expect(loads.at(-1)?.world, "the retried LOAD_WORLD must carry the updated world").toBe(

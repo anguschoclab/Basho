@@ -15,14 +15,7 @@ import { buildWeeklyDigest } from "@/presenters/uiDigest";
 import type { GameState } from "@/state/game/gameTypes";
 import * as actions from "@/state/game/gameActions";
 import { useGameStore } from "@/state/stores/gameStore";
-import {
-  createWorldSyncState,
-  reduceWorldSync,
-  requiredWorldSyncActions,
-  sameWorldSyncState,
-  toWorldSyncSnapshot,
-  type WorldSyncEvent,
-} from "@/state/game/worldSyncMachine";
+import { requiredWorldSyncActions } from "@/state/game/worldSyncMachine";
 
 export function useWorkerSync(
   state: GameState,
@@ -39,16 +32,11 @@ export function useWorkerSync(
   // render's revision, not the one captured at registration.
   const uiRevRef = useRef(0);
   uiRevRef.current = state.uiWorldRevision ?? 0;
-  // Explicit synchronization machine — the reducer/provider effects mutate
-  // only this serializable state rather than coordinating through emergent
-  // combinations of refs and booleans.
-  const syncMachineRef = useRef(createWorldSyncState());
-  const applySyncEvent = (event: WorldSyncEvent) => {
-    const next = reduceWorldSync(syncMachineRef.current, event);
-    if (sameWorldSyncState(syncMachineRef.current, next)) return;
-    syncMachineRef.current = next;
-    useGameStore.setState({ worldSync: toWorldSyncSnapshot(next) });
-  };
+  // The synchronization machine lives in gameStore (Wave 4 / ADR-005) — this
+  // hook forwards UI-side events and performs the actions the machine requires,
+  // but never owns sync state. getState() reads inside callbacks always see the
+  // current task's truth, closing the render-gap the old ref-machine had.
+  const applySyncEvent = useGameStore((s) => s.dispatchSyncEvent);
 
   // Build digest outside the reducer (selector pattern) — pure, memoized.
   // The worker already builds the digest via buildWeeklyDigest — we only
@@ -77,14 +65,14 @@ export function useWorkerSync(
       // Drop it; the deferred sync below re-pushes the real world once the
       // tick flag clears.
       applySyncEvent({ type: "workerWorldReceived" });
-      if (uiRevRef.current > syncMachineRef.current.sentRevision) {
+      if (uiRevRef.current > useGameStore.getState().worldSync.sentRevision) {
         applySyncEvent({ type: "staleWorkerWorldDropped" });
         return;
       }
       applySyncEvent({ type: "workerWorldApplied" });
       startTransition(() => dispatch(actions.updateWorld(world)));
     });
-  }, [initWorker, setOnWorldUpdated, dispatch, startTransition]);
+  }, [initWorker, setOnWorldUpdated, dispatch, startTransition, applySyncEvent]);
 
   // B4.1.2: Autosave as a side-effect of world changes, not inside the reducer.
   // This preserves reducer purity. The effect debounces via the world reference.
@@ -106,23 +94,10 @@ export function useWorkerSync(
     (window as { __BASHO_STORE__?: unknown }).__BASHO_STORE__ = useGameStore;
   }, [state.world]);
 
-  // Mirror worker activity/pause/acknowledgement into the machine. These are
-  // events, not derived React state, so the one-time world-update callback can
-  // inspect the same synchronization facts as the effects below.
-  const simPaused = useGameStore((s) => s.simPaused);
-  const lastSyncAckRevision = useGameStore((s) => s.lastSyncAckRevision);
-  const pendingTick = useGameStore((s) => s.pendingTick);
-  useEffect(() => {
-    applySyncEvent({ type: pendingTick ? "tickStarted" : "tickCompleted" });
-  }, [pendingTick]);
-  useEffect(() => {
-    applySyncEvent({ type: "simPauseChanged", paused: simPaused });
-  }, [simPaused]);
-  useEffect(() => {
-    if (lastSyncAckRevision > 0) {
-      applySyncEvent({ type: "syncAcknowledged", revision: lastSyncAckRevision });
-    }
-  }, [lastSyncAckRevision]);
+  // No mirror effects: tick lifecycle, pause, and sync acknowledgement are
+  // event-sourced at their origin (sendCommand posts, worker message handler)
+  // directly into the store-owned machine — there is nothing to mirror.
+  const worldSync = useGameStore((s) => s.worldSync);
 
   // V5-B09: the interactive basho path (SIMULATE_BOUT / SIMULATE_ALL_BOUTS /
   // SET_BOUT_TACTIC / END_BASHO) still resolves on the main thread for
@@ -135,11 +110,14 @@ export function useWorkerSync(
   useEffect(() => {
     const rev = state.uiWorldRevision ?? 0;
     applySyncEvent({ type: "uiRevision", revision: rev });
-    const action = requiredWorldSyncActions(syncMachineRef.current);
-    if (!state.world || pendingTick || action.sendLoadWorldRevision !== rev) return;
+    // Read the post-dispatch machine, not the render-time subscription — the
+    // uiRevision event above may have just advanced localRevision.
+    const machine = useGameStore.getState().worldSync;
+    const action = requiredWorldSyncActions(machine);
+    if (!state.world || machine.workerBusy || action.sendLoadWorldRevision !== rev) return;
     const accepted = sendCommand({ type: "LOAD_WORLD", world: state.world, clientRevision: rev });
     if (accepted) applySyncEvent({ type: "syncStarted", revision: rev });
-  }, [state.world, state.uiWorldRevision, pendingTick, sendCommand]);
+  }, [state.world, state.uiWorldRevision, worldSync, sendCommand, applySyncEvent]);
 
   // V18: queued day-tick drain. advanceDay/advanceOneDay register a
   // queuedTick intent instead of posting TICK_DAY directly (V18 worker-sync
@@ -156,18 +134,19 @@ export function useWorkerSync(
   // uncommitted mutation. Holding the drain until the transition settles
   // covers that window; a no-op transition still clears isPending, so the
   // flag can never starve the queue.
-  const queuedTick = useGameStore((s) => s.queuedTick);
+  // The drain is now a pure read of machine truth: tickRequested is dispatched
+  // at the origin (useFlowActions' queueTick), tickStarted synchronously inside
+  // sendCommand when TICK_DAY actually posts — which also clears the machine's
+  // tickQueued facet, so no flag needs manual clearing and a dropped post
+  // simply leaves the intent queued for the next state change.
   useEffect(() => {
-    if (!queuedTick) return;
-    applySyncEvent({ type: "tickRequested" });
-    const action = requiredWorldSyncActions(syncMachineRef.current, {
+    if (!worldSync.tickQueued) return;
+    const action = requiredWorldSyncActions(useGameStore.getState().worldSync, {
       transitionPending: isPending,
     });
-    if (pendingTick || !action.startTick) return;
-    useGameStore.setState({ queuedTick: false });
-    applySyncEvent({ type: "tickStarted" });
+    if (!action.startTick) return;
     sendCommand({ type: "TICK_DAY" });
-  }, [queuedTick, pendingTick, isPending, state.uiWorldRevision, sendCommand]);
+  }, [worldSync, isPending, state.uiWorldRevision, sendCommand]);
 
   return { digest };
 }

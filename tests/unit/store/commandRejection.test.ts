@@ -12,12 +12,13 @@
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { useGameStore } from "@/state/stores/gameStore";
+import { createWorldSyncState, toWorldSyncSnapshot } from "@/state/game/worldSyncMachine";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 
 describe("sendCommand rejection feedback", () => {
   beforeEach(() => {
     useGameStore.setState({
-      pendingTick: false,
+      worldSync: toWorldSyncSnapshot(createWorldSyncState()),
       worker: null,
       error: null,
       isSimulating: false,
@@ -28,8 +29,8 @@ describe("sendCommand rejection feedback", () => {
     const mockPostMessage = vi.fn();
     useGameStore.setState({
       worker: { postMessage: mockPostMessage } as any,
-      pendingTick: true,
     });
+    useGameStore.getState().dispatchSyncEvent({ type: "tickStarted" });
 
     const accepted = useGameStore
       .getState()
@@ -48,7 +49,7 @@ describe("sendCommand rejection feedback", () => {
     const mockPostMessage = vi.fn();
     useGameStore.setState({
       worker: { postMessage: mockPostMessage } as any,
-      pendingTick: false,
+      worldSync: toWorldSyncSnapshot(createWorldSyncState()),
     });
 
     const accepted = useGameStore
@@ -63,8 +64,8 @@ describe("sendCommand rejection feedback", () => {
     const mockPostMessage = vi.fn();
     useGameStore.setState({
       worker: { postMessage: mockPostMessage } as any,
-      pendingTick: true,
     });
+    useGameStore.getState().dispatchSyncEvent({ type: "tickStarted" });
 
     const accepted = useGameStore.getState().sendCommand({ type: "PAUSE_SIM" });
     expect(accepted).toBe(true);
@@ -95,13 +96,14 @@ describe("sendCommand rejection feedback", () => {
       }
     );
     try {
-      useGameStore.setState({ worker: null, pendingTick: true, isSimulating: true });
+      useGameStore.setState({ worker: null, isSimulating: true });
+      useGameStore.getState().dispatchSyncEvent({ type: "tickStarted" });
       useGameStore.getState().initWorker();
 
       fakeWorker!.onerror?.(new Event("error"));
 
       const s = useGameStore.getState();
-      expect(s.pendingTick).toBe(false);
+      expect(s.worldSync.workerBusy).toBe(false);
       expect(s.isSimulating).toBe(false);
       expect(s.error).toBeTruthy();
     } finally {

@@ -467,7 +467,7 @@ function generate(): void {
         ["ADR-002", "interactive basho uses a formally isolated main-thread session adapter for animation", "ACTIVE", "bashoSlice; animation continuity constraint; worldSyncMachine lease facts"],
         ["ADR-003", "worker remains canonical owner; UI mutations are a checked-out interactive-session lease that must be ordered back before ticks", "ACTIVE", "uiWorldRevision ordering pins + revisioned LOAD_WORLD acknowledgement"],
         ["ADR-004", "zero-save-backcompatibility is allowed, but deterministic round-trip integrity remains mandatory", "ACTIVE", "save version gate + saveLoadIntegrity"],
-        ["ADR-005", "world synchronization must be an explicit serializable state machine, not emergent refs/booleans", "ACTIVE_IN_PROGRESS", "src/state/game/worldSyncMachine.ts + provider integration pins"],
+        ["ADR-005", "world synchronization must be an explicit serializable state machine, not emergent refs/booleans", "ACTIVE", "gameStore-owned worldSyncMachine; pendingTick/queuedTick/simPaused booleans deleted; dispatchSyncEvent sole mutation path"],
       ]
     )}`
   );

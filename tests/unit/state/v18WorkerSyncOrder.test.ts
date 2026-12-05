@@ -29,6 +29,7 @@ import { renderHook, act } from "@testing-library/react";
 import { GameProvider } from "@/state/game/GameContext";
 import { useGame } from "@/state/game/useGame";
 import { useGameStore } from "@/state/stores/gameStore";
+import { createWorldSyncState, toWorldSyncSnapshot } from "@/state/game/worldSyncMachine";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { EngineCommand } from "@/engine/worker/types";
 import type { WorldState } from "@/engine/types/world";
@@ -100,7 +101,7 @@ describe("V18 worker sync ordering — uiWorldRevision must beat TICK_DAY", () =
       // fully observable. It stays set for the whole file: deferred React
       // effects can still fire between tests and must never hit `new Worker`.
       worker: fakeWorker,
-      pendingTick: false,
+      worldSync: toWorldSyncSnapshot(createWorldSyncState()),
       commandRejected: null,
       error: null,
       digest: null,
@@ -108,14 +109,13 @@ describe("V18 worker sync ordering — uiWorldRevision must beat TICK_DAY", () =
       workerWorld: null,
       worldVersion: 0,
       isSimulating: false,
-      simPaused: false,
       progress: null,
       onWorldUpdated: null,
     });
   });
 
   afterEach(() => {
-    useGameStore.setState({ onWorldUpdated: null, pendingTick: false });
+    useGameStore.setState({ onWorldUpdated: null, worldSync: toWorldSyncSnapshot(createWorldSyncState()) });
   });
 
   it("handleSimDay: LOAD_WORLD carrying the post-bout world reaches the worker before TICK_DAY", () => {

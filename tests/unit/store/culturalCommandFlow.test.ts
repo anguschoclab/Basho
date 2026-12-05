@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useGameStore } from "@/state/stores/gameStore";
+import { createWorldSyncState, toWorldSyncSnapshot } from "@/state/game/worldSyncMachine";
 
 const mockWorker = {
   onmessage: null,
@@ -23,7 +24,7 @@ vi.stubGlobal("Worker", MockWorkerCtor);
 describe("cultural store command flow", () => {
   beforeEach(() => {
     mockWorker.postMessage = vi.fn();
-    useGameStore.setState({ worker: null, pendingTick: false, commandRejected: null });
+    useGameStore.setState({ worker: null, worldSync: toWorldSyncSnapshot(createWorldSyncState()), commandRejected: null });
   });
 
   it("posts all four player cultural commands through the worker boundary", () => {
@@ -39,7 +40,7 @@ describe("cultural store command flow", () => {
   });
 
   it("returns false and does not post a cultural command while a tick is pending", () => {
-    useGameStore.setState({ pendingTick: true });
+    useGameStore.getState().dispatchSyncEvent({ type: "tickStarted" });
     const accepted = useGameStore.getState().sendCommand({
       type: "CONSULT_URANAI",
       heyaId: "h",

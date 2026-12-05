@@ -8,11 +8,12 @@
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { useGameStore } from "@/state/stores/gameStore";
+import { createWorldSyncState, toWorldSyncSnapshot } from "@/state/game/worldSyncMachine";
 
 describe("Concurrent stress test (D4.5)", () => {
   beforeEach(() => {
     useGameStore.setState({
-      pendingTick: false,
+      worldSync: toWorldSyncSnapshot(createWorldSyncState()),
       worker: null,
       error: null,
     });
@@ -26,7 +27,7 @@ describe("Concurrent stress test (D4.5)", () => {
     const mockWorker = { postMessage: mockPostMessage } as unknown as Worker;
     useGameStore.setState({
       worker: mockWorker,
-      pendingTick: false,
+      worldSync: toWorldSyncSnapshot(createWorldSyncState()),
     });
 
     const commands = [
@@ -59,8 +60,8 @@ describe("Concurrent stress test (D4.5)", () => {
     // Start with pendingTick true
     useGameStore.setState({
       worker: mockWorker,
-      pendingTick: true,
     });
+    useGameStore.getState().dispatchSyncEvent({ type: "tickStarted" });
 
     // Command should be rejected
     useGameStore.getState().sendCommand({
@@ -71,7 +72,7 @@ describe("Concurrent stress test (D4.5)", () => {
     expect(mockPostMessage).not.toHaveBeenCalled();
 
     // Clear pendingTick
-    useGameStore.setState({ pendingTick: false });
+    useGameStore.getState().dispatchSyncEvent({ type: "tickCompleted" });
 
     // Now command should go through
     useGameStore.getState().sendCommand({
@@ -92,7 +93,7 @@ describe("Concurrent stress test (D4.5)", () => {
     const mockWorker = { postMessage: mockPostMessage } as unknown as Worker;
     useGameStore.setState({
       worker: mockWorker,
-      pendingTick: false,
+      worldSync: toWorldSyncSnapshot(createWorldSyncState()),
     });
 
     // Fire 10 TICK_DAY commands rapidly

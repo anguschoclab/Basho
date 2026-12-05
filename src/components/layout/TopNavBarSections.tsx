@@ -231,7 +231,7 @@ export function NavControls({ world, inBasho }: { world: WorldState | null; inBa
   const navigate = useNavigate();
   const [showHolidayDialog, setShowHolidayDialog] = useState(false);
   const isSimulating = useGameStore((s) => s.isSimulating);
-  const simPaused = useGameStore((s) => s.simPaused);
+  const simPaused = useGameStore((s) => s.worldSync.simPaused);
   const sendCommand = useGameStore((s) => s.sendCommand);
 
   return (

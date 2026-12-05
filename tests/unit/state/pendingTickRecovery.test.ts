@@ -15,6 +15,7 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { useGameStore } from "@/state/stores/gameStore";
+import { createWorldSyncState, toWorldSyncSnapshot } from "@/state/game/worldSyncMachine";
 import type { WorkerEvent } from "@/engine/worker/types";
 import { WORKER_PROTOCOL_VERSION } from "@/engine/worker/types";
 import type { UIDigest } from "@/engine/worker/digestProjections";
@@ -56,8 +57,7 @@ describe("worker protocol handshake", () => {
     vi.stubGlobal("Worker", StubWorker);
     useGameStore.setState({
       worker: null,
-      pendingTick: false,
-      queuedTick: false,
+      worldSync: toWorldSyncSnapshot(createWorldSyncState()),
       isSimulating: false,
       digest: null,
       digestRevision: 0,
@@ -117,8 +117,7 @@ describe("V21-03 — pendingTick recovery on null-world worker", () => {
     vi.stubGlobal("Worker", StubWorker);
     useGameStore.setState({
       worker: null,
-      pendingTick: false,
-      queuedTick: false,
+      worldSync: toWorldSyncSnapshot(createWorldSyncState()),
       isSimulating: false,
       digest: null,
       digestRevision: 0,
@@ -134,7 +133,7 @@ describe("V21-03 — pendingTick recovery on null-world worker", () => {
 
   it("READY {worldExists:false} clears a pending tick instead of leaving the session locked", () => {
     const w = startWorker();
-    expect(useGameStore.getState().pendingTick).toBe(true); // TICK_DAY armed it
+    expect(useGameStore.getState().worldSync.workerBusy).toBe(true); // TICK_DAY armed it
 
     postToStore(w, {
       type: "READY",
@@ -142,12 +141,12 @@ describe("V21-03 — pendingTick recovery on null-world worker", () => {
       protocolVersion: WORKER_PROTOCOL_VERSION,
     } as WorkerEvent);
 
-    expect(useGameStore.getState().pendingTick).toBe(false);
+    expect(useGameStore.getState().worldSync.workerBusy).toBe(false);
   });
 
   it("READY {worldExists:true} leaves pendingTick alone (normal boot doesn't clobber an in-flight tick)", () => {
     const w = startWorker();
-    expect(useGameStore.getState().pendingTick).toBe(true);
+    expect(useGameStore.getState().worldSync.workerBusy).toBe(true);
 
     postToStore(w, {
       type: "READY",
@@ -155,17 +154,18 @@ describe("V21-03 — pendingTick recovery on null-world worker", () => {
       protocolVersion: WORKER_PROTOCOL_VERSION,
     } as WorkerEvent);
 
-    expect(useGameStore.getState().pendingTick).toBe(true);
+    expect(useGameStore.getState().worldSync.workerBusy).toBe(true);
   });
 
   it("TICK_COMPLETED without a digest clears pendingTick and preserves the existing digest", () => {
     const w = startWorker();
     const priorDigest = { headline: "keep me" } as unknown as UIDigest;
-    useGameStore.setState({ digest: priorDigest, pendingTick: true, isSimulating: true });
+    useGameStore.setState({ digest: priorDigest, isSimulating: true });
+    useGameStore.getState().dispatchSyncEvent({ type: "tickStarted" });
 
     postToStore(w, { type: "TICK_COMPLETED" } as WorkerEvent);
 
-    expect(useGameStore.getState().pendingTick).toBe(false);
+    expect(useGameStore.getState().worldSync.workerBusy).toBe(false);
     expect(useGameStore.getState().isSimulating).toBe(false);
     // The null-world completion carries no digest — the store must keep the
     // last good one instead of writing undefined over it.

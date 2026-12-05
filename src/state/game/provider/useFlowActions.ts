@@ -40,14 +40,14 @@ export function useFlowActions(
 
   const setPhase = useCallback((phase: GamePhase) => dispatch(actions.setPhase(phase)), [dispatch]);
 
-  // World-mutating bashoSlice dispatches must not fire while pendingTick:
+  // World-mutating bashoSlice dispatches must not fire while a tick is in flight:
   // useWorkerSync defers the LOAD_WORLD sync, and the in-flight tick's
   // WORLD_UPDATED then replaces state.world before the deferred sync runs —
   // the main-thread write is silently lost. Same gate as sendCommand, same
   // user-visible notice.
   const dispatchWorldMutation = useCallback(
     (label: string, action: GameAction) => {
-      if (useGameStore.getState().pendingTick) {
+      if (useGameStore.getState().worldSync.workerBusy) {
         const notice = `Action "${label}" dropped - tick in progress`;
         warn(notice, "GameContext");
         useGameStore.setState({ commandRejected: notice });
@@ -62,12 +62,13 @@ export function useFlowActions(
     () => dispatchWorldMutation("START_BASHO", actions.startBashoAction()),
     [dispatchWorldMutation]
   );
-  // V18: TICK_DAY goes through the queuedTick intent, not sendCommand —
-  // posting directly raced the deferred uiWorldRevision→LOAD_WORLD sync, so
-  // the worker ticked its stale pre-mutation world (sim-day bout results
-  // lost). useWorkerSync drains the flag after the sync lands.
+  // V18: TICK_DAY goes through the machine's tickQueued intent, not a direct
+  // sendCommand post — posting directly raced the deferred uiWorldRevision→
+  // LOAD_WORLD sync, so the worker ticked its stale pre-mutation world
+  // (sim-day bout results lost). useWorkerSync drains the intent after the
+  // sync lands, per requiredWorldSyncActions.
   const queueTick = useCallback(() => {
-    useGameStore.setState({ queuedTick: true });
+    useGameStore.getState().dispatchSyncEvent({ type: "tickRequested" });
   }, []);
   const advanceDay = queueTick;
   const simulateBout = useCallback(

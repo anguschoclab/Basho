@@ -19,6 +19,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook } from "@testing-library/react";
 import { useFlowActions } from "@/state/game/provider/useFlowActions";
 import { useGameStore } from "@/state/stores/gameStore";
+import { createWorldSyncState, toWorldSyncSnapshot } from "@/state/game/worldSyncMachine";
 import type { GameState, GameAction } from "@/state/game/gameTypes";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 
@@ -36,7 +37,7 @@ function renderFlowActions() {
 describe("useFlowActions — world-mutating dispatchers vs pendingTick", () => {
   beforeEach(() => {
     useGameStore.setState({
-      pendingTick: false,
+      worldSync: toWorldSyncSnapshot(createWorldSyncState()),
       commandRejected: null,
       worker: { postMessage: vi.fn() } as unknown as Worker,
     });
@@ -52,7 +53,7 @@ describe("useFlowActions — world-mutating dispatchers vs pendingTick", () => {
       (f: ReturnType<typeof useFlowActions>) => f.setBoutTactic("b1", "attack" as never),
     ],
   ])("drops %s mid-tick instead of letting the write be reverted", (label, invoke) => {
-    useGameStore.setState({ pendingTick: true });
+    useGameStore.getState().dispatchSyncEvent({ type: "tickStarted" });
     const { result, dispatch } = renderFlowActions();
 
     invoke(result.current);
@@ -67,7 +68,7 @@ describe("useFlowActions — world-mutating dispatchers vs pendingTick", () => {
     ["simulateBout", (f: ReturnType<typeof useFlowActions>) => f.simulateBout(0, "b1")],
     ["endBasho", (f: ReturnType<typeof useFlowActions>) => f.endBasho()],
   ])("dispatches %s normally when no tick is pending", (label, invoke) => {
-    useGameStore.setState({ pendingTick: false });
+    useGameStore.setState({ worldSync: toWorldSyncSnapshot(createWorldSyncState()) });
     const { result, dispatch } = renderFlowActions();
 
     invoke(result.current);

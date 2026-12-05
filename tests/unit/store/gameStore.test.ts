@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { useGameStore } from "@/state/stores/gameStore";
+import { createWorldSyncState, toWorldSyncSnapshot } from "@/state/game/worldSyncMachine";
 import type { WorkerEvent } from "@/engine/worker/types";
 import type { WorldState } from "@/engine/types/world";
 
@@ -38,7 +39,7 @@ describe("gameStore - pendingTick lifecycle", () => {
       digest: null,
       workerWorld: null,
       worldVersion: 0,
-      pendingTick: false,
+      worldSync: toWorldSyncSnapshot(createWorldSyncState()),
       isSimulating: false,
       progress: null,
       error: null,
@@ -70,39 +71,41 @@ describe("gameStore - pendingTick lifecycle", () => {
 
     useGameStore.getState().sendCommand({ type: "TICK_DAY" });
 
-    expect(useGameStore.getState().pendingTick).toBe(true);
+    expect(useGameStore.getState().worldSync.workerBusy).toBe(true);
   });
 
   it("TICK_COMPLETED clears pendingTick", () => {
     const mockWorker = initAndGetWorker();
-    useGameStore.setState({ pendingTick: true, isSimulating: true });
+    useGameStore.setState({ isSimulating: true });
+    useGameStore.getState().dispatchSyncEvent({ type: "tickStarted" });
 
     emit(mockWorker, {
       type: "TICK_COMPLETED",
       digest: { mockDigest: true } as any,
     });
 
-    expect(useGameStore.getState().pendingTick).toBe(false);
+    expect(useGameStore.getState().worldSync.workerBusy).toBe(false);
     expect(useGameStore.getState().isSimulating).toBe(false);
   });
 
   it("ERROR clears pendingTick", () => {
     const mockWorker = initAndGetWorker();
-    useGameStore.setState({ pendingTick: true, isSimulating: true });
+    useGameStore.setState({ isSimulating: true });
+    useGameStore.getState().dispatchSyncEvent({ type: "tickStarted" });
 
     emit(mockWorker, {
       type: "ERROR",
       message: "Test error",
     });
 
-    expect(useGameStore.getState().pendingTick).toBe(false);
+    expect(useGameStore.getState().worldSync.workerBusy).toBe(false);
     expect(useGameStore.getState().isSimulating).toBe(false);
     expect(useGameStore.getState().error).toBe("Test error");
   });
 
   it("WORLD_UPDATED clears pendingTick when posted inside a tick command", () => {
     const mockWorker = initAndGetWorker();
-    useGameStore.setState({ pendingTick: true });
+    useGameStore.getState().dispatchSyncEvent({ type: "tickStarted" });
 
     emit(mockWorker, {
       type: "WORLD_UPDATED",
@@ -111,7 +114,7 @@ describe("gameStore - pendingTick lifecycle", () => {
       clearsPendingTick: true,
     });
 
-    expect(useGameStore.getState().pendingTick).toBe(false);
+    expect(useGameStore.getState().worldSync.workerBusy).toBe(false);
   });
 
   it("a non-tick WORLD_UPDATED does NOT clear pendingTick (queued-command race)", () => {
@@ -120,7 +123,7 @@ describe("gameStore - pendingTick lifecycle", () => {
     // sendCommand's drop-guard fails open and commands interleave into the
     // still-running tick (search-oyakata graft-clobber e2e flake).
     const mockWorker = initAndGetWorker();
-    useGameStore.setState({ pendingTick: true });
+    useGameStore.getState().dispatchSyncEvent({ type: "tickStarted" });
 
     emit(mockWorker, {
       type: "WORLD_UPDATED",
@@ -129,7 +132,7 @@ describe("gameStore - pendingTick lifecycle", () => {
       clearsPendingTick: false,
     });
 
-    expect(useGameStore.getState().pendingTick).toBe(true);
+    expect(useGameStore.getState().worldSync.workerBusy).toBe(true);
     // The world itself still syncs — only the flag clear is gated.
     expect(useGameStore.getState().workerWorld).toEqual({ id: "test" });
 
@@ -142,7 +145,7 @@ describe("gameStore - pendingTick lifecycle", () => {
 
   it("second TICK_DAY is dropped while pendingTick is true", () => {
     const mockWorker = initAndGetWorker();
-    useGameStore.setState({ pendingTick: true });
+    useGameStore.getState().dispatchSyncEvent({ type: "tickStarted" });
 
     useGameStore.getState().sendCommand({ type: "TICK_DAY" });
 
@@ -151,18 +154,18 @@ describe("gameStore - pendingTick lifecycle", () => {
 
   it("TICK_COMPLETED then TICK_DAY succeeds (not dropped)", () => {
     const mockWorker = initAndGetWorker();
-    useGameStore.setState({ pendingTick: true });
+    useGameStore.getState().dispatchSyncEvent({ type: "tickStarted" });
 
     emit(mockWorker, {
       type: "TICK_COMPLETED",
       digest: { mockDigest: true } as any,
     });
 
-    expect(useGameStore.getState().pendingTick).toBe(false);
+    expect(useGameStore.getState().worldSync.workerBusy).toBe(false);
 
     useGameStore.getState().sendCommand({ type: "TICK_DAY" });
 
     expect(mockWorker.postMessage).toHaveBeenCalledWith({ type: "TICK_DAY" });
-    expect(useGameStore.getState().pendingTick).toBe(true);
+    expect(useGameStore.getState().worldSync.workerBusy).toBe(true);
   });
 });
