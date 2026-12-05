@@ -10,6 +10,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { TOURNAMENT_TABS } from "@/constants/ui/navigation";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { DIVISION_ORDER } from "@/presenters/constants";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -241,14 +242,7 @@ export function GlobalCupBanner({ world, day }: { world: WorldState; day: number
 
 /** Division schedule overview grid. */
 function ScheduleOverview({ currentDay }: { currentDay: number }) {
-  const divisions: Division[] = [
-    "makuuchi",
-    "juryo",
-    "makushita",
-    "sandanme",
-    "jonidan",
-    "jonokuchi",
-  ];
+  const divisions: readonly Division[] = DIVISION_ORDER;
 
   return (
     <div className="space-y-3">

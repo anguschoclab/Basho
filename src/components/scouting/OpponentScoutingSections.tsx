@@ -5,6 +5,7 @@
  * per-opponent card (identity, scouted attributes, investment controls).
  */
 
+import { DIVISION_ORDER } from "@/presenters/constants";
 import { useNavigate } from "@tanstack/react-router";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -40,7 +41,7 @@ export function ScoutingFilterRow({
 }) {
   return (
     <div className="flex gap-2 flex-wrap items-center">
-      {["makuuchi", "juryo", "makushita"].map((div) => (
+      {DIVISION_ORDER.slice(0, 3).map((div) => (
         <Button
           key={div}
           variant={filterDivision === div ? "default" : "outline"}

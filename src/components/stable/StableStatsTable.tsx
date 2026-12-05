@@ -1,3 +1,4 @@
+import { DIVISION_ORDER } from "@/presenters/constants";
 import React, { useState, useMemo, useCallback } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -62,7 +63,7 @@ export function StableStatsTable({ rikishiList }: StableStatsTableProps) {
     // Filter by division
     if (divisionFilter !== "all") {
       if (divisionFilter === "lower") {
-        result = result.filter((r) => !["makuuchi", "juryo", "makushita"].includes(r.division));
+        result = result.filter((r) => !DIVISION_ORDER.slice(0, 3).includes(r.division as (typeof DIVISION_ORDER)[number]));
       } else {
         result = result.filter((r) => r.division === divisionFilter);
       }
