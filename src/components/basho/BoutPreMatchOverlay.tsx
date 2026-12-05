@@ -20,6 +20,7 @@ import type { H2HRecentMeeting } from "@/engine/types/records";
 import { HEAT_CONFIG } from "@/components/basho/boutCardTypes";
 import { toRivalryHeatBand } from "@/presenters/format";
 import { RikishiIdentityLink } from "@/components/shared/RikishiEntityLink";
+import { useGameStore } from "@/state/stores/gameStore";
 
 interface BoutPreMatchOverlayProps {
   preview: BoutPreviewUI;
@@ -102,6 +103,11 @@ function RecentMeetingsTable({
 
 export function BoutPreMatchOverlay({ preview, onDismiss, onBegin }: BoutPreMatchOverlayProps) {
   const { eastRikishi, westRikishi, h2hReport, rivalryHeat, day } = preview;
+  // SIMULATE_BOUT is drop-guarded while a worker tick is in flight — the
+  // button must reflect that or the click races a multi-day tick and the
+  // action is silently lost. Playwright-style clicks also auto-wait on the
+  // disabled state, which keeps the interactive-bout e2e honest.
+  const workerBusy = useGameStore((s) => s.worldSync.workerBusy);
 
   const heatBand = toRivalryHeatBand(rivalryHeat);
   const heatConfig = HEAT_CONFIG[heatBand];
@@ -206,7 +212,14 @@ export function BoutPreMatchOverlay({ preview, onDismiss, onBegin }: BoutPreMatc
             <Button variant="outline" size="sm" onClick={onDismiss} className="flex-1">
               Dismiss
             </Button>
-            <Button size="sm" onClick={onBegin} className="flex-1">
+            <Button
+              size="sm"
+              onClick={onBegin}
+              className="flex-1"
+              disabled={workerBusy}
+              aria-label="Begin Bout"
+              tooltip={workerBusy ? "Waiting for the simulation to catch up" : undefined}
+            >
               Begin Bout
             </Button>
           </div>

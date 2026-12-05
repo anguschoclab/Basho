@@ -50,7 +50,8 @@ function scoutHintFor(
 interface MatchDayViewerProps {
   matches: BoutMatchUI[]; // enriched via projectBashoUIDigest
   world: WorldState;
-  onBoutClick?: (match: BoutMatchUI) => void;
+  /** Returns false when the mutation was drop-guarded (tick in flight). */
+  onBoutClick?: (match: BoutMatchUI) => boolean;
   onTacticChange?: (boutId: string, tactic: string) => void;
   playerTactics?: Record<string, string>;
 }
@@ -126,8 +127,15 @@ export function MatchDayViewer({
 
   const handleBeginPreview = () => {
     const match = matches.find((m) => m.boutId === previewData?.boutId);
-    setPreviewBoutId(null);
-    if (match) onBoutClick?.(match);
+    if (!match) {
+      setPreviewBoutId(null);
+      return;
+    }
+    // Close only when the mutation actually dispatched: a mid-tick drop must
+    // not strand the player — the overlay stays up so they can retry once
+    // the tick lands (the drop itself surfaces via commandRejected).
+    const dispatched = onBoutClick?.(match);
+    if (dispatched !== false) setPreviewBoutId(null);
   };
 
   if (sortedMatches.length === 0) {

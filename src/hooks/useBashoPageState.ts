@@ -154,15 +154,17 @@ export function useBashoPageState() {
   }, [endBasho, navigate]);
 
   const handleBoutClick = useCallback(
-    (match: BoutMatchUI) => {
+    (match: BoutMatchUI): boolean => {
       const completed = toSelectedBout(match);
       if (completed) {
         setSelectedBout(completed);
-        return;
+        return true;
       }
       // SIMULATE_BOUT re-resolves the unplayed index from boutId (V21-06);
-      // the numeric index is vestigial on this path.
-      if (match.isPlayerBout && match.boutId) simulateBout(0, match.boutId);
+      // the numeric index is vestigial on this path. The boolean propagates
+      // the drop-guard outcome so callers can keep their pre-match UI open.
+      if (match.isPlayerBout && match.boutId) return simulateBout(0, match.boutId);
+      return true;
     },
     [simulateBout]
   );

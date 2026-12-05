@@ -256,6 +256,28 @@ describe("MatchDayViewer", () => {
     expect(screen.queryByTestId("prematch-overlay")).toBeNull();
   });
 
+  it("keeps the overlay open when the bout mutation is dropped mid-tick", () => {
+    // dispatchWorldMutation returns false when a worker tick is in flight —
+    // closing the overlay anyway strands the user (interactive-bout e2e
+    // flake: overlay vanished, bout never resolved). The overlay must stay
+    // open so the player can retry once the tick lands.
+    vi.mocked(buildBoutPreviewUI).mockReturnValue({ boutId: "bout-1" } as never);
+    const onBoutClick = vi.fn().mockReturnValue(false);
+    const match = makeMatch({ isPlayerBout: true });
+    render(
+      <MatchDayViewer
+        matches={[match]}
+        world={makeWorld()}
+        onTacticChange={vi.fn()}
+        onBoutClick={onBoutClick}
+      />
+    );
+    fireEvent.click(screen.getByText(/Confirm & Sim Bout/));
+    fireEvent.click(screen.getByText("Begin"));
+    expect(onBoutClick).toHaveBeenCalledWith(match);
+    expect(screen.getByTestId("prematch-overlay")).toBeTruthy();
+  });
+
   it("calls onBoutClick with the canonical BoutMatchUI when a completed bout is clicked", () => {
     const onBoutClick = vi.fn();
     const match = makeMatch({ result: { winner: "east" } as never });

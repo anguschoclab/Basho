@@ -22,7 +22,8 @@ export interface GameContextValue {
   setPhase: (phase: GamePhase) => void;
   startBasho: () => void;
   advanceDay: () => void;
-  simulateBout: (boutIndex: number, boutId?: string) => void;
+  /** Returns false when drop-guarded (tick in flight) — callers can keep pre-match UI open. */
+  simulateBout: (boutIndex: number, boutId?: string) => boolean;
   setBoutTactic: (boutId: string, tactic: import("@/engine/types/combat").BoutTactic) => void;
   simulateAllBouts: () => void;
   endDay: () => void;

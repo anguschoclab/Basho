@@ -28,6 +28,7 @@ import {
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { GlossaryTip } from "@/components/ui/GlossaryTip";
 import { RikishiAvatarLink, RikishiLink } from "@/components/shared/RikishiEntityLink";
+import { useGameStore } from "@/state/stores/gameStore";
 import { BoutNarrativeModal } from "@/components/basho/BoutNarrativeModal";
 import {
   Play,
@@ -71,6 +72,9 @@ export function BashoDayControls({
   onSimulateAll,
   onNextDay,
 }: DayHeaderProps) {
+  // Bout simulations are drop-guarded while a worker tick is in flight —
+  // disabling the controls keeps clicks from being silently eaten.
+  const workerBusy = useGameStore((s) => s.worldSync.workerBusy);
   return (
     <>
       <div className="flex items-center justify-end gap-4 flex-wrap">
@@ -79,12 +83,15 @@ export function BashoDayControls({
             size="sm"
             variant="outline"
             onClick={onSimulateNext}
-            disabled={remainingBouts === 0 || nextBoutIndex < 0}
+            disabled={workerBusy || remainingBouts === 0 || nextBoutIndex < 0}
             className="gap-1.5"
+            aria-label="Next Bout"
             tooltip={
-              remainingBouts === 0 || nextBoutIndex < 0
-                ? "All bouts for today have been simulated"
-                : undefined
+              workerBusy
+                ? "Waiting for the simulation to catch up"
+                : remainingBouts === 0 || nextBoutIndex < 0
+                  ? "All bouts for today have been simulated"
+                  : undefined
             }
           >
             <Play className="h-3.5 w-3.5" /> Next Bout
@@ -93,9 +100,16 @@ export function BashoDayControls({
             size="sm"
             variant="outline"
             onClick={onSimulateAll}
-            disabled={remainingBouts === 0}
+            disabled={workerBusy || remainingBouts === 0}
             className="gap-1.5"
-            tooltip={remainingBouts === 0 ? "All bouts for today have been simulated" : undefined}
+            aria-label="Sim All"
+            tooltip={
+              workerBusy
+                ? "Waiting for the simulation to catch up"
+                : remainingBouts === 0
+                  ? "All bouts for today have been simulated"
+                  : undefined
+            }
           >
             <FastForward className="h-3.5 w-3.5" /> Sim All
           </Button>
