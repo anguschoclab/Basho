@@ -109,6 +109,9 @@ export default tseslint.config(
       "src/components/ui/sidebar.tsx",
       "src/routes.tsx",
       "src/app/routes.tsx",
+      // Test helpers export mock components alongside factory functions —
+      // hot reload semantics don't apply outside the running app.
+      "tests/helpers/**/*.{ts,tsx}",
     ],
     rules: {
       "react-refresh/only-export-components": "off",
