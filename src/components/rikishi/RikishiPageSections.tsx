@@ -138,7 +138,7 @@ function RikishiAdminActions({
       <IntaiCeremony
         rikishi={rikishi}
         reason="Personal decision of the Stable Master (Player)"
-        heyaName={getHeya(world, rikishi.heyaId)?.name || "Unknown"}
+        heyaName={getHeya(world, rikishi.heyaId)?.name || "—"}
         isPlayerRikishi={true}
         open={showIntaiCeremony}
         onClose={onFinalizeRetirement}

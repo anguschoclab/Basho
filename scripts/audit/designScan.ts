@@ -193,6 +193,43 @@ const RULES: Rule[] = [
     scopes: ["pages", "components", "state", "hooks", "presenters"],
     skip: /^\s*(\/\/|\/\*|\*)|import |from |require\(/,
   },
+  {
+    // Wave 10 item 7 — generalized form of the V22-23 instance pins: numeric
+    // stat content inside proportional display type. Detection heuristic: a
+    // font-display class line whose element body (same line or next) is a bare
+    // number, a yen/percent figure, or a stat-ish variable rendered alone —
+    // the shapes that belong in font-mono tabular-nums. Display type stays
+    // legal for headings/labels/prose; the lookahead restricts to numeric
+    // payloads so prose headlines never fire.
+    id: "numeric-in-display-font",
+    severity: "P1",
+    bibleRef: "§3.3 data display — numbers in stat blocks use font-mono tabular-nums",
+    pattern: /font-display/,
+    lookahead:
+      />\s*\{?\s*[¥£$%\d][\d,.]*\s*\}?\s*<|>\s*\{[a-zA-Z]*(count|total|score|wins|losses|points|amount|yen|funds|fee|price|rate|streak|record|rank|Number)\w*\}\s*</,
+    lookaheadSpan: 2,
+    scopes: ["pages", "components"],
+    skip: /^\s*(\/\/|\/\*|\*)|font-mono|tabular-nums/,
+  },
+  {
+    // Wave 10 item 7 — fallback-fact fabrication (the V22-22 class): a missing
+    // value coerced to an invented display fact. In fog-of-war UI, an absent
+    // paBand/origin/side/rank must render as an honest dash or hidden row,
+    // never as "average"/"East"/"Japan"/"unknown" — those assert knowledge the
+    // game does not have. Literal-string fallbacks on display paths are the
+    // mechanically detectable shape.
+    id: "fallback-fabricated-fact",
+    severity: "P1",
+    bibleRef: "§11 honesty — missing data renders as — or hidden, never an invented value",
+    pattern:
+      /(\?\?|\|\|)\s*["'`](average|East|West|Japan|balanced|standard|normal)["'`]/,
+    scopes: ["pages", "components", "presenters"],
+    // design-ok: <reason> on the line documents a legitimate default — e.g. an
+    // engine-neutral domain value (missing effortLevel IS standard effort in
+    // the engine) or a non-textual visual-generation constant. The exemption
+    // requires the justification to exist in source, keeping it auditable.
+    skip: /^\s*(\/\/|\/\*|\*)|import |require\(|label[A-Z]|\bi18n\b|design-ok:/,
+  },
 ];
 
 // ─── Walk ────────────────────────────────────────────────────────────────────

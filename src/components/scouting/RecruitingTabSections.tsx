@@ -280,7 +280,7 @@ export function CandidateCard({ c, state }: { c: CandidateDigestEntry; state: St
             </div>
 
             <div className="text-xs text-muted-foreground mt-1">
-              {c.nationality ?? "Unknown origin"} •{" "}
+              {c.nationality ?? "—"} •{" "}
               {c.age
                 ? `Age ${c.age} ${c.ageDescriptor ? `(${c.ageDescriptor})` : ""}`
                 : "Age unknown"}{" "}

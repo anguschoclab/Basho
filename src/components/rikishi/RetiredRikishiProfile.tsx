@@ -43,7 +43,7 @@ export function RetiredRikishiProfile({
     ? resolveAvatar({
         id: summary.id,
         stored: summary.avatarConfig,
-        nationality: summary.nationality ?? summary.origin ?? "Japan",
+        nationality: summary.nationality ?? summary.origin ?? "Japan", // design-ok: avatar visual-generation input requires a concrete value; this is a rendering-pipeline constant, never user-facing text
         ...retiredSummaryStageInput(summary, world.year ?? 0),
       })
     : undefined;

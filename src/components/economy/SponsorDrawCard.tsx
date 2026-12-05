@@ -67,7 +67,7 @@ export function SponsorDrawCard({
                   />
                   <div className="min-w-0">
                     <p className="font-medium truncate">
-                      <RikishiName id={r?.id} name={r?.shikona ?? "Unknown"} />
+                      <RikishiName id={r?.id} name={r?.shikona ?? "—"} />
                     </p>
                     <p className="text-xs text-muted-foreground">{tier.detail}</p>
                   </div>

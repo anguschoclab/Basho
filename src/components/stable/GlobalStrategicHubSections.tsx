@@ -184,7 +184,7 @@ export function GlobalCupLegacyCard({ wins }: { wins: number }) {
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="text-4xl font-display font-bold text-gold">{wins}</div>
+        <div className="text-4xl font-mono font-bold tabular-nums text-gold">{wins}</div>
         <p className="text-sm text-muted-foreground mt-1">
           All-time Global Cup championships by members of this stable.
         </p>

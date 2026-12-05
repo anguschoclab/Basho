@@ -257,7 +257,7 @@ export function CareControls({
       <label className="flex items-center gap-1.5">
         <span className="text-[hsl(var(--muted-foreground))]">Effort</span>
         <select
-          value={rikishi.effortLevel ?? "standard"}
+          value={rikishi.effortLevel ?? "standard"} // design-ok: absent effortLevel IS standard effort in the engine — the select reflects true engine state, not an invention
           onChange={handleEffortChange}
           className="bg-transparent border border-[hsl(var(--border))] rounded px-2 py-1"
         >

@@ -31,7 +31,7 @@ export function RikishiUranaiCard({
         </div>
         <div>
           <span className="opacity-60">Blood type</span>
-          <div className="font-bold">{uranai.bloodType ?? "Unknown"}</div>
+          <div className="font-bold">{uranai.bloodType ?? "—"}</div>
         </div>
       </div>
       <div className="flex flex-wrap gap-2 text-[10px] uppercase tracking-widest">

@@ -36,6 +36,6 @@ export function toStyleDTO(r: Rikishi): RikishiStyleDTO {
     archetypeName: resolveRegistryLabel("archetypes", combatArchetype),
     combatArchetype,
     preferredGrip: r.combatProfile?.preferredGrip ?? "none",
-    preferredGripDepth: r.combatProfile?.preferredGripDepth ?? "standard",
+    preferredGripDepth: r.combatProfile?.preferredGripDepth ?? "standard", // design-ok: absent grip preference IS standard depth in bout physics — domain-neutral default
   };
 }

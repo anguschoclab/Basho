@@ -214,7 +214,7 @@ function GlobalCupCard({ world }: { world: WorldState }) {
           ? [
               {
                 label: "Champion",
-                value: getGlobalCupChampion(world)?.shikona ?? "Unknown",
+                value: getGlobalCupChampion(world)?.shikona ?? "—",
                 tone: "gold" as const,
               },
             ]

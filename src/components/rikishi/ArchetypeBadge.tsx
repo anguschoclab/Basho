@@ -45,7 +45,7 @@ export function ArchetypeBadge({
                 className
               )}
             >
-              {archetypeName || "Unknown"}
+              {archetypeName || "—"}
             </Badge>
           )}
         </TooltipTrigger>

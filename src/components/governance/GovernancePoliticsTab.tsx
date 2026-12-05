@@ -308,7 +308,7 @@ function IchimonRankings({
           )}
         </span>
       ),
-      sub: `Leader: ${getOyakata(world, fac.oyakataLeaderId ?? "")?.name ?? "Unknown"}`,
+      sub: `Leader: ${getOyakata(world, fac.oyakataLeaderId ?? "")?.name ?? "—"}`,
       value: fac.influence,
       tone: (heya?.ichimon === fac.id ? "gold" : "default") as StatItem["tone"],
     }));

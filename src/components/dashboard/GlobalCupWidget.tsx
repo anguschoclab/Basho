@@ -91,7 +91,7 @@ export function GlobalCupWidget() {
                     size="xs"
                     fallback={champion?.shikona}
                   />
-                  {champion?.shikona || "Unknown"}
+                  {champion?.shikona || "—"}
                 </div>
               </div>
             );

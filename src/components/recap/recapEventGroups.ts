@@ -150,7 +150,7 @@ export function toNarrativeGroupedEvents(groupedEvents: ReturnType<typeof groupE
     ydcAccountability: groupedEvents.ydcAccountability.map((e) => ({
       title: e.title,
       summary: e.summary,
-      status: (e.data?.status as string) ?? "unknown",
+      status: (e.data?.status as string) ?? "—",
       chairmanName: e.data?.chairmanName as string | undefined,
       references: e.data?.references as string[] | undefined,
       publicStatement: e.data?.publicStatement as string | undefined,

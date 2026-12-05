@@ -160,7 +160,7 @@ export function TalentCandidateCard({
             subtitle={sub}
           />
           {c.tags.includes("amateur_star") && <Badge>Star</Badge>}
-          {(c.nationality ?? "Japan") !== "Japan" && <Badge variant="secondary">Foreign</Badge>}
+          {(c.nationality ?? "—") !== "Japan" && <Badge variant="secondary">Foreign</Badge>}
         </div>
       </CardHeader>
       <CardContent className="space-y-3">

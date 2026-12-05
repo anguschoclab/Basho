@@ -24,7 +24,7 @@ export function calculateTopRivals(r: Rikishi, world: WorldState): UIRivalEntry[
 
       return {
         opponentId: oppId,
-        opponentShikona: opp?.shikona ?? "Unknown",
+        opponentShikona: opp?.shikona ?? "—",
         wins: rec.wins,
         losses: rec.losses,
         record: `${rec.wins}-${rec.losses}`,

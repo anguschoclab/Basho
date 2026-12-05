@@ -47,7 +47,7 @@ export const SaveSlotItem = React.memo(
           >
             <div className="flex items-center gap-2">
               <span className="font-medium text-sm truncate">
-                {slot.playerHeyaName || "Unknown"}
+                {slot.playerHeyaName || "—"}
               </span>
               <Badge
                 variant={slot.isAutosave ? "default" : "secondary"}

@@ -15,7 +15,7 @@ function birthplaceLabel(
 ): string {
   if (!place) return fallback;
   if (place.country === "Japan" || place.country === "JP")
-    return place.city ?? place.region ?? "Japan";
+    return place.city ?? place.region ?? "—";
   if (place.city && place.region && place.city !== place.region)
     return `${place.city}, ${place.region}, ${place.country}`;
   if (place.city) return `${place.city}, ${place.country}`;
@@ -41,7 +41,7 @@ export function toIdentityDTO(r: Rikishi, world: WorldState): RikishiIdentityDTO
     shikona: r.shikona,
     realName: r.realName ?? r.shikona,
     heyaId: r.heyaId,
-    heyaName: heya?.name ?? "Unknown",
+    heyaName: heya?.name ?? "—",
     isPlayerOwned: r.heyaId === world.playerHeyaId,
     age,
     debutYear: r.debutYear,

@@ -246,7 +246,7 @@ function rikishiBuckets(
               ? resolveAvatar({
                   id: entry.id,
                   stored: entry.avatarConfig,
-                  nationality: entry.nationality ?? entry.origin ?? "Japan",
+                  nationality: entry.nationality ?? entry.origin ?? "—",
                   ...retiredSummaryStageInput(entry, world.year ?? 0),
                 })
               : undefined,
@@ -393,7 +393,7 @@ function candidatesBucket(world: WorldState, q: string): CandidateSearchHit[] {
           poolLabel: POOL_LABELS[pool],
           age: (world.year ?? 0) - c.birthYear,
           nationality: c.nationality,
-          isForeign: (c.nationality ?? "Japan") !== "Japan",
+          isForeign: c.nationality !== undefined && c.nationality !== "Japan",
           isAmateurStar: c.isAmateurStar === true || (c.tags ?? []).includes("amateur_star"),
           avatar: c.avatarConfig
             ? resolveAvatar({

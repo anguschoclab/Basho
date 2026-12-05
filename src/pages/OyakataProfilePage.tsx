@@ -222,7 +222,7 @@ function SuccessionCard({ o, world }: { o: Oyakata; world: WorldState }) {
             {successor ? (
               <RikishiName
                 id={successor.id}
-                name={successor.shikona || successor.name || "Unknown"}
+                name={successor.shikona || successor.name || "—"}
               />
             ) : (
               "None designated"
@@ -257,13 +257,13 @@ function MentorshipSection({ world, heyaId }: { world: WorldState; heyaId: strin
             <div className="font-medium mb-1.5">
               <RikishiName
                 id={pair.mentor.id}
-                name={pair.mentor.shikona || pair.mentor.name || "Unknown"}
+                name={pair.mentor.shikona || pair.mentor.name || "—"}
               />
             </div>
             <div className="flex flex-wrap gap-1.5">
               {pair.mentees.map((m) => (
                 <Badge key={m.id} variant="outline" className="text-xs">
-                  <RikishiName id={m.id} name={m.shikona || m.name || "Unknown"} />
+                  <RikishiName id={m.id} name={m.shikona || m.name || "—"} />
                 </Badge>
               ))}
             </div>

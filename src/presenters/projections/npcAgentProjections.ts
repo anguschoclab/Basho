@@ -58,7 +58,7 @@ function surfaceManagerDecision(data: Record<string, unknown>): SurfacedRow {
     if (data.isForeign === true || data.dualCitizen === true) {
       return {
         category: "foreign_signing",
-        decision: `Signed foreign recruit ${String(data.candidateName ?? "unknown")}${
+        decision: `Signed foreign recruit ${String(data.candidateName ?? "—")}${
           data.dualCitizen === true ? " (dual citizen — slot exempt)" : ""
         }`,
         reasoning: "",
@@ -66,7 +66,7 @@ function surfaceManagerDecision(data: Record<string, unknown>): SurfacedRow {
     }
     return {
       category: "recruitment",
-      decision: `Bid on recruit ${String(data.candidateName ?? "unknown")}`,
+      decision: `Bid on recruit ${String(data.candidateName ?? "—")}`,
       reasoning: "",
     };
   }
@@ -153,7 +153,7 @@ function surfaceLifecycle(data: Record<string, unknown>): SurfacedRow | null {
     return {
       category: "rikishi_agency",
       decision: `Rikishi request ${data.status === "request_granted" ? "granted" : "denied"}: ${String(
-        data.requestType ?? "unknown"
+        data.requestType ?? "—"
       )}`,
       reasoning: "",
     };
@@ -192,14 +192,14 @@ function surfaceEvent(e: LogEvent, world?: WorldState): SurfacedRow | null {
         category: "plan_shift",
         decision: data.planId
           ? `New strategic plan: ${String(data.planId)}`
-          : `Strategy shift: ${String(data.intensity ?? "unknown")}`,
+          : `Strategy shift: ${String(data.intensity ?? "—")}`,
         reasoning: String(data.reasoning ?? ""),
         planId: data.planId ? String(data.planId) : undefined,
       };
     case "CRISIS_RESPONSE":
       return {
         category: "crisis",
-        decision: `Crisis response: ${String(data.choiceId ?? "unknown")}`,
+        decision: `Crisis response: ${String(data.choiceId ?? "—")}`,
         reasoning: "",
       };
     case "RIVAL_POSTURE": {
@@ -217,7 +217,7 @@ function surfaceEvent(e: LogEvent, world?: WorldState): SurfacedRow | null {
       }
       return {
         category: "rivalry",
-        decision: `Rival posture: ${String(data.posture ?? "unknown")}${vsSuffix}`,
+        decision: `Rival posture: ${String(data.posture ?? "—")}${vsSuffix}`,
         reasoning: "",
       };
     }
@@ -242,7 +242,7 @@ function surfaceEvent(e: LogEvent, world?: WorldState): SurfacedRow | null {
       }
       return {
         category: "training",
-        decision: `Training shift: ${String(data.intensity ?? "unknown")}${
+        decision: `Training shift: ${String(data.intensity ?? "—")}${
           data.focus ? ` · focus ${String(data.focus)}` : ""
         }`,
         reasoning: String(data.reasoningLog ?? ""),
@@ -250,7 +250,7 @@ function surfaceEvent(e: LogEvent, world?: WorldState): SurfacedRow | null {
     case "MEDIA_RESPONSE":
       return {
         category: "media",
-        decision: `Media response: ${String(data.response ?? "unknown")}`,
+        decision: `Media response: ${String(data.response ?? "—")}`,
         reasoning: "",
       };
     case "WORLD_META_EVOLUTION":

@@ -55,10 +55,10 @@ export function projectGlobalCup(world: WorldState): GlobalCupProjection | null 
       id: m.id,
       round: m.round,
       matchNumber: m.matchNumber,
-      eastRikishi: east ? { shikona: east.shikona, heyaName: eastHeya?.name || "Unknown" } : null,
-      westRikishi: west ? { shikona: west.shikona, heyaName: westHeya?.name || "Unknown" } : null,
+      eastRikishi: east ? { shikona: east.shikona, heyaName: eastHeya?.name || "—" } : null,
+      westRikishi: west ? { shikona: west.shikona, heyaName: westHeya?.name || "—" } : null,
       winnerRikishi: winner
-        ? { shikona: winner.shikona, heyaName: winnerHeya?.name || "Unknown" }
+        ? { shikona: winner.shikona, heyaName: winnerHeya?.name || "—" }
         : null,
       isComplete: !!m.winnerRikishiId,
       day: m.day,
@@ -73,7 +73,7 @@ export function projectGlobalCup(world: WorldState): GlobalCupProjection | null 
         return champ
           ? {
               shikona: champ.shikona,
-              heyaName: champHeya?.name || "Unknown",
+              heyaName: champHeya?.name || "—",
             }
           : null;
       })()

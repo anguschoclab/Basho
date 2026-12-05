@@ -64,7 +64,7 @@ export function HallHero({
             <div className="text-[10px] text-muted-foreground">Technicians</div>
           </div>
           <div className="text-center">
-            <div className="text-xl font-display font-bold text-primary">{totalAwards}</div>
+            <div className="text-xl font-mono font-bold tabular-nums text-primary">{totalAwards}</div>
             <div className="text-[10px] text-muted-foreground">Awards</div>
           </div>
         </div>

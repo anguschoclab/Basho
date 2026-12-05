@@ -53,7 +53,7 @@ export function projectHOFUIDigest(world: WorldState): { inductees: UIHofInducte
           greatestFights.push({
             bashoName: m.bashoId ?? "",
             kimarite: m.kimarite,
-            opponentName: opp?.shikona ?? "Unknown",
+            opponentName: opp?.shikona ?? "—",
             opponentId: opp?.id,
             isWin: m.win,
           });

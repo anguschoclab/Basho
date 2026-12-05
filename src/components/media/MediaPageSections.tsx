@@ -126,7 +126,7 @@ function HeadlineCard({ headline }: { headline: EnrichedHeadline }) {
       )}
       <div className="flex items-center gap-2 flex-wrap">
         {headline.rikishiIds.map((id) => {
-          const name = headline.rikishiNames?.[id] || "Unknown";
+          const name = headline.rikishiNames?.[id] || "—";
           return (
             <span key={id} className="inline-flex items-center gap-1">
               <RikishiAvatarChip rikishiId={id} name={name} />
@@ -313,7 +313,7 @@ export function HeadlinesCard({ world, digest }: { world: WorldState; digest: Me
     .map((h) => {
       const rikishiNames: Record<string, string> = {};
       h.rikishiIds.forEach((rid: string) => {
-        rikishiNames[rid] = world.rikishi?.get(rid)?.shikona || "Unknown";
+        rikishiNames[rid] = world.rikishi?.get(rid)?.shikona || "—";
       });
       return { ...h, rikishiNames };
     })
@@ -383,11 +383,11 @@ export function HotRikishiCard({ digest }: { digest: MediaDigest }) {
                   <div className="flex-1 min-w-0">
                     <RikishiName
                       id={id}
-                      name={rikishi?.shikona || "Unknown"}
+                      name={rikishi?.shikona || "—"}
                       className="font-medium text-sm"
                     />
                     <div className="text-xs text-muted-foreground">
-                      {rikishi?.rank || "Unknown"}
+                      {rikishi?.rank || "—"}
                     </div>
                   </div>
                   <HeatSparkline data={history} />
@@ -444,7 +444,7 @@ export function HeyaPressureCard({ digest }: { digest: MediaDigest }) {
                 <div className="flex-1 min-w-0">
                   <StableName
                     id={id}
-                    name={heya?.name || "Unknown"}
+                    name={heya?.name || "—"}
                     className="font-medium text-sm"
                   />
                 </div>
