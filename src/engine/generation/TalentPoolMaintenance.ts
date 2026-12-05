@@ -97,7 +97,7 @@ export function tickWeekTalentPool(world: WorldState): StateImpact {
     }
   }
 
-  const nextCandidates = { ...tp.candidates };
+  let nextCandidates = { ...tp.candidates };
   const nextScouting = { ...(tp.playerScouting || {}) };
 
   // 1. Weekly decay of scouting intel
@@ -155,6 +155,7 @@ export function tickWeekTalentPool(world: WorldState): StateImpact {
   // ~20 with adult physiques (25-yr diagnostic finding).
   const withdrawRng = RNGRegistry.getSystemRNG(world, "scouting", `withdraw_${world.week}`);
   let withdrew = 0;
+  const withdrawnIds = new Set<string>();
   for (const id in nextCandidates) {
     if (!Object.prototype.hasOwnProperty.call(nextCandidates, id)) continue;
     const candidate = nextCandidates[id];
@@ -181,26 +182,32 @@ export function tickWeekTalentPool(world: WorldState): StateImpact {
             ? CANDIDATE_WITHDRAW_P_SOFT
             : 0;
     if (p > 0 && withdrawRng.next() < p) {
-      nextCandidates[id] = { ...candidate, availabilityState: "withdrawn" as const };
+      withdrawnIds.add(id);
       withdrew++;
     }
   }
   if (withdrew > 0) {
     INTAKE_DIAG["pool_withdrawn"] = (INTAKE_DIAG["pool_withdrawn"] ?? 0) + withdrew;
-  }
-  if (withdrew > 0) {
+    // Withdrawn recruits leave the pipeline entirely — DELETE the record, do
+    // not retain residue. The indices were already the source of truth for
+    // discoverability (purged below), and the only terminal-state consumer
+    // (CandidatePoolService) treats a missing record identically to a
+    // withdrawn one. Residue otherwise accumulates ~150/yr forever and every
+    // per-heya NPC recruitment scan pays for the dead weight (aging-drift
+    // measurement: talentPool 958→2865 by yr14, npc_ai phase +8ms/tick).
+    const pruned: Record<string, typeof tp.candidates[string]> = {};
+    for (const id in nextCandidates) {
+      if (!withdrawnIds.has(id)) pruned[id] = nextCandidates[id];
+    }
+    nextCandidates = pruned;
     // Purge withdrawn ids from the pool indices — a withdrawn recruit is no
     // longer discoverable by NPC bidding or player scouting.
     for (const pt of ["high_school", "university", "foreign"] as const) {
       const pool = nextPools[pt];
       nextPools[pt] = {
         ...pool,
-        candidatesHidden: pool.candidatesHidden.filter(
-          (id) => nextCandidates[id]?.availabilityState !== "withdrawn"
-        ),
-        candidatesVisible: pool.candidatesVisible.filter(
-          (id) => nextCandidates[id]?.availabilityState !== "withdrawn"
-        ),
+        candidatesHidden: pool.candidatesHidden.filter((id) => !withdrawnIds.has(id)),
+        candidatesVisible: pool.candidatesVisible.filter((id) => !withdrawnIds.has(id)),
       };
     }
   }

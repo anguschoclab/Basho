@@ -160,7 +160,9 @@ describe("tickWeekTalentPool — unsigned-candidate withdrawal", () => {
     const impact = tickWeekTalentPool(world);
     const resolved = resolveImpacts(world, [impact]);
 
-    expect(resolved.recruitment.talentPool!.candidates[oldId].availabilityState).toBe("withdrawn");
+    // Withdrawn candidates are deleted, not retained as residue — the aging-drift
+    // fix removes the record entirely (indices were already the discoverability truth).
+    expect(resolved.recruitment.talentPool!.candidates[oldId]).toBeUndefined();
     for (const pt of ["high_school", "university", "foreign"] as const) {
       expect(resolved.recruitment.talentPool!.pools[pt].candidatesVisible).not.toContain(oldId);
       expect(resolved.recruitment.talentPool!.pools[pt].candidatesHidden).not.toContain(oldId);
@@ -211,7 +213,7 @@ describe("tickWeekTalentPool — unsigned-candidate withdrawal", () => {
     const impact = tickWeekTalentPool(world);
     const resolved = resolveImpacts(world, [impact]);
 
-    expect(resolved.recruitment.talentPool!.candidates[domesticId].availabilityState).toBe("withdrawn");
+    expect(resolved.recruitment.talentPool!.candidates[domesticId]).toBeUndefined();
     expect(resolved.recruitment.talentPool!.candidates[foreignId].availabilityState).toBe("available");
     expect(resolved.recruitment.talentPool!.pools.foreign.candidatesVisible).toContain(foreignId);
   });
