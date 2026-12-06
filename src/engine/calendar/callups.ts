@@ -103,6 +103,86 @@ export function planJuryoCallupForMakuuchi(
   return { juryoId: cross.callup.id, makuuchiId: cross.host.id };
 }
 
+/** Lower-division odd-pool fill — extracted from planDivisionCallups for
+ *  the function-length budget. Odd pool → fill from the IMMEDIATELY lower
+ *  division through the absolute bars; jonokuchi falls back to maezumo or
+ *  an eighth-bout fill. See the cascade comments in planDivisionCallups. */
+function planLowerDivisionFill(args: {
+  world: WorldState;
+  basho: BashoState;
+  day: number;
+  D: Division;
+  plan: DivisionCallupPlan;
+  boutCounts: Map<string, number>;
+  rosterByDiv: Map<Division, Rikishi[]>;
+  roster: Rikishi[];
+  excludedEverywhere: () => Set<string>;
+  boutId: (e: string, w: string) => string;
+  markExcluded: (d: Division, id: string) => void;
+  pushFixed: (d: Division, m: MatchSchedule) => void;
+  busyToday: Set<string>;
+}): void {
+  const {
+    world, basho, day, D, plan, boutCounts, rosterByDiv, roster,
+    excludedEverywhere, boutId, markExcluded, pushFixed, busyToday,
+  } = args;
+    const sortedRoster = [...roster].sort(byBottomRank);
+    if (sortedRoster.length % 2 === 0) return;
+
+    let host: Rikishi | undefined;
+    let callup: Rikishi | undefined;
+    const donorDiv = CALLUP_CASCADE_ORDER[CALLUP_CASCADE_ORDER.indexOf(D) + 1] as
+      | Division
+      | undefined;
+    if (donorDiv) {
+      const taken = excludedEverywhere();
+      const donorCandidates = (rosterByDiv.get(donorDiv) ?? [])
+        .filter((r) => !r.injured && !taken.has(r.id) && !busyToday.has(r.id) && !r.isMaezumo)
+        .sort(byTopRank);
+      const cross = firstLegalCrossPair(basho, sortedRoster, donorCandidates, day);
+      if (cross) {
+        host = cross.host;
+        callup = cross.callup;
+        markExcluded(donorDiv, callup.id);
+      }
+    }
+
+    if (!callup && D === "jonokuchi") {
+      const fill = resolveJonokuchiFill(
+        world,
+        basho,
+        day,
+        excludedEverywhere(),
+        plan,
+        boutCounts,
+        rosterByDiv
+      );
+      if (fill) {
+        // Maezumo entrants and 8th-bout fills still obey the bars — scan
+        // hosts against the single fill candidate.
+        const cross = firstLegalCrossPair(basho, sortedRoster, [fill], day);
+        if (cross) {
+          host = cross.host;
+          callup = cross.callup;
+        }
+      }
+    }
+
+    if (!callup || !host) return; // documented edge — the odd man sits.
+    markExcluded(D, host.id);
+    const isEighth =
+      !callup.isMaezumo && day === EIGHTH_BOUT_DAY && (boutCounts.get(callup.id) ?? 0) > 0;
+    pushFixed(D, {
+      boutId: boutId(host.id, callup.id),
+      day,
+      eastRikishiId: host.id,
+      westRikishiId: callup.id,
+      crossDivisionCallupId: callup.id,
+      ...(callup.isMaezumo ? {} : isEighth ? { eighthBoutForRikishiId: callup.id } : {}),
+    });
+
+}
+
 export function planDivisionCallups(args: {
   world: WorldState;
   basho: BashoState;
@@ -211,59 +291,20 @@ export function planDivisionCallups(args: {
     // rematch — scanning hosts bottom-up and donors top-down. Yesterday's
     // pair is barred today, so the fill duty rotates instead of pinning the
     // same two rikishi for the whole basho.
-    const roster = rosterOf(D).sort(byBottomRank);
-    if (roster.length % 2 === 0) continue;
-
-    let host: Rikishi | undefined;
-    let callup: Rikishi | undefined;
-    const donorDiv = CALLUP_CASCADE_ORDER[CALLUP_CASCADE_ORDER.indexOf(D) + 1] as
-      | Division
-      | undefined;
-    if (donorDiv) {
-      const taken = excludedEverywhere();
-      const donorCandidates = (rosterByDiv.get(donorDiv) ?? [])
-        .filter((r) => !r.injured && !taken.has(r.id) && !busyToday.has(r.id) && !r.isMaezumo)
-        .sort(byTopRank);
-      const cross = firstLegalCrossPair(basho, roster, donorCandidates, day);
-      if (cross) {
-        host = cross.host;
-        callup = cross.callup;
-        markExcluded(donorDiv, callup.id);
-      }
-    }
-
-    if (!callup && D === "jonokuchi") {
-      const fill = resolveJonokuchiFill(
-        world,
-        basho,
-        day,
-        excludedEverywhere(),
-        plan,
-        boutCounts,
-        rosterByDiv
-      );
-      if (fill) {
-        // Maezumo entrants and 8th-bout fills still obey the bars — scan
-        // hosts against the single fill candidate.
-        const cross = firstLegalCrossPair(basho, roster, [fill], day);
-        if (cross) {
-          host = cross.host;
-          callup = cross.callup;
-        }
-      }
-    }
-
-    if (!callup || !host) continue; // documented edge — the odd man sits.
-    markExcluded(D, host.id);
-    const isEighth =
-      !callup.isMaezumo && day === EIGHTH_BOUT_DAY && (boutCounts.get(callup.id) ?? 0) > 0;
-    pushFixed(D, {
-      boutId: boutId(host.id, callup.id),
+    planLowerDivisionFill({
+      world,
+      basho,
       day,
-      eastRikishiId: host.id,
-      westRikishiId: callup.id,
-      crossDivisionCallupId: callup.id,
-      ...(callup.isMaezumo ? {} : isEighth ? { eighthBoutForRikishiId: callup.id } : {}),
+      D,
+      plan,
+      boutCounts,
+      rosterByDiv,
+      roster: rosterOf(D),
+      excludedEverywhere,
+      boutId,
+      markExcluded,
+      pushFixed,
+      busyToday,
     });
   }
 

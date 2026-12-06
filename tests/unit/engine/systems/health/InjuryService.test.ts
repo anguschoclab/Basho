@@ -133,6 +133,7 @@ describe("InjuryService", () => {
         next: vi
           .fn()
           .mockReturnValueOnce(0.01) // < 0.04 boutInjuryChance
+          .mockReturnValueOnce(0.5) // severity roll (0.5 -> minor even for violent)
           .mockReturnValueOnce(0.5), // weeks
         uuid: () => "IJ-123",
       } as unknown as SeededRNG);

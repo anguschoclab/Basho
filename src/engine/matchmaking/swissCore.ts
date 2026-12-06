@@ -221,6 +221,22 @@ export function pairWinBuckets(
     }
   }
 
+  sweepAndRepairLeftovers(basho, pool, facedSet, paired, day, pairings, tryOpts);
+  return pairings;
+}
+
+/** Best-score leftover sweep + depth-1 straggler repair — extracted from
+ *  pairWinBuckets for the function-length budget. See the inline comments
+ *  for the realism rationale of each stage. */
+function sweepAndRepairLeftovers(
+  basho: BashoState,
+  pool: Rikishi[],
+  facedSet: Set<string>,
+  paired: Set<string>,
+  day: number,
+  pairings: MatchPairing[],
+  tryOpts?: TryPairOptions
+): void {
   const unpaired: Rikishi[] = [];
   for (const r of pool) {
     if (!paired.has(r.id)) unpaired.push(r);
@@ -314,6 +330,5 @@ export function pairWinBuckets(
       }
     }
   }
-
-  return pairings;
 }
+
