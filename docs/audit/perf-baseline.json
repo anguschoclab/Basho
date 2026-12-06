@@ -1,48 +1,48 @@
 {
-  "timestamp": "2026-12-06T07:35:20.176Z",
+  "timestamp": "2026-12-06T07:45:40.938Z",
   "environment": {
     "platform": "linux",
     "arch": "x64",
-    "cpu": "Intel(R) Xeon(R) 6975P-C"
+    "cpu": "AMD EPYC 7763 64-Core Processor"
   },
   "results": [
     {
       "scenario": "S1_single_day",
-      "p50_ms": 4.2,
-      "p99_ms": 17.7,
-      "mean_ms": 4.6,
+      "p50_ms": 5.7,
+      "p99_ms": 10.2,
+      "mean_ms": 6,
       "runs": 50,
       "total_days": 1
     },
     {
       "scenario": "S2_weekly",
-      "p50_ms": 1319.6,
-      "p99_ms": 1421.9,
-      "mean_ms": 1325.3,
+      "p50_ms": 1884.2,
+      "p99_ms": 2060.5,
+      "mean_ms": 1898.4,
       "runs": 50,
       "total_days": 7
     },
     {
       "scenario": "S3_year",
-      "p50_ms": 9240.2,
-      "p99_ms": 9339,
-      "mean_ms": 9208.8,
+      "p50_ms": 13255.8,
+      "p99_ms": 13481.9,
+      "mean_ms": 13185.1,
       "runs": 5,
       "total_days": 365
     },
     {
       "scenario": "S4_25yr",
-      "p50_ms": 5927.8,
-      "p99_ms": 9358.4,
-      "mean_ms": 5865.2,
+      "p50_ms": 7555,
+      "p99_ms": 13105,
+      "mean_ms": 7804.7,
       "runs": 1,
       "total_days": 9125
     },
     {
       "scenario": "S5_autosim_basho",
-      "p50_ms": 5396.1,
-      "p99_ms": 5554.3,
-      "mean_ms": 5372.6,
+      "p50_ms": 6993.9,
+      "p99_ms": 7341.3,
+      "mean_ms": 6949.8,
       "runs": 10,
       "total_days": 64
     }
