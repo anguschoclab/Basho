@@ -242,6 +242,36 @@ with the combination of discretionary investment and invisible fixed bleed.
    is a net cost center at current fee magnitudes for exactly the heyas that can
    least afford it.
 
+**Ledger-honesty migration LANDED — 2026-12-05** (same day, post-attribution):
+
+The invisible channels identified above are now routed through the canonical
+weekly breakdown, and the double-charge is resolved:
+
+1. **Staff cost unified** — `FinanceCalculator` now carries the ACTUAL wage bill
+   (`monthlyWageBill` amortized weekly; legacy unwaged staff keep the old flat
+   rate as fallback). `tickMonthlyStaffContracts` no longer deducts wages — it
+   only processes contract expiry. The flat per-member upkeep line is gone as a
+   separate charge: staff cost is single, visible, and honest. Net effect is a
+   real cost DECREASE versus the de facto double-charged era.
+2. **Food migrated** — per-rikishi diet cost now accrues inside the weekly
+   breakdown (sum of diet × 7); `phase01_daily_economy` no longer deducts it
+   daily (kept only as transient-delta surfacing).
+3. **Rank-keyed overhead migrated** — sekitori/non-sekitori overhead now accrues
+   inside the weekly breakdown (monthly ÷ 4); `processHeyaEconomics` no longer
+   deducts it monthly (JSA salaries to rikishi untouched — correctly not a heya
+   cost). The monthly runway-band sync now derives from the canonical burn
+   instead of the old partial measure.
+4. **npcInvestment burn honest by construction** — the manual food/overhead
+   additions removed (they became double-counts); the investment runway test
+   now evaluates against true all-in burn automatically.
+
+Cash-flow shape change: lumpy monthly/daily deductions are now smooth weekly
+charges. Total cost is identical in expectation for food/overhead; staff cost
+dropped to the intended single charge. What remains episodic and outside the
+recurring projection BY DESIGN: facility wear repairs, koenkai demand fees,
+signing fees/severance, facility investment, fines — these are event-driven
+one-offs, surfaced through the event/digest system when they occur.
+
 **Still open:** foreign-slot bypasses (16 in 25-yr evidence; 8 in the 10-yr HEAD
 diagnostic) not yet investigated; succession funnel mapped but not measured against
 this economy. The population-decline question (691→593 active rikishi) intersects

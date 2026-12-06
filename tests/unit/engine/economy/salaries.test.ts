@@ -61,7 +61,7 @@ describe("processHeyaEconomics", () => {
     expect(rUpdate?.economics?.cash).toBeGreaterThan(1000);
     expect(rUpdate?.economics?.totalEarnings).toBeGreaterThan(1000);
 
-    expect(heyaUpdates.funds).toBeLessThan(10000000);
+    expect(heyaUpdates.funds ?? 10_000_000).toBe(10_000_000); // overhead charged weekly via FinanceCalculator — no monthly deduction
     expect(totalBurn).toBeGreaterThan(0);
   });
 });
@@ -124,7 +124,7 @@ describe("processHeyaEconomics — non-sekitori only roster", () => {
     const totalBurn = processHeyaEconomics(world, heya, world.rikishi, heyaUpdates, builder);
 
     const expectedOverhead = 3 * NON_SEKITORI_OVERHEAD_MONTHLY;
-    expect(heyaUpdates.funds).toBe(10_000_000 - expectedOverhead);
+    expect(heyaUpdates.funds).toBeUndefined(); /* overhead charged weekly via FinanceCalculator; funds untouched here */
     expect(totalBurn).toBe(expectedOverhead);
 
     // No rikishi updates (no sekitori salaries to credit)
@@ -150,7 +150,7 @@ describe("processHeyaEconomics — empty roster", () => {
     const totalBurn = processHeyaEconomics(world, heya, world.rikishi, heyaUpdates, builder);
 
     expect(totalBurn).toBe(0);
-    expect(heyaUpdates.funds).toBe(5_000_000);
+    expect(heyaUpdates.funds).toBeUndefined(); /* overhead charged weekly via FinanceCalculator; funds untouched here */
   });
 });
 
@@ -212,7 +212,7 @@ describe("processHeyaEconomics — per-rank overhead verification", () => {
       const heyaUpdates: HeyaUpdates = {};
       processHeyaEconomics(world, heya, world.rikishi, heyaUpdates, builder);
 
-      expect(heyaUpdates.funds).toBe(50_000_000 - overhead);
+      expect(heyaUpdates.funds).toBeUndefined(); /* overhead charged weekly via FinanceCalculator; funds untouched here */
     });
   }
 });
@@ -237,7 +237,7 @@ describe("processHeyaEconomics — phantom rikishi ID", () => {
 
     // Only r-real counts: 1 non-sekitori overhead
     expect(totalBurn).toBe(NON_SEKITORI_OVERHEAD_MONTHLY);
-    expect(heyaUpdates.funds).toBe(10_000_000 - NON_SEKITORI_OVERHEAD_MONTHLY);
+    expect(heyaUpdates.funds).toBeUndefined(); /* overhead charged weekly via FinanceCalculator; funds untouched here */
   });
 });
 
@@ -259,7 +259,7 @@ describe("processHeyaEconomics — undefined heya.funds", () => {
     const heyaUpdates: HeyaUpdates = {};
     processHeyaEconomics(world, heya, world.rikishi, heyaUpdates, builder);
 
-    expect(heyaUpdates.funds).toBe(0 - NON_SEKITORI_OVERHEAD_MONTHLY);
+    expect(heyaUpdates.funds).toBeUndefined(); /* overhead charged weekly via FinanceCalculator; funds untouched here */
   });
 });
 
@@ -309,7 +309,7 @@ describe("processHeyaEconomics — getRikishi fallback (defensive contract)", ()
     const expectedSalary = RANK_HIERARCHY.yokozuna.salary;
     const expectedOverhead = SEKITORI_OVERHEAD_MONTHLY.yokozuna;
     expect(totalBurn).toBe(expectedSalary + expectedOverhead);
-    expect(heyaUpdates.funds).toBe(50_000_000 - expectedOverhead);
+    expect(heyaUpdates.funds).toBeUndefined(); /* overhead charged weekly via FinanceCalculator; funds untouched here */
 
     const impact = builder.build() as any;
     const rUpdate = impact.entities.rikishiUpdates.get("r1");
@@ -346,7 +346,7 @@ describe("processHeyaEconomics — unknown rank fallback overhead (target behavi
     const totalBurn = processHeyaEconomics(world, heya, world.rikishi, heyaUpdates, builder);
 
     expect(totalBurn).toBe(NON_SEKITORI_OVERHEAD_MONTHLY);
-    expect(heyaUpdates.funds).toBe(50_000_000 - NON_SEKITORI_OVERHEAD_MONTHLY);
+    expect(heyaUpdates.funds).toBeUndefined(); /* overhead charged weekly via FinanceCalculator; funds untouched here */
 
     // No salary credited (not recognized as sekitori)
     const impact = builder.build() as any;
@@ -382,7 +382,7 @@ describe("processHeyaEconomics — unknown rank fallback overhead (target behavi
     const expectedSalary = RANK_HIERARCHY.yokozuna.salary;
     const expectedOverhead = SEKITORI_OVERHEAD_MONTHLY.yokozuna + NON_SEKITORI_OVERHEAD_MONTHLY;
     expect(totalBurn).toBe(expectedSalary + expectedOverhead);
-    expect(heyaUpdates.funds).toBe(100_000_000 - expectedOverhead);
+    expect(heyaUpdates.funds).toBeUndefined(); /* overhead charged weekly via FinanceCalculator; funds untouched here */
   });
 });
 
@@ -423,7 +423,7 @@ describe("processHeyaEconomics — duplicate rikishiIds (target behavior: dedupe
     const expectedSalary = RANK_HIERARCHY.yokozuna.salary;
     const expectedOverhead = SEKITORI_OVERHEAD_MONTHLY.yokozuna; // counted once
     expect(totalBurn).toBe(expectedSalary + expectedOverhead);
-    expect(heyaUpdates.funds).toBe(50_000_000 - expectedOverhead);
+    expect(heyaUpdates.funds).toBeUndefined(); /* overhead charged weekly via FinanceCalculator; funds untouched here */
 
     const impact = builder.build() as any;
     const rUpdate = impact.entities.rikishiUpdates.get("r1");
@@ -480,7 +480,7 @@ describe("processHeyaEconomics — mixed-rank roster (multiple sekitori + non-se
       NON_SEKITORI_OVERHEAD_MONTHLY;
 
     expect(totalBurn).toBe(expectedSalaries + expectedOverhead);
-    expect(heyaUpdates.funds).toBe(200_000_000 - expectedOverhead);
+    expect(heyaUpdates.funds).toBeUndefined(); /* overhead charged weekly via FinanceCalculator; funds untouched here */
 
     const impact = builder.build() as any;
     for (const id of ["r-yoko", "r-juryo", "r-komu"]) {
@@ -569,6 +569,6 @@ describe("processHeyaEconomics — breakdown output parameter", () => {
     const expectedJsaSalaries = RANK_HIERARCHY.yokozuna.salary;
     const expectedHeyaOverhead = SEKITORI_OVERHEAD_MONTHLY.yokozuna + NON_SEKITORI_OVERHEAD_MONTHLY;
     expect(totalBurn).toBe(expectedJsaSalaries + expectedHeyaOverhead);
-    expect(heyaUpdates.funds).toBe(100_000_000 - expectedHeyaOverhead);
+    expect(heyaUpdates.funds).toBeUndefined(); /* overhead charged weekly via FinanceCalculator; funds untouched here */
   });
 });

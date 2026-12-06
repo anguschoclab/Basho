@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { phase01_daily_economy } from "@/engine/tick/phases/phase01_daily_economy";
 import { calculateWeeklyWelfareDelta } from "@/engine/welfare/WelfareCalculations";
+import { calculateHeyaWeeklyFinances } from "@/engine/economy/FinanceCalculator";
 import { DIET_COSTS } from "@/constants/engine/economic";
 
 function mk(diets: Record<string, string | undefined>, heyaDiet: string) {
@@ -27,19 +27,19 @@ function mk(diets: Record<string, string | undefined>, heyaDiet: string) {
 }
 
 describe("per-rikishi diet (P3)", () => {
-  it("rikishi.diet overrides heya diet in daily food cost", () => {
+  it("rikishi.diet overrides heya diet in the canonical weekly food cost", () => {
+    // Ledger-honesty migration: food is charged weekly through FinanceCalculator,
+    // not daily — the diet-override logic now lives in the canonical breakdown.
     const world = mk({ r1: "premium", r2: "austerity" }, "maintenance");
-    const impact = phase01_daily_economy(world);
-    const heyaUp = impact.entities?.heyaUpdates?.get("h1") as { funds?: number };
-    const expected = DIET_COSTS.premium + DIET_COSTS.austerity;
-    expect(heyaUp?.funds).toBe(10_000_000 - expected);
+    const fin = calculateHeyaWeeklyFinances(world.heyas.get("h1")!, world);
+    const expectedWeekly = (DIET_COSTS.premium + DIET_COSTS.austerity) * 7;
+    expect(fin.outgoings.food).toBe(expectedWeekly);
   });
 
   it("falls back to heya diet when rikishi.diet unset", () => {
     const world = mk({ r1: undefined, r2: undefined }, "heavy_bulk");
-    const impact = phase01_daily_economy(world);
-    const heyaUp = impact.entities?.heyaUpdates?.get("h1") as { funds?: number };
-    expect(heyaUp?.funds).toBe(10_000_000 - DIET_COSTS.heavy_bulk * 2);
+    const fin = calculateHeyaWeeklyFinances(world.heyas.get("h1")!, world);
+    expect(fin.outgoings.food).toBe(DIET_COSTS.heavy_bulk * 2 * 7);
   });
 
   it("pro-rates the weekly welfare delta by roster share on austerity", () => {

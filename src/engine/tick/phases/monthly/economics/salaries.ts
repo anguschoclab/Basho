@@ -86,9 +86,10 @@ export function processHeyaEconomics(
     }
   }
 
-  // Deduct operating overhead from heya funds — this is a genuine heya expense
-  // that scales with roster strength, creating financial pressure on weak stables.
-  heyaUpdates.funds = (heyaUpdates.funds ?? heya.funds ?? 0) - totalHeyaOverhead;
+  // Rank-keyed overhead is NOT deducted here anymore — it is charged weekly
+  // through the canonical FinanceCalculator breakdown (the monthly direct
+  // deduction hid a major recurring cost from the player-facing ledger).
+  // totalHeyaOverhead is still computed for the accounting breakdown.
 
   if (breakdown) {
     breakdown.jsaSalaries = totalJsaSalaries;

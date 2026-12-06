@@ -4,6 +4,7 @@ import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { NPC_INVESTMENT_RUNWAY_THRESHOLD, MAX_FACILITY_LEVEL } from "@/constants/engine/facilities";
 import type { HeyaUpdates } from "@/engine/tick/phases/monthly/types";
+import { calculateHeyaWeeklyFinances } from "@/engine/economy/FinanceCalculator";
 
 describe("processNpcAutoInvestment", () => {
   it("should not invest for player heya", () => {
@@ -16,7 +17,7 @@ describe("processNpcAutoInvestment", () => {
     const heyaUpdates: HeyaUpdates = {};
     const builder = createImpactBuilder("test");
 
-    processNpcAutoInvestment(world, heya, 1000, 1000, heyaUpdates, builder);
+    processNpcAutoInvestment(world, heya, 1000, heyaUpdates, builder);
 
     expect(heyaUpdates.facilities).toBeUndefined();
     expect(heyaUpdates.funds).toBeUndefined();
@@ -27,16 +28,21 @@ describe("processNpcAutoInvestment", () => {
   it("should not invest if runway <= threshold", () => {
     const world = MockFactory.createWorld();
     world.playerHeyaId = "player1";
-    const monthlyBurn = 10_000_000;
-    const funds = monthlyBurn * NPC_INVESTMENT_RUNWAY_THRESHOLD;
-    const heya = MockFactory.createHeya("heya1", {
-      funds,
+    // Burn now derives from the canonical FinanceCalculator (the old test
+    // injected it through the removed totalExpenses parameter). Derive funds
+    // from the real canonical burn so the runway lands exactly at the
+    // threshold — robust to constant drift.
+    const probe = MockFactory.createHeya("heya1", {
+      funds: 0,
       facilities: { training: 10, recovery: 10, nutrition: 10 },
     });
+    const canonicalMonthlyBurn = calculateHeyaWeeklyFinances(probe, world).expenses * 4;
+    const funds = Math.floor(canonicalMonthlyBurn * NPC_INVESTMENT_RUNWAY_THRESHOLD);
+    const heya = { ...probe, funds };
     const heyaUpdates: HeyaUpdates = {};
     const builder = createImpactBuilder("test");
 
-    processNpcAutoInvestment(world, heya, monthlyBurn, 0, heyaUpdates, builder);
+    processNpcAutoInvestment(world, heya, 0, heyaUpdates, builder);
 
     expect(heyaUpdates.facilities).toBeUndefined();
     expect(heyaUpdates.funds).toBeUndefined();
@@ -55,7 +61,7 @@ describe("processNpcAutoInvestment", () => {
     const heyaUpdates: HeyaUpdates = { funds };
     const builder = createImpactBuilder("test");
 
-    processNpcAutoInvestment(world, heya, monthlyBurn, 0, heyaUpdates, builder);
+    processNpcAutoInvestment(world, heya, 0, heyaUpdates, builder);
 
     expect(heyaUpdates.facilities).toBeDefined();
     // It should pick 'recovery' as it is the weakest at 10
@@ -81,7 +87,7 @@ describe("processNpcAutoInvestment", () => {
     const heyaUpdates: HeyaUpdates = { funds };
     const builder = createImpactBuilder("test");
 
-    processNpcAutoInvestment(world, heya, monthlyBurn, 0, heyaUpdates, builder);
+    processNpcAutoInvestment(world, heya, 0, heyaUpdates, builder);
 
     expect(heyaUpdates.facilities).toBeDefined();
     expect(heyaUpdates.facilities!.training).toBe(MAX_FACILITY_LEVEL);

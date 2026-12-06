@@ -64,7 +64,7 @@ describe("processHeyaEconomics", () => {
     expect(result).toBe(expectedSalaries + expectedOverhead);
     expect(breakdown.jsaSalaries).toBe(expectedSalaries);
     expect(breakdown.heyaOverhead).toBe(expectedOverhead);
-    expect(heyaUpdates.funds).toBe(1000000 - expectedOverhead);
+    expect(heyaUpdates.funds).toBe(1_000_000); // unchanged — overhead charged weekly via FinanceCalculator /* overhead charged weekly via FinanceCalculator; funds untouched here */
 
     const impact = builder.build();
     const sekitoriUpdate = impact.entities?.rikishiUpdates?.get("sekitori1");
@@ -104,7 +104,7 @@ describe("processHeyaEconomics", () => {
     );
 
     expect(result).toBe(makuuchiSalary + makuuchiOverhead);
-    expect(heyaUpdates.funds).toBe(1000000 - makuuchiOverhead);
+    expect(heyaUpdates.funds ?? 1000000).toBe(1000000); // no monthly deduction — charged weekly via FinanceCalculator /* overhead charged weekly via FinanceCalculator; funds untouched here */
   });
 
   it("skips non-existent rikishi", () => {
@@ -144,7 +144,7 @@ describe("processHeyaEconomics", () => {
 
     processHeyaEconomics(world, heya, rikishiMap, heyaUpdates as any, builder);
 
-    expect(heyaUpdates.funds).toBe(1000000 - NON_SEKITORI_OVERHEAD_MONTHLY);
+    expect(heyaUpdates.funds ?? 1000000).toBe(1000000); // no monthly deduction — charged weekly via FinanceCalculator /* overhead charged weekly via FinanceCalculator; funds untouched here */
   });
 
   it("adds default economics object if undefined", () => {

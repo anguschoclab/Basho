@@ -1,0 +1,345 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`lower-division day-1 golden — byte-identical gate > jonidan day 1 pairing shape is unchanged 1`] = `
+[
+  {
+    "eastId": "jonidan-r0",
+    "reasons": [
+      "similar_records",
+      "similar_rank",
+      "honor_existing_side",
+      "rank_proximity",
+    ],
+    "score": 1.2,
+    "westId": "jonidan-r1",
+  },
+  {
+    "eastId": "jonidan-r2",
+    "reasons": [
+      "similar_records",
+      "similar_rank",
+      "honor_existing_side",
+      "rank_proximity",
+    ],
+    "score": 1.2,
+    "westId": "jonidan-r3",
+  },
+  {
+    "eastId": "jonidan-r4",
+    "reasons": [
+      "similar_records",
+      "similar_rank",
+      "honor_existing_side",
+      "rank_proximity",
+    ],
+    "score": 1.2,
+    "westId": "jonidan-r5",
+  },
+  {
+    "eastId": "jonidan-r6",
+    "reasons": [
+      "similar_records",
+      "similar_rank",
+      "honor_existing_side",
+      "rank_proximity",
+    ],
+    "score": 1.2,
+    "westId": "jonidan-r7",
+  },
+  {
+    "eastId": "jonidan-r8",
+    "reasons": [
+      "similar_records",
+      "similar_rank",
+      "honor_existing_side",
+      "rank_proximity",
+    ],
+    "score": 1.2,
+    "westId": "jonidan-r9",
+  },
+  {
+    "eastId": "jonidan-r10",
+    "reasons": [
+      "similar_records",
+      "similar_rank",
+      "honor_existing_side",
+      "rank_proximity",
+    ],
+    "score": 1.2,
+    "westId": "jonidan-r11",
+  },
+]
+`;
+
+exports[`lower-division day-1 golden — byte-identical gate > jonokuchi day 1 pairing shape is unchanged 1`] = `
+[
+  {
+    "eastId": "jonokuchi-r0",
+    "reasons": [
+      "similar_records",
+      "similar_rank",
+      "honor_existing_side",
+      "rank_proximity",
+    ],
+    "score": 1.2,
+    "westId": "jonokuchi-r1",
+  },
+  {
+    "eastId": "jonokuchi-r2",
+    "reasons": [
+      "similar_records",
+      "similar_rank",
+      "honor_existing_side",
+      "rank_proximity",
+    ],
+    "score": 1.2,
+    "westId": "jonokuchi-r3",
+  },
+  {
+    "eastId": "jonokuchi-r4",
+    "reasons": [
+      "similar_records",
+      "similar_rank",
+      "honor_existing_side",
+      "rank_proximity",
+    ],
+    "score": 1.2,
+    "westId": "jonokuchi-r5",
+  },
+  {
+    "eastId": "jonokuchi-r6",
+    "reasons": [
+      "similar_records",
+      "similar_rank",
+      "honor_existing_side",
+      "rank_proximity",
+    ],
+    "score": 1.2,
+    "westId": "jonokuchi-r7",
+  },
+  {
+    "eastId": "jonokuchi-r8",
+    "reasons": [
+      "similar_records",
+      "similar_rank",
+      "honor_existing_side",
+      "rank_proximity",
+    ],
+    "score": 1.2,
+    "westId": "jonokuchi-r9",
+  },
+  {
+    "eastId": "jonokuchi-r10",
+    "reasons": [
+      "similar_records",
+      "similar_rank",
+      "honor_existing_side",
+      "rank_proximity",
+    ],
+    "score": 1.2,
+    "westId": "jonokuchi-r11",
+  },
+]
+`;
+
+exports[`lower-division day-1 golden — byte-identical gate > makushita day 1 pairing shape is unchanged 1`] = `
+[
+  {
+    "eastId": "makushita-r0",
+    "reasons": [
+      "similar_records",
+      "similar_rank",
+      "honor_existing_side",
+      "rank_proximity",
+    ],
+    "score": 1.2,
+    "westId": "makushita-r1",
+  },
+  {
+    "eastId": "makushita-r2",
+    "reasons": [
+      "similar_records",
+      "similar_rank",
+      "honor_existing_side",
+      "rank_proximity",
+    ],
+    "score": 1.2,
+    "westId": "makushita-r3",
+  },
+  {
+    "eastId": "makushita-r4",
+    "reasons": [
+      "similar_records",
+      "similar_rank",
+      "honor_existing_side",
+      "rank_proximity",
+    ],
+    "score": 1.2,
+    "westId": "makushita-r5",
+  },
+  {
+    "eastId": "makushita-r6",
+    "reasons": [
+      "similar_records",
+      "similar_rank",
+      "honor_existing_side",
+      "rank_proximity",
+    ],
+    "score": 1.2,
+    "westId": "makushita-r7",
+  },
+  {
+    "eastId": "makushita-r8",
+    "reasons": [
+      "similar_records",
+      "similar_rank",
+      "honor_existing_side",
+      "rank_proximity",
+    ],
+    "score": 1.2,
+    "westId": "makushita-r9",
+  },
+  {
+    "eastId": "makushita-r10",
+    "reasons": [
+      "similar_records",
+      "similar_rank",
+      "honor_existing_side",
+      "rank_proximity",
+    ],
+    "score": 1.2,
+    "westId": "makushita-r11",
+  },
+]
+`;
+
+exports[`lower-division day-1 golden — byte-identical gate > makushita day 1 with heya collisions is unchanged 1`] = `
+[
+  {
+    "eastId": "makushita-r0",
+    "reasons": [
+      "similar_records",
+      "similar_rank",
+      "honor_existing_side",
+      "rank_proximity",
+    ],
+    "score": 1.2,
+    "westId": "makushita-r1",
+  },
+  {
+    "eastId": "makushita-r2",
+    "reasons": [
+      "similar_records",
+      "similar_rank",
+      "honor_existing_side",
+      "rank_proximity",
+    ],
+    "score": 1.2,
+    "westId": "makushita-r3",
+  },
+  {
+    "eastId": "makushita-r4",
+    "reasons": [
+      "similar_records",
+      "similar_rank",
+      "honor_existing_side",
+      "rank_proximity",
+    ],
+    "score": 1.2,
+    "westId": "makushita-r5",
+  },
+  {
+    "eastId": "makushita-r6",
+    "reasons": [
+      "similar_records",
+      "similar_rank",
+      "honor_existing_side",
+      "rank_proximity",
+    ],
+    "score": 1.2,
+    "westId": "makushita-r7",
+  },
+  {
+    "eastId": "makushita-r8",
+    "reasons": [
+      "similar_records",
+      "similar_rank",
+      "honor_existing_side",
+      "rank_proximity",
+    ],
+    "score": 1.2,
+    "westId": "makushita-r9",
+  },
+]
+`;
+
+exports[`lower-division day-1 golden — byte-identical gate > sandanme day 1 pairing shape is unchanged 1`] = `
+[
+  {
+    "eastId": "sandanme-r0",
+    "reasons": [
+      "similar_records",
+      "similar_rank",
+      "honor_existing_side",
+      "rank_proximity",
+    ],
+    "score": 1.2,
+    "westId": "sandanme-r1",
+  },
+  {
+    "eastId": "sandanme-r2",
+    "reasons": [
+      "similar_records",
+      "similar_rank",
+      "honor_existing_side",
+      "rank_proximity",
+    ],
+    "score": 1.2,
+    "westId": "sandanme-r3",
+  },
+  {
+    "eastId": "sandanme-r4",
+    "reasons": [
+      "similar_records",
+      "similar_rank",
+      "honor_existing_side",
+      "rank_proximity",
+    ],
+    "score": 1.2,
+    "westId": "sandanme-r5",
+  },
+  {
+    "eastId": "sandanme-r6",
+    "reasons": [
+      "similar_records",
+      "similar_rank",
+      "honor_existing_side",
+      "rank_proximity",
+    ],
+    "score": 1.2,
+    "westId": "sandanme-r7",
+  },
+  {
+    "eastId": "sandanme-r8",
+    "reasons": [
+      "similar_records",
+      "similar_rank",
+      "honor_existing_side",
+      "rank_proximity",
+    ],
+    "score": 1.2,
+    "westId": "sandanme-r9",
+  },
+  {
+    "eastId": "sandanme-r10",
+    "reasons": [
+      "similar_records",
+      "similar_rank",
+      "honor_existing_side",
+      "rank_proximity",
+    ],
+    "score": 1.2,
+    "westId": "sandanme-r11",
+  },
+]
+`;

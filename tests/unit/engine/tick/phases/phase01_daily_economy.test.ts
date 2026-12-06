@@ -5,7 +5,7 @@ import { DIET_COSTS, DEBT_LIMIT } from "@/constants/engine/economic";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 
 describe("phase01_daily_economy", () => {
-  it("deducts food costs for heyas with rikishi based on active diet", () => {
+  it("does not deduct food costs daily (charged weekly via FinanceCalculator)", () => {
     const world = MockFactory.createWorld();
     world.heyas = new Map();
 
@@ -39,8 +39,11 @@ describe("phase01_daily_economy", () => {
     const impact = phase01_daily_economy(world);
     const updatedState = resolveImpacts(world, [impact]);
 
-    expect(updatedState.heyas.get("heyaA")?.funds).toBe(100000 - 2 * DIET_COSTS["maintenance"]);
-    expect(updatedState.heyas.get("heyaB")?.funds).toBe(100000 - 1 * DIET_COSTS["premium"]);
+    // Food is charged weekly through the canonical FinanceCalculator breakdown —
+    // the daily phase must NOT deduct it (ledger-honesty migration). These
+    // assertions guard against re-introducing the invisible daily channel.
+    expect(updatedState.heyas.get("heyaA")?.funds).toBe(100000);
+    expect(updatedState.heyas.get("heyaB")?.funds).toBe(100000);
     expect(updatedState.heyas.get("heyaC")?.funds).toBe(100000);
   });
 
@@ -60,7 +63,7 @@ describe("phase01_daily_economy", () => {
     const impact = phase01_daily_economy(world);
     const updatedState = resolveImpacts(world, [impact]);
 
-    expect(updatedState.heyas.get("heyaA")?.funds).toBe(DEBT_LIMIT);
+    expect(updatedState.heyas.get("heyaA")?.funds).toBe(nearDebtFunds); // no daily deduction — weekly canonical charge
   });
 
   it("updates transientContext expenses if present", () => {

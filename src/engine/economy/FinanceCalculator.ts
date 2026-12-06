@@ -26,7 +26,12 @@ import {
   RUNWAY_INFINITE_SENTINEL,
   FIXED_OPERATING_OVERHEAD_BASE_WEEKLY,
   FIXED_OPERATING_OVERHEAD_PER_RIKISHI_WEEKLY,
+  DIET_COSTS,
+  SEKITORI_OVERHEAD_MONTHLY,
+  NON_SEKITORI_OVERHEAD_MONTHLY,
 } from "@/constants/engine/economic";
+import { DIET_COST_STANDARD } from "@/constants/engine/economyExtended";
+import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 import { RUNWAY_THRESHOLDS, RUNWAY_BANDS } from "@/constants/engine/economy";
 import { JSA_FIXED_OPERATIONAL_GRANT_WEEKLY } from "@/constants/engine/attendance";
 import {
@@ -124,6 +129,60 @@ export interface HeyaFinanceResult {
  * console.log(`Runway: ${result.runwayMonths} months`);
  * ```
  */
+/**
+ * Weekly carry cost of the roster itself: food (per-rikishi diet × 7) and
+ * rank-keyed overhead (monthly ÷ 4). Both were invisible direct-deduction
+ * channels before the ledger-honesty migration — they are perfectly
+ * predictable recurring costs and belong in the canonical breakdown.
+ */
+function computeRosterCarryCosts(
+  world: WorldState,
+  heya: Heya
+): { food: number; rankOverhead: number } {
+  const uniqueIds = [...new Set(heya.rikishiIds ?? [])];
+  const heyaDiet = heya.welfareState?.activeDiet ?? "maintenance";
+  let foodDaily = 0;
+  let rankOverheadMonthly = 0;
+  for (const rid of uniqueIds) {
+    const r = getRikishi(world, rid);
+    const diet = r?.diet ?? heyaDiet;
+    foodDaily += DIET_COSTS[diet] ?? DIET_COST_STANDARD;
+    const info = r ? RANK_HIERARCHY[r.rank] : undefined;
+    rankOverheadMonthly +=
+      r && info?.isSekitori
+        ? SEKITORI_OVERHEAD_MONTHLY[r.rank as keyof typeof SEKITORI_OVERHEAD_MONTHLY] ?? 0
+        : NON_SEKITORI_OVERHEAD_MONTHLY;
+  }
+  return { food: foodDaily * 7, rankOverhead: rankOverheadMonthly / 4 };
+}
+
+/** Weekly amortized maintenance cost of commissioned infrastructure. */
+function infrastructureUpkeepWeekly(heya: Heya): number {
+  let monthly = 0;
+  if (heya.infrastructure) {
+    for (const [id, state] of Object.entries(heya.infrastructure)) {
+      if (state?.status !== "active") continue;
+      monthly += FACILITY_REGISTRY[id as FacilityId]?.maintenanceCost ?? 0;
+    }
+  }
+  return monthly / 4;
+}
+
+/** Weekly amortized sponsor-tier income summed across active koenkai members. */
+function sponsorTierIncomeWeekly(world: WorldState, heya: Heya): number {
+  let monthly = 0;
+  const koenkai = world.economy.sponsorPool?.koenkais?.get(heya.koenkaiId ?? "");
+  if (koenkai) {
+    for (const member of koenkai.members) {
+      const sponsor = world.economy.sponsorPool?.sponsors.get(member.sponsorId);
+      if (sponsor && sponsor.active) {
+        monthly += SPONSOR_TIER_INCOME[sponsor.tier] || 0;
+      }
+    }
+  }
+  return monthly / 4;
+}
+
 export function calculateHeyaWeeklyFinances(heya: Heya, world: WorldState): HeyaFinanceResult {
   // --- Income ---
   const monthlyKoenkai = calculateKoenkaiIncome(heya.koenkaiBand ?? "none");
@@ -147,17 +206,7 @@ export function calculateHeyaWeeklyFinances(heya: Heya, world: WorldState): Heya
   const weeklyJsaSubsidy = (monthlyJsaSubsidy / 4) * subsidyMult;
 
   // Add sponsor tier income (from all sponsors in koenkai)
-  let monthlySponsorTierIncome = 0;
-  const koenkai = world.economy.sponsorPool?.koenkais?.get(heya.koenkaiId ?? "");
-  if (koenkai) {
-    for (const member of koenkai.members) {
-      const sponsor = world.economy.sponsorPool?.sponsors.get(member.sponsorId);
-      if (sponsor && sponsor.active) {
-        monthlySponsorTierIncome += SPONSOR_TIER_INCOME[sponsor.tier] || 0;
-      }
-    }
-  }
-  const weeklySponsorTierIncome = monthlySponsorTierIncome / 4;
+  const weeklySponsorTierIncome = sponsorTierIncomeWeekly(world, heya);
 
   // JSA operational grant split (centralized redistribution model):
   // a fixed operational share plus the gate-linked redistribution share,
@@ -205,16 +254,14 @@ export function calculateHeyaWeeklyFinances(heya: Heya, world: WorldState): Heya
 
   // Named-facility (infrastructure) maintenance — each commissioned building
   // bills its registry maintenanceCost monthly; weekly share charged here.
-  let infrastructureUpkeepMonthly = 0;
-  if (heya.infrastructure) {
-    for (const [id, state] of Object.entries(heya.infrastructure)) {
-      if (state?.status !== "active") continue;
-      infrastructureUpkeepMonthly += FACILITY_REGISTRY[id as FacilityId]?.maintenanceCost ?? 0;
-    }
-  }
-  const infrastructureUpkeep = infrastructureUpkeepMonthly / 4;
+  const infrastructureUpkeep = infrastructureUpkeepWeekly(heya);
 
   // Apply administration discount (Administrator role)
+  // Recurring channels migrated into the canonical breakdown: food (was
+  // charged invisibly per-day in phase01_daily_economy) and rank-keyed
+  // overhead (was charged invisibly at the monthly boundary in salaries.ts).
+  const { food, rankOverhead } = computeRosterCarryCosts(world, heya);
+
   const facilityUpkeep = facilityUpkeepRaw * staffBonuses.administration;
   const staffUpkeep = staffUpkeepRaw * staffBonuses.administration;
 
@@ -225,7 +272,7 @@ export function calculateHeyaWeeklyFinances(heya: Heya, world: WorldState): Heya
   const fixedOverhead =
     FIXED_OPERATING_OVERHEAD_BASE_WEEKLY +
     uniqueRosterIds.length * FIXED_OPERATING_OVERHEAD_PER_RIKISHI_WEEKLY;
-  const baseBurn = facilityUpkeep + staffUpkeep + infrastructureUpkeep + fixedOverhead;
+  const baseBurn = facilityUpkeep + staffUpkeep + infrastructureUpkeep + fixedOverhead + food + rankOverhead;
   const recruitmentCost = heya.funds <= DEBT_LIMIT ? 0 : RECRUITMENT_BUDGET_WEEKLY;
   const totalBurn = baseBurn + recruitmentCost;
 
@@ -271,6 +318,8 @@ export function calculateHeyaWeeklyFinances(heya: Heya, world: WorldState): Heya
       fixedOverhead,
       recruitment: recruitmentCost,
       infrastructureUpkeep,
+      food,
+      rankOverhead,
     },
     funding: {
       gateRatio: computeGateRatio(world),

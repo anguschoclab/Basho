@@ -56,7 +56,7 @@ describe("processHeyaEconomics — monthly rank-scaled heya overhead", () => {
       SEKITORI_OVERHEAD_MONTHLY.maegashira +
       3 * NON_SEKITORI_OVERHEAD_MONTHLY;
 
-    expect(heyaUpdates.funds).toBe(50_000_000 - expectedOverhead);
+    expect(heyaUpdates.funds).toBeUndefined(); /* overhead charged weekly via FinanceCalculator; funds untouched here */
   });
 
   it("still credits sekitori salaries to rikishi", () => {
@@ -99,6 +99,6 @@ describe("processHeyaEconomics — monthly rank-scaled heya overhead", () => {
       SEKITORI_OVERHEAD_MONTHLY.yokozuna +
       SEKITORI_OVERHEAD_MONTHLY.maegashira +
       3 * NON_SEKITORI_OVERHEAD_MONTHLY;
-    expect(resolvedHeya?.funds).toBe(50_000_000 - expectedOverhead);
+    expect(resolvedHeya?.funds).toBe(50_000_000); /* overhead charged weekly via FinanceCalculator; funds untouched here */
   });
 });

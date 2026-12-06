@@ -47,7 +47,8 @@ import {
 } from "@/engine/tick/phases/monthly/facilities/index";
 import { processArchetypeDrift } from "@/engine/tick/phases/monthly/training/index";
 import type { HeyaUpdates } from "@/engine/tick/phases/monthly/types";
-import { runwayMonthsToBand } from "@/engine/economy/FinanceCalculator";
+import { runwayMonthsToBand, calculateHeyaWeeklyFinances
+} from "@/engine/economy/FinanceCalculator";
 import {
   SPONSOR_RENEWAL_WINDOW_WEEKS,
   SPONSOR_MIN_LOYALTY_FOR_RENEWAL,
@@ -169,12 +170,17 @@ function processHeyaMonth(world: WorldState, heya: Heya, id: string, builder: Im
   const maintenance = processFacilitiesMaintenance(world, heya, heyaUpdates, builder);
 
   // -- NPC Auto-Investment (uses overhead-only burn, not JSA salaries) --
-  processNpcAutoInvestment(world, heya, breakdown.heyaOverhead, maintenance, heyaUpdates, builder);
+  processNpcAutoInvestment(world, heya, maintenance, heyaUpdates, builder);
 
   // Runway Band Sync (overhead-only burn — JSA salaries don't leave heya.funds)
-  const burn = Math.max(1, breakdown.heyaOverhead + maintenance);
-  const runway = (heyaUpdates.funds ?? heya.funds ?? 0) / burn;
-  heyaUpdates.runwayBand = runwayMonthsToBand(runway);
+  // Runway band syncs from the canonical weekly burn (which now includes
+  // food, rank overhead, and staff wages) — the old partial measure
+  // (overhead + maintenance only) understated burn and overstated runway.
+  const canonical = calculateHeyaWeeklyFinances(
+    { ...heya, funds: heyaUpdates.funds ?? heya.funds ?? 0 } as Heya,
+    world
+  );
+  heyaUpdates.runwayBand = runwayMonthsToBand(canonical.runwayMonths);
 
   // Clamp funds to debt floor after overhead (mirrors weekly FinanceCalculator clamp)
   if (heyaUpdates.funds !== undefined) {

@@ -8,7 +8,7 @@ import type { WorldState } from "@/engine/types/world";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import { WelfareService } from "@/engine/welfare/WelfareService";
-import { DIET_COSTS, DEBT_LIMIT } from "@/constants/engine/economic";
+import { DIET_COSTS } from "@/constants/engine/economic";
 import { DIET_COST_STANDARD } from "@/constants/engine/economyExtended";
 
 export function phase01_daily_economy(world: WorldState): StateImpact {
@@ -16,7 +16,7 @@ export function phase01_daily_economy(world: WorldState): StateImpact {
   let totalDailyFoodCost = 0;
 
   // Only process heyas that have rikishi to deduct food costs
-  for (const [id, heya] of world.heyas) {
+  for (const [, heya] of world.heyas) {
     const rikishiCount = new Set(heya.rikishiIds ?? []).size;
     if (rikishiCount === 0) continue; // Skip heyas with no rikishi
 
@@ -30,10 +30,11 @@ export function phase01_daily_economy(world: WorldState): StateImpact {
       const diet = rikishiMap.get(rid)?.diet ?? heyaDiet;
       dailyFoodCost += DIET_COSTS[diet] ?? DIET_COST_STANDARD;
     }
-    const nextFunds = Math.max(DEBT_LIMIT, heya.funds - dailyFoodCost);
-
+    // Food cost is NOT deducted here anymore — it is charged weekly through
+    // the canonical FinanceCalculator breakdown (the daily direct deduction
+    // hid one of the largest recurring costs from the player-facing ledger).
+    // The cost is still totaled below for transient delta surfacing.
     totalDailyFoodCost += dailyFoodCost;
-    builder.updateHeya(id, { funds: nextFunds });
   }
 
   // Update transientContext via builder for pipeline compliance

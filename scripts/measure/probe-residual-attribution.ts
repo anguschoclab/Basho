@@ -30,12 +30,6 @@
 import { setupSimWorld } from "../lib/simSetup";
 import { advanceOneDay } from "@/engine/tick/tickDaily";
 import { calculateHeyaWeeklyFinances } from "@/engine/economy/FinanceCalculator";
-import {
-  DIET_COSTS,
-  SEKITORI_OVERHEAD_MONTHLY,
-  NON_SEKITORI_OVERHEAD_MONTHLY,
-} from "@/constants/engine/economic";
-import { DIET_COST_STANDARD } from "@/constants/engine/economyExtended";
 import { FACILITY_UPGRADE_BASE_COST, FACILITY_UPGRADE_COST_MULTIPLIERS } from "@/constants/engine/facilities";
 import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 import type { WorldState } from "@/engine/types/world";
@@ -94,27 +88,7 @@ function infraCountOf(heya: Heya): number {
   return Object.keys(heya.infrastructure ?? {}).length;
 }
 
-function weeklyFoodCost(world: WorldState, heya: Heya): number {
-  let daily = 0;
-  for (const rid of new Set(heya.rikishiIds ?? [])) {
-    const diet = world.rikishi.get(rid)?.diet ?? "maintenance";
-    daily += DIET_COSTS[diet] ?? DIET_COST_STANDARD;
-  }
-  return daily * 7;
-}
 
-function weeklyRankOverhead(world: WorldState, heya: Heya): number {
-  let monthly = 0;
-  for (const rid of new Set(heya.rikishiIds ?? [])) {
-    const r = world.rikishi.get(rid);
-    if (!r) continue;
-    const info = RANK_HIERARCHY[r.rank];
-    monthly += info?.isSekitori
-      ? SEKITORI_OVERHEAD_MONTHLY[r.rank as keyof typeof SEKITORI_OVERHEAD_MONTHLY] ?? 0
-      : NON_SEKITORI_OVERHEAD_MONTHLY;
-  }
-  return monthly / 4;
-}
 
 function sekitoriCount(world: WorldState, heya: Heya): number {
   let n = 0;
@@ -145,9 +119,10 @@ async function main() {
       });
     }
     for (const [heyaId, heya] of world.heyas) {
+      // food + rankOverhead moved INSIDE the canonical breakdown in the
+      // ledger-honesty migration — expenses is now the all-in recurring burn.
       const fin = calculateHeyaWeeklyFinances(heya, world);
-      const explained =
-        fin.revenue - fin.expenses - weeklyFoodCost(world, heya) - weeklyRankOverhead(world, heya);
+      const explained = fin.revenue - fin.expenses;
       const p = prev.get(heyaId);
       const curFac = facSum(heya);
       const curLoan = loanBalanceSum(heya);
