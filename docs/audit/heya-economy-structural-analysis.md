@@ -272,6 +272,36 @@ recurring projection BY DESIGN: facility wear repairs, koenkai demand fees,
 signing fees/severance, facility investment, fines — these are event-driven
 one-offs, surfaced through the event/digest system when they occur.
 
+**Second defect found and fixed — NPC facility pricing parity** (`73428aa3f`):
+
+The weekly NPC execution path (`applyFacilityUpgrade` in npc/execution.ts) charged
+a flat **¥20M per facility point** — unreconciled legacy drift from before the
+level-scaled pricing table existed. The player pays ¥200k–800k per point through
+`investInFacility`; NPCs paid 25–100× that for the identical good. The path now
+routes through the canonical `investInFacility` itself, so parity holds by
+construction. Provenance: the flat price predates the Oct-27 reorg; the monthly
+auto-investment system (canonical pricing) landed Nov-6 and was supposed to
+supersede it.
+
+**Attribution corrections (honesty notes):**
+
+- The staff-wage attribution for the quiet-week drain was partly wrong. After the
+  migration, quiet weeks still bleed ~−¥310k/week mean — so the drain is dominated
+  by channels that were never wages: episodic koenkai demands, facility wear,
+  signing/severance, fines, cultural actions, scout missions, physio.
+- Cross-seed probe comparisons are invalid for magnitude (sponsor distributions
+  dominate variance). Valid measurement requires same-seed paired runs.
+- Methodological clarification: since `phase01_week_economy` moves funds by exactly
+  `revenue − expenses`, the probe residual IS the sum of non-canonical mutations
+  plus snapshot noise (roster/rank/membership changes mid-week) — not a mystery
+  in the canonical model itself.
+
+**Decisive verification in flight:** the paired 10-year diagnostic (same scenario
+as the pre-fix baseline: insolvency 5→10→15→19 peak then chronic 4–5 band) run
+against the post-fix tree. If insolvency collapses, the two landed fixes +
+reserve floor are validated as the mechanism; if not, the episodic-channel
+attribution becomes the next measurement.
+
 **Still open:** foreign-slot bypasses (16 in 25-yr evidence; 8 in the 10-yr HEAD
 diagnostic) not yet investigated; succession funnel mapped but not measured against
 this economy. The population-decline question (691→593 active rikishi) intersects
