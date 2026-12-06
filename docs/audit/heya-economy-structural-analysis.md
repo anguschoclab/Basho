@@ -302,6 +302,47 @@ against the post-fix tree. If insolvency collapses, the two landed fixes +
 reserve floor are validated as the mechanism; if not, the episodic-channel
 attribution becomes the next measurement.
 
+**Paired 10-year verification — post-fix vs pre-fix baseline** (same diagnostic,
+same scenario; pre-fix captured before the ledger migration, post-fix after both
+fixes landed):
+
+| year | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+| ---- | - | - | - | - | - | - | - | - | - | -- |
+| pre-fix insolvent  | 5 | 10 | 15 | 19 | 11 | 10 | – | 4 | 4 | 5 |
+| post-fix insolvent | 5 | 6 | 10 | 10 | 13 | 6 | 5 | 4 | 2 | 4 |
+
+Verdict: **measurable improvement, not a solution.** Peak insolvency reduced
+19→13 (−32%), late-era chronic band 4–5 → 2–4, year-2/3 escalation halved.
+But the escalation shape persists, **6 heyas still close permanently of
+financial insolvency** over 10 years (vs 8 succession_no_heir), and the
+signature cases are unchanged — Isegahama at 33–35 roster still insolvent,
+multi-sekitori stables (Tamanoi 9 sekitori!, Dewanoumi 5, Kokonoe 5) still
+dominate the insolvent lists.
+
+**What this proves by elimination:** the accounting defects and investment
+pricing were real but secondary. The primary residual mechanism is the
+**sekitori inversion** — income does not couple to sporting success. A heya
+with 5–9 sekitori carries the highest overhead in the game yet earns no
+heya share of kensho/prize money, and koenkai membership growth from rikishi
+success is evidently too weak to compensate. Heyas are passive cost centers;
+sporting success is a cost, not an asset. That is backwards versus real sumo
+(sekitori are a stable's revenue engine) and produces exactly the observed
+signature: the more successful the roster, the faster the bankruptcy.
+
+**Evidence-ordered next levers:**
+
+1. **Income-side coupling (the inversion fix)** — quantify and strengthen the
+   channels by which sekitori success feeds heya income: koenkai membership
+   growth per winning sekitori, gate/merchandising distribution keyed to heya
+   drawing power, sponsor tier response. Until success pays, no cost-side fix
+   can be more than a palliative.
+2. **Roster-bloat channel** — Isegahama reaching 33–35 implies a bypass outside
+   ordinary vacancy allocation (academy intake or merger absorption). Measure
+   which; then decide whether discipline belongs there.
+3. **Episodic-channel economics** — the quiet-week residual (~−¥310k/wk mean)
+   is koenkai demands, wear, signing/severance, fines. Instrument direct funds
+   mutations if #1 and #2 don't close the gap.
+
 **Still open:** foreign-slot bypasses (16 in 25-yr evidence; 8 in the 10-yr HEAD
 diagnostic) not yet investigated; succession funnel mapped but not measured against
 this economy. The population-decline question (691→593 active rikishi) intersects
