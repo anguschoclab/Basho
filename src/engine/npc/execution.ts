@@ -39,6 +39,7 @@ import { FACILITY_REGISTRY } from "@/engine/economy/facilityRegistry";
 import { NPC_FACILITY_REPAIR_THRESHOLD } from "@/constants/engine/facilities";
 import { commitCulturalAction, quoteCulturalAction } from "@/engine/uranai/culturalActions";
 import { getWorldCivilDate } from "@/engine/calendar/worldCivilDate";
+import { getUpgradeCostEstimate, investInFacility } from "@/engine/economy/facilities";
 
 /** Minimum weeks between executions of the same domain for one heya. */
 const DOMAIN_COOLDOWN_WEEKS: Record<string, number> = {
@@ -55,7 +56,6 @@ const DOMAIN_COOLDOWN_WEEKS: Record<string, number> = {
 };
 
 /** Funds cost for one facility level. */
-const FACILITY_UPGRADE_COST = 20_000_000;
 const FACILITY_MAX_LEVEL = 5;
 
 /**
@@ -93,26 +93,33 @@ function onCooldown(memory: Oyakata["memory"], domain: string, week: number): bo
 
 /** Spend-guarded facility upgrade — raises the weakest of the three tracks. */
 function applyFacilityUpgrade(
+  world: WorldState,
   heya: Heya,
   heyaId: Id,
   canSpend: (cost: number) => boolean,
   builder: ReturnType<typeof createImpactBuilder>
 ): boolean {
-  if (!canSpend(FACILITY_UPGRADE_COST)) return false;
-  const facilities = { ...heya.facilities };
   const keys = ["training", "recovery", "nutrition"] as const;
   let target: (typeof keys)[number] | undefined;
   let minLevel = Infinity;
   for (const k of keys) {
-    const lvl = facilities[k];
+    const lvl = heya.facilities[k];
     if (lvl < FACILITY_MAX_LEVEL && lvl < minLevel) {
       minLevel = lvl;
       target = k;
     }
   }
   if (!target) return false;
-  facilities[target] += 1;
-  builder.updateHeya(heyaId, { facilities, funds: heya.funds - FACILITY_UPGRADE_COST });
+  // Canonical pricing — the old flat FACILITY_UPGRADE_COST (¥20M/point) was
+  // unreconciled legacy drift: 25-100x what the player pays for the same
+  // point through investInFacility's level-scaled table. NPCs invest through
+  // the identical canonical function now, so player-NPC parity holds by
+  // construction (the reserve gate above still applies on top).
+  const cost = getUpgradeCostEstimate(heya, target, 1);
+  if (!canSpend(cost)) return false;
+  const impact = investInFacility(world, heyaId, target, 1);
+  if ((impact.entities?.heyaUpdates?.size ?? 0) === 0) return false;
+  builder.merge(impact);
   return true;
 }
 
@@ -498,7 +505,7 @@ export function executeAgentDecisions(
   if (
     decisions.finance.shouldInvestInFacilities &&
     !onCooldown(oyakata.memory, "facilities", week) &&
-    applyFacilityUpgrade(heya, heyaId, canSpend, builder)
+    applyFacilityUpgrade(world, heya, heyaId, canSpend, builder)
   ) {
     executedDomains.push("facilities");
   }

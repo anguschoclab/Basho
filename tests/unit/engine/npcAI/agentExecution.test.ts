@@ -4,6 +4,7 @@ import { executeAgentDecisions } from "@/engine/npc/execution";
 import { applyImpact } from "@/engine/core/ImpactResolver";
 import type { AgentDecisions } from "@/engine/npc/npcTypes";
 import type { WorldState } from "@/engine/types/world";
+import { FACILITY_UPGRADE_BASE_COST } from "@/constants/engine/facilities";
 
 /**
  * WS4 contract tests — agent decisions must produce real world-state deltas,
@@ -253,7 +254,10 @@ describe("executeAgentDecisions — finance", () => {
     // 21M funds can nominally afford the 20M facility upgrade, but it would
     // leave less than the operating reserve — the AI must decline it.
     const { world } = makeWorld({
-      heyaOverrides: { funds: 21_000_000, facilities: { training: 1, recovery: 1, nutrition: 1 } },
+      // Canonical pricing (post parity-fix): one point at level 1 costs the
+      // level-scaled base (~200k), not the legacy flat 20M. To breach the 5M
+      // operating reserve with that cost, funds sit just above reserve+cost.
+      heyaOverrides: { funds: 5_100_000, facilities: { training: 1, recovery: 1, nutrition: 1 } },
     });
     const impact = executeAgentDecisions(
       world,
@@ -270,14 +274,14 @@ describe("executeAgentDecisions — finance", () => {
     );
     const resolved = applyImpact(world, impact);
     const heya = resolved.heyas.get("heya-a")!;
-    expect(heya.funds).toBe(21_000_000);
+    expect(heya.funds).toBe(5_100_000); // unchanged — spend would breach the reserve
     const f = heya.facilities;
     expect(f.training + f.recovery + f.nutrition).toBe(3);
   });
 
   it("a spend that preserves the operating reserve still executes", () => {
     const { world } = makeWorld({
-      heyaOverrides: { funds: 30_000_000, facilities: { training: 1, recovery: 1, nutrition: 1 } },
+      heyaOverrides: { funds: 5_400_000, facilities: { training: 1, recovery: 1, nutrition: 1 } },
     });
     const impact = executeAgentDecisions(
       world,
@@ -296,7 +300,8 @@ describe("executeAgentDecisions — finance", () => {
     const heya = resolved.heyas.get("heya-a")!;
     const f = heya.facilities;
     expect(f.training + f.recovery + f.nutrition).toBe(4);
-    expect(heya.funds).toBe(30_000_000 - 20_000_000);
+    // Canonical level-scaled cost for one point at level 1 — not the legacy flat 20M.
+    expect(heya.funds).toBe(5_400_000 - FACILITY_UPGRADE_BASE_COST);
   });
 });
 
