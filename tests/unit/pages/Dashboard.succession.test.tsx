@@ -54,6 +54,7 @@ vi.mock("@/components/dashboard/index", () => ({
   AdvisorPanel: () => <div data-testid="advisor-panel" />,
   ObjectivesWidget: () => <div data-testid="objectives-widget" />,
   AchievementsWidget: () => <div data-testid="achievements-widget" />,
+  NewsWidget: () => <div data-testid="news-widget" />,
 }));
 
 vi.mock("@/components/training/ProgressionTracker", () => ({

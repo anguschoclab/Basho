@@ -157,6 +157,7 @@ export interface SerializedTrainingState {
   sparringPairs?: IdMap<import("@/engine/types/training").SparringState>;
   bashoNpcPosture?: WorldState["training"]["bashoNpcPosture"];
   customKeshoConfigs?: WorldState["training"]["customKeshoConfigs"];
+  weeklyStatDeltas?: WorldState["training"]["weeklyStatDeltas"];
 }
 
 /** Serialized competition segment — fields migrate incrementally; both current entries are JSON-safe. */

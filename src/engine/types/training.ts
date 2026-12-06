@@ -62,6 +62,25 @@ export interface HeyaTrainingState {
 }
 
 /**
+ * Weekly training stat delta — pure telemetry for one rikishi's training
+ * week. Stored in the bounded `world.training.weeklyStatDeltas` channel
+ * (player heya only, overwritten weekly) instead of the narrative event
+ * log: these were ~30% of all event volume and rendered as non-narrative
+ * noise. The digest's Training Report is the canonical consumer.
+ */
+export interface WeeklyTrainingDelta {
+  year: number;
+  week: number;
+  heyaId: Id;
+  rikishiId: Id;
+  shikona: string;
+  focus: TrainingFocus;
+  intensity: TrainingIntensity;
+  /** Only stats whose absolute delta reached 0.05 — signed, rounded to 2dp. */
+  deltas: Record<string, number>;
+}
+
+/**
  * Sparring Partnership Types
  * ============================
  * Types for intra-heya sparring partnerships that produce chemistry bonuses.

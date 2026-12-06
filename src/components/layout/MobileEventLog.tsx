@@ -10,7 +10,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { Button } from "@/components/ui/button";
 import { Bell, X } from "lucide-react";
 import { EventFeed } from "@/components/dashboard/EventFeed";
-import { useGameStore } from "@/state/stores/gameStore";
+import { useGame } from "@/state/game/useGame";
 import { useEventReadStore } from "@/state/stores/eventReadStore";
 import { cn } from "@/lib/utils";
 
@@ -20,7 +20,8 @@ interface MobileEventLogProps {
 
 export function MobileEventLog({ className }: MobileEventLogProps) {
   const [open, setOpen] = useState(false);
-  const events = useGameStore((s) => s.workerWorld?.narrative.events?.log);
+  const { state } = useGame();
+  const events = state.world?.narrative.events?.log;
   const readIds = useEventReadStore((s) => s.readIds);
   const unreadCount = useMemo(
     () => (events ?? []).reduce((n, e) => (readIds.has(e.id) ? n : n + 1), 0),

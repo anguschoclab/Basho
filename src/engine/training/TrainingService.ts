@@ -119,15 +119,23 @@ export function applyWeeklyTraining(world: WorldState): StateImpact {
   // extracted modifiers) — one computation per heya instead of per rikishi.
   const heyaCtxCache = new Map<Id, HeyaWeekContext>();
 
+  // Player-heya stat deltas are collected into the bounded weeklyStatDeltas
+  // telemetry channel (overwritten weekly) instead of the event log — the
+  // digest Training Report is the sole consumer. NPC deltas are not captured:
+  // they were write-only telemetry with no consumer.
+  const weeklyStatDeltas: import("@/engine/types/training").WeeklyTrainingDelta[] = [];
+
   activeRikishi.forEach((rikishi) => {
     let ctx = heyaCtxCache.get(rikishi.heyaId);
     if (!ctx) {
       ctx = buildHeyaWeekContext(world, rikishi.heyaId);
       heyaCtxCache.set(rikishi.heyaId, ctx);
     }
-    processRikishiWeekly(rikishi, world, focusMapCache, builder, ctx);
+    const delta = processRikishiWeekly(rikishi, world, focusMapCache, builder, ctx);
+    if (delta && rikishi.heyaId === world.playerHeyaId) weeklyStatDeltas.push(delta);
   });
 
+  builder.updateTraining({ weeklyStatDeltas });
   return builder.build();
 }
 

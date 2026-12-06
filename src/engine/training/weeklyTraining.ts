@@ -425,14 +425,24 @@ function applyStatBounds(
   return newStats;
 }
 
-/** Per-stat attribution event + milestone threshold crossing. */
+/**
+ * Per-stat attribution + milestone threshold crossing.
+ *
+ * The per-stat delta is pure telemetry, NOT narrative: it is returned as a
+ * WeeklyTrainingDelta record for the bounded `training.weeklyStatDeltas`
+ * channel (written by applyWeeklyTraining) rather than logged as an event —
+ * the TRAINING_STAT_DELTA event stream was ~30% of total event volume and
+ * rendered as non-narrative noise. Milestone threshold crossings remain
+ * genuine narrative events.
+ */
 function emitGrowthEvents(
   rikishi: Rikishi,
   profile: HeyaTrainingState["activeProfile"],
   prevPower: number,
   newStats: RikishiStats,
-  builder: ImpactBuilder
-) {
+  builder: ImpactBuilder,
+  world: WorldState
+): import("@/engine/types/training").WeeklyTrainingDelta | null {
   const statKeys = Object.keys(STAT_GROUP) as Array<keyof typeof STAT_GROUP>;
   const deltas: Record<string, number> = {};
   for (const key of statKeys) {
@@ -443,25 +453,19 @@ function emitGrowthEvents(
       deltas[key] = delta;
     }
   }
-  if (Object.keys(deltas).length > 0) {
-    const shikona = rikishi.shikona || rikishi.name || "Unknown";
-    const deltaParts = Object.entries(deltas).map(([k, v]) => `${k} ${v >= 0 ? "+" : ""}${v}`);
-    builder.logEvent(
-      "TRAINING_STAT_DELTA",
-      "training",
-      {
-        rikishiId: rikishi.id,
-        heyaId: rikishi.heyaId,
-        shikona,
-        status: profile.focus,
-        intensity: profile.intensity,
-        title: `${shikona} — Training Gains`,
-        summary: deltaParts.join(", "),
-        statDeltas: deltas,
-      },
-      { rikishiId: rikishi.id, heyaId: rikishi.heyaId, importance: "minor" }
-    );
-  }
+  const deltaRecord: import("@/engine/types/training").WeeklyTrainingDelta | null =
+    Object.keys(deltas).length > 0
+      ? {
+          year: world.year,
+          week: world.week,
+          heyaId: rikishi.heyaId,
+          rikishiId: rikishi.id,
+          shikona: rikishi.shikona || rikishi.name || "Unknown",
+          focus: profile.focus,
+          intensity: profile.intensity,
+          deltas,
+        }
+      : null;
 
   // Milestone Events (Threshold crossing)
   const currentPower = newStats.power;
@@ -483,6 +487,7 @@ function emitGrowthEvents(
       { rikishiId: rikishi.id, heyaId: rikishi.heyaId }
     );
   }
+  return deltaRecord;
 }
 
 /** Step 3: growth — skipped for injured rikishi (pre-existing or fresh burnout). */
@@ -495,8 +500,8 @@ function applyGrowthStep(
   updates: RikishiUpdates,
   builder: ImpactBuilder,
   ctx: HeyaWeekContext
-) {
-  if (rikishi.injured || updates.injured) return;
+): import("@/engine/types/training").WeeklyTrainingDelta | null {
+  if (rikishi.injured || updates.injured) return null;
 
   const finalGrowth = computeFinalGrowth(
     rikishi,
@@ -513,7 +518,7 @@ function applyGrowthStep(
   const newStats = applyStatBounds(rikishi, finalGrowth, world);
   updates.stats = newStats;
 
-  emitGrowthEvents(rikishi, profile, prevPower, newStats, builder);
+  return emitGrowthEvents(rikishi, profile, prevPower, newStats, builder, world);
 }
 
 /** Step 4: career archetype evolution + decline phase (age 30+). */
@@ -593,7 +598,7 @@ export function processRikishiWeekly(
   focusMapCache: FocusMapCache,
   builder: ImpactBuilder,
   heyaCtx?: HeyaWeekContext
-) {
+): import("@/engine/types/training").WeeklyTrainingDelta | null {
   // Callers running the full roster loop pass a per-heya cached context
   // (buildHeyaWeekContext); a bare call builds one inline — same values.
   const ctx = heyaCtx ?? buildHeyaWeekContext(world, rikishi.heyaId);
@@ -623,11 +628,21 @@ export function processRikishiWeekly(
   }
 
   // 3. Growth Logic (Skip if injured - either previously or from a fresh burnout)
-  applyGrowthStep(rikishi, profile, individualFocus, drillVector, world, updates, builder, ctx);
+  const statDelta = applyGrowthStep(
+    rikishi,
+    profile,
+    individualFocus,
+    drillVector,
+    world,
+    updates,
+    builder,
+    ctx
+  );
 
   // Archetype evolution over career (2.3): detect significant stat shifts
   // and evolve the combat profile archetype accordingly
   applyArchetypeEvolution(rikishi, world, updates, builder);
 
   builder.updateRikishi(rikishi.id, updates);
+  return statDelta;
 }

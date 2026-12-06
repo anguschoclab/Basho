@@ -342,6 +342,12 @@ export interface HistoryState {
 export interface TrainingState {
   heyaStates?: IdMapRuntime<HeyaTrainingState>;
   sparringPairs?: IdMapRuntime<SparringState>;
+  /**
+   * Player-heya stat deltas for the most recent training week — bounded
+   * telemetry channel replacing the TRAINING_STAT_DELTA event firehose.
+   * Overwritten (never appended) by each weekly training tick.
+   */
+  weeklyStatDeltas?: import("@/engine/types/training").WeeklyTrainingDelta[];
   bashoNpcPosture?: Record<Id, "conservative" | "standard" | "aggressive">;
   customKeshoConfigs?: Record<string, Partial<import("@/engine/types/keshoMawashi").KeshoMawashi>>;
 }

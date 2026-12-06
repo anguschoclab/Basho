@@ -19,7 +19,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { resolveAvatar, rikishiStageInput } from "@/presenters/projections/avatarProjections";
 import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
-import type { BoutResult } from "@/engine/types/basho";
+import type { MatchSchedule } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { computeStandingsEvolution } from "@/components/basho/computeStandingsEvolution";
 import { CHART_SERIES } from "@/constants/ui/drawingPalette";
@@ -40,7 +40,7 @@ const LINE_COLORS = [
 interface BashoStandingsEvolutionProps {
   basho: {
     day: number;
-    results?: BoutResult[][];
+    matches?: MatchSchedule[];
     standings: Map<string, { wins: number; losses: number }>;
   };
   rikishiMap: Map<string, Rikishi>;

@@ -17,7 +17,7 @@ import {
   CheckCircle2,
   Sparkles,
 } from "lucide-react";
-import { useGameStore } from "@/state/stores/gameStore";
+import { useGame } from "@/state/game/useGame";
 import { useEventReadStore } from "@/state/stores/eventReadStore";
 import { BaseWidget } from "@/components/dashboard/BaseWidget";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -92,7 +92,8 @@ const EventFeedItem = React.memo(
 );
 
 export function EventFeed({ maxEvents = 10, filterTypes, minImportance }: EventFeedProps) {
-  const workerWorld = useGameStore((s) => s.workerWorld);
+  const { state } = useGame();
+  const world = state.world;
   const [selectedEvent, setSelectedEvent] = useState<EngineEvent | null>(null);
   const markRead = useEventReadStore((s) => s.markRead);
   const handleSelect = useCallback(
@@ -105,12 +106,12 @@ export function EventFeed({ maxEvents = 10, filterTypes, minImportance }: EventF
 
   const events = useMemo(
     () =>
-      scanRecentEvents(workerWorld?.narrative.events?.log, {
+      scanRecentEvents(world?.narrative.events?.log, {
         types: filterTypes,
         minImportance,
         limit: maxEvents,
       }),
-    [workerWorld?.narrative.events?.log, maxEvents, filterTypes, minImportance]
+    [world?.narrative.events?.log, maxEvents, filterTypes, minImportance]
   );
 
   return (

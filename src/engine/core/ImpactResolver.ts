@@ -2,6 +2,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { NarrativeContext } from "@/engine/types/events";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import { logEngineEvent } from "@/engine/events/events";
+import { presentEvent, defaultImportanceFor } from "@/engine/events/eventPresentation";
 import { error } from "@/engine/utils/Logger";
 import {
   applyEntityUpdates,
@@ -301,17 +302,37 @@ export function resolveImpacts(world: WorldState, impacts: StateImpact[]): World
           const data = (eventDef.data ?? {}) as NarrativeContext & {
             title?: string;
             summary?: string;
+            description?: string;
           };
+          // Presentation fallback chain: producer-supplied text wins, then
+          // producer description, then the central type+status-aware
+          // presentation policy, then the entity-aware generic — never the
+          // bare humanized type when the policy or entities can speak.
+          // Envelope ids (eventDef.rikishiId/heyaId) are merged into the
+          // context — many producers set them on the envelope, not in data.
+          const policyContext = {
+            ...data,
+            rikishiId: (data.rikishiId as string | undefined) ?? eventDef.rikishiId,
+            heyaId: (data.heyaId as string | undefined) ?? eventDef.heyaId,
+          } as NarrativeContext;
+          const presented = presentEvent(result, eventDef.type, policyContext);
+          const title =
+            data.title || presented?.title || humanizeEventType(eventDef.type);
+          const summary =
+            data.summary ||
+            data.description ||
+            presented?.summary ||
+            summarizeEventData(eventDef.type, data);
           logEngineEvent(result, {
             type: eventDef.type,
             category: eventDef.category,
             heyaId: eventDef.heyaId,
             rikishiId: eventDef.rikishiId,
             data: eventDef.data,
-            importance: eventDef.importance || "notable",
+            importance: eventDef.importance || defaultImportanceFor(result, eventDef.type, policyContext),
             causalEventId: eventDef.causalEventId,
-            title: data.title || humanizeEventType(eventDef.type),
-            summary: data.summary || summarizeEventData(eventDef.type, data),
+            title,
+            summary,
           });
         }
       }

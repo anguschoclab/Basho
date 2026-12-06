@@ -135,11 +135,7 @@ export function buildEventSections(world: WorldState): DigestSection[] {
     ...mapEventToItem(e),
     kind: "narrative" as const,
   }));
-  const trainingItems = eventBuckets.training.reduce<DigestItem[]>((acc, e) => {
-    if (e.type === "TRAINING_STAT_DELTA") return acc;
-    acc.push(mapEventToItem(e));
-    return acc;
-  }, []);
+  const trainingItems = eventBuckets.training.map(mapEventToItem);
   const scoutItems = eventBuckets.scouting.map(mapEventToItem);
   const econItems = eventBuckets.economy.map(mapEventToItem);
 
@@ -309,20 +305,23 @@ export function buildMatchupItems(world: WorldState): {
 export function buildTrainingReportSection(world: WorldState): DigestSection | null {
   if (!world.playerHeyaId) return null;
   const thisWeek = world.week ?? 0;
-  const events = queryEvents(world, {
-    types: ["TRAINING_STAT_DELTA"],
-    heyaId: world.playerHeyaId,
-    limit: 40,
-  });
-  const items: DigestItem[] = events
-    .filter((e) => e.week === thisWeek)
-    .map((e) => ({
-      id: e.id,
+  const thisYear = world.year ?? 0;
+  // Structured telemetry channel — replaces the TRAINING_STAT_DELTA event
+  // stream (removed: pure telemetry, ~30% of total event volume). Records
+  // are player-heya-only already, but the heya filter is kept as a guard
+  // for worlds where the player changed stable mid-week.
+  const items: DigestItem[] = (world.training?.weeklyStatDeltas ?? [])
+    .filter((d) => d.week === thisWeek && d.year === thisYear && d.heyaId === world.playerHeyaId)
+    .slice(0, 40)
+    .map((d) => ({
+      id: `tsd-${d.rikishiId}-${d.year}-w${d.week}`,
       kind: "training" as const,
-      title: (e.data.shikona as string) ?? "Unknown",
-      detail: e.summary || "",
-      rikishiId: e.rikishiId,
-      heyaId: e.heyaId,
+      title: d.shikona || "Unknown",
+      detail: Object.entries(d.deltas)
+        .map(([k, v]) => `${k} ${v >= 0 ? "+" : ""}${v}`)
+        .join(", "),
+      rikishiId: d.rikishiId,
+      heyaId: d.heyaId,
     }));
   if (!items.length) return null;
   return {

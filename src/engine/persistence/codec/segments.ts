@@ -157,6 +157,7 @@ export const trainingCodec: Codec<Training> = obj<Training>()({
   sparringPairs: opt(mapOf(opaque())),
   bashoNpcPosture: opt(opaque()),
   customKeshoConfigs: opt(rec(opaque())),
+  weeklyStatDeltas: opt(arr(opaque())),
 });
 
 type History = WorldState["history"];

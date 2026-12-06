@@ -1,8 +1,17 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import { EventFeed, GlobalCupEventFeed } from "@/components/dashboard/EventFeed";
-import { useGameStore } from "@/state/stores/gameStore";
 import type { EngineEvent } from "@/engine/types/events";
+
+/**
+ * WS4 — EventFeed must read the canonical UI world (`state.world` via
+ * useGame), NOT the gameStore `workerWorld` sync artifact. In the
+ * interactive-bout path the main thread mutates state.world and syncs back
+ * via LOAD_WORLD (answered by WORLD_SYNCED — never WORLD_UPDATED), so
+ * workerWorld stays null while state.world is fully populated. Reading
+ * workerWorld rendered the feed permanently empty ("No recent events")
+ * despite thousands of logged events.
+ */
 
 function makeEvent(
   id: string,
@@ -26,8 +35,9 @@ function makeEvent(
   } as EngineEvent;
 }
 
-vi.mock("@/state/stores/gameStore", () => ({
-  useGameStore: vi.fn(),
+const mockUseGame = vi.fn();
+vi.mock("@/state/game/useGame", () => ({
+  useGame: () => mockUseGame(),
 }));
 
 vi.mock("@tanstack/react-router", async () =>
@@ -48,6 +58,14 @@ vi.mock("@/components/shared/EventDetailDialog", () => ({
   },
 }));
 
+function worldWithEvents(log: EngineEvent[]) {
+  return { narrative: { events: { version: "1.0.0", log, dedupe: {} } } };
+}
+
+function mockWorld(world: ReturnType<typeof worldWithEvents> | null) {
+  mockUseGame.mockReturnValue({ state: { world } });
+}
+
 describe("EventFeed filtering", () => {
   const mockEvents: EngineEvent[] = [
     makeEvent("e1", "GLOBAL_CUP", "major", 2026, 10),
@@ -56,24 +74,18 @@ describe("EventFeed filtering", () => {
     makeEvent("e4", "GLOBAL_CUP", "notable", 2026, 7),
   ];
 
-  function mockStore(workerWorld: any) {
-    const state = { workerWorld };
-    vi.mocked(useGameStore).mockImplementation((selector: any) =>
-      selector ? selector(state) : state
-    );
-  }
-
-  beforeEach(() => {
-    mockStore({ narrative: { events: { version: "1.0.0", log: mockEvents, dedupe: {} } } });
-  });
-
   afterEach(() => {
     cleanup();
     vi.clearAllMocks();
   });
 
+  function renderFeed(ui: React.ReactElement) {
+    mockWorld(worldWithEvents(mockEvents));
+    return render(ui);
+  }
+
   it("filters events by filterTypes", () => {
-    render(<EventFeed filterTypes={["GLOBAL_CUP"]} maxEvents={10} />);
+    renderFeed(<EventFeed filterTypes={["GLOBAL_CUP"]} maxEvents={10} />);
     expect(screen.queryByText("Event e1")).toBeTruthy();
     expect(screen.queryByText("Event e4")).toBeTruthy();
     expect(screen.queryByText("Event e2")).toBeNull();
@@ -81,7 +93,7 @@ describe("EventFeed filtering", () => {
   });
 
   it("shows all events when filterTypes is undefined", () => {
-    render(<EventFeed maxEvents={10} />);
+    renderFeed(<EventFeed maxEvents={10} />);
     expect(screen.queryByText("Event e1")).toBeTruthy();
     expect(screen.queryByText("Event e2")).toBeTruthy();
     expect(screen.queryByText("Event e3")).toBeTruthy();
@@ -89,7 +101,7 @@ describe("EventFeed filtering", () => {
   });
 
   it("filters by minImportance", () => {
-    render(<EventFeed minImportance="major" maxEvents={10} />);
+    renderFeed(<EventFeed minImportance="major" maxEvents={10} />);
     expect(screen.queryByText("Event e1")).toBeTruthy();
     expect(screen.queryByText("Event e3")).toBeTruthy();
     expect(screen.queryByText("Event e2")).toBeNull();
@@ -97,7 +109,7 @@ describe("EventFeed filtering", () => {
   });
 
   it("sorts by most recent first", () => {
-    render(<EventFeed maxEvents={10} />);
+    renderFeed(<EventFeed maxEvents={10} />);
     const items = screen.getAllByText(/Event e/);
     expect(items[0].textContent).toContain("e1");
     expect(items[1].textContent).toContain("e2");
@@ -106,19 +118,19 @@ describe("EventFeed filtering", () => {
   });
 
   it("respects maxEvents limit", () => {
-    render(<EventFeed maxEvents={2} />);
+    renderFeed(<EventFeed maxEvents={2} />);
     const items = screen.getAllByText(/Event e/);
     expect(items).toHaveLength(2);
   });
 
   it("shows no events message when empty", () => {
-    mockStore({ narrative: { events: { version: "1.0.0", log: [], dedupe: {} } } });
+    mockWorld(worldWithEvents([]));
     render(<EventFeed maxEvents={10} />);
     expect(screen.queryByText("No recent events")).toBeTruthy();
   });
 
   it("GlobalCupEventFeed renders only GLOBAL_CUP events", () => {
-    render(<GlobalCupEventFeed />);
+    renderFeed(<GlobalCupEventFeed />);
     expect(screen.queryByText("Event e1")).toBeTruthy();
     expect(screen.queryByText("Event e4")).toBeTruthy();
     expect(screen.queryByText("Event e2")).toBeNull();
@@ -126,40 +138,57 @@ describe("EventFeed filtering", () => {
   });
 });
 
-describe("EventFeed clickable entities and dialog", () => {
-  function mockStore(workerWorld: any) {
-    const state = { workerWorld };
-    vi.mocked(useGameStore).mockImplementation((selector: any) =>
-      selector ? selector(state) : state
-    );
-  }
-
+describe("EventFeed world-source regression (WS4)", () => {
   afterEach(() => {
     cleanup();
     vi.clearAllMocks();
   });
 
+  it("renders events from state.world — the exact live defect: workerWorld is null in interactive play while state.world is populated", () => {
+    // No gameStore workerWorld exists in this test at all — the component
+    // must not depend on it. Before WS4 this rendered "No recent events".
+    const events = [makeEvent("e1", "BASHO_STATUS", "notable", 2026, 10)];
+    mockWorld(worldWithEvents(events));
+    render(<EventFeed maxEvents={10} />);
+    expect(screen.queryByText("Event e1")).toBeTruthy();
+    expect(screen.queryByText("No recent events")).toBeNull();
+  });
+
+  it("handles a null world without crashing", () => {
+    mockWorld(null);
+    render(<EventFeed maxEvents={10} />);
+    expect(screen.queryByText("No recent events")).toBeTruthy();
+  });
+});
+
+describe("EventFeed clickable entities and dialog", () => {
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+  });
+
+  function renderWithEvents(events: EngineEvent[]) {
+    mockWorld(worldWithEvents(events));
+    return render(<EventFeed maxEvents={10} />);
+  }
+
   it("renders entity links in event title", () => {
-    const events = [
+    renderWithEvents([
       makeEvent("e1", "BASHO_STATUS", "notable", 2026, 10, {
         title: "[[rikishi:r-1:Asanoyama]] wins by yorikiri",
       }),
-    ];
-    mockStore({ narrative: { events: { version: "1.0.0", log: events, dedupe: {} } } });
-    render(<EventFeed maxEvents={10} />);
+    ]);
     const link = screen.getByTestId("router-link");
     expect(link.getAttribute("href")).toBe("/rikishi/r-1");
     expect(screen.getByText("Asanoyama")).toBeTruthy();
   });
 
   it("renders entity links in event summary", () => {
-    const events = [
+    renderWithEvents([
       makeEvent("e1", "BASHO_STATUS", "notable", 2026, 10, {
         summary: "Defeated [[rikishi:r-2:Takakeisho]] in a decisive bout",
       }),
-    ];
-    mockStore({ narrative: { events: { version: "1.0.0", log: events, dedupe: {} } } });
-    render(<EventFeed maxEvents={10} />);
+    ]);
     const links = screen.getAllByTestId("router-link");
     const takakeishoLink = links.find((l) => l.getAttribute("href") === "/rikishi/r-2");
     expect(takakeishoLink).toBeTruthy();
@@ -167,9 +196,7 @@ describe("EventFeed clickable entities and dialog", () => {
   });
 
   it("clicking an event opens EventDetailDialog", () => {
-    const events = [makeEvent("e1", "BASHO_STATUS", "notable", 2026, 10)];
-    mockStore({ narrative: { events: { version: "1.0.0", log: events, dedupe: {} } } });
-    render(<EventFeed maxEvents={10} />);
+    renderWithEvents([makeEvent("e1", "BASHO_STATUS", "notable", 2026, 10)]);
     const items = screen.getAllByRole("button");
     fireEvent.click(items[0]);
     expect(screen.getByTestId("event-detail-dialog")).toBeTruthy();
@@ -178,9 +205,7 @@ describe("EventFeed clickable entities and dialog", () => {
   });
 
   it("EventDetailDialog close button works", () => {
-    const events = [makeEvent("e1", "BASHO_STATUS", "notable", 2026, 10)];
-    mockStore({ narrative: { events: { version: "1.0.0", log: events, dedupe: {} } } });
-    render(<EventFeed maxEvents={10} />);
+    renderWithEvents([makeEvent("e1", "BASHO_STATUS", "notable", 2026, 10)]);
     const items = screen.getAllByRole("button");
     fireEvent.click(items[0]);
     expect(screen.getByTestId("event-detail-dialog")).toBeTruthy();
@@ -189,9 +214,7 @@ describe("EventFeed clickable entities and dialog", () => {
   });
 
   it("keyboard activation opens dialog", () => {
-    const events = [makeEvent("e1", "BASHO_STATUS", "notable", 2026, 10)];
-    mockStore({ narrative: { events: { version: "1.0.0", log: events, dedupe: {} } } });
-    render(<EventFeed maxEvents={10} />);
+    renderWithEvents([makeEvent("e1", "BASHO_STATUS", "notable", 2026, 10)]);
     const items = screen.getAllByRole("button");
     fireEvent.keyDown(items[0], { key: "Enter" });
     expect(screen.getByTestId("event-detail-dialog")).toBeTruthy();

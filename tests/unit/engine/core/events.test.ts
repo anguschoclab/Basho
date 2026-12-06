@@ -414,7 +414,7 @@ describe("events.test.ts - Helpers & Cleanup", () => {
       const noiseCount = MAX_LIVE_EVENT_LOG + EVENT_LOG_TRIM_SLACK + 10;
       for (let i = 0; i < noiseCount; i++) {
         logEngineEvent(world, {
-          type: "TRAINING_STAT_DELTA" as EngineEventType,
+          type: "TRAINING_UPDATE" as EngineEventType,
           category: "training",
           title: `noise-${i}`,
           summary: "n",

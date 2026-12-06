@@ -53,6 +53,11 @@ function mockUseGame(world: Partial<WorldState> | null) {
 function mockStore(world: Partial<WorldState> | null) {
   vi.mocked(useGameStore).mockImplementation(((sel: (s: unknown) => unknown) =>
     sel({ workerWorld: world, sendCommand: vi.fn() })) as never);
+  // WS4: presentation components read the canonical UI world via useGame,
+  // not the workerWorld sync artifact.
+  vi.mocked(GameContext.useGame).mockReturnValue({
+    state: { world: { runtime: {}, recruitment: {}, economy: {}, ...(world ?? {}) } },
+  } as ReturnType<typeof GameContext.useGame>);
 }
 
 afterEach(() => {

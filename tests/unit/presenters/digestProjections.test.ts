@@ -3,6 +3,14 @@ import { buildWeeklyDigest } from "@/presenters/projections/digestProjections";
 import { makeMockWorld } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 import type { EngineEvent } from "@/engine/types/events";
+import type { WeeklyTrainingDelta } from "@/engine/types/training";
+
+/**
+ * WS2 — the digest Training Report reads the structured
+ * `world.training.weeklyStatDeltas` channel instead of querying
+ * TRAINING_STAT_DELTA events (which no longer exist — they were pure
+ * telemetry polluting the narrative log at ~30% of total event volume).
+ */
 
 function makeEvent(overrides: Partial<EngineEvent> & { id: string; type: string }): EngineEvent {
   const { id, type, ...rest } = overrides;
@@ -25,40 +33,38 @@ function makeEvent(overrides: Partial<EngineEvent> & { id: string; type: string 
   } as EngineEvent;
 }
 
-function makeWorldWithEvents(
-  events: EngineEvent[],
+function makeDelta(overrides: Partial<WeeklyTrainingDelta> = {}): WeeklyTrainingDelta {
+  return {
+    year: 2025,
+    week: 5,
+    heyaId: "h1",
+    rikishiId: "r1",
+    shikona: "Wrestler-r1",
+    focus: "neutral",
+    intensity: "balanced",
+    deltas: { power: 0.3, speed: 0.2 },
+    ...overrides,
+  };
+}
+
+function makeDigestWorld(
+  deltas: WeeklyTrainingDelta[],
+  events: EngineEvent[] = [],
   overrides: Partial<WorldState> = {}
 ): WorldState {
-  const world = makeMockWorld({
+  return makeMockWorld({
     week: 5,
     year: 2025,
     playerHeyaId: "h1",
-    events: { version: "1.0.0", log: events, dedupe: {} } as any,
+    events: { version: "1.0.0", log: events, dedupe: {} } as never,
+    training: { weeklyStatDeltas: deltas } as never,
     ...overrides,
   });
-  return world;
 }
 
-describe("buildWeeklyDigest — Training Report section", () => {
-  it("includes training-report section when TRAINING_STAT_DELTA events exist for player's heya this week", () => {
-    const events = [
-      makeEvent({
-        id: "ev1",
-        type: "TRAINING_STAT_DELTA",
-        week: 5,
-        heyaId: "h1",
-        rikishiId: "r1",
-        title: "Wrestler-r1 — Training Gains",
-        summary: "power +0.3, speed +0.2",
-        data: {
-          shikona: "Wrestler-r1",
-          title: "Wrestler-r1 — Training Gains",
-          summary: "power +0.3, speed +0.2",
-        },
-      }),
-    ];
-
-    const world = makeWorldWithEvents(events);
+describe("buildWeeklyDigest — Training Report section (structured channel)", () => {
+  it("includes training-report section when player-heya deltas exist for this week", () => {
+    const world = makeDigestWorld([makeDelta()]);
     const digest = buildWeeklyDigest(world);
 
     expect(digest).not.toBeNull();
@@ -69,33 +75,16 @@ describe("buildWeeklyDigest — Training Report section", () => {
     expect(section!.items[0].kind).toBe("training");
     expect(section!.items[0].title).toBe("Wrestler-r1");
     expect(section!.items[0].detail).toContain("power +0.3");
+    expect(section!.items[0].detail).toContain("speed +0.2");
+    expect(section!.items[0].rikishiId).toBe("r1");
+    expect(section!.items[0].heyaId).toBe("h1");
   });
 
-  it("excludes TRAINING_STAT_DELTA events from other heyas", () => {
-    const events = [
-      makeEvent({
-        id: "ev1",
-        type: "TRAINING_STAT_DELTA",
-        week: 5,
-        heyaId: "h1",
-        rikishiId: "r1",
-        title: "R1 — Training Gains",
-        summary: "power +0.3",
-        data: { shikona: "R1", title: "R1 — Training Gains", summary: "power +0.3" },
-      }),
-      makeEvent({
-        id: "ev2",
-        type: "TRAINING_STAT_DELTA",
-        week: 5,
-        heyaId: "h2",
-        rikishiId: "r2",
-        title: "R2 — Training Gains",
-        summary: "power +0.5",
-        data: { shikona: "R2", title: "R2 — Training Gains", summary: "power +0.5" },
-      }),
-    ];
-
-    const world = makeWorldWithEvents(events);
+  it("excludes deltas from other heyas", () => {
+    const world = makeDigestWorld([
+      makeDelta({ rikishiId: "r1", shikona: "R1", heyaId: "h1" }),
+      makeDelta({ rikishiId: "r2", shikona: "R2", heyaId: "h2" }),
+    ]);
     const digest = buildWeeklyDigest(world);
 
     const section = digest!.sections.find((s) => s.id === "training-report");
@@ -104,31 +93,11 @@ describe("buildWeeklyDigest — Training Report section", () => {
     expect(section!.items[0].title).toBe("R1");
   });
 
-  it("excludes TRAINING_STAT_DELTA events from prior weeks", () => {
-    const events = [
-      makeEvent({
-        id: "ev1",
-        type: "TRAINING_STAT_DELTA",
-        week: 5,
-        heyaId: "h1",
-        rikishiId: "r1",
-        title: "R1 — Training Gains",
-        summary: "power +0.3",
-        data: { shikona: "R1", title: "R1 — Training Gains", summary: "power +0.3" },
-      }),
-      makeEvent({
-        id: "ev2",
-        type: "TRAINING_STAT_DELTA",
-        week: 4,
-        heyaId: "h1",
-        rikishiId: "r2",
-        title: "R2 — Training Gains",
-        summary: "speed +0.4",
-        data: { shikona: "R2", title: "R2 — Training Gains", summary: "speed +0.4" },
-      }),
-    ];
-
-    const world = makeWorldWithEvents(events);
+  it("excludes deltas from prior weeks", () => {
+    const world = makeDigestWorld([
+      makeDelta({ rikishiId: "r1", shikona: "R1", week: 5 }),
+      makeDelta({ rikishiId: "r2", shikona: "R2", week: 4 }),
+    ]);
     const digest = buildWeeklyDigest(world);
 
     const section = digest!.sections.find((s) => s.id === "training-report");
@@ -137,95 +106,42 @@ describe("buildWeeklyDigest — Training Report section", () => {
     expect(section!.items[0].title).toBe("R1");
   });
 
-  it("does not duplicate TRAINING_STAT_DELTA in generic training section", () => {
-    const events = [
-      makeEvent({
-        id: "ev1",
-        type: "TRAINING_STAT_DELTA",
-        week: 5,
-        heyaId: "h1",
-        rikishiId: "r1",
-        title: "R1 — Training Gains",
-        summary: "power +0.3",
-        data: { shikona: "R1", title: "R1 — Training Gains", summary: "power +0.3" },
-      }),
-      makeEvent({
-        id: "ev2",
-        type: "TRAINING_UPDATE",
-        week: 5,
-        heyaId: "h1",
-        rikishiId: "r2",
-        title: "R2 milestone",
-        summary: "Power threshold crossed",
-        data: { shikona: "R2", title: "R2 milestone", summary: "Power threshold crossed" },
-      }),
-    ];
-
-    const world = makeWorldWithEvents(events);
-    const digest = buildWeeklyDigest(world);
-
-    const trainingReport = digest!.sections.find((s) => s.id === "training-report");
-    expect(trainingReport).toBeDefined();
-    expect(trainingReport!.items).toHaveLength(1);
-    expect(trainingReport!.items[0].title).toBe("R1");
-
-    const genericTraining = digest!.sections.find((s) => s.id === "training");
-    if (genericTraining) {
-      const hasDelta = genericTraining.items.some((i) => i.title.includes("R1"));
-      expect(hasDelta).toBe(false);
-    }
-  });
-
-  it("counts.trainingEvents includes TRAINING_STAT_DELTA", () => {
-    const events = [
-      makeEvent({
-        id: "ev1",
-        type: "TRAINING_STAT_DELTA",
-        week: 5,
-        heyaId: "h1",
-        rikishiId: "r1",
-        title: "R1 — Training Gains",
-        summary: "power +0.3",
-        data: { shikona: "R1", title: "R1 — Training Gains", summary: "power +0.3" },
-      }),
-      makeEvent({
-        id: "ev2",
-        type: "TRAINING_UPDATE",
-        week: 5,
-        heyaId: "h1",
-        rikishiId: "r2",
-        title: "R2 milestone",
-        summary: "Power threshold crossed",
-        data: { shikona: "R2", title: "R2 milestone", summary: "Power threshold crossed" },
-      }),
-    ];
-
-    const world = makeWorldWithEvents(events);
-    const digest = buildWeeklyDigest(world);
-
-    expect(digest!.counts.trainingEvents).toBeGreaterThanOrEqual(2);
-  });
-
-  it("no training-report section when no TRAINING_STAT_DELTA events", () => {
-    const world = makeWorldWithEvents([]);
+  it("excludes deltas from prior years even in the same week number", () => {
+    const world = makeDigestWorld([makeDelta({ rikishiId: "r1", shikona: "R1", year: 2024, week: 5 })]);
     const digest = buildWeeklyDigest(world);
 
     const section = digest!.sections.find((s) => s.id === "training-report");
     expect(section).toBeUndefined();
   });
 
-  it("training section excludes TRAINING_STAT_DELTA and includes other training events in order", () => {
-    const events = [
-      makeEvent({
-        id: "t1",
-        type: "TRAINING_STAT_DELTA",
+  it("negative deltas render with their sign", () => {
+    const world = makeDigestWorld([makeDelta({ deltas: { power: 0.4, stamina: -0.2 } })]);
+    const digest = buildWeeklyDigest(world);
+
+    const section = digest!.sections.find((s) => s.id === "training-report");
+    expect(section!.items[0].detail).toContain("power +0.4");
+    expect(section!.items[0].detail).toContain("stamina -0.2");
+  });
+
+  it("no training-report section when weeklyStatDeltas is empty or absent", () => {
+    for (const training of [
+      { weeklyStatDeltas: [] },
+      {},
+    ] as never[]) {
+      const world = makeMockWorld({
         week: 5,
-        heyaId: "h1",
-        rikishiId: "r1",
-        title: "R1 — Training Gains",
-        summary: "power +0.3",
-        data: { shikona: "R1", title: "R1 — Training Gains", summary: "power +0.3" },
-      }),
+        year: 2025,
+        playerHeyaId: "h1",
+        events: { version: "1.0.0", log: [], dedupe: {} } as never,
+        training,
+      });
+      const digest = buildWeeklyDigest(world);
+      expect(digest!.sections.find((s) => s.id === "training-report")).toBeUndefined();
+    }
+  });
+
+  it("training section contains real training events (milestones, medical) in order", () => {
+    const events = [
       makeEvent({
         id: "t2",
         type: "TRAINING_UPDATE",
@@ -234,17 +150,7 @@ describe("buildWeeklyDigest — Training Report section", () => {
         rikishiId: "r2",
         title: "R2 milestone",
         summary: "Power threshold crossed",
-        data: { shikona: "R2", title: "R2 milestone", summary: "Power threshold crossed" },
-      }),
-      makeEvent({
-        id: "t3",
-        type: "TRAINING_STAT_DELTA",
-        week: 5,
-        heyaId: "h1",
-        rikishiId: "r3",
-        title: "R3 — Training Gains",
-        summary: "speed +0.2",
-        data: { shikona: "R3", title: "R3 — Training Gains", summary: "speed +0.2" },
+        data: {},
       }),
       makeEvent({
         id: "t4",
@@ -259,14 +165,35 @@ describe("buildWeeklyDigest — Training Report section", () => {
       }),
     ];
 
-    const world = makeWorldWithEvents(events);
+    const world = makeDigestWorld([makeDelta()], events);
     const digest = buildWeeklyDigest(world);
 
     const training = digest!.sections.find((s) => s.id === "training");
     expect(training).toBeDefined();
     const ids = training!.items.map((i) => i.id);
-    expect(ids).toEqual(["t4", "t2"]); // STAT_DELTA entries dropped, order preserved (queryEvents returns most-recent-first)
+    expect(ids).toEqual(["t4", "t2"]); // order preserved (most-recent-first)
     expect(training!.items.every((i) => i.kind === "training")).toBe(true);
-    expect(training!.items.find((i) => i.id === "t2")?.title).toBe("R2 milestone");
+  });
+
+  it("counts.trainingEvents reflects only real training events, never stat telemetry", () => {
+    const events = [
+      makeEvent({
+        id: "t2",
+        type: "TRAINING_UPDATE",
+        week: 5,
+        heyaId: "h1",
+        rikishiId: "r2",
+        title: "R2 milestone",
+        summary: "Power threshold crossed",
+        data: {},
+      }),
+    ];
+
+    const world = makeDigestWorld([makeDelta(), makeDelta({ rikishiId: "r2" })], events);
+    const digest = buildWeeklyDigest(world);
+
+    // Two delta records exist in the channel but are NOT events — the
+    // count must reflect only the single TRAINING_UPDATE event.
+    expect(digest!.counts.trainingEvents).toBe(1);
   });
 });

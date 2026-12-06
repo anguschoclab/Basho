@@ -17,6 +17,7 @@ import {
   BashoWidget,
   ObjectivesWidget,
   AchievementsWidget,
+  NewsWidget,
 } from "@/components/dashboard/index";
 import { NakabiHighlightCard } from "@/components/basho/NakabiHighlightCard";
 import { projectNakabi } from "@/presenters/projections/nakabiProjections";
@@ -146,6 +147,7 @@ export function DashboardBashoColumn({ world }: { world: WorldState }) {
       {nakabiProjection.isNakabiDay && nakabiProjection.summary && (
         <NakabiHighlightCard projection={nakabiProjection} />
       )}
+      <NewsWidget />
     </div>
   );
 }

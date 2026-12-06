@@ -13,6 +13,8 @@ import { shouldHaltAdvance } from "@/engine/npc/decision/shouldHaltAdvance";
 import { clearQueryCaches } from "@/engine/core/queries";
 import { getHeyaRosterTarget } from "@/engine/generation/RecruitmentController";
 import { applyOyakataCreationConfig } from "@/engine/generation/applyOyakataConfig";
+import { resolveImpacts } from "@/engine/core/ImpactResolver";
+import { issueYearlyObjectives } from "@/engine/objectives/ObjectivesService";
 import type { WorkerRuntime } from "@/engine/worker/runtime";
 import type { CommandHandlerMap } from "@/engine/worker/commands/types";
 import type { CommandResult } from "@/engine/worker/types";
@@ -49,6 +51,12 @@ function generateWorld(opts: {
   if (opts.playerConfig?.oyakataConfig && world.playerHeyaId) {
     world = applyOyakataCreationConfig(world, world.playerHeyaId, opts.playerConfig.oyakataConfig);
   }
+  // Career-start objectives: previously issued only at the first yearly
+  // boundary, leaving the entire first year directionless. Issuing here —
+  // after applyOyakataCreationConfig writes settings.careerMode, so the
+  // service's career/sandbox gate reads the final mode — is idempotent
+  // (issuedYear skip), so the first January boundary will not double-issue.
+  world = resolveImpacts(world, [issueYearlyObjectives(world)]);
   return world;
 }
 
