@@ -1,0 +1,253 @@
+/**
+ * swissCore.ts
+ * ============
+ * Unified Swiss pairing orchestration shared by SwissAlgorithm (15-day
+ * sekitori) and LowerDivisionSwiss (7-bout divisions + juryo crossover) —
+ * the messiness-audit dedup of 114 duplicated lines woven through 6 clone
+ * pairs. Owns:
+ *
+ *   - swissBanzukeOrdinal / swissPairOrdinal — canonical seniority ordering
+ *     with the even-day west-priority alternation
+ *   - pairByProximity — greedy rank-proximity scan + forced fallback
+ *   - pairWinBuckets — win-bucket construction, odd-bucket pull-up,
+ *     best-score in-bucket pairing, leftover forced sweep
+ *
+ * UNIFICATION (approved behavior change): lower divisions and juryo now use
+ * the same pairing policy as sekitori — canonical rankSeniority ordinals
+ * (fixing the inverted juryo/makushita ordering in crossover pools), the
+ * even-day west-priority alternation (behaviorally relevant for juryo,
+ * which fights even days; true lower divisions fight odd days only), and
+ * best-score in-bucket partner selection. Sekitori-only hooks (gauntlet,
+ * hot-streak, yokozuna backload) and the lower-only day-13 kachi-koshi
+ * priority stay in the respective builders, mutating the caller-owned
+ * paired/pulledUp state before these cores run.
+ */
+
+import type { BashoState } from "@/engine/types/basho";
+import type { Rikishi } from "@/engine/types/rikishi";
+import { scorePairing, type MatchPairing } from "@/engine/matchmaking/MatchmakingPhases";
+import { tryPair, type TryPairOptions } from "@/engine/matchmaking/swissShared";
+import { rankSeniority } from "@/constants/engine/rankDisplay";
+import {
+  SWISS_RANK_DEFAULT,
+  RANK_NUMBER_MULTIPLIER,
+  SIDE_EAST_OFFSET,
+  SIDE_WEST_OFFSET,
+  PROXIMITY_OFFSET_START,
+  PROXIMITY_OFFSET_MAX,
+} from "@/constants/engine/matchmaking";
+
+// ── Banzuke ordinals ─────────────────────────────────────────────────────────
+
+/**
+ * Canonical Swiss banzuke ordinal — rankSeniority × 100 base, leaving
+ * rank-number + side room below the next rank. Lower values indicate higher
+ * rank. Unified across sekitori and lower divisions: within a single
+ * division the ordering is identical to the retired lower-division map
+ * (constant offset), and mixed juryo-crossover pools now order juryo ahead
+ * of makushita callups instead of the inverted 9000-default.
+ */
+export function swissBanzukeOrdinal(r: Rikishi): number {
+  const seniority = rankSeniority(r.rank);
+  const base = seniority > 9 ? SWISS_RANK_DEFAULT : seniority * 100;
+  const num = typeof r.rankNumber === "number" ? r.rankNumber : 1;
+  const side = r.side === "east" ? SIDE_EAST_OFFSET : SIDE_WEST_OFFSET;
+  return base + num * RANK_NUMBER_MULTIPLIER + side;
+}
+
+/**
+ * Even-day west priority: within a rank number, the east man takes pairing
+ * priority on odd days and the west man on even days (the real torikumi
+ * alternation). Used for pairing-priority queues; seniority ordering keeps
+ * the east-first convention.
+ */
+export function swissPairOrdinal(r: Rikishi, day: number): number {
+  if (day % 2 !== 0) return swissBanzukeOrdinal(r);
+  const flipped: Rikishi = { ...r, side: r.side === "east" ? "west" : "east" };
+  return swissBanzukeOrdinal(flipped);
+}
+
+// ── Proximity pairing ────────────────────────────────────────────────────────
+
+/**
+ * Greedy rank-proximity pairing over a pool sorted by pairing ordinal:
+ * each unpaired rikishi tries the nearest unpaired candidates within the
+ * proximity offset window, then — as a last resort under the same hard
+ * rules — the first remaining partner who passes scorePairing. Stablemate
+ * and rematch bars are never overridden, so a rikishi with no legal partner
+ * stays unpaired. Mutates `paired`.
+ */
+export function pairByProximity(
+  basho: BashoState,
+  pool: Rikishi[],
+  facedSet: Set<string>,
+  paired: Set<string>,
+  tryOpts?: TryPairOptions
+): MatchPairing[] {
+  const pairings: MatchPairing[] = [];
+  const day = tryOpts?.day ?? basho.day ?? 1;
+
+  const sorted = [...pool].sort((a, b) => swissPairOrdinal(a, day) - swissPairOrdinal(b, day));
+
+  for (let i = 0; i < sorted.length; i++) {
+    const a = sorted[i];
+    if (paired.has(a.id)) continue;
+
+    let matched = false;
+    for (
+      let offset = PROXIMITY_OFFSET_START;
+      offset <= PROXIMITY_OFFSET_MAX && i + offset < sorted.length;
+      offset++
+    ) {
+      const b = sorted[i + offset];
+      if (paired.has(b.id)) continue;
+      const p = tryPair(basho, a, b, facedSet, paired, tryOpts);
+      if (p) {
+        pairings.push({ ...p, reasons: [...p.reasons, "rank_proximity"] });
+        paired.add(a.id);
+        paired.add(b.id);
+        matched = true;
+        break;
+      }
+    }
+
+    if (!matched) {
+      for (let j = i + 1; j < sorted.length; j++) {
+        const b = sorted[j];
+        if (paired.has(b.id)) continue;
+        // Hard rules apply even at the last resort: no rematches outside
+        // ketteisen, and stablemates never meet.
+        const forced = scorePairing({
+          basho,
+          a,
+          b,
+          day,
+          facedPairs: facedSet,
+          rules: tryOpts?.rules,
+        });
+        if (forced) {
+          pairings.push({ ...forced, reasons: [...forced.reasons, "forced"] });
+          paired.add(a.id);
+          paired.add(b.id);
+          break;
+        }
+      }
+    }
+  }
+
+  return pairings;
+}
+
+// ── Win-bucket Swiss pairing ─────────────────────────────────────────────────
+
+/**
+ * Swiss win-bucket pairing: group unpaired rikishi by wins, iterate buckets
+ * strongest-first, pull the highest-ranked unpaired rikishi up from the next
+ * lower bucket when a bucket is odd, and pair within buckets by best
+ * scorePairing score. Leftovers get one forced sweep under the same hard
+ * rules — stablemate and rematch bars are never overridden, so some rikishi
+ * may legitimately receive no bout (odd pools, same-heya blocks).
+ *
+ * Caller owns `paired`/`pulledUp` so format-specific pre-hooks (sekitori
+ * hot-streak pullups and yokozuna backloading, lower-division day-13
+ * kachi-koshi priority) mutate the same state before this runs.
+ */
+export function pairWinBuckets(
+  basho: BashoState,
+  pool: Rikishi[],
+  facedSet: Set<string>,
+  paired: Set<string>,
+  pulledUp: Set<string>,
+  day: number,
+  tryOpts?: TryPairOptions
+): MatchPairing[] {
+  const standings = basho.standings;
+  const pairings: MatchPairing[] = [];
+
+  const bucketMap = new Map<number, Rikishi[]>();
+  for (const r of pool) {
+    const rec = standings?.get(r.id) ?? { wins: 0, losses: 0 };
+    const wins = rec.wins;
+    if (!bucketMap.has(wins)) bucketMap.set(wins, []);
+    const bucket = bucketMap.get(wins);
+    if (bucket) bucket.push(r);
+  }
+
+  const bucketKeys = [...bucketMap.keys()].sort((a, b) => b - a);
+
+  for (let i = 0; i < bucketKeys.length; i++) {
+    const wins = bucketKeys[i];
+    const bucket: Rikishi[] = [];
+    for (const r of bucketMap.get(wins) ?? []) {
+      if (!paired.has(r.id)) bucket.push(r);
+    }
+    bucket.sort((a, b) => swissPairOrdinal(a, day) - swissPairOrdinal(b, day));
+
+    if (bucket.length % 2 !== 0) {
+      const lowerWins = bucketKeys[i + 1];
+      if (lowerWins !== undefined) {
+        const lowerBucket: Rikishi[] = [];
+        for (const r of bucketMap.get(lowerWins) ?? []) {
+          if (!paired.has(r.id) && !pulledUp.has(r.id)) lowerBucket.push(r);
+        }
+        lowerBucket.sort((a, b) => swissPairOrdinal(a, day) - swissPairOrdinal(b, day));
+        if (lowerBucket.length > 0) {
+          const extraFromBelow = lowerBucket[0];
+          pulledUp.add(extraFromBelow.id);
+          bucket.push(extraFromBelow);
+        }
+      }
+    }
+
+    for (let idx = 0; idx < bucket.length; idx++) {
+      const a = bucket[idx];
+      if (paired.has(a.id)) continue;
+      let bestPartner: Rikishi | undefined;
+      let bestPairing: MatchPairing | undefined;
+      for (let j = idx + 1; j < bucket.length; j++) {
+        const b = bucket[j];
+        if (paired.has(b.id)) continue;
+        const p = tryPair(basho, a, b, facedSet, paired, tryOpts);
+        if (p && (!bestPairing || p.score > bestPairing.score)) {
+          bestPartner = b;
+          bestPairing = p;
+        }
+      }
+      if (bestPartner && bestPairing) {
+        pairings.push(bestPairing);
+        paired.add(a.id);
+        paired.add(bestPartner.id);
+      }
+    }
+  }
+
+  const unpaired: Rikishi[] = [];
+  for (const r of pool) {
+    if (!paired.has(r.id)) unpaired.push(r);
+  }
+  const claimed = new Set<string>();
+  for (let i = 0; i < unpaired.length; i++) {
+    const a = unpaired[i];
+    if (claimed.has(a.id)) continue;
+    for (let j = i + 1; j < unpaired.length; j++) {
+      const b = unpaired[j];
+      if (claimed.has(b.id)) continue;
+      const forced = scorePairing({
+        basho,
+        a,
+        b,
+        day,
+        facedPairs: facedSet,
+        rules: tryOpts?.rules,
+      });
+      if (forced) {
+        claimed.add(a.id);
+        claimed.add(b.id);
+        pairings.push({ ...forced, reasons: [...forced.reasons, "forced"] });
+        break;
+      }
+    }
+  }
+
+  return pairings;
+}

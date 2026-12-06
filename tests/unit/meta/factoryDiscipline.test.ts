@@ -177,6 +177,7 @@ const ALLOWED_LOCAL_FACTORIES = new Set([
   "unit/engine/banzuke/specialPrizes.test.ts",
   "unit/engine/bout/bashoMatchIndex.test.ts",
   "unit/engine/bout/physicsTrio.characterization.test.ts",
+  "unit/engine/bout/battleShared.characterization.test.ts",
   "unit/engine/core/idIntegrity.test.ts",
   "unit/engine/economy/SponsorContractService.hints.test.ts",
   "unit/engine/economy/SponsorContractService.test.ts",

@@ -20,215 +20,51 @@ import type { Rikishi } from "@/engine/types/rikishi";
 import type { RivalriesState } from "@/constants/engine/rivalry";
 import { EIGHTH_BOUT_DAY } from "@/constants/engine/matchmaking";
 import {
-  scorePairing,
   type MatchPairing,
   type MatchmakingRules,
 } from "@/engine/matchmaking/MatchmakingPhases";
 import { toIdMap } from "@/engine/utils/index";
 import { buildFacedSet, tryPair, type TryPairOptions } from "@/engine/matchmaking/swissShared";
+import {
+  swissPairOrdinal,
+  pairByProximity,
+  pairWinBuckets,
+} from "@/engine/matchmaking/swissCore";
 
-// ── Banzuke ordinal helpers ────────────────────────────────────────────────────
-
-const DIVISION_ORDINAL: Record<string, number> = {
-  makushita: 0,
-  sandanme: 100,
-  jonidan: 200,
-  jonokuchi: 300,
-};
-
-function banzukeOrdinal(r: Rikishi): number {
-  const base = DIVISION_ORDINAL[r.division] ?? 9000;
-  const num = typeof r.rankNumber === "number" ? r.rankNumber : 1;
-  const side = r.side === "east" ? 0 : 1;
-  return base + num * 2 + side;
-}
-
-// ── Phase 1 — Days 1–2: Rank-Based Matching ─────────────────────────────────────
+// ── Phase 2 pre-hook — Day 13: 3-3 kachi-koshi priority ─────────────────────
 
 /**
- * Phase 1 — Days 1–2: Rank-Based Matching.
- *
- * Simple proximity matching based on banzuke rank.
- * Sort by banzuke ordinal and pair i with i+1 (offset up to 3 to dodge heya conflicts).
+ * Day 13 (the eighth/deciding bout for 7-bout divisions): pair 3-3 rikishi
+ * adjacently in ordinal order before the general win-bucket machinery runs.
+ * Lower-division-specific — sekitori has its own contender phases.
+ * Mutates `paired`.
  */
-function phase1(
+function pairKachiKoshiPriority(
   basho: BashoState,
   pool: Rikishi[],
   facedSet: Set<string>,
-  tryOpts?: TryPairOptions
-): MatchPairing[] {
-  const paired = new Set<string>();
-  const pairings: MatchPairing[] = [];
-
-  const sorted = [...pool].sort((a, b) => banzukeOrdinal(a) - banzukeOrdinal(b));
-
-  for (let i = 0; i < sorted.length; i++) {
-    const a = sorted[i];
-    if (paired.has(a.id)) continue;
-
-    let matched = false;
-    for (let offset = 1; offset <= 3 && i + offset < sorted.length; offset++) {
-      const b = sorted[i + offset];
-      if (paired.has(b.id)) continue;
-      const p = tryPair(basho, a, b, facedSet, paired, tryOpts);
-      if (p) {
-        pairings.push({ ...p, reasons: [...p.reasons, "rank_proximity"] });
-        paired.add(a.id);
-        paired.add(b.id);
-        matched = true;
-        break;
-      }
-    }
-
-    if (!matched) {
-      for (let j = i + 1; j < sorted.length; j++) {
-        const b = sorted[j];
-        if (paired.has(b.id)) continue;
-        // Hard rules apply even at the last resort: no rematches outside
-        // ketteisen, and stablemates never meet.
-        const forced = scorePairing({
-          basho,
-          a,
-          b,
-          facedPairs: facedSet,
-        });
-        if (forced) {
-          pairings.push({ ...forced, reasons: [...forced.reasons, "forced"] });
-          paired.add(a.id);
-          paired.add(b.id);
-          break;
-        }
-      }
-    }
-  }
-
-  return pairings;
-}
-
-// ── Phase 2 — Days 3–7: Swiss win-bucket pairing ─────────────────────────────
-
-/**
- * Phase 2 — Days 3–13: Swiss win-bucket pairing.
- *
- * Group rikishi by win count and pair within buckets.
- * Prioritize 3-3 kachi-koshi bouts on Day 13 (the eighth/deciding bout).
- */
-function phase2(
-  basho: BashoState,
-  pool: Rikishi[],
-  facedSet: Set<string>,
+  paired: Set<string>,
   day: number,
   tryOpts?: TryPairOptions
 ): MatchPairing[] {
-  const standings = basho.standings;
-  const paired = new Set<string>();
   const pairings: MatchPairing[] = [];
-  const pulledUp = new Set<string>();
+  const standings = basho.standings;
 
-  const bucketMap = new Map<number, Rikishi[]>();
+  const threeThreePool: Rikishi[] = [];
   for (const r of pool) {
     const rec = standings?.get(r.id) ?? { wins: 0, losses: 0 };
-    const wins = rec.wins;
-    if (!bucketMap.has(wins)) bucketMap.set(wins, []);
-    const bucket = bucketMap.get(wins);
-    if (bucket) bucket.push(r);
+    if (rec.wins === 3 && !paired.has(r.id)) threeThreePool.push(r);
   }
+  threeThreePool.sort((a, b) => swissPairOrdinal(a, day) - swissPairOrdinal(b, day));
 
-  const bucketKeys = [...bucketMap.keys()].sort((a, b) => b - a);
-
-  // Day 13: Prioritize 3-3 kachi-koshi bouts — lower divisions fight
-  // odd-numbered basho days, so the eighth bout lands on day 13, not day 7.
-  if (day === EIGHTH_BOUT_DAY) {
-    const threeThreeBucket = bucketMap.get(3);
-    if (threeThreeBucket) {
-      const threeThreePool: Rikishi[] = [];
-      for (const r of threeThreeBucket) {
-        if (!paired.has(r.id)) threeThreePool.push(r);
-      }
-      threeThreePool.sort((a: Rikishi, b: Rikishi) => banzukeOrdinal(a) - banzukeOrdinal(b));
-
-      for (let i = 0; i < threeThreePool.length - 1; i += 2) {
-        const a = threeThreePool[i];
-        const b = threeThreePool[i + 1];
-        const p = tryPair(basho, a, b, facedSet, paired, tryOpts);
-        if (p) {
-          pairings.push({ ...p, reasons: [...p.reasons, "kachi_koshi_priority"] });
-          paired.add(a.id);
-          paired.add(b.id);
-        }
-      }
-    }
-  }
-
-  for (let i = 0; i < bucketKeys.length; i++) {
-    const wins = bucketKeys[i];
-    const bucket: Rikishi[] = [];
-    for (const r of bucketMap.get(wins) ?? []) {
-      if (!paired.has(r.id)) bucket.push(r);
-    }
-    bucket.sort((a, b) => banzukeOrdinal(a) - banzukeOrdinal(b));
-
-    let extraFromBelow: Rikishi | undefined;
-    if (bucket.length % 2 !== 0) {
-      const lowerWins = bucketKeys[i + 1];
-      if (lowerWins !== undefined) {
-        const lowerBucket: Rikishi[] = [];
-        for (const r of bucketMap.get(lowerWins) ?? []) {
-          if (!paired.has(r.id) && !pulledUp.has(r.id)) lowerBucket.push(r);
-        }
-        lowerBucket.sort((a, b) => banzukeOrdinal(a) - banzukeOrdinal(b));
-        if (lowerBucket.length > 0) {
-          extraFromBelow = lowerBucket[0];
-          pulledUp.add(extraFromBelow.id);
-          bucket.push(extraFromBelow);
-        }
-      }
-    }
-
-    for (let i = 0; i < bucket.length; i++) {
-      const a = bucket[i];
-      if (paired.has(a.id)) continue;
-      for (let j = i + 1; j < bucket.length; j++) {
-        const b = bucket[j];
-        if (paired.has(b.id)) continue;
-        const p = tryPair(basho, a, b, facedSet, paired, tryOpts);
-        if (p) {
-          pairings.push(p);
-          paired.add(a.id);
-          paired.add(b.id);
-          break;
-        }
-      }
-    }
-  }
-
-  const unpaired: Rikishi[] = [];
-  for (const r of pool) {
-    if (!paired.has(r.id)) unpaired.push(r);
-  }
-  // Last-resort sweep under the same hard rules: a leftover rikishi is
-  // paired with the first remaining partner who passes scorePairing —
-  // stablemate and rematch bars are never overridden, so some rikishi
-  // may legitimately receive no bout (odd pools, same-heya blocks).
-  const claimed = new Set<string>();
-  for (let i = 0; i < unpaired.length; i++) {
-    const a = unpaired[i];
-    if (claimed.has(a.id)) continue;
-    for (let j = i + 1; j < unpaired.length; j++) {
-      const b = unpaired[j];
-      if (claimed.has(b.id)) continue;
-      const forced = scorePairing({
-        basho,
-        a,
-        b,
-        facedPairs: facedSet,
-      });
-      if (forced) {
-        claimed.add(a.id);
-        claimed.add(b.id);
-        pairings.push({ ...forced, reasons: [...forced.reasons, "forced"] });
-        break;
-      }
+  for (let i = 0; i < threeThreePool.length - 1; i += 2) {
+    const a = threeThreePool[i];
+    const b = threeThreePool[i + 1];
+    const p = tryPair(basho, a, b, facedSet, paired, tryOpts);
+    if (p) {
+      pairings.push({ ...p, reasons: [...p.reasons, "kachi_koshi_priority"] });
+      paired.add(a.id);
+      paired.add(b.id);
     }
   }
 
@@ -402,13 +238,23 @@ export function buildLowerDivisionSwiss(
 
   const facedSet = buildFacedSet(basho);
   const day = options.day ?? basho.day ?? 1;
-  const tryOpts: TryPairOptions = { rivalriesState: options.rivalriesState, day };
+  const tryOpts: TryPairOptions = {
+    rivalriesState: options.rivalriesState,
+    day,
+    rules: options.rules,
+  };
 
   let raw: MatchPairing[];
   if (day <= 2) {
-    raw = phase1(basho, pool, facedSet, tryOpts);
+    raw = pairByProximity(basho, pool, facedSet, new Set(), tryOpts);
   } else {
-    raw = phase2(basho, pool, facedSet, day, tryOpts);
+    const paired = new Set<string>();
+    const pulledUp = new Set<string>();
+    raw = [];
+    if (day === EIGHTH_BOUT_DAY) {
+      raw.push(...pairKachiKoshiPriority(basho, pool, facedSet, paired, day, tryOpts));
+    }
+    raw.push(...pairWinBuckets(basho, pool, facedSet, paired, pulledUp, day, tryOpts));
   }
 
   // Apply drama labels for lower division narrative context (3.3)

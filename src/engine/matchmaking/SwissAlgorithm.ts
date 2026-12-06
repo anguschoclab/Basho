@@ -16,22 +16,23 @@ import type { Division } from "@/engine/types/banzuke";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { RivalriesState } from "@/constants/engine/rivalry";
 import {
-  scorePairing,
   type MatchPairing,
   type MatchmakingRules,
 } from "@/engine/matchmaking/MatchmakingPhases";
 import { applyDramaBudget } from "@/engine/matchmaking/DramaMatchmaker";
 import { pairKey, buildFacedSet, tryPair } from "@/engine/matchmaking/swissShared";
 import {
+  swissBanzukeOrdinal,
+  pairByProximity,
+  pairWinBuckets,
+} from "@/engine/matchmaking/swissCore";
+import {
   isSanyakuRank,
-  rankSeniority,
   isYokozunaOrOzekiRank,
   isLowerSanyakuRank,
 } from "@/constants/engine/rankDisplay";
 import {
-  SWISS_RANK_DEFAULT,
   M1_TO_M4_THRESHOLD,
-  PROXIMITY_OFFSET_MAX,
   HOT_STREAK_WINS_THRESHOLD,
   YOKOZUNA_BACKLOAD_WEEK1_SPLIT_DAY,
   YOKOZUNA_OZEKI_CLASH_START_DAY,
@@ -39,51 +40,13 @@ import {
   SWISS_PHASE1_END_DAY,
   SWISS_PHASE3_DAY,
   SWISS_KOREYORI_START_DAY,
-  RANK_NUMBER_MULTIPLIER,
-  SIDE_EAST_OFFSET,
-  SIDE_WEST_OFFSET,
-  PROXIMITY_OFFSET_START,
   FINALE_INDEX,
 } from "@/constants/engine/matchmaking";
 
 // ── Banzuke ordinal helpers ────────────────────────────────────────────────────
-
-/**
- * Swiss banzuke base per rank — the canonical seniority ordinal scaled by
- * 100, leaving rank-number + side room below the next rank. Lower values
- * indicate higher rank (yokozuna is highest).
- */
-const SWISS_RANK_BASE = (rank: string): number => {
-  const seniority = rankSeniority(rank);
-  return seniority > 9 ? SWISS_RANK_DEFAULT : seniority * 100;
-};
-
-/**
- * Calculates the banzuke ordinal for a rikishi.
- * Used for proximity-based pairing in Phase 1.
- *
- * @param {Rikishi} r - The rikishi to calculate ordinal for.
- * @returns {number} Ordinal value (lower = higher rank).
- */
-function banzukeOrdinal(r: Rikishi): number {
-  const base = SWISS_RANK_BASE(r.rank);
-  const num = typeof r.rankNumber === "number" ? r.rankNumber : 1;
-  const side = r.side === "east" ? SIDE_EAST_OFFSET : SIDE_WEST_OFFSET;
-  return base + num * RANK_NUMBER_MULTIPLIER + side;
-}
-
-/**
- * WS-10 — even-day west priority: within a rank number, the east man takes
- * pairing priority on odd days and the west man on even days (the real
- * torikumi alternation — the committee swaps who draws the nominally
- * tougher opponent). Used ONLY for pairing-priority queues (record buckets,
- * pull-up selection); seniority ordering keeps the east-first convention.
- */
-function pairOrdinal(r: Rikishi, day: number): number {
-  if (day % 2 !== 0) return banzukeOrdinal(r);
-  const flipped: Rikishi = { ...r, side: r.side === "east" ? "west" : "east" };
-  return banzukeOrdinal(flipped);
-}
+// Unified ordinals live in swissCore — `swissBanzukeOrdinal` reproduces the
+// retired local implementation byte-for-byte (rankSeniority × 100 base), and
+// `swissPairOrdinal` carries the even-day west-priority alternation.
 
 /** Checks if a rikishi is in san'yaku ranks (delegates to canonical helper). */
 const isSanyakuRikishi = (r: Rikishi): boolean => isSanyakuRank(r.rank);
@@ -105,7 +68,8 @@ function phase1(
   pool: Rikishi[],
   facedSet: Set<string>,
   day: number,
-  rivalriesState?: RivalriesState
+  rivalriesState?: RivalriesState,
+  rules?: Partial<MatchmakingRules>
 ): MatchPairing[] {
   const paired = new Set<string>();
   const pairings: MatchPairing[] = [];
@@ -118,10 +82,10 @@ function phase1(
     else if (isM1toM4(r)) upperJoi.push(r);
     else if (isLowerSanyakuRank(r.rank)) sanyakuLower.push(r);
   }
-  elite.sort((a, b) => banzukeOrdinal(a) - banzukeOrdinal(b));
-  upperJoi.sort((a, b) => banzukeOrdinal(a) - banzukeOrdinal(b));
+  elite.sort((a, b) => swissBanzukeOrdinal(a) - swissBanzukeOrdinal(b));
+  upperJoi.sort((a, b) => swissBanzukeOrdinal(a) - swissBanzukeOrdinal(b));
   // Komusubi before Sekiwake on late-week fallback so Yokozuna ramp inward.
-  sanyakuLower.sort((a, b) => banzukeOrdinal(b) - banzukeOrdinal(a));
+  sanyakuLower.sort((a, b) => swissBanzukeOrdinal(b) - swissBanzukeOrdinal(a));
 
   for (const e of elite) {
     if (paired.has(e.id)) continue;
@@ -161,53 +125,9 @@ function phase1(
   for (const r of pool) {
     if (!paired.has(r.id)) remaining.push(r);
   }
-  remaining.sort((a, b) => pairOrdinal(a, day) - pairOrdinal(b, day));
-
-  for (let i = 0; i < remaining.length; i++) {
-    const a = remaining[i];
-    if (paired.has(a.id)) continue;
-
-    let matched = false;
-    for (
-      let offset = PROXIMITY_OFFSET_START;
-      offset <= PROXIMITY_OFFSET_MAX && i + offset < remaining.length;
-      offset++
-    ) {
-      const b = remaining[i + offset];
-      if (paired.has(b.id)) continue;
-      const p = tryPair(basho, a, b, facedSet, paired, { rivalriesState, day });
-      if (p) {
-        pairings.push(p);
-        paired.add(a.id);
-        paired.add(b.id);
-        matched = true;
-        break;
-      }
-    }
-
-    if (!matched) {
-      for (let j = i + 1; j < remaining.length; j++) {
-        const b = remaining[j];
-        if (paired.has(b.id)) continue;
-        // Hard rules apply even at the last resort: no rematches outside
-        // ketteisen, and stablemates never meet — a rikishi left without
-        // a legal partner stays unpaired rather than forcing a violation.
-        const forced = scorePairing({
-          basho,
-          a,
-          b,
-          day,
-          facedPairs: facedSet,
-        });
-        if (forced) {
-          pairings.push({ ...forced, reasons: [...forced.reasons, "forced"] });
-          paired.add(a.id);
-          paired.add(b.id);
-          break;
-        }
-      }
-    }
-  }
+  pairings.push(
+    ...pairByProximity(basho, remaining, facedSet, paired, { rivalriesState, day, rules })
+  );
 
   return pairings;
 }
@@ -251,7 +171,7 @@ function pairYokozunaBackloaded(
   const standings = basho.standings;
   const yokozunas = pool
     .filter((r) => r.rank === "yokozuna" && !paired.has(r.id))
-    .sort((a, b) => banzukeOrdinal(a) - banzukeOrdinal(b));
+    .sort((a, b) => swissBanzukeOrdinal(a) - swissBanzukeOrdinal(b));
   if (yokozunas.length === 0) return pairings;
 
   // Reserve the top 2 unfaced yokozuna from meeting on Day 14 so they collide on Day 15 finale.
@@ -295,7 +215,7 @@ function pairYokozunaBackloaded(
       if (a.tier !== b.tier) return a.tier - b.tier;
       if (a.winDiff !== b.winDiff) return a.winDiff - b.winDiff;
       if (a.pairing.score !== b.pairing.score) return b.pairing.score - a.pairing.score;
-      return banzukeOrdinal(a.opp) - banzukeOrdinal(b.opp);
+      return swissBanzukeOrdinal(a.opp) - swissBanzukeOrdinal(b.opp);
     });
 
     const chosen = candidates[0];
@@ -315,29 +235,19 @@ function phase2(
   pool: Rikishi[],
   facedSet: Set<string>,
   day: number,
-  rivalriesState?: RivalriesState
+  rivalriesState?: RivalriesState,
+  rules?: Partial<MatchmakingRules>
 ): MatchPairing[] {
   const standings = basho.standings;
   const paired = new Set<string>();
   const pairings: MatchPairing[] = [];
   const pulledUp = new Set<string>();
 
-  const bucketMap = new Map<number, Rikishi[]>();
-  for (const r of pool) {
-    const rec = standings?.get(r.id) ?? { wins: 0, losses: 0 };
-    const wins = rec.wins;
-    if (!bucketMap.has(wins)) bucketMap.set(wins, []);
-    const bucket = bucketMap.get(wins);
-    if (bucket) bucket.push(r);
-  }
-
-  const bucketKeys = [...bucketMap.keys()].sort((a, b) => b - a);
-
   // Sanyaku order is static (banzukeOrdinal doesn't change mid-loop) — sort
   // once, then each pullup takes the first currently-unpaired entry.
   const sanyakuByRank = pool
     .filter(isSanyakuRikishi)
-    .sort((a, b) => banzukeOrdinal(a) - banzukeOrdinal(b));
+    .sort((a, b) => swissBanzukeOrdinal(a) - swissBanzukeOrdinal(b));
   for (const r of pool) {
     const rec = standings?.get(r.id) ?? { wins: 0, losses: 0 };
     if (rec.wins >= HOT_STREAK_WINS_THRESHOLD && rec.losses === 0 && !isSanyakuRikishi(r)) {
@@ -359,83 +269,9 @@ function phase2(
     pairings.push(...pairYokozunaBackloaded(basho, pool, day, facedSet, paired, rivalriesState));
   }
 
-  for (let i = 0; i < bucketKeys.length; i++) {
-    const wins = bucketKeys[i];
-    const bucket: Rikishi[] = [];
-    for (const r of bucketMap.get(wins) ?? []) {
-      if (!paired.has(r.id)) bucket.push(r);
-    }
-    bucket.sort((a, b) => pairOrdinal(a, day) - pairOrdinal(b, day));
-
-    let extraFromBelow: Rikishi | undefined;
-    if (bucket.length % 2 !== 0) {
-      const lowerWins = bucketKeys[i + 1];
-      if (lowerWins !== undefined) {
-        const lowerBucket: Rikishi[] = [];
-        for (const r of bucketMap.get(lowerWins) ?? []) {
-          if (!paired.has(r.id) && !pulledUp.has(r.id)) lowerBucket.push(r);
-        }
-        lowerBucket.sort((a, b) => pairOrdinal(a, day) - pairOrdinal(b, day));
-        if (lowerBucket.length > 0) {
-          extraFromBelow = lowerBucket[0];
-          pulledUp.add(extraFromBelow.id);
-          bucket.push(extraFromBelow);
-        }
-      }
-    }
-
-    for (let idx = 0; idx < bucket.length; idx++) {
-      const a = bucket[idx];
-      if (paired.has(a.id)) continue;
-      let bestPartner: Rikishi | undefined;
-      let bestPairing: MatchPairing | undefined;
-      for (let j = idx + 1; j < bucket.length; j++) {
-        const b = bucket[j];
-        if (paired.has(b.id)) continue;
-        const p = tryPair(basho, a, b, facedSet, paired, { rivalriesState, day });
-        if (p && (!bestPairing || p.score > bestPairing.score)) {
-          bestPartner = b;
-          bestPairing = p;
-        }
-      }
-      if (bestPartner && bestPairing) {
-        pairings.push(bestPairing);
-        paired.add(a.id);
-        paired.add(bestPartner.id);
-      }
-    }
-  }
-
-  const unpaired: Rikishi[] = [];
-  for (const r of pool) {
-    if (!paired.has(r.id)) unpaired.push(r);
-  }
-  // Last-resort sweep under the same hard rules: a leftover rikishi is
-  // paired with the first remaining partner who passes scorePairing —
-  // stablemate and rematch bars are never overridden, so some rikishi
-  // may legitimately receive no bout (odd pools, same-heya blocks).
-  const claimed = new Set<string>();
-  for (let i = 0; i < unpaired.length; i++) {
-    const a = unpaired[i];
-    if (claimed.has(a.id)) continue;
-    for (let j = i + 1; j < unpaired.length; j++) {
-      const b = unpaired[j];
-      if (claimed.has(b.id)) continue;
-      const forced = scorePairing({
-        basho,
-        a,
-        b,
-        day,
-        facedPairs: facedSet,
-      });
-      if (forced) {
-        claimed.add(a.id);
-        claimed.add(b.id);
-        pairings.push({ ...forced, reasons: [...forced.reasons, "forced"] });
-        break;
-      }
-    }
-  }
+  pairings.push(
+    ...pairWinBuckets(basho, pool, facedSet, paired, pulledUp, day, { rivalriesState, day, rules })
+  );
 
   return pairings;
 }
@@ -446,7 +282,7 @@ function remainingElites(pool: Rikishi[], paired: Set<string>): Rikishi[] {
   for (const r of pool) {
     if (isYokozunaOrOzekiRank(r.rank) && !paired.has(r.id)) elites.push(r);
   }
-  elites.sort((a, b) => banzukeOrdinal(a) - banzukeOrdinal(b));
+  elites.sort((a, b) => swissBanzukeOrdinal(a) - swissBanzukeOrdinal(b));
   return elites;
 }
 
@@ -536,7 +372,8 @@ function phaseContenders(
   pool: Rikishi[],
   facedSet: Set<string>,
   day: number,
-  rivalriesState?: RivalriesState
+  rivalriesState?: RivalriesState,
+  rules?: Partial<MatchmakingRules>
 ): MatchPairing[] {
   const standings = basho.standings;
   const paired = new Set<string>();
@@ -590,7 +427,7 @@ function phaseContenders(
   for (const r of pool) {
     if (!paired.has(r.id)) swissPool.push(r);
   }
-  const swissPairings = phase2(basho, swissPool, facedSet, day, rivalriesState);
+  const swissPairings = phase2(basho, swissPool, facedSet, day, rivalriesState, rules);
   return [...stepUpPairings, ...koreyoriPairings, ...swissPairings];
 }
 
@@ -601,7 +438,8 @@ function phase3(
   pool: Rikishi[],
   facedSet: Set<string>,
   day: number,
-  rivalriesState?: RivalriesState
+  rivalriesState?: RivalriesState,
+  rules?: Partial<MatchmakingRules>
 ): MatchPairing[] {
   const standings = basho.standings;
   const paired = new Set<string>();
@@ -623,7 +461,7 @@ function phase3(
     for (const r of pool) {
       if (isYokozunaOrOzekiRank(r.rank) && !paired.has(r.id)) gatekeepers.push(r);
     }
-    const gatekeeper = gatekeepers.sort((a, b) => banzukeOrdinal(a) - banzukeOrdinal(b))[0];
+    const gatekeeper = gatekeepers.sort((a, b) => swissBanzukeOrdinal(a) - swissBanzukeOrdinal(b))[0];
 
     if (gatekeeper) {
       const p = tryPair(basho, cinderella, gatekeeper, facedSet, paired, { rivalriesState, day });
@@ -650,7 +488,7 @@ function phase3(
   for (const r of pool) {
     if (!paired.has(r.id)) swissPool.push(r);
   }
-  const swissPairings = phase2(basho, swissPool, facedSet, day, rivalriesState);
+  const swissPairings = phase2(basho, swissPool, facedSet, day, rivalriesState, rules);
 
   return [...swissPairings, ...yushoExceptionPairings, ...koreyoriPairings];
 }
@@ -669,7 +507,7 @@ function sortChronologically(pairings: MatchPairing[], pool: Rikishi[]): MatchPa
   const rankScore = (p: MatchPairing): number => {
     const east = byId.get(p.eastId);
     const west = byId.get(p.westId);
-    return (east ? banzukeOrdinal(east) : 9000) + (west ? banzukeOrdinal(west) : 9000);
+    return (east ? swissBanzukeOrdinal(east) : 9000) + (west ? swissBanzukeOrdinal(west) : 9000);
   };
 
   const isElite = (p: MatchPairing) =>
@@ -724,12 +562,13 @@ export function buildSwissTorikumi(
   const day = options.day ?? basho.day ?? 1;
 
   let raw: MatchPairing[];
-  if (day <= SWISS_PHASE1_END_DAY) raw = phase1(basho, pool, facedSet, day, options.rivalriesState);
+  if (day <= SWISS_PHASE1_END_DAY)
+    raw = phase1(basho, pool, facedSet, day, options.rivalriesState, options.rules);
   else if (day === SWISS_PHASE3_DAY)
-    raw = phase3(basho, pool, facedSet, day, options.rivalriesState);
+    raw = phase3(basho, pool, facedSet, day, options.rivalriesState, options.rules);
   else if (day >= SWISS_KOREYORI_START_DAY)
-    raw = phaseContenders(basho, pool, facedSet, day, options.rivalriesState);
-  else raw = phase2(basho, pool, facedSet, day, options.rivalriesState);
+    raw = phaseContenders(basho, pool, facedSet, day, options.rivalriesState, options.rules);
+  else raw = phase2(basho, pool, facedSet, day, options.rivalriesState, options.rules);
 
   // Apply drama budget post-processing to maximize narrative value
   const rikishiMap = toIdMap(rikishi);

@@ -9,7 +9,11 @@ import type { BashoState } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { RivalriesState } from "@/constants/engine/rivalry";
 import { getRivalryBoutModifiers } from "@/engine/narrative/RivalryHeatService";
-import { scorePairing, type MatchPairing } from "@/engine/matchmaking/MatchmakingPhases";
+import {
+  scorePairing,
+  type MatchPairing,
+  type MatchmakingRules,
+} from "@/engine/matchmaking/MatchmakingPhases";
 import {
   RIVALRY_TENSION_THRESHOLD,
   RIVALRY_HEAT_BONUS,
@@ -43,6 +47,8 @@ export interface TryPairOptions {
   rivalriesState?: RivalriesState;
   /** Basho day override forwarded to scorePairing. */
   day?: number;
+  /** Matchmaking rule overrides forwarded to scorePairing. */
+  rules?: Partial<MatchmakingRules>;
 }
 
 /**
@@ -64,7 +70,7 @@ export function tryPair(
   opts?: TryPairOptions
 ): MatchPairing | null {
   if (pairedIds.has(a.id) || pairedIds.has(b.id)) return null;
-  const p = scorePairing({ basho, a, b, day: opts?.day, facedPairs: facedSet });
+  const p = scorePairing({ basho, a, b, day: opts?.day, facedPairs: facedSet, rules: opts?.rules });
   if (!p) return null;
   if (opts?.rivalriesState) {
     const mod = getRivalryBoutModifiers({ state: opts.rivalriesState, aId: a.id, bId: b.id });
