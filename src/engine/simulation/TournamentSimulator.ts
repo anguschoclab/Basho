@@ -22,7 +22,11 @@ import { evaluateNpcMorningKyujo } from "@/engine/tick/phases/phase01_basho_npc_
 import { autonomouslyResolveDecisions } from "@/engine/npc/decision/LoopDecisionEngine";
 import { isSekitoriDivision } from "@/constants/engine/rankDisplay";
 import { getRikishi } from "@/engine/core/queries";
-import { resolvePlayoffs } from "@/engine/lifecycle/PlayoffResolver";
+import {
+  resolvePlayoffs,
+  calculateDivisionStandings,
+  resolveDivisionPlayoffs,
+} from "@/engine/lifecycle/PlayoffResolver";
 
 interface StandingEntry {
   id: string;
@@ -37,6 +41,43 @@ interface StandingEntry {
  * top record resolves via canonical kettei-sen (resolvePlayoffs), not an
  * arbitrary stable tie-break (V10-B15).
  */
+/**
+ * Batch-path lower-division ketteisen (torikumi-realism audit Fix 3).
+ * crownYushoWinner historically filtered division === "makuuchi" only, so
+ * playoff resolution in the headless sim structurally could never happen
+ * for the lower divisions — while real-life 7-0 ties in 100–200-man
+ * divisions produce ketteisen nearly every basho. Reuses the canonical
+ * lifecycle machinery (calculateDivisionStandings + resolveDivisionPlayoffs)
+ * so the batch path and the interactive path crown the same way.
+ */
+export function resolveBatchDivisionPlayoffs(
+  world: WorldState,
+  basho: BashoState
+): {
+  divisionYushoMap: Record<string, string>;
+  playoffMatches: MatchSchedule[];
+  divisionHadPlayoff: Set<string>;
+} {
+  const divisionYushoMap: Record<string, string> = {};
+  const playoffMatches: MatchSchedule[] = [];
+  const divisionHadPlayoff = new Set<string>();
+
+  for (const division of ["juryo", "makushita", "sandanme", "jonidan", "jonokuchi"]) {
+    const divStandings = calculateDivisionStandings(basho, world, division);
+    if (divStandings.topCandidates.length === 0) continue;
+    if (divStandings.topCandidates.length === 1) {
+      divisionYushoMap[division] = divStandings.topCandidates[0];
+      continue;
+    }
+    divisionHadPlayoff.add(division);
+    const result = resolveDivisionPlayoffs(world, basho, divStandings.topCandidates, division);
+    playoffMatches.push(...result.matches);
+    divisionYushoMap[division] = result.winner;
+  }
+
+  return { divisionYushoMap, playoffMatches, divisionHadPlayoff };
+}
+
 function crownYushoWinner(
   world: WorldState,
   basho: BashoState,
@@ -371,6 +412,11 @@ export function simulateEntireBasho(
     sortedStandings
   );
 
+  // Lower-division ketteisen — structurally absent before the realism
+  // audit; real 7-0 ties in 100–200-man divisions demand them.
+  const divisionPlayoffs = resolveBatchDivisionPlayoffs(workingWorld, activeBasho);
+  playoffMatches.push(...divisionPlayoffs.playoffMatches);
+
   const yushoWinner = {
     id: yushoEntry?.id || "",
     shikona: yushoEntry?.rikishi?.shikona || "Unknown",
@@ -410,6 +456,7 @@ export function simulateEntireBasho(
     year: world.year,
     yushoWinner,
     junYusho,
+    divisionYushoMap: divisionPlayoffs.divisionYushoMap,
     standings,
     keyBouts,
     playoffMatches,

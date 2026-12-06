@@ -346,13 +346,11 @@ export function scheduleJuryoWithCrossover(
       const makushitaPool = activeDivisionRoster(world, "makushita")
         .filter((r) => !r.injured && !r.isKyujo && !busyToday.has(r.id))
         .sort(byTopRank);
-      // Same parity rule as planDivisionCallups (E11): fill the shortfall
-      // AND keep the merged juryo pool even — a bare oddSlots count can
-      // leave an odd merged pool and a man silently unpaired.
-      let need = Math.max(oddSlots, pool.length % 2 === 1 ? 1 : 0);
-      need = Math.min(need, 5, makushitaPool.length);
-      const cap = Math.min(5, makushitaPool.length);
-      if ((pool.length + need) % 2 === 1 && need < cap) need++;
+      // Parity-only fills (torikumi-realism audit Fix 2): absent rikishi
+      // are never "replaced" — crossovers exist strictly to solve pool
+      // parity. Per-absence filling produced industrial crossover volume.
+      let need = pool.length % 2 === 1 ? 1 : 0;
+      need = Math.min(need, makushitaPool.length);
       callups = makushitaPool.slice(0, Math.max(0, need));
     }
 

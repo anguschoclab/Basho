@@ -22,6 +22,7 @@ import {
   MAEZUMO_CALLUP_STAT,
   EIGHTH_BOUT_DAY,
   LOWER_DIVISION_BOUT_COUNT,
+  CALLUP_CASCADE_ORDER,
 } from "@/constants/engine/matchmaking";
 import { generateFullRikishi } from "@/engine/generation/CandidateBuilder";
 import { SeededRNG } from "@/engine/core/rng";
@@ -217,6 +218,52 @@ export function resolveJonokuchiFill(
  * Cross-division pairs tag the lower-division participant as the callup
  * for downstream stat accounting.
  */
+
+/**
+ * Adjacency rule for cross-division bouts: real torikumi only ever joins
+ * ADJACENT divisions (makuuchi-juryo, juryo-makushita, …) — a jonidan
+ * rikishi never meets a makuuchi rikishi no matter how the parity math
+ * falls out. Same-division pairs (gap 0) are always adjacent.
+ */
+export function divisionsAdjacent(a: Division, b: Division): boolean {
+  if (a === b) return true;
+  const ia = CALLUP_CASCADE_ORDER.indexOf(a);
+  const ib = CALLUP_CASCADE_ORDER.indexOf(b);
+  if (ia < 0 || ib < 0) return false;
+  return Math.abs(ia - ib) <= 1;
+}
+
+/**
+ * First cross-division pair satisfying the absolute torikumi bars — no
+ * stablemates, no siblings, no rematch within the basho — scanning
+ * candidates in preference order (host division bottom-up, donor division
+ * top-down). Real torikumi rotates the fill duty because yesterday's pair
+ * is barred today; the faced set drives that rotation here, replacing the
+ * retired deterministic pin of top-man-vs-bottom-man that re-paired the
+ * same two rikishi every day of the basho.
+ *
+ * Returns the host-division rikishi and the callup, or null when no legal
+ * combination exists (the odd man then sits — a documented edge already
+ * handled by the caller).
+ */
+export function firstLegalCrossPair(
+  basho: BashoState,
+  hostCandidates: Rikishi[],
+  donorCandidates: Rikishi[],
+  day: number
+): { host: Rikishi; callup: Rikishi } | null {
+  const faced = buildFacedSet(basho);
+  for (const host of hostCandidates) {
+    for (const callup of donorCandidates) {
+      // Adjacency is enforced by construction — callers pass donors drawn
+      // only from the immediately adjacent division.
+      const legal = scorePairing({ basho, a: host, b: callup, day, facedPairs: faced });
+      if (legal) return { host, callup };
+    }
+  }
+  return null;
+}
+
 export function pairCrossDivisionLeftovers(
   args: { world: WorldState; basho: BashoState; day: number; seed: string },
   divisions: Division[],
@@ -252,6 +299,9 @@ export function pairCrossDivisionLeftovers(
     for (let j = i + 1; j < leftovers.length; j++) {
       const b = leftovers[j];
       if (claimed.has(b.id)) continue;
+      // Real torikumi never joins non-adjacent divisions — sitting out
+      // beats a jonidan-vs-makuuchi impossibility.
+      if (!divisionsAdjacent(a.division, b.division)) continue;
       const p = scorePairing({
         basho: bashoForDay,
         a,

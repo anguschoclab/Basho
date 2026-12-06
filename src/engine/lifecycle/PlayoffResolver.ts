@@ -94,7 +94,7 @@ export function resolvePlayoffs(
         result.winner === "east" ? east : west,
         result.winner === "east" ? west : east
       );
-      allMatches.push({ boutId, day, eastRikishiId: eastId, westRikishiId: westId, result });
+      allMatches.push({ boutId, day, eastRikishiId: eastId, westRikishiId: westId, result, isPlayoff: true });
       next.push(result.winnerRikishiId);
     }
 
@@ -167,7 +167,7 @@ function resolveTomoeSen(
       result.winner === "east" ? east : west,
       result.winner === "east" ? west : east
     );
-    allMatches.push({ boutId, day, eastRikishiId: eastId, westRikishiId: westId, result });
+    allMatches.push({ boutId, day, eastRikishiId: eastId, westRikishiId: westId, result, isPlayoff: true });
 
     const winnerId = result.winnerRikishiId;
     if (winnerId === consecutiveWinner) {
