@@ -245,7 +245,8 @@ export function onBoutResolvedInjury(
         builder,
         loser,
         baseBoutInjuryChance * (injuryRiskMultiplier ?? 1.0),
-        "Bout impact"
+        "Bout impact",
+        isViolentFinish
       );
     }
   }
@@ -272,12 +273,44 @@ export function onBoutResolvedInjury(
         builder,
         winner,
         baseBoutInjuryChance * WINNER_INJURY_CHANCE_MULTIPLIER * winnerInjuryRiskMultiplier,
-        "Bout impact (competing while injured)"
+        "Bout impact (competing while injured)",
+        isViolentFinish
       );
     }
   }
 
   return builder.build();
+}
+
+/**
+ * Severity roll for a bout-induced injury. Real bout injuries are not all
+ * inflammation-grade: most are minor day-to-day damage, but a meaningful
+ * share are moderate (withdrawal-grade) and a small tail are serious.
+ * Structural fix for the dead withdrawal path — previously EVERY bout
+ * injury was hardcoded "minor", and the kyujo matrix almost never
+ * withdraws a minor before day 13, so injuries never became absences and
+ * measured fusensho rates sat at 0.04–0.13% of bouts (real life: several
+ * fusen per basho day). Violent finishes skew the distribution worse.
+ */
+export function rollBoutInjurySeverity(
+  rng: SeededRNG,
+  violent: boolean
+): "minor" | "moderate" | "serious" {
+  const roll = rng.next();
+  const seriousCut = violent ? 0.12 : 0.07;
+  const moderateCut = violent ? 0.42 : 0.27;
+  if (roll < seriousCut) return "serious";
+  if (roll < moderateCut) return "moderate";
+  return "minor";
+}
+
+/** Recovery weeks scale with severity — a moderate injury that would heal
+ *  mid-basho is exactly the withdrawal decision real stables face. */
+function boutInjuryWeeks(rng: SeededRNG, severity: "minor" | "moderate" | "serious"): number {
+  if (severity === "serious") return 4 + Math.floor(rng.next() * 5); // 4-8
+  if (severity === "moderate") return 2 + Math.floor(rng.next() * 3); // 2-4
+  return POST_BOUT_INJURY_WEEKS_MIN +
+    Math.floor(rng.next() * (POST_BOUT_INJURY_WEEKS_MAX - POST_BOUT_INJURY_WEEKS_MIN + 1));
 }
 
 /** Fresh minor bout injury — shared by the loser and elevated-winner paths. */
@@ -286,7 +319,8 @@ function applyFreshBoutInjury(
   builder: ReturnType<typeof createImpactBuilder>,
   r: Rikishi,
   chance: number,
-  reason: string
+  reason: string,
+  violentFinish = false
 ): void {
   const rngSeed = RNGRegistry.getSystemRNG(
     world,
@@ -295,9 +329,8 @@ function applyFreshBoutInjury(
   );
   if (rngSeed.next() >= chance) return;
 
-  const injuryWeeksRemaining =
-    POST_BOUT_INJURY_WEEKS_MIN +
-    Math.floor(rngSeed.next() * (POST_BOUT_INJURY_WEEKS_MAX - POST_BOUT_INJURY_WEEKS_MIN + 1));
+  const severity = rollBoutInjurySeverity(rngSeed, violentFinish);
+  const injuryWeeksRemaining = boutInjuryWeeks(rngSeed, severity);
 
   builder.updateRikishi(r.id, {
     injured: true,
@@ -306,14 +339,14 @@ function applyFreshBoutInjury(
   builder.updateRikishiNestedField(r.id, "injuryStatus", {
     type: "inflammation",
     isInjured: true,
-    severity: "minor",
+    severity,
     location: "other",
     weeksRemaining: injuryWeeksRemaining,
     weeksToHeal: injuryWeeksRemaining,
   });
   builder.updateRikishiNestedField(r.id, "currentInjury", {
     id: rngSeed.uuid("IJ"),
-    severity: "minor",
+    severity,
     area: "other",
     type: "inflammation",
     weeksOut: injuryWeeksRemaining,

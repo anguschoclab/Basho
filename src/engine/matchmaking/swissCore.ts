@@ -260,5 +260,60 @@ export function pairWinBuckets(
     }
   }
 
+  // Depth-1 straggler repair (torikumi-realism Fix B): two leftovers who
+  // cannot pair each other (faced/stablemate) often BOTH have legal
+  // opponents sitting inside already-made pairings — greedy in-bucket
+  // matching never looks back, so the strand survived into cross-division
+  // fill or an unpaired slot even though a legal global matching exists.
+  // For each stranded pair (x1, x2), scan existing pairings (a, b) for the
+  // reconfiguration legal(x1,a) && legal(x2,b); real torikumi is planned
+  // globally, so a one-deep augmenting step is the honest minimum.
+  const stranded: Rikishi[] = [];
+  for (const r of unpaired) {
+    if (!claimed.has(r.id)) stranded.push(r);
+  }
+  for (let s1 = 0; s1 < stranded.length; s1++) {
+    const x1 = stranded[s1];
+    if (claimed.has(x1.id)) continue;
+    for (let s2 = s1 + 1; s2 < stranded.length; s2++) {
+      const x2 = stranded[s2];
+      if (claimed.has(x2.id)) continue;
+      let repaired = false;
+      for (let pi = 0; pi < pairings.length && !repaired; pi++) {
+        const existing = pairings[pi];
+        const eastR = pool.find((r) => r.id === existing.eastId);
+        const westR = pool.find((r) => r.id === existing.westId);
+        if (!eastR || !westR) continue;
+        for (const [y, z] of [
+          [eastR, westR],
+          [westR, eastR],
+        ] as const) {
+          for (const [u, v] of [
+            [x1, x2],
+            [x2, x1],
+          ] as const) {
+            const first = scorePairing({
+              basho, a: u, b: y, day, facedPairs: facedSet, rules: tryOpts?.rules,
+            });
+            if (!first) continue;
+            const second = scorePairing({
+              basho, a: v, b: z, day, facedPairs: facedSet, rules: tryOpts?.rules,
+            });
+            if (!second) continue;
+            pairings.splice(pi, 1,
+              { ...first, reasons: [...first.reasons, "repaired"] },
+              { ...second, reasons: [...second.reasons, "repaired"] }
+            );
+            claimed.add(x1.id);
+            claimed.add(x2.id);
+            repaired = true;
+            break;
+          }
+          if (repaired) break;
+        }
+      }
+    }
+  }
+
   return pairings;
 }

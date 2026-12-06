@@ -135,9 +135,11 @@ export function shouldWithdrawInjuredToday(
     return false;
   }
 
-  // Minor injuries: only withdrawn when the record is already lost and the
-  // stable is protecting rather than chasing.
-  if (basho.day >= 13 && record.losses >= MAKE_KOSHI_LOSSES) return true;
+  // Minor injuries: a confirmed make-koshi ends the cost-benefit regardless
+  // of the day — real stables stop risking aggravation once the record is
+  // lost (the day-13 gate left the withdrawal path dead in practice, part
+  // of why measured fusensho rates sat at 0.04–0.13% of bouts).
+  if (record.losses >= MAKE_KOSHI_LOSSES) return true;
   if (posture === "conservative" && recordDecided) return true;
 
   return false;
