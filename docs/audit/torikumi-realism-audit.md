@@ -95,6 +95,34 @@ every day, so chronic kyujo parity produces industrial-scale crossover.
 | Makuuchi playoff on tie | ~20–25% of bashos | 0 in 4 samples — statistically inconclusive | UNRESOLVED |
 | Lower-division playoffs | **Near-certain every basho** (7-0 ties in 100–200-man divisions) | Structurally impossible: `crownYushoWinner` filters `division === "makuuchi"` only | **DIVERGE — missing** |
 
+
+---
+
+## Resolution status (post-fix measurement, same seed lineage)
+
+All four priority findings addressed — fixes verified against the audit harness:
+
+| Finding | Before | After | Status |
+|---|---|---|---|
+| Hard-bar violations in callup cascade | 0–7 same-heya + 6–32 rematches per basho | **0 / 0 / 0 across sampled bashos** | FIXED — `firstLegalCrossPair` scans candidates through the absolute bars; rotation emerges from the faced set |
+| Crossover volume | 36–83 per basho (juryo-makushita up to 40) | 19–41 per basho, juryo-makushita **down to ~3** | FIXED — parity-only fills; residual volume is chronic-kyujo parity in the game world, consistent with the no-byes design |
+| Lower-division ketteisen | structurally impossible in batch sim | playoffs in multiple divisions in the first post-fix basho; all five divisional champions crowned | FIXED — batch path now reuses canonical `calculateDivisionStandings` + `resolveDivisionPlayoffs` (interactive path already had them) |
+| Kore-yori density | 0–22% of d13–14 sanyaku bouts vs elite opposition | **50–63%** | FIXED — kore-yori block widened to full sanyaku; finale logic unaffected (yokozuna/ozeki sort first) |
+| Senshuraku same-record | 28–50% | **50–55%** | IMPROVED — best-score leftover sweep replaces first-legal |
+| Week-3 win-diff mean | 1.84–1.92 | 1.52–1.85 | IMPROVED — residual tail is structural: winless-rikishi population (injury/bout-balance question outside torikumi scope) + thin end-buckets under hard bars |
+
+### Newly surfaced (not yet fixed)
+
+- **Greedy bucket-matching stragglers**: the in-bucket greedy pairing can
+  strand individuals even when legal cross-bucket opponents exist (visible
+  in small synthetic pools). Real torikumi plans optimally; a repair pass
+  or lookahead would close this. Separate matching-quality item.
+- **Winless-in-week-3 population**: multiple rikishi at 0-10/0-11 in the
+  same basho is unrealistic — likely injured-but-competing rikishi rather
+  than withdrawals. Bout-balance/NPC-kyujo-decision issue, not torikumi.
+- Golden masters re-captured for the sanctioned Fix-4 pairing changes
+  (days 13–15 kore-yori scenarios); all other fixtures byte-identical.
+
 ## Caveats
 
 - Single seed lineage, year-1 world, no yokozuna present in the generated

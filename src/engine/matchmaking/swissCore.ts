@@ -229,7 +229,15 @@ export function pairWinBuckets(
   for (let i = 0; i < unpaired.length; i++) {
     const a = unpaired[i];
     if (claimed.has(a.id)) continue;
-    for (let j = i + 1; j < unpaired.length; j++) {
+    // Best-score sweep, not first-legal (torikumi-realism audit Fix 4):
+    // leftovers are by definition cross-bucket, so the pairing must still
+    // land on the NEAREST available record — the retired first-legal scan
+    // in pool order produced day-11 pairings like 0-10 vs 7-3 while other
+    // winless rikishi sat in the same leftover pool.
+    let bestPartner: Rikishi | undefined;
+    let bestPairing: MatchPairing | undefined;
+    for (let j = 0; j < unpaired.length; j++) {
+      if (j === i) continue;
       const b = unpaired[j];
       if (claimed.has(b.id)) continue;
       const forced = scorePairing({
@@ -240,12 +248,15 @@ export function pairWinBuckets(
         facedPairs: facedSet,
         rules: tryOpts?.rules,
       });
-      if (forced) {
-        claimed.add(a.id);
-        claimed.add(b.id);
-        pairings.push({ ...forced, reasons: [...forced.reasons, "forced"] });
-        break;
+      if (forced && (!bestPairing || forced.score > bestPairing.score)) {
+        bestPartner = b;
+        bestPairing = forced;
       }
+    }
+    if (bestPartner && bestPairing) {
+      claimed.add(a.id);
+      claimed.add(bestPartner.id);
+      pairings.push({ ...bestPairing, reasons: [...bestPairing.reasons, "forced"] });
     }
   }
 

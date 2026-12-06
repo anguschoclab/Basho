@@ -276,11 +276,21 @@ function phase2(
   return pairings;
 }
 
-/** Unpaired yokozuna/ozeki in banzuke order — the kore-yori block pool. */
+/**
+ * Unpaired sanyaku in banzuke order — the kore-yori block pool. Widened
+ * from yokozuna/ozeki-only (torikumi-realism audit Fix 4b): with two ozeki
+ * whose mutual bout is reserved for senshuraku, the narrow block was empty
+ * on days 13–14 and sekiwake/komusubi fell into the open Swiss pool —
+ * the measured 0–22% intra-sanyaku density vs real life's heavy final
+ * stretch. Banzuke ordering keeps the finale logic correct: yokozuna/ozeki
+ * always sort ahead of sekiwake/komusubi, so the reserved musubi pairing
+ * is unchanged and the lower sanyaku fill the block beneath them, exactly
+ * like the real committee's kore-yori sanyaku.
+ */
 function remainingElites(pool: Rikishi[], paired: Set<string>): Rikishi[] {
   const elites: Rikishi[] = [];
   for (const r of pool) {
-    if (isYokozunaOrOzekiRank(r.rank) && !paired.has(r.id)) elites.push(r);
+    if (isSanyakuRank(r.rank) && !paired.has(r.id)) elites.push(r);
   }
   elites.sort((a, b) => swissBanzukeOrdinal(a) - swissBanzukeOrdinal(b));
   return elites;
