@@ -118,7 +118,11 @@ describe("staff posts (P2)", () => {
       funds?: number;
       staffIds?: string[];
     };
-    expect(heyaUp?.funds).toBe(950_000);
+    // Wages are charged weekly through the canonical FinanceCalculator
+    // breakdown — the monthly tick no longer deducts them (the old direct
+    // deduction double-charged staff and hid the cost from the ledger), so
+    // no funds update is issued here at all.
+    expect(heyaUp?.funds).toBeUndefined();
     expect(heyaUp?.staffIds).toEqual([]);
     expect(impact.collections?.staffToRemove).toContain("st1");
   });

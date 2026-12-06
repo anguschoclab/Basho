@@ -36,6 +36,7 @@ import {
   weeklyGateDistribution,
 } from "@/engine/attendance/gateDistribution";
 import type { RunwayBand } from "@/engine/types/narrative";
+import { monthlyWageBill } from "@/engine/economy/staffPosts";
 
 /**
  * Canonical runway banding (months of burn → RunwayBand).
@@ -190,7 +191,17 @@ export function calculateHeyaWeeklyFinances(heya: Heya, world: WorldState): Heya
       heya.facilities.nutrition * FACILITY_UPKEEP.nutrition
     : 0;
 
-  const staffUpkeepRaw = (heya.staffIds?.length ?? 0) * STAFF_UPKEEP_PER_MEMBER;
+  // Staff cost is the ACTUAL negotiated wage bill, amortized weekly — the
+  // old flat per-member upkeep both understated true cost (wages ran
+  // 4-5x higher) and double-charged it, because tickMonthlyStaffContracts
+  // also deducted wages straight from funds invisibly. Staff without a
+  // wageYen are legacy pre-wage-system hires; they cost the legacy flat
+  // monthly equivalent so their carry cost is unchanged.
+  const unwagedStaffCount = (heya.staffIds ?? []).filter(
+    (sid) => world.staff.get(sid)?.wageYen == null
+  ).length;
+  const staffUpkeepRaw =
+    (monthlyWageBill(world, heya.id) + unwagedStaffCount * STAFF_UPKEEP_PER_MEMBER * 4) / 4;
 
   // Named-facility (infrastructure) maintenance — each commissioned building
   // bills its registry maintenanceCost monthly; weekly share charged here.

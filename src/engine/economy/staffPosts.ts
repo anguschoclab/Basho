@@ -214,17 +214,17 @@ export function hireStaffCandidate(
 }
 
 /**
- * Monthly staff contract processing: wages are deducted and contracts that
- * reached contractEndYear expire (released back to the world).
+ * Monthly staff contract processing: contracts that reached contractEndYear
+ * expire (released back to the world). Wages are charged weekly through the
+ * canonical FinanceCalculator breakdown, not here.
  */
 export function tickMonthlyStaffContracts(world: WorldState): StateImpact {
   const builder = createImpactBuilder("tickMonthlyStaffContracts");
   const year = world.year ?? 0;
   for (const [heyaId, heya] of world.heyas) {
-    const wages = monthlyWageBill(world, heyaId);
-    if (wages > 0) {
-      builder.updateHeya(heyaId, { funds: Math.round(heya.funds - wages) });
-    }
+    // Wages are NOT deducted here — they are charged weekly through the
+    // canonical FinanceCalculator breakdown (the old direct deduction both
+    // double-charged staff and hid the cost from the player-facing ledger).
     // Collect all expiries before writing — each staffIds/staffPosts update
     // must compose off the running set, or a second expiry recomputes from
     // the input snapshot and the first removal is silently resurrected
