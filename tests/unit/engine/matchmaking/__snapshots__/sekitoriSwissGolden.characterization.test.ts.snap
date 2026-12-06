@@ -1,0 +1,512 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`sekitori swiss golden master — pre-extraction capture > day 13 — kore-yori / senshuraku 1`] = `
+[
+  {
+    "eastId": "m5",
+    "reasons": [
+      "strict_record_match",
+      "honor_existing_side",
+      "drama_yusho_decider",
+    ],
+    "score": 1.0962962962962963,
+    "westId": "m6",
+  },
+  {
+    "eastId": "m3",
+    "reasons": [
+      "strict_record_match",
+      "honor_existing_side",
+      "drama_yusho_decider",
+    ],
+    "score": 1.0962962962962963,
+    "westId": "m4",
+  },
+  {
+    "eastId": "m1",
+    "reasons": [
+      "strict_record_match",
+      "honor_existing_side",
+      "drama_yusho_decider",
+    ],
+    "score": 1.0962962962962963,
+    "westId": "m2",
+  },
+  {
+    "eastId": "k1",
+    "reasons": [
+      "strict_record_match",
+      "sanyaku_matchup",
+      "drama_yusho_decider",
+    ],
+    "score": 1.0499999999999998,
+    "westId": "s1",
+  },
+  {
+    "eastId": "o1",
+    "reasons": [
+      "sanyaku_matchup",
+      "yokozuna_backload",
+      "drama_yusho_decider",
+    ],
+    "score": 0.48999999999999994,
+    "westId": "y1",
+  },
+]
+`;
+
+exports[`sekitori swiss golden master — pre-extraction capture > day 14 — kore-yori / senshuraku 1`] = `
+[
+  {
+    "eastId": "m5",
+    "reasons": [
+      "strict_record_match",
+      "honor_existing_side",
+      "drama_yusho_decider",
+    ],
+    "score": 1.0962962962962963,
+    "westId": "m6",
+  },
+  {
+    "eastId": "m3",
+    "reasons": [
+      "strict_record_match",
+      "honor_existing_side",
+      "drama_yusho_decider",
+    ],
+    "score": 1.0962962962962963,
+    "westId": "m4",
+  },
+  {
+    "eastId": "m1",
+    "reasons": [
+      "strict_record_match",
+      "honor_existing_side",
+      "drama_yusho_decider",
+    ],
+    "score": 1.0962962962962963,
+    "westId": "m2",
+  },
+  {
+    "eastId": "k1",
+    "reasons": [
+      "strict_record_match",
+      "sanyaku_matchup",
+      "drama_yusho_decider",
+    ],
+    "score": 1.0499999999999998,
+    "westId": "s1",
+  },
+  {
+    "eastId": "o1",
+    "reasons": [
+      "sanyaku_matchup",
+      "yokozuna_backload",
+      "drama_yusho_decider",
+    ],
+    "score": 0.48999999999999994,
+    "westId": "y1",
+  },
+]
+`;
+
+exports[`sekitori swiss golden master — pre-extraction capture > day 15 — kore-yori / senshuraku 1`] = `
+[
+  {
+    "eastId": "m5",
+    "reasons": [
+      "strict_record_match",
+      "yusho_contenders",
+      "honor_existing_side",
+      "drama_yusho_decider",
+    ],
+    "score": 1.9925925925925925,
+    "westId": "m6",
+  },
+  {
+    "eastId": "m3",
+    "reasons": [
+      "strict_record_match",
+      "yusho_contenders",
+      "honor_existing_side",
+      "drama_yusho_decider",
+    ],
+    "score": 1.9925925925925925,
+    "westId": "m4",
+  },
+  {
+    "eastId": "m1",
+    "reasons": [
+      "strict_record_match",
+      "yusho_contenders",
+      "honor_existing_side",
+      "drama_yusho_decider",
+    ],
+    "score": 1.9925925925925925,
+    "westId": "m2",
+  },
+  {
+    "eastId": "k1",
+    "reasons": [
+      "strict_record_match",
+      "yusho_contenders",
+      "sanyaku_matchup",
+      "drama_yusho_decider",
+    ],
+    "score": 2.0999999999999996,
+    "westId": "s1",
+  },
+  {
+    "eastId": "o1",
+    "reasons": [
+      "sanyaku_matchup",
+      "kore_yori_sanyaku",
+      "finale",
+      "drama_yusho_decider",
+    ],
+    "score": 0.48999999999999994,
+    "westId": "y1",
+  },
+]
+`;
+
+exports[`sekitori swiss golden master — pre-extraction capture > phase1 day 1 1`] = `
+[
+  {
+    "eastId": "m5",
+    "reasons": [
+      "similar_records",
+      "honor_existing_side",
+    ],
+    "score": 1.0962962962962963,
+    "westId": "m6",
+  },
+  {
+    "eastId": "k1",
+    "reasons": [
+      "similar_records",
+      "honor_existing_side",
+      "drama_debut_showcase",
+    ],
+    "score": 1.0962962962962963,
+    "westId": "m2",
+  },
+  {
+    "eastId": "m3",
+    "reasons": [
+      "similar_records",
+      "sanyaku_avoided_early",
+      "drama_debut_showcase",
+    ],
+    "score": 0.35,
+    "westId": "s1",
+  },
+  {
+    "eastId": "m1",
+    "reasons": [
+      "similar_records",
+      "joi_jin_scheduling",
+      "gauntlet",
+      "drama_kinboshi_hunt",
+    ],
+    "score": 0.84,
+    "westId": "o1",
+  },
+  {
+    "eastId": "y1",
+    "reasons": [
+      "similar_records",
+      "joi_jin_scheduling",
+      "yokozuna_joi_backload",
+      "honor_existing_side",
+      "gauntlet",
+      "yokozuna_joi_backload",
+      "drama_kinboshi_hunt",
+    ],
+    "score": 1.3339999999999999,
+    "westId": "m4",
+  },
+]
+`;
+
+exports[`sekitori swiss golden master — pre-extraction capture > phase1 day 2 1`] = `
+[
+  {
+    "eastId": "m5",
+    "reasons": [
+      "similar_records",
+      "honor_existing_side",
+    ],
+    "score": 1.0962962962962963,
+    "westId": "m6",
+  },
+  {
+    "eastId": "k1",
+    "reasons": [
+      "similar_records",
+      "honor_existing_side",
+      "drama_debut_showcase",
+    ],
+    "score": 1.0962962962962963,
+    "westId": "m2",
+  },
+  {
+    "eastId": "m3",
+    "reasons": [
+      "similar_records",
+      "sanyaku_avoided_early",
+      "drama_debut_showcase",
+    ],
+    "score": 0.35,
+    "westId": "s1",
+  },
+  {
+    "eastId": "m1",
+    "reasons": [
+      "similar_records",
+      "joi_jin_scheduling",
+      "gauntlet",
+      "drama_kinboshi_hunt",
+    ],
+    "score": 0.84,
+    "westId": "o1",
+  },
+  {
+    "eastId": "y1",
+    "reasons": [
+      "similar_records",
+      "joi_jin_scheduling",
+      "yokozuna_joi_backload",
+      "honor_existing_side",
+      "gauntlet",
+      "yokozuna_joi_backload",
+      "drama_kinboshi_hunt",
+    ],
+    "score": 1.3339999999999999,
+    "westId": "m4",
+  },
+]
+`;
+
+exports[`sekitori swiss golden master — pre-extraction capture > phase1 day 5 1`] = `
+[
+  {
+    "eastId": "m5",
+    "reasons": [
+      "similar_records",
+      "honor_existing_side",
+      "drama_winless_warrior",
+    ],
+    "score": 1.0962962962962963,
+    "westId": "m6",
+  },
+  {
+    "eastId": "m3",
+    "reasons": [
+      "similar_records",
+      "honor_existing_side",
+      "drama_winless_warrior",
+    ],
+    "score": 1.0962962962962963,
+    "westId": "m4",
+  },
+  {
+    "eastId": "o1",
+    "reasons": [
+      "similar_records",
+      "joi_jin_scheduling",
+      "honor_existing_side",
+      "gauntlet",
+      "drama_kinboshi_hunt",
+    ],
+    "score": 1.04,
+    "westId": "m2",
+  },
+  {
+    "eastId": "k1",
+    "reasons": [
+      "similar_records",
+      "sanyaku_avoided_early",
+      "drama_winless_warrior",
+    ],
+    "score": 0.35,
+    "westId": "s1",
+  },
+  {
+    "eastId": "m1",
+    "reasons": [
+      "similar_records",
+      "joi_jin_scheduling",
+      "yokozuna_joi_backload",
+      "gauntlet",
+      "yokozuna_joi_backload",
+      "drama_kinboshi_hunt",
+    ],
+    "score": 1.134,
+    "westId": "y1",
+  },
+]
+`;
+
+exports[`sekitori swiss golden master — pre-extraction capture > phase1 day 7 1`] = `
+[
+  {
+    "eastId": "m5",
+    "reasons": [
+      "similar_records",
+      "honor_existing_side",
+      "drama_winless_warrior",
+    ],
+    "score": 1.0962962962962963,
+    "westId": "m6",
+  },
+  {
+    "eastId": "m3",
+    "reasons": [
+      "similar_records",
+      "honor_existing_side",
+      "drama_winless_warrior",
+    ],
+    "score": 1.0962962962962963,
+    "westId": "m4",
+  },
+  {
+    "eastId": "o1",
+    "reasons": [
+      "similar_records",
+      "joi_jin_scheduling",
+      "honor_existing_side",
+      "gauntlet",
+      "drama_kinboshi_hunt",
+    ],
+    "score": 1.04,
+    "westId": "m2",
+  },
+  {
+    "eastId": "k1",
+    "reasons": [
+      "similar_records",
+      "sanyaku_avoided_early",
+      "drama_winless_warrior",
+    ],
+    "score": 0.35,
+    "westId": "s1",
+  },
+  {
+    "eastId": "m1",
+    "reasons": [
+      "similar_records",
+      "joi_jin_scheduling",
+      "yokozuna_joi_backload",
+      "gauntlet",
+      "yokozuna_joi_backload",
+      "drama_kinboshi_hunt",
+    ],
+    "score": 1.134,
+    "westId": "y1",
+  },
+]
+`;
+
+exports[`sekitori swiss golden master — pre-extraction capture > phase2 day 8 — win buckets + hot-streak/yokozuna hooks 1`] = `
+[
+  {
+    "eastId": "m5",
+    "reasons": [
+      "strict_record_match",
+      "honor_existing_side",
+    ],
+    "score": 1.0962962962962963,
+    "westId": "m6",
+  },
+  {
+    "eastId": "m3",
+    "reasons": [
+      "strict_record_match",
+      "honor_existing_side",
+    ],
+    "score": 1.0962962962962963,
+    "westId": "m4",
+  },
+  {
+    "eastId": "k1",
+    "reasons": [
+      "drama_debut_showcase",
+    ],
+    "score": 0.42000000000000004,
+    "westId": "m1",
+  },
+  {
+    "eastId": "o1",
+    "reasons": [
+      "honor_existing_side",
+      "forced",
+      "drama_kinboshi_hunt",
+    ],
+    "score": 0.452,
+    "westId": "m2",
+  },
+  {
+    "eastId": "s1",
+    "reasons": [
+      "sanyaku_matchup",
+      "yokozuna_backload",
+    ],
+    "score": 0.42000000000000004,
+    "westId": "y1",
+  },
+]
+`;
+
+exports[`sekitori swiss golden master — pre-extraction capture > phase2 day 12 — win buckets + hot-streak/yokozuna hooks 1`] = `
+[
+  {
+    "eastId": "m5",
+    "reasons": [
+      "strict_record_match",
+      "honor_existing_side",
+      "drama_yusho_decider",
+    ],
+    "score": 1.0962962962962963,
+    "westId": "m6",
+  },
+  {
+    "eastId": "m3",
+    "reasons": [
+      "strict_record_match",
+      "honor_existing_side",
+      "drama_yusho_decider",
+    ],
+    "score": 1.0962962962962963,
+    "westId": "m4",
+  },
+  {
+    "eastId": "k1",
+    "reasons": [
+      "honor_existing_side",
+      "drama_debut_showcase",
+    ],
+    "score": 0.7377777777777779,
+    "westId": "m2",
+  },
+  {
+    "eastId": "m1",
+    "reasons": [
+      "sanyaku_matchup",
+      "drama_debut_showcase",
+    ],
+    "score": 0.63,
+    "westId": "s1",
+  },
+  {
+    "eastId": "o1",
+    "reasons": [
+      "sanyaku_matchup",
+      "yokozuna_backload",
+      "drama_yusho_decider",
+    ],
+    "score": 0.48999999999999994,
+    "westId": "y1",
+  },
+]
+`;
