@@ -157,12 +157,14 @@ export const CHART_SERIES = [
   "#94a3b8",
 ] as const;
 
-/** Rivalry-heat perception bands (SVG/canvas consumers). */
-export const HEAT_BANDS = {
+/** Per-rikishi MEDIA heat display colors — press attention, NOT pairwise
+ *  rivalry heat (rivalry bands live in engine/narrative/NarrativeBands.ts).
+ *  Keys match the MediaHeatDisplayBand taxonomy in PerceptionPresenter. */
+export const MEDIA_HEAT_COLORS = {
   redHot: "#ef4444",
   rising: "#f59e0b",
   notable: "#10b981",
-  calm: "#6b7280",
+  underTheRadar: "#6b7280",
 } as const;
 
 /** Perception-dimension ticks (drawn, not classed). */

@@ -5,7 +5,7 @@
 
 import { Rikishi } from "@/engine/types/rikishi";
 import { MediaTone } from "@/engine/types/media";
-import { HEAT_BANDS, PERCEPTION_TICKS } from "@/constants/ui/drawingPalette";
+import { MEDIA_HEAT_COLORS, PERCEPTION_TICKS } from "@/constants/ui/drawingPalette";
 
 export type HealthBadge = "Fresh" | "Worn" | "Struggling" | "Critical" | "Recovering";
 
@@ -28,11 +28,32 @@ export function getHealthBadge(rikishi: Rikishi): HealthBadge {
 /**
  * Maps heat score to UI label.
  */
+/** Media-heat display bands — per-rikishi press attention, a separate
+ *  concept from pairwise rivalry heat (RIVALRY_HEAT_BANDS) and from the
+ *  NPC aggregate perception bands in engine/npc/perception.ts. */
+export type MediaHeatDisplayBand = "redHot" | "rising" | "notable" | "underTheRadar";
+
+export const MEDIA_HEAT_RED_HOT_MIN = 85;
+export const MEDIA_HEAT_RISING_MIN = 60;
+export const MEDIA_HEAT_NOTABLE_MIN = 30;
+
+/** Ordered hottest-first; the first band whose `min` the heat meets wins. */
+export const MEDIA_HEAT_BANDS: ReadonlyArray<{
+  band: MediaHeatDisplayBand;
+  min: number;
+  label: string;
+}> = [
+  { band: "redHot", min: MEDIA_HEAT_RED_HOT_MIN, label: "Red Hot" },
+  { band: "rising", min: MEDIA_HEAT_RISING_MIN, label: "Rising" },
+  { band: "notable", min: MEDIA_HEAT_NOTABLE_MIN, label: "Notable" },
+  { band: "underTheRadar", min: -Infinity, label: "Under the Radar" },
+];
+
 export function getMediaHeatLabel(heat: number): { label: string; color: string } {
-  if (heat >= 85) return { label: "Red Hot", color: HEAT_BANDS.redHot };
-  if (heat >= 60) return { label: "Rising", color: HEAT_BANDS.rising };
-  if (heat >= 30) return { label: "Notable", color: HEAT_BANDS.notable };
-  return { label: "Under the Radar", color: HEAT_BANDS.calm };
+  for (const { band, min, label } of MEDIA_HEAT_BANDS) {
+    if (heat >= min) return { label, color: MEDIA_HEAT_COLORS[band] };
+  }
+  return { label: "Under the Radar", color: MEDIA_HEAT_COLORS.underTheRadar };
 }
 
 /**

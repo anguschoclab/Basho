@@ -93,3 +93,39 @@ describe("PerceptionPresenter", () => {
     });
   });
 });
+
+describe("media heat taxonomy — MEDIA_HEAT_COLORS separation (messiness-audit dedup)", () => {
+  it("palette exposes media-heat colors keyed by the label taxonomy", async () => {
+    const { MEDIA_HEAT_COLORS } = await import("@/constants/ui/drawingPalette");
+    expect(Object.keys(MEDIA_HEAT_COLORS).sort()).toEqual([
+      "notable",
+      "redHot",
+      "rising",
+      "underTheRadar",
+    ]);
+    expect(MEDIA_HEAT_COLORS.redHot).toBe("#ef4444");
+    expect(MEDIA_HEAT_COLORS.rising).toBe("#f59e0b");
+    expect(MEDIA_HEAT_COLORS.notable).toBe("#10b981");
+    expect(MEDIA_HEAT_COLORS.underTheRadar).toBe("#6b7280");
+  });
+
+  it("the old rivalry-conflated HEAT_BANDS export is gone", async () => {
+    const palette = await import("@/constants/ui/drawingPalette");
+    expect((palette as Record<string, unknown>).HEAT_BANDS).toBeUndefined();
+  });
+
+  it("boundary mapping is driven by the explicit media-heat band table", async () => {
+    const { MEDIA_HEAT_BANDS } = await import("@/presenters/projections/PerceptionPresenter");
+    expect(MEDIA_HEAT_BANDS.map((b) => b.band)).toEqual([
+      "redHot",
+      "rising",
+      "notable",
+      "underTheRadar",
+    ]);
+    expect(MEDIA_HEAT_BANDS[0].min).toBe(85);
+    expect(MEDIA_HEAT_BANDS[1].min).toBe(60);
+    expect(MEDIA_HEAT_BANDS[2].min).toBe(30);
+    expect(MEDIA_HEAT_BANDS[0].label).toBe("Red Hot");
+    expect(MEDIA_HEAT_BANDS[3].label).toBe("Under the Radar");
+  });
+});
