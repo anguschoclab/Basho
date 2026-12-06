@@ -625,3 +625,9 @@ export const GRIP_BREAK_CHANCE = 0.4;
 
 /** Arm reach reduction multiplier on grip break */
 export const GRIP_BREAK_REACH_REDUCTION = 4;
+
+/** Per-bout form variance amplitude — peak multiplier swing on core stats
+ *  from good-day/bad-day form (bell-distributed, so typical swings are a
+ *  third of this). Calibrated so a moderate-stat underdog wins a realistic
+ *  minority share instead of the measured pre-fix 0%. */
+export const BOUT_FORM_VARIANCE_AMPLITUDE = 0.9;

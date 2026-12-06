@@ -16,7 +16,9 @@ function makeBoutContext(overrides: Partial<BoutContext> = {}): BoutContext {
 describe("detectKinboshi ordering and awardFact assignment", () => {
   it("sets result.awardFact = 'kinboshi' and generates award line in pbpLines", () => {
     const east = mockRikishi("r-east", { rank: "maegashira", injured: false });
+    east.stats = { ...east.stats, power: 90, speed: 90, technique: 90, balance: 90, stamina: 90 };
     const west = mockRikishi("r-west", { rank: "yokozuna", injured: false });
+    west.stats = { ...west.stats, power: 20, speed: 20, technique: 20, balance: 20, stamina: 20 };
     const basho = makeMockBasho({ year: 2025 }); // fixed seed for deterministic award outcome
     const ctx = makeBoutContext();
 
@@ -33,7 +35,9 @@ describe("detectKinboshi ordering and awardFact assignment", () => {
 
   it("sets result.awardFact = 'ginboshi' and generates award line in pbpLines", () => {
     const east = mockRikishi("r-east", { rank: "maegashira", injured: false });
+    east.stats = { ...east.stats, power: 90, speed: 90, technique: 90, balance: 90, stamina: 90 };
     const west = mockRikishi("r-west", { rank: "ozeki", injured: false });
+    west.stats = { ...west.stats, power: 20, speed: 20, technique: 20, balance: 20, stamina: 20 };
     const basho = makeMockBasho({ year: 2025 }); // fixed seed for deterministic award outcome
     const ctx = makeBoutContext();
 

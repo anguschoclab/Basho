@@ -53,6 +53,7 @@ import {
   RIVALRY_NORMALIZATION_DIVISOR,
   STAT_CLAMP_MIN,
   STAT_CLAMP_MAX,
+  BOUT_FORM_VARIANCE_AMPLITUDE,
 } from "@/constants/engine/physics";
 import { DEFAULT_YEAR } from "@/constants/engine/calendar";
 import { DEFAULT_STAT_VALUE } from "@/constants/engine/rikishi";
@@ -249,7 +250,8 @@ export function resolveBout(
     eastRivalry,
     westRivalry,
     basho,
-    world
+    world,
+    bout.id
   );
 
   const { eastTactic, westTactic, ctxFinal } = resolveSideTactics(
@@ -364,13 +366,46 @@ export function resolveBout(
  * rivalry heat/spite → competing-injury penalty → hometown crowd bonus →
  * venue clay condition. The originals are never touched.
  */
+/**
+ * Per-bout form variance — good days and bad days. Real athletes do not
+ * perform at their exact rating every bout, and the physics engine
+ * compounds small stat edges across every micro-contest: measured before
+ * this fix, a 45v55 all-stats matchup produced ZERO weak-side wins over
+ * 200 seeds, which is why below-average rikishi put up the 0-15 records
+ * real sumo essentially never sees. A bell-distributed per-bout form
+ * multiplier on the core contested stats restores realistic upset rates
+ * without touching the physics itself. Keyed by bout id + rikishi id —
+ * deterministic, replay-stable, and independent of east/west assignment.
+ */
+export function applyBoutForm(r: Rikishi, boutId: string): Rikishi {
+  const rng = new SeededRNG(`form:${boutId}:${r.id}`);
+  // Triangular-ish bell in [-0.5, +0.5], mean 0 — most bouts near baseline,
+  // genuine howler/dream days in the tails.
+  const bell = (rng.next() + rng.next() + rng.next()) / 3 - 0.5;
+  const mult = 1 + bell * BOUT_FORM_VARIANCE_AMPLITUDE;
+  const scale = (v: number | undefined) =>
+    clamp((v ?? DEFAULT_STAT_VALUE) * mult, STAT_CLAMP_MIN, STAT_CLAMP_MAX);
+  return {
+    ...r,
+    stats: {
+      ...r.stats,
+      power: scale(r.stats.power),
+      speed: scale(r.stats.speed),
+      technique: scale(r.stats.technique),
+      balance: scale(r.stats.balance),
+      stamina: scale(r.stats.stamina),
+    },
+  };
+}
+
 function buildBoutClones(
   east: Rikishi,
   west: Rikishi,
   eastRivalry: { heat: number; spite: number },
   westRivalry: { heat: number; spite: number },
   basho: BashoState,
-  world?: WorldState
+  world?: WorldState,
+  boutIdForForm = ""
 ): { eastBout: Rikishi; westBout: Rikishi } {
   const bashoLocation = basho.bashoName ? BASHO_CALENDAR[basho.bashoName]?.location : undefined;
   const cloneFor = (r: Rikishi, rivalry: { heat: number; spite: number }) =>
@@ -378,7 +413,7 @@ function buildBoutClones(
       applyHometownBonus(
         applyCulturalBoutEffect(
           world,
-          applyCompetingInjuryPenalty(applyRivalryToRikishi(r, rivalry))
+          applyCompetingInjuryPenalty(applyRivalryToRikishi(applyBoutForm(r, boutIdForForm), rivalry))
         ),
         hometownTier(r.origin, bashoLocation)
       ),
