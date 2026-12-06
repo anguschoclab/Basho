@@ -184,7 +184,66 @@ cycle's interaction with investment timing; (c) the sekitori inversion — non-s
 sekitori are structural cost centers with no heya share of kensho/prize money;
 (d) sponsor-income concentration — whether churn/retention produces the skewed tail.
 
-**Still open (next measurement steps):** decompose the residual channel per insolvent
-heya — what exactly bankrupts them, investment vs loans vs one-offs — before choosing
-levers; foreign-slot bypasses (16 in the 25-yr evidence) not yet investigated;
-succession funnel mapped but not measured against this economy.
+**Attribution measurement COMPLETE — 2026-12-05** (`probe-residual-attribution.ts`,
+6-year canonical-path run, 13,995 heya-weeks): the residual is decomposed.
+
+### Where the money actually goes
+
+- **Total residual −¥12.3B, mean −¥880k/week** per heya across the population.
+- **Loans: never observed.** NPC heyas take zero loans in 6 years — the loan-spiral
+  hypothesis is dead.
+- **Infrastructure commissioning: never observed.** Dead end too.
+- **Facility-purchase weeks (13% of heya-weeks) carry 71% of the negative residual
+  volume** (−¥8.8B; mean −¥4.98M in those weeks). Estimated facility spend covers
+  ~48% of it — the rest is coincident invisible bleed — but discretionary facility
+  investment is the largest single identifiable cash sink.
+- **Quiet weeks (87%, no investment/loans/infra) still bleed −¥290k/week mean.**
+  This is the invisible fixed drain — and it is now explained by source reading:
+
+### The invisible channels — the canonical breakdown lies by omission
+
+`FinanceCalculator.calculateHeyaWeeklyFinances` is the only breakdown source the
+player ever sees, but material cash channels bypass it entirely and hit
+`heya.funds` directly in monthly-boundary processing:
+
+1. **Staff wages are double-charged.** Weekly: `staffCount × STAFF_UPKEEP_PER_MEMBER`
+   (¥6k/wk = ¥24k/month per member) inside the canonical breakdown. Monthly:
+   `wageYen` per staff member (~¥40k + skill×¥30k + noise ≈ **¥70–110k/month each**)
+   deducted direct from funds in `tickMonthlyStaffContracts`. True staff cost is
+   4–5× what the player-facing sheet shows — a 5-staff heya bleeds ~¥380k/month
+   invisibly. Either the two lines are redundant (a double-counting bug) or the
+   split is unlabeled and undisclosed (an honesty bug); both need repair.
+2. **Koenkai demand fees** — supporter-club demands cost ¥100k–250k per complied
+   demand, direct from funds, invisible in the breakdown.
+3. **Facility wear repairs** — condition degradation triggers repair costs direct
+   from funds (`tickFacilityCondition`), also invisible.
+
+### The insolvent-heya anatomy (seed probe-residual-v1)
+
+HY-EC797F77 (roster ≤15, sekitori ≤1): lifetime residual −¥384M; ~¥109M across 46
+facility-purchase weeks **plus −¥212M in quiet weeks** (−¥682k/week — more than
+double the population mean, consistent with staff-wage and koenkai-demand exposure
+scaling). Operations were positive (+¥1.59M/week explained) and could not keep up
+with the combination of discretionary investment and invisible fixed bleed.
+
+### Revised lever priorities (evidence-backed)
+
+1. **Honesty first: route all monthly cash channels through the canonical
+   breakdown** — staff wages, koenkai demand fees, facility wear must appear in
+   FinanceCalculator (or a documented monthly complement). No balance judgment is
+   legitimate while the player-facing ledger omits the majority of true expenses.
+2. **Resolve the staff double-charge** — pick the intended cost model (wages as
+   the real cost; upkeep as redundant or explicitly distinct) and make it singular.
+3. **NPC investment discipline remains validated** — discretionary facility spend
+   is the largest residual sink even after the 3-month reserve floor; examine
+   whether NPCs value the investment return correctly (capability converted vs
+   income foregone).
+4. **Koenkai demand frequency/compliance economics** — a heya's own supporter club
+   is a net cost center at current fee magnitudes for exactly the heyas that can
+   least afford it.
+
+**Still open:** foreign-slot bypasses (16 in 25-yr evidence; 8 in the 10-yr HEAD
+diagnostic) not yet investigated; succession funnel mapped but not measured against
+this economy. The population-decline question (691→593 active rikishi) intersects
+the intake economics — recruits are net-negative until sekitori, and the invisible
+bleed raises the carry cost of every prospect.
