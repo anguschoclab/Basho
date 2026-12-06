@@ -13,8 +13,6 @@ import {
   MASS_ADVANTAGE_MULTIPLIER,
   DISPLACEMENT_PER_FORCE,
   CONTEST_LINE_JITTER_MULTIPLIER,
-  LATERAL_MAX_OFFSET,
-  LATERAL_RESTORING_DECAY,
   LATERAL_SLIP_CHANCE,
   LATERAL_SLIP_IMPULSE,
   OFF_AXIS_FORCE_FALLOFF,
@@ -32,8 +30,12 @@ import { initBeltBattle } from "@/engine/bout/boutGrip";
 import { EDGE_THRESHOLD } from "@/engine/types/combat-spatial";
 import type { EngineStateV2, PushBattleState } from "@/engine/types/combat-spatial";
 import { isBodyFalling, classifyFallKimarite } from "@/engine/bout/boutSpatial";
-import { evaluateKimariteAttempt } from "@/engine/bout/kimariteClassifier";
-import { stat, jitter, boutFatigueIncrement, type SideTactics } from "@/engine/bout/boutUtils";
+import { stat, jitter, type SideTactics } from "@/engine/bout/boutUtils";
+import {
+  accumulateBoutFatigue,
+  integrateLateralClampDecaySync,
+  rollKimariteAttempt,
+} from "@/engine/bout/physics/battleShared";
 import { buildEdgeCrisis } from "@/engine/bout/physics/edgeCrisis";
 
 /**
@@ -154,33 +156,6 @@ function integrateDominantDrive(
   }
 }
 
-/** Integrate lateral position, clamp, decay, and sync PhysicalBody. */
-function decayLateralAndSync(st: EngineStateV2, push: PushBattleState): void {
-  // Integrate lateral position
-  push.eastLateral += push.eastLateralMomentum;
-  push.westLateral += push.westLateralMomentum;
-
-  // Clamp lateral offset
-  push.eastLateral = Math.max(-LATERAL_MAX_OFFSET, Math.min(LATERAL_MAX_OFFSET, push.eastLateral));
-  push.westLateral = Math.max(-LATERAL_MAX_OFFSET, Math.min(LATERAL_MAX_OFFSET, push.westLateral));
-
-  // Apply restoring decay
-  push.eastLateral *= LATERAL_RESTORING_DECAY;
-  push.westLateral *= LATERAL_RESTORING_DECAY;
-  push.eastLateralMomentum *= LATERAL_RESTORING_DECAY;
-  push.westLateralMomentum *= LATERAL_RESTORING_DECAY;
-
-  // Sync PhysicalBody
-  st.east.x = push.eastLeadFoot;
-  st.west.x = push.westLeadFoot;
-  st.east.z = push.eastLateral;
-  st.west.z = push.westLateral;
-  st.east.leadingFootX = push.eastLeadFoot;
-  st.west.leadingFootX = push.westLeadFoot;
-  st.east.velocityZ = push.eastLateralMomentum;
-  st.west.velocityZ = push.westLateralMomentum;
-}
-
 /** Narrative cadence log entry every NARRATIVE_TICK_CADENCE ticks. */
 function logPushCadence(
   st: EngineStateV2,
@@ -230,13 +205,10 @@ function resolvePushOutcome(
   tactics?: SideTactics
 ): { winner?: Side; kimarite?: KimariteId } | undefined {
   // Mid-fight kimarite attempt
-  const attempt = evaluateKimariteAttempt(east, west, push, null, st, rng, division, meta, tactics);
-  if (attempt) {
-    const succeeded = rng.next() < attempt.successProbability;
-    if (succeeded) {
-      return { winner: attempt.side, kimarite: attempt.technique };
-    }
-  }
+  const kimariteOutcome = rollKimariteAttempt(
+    east, west, push, null, st, rng, division, meta, tactics
+  );
+  if (kimariteOutcome) return kimariteOutcome;
 
   // Falling check (extreme CoG offset)
   if (isBodyFalling(st.east)) {
@@ -301,8 +273,7 @@ export function tickPushBattle(
   // Per-tick jitter breaks ties; only the LOSING fighter retreats and destabilises.
 
   // Accumulate per-tick exertion — rate governed by stamina
-  st.east.boutFatigue += boutFatigueIncrement(stat(east, "stamina"));
-  st.west.boutFatigue += boutFatigueIncrement(stat(west, "stamina"));
+  accumulateBoutFatigue(st, east, west);
 
   const { adjustedEastForce, adjustedWestForce } = computeAdjustedForces(
     east,
@@ -347,7 +318,7 @@ export function tickPushBattle(
     eastPush.lateralBonus,
     westPush.lateralBonus
   );
-  decayLateralAndSync(st, push);
+  integrateLateralClampDecaySync(st, push);
 
   logPushCadence(st, push, jitteredForceDiff, lateralOffsetDiff, isGlancing, boutLog);
 

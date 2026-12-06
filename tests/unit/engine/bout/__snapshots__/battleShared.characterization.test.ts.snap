@@ -1,0 +1,185 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`shared fatigue accumulation — exact per-tick increments > pins increments for fixed stamina spread across 5 ticks 1`] = `
+[
+  {
+    "east": 0.625,
+    "tick": 0,
+    "west": 2,
+  },
+  {
+    "east": 1.25,
+    "tick": 0,
+    "west": 4,
+  },
+  {
+    "east": 1.875,
+    "tick": 0,
+    "west": 6,
+  },
+  {
+    "east": 2.5,
+    "tick": 0,
+    "west": 8,
+  },
+  {
+    "east": 3.125,
+    "tick": 0,
+    "west": 10,
+  },
+]
+`;
+
+exports[`shared kimarite-attempt sequencing — fixed seeds > pins the attempt/outcome sequence for a fixed seeded battle 1`] = `
+[
+  {
+    "results": [
+      null,
+      null,
+      null,
+      null,
+      null,
+    ],
+    "seed": "kima-1",
+  },
+  {
+    "results": [
+      null,
+      null,
+      null,
+      null,
+    ],
+    "seed": "kima-2",
+  },
+  {
+    "results": [
+      null,
+      null,
+      null,
+    ],
+    "seed": "kima-3",
+  },
+]
+`;
+
+exports[`shared lateral integrate/clamp/decay — numeric outcomes > pins positions and lateral velocities after 6 ticks of a belt battle 1`] = `"belt_battle"`;
+
+exports[`shared lateral integrate/clamp/decay — numeric outcomes > pins positions and lateral velocities after 6 ticks of a belt battle 2`] = `
+[
+  {
+    "evz": 0,
+    "ex": 0.7,
+    "ez": 0,
+    "wvz": -0.0005556199152018376,
+    "wx": -0.7771694326669218,
+    "wz": -0.0005556199152018376,
+  },
+  {
+    "evz": 0,
+    "ex": 0.7,
+    "ez": 0,
+    "wvz": -0.0013883830441063507,
+    "wx": -0.8542462620146433,
+    "wz": -0.0017217549932274534,
+  },
+  {
+    "evz": 0,
+    "ex": 0.7,
+    "ez": 0,
+    "wvz": -0.0023364940675457816,
+    "wx": -0.9311843530695388,
+    "wz": -0.003369547063482254,
+  },
+  {
+    "evz": 0,
+    "ex": 0.7,
+    "ez": 0,
+    "wvz": -0.003307639022883063,
+    "wx": -1.0079377927059028,
+    "wz": -0.0053293672609724145,
+  },
+  {
+    "evz": 0,
+    "ex": 0.7,
+    "ez": 0,
+    "wvz": -0.0042507186289355466,
+    "wx": -1.0844609720233576,
+    "wz": -0.007448338985518995,
+  },
+  {
+    "evz": 0,
+    "ex": 0.7,
+    "ez": 0,
+    "wvz": -0.0051389362813242315,
+    "wx": -1.1607086678952696,
+    "wz": -0.009607939672635627,
+  },
+]
+`;
+
+exports[`shared lateral integrate/clamp/decay — numeric outcomes > pins positions and lateral velocities after 6 ticks of a push battle 1`] = `"push_battle"`;
+
+exports[`shared lateral integrate/clamp/decay — numeric outcomes > pins positions and lateral velocities after 6 ticks of a push battle 2`] = `
+[
+  {
+    "evx": -1.0063847793101546,
+    "evz": 0,
+    "ex": 0.7,
+    "ez": 0,
+    "wvx": -1.0063847793101546,
+    "wvz": 0,
+    "wx": -1.1528731506895693,
+    "wz": 0,
+  },
+  {
+    "evx": -0.8550922343768849,
+    "evz": 0,
+    "ex": 0.7,
+    "ez": 0,
+    "wvx": -0.8550922343768849,
+    "wvz": 0,
+    "wx": -1.5376646561591674,
+    "wz": 0,
+  },
+  {
+    "evx": -0.9699329680929774,
+    "evz": 0,
+    "ex": 0.7,
+    "ez": 0,
+    "wvx": -0.9699329680929774,
+    "wvz": 0.3,
+    "wx": -1.974134491801007,
+    "wz": 0.3,
+  },
+  {
+    "evx": -0.9096242723517535,
+    "evz": 0,
+    "ex": 0.7,
+    "ez": 0,
+    "wvx": -0.9096242723517535,
+    "wvz": 0.48,
+    "wx": -2.383465414359296,
+    "wz": 0.36,
+  },
+  {
+    "evx": -1.004846930600528,
+    "evz": 0,
+    "ex": 0.7,
+    "ez": 0,
+    "wvx": -1.004846930600528,
+    "wvz": 0.288,
+    "wx": -2.699992197498462,
+    "wz": 0.36,
+  },
+  {
+    "evx": -0.7559278357450023,
+    "evz": 0,
+    "ex": 0.7,
+    "ez": 0,
+    "wvx": -0.7559278357450023,
+    "wvz": 0.4728,
+    "wx": -2.9381094657581377,
+    "wz": 0.36,
+  },
+]
+`;

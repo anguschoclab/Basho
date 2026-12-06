@@ -1,0 +1,97 @@
+/**
+ * battleShared.ts
+ * ===============
+ * Step-sequencing shared by the belt- and push-battle tick loops
+ * (messiness-audit dedup). These helpers are pure mechanics extraction —
+ * they must reproduce the exact pre-existing numeric behavior of both
+ * battle families, including seeded-RNG consumption order:
+ *
+ *   - accumulateBoutFatigue: per-tick exertion, stamina-governed
+ *   - integrateLateralClampDecaySync: lateral integrate → clamp →
+ *     restoring decay → PhysicalBody positional sync
+ *   - rollKimariteAttempt: mid-fight kimarite evaluation + success roll
+ *
+ * Family-specific physics (torque vs force models, grip geometry, clinch
+ * conversion, edge-crisis triggers) stays in the per-family tick modules.
+ */
+
+import type { SeededRNG } from "@/engine/core/rng";
+import type { Rikishi } from "@/engine/types/rikishi";
+import type { Division } from "@/engine/types/banzuke";
+import type { KimariteId } from "@/engine/types/combat";
+import type { Side } from "@/engine/types/banzuke";
+import type {
+  EngineStateV2,
+  PushBattleState,
+  BeltBattleState,
+} from "@/engine/types/combat-spatial";
+import { LATERAL_MAX_OFFSET, LATERAL_RESTORING_DECAY } from "@/constants/engine/physics";
+import { evaluateKimariteAttempt } from "@/engine/bout/kimariteClassifier";
+import { stat, boutFatigueIncrement, type SideTactics } from "@/engine/bout/boutUtils";
+
+/**
+ * Accumulate per-tick exertion on both fighters — rate governed by stamina.
+ * Identical in belt and push battles.
+ */
+export function accumulateBoutFatigue(st: EngineStateV2, east: Rikishi, west: Rikishi): void {
+  st.east.boutFatigue += boutFatigueIncrement(stat(east, "stamina"));
+  st.west.boutFatigue += boutFatigueIncrement(stat(west, "stamina"));
+}
+
+/**
+ * Integrate lateral positions from momentum, clamp to ±LATERAL_MAX_OFFSET,
+ * apply restoring decay to positions and momenta, then sync the PhysicalBody
+ * x/z/leadingFootX/velocityZ fields. Does NOT touch velocityX — each family
+ * owns its forward-drive velocity model (push writes it during the dominant
+ * drive integration, belt derives it from the torque advantage).
+ */
+export function integrateLateralClampDecaySync(st: EngineStateV2, push: PushBattleState): void {
+  push.eastLateral += push.eastLateralMomentum;
+  push.westLateral += push.westLateralMomentum;
+
+  push.eastLateral = Math.max(-LATERAL_MAX_OFFSET, Math.min(LATERAL_MAX_OFFSET, push.eastLateral));
+  push.westLateral = Math.max(-LATERAL_MAX_OFFSET, Math.min(LATERAL_MAX_OFFSET, push.westLateral));
+
+  push.eastLateral *= LATERAL_RESTORING_DECAY;
+  push.westLateral *= LATERAL_RESTORING_DECAY;
+  push.eastLateralMomentum *= LATERAL_RESTORING_DECAY;
+  push.westLateralMomentum *= LATERAL_RESTORING_DECAY;
+
+  // Sync PhysicalBody
+  st.east.x = push.eastLeadFoot;
+  st.west.x = push.westLeadFoot;
+  st.east.z = push.eastLateral;
+  st.west.z = push.westLateral;
+  st.east.leadingFootX = push.eastLeadFoot;
+  st.west.leadingFootX = push.westLeadFoot;
+  st.east.velocityZ = push.eastLateralMomentum;
+  st.west.velocityZ = push.westLateralMomentum;
+}
+
+/**
+ * Mid-fight kimarite attempt: evaluate, then roll the seeded success check.
+ * Returns the decisive outcome or undefined when no technique lands.
+ * Belt battles pass their belt state; push battles pass null for it —
+ * matching the pre-extraction call shapes exactly so RNG consumption order
+ * is unchanged.
+ */
+export function rollKimariteAttempt(
+  east: Rikishi,
+  west: Rikishi,
+  push: PushBattleState,
+  belt: BeltBattleState | null,
+  st: EngineStateV2,
+  rng: SeededRNG,
+  division: Division,
+  meta: { tone: string; drift: Record<string, number> },
+  tactics?: SideTactics
+): { winner?: Side; kimarite?: KimariteId } | undefined {
+  const attempt = evaluateKimariteAttempt(east, west, push, belt, st, rng, division, meta, tactics);
+  if (attempt) {
+    const succeeded = rng.next() < attempt.successProbability;
+    if (succeeded) {
+      return { winner: attempt.side, kimarite: attempt.technique };
+    }
+  }
+  return undefined;
+}

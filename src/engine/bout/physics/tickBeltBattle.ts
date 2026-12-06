@@ -9,8 +9,6 @@ import {
   ANGULAR_MAX_VELOCITY,
   ANGULAR_RESTORING_DECAY,
   TORQUE_DISPLACEMENT_MULTIPLIER,
-  LATERAL_MAX_OFFSET,
-  LATERAL_RESTORING_DECAY,
   LATERAL_ANGULAR_DRIFT_SCALE,
   BELT_BATTLE_VELOCITY_SCALE,
   COG_OFFSET_PER_FORCE,
@@ -28,8 +26,12 @@ import { EDGE_THRESHOLD } from "@/engine/types/combat-spatial";
 import type { EngineStateV2 } from "@/engine/types/combat-spatial";
 import { isBodyFalling, classifyBeltFallKimarite } from "@/engine/bout/boutSpatial";
 import { evolveGripGeometry } from "@/engine/bout/boutGrip";
-import { evaluateKimariteAttempt } from "@/engine/bout/kimariteClassifier";
-import { stat, boutFatigueIncrement, type SideTactics } from "@/engine/bout/boutUtils";
+import type { SideTactics } from "@/engine/bout/boutUtils";
+import {
+  accumulateBoutFatigue,
+  integrateLateralClampDecaySync,
+  rollKimariteAttempt,
+} from "@/engine/bout/physics/battleShared";
 import { buildEdgeCrisis } from "@/engine/bout/physics/edgeCrisis";
 
 type BeltState = EngineStateV2["phase"] extends infer P
@@ -215,31 +217,12 @@ function integrateLateralAndSync(
   push.eastLateralMomentum += eastAnglePush;
   push.westLateralMomentum += westAnglePush;
 
-  push.eastLateral += push.eastLateralMomentum;
-  push.westLateral += push.westLateralMomentum;
-
-  push.eastLateral = Math.max(-LATERAL_MAX_OFFSET, Math.min(LATERAL_MAX_OFFSET, push.eastLateral));
-  push.westLateral = Math.max(-LATERAL_MAX_OFFSET, Math.min(LATERAL_MAX_OFFSET, push.westLateral));
-
-  push.eastLateral *= LATERAL_RESTORING_DECAY;
-  push.westLateral *= LATERAL_RESTORING_DECAY;
-  push.eastLateralMomentum *= LATERAL_RESTORING_DECAY;
-  push.westLateralMomentum *= LATERAL_RESTORING_DECAY;
-
-  // Sync PhysicalBody
-  st.east.x = push.eastLeadFoot;
-  st.west.x = push.westLeadFoot;
-  st.east.z = push.eastLateral;
-  st.west.z = push.westLateral;
-  st.east.leadingFootX = push.eastLeadFoot;
-  st.west.leadingFootX = push.westLeadFoot;
+  integrateLateralClampDecaySync(st, push);
   // Loser's outward velocity sign matches the direction they are pushed:
   // east retreats toward +x, west toward −x.
   st.east.velocityX =
     torqueAdvantage < 0 ? Math.abs(torqueAdvantage) * BELT_BATTLE_VELOCITY_SCALE : 0;
   st.west.velocityX = torqueAdvantage > 0 ? -torqueAdvantage * BELT_BATTLE_VELOCITY_SCALE : 0;
-  st.east.velocityZ = push.eastLateralMomentum;
-  st.west.velocityZ = push.westLateralMomentum;
 }
 
 /** Narrative cadence log entry every NARRATIVE_TICK_CADENCE ticks. */
@@ -292,13 +275,10 @@ function resolveBeltOutcome(
   tactics?: SideTactics
 ): { winner?: Side; kimarite?: KimariteId } | undefined {
   // Mid-fight kimarite attempt
-  const attempt = evaluateKimariteAttempt(east, west, push, belt, st, rng, division, meta, tactics);
-  if (attempt) {
-    const succeeded = rng.next() < attempt.successProbability;
-    if (succeeded) {
-      return { winner: attempt.side, kimarite: attempt.technique };
-    }
-  }
+  const kimariteOutcome = rollKimariteAttempt(
+    east, west, push, belt, st, rng, division, meta, tactics
+  );
+  if (kimariteOutcome) return kimariteOutcome;
 
   // Body fall check
   if (isBodyFalling(st.east)) {
@@ -337,8 +317,7 @@ export function tickBeltBattle(
   const push = st.phase.push;
 
   // Accumulate per-tick exertion — rate governed by stamina
-  st.east.boutFatigue += boutFatigueIncrement(stat(east, "stamina"));
-  st.west.boutFatigue += boutFatigueIncrement(stat(west, "stamina"));
+  accumulateBoutFatigue(st, east, west);
 
   // Evolve grip geometry (arm reach, depth, grip strength decay)
   const eastBoutFatigue = st.east.boutFatigue * BOUT_FATIGUE_MULTIPLIER;
