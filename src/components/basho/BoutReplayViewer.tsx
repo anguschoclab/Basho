@@ -9,10 +9,8 @@ import type { BoutResult } from "@/engine/types/basho";
 import type { UIRikishi } from "@/presenters/rikishi/types";
 import { useBoutReplay } from "@/components/basho/boutReplay/useBoutReplay";
 import type { BoutReplayProgress } from "@/components/basho/boutReplay/useBoutReplay";
-import { BoutControls } from "@/components/basho/boutReplay/BoutControls";
-import { NarrationFeed } from "@/components/basho/boutReplay/NarrationFeed";
 import { BoutReplay3D } from "@/components/basho/boutReplay3d/BoutReplay3D";
-import { ReplayHeader, ReplayOverlays } from "@/components/basho/boutReplay/ReplayChrome";
+import { BoutReplayShell } from "@/components/basho/boutReplay/BoutReplayShell";
 
 export interface BoutReplayViewerHandle {
   seekTo: (progress: number) => void;
@@ -90,44 +88,28 @@ export function BoutReplayViewer({
   }
 
   return (
-    <div
-      className={cn(
-        "rounded-lg overflow-hidden border border-border bg-card flex flex-col",
-        className
-      )}
+    <BoutReplayShell
+      result={result}
+      eastRikishi={eastRikishi}
+      westRikishi={westRikishi}
+      className={className}
+      uiPhase={uiPhase}
+      pbpLines={pbpLines}
+      narIndex={narIndex}
+      isPlaying={isPlaying}
+      setIsPlaying={setIsPlaying}
+      speed={speed}
+      setSpeed={setSpeed}
+      globalProgress={progress.globalProgress}
+      seekTo={seekTo}
+      reset={reset}
+      overlayExtra={<div className="absolute bottom-3 right-3">{viewToggle}</div>}
     >
-      {/* Header: fighters */}
-      <ReplayHeader eastRikishi={eastRikishi} westRikishi={westRikishi} />
-
-      {/* Canvas */}
-      <div className="relative bg-scrim">
-        <canvas
-          ref={canvasRef as React.RefObject<HTMLCanvasElement>}
-          className="w-full block"
-          style={{ aspectRatio: "8/5" }}
-        />
-
-        <ReplayOverlays
-          uiPhase={uiPhase}
-          result={result}
-          extra={<div className="absolute bottom-3 right-3">{viewToggle}</div>}
-        />
-      </div>
-
-      {/* Broadcast narration feed */}
-      <div className="bg-scrim/95 border-t border-border">
-        <NarrationFeed lines={pbpLines} activeIndex={narIndex} />
-      </div>
-
-      <BoutControls
-        isPlaying={isPlaying}
-        speed={speed}
-        progress={progress.globalProgress}
-        onPlayPause={() => setIsPlaying((p) => !p)}
-        onRestart={reset}
-        onSpeedChange={setSpeed}
-        onSeek={seekTo}
+      <canvas
+        ref={canvasRef as React.RefObject<HTMLCanvasElement>}
+        className="w-full block"
+        style={{ aspectRatio: "8/5" }}
       />
-    </div>
+    </BoutReplayShell>
   );
 }

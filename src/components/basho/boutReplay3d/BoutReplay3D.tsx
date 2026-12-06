@@ -4,15 +4,12 @@
 import { useEffect, useRef } from "react";
 import type { Ref } from "react";
 import { useImperativeHandle } from "react";
-import { cn } from "@/lib/utils";
 import type { BoutResult } from "@/engine/types/basho";
 import type { UIRikishi } from "@/presenters/rikishi/types";
 import type { BoutReplayProgress } from "@/components/basho/boutReplay/useBoutReplay";
-import { BoutControls } from "@/components/basho/boutReplay/BoutControls";
-import { NarrationFeed } from "@/components/basho/boutReplay/NarrationFeed";
-import { ReplayHeader, ReplayOverlays } from "@/components/basho/boutReplay/ReplayChrome";
 import { useBoutReplay3D } from "@/components/basho/boutReplay3d/useBoutReplay3D";
 import { createBoutScene, type BoutScene3D } from "@/components/basho/boutReplay3d/scene3d";
+import { BoutReplayShell } from "@/components/basho/boutReplay/BoutReplayShell";
 
 export interface BoutReplay3DHandle {
   seekTo: (progress: number) => void;
@@ -89,35 +86,23 @@ export function BoutReplay3D({
   }, [refs]);
 
   return (
-    <div
-      className={cn(
-        "rounded-lg overflow-hidden border border-border bg-card flex flex-col",
-        className
-      )}
+    <BoutReplayShell
+      result={result}
+      eastRikishi={eastRikishi}
+      westRikishi={westRikishi}
+      className={className}
+      uiPhase={uiPhase}
+      pbpLines={pbpLines}
+      narIndex={narIndex}
+      isPlaying={isPlaying}
+      setIsPlaying={setIsPlaying}
+      speed={speed}
+      setSpeed={setSpeed}
+      globalProgress={progress.globalProgress}
+      seekTo={seekTo}
+      reset={reset}
     >
-      {/* Header: fighters */}
-      <ReplayHeader eastRikishi={eastRikishi} westRikishi={westRikishi} />
-
-      {/* 3D canvas */}
-      <div className="relative bg-scrim">
-        <div ref={mountRef} className="w-full block" />
-        <ReplayOverlays uiPhase={uiPhase} result={result} />
-      </div>
-
-      {/* Broadcast narration feed */}
-      <div className="bg-scrim/95 border-t border-border">
-        <NarrationFeed lines={pbpLines} activeIndex={narIndex} />
-      </div>
-
-      <BoutControls
-        isPlaying={isPlaying}
-        speed={speed}
-        progress={progress.globalProgress}
-        onPlayPause={() => setIsPlaying((p) => !p)}
-        onRestart={reset}
-        onSpeedChange={setSpeed}
-        onSeek={seekTo}
-      />
-    </div>
+      <div ref={mountRef} className="w-full block" />
+    </BoutReplayShell>
   );
 }
