@@ -19,6 +19,7 @@ import {
   NPC_MAX_INVESTMENT_POINTS,
   FACILITY_UPGRADE_BASE_COST,
   FACILITY_UPGRADE_COST_MULTIPLIERS,
+  NPC_INVESTMENT_RESERVE_MONTHS,
 } from "@/constants/engine/facilities";
 
 export function processNpcAutoInvestment(
@@ -71,7 +72,14 @@ export function processNpcAutoInvestment(
           if (level >= FACILITY_UPGRADE_COST_MULTIPLIERS.LEVEL_80)
             cost = FACILITY_UPGRADE_BASE_COST * FACILITY_UPGRADE_COST_MULTIPLIERS.MULTIPLIER_80;
 
-          if (currentFunds >= upgradeCost + cost) {
+          // Post-spend reserve: the runway gate above is evaluated BEFORE
+          // investing, but the old affordability test spent down to zero —
+          // a heya could convert its entire cash buffer into facilities in
+          // one month and then insolvent itself on the next ordinary bill.
+          // Investment is discretionary, so it only happens with cash that
+          // is truly surplus to the reserve floor.
+          const reserve = monthlyBurn * NPC_INVESTMENT_RESERVE_MONTHS;
+          if (currentFunds - (upgradeCost + cost) >= reserve) {
             upgradeCost += cost;
             points++;
           } else {

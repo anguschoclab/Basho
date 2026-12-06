@@ -17,6 +17,11 @@ export const MAINTENANCE_COST_PER_POINT = 3000;
 /** NPC investment runway threshold (in weeks) */
 export const NPC_INVESTMENT_RUNWAY_THRESHOLD = 6;
 
+/** Months of burn an NPC heya must retain AFTER a facility investment —
+ *  investment is discretionary spending and never allowed to consume the
+ *  reserve the stable needs for ordinary operations. */
+export const NPC_INVESTMENT_RESERVE_MONTHS = 3;
+
 /** Maximum points NPC can invest in a single month */
 export const NPC_MAX_INVESTMENT_POINTS = 5;
 
