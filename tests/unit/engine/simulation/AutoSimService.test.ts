@@ -24,6 +24,7 @@ describe("checkStopCondition", () => {
     injuries: [],
     promotions: [],
     demotions: [],
+    divisionYushoMap: {},
     finalWorld: {} as any,
     ...overrides,
   });

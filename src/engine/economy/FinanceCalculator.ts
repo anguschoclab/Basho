@@ -96,6 +96,10 @@ export interface HeyaFinanceResult {
     /** Named-facility (infrastructure) maintenance — buildings the heya
      *  chose to commission; always paid, never clamped. */
     infrastructureUpkeep: number;
+    /** Weekly food cost across the roster, diet-aware. */
+    food: number;
+    /** Weeklyized rank-keyed operating overhead across the roster. */
+    rankOverhead: number;
   };
   /** Centralized gate-funding metadata so UI/tests never reverse-engineer
    *  the calculation. League-wide — identical for every heya. */

@@ -42,6 +42,8 @@ describe("phase01_week_economy", () => {
           fixedOverhead: 0,
           recruitment: 0,
           infrastructureUpkeep: 0,
+          food: 0,
+          rankOverhead: 0,
         },
       })
       .mockReturnValueOnce({
@@ -64,6 +66,8 @@ describe("phase01_week_economy", () => {
           fixedOverhead: 0,
           recruitment: 0,
           infrastructureUpkeep: 0,
+          food: 0,
+          rankOverhead: 0,
         },
       });
 

@@ -845,13 +845,14 @@ describe("SponsorshipService", () => {
       expect(resolved.economy.sponsorPool?.sponsors.get("s_t5")?.active).toBe(false);
     });
 
-    it("skips active sponsors during upgrade recruitment", () => {
+    it("recruits active-but-unseated sponsors — the post-churn free-agent state", () => {
+      // Regression coverage for the dead-ladder defect: every sponsor in a
+      // live world is active:true (worldgen, entrants, and churned free
+      // agents alike). Eligibility must be seating-based, so an active free
+      // agent is recruitable — otherwise no upgrade can ever fire.
       const sponsors = new Map<string, Sponsor>([
-        // s1 is active — should be skipped
         ["s1", { ...makeInactiveSponsor("s1", "T1"), active: true } as unknown as Sponsor],
-        ["s2", makeInactiveSponsor("s2", "T2")],
       ]);
-      // none → weak (gap 1, addCount 1)
       const { world } = setupUpgradeWorld({
         currentBand: "none",
         targetBand: "weak",
@@ -863,7 +864,45 @@ describe("SponsorshipService", () => {
 
       const updatedKoenkai = resolved.economy.sponsorPool?.koenkais.get("k1")!;
       expect(updatedKoenkai.strengthBand).toBe("weak");
-      // Only s2 should be picked (s1 is active, so skipped)
+      expect(updatedKoenkai.members.length).toBe(1);
+      expect(updatedKoenkai.members[0].sponsorId).toBe("s1");
+    });
+
+    it("skips sponsors seated in another koenkai during upgrade recruitment", () => {
+      const sponsors = new Map<string, Sponsor>([
+        ["s1", { ...makeInactiveSponsor("s1", "T1"), active: true } as unknown as Sponsor],
+        ["s2", { ...makeInactiveSponsor("s2", "T2"), active: true } as unknown as Sponsor],
+      ]);
+      const { world } = setupUpgradeWorld({
+        currentBand: "none",
+        targetBand: "weak",
+        sponsors,
+      });
+      // Seat s1 in a different heya's koenkai — committed sponsors must not
+      // be poached by this heya's band upgrade.
+      const pool = world.economy.sponsorPool!;
+      pool.koenkais.set("k2", {
+        ...pool.koenkais.get("k1")!,
+        koenkaiId: "k2",
+        heyaId: "h2",
+        members: [
+          {
+            relId: "sr_s1_seated",
+            sponsorId: "s1",
+            targetType: "heya",
+            targetId: "h2",
+            role: "koenkai_member",
+            strength: 2,
+            startedAtTick: 0,
+          },
+        ],
+      });
+
+      const impact = adjustKoenkaiBandToPrestige(world);
+      const resolved = resolveImpacts(world, [impact]);
+
+      const updatedKoenkai = resolved.economy.sponsorPool?.koenkais.get("k1")!;
+      expect(updatedKoenkai.strengthBand).toBe("weak");
       expect(updatedKoenkai.members.length).toBe(1);
       expect(updatedKoenkai.members[0].sponsorId).toBe("s2");
     });
@@ -888,7 +927,8 @@ describe("SponsorshipService", () => {
     });
 
     it("handles no eligible sponsors gracefully", () => {
-      // No inactive T1/T2/T3 sponsors available
+      // s1 is correct tier but seated in another koenkai; s2 is wrong tier —
+      // no eligible sponsors remain for this heya's upgrade.
       const sponsors = new Map<string, Sponsor>([
         ["s1", { ...makeInactiveSponsor("s1", "T1"), active: true } as unknown as Sponsor],
         ["s2", makeInactiveSponsor("s2", "T0")], // wrong tier
@@ -898,6 +938,24 @@ describe("SponsorshipService", () => {
         currentBand: "none",
         targetBand: "weak",
         sponsors,
+      });
+
+      const pool = world.economy.sponsorPool!;
+      pool.koenkais.set("k2", {
+        ...pool.koenkais.get("k1")!,
+        koenkaiId: "k2",
+        heyaId: "h2",
+        members: [
+          {
+            relId: "sr_s1_seated",
+            sponsorId: "s1",
+            targetType: "heya",
+            targetId: "h2",
+            role: "koenkai_member",
+            strength: 2,
+            startedAtTick: 0,
+          },
+        ],
       });
 
       const impact = adjustKoenkaiBandToPrestige(world);

@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-11-29T18:52:03.472Z",
+  "generatedAt": "2026-12-05T20:31:36.511Z",
   "summary": {
-    "total": 208,
-    "unreferencedExports": 199,
+    "total": 257,
+    "unreferencedExports": 245,
     "orphanRoutes": 0,
-    "untickedServices": 9,
+    "untickedServices": 12,
     "unusedComponents": 0,
     "writeOnlyState": 0
   },
@@ -21,6 +21,17 @@
       "status": "intentional"
     },
     {
+      "id": "ORPH-0625",
+      "file": "src/engine/banzuke/banzukeHelpers.ts",
+      "symbol": "rankPositionForRikishi",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
       "id": "ORPH-0597",
       "file": "src/engine/banzuke/banzukeOps.ts",
       "symbol": "BanzukeUpdateOptions",
@@ -32,15 +43,26 @@
       "status": "intentional"
     },
     {
-      "id": "ORPH-0299",
+      "id": "ORPH-0626",
       "file": "src/engine/banzuke/banzukeOps.ts",
-      "symbol": "computeVariableSanyakuCounts",
+      "symbol": "BanzukeUpdateResult",
       "orphanType": "unreferenced-export",
       "priority": "P3",
       "uiRoute": "",
       "npcConsumer": "",
       "tickPhase": "",
-      "status": "intentional"
+      "status": "candidate"
+    },
+    {
+      "id": "ORPH-0627",
+      "file": "src/engine/banzuke/banzukeScoring.ts",
+      "symbol": "positionKey",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
     },
     {
       "id": "ORPH-0116",
@@ -112,17 +134,6 @@
       "id": "ORPH-0333",
       "file": "src/engine/basho/ExhibitionBashoService.ts",
       "symbol": "isHonbasho",
-      "orphanType": "unreferenced-export",
-      "priority": "P3",
-      "uiRoute": "",
-      "npcConsumer": "",
-      "tickPhase": "",
-      "status": "intentional"
-    },
-    {
-      "id": "ORPH-0581",
-      "file": "src/engine/basho/geography.ts",
-      "symbol": "HometownTier",
       "orphanType": "unreferenced-export",
       "priority": "P3",
       "uiRoute": "",
@@ -406,6 +417,28 @@
       "status": "intentional"
     },
     {
+      "id": "ORPH-0629",
+      "file": "src/engine/bout/narrative/personGeography.ts",
+      "symbol": "PersonGeographyFacts",
+      "orphanType": "unreferenced-export",
+      "priority": "P1",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
+      "id": "ORPH-0628",
+      "file": "src/engine/bout/narrative/personGeography.ts",
+      "symbol": "geographyTemplateContext",
+      "orphanType": "unreferenced-export",
+      "priority": "P1",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
       "id": "ORPH-0606",
       "file": "src/engine/bout/physics/edgeCrisis.ts",
       "symbol": "deriveEdgeFinishBonus",
@@ -582,6 +615,105 @@
       "status": "intentional"
     },
     {
+      "id": "ORPH-0631",
+      "file": "src/engine/core/impactFieldApplication.ts",
+      "symbol": "EntityUpdateConfig",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
+      "id": "ORPH-0632",
+      "file": "src/engine/core/impactFieldApplication.ts",
+      "symbol": "resolveContainerPath",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
+      "id": "ORPH-0633",
+      "file": "src/engine/core/impactFieldApplication.ts",
+      "symbol": "withContainerPath",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
+      "id": "ORPH-0630",
+      "file": "src/engine/core/impactFieldApplication.ts",
+      "symbol": "appendDeduped",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
+      "id": "ORPH-0636",
+      "file": "src/engine/core/impactMerge.ts",
+      "symbol": "reportConflictingNestedWrites",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
+      "id": "ORPH-0635",
+      "file": "src/engine/core/impactMerge.ts",
+      "symbol": "dropSupersededDeletes",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
+      "id": "ORPH-0634",
+      "file": "src/engine/core/impactMerge.ts",
+      "symbol": "dropSupersededAdds",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
+      "id": "ORPH-0638",
+      "file": "src/engine/core/impactRemovals.ts",
+      "symbol": "applyRikishiRemovals",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
+      "id": "ORPH-0637",
+      "file": "src/engine/core/impactRemovals.ts",
+      "symbol": "applyOyakataCollections",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
       "id": "ORPH-0305",
       "file": "src/engine/core/queries.ts",
       "symbol": "getHeyaRosterIds",
@@ -725,17 +857,6 @@
       "status": "intentional"
     },
     {
-      "id": "ORPH-0346",
-      "file": "src/engine/economy/staff.ts",
-      "symbol": "StaffBonuses",
-      "orphanType": "unreferenced-export",
-      "priority": "P0",
-      "uiRoute": "",
-      "npcConsumer": "",
-      "tickPhase": "",
-      "status": "intentional"
-    },
-    {
       "id": "ORPH-0561",
       "file": "src/engine/economy/staffPosts.ts",
       "symbol": "STAFF_POST_SLOTS",
@@ -868,6 +989,50 @@
       "status": "intentional"
     },
     {
+      "id": "ORPH-0651",
+      "file": "src/engine/generation/FamilyNetworkService.ts",
+      "symbol": "resolveFamilyAnchorBirthYear",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
+      "id": "ORPH-0652",
+      "file": "src/engine/generation/FamilyNetworkService.ts",
+      "symbol": "resolveFamilyBirthPlace",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
+      "id": "ORPH-0649",
+      "file": "src/engine/generation/FamilyNetworkService.ts",
+      "symbol": "buildRikishiFamilyNetworkUpserts",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
+      "id": "ORPH-0650",
+      "file": "src/engine/generation/FamilyNetworkService.ts",
+      "symbol": "ensureRikishiFamilyNetwork",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
       "id": "ORPH-0352",
       "file": "src/engine/generation/FightingNameEarly.ts",
       "symbol": "EARLY_SHIKONA_CHANCE",
@@ -888,6 +1053,83 @@
       "npcConsumer": "",
       "tickPhase": "",
       "status": "intentional"
+    },
+    {
+      "id": "ORPH-0654",
+      "file": "src/engine/generation/HeyaFactory.ts",
+      "symbol": "foundingYearForGenesisStable",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
+      "id": "ORPH-0653",
+      "file": "src/engine/generation/HeyaFactory.ts",
+      "symbol": "foundingDateForGenesisStable",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
+      "id": "ORPH-0656",
+      "file": "src/engine/generation/PersonIdentityService.ts",
+      "symbol": "ensurePersonIdentity",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
+      "id": "ORPH-0658",
+      "file": "src/engine/generation/PersonIdentityService.ts",
+      "symbol": "personCoversRole",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
+      "id": "ORPH-0657",
+      "file": "src/engine/generation/PersonIdentityService.ts",
+      "symbol": "HumanRoleCoverage",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
+      "id": "ORPH-0655",
+      "file": "src/engine/generation/PersonIdentityService.ts",
+      "symbol": "collectHumanPersonReferences",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
+      "id": "ORPH-0659",
+      "file": "src/engine/generation/PersonIdentityService.ts",
+      "symbol": "validatePersonIdentityRegistry",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
     },
     {
       "id": "ORPH-0355",
@@ -989,17 +1231,6 @@
       "status": "intentional"
     },
     {
-      "id": "ORPH-0360",
-      "file": "src/engine/generation/SponsorGenerator.ts",
-      "symbol": "generateSponsor",
-      "orphanType": "unreferenced-export",
-      "priority": "P3",
-      "uiRoute": "",
-      "npcConsumer": "",
-      "tickPhase": "",
-      "status": "intentional"
-    },
-    {
       "id": "ORPH-0363",
       "file": "src/engine/generation/SponsorGenerator.ts",
       "symbol": "getTierTraitRanges",
@@ -1033,6 +1264,94 @@
       "status": "intentional"
     },
     {
+      "id": "ORPH-0641",
+      "file": "src/engine/generation/birthplaceDistribution.ts",
+      "symbol": "BirthplaceWeightedEntry",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
+      "id": "ORPH-0640",
+      "file": "src/engine/generation/birthplaceDistribution.ts",
+      "symbol": "activeRikishiBirthplaceTable",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
+      "id": "ORPH-0646",
+      "file": "src/engine/generation/birthplaceDistribution.ts",
+      "symbol": "totalActiveJapaneseWeight",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
+      "id": "ORPH-0645",
+      "file": "src/engine/generation/birthplaceDistribution.ts",
+      "symbol": "totalActiveForeignWeight",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
+      "id": "ORPH-0643",
+      "file": "src/engine/generation/birthplaceDistribution.ts",
+      "symbol": "legacyPersonnelForeignWeights",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
+      "id": "ORPH-0642",
+      "file": "src/engine/generation/birthplaceDistribution.ts",
+      "symbol": "japaneseBirthplaceWeights",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
+      "id": "ORPH-0639",
+      "file": "src/engine/generation/birthplaceDistribution.ts",
+      "symbol": "activeForeignBirthplaceWeights",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
+      "id": "ORPH-0644",
+      "file": "src/engine/generation/birthplaceDistribution.ts",
+      "symbol": "rollJapaneseBirthplace",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
       "id": "ORPH-0350",
       "file": "src/engine/generation/competitiveBalance.ts",
       "symbol": "recruitmentBalanceMultiplier",
@@ -1042,6 +1361,28 @@
       "npcConsumer": "",
       "tickPhase": "",
       "status": "intentional"
+    },
+    {
+      "id": "ORPH-0647",
+      "file": "src/engine/generation/familyGenetics.ts",
+      "symbol": "Genotype",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
+      "id": "ORPH-0648",
+      "file": "src/engine/generation/familyGenetics.ts",
+      "symbol": "genotypeConditionedOnPhenotype",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
     },
     {
       "id": "ORPH-0611",
@@ -1286,6 +1627,50 @@
       "status": "intentional"
     },
     {
+      "id": "ORPH-0660",
+      "file": "src/engine/history/records.ts",
+      "symbol": "computeConsecutiveBashoFought",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
+      "id": "ORPH-0663",
+      "file": "src/engine/legacy/successionExecution.ts",
+      "symbol": "upsertSuccessorIdentity",
+      "orphanType": "unreferenced-export",
+      "priority": "P2",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
+      "id": "ORPH-0661",
+      "file": "src/engine/legacy/successionExecution.ts",
+      "symbol": "buildSuccessorOyakata",
+      "orphanType": "unreferenced-export",
+      "priority": "P2",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
+      "id": "ORPH-0662",
+      "file": "src/engine/legacy/successionExecution.ts",
+      "symbol": "transferElderStock",
+      "orphanType": "unreferenced-export",
+      "priority": "P2",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
       "id": "ORPH-0593",
       "file": "src/engine/legacy/tenure.ts",
       "symbol": "mergeTenureDelta",
@@ -1528,6 +1913,28 @@
       "status": "intentional"
     },
     {
+      "id": "ORPH-0664",
+      "file": "src/engine/npc/agents/CulturalAgent.ts",
+      "symbol": "CulturalAgentContext",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
+      "id": "ORPH-0665",
+      "file": "src/engine/npc/agents/CulturalAgent.ts",
+      "symbol": "CulturalAgentResult",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
       "id": "ORPH-0412",
       "file": "src/engine/npc/decision/LoopDecisionEngine.ts",
       "symbol": "detectDueDecisions",
@@ -1713,6 +2120,116 @@
       "npcConsumer": "",
       "tickPhase": "",
       "status": "intentional"
+    },
+    {
+      "id": "ORPH-0666",
+      "file": "src/engine/persistence/codec/core.ts",
+      "symbol": "ExcludedField",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
+      "id": "ORPH-0669",
+      "file": "src/engine/persistence/codec/core.ts",
+      "symbol": "OptionalField",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
+      "id": "ORPH-0668",
+      "file": "src/engine/persistence/codec/core.ts",
+      "symbol": "NullableField",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
+      "id": "ORPH-0667",
+      "file": "src/engine/persistence/codec/core.ts",
+      "symbol": "FieldSpec",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
+      "id": "ORPH-0670",
+      "file": "src/engine/persistence/codec/entities.ts",
+      "symbol": "heyaSpec",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
+      "id": "ORPH-0672",
+      "file": "src/engine/persistence/codec/rikishiCodec.ts",
+      "symbol": "rikishiStatsCodec",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
+      "id": "ORPH-0671",
+      "file": "src/engine/persistence/codec/rikishiCodec.ts",
+      "symbol": "retiredRikishiSummaryCodec",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
+      "id": "ORPH-0673",
+      "file": "src/engine/persistence/codec/segments.ts",
+      "symbol": "eventsStateCodec",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
+      "id": "ORPH-0674",
+      "file": "src/engine/persistence/codec/segments.ts",
+      "symbol": "sponsorPoolCodec",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
+      "id": "ORPH-0675",
+      "file": "src/engine/persistence/codec/worldCodec.ts",
+      "symbol": "saveGameCodec",
+      "orphanType": "unreferenced-export",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
     },
     {
       "id": "ORPH-0461",
@@ -1938,17 +2455,6 @@
       "id": "ORPH-0324",
       "file": "src/engine/training/TrainingMath.ts",
       "symbol": "normalizeTrainingProfile",
-      "orphanType": "unreferenced-export",
-      "priority": "P0",
-      "uiRoute": "",
-      "npcConsumer": "",
-      "tickPhase": "",
-      "status": "intentional"
-    },
-    {
-      "id": "ORPH-0321",
-      "file": "src/engine/training/TrainingMath.ts",
-      "symbol": "calculateGrowthWithModifiers",
       "orphanType": "unreferenced-export",
       "priority": "P0",
       "uiRoute": "",
@@ -2296,6 +2802,39 @@
       "npcConsumer": "",
       "tickPhase": "",
       "status": "intentional"
+    },
+    {
+      "id": "ORPH-0676",
+      "file": "src/engine/uranai/actions.ts",
+      "symbol": "actions",
+      "orphanType": "unticked-service",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
+      "id": "ORPH-0677",
+      "file": "src/engine/uranai/seasonalObservances.ts",
+      "symbol": "seasonalObservances",
+      "orphanType": "unticked-service",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
+    },
+    {
+      "id": "ORPH-0678",
+      "file": "src/engine/uranai/socialTexture.ts",
+      "symbol": "socialTexture",
+      "orphanType": "unticked-service",
+      "priority": "P3",
+      "uiRoute": "",
+      "npcConsumer": "",
+      "tickPhase": "",
+      "status": "candidate"
     }
   ]
 }

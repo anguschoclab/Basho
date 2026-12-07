@@ -29,6 +29,8 @@
     "test:e2e:smoke": "playwright test --project=smoke",
     "test:e2e:soak": "playwright test --project=soak",
     "test:timings": "bun scripts/audit/report-test-timings.ts --suite",
+    "test:quality": "bun scripts/audit/report-test-quality.ts",
+    "test:quality:update": "bun scripts/audit/report-test-quality.ts --update",
     "simulate": "bun src/engine/simulation/run.ts",
     "measure:kimarite": "bun scripts/measure/measure-kimarite-distribution.ts",
     "electron:dev": "electron-vite dev",

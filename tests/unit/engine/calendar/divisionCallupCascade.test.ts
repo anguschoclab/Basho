@@ -371,10 +371,11 @@ describe("no-byes sweep (odd-pool day sweep)", () => {
       for (const m of scheduled) {
         const a = world.rikishi.get(m.eastRikishiId);
         const b = world.rikishi.get(m.westRikishiId);
-        if (a?.heyaId && b?.heyaId && a.heyaId === b.heyaId) {
+        if (!a || !b) continue;
+        if (a.heyaId && b.heyaId && a.heyaId === b.heyaId) {
           barViolations.push(`same-heya ${m.boutId}`);
         }
-        if (a?.siblingIds?.includes(b.id) || b?.siblingIds?.includes(a.id)) {
+        if (a.siblingIds?.includes(b.id) || b.siblingIds?.includes(a.id)) {
           barViolations.push(`siblings ${m.boutId}`);
         }
         const key = [m.eastRikishiId, m.westRikishiId].sort().join("|");

@@ -320,6 +320,8 @@ export interface MatchSchedule {
    * writes standings/career/records; tallied only for graduation order.
    */
   isMaezumoBout?: boolean;
+  /** Whether this scheduled bout is a yūshō-deciding playoff (kettei-sen). */
+  isPlayoff?: boolean;
 }
 
 /**
@@ -556,6 +558,8 @@ export interface BashoSimResult {
   promotions: PromotionEvent[];
   demotions: DemotionEvent[];
   finalWorld: WorldState;
+  /** Lower-division yūshō winners crowned by the batch simulation path. */
+  divisionYushoMap: Record<string, Id>;
   /** Kettei-sen bouts played to break a shared top record. */
   playoffMatches?: MatchSchedule[];
   ginoSho?: Id[];

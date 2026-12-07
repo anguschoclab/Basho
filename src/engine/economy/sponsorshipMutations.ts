@@ -292,7 +292,14 @@ export function adjustKoenkaiBandToPrestige(world: WorldState): StateImpact {
         updatedMembers = sorted.slice(removeCount);
       }
     } else {
-      // Band upgrade — recruit eligible inactive sponsors (max 2 per basho)
+      // Band upgrade — recruit eligible unseated sponsors (max 2 per basho).
+      // Eligibility is seating-based, NOT the `active` flag: every sponsor is
+      // created active (worldgen AND the entrant trickle) and churn now keeps
+      // them active as free agents, so an `!s.active` filter passes literally
+      // nobody — the prestige→band ladder could never upgrade, which is the
+      // dead success-coupling measured in probe-sekitori-roi. Double-seating
+      // is prevented by `claimedSponsorIds`, prefilled with every sponsor
+      // holding a seat in ANY koenkai league-wide plus this pass's picks.
       const gap = targetIdx - currentIdx;
       const addCount = Math.min(gap, 2);
 
@@ -302,7 +309,6 @@ export function adjustKoenkaiBandToPrestige(world: WorldState): StateImpact {
       for (const s of world.economy.sponsorPool?.sponsors.values() ?? []) {
         if (picked.length >= addCount) break;
         if (
-          !s.active &&
           (s.tier === "T1" || s.tier === "T2" || s.tier === "T3") &&
           !existingSponsorIds.has(s.sponsorId) &&
           !claimedSponsorIds.has(s.sponsorId)

@@ -58,7 +58,6 @@ export function mockRikishi(
     weight: 140,
     height: 180,
     style: "oshi" as Style,
-    archetype: "hybrid" as CombatArchetype,
     momentum: 0,
     fatigue: 0,
     injured: false,
@@ -125,9 +124,9 @@ export function makeMockHeya(id: string, overrides: Partial<Heya> = {}): Heya {
     scandalScore: 0,
     governanceStatus: "good_standing",
     politicalCapital: 50,
-    koenkaiBand: "bronze",
+    koenkaiBand: "moderate",
     facilities: { training: 50, recovery: 50, nutrition: 50 },
-    riskIndicators: { financial: false, welfare: false, governance: false },
+    riskIndicators: { financial: false, welfare: false, governance: false, rivalry: false },
     ...overrides,
   } as Heya;
 }
@@ -372,7 +371,6 @@ export function makeMockWorld(overrides: MockWorldOverrides = {}): WorldState {
     heyas: new Map(),
     staff: new Map(),
     oyakata: new Map(),
-    events: { version: "1.0.0", log: [], dedupe: {} },
     year: DEFAULT_START_YEAR,
     week: 1,
     dayIndexGlobal: 0,
