@@ -20,9 +20,8 @@
  * Run: bun scripts/measure/probe-sekitori-roi.ts [years] [seed]
  */
 import { setupSimWorld } from "../lib/simSetup";
-import { advanceOneDay } from "@/engine/tick/tickDaily";
+import { runAutoSim } from "@/engine/simulation/AutoSimService";
 import { calculateHeyaWeeklyFinances } from "@/engine/economy/FinanceCalculator";
-import { runPostBashoInstitutionalSteps } from "@/engine/core/SimulationRunner";
 import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
@@ -81,24 +80,22 @@ async function main() {
   let bandMismatchWeeks = 0;
   let totalWeeks = 0;
 
-  const weeks = years * 52;
-  // Mirror the canonical basho-end sequence: pure advanceOneDay ticks never
-  // invoke runPostBashoInstitutionalSteps (sponsor churn + koenkai band
-  // adjustment) — in the live game the interactive endBasho action runs them
-  // and AutoSim calls them explicitly. Without this the probe measures a
-  // dead ladder regardless of whether the machinery works.
-  let prevPhase: string = world.cyclePhase;
-  for (let w = 0; w < weeks; w++) {
-    for (let d = 0; d < 7; d++) {
-      world = advanceOneDay({
-        ...world,
-        runtime: { ...world.runtime, autonomousSim: true },
-      });
-      if (world.cyclePhase === "post_basho" && prevPhase === "active_basho") {
-        world = runPostBashoInstitutionalSteps(world);
-      }
-      prevPhase = world.cyclePhase;
-    }
+  // Canonical autonomous harness: pure advanceOneDay ticks NEVER conclude a
+  // basho (the world spins in active_basho forever — measured), so ranks,
+  // prestige, and the entire band ladder freeze at worldgen. runAutoSim is
+  // the canonical evolution path — it runs simulateEntireBasho plus the
+  // post-basho institutional steps (churn + band adjustment) per basho.
+  // Sampled once per year per heya: cross-sectional decomposition of income
+  // coupling to sekitori composition.
+  for (let y = 0; y < years; y++) {
+    const result = runAutoSim(world, {
+      duration: { type: "years", count: 1 },
+      stopConditions: [],
+      verbosity: "minimal",
+      delegationPolicy: "balanced",
+      observerMode: true,
+    });
+    world = result.finalWorld;
 
     for (const [, heya] of world.heyas) {
       const fin = calculateHeyaWeeklyFinances(heya, world);
