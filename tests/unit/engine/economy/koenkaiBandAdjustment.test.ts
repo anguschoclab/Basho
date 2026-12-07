@@ -83,7 +83,7 @@ describe("adjustKoenkaiBandToPrestige — Set-based sponsor lookup", () => {
     expect(impact).toBeDefined();
   });
 
-  it("band upgrade adds eligible inactive sponsors", () => {
+  it("band upgrade recruits toward band capacity at organic pace", () => {
     const koenkai = makeKoenkai("h1", "weak", []);
     const sponsors = [makeSponsor("s1", "T1", false), makeSponsor("s2", "T2", false)];
     const world = makeWorldWithSponsors(sponsors, koenkai, "weak");
@@ -91,8 +91,10 @@ describe("adjustKoenkaiBandToPrestige — Set-based sponsor lookup", () => {
     const impact = adjustKoenkaiBandToPrestige(world);
     const resolved = resolveImpacts(world, [impact]);
     const updated = resolved.economy.sponsorPool?.koenkais.get("k_h1");
-    // Yokozuna prestige=40 → "moderate" band, upgrade from "weak" → addCount=1
-    expect(updated?.members.length).toBe(1);
+    // Yokozuna prestige=40 → "moderate" band (capacity 5). Upgrade recruits 1
+    // for the gap, then organic capacity fill adds a second — the per-basho
+    // pace cap is 2 total.
+    expect(updated?.members.length).toBe(2);
   });
 
   it("band downgrade trims weakest members", () => {
