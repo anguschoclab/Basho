@@ -22,6 +22,7 @@
 import { setupSimWorld } from "../lib/simSetup";
 import { advanceOneDay } from "@/engine/tick/tickDaily";
 import { calculateHeyaWeeklyFinances } from "@/engine/economy/FinanceCalculator";
+import { runPostBashoInstitutionalSteps } from "@/engine/core/SimulationRunner";
 import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
@@ -81,12 +82,22 @@ async function main() {
   let totalWeeks = 0;
 
   const weeks = years * 52;
+  // Mirror the canonical basho-end sequence: pure advanceOneDay ticks never
+  // invoke runPostBashoInstitutionalSteps (sponsor churn + koenkai band
+  // adjustment) — in the live game the interactive endBasho action runs them
+  // and AutoSim calls them explicitly. Without this the probe measures a
+  // dead ladder regardless of whether the machinery works.
+  let prevPhase: string = world.cyclePhase;
   for (let w = 0; w < weeks; w++) {
     for (let d = 0; d < 7; d++) {
       world = advanceOneDay({
         ...world,
         runtime: { ...world.runtime, autonomousSim: true },
       });
+      if (world.cyclePhase === "post_basho" && prevPhase === "active_basho") {
+        world = runPostBashoInstitutionalSteps(world);
+      }
+      prevPhase = world.cyclePhase;
     }
 
     for (const [, heya] of world.heyas) {

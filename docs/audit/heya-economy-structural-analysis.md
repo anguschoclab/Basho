@@ -343,6 +343,48 @@ signature: the more successful the roster, the faster the bankruptcy.
    is koenkai demands, wear, signing/severance, fines. Instrument direct funds
    mutations if #1 and #2 don't close the gap.
 
+**Lever #1 — the sekitori inversion measured and root-caused** (probe:
+`scripts/measure/probe-sekitori-roi.ts`):
+
+Direct measurement across 7,020 heya-weeks confirms the inversion and exposes
+its mechanism. Net weekly position by sekitori count: 0sek +¥1.3–1.7M/wk,
+1sek +¥1.6M, 2sek +¥1.3–1.6M, then falling steeply — 4sek +¥117k, 5sek +¥536k,
+6sek +¥30–866k. **Each marginal sekitori beyond the second destroys net
+position** — the more successful the roster, the leaner the heya. The only
+income line that scales with sekitori is the JSA subsidy; the koenkai income
+line is flat ¥35k/wk (= the "none" band rate) across ALL buckets in EVERY
+probe variant.
+
+Root-cause chain for the dead success ladder (prestige → koenkai band → income):
+
+1. **Eligibility defect (fixed, committed):** the band-upgrade recruitment
+   filter required `!s.active`, but every sponsor is permanently `active:true`
+   — worldgen creates them active, the entrant trickle creates them active,
+   and churn deliberately keeps them active as free agents. The filter passed
+   literally nobody. Fixed to seating-based eligibility (unseated = eligible);
+   the league-wide `claimedSponsorIds` prefill already prevented double-seating,
+   making the flag check redundant as well as wrong. Regression coverage added
+   in SponsorshipService.test.ts (41/41 green).
+2. **Feedstock starvation (fixed, unverified):** the worldgen pool was sized to
+   almost exactly seating demand (240 sponsors vs ~225 seats) — even with
+   correct eligibility there is nobody to recruit. Pool now sized 1.4×
+   (336 at scalar 1) so a free-agent market persists.
+3. **Entrant trickle too thin:** 0.35/basho × 1 sponsor ≈ 2/year league-wide
+   against upgrade demand capped at 2/basho PER HEYA. If the worldgen surplus
+   erodes, this becomes the binding constraint — self-regulating entrants
+   (spawn when unseated T1–T3 count is low) is the designed followup.
+4. **Measurement-path caveat:** pure `advanceOneDay` tick sims never invoke
+   `runPostBashoInstitutionalSteps` (churn + band adjustment) — the live game
+   runs them at interactive endBasho and AutoSim calls them explicitly. Probes
+   must wire the institutional steps at the active_basho → post_basho
+   transition or they measure a dead ladder regardless of correctness.
+
+**Verification still owed** (blocked at measurement time by concurrent
+generation-refactor breakage in the working tree): re-run probe-sekitori-roi
+with wiring + both fixes; confirm koenkai income rises with sekitori count and
+bands track prestige targets. Then calibrate magnitudes if mid-tier success
+still doesn't pay, and run the paired 10-year diagnostic.
+
 **Still open:** foreign-slot bypasses (16 in 25-yr evidence; 8 in the 10-yr HEAD
 diagnostic) not yet investigated; succession funnel mapped but not measured against
 this economy. The population-decline question (691→593 active rikishi) intersects

@@ -855,7 +855,12 @@ export function generateInitialSponsorPool(
 ): SponsorPool {
   const rng = rngFromSeed(worldSeed, "sponsors", "root");
   const existingIds = new Set<string>();
-  const poolSize = 180 + Math.floor(worldSizeScalar * 60);
+  // Free-agent surplus: the pool must exceed seating demand (~45 koenkais ×
+  // 3-5 members ≈ 225 at scalar 1) or no unseated sponsors ever exist — and
+  // seating-based recruitment (koenkai band upgrades, the prestige→income
+  // success ladder) mechanically cannot fire. Sized at ~1.4× base demand so
+  // a realistic free-agent market persists after worldgen seating.
+  const poolSize = Math.floor((180 + Math.floor(worldSizeScalar * 60)) * 1.4);
 
   const sponsors = new Map<string, Sponsor>();
   const usedNames = new Set<string>();
