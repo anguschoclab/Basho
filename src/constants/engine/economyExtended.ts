@@ -224,3 +224,44 @@ export const SPONSOR_RESIGN_COOLDOWN_WEEKS = 52;
  * not appear overnight.
  */
 export const SPONSOR_NEW_ENTRANT_CHANCE_PER_BASHO = 0.35;
+
+/**
+ * Per-category satisfaction thresholds below which a koenkai member churns
+ * out at the post-basho review. Satisfaction = roster prestige + starPower
+ * x 0.3, so attainable values run roughly 0-15 (no/low sekitori), 20-40
+ * (established sekitori core), 50-70 (elite sanyaku stables). Thresholds
+ * must sit inside that range or churn becomes mass extinction: the previous
+ * hardcoded values (local 20 / national 50 / patron 100) exceeded what even
+ * a 2-maegashira stable can ever reach, stripping every member from most
+ * heyas at the first review. Calibrated shape: local businesses are sticky
+ * (they support the neighborhood stable through thin years), national brands
+ * want real sekitori presence, anonymous patrons back only proven winners.
+ */
+export const SPONSOR_CHURN_THRESHOLD_LOCAL_BUSINESS = 5;
+
+/** National-brand churn threshold — expects an established sekitori core. */
+export const SPONSOR_CHURN_THRESHOLD_NATIONAL_BRAND = 25;
+
+/** Anonymous-patron churn threshold — backs proven winners only. */
+export const SPONSOR_CHURN_THRESHOLD_ANONYMOUS_PATRON = 50;
+
+/** Default churn threshold for uncategorized sponsors. */
+export const SPONSOR_CHURN_THRESHOLD_DEFAULT = 10;
+
+/**
+ * Organic supporter-network capacity per koenkai band. A stable's fan club
+ * fills toward this size as its prestige sustains the band — recruiting
+ * happens only on band-upgrade transitions without this, so a stable
+ * band could never refill after churn, collapsing the member economy.
+ * Sizes reflect real supporter-club scale relative to stable stature.
+ */
+export const KOENKAI_BAND_MEMBER_CAPACITY: Record<string, number> = {
+  none: 1,
+  weak: 3,
+  moderate: 5,
+  strong: 7,
+  powerful: 10,
+};
+
+/** Max members recruited toward capacity per post-basho pass (organic pace). */
+export const KOENKAI_CAPACITY_FILL_PER_BASHO = 2;

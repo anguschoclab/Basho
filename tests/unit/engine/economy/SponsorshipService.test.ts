@@ -25,6 +25,7 @@ import { mockRikishi } from "@tests/unit/engine/utils";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { rngFromSeed } from "@/engine/core/rng";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { assertDefined } from "@tests/helpers/assertions";
 
 describe("SponsorshipService", () => {
   beforeEach(() => {
@@ -115,11 +116,11 @@ describe("SponsorshipService", () => {
       const resolved = resolveImpacts(world, [impact]);
       expect(resolved.rikishi.get("r1")?.economics?.popularity).toBe(30);
 
-      const impact2 = applyAchievementImpact(resolved, resolved.rikishi.get("r1")!, "ginboshi");
+      const impact2 = applyAchievementImpact(resolved, assertDefined(resolved.rikishi.get("r1"), "rikishi r1"), "ginboshi");
       const resolved2 = resolveImpacts(resolved, [impact2]);
       expect(resolved2.rikishi.get("r1")?.economics?.popularity).toBe(38);
 
-      const impact3 = applyAchievementImpact(resolved2, resolved2.rikishi.get("r1")!, "sansho");
+      const impact3 = applyAchievementImpact(resolved2, assertDefined(resolved2.rikishi.get("r1"), "rikishi r1"), "sansho");
       const resolved3 = resolveImpacts(resolved2, [impact3]);
       expect(resolved3.rikishi.get("r1")?.economics?.popularity).toBe(50);
     });
@@ -321,9 +322,10 @@ describe("SponsorshipService", () => {
         koenkaiId: "koenkai_h1",
         reputation: 100,
         scandalScore: 0,
-        // prestige = 40 (yokozuna) + 8 (maegashira) = 48
-        // starPower = 30 (yokozuna) + 5 (maegashira) = 35; satisfaction = 48 + 35*0.3 = 58.5
-        rikishiIds: ["r1", "r2"],
+        // prestige = 40 (yokozuna); starPower = 30 -> satisfaction = 40 + 30*0.3 = 49
+        // sits exactly at the calibrated boundary: anonymous patrons (threshold 50)
+        // churn, every other category retains.
+        rikishiIds: ["r1"],
       } as unknown as Heya;
 
       const { sponsors, koenkais } = createSponsorsAndKoenkai(true);
@@ -332,7 +334,6 @@ describe("SponsorshipService", () => {
         heyas: new Map([["h1", heya]]),
         rikishi: new Map([
           ["r1", mockRikishi("r1", { rank: "yokozuna", division: "makuuchi" })],
-          ["r2", mockRikishi("r2", { rank: "maegashira", division: "makuuchi" })],
         ]),
         economy: { sponsorPool: { sponsors, koenkais } },
       });
@@ -482,11 +483,11 @@ describe("SponsorshipService", () => {
       const impact = recruitSponsor(world, "h1", "sp1", rng);
       const resolved = resolveImpacts(world, [impact]);
 
-      const updatedHeya = resolved.heyas.get("h1")!;
+      const updatedHeya = assertDefined(resolved.heyas.get("h1"), "heya h1");
       // T2 cost = 400,000
       expect(updatedHeya.funds).toBe(10_000_000 - 400_000);
 
-      const updatedKoenkai = resolved.economy.sponsorPool?.koenkais.get("k1")!;
+      const updatedKoenkai = assertDefined(resolved.economy.sponsorPool?.koenkais.get("k1"), "koenkai k1");
       expect(updatedKoenkai.members.length).toBe(1);
       expect(updatedKoenkai.members[0].sponsorId).toBe("sp1");
 
@@ -632,7 +633,7 @@ describe("SponsorshipService", () => {
       const impact = adjustKoenkaiBandToPrestige(world);
       const resolved = resolveImpacts(world, [impact]);
 
-      const updatedKoenkai = resolved.economy.sponsorPool?.koenkais.get("k1")!;
+      const updatedKoenkai = assertDefined(resolved.economy.sponsorPool?.koenkais.get("k1"), "koenkai k1");
       // Downgrade from strong (idx 3) to none (idx 0) = gap 3, remove 3 weakest
       // But only 3 members, so all removed
       expect(updatedKoenkai.strengthBand).toBe("none");
@@ -713,14 +714,7 @@ describe("SponsorshipService", () => {
     };
 
     const makeInactiveSponsor = (id: string, tier: Sponsor["tier"]): Sponsor =>
-      ({
-        sponsorId: id,
-        active: false,
-        tier,
-        displayName: `Sponsor ${id}`,
-        prestigeAffinity: 50,
-        riskAppetite: 50,
-      }) as unknown as Sponsor;
+      MockFactory.createSponsor(id, { active: false, tier });
 
     it("recruits eligible inactive sponsors on band upgrade", () => {
       const sponsors = new Map<string, Sponsor>([
@@ -738,7 +732,7 @@ describe("SponsorshipService", () => {
       const impact = adjustKoenkaiBandToPrestige(world);
       const resolved = resolveImpacts(world, [impact]);
 
-      const updatedKoenkai = resolved.economy.sponsorPool?.koenkais.get("k1")!;
+      const updatedKoenkai = assertDefined(resolved.economy.sponsorPool?.koenkais.get("k1"), "koenkai k1");
       expect(updatedKoenkai.strengthBand).toBe("moderate");
       expect(updatedKoenkai.members.length).toBe(2);
       // New members should have sponsorIds from the picked sponsors
@@ -769,7 +763,7 @@ describe("SponsorshipService", () => {
       const impact = adjustKoenkaiBandToPrestige(world);
       const resolved = resolveImpacts(world, [impact]);
 
-      const updatedKoenkai = resolved.economy.sponsorPool?.koenkais.get("k1")!;
+      const updatedKoenkai = assertDefined(resolved.economy.sponsorPool?.koenkais.get("k1"), "koenkai k1");
       expect(updatedKoenkai.strengthBand).toBe("powerful");
       // Only 2 sponsors added despite gap of 4
       expect(updatedKoenkai.members.length).toBe(2);
@@ -778,7 +772,7 @@ describe("SponsorshipService", () => {
     it("skips sponsors already in koenkai (Set-based dedup)", () => {
       const sponsors = new Map<string, Sponsor>([
         // s1 is already a member — must not be re-picked
-        ["s1", { ...makeInactiveSponsor("s1", "T1"), active: false } as unknown as Sponsor],
+        ["s1", { ...makeInactiveSponsor("s1", "T1"), active: false }],
         ["s2", makeInactiveSponsor("s2", "T2")],
         ["s3", makeInactiveSponsor("s3", "T3")],
       ]);
@@ -804,7 +798,7 @@ describe("SponsorshipService", () => {
       const impact = adjustKoenkaiBandToPrestige(world);
       const resolved = resolveImpacts(world, [impact]);
 
-      const updatedKoenkai = resolved.economy.sponsorPool?.koenkais.get("k1")!;
+      const updatedKoenkai = assertDefined(resolved.economy.sponsorPool?.koenkais.get("k1"), "koenkai k1");
       expect(updatedKoenkai.strengthBand).toBe("moderate");
       // Should have 3 members: 1 existing + 2 new (s2, s3)
       expect(updatedKoenkai.members.length).toBe(3);
@@ -834,7 +828,7 @@ describe("SponsorshipService", () => {
       const impact = adjustKoenkaiBandToPrestige(world);
       const resolved = resolveImpacts(world, [impact]);
 
-      const updatedKoenkai = resolved.economy.sponsorPool?.koenkais.get("k1")!;
+      const updatedKoenkai = assertDefined(resolved.economy.sponsorPool?.koenkais.get("k1"), "koenkai k1");
       expect(updatedKoenkai.strengthBand).toBe("weak");
       // Only 1 sponsor should be picked, and it must be s_t1 (the only eligible tier)
       expect(updatedKoenkai.members.length).toBe(1);
@@ -851,7 +845,7 @@ describe("SponsorshipService", () => {
       // agents alike). Eligibility must be seating-based, so an active free
       // agent is recruitable — otherwise no upgrade can ever fire.
       const sponsors = new Map<string, Sponsor>([
-        ["s1", { ...makeInactiveSponsor("s1", "T1"), active: true } as unknown as Sponsor],
+        ["s1", { ...makeInactiveSponsor("s1", "T1"), active: true }],
       ]);
       const { world } = setupUpgradeWorld({
         currentBand: "none",
@@ -862,7 +856,7 @@ describe("SponsorshipService", () => {
       const impact = adjustKoenkaiBandToPrestige(world);
       const resolved = resolveImpacts(world, [impact]);
 
-      const updatedKoenkai = resolved.economy.sponsorPool?.koenkais.get("k1")!;
+      const updatedKoenkai = assertDefined(resolved.economy.sponsorPool?.koenkais.get("k1"), "koenkai k1");
       expect(updatedKoenkai.strengthBand).toBe("weak");
       expect(updatedKoenkai.members.length).toBe(1);
       expect(updatedKoenkai.members[0].sponsorId).toBe("s1");
@@ -870,8 +864,8 @@ describe("SponsorshipService", () => {
 
     it("skips sponsors seated in another koenkai during upgrade recruitment", () => {
       const sponsors = new Map<string, Sponsor>([
-        ["s1", { ...makeInactiveSponsor("s1", "T1"), active: true } as unknown as Sponsor],
-        ["s2", { ...makeInactiveSponsor("s2", "T2"), active: true } as unknown as Sponsor],
+        ["s1", { ...makeInactiveSponsor("s1", "T1"), active: true }],
+        ["s2", { ...makeInactiveSponsor("s2", "T2"), active: true }],
       ]);
       const { world } = setupUpgradeWorld({
         currentBand: "none",
@@ -880,9 +874,9 @@ describe("SponsorshipService", () => {
       });
       // Seat s1 in a different heya's koenkai — committed sponsors must not
       // be poached by this heya's band upgrade.
-      const pool = world.economy.sponsorPool!;
+      const pool = assertDefined(world.economy.sponsorPool, "sponsor pool");
       pool.koenkais.set("k2", {
-        ...pool.koenkais.get("k1")!,
+        ...assertDefined(pool.koenkais.get("k1"), "source koenkai k1"),
         koenkaiId: "k2",
         heyaId: "h2",
         members: [
@@ -901,7 +895,7 @@ describe("SponsorshipService", () => {
       const impact = adjustKoenkaiBandToPrestige(world);
       const resolved = resolveImpacts(world, [impact]);
 
-      const updatedKoenkai = resolved.economy.sponsorPool?.koenkais.get("k1")!;
+      const updatedKoenkai = assertDefined(resolved.economy.sponsorPool?.koenkais.get("k1"), "koenkai k1");
       expect(updatedKoenkai.strengthBand).toBe("weak");
       expect(updatedKoenkai.members.length).toBe(1);
       expect(updatedKoenkai.members[0].sponsorId).toBe("s2");
@@ -922,7 +916,7 @@ describe("SponsorshipService", () => {
       const impact = adjustKoenkaiBandToPrestige(world);
       const resolved = resolveImpacts(world, [impact]);
 
-      const updatedHeya = resolved.heyas.get("h1")!;
+      const updatedHeya = assertDefined(resolved.heyas.get("h1"), "heya h1");
       expect(updatedHeya.koenkaiBand).toBe("moderate");
     });
 
@@ -930,7 +924,7 @@ describe("SponsorshipService", () => {
       // s1 is correct tier but seated in another koenkai; s2 is wrong tier —
       // no eligible sponsors remain for this heya's upgrade.
       const sponsors = new Map<string, Sponsor>([
-        ["s1", { ...makeInactiveSponsor("s1", "T1"), active: true } as unknown as Sponsor],
+        ["s1", { ...makeInactiveSponsor("s1", "T1"), active: true }],
         ["s2", makeInactiveSponsor("s2", "T0")], // wrong tier
       ]);
       // none → weak (gap 1, addCount 1)
@@ -940,9 +934,9 @@ describe("SponsorshipService", () => {
         sponsors,
       });
 
-      const pool = world.economy.sponsorPool!;
+      const pool = assertDefined(world.economy.sponsorPool, "sponsor pool");
       pool.koenkais.set("k2", {
-        ...pool.koenkais.get("k1")!,
+        ...assertDefined(pool.koenkais.get("k1"), "source koenkai k1"),
         koenkaiId: "k2",
         heyaId: "h2",
         members: [
@@ -961,7 +955,7 @@ describe("SponsorshipService", () => {
       const impact = adjustKoenkaiBandToPrestige(world);
       const resolved = resolveImpacts(world, [impact]);
 
-      const updatedKoenkai = resolved.economy.sponsorPool?.koenkais.get("k1")!;
+      const updatedKoenkai = assertDefined(resolved.economy.sponsorPool?.koenkais.get("k1"), "koenkai k1");
       // Band should still update even with no new members
       expect(updatedKoenkai.strengthBand).toBe("weak");
       expect(updatedKoenkai.members.length).toBe(0);

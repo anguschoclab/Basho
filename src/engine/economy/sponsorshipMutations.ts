@@ -14,7 +14,13 @@ import {
 } from "@/engine/economy/sponsorshipQueries";
 import {
   CHURNED_SPONSOR_SATISFACTION_CAP,
+  KOENKAI_BAND_MEMBER_CAPACITY,
+  KOENKAI_CAPACITY_FILL_PER_BASHO,
   KOENKAI_MEMBER_STRENGTH,
+  SPONSOR_CHURN_THRESHOLD_ANONYMOUS_PATRON,
+  SPONSOR_CHURN_THRESHOLD_DEFAULT,
+  SPONSOR_CHURN_THRESHOLD_LOCAL_BUSINESS,
+  SPONSOR_CHURN_THRESHOLD_NATIONAL_BRAND,
   SPONSOR_RESIGN_COOLDOWN_WEEKS,
   SPONSOR_NEW_ENTRANT_CHANCE_PER_BASHO,
 } from "@/constants/engine/economyExtended";
@@ -165,12 +171,12 @@ export function processSponsorChurn(world: WorldState, _rng?: SeededRNG): StateI
       // Satisfaction-based churn: sponsors leave if satisfaction is below their threshold
       const threshold =
         sponsor.category === "local_business"
-          ? 20
+          ? SPONSOR_CHURN_THRESHOLD_LOCAL_BUSINESS
           : sponsor.category === "national_brand"
-            ? 50
+            ? SPONSOR_CHURN_THRESHOLD_NATIONAL_BRAND
             : sponsor.category === "anonymous_patron"
-              ? 100
-              : 30;
+              ? SPONSOR_CHURN_THRESHOLD_ANONYMOUS_PATRON
+              : SPONSOR_CHURN_THRESHOLD_DEFAULT;
 
       const shouldChurn = satisfaction < threshold;
 
@@ -276,42 +282,41 @@ export function adjustKoenkaiBandToPrestige(world: WorldState): StateImpact {
     const currentIdx = BAND_INDEX.get(currentBand) ?? -1;
     const targetIdx = BAND_INDEX.get(targetBand) ?? -1;
 
-    if (currentIdx === targetIdx) continue;
-
     let updatedMembers = koenkai.members;
     const trimmedSponsorIds = new Set<string>();
+    let dirty = false;
+    let recruited = 0;
 
-    if (currentIdx > targetIdx) {
-      // Band downgrade — trim weakest members proportional to gap
-      const gap = currentIdx - targetIdx;
-      const removeCount = Math.min(updatedMembers.length, gap);
-      if (removeCount > 0) {
-        const sorted = [...updatedMembers].sort((a, b) => (a.strength ?? 1) - (b.strength ?? 1));
-        const removed = sorted.slice(0, removeCount);
-        for (const m of removed) trimmedSponsorIds.add(m.sponsorId);
-        updatedMembers = sorted.slice(removeCount);
-      }
-    } else {
-      // Band upgrade — recruit eligible unseated sponsors (max 2 per basho).
-      // Eligibility is seating-based, NOT the `active` flag: every sponsor is
-      // created active (worldgen AND the entrant trickle) and churn now keeps
-      // them active as free agents, so an `!s.active` filter passes literally
-      // nobody — the prestige→band ladder could never upgrade, which is the
-      // dead success-coupling measured in probe-sekitori-roi. Double-seating
-      // is prevented by `claimedSponsorIds`, prefilled with every sponsor
-      // holding a seat in ANY koenkai league-wide plus this pass's picks.
-      const gap = targetIdx - currentIdx;
-      const addCount = Math.min(gap, 2);
-
-      // Early-exit loop with O(1) Set-based sponsor ID lookup to avoid O(N) allocations per iteration
+    // Recruitment closure shared by the upgrade path and the capacity fill.
+    // Eligibility is seating-based, NOT the `active` flag: every sponsor is
+    // created active (worldgen AND the entrant trickle) and churn keeps them
+    // active as free agents, so an `!s.active` filter passes literally
+    // nobody — the dead success-coupling measured in probe-sekitori-roi.
+    // Double-seating is prevented by `claimedSponsorIds`, prefilled with
+    // every sponsor holding a seat in ANY koenkai league-wide plus this
+    // pass's picks. Sponsors whose churn threshold exceeds the heya's
+    // current satisfaction are skipped — they would leave at the next
+    // review, an oscillation loop wasting the free-agent pool.
+    const satisfaction = prestige + computeStarPower(heya, world) * STAR_POWER_SATISFACTION_WEIGHT;
+    const recruitUpTo = (count: number): void => {
+      if (count <= 0) return;
       const existingSponsorIds = new Set(updatedMembers.map((m) => m.sponsorId));
       const picked: Sponsor[] = [];
       for (const s of world.economy.sponsorPool?.sponsors.values() ?? []) {
-        if (picked.length >= addCount) break;
+        if (picked.length >= count) break;
+        const churnThreshold =
+          s.category === "local_business"
+            ? SPONSOR_CHURN_THRESHOLD_LOCAL_BUSINESS
+            : s.category === "national_brand"
+              ? SPONSOR_CHURN_THRESHOLD_NATIONAL_BRAND
+              : s.category === "anonymous_patron"
+                ? SPONSOR_CHURN_THRESHOLD_ANONYMOUS_PATRON
+                : SPONSOR_CHURN_THRESHOLD_DEFAULT;
         if (
           (s.tier === "T1" || s.tier === "T2" || s.tier === "T3") &&
           !existingSponsorIds.has(s.sponsorId) &&
-          !claimedSponsorIds.has(s.sponsorId)
+          !claimedSponsorIds.has(s.sponsorId) &&
+          satisfaction >= churnThreshold
         ) {
           picked.push(s);
           claimedSponsorIds.add(s.sponsorId);
@@ -320,7 +325,7 @@ export function adjustKoenkaiBandToPrestige(world: WorldState): StateImpact {
 
       for (const sponsor of picked) {
         const newRel: SponsorRelationship = {
-          relId: `sr_${sponsor.sponsorId}_${world.dayIndexGlobal ?? 0}`,
+          relId: `sr_${sponsor.sponsorId}_${world.dayIndexGlobal ?? 0}_${updatedMembers.length}`,
           sponsorId: sponsor.sponsorId,
           targetType: "heya",
           targetId: heya.id,
@@ -333,8 +338,41 @@ export function adjustKoenkaiBandToPrestige(world: WorldState): StateImpact {
           active: true,
           relationships: [...(sponsor.relationships ?? []), newRel],
         });
+        recruited++;
+        dirty = true;
       }
+    };
+
+    if (currentIdx > targetIdx) {
+      // Band downgrade — trim weakest members proportional to gap
+      const gap = currentIdx - targetIdx;
+      const removeCount = Math.min(updatedMembers.length, gap);
+      if (removeCount > 0) {
+        const sorted = [...updatedMembers].sort((a, b) => (a.strength ?? 1) - (b.strength ?? 1));
+        const removed = sorted.slice(0, removeCount);
+        for (const m of removed) trimmedSponsorIds.add(m.sponsorId);
+        updatedMembers = sorted.slice(removeCount);
+        dirty = true;
+      }
+    } else if (currentIdx < targetIdx) {
+      // Band upgrade — immediate recruitment keyed to the jump.
+      const gap = targetIdx - currentIdx;
+      recruitUpTo(Math.min(gap, KOENKAI_CAPACITY_FILL_PER_BASHO));
     }
+
+    // Organic capacity fill: a stable's supporter network grows toward its
+    // band-implied capacity even without a band transition. Without this,
+    // recruitment fired only on upward transitions — post-churn depletion
+    // at a stable band could never refill, collapsing the member economy
+    // (measured: members fell ~4/heya at worldgen to ~0.3 after 3 years).
+    const capacity = KOENKAI_BAND_MEMBER_CAPACITY[targetBand] ?? 0;
+    const deficit = capacity - updatedMembers.length;
+    if (deficit > 0) {
+      recruitUpTo(Math.min(deficit, KOENKAI_CAPACITY_FILL_PER_BASHO - recruited));
+    }
+
+    if (currentIdx !== targetIdx) dirty = true;
+    if (!dirty) continue;
 
     for (const sponsorId of trimmedSponsorIds) {
       const sponsor = world.economy.sponsorPool?.sponsors.get(sponsorId);
