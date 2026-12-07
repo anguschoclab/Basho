@@ -9,7 +9,7 @@ import { buyMyoseki } from "@/engine/governance/myosekiMarket";
 import { tickWeekTalentPool } from "@/engine/generation/TalentPoolMaintenance";
 import { withdrawRikishi } from "@/engine/health/HealthActions";
 import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
-import { TRAVEL_ALLOWANCE_YEARLY, TSUKEBITO_COSTS_MONTHLY } from "@/constants/engine/economic";
+import { TRAVEL_ALLOWANCE_YEARLY, TSUKEBITO_COSTS_MONTHLY, KOENKAI_INCOME_SPLIT } from "@/constants/engine/economic";
 import {
   MONTHLY_DIVISOR,
   TRAVEL_ALLOWANCE_CASH_SPLIT,
@@ -66,7 +66,10 @@ describe("audit: stale-base snapshot merges", () => {
       (ENDORSEMENT_ANNUAL_BY_RANK[rank as keyof typeof ENDORSEMENT_ANNUAL_BY_RANK] /
         MONTHLY_DIVISOR) *
       outsideIncomeStarFactor(50);
-    const expected = 1_000_000 + salary + travelCash - tsukebitoCost + endorsement;
+    // Sekitori koenkai share: the mock heya is band "moderate" (¥1.5M/mo),
+    // and 30% of band income distributes to sekitori — one sekitori here.
+    const koenkaiShare = 1_500_000 * KOENKAI_INCOME_SPLIT.sekitoriPortion;
+    const expected = 1_000_000 + salary + travelCash - tsukebitoCost + endorsement + koenkaiShare;
     // Before the fix: only the last stale snapshot survives (e.g. base + 0 − tsukebitoCost).
     expect(cash).toBeCloseTo(expected, 2);
   });
