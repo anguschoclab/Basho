@@ -439,6 +439,30 @@ levers if the diagnostic confirms mass extinction: maegashira/juryo subsidy
 calibration (−200k/−150k per month per body on the subsidy channel today),
 none/weak band capacities, or the baseline cost floor.
 
+**Final paired verification — the D3 economy repair is validated** (10-year
+diagnostic, same scenario across all three states):
+
+| state | trajectory (insolvent heyas per year) | financial closures |
+| ----- | ------------------------------------- | ------------------ |
+| pre-fix | 5→10→15→**19**→11→10→4→4→5 | 6 of 14 total |
+| post-accounting fixes | 5→6→10→10→**13**→6→5→4→2→4 | 6 |
+| post-income calibration | 4→5→6→4→4→5→5→**7**→4→4 | **3** of 12 |
+
+The escalation shape is gone — flat chronic band of 4–7 instead of the climb
+to 19. Financial closures halved (6→3). Most insolvency is now transient and
+recoverable rather than terminal. And the signature inversion is gone: the
+pre-fix insolvent lists were dominated by multi-sekitori stables (Tamanoi
+9sek, Kokonoe/Tatsunami/Dewanoumi 4-5sek); post-calibration the insolvent are
+zero-to-low-sekitori stables (Futagoyama 0sek, Tokitsukaze 0sek, Kise 0sek,
+Nishonoseki 1-2sek). **Failure costs, success pays — as in real sumo.**
+
+The repair arc in order of causality: ledger honesty (staff double-charge,
+food/rank overhead into canonical breakdown) → NPC investment discipline
+(reserve floor, canonical pricing parity) → success-ladder mechanics
+(seating-based eligibility, free-agent feedstock, prestige-descriptor
+worldgen, unique seating) → member-economy calibration (attainable churn
+thresholds, organic capacity fill).
+
 **Still open:** foreign-slot bypasses (16 in 25-yr evidence; 8 in the 10-yr HEAD
 diagnostic) not yet investigated; succession funnel mapped but not measured against
 this economy. The population-decline question (691→593 active rikishi) intersects
