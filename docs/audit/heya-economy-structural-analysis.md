@@ -385,6 +385,25 @@ with wiring + both fixes; confirm koenkai income rises with sekitori count and
 bands track prestige targets. Then calibrate magnitudes if mid-tier success
 still doesn't pay, and run the paired 10-year diagnostic.
 
+
+**Verification complete (runAutoSim harness, 3-year slices):** the ladder
+fires end-to-end — 0% band/target mismatch across 132 heya-year samples,
+monotonic income scaling: koenkai ¥35k/wk (0sek) → ¥96k (2sek) → ¥437k
+(6sek) → ¥918k (7sek) → ¥1.2M (8+sek). Net position positive at ~6+
+sekitori; elite composition (2+ sanyaku, prestige 70) +¥387k/wk vs
+journeymen −¥411k/wk. **The inversion is inverted — success now pays.**
+
+Newly exposed: the bottom of the pyramid is all net-negative (−¥187k to
+−¥377k/wk for 0–5 sekitori). Partly correct realism, partly calibration:
+member acquisition capped at 2/basho/heya (successful heyas hold only 2–3
+members after 3 years vs old worldgen-seated 5–7), and the measurement was
+taken while worldgen seating was mid-refactor (duplicate seating — 216
+slots referencing 7 unique sponsors; all-none initial bands), starving the
+member-income baseline. Calibration queue once generation stabilizes:
+member acquisition rate, band income magnitudes, crossover point (~6
+sekitori is too steep — real stables profit from 1–2), paired 10-year
+diagnostic.
+
 **Still open:** foreign-slot bypasses (16 in 25-yr evidence; 8 in the 10-yr HEAD
 diagnostic) not yet investigated; succession funnel mapped but not measured against
 this economy. The population-decline question (691→593 active rikishi) intersects
