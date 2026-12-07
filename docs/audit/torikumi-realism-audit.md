@@ -111,6 +111,26 @@ All four priority findings addressed — fixes verified against the audit harnes
 | Senshuraku same-record | 28–50% | **50–55%** | IMPROVED — best-score leftover sweep replaces first-legal |
 | Week-3 win-diff mean | 1.84–1.92 | 1.52–1.85 | IMPROVED — residual tail is structural: winless-rikishi population (injury/bout-balance question outside torikumi scope) + thin end-buckets under hard bars |
 
+
+### Upset-rate structure — RESOLVED with evidence reversal
+
+The final residual (extreme-gap zero-upset floor) was investigated with a
+calibration harness and a population-level measurement. Findings:
+
+- **Per-tick jitter amplification rejected**: independent tick noise cancels
+  over the bout (measured flat upset rates at FORCE_DIFF_JITTER magnitudes
+  8/15/25/40). Real upsets come from coherent momentum, which per-bout form
+  variance already provides.
+- **The uniform-stat probe was artificial**: scaling every attribute
+  uniformly removes the mixed-profile channels (weak power/strong technique)
+  real upsets flow through. A fighter half as good at everything has no
+  winning channel in any sport.
+- **Population-level ground truth** (measured across generated bashos,
+  mixed profiles + form variance): gap 0-3 → 44.5% upset, 3-7 → 40.9%,
+  7-12 → 32.1%, 12-20 → 24.5%, 20+ → 21.6% — tracking real-life sumo.
+- Conclusion: no physics changes needed. Upset realism was already correct
+  at the population level once form variance + genesis compression landed.
+
 ### Newly surfaced (not yet fixed)
 
 - **Greedy bucket-matching stragglers**: the in-bucket greedy pairing can
