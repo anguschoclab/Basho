@@ -404,6 +404,41 @@ member acquisition rate, band income magnitudes, crossover point (~6
 sekitori is too steep — real stables profit from 1–2), paired 10-year
 diagnostic.
 
+**Calibration complete — equilibrium measured with correct initial conditions**
+(constants in economyExtended.ts; machinery in sponsorshipMutations.ts):
+
+Two structural defects exposed and fixed: churn thresholds were unattainable
+(hardcoded 20/50/100 vs attainable satisfaction ~10-40 — even a 2-maegashira
+stable lost every sponsor at first review) and recruitment fired only on
+upward band transitions, so stable-band heyas could never refill post-churn
+depletion. Thresholds recalibrated (local 5 / national 25 / patron 50 /
+default 10); organic capacity fill added (none 1 / weak 3 / moderate 5 /
+strong 7 / powerful 10 members, +2/basho pace, oscillation-safe satisfaction
+gate). Worldgen defects also fixed: the "unknown" prestige literal that
+forced all-none initial bands, and deterministic duplicate seating (220
+slots referencing 7 unique sponsors).
+
+Post-calibration equilibrium (3-year autosim probe, 132 heya-years):
+
+| sekitori | 0 | 1 | 2 | 3 | 4 | 5+ |
+| -------- | - | - | - | - | - | -- |
+| net/wk   | −203k | −132k | **+198k** | **+884k** | **+888k** | +895k–2.6M |
+
+**Crossover moved from ~6–8 sekitori to exactly 2** — the design target.
+Member economy alive: counts scale 0→10 across buckets, member-tier income
+reaches ¥1.5–2.3M/wk for successful stables. Elite compositions (2+ sanyaku)
+net +1.7M/wk vs journeymen +109k/wk — quality still matters. Success is now
+the economic engine it is in real sumo.
+
+**Remaining calibration question — the floor:** 0-sekitori heyas bleed
+−¥203k/wk (~¥10.6M/year), 1-sekitori −¥132k/wk. Starting funds ¥15M implies
+bankruptcy in ~1.5–2 years for a stable that never develops sekitori. Whether
+this is correct depends on the intended failure timescale — folding a
+hopeless stable in 2 years is too fast; 5-10 years is realistic. Candidate
+levers if the diagnostic confirms mass extinction: maegashira/juryo subsidy
+calibration (−200k/−150k per month per body on the subsidy channel today),
+none/weak band capacities, or the baseline cost floor.
+
 **Still open:** foreign-slot bypasses (16 in 25-yr evidence; 8 in the 10-yr HEAD
 diagnostic) not yet investigated; succession funnel mapped but not measured against
 this economy. The population-decline question (691→593 active rikishi) intersects
