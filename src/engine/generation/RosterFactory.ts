@@ -18,6 +18,7 @@ import {
   YOKOZUNA_COUNT_MIN,
   YOKOZUNA_COUNT_MAX,
   ROSTER_TIER_FALLBACK_CHANCE,
+  GENESIS_CA_FLOOR_BY_DIVISION,
 } from "@/constants/engine/generation";
 import {
   GENESIS_FOREIGN_HEYA_OCCUPANCY,
@@ -257,6 +258,8 @@ export function createRosters(
         heyaPrefix: heya.shikonaPrefix,
       });
 
+      applyGenesisCaFloor(r, config.division);
+
       ensureUniqueGenesisShikona(r, takenShikonas, worldRng, rikishiId, config.rank, oyakata, heya);
 
       let assigned = heya;
@@ -278,6 +281,18 @@ export function createRosters(
       rikishiMap.set(r.id, r);
     }
   });
+
+/** Clamp genesis core stats to the division floor — see
+ *  GENESIS_CA_FLOOR_BY_DIVISION. Only the contested core is floored:
+ *  power/technique/speed/stamina/balance/mental. */
+function applyGenesisCaFloor(r: Rikishi, division: Division): void {
+  const floor = GENESIS_CA_FLOOR_BY_DIVISION[division];
+  if (!floor) return;
+  for (const key of ["power", "technique", "speed", "stamina", "balance", "mental"] as const) {
+    const v = r.stats[key];
+    if (typeof v === "number" && v < floor) r.stats[key] = floor;
+  }
+}
 
   // Seed lifetime basho counters so early-window successions have
   // eligible veterans (see seedGenesisBashoCounters).

@@ -272,6 +272,8 @@ function sweepAndRepairLeftovers(
     if (bestPartner && bestPairing) {
       claimed.add(a.id);
       claimed.add(bestPartner.id);
+      paired.add(a.id);
+      paired.add(bestPartner.id);
       pairings.push({ ...bestPairing, reasons: [...bestPairing.reasons, "forced"] });
     }
   }
@@ -281,22 +283,34 @@ function sweepAndRepairLeftovers(
   // opponents sitting inside already-made pairings — greedy in-bucket
   // matching never looks back, so the strand survived into cross-division
   // fill or an unpaired slot even though a legal global matching exists.
-  // For each stranded pair (x1, x2), scan existing pairings (a, b) for the
-  // reconfiguration legal(x1,a) && legal(x2,b); real torikumi is planned
-  // globally, so a one-deep augmenting step is the honest minimum.
+  //
+  // Safety invariant (regression: a juryo rikishi triple-booked on
+  // senshuraku — the cascade re-spliced sweep/repair output and emitted
+  // him in three bouts): only pairings created in the in-bucket phase are
+  // eligible splice targets, and every repair registers in the shared
+  // `paired` set atomically. Sweep/repair output is never re-spliced.
   const stranded: Rikishi[] = [];
   for (const r of unpaired) {
     if (!claimed.has(r.id)) stranded.push(r);
   }
+  const isOriginalPairing = (mp: MatchPairing) =>
+    !mp.reasons?.includes("forced") && !mp.reasons?.includes("repaired");
+
   for (let s1 = 0; s1 < stranded.length; s1++) {
     const x1 = stranded[s1];
     if (claimed.has(x1.id)) continue;
     for (let s2 = s1 + 1; s2 < stranded.length; s2++) {
+      // x1 may have been repaired by an earlier s2 iteration of THIS SAME
+      // outer index — without this re-check he was spliced into a second
+      // pairing (the juryo triple-booking regression: one rikishi emitted
+      // in three senshuraku bouts).
+      if (claimed.has(x1.id)) break;
       const x2 = stranded[s2];
       if (claimed.has(x2.id)) continue;
       let repaired = false;
       for (let pi = 0; pi < pairings.length && !repaired; pi++) {
         const existing = pairings[pi];
+        if (!isOriginalPairing(existing)) continue;
         const eastR = pool.find((r) => r.id === existing.eastId);
         const westR = pool.find((r) => r.id === existing.westId);
         if (!eastR || !westR) continue;
@@ -322,6 +336,10 @@ function sweepAndRepairLeftovers(
             );
             claimed.add(x1.id);
             claimed.add(x2.id);
+            paired.add(x1.id);
+            paired.add(x2.id);
+            // The spliced pairing's members remain paired — they are the
+            // y/z of the two new pairings — so nothing leaves `paired`.
             repaired = true;
             break;
           }
@@ -330,5 +348,6 @@ function sweepAndRepairLeftovers(
       }
     }
   }
+
 }
 

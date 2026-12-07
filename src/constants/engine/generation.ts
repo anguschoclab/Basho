@@ -1141,3 +1141,22 @@ export const DEFAULT_ROSTER_TARGET = 13;
 // W AA12 — makushita → juryo (sekitori debut) is the most common real-world
 // rename threshold; it uses its own probability, not the makuuchi base.
 export const SHIKONA_CHANGE_SEKITORI_PROBABILITY = 0.45;
+
+/**
+ * Genesis current-ability floors by division — real sumo's selection
+ * compression. Genesis assigns rank first and rolls stats second, so
+ * aging/low-PA rolls placed catastrophically hopeless rikishi in divisions
+ * they could never have survived in (measured year-1: stat-31 core mean at
+ * maegashira9 vs division average 60.6 — the winless-population driver).
+ * A rikishi who declined that far would have been demoted long before the
+ * world starts. Genesis clamps core stats to these floors; recruitment is
+ * unaffected (new entrants honestly start weak in jonokuchi).
+ */
+export const GENESIS_CA_FLOOR_BY_DIVISION: Record<string, number> = {
+  makuuchi: 47,
+  juryo: 40,
+  makushita: 33,
+  sandanme: 27,
+  jonidan: 22,
+  jonokuchi: 18,
+};
