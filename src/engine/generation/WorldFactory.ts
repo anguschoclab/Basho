@@ -164,7 +164,7 @@ export function generateInitialWorld(seed: string): WorldState {
       const koenkai = createKoenkai(
         heya.id,
         world.economy.sponsorPool,
-        "unknown",
+        heya.prestigeBand ?? "modest",
         worldRng,
         world.dayIndexGlobal
       );

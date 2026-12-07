@@ -121,8 +121,24 @@ export function createKoenkai(
   const koenkaiId = rng.uuid("KN");
   const memberCount = KOENKAI_MEMBER_COUNT_BASE + Math.floor(rng.next() * KOENKAI_MEMBER_COUNT_MAX);
 
+  // Exclude sponsors already seated in another koenkai: the affinity sort is
+  // fully deterministic, so without exclusion every koenkai slices the same
+  // top sponsors and worldgen ends with hundreds of membership slots all
+  // referencing a handful of duplicated sponsors. Koenkais are registered in
+  // the pool as they are created, so the exclusion accumulates correctly
+  // across the worldgen loop.
+  const alreadySeated = new Set<string>();
+  for (const [, existing] of sponsorPool.koenkais) {
+    for (const m of existing.members) alreadySeated.add(m.sponsorId);
+  }
+
   const eligibleSponsors = Array.from(sponsorPool.sponsors.values())
-    .filter((s) => s.active && (s.tier === "T1" || s.tier === "T2" || s.tier === "T3"))
+    .filter(
+      (s) =>
+        s.active &&
+        (s.tier === "T1" || s.tier === "T2" || s.tier === "T3") &&
+        !alreadySeated.has(s.sponsorId)
+    )
     .sort(compareSponsorAffinity);
 
   const picked = eligibleSponsors.slice(0, Math.min(memberCount, eligibleSponsors.length));
