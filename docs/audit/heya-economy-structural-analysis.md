@@ -505,3 +505,13 @@ End-state roster distribution: min=6, p25=8, **med=13**, p75=19, **max=60**.
 2. Why heir loans never fire despite the mechanism being fully wired (planHeirLoans in phase06_oyakata_prep runs BEFORE tickSuccessionCheck — ordering is correct).
 3. Sanyo extension firing rate (outgoing masters exit at 65 median — the 5-year grace appears unused).
 4. Foreign-slot bypasses (15 in the 10-year diagnostic) — still open from the earlier audit list.
+
+### Equilibrium verdict (12-year probe, seed probe-demo-eq) — replacement loop healthy
+
+Extended measurement decisively answers the open question. Population converges from worldgen overshoot (696) to a stable equilibrium band (559–565 vs target 527–544) by year 7, then holds. The intake controller is demand-responsive as designed: intake collapsed to 6/yr at peak overshoot (2029) and ramped 40→46→45→61/yr as population approached target — matching retirements (43–55/yr, ~9% annual turnover ≈ 10-year mean careers, realistic). Heya count oscillates in a 37–45 band rather than monotonically contracting: foundings partially offset closures.
+
+**Conclusions:**
+1. The demographic replacement loop needs no fix — it is healthy end-to-end. Population collapse is not the mechanism behind succession closures.
+2. Succession closures are correctly re-attributed to **heir-production failure in thin stables** (a career-outcome distribution issue) compounded by the structural near-impossibility of heir loans: the loan viability bar equals the closure bar, so stables that need loans are exactly the ones excluded from receiving them; and the legends-first fallback covers the remaining space until it doesn't. Relief levers are institutional (ichimon caretaker succession), not demographic.
+3. Mega-stable concentration is persistent but stable at equilibrium (4–7 stables at 25+, max ~60) — a design-balance judgment, not a runaway failure.
+4. Worldgen overshoot (~590 initial vs ~530 equilibrium target) distorts the entire first decade of every measurement — worth calibrating if early-game fidelity matters, cosmetic for long-run analysis.
