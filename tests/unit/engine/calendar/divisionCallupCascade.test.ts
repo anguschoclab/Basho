@@ -222,30 +222,24 @@ describe("jonokuchi — maezumo and 8th bout", () => {
     const world = buildWorld([
       mkDivision("jonokuchi", "jk-1", 1),
       mkDivision("jonokuchi", "jk-2", 2),
-      mkDivision("jonokuchi", "jk-3", 3),
       veteran,
       mz1,
       mz2,
     ]);
     const basho = makeMockBasho({ day: 13 });
-    // mz1/mz2 already used twice (cap = 2 uses? design: cap on minted count);
-    // jk-vet has fought all 7 scheduled bouts already.
+    // mz1/mz2 are unavailable; jk-vet has six official bouts behind him, so
+    // his ordinary day-13 card is the 7th and the fixed fill becomes the 8th.
+    // The historical opponents are ranked placeholders — maezumo opponents
+    // would make those bouts inert rather than allotment-consuming.
     for (let d = 1; d <= 11; d += 2) {
       basho.matches.push({
         boutId: `done-${d}`,
         day: d,
         eastRikishiId: "jk-vet",
-        westRikishiId: d === 1 ? "maezumo-1" : "maezumo-2",
+        westRikishiId: `ranked-opponent-${d}`,
         result: { winnerRikishiId: "jk-vet" } as never,
       });
     }
-    basho.matches.push({
-      boutId: "done-13",
-      day: 13,
-      eastRikishiId: "jk-vet",
-      westRikishiId: "ms-9",
-      result: { winnerRikishiId: "jk-vet" } as never,
-    });
 
     const { scheduled } = scheduleAllDivisionsDay({
       world,

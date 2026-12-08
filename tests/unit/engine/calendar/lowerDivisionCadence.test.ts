@@ -50,6 +50,28 @@ function buildMixedRosterWorld(): WorldState {
 
 const LOWER = new Set(["makushita", "sandanme", "jonidan", "jonokuchi"]);
 
+/**
+ * A persistent odd juryo pool forces a makushita callup every day. This is
+ * the edge shape that used to pin the duty on the top makushita man until he
+ * carried 11+ official bouts — a physical impossibility for a 7-bout division.
+ */
+function buildPersistentOddJuryoWorld(): WorldState {
+  const world = makeMockWorld({ seed: "lower-callup-cap-seed" });
+  const add = (id: string, division: Division, i: number) => {
+    const r: Rikishi = mockRikishi(id, {
+      heyaId: `heya-${id}`,
+      division,
+      rank: division as Rikishi["rank"],
+      rankNumber: i,
+      side: i % 2 === 1 ? "east" : "west",
+    });
+    world.rikishi.set(id, r);
+  };
+  for (let i = 1; i <= 11; i++) add(`j-${i}`, "juryo", i);
+  for (let i = 1; i <= 8; i++) add(`ms-${i}`, "makushita", i);
+  return world;
+}
+
 function boutInvolvesLower(world: WorldState, m: { eastRikishiId: string; westRikishiId: string }) {
   const a = world.rikishi.get(m.eastRikishiId);
   const b = world.rikishi.get(m.westRikishiId);
@@ -89,8 +111,8 @@ describe("lower-division 7-bout cadence", () => {
       void impact;
       for (const m of scheduled) {
         for (const id of [m.eastRikishiId, m.westRikishiId]) {
-          // Callup bouts ride a higher division's card — they don't consume
-          // the rikishi's own-division 7-bout allowance.
+          // Home-card bouts are the base allotment; cross-card callups are
+          // counted separately in the total-bout regression below.
           if (m.crossDivisionCallupId === id) continue;
           boutsPer.set(id, (boutsPer.get(id) ?? 0) + 1);
         }
@@ -103,6 +125,43 @@ describe("lower-division 7-bout cadence", () => {
           7
         );
       }
+    }
+  });
+
+  it("cross-division callups cannot snowball a lower-division rikishi past 8 total bouts", () => {
+    const world = buildPersistentOddJuryoWorld();
+    const basho = makeMockBasho({ day: 1 });
+    const totals = new Map<string, number>();
+    let crossDivisionBouts = 0;
+
+    for (let day = 1; day <= 15; day++) {
+      const { scheduled } = scheduleAllDivisionsDay({
+        world,
+        basho: { ...basho, day, matches: basho.matches },
+        day,
+        seed: "persistent-odd-juryo",
+        divisions: ["makushita", "juryo"],
+      });
+      basho.matches.push(...scheduled);
+      for (const m of scheduled) {
+        if (m.crossDivisionCallupId) crossDivisionBouts++;
+        for (const id of [m.eastRikishiId, m.westRikishiId]) {
+          totals.set(id, (totals.get(id) ?? 0) + 1);
+        }
+      }
+    }
+
+    // Non-vacuous: the fixture really does force repeated makushita→juryo
+    // crossover traffic across the 15-day sekitori calendar.
+    expect(crossDivisionBouts).toBeGreaterThan(5);
+    for (const [id, total] of totals) {
+      const r = world.rikishi.get(id);
+      if (!r || r.division !== "makushita") continue;
+      // Seven is the ordinary lower-division allotment; the absolute ceiling
+      // is eight because hachiban-zumo/late sekitori-absence fills are real.
+      // Before the cap, the top makushita man reached 11 in this fixture —
+      // and with a larger juryo pool could display 16+ wins.
+      expect(total, `${id} accumulated ${total} official bouts`).toBeLessThanOrEqual(8);
     }
   });
 });

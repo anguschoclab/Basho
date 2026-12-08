@@ -16,7 +16,11 @@ import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
 import { type MatchPairing } from "@/engine/matchmaking/index";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { activeDivisionRoster, needsScheduleForDay } from "@/engine/calendar/scheduleHelpers";
+import {
+  activeDivisionRoster,
+  getTotalBashodays,
+  needsScheduleForDay,
+} from "@/engine/calendar/scheduleHelpers";
 import {
   MAEZUMO_MINT_CAP,
   MAEZUMO_CALLUP_STAT,
@@ -141,6 +145,60 @@ export function matchDayIndex(
   return { busyToday, boutCounts };
 }
 
+/** Ordinary bout allotment for a division — 15 for sekitori, 7 below. */
+export function regularBoutCap(division: Division): number {
+  return getTotalBashodays(division);
+}
+
+/**
+ * Absolute bout allotment for a division. Lower-division rikishi can very
+ * rarely be asked back for hachiban-zumo (an 8th bout); sekitori have no
+ * such allowance because their card runs every day.
+ */
+export function maximumBoutCap(division: Division): number {
+  const regular = regularBoutCap(division);
+  return regular === LOWER_DIVISION_BOUT_COUNT ? regular + 1 : regular;
+}
+
+/**
+ * Count bouts already committed on the torikumi sheet, whether resolved or
+ * merely posted. Rolling torikumi posts one day ahead, so resolved-only
+ * counts understate the allotment a rikishi has already consumed. The day
+ * currently being built is excluded; maezumo evaluation bouts are inert in
+ * the canonical applier and never consume a ranked rikishi's allotment.
+ */
+export function committedBoutCounts(
+  world: WorldState,
+  basho: BashoState,
+  currentDay: number
+): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const m of basho.matches ?? []) {
+    if (m.day === currentDay || m.isPlayoff || m.isMaezumoBout) continue;
+    const east = world.rikishi.get(m.eastRikishiId);
+    const west = world.rikishi.get(m.westRikishiId);
+    if (
+      east?.isMaezumo ||
+      east?.isEphemeralMaezumo ||
+      west?.isMaezumo ||
+      west?.isEphemeralMaezumo
+    ) {
+      continue;
+    }
+    counts.set(m.eastRikishiId, (counts.get(m.eastRikishiId) ?? 0) + 1);
+    counts.set(m.westRikishiId, (counts.get(m.westRikishiId) ?? 0) + 1);
+  }
+  return counts;
+}
+
+export function hasRegularBoutCapacity(r: Rikishi, boutCounts: Map<string, number>): boolean {
+  return (boutCounts.get(r.id) ?? 0) < regularBoutCap(r.division);
+}
+
+export function hasMaximumBoutCapacity(r: Rikishi, boutCounts: Map<string, number>): boolean {
+  return (boutCounts.get(r.id) ?? 0) < maximumBoutCap(r.division);
+}
+
 /** Pick the hachiban-zumo filler — a lower-division man finishing his 7th. */
 export function pickEighthBoutMan(
   skip: Set<string>,
@@ -152,7 +210,11 @@ export function pickEighthBoutMan(
     for (const r of rosterByDiv.get(div) ?? []) {
       if (r.injured || skip.has(r.id)) continue;
       // ≥6 completed: he completes his 7th on today's card, then fights the 8th.
-      if ((boutCounts.get(r.id) ?? 0) >= LOWER_DIVISION_BOUT_COUNT - 1) candidates.push(r);
+      // Never ask a man who is already at the absolute 8-bout ceiling.
+      const completed = boutCounts.get(r.id) ?? 0;
+      if (completed >= LOWER_DIVISION_BOUT_COUNT - 1 && completed < LOWER_DIVISION_BOUT_COUNT + 1) {
+        candidates.push(r);
+      }
     }
   }
   candidates.sort(byBottomRank);
@@ -272,6 +334,7 @@ export function pairCrossDivisionLeftovers(
   builder: ReturnType<typeof createImpactBuilder>
 ): MatchSchedule[] {
   const busy = new Set(scheduled.flatMap((m) => [m.eastRikishiId, m.westRikishiId]));
+  const boutCounts = committedBoutCounts(args.world, args.basho, args.day);
   const leftovers: Rikishi[] = [];
   for (const div of divisions) {
     // Only divisions that ran a card today can leave leftovers — sweeping an
@@ -279,6 +342,10 @@ export function pairCrossDivisionLeftovers(
     // even day, doubling their bout count past the 7-bout cadence.
     if (!needsScheduleForDay(div, args.day)) continue;
     for (const r of activeDivisionRoster(args.world, div)) {
+      // A rikishi whose ordinary allotment is already committed is done for
+      // the basho, not a leftover in need of a pairing. Explicit hachiban /
+      // late callup fills are the only sanctioned path to a rare 8th bout.
+      if (!hasRegularBoutCapacity(r, boutCounts)) continue;
       if (!busy.has(r.id) && !plan.excludeIds.get(div)?.has(r.id)) leftovers.push(r);
     }
   }

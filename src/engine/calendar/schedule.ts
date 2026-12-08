@@ -32,6 +32,9 @@ import { scheduleMaezumoDay } from "@/engine/basho/maezumoPrelims";
 import {
   extractDramaContext,
   byTopRank,
+  committedBoutCounts,
+  hasMaximumBoutCapacity,
+  hasRegularBoutCapacity,
   pairCrossDivisionLeftovers,
   applyMatchmakingAvoid,
 } from "./torikumiHelpers";
@@ -80,7 +83,10 @@ export function scheduleDivisionDay(args: {
   const { world, basho, division, day, config } = args;
 
   const builder = createImpactBuilder("scheduleDivisionDay");
-  const roster = activeDivisionRoster(world, division).filter((r) => !args.excludeIds?.has(r.id));
+  const boutCounts = committedBoutCounts(world, basho, day);
+  const roster = activeDivisionRoster(world, division).filter(
+    (r) => !args.excludeIds?.has(r.id) && hasRegularBoutCapacity(r, boutCounts)
+  );
   const maxActiveRikishi = config?.maxActiveRikishi;
   if (!needsScheduleForDay(division, day)) return { scheduled: [], impact: builder.build() };
 
@@ -318,7 +324,10 @@ export function scheduleJuryoWithCrossover(
 
   // excludeIds: the makuuchi-callup rikishi is withheld here — his vacated
   // slot then counts toward oddSlots and back-fills via makushita (W-B).
-  let pool = activeDivisionRoster(world, division).filter((r) => !options.excludeIds?.has(r.id));
+  const boutCounts = committedBoutCounts(world, basho, day);
+  let pool = activeDivisionRoster(world, division).filter(
+    (r) => !options.excludeIds?.has(r.id) && hasRegularBoutCapacity(r, boutCounts)
+  );
   const expectedSize = getDivisionExpectedSize(division);
   const actualSize = pool.length;
 
@@ -333,7 +342,10 @@ export function scheduleJuryoWithCrossover(
       // card was built, so they are never "busy today".
       callups = options.callupIds
         .map((id) => world.rikishi.get(id))
-        .filter((r): r is Rikishi => !!r && !r.injured && !r.isKyujo);
+        .filter(
+          (r): r is Rikishi =>
+            !!r && !r.injured && !r.isKyujo && hasMaximumBoutCapacity(r, boutCounts)
+        );
     } else {
       // Legacy self-selection — call up top Makushita (Ms1-Ms5). Exclude
       // rikishi already scheduled for this day — makushita is scheduled
@@ -344,7 +356,13 @@ export function scheduleJuryoWithCrossover(
           .flatMap((m) => [m.eastRikishiId, m.westRikishiId])
       );
       const makushitaPool = activeDivisionRoster(world, "makushita")
-        .filter((r) => !r.injured && !r.isKyujo && !busyToday.has(r.id))
+        .filter(
+          (r) =>
+            !r.injured &&
+            !r.isKyujo &&
+            !busyToday.has(r.id) &&
+            hasMaximumBoutCapacity(r, boutCounts)
+        )
         .sort(byTopRank);
       // Parity-only fills (torikumi-realism audit Fix 2): absent rikishi
       // are never "replaced" — crossovers exist strictly to solve pool

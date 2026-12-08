@@ -24,9 +24,12 @@ import { CALLUP_CASCADE_ORDER, EIGHTH_BOUT_DAY } from "@/constants/engine/matchm
 import {
   byTopRank,
   byBottomRank,
+  committedBoutCounts,
+  firstLegalCrossPair,
+  hasMaximumBoutCapacity,
+  hasRegularBoutCapacity,
   matchDayIndex,
   resolveJonokuchiFill,
-  firstLegalCrossPair,
 } from "./torikumiHelpers";
 
 /**
@@ -62,7 +65,10 @@ export function planJuryoCallupForMakuuchi(
 ): { juryoId: string; makuuchiId: string } | null {
   if (!needsScheduleForDay("makuuchi", day) || !needsScheduleForDay("juryo", day)) return null;
 
-  const makuuchiPool = rosterByDiv?.get("makuuchi") ?? activeDivisionRoster(world, "makuuchi");
+  const boutCounts = committedBoutCounts(world, basho, day);
+  const makuuchiPool = (
+    rosterByDiv?.get("makuuchi") ?? activeDivisionRoster(world, "makuuchi")
+  ).filter((r) => hasRegularBoutCapacity(r, boutCounts));
   if (makuuchiPool.length < 3 || makuuchiPool.length % 2 === 0) return null;
 
   // Skip anyone already booked today (defensive — callers schedule divisions
@@ -77,7 +83,7 @@ export function planJuryoCallupForMakuuchi(
   // a harder bout, so the candidates skip `injured` (he still fights his
   // juryo bout via the normal card, which the competing-injury rules cover).
   const callupCandidates = (rosterByDiv?.get("juryo") ?? activeDivisionRoster(world, "juryo"))
-    .filter((r) => !r.injured && !busyToday.has(r.id))
+    .filter((r) => !r.injured && !busyToday.has(r.id) && hasRegularBoutCapacity(r, boutCounts))
     .sort((a, b) => {
       const byRank = (a.rankNumber ?? 99) - (b.rankNumber ?? 99);
       if (byRank !== 0) return byRank;
@@ -123,64 +129,80 @@ function planLowerDivisionFill(args: {
   busyToday: Set<string>;
 }): void {
   const {
-    world, basho, day, D, plan, boutCounts, rosterByDiv, roster,
-    excludedEverywhere, boutId, markExcluded, pushFixed, busyToday,
+    world,
+    basho,
+    day,
+    D,
+    plan,
+    boutCounts,
+    rosterByDiv,
+    roster,
+    excludedEverywhere,
+    boutId,
+    markExcluded,
+    pushFixed,
+    busyToday,
   } = args;
-    const sortedRoster = [...roster].sort(byBottomRank);
-    if (sortedRoster.length % 2 === 0) return;
+  const sortedRoster = [...roster].sort(byBottomRank);
+  if (sortedRoster.length % 2 === 0) return;
 
-    let host: Rikishi | undefined;
-    let callup: Rikishi | undefined;
-    const donorDiv = CALLUP_CASCADE_ORDER[CALLUP_CASCADE_ORDER.indexOf(D) + 1] as
-      | Division
-      | undefined;
-    if (donorDiv) {
-      const taken = excludedEverywhere();
-      const donorCandidates = (rosterByDiv.get(donorDiv) ?? [])
-        .filter((r) => !r.injured && !taken.has(r.id) && !busyToday.has(r.id) && !r.isMaezumo)
-        .sort(byTopRank);
-      const cross = firstLegalCrossPair(basho, sortedRoster, donorCandidates, day);
+  let host: Rikishi | undefined;
+  let callup: Rikishi | undefined;
+  const donorDiv = CALLUP_CASCADE_ORDER[CALLUP_CASCADE_ORDER.indexOf(D) + 1] as
+    Division | undefined;
+  if (donorDiv) {
+    const taken = excludedEverywhere();
+    const donorCandidates = (rosterByDiv.get(donorDiv) ?? [])
+      .filter(
+        (r) =>
+          !r.injured &&
+          !taken.has(r.id) &&
+          !busyToday.has(r.id) &&
+          !r.isMaezumo &&
+          hasMaximumBoutCapacity(r, boutCounts)
+      )
+      .sort(byTopRank);
+    const cross = firstLegalCrossPair(basho, sortedRoster, donorCandidates, day);
+    if (cross) {
+      host = cross.host;
+      callup = cross.callup;
+      markExcluded(donorDiv, callup.id);
+    }
+  }
+
+  if (!callup && D === "jonokuchi") {
+    const fill = resolveJonokuchiFill(
+      world,
+      basho,
+      day,
+      excludedEverywhere(),
+      plan,
+      boutCounts,
+      rosterByDiv
+    );
+    if (fill) {
+      // Maezumo entrants and 8th-bout fills still obey the bars — scan
+      // hosts against the single fill candidate.
+      const cross = firstLegalCrossPair(basho, sortedRoster, [fill], day);
       if (cross) {
         host = cross.host;
         callup = cross.callup;
-        markExcluded(donorDiv, callup.id);
       }
     }
+  }
 
-    if (!callup && D === "jonokuchi") {
-      const fill = resolveJonokuchiFill(
-        world,
-        basho,
-        day,
-        excludedEverywhere(),
-        plan,
-        boutCounts,
-        rosterByDiv
-      );
-      if (fill) {
-        // Maezumo entrants and 8th-bout fills still obey the bars — scan
-        // hosts against the single fill candidate.
-        const cross = firstLegalCrossPair(basho, sortedRoster, [fill], day);
-        if (cross) {
-          host = cross.host;
-          callup = cross.callup;
-        }
-      }
-    }
-
-    if (!callup || !host) return; // documented edge — the odd man sits.
-    markExcluded(D, host.id);
-    const isEighth =
-      !callup.isMaezumo && day === EIGHTH_BOUT_DAY && (boutCounts.get(callup.id) ?? 0) > 0;
-    pushFixed(D, {
-      boutId: boutId(host.id, callup.id),
-      day,
-      eastRikishiId: host.id,
-      westRikishiId: callup.id,
-      crossDivisionCallupId: callup.id,
-      ...(callup.isMaezumo ? {} : isEighth ? { eighthBoutForRikishiId: callup.id } : {}),
-    });
-
+  if (!callup || !host) return; // documented edge — the odd man sits.
+  markExcluded(D, host.id);
+  const isEighth =
+    !callup.isMaezumo && day === EIGHTH_BOUT_DAY && (boutCounts.get(callup.id) ?? 0) > 0;
+  pushFixed(D, {
+    boutId: boutId(host.id, callup.id),
+    day,
+    eastRikishiId: host.id,
+    westRikishiId: callup.id,
+    crossDivisionCallupId: callup.id,
+    ...(callup.isMaezumo ? {} : isEighth ? { eighthBoutForRikishiId: callup.id } : {}),
+  });
 }
 
 export function planDivisionCallups(args: {
@@ -204,7 +226,8 @@ export function planDivisionCallups(args: {
   // Single O(matches) pass — the hachiban-zumo scan would otherwise re-scan
   // every resolved match per lower-division candidate (~1.5M compares/day),
   // and the participant filter avoids a second pass for busyToday.
-  const { busyToday, boutCounts } = matchDayIndex(basho, day);
+  const { busyToday } = matchDayIndex(basho, day);
+  const boutCounts = committedBoutCounts(world, basho, day);
   // Single roster pass → per-division index — the cascade otherwise
   // re-filters the full active list per division + donor scan (~10-15
   // roster scans/day-plan; same disease as the bout-count rescans).
@@ -222,7 +245,9 @@ export function planDivisionCallups(args: {
     return all;
   };
   const rosterOf = (d: Division) =>
-    (rosterByDiv.get(d) ?? []).filter((r) => !excluded(d).has(r.id) && !busyToday.has(r.id));
+    (rosterByDiv.get(d) ?? []).filter(
+      (r) => !excluded(d).has(r.id) && !busyToday.has(r.id) && hasRegularBoutCapacity(r, boutCounts)
+    );
   const pushFixed = (d: Division, m: MatchSchedule) => {
     const list = plan.fixedBouts.get(d) ?? [];
     list.push(m);
@@ -270,7 +295,13 @@ export function planDivisionCallups(args: {
       }
       const taken = excludedEverywhere();
       const makushitaPool = (rosterByDiv.get("makushita") ?? [])
-        .filter((r) => !r.injured && !taken.has(r.id) && !busyToday.has(r.id))
+        .filter(
+          (r) =>
+            !r.injured &&
+            !taken.has(r.id) &&
+            !busyToday.has(r.id) &&
+            hasMaximumBoutCapacity(r, boutCounts)
+        )
         .sort(byTopRank);
       // Parity-only fills: absent (kyujo) rikishi are never "replaced" —
       // real torikumi crosses divisions strictly to solve an odd pool.
