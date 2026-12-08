@@ -65,8 +65,6 @@ const INTENTIONAL_EXPORTS: Record<string, string> = {
     "Config constant for weight journey balance boost",
 
   // ── Functions: utility helpers retained for future wiring ──
-  "src/engine/generation/SponsorGenerator.ts:generateSponsor":
-    "Sponsor generation function; used by world factory internally",
   "src/engine/generation/SponsorGenerator.ts:generateSponsorId": "Sponsor ID generation utility",
   "src/engine/generation/SponsorGenerator.ts:generateSponsorNameV2":
     "Sponsor name generation utility",
@@ -121,8 +119,6 @@ const INTENTIONAL_EXPORTS: Record<string, string> = {
     "Internal helper invoked by calculateGrowthWithModifiers; exported for unit testing",
   "src/engine/training/TrainingMath.ts:normalizeTrainingProfile":
     "Internal helper invoked by calculateFatigueDelta and calculateGrowthWithModifiers; exported for unit testing",
-  "src/engine/training/TrainingMath.ts:calculateGrowthWithModifiers":
-    "Internal helper invoked by calculateGains and calculateGrowthVector; exported for unit testing",
   "src/engine/health/InjuryService.ts:calculateWeeklyInjuryChance":
     "Internal helper invoked by rollWeeklyInjury; exported for unit testing",
   "src/engine/health/InjuryService.ts:clearInjury":
@@ -299,8 +295,6 @@ const INTENTIONAL_EXPORTS: Record<string, string> = {
     "Internal helper invoked by runPrestigeDecay; exported for unit testing",
 
   // ── Classified during 2026-10 reorg (systems/* promoted to domains) ──
-  "src/engine/banzuke/banzukeOps.ts:computeVariableSanyakuCounts":
-    "Live module surface — referenced outside its file (2 consumer(s) via deep path or type-position import the auditor cannot resolve)",
   "src/engine/bout/h2h.ts:resolveTacticalClash":
     "Live module surface — referenced outside its file (2 consumer(s) via deep path or type-position import the auditor cannot resolve)",
   "src/engine/bout/kimarite/kimariteRegistry.ts:getKimariteByJsaCategory":
@@ -321,8 +315,6 @@ const INTENTIONAL_EXPORTS: Record<string, string> = {
     "Live module surface — referenced outside its file (1 consumer(s) via deep path or type-position import the auditor cannot resolve)",
   "src/engine/economy/facilities.ts:UpgradeResult":
     "Live module surface — referenced outside its file (1 consumer(s) via deep path or type-position import the auditor cannot resolve)",
-  "src/engine/economy/staff.ts:StaffBonuses":
-    "Live module surface — referenced outside its file (4 consumer(s) via deep path or type-position import the auditor cannot resolve)",
   "src/engine/history/hallOfFame.ts:tryAddInductee":
     "Live module surface — referenced outside its file (1 consumer(s) via deep path or type-position import the auditor cannot resolve)",
   "src/engine/history/history.ts:generateCareerSnapshot":
@@ -380,8 +372,6 @@ const INTENTIONAL_EXPORTS: Record<string, string> = {
   // ── Nov 2026 baseline refresh (ORPH-0580..0596) ──
   "src/engine/banzuke/banzukeCommittee.ts:BanzukeDeliberation":
     "Return type of live deliberateBanzukeMovement; exported for unit testing",
-  "src/engine/basho/geography.ts:HometownTier":
-    "Parameter type of applyHometownBonus; exported for unit testing",
   "src/engine/bout/boutPipeline.ts:MatchScheduleLike":
     "Parameter type of resolveAndApplyBout; exported for unit testing",
   "src/engine/bout/boutResolver.ts:absentRikishi":
@@ -471,6 +461,70 @@ const INTENTIONAL_EXPORTS: Record<string, string> = {
     "Height growth cap consumed by WeightJourney gain clamp at :235",
   "src/engine/training/WeightJourney.ts:NATURAL_WEIGHT_WEEKLY_GAIN":
     "Natural weight gain rate consumed by the weight journey at :259",
+  // ── v21 extraction-wave classification (evidence-based triage) ──
+  "src/engine/banzuke/banzukeOps.ts:BanzukeUpdateResult":
+    "Type contract exported for downstream typing",
+  "src/engine/banzuke/banzukeScoring.ts:positionKey":
+    "Consumed by tests; production wiring pending",
+  "src/engine/bout/narrative/personGeography.ts:PersonGeographyFacts":
+    "Type contract exported for downstream typing",
+  "src/engine/core/impactFieldApplication.ts:EntityUpdateConfig":
+    "Type contract exported for downstream typing",
+  "src/engine/core/impactFieldApplication.ts:appendDeduped":
+    "Consumed by tests; production wiring pending",
+  "src/engine/generation/FamilyNetworkService.ts:buildRikishiFamilyNetworkUpserts":
+    "Consumed by tests; production wiring pending",
+  "src/engine/generation/FamilyNetworkService.ts:ensureRikishiFamilyNetwork":
+    "Consumed by tests; production wiring pending",
+  "src/engine/generation/PersonIdentityService.ts:HumanRoleCoverage":
+    "Type contract exported for downstream typing",
+  "src/engine/generation/PersonIdentityService.ts:collectHumanPersonReferences":
+    "Consumed by tests; production wiring pending",
+  "src/engine/generation/PersonIdentityService.ts:personCoversRole":
+    "Consumed by tests; production wiring pending",
+  "src/engine/generation/PersonIdentityService.ts:validatePersonIdentityRegistry":
+    "Consumed by tests; production wiring pending",
+  "src/engine/generation/birthplaceDistribution.ts:BirthplaceWeightedEntry":
+    "Type contract exported for downstream typing",
+  "src/engine/generation/birthplaceDistribution.ts:activeRikishiBirthplaceTable":
+    "Consumed by tests; production wiring pending",
+  "src/engine/generation/birthplaceDistribution.ts:legacyPersonnelForeignWeights":
+    "Consumed by tests; production wiring pending",
+  "src/engine/generation/birthplaceDistribution.ts:totalActiveForeignWeight":
+    "Consumed by tests; production wiring pending",
+  "src/engine/generation/birthplaceDistribution.ts:totalActiveJapaneseWeight":
+    "Consumed by tests; production wiring pending",
+  "src/engine/generation/familyGenetics.ts:Genotype":
+    "Type contract exported for downstream typing",
+  "src/engine/history/records.ts:computeConsecutiveBashoFought":
+    "Consumed by tests; production wiring pending",
+  "src/engine/legacy/successionExecution.ts:transferElderStock":
+    "Consumed by tests; production wiring pending",
+  "src/engine/npc/agents/CulturalAgent.ts:CulturalAgentContext":
+    "Type contract exported for downstream typing",
+  "src/engine/npc/agents/CulturalAgent.ts:CulturalAgentResult":
+    "Type contract exported for downstream typing",
+  "src/engine/persistence/codec/core.ts:ExcludedField":
+    "Wave-5 explicit save codec foundation — committed for schema-first serialization wiring",
+  "src/engine/persistence/codec/core.ts:FieldSpec":
+    "Wave-5 explicit save codec foundation — committed for schema-first serialization wiring",
+  "src/engine/persistence/codec/core.ts:NullableField":
+    "Wave-5 explicit save codec foundation — committed for schema-first serialization wiring",
+  "src/engine/persistence/codec/core.ts:OptionalField":
+    "Wave-5 explicit save codec foundation — committed for schema-first serialization wiring",
+  "src/engine/persistence/codec/entities.ts:heyaSpec":
+    "Wave-5 explicit save codec foundation — committed for schema-first serialization wiring",
+  "src/engine/persistence/codec/rikishiCodec.ts:retiredRikishiSummaryCodec":
+    "Wave-5 explicit save codec foundation — committed for schema-first serialization wiring",
+  "src/engine/persistence/codec/rikishiCodec.ts:rikishiStatsCodec":
+    "Wave-5 explicit save codec foundation — committed for schema-first serialization wiring",
+  "src/engine/persistence/codec/segments.ts:eventsStateCodec":
+    "Wave-5 explicit save codec foundation — committed for schema-first serialization wiring",
+  "src/engine/persistence/codec/segments.ts:sponsorPoolCodec":
+    "Wave-5 explicit save codec foundation — committed for schema-first serialization wiring",
+  "src/engine/persistence/codec/worldCodec.ts:saveGameCodec":
+    "Wave-5 explicit save codec foundation — committed for schema-first serialization wiring",
+
 };
 
 /**
@@ -488,6 +542,54 @@ const GENUINE_ORPHANS: Record<string, string> = {
   //  inline Map helpers / nothing (LLM-era parser).)
   // ── Post-reorg baseline regen (audit-orphans ROOT/scope fixes surfaced
   // these) — zero live references, retained per dead-code policy ──
+  "src/engine/banzuke/banzukeHelpers.ts:rankPositionForRikishi":
+    "ORPH-0625 — Unreferenced export surface — internal helper never imported externally",
+  "src/engine/bout/narrative/personGeography.ts:geographyTemplateContext":
+    "ORPH-0628 — Unreferenced export surface — internal helper never imported externally",
+  "src/engine/core/impactFieldApplication.ts:resolveContainerPath":
+    "ORPH-0632 — Unreferenced export surface — internal helper never imported externally",
+  "src/engine/core/impactFieldApplication.ts:withContainerPath":
+    "ORPH-0633 — Unreferenced export surface — internal helper never imported externally",
+  "src/engine/core/impactMerge.ts:dropSupersededAdds":
+    "ORPH-0634 — Unreferenced export surface — internal helper never imported externally",
+  "src/engine/core/impactMerge.ts:dropSupersededDeletes":
+    "ORPH-0635 — Unreferenced export surface — internal helper never imported externally",
+  "src/engine/core/impactMerge.ts:reportConflictingNestedWrites":
+    "ORPH-0636 — Unreferenced export surface — internal helper never imported externally",
+  "src/engine/core/impactRemovals.ts:applyOyakataCollections":
+    "ORPH-0637 — Unreferenced export surface — internal helper never imported externally",
+  "src/engine/core/impactRemovals.ts:applyRikishiRemovals":
+    "ORPH-0638 — Unreferenced export surface — internal helper never imported externally",
+  "src/engine/generation/FamilyNetworkService.ts:resolveFamilyAnchorBirthYear":
+    "ORPH-0651 — Unreferenced export surface — internal helper never imported externally",
+  "src/engine/generation/FamilyNetworkService.ts:resolveFamilyBirthPlace":
+    "ORPH-0652 — Unreferenced export surface — internal helper never imported externally",
+  "src/engine/generation/HeyaFactory.ts:foundingDateForGenesisStable":
+    "ORPH-0653 — Unreferenced export surface — internal helper never imported externally",
+  "src/engine/generation/HeyaFactory.ts:foundingYearForGenesisStable":
+    "ORPH-0654 — Unreferenced export surface — internal helper never imported externally",
+  "src/engine/generation/PersonIdentityService.ts:ensurePersonIdentity":
+    "ORPH-0656 — Unreferenced export surface — internal helper never imported externally",
+  "src/engine/generation/birthplaceDistribution.ts:activeForeignBirthplaceWeights":
+    "ORPH-0639 — Unreferenced export surface — internal helper never imported externally",
+  "src/engine/generation/birthplaceDistribution.ts:japaneseBirthplaceWeights":
+    "ORPH-0642 — Unreferenced export surface — internal helper never imported externally",
+  "src/engine/generation/birthplaceDistribution.ts:rollJapaneseBirthplace":
+    "ORPH-0644 — Unreferenced export surface — internal helper never imported externally",
+  "src/engine/generation/familyGenetics.ts:genotypeConditionedOnPhenotype":
+    "ORPH-0648 — Unreferenced export surface — internal helper never imported externally",
+  "src/engine/legacy/successionExecution.ts:buildSuccessorOyakata":
+    "ORPH-0661 — Unreferenced export surface — internal helper never imported externally",
+  "src/engine/legacy/successionExecution.ts:upsertSuccessorIdentity":
+    "ORPH-0663 — Unreferenced export surface — internal helper never imported externally",
+
+  "src/engine/uranai/actions.ts:actions":
+    "ORPH-0676 — Unticked uranai service module — no tick phase consumes it",
+  "src/engine/uranai/seasonalObservances.ts:seasonalObservances":
+    "ORPH-0677 — Unticked uranai service module — no tick phase consumes it",
+  "src/engine/uranai/socialTexture.ts:socialTexture":
+    "ORPH-0678 — Unticked uranai service module — no tick phase consumes it",
+
 };
 
 function loadAuditEntries(): AuditEntry[] {
