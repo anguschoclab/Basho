@@ -468,3 +468,40 @@ diagnostic) not yet investigated; succession funnel mapped but not measured agai
 this economy. The population-decline question (691→593 active rikishi) intersects
 the intake economics — recruits are net-negative until sekitori, and the invisible
 bleed raises the carry cost of every prospect.
+
+---
+
+## Postscript: demographic funnel measurement (succession-closure upstream)
+
+After the economy repair, `succession_no_heir` became the dominant closure cause (9 of 12). The demographic investigation measured the intake/replacement loop directly (`probe-demographic-funnel.ts`, `probe-intake-funnel.ts` — both reusable instruments).
+
+### Measured findings (5-year funnel probe, seed probe-demo-v1)
+
+| year | active | target | gap | retired/yr | intake/yr | heyas |
+|------|--------|--------|-----|-----------|-----------|-------|
+| 2026 | 699 | 555 | 0 | 12 | 118 | 45 |
+| 2027 | 696 | 555 | 0 | 33 | 30 | 45 |
+| 2028 | 685 | 559 | 0 | 32 | 20 | 44 |
+| 2029 | 649 | 564 | 0 | 47 | 10 | 42 |
+| 2030 | 618 | 548 | 0 | 57 | 24 | 40 |
+
+End-state roster distribution: min=6, p25=8, **med=13**, p75=19, **max=60**.
+
+### Corrected diagnosis — the decline is convergence, not starvation
+
+1. **Population stays ABOVE target the entire time** (618 vs 548 even in year 5). The observed decline is the world shedding worldgen overshoot toward the equilibrium target — correct controller behavior (`gap = max(0, target − active)` = 0 throughout, so no vacancies are allocated).
+2. **The funnel is demand-limited, not supply-limited.** INTAKE_DIAG per year: ~7,800 visible candidate-views, ~15,000 bids placed, but `b_void_vacancy` voids ~15,000 bids/yr (99%) for lack of vacancies. Hidden-reserve supply is cap-driven (800 total across high_school/university/foreign, refilled fortnightly) — generation is nowhere near binding. When demand exists (year-1 windows), conversion delivers 113 signings. The pipeline works.
+3. **Retirement accelerates on the worldgen cohort mortality curve** (12 → 57/yr by year 5, ~9% of actives). At target equilibrium (~555) expect ~50/yr replacement need. Whether vacancy-driven intake sustains that at equilibrium is structurally likely (supply is abundant; systemBackfill bypasses bid policies) but NOT yet measured — population had not converged even after 5 years.
+
+### Genuine defects exposed
+
+- **Mega-stable concentration**: `findMergerTarget` deliberately ignores roster size ("Real JSA has no roster cap" — mergers.ts:272). Result: one heya at **60 rikishi** vs median 13. Real-world practical maximum is ~40. Concentration compounds: thin stables close → rosters merge into large targets → league contracts (45→40 heyas in 5 years).
+- **Worldgen overshoot**: initial actives (~590, growing to ~700 in year 1 via window flush) vs target 555 — the entire first decade is convergence dynamics, masking equilibrium behavior in every measurement. Calibration question, not a defect per se.
+- **Succession heir-production failure in thin stables** (the actual closure driver): the heir bar (12 makuuchi or 20 sekitori basho) is unreachable for chronically thin lower-division stables — they never produce sekitori, hence never produce heirs, hence close at the master's 65th. This is realistic in kind (real small stables do close) but the rate (9/12 closures in 10yr vs real-world ~2-3/decade) is high. Candidate relief levers, in realism order: ichimon caretaker/transfer arrangements, the sanyo extension-to-70 mechanism (verify it fires), heir-loan activation (mechanism exists but fired zero times in 10 years — legends-first succession makes it vestigial).
+
+### Open measurements for the next session
+
+1. Equilibrium test: extend funnel probe to 12-15 years — does population stabilize AT target, and does vacancy-driven intake match the ~50/yr retirement rate?
+2. Why heir loans never fire despite the mechanism being fully wired (planHeirLoans in phase06_oyakata_prep runs BEFORE tickSuccessionCheck — ordering is correct).
+3. Sanyo extension firing rate (outgoing masters exit at 65 median — the 5-year grace appears unused).
+4. Foreign-slot bypasses (15 in the 10-year diagnostic) — still open from the earlier audit list.
