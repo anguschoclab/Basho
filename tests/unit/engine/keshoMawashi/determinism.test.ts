@@ -18,10 +18,10 @@ describe("Kesho-Mawashi Determinism", () => {
       const heya1 = makeMockHeya("heya-1");
       const heya2 = makeMockHeya("heya-2");
 
-      world1.heyas.set(heya1.id, heya1 as any);
-      world1.heyas.set(heya2.id, heya2 as any);
-      world2.heyas.set(heya1.id, heya1 as any);
-      world2.heyas.set(heya2.id, heya2 as any);
+      world1.heyas.set(heya1.id, heya1);
+      world1.heyas.set(heya2.id, heya2);
+      world2.heyas.set(heya1.id, heya1);
+      world2.heyas.set(heya2.id, heya2);
 
       const brands1 = generateHeyaBrandIdentities(world1.rng!, world1.heyas);
       const brands2 = generateHeyaBrandIdentities(world2.rng!, world2.heyas);
@@ -46,8 +46,8 @@ describe("Kesho-Mawashi Determinism", () => {
 
       const heya = makeMockHeya("heya-1");
 
-      world1.heyas.set(heya.id, heya as any);
-      world2.heyas.set(heya.id, heya as any);
+      world1.heyas.set(heya.id, heya);
+      world2.heyas.set(heya.id, heya);
 
       const brands1 = generateHeyaBrandIdentities(world1.rng!, world1.heyas);
       const brands2 = generateHeyaBrandIdentities(world2.rng!, world2.heyas);
@@ -79,24 +79,24 @@ describe("Kesho-Mawashi Determinism", () => {
         nationality: "Japan",
       });
 
-      world1.heyas.set(heya.id, heya as any);
-      world1.rikishi.set(rikishi.id, rikishi as any);
-      world2.heyas.set(heya.id, heya as any);
-      world2.rikishi.set(rikishi.id, rikishi as any);
+      world1.heyas.set(heya.id, heya);
+      world1.rikishi.set(rikishi.id, rikishi);
+      world2.heyas.set(heya.id, heya);
+      world2.rikishi.set(rikishi.id, rikishi);
 
       // Generate brands first
       const brands1 = generateHeyaBrandIdentities(world1.rng!, world1.heyas);
       const brands2 = generateHeyaBrandIdentities(world2.rng!, world2.heyas);
 
       // Attach brands to worlds
-      (world1 as any).heyaBrandIdentities = brands1;
-      (world2 as any).heyaBrandIdentities = brands2;
+      world1.heyaBrandIdentities = brands1;
+      world2.heyaBrandIdentities = brands2;
 
       // Set brand identity ID on heya
       heya.brandIdentityId = Array.from(brands1.values())[0].id;
 
-      const kesho1 = generateKeshoMawashi(world1 as any, rikishi as any, "juryo");
-      const kesho2 = generateKeshoMawashi(world2 as any, rikishi as any, "juryo");
+      const kesho1 = generateKeshoMawashi(world1, rikishi, "juryo");
+      const kesho2 = generateKeshoMawashi(world2, rikishi, "juryo");
 
       expect(kesho1.primaryColor).toBe(kesho2.primaryColor);
       expect(kesho1.secondaryColor).toBe(kesho2.secondaryColor);
@@ -122,15 +122,15 @@ describe("Kesho-Mawashi Determinism", () => {
         nationality: "Japan",
       });
 
-      world.heyas.set(heya.id, heya as any);
+      world.heyas.set(heya.id, heya);
 
       // Generate brands
       const brands = generateHeyaBrandIdentities(world.rng!, world.heyas);
-      (world as any).heyaBrandIdentities = brands;
+      world.heyaBrandIdentities = brands;
       heya.brandIdentityId = Array.from(brands.values())[0].id;
 
-      const kesho1 = generateKeshoMawashi(world as any, rikishi1 as any, "juryo");
-      const kesho2 = generateKeshoMawashi(world as any, rikishi2 as any, "juryo");
+      const kesho1 = generateKeshoMawashi(world, rikishi1, "juryo");
+      const kesho2 = generateKeshoMawashi(world, rikishi2, "juryo");
 
       // Should be different because rikishi ID is part of the seed
       const identical =
@@ -152,22 +152,22 @@ describe("Kesho-Mawashi Determinism", () => {
         nationality: "Japan",
       });
 
-      world1.heyas.set(heya.id, heya as any);
+      world1.heyas.set(heya.id, heya);
 
       // First generation
       const brands = generateHeyaBrandIdentities(world1.rng!, world1.heyas);
-      (world1 as any).heyaBrandIdentities = brands;
+      world1.heyaBrandIdentities = brands;
       heya.brandIdentityId = Array.from(brands.values())[0].id;
 
-      const kesho1a = generateKeshoMawashi(world1 as any, rikishi as any, "makuuchi");
+      const kesho1a = generateKeshoMawashi(world1, rikishi, "makuuchi");
 
       // Create new world with same seed and regenerate
       const world2 = makeMockWorld({ seed });
-      world2.heyas.set(heya.id, heya as any);
+      world2.heyas.set(heya.id, heya);
       const brands2 = generateHeyaBrandIdentities(world2.rng!, world2.heyas);
-      (world2 as any).heyaBrandIdentities = brands2;
+      world2.heyaBrandIdentities = brands2;
 
-      const kesho1b = generateKeshoMawashi(world2 as any, rikishi as any, "makuuchi");
+      const kesho1b = generateKeshoMawashi(world2, rikishi, "makuuchi");
 
       // Should be identical
       expect(kesho1a.primaryColor).toBe(kesho1b.primaryColor);

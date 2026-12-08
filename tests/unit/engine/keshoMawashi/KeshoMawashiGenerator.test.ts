@@ -9,7 +9,8 @@ import {
   generateYokozunaTsuna,
   upgradeKeshoMawashi,
 } from "@/engine/keshoMawashi/KeshoMawashiGenerator";
-import { makeMockWorldWithBrands, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorldWithBrands, mockKeshoMawashi, mockRikishi } from "@tests/unit/engine/utils";
+import { assertDefined } from "@tests/helpers/assertions";
 import {
   samplePromotionJuryo,
   samplePromotionMakuuchi,
@@ -25,9 +26,9 @@ describe("KeshoMawashiGenerator", () => {
         heyaId: heya.id,
         nationality: "Japan",
       });
-      world.rikishi.set(rikishi.id, rikishi as any);
+      world.rikishi.set(rikishi.id, rikishi);
 
-      const kesho = generateKeshoMawashi(world, rikishi as any, "juryo");
+      const kesho = generateKeshoMawashi(world, rikishi, "juryo");
 
       expect(kesho).toBeDefined();
       expect(kesho.rikishiId).toBe(rikishi.id);
@@ -44,9 +45,9 @@ describe("KeshoMawashiGenerator", () => {
         heyaId: heya.id,
         nationality: "Japan",
       });
-      world.rikishi.set(rikishi.id, rikishi as any);
+      world.rikishi.set(rikishi.id, rikishi);
 
-      const kesho = generateKeshoMawashi(world, rikishi as any, "makuuchi");
+      const kesho = generateKeshoMawashi(world, rikishi, "makuuchi");
 
       expect(kesho.tier).toBe("makuuchi");
       expect(kesho.goldThreadDensity).toBeGreaterThanOrEqual(0.4);
@@ -60,9 +61,9 @@ describe("KeshoMawashiGenerator", () => {
         heyaId: heya.id,
         nationality: "Japan",
       });
-      world.rikishi.set(rikishi.id, rikishi as any);
+      world.rikishi.set(rikishi.id, rikishi);
 
-      const kesho = generateKeshoMawashi(world, rikishi as any, "sanyaku");
+      const kesho = generateKeshoMawashi(world, rikishi, "sanyaku");
 
       expect(kesho.tier).toBe("sanyaku");
       expect(kesho.goldThreadDensity).toBeGreaterThanOrEqual(0.6);
@@ -75,9 +76,9 @@ describe("KeshoMawashiGenerator", () => {
         heyaId: heya.id,
         nationality: "Japan",
       });
-      world.rikishi.set(rikishi.id, rikishi as any);
+      world.rikishi.set(rikishi.id, rikishi);
 
-      const kesho = generateKeshoMawashi(world, rikishi as any, "yokozuna");
+      const kesho = generateKeshoMawashi(world, rikishi, "yokozuna");
 
       expect(kesho.tier).toBe("yokozuna");
       expect(kesho.goldThreadDensity).toBeGreaterThan(0.8);
@@ -98,8 +99,8 @@ describe("KeshoMawashiGenerator", () => {
           heyaId: heya.id,
           nationality: "Japan",
         });
-        world.rikishi.set(rikishi.id, rikishi as any);
-        kesho = generateKeshoMawashi(world, rikishi as any, "juryo");
+        world.rikishi.set(rikishi.id, rikishi);
+        kesho = generateKeshoMawashi(world, rikishi, "juryo");
       }
       expect(kesho?.origin).toBe("heya_legacy");
       expect(kesho!.primaryColor).toBe(brand!.primaryColor);
@@ -114,9 +115,9 @@ describe("KeshoMawashiGenerator", () => {
         heyaId: heya.id,
         nationality: "Japan",
       });
-      world.rikishi.set(rikishi.id, rikishi as any);
+      world.rikishi.set(rikishi.id, rikishi);
 
-      const kesho = generateKeshoMawashi(world, rikishi as any, "juryo");
+      const kesho = generateKeshoMawashi(world, rikishi, "juryo");
 
       expect(kesho.heyaBrandId).toBe(heya.brandIdentityId);
     });
@@ -133,7 +134,7 @@ describe("KeshoMawashiGenerator", () => {
         rank: "juryo",
         division: "juryo",
       });
-      world.rikishi.set(rikishi.id, rikishi as any);
+      world.rikishi.set(rikishi.id, rikishi);
 
       const impacts = generateKeshoForPromotions(world, [samplePromotionJuryo]);
 
@@ -153,30 +154,19 @@ describe("KeshoMawashiGenerator", () => {
         division: "makuuchi",
       });
       // Pre-populate with juryo kesho
-      (rikishi as any).keshoMawashi = {
+      rikishi.keshoMawashi = mockKeshoMawashi({
         id: "old-kesho",
         rikishiId: "rikishi-2",
-        heyaBrandId: heya.brandIdentityId,
+        heyaBrandId: assertDefined(heya.brandIdentityId, "expected heya brand"),
         tier: "juryo",
-        origin: "traditional",
-        basePattern: "striped",
         primaryColor: "#000",
         secondaryColor: "#fff",
         accentColor: "#gold",
         goldThreadDensity: 0.3,
-        borderStyle: "simple",
-        embroideryStyle: "satin",
-        mainSymbol: {
-          type: "motif",
-          value: "dragon",
-          position: "center",
-          size: "large",
-          prominence: 0.8,
-        },
         description: "Old kesho",
         createdAt: { year: 2024, basho: "hatsu" },
-      };
-      world.rikishi.set(rikishi.id, rikishi as any);
+      });
+      world.rikishi.set(rikishi.id, rikishi);
 
       const impacts = generateKeshoForPromotions(world, [samplePromotionMakuuchi]);
 
@@ -194,15 +184,17 @@ describe("KeshoMawashiGenerator", () => {
         rank: "yokozuna",
         division: "makuuchi",
       });
-      world.rikishi.set(rikishi.id, rikishi as any);
+      world.rikishi.set(rikishi.id, rikishi);
 
       const impacts = generateKeshoForPromotions(world, [samplePromotionYokozuna]);
 
       expect(impacts.entities).toBeDefined();
       expect(impacts.entities!.rikishiUpdates).toBeDefined();
-      const update = impacts.entities!.rikishiUpdates!.get("rikishi-4");
-      expect(update).toBeDefined();
-      expect((update as any).yokozunaTsuna).toBeDefined();
+      const update = assertDefined(
+        impacts.entities?.rikishiUpdates?.get("rikishi-4"),
+        "expected rikishi-4 update"
+      );
+      expect(update.yokozunaTsuna).toBeDefined();
     });
 
     it("generates no impacts for demotions", () => {
@@ -230,9 +222,9 @@ describe("KeshoMawashiGenerator", () => {
         heyaId: heya.id,
         nationality: "Japan",
       });
-      world.rikishi.set(rikishi.id, rikishi as any);
+      world.rikishi.set(rikishi.id, rikishi);
 
-      const tsuna = generateYokozunaTsuna(world, rikishi as any);
+      const tsuna = generateYokozunaTsuna(world, rikishi);
 
       expect(tsuna).toBeDefined();
       expect(tsuna.rikishiId).toBe(rikishi.id);
@@ -251,9 +243,9 @@ describe("KeshoMawashiGenerator", () => {
         heyaId: heya.id,
         nationality: "Japan",
       });
-      world.rikishi.set(rikishi.id, rikishi as any);
+      world.rikishi.set(rikishi.id, rikishi);
 
-      const tsuna = generateYokozunaTsuna(world, rikishi as any);
+      const tsuna = generateYokozunaTsuna(world, rikishi);
 
       expect(tsuna.conferredAt.year).toBe(world.year);
       expect(tsuna.conferredAt.basho).toBeDefined();
@@ -264,31 +256,20 @@ describe("KeshoMawashiGenerator", () => {
     it("upgrades tier and increases gold thread density", () => {
       const world = makeMockWorldWithBrands(1);
       const heya = Array.from(world.heyas.values())[0];
-      const baseKesho = {
+      const baseKesho = mockKeshoMawashi({
         id: "old-kesho",
         rikishiId: "test-rikishi",
-        heyaBrandId: heya.brandIdentityId!,
+        heyaBrandId: assertDefined(heya.brandIdentityId, "expected heya brand"),
         createdAt: { year: 2024, basho: "hatsu" },
-        tier: "juryo" as const,
-        origin: "traditional" as const,
-        basePattern: "striped" as const,
+        tier: "juryo",
         primaryColor: "#000",
         secondaryColor: "#fff",
         accentColor: "#gold",
         goldThreadDensity: 0.3,
-        borderStyle: "simple",
-        embroideryStyle: "satin",
-        mainSymbol: {
-          type: "motif" as const,
-          value: "dragon",
-          position: "center" as const,
-          size: "large" as const,
-          prominence: 0.8,
-        },
         description: "Old kesho",
-      };
+      });
 
-      const upgraded = upgradeKeshoMawashi(baseKesho as any, "makuuchi", world as any);
+      const upgraded = upgradeKeshoMawashi(baseKesho, "makuuchi", world);
 
       expect(upgraded.tier).toBe("makuuchi");
       expect(upgraded.goldThreadDensity).toBeGreaterThan(baseKesho.goldThreadDensity);
@@ -300,31 +281,20 @@ describe("KeshoMawashiGenerator", () => {
     it("updates description to reflect new tier", () => {
       const world = makeMockWorldWithBrands(1);
       const heya = Array.from(world.heyas.values())[0];
-      const baseKesho = {
+      const baseKesho = mockKeshoMawashi({
         id: "old-kesho",
         rikishiId: "test-rikishi",
-        heyaBrandId: heya.brandIdentityId!,
+        heyaBrandId: assertDefined(heya.brandIdentityId, "expected heya brand"),
         createdAt: { year: 2024, basho: "hatsu" },
-        tier: "makuuchi" as const,
-        origin: "traditional" as const,
-        basePattern: "striped" as const,
+        tier: "makuuchi",
         primaryColor: "#000",
         secondaryColor: "#fff",
         accentColor: "#gold",
         goldThreadDensity: 0.5,
-        borderStyle: "simple",
-        embroideryStyle: "satin",
-        mainSymbol: {
-          type: "motif" as const,
-          value: "dragon",
-          position: "center" as const,
-          size: "large" as const,
-          prominence: 0.8,
-        },
         description: "Old kesho",
-      };
+      });
 
-      const upgraded = upgradeKeshoMawashi(baseKesho as any, "yokozuna", world as any);
+      const upgraded = upgradeKeshoMawashi(baseKesho, "yokozuna", world);
 
       expect(upgraded.description).toContain("yokozuna");
     });

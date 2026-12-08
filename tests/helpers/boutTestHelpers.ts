@@ -34,7 +34,7 @@ export function makeBoutResult(overrides: Partial<BoutResult> = {}): BoutResult 
     inBoutInjury: null,
     isTimeout: false,
     ...overrides,
-  } as unknown as BoutResult;
+  };
 }
 
 /**
@@ -60,7 +60,7 @@ export function makeMinimalBoutResult(overrides: Partial<BoutResult> = {}): Bout
     inBoutInjury: null,
     isTimeout: false,
     ...overrides,
-  } as unknown as BoutResult;
+  };
 }
 
 /**

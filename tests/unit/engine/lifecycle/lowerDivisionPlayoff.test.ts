@@ -5,8 +5,28 @@ import {
 } from "@/engine/lifecycle/PlayoffResolver";
 import { concludeBashoCompetition } from "@/engine/lifecycle/CompetitionService";
 import { PostBashoPressService } from "@/engine/narrative/PostBashoPressService";
-import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
-import type { BashoState } from "@/engine/types/basho";
+import { makeMockBasho, makeMockHeya, makeMockWorld, mockOyakata, mockRikishi } from "@tests/unit/engine/utils";
+import { assertDefined } from "@tests/helpers/assertions";
+import type { PbpLine } from "@/engine/bout/narrative/pbpTypes";
+
+
+function isPbpLine(value: unknown): value is PbpLine {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "text" in value &&
+    typeof value.text === "string" &&
+    "id" in value &&
+    typeof value.id === "string"
+  );
+}
+
+function expectPbpLines(value: unknown): PbpLine[] {
+  if (!Array.isArray(value) || !value.every(isPbpLine)) {
+    throw new Error("Expected playoff narrative to be an array of PbpLine objects");
+  }
+  return value;
+}
 
 describe("calculateDivisionStandings", () => {
   it("filters standings by division", () => {
@@ -22,13 +42,13 @@ describe("calculateDivisionStandings", () => {
       ]),
     });
 
-    const basho = {
+    const basho = makeMockBasho({
       standings: new Map([
         ["r1", { wins: 13, losses: 2, absences: 0 }],
         ["r2", { wins: 13, losses: 2, absences: 0 }],
         ["r3", { wins: 14, losses: 1, absences: 0 }],
       ]),
-    } as any as BashoState;
+    });
 
     const result = calculateDivisionStandings(basho, world, "juryo");
     expect(result.topCandidates).toContain("r1");
@@ -39,9 +59,9 @@ describe("calculateDivisionStandings", () => {
 
   it("returns empty candidates when no rikishi in division", () => {
     const world = makeMockWorld();
-    const basho = {
+    const basho = makeMockBasho({
       standings: new Map([["r1", { wins: 13, losses: 2, absences: 0 }]]),
-    } as any as BashoState;
+    });
 
     const result = calculateDivisionStandings(basho, world, "sandanme");
     expect(result.topCandidates.length).toBe(0);
@@ -79,10 +99,10 @@ describe("resolveDivisionPlayoffs", () => {
         ["dr3", r3],
       ]),
       year: 2025,
-      economy: { sponsorPool: { sponsors: new Map() } as any },
+      economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } },
     });
 
-    const basho = {
+    const basho = makeMockBasho({
       bashoName: "hatsu",
       standings: new Map([
         ["dr1", { wins: 14, losses: 1, absences: 0 }],
@@ -90,7 +110,7 @@ describe("resolveDivisionPlayoffs", () => {
         ["dr3", { wins: 14, losses: 1, absences: 0 }],
       ]),
       matches: [],
-    } as any as BashoState;
+    });
 
     const result = resolveDivisionPlayoffs(world, basho, ["dr1", "dr2", "dr3"], "makushita");
 
@@ -135,17 +155,17 @@ describe("resolveDivisionPlayoffs", () => {
         ["dr5", r2],
       ]),
       year: 2025,
-      economy: { sponsorPool: { sponsors: new Map() } as any },
+      economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } },
     });
 
-    const basho = {
+    const basho = makeMockBasho({
       bashoName: "nagoya",
       standings: new Map([
         ["dr4", { wins: 13, losses: 2, absences: 0 }],
         ["dr5", { wins: 13, losses: 2, absences: 0 }],
       ]),
       matches: [],
-    } as any as BashoState;
+    });
 
     const result = resolveDivisionPlayoffs(world, basho, ["dr4", "dr5"], "juryo");
 
@@ -175,17 +195,17 @@ describe("resolveDivisionPlayoffs", () => {
         ["dr7", r2],
       ]),
       year: 2025,
-      economy: { sponsorPool: { sponsors: new Map() } as any },
+      economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } },
     });
 
-    const basho = {
+    const basho = makeMockBasho({
       bashoName: "aki",
       standings: new Map([
         ["dr6", { wins: 14, losses: 1, absences: 0 }],
         ["dr7", { wins: 14, losses: 1, absences: 0 }],
       ]),
       matches: [],
-    } as any as BashoState;
+    });
 
     const result = resolveDivisionPlayoffs(world, basho, ["dr6", "dr7"], "sandanme");
     expect(["dr6", "dr7"]).toContain(result.winner);
@@ -226,9 +246,9 @@ describe("Lower Division Playoff Integration in concludeBashoCompetition", () =>
         ["j2", j2],
       ]),
       year: 2025,
-      cyclePhase: "basho_wrap",
-      sponsorPool: { sponsors: new Map() } as any,
-      currentBasho: {
+      cyclePhase: "post_basho",
+      economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } },
+      currentBasho: makeMockBasho({
         id: "test-basho",
         year: 2025,
         bashoNumber: 1,
@@ -241,36 +261,37 @@ describe("Lower Division Playoff Integration in concludeBashoCompetition", () =>
           ["j2", { wins: 13, losses: 2, absences: 0 }],
         ]),
         isActive: false,
-      } as BashoState,
+      }),
       history: [
         {
+          id: "basho-result-m1",
+          year: 2025,
+          bashoNumber: 1,
+          bashoName: "hatsu",
           yusho: "m1",
           junYusho: [],
-          ginoSho: undefined,
-          shukunsho: undefined,
-          kantosho: undefined,
-        } as any,
+          prizes: { yushoAmount: 0, specialPrizes: 0 },
+        },
       ],
       heyas: new Map([
-        ["heya-1", { id: "heya-1", name: "Stable 1", oyakataId: "oy-1" } as any],
-        ["heya-2", { id: "heya-2", name: "Stable 2", oyakataId: "oy-2" } as any],
-        ["heya-3", { id: "heya-3", name: "Stable 3", oyakataId: "oy-3" } as any],
+        ["heya-1", makeMockHeya("heya-1", { name: "Stable 1", oyakataId: "oy-1" })],
+        ["heya-2", makeMockHeya("heya-2", { name: "Stable 2", oyakataId: "oy-2" })],
+        ["heya-3", makeMockHeya("heya-3", { name: "Stable 3", oyakataId: "oy-3" })],
       ]),
       oyakata: new Map([
-        ["oy-1", { id: "oy-1", age: 50, name: "O1" } as any],
-        ["oy-2", { id: "oy-2", age: 50, name: "O2" } as any],
-        ["oy-3", { id: "oy-3", age: 50, name: "O3" } as any],
+        ["oy-1", mockOyakata("oy-1", { age: 50, name: "O1" })],
+        ["oy-2", mockOyakata("oy-2", { age: 50, name: "O2" })],
+        ["oy-3", mockOyakata("oy-3", { age: 50, name: "O3" })],
       ]),
-    } as any);
+    });
 
     const impact = concludeBashoCompetition(world);
 
-    const divisionPlayoffEvent = impact.events?.find(
-      (e) => (e.data as any).status === "division_playoffs"
+    const divisionPlayoffEvent = assertDefined(
+      impact.events?.find((e) => e.data.status === "division_playoffs"),
+      "expected a division playoff event"
     );
-    expect(divisionPlayoffEvent).toBeDefined();
-    const narrative = (divisionPlayoffEvent!.data as any).narrative as any[];
-    expect(narrative).toBeDefined();
+    const narrative = expectPbpLines(divisionPlayoffEvent.data.narrative);
     expect(narrative.length).toBeGreaterThan(0);
   });
 
@@ -327,9 +348,9 @@ describe("Lower Division Playoff Integration in concludeBashoCompetition", () =>
         ["mk2", mk2],
       ]),
       year: 2025,
-      cyclePhase: "basho_wrap",
-      sponsorPool: { sponsors: new Map() } as any,
-      currentBasho: {
+      cyclePhase: "post_basho",
+      economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } },
+      currentBasho: makeMockBasho({
         id: "test-basho2",
         year: 2025,
         bashoNumber: 1,
@@ -344,39 +365,41 @@ describe("Lower Division Playoff Integration in concludeBashoCompetition", () =>
           ["mk2", { wins: 14, losses: 1, absences: 0 }],
         ]),
         isActive: false,
-      } as BashoState,
+      }),
       history: [
         {
+          id: "basho-result-m2",
+          year: 2025,
+          bashoNumber: 1,
+          bashoName: "hatsu",
           yusho: "m2",
           junYusho: [],
-          ginoSho: undefined,
-          shukunsho: undefined,
-          kantosho: undefined,
-        } as any,
+          prizes: { yushoAmount: 0, specialPrizes: 0 },
+        },
       ],
       heyas: new Map([
-        ["heya-1", { id: "heya-1", name: "S1", oyakataId: "oy-1" } as any],
-        ["heya-2", { id: "heya-2", name: "S2", oyakataId: "oy-2" } as any],
-        ["heya-3", { id: "heya-3", name: "S3", oyakataId: "oy-3" } as any],
-        ["heya-4", { id: "heya-4", name: "S4", oyakataId: "oy-4" } as any],
-        ["heya-5", { id: "heya-5", name: "S5", oyakataId: "oy-5" } as any],
+        ["heya-1", makeMockHeya("heya-1", { name: "S1", oyakataId: "oy-1" })],
+        ["heya-2", makeMockHeya("heya-2", { name: "S2", oyakataId: "oy-2" })],
+        ["heya-3", makeMockHeya("heya-3", { name: "S3", oyakataId: "oy-3" })],
+        ["heya-4", makeMockHeya("heya-4", { name: "S4", oyakataId: "oy-4" })],
+        ["heya-5", makeMockHeya("heya-5", { name: "S5", oyakataId: "oy-5" })],
       ]),
       oyakata: new Map([
-        ["oy-1", { id: "oy-1", age: 50, name: "O1" } as any],
-        ["oy-2", { id: "oy-2", age: 50, name: "O2" } as any],
-        ["oy-3", { id: "oy-3", age: 50, name: "O3" } as any],
-        ["oy-4", { id: "oy-4", age: 50, name: "O4" } as any],
-        ["oy-5", { id: "oy-5", age: 50, name: "O5" } as any],
+        ["oy-1", mockOyakata("oy-1", { age: 50, name: "O1" })],
+        ["oy-2", mockOyakata("oy-2", { age: 50, name: "O2" })],
+        ["oy-3", mockOyakata("oy-3", { age: 50, name: "O3" })],
+        ["oy-4", mockOyakata("oy-4", { age: 50, name: "O4" })],
+        ["oy-5", mockOyakata("oy-5", { age: 50, name: "O5" })],
       ]),
-    } as any);
+    });
 
     const impact = concludeBashoCompetition(world);
 
-    const divPlayoffEvent = impact.events?.find(
-      (e) => (e.data as any).status === "division_playoffs"
+    const divPlayoffEvent = assertDefined(
+      impact.events?.find((e) => e.data.status === "division_playoffs"),
+      "expected a division playoff event"
     );
-    expect(divPlayoffEvent).toBeDefined();
-    const narrative = (divPlayoffEvent!.data as any).narrative as any[];
+    const narrative = expectPbpLines(divPlayoffEvent.data.narrative);
     const hasScheduleDelay = narrative.some((l) => l.id.includes("schedule-delay"));
     expect(hasScheduleDelay).toBe(true);
   });
@@ -405,9 +428,9 @@ describe("Lower Division Playoff Integration in concludeBashoCompetition", () =>
         ["j5", j1],
       ]),
       year: 2025,
-      cyclePhase: "basho_wrap",
-      sponsorPool: { sponsors: new Map() } as any,
-      currentBasho: {
+      cyclePhase: "post_basho",
+      economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } },
+      currentBasho: makeMockBasho({
         id: "test-basho3",
         year: 2025,
         bashoNumber: 1,
@@ -419,30 +442,32 @@ describe("Lower Division Playoff Integration in concludeBashoCompetition", () =>
           ["j5", { wins: 13, losses: 2, absences: 0 }],
         ]),
         isActive: false,
-      } as BashoState,
+      }),
       history: [
         {
+          id: "basho-result-m3",
+          year: 2025,
+          bashoNumber: 1,
+          bashoName: "hatsu",
           yusho: "m3",
           junYusho: [],
-          ginoSho: undefined,
-          shukunsho: undefined,
-          kantosho: undefined,
-        } as any,
+          prizes: { yushoAmount: 0, specialPrizes: 0 },
+        },
       ],
       heyas: new Map([
-        ["heya-1", { id: "heya-1", name: "S1", oyakataId: "oy-1" } as any],
-        ["heya-2", { id: "heya-2", name: "S2", oyakataId: "oy-2" } as any],
+        ["heya-1", makeMockHeya("heya-1", { name: "S1", oyakataId: "oy-1" })],
+        ["heya-2", makeMockHeya("heya-2", { name: "S2", oyakataId: "oy-2" })],
       ]),
       oyakata: new Map([
-        ["oy-1", { id: "oy-1", age: 50, name: "O1" } as any],
-        ["oy-2", { id: "oy-2", age: 50, name: "O2" } as any],
+        ["oy-1", mockOyakata("oy-1", { age: 50, name: "O1" })],
+        ["oy-2", mockOyakata("oy-2", { age: 50, name: "O2" })],
       ]),
-    } as any);
+    });
 
     const impact = concludeBashoCompetition(world);
 
     const divPlayoffEvent = impact.events?.find(
-      (e) => (e.data as any).status === "division_playoffs"
+      (e) => e.data.status === "division_playoffs"
     );
     expect(divPlayoffEvent).toBeUndefined();
   });
@@ -471,7 +496,7 @@ describe("Lower Division Champion Press Conference", () => {
       year: 2025,
     });
 
-    const hasFirstHonor = lines.some((l: any) => l.id.includes("first-honor"));
+    const hasFirstHonor = lines.some((l) => l.id.includes("first-honor"));
     expect(hasFirstHonor).toBe(true);
   });
 
@@ -497,7 +522,7 @@ describe("Lower Division Champion Press Conference", () => {
       year: 2025,
     });
 
-    const hasLowerDivLines = lines.some((l: any) => l.id.includes("ld-champion"));
+    const hasLowerDivLines = lines.some((l) => l.id.includes("ld-champion"));
     expect(hasLowerDivLines).toBe(false);
   });
 });

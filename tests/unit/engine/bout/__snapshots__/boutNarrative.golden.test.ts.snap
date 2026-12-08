@@ -389,7 +389,7 @@ exports[`generateBoutNarrative — golden master > different seeds produce diffe
     "id": "gm-bout-pre_bout-3",
     "phase": "pre_bout",
     "tags": [],
-    "text": "Two contrasting approaches — [[rikishi:r-east:Wrestler-r-east]]'s all_rounder versus [[rikishi:r-west:Wrestler-r-west]]'s all_rounder.",
+    "text": "Two contrasting approaches — [[rikishi:r-east:Wrestler-r-east]]'s hybrid versus [[rikishi:r-west:Wrestler-r-west]]'s hybrid.",
     "voice": "understated",
   },
   {
@@ -540,7 +540,7 @@ exports[`generateBoutNarrative — golden master > final day senshuraku 1`] = `
     "id": "gm-bout-pre_bout-4",
     "phase": "pre_bout",
     "tags": [],
-    "text": "A classic clash of styles: [[rikishi:r-east:Wrestler-r-east]]'s all_rounder against [[rikishi:r-west:Wrestler-r-west]]'s all_rounder.",
+    "text": "A classic clash of styles: [[rikishi:r-east:Wrestler-r-east]]'s hybrid against [[rikishi:r-west:Wrestler-r-west]]'s hybrid.",
     "voice": "dramatic",
   },
   {
@@ -736,7 +736,7 @@ exports[`generateBoutNarrative — golden master > in-bout injury narrative 1`] 
     "id": "gm-bout-pre_bout-3",
     "phase": "pre_bout",
     "tags": [],
-    "text": "A classic clash of styles: [[rikishi:r-east:Wrestler-r-east]]'s all_rounder against [[rikishi:r-west:Wrestler-r-west]]'s all_rounder.",
+    "text": "A classic clash of styles: [[rikishi:r-east:Wrestler-r-east]]'s hybrid against [[rikishi:r-west:Wrestler-r-west]]'s hybrid.",
     "voice": "understated",
   },
   {
@@ -908,7 +908,7 @@ exports[`generateBoutNarrative — golden master > mid-basho day 8 with records 
     "id": "gm-bout-pre_bout-4",
     "phase": "pre_bout",
     "tags": [],
-    "text": "A classic clash of styles: [[rikishi:r-east:Wrestler-r-east]]'s all_rounder against [[rikishi:r-west:Wrestler-r-west]]'s all_rounder.",
+    "text": "A classic clash of styles: [[rikishi:r-east:Wrestler-r-east]]'s hybrid against [[rikishi:r-west:Wrestler-r-west]]'s hybrid.",
     "voice": "formal",
   },
   {
@@ -1181,7 +1181,7 @@ exports[`generateBoutNarrative — golden master > multi-frame log coverage 1`] 
     "id": "gm-bout-pre_bout-3",
     "phase": "pre_bout",
     "tags": [],
-    "text": "A classic clash of styles: [[rikishi:r-east:Wrestler-r-east]]'s all_rounder against [[rikishi:r-west:Wrestler-r-west]]'s all_rounder.",
+    "text": "A classic clash of styles: [[rikishi:r-east:Wrestler-r-east]]'s hybrid against [[rikishi:r-west:Wrestler-r-west]]'s hybrid.",
     "voice": "formal",
   },
   {
@@ -1358,7 +1358,7 @@ exports[`generateBoutNarrative — golden master > timeout bout 1`] = `
     "id": "gm-bout-pre_bout-3",
     "phase": "pre_bout",
     "tags": [],
-    "text": "A classic clash of styles: [[rikishi:r-east:Wrestler-r-east]]'s all_rounder against [[rikishi:r-west:Wrestler-r-west]]'s all_rounder.",
+    "text": "A classic clash of styles: [[rikishi:r-east:Wrestler-r-east]]'s hybrid against [[rikishi:r-west:Wrestler-r-west]]'s hybrid.",
     "voice": "formal",
   },
   {
@@ -1500,7 +1500,7 @@ exports[`generateBoutNarrative — golden master > upset + kinboshi + kensho 1`]
     "id": "gm-bout-pre_bout-3",
     "phase": "pre_bout",
     "tags": [],
-    "text": "A classic clash of styles: [[rikishi:r-east:Wrestler-r-east]]'s all_rounder against [[rikishi:r-west:Wrestler-r-west]]'s all_rounder.",
+    "text": "A classic clash of styles: [[rikishi:r-east:Wrestler-r-east]]'s hybrid against [[rikishi:r-west:Wrestler-r-west]]'s hybrid.",
     "voice": "dramatic",
   },
   {
@@ -1696,7 +1696,7 @@ exports[`generateBoutNarrative — golden master > winning streak callout 1`] = 
     "id": "gm-bout-pre_bout-4",
     "phase": "pre_bout",
     "tags": [],
-    "text": "A classic clash of styles: [[rikishi:r-east:Wrestler-r-east]]'s all_rounder against [[rikishi:r-west:Wrestler-r-west]]'s all_rounder.",
+    "text": "A classic clash of styles: [[rikishi:r-east:Wrestler-r-east]]'s hybrid against [[rikishi:r-west:Wrestler-r-west]]'s hybrid.",
     "voice": "dramatic",
   },
   {

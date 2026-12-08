@@ -212,6 +212,80 @@ export function createRosters(
     r.citizenshipStatus = "foreign";
   };
 
+  mintGenesisCohorts({
+    worldRng,
+    heyaByTier,
+    heyaList,
+    oyakataMap,
+    rikishiMap,
+    takenShikonas,
+    appendRikishi,
+    foreignOccupied,
+    markedForForeign,
+    foreignDivisionByHeya,
+    applyGenesisForeign,
+  });
+
+  // Seed lifetime basho counters so early-window successions have
+  // eligible veterans (see seedGenesisBashoCounters).
+  seedGenesisBashoCounters(rikishiMap);
+
+  // Backfill: a marked heya whose drawn division never produced a member
+  // still hosts one foreigner — convert the roster member whose division
+  // is closest to the drawn slot (sekitori-side fallback order).
+  backfillGenesisForeign(
+    markedForForeign,
+    foreignOccupied,
+    foreignDivisionByHeya,
+    heyaMap,
+    rikishiMap,
+    applyGenesisForeign
+  );
+
+  return rikishiMap;
+}
+
+/** Clamp genesis core stats to the division floor — see
+ *  GENESIS_CA_FLOOR_BY_DIVISION. Only the contested core is floored:
+ *  power/technique/speed/stamina/balance/mental. */
+function applyGenesisCaFloor(r: Rikishi, division: Division): void {
+  const floor = GENESIS_CA_FLOOR_BY_DIVISION[division];
+  if (!floor) return;
+  for (const key of ["power", "technique", "speed", "stamina", "balance", "mental"] as const) {
+    const v = r.stats[key];
+    if (typeof v === "number" && v < floor) r.stats[key] = floor;
+  }
+}
+
+/** Mint the full genesis cohort rank-by-rank — extracted from
+ *  `createRosters` to keep both under the length budget. */
+function mintGenesisCohorts(args: {
+  worldRng: SeededRNG;
+  heyaByTier: Heya[];
+  heyaList: Heya[];
+  oyakataMap: Map<string, Oyakata>;
+  rikishiMap: Map<string, Rikishi>;
+  takenShikonas: Set<string>;
+  appendRikishi: (h: Heya, id: string) => void;
+  foreignOccupied: Set<string>;
+  markedForForeign: Set<string>;
+  foreignDivisionByHeya: Map<string, Division>;
+  applyGenesisForeign: (r: Rikishi) => void;
+}): void {
+  const {
+    worldRng,
+    heyaByTier,
+    heyaList,
+    oyakataMap,
+    rikishiMap,
+    takenShikonas,
+    appendRikishi,
+    foreignOccupied,
+    markedForForeign,
+    foreignDivisionByHeya,
+    applyGenesisForeign,
+  } = args;
+
   const yokozunaCount = worldRng.int(YOKOZUNA_COUNT_MIN, YOKOZUNA_COUNT_MAX);
   const rankConfigs: { rank: Rank; division: Division; count: number; tierWeight: number }[] = [
     { rank: "yokozuna", division: "makuuchi", count: yokozunaCount, tierWeight: 5 },
@@ -281,36 +355,6 @@ export function createRosters(
       rikishiMap.set(r.id, r);
     }
   });
-
-/** Clamp genesis core stats to the division floor — see
- *  GENESIS_CA_FLOOR_BY_DIVISION. Only the contested core is floored:
- *  power/technique/speed/stamina/balance/mental. */
-function applyGenesisCaFloor(r: Rikishi, division: Division): void {
-  const floor = GENESIS_CA_FLOOR_BY_DIVISION[division];
-  if (!floor) return;
-  for (const key of ["power", "technique", "speed", "stamina", "balance", "mental"] as const) {
-    const v = r.stats[key];
-    if (typeof v === "number" && v < floor) r.stats[key] = floor;
-  }
-}
-
-  // Seed lifetime basho counters so early-window successions have
-  // eligible veterans (see seedGenesisBashoCounters).
-  seedGenesisBashoCounters(rikishiMap);
-
-  // Backfill: a marked heya whose drawn division never produced a member
-  // still hosts one foreigner — convert the roster member whose division
-  // is closest to the drawn slot (sekitori-side fallback order).
-  backfillGenesisForeign(
-    markedForForeign,
-    foreignOccupied,
-    foreignDivisionByHeya,
-    heyaMap,
-    rikishiMap,
-    applyGenesisForeign
-  );
-
-  return rikishiMap;
 }
 
 /**

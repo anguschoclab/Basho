@@ -8,6 +8,7 @@ import type { H2HRecord } from "@/engine/types/records";
 import { applyImpact } from "@/engine/core/ImpactResolver";
 import { makeMockWorld } from "@tests/unit/engine/utils";
 import { resetImpactTimestampCounter } from "@/engine/core/StateImpact";
+import { assertDefined } from "@tests/helpers/assertions";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -27,6 +28,14 @@ function makeLog(
     year: 2025,
     ...opts,
   };
+}
+
+function makeH2HWorld(...rikishiList: ReturnType<typeof MockFactory.createRikishi>[]) {
+  return makeMockWorld({ rikishi: new Map(rikishiList.map((r) => [r.id, r])) });
+}
+
+function requireWorldRikishi(world: ReturnType<typeof makeH2HWorld>, id: string) {
+  return assertDefined(world.rikishi.get(id), `world rikishi ${id}`);
 }
 
 // ---------------------------------------------------------------------------
@@ -189,14 +198,10 @@ describe("updateH2H", () => {
     const result = { boutId: "b-1", kimarite: "yorikiri" } as unknown as BoutResult;
 
     const impact = updateH2H(winner, loser, result, "basho-2025-01", 2025, 7);
-    if (impact.entities?.rikishiUpdates) {
-      const updateW = impact.entities.rikishiUpdates.get("w");
-      const updateL = impact.entities.rikishiUpdates.get("l");
-      if (updateW?.h2h) winner.h2h = { ...winner.h2h, ...updateW.h2h };
-      if (updateL?.h2h) loser.h2h = { ...loser.h2h, ...updateL.h2h };
-    }
+    const resolvedWorld = applyImpact(makeH2HWorld(winner, loser), impact);
+    const resolvedWinner = requireWorldRikishi(resolvedWorld, "w");
 
-    const rec = winner.h2h["l"];
+    const rec = resolvedWinner.h2h["l"];
     expect(rec).toBeDefined();
     expect(rec.wins).toBe(1);
     expect(rec.losses).toBe(0);
@@ -210,14 +215,10 @@ describe("updateH2H", () => {
     const result = { boutId: "b-1", kimarite: "yorikiri" } as unknown as BoutResult;
 
     const impact = updateH2H(winner, loser, result, "basho-2025-01", 2025, 8);
-    if (impact.entities?.rikishiUpdates) {
-      const updateW = impact.entities.rikishiUpdates.get("w");
-      const updateL = impact.entities.rikishiUpdates.get("l");
-      if (updateW?.h2h) winner.h2h = { ...winner.h2h, ...updateW.h2h };
-      if (updateL?.h2h) loser.h2h = { ...loser.h2h, ...updateL.h2h };
-    }
+    const resolvedWorld = applyImpact(makeH2HWorld(winner, loser), impact);
+    const resolvedLoser = requireWorldRikishi(resolvedWorld, "l");
 
-    const rec = loser.h2h["w"];
+    const rec = resolvedLoser.h2h["w"];
     expect(rec).toBeDefined();
     expect(rec.losses).toBe(1);
     expect(rec.wins).toBe(0);
@@ -228,34 +229,26 @@ describe("updateH2H", () => {
     const b = MockFactory.createRikishi({ id: "b" });
     const r = { boutId: "b-1", kimarite: "yorikiri" } as unknown as BoutResult;
 
-    const impact1 = updateH2H(a, b, r, "2025-01", 2025, 1);
-    if (impact1.entities?.rikishiUpdates) {
-      const updateA = impact1.entities.rikishiUpdates.get("a");
-      const updateB = impact1.entities.rikishiUpdates.get("b");
-      if (updateA?.h2h) a.h2h = { ...a.h2h, ...updateA.h2h };
-      if (updateB?.h2h) b.h2h = { ...b.h2h, ...updateB.h2h };
-    }
+    let world = makeH2HWorld(a, b);
+    world = applyImpact(
+      world,
+      updateH2H(requireWorldRikishi(world, "a"), requireWorldRikishi(world, "b"), r, "2025-01", 2025, 1),
+    );
+    world = applyImpact(
+      world,
+      updateH2H(requireWorldRikishi(world, "b"), requireWorldRikishi(world, "a"), r, "2025-03", 2025, 5),
+    );
+    world = applyImpact(
+      world,
+      updateH2H(requireWorldRikishi(world, "a"), requireWorldRikishi(world, "b"), r, "2025-05", 2025, 3),
+    );
 
-    const impact2 = updateH2H(b, a, r, "2025-03", 2025, 5);
-    if (impact2.entities?.rikishiUpdates) {
-      const updateA = impact2.entities.rikishiUpdates.get("a");
-      const updateB = impact2.entities.rikishiUpdates.get("b");
-      if (updateA?.h2h) a.h2h = { ...a.h2h, ...updateA.h2h };
-      if (updateB?.h2h) b.h2h = { ...b.h2h, ...updateB.h2h };
-    }
-
-    const impact3 = updateH2H(a, b, r, "2025-05", 2025, 3);
-    if (impact3.entities?.rikishiUpdates) {
-      const updateA = impact3.entities.rikishiUpdates.get("a");
-      const updateB = impact3.entities.rikishiUpdates.get("b");
-      if (updateA?.h2h) a.h2h = { ...a.h2h, ...updateA.h2h };
-      if (updateB?.h2h) b.h2h = { ...b.h2h, ...updateB.h2h };
-    }
-
-    expect(a.h2h["b"].wins).toBe(2);
-    expect(a.h2h["b"].losses).toBe(1);
-    expect(b.h2h["a"].wins).toBe(1);
-    expect(b.h2h["a"].losses).toBe(2);
+    const finalA = requireWorldRikishi(world, "a");
+    const finalB = requireWorldRikishi(world, "b");
+    expect(finalA.h2h["b"].wins).toBe(2);
+    expect(finalA.h2h["b"].losses).toBe(1);
+    expect(finalB.h2h["a"].wins).toBe(1);
+    expect(finalB.h2h["a"].losses).toBe(2);
   });
 
   beforeEach(() => {

@@ -11,6 +11,9 @@ import { toIdMap } from "@/engine/utils/index";
 import type { WorldState } from "@/engine/types/world";
 import type { SparringPair, SparringState } from "@/engine/types/training";
 import { SPARRING_MAX_BLEED } from "@/constants/engine/sparring";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
+import type { FixtureOverrides } from "@tests/helpers/utils/fixtureOverrides";
+import type { CombatProfile } from "@/engine/types/combat";
 
 function makeSparringWorld(
   rikishiList: ReturnType<typeof mockRikishi>[],
@@ -78,32 +81,36 @@ describe("SparringService.canSpar", () => {
 
 describe("SparringService.calculateChemistry", () => {
   it("returns 'rut' for same archetype", () => {
-    const a = mockRikishi("r1", { combatProfile: { archetype: "oshi" } as any });
-    const b = mockRikishi("r2", { combatProfile: { archetype: "oshi" } as any });
+    const a = mockRikishi("r1", { combatProfile: { archetype: "oshi" } });
+    const b = mockRikishi("r2", { combatProfile: { archetype: "oshi" } });
     expect(SparringService.calculateChemistry(a, b)).toBe("rut");
   });
 
   it("returns 'friction' for push vs tech", () => {
-    const a = mockRikishi("r1", { combatProfile: { archetype: "oshi" } as any });
-    const b = mockRikishi("r2", { combatProfile: { archetype: "yotsu" } as any });
+    const a = mockRikishi("r1", { combatProfile: { archetype: "oshi" } });
+    const b = mockRikishi("r2", { combatProfile: { archetype: "yotsu" } });
     expect(SparringService.calculateChemistry(a, b)).toBe("friction");
   });
 
   it("returns 'friction' for hybrid vs non-hybrid", () => {
-    const a = mockRikishi("r1", { combatProfile: { archetype: "hybrid" } as any });
-    const b = mockRikishi("r2", { combatProfile: { archetype: "oshi" } as any });
+    const a = mockRikishi("r1", { combatProfile: { archetype: "hybrid" } });
+    const b = mockRikishi("r2", { combatProfile: { archetype: "oshi" } });
     expect(SparringService.calculateChemistry(a, b)).toBe("friction");
   });
 
   it("returns 'neutral' for same category (push vs push with different archetypes)", () => {
-    const a = mockRikishi("r1", { combatProfile: { archetype: "oshi" } as any });
-    const b = mockRikishi("r2", { combatProfile: { archetype: "tsuppari" } as any });
+    const a = mockRikishi("r1", { combatProfile: { archetype: "oshi" } });
+    const b = mockRikishi("r2", { combatProfile: { archetype: "tsuppari" } });
     expect(SparringService.calculateChemistry(a, b)).toBe("neutral");
   });
 
   it("returns 'neutral' for missing archetype", () => {
-    const a = mockRikishi("r1", { combatProfile: {} as any });
-    const b = mockRikishi("r2", { combatProfile: { archetype: "oshi" } as any });
+    const missingArchetypeProfile = malformedInput<FixtureOverrides<CombatProfile>>(
+      { archetype: undefined },
+      "SparringService defensive path for a malformed combat profile without an archetype",
+    );
+    const a = mockRikishi("r1", { combatProfile: missingArchetypeProfile });
+    const b = mockRikishi("r2", { combatProfile: { archetype: "oshi" } });
     expect(SparringService.calculateChemistry(a, b)).toBe("neutral");
   });
 });
@@ -176,8 +183,8 @@ describe("assignSparringPair", () => {
   });
 
   it("creates pair with correct chemistry and weeksActive=0", () => {
-    const a = mockRikishi("r1", { heyaId: "h1", combatProfile: { archetype: "oshi" } as any });
-    const b = mockRikishi("r2", { heyaId: "h1", combatProfile: { archetype: "yotsu" } as any });
+    const a = mockRikishi("r1", { heyaId: "h1", combatProfile: { archetype: "oshi" } });
+    const b = mockRikishi("r2", { heyaId: "h1", combatProfile: { archetype: "yotsu" } });
     const world = makeSparringWorld([a, b]);
     const impact = assignSparringPair(world, "h1", "r1", "r2", 10);
     const updatedWorld = resolveImpacts(world, [impact]);

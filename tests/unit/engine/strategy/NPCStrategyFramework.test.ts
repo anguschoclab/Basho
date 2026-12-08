@@ -17,50 +17,42 @@ import {
 } from "@/engine/npc/strategy/NPCStrategyFramework";
 import type { Heya } from "@/engine/types/heya";
 import type { Oyakata } from "@/engine/types/oyakata";
+import type { StateImpact } from "@/engine/core/StateImpact";
+import { impactHasEffects } from "@/engine/core/StateImpact";
+import { makeMockHeya, makeMockWorld, mockOyakata } from "@tests/unit/engine/utils";
 
 // ============================================================================
 // Test Fixtures
 // ============================================================================
 
 const createMockHeya = (overrides: Partial<Heya> = {}): Heya =>
-  ({
-    id: "heya-1",
+  makeMockHeya("heya-1", {
     name: "Test Heya",
     funds: 500_000_000,
     politicalCapital: 50,
     scandalScore: 10,
     ...overrides,
-  }) as Heya;
+  });
 
 const createMockOyakata = (overrides: Partial<Oyakata> = {}): Oyakata =>
-  ({
-    id: "oya-1",
+  mockOyakata("oya-1", {
     name: "Test Oyakata",
     archetype: "traditionalist",
     mood: "content",
-    traits: {
-      ambition: 50,
-      tradition: 50,
-      risk: 50,
-      patience: 50,
-      compassion: 50,
-    },
     ...overrides,
-  }) as Oyakata;
+  });
 
 const createMockContext = (
   heyaOverrides: Partial<Heya> = {},
   oyakataOverrides: Partial<Oyakata> = {}
 ): StrategyContext => ({
-  world: {
-    heyas: new Map(),
-    rikishi: new Map(),
-    year: 2025,
-    week: 1,
-  } as unknown as StrategyContext["world"],
+  world: makeMockWorld({ year: 2025, week: 1 }),
   heya: createMockHeya(heyaOverrides),
   oyakata: createMockOyakata(oyakataOverrides),
 });
+
+const emptyImpact = (): StateImpact => ({});
+const successfulImpact = (): StateImpact => ({ worldFields: { week: 2 } });
 
 // ============================================================================
 // evaluateRule Tests
@@ -71,43 +63,40 @@ describe("evaluateRule", () => {
     const rule: StrategyRule = {
       id: "test-rule",
       condition: () => false,
-      action: () => ({}) as any,
+      action: emptyImpact,
       buildEvent: () => ({ action: "test", reasoning: "test" }),
     };
 
     const ctx = createMockContext();
     const result = evaluateRule(ctx, rule);
-    const hasChanges =
-      (result.entities && Object.keys(result.entities).length > 0) ||
-      (result.worldFields && Object.keys(result.worldFields).length > 0) ||
-      (result.arrayAppends && result.arrayAppends.length > 0) ||
-      (result.events && result.events.length > 0);
-    expect(hasChanges).toBeFalsy();
+    expect(impactHasEffects(result)).toBe(false);
   });
 
-  it("should return false when action fails", () => {
+  it("should return an empty impact when action fails", () => {
     const rule: StrategyRule = {
       id: "test-rule",
       condition: () => true,
-      action: () => false as any,
+      action: emptyImpact,
       buildEvent: () => ({ action: "test", reasoning: "test" }),
     };
 
     const ctx = createMockContext();
-    expect(evaluateRule(ctx, rule)).toBe(false);
+    expect(impactHasEffects(evaluateRule(ctx, rule))).toBe(false);
   });
 
-  it("should return true when condition and action succeed", () => {
+  it("should return an effect-bearing impact when condition and action succeed", () => {
     const rule: StrategyRule = {
       id: "test-rule",
       condition: () => true,
-      action: () => true as any,
+      action: successfulImpact,
       buildEvent: () => ({ action: "test", reasoning: "test" }),
       importance: "minor",
     };
 
     const ctx = createMockContext();
-    expect(evaluateRule(ctx, rule)).toBe(true);
+    const result = evaluateRule(ctx, rule);
+    expect(impactHasEffects(result)).toBe(true);
+    expect(result.events?.some((e) => e.type === "NPC_MANAGER_DECISION" && e.data?.action === "test")).toBe(true);
   });
 });
 
@@ -117,8 +106,8 @@ describe("evaluateRule", () => {
 
 describe("evaluateRulesExclusive", () => {
   it("should stop after first executed rule", () => {
-    const action1 = vi.fn(() => ({ events: [{ type: "test" }] }) as any);
-    const action2 = vi.fn(() => ({ events: [{ type: "test2" }] }) as any);
+    const action1 = vi.fn(successfulImpact);
+    const action2 = vi.fn(successfulImpact);
 
     const rules: StrategyRule[] = [
       {
@@ -131,7 +120,7 @@ describe("evaluateRulesExclusive", () => {
         id: "rule-2",
         condition: () => true,
         action: action2,
-        buildEvent: () => ({ action: "test", reasoning: "test" }),
+        buildEvent: () => ({ action: "test2", reasoning: "test" }),
       },
     ];
 
@@ -139,15 +128,15 @@ describe("evaluateRulesExclusive", () => {
     const result = evaluateRulesExclusive(ctx, rules);
 
     expect(
-      result.events?.some((e) => (e.type as any) === "test" || e.type === ("rule-1" as any))
+      result.events?.some((e) => e.data?.action === "test")
     ).toBe(true);
     expect(action1).toHaveBeenCalledTimes(1);
     expect(action2).not.toHaveBeenCalled();
   });
 
   it("should try subsequent rules if earlier ones fail", () => {
-    const action1 = vi.fn(() => ({ events: [] }) as any); // Action runs but produces no events (fails execution)
-    const action2 = vi.fn(() => ({ events: [{ type: "test2" }] }) as any);
+    const action1 = vi.fn(emptyImpact); // Action runs but produces no events (fails execution)
+    const action2 = vi.fn(successfulImpact);
 
     const rules: StrategyRule[] = [
       {
@@ -160,7 +149,7 @@ describe("evaluateRulesExclusive", () => {
         id: "rule-2",
         condition: () => true,
         action: action2,
-        buildEvent: () => ({ action: "test", reasoning: "test" }),
+        buildEvent: () => ({ action: "test2", reasoning: "test" }),
       },
     ];
 
@@ -168,7 +157,7 @@ describe("evaluateRulesExclusive", () => {
     const result = evaluateRulesExclusive(ctx, rules);
 
     expect(
-      result.events?.some((e) => (e.type as any) === "test2" || e.type === ("rule-2" as any))
+      result.events?.some((e) => e.data?.action === "test2")
     ).toBe(true);
     expect(action1).toHaveBeenCalledTimes(1);
     expect(action2).toHaveBeenCalledTimes(1);
@@ -179,19 +168,14 @@ describe("evaluateRulesExclusive", () => {
       {
         id: "rule-1",
         condition: () => false,
-        action: () => true as any,
+        action: successfulImpact,
         buildEvent: () => ({ action: "test", reasoning: "test" }),
       },
     ];
 
     const ctx = createMockContext();
     const result = evaluateRulesExclusive(ctx, rules);
-    const hasChanges =
-      (result.entities && Object.keys(result.entities).length > 0) ||
-      (result.worldFields && Object.keys(result.worldFields).length > 0) ||
-      (result.arrayAppends && result.arrayAppends.length > 0) ||
-      (result.events && result.events.length > 0);
-    expect(hasChanges).toBeFalsy();
+    expect(impactHasEffects(result)).toBe(false);
   });
 });
 
@@ -201,8 +185,8 @@ describe("evaluateRulesExclusive", () => {
 
 describe("evaluateRulesCumulative", () => {
   it("should execute all matching rules", () => {
-    const action1 = vi.fn(() => ({ events: [{ type: "test" }] }) as any);
-    const action2 = vi.fn(() => ({ events: [{ type: "test2" }] }) as any);
+    const action1 = vi.fn(successfulImpact);
+    const action2 = vi.fn(successfulImpact);
 
     const rules: StrategyRule[] = [
       {
@@ -215,7 +199,7 @@ describe("evaluateRulesCumulative", () => {
         id: "rule-2",
         condition: () => true,
         action: action2,
-        buildEvent: () => ({ action: "test", reasoning: "test" }),
+        buildEvent: () => ({ action: "test2", reasoning: "test" }),
       },
     ];
 
@@ -223,18 +207,18 @@ describe("evaluateRulesCumulative", () => {
     const result = evaluateRulesCumulative(ctx, rules);
 
     expect(
-      result.events?.some((e) => (e.type as any) === "test" || e.type === ("rule-1" as any))
+      result.events?.some((e) => e.data?.action === "test")
     ).toBe(true);
     expect(
-      result.events?.some((e) => (e.type as any) === "test2" || e.type === ("rule-2" as any))
+      result.events?.some((e) => e.data?.action === "test2")
     ).toBe(true);
     expect(action1).toHaveBeenCalledTimes(1);
     expect(action2).toHaveBeenCalledTimes(1);
   });
 
   it("should count only successful executions", () => {
-    const action1 = vi.fn(() => ({ events: [{ type: "test" }] }) as any);
-    const action2 = vi.fn(() => ({ events: [{ type: "test2" }] }) as any);
+    const action1 = vi.fn(successfulImpact);
+    const action2 = vi.fn(successfulImpact);
 
     const rules: StrategyRule[] = [
       {
@@ -247,7 +231,7 @@ describe("evaluateRulesCumulative", () => {
         id: "rule-2",
         condition: () => true,
         action: action2,
-        buildEvent: () => ({ action: "test", reasoning: "test" }),
+        buildEvent: () => ({ action: "test2", reasoning: "test" }),
       },
     ];
 
@@ -255,10 +239,10 @@ describe("evaluateRulesCumulative", () => {
     const result = evaluateRulesCumulative(ctx, rules);
 
     expect(
-      result.events?.some((e) => (e.type as any) === "test" || e.type === ("rule-1" as any))
+      result.events?.some((e) => e.data?.action === "test")
     ).toBe(false);
     expect(
-      result.events?.some((e) => (e.type as any) === "test2" || e.type === ("rule-2" as any))
+      result.events?.some((e) => e.data?.action === "test2")
     ).toBe(true);
   });
 });

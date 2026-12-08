@@ -9,6 +9,8 @@ import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { makeMockWorldWithBrands, mockRikishi } from "@tests/unit/engine/utils";
 import type { MovementEvent } from "@/engine/types/banzuke";
 import type { KeshoMawashi } from "@/engine/types/keshoMawashi";
+import type { WorldState } from "@/engine/types/world";
+import { assertDefined } from "@tests/helpers/assertions";
 
 describe("Kesho-Mawashi Integration", () => {
   describe("End-to-end promotion flow", () => {
@@ -24,7 +26,7 @@ describe("Kesho-Mawashi Integration", () => {
         rankNumber: 14,
         side: "east",
       });
-      world.rikishi.set(rikishi.id, rikishi as any);
+      world.rikishi.set(rikishi.id, rikishi);
 
       const promotionEvent: MovementEvent = {
         kind: "promotion",
@@ -41,10 +43,12 @@ describe("Kesho-Mawashi Integration", () => {
       const updatedWorld = resolveImpacts(world, [impacts]);
 
       // Verify rikishi now has kesho
-      const updatedRikishi = updatedWorld.rikishi.get(rikishi.id);
-      expect(updatedRikishi).toBeDefined();
-      expect((updatedRikishi as any).keshoMawashi).toBeDefined();
-      expect((updatedRikishi as any).keshoMawashi.tier).toBe("juryo");
+      const updatedRikishi = assertDefined(
+        updatedWorld.rikishi.get(rikishi.id),
+        "expected promoted rikishi"
+      );
+      const kesho = assertDefined(updatedRikishi.keshoMawashi, "expected juryo kesho");
+      expect(kesho.tier).toBe("juryo");
     });
 
     it("full flow: juryo to makuuchi upgrades existing kesho", () => {
@@ -85,8 +89,8 @@ describe("Kesho-Mawashi Integration", () => {
         rankNumber: 15,
         side: "east",
       });
-      (rikishi as any).keshoMawashi = initialKesho;
-      world.rikishi.set(rikishi.id, rikishi as any);
+      rikishi.keshoMawashi = initialKesho;
+      world.rikishi.set(rikishi.id, rikishi);
 
       const promotionEvent: MovementEvent = {
         kind: "promotion",
@@ -101,13 +105,13 @@ describe("Kesho-Mawashi Integration", () => {
       const updatedWorld = resolveImpacts(world, [impacts]);
 
       // Verify kesho was upgraded
-      const updatedRikishi = updatedWorld.rikishi.get(rikishi.id);
-      expect(updatedRikishi).toBeDefined();
-      expect((updatedRikishi as any).keshoMawashi).toBeDefined();
-      expect((updatedRikishi as any).keshoMawashi.tier).toBe("makuuchi");
-      expect((updatedRikishi as any).keshoMawashi.goldThreadDensity).toBeGreaterThan(
-        initialKesho.goldThreadDensity
+      const updatedRikishi = assertDefined(
+        updatedWorld.rikishi.get(rikishi.id),
+        "expected promoted rikishi"
       );
+      const kesho = assertDefined(updatedRikishi.keshoMawashi, "expected upgraded kesho");
+      expect(kesho.tier).toBe("makuuchi");
+      expect(kesho.goldThreadDensity).toBeGreaterThan(initialKesho.goldThreadDensity);
     });
 
     it("full flow: yokozuna promotion generates both kesho and tsuna", () => {
@@ -122,7 +126,7 @@ describe("Kesho-Mawashi Integration", () => {
         rankNumber: 1,
         side: "east",
       });
-      world.rikishi.set(rikishi.id, rikishi as any);
+      world.rikishi.set(rikishi.id, rikishi);
 
       const promotionEvent: MovementEvent = {
         kind: "promotion",
@@ -137,15 +141,13 @@ describe("Kesho-Mawashi Integration", () => {
       const updatedWorld = resolveImpacts(world, [impacts]);
 
       // Verify both kesho and tsuna were created
-      const updatedRikishi = updatedWorld.rikishi.get(rikishi.id);
-      expect(updatedRikishi).toBeDefined();
-      expect((updatedRikishi as any).keshoMawashi).toBeDefined();
-      expect((updatedRikishi as any).yokozunaTsuna).toBeDefined();
-      expect((updatedRikishi as any).yokozunaTsuna.style).toBeOneOf([
-        "shiranui",
-        "unryu",
-        "traditional",
-      ]);
+      const updatedRikishi = assertDefined(
+        updatedWorld.rikishi.get(rikishi.id),
+        "expected promoted yokozuna"
+      );
+      expect(updatedRikishi.keshoMawashi).toBeDefined();
+      const tsuna = assertDefined(updatedRikishi.yokozunaTsuna, "expected yokozuna tsuna");
+      expect(tsuna.style).toBeOneOf(["shiranui", "unryu", "traditional"]);
     });
   });
 
@@ -162,7 +164,7 @@ describe("Kesho-Mawashi Integration", () => {
           rank: "juryo",
           division: "juryo",
         });
-        world.rikishi.set(r.id, r as any);
+        world.rikishi.set(r.id, r);
         return r;
       });
 
@@ -180,9 +182,12 @@ describe("Kesho-Mawashi Integration", () => {
 
       // Verify all rikishi have kesho
       for (const r of rikishiList) {
-        const updatedRikishi = updatedWorld.rikishi.get(r.id);
-        expect((updatedRikishi as any).keshoMawashi).toBeDefined();
-        expect((updatedRikishi as any).keshoMawashi.tier).toBe("juryo");
+        const updatedRikishi = assertDefined(
+          updatedWorld.rikishi.get(r.id),
+          "expected promoted rikishi"
+        );
+        const kesho = assertDefined(updatedRikishi.keshoMawashi, "expected juryo kesho");
+        expect(kesho.tier).toBe("juryo");
       }
     });
   });
@@ -221,8 +226,8 @@ describe("Kesho-Mawashi Integration", () => {
         heyaId: heya.id,
         nationality: "Japan",
       });
-      (rikishi as any).keshoMawashi = initialKesho;
-      world.rikishi.set(rikishi.id, rikishi as any);
+      rikishi.keshoMawashi = initialKesho;
+      world.rikishi.set(rikishi.id, rikishi);
 
       // Create an impact that updates other rikishi fields
       const builder = createImpactBuilder("test");
@@ -233,16 +238,19 @@ describe("Kesho-Mawashi Integration", () => {
       const updatedWorld = resolveImpacts(world, [impacts]);
 
       // Verify kesho is preserved
-      const updatedRikishi = updatedWorld.rikishi.get(rikishi.id);
-      expect((updatedRikishi as any).keshoMawashi).toBeDefined();
-      expect((updatedRikishi as any).keshoMawashi.id).toBe(initialKesho.id);
-      expect((updatedRikishi as any).condition).toBe(0.8);
+      const updatedRikishi = assertDefined(
+        updatedWorld.rikishi.get(rikishi.id),
+        "expected updated rikishi"
+      );
+      const kesho = assertDefined(updatedRikishi.keshoMawashi, "expected persisted kesho");
+      expect(kesho.id).toBe(initialKesho.id);
+      expect(updatedRikishi.condition).toBe(0.8);
     });
   });
 
   describe("Kesho chain upgrades", () => {
     it("properly chains upgrades from juryo -> makuuchi -> sanyaku -> yokozuna", () => {
-      let world = makeMockWorldWithBrands(1);
+      let world: WorldState = makeMockWorldWithBrands(1);
       const heya = Array.from(world.heyas.values())[0];
 
       let currentKesho: KeshoMawashi | undefined;
@@ -251,7 +259,7 @@ describe("Kesho-Mawashi Integration", () => {
         heyaId: heya.id,
         nationality: "Japan",
       });
-      world.rikishi.set(rikishi.id, rikishi as any);
+      world.rikishi.set(rikishi.id, rikishi);
 
       // Simulate juryo promotion
       const juryoEvent: MovementEvent = {
@@ -264,14 +272,14 @@ describe("Kesho-Mawashi Integration", () => {
 
       let impacts = generateKeshoForPromotions(world, [juryoEvent]);
       let updatedWorld = resolveImpacts(world, [impacts]);
-      currentKesho = (updatedWorld.rikishi.get(rikishi.id) as any)?.keshoMawashi;
+      currentKesho = updatedWorld.rikishi.get(rikishi.id)?.keshoMawashi;
 
       expect(currentKesho).toBeDefined();
       expect(currentKesho!.tier).toBe("juryo");
       const juryoDensity = currentKesho!.goldThreadDensity;
 
       // Simulate makuuchi promotion
-      world = updatedWorld as any;
+      world = updatedWorld;
       const makuuchiEvent: MovementEvent = {
         kind: "promotion",
         rikishiId: rikishi.id,
@@ -282,14 +290,14 @@ describe("Kesho-Mawashi Integration", () => {
 
       impacts = generateKeshoForPromotions(world, [makuuchiEvent]);
       updatedWorld = resolveImpacts(world, [impacts]);
-      currentKesho = (updatedWorld.rikishi.get(rikishi.id) as any)?.keshoMawashi;
+      currentKesho = updatedWorld.rikishi.get(rikishi.id)?.keshoMawashi;
 
       expect(currentKesho!.tier).toBe("makuuchi");
       expect(currentKesho!.goldThreadDensity).toBeGreaterThan(juryoDensity);
       const makuuchiDensity = currentKesho!.goldThreadDensity;
 
       // Simulate sanyaku promotion
-      world = updatedWorld as any;
+      world = updatedWorld;
       const sanyakuEvent: MovementEvent = {
         kind: "promotion",
         rikishiId: rikishi.id,
@@ -300,7 +308,7 @@ describe("Kesho-Mawashi Integration", () => {
 
       impacts = generateKeshoForPromotions(world, [sanyakuEvent]);
       updatedWorld = resolveImpacts(world, [impacts]);
-      currentKesho = (updatedWorld.rikishi.get(rikishi.id) as any)?.keshoMawashi;
+      currentKesho = updatedWorld.rikishi.get(rikishi.id)?.keshoMawashi;
 
       expect(currentKesho!.tier).toBe("sanyaku");
       expect(currentKesho!.goldThreadDensity).toBeGreaterThan(makuuchiDensity);

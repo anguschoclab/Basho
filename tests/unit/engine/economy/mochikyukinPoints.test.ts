@@ -6,7 +6,7 @@ import {
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
 
-function makeSekitori(id: string, overrides: Partial<any> = {}) {
+function makeSekitori(id: string, overrides: Parameters<typeof mockRikishi>[1] = {}) {
   return mockRikishi(id, {
     rank: "maegashira",
     division: "makuuchi",
@@ -19,7 +19,7 @@ function makeSekitori(id: string, overrides: Partial<any> = {}) {
         specialPrizes: { shukunSho: 0, kantoSho: 0, ginoSho: 0 },
         mochikyukinPoints: 0,
       },
-    } as any,
+    },
     ...overrides,
   });
 }
@@ -31,18 +31,16 @@ describe("accumulateMochikyukinPoints — net-wins model (JSA: 0.5 × wins−los
     results: {
       netWins: number;
       isYusho?: boolean;
-      isJunYusho?: boolean;
       isZenshoYusho?: boolean;
       kinboshiEarned?: number;
     }
   ) {
     const impact = accumulateMochikyukinPoints(world, id, {
       isYusho: false,
-      isJunYusho: false,
       isZenshoYusho: false,
       kinboshiEarned: 0,
       ...results,
-    } as any);
+    });
     const resolved = resolveImpacts(world, [impact]);
     return resolved.rikishi.get(id)?.stats?.achievements?.mochikyukinPoints;
   }
@@ -77,9 +75,9 @@ describe("accumulateMochikyukinPoints — net-wins model (JSA: 0.5 × wins−los
     expect(accrue(world, "r1", { netWins: 5, isYusho: true })).toBe(32.5);
   });
 
-  it("jun-yusho adds no points (JSA: runner-up is a label only)", () => {
+  it("a non-championship 9-6 record earns only net-win stars (runner-up labels add no points)", () => {
     const world = makeMockWorld({ rikishi: new Map([["r1", makeSekitori("r1")]]) });
-    expect(accrue(world, "r1", { netWins: 3, isJunYusho: true })).toBe(1.5);
+    expect(accrue(world, "r1", { netWins: 3 })).toBe(1.5);
   });
 
   it("kinboshi adds 10 points each", () => {
@@ -105,16 +103,15 @@ describe("accumulateMochikyukinPoints — net-wins model (JSA: 0.5 × wins−los
           specialPrizes: { shukunSho: 0, kantoSho: 0, ginoSho: 0 },
           mochikyukinPoints: 0,
         },
-      } as any,
+      },
     });
     const world = makeMockWorld({ rikishi: new Map([["r1", r]]) });
     const impact = accumulateMochikyukinPoints(world, "r1", {
       netWins: 5,
       isYusho: true,
-      isJunYusho: false,
       isZenshoYusho: false,
       kinboshiEarned: 0,
-    } as any);
+    });
     const resolved = resolveImpacts(world, [impact]);
     const points = resolved.rikishi.get("r1")?.stats?.achievements?.mochikyukinPoints;
     expect(points).toBe(0);
@@ -134,7 +131,7 @@ describe("payMochikyukinBonuses — rank floor", () => {
           specialPrizes: { shukunSho: 0, kantoSho: 0, ginoSho: 0 },
           mochikyukinPoints: 50,
         },
-      } as any,
+      },
       economics: {
         cash: 0,
         retirementFund: 0,
@@ -143,7 +140,7 @@ describe("payMochikyukinBonuses — rank floor", () => {
         totalEarnings: 0,
         currentBashoEarnings: 0,
         popularity: 50,
-      } as any,
+      },
     });
     const world = makeMockWorld({ rikishi: new Map([["r1", r]]) });
     const impact = payMochikyukinBonuses(world, 2);
@@ -166,7 +163,7 @@ describe("payMochikyukinBonuses — rank floor", () => {
           specialPrizes: { shukunSho: 0, kantoSho: 0, ginoSho: 0 },
           mochikyukinPoints: 80,
         },
-      } as any,
+      },
       economics: {
         cash: 0,
         retirementFund: 0,
@@ -175,7 +172,7 @@ describe("payMochikyukinBonuses — rank floor", () => {
         totalEarnings: 0,
         currentBashoEarnings: 0,
         popularity: 50,
-      } as any,
+      },
     });
     const world = makeMockWorld({ rikishi: new Map([["r1", r]]) });
     const impact = payMochikyukinBonuses(world, 2);
@@ -197,7 +194,7 @@ describe("payMochikyukinBonuses — rank floor", () => {
           specialPrizes: { shukunSho: 0, kantoSho: 0, ginoSho: 0 },
           mochikyukinPoints: 100,
         },
-      } as any,
+      },
       economics: {
         cash: 0,
         retirementFund: 0,
@@ -206,7 +203,7 @@ describe("payMochikyukinBonuses — rank floor", () => {
         totalEarnings: 0,
         currentBashoEarnings: 0,
         popularity: 50,
-      } as any,
+      },
     });
     const world = makeMockWorld({ rikishi: new Map([["r1", r]]) });
     const impact = payMochikyukinBonuses(world, 2);
@@ -228,7 +225,7 @@ describe("payMochikyukinBonuses — rank floor", () => {
           specialPrizes: { shukunSho: 0, kantoSho: 0, ginoSho: 0 },
           mochikyukinPoints: 30,
         },
-      } as any,
+      },
       economics: {
         cash: 0,
         retirementFund: 0,
@@ -237,7 +234,7 @@ describe("payMochikyukinBonuses — rank floor", () => {
         totalEarnings: 0,
         currentBashoEarnings: 0,
         popularity: 50,
-      } as any,
+      },
     });
     const world = makeMockWorld({ rikishi: new Map([["r1", r]]) });
     const impact = payMochikyukinBonuses(world, 2);
@@ -258,7 +255,7 @@ describe("payMochikyukinBonuses — rank floor", () => {
           specialPrizes: { shukunSho: 0, kantoSho: 0, ginoSho: 0 },
           mochikyukinPoints: 100,
         },
-      } as any,
+      },
       economics: {
         cash: 0,
         retirementFund: 0,
@@ -267,7 +264,7 @@ describe("payMochikyukinBonuses — rank floor", () => {
         totalEarnings: 0,
         currentBashoEarnings: 0,
         popularity: 50,
-      } as any,
+      },
     });
     const world = makeMockWorld({ rikishi: new Map([["r1", r]]) });
     const impact = payMochikyukinBonuses(world, 2);
@@ -289,7 +286,7 @@ describe("payMochikyukinBonuses — rank floor", () => {
           specialPrizes: { shukunSho: 0, kantoSho: 0, ginoSho: 0 },
           mochikyukinPoints: 200,
         },
-      } as any,
+      },
       economics: {
         cash: 0,
         retirementFund: 0,
@@ -298,7 +295,7 @@ describe("payMochikyukinBonuses — rank floor", () => {
         totalEarnings: 0,
         currentBashoEarnings: 0,
         popularity: 50,
-      } as any,
+      },
     });
     const world = makeMockWorld({ rikishi: new Map([["r1", r]]) });
     const impact = payMochikyukinBonuses(world, 2);
@@ -319,7 +316,7 @@ describe("payMochikyukinBonuses — rank floor", () => {
           specialPrizes: { shukunSho: 0, kantoSho: 0, ginoSho: 0 },
           mochikyukinPoints: 100,
         },
-      } as any,
+      },
       economics: {
         cash: 0,
         retirementFund: 0,
@@ -328,7 +325,7 @@ describe("payMochikyukinBonuses — rank floor", () => {
         totalEarnings: 0,
         currentBashoEarnings: 0,
         popularity: 50,
-      } as any,
+      },
     });
     const world = makeMockWorld({ rikishi: new Map([["r1", r]]) });
     const impact = payMochikyukinBonuses(world, 1);
@@ -339,7 +336,7 @@ describe("payMochikyukinBonuses — rank floor", () => {
 });
 
 // Helper alias to avoid typos
-function makeSekishi(id: string, overrides: Partial<any> = {}) {
+function makeSekishi(id: string, overrides: Parameters<typeof mockRikishi>[1] = {}) {
   return makeSekitori(id, overrides);
 }
 
@@ -355,7 +352,7 @@ describe("accumulateMochikyukinPoints — cumulative accumulation", () => {
           specialPrizes: { shukunSho: 0, kantoSho: 0, ginoSho: 0 },
           mochikyukinPoints: 10,
         },
-      } as any,
+      },
     });
     const world = makeMockWorld({ rikishi: new Map([["r1", r]]) });
 
@@ -363,10 +360,9 @@ describe("accumulateMochikyukinPoints — cumulative accumulation", () => {
     const impact1 = accumulateMochikyukinPoints(world, "r1", {
       netWins: 5,
       isYusho: false,
-      isJunYusho: false,
       isZenshoYusho: false,
       kinboshiEarned: 0,
-    } as any);
+    });
     const resolved1 = resolveImpacts(world, [impact1]);
     const points1 = resolved1.rikishi.get("r1")?.stats?.achievements?.mochikyukinPoints;
     expect(points1).toBe(12.5);
@@ -375,10 +371,9 @@ describe("accumulateMochikyukinPoints — cumulative accumulation", () => {
     const impact2 = accumulateMochikyukinPoints(resolved1, "r1", {
       netWins: 3,
       isYusho: false,
-      isJunYusho: false,
       isZenshoYusho: false,
       kinboshiEarned: 0,
-    } as any);
+    });
     const resolved2 = resolveImpacts(resolved1, [impact2]);
     const points2 = resolved2.rikishi.get("r1")?.stats?.achievements?.mochikyukinPoints;
     expect(points2).toBe(14);
@@ -398,7 +393,7 @@ describe("payMochikyukinBonuses — sanyaku rank floors (JSA makuuchi floor: 60)
           specialPrizes: { shukunSho: 0, kantoSho: 0, ginoSho: 0 },
           mochikyukinPoints: 50,
         },
-      } as any,
+      },
       economics: {
         cash: 0,
         retirementFund: 0,
@@ -407,7 +402,7 @@ describe("payMochikyukinBonuses — sanyaku rank floors (JSA makuuchi floor: 60)
         totalEarnings: 0,
         currentBashoEarnings: 0,
         popularity: 50,
-      } as any,
+      },
     });
     const world = makeMockWorld({ rikishi: new Map([["r1", r]]) });
     const impact = payMochikyukinBonuses(world, 2);
@@ -428,7 +423,7 @@ describe("payMochikyukinBonuses — sanyaku rank floors (JSA makuuchi floor: 60)
           specialPrizes: { shukunSho: 0, kantoSho: 0, ginoSho: 0 },
           mochikyukinPoints: 50,
         },
-      } as any,
+      },
       economics: {
         cash: 0,
         retirementFund: 0,
@@ -437,7 +432,7 @@ describe("payMochikyukinBonuses — sanyaku rank floors (JSA makuuchi floor: 60)
         totalEarnings: 0,
         currentBashoEarnings: 0,
         popularity: 50,
-      } as any,
+      },
     });
     const world = makeMockWorld({ rikishi: new Map([["r1", r]]) });
     const impact = payMochikyukinBonuses(world, 2);
@@ -458,16 +453,16 @@ describe("payMochikyukinBonuses — sanyaku rank floors (JSA makuuchi floor: 60)
           specialPrizes: { shukunSho: 0, kantoSho: 0, ginoSho: 0 },
           mochikyukinPoints: 100,
         },
-      } as any,
+      },
       economics: {
         cash: 0,
         retirementFund: 0,
         careerKenshoWon: 0,
         kinboshiCount: 0,
         totalEarnings: 0,
-        currentBashhoEarnings: 0,
+        currentBashoEarnings: 0,
         popularity: 50,
-      } as any,
+      },
     });
     const world = makeMockWorld({ rikishi: new Map([["r1", r]]) });
     const impact = payMochikyukinBonuses(world, 4);

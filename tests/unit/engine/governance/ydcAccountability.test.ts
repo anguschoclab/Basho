@@ -1,7 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { KihakuService } from "@/engine/governance/services/KihakuService";
 import { YokozunaService } from "@/engine/governance/services/YokozunaService";
-import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockBasho, makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
+import { assertDefined, assertString, assertStringArray } from "@tests/helpers/assertions";
+import { makeMinimalBoutResult } from "@tests/helpers/boutTestHelpers";
+import type { MatchSchedule } from "@/engine/types/basho";
 
 describe("KihakuService — Fighting Spirit Score", () => {
   it("returns 50 (neutral default) when hasMetrics is false", () => {
@@ -135,11 +138,11 @@ describe("KihakuService — Fighting Spirit Score", () => {
   });
 
   it("extracts from basho state with no bout metrics gracefully", () => {
-    const basho = {
+    const basho = makeMockBasho({
       boutMetrics: undefined,
       standings: new Map([["r1", { wins: 10, losses: 5, absences: 0 }]]),
       matches: [],
-    } as any;
+    });
     const input = KihakuService.extractFromBasho("r1", basho, 10, false);
     expect(input.comebackWins).toBe(0);
     expect(input.edgeCrisisSurvived).toBe(0);
@@ -170,10 +173,12 @@ describe("YokozunaService — YDC Accountability", () => {
     });
 
     const impact = YokozunaService.processYDCCouncil(world);
-    const praiseEvent = impact.events?.find((e) => (e.data as any).status === "praise");
-    expect(praiseEvent).toBeDefined();
-    expect(praiseEvent?.type).toBe("GOVERNANCE_RULING");
-    expect((praiseEvent!.data as any).shikona).toBe("Yokozuna Taro");
+    const praiseEvent = assertDefined(
+      impact.events?.find((e) => e.data.status === "praise"),
+      "expected praise event"
+    );
+    expect(praiseEvent.type).toBe("GOVERNANCE_RULING");
+    expect(praiseEvent.data.shikona).toBe("Yokozuna Taro");
   });
 
   it("fires warning event for make-koshi Yokozuna", () => {
@@ -194,7 +199,7 @@ describe("YokozunaService — YDC Accountability", () => {
     });
 
     const impact = YokozunaService.processYDCCouncil(world);
-    const warningEvent = impact.events?.find((e) => (e.data as any).status === "warning");
+    const warningEvent = impact.events?.find((e) => e.data.status === "warning");
     expect(warningEvent).toBeDefined();
     expect(warningEvent?.type).toBe("GOVERNANCE_RULING");
   });
@@ -218,7 +223,7 @@ describe("YokozunaService — YDC Accountability", () => {
 
     const impact = YokozunaService.processYDCCouncil(world);
     const reflectionEvent = impact.events?.find(
-      (e) => (e.data as any).status === "demand_reflection"
+      (e) => e.data.status === "demand_reflection"
     );
     expect(reflectionEvent).toBeDefined();
   });
@@ -241,7 +246,7 @@ describe("YokozunaService — YDC Accountability", () => {
     });
 
     const impact = YokozunaService.processYDCCouncil(world);
-    const cynicismEvent = impact.events?.find((e) => (e.data as any).status === "private_cynicism");
+    const cynicismEvent = impact.events?.find((e) => e.data.status === "private_cynicism");
     expect(cynicismEvent).toBeDefined();
     expect(cynicismEvent?.importance).toBe("minor");
   });
@@ -266,7 +271,7 @@ describe("YokozunaService — YDC Accountability", () => {
     });
 
     const impact = YokozunaService.processYDCCouncil(world);
-    const absenceEvent = impact.events?.find((e) => (e.data as any).status === "absence_criticism");
+    const absenceEvent = impact.events?.find((e) => e.data.status === "absence_criticism");
     expect(absenceEvent).toBeDefined();
     expect(absenceEvent?.type).toBe("GOVERNANCE_RULING");
   });
@@ -294,7 +299,7 @@ describe("YokozunaService — YDC Accountability", () => {
     // the warm 50–74 band fires as biased_praise (AA15).
     const warmEvent = impact.events?.find(
       (e) =>
-        (e.data as any).status === "encouragement" || (e.data as any).status === "biased_praise"
+        e.data.status === "encouragement" || e.data.status === "biased_praise"
     );
     expect(warmEvent).toBeDefined();
   });
@@ -319,12 +324,12 @@ describe("YokozunaService — YDC Accountability", () => {
     const impact = YokozunaService.processYDCCouncil(world);
     const accountabilityEvents = impact.events?.filter(
       (e) =>
-        (e.data as any).status === "warning" ||
-        (e.data as any).status === "praise" ||
-        (e.data as any).status === "absence_criticism" ||
-        (e.data as any).status === "encouragement" ||
-        (e.data as any).status === "demand_reflection" ||
-        (e.data as any).status === "private_cynicism"
+        e.data.status === "warning" ||
+        e.data.status === "praise" ||
+        e.data.status === "absence_criticism" ||
+        e.data.status === "encouragement" ||
+        e.data.status === "demand_reflection" ||
+        e.data.status === "private_cynicism"
     );
     // Ozeki should not trigger Yokozuna accountability events
     // (they may trigger promotion deliberation events, but not accountability)
@@ -373,10 +378,11 @@ describe("YokozunaService — YDC Accountability", () => {
     });
 
     const impact = YokozunaService.processYDCCouncil(world);
-    const warningEvent = impact.events?.find((e) => (e.data as any).status === "warning");
-    expect(warningEvent).toBeDefined();
-    expect((warningEvent!.data as any).chairmanName).toBeDefined();
-    expect(typeof (warningEvent!.data as any).chairmanName).toBe("string");
+    const warningEvent = assertDefined(
+      impact.events?.find((e) => e.data.status === "warning"),
+      "expected warning event"
+    );
+    expect(assertString(warningEvent.data.chairmanName, "chairmanName").length).toBeGreaterThan(0);
   });
 
   it("includes references array in accountability events", () => {
@@ -397,12 +403,11 @@ describe("YokozunaService — YDC Accountability", () => {
     });
 
     const impact = YokozunaService.processYDCCouncil(world);
-    const reflectionEvent = impact.events?.find(
-      (e) => (e.data as any).status === "demand_reflection"
+    const reflectionEvent = assertDefined(
+      impact.events?.find((e) => e.data.status === "demand_reflection"),
+      "expected demand_reflection event"
     );
-    expect(reflectionEvent).toBeDefined();
-    const refs = (reflectionEvent!.data as any).references;
-    expect(Array.isArray(refs)).toBe(true);
+    const refs = assertStringArray(reflectionEvent.data.references, "references");
     expect(refs).toContain("make-koshi record");
     expect(refs).toContain("promotion pledge");
   });
@@ -425,14 +430,14 @@ describe("YokozunaService — YDC Accountability", () => {
     });
 
     const impact = YokozunaService.processYDCCouncil(world);
-    const cynicismEvent = impact.events?.find((e) => (e.data as any).status === "private_cynicism");
-    expect(cynicismEvent).toBeDefined();
-    expect((cynicismEvent!.data as any).publicStatement).toBeDefined();
-    expect((cynicismEvent!.data as any).privateSentiment).toBeDefined();
-    // Private sentiment should differ from public statement for cynicism events
-    expect((cynicismEvent!.data as any).privateSentiment).not.toBe(
-      (cynicismEvent!.data as any).publicStatement
+    const cynicismEvent = assertDefined(
+      impact.events?.find((e) => e.data.status === "private_cynicism"),
+      "expected private cynicism event"
     );
+    const publicStatement = assertString(cynicismEvent.data.publicStatement, "publicStatement");
+    const privateSentiment = assertString(cynicismEvent.data.privateSentiment, "privateSentiment");
+    // Private sentiment should differ from public statement for cynicism events
+    expect(privateSentiment).not.toBe(publicStatement);
   });
 
   it("escalates to kinboshi_criticism when a kachi-koshi Yokozuna concedes 2+ kinboshi", () => {
@@ -448,27 +453,21 @@ describe("YokozunaService — YDC Accountability", () => {
     });
 
     const kinResult = (day: number, winnerId: string) =>
-      ({
+      makeMinimalBoutResult({
         boutId: `kb-${day}`,
         winner: "east",
         winnerRikishiId: winnerId,
         loserRikishiId: "ykin",
-        kimarite: "yorikiri",
         isKinboshi: true,
-        log: [],
-        kenshoEnvelopes: 0,
-        momentumScore: 0,
-        inBoutInjury: null,
-        isTimeout: false,
         upset: true,
         day,
-      }) as never;
+      });
 
     const world = makeMockWorld({
       rikishi: new Map([["ykin", yokozuna]]),
       year: 2026,
       currentBashoName: "nagoya",
-      currentBasho: {
+      currentBasho: makeMockBasho({
         bashoName: "nagoya",
         matches: [
           {
@@ -486,14 +485,16 @@ describe("YokozunaService — YDC Accountability", () => {
             result: kinResult(4, "m-b"),
           },
         ],
-      } as never,
+      }),
     });
 
     const impact = YokozunaService.processYDCCouncil(world);
-    const event = impact.events?.find((e) => (e.data as any).status === "kinboshi_criticism");
-    expect(event).toBeDefined();
-    expect(event?.type).toBe("GOVERNANCE_RULING");
-    const refs = (event!.data as any).references as string[];
+    const event = assertDefined(
+      impact.events?.find((e) => e.data.status === "kinboshi_criticism"),
+      "expected kinboshi criticism event"
+    );
+    expect(event.type).toBe("GOVERNANCE_RULING");
+    const refs = assertStringArray(event.data.references, "references");
     expect(refs.some((r) => /kinboshi/i.test(r))).toBe(true);
   });
 
@@ -512,10 +513,10 @@ describe("YokozunaService — YDC Accountability", () => {
       rikishi: new Map([["yclean", yokozuna]]),
       year: 2026,
       currentBashoName: "hatsu",
-      currentBasho: { bashoName: "hatsu", matches: [] } as never,
+      currentBasho: makeMockBasho({ bashoName: "hatsu", matches: [] }),
     });
     const impact = YokozunaService.processYDCCouncil(world);
-    const event = impact.events?.find((e) => (e.data as any).status === "kinboshi_criticism");
+    const event = impact.events?.find((e) => e.data.status === "kinboshi_criticism");
     expect(event).toBeUndefined();
   });
 });
@@ -530,8 +531,20 @@ describe("W AA15 — YDC variants", () => {
       kihakuIsenScore: kihaku,
       heyaId: "heya-1",
     });
-  const earlyLoss = (loserId: string, day: number) =>
-    ({ day, result: { loserRikishiId: loserId, isKinboshi: false } }) as never;
+  const earlyLoss = (loserId: string, day: number): MatchSchedule => ({
+    boutId: `early-loss-${loserId}-${day}`,
+    day,
+    eastRikishiId: `opponent-${day}`,
+    westRikishiId: loserId,
+    result: makeMinimalBoutResult({
+      boutId: `early-loss-${loserId}-${day}`,
+      day,
+      winner: "east",
+      winnerRikishiId: `opponent-${day}`,
+      loserRikishiId: loserId,
+      isKinboshi: false,
+    }),
+  });
 
   it("comeback_resolve fires for ≥2 early losses + kachi-koshi", () => {
     const y = mkYoko("y1", 9, 6);
@@ -539,12 +552,14 @@ describe("W AA15 — YDC variants", () => {
       rikishi: new Map([["y1", y]]),
       year: 2025,
       currentBashoName: "hatsu",
-      currentBasho: { matches: [earlyLoss("y1", 2), earlyLoss("y1", 4)] } as never,
+      currentBasho: makeMockBasho({ matches: [earlyLoss("y1", 2), earlyLoss("y1", 4)] }),
     });
     const impact = YokozunaService.processYDCCouncil(world);
-    const evt = impact.events?.find((e) => (e.data as any).status === "comeback_resolve");
-    expect(evt).toBeDefined();
-    expect((evt!.data as any).statement).toMatch(/early losses|resolve|turnaround/i);
+    const evt = assertDefined(
+      impact.events?.find((e) => e.data.status === "comeback_resolve"),
+      "expected comeback_resolve event"
+    );
+    expect(assertString(evt.data.statement, "statement")).toMatch(/early losses|resolve|turnaround/i);
   });
 
   it("comeback_resolve does NOT fire without the early-collapse pattern", () => {
@@ -553,11 +568,11 @@ describe("W AA15 — YDC variants", () => {
       rikishi: new Map([["y1", y]]),
       year: 2025,
       currentBashoName: "hatsu",
-      currentBasho: { matches: [earlyLoss("y1", 12), earlyLoss("y1", 14)] } as never,
+      currentBasho: makeMockBasho({ matches: [earlyLoss("y1", 12), earlyLoss("y1", 14)] }),
     });
     const impact = YokozunaService.processYDCCouncil(world);
     expect(
-      impact.events?.find((e) => (e.data as any).status === "comeback_resolve")
+      impact.events?.find((e) => e.data.status === "comeback_resolve")
     ).toBeUndefined();
   });
 
@@ -569,12 +584,13 @@ describe("W AA15 — YDC variants", () => {
       ]),
       year: 2025,
       currentBashoName: "hatsu",
-      currentBasho: { matches: [] } as never,
+      currentBasho: makeMockBasho({ matches: [] }),
     });
     const impact = YokozunaService.processYDCCouncil(world);
-    const evt = impact.events?.filter((e) => (e.data as any).status === "aspiration");
-    expect(evt).toHaveLength(1);
-    expect((evt![0].data as any).statement).toMatch(/yokozuna|senshuraku|norm/i);
+    const events = impact.events?.filter((e) => e.data.status === "aspiration") ?? [];
+    expect(events).toHaveLength(1);
+    const evt = assertDefined(events[0], "expected aspiration event");
+    expect(assertString(evt.data.statement, "statement")).toMatch(/yokozuna|senshuraku|norm/i);
   });
 
   it("aspiration stays silent with a lone kachi-koshi yokozuna", () => {
@@ -585,10 +601,10 @@ describe("W AA15 — YDC variants", () => {
       ]),
       year: 2025,
       currentBashoName: "hatsu",
-      currentBasho: { matches: [] } as never,
+      currentBasho: makeMockBasho({ matches: [] }),
     });
     const impact = YokozunaService.processYDCCouncil(world);
-    expect(impact.events?.filter((e) => (e.data as any).status === "aspiration")).toHaveLength(0);
+    expect(impact.events?.filter((e) => e.data.status === "aspiration")).toHaveLength(0);
   });
 
   it("the chairman favorite draws biased_praise; a rival may draw dissent", () => {
@@ -599,10 +615,10 @@ describe("W AA15 — YDC variants", () => {
       ]),
       year: 2025,
       currentBashoName: "hatsu",
-      currentBasho: { matches: [] } as never,
+      currentBasho: makeMockBasho({ matches: [] }),
     });
     const impact = YokozunaService.processYDCCouncil(world);
-    const statuses = new Set((impact.events ?? []).map((e) => (e.data as any).status));
+    const statuses = new Set((impact.events ?? []).map((e) => e.data.status));
     expect(statuses.has("biased_praise") || statuses.has("encouragement")).toBe(true);
     // At least one of the two drew the warmth/dissent pair consistently.
     expect(statuses.has("biased_praise")).toBe(true);

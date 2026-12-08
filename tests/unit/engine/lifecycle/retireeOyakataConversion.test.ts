@@ -6,6 +6,9 @@ import {
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { rngForWorld } from "@/engine/core/rng";
+import type { MyosekiStock } from "@/engine/types/myoseki";
+import { generateAvatarIdentity } from "@/engine/generation/avatarGenerator";
+import { assertDefined } from "@tests/helpers/assertions";
 import { makeMockWorld, makeMockHeya, mockRikishi } from "@tests/unit/engine/utils";
 import {
   FOUNDING_CHANCE,
@@ -32,7 +35,7 @@ describe("processRetireeOyakataConversion — guard conditions", () => {
       year: 2025,
       rikishi: new Map([["young", retiree]]),
       heyas: new Map([["h1", heya]]),
-      economy: { myosekiMarket: { stocks: {}, history: [] } as any },
+      economy: { myosekiMarket: { stocks: {}, history: [] } },
     });
     const builder = createImpactBuilder("test");
     const beforeOyakata = world.oyakata?.size ?? 0;
@@ -56,7 +59,7 @@ describe("processRetireeOyakataConversion — guard conditions", () => {
       year: 2025,
       rikishi: new Map([["journeyman", retiree]]),
       heyas: new Map([["h1", heya]]),
-      economy: { myosekiMarket: { stocks: {}, history: [] } as any },
+      economy: { myosekiMarket: { stocks: {}, history: [] } },
     });
     const builder = createImpactBuilder("test");
     const beforeOyakata = world.oyakata?.size ?? 0;
@@ -81,7 +84,7 @@ describe("processRetireeOyakataConversion — guard conditions", () => {
       year: 2025,
       rikishi: new Map([["seki", retiree]]),
       heyas: new Map([["h1", heya]]),
-      economy: { myosekiMarket: { stocks: {}, history: [] } as any },
+      economy: { myosekiMarket: { stocks: {}, history: [] } },
     });
     const builder = createImpactBuilder("test");
     const beforeOyakata = world.oyakata?.size ?? 0;
@@ -106,7 +109,7 @@ describe("processRetireeOyakataConversion — guard conditions", () => {
       year: 2025,
       rikishi: new Map([["veteran", retiree]]),
       heyas: new Map([["h1", heya]]),
-      economy: { myosekiMarket: { stocks: {}, history: [] } as any },
+      economy: { myosekiMarket: { stocks: {}, history: [] } },
     });
     const builder = createImpactBuilder("test");
     const beforeOyakata = world.oyakata?.size ?? 0;
@@ -124,7 +127,7 @@ describe("processRetireeOyakataConversion — citizenship gate (JSA rule: Japane
       year: 2025,
       rikishi: new Map([[retiree.id, retiree]]),
       heyas: new Map([["h1", makeMockHeya("h1", { rikishiIds: [retiree.id] })]]),
-      economy: { myosekiMarket: { stocks: {}, history: [] } as any },
+      economy: { myosekiMarket: { stocks: {}, history: [] } },
     });
 
   it("blocks an accomplished retiree who is still a foreign national", () => {
@@ -184,7 +187,7 @@ describe("processRetireeOyakataConversion — myoseki market", () => {
       year: 2025,
       rikishi: new Map([["legend", retiree]]),
       heyas: new Map([["h1", heya]]),
-      economy: { myosekiMarket: undefined as any },
+      economy: { myosekiMarket: undefined },
     });
     const builder = createImpactBuilder("test");
 
@@ -226,7 +229,7 @@ describe("processRetireeOyakataConversion — myoseki market", () => {
             },
           },
           history: [],
-        } as any,
+        },
       },
     });
     const builder = createImpactBuilder("test");
@@ -234,11 +237,13 @@ describe("processRetireeOyakataConversion — myoseki market", () => {
     processRetireeOyakataConversion(world, retiree, builder);
     const next = resolveImpacts(world, [builder.build()]);
 
-    const stock = next.economy.myosekiMarket?.stocks[stockId];
-    expect(stock).toBeDefined();
-    expect(stock!.status).toBe("held");
-    expect(stock!.ownerId).not.toBe("JSA");
-    expect(stock!.holderId).not.toBe("JSA");
+    const stock = assertDefined(
+      next.economy.myosekiMarket?.stocks[stockId],
+      "expected re-used myoseki stock"
+    );
+    expect(stock.status).toBe("held");
+    expect(stock.ownerId).not.toBe("JSA");
+    expect(stock.holderId).not.toBe("JSA");
   });
 
   it("records a transaction in market history", () => {
@@ -255,7 +260,7 @@ describe("processRetireeOyakataConversion — myoseki market", () => {
       year: 2025,
       rikishi: new Map([["legend3", retiree]]),
       heyas: new Map([["h1", heya]]),
-      economy: { myosekiMarket: { stocks: {}, history: [] } as any },
+      economy: { myosekiMarket: { stocks: {}, history: [] } },
     });
     const builder = createImpactBuilder("test");
 
@@ -263,9 +268,12 @@ describe("processRetireeOyakataConversion — myoseki market", () => {
     const next = resolveImpacts(world, [builder.build()]);
 
     expect(next.economy.myosekiMarket?.history.length).toBeGreaterThan(0);
-    const tx = next.economy.myosekiMarket?.history[0];
-    expect(tx!.type).toBe("sale");
-    expect(tx!.fromId).toBe("JSA");
+    const tx = assertDefined(
+      next.economy.myosekiMarket?.history[0],
+      "expected myoseki transaction"
+    );
+    expect(tx.type).toBe("sale");
+    expect(tx.fromId).toBe("JSA");
   });
 
   it("re-seats a sekitori reserve share onto the new oyakata (not the JSA pool)", () => {
@@ -296,7 +304,7 @@ describe("processRetireeOyakataConversion — myoseki market", () => {
             },
           },
           history: [],
-        } as any,
+        },
       },
     });
     const builder = createImpactBuilder("test");
@@ -304,18 +312,26 @@ describe("processRetireeOyakataConversion — myoseki market", () => {
     processRetireeOyakataConversion(world, retiree, builder);
     const next = resolveImpacts(world, [builder.build()]);
 
-    const stock = next.economy.myosekiMarket?.stocks["MY-reserve"];
-    expect(stock).toBeDefined();
-    expect(stock!.status).toBe("held");
-    expect(stock!.ownerId).not.toBe("JSA");
-    expect(stock!.ownerId).not.toBe("reserved");
-    const holder = next.oyakata?.get(stock!.holderId);
-    expect(holder).toBeDefined();
-    expect(stock!.ichimon).toBe("Dewanoumi");
+    const stock = assertDefined(
+      next.economy.myosekiMarket?.stocks["MY-reserve"],
+      "expected reserve myoseki stock"
+    );
+    expect(stock.status).toBe("held");
+    expect(stock.ownerId).not.toBe("JSA");
+    expect(stock.ownerId).not.toBe("reserved");
+    const holder = assertDefined(
+      next.oyakata?.get(stock.holderId),
+      "expected oyakata holder"
+    );
+    expect(holder.id).toBe(stock.holderId);
+    expect(stock.ichimon).toBe("Dewanoumi");
     // No purchase — he already held the share.
-    const tx = next.economy.myosekiMarket?.history[0];
-    expect(tx!.amount).toBe(0);
-    expect(tx!.fromId).toBe("reserved");
+    const tx = assertDefined(
+      next.economy.myosekiMarket?.history[0],
+      "expected reserve transfer transaction"
+    );
+    expect(tx.amount).toBe(0);
+    expect(tx.fromId).toBe("reserved");
   });
 
   it("uses retirementFund for transaction amount when available", () => {
@@ -326,27 +342,30 @@ describe("processRetireeOyakataConversion — myoseki market", () => {
       birthYear: 1980,
       careerWins: 500,
       nationality: "Japan",
-      economics: { retirementFund: 250_000_000 } as any,
+      economics: { retirementFund: 250_000_000 },
     });
     const heya = makeMockHeya("h1", { rikishiIds: ["legend4"] });
     const world = makeMockWorld({
       year: 2025,
       rikishi: new Map([["legend4", retiree]]),
       heyas: new Map([["h1", heya]]),
-      economy: { myosekiMarket: { stocks: {}, history: [] } as any },
+      economy: { myosekiMarket: { stocks: {}, history: [] } },
     });
     const builder = createImpactBuilder("test");
 
     processRetireeOyakataConversion(world, retiree, builder);
     const next = resolveImpacts(world, [builder.build()]);
 
-    const tx = next.economy.myosekiMarket?.history[0];
-    expect(tx!.amount).toBe(250_000_000);
+    const tx = assertDefined(
+      next.economy.myosekiMarket?.history[0],
+      "expected retirement-funded transaction"
+    );
+    expect(tx.amount).toBe(250_000_000);
   });
 });
 
 describe("processRetireeOyakataConversion — oyakata generation", () => {
-  it("transfers avatar config with oyakata hairstyle", () => {
+  it("transfers avatar identity and switches its role to oyakata", () => {
     const retiree = mockRikishi("legend5", {
       heyaId: "h1",
       rank: "yokozuna",
@@ -354,26 +373,33 @@ describe("processRetireeOyakataConversion — oyakata generation", () => {
       birthYear: 1980,
       careerWins: 400,
       nationality: "Japan",
-      avatarConfig: { hairStyle: "chonmage", faceShape: "round" } as any,
+      avatarConfig: generateAvatarIdentity({
+        seed: "legend5",
+        nationality: "Japan",
+        role: "rikishi",
+      }),
     });
     const heya = makeMockHeya("h1", { rikishiIds: ["legend5"] });
     const world = makeMockWorld({
       year: 2025,
       rikishi: new Map([["legend5", retiree]]),
       heyas: new Map([["h1", heya]]),
-      economy: { myosekiMarket: { stocks: {}, history: [] } as any },
+      economy: { myosekiMarket: { stocks: {}, history: [] } },
     });
     const builder = createImpactBuilder("test");
 
     processRetireeOyakataConversion(world, retiree, builder);
     const next = resolveImpacts(world, [builder.build()]);
 
-    const newOyakata = Array.from(next.oyakata?.values() ?? []).find(
-      (o: any) => o.formerShikona === "legend5" || o.name?.includes("legend5")
+    const newOyakata = assertDefined(
+      Array.from(next.oyakata?.values() ?? []).find(
+        (o) => o.formerShikona === "legend5" || o.name?.includes("legend5")
+      ),
+      "expected converted oyakata"
     );
     // Avatar identity should transfer while the oyakata stage is derived at render time
-    expect(newOyakata).toBeDefined();
-    expect(newOyakata?.avatarConfig?.seed).toBe(retiree.avatarConfig?.seed);
+    expect(newOyakata.avatarConfig?.seed).toBe(retiree.avatarConfig?.seed);
+    expect(newOyakata.avatarConfig?.role).toBe("oyakata");
   });
 
   it("logs elder_stock_acquired lifecycle event", () => {
@@ -390,7 +416,7 @@ describe("processRetireeOyakataConversion — oyakata generation", () => {
       year: 2025,
       rikishi: new Map([["legend6", retiree]]),
       heyas: new Map([["h1", heya]]),
-      economy: { myosekiMarket: { stocks: {}, history: [] } as any },
+      economy: { myosekiMarket: { stocks: {}, history: [] } },
     });
     const builder = createImpactBuilder("test");
 
@@ -398,7 +424,7 @@ describe("processRetireeOyakataConversion — oyakata generation", () => {
     const impact = builder.build();
 
     const hasEvent = impact.events?.some(
-      (e: any) => e.type === "LIFECYCLE_EVENT" && e.data?.status === "elder_stock_acquired"
+      (e) => e.type === "LIFECYCLE_EVENT" && e.data?.status === "elder_stock_acquired"
     );
     expect(hasEvent).toBe(true);
   });
@@ -425,7 +451,7 @@ describe("processRetireeOyakataConversion — stable founding", () => {
       year: 2025,
       rikishi: new Map([["legend7", retiree]]),
       heyas,
-      economy: { myosekiMarket: { stocks: {}, history: [] } as any },
+      economy: { myosekiMarket: { stocks: {}, history: [] } },
     });
     const builder = createImpactBuilder("test");
     const beforeHeyaCount = world.heyas.size;
@@ -479,7 +505,7 @@ describe("evaluateFoundingEligibility — JSA branching gates", () => {
       HEYA_COUNT_FLOOR - 1 // parent + fillers = FLOOR → no JSA waiver
     );
     const retiree = accomplished({
-      economics: { retirementFund: 200_000_000 } as any,
+      economics: { retirementFund: 200_000_000 },
     });
     expect(evaluateFoundingEligibility(world, retiree).canFound).toBe(false);
   });
@@ -487,7 +513,7 @@ describe("evaluateFoundingEligibility — JSA branching gates", () => {
   it("rejects when the parent stable is insolvent at/above HEYA_COUNT_FLOOR", () => {
     const world = worldWithParent({ funds: MERGER_THRESHOLD - 1 }, HEYA_COUNT_FLOOR - 1);
     const retiree = accomplished({
-      economics: { retirementFund: 200_000_000 } as any,
+      economics: { retirementFund: 200_000_000 },
     });
     expect(evaluateFoundingEligibility(world, retiree).canFound).toBe(false);
   });
@@ -496,7 +522,7 @@ describe("evaluateFoundingEligibility — JSA branching gates", () => {
     // League at a healthy count (≥ HEYA_COUNT_FLOOR) — money gates.
     const world = worldWithParent({ funds: 10_000_000 }, HEYA_COUNT_FLOOR - 1);
     const retiree = accomplished({
-      economics: { retirementFund: 1_000_000 } as any,
+      economics: { retirementFund: 1_000_000 },
     });
     expect(evaluateFoundingEligibility(world, retiree).canFound).toBe(false);
   });
@@ -506,7 +532,7 @@ describe("evaluateFoundingEligibility — JSA branching gates", () => {
     // wants the count restored, so the seed-funds gate is suspended.
     const world = worldWithParent({ funds: 10_000_000 }, 19);
     const retiree = accomplished({
-      economics: { retirementFund: 1_000_000 } as any,
+      economics: { retirementFund: 1_000_000 },
     });
     const e = evaluateFoundingEligibility(world, retiree);
     expect(e.canFound).toBe(true);
@@ -519,7 +545,7 @@ describe("evaluateFoundingEligibility — JSA branching gates", () => {
   it("does not flag JSA backing when the seed was already fundable", () => {
     const world = worldWithParent({ funds: 10_000_000 }, 19);
     const retiree = accomplished({
-      economics: { retirementFund: FOUNDING_SEED_FUNDS } as any,
+      economics: { retirementFund: FOUNDING_SEED_FUNDS },
     });
     const e = evaluateFoundingEligibility(world, retiree);
     expect(e.canFound).toBe(true);
@@ -535,7 +561,7 @@ describe("evaluateFoundingEligibility — JSA branching gates", () => {
         { rank: "maegashira", division: "makuuchi" },
         { rank: "maegashira", division: "makuuchi" },
       ],
-      economics: { retirementFund: 1_000_000 } as any,
+      economics: { retirementFund: 1_000_000 },
     });
     expect(evaluateFoundingEligibility(world, careerMaegashira).canFound).toBe(false);
   });
@@ -545,7 +571,7 @@ describe("evaluateFoundingEligibility — JSA branching gates", () => {
     // — the real founder funds his branch from career earnings.
     const world = worldWithParent({ funds: 10_000_000 }, HEYA_COUNT_FLOOR - 1);
     const retiree = accomplished({
-      economics: { cash: FOUNDING_SEED_FUNDS, retirementFund: 5_000_000 } as any,
+      economics: { cash: FOUNDING_SEED_FUNDS, retirementFund: 5_000_000 },
     });
     const e = evaluateFoundingEligibility(world, retiree);
     expect(e.canFound).toBe(true);
@@ -556,7 +582,7 @@ describe("evaluateFoundingEligibility — JSA branching gates", () => {
   it("allows a personally solvent retiree (self-funded founding)", () => {
     const world = worldWithParent({ funds: 10_000_000 });
     const retiree = accomplished({
-      economics: { retirementFund: FOUNDING_SEED_FUNDS } as any,
+      economics: { retirementFund: FOUNDING_SEED_FUNDS },
     });
     const e = evaluateFoundingEligibility(world, retiree);
     expect(e.canFound).toBe(true);
@@ -567,7 +593,7 @@ describe("evaluateFoundingEligibility — JSA branching gates", () => {
   it("allows a parent-sponsored founding and flags the funding transfer", () => {
     const world = worldWithParent({ funds: FOUNDING_SEED_FUNDS * 2 });
     const retiree = accomplished({
-      economics: { retirementFund: 0 } as any,
+      economics: { retirementFund: 0 },
     });
     const e = evaluateFoundingEligibility(world, retiree);
     expect(e.canFound).toBe(true);
@@ -580,7 +606,7 @@ describe("evaluateFoundingEligibility — JSA branching gates", () => {
       HEYA_SOFT_TARGET - 1 // parent + fillers = SOFT_TARGET
     );
     const retiree = accomplished({
-      economics: { retirementFund: 200_000_000 } as any,
+      economics: { retirementFund: 200_000_000 },
     });
     expect(evaluateFoundingEligibility(world, retiree).canFound).toBe(false);
   });
@@ -589,7 +615,7 @@ describe("evaluateFoundingEligibility — JSA branching gates", () => {
     // 1 heya → headroom = SOFT_TARGET − 1 ≥ RAMP → full FOUNDING_CHANCE
     const sparse = worldWithParent({ funds: 100_000_000 });
     const retiree = accomplished({
-      economics: { retirementFund: 200_000_000 } as any,
+      economics: { retirementFund: 200_000_000 },
     });
     expect(evaluateFoundingEligibility(sparse, retiree).effectiveChance).toBe(FOUNDING_CHANCE);
 
@@ -613,7 +639,7 @@ describe("evaluateFoundingEligibility — JSA branching gates", () => {
         { rank: "maegashira", division: "makuuchi" },
         { rank: "maegashira", division: "makuuchi" },
       ],
-      economics: { retirementFund: FOUNDING_SEED_FUNDS } as any,
+      economics: { retirementFund: FOUNDING_SEED_FUNDS },
     });
     expect(evaluateFoundingEligibility(world, declinedVeteran).canFound).toBe(true);
   });
@@ -630,7 +656,7 @@ describe("evaluateFoundingEligibility — JSA branching gates", () => {
         { rank: "juryo", division: "juryo" },
         { rank: "maegashira", division: "makuuchi" },
       ],
-      economics: { retirementFund: FOUNDING_SEED_FUNDS } as any,
+      economics: { retirementFund: FOUNDING_SEED_FUNDS },
     });
     expect(evaluateFoundingEligibility(world, fallenOzeki).canFound).toBe(true);
   });
@@ -642,7 +668,7 @@ describe("evaluateFoundingEligibility — JSA branching gates", () => {
       sanyakuBashoCount: 0,
       makuuchiBashoCount: 20, // below the 25-basho bar
       careerHistory: [{ rank: "maegashira", division: "makuuchi" }],
-      economics: { retirementFund: FOUNDING_SEED_FUNDS } as any,
+      economics: { retirementFund: FOUNDING_SEED_FUNDS },
     });
     expect(evaluateFoundingEligibility(world, careerMaegashira).canFound).toBe(false);
   });
@@ -672,7 +698,7 @@ describe("evaluateFoundingEligibility — JSA waiver below HEYA_COUNT_FLOOR", ()
       ["parent", makeMockHeya("parent", { funds: 100_000_000, welfareState: sanctionedWelfare })],
     ]);
     const world = makeMockWorld({ year: 2025, heyas });
-    const retiree = accomplished({ economics: { retirementFund: 1_000_000 } as any });
+    const retiree = accomplished({ economics: { retirementFund: 1_000_000 } });
     const e = evaluateFoundingEligibility(world, retiree);
     expect(e.canFound).toBe(true);
     expect(e.jsaBacked).toBe(true);
@@ -688,7 +714,7 @@ describe("evaluateFoundingEligibility — JSA waiver below HEYA_COUNT_FLOOR", ()
       ],
     ]);
     const world = makeMockWorld({ year: 2025, heyas });
-    const retiree = accomplished({ economics: { retirementFund: 1_000_000 } as any });
+    const retiree = accomplished({ economics: { retirementFund: 1_000_000 } });
     const e = evaluateFoundingEligibility(world, retiree);
     expect(e.canFound).toBe(true);
     expect(e.jsaBacked).toBe(true);
@@ -698,7 +724,7 @@ describe("evaluateFoundingEligibility — JSA waiver below HEYA_COUNT_FLOOR", ()
   it("waives an insolvent parent below HEYA_COUNT_FLOOR", () => {
     const heyas = new Map([["parent", makeMockHeya("parent", { funds: MERGER_THRESHOLD - 1 })]]);
     const world = makeMockWorld({ year: 2025, heyas });
-    const retiree = accomplished({ economics: { retirementFund: 1_000_000 } as any });
+    const retiree = accomplished({ economics: { retirementFund: 1_000_000 } });
     const e = evaluateFoundingEligibility(world, retiree);
     expect(e.canFound).toBe(true);
     expect(e.jsaBacked).toBe(true);
@@ -708,7 +734,7 @@ describe("evaluateFoundingEligibility — JSA waiver below HEYA_COUNT_FLOOR", ()
     const world = makeMockWorld({ year: 2025, heyas: new Map() });
     const retiree = accomplished({
       heyaId: "ghost-parent",
-      economics: { retirementFund: 1_000_000 } as any,
+      economics: { retirementFund: 1_000_000 },
     });
     const e = evaluateFoundingEligibility(world, retiree);
     expect(e.canFound).toBe(true);
@@ -721,7 +747,7 @@ describe("evaluateFoundingEligibility — JSA waiver below HEYA_COUNT_FLOOR", ()
     const world = makeMockWorld({ year: 2025, heyas: new Map() });
     const retiree = accomplished({
       heyaId: "ghost-parent",
-      economics: { retirementFund: FOUNDING_SEED_FUNDS } as any,
+      economics: { retirementFund: FOUNDING_SEED_FUNDS },
     });
     const e = evaluateFoundingEligibility(world, retiree);
     expect(e.canFound).toBe(true);
@@ -758,7 +784,7 @@ describe("maybeFoundStable — orphan and sanctioned foundings", () => {
       division: "makuuchi",
       birthYear: 1980,
       careerWins: 300,
-      economics: { retirementFund: 1_000_000 } as any,
+      economics: { retirementFund: 1_000_000 },
     });
     const builder = createImpactBuilder("test");
     const ok = maybeFoundStable(world, retiree, "newOy", forcedRollRng(world), builder);
@@ -810,7 +836,7 @@ describe("maybeFoundStable — orphan and sanctioned foundings", () => {
       division: "makuuchi",
       birthYear: 1980,
       careerWins: 300,
-      economics: { retirementFund: 1_000_000 } as any,
+      economics: { retirementFund: 1_000_000 },
     });
     const builder = createImpactBuilder("test");
     const ok = maybeFoundStable(world, retiree, "newOy", forcedRollRng(world), builder);
@@ -830,7 +856,7 @@ describe("maybeFoundStable — orphan and sanctioned foundings", () => {
 describe("processRetireeOyakataConversion — saturated kabu market (founding gate)", () => {
   /** 105 held shares — the MYOSEKI_TOTAL_COUNT cap; nothing available, nothing mintable. */
   function saturatedMarket() {
-    const stocks: Record<string, unknown> = {};
+    const stocks: Record<string, MyosekiStock> = {};
     for (let i = 0; i < MYOSEKI_TOTAL_COUNT; i++) {
       stocks[`MY-held-${i}`] = {
         id: `MY-held-${i}`,
@@ -841,7 +867,7 @@ describe("processRetireeOyakataConversion — saturated kabu market (founding ga
         status: "held",
       };
     }
-    return { stocks, history: [] } as any;
+    return { stocks, history: [] };
   }
 
   const ozekiBasho = {
@@ -872,7 +898,7 @@ describe("processRetireeOyakataConversion — saturated kabu market (founding ga
       birthYear: 1980,
       careerWins: 400,
       nationality: "Japan",
-      careerHistory: [ozekiBasho] as any,
+      careerHistory: [ozekiBasho],
     });
     const heya = makeMockHeya("h1", { rikishiIds: ["fallen"] });
     const world = makeMockWorld({

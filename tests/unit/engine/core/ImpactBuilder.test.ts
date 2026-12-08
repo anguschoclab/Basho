@@ -8,6 +8,9 @@ import {
   updateHeyaImpact,
   logEventImpact,
 } from "@/engine/core/ImpactBuilder";
+import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import type { BashoResult } from "@/engine/types/basho";
+import type { MyosekiTransaction } from "@/engine/types/myoseki";
 
 describe("ImpactBuilder", () => {
   describe("constructor and build", () => {
@@ -72,16 +75,16 @@ describe("ImpactBuilder", () => {
   describe("updateRikishi", () => {
     it("should add a rikishi update to the impact", () => {
       const builder = new ImpactBuilder("test_source");
-      builder.updateRikishi("r1", { power: 85 } as any);
+      builder.updateRikishi("r1", { stats: { power: 85 } });
 
       const impact = builder.build();
       expect(impact.entities?.rikishiUpdates?.has("r1")).toBe(true);
-      expect(impact.entities?.rikishiUpdates?.get("r1")).toEqual({ power: 85 });
+      expect(impact.entities?.rikishiUpdates?.get("r1")).toEqual({ stats: { power: 85 } });
     });
 
     it("should support method chaining", () => {
       const builder = new ImpactBuilder("test_source");
-      const result = builder.updateRikishi("r1", { power: 85 } as any);
+      const result = builder.updateRikishi("r1", { stats: { power: 85 } });
 
       expect(result).toBe(builder);
     });
@@ -89,16 +92,28 @@ describe("ImpactBuilder", () => {
     it("should merge multiple updates for the same rikishi", () => {
       const builder = new ImpactBuilder("test_source");
       builder
-        .updateRikishi("r1", { power: 85 } as any)
-        .updateRikishi("r1", { technique: 90 } as any);
+        .updateRikishi("r1", { stats: { power: 85 } })
+        .updateRikishi("r1", { stats: { technique: 90 } });
 
       const impact = builder.build();
-      expect(impact.entities?.rikishiUpdates?.get("r1")).toEqual({ power: 85, technique: 90 });
+      expect(impact.entities?.rikishiUpdates?.get("r1")).toEqual({ stats: { power: 85, technique: 90 } });
+    });
+
+    it("accepts nested stat updates type-safely and deep-merges them", () => {
+      const builder = new ImpactBuilder("test_source");
+      builder
+        .updateRikishi("r1", { stats: { power: 85 } })
+        .updateRikishi("r1", { stats: { technique: 90 } });
+
+      const impact = builder.build();
+      expect(impact.entities?.rikishiUpdates?.get("r1")).toEqual({
+        stats: { power: 85, technique: 90 },
+      });
     });
 
     it("should handle updates for different rikishi", () => {
       const builder = new ImpactBuilder("test_source");
-      builder.updateRikishi("r1", { power: 85 } as any).updateRikishi("r2", { power: 80 } as any);
+      builder.updateRikishi("r1", { stats: { power: 85 } }).updateRikishi("r2", { stats: { power: 80 } });
 
       const impact = builder.build();
       expect(impact.entities?.rikishiUpdates?.has("r1")).toBe(true);
@@ -109,7 +124,7 @@ describe("ImpactBuilder", () => {
   describe("updateHeya", () => {
     it("should add a heya update to the impact", () => {
       const builder = new ImpactBuilder("test_source");
-      builder.updateHeya("h1", { funds: 1000 } as any);
+      builder.updateHeya("h1", { funds: 1000 });
 
       const impact = builder.build();
       expect(impact.entities?.heyaUpdates?.has("h1")).toBe(true);
@@ -118,14 +133,14 @@ describe("ImpactBuilder", () => {
 
     it("should support method chaining", () => {
       const builder = new ImpactBuilder("test_source");
-      const result = builder.updateHeya("h1", { funds: 1000 } as any);
+      const result = builder.updateHeya("h1", { funds: 1000 });
 
       expect(result).toBe(builder);
     });
 
     it("should merge multiple updates for the same heya", () => {
       const builder = new ImpactBuilder("test_source");
-      builder.updateHeya("h1", { funds: 1000 } as any).updateHeya("h1", { reputation: 75 } as any);
+      builder.updateHeya("h1", { funds: 1000 }).updateHeya("h1", { reputation: 75 });
 
       const impact = builder.build();
       expect(impact.entities?.heyaUpdates?.get("h1")).toEqual({ funds: 1000, reputation: 75 });
@@ -135,18 +150,18 @@ describe("ImpactBuilder", () => {
   describe("logEvent", () => {
     it("should add an event to the impact", () => {
       const builder = new ImpactBuilder("test_source");
-      builder.logEvent("TEST_EVENT" as any, "test" as any, { message: "test" });
+      builder.logEvent("BOUT_RESOLVED", "match", { message: "test" });
 
       const impact = builder.build();
       expect(impact.events?.length).toBe(1);
-      expect(impact.events?.[0].type).toBe("TEST_EVENT");
-      expect(impact.events?.[0].category).toBe("test");
+      expect(impact.events?.[0].type).toBe("BOUT_RESOLVED");
+      expect(impact.events?.[0].category).toBe("match");
       expect(impact.events?.[0].data).toEqual({ message: "test" });
     });
 
     it("should support method chaining", () => {
       const builder = new ImpactBuilder("test_source");
-      const result = builder.logEvent("TEST_EVENT" as any, "test" as any, {});
+      const result = builder.logEvent("BOUT_RESOLVED", "match", {});
 
       expect(result).toBe(builder);
     });
@@ -154,8 +169,8 @@ describe("ImpactBuilder", () => {
     it("should accumulate multiple events", () => {
       const builder = new ImpactBuilder("test_source");
       builder
-        .logEvent("EVENT_1" as any, "test" as any, {})
-        .logEvent("EVENT_2" as any, "test" as any, {});
+        .logEvent("BOUT_RESOLVED", "match", {})
+        .logEvent("TRAINING_UPDATE", "training", {});
 
       const impact = builder.build();
       expect(impact.events?.length).toBe(2);
@@ -163,7 +178,7 @@ describe("ImpactBuilder", () => {
 
     it("should support optional heyaId and rikishiId", () => {
       const builder = new ImpactBuilder("test_source");
-      builder.logEvent("TEST_EVENT" as any, "test" as any, {}, { heyaId: "h1", rikishiId: "r1" });
+      builder.logEvent("BOUT_RESOLVED", "match", {}, { heyaId: "h1", rikishiId: "r1" });
 
       const impact = builder.build();
       expect(impact.events?.[0].heyaId).toBe("h1");
@@ -176,12 +191,12 @@ describe("ImpactBuilder", () => {
       const builder = new ImpactBuilder("test_source");
       const otherImpact = {
         entities: {
-          rikishiUpdates: new Map([["r1", { power: 85 } as any]]),
+          rikishiUpdates: new Map([["r1", { stats: { power: 85 } }]]),
         },
         metadata: { source: "other" },
       };
 
-      builder.merge(otherImpact as any);
+      builder.merge(otherImpact);
 
       const impact = builder.build();
       expect(impact.entities?.rikishiUpdates?.has("r1")).toBe(true);
@@ -194,7 +209,7 @@ describe("ImpactBuilder", () => {
         metadata: { source: "other" },
       };
 
-      const result = builder.merge(otherImpact as any);
+      const result = builder.merge(otherImpact);
 
       expect(result).toBe(builder);
     });
@@ -203,27 +218,27 @@ describe("ImpactBuilder", () => {
       const builder = new ImpactBuilder("test_source");
       const otherImpact = {
         entities: {
-          rikishiUpdates: new Map([["r1", { power: 85 } as any]]),
+          rikishiUpdates: new Map([["r1", { stats: { power: 85 } }]]),
         },
         metadata: { source: "other" },
       };
 
-      builder.merge(otherImpact as any);
+      builder.merge(otherImpact);
 
       const impact = builder.build();
-      expect(impact.entities?.rikishiUpdates?.get("r1")).toEqual({ power: 85 });
+      expect(impact.entities?.rikishiUpdates?.get("r1")).toEqual({ stats: { power: 85 } });
     });
 
     it("should merge heya updates", () => {
       const builder = new ImpactBuilder("test_source");
       const otherImpact = {
         entities: {
-          heyaUpdates: new Map([["h1", { funds: 1000 } as any]]),
+          heyaUpdates: new Map([["h1", { funds: 1000 }]]),
         },
         metadata: { source: "other" },
       };
 
-      builder.merge(otherImpact as any);
+      builder.merge(otherImpact);
 
       const impact = builder.build();
       expect(impact.entities?.heyaUpdates?.get("h1")).toEqual({ funds: 1000 });
@@ -297,23 +312,24 @@ describe("ImpactBuilder", () => {
   describe("addStaff", () => {
     it("should add a staff member to the impact", () => {
       const builder = new ImpactBuilder("test_source");
-      builder.addStaff({ id: "s1", role: "trainer" } as any);
+      const staff = MockFactory.createStaff("s1", { role: "technique_coach" });
+      builder.addStaff(staff);
 
       const impact = builder.build();
       expect(impact.collections?.staffToAdd).toHaveLength(1);
-      expect(impact.collections?.staffToAdd?.[0]).toEqual({ id: "s1", role: "trainer" });
+      expect(impact.collections?.staffToAdd?.[0]).toBe(staff);
     });
 
     it("should support method chaining", () => {
       const builder = new ImpactBuilder("test_source");
-      const result = builder.addStaff({ id: "s1" } as any);
+      const result = builder.addStaff(MockFactory.createStaff("s1"));
 
       expect(result).toBe(builder);
     });
 
     it("should accumulate multiple staff additions", () => {
       const builder = new ImpactBuilder("test_source");
-      builder.addStaff({ id: "s1" } as any).addStaff({ id: "s2" } as any);
+      builder.addStaff(MockFactory.createStaff("s1")).addStaff(MockFactory.createStaff("s2"));
 
       const impact = builder.build();
       expect(impact.collections?.staffToAdd).toHaveLength(2);
@@ -384,30 +400,41 @@ describe("ImpactBuilder", () => {
   describe("updateMyosekiStock", () => {
     it("should add a myoseki stock update to the impact", () => {
       const builder = new ImpactBuilder("test_source");
-      builder.updateMyosekiStock("m1", { price: 1000 } as any);
+      builder.updateMyosekiStock("m1", { askingPrice: 1000 });
 
       const impact = builder.build();
       expect(impact.entities?.myosekiUpdates?.has("m1")).toBe(true);
-      expect(impact.entities?.myosekiUpdates?.get("m1")).toEqual({ price: 1000 });
+      expect(impact.entities?.myosekiUpdates?.get("m1")).toEqual({ askingPrice: 1000 });
     });
 
     it("should support method chaining", () => {
       const builder = new ImpactBuilder("test_source");
-      const result = builder.updateMyosekiStock("m1", {} as any);
+      const result = builder.updateMyosekiStock("m1", {});
 
       expect(result).toBe(builder);
     });
   });
 
   describe("appendToWorldArray", () => {
+    const bashoResult = (bashoName: "hatsu" | "haru", bashoNumber: 1 | 2): BashoResult => ({
+      id: `basho-2026-${bashoNumber}`,
+      year: 2026,
+      bashoNumber,
+      bashoName,
+      yusho: "r1",
+      junYusho: [],
+      prizes: { yushoAmount: 0, specialPrizes: 0 },
+    });
+
     it("should append items to a world array", () => {
       const builder = new ImpactBuilder("test_source");
-      builder.appendToWorldArray("history", [{ basho: "hatsu" } as any]);
+      const hatsu = bashoResult("hatsu", 1);
+      builder.appendToWorldArray("history", [hatsu]);
 
       const impact = builder.build();
       expect(impact.arrayAppends).toHaveLength(1);
       expect(impact.arrayAppends?.[0].field).toBe("history");
-      expect(impact.arrayAppends?.[0].items).toEqual([{ basho: "hatsu" }]);
+      expect(impact.arrayAppends?.[0].items).toEqual([hatsu]);
     });
 
     it("should support method chaining", () => {
@@ -420,8 +447,8 @@ describe("ImpactBuilder", () => {
     it("should accumulate multiple array appends", () => {
       const builder = new ImpactBuilder("test_source");
       builder
-        .appendToWorldArray("history", [{ basho: "hatsu" } as any])
-        .appendToWorldArray("history", [{ basho: "haru" } as any]);
+        .appendToWorldArray("history", [bashoResult("hatsu", 1)])
+        .appendToWorldArray("history", [bashoResult("haru", 2)]);
 
       const impact = builder.build();
       expect(impact.arrayAppends).toHaveLength(2);
@@ -429,19 +456,29 @@ describe("ImpactBuilder", () => {
   });
 
   describe("recordMyosekiTransaction", () => {
+    const transaction: MyosekiTransaction = {
+      id: "tx1",
+      date: "2026-W01",
+      myosekiId: "m1",
+      type: "sale",
+      fromId: "seller",
+      toId: "buyer",
+      amount: 1000,
+    };
+
     it("should add a myoseki transaction to the history", () => {
       const builder = new ImpactBuilder("test_source");
-      builder.recordMyosekiTransaction({ type: "buy", price: 1000 } as any);
+      builder.recordMyosekiTransaction(transaction);
 
       const impact = builder.build();
       expect(impact.arrayAppends).toHaveLength(1);
       expect(impact.arrayAppends?.[0].field).toBe("myosekiMarket.history");
-      expect(impact.arrayAppends?.[0].items).toEqual([{ type: "buy", price: 1000 }]);
+      expect(impact.arrayAppends?.[0].items).toEqual([transaction]);
     });
 
     it("should support method chaining", () => {
       const builder = new ImpactBuilder("test_source");
-      const result = builder.recordMyosekiTransaction({} as any);
+      const result = builder.recordMyosekiTransaction(transaction);
 
       expect(result).toBe(builder);
     });
@@ -450,7 +487,7 @@ describe("ImpactBuilder", () => {
   describe("updateOyakata", () => {
     it("should add an oyakata update to the impact", () => {
       const builder = new ImpactBuilder("test_source");
-      builder.updateOyakata("o1", { name: "Test" } as any);
+      builder.updateOyakata("o1", { name: "Test" });
 
       const impact = builder.build();
       expect(impact.entities?.oyakataUpdates?.has("o1")).toBe(true);
@@ -459,7 +496,7 @@ describe("ImpactBuilder", () => {
 
     it("should support method chaining", () => {
       const builder = new ImpactBuilder("test_source");
-      const result = builder.updateOyakata("o1", {} as any);
+      const result = builder.updateOyakata("o1", {});
 
       expect(result).toBe(builder);
     });
@@ -468,16 +505,16 @@ describe("ImpactBuilder", () => {
   describe("updateTrainingState", () => {
     it("should add a training state update to the impact", () => {
       const builder = new ImpactBuilder("test_source");
-      builder.updateTrainingState("h1", { focus: "power" } as any);
+      builder.updateTrainingState("h1", { activeProfile: { focus: "power" } });
 
       const impact = builder.build();
       expect(impact.entities?.trainingStateUpdates?.has("h1")).toBe(true);
-      expect(impact.entities?.trainingStateUpdates?.get("h1")).toEqual({ focus: "power" });
+      expect(impact.entities?.trainingStateUpdates?.get("h1")).toEqual({ activeProfile: { focus: "power" } });
     });
 
     it("should support method chaining", () => {
       const builder = new ImpactBuilder("test_source");
-      const result = builder.updateTrainingState("h1", {} as any);
+      const result = builder.updateTrainingState("h1", {});
 
       expect(result).toBe(builder);
     });
@@ -486,16 +523,16 @@ describe("ImpactBuilder", () => {
   describe("updateStaff", () => {
     it("should add a staff update to the impact", () => {
       const builder = new ImpactBuilder("test_source");
-      builder.updateStaff("s1", { role: "trainer" } as any);
+      builder.updateStaff("s1", { role: "technique_coach" });
 
       const impact = builder.build();
       expect(impact.entities?.staffUpdates?.has("s1")).toBe(true);
-      expect(impact.entities?.staffUpdates?.get("s1")).toEqual({ role: "trainer" });
+      expect(impact.entities?.staffUpdates?.get("s1")).toEqual({ role: "technique_coach" });
     });
 
     it("should support method chaining", () => {
       const builder = new ImpactBuilder("test_source");
-      const result = builder.updateStaff("s1", {} as any);
+      const result = builder.updateStaff("s1", {});
 
       expect(result).toBe(builder);
     });
@@ -504,16 +541,17 @@ describe("ImpactBuilder", () => {
   describe("addOyakata", () => {
     it("should add an oyakata to the impact", () => {
       const builder = new ImpactBuilder("test_source");
-      builder.addOyakata({ id: "o1", name: "Test" } as any);
+      const oyakata = MockFactory.createOyakata("o1", { name: "Test" });
+      builder.addOyakata(oyakata);
 
       const impact = builder.build();
       expect(impact.collections?.oyakataToAdd).toHaveLength(1);
-      expect(impact.collections?.oyakataToAdd?.[0]).toEqual({ id: "o1", name: "Test" });
+      expect(impact.collections?.oyakataToAdd?.[0]).toBe(oyakata);
     });
 
     it("should support method chaining", () => {
       const builder = new ImpactBuilder("test_source");
-      const result = builder.addOyakata({ id: "o1" } as any);
+      const result = builder.addOyakata(MockFactory.createOyakata("o1"));
 
       expect(result).toBe(builder);
     });
@@ -539,17 +577,18 @@ describe("ImpactBuilder", () => {
   describe("addRikishi", () => {
     it("should add a rikishi to the impact and active IDs", () => {
       const builder = new ImpactBuilder("test_source");
-      builder.addRikishi({ id: "r1", shikona: "Test" } as any);
+      const rikishi = MockFactory.createRikishi("r1", { shikona: "Test" });
+      builder.addRikishi(rikishi);
 
       const impact = builder.build();
       expect(impact.collections?.rikishiToAdd).toHaveLength(1);
-      expect(impact.collections?.rikishiToAdd?.[0]).toEqual({ id: "r1", shikona: "Test" });
+      expect(impact.collections?.rikishiToAdd?.[0]).toBe(rikishi);
       expect(impact.collections?.activeRikishiIdsToAdd).toContain("r1");
     });
 
     it("should support method chaining", () => {
       const builder = new ImpactBuilder("test_source");
-      const result = builder.addRikishi({ id: "r1" } as any);
+      const result = builder.addRikishi(MockFactory.createRikishi("r1"));
 
       expect(result).toBe(builder);
     });
@@ -682,13 +721,13 @@ describe("ImpactBuilder - Convenience Functions", () => {
 
   describe("logEventImpact", () => {
     it("should create an impact to log an event", () => {
-      const type = "governance.sanction";
-      const category = "governance";
+      const type = "GOVERNANCE_RULING" as const;
+      const category = "discipline" as const;
       const data = { severity: "serious" as const };
       const source = "test_source";
       const options = { heyaId: "h1", rikishiId: "r1" };
 
-      const impact = logEventImpact(type as any, category as any, data, source, options);
+      const impact = logEventImpact(type, category, data, source, options);
 
       expect(impact.events).toHaveLength(1);
       const eventDef = impact.events![0];
@@ -701,7 +740,7 @@ describe("ImpactBuilder - Convenience Functions", () => {
     });
 
     it("should allow creating an event without options", () => {
-      const impact = logEventImpact("news" as any, "news" as any, {}, "test_source");
+      const impact = logEventImpact("MEDIA_RESPONSE", "media", {}, "test_source");
       expect(impact.events).toHaveLength(1);
       const eventDef = impact.events![0];
       expect(eventDef.heyaId).toBeUndefined();
@@ -712,10 +751,10 @@ describe("ImpactBuilder - Convenience Functions", () => {
   describe("updateRikishiImpact", () => {
     it("should create an impact to update a rikishi with the given properties", () => {
       const id = "test-rikishi-1";
-      const update = { power: 85, technique: 90 };
+      const update = { stats: { power: 85, technique: 90 } };
       const source = "test_source";
 
-      const impact = updateRikishiImpact(id, update as any, source);
+      const impact = updateRikishiImpact(id, update, source);
 
       expect(impact.entities?.rikishiUpdates?.has(id)).toBe(true);
       expect(impact.entities?.rikishiUpdates?.get(id)).toEqual(update);

@@ -4,6 +4,7 @@ import { WorldState } from "@/engine/types/world";
 import { AwardLogEntry, BashoName, BoutResult } from "@/engine/types/basho";
 import { Rikishi } from "@/engine/types/rikishi";
 import { MatchSchedule } from "@/engine/types/basho";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function divRecords(
   makuuchi: [number, number] = [0, 0],
@@ -252,8 +253,8 @@ describe("boutResultApplier", () => {
       const rikishiUpdates = impact.entities?.rikishiUpdates;
       expect(rikishiUpdates).toBeDefined();
       const eastUpdate = rikishiUpdates?.get("east");
-      expect(eastUpdate?.divisionRecords?.juryo.wins).toBe(21); // 20 + 1
-      expect(eastUpdate?.divisionRecords?.juryo.losses).toBe(10); // unchanged
+      expect(assertDefined(eastUpdate?.divisionRecords?.juryo, "east juryo record").wins).toBe(21); // 20 + 1
+      expect(assertDefined(eastUpdate?.divisionRecords?.juryo, "east juryo record").losses).toBe(10); // unchanged
     });
 
     it("should increment division-specific records for loser's current division", () => {
@@ -275,8 +276,8 @@ describe("boutResultApplier", () => {
       const rikishiUpdates = impact.entities?.rikishiUpdates;
       expect(rikishiUpdates).toBeDefined();
       const westUpdate = rikishiUpdates?.get("west");
-      expect(westUpdate?.divisionRecords?.juryo.wins).toBe(15); // unchanged
-      expect(westUpdate?.divisionRecords?.juryo.losses).toBe(26); // 25 + 1
+      expect(assertDefined(westUpdate?.divisionRecords?.juryo, "west juryo record").wins).toBe(15); // unchanged
+      expect(assertDefined(westUpdate?.divisionRecords?.juryo, "west juryo record").losses).toBe(26); // 25 + 1
     });
   });
 
@@ -379,14 +380,14 @@ describe("boutResultApplier", () => {
       const { world, match, result } = makeWorldForBout();
       const impact = applyBoutResult(world as WorldState, match, result);
       const eastUpdate = impact.entities?.rikishiUpdates?.get("east");
-      expect(eastUpdate?.divisionRecords?.makuuchi.wins).toBe(1);
+      expect(assertDefined(eastUpdate?.divisionRecords?.makuuchi, "east makuuchi record").wins).toBe(1);
     });
 
     it("Test 1.13: should increment divisionRecords for loser", () => {
       const { world, match, result } = makeWorldForBout();
       const impact = applyBoutResult(world as WorldState, match, result);
       const westUpdate = impact.entities?.rikishiUpdates?.get("west");
-      expect(westUpdate?.divisionRecords?.makuuchi.losses).toBe(1);
+      expect(assertDefined(westUpdate?.divisionRecords?.makuuchi, "west makuuchi record").losses).toBe(1);
     });
 
     it("Test 1.14: should award kinboshi achievement when result.awards contains kinboshi", () => {

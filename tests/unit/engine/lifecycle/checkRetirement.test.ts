@@ -1,13 +1,23 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { checkRetirement } from "@/engine/lifecycle/retirementCheck";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { mockCareerSnapshot, mockRikishi } from "@tests/unit/engine/utils";
 import * as rngModule from "@/engine/core/rng";
 
-vi.mock("@/engine/core/rng", () => ({
-  rngFromSeed: vi.fn(),
-  rngForWorld: vi.fn(),
-  SeededRNG: vi.fn(),
-}));
+vi.mock("@/engine/core/rng", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/engine/core/rng")>();
+  return {
+    ...actual,
+    rngFromSeed: vi.fn(),
+    rngForWorld: vi.fn(),
+  };
+});
+
+function controlledRng(nextValue: number, boolValue: boolean) {
+  const rng = new rngModule.SeededRNG("controlled-test-rng");
+  vi.spyOn(rng, "next").mockReturnValue(nextValue);
+  vi.spyOn(rng, "bool").mockReturnValue(boolValue);
+  return rng;
+}
 
 describe("checkRetirement", () => {
   beforeEach(() => {
@@ -16,11 +26,8 @@ describe("checkRetirement", () => {
 
   it("should return 'Mandatory Age Retirement' if age >= 45", () => {
     const rikishi = mockRikishi("r1", { birthYear: 1970 }); // 2025 - 1970 = 55
-    const mockRng = {
-      next: vi.fn().mockReturnValue(0),
-      bool: vi.fn().mockReturnValue(false),
-    };
-    (rngModule.rngFromSeed as any).mockReturnValue(mockRng);
+    const mockRng = controlledRng(0, false);
+    vi.mocked(rngModule.rngFromSeed).mockReturnValue(mockRng);
 
     const result = checkRetirement(rikishi, 2025, "test-seed");
     expect(result).toBe("Mandatory Age Retirement");
@@ -38,11 +45,8 @@ describe("checkRetirement", () => {
         weeksRemaining: 21,
       },
     });
-    const mockRng = {
-      next: vi.fn().mockReturnValue(0),
-      bool: vi.fn().mockReturnValue(false),
-    };
-    (rngModule.rngFromSeed as any).mockReturnValue(mockRng);
+    const mockRng = controlledRng(0, false);
+    vi.mocked(rngModule.rngFromSeed).mockReturnValue(mockRng);
 
     const result = checkRetirement(rikishi, 2025, "test-seed");
     expect(result).toBe("Career-Ending Injury");
@@ -51,11 +55,8 @@ describe("checkRetirement", () => {
   it("should return 'Age & Fatigue' based on natural aging curve probability", () => {
     const rikishi = mockRikishi("r3", { birthYear: 1985 }); // Age 40. Base chance: (40 - 34) * 0.05 = 0.3
     // rng.next() returns a value < base chance
-    const mockRng = {
-      next: vi.fn().mockReturnValue(0.2),
-      bool: vi.fn().mockReturnValue(false),
-    };
-    (rngModule.rngFromSeed as any).mockReturnValue(mockRng);
+    const mockRng = controlledRng(0.2, false);
+    vi.mocked(rngModule.rngFromSeed).mockReturnValue(mockRng);
 
     const result = checkRetirement(rikishi, 2025, "test-seed");
     expect(result).toBe("Age & Fatigue");
@@ -67,11 +68,8 @@ describe("checkRetirement", () => {
       rank: "jonokuchi",
     });
     // rng.next() returns > base chance, rng.bool(0.3) returns true
-    const mockRng = {
-      next: vi.fn().mockReturnValue(0.9),
-      bool: vi.fn().mockReturnValue(true),
-    };
-    (rngModule.rngFromSeed as any).mockReturnValue(mockRng);
+    const mockRng = controlledRng(0.9, true);
+    vi.mocked(rngModule.rngFromSeed).mockReturnValue(mockRng);
 
     const result = checkRetirement(rikishi, 2025, "test-seed");
 
@@ -89,11 +87,8 @@ describe("checkRetirement", () => {
       birthYear: 2005, // Age 20
       rank: "maegashira",
     });
-    const mockRng = {
-      next: vi.fn().mockReturnValue(0.9),
-      bool: vi.fn().mockReturnValue(false),
-    };
-    (rngModule.rngFromSeed as any).mockReturnValue(mockRng);
+    const mockRng = controlledRng(0.9, false);
+    vi.mocked(rngModule.rngFromSeed).mockReturnValue(mockRng);
 
     const result = checkRetirement(rikishi, 2025, "test-seed");
     expect(result).toBeNull();
@@ -106,17 +101,12 @@ describe("checkRetirement", () => {
       birthYear: 2003,
       division: "jonidan",
       careerPeakDivision: "jonidan",
-      careerHistory: Array.from({ length: 6 }, () => ({
-        division: "jonidan",
-        wins: 2,
-        losses: 5,
-      })) as any,
+      careerHistory: Array.from({ length: 6 }, () =>
+        mockCareerSnapshot({ division: "jonidan", wins: 2, losses: 5 })
+      ),
     });
-    const mockRng = {
-      next: vi.fn().mockReturnValue(0.9),
-      bool: vi.fn().mockReturnValue(true),
-    };
-    (rngModule.rngFromSeed as any).mockReturnValue(mockRng);
+    const mockRng = controlledRng(0.9, true);
+    vi.mocked(rngModule.rngFromSeed).mockReturnValue(mockRng);
 
     expect(checkRetirement(rikishi, 2025, "test-seed")).toBe("Lower-Division Stagnation");
     expect(mockRng.bool).toHaveBeenCalledWith(0.12);
@@ -130,17 +120,12 @@ describe("checkRetirement", () => {
       birthYear: 2002,
       division: "jonidan",
       careerPeakDivision: "makushita",
-      careerHistory: Array.from({ length: 6 }, () => ({
-        division: "jonidan",
-        wins: 1,
-        losses: 6,
-      })) as any,
+      careerHistory: Array.from({ length: 6 }, () =>
+        mockCareerSnapshot({ division: "jonidan", wins: 1, losses: 6 })
+      ),
     });
-    const mockRng = {
-      next: vi.fn().mockReturnValue(0.9),
-      bool: vi.fn().mockReturnValue(true),
-    };
-    (rngModule.rngFromSeed as any).mockReturnValue(mockRng);
+    const mockRng = controlledRng(0.9, true);
+    vi.mocked(rngModule.rngFromSeed).mockReturnValue(mockRng);
 
     expect(checkRetirement(rikishi, 2025, "test-seed")).toBeNull();
   });
@@ -150,19 +135,14 @@ describe("checkRetirement", () => {
       birthYear: 2005, // Age 20
       division: "jonidan",
       careerPeakDivision: "jonidan",
-      careerHistory: Array.from({ length: 6 }, () => ({
-        division: "jonidan",
-        wins: 0,
-        losses: 7,
-      })) as any,
+      careerHistory: Array.from({ length: 6 }, () =>
+        mockCareerSnapshot({ division: "jonidan", wins: 0, losses: 7 })
+      ),
     });
     // bool → false: the AA16 youth-dropout roll misses, so the flow reaches
     // the stall gate — which must still spare a prospect under STALL_MIN_AGE.
-    const mockRng = {
-      next: vi.fn().mockReturnValue(0.9),
-      bool: vi.fn().mockReturnValue(false),
-    };
-    (rngModule.rngFromSeed as any).mockReturnValue(mockRng);
+    const mockRng = controlledRng(0.9, false);
+    vi.mocked(rngModule.rngFromSeed).mockReturnValue(mockRng);
 
     expect(checkRetirement(rikishi, 2025, "test-seed")).toBeNull();
   });
@@ -175,15 +155,14 @@ describe("checkRetirement", () => {
       division: "jonidan",
       careerPeakDivision: "jonidan",
       careerHistory: [
-        ...Array.from({ length: 5 }, () => ({ division: "jonidan", wins: 2, losses: 5 })),
-        { division: "jonidan", wins: 5, losses: 2 },
-      ] as any,
+        ...Array.from({ length: 5 }, () =>
+          mockCareerSnapshot({ division: "jonidan", wins: 2, losses: 5 })
+        ),
+        mockCareerSnapshot({ division: "jonidan", wins: 5, losses: 2 }),
+      ],
     });
-    const mockRng = {
-      next: vi.fn().mockReturnValue(0.9),
-      bool: vi.fn().mockReturnValue(true),
-    };
-    (rngModule.rngFromSeed as any).mockReturnValue(mockRng);
+    const mockRng = controlledRng(0.9, true);
+    vi.mocked(rngModule.rngFromSeed).mockReturnValue(mockRng);
 
     expect(checkRetirement(rikishi, 2025, "test-seed")).toBeNull();
   });
@@ -195,17 +174,12 @@ describe("checkRetirement", () => {
       birthYear: 1994,
       division: "makushita",
       careerPeakDivision: "makushita",
-      careerHistory: Array.from({ length: 6 }, () => ({
-        division: "makushita",
-        wins: 3,
-        losses: 4,
-      })) as any,
+      careerHistory: Array.from({ length: 6 }, () =>
+        mockCareerSnapshot({ division: "makushita", wins: 3, losses: 4 })
+      ),
     });
-    const mockRng = {
-      next: vi.fn().mockReturnValue(0.9),
-      bool: vi.fn().mockReturnValue(true),
-    };
-    (rngModule.rngFromSeed as any).mockReturnValue(mockRng);
+    const mockRng = controlledRng(0.9, true);
+    vi.mocked(rngModule.rngFromSeed).mockReturnValue(mockRng);
 
     expect(checkRetirement(rikishi, 2025, "test-seed")).toBe("Career Ceiling (unsalaried veteran)");
     expect(mockRng.bool).toHaveBeenCalledWith(0.2);
@@ -216,17 +190,12 @@ describe("checkRetirement", () => {
       birthYear: 1997, // Age 28 — under the ceiling gate
       division: "makushita",
       careerPeakDivision: "makushita",
-      careerHistory: Array.from({ length: 6 }, () => ({
-        division: "makushita",
-        wins: 2,
-        losses: 5,
-      })) as any,
+      careerHistory: Array.from({ length: 6 }, () =>
+        mockCareerSnapshot({ division: "makushita", wins: 2, losses: 5 })
+      ),
     });
-    const mockRng = {
-      next: vi.fn().mockReturnValue(0.9),
-      bool: vi.fn().mockReturnValue(true),
-    };
-    (rngModule.rngFromSeed as any).mockReturnValue(mockRng);
+    const mockRng = controlledRng(0.9, true);
+    vi.mocked(rngModule.rngFromSeed).mockReturnValue(mockRng);
 
     expect(checkRetirement(rikishi, 2025, "test-seed")).toBeNull();
   });
@@ -236,17 +205,12 @@ describe("checkRetirement", () => {
       birthYear: 1993, // Age 32
       division: "makushita",
       careerPeakDivision: "juryo",
-      careerHistory: Array.from({ length: 6 }, () => ({
-        division: "makushita",
-        wins: 2,
-        losses: 5,
-      })) as any,
+      careerHistory: Array.from({ length: 6 }, () =>
+        mockCareerSnapshot({ division: "makushita", wins: 2, losses: 5 })
+      ),
     });
-    const mockRng = {
-      next: vi.fn().mockReturnValue(0.9),
-      bool: vi.fn().mockReturnValue(true),
-    };
-    (rngModule.rngFromSeed as any).mockReturnValue(mockRng);
+    const mockRng = controlledRng(0.9, true);
+    vi.mocked(rngModule.rngFromSeed).mockReturnValue(mockRng);
 
     const result = checkRetirement(rikishi, 2025, "test-seed");
     // Now caught by the fallen-from-salary channel instead (age 32 ≥ 27,
@@ -260,17 +224,12 @@ describe("checkRetirement", () => {
       birthYear: 1995, // Age 30
       division: "sandanme",
       careerPeakDivision: "juryo",
-      careerHistory: Array.from({ length: 6 }, () => ({
-        division: "sandanme",
-        wins: 3,
-        losses: 4,
-      })) as any,
+      careerHistory: Array.from({ length: 6 }, () =>
+        mockCareerSnapshot({ division: "sandanme", wins: 3, losses: 4 })
+      ),
     });
-    const mockRng = {
-      next: vi.fn().mockReturnValue(0.9),
-      bool: vi.fn().mockReturnValue(true),
-    };
-    (rngModule.rngFromSeed as any).mockReturnValue(mockRng);
+    const mockRng = controlledRng(0.9, true);
+    vi.mocked(rngModule.rngFromSeed).mockReturnValue(mockRng);
 
     expect(checkRetirement(rikishi, 2025, "test-seed")).toBe("Demotion from salary");
     expect(mockRng.bool).toHaveBeenCalledWith(0.4);
@@ -281,17 +240,12 @@ describe("checkRetirement", () => {
       birthYear: 1995, // Age 30
       division: "makushita",
       careerPeakDivision: "juryo",
-      careerHistory: Array.from({ length: 6 }, () => ({
-        division: "makushita",
-        wins: 5,
-        losses: 2,
-      })) as any,
+      careerHistory: Array.from({ length: 6 }, () =>
+        mockCareerSnapshot({ division: "makushita", wins: 5, losses: 2 })
+      ),
     });
-    const mockRng = {
-      next: vi.fn().mockReturnValue(0.9),
-      bool: vi.fn().mockReturnValue(true),
-    };
-    (rngModule.rngFromSeed as any).mockReturnValue(mockRng);
+    const mockRng = controlledRng(0.9, true);
+    vi.mocked(rngModule.rngFromSeed).mockReturnValue(mockRng);
 
     expect(checkRetirement(rikishi, 2025, "test-seed")).toBeNull();
   });
@@ -301,17 +255,12 @@ describe("checkRetirement", () => {
       birthYear: 2000, // Age 25
       division: "makushita",
       careerPeakDivision: "juryo",
-      careerHistory: Array.from({ length: 6 }, () => ({
-        division: "makushita",
-        wins: 2,
-        losses: 5,
-      })) as any,
+      careerHistory: Array.from({ length: 6 }, () =>
+        mockCareerSnapshot({ division: "makushita", wins: 2, losses: 5 })
+      ),
     });
-    const mockRng = {
-      next: vi.fn().mockReturnValue(0.9),
-      bool: vi.fn().mockReturnValue(true),
-    };
-    (rngModule.rngFromSeed as any).mockReturnValue(mockRng);
+    const mockRng = controlledRng(0.9, true);
+    vi.mocked(rngModule.rngFromSeed).mockReturnValue(mockRng);
 
     expect(checkRetirement(rikishi, 2025, "test-seed")).toBeNull();
   });
@@ -324,19 +273,16 @@ describe("checkRetirement", () => {
       division: "jonidan",
       careerPeakDivision: "jonidan",
       careerHistory: [
-        { division: "jonidan", wins: 3, losses: 4 },
-        { division: "jonidan", wins: 4, losses: 3 },
-        { division: "jonidan", wins: 3, losses: 4 },
-        { division: "jonidan", wins: 4, losses: 3 },
-        { division: "jonidan", wins: 3, losses: 4 },
-        { division: "jonidan", wins: 4, losses: 3 },
-      ] as any,
+        [3, 4],
+        [4, 3],
+        [3, 4],
+        [4, 3],
+        [3, 4],
+        [4, 3],
+      ].map(([wins, losses]) => mockCareerSnapshot({ division: "jonidan", wins, losses })),
     });
-    const mockRng = {
-      next: vi.fn().mockReturnValue(0.9),
-      bool: vi.fn().mockReturnValue(true),
-    };
-    (rngModule.rngFromSeed as any).mockReturnValue(mockRng);
+    const mockRng = controlledRng(0.9, true);
+    vi.mocked(rngModule.rngFromSeed).mockReturnValue(mockRng);
 
     expect(checkRetirement(rikishi, 2025, "test-seed")).toBe("Lower-Division Stagnation");
     expect(mockRng.bool).toHaveBeenCalledWith(0.12);
@@ -349,46 +295,26 @@ describe("checkYouthDropout (W AA16)", () => {
       birthYear: 2007, // age 18 in 2025
       division: "jonidan",
       careerHistory: [
-        {
-          id: "s1",
-          bashoId: "b1",
-          month: 1,
-          year: 2025,
-          bashoName: "hatsu",
-          division: "jonidan",
-          rank: "jonidan",
-          wins: 2,
-          losses: 5,
-        } as never,
+        mockCareerSnapshot({ division: "jonidan", rank: "jonidan", wins: 2, losses: 5 }),
       ],
       ...overrides,
     });
-  const rngTrue = () => ({ next: vi.fn().mockReturnValue(0), bool: vi.fn().mockReturnValue(true) });
+  const rngTrue = () => controlledRng(0, true);
 
   it("struggling un-salaried youth can walk away under 21", () => {
     const mockRng = rngTrue();
-    (rngModule.rngFromSeed as any).mockReturnValue(mockRng);
+    vi.mocked(rngModule.rngFromSeed).mockReturnValue(mockRng);
     expect(checkRetirement(youth({}), 2025, "s")).toBe("Left the sport (youth attrition)");
   });
 
   it("does NOT fire for a winning youth even when the roll lands", () => {
     const r = youth({
       careerHistory: [
-        {
-          id: "s1",
-          bashoId: "b1",
-          month: 1,
-          year: 2025,
-          bashoName: "hatsu",
-          division: "jonidan",
-          rank: "jonidan",
-          wins: 5,
-          losses: 2,
-        } as never,
+        mockCareerSnapshot({ division: "jonidan", rank: "jonidan", wins: 5, losses: 2 }),
       ],
     });
     const mockRng = rngTrue();
-    (rngModule.rngFromSeed as any).mockReturnValue(mockRng);
+    vi.mocked(rngModule.rngFromSeed).mockReturnValue(mockRng);
     // Winning record + not banzuke-gai → gate fails → falls through to MIN_AGE → null
     expect(checkRetirement(r, 2025, "s")).toBeNull();
   });
@@ -396,14 +322,14 @@ describe("checkYouthDropout (W AA16)", () => {
   it("banzuke-gai youth is eligible without a losing record", () => {
     const r = youth({ isBanzukeGai: true, careerHistory: [] });
     const mockRng = rngTrue();
-    (rngModule.rngFromSeed as any).mockReturnValue(mockRng);
+    vi.mocked(rngModule.rngFromSeed).mockReturnValue(mockRng);
     expect(checkRetirement(r, 2025, "s")).toBe("Left the sport (youth attrition)");
   });
 
   it("salaried divisions cannot dropout", () => {
     const r = youth({ division: "juryo" });
     const mockRng = rngTrue();
-    (rngModule.rngFromSeed as any).mockReturnValue(mockRng);
+    vi.mocked(rngModule.rngFromSeed).mockReturnValue(mockRng);
     expect(checkRetirement(r, 2025, "s")).toBeNull();
   });
 
@@ -421,11 +347,10 @@ describe("checkYouthDropout (W AA16)", () => {
       experience: 10,
     };
     const r = youth({ stats: eliteStats, potential: { stats: eliteStats } });
-    const boolFn = vi.fn().mockReturnValue(false);
-    (rngModule.rngFromSeed as any).mockReturnValue({
-      next: vi.fn().mockReturnValue(0),
-      bool: boolFn,
-    });
+    const mockRng = new rngModule.SeededRNG("controlled-test-rng");
+    vi.spyOn(mockRng, "next").mockReturnValue(0);
+    const boolFn = vi.spyOn(mockRng, "bool").mockReturnValue(false);
+    vi.mocked(rngModule.rngFromSeed).mockReturnValue(mockRng);
     checkRetirement(r, 2025, "s");
     // First bool call is the dropout roll at prob * elite factor (0.035 * 0.3).
     expect(boolFn.mock.calls[0][0]).toBeCloseTo(0.035 * 0.3, 5);
@@ -445,11 +370,10 @@ describe("checkYouthDropout (W AA16)", () => {
       experience: 5,
     };
     const r = youth({ stats: weakStats, potential: { stats: weakStats } });
-    const boolFn = vi.fn().mockReturnValue(false);
-    (rngModule.rngFromSeed as any).mockReturnValue({
-      next: vi.fn().mockReturnValue(0),
-      bool: boolFn,
-    });
+    const mockRng = new rngModule.SeededRNG("controlled-test-rng");
+    vi.spyOn(mockRng, "next").mockReturnValue(0);
+    const boolFn = vi.spyOn(mockRng, "bool").mockReturnValue(false);
+    vi.mocked(rngModule.rngFromSeed).mockReturnValue(mockRng);
     checkRetirement(r, 2025, "s");
     expect(boolFn.mock.calls[0][0]).toBeCloseTo(0.035, 5);
   });

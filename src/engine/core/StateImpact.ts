@@ -20,7 +20,7 @@ import type {
   EventImportance,
   NarrativeContext,
 } from "@/engine/types/events";
-import type { Id } from "@/engine/types/common";
+import type { DeepPartial, Id } from "@/engine/types/common";
 import type { Heya } from "@/engine/types/heya";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { RetiredRikishiSummary } from "@/engine/types/history";
@@ -127,21 +127,21 @@ export interface StateImpact {
    */
   entities?: {
     /** Map of heya ID → partial heya update */
-    heyaUpdates?: Map<string, Partial<Heya>>;
+    heyaUpdates?: Map<string, DeepPartial<Heya>>;
     /** Map of rikishi ID → partial rikishi update */
-    rikishiUpdates?: Map<string, Partial<Rikishi>>;
+    rikishiUpdates?: Map<string, DeepPartial<Rikishi>>;
     /** Map of oyakata ID → partial oyakata update */
-    oyakataUpdates?: Map<string, Partial<Oyakata>>;
+    oyakataUpdates?: Map<string, DeepPartial<Oyakata>>;
     /** Map of sponsor ID → partial sponsor update */
-    sponsorUpdates?: Map<string, Partial<Sponsor>>;
+    sponsorUpdates?: Map<string, DeepPartial<Sponsor>>;
     /** Map of koenkai ID → partial koenkai update */
-    koenkaiUpdates?: Map<string, Partial<Koenkai>>;
+    koenkaiUpdates?: Map<string, DeepPartial<Koenkai>>;
     /** Map of heya ID → partial training state update */
-    trainingStateUpdates?: Map<string, Partial<HeyaTrainingState>>;
+    trainingStateUpdates?: Map<string, DeepPartial<HeyaTrainingState>>;
     /** Map of myoseki ID → partial myoseki stock update */
-    myosekiUpdates?: Map<string, Partial<MyosekiStock>>;
+    myosekiUpdates?: Map<string, DeepPartial<MyosekiStock>>;
     /** Map of staff ID → partial staff update */
-    staffUpdates?: Map<string, Partial<Staff>>;
+    staffUpdates?: Map<string, DeepPartial<Staff>>;
     /** Map of historical rikishi ID → full replacement (RetiredRikishiSummary or full Rikishi) */
     historicalRikishiUpdates?: Map<string, RetiredRikishiSummary | Rikishi>;
     // Add other entity types as needed

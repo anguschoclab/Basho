@@ -10,10 +10,79 @@ type Style = "oshi" | "yotsu" | "hybrid";
 import type { WorldState } from "@/engine/types/world";
 import type { BashoResult, BashoState } from "@/engine/types/basho";
 import type { Heya } from "@/engine/types/heya";
+import type { CareerSnapshot } from "@/engine/types/history";
+import type { EngineEvent } from "@/engine/types/events";
+import type { Oyakata } from "@/engine/types/oyakata";
 import type { HeyaBrandIdentity, KeshoMawashi, YokozunaTsuna } from "@/engine/types/keshoMawashi";
 import { SeededRNG } from "@/engine/core/rng";
 import type { Id } from "@/engine/types/common";
 import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
+import { mergeFixture, type FixtureOverrides } from "@tests/helpers/utils/fixtureOverrides";
+
+// ── Engine events ──────────────────────────────────────────────────────────
+
+export function mockEngineEvent(
+  overrides: FixtureOverrides<EngineEvent> = {}
+): EngineEvent {
+  const base: EngineEvent = {
+    id: "event-1",
+    type: "BASHO_STATUS",
+    year: 2025,
+    week: 1,
+    phase: "weekly",
+    category: "discipline",
+    importance: "minor",
+    scope: "heya",
+    title: "Mock event",
+    summary: "Mock event summary",
+    data: {},
+  };
+  return mergeFixture<EngineEvent>(base, overrides);
+}
+
+// ── Basho results ──────────────────────────────────────────────────────────
+
+export function mockBashoResult(
+  overrides: FixtureOverrides<BashoResult> = {}
+): BashoResult {
+  const base: BashoResult = {
+    id: "basho-result-2025-1",
+    year: 2025,
+    bashoNumber: 1,
+    bashoName: "hatsu",
+    yusho: "none",
+    junYusho: [],
+    prizes: { yushoAmount: 0, specialPrizes: 0 },
+  };
+  return mergeFixture<BashoResult>(base, overrides);
+}
+
+// ── Career history ─────────────────────────────────────────────────────────
+
+export function mockCareerSnapshot(
+  overrides: FixtureOverrides<CareerSnapshot> = {}
+): CareerSnapshot {
+  const base: CareerSnapshot = {
+    id: "snapshot-1",
+    bashoId: "basho-2025-1",
+    year: 2025,
+    month: 1,
+    bashoName: "hatsu",
+    rank: "jonidan",
+    division: "jonidan",
+    rankNumber: 1,
+    side: "east",
+    wins: 3,
+    losses: 4,
+    absences: 0,
+    isYusho: false,
+    isJunYusho: false,
+    specialPrizes: { shukunsho: false, kantosho: false, ginosho: false },
+    weight: 140,
+    momentum: 0,
+  };
+  return mergeFixture<CareerSnapshot>(base, overrides);
+}
 
 // ── Rikishi ────────────────────────────────────────────────────────────────
 
@@ -29,22 +98,97 @@ type FlatStatOverrides = {
   adaptability?: number;
 };
 
+type MockRikishiOverrides = FixtureOverrides<Rikishi> & FlatStatOverrides;
+
 export function mockRikishi(
   id: string,
-  overrides: Partial<Rikishi> & FlatStatOverrides = {}
+  overrides: MockRikishiOverrides = {}
 ): Rikishi {
-  const { stats: statsOverride, ...flatOverrides } = overrides;
-  const power = flatOverrides.power ?? statsOverride?.power ?? 50;
-  const speed = flatOverrides.speed ?? statsOverride?.speed ?? 50;
-  const balance = flatOverrides.balance ?? statsOverride?.balance ?? 50;
-  const technique = flatOverrides.technique ?? statsOverride?.technique ?? 50;
-  const aggression = flatOverrides.aggression ?? 50;
-  const mental = flatOverrides.mental ?? statsOverride?.mental ?? 50;
-  const experience = flatOverrides.experience ?? 50;
-  const stamina = flatOverrides.stamina ?? statsOverride?.stamina ?? 100;
-  const adaptability = flatOverrides.adaptability ?? statsOverride?.adaptability ?? 50;
+  const {
+    stats: statsOverride,
+    power,
+    speed,
+    balance,
+    technique,
+    aggression,
+    mental,
+    experience,
+    stamina,
+    adaptability,
+    ...rikishiOverrides
+  } = overrides;
 
-  return {
+  const statOverrides: FixtureOverrides<RikishiStats> = { ...(statsOverride ?? {}) };
+  if (power !== undefined) statOverrides.power = power;
+  if (speed !== undefined) statOverrides.speed = speed;
+  if (balance !== undefined) statOverrides.balance = balance;
+  if (technique !== undefined) statOverrides.technique = technique;
+  if (aggression !== undefined) statOverrides.aggression = aggression;
+  if (mental !== undefined) statOverrides.mental = mental;
+  if (experience !== undefined) statOverrides.experience = experience;
+  if (stamina !== undefined) statOverrides.stamina = stamina;
+  if (adaptability !== undefined) statOverrides.adaptability = adaptability;
+
+  const baseStats = {
+    power: 50,
+    speed: 50,
+    technique: 50,
+    balance: 50,
+    weight: 140,
+    stamina: 100,
+    mental: 50,
+    adaptability: 50,
+    experience: 50,
+    aggression: 50,
+    achievements: {
+      kinboshiEarned: 0,
+      ginboshiEarned: 0,
+      kinboshiConceded: 0,
+      ginboshiConceded: 0,
+      mochikyukinPoints: 0,
+      specialPrizes: { shukunSho: 0, kantoSho: 0, ginoSho: 0 },
+    },
+  } as RikishiStats;
+
+  type RikishiPotential = NonNullable<Rikishi["potential"]>;
+  const basePotential: RikishiPotential = {
+    stats: baseStats,
+    heightCm: 180,
+    weightKg: 140,
+    developmentSpeed: 1,
+    peakAgeOffset: 0,
+    ceilingFraction: 1,
+    profile: "standard",
+  };
+  const withPotentialOverrides =
+    rikishiOverrides.potential === undefined
+      ? rikishiOverrides
+      : {
+          ...rikishiOverrides,
+          potential: mergeFixture<RikishiPotential>(basePotential, rikishiOverrides.potential),
+        };
+  type RikishiEconomicsShape = NonNullable<Rikishi["economics"]>;
+  const baseEconomics: RikishiEconomicsShape = {
+    cash: 0,
+    retirementFund: 0,
+    careerKenshoWon: 0,
+    kinboshiCount: 0,
+    totalEarnings: 0,
+    currentBashoEarnings: 0,
+    popularity: 50,
+  };
+  const mergedRikishiOverrides =
+    withPotentialOverrides.economics === undefined
+      ? withPotentialOverrides
+      : {
+          ...withPotentialOverrides,
+          economics: mergeFixture<RikishiEconomicsShape>(
+            baseEconomics,
+            withPotentialOverrides.economics
+          ),
+        };
+
+  const base = {
     id,
     shikona: `Wrestler-${id}`,
     heyaId: `heya-${id}`,
@@ -62,38 +206,40 @@ export function mockRikishi(
     fatigue: 0,
     injured: false,
     injuryWeeksRemaining: 0,
+    isKyujo: false,
     birthYear: 1995,
     h2h: {},
     personalityTraits: [],
     condition: 90,
     motivation: 50,
-    stats: {
-      power,
-      speed,
-      technique,
-      balance,
-      weight: 140,
-      stamina,
-      mental,
-      adaptability,
-      experience,
-      aggression,
-      achievements: {
-        kinboshiEarned: 0,
-        ginboshiEarned: 0,
-        kinboshiConceded: 0,
-        ginboshiConceded: 0,
-        mochikyukinPoints: 0,
-        specialPrizes: { shukunSho: 0, kantoSho: 0, ginoSho: 0 },
-      },
-      ...statsOverride,
-    } as RikishiStats,
+    stats: mergeFixture<RikishiStats>(baseStats, statOverrides),
     careerWins: 20,
     careerLosses: 10,
+    careerAbsences: 0,
+    makuuchiWins: 0,
+    divisionRecords: {
+      makuuchi: { wins: 0, losses: 0 },
+      juryo: { wins: 0, losses: 0 },
+      makushita: { wins: 0, losses: 0 },
+      sandanme: { wins: 0, losses: 0 },
+      jonidan: { wins: 0, losses: 0 },
+      jonokuchi: { wins: 0, losses: 0 },
+    },
+    consecutiveYusho: 0,
+    careerHistory: [],
+    heyaHistory: [],
+    lineage: {},
+    history: [],
+    behavior: { discipline: 50, mediaSavvy: 50, stress: 0 },
+    archetypeEvidence: {
+      push: { success: 0, fail: 0 },
+      grapple: { success: 0, fail: 0 },
+      evade: { success: 0, fail: 0 },
+    },
     favoredKimarite: [],
     weakAgainstStyles: [],
     combatProfile: {
-      archetype: "all_rounder" as CombatArchetype,
+      archetype: "hybrid" as CombatArchetype,
       familyPreferences: { push: 25, belt: 25, trick: 25, speed: 25 },
       preferredGrip: "none",
       preferredGripDepth: "standard",
@@ -107,8 +253,9 @@ export function mockRikishi(
         pushVelocityBonus: 0,
       },
     },
-    ...flatOverrides,
   } as Rikishi;
+
+  return mergeFixture<Rikishi>(base, mergedRikishiOverrides);
 }
 
 // ── Heya ───────────────────────────────────────────────────────────────────
@@ -129,6 +276,27 @@ export function makeMockHeya(id: string, overrides: Partial<Heya> = {}): Heya {
     riskIndicators: { financial: false, welfare: false, governance: false, rivalry: false },
     ...overrides,
   } as Heya;
+}
+
+// ── Oyakata ────────────────────────────────────────────────────────────────
+
+export function mockOyakata(
+  id: string,
+  overrides: FixtureOverrides<Oyakata> = {}
+): Oyakata {
+  const base = {
+    id,
+    heyaId: `heya-${id}`,
+    name: `Oyakata ${id}`,
+    shikona: `Ex-Rikishi ${id}`,
+    age: 50,
+    archetype: "traditionalist",
+    traits: { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 },
+    yearsInCharge: 5,
+    successionReadiness: "stable",
+  } as Oyakata;
+
+  return mergeFixture<Oyakata>(base, overrides);
 }
 
 // ── WorldState ─────────────────────────────────────────────────────────────
@@ -456,9 +624,12 @@ export function mockHeyaWithBrand(
 }
 
 export function mockKeshoMawashi(overrides: Partial<KeshoMawashi> = {}): KeshoMawashi {
+  const rikishiId = overrides.rikishiId || "test-rikishi";
   return {
-    rikishiId: overrides.rikishiId || "test-rikishi",
-    createdAt: overrides.createdAt || { year: DEFAULT_START_YEAR, basho: "hatsu", tier: "juryo" },
+    id: `mawashi-${rikishiId}`,
+    rikishiId,
+    heyaBrandId: "brand-test",
+    createdAt: overrides.createdAt || { year: DEFAULT_START_YEAR, basho: "hatsu" },
     tier: (overrides.tier as KeshoMawashi["tier"]) || "juryo",
     origin: (overrides.origin as KeshoMawashi["origin"]) || "traditional",
     basePattern: (overrides.basePattern as KeshoMawashi["basePattern"]) || "striped",

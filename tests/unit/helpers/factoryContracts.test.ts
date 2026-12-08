@@ -1,8 +1,55 @@
 import { describe, expect, it } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { makeMockHeya, makeMockWorld, mockKeshoMawashi, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockHeya, makeMockWorld, mockBashoResult, mockCareerSnapshot, mockEngineEvent, mockKeshoMawashi, mockOyakata, mockRikishi } from "@tests/unit/engine/utils";
 
 describe("canonical factory type-shape contracts", () => {
+  it("createRikishi accepts nested stat overrides without dropping sibling defaults", () => {
+    const rikishi = MockFactory.createRikishi("r-nested", {
+      stats: { power: 85 },
+    });
+
+    expect(rikishi.stats.power).toBe(85);
+    expect(rikishi.stats.speed).toBe(50);
+    expect(rikishi.stats.achievements?.specialPrizes).toEqual({
+      shukunSho: 0,
+      kantoSho: 0,
+      ginoSho: 0,
+    });
+  });
+
+  it("createHeya accepts nested facility overrides without dropping sibling defaults", () => {
+    const heya = MockFactory.createHeya("h-nested", {
+      facilities: { training: 99 },
+    });
+
+    expect(heya.facilities.training).toBe(99);
+    expect(heya.facilities.recovery).toBe(10);
+    expect(heya.facilities.nutrition).toBe(10);
+  });
+
+  it("createSponsor produces the complete Sponsor shape", () => {
+    const sponsor = MockFactory.createSponsor("sp1");
+
+    for (const key of [
+      "displayName",
+      "category",
+      "tier",
+      "originRegionId",
+      "industryTag",
+      "toneTag",
+      "loyalty",
+      "scandalTolerance",
+      "visibilityPreference",
+      "active",
+      "satisfaction",
+      "createdAtTick",
+      "lastSeenTick",
+      "relationships",
+    ] as const) {
+      expect(sponsor, `missing Sponsor.${key}`).toHaveProperty(key);
+    }
+  });
+
   it("createStaff produces the complete persistent Staff shape without invented fields", () => {
     const staff = MockFactory.createStaff("s1");
 
@@ -29,11 +76,124 @@ describe("canonical factory type-shape contracts", () => {
     expect(["high_school", "university", "foreign"]).toContain(candidate.poolType);
   });
 
+  it("engine mockRikishi keeps flat stat overrides out of the root and deep-merges stats", () => {
+    const rikishi = mockRikishi("r-deep", {
+      power: 90,
+      stats: {
+        mental: 80,
+        achievements: { kinboshiEarned: 2 },
+      },
+    });
+
+    expect(rikishi.stats.power).toBe(90);
+    expect(rikishi.stats.mental).toBe(80);
+    expect(rikishi.stats.speed).toBe(50);
+    expect(rikishi.stats.achievements?.kinboshiEarned).toBe(2);
+    expect(rikishi.stats.achievements?.specialPrizes).toEqual({
+      shukunSho: 0,
+      kantoSho: 0,
+      ginoSho: 0,
+    });
+    expect(rikishi).not.toHaveProperty("power");
+  });
+
+  it("engine mockRikishi completes partial potential overrides without dropping sibling defaults", () => {
+    const rikishi = mockRikishi("r-potential", {
+      potential: { weightKg: 160 },
+    });
+
+    expect(rikishi.potential?.weightKg).toBe(160);
+    expect(rikishi.potential?.heightCm).toBeGreaterThan(0);
+    expect(rikishi.potential?.developmentSpeed).toBeGreaterThan(0);
+    expect(rikishi.potential?.ceilingFraction).toBeGreaterThan(0);
+    expect(rikishi.potential?.profile).toBeTruthy();
+    expect(rikishi.potential?.stats.power).toBeGreaterThan(0);
+    expect(rikishi.potential?.stats.achievements?.specialPrizes).toEqual({
+      shukunSho: 0,
+      kantoSho: 0,
+      ginoSho: 0,
+    });
+  });
+
+  it("engine mockEngineEvent produces a schema-valid event and deep-merges data overrides", () => {
+    const event = mockEngineEvent({
+      type: "BASHO_STATUS",
+      category: "discipline",
+      data: { status: "gomenfuda_posted", heyaId: "heya-1" },
+    });
+
+    expect(event.id).toBeTruthy();
+    expect(event.type).toBe("BASHO_STATUS");
+    expect(event.year).toBeGreaterThan(0);
+    expect(event.week).toBeGreaterThan(0);
+    expect(event.phase).toBe("weekly");
+    expect(event.category).toBe("discipline");
+    expect(event.importance).toBe("minor");
+    expect(event.scope).toBe("heya");
+    expect(event.title).toBeTruthy();
+    expect(event.summary).toBeTruthy();
+    expect(event.data.status).toBe("gomenfuda_posted");
+    expect(event.data.heyaId).toBe("heya-1");
+  });
+
+  it("engine mockBashoResult produces a schema-valid result and deep-merges prize overrides", () => {
+    const result = mockBashoResult({
+      year: 2024,
+      bashoNumber: 2,
+      bashoName: "haru",
+      yusho: "r-champion",
+      prizes: { yushoAmount: 10_000_000 },
+    });
+
+    expect(result.id).toBeTruthy();
+    expect(result.year).toBe(2024);
+    expect(result.bashoNumber).toBe(2);
+    expect(result.bashoName).toBe("haru");
+    expect(result.yusho).toBe("r-champion");
+    expect(result.junYusho).toEqual([]);
+    expect(result.prizes).toEqual({ yushoAmount: 10_000_000, specialPrizes: 0 });
+  });
+
+  it("engine mockCareerSnapshot produces a schema-valid snapshot and deep-merges prize overrides", () => {
+    const snapshot = mockCareerSnapshot({
+      division: "jonidan",
+      wins: 2,
+      losses: 5,
+      specialPrizes: { shukunsho: true },
+    });
+
+    expect(snapshot.id).toBeTruthy();
+    expect(snapshot.bashoId).toBeTruthy();
+    expect(snapshot.rank).toBe("jonidan");
+    expect(snapshot.division).toBe("jonidan");
+    expect(snapshot.rankNumber).toBeGreaterThan(0);
+    expect(snapshot.side).toBe("east");
+    expect(snapshot.absences).toBe(0);
+    expect(snapshot.isYusho).toBe(false);
+    expect(snapshot.specialPrizes).toEqual({ shukunsho: true, kantosho: false, ginosho: false });
+    expect(snapshot.weight).toBeGreaterThan(0);
+    expect(snapshot.momentum).toBe(0);
+  });
+
+  it("engine mockRikishi completes partial economics overrides without dropping sibling defaults", () => {
+    const rikishi = mockRikishi("r-economics", {
+      economics: { cash: 123, retirementFund: 456 },
+    });
+
+    expect(rikishi.economics?.cash).toBe(123);
+    expect(rikishi.economics?.retirementFund).toBe(456);
+    expect(rikishi.economics?.careerKenshoWon).toBe(0);
+    expect(rikishi.economics?.totalEarnings).toBe(0);
+    expect(rikishi.economics?.popularity).toBeGreaterThanOrEqual(0);
+  });
+
   it("engine mockRikishi does not carry a pre-segmentation root archetype", () => {
     const rikishi = mockRikishi("r1");
 
     expect(rikishi).not.toHaveProperty("archetype");
-    expect(rikishi.combatProfile.archetype).toBeTruthy();
+    expect(["oshi", "yotsu", "trickster", "speedster", "hybrid", "giant", "tsuppari", "defensive"]).toContain(
+      rikishi.combatProfile.archetype,
+    );
   });
 
   it("engine makeMockHeya uses a valid koenkai band and complete risk indicators", () => {
@@ -49,7 +209,23 @@ describe("canonical factory type-shape contracts", () => {
     const world = makeMockWorld();
 
     expect(world).not.toHaveProperty("events");
-    expect(world.narrative.events).toBeDefined();
+    expect(world.narrative.events).toEqual(
+      expect.objectContaining({ version: "1.0.0", log: [], dedupe: {} }),
+    );
+  });
+
+  it("engine mockOyakata produces the persistent Oyakata shape and deep-merges traits", () => {
+    const oyakata = mockOyakata("oy-nested", {
+      traits: { ambition: 80 },
+    });
+
+    expect(oyakata.id).toBe("oy-nested");
+    expect(oyakata.heyaId).toBeTruthy();
+    expect(oyakata.name).toBeTruthy();
+    expect(oyakata.shikona).toBeTruthy();
+    expect(oyakata.traits.ambition).toBe(80);
+    expect(oyakata.traits.patience).toBe(50);
+    expect(oyakata.traits.compassion).toBe(50);
   });
 
   it("mockKeshoMawashi produces required identity fields and a schema-valid creation stamp", () => {

@@ -22,6 +22,7 @@ import { getHeya } from "@/engine/core/queries";
 import { reportScandal } from "@/engine/governance/services/ScandalService";
 import { rngForWorld } from "@/engine/core/rng";
 import { clamp } from "@/engine/utils/math";
+import { mergeEntityPatch } from "@/engine/utils/objectMerge";
 import {
   deriveDisposition,
   generateRequests,
@@ -75,7 +76,7 @@ export function phase01_week_rikishi_agency(world: WorldState): StateImpact {
           if (queuedHeya || stagedMedia !== world.economy.mediaState) {
             const baseHeya = getHeya(world, r.heyaId);
             const heyas = new Map(world.heyas);
-            if (baseHeya && queuedHeya) heyas.set(r.heyaId, { ...baseHeya, ...queuedHeya });
+            if (baseHeya && queuedHeya) heyas.set(r.heyaId, mergeEntityPatch(baseHeya, queuedHeya));
             callWorld = { ...world, heyas, economy: { ...world.economy, mediaState: stagedMedia } };
           }
           builder.merge(
@@ -103,7 +104,7 @@ export function phase01_week_rikishi_agency(world: WorldState): StateImpact {
             builder.updateHeya(r.heyaId, {
               welfareState: {
                 ...ws,
-                welfareRisk: clamp(ws.welfareRisk + INCIDENT_WELFARE_RISK_DELTA, 0, 100),
+                welfareRisk: clamp((ws.welfareRisk ?? 0) + INCIDENT_WELFARE_RISK_DELTA, 0, 100),
               },
             });
           }

@@ -31,12 +31,12 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
 
     const i1 = createImpactBuilder("t1").updateRikishi(r.id, { injured: true }).build();
     const i2 = createImpactBuilder("t2")
-      .updateRikishi(r.id, { popularity: 99 } as never)
+      .updateRikishi(r.id, { motivation: 99 })
       .build();
     const out = resolveImpacts(withR, [i1, i2]);
     const merged = out.rikishi.get(r.id)!;
     expect(merged.injured).toBe(true);
-    expect((merged as unknown as Record<string, unknown>).popularity).toBe(99);
+    expect(merged.motivation).toBe(99);
   });
 
   it("PINNED HAZARD: nested-object writes are replacement, not deep-merge — the second writer wins the whole object", () => {
@@ -49,8 +49,8 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
     const r = MockFactory.createRikishi("r-merge");
     const withR = { ...world, rikishi: new Map([[r.id, r]]) };
 
-    const statsA = { power: 80 } as never;
-    const statsB = { speed: 70 } as never;
+    const statsA = { power: 80 };
+    const statsB = { speed: 70 };
     const i1 = createImpactBuilder("t1").updateRikishi(r.id, { stats: statsA }).build();
     const i2 = createImpactBuilder("t2").updateRikishi(r.id, { stats: statsB }).build();
     const merged = mergeImpacts([i1, i2]);
@@ -100,11 +100,11 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
       .updateRecruitment({ npcScoutingPriorities: { h1: "active" } })
       .build();
     const i2 = createImpactBuilder("t2")
-      .updateRecruitment({ perceptionCache: { h1: {} as never } })
+      .updateRecruitment({ activeScoutMissions: [] })
       .build();
     const merged = mergeImpacts([i1, i2]);
     expect(merged.recruitmentUpdates?.npcScoutingPriorities?.h1).toBe("active");
-    expect(merged.recruitmentUpdates?.perceptionCache?.h1).toEqual({});
+    expect(merged.recruitmentUpdates?.activeScoutMissions).toEqual([]);
   });
 
   it("recruitmentUpdates resolve granularly — sibling subfields survive disjoint writes", () => {
@@ -138,11 +138,11 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
     // economy fields were independent top-level world fields before the
     // move; granular merging preserves exactly that composability.
     const i1 = createImpactBuilder("t1")
-      .updateEconomy({ mediaState: { version: "1.0.0" } as never })
+      .updateEconomy({ encouragementLog: [{ from: "a", to: "b", basho: "2026-1" }] })
       .build();
     const i2 = createImpactBuilder("t2").updateEconomy({ governanceLog: [] }).build();
     const merged = mergeImpacts([i1, i2]);
-    expect(merged.economyUpdates?.mediaState).toEqual({ version: "1.0.0" });
+    expect(merged.economyUpdates?.encouragementLog).toEqual([{ from: "a", to: "b", basho: "2026-1" }]);
     expect(merged.economyUpdates?.governanceLog).toEqual([]);
   });
 
@@ -152,22 +152,22 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
     world.economy.encouragementLog = [{ from: "a", to: "b", basho: "x" }];
 
     const i1 = createImpactBuilder("t1")
-      .updateEconomy({ governanceLog: [{ id: "r1" } as never] })
+      .updateEconomy({ encouragementLog: [{ from: "c", to: "d", basho: "y" }] })
       .build();
     const out = resolveImpacts(world, [i1]);
     // The written subfield updates; the untouched sibling survives.
-    expect(out.economy.governanceLog).toHaveLength(1);
-    expect(out.economy.encouragementLog).toEqual([{ from: "a", to: "b", basho: "x" }]);
+    expect(out.economy.encouragementLog).toEqual([{ from: "c", to: "d", basho: "y" }]);
+    expect(out.economy.governanceLog).toEqual([]);
   });
 
   it("economyUpdates last-write-wins per key across a batch", () => {
     const world = MockFactory.createWorld();
-    const i1 = createImpactBuilder("t1").updateEconomy({ governanceLog: [] }).build();
+    const i1 = createImpactBuilder("t1").updateEconomy({ encouragementLog: [] }).build();
     const i2 = createImpactBuilder("t2")
-      .updateEconomy({ governanceLog: [{ id: "r2" } as never] })
+      .updateEconomy({ encouragementLog: [{ from: "a", to: "b", basho: "x" }] })
       .build();
     const out = resolveImpacts(world, [i1, i2]);
-    expect(out.economy.governanceLog).toHaveLength(1);
+    expect(out.economy.encouragementLog).toHaveLength(1);
   });
 
   it("historyUpdates merge key-level — disjoint subfield writes compose without clobbering", () => {
@@ -175,24 +175,24 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
     // history fields were independent top-level world fields before the
     // move; granular merging preserves exactly that composability.
     const i1 = createImpactBuilder("t1")
-      .updateHistory({ records: { annualWinsBoard: [] } as never })
+      .updateHistory({ allTimeKimariteStats: { yorikiri: 1 } })
       .build();
     const i2 = createImpactBuilder("t2").updateHistory({ awardLog: [] }).build();
     const merged = mergeImpacts([i1, i2]);
-    expect(merged.historyUpdates?.records).toEqual({ annualWinsBoard: [] });
+    expect(merged.historyUpdates?.allTimeKimariteStats).toEqual({ yorikiri: 1 });
     expect(merged.historyUpdates?.awardLog).toEqual([]);
   });
 
   it("historyUpdates resolve granularly — sibling subfields survive disjoint writes", () => {
     const world = MockFactory.createWorld();
-    world.history.awardLog = [{ id: "award-1" } as never];
-    world.history.almanacSnapshots = [{ bashoKey: "2025-1" } as never];
+    world.history.awardLog = [];
+    world.history.allTimeKimariteStats = { yorikiri: 4 };
 
-    const i1 = createImpactBuilder("t1").updateHistory({ awardLog: [] }).build();
+    const i1 = createImpactBuilder("t1").updateHistory({ globalKimariteStats: { yorikiri: 2 } }).build();
     const out = resolveImpacts(world, [i1]);
     // The written subfield updates; the untouched sibling survives.
-    expect(out.history.awardLog).toEqual([]);
-    expect(out.history.almanacSnapshots).toEqual([{ bashoKey: "2025-1" }]);
+    expect(out.history.globalKimariteStats).toEqual({ yorikiri: 2 });
+    expect(out.history.allTimeKimariteStats).toEqual({ yorikiri: 4 });
   });
 
   it("historyUpdates last-write-wins per key across a batch", () => {
@@ -208,7 +208,7 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
   it("a later collection add supersedes an earlier delete of the same entity", () => {
     const del = createImpactBuilder("t1").deleteHeya("h1").build();
     const add = createImpactBuilder("t2")
-      .addHeya({ id: "h1" } as never)
+      .addHeya(MockFactory.createHeya("h1"))
       .build();
     const merged = mergeImpacts([del, add]);
     // Delete was superseded — the add survives, the delete is dropped.
@@ -218,7 +218,7 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
 
   it("a later delete supersedes an earlier collection add of the same entity", () => {
     const add = createImpactBuilder("t1")
-      .addHeya({ id: "h1" } as never)
+      .addHeya(MockFactory.createHeya("h1"))
       .build();
     const del = createImpactBuilder("t2").deleteHeya("h1").build();
     const merged = mergeImpacts([add, del]);
@@ -229,19 +229,17 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
   });
 
   it("historicalRikishi updates are full replacement — last writer wins wholesale", () => {
+    const first = MockFactory.createRikishi("r1", { shikona: "First" });
+    const second = MockFactory.createRikishi("r1", { shikona: "Second" });
     const i1 = createImpactBuilder("t1")
-      .updateHistoricalRikishi("r1", { a: 1 } as never)
+      .updateHistoricalRikishi("r1", first)
       .build();
     const i2 = createImpactBuilder("t2")
-      .updateHistoricalRikishi("r1", { b: 2 } as never)
+      .updateHistoricalRikishi("r1", second)
       .build();
     const merged = mergeImpacts([i1, i2]);
-    const update = merged.entities?.historicalRikishiUpdates?.get("r1") as unknown as Record<
-      string,
-      unknown
-    >;
-    // No merge of {a:1} and {b:2} — the second replaces the first entirely.
-    expect(update).toEqual({ b: 2 });
+    // No merge of the two entities — the second replaces the first entirely.
+    expect(merged.entities?.historicalRikishiUpdates?.get("r1")).toBe(second);
   });
 
   it("culture record patches merge key-by-key instead of discarding sibling receipts", () => {
@@ -319,10 +317,10 @@ describe("conflicting nested writes — loud rejection (Wave 6 item 2)", () => {
   it("warns when two impacts in one batch write the same nested object key on the same entity", () => {
     const warnSpy = vi.spyOn(logger, "warn").mockImplementation(() => {});
     const i1 = createImpactBuilder("t1")
-      .updateRikishi("r1", { stats: { power: 80 } as never })
+      .updateRikishi("r1", { stats: { power: 80 } })
       .build();
     const i2 = createImpactBuilder("t2")
-      .updateRikishi("r1", { stats: { speed: 70 } as never })
+      .updateRikishi("r1", { stats: { speed: 70 } })
       .build();
     mergeImpacts([i1, i2]);
     expect(
@@ -336,7 +334,7 @@ describe("conflicting nested writes — loud rejection (Wave 6 item 2)", () => {
     const warnSpy = vi.spyOn(logger, "warn").mockImplementation(() => {});
     const i1 = createImpactBuilder("t1").updateRikishi("r1", { injured: true }).build();
     const i2 = createImpactBuilder("t2")
-      .updateRikishi("r1", { popularity: 9 } as never)
+      .updateRikishi("r1", { motivation: 9 })
       .build();
     mergeImpacts([i1, i2]);
     expect(warnSpy.mock.calls.some((c) => String(c[0]).includes("lossy nested write"))).toBe(false);
@@ -345,7 +343,7 @@ describe("conflicting nested writes — loud rejection (Wave 6 item 2)", () => {
 
   it("does not warn when the same nested object identity is written twice (shared reference, no information loss)", () => {
     const warnSpy = vi.spyOn(logger, "warn").mockImplementation(() => {});
-    const shared = { power: 80 } as never;
+    const shared = { power: 80 };
     const i1 = createImpactBuilder("t1").updateRikishi("r1", { stats: shared }).build();
     const i2 = createImpactBuilder("t2").updateRikishi("r1", { stats: shared }).build();
     mergeImpacts([i1, i2]);
@@ -361,10 +359,10 @@ describe("lossy-write discrimination — ambiguous superset replacement does not
     // replacement loses no keys, and merge-time analysis cannot distinguish
     // correct sequencing from stale baselines, so it must not warn.
     const i1 = createImpactBuilder("t1")
-      .updateRikishi("r1", { stats: { power: 80, speed: 50 } as never })
+      .updateRikishi("r1", { stats: { power: 80, speed: 50 } })
       .build();
     const i2 = createImpactBuilder("t2")
-      .updateRikishi("r1", { stats: { power: 81, speed: 50 } as never })
+      .updateRikishi("r1", { stats: { power: 81, speed: 50 } })
       .build();
     mergeImpacts([i1, i2]);
     expect(warnSpy.mock.calls.some((c) => String(c[0]).includes("lossy nested write"))).toBe(false);

@@ -38,7 +38,7 @@ describe("extractTrainingModifiers", () => {
 
   it("with training facility 100 → facilityGrowthMult=1.2", () => {
     const heya = MockFactory.createHeya("h1", {
-      facilities: { training: 100, recovery: 50, nutrition: 50 } as any,
+      facilities: { training: 100, recovery: 50, nutrition: 50 },
     });
     const mods = extractTrainingModifiers(heya, undefined);
     expect(mods.facilityGrowthMult).toBeCloseTo(1.2);
@@ -46,7 +46,7 @@ describe("extractTrainingModifiers", () => {
 
   it("with training facility 0 → facilityGrowthMult=0.85", () => {
     const heya = MockFactory.createHeya("h1", {
-      facilities: { training: 0, recovery: 50, nutrition: 50 } as any,
+      facilities: { training: 0, recovery: 50, nutrition: 50 },
     });
     const mods = extractTrainingModifiers(heya, undefined);
     expect(mods.facilityGrowthMult).toBeCloseTo(0.85);
@@ -54,7 +54,7 @@ describe("extractTrainingModifiers", () => {
 
   it("with nutrition facility 100 → nutritionMult=1.08", () => {
     const heya = MockFactory.createHeya("h1", {
-      facilities: { training: 50, recovery: 50, nutrition: 100 } as any,
+      facilities: { training: 50, recovery: 50, nutrition: 100 },
     });
     const mods = extractTrainingModifiers(heya, undefined);
     expect(mods.nutritionMult).toBeCloseTo(1.08);
@@ -62,7 +62,7 @@ describe("extractTrainingModifiers", () => {
 
   it("with nutrition facility 0 → nutritionMult=0.92", () => {
     const heya = MockFactory.createHeya("h1", {
-      facilities: { training: 50, recovery: 50, nutrition: 0 } as any,
+      facilities: { training: 50, recovery: 50, nutrition: 0 },
     });
     const mods = extractTrainingModifiers(heya, undefined);
     expect(mods.nutritionMult).toBeCloseTo(0.92);
@@ -70,7 +70,7 @@ describe("extractTrainingModifiers", () => {
 
   it("with ichimon Dewanoumi → degeikoMult=1.05, styleDriftMults.power=1.05", () => {
     const heya = MockFactory.createHeya("h1", {
-      facilities: { training: 50, recovery: 50, nutrition: 50 } as any,
+      facilities: { training: 50, recovery: 50, nutrition: 50 },
       ichimon: "Dewanoumi",
     });
     const mods = extractTrainingModifiers(heya, undefined);
@@ -80,7 +80,7 @@ describe("extractTrainingModifiers", () => {
 
   it("with ichimon Isegahama → styleDriftMults.technique=1.05, balance=1.05", () => {
     const heya = MockFactory.createHeya("h1", {
-      facilities: { training: 50, recovery: 50, nutrition: 50 } as any,
+      facilities: { training: 50, recovery: 50, nutrition: 50 },
       ichimon: "Isegahama",
     });
     const mods = extractTrainingModifiers(heya, undefined);
@@ -90,7 +90,7 @@ describe("extractTrainingModifiers", () => {
 
   it("with ichimon Tokitsukaze → styleDriftMults.stamina=1.1", () => {
     const heya = MockFactory.createHeya("h1", {
-      facilities: { training: 50, recovery: 50, nutrition: 50 } as any,
+      facilities: { training: 50, recovery: 50, nutrition: 50 },
       ichimon: "Tokitsukaze",
     });
     const mods = extractTrainingModifiers(heya, undefined);
@@ -99,7 +99,7 @@ describe("extractTrainingModifiers", () => {
 
   it("with ichimon Takasago → styleDriftMults.mental=1.1", () => {
     const heya = MockFactory.createHeya("h1", {
-      facilities: { training: 50, recovery: 50, nutrition: 50 } as any,
+      facilities: { training: 50, recovery: 50, nutrition: 50 },
       ichimon: "Takasago",
     });
     const mods = extractTrainingModifiers(heya, undefined);
@@ -108,11 +108,19 @@ describe("extractTrainingModifiers", () => {
 
   it("with faction influence >= 80 → degeikoMult *= 1.1", () => {
     const heya = MockFactory.createHeya("h1", {
-      facilities: { training: 50, recovery: 50, nutrition: 50 } as any,
+      facilities: { training: 50, recovery: 50, nutrition: 50 },
       ichimon: "Dewanoumi",
     });
     const world = MockFactory.createWorld({
-      economy: { factions: { Dewanoumi: { influence: 85 } } as any },
+      economy: {
+        factions: {
+          Dewanoumi: { id: "Dewanoumi", name: "Dewanoumi Ichimon", influence: 85, oyakataLeaderId: null },
+          Nishonoseki: { id: "Nishonoseki", name: "Nishonoseki Ichimon", influence: 50, oyakataLeaderId: null },
+          Takasago: { id: "Takasago", name: "Takasago Ichimon", influence: 50, oyakataLeaderId: null },
+          Tokitsukaze: { id: "Tokitsukaze", name: "Tokitsukaze Ichimon", influence: 50, oyakataLeaderId: null },
+          Isegahama: { id: "Isegahama", name: "Isegahama Ichimon", influence: 50, oyakataLeaderId: null },
+        },
+      },
     });
     const mods = extractTrainingModifiers(heya, world);
     // 1.05 (ichimon) * 1.1 (faction) = 1.155
@@ -121,16 +129,17 @@ describe("extractTrainingModifiers", () => {
 
   it("with rivalry heat >= 80 → degeikoMult *= DEGEIKO_PENALTY_MULTIPLIER", () => {
     const heya = MockFactory.createHeya("h1", {
-      facilities: { training: 50, recovery: 50, nutrition: 50 } as any,
+      facilities: { training: 50, recovery: 50, nutrition: 50 },
       ichimon: "Dewanoumi",
     });
     const world = MockFactory.createWorld({
       rivalriesState: {
+        version: "1.0.0",
         pairs: {},
         heyaRivalryPairs: {
-          h1_h2: { heyaAId: "h1", heyaBId: "h2", heat: 90 },
+          h1_h2: { id: "h1_h2", heyaAId: "h1", heyaBId: "h2", heat: 90, aWins: 0, bWins: 0 },
         },
-      } as any,
+      },
     });
     const mods = extractTrainingModifiers(heya, world);
     // 1.05 (ichimon) * 0.5 (penalty) = 0.525
@@ -139,8 +148,8 @@ describe("extractTrainingModifiers", () => {
 
   it("with philosophy powerBias=0.1 → styleDriftMults.power=1.1", () => {
     const heya = MockFactory.createHeya("h1", {
-      facilities: { training: 50, recovery: 50, nutrition: 50 } as any,
-      trainingPhilosophy: { powerBias: 0.1 } as any,
+      facilities: { training: 50, recovery: 50, nutrition: 50 },
+      trainingPhilosophy: { powerBias: 0.1 },
     });
     const mods = extractTrainingModifiers(heya, undefined);
     expect(mods.styleDriftMults.power).toBeCloseTo(1.1);
@@ -148,8 +157,8 @@ describe("extractTrainingModifiers", () => {
 
   it("with philosophy speedBias=0.05 → styleDriftMults.speed=1.05", () => {
     const heya = MockFactory.createHeya("h1", {
-      facilities: { training: 50, recovery: 50, nutrition: 50 } as any,
-      trainingPhilosophy: { speedBias: 0.05 } as any,
+      facilities: { training: 50, recovery: 50, nutrition: 50 },
+      trainingPhilosophy: { speedBias: 0.05 },
     });
     const mods = extractTrainingModifiers(heya, undefined);
     expect(mods.styleDriftMults.speed).toBeCloseTo(1.05);
@@ -158,9 +167,9 @@ describe("extractTrainingModifiers", () => {
 
 describe("calculateGrowthWithModifiers", () => {
   it("produces same result as calculateGrowthVector when given equivalent modifiers", () => {
-    const r = MockFactory.createRikishi("r1", { stats: { experience: 50 } as any });
+    const r = MockFactory.createRikishi("r1", { stats: { experience: 50 } });
     const heya = MockFactory.createHeya("h1", {
-      facilities: { training: 75, recovery: 50, nutrition: 60 } as any,
+      facilities: { training: 75, recovery: 50, nutrition: 60 },
       ichimon: "Dewanoumi",
     });
     const world = MockFactory.createWorld({ year: 2025 });
@@ -175,17 +184,17 @@ describe("calculateGrowthWithModifiers", () => {
   });
 
   it("with high facility → higher growth than low facility", () => {
-    const r = MockFactory.createRikishi("r1", { stats: { experience: 50 } as any });
+    const r = MockFactory.createRikishi("r1", { stats: { experience: 50 } });
 
     const lowMods = extractTrainingModifiers(
       MockFactory.createHeya("h1", {
-        facilities: { training: 0, recovery: 50, nutrition: 50 } as any,
+        facilities: { training: 0, recovery: 50, nutrition: 50 },
       }),
       undefined
     );
     const highMods = extractTrainingModifiers(
       MockFactory.createHeya("h1", {
-        facilities: { training: 100, recovery: 50, nutrition: 50 } as any,
+        facilities: { training: 100, recovery: 50, nutrition: 50 },
       }),
       undefined
     );
@@ -199,9 +208,9 @@ describe("calculateGrowthWithModifiers", () => {
   });
 
   it("with rivalry penalty → lower growth than no rivalry", () => {
-    const r = MockFactory.createRikishi("r1", { stats: { experience: 50 } as any });
+    const r = MockFactory.createRikishi("r1", { stats: { experience: 50 } });
     const heya = MockFactory.createHeya("h1", {
-      facilities: { training: 50, recovery: 50, nutrition: 50 } as any,
+      facilities: { training: 50, recovery: 50, nutrition: 50 },
       ichimon: "Dewanoumi",
     });
 
@@ -210,11 +219,12 @@ describe("calculateGrowthWithModifiers", () => {
       heya,
       MockFactory.createWorld({
         rivalriesState: {
+          version: "1.0.0",
           pairs: {},
           heyaRivalryPairs: {
-            h1_h2: { heyaAId: "h1", heyaBId: "h2", heat: 90 },
+            h1_h2: { id: "h1_h2", heyaAId: "h1", heyaBId: "h2", heat: 90, aWins: 0, bWins: 0 },
           },
-        } as any,
+        },
       })
     );
 

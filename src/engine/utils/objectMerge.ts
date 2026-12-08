@@ -5,6 +5,8 @@
  * Extracted from ImpactBuilder for SRP separation.
  */
 
+import type { DeepPartial } from "@/engine/types/common";
+
 export function deepMerge(
   target: Record<string, unknown>,
   source: Record<string, unknown>
@@ -28,6 +30,16 @@ export function deepMerge(
   }
 
   return output;
+}
+
+/**
+ * Apply an entity patch to a complete entity at a type boundary. The patch is
+ * already constrained to the entity's shape; this helper centralizes the
+ * unavoidable runtime/type reconciliation in one place instead of spreading
+ * assertions through callers.
+ */
+export function mergeEntityPatch<T extends object>(base: T, patch: DeepPartial<NoInfer<T>>): T {
+  return deepMerge(base as Record<string, unknown>, patch as Record<string, unknown>) as T;
 }
 
 export function setNestedField(

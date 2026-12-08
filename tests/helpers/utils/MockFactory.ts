@@ -7,6 +7,7 @@ import type { BashoResult, BashoState } from "@/engine/types/basho";
 import type { Sponsor } from "@/engine/types/sponsors";
 import { createDefaultRecords } from "@/engine/history/records";
 import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
+import { mergeFixture, type FixtureOverrides } from "@tests/helpers/utils/fixtureOverrides";
 
 /**
  * MockFactory
@@ -277,15 +278,15 @@ export const MockFactory = {
       lastSeenTick: 0,
       relationships: [],
       ...overrides,
-    } as Sponsor;
+    };
   },
 
   createRikishi(
-    idOrOverrides: Id | Partial<Rikishi>,
-    overridesOpt: Partial<Rikishi> = {}
+    idOrOverrides: Id | FixtureOverrides<Rikishi>,
+    overridesOpt: FixtureOverrides<Rikishi> = {}
   ): Rikishi {
     let id: Id;
-    let overrides: Partial<Rikishi>;
+    let overrides: FixtureOverrides<Rikishi>;
 
     if (typeof idOrOverrides === "string") {
       id = idOrOverrides;
@@ -295,7 +296,7 @@ export const MockFactory = {
       id = overrides.id || "default_id";
     }
 
-    return {
+    const base = {
       id,
       shikona: `Rikishi ${id}`,
       heyaId: `heya_${id}`,
@@ -365,13 +366,21 @@ export const MockFactory = {
         balance: 50,
         aggression: 50,
         experience: 10,
+        achievements: {
+          kinboshiEarned: 0,
+          ginboshiEarned: 0,
+          kinboshiConceded: 0,
+          ginboshiConceded: 0,
+          specialPrizes: { shukunSho: 0, kantoSho: 0, ginoSho: 0 },
+          mochikyukinPoints: 0,
+        },
       },
       personalityTraits: [],
       condition: 100,
       motivation: 70,
       behavior: { discipline: 50, mediaSavvy: 50, stress: 0 },
-      ...overrides,
     } as Rikishi;
+    return mergeFixture<Rikishi>(base, overrides);
   },
 
   createBasho(overrides: Partial<BashoState> = {}): BashoState {
@@ -388,8 +397,8 @@ export const MockFactory = {
     } as BashoState;
   },
 
-  createHeya(id: Id, overrides: Partial<Heya> = {}): Heya {
-    return {
+  createHeya(id: Id, overrides: FixtureOverrides<Heya> = {}): Heya {
+    const base = {
       id,
       name: `Heya ${id}`,
       oyakataId: `oyakata_${id}`,
@@ -408,8 +417,8 @@ export const MockFactory = {
       riskIndicators: { financial: false, governance: false, rivalry: false },
       lineage: [],
       historicalYusho: 0,
-      ...overrides,
     } as Heya;
+    return mergeFixture<Heya>(base, overrides);
   },
   createOyakata(id: Id, overrides: Partial<Oyakata> = {}): Oyakata {
     return {

@@ -1,8 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { formatMetaTrends, formatRadarData } from "@/presenters/format";
-import { mockRikishi } from "@tests/unit/engine/utils";
-import type { Rikishi } from "@/engine/types/rikishi";
-import type { WorldState } from "@/engine/types/world";
+import { makeMockWorld, mockBashoResult, mockRikishi } from "@tests/unit/engine/utils";
 
 describe("formatRadarData", () => {
   it("maps zero stats to tier 1, not tier 3", () => {
@@ -38,8 +36,7 @@ describe("formatRadarData", () => {
   });
 
   it("maps high stats (90+) to tier 5 with C5 labels", () => {
-    const mockRikishiHigh: Partial<Rikishi> = {
-      id: "r1",
+    const rikishi = mockRikishi("r1", {
       stats: {
         power: 90,
         speed: 70,
@@ -48,12 +45,12 @@ describe("formatRadarData", () => {
         stamina: 80,
         aggression: 85,
         experience: 50,
-      } as any,
+      },
       momentum: 50,
       condition: 50,
-    };
+    });
 
-    const result = formatRadarData(mockRikishiHigh as Rikishi);
+    const result = formatRadarData(rikishi);
     expect(result).toHaveLength(5);
     expect(result[0].subject).toBe("Power");
     expect(result[0].A).toBe(5);
@@ -62,38 +59,30 @@ describe("formatRadarData", () => {
 
 describe("formatMetaTrends", () => {
   it("returns empty array if no history", () => {
-    const mockWorld: Partial<WorldState> = { history: { ledger: [] } } as any;
-    expect(formatMetaTrends(mockWorld as WorldState)).toEqual([]);
+    expect(formatMetaTrends(makeMockWorld())).toEqual([]);
   });
 
   it("includes the real era tone from world.meta on each data point", () => {
-    const mockWorld: Partial<WorldState> = {
+    const world = makeMockWorld({
       meta: { tone: "explosive", drift: {} },
-      history: {
-        ledger: [
-          { bashoName: "hatsu", year: 2024 } as any,
-          { bashoName: "haru", year: 2024 } as any,
-        ],
-        globalKimariteStats: {},
-      },
-    } as any;
+      history: [mockBashoResult({ bashoName: "hatsu", year: 2024 }), mockBashoResult({ bashoName: "haru", year: 2024 })],
+      globalKimariteStats: {},
+    });
 
-    const result = formatMetaTrends(mockWorld as WorldState);
+    const result = formatMetaTrends(world);
     expect(result).toHaveLength(2);
     expect(result[0].tone).toBe("explosive");
     expect(result[1].tone).toBe("explosive");
   });
 
   it("reflects push-family dominance when tone is explosive", () => {
-    const mockWorld: Partial<WorldState> = {
+    const world = makeMockWorld({
       meta: { tone: "explosive", drift: {} },
-      history: {
-        ledger: [{ bashoName: "hatsu", year: 2024 } as any],
-        globalKimariteStats: { oshidashi: 60, yorikiri: 40 },
-      },
-    } as any;
+      history: [mockBashoResult({ bashoName: "hatsu", year: 2024 })],
+      globalKimariteStats: { oshidashi: 60, yorikiri: 40 },
+    });
 
-    const result = formatMetaTrends(mockWorld as WorldState);
+    const result = formatMetaTrends(world);
     expect(result).toHaveLength(1);
     // oshi (push) should dominate when stats have more push moves
     expect(result[0].oshi).toBeGreaterThan(result[0].yotsu);
@@ -101,30 +90,26 @@ describe("formatMetaTrends", () => {
   });
 
   it("reflects belt-family dominance when tone is classic", () => {
-    const mockWorld: Partial<WorldState> = {
+    const world = makeMockWorld({
       meta: { tone: "classic", drift: {} },
-      history: {
-        ledger: [{ bashoName: "hatsu", year: 2024 } as any],
-        globalKimariteStats: { yorikiri: 50, uwatenage: 30, oshidashi: 20 },
-      },
-    } as any;
+      history: [mockBashoResult({ bashoName: "hatsu", year: 2024 })],
+      globalKimariteStats: { yorikiri: 50, uwatenage: 30, oshidashi: 20 },
+    });
 
-    const result = formatMetaTrends(mockWorld as WorldState);
+    const result = formatMetaTrends(world);
     expect(result).toHaveLength(1);
     // yotsu (belt) should dominate when tone is classic
     expect(result[0].yotsu).toBeGreaterThan(result[0].oshi);
   });
 
   it("computes family percentages from globalKimariteStats, not fabricated constants", () => {
-    const mockWorld: Partial<WorldState> = {
+    const world = makeMockWorld({
       meta: { tone: "explosive", drift: {} },
-      history: {
-        ledger: [{ bashoName: "hatsu", year: 2024 } as any],
-        globalKimariteStats: { yorikiri: 100, oshidashi: 100, uwatenage: 0 },
-      },
-    } as any;
+      history: [mockBashoResult({ bashoName: "hatsu", year: 2024 })],
+      globalKimariteStats: { yorikiri: 100, oshidashi: 100, uwatenage: 0 },
+    });
 
-    const result = formatMetaTrends(mockWorld as WorldState);
+    const result = formatMetaTrends(world);
     expect(result).toHaveLength(1);
     // 100 push + 100 belt = 200 total → oshi=50, yotsu=50
     // NOT the fabricated 50/25/25
@@ -134,18 +119,16 @@ describe("formatMetaTrends", () => {
   });
 
   it("exposes top drifted kimarite from world.meta.drift", () => {
-    const mockWorld: Partial<WorldState> = {
+    const world = makeMockWorld({
       meta: {
         tone: "explosive",
         drift: { yorikiri: 1.5, oshidashi: 1.3, uwatenage: 0.8, tsukidashi: 1.1 },
       },
-      history: {
-        ledger: [{ bashoName: "hatsu", year: 2024 } as any],
-        globalKimariteStats: {},
-      },
-    } as any;
+      history: [mockBashoResult({ bashoName: "hatsu", year: 2024 })],
+      globalKimariteStats: {},
+    });
 
-    const result = formatMetaTrends(mockWorld as WorldState);
+    const result = formatMetaTrends(world);
     expect(result).toHaveLength(1);
     expect(result[0].topDrift).toBeDefined();
     expect(result[0].topDrift.length).toBeGreaterThan(0);
@@ -155,20 +138,18 @@ describe("formatMetaTrends", () => {
   });
 
   it("formats basho label as first-letter + 2-digit year", () => {
-    const mockWorld: Partial<WorldState> = {
+    const world = makeMockWorld({
       meta: { tone: "classic", drift: {} },
-      history: {
-        ledger: [{ bashoName: "hatsu", year: 2024 } as any],
-        globalKimariteStats: {},
-      },
-    } as any;
+      history: [mockBashoResult({ bashoName: "hatsu", year: 2024 })],
+      globalKimariteStats: {},
+    });
 
-    const result = formatMetaTrends(mockWorld as WorldState);
+    const result = formatMetaTrends(world);
     expect(result[0].basho).toBe("H24");
   });
 
   it("caps topDrift at 5 entries sorted descending by value", () => {
-    const mockWorld: Partial<WorldState> = {
+    const world = makeMockWorld({
       meta: {
         tone: "classic",
         drift: {
@@ -181,13 +162,11 @@ describe("formatMetaTrends", () => {
           golf: 0.9,
         },
       },
-      history: {
-        ledger: [{ bashoName: "hatsu", year: 2024 } as any],
-        globalKimariteStats: {},
-      },
-    } as any;
+      history: [mockBashoResult({ bashoName: "hatsu", year: 2024 })],
+      globalKimariteStats: {},
+    });
 
-    const result = formatMetaTrends(mockWorld as WorldState);
+    const result = formatMetaTrends(world);
     expect(result[0].topDrift).toHaveLength(5);
     expect(result[0].topDrift.map((d) => d.id)).toEqual([
       "delta",
@@ -202,31 +181,29 @@ describe("formatMetaTrends", () => {
   });
 
   it("counts kimarite ids missing from the registry toward the hybrid band", () => {
-    const mockWorld: Partial<WorldState> = {
+    const world = makeMockWorld({
       meta: { tone: "classic", drift: {} },
-      history: {
-        ledger: [{ bashoName: "hatsu", year: 2024 } as any],
-        globalKimariteStats: { unregistered_technique: 100 },
-      },
-    } as any;
+      history: [mockBashoResult({ bashoName: "hatsu", year: 2024 })],
+      globalKimariteStats: { unregistered_technique: 100 },
+    });
 
-    const result = formatMetaTrends(mockWorld as WorldState);
+    const result = formatMetaTrends(world);
     expect(result[0].hybrid).toBe(100);
     expect(result[0].oshi).toBe(0);
     expect(result[0].yotsu).toBe(0);
   });
 
   it("returns at most 6 data points", () => {
-    const ledger = [];
-    for (let i = 0; i < 10; i++) {
-      ledger.push({ bashoName: "hatsu", year: 2020 + i } as any);
-    }
-    const mockWorld: Partial<WorldState> = {
+    const ledger = Array.from({ length: 10 }, (_, i) =>
+      mockBashoResult({ bashoName: "hatsu", year: 2020 + i })
+    );
+    const world = makeMockWorld({
       meta: { tone: "classic", drift: {} },
-      history: { ledger, globalKimariteStats: {} },
-    } as any;
+      history: ledger,
+      globalKimariteStats: {},
+    });
 
-    const result = formatMetaTrends(mockWorld as WorldState);
+    const result = formatMetaTrends(world);
     expect(result).toHaveLength(6);
   });
 });

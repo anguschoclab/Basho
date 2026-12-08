@@ -3,7 +3,7 @@ import {
   projectBashoResults,
   projectPressConferenceData,
 } from "@/presenters/projections/eventProjections";
-import { makeMockWorld, mockRikishi, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockBasho, makeMockWorld, mockBashoResult, mockCareerSnapshot, mockRikishi, makeMockHeya } from "@tests/unit/engine/utils";
 import type { BashoResult, MatchSchedule, BoutResult } from "@/engine/types/basho";
 
 vi.mock("@/presenters/rikishi/index", () => ({
@@ -14,19 +14,6 @@ vi.mock("@/presenters/rikishi/index", () => ({
     perceivedStats: { strength: "Dominant" },
   })),
 }));
-
-function makeBashoResult(overrides: Partial<BashoResult> = {}): BashoResult {
-  return {
-    id: "basho-1",
-    year: 2025,
-    bashoNumber: 1,
-    bashoName: "hatsu",
-    yusho: "none",
-    junYusho: [],
-    prizes: { yushoAmount: 0, specialPrizes: 0 },
-    ...overrides,
-  } as BashoResult;
-}
 
 function makeMatch(
   eastId: string,
@@ -43,10 +30,10 @@ function makeMatch(
       winner: "east",
       winnerRikishiId: eastId,
       loserRikishiId: westId,
-      kimarite: "yorikiri" as any,
+      kimarite: "yorikiri",
       kimariteName: "yorikiri",
-      stance: "migi" as any,
-      tachiaiWinner: "east" as any,
+      stance: "migi-yotsu",
+      tachiaiWinner: "east",
       duration: 10,
       upset: false,
       kenshoEnvelopes: 0,
@@ -55,7 +42,7 @@ function makeMatch(
       isTimeout: false,
       log: [],
       ...result,
-    } as BoutResult,
+    },
   };
 }
 
@@ -63,9 +50,9 @@ describe("projectBashoResults", () => {
   it("returns champion data when yusho winner exists", () => {
     const r1 = mockRikishi("r1", { shikona: "Champion", heyaId: "h1" });
     const world = makeMockWorld({ rikishi: new Map([["r1", r1]]) });
-    world.heyas.set("h1", { id: "h1", name: "Stable One" } as any);
+    world.heyas.set("h1", makeMockHeya("h1", { name: "Stable One" }));
 
-    const basho = makeBashoResult({ yusho: "r1" });
+    const basho = mockBashoResult({ yusho: "r1" });
     const result = projectBashoResults(world, basho);
 
     expect(result.champion).not.toBeNull();
@@ -75,7 +62,7 @@ describe("projectBashoResults", () => {
 
   it("returns null champion when yusho is 'none'", () => {
     const world = makeMockWorld({});
-    const basho = makeBashoResult({ yusho: "none" });
+    const basho = mockBashoResult({ yusho: "none" });
     const result = projectBashoResults(world, basho);
     expect(result.champion).toBeNull();
   });
@@ -92,7 +79,7 @@ describe("projectBashoResults", () => {
       currentBashoWins: 0,
       currentBashoLosses: 0,
       careerHistory: [
-        {
+        mockCareerSnapshot({
           id: "snap-1",
           bashoId: "hatsu-2025",
           year: 2025,
@@ -100,13 +87,13 @@ describe("projectBashoResults", () => {
           bashoName: "hatsu",
           wins: 13,
           losses: 2,
-        } as any,
+        }),
       ],
     });
     const world = makeMockWorld({ rikishi: new Map([["r1", r1]]) });
-    world.heyas.set("h1", { id: "h1", name: "Stable One" } as any);
+    world.heyas.set("h1", makeMockHeya("h1", { name: "Stable One" }));
 
-    const basho = makeBashoResult({ yusho: "r1" });
+    const basho = mockBashoResult({ yusho: "r1" });
     const result = projectBashoResults(world, basho);
 
     expect(result.champion?.record).toEqual({ wins: 13, losses: 2 });
@@ -123,9 +110,9 @@ describe("projectBashoResults", () => {
       careerHistory: [],
     });
     const world = makeMockWorld({ rikishi: new Map([["r1", r1]]) });
-    world.heyas.set("h1", { id: "h1", name: "Stable One" } as any);
+    world.heyas.set("h1", makeMockHeya("h1", { name: "Stable One" }));
 
-    const basho = makeBashoResult({ yusho: "r1" });
+    const basho = mockBashoResult({ yusho: "r1" });
     const result = projectBashoResults(world, basho);
 
     expect(result.champion?.record).toEqual({ wins: 12, losses: 3 });
@@ -142,9 +129,9 @@ describe("projectBashoResults", () => {
       careerHistory: [],
     });
     const world = makeMockWorld({ rikishi: new Map([["r1", r1]]) });
-    world.heyas.set("h1", { id: "h1", name: "Stable One" } as any);
+    world.heyas.set("h1", makeMockHeya("h1", { name: "Stable One" }));
 
-    const basho = makeBashoResult({ yusho: "r1" });
+    const basho = mockBashoResult({ yusho: "r1" });
     const result = projectBashoResults(world, basho);
 
     expect(result.champion?.record).toBeUndefined();
@@ -157,7 +144,7 @@ describe("projectBashoResults", () => {
       currentBashoWins: 0,
       currentBashoLosses: 0,
       careerHistory: [
-        {
+        mockCareerSnapshot({
           id: "snap-old",
           bashoId: "kyushu-2024",
           year: 2024,
@@ -165,13 +152,13 @@ describe("projectBashoResults", () => {
           bashoName: "kyushu",
           wins: 14,
           losses: 1,
-        } as any,
+        }),
       ],
     });
     const world = makeMockWorld({ rikishi: new Map([["r1", r1]]) });
-    world.heyas.set("h1", { id: "h1", name: "Stable One" } as any);
+    world.heyas.set("h1", makeMockHeya("h1", { name: "Stable One" }));
 
-    const basho = makeBashoResult({ yusho: "r1" });
+    const basho = mockBashoResult({ yusho: "r1" });
     const result = projectBashoResults(world, basho);
 
     expect(result.champion?.record).toBeUndefined();
@@ -186,9 +173,9 @@ describe("projectBashoResults", () => {
         ["r2", r2],
       ]),
     });
-    world.heyas.set("h1", { id: "h1", name: "Stable One" } as any);
+    world.heyas.set("h1", makeMockHeya("h1", { name: "Stable One" }));
 
-    const basho = makeBashoResult({ junYusho: ["r1", "r2"] });
+    const basho = mockBashoResult({ junYusho: ["r1", "r2"] });
     const result = projectBashoResults(world, basho);
 
     expect(result.junYusho).toHaveLength(2);
@@ -199,9 +186,9 @@ describe("projectBashoResults", () => {
   it("filters out null junYusho entries for missing rikishi", () => {
     const r1 = mockRikishi("r1", { shikona: "Runner1", heyaId: "h1" });
     const world = makeMockWorld({ rikishi: new Map([["r1", r1]]) });
-    world.heyas.set("h1", { id: "h1", name: "Stable One" } as any);
+    world.heyas.set("h1", makeMockHeya("h1", { name: "Stable One" }));
 
-    const basho = makeBashoResult({ junYusho: ["r1", "missing"] });
+    const basho = mockBashoResult({ junYusho: ["r1", "missing"] });
     const result = projectBashoResults(world, basho);
 
     expect(result.junYusho).toHaveLength(1);
@@ -210,14 +197,14 @@ describe("projectBashoResults", () => {
 
   it("returns empty junYusho list when input is empty", () => {
     const world = makeMockWorld({ rikishi: new Map() });
-    const basho = makeBashoResult({ junYusho: [] });
+    const basho = mockBashoResult({ junYusho: [] });
     const result = projectBashoResults(world, basho);
     expect(result.junYusho).toEqual([]);
   });
 
   it("returns empty junYusho list when all entries are missing", () => {
     const world = makeMockWorld({ rikishi: new Map() });
-    const basho = makeBashoResult({ junYusho: ["ghost1", "ghost2"] });
+    const basho = mockBashoResult({ junYusho: ["ghost1", "ghost2"] });
     const result = projectBashoResults(world, basho);
     expect(result.junYusho).toEqual([]);
   });
@@ -231,9 +218,9 @@ describe("projectBashoResults", () => {
         ["r2", r2],
       ]),
     });
-    world.heyas.set("h1", { id: "h1", name: "Stable One" } as any);
+    world.heyas.set("h1", makeMockHeya("h1", { name: "Stable One" }));
 
-    const basho = makeBashoResult({ junYusho: ["missing", "r1", "missing", "r2"] });
+    const basho = mockBashoResult({ junYusho: ["missing", "r1", "missing", "r2"] });
     const result = projectBashoResults(world, basho);
 
     expect(result.junYusho).toHaveLength(2);
@@ -250,17 +237,17 @@ describe("projectBashoResults", () => {
         ["y1", yokozuna],
       ]),
     });
-    world.heyas.set("h1", { id: "h1", name: "Stable A" } as any);
-    world.heyas.set("h2", { id: "h2", name: "Stable B" } as any);
+    world.heyas.set("h1", makeMockHeya("h1", { name: "Stable A" }));
+    world.heyas.set("h2", makeMockHeya("h2", { name: "Stable B" }));
 
     const match = makeMatch("m1", "y1", {
       isKinboshi: true,
       winnerRikishiId: "m1",
       loserRikishiId: "y1",
     });
-    world.competition.basho = { matches: [match] } as any;
+    world.competition.basho = makeMockBasho({ matches: [match] });
 
-    const basho = makeBashoResult();
+    const basho = mockBashoResult();
     const result = projectBashoResults(world, basho);
 
     expect(result.kinboshi).toHaveLength(1);
@@ -286,7 +273,7 @@ describe("projectBashoResults", () => {
       winnerRikishiId: "m1",
       loserRikishiId: "y1",
     });
-    const basho = makeBashoResult({
+    const basho = mockBashoResult({
       keyBouts: [
         {
           label: "kinboshi",
@@ -313,13 +300,13 @@ describe("projectBashoResults", () => {
         ["r2", r2],
       ]),
     });
-    world.heyas.set("h1", { id: "h1", name: "H1" } as any);
-    world.heyas.set("h2", { id: "h2", name: "H2" } as any);
+    world.heyas.set("h1", makeMockHeya("h1", { name: "H1" }));
+    world.heyas.set("h2", makeMockHeya("h2", { name: "H2" }));
 
     const match = makeMatch("r1", "r2", { isKinboshi: false });
-    world.competition.basho = { matches: [match] } as any;
+    world.competition.basho = makeMockBasho({ matches: [match] });
 
-    const basho = makeBashoResult();
+    const basho = mockBashoResult();
     const result = projectBashoResults(world, basho);
 
     expect(result.kinboshi).toHaveLength(0);
@@ -337,7 +324,7 @@ describe("projectBashoResults", () => {
       ]),
     });
 
-    const basho = makeBashoResult({ ginoSho: ["r1"], shukunsho: ["r2"], kantosho: ["r3"] });
+    const basho = mockBashoResult({ ginoSho: ["r1"], shukunsho: ["r2"], kantosho: ["r3"] });
     const result = projectBashoResults(world, basho);
 
     expect(result.ginoSho?.[0]?.id).toBe("r1");
@@ -347,7 +334,7 @@ describe("projectBashoResults", () => {
 
   it("returns null prize winners when IDs are missing", () => {
     const world = makeMockWorld({});
-    const basho = makeBashoResult();
+    const basho = mockBashoResult();
     const result = projectBashoResults(world, basho);
 
     expect(result.ginoSho).toEqual([]);
@@ -366,9 +353,9 @@ describe("projectBashoResults", () => {
         ["y2", yokozuna2],
       ]),
     });
-    world.heyas.set("h1", { id: "h1", name: "Stable A" } as any);
-    world.heyas.set("h2", { id: "h2", name: "Stable B" } as any);
-    world.heyas.set("h3", { id: "h3", name: "Stable C" } as any);
+    world.heyas.set("h1", makeMockHeya("h1", { name: "Stable A" }));
+    world.heyas.set("h2", makeMockHeya("h2", { name: "Stable B" }));
+    world.heyas.set("h3", makeMockHeya("h3", { name: "Stable C" }));
 
     const match1 = makeMatch("m1", "y1", {
       isKinboshi: true,
@@ -380,9 +367,9 @@ describe("projectBashoResults", () => {
       winnerRikishiId: "m1",
       loserRikishiId: "y2",
     });
-    world.competition.basho = { matches: [match1, match2] } as any;
+    world.competition.basho = makeMockBasho({ matches: [match1, match2] });
 
-    const basho = makeBashoResult({ yusho: "m1" });
+    const basho = mockBashoResult({ yusho: "m1" });
     const result = projectBashoResults(world, basho);
 
     expect(result.kinboshi).toHaveLength(2);
@@ -401,9 +388,9 @@ describe("projectBashoResults", () => {
       winnerRikishiId: "missing1",
       loserRikishiId: "missing2",
     });
-    world.competition.basho = { matches: [match] } as any;
+    world.competition.basho = makeMockBasho({ matches: [match] });
 
-    const basho = makeBashoResult();
+    const basho = mockBashoResult();
     const result = projectBashoResults(world, basho);
 
     expect(result.kinboshi).toHaveLength(0);
@@ -415,9 +402,9 @@ describe("projectBashoResults", () => {
       rikishi: new Map([["r1", r1]]),
       playerHeyaId: "player-heya",
     });
-    world.heyas.set("player-heya", { id: "player-heya", name: "Player Stable" } as any);
+    world.heyas.set("player-heya", makeMockHeya("player-heya", { name: "Player Stable" }));
 
-    const basho = makeBashoResult({ yusho: "r1" });
+    const basho = mockBashoResult({ yusho: "r1" });
     const result = projectBashoResults(world, basho);
 
     expect(result.isPlayerChampion).toBe(true);

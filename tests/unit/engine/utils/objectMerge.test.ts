@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { deepMerge, setNestedField } from "@/engine/utils/objectMerge";
+import { deepMerge, mergeEntityPatch, setNestedField } from "@/engine/utils/objectMerge";
 
 describe("objectMerge", () => {
   describe("deepMerge", () => {
@@ -46,6 +46,30 @@ describe("objectMerge", () => {
       const target = { a: 1 };
       const source = { a: { b: 2 } };
       expect(deepMerge(target, source)).toEqual({ a: { b: 2 } });
+    });
+  });
+
+  describe("mergeEntityPatch", () => {
+    it("applies a typed deep partial while preserving the concrete entity type", () => {
+      interface Entity {
+        stats: { power: number; speed: number };
+        nested: { record: Record<string, { wins: number; losses: number }> };
+      }
+      const base: Entity = {
+        stats: { power: 50, speed: 50 },
+        nested: { record: { opponent: { wins: 1, losses: 2 } } },
+      };
+
+      const merged = mergeEntityPatch<Entity>(base, {
+        stats: { power: 80 },
+        nested: { record: { opponent: { wins: 2 } } },
+      });
+
+      expect(merged).toEqual({
+        stats: { power: 80, speed: 50 },
+        nested: { record: { opponent: { wins: 2, losses: 2 } } },
+      });
+      expect(base.stats.power).toBe(50);
     });
   });
 

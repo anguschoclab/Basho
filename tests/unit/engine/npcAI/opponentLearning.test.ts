@@ -152,11 +152,11 @@ describe("onBoutResolvedOpponentModels", () => {
     // east won by yorikiri (belt) — heya-b's model of east gains a belt count.
     const modelOfEast =
       impact.entities?.oyakataUpdates?.get("oya-b")?.memory?.opponentModels?.["east"];
-    expect(modelOfEast?.familyCounts.belt).toBeGreaterThanOrEqual(1);
+    expect(modelOfEast?.familyCounts?.belt).toBeGreaterThanOrEqual(1);
     // west lost while resolved with YOTSU_BELT — heya-a's model of west gains a belt count.
     const modelOfWest =
       impact.entities?.oyakataUpdates?.get("oya-a")?.memory?.opponentModels?.["west"];
-    expect(modelOfWest?.familyCounts.belt).toBeGreaterThanOrEqual(1);
+    expect(modelOfWest?.familyCounts?.belt).toBeGreaterThanOrEqual(1);
   });
 
   it("skips the player-owned heya (no AI memory for the player)", () => {

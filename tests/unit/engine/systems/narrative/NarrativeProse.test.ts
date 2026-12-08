@@ -22,6 +22,8 @@ import {
 import { BardEngine } from "@/engine/bard/BardEngine";
 import { SeededRNG } from "@/engine/core/rng";
 import type { CombatArchetype } from "@/engine/types/combat";
+import type { ScandalBand } from "@/engine/narrative/NarrativeBands";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 vi.mock("@/engine/bard/BardEngine", () => ({
   BardEngine: {
@@ -42,7 +44,7 @@ describe("NarrativeProse", () => {
       vi.mocked(BardEngine.resolve).mockReturnValue({
         text: "Mock Text",
         id: "mock_id",
-        path: "mock.path" as any,
+        path: "mock.path",
       });
 
       const testCases = [
@@ -54,7 +56,7 @@ describe("NarrativeProse", () => {
       ] as const;
 
       for (const { input, expected } of testCases) {
-        getPotentialInfo(rng, input as any);
+        getPotentialInfo(rng, input);
         expect(BardEngine.resolve).toHaveBeenCalledWith(
           rng,
           `rikishi.descriptors.potential.${expected}.label`
@@ -72,7 +74,7 @@ describe("NarrativeProse", () => {
       vi.mocked(BardEngine.resolve).mockReturnValue({
         text: "Mock Scandal",
         id: "mock_id",
-        path: "mock.path" as any,
+        path: "mock.path",
       });
 
       const testCases = [
@@ -84,7 +86,7 @@ describe("NarrativeProse", () => {
       ] as const;
 
       for (const { input, expected } of testCases) {
-        getScandalLabel(rng, input as any);
+        getScandalLabel(rng, input);
         expect(BardEngine.resolve).toHaveBeenCalledWith(
           rng,
           `system.descriptors.bands.scandal.${expected}`
@@ -96,9 +98,12 @@ describe("NarrativeProse", () => {
       vi.mocked(BardEngine.resolve).mockReturnValue({
         text: "Fallback",
         id: "mock_id",
-        path: "mock.path" as any,
+        path: "mock.path",
       });
-      getScandalLabel(rng, "unknown_band" as any);
+      getScandalLabel(
+        rng,
+        malformedInput<ScandalBand>("unknown_band", "unknown scandal bands fall back to their raw key")
+      );
       expect(BardEngine.resolve).toHaveBeenCalledWith(
         rng,
         `system.descriptors.bands.scandal.unknown_band`
@@ -111,7 +116,7 @@ describe("NarrativeProse", () => {
       vi.mocked(BardEngine.resolve).mockReturnValue({
         text: "Mock Archetype",
         id: "mock_id",
-        path: "mock.path" as any,
+        path: "mock.path",
       });
 
       const testCases = [
@@ -120,7 +125,7 @@ describe("NarrativeProse", () => {
         { input: "trickster", expected: "Acrobatic_Trickster" },
         { input: "giant", expected: "Immovable_Mountain" },
         { input: "hybrid", expected: "All_Rounder" },
-        { input: "unknown" as CombatArchetype, expected: "All_Rounder" },
+        { input: malformedInput<CombatArchetype>("unknown", "unknown archetypes fall back to All_Rounder"), expected: "All_Rounder" },
       ] as const;
 
       for (const { input, expected } of testCases) {
@@ -142,19 +147,19 @@ describe("NarrativeProse", () => {
       vi.mocked(BardEngine.resolve).mockReturnValue({
         text: "Mock Resolve",
         id: "mock_id",
-        path: "mock.path" as any,
+        path: "mock.path",
       });
 
-      getFatigueLabel(rng, "exhausted" as any);
+      getFatigueLabel(rng, "exhausted");
       expect(BardEngine.resolve).toHaveBeenCalledWith(
         rng,
         `system.descriptors.bands.fatigue.exhausted`
       );
 
-      getRivalryHeatLabel(rng, "grudge" as any);
+      getRivalryHeatLabel(rng, "heated");
       expect(BardEngine.resolve).toHaveBeenCalledWith(
         rng,
-        `system.descriptors.bands.rivalry.grudge`
+        `system.descriptors.bands.rivalry.heated`
       );
 
       hydrateDescriptor(rng, "condition", "prime");
@@ -173,16 +178,16 @@ describe("NarrativeProse", () => {
     it("maps aliases for specific stats and falls back to simple label if text is empty", () => {
       vi.mocked(BardEngine.resolve).mockImplementation((_rng, path) => {
         if (path.includes("rikishi.stats")) {
-          return { text: "", id: "mock_id", path: "mock.path" as any };
+          return { text: "", id: "mock_id", path: "mock.path" };
         }
-        return { text: "Fallback Label", id: "mock_id", path: "mock.path" as any };
+        return { text: "Fallback Label", id: "mock_id", path: "mock.path" };
       });
 
-      const result = getStatProse(rng, "strength", "legendary" as any);
-      expect(BardEngine.resolve).toHaveBeenCalledWith(rng, "rikishi.stats.power.legendary");
+      const result = getStatProse(rng, "strength", "exceptional");
+      expect(BardEngine.resolve).toHaveBeenCalledWith(rng, "rikishi.stats.power.exceptional");
       expect(BardEngine.resolve).toHaveBeenCalledWith(
         rng,
-        "system.descriptors.bands.stats.legendary"
+        "system.descriptors.bands.stats.exceptional"
       );
       expect(result).toBe("Fallback Label");
     });
@@ -190,13 +195,13 @@ describe("NarrativeProse", () => {
     it("returns resolved text if available", () => {
       vi.mocked(BardEngine.resolve).mockImplementation((_rng, path) => {
         if (path.includes("rikishi.stats")) {
-          return { text: "Specific Prose", id: "mock_id", path: "mock.path" as any };
+          return { text: "Specific Prose", id: "mock_id", path: "mock.path" };
         }
-        return { text: "Fallback Label", id: "mock_id", path: "mock.path" as any };
+        return { text: "Fallback Label", id: "mock_id", path: "mock.path" };
       });
 
-      const result = getStatProse(rng, "speed", "abysmal" as any);
-      expect(BardEngine.resolve).toHaveBeenCalledWith(rng, "rikishi.stats.speed.abysmal");
+      const result = getStatProse(rng, "speed", "struggling");
+      expect(BardEngine.resolve).toHaveBeenCalledWith(rng, "rikishi.stats.speed.struggling");
       expect(result).toBe("Specific Prose");
     });
   });
@@ -206,55 +211,55 @@ describe("NarrativeProse", () => {
       vi.mocked(BardEngine.resolve).mockReturnValue({
         text: "Mocked",
         id: "mock_id",
-        path: "mock.path" as any,
+        path: "mock.path",
       });
 
-      getStatLabel(rng, "legendary" as any);
+      getStatLabel(rng, "exceptional");
       expect(BardEngine.resolve).toHaveBeenCalledWith(
         rng,
-        "system.descriptors.bands.stats.legendary"
+        "system.descriptors.bands.stats.exceptional"
       );
 
-      getMomentumLabel(rng, "unstoppable" as any);
+      getMomentumLabel(rng, "on_fire");
       expect(BardEngine.resolve).toHaveBeenCalledWith(
         rng,
-        "system.descriptors.bands.momentum.unstoppable"
+        "system.descriptors.bands.momentum.on_fire"
       );
 
-      getPrizeLabel(rng, "yusho" as any);
-      expect(BardEngine.resolve).toHaveBeenCalledWith(rng, "system.descriptors.bands.prizes.yusho");
+      getPrizeLabel(rng, "grand");
+      expect(BardEngine.resolve).toHaveBeenCalledWith(rng, "system.descriptors.bands.prizes.grand");
 
-      getTraitLabel(rng, "iron_will" as any);
+      getTraitLabel(rng, "dominant");
       expect(BardEngine.resolve).toHaveBeenCalledWith(
         rng,
-        "system.descriptors.bands.traits.iron_will"
+        "system.descriptors.bands.traits.dominant"
       );
 
-      getAgeLabel(rng, "veteran" as any);
+      getAgeLabel(rng, "veteran");
       expect(BardEngine.resolve).toHaveBeenCalledWith(rng, "system.descriptors.bands.age.veteran");
 
-      getExperienceLabel(rng, "seasoned" as any);
+      getExperienceLabel(rng, "seasoned");
       expect(BardEngine.resolve).toHaveBeenCalledWith(
         rng,
         "system.descriptors.bands.experience.seasoned"
       );
 
-      getWeightLabel(rng, "heavy" as any);
-      expect(BardEngine.resolve).toHaveBeenCalledWith(rng, "system.descriptors.bands.weight.heavy");
+      getWeightLabel(rng, "powerful");
+      expect(BardEngine.resolve).toHaveBeenCalledWith(rng, "system.descriptors.bands.weight.powerful");
 
-      getHeightLabel(rng, "tall" as any);
+      getHeightLabel(rng, "tall");
       expect(BardEngine.resolve).toHaveBeenCalledWith(rng, "system.descriptors.bands.height.tall");
 
-      getReputationLabel(rng, "respected" as any);
+      getReputationLabel(rng, "respected");
       expect(BardEngine.resolve).toHaveBeenCalledWith(
         rng,
         "system.descriptors.bands.reputation.respected"
       );
 
-      getInjurySeverityLabel(rng, "minor" as any);
-      expect(BardEngine.resolve).toHaveBeenCalledWith(rng, "system.descriptors.bands.injury.minor");
+      getInjurySeverityLabel(rng, "mild");
+      expect(BardEngine.resolve).toHaveBeenCalledWith(rng, "system.descriptors.bands.injury.mild");
 
-      getWinRateLabel(rng, "dominant" as any);
+      getWinRateLabel(rng, "dominant");
       expect(BardEngine.resolve).toHaveBeenCalledWith(
         rng,
         "system.descriptors.bands.winrate.dominant"

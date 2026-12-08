@@ -87,12 +87,12 @@ describe("checkTriggeredDrama — NPC crisis eligibility", () => {
       id: c1?.id,
       type: c1?.type,
       title: c1?.title,
-      options: c1?.options.map((o) => o.id),
+      options: c1?.options?.map((o) => o.id),
     }).toEqual({
       id: c2?.id,
       type: c2?.type,
       title: c2?.title,
-      options: c2?.options.map((o) => o.id),
+      options: c2?.options?.map((o) => o.id),
     });
   });
 });

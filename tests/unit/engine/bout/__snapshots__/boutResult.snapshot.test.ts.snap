@@ -4,8 +4,8 @@ exports[`BoutResult snapshot > BoutResult shape snapshot 1`] = `
 {
   "archetypeMatchup": {
     "counterActivated": true,
-    "eastArchetype": "all_rounder",
-    "westArchetype": "all_rounder",
+    "eastArchetype": "hybrid",
+    "westArchetype": "hybrid",
   },
   "boutId": "test-001",
   "day": 1,
@@ -22,7 +22,7 @@ exports[`BoutResult snapshot > BoutResult shape snapshot 1`] = `
       "clock": 0,
       "data": {
         "contactPoint": "chest",
-        "eastArchetype": "all_rounder",
+        "eastArchetype": "hybrid",
         "eastPower": 50.3,
         "eastTachiaiBonus": 0,
         "intensity": "even",
@@ -30,7 +30,7 @@ exports[`BoutResult snapshot > BoutResult shape snapshot 1`] = `
         "speedRating": 50,
         "tachiaiType": "chest_clash",
         "tachiaiWinner": "east",
-        "westArchetype": "all_rounder",
+        "westArchetype": "hybrid",
         "westPower": 46.5,
         "westTachiaiBonus": 0,
       },

@@ -5,7 +5,7 @@
  * Provides a fluent API for building impacts without manually constructing the structure.
  */
 
-import type { Id } from "@/engine/types/common";
+import type { DeepPartial, Id } from "@/engine/types/common";
 import type { Heya } from "@/engine/types/heya";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { RetiredRikishiSummary } from "@/engine/types/history";
@@ -110,17 +110,17 @@ export class ImpactBuilder {
   private setEntityUpdate<T>(
     field: string,
     id: string,
-    update: Partial<T>,
+    update: DeepPartial<T>,
     useDeepMerge = false
   ): ImpactBuilder {
-    const map = this.ensureEntityMap<Partial<T>>(field);
+    const map = this.ensureEntityMap<DeepPartial<T>>(field);
     const existing = map.get(id);
     const merged = existing
       ? useDeepMerge
         ? (deepMerge(existing as Record<string, unknown>, update as Record<string, unknown>) as T)
         : { ...existing, ...update }
       : update;
-    map.set(id, merged as Partial<T>);
+    map.set(id, merged as DeepPartial<T>);
     return this;
   }
 
@@ -140,14 +140,14 @@ export class ImpactBuilder {
   /**
    * Add a partial heya update to the impact.
    */
-  updateHeya(id: string, update: Partial<Heya>): ImpactBuilder {
+  updateHeya(id: string, update: DeepPartial<Heya>): ImpactBuilder {
     return this.setEntityUpdate("heyaUpdates", id, update);
   }
 
   /**
    * Add a partial rikishi update to the impact.
    */
-  updateRikishi(id: string, update: Partial<Rikishi>): ImpactBuilder {
+  updateRikishi(id: string, update: DeepPartial<Rikishi>): ImpactBuilder {
     return this.setEntityUpdate("rikishiUpdates", id, update, true);
   }
 
@@ -161,7 +161,7 @@ export class ImpactBuilder {
   /**
    * Add a partial oyakata update to the impact.
    */
-  updateOyakata(id: string, update: Partial<Oyakata>): ImpactBuilder {
+  updateOyakata(id: string, update: DeepPartial<Oyakata>): ImpactBuilder {
     return this.setEntityUpdate("oyakataUpdates", id, update);
   }
 
@@ -194,14 +194,14 @@ export class ImpactBuilder {
   /**
    * Add a partial training state update to the impact.
    */
-  updateTrainingState(id: string, update: Partial<HeyaTrainingState>): ImpactBuilder {
+  updateTrainingState(id: string, update: DeepPartial<HeyaTrainingState>): ImpactBuilder {
     return this.setEntityUpdate("trainingStateUpdates", id, update, true);
   }
 
   /**
    * Add a partial myoseki stock update to the impact.
    */
-  updateMyosekiStock(id: string, update: Partial<MyosekiStock>): ImpactBuilder {
+  updateMyosekiStock(id: string, update: DeepPartial<MyosekiStock>): ImpactBuilder {
     return this.setEntityUpdate("myosekiUpdates", id, update);
   }
 
@@ -215,7 +215,7 @@ export class ImpactBuilder {
   /**
    * Add a partial staff update to the impact.
    */
-  updateStaff(id: string, update: Partial<Staff>): ImpactBuilder {
+  updateStaff(id: string, update: DeepPartial<Staff>): ImpactBuilder {
     return this.setEntityUpdate("staffUpdates", id, update);
   }
 
@@ -533,17 +533,17 @@ export class ImpactBuilder {
         switch (key) {
           case "heyaUpdates":
             for (const [id, update] of map as Map<string, unknown>) {
-              this.updateHeya(id, update as Partial<Heya>);
+              this.updateHeya(id, update as DeepPartial<Heya>);
             }
             break;
           case "rikishiUpdates":
             for (const [id, update] of map as Map<string, unknown>) {
-              this.updateRikishi(id, update as Partial<Rikishi>);
+              this.updateRikishi(id, update as DeepPartial<Rikishi>);
             }
             break;
           case "oyakataUpdates":
             for (const [id, update] of map as Map<string, unknown>) {
-              this.updateOyakata(id, update as Partial<Oyakata>);
+              this.updateOyakata(id, update as DeepPartial<Oyakata>);
             }
             break;
           case "sponsorUpdates":
@@ -558,17 +558,17 @@ export class ImpactBuilder {
             break;
           case "trainingStateUpdates":
             for (const [id, update] of map as Map<string, unknown>) {
-              this.updateTrainingState(id, update as Partial<HeyaTrainingState>);
+              this.updateTrainingState(id, update as DeepPartial<HeyaTrainingState>);
             }
             break;
           case "myosekiUpdates":
             for (const [id, update] of map as Map<string, unknown>) {
-              this.updateMyosekiStock(id, update as Partial<MyosekiStock>);
+              this.updateMyosekiStock(id, update as DeepPartial<MyosekiStock>);
             }
             break;
           case "staffUpdates":
             for (const [id, update] of map as Map<string, unknown>) {
-              this.updateStaff(id, update as Partial<Staff>);
+              this.updateStaff(id, update as DeepPartial<Staff>);
             }
             break;
           case "historicalRikishiUpdates":
@@ -834,7 +834,7 @@ export function worldWithQueuedFields(world: WorldState, builder: ImpactBuilder)
 /**
  * Convenience function to create a simple heya update impact.
  */
-export function updateHeyaImpact(id: string, update: Partial<Heya>, source: string): StateImpact {
+export function updateHeyaImpact(id: string, update: DeepPartial<Heya>, source: string): StateImpact {
   return createImpactBuilder(source).updateHeya(id, update).build();
 }
 
@@ -843,7 +843,7 @@ export function updateHeyaImpact(id: string, update: Partial<Heya>, source: stri
  */
 export function updateRikishiImpact(
   id: string,
-  update: Partial<Rikishi>,
+  update: DeepPartial<Rikishi>,
   source: string
 ): StateImpact {
   return createImpactBuilder(source).updateRikishi(id, update).build();
