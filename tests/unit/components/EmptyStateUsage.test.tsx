@@ -34,15 +34,18 @@ vi.mock("@/presenters/projections/heyaProjections", () => ({
 }));
 
 import { useGame } from "@/state/game/useGame";
+import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import type { GameState } from "@/state/game/gameTypes";
 
-function mockState(state: any) {
-  vi.mocked(useGame).mockReturnValue({ state } as any);
+function mockState(state: Partial<GameState>) {
+  vi.mocked(useGame).mockReturnValue(mockGameContext({ state }));
 }
 
 describe("EmptyState usage in dashboard widgets", () => {
   it("EventFeed renders 'No recent events' message when empty", () => {
     mockState({
-      workerWorld: { events: { log: [] } },
+      world: makeMockWorld(),
     });
     render(<EventFeed />);
     expect(screen.getByText("No recent events")).toBeTruthy();
@@ -50,7 +53,7 @@ describe("EmptyState usage in dashboard widgets", () => {
 
   it("StableHealthWidget renders 'No stable selected' when no heya", () => {
     mockState({
-      world: { heyas: new Map() },
+      world: { ...makeMockWorld(), heyas: new Map() },
       playerHeyaId: null,
     });
     render(<StableHealthWidget />);

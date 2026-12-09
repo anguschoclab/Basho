@@ -8,9 +8,10 @@ vi.mock("@/state/game/useGame", () => ({
 }));
 
 import { useGame } from "@/state/game/useGame";
+import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
 
 function renderTicker(digest: UIDigest | null) {
-  vi.mocked(useGame).mockReturnValue({ digest } as any);
+  vi.mocked(useGame).mockReturnValue(mockGameContext({ digest }));
   return render(<InboxNewsTicker />);
 }
 

@@ -9,6 +9,7 @@ import { render, screen, fireEvent, cleanup, act, waitFor } from "@testing-libra
 import { GlobalEntitySearch } from "@/components/layout/GlobalEntitySearch";
 import { onFocusGlobalSearch, focusGlobalSearch } from "@/components/shared/searchFocusSignal";
 import { useGame } from "@/state/game/useGame";
+import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
 import { searchEntities } from "@/presenters/projections/entitySearchProjections";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { WorldState } from "@/engine/types/world";
@@ -122,9 +123,7 @@ function resultsOf(partial: Partial<EntitySearchResults> = {}): EntitySearchResu
 }
 
 function mockContext(world: WorldState | null, playerHeyaId = "h1") {
-  vi.mocked(useGame).mockReturnValue({
-    state: { world, playerHeyaId },
-  } as any);
+  vi.mocked(useGame).mockReturnValue(mockGameContext({ state: { world, playerHeyaId } }));
 }
 
 describe("GlobalEntitySearch", () => {

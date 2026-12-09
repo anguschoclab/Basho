@@ -19,9 +19,14 @@ vi.mock("@/components/shared/ClickableName", () => ({
 }));
 
 import { useGame } from "@/state/game/useGame";
+import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
+import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
+import type { WorldState } from "@/engine/types/world";
 
-function mockState(world: any) {
-  vi.mocked(useGame).mockReturnValue({ state: { world } } as any);
+function mockState(worldOverrides: Partial<WorldState>) {
+  vi.mocked(useGame).mockReturnValue(
+    mockGameContext({ state: { world: { ...makeMockWorld(), ...worldOverrides } } })
+  );
 }
 
 function renderWithProvider(ui: React.ReactElement) {
@@ -34,6 +39,7 @@ describe("PreBashoAssessment", () => {
       cyclePhase: "pre_basho",
       runtime: {
         preBashoAssessment: {
+          assessedAtWeek: 4,
           withdrawalsThisAssessment: 2,
           overallHealthScore: 60,
           rikishiAssessments: new Map(),
@@ -51,6 +57,7 @@ describe("PreBashoAssessment", () => {
       cyclePhase: "pre_basho",
       runtime: {
         preBashoAssessment: {
+          assessedAtWeek: 4,
           withdrawalsThisAssessment: 0,
           overallHealthScore: 90,
           rikishiAssessments: new Map(),
@@ -78,6 +85,7 @@ describe("PreBashoAssessment", () => {
       cyclePhase: "active_basho",
       runtime: {
         preBashoAssessment: {
+          assessedAtWeek: 4,
           withdrawalsThisAssessment: 1,
           overallHealthScore: 50,
           rikishiAssessments: new Map(),
@@ -92,6 +100,7 @@ describe("PreBashoAssessment", () => {
   it("renders health score badge when assessment has rikishi assessments", () => {
     const assessments = new Map();
     assessments.set("r1", {
+      rikishiId: "r1",
       injuryRisk: "low",
       withdrawalRecommended: false,
       recommendedFocus: "normal",
@@ -101,13 +110,14 @@ describe("PreBashoAssessment", () => {
       cyclePhase: "pre_basho",
       runtime: {
         preBashoAssessment: {
+          assessedAtWeek: 4,
           withdrawalsThisAssessment: 0,
           overallHealthScore: 75,
           rikishiAssessments: assessments,
         },
         interimDaysRemaining: 3,
       },
-      rikishi: new Map([["r1", { id: "r1", shikona: "TestRikishi" }]]),
+      rikishi: new Map([["r1", mockRikishi("r1", { shikona: "TestRikishi" })]]),
     });
     renderWithProvider(<PreBashoAssessmentPanel />);
     expect(screen.getByText("75%")).toBeTruthy();
@@ -118,6 +128,7 @@ describe("PreBashoAssessment", () => {
       cyclePhase: "pre_basho",
       runtime: {
         preBashoAssessment: {
+          assessedAtWeek: 4,
           withdrawalsThisAssessment: 0,
           overallHealthScore: 80,
           rikishiAssessments: new Map(),

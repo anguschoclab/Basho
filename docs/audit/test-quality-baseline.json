@@ -2,27 +2,27 @@
   "schemaVersion": 1,
   "scope": {
     "root": "tests",
-    "fileCount": 1366
+    "fileCount": 1368
   },
   "totals": {
-    "assertionAny": 1411,
+    "assertionAny": 1328,
     "assertionNever": 681,
     "assertionUnknown": 2,
-    "unknownDoubleAssertion": 812,
-    "anyParameter": 313,
-    "anyVariableOrProperty": 90,
+    "unknownDoubleAssertion": 776,
+    "anyParameter": 309,
+    "anyVariableOrProperty": 89,
     "anyReturn": 18,
-    "anyTypeReference": 121,
+    "anyTypeReference": 120,
     "tsExpectError": 7,
     "tsExpectErrorWithoutReason": 1,
     "nonNullAssertion": 2445,
-    "positiveBareToHaveBeenCalled": 87,
+    "positiveBareToHaveBeenCalled": 75,
     "negativeBareToHaveBeenCalled": 98,
-    "cardinalityOnlyInvocation": 80,
-    "argumentCheckedInvocation": 291,
+    "cardinalityOnlyInvocation": 81,
+    "argumentCheckedInvocation": 294,
     "toBeDefined": 1263,
     "toBeDefinedRedundantNarrowing": 222,
-    "expectCalls": 19067,
+    "expectCalls": 19102,
     "soleToBeDefinedFile": 10,
     "localFactoryDefinitions": 228
   },
@@ -512,6 +512,28 @@
       "localFactoryDefinitions": 0
     },
     "tests/helpers/utils/malformedInput.ts": {
+      "assertionAny": 0,
+      "assertionNever": 0,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 0,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "toBeDefined": 0,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 0,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
+    "tests/helpers/utils/mockGameContext.ts": {
       "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
@@ -3548,11 +3570,11 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/components/DigestWidget.test.tsx": {
-      "assertionAny": 24,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
-      "anyParameter": 1,
+      "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
       "anyTypeReference": 0,
@@ -3570,11 +3592,11 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/components/EmptyStateUsage.test.tsx": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
-      "anyParameter": 1,
+      "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
       "anyTypeReference": 0,
@@ -3812,7 +3834,7 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/components/InboxNewsTicker.advisor.test.tsx": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -3834,7 +3856,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/components/InboxNewsTicker.test.tsx": {
-      "assertionAny": 7,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -4032,11 +4054,11 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/components/PreBashoAssessment.test.tsx": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
-      "anyParameter": 1,
+      "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
       "anyTypeReference": 0,
@@ -4076,7 +4098,7 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/components/RequireWorld.test.tsx": {
-      "assertionAny": 3,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -5704,7 +5726,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/components/layout/GlobalEntitySearch.test.tsx": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -13910,14 +13932,14 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/engine/economy/SponsorshipService.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
-      "unknownDoubleAssertion": 35,
-      "anyParameter": 1,
-      "anyVariableOrProperty": 1,
+      "unknownDoubleAssertion": 1,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
       "anyReturn": 0,
-      "anyTypeReference": 1,
+      "anyTypeReference": 0,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
       "nonNullAssertion": 0,
@@ -23084,10 +23106,10 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/tick/basho.pipeline.test.ts": {
-      "assertionAny": 23,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
-      "unknownDoubleAssertion": 2,
+      "unknownDoubleAssertion": 0,
       "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
@@ -23101,7 +23123,7 @@
       "argumentCheckedInvocation": 0,
       "toBeDefined": 2,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 17,
+      "expectCalls": 19,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -24448,7 +24470,7 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/engine/tick/pipelineRunner.test.ts": {
-      "assertionAny": 20,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -24459,13 +24481,13 @@
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
       "nonNullAssertion": 0,
-      "positiveBareToHaveBeenCalled": 12,
+      "positiveBareToHaveBeenCalled": 0,
       "negativeBareToHaveBeenCalled": 0,
       "cardinalityOnlyInvocation": 0,
-      "argumentCheckedInvocation": 1,
+      "argumentCheckedInvocation": 4,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 25,
+      "expectCalls": 23,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -26885,7 +26907,7 @@
       "argumentCheckedInvocation": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 76,
+      "expectCalls": 93,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -26930,6 +26952,28 @@
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
       "expectCalls": 2,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
+    "tests/unit/helpers/mockGameContext.test.ts": {
+      "assertionAny": 0,
+      "assertionNever": 0,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 0,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 1,
+      "argumentCheckedInvocation": 0,
+      "toBeDefined": 0,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 18,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -30080,5 +30124,5 @@
       "localFactoryDefinitions": 0
     }
   },
-  "generatedAt": "2026-12-08T04:58:30.628Z"
+  "generatedAt": "2026-12-09T07:34:23.528Z"
 }

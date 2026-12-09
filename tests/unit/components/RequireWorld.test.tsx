@@ -3,6 +3,8 @@ import { render, renderHook } from "@testing-library/react";
 import { RequireWorld } from "@/components/app-shell/RequireWorld";
 import { useRequireWorld } from "@/hooks/useRequireWorld";
 import { useGame } from "@/state/game/useGame";
+import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
+import { makeMockWorld } from "@tests/unit/engine/utils";
 
 vi.mock("@/state/game/useGame", () => ({
   useGame: vi.fn(),
@@ -23,12 +25,12 @@ vi.mock("react", async () => {
   };
 });
 
-const noAutosaveGame = (world: unknown) =>
-  ({
-    state: { world },
+const noAutosaveGame = (worldLoaded: boolean) =>
+  mockGameContext({
+    state: { world: worldLoaded ? makeMockWorld() : null },
     hasAutosave: () => false,
     loadFromAutosave: () => false,
-  }) as any;
+  });
 
 describe("useRequireWorld", () => {
   beforeEach(() => {
@@ -36,47 +38,43 @@ describe("useRequireWorld", () => {
   });
 
   it("returns true when world exists", () => {
-    vi.mocked(useGame).mockReturnValue(noAutosaveGame({ year: 1 }));
+    vi.mocked(useGame).mockReturnValue(noAutosaveGame(true));
     const { result } = renderHook(() => useRequireWorld());
     expect(result.current).toBe(true);
   });
 
   it("returns false when world is null", () => {
-    vi.mocked(useGame).mockReturnValue(noAutosaveGame(null));
+    vi.mocked(useGame).mockReturnValue(noAutosaveGame(false));
     const { result } = renderHook(() => useRequireWorld());
     expect(result.current).toBe(false);
   });
 
   it("calls navigate when world is null and no autosave exists", () => {
-    vi.mocked(useGame).mockReturnValue(noAutosaveGame(null));
+    vi.mocked(useGame).mockReturnValue(noAutosaveGame(false));
     renderHook(() => useRequireWorld());
     expect(mockNavigate).toHaveBeenCalledWith({ to: "/main-menu", replace: true });
   });
 
   it("restores autosave instead of navigating when a save exists", () => {
     const loadFromAutosave = vi.fn(() => true);
-    vi.mocked(useGame).mockReturnValue({
-      state: { world: null },
-      hasAutosave: () => true,
-      loadFromAutosave,
-    } as any);
+    vi.mocked(useGame).mockReturnValue(
+      mockGameContext({ state: { world: null }, hasAutosave: () => true, loadFromAutosave })
+    );
     renderHook(() => useRequireWorld());
     expect(loadFromAutosave).toHaveBeenCalledTimes(1);
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
   it("navigates when autosave exists but fails to load", () => {
-    vi.mocked(useGame).mockReturnValue({
-      state: { world: null },
-      hasAutosave: () => true,
-      loadFromAutosave: () => false,
-    } as any);
+    vi.mocked(useGame).mockReturnValue(
+      mockGameContext({ state: { world: null }, hasAutosave: () => true, loadFromAutosave: () => false })
+    );
     renderHook(() => useRequireWorld());
     expect(mockNavigate).toHaveBeenCalledWith({ to: "/main-menu", replace: true });
   });
 
   it("does not call navigate when world exists", () => {
-    vi.mocked(useGame).mockReturnValue(noAutosaveGame({ year: 1 }));
+    vi.mocked(useGame).mockReturnValue(noAutosaveGame(true));
     renderHook(() => useRequireWorld());
     expect(mockNavigate).not.toHaveBeenCalled();
   });
@@ -88,7 +86,7 @@ describe("RequireWorld", () => {
   });
 
   it("renders children when world is present", () => {
-    vi.mocked(useGame).mockReturnValue(noAutosaveGame({ year: 1 }));
+    vi.mocked(useGame).mockReturnValue(noAutosaveGame(true));
     const { getByText } = render(
       <RequireWorld>
         <div>Hello World</div>
@@ -98,7 +96,7 @@ describe("RequireWorld", () => {
   });
 
   it("renders the loader (not children) when world is null", () => {
-    vi.mocked(useGame).mockReturnValue(noAutosaveGame(null));
+    vi.mocked(useGame).mockReturnValue(noAutosaveGame(false));
     const { queryByText } = render(
       <RequireWorld>
         <div>Hello World</div>
