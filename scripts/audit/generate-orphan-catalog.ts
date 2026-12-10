@@ -62,18 +62,35 @@ function domainOf(file: string): string {
   return srcIdx >= 0 && parts[srcIdx + 1] ? parts[srcIdx + 1] : parts[0];
 }
 
+const PRIORITY_ORDER: Record<string, number> = {
+  P0: 0,
+  P1: 1,
+  P2: 2,
+  P3: 3,
+};
+
+function priorityRank(priority: string): number {
+  return PRIORITY_ORDER[priority] ?? Number.MAX_SAFE_INTEGER;
+}
+
+function compareCatalogEntries(a: BaselineEntry, b: BaselineEntry): number {
+  if (a.status !== b.status) return a.status === "genuine" ? -1 : 1;
+  const domainCompare = domainOf(a.file).localeCompare(domainOf(b.file));
+  if (domainCompare !== 0) return domainCompare;
+  return a.id.localeCompare(b.id);
+}
+
 /** Builds the catalog markdown from raw inputs — pure, no fs reads. */
 export function buildCatalog(
   entries: BaselineEntry[],
   intentional: Record<string, string>,
   genuine: Record<string, string>
 ): string {
-  const byDomain = new Map<string, BaselineEntry[]>();
+  const byPriority = new Map<string, BaselineEntry[]>();
   for (const e of entries) {
-    const d = domainOf(e.file);
-    const list = byDomain.get(d) ?? [];
+    const list = byPriority.get(e.priority) ?? [];
     list.push(e);
-    byDomain.set(d, list);
+    byPriority.set(e.priority, list);
   }
 
   const totalGenuine = entries.filter((e) => e.status === "genuine").length;
@@ -89,19 +106,22 @@ export function buildCatalog(
     `\`genuine\` (confirmed dead, \`ORPH-####\` tracked). Currently **${totalGenuine} genuine** — the`,
     "burn-down deleted superseded duplicates and wired unique capabilities into live paths.",
     "",
+    "**Ordering** — priority-first (`P0` → `P3`); within each priority, genuine entries",
+    "come first, then domain and ORPH id.",
+    "",
   ];
 
-  for (const [domain, domainEntries] of [...byDomain.entries()].sort(([a], [b]) =>
-    a.localeCompare(b)
+  for (const [priority, priorityEntries] of [...byPriority.entries()].sort(
+    ([a], [b]) => priorityRank(a) - priorityRank(b) || a.localeCompare(b)
   )) {
-    const genuineCount = domainEntries.filter((e) => e.status === "genuine").length;
-    lines.push(`## ${domain} — ${domainEntries.length} entries (${genuineCount} genuine)`, "");
-    lines.push("| ID | Symbol | Status | What it does | Verdict |");
-    lines.push("|---|---|---|---|---|");
-    for (const e of [...domainEntries].sort((a, b) => a.id.localeCompare(b.id))) {
+    const genuineCount = priorityEntries.filter((e) => e.status === "genuine").length;
+    lines.push(`## ${priority} — ${priorityEntries.length} entries (${genuineCount} genuine)`, "");
+    lines.push("| ID | Domain | Symbol | Status | What it does | Verdict |");
+    lines.push("|---|---|---|---|---|---|");
+    for (const e of [...priorityEntries].sort(compareCatalogEntries)) {
       const key = `${e.file}:${e.symbol}`;
       const verdict = intentional[key] ?? genuine[key] ?? "(unclassified)";
-      lines.push(`| ${e.id} | \`${e.symbol}\` | ${e.status} | — | ${verdict} |`);
+      lines.push(`| ${e.id} | ${domainOf(e.file)} | \`${e.symbol}\` | ${e.status} | — | ${verdict} |`);
     }
     lines.push("");
   }

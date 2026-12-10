@@ -53,14 +53,16 @@ describe("InboxNewsTicker", () => {
   });
 
   it("returns null when no sections", () => {
-    vi.mocked(useGame).mockReturnValue({
-      digest: {
-        time: { label: "test" },
-        headline: "test",
-        counts: { trainingEvents: 0, injuries: 0, recoveries: 0, economy: 0, scouting: 0 },
-        sections: [],
-      },
-    });
+    vi.mocked(useGame).mockReturnValue(
+      mockGameContext({
+        digest: {
+          time: { label: "test" },
+          headline: "test",
+          counts: { trainingEvents: 0, injuries: 0, recoveries: 0, economy: 0, scouting: 0 },
+          sections: [],
+        },
+      })
+    );
     const { container } = render(<InboxNewsTicker />);
     expect(container.firstChild).toBeNull();
   });

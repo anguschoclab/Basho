@@ -2,8 +2,8 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { advanceOneDay } from "@/engine/tick/tickDaily";
 import { makeMockWorld, makeMockBasho, mockRikishi, makeMockHeya } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
-import type { MatchSchedule, BoutResult } from "@/engine/types/basho";
-import type { Rikishi } from "@/engine/types/rikishi";
+import type { MatchSchedule } from "@/engine/types/basho";
+import { makeMinimalBoutResult } from "@tests/helpers/boutTestHelpers";
 
 // Mock the world engine functions used by phase01_basho_bouts
 vi.mock("@/engine/core/world", () => ({
@@ -32,7 +32,7 @@ function makeBashoWorld(day = 1, overrides: Partial<WorldState> = {}): WorldStat
       eastRikishiId: "r-east",
       westRikishiId: "r-west",
       result: undefined,
-    } as MatchSchedule,
+    },
   ];
 
   const basho = makeMockBasho({ day, matches, isActive: true });
@@ -40,37 +40,33 @@ function makeBashoWorld(day = 1, overrides: Partial<WorldState> = {}): WorldStat
   return makeMockWorld({
     cyclePhase: "active_basho",
     competition: {
-      basho: basho as any,
+      basho,
     },
     currentBashoName: "hatsu",
     runtime: { daysSinceLastWeeklyTick: 0 },
     playerHeyaId: "heya-1",
     heyas: new Map([["heya-1", heya]]),
     rikishi: new Map([
-      ["r-east", east as unknown as Rikishi],
-      ["r-west", west as unknown as Rikishi],
+      ["r-east", east],
+      ["r-west", west],
     ]),
     calendar: {
       currentWeek: 1,
       month: 1,
       currentDay: 1,
-    } as any,
+    },
     ...overrides,
   });
 }
 
-const mockBoutResult: BoutResult = {
-  boutId: "d1-b0",
-  winner: "east" as any,
-  winnerRikishiId: "r-east",
-  loserRikishiId: "r-west",
-  kimarite: "yori-kiri" as any,
-  kimariteName: "yori-kiri",
-  stance: "migiyotsu" as any,
-  tachiaiWinner: "east" as any,
-  duration: 10,
-  upset: false,
-} as any;
+const mockBoutResult = makeMinimalBoutResult({ boutId: "d1-b0", duration: 10 });
+
+describe("basho pipeline fixture contract", () => {
+  it("uses canonical combat identifiers in the shared bout fixture", () => {
+    expect(mockBoutResult.kimarite).toBe("yorikiri");
+    expect(mockBoutResult.stance).toBe("migi-yotsu");
+  });
+});
 
 describe("P1.2: Basho pipeline — bout resolution in advanceOneDay", () => {
   beforeEach(() => {
@@ -80,9 +76,9 @@ describe("P1.2: Basho pipeline — bout resolution in advanceOneDay", () => {
   it("advanceOneDay during active_basho calls phase01_basho_bouts to simulate bouts", () => {
     const world = makeBashoWorld(1);
 
-    (worldEngine.simulateBoutsForDay as any).mockImplementation((w: WorldState) => {
+    vi.mocked(worldEngine.simulateBoutsForDay).mockImplementation((w: WorldState) => {
       const basho = w.competition.basho;
-      if (!basho) return { world: w };
+      if (!basho) return { world: w, results: [] };
       return {
         world: {
           ...w,
@@ -104,7 +100,7 @@ describe("P1.2: Basho pipeline — bout resolution in advanceOneDay", () => {
       };
     });
 
-    (worldEngine.advanceBashoDay as any).mockImplementation((w: WorldState) => ({
+    vi.mocked(worldEngine.advanceBashoDay).mockImplementation((w: WorldState) => ({
       ...w,
       competition: {
         ...w.competition,
@@ -126,7 +122,7 @@ describe("P1.2: Basho pipeline — bout resolution in advanceOneDay", () => {
   it("advanceOneDay during active_basho advances calendar in lockstep with basho day", () => {
     const world = makeBashoWorld(1);
 
-    (worldEngine.simulateBoutsForDay as any).mockImplementation((w: WorldState) => ({
+    vi.mocked(worldEngine.simulateBoutsForDay).mockImplementation((w: WorldState) => ({
       world: {
         ...w,
         competition: {
@@ -142,7 +138,7 @@ describe("P1.2: Basho pipeline — bout resolution in advanceOneDay", () => {
       results: [mockBoutResult],
     }));
 
-    (worldEngine.advanceBashoDay as any).mockImplementation((w: WorldState) => ({
+    vi.mocked(worldEngine.advanceBashoDay).mockImplementation((w: WorldState) => ({
       ...w,
       competition: {
         ...w.competition,
@@ -161,7 +157,7 @@ describe("P1.2: Basho pipeline — bout resolution in advanceOneDay", () => {
     const originalDay = world.competition.basho?.day;
     const originalMatches = world.competition.basho?.matches;
 
-    (worldEngine.simulateBoutsForDay as any).mockImplementation((w: WorldState) => ({
+    vi.mocked(worldEngine.simulateBoutsForDay).mockImplementation((w: WorldState) => ({
       world: {
         ...w,
         competition: {
@@ -171,7 +167,7 @@ describe("P1.2: Basho pipeline — bout resolution in advanceOneDay", () => {
       },
       results: [mockBoutResult],
     }));
-    (worldEngine.advanceBashoDay as any).mockImplementation((w: WorldState) => ({
+    vi.mocked(worldEngine.advanceBashoDay).mockImplementation((w: WorldState) => ({
       ...w,
       competition: {
         ...w.competition,
@@ -188,7 +184,7 @@ describe("P1.2: Basho pipeline — bout resolution in advanceOneDay", () => {
   it("advanceOneDay resolves bouts and updates standings", () => {
     const world = makeBashoWorld(1);
 
-    (worldEngine.simulateBoutsForDay as any).mockImplementation((w: WorldState) => {
+    vi.mocked(worldEngine.simulateBoutsForDay).mockImplementation((w: WorldState) => {
       const basho = w.competition.basho!;
       return {
         world: {
@@ -211,7 +207,7 @@ describe("P1.2: Basho pipeline — bout resolution in advanceOneDay", () => {
       };
     });
 
-    (worldEngine.advanceBashoDay as any).mockImplementation((w: WorldState) => ({
+    vi.mocked(worldEngine.advanceBashoDay).mockImplementation((w: WorldState) => ({
       ...w,
       competition: {
         ...w.competition,
@@ -234,7 +230,7 @@ describe("P1.2: Basho pipeline — bout resolution in advanceOneDay", () => {
   it("advanceOneDay on day 15 advances basho day beyond 15", () => {
     const world = makeBashoWorld(15);
 
-    (worldEngine.simulateBoutsForDay as any).mockImplementation((w: WorldState) => ({
+    vi.mocked(worldEngine.simulateBoutsForDay).mockImplementation((w: WorldState) => ({
       world: {
         ...w,
         competition: {
@@ -250,7 +246,7 @@ describe("P1.2: Basho pipeline — bout resolution in advanceOneDay", () => {
       results: [mockBoutResult],
     }));
 
-    (worldEngine.advanceBashoDay as any).mockImplementation((w: WorldState) => ({
+    vi.mocked(worldEngine.advanceBashoDay).mockImplementation((w: WorldState) => ({
       ...w,
       competition: {
         ...w.competition,
@@ -275,14 +271,14 @@ describe("P1.2: Basho pipeline — already-played bouts are not re-simulated", (
 
     // All bouts already have results — the batch call must be a no-op
     // that preserves the existing results unchanged.
-    (worldEngine.simulateBoutsForDay as any).mockImplementation((w: WorldState) => {
+    vi.mocked(worldEngine.simulateBoutsForDay).mockImplementation((w: WorldState) => {
       const basho = w.competition.basho;
       const pending = (basho?.matches ?? []).filter((m) => m.day === basho!.day && !m.result);
       expect(pending.length).toBe(0);
       return { world: w, results: [] };
     });
 
-    (worldEngine.advanceBashoDay as any).mockImplementation((w: WorldState) => ({
+    vi.mocked(worldEngine.advanceBashoDay).mockImplementation((w: WorldState) => ({
       ...w,
       competition: {
         ...w.competition,
@@ -305,11 +301,11 @@ describe("P1.2: Basho pipeline — phase does not run outside active_basho", () 
   it("advanceOneDay during interim does NOT call phase01_basho_bouts", () => {
     const world = makeBashoWorld(1, { cyclePhase: "interim" });
 
-    (worldEngine.simulateBoutsForDay as any).mockImplementation(() => ({
+    vi.mocked(worldEngine.simulateBoutsForDay).mockImplementation(() => ({
       world,
       results: [mockBoutResult],
     }));
-    (worldEngine.advanceBashoDay as any).mockImplementation((w: WorldState) => w);
+    vi.mocked(worldEngine.advanceBashoDay).mockImplementation((w: WorldState) => w);
 
     advanceOneDay(world);
 
@@ -325,12 +321,12 @@ describe("P1.2: Basho pipeline — nakabi checkpoint on day 8", () => {
   it("advanceOneDay from day 7 to 8 logs a nakabi_checkpoint event built from activeRikishiIds", () => {
     const world = makeBashoWorld(7);
 
-    (worldEngine.simulateBoutsForDay as any).mockImplementation((w: WorldState) => ({
+    vi.mocked(worldEngine.simulateBoutsForDay).mockImplementation((w: WorldState) => ({
       world: w,
       results: [mockBoutResult],
     }));
 
-    (worldEngine.advanceBashoDay as any).mockImplementation((w: WorldState) => ({
+    vi.mocked(worldEngine.advanceBashoDay).mockImplementation((w: WorldState) => ({
       ...w,
       competition: {
         ...w.competition,

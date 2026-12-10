@@ -30,6 +30,7 @@ import { INHERIT_MAKUUCHI_BASHO, INHERIT_SEKITORI_BASHO } from "@/constants/engi
 import {
   SUCCESSION_CLOSURE_MAX_ROSTER,
   SUCCESSION_CLOSURE_SANCTION_WEEKS,
+  OYAKATA_MANDATORY_RETIREMENT_AGE,
 } from "@/constants/engine/succession";
 
 /** A borrowed heir is an established veteran — the inherit bar already
@@ -48,6 +49,20 @@ function isSummary(entry: unknown): entry is RetiredRikishiSummary {
   return (
     !!entry && typeof entry === "object" && (entry as { isSummary?: unknown }).isSummary === true
   );
+}
+
+/** Diagnostic counters for the heir-loan funnel — same pattern as
+ * INTAKE_DIAG in TalentPoolNPCRecruitment. Keys:
+ *   `trigger`           heyas hitting the age cliff / jun expiry this pass
+ *   `hqh_*`             which hasQualifiedHeir clause satisfied the gate
+ *   `blocked_not_viable`  heirless but roster below the viability floor
+ *   `donor_skip_*`      per-filter donor rejections
+ *   `donor_found`       receiver passed all gates and a donor matched
+ *   `loan_executed`     transfer actually written
+ */
+export const HEIRLOAN_DIAG: Record<string, number> = {};
+function diag(key: string, n = 1): void {
+  HEIRLOAN_DIAG[key] = (HEIRLOAN_DIAG[key] ?? 0) + n;
 }
 
 function computeHighestRank(rikishi: Rikishi | RetiredRikishiSummary): Rank {
@@ -90,20 +105,38 @@ function hasQualifiedHeir(world: WorldState, heya: Heya, exclude?: Set<string>):
     if (!r) continue;
     const member = r.heyaId === heya.id;
     const alumnus = r.heyaHistory?.some((h) => h.heyaId === heya.id) ?? false;
-    if (member && isSekitoriDivision(r.division) && meetsInheritBar(r)) return true;
-    if (!member && alumnus && meetsInheritBar(r)) return true;
+    if (member && isSekitoriDivision(r.division) && meetsInheritBar(r)) {
+      diag("hqh_member_sekitori");
+      return true;
+    }
+    if (!member && alumnus && meetsInheritBar(r)) {
+      diag("hqh_alumnus");
+      return true;
+    }
     if (member && r.division === "makushita" && (r.rankNumber ?? 99) <= 10) {
       hasMakushitaFallback = true;
     }
   }
-  if (hasMakushitaFallback) return true;
+  if (hasMakushitaFallback) {
+    diag("hqh_makushita");
+    return true;
+  }
   const chairedRikishiIds = new Set<string>();
   for (const o of world.oyakata?.values() ?? []) {
     if (o.formerRikishiId) chairedRikishiIds.add(o.formerRikishiId);
   }
   for (const [id, r] of world.historicalRikishi ?? new Map()) {
     if (chairedRikishiIds.has(id)) continue;
-    if (!isSummary(r) && isYokozunaOrOzekiRank(computeHighestRank(r))) return true;
+    // Mirror findEligibleSuccessors: a legend at/past the mandatory age is
+    // not a viable successor — without this exclusion the gate reads every
+    // geriatric unchaired yokozuna/ozeki as an heir forever, blocking loans
+    // exactly when no real heir exists (succession applies the age bar and
+    // correctly rejects him, so the stable closes instead of being rescued).
+    if (!isSummary(r) && world.year - r.birthYear >= OYAKATA_MANDATORY_RETIREMENT_AGE) continue;
+    if (!isSummary(r) && isYokozunaOrOzekiRank(computeHighestRank(r))) {
+      diag("hqh_legend");
+      return true;
+    }
   }
   return false;
 }
@@ -158,12 +191,22 @@ function findDonor(
     if (r.heyaHistory?.some((h) => h.heyaId === heya.id)) continue;
     // Slot-consuming foreigners can't take an elder chair and would tie up
     // the receiving stable's one foreign slot — domestic heirs only.
-    if (countsAsForeign(r, world.year)) continue;
+    if (countsAsForeign(r, world.year)) {
+      diag("donor_skip_foreign");
+      continue;
+    }
     if (!meetsInheritBar(r)) continue;
+    diag("donor_bar_pass");
     const age = r.age ?? world.year - (r.birthYear ?? world.year);
-    if (age < HEIR_LOAN_MIN_AGE || age >= HEIR_LOAN_MAX_AGE) continue;
+    if (age < HEIR_LOAN_MIN_AGE || age >= HEIR_LOAN_MAX_AGE) {
+      diag("donor_skip_age");
+      continue;
+    }
     const donorHeya = r.heyaId ? world.heyas.get(r.heyaId) : undefined;
-    if (!donorHeya || !donorHeyaKeepsDepth(world, donorHeya, r.id, pendingLoans)) continue;
+    if (!donorHeya || !donorHeyaKeepsDepth(world, donorHeya, r.id, pendingLoans)) {
+      diag("donor_skip_depth");
+      continue;
+    }
     let sekitoriBasho = 0;
     for (const h of r.careerHistory ?? []) {
       if (h.division === "makuuchi" || h.division === "juryo") sekitoriBasho++;
@@ -213,10 +256,20 @@ export function planHeirLoans(world: WorldState): StateImpact {
       oyakata.elderStatus === "jun_toshiyori" &&
       world.year >= (oyakata.elderExpiryYear ?? Number.POSITIVE_INFINITY);
     if (!hitsAgeCliff && !junExpired) continue;
+    diag("trigger");
 
-    if (hasQualifiedHeir(world, heya) || !isViableForLoan(world, heya)) continue;
+    if (hasQualifiedHeir(world, heya)) continue;
+    diag("heirless");
+    if (!isViableForLoan(world, heya)) {
+      diag("blocked_not_viable");
+      continue;
+    }
     const donor = findDonor(world, heya, pendingLoans);
-    if (!donor) continue;
+    if (!donor) {
+      diag("blocked_no_donor");
+      continue;
+    }
+    diag("donor_found");
 
     const heir = donor.rikishi;
     const donorHeya = heir.heyaId ? world.heyas.get(heir.heyaId) : undefined;
@@ -259,6 +312,7 @@ export function planHeirLoans(world: WorldState): StateImpact {
       { heyaId: heya.id, importance: "notable" }
     );
     pendingLoans.add(heir.id);
+    diag("loan_executed");
   }
 
   return builder.build();

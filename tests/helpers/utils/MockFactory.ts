@@ -4,7 +4,7 @@ import type { Heya } from "@/engine/types/heya";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { Id } from "@/engine/types/common";
 import type { BashoResult, BashoState } from "@/engine/types/basho";
-import type { Sponsor } from "@/engine/types/sponsors";
+import type { Koenkai, Sponsor, SponsorPool, SponsorRelationship } from "@/engine/types/sponsors";
 import { createDefaultRecords } from "@/engine/history/records";
 import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
 import { mergeFixture, type FixtureOverrides } from "@tests/helpers/utils/fixtureOverrides";
@@ -279,6 +279,42 @@ export const MockFactory = {
       relationships: [],
       ...overrides,
     };
+  },
+
+  createSponsorRelationship(
+    id: Id,
+    overrides: FixtureOverrides<SponsorRelationship> = {}
+  ): SponsorRelationship {
+    const base: SponsorRelationship = {
+      relId: id,
+      sponsorId: `sponsor_${id}`,
+      targetType: "heya",
+      targetId: `heya_${id}`,
+      role: "koenkai_member",
+      strength: 3,
+      startedAtTick: 0,
+    };
+    return mergeFixture<SponsorRelationship>(base, overrides);
+  },
+
+  createKoenkai(id: Id, overrides: FixtureOverrides<Koenkai> = {}): Koenkai {
+    const base: Koenkai = {
+      koenkaiId: id,
+      heyaId: `heya_${id}`,
+      strengthBand: "moderate",
+      members: [],
+      createdAtTick: 0,
+      lastChangedTick: 0,
+    };
+    return mergeFixture<Koenkai>(base, overrides);
+  },
+
+  createSponsorPool(overrides: FixtureOverrides<SponsorPool> = {}): SponsorPool {
+    const base: SponsorPool = {
+      sponsors: new Map(),
+      koenkais: new Map(),
+    };
+    return mergeFixture<SponsorPool>(base, overrides);
   },
 
   createRikishi(

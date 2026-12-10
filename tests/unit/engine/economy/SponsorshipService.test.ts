@@ -15,12 +15,11 @@ import {
 import type { WorldState } from "@/engine/types/world";
 import type {
   Sponsor,
-  SponsorPool,
   Koenkai,
   KoenkaiBandType,
   SponsorRelationship,
 } from "@/engine/types/sponsors";
-import type { Heya } from "@/engine/types/heya";
+import type { Rikishi } from "@/engine/types/rikishi";
 import { mockRikishi } from "@tests/unit/engine/utils";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { rngFromSeed } from "@/engine/core/rng";
@@ -38,14 +37,16 @@ describe("SponsorshipService", () => {
       const rng = rngFromSeed("test", "sponsorship", "create-koenkai");
       const sponsors = new Map<string, Sponsor>();
       for (let i = 0; i < 10; i++) {
-        sponsors.set(`s${i}`, {
-          sponsorId: `s${i}`,
-          active: true,
-          tier: i % 3 === 0 ? "T1" : "T2", // Eligible
-          prestigeAffinity: i * 10,
-        } as unknown as Sponsor);
+        sponsors.set(
+          `s${i}`,
+          MockFactory.createSponsor(`s${i}`, {
+            active: true,
+            tier: i % 3 === 0 ? "T1" : "T2", // Eligible
+            prestigeAffinity: i * 10,
+          })
+        );
       }
-      const sponsorPool = { sponsors, koenkais: new Map() } as unknown as SponsorPool;
+      const sponsorPool = MockFactory.createSponsorPool({ sponsors });
 
       const koenkaiElite = createKoenkai("heya-1", sponsorPool, "elite", rng, 1);
       expect(koenkaiElite.strengthBand).toBe("powerful");
@@ -69,36 +70,52 @@ describe("SponsorshipService", () => {
 
   describe("selectBenefactor", () => {
     it("returns null if koenkai is undefined", () => {
-      const sponsorPool = { sponsors: new Map() } as unknown as SponsorPool;
+      const sponsorPool = MockFactory.createSponsorPool();
       expect(selectBenefactor("heya-1", sponsorPool, undefined)).toBeNull();
     });
 
     it("returns null if no pillar with risk appetite >= 50", () => {
       const sponsors = new Map<string, Sponsor>([
-        ["s1", { sponsorId: "s1", riskAppetite: 40 } as unknown as Sponsor],
+        ["s1", MockFactory.createSponsor("s1", { riskAppetite: 40 })],
       ]);
-      const koenkai = {
-        members: [{ role: "koenkai_pillar", sponsorId: "s1" }],
-      } as unknown as Koenkai;
+      const koenkai = MockFactory.createKoenkai("k1", {
+        heyaId: "heya-1",
+        members: [
+          MockFactory.createSponsorRelationship("rel-s1", {
+            sponsorId: "s1",
+            targetId: "heya-1",
+            role: "koenkai_pillar",
+          }),
+        ],
+      });
       expect(
-        selectBenefactor("heya-1", { sponsors } as unknown as SponsorPool, koenkai)
+        selectBenefactor("heya-1", MockFactory.createSponsorPool({ sponsors }), koenkai)
       ).toBeNull();
     });
 
     it("returns pillar with highest risk appetite >= 50", () => {
       const sponsors = new Map<string, Sponsor>([
-        ["s1", { sponsorId: "s1", riskAppetite: 60 } as unknown as Sponsor],
-        ["s2", { sponsorId: "s2", riskAppetite: 80 } as unknown as Sponsor],
+        ["s1", MockFactory.createSponsor("s1", { riskAppetite: 60 })],
+        ["s2", MockFactory.createSponsor("s2", { riskAppetite: 80 })],
       ]);
-      const koenkai = {
+      const koenkai = MockFactory.createKoenkai("k1", {
+        heyaId: "heya-1",
         members: [
-          { role: "koenkai_pillar", sponsorId: "s1" },
-          { role: "koenkai_pillar", sponsorId: "s2" },
+          MockFactory.createSponsorRelationship("rel-s1", {
+            sponsorId: "s1",
+            targetId: "heya-1",
+            role: "koenkai_pillar",
+          }),
+          MockFactory.createSponsorRelationship("rel-s2", {
+            sponsorId: "s2",
+            targetId: "heya-1",
+            role: "koenkai_pillar",
+          }),
         ],
-      } as unknown as Koenkai;
+      });
       const benefactor = selectBenefactor(
         "heya-1",
-        { sponsors } as unknown as SponsorPool,
+        MockFactory.createSponsorPool({ sponsors }),
         koenkai
       );
       expect(benefactor?.sponsorId).toBe("s2");
@@ -108,8 +125,8 @@ describe("SponsorshipService", () => {
   describe("applyAchievementImpact", () => {
     it("applies popularity boost based on award type", () => {
       const rikishi = mockRikishi("r1", {
-        economics: { popularity: 10, kenshoPerBout: 0, kenshoEarned: 0, koenkaiIds: [] },
-      } as any);
+        economics: { popularity: 10 },
+      });
       const world = MockFactory.createWorld({ rikishi: new Map([["r1", rikishi]]) });
 
       const impact = applyAchievementImpact(world, rikishi, "kinboshi");
@@ -127,8 +144,8 @@ describe("SponsorshipService", () => {
 
     it("caps popularity at 100", () => {
       const rikishi = mockRikishi("r1", {
-        economics: { popularity: 90, kenshoPerBout: 0, kenshoEarned: 0, koenkaiIds: [] },
-      } as any);
+        economics: { popularity: 90 },
+      });
       const world = MockFactory.createWorld({ rikishi: new Map([["r1", rikishi]]) });
       const impact = applyAchievementImpact(world, rikishi, "kinboshi");
       const resolved = resolveImpacts(world, [impact]);
@@ -148,10 +165,9 @@ describe("SponsorshipService", () => {
         ]),
       });
 
-      const heya = {
-        id: "heya-1",
+      const heya = MockFactory.createHeya("heya-1", {
         rikishiIds: ["r1", "r2", "r3", "r4", "r5"],
-      } as unknown as Heya;
+      });
 
       expect(computeStarPower(heya, world)).toBe(65); // 30+20+10+5
     });
@@ -166,10 +182,9 @@ describe("SponsorshipService", () => {
         ]),
       });
 
-      const heya = {
-        id: "heya-1",
+      const heya = MockFactory.createHeya("heya-1", {
         rikishiIds: ["r1", "r2", "r3", "r4"],
-      } as unknown as Heya;
+      });
 
       expect(computeStarPower(heya, world)).toBe(100); // 4*30 = 120 -> capped 100
     });
@@ -180,48 +195,61 @@ describe("SponsorshipService", () => {
       const sponsors = new Map<string, Sponsor>([
         [
           "s_local",
-          {
-            sponsorId: "s_local",
+          MockFactory.createSponsor("s_local", {
             active: true,
             category: "local_business",
             displayName: "Local",
             tier: "T1",
-          } as unknown as Sponsor,
+          }),
         ],
         [
           "s_corp",
-          {
-            sponsorId: "s_corp",
+          MockFactory.createSponsor("s_corp", {
             active: true,
             category: "national_brand",
             displayName: "Corp",
             tier: "T2",
-          } as unknown as Sponsor,
+          }),
         ],
       ]);
-      const members = [
-        { sponsorId: "s_local", role: "koenkai_member" },
-        { sponsorId: "s_corp", role: "koenkai_pillar" },
+      const members: SponsorRelationship[] = [
+        MockFactory.createSponsorRelationship("rel-local", {
+          sponsorId: "s_local",
+          targetId: "h1",
+          role: "koenkai_member",
+        }),
+        MockFactory.createSponsorRelationship("rel-corp", {
+          sponsorId: "s_corp",
+          targetId: "h1",
+          role: "koenkai_pillar",
+        }),
       ];
       if (extraSponsor) {
-        sponsors.set("s_other", {
-          sponsorId: "s_other",
-          active: true,
-          category: "anonymous_patron",
-          displayName: "Other",
-          tier: "T1",
-        } as unknown as Sponsor);
-        members.push({ sponsorId: "s_other", role: "koenkai_member" });
+        sponsors.set(
+          "s_other",
+          MockFactory.createSponsor("s_other", {
+            active: true,
+            category: "anonymous_patron",
+            displayName: "Other",
+            tier: "T1",
+          })
+        );
+        members.push(
+          MockFactory.createSponsorRelationship("rel-other", {
+            sponsorId: "s_other",
+            targetId: "h1",
+            role: "koenkai_member",
+          })
+        );
       }
 
       const koenkais = new Map<string, Koenkai>([
         [
           "koenkai_h1",
-          {
-            koenkaiId: "koenkai_h1",
+          MockFactory.createKoenkai("koenkai_h1", {
             heyaId: "h1",
             members,
-          } as unknown as Koenkai,
+          }),
         ],
       ]);
       return { sponsors, koenkais };
@@ -233,53 +261,14 @@ describe("SponsorshipService", () => {
     });
 
     it("evaluates satisfaction and updates koenkai band", () => {
-      const heya = {
-        id: "h1",
+      const heya = MockFactory.createHeya("h1", {
         name: "Heya 1",
         koenkaiId: "koenkai_h1",
-        reputation: 20, // prestige * 0.5 = 10
+        reputation: 20,
         scandalScore: 0,
-        rikishiIds: [], // star power 0. satisfaction = 10
-      } as unknown as Heya;
-
-      const sponsors = new Map<string, Sponsor>([
-        // local threshold 20 (satisfaction 10 < 20, churn)
-        [
-          "s_local",
-          {
-            sponsorId: "s_local",
-            active: true,
-            category: "local_business",
-            displayName: "Local",
-            tier: "T1",
-          } as unknown as Sponsor,
-        ],
-        // corporate threshold 50 (satisfaction 10 < 50, churn)
-        [
-          "s_corp",
-          {
-            sponsorId: "s_corp",
-            active: true,
-            category: "national_brand",
-            displayName: "Corp",
-            tier: "T2",
-          } as unknown as Sponsor,
-        ],
-      ]);
-
-      const koenkais = new Map<string, Koenkai>([
-        [
-          "koenkai_h1",
-          {
-            koenkaiId: "koenkai_h1",
-            heyaId: "h1",
-            members: [
-              { sponsorId: "s_local", role: "koenkai_member" },
-              { sponsorId: "s_corp", role: "koenkai_pillar" },
-            ],
-          } as unknown as Koenkai,
-        ],
-      ]);
+        rikishiIds: [],
+      });
+      const { sponsors, koenkais } = createSponsorsAndKoenkai();
 
       const world = MockFactory.createWorld({
         heyas: new Map([["h1", heya]]),
@@ -316,8 +305,7 @@ describe("SponsorshipService", () => {
     });
 
     it("retains sponsors if satisfaction is high enough", () => {
-      const heya = {
-        id: "h1",
+      const heya = MockFactory.createHeya("h1", {
         name: "Heya 1",
         koenkaiId: "koenkai_h1",
         reputation: 100,
@@ -326,7 +314,7 @@ describe("SponsorshipService", () => {
         // sits exactly at the calibrated boundary: anonymous patrons (threshold 50)
         // churn, every other category retains.
         rikishiIds: ["r1"],
-      } as unknown as Heya;
+      });
 
       const { sponsors, koenkais } = createSponsorsAndKoenkai(true);
 
@@ -369,37 +357,41 @@ describe("SponsorshipService", () => {
     const setupWorld = (
       opts: {
         funds?: number;
-        sponsorTier?: any;
+        sponsorTier?: Sponsor["tier"];
         sponsorActive?: boolean;
         existingMember?: boolean;
       } = {}
     ) => {
-      const sponsor: Sponsor = {
-        sponsorId: "sp1",
+      const sponsor = MockFactory.createSponsor("sp1", {
         active: opts.sponsorActive ?? true,
         tier: opts.sponsorTier ?? "T2",
         displayName: "Test Sponsor",
         prestigeAffinity: 50,
         riskAppetite: 50,
-      } as unknown as Sponsor;
+      });
 
-      const members = opts.existingMember
-        ? [{ sponsorId: "sp1", role: "koenkai_member", strength: 2 }]
+      const members: SponsorRelationship[] = opts.existingMember
+        ? [
+            MockFactory.createSponsorRelationship("rel-sp1", {
+              sponsorId: "sp1",
+              targetId: "h1",
+              role: "koenkai_member",
+              strength: 2,
+            }),
+          ]
         : [];
 
-      const koenkai: Koenkai = {
-        koenkaiId: "k1",
+      const koenkai = MockFactory.createKoenkai("k1", {
         heyaId: "h1",
         strengthBand: "moderate",
         members,
-      } as unknown as Koenkai;
+      });
 
-      const heya: Heya = {
-        id: "h1",
+      const heya = MockFactory.createHeya("h1", {
         funds: opts.funds ?? 10_000_000,
         rikishiIds: [],
         koenkaiId: "k1",
-      } as unknown as Heya;
+      });
 
       const world = MockFactory.createWorld({
         heyas: new Map([["h1", heya]]),
@@ -429,7 +421,7 @@ describe("SponsorshipService", () => {
       const { world, sponsor } = setupWorld();
       sponsor.departedHeyaId = "h1";
       sponsor.departedAtTick = 1;
-      (world as { week: number }).week = 60; // 59 elapsed ≥ 52-week cooldown
+      world.week = 60; // 59 elapsed ≥ 52-week cooldown
       const impact = recruitSponsor(world, "h1", "sp1", rng);
       expect(impact.entities?.heyaUpdates?.get("h1")).toBeDefined();
     });
@@ -493,7 +485,7 @@ describe("SponsorshipService", () => {
 
       // Check event logged
       const hasEvent = impact.events?.some(
-        (e: any) => e.type === "RECRUIT_DISCOVERED" && e.data?.sponsorId === "sp1"
+        (e) => e.type === "RECRUIT_DISCOVERED" && e.data?.sponsorId === "sp1"
       );
       expect(hasEvent).toBe(true);
     });
@@ -509,7 +501,7 @@ describe("SponsorshipService", () => {
           ["r2", mockRikishi("r2", { rank: "maegashira", division: "makuuchi" })],
         ]),
       });
-      const heya = { id: "h1", rikishiIds: ["r1", "r2"] } as unknown as Heya;
+      const heya = MockFactory.createHeya("h1", { rikishiIds: ["r1", "r2"] });
       // yokozuna=40 + maegashira=8 = 48
       expect(computeHeyaPrestigeScore(heya, world)).toBe(48);
     });
@@ -522,7 +514,7 @@ describe("SponsorshipService", () => {
           ["r3", mockRikishi("r3", { rank: "yokozuna" })],
         ]),
       });
-      const heya = { id: "h1", rikishiIds: ["r1", "r2", "r3"] } as unknown as Heya;
+      const heya = MockFactory.createHeya("h1", { rikishiIds: ["r1", "r2", "r3"] });
       // 3*40 = 120 -> capped 100
       expect(computeHeyaPrestigeScore(heya, world)).toBe(100);
     });
@@ -531,7 +523,7 @@ describe("SponsorshipService", () => {
       const world = MockFactory.createWorld({
         rikishi: new Map([["r1", mockRikishi("r1", { rank: "makushita", division: "makushita" })]]),
       });
-      const heya = { id: "h1", rikishiIds: ["r1"] } as unknown as Heya;
+      const heya = MockFactory.createHeya("h1", { rikishiIds: ["r1"] });
       expect(computeHeyaPrestigeScore(heya, world)).toBe(0);
     });
   });
@@ -573,7 +565,7 @@ describe("SponsorshipService", () => {
           ["r2", mockRikishi("r2", { rank: "ozeki", division: "makuuchi" })],
         ]),
       });
-      const heya = { id: "h1", rikishiIds: ["r1", "r2"] } as unknown as Heya;
+      const heya = MockFactory.createHeya("h1", { rikishiIds: ["r1", "r2"] });
       // prestige = 40 + 30 = 70 -> strong
       expect(recalculateKoenkaiBand(heya, world)).toBe("strong");
     });
@@ -583,13 +575,12 @@ describe("SponsorshipService", () => {
 
   describe("adjustKoenkaiBandToPrestige", () => {
     it("does nothing when band matches target", () => {
-      const heya = { id: "h1", rikishiIds: [], koenkaiBand: "none" } as unknown as Heya;
-      const koenkai = {
-        koenkaiId: "k1",
+      const heya = MockFactory.createHeya("h1", { rikishiIds: [], koenkaiBand: "none" });
+      const koenkai = MockFactory.createKoenkai("k1", {
         heyaId: "h1",
         strengthBand: "none",
         members: [],
-      } as unknown as Koenkai;
+      });
       const world = MockFactory.createWorld({
         heyas: new Map([["h1", heya]]),
         rikishi: new Map(),
@@ -607,18 +598,32 @@ describe("SponsorshipService", () => {
     });
 
     it("trims weakest members on band downgrade", () => {
-      const heya = { id: "h1", rikishiIds: [], koenkaiBand: "strong" } as unknown as Heya;
-      const members = [
-        { relId: "sr1", sponsorId: "s1", strength: 1, role: "koenkai_member" },
-        { relId: "sr2", sponsorId: "s2", strength: 3, role: "koenkai_pillar" },
-        { relId: "sr3", sponsorId: "s3", strength: 2, role: "koenkai_member" },
+      const heya = MockFactory.createHeya("h1", { rikishiIds: [], koenkaiBand: "strong" });
+      const members: SponsorRelationship[] = [
+        MockFactory.createSponsorRelationship("sr1", {
+          sponsorId: "s1",
+          targetId: "h1",
+          strength: 1,
+          role: "koenkai_member",
+        }),
+        MockFactory.createSponsorRelationship("sr2", {
+          sponsorId: "s2",
+          targetId: "h1",
+          strength: 3,
+          role: "koenkai_pillar",
+        }),
+        MockFactory.createSponsorRelationship("sr3", {
+          sponsorId: "s3",
+          targetId: "h1",
+          strength: 2,
+          role: "koenkai_member",
+        }),
       ];
-      const koenkai = {
-        koenkaiId: "k1",
+      const koenkai = MockFactory.createKoenkai("k1", {
         heyaId: "h1",
         strengthBand: "strong",
         members,
-      } as unknown as Koenkai;
+      });
       const world = MockFactory.createWorld({
         heyas: new Map([["h1", heya]]),
         rikishi: new Map(),
@@ -655,7 +660,7 @@ describe("SponsorshipService", () => {
       existingMembers?: SponsorRelationship[];
     }) => {
       // Build a roster that produces the desired prestige target band
-      let rikishiMap: Map<string, any>;
+      let rikishiMap: Map<string, Rikishi>;
       switch (opts.targetBand) {
         case "weak": // prestige >= 10
           rikishiMap = new Map([
@@ -685,18 +690,16 @@ describe("SponsorshipService", () => {
           rikishiMap = new Map();
       }
 
-      const heya = {
-        id: "h1",
+      const heya = MockFactory.createHeya("h1", {
         rikishiIds: Array.from(rikishiMap.keys()),
         koenkaiBand: opts.currentBand,
-      } as unknown as Heya;
+      });
 
-      const koenkai = {
-        koenkaiId: "k1",
+      const koenkai = MockFactory.createKoenkai("k1", {
         heyaId: "h1",
         strengthBand: opts.currentBand,
         members: opts.existingMembers ?? [],
-      } as unknown as Koenkai;
+      });
 
       const world = MockFactory.createWorld({
         heyas: new Map([["h1", heya]]),
@@ -785,7 +788,7 @@ describe("SponsorshipService", () => {
           role: "koenkai_member",
           strength: 2,
           startedAtTick: 50,
-        } as unknown as SponsorRelationship,
+        },
       ];
       // none → moderate (gap 2, addCount 2)
       const { world } = setupUpgradeWorld({

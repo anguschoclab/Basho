@@ -20,6 +20,7 @@
 import { setupSimWorld } from "../lib/simSetup";
 import { runAutoSim } from "@/engine/simulation/AutoSimService";
 import { isSekitoriDivision } from "@/constants/engine/rankDisplay";
+import { HEIRLOAN_DIAG } from "@/engine/legacy/heirLoans";
 
 function isSummary(entry: unknown): boolean {
   return !!entry && typeof entry === "object" && !("careerHistory" in entry);
@@ -93,6 +94,12 @@ async function main() {
     console.log(
       `${world.year}  ${String(masters64).padEnd(11)}${String(heirlessTotal).padEnd(10)}${String(heirlessViable).padEnd(13)}${String(legends).padEnd(8)}${String(inheritBar).padEnd(18)}${world.oyakata?.size ?? 0}`
     );
+
+    // Engine-internal funnel counters — the authoritative rejection breakdown
+    const keys = Object.keys(HEIRLOAN_DIAG).sort();
+    if (keys.length > 0) {
+      console.log(`  engine funnel: ${keys.map((k) => `${k}=${HEIRLOAN_DIAG[k]}`).join(" ")}`);
+    }
   }
 }
 

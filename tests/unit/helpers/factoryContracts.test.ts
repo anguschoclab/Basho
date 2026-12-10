@@ -50,6 +50,49 @@ describe("canonical factory type-shape contracts", () => {
     }
   });
 
+  it("createSponsorRelationship produces the complete relationship shape", () => {
+    const relationship = MockFactory.createSponsorRelationship("rel-1", {
+      sponsorId: "sp-1",
+      targetType: "heya",
+      targetId: "h-1",
+      role: "koenkai_member",
+      strength: 3,
+    });
+
+    expect(relationship.relId).toBe("rel-1");
+    expect(relationship.sponsorId).toBe("sp-1");
+    expect(relationship.targetType).toBe("heya");
+    expect(relationship.targetId).toBe("h-1");
+    expect(relationship.role).toBe("koenkai_member");
+    expect(relationship.strength).toBe(3);
+    expect(relationship.startedAtTick).toBeGreaterThanOrEqual(0);
+  });
+
+  it("createKoenkai produces the complete Koenkai shape", () => {
+    const koenkai = MockFactory.createKoenkai("k-1", { heyaId: "h-1" });
+
+    expect(koenkai.koenkaiId).toBe("k-1");
+    expect(koenkai.heyaId).toBe("h-1");
+    expect(koenkai.strengthBand).toBeTruthy();
+    expect(koenkai.members).toEqual([]);
+    expect(koenkai.createdAtTick).toBeGreaterThanOrEqual(0);
+    expect(koenkai.lastChangedTick).toBeGreaterThanOrEqual(0);
+  });
+
+  it("createSponsorPool preserves sponsor and koenkai maps by identity", () => {
+    const sponsor = MockFactory.createSponsor("sp-1");
+    const koenkai = MockFactory.createKoenkai("k-1", { heyaId: "h-1" });
+    const sponsors = new Map([[sponsor.sponsorId, sponsor]]);
+    const koenkais = new Map([[koenkai.koenkaiId, koenkai]]);
+
+    const pool = MockFactory.createSponsorPool({ sponsors, koenkais });
+
+    expect(pool.sponsors).toBe(sponsors);
+    expect(pool.koenkais).toBe(koenkais);
+    expect(pool.sponsors.get("sp-1")).toBe(sponsor);
+    expect(pool.koenkais.get("k-1")).toBe(koenkai);
+  });
+
   it("createStaff produces the complete persistent Staff shape without invented fields", () => {
     const staff = MockFactory.createStaff("s1");
 
