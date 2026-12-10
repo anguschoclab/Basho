@@ -204,7 +204,7 @@ describe("Merit issuance fallback", () => {
     const market = makeMarket();
     const available = findAvailableStock(market);
     expect(available).toBeDefined();
-    expect(available!.status).toBe("available");
+    expect(assertDefined(available).status).toBe("available");
   });
 
   it("findAvailableStock returns undefined when no available stock", () => {
@@ -250,7 +250,7 @@ describe("V18 — buyMyoseki self-purchase", () => {
     const resolvedMarket = assertDefined(resolved.economy.myosekiMarket);
 
     // Guard parity with buyMyoseki: self-purchase is a no-op.
-    expect(resolved.heyas.get("h-self")!.funds).toBe(600_000_000);
+    expect(assertDefined(resolved.heyas.get("h-self")).funds).toBe(600_000_000);
     expect(resolvedMarket.stocks[stockId].status).toBe("available");
     expect(resolvedMarket.history.length).toBe(0);
   });
@@ -275,7 +275,7 @@ describe("V18 — leaseMyoseki self-lease", () => {
             },
           },
           history: [],
-        } as never,
+        },
       },
     });
 
@@ -284,9 +284,9 @@ describe("V18 — leaseMyoseki self-lease", () => {
     // unconditionally while the owner credit is suppressed for same-heya
     // leases (tickMyosekiMarket) — a weekly leak out of thin air.
     const afterTick = resolveImpacts(afterLease, [tickMyosekiMarket(afterLease)]);
-    expect(afterTick.heyas.get("h-self")!.funds).toBe(10_000);
+    expect(assertDefined(afterTick.heyas.get("h-self")).funds).toBe(10_000);
     // Owner-vs-lessee parity with buyMyoseki's self-purchase guard.
-    expect(afterLease.economy.myosekiMarket!.stocks["s1"].status).toBe("available");
+    expect(assertDefined(afterLease.economy.myosekiMarket).stocks["s1"].status).toBe("available");
   });
 });
 
@@ -371,7 +371,7 @@ describe("Transaction history", () => {
     const updated1 = resolveImpacts(worldWithMarket, [impact1]);
     const market1 = assertDefined(updated1.economy.myosekiMarket);
 
-    const impact2 = callPurchase(updated1 as never, stockIds[1], "oyakata-2", price2);
+    const impact2 = callPurchase(updated1, stockIds[1], "oyakata-2", price2);
     const updated2 = resolveImpacts(updated1, [impact2]);
     const market2 = assertDefined(updated2.economy.myosekiMarket);
 

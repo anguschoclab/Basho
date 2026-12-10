@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { PostBashoPressService } from "@/engine/narrative/PostBashoPressService";
-import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld, mockCareerSnapshot, mockRikishi } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 
 describe("PostBashoPressService — New Champion Sections", () => {
@@ -14,12 +14,12 @@ describe("PostBashoPressService — New Champion Sections", () => {
       heyaId: "heya-1",
       careerHistory: [],
       weightJourney: { targetKg: 160, progressKg: 18, stalled: false, phases: ["bulking"] },
-    } as any);
+    });
 
     const world = makeMockWorld({
-      rikishi: new Map([["wj-champ", champion]]) as any,
+      rikishi: new Map([["wj-champ", champion]]),
       year: 2025,
-    } as any) as WorldState;
+    });
     const lines = PostBashoPressService.generatePressConference(world, {
       yushoId: "wj-champ",
       junYushoIds: [],
@@ -44,12 +44,12 @@ describe("PostBashoPressService — New Champion Sections", () => {
       heyaId: "heya-1",
       careerHistory: [],
       weightJourney: { targetKg: 160, progressKg: 5, stalled: false, phases: ["bulking"] },
-    } as any);
+    });
 
     const world = makeMockWorld({
-      rikishi: new Map([["wj-champ2", champion]]) as any,
+      rikishi: new Map([["wj-champ2", champion]]),
       year: 2025,
-    } as any) as WorldState;
+    });
     const lines = PostBashoPressService.generatePressConference(world, {
       yushoId: "wj-champ2",
       junYushoIds: [],
@@ -71,12 +71,12 @@ describe("PostBashoPressService — New Champion Sections", () => {
       heyaId: "heya-1",
       careerHistory: [],
       interventionUsedThisBasho: true,
-    } as any);
+    });
 
     const world = makeMockWorld({
-      rikishi: new Map([["int-champ", champion]]) as any,
+      rikishi: new Map([["int-champ", champion]]),
       year: 2025,
-    } as any) as WorldState;
+    });
     const lines = PostBashoPressService.generatePressConference(world, {
       yushoId: "int-champ",
       junYushoIds: [],
@@ -92,9 +92,8 @@ describe("PostBashoPressService — New Champion Sections", () => {
   });
 
   it("generates early_struggle lines for champion with 5+ basho and <=1 yusho", () => {
-    const careerHistory = Array.from(
-      { length: 6 },
-      () => ({ division: "makuuchi", isYusho: false }) as any
+    const careerHistory = Array.from({ length: 6 }, () =>
+      mockCareerSnapshot({ division: "makuuchi", isYusho: false })
     );
     const champion = mockRikishi("strug-champ", {
       shikona: "Long Road",
@@ -107,9 +106,9 @@ describe("PostBashoPressService — New Champion Sections", () => {
     });
 
     const world = makeMockWorld({
-      rikishi: new Map([["strug-champ", champion]]) as any,
+      rikishi: new Map([["strug-champ", champion]]),
       year: 2025,
-    } as any) as WorldState;
+    });
     const lines = PostBashoPressService.generatePressConference(world, {
       yushoId: "strug-champ",
       junYushoIds: [],
@@ -141,12 +140,12 @@ describe("PostBashoPressService — New Champion Sections", () => {
           description: "Won 7-7 bout on senshuraku",
         },
       ],
-    } as any);
+    });
 
     const world = makeMockWorld({
-      rikishi: new Map([["hl-champ", champion]]) as any,
+      rikishi: new Map([["hl-champ", champion]]),
       year: 2025,
-    } as any) as WorldState;
+    });
     const lines = PostBashoPressService.generatePressConference(world, {
       yushoId: "hl-champ",
       junYushoIds: [],
@@ -181,15 +180,15 @@ describe("PostBashoPressService — New Prize Winner Sections", () => {
       currentBashoLosses: 4,
       heyaId: "heya-2",
       shikonaConferredEarly: true,
-    } as any);
+    });
 
     const world = makeMockWorld({
       rikishi: new Map([
         ["fn-champ", champion],
         ["fn-winner", prizeWinner],
-      ]) as any,
+      ]),
       year: 2025,
-    } as any) as WorldState;
+    });
     const lines = PostBashoPressService.generatePressConference(world, {
       yushoId: "fn-champ",
       junYushoIds: [],
@@ -223,15 +222,15 @@ describe("PostBashoPressService — New Prize Winner Sections", () => {
       currentBashoLosses: 5,
       heyaId: "heya-2",
       recruitmentCohortId: "2018-heya-2",
-    } as any);
+    });
 
     const world = makeMockWorld({
       rikishi: new Map([
         ["co-champ", champion],
         ["co-winner", prizeWinner],
-      ]) as any,
+      ]),
       year: 2025,
-    } as any) as WorldState;
+    });
     const lines = PostBashoPressService.generatePressConference(world, {
       yushoId: "co-champ",
       junYushoIds: [],

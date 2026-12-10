@@ -5,6 +5,9 @@ import { onBoutResolvedInjury } from "@/engine/health/InjuryService";
 import { applyPhysicalMaturationTick } from "@/engine/training/WeightJourney";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { mockRikishi } from "@tests/unit/engine/utils";
+import { makeBoutResult } from "@tests/helpers/boutTestHelpers";
+import { assertDefined } from "@tests/helpers/assertions";
+import type { CombatProfile } from "@/engine/types/combat";
 import { rngForWorld } from "@/engine/core/rng";
 import type { WorldState } from "@/engine/types/world";
 import type { BoutResult } from "@/engine/types/basho";
@@ -29,7 +32,9 @@ const basePotential = {
     adaptability: 90,
     balance: 90,
     aggression: 90,
-  } as any,
+    weight: 170,
+    experience: 50,
+  },
   heightCm: 190,
   weightKg: 170,
   developmentSpeed: 1.0,
@@ -42,12 +47,12 @@ describe("reachable ceiling — generated busts", () => {
   it("bustFraction truncates the effective stat ceiling", () => {
     const bust = mockRikishi("b", {
       talentSeed: 90,
-      stats: { power: 50 } as any,
+      stats: { power: 50 },
       potential: { ...basePotential, bustFraction: 0.5 },
     });
     const clean = mockRikishi("c", {
       talentSeed: 90,
-      stats: { power: 50 } as any,
+      stats: { power: 50 },
       potential: { ...basePotential },
     });
     const bustCeil = getEffectiveCeiling(bust, "power");
@@ -60,7 +65,7 @@ describe("reachable ceiling — generated busts", () => {
     let eliteBusts = 0;
     let weakBusts = 0;
     const world = MockFactory.createWorld({ seed: "bust-roll" });
-    const profile = { statModifiers: {} } as any;
+    const profile: CombatProfile = assertDefined(MockFactory.createRikishi("prof").combatProfile);
     for (let i = 0; i < 400; i++) {
       const rng = rngForWorld(world, "gen", `bust-${i}`);
       const elite = rollPotential({
@@ -70,7 +75,7 @@ describe("reachable ceiling — generated busts", () => {
         developmentProfile: "standard",
         nationality: "Japan",
       });
-      if ((elite as any).bustFraction != null && (elite as any).bustFraction < 1) eliteBusts++;
+      if (elite.bustFraction != null && elite.bustFraction < 1) eliteBusts++;
       const weak = rollPotential({
         rng,
         rank: "jonokuchi",
@@ -78,7 +83,7 @@ describe("reachable ceiling — generated busts", () => {
         developmentProfile: "journeyman",
         nationality: "Japan",
       });
-      if ((weak as any).bustFraction != null && (weak as any).bustFraction < 1) weakBusts++;
+      if (weak.bustFraction != null && weak.bustFraction < 1) weakBusts++;
     }
     expect(eliteBusts).toBeGreaterThan(20); // ~12% of 400 elite rolls
     expect(weakBusts).toBe(0);
@@ -92,7 +97,7 @@ describe("reachable ceiling — generated busts", () => {
     // roll: `eliteCeiling` marks that draw directly.
     let busts = 0;
     const world = MockFactory.createWorld({ seed: "elite-ceiling-bust" });
-    const profile = { statModifiers: {} } as any;
+    const profile: CombatProfile = assertDefined(MockFactory.createRikishi("prof").combatProfile);
     for (let i = 0; i < 400; i++) {
       const rng = rngForWorld(world, "gen", `ceil-bust-${i}`);
       const pkg = rollPotential({
@@ -103,7 +108,7 @@ describe("reachable ceiling — generated busts", () => {
         developmentProfile: "standard",
         nationality: "Japan",
       });
-      if ((pkg as any).bustFraction != null && (pkg as any).bustFraction < 1) busts++;
+      if (pkg.bustFraction != null && pkg.bustFraction < 1) busts++;
     }
     expect(busts).toBeGreaterThan(20); // ~12% of 400 elite-ceiling rolls
   });
@@ -111,11 +116,11 @@ describe("reachable ceiling — generated busts", () => {
 
 describe("reachable ceiling — injury derailment", () => {
   const boutResult = (severity: string, victimId: string): BoutResult =>
-    ({
+    makeBoutResult({
       boutId: "b1",
       inBoutInjury: { rikishiId: victimId, area: "knee", severity, triggerEvent: "edge_crisis" },
-    }) as any;
-  const match = { id: "m1" } as any;
+    } as Parameters<typeof makeBoutResult>[0]);
+  const match = MockFactory.createMatchSchedule(1, "r-east", "r-west");
 
   it("a serious in-bout injury permanently shaves the reachable ceiling", () => {
     const victim = MockFactory.createRikishi("r-west", {
@@ -135,7 +140,7 @@ describe("reachable ceiling — injury derailment", () => {
       west: victim,
     });
     const upd = impact.entities?.rikishiUpdates?.get(victim.id);
-    const derail = (upd?.potential as any)?.injuryDerailment;
+    const derail = upd?.potential?.injuryDerailment;
     expect(derail).toBeDefined();
     expect(derail).toBeLessThan(1);
     expect(derail).toBeGreaterThan(0.6);
@@ -157,7 +162,7 @@ describe("reachable ceiling — injury derailment", () => {
       west: victim,
     });
     const upd = impact.entities?.rikishiUpdates?.get(victim.id);
-    expect((upd?.potential as any)?.injuryDerailment).toBeUndefined();
+    expect(upd?.potential?.injuryDerailment).toBeUndefined();
   });
 
   it("recurring serious injuries compound the derailment", () => {
@@ -177,7 +182,7 @@ describe("reachable ceiling — injury derailment", () => {
       east,
       west: victim,
     });
-    const derail = (impact.entities?.rikishiUpdates?.get(victim.id)?.potential as any)
+    const derail = (impact.entities?.rikishiUpdates?.get(victim.id)?.potential)
       ?.injuryDerailment;
     expect(derail).toBeLessThan(0.9);
   });
@@ -189,10 +194,10 @@ describe("derailment on the body — natural weight fill", () => {
     const HEYA = MockFactory.createHeya("heya-1", { funds: 100000 });
     const r = mockRikishi("teen-1", {
       birthYear: 2025 - 16,
-      stats: { height: 170, weight: 95, power: 40 } as any,
+      stats: { height: 170, weight: 95, power: 40 },
       potential: { ...basePotential, weightKg: 150, injuryDerailment: 0.6 },
       injured: false,
-    } as any);
+    });
     const impact = applyPhysicalMaturationTick(r, HEYA, W);
     const w = impact.entities?.rikishiUpdates?.get("teen-1")?.stats?.weight ?? 95;
     // truncated target = 150 × ~0.68 maturity × 0.6 derail ≈ 61 < current 95

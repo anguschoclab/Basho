@@ -1,10 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { concludeBashoCompetition } from "@/engine/lifecycle/CompetitionService";
-import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockBasho, makeMockHeya, makeMockWorld, mockBashoResult, mockOyakata, mockRikishi } from "@tests/unit/engine/utils";
+import { assertDefined } from "@tests/helpers/assertions";
 import type { WorldState } from "@/engine/types/world";
 import type { BashoState } from "@/engine/types/basho";
 
-function createComebackWorld(yushoId: string, wasDemoted: boolean, wins: number = 14): WorldState {
+function createComebackWorld(yushoId: string, wasDemoted: boolean | undefined, wins: number = 14): WorldState {
   const rikishi = mockRikishi(yushoId, {
     rank: "sekiwake",
     division: "makuuchi",
@@ -19,7 +20,7 @@ function createComebackWorld(yushoId: string, wasDemoted: boolean, wins: number 
   const world = makeMockWorld({
     rikishi: new Map([[yushoId, rikishi]]),
     year: 2025,
-    cyclePhase: "basho_wrap",
+    cyclePhase: "post_basho",
     currentBasho: {
       id: "test-basho",
       year: 2025,
@@ -31,19 +32,16 @@ function createComebackWorld(yushoId: string, wasDemoted: boolean, wins: number 
       isActive: false,
     } as BashoState,
     history: [
-      {
+      mockBashoResult({
         yusho: yushoId,
         junYusho: [],
-        ginoSho: undefined,
-        shukunsho: undefined,
-        kantosho: undefined,
-      } as any,
+      }),
     ],
     heyas: new Map([
-      ["heya-1", { id: "heya-1", name: "Test Stable", oyakataId: "oyakata-1" } as any],
+      ["heya-1", makeMockHeya("heya-1", { name: "Test Stable", oyakataId: "oyakata-1" })],
     ]),
-    oyakata: new Map([["oyakata-1", { id: "oyakata-1", age: 50, name: "Test Oyakata" } as any]]),
-  } as any);
+    oyakata: new Map([["oyakata-1", mockOyakata("oyakata-1", { age: 50, name: "Test Oyakata" })]]),
+  });
 
   return world;
 }
@@ -55,11 +53,11 @@ describe("Ozeki Demotion Comeback Tracking", () => {
 
     const comebackEvent = impact.events?.find(
       (e) =>
-        e.type === "LIFECYCLE_EVENT" && (e.data as any).incident === "ozeki_demotion_comeback_yusho"
+        e.type === "LIFECYCLE_EVENT" && e.data.incident === "ozeki_demotion_comeback_yusho"
     );
     expect(comebackEvent).toBeDefined();
-    expect((comebackEvent!.data as any).status).toBe("historic_achievement");
-    expect((comebackEvent!.data as any).shikona).toBe("Comeback Riki");
+    expect(assertDefined(comebackEvent).data.status).toBe("historic_achievement");
+    expect(assertDefined(comebackEvent).data.shikona).toBe("Comeback Riki");
   });
 
   it("adds Milestone with type ozeki_demotion_comeback_yusho", () => {
@@ -67,7 +65,7 @@ describe("Ozeki Demotion Comeback Tracking", () => {
     const impact = concludeBashoCompetition(world);
 
     const milestoneUpdate = impact.entities?.rikishiUpdates?.get("r2");
-    const milestones = milestoneUpdate?.milestones as any[] | undefined;
+    const milestones = milestoneUpdate?.milestones;
     expect(milestones).toBeDefined();
     const comebackMilestone = milestones?.find((m) => m.type === "ozeki_demotion_comeback_yusho");
     expect(comebackMilestone).toBeDefined();
@@ -88,18 +86,18 @@ describe("Ozeki Demotion Comeback Tracking", () => {
 
     const comebackEvent = impact.events?.find(
       (e) =>
-        e.type === "LIFECYCLE_EVENT" && (e.data as any).incident === "ozeki_demotion_comeback_yusho"
+        e.type === "LIFECYCLE_EVENT" && e.data.incident === "ozeki_demotion_comeback_yusho"
     );
     expect(comebackEvent).toBeUndefined();
   });
 
   it("does NOT fire comeback event when wasDemotedFromOzeki is undefined", () => {
-    const world = createComebackWorld("r5", undefined as any, 14);
+    const world = createComebackWorld("r5", undefined, 14);
     const impact = concludeBashoCompetition(world);
 
     const comebackEvent = impact.events?.find(
       (e) =>
-        e.type === "LIFECYCLE_EVENT" && (e.data as any).incident === "ozeki_demotion_comeback_yusho"
+        e.type === "LIFECYCLE_EVENT" && e.data.incident === "ozeki_demotion_comeback_yusho"
     );
     expect(comebackEvent).toBeUndefined();
   });
@@ -110,13 +108,16 @@ describe("Ozeki Demotion Comeback Tracking", () => {
 
     const comebackEvent = impact.events?.find(
       (e) =>
-        e.type === "LIFECYCLE_EVENT" && (e.data as any).incident === "ozeki_demotion_comeback_yusho"
+        e.type === "LIFECYCLE_EVENT" && e.data.incident === "ozeki_demotion_comeback_yusho"
     );
     expect(comebackEvent).toBeDefined();
-    const narrative = (comebackEvent!.data as any).narrative as any[];
-    expect(narrative).toBeDefined();
+    const narrative = assertDefined(
+      assertDefined(comebackEvent).data.narrative,
+      "comeback PBP narrative"
+    );
+    if (!Array.isArray(narrative)) throw new Error("comeback narrative must be PBP lines");
     expect(narrative.length).toBeGreaterThan(0);
-    expect(narrative[0].text).toContain("Comeback Riki");
+    expect(narrative[0]?.text).toContain("Comeback Riki");
   });
 
   it("does not clear wasDemotedFromOzeki when no comeback yusho (non-winner)", () => {
@@ -148,7 +149,7 @@ describe("Ozeki Demotion Comeback Tracking", () => {
         ["winner", winner],
       ]),
       year: 2025,
-      cyclePhase: "basho_wrap",
+      cyclePhase: "post_basho",
       currentBasho: {
         id: "test-basho",
         year: 2025,
@@ -163,23 +164,20 @@ describe("Ozeki Demotion Comeback Tracking", () => {
         isActive: false,
       } as BashoState,
       history: [
-        {
+        mockBashoResult({
           yusho: "winner",
           junYusho: [],
-          ginoSho: undefined,
-          shukunsho: undefined,
-          kantosho: undefined,
-        } as any,
+        }),
       ],
       heyas: new Map([
-        ["heya-1", { id: "heya-1", name: "Stable 1", oyakataId: "oyakata-1" } as any],
-        ["heya-2", { id: "heya-2", name: "Stable 2", oyakataId: "oyakata-2" } as any],
+        ["heya-1", makeMockHeya("heya-1", { name: "Stable 1", oyakataId: "oyakata-1" })],
+        ["heya-2", makeMockHeya("heya-2", { name: "Stable 2", oyakataId: "oyakata-2" })],
       ]),
       oyakata: new Map([
-        ["oyakata-1", { id: "oyakata-1", age: 50, name: "Oyakata 1" } as any],
-        ["oyakata-2", { id: "oyakata-2", age: 50, name: "Oyakata 2" } as any],
+        ["oyakata-1", mockOyakata("oyakata-1", { age: 50, name: "Oyakata 1" })],
+        ["oyakata-2", mockOyakata("oyakata-2", { age: 50, name: "Oyakata 2" })],
       ]),
-    } as any);
+    });
 
     const impact = concludeBashoCompetition(world);
 

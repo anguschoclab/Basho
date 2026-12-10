@@ -2,29 +2,29 @@
   "schemaVersion": 1,
   "scope": {
     "root": "tests",
-    "fileCount": 1368
+    "fileCount": 1369
   },
   "totals": {
-    "assertionAny": 1328,
-    "assertionNever": 681,
+    "assertionAny": 1202,
+    "assertionNever": 644,
     "assertionUnknown": 2,
-    "unknownDoubleAssertion": 776,
-    "anyParameter": 309,
+    "unknownDoubleAssertion": 771,
+    "anyParameter": 308,
     "anyVariableOrProperty": 89,
     "anyReturn": 18,
-    "anyTypeReference": 120,
+    "anyTypeReference": 117,
     "tsExpectError": 7,
     "tsExpectErrorWithoutReason": 1,
-    "nonNullAssertion": 2445,
+    "nonNullAssertion": 2438,
     "positiveBareToHaveBeenCalled": 75,
     "negativeBareToHaveBeenCalled": 98,
     "cardinalityOnlyInvocation": 81,
     "argumentCheckedInvocation": 294,
-    "toBeDefined": 1263,
-    "toBeDefinedRedundantNarrowing": 222,
-    "expectCalls": 19102,
+    "toBeDefined": 1264,
+    "toBeDefinedRedundantNarrowing": 220,
+    "expectCalls": 19122,
     "soleToBeDefinedFile": 10,
-    "localFactoryDefinitions": 228
+    "localFactoryDefinitions": 225
   },
   "files": {
     "tests/e2e/career-surface.e2e.test.ts": {
@@ -7596,14 +7596,14 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/actions/oyakataIntervention.test.ts": {
-      "assertionAny": 16,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
-      "anyParameter": 1,
+      "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
-      "anyTypeReference": 1,
+      "anyTypeReference": 0,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
       "nonNullAssertion": 3,
@@ -13778,7 +13778,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/development/careerDerailment.test.ts": {
-      "assertionAny": 18,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -13935,7 +13935,7 @@
       "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
-      "unknownDoubleAssertion": 1,
+      "unknownDoubleAssertion": 0,
       "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
@@ -14636,7 +14636,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/economy/travelAllowance.test.ts": {
-      "assertionAny": 14,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -15802,8 +15802,8 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/governance/myosekiTrading.test.ts": {
-      "assertionAny": 22,
-      "assertionNever": 6,
+      "assertionAny": 0,
+      "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
       "anyParameter": 0,
@@ -15812,13 +15812,13 @@
       "anyTypeReference": 0,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
-      "nonNullAssertion": 10,
+      "nonNullAssertion": 6,
       "positiveBareToHaveBeenCalled": 0,
       "negativeBareToHaveBeenCalled": 0,
       "cardinalityOnlyInvocation": 0,
       "argumentCheckedInvocation": 0,
       "toBeDefined": 1,
-      "toBeDefinedRedundantNarrowing": 1,
+      "toBeDefinedRedundantNarrowing": 0,
       "expectCalls": 40,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
@@ -17144,24 +17144,24 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/lifecycle/ozekiDemotionComeback.test.ts": {
-      "assertionAny": 18,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
       "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
-      "anyTypeReference": 2,
+      "anyTypeReference": 0,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
-      "nonNullAssertion": 3,
+      "nonNullAssertion": 0,
       "positiveBareToHaveBeenCalled": 0,
       "negativeBareToHaveBeenCalled": 0,
       "cardinalityOnlyInvocation": 0,
       "argumentCheckedInvocation": 0,
-      "toBeDefined": 5,
-      "toBeDefinedRedundantNarrowing": 1,
-      "expectCalls": 14,
+      "toBeDefined": 4,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 13,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -17629,9 +17629,9 @@
     },
     "tests/unit/engine/loop/kyujoDecision.test.ts": {
       "assertionAny": 0,
-      "assertionNever": 31,
+      "assertionNever": 0,
       "assertionUnknown": 0,
-      "unknownDoubleAssertion": 4,
+      "unknownDoubleAssertion": 0,
       "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
@@ -17647,7 +17647,7 @@
       "toBeDefinedRedundantNarrowing": 0,
       "expectCalls": 29,
       "soleToBeDefinedFile": 0,
-      "localFactoryDefinitions": 4
+      "localFactoryDefinitions": 0
     },
     "tests/unit/engine/loop/multiDayHalt.test.ts": {
       "assertionAny": 3,
@@ -18530,7 +18530,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/narrative/newPressSections.test.ts": {
-      "assertionAny": 21,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -23347,6 +23347,28 @@
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
+    "tests/unit/engine/tick/phase01_week_academy.test.ts": {
+      "assertionAny": 0,
+      "assertionNever": 0,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 0,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "toBeDefined": 2,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 9,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 1
+    },
     "tests/unit/engine/tick/phase01_week_economy.test.ts": {
       "assertionAny": 0,
       "assertionNever": 0,
@@ -24712,7 +24734,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/training/TrainingMath.test.ts": {
-      "assertionAny": 17,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -26907,7 +26929,7 @@
       "argumentCheckedInvocation": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 93,
+      "expectCalls": 105,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -30124,5 +30146,5 @@
       "localFactoryDefinitions": 0
     }
   },
-  "generatedAt": "2026-12-09T07:34:23.528Z"
+  "generatedAt": "2026-12-10T00:57:40.925Z"
 }
