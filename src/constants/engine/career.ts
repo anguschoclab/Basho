@@ -103,8 +103,14 @@ export const RETIREMENT_CRITICAL_WEAK_AGE = 30;
 export const RETIREMENT_STALL_MIN_AGE = 21;
 /** Age at which sandanme joins the stall set (a 3rd-tier lifer is a washout too). */
 export const RETIREMENT_STALL_DEEP_AGE = 24;
-/** Per-check intai pressure once stalled (≈6 checks/yr → ~50% attrition/yr). */
-export const RETIREMENT_STALL_PROB = 0.12;
+/**
+ * ANNUAL hazard once stall-confirmed, converted per-evaluation in
+ * checkRetirement. From the per-check design: 0.12/check at ~6 checks/yr
+ * → 1-0.88^6 ≈ 0.54 annual — the channel's documented intent ("~50%
+ * attrition/yr"). A never-rose prospect with a full losing season in the
+ * bottom divisions does not persist another year in real sumo.
+ */
+export const RETIREMENT_STALL_PROB = 0.54;
 /** Full recent season required before a rikishi counts as stalled. */
 export const RETIREMENT_STALL_WINDOW_BASHO = 6;
 
@@ -117,9 +123,10 @@ export const RETIREMENT_STALL_WINDOW_BASHO = 6;
 
 /** Youngest age at which a never-salaried veteran's proven ceiling pressures him out. */
 export const RETIREMENT_CEILING_MIN_AGE = 30;
-/** Per-check intai pressure once ceiling-stalled (annual roll ≈ 67% attrition
- *  over ~4y — median exit ≈ 31-33, matching real unsalaried-veteran churn). */
-export const RETIREMENT_CEILING_PROB = 0.2;
+/** ANNUAL hazard once ceiling-stalled (0.2/check at ~6 checks/yr in the
+ *  original design → 1-0.8^6 ≈ 0.74 — median exit ≈ 31-33, matching real
+ *  unsalaried-veteran churn). Converted per-evaluation in checkRetirement. */
+export const RETIREMENT_CEILING_PROB = 0.74;
 
 // ── Fallen-from-salary attrition ───────────────────────────────────────────────
 // The classic intai trigger: an ex-sekitori (lifetime peak ≥ juryo) demoted
@@ -129,8 +136,11 @@ export const RETIREMENT_CEILING_PROB = 0.2;
 
 /** Youngest age at which a fallen sekitori's demotion pressures him out. */
 export const RETIREMENT_FALLEN_MIN_AGE = 27;
-/** Per-check intai pressure for a fallen sekitori on an unsalaried losing season. */
-export const RETIREMENT_FALLEN_PROB = 0.4;
+/** ANNUAL hazard for a fallen sekitori on an unsalaried losing season
+ *  (0.4/check at ~6 checks/yr in the original design → 1-0.6^6 ≈ 0.95 — most
+ *  fallers retire rather than grind back through makushita; Terunofuji-style
+ *  rebuilds are the rare exception). Converted per-evaluation in checkRetirement. */
+export const RETIREMENT_FALLEN_PROB = 0.95;
 
 // ── Retirement injury thresholds ───────────────────────────────────────────────
 

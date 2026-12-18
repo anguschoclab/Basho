@@ -57,14 +57,28 @@ import {
  * @param {Rikishi} rikishi - The rikishi to evaluate.
  * @param {number} currentYear - The current simulation year.
  * @param {string} seed - Seed for deterministic random generation.
+ * @param {string | number} evaluationSalt - Evaluation-cadence identity (callers
+ *   pass `world.dayIndexGlobal`). Required: the seed historically keyed on
+ *   year alone, so every evaluation within a calendar year drew the identical
+ *   rng stream — the weekly cadence was illusory and each rikishi got one
+ *   effective Bernoulli draw per year, a fixed annual lottery rather than a
+ *   hazard process (measured: ~4%/yr turnover vs real-world ~15%). Salting
+ *   by evaluation moment makes each draw independent so hazard accumulates
+ *   with exposure; same inputs still produce the identical verdict within a
+ *   single evaluation moment (determinism).
  * @returns {string | null} A string describing the retirement reason, or null if the rikishi continues their career.
  */
 export function checkRetirement(
   rikishi: Rikishi,
   currentYear: number,
-  seed: string
+  seed: string,
+  evaluationSalt: string | number
 ): string | null {
-  const rng = rngFromSeed(seed, "lifecycle", `retirement::${rikishi.id}::${currentYear}`);
+  const rng = rngFromSeed(
+    seed,
+    "lifecycle",
+    `retirement::${rikishi.id}::${currentYear}::${evaluationSalt}`
+  );
   const age = currentYear - rikishi.birthYear;
 
   // Youth dropout — must run before the under-28 block: real sumo loses a
@@ -145,7 +159,7 @@ export function checkRetirement(
     if (isWeak || isAbsentTooLong) {
       // Base chance increases by 30% per warning level
       const pressureChance = RETIREMENT_PRESSURE_BASE + warnings * RETIREMENT_PRESSURE_PER_WARNING;
-      if (rng.bool(Math.min(RETIREMENT_PRESSURE_MAX, pressureChance))) {
+      if (rng.bool(weeklyProb(Math.min(RETIREMENT_PRESSURE_MAX, pressureChance)))) {
         return isAbsentTooLong
           ? "Yokozuna Chronic Injury Retirement"
           : "Yokozuna Performance Retirement";
@@ -174,7 +188,7 @@ export function checkRetirement(
   );
   const roll = rng.next();
 
-  if (roll < baseRetireChance) {
+  if (roll < weeklyProb(baseRetireChance)) {
     return "Age & Fatigue";
   }
 
@@ -192,7 +206,7 @@ export function checkRetirement(
     if (isWeak) retireProb = RETIREMENT_PROB_WEAK;
     if (isCriticallyWeak) retireProb = RETIREMENT_PROB_CRITICAL;
 
-    if (rng.bool(retireProb)) {
+    if (rng.bool(weeklyProb(retireProb))) {
       return (rikishi.stats?.power ?? RETIREMENT_DEFAULT_POWER) < RETIREMENT_STAT_DIMINISHING_POWER
         ? "Diminishing Physicality"
         : "Lack of Performance";
@@ -200,6 +214,23 @@ export function checkRetirement(
   }
 
   return null;
+}
+
+
+/**
+ * Convert an ANNUAL hazard to the per-evaluation probability for the canonical
+ * weekly evaluation cadence (~52 evaluations/year). All retirement probability
+ * constants are calibrated as annual hazards — the values the pre-salt
+ * year-keyed draw effectively produced (proven by the natural-age edge-case
+ * rates: 44yo ~100%, 39yo ~50%, 35yo ~10% annual). Per-evaluation independent
+ * draws at this converted rate reproduce exactly the same annual hazard for a
+ * rikishi exposed all year, and proportionally less for partial exposure —
+ * correct hazard semantics. Hazards at or above 1 clamp to certainty.
+ */
+export function weeklyProb(annualHazard: number): number {
+  if (annualHazard >= 1) return 1;
+  if (annualHazard <= 0) return 0;
+  return 1 - Math.pow(1 - annualHazard, 1 / 52);
 }
 
 /**
@@ -267,7 +298,7 @@ function checkYouthDropout(
       : ability >= DROPOUT_GOOD_ABILITY
         ? DROPOUT_GOOD_FACTOR
         : 1;
-  return rng.bool(DROPOUT_PROB * factor) ? "Left the sport (youth attrition)" : null;
+  return rng.bool(weeklyProb(DROPOUT_PROB * factor)) ? "Left the sport (youth attrition)" : null;
 }
 
 /** Stall set for 21–23 — bottom two un-salaried divisions only. */
@@ -313,7 +344,7 @@ function checkLowerDivisionStall(
       : recent.every((h) => h.wins <= h.losses);
   if (!stalledAllSeason) return null;
 
-  return rng.bool(RETIREMENT_STALL_PROB) ? "Lower-Division Stagnation" : null;
+  return rng.bool(weeklyProb(RETIREMENT_STALL_PROB)) ? "Lower-Division Stagnation" : null;
 }
 
 /**
@@ -347,7 +378,7 @@ function checkFallenFromSalary(
     recent.reduce((s, h) => s + h.wins, 0) <= recent.reduce((s, h) => s + h.losses, 0);
   if (!losingSeason) return null;
 
-  return rng.bool(RETIREMENT_FALLEN_PROB) ? "Demotion from salary" : null;
+  return rng.bool(weeklyProb(RETIREMENT_FALLEN_PROB)) ? "Demotion from salary" : null;
 }
 
 /** Ceiling set — anywhere a never-salaried veteran can be sitting. */
@@ -381,5 +412,5 @@ function checkCeilingStall(
   );
   if (!ceilingStalled) return null;
 
-  return rng.bool(RETIREMENT_CEILING_PROB) ? "Career Ceiling (unsalaried veteran)" : null;
+  return rng.bool(weeklyProb(RETIREMENT_CEILING_PROB)) ? "Career Ceiling (unsalaried veteran)" : null;
 }

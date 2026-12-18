@@ -34,7 +34,7 @@ const NATURAL_RETIREMENT_RULE: StrategyRule = {
     // Check if ANY rikishi in heya wants to retire naturally
     return [...new Set(ctx.heya.rikishiIds ?? [])].some((id) => {
       const r = getRikishi(ctx.world, id);
-      return r && checkRetirement(r, ctx.world.year, ctx.world.seed);
+      return r && checkRetirement(r, ctx.world.year, ctx.world.seed, ctx.world.dayIndexGlobal ?? 0);
     });
   },
   action: (ctx) => {
@@ -42,7 +42,7 @@ const NATURAL_RETIREMENT_RULE: StrategyRule = {
     for (const id of [...new Set(ctx.heya.rikishiIds ?? [])]) {
       const r = getRikishi(ctx.world, id);
       if (!r) continue;
-      const reason = checkRetirement(r, ctx.world.year, ctx.world.seed);
+      const reason = checkRetirement(r, ctx.world.year, ctx.world.seed, ctx.world.dayIndexGlobal ?? 0);
       if (reason) {
         retireRikishiFully(ctx.world, r, reason, builder);
       }

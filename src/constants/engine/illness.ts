@@ -11,8 +11,21 @@
 export const DROPOUT_MIN_AGE = 16;
 /** Oldest age in the dropout window (past this, normal retirement rules apply). */
 export const DROPOUT_MAX_AGE = 20;
-/** Per-check quit probability for a struggling un-salaried youth (~6 checks/yr). */
-export const DROPOUT_PROB = 0.035;
+/**
+ * ANNUAL hazard of quitting for a struggling un-salaried youth (before the
+ * ability factors scale it down). Converted to per-evaluation probability
+ * inside checkRetirement. Derived from the original per-check design
+ * (0.035/check at ~6 basho-end checks/yr → 1-0.965^6 ≈ 0.19 annual) — the
+ * year-keyed rng seed era made it one effective draw/yr, running the channel
+ * ~6x colder than designed (probe-attrition-funnel: total pre-fix throughput
+ * 26.3/yr across all paths vs real-world ~100/yr).
+ * Real-world anchor: ~50% of recruits quit within 5 years, concentrated in
+ * visibly struggling low-ability kids. Calibration iteration 2 (measured):
+ * 0.19 produced 16/yr against a ~180-strong struggling pool — exposure
+ * discounting (ability factors, rotating losing records) halves the naive
+ * conversion; doubled to restore design-intent throughput.
+ */
+export const DROPOUT_PROB = 0.38;
 /** Divisions whose members can dropout — the three un-salaried tiers. */
 export const DROPOUT_DIVISIONS: ReadonlySet<string> = new Set(["jonokuchi", "jonidan", "sandanme"]);
 /**

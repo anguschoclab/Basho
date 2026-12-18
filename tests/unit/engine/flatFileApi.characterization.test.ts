@@ -36,8 +36,8 @@ describe("checkRetirement — golden master", () => {
   for (const [label, birthYear, ov] of cases) {
     it(`${label}`, () => {
       const r = mockRikishi(`r-${label}`, { birthYear, ...ov });
-      expect(checkRetirement(r, 2026, "seed-A")).toMatchSnapshot();
-      expect(checkRetirement(r, 2026, "seed-B")).toMatchSnapshot();
+      expect(checkRetirement(r, 2026, "seed-A", 1)).toMatchSnapshot();
+      expect(checkRetirement(r, 2026, "seed-B", 1)).toMatchSnapshot();
     });
   }
 });

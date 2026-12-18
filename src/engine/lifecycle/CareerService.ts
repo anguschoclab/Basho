@@ -25,7 +25,7 @@ export const CareerService = {
     if (rikishi.isRetired) return false;
     // Delegate to the single retirement authority — lifecycle.ts:checkRetirement
     // (age 45, yokozuna age 40, council pressure, injury, performance)
-    return !!checkRetirement(rikishi, world.year, world.seed);
+    return !!checkRetirement(rikishi, world.year, world.seed, world.dayIndexGlobal ?? 0);
   },
 
   /**

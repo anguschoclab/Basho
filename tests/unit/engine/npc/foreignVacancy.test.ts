@@ -65,8 +65,8 @@ describe("stall-attrition pressure on foreign-slot consumers", () => {
       nationality: "Japan",
       citizenshipStatus: undefined,
     });
-    const fReason = checkRetirement(foreign, 2026, "spec-seed");
-    const nReason = checkRetirement(native, 2026, "spec-seed");
+    const fReason = checkRetirement(foreign, 2026, "spec-seed", 1);
+    const nReason = checkRetirement(native, 2026, "spec-seed", 1);
     expect(nReason).toBeNull();
     expect(fReason).not.toBeNull();
   });

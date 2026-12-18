@@ -17,7 +17,7 @@ vi.mock("@/engine/lifecycle/retirementCheck", async (importOriginal) => {
       if ((rikishi as unknown as { __forceRetire?: boolean }).__forceRetire) {
         return "Test Retirement";
       }
-      return actual.checkRetirement(rikishi, year, seed);
+      return actual.checkRetirement(rikishi, year, seed, 1);
     }),
   };
 });

@@ -294,7 +294,7 @@ function evaluateMidBashoIntaiAnnouncements(
     ) {
       // The same deterministic retirement evaluation the post-basho batch runs —
       // only rikishi the engine would actually retire get to announce.
-      reason = checkRetirement(r, world.year, world.seed);
+      reason = checkRetirement(r, world.year, world.seed, world.dayIndexGlobal ?? 0);
     }
     if (!reason) continue;
 

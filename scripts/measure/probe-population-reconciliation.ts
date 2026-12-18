@@ -21,7 +21,7 @@
  */
 
 import { setupSimWorld } from "../lib/simSetup";
-import { advanceDaysFast } from "@/engine/tick/tickDaily";
+import { advanceDaysFaithful } from "../lib/faithfulAdvance";
 import { computePopulationTarget } from "@/engine/generation/RecruitmentController";
 
 function arg(flag: string, fallback: string): string {
@@ -52,7 +52,7 @@ async function main() {
     const activeBefore = before.size;
     const gapBefore = Math.max(0, targetBefore - activeBefore);
 
-    world = advanceDaysFast(world, 7, { autonomous: true });
+    world = advanceDaysFaithful(world, 7);
 
     const after = new Set(world.activeRikishiIds);
     let intake = 0;

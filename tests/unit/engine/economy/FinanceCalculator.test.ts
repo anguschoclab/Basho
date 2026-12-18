@@ -485,3 +485,76 @@ describe("FinanceCalculator — itemized breakdown (income/outgoings)", () => {
     );
   });
 });
+
+/**
+ * Structural weekly-flow guardrail pins — Commit-7 measurement documentation.
+ *
+ * These tests pin the MEASURED current behavior (probe-finance-crossover.ts)
+ * so economic tuning in the failure-timescale work moves numbers deliberately,
+ * never accidentally. They are guardrail pins, not design endorsements:
+ *
+ *   - structural weekly flow EXCLUDES tournament income (prize money, kensho,
+ *     gate upside are event-driven, not part of the weekly calculation), so
+ *     even sekitori stables read negative here. The validated in-vivo crossover
+ *     (2 sekitori net-positive including tournament economics — audit doc
+ *     §post-calibration equilibrium: 0-sek -203k, 1-sek -132k, 2-sek +198k per
+ *     week over 132 heya-years) lives at diagnostic level, not in this fixture.
+ *   - a maegashira costs the heya more in rank overhead (¥600k/mo) than his
+ *     subsidy returns (¥400k/mo) — sekitori are structurally cost-negative in
+ *     the weekly frame; their payoff is tournament economics.
+ */
+describe("FinanceCalculator — structural-flow guardrail pins (Commit 7)", () => {
+  const LOWER_RANKS = ["makushita", "makushita", "sandanme", "sandanme", "jonidan", "jonidan", "jonokuchi", "jonokuchi", "jonidan", "sandanme", "makushita", "jonokuchi", "jonidan", "sandanme", "makushita"];
+
+  function measureStable(sekitori: number, rosterSize: number) {
+    const roster = [];
+    for (let i = 0; i < rosterSize; i++) {
+      const isSekitori = i < sekitori;
+      const rank = isSekitori ? "maegashira" : LOWER_RANKS[(i - sekitori) % LOWER_RANKS.length];
+      const division = isSekitori ? "makuuchi" : rank;
+      roster.push(mockRikishi(`r${i}`, { rank, division, heyaId: "h-pin" } as never));
+    }
+    const heya = makeMockHeya("h-pin", {
+      funds: 10_000_000,
+      facilities: { training: 50, recovery: 50, nutrition: 50 },
+      staffIds: [],
+      rikishiIds: roster.map((r) => r.id),
+      koenkaiBand: "none",
+    });
+    const world = makeMockWorld({
+      heyas: new Map([["h-pin", heya]]),
+      rikishi: toIdMap(roster),
+    });
+    return calculateHeyaWeeklyFinances(heya, world);
+  }
+
+  it("pins the 0-sekitori structural weekly positions at roster 5/10/15", () => {
+    // Measured by probe-finance-crossover.ts on the pre-tuning constants.
+    expect(measureStable(0, 5).revenue - measureStable(0, 5).expenses).toBeCloseTo(-135000, -2);
+    expect(measureStable(0, 10).revenue - measureStable(0, 10).expenses).toBeCloseTo(-295000, -2);
+    expect(measureStable(0, 15).revenue - measureStable(0, 15).expenses).toBeCloseTo(-438750, -2);
+  });
+
+  it("pins the sekitori structural cost gradient: each maegashira deepens the weekly bleed", () => {
+    // The structural frame charges sekitori overhead above their subsidy —
+    // the tournament economy is where they pay off. Pin the gradient sign
+    // and rough magnitude so tuning doesn't silently invert it.
+    const zero = measureStable(0, 10);
+    const two = measureStable(2, 10);
+    const zeroNet = zero.revenue - zero.expenses;
+    const twoNet = two.revenue - two.expenses;
+    expect(twoNet).toBeLessThan(zeroNet);
+    // ~¥45-50k/week deeper per added maegashira (subsidy ¥100k/wk vs overhead
+    // ¥150k/wk plus food share at measurement time).
+    expect((zeroNet - twoNet) / 2).toBeGreaterThan(30_000);
+    expect((zeroNet - twoNet) / 2).toBeLessThan(70_000);
+  });
+
+  it("pins the subsidy-vs-overhead identity for a maegashira", () => {
+    // The arithmetic identity the failure-timescale tuning may adjust:
+    // subsidy ¥400k/mo vs rank overhead ¥600k/mo — structurally -¥200k/mo
+    // per maegashira before tournament economics.
+    expect(JSA_PER_WRESTLER_SUBSIDY_MONTHLY.maegashira).toBe(400_000);
+  });
+});
+
