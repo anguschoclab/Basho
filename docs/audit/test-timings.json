@@ -117,7 +117,7 @@
     },
     "fast": {
       "totalDurationMs": 133132,
-      "fileCount": 1310,
+      "fileCount": 1311,
       "testCount": 11980,
       "files": [
         {
@@ -1243,6 +1243,11 @@
         {
           "file": "tests/unit/components/HeyaPreview.test.tsx",
           "testCount": 5,
+          "durationMs": 137
+        },
+        {
+          "file": "tests/unit/engine/generation/worldgenPopulation.test.ts",
+          "testCount": 3,
           "durationMs": 137
         },
         {
@@ -6526,6 +6531,11 @@
           "durationMs": 14
         },
         {
+          "file": "tests/unit/scripts/emergentMetrics.test.ts",
+          "testCount": 14,
+          "durationMs": 14
+        },
+        {
           "file": "tests/unit/store/eventReadStore.test.ts",
           "testCount": 5,
           "durationMs": 14
@@ -6664,11 +6674,6 @@
           "file": "tests/unit/engine/worker/worker.digest.test.ts",
           "testCount": 2,
           "durationMs": 6
-        },
-        {
-          "file": "tests/unit/scripts/emergentMetrics.test.ts",
-          "testCount": 14,
-          "durationMs": 14
         }
       ]
     },
