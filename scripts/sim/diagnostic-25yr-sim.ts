@@ -31,6 +31,16 @@ import type { SerializedWorldState } from "@/engine/types/save";
 import { currentAbility, potentialAbility } from "@/engine/development/caPa";
 import { reachableFraction } from "@/engine/training/TrainingMath";
 import type { Rikishi } from "@/engine/types/rikishi";
+import {
+  diffKimariteByDivision,
+  sekitoriStyleShares,
+  kimariteShares,
+  archetypeHistogram,
+  yokozunaDominance,
+  promotionVelocityStats,
+  careerLengthBuckets,
+  type KimariteByDivision,
+} from "./emergentMetrics";
 
 // Seed epochs: v1 artifacts were generated under the pre-leap calendar
 // (February permanently 28 days, birthdays capped at day 28). The leap-aware
@@ -151,6 +161,13 @@ interface YearSnapshot {
    *  globalKimariteStats is era-scoped and resets at year boundary).
    *  Year-over-year diff shows style drift as physiques/archetypes shift. */
   kimariteStats: Record<string, number>;
+  /** Per-division all-time kimarite capture (Commit 3) — year-over-year diff
+   *  segments the emergent metagame: what makuuchi actually wins with vs the
+   *  lower divisions. */
+  kimariteByDivision: KimariteByDivision;
+  /** Combat-archetype ecology of the active roster — the population the
+   *  bout engine actually sees, as opposed to the synthetic test pool. */
+  archetypeCounts: Record<string, number>;
   /** Active roster size per heya — rise/fall trajectories. */
   rosterByHeya: Record<string, number>;
   rosterMedian: number;
@@ -384,6 +401,12 @@ function snapshot(world: WorldState, errors: string[]): YearSnapshot {
 
   // ── Kimarite & roster trajectory ────────────────────────────────────────
   const kimariteStats = { ...(world.history.allTimeKimariteStats ?? {}) };
+  // Deep-enough copy: nested division buckets must not alias live history.
+  const kimariteByDivision: KimariteByDivision = {};
+  for (const [div, counts] of Object.entries(world.history.allTimeKimariteByDivision ?? {})) {
+    kimariteByDivision[div as keyof KimariteByDivision] = { ...counts };
+  }
+  const archetypeCounts = archetypeHistogram(active).counts;
   // Recount actives per heya — heya.rikishiIds can drift from reality (the
   // main loop's integrity pass exists because they do).
   const rosterByHeya: Record<string, number> = {};
@@ -448,6 +471,8 @@ function snapshot(world: WorldState, errors: string[]): YearSnapshot {
     jsaBoardElectedYear,
     decisions: { pendingDecisions: world.decisions.pendingDecisions?.length ?? 0 },
     kimariteStats,
+    kimariteByDivision,
+    archetypeCounts,
     rosterByHeya,
     rosterMedian: median(rosterSizes),
     intakeHeight: spread(intakeHeights),
@@ -916,6 +941,76 @@ function lifecycleAudit(world: WorldState, snaps: YearSnapshot[]): void {
     }
     const variety = deltas.length;
     console.log(`  Techniques used as winning move: ${variety} distinct`);
+
+    // ── 8b. Emergent metagame — per-division segmentation + style shares ──
+    // The flat drift above cannot show WHERE the metagame inverts. Sekitori
+    // style shares use the registry's tacticalFamily taxonomy (belt≈yotsu,
+    // push≈oshi); real-world anchor: belt+push dominate with yorikiri-class
+    // force-outs the plurality finish.
+    const divDiff = diffKimariteByDivision(first.kimariteByDivision, lastSnap.kimariteByDivision);
+    const style = sekitoriStyleShares(divDiff);
+    if (Object.keys(style).length > 0) {
+      console.log(`\n  Sekitori style shares (makuuchi+juryo, ${first.year}→${lastSnap.year}):`);
+      for (const [family, share] of Object.entries(style).sort((a, b) => b[1] - a[1])) {
+        console.log(`    ${family.padEnd(8)} ${(share * 100).toFixed(1)}%`);
+      }
+    }
+    for (const division of ["makuuchi", "jonokuchi"] as const) {
+      const bucket = divDiff[division];
+      if (!bucket || Object.keys(bucket).length === 0) continue;
+      const shares = kimariteShares(bucket);
+      const top = Object.entries(shares).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      console.log(`\n  ${division} winning techniques (${first.year}→${lastSnap.year}):`);
+      for (const [id, share] of top) {
+        console.log(`    ${id.padEnd(14)} ${(share * 100).toFixed(1)}%`);
+      }
+    }
+
+    // ── 8c. Archetype ecology — the population the bout engine actually sees
+    const aFirst = first.archetypeCounts;
+    const aLast = lastSnap.archetypeCounts;
+    const aTotalF = Object.values(aFirst).reduce((a, n) => a + n, 0) || 1;
+    const aTotalL = Object.values(aLast).reduce((a, n) => a + n, 0) || 1;
+    const archetypes = Array.from(new Set([...Object.keys(aFirst), ...Object.keys(aLast)])).sort();
+    if (archetypes.length > 0) {
+      console.log(`\n  Archetype ecology (active roster share, start → end):`);
+      for (const a of archetypes) {
+        const f = ((aFirst[a] ?? 0) / aTotalF) * 100;
+        const l = ((aLast[a] ?? 0) / aTotalL) * 100;
+        console.log(`    ${a.padEnd(10)} ${f.toFixed(1)}% → ${l.toFixed(1)}%`);
+      }
+    }
+  }
+
+  // ── 8d. Yokozuna dominance + promotion velocity + career shapes ─────────
+  {
+    const dom = yokozunaDominance(yokozunaYushoObs, { wins: 0, losses: 0 });
+    if (dom.bashoCount > 0) {
+      console.log(
+        `\nYokozuna dominance: ${(dom.yushoShare * 100).toFixed(1)}% of ${dom.bashoCount} yusho ` +
+          `won by yokozuna-ranked rikishi (rank read at year-end — slight inflation)`
+      );
+    }
+    const vel = promotionVelocityStats(promotionObs);
+    if (vel.juryoDebutAges.length > 0) {
+      console.log(
+        `Promotion velocity: median age at juryo debut ${vel.medianJuryoDebutAge.toFixed(1)} ` +
+          `(n=${vel.juryoDebutAges.length}), makuuchi debut ${vel.medianMakuuchiDebutAge.toFixed(1)} ` +
+          `(n=${vel.makuuchiDebutAges.length})`
+      );
+    }
+    const retirees = [
+      ...Array.from(world.rikishi.values()),
+      ...Array.from(world.historicalRikishi?.values() ?? []),
+    ].filter((r) => r.isRetired);
+    const buckets = careerLengthBuckets(retirees);
+    const totalRet = buckets.under5 + buckets.fiveTo10 + buckets.tenTo15 + buckets.over15;
+    if (totalRet > 0) {
+      console.log(
+        `Career lengths (n=${totalRet}): <5y ${buckets.under5} | 5-10y ${buckets.fiveTo10} | ` +
+          `10-15y ${buckets.tenTo15} | 15y+ ${buckets.over15}`
+      );
+    }
   }
 
   // ── 9. Roster rise & fall — stable trajectories ─────────────────────────
@@ -1006,6 +1101,10 @@ const cumRetireReasons = new Map<string, number>();
 const prevMasters = new Map<string, string>();
 for (const [hid, h] of world.heyas) if (h.oyakataId) prevMasters.set(hid, h.oyakataId);
 const successions: { year: number; heyaName: string; outAge: number; kind: string }[] = [];
+/** Emergent-realism accumulators (Commit 4) — yearly observation rows the
+ *  pure derivations in scripts/sim/emergentMetrics.ts reduce at end-of-run. */
+const promotionObs: { year: number; id: string; division: string; age: number }[] = [];
+const yokozunaYushoObs: { winnerWasYokozuna: boolean }[] = [];
 /** Torikumi integrity (matrix D): same-heya pairings are barred outside
  *  playoffs — a nonzero count = hard-rule violation. Callups + 8th-bout
  *  counts sample odd-card handling. Officials drift + events.log growth. */
@@ -1143,6 +1242,27 @@ for (let yr = 0; yr < YEARS; yr++) {
         });
       }
       if (h.oyakataId) prevMasters.set(hid, h.oyakataId);
+    }
+    // Emergent-realism observations — promotion velocity rows for every
+    // active (the derivation ignores baseline membership), and yokozuna
+    // yusho dominance from this year's ledger. Rank approximation: the
+    // winner's rank is read at year-end — current-yokozuna implies yokozuna
+    // at win time except the rare promote-on-this-yusho case (documented in
+    // emergentMetrics); the error inflates dominance slightly, never hides it.
+    for (const r of currentWorld.rikishi.values()) {
+      if (r.isRetired || !r.division) continue;
+      const age = r.birthYear ? year - r.birthYear : 0;
+      if (age > 0) promotionObs.push({ year, id: r.id, division: r.division, age });
+    }
+    for (const entry of currentWorld.history.ledger ?? []) {
+      if (entry.year !== year) continue;
+      const winner =
+        currentWorld.rikishi.get(entry.yusho) ?? currentWorld.historicalRikishi?.get(entry.yusho);
+      if (!winner) continue;
+      const rankNow = (winner as { rank?: string }).rank;
+      if (rankNow !== undefined) {
+        yokozunaYushoObs.push({ winnerWasYokozuna: rankNow === "yokozuna" });
+      }
     }
     // Torikumi integrity + officials drift + events.log size. currentBasho
     // is cleared at banzuke publish, so year-end sampling scans rikishi
