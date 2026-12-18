@@ -129,6 +129,21 @@ export const DIVISION_ORDER = [
   "jonokuchi",
 ] as const satisfies readonly import("@/engine/types/banzuke").Division[];
 
+/**
+ * The division a bout counts against for metagame measurement: the higher of
+ * the two participants' divisions. A juryo call-up fighting in makuuchi
+ * shapes the makuuchi metagame, not juryo's. Undefined when neither
+ * participant has a division (e.g. unranked maezumo recruits).
+ */
+export function higherDivision(
+  a: import("@/engine/types/banzuke").Division | undefined,
+  b: import("@/engine/types/banzuke").Division | undefined
+): import("@/engine/types/banzuke").Division | undefined {
+  if (!a) return b;
+  if (!b) return a;
+  return DIVISION_ORDER.indexOf(a) <= DIVISION_ORDER.indexOf(b) ? a : b;
+}
+
 /** Canonical English display labels for divisions. */
 export const DIVISION_LABELS: Record<import("@/engine/types/banzuke").Division, string> = {
   makuuchi: "Makuuchi",

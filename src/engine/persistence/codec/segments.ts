@@ -170,6 +170,7 @@ export const historyCodec: Codec<History> = obj<History>()({
   records: opt(opaque()),
   globalKimariteStats: opt(rec(num)),
   allTimeKimariteStats: opt(opaque()),
+  allTimeKimariteByDivision: opt(opaque()),
   objectivesState: opt(opaque()),
   achievements: opt(opaque()),
 });

@@ -165,6 +165,7 @@ describe("L4.9: save/load integrity — field parity", () => {
     world.meta = { tone: "technical", drift: { yorikiri: 0.4 } };
     world.history.globalKimariteStats = { yorikiri: 12 };
     world.history.allTimeKimariteStats = { yorikiri: 340, tsutaezori: 1 };
+    world.history.allTimeKimariteByDivision = { makuuchi: { yorikiri: 120 }, jonokuchi: { hatakikomi: 30 } };
     world.recruitment.playerKnowledge = { scouting: {}, bookmarks: [] };
     world.economy.governanceLog = [];
     world.competition.yokozunaVacancyStreak = 4;
@@ -181,6 +182,10 @@ describe("L4.9: save/load integrity — field parity", () => {
     expect(loaded.meta).toEqual({ tone: "technical", drift: { yorikiri: 0.4 } });
     expect(loaded.history.globalKimariteStats).toEqual({ yorikiri: 12 });
     expect(loaded.history.allTimeKimariteStats).toEqual({ yorikiri: 340, tsutaezori: 1 });
+    expect(loaded.history.allTimeKimariteByDivision).toEqual({
+      makuuchi: { yorikiri: 120 },
+      jonokuchi: { hatakikomi: 30 },
+    });
     expect(loaded.recruitment.playerKnowledge).toEqual({ scouting: {}, bookmarks: [] });
     expect(loaded.economy.governanceLog).toEqual([]);
     expect(loaded.competition.yokozunaVacancyStreak).toBe(4);
@@ -211,6 +216,7 @@ describe("L4.9: save/load integrity — field parity", () => {
     world.history.records = {} as never;
     world.history.globalKimariteStats = {};
     world.history.allTimeKimariteStats = {};
+    world.history.allTimeKimariteByDivision = {};
     world.history.objectivesState = {} as never;
     world.history.achievements = {} as never;
     const serialized = SerializationService.serializeWorld(world) as unknown as {
@@ -234,6 +240,7 @@ describe("L4.9: save/load integrity — field parity", () => {
       "records",
       "globalKimariteStats",
       "allTimeKimariteStats",
+      "allTimeKimariteByDivision",
       "objectivesState",
       "achievements",
     ]) {

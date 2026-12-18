@@ -10,7 +10,7 @@ import type {
 } from "@/engine/types/basho";
 import type { PromotionEvent, DemotionEvent } from "@/engine/types/banzuke";
 import { resolveAndApplyBout } from "@/engine/bout/boutPipeline";
-import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
+import { RANK_HIERARCHY, higherDivision } from "@/engine/banzuke/rankHierarchy";
 import { initializeBasho } from "@/engine/generation/WorldFactory";
 import { scheduleAllDivisionsDay } from "@/engine/calendar/schedule";
 import { stableTieBreak, sortStandings } from "@/engine/utils/sort";
@@ -271,6 +271,7 @@ function persistBashoState(
   heyas: WorldState["heyas"];
   globalKimariteStats: Record<string, number>;
   allTimeKimariteStats: Record<string, number>;
+  allTimeKimariteByDivision: NonNullable<WorldState["history"]["allTimeKimariteByDivision"]>;
 } {
   const nextRikishiMap = new Map(workingWorld.rikishi);
   const nextHeyaMap = new Map(workingWorld.heyas);
@@ -307,10 +308,29 @@ function persistBashoState(
   // 3. Update Global Kimarite Stats (era + never-reset all-time accumulator)
   const globalKimariteStats = { ...(workingWorld.history.globalKimariteStats || {}) };
   const allTimeKimariteStats = { ...(workingWorld.history.allTimeKimariteStats || {}) };
+  // Per-division all-time capture — two-level copy so nested buckets can be
+  // mutated below without touching the prior history object. Pure additive
+  // bookkeeping: division attribution never gates the flat counters.
+  const priorByDiv = workingWorld.history.allTimeKimariteByDivision ?? {};
+  const allTimeKimariteByDivision: NonNullable<typeof workingWorld.history.allTimeKimariteByDivision> = {};
+  for (const [div, counts] of Object.entries(priorByDiv)) {
+    allTimeKimariteByDivision[div as keyof typeof priorByDiv] = { ...counts };
+  }
   activeBasho.matches.forEach((m) => {
     if (m.result?.kimarite && !m.result.isDraw) {
       globalKimariteStats[m.result.kimarite] = (globalKimariteStats[m.result.kimarite] || 0) + 1;
       allTimeKimariteStats[m.result.kimarite] = (allTimeKimariteStats[m.result.kimarite] || 0) + 1;
+      // Divisions are frozen for the basho's duration, so attribution at
+      // basho end matches attribution at bout time.
+      const division = higherDivision(
+        nextRikishiMap.get(m.eastRikishiId)?.division,
+        nextRikishiMap.get(m.westRikishiId)?.division
+      );
+      if (division) {
+        const bucket = allTimeKimariteByDivision[division] ?? {};
+        bucket[m.result.kimarite] = (bucket[m.result.kimarite] ?? 0) + 1;
+        allTimeKimariteByDivision[division] = bucket;
+      }
     }
   });
 
@@ -319,6 +339,7 @@ function persistBashoState(
     heyas: nextHeyaMap,
     globalKimariteStats,
     allTimeKimariteStats,
+    allTimeKimariteByDivision,
   };
 }
 
@@ -471,6 +492,7 @@ export function simulateEntireBasho(
         ...workingWorld.history,
         globalKimariteStats: persisted.globalKimariteStats,
         allTimeKimariteStats: persisted.allTimeKimariteStats,
+        allTimeKimariteByDivision: persisted.allTimeKimariteByDivision,
       },
     },
   };

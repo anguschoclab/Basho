@@ -11,6 +11,7 @@ import type { BashoState, BoutResult } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 import { createImpactBuilder, type ImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { RivalryService } from "@/engine/narrative/RivalryService";
+import { higherDivision } from "@/engine/banzuke/rankHierarchy";
 import { RNGRegistry } from "@/engine/core/RNGRegistry";
 import {
   calculateKenshoEnvelopes,
@@ -111,6 +112,21 @@ export function applyStakesAndKensho(
       const allTime = { ...(world.history.allTimeKimariteStats || {}) };
       allTime[result.kimarite] = (allTime[result.kimarite] || 0) + 1;
       builder.updateHistory({ allTimeKimariteStats: allTime });
+      // Per-division all-time capture — additive bookkeeping keyed by the
+      // higher of the two participants' divisions (call-up bouts count
+      // against the division the bout was fought in).
+      const division = higherDivision(east.division, west.division);
+      if (division) {
+        const priorByDiv = world.history.allTimeKimariteByDivision ?? {};
+        const byDiv: NonNullable<typeof world.history.allTimeKimariteByDivision> = {};
+        for (const [div, counts] of Object.entries(priorByDiv)) {
+          byDiv[div as keyof typeof priorByDiv] = { ...counts };
+        }
+        const bucket = byDiv[division] ?? {};
+        bucket[result.kimarite] = (bucket[result.kimarite] ?? 0) + 1;
+        byDiv[division] = bucket;
+        builder.updateHistory({ allTimeKimariteByDivision: byDiv });
+      }
     }
 
     // Kensho banners/envelopes are a makuuchi-only tradition — lower-division

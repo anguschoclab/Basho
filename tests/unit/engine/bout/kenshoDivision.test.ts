@@ -173,3 +173,106 @@ describe("kensho division eligibility — makuuchi only (modern JSA)", () => {
     expect(result.kenshoEnvelopes ?? 0).toBe(0);
   });
 });
+
+/**
+ * Per-division kimarite capture (interactive path). The batch path tallies at
+ * basho end in persistBashoState; the interactive path tallies per-bout here.
+ * Attribution: the higher of the two participants' divisions — a juryo
+ * call-up fighting in makuuchi counts against the makuuchi metagame.
+ */
+describe("per-division kimarite capture (interactive path)", () => {
+  function captureImpact(east: Rikishi, west: Rikishi) {
+    const basho = MockFactory.createBasho();
+    const world = worldWithSponsor(
+      new Map([
+        ["e", east],
+        ["w", west],
+      ]),
+      basho
+    );
+    const builder = createImpactBuilder("test");
+    const result = {
+      boutId: "cap-test",
+      winner: "east",
+      winnerRikishiId: east.id,
+      loserRikishiId: west.id,
+      kimarite: "yorikiri",
+      kimariteName: "Yorikiri",
+      stance: "no-grip",
+      tachiaiWinner: "east",
+      duration: 8,
+      upset: false,
+      kenshoEnvelopes: 0,
+      log: [],
+      momentumScore: 0,
+      inBoutInjury: null,
+      isTimeout: false,
+    } as BoutResult;
+    applyStakesAndKensho(world, east, west, east, result, { day: 15 } as BoutContext, basho, builder);
+    return builder.build();
+  }
+
+  it("attributes a same-division makuuchi bout to the makuuchi bucket", () => {
+    const east = MockFactory.createRikishi("e", { division: "makuuchi", rank: "maegashira" });
+    const west = MockFactory.createRikishi("w", { division: "makuuchi", rank: "maegashira" });
+    const impact = captureImpact(east, west);
+    const byDiv = impact.historyUpdates?.allTimeKimariteByDivision;
+    expect(byDiv, "history update missing allTimeKimariteByDivision").toBeDefined();
+    expect(byDiv?.makuuchi?.yorikiri).toBe(1);
+    expect(byDiv?.juryo).toBeUndefined();
+  });
+
+  it("attributes a juryo-makuuchi cross-division bout to makuuchi (the higher division)", () => {
+    const east = MockFactory.createRikishi("e", { division: "juryo", rank: "juryo" });
+    const west = MockFactory.createRikishi("w", { division: "makuuchi", rank: "maegashira" });
+    const impact = captureImpact(east, west);
+    const byDiv = impact.historyUpdates?.allTimeKimariteByDivision;
+    expect(byDiv?.makuuchi?.yorikiri).toBe(1);
+    expect(byDiv?.juryo).toBeUndefined();
+  });
+
+  it("attributes a juryo bout to juryo, not makuuchi", () => {
+    const east = MockFactory.createRikishi("e", { division: "juryo", rank: "juryo" });
+    const west = MockFactory.createRikishi("w", { division: "juryo", rank: "juryo" });
+    const impact = captureImpact(east, west);
+    const byDiv = impact.historyUpdates?.allTimeKimariteByDivision;
+    expect(byDiv?.juryo?.yorikiri).toBe(1);
+    expect(byDiv?.makuuchi).toBeUndefined();
+  });
+
+  it("preserves existing bucket counts when incrementing", () => {
+    const east = MockFactory.createRikishi("e", { division: "makuuchi", rank: "maegashira" });
+    const west = MockFactory.createRikishi("w", { division: "makuuchi", rank: "maegashira" });
+    const basho = MockFactory.createBasho();
+    const world = worldWithSponsor(
+      new Map([
+        ["e", east],
+        ["w", west],
+      ]),
+      basho
+    );
+    world.history.allTimeKimariteByDivision = { makuuchi: { yorikiri: 41, oshidashi: 7 } };
+    const builder = createImpactBuilder("test");
+    const result = {
+      boutId: "cap-test-2",
+      winner: "east",
+      winnerRikishiId: east.id,
+      loserRikishiId: west.id,
+      kimarite: "yorikiri",
+      kimariteName: "Yorikiri",
+      stance: "no-grip",
+      tachiaiWinner: "east",
+      duration: 8,
+      upset: false,
+      kenshoEnvelopes: 0,
+      log: [],
+      momentumScore: 0,
+      inBoutInjury: null,
+      isTimeout: false,
+    } as BoutResult;
+    applyStakesAndKensho(world, east, west, east, result, { day: 15 } as BoutContext, basho, builder);
+    const byDiv = builder.build().historyUpdates?.allTimeKimariteByDivision;
+    expect(byDiv?.makuuchi?.yorikiri).toBe(42);
+    expect(byDiv?.makuuchi?.oshidashi).toBe(7);
+  });
+});

@@ -18,7 +18,7 @@
 
 import type { Id, IdMapRuntime } from "@/engine/types/common";
 import type { EventsState } from "@/engine/types/events";
-import type { BanzukeSnapshot } from "@/engine/types/banzuke";
+import type { BanzukeSnapshot, Division } from "@/engine/types/banzuke";
 import type { BashoName, BashoResult, AwardLogEntry, BoutResult } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { Heya } from "@/engine/types/heya";
@@ -323,6 +323,10 @@ export interface HistoryState {
   globalKimariteStats: Record<string, number>;
   /** All-time cumulative count of techniques — never reset by era drift. */
   allTimeKimariteStats?: Record<string, number>;
+  /** All-time technique counts segmented by the division the bout was fought in
+   * (higher of the two participants for cross-division call-ups). Never reset —
+   * measurement instrument for the emergent metagame per division. */
+  allTimeKimariteByDivision?: Partial<Record<Division, Record<string, number>>>;
   /** Yearly player objectives (T1.1). Active in career mode only. */
   objectivesState?: import("@/engine/types/objectives").ObjectivesState;
   /** Player achievement cabinet (T1.5) — awarded once, cosmetic. */
