@@ -100,14 +100,17 @@ describe("FinanceCalculator — fixed operating overhead", () => {
   it("still clamps discretionary recruitment when income < baseBurn", () => {
     const poorHeya = makeMockHeya("heya-poor", {
       funds: 1_000_000,
-      facilities: { training: 30, recovery: 30, nutrition: 30 },
+      // Facility burn high enough that totalBurn exceeds income even after
+      // the Commit-7b koenkai floor lift — the clamp condition (income <
+      // totalBurn) must actually hold for this test to exercise the clamp.
+      facilities: { training: 50, recovery: 50, nutrition: 50 },
       staffIds: [],
       rikishiIds: [],
       koenkaiBand: "none",
     });
     const w = makeMockWorld({ heyas: new Map([["heya-poor", poorHeya]]) });
     const result = calculateHeyaWeeklyFinances(poorHeya, w);
-    const expectedBaseBurn = 120_000 + FIXED_OPERATING_OVERHEAD_BASE_WEEKLY;
+    const expectedBaseBurn = 200_000 + FIXED_OPERATING_OVERHEAD_BASE_WEEKLY;
     expect(result.expenses).toBe(expectedBaseBurn);
   });
 });
@@ -499,9 +502,11 @@ describe("FinanceCalculator — itemized breakdown (income/outgoings)", () => {
  *     (2 sekitori net-positive including tournament economics — audit doc
  *     §post-calibration equilibrium: 0-sek -203k, 1-sek -132k, 2-sek +198k per
  *     week over 132 heya-years) lives at diagnostic level, not in this fixture.
- *   - a maegashira costs the heya more in rank overhead (¥600k/mo) than his
- *     subsidy returns (¥400k/mo) — sekitori are structurally cost-negative in
- *     the weekly frame; their payoff is tournament economics.
+ *   - post the Commit-7b inversion repair, a maegashira's heya-side marginal
+ *     overhead (¥150k/mo — shared facilities/space; personal costs ride his
+ *     own salary) sits below his subsidy (¥400k/mo), so sekitori mildly
+ *     relieve the weekly frame; their serious payoff remains tournament
+ *     economics.
  */
 describe("FinanceCalculator — structural-flow guardrail pins (Commit 7)", () => {
   const LOWER_RANKS = ["makushita", "makushita", "sandanme", "sandanme", "jonidan", "jonidan", "jonokuchi", "jonokuchi", "jonidan", "sandanme", "makushita", "jonokuchi", "jonidan", "sandanme", "makushita"];
@@ -529,25 +534,28 @@ describe("FinanceCalculator — structural-flow guardrail pins (Commit 7)", () =
   }
 
   it("pins the 0-sekitori structural weekly positions at roster 5/10/15", () => {
-    // Measured by probe-finance-crossover.ts on the pre-tuning constants.
-    expect(measureStable(0, 5).revenue - measureStable(0, 5).expenses).toBeCloseTo(-135000, -2);
-    expect(measureStable(0, 10).revenue - measureStable(0, 10).expenses).toBeCloseTo(-295000, -2);
-    expect(measureStable(0, 15).revenue - measureStable(0, 15).expenses).toBeCloseTo(-438750, -2);
+    // Measured post-Commit-7b (inversion repair + floor lift: koenkai none/weak uplift, low-rank subsidy uplift).
+    expect(measureStable(0, 5).revenue - measureStable(0, 5).expenses).toBeCloseTo(-90000, -2);
+    expect(measureStable(0, 10).revenue - measureStable(0, 10).expenses).toBeCloseTo(-231250, -2);
+    expect(measureStable(0, 15).revenue - measureStable(0, 15).expenses).toBeCloseTo(-356250, -2);
   });
 
-  it("pins the sekitori structural cost gradient: each maegashira deepens the weekly bleed", () => {
-    // The structural frame charges sekitori overhead above their subsidy —
-    // the tournament economy is where they pay off. Pin the gradient sign
-    // and rough magnitude so tuning doesn't silently invert it.
+  it("pins the post-repair sekitori structural gradient: each maegashira relieves the weekly bleed", () => {
+    // Commit-7b sekitori-inversion repair: sekitori personal costs are paid
+    // from their own salaries (tsukebito already deducts from rikishi cash),
+    // so the heya's marginal cost is shared facilities/space only — measured
+    // post-repair: each maegashira improves the structural weekly position
+    // by ~¥67.5k (subsidy ¥100k/wk minus overhead ¥37.5k/wk minus food share).
+    // The tournament economy remains their real payoff — the weekly frame
+    // must never carry the whole gradient (ceiling pinned in the repair tests).
     const zero = measureStable(0, 10);
     const two = measureStable(2, 10);
     const zeroNet = zero.revenue - zero.expenses;
     const twoNet = two.revenue - two.expenses;
-    expect(twoNet).toBeLessThan(zeroNet);
-    // ~¥45-50k/week deeper per added maegashira (subsidy ¥100k/wk vs overhead
-    // ¥150k/wk plus food share at measurement time).
-    expect((zeroNet - twoNet) / 2).toBeGreaterThan(30_000);
-    expect((zeroNet - twoNet) / 2).toBeLessThan(70_000);
+    expect(twoNet).toBeGreaterThan(zeroNet);
+    // ~¥60-75k/week relief per added maegashira at measurement time.
+    expect((twoNet - zeroNet) / 2).toBeGreaterThan(55_000);
+    expect((twoNet - zeroNet) / 2).toBeLessThan(80_000);
   });
 
   it("pins the subsidy-vs-overhead identity for a maegashira", () => {
@@ -555,6 +563,75 @@ describe("FinanceCalculator — structural-flow guardrail pins (Commit 7)", () =
     // subsidy ¥400k/mo vs rank overhead ¥600k/mo — structurally -¥200k/mo
     // per maegashira before tournament economics.
     expect(JSA_PER_WRESTLER_SUBSIDY_MONTHLY.maegashira).toBe(400_000);
+  });
+});
+
+/**
+ * Sekitori-inversion repair targets — Commit 7b. RED first: these assert
+ * the post-repair economics and FAIL against the pre-repair constants.
+ *
+ * Real-world justification: a sekitori's personal costs (tsukebito,
+ * travel, incidentals) are paid from his OWN salary — the engine already
+ * deducts tsukebito from rikishi personal cash (TravelAllowanceService),
+ * never the heya. The heya's marginal cost of a sekitori is shared
+ * facilities/food/space — far below the pre-repair 350-600k/mo rank
+ * overhead. Charging that overhead while the salary bypasses the heya
+ * double-counted against the stable: the first sekitori DEEPENED the
+ * weekly bleed when real-world it is a struggling stable's salvation
+ * (measured: 1-sek in-vivo median -140k/wk ≈ 0-sek -151k/wk — developing
+ * your first sekitori barely moved the needle).
+ */
+describe("FinanceCalculator — sekitori-inversion repair targets (Commit 7b)", () => {
+  const LOWER_RANKS = ["makushita", "makushita", "sandanme", "sandanme", "jonidan", "jonidan", "jonokuchi", "jonokuchi", "jonidan", "sandanme", "makushita", "jonokuchi", "jonidan", "sandanme", "makushita"];
+
+  function measureStable(sekitori: number, rosterSize: number, sekitoriRank: string = "maegashira") {
+    const roster = [];
+    for (let i = 0; i < rosterSize; i++) {
+      const isSekitori = i < sekitori;
+      const rank = isSekitori ? sekitoriRank : LOWER_RANKS[(i - sekitori) % LOWER_RANKS.length];
+      const division = isSekitori ? (sekitoriRank === "juryo" ? "juryo" : "makuuchi") : rank;
+      roster.push(mockRikishi(`r${i}`, { rank, division, heyaId: "h-rep" } as never));
+    }
+    const heya = makeMockHeya("h-rep", {
+      funds: 10_000_000,
+      facilities: { training: 50, recovery: 50, nutrition: 50 },
+      staffIds: [],
+      rikishiIds: roster.map((r) => r.id),
+      koenkaiBand: "none",
+    });
+    const world = makeMockWorld({
+      heyas: new Map([["h-rep", heya]]),
+      rikishi: toIdMap(roster),
+    });
+    const res = calculateHeyaWeeklyFinances(heya, world);
+    return res.revenue - res.expenses;
+  }
+
+  it("the first maegashira relieves the weekly bleed instead of deepening it", () => {
+    const zero = measureStable(0, 10);
+    const one = measureStable(1, 10);
+    // Pre-repair measured: zero=-295k, one=-342k — the first sekitori made
+    // things WORSE in the weekly frame. Post-repair: strictly better.
+    expect(one).toBeGreaterThan(zero);
+  });
+
+  it("the first juryo relieves the weekly bleed instead of deepening it", () => {
+    // Juryo is the first sekitori most stables actually develop — the
+    // repair matters most exactly here.
+    const zero = measureStable(0, 10);
+    const one = measureStable(1, 10, "juryo");
+    expect(one).toBeGreaterThan(zero);
+  });
+
+  it("sekitori marginal weekly-frame economics do not exceed a modest cost ceiling", () => {
+    // The repair target is not 'sekitori are free' — their payoff must
+    // remain tournament economics. Cap the marginal weekly-frame benefit:
+    // subsidy minus overhead per maegashira should be at most ~¥80k/week
+    // positive (the gradient belongs in basho income, not the cost floor).
+    const zero = measureStable(0, 10);
+    const two = measureStable(2, 10);
+    const marginalBenefit = (two - zero) / 2;
+    expect(marginalBenefit).toBeLessThan(80_000);
   });
 });
 

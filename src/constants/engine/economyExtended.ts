@@ -84,10 +84,10 @@ export const ADDITIONAL_GINBOSHI_BANNER_MAX = 3;
  *  local supporters — the oyakata's old fans, neighbourhood businesses —
  *  so literal zero was a fabrication that helped push development stables
  *  into structural insolvency. Small floor; far below the weak band. */
-export const KOENKAI_INCOME_NONE = 200_000;
+export const KOENKAI_INCOME_NONE = 350_000;
 
 /** Koenkai monthly income - weak */
-export const KOENKAI_INCOME_WEAK = 500_000;
+export const KOENKAI_INCOME_WEAK = 650_000;
 
 /** Koenkai monthly income - moderate */
 export const KOENKAI_INCOME_MODERATE = 1_500_000;

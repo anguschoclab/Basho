@@ -60,8 +60,8 @@ describe("SponsorshipService", () => {
 
   describe("calculateKoenkaiIncome", () => {
     it("returns expected income for each band", () => {
-      expect(calculateKoenkaiIncome("none")).toBe(200_000);
-      expect(calculateKoenkaiIncome("weak")).toBe(500_000);
+      expect(calculateKoenkaiIncome("none")).toBe(350_000);
+      expect(calculateKoenkaiIncome("weak")).toBe(650_000);
       expect(calculateKoenkaiIncome("moderate")).toBe(1_500_000);
       expect(calculateKoenkaiIncome("strong")).toBe(3_500_000);
       expect(calculateKoenkaiIncome("powerful")).toBe(7_000_000);

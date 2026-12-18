@@ -22,12 +22,12 @@ describe("JSA per-wrestler subsidy — rank-based", () => {
     );
   });
 
-  it("makushita subsidy = ¥50K", () => {
-    expect(JSA_PER_WRESTLER_SUBSIDY_MONTHLY.makushita).toBe(50_000);
+  it("makushita subsidy = ¥65K (post-7b floor uplift)", () => {
+    expect(JSA_PER_WRESTLER_SUBSIDY_MONTHLY.makushita).toBe(65_000);
   });
 
-  it("sandanme subsidy = ¥30K", () => {
-    expect(JSA_PER_WRESTLER_SUBSIDY_MONTHLY.sandanme).toBe(30_000);
+  it("sandanme subsidy = ¥45K (post-7b floor uplift)", () => {
+    expect(JSA_PER_WRESTLER_SUBSIDY_MONTHLY.sandanme).toBe(45_000);
   });
 
   it("heya with yokozuna + maegashira gets correct total monthly subsidy", () => {

@@ -88,7 +88,13 @@ export const TRAVEL_ALLOWANCE_YEARLY = {
   juryo: 450_000,
 } as const;
 
-/** JSA per-wrestler monthly subsidy by rank (¥). */
+/** JSA per-wrestler monthly subsidy by rank (¥). Low-rank values carry the
+ *  Commit-7b floor uplift (+15k/mo each for makushita and below): real kyokai
+ *  support for un-salaried rikishi has risen over the decades, and the measured
+ *  in-vivo bleed (-152k/wk median for 0-sekitori stables) pushed weak stables
+ *  into the -5M exodus zone at ~1.1y median — before their first prospect could
+ *  possibly develop (2.5-3y), where bailout-loan recruitment bans strangled the
+ *  pipeline. Sekitori values unchanged: their economics are tournament-driven. */
 export const JSA_PER_WRESTLER_SUBSIDY_MONTHLY = {
   yokozuna: 2_500_000,
   ozeki: 2_000_000,
@@ -96,10 +102,10 @@ export const JSA_PER_WRESTLER_SUBSIDY_MONTHLY = {
   komusubi: 1_000_000,
   maegashira: 400_000,
   juryo: 200_000,
-  makushita: 50_000,
-  sandanme: 30_000,
-  jonidan: 20_000,
-  jonokuchi: 15_000,
+  makushita: 65_000,
+  sandanme: 45_000,
+  jonidan: 35_000,
+  jonokuchi: 30_000,
 } as const;
 
 /** Tsukebito (personal attendant) costs per sekitori rank (¥ per month). */
@@ -151,18 +157,31 @@ export const FIXED_OPERATING_OVERHEAD_BASE_WEEKLY = 250_000;
 export const FIXED_OPERATING_OVERHEAD_PER_RIKISHI_WEEKLY = 20_000;
 
 /**
- * Monthly operating overhead per sekitori, scaled by rank (¥).
- * A roster-strength-scaled heya expense that is NOT covered by the JSA salary
- * credit (which goes to the rikishi, not the heya). Prevents strong rosters from
- * compounding funds without bound.
+ * Monthly operating overhead per sekitori, scaled by rank (¥) — the HEYA-side
+ * marginal cost of carrying a sekitori: shared facilities, food quality, space,
+ * travel logistics, entourage hosting. His personal costs (tsukebito, personal
+ * travel, incidentals) are paid from his OWN salary — the engine deducts
+ * tsukebito from rikishi personal cash (TravelAllowanceService), never the heya.
+ *
+ * Commit-7b recalibration (measured): the pre-repair values (juryo 350k,
+ * maegashira 600k+) double-counted personal costs against the heya while the
+ * salary bypassed it — the first sekitori DEEPENED a weak stable's weekly
+ * bleed (~-47k/wk marginal per maegashira; in-vivo 1-sek median -140k/wk ≈
+ * 0-sek -151k/wk), when real-world developing your first sekitori is a
+ * struggling stable's salvation. Juryo/maegashira now reflect marginal cost,
+ * making lower sekitori mildly positive in the weekly frame BEFORE tournament
+ * economics (where their real payoff lives — the crossover-at-2 gradient is
+ * preserved). Sanyaku+ keep a substantial rank-scaled sink: the
+ * wealth-concentration brake now operates on sustained elite success (multiple
+ * high-rankers compounding) instead of punishing the first escape.
  */
 export const SEKITORI_OVERHEAD_MONTHLY = {
-  yokozuna: 1_500_000,
-  ozeki: 1_200_000,
-  sekiwake: 900_000,
-  komusubi: 800_000,
-  maegashira: 600_000,
-  juryo: 350_000,
+  yokozuna: 1_200_000,
+  ozeki: 850_000,
+  sekiwake: 600_000,
+  komusubi: 400_000,
+  maegashira: 150_000,
+  juryo: 100_000,
 } as const;
 
 /**
