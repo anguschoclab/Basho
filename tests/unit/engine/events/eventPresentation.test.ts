@@ -710,3 +710,56 @@ describe("presentEvent — third-pass residual shapes", () => {
     expect(p!.summary).toMatch(/Kazeryu/);
   });
 });
+
+// ── Regression guard ────────────────────────────────────────────────────────
+// Probe-measured offender surface (58.4% bare titles before the closeout):
+// every type/status below rendered a bare humanized-type title in the live
+// stream. If coverage regresses — a refactor dropping a case, a renamed
+// status — this guard fails before the feed does. When adding a new status
+// or event type, extend the fixture table with its minimal structured data.
+const humanize = (t: string): string =>
+  t
+    .toLowerCase()
+    .split("_")
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
+
+const OFFENDER_FIXTURES: ReadonlyArray<[string, Record<string, unknown>]> = [
+  ["BOUT_RESOLVED", { winner: "Asanoyama", loser: "Kotonowaka", kimarite: "yorikiri" }],
+  ["GOVERNANCE_RULING", { heyaId: "h-npc", incident: "welfare breach", reason: "repeated violations" }],
+  ["MANAGEMENT_DECISION", { heyaId: "h-npc", archetype: "traditionalist", focus: "training" }],
+  ["NPC_MANAGER_DECISION", { heyaId: "h-npc", decision: "expanded recruiting" }],
+  ["NPC_MANAGER_DECISION", { heyaId: "h-npc", action: "sponsor_recruited", sponsor: "House of Endo" }],
+  ["NPC_MANAGER_DECISION", { heyaId: "h-npc", candidateName: "Kazeryu", bidAmount: 100 }],
+  ["MEDIA_RESPONSE", { status: "meta_shift", incident: "yusho race tightens", shikona: "Asanoyama" }],
+  ["DEGEIKO_SCHEDULED", { heya: "Nishonoseki", targetHeya: "Takasago", rikishiIds: ["a", "b"] }],
+  ["BASHO_STATUS", { status: "day_advanced", day: 3 }],
+  ["BASHO_STATUS", { status: "nakabi_checkpoint", leaderShikona: "Asanoyama", leaderWins: 7, leaderLosses: 0 }],
+  ["BASHO_STATUS", { status: "meta_shift", incident: "monthly_boundary" }],
+  ["BASHO_STATUS", { status: "exhibition_tour", participantCount: 70, tourDays: 12 }],
+  ["FACILITY_UPGRADED", { heyaname: "Nishonoseki", axis: "training", from: 44, to: 49 }],
+  ["FINANCIAL_ALERT", { heyaId: "h-npc", status: "critical", reason: "bridge grant" }],
+  ["PHASE_TRANSITION", { from: "pre_basho", to: "active_basho", basho: "hatsu" }],
+  ["LIFECYCLE_EVENT", { status: "retirement", rikishiId: "r-east" }],
+  ["LIFECYCLE_EVENT", { status: "mentor_assigned", rikishiId: "r-east" }],
+  ["AWARD_CONFERRED", { status: "kensho", shikona: "Asanoyama", envelopes: 12 }],
+  ["STRATEGY_SHIFT", { heyaId: "h-npc" }],
+  ["MEDICAL_REPORT", { status: "injury", rikishiId: "r-east", injuryType: "ankle sprain" }],
+  ["WELFARE_COMPLIANCE", { heyaName: "Nishonoseki", status: "warning", reason: "welfare risk" }],
+  ["SANSHO_CONDITIONAL", { prize: "shukunsho", shikona: "Asanoyama" }],
+  ["RETIREMENT_ANNOUNCED", { rikishiId: "r-east" }],
+  ["RIVALRY_HEAT_SPIKE", { winner: "Asanoyama", loser: "Kotonowaka" }],
+];
+
+describe("bare-title regression guard", () => {
+  it.each(OFFENDER_FIXTURES.map(([type, data]) => ({ type, data })))(
+    "$type never falls back to the bare humanized-type title",
+    ({ type, data }) => {
+      const world = worldWithEntities();
+      const p = presentEvent(world, type, data as never);
+      expect(p, `${type} returned null presentation`).not.toBeNull();
+      expect(p!.title).not.toBe(humanize(type));
+    },
+  );
+});
