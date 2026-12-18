@@ -242,6 +242,310 @@ function presentStrategyShift(world: WorldState, data: NarrativeContext): EventP
   };
 }
 
+/** Human-readable rendering of snake_case incident/machine keys. */
+function humanizeKey(key: unknown): string {
+  if (typeof key !== "string" || !key) return "";
+  return key.replace(/_/g, " ").replace(/\|/g, ", ");
+}
+
+function presentBoutResolved(data: NarrativeContext): EventPresentation | null {
+  if (data.isDraw) {
+    const east = typeof data.east === "string" ? data.east : "East";
+    const west = typeof data.west === "string" ? data.west : "West";
+    const drawType = typeof data.drawType === "string" ? data.drawType : "a draw";
+    return {
+      title: `${east} — ${west} ends in ${drawType}`,
+      summary: `${east} and ${west} could not be separated — ${drawType}.`,
+    };
+  }
+  const winner = typeof data.winner === "string" ? data.winner : undefined;
+  const loser = typeof data.loser === "string" ? data.loser : undefined;
+  if (!winner || !loser) return null;
+  const kimarite = typeof data.kimarite === "string" ? data.kimarite : undefined;
+  const kinboshi = data.isKinboshi === true;
+  const upset = data.upset === true;
+  const titleTag = kinboshi ? "Kinboshi — " : upset ? "Upset — " : "";
+  return {
+    title: `${titleTag}${winner} def. ${loser}`,
+    summary: `${winner} defeated ${loser}${kimarite ? ` by ${kimarite}` : ""}${kinboshi ? " — a kinboshi upset" : upset ? " — an upset" : ""}.`,
+  };
+}
+
+function presentGovernanceRuling(world: WorldState, data: NarrativeContext): EventPresentation | null {
+  const shikona =
+    (typeof data.shikona === "string" ? data.shikona : undefined) ?? shikonaOf(world, data.rikishiId);
+  const heyaName = heyaNameOf(world, data.heyaId);
+  const reason = typeof data.reason === "string" ? data.reason : undefined;
+  const incident = typeof data.incident === "string" ? data.incident : undefined;
+  const subject = shikona ?? heyaName;
+  if (!subject && !reason && !incident) return null;
+  const detail = reason ?? humanizeKey(incident);
+  return {
+    title: `${subject ?? "JSA"} — ruling`,
+    summary: detail
+      ? `${subject ? `${subject}: ` : ""}${detail}.`
+      : `${subject ?? "The JSA"} receives a governance ruling.`,
+  };
+}
+
+function presentMediaResponse(world: WorldState, data: NarrativeContext): EventPresentation | null {
+  const status = typeof data.status === "string" ? data.status : "";
+  const incident = typeof data.incident === "string" ? data.incident : undefined;
+  const shikona = typeof data.shikona === "string" ? data.shikona : undefined;
+  if (status === "meta_shift" && incident) {
+    return {
+      title: shikona ? `${shikona} — media narrative shifts` : "Media narrative shifts",
+      summary: incident,
+    };
+  }
+  const response = typeof data.response === "string" ? data.response : undefined;
+  const heyaName = heyaNameOf(world, data.heyaId);
+  if (response) {
+    return {
+      title: `${heyaName ?? "The stable"} — press response`,
+      summary: `${heyaName ?? "The stable"} chooses to ${response} in front of the press.`,
+    };
+  }
+  if (incident) {
+    return {
+      title: shikona ? `${shikona} — media response` : "Media response",
+      summary: incident,
+    };
+  }
+  return null;
+}
+
+function presentBashoStatus(data: NarrativeContext): EventPresentation | null {
+  const status = typeof data.status === "string" ? data.status : "";
+  switch (status) {
+    case "day_advanced": {
+      const day = typeof data.day === "number" ? data.day : undefined;
+      return {
+        title: day !== undefined ? `Day ${day}` : "Basho day advances",
+        summary: day !== undefined ? `The tournament moves to day ${day}.` : "The tournament day advances.",
+      };
+    }
+    case "callup": {
+      const shikona = typeof data.shikona === "string" ? data.shikona : "A rikishi";
+      const division = typeof data.division === "string" ? data.division : "the next division";
+      return {
+        title: `${shikona} — called up`,
+        summary: `${shikona} is called up to ${division} duty.`,
+      };
+    }
+    case "nakabi_checkpoint": {
+      const leader = typeof data.leaderShikona === "string" ? data.leaderShikona : "The leader";
+      const wins = typeof data.leaderWins === "number" ? data.leaderWins : undefined;
+      const losses = typeof data.leaderLosses === "number" ? data.leaderLosses : undefined;
+      const record = wins !== undefined && losses !== undefined ? `${wins}-${losses}` : undefined;
+      const undefeated = typeof data.undefeatedCount === "number" ? data.undefeatedCount : undefined;
+      return {
+        title: `Nakabi — ${leader} leads${record ? ` at ${record}` : ""}`,
+        summary: `Midway through the basho, ${leader} leads${record ? ` at ${record}` : ""}${undefeated !== undefined ? ` — ${undefeated} still undefeated` : ""}.`,
+      };
+    }
+    case "meta_shift": {
+      const incident = typeof data.incident === "string" ? humanizeKey(data.incident) : undefined;
+      return {
+        title: "Basho storyline update",
+        summary: incident ? `The tournament narrative shifts — ${incident}.` : "The tournament narrative shifts.",
+      };
+    }
+    case "exhibition_tour": {
+      const participants = typeof data.participantCount === "number" ? data.participantCount : undefined;
+      const days = typeof data.tourDays === "number" ? data.tourDays : undefined;
+      const scale = [
+        days !== undefined && `${days} days`,
+        participants !== undefined && `${participants} sekitori`,
+      ]
+        .filter(Boolean)
+        .join(", ");
+      return {
+        title: "Jungyo tour begins",
+        summary: `The regional exhibition tour begins${scale ? ` — ${scale}` : ""}.`,
+      };
+    }
+    default:
+      return null;
+  }
+}
+
+function presentMedicalReport(world: WorldState, data: NarrativeContext): EventPresentation | null {
+  const shikona =
+    (typeof data.shikona === "string" ? data.shikona : undefined) ?? shikonaOf(world, data.rikishiId) ?? "A rikishi";
+  const severity = typeof data.severity === "string" ? data.severity : undefined;
+  const posture = typeof data.posture === "string" ? data.posture : undefined;
+  const facts = [severity && `${severity} severity`, posture && `${posture} posture`]
+    .filter(Boolean)
+    .join(", ");
+  return {
+    title: `${shikona} — medical report`,
+    summary: facts ? `${shikona}'s medical report: ${facts}.` : `${shikona} receives a medical report.`,
+  };
+}
+
+function presentWelfareCompliance(data: NarrativeContext): EventPresentation | null {
+  const heyaName =
+    (typeof data.heyaname === "string" ? data.heyaname : undefined) ??
+    (typeof data.heyaName === "string" ? (data.heyaName as string) : undefined);
+  const status = typeof data.status === "string" ? data.status : undefined;
+  const reason = typeof data.reason === "string" ? humanizeKey(data.reason) : undefined;
+  if (!heyaName && !status) return null;
+  return {
+    title: `${heyaName ?? "Stable"} — welfare ${status ?? "update"}`,
+    summary: `${heyaName ?? "The stable"}'s welfare compliance moves to ${status ?? "review"}${reason ? ` — drivers: ${reason}` : ""}.`,
+  };
+}
+
+function presentNpcManagerDecision(world: WorldState, data: NarrativeContext): EventPresentation | null {
+  const decision = typeof data.decision === "string" ? data.decision : undefined;
+  const heyaName = heyaNameOf(world, data.heyaId);
+  if (decision) {
+    return {
+      title: `${heyaName ?? "Rival stable"} — front office`,
+      summary: `${heyaName ? `${heyaName}: ` : ""}${decision}.`,
+    };
+  }
+  // NPCStrategyFramework shape: archetype/action/entity keys + free-text reasoning.
+  const action = typeof data.action === "string" ? humanizeKey(data.action) : undefined;
+  const sponsor = typeof data.sponsor === "string" ? data.sponsor : undefined;
+  const reasoning = typeof data.reasoning === "string" ? data.reasoning : undefined;
+  if (action || reasoning) {
+    const detail = sponsor ? `${action} — ${sponsor}` : (action ?? reasoning);
+    return {
+      title: `${heyaName ?? "Rival stable"} — front office`,
+      summary: `${heyaName ? `${heyaName}: ` : ""}${detail}.`,
+    };
+  }
+  // Recruitment-bidding shape: candidateName/bidAmount — rival pursuit of a
+  // recruit is exactly the world texture scouting should surface.
+  const candidate = typeof data.candidateName === "string" ? data.candidateName : undefined;
+  if (candidate) {
+    const bid = typeof data.bidAmount === "number" ? ` (¥${Math.round(data.bidAmount).toLocaleString("en-US")})` : "";
+    return {
+      title: `${heyaName ?? "Rival stable"} — recruitment move`,
+      summary: `${heyaName ?? "A rival stable"} pursues ${candidate}${bid}.`,
+    };
+  }
+  return null;
+}
+
+function presentDegeikoScheduled(data: NarrativeContext): EventPresentation | null {
+  const heya = typeof data.heya === "string" ? data.heya : undefined;
+  const target = typeof data.targetHeya === "string" ? data.targetHeya : undefined;
+  const count = Array.isArray(data.rikishiIds) ? data.rikishiIds.length : undefined;
+  if (!heya || !target) return null;
+  const sizeText = count !== undefined ? `${count} rikishi` : "a delegation";
+  return {
+    title: `${heya} — degeiko at ${target}`,
+    summary: `${heya} sends ${sizeText} to train at ${target}.`,
+  };
+}
+
+function presentSanshoConditional(data: NarrativeContext): EventPresentation | null {
+  const prize = typeof data.prize === "string" ? data.prize : undefined;
+  const shikona = typeof data.shikona === "string" ? data.shikona : undefined;
+  const condition = typeof data.condition === "string" ? data.condition : undefined;
+  if (!prize && !shikona) return null;
+  return {
+    title: `${shikona ?? "A rikishi"} — ${prize ?? "sansho"} watch`,
+    summary: `${shikona ?? "A rikishi"}${condition ? ` has ${condition} the` : " is in contention for the"} ${prize ?? "special prize"}.`,
+  };
+}
+
+function presentRetirementAnnounced(world: WorldState, data: NarrativeContext): EventPresentation | null {
+  const shikona =
+    (typeof data.shikona === "string" ? data.shikona : undefined) ??
+    shikonaOf(world, data.rikishiId) ??
+    "A rikishi";
+  const rank = typeof data.rankAtRetirement === "string" ? data.rankAtRetirement : undefined;
+  const wins = typeof data.careerWins === "number" ? data.careerWins : undefined;
+  const facts = [
+    rank && `retires as a ${rank}`,
+    wins !== undefined && `${wins} career wins`,
+    typeof data.age === "number" && `aged ${data.age}`,
+  ]
+    .filter(Boolean)
+    .join(", ");
+  return {
+    title: `${shikona} — intai`,
+    summary: facts ? `${shikona} announces retirement — ${facts}.` : `${shikona} announces retirement.`,
+  };
+}
+
+function presentManagementDecision(world: WorldState, data: NarrativeContext): EventPresentation | null {
+  const heyaName = heyaNameOf(world, data.heyaId);
+  const intensity = typeof data.intensity === "string" ? data.intensity : undefined;
+  const focus = typeof data.focus === "string" ? data.focus : undefined;
+  if (!heyaName && !intensity && !focus) return null;
+  const direction = [intensity, focus].filter(Boolean).join(" / ");
+  return {
+    title: `${heyaName ?? "Stable"} — training direction`,
+    summary: direction
+      ? `${heyaName ?? "The stable"} sets a ${direction} training direction.`
+      : `${heyaName ?? "The stable"} reviews its training direction.`,
+  };
+}
+
+function presentFacilityUpgraded(world: WorldState, data: NarrativeContext): EventPresentation | null {
+  const heyaName =
+    heyaNameOf(world, data.heyaId) ??
+    (typeof data.heyaname === "string" ? data.heyaname : undefined);
+  const facility =
+    (typeof data.facility === "string" ? data.facility : undefined) ??
+    (typeof data.axis === "string" ? data.axis : undefined);
+  const level = typeof data.level === "number" ? data.level : undefined;
+  const incident = typeof data.incident === "string" ? data.incident : undefined;
+  // Axis-investment shape: from/to point movement rather than a level.
+  const from = typeof data.from === "number" ? data.from : undefined;
+  const to = typeof data.to === "number" ? data.to : undefined;
+  if (!facility && !incident) return null;
+  const what = facility ?? "a facility";
+  const movement =
+    from !== undefined && to !== undefined ? ` from ${from} to ${to}` : level !== undefined ? ` to level ${level}` : "";
+  return {
+    title: `${heyaName ?? "Stable"} — facility improvement`,
+    summary:
+      incident ?? `${heyaName ?? "The stable"} invests in its ${what}${movement}.`,
+  };
+}
+
+function presentFinancialAlert(world: WorldState, data: NarrativeContext): EventPresentation | null {
+  const heyaName = heyaNameOf(world, data.heyaId);
+  const reason = typeof data.reason === "string" ? data.reason : undefined;
+  const status = typeof data.status === "string" ? data.status : undefined;
+  if (!reason) return null;
+  return {
+    title: `${heyaName ?? "Stable"} — financial ${status ?? "alert"}`,
+    summary: reason.endsWith(".") ? reason : `${reason}.`,
+  };
+}
+
+function presentPhaseTransition(data: NarrativeContext): EventPresentation | null {
+  const from = typeof data.from === "string" ? humanizeKey(data.from) : undefined;
+  const to = typeof data.to === "string" ? humanizeKey(data.to) : undefined;
+  const basho = typeof data.basho === "string" ? data.basho : undefined;
+  if (!to) return null;
+  const bashoText = basho ? `the ${basho} basho` : "the tournament";
+  return {
+    title: basho ? `${basho} — ${to}` : `Tournament — ${to}`,
+    summary:
+      to === "active basho"
+        ? `The ${basho ?? ""} basho begins.`
+        : `${bashoText[0].toUpperCase()}${bashoText.slice(1)} moves from ${from ?? "the previous phase"} to ${to}.`,
+  };
+}
+
+function presentRivalryHeatSpike(data: NarrativeContext): EventPresentation | null {
+  const winner = typeof data.winner === "string" ? data.winner : undefined;
+  const loser = typeof data.loser === "string" ? data.loser : undefined;
+  if (!winner || !loser) return null;
+  return {
+    title: `${winner} — ${loser} rivalry heats up`,
+    summary: `The ${winner}–${loser} rivalry intensifies.`,
+  };
+}
+
 /**
  * Derive factual, entity-aware presentation for an impact-queued event.
  * Returns null when no specific mapping exists — the resolver then falls
@@ -260,6 +564,36 @@ export function presentEvent(
       return presentAward(world, data);
     case "STRATEGY_SHIFT":
       return presentStrategyShift(world, data);
+    case "BOUT_RESOLVED":
+      return presentBoutResolved(data);
+    case "GOVERNANCE_RULING":
+      return presentGovernanceRuling(world, data);
+    case "MEDIA_RESPONSE":
+      return presentMediaResponse(world, data);
+    case "BASHO_STATUS":
+      return presentBashoStatus(data);
+    case "MEDICAL_REPORT":
+      return presentMedicalReport(world, data);
+    case "WELFARE_COMPLIANCE":
+      return presentWelfareCompliance(data);
+    case "NPC_MANAGER_DECISION":
+      return presentNpcManagerDecision(world, data);
+    case "DEGEIKO_SCHEDULED":
+      return presentDegeikoScheduled(data);
+    case "SANSHO_CONDITIONAL":
+      return presentSanshoConditional(data);
+    case "RETIREMENT_ANNOUNCED":
+      return presentRetirementAnnounced(world, data);
+    case "MANAGEMENT_DECISION":
+      return presentManagementDecision(world, data);
+    case "FACILITY_UPGRADED":
+      return presentFacilityUpgraded(world, data);
+    case "RIVALRY_HEAT_SPIKE":
+      return presentRivalryHeatSpike(data);
+    case "FINANCIAL_ALERT":
+      return presentFinancialAlert(world, data);
+    case "PHASE_TRANSITION":
+      return presentPhaseTransition(data);
     default:
       return null;
   }
@@ -296,6 +630,30 @@ export function defaultImportanceFor(
     }
     case "STRATEGY_SHIFT":
       return isPlayer ? "notable" : "minor";
+    case "BOUT_RESOLVED":
+      // Bout producers set importance explicitly from match intensity; the
+      // default only backstops producer paths that omit it.
+      return isPlayer ? "notable" : "minor";
+    case "RETIREMENT_ANNOUNCED":
+      return "notable";
+    case "DEGEIKO_SCHEDULED":
+      return isPlayer ? "notable" : "minor";
+    case "BASHO_STATUS": {
+      // Day-advance telemetry is plumbing, not news; call-ups are real movement.
+      const s = typeof data.status === "string" ? data.status : "";
+      if (s === "day_advanced") return "minor";
+      return isPlayer ? "notable" : "minor";
+    }
+    case "WELFARE_COMPLIANCE":
+      return isPlayer ? "notable" : "minor";
+    case "MEDICAL_REPORT":
+      return isPlayer ? "notable" : "minor";
+    case "FACILITY_UPGRADED":
+      return isPlayer ? "notable" : "minor";
+    case "SANSHO_CONDITIONAL":
+      return "notable";
+    case "RIVALRY_HEAT_SPIKE":
+      return "notable";
     default:
       return "minor";
   }

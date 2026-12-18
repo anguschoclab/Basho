@@ -326,3 +326,387 @@ describe("ImpactResolver integration — fallback chain (WS1)", () => {
     expect(ev!.summary).toBe("Custom summary");
   });
 });
+
+// ── Residual-type coverage (probe-event-presentation offenders) ─────────────
+// Every type below was measured rendering bare-type fallback titles in the
+// live event stream (58.4% of a 42-day probe). Structured data exists for all
+// of them — the policy must derive factual one-liners instead of falling
+// through to the humanized type name.
+
+describe("presentEvent — BOUT_RESOLVED", () => {
+  it("title carries winner and loser, summary carries the kimarite fact", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "BOUT_RESOLVED", {
+      winner: "Asanoyama",
+      loser: "Wakamatsu",
+      kimarite: "yorikiri",
+      day: 3,
+    });
+    expect(p).not.toBeNull();
+    expect(p!.title).toMatch(/Asanoyama/);
+    expect(p!.title).toMatch(/Wakamatsu/);
+    expect(p!.summary).toMatch(/yorikiri/);
+  });
+
+  it("kinboshi is surfaced in the title — it is the bout's headline fact", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "BOUT_RESOLVED", {
+      winner: "Wakamatsu",
+      loser: "Asanoyama",
+      kimarite: "hatakikomi",
+      isKinboshi: true,
+      upset: true,
+    });
+    expect(p!.title).toMatch(/kinboshi/i);
+  });
+
+  it("draws present factually, without a winner", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "BOUT_RESOLVED", {
+      east: "Asanoyama",
+      west: "Wakamatsu",
+      isDraw: true,
+      drawType: "matta",
+    });
+    expect(p).not.toBeNull();
+    expect(p!.summary).toMatch(/draw|matta/i);
+  });
+});
+
+describe("presentEvent — GOVERNANCE_RULING", () => {
+  it("uses the ruling reason text when present", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "GOVERNANCE_RULING", {
+      status: "minor",
+      reason: "Forbidden technique (hansoku) disqualification",
+      heyaId: "h-npc",
+    });
+    expect(p).not.toBeNull();
+    expect(p!.summary).toMatch(/hansoku|forbidden technique/i);
+  });
+
+  it("resolves the rikishi for incident-shaped rulings", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "GOVERNANCE_RULING", {
+      rikishiId: "r-junior",
+      shikona: "Wakamatsu",
+      incident: "oversleeping",
+    });
+    expect(p).not.toBeNull();
+    expect(p!.summary).toMatch(/Wakamatsu/);
+    expect(p!.summary).toMatch(/oversleeping/i);
+  });
+});
+
+describe("presentEvent — MEDIA_RESPONSE", () => {
+  it("meta_shift uses the incident headline and rikishi", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "MEDIA_RESPONSE", {
+      status: "meta_shift",
+      incident: "A Tactical Masterclass: Asanoyama Dismantles Wakamatsu",
+      shikona: "Asanoyama",
+    });
+    expect(p).not.toBeNull();
+    expect(p!.summary).toMatch(/Tactical Masterclass|Asanoyama/);
+  });
+
+  it("generic response shape presents the response posture", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "MEDIA_RESPONSE", {
+      heyaId: "h-npc",
+      response: "deflect",
+    });
+    expect(p).not.toBeNull();
+    expect(p!.summary).toMatch(/Nishonoseki|deflect/i);
+  });
+});
+
+describe("presentEvent — BASHO_STATUS", () => {
+  it("day_advanced carries the day number", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "BASHO_STATUS", { status: "day_advanced", day: 2 });
+    expect(p).not.toBeNull();
+    expect(p!.title + " " + p!.summary).toMatch(/2/);
+  });
+
+  it("callup names the rikishi and division", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "BASHO_STATUS", {
+      status: "callup",
+      shikona: "Wakamatsu",
+      division: "juryo",
+    });
+    expect(p).not.toBeNull();
+    expect(p!.summary).toMatch(/Wakamatsu/);
+    expect(p!.summary).toMatch(/juryo/i);
+  });
+});
+
+describe("presentEvent — MEDICAL_REPORT", () => {
+  it("carries severity and posture with the rikishi resolved", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "MEDICAL_REPORT", {
+      rikishiId: "r-junior",
+      heyaId: "h-npc",
+      severity: "moderate",
+      posture: "conservative",
+    });
+    expect(p).not.toBeNull();
+    expect(p!.summary).toMatch(/Wakamatsu/);
+    expect(p!.summary).toMatch(/moderate/i);
+  });
+});
+
+describe("presentEvent — WELFARE_COMPLIANCE", () => {
+  it("names the heya, status, and reason", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "WELFARE_COMPLIANCE", {
+      heyaname: "Nishonoseki",
+      status: "watch",
+      reason: "serious_injuries+2|misfortune",
+    });
+    expect(p).not.toBeNull();
+    expect(p!.title + " " + p!.summary).toMatch(/Nishonoseki/);
+    expect(p!.summary).toMatch(/watch/i);
+  });
+});
+
+describe("presentEvent — NPC_MANAGER_DECISION", () => {
+  it("uses the decision text and resolves the heya", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "NPC_MANAGER_DECISION", {
+      heyaId: "h-npc",
+      decision: "Issued a public statement",
+      category: "media",
+    });
+    expect(p).not.toBeNull();
+    expect(p!.summary).toMatch(/public statement/i);
+    expect(p!.title + " " + p!.summary).toMatch(/Nishonoseki/);
+  });
+});
+
+describe("presentEvent — DEGEIKO_SCHEDULED", () => {
+  it("names both stables and the delegation size", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "DEGEIKO_SCHEDULED", {
+      heya: "Nishonoseki",
+      heyaId: "h-npc",
+      targetHeya: "Isegahama",
+      targetHeyaId: "h-player",
+      rikishiIds: ["r-junior", "r-mentor", "r-partner"],
+    });
+    expect(p).not.toBeNull();
+    expect(p!.summary).toMatch(/Nishonoseki/);
+    expect(p!.summary).toMatch(/Isegahama/);
+    expect(p!.summary).toMatch(/3/);
+  });
+});
+
+describe("presentEvent — SANSHO_CONDITIONAL", () => {
+  it("names the prize and rikishi", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "SANSHO_CONDITIONAL", {
+      status: "sansho_conditional",
+      prize: "Shukun-sho",
+      shikona: "Asanoyama",
+      condition: "secured",
+    });
+    expect(p).not.toBeNull();
+    expect(p!.summary).toMatch(/Shukun-sho/);
+    expect(p!.title + " " + p!.summary).toMatch(/Asanoyama/);
+  });
+});
+
+describe("presentEvent — RETIREMENT_ANNOUNCED", () => {
+  it("carries the career facts — rank, wins, age", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "RETIREMENT_ANNOUNCED", {
+      rikishiId: "r-winner",
+      rankAtRetirement: "yokozuna",
+      careerWins: 409,
+      age: 34,
+    });
+    expect(p).not.toBeNull();
+    expect(p!.title + " " + p!.summary).toMatch(/Asanoyama/);
+    expect(p!.summary).toMatch(/409/);
+    expect(p!.summary).toMatch(/yokozuna/i);
+  });
+});
+
+describe("presentEvent — MANAGEMENT_DECISION", () => {
+  it("presents the training direction factually", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "MANAGEMENT_DECISION", {
+      heyaId: "h-npc",
+      intensity: "balanced",
+      focus: "technique",
+    });
+    expect(p).not.toBeNull();
+    expect(p!.title + " " + p!.summary).toMatch(/Nishonoseki/);
+    expect(p!.summary).toMatch(/balanced|technique/i);
+  });
+});
+
+describe("presentEvent — FACILITY_UPGRADED without producer text", () => {
+  it("falls back to the incident or upgrade facts, never the bare type", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "FACILITY_UPGRADED", {
+      heyaId: "h-npc",
+      facility: "training",
+      level: 3,
+    });
+    expect(p).not.toBeNull();
+    expect(p!.summary).toMatch(/training|3/);
+  });
+});
+
+describe("presentEvent — RIVALRY_HEAT_SPIKE", () => {
+  it("names both rikishi", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "RIVALRY_HEAT_SPIKE", {
+      winner: "Asanoyama",
+      loser: "Wakamatsu",
+    });
+    expect(p).not.toBeNull();
+    expect(p!.title + " " + p!.summary).toMatch(/Asanoyama/);
+    expect(p!.title + " " + p!.summary).toMatch(/Wakamatsu/);
+  });
+});
+
+describe("integration — residual types never render bare through the resolver", () => {
+  it("BOUT_RESOLVED title is not the humanized type name", () => {
+    const world = worldWithEntities();
+    const impact = createImpactBuilder("test")
+      .logEvent("BOUT_RESOLVED", "match", {
+        winner: "Asanoyama",
+        loser: "Wakamatsu",
+        kimarite: "uwatenage",
+      })
+      .build();
+    const next = resolveImpacts(world, [impact]);
+    const ev = next.narrative.events.log.find((e) => e.type === "BOUT_RESOLVED");
+    expect(ev).toBeDefined();
+    expect(ev!.title).not.toBe("Bout Resolved");
+    expect(ev!.title).toMatch(/Asanoyama/);
+  });
+
+  it("DEGEIKO_SCHEDULED title is not the humanized type name", () => {
+    const world = worldWithEntities();
+    const impact = createImpactBuilder("test")
+      .logEvent("DEGEIKO_SCHEDULED", "training", {
+        heya: "Nishonoseki",
+        heyaId: "h-npc",
+        targetHeya: "Isegahama",
+        targetHeyaId: "h-player",
+        rikishiIds: ["r-junior"],
+      })
+      .build();
+    const next = resolveImpacts(world, [impact]);
+    const ev = next.narrative.events.log.find((e) => e.type === "DEGEIKO_SCHEDULED");
+    expect(ev!.title).not.toBe("Degeiko Scheduled");
+  });
+});
+
+describe("presentEvent — residual producer shapes (second pass)", () => {
+  it("NPC_MANAGER_DECISION action shape uses the action and reasoning facts", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "NPC_MANAGER_DECISION", {
+      heyaId: "h-npc",
+      archetype: "gambler",
+      action: "sponsor_recruited",
+      sponsor: "House of Endo",
+    });
+    expect(p).not.toBeNull();
+    expect(p!.title + " " + p!.summary).toMatch(/Nishonoseki/);
+    expect(p!.summary).toMatch(/sponsor recruited|House of Endo/i);
+  });
+
+  it("FACILITY_UPGRADED axis shape carries the axis movement", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "FACILITY_UPGRADED", {
+      heyaname: "Nishonoseki",
+      axis: "training",
+      from: 44,
+      to: 49,
+    });
+    expect(p).not.toBeNull();
+    expect(p!.summary).toMatch(/training/);
+    expect(p!.summary).toMatch(/44/);
+    expect(p!.summary).toMatch(/49/);
+  });
+
+  it("FINANCIAL_ALERT uses the producer reason text", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "FINANCIAL_ALERT", {
+      heyaId: "h-npc",
+      status: "critical",
+      reason: "Association bridge grant covers the operating deficit.",
+      money: 2000000,
+    });
+    expect(p).not.toBeNull();
+    expect(p!.summary).toMatch(/bridge grant/i);
+    expect(p!.title + " " + p!.summary).toMatch(/Nishonoseki/);
+  });
+
+  it("PHASE_TRANSITION names the transition and basho", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "PHASE_TRANSITION", {
+      from: "pre_basho",
+      to: "active_basho",
+      basho: "hatsu",
+    });
+    expect(p).not.toBeNull();
+    expect(p!.title + " " + p!.summary).toMatch(/hatsu/i);
+  });
+
+  it("BASHO_STATUS nakabi_checkpoint names the leader", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "BASHO_STATUS", {
+      status: "nakabi_checkpoint",
+      leaderShikona: "Asanoyama",
+      leaderWins: 7,
+      leaderLosses: 0,
+      undefeatedCount: 36,
+    });
+    expect(p).not.toBeNull();
+    expect(p!.title + " " + p!.summary).toMatch(/Asanoyama/);
+    expect(p!.summary).toMatch(/7-0/);
+  });
+
+  it("BASHO_STATUS meta_shift does not fall through bare", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "BASHO_STATUS", {
+      status: "meta_shift",
+      incident: "monthly_boundary",
+    });
+    expect(p).not.toBeNull();
+  });
+});
+
+describe("presentEvent — third-pass residual shapes", () => {
+  it("BASHO_STATUS exhibition_tour names the tour and scale", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "BASHO_STATUS", {
+      status: "exhibition_tour",
+      month: 2,
+      participantCount: 70,
+      tourDays: 12,
+    });
+    expect(p).not.toBeNull();
+    expect(p!.title + " " + p!.summary).toMatch(/tour/i);
+    expect(p!.summary).toMatch(/70/);
+  });
+
+  it("NPC_MANAGER_DECISION recruitment-bid shape names candidate and stable", () => {
+    const world = worldWithEntities();
+    const p = presentEvent(world, "NPC_MANAGER_DECISION", {
+      heyaId: "h-npc",
+      candidateName: "Kazeryu",
+      bidAmount: 6500000,
+      strategy: "recruitment_bidding",
+    });
+    expect(p).not.toBeNull();
+    expect(p!.title + " " + p!.summary).toMatch(/Nishonoseki/);
+    expect(p!.summary).toMatch(/Kazeryu/);
+  });
+});

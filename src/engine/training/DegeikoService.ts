@@ -99,7 +99,9 @@ export function requestDegeiko(
     "DEGEIKO_SCHEDULED",
     "training",
     { heya: heya.name, heyaId, targetHeyaId, targetHeya: target.name, rikishiIds },
-    { heyaId, importance: "major" }
+    // Player-initiated degeiko is notable; an NPC-NPC training visit is
+    // world texture — logging every one at "major" flooded the feed.
+    { heyaId, importance: heyaId === world.playerHeyaId ? "notable" : "minor" }
   );
   return builder.build();
 }

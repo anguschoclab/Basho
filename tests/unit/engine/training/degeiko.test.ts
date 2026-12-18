@@ -120,3 +120,36 @@ describe("applyWeeklyDegeiko", () => {
     expect(resolved.training.heyaStates!.get("heya-g")?.pendingDegeiko).toBeFalsy();
   });
 });
+
+describe("degeiko event importance discipline", () => {
+  // An NPC-NPC training visit is world texture, not headline news — the
+  // player-visible feed is flooded when every scheduling lands at "major".
+  it("NPC-to-NPC scheduling does not log at major importance", () => {
+    // heya-g is the player in buildWorld — use a third neutral heya pair by
+    // overriding the player id so both participants are NPCs.
+    for (let i = 0; i < 30; i++) {
+      const world = buildWorld(`imp-seed-${i}`);
+      world.playerHeyaId = "heya-unrelated";
+      const impact = requestDegeiko(world, "heya-g", "heya-h", ["guest-a"]);
+      const evt = (impact.events ?? []).find((e) => e.type === "DEGEIKO_SCHEDULED");
+      if (!evt) continue; // declined roll — try the next seed
+      expect(evt.importance ?? "minor").not.toBe("major");
+      expect(evt.importance ?? "minor").toBe("minor");
+      return;
+    }
+    throw new Error("no seed produced a scheduled degeiko event");
+  });
+
+  it("player-involved scheduling is notable, not buried and not headline", () => {
+    for (let i = 0; i < 30; i++) {
+      const world = buildWorld(`pimp-seed-${i}`);
+      // playerHeyaId is heya-g in buildWorld — the source is the player.
+      const impact = requestDegeiko(world, "heya-g", "heya-h", ["guest-a"]);
+      const evt = (impact.events ?? []).find((e) => e.type === "DEGEIKO_SCHEDULED");
+      if (!evt) continue;
+      expect(evt.importance).toBe("notable");
+      return;
+    }
+    throw new Error("no seed produced a scheduled degeiko event");
+  });
+});
