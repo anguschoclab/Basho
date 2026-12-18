@@ -15,7 +15,6 @@ import type { MatchRowData, HEAT_CONFIG } from "@/components/basho/boutCardTypes
 import { TACTIC_PROFILES } from "@/presenters/constants";
 import type { TacticProfile } from "@/presenters/types";
 import type { BoutTactic } from "@/engine/types/combat";
-import { activationKeyHandler } from "@/lib/a11y";
 
 function getTacticRiskIcon(profile: TacticProfile) {
   if (profile.injuryRiskMultiplier >= 1.3) return <Flame className="h-3 w-3 text-destructive" />;
@@ -232,16 +231,9 @@ export function TacticPrepPanel({
         })}
       </div>
       <div className="mt-3 pt-2 text-right">
-        <Badge
-          variant="outline"
-          role="button"
-          tabIndex={0}
-          className="text-xs bg-muted hover:bg-muted/80 cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
-          onClick={onConfirm}
-          onKeyDown={activationKeyHandler(onConfirm)}
-        >
+        <Button variant="outline" size="sm" className="text-xs bg-muted hover:bg-muted/80" onClick={onConfirm}>
           Confirm & Sim Bout &rarr;
-        </Badge>
+        </Button>
       </div>
     </div>
   );
