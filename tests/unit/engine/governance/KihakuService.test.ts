@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { KihakuService } from "@/engine/governance/services/KihakuService";
-import type { MatchSchedule, BashoState } from "@/engine/types/basho";
+import type { MatchSchedule } from "@/engine/types/basho";
+import { makeMockBasho, mockBoutResult, mockRikishi } from "@tests/unit/engine/utils";
 
 function makeMatch(
   boutId: string,
@@ -12,17 +13,15 @@ function makeMatch(
   return {
     boutId,
     day,
-    eastId: winnerId,
-    westId: loserId,
-    result: {
+    eastRikishiId: winnerId,
+    westRikishiId: loserId,
+    result: mockBoutResult({
       winnerRikishiId: winnerId,
       loserRikishiId: loserId,
-      kimarite: "yorikiri",
-      kimariteName: "Yorikiri",
       duration: 8,
       monoii,
-    },
-  } as any;
+    }),
+  };
 }
 
 describe("KihakuService — countPlayoffWins", () => {
@@ -87,17 +86,17 @@ describe("KihakuService — countYushoContentionWins", () => {
 
 describe("KihakuService — extractFromBasho", () => {
   it("returns hasMetrics=false when no bout metrics exist", () => {
-    const basho = {
+    const basho = makeMockBasho({
       boutMetrics: undefined,
       standings: new Map([["r1", { wins: 10, losses: 5 }]]),
       matches: [],
-    } as any as BashoState;
+    });
     const input = KihakuService.extractFromBasho("r1", basho, 10, false);
     expect(input.hasMetrics).toBe(false);
   });
 
   it("returns hasMetrics=true when bout metrics exist", () => {
-    const basho = {
+    const basho = makeMockBasho({
       boutMetrics: {
         r1: {
           comebackWins: 3,
@@ -109,7 +108,7 @@ describe("KihakuService — extractFromBasho", () => {
       },
       standings: new Map([["r1", { wins: 12, losses: 3 }]]),
       matches: [],
-    } as any as BashoState;
+    });
     const input = KihakuService.extractFromBasho("r1", basho, 12, false);
     expect(input.hasMetrics).toBe(true);
     expect(input.comebackWins).toBe(3);
@@ -117,7 +116,7 @@ describe("KihakuService — extractFromBasho", () => {
   });
 
   it("detects make-koshi when losses > wins", () => {
-    const basho = {
+    const basho = makeMockBasho({
       boutMetrics: {
         r1: {
           comebackWins: 0,
@@ -129,13 +128,13 @@ describe("KihakuService — extractFromBasho", () => {
       },
       standings: new Map([["r1", { wins: 5, losses: 10 }]]),
       matches: [],
-    } as any as BashoState;
+    });
     const input = KihakuService.extractFromBasho("r1", basho, 5, false);
     expect(input.isMakeKoshi).toBe(true);
   });
 
   it("detects kachi-koshi when wins >= losses", () => {
-    const basho = {
+    const basho = makeMockBasho({
       boutMetrics: {
         r1: {
           comebackWins: 0,
@@ -147,7 +146,7 @@ describe("KihakuService — extractFromBasho", () => {
       },
       standings: new Map([["r1", { wins: 10, losses: 5 }]]),
       matches: [],
-    } as any as BashoState;
+    });
     const input = KihakuService.extractFromBasho("r1", basho, 10, false);
     expect(input.isMakeKoshi).toBe(false);
   });
@@ -155,17 +154,17 @@ describe("KihakuService — extractFromBasho", () => {
 
 describe("KihakuService — evaluateRikishi", () => {
   it("returns 50 for a rikishi with no bout metrics", () => {
-    const basho = {
+    const basho = makeMockBasho({
       boutMetrics: undefined,
       standings: new Map([["r1", { wins: 10, losses: 5 }]]),
       matches: [],
-    } as any as BashoState;
-    const rikishi = { id: "r1", currentBashoWins: 10, absentFinalDay: false } as any;
+    });
+    const rikishi = mockRikishi("r1", { currentBashoWins: 10, absentFinalDay: false });
     expect(KihakuService.evaluateRikishi(rikishi, basho)).toBe(50);
   });
 
   it("calculates score from metrics with playoff wins", () => {
-    const basho = {
+    const basho = makeMockBasho({
       boutMetrics: {
         r1: {
           comebackWins: 2,
@@ -177,8 +176,8 @@ describe("KihakuService — evaluateRikishi", () => {
       },
       standings: new Map([["r1", { wins: 13, losses: 2 }]]),
       matches: [makeMatch("playoff-1", 15, "r1", "r2")],
-    } as any as BashoState;
-    const rikishi = { id: "r1", currentBashoWins: 13, absentFinalDay: false } as any;
+    });
+    const rikishi = mockRikishi("r1", { currentBashoWins: 13, absentFinalDay: false });
     // 2*15 + 1*10 + 1*20 + 1*8 (yusho-contention: r1 has 13 wins, leader has 14, within 1) = 68
     expect(KihakuService.evaluateRikishi(rikishi, basho)).toBe(68);
   });

@@ -8,7 +8,7 @@ import type { CombatArchetype } from "@/engine/types/combat";
 
 type Style = "oshi" | "yotsu" | "hybrid";
 import type { WorldState } from "@/engine/types/world";
-import type { BashoResult, BashoState } from "@/engine/types/basho";
+import type { BashoResult, BashoState, BoutResult } from "@/engine/types/basho";
 import type { Heya } from "@/engine/types/heya";
 import type { CareerSnapshot } from "@/engine/types/history";
 import type { EngineEvent } from "@/engine/types/events";
@@ -55,6 +55,33 @@ export function mockBashoResult(
     prizes: { yushoAmount: 0, specialPrizes: 0 },
   };
   return mergeFixture<BashoResult>(base, overrides);
+}
+
+// ── Bout results ───────────────────────────────────────────────────────────
+
+export function mockBoutResult(
+  overrides: FixtureOverrides<BoutResult> = {}
+): BoutResult {
+  const winner = overrides.winner ?? "east";
+  const base: BoutResult = {
+    boutId: "bout-1",
+    day: 1,
+    winner,
+    winnerRikishiId: winner === "east" ? "east-1" : "west-1",
+    loserRikishiId: winner === "east" ? "west-1" : "east-1",
+    kimarite: "yorikiri",
+    kimariteName: "yorikiri",
+    stance: "no-grip",
+    tachiaiWinner: winner,
+    duration: 12,
+    upset: false,
+    kenshoEnvelopes: 0,
+    momentumScore: 0,
+    inBoutInjury: null,
+    isTimeout: false,
+    log: [],
+  };
+  return mergeFixture<BoutResult>(base, overrides);
 }
 
 // ── Career history ─────────────────────────────────────────────────────────

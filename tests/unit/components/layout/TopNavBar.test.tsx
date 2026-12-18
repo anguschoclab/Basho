@@ -6,6 +6,10 @@ import { useAutosaveIndicator } from "@/hooks/useAutosaveIndicator";
 import { getPlayerHeya } from "@/presenters/reads";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
+import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
+import type { GlobalCupState } from "@/engine/types/globalCup";
+import type { HolidayConfig } from "@/engine/calendar/holiday";
 
 // --- Mocks (declared at module top so vitest hoists alongside vi.mock) ---
 
@@ -112,22 +116,31 @@ interface MockContextOpts {
   autosave?: "idle" | "saving" | "done";
   resolvedThemeOverride?: "dark" | "light";
   heya?: Heya | undefined;
-  advanceOneDay?: ReturnType<typeof vi.fn>;
-  goOnHoliday?: ReturnType<typeof vi.fn>;
+  advanceOneDay?: () => void;
+  goOnHoliday?: (config: HolidayConfig) => void;
 }
 
 function mockContext(opts: MockContextOpts) {
-  const advanceOneDay = opts.advanceOneDay ?? vi.fn();
-  const goOnHoliday = opts.goOnHoliday ?? vi.fn();
-  vi.mocked(useGame).mockReturnValue({
-    state: { world: opts.world },
-    advanceOneDay,
-    goOnHoliday,
-  } as any);
+  const advanceOneDay = opts.advanceOneDay ?? vi.fn<() => void>();
+  const goOnHoliday = opts.goOnHoliday ?? vi.fn<(config: HolidayConfig) => void>();
+  vi.mocked(useGame).mockReturnValue(
+    mockGameContext({ state: { world: opts.world }, advanceOneDay, goOnHoliday })
+  );
   vi.mocked(useAutosaveIndicator).mockReturnValue(opts.autosave ?? "idle");
   resolvedTheme = opts.resolvedThemeOverride ?? "dark";
-  vi.mocked(getPlayerHeya).mockReturnValue(opts.heya as any);
+  vi.mocked(getPlayerHeya).mockReturnValue(opts.heya);
   return { advanceOneDay, goOnHoliday };
+}
+
+function makeGlobalCup(): GlobalCupState {
+  return {
+    year: 2026,
+    phase: "registration",
+    isActive: true,
+    participants: [],
+    bracket: [],
+    startedAtWeek: 1,
+  };
 }
 
 /** Find the smart-advance button — the one containing the ChevronRight icon. */
@@ -202,7 +215,7 @@ describe("TopNavBar", () => {
 
   it("prefers calendar.currentWeek over world.week when both present", () => {
     mockContext({
-      world: makeWorld({ week: 5, calendar: { currentWeek: 12 } as any }),
+      world: makeWorld({ week: 5, calendar: { currentWeek: 12 } }),
     });
     render(<TopNavBar />);
     expect(screen.getByText(/Wk 12/)).toBeTruthy();
@@ -239,7 +252,7 @@ describe("TopNavBar", () => {
         ...(basho
           ? {
               competition: {
-                basho: basho as any,
+                basho: basho ? MockFactory.createBasho({ day: basho.day }) : undefined,
               },
             }
           : {}),
@@ -261,7 +274,7 @@ describe("TopNavBar", () => {
       world: makeWorld({
         cyclePhase: "active_basho",
         competition: {
-          basho: { day: 7 } as any,
+          basho: MockFactory.createBasho({ day: 7 }),
         },
       }),
     });
@@ -278,7 +291,7 @@ describe("TopNavBar", () => {
   it("renders formatted funds and runway in tooltip when heya present", () => {
     mockContext({
       world: makeWorld(),
-      heya: { funds: 500000, runwayBand: "comfortable" } as any,
+      heya: MockFactory.createHeya("player-heya", { funds: 500000, runwayBand: "comfortable" }),
     });
     render(<TopNavBar />);
     expect(screen.getByText("Funds")).toBeTruthy();
@@ -290,7 +303,7 @@ describe("TopNavBar", () => {
   it("renders negative funds with destructive color and minus prefix", () => {
     mockContext({
       world: makeWorld(),
-      heya: { funds: -1000, runwayBand: "desperate" } as any,
+      heya: MockFactory.createHeya("player-heya", { funds: -1000, runwayBand: "desperate" }),
     });
     render(<TopNavBar />);
     expect(screen.getByText("-¥1,000")).toBeTruthy();
@@ -307,7 +320,7 @@ describe("TopNavBar", () => {
   it("falls back to foreground color when runwayBand is undefined", () => {
     mockContext({
       world: makeWorld(),
-      heya: { funds: 100, runwayBand: undefined } as any,
+      heya: MockFactory.createHeya("player-heya", { funds: 100, runwayBand: undefined }),
     });
     render(<TopNavBar />);
     // "¥100" appears in both the funds display and the tooltip content
@@ -392,7 +405,7 @@ describe("TopNavBar", () => {
       world: makeWorld({
         cyclePhase: "active_basho",
         competition: {
-          basho: { day: 7 } as any,
+          basho: MockFactory.createBasho({ day: 7 }),
         },
       }),
     });
@@ -442,7 +455,7 @@ describe("TopNavBar", () => {
     const { advanceOneDay } = mockContext({
       world: makeWorld({
         cyclePhase: "interim",
-        competition: { globalCup: { isActive: true } as any },
+        competition: { globalCup: makeGlobalCup() },
       }),
     });
     const { container } = render(<TopNavBar />);
@@ -474,7 +487,7 @@ describe("TopNavBar", () => {
         ...(phase === "active_basho"
           ? {
               competition: {
-                basho: { day: 1 } as any,
+                basho: MockFactory.createBasho({ day: 1 }),
               },
             }
           : {}),
@@ -502,7 +515,7 @@ describe("TopNavBar", () => {
       world: makeWorld({
         cyclePhase: "active_basho",
         competition: {
-          basho: { day: 1 } as any,
+          basho: MockFactory.createBasho({ day: 1 }),
         },
       }),
     });
@@ -565,7 +578,7 @@ describe("TopNavBar", () => {
   // ─ EraToneBadge ─
   it("renders EraToneBadge when world.meta.tone exists", () => {
     mockContext({
-      world: makeWorld({ meta: { tone: "classic", drift: {} } } as any),
+      world: makeWorld({ meta: { tone: "classic", drift: {} } }),
     });
     render(<TopNavBar />);
     expect(screen.getByTestId("era-tone-badge-mock")).toBeTruthy();

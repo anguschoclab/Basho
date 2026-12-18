@@ -91,7 +91,6 @@ const ALLOWED_LOCAL_FACTORIES = new Set([
   "unit/engine/loop/LoopDecisionEngine.test.ts",
   "unit/engine/loop/crisisSerialization.test.ts",
   "unit/engine/loop/halt.test.ts",
-  "unit/engine/loop/kyujoDecision.test.ts",
   "unit/engine/narrative/holisticAlignment.test.ts",
   "unit/engine/narrative/nhkNarrativeGaps.test.ts",
   "unit/engine/npc/personnelWorkerWithdrawal.test.ts",

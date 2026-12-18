@@ -9,12 +9,36 @@ import {
   RIVALRY_DECAY_THRESHOLDS,
   RIVALRY_PRUNING,
 } from "@/constants/engine/time";
-import { type EngineEvent } from "@/engine/types/events";
+import { mockEngineEvent } from "@tests/unit/engine/utils";
+import { assertDefined } from "@tests/helpers/assertions";
+import type { RivalryPairState } from "@/constants/engine/rivalry";
 
 // Mock deriveTone to return a constant since we're testing the decay pipeline
 vi.mock("@/engine/narrative/RivalryHeatService", () => ({
   deriveTone: vi.fn().mockReturnValue("respect"),
 }));
+
+
+/** Completes the required RivalryPairState fields the phase never reads,
+ *  so tests only specify the fields under test. */
+function rivalryPair(overrides: Partial<RivalryPairState>): RivalryPairState {
+  return {
+    key: "id1|id2",
+    aId: "id1",
+    bId: "id2",
+    heat: 0,
+    meetings: 0,
+    lastMetWeek: 0,
+    aWins: 0,
+    bWins: 0,
+    closeness: 0,
+    spite: 0,
+    tone: "respect",
+    triggers: {},
+    sameHeya: false,
+    ...overrides,
+  };
+}
 
 describe("phase01_week_rivalries", () => {
   beforeEach(() => {
@@ -24,17 +48,11 @@ describe("phase01_week_rivalries", () => {
   describe("Rivalry Decay", () => {
     it("decays heat, closeness, and spite for a recently met pair (SHORT_TERM)", () => {
       const world = MockFactory.createWorld();
-      world.calendar = {
-        month: 1,
-        currentWeek: 10,
-        currentDay: 1,
-        next: vi.fn(),
-        clone: vi.fn() as any,
-        cyclePhase: "basho",
-      } as any;
+      world.calendar = { month: 1, currentWeek: 10, currentDay: 1 };
       world.narrative.rivalriesState = {
+        version: "1.0.0",
         pairs: {
-          id1_id2: {
+          id1_id2: rivalryPair({
             heat: 50,
             closeness: 30,
             spite: 40,
@@ -42,15 +60,14 @@ describe("phase01_week_rivalries", () => {
             lastMetWeek: 8, // 2 weeks ago -> SHORT_TERM
             lastWinnerId: "id1",
             tone: "grudge",
-          } as any,
+          }),
         },
-        pairIndex: {},
-      } as any;
+      };
 
       const impact = phase01_week_rivalries(world);
       const nextWorld = resolveImpacts(world, [impact]);
 
-      const pair = nextWorld.narrative.rivalriesState!.pairs["id1_id2"];
+      const pair = assertDefined(nextWorld.narrative.rivalriesState).pairs["id1_id2"];
       expect(pair.heat).toBe(50 - RIVALRY_DECAY_RATES.HEAT.SHORT);
       expect(pair.closeness).toBe(30 - RIVALRY_DECAY_RATES.CLOSENESS);
       expect(pair.spite).toBe(40 - RIVALRY_DECAY_RATES.SPITE);
@@ -59,17 +76,11 @@ describe("phase01_week_rivalries", () => {
 
     it("applies MEDIUM_TERM and LONG_TERM decay rates and clamps to zero", () => {
       const world = MockFactory.createWorld();
-      world.calendar = {
-        month: 1,
-        currentWeek: 50,
-        currentDay: 1,
-        next: vi.fn(),
-        clone: vi.fn() as any,
-        cyclePhase: "basho",
-      } as any;
+      world.calendar = { month: 1, currentWeek: 50, currentDay: 1 };
       world.narrative.rivalriesState = {
+        version: "1.0.0",
         pairs: {
-          med_pair: {
+          med_pair: rivalryPair({
             heat: 10,
             closeness: 0.1, // will clamp to 0
             spite: 0.1, // will clamp to 0
@@ -77,8 +88,8 @@ describe("phase01_week_rivalries", () => {
             lastMetWeek: 40, // 10 weeks ago -> MEDIUM_TERM
             lastWinnerId: "id1",
             tone: "grudge",
-          } as any,
-          long_pair: {
+          }),
+          long_pair: rivalryPair({
             heat: 10,
             closeness: 30,
             spite: 40,
@@ -86,40 +97,33 @@ describe("phase01_week_rivalries", () => {
             lastMetWeek: 10, // 40 weeks ago -> LONG_TERM
             lastWinnerId: "id1",
             tone: "grudge",
-          } as any,
+          }),
         },
-        pairIndex: {},
-      } as any;
+      };
 
       const impact = phase01_week_rivalries(world);
       const nextWorld = resolveImpacts(world, [impact]);
 
-      const medPair = nextWorld.narrative.rivalriesState!.pairs["med_pair"];
+      const medPair = assertDefined(nextWorld.narrative.rivalriesState).pairs["med_pair"];
       expect(medPair.heat).toBe(10 - RIVALRY_DECAY_RATES.HEAT.MEDIUM);
       expect(medPair.closeness).toBe(0);
       expect(medPair.spite).toBe(0);
 
-      const longPair = nextWorld.narrative.rivalriesState!.pairs["long_pair"];
+      const longPair = assertDefined(nextWorld.narrative.rivalriesState).pairs["long_pair"];
       expect(longPair.heat).toBe(10 - RIVALRY_DECAY_RATES.HEAT.LONG);
     });
 
     it("skips decay for cold pairs", () => {
       const world = MockFactory.createWorld();
-      world.calendar = {
-        month: 1,
-        currentWeek: 50,
-        currentDay: 1,
-        next: vi.fn(),
-        clone: vi.fn() as any,
-        cyclePhase: "basho",
-      } as any;
+      world.calendar = { month: 1, currentWeek: 50, currentDay: 1 };
 
       const heatThreshold = RIVALRY_PRUNING.MIN_HEAT;
       const meetingThreshold = RIVALRY_PRUNING.MIN_MEETINGS;
 
       world.narrative.rivalriesState = {
+        version: "1.0.0",
         pairs: {
-          cold_pair: {
+          cold_pair: rivalryPair({
             heat: heatThreshold - 1, // Below minimum
             closeness: 10,
             spite: 10,
@@ -127,16 +131,15 @@ describe("phase01_week_rivalries", () => {
             lastMetWeek: 50 - RIVALRY_DECAY_THRESHOLDS.LONG_TERM - 1, // Very old
             lastWinnerId: "id1",
             tone: "respect",
-          } as any,
+          }),
         },
-        pairIndex: {},
-      } as any;
+      };
 
       const impact = phase01_week_rivalries(world);
       const nextWorld = resolveImpacts(world, [impact]);
 
       // Should be completely untouched
-      const coldPair = nextWorld.narrative.rivalriesState!.pairs["cold_pair"];
+      const coldPair = assertDefined(nextWorld.narrative.rivalriesState).pairs["cold_pair"];
       expect(coldPair).toBeUndefined();
     });
   });
@@ -153,43 +156,43 @@ describe("phase01_week_rivalries", () => {
       const recentWeek = currentWeek - 1;
 
       world.year = 2025;
-      world.calendar = { month: 1, currentWeek: currentWeek } as any;
+      world.calendar = { month: 1, currentWeek: currentWeek };
 
-      const oldUnimportantEvent: EngineEvent = {
+      const oldUnimportantEvent = mockEngineEvent({
         id: "old1",
         year: staleYear,
         week: staleWeek,
         category: "welfare",
         importance: "minor",
         type: "MEDICAL_REPORT",
-      } as any;
+      });
 
-      const oldHeadlineEvent: EngineEvent = {
+      const oldHeadlineEvent = mockEngineEvent({
         id: "old2",
         year: staleYear,
         week: staleWeek,
         category: "welfare",
-        importance: "headline", // Should be kept
+        importance: "headline",
         type: "MEDICAL_REPORT",
-      } as any;
+      });
 
-      const oldBashoEvent: EngineEvent = {
+      const oldBashoEvent = mockEngineEvent({
         id: "old3",
         year: staleYear,
         week: staleWeek,
-        category: "basho", // Should be kept
+        category: "basho",
         importance: "minor",
         type: "BASHO_STATUS",
-      } as any;
+      });
 
-      const recentUnimportantEvent: EngineEvent = {
+      const recentUnimportantEvent = mockEngineEvent({
         id: "recent1",
         year: recentYear,
         week: recentWeek,
-        category: "welfare", // Should be kept because it's recent
+        category: "welfare",
         importance: "minor",
         type: "MEDICAL_REPORT",
-      } as any;
+      });
 
       world.narrative.events = {
         version: "1.0.0",
@@ -200,7 +203,7 @@ describe("phase01_week_rivalries", () => {
       const impact = phase01_week_rivalries(world);
       const nextWorld = resolveImpacts(world, [impact]);
 
-      const nextLog = nextWorld.narrative.events!.log;
+      const nextLog = assertDefined(nextWorld.narrative.events).log;
 
       expect(nextLog.length).toBe(3);
       expect(nextLog.map((e) => e.id)).not.toContain("old1");

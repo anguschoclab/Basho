@@ -1,9 +1,10 @@
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { Heya } from "@/engine/types/heya";
+import type { YouthProspect } from "@/engine/types/academy";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { Id } from "@/engine/types/common";
-import type { BashoResult, BashoState } from "@/engine/types/basho";
+import type { BashoResult, BashoState, MatchSchedule } from "@/engine/types/basho";
 import type { Koenkai, Sponsor, SponsorPool, SponsorRelationship } from "@/engine/types/sponsors";
 import { createDefaultRecords } from "@/engine/history/records";
 import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
@@ -416,7 +417,25 @@ export const MockFactory = {
       motivation: 70,
       behavior: { discipline: 50, mediaSavvy: 50, stress: 0 },
     } as Rikishi;
-    return mergeFixture<Rikishi>(base, overrides);
+
+    type RikishiPotentialShape = NonNullable<Rikishi["potential"]>;
+    const basePotential: RikishiPotentialShape = {
+      stats: base.stats,
+      heightCm: 180,
+      weightKg: 140,
+      developmentSpeed: 1,
+      peakAgeOffset: 0,
+      ceilingFraction: 1,
+      profile: "standard",
+    };
+    const mergedOverrides =
+      overrides.potential === undefined
+        ? overrides
+        : {
+            ...overrides,
+            potential: mergeFixture<RikishiPotentialShape>(basePotential, overrides.potential),
+          };
+    return mergeFixture<Rikishi>(base, mergedOverrides);
   },
 
   createBasho(overrides: Partial<BashoState> = {}): BashoState {
@@ -431,6 +450,38 @@ export const MockFactory = {
       isActive: true,
       ...overrides,
     } as BashoState;
+  },
+
+  createProspect(id: Id, overrides: FixtureOverrides<YouthProspect> = {}): YouthProspect {
+    const base: YouthProspect = {
+      id,
+      shikona: `Prospect ${id}`,
+      age: 16,
+      region: "Japan",
+      potential: 60,
+      currentAbility: 30,
+      developmentPoints: 0,
+      enrolledAtYear: 2026,
+      enrolledAtWeek: 1,
+      developmentHistory: [],
+    };
+    return mergeFixture<YouthProspect>(base, overrides);
+  },
+
+  createMatchSchedule(
+    day: number,
+    eastRikishiId: Id,
+    westRikishiId: Id,
+    overrides: FixtureOverrides<MatchSchedule> = {}
+  ): MatchSchedule {
+    const base: MatchSchedule = {
+      boutId: `bout-d${day}-${eastRikishiId}-${westRikishiId}`,
+      day,
+      eastRikishiId,
+      westRikishiId,
+      result: null,
+    };
+    return mergeFixture<MatchSchedule>(base, overrides);
   },
 
   createHeya(id: Id, overrides: FixtureOverrides<Heya> = {}): Heya {

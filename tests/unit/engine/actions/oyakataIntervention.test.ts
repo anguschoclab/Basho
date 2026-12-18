@@ -1,12 +1,12 @@
 import { describe, it, expect } from "vitest";
 import { applyOyakataIntervention } from "@/engine/npc/OyakataIntervention";
-import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockBasho, makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { INTERVENTION_MOTIVATION_BOOST } from "@/constants/engine/generation";
 
 describe("Oyakata Intervention (B2)", () => {
-  function makeWorldWithRikishi(overrides: Partial<any> = {}): WorldState {
+  function makeWorldWithRikishi(overrides: Parameters<typeof mockRikishi>[1] = {}): WorldState {
     const r = mockRikishi("intervene-1", {
       shikona: "Slumping",
       heyaId: "heya-1",
@@ -20,22 +20,21 @@ describe("Oyakata Intervention (B2)", () => {
       interventionUsedThisBasho: false,
       frozeUp: false,
       ...overrides,
-    } as any);
+    });
 
     return makeMockWorld({
-      rikishi: new Map([["intervene-1", r]]) as any,
+      rikishi: new Map([["intervene-1", r]]),
       cyclePhase: "active_basho",
-      currentBasho: {
+      currentBasho: makeMockBasho({
         year: 2025,
         bashoNumber: 1,
         bashoName: "hatsu",
         day: 7,
         matches: [],
-        standings: {} as any,
+        standings: new Map(),
         isActive: true,
-      } as any,
-      activeRikishiIds: ["intervene-1"],
-    } as any) as WorldState;
+      }),
+    });
   }
 
   it("INTERVENTION_MOTIVATION_BOOST constant is 5", () => {
@@ -102,21 +101,20 @@ describe("Oyakata Intervention (B2)", () => {
       currentBashoLosses: 4,
       interventionUsedThisBasho: false,
       frozeUp: false,
-    } as any);
+    });
     const world = makeMockWorld({
-      rikishi: new Map([["intervene-1", r]]) as any,
+      rikishi: new Map([["intervene-1", r]]),
       cyclePhase: "active_basho",
-      currentBasho: {
+      currentBasho: makeMockBasho({
         year: 2025,
         bashoNumber: 1,
         bashoName: "hatsu",
         day: 4,
         matches: [],
-        standings: {} as any,
+        standings: new Map(),
         isActive: true,
-      } as any,
-      activeRikishiIds: ["intervene-1"],
-    } as any) as WorldState;
+      }),
+    });
     const result = applyOyakataIntervention(world, "intervene-1");
     expect(result.success).toBe(false);
     expect(result.reason).toContain("day");
@@ -135,21 +133,20 @@ describe("Oyakata Intervention (B2)", () => {
       currentBashoLosses: 14,
       interventionUsedThisBasho: false,
       frozeUp: false,
-    } as any);
+    });
     const world = makeMockWorld({
-      rikishi: new Map([["intervene-1", r]]) as any,
+      rikishi: new Map([["intervene-1", r]]),
       cyclePhase: "active_basho",
-      currentBasho: {
+      currentBasho: makeMockBasho({
         year: 2025,
         bashoNumber: 1,
         bashoName: "hatsu",
         day: 14,
         matches: [],
-        standings: {} as any,
+        standings: new Map(),
         isActive: true,
-      } as any,
-      activeRikishiIds: ["intervene-1"],
-    } as any) as WorldState;
+      }),
+    });
     const result = applyOyakataIntervention(world, "intervene-1");
     expect(result.success).toBe(false);
     expect(result.reason).toContain("day");
@@ -175,8 +172,8 @@ describe("Oyakata Intervention (B2)", () => {
     const result = applyOyakataIntervention(world, "intervene-1");
     expect(result.success).toBe(true);
     const hasEvent = (result.impact.events ?? []).some(
-      (e: any) =>
-        e.type === "GOVERNANCE_RULING" && (e.data as any)?.incident === "oyakata_intervention"
+      (e) =>
+        e.type === "GOVERNANCE_RULING" && e.data?.incident === "oyakata_intervention"
     );
     expect(hasEvent).toBe(true);
   });

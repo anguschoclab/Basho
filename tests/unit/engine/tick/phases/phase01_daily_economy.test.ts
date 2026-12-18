@@ -10,31 +10,43 @@ describe("phase01_daily_economy", () => {
     world.heyas = new Map();
 
     // Setup Heya A: 2 Rikishi, maintenance diet
-    world.heyas.set("heyaA", {
-      id: "heyaA",
+    world.heyas.set("heyaA", MockFactory.createHeya("heyaA", {
       name: "Heya A",
       funds: 100000,
       rikishiIds: ["r1", "r2"],
-      welfareState: { activeDiet: "maintenance" } as any,
-    } as any);
+      welfareState: {
+        welfareRisk: 10,
+        activeDiet: "maintenance",
+        complianceState: "compliant",
+        weeksInState: 0,
+      },
+    }));
 
     // Setup Heya B: 1 Rikishi, premium diet
-    world.heyas.set("heyaB", {
-      id: "heyaB",
+    world.heyas.set("heyaB", MockFactory.createHeya("heyaB", {
       name: "Heya B",
       funds: 100000,
       rikishiIds: ["r3"],
-      welfareState: { activeDiet: "premium" } as any,
-    } as any);
+      welfareState: {
+        welfareRisk: 10,
+        activeDiet: "premium",
+        complianceState: "compliant",
+        weeksInState: 0,
+      },
+    }));
 
     // Setup Heya C: No Rikishi, should not be deducted
-    world.heyas.set("heyaC", {
-      id: "heyaC",
+    world.heyas.set("heyaC", MockFactory.createHeya("heyaC", {
       name: "Heya C",
       funds: 100000,
       rikishiIds: [],
-      welfareState: { activeDiet: "premium" } as any,
-    } as any);
+      welfareState: {
+        welfareRisk: 10,
+        activeDiet: "premium",
+        complianceState: "compliant",
+        weeksInState: 0,
+      },
+    }));
 
     const impact = phase01_daily_economy(world);
     const updatedState = resolveImpacts(world, [impact]);
@@ -52,13 +64,17 @@ describe("phase01_daily_economy", () => {
     world.heyas = new Map();
     const nearDebtFunds = DEBT_LIMIT + 10;
 
-    world.heyas.set("heyaA", {
-      id: "heyaA",
+    world.heyas.set("heyaA", MockFactory.createHeya("heyaA", {
       name: "Heya A",
       funds: nearDebtFunds,
       rikishiIds: ["r1"],
-      welfareState: { activeDiet: "premium" } as any,
-    } as any);
+      welfareState: {
+        welfareRisk: 10,
+        activeDiet: "premium",
+        complianceState: "compliant",
+        weeksInState: 0,
+      },
+    }));
 
     const impact = phase01_daily_economy(world);
     const updatedState = resolveImpacts(world, [impact]);
@@ -77,15 +93,19 @@ describe("phase01_daily_economy", () => {
         statChanges: {},
         injuriesSustained: [],
       },
-    } as any;
+    };
 
-    world.heyas.set("heyaA", {
-      id: "heyaA",
+    world.heyas.set("heyaA", MockFactory.createHeya("heyaA", {
       name: "Heya A",
       funds: 100000,
       rikishiIds: ["r1"],
-      welfareState: { activeDiet: "maintenance" } as any,
-    } as any);
+      welfareState: {
+        welfareRisk: 10,
+        activeDiet: "maintenance",
+        complianceState: "compliant",
+        weeksInState: 0,
+      },
+    }));
 
     const impact = phase01_daily_economy(world);
     const updatedState = resolveImpacts(world, [impact]);

@@ -15,7 +15,9 @@ import type { OyakataStyleProfile } from "@/engine/npc/personas/oyakataStylePref
 
 function makePerception(overrides: Partial<PerceptionSnapshot> = {}): PerceptionSnapshot {
   return {
-    generatedAtTick: 0,
+    heyaId: "h1",
+    heyaName: "Test Heya",
+    generatedAtWeek: 1,
     generatedAtYear: 2025,
     statureBand: "established",
     prestigeBand: "respected",
@@ -33,22 +35,24 @@ function makePerception(overrides: Partial<PerceptionSnapshot> = {}): Perception
     alignmentScore: 100,
     styleBias: "neutral",
     ...overrides,
-  } as any;
+  };
 }
 
 function makeRikishiPerception(overrides: Partial<RikishiPerception> = {}): RikishiPerception {
   return {
     rikishiId: "r1",
     shikona: "Test Rikishi",
-    rank: "maegashira" as any,
-    style: "oshi" as any,
+    rank: "maegashira",
+    style: "oshi",
     healthBand: "good",
     mediaHeatBand: "cold",
     momentum: "steady",
     ageBand: "prime",
     experienceBand: "veteran",
+    weightBand: "solid",
+    heightBand: "average",
     ...overrides,
-  } as any;
+  };
 }
 
 // ── spawnTrainingWorker ────────────────────────────────────────────────────
@@ -328,7 +332,7 @@ describe("spawnPersonnelWorker", () => {
     });
     const ctx: PersonnelWorkerContext = {
       rikishiPerceptions: [
-        makeRikishiPerception({ rikishiId: "r1", healthBand: "worn", rank: "ozeki" as any }),
+        makeRikishiPerception({ rikishiId: "r1", healthBand: "worn", rank: "ozeki" }),
       ],
       welfareDiscipline: 30,
       world,
@@ -343,7 +347,7 @@ describe("spawnPersonnelWorker", () => {
       injured: true,
       isKyujo: false,
       injuryWeeksRemaining: 4,
-      injuryStatus: { severity: "serious" } as any,
+      injuryStatus: { type: "tear", severity: "serious", weeksRemaining: 4 },
     });
     const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
     const world = makeMockWorld({
@@ -365,7 +369,7 @@ describe("spawnPersonnelWorker", () => {
       injured: true,
       isKyujo: true,
       injuryWeeksRemaining: 4,
-      injuryStatus: { severity: "serious" } as any,
+      injuryStatus: { type: "tear", severity: "serious", weeksRemaining: 4 },
     });
     const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
     const world = makeMockWorld({
@@ -386,7 +390,7 @@ describe("spawnPersonnelWorker", () => {
       heyaId: "h1",
       style: "oshi",
       combatProfile: {
-        archetype: "pusher" as any,
+        archetype: "oshi",
         familyPreferences: { push: 25, belt: 25, trick: 25, speed: 25 },
         preferredGrip: "none",
         preferredGripDepth: "standard",
@@ -408,7 +412,7 @@ describe("spawnPersonnelWorker", () => {
     });
     const styleProfile: OyakataStyleProfile = {
       philosophy: "style_purist",
-      preferredArchetypes: ["pusher" as any],
+      preferredArchetypes: ["oshi"],
       preferredStyle: "oshi",
       statWeights: { power: 1, speed: 1, technique: 1, size: 1, potential: 1 },
       description: "test",
@@ -428,7 +432,7 @@ describe("spawnPersonnelWorker", () => {
       heyaId: "h1",
       style: "oshi",
       combatProfile: {
-        archetype: "grappler" as any,
+        archetype: "yotsu",
         familyPreferences: { push: 25, belt: 25, trick: 25, speed: 25 },
         preferredGrip: "none",
         preferredGripDepth: "standard",
@@ -450,7 +454,7 @@ describe("spawnPersonnelWorker", () => {
     });
     const styleProfile: OyakataStyleProfile = {
       philosophy: "balanced",
-      preferredArchetypes: ["pusher" as any],
+      preferredArchetypes: ["oshi"],
       preferredStyle: "oshi",
       statWeights: { power: 1, speed: 1, technique: 1, size: 1, potential: 1 },
       description: "test",
@@ -478,7 +482,7 @@ describe("spawnPersonnelWorker", () => {
     const world = makeMockWorld({ rikishi: rikishiMap, heyas: new Map([["h1", heya]]) });
     const styleProfile: OyakataStyleProfile = {
       philosophy: "style_purist",
-      preferredArchetypes: ["pusher" as any],
+      preferredArchetypes: ["oshi"],
       preferredStyle: "oshi",
       statWeights: { power: 1, speed: 1, technique: 1, size: 1, potential: 1 },
       description: "test",

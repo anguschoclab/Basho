@@ -6,6 +6,8 @@ import {
 } from "@/engine/economy/TravelAllowanceService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { makeMockWorld, makeMockHeya, mockRikishi } from "@tests/unit/engine/utils";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
+import type { Rank } from "@/engine/types/banzuke";
 import {
   KOENKAI_INCOME_SPLIT,
   TRAVEL_ALLOWANCE_YEARLY,
@@ -103,7 +105,7 @@ describe("distributeKoenkaiToSekitori", () => {
   it("handles undefined rikishiIds gracefully", () => {
     const heya = makeMockHeya("h1", {
       koenkaiBand: "moderate",
-      rikishiIds: undefined as any,
+      rikishiIds: undefined,
     });
 
     const world = makeMockWorld({
@@ -125,7 +127,7 @@ describe("payTravelAllowance", () => {
       heyaId: "h1",
       division: "makuuchi",
       rank: "yokozuna",
-      economics: { cash: 0, retirementFund: 0, totalEarnings: 0, popularity: 50 } as any,
+      economics: { cash: 0, retirementFund: 0, totalEarnings: 0, popularity: 50 },
     });
     const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
     const world = makeMockWorld({
@@ -149,7 +151,7 @@ describe("payTravelAllowance", () => {
       heyaId: "h1",
       division: "juryo",
       rank: "juryo",
-      economics: { cash: 0, retirementFund: 0, totalEarnings: 0, popularity: 50 } as any,
+      economics: { cash: 0, retirementFund: 0, totalEarnings: 0, popularity: 50 },
     });
     const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
     const world = makeMockWorld({
@@ -172,7 +174,7 @@ describe("payTravelAllowance", () => {
       heyaId: "h1",
       division: "makushita",
       rank: "makushita",
-      economics: { cash: 0, retirementFund: 0, totalEarnings: 0, popularity: 50 } as any,
+      economics: { cash: 0, retirementFund: 0, totalEarnings: 0, popularity: 50 },
     });
     const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
     const world = makeMockWorld({
@@ -190,8 +192,8 @@ describe("payTravelAllowance", () => {
     const r1 = mockRikishi("r1", {
       heyaId: "h1",
       division: "makuuchi",
-      rank: "invalid_rank" as any,
-      economics: { cash: 0, retirementFund: 0, totalEarnings: 0, popularity: 50 } as any,
+      rank: malformedInput<Rank>("invalid_rank", "unknown ranks use the service fallback/no-allowance path"),
+      economics: { cash: 0, retirementFund: 0, totalEarnings: 0, popularity: 50 },
     });
     const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
     const world = makeMockWorld({
@@ -232,7 +234,7 @@ describe("deductTsukebitoCosts", () => {
       heyaId: "h1",
       division: "makuuchi",
       rank: "yokozuna",
-      economics: { cash: 1_000_000, retirementFund: 0, totalEarnings: 0, popularity: 50 } as any,
+      economics: { cash: 1_000_000, retirementFund: 0, totalEarnings: 0, popularity: 50 },
     });
     const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
     const world = makeMockWorld({
@@ -252,7 +254,7 @@ describe("deductTsukebitoCosts", () => {
       heyaId: "h1",
       division: "juryo",
       rank: "juryo",
-      economics: { cash: 500_000, retirementFund: 0, totalEarnings: 0, popularity: 50 } as any,
+      economics: { cash: 500_000, retirementFund: 0, totalEarnings: 0, popularity: 50 },
     });
     const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
     const world = makeMockWorld({
@@ -273,7 +275,7 @@ describe("deductTsukebitoCosts", () => {
       heyaId: "h1",
       division: "makushita",
       rank: "makushita",
-      economics: { cash: 500_000, retirementFund: 0, totalEarnings: 0, popularity: 50 } as any,
+      economics: { cash: 500_000, retirementFund: 0, totalEarnings: 0, popularity: 50 },
     });
     const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
     const world = makeMockWorld({
@@ -292,7 +294,7 @@ describe("deductTsukebitoCosts", () => {
       heyaId: "h1",
       division: "makuuchi",
       rank: "yokozuna",
-      economics: { cash: 100_000, retirementFund: 0, totalEarnings: 0, popularity: 50 } as any,
+      economics: { cash: 100_000, retirementFund: 0, totalEarnings: 0, popularity: 50 },
     });
     const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
     const world = makeMockWorld({
@@ -310,8 +312,8 @@ describe("deductTsukebitoCosts", () => {
     const r1 = mockRikishi("r1", {
       heyaId: "h1",
       division: "makuuchi",
-      rank: "invalid_rank" as any,
-      economics: { cash: 500_000, retirementFund: 0, totalEarnings: 0, popularity: 50 } as any,
+      rank: malformedInput<Rank>("invalid_rank", "unknown ranks use the service fallback/no-allowance path"),
+      economics: { cash: 500_000, retirementFund: 0, totalEarnings: 0, popularity: 50 },
     });
     const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
     const world = makeMockWorld({
@@ -334,7 +336,7 @@ describe("distributeKoenkaiToSekitori — duplicate rikishiIds", () => {
       heyaId: "h1",
       division: "makuuchi",
       rank: "maegashira",
-      economics: { cash: 0, retirementFund: 0, totalEarnings: 0, popularity: 50 } as any,
+      economics: { cash: 0, retirementFund: 0, totalEarnings: 0, popularity: 50 },
     });
     const heya = makeMockHeya("h1", {
       koenkaiBand: "moderate",
@@ -362,7 +364,7 @@ describe("payTravelAllowance — duplicate rikishiIds", () => {
       heyaId: "h1",
       division: "makuuchi",
       rank: "yokozuna",
-      economics: { cash: 0, retirementFund: 0, totalEarnings: 0, popularity: 50 } as any,
+      economics: { cash: 0, retirementFund: 0, totalEarnings: 0, popularity: 50 },
     });
     const heya = makeMockHeya("h1", { rikishiIds: ["r1", "r1"] });
     const world = makeMockWorld({

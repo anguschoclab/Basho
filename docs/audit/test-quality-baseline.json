@@ -5,26 +5,26 @@
     "fileCount": 1369
   },
   "totals": {
-    "assertionAny": 1202,
+    "assertionAny": 1001,
     "assertionNever": 644,
     "assertionUnknown": 2,
-    "unknownDoubleAssertion": 771,
-    "anyParameter": 308,
-    "anyVariableOrProperty": 89,
+    "unknownDoubleAssertion": 768,
+    "anyParameter": 305,
+    "anyVariableOrProperty": 86,
     "anyReturn": 18,
     "anyTypeReference": 117,
     "tsExpectError": 7,
     "tsExpectErrorWithoutReason": 1,
-    "nonNullAssertion": 2438,
+    "nonNullAssertion": 2419,
     "positiveBareToHaveBeenCalled": 75,
     "negativeBareToHaveBeenCalled": 98,
     "cardinalityOnlyInvocation": 81,
     "argumentCheckedInvocation": 294,
     "toBeDefined": 1264,
-    "toBeDefinedRedundantNarrowing": 220,
+    "toBeDefinedRedundantNarrowing": 215,
     "expectCalls": 19122,
     "soleToBeDefinedFile": 10,
-    "localFactoryDefinitions": 225
+    "localFactoryDefinitions": 226
   },
   "files": {
     "tests/e2e/career-surface.e2e.test.ts": {
@@ -4208,7 +4208,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/components/RikishiProfileHeader.test.tsx": {
-      "assertionAny": 15,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -5836,7 +5836,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/components/layout/TopNavBar.test.tsx": {
-      "assertionAny": 13,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 1,
@@ -8388,7 +8388,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/avatar/avatarBackfill.test.ts": {
-      "assertionAny": 13,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -8407,7 +8407,7 @@
       "toBeDefinedRedundantNarrowing": 0,
       "expectCalls": 29,
       "soleToBeDefinedFile": 0,
-      "localFactoryDefinitions": 0
+      "localFactoryDefinitions": 2
     },
     "tests/unit/engine/avatar/avatarIdentityInvariant.test.ts": {
       "assertionAny": 0,
@@ -14152,7 +14152,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/economy/jsaEra.test.ts": {
-      "assertionAny": 13,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -14526,12 +14526,12 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/economy/salaries.test.ts": {
-      "assertionAny": 11,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
       "anyParameter": 0,
-      "anyVariableOrProperty": 1,
+      "anyVariableOrProperty": 0,
       "anyReturn": 0,
       "anyTypeReference": 0,
       "tsExpectError": 0,
@@ -14966,7 +14966,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/generation/cohortTracking.test.ts": {
-      "assertionAny": 12,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -16286,23 +16286,23 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/holidayDigest.test.ts": {
-      "assertionAny": 16,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
-      "unknownDoubleAssertion": 1,
+      "unknownDoubleAssertion": 0,
       "anyParameter": 0,
-      "anyVariableOrProperty": 2,
+      "anyVariableOrProperty": 0,
       "anyReturn": 0,
       "anyTypeReference": 0,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
-      "nonNullAssertion": 14,
+      "nonNullAssertion": 0,
       "positiveBareToHaveBeenCalled": 0,
       "negativeBareToHaveBeenCalled": 0,
       "cardinalityOnlyInvocation": 0,
       "argumentCheckedInvocation": 0,
       "toBeDefined": 14,
-      "toBeDefinedRedundantNarrowing": 5,
+      "toBeDefinedRedundantNarrowing": 0,
       "expectCalls": 34,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 1
@@ -17430,7 +17430,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/lifecycle/yokozunaPromotion.test.ts": {
-      "assertionAny": 13,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -18706,7 +18706,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/npc/npcAIWorkers.test.ts": {
-      "assertionAny": 12,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -21258,7 +21258,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/simulation/AutoSimService.test.ts": {
-      "assertionAny": 15,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -21302,7 +21302,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/simulation/ChronicleService.test.ts": {
-      "assertionAny": 12,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -23062,10 +23062,10 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/tick/advanceWeek.test.ts": {
-      "assertionAny": 12,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
-      "unknownDoubleAssertion": 2,
+      "unknownDoubleAssertion": 0,
       "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
@@ -23194,7 +23194,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/tick/dead-service-integration.test.ts": {
-      "assertionAny": 13,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -23367,7 +23367,7 @@
       "toBeDefinedRedundantNarrowing": 0,
       "expectCalls": 9,
       "soleToBeDefinedFile": 0,
-      "localFactoryDefinitions": 1
+      "localFactoryDefinitions": 0
     },
     "tests/unit/engine/tick/phase01_week_economy.test.ts": {
       "assertionAny": 0,
@@ -24118,11 +24118,11 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/engine/tick/phases/phase01_week_npc_ai.test.ts": {
-      "assertionAny": 13,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
-      "anyParameter": 3,
+      "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
       "anyTypeReference": 0,
@@ -24140,7 +24140,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/tick/phases/phase01_week_rivalries.test.ts": {
-      "assertionAny": 18,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -24150,7 +24150,7 @@
       "anyTypeReference": 0,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
-      "nonNullAssertion": 5,
+      "nonNullAssertion": 0,
       "positiveBareToHaveBeenCalled": 0,
       "negativeBareToHaveBeenCalled": 0,
       "cardinalityOnlyInvocation": 0,
@@ -30146,5 +30146,5 @@
       "localFactoryDefinitions": 0
     }
   },
-  "generatedAt": "2026-12-10T00:57:40.925Z"
+  "generatedAt": "2026-12-18T14:08:35.779Z"
 }

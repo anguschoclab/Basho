@@ -4,7 +4,8 @@ import {
   WEIGHT_JOURNEY_WEEKLY_GAIN,
 } from "@/engine/training/WeightJourney";
 import { NUTRITION_MULTIPLIERS } from "@/constants/engine/multipliers";
-import { mockRikishi, makeMockWorld } from "@tests/unit/engine/utils";
+import { mockRikishi, makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { Heya } from "@/engine/types/heya";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 
@@ -21,23 +22,22 @@ describe("Chankonabe — nutrition facility tie-in to weight journey", () => {
         mental: 50,
         experience: 0,
         adaptability: 50,
-      } as any,
-      potential: { weightKg: 130 } as any,
+      },
+      potential: { weightKg: 130 },
       weightJourney: { targetKg: 30, progressKg: 0, stalled: false, phases: ["bulking"] },
     });
 
-    const heya: Partial<Heya> = {
-      id: "heya-1",
+    const heya = makeMockHeya("heya-1", {
       funds: 100000,
-      facilities: { nutrition: 100, training: 50, recovery: 50 } as any,
-    };
+      facilities: { nutrition: 100, training: 50, recovery: 50 },
+    });
 
     const world = makeMockWorld({
       rikishi: new Map([["wj-nut-high", rikishi]]),
-      heyas: new Map([["heya-1", heya as any]]),
+      heyas: new Map([["heya-1", heya]]),
     });
 
-    const impact = applyWeightJourneyTick(rikishi, heya as Heya, world);
+    const impact = applyWeightJourneyTick(rikishi, heya, world);
     const updated = resolveImpacts(world, [impact]);
 
     const progress = updated.rikishi.get("wj-nut-high")?.weightJourney?.progressKg ?? 0;
@@ -58,23 +58,22 @@ describe("Chankonabe — nutrition facility tie-in to weight journey", () => {
         mental: 50,
         experience: 0,
         adaptability: 50,
-      } as any,
-      potential: { weightKg: 130 } as any,
+      },
+      potential: { weightKg: 130 },
       weightJourney: { targetKg: 30, progressKg: 0, stalled: false, phases: ["bulking"] },
     });
 
-    const heya: Partial<Heya> = {
-      id: "heya-1",
+    const heya = makeMockHeya("heya-1", {
       funds: 100000,
-      facilities: { nutrition: 0, training: 50, recovery: 50 } as any,
-    };
+      facilities: { nutrition: 0, training: 50, recovery: 50 },
+    });
 
     const world = makeMockWorld({
       rikishi: new Map([["wj-nut-low", rikishi]]),
-      heyas: new Map([["heya-1", heya as any]]),
+      heyas: new Map([["heya-1", heya]]),
     });
 
-    const impact = applyWeightJourneyTick(rikishi, heya as Heya, world);
+    const impact = applyWeightJourneyTick(rikishi, heya, world);
     const updated = resolveImpacts(world, [impact]);
 
     const progress = updated.rikishi.get("wj-nut-low")?.weightJourney?.progressKg ?? 0;
@@ -95,22 +94,26 @@ describe("Chankonabe — nutrition facility tie-in to weight journey", () => {
         mental: 50,
         experience: 0,
         adaptability: 50,
-      } as any,
-      potential: { weightKg: 130 } as any,
+      },
+      potential: { weightKg: 130 },
       weightJourney: { targetKg: 30, progressKg: 0, stalled: false, phases: ["bulking"] },
     });
 
-    const heya: Partial<Heya> = {
-      id: "heya-1",
-      funds: 100000,
-    };
+    // Deliberate malformed input: legacy saves may predate required facilities —
+    // exercises the defensive default-nutrition path.
+    const heyaPartial: Partial<Heya> = { ...makeMockHeya("heya-1", { funds: 100000 }) };
+    delete heyaPartial.facilities;
+    const heya = malformedInput<Heya>(
+      heyaPartial,
+      "legacy save without required facilities must use default nutrition"
+    );
 
     const world = makeMockWorld({
       rikishi: new Map([["wj-nut-default", rikishi]]),
-      heyas: new Map([["heya-1", heya as any]]),
+      heyas: new Map([["heya-1", heya]]),
     });
 
-    const impact = applyWeightJourneyTick(rikishi, heya as Heya, world);
+    const impact = applyWeightJourneyTick(rikishi, heya, world);
     const updated = resolveImpacts(world, [impact]);
 
     const progress = updated.rikishi.get("wj-nut-default")?.weightJourney?.progressKg ?? 0;

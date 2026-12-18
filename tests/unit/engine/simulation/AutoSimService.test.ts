@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { checkStopCondition, type AutoSimConfig } from "@/engine/simulation/AutoSimService";
-import { makeMockWorld, mockRikishi, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockWorld, mockRikishi, makeMockHeya, mockEngineEvent } from "@tests/unit/engine/utils";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
+import type { StopCondition } from "@/engine/simulation/AutoSimService";
 import type { BashoSimResult } from "@/engine/types/basho";
 
 describe("checkStopCondition", () => {
@@ -19,13 +21,13 @@ describe("checkStopCondition", () => {
     year: 2025,
     yushoWinner: { id: "winner-id", shikona: "Winner", wins: 15, losses: 0 },
     junYusho: [],
-    standings: [] as any,
+    standings: new Map(),
     keyBouts: [],
     injuries: [],
     promotions: [],
     demotions: [],
     divisionYushoMap: {},
-    finalWorld: {} as any,
+    finalWorld: makeMockWorld(),
     ...overrides,
   });
 
@@ -134,13 +136,13 @@ describe("checkStopCondition", () => {
   });
 
   it("should return true for scandal when a major scandal occurs in current year", () => {
-    const world = makeMockWorld({ year: 2025 }) as any;
+    const world = makeMockWorld({ year: 2025 });
     world.narrative.events.log = [
-      {
+      mockEngineEvent({
         year: 2025,
         category: "discipline",
         data: { incident: "scandal_reported", status: "major" },
-      },
+      }),
     ];
 
     const config = createMockConfig();
@@ -150,13 +152,13 @@ describe("checkStopCondition", () => {
   });
 
   it("should return true for scandal when event log has a critical scandal", () => {
-    const world = makeMockWorld({ year: 2025 }) as any;
+    const world = makeMockWorld({ year: 2025 });
     world.narrative.events.log = [
-      {
+      mockEngineEvent({
         year: 2025,
         category: "discipline",
         data: { incident: "scandal_reported", status: "critical" },
-      },
+      }),
     ];
 
     const config = createMockConfig();
@@ -166,19 +168,19 @@ describe("checkStopCondition", () => {
   });
 
   it("should return false for scandal when no major scandal in current year", () => {
-    const world = makeMockWorld({ year: 2025 }) as any;
+    const world = makeMockWorld({ year: 2025 });
     world.narrative.events.log = [
-      {
+      mockEngineEvent({
         year: 2024,
         category: "discipline",
         data: { incident: "scandal_reported", status: "major" },
-      },
-      {
+      }),
+      mockEngineEvent({
         year: 2025,
         category: "discipline",
         data: { incident: "scandal_reported", status: "minor" },
-      },
-      { year: 2025, category: "media", data: {} },
+      }),
+      mockEngineEvent({ year: 2025, category: "media", data: {} }),
     ];
 
     const config = createMockConfig();
@@ -188,7 +190,7 @@ describe("checkStopCondition", () => {
   });
 
   it("should return true for retirementOfStar when a star (tier <= 4) retires", () => {
-    const world = makeMockWorld() as any;
+    const world = makeMockWorld();
     const rikishi = mockRikishi("star-1", { rank: "sekiwake" }); // tier 3
     world.historicalRikishi.set(rikishi.id, rikishi);
 
@@ -199,7 +201,7 @@ describe("checkStopCondition", () => {
   });
 
   it("should return false for retirementOfStar when a non-star retires", () => {
-    const world = makeMockWorld() as any;
+    const world = makeMockWorld();
     const rikishi = mockRikishi("non-star-1", { rank: "juryo" }); // tier > 4
     world.historicalRikishi.set(rikishi.id, rikishi);
 
@@ -210,7 +212,7 @@ describe("checkStopCondition", () => {
   });
 
   it("should return true for majorInjury when player's rikishi is seriously injured this basho", () => {
-    const world = makeMockWorld() as any;
+    const world = makeMockWorld();
     const rikishi = mockRikishi("star-1", {
       shikona: "Injured One",
       heyaId: "player-heya",
@@ -226,7 +228,7 @@ describe("checkStopCondition", () => {
   });
 
   it("should return true for majorInjury on a long layoff even if not 'serious'", () => {
-    const world = makeMockWorld() as any;
+    const world = makeMockWorld();
     const rikishi = mockRikishi("star-1", {
       shikona: "Long Layoff",
       heyaId: "player-heya",
@@ -242,7 +244,7 @@ describe("checkStopCondition", () => {
   });
 
   it("should return false for majorInjury on a minor short injury", () => {
-    const world = makeMockWorld() as any;
+    const world = makeMockWorld();
     const rikishi = mockRikishi("star-1", {
       shikona: "Minor Knock",
       heyaId: "player-heya",
@@ -258,7 +260,7 @@ describe("checkStopCondition", () => {
   });
 
   it("should return false for majorInjury when the injured rikishi belongs to another heya", () => {
-    const world = makeMockWorld() as any;
+    const world = makeMockWorld();
     const rikishi = mockRikishi("other-1", {
       shikona: "Rival Wrestler",
       heyaId: "other-heya",
@@ -274,7 +276,7 @@ describe("checkStopCondition", () => {
   });
 
   it("should return true for majorInjury in observer mode when a star is seriously injured", () => {
-    const world = makeMockWorld() as any;
+    const world = makeMockWorld();
     const rikishi = mockRikishi("star-1", {
       shikona: "Star Ozeki",
       rank: "ozeki", // tier <= 4
@@ -290,7 +292,7 @@ describe("checkStopCondition", () => {
   });
 
   it("should return false for majorInjury in observer mode when a non-star is injured", () => {
-    const world = makeMockWorld() as any;
+    const world = makeMockWorld();
     const rikishi = mockRikishi("juryo-1", {
       shikona: "Juryo Hopeful",
       rank: "juryo", // tier > 4
@@ -306,7 +308,7 @@ describe("checkStopCondition", () => {
   });
 
   it("should return false for majorInjury when a serious injury was not sustained this basho", () => {
-    const world = makeMockWorld() as any;
+    const world = makeMockWorld();
     const rikishi = mockRikishi("star-1", {
       shikona: "Carried Over",
       heyaId: "player-heya",
@@ -327,6 +329,6 @@ describe("checkStopCondition", () => {
     const config = createMockConfig();
     const bashoResult = createMockBashoResult();
 
-    expect(checkStopCondition("never" as any, bashoResult, world, config)).toBe(false);
+    expect(checkStopCondition(malformedInput<StopCondition>("never", "unknown stop conditions are ignored"), bashoResult, world, config)).toBe(false);
   });
 });

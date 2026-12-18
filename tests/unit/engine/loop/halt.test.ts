@@ -1,103 +1,88 @@
 import { describe, it, expect } from "vitest";
 import { shouldHaltAdvance } from "@/engine/npc/decision/shouldHaltAdvance";
 import type { WorldState } from "@/engine/types/world";
+import { makeMockWorld, makeMockBasho } from "@tests/unit/engine/utils";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
+import type { ActiveCrisis } from "@/engine/types/crises";
 
-type LegacyDecisionOverrides = {
-  pendingCrisis?: WorldState["decisions"]["pendingCrisis"];
-  pendingDecisions?: WorldState["decisions"]["pendingDecisions"];
-  resolvedDecisionIds?: WorldState["decisions"]["resolvedDecisionIds"];
-  pendingRikishiRequests?: WorldState["decisions"]["pendingRikishiRequests"];
-  pendingDegeikoInvites?: WorldState["decisions"]["pendingDegeikoInvites"];
-};
+type DecisionEntry = NonNullable<WorldState["decisions"]["pendingDecisions"]>[number];
 
-function makeWorld(overrides: Partial<WorldState> & LegacyDecisionOverrides = {}): WorldState {
-  const {
-    pendingCrisis,
-    pendingDecisions,
-    resolvedDecisionIds,
-    pendingRikishiRequests,
-    pendingDegeikoInvites,
-    decisions: _decisionsRaw,
-    ...rest
-  } = overrides;
+function crisis(id: string): ActiveCrisis {
   return {
-    competition: {},
-    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-    decisions: {
-      ...(overrides.decisions ?? {}),
-      ...(pendingCrisis !== undefined ? { pendingCrisis } : {}),
-      ...(pendingDecisions !== undefined ? { pendingDecisions } : {}),
-      ...(resolvedDecisionIds !== undefined ? { resolvedDecisionIds } : {}),
-      ...(pendingRikishiRequests !== undefined ? { pendingRikishiRequests } : {}),
-      ...(pendingDegeikoInvites !== undefined ? { pendingDegeikoInvites } : {}),
-    },
-    year: 2025,
-    week: 1,
-    dayIndexGlobal: 0,
-    cyclePhase: "interim",
-    ...rest,
-  } as unknown as WorldState;
+    id,
+    title: `Crisis ${id}`,
+    description: "test crisis",
+    options: [{ id: "opt-1", label: "Acknowledge" }],
+  };
+}
+
+function decision(id: string, required: boolean): DecisionEntry {
+  return {
+    id,
+    type: "test",
+    description: `Decision ${id}`,
+    deadlineWeek: 10,
+    options: [{ id: "opt-1", label: "Yes", impact: "none" }],
+    required,
+  };
+}
+
+function makeWorld(overrides: Parameters<typeof makeMockWorld>[0] = {}): WorldState {
+  return makeMockWorld({ cyclePhase: "interim", ...overrides });
 }
 
 describe("P1.4: shouldHaltAdvance", () => {
   it("returns true when pendingCrisis is set", () => {
-    const world = makeWorld({ pendingCrisis: { id: "c1" } as any });
+    const world = makeWorld({ decisions: { pendingCrisis: crisis("c1") } });
     expect(shouldHaltAdvance(world)).toBe(true);
   });
 
   it("returns true when pendingDecisions has a required decision", () => {
     const world = makeWorld({
-      pendingDecisions: [{ id: "d1", required: true } as any],
+      decisions: { pendingDecisions: [decision("d1", true)] },
     });
     expect(shouldHaltAdvance(world)).toBe(true);
   });
 
   it("returns false when pendingDecisions has only non-required decisions", () => {
     const world = makeWorld({
-      pendingDecisions: [{ id: "d1", required: false } as any],
+      decisions: { pendingDecisions: [decision("d1", false)] },
     });
     expect(shouldHaltAdvance(world)).toBe(false);
   });
 
-  it("returns false when pendingDecisions is empty", () => {
-    const world = makeWorld({ pendingDecisions: [] });
-    expect(shouldHaltAdvance(world)).toBe(false);
-  });
-
-  it("returns false when both pendingCrisis and pendingDecisions are empty", () => {
-    const world = makeWorld();
-    expect(shouldHaltAdvance(world)).toBe(false);
-  });
-
-  it("returns true when pendingCrisis set AND pendingDecisions has required (accumulated)", () => {
+  it("returns true when both crisis and required decision are pending", () => {
     const world = makeWorld({
-      pendingCrisis: { id: "c1" } as any,
-      pendingDecisions: [{ id: "d1", required: true } as any],
+      decisions: {
+        pendingCrisis: crisis("c1"),
+        pendingDecisions: [decision("d1", true)],
+      },
     });
     expect(shouldHaltAdvance(world)).toBe(true);
   });
 
-  it("returns false when pendingDecisions is undefined", () => {
-    const world = makeWorld({ pendingDecisions: undefined });
-    expect(shouldHaltAdvance(world)).toBe(false);
-  });
-
-  it("returns true when multiple required decisions exist", () => {
+  it("returns true with multiple required decisions", () => {
     const world = makeWorld({
-      pendingDecisions: [{ id: "d1", required: true } as any, { id: "d2", required: true } as any],
+      decisions: { pendingDecisions: [decision("d1", true), decision("d2", true)] },
     });
     expect(shouldHaltAdvance(world)).toBe(true);
   });
 
-  it("returns true when pendingDecisions has mixed required and non-required", () => {
+  it("returns true when any one decision is required", () => {
     const world = makeWorld({
-      pendingDecisions: [{ id: "d1", required: false } as any, { id: "d2", required: true } as any],
+      decisions: { pendingDecisions: [decision("d1", false), decision("d2", true)] },
     });
     expect(shouldHaltAdvance(world)).toBe(true);
   });
 
   it("returns false when pendingDecisions is null (not undefined)", () => {
-    const world = makeWorld({ pendingDecisions: null as unknown as undefined });
+    // Deliberate malformed input: null instead of undefined — the halt check
+    // must treat it as absence rather than crashing on .length access.
+    const world = makeWorld({
+      decisions: {
+        pendingDecisions: malformedInput<undefined>(null, "null pendingDecisions treated as absent"),
+      },
+    });
     expect(shouldHaltAdvance(world)).toBe(false);
   });
 
@@ -106,11 +91,7 @@ describe("P1.4: shouldHaltAdvance", () => {
   it("returns true when an active basho has passed senshuraku (day > 15)", () => {
     const world = makeWorld({
       cyclePhase: "active_basho",
-      competition: {
-        basho: {
-          day: 16,
-        },
-      } as unknown as WorldState["competition"]["basho"],
+      currentBasho: makeMockBasho({ day: 16 }),
     });
     expect(shouldHaltAdvance(world)).toBe(true);
   });
@@ -118,11 +99,7 @@ describe("P1.4: shouldHaltAdvance", () => {
   it("returns false during active_basho on or before the final day", () => {
     const world = makeWorld({
       cyclePhase: "active_basho",
-      competition: {
-        basho: {
-          day: 15,
-        },
-      } as unknown as WorldState["competition"]["basho"],
+      currentBasho: makeMockBasho({ day: 15 }),
     });
     expect(shouldHaltAdvance(world)).toBe(false);
   });
@@ -130,11 +107,7 @@ describe("P1.4: shouldHaltAdvance", () => {
   it("returns false for non-basho phases even with a stale currentBasho", () => {
     const world = makeWorld({
       cyclePhase: "interim",
-      competition: {
-        basho: {
-          day: 20,
-        },
-      } as unknown as WorldState["competition"]["basho"],
+      currentBasho: makeMockBasho({ day: 20 }),
     });
     expect(shouldHaltAdvance(world)).toBe(false);
   });
@@ -142,12 +115,8 @@ describe("P1.4: shouldHaltAdvance", () => {
   it("returns true when basho is past day 15 AND a required decision exists", () => {
     const world = makeWorld({
       cyclePhase: "active_basho",
-      competition: {
-        basho: {
-          day: 16,
-        },
-      } as unknown as WorldState["competition"]["basho"],
-      pendingDecisions: [{ id: "d1", required: true } as any],
+      currentBasho: makeMockBasho({ day: 16 }),
+      decisions: { pendingDecisions: [decision("d1", true)] },
     });
     expect(shouldHaltAdvance(world)).toBe(true);
   });

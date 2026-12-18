@@ -22,12 +22,12 @@ function makeUIRikishi(overrides: Partial<UIRikishi> = {}): UIRikishi {
     origin: "Tokyo",
     height: 180,
     weight: 140,
-    rank: "maegashira_1" as any,
+    rank: "maegashira",
     rankLabel: "M1",
     rankNumber: 1,
-    division: "makuuchi" as any,
-    side: "east" as any,
-    style: "oshi" as any,
+    division: "makuuchi",
+    side: "east",
+    style: "oshi",
     styleName: "Oshi",
     archetypeName: "Pusher",
     isRetired: false,
@@ -41,7 +41,7 @@ function makeUIRikishi(overrides: Partial<UIRikishi> = {}): UIRikishi {
     speedBand: "fast",
     balanceBand: "stable",
     momentum: 5,
-    careerPhase: "prime" as any,
+    careerPhase: "prime",
     currentBashoWins: 8,
     currentBashoLosses: 7,
     currentBashoRecord: "8-7",
@@ -62,14 +62,22 @@ function makeUIRikishi(overrides: Partial<UIRikishi> = {}): UIRikishi {
     streakLabel: "W3",
     winPercentage: 55,
     avgRankLabel: "M1",
-    descriptor: {} as any,
-    potentialBand: "high" as any,
+    descriptor: {
+      powerBand: "strong",
+      speedBand: "capable",
+      balanceBand: "capable",
+      techniqueBand: "strong",
+      conditionBand: "good",
+      fatigueBand: "fresh",
+      momentumBand: "steady",
+    },
+    potentialBand: "star",
     conditionDescriptor: "Good",
     moraleDescriptor: "High",
     potentialDescriptor: "High",
-    ageBand: "prime" as any,
-    weightBand: "heavy" as any,
-    heightBand: "tall" as any,
+    ageBand: "prime",
+    weightBand: "powerful",
+    heightBand: "tall",
     ageDescriptor: "Prime",
     weightDescriptor: "Heavy",
     heightDescriptor: "Tall",
@@ -88,8 +96,8 @@ function makeUIRikishi(overrides: Partial<UIRikishi> = {}): UIRikishi {
       ginboshiConceded: 0,
       mochikyukinPoints: 0,
     },
-    combatArchetype: "hybrid" as any,
-    salaryBreakdown: {} as any,
+    combatArchetype: "hybrid",
+    salaryBreakdown: { base: 0, kinboshiBonus: 0, total: 0 },
     careerHistory: [],
     milestones: [],
     hasKeshoMawashi: false,
@@ -249,7 +257,7 @@ describe("RikishiProfileHeader", () => {
         ginboshiConceded: 0,
         mochikyukinPoints: 15,
       },
-      salaryBreakdown: { base: 1_400_000, kinboshiBonus: 60_000, total: 1_460_000 } as any,
+      salaryBreakdown: { base: 1_400_000, kinboshiBonus: 60_000, total: 1_460_000 },
     });
     render(
       <RikishiProfileHeader
@@ -479,7 +487,7 @@ describe("RikishiProfileHeader", () => {
 
   it("renders Ozeki Reclaim Watch for demoted ozeki now at sekiwake", () => {
     const rikishi = makeUIRikishi({
-      rank: "sekiwake" as any,
+      rank: "sekiwake",
       wasDemotedFromOzeki: true,
     });
     render(
@@ -495,7 +503,7 @@ describe("RikishiProfileHeader", () => {
 
   it("hides Ozeki Reclaim Watch when rikishi was not demoted from ozeki", () => {
     const rikishi = makeUIRikishi({
-      rank: "sekiwake" as any,
+      rank: "sekiwake",
       wasDemotedFromOzeki: false,
     });
     render(

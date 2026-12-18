@@ -9,19 +9,20 @@ function makeHeadline(overrides: Partial<MediaHeadline> = {}): MediaHeadline {
     week: 1,
     tier: "national",
     beat: "rivalry",
-    tone: "dramatic",
+    tone: "hype",
     rikishiIds: [],
     heyaIds: [],
     title: "Test Headline",
     impact: 50,
     tags: [],
     ...overrides,
-  } as MediaHeadline;
+  };
 }
 
 describe("buildMediaDigest", () => {
   it("returns empty digest when mediaState is undefined", () => {
-    const world = MockFactory.createWorld({ mediaState: undefined } as any);
+    const world = MockFactory.createWorld();
+    delete world.economy.mediaState;
     const digest = buildMediaDigest(world);
     expect(digest.topHeadlines).toEqual([]);
     expect(digest.hotRikishi).toEqual([]);
@@ -49,9 +50,9 @@ describe("buildMediaDigest", () => {
           injuryWithdrawalFired: {},
           mediaHeatHistory: {},
           absenceAnnouncements: [],
-        } as any,
+        },
       },
-    } as any);
+    });
     const digest = buildMediaDigest(world);
     expect(digest.weeklyGazette).toEqual(["Valid Title", "Another Valid"]);
   });
@@ -75,9 +76,9 @@ describe("buildMediaDigest", () => {
           injuryWithdrawalFired: {},
           mediaHeatHistory: {},
           absenceAnnouncements: [],
-        } as any,
+        },
       },
-    } as any);
+    });
     const digest = buildMediaDigest(world);
     expect(digest.weeklyGazette).toEqual([]);
   });
@@ -103,9 +104,9 @@ describe("buildMediaDigest", () => {
           injuryWithdrawalFired: {},
           mediaHeatHistory: {},
           absenceAnnouncements: [],
-        } as any,
+        },
       },
-    } as any);
+    });
     const digest = buildMediaDigest(world);
     expect(digest.hotRikishi.length).toBe(3);
     expect(digest.hotRikishi[0].id).toBe("r2");
@@ -133,9 +134,9 @@ describe("buildMediaDigest", () => {
           injuryWithdrawalFired: {},
           mediaHeatHistory: {},
           absenceAnnouncements: [],
-        } as any,
+        },
       },
-    } as any);
+    });
     const digest = buildMediaDigest(world);
     expect(digest.hotHeya.length).toBe(2);
     expect(digest.hotHeya[0].id).toBe("h2");
@@ -162,9 +163,9 @@ describe("buildMediaDigest", () => {
           injuryWithdrawalFired: {},
           mediaHeatHistory: {},
           absenceAnnouncements: [],
-        } as any,
+        },
       },
-    } as any);
+    });
     const digest = buildMediaDigest(world);
     expect(digest.topHeadlines.length).toBe(5);
     expect(digest.topHeadlines[0].impact).toBe(70);

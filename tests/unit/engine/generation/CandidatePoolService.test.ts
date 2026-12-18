@@ -18,6 +18,7 @@ import {
   listNPCWatchedCandidates,
 } from "@/engine/generation/CandidatePoolService";
 import { refreshAllPools } from "@/engine/generation/TalentPoolStateService";
+import { MockFactory } from "@tests/helpers/utils/MockFactory";
 
 function makeWorld(seed = "test-candidate-pool"): WorldState {
   return generateInitialWorld(seed);
@@ -166,34 +167,15 @@ describe("CandidatePoolService", () => {
 
       // Inject a candidate with the player's heya as a suitor
       const candidateId = "test-poach-own";
-      cp.candidates[candidateId] = {
-        candidateId,
-        personId: candidateId,
-        name: "Test Candidate",
-        originRegion: "Japan",
-        nationality: "Japan",
-        visibilityBand: "public",
-        reputationSeed: 50,
-        tags: [],
-        combatProfile: {
-          archetype: "hybrid",
-          speed: 50,
-          technique: 50,
-          balance: 50,
-          stamina: 50,
-          mental: 50,
-          adaptability: 50,
-        } as any,
-        availabilityState: "available",
-        competingSuitors: [
+      cp.candidates[candidateId] = MockFactory.createCandidate(candidateId, {
+              name: "Test Candidate",
+              reputationSeed: 50,
+              talentSeed: 50,
+              availabilityState: "available",
+              competingSuitors: [
           { heyaId: playerHeyaId, interestBand: "high", offerType: "standard", deadlineWeek: 999 },
         ],
-        archetype: "hybrid",
-        heightPotentialCm: 180,
-        weightPotentialKg: 100,
-        talentSeed: 50,
-        temperament: { discipline: 50, volatility: 50 },
-      } as any;
+            });
 
       const result = poachCandidate(world, candidateId, playerHeyaId);
       expect(result.ok).toBe(false);
@@ -212,34 +194,15 @@ describe("CandidatePoolService", () => {
 
       // Inject a candidate watched by the NPC heya
       const candidateId = "test-poach-npc";
-      cp.candidates[candidateId] = {
-        candidateId,
-        personId: candidateId,
-        name: "Poachable Candidate",
-        originRegion: "Japan",
-        nationality: "Japan",
-        visibilityBand: "public",
-        reputationSeed: 70,
-        tags: [],
-        combatProfile: {
-          archetype: "hybrid",
-          speed: 60,
-          technique: 60,
-          balance: 60,
-          stamina: 60,
-          mental: 60,
-          adaptability: 60,
-        } as any,
-        availabilityState: "available",
-        competingSuitors: [
+      cp.candidates[candidateId] = MockFactory.createCandidate(candidateId, {
+              name: "Poachable Candidate",
+              reputationSeed: 70,
+              talentSeed: 70,
+              availabilityState: "available",
+              competingSuitors: [
           { heyaId: npcHeyaId, interestBand: "medium", offerType: "standard", deadlineWeek: 999 },
         ],
-        archetype: "hybrid",
-        heightPotentialCm: 180,
-        weightPotentialKg: 100,
-        talentSeed: 70,
-        temperament: { discipline: 60, volatility: 40 },
-      } as any;
+            });
 
       const result = poachCandidate(world, candidateId, playerHeyaId);
       expect(result.ok).toBe(true);
@@ -262,34 +225,15 @@ describe("CandidatePoolService", () => {
 
       // Inject a candidate with an expired deadline
       const candidateId = "test-expired";
-      cp.candidates[candidateId] = {
-        candidateId,
-        personId: candidateId,
-        name: "Expired Candidate",
-        originRegion: "Japan",
-        nationality: "Japan",
-        visibilityBand: "public",
-        reputationSeed: 50,
-        tags: [],
-        combatProfile: {
-          archetype: "hybrid",
-          speed: 50,
-          technique: 50,
-          balance: 50,
-          stamina: 50,
-          mental: 50,
-          adaptability: 50,
-        } as any,
-        availabilityState: "in_talks",
-        competingSuitors: [
+      cp.candidates[candidateId] = MockFactory.createCandidate(candidateId, {
+              name: "Expired Candidate",
+              reputationSeed: 50,
+              talentSeed: 50,
+              availabilityState: "in_talks",
+              competingSuitors: [
           { heyaId: "npc-1", interestBand: "low", offerType: "standard", deadlineWeek: 1 },
         ],
-        archetype: "hybrid",
-        heightPotentialCm: 180,
-        weightPotentialKg: 100,
-        talentSeed: 50,
-        temperament: { discipline: 50, volatility: 50 },
-      } as any;
+            });
 
       // Set world week past the deadline
       world.week = 5;
@@ -319,61 +263,22 @@ describe("CandidatePoolService", () => {
       const npcHeyaIds = Array.from(world.heyas.keys()).filter((id) => id !== playerHeyaId);
 
       // Inject candidates
-      cp.candidates["watched-1"] = {
-        candidateId: "watched-1",
-        personId: "watched-1",
-        name: "Watched One",
-        originRegion: "Japan",
-        nationality: "Japan",
-        visibilityBand: "public",
-        reputationSeed: 60,
-        tags: [],
-        combatProfile: {
-          archetype: "hybrid",
-          speed: 55,
-          technique: 55,
-          balance: 55,
-          stamina: 55,
-          mental: 55,
-          adaptability: 55,
-        } as any,
-        availabilityState: "available",
-        competingSuitors: [
+      cp.candidates["watched-1"] = MockFactory.createCandidate("watched-1", {
+              name: "Watched One",
+              reputationSeed: 60,
+              talentSeed: 60,
+              availabilityState: "available",
+              competingSuitors: [
           { heyaId: npcHeyaIds[0], interestBand: "high", offerType: "standard", deadlineWeek: 999 },
         ],
-        archetype: "hybrid",
-        heightPotentialCm: 180,
-        weightPotentialKg: 100,
-        talentSeed: 60,
-        temperament: { discipline: 55, volatility: 45 },
-      } as any;
-      cp.candidates["unwatched-1"] = {
-        candidateId: "unwatched-1",
-        personId: "unwatched-1",
-        name: "Unwatched One",
-        birthYear: 2005,
-        originRegion: "Japan",
-        nationality: "Japan",
-        visibilityBand: "public",
-        reputationSeed: 40,
-        tags: [],
-        combatProfile: {
-          archetype: "hybrid",
-          speed: 40,
-          technique: 40,
-          balance: 40,
-          stamina: 40,
-          mental: 40,
-          adaptability: 40,
-        } as any,
-        availabilityState: "available",
-        competingSuitors: [],
-        archetype: "hybrid",
-        heightPotentialCm: 175,
-        weightPotentialKg: 90,
-        talentSeed: 40,
-        temperament: { discipline: 40, volatility: 60 },
-      } as any;
+            });
+      cp.candidates["unwatched-1"] = MockFactory.createCandidate("unwatched-1", {
+              name: "Unwatched One",
+              reputationSeed: 40,
+              talentSeed: 40,
+              availabilityState: "available",
+              competingSuitors: [],
+            });
 
       const watched = listNPCWatchedCandidates(world);
       expect(watched.length).toBeGreaterThanOrEqual(1);

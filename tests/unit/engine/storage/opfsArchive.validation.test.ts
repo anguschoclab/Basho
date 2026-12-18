@@ -1,6 +1,17 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { opfsArchiveService } from "@/engine/persistence/storage/opfsArchive";
 
+/**
+ * Browser boundary: the File System Access API handles cannot be constructed
+ * in Node — these doubles implement only the surface the service touches.
+ * The single documented type escape for this file lives inside this helper
+ * rather than being repeated at every spy site.
+ */
+function mockDirectoryPath(dir: { getFileHandle: unknown }) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return vi.spyOn(opfsArchiveService, "getDirectoryPath").mockResolvedValue(dir as any);
+}
+
 describe("OPFS Archive Validation", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -23,7 +34,7 @@ describe("OPFS Archive Validation", () => {
         getFileHandle: vi.fn().mockResolvedValue(mockFile),
       };
 
-      vi.spyOn(opfsArchiveService as any, "getDirectoryPath").mockResolvedValue(mockDir);
+      mockDirectoryPath(mockDir);
       const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
 
       const result = await opfsArchiveService.retrieveAwards(2024);
@@ -46,7 +57,7 @@ describe("OPFS Archive Validation", () => {
         getFileHandle: vi.fn().mockResolvedValue(mockFile),
       };
 
-      vi.spyOn(opfsArchiveService as any, "getDirectoryPath").mockResolvedValue(mockDir);
+      mockDirectoryPath(mockDir);
       const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
 
       const result = await opfsArchiveService.retrieveAwards(2024);
@@ -78,7 +89,7 @@ describe("OPFS Archive Validation", () => {
         getFileHandle: vi.fn().mockResolvedValue(mockFile),
       };
 
-      vi.spyOn(opfsArchiveService as any, "getDirectoryPath").mockResolvedValue(mockDir);
+      mockDirectoryPath(mockDir);
 
       const result = await opfsArchiveService.retrieveAwards(2024);
 
@@ -97,7 +108,7 @@ describe("OPFS Archive Validation", () => {
         getFileHandle: vi.fn().mockResolvedValue(mockFile),
       };
 
-      vi.spyOn(opfsArchiveService as any, "getDirectoryPath").mockResolvedValue(mockDir);
+      mockDirectoryPath(mockDir);
       const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
 
       const result = await opfsArchiveService.retrieveBanzuke(2024, 1);
@@ -128,7 +139,7 @@ describe("OPFS Archive Validation", () => {
         getFileHandle: vi.fn().mockResolvedValue(mockFile),
       };
 
-      vi.spyOn(opfsArchiveService as any, "getDirectoryPath").mockResolvedValue(mockDir);
+      mockDirectoryPath(mockDir);
 
       const result = await opfsArchiveService.retrieveBanzuke(2024, 1);
 
@@ -147,7 +158,7 @@ describe("OPFS Archive Validation", () => {
         getFileHandle: vi.fn().mockResolvedValue(mockFile),
       };
 
-      vi.spyOn(opfsArchiveService as any, "getDirectoryPath").mockResolvedValue(mockDir);
+      mockDirectoryPath(mockDir);
 
       const result = await opfsArchiveService.retrieveBoutLog(2024, "bout-1");
       expect(result).toBeNull();
@@ -163,7 +174,7 @@ describe("OPFS Archive Validation", () => {
         getFileHandle: vi.fn().mockResolvedValue(mockFile),
       };
 
-      vi.spyOn(opfsArchiveService as any, "getDirectoryPath").mockResolvedValue(mockDir);
+      mockDirectoryPath(mockDir);
       const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
 
       const result = await opfsArchiveService.retrieveBoutLog(2024, "bout-1");
@@ -197,7 +208,7 @@ describe("OPFS Archive Validation", () => {
         getFileHandle: vi.fn().mockResolvedValue(mockFile),
       };
 
-      vi.spyOn(opfsArchiveService as any, "getDirectoryPath").mockResolvedValue(mockDir);
+      mockDirectoryPath(mockDir);
       const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
 
       const result = await opfsArchiveService.retrieveBoutLog(2024, "bout-1");
@@ -231,7 +242,7 @@ describe("OPFS Archive Validation", () => {
         getFileHandle: vi.fn().mockResolvedValue(mockFile),
       };
 
-      vi.spyOn(opfsArchiveService as any, "getDirectoryPath").mockResolvedValue(mockDir);
+      mockDirectoryPath(mockDir);
       const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
 
       const result = await opfsArchiveService.retrieveBoutLog(2024, "bout-1");
@@ -266,7 +277,7 @@ describe("OPFS Archive Validation", () => {
         getFileHandle: vi.fn().mockResolvedValue(mockFile),
       };
 
-      vi.spyOn(opfsArchiveService as any, "getDirectoryPath").mockResolvedValue(mockDir);
+      mockDirectoryPath(mockDir);
       const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
 
       const result = await opfsArchiveService.retrieveBoutLog(2024, "bout-1");
@@ -301,7 +312,7 @@ describe("OPFS Archive Validation", () => {
         getFileHandle: vi.fn().mockResolvedValue(mockFile),
       };
 
-      vi.spyOn(opfsArchiveService as any, "getDirectoryPath").mockResolvedValue(mockDir);
+      mockDirectoryPath(mockDir);
 
       const result = await opfsArchiveService.retrieveBoutLog(2024, "bout-1");
 

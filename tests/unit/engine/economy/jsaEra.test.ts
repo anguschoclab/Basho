@@ -47,9 +47,9 @@ describe("jsaSekitoriSalary — monthly salary by era", () => {
   ];
   for (const [rank, y2026, y2027] of cases) {
     it(`${rank}: ¥${y2026} in 2026, ¥${y2027} from 2027`, () => {
-      expect(jsaSekitoriSalary(rank as any, 2026)).toBe(y2026);
-      expect(jsaSekitoriSalary(rank as any, JSA_REVISION_YEAR)).toBe(y2027);
-      expect(jsaSekitoriSalary(rank as any, 2031)).toBe(y2027);
+      expect(jsaSekitoriSalary(rank, 2026)).toBe(y2026);
+      expect(jsaSekitoriSalary(rank, JSA_REVISION_YEAR)).toBe(y2027);
+      expect(jsaSekitoriSalary(rank, 2031)).toBe(y2027);
     });
   }
   it("non-sekitori ranks are unpaid in both eras", () => {
@@ -71,8 +71,8 @@ describe("jsaYushoPrize — divisional yusho prize by era", () => {
   ];
   for (const [division, y2026, y2027] of cases) {
     it(`${division}: ¥${y2026} in 2026, ¥${y2027} from 2027`, () => {
-      expect(jsaYushoPrize(division as any, 2026)).toBe(y2026);
-      expect(jsaYushoPrize(division as any, 2027)).toBe(y2027);
+      expect(jsaYushoPrize(division, 2026)).toBe(y2026);
+      expect(jsaYushoPrize(division, 2027)).toBe(y2027);
     });
   }
 });
@@ -93,13 +93,13 @@ describe("jsaBashoTeate — non-sekitori tournament allowance by era", () => {
   ];
   for (const [division, y2026, y2027] of cases) {
     it(`${division}: ¥${y2026} in 2026, ¥${y2027} from 2027`, () => {
-      expect(jsaBashoTeate(division as any, 2026)).toBe(y2026);
-      expect(jsaBashoTeate(division as any, 2027)).toBe(y2027);
+      expect(jsaBashoTeate(division, 2026)).toBe(y2026);
+      expect(jsaBashoTeate(division, 2027)).toBe(y2027);
     });
   }
   it("sekitori get no teate", () => {
-    expect(jsaBashoTeate("makuuchi" as any, 2027)).toBe(0);
-    expect(jsaBashoTeate("juryo" as any, 2027)).toBe(0);
+    expect(jsaBashoTeate("makuuchi", 2027)).toBe(0);
+    expect(jsaBashoTeate("juryo", 2027)).toBe(0);
   });
 });
 
@@ -113,10 +113,10 @@ describe("non-sekitori win / kachikoshi bonuses by era", () => {
   ];
   for (const [division, w26, w27, k26, k27] of cases) {
     it(`${division}: win ¥${w26}→¥${w27}, kachikoshi ¥${k26}→¥${k27}`, () => {
-      expect(jsaWinBonus(division as any, 2026)).toBe(w26);
-      expect(jsaWinBonus(division as any, 2027)).toBe(w27);
-      expect(jsaKachikoshiBonus(division as any, 2026)).toBe(k26);
-      expect(jsaKachikoshiBonus(division as any, 2027)).toBe(k27);
+      expect(jsaWinBonus(division, 2026)).toBe(w26);
+      expect(jsaWinBonus(division, 2027)).toBe(w27);
+      expect(jsaKachikoshiBonus(division, 2026)).toBe(k26);
+      expect(jsaKachikoshiBonus(division, 2027)).toBe(k27);
     });
   }
 });

@@ -19,7 +19,7 @@ describe("P1.1: Boundary gate — month boundary", () => {
         currentWeek: 1,
         month: 1,
         currentDay: 31, // last day of Jan (31-day month) → next tick is month boundary
-      } as any,
+      },
     });
 
     const result = advanceOneDay(world);
@@ -41,7 +41,7 @@ describe("P1.1: Boundary gate — month boundary", () => {
         currentWeek: 1,
         month: 1,
         currentDay: 31, // last day of Jan (31-day month) → next tick is month boundary
-      } as any,
+      },
     });
 
     const result = advanceOneDay(world);
@@ -62,7 +62,7 @@ describe("P1.1: Boundary gate — month boundary", () => {
         currentWeek: 1,
         month: 1,
         currentDay: 31, // last day of Jan (31-day month) → next tick is month boundary
-      } as any,
+      },
     });
 
     // Advance day 3 → day 4 (month boundary detected, deferred)
@@ -96,7 +96,7 @@ describe("P1.1: Boundary gate — year boundary", () => {
         currentWeek: 1,
         month: 12,
         currentDay: 31, // last day of December → next tick is year boundary
-      } as any,
+      },
     });
 
     const result = advanceOneDay(world);
@@ -112,7 +112,7 @@ describe("P1.1: Boundary gate — year boundary", () => {
         currentWeek: 1,
         month: 12,
         currentDay: 31, // last day of December → next tick is year boundary
-      } as any,
+      },
     });
 
     const result = advanceOneDay(world);
@@ -129,7 +129,7 @@ describe("P1.1: Boundary gate — year boundary", () => {
         currentWeek: 1,
         month: 12,
         currentDay: 31,
-      } as any,
+      },
     });
 
     // Day 3 → year boundary detected, deferred
@@ -160,7 +160,7 @@ describe("P1.1: Boundary gate — both boundaries", () => {
         currentWeek: 1,
         month: 12,
         currentDay: 31, // Dec 31 → Jan 1 (both month + year boundary)
-      } as any,
+      },
     });
 
     // Day 3: both boundaries detected, deferred
@@ -192,7 +192,7 @@ describe("P1.1: Boundary gate — non-boundary weekly tick", () => {
         currentWeek: 1,
         month: 1,
         currentDay: 10, // mid-month, no boundary
-      } as any,
+      },
     });
 
     const result = advanceOneDay(world);
@@ -214,7 +214,7 @@ describe("P3.7: Monthly market placement", () => {
         currentWeek: 1,
         month: 1,
         currentDay: 10, // mid-month, no boundary
-      } as any,
+      },
     });
 
     const result = advanceOneDay(world);

@@ -2,6 +2,8 @@ import { describe, it, expect } from "vitest";
 import { phase01_week_npc_ai } from "@/engine/tick/phases/phase01_week_npc_ai";
 import { mockRikishi, makeMockWorld } from "@tests/unit/engine/utils";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
+import type { PerceptionSnapshot } from "@/engine/npc/perception";
 
 describe("phase01_week_npc_ai mentorship", () => {
   it("assigns mentors to eligible NPC apprentices using lineage.assignMentor", () => {
@@ -32,7 +34,7 @@ describe("phase01_week_npc_ai mentorship", () => {
       oyakata: new Map([["o1", oyakata]]),
       playerHeyaId: "player",
       lineage: [],
-      rivalriesState: { pairs: {}, version: "1.0.0" } as any,
+      rivalriesState: { pairs: {}, version: "1.0.0" },
     });
 
     const impact = phase01_week_npc_ai(world);
@@ -71,7 +73,7 @@ describe("phase01_week_npc_ai mentorship", () => {
       oyakata: new Map([["o1", oyakata]]),
       playerHeyaId: "h1",
       lineage: [],
-      rivalriesState: { pairs: {}, version: "1.0.0" } as any,
+      rivalriesState: { pairs: {}, version: "1.0.0" },
     });
 
     const impact = phase01_week_npc_ai(world);
@@ -107,7 +109,7 @@ describe("phase01_week_npc_ai mentorship", () => {
       oyakata: new Map([["o1", oyakata]]),
       playerHeyaId: "player",
       lineage: [],
-      rivalriesState: { pairs: {}, version: "1.0.0" } as any,
+      rivalriesState: { pairs: {}, version: "1.0.0" },
     });
 
     const impact = phase01_week_npc_ai(world);
@@ -147,7 +149,7 @@ describe("phase01_week_npc_ai mentorship", () => {
       oyakata: new Map([["o1", oyakata]]),
       playerHeyaId: "player",
       lineage: [],
-      rivalriesState: { pairs: {}, version: "1.0.0" } as any,
+      rivalriesState: { pairs: {}, version: "1.0.0" },
     });
 
     const impact = phase01_week_npc_ai(world);
@@ -185,7 +187,7 @@ describe("phase01_week_npc_ai mentorship", () => {
       oyakata: new Map([["o1", oyakata]]),
       playerHeyaId: "player",
       lineage: [],
-      rivalriesState: { pairs: {}, version: "1.0.0" } as any,
+      rivalriesState: { pairs: {}, version: "1.0.0" },
     });
 
     const impact = phase01_week_npc_ai(world);
@@ -225,7 +227,7 @@ describe("phase01_week_npc_ai mentorship", () => {
       oyakata: new Map([["o1", oyakata]]),
       playerHeyaId: "player",
       lineage: [],
-      rivalriesState: { pairs: {}, version: "1.0.0" } as any,
+      rivalriesState: { pairs: {}, version: "1.0.0" },
     });
 
     const impact = phase01_week_npc_ai(world);
@@ -262,7 +264,7 @@ describe("phase01_week_npc_ai mentorship", () => {
       oyakata: new Map([["o1", oyakata]]),
       playerHeyaId: "player",
       lineage: [],
-      rivalriesState: { pairs: {}, version: "1.0.0" } as any,
+      rivalriesState: { pairs: {}, version: "1.0.0" },
     });
 
     const impact = phase01_week_npc_ai(world);
@@ -284,7 +286,7 @@ describe("phase01_week_npc_ai mentorship", () => {
       oyakata: new Map([["o1", oyakata]]),
       playerHeyaId: "player",
       lineage: [],
-      rivalriesState: { pairs: {}, version: "1.0.0" } as any,
+      rivalriesState: { pairs: {}, version: "1.0.0" },
     });
 
     const impact = phase01_week_npc_ai(world);
@@ -307,7 +309,7 @@ describe("phase01_week_npc_ai perceptionCache", () => {
       oyakata: new Map([["o1", oyakata]]),
       playerHeyaId: "player",
       lineage: [],
-      rivalriesState: { pairs: {}, version: "1.0.0" } as any,
+      rivalriesState: { pairs: {}, version: "1.0.0" },
     });
 
     const impact = phase01_week_npc_ai(world);
@@ -320,7 +322,11 @@ describe("phase01_week_npc_ai perceptionCache", () => {
       rikishiIds: [],
       oyakataId: "o1",
     });
-    const stale = { heyaId: "stale-heya", computedYear: 1 } as any;
+    // A pre-versioning cache entry — the merge must carry it opaquely by reference.
+    const stale = malformedInput<PerceptionSnapshot>(
+      { heyaId: "stale-heya", computedYear: 1 },
+      "legacy perception-cache entries predate the current snapshot shape and are carried opaquely"
+    );
 
     const world = makeMockWorld({
       rikishi: new Map(),
@@ -328,7 +334,7 @@ describe("phase01_week_npc_ai perceptionCache", () => {
       oyakata: new Map([["o1", oyakata]]),
       playerHeyaId: "player",
       lineage: [],
-      rivalriesState: { pairs: {}, version: "1.0.0" } as any,
+      rivalriesState: { pairs: {}, version: "1.0.0" },
       recruitment: { perceptionCache: { "stale-heya": stale } },
       economy: {},
     });
@@ -372,9 +378,9 @@ describe("phase01_week_npc_ai sparring", () => {
       oyakata: new Map([["o1", oyakata]]),
       playerHeyaId: "player",
       lineage: [],
-      rivalriesState: { pairs: {}, version: "1.0.0" } as any,
+      rivalriesState: { pairs: {}, version: "1.0.0" },
       sparringPairs: new Map([
-        ["h1", { heyaId: "h1", pairs: { "d1-d2": { aId: "d1", bId: "d2" } as any } }],
+        ["h1", { heyaId: "h1", pairs: { "d1-d2": { key: "d1|d2", aId: "d1", bId: "d2", chemistry: "neutral", weeksActive: 1, establishedWeek: 1 } } }],
       ]),
     });
 
@@ -385,15 +391,15 @@ describe("phase01_week_npc_ai sparring", () => {
     const pairValues = Object.values(newPairs!);
 
     // They should get paired
-    expect(pairValues.some((p: any) => p.aId === "a1" && p.bId === "a2")).toBe(true);
+    expect(pairValues.some((p) => p.aId === "a1" && p.bId === "a2")).toBe(true);
 
     // Existing pair should remain
-    expect(pairValues.some((p: any) => p.aId === "d1" && p.bId === "d2")).toBe(true);
+    expect(pairValues.some((p) => p.aId === "d1" && p.bId === "d2")).toBe(true);
 
     // b1 and c1 should not be paired
     expect(
       pairValues.some(
-        (p: any) => p.aId === "b1" || p.bId === "b1" || p.aId === "c1" || p.bId === "c1"
+        (p) => p.aId === "b1" || p.bId === "b1" || p.aId === "c1" || p.bId === "c1"
       )
     ).toBe(false);
   });

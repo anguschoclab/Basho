@@ -14,6 +14,7 @@ import {
 } from "@/engine/training/TrainingMath";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { TrainingProfile, IndividualFocus } from "@/engine/types/training";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { ActiveModifiers } from "@/engine/types/world";
 import {
   MAX_STAT_CEILING,
@@ -51,7 +52,7 @@ describe("TrainingMath", () => {
     it("should use PA from potential if available", () => {
       const r = MockFactory.createRikishi("r1", {
         potential: {
-          stats: { power: 80 } as any,
+          stats: { power: 80 },
           ceilingFraction: 0.8,
           developmentSpeed: 1,
           peakAgeOffset: 0,
@@ -107,12 +108,17 @@ describe("TrainingMath", () => {
     });
 
     it("should overwrite invalid fields with safe defaults", () => {
-      const p = normalizeTrainingProfile({
-        intensity: "fake",
-        focus: "fake",
-        recovery: "fake",
-        styleBias: "fake",
-      } as any);
+      const p = normalizeTrainingProfile(
+        malformedInput<TrainingProfile>(
+          {
+            intensity: "fake",
+            focus: "fake",
+            recovery: "fake",
+            styleBias: "fake",
+          },
+          "invalid persisted training profile fields normalize to safe defaults"
+        )
+      );
       expect(p.intensity).toBe("balanced");
       expect(p.focus).toBe("neutral");
       expect(p.recovery).toBe("normal");
@@ -211,14 +217,14 @@ describe("TrainingMath", () => {
     }
 
     it("with neutral modifiers produces baseline gains", () => {
-      const r = MockFactory.createRikishi("r1", { stats: { experience: 50 } as any });
+      const r = MockFactory.createRikishi("r1", { stats: { experience: 50 } });
       const gains = calculateGains(r, makeAM(), baseProfile, undefined, currentYear);
       const totalGains = Object.values(gains).reduce((a, b) => a + b, 0);
       expect(totalGains).toBeGreaterThan(0);
     });
 
     it("with facilityGrowthMult 1.2 produces higher gains than 1.0", () => {
-      const r = MockFactory.createRikishi("r1", { stats: { experience: 50 } as any });
+      const r = MockFactory.createRikishi("r1", { stats: { experience: 50 } });
       const baseline = calculateGains(r, makeAM(), baseProfile, undefined, currentYear);
       const boosted = calculateGains(
         r,
@@ -235,7 +241,7 @@ describe("TrainingMath", () => {
     });
 
     it("with moraleBoost true produces 1.15x baseline gains", () => {
-      const r = MockFactory.createRikishi("r1", { stats: { experience: 50 } as any });
+      const r = MockFactory.createRikishi("r1", { stats: { experience: 50 } });
       const baseline = calculateGains(r, makeAM(), baseProfile, undefined, currentYear);
       const boosted = calculateGains(
         r,
@@ -252,7 +258,7 @@ describe("TrainingMath", () => {
     });
 
     it("with financialPenalty true produces 0.5x baseline gains", () => {
-      const r = MockFactory.createRikishi("r1", { stats: { experience: 50 } as any });
+      const r = MockFactory.createRikishi("r1", { stats: { experience: 50 } });
       const baseline = calculateGains(r, makeAM(), baseProfile, undefined, currentYear);
       const halved = calculateGains(
         r,
@@ -269,7 +275,7 @@ describe("TrainingMath", () => {
     });
 
     it("with both moraleBoost and financialPenalty produces 0.575x baseline gains", () => {
-      const r = MockFactory.createRikishi("r1", { stats: { experience: 50 } as any });
+      const r = MockFactory.createRikishi("r1", { stats: { experience: 50 } });
       const baseline = calculateGains(r, makeAM(), baseProfile, undefined, currentYear);
       const both = calculateGains(
         r,
@@ -287,7 +293,7 @@ describe("TrainingMath", () => {
     });
 
     it("with degeikoMult 1.1 produces higher gains than 1.0", () => {
-      const r = MockFactory.createRikishi("r1", { stats: { experience: 50 } as any });
+      const r = MockFactory.createRikishi("r1", { stats: { experience: 50 } });
       const baseline = calculateGains(r, makeAM(), baseProfile, undefined, currentYear);
       const boosted = calculateGains(
         r,
@@ -304,7 +310,7 @@ describe("TrainingMath", () => {
     });
 
     it("with styleDriftMults.power=1.1 produces higher power gains", () => {
-      const r = MockFactory.createRikishi("r1", { stats: { experience: 50 } as any });
+      const r = MockFactory.createRikishi("r1", { stats: { experience: 50 } });
       const baseline = calculateGains(r, makeAM(), baseProfile, undefined, currentYear);
       const drifted = calculateGains(
         r,
@@ -386,12 +392,12 @@ describe("TrainingMath", () => {
     };
 
     it("with facilities.training 100 produces higher growth than facilities.training 0", () => {
-      const r = MockFactory.createRikishi("r1", { stats: { experience: 50 } as any });
+      const r = MockFactory.createRikishi("r1", { stats: { experience: 50 } });
       const heyaLow = MockFactory.createHeya("h1", {
-        facilities: { training: 0, recovery: 50, nutrition: 50 } as any,
+        facilities: { training: 0, recovery: 50, nutrition: 50 },
       });
       const heyaHigh = MockFactory.createHeya("h2", {
-        facilities: { training: 100, recovery: 50, nutrition: 50 } as any,
+        facilities: { training: 100, recovery: 50, nutrition: 50 },
       });
 
       const lowGrowth = calculateGrowthVector(baseProfile, undefined, r, heyaLow);
@@ -403,19 +409,20 @@ describe("TrainingMath", () => {
     });
 
     it("with rivalry heat >= 80 produces lower growth than no rivalry", () => {
-      const r = MockFactory.createRikishi("r1", { stats: { experience: 50 } as any });
+      const r = MockFactory.createRikishi("r1", { stats: { experience: 50 } });
       const heya = MockFactory.createHeya("h1", {
-        facilities: { training: 50, recovery: 50, nutrition: 50 } as any,
+        facilities: { training: 50, recovery: 50, nutrition: 50 },
       });
 
       const worldNoRivalry = MockFactory.createWorld();
       const worldWithRivalry = MockFactory.createWorld({
         rivalriesState: {
+          version: "1.0.0",
           pairs: {},
           heyaRivalryPairs: {
-            h1_h2: { heyaAId: "h1", heyaBId: "h2", heat: 90 },
+            h1_h2: { id: "h1_h2", heyaAId: "h1", heyaBId: "h2", heat: 90, aWins: 0, bWins: 0 },
           },
-        } as any,
+        },
       });
 
       const noRivalryGrowth = calculateGrowthVector(
@@ -439,8 +446,8 @@ describe("TrainingMath", () => {
     });
 
     it("with experience 0 (rookie) produces different growth than experience 200 (twilight)", () => {
-      const rookie = MockFactory.createRikishi("r1", { stats: { experience: 0 } as any });
-      const twilight = MockFactory.createRikishi("r2", { stats: { experience: 200 } as any });
+      const rookie = MockFactory.createRikishi("r1", { stats: { experience: 0 } });
+      const twilight = MockFactory.createRikishi("r2", { stats: { experience: 200 } });
 
       const rookieGrowth = calculateGrowthVector(baseProfile, undefined, rookie);
       const twilightGrowth = calculateGrowthVector(baseProfile, undefined, twilight);

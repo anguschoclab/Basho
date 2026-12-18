@@ -1,6 +1,7 @@
 # Heya economy structural analysis — D3 income-side starvation
 
 > Status: ANALYSIS — mechanism-level, constants-verified 2026-12-05 @ `7dea12b2e`
+> **STALENESS NOTICE:** point-in-time structural analysis; figures may be superseded by later economy tuning.
 > Methodology: static analysis of the three heya-funds channels (weekly FinanceCalculator,
 > daily food, monthly boundary overhead) with per-archetype arithmetic. Awaiting quantitative
 > confirmation via `scripts/measure/measure-breakdown.ts` + the 25-year diagnostic re-run.
@@ -515,3 +516,13 @@ Extended measurement decisively answers the open question. Population converges 
 2. Succession closures are correctly re-attributed to **heir-production failure in thin stables** (a career-outcome distribution issue) compounded by the structural near-impossibility of heir loans: the loan viability bar equals the closure bar, so stables that need loans are exactly the ones excluded from receiving them; and the legends-first fallback covers the remaining space until it doesn't. Relief levers are institutional (ichimon caretaker succession), not demographic.
 3. Mega-stable concentration is persistent but stable at equilibrium (4–7 stables at 25+, max ~60) — a design-balance judgment, not a runaway failure.
 4. Worldgen overshoot (~590 initial vs ~530 equilibrium target) distorts the entire first decade of every measurement — worth calibrating if early-game fidelity matters, cosmetic for long-run analysis.
+
+### Academy pipeline parity fix (this session)
+
+`promoteIntake` existed only on the player command path — NPC academies could be built, intake generated prospects, development ran weekly, but no NPC ever graduated anyone. Measured pre-fix: **zero cumulative academy graduates** across multi-year diagnostics despite 23-33 NPC academies existing. Fix: NPC auto-graduation in `phase01_week_academy` at the development ceiling or age-20 aging-out, one per heya per week (multi-promotion in a pass would collide on last-write-wins academy state). Post-fix measurement (`probe-academy-pipeline.ts`): graduations begin year 4 (16 → 53 → 98 cumulative by year 6), matching the age-20 aging-out prediction for the first cohorts.
+
+Self-regulation analysis: level-1 academies hold 3 prospects and intake halts when full, so steady-state flow is ~0.6-1 graduate/yr per academy (~18-30 league-wide at current adoption) — inside the ~50/yr replacement scale. Roster cap 30 is the backstop. The post-fix demographic equilibrium probe verifies population stability.
+
+### Foreign-slot enforcement — verified clean, item closed
+
+Worldgen seeds 31 foreigners across 31/45 heyas (0.69 occupancy, matching the real-sumo calibration target) with zero multi-foreigner heyas. The bidding path enforces the slot twice (b_skip_slot at bid time even under systemBackfill, b_void_slot at resolution), the organic fill path gates too, and merger absorption is legally grandfathered (the Isegahama rule is modeled explicitly). The historical "bypass" count most plausibly counted grandfathered post-merger rosters, which are legal by design.

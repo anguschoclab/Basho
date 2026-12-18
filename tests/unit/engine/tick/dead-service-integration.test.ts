@@ -32,7 +32,7 @@ describe("GyojiService — functional integration", () => {
 
     const world = makeMockWorld({
       gyojiPool,
-    } as any);
+    });
 
     const basho = makeMockBasho({ day: 7 });
     const bout = {
@@ -40,7 +40,7 @@ describe("GyojiService — functional integration", () => {
       day: 7,
       rikishiEastId: east.id,
       rikishiWestId: west.id,
-    } as any;
+    };
 
     const { result } = resolveBout(bout, east, west, basho, undefined, world);
     expect(result.gyojiId).toBeDefined();
@@ -51,14 +51,14 @@ describe("GyojiService — functional integration", () => {
     const east = mockRikishi("gyoji-east2", { rank: "maegashira", division: "makuuchi" });
     const west = mockRikishi("gyoji-west2", { rank: "maegashira", division: "makuuchi" });
 
-    const world = makeMockWorld({} as any);
+    const world = makeMockWorld({});
     const basho = makeMockBasho({ day: 7 });
     const bout = {
       id: "test-bout-2",
       day: 7,
       rikishiEastId: east.id,
       rikishiWestId: west.id,
-    } as any;
+    };
 
     const { result } = resolveBout(bout, east, west, basho, undefined, world);
     expect(result.gyojiId).toBeUndefined();
@@ -83,7 +83,7 @@ describe("GomenfudaService — functional integration", () => {
       cyclePhase: "pre_basho",
       week: 10,
       currentBashoName: "hatsu",
-    } as any);
+    });
 
     const impact = phase01_week_health(world);
     const updated = resolveImpacts(world, [impact]);
@@ -114,25 +114,6 @@ describe("KachiNokoriService — functional integration", () => {
       division: "makuuchi",
       currentBashoWins: 11,
       currentBashoLosses: 4,
-      stats: {
-        power: 50,
-        speed: 50,
-        technique: 50,
-        balance: 50,
-        weight: 140,
-        stamina: 100,
-        mental: 50,
-        adaptability: 50,
-        experience: 50,
-        aggression: 50,
-        achievements: {
-          kinboshiEarned: 0,
-          ginboshiEarned: 0,
-          kinboshiConceded: 0,
-          ginboshiConceded: 0,
-          specialPrizes: { shukunSho: 0, kantoSho: 0, ginoSho: 0 },
-        },
-      } as any,
     });
 
     const world = makeMockWorld({
@@ -143,9 +124,9 @@ describe("KachiNokoriService — functional integration", () => {
       // months); the old version of this test used month 2, where the service
       // correctly returns early, and passed only because its substring filter
       // spuriously matched the heyaId "heya-kachi" on an unrelated event.
-      calendar: { month: 3, currentWeek: 8 } as any,
-      transientContext: { boundaries: { monthBoundary: true } } as any,
-    } as any);
+      calendar: { month: 3, currentWeek: 8 },
+      transientContext: { boundaries: { monthBoundary: true, yearBoundary: false } },
+    });
 
     const impact = phase05_monthly_boundary(world);
     // The phase should have events or impacts that reference kachi-nokori
@@ -181,8 +162,8 @@ describe("InjuredEncouragement — functional integration", () => {
       ]),
       heyas: new Map([[heya.id, heya]]),
       cyclePhase: "interim",
-      calendar: { currentWeek: 5 } as any,
-    } as any);
+      calendar: { currentWeek: 5 },
+    });
 
     const impact = phase01_week_welfare(world);
     const updated = resolveImpacts(world, [impact]);
@@ -234,8 +215,8 @@ describe("OyakataIntervention — functional integration", () => {
       cyclePhase: "active_basho",
       currentBasho: basho,
       playerHeyaId: "heya-player-different",
-      calendar: { currentWeek: 4 } as any,
-    } as any);
+      calendar: { currentWeek: 4 },
+    });
 
     const impact = phase01_basho_bouts(world);
     const updated = resolveImpacts(world, [impact]);

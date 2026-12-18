@@ -1,41 +1,49 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { bashoSlice } from "@/state/game/bashoSlice";
-import type { GameState, GameAction } from "@/state/game/gameTypes";
+import { initialGameState, type GameState, type GameAction } from "@/state/game/gameTypes";
+import type { WorldState } from "@/engine/types/world";
+import { makeMockWorld, makeMockBasho, mockBoutResult } from "@tests/unit/engine/utils";
 
 vi.mock("@/state/game/gameHelpers", () => ({
   autosaveWithSignal: vi.fn(),
 }));
 
 vi.mock("@/engine/core/world", () => ({
-  advanceBashoDay: vi.fn((world: any) => ({
+  advanceBashoDay: vi.fn((world: WorldState) => ({
     ...world,
     competition: {
-      basho: { ...world.competition.basho, day: world.competition.basho.day + 1 },
+      ...world.competition,
+      basho: world.competition.basho
+        ? { ...world.competition.basho, day: world.competition.basho.day + 1 }
+        : undefined,
     },
   })),
-  simulateBoutForToday: vi.fn((world: any) => {
+  simulateBoutForToday: vi.fn((world: WorldState) => {
     const basho = world.competition.basho;
     if (!basho) return { world };
-    const todays = (basho.matches ?? []).filter((m: any) => m.day === basho.day && !m.result);
+    const todays = (basho.matches ?? []).filter((m) => m.day === basho.day && !m.result);
     if (todays.length === 0) return { world };
+    const boutResult = mockBoutResult({ winnerRikishiId: "r1" });
     return {
       world: {
         ...world,
         competition: {
+          ...world.competition,
           basho: {
             ...basho,
-            matches: basho.matches.map((m: any) =>
-              m.day === basho.day && !m.result ? { ...m, result: { winnerRikishiId: "r1" } } : m
+            matches: basho.matches.map((m) =>
+              m.day === basho.day && !m.result ? { ...m, result: boutResult } : m
             ),
           },
         },
       },
-      result: { winnerRikishiId: "r1" },
+      result: boutResult,
     };
   }),
-  endBasho: vi.fn((world: any) => ({
+  endBasho: vi.fn((world: WorldState) => ({
     ...world,
     competition: {
+      ...world.competition,
       basho: undefined,
     },
   })),
@@ -51,20 +59,18 @@ vi.mock("@/engine/tick/tickOrchestrator", () => ({}));
 
 function makeState(day = 5): GameState {
   return {
+    ...initialGameState,
     phase: "day_preview",
-    competition: { boutTactics: {} },
-    world: {
-      competition: {
-        basho: {
-          day,
-          matches: [
-            { boutId: "b1", day, eastRikishiId: "r1", westRikishiId: "r2", result: undefined },
-          ],
-          standings: new Map(),
-        },
-      },
-    },
-  } as unknown as GameState;
+    boutTactics: {},
+    world: makeMockWorld({
+      currentBasho: makeMockBasho({
+        day,
+        matches: [
+          { boutId: "b1", day, eastRikishiId: "r1", westRikishiId: "r2", result: undefined },
+        ],
+      }),
+    }),
+  };
 }
 
 describe("P3.4: bashoSlice immutability", () => {
@@ -74,21 +80,21 @@ describe("P3.4: bashoSlice immutability", () => {
 
   it("ADVANCE_DAY does not mutate state.world", () => {
     const state = makeState(5);
-    const originalDay = (state.world as any).competition.basho.day;
-    const originalMatches = (state.world as any).competition.basho.matches;
+    const originalDay = state.world?.competition.basho?.day;
+    const originalMatches = state.world?.competition.basho?.matches;
 
     bashoSlice(state, { type: "ADVANCE_DAY" } as GameAction);
 
-    expect((state.world as any).competition.basho.day).toBe(originalDay);
-    expect((state.world as any).competition.basho.matches).toBe(originalMatches);
+    expect(state.world?.competition.basho?.day).toBe(originalDay);
+    expect(state.world?.competition.basho?.matches).toBe(originalMatches);
   });
 
   it("SIMULATE_BOUT does not mutate state.world", () => {
     const state = makeState(5);
-    const originalMatches = (state.world as any).competition.basho.matches;
+    const originalMatches = state.world?.competition.basho?.matches;
 
     bashoSlice(state, { type: "SIMULATE_BOUT", boutIndex: 0 } as GameAction);
 
-    expect((state.world as any).competition.basho.matches).toBe(originalMatches);
+    expect(state.world?.competition.basho?.matches).toBe(originalMatches);
   });
 });

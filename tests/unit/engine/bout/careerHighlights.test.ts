@@ -7,7 +7,7 @@ describe("Career Highlights System (B7)", () => {
   it("recordCareerHighlight adds a debut_win highlight", () => {
     const r = mockRikishi("ch-1", {
       careerHighlights: [],
-    } as any);
+    });
 
     const updated = recordCareerHighlight(r, {
       type: "debut_win",
@@ -23,7 +23,7 @@ describe("Career Highlights System (B7)", () => {
   it("recordCareerHighlight adds a seven_seven_win highlight", () => {
     const r = mockRikishi("ch-2", {
       careerHighlights: [],
-    } as any);
+    });
 
     const updated = recordCareerHighlight(r, {
       type: "seven_seven_win",
@@ -39,7 +39,7 @@ describe("Career Highlights System (B7)", () => {
   it("recordCareerHighlight adds a kinboshi highlight", () => {
     const r = mockRikishi("ch-3", {
       careerHighlights: [],
-    } as any);
+    });
 
     const updated = recordCareerHighlight(r, {
       type: "kinboshi",
@@ -54,7 +54,7 @@ describe("Career Highlights System (B7)", () => {
   it("recordCareerHighlight adds a yusho highlight", () => {
     const r = mockRikishi("ch-4", {
       careerHighlights: [],
-    } as any);
+    });
 
     const updated = recordCareerHighlight(r, {
       type: "yusho",
@@ -68,7 +68,7 @@ describe("Career Highlights System (B7)", () => {
   it("recordCareerHighlight adds a playoff_win highlight", () => {
     const r = mockRikishi("ch-5", {
       careerHighlights: [],
-    } as any);
+    });
 
     const updated = recordCareerHighlight(r, {
       type: "playoff_win",
@@ -83,7 +83,7 @@ describe("Career Highlights System (B7)", () => {
   it("recordCareerHighlight appends to existing highlights", () => {
     const r = mockRikishi("ch-6", {
       careerHighlights: [{ type: "debut_win", basho: "2024-hatsu", description: "First win" }],
-    } as any);
+    });
 
     const updated = recordCareerHighlight(r, {
       type: "kinboshi",
@@ -102,7 +102,7 @@ describe("Career Highlights System (B7)", () => {
         { type: "yusho", basho: "2025-haru", description: "Tournament win" },
         { type: "kinboshi", basho: "2025-natsu", opponent: "yok-1", description: "Upset" },
       ],
-    } as any);
+    });
 
     const favorite = getFavoriteHighlight(r);
     expect(favorite).toBeDefined();
@@ -110,7 +110,7 @@ describe("Career Highlights System (B7)", () => {
   });
 
   it("getFavoriteHighlight returns undefined when no highlights", () => {
-    const r = mockRikishi("ch-8", {} as any);
+    const r = mockRikishi("ch-8", {});
     expect(getFavoriteHighlight(r)).toBeUndefined();
   });
 
@@ -120,7 +120,7 @@ describe("Career Highlights System (B7)", () => {
         { type: "kinboshi", basho: "2025-natsu", description: "Upset" },
         { type: "yusho", basho: "2025-haru", description: "Tournament win" },
       ],
-    } as any);
+    });
 
     const favorite = getFavoriteHighlight(r);
     expect(favorite!.type).toBe("yusho");

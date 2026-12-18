@@ -2,6 +2,10 @@ import { describe, it, expect } from "vitest";
 import { processHeyaEconomics } from "@/engine/tick/phases/monthly/economics/salaries";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
+import type { HeyaUpdates } from "@/engine/tick/phases/monthly/types";
+import type { Rikishi } from "@/engine/types/rikishi";
+import type { Rank } from "@/engine/types/banzuke";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 import {
   SEKITORI_OVERHEAD_MONTHLY,
@@ -14,38 +18,36 @@ describe("processHeyaEconomics", () => {
     world.heyas = new Map();
     const builder = createImpactBuilder("test");
 
-    const heyaUpdates = { funds: 1000000 };
-    const heya = {
-      id: "heya1",
+    const heyaUpdates: HeyaUpdates = { funds: 1000000 };
+    const heya = MockFactory.createHeya("heya1", {
       funds: 1000000,
       rikishiIds: ["sekitori1", "nonsekitori1", "unknownRank"],
-    } as any;
+    });
 
-    const rikishiMap = new Map<string, any>();
+    const rikishiMap = new Map<string, Rikishi>();
 
     // Sekitori: Yokozuna
     const yokoSalary = RANK_HIERARCHY["yokozuna"]?.salary ?? 0;
     const yokoOverhead = SEKITORI_OVERHEAD_MONTHLY["yokozuna"] ?? 0;
-    rikishiMap.set("sekitori1", {
-      id: "sekitori1",
-      rank: "yokozuna",
-      economics: {
-        cash: 100,
-        totalEarnings: 100,
-      },
-    });
+    rikishiMap.set(
+      "sekitori1",
+      MockFactory.createRikishi("sekitori1", {
+        rank: "yokozuna",
+        economics: { cash: 100, totalEarnings: 100 },
+      })
+    );
 
     // Non-sekitori: Makushita
-    rikishiMap.set("nonsekitori1", {
-      id: "nonsekitori1",
-      rank: "makushita",
-    });
+    rikishiMap.set("nonsekitori1", MockFactory.createRikishi("nonsekitori1", { rank: "makushita" }));
 
-    // Unknown rank
-    rikishiMap.set("unknownRank", {
-      id: "unknownRank",
-      rank: "invalidRank",
-    });
+    // Deliberate malformed input: a codec-rejected rank string must not
+    // become a free rider — exercises the fallback-overhead path.
+    const unknownRankRikishi = MockFactory.createRikishi("unknownRank", { rank: "makushita" });
+    unknownRankRikishi.rank = malformedInput<Rank>(
+      "invalidRank",
+      "codec-rejected rank string charges fallback overhead"
+    );
+    rikishiMap.set("unknownRank", unknownRankRikishi);
 
     const breakdown = { jsaSalaries: 0, heyaOverhead: 0 };
 
@@ -53,7 +55,7 @@ describe("processHeyaEconomics", () => {
       world,
       heya,
       rikishiMap,
-      heyaUpdates as any,
+      heyaUpdates,
       builder,
       breakdown
     );
@@ -76,29 +78,28 @@ describe("processHeyaEconomics", () => {
   it("falls back to world query when rikishi is missing in map", () => {
     const world = MockFactory.createWorld();
     const builder = createImpactBuilder("test");
-    const heyaUpdates = { funds: 1000000 };
-    const heya = { id: "heya2", funds: 1000000, rikishiIds: ["worldRikishi1"] } as any;
+    const heyaUpdates: HeyaUpdates = { funds: 1000000 };
+    const heya = MockFactory.createHeya("heya2", { funds: 1000000, rikishiIds: ["worldRikishi1"] });
 
     const makuuchiSalary = RANK_HIERARCHY["maegashira"]?.salary ?? 0;
     const makuuchiOverhead = SEKITORI_OVERHEAD_MONTHLY["maegashira"] ?? 0;
 
-    world.rikishi.set("worldRikishi1", {
-      id: "worldRikishi1",
-      rank: "maegashira",
-      economics: {
-        cash: 0,
-        totalEarnings: 0,
-      },
-    } as any);
+    world.rikishi.set(
+      "worldRikishi1",
+      MockFactory.createRikishi("worldRikishi1", {
+        rank: "maegashira",
+        economics: { cash: 0, totalEarnings: 0 },
+      })
+    );
 
-    const rikishiMap = new Map<string, any>(); // Empty map
+    const rikishiMap = new Map<string, Rikishi>(); // Empty map
     const breakdown = { jsaSalaries: 0, heyaOverhead: 0 };
 
     const result = processHeyaEconomics(
       world,
       heya,
       rikishiMap,
-      heyaUpdates as any,
+      heyaUpdates,
       builder,
       breakdown
     );
@@ -110,17 +111,17 @@ describe("processHeyaEconomics", () => {
   it("skips non-existent rikishi", () => {
     const world = MockFactory.createWorld();
     const builder = createImpactBuilder("test");
-    const heyaUpdates = { funds: 1000000 };
+    const heyaUpdates: HeyaUpdates = { funds: 1000000 };
     // "ghostRikishi" is neither in map nor world
-    const heya = { id: "heya2", funds: 1000000, rikishiIds: ["ghostRikishi"] } as any;
+    const heya = MockFactory.createHeya("heya2", { funds: 1000000, rikishiIds: ["ghostRikishi"] });
 
-    const rikishiMap = new Map<string, any>();
+    const rikishiMap = new Map<string, Rikishi>();
     const breakdown = { jsaSalaries: 0, heyaOverhead: 0 };
     const result = processHeyaEconomics(
       world,
       heya,
       rikishiMap,
-      heyaUpdates as any,
+      heyaUpdates,
       builder,
       breakdown
     );
@@ -133,16 +134,13 @@ describe("processHeyaEconomics", () => {
   it("uses default values when heyaUpdates.funds is undefined", () => {
     const world = MockFactory.createWorld();
     const builder = createImpactBuilder("test");
-    const heyaUpdates = {} as any; // No funds set yet
-    const heya = { id: "heya2", funds: 1000000, rikishiIds: ["nonsekitori"] } as any;
+    const heyaUpdates: HeyaUpdates = {}; // No funds set yet
+    const heya = MockFactory.createHeya("heya2", { funds: 1000000, rikishiIds: ["nonsekitori"] });
 
-    const rikishiMap = new Map<string, any>();
-    rikishiMap.set("nonsekitori", {
-      id: "nonsekitori",
-      rank: "makushita",
-    });
+    const rikishiMap = new Map<string, Rikishi>();
+    rikishiMap.set("nonsekitori", MockFactory.createRikishi("nonsekitori", { rank: "makushita" }));
 
-    processHeyaEconomics(world, heya, rikishiMap, heyaUpdates as any, builder);
+    processHeyaEconomics(world, heya, rikishiMap, heyaUpdates, builder);
 
     expect(heyaUpdates.funds ?? 1000000).toBe(1000000); // no monthly deduction — charged weekly via FinanceCalculator /* overhead charged weekly via FinanceCalculator; funds untouched here */
   });
@@ -151,19 +149,19 @@ describe("processHeyaEconomics", () => {
     const world = MockFactory.createWorld();
     world.heyas = new Map();
     const builder = createImpactBuilder("test");
-    const heyaUpdates = { funds: 1000000 };
-    const heya = { id: "heya3", funds: 1000000, rikishiIds: ["sekitoriNoEcon"] } as any;
+    const heyaUpdates: HeyaUpdates = { funds: 1000000 };
+    const heya = MockFactory.createHeya("heya3", { funds: 1000000, rikishiIds: ["sekitoriNoEcon"] });
 
-    const rikishiMap = new Map<string, any>();
+    const rikishiMap = new Map<string, Rikishi>();
     const yokoSalary = RANK_HIERARCHY["yokozuna"]?.salary ?? 0;
 
-    rikishiMap.set("sekitoriNoEcon", {
-      id: "sekitoriNoEcon",
-      rank: "yokozuna",
-      // Notice: NO economics object
-    });
+    const noEcon = MockFactory.createRikishi("sekitoriNoEcon", { rank: "yokozuna" });
+    // economics is optional on Rikishi — delete it honestly to exercise the
+    // defensive default-creation path.
+    delete noEcon.economics;
+    rikishiMap.set("sekitoriNoEcon", noEcon);
 
-    processHeyaEconomics(world, heya, rikishiMap, heyaUpdates as any, builder);
+    processHeyaEconomics(world, heya, rikishiMap, heyaUpdates, builder);
 
     const impact = builder.build();
     const update = impact.entities?.rikishiUpdates?.get("sekitoriNoEcon");

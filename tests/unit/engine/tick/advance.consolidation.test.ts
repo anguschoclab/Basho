@@ -18,12 +18,12 @@ describe("P3.2: Advance consolidation", () => {
     const world1 = makeMockWorld({
       cyclePhase: "interim",
       dayIndexGlobal: 0,
-      calendar: { month: 1, currentDay: 1, currentWeek: 1 } as any,
+      calendar: { month: 1, currentDay: 1, currentWeek: 1 },
     });
     const world2 = makeMockWorld({
       cyclePhase: "interim",
       dayIndexGlobal: 0,
-      calendar: { month: 1, currentDay: 1, currentWeek: 1 } as any,
+      calendar: { month: 1, currentDay: 1, currentWeek: 1 },
     });
 
     // advanceDaysFast uses advanceOneDay with skipDailyMicroPhases: true
@@ -42,7 +42,7 @@ describe("P3.2: Advance consolidation", () => {
     const world = makeMockWorld({
       cyclePhase: "interim",
       dayIndexGlobal: 0,
-      calendar: { month: 1, currentDay: 1, currentWeek: 1 } as any,
+      calendar: { month: 1, currentDay: 1, currentWeek: 1 },
     });
 
     const result = advanceOneDay(world, { skipDailyMicroPhases: true });
@@ -55,7 +55,7 @@ describe("P3.2: Advance consolidation", () => {
     const world = makeMockWorld({
       cyclePhase: "interim",
       dayIndexGlobal: 0,
-      calendar: { month: 1, currentDay: 1, currentWeek: 1 } as any,
+      calendar: { month: 1, currentDay: 1, currentWeek: 1 },
     });
 
     const result = advanceOneDay(world);
@@ -68,7 +68,7 @@ describe("P3.2: Advance consolidation", () => {
     const world = makeMockWorld({
       cyclePhase: "interim",
       dayIndexGlobal: 0,
-      calendar: { month: 1, currentDay: 1, currentWeek: 1 } as any,
+      calendar: { month: 1, currentDay: 1, currentWeek: 1 },
       runtime: { autonomousSim: false },
     });
 
@@ -80,7 +80,7 @@ describe("P3.2: Advance consolidation", () => {
     const world = makeMockWorld({
       cyclePhase: "interim",
       dayIndexGlobal: 0,
-      calendar: { month: 1, currentDay: 1, currentWeek: 1 } as any,
+      calendar: { month: 1, currentDay: 1, currentWeek: 1 },
       runtime: { autonomousSim: false },
     });
 
@@ -92,7 +92,7 @@ describe("P3.2: Advance consolidation", () => {
     const world = makeMockWorld({
       cyclePhase: "interim",
       dayIndexGlobal: 0,
-      calendar: { month: 1, currentDay: 1, currentWeek: 1 } as any,
+      calendar: { month: 1, currentDay: 1, currentWeek: 1 },
       runtime: { autonomousSim: false },
     });
 
@@ -104,7 +104,7 @@ describe("P3.2: Advance consolidation", () => {
     const world = makeMockWorld({
       cyclePhase: "interim",
       dayIndexGlobal: 0,
-      calendar: { month: 1, currentDay: 1, currentWeek: 1 } as any,
+      calendar: { month: 1, currentDay: 1, currentWeek: 1 },
     });
 
     const progressCalls: number[] = [];
@@ -119,7 +119,7 @@ describe("P3.2: Advance consolidation", () => {
     const world = makeMockWorld({
       cyclePhase: "interim",
       dayIndexGlobal: 0,
-      calendar: { month: 1, currentDay: 1, currentWeek: 1 } as any,
+      calendar: { month: 1, currentDay: 1, currentWeek: 1 },
     });
 
     const progressCalls: number[] = [];

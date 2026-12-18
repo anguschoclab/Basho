@@ -4,22 +4,6 @@ import { phase01_week_academy } from "@/engine/tick/phases/phase01_week_academy"
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { YouthProspect } from "@/engine/types/academy";
 
-function makeProspect(id: string, overrides: Partial<YouthProspect> = {}): YouthProspect {
-  return {
-    id,
-    shikona: `Prospect ${id}`,
-    age: 16,
-    region: "Japan",
-    potential: 60,
-    currentAbility: 30,
-    developmentPoints: 0,
-    enrolledAtYear: 2026,
-    enrolledAtWeek: 1,
-    developmentHistory: [],
-    ...overrides,
-  };
-}
-
 function heyaWithAcademy(id: string, prospects: YouthProspect[]) {
   return MockFactory.createHeya(id, {
     rikishiIds: [],
@@ -36,7 +20,7 @@ function heyaWithAcademy(id: string, prospects: YouthProspect[]) {
 
 describe("phase01_week_academy — NPC auto-graduation", () => {
   it("promotes a ceilinged NPC prospect (parity: academy grads were zero)", () => {
-    const ceilinged = makeProspect("p1", { currentAbility: 60, potential: 60 });
+    const ceilinged = MockFactory.createProspect("p1", { currentAbility: 60, potential: 60 });
     const heya = heyaWithAcademy("h-npc", [ceilinged]);
     const world = MockFactory.createWorld({
       seed: "academy-autograd",
@@ -56,7 +40,11 @@ describe("phase01_week_academy — NPC auto-graduation", () => {
 
   it("promotes an aged-out NPC prospect even below potential", () => {
     // Enrolled at 16 in 2026; by 2030 effective age is 20 — the ageout trigger.
-    const agedOut = makeProspect("p1", { currentAbility: 30, potential: 60, age: 16 });
+    const agedOut = MockFactory.createProspect("p1", {
+      currentAbility: 30,
+      potential: 60,
+      age: 16,
+    });
     const heya = heyaWithAcademy("h-npc", [agedOut]);
     const world = MockFactory.createWorld({
       seed: "academy-ageout",
@@ -71,7 +59,7 @@ describe("phase01_week_academy — NPC auto-graduation", () => {
   });
 
   it("keeps an underdeveloped young prospect in the academy", () => {
-    const young = makeProspect("p1", { currentAbility: 30, potential: 60, age: 16 });
+    const young = MockFactory.createProspect("p1", { currentAbility: 30, potential: 60, age: 16 });
     const heya = heyaWithAcademy("h-npc", [young]);
     const world = MockFactory.createWorld({
       seed: "academy-young",
@@ -87,7 +75,7 @@ describe("phase01_week_academy — NPC auto-graduation", () => {
   });
 
   it("never auto-graduates the player heya — manual control is the player's decision", () => {
-    const ceilinged = makeProspect("p1", { currentAbility: 60, potential: 60 });
+    const ceilinged = MockFactory.createProspect("p1", { currentAbility: 60, potential: 60 });
     const heya = heyaWithAcademy("h-player", [ceilinged]);
     const world = MockFactory.createWorld({
       seed: "academy-player",

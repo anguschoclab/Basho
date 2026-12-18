@@ -287,8 +287,11 @@ function computeTargetDays(world: WorldState, target: HolidayTarget): number {
 
 /**
  * Builds the categorized digest of events that occurred during a holiday fast-forward.
+ * Exported for direct unit coverage — the digest's category/cap/week-filtering
+ * logic is player-facing output shaping and must be tested against this real
+ * implementation, not a replicated copy.
  */
-function buildHolidayDigest(
+export function buildHolidayDigest(
   world: WorldState,
   startDay: number,
   daysAdvanced: number,

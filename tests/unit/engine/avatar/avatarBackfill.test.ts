@@ -11,7 +11,33 @@ import {
 } from "@/engine/generation/avatarGenerator";
 import { generateInitialWorld } from "@/engine/generation/WorldFactory";
 import { SerializationService } from "@/engine/persistence/SerializationService";
+import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { WorldState } from "@/engine/types/world";
+import type { AcademyStaff, YouthProspect } from "@/engine/types/academy";
+
+function makeProspect(
+  overrides: Partial<YouthProspect> & Pick<YouthProspect, "id" | "shikona" | "age">
+): YouthProspect {
+  return {
+    region: "Tokyo",
+    potential: 50,
+    currentAbility: 10,
+    developmentPoints: 0,
+    enrolledAtYear: 2026,
+    enrolledAtWeek: 1,
+    developmentHistory: [],
+    ...overrides,
+  };
+}
+
+function makeStaff(
+  overrides: Partial<AcademyStaff> & Pick<AcademyStaff, "id" | "role" | "name" | "quality">
+): AcademyStaff {
+  return {
+    hiredAtYear: 2026,
+    ...overrides,
+  };
+}
 
 function stripAvatars(world: WorldState): void {
   for (const r of world.rikishi.values()) delete r.avatarConfig;
@@ -60,16 +86,13 @@ describe("ensureAvatarIdentities", () => {
 
   it("backfills pool candidates seeded by personId", () => {
     const world = generateInitialWorld("avatar-backfill-cand");
-    const candidate = {
-      candidateId: "cand-bf-1",
+    const candidate = MockFactory.createCandidate("cand-bf-1", {
       personId: "PS-BF0001",
       name: "Backfill Test",
-    } as any;
-    world.recruitment.candidatePool = {
-      version: 1,
-      candidates: { "cand-bf-1": candidate },
-      pools: {},
-    } as any;
+    });
+    const pool = world.recruitment.candidatePool;
+    if (!pool) throw new Error("genesis world must have a candidate pool");
+    pool.candidates["cand-bf-1"] = candidate;
 
     ensureAvatarIdentities(world);
 
@@ -85,9 +108,9 @@ describe("ensureAvatarIdentities", () => {
       budget: 0,
       totalGraduated: 0,
       lastIntakeYear: 0,
-      prospects: [{ id: "pros-bf-1", shikona: "P", age: 16 } as any],
-      staff: [{ id: "astaff-bf-1", role: "coach", name: "S", quality: 50, age: 45 } as any],
-    } as any;
+      prospects: [makeProspect({ id: "pros-bf-1", shikona: "P", age: 16 })],
+      staff: [makeStaff({ id: "astaff-bf-1", role: "head_coach", name: "S", quality: 50, age: 45 })],
+    };
 
     ensureAvatarIdentities(world);
 
@@ -131,11 +154,11 @@ describe("ensureAvatarIdentities", () => {
       totalGraduated: 0,
       lastIntakeYear: 0,
       prospects: [
-        { id: "pros-mn", shikona: "T", age: 16, region: "Mongolia" } as any,
-        { id: "pros-ao", shikona: "K", age: 16, region: "Aomori" } as any,
+        makeProspect({ id: "pros-mn", shikona: "T", age: 16, region: "Mongolia" }),
+        makeProspect({ id: "pros-ao", shikona: "K", age: 16, region: "Aomori" }),
       ],
       staff: [],
-    } as any;
+    };
 
     ensureAvatarIdentities(world);
 
@@ -165,13 +188,13 @@ describe("deserializeWorld — load-time avatar backfill", () => {
     const serialized = SerializationService.serializeWorld(world);
 
     // Simulate a save that predates stored identities.
-    for (const r of Object.values(serialized.rikishi ?? {})) delete (r as any).avatarConfig;
-    for (const o of Object.values(serialized.oyakata ?? {})) delete (o as any).avatarConfig;
-    for (const g of serialized.gyojiPool ?? []) delete (g as any).avatarConfig;
+    for (const r of Object.values(serialized.rikishi ?? {})) if (r) delete r.avatarConfig;
+    for (const o of Object.values(serialized.oyakata ?? {})) if (o) delete o.avatarConfig;
+    for (const g of serialized.gyojiPool ?? []) delete g.avatarConfig;
     for (const c of Object.values(serialized.recruitment?.talentPool?.candidates ?? {}))
-      delete (c as any).avatarConfig;
+      delete c.avatarConfig;
     for (const c of Object.values(serialized.recruitment?.candidatePool?.candidates ?? {}))
-      delete (c as any).avatarConfig;
+      delete c.avatarConfig;
 
     const loaded = SerializationService.deserializeWorld(serialized);
 

@@ -15,7 +15,7 @@ describe("StateImpact", () => {
     it("returns true for valid StateImpact with entities", () => {
       const impact: StateImpact = {
         entities: {
-          heyaUpdates: new Map([["h1", { funds: 1000 } as any]]),
+          heyaUpdates: new Map([["h1", { funds: 1000 }]]),
         },
         metadata: { source: "test" },
       };
@@ -42,7 +42,7 @@ describe("StateImpact", () => {
 
     it("returns true for valid StateImpact with worldFields", () => {
       const impact: StateImpact = {
-        worldFields: { week: 2 } as any,
+        worldFields: { week: 2 },
         metadata: { source: "test" },
       };
       expect(isStateImpact(impact)).toBe(true);
@@ -50,7 +50,7 @@ describe("StateImpact", () => {
 
     it("returns true for valid StateImpact with events", () => {
       const impact: StateImpact = {
-        events: [{ type: "TRAINING_UPDATE" as any, category: "training", data: {} }],
+        events: [{ type: "TRAINING_UPDATE", category: "training", data: {} }],
         metadata: { source: "test" },
       };
       expect(isStateImpact(impact)).toBe(true);
@@ -115,8 +115,8 @@ describe("StateImpact", () => {
     it("allows partial entity updates", () => {
       const impact: StateImpact = {
         entities: {
-          heyaUpdates: new Map([["h1", { funds: 1000 } as any]]),
-          rikishiUpdates: new Map([["r1", { power: 60 } as any]]),
+          heyaUpdates: new Map([["h1", { funds: 1000 }]]),
+          rikishiUpdates: new Map([["r1", { stats: { power: 60 } }]]),
         },
         metadata: { source: "test" },
       };
@@ -127,7 +127,7 @@ describe("StateImpact", () => {
     it("allows collection operations", () => {
       const impact: StateImpact = {
         collections: {
-          rikishiToAdd: [] as any[],
+          rikishiToAdd: [],
           rikishiToRemove: ["r1"],
           rikishiToHistorical: ["r2"],
         },
@@ -139,7 +139,7 @@ describe("StateImpact", () => {
 
     it("allows world field updates", () => {
       const impact: StateImpact = {
-        worldFields: { week: 2, year: 2026 } as any,
+        worldFields: { week: 2, year: 2026 },
         metadata: { source: "test" },
       };
       expect(impact.worldFields?.week).toBe(2);
@@ -149,8 +149,8 @@ describe("StateImpact", () => {
     it("allows event definitions", () => {
       const impact: StateImpact = {
         events: [
-          { type: "TRAINING_UPDATE" as any, category: "training", data: {} },
-          { type: "MEDICAL_REPORT" as any, category: "injury", data: {} },
+          { type: "TRAINING_UPDATE", category: "training", data: {} },
+          { type: "MEDICAL_REPORT", category: "injury", data: {} },
         ],
         metadata: { source: "test" },
       };
@@ -160,7 +160,7 @@ describe("StateImpact", () => {
     it("allows custom metadata", () => {
       const impact: StateImpact = {
         entities: {
-          heyaUpdates: new Map([["h1", { funds: 1000 } as any]]),
+          heyaUpdates: new Map([["h1", { funds: 1000 }]]),
         },
         metadata: {
           source: "test",
@@ -170,7 +170,7 @@ describe("StateImpact", () => {
       };
       expect(impact.metadata?.source).toBe("test");
       expect(impact.metadata?.timestamp).toBe(1234567890);
-      expect((impact.metadata as any).customField).toBe("custom-value");
+      expect(impact.metadata?.customField).toBe("custom-value");
     });
   });
 });

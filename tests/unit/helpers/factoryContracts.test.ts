@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { makeMockHeya, makeMockWorld, mockBashoResult, mockCareerSnapshot, mockEngineEvent, mockKeshoMawashi, mockOyakata, mockRikishi } from "@tests/unit/engine/utils";
+import {
+  makeMockHeya,
+  makeMockWorld,
+  mockBashoResult,
+  mockBoutResult,
+  mockCareerSnapshot,
+  mockEngineEvent,
+  mockKeshoMawashi,
+  mockOyakata,
+  mockRikishi,
+} from "@tests/unit/engine/utils";
 
 describe("canonical factory type-shape contracts", () => {
   it("createRikishi accepts nested stat overrides without dropping sibling defaults", () => {
@@ -93,6 +103,16 @@ describe("canonical factory type-shape contracts", () => {
     expect(pool.koenkais.get("k-1")).toBe(koenkai);
   });
 
+  it("createMatchSchedule produces a complete scheduled bout shape", () => {
+    const match = MockFactory.createMatchSchedule(5, "r-east", "r-west");
+
+    expect(match.boutId).toBe("bout-d5-r-east-r-west");
+    expect(match.day).toBe(5);
+    expect(match.eastRikishiId).toBe("r-east");
+    expect(match.westRikishiId).toBe("r-west");
+    expect(match.result).toBeNull();
+  });
+
   it("createStaff produces the complete persistent Staff shape without invented fields", () => {
     const staff = MockFactory.createStaff("s1");
 
@@ -140,6 +160,20 @@ describe("canonical factory type-shape contracts", () => {
     expect(rikishi).not.toHaveProperty("power");
   });
 
+  it("MockFactory createRikishi completes partial potential overrides without dropping sibling defaults", () => {
+    const rikishi = MockFactory.createRikishi("r-potential-complete", {
+      potential: { stats: { power: 80 } },
+    });
+
+    expect(rikishi.potential?.stats.power).toBe(80);
+    expect(rikishi.potential?.stats.speed).toBeGreaterThan(0);
+    expect(rikishi.potential?.heightCm).toBeGreaterThan(0);
+    expect(rikishi.potential?.weightKg).toBeGreaterThan(0);
+    expect(rikishi.potential?.developmentSpeed).toBeGreaterThan(0);
+    expect(rikishi.potential?.ceilingFraction).toBeGreaterThan(0);
+    expect(rikishi.potential?.profile).toBeTruthy();
+  });
+
   it("engine mockRikishi completes partial potential overrides without dropping sibling defaults", () => {
     const rikishi = mockRikishi("r-potential", {
       potential: { weightKg: 160 },
@@ -177,6 +211,19 @@ describe("canonical factory type-shape contracts", () => {
     expect(event.summary).toBeTruthy();
     expect(event.data.status).toBe("gomenfuda_posted");
     expect(event.data.heyaId).toBe("heya-1");
+  });
+
+  it("engine mockBoutResult produces a schema-valid bout result and honors winner-side overrides", () => {
+    const bout = mockBoutResult({ winner: "west" });
+
+    expect(bout.winner).toBe("west");
+    expect(bout.winnerRikishiId).toBe("west-1");
+    expect(bout.loserRikishiId).toBe("east-1");
+    expect(bout.stance).toBeDefined();
+    expect(bout.tachiaiWinner).toBeDefined();
+    expect(bout.duration).toBeGreaterThan(0);
+    expect(bout.kenshoEnvelopes).toBeGreaterThanOrEqual(0);
+    expect(Array.isArray(bout.log)).toBe(true);
   });
 
   it("engine mockBashoResult produces a schema-valid result and deep-merges prize overrides", () => {
@@ -234,9 +281,16 @@ describe("canonical factory type-shape contracts", () => {
     const rikishi = mockRikishi("r1");
 
     expect(rikishi).not.toHaveProperty("archetype");
-    expect(["oshi", "yotsu", "trickster", "speedster", "hybrid", "giant", "tsuppari", "defensive"]).toContain(
-      rikishi.combatProfile.archetype,
-    );
+    expect([
+      "oshi",
+      "yotsu",
+      "trickster",
+      "speedster",
+      "hybrid",
+      "giant",
+      "tsuppari",
+      "defensive",
+    ]).toContain(rikishi.combatProfile.archetype);
   });
 
   it("engine makeMockHeya uses a valid koenkai band and complete risk indicators", () => {
@@ -244,7 +298,7 @@ describe("canonical factory type-shape contracts", () => {
 
     expect(["none", "weak", "moderate", "strong", "powerful"]).toContain(heya.koenkaiBand);
     expect(heya.riskIndicators).toEqual(
-      expect.objectContaining({ financial: false, governance: false, rivalry: false }),
+      expect.objectContaining({ financial: false, governance: false, rivalry: false })
     );
   });
 
@@ -253,7 +307,7 @@ describe("canonical factory type-shape contracts", () => {
 
     expect(world).not.toHaveProperty("events");
     expect(world.narrative.events).toEqual(
-      expect.objectContaining({ version: "1.0.0", log: [], dedupe: {} }),
+      expect.objectContaining({ version: "1.0.0", log: [], dedupe: {} })
     );
   });
 

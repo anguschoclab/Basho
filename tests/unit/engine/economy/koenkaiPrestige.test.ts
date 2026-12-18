@@ -8,6 +8,8 @@ import {
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { makeMockHeya, makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
 import type { Koenkai, Sponsor, SponsorPool } from "@/engine/types/sponsors";
+import type { Rikishi } from "@/engine/types/rikishi";
+import { MockFactory } from "@tests/helpers/utils/MockFactory";
 
 describe("computeHeyaPrestigeScore", () => {
   it("yokozuna contributes 40 points", () => {
@@ -172,28 +174,25 @@ describe("recalculateKoenkaiBand — prestige-based", () => {
 describe("adjustKoenkaiBandToPrestige", () => {
   function makeWorldWithKoenkai(
     heyaRikishiIds: string[],
-    rikishiMap: Map<string, any>,
-    currentBand: any,
-    members: any[] = []
+    rikishiMap: Map<string, Rikishi>,
+    currentBand: Koenkai["strengthBand"],
+    members: Koenkai["members"] = []
   ) {
     const heya = makeMockHeya("h1", { rikishiIds: heyaRikishiIds, koenkaiId: "k1" });
-    const koenkai: Koenkai = {
-      koenkaiId: "k1",
+    const koenkai = MockFactory.createKoenkai("k1", {
       heyaId: "h1",
       strengthBand: currentBand,
       members,
-      createdAtTick: 0,
-      lastChangedTick: 0,
-    } as any;
+    });
     const sponsorPool: SponsorPool = {
       sponsors: new Map<string, Sponsor>(),
       koenkais: new Map([["k1", koenkai]]),
-    } as any;
+    };
     return makeMockWorld({
       rikishi: rikishiMap,
       heyas: new Map([["h1", heya]]),
       economy: { sponsorPool },
-    } as any);
+    });
   }
 
   it("downgrades band when prestige drops (powerful → none)", () => {
@@ -278,23 +277,20 @@ describe("adjustKoenkaiBandToPrestige", () => {
   it("upgrades band when prestige rises (none → moderate)", () => {
     const r = mockRikishi("r1", { rank: "ozeki", division: "makuuchi" }); // prestige 30 → moderate
     const sponsors = new Map<string, Sponsor>([
-      ["s1", { sponsorId: "s1", active: false, tier: "T2" } as any],
-      ["s2", { sponsorId: "s2", active: false, tier: "T1" } as any],
+      ["s1", MockFactory.createSponsor("s1", { active: false, tier: "T2" })],
+      ["s2", MockFactory.createSponsor("s2", { active: false, tier: "T1" })],
     ]);
     const heya = makeMockHeya("h1", { rikishiIds: ["r1"], koenkaiId: "k1" });
-    const koenkai: Koenkai = {
-      koenkaiId: "k1",
+    const koenkai = MockFactory.createKoenkai("k1", {
       heyaId: "h1",
       strengthBand: "none",
       members: [],
-      createdAtTick: 0,
-      lastChangedTick: 0,
-    } as any;
+    });
     const world = makeMockWorld({
       rikishi: new Map([["r1", r]]),
       heyas: new Map([["h1", heya]]),
-      economy: { sponsorPool: { sponsors, koenkais: new Map([["k1", koenkai]]) } as any },
-    } as any);
+      economy: { sponsorPool: { sponsors, koenkais: new Map([["k1", koenkai]]) } },
+    });
 
     const impact = adjustKoenkaiBandToPrestige(world);
     const resolved = resolveImpacts(world, [impact]);
@@ -336,7 +332,7 @@ describe("adjustKoenkaiBandToPrestige", () => {
     const world = makeMockWorld({
       rikishi: new Map([["r1", r]]),
       heyas: new Map([["h1", heya]]),
-    } as any);
+    });
 
     const impact = adjustKoenkaiBandToPrestige(world);
     expect(impact).toBeDefined();

@@ -14,9 +14,9 @@ describe("HeyaBrandGenerator", () => {
       const heya2 = makeMockHeya("heya-2");
       const heya3 = makeMockHeya("heya-3");
 
-      world.heyas.set(heya1.id, heya1 as any);
-      world.heyas.set(heya2.id, heya2 as any);
-      world.heyas.set(heya3.id, heya3 as any);
+      world.heyas.set(heya1.id, heya1);
+      world.heyas.set(heya2.id, heya2);
+      world.heyas.set(heya3.id, heya3);
 
       const brands = generateHeyaBrandIdentities(world.rng!, world.heyas);
 
@@ -34,7 +34,7 @@ describe("HeyaBrandGenerator", () => {
     it("assigns valid colors to each brand", () => {
       const world = makeMockWorld();
       const heya = makeMockHeya("heya-1");
-      world.heyas.set(heya.id, heya as any);
+      world.heyas.set(heya.id, heya);
 
       const brands = generateHeyaBrandIdentities(world.rng!, world.heyas);
       expect(heya.brandIdentityId).toBeDefined();
@@ -48,7 +48,7 @@ describe("HeyaBrandGenerator", () => {
     it("assigns valid crest motifs to each brand", () => {
       const world = makeMockWorld();
       const heya = makeMockHeya("heya-1");
-      world.heyas.set(heya.id, heya as any);
+      world.heyas.set(heya.id, heya);
 
       const brands = generateHeyaBrandIdentities(world.rng!, world.heyas);
       expect(heya.brandIdentityId).toBeDefined();
@@ -87,7 +87,7 @@ describe("HeyaBrandGenerator", () => {
     it("assigns valid crest styles to each brand", () => {
       const world = makeMockWorld();
       const heya = makeMockHeya("heya-1");
-      world.heyas.set(heya.id, heya as any);
+      world.heyas.set(heya.id, heya);
 
       const brands = generateHeyaBrandIdentities(world.rng!, world.heyas);
       expect(heya.brandIdentityId).toBeDefined();
@@ -99,7 +99,7 @@ describe("HeyaBrandGenerator", () => {
     it("assigns tradition level between 0 and 1", () => {
       const world = makeMockWorld();
       const heya = makeMockHeya("heya-1");
-      world.heyas.set(heya.id, heya as any);
+      world.heyas.set(heya.id, heya);
 
       const brands = generateHeyaBrandIdentities(world.rng!, world.heyas);
       expect(heya.brandIdentityId).toBeDefined();
@@ -112,7 +112,7 @@ describe("HeyaBrandGenerator", () => {
     it("links brand to heya via heyaId", () => {
       const world = makeMockWorld();
       const heya = makeMockHeya("heya-1");
-      world.heyas.set(heya.id, heya as any);
+      world.heyas.set(heya.id, heya);
 
       const brands = generateHeyaBrandIdentities(world.rng!, world.heyas);
       expect(heya.brandIdentityId).toBeDefined();
@@ -124,7 +124,7 @@ describe("HeyaBrandGenerator", () => {
     it("sets correct creation metadata", () => {
       const world = makeMockWorld();
       const heya = makeMockHeya("heya-1");
-      world.heyas.set(heya.id, heya as any);
+      world.heyas.set(heya.id, heya);
 
       const brands = generateHeyaBrandIdentities(world.rng!, world.heyas);
       expect(heya.brandIdentityId).toBeDefined();
@@ -139,8 +139,8 @@ describe("HeyaBrandGenerator", () => {
       const world2 = makeMockWorld({ seed: "test-seed-123" });
       const heya = makeMockHeya("heya-1");
 
-      world1.heyas.set(heya.id, heya as any);
-      world2.heyas.set(heya.id, heya as any);
+      world1.heyas.set(heya.id, heya);
+      world2.heyas.set(heya.id, heya);
 
       const brands1 = generateHeyaBrandIdentities(world1.rng!, world1.heyas);
       const brands2 = generateHeyaBrandIdentities(world2.rng!, world2.heyas);

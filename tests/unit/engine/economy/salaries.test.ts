@@ -4,6 +4,8 @@ import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { WorldState } from "@/engine/types/world";
 import type { HeyaUpdates } from "@/engine/tick/phases/monthly/types";
 import { createImpactBuilder, ImpactBuilder } from "@/engine/core/ImpactBuilder";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
+import type { Rank } from "@/engine/types/banzuke";
 import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 import {
   SEKITORI_OVERHEAD_MONTHLY,
@@ -47,17 +49,17 @@ describe("processHeyaEconomics", () => {
     world.rikishi.set("r-non-sekitori", nonSekitori);
 
     const rikishiMap = world.rikishi;
-    const heyaUpdates: any = { funds: heya.funds };
+    const heyaUpdates: HeyaUpdates = { funds: heya.funds };
 
     const totalBurn = processHeyaEconomics(world, heya, rikishiMap, heyaUpdates, builder);
 
     // We expect the impact builder's rikishiUpdates to have been modified
-    const impact = builder.build() as any;
+    const impact = builder.build();
 
     expect(impact.entities?.rikishiUpdates).toBeDefined();
-    expect(impact.entities.rikishiUpdates.has("r-sekitori")).toBe(true);
+    expect(impact.entities?.rikishiUpdates?.has("r-sekitori")).toBe(true);
 
-    const rUpdate = impact.entities.rikishiUpdates.get("r-sekitori");
+    const rUpdate = impact.entities?.rikishiUpdates?.get("r-sekitori");
     expect(rUpdate?.economics?.cash).toBeGreaterThan(1000);
     expect(rUpdate?.economics?.totalEarnings).toBeGreaterThan(1000);
 
@@ -96,8 +98,8 @@ describe("processHeyaEconomics — exact salary amounts", () => {
     const heyaUpdates: HeyaUpdates = {};
     processHeyaEconomics(world, heya, world.rikishi, heyaUpdates, builder);
 
-    const impact = builder.build() as any;
-    const rUpdate = impact.entities.rikishiUpdates.get("r1");
+    const impact = builder.build();
+    const rUpdate = impact.entities?.rikishiUpdates?.get("r1");
     expect(rUpdate?.economics?.cash).toBe(RANK_HIERARCHY.yokozuna.salary);
     expect(rUpdate?.economics?.totalEarnings).toBe(RANK_HIERARCHY.yokozuna.salary);
   });
@@ -128,7 +130,7 @@ describe("processHeyaEconomics — non-sekitori only roster", () => {
     expect(totalBurn).toBe(expectedOverhead);
 
     // No rikishi updates (no sekitori salaries to credit)
-    const impact = builder.build() as any;
+    const impact = builder.build();
     expect(impact.entities?.rikishiUpdates).toBeUndefined();
   });
 });
@@ -167,16 +169,16 @@ describe("processHeyaEconomics — missing economics object", () => {
       rikishiIds: ["r1"],
     });
     const r = MockFactory.createRikishi("r1", { rank: "ozeki" });
-    // Ensure economics is undefined
-    (r as any).economics = undefined;
+    // Ensure economics is absent — exercises the defensive default path
+    delete r.economics;
     world.rikishi.set("r1", r);
 
     const builder = createImpactBuilder("test");
     const heyaUpdates: HeyaUpdates = {};
     processHeyaEconomics(world, heya, world.rikishi, heyaUpdates, builder);
 
-    const impact = builder.build() as any;
-    const rUpdate = impact.entities.rikishiUpdates.get("r1");
+    const impact = builder.build();
+    const rUpdate = impact.entities?.rikishiUpdates?.get("r1");
     expect(rUpdate?.economics?.cash).toBe(RANK_HIERARCHY.ozeki.salary);
     expect(rUpdate?.economics?.totalEarnings).toBe(RANK_HIERARCHY.ozeki.salary);
   });
@@ -311,8 +313,8 @@ describe("processHeyaEconomics — getRikishi fallback (defensive contract)", ()
     expect(totalBurn).toBe(expectedSalary + expectedOverhead);
     expect(heyaUpdates.funds).toBeUndefined(); /* overhead charged weekly via FinanceCalculator; funds untouched here */
 
-    const impact = builder.build() as any;
-    const rUpdate = impact.entities.rikishiUpdates.get("r1");
+    const impact = builder.build();
+    const rUpdate = impact.entities?.rikishiUpdates?.get("r1");
     expect(rUpdate?.economics?.cash).toBe(expectedSalary);
     expect(rUpdate?.economics?.totalEarnings).toBe(expectedSalary);
   });
@@ -337,8 +339,9 @@ describe("processHeyaEconomics — unknown rank fallback overhead (target behavi
       rikishiIds: ["r-bad-rank"],
     });
     const r = MockFactory.createRikishi("r-bad-rank", { rank: "makushita" });
-    // Cast to invalid rank string not in RANK_HIERARCHY
-    (r as any).rank = "bogus_rank";
+    // Deliberate malformed input: rank string rejected by the codec layer —
+    // exercises the defensive fallback-overhead path.
+    r.rank = malformedInput<Rank>("bogus_rank", "codec-rejected rank string must not become a free rider");
     world.rikishi.set("r-bad-rank", r);
 
     const builder = createImpactBuilder("test");
@@ -349,7 +352,7 @@ describe("processHeyaEconomics — unknown rank fallback overhead (target behavi
     expect(heyaUpdates.funds).toBeUndefined(); /* overhead charged weekly via FinanceCalculator; funds untouched here */
 
     // No salary credited (not recognized as sekitori)
-    const impact = builder.build() as any;
+    const impact = builder.build();
     expect(impact.entities?.rikishiUpdates).toBeUndefined();
   });
 
@@ -371,7 +374,7 @@ describe("processHeyaEconomics — unknown rank fallback overhead (target behavi
       },
     });
     const bad = MockFactory.createRikishi("r-bad-rank", { rank: "makushita" });
-    (bad as any).rank = "bogus_rank";
+    bad.rank = malformedInput<Rank>("bogus_rank", "codec-rejected rank string must not become a free rider");
     world.rikishi.set("r-valid", valid);
     world.rikishi.set("r-bad-rank", bad);
 
@@ -425,8 +428,8 @@ describe("processHeyaEconomics — duplicate rikishiIds (target behavior: dedupe
     expect(totalBurn).toBe(expectedSalary + expectedOverhead);
     expect(heyaUpdates.funds).toBeUndefined(); /* overhead charged weekly via FinanceCalculator; funds untouched here */
 
-    const impact = builder.build() as any;
-    const rUpdate = impact.entities.rikishiUpdates.get("r1");
+    const impact = builder.build();
+    const rUpdate = impact.entities?.rikishiUpdates?.get("r1");
     expect(rUpdate?.economics?.cash).toBe(expectedSalary);
     expect(rUpdate?.economics?.totalEarnings).toBe(expectedSalary);
   });
@@ -482,14 +485,14 @@ describe("processHeyaEconomics — mixed-rank roster (multiple sekitori + non-se
     expect(totalBurn).toBe(expectedSalaries + expectedOverhead);
     expect(heyaUpdates.funds).toBeUndefined(); /* overhead charged weekly via FinanceCalculator; funds untouched here */
 
-    const impact = builder.build() as any;
+    const impact = builder.build();
     for (const id of ["r-yoko", "r-juryo", "r-komu"]) {
-      const rUpdate = impact.entities.rikishiUpdates.get(id);
+      const rUpdate = impact.entities?.rikishiUpdates?.get(id);
       expect(rUpdate).toBeDefined();
       expect(rUpdate?.economics?.cash).toBeGreaterThan(0);
     }
     // Non-sekitori should have no salary update
-    expect(impact.entities.rikishiUpdates.has("r-ms")).toBe(false);
+    expect(impact.entities?.rikishiUpdates?.has("r-ms")).toBe(false);
   });
 });
 

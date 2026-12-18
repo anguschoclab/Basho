@@ -1,65 +1,88 @@
 import { describe, it, expect } from "vitest";
 import { concludeBashoCompetition } from "@/engine/lifecycle/CompetitionService";
-import { WorldState } from "@/engine/types/world";
+import {
+  makeMockBasho,
+  makeMockHeya,
+  makeMockWorld,
+  mockOyakata,
+  mockRikishi,
+} from "@tests/unit/engine/utils";
+import type { WorldState } from "@/engine/types/world";
+import type { MediaState } from "@/engine/types/media";
+import type { HistoryIndex, RikishiHistoryEntry } from "@/engine/history/historyIndex";
 
 describe("Yokozuna Promotion Logic", () => {
   const mockRikishiId = "ozeki-1";
 
+  const yushoEntry = (
+    bashoKey: `${number}-${1 | 2 | 3 | 4 | 5 | 6}`,
+    year: number,
+    bashoNumber: 1 | 2 | 3 | 4 | 5 | 6,
+    yusho = true
+  ): RikishiHistoryEntry => ({
+    bashoKey,
+    year,
+    bashoNumber,
+    rikishiId: mockRikishiId,
+    yusho,
+    junYusho: false,
+  });
+
   const createMockWorld = (yushosInPast: number, heat: number): WorldState => {
-    const rikishi = new Map([
-      [
-        mockRikishiId,
-        {
-          id: mockRikishiId,
-          shikona: "Ozeki Taro",
-          rank: "ozeki",
-          heyaId: "heya-1",
-          isRetired: false,
-        } as any,
-      ],
-    ]);
-
-    const historyIndex = {
+    const entries = Array.from({ length: yushosInPast }).map((_, i) =>
+      yushoEntry(`2025-${i + 1}` as `${number}-${1 | 2 | 3 | 4 | 5 | 6}`, 2025, (i + 1) as 1 | 2 | 3 | 4 | 5 | 6)
+    );
+    const historyIndex: HistoryIndex = {
       version: "1.0.0",
-      rikishi: {
-        [mockRikishiId]: Array.from({ length: yushosInPast }).map((_, i) => ({
-          bashoKey: `2025-${i + 1}` as any,
-          yusho: true,
-          rikishiId: mockRikishiId,
-        })),
-      },
-    } as any;
+      bashoKeys: [],
+      basho: {},
+      banzukeByBasho: {},
+      rikishi: { [mockRikishiId]: entries },
+      lastSeenBashoForRikishi: {},
+    };
 
-    const mediaState = {
-      mediaHeat: {
-        [mockRikishiId]: heat,
-      },
+    const mediaState: MediaState = {
+      version: "1.0.0",
+      headlines: [],
+      mediaHeat: { [mockRikishiId]: heat },
       heyaPressure: {},
-    } as any;
+      bashoStreaks: {},
+      streakHeadlinesFired: {},
+      promoWatchFired: {},
+      retirementWatchFired: {},
+      titleRaceDayFired: {},
+      injuryWithdrawalFired: {},
+      mediaHeatHistory: {},
+      absenceAnnouncements: [],
+    };
 
-    return {
+    return makeMockWorld({
       year: 2025,
-      rikishi,
-      activeRikishiIds: new Set([mockRikishiId]),
-      history: { ledger: [], historyIndex },
-      economy: { mediaState },
-      competition: {
-        basho: {
-          bashoName: "hatsu",
-          bashoNumber: 1,
-          standings: new Map([[mockRikishiId, { wins: 15, losses: 0 }]]),
-          matches: [],
-        },
-      } as any,
-      heyas: new Map([
-        ["heya-1", { id: "heya-1", name: "Test Stable", oyakataId: "oyakata-1" } as any],
+      rikishi: new Map([
+        [
+          mockRikishiId,
+          mockRikishi(mockRikishiId, {
+            shikona: "Ozeki Taro",
+            rank: "ozeki",
+            heyaId: "heya-1",
+            isRetired: false,
+          }),
+        ],
       ]),
-      oyakata: new Map([["oyakata-1", { id: "oyakata-1", age: 50, name: "Test Oyakata" } as any]]),
-      calendar: { month: 1, bashoNumber: 1 },
-      events: { version: "1.0.0", log: [], dedupe: {} },
-      runtime: {},
-      recruitment: {},
-    } as any;
+      currentBasho: makeMockBasho({
+        bashoName: "hatsu",
+        bashoNumber: 1,
+        standings: new Map([[mockRikishiId, { wins: 15, losses: 0 }]]),
+        matches: [],
+      }),
+      heyas: new Map([
+        ["heya-1", makeMockHeya("heya-1", { name: "Test Stable", oyakataId: "oyakata-1" })],
+      ]),
+      oyakata: new Map([["oyakata-1", mockOyakata("oyakata-1", { age: 50, name: "Test Oyakata" })]]),
+      historyIndex,
+      economy: { mediaState },
+      calendar: { currentWeek: 1, month: 1 },
+    });
   };
 
   it("should trigger favorable deliberation for Ozeki with 2 consecutive Yushos and high heat", () => {
@@ -67,8 +90,8 @@ describe("Yokozuna Promotion Logic", () => {
 
     // For this test, we'll pre-populate the historyIndex with 2 yushos to simulate the "current + past" state
     world.history.historyIndex!.rikishi[mockRikishiId] = [
-      { bashoKey: "2024-6", yusho: true, rikishiId: mockRikishiId } as any,
-      { bashoKey: "2025-1", yusho: true, rikishiId: mockRikishiId } as any,
+      yushoEntry("2024-6", 2024, 6),
+      yushoEntry("2025-1", 2025, 1),
     ];
 
     const impact = concludeBashoCompetition(world);
@@ -82,8 +105,8 @@ describe("Yokozuna Promotion Logic", () => {
   it("should trigger controversial deliberation for Ozeki with 2 consecutive Yushos but low heat", () => {
     const world = createMockWorld(1, 40); // 1 past yusho, 40 heat
     world.history.historyIndex!.rikishi[mockRikishiId] = [
-      { bashoKey: "2024-6", yusho: true, rikishiId: mockRikishiId } as any,
-      { bashoKey: "2025-1", yusho: true, rikishiId: mockRikishiId } as any,
+      yushoEntry("2024-6", 2024, 6),
+      yushoEntry("2025-1", 2025, 1),
     ];
 
     const impact = concludeBashoCompetition(world);
@@ -96,7 +119,7 @@ describe("Yokozuna Promotion Logic", () => {
   it("should NOT trigger deliberation if stats are insufficient", () => {
     const world = createMockWorld(0, 90); // 0 past yushos, high heat
     world.history.historyIndex!.rikishi[mockRikishiId] = [
-      { bashoKey: "2025-1", yusho: false, junYusho: false, rikishiId: mockRikishiId } as any,
+      yushoEntry("2025-1", 2025, 1, false),
     ];
 
     const impact = concludeBashoCompetition(world);
