@@ -3,22 +3,24 @@ import { readFileSync } from "node:fs";
 import { onBoutResolvedEconomics } from "@/engine/economy/economics";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { KENSHO_SPLIT, KENSHO_AMOUNT_PER_ENVELOPE } from "@/constants/engine/economic";
-import { makeMockHeya, makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockHeya, makeMockWorld, mockRikishi, mockBoutResult } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 import type { BoutResult, MatchSchedule } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 function makeBoutContext(winner: Rikishi, loser: Rikishi, kenshoEnvelopes: number) {
   const match: MatchSchedule = {
-    rikishiIdEast: winner.id,
-    rikishiIdWest: loser.id,
-    division: "makuuchi",
+    boutId: "bout-kensho",
+    eastRikishiId: winner.id,
+    westRikishiId: loser.id,
     day: 1,
-  } as any;
-  const result: BoutResult = {
+  };
+  const result: BoutResult = mockBoutResult({
     winner: "east",
+    winnerRikishiId: winner.id,
+    loserRikishiId: loser.id,
     kenshoEnvelopes,
-  } as any;
+  });
   return {
     match,
     result,
@@ -51,7 +53,7 @@ describe("Kensho split — real JSA model (post-May-2025)", () => {
         totalEarnings: 0,
         currentBashoEarnings: 0,
         popularity: 50,
-      } as any,
+      },
     });
     const loser = mockRikishi("l1", {
       rank: "maegashira",
@@ -87,7 +89,7 @@ describe("Kensho split — real JSA model (post-May-2025)", () => {
         totalEarnings: 0,
         currentBashoEarnings: 0,
         popularity: 50,
-      } as any,
+      },
     });
     const loser = mockRikishi("l1", {
       rank: "maegashira",
@@ -123,7 +125,7 @@ describe("Kensho split — real JSA model (post-May-2025)", () => {
         totalEarnings: 0,
         currentBashoEarnings: 0,
         popularity: 50,
-      } as any,
+      },
     });
     const loser = mockRikishi("l1", {
       rank: "maegashira",
@@ -173,7 +175,7 @@ describe("Kensho split — real JSA model (post-May-2025)", () => {
         totalEarnings: 0,
         currentBashoEarnings: 0,
         popularity: 50,
-      } as any,
+      },
     });
     const loser = mockRikishi("l1", {
       rank: "maegashira",
@@ -209,7 +211,7 @@ describe("Kensho split — real JSA model (post-May-2025)", () => {
         totalEarnings: 200_000,
         currentBashoEarnings: 10_000,
         popularity: 50,
-      } as any,
+      },
     });
     const loser = mockRikishi("l1", {
       rank: "maegashira",
@@ -245,7 +247,7 @@ describe("Kensho split — real JSA model (post-May-2025)", () => {
         totalEarnings: 0,
         currentBashoEarnings: 0,
         popularity: 50,
-      } as any,
+      },
     });
     const loser = mockRikishi("l1", {
       rank: "juryo",

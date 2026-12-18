@@ -21,12 +21,12 @@ if (!mockGlobal.self) {
 
 afterAll(() => {
   if (originalPostMessage === undefined) {
-    delete (globalThis as any).postMessage;
+    delete (globalThis as { postMessage?: unknown }).postMessage;
   } else {
     mockGlobal.postMessage = originalPostMessage;
   }
   if (originalOnmessage === undefined) {
-    delete (globalThis as any).onmessage;
+    delete (globalThis as { onmessage?: unknown }).onmessage;
   } else {
     mockGlobal.onmessage = originalOnmessage;
   }
@@ -78,7 +78,7 @@ describe("P3.3: syncAndDigest helper", () => {
   });
 
   it("TICK_DAY emits both TICK_COMPLETED and WORLD_UPDATED (syncAndDigest)", async () => {
-    await sendCommand({ type: "START_WORLD", seed: "test-helper", playerHeyaId: "h1" } as any);
+    await sendCommand({ type: "START_WORLD", seed: "test-helper", playerHeyaId: "h1" });
     mockPostMessage.mockClear();
 
     await sendCommand({ type: "TICK_DAY" });
@@ -90,7 +90,7 @@ describe("P3.3: syncAndDigest helper", () => {
   });
 
   it("TICK_MULTIPLE_DAYS emits both TICK_COMPLETED and WORLD_UPDATED", async () => {
-    await sendCommand({ type: "START_WORLD", seed: "test-helper2", playerHeyaId: "h1" } as any);
+    await sendCommand({ type: "START_WORLD", seed: "test-helper2", playerHeyaId: "h1" });
     mockPostMessage.mockClear();
 
     await sendCommand({ type: "TICK_MULTIPLE_DAYS", days: 3 });
@@ -118,7 +118,7 @@ describe("T1: WORLD_UPDATED precedes completion/digest events", () => {
   }
 
   it("TICK_DAY posts WORLD_UPDATED before TICK_COMPLETED", async () => {
-    await sendCommand({ type: "START_WORLD", seed: "order-tick", playerHeyaId: "h1" } as any);
+    await sendCommand({ type: "START_WORLD", seed: "order-tick", playerHeyaId: "h1" });
     mockPostMessage.mockClear();
 
     await sendCommand({ type: "TICK_DAY" });
@@ -135,7 +135,7 @@ describe("T1: WORLD_UPDATED precedes completion/digest events", () => {
   });
 
   it("TICK_MULTIPLE_DAYS posts WORLD_UPDATED before TICK_COMPLETED", async () => {
-    await sendCommand({ type: "START_WORLD", seed: "order-multi", playerHeyaId: "h1" } as any);
+    await sendCommand({ type: "START_WORLD", seed: "order-multi", playerHeyaId: "h1" });
     mockPostMessage.mockClear();
 
     await sendCommand({ type: "TICK_MULTIPLE_DAYS", days: 2 });
@@ -155,14 +155,14 @@ describe("T1: WORLD_UPDATED precedes completion/digest events", () => {
     const world = MockFactory.createWorld({ seed: "order-nontick" });
     world.playerHeyaId = "heya-p";
     world.heyas.set("heya-p", MockFactory.createHeya("heya-p", { funds: 5_000_000 }));
-    await sendCommand({ type: "LOAD_WORLD", clientRevision: 0, world } as any);
+    await sendCommand({ type: "LOAD_WORLD", clientRevision: 0, world });
     mockPostMessage.mockClear();
 
     await sendCommand({
       type: "SET_RITUAL_POLICY",
       heyaId: "heya-p",
       policy: { observance: "casual", weeklyBudgetYen: 1000 },
-    } as any);
+    });
 
     const types = postedTypes();
     const worldIdx = types.indexOf("WORLD_UPDATED");

@@ -1,20 +1,14 @@
 import { describe, it, expect } from "vitest";
 import { updateBanzuke } from "@/engine/banzuke/banzukeOps";
-import type { BanzukeEntry, BashoPerformance, RankPosition } from "@/engine/types/banzuke";
+import type { BanzukeEntry, BashoPerformance, Division, RankPosition } from "@/engine/types/banzuke";
 import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
 
 function makeEntry(
   id: string,
-  rank: string,
-  rankNumber: number | undefined,
-  side: "east" | "west",
-  division: string = "makuuchi"
+  position: RankPosition,
+  division: Division = "makuuchi"
 ): BanzukeEntry {
-  return {
-    rikishiId: id,
-    position: { rank: rank as any, rankNumber, side } as RankPosition,
-    division: division as any,
-  } as BanzukeEntry;
+  return { rikishiId: id, position, division };
 }
 
 describe("ozeki demotion flow — demoted ozeki not re-seated in ozeki slot", () => {
@@ -22,24 +16,24 @@ describe("ozeki demotion flow — demoted ozeki not re-seated in ozeki slot", ()
     // 2 ozeki: one stays (o1), one is demoted (o2)
     // The demoted ozeki (o2) should NOT appear in an ozeki slot in the new banzuke
     const entries: BanzukeEntry[] = [
-      makeEntry("o1", "ozeki", undefined, "east"),
-      makeEntry("o2", "ozeki", undefined, "west"),
-      makeEntry("s1", "sekiwake", undefined, "east"),
-      makeEntry("s2", "sekiwake", undefined, "west"),
-      makeEntry("k1", "komusubi", undefined, "east"),
-      makeEntry("k2", "komusubi", undefined, "west"),
-      makeEntry("m1", "maegashira", 1, "east"),
-      makeEntry("m2", "maegashira", 2, "west"),
-      makeEntry("m3", "maegashira", 3, "east"),
-      makeEntry("m4", "maegashira", 4, "west"),
+      makeEntry("o1", { rank: "ozeki", side: "east" }),
+      makeEntry("o2", { rank: "ozeki", side: "west" }),
+      makeEntry("s1", { rank: "sekiwake", side: "east" }),
+      makeEntry("s2", { rank: "sekiwake", side: "west" }),
+      makeEntry("k1", { rank: "komusubi", side: "east" }),
+      makeEntry("k2", { rank: "komusubi", side: "west" }),
+      makeEntry("m1", { rank: "maegashira", rankNumber: 1, side: "east" }),
+      makeEntry("m2", { rank: "maegashira", rankNumber: 2, side: "west" }),
+      makeEntry("m3", { rank: "maegashira", rankNumber: 3, side: "east" }),
+      makeEntry("m4", { rank: "maegashira", rankNumber: 4, side: "west" }),
     ];
 
     // o2 has a second consecutive make-koshi → demoted
     const perfById = new Map<string, BashoPerformance>([
-      ["o1", { wins: 10, losses: 5, absences: 0 } as any],
-      ["o2", { wins: 5, losses: 10, absences: 0 } as any],
-      ["s1", { wins: 8, losses: 7, absences: 0 } as any],
-      ["s2", { wins: 8, losses: 7, absences: 0 } as any],
+      ["o1", { rikishiId: "o1", wins: 10, losses: 5, absences: 0 }],
+      ["o2", { rikishiId: "o2", wins: 5, losses: 10, absences: 0 }],
+      ["s1", { rikishiId: "s1", wins: 8, losses: 7, absences: 0 }],
+      ["s2", { rikishiId: "s2", wins: 8, losses: 7, absences: 0 }],
     ]);
 
     const world = makeMockWorld();
@@ -52,8 +46,8 @@ describe("ozeki demotion flow — demoted ozeki not re-seated in ozeki slot", ()
       world.rikishi.set(
         e.rikishiId,
         mockRikishi(e.rikishiId, {
-          rank: e.position.rank as any,
-          division: e.division as any,
+          rank: e.position.rank,
+          division: e.division,
           heyaId: "heya-1",
         })
       );

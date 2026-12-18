@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { applyRivalryToRikishi } from "@/engine/bout/boutResolver";
 import { mockRikishi } from "@tests/unit/engine/utils";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
+import type { RikishiStats } from "@/engine/types/rikishi";
 
 describe("applyRivalryToRikishi — falsy zero stat handling", () => {
   it("zero stats are preserved (not defaulted to 50)", () => {
@@ -32,14 +34,24 @@ describe("applyRivalryToRikishi — falsy zero stat handling", () => {
   it("undefined stats fall back to DEFAULT_STAT_VALUE (50)", () => {
     // mockRikishi defaults stats to 50, so we need to craft one with undefined stats
     const r = mockRikishi("undefined-stats", { condition: 100 });
-    // Delete stat fields to simulate undefined
-    delete (r.stats as any).power;
-    delete (r.stats as any).speed;
-    delete (r.stats as any).technique;
-    delete (r.stats as any).mental;
-    delete (r.stats as any).balance;
-    delete (r.stats as any).stamina;
-    delete (r.stats as any).aggression;
+    // Deliberate malformed input: legacy saves may lack stat fields —
+    // exercises the DEFAULT_STAT_VALUE fallback path.
+    const statsPartial: Partial<RikishiStats> = { ...r.stats };
+    for (const key of [
+      "power",
+      "speed",
+      "technique",
+      "mental",
+      "balance",
+      "stamina",
+      "aggression",
+    ] as const) {
+      delete statsPartial[key];
+    }
+    r.stats = malformedInput<RikishiStats>(
+      statsPartial,
+      "legacy save missing stat fields must fall back to DEFAULT_STAT_VALUE"
+    );
 
     const result = applyRivalryToRikishi(r, { heat: 0, spite: 0 });
 

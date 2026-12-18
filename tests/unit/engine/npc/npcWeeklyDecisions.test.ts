@@ -3,13 +3,27 @@ import { makeNPCWeeklyDecision } from "@/engine/npc/weekly";
 import * as PersonaService from "@/engine/npc/personas/NPCPersonaService";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { Id } from "@/engine/types/common";
+import type { NPCPersona } from "@/engine/npc/personas/NPCPersonaService";
 
 vi.mock("@/engine/npc/personas/NPCPersonaService", () => ({
   getManagerPersona: vi.fn(),
 }));
 
-const basePersona = {
+const basePersona: NPCPersona = {
   perception: {
+    heyaId: "heya-1",
+    heyaName: "Test Heya",
+    generatedAtWeek: 1,
+    generatedAtYear: 1990,
+    statureBand: "established",
+    prestigeBand: "respected",
+    koenkaiBand: "moderate",
+    complianceState: "compliant",
+    governancePressureBand: "none",
+    stableMediaHeatBand: "warm",
+    rivalryPressureBand: "dormant",
+    alignmentScore: 0.5,
+    styleBias: "neutral",
     moraleBand: "neutral",
     runwayBand: "comfortable",
     rosterSize: 5,
@@ -17,6 +31,7 @@ const basePersona = {
     welfareRiskBand: "safe",
     rikishiPerceptions: [],
   },
+  flags: { welfareHawk: false, disciplineHawk: false, publicityHawk: false, nepotist: false },
   riskAppetite: 0.5,
   welfareDiscipline: 0.5,
   mood: "content",
@@ -35,7 +50,7 @@ describe("NPC Weekly Decisions — promotion awareness", () => {
   let oyakata: ReturnType<typeof MockFactory.createOyakata>;
 
   beforeEach(() => {
-    vi.mocked(PersonaService.getManagerPersona).mockReturnValue(basePersona as any);
+    vi.mocked(PersonaService.getManagerPersona).mockReturnValue(basePersona);
     world = MockFactory.createWorld({ week: 1, year: 1990 });
     heya = MockFactory.createHeya(heyaId, { oyakataId });
     oyakata = MockFactory.createOyakata(oyakataId, { heyaId, archetype: "traditionalist" });
@@ -51,7 +66,7 @@ describe("NPC Weekly Decisions — promotion awareness", () => {
     });
     world.rikishi.set("r1", r1);
     heya.rikishiIds = ["r1"];
-    world.competition.ozekiKadoban = { r1: { isKadoban: true } } as any;
+    world.competition.ozekiKadoban = { r1: { isKadoban: true, consecutiveMakeKoshi: 1 } };
 
     const decision = makeNPCWeeklyDecision(world, heyaId);
     expect(decision.individualProtects).toContain("r1");
@@ -109,7 +124,7 @@ describe("NPC Weekly Decisions — yokozuna council warning protection", () => {
   let oyakata: ReturnType<typeof MockFactory.createOyakata>;
 
   beforeEach(() => {
-    vi.mocked(PersonaService.getManagerPersona).mockReturnValue(basePersona as any);
+    vi.mocked(PersonaService.getManagerPersona).mockReturnValue(basePersona);
     world = MockFactory.createWorld({ week: 1, year: 1990 });
     heya = MockFactory.createHeya(heyaId, { oyakataId });
     oyakata = MockFactory.createOyakata(oyakataId, { heyaId, archetype: "traditionalist" });
@@ -153,7 +168,7 @@ describe("NPC Weekly Decisions — yokozuna council warning protection", () => {
         rosterStrengthBand: "dominant",
       },
       riskAppetite: 0.9,
-    } as any);
+    });
 
     const decision = makeNPCWeeklyDecision(world, heyaId);
     // Furious forces punishing, then yokozuna protection should reduce to intensive or balanced
@@ -202,7 +217,7 @@ describe("NPC Weekly Decisions — injury risk reduction", () => {
   let oyakata: ReturnType<typeof MockFactory.createOyakata>;
 
   beforeEach(() => {
-    vi.mocked(PersonaService.getManagerPersona).mockReturnValue(basePersona as any);
+    vi.mocked(PersonaService.getManagerPersona).mockReturnValue(basePersona);
     world = MockFactory.createWorld({ week: 1, year: 1990 });
     heya = MockFactory.createHeya(heyaId, { oyakataId });
     oyakata = MockFactory.createOyakata(oyakataId, { heyaId, archetype: "traditionalist" });
@@ -232,7 +247,7 @@ describe("NPC Weekly Decisions — injury risk reduction", () => {
         rosterStrengthBand: "dominant",
       },
       riskAppetite: 0.9,
-    } as any);
+    });
 
     const decision = makeNPCWeeklyDecision(world, heyaId);
     // Furious forces punishing, then injury risk should reduce it
@@ -267,7 +282,7 @@ describe("NPC Weekly Decisions — mood override", () => {
         ...basePersona.perception,
         welfareRiskBand: "critical",
       },
-    } as any);
+    });
 
     const world = MockFactory.createWorld({ week: 1, year: 1990 });
     const heya = MockFactory.createHeya(heyaId, { oyakataId });

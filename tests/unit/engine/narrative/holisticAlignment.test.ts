@@ -10,8 +10,33 @@ import { MOMENTUM_NARRATIVE_THRESHOLD } from "@/constants/engine/generation";
 import type { BoutResult, BashoName } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
-import type { BashoPerformance, BanzukeEntry } from "@/engine/types/banzuke";
+import type { BashoPerformance, BanzukeEntry, NumberedRank } from "@/engine/types/banzuke";
+import type { CareerSnapshot } from "@/engine/types/history";
 import type { CombatArchetype } from "@/engine/types/combat";
+
+
+function makeSnapshot(overrides: Partial<CareerSnapshot> = {}): CareerSnapshot {
+  return {
+    id: overrides.id ?? "snap-1",
+    bashoId: overrides.bashoId ?? "basho-2024-01",
+    year: overrides.year ?? 2024,
+    month: overrides.month ?? 1,
+    bashoName: overrides.bashoName ?? "hatsu",
+    rank: overrides.rank ?? "maegashira",
+    division: overrides.division ?? "makuuchi",
+    rankNumber: overrides.rankNumber ?? 5,
+    side: overrides.side ?? "east",
+    wins: overrides.wins ?? 8,
+    losses: overrides.losses ?? 7,
+    absences: overrides.absences ?? 0,
+    isYusho: overrides.isYusho ?? false,
+    isJunYusho: overrides.isJunYusho ?? false,
+    specialPrizes: overrides.specialPrizes ?? { shukunsho: false, kantosho: false, ginosho: false },
+    weight: overrides.weight ?? 150,
+    momentum: overrides.momentum ?? 0,
+    ...overrides,
+  };
+}
 
 function makeBoutResult(overrides: Partial<BoutResult> = {}): BoutResult {
   return {
@@ -210,9 +235,9 @@ describe("Holistic System Alignment — 10 Gaps", () => {
         rank: "ozeki",
         birthYear: 1980,
         careerHistory: [
-          { rank: "maegashira", division: "makuuchi", isYusho: false, wins: 8, losses: 7 },
-          { rank: "ozeki", division: "makuuchi", isYusho: true, wins: 13, losses: 2 },
-        ] as any,
+          makeSnapshot({ rank: "maegashira", division: "makuuchi", isYusho: false, wins: 8, losses: 7 }),
+          makeSnapshot({ rank: "ozeki", division: "makuuchi", isYusho: true, wins: 13, losses: 2 }),
+        ],
         pressPersona: "stoic",
       });
       const world = makeMockWorld({
@@ -232,8 +257,8 @@ describe("Holistic System Alignment — 10 Gaps", () => {
         rank: "yokozuna",
         birthYear: 1975,
         careerHistory: [
-          { rank: "yokozuna", division: "makuuchi", isYusho: true, wins: 14, losses: 1 },
-        ] as any,
+          makeSnapshot({ rank: "yokozuna", division: "makuuchi", isYusho: true, wins: 14, losses: 1 }),
+        ],
       });
       const world = makeMockWorld({
         rikishi: new Map([[rikishi.id, rikishi]]),
@@ -307,15 +332,8 @@ describe("Holistic System Alignment — 10 Gaps", () => {
         rankNumber: 3,
         sanyakuPromotionThisBasho: true,
         careerHistory: [
-          {
-            rank: "maegashira",
-            division: "makuuchi",
-            isYusho: false,
-            wins: 11,
-            losses: 4,
-            rankNumber: 5,
-          },
-        ] as any,
+          makeSnapshot({ rank: "maegashira", division: "makuuchi", isYusho: false, wins: 11, losses: 4, rankNumber: 5 }),
+        ],
       });
       const west = mockRikishi("r-west", { shikona: "Opponent" });
       const world = makeWorld(east, west);
@@ -330,12 +348,12 @@ describe("Holistic System Alignment — 10 Gaps", () => {
 
   // ── Gap 6: Comeback wins and edge crisis in promotion scoring ──
   describe("Gap 6: Comeback wins and edge crisis in promotion scoring", () => {
-    function makeBanzukeEntry(rikishiId: string, rank: string): BanzukeEntry {
+    function makeBanzukeEntry(rikishiId: string, rank: NumberedRank): BanzukeEntry {
       return {
         rikishiId,
         division: "makuuchi",
-        position: { rank: rank as any, rankNumber: 5, side: "east" },
-      } as BanzukeEntry;
+        position: { rank, rankNumber: 5, side: "east" },
+      };
     }
 
     const rng = () => rngFromSeed("gap6", "banzuke", "committee");
@@ -420,7 +438,7 @@ describe("Holistic System Alignment — 10 Gaps", () => {
       const result = makeBoutResult({
         inBoutInjury: {
           rikishiId: "r-east",
-          area: "knee" as any,
+          area: "knee",
           severity: "moderate",
           triggerEvent: "tachiai_collision",
         },
@@ -452,7 +470,7 @@ describe("Holistic System Alignment — 10 Gaps", () => {
       const result = makeBoutResult({
         inBoutInjury: {
           rikishiId: "r-east",
-          area: "shoulder" as any,
+          area: "shoulder",
           severity: "serious",
           triggerEvent: "throw",
         },
@@ -482,7 +500,7 @@ describe("Holistic System Alignment — 10 Gaps", () => {
       const result = makeBoutResult({
         inBoutInjury: {
           rikishiId: "r-east",
-          area: "finger" as any,
+          area: "wrist",
           severity: "minor",
           triggerEvent: "grip_battle",
         },

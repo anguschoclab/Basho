@@ -25,17 +25,17 @@ if (!mockGlobal.self) {
 
 afterAll(() => {
   if (originalPostMessage === undefined) {
-    delete (globalThis as any).postMessage;
+    delete (globalThis as { postMessage?: unknown }).postMessage;
   } else {
     mockGlobal.postMessage = originalPostMessage;
   }
   if (originalOnmessage === undefined) {
-    delete (globalThis as any).onmessage;
+    delete (globalThis as { onmessage?: unknown }).onmessage;
   } else {
     mockGlobal.onmessage = originalOnmessage;
   }
   if (originalSelf === undefined) {
-    delete (globalThis as any).self;
+    delete (globalThis as { self?: unknown }).self;
   } else {
     mockGlobal.self = originalSelf;
   }
@@ -64,7 +64,7 @@ vi.mock("@/engine/tick/tickOrchestrator", () => ({
 await import("@/engine/worker/engine.worker");
 
 function makeWorldWithTutorial(tutorialState: any = createDefaultTutorialState()): WorldState {
-  return makeMockWorld({ tutorialState } as any);
+  return makeMockWorld({ tutorialState });
 }
 
 describe("engine.worker — ADVANCE_TUTORIAL_STEP / SET_TUTORIAL_FLAG / COMPLETE_TUTORIAL", () => {
@@ -99,7 +99,7 @@ describe("engine.worker — ADVANCE_TUTORIAL_STEP / SET_TUTORIAL_FLAG / COMPLETE
   });
 
   it("ADVANCE_TUTORIAL_STEP creates default tutorialState if missing", async () => {
-    const world = makeMockWorld({} as any);
+    const world = makeMockWorld({});
     await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
@@ -135,7 +135,7 @@ describe("engine.worker — ADVANCE_TUTORIAL_STEP / SET_TUTORIAL_FLAG / COMPLETE
   });
 
   it("SET_TUTORIAL_FLAG is a no-op when tutorialState is missing", async () => {
-    const world = makeMockWorld({} as any);
+    const world = makeMockWorld({});
     await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 
@@ -174,7 +174,7 @@ describe("engine.worker — ADVANCE_TUTORIAL_STEP / SET_TUTORIAL_FLAG / COMPLETE
   });
 
   it("COMPLETE_TUTORIAL creates default tutorialState if missing", async () => {
-    const world = makeMockWorld({} as any);
+    const world = makeMockWorld({});
     await triggerMessage({ type: "LOAD_WORLD", clientRevision: 0, world });
     vi.clearAllMocks();
 

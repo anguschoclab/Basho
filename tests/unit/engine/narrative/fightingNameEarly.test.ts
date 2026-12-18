@@ -4,25 +4,10 @@ import {
   getEarlyShikonaMotivationBoost,
 } from "@/engine/generation/FightingNameEarly";
 import { mockRikishi } from "@tests/unit/engine/utils";
-import type { SeededRNG } from "@/engine/core/rng";
+import { SeededRNG } from "@/engine/core/rng";
 
 function mockRng(seed: string): SeededRNG {
-  let state = 0;
-  for (const c of seed) state = (state * 31 + c.charCodeAt(0)) & 0x7fffffff;
-  const next = () => {
-    state = (state * 1103515245 + 12345) & 0x7fffffff;
-    return state / 0x7fffffff;
-  };
-  return {
-    seed,
-    next,
-    gaussian: (m: number, s: number) => m + s * (next() * 2 - 1),
-    int: (min: number, max: number) => Math.floor(next() * (max - min + 1)) + min,
-    range: (min: number, max: number) => next() * (max - min) + min,
-    pick: <T>(arr: T[]) => arr[Math.floor(next() * arr.length)],
-    shuffle: <T>(arr: T[]) => [...arr].sort(() => next() - 0.5),
-    fork: (label: string) => mockRng(`${seed}:${label}`),
-  } as any;
+  return new SeededRNG(seed);
 }
 
 describe("Fighting Name Early System (B11)", () => {
@@ -30,7 +15,7 @@ describe("Fighting Name Early System (B11)", () => {
     const r = mockRikishi("fn-1", {
       division: "makushita",
       shikona: "TestRikishi",
-    } as any);
+    });
     const rng = mockRng("test-early-shikona-1");
 
     // Run multiple times to check it can set the flag
@@ -49,7 +34,7 @@ describe("Fighting Name Early System (B11)", () => {
     const r = mockRikishi("fn-2", {
       division: "juryo",
       shikona: "TestRikishi",
-    } as any);
+    });
     const rng = mockRng("test-early-shikona-2");
 
     for (let i = 0; i < 100; i++) {
@@ -62,7 +47,7 @@ describe("Fighting Name Early System (B11)", () => {
     const r = mockRikishi("fn-3", {
       division: "makuuchi",
       shikona: "TestRikishi",
-    } as any);
+    });
     const rng = mockRng("test-early-shikona-3");
 
     const result = maybeAssignEarlyShikona(r, rng);
@@ -73,7 +58,7 @@ describe("Fighting Name Early System (B11)", () => {
     const r = mockRikishi("fn-4", {
       division: "makushita",
       shikonaConferredEarly: true,
-    } as any);
+    });
     const rng = mockRng("test-early-shikona-4");
 
     const result = maybeAssignEarlyShikona(r, rng);
@@ -84,7 +69,7 @@ describe("Fighting Name Early System (B11)", () => {
     const r = mockRikishi("fn-5", {
       division: "makushita",
       shikonaConferredEarly: true,
-    } as any);
+    });
 
     const boost = getEarlyShikonaMotivationBoost(r);
     expect(boost).toBeGreaterThan(0);
@@ -94,7 +79,7 @@ describe("Fighting Name Early System (B11)", () => {
     const r = mockRikishi("fn-6", {
       division: "juryo",
       shikonaConferredEarly: true,
-    } as any);
+    });
 
     const boost = getEarlyShikonaMotivationBoost(r);
     expect(boost).toBe(0);
@@ -103,7 +88,7 @@ describe("Fighting Name Early System (B11)", () => {
   it("getEarlyShikonaMotivationBoost returns 0 without flag", () => {
     const r = mockRikishi("fn-7", {
       division: "makushita",
-    } as any);
+    });
 
     const boost = getEarlyShikonaMotivationBoost(r);
     expect(boost).toBe(0);

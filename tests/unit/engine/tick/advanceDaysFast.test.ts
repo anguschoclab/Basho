@@ -13,7 +13,7 @@ describe("P2.3: advanceDaysFast", () => {
     const world = makeMockWorld({
       cyclePhase: "interim",
       dayIndexGlobal: 0,
-      calendar: { month: 1, currentDay: 1, currentWeek: 1 } as any,
+      calendar: { month: 1, currentDay: 1, currentWeek: 1 },
     });
 
     const result = advanceDaysFast(world, 7);
@@ -28,7 +28,7 @@ describe("P2.3: advanceDaysFast", () => {
       // advance legitimately halts at senshuraku for the interactive
       // "End Basho" gate (V7-B14).
       runtime: { interimDaysRemaining: 60 },
-      calendar: { month: 1, currentDay: 1, currentWeek: 1 } as any,
+      calendar: { month: 1, currentDay: 1, currentWeek: 1 },
     });
 
     const result = advanceDaysFast(world, 42);
@@ -40,13 +40,13 @@ describe("P2.3: advanceDaysFast", () => {
       seed: "determinism-test",
       cyclePhase: "interim",
       dayIndexGlobal: 0,
-      calendar: { month: 1, currentDay: 1, currentWeek: 1 } as any,
+      calendar: { month: 1, currentDay: 1, currentWeek: 1 },
     });
     const world2 = makeMockWorld({
       seed: "determinism-test",
       cyclePhase: "interim",
       dayIndexGlobal: 0,
-      calendar: { month: 1, currentDay: 1, currentWeek: 1 } as any,
+      calendar: { month: 1, currentDay: 1, currentWeek: 1 },
     });
 
     const result1 = advanceDaysFast(world1, 7);
@@ -58,7 +58,7 @@ describe("P2.3: advanceDaysFast", () => {
     const world = makeMockWorld({
       cyclePhase: "interim",
       dayIndexGlobal: 0,
-      calendar: { month: 1, currentDay: 1, currentWeek: 1 } as any,
+      calendar: { month: 1, currentDay: 1, currentWeek: 1 },
     });
     const originalDayIndex = world.dayIndexGlobal;
 
@@ -72,7 +72,7 @@ describe("P2.3: advanceDaysFast", () => {
       cyclePhase: "interim",
       dayIndexGlobal: 0,
       runtime: { daysSinceLastWeeklyTick: 6 }, // tomorrow is a weekly tick so phase06 runs
-      calendar: { month: 12, currentDay: 31, currentWeek: 52 } as any,
+      calendar: { month: 12, currentDay: 31, currentWeek: 52 },
     });
 
     const result = advanceDaysFast(world, 1);
@@ -89,7 +89,7 @@ describe("P2.3: advanceDaysFast", () => {
     const world = makeMockWorld({
       cyclePhase: "active_basho",
       currentBasho: makeMockBasho({ day: 15 }),
-      calendar: { month: 1, currentDay: 10, currentWeek: 3 } as any,
+      calendar: { month: 1, currentDay: 10, currentWeek: 3 },
     });
 
     const result = advanceDaysFast(world, 10);
@@ -102,7 +102,7 @@ describe("P2.3: advanceDaysFast", () => {
     const world = makeMockWorld({
       cyclePhase: "active_basho",
       currentBasho: makeMockBasho({ day: 10 }),
-      calendar: { month: 1, currentDay: 10, currentWeek: 3 } as any,
+      calendar: { month: 1, currentDay: 10, currentWeek: 3 },
     });
 
     const result = advanceDaysFast(world, 3);

@@ -1,39 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { TrainingService } from "@/engine/training/TrainingService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { mockRikishi } from "@tests/unit/engine/utils";
-import type { WorldState } from "@/engine/types/world";
+import { mockRikishi, makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
 import type { HeyaTrainingState, IndividualFocus } from "@/engine/types/training";
-
-function makeMinimalWorld(overrides: Partial<WorldState> = {}): WorldState {
-  const rikishiMap = overrides.rikishi || new Map();
-  return {
-    rikishi: rikishiMap,
-    historicalRikishi: new Map(),
-    activeRikishiIds: new Set(Array.from(rikishiMap.keys())),
-    heyas: new Map(),
-    staff: new Map(),
-    oyakata: new Map(),
-    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-    history: [],
-    calendar: { month: 1, currentWeek: 1, currentDay: 1 },
-    year: 2025,
-    week: 1,
-    dayIndexGlobal: 0,
-    id: "world-test",
-    seed: "test",
-    cyclePhase: "interim",
-    records: {} as any,
-    settings: { archiveMode: "standard" },
-    ...overrides,
-    economy: {},
-  } as unknown as WorldState;
-}
 
 function makeTrainingState(
   heyaId: string,
-  intensity: string,
-  recovery: string,
   focusSlots: IndividualFocus[] = []
 ): Map<string, HeyaTrainingState> {
   // world.training.heyaStates is an IdMapRuntime — a real Map, not a POJO.
@@ -43,16 +15,13 @@ function makeTrainingState(
       {
         heyaId,
         activeProfile: {
-          id: "default",
-          name: "Default",
-          intensity,
-          recovery,
-          volume: "normal",
+          intensity: "balanced",
           focus: "neutral",
-        } as any,
+          styleBias: "neutral",
+          recovery: "normal",
+        },
         focusSlots,
-        weeklyHistory: [],
-      } as unknown as HeyaTrainingState,
+      },
     ],
   ]);
 }
@@ -64,29 +33,27 @@ describe("TrainingService focusSlots resolution", () => {
     const r3 = mockRikishi("r3", { heyaId: "h2", injured: true, fatigue: 60 });
 
     const h1FocusSlots: IndividualFocus[] = [
-      { rikishiId: "r1", focusType: "protect" } as IndividualFocus,
-      { rikishiId: "r2", focusType: "rebuild" } as IndividualFocus,
+      { rikishiId: "r1", focusType: "protect" },
+      { rikishiId: "r2", focusType: "rebuild" },
     ];
     const h2FocusSlots: IndividualFocus[] = [
-      { rikishiId: "r3", focusType: "protect" } as IndividualFocus,
+      { rikishiId: "r3", focusType: "protect" },
     ];
 
-    const world = makeMinimalWorld({
+    const world = makeMockWorld({
       rikishi: new Map([
         ["r1", r1],
         ["r2", r2],
         ["r3", r3],
       ]),
       heyas: new Map([
-        ["h1", { id: "h1", name: "H1", rikishiIds: ["r1", "r2"] } as any],
-        ["h2", { id: "h2", name: "H2", rikishiIds: ["r3"] } as any],
+        ["h1", makeMockHeya("h1", { name: "H1", rikishiIds: ["r1", "r2"] })],
+        ["h2", makeMockHeya("h2", { name: "H2", rikishiIds: ["r3"] })],
       ]),
-      training: {
-        heyaStates: new Map([
-          ...makeTrainingState("h1", "balanced", "normal", h1FocusSlots),
-          ...makeTrainingState("h2", "balanced", "normal", h2FocusSlots),
-        ]),
-      },
+      trainingState: new Map([
+        ...makeTrainingState("h1", h1FocusSlots),
+        ...makeTrainingState("h2", h2FocusSlots),
+      ]),
     });
 
     const impact = TrainingService.applyWeeklyTraining(world);
@@ -105,17 +72,15 @@ describe("TrainingService focusSlots resolution", () => {
     const r1 = mockRikishi("r1", { heyaId: "h1", injured: false, fatigue: 50 });
     const r2 = mockRikishi("r2", { heyaId: "h1", injured: false, fatigue: 50 });
 
-    const world = makeMinimalWorld({
+    const world = makeMockWorld({
       rikishi: new Map([
         ["r1", r1],
         ["r2", r2],
       ]),
-      heyas: new Map([["h1", { id: "h1", name: "H1", rikishiIds: ["r1", "r2"] } as any]]),
-      training: {
-        heyaStates: makeTrainingState("h1", "balanced", "normal", [
-          { rikishiId: "r1", focusType: "develop" } as IndividualFocus,
-        ]),
-      },
+      heyas: new Map([["h1", makeMockHeya("h1", { name: "H1", rikishiIds: ["r1", "r2"] })]]),
+      trainingState: makeTrainingState("h1", [
+        { rikishiId: "r1", focusType: "develop" },
+      ]),
     });
 
     const impact = TrainingService.applyWeeklyTraining(world);
@@ -130,14 +95,14 @@ describe("TrainingService focusSlots resolution", () => {
     const r1 = mockRikishi("r1", { heyaId: "h1", injured: true, fatigue: 60 });
 
     const focusSlots: IndividualFocus[] = [
-      { rikishiId: "r1", focusType: "protect" } as IndividualFocus,
-      { rikishiId: "r1", focusType: "rebuild" } as IndividualFocus,
+      { rikishiId: "r1", focusType: "protect" },
+      { rikishiId: "r1", focusType: "rebuild" },
     ];
 
-    const world = makeMinimalWorld({
+    const world = makeMockWorld({
       rikishi: new Map([["r1", r1]]),
-      heyas: new Map([["h1", { id: "h1", name: "H1", rikishiIds: ["r1"] } as any]]),
-      training: { heyaStates: makeTrainingState("h1", "balanced", "normal", focusSlots) },
+      heyas: new Map([["h1", makeMockHeya("h1", { name: "H1", rikishiIds: ["r1"] })]]),
+      trainingState: makeTrainingState("h1", focusSlots),
     });
 
     const impact = TrainingService.applyWeeklyTraining(world);
@@ -154,15 +119,15 @@ describe("TrainingService focusSlots resolution", () => {
     }
 
     const focusSlots: IndividualFocus[] = [
-      { rikishiId: "r1", focusType: "develop" } as IndividualFocus,
-      { rikishiId: "r3", focusType: "push" } as IndividualFocus,
-      { rikishiId: "r5", focusType: "protect" } as IndividualFocus,
+      { rikishiId: "r1", focusType: "develop" },
+      { rikishiId: "r3", focusType: "push" },
+      { rikishiId: "r5", focusType: "protect" },
     ];
 
-    const world = makeMinimalWorld({
+    const world = makeMockWorld({
       rikishi,
-      heyas: new Map([["h1", { id: "h1", name: "H1", rikishiIds: ids } as any]]),
-      training: { heyaStates: makeTrainingState("h1", "balanced", "normal", focusSlots) },
+      heyas: new Map([["h1", makeMockHeya("h1", { name: "H1", rikishiIds: ids })]]),
+      trainingState: makeTrainingState("h1", focusSlots),
     });
 
     const impact = TrainingService.applyWeeklyTraining(world);

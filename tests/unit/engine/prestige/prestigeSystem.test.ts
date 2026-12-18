@@ -5,6 +5,21 @@ import type { Heya } from "@/engine/types/heya";
 import { mockRikishi } from "@tests/unit/engine/utils";
 import { clearQueryCaches } from "@/engine/core/queries";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
+import type { BashoResult } from "@/engine/types/basho";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
+
+function makeLedgerEntry(overrides: Partial<BashoResult> = {}): BashoResult {
+  return {
+    id: overrides.id ?? `basho-${overrides.year ?? 2024}-${overrides.bashoNumber ?? 1}`,
+    year: overrides.year ?? 2024,
+    bashoNumber: overrides.bashoNumber ?? 1,
+    bashoName: overrides.bashoName ?? "hatsu",
+    yusho: overrides.yusho ?? "r1",
+    junYusho: overrides.junYusho ?? [],
+    prizes: overrides.prizes ?? { yushoAmount: 10_000_000, specialPrizes: 2_000_000 },
+    ...overrides,
+  };
+}
 
 describe("Prestige System", () => {
   let world: WorldState;
@@ -44,7 +59,7 @@ describe("Prestige System", () => {
       expect(bandIndex("modest")).toBe(2);
       expect(bandIndex("respected")).toBe(3);
       expect(bandIndex("elite")).toBe(4);
-      expect(bandIndex("nonexistent" as any)).toBe(-1);
+      expect(bandIndex(malformedInput("nonexistent", "unknown band names must not index"))).toBe(-1);
     });
   });
 
@@ -120,16 +135,7 @@ describe("Prestige System", () => {
       heya.rikishiIds = [r1.id];
 
       world.history.ledger = [
-        {
-          year: 2024,
-          month: 1,
-          yusho: r1.id,
-          junYusho: [],
-          ginoSho: null,
-          kantosho: null,
-          shukunsho: null,
-          bouts: [],
-        } as any,
+        makeLedgerEntry({ year: 2024, bashoNumber: 1, bashoName: "hatsu", yusho: r1.id }),
       ];
 
       const impact = runPrestigeDecay(world);
@@ -150,16 +156,7 @@ describe("Prestige System", () => {
       heya.rikishiIds = [r1.id];
 
       world.history.ledger = [
-        {
-          year: 2024,
-          month: 1,
-          yusho: "other",
-          junYusho: [r1.id],
-          ginoSho: null,
-          kantosho: null,
-          shukunsho: null,
-          bouts: [],
-        } as any,
+        makeLedgerEntry({ year: 2024, bashoNumber: 1, bashoName: "hatsu", yusho: "other", junYusho: [r1.id] }),
       ];
 
       // Small roster < 5 penalty applies (-1). Junyusho gives (+1). Net shift: 0
@@ -197,16 +194,7 @@ describe("Prestige System", () => {
       }
 
       world.history.ledger = [
-        {
-          year: 2024,
-          month: 1,
-          yusho: "other",
-          junYusho: [],
-          ginoSho: null,
-          kantosho: null,
-          shukunsho: null,
-          bouts: [],
-        } as any,
+        makeLedgerEntry({ year: 2024, bashoNumber: 1, bashoName: "hatsu", yusho: "other" }),
       ];
 
       const impact = runPrestigeDecay(world);
@@ -234,16 +222,7 @@ describe("Prestige System", () => {
       }
 
       world.history.ledger = [
-        {
-          year: 2024,
-          month: 1,
-          yusho: "other",
-          junYusho: [],
-          ginoSho: null,
-          kantosho: null,
-          shukunsho: null,
-          bouts: [],
-        } as any,
+        makeLedgerEntry({ year: 2024, bashoNumber: 1, bashoName: "hatsu", yusho: "other" }),
       ];
 
       const impact = runPrestigeDecay(world);
@@ -270,16 +249,7 @@ describe("Prestige System", () => {
       }
 
       world.history.ledger = [
-        {
-          year: 2024,
-          month: 1,
-          yusho: "other",
-          junYusho: [],
-          ginoSho: null,
-          kantosho: null,
-          shukunsho: null,
-          bouts: [],
-        } as any,
+        makeLedgerEntry({ year: 2024, bashoNumber: 1, bashoName: "hatsu", yusho: "other" }),
       ];
 
       const impact = runPrestigeDecay(world);
@@ -305,16 +275,7 @@ describe("Prestige System", () => {
       }
 
       world.history.ledger = [
-        {
-          year: 2024,
-          month: 1,
-          yusho: "other",
-          junYusho: [],
-          ginoSho: null,
-          kantosho: null,
-          shukunsho: null,
-          bouts: [],
-        } as any,
+        makeLedgerEntry({ year: 2024, bashoNumber: 1, bashoName: "hatsu", yusho: "other" }),
       ];
 
       const impact = runPrestigeDecay(world);

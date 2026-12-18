@@ -2,13 +2,16 @@ import { describe, it, expect, vi } from "vitest";
 import { phase01_monthly_market } from "@/engine/tick/phases/phase01_monthly_market";
 import { makeMockWorld } from "@tests/unit/engine/utils";
 import { RNGRegistry } from "@/engine/core/RNGRegistry";
+import { SeededRNG } from "@/engine/core/rng";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
+import type { MyosekiMarket } from "@/engine/types/myoseki";
 
 describe("phase01_monthly_market", () => {
   it("does nothing if it's not a month boundary", () => {
     const world = makeMockWorld({
       transientContext: {
         boundaries: { monthBoundary: false, yearBoundary: false },
-      } as any,
+      },
     });
 
     const impact = phase01_monthly_market(world);
@@ -19,11 +22,14 @@ describe("phase01_monthly_market", () => {
     const world = makeMockWorld({
       transientContext: {
         boundaries: { monthBoundary: true, yearBoundary: false },
-      } as any,
+      },
       economy: {
-        myosekiMarket: {
-          stocks: undefined,
-        } as any,
+        // Deliberate malformed input: legacy saves may lack the stocks map —
+        // the phase must bail out rather than crash.
+        myosekiMarket: malformedInput<MyosekiMarket>(
+          { stocks: undefined, history: [] },
+          "legacy save without stocks map must be tolerated"
+        ),
       },
     });
 
@@ -34,35 +40,40 @@ describe("phase01_monthly_market", () => {
   it("drifts stock prices on month boundary using RNG", () => {
     const world = makeMockWorld({
       year: 2024,
-      calendar: { currentWeek: 4, month: 1 } as any,
+      calendar: { currentWeek: 4, month: 1 },
       transientContext: {
         boundaries: { monthBoundary: true, yearBoundary: false },
-      } as any,
+      },
       economy: {
         myosekiMarket: {
           stocks: {
             stock1: {
               id: "stock1",
               name: "Test Myoseki",
+              prestigeTier: "respected",
+              ownerId: "elder-1",
+              holderId: "elder-1",
               status: "available",
               askingPrice: 100000000,
-              value: 100000000,
             },
             stock2: {
               id: "stock2",
               name: "Owned Myoseki",
-              status: "owned",
-              heyaId: "heya1",
-              value: 100000000,
+              prestigeTier: "respected",
+              ownerId: "heya1",
+              holderId: "heya1",
+              status: "held",
             },
           },
-        } as any,
+          history: [],
+        },
       },
     });
 
     // Mock RNG to return a specific value (0.9) to make the price drift predictable
-    const mockNext = vi.fn().mockReturnValue(0.9);
-    vi.spyOn(RNGRegistry, "getSystemRNG").mockReturnValue({ next: mockNext } as any);
+    const rng = new SeededRNG("market-test-seed");
+    vi.spyOn(rng, "next").mockReturnValue(0.9);
+    vi.spyOn(RNGRegistry, "getSystemRNG").mockReturnValue(rng);
 
     const impact = phase01_monthly_market(world);
 

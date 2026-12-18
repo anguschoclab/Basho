@@ -6,6 +6,10 @@ import {
   isSponsorPlayerRelevant,
 } from "@/engine/npc/eventSurfacing";
 import { generateInitialWorld } from "@/engine/generation/WorldFactory";
+import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { mockOyakata } from "@tests/unit/engine/utils";
+import { assertDefined } from "@tests/helpers/assertions";
+import type { MyosekiStock } from "@/engine/types/myoseki";
 
 describe("NPC Activity Surfacing Heuristics", () => {
   const world = generateInitialWorld("test-seed");
@@ -14,27 +18,30 @@ describe("NPC Activity Surfacing Heuristics", () => {
 
   describe("Recruitment Surfacing", () => {
     it("surfaces headline importance for player-competed talent", () => {
-      const candidate = {
-        candidateId: "c1",
-        competingSuitors: [{ heyaId: playerHeyaId }],
-      } as any;
+      const candidate = MockFactory.createCandidate("c1", {
+        competingSuitors: [
+          { heyaId: playerHeyaId, interestBand: "high", offerType: "standard", deadlineWeek: 10 },
+        ],
+      });
       const importance = isRecruitmentPlayerRelevant(world, candidate);
       expect(importance).toBe("headline");
     });
 
     it("surfaces major importance for scouted talent", () => {
-      const candidate = { candidateId: "c2" } as any;
-      world.recruitment.talentPool = {
-        playerScouting: {
-          c2: { scoutingLevel: 2 },
-        },
-      } as any;
+      const candidate = MockFactory.createCandidate("c2");
+      const pool = assertDefined(
+        world.recruitment.talentPool,
+        "generated world must include a talent pool"
+      );
+      pool.playerScouting = {
+        c2: { scoutingLevel: 2, lastScoutedWeek: 1 },
+      };
       const importance = isRecruitmentPlayerRelevant(world, candidate);
       expect(importance).toBe("major");
     });
 
     it("surfaces notable importance for prodigies", () => {
-      const candidate = { candidateId: "c3", isEmergentProdigy: true } as any;
+      const candidate = MockFactory.createCandidate("c3", { isEmergentProdigy: true } as Partial<import("@/engine/types/talent").TalentCandidate>);
       const importance = isRecruitmentPlayerRelevant(world, candidate);
       expect(importance).toBe("notable");
     });
@@ -42,10 +49,17 @@ describe("NPC Activity Surfacing Heuristics", () => {
 
   describe("Myoseki Surfacing", () => {
     it("surfaces major for elite tier shares", () => {
-      const playerHeya = { id: playerHeyaId, funds: 0, oyakataId: "o1" } as any;
+      const playerHeya = MockFactory.createHeya(playerHeyaId, { funds: 0, oyakataId: "o1" });
       world.heyas.set(playerHeyaId, playerHeya);
 
-      const stock = { prestigeTier: "elite" } as any;
+      const stock: MyosekiStock = {
+        id: "myo-1",
+        name: "Test Share",
+        prestigeTier: "elite",
+        ownerId: "elder-1",
+        holderId: "elder-1",
+        status: "available",
+      };
       const importance = isMyosekiPlayerRelevant(world, stock);
       expect(importance).toBe("major");
     });
@@ -54,10 +68,18 @@ describe("NPC Activity Surfacing Heuristics", () => {
       const playerHeya = world.heyas.get(playerHeyaId)!;
       playerHeya.funds = 1000000;
       playerHeya.oyakataId = "o1";
-      const oyakata = { id: "o1", name: "Test Oyakata", age: 50, traits: { ambition: 80 } };
-      world.oyakata.set("o1", oyakata as any);
+      const oyakata = mockOyakata("o1", { name: "Test Oyakata", traits: { ambition: 80 } });
+      world.oyakata.set("o1", oyakata);
 
-      const stock = { prestigeTier: "respected", askingPrice: 500000 } as any;
+      const stock: MyosekiStock = {
+        id: "myo-2",
+        name: "Test Share",
+        prestigeTier: "respected",
+        ownerId: "elder-1",
+        holderId: "elder-1",
+        status: "available",
+        askingPrice: 500000,
+      };
       const importance = isMyosekiPlayerRelevant(world, stock);
       expect(importance).toBe("notable");
     });

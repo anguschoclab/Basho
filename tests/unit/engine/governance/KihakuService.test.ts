@@ -99,6 +99,7 @@ describe("KihakuService — extractFromBasho", () => {
     const basho = makeMockBasho({
       boutMetrics: {
         r1: {
+          kimariteUsed: {},
           comebackWins: 3,
           edgeCrisisSurvived: 2,
           upsetCount: 1,
@@ -119,6 +120,7 @@ describe("KihakuService — extractFromBasho", () => {
     const basho = makeMockBasho({
       boutMetrics: {
         r1: {
+          kimariteUsed: {},
           comebackWins: 0,
           edgeCrisisSurvived: 0,
           upsetCount: 0,
@@ -137,6 +139,7 @@ describe("KihakuService — extractFromBasho", () => {
     const basho = makeMockBasho({
       boutMetrics: {
         r1: {
+          kimariteUsed: {},
           comebackWins: 0,
           edgeCrisisSurvived: 0,
           upsetCount: 0,
@@ -167,6 +170,7 @@ describe("KihakuService — evaluateRikishi", () => {
     const basho = makeMockBasho({
       boutMetrics: {
         r1: {
+          kimariteUsed: {},
           comebackWins: 2,
           edgeCrisisSurvived: 1,
           upsetCount: 0,
