@@ -18,6 +18,7 @@ import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
+import type { Oyakata } from "@/engine/types/oyakata";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { Rank } from "@/engine/types/banzuke";
 import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
@@ -26,10 +27,17 @@ import { getHeyaRoster, getRikishi } from "@/engine/core/queries";
 import { getHeyaRosterTarget } from "@/engine/generation/RecruitmentController";
 import { countsAsForeign } from "@/engine/utils/citizenshipUtils";
 import { isSekitoriDivision, isYokozunaOrOzekiRank } from "@/constants/engine/rankDisplay";
-import { INHERIT_MAKUUCHI_BASHO, INHERIT_SEKITORI_BASHO } from "@/constants/engine/economic";
+import {
+  INHERIT_MAKUUCHI_BASHO,
+  INHERIT_SEKITORI_BASHO,
+  LOAN_ISSUANCE_THRESHOLD,
+} from "@/constants/engine/economic";
 import {
   SUCCESSION_CLOSURE_MAX_ROSTER,
   SUCCESSION_CLOSURE_SANCTION_WEEKS,
+  SUCCESSION_INSOLVENCY_EVENTS,
+  SUCCESSION_MAJOR_SCANDALS,
+  SUCCESSION_UNDERPERFORMANCE_BASHO,
   OYAKATA_MANDATORY_RETIREMENT_AGE,
 } from "@/constants/engine/succession";
 
@@ -161,6 +169,18 @@ interface DonorCandidate {
   sekitoriBasho: number;
 }
 
+/** Master is under no succession pressure — years of runway before the
+ * age cliff and no board trigger in reach. */
+function masterHasRunway(master: Oyakata, heya: Heya): boolean {
+  if ((master.age ?? 0) >= HEIR_LOAN_TRIGGER_AGE - 2) return false;
+  const tenure = master.tenure;
+  const stillInsolvent = (heya.funds ?? 0) < LOAN_ISSUANCE_THRESHOLD;
+  if ((tenure?.insolvencyEvents ?? 0) >= SUCCESSION_INSOLVENCY_EVENTS && stillInsolvent) return false;
+  if ((tenure?.majorScandals ?? 0) >= SUCCESSION_MAJOR_SCANDALS) return false;
+  if ((heya.consecutiveUnderperformanceBasho ?? 0) >= SUCCESSION_UNDERPERFORMANCE_BASHO) return false;
+  return true;
+}
+
 /**
  * A donating stable must not be left heirless itself: keep it when it has
  * another qualifying heir or its master has years of runway left.
@@ -172,7 +192,10 @@ function donorHeyaKeepsDepth(
   pendingLoans: Set<string>
 ): boolean {
   const master = world.oyakata?.get(donorHeya.oyakataId || "");
-  if (master && (master.age ?? 0) < HEIR_LOAN_TRIGGER_AGE - 2) return true;
+  // A donor stable under no succession pressure always has runway to spare;
+  // one facing its own exit (age cliff or board) must keep a qualified heir
+  // behind — lending its only heir would just move the collapse next door.
+  if (master && masterHasRunway(master, donorHeya)) return true;
   const exclude = new Set(pendingLoans);
   exclude.add(donorId);
   return hasQualifiedHeir(world, donorHeya, exclude);
@@ -255,8 +278,23 @@ export function planHeirLoans(world: WorldState): StateImpact {
     const junExpired =
       oyakata.elderStatus === "jun_toshiyori" &&
       world.year >= (oyakata.elderExpiryYear ?? Number.POSITIVE_INFINITY);
-    if (!hitsAgeCliff && !junExpired) continue;
+    // Board-mandated exit imminent — mirrors checkBoardMandatedSuccession's
+    // triggers. The closure autopsy (10yr, diagnostic seed) measured every
+    // one of 13 closures as a forced-early exit: masters forced out at
+    // 56-63 by insolvency/scandal/underperformance never saw a rescue
+    // window because the loan trigger was age-gated, and the failures
+    // recorded as succession_no_heir masked their financial causation.
+    // Real ichimon arrange successors for viable stables before the axe —
+    // the clan's collective interest in the stable's survival.
+    const tenure = oyakata.tenure;
+    const stillInsolvent = (heya.funds ?? 0) < LOAN_ISSUANCE_THRESHOLD;
+    const boardImminent =
+      ((tenure?.insolvencyEvents ?? 0) >= SUCCESSION_INSOLVENCY_EVENTS && stillInsolvent) ||
+      (tenure?.majorScandals ?? 0) >= SUCCESSION_MAJOR_SCANDALS ||
+      (heya.consecutiveUnderperformanceBasho ?? 0) >= SUCCESSION_UNDERPERFORMANCE_BASHO;
+    if (!hitsAgeCliff && !junExpired && !boardImminent) continue;
     diag("trigger");
+    if (boardImminent && !hitsAgeCliff && !junExpired) diag("trigger_board");
 
     if (hasQualifiedHeir(world, heya)) continue;
     diag("heirless");
@@ -307,7 +345,11 @@ export function planHeirLoans(world: WorldState): StateImpact {
         heyaId: heya.id,
         rikishiId: heir.id,
         shikona: heir.shikona || heir.name,
-        reason: `${heir.shikona || heir.name} transfers from ${donorHeya.name} to ${heya.name} as designated heir — the stable's master reaches mandatory retirement with no successor.`,
+        reason: `${heir.shikona || heir.name} transfers from ${donorHeya.name} to ${heya.name} as designated heir — the stable's master ${
+          hitsAgeCliff || junExpired
+            ? "reaches mandatory retirement"
+            : "is forced out by the board"
+        } with no successor.`,
       },
       { heyaId: heya.id, importance: "notable" }
     );

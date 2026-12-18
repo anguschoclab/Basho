@@ -1,9 +1,18 @@
 import { describe, it, expect } from "vitest";
-import { processRetireeOyakataConversion } from "@/engine/lifecycle/retireeOyakataConversion";
+import {
+  processRetireeOyakataConversion,
+  evaluateFoundingEligibility,
+} from "@/engine/lifecycle/retireeOyakataConversion";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { makeMockWorld, makeMockHeya, mockRikishi } from "@tests/unit/engine/utils";
-import { MYOSEKI_TOTAL_COUNT, HEYA_COUNT_FLOOR } from "@/constants/engine/economic";
+import {
+  MYOSEKI_TOTAL_COUNT,
+  HEYA_COUNT_FLOOR,
+  HEYA_SOFT_TARGET,
+  HEYA_FOUNDING_RAMP,
+  FOUNDING_CHANCE,
+} from "@/constants/engine/economic";
 
 /**
  * WS-17 — founding decoupling. Verified structural bug: `maybeFoundStable`
@@ -191,5 +200,81 @@ describe("founding decoupling — saturated kabu no longer blocks the branch eva
     const oyakata = Array.from(next.oyakata?.values() ?? []).find((o) => o.heyaId === "h1");
     expect(oyakata?.elderStatus).toBe("toshiyori");
     expect(oyakata?.elderExpiryYear).toBeUndefined();
+  });
+});
+
+describe("founding equilibrium — league-count floor saturation (Commit 8)", () => {
+  /**
+   * economic.ts documents HEYA_COUNT_FLOOR: "below this line ... founding
+   * pressure saturates to full FOUNDING_CHANCE regardless of the headroom
+   * ramp". Measured consequence of the missing implementation: the league
+   * equilibrates at N≈38 (foundings 0.45×(46−N)/8×flow balance closures)
+   * instead of the intended 42-46 — the 10-yr diagnostic slides 45→38.
+   */
+  function leagueOf(size: number, retiree: ReturnType<typeof mockRikishi>) {
+    const heya = makeMockHeya("h1", { rikishiIds: [retiree.id], funds: 50_000_000 });
+    const heyas = new Map([["h1", heya]]);
+    for (let i = 0; heyas.size < size; i++) {
+      heyas.set(`filler-${i}`, makeMockHeya(`filler-${i}`));
+    }
+    return makeMockWorld({
+      year: 2025,
+      rikishi: new Map([[retiree.id, retiree]]),
+      heyas,
+      economy: { myosekiMarket: saturatedMarket() },
+    });
+  }
+
+  it("one below the floor, the ramp does not suppress the founding chance", () => {
+    const retiree = eligibleVeteran("vet-floor");
+    // FLOOR − 1 heyas: headroom to SOFT_TARGET is small, so the unsaturated
+    // ramp would crush the chance to ~11%. The documented floor behavior
+    // saturates to full FOUNDING_CHANCE.
+    const world = leagueOf(HEYA_COUNT_FLOOR - 1, retiree);
+    const eligibility = evaluateFoundingEligibility(world, retiree);
+    expect(eligibility.canFound).toBe(true);
+    expect(eligibility.effectiveChance).toBe(FOUNDING_CHANCE);
+  });
+
+  it("well below the floor, saturation also holds (no distance taper)", () => {
+    const retiree = eligibleVeteran("vet-deep");
+    const world = leagueOf(HEYA_COUNT_FLOOR - 5, retiree);
+    const eligibility = evaluateFoundingEligibility(world, retiree);
+    expect(eligibility.effectiveChance).toBe(FOUNDING_CHANCE);
+  });
+
+  it("at/above the floor the ramp still applies — saturation is floor-scoped", () => {
+    const retiree = eligibleVeteran("vet-above");
+    // Exactly at the floor: headroom = SOFT_TARGET − FLOOR = 1 < RAMP.
+    const world = leagueOf(HEYA_COUNT_FLOOR, retiree);
+    const eligibility = evaluateFoundingEligibility(world, retiree);
+    const expected =
+      FOUNDING_CHANCE * Math.min(1, (HEYA_SOFT_TARGET - HEYA_COUNT_FLOOR) / HEYA_FOUNDING_RAMP);
+    expect(eligibility.effectiveChance).toBeCloseTo(expected, 10);
+  });
+
+  it("the elite career bar is never relaxed by the floor", () => {
+    const shortTimer = mockRikishi("short-floor", {
+      heyaId: "h1",
+      rank: "maegashira",
+      division: "makuuchi",
+      birthYear: 1980,
+      careerWins: 430,
+      nationality: "Japan",
+      careerHistory: makuuchiCareer(10),
+      economics: {
+        cash: 0,
+        retirementFund: 250_000_000,
+        careerKenshoWon: 0,
+        kinboshiCount: 0,
+        totalEarnings: 0,
+        currentBashoEarnings: 0,
+        popularity: 0,
+      },
+    });
+    const world = leagueOf(HEYA_COUNT_FLOOR - 1, shortTimer);
+    const eligibility = evaluateFoundingEligibility(world, shortTimer);
+    expect(eligibility.canFound).toBe(false);
+    expect(eligibility.effectiveChance).toBe(0);
   });
 });

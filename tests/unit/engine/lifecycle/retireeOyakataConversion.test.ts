@@ -612,17 +612,24 @@ describe("evaluateFoundingEligibility — JSA branching gates", () => {
   });
 
   it("scales effectiveChance down as the league approaches the soft target", () => {
-    // 1 heya → headroom = SOFT_TARGET − 1 ≥ RAMP → full FOUNDING_CHANCE
+    // 1 heya → below HEYA_COUNT_FLOOR → saturation to full FOUNDING_CHANCE
+    // (the floor's documented restoration pressure, Commit 8).
     const sparse = worldWithParent({ funds: 100_000_000 });
     const retiree = accomplished({
       economics: { retirementFund: 200_000_000 },
     });
     expect(evaluateFoundingEligibility(sparse, retiree).effectiveChance).toBe(FOUNDING_CHANCE);
 
-    // headroom = 4 (< RAMP=8) → half chance
-    const crowded = worldWithParent({ funds: 100_000_000 }, HEYA_SOFT_TARGET - 5);
+    // At/above the floor the ramp still bites: exactly at HEYA_COUNT_FLOOR
+    // the headroom is SOFT_TARGET − FLOOR = 1 (< RAMP) — the only league
+    // size where the ramp operates, since below the floor saturation
+    // applies and at the target founding halts entirely.
+    const crowded = worldWithParent({ funds: 100_000_000 }, HEYA_COUNT_FLOOR - 1);
     const e = evaluateFoundingEligibility(crowded, retiree);
-    expect(e.effectiveChance).toBeCloseTo(FOUNDING_CHANCE * (4 / HEYA_FOUNDING_RAMP), 6);
+    expect(e.effectiveChance).toBeCloseTo(
+      FOUNDING_CHANCE * ((HEYA_SOFT_TARGET - HEYA_COUNT_FLOOR) / HEYA_FOUNDING_RAMP),
+      6
+    );
   });
 
   it("honors lifetime career counters when the bounded window cannot prove the bar", () => {

@@ -419,10 +419,17 @@ export function evaluateFoundingEligibility(
     return none;
   }
 
-  // Restoration pressure comes through eligibility — JSA underwriting
-  // widens who can found — while the headroom ramp stays a pure
-  // count-distance function either way.
-  const effectiveChance = FOUNDING_CHANCE * Math.min(1, headroomToTarget / HEYA_FOUNDING_RAMP);
+  // Below HEYA_COUNT_FLOOR the founding chance saturates to full
+  // FOUNDING_CHANCE regardless of the headroom ramp — the documented floor
+  // behavior in economic.ts ("a shrinking stable count is institutional").
+  // Without it the league equilibrates at N≈38 (foundings suppressed by the
+  // ramp exactly when the count needs restoring — measured slide 45→38 in
+  // the 10-yr diagnostic) instead of the real-world 42-46 band. Above the
+  // floor the ramp stays a pure count-distance function.
+  const effectiveChance =
+    world.heyas.size < HEYA_COUNT_FLOOR
+      ? FOUNDING_CHANCE
+      : FOUNDING_CHANCE * Math.min(1, headroomToTarget / HEYA_FOUNDING_RAMP);
   return {
     canFound: effectiveChance > 0,
     effectiveChance,
