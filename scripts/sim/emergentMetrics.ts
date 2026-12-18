@@ -236,3 +236,101 @@ export function careerLengthBuckets(
   }
   return buckets;
 }
+
+// ── Emergent gates (WARN-level) ─────────────────────────────────────────────
+// Bands anchored to the real-world makuuchi frequency table (sumodb ≈56,600
+// bouts, 1958–2026 — cited in kimariteTargets.ts) and normalized the same way
+// the measurement normalizes. These WARN in the diagnostic report; they are
+// deliberately NOT hard failures — Phase 4 tuning first has to establish
+// what the ecosystem can actually achieve. Width rationale: individual
+// techniques get ±40-50% relative tolerance (sampling noise), family rollups
+// ±25% (aggregates are stabler); the measured inversion (yorikiri 13.5% vs
+// ~28%, hatakikomi 15.6% vs ~7%) is far outside every band.
+
+export interface EmergentReadings {
+  /** Sekitori (makuuchi+juryo) per-technique shares of winning moves. */
+  sekitoriKimariteShares?: Record<string, number>;
+  /** Sekitori style-family shares (belt/push/trick/speed). */
+  sekitoriStyleShares?: Record<string, number>;
+  /** Largest single archetype share of the active roster. */
+  archetypeMaxShare?: number;
+  /** Share of yusho won by yokozuna-ranked rikishi. */
+  yokozunaYushoShare?: number;
+  /** Whether any yokozuna sat on the banzuke in the window. */
+  yokozunaPresent?: boolean;
+  medianJuryoDebutAge?: number;
+  medianMakuuchiDebutAge?: number;
+}
+
+interface Band {
+  lo: number;
+  hi: number;
+  label: string;
+  anchor: string;
+}
+
+const TECHNIQUE_BANDS: Record<string, Band> = {
+  // Normalized real-world share ≈ 28.4% — flagged inversion floor 17%.
+  yorikiri: { lo: 0.17, hi: 0.4, label: "yorikiri sekitori share", anchor: "real ≈28%" },
+  // Normalized ≈ 6.7% — the inversion measurement was 15.6%.
+  hatakikomi: { lo: 0.03, hi: 0.11, label: "hatakikomi sekitori share", anchor: "real ≈7%" },
+};
+
+const FAMILY_BANDS: Record<string, Band> = {
+  belt: { lo: 0.37, hi: 0.61, label: "belt (yotsu) family share", anchor: "real ≈49%" },
+  push: { lo: 0.19, hi: 0.32, label: "push (oshi) family share", anchor: "real ≈25%" },
+  trick: { lo: 0.17, hi: 0.28, label: "trick family share", anchor: "real ≈22.5%" },
+};
+
+/** No real population is mono-culture — the archetype spread is the sport. */
+const ARCHETYPE_MAX_SHARE_BAND = 0.5;
+/** Yokozuna who never win are broken; one winning literally everything
+ *  suppresses era narrative. Wide by design — presence itself is the gate. */
+const YOKOZUNA_YSHO_BAND: Band = { lo: 0.15, hi: 0.85, label: "yokozuna yusho share", anchor: "era-dependent" };
+/** Real sekitori typically reach juryo around 20-22, makuuchi 21-24. */
+const JURYO_DEBUT_BAND: Band = { lo: 19, hi: 22.5, label: "median juryo debut age", anchor: "real ≈21" };
+const MAKUUCHI_DEBUT_BAND: Band = { lo: 20, hi: 24, label: "median makuuchi debut age", anchor: "real ≈22-23" };
+
+function checkBand(value: number, band: Band): string | null {
+  if (value >= band.lo && value <= band.hi) return null;
+  // Share bands are fractions (<2); age bands are years. Render accordingly.
+  const isShare = band.hi < 2;
+  const fmt = (n: number) => (isShare ? `${(n * 100).toFixed(1)}%` : n.toFixed(1));
+  return `${band.label} out of band: ${fmt(value)} (band ${fmt(band.lo)}–${fmt(band.hi)}, ${band.anchor})`;
+}
+
+/**
+ * Evaluate emergent readings against the WARN bands. Returns human-readable
+ * warning strings — empty when everything read is in band. Missing readings
+ * are skipped silently: sparse diagnostics must never crash the gate.
+ */
+export function evaluateEmergentBands(readings: EmergentReadings): string[] {
+  const warnings: string[] = [];
+  const push = (w: string | null) => {
+    if (w) warnings.push(w);
+  };
+
+  for (const [technique, band] of Object.entries(TECHNIQUE_BANDS)) {
+    const share = readings.sekitoriKimariteShares?.[technique];
+    if (share !== undefined) push(checkBand(share, band));
+  }
+  for (const [family, band] of Object.entries(FAMILY_BANDS)) {
+    const share = readings.sekitoriStyleShares?.[family];
+    if (share !== undefined) push(checkBand(share, band));
+  }
+  if (readings.archetypeMaxShare !== undefined && readings.archetypeMaxShare > ARCHETYPE_MAX_SHARE_BAND) {
+    warnings.push(
+      `archetype mono-culture: largest archetype share ${(readings.archetypeMaxShare * 100).toFixed(1)}% exceeds ${ARCHETYPE_MAX_SHARE_BAND * 100}%`
+    );
+  }
+  if (readings.yokozunaPresent && readings.yokozunaYushoShare !== undefined) {
+    push(checkBand(readings.yokozunaYushoShare, YOKOZUNA_YSHO_BAND));
+  }
+  if (readings.medianJuryoDebutAge !== undefined && readings.medianJuryoDebutAge > 0) {
+    push(checkBand(readings.medianJuryoDebutAge, JURYO_DEBUT_BAND));
+  }
+  if (readings.medianMakuuchiDebutAge !== undefined && readings.medianMakuuchiDebutAge > 0) {
+    push(checkBand(readings.medianMakuuchiDebutAge, MAKUUCHI_DEBUT_BAND));
+  }
+  return warnings;
+}

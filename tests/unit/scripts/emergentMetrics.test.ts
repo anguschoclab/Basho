@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  evaluateEmergentBands,
   diffKimariteByDivision,
   kimariteShares,
   sekitoriStyleShares,
@@ -170,5 +171,75 @@ describe("careerLengthBuckets", () => {
       tenTo15: 0,
       over15: 0,
     });
+  });
+});
+
+// ── Emergent gates (Commit 5) ───────────────────────────────────────────────
+// WARN-level bands anchored to the real-world makuuchi frequency table
+// (sumodb ≈56,600 bouts, cited in kimariteTargets.ts). Bands are deliberately
+// wide — they exist to catch inversion-scale drift (hatakikomi doubling its
+// share, yorikiri halving), not to police sampling noise. They WARN in the
+// diagnostic report; they never hard-fail until a tuning pass establishes
+// what the ecosystem can actually achieve.
+
+describe("evaluateEmergentBands", () => {
+  const inBandReadings = {
+    sekitoriKimariteShares: { yorikiri: 0.28, hatakikomi: 0.07, oshidashi: 0.16 },
+    sekitoriStyleShares: { belt: 0.5, push: 0.25, trick: 0.18, speed: 0.07 },
+    archetypeMaxShare: 0.32,
+    yokozunaYushoShare: 0.5,
+    yokozunaPresent: true,
+    medianJuryoDebutAge: 21,
+    medianMakuuchiDebutAge: 22.5,
+  };
+
+  it("passes in-band readings with zero warnings", () => {
+    expect(evaluateEmergentBands(inBandReadings)).toEqual([]);
+  });
+
+  it("flags the measured inversion — hatakikomi doubled, yorikiri halved", () => {
+    const warnings = evaluateEmergentBands({
+      ...inBandReadings,
+      sekitoriKimariteShares: { yorikiri: 0.135, hatakikomi: 0.156, oshidashi: 0.16 },
+    });
+    expect(warnings.some((w) => w.includes("yorikiri"))).toBe(true);
+    expect(warnings.some((w) => w.includes("hatakikomi"))).toBe(true);
+  });
+
+  it("flags a trick-family-dominated sekitori metagame", () => {
+    const warnings = evaluateEmergentBands({
+      ...inBandReadings,
+      sekitoriStyleShares: { belt: 0.49, push: 0.16, trick: 0.305, speed: 0.045 },
+    });
+    expect(warnings.some((w) => w.includes("trick"))).toBe(true);
+  });
+
+  it("flags archetype mono-culture", () => {
+    const warnings = evaluateEmergentBands({ ...inBandReadings, archetypeMaxShare: 0.62 });
+    expect(warnings.some((w) => w.includes("archetype"))).toBe(true);
+  });
+
+  it("flags absent yokozuna dominance only when yokozuna exist", () => {
+    const withY = evaluateEmergentBands({ ...inBandReadings, yokozunaYushoShare: 0.05 });
+    expect(withY.some((w) => w.includes("yokozuna"))).toBe(true);
+    // No yokozuna on the banzuke → dominance is vacuous, not a warning.
+    const withoutY = evaluateEmergentBands({
+      ...inBandReadings,
+      yokozunaYushoShare: 0,
+      yokozunaPresent: false,
+    });
+    expect(withoutY.some((w) => w.includes("yokozuna"))).toBe(false);
+  });
+
+  it("flags late promotion velocity", () => {
+    const warnings = evaluateEmergentBands({
+      ...inBandReadings,
+      medianJuryoDebutAge: 24.5,
+    });
+    expect(warnings.some((w) => w.includes("juryo"))).toBe(true);
+  });
+
+  it("tolerates missing readings — sparse diagnostics never crash the gate", () => {
+    expect(evaluateEmergentBands({})).toEqual([]);
   });
 });

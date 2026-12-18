@@ -32,6 +32,7 @@ import { currentAbility, potentialAbility } from "@/engine/development/caPa";
 import { reachableFraction } from "@/engine/training/TrainingMath";
 import type { Rikishi } from "@/engine/types/rikishi";
 import {
+  evaluateEmergentBands,
   diffKimariteByDivision,
   sekitoriStyleShares,
   kimariteShares,
@@ -1010,6 +1011,46 @@ function lifecycleAudit(world: WorldState, snaps: YearSnapshot[]): void {
         `Career lengths (n=${totalRet}): <5y ${buckets.under5} | 5-10y ${buckets.fiveTo10} | ` +
           `10-15y ${buckets.tenTo15} | 15y+ ${buckets.over15}`
       );
+    }
+
+    // ── 8e. Emergent-realism gates (WARN-level) — inversion-scale drift only.
+    // These never hard-fail: they are the tuning worklist for Phase 4, not a
+    // CI gate, until achievable bands are established by a tuning pass.
+    const lastStyle = (() => {
+      if (!first || !lastSnap || first === lastSnap) return {};
+      return sekitoriStyleShares(
+        diffKimariteByDivision(first.kimariteByDivision, lastSnap.kimariteByDivision)
+      );
+    })();
+    const sekitoriTechniques = (() => {
+      if (!first || !lastSnap || first === lastSnap) return {};
+      const diff = diffKimariteByDivision(first.kimariteByDivision, lastSnap.kimariteByDivision);
+      const merged: Record<string, number> = {};
+      for (const div of ["makuuchi", "juryo"] as const) {
+        for (const [k, n] of Object.entries(diff[div] ?? {})) merged[k] = (merged[k] ?? 0) + n;
+      }
+      return kimariteShares(merged);
+    })();
+    const maxArchetypeShare = Math.max(
+      0,
+      ...Object.entries(lastSnap?.archetypeCounts ?? {}).map(
+        ([, n]) => n / (Object.values(lastSnap?.archetypeCounts ?? {}).reduce((a, x) => a + x, 0) || 1)
+      )
+    );
+    const warnings = evaluateEmergentBands({
+      sekitoriKimariteShares: sekitoriTechniques,
+      sekitoriStyleShares: lastStyle,
+      archetypeMaxShare: maxArchetypeShare || undefined,
+      yokozunaYushoShare: dom.bashoCount > 0 ? dom.yushoShare : undefined,
+      yokozunaPresent: (lastSnap?.yokozunaCount ?? 0) > 0,
+      medianJuryoDebutAge: vel.medianJuryoDebutAge || undefined,
+      medianMakuuchiDebutAge: vel.medianMakuuchiDebutAge || undefined,
+    });
+    if (warnings.length > 0) {
+      console.log(`\nEmergent-realism WARNINGS (${warnings.length}) — tuning worklist:`);
+      for (const w of warnings) console.log(`  WARN  ${w}`);
+    } else {
+      console.log(`\nEmergent-realism gates: all readings in band`);
     }
   }
 
