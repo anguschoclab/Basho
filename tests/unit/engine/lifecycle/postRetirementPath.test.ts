@@ -5,25 +5,10 @@ import {
   type PostRetirementPath,
 } from "@/engine/lifecycle/PostRetirementPath";
 import { mockRikishi } from "@tests/unit/engine/utils";
-import type { SeededRNG } from "@/engine/core/rng";
+import { SeededRNG } from "@/engine/core/rng";
 
 function mockRng(seed: string): SeededRNG {
-  let state = 0;
-  for (const c of seed) state = (state * 31 + c.charCodeAt(0)) & 0x7fffffff;
-  const next = () => {
-    state = (state * 1103515245 + 12345) & 0x7fffffff;
-    return state / 0x7fffffff;
-  };
-  return {
-    seed,
-    next,
-    gaussian: (m: number, s: number) => m + s * (next() * 2 - 1),
-    int: (min: number, max: number) => Math.floor(next() * (max - min + 1)) + min,
-    range: (min: number, max: number) => next() * (max - min) + min,
-    pick: <T>(arr: T[]) => arr[Math.floor(next() * arr.length)],
-    shuffle: <T>(arr: T[]) => [...arr].sort(() => next() - 0.5),
-    fork: (label: string) => mockRng(`${seed}:${label}`),
-  } as any;
+  return new SeededRNG(seed);
 }
 
 describe("Post-Retirement Path System (B8)", () => {
@@ -33,7 +18,7 @@ describe("Post-Retirement Path System (B8)", () => {
       rank: "yokozuna",
       careerRecord: { wins: 600, losses: 200, yusho: 8 },
       isRetired: false,
-    } as any);
+    });
     const rng = mockRng("test-retire-1");
 
     const path = determinePostRetirementPath(r, rng);
@@ -46,7 +31,7 @@ describe("Post-Retirement Path System (B8)", () => {
       rank: "ozeki",
       careerRecord: { wins: 400, losses: 150, yusho: 3 },
       isRetired: false,
-    } as any);
+    });
     const rng = mockRng("test-retire-2");
 
     const path = determinePostRetirementPath(r, rng);
@@ -56,10 +41,10 @@ describe("Post-Retirement Path System (B8)", () => {
   it("determinePostRetirementPath returns media_pundit for charismatic non-champions", () => {
     const r = mockRikishi("ret-3", {
       division: "makuuchi",
-      rank: "maegashira-1",
+      rank: "maegashira",
       careerRecord: { wins: 300, losses: 200, yusho: 0 },
       isRetired: false,
-    } as any);
+    });
     const rng = mockRng("test-retire-pundit");
 
     // Run multiple times since there's RNG involved
@@ -73,10 +58,10 @@ describe("Post-Retirement Path System (B8)", () => {
   it("determinePostRetirementPath returns sumo_school_coach for lower division rikishi", () => {
     const r = mockRikishi("ret-4", {
       division: "makushita",
-      rank: "makushita-10",
+      rank: "makushita",
       careerRecord: { wins: 100, losses: 80, yusho: 0 },
       isRetired: false,
-    } as any);
+    });
 
     const paths = new Set<PostRetirementPath>();
     for (let i = 0; i < 50; i++) {
@@ -88,10 +73,10 @@ describe("Post-Retirement Path System (B8)", () => {
   it("determinePostRetirementPath can return leave_sumo_world for short careers", () => {
     const r = mockRikishi("ret-5", {
       division: "sandanme",
-      rank: "sandanme-50",
+      rank: "sandanme",
       careerRecord: { wins: 20, losses: 30, yusho: 0 },
       isRetired: false,
-    } as any);
+    });
 
     const paths = new Set<PostRetirementPath>();
     for (let i = 0; i < 100; i++) {
@@ -104,7 +89,7 @@ describe("Post-Retirement Path System (B8)", () => {
     const r = mockRikishi("ret-6", {
       shikona: "TestRikishi",
       careerRecord: { wins: 100, losses: 50, yusho: 1 },
-    } as any);
+    });
 
     const paths: PostRetirementPath[] = [
       "oyakata",
@@ -123,7 +108,7 @@ describe("Post-Retirement Path System (B8)", () => {
     const r = mockRikishi("ret-7", {
       shikona: "TestRikishi",
       careerRecord: { wins: 100, losses: 50, yusho: 1 },
-    } as any);
+    });
 
     const narrative = getRetirementNarrative(r, "oyakata");
     expect(narrative).toContain("TestRikishi");
@@ -136,7 +121,7 @@ describe("Post-Retirement Path System (B8)", () => {
       careerHighlights: [
         { type: "yusho", basho: "2025-haru", description: "Tournament championship" },
       ],
-    } as any);
+    });
 
     const narrative = getRetirementNarrative(r, "oyakata");
     expect(narrative).toContain("Tournament championship");

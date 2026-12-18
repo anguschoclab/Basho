@@ -63,7 +63,7 @@ describe("generateBoutNarrative — mono-ii stub (T14)", () => {
       currentBashoLosses: 4,
     });
     const world = makeWorld(east, west);
-    const result = makeBoutResult({ monoii: true } as any);
+    const result = makeBoutResult({ monoii: true });
     generateBoutNarrative(result, east, west, BASHO, 8, "seed-monoii-1", world);
     const monoiiLines = getMonoiiLines(result);
     expect(monoiiLines.length).toBeGreaterThan(0);
@@ -110,7 +110,7 @@ describe("generateBoutNarrative — mono-ii stub (T14)", () => {
       currentBashoLosses: 4,
     });
     const world = makeWorld(east, west);
-    const result = makeBoutResult({ monoii: true } as any);
+    const result = makeBoutResult({ monoii: true });
     generateBoutNarrative(result, east, west, BASHO, 8, "seed-monoii-missing", world);
     for (const line of getMonoiiLines(result)) {
       expect(line.text).not.toContain("[MISSING:");
@@ -129,7 +129,7 @@ describe("generateBoutNarrative — mono-ii stub (T14)", () => {
       currentBashoLosses: 4,
     });
     const world = makeWorld(east, west);
-    const result = makeBoutResult({ monoii: true } as any);
+    const result = makeBoutResult({ monoii: true });
     generateBoutNarrative(result, east, west, BASHO, 8, "seed-monoii-expanded", world);
     const monoiiLines = getMonoiiLines(result);
     // Should have at least: gunbai_contested + review + replay_analysis + outcome = 4+ lines
@@ -148,7 +148,7 @@ describe("generateBoutNarrative — mono-ii stub (T14)", () => {
       currentBashoLosses: 4,
     });
     const world = makeWorld(east, west);
-    const result = makeBoutResult({ monoii: true } as any);
+    const result = makeBoutResult({ monoii: true });
     generateBoutNarrative(result, east, west, BASHO, 8, "seed-monoii-gunbai", world);
     const monoiiLines = getMonoiiLines(result);
     // First line should be the gunbai contested line (mentions gunbai or goji)
@@ -167,7 +167,7 @@ describe("generateBoutNarrative — mono-ii stub (T14)", () => {
       currentBashoLosses: 4,
     });
     const world = makeWorld(east, west);
-    const result = makeBoutResult({ monoii: true } as any);
+    const result = makeBoutResult({ monoii: true });
     generateBoutNarrative(result, east, west, BASHO, 8, "seed-monoii-review", world);
     const monoiiLines = getMonoiiLines(result);
     const allText = monoiiLines.map((l) => l.text.toLowerCase()).join(" ");
@@ -188,7 +188,7 @@ describe("generateBoutNarrative — mono-ii stub (T14)", () => {
       currentBashoLosses: 4,
     });
     const world = makeWorld(east, west);
-    const result = makeBoutResult({ monoii: true } as any);
+    const result = makeBoutResult({ monoii: true });
     generateBoutNarrative(result, east, west, BASHO, 8, "seed-monoii-outcome", world);
     const monoiiLines = getMonoiiLines(result);
     const lastLine = monoiiLines[monoiiLines.length - 1].text.toLowerCase();
@@ -208,8 +208,8 @@ describe("generateBoutNarrative — mono-ii stub (T14)", () => {
       currentBashoLosses: 4,
     });
     const world = makeWorld(east, west);
-    const result1 = makeBoutResult({ monoii: true } as any);
-    const result2 = makeBoutResult({ monoii: true } as any);
+    const result1 = makeBoutResult({ monoii: true });
+    const result2 = makeBoutResult({ monoii: true });
     generateBoutNarrative(result1, east, west, BASHO, 8, "seed-monoii-det", world);
     generateBoutNarrative(result2, east, west, BASHO, 8, "seed-monoii-det", world);
     expect(getMonoiiLines(result1).map((l) => l.text)).toEqual(
