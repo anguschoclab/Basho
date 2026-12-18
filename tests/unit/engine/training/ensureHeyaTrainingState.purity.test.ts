@@ -12,6 +12,7 @@ import { describe, it, expect } from "vitest";
 import { ensureHeyaTrainingState } from "@/engine/training/TrainingService";
 import { makeMockWorld } from "@tests/unit/engine/utils";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
+import type { HeyaTrainingState } from "@/engine/types/training";
 
 describe("ensureHeyaTrainingState purity", () => {
   it("does not mutate an existing partial entry in world.training.heyaStates", () => {

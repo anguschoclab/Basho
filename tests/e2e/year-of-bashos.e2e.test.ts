@@ -105,7 +105,8 @@ function snapshotRankLabels(snapshot: BanzukeSnapshotProbe | null | undefined): 
   if (!snapshot?.divisions) return out;
   for (const div of Object.values(snapshot.divisions)) {
     for (const a of div.assignments ?? []) {
-      out.set(a.rikishiId, a.position?.rank);
+      const rank = a.position?.rank;
+      if (rank !== undefined) out.set(a.rikishiId, rank);
     }
   }
   return out;

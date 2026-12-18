@@ -60,23 +60,6 @@ function recordsEnteringDay(basho: BashoState, day: number): Map<string, Rec> {
   return recs;
 }
 
-/** Division-relative rank position: index within the division sorted by ordinal. */
-function _divisionPositions(world: WorldState): Map<string, number> {
-  const pos = new Map<string, number>();
-  const byDiv = new Map<string, Rikishi[]>();
-  for (const r of world.rikishi.values()) {
-    if (!r.division) continue;
-    const list = byDiv.get(r.division) ?? [];
-    list.push(r);
-    byDiv.set(r.division, list);
-  }
-  for (const list of byDiv.values()) {
-    list.sort((a, b) => swissBanzukeOrdinal(a) - swissBanzukeOrdinal(b));
-    list.forEach((r, i) => pos.set(r.id, i));
-  }
-  return pos;
-}
-
 interface Snap {
   division: string;
   rank: string;

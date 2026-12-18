@@ -48,7 +48,7 @@ describe("MediaService.resetBashoMediaTracking", () => {
           week: 1,
           title: "Test",
           subtitle: "",
-          tier: "minor",
+          tier: "local",
           beat: "daily_bout",
           tone: "neutral",
           rikishiIds: [],

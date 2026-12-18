@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { applyStakesAndKensho } from "@/engine/bout/resolution/stakes";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { assertDefined } from "@tests/helpers/assertions";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BashoState, BoutResult } from "@/engine/types/basho";
 import type { BoutContext } from "@/engine/bout/boutPhysics";
@@ -216,9 +217,11 @@ describe("per-division kimarite capture (interactive path)", () => {
     const east = MockFactory.createRikishi("e", { division: "makuuchi", rank: "maegashira" });
     const west = MockFactory.createRikishi("w", { division: "makuuchi", rank: "maegashira" });
     const impact = captureImpact(east, west);
-    const byDiv = impact.historyUpdates?.allTimeKimariteByDivision;
-    expect(byDiv, "history update missing allTimeKimariteByDivision").toBeDefined();
-    expect(byDiv?.makuuchi?.yorikiri).toBe(1);
+    const byDiv = assertDefined(
+      impact.historyUpdates?.allTimeKimariteByDivision,
+      "history update missing allTimeKimariteByDivision"
+    );
+    expect(byDiv.makuuchi?.yorikiri).toBe(1);
     expect(byDiv?.juryo).toBeUndefined();
   });
 

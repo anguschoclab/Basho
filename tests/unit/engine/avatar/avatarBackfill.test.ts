@@ -13,31 +13,6 @@ import { generateInitialWorld } from "@/engine/generation/WorldFactory";
 import { SerializationService } from "@/engine/persistence/SerializationService";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { WorldState } from "@/engine/types/world";
-import type { AcademyStaff, YouthProspect } from "@/engine/types/academy";
-
-function makeProspect(
-  overrides: Partial<YouthProspect> & Pick<YouthProspect, "id" | "shikona" | "age">
-): YouthProspect {
-  return {
-    region: "Tokyo",
-    potential: 50,
-    currentAbility: 10,
-    developmentPoints: 0,
-    enrolledAtYear: 2026,
-    enrolledAtWeek: 1,
-    developmentHistory: [],
-    ...overrides,
-  };
-}
-
-function makeStaff(
-  overrides: Partial<AcademyStaff> & Pick<AcademyStaff, "id" | "role" | "name" | "quality">
-): AcademyStaff {
-  return {
-    hiredAtYear: 2026,
-    ...overrides,
-  };
-}
 
 function stripAvatars(world: WorldState): void {
   for (const r of world.rikishi.values()) delete r.avatarConfig;
@@ -108,8 +83,8 @@ describe("ensureAvatarIdentities", () => {
       budget: 0,
       totalGraduated: 0,
       lastIntakeYear: 0,
-      prospects: [makeProspect({ id: "pros-bf-1", shikona: "P", age: 16 })],
-      staff: [makeStaff({ id: "astaff-bf-1", role: "head_coach", name: "S", quality: 50, age: 45 })],
+      prospects: [MockFactory.createProspect("pros-bf-1", { shikona: "P", age: 16 })],
+      staff: [MockFactory.createAcademyStaff("astaff-bf-1", { role: "head_coach", name: "S", quality: 50, age: 45 })],
     };
 
     ensureAvatarIdentities(world);
@@ -154,8 +129,8 @@ describe("ensureAvatarIdentities", () => {
       totalGraduated: 0,
       lastIntakeYear: 0,
       prospects: [
-        makeProspect({ id: "pros-mn", shikona: "T", age: 16, region: "Mongolia" }),
-        makeProspect({ id: "pros-ao", shikona: "K", age: 16, region: "Aomori" }),
+        MockFactory.createProspect("pros-mn", { shikona: "T", age: 16, region: "Mongolia" }),
+        MockFactory.createProspect("pros-ao", { shikona: "K", age: 16, region: "Aomori" }),
       ],
       staff: [],
     };

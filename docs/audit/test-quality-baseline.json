@@ -2,29 +2,29 @@
   "schemaVersion": 1,
   "scope": {
     "root": "tests",
-    "fileCount": 1369
+    "fileCount": 1374
   },
   "totals": {
     "assertionAny": 0,
-    "assertionNever": 632,
+    "assertionNever": 606,
     "assertionUnknown": 2,
-    "unknownDoubleAssertion": 717,
+    "unknownDoubleAssertion": 719,
     "anyParameter": 247,
     "anyVariableOrProperty": 85,
     "anyReturn": 14,
     "anyTypeReference": 71,
     "tsExpectError": 7,
     "tsExpectErrorWithoutReason": 1,
-    "nonNullAssertion": 2483,
+    "nonNullAssertion": 2505,
     "positiveBareToHaveBeenCalled": 75,
     "negativeBareToHaveBeenCalled": 98,
     "cardinalityOnlyInvocation": 82,
     "argumentCheckedInvocation": 294,
-    "toBeDefined": 1251,
+    "toBeDefined": 1252,
     "toBeDefinedRedundantNarrowing": 215,
-    "expectCalls": 19195,
+    "expectCalls": 19301,
     "soleToBeDefinedFile": 10,
-    "localFactoryDefinitions": 223
+    "localFactoryDefinitions": 221
   },
   "files": {
     "tests/e2e/career-surface.e2e.test.ts": {
@@ -1058,6 +1058,28 @@
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
       "expectCalls": 2,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
+    "tests/slow/engine/lifecycle/attritionThroughput.test.ts": {
+      "assertionAny": 0,
+      "assertionNever": 0,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 0,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "toBeDefined": 0,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 3,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -2685,7 +2707,7 @@
       "argumentCheckedInvocation": 0,
       "toBeDefined": 5,
       "toBeDefinedRedundantNarrowing": 1,
-      "expectCalls": 44,
+      "expectCalls": 45,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 1
     },
@@ -8407,7 +8429,7 @@
       "toBeDefinedRedundantNarrowing": 0,
       "expectCalls": 29,
       "soleToBeDefinedFile": 0,
-      "localFactoryDefinitions": 2
+      "localFactoryDefinitions": 0
     },
     "tests/unit/engine/avatar/avatarIdentityInvariant.test.ts": {
       "assertionAny": 0,
@@ -12101,7 +12123,7 @@
       "argumentCheckedInvocation": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 8,
+      "expectCalls": 16,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -12987,7 +13009,7 @@
     },
     "tests/unit/engine/consolidation/v17Regressions.test.ts": {
       "assertionAny": 0,
-      "assertionNever": 31,
+      "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 1,
       "anyParameter": 0,
@@ -13839,7 +13861,7 @@
       "argumentCheckedInvocation": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 35,
+      "expectCalls": 45,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -15449,6 +15471,28 @@
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
+    "tests/unit/engine/generation/worldgenPopulation.test.ts": {
+      "assertionAny": 0,
+      "assertionNever": 0,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 0,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "toBeDefined": 1,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 7,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
     "tests/unit/engine/glossary/GlossaryService.test.ts": {
       "assertionAny": 0,
       "assertionNever": 0,
@@ -16813,6 +16857,28 @@
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
+    "tests/unit/engine/legacy/heirLoans.test.ts": {
+      "assertionAny": 0,
+      "assertionNever": 4,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 2,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 22,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "toBeDefined": 0,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 26,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
     "tests/unit/engine/lifecycle/BashoHistory.test.ts": {
       "assertionAny": 0,
       "assertionNever": 0,
@@ -17294,6 +17360,28 @@
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
       "expectCalls": 9,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
+    "tests/unit/engine/lifecycle/retirementHazardCadence.test.ts": {
+      "assertionAny": 0,
+      "assertionNever": 1,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 0,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "toBeDefined": 0,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 3,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -21429,7 +21517,7 @@
       "argumentCheckedInvocation": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 10,
+      "expectCalls": 13,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -26929,7 +27017,7 @@
       "argumentCheckedInvocation": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 113,
+      "expectCalls": 118,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -29749,6 +29837,28 @@
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
+    "tests/unit/scripts/emergentMetrics.test.ts": {
+      "assertionAny": 0,
+      "assertionNever": 0,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 0,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "toBeDefined": 0,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 40,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
     "tests/unit/scripts/engineReviewer.test.ts": {
       "assertionAny": 0,
       "assertionNever": 0,
@@ -30146,5 +30256,5 @@
       "localFactoryDefinitions": 0
     }
   },
-  "generatedAt": "2026-12-18T17:38:09.717Z"
+  "generatedAt": "2026-12-18T22:24:39.917Z"
 }

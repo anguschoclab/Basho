@@ -82,7 +82,7 @@ describe("determineSpecialPrizes", () => {
   });
 
   it("excludes yokozuna and ozeki from all prizes", () => {
-    for (const rank of ["yokozuna", "ozeki"]) {
+    for (const rank of ["yokozuna", "ozeki"] as const) {
       const rikishiMap = new Map([["r1", createRikishi("r1", rank)]]);
       const matches: MatchSchedule[] = winsFor("r1", 14);
       const result = determineSpecialPrizes(matches, rikishiMap, "other");

@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { resolveBatchDivisionPlayoffs, simulateEntireBasho } from "@/engine/simulation/TournamentSimulator";
 import { mockRikishi, makeMockBasho, makeMockWorld } from "@tests/unit/engine/utils";
+import { assertDefined } from "@tests/helpers/assertions";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 /**
@@ -102,13 +103,15 @@ describe("per-division kimarite capture (batch path)", () => {
   it("tallies kimarite per division with the flat-accumulator invariant", () => {
     const world = mkDivisionWorld();
     const res = simulateEntireBasho(world, "hatsu", "kimarite-div-seed");
-    const byDiv = res.finalWorld.history.allTimeKimariteByDivision;
-    expect(byDiv, "allTimeKimariteByDivision missing from history").toBeDefined();
+    const byDiv = assertDefined(
+      res.finalWorld.history.allTimeKimariteByDivision,
+      "allTimeKimariteByDivision missing from history"
+    );
 
     // Invariant: per-division buckets partition the flat all-time accumulator.
     const flat = res.finalWorld.history.allTimeKimariteStats ?? {};
     const sums: Record<string, number> = {};
-    for (const counts of Object.values(byDiv!)) {
+    for (const counts of Object.values(byDiv)) {
       for (const [kimarite, count] of Object.entries(counts)) {
         sums[kimarite] = (sums[kimarite] ?? 0) + count;
       }
@@ -116,10 +119,10 @@ describe("per-division kimarite capture (batch path)", () => {
     expect(sums).toEqual(flat);
 
     // The fixture is mostly makuuchi — that bucket must be non-empty.
-    expect(Object.keys(byDiv!.makuuchi ?? {}).length).toBeGreaterThan(0);
+    expect(Object.keys(byDiv.makuuchi ?? {}).length).toBeGreaterThan(0);
 
     // Only canonical division keys.
-    for (const key of Object.keys(byDiv!)) {
+    for (const key of Object.keys(byDiv)) {
       expect(["makuuchi", "juryo", "makushita", "sandanme", "jonidan", "jonokuchi"]).toContain(key);
     }
   });

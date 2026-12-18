@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { calculateHeyaWeeklyFinances } from "@/engine/economy/FinanceCalculator";
+import type { Division, Rank } from "@/engine/types/banzuke";
 import {
   FIXED_OPERATING_OVERHEAD_BASE_WEEKLY,
   FIXED_OPERATING_OVERHEAD_PER_RIKISHI_WEEKLY,
@@ -509,15 +510,16 @@ describe("FinanceCalculator — itemized breakdown (income/outgoings)", () => {
  *     economics.
  */
 describe("FinanceCalculator — structural-flow guardrail pins (Commit 7)", () => {
-  const LOWER_RANKS = ["makushita", "makushita", "sandanme", "sandanme", "jonidan", "jonidan", "jonokuchi", "jonokuchi", "jonidan", "sandanme", "makushita", "jonokuchi", "jonidan", "sandanme", "makushita"];
+  const LOWER_RANKS = ["makushita", "makushita", "sandanme", "sandanme", "jonidan", "jonidan", "jonokuchi", "jonokuchi", "jonidan", "sandanme", "makushita", "jonokuchi", "jonidan", "sandanme", "makushita"] as const;
 
   function measureStable(sekitori: number, rosterSize: number) {
     const roster = [];
     for (let i = 0; i < rosterSize; i++) {
       const isSekitori = i < sekitori;
-      const rank = isSekitori ? "maegashira" : LOWER_RANKS[(i - sekitori) % LOWER_RANKS.length];
-      const division = isSekitori ? "makuuchi" : rank;
-      roster.push(mockRikishi(`r${i}`, { rank, division, heyaId: "h-pin" } as never));
+      const lowerRank = LOWER_RANKS[(i - sekitori) % LOWER_RANKS.length];
+      const rank: Rank = isSekitori ? "maegashira" : lowerRank;
+      const division: Division = isSekitori ? "makuuchi" : lowerRank;
+      roster.push(mockRikishi(`r${i}`, { rank, division, heyaId: "h-pin" }));
     }
     const heya = makeMockHeya("h-pin", {
       funds: 10_000_000,
@@ -582,15 +584,20 @@ describe("FinanceCalculator — structural-flow guardrail pins (Commit 7)", () =
  * your first sekitori barely moved the needle).
  */
 describe("FinanceCalculator — sekitori-inversion repair targets (Commit 7b)", () => {
-  const LOWER_RANKS = ["makushita", "makushita", "sandanme", "sandanme", "jonidan", "jonidan", "jonokuchi", "jonokuchi", "jonidan", "sandanme", "makushita", "jonokuchi", "jonidan", "sandanme", "makushita"];
+  const LOWER_RANKS = ["makushita", "makushita", "sandanme", "sandanme", "jonidan", "jonidan", "jonokuchi", "jonokuchi", "jonidan", "sandanme", "makushita", "jonokuchi", "jonidan", "sandanme", "makushita"] as const;
 
-  function measureStable(sekitori: number, rosterSize: number, sekitoriRank: string = "maegashira") {
+  function measureStable(sekitori: number, rosterSize: number, sekitoriRank: Rank = "maegashira") {
     const roster = [];
     for (let i = 0; i < rosterSize; i++) {
       const isSekitori = i < sekitori;
-      const rank = isSekitori ? sekitoriRank : LOWER_RANKS[(i - sekitori) % LOWER_RANKS.length];
-      const division = isSekitori ? (sekitoriRank === "juryo" ? "juryo" : "makuuchi") : rank;
-      roster.push(mockRikishi(`r${i}`, { rank, division, heyaId: "h-rep" } as never));
+      const lowerRank = LOWER_RANKS[(i - sekitori) % LOWER_RANKS.length];
+      const rank: Rank = isSekitori ? sekitoriRank : lowerRank;
+      const division: Division = isSekitori
+        ? sekitoriRank === "juryo"
+          ? "juryo"
+          : "makuuchi"
+        : lowerRank;
+      roster.push(mockRikishi(`r${i}`, { rank, division, heyaId: "h-rep" }));
     }
     const heya = makeMockHeya("h-rep", {
       funds: 10_000_000,

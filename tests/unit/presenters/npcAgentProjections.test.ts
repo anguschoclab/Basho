@@ -2,18 +2,21 @@ import { describe, it, expect } from "vitest";
 import { projectNPCAgentActivity } from "@/presenters/projections/npcAgentProjections";
 import { toIdMap } from "@/engine/utils/index";
 import type { WorldState } from "@/engine/types/world";
-import { makeMockWorld, mockEngineEvent } from "@tests/unit/engine/utils";
+import { makeMockHeya, makeMockWorld, mockEngineEvent } from "@tests/unit/engine/utils";
 import type { EngineEvent } from "@/engine/types/events";
 import type { Heya } from "@/engine/types/heya";
 import type { FixtureOverrides } from "@tests/helpers/utils/fixtureOverrides";
 
-function makeWorld(eventPartials: FixtureOverrides<EngineEvent>[] = [], heyas: Heya[] = []): WorldState {
+function makeWorld(
+  eventPartials: FixtureOverrides<EngineEvent>[] = [],
+  heyas: Array<Pick<Heya, "id"> & Partial<Heya>> = []
+): WorldState {
   const events = eventPartials.map((e) => mockEngineEvent(e));
   const world = makeMockWorld({
     seed: "test",
     year: 2024,
     week: 10,
-    heyas: toIdMap(heyas),
+    heyas: toIdMap(heyas.map((h) => makeMockHeya(h.id, h))),
     rikishi: new Map(),
   });
   world.narrative.events = { version: "1.0.0", log: events, dedupe: {} };
@@ -28,7 +31,7 @@ describe("projectNPCAgentActivity", () => {
   });
 
   it("extracts NPC_MANAGER_DECISION events", () => {
-    const events = [
+    const events: FixtureOverrides<EngineEvent>[] = [
       {
         type: "NPC_MANAGER_DECISION",
         week: 5,
@@ -49,7 +52,7 @@ describe("projectNPCAgentActivity", () => {
   });
 
   it("filters out non-NPC events", () => {
-    const events = [
+    const events: FixtureOverrides<EngineEvent>[] = [
       { type: "BASHO_STATUS", data: { heyaId: "h1" } },
       { type: "NPC_MANAGER_DECISION", week: 5, data: { heyaId: "h1", category: "training" } },
     ];
@@ -58,7 +61,7 @@ describe("projectNPCAgentActivity", () => {
   });
 
   it("limits to MAX_DECISIONS (20)", () => {
-    const events = Array.from({ length: 30 }, (_, i) => ({
+    const events = Array.from({ length: 30 }, (_, i): FixtureOverrides<EngineEvent> => ({
       type: "NPC_MANAGER_DECISION",
       week: i,
       data: { heyaId: "h1", category: "test", decision: `decision-${i}` },
@@ -73,7 +76,7 @@ describe("projectNPCAgentActivity", () => {
     // rows even when player events interleave the most recent entries.
     // (Pre-v11 sliced the newest 20 surfaced rows then filtered — a player
     // row in the tail dropped the count to 19.)
-    const events = Array.from({ length: 25 }, (_, i) => ({
+    const events = Array.from({ length: 25 }, (_, i): FixtureOverrides<EngineEvent> => ({
       type: "NPC_MANAGER_DECISION",
       week: i,
       data: {
@@ -97,7 +100,7 @@ describe("projectNPCAgentActivity", () => {
   });
 
   it("excludes player-heya rows entirely regardless of position", () => {
-    const events = [
+    const events: FixtureOverrides<EngineEvent>[] = [
       { type: "NPC_MANAGER_DECISION", week: 1, data: { heyaId: "hp", decision: "mine" } },
       { type: "NPC_MANAGER_DECISION", week: 2, data: { heyaId: "h1", decision: "theirs" } },
     ];
@@ -110,7 +113,7 @@ describe("projectNPCAgentActivity", () => {
   });
 
   it("computes decisionsByHeya counts", () => {
-    const events = [
+    const events: FixtureOverrides<EngineEvent>[] = [
       { type: "NPC_MANAGER_DECISION", week: 1, data: { heyaId: "h1", category: "a" } },
       { type: "NPC_MANAGER_DECISION", week: 2, data: { heyaId: "h1", category: "b" } },
       { type: "NPC_MANAGER_DECISION", week: 3, data: { heyaId: "h2", category: "c" } },
@@ -126,13 +129,13 @@ describe("projectNPCAgentActivity", () => {
   });
 
   it("uses heya name from world.heyas when available", () => {
-    const events = [{ type: "NPC_MANAGER_DECISION", week: 1, data: { heyaId: "h1" } }];
+    const events: FixtureOverrides<EngineEvent>[] = [{ type: "NPC_MANAGER_DECISION", week: 1, data: { heyaId: "h1" } }];
     const result = projectNPCAgentActivity(makeWorld(events, [{ id: "h1", name: "Real Name" }]));
     expect(result.decisions[0].heyaName).toBe("Real Name");
   });
 
   it("falls back to Unknown when heya not found", () => {
-    const events = [{ type: "NPC_MANAGER_DECISION", week: 1, data: { heyaId: "missing" } }];
+    const events: FixtureOverrides<EngineEvent>[] = [{ type: "NPC_MANAGER_DECISION", week: 1, data: { heyaId: "missing" } }];
     const result = projectNPCAgentActivity(makeWorld(events, []));
     expect(result.decisions[0].heyaName).toBe("Unknown");
   });
@@ -140,7 +143,7 @@ describe("projectNPCAgentActivity", () => {
 
 describe("WS6 — extended AI surfacing", () => {
   it("surfaces CRISIS_RESPONSE events as crisis-category rows", () => {
-    const events = [
+    const events: FixtureOverrides<EngineEvent>[] = [
       {
         type: "CRISIS_RESPONSE",
         week: 7,
@@ -155,7 +158,7 @@ describe("WS6 — extended AI surfacing", () => {
   });
 
   it("surfaces ai_plan_change events with planId", () => {
-    const events = [
+    const events: FixtureOverrides<EngineEvent>[] = [
       {
         type: "STRATEGY_SHIFT",
         week: 9,
@@ -170,7 +173,7 @@ describe("WS6 — extended AI surfacing", () => {
   });
 
   it("surfaces RIVAL_POSTURE events as rivalry rows", () => {
-    const events = [
+    const events: FixtureOverrides<EngineEvent>[] = [
       {
         type: "RIVAL_POSTURE",
         week: 4,
@@ -190,7 +193,7 @@ describe("WS6 — extended AI surfacing", () => {
   });
 
   it("surfaces MEDIA_RESPONSE events as media rows", () => {
-    const events = [
+    const events: FixtureOverrides<EngineEvent>[] = [
       {
         type: "MEDIA_RESPONSE",
         week: 3,
@@ -206,7 +209,7 @@ describe("WS6 — extended AI surfacing", () => {
 
 describe("WS7 — WS1–WS6 behavior surfacing", () => {
   it("surfaces meta-adaptation commits as meta rows", () => {
-    const events = [
+    const events: FixtureOverrides<EngineEvent>[] = [
       {
         type: "NPC_MANAGER_DECISION",
         week: 6,
@@ -225,7 +228,7 @@ describe("WS7 — WS1–WS6 behavior surfacing", () => {
   });
 
   it("surfaces forced-succession rulings as succession rows", () => {
-    const events = [
+    const events: FixtureOverrides<EngineEvent>[] = [
       {
         type: "GOVERNANCE_RULING",
         week: 8,
@@ -242,7 +245,7 @@ describe("WS7 — WS1–WS6 behavior surfacing", () => {
   });
 
   it("surfaces succession-readiness warnings as succession rows", () => {
-    const events = [
+    const events: FixtureOverrides<EngineEvent>[] = [
       {
         type: "GOVERNANCE_RULING",
         week: 8,
@@ -260,7 +263,7 @@ describe("WS7 — WS1–WS6 behavior surfacing", () => {
   });
 
   it("surfaces oyakata promotions as succession rows", () => {
-    const events = [
+    const events: FixtureOverrides<EngineEvent>[] = [
       {
         type: "LIFECYCLE_EVENT",
         week: 2,
@@ -277,11 +280,11 @@ describe("WS7 — WS1–WS6 behavior surfacing", () => {
   });
 
   it("surfaces faction posture elections as faction rows", () => {
-    const events = [
+    const events: FixtureOverrides<EngineEvent>[] = [
       {
         type: "GOVERNANCE_RULING",
         week: 4,
-        category: "faction",
+        category: "discipline",
         data: {
           heyaId: "h1",
           incident: "faction_posture",
@@ -299,7 +302,7 @@ describe("WS7 — WS1–WS6 behavior surfacing", () => {
   });
 
   it("surfaces faction appeals as rescue rows", () => {
-    const events = [
+    const events: FixtureOverrides<EngineEvent>[] = [
       {
         type: "GOVERNANCE_RULING",
         week: 5,
@@ -316,7 +319,7 @@ describe("WS7 — WS1–WS6 behavior surfacing", () => {
   });
 
   it("surfaces foreign signings distinctly from native recruitment", () => {
-    const events = [
+    const events: FixtureOverrides<EngineEvent>[] = [
       {
         type: "NPC_MANAGER_DECISION",
         week: 3,
@@ -335,7 +338,7 @@ describe("WS7 — WS1–WS6 behavior surfacing", () => {
   });
 
   it("surfaces dual-citizen signings as foreign rows noting the exemption", () => {
-    const events = [
+    const events: FixtureOverrides<EngineEvent>[] = [
       {
         type: "NPC_MANAGER_DECISION",
         week: 3,
@@ -355,7 +358,7 @@ describe("WS7 — WS1–WS6 behavior surfacing", () => {
   });
 
   it("keeps native recruitment bids in the recruitment category", () => {
-    const events = [
+    const events: FixtureOverrides<EngineEvent>[] = [
       {
         type: "NPC_MANAGER_DECISION",
         week: 3,
@@ -372,7 +375,7 @@ describe("WS7 — WS1–WS6 behavior surfacing", () => {
   });
 
   it("surfaces vendetta-driven escalations distinctly from ordinary postures", () => {
-    const events = [
+    const events: FixtureOverrides<EngineEvent>[] = [
       {
         type: "RIVAL_POSTURE",
         week: 4,
@@ -390,7 +393,7 @@ describe("WS7 — WS1–WS6 behavior surfacing", () => {
   });
 
   it("surfaces rikishi request outcomes as agency rows", () => {
-    const events = [
+    const events: FixtureOverrides<EngineEvent>[] = [
       {
         type: "LIFECYCLE_EVENT",
         week: 6,
@@ -409,7 +412,7 @@ describe("WS7 — WS1–WS6 behavior surfacing", () => {
   });
 
   it("surfaces stable unrest from ignored requests as agency rows", () => {
-    const events = [
+    const events: FixtureOverrides<EngineEvent>[] = [
       {
         type: "WELFARE_COMPLIANCE",
         week: 7,
@@ -427,7 +430,7 @@ describe("WS7 — WS1–WS6 behavior surfacing", () => {
   });
 
   it("surfaces NPC emergency financing as rescue rows", () => {
-    const events = [
+    const events: FixtureOverrides<EngineEvent>[] = [
       {
         type: "FINANCIAL_ALERT",
         week: 9,
@@ -456,7 +459,7 @@ describe("WS7 — WS1–WS6 behavior surfacing", () => {
   });
 
   it("surfaces WORLD_META_EVOLUTION headlines as league-level meta rows", () => {
-    const events = [
+    const events: FixtureOverrides<EngineEvent>[] = [
       {
         type: "WORLD_META_EVOLUTION",
         week: 12,
@@ -476,7 +479,7 @@ describe("WS7 — WS1–WS6 behavior surfacing", () => {
   });
 
   it("does not surface the player stable's own alerts in the rival feed", () => {
-    const events = [
+    const events: FixtureOverrides<EngineEvent>[] = [
       {
         type: "FINANCIAL_ALERT",
         week: 9,
@@ -499,7 +502,7 @@ describe("WS7 — WS1–WS6 behavior surfacing", () => {
   });
 
   it("surfaces sponsor recruitment as a sponsorship row", () => {
-    const events = [
+    const events: FixtureOverrides<EngineEvent>[] = [
       {
         type: "NPC_MANAGER_DECISION",
         week: 4,
@@ -518,7 +521,7 @@ describe("WS7 — WS1–WS6 behavior surfacing", () => {
   });
 
   it("surfaces rebuild posture shifts as strategy rows", () => {
-    const events = [
+    const events: FixtureOverrides<EngineEvent>[] = [
       {
         type: "NPC_MANAGER_DECISION",
         week: 4,
@@ -531,7 +534,7 @@ describe("WS7 — WS1–WS6 behavior surfacing", () => {
   });
 
   it("surfaces training intensity directives as training rows", () => {
-    const events = [
+    const events: FixtureOverrides<EngineEvent>[] = [
       {
         type: "NPC_MANAGER_DECISION",
         week: 4,
@@ -545,7 +548,7 @@ describe("WS7 — WS1–WS6 behavior surfacing", () => {
   });
 
   it("skips succession readiness ticks that are not warnings", () => {
-    const events = [
+    const events: FixtureOverrides<EngineEvent>[] = [
       {
         type: "GOVERNANCE_RULING",
         week: 8,
@@ -561,7 +564,7 @@ describe("WS7 — WS1–WS6 behavior surfacing", () => {
   });
 
   it("skips unrecognized lifecycle, financial, and governance events", () => {
-    const events = [
+    const events: FixtureOverrides<EngineEvent>[] = [
       { type: "LIFECYCLE_EVENT", week: 1, data: { heyaId: "h1", status: "other" } },
       { type: "FINANCIAL_ALERT", week: 1, data: { heyaId: "h1", incident: "tax_filed" } },
       { type: "GOVERNANCE_RULING", week: 1, data: { heyaId: "h1", incident: "fine" } },
@@ -571,11 +574,11 @@ describe("WS7 — WS1–WS6 behavior surfacing", () => {
   });
 
   it("skips STRATEGY_SHIFT events outside the ai_plan_change category", () => {
-    const events = [
+    const events: FixtureOverrides<EngineEvent>[] = [
       {
         type: "STRATEGY_SHIFT",
         week: 9,
-        category: "other",
+        category: "misc",
         data: { heyaId: "h1", planId: "p1" },
       },
     ];
@@ -584,7 +587,7 @@ describe("WS7 — WS1–WS6 behavior surfacing", () => {
   });
 
   it("skips WELFARE_COMPLIANCE events that are not stable unrest", () => {
-    const events = [
+    const events: FixtureOverrides<EngineEvent>[] = [
       {
         type: "WELFARE_COMPLIANCE",
         week: 7,
@@ -596,12 +599,12 @@ describe("WS7 — WS1–WS6 behavior surfacing", () => {
   });
 
   it("surfaces only notable-or-above MANAGEMENT_DECISION training shifts", () => {
-    const events = [
+    const events: FixtureOverrides<EngineEvent>[] = [
       {
         type: "MANAGEMENT_DECISION",
         week: 4,
         importance: "minor",
-        data: { heyaId: "h1", intensity: "light" },
+        data: { heyaId: "h1", intensity: "conservative" },
       },
       {
         type: "MANAGEMENT_DECISION",

@@ -34,7 +34,7 @@ export function processHeyaEconomics(
   world: WorldState,
   heya: Heya,
   rikishiMap: Map<string, Rikishi>,
-  heyaUpdates: HeyaUpdates,
+  _heyaUpdates: HeyaUpdates,
   builder: ImpactBuilder,
   breakdown?: { jsaSalaries: number; heyaOverhead: number }
 ): number {

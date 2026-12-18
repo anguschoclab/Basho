@@ -7,6 +7,10 @@ function makeDigest(
   overrides: Partial<NonNullable<ReturnType<typeof projectMedicalUIDigest>>> = {}
 ): NonNullable<ReturnType<typeof projectMedicalUIDigest>> {
   return {
+    heyaName: "Test Heya",
+    facilityLevel: 50,
+    facilityLabel: "Strong",
+    injuredRikishi: [],
     welfare: {
       complianceState: "compliant",
       weeksInState: 0,

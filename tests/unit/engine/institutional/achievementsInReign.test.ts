@@ -63,14 +63,14 @@ describe("triggerSuccession — achievementsInReign population", () => {
         {
           rikishiId: "r-succ",
           shikona: "GreatOne",
-          category: "wrestler",
+          category: "champion",
           inductionYear: 2027,
           stats: {},
         },
         {
           rikishiId: "r-foreign",
           shikona: "Other",
-          category: "wrestler",
+          category: "champion",
           inductionYear: 2027,
           stats: {},
         },

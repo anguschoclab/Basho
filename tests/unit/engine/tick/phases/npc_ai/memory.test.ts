@@ -17,7 +17,7 @@ function makeOyakata(): Oyakata {
 
 function makePerception(overrides: Partial<PerceptionSnapshot> = {}): PerceptionSnapshot {
   return mockPerceptionSnapshot({
-    moraleBand: "stable",
+    moraleBand: "content",
     runwayBand: "comfortable",
     ...overrides,
   });

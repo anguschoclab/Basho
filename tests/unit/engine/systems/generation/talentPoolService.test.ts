@@ -338,7 +338,7 @@ describe("finalizeSignedCandidates", () => {
     ];
     // Add an undefined entry to test the defensive guard — corrupt state
     // exactly as a torn legacy save would carry it.
-    malformedInput<typeof talentPool.candidates>(talentPool.candidates, "torn save candidate record")["cand-undefined"] = undefined;
+    malformedInput<Record<string, (typeof talentPool.candidates)[string] | undefined>>(talentPool.candidates, "torn save candidate record")["cand-undefined"] = undefined;
     world.recruitment.talentPool = talentPool;
 
     const impact = finalizeSignedCandidates(world);

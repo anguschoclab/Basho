@@ -1,7 +1,7 @@
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { Heya } from "@/engine/types/heya";
-import type { YouthProspect } from "@/engine/types/academy";
+import type { AcademyStaff, YouthProspect } from "@/engine/types/academy";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { Id } from "@/engine/types/common";
 import type { BashoResult, BashoState, MatchSchedule } from "@/engine/types/basho";
@@ -466,6 +466,17 @@ export const MockFactory = {
       developmentHistory: [],
     };
     return mergeFixture<YouthProspect>(base, overrides);
+  },
+
+  createAcademyStaff(id: Id, overrides: FixtureOverrides<AcademyStaff> = {}): AcademyStaff {
+    const base: AcademyStaff = {
+      id,
+      role: "head_coach",
+      name: `Coach ${id}`,
+      quality: 50,
+      hiredAtYear: 2026,
+    };
+    return mergeFixture<AcademyStaff>(base, overrides);
   },
 
   createMatchSchedule(

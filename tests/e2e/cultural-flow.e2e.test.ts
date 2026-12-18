@@ -308,9 +308,11 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
       const win = window as unknown as { __BASHO_STORE__?: any; __BASHO_WORLD__?: any };
       const w = win.__BASHO_STORE__?.getState?.().workerWorld ?? win.__BASHO_WORLD__ ?? null;
       const culture = w?.narrative.culture?.heyas?.[heyaId];
-      const scheduled = Object.values(culture?.scheduledActions ?? {}).find(
-        (a: { targetPersonId?: string }) => a.targetPersonId === personId
-      ) as { status?: string } | undefined;
+      const actions = Object.values(culture?.scheduledActions ?? {}) as Array<{
+        targetPersonId?: string;
+        status?: string;
+      }>;
+      const scheduled = actions.find((a) => a.targetPersonId === personId);
       const birthdayReceipt = Object.keys(culture?.receipts ?? {}).some((key) =>
         key.startsWith(`auto:birthday:${personId}:`)
       );

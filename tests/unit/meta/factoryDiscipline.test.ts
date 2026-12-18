@@ -109,7 +109,6 @@ const ALLOWED_LOCAL_FACTORIES = new Set([
   "unit/engine/systems/generation/initializeBasho.test.ts",
   "unit/engine/systems/legacy/BloodlineService.test.ts",
   "unit/engine/systems/legacy/BloodlineServiceStatGuard.test.ts",
-  "unit/engine/systems/legacy/legacyService.test.ts",
   "unit/engine/systems/narrative/RivalryService.test.ts",
   "unit/engine/systems/narrative/sparringRivalry.test.ts",
   "unit/engine/tick/phases/npcSparringAssignment.test.ts",

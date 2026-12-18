@@ -48,7 +48,7 @@ function sekitoriCount(world: WorldState, heyaId: string): number {
   let n = 0;
   const heya = world.heyas.get(heyaId);
   if (!heya) return 0;
-  for (const rid of heya.rikishiIds) {
+  for (const rid of heya.rikishiIds ?? []) {
     const r = world.rikishi.get(rid);
     if (r && SEKITORI_DIVISIONS.has(r.division)) n++;
   }
@@ -71,7 +71,7 @@ async function main() {
         week: wnum,
         funds: heya.funds,
         sekitori: sekitoriCount(world, id),
-        roster: heya.rikishiIds.length,
+        roster: heya.rikishiIds?.length ?? 0,
         loans: heya.activeLoans?.length ?? 0,
         benefactor: heya.activeLoans?.some((l) => l.type === "benefactor") ?? false,
       });

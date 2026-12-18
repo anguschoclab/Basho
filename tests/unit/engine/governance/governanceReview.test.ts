@@ -427,6 +427,8 @@ describe("governanceReview", () => {
         welfareState: {
           complianceState: "sanctioned",
           welfareRisk: 80,
+          activeDiet: "maintenance",
+          weeksInState: 3,
         },
         prestigeBand: PRESTIGE_ORDER[2],
       });

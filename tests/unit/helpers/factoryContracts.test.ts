@@ -103,6 +103,16 @@ describe("canonical factory type-shape contracts", () => {
     expect(pool.koenkais.get("k-1")).toBe(koenkai);
   });
 
+  it("createAcademyStaff produces a complete academy-staff shape", () => {
+    const staff = MockFactory.createAcademyStaff("astaff-1", { role: "head_coach", quality: 50 });
+
+    expect(staff.id).toBe("astaff-1");
+    expect(staff.role).toBe("head_coach");
+    expect(staff.quality).toBe(50);
+    expect(staff.hiredAtYear).toBeTypeOf("number");
+    expect(staff.name).toBeTruthy();
+  });
+
   it("createMatchSchedule produces a complete scheduled bout shape", () => {
     const match = MockFactory.createMatchSchedule(5, "r-east", "r-west");
 

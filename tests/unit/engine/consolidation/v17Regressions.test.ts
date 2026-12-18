@@ -4,9 +4,10 @@
  * Consolidation v17 — pins for defects found by the deep-dive audit.
  * Each test exercises PRODUCTION code paths (no local reimplementations).
  */
+import type { MyosekiMarket } from "@/engine/types/myoseki";
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { mockRikishi, makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { mockRikishi, mockOyakata, makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { SUCCESSION_UNDERPERFORMANCE_BASHO } from "@/constants/engine/succession";
@@ -56,8 +57,8 @@ describe("V17-F01 player-ownership derivation", () => {
 describe("V17-F02 merger target selection", () => {
   it("primary path prefers an eligible NPC over the player", async () => {
     const { findMergerTarget } = await import("@/engine/economy/mergers");
-    const player = makeMockHeya("h-player", { prestigeBand: "struggling" as never });
-    const npc = makeMockHeya("h-npc", { prestigeBand: "elite" as never });
+    const player = makeMockHeya("h-player", { prestigeBand: "struggling" });
+    const npc = makeMockHeya("h-npc", { prestigeBand: "elite" });
     const src = makeMockHeya("h-src");
     const world = makeMockWorld({
       playerHeyaId: "h-player",
@@ -75,8 +76,8 @@ describe("V17-F02 merger target selection", () => {
 
   it("fallback pool excludes the player — picks the NPC even at 30 roster", async () => {
     const { findMergerTarget } = await import("@/engine/economy/mergers");
-    const player = makeMockHeya("h-player", { prestigeBand: "struggling" as never });
-    const npc = makeMockHeya("h-npc", { prestigeBand: "struggling" as never });
+    const player = makeMockHeya("h-player", { prestigeBand: "struggling" });
+    const npc = makeMockHeya("h-npc", { prestigeBand: "struggling" });
     const src = makeMockHeya("h-src");
     // No roster cap anymore — a packed NPC stable remains a valid merger
     // target; the invariant under test is simply "never the player's heya".
@@ -148,8 +149,8 @@ describe("V17-F05 yearly-boundary age", () => {
       seed: "age-test",
       rikishi: new Map([["r-age", r]]),
       activeRikishiIds: new Set(["r-age"]),
-      transientContext: { boundaries: { yearBoundary: true } } as never,
-      hallOfFame: { inductees: [], inducted: {} } as never,
+      transientContext: { boundaries: { monthBoundary: false, yearBoundary: true } },
+      hallOfFame: { version: "1.0.0", inductees: [], inducted: {}, lastProcessedYear: 0 },
       history: [],
     });
     const impact = phase06_yearly_boundary(world);
@@ -175,7 +176,7 @@ describe("V17-F06 Global Cup player champion flag", () => {
       rikishi: new Map([
         ["winner-1", mockRikishi("winner-1", { heyaId: "h-player", shikona: "Winner" })],
       ]),
-      chronicle: { globalCups: [] } as never,
+      chronicle: { eraLabels: [], topChampions: [], greatestRivalries: [], globalCups: [] },
     });
     const builder = createImpactBuilder("test");
     // finalizeTournament is exposed on the service namespace.
@@ -209,8 +210,8 @@ describe("V17-F07 myoseki lease fees", () => {
         ["h-lessee", makeMockHeya("h-lessee", { funds: 10_000, oyakataId: "oya-lessee" })],
       ]),
       oyakata: new Map([
-        ["oya-owner", { id: "oya-owner", heyaId: "h-owner" } as never],
-        ["oya-lessee", { id: "oya-lessee", heyaId: "h-lessee" } as never],
+        ["oya-owner", mockOyakata("oya-owner", { heyaId: "h-owner" })],
+        ["oya-lessee", mockOyakata("oya-lessee", { heyaId: "h-lessee" })],
       ]),
       economy: {
         myosekiMarket: {
@@ -224,10 +225,10 @@ describe("V17-F07 myoseki lease fees", () => {
               status: "leased",
               leaseFee: 5200, // weekly = 100
               askingPrice: undefined,
-            } as never,
+            },
           },
           history: [],
-        } as never,
+        },
       },
     });
     return world;
@@ -255,7 +256,7 @@ describe("V17-F07 myoseki lease fees", () => {
 // ── V17-F08 — myoseki purchase resolves seller proceeds via oyakata namespace ─
 describe("V17-F08 myoseki purchase proceeds", () => {
   function purchaseWorld() {
-    const market = {
+    const market: MyosekiMarket = {
       stocks: {
         s1: {
           id: "s1",
@@ -265,7 +266,7 @@ describe("V17-F08 myoseki purchase proceeds", () => {
           holderId: "oya-seller",
           status: "available",
           askingPrice: 1000,
-        } as never,
+        },
       },
       history: [],
     };
@@ -279,8 +280,8 @@ describe("V17-F08 myoseki purchase proceeds", () => {
         ["h-buyer", makeMockHeya("h-buyer", { funds: 5_000, oyakataId: "oya-buyer" })],
       ]),
       oyakata: new Map([
-        ["oya-seller", { id: "oya-seller", heyaId: "h-seller" } as never],
-        ["oya-buyer", { id: "oya-buyer", heyaId: "h-buyer" } as never],
+        ["oya-seller", mockOyakata("oya-seller", { heyaId: "h-seller" })],
+        ["oya-buyer", mockOyakata("oya-buyer", { heyaId: "h-buyer" })],
       ]),
       economy: { myosekiMarket: market },
     });
@@ -312,8 +313,8 @@ describe("V17-F09 buyMyoseki seller proceeds", () => {
         ["h-buyer", makeMockHeya("h-buyer", { funds: 5_000, oyakataId: "oya-buyer" })],
       ]),
       oyakata: new Map([
-        ["oya-seller", { id: "oya-seller", heyaId: "h-seller" } as never],
-        ["oya-buyer", { id: "oya-buyer", heyaId: "h-buyer" } as never],
+        ["oya-seller", mockOyakata("oya-seller", { heyaId: "h-seller" })],
+        ["oya-buyer", mockOyakata("oya-buyer", { heyaId: "h-buyer" })],
       ]),
       economy: {
         myosekiMarket: {
@@ -326,10 +327,10 @@ describe("V17-F09 buyMyoseki seller proceeds", () => {
               holderId: "oya-seller",
               status: "available",
               askingPrice: 1000,
-            } as never,
+            },
           },
           history: [],
-        } as never,
+        },
       },
     });
     return world;
@@ -378,7 +379,7 @@ describe("V17-F10 retiree oyakata conversion stock eligibility", () => {
         ["h-old", makeMockHeya("h-old", { oyakataId: "oya-old" })],
         ["h-player", makeMockHeya("h-player")],
       ]),
-      oyakata: new Map([["oya-old", { id: "oya-old", heyaId: "h-old" } as never]]),
+      oyakata: new Map([["oya-old", mockOyakata("oya-old", { heyaId: "h-old" })]]),
       economy: {
         myosekiMarket: {
           stocks: {
@@ -390,10 +391,10 @@ describe("V17-F10 retiree oyakata conversion stock eligibility", () => {
               holderId: "oya-seller",
               status: "available",
               askingPrice: 5000,
-            } as never,
+            },
           },
           history: [],
-        } as never,
+        },
       },
     });
     const builder = createImpactBuilder("test");
@@ -424,22 +425,35 @@ describe("V17-F11 succession successor viability", () => {
       oyakataId: "oya-old",
       consecutiveUnderperformanceBasho: SUCCESSION_UNDERPERFORMANCE_BASHO,
     });
-    const oyakata = {
-      id: "oya-old",
+    const oyakata = mockOyakata("oya-old", {
       heyaId: "h-succ",
       name: "Old Oya",
       yearsInCharge: 10,
       tenure: { insolvencyEvents: 0, majorScandals: 0 },
       retirementYear: undefined,
-    } as never;
+    });
     // Summary-only successor: historicalRikishi entry marked isSummary.
     const summary = {
       id: "hist-star",
-      isSummary: true,
-      peakRank: "yokozuna",
+      isSummary: true as const,
+      isRetired: true as const,
+      peakRank: "yokozuna" as const,
+      peakRankYear: 2020,
+      peakDivision: "makuuchi" as const,
       shikona: "Hist Star",
       heyaId: "h-succ",
-    } as never;
+      birthYear: 1980,
+      careerWins: 500,
+      careerLosses: 300,
+      yushoCount: 3,
+      junYushoCount: 2,
+      sanshoCount: 5,
+      kinboshiCount: 1,
+      totalEarnings: 100000,
+      retirementYear: 2015,
+      retirementReason: "age",
+      yearlyAggregates: [],
+    };
     const world = makeMockWorld({
       seed: "succ-test",
       year: 2024,
@@ -470,14 +484,13 @@ describe("V17-F11 succession successor viability", () => {
       oyakataId: "oya-old",
       consecutiveUnderperformanceBasho: SUCCESSION_UNDERPERFORMANCE_BASHO,
     });
-    const oyakata = {
-      id: "oya-old",
+    const oyakata = mockOyakata("oya-old", {
       heyaId: "h-succ",
       name: "Old Oya",
       yearsInCharge: 10,
       tenure: { insolvencyEvents: 0, majorScandals: 0 },
       retirementYear: undefined,
-    } as never;
+    });
     const world = makeMockWorld({
       seed: "succ-stock",
       year: 2024,
@@ -489,7 +502,7 @@ describe("V17-F11 succession successor viability", () => {
       ]),
       oyakata: new Map([
         ["oya-old", oyakata],
-        ["oya-other", { id: "oya-other", heyaId: "h-player" } as never],
+        ["oya-other", mockOyakata("oya-other", { heyaId: "h-player" })],
       ]),
       historicalRikishi: new Map(),
       rikishi: new Map(),
@@ -500,20 +513,22 @@ describe("V17-F11 succession successor viability", () => {
             s1: {
               id: "s1",
               name: "Chair Stock",
+              prestigeTier: "modest",
               ownerId: "oya-old",
               holderId: "oya-old",
               status: "held",
-            } as never,
+            },
             s2: {
               id: "s2",
               name: "Leased Stock",
+              prestigeTier: "modest",
               ownerId: "oya-old",
               holderId: "oya-other",
               status: "leased",
-            } as never,
+            },
           },
           history: [],
-        } as never,
+        },
       },
     });
     const impact = DynastyService.tickSuccessionCheck(world);
@@ -570,7 +585,7 @@ describe("V17-F12 career win milestones", () => {
           title: "100 Career Wins",
           description: "x",
           date: { year: 2020, month: 1 },
-        } as never,
+        },
       ],
       currentBashoWins: 10,
       currentBashoLosses: 5,
@@ -598,13 +613,12 @@ describe("V17-F13 shikona change promotion detection", () => {
   it("returns a new shikona for a juryo → maegashira promotion", async () => {
     const { checkShikonaChange } = await import("@/engine/history/history");
     const heya = makeMockHeya("h-shi", { oyakataId: "oya-shi" });
-    const oyakata = {
-      id: "oya-shi",
+    const oyakata = mockOyakata("oya-shi", {
       heyaId: "h-shi",
       name: "Oya",
       archetype: "traditionalist",
       formerShikona: "Kaminari",
-    } as never;
+    });
     // maegashira is the standard makuuchi debut rank — the old code only
     // checked currentRank.includes("makuuchi") which never matches a rank name.
     const r = mockRikishi("r-shi", {
@@ -638,13 +652,12 @@ describe("V17-F13 shikona change promotion detection", () => {
 describe("AA12 sekitori shikona change + inheritance", () => {
   function buildSonWorld(seed: string, extra: Record<string, never> | object = {}) {
     const heya = makeMockHeya("h-shi", { oyakataId: "oya-shi" });
-    const oyakata = {
-      id: "oya-shi",
+    const oyakata = mockOyakata("oya-shi", {
       heyaId: "h-shi",
       name: "Oya",
       archetype: "traditionalist",
       formerShikona: "Kaminari",
-    } as never;
+    });
     const r = mockRikishi("r-son", {
       heyaId: "h-shi",
       rank: "juryo",
