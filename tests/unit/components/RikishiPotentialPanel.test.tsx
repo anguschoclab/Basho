@@ -28,8 +28,10 @@ describe("RikishiPotentialPanel — nested .stats.* access regression (Step 3.3)
         },
         heightCm: 190,
         weightKg: 150,
+        developmentSpeed: 1.2,
+        peakAgeOffset: -2,
         profile: "prodigy",
-      } as any,
+      },
     });
     const { container } = render(<RikishiPotentialPanel rikishi={r} isOwned={false} />);
     expect(container.innerHTML).toBe("");
@@ -62,8 +64,10 @@ describe("RikishiPotentialPanel — nested .stats.* access regression (Step 3.3)
         },
         heightCm: 190,
         weightKg: 150,
+        developmentSpeed: 1.2,
+        peakAgeOffset: -2,
         profile: "prodigy",
-      } as any,
+      },
     });
 
     const { container } = render(<RikishiPotentialPanel rikishi={r} isOwned={true} />);

@@ -13,7 +13,7 @@ describe("P2.4: SIM_FULL_BASHO bout resolution", () => {
     const world = makeMockWorld({
       cyclePhase: "active_basho",
       dayIndexGlobal: 2,
-      calendar: { month: 1, currentDay: 3, currentWeek: 1 } as any,
+      calendar: { month: 1, currentDay: 3, currentWeek: 1 },
       currentBasho: {
         year: 2025,
         bashoNumber: 1,
@@ -26,7 +26,7 @@ describe("P2.4: SIM_FULL_BASHO bout resolution", () => {
         ],
         standings: new Map(),
         isActive: true,
-      } as any,
+      },
     });
 
     const result = advanceOneDay(world);
@@ -43,7 +43,7 @@ describe("P2.4: SIM_FULL_BASHO bout resolution", () => {
     const world = makeMockWorld({
       cyclePhase: "active_basho",
       dayIndexGlobal: 2,
-      calendar: { month: 1, currentDay: 3, currentWeek: 1 } as any,
+      calendar: { month: 1, currentDay: 3, currentWeek: 1 },
       currentBasho: {
         year: 2025,
         bashoNumber: 1,
@@ -55,7 +55,7 @@ describe("P2.4: SIM_FULL_BASHO bout resolution", () => {
         ],
         standings: new Map(),
         isActive: true,
-      } as any,
+      },
     });
 
     // Should complete without hanging or excessive iteration
@@ -72,7 +72,7 @@ describe("P2.4: SIM_FULL_BASHO bout resolution", () => {
     const world = makeMockWorld({
       cyclePhase: "active_basho",
       dayIndexGlobal: 2,
-      calendar: { month: 1, currentDay: 3, currentWeek: 1 } as any,
+      calendar: { month: 1, currentDay: 3, currentWeek: 1 },
       currentBasho: {
         year: 2025,
         bashoNumber: 1,
@@ -86,7 +86,7 @@ describe("P2.4: SIM_FULL_BASHO bout resolution", () => {
         ],
         standings: new Map(),
         isActive: true,
-      } as any,
+      },
     });
 
     const result = advanceOneDay(world);

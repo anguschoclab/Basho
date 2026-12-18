@@ -63,9 +63,9 @@ function pool(impact: {
 describe("countSponsors", () => {
   it("should return 0 if sponsorPool is missing", () => {
     const world = makeMockWorld();
-    // makeMockWorld doesn't initialize sponsorPool by default based on what I saw in utils.ts
-    // but let's be sure.
-    delete (world as any).sponsorPool;
+    // The pool lives at world.economy.sponsorPool (optional) — deleting it
+    // there is what actually exercises the missing-pool guard.
+    delete world.economy.sponsorPool;
     expect(countSponsors(world, "heya-1")).toBe(0);
   });
 

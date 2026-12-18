@@ -7,30 +7,16 @@ import {
 } from "@/engine/recruitment/YouthAcademyService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { WorldState } from "@/engine/types/world";
+import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
 
-function makeWorld(cash = 10_000_000): WorldState {
-  return {
-    seed: "academy-phase-test",
+function makeWorld(funds = 10_000_000): WorldState {
+  // economics.cash was an invented field — heya.funds is the real cash channel.
+  return makeMockWorld({
     year: 2026,
     week: 5,
-    runtime: {},
-    recruitment: {},
-    economy: {},
-    heyas: new Map([
-      [
-        "h1",
-        {
-          id: "h1",
-          name: "Test Heya",
-          economics: { cash },
-          rikishiIds: [],
-        } as any,
-      ],
-    ]),
-    rikishi: new Map(),
+    heyas: new Map([["h1", makeMockHeya("h1", { name: "Test Heya", funds, rikishiIds: [] })]]),
     playerHeyaId: "h1",
-    events: { log: [] },
-  } as any;
+  });
 }
 
 describe("phase01_week_academy", () => {

@@ -12,7 +12,7 @@ describe("P3.6: advanceWithGates", () => {
     const world = makeMockWorld({
       cyclePhase: "interim",
       dayIndexGlobal: 0,
-      calendar: { month: 1, currentDay: 1, currentWeek: 1 } as any,
+      calendar: { month: 1, currentDay: 1, currentWeek: 1 },
     });
 
     const result = advanceWithGates(world, {
@@ -28,7 +28,7 @@ describe("P3.6: advanceWithGates", () => {
     const world = makeMockWorld({
       cyclePhase: "interim",
       dayIndexGlobal: 0,
-      calendar: { month: 1, currentDay: 1, currentWeek: 1 } as any,
+      calendar: { month: 1, currentDay: 1, currentWeek: 1 },
     });
 
     const result = advanceWithGates(world, {
@@ -47,7 +47,7 @@ describe("P3.6: advanceWithGates", () => {
       // Keep the world out of the next basho — the advance would otherwise
       // legitimately halt at senshuraku for the interactive End Basho gate.
       runtime: { interimDaysRemaining: 60 },
-      calendar: { month: 1, currentDay: 1, currentWeek: 1 } as any,
+      calendar: { month: 1, currentDay: 1, currentWeek: 1 },
     });
 
     const result = advanceWithGates(world, {
@@ -69,7 +69,7 @@ describe("P3.6: advanceWithGates", () => {
     const world = makeMockWorld({
       cyclePhase: "interim",
       dayIndexGlobal: 0,
-      calendar: { month: 1, currentDay: 1, currentWeek: 1 } as any,
+      calendar: { month: 1, currentDay: 1, currentWeek: 1 },
     });
 
     const result = advanceWithGates(world, {
@@ -84,7 +84,7 @@ describe("P3.6: advanceWithGates", () => {
     const world = makeMockWorld({
       cyclePhase: "interim",
       dayIndexGlobal: 0,
-      calendar: { month: 1, currentDay: 1, currentWeek: 1 } as any,
+      calendar: { month: 1, currentDay: 1, currentWeek: 1 },
       runtime: { autonomousSim: false },
     });
 
@@ -100,7 +100,7 @@ describe("P3.6: advanceWithGates", () => {
     const world = makeMockWorld({
       cyclePhase: "interim",
       dayIndexGlobal: 0,
-      calendar: { month: 1, currentDay: 1, currentWeek: 1 } as any,
+      calendar: { month: 1, currentDay: 1, currentWeek: 1 },
     });
     const originalDayIndex = world.dayIndexGlobal;
 

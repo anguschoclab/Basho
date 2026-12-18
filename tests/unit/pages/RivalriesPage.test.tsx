@@ -3,6 +3,13 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import * as GameContext from "@/state/game/useGame";
 import RivalriesPage from "@/pages/RivalriesPage";
+import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
+import type { WorldState } from "@/engine/types/world";
+import { makeMockWorld, type MockWorldOverrides } from "@tests/unit/engine/utils";
+import { mockRikishi } from "@tests/unit/engine/utils";
+import type { RivalryPairState } from "@/constants/engine/rivalry";
+import type { FixtureOverrides } from "@tests/helpers/utils/fixtureOverrides";
+import type { Rikishi } from "@/engine/types/rikishi";
 
 vi.mock("@/state/game/useGame");
 
@@ -19,12 +26,18 @@ vi.mock("@/components/rivalries/RivalriesHeader", () => ({
 }));
 
 vi.mock("@/components/rivalries/RivalryCard", () => ({
-  RivalryCard: ({ pair }: any) =>
-    React.createElement(
+  // Mirrors the real card's data flow: names resolve from the world's
+  // rikishi map and the card null-renders when either side is missing.
+  RivalryCard: ({ pair, world }: any) => {
+    const a = world.rikishi.get(pair.aId);
+    const b = world.rikishi.get(pair.bId);
+    if (!a || !b) return null;
+    return React.createElement(
       "div",
       { "data-testid": "rivalry-card", "data-heat": pair.heat },
-      `${pair.aName || "A"} vs ${pair.bName || "B"}`
-    ),
+      `${a.shikona} vs ${b.shikona}`
+    );
+  },
 }));
 
 vi.mock("@/components/rivalries/RivalriesEmptyState", () => ({
@@ -57,26 +70,38 @@ vi.mock("@/constants/ui/labels", () => ({
 
 const STORAGE_KEY = "basho_sort_rivalries";
 
-function makePair(key: string, overrides: any = {}): any {
+function makePair(key: string, overrides: FixtureOverrides<RivalryPairState> = {}): RivalryPairState {
   return {
     key,
     aId: `a_${key}`,
     bId: `b_${key}`,
-    aName: `Rikishi-A-${key}`,
-    bName: `Rikishi-B-${key}`,
     heat: 50,
+    meetings: 5,
+    lastMetWeek: 1,
     aWins: 3,
     bWins: 2,
+    closeness: 50,
+    spite: 10,
     triggers: {},
     tone: "respect",
+    sameHeya: false,
     ...overrides,
   };
 }
 
-function mockUseGame(world: any | null) {
-  vi.mocked(GameContext.useGame).mockReturnValue({
-    state: { world, playerHeyaId: "h1" },
-  } as any);
+function mockUseGame(overrides: MockWorldOverrides | null) {
+  const world = overrides ? makeMockWorld(overrides) : null;
+  vi.mocked(GameContext.useGame).mockReturnValue(mockGameContext({ state: { world, playerHeyaId: "h1" } }));
+}
+
+function rivalryRikishi(): Map<string, Rikishi> {
+  // p1: Charlie/Delta, p2: Alpha/Beta, p3: Echo/Foxtrot — names the tests assert on
+  const names: Record<string, string> = {
+    a_p1: "Charlie", b_p1: "Delta",
+    a_p2: "Alpha", b_p2: "Beta",
+    a_p3: "Echo", b_p3: "Foxtrot",
+  };
+  return new Map(Object.entries(names).map(([id, shikona]) => [id, mockRikishi(id, { shikona })]));
 }
 
 function getCardTexts(): string[] {
@@ -96,17 +121,17 @@ describe("RivalriesPage sorting", () => {
   });
 
   it("renders a SortMenu control", () => {
-    const pairs: Record<string, any> = {
-      p1: makePair("p1", { aName: "Alpha", bName: "Beta", heat: 60 }),
+    const pairs: Record<string, RivalryPairState> = {
+      p1: makePair("p1", { heat: 60 }),
     };
     mockUseGame({
       narrative: {
         events: { version: "1.0.0" as const, log: [], dedupe: {} },
-        rivalriesState: { pairs },
+        rivalriesState: { version: "1.0.0", pairs },
       },
       rikishi: new Map([
-        ["a_p1", { shikona: "Alpha" }],
-        ["b_p1", { shikona: "Beta" }],
+        ["a_p1", mockRikishi("a_p1", { shikona: "Alpha" })],
+        ["b_p1", mockRikishi("b_p1", { shikona: "Beta" })],
       ]),
     });
     render(<RivalriesPage />);
@@ -114,17 +139,17 @@ describe("RivalriesPage sorting", () => {
   });
 
   it("sorting by heat ascending reorders correctly", () => {
-    const pairs: Record<string, any> = {
-      p1: makePair("p1", { aName: "Charlie", bName: "Delta", heat: 50 }),
-      p2: makePair("p2", { aName: "Alpha", bName: "Beta", heat: 10 }),
-      p3: makePair("p3", { aName: "Echo", bName: "Foxtrot", heat: 30 }),
+    const pairs: Record<string, RivalryPairState> = {
+      p1: makePair("p1", { heat: 50 }),
+      p2: makePair("p2", { heat: 10 }),
+      p3: makePair("p3", { heat: 30 }),
     };
     mockUseGame({
       narrative: {
         events: { version: "1.0.0" as const, log: [], dedupe: {} },
-        rivalriesState: { pairs },
+        rivalriesState: { version: "1.0.0", pairs },
       },
-      rikishi: new Map(),
+      rikishi: rivalryRikishi(),
     });
     render(<RivalriesPage />);
     const order = getCardTexts();
@@ -133,15 +158,15 @@ describe("RivalriesPage sorting", () => {
   });
 
   it("persists sort state to localStorage", () => {
-    const pairs: Record<string, any> = {
-      p1: makePair("p1", { aName: "Alpha", bName: "Beta", heat: 60 }),
+    const pairs: Record<string, RivalryPairState> = {
+      p1: makePair("p1", { heat: 60 }),
     };
     mockUseGame({
       narrative: {
         events: { version: "1.0.0" as const, log: [], dedupe: {} },
-        rivalriesState: { pairs },
+        rivalriesState: { version: "1.0.0", pairs },
       },
-      rikishi: new Map(),
+      rikishi: rivalryRikishi(),
     });
     render(<RivalriesPage />);
     const trigger = screen.getByRole("combobox");
@@ -155,17 +180,17 @@ describe("RivalriesPage sorting", () => {
 
   it("restores sort state from localStorage on init", () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ key: "heat", order: "desc" }));
-    const pairs: Record<string, any> = {
-      p1: makePair("p1", { aName: "Charlie", bName: "Delta", heat: 70 }),
-      p2: makePair("p2", { aName: "Alpha", bName: "Beta", heat: 30 }),
-      p3: makePair("p3", { aName: "Echo", bName: "Foxtrot", heat: 50 }),
+    const pairs: Record<string, RivalryPairState> = {
+      p1: makePair("p1", { heat: 70 }),
+      p2: makePair("p2", { heat: 30 }),
+      p3: makePair("p3", { heat: 50 }),
     };
     mockUseGame({
       narrative: {
         events: { version: "1.0.0" as const, log: [], dedupe: {} },
-        rivalriesState: { pairs },
+        rivalriesState: { version: "1.0.0", pairs },
       },
-      rikishi: new Map(),
+      rikishi: rivalryRikishi(),
     });
     render(<RivalriesPage />);
     const order = getCardTexts();

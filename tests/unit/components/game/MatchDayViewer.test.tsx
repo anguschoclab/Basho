@@ -67,7 +67,7 @@ function makeMatch(overrides: Partial<BoutMatchUI> = {}): BoutMatchUI {
       division: "makuuchi",
       condition: 90,
       avatarConfig: { hairstyle: "topknot", bodyType: "heavy" },
-    } as any,
+    },
     westRikishi: {
       id: "r2",
       shikona: "West Rikishi",
@@ -75,7 +75,7 @@ function makeMatch(overrides: Partial<BoutMatchUI> = {}): BoutMatchUI {
       division: "makuuchi",
       condition: 90,
       avatarConfig: { hairstyle: "topknot", bodyType: "heavy" },
-    } as any,
+    },
     isPlayerBout: false,
     h2h: { wins: 0, losses: 0 },
     rivalry: null,

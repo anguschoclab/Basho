@@ -3,6 +3,7 @@ import React from "react";
 import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import { HeyaPreview } from "@/components/menu/HeyaPreview";
 import type { Heya } from "@/engine/types/heya";
+import { makeMockHeya } from "@tests/unit/engine/utils";
 
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
@@ -10,13 +11,8 @@ vi.mock("@tanstack/react-router", () => ({
     React.createElement("a", { href: to, ...props }, children),
 }));
 
-function makeHeya(overrides: Partial<Heya> = {}): Heya {
-  return {
-    id: "h1",
-    name: "TestHeya",
-    statureBand: "new",
-    ...overrides,
-  } as any;
+function makeHeya(overrides: Parameters<typeof makeMockHeya>[1] = {}): Heya {
+  return makeMockHeya("h1", { name: "TestHeya", statureBand: "new", ...overrides });
 }
 
 describe("HeyaPreview", () => {

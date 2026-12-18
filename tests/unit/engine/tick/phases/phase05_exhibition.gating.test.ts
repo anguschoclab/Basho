@@ -11,7 +11,7 @@ function setJungyoOptOut(world: WorldState, heyaId: string, optOut: boolean): St
   const builder = createImpactBuilder("setJungyoOptOut");
   const heya = world.heyas.get(heyaId);
   if (!heya) return builder.build();
-  builder.updateHeya(heyaId, { jungyoOptOut: optOut } as any);
+  builder.updateHeya(heyaId, { jungyoOptOut: optOut });
   return builder.build();
 }
 

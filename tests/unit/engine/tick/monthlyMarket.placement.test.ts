@@ -31,25 +31,22 @@ describe("P3.7: Monthly market placement", () => {
       cyclePhase: "interim",
       transientContext: {
         boundaries: { monthBoundary: false, yearBoundary: false },
-      } as any,
+      },
     });
 
     // The phase should return an empty impact when no month boundary
     const result = phases.phase01_monthly_market(world);
     expect(result).toBeDefined();
     // It should be a StateImpact with no changes
-    if (result && typeof result === "object" && "metadata" in result) {
-      const impact = result as any;
-      // No world field updates when month boundary is false
-      expect(impact.metadata?.worldUpdates?.length ?? 0).toBe(0);
-    }
+    // No world field updates when month boundary is false
+    expect(result.worldFields).toBeUndefined();
   });
 
   it("advanceOneDay does not run monthly market on non-boundary days", () => {
     // Advance one day in interim — no month boundary should fire
     const world = makeMockWorld({
       cyclePhase: "interim",
-      calendar: { month: 1, currentDay: 3, currentWeek: 1 } as any,
+      calendar: { month: 1, currentDay: 3, currentWeek: 1 },
       runtime: { daysSinceLastWeeklyTick: 0 },
     });
 

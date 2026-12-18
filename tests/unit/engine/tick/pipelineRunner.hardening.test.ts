@@ -8,6 +8,9 @@ import { runPipeline, type PipelinePhase } from "@/engine/tick/pipelineRunner";
 import type { WorldState } from "@/engine/types/world";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { phase01_basho_bouts } from "@/engine/tick/phases/phase01_basho_bouts";
+import { makeMockHeya } from "@tests/unit/engine/utils";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
+import type { Rikishi } from "@/engine/types/rikishi";
 
 function createMockWorld(dayIndex: number): WorldState {
   return {
@@ -30,7 +33,7 @@ describe("Pipeline runner hardening (B3.1-2)", () => {
 
     const mutatingPhase: PipelinePhase = (world) => {
       // Mutate the shared heyas map directly (bad practice, but tests recovery)
-      world.heyas.set("heya2", { id: "heya2", name: "Bad" } as any);
+      world.heyas.set("heya2", makeMockHeya("heya2", { name: "Bad" }));
       throw new Error("Mutation then throw");
     };
     mutatingPhase.touches = ["heyas"];
@@ -48,7 +51,8 @@ describe("Pipeline runner hardening (B3.1-2)", () => {
     const originalRikishiSize = initialWorld.rikishi.size;
 
     const mutatingPhase: PipelinePhase = (world) => {
-      world.rikishi.set("rik2", { id: "rik2", shikona: "Bad" } as any);
+      // Deliberately insert a garbage rikishi to probe pipeline immutability.
+      world.rikishi.set("rik2", malformedInput<Rikishi>({ id: "rik2", shikona: "Bad" }, "minimal garbage rikishi for mutation probe"));
       throw new Error("Rikishi mutation then throw");
     };
     mutatingPhase.touches = ["rikishi"];

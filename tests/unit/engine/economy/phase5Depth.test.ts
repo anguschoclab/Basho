@@ -7,6 +7,24 @@ import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import type { Id } from "@/engine/types/common";
 
+function makePoolState(
+  poolType: "high_school" | "university" | "foreign",
+  candidatesVisible: string[] = []
+): import("@/engine/types/talent").TalentPoolState {
+  return {
+    poolId: `pool-${poolType}`,
+    poolType,
+    refreshCadence: "yearly",
+    populationCap: 100,
+    hiddenReserveCap: 20,
+    candidatesVisible,
+    candidatesHidden: [],
+    lastRefreshWeek: 1,
+    scarcityBand: "normal",
+    qualityBand: "normal",
+  };
+}
+
 describe("Phase 5 Depth: Institutional Power & Regional Mastery", () => {
   let mockWorld: WorldState;
 
@@ -33,53 +51,37 @@ describe("Phase 5 Depth: Institutional Power & Regional Mastery", () => {
       recruitment: {
         talentPool: {
           candidates: {
-            c_1: {
-              candidateId: "c_1",
+            c_1: MockFactory.createCandidate("c_1", {
               name: "Candidate 1",
               nationality: "Mongolia",
               originRegion: "Mongolia",
               visibilityBand: "hidden",
               birthYear: 2006,
-              talentSeed: 50,
               weightPotentialKg: 140,
               style: "yotsu",
               archetype: "yotsu",
-            } as any,
-            c_2: {
-              candidateId: "c_2",
+              poolType: "foreign",
+            }),
+            c_2: MockFactory.createCandidate("c_2", {
               name: "Candidate 2",
               nationality: "Georgia",
               originRegion: "Georgia",
               visibilityBand: "hidden",
               birthYear: 2006,
-              talentSeed: 50,
               weightPotentialKg: 140,
               style: "oshi",
               archetype: "oshi",
-            } as any,
+              poolType: "foreign",
+            }),
           },
           pools: {
-            foreign: {
-              candidatesVisible: ["c_1", "c_2"],
-              candidatesHidden: [],
-              poolType: "foreign",
-              hiddenReserveCap: 20,
-            } as any,
-            high_school: {
-              candidatesVisible: [],
-              candidatesHidden: [],
-              poolType: "high_school",
-              hiddenReserveCap: 20,
-            } as any,
-            university: {
-              candidatesVisible: [],
-              candidatesHidden: [],
-              poolType: "university",
-              hiddenReserveCap: 20,
-            } as any,
+            foreign: makePoolState("foreign", ["c_1", "c_2"]),
+            high_school: makePoolState("high_school"),
+            university: makePoolState("university"),
           },
           lastYearlyRefreshYear: 2025,
-        } as any,
+          version: "1.0.0",
+        },
       },
       economy: {},
     });
@@ -91,8 +93,8 @@ describe("Phase 5 Depth: Institutional Power & Regional Mastery", () => {
         year: 2025,
         bashoNumber: 6,
         bashoName: "kyushu",
-        yusho: "legend_1" as Id,
-        junYusho: ["rival_1" as Id],
+        yusho: "legend_1",
+        junYusho: ["rival_1"],
         prizes: { yushoAmount: 0, specialPrizes: 0 },
         nextBanzuke: {
           year: 2025,
@@ -103,7 +105,7 @@ describe("Phase 5 Depth: Institutional Power & Regional Mastery", () => {
               slots: [],
               assignments: [
                 {
-                  rikishiId: "legend_1" as Id,
+                  rikishiId: "legend_1",
                   position: { rank: "yokozuna", side: "east" },
                 },
               ],
@@ -171,7 +173,7 @@ describe("Phase 5 Depth: Institutional Power & Regional Mastery", () => {
       if (!phil) throw new Error("Philosophy not found");
 
       // Start succession to Scientist (Technique/Scientific)
-      const incomingOyakata = MockFactory.createOyakata("new_oyakata" as Id, {
+      const incomingOyakata = MockFactory.createOyakata("new_oyakata", {
         archetype: "scientist",
       });
       phil = TrainingPhilosophyService.evolveForSuccessor(phil, incomingOyakata);

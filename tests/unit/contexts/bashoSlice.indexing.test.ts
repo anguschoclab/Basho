@@ -103,7 +103,7 @@ function makeState(matches: MatchSchedule[], day: number = 1): GameState {
       ["west", westRikishi],
     ]),
     heyas: new Map([["test-heya", heya]]),
-    economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } as any },
+    economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } },
     rivalriesState: { pairs: {}, version: "1.0.0" },
   });
   return {
@@ -154,7 +154,7 @@ describe("bashoSlice - indexing and bout result handling", () => {
     const matches = [makeMatch("b1", 1), makeMatch("b2", 1)];
     const state = makeState(matches);
 
-    const action: GameAction = { type: "SIMULATE_BOUT", boutIndex: 0 } as any;
+    const action: GameAction = { type: "SIMULATE_BOUT", boutIndex: 0 };
     const newState = bashoSlice(state, action);
     const basho = newState.world!.competition.basho!;
     const b1 = basho.matches.find((m) => m.boutId === "b1");
@@ -165,7 +165,7 @@ describe("bashoSlice - indexing and bout result handling", () => {
     const matches = [makeMatch("b1", 1), makeMatch("b2", 1)];
     const state = makeState(matches);
 
-    const action: GameAction = { type: "SIMULATE_BOUT", boutIndex: 0, boutId: "b2" } as any;
+    const action: GameAction = { type: "SIMULATE_BOUT", boutIndex: 0, boutId: "b2" };
     const newState = bashoSlice(state, action);
     const basho = newState.world!.competition.basho!;
     const b2 = basho.matches.find((m) => m.boutId === "b2");
@@ -194,7 +194,7 @@ describe("bashoSlice - indexing and bout result handling", () => {
     const matches = [makeMatch("b1", 1)];
     const state = makeState(matches);
 
-    const action: GameAction = { type: "SIMULATE_BOUT", boutIndex: 0 } as any;
+    const action: GameAction = { type: "SIMULATE_BOUT", boutIndex: 0 };
     const newState = bashoSlice(state, action);
     expect(newState.currentBoutIndex).toBe(1);
   });
@@ -214,7 +214,7 @@ describe("bashoSlice - indexing and bout result handling", () => {
 
     // Display-domain index of the first unplayed bout is 1; buggy code reads
     // todays[1] === b3 and skips b2 entirely.
-    const action: GameAction = { type: "SIMULATE_BOUT", boutIndex: 1 } as any;
+    const action: GameAction = { type: "SIMULATE_BOUT", boutIndex: 1 };
     const newState = bashoSlice(state, action);
     const basho = newState.world!.competition.basho!;
     expect(basho.matches.find((m) => m.boutId === "b2")?.result).toBeDefined();

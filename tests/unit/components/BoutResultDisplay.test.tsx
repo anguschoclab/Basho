@@ -23,12 +23,12 @@ vi.mock("@/components/avatar/SumoAvatar", () => ({
 vi.mock("@/presenters/uiDigest", () => ({
   formatStance: () => "Push",
   getKimarite: (id: string) => {
-    if (id === "rare-kimarite") {
+    if (id === "abisetaoshi") {
       return {
-        id: "rare-kimarite",
-        name: "Rare Move",
+        id: "abisetaoshi",
+        name: "Abisetaoshi",
         nameJa: "レア技",
-        description: "A very rare technique.",
+        description: "A rare twisting throw.",
         rarity: "rare",
       };
     }
@@ -106,7 +106,7 @@ describe("BoutResultDisplay", () => {
     it("renders rarity badge in full mode when rarity is not common", () => {
       render(
         <BoutResultDisplay
-          result={mockResult({ kimarite: "rare-kimarite" as any, kimariteName: "Rare Move" })}
+          result={mockResult({ kimarite: "abisetaoshi", kimariteName: "Abisetaoshi" })}
           eastRikishi={east}
           westRikishi={west}
         />
@@ -142,7 +142,7 @@ describe("BoutResultDisplay", () => {
     it("does not render rarity badge in compact mode", () => {
       render(
         <BoutResultDisplay
-          result={mockResult({ kimarite: "rare-kimarite" as any, kimariteName: "Rare Move" })}
+          result={mockResult({ kimarite: "abisetaoshi", kimariteName: "Abisetaoshi" })}
           eastRikishi={east}
           westRikishi={west}
           compact

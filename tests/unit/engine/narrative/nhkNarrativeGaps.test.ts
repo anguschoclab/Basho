@@ -212,18 +212,18 @@ describe("NHK Narrative Integration — 8 Gaps", () => {
           severity: "moderate",
           weeksRemaining: 4,
           location: "ankle",
-        } as any,
+        },
       });
       const world = makeMockWorld({
         rikishi: new Map([[r.id, r]]),
-        currentBasho: { day: 7 } as any,
+        currentBasho: makeMockBasho({ day: 7 }),
       }) as WorldState;
       const impact = withdrawRikishi(world, r.id);
       const withdrawEvent = impact.events?.find((e) => e.data?.status === "withdrawn_kyujo");
       expect(withdrawEvent).toBeDefined();
       expect(withdrawEvent!.data?.narrative).toBeDefined();
       expect(Array.isArray(withdrawEvent!.data?.narrative)).toBe(true);
-      expect((withdrawEvent!.data?.narrative as any[])?.length ?? 0).toBeGreaterThan(0);
+      expect((withdrawEvent!.data?.narrative as unknown[])?.length ?? 0).toBeGreaterThan(0);
     });
   });
 
@@ -256,7 +256,7 @@ describe("NHK Narrative Integration — 8 Gaps", () => {
       }) as WorldState;
       const basho = makeMockBasho({ bashoName: "hatsu", year: 2025 }) as BashoState;
       const result = resolvePlayoffs(world, basho, [r1.id, r2.id]);
-      expect((result as any).matches?.length ?? 0).toBeGreaterThan(0);
+      expect(result.matches?.length ?? 0).toBeGreaterThan(0);
       const allLines = result.matches.flatMap((m) => m.result?.pbpLines ?? []);
       const playoffLines = allLines.filter((l) => l.tags?.includes("yusho_race"));
       expect(playoffLines?.length ?? 0).toBeGreaterThan(0);

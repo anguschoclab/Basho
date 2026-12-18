@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterAll } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { EngineCommand, WorkerEvent } from "@/engine/worker/types";
+import type { WorldState } from "@/engine/types/world";
+import { assertDefined } from "@tests/helpers/assertions";
 
 // Save original globals to restore after tests finish
 const originalSelf = globalThis.self;
@@ -24,17 +26,17 @@ if (!mockGlobal.self) {
 
 afterAll(() => {
   if (originalPostMessage === undefined) {
-    delete (globalThis as any).postMessage;
+    delete (globalThis as { postMessage?: unknown }).postMessage;
   } else {
     mockGlobal.postMessage = originalPostMessage;
   }
   if (originalOnmessage === undefined) {
-    delete (globalThis as any).onmessage;
+    delete (globalThis as { onmessage?: unknown }).onmessage;
   } else {
     mockGlobal.onmessage = originalOnmessage;
   }
   if (originalSelf === undefined) {
-    delete (globalThis as any).self;
+    delete (globalThis as { self?: unknown }).self;
   } else {
     mockGlobal.self = originalSelf;
   }
@@ -95,7 +97,7 @@ describe("engine.worker — INVEST_IN_FACILITY", () => {
     const call = mockPostMessage.mock.calls.find(
       (c) => (c[0] as { type?: string })?.type === "WORLD_UPDATED"
     );
-    return call ? ((call[0] as { world: any }).world as any) : undefined;
+    return call ? (call[0] as { world?: WorldState }).world : undefined;
   }
 
   it("should deduct real upgradeCost()-scaled total and increment facilities[axis]", async () => {
@@ -110,9 +112,8 @@ describe("engine.worker — INVEST_IN_FACILITY", () => {
       points: 5,
     });
 
-    const updated = getWorldUpdated();
-    expect(updated).toBeDefined();
-    const heya = updated.heyas.get(HEYA_ID);
+    const updated = assertDefined(getWorldUpdated(), "world update");
+    const heya = assertDefined(updated.heyas.get(HEYA_ID), "heya");
 
     // 5 points from level 10: all below threshold 40 → 5 × 200,000 = 1,000,000
     const expectedCost = 5 * 200_000;
@@ -132,9 +133,8 @@ describe("engine.worker — INVEST_IN_FACILITY", () => {
       points: 5,
     });
 
-    const updated = getWorldUpdated();
-    expect(updated).toBeDefined();
-    const heya = updated.heyas.get(HEYA_ID);
+    const updated = assertDefined(getWorldUpdated(), "world update");
+    const heya = assertDefined(updated.heyas.get(HEYA_ID), "heya");
 
     // Real cost is 1,000,000 — fabricated cost would be 500
     expect(heya.funds).not.toBe(BASE_FUNDS - 500);
@@ -152,9 +152,8 @@ describe("engine.worker — INVEST_IN_FACILITY", () => {
       points: 5,
     });
 
-    const updated = getWorldUpdated();
-    expect(updated).toBeDefined();
-    const heya = updated.heyas.get(HEYA_ID);
+    const updated = assertDefined(getWorldUpdated(), "world update");
+    const heya = assertDefined(updated.heyas.get(HEYA_ID), "heya");
 
     // 5 points from level 40: all at 1.5× → 5 × 300,000 = 1,500,000
     const expectedCost = 5 * 300_000;
@@ -178,7 +177,7 @@ describe("engine.worker — INVEST_IN_FACILITY", () => {
     // funds and level must be unchanged.
     const updated = getWorldUpdated();
     if (updated) {
-      const heya = updated.heyas.get(HEYA_ID);
+      const heya = assertDefined(updated.heyas.get(HEYA_ID), "heya");
       expect(heya.funds).toBe(100_000);
       expect(heya.facilities.training).toBe(BASE_LEVEL);
     }
@@ -213,9 +212,8 @@ describe("engine.worker — INVEST_IN_FACILITY", () => {
       points: 1,
     });
 
-    const updated = getWorldUpdated();
-    expect(updated).toBeDefined();
-    const heya = updated.heyas.get(HEYA_ID);
+    const updated = assertDefined(getWorldUpdated(), "world update");
+    const heya = assertDefined(updated.heyas.get(HEYA_ID), "heya");
 
     // 1 point from level 10: 200,000
     expect(heya.funds).toBe(BASE_FUNDS - 200_000);

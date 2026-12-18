@@ -69,10 +69,10 @@ function buildWorld(
     world.rikishi.set(
       e.rikishiId,
       mockRikishi(e.rikishiId, {
-        rank: e.position.rank as any,
-        rankNumber: e.position.rankNumber as any,
-        division: e.division as any,
-        side: e.position.side as any,
+        rank: e.position.rank,
+        rankNumber: e.position.rankNumber,
+        division: e.division,
+        side: e.position.side,
         heyaId: `heya-${e.rikishiId}`,
       })
     );

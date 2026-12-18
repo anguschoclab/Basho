@@ -30,6 +30,13 @@ vi.mock("@/components/ui/tooltip-wrap", () => ({
 
 import { useGame } from "@/state/game/useGame";
 import { useGameStore } from "@/state/stores/gameStore";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
+import type { WorldState } from "@/engine/types/world";
+import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { makeMockHeya } from "@tests/unit/engine/utils";
+import type { MyosekiMarket, MyosekiStock } from "@/engine/types/myoseki";
+// GameStoreState is not exported; infer it from the store hook itself.
+type GameStoreState = ReturnType<typeof useGameStore.getState>;
 
 vi.mock("@tanstack/react-router", async () =>
   (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
@@ -47,15 +54,20 @@ function makeStock(overrides: Partial<any> = {}): any {
   };
 }
 
-function makeMarket(stocks: Record<string, any>): any {
+function makeMarket(stocks: Record<string, MyosekiStock>): MyosekiMarket {
   return {
     stocks,
     history: [],
   };
 }
 
-function mockState(world: any) {
-  vi.mocked(useGame).mockReturnValue({ state: { world } } as any);
+function mockState(world: WorldState | null) {
+  vi.mocked(useGame).mockReturnValue(
+    malformedInput<ReturnType<typeof useGame>>(
+      { state: { world } },
+      "page test mocks only the state channel of useGame"
+    )
+  );
 }
 
 describe("MyosekiMarketPage", () => {
@@ -69,19 +81,18 @@ describe("MyosekiMarketPage", () => {
   });
 
   it("shows loading state when no myosekiMarket", () => {
-    mockState({ heyas: new Map() });
+    mockState(MockFactory.createWorld());
     render(<MyosekiMarketPage />);
     expect(screen.getByRole("heading", { name: "Loading Market Records" })).toBeTruthy();
   });
 
   it("disables Buy button when playerFunds < askingPrice", () => {
-    const heya = { funds: 500 };
-    const world = {
+    const heya = makeMockHeya("heya1", { funds: 500 });
+    const world = MockFactory.createWorld({
       economy: { myosekiMarket: makeMarket({ stock1: makeStock({ askingPrice: 1000 }) }) },
       heyas: new Map([["heya1", heya]]),
       playerHeyaId: "heya1",
-      rikishi: new Map(),
-    };
+    });
     mockState(world);
     render(<MyosekiMarketPage />);
     const buyButton = screen.getByText("Buy").closest("button");
@@ -89,13 +100,12 @@ describe("MyosekiMarketPage", () => {
   });
 
   it("enables Buy button when playerFunds >= askingPrice", () => {
-    const heya = { funds: 2000 };
-    const world = {
+    const heya = makeMockHeya("heya1", { funds: 2000 });
+    const world = MockFactory.createWorld({
       economy: { myosekiMarket: makeMarket({ stock1: makeStock({ askingPrice: 1000 }) }) },
       heyas: new Map([["heya1", heya]]),
       playerHeyaId: "heya1",
-      rikishi: new Map(),
-    };
+    });
     mockState(world);
     render(<MyosekiMarketPage />);
     const buyButton = screen.getByText("Buy").closest("button");
@@ -114,12 +124,21 @@ function getStockNames(): string[] {
     .filter((t) => t.length > 0);
 }
 
-function makeSortWorld(stocks: any[]): any {
-  const stockMap: Record<string, any> = {};
-  for (const s of stocks) stockMap[s.id] = s;
-  return {
+function makeSortWorld(stocks: Array<Partial<MyosekiStock> & { id: string }>): WorldState {
+  const stockMap: Record<string, MyosekiStock> = {};
+  for (const s of stocks) {
+    stockMap[s.id] = {
+      name: s.id,
+      prestigeTier: "modest",
+      ownerId: "JSA",
+      holderId: "JSA",
+      status: "available",
+      ...s,
+    };
+  }
+  return MockFactory.createWorld({
     economy: { myosekiMarket: { stocks: stockMap, history: [] } },
-  };
+  });
 }
 
 describe("MyosekiMarketPage sorting", () => {
@@ -172,7 +191,7 @@ describe("MyosekiMarketPage sorting", () => {
         {
           id: "m3",
           name: "Bravo",
-          prestigeTier: "standard",
+          prestigeTier: "modest",
           askingPrice: 300000,
           status: "available",
           ownerId: "JSA",
@@ -210,7 +229,7 @@ describe("MyosekiMarketPage sorting", () => {
         {
           id: "m3",
           name: "Bravo",
-          prestigeTier: "standard",
+          prestigeTier: "modest",
           askingPrice: 300000,
           status: "available",
           ownerId: "JSA",
@@ -273,7 +292,7 @@ describe("MyosekiMarketPage sorting", () => {
         {
           id: "m3",
           name: "Bravo",
-          prestigeTier: "standard",
+          prestigeTier: "modest",
           askingPrice: 300000,
           status: "available",
           ownerId: "JSA",
@@ -291,8 +310,8 @@ describe("MyosekiMarketPage sorting", () => {
 
 describe("MyosekiMarketPage — My Shares actions", () => {
   function mockSendCommand(send: ReturnType<typeof vi.fn>) {
-    vi.mocked(useGameStore).mockImplementation(
-      (selector: any) => selector({ sendCommand: send }) as any
+    vi.mocked(useGameStore).mockImplementation((selector: (state: GameStoreState) => unknown) =>
+      selector(malformedInput<GameStoreState>({ sendCommand: send }, "store test mocks only the sendCommand channel of the game store"))
     );
   }
 
@@ -304,8 +323,8 @@ describe("MyosekiMarketPage — My Shares actions", () => {
   it("dispatches LIST_MYOSEKI_FOR_SALE for a held stock owned by the player", () => {
     const send = vi.fn(() => true);
     mockSendCommand(send);
-    const heya = { funds: 0, oyakataId: "oy-player" };
-    mockState({
+    const heya = makeMockHeya("heya1", { funds: 0, oyakataId: "oy-player" });
+    mockState(MockFactory.createWorld({
       economy: {
         myosekiMarket: makeMarket({
           stock1: makeStock({
@@ -317,8 +336,7 @@ describe("MyosekiMarketPage — My Shares actions", () => {
       },
       heyas: new Map([["heya1", heya]]),
       playerHeyaId: "heya1",
-      rikishi: new Map(),
-    });
+    }));
     render(<MyosekiMarketPage />);
     fireEvent.mouseDown(screen.getByText("My Shares"));
     fireEvent.click(screen.getByText("List for Sale"));
@@ -330,8 +348,8 @@ describe("MyosekiMarketPage — My Shares actions", () => {
   it("dispatches RETURN_MYOSEKI_LEASE for a stock leased by the player", () => {
     const send = vi.fn(() => true);
     mockSendCommand(send);
-    const heya = { funds: 0, oyakataId: "oy-player" };
-    mockState({
+    const heya = makeMockHeya("heya1", { funds: 0, oyakataId: "oy-player" });
+    mockState(MockFactory.createWorld({
       economy: {
         myosekiMarket: makeMarket({
           stock1: makeStock({
@@ -344,8 +362,7 @@ describe("MyosekiMarketPage — My Shares actions", () => {
       },
       heyas: new Map([["heya1", heya]]),
       playerHeyaId: "heya1",
-      rikishi: new Map(),
-    });
+    }));
     render(<MyosekiMarketPage />);
     fireEvent.mouseDown(screen.getByText("My Shares"));
     fireEvent.click(screen.getByText("End Lease"));

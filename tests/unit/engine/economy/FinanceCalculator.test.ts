@@ -187,8 +187,8 @@ describe("FinanceCalculator — income components", () => {
     });
     const world = makeMockWorld({
       heyas: new Map([["h1", heya]]),
-      economy: { sponsorPool },
-    } as any);
+    });
+    world.economy.sponsorPool = sponsorPool;
     const result = calculateHeyaWeeklyFinances(heya, world);
 
     const monthlySponsor = SPONSOR_TIER_INCOME.T2 + SPONSOR_TIER_INCOME.T3;

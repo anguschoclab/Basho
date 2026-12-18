@@ -2,6 +2,7 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { phase01_week_world_circuit } from "@/engine/tick/phases/phase01_week_world_circuit";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { WorldCircuitService } from "@/engine/worldCircuit/WorldCircuitService";
+import { createEmptyImpact } from "@/engine/core/StateImpact";
 
 describe("phase01_week_world_circuit", () => {
   afterEach(() => {
@@ -17,18 +18,14 @@ describe("phase01_week_world_circuit", () => {
       ]),
     });
 
-    const mockImpact1 = {
-      metadata: { source: "test" },
-      entities: { heyaUpdates: new Map([["h1", { styleDrift: { strength: 0.1 } }]]) },
-    };
-    const mockImpact2 = {
-      metadata: { source: "test" },
-      entities: { heyaUpdates: new Map([["h2", { styleDrift: { technique: -0.1 } }]]) },
-    };
+    const mockImpact1 = createEmptyImpact({ source: "test" });
+    mockImpact1.entities = { heyaUpdates: new Map([["h1", { trainingPhilosophy: { powerBias: 0.1 } }]]) };
+    const mockImpact2 = createEmptyImpact({ source: "test" });
+    mockImpact2.entities = { heyaUpdates: new Map([["h2", { trainingPhilosophy: { techniqueBias: -0.1 } }]]) };
 
     vi.spyOn(WorldCircuitService, "applyStyleDrift")
-      .mockReturnValueOnce(mockImpact1 as any)
-      .mockReturnValueOnce(mockImpact2 as any);
+      .mockReturnValueOnce(mockImpact1)
+      .mockReturnValueOnce(mockImpact2);
 
     const impact = phase01_week_world_circuit(world);
 

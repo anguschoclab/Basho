@@ -39,7 +39,7 @@ describe("Phase 2: Split archive.json into registry.json + domains.json", () => 
 
   // ── registry.json is valid and complete ────────────────────────────────
   it("registry.json has expected top-level domains", () => {
-    const reg = registryData as any;
+    const reg = registryData;
     expect(reg.ranks).toBeDefined();
     expect(reg.styles).toBeDefined();
     expect(reg.archetypes).toBeDefined();
@@ -47,7 +47,7 @@ describe("Phase 2: Split archive.json into registry.json + domains.json", () => 
   });
 
   it("registry.json has yokozuna entry", () => {
-    const reg = registryData as any;
+    const reg = registryData;
     expect(reg.ranks.yokozuna).toBeDefined();
     expect(reg.ranks.yokozuna.label).toBe("Yokozuna");
   });

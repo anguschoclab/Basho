@@ -5,6 +5,7 @@ import { mockRikishi } from "@tests/unit/engine/utils";
 import { makeBoutResult, makeBoutWorld } from "@tests/helpers/boutTestHelpers";
 import type { BoutResult, BashoName } from "@/engine/types/basho";
 import type { CareerSnapshot } from "@/engine/types/history";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 function getPreBoutLines(result: BoutResult) {
   return (result.pbpLines ?? []).filter((l) => l.phase === "pre_bout");
@@ -64,10 +65,15 @@ describe("generateBoutNarrative — pre-bout context", () => {
     });
 
     it("T1.6: currentBashoWins undefined → no error, pre_bout still generates", () => {
-      const east = mockRikishi("r-east", { shikona: "Alpha" });
-      delete (east as any).currentBashoWins;
-      const west = mockRikishi("r-west", { shikona: "Beta" });
-      delete (west as any).currentBashoWins;
+      // Deliberate malformed input: legacy rikishi may lack the ephemeral
+      // basho record — narrative generation must tolerate it.
+      const stripWins = (r: ReturnType<typeof mockRikishi>) => {
+        const partial: Partial<typeof r> = { ...r };
+        delete partial.currentBashoWins;
+        return malformedInput<typeof r>(partial, "missing currentBashoWins must not crash pre-bout narrative");
+      };
+      const east = stripWins(mockRikishi("r-east", { shikona: "Alpha" }));
+      const west = stripWins(mockRikishi("r-west", { shikona: "Beta" }));
       const world = makeBoutWorld(east, west);
       const result = makeBoutResult();
       expect(() => {
@@ -83,7 +89,7 @@ describe("generateBoutNarrative — pre-bout context", () => {
       const west = mockRikishi("r-west", { shikona: "Beta" });
       const world = makeBoutWorld(east, west, {
         competition: {
-          ozekiKadoban: { "r-east": { isKadoban: true, consecutiveMakeKoshi: 1 } } as any,
+          ozekiKadoban: { "r-east": { isKadoban: true, consecutiveMakeKoshi: 1 } },
         },
       });
       const result = makeBoutResult();
@@ -359,7 +365,7 @@ describe("generateBoutNarrative — pre-bout context", () => {
         year: 2024,
         month: 1,
         bashoName: "hatsu",
-        rank: "maegashira" as any,
+        rank: "maegashira",
         division: "makuuchi",
         rankNumber: 5,
         side: "east",

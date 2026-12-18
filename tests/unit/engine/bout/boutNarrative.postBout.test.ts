@@ -199,7 +199,8 @@ describe("generateBoutNarrative — post-bout context", () => {
         currentBashoWins: 8,
         currentBashoLosses: 3,
       });
-      delete (east as any).consecutiveKachiKoshi;
+      // legacy-save probe: pre-migration rikishi may lack consecutiveKachiKoshi
+      delete (east as { consecutiveKachiKoshi?: number }).consecutiveKachiKoshi;
       const west = mockRikishi("r-west", {
         shikona: "Beta",
         currentBashoWins: 3,
@@ -342,7 +343,7 @@ describe("generateBoutNarrative — post-bout context", () => {
     });
 
     it("T17.3: all 7 seven_seven_win variants use only %WINNER% and %LOSER% tokens", () => {
-      const winVariants = (postBoutJson as any).storylines.seven_seven_win;
+      const winVariants = postBoutJson.storylines.seven_seven_win;
       expect(winVariants.length).toBe(7);
       for (const variant of winVariants) {
         expect(hasMissingTokens(variant)).toBe(false);
@@ -356,7 +357,7 @@ describe("generateBoutNarrative — post-bout context", () => {
     });
 
     it("T17.4: all 7 seven_seven_loss variants use only %WINNER% and %LOSER% tokens", () => {
-      const lossVariants = (postBoutJson as any).storylines.seven_seven_loss;
+      const lossVariants = postBoutJson.storylines.seven_seven_loss;
       expect(lossVariants.length).toBe(7);
       for (const variant of lossVariants) {
         expect(hasMissingTokens(variant)).toBe(false);

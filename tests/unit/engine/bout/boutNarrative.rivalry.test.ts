@@ -333,7 +333,7 @@ describe("generateBoutNarrative — rivalry PbP injection", () => {
     generateBoutNarrative(result, east, west, "hatsu" as BashoName, 1, "seed-rivalry-phase", world);
 
     const rivalryLines = (result.pbpLines ?? []).filter(
-      (l) => l.phase === "opening" && (l.tags?.includes("rivalry" as any) ?? false)
+      (l) => l.phase === "opening" && (l.tags?.includes("rivalry") ?? false)
     );
     expect(rivalryLines.length).toBeGreaterThan(0);
     for (const line of rivalryLines) {

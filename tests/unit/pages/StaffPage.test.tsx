@@ -3,6 +3,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, screen, fireEvent, cleanup, act } from "@testing-library/react";
 import * as GameContext from "@/state/game/useGame";
 import StaffPage from "@/pages/StaffPage";
+import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
+import { makeMockWorld, type MockWorldOverrides } from "@tests/unit/engine/utils";
 
 vi.mock("@/state/game/useGame");
 
@@ -124,10 +126,9 @@ function makeStaff(id: string, overrides: any = {}): any {
   };
 }
 
-function mockUseGame(world: any | null) {
-  vi.mocked(GameContext.useGame).mockReturnValue({
-    state: { world: { runtime: {}, recruitment: {}, economy: {}, ...(world ?? {}) } },
-  } as any);
+function mockUseGame(overrides: MockWorldOverrides | null) {
+  const world = overrides ? makeMockWorld(overrides) : null;
+  vi.mocked(GameContext.useGame).mockReturnValue(mockGameContext({ state: { world } }));
 }
 
 function getCardNames(): string[] {

@@ -5,19 +5,14 @@ import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import * as PersonaService from "@/engine/npc/personas/NPCPersonaService";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { Id } from "@/engine/types/common";
+import { mockPerceptionSnapshot } from "@tests/unit/engine/utils";
 
 vi.mock("@/engine/npc/personas/NPCPersonaService", () => ({
   getManagerPersona: vi.fn(),
 }));
 
 const mockPersona = {
-  perception: {
-    moraleBand: "neutral",
-    runwayBand: "comfortable",
-    rosterSize: 5,
-    rosterStrengthBand: "competitive",
-    rikishiPerceptions: [],
-  } as any,
+  perception: mockPerceptionSnapshot({ moraleBand: "neutral", runwayBand: "comfortable", rosterSize: 5, rosterStrengthBand: "competitive", rikishiPerceptions: [] }),
   riskAppetite: 0.5,
   welfareDiscipline: 0.5,
   mood: "content",
@@ -53,7 +48,7 @@ describe("NPC AI Agentic Refactor", () => {
 
   describe("Phase 1: Background Consolidation", () => {
     it("should initialize memory! if missing", () => {
-      const impact = consolidateOyakataMemory(world, heyaId, { moraleBand: "neutral" } as any);
+      const impact = consolidateOyakataMemory(world, heyaId, mockPerceptionSnapshot({ moraleBand: "neutral" }));
       const updatedWorld = resolveImpacts(world, [impact]);
       const updatedOyakata = updatedWorld.oyakata.get(oyakataId);
       expect(updatedOyakata?.memory).toBeDefined();
@@ -62,7 +57,7 @@ describe("NPC AI Agentic Refactor", () => {
 
     it("should flag skeptical conflicts (e.g. morale drop vs content mood)", () => {
       oyakata.mood = "content";
-      const impact = consolidateOyakataMemory(world, heyaId, { moraleBand: "mutinous" } as any);
+      const impact = consolidateOyakataMemory(world, heyaId, mockPerceptionSnapshot({ moraleBand: "mutinous" }));
       const updatedWorld = resolveImpacts(world, [impact]);
       const updatedOyakata = updatedWorld.oyakata.get(oyakataId);
       const obs = updatedOyakata?.memory?.observations.find((o) => o.type === "alignment");
@@ -92,7 +87,7 @@ describe("NPC AI Agentic Refactor", () => {
           importance: i,
         });
       }
-      const impact = consolidateOyakataMemory(world, heyaId, { moraleBand: "neutral" } as any);
+      const impact = consolidateOyakataMemory(world, heyaId, mockPerceptionSnapshot({ moraleBand: "neutral" }));
       const updatedWorld = resolveImpacts(world, [impact]);
       const updatedOyakata = updatedWorld.oyakata.get(oyakataId);
       const updatedMemory = updatedOyakata?.memory;

@@ -1,11 +1,25 @@
 import { describe, it, expect, vi } from "vitest";
 import { endBasho } from "@/engine/core/world";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { makeMockBasho } from "@tests/unit/engine/utils";
 
 // Mock post-basho resolution to avoid complex setup
 vi.mock("@/engine/core/SimulationRunner", () => ({
   runPostBashoResolution: vi.fn((world: any) => world),
 }));
+
+function makeTestBasho(standings: ConstructorParameters<typeof Map<string, { wins: number; losses: number; absences: number }>>[0] = []) {
+  return makeMockBasho({
+    id: "test-basho",
+    year: 2026,
+    bashoNumber: 1,
+    bashoName: "hatsu",
+    day: 15,
+    matches: [],
+    standings: new Map(standings),
+    isActive: true,
+  });
+}
 
 describe("endBasho (Bug 6 - duplicate onBashoEnded)", () => {
   it("Test 9.1: endBasho calls onBashoEnded exactly once", () => {
@@ -13,16 +27,7 @@ describe("endBasho (Bug 6 - duplicate onBashoEnded)", () => {
     // After fix, endBasho should not call onBashoEnded if it's already called
     // in concludeBashoCompetition.
     const world = MockFactory.createWorld({
-      currentBasho: {
-        id: "test-basho",
-        year: 2026,
-        bashoNumber: 1,
-        bashoName: "hatsu",
-        day: 15,
-        matches: [],
-        standings: new Map(),
-        isActive: true,
-      } as any,
+      currentBasho: makeTestBasho(),
       cyclePhase: "active_basho",
     });
     // We can't easily verify the call count without mocking, but we can
@@ -34,16 +39,7 @@ describe("endBasho (Bug 6 - duplicate onBashoEnded)", () => {
 
   it("Test 9.2: endBasho returns a world with basho results recorded", () => {
     const world = MockFactory.createWorld({
-      currentBasho: {
-        id: "test-basho",
-        year: 2026,
-        bashoNumber: 1,
-        bashoName: "hatsu",
-        day: 15,
-        matches: [],
-        standings: new Map(),
-        isActive: true,
-      } as any,
+      currentBasho: makeTestBasho(),
       cyclePhase: "active_basho",
     });
     const result = endBasho(world);
@@ -59,16 +55,7 @@ describe("endBasho (Bug 6 - duplicate onBashoEnded)", () => {
     const rikishi = MockFactory.createRikishi("r1");
     const world = MockFactory.createWorld({
       rikishi: new Map([["r1", rikishi]]),
-      currentBasho: {
-        id: "test-basho",
-        year: 2026,
-        bashoNumber: 1,
-        bashoName: "hatsu",
-        day: 15,
-        matches: [],
-        standings: new Map([["r1", { wins: 8, losses: 7 }]]),
-        isActive: true,
-      } as any,
+      currentBasho: makeTestBasho([["r1", { wins: 8, losses: 7, absences: 0 }]]),
       cyclePhase: "active_basho",
     });
     const result = endBasho(world);

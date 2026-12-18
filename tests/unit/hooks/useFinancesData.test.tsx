@@ -5,6 +5,8 @@ import * as GameContext from "@/state/game/useGame";
 import * as PlayerHeya from "@/hooks/usePlayerHeya";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
+import { makeMockHeya, makeMockWorld } from "@tests/unit/engine/utils";
 
 vi.mock("@/state/game/useGame");
 vi.mock("@/hooks/usePlayerHeya");
@@ -12,32 +14,30 @@ vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
 }));
 
-function makeHeya(overrides: Partial<Heya> = {}): Heya {
-  return {
-    id: "h1",
-    name: "TestHeya",
-    funds: 1000000,
-    rikishiIds: [],
-    ...overrides,
-  } as any;
+function makeHeya(overrides: Parameters<typeof makeMockHeya>[1] = {}): Heya {
+  return makeMockHeya("h1", { name: "TestHeya", funds: 1000000, ...overrides });
 }
 
 function makeWorld(): WorldState {
-  return {
-    competition: {},
-    rikishi: new Map(),
-    activeRikishiIds: new Set(),
-    heyas: new Map(),
-    playerHeyaId: "h1",
-    economy: {},
-  } as unknown as WorldState;
+  return makeMockWorld({ playerHeyaId: "h1" });
 }
 
+// React hook seams: both hooks return broad context types, but the hook under
+// test only reads { heya } and state.world — the partial mocks are documented
+// boundary escapes, centralized here rather than repeated per test.
 function mockHooks(heya: Heya | null, world: WorldState | null) {
-  vi.mocked(PlayerHeya.usePlayerHeya).mockReturnValue({ heya } as any);
-  vi.mocked(GameContext.useGame).mockReturnValue({
-    state: { world },
-  } as any);
+  vi.mocked(PlayerHeya.usePlayerHeya).mockReturnValue(
+    malformedInput<ReturnType<typeof PlayerHeya.usePlayerHeya>>(
+      { heya },
+      "hook test mocks only the heya channel of usePlayerHeya"
+    )
+  );
+  vi.mocked(GameContext.useGame).mockReturnValue(
+    malformedInput<ReturnType<typeof GameContext.useGame>>(
+      { state: { world } },
+      "hook test mocks only the state.world channel of GameContext"
+    )
+  );
 }
 
 describe("useFinancesData", () => {
@@ -53,7 +53,7 @@ describe("useFinancesData", () => {
   });
 
   it("config resolves from runwayBand", () => {
-    const heya = makeHeya({ runwayBand: "critical" } as any);
+    const heya = makeHeya({ runwayBand: "critical" });
     mockHooks(heya, makeWorld());
     const { result } = renderHook(() => useFinancesData());
     expect(result.current.config.label).toBe("Critical");
@@ -66,7 +66,7 @@ describe("useFinancesData", () => {
   });
 
   it("history contains only the recorded current balance plus forward projections", () => {
-    const heya = makeHeya({ funds: 500000 } as any);
+    const heya = makeHeya({ funds: 500000 });
     mockHooks(heya, makeWorld());
     const { result } = renderHook(() => useFinancesData());
     expect(result.current.history.map((p) => p.name)).toEqual(["Now", "W+1", "W+2"]);

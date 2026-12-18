@@ -43,7 +43,7 @@ describe("TrainingService.applyWeeklyTraining", () => {
         balance: 50,
         experience: 10,
         aggression: 50,
-      } as any,
+      },
     });
   }
 
@@ -59,7 +59,7 @@ describe("TrainingService.applyWeeklyTraining", () => {
         balance: 1.0,
         stamina: 1.0,
         mental: 1.0,
-      } as any,
+      },
       recoveryMultiplier: 1.0,
       financialPenalty: false,
       moraleBoost: false,

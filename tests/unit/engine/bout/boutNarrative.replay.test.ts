@@ -87,7 +87,7 @@ describe("generateBoutNarrative — replay analysis (T12)", () => {
     const west = mockRikishi("r-west", { shikona: "Beta" });
     const world = makeBoutWorld(east, west);
     const result = makeBoutResult();
-    delete (result as any).excitementScore;
+    delete result.excitementScore;
     generateBoutNarrative(result, east, west, BASHO, 13, "seed-replay-undef", world);
     const replayLines = getReplayLines(result);
     expect(replayLines.length).toBe(0);

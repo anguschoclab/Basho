@@ -7,7 +7,7 @@ import type { InfrastructureState } from "@/engine/types/infrastructure";
 function makeHeyaWithInfra(infra: Record<string, InfrastructureState>): Heya {
   return MockFactory.createHeya("heya_test", {
     infrastructure: infra,
-  } as any);
+  });
 }
 
 describe("InfrastructureService.getHeyaBonuses", () => {

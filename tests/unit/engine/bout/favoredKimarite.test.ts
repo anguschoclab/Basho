@@ -123,7 +123,7 @@ describe("evaluateKimariteAttempt — favoredKimarite boost", () => {
   it("does NOT boost when winner's favoredKimarite does not include the classified technique", () => {
     // East favors yoritaoshi (belt_battle-only) — in a push_battle it is never applicable,
     // so the 1.5× weight boost has no effect and successProbability equals the no-favor base.
-    const east = mockRikishi("east", { style: "oshi", favoredKimarite: ["yoritaoshi"] as any });
+    const east = mockRikishi("east", { style: "oshi", favoredKimarite: ["yoritaoshi"] });
     const west = mockRikishi("west");
 
     const westLeadFoot = -3.8;

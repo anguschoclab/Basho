@@ -14,9 +14,10 @@ import {
   MENTAL_GAIN_GOOD,
   FATIGUE_RECOVERY_GOOD,
 } from "@/constants/engine/condition";
+import type { DietRegimen } from "@/engine/types/economy";
 
 function makeWorldWithDiet(
-  diet: string,
+  diet: DietRegimen,
   rikishiOverrides: Partial<Rikishi> = {}
 ): {
   world: WorldState;
@@ -25,12 +26,11 @@ function makeWorldWithDiet(
 } {
   const heya = MockFactory.createHeya("heya_test", {
     welfareState: {
-      welfareRisk: "low",
+      welfareRisk: 10,
       complianceState: "compliant",
       weeksInState: 0,
-      lastReviewedWeek: 0,
       activeDiet: diet,
-    } as any,
+    },
   });
   const rikishi = MockFactory.createRikishi("rikishi_test", {
     heyaId: heya.id,
@@ -143,12 +143,11 @@ describe("phase01_daily_welfare", () => {
   it("caches heya diets for performance", () => {
     const heya = MockFactory.createHeya("heya_cache", {
       welfareState: {
-        welfareRisk: "low",
+        welfareRisk: 10,
         complianceState: "compliant",
         weeksInState: 0,
-        lastReviewedWeek: 0,
         activeDiet: "premium",
-      } as any,
+      },
     });
     const r1 = MockFactory.createRikishi("r1", { heyaId: heya.id, fatigue: 5 });
     const r2 = MockFactory.createRikishi("r2", { heyaId: heya.id, fatigue: 5 });

@@ -114,7 +114,7 @@ describe("generateBoutNarrative — personality-driven interviews (T21)", () => 
       currentBashoWins: 5,
       currentBashoLosses: 3,
     });
-    delete (east as any).pressPersona;
+    delete east.pressPersona;
     const west = mockRikishi("r-west", {
       shikona: "Beta",
       currentBashoWins: 3,

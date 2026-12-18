@@ -5,41 +5,23 @@
 import { describe, it, expect } from "vitest";
 import { resolveBout } from "@/engine/bout/boutResolver";
 import { generateInitialWorld } from "@/engine/generation/WorldFactory";
+import { mockRikishi, makeMockBasho } from "@tests/unit/engine/utils";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BoutContext } from "@/engine/bout/boutUtils";
 
 function makeRikishi(id: string, shikona: string): Rikishi {
-  return {
-    id,
+  return mockRikishi(id, {
     shikona,
     heyaId: "h1",
     nationality: "Japan",
     birthYear: 1990,
-    height: 180,
-    weight: 120,
     momentum: 50,
     fatigue: 0,
     injured: false,
-    injuryWeeksRemaining: 0,
-    rank: "maegashira" as any,
+    rank: "maegashira",
     rankNumber: 10,
-    stats: {
-      technique: 60,
-      speed: 60,
-      strength: 60,
-      stamina: 60,
-      mental: 60,
-      aggression: 50,
-      flexibility: 50,
-    },
-    combatProfile: {
-      archetype: "power" as any,
-      preferredKimarite: ["oshi" as any],
-    },
-    careerRecord: { wins: 0, losses: 0, absences: 0 },
-    h2h: {},
-    rivalryIds: [],
-  } as any;
+    stats: { technique: 60, speed: 60, stamina: 60, mental: 60, aggression: 50 },
+  });
 }
 
 function makeBout(east: Rikishi, west: Rikishi): BoutContext {
@@ -60,13 +42,7 @@ describe("boutResolver gyoji assignment", () => {
     const east = makeRikishi("e1", "East");
     const west = makeRikishi("w1", "West");
     const bout = makeBout(east, west);
-    const basho = {
-      bashoId: "2026-01",
-      year: 2026,
-      month: 1,
-      day: 1,
-      phase: "active_basho",
-    } as any;
+    const basho = makeMockBasho({ year: 2026, bashoNumber: 1, day: 1 });
 
     const { result } = resolveBout(bout, east, west, basho, undefined, world);
     expect(result.gyojiId).toBeDefined();

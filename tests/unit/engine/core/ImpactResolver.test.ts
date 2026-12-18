@@ -8,7 +8,9 @@ import * as impactMergeNs from "@/engine/core/impactMerge";
 import type { WorldState } from "@/engine/types/world";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import type { Heya } from "@/engine/types/heya";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import type { Rikishi } from "@/engine/types/rikishi";
+import { mockRikishi, makeMockHeya } from "@tests/unit/engine/utils";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 
 describe("ImpactResolver", () => {
@@ -33,20 +35,13 @@ describe("ImpactResolver", () => {
     });
 
     it("applies heya entity updates", () => {
-      const heya: Heya = {
-        id: "heya-1",
+      const heya: Heya = makeMockHeya("heya-1", {
         name: "Test Heya",
         funds: 1000,
         reputation: 50,
-        prestigeBand: "unknown",
-        statureBand: "new",
         oyakataId: "oyakata-1",
-        isActive: true,
-        facilities: { level: 1, condition: 100 },
-        fanbase: 100,
-        monthlyExpenses: 1000,
         rikishiIds: [],
-      } as any;
+      });
       world.heyas.set(heya.id, heya);
 
       const impact: StateImpact = {
@@ -63,19 +58,19 @@ describe("ImpactResolver", () => {
     });
 
     it("applies rikishi entity updates", () => {
-      const rikishi = mockRikishi("r1", { shikona: "Test", power: 50 } as never);
+      const rikishi = mockRikishi("r1", { shikona: "Test", power: 50 });
       world.rikishi.set(rikishi.id, rikishi);
 
       const impact: StateImpact = {
         entities: {
-          rikishiUpdates: new Map([["r1", { power: 60, speed: 55 } as never]]),
+          rikishiUpdates: new Map([["r1", { stats: { power: 60, speed: 55 } }]]),
         },
         metadata: { source: "test" },
       };
 
       const result = ImpactResolver.resolveImpacts(world, [impact]);
-      expect((result.rikishi.get("r1") as { power?: number }).power).toBe(60);
-      expect((result.rikishi.get("r1") as { speed?: number }).speed).toBe(55);
+      expect(result.rikishi.get("r1")?.stats.power).toBe(60);
+      expect(result.rikishi.get("r1")?.stats.speed).toBe(55);
       expect(result.rikishi.get("r1")?.shikona).toBe("Test"); // Unchanged
     });
 
@@ -130,20 +125,13 @@ describe("ImpactResolver", () => {
     });
 
     it("applies multiple impacts in order", () => {
-      const heya: Heya = {
-        id: "heya-1",
+      const heya: Heya = makeMockHeya("heya-1", {
         name: "Test Heya",
         funds: 1000,
         reputation: 50,
-        prestigeBand: "unknown",
-        statureBand: "new",
         oyakataId: "oyakata-1",
-        isActive: true,
-        facilities: { level: 1, condition: 100 },
-        fanbase: 100,
-        monthlyExpenses: 1000,
         rikishiIds: [],
-      } as any;
+      });
       world.heyas.set(heya.id, heya);
 
       const impact1: StateImpact = {
@@ -220,12 +208,12 @@ describe("ImpactResolver", () => {
 
     it("merges events from multiple impacts", () => {
       const impact1: StateImpact = {
-        events: [{ type: "TRAINING_UPDATE" as any, category: "training", data: {} }],
+        events: [{ type: "TRAINING_UPDATE", category: "training", data: {} }],
         metadata: { source: "impact1" },
       };
 
       const impact2: StateImpact = {
-        events: [{ type: "MEDICAL_REPORT" as any, category: "injury", data: {} }],
+        events: [{ type: "MEDICAL_REPORT", category: "injury", data: {} }],
         metadata: { source: "impact2" },
       };
 
@@ -245,25 +233,25 @@ describe("ImpactResolver", () => {
 
   describe("heya roster sync", () => {
     function makeHeya(id: string, rikishiIds: string[] | undefined): Heya {
-      return {
-        id,
-        name: `Heya-${id}`,
+      const heya = makeMockHeya(id, {
         funds: 1000,
         reputation: 50,
-        prestigeBand: "unknown",
-        statureBand: "new",
         oyakataId: `oyakata-${id}`,
-        isActive: true,
-        facilities: { level: 1, condition: 100 },
-        fanbase: 100,
-        monthlyExpenses: 1000,
-        rikishiIds,
-      } as any;
+      });
+      if (rikishiIds === undefined) {
+        // Deliberate malformed input: legacy heyas may lack the roster array —
+        // roster sync must tolerate it.
+        const partial: Partial<Heya> = { ...heya };
+        delete partial.rikishiIds;
+        return malformedInput<Heya>(partial, "legacy heya without rikishiIds must not crash roster sync");
+      }
+      heya.rikishiIds = rikishiIds;
+      return heya;
     }
 
     function setupRikishi(world: WorldState, ids: string[], heyaId: string = "h1"): void {
       for (const id of ids) {
-        world.rikishi.set(id, mockRikishi(id, { heyaId } as never));
+        world.rikishi.set(id, mockRikishi(id, { heyaId }));
       }
     }
 
@@ -503,7 +491,7 @@ describe("ImpactResolver", () => {
     it("add then remove same rikishi in one impact", () => {
       world.heyas.set("h1", makeHeya("h1", ["r2"]));
       setupRikishi(world, ["r2"], "h1");
-      const r1 = mockRikishi("r1", { heyaId: "h1" } as never);
+      const r1 = mockRikishi("r1", { heyaId: "h1" });
 
       const impact: StateImpact = {
         collections: {
@@ -527,9 +515,9 @@ describe("mergeImpacts add/delete ordering", () => {
       deletedEntities: { rikishiIds: ["r1"] },
       metadata: { source: "a" },
     };
-    const r1 = mockRikishi("r1", { heyaId: "h1" } as never);
+    const r1 = mockRikishi("r1", { heyaId: "h1" });
     const add: StateImpact = {
-      collections: { rikishiToAdd: [r1 as never] },
+      collections: { rikishiToAdd: [r1] },
       metadata: { source: "b" },
     };
     const merged = impactMergeNs.mergeImpacts([del, add]);
@@ -540,9 +528,9 @@ describe("mergeImpacts add/delete ordering", () => {
   });
 
   it("a later delete supersedes an earlier add of the same entity", () => {
-    const r1 = mockRikishi("r1", { heyaId: "h1" } as never);
+    const r1 = mockRikishi("r1", { heyaId: "h1" });
     const add: StateImpact = {
-      collections: { rikishiToAdd: [r1 as never], activeRikishiIdsToAdd: ["r1"] },
+      collections: { rikishiToAdd: [r1], activeRikishiIdsToAdd: ["r1"] },
       metadata: { source: "a" },
     };
     const del: StateImpact = {
@@ -558,11 +546,11 @@ describe("mergeImpacts add/delete ordering", () => {
 
 describe("sequenceImpacts fault isolation", () => {
   it("a throwing producer is skipped; earlier and later impacts still apply", () => {
-    const w = MockFactory.createWorld({ id: "w", seed: "s" } as never);
-    const r1 = mockRikishi("r1", {} as never);
-    const r2 = mockRikishi("r2", {} as never);
-    const mk = (r: unknown): StateImpact => ({
-      collections: { rikishiToAdd: [r as never] },
+    const w = MockFactory.createWorld({ id: "w", seed: "s" });
+    const r1 = mockRikishi("r1");
+    const r2 = mockRikishi("r2");
+    const mk = (r: Rikishi): StateImpact => ({
+      collections: { rikishiToAdd: [r] },
       metadata: { source: "t" },
     });
     const { impacts, world: out } = impactMergeNs.sequenceImpacts(w, [

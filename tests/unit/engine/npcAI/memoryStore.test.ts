@@ -11,6 +11,7 @@ import {
   recordOpponentModel,
   getOpponentModel,
 } from "@/engine/npc/MemoryStore";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 function makeOyakata(overrides: Partial<Oyakata> = {}): Oyakata {
   return {
@@ -51,9 +52,12 @@ describe("MemoryStore", () => {
     expect(mem.decisionHistory).toEqual([]);
 
     const partial = makeOyakata({
-      memory: {
-        observations: [{ tick: 1, type: "perception", summary: "x", importance: 5 }],
-      } as any,
+      memory: malformedInput<NonNullable<Parameters<typeof makeOyakata>[0]>["memory"]>(
+        {
+          observations: [{ tick: 1, type: "perception", summary: "x", importance: 5 }],
+        },
+        "partial legacy oyakata memory"
+      ),
     });
     const normalized = getMemory(partial, 0);
     expect(normalized.observations.length).toBe(1);

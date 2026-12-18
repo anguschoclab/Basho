@@ -62,7 +62,7 @@ afterEach(() => {
 
 describe("Bug N: runPostBashoResolution does not mutate input world (no Object.assign)", () => {
   it("returns a new WorldState instead of mutating the input", () => {
-    const world = makeMockWorld({ calendar: { currentWeek: 1, month: 1 } as any });
+    const world = makeMockWorld({ calendar: { currentWeek: 1, month: 1 } });
     const originalWeek = world.week;
     const result = runPostBashoResolution(world);
     // The input world should not be mutated

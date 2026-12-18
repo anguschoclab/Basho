@@ -17,10 +17,11 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import { join } from "path";
 import { advanceDaysFast } from "@/engine/tick/tickDaily";
-import { makeMockWorld, mockRikishi, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockWorld, mockRikishi, makeMockHeya, mockOyakata } from "@tests/unit/engine/utils";
 import { collectSource, SRC } from "@tests/helpers/fsScan";
 import type { WorldState } from "@/engine/types/world";
 import type { EventCategory } from "@/engine/types/events";
+import { MockFactory } from "@tests/helpers/utils/MockFactory";
 
 /**
  * All 19 EventCategory values defined in the type system.
@@ -81,7 +82,7 @@ function buildPlaythroughWorld(): WorldState {
       activeDiet: "austerity",
       complianceState: "watch",
       weeksInState: 3,
-    } as any,
+    },
   });
   const h2 = makeMockHeya("h2", {
     rikishiIds: ["r4", "r5", "r6"],
@@ -93,7 +94,7 @@ function buildPlaythroughWorld(): WorldState {
       activeDiet: "maintenance",
       complianceState: "compliant",
       weeksInState: 10,
-    } as any,
+    },
   });
   const h3 = makeMockHeya("h3", {
     rikishiIds: ["r7", "r8", "r9"],
@@ -105,11 +106,10 @@ function buildPlaythroughWorld(): WorldState {
       activeDiet: "premium",
       complianceState: "compliant",
       weeksInState: 20,
-    } as any,
+    },
   });
 
-  const oy1 = {
-    id: "oy1",
+  const oy1 = mockOyakata("oy1", {
     heyaId: "h1",
     name: "Oyakata-1",
     shikona: "Former-1",
@@ -117,10 +117,8 @@ function buildPlaythroughWorld(): WorldState {
     archetype: "traditionalist",
     traits: { ambition: 60, patience: 50, risk: 40, tradition: 80, compassion: 30 },
     yearsInCharge: 15,
-    mood: "frustrated",
-  } as any;
-  const oy2 = {
-    id: "oy2",
+    mood: "frustrated",});
+  const oy2 = mockOyakata("oy2", {
     heyaId: "h2",
     name: "Oyakata-2",
     shikona: "Former-2",
@@ -128,10 +126,8 @@ function buildPlaythroughWorld(): WorldState {
     archetype: "gambler",
     traits: { ambition: 80, patience: 30, risk: 70, tradition: 20, compassion: 50 },
     yearsInCharge: 8,
-    mood: "determined",
-  } as any;
-  const oy3 = {
-    id: "oy3",
+    mood: "determined",});
+  const oy3 = mockOyakata("oy3", {
     heyaId: "h3",
     name: "Oyakata-3",
     shikona: "Former-3",
@@ -139,8 +135,7 @@ function buildPlaythroughWorld(): WorldState {
     archetype: "nurturer",
     traits: { ambition: 40, patience: 70, risk: 20, tradition: 60, compassion: 80 },
     yearsInCharge: 20,
-    mood: "content",
-  } as any;
+    mood: "content",});
 
   const rikishi = new Map([
     ["r1", r1],
@@ -165,8 +160,7 @@ function buildPlaythroughWorld(): WorldState {
   ]);
 
   // Create a sponsor pool with one sponsor that has a relationship
-  const sponsor = {
-    sponsorId: "sp1",
+  const sponsor = MockFactory.createSponsor("sp1", {
     displayName: "Test Sponsor Corp",
     category: "regional_corporation",
     tier: "T2",
@@ -193,12 +187,11 @@ function buildPlaythroughWorld(): WorldState {
         startedAtTick: 0,
         endsAtTick: 30,
       },
-    ],
-  } as any;
+    ],});
   const sponsorPool = {
     sponsors: new Map([["sp1", sponsor]]),
     koenkais: new Map(),
-  } as any;
+  };
 
   return makeMockWorld({
     seed: "playthrough-2025",
@@ -212,7 +205,7 @@ function buildPlaythroughWorld(): WorldState {
       month: 1,
       currentDay: 1,
       currentWeek: 1,
-    } as any,
+    },
   });
 }
 

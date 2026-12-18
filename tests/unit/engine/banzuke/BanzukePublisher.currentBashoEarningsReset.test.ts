@@ -34,11 +34,12 @@ describe("BanzukePublisher — currentBashoEarnings reset", () => {
       bashoName: "hatsu",
       yusho: "none",
       junYusho: [],
-      ginoSho: "none",
-      shukunsho: "none",
-      kantosho: "none",
+      ginoSho: [],
+      shukunsho: [],
+      kantosho: [],
       id: "1",
-    } as any);
+      prizes: { yushoAmount: 0, specialPrizes: 0 },
+    });
 
     const r1 = mockRikishi("r1", { rank: "maegashira", economics });
     world.rikishi.set("r1", r1);
@@ -96,11 +97,12 @@ describe("BanzukePublisher — currentBashoEarnings reset", () => {
       bashoName: "hatsu",
       yusho: "none",
       junYusho: [],
-      ginoSho: "none",
-      shukunsho: "none",
-      kantosho: "none",
+      ginoSho: [],
+      shukunsho: [],
+      kantosho: [],
       id: "1",
-    } as any);
+      prizes: { yushoAmount: 0, specialPrizes: 0 },
+    });
 
     const r1 = mockRikishi("r1", { rank: "maegashira", economics: undefined });
     world.rikishi.set("r1", r1);

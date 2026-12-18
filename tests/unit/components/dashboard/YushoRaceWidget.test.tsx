@@ -46,7 +46,7 @@ describe("YushoRaceWidget", () => {
 
   it("renders EmptyState when no active basho", () => {
     const world = MockFactory.createWorld();
-    delete (world as any).competition.basho;
+    delete world.competition.basho;
     mockUseGame.mockReturnValue({ state: { world } });
 
     render(

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { publishBanzukeUpdate } from "@/engine/banzuke/BanzukePublisher";
-import { mockRikishi, makeMockWorld, makeMockBasho } from "@tests/unit/engine/utils";
+import { mockRikishi, makeMockWorld, makeMockBasho, mockCareerSnapshot } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BashoName } from "@/engine/types/basho";
@@ -16,7 +16,7 @@ function makeWorldForPublish(
   }
   const basho = makeMockBasho({
     day: 15,
-    standings: standingsMap as any,
+    standings: standingsMap,
     bashoName: "hatsu" as BashoName,
     isActive: false,
   });
@@ -165,15 +165,15 @@ describe("BanzukePublisher.findOptimization — regression tests", () => {
       currentBashoLosses: 1,
       consecutiveStrongOzeki: 3,
       careerHistory: [
-        {
+        mockCareerSnapshot({
           isYusho: true,
           wins: 14,
           losses: 1,
           year: 2024,
           month: 11,
           bashoName: "kyushu",
-        },
-      ] as any,
+        }),
+      ],
     });
     const standings = new Map([["r-ozeki-yusho", { wins: 14, losses: 1, absences: 0 }]]);
     const world = makeWorldForPublish([r], standings);

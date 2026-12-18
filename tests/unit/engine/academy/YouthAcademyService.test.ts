@@ -15,29 +15,19 @@ import {
 } from "@/engine/recruitment/YouthAcademyService";
 import type { WorldState } from "@/engine/types/world";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
+import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
 
 function makeWorld(cash = 10_000_000): WorldState {
-  return {
+  return makeMockWorld({
     seed: "academy-test",
     year: 2026,
     week: 1,
     heyas: new Map([
-      [
-        "h1",
-        {
-          id: "h1",
-          name: "Test Heya",
-          funds: cash,
-          rikishiIds: [],
-          economy: {},
-        } as any,
-      ],
+      ["h1", makeMockHeya("h1", { name: "Test Heya", funds: cash, rikishiIds: [] })],
     ]),
     rikishi: new Map(),
     playerHeyaId: "h1",
-    events: { log: [] },
-    economy: {},
-  } as any;
+  });
 }
 
 function apply(world: WorldState, impacts: any[]): WorldState {

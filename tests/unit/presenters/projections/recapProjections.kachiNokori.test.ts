@@ -6,16 +6,20 @@ import { describe, it, expect } from "vitest";
 import { selectKachiNokoriLeaders } from "@/presenters/projections/recapKachiNokoriProjections";
 import { toIdMap } from "@/engine/utils/index";
 import type { WorldState } from "@/engine/types/world";
+import { makeMockWorld, makeMockHeya, mockRikishi } from "@tests/unit/engine/utils";
+import type { FixtureOverrides } from "@tests/helpers/utils/fixtureOverrides";
+import type { Rikishi } from "@/engine/types/rikishi";
 
-function makeWorld(rikishi: any[]): WorldState {
-  return {
+function makeWorld(partials: Array<{ id: string } & FixtureOverrides<Rikishi>>): WorldState {
+  const rikishi = partials.map((r) => mockRikishi(r.id, r));
+  return makeMockWorld({
     seed: "kachi-test",
     year: 2026,
-    heyas: new Map([["h1", { id: "h1", name: "Test" }]]),
+    heyas: new Map([["h1", makeMockHeya("h1", { name: "Test" })]]),
     rikishi: toIdMap(rikishi),
-    activeRikishiIds: rikishi.map((r) => r.id),
+    activeRikishiIds: new Set(rikishi.map((r) => r.id)),
     playerHeyaId: "h1",
-  } as any;
+  });
 }
 
 describe("selectKachiNokoriLeaders", () => {

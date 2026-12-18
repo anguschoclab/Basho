@@ -1,23 +1,12 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { publishBanzukeUpdate } from "@/engine/banzuke/BanzukePublisher";
-import { makeMockWorld, makeMockBasho, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockBasho, mockRikishi, mockBashoResult } from "@tests/unit/engine/utils";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { WorldState } from "@/engine/types/world";
 import { MAX_PROMOTION_HISTORY } from "@/engine/almanac/types";
 
 function pushHistoryEntry(world: WorldState, yusho: string = "none") {
-  world.history.ledger.push({
-    year: 2025,
-    bashoNumber: 1,
-    bashoName: "hatsu" as any,
-    yusho: yusho as any,
-    junYusho: [],
-    ginoSho: "none" as any,
-    shukunsho: "none" as any,
-    kantosho: "none" as any,
-    prizes: { yushoAmount: 0, specialPrizes: 0 },
-    id: "1",
-  });
+  world.history.ledger.push(mockBashoResult({ year: 2025, bashoNumber: 1, bashoName: "hatsu", yusho }));
 }
 
 describe("promotion history in publishBanzukeUpdate", () => {

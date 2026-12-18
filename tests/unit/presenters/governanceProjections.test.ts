@@ -6,31 +6,38 @@ import {
 import type { EngineEvent } from "@/engine/types/events";
 import type { Heya } from "@/engine/types/heya";
 import type { WorldState } from "@/engine/types/world";
+import { makeMockHeya, makeMockWorld } from "@tests/unit/engine/utils";
+import type { GovernanceRuling } from "@/engine/types/economy";
 
-function makeHeya(overrides: Record<string, unknown> = {}): Heya {
-  return {
-    id: "h1",
+function makeHeya(overrides: Parameters<typeof makeMockHeya>[1] = {}): Heya {
+  return makeMockHeya("h1", {
     name: "Test Stable",
     governanceStatus: "good_standing",
     scandalScore: 0,
     politicalCapital: 50,
-    welfareState: { welfareRisk: 10, complianceState: "compliant" },
+    welfareState: { welfareRisk: 10, activeDiet: "maintenance", complianceState: "compliant", weeksInState: 1 },
     governanceHistory: [],
     ...overrides,
-  } as unknown as Heya;
+  });
 }
 
 function makeWorld(heya: Heya = makeHeya()): WorldState {
   const heyas = new Map<string, Heya>();
   heyas.set(heya.id, heya);
+  return makeMockWorld({ heyas, playerHeyaId: heya.id });
+}
+
+function makeRuling(overrides: Partial<GovernanceRuling> = {}): GovernanceRuling {
   return {
-    heyas,
-    playerHeyaId: heya.id,
-    governanceLog: [],
-    factions: {},
-    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-    economy: {},
-  } as unknown as WorldState;
+    id: "r1",
+    date: "2024-01",
+    heyaId: "h1",
+    type: "warning",
+    severity: "low",
+    reason: "test ruling",
+    effects: {},
+    ...overrides,
+  };
 }
 
 describe("projectGovernanceDerived", () => {
@@ -59,47 +66,47 @@ describe("projectGovernanceDerived", () => {
   });
 
   it("returns welfare label Safe for low risk", () => {
-    const heya = makeHeya({ welfareState: { welfareRisk: 15, complianceState: "compliant" } });
+    const heya = makeHeya({ welfareState: { welfareRisk: 15, activeDiet: "maintenance", complianceState: "compliant", weeksInState: 1 } });
     const result = projectGovernanceDerived(makeWorld(heya), heya);
     expect(result.welfareLabel).toBe("Safe");
     expect(result.welfareTone).toBe("success");
   });
 
   it("returns welfare label Cautious for moderate risk", () => {
-    const heya = makeHeya({ welfareState: { welfareRisk: 30, complianceState: "compliant" } });
+    const heya = makeHeya({ welfareState: { welfareRisk: 30, activeDiet: "maintenance", complianceState: "compliant", weeksInState: 1 } });
     const result = projectGovernanceDerived(makeWorld(heya), heya);
     expect(result.welfareLabel).toBe("Cautious");
     expect(result.welfareTone).toBe("default");
   });
 
   it("returns welfare label Elevated for high risk", () => {
-    const heya = makeHeya({ welfareState: { welfareRisk: 55, complianceState: "watch" } });
+    const heya = makeHeya({ welfareState: { welfareRisk: 55, activeDiet: "maintenance", complianceState: "watch", weeksInState: 1 } });
     const result = projectGovernanceDerived(makeWorld(heya), heya);
     expect(result.welfareLabel).toBe("Elevated");
     expect(result.welfareTone).toBe("warning");
   });
 
   it("returns welfare label Critical for very high risk", () => {
-    const heya = makeHeya({ welfareState: { welfareRisk: 80, complianceState: "critical" } });
+    const heya = makeHeya({ welfareState: { welfareRisk: 80, activeDiet: "maintenance", complianceState: "sanctioned", weeksInState: 1 } });
     const result = projectGovernanceDerived(makeWorld(heya), heya);
     expect(result.welfareLabel).toBe("Critical");
     expect(result.welfareTone).toBe("destructive");
   });
 
   it("returns compliance tone for compliant state", () => {
-    const heya = makeHeya({ welfareState: { welfareRisk: 10, complianceState: "compliant" } });
+    const heya = makeHeya({ welfareState: { welfareRisk: 10, activeDiet: "maintenance", complianceState: "compliant", weeksInState: 1 } });
     const result = projectGovernanceDerived(makeWorld(heya), heya);
     expect(result.compTone).toBe("success");
   });
 
   it("returns compliance tone for watch state", () => {
-    const heya = makeHeya({ welfareState: { welfareRisk: 10, complianceState: "watch" } });
+    const heya = makeHeya({ welfareState: { welfareRisk: 10, activeDiet: "maintenance", complianceState: "watch", weeksInState: 1 } });
     const result = projectGovernanceDerived(makeWorld(heya), heya);
     expect(result.compTone).toBe("warning");
   });
 
   it("returns compliance tone for critical state", () => {
-    const heya = makeHeya({ welfareState: { welfareRisk: 10, complianceState: "critical" } });
+    const heya = makeHeya({ welfareState: { welfareRisk: 10, activeDiet: "maintenance", complianceState: "sanctioned", weeksInState: 1 } });
     const result = projectGovernanceDerived(makeWorld(heya), heya);
     expect(result.compTone).toBe("destructive");
   });
@@ -147,7 +154,7 @@ describe("projectGovernanceDerived", () => {
   });
 
   it("clamps welfare risk to 0-100", () => {
-    const heya = makeHeya({ welfareState: { welfareRisk: 150, complianceState: "compliant" } });
+    const heya = makeHeya({ welfareState: { welfareRisk: 150, activeDiet: "maintenance", complianceState: "compliant", weeksInState: 1 } });
     const result = projectGovernanceDerived(makeWorld(heya), heya);
     expect(result.welfareRisk).toBe(100);
   });
@@ -155,10 +162,10 @@ describe("projectGovernanceDerived", () => {
   it("returns unresolvedRulings for player heya", () => {
     const heya = makeHeya();
     const world = makeWorld(heya);
-    (world as any).economy.governanceLog = [
-      { id: "r1", heyaId: "h1", type: "scandal", playerChoice: undefined },
-      { id: "r2", heyaId: "h1", type: "safety", playerChoice: "resolved" },
-      { id: "r3", heyaId: "h2", type: "scandal", playerChoice: undefined },
+    world.economy.governanceLog = [
+      makeRuling({ id: "r1", heyaId: "h1", playerChoice: undefined }),
+      makeRuling({ id: "r2", heyaId: "h1", playerChoice: "resolved" }),
+      makeRuling({ id: "r3", heyaId: "h2", playerChoice: undefined }),
     ];
     const result = projectGovernanceDerived(world, heya);
     expect(result.unresolvedRulings).toHaveLength(1);
@@ -168,9 +175,9 @@ describe("projectGovernanceDerived", () => {
   it("returns pendingRulings for player heya without playerSeverity", () => {
     const heya = makeHeya();
     const world = makeWorld(heya);
-    (world as any).economy.governanceLog = [
-      { id: "r1", heyaId: "h1", type: "scandal", playerSeverity: undefined },
-      { id: "r2", heyaId: "h1", type: "safety", playerSeverity: "harsh" },
+    world.economy.governanceLog = [
+      makeRuling({ id: "r1", heyaId: "h1" }),
+      makeRuling({ id: "r2", heyaId: "h1", playerSeverity: "harsh" }),
     ];
     const result = projectGovernanceDerived(world, heya);
     expect(result.pendingRulings).toHaveLength(1);
@@ -179,14 +186,13 @@ describe("projectGovernanceDerived", () => {
 });
 
 describe("projectGomenfuda", () => {
-  function makeWorldWithEvents(events: any[], year = 2024): WorldState {
-    return {
-      heyas: new Map([["h1", { id: "h1", name: "Test" } as any]]),
+  function makeWorldWithEvents(events: EngineEvent[], year = 2024): WorldState {
+    return makeMockWorld({
+      heyas: new Map([["h1", makeMockHeya("h1", { name: "Test" })]]),
       playerHeyaId: "h1",
       year,
-      narrative: { events: { version: "1.0.0", log: events, dedupe: {} } },
-      economy: {},
-    } as any;
+      events: { version: "1.0.0", log: events, dedupe: {} },
+    });
   }
 
   function gomenfudaEvent(heyaId: string, year: number, rikishiId = "r1", reason = "injury"): any {

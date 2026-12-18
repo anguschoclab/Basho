@@ -3,32 +3,33 @@ import { projectTsukebito } from "@/presenters/projections/tsukebitoProjections"
 import { toIdMap } from "@/engine/utils/index";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
+import { mockRikishi as canonicalMockRikishi, makeMockHeya, makeMockWorld } from "@tests/unit/engine/utils";
+import { Rank } from "@/engine/types/banzuke";
 
 function makeRikishi(
   id: string,
   rankNumber: number,
   heyaId: string,
   shikona?: string,
-  rank = "makushita"
+  rank: Rank = "makushita"
 ): Rikishi {
-  return {
-    id,
+  return canonicalMockRikishi(id, {
     shikona: shikona ?? `Rikishi ${id}`,
     heyaId,
     rankNumber,
     rank,
     isRetired: false,
-  } as any;
+  });
 }
 
 function makeWorld(rikishi: Rikishi[] = [], playerHeyaId = "h1"): WorldState {
-  return {
+  return makeMockWorld({
     seed: "test",
     year: 2024,
-    heyas: new Map([["h1", { id: "h1" } as any]]),
+    heyas: new Map([["h1", makeMockHeya("h1")]]),
     rikishi: toIdMap(rikishi),
     playerHeyaId,
-  } as any;
+  });
 }
 
 describe("projectTsukebito", () => {

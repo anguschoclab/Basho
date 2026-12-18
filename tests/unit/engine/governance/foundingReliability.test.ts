@@ -37,7 +37,7 @@ describe("founding reliability with exhausted myoseki", () => {
       heyas,
       rikishi: new Map([["legend", retiree]]),
       // Empty stocks object = fully exhausted, no available stock
-      economy: { myosekiMarket: { stocks: {}, history: [] } as any },
+      economy: { myosekiMarket: { stocks: {}, history: [] } },
     });
 
     // Sanity check: retiree is in activeRikishiIds (patched by makeMockWorld)
@@ -120,7 +120,7 @@ describe("founding reliability with exhausted myoseki", () => {
             },
           },
           history: [],
-        } as any,
+        },
       },
     });
 
@@ -153,7 +153,7 @@ describe("founding reliability with exhausted myoseki", () => {
       year: 2025,
       heyas,
       rikishi: new Map([["journeyman", retiree]]),
-      economy: { myosekiMarket: { stocks: {}, history: [] } as any },
+      economy: { myosekiMarket: { stocks: {}, history: [] } },
     });
 
     const beforeOyakata = world.oyakata?.size ?? 0;
@@ -184,7 +184,7 @@ describe("founding reliability with exhausted myoseki", () => {
       year: 2025,
       heyas,
       rikishi: new Map([["young-yokozuna", retiree]]),
-      economy: { myosekiMarket: { stocks: {}, history: [] } as any },
+      economy: { myosekiMarket: { stocks: {}, history: [] } },
     });
 
     const beforeOyakata = world.oyakata?.size ?? 0;

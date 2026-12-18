@@ -4,6 +4,9 @@ import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { mockRikishi, makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 import type { BoutResult } from "@/engine/types/basho";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
+import type { RivalriesState } from "@/constants/engine/rivalry";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function makeWorld(aId: string, bId: string, overrides: Partial<WorldState> = {}): WorldState {
   const a = mockRikishi(aId, { heyaId: "h1" });
@@ -51,7 +54,11 @@ describe("RivalryService.ensureRivalriesState", () => {
 
   it("returns existing rivalry state if present", () => {
     const world = makeWorld("r1", "r2");
-    const existing = { version: "2.0.0", pairs: { "r1|r2": {} } } as any;
+    // Deliberate malformed input: a future-version state must be returned untouched.
+    const existing = malformedInput<RivalriesState>(
+      { version: "2.0.0", pairs: { "r1|r2": {} } },
+      "forward-compat: unknown future rivalry versions must pass through"
+    );
     world.narrative.rivalriesState = existing;
     const state = RivalryService.ensureRivalriesState(world);
     expect(state.version).toBe("2.0.0");
@@ -108,7 +115,11 @@ describe("RivalryService.onBoutResolved", () => {
   it("returns empty impact when winner/loser IDs are missing", () => {
     const world = makeWorld("r1", "r2");
     const impact = RivalryService.onBoutResolved(world, {
-      result: { winnerRikishiId: undefined, loserRikishiId: undefined } as any,
+      // Deliberate malformed input: results missing both ids must be ignored.
+      result: malformedInput(
+        { winnerRikishiId: undefined, loserRikishiId: undefined },
+        "bout results without winner/loser ids must produce no rivalry update"
+      ),
     });
     expect(impact.narrativeUpdates?.rivalriesState).toBeUndefined();
   });
@@ -144,7 +155,7 @@ describe("RivalryService.onBoutResolved", () => {
     world.narrative.rivalriesState = {
       version: "1.0.0",
       pairs: { [key]: created },
-    } as any;
+    };
     // Merger moved r2 into r1's stable
     world.rikishi.get("r2")!.heyaId = "h1";
 
@@ -161,8 +172,7 @@ describe("RivalryService.applyWeeklyDecay", () => {
   it("returns impact with empty pairs when no rivalry state exists", () => {
     const world = makeWorld("r1", "r2");
     const impact = RivalryService.applyWeeklyDecay(world);
-    const state = impact.narrativeUpdates?.rivalriesState as any;
-    expect(state).toBeDefined();
+    const state = assertDefined(impact.narrativeUpdates?.rivalriesState);
     expect(state.pairs).toEqual({});
   });
 
@@ -228,8 +238,8 @@ describe("RivalryService.applyWeeklyDecay", () => {
           sameHeya: false,
         },
       },
-    } as any;
-    world.calendar = { currentWeek: 40 } as any;
+    };
+    world.calendar = { currentWeek: 40, month: 10, currentDay: 1 };
 
     const decayed = resolveImpacts(world, [RivalryService.applyWeeklyDecay(world)]);
     const pair = decayed.narrative.rivalriesState!.pairs[key];

@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { applyPlanConstraints, type CoordinationInput } from "@/engine/npc/TacticalCoordinator";
 import type { AIPlan } from "@/engine/npc/types";
+import { mockPerceptionSnapshot } from "@tests/unit/engine/utils";
+import type { RunwayBand } from "@/engine/types/narrative";
 
 describe("applyPlanConstraints", () => {
   function makeInput(): CoordinationInput {
@@ -65,8 +67,8 @@ describe("applyPlanConstraints", () => {
     };
   }
 
-  function makePerception(runwayBand: string) {
-    return { runwayBand } as any;
+  function makePerception(runwayBand: RunwayBand) {
+    return mockPerceptionSnapshot({ runwayBand });
   }
 
   it("caps training intensity with max_intensity", () => {

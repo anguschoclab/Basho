@@ -3,6 +3,7 @@ import { WorldState } from "@/engine/types/world";
 import { Heya } from "@/engine/types/heya";
 import { Oyakata } from "@/engine/types/oyakata";
 import { evaluateGovernanceStrategy } from "@/engine/npc/strategy/NPCGovernanceCalculator";
+import { makeMockHeya, makeMockWorld, mockOyakata as mockOyakataFactory } from "@tests/unit/engine/utils";
 
 describe("NPC Sabotage Logic", () => {
   let mockWorld: WorldState;
@@ -11,35 +12,22 @@ describe("NPC Sabotage Logic", () => {
   let rivalHeya: Heya;
 
   beforeEach(() => {
-    mockWorld = {
-      heyas: new Map(),
-      oyakata: new Map(),
-      rikishi: new Map(),
-      playerHeyaId: "player_1",
-      dayIndexGlobal: 0,
-    } as any;
+    mockWorld = makeMockWorld({ playerHeyaId: "player_1", dayIndexGlobal: 0 });
 
-    mockHeya = {
-      id: "heya_1",
-      name: "Saboteur Stable",
-      politicalCapital: 50,
-      scandalScore: 0,
-    } as any;
+    mockHeya = makeMockHeya("heya_1", { name: "Saboteur Stable", politicalCapital: 50, scandalScore: 0 });
 
-    mockOyakata = {
-      id: "oyakata_1",
+    mockOyakata = mockOyakataFactory("oyakata_1", {
       name: "Evil Master",
       archetype: "tyrant",
       traits: { ambition: 90, risk: 50, tradition: 50 },
       temperament: "Vindictive",
-    } as any;
+    });
 
-    rivalHeya = {
-      id: "heya_rival",
+    rivalHeya = makeMockHeya("heya_rival", {
       name: "Victim Stable",
       politicalCapital: 10,
       scandalScore: 20, // Targetable scandal
-    } as any;
+    });
 
     mockWorld.heyas.set(mockHeya.id, mockHeya);
     mockWorld.heyas.set(rivalHeya.id, rivalHeya);

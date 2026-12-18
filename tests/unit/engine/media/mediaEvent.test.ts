@@ -2,36 +2,44 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { handleMediaEvent } from "@/engine/media/MediaService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { WorldState } from "@/engine/types/world";
+import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
 
 describe("handleMediaEvent", () => {
   let mockWorld: WorldState;
 
   beforeEach(() => {
-    mockWorld = {
-      economy: {
-        mediaState: {
-          mediaHeat: { rikishi1: 50, rikishi2: 20 },
-          heyaPressure: { heya1: 60, heya2: 10 },
-        },
-        governanceLog: [
-          {
-            id: "event1",
-            heyaId: "heya1",
-            reason: "Test event",
-            type: "warning",
-            severity: "medium",
-            effects: {},
-          },
-        ],
-      },
-      // Choice effects are scoped to the responding heya (ruling.heyaId):
-      // apology cools that heya's roster only, denial pressures only that heya.
+mockWorld = makeMockWorld({
       heyas: new Map([
-        ["heya1", { id: "heya1", rikishiIds: ["rikishi1"] }],
-        ["heya2", { id: "heya2", rikishiIds: ["rikishi2"] }],
+        ["heya1", makeMockHeya("heya1", { rikishiIds: ["rikishi1"] })],
+        ["heya2", makeMockHeya("heya2", { rikishiIds: ["rikishi2"] })],
       ]),
       playerHeyaId: "heya1",
-    } as any;
+    });
+    mockWorld.economy.mediaState = {
+      version: "1.0.0",
+      headlines: [],
+      mediaHeat: { rikishi1: 50, rikishi2: 20 },
+      heyaPressure: { heya1: 60, heya2: 10 },
+      bashoStreaks: {},
+      streakHeadlinesFired: {},
+      promoWatchFired: {},
+      retirementWatchFired: {},
+      titleRaceDayFired: {},
+      injuryWithdrawalFired: {},
+      mediaHeatHistory: {},
+      absenceAnnouncements: [],
+    };
+    mockWorld.economy.governanceLog = [
+      {
+        id: "event1",
+        date: "2025-01-01",
+        heyaId: "heya1",
+        reason: "Test event",
+        type: "warning",
+        severity: "medium",
+        effects: {},
+      },
+    ];
   });
 
   it("updates governance log with player choice", () => {

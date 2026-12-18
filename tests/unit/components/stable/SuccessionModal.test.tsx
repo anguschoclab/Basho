@@ -9,6 +9,8 @@ vi.mock("@/engine/legacy/successionEligibility", () => ({
 }));
 
 import { findEligibleSuccessors } from "@/engine/legacy/successionEligibility";
+import { mockRikishi as canonicalMockRikishi, mockOyakata as canonicalMockOyakata, makeMockWorld as baseMakeMockWorld, makeMockHeya as baseMakeMockHeya } from "@tests/unit/engine/utils";
+import type { Rikishi } from "@/engine/types/rikishi";
 
 vi.mock("@tanstack/react-router", async () =>
   (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
@@ -21,8 +23,7 @@ function renderWithProvider(ui: React.ReactElement) {
 // ── Helpers ────────────────────────────────────────────────
 
 function makeRikishi(id: string, shikona: string, heyaId: string) {
-  return {
-    id,
+  return canonicalMockRikishi(id, {
     shikona,
     name: shikona,
     heyaId,
@@ -31,12 +32,11 @@ function makeRikishi(id: string, shikona: string, heyaId: string) {
     makuuchiWins: 10,
     birthYear: 1980,
     avatarConfig: {},
-  } as any;
+  });
 }
 
 function makeOyakata(id: string, heyaId: string) {
-  return {
-    id,
+  return canonicalMockOyakata(id, {
     heyaId,
     name: `Oyakata ${id}`,
     shikona: `Ex-${id}`,
@@ -45,39 +45,34 @@ function makeOyakata(id: string, heyaId: string) {
     traits: { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 },
     yearsInCharge: 10,
     successionReadiness: "mandatory",
-  } as any;
+  });
 }
 
 function makeHeya(id: string, oyakataId: string) {
-  return {
-    id,
-    oyakataId,
-    name: `Stable ${id}`,
-    rikishiIds: [],
-  } as any;
+  return baseMakeMockHeya(id, { oyakataId, name: `Stable ${id}`, rikishiIds: [] });
 }
 
 function makeWorld(
   opts: {
     heyaId?: string;
     oyakataId?: string;
-    rikishi?: any[];
+    rikishi?: Rikishi[];
   } = {}
 ): WorldState {
   const heyaId = opts.heyaId ?? "h1";
   const oyakataId = opts.oyakataId ?? "o1";
   const heyas = new Map([[heyaId, makeHeya(heyaId, oyakataId)]]);
   const oyakata = new Map([[oyakataId, makeOyakata(oyakataId, heyaId)]]);
-  const rikishi = new Map<string, any>();
+  const rikishi = new Map<string, Rikishi>();
   for (const r of opts.rikishi ?? []) rikishi.set(r.id, r);
-  return {
+  return baseMakeMockWorld({
     heyas,
     oyakata,
     rikishi,
     activeRikishiIds: new Set((opts.rikishi ?? []).map((r) => r.id)),
     year: 2024,
     week: 10,
-  } as any;
+  });
 }
 
 // ── Tests ──────────────────────────────────────────────────

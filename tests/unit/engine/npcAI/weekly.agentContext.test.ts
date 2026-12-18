@@ -1,8 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { makeMockWorld, makeMockHeya, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockHeya, mockRikishi, mockOyakata, mockTalentPoolState } from "@tests/unit/engine/utils";
 import { makeNPCWeeklyDecision } from "@/engine/npc/weekly";
 import { perceivedTalentSeed } from "@/engine/recruitment/perceivedTalent";
 import type { AIPlan } from "@/engine/npc/types";
+import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { assertDefined } from "@tests/helpers/assertions";
 
 /**
  * Characterization coverage for the agent-context plumbing inside
@@ -19,13 +21,14 @@ function setupWorld(heyaOverrides: Parameters<typeof makeMockHeya>[1] = {}) {
     ...heyaOverrides,
   });
   world.heyas.set("h1", heya);
-  world.oyakata.set("o1", {
-    id: "o1",
+  // "hardliner" was never a valid archetype — the high-risk/low-patience trait
+  // block carries the intent; "tyrant" is the matching real archetype.
+  world.oyakata.set("o1", mockOyakata("o1", {
     heyaId: "h1",
     name: "Oya",
-    archetype: "hardliner",
+    archetype: "tyrant",
     traits: { ambition: 80, risk: 80, tradition: 50, patience: 20, compassion: 10 },
-  } as any);
+  }));
   world.playerHeyaId = "player";
   return { world, heya };
 }
@@ -35,7 +38,7 @@ describe("makeNPCWeeklyDecision — agent context integrity", () => {
     const { world, heya } = setupWorld({
       governanceStatus: "probation",
       scandalScore: 40,
-      welfareState: { complianceState: "compliant" } as any,
+      welfareState: { complianceState: "compliant", activeDiet: "maintenance", weeksInState: 4, welfareRisk: 10 },
     });
     const decision = makeNPCWeeklyDecision(world, "h1");
     expect(heya.governanceStatus).toBe("probation");
@@ -59,19 +62,19 @@ describe("makeNPCWeeklyDecision — agent context integrity", () => {
   it("evaluates the strongest available talent-pool candidate through the fog channel", () => {
     const { world } = setupWorld();
     world.recruitment.talentPool = {
+      ...mockTalentPoolState(),
       candidates: {
-        weak: { candidateId: "weak", talentSeed: 30, availabilityState: "available" },
-        strong: { candidateId: "strong", talentSeed: 95, availabilityState: "available" },
+        weak: MockFactory.createCandidate("weak", { talentSeed: 30, availabilityState: "available" }),
+        strong: MockFactory.createCandidate("strong", { talentSeed: 95, availabilityState: "available" }),
       },
-      pools: {},
-    } as any;
+    };
     const decision = makeNPCWeeklyDecision(world, "h1");
     // The stable acts on its scouted estimate — deterministic per
     // (world, heya, candidate) — never the true seed.
     const perceived = perceivedTalentSeed(
       world,
       "h1",
-      world.recruitment.talentPool!.candidates.strong as never
+      assertDefined(world.recruitment.talentPool?.candidates.strong, "strong candidate")
     );
     expect(perceived).not.toBe(95); // fog applied — estimate ≠ truth
     expect(

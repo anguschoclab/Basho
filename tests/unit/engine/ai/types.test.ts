@@ -8,6 +8,7 @@ import type {
   OyakataMemory,
   OpponentTacticModel,
 } from "@/engine/npc/types";
+import { makeMockWorld } from "@tests/unit/engine/utils";
 
 describe("AI types can be constructed", () => {
   it("AIPlan", () => {
@@ -67,7 +68,7 @@ describe("AI types can be constructed", () => {
 
   it("AIContext accepts optional fields", () => {
     const ctx: AIContext = {
-      world: {} as any,
+      world: makeMockWorld({}),
       heyaId: "h1",
       oyakata: {
         id: "o1",

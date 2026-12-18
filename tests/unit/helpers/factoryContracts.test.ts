@@ -219,8 +219,8 @@ describe("canonical factory type-shape contracts", () => {
     expect(bout.winner).toBe("west");
     expect(bout.winnerRikishiId).toBe("west-1");
     expect(bout.loserRikishiId).toBe("east-1");
-    expect(bout.stance).toBeDefined();
-    expect(bout.tachiaiWinner).toBeDefined();
+    expect(bout.stance).toBe("no-grip");
+    expect(bout.tachiaiWinner).toBe("west");
     expect(bout.duration).toBeGreaterThan(0);
     expect(bout.kenshoEnvelopes).toBeGreaterThanOrEqual(0);
     expect(Array.isArray(bout.log)).toBe(true);

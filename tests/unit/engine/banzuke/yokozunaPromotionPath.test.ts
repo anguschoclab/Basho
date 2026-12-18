@@ -24,7 +24,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { concludeBashoCompetition } from "@/engine/lifecycle/CompetitionService";
 import { publishBanzukeUpdate } from "@/engine/banzuke/BanzukePublisher";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { makeMockWorld, makeMockBasho, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockBasho, mockRikishi, mockCareerSnapshot } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 
 describe("Yokozuna promotion path", () => {
@@ -64,24 +64,25 @@ describe("Yokozuna promotion path", () => {
       bashoName: "hatsu",
       yusho: "r1",
       junYusho: [],
-      ginoSho: "none",
-      shukunsho: "none",
-      kantosho: "none",
+      ginoSho: [],
+      shukunsho: [],
+      kantosho: [],
       id: "1",
-    } as any);
+      prizes: { yushoAmount: 0, specialPrizes: 0 },
+  });
 
     const r1 = mockRikishi("r1", {
       rank: "ozeki",
       careerHistory: [
-        {
+        mockCareerSnapshot({
           isYusho: true,
           wins: 14,
           losses: 1,
           year: 2024,
           month: 11,
           bashoName: "kyushu",
-        },
-      ] as any,
+        }),
+      ],
     });
     world.rikishi.set("r1", r1);
 

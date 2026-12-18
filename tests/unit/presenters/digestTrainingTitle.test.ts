@@ -39,7 +39,7 @@ function worldWithEvents(events: EngineEvent[]): WorldState {
     week: 5,
     year: 2025,
     playerHeyaId: "h1",
-    events: { version: "1.0.0", log: events, dedupe: {} } as any,
+    events: { version: "1.0.0", log: events, dedupe: {} },
   });
 }
 

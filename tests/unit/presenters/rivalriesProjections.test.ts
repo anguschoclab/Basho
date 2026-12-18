@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { projectRivalriesPage } from "@/presenters/projections/rivalriesProjections";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { RivalriesState, RivalryPairState } from "@/constants/engine/rivalry";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 function makePair(
   aId: string,
@@ -20,7 +21,7 @@ function makePair(
     bWins: 0,
     closeness: 50,
     spite: 50,
-    tone: "neutral" as any,
+    tone: "respect",
     triggers: {},
     sameHeya: false,
     ...overrides,
@@ -43,7 +44,7 @@ describe("projectRivalriesPage", () => {
 
   it("returns empty state when pairs is undefined", () => {
     const world = MockFactory.createWorld();
-    world.narrative.rivalriesState = { version: "1.0.0", pairs: undefined as any };
+    world.narrative.rivalriesState = { version: "1.0.0", pairs: malformedInput<Record<string, never>>(undefined, "corrupted save: rivalriesState present but pairs missing") };
     const result = projectRivalriesPage(world);
     expect(result.stats.total).toBe(0);
   });

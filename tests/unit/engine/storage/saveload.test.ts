@@ -11,6 +11,7 @@ import { SerializationService } from "@/engine/persistence/SerializationService"
 import { MigrationService } from "@/engine/persistence/MigrationService";
 import { CURRENT_SAVE_VERSION } from "@/engine/types/save";
 import { logger } from "@/engine/utils/Logger";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 // Note: runArchivalPruning was removed from the save path.
 // Retired-rikishi summarization now happens at year-end in SimulationRunner.
@@ -103,7 +104,7 @@ describe("saveload - saveGame error paths", () => {
   it("returns false and logs error when JSON.stringify throws (circular reference)", () => {
     const world = makeMockWorld();
     // Create circular reference
-    (world as any).circular = world;
+    (world as { circular?: unknown }).circular = world;
 
     const mockStorage = createMockStorage(false, false);
     setStorageProvider(mockStorage);
@@ -151,11 +152,12 @@ describe("saveload - saveGame error paths", () => {
     setStorageProvider(mockStorage);
 
     // Reset mocks to default behavior
-    (SerializationService.serializeWorld as ReturnType<typeof vi.fn>).mockReturnValue({
-      seed: world.seed,
-      year: world.year,
-      week: world.week,
-    } as any);
+    (SerializationService.serializeWorld as ReturnType<typeof vi.fn>).mockReturnValue(
+      malformedInput<ReturnType<typeof SerializationService.serializeWorld>>(
+        { seed: world.seed, year: world.year, week: world.week },
+        "module mock: saveGame only needs a truthy serialized payload for the storage write"
+      )
+    );
 
     const result = saveGame(world, "slot_1");
 

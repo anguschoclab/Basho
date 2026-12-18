@@ -1,25 +1,26 @@
 import { describe, it, expect } from "vitest";
 import { consolidateOyakataMemoryPure } from "@/engine/tick/phases/npc_ai/memory";
-import { makeMockWorld } from "@tests/unit/engine/utils";
+import { makeMockWorld, mockOyakata, mockPerceptionSnapshot, mockEngineEvent } from "@tests/unit/engine/utils";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { PerceptionSnapshot } from "@/engine/npc/perception";
 
 function makeOyakata(): Oyakata {
-  return {
-    id: "o1",
+  // "nurturer" carries the mentoring semantics the invented "mentor"
+  // archetype intended — the double assertion hid the lie.
+  return mockOyakata("o1", {
     heyaId: "h1",
-    archetype: "mentor",
+    archetype: "nurturer",
     traits: { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 },
     mood: "content",
-  } as unknown as Oyakata;
+  });
 }
 
 function makePerception(overrides: Partial<PerceptionSnapshot> = {}): PerceptionSnapshot {
-  return {
+  return mockPerceptionSnapshot({
     moraleBand: "stable",
     runwayBand: "comfortable",
     ...overrides,
-  } as PerceptionSnapshot;
+  });
 }
 
 describe("Bug K: consolidateOyakataMemoryPure does not mutate input oyakata", () => {
@@ -85,19 +86,22 @@ describe("Bug K: consolidateOyakataMemoryPure does not mutate input oyakata", ()
   it("records heya-scoped incidents once per unique summary", () => {
     const world = makeMockWorld({ week: 5 });
     const oyakata = makeOyakata();
-    const mkEvent = (summary: string) => ({
-      id: `e-${summary}`,
-      heyaId: "h1",
-      week: 5,
-      year: world.year,
-      category: "discipline",
-      type: "GOVERNANCE_RULING",
-      importance: "major",
-      summary,
-    });
+    const mkEvent = (summary: string) =>
+      mockEngineEvent({
+        id: `e-${summary}`,
+        heyaId: "h1",
+        week: 5,
+        year: world.year,
+        category: "discipline",
+        type: "GOVERNANCE_RULING",
+        importance: "major",
+        summary,
+      });
     world.narrative.events = {
+      version: "1.0.0",
+      dedupe: {},
       log: [mkEvent("Scandal ruling"), mkEvent("Scandal ruling"), mkEvent("Warning issued")],
-    } as any;
+    };
 
     const result = consolidateOyakataMemoryPure(world, oyakata, makePerception());
     const incidents = result.observations.filter((o) => o.type === "incident");

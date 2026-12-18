@@ -5,6 +5,7 @@ import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { WelfareState } from "@/engine/types/economy";
 import type { Heya } from "@/engine/types/heya";
 import type { WorldState } from "@/engine/types/world";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 function makeWelfareState(overrides: Partial<WelfareState> = {}): WelfareState {
   return {
@@ -79,8 +80,9 @@ describe("welfare recovery fallback — falsy zero handling", () => {
   });
 
   it("undefined facilities defaults recovery to 50, producing progress gain of 6", () => {
-    const heya = makeMockHeya("heya-no-facilities", {});
-    delete (heya as any).facilities;
+    // Simulate a legacy save whose heya predates the facilities block.
+    const { facilities: _dropped, ...legacyShape } = makeMockHeya("heya-no-facilities", {});
+    const heya = malformedInput<Heya>(legacyShape, "legacy heya missing facilities");
     const world = makeMockWorld({
       calendar: { currentWeek: 10, month: 3 },
     });

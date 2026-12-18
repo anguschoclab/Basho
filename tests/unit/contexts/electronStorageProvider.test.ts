@@ -12,6 +12,7 @@ import {
 import { getStorageProvider, resetStorageProvider } from "@/engine/persistence/storageProvider";
 import { mockElectronAPI, clearElectronMock } from "@tests/helpers/utils/electronMocks";
 import { logger } from "@/engine/utils/Logger";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 // Mock localStorage for web-fallback tests
 const localStorageMock = (() => {
@@ -224,7 +225,9 @@ describe("ElectronStorageProvider", () => {
         localStorageMock.clear();
         provider = new ElectronStorageProvider();
         await provider.ready;
-        (provider as any).idb = failingDb;
+        // Private-seam injection: the fake transaction factory is deliberately
+        // not an IDBDatabase. malformedInput documents the boundary.
+        malformedInput<{ idb: unknown }>(provider, "private idb seam injection").idb = failingDb;
       });
 
       it("persists a compressed localStorage copy when idbPut fails", async () => {

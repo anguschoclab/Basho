@@ -3,6 +3,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import * as GameContext from "@/state/game/useGame";
 import { OpponentScoutingTab } from "@/components/scouting/OpponentScoutingTab";
+import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
+import { makeMockWorld, type MockWorldOverrides } from "@tests/unit/engine/utils";
 
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
@@ -64,11 +66,9 @@ function makeOpponent(id: string, overrides: any = {}): any {
   };
 }
 
-function mockUseGame(world: any | null) {
-  vi.mocked(GameContext.useGame).mockReturnValue({
-    state: { world },
-    updateWorld: vi.fn(),
-  } as any);
+function mockUseGame(overrides: MockWorldOverrides | null) {
+  const world = overrides ? makeMockWorld(overrides) : null;
+  vi.mocked(GameContext.useGame).mockReturnValue(mockGameContext({ state: { world }, updateWorld: vi.fn() }));
 }
 
 function getCardOrder(): string[] {
@@ -182,10 +182,12 @@ describe("OpponentScoutingTab sorting", () => {
 
   it("activating a card via keyboard navigates to the rikishi page (PR #918)", () => {
     const mockNavigate = vi.fn();
-    vi.mocked(GameContext.useGame).mockReturnValue({
-      state: { world: { playerHeyaId: "h1" } },
-      updateWorld: vi.fn(),
-    } as any);
+    vi.mocked(GameContext.useGame).mockReturnValue(
+      mockGameContext({
+        state: { world: makeMockWorld({ playerHeyaId: "h1" }) },
+        updateWorld: vi.fn(),
+      })
+    );
     render(<OpponentScoutingTab playerHeyaId="h1" />);
     const card = screen.getByRole("button", { name: /view details for bravo/i });
     fireEvent.keyDown(card, { key: "Enter" });

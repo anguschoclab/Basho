@@ -13,6 +13,8 @@ import type { Heya } from "@/engine/types/heya";
 import type { CareerSnapshot } from "@/engine/types/history";
 import type { EngineEvent } from "@/engine/types/events";
 import type { Oyakata } from "@/engine/types/oyakata";
+import type { PerceptionSnapshot, RikishiPerception } from "@/engine/npc/perception";
+import type { TalentCandidate, TalentPoolType, TalentPoolWorldState } from "@/engine/types/talent";
 import type { HeyaBrandIdentity, KeshoMawashi, YokozunaTsuna } from "@/engine/types/keshoMawashi";
 import { SeededRNG } from "@/engine/core/rng";
 import type { Id } from "@/engine/types/common";
@@ -735,4 +737,93 @@ export function makeMockWorldWithBrands(
     ...world,
     heyaBrandIdentities,
   } as WorldState & { heyaBrandIdentities: Map<Id, HeyaBrandIdentity> };
+}
+
+/**
+ * Canonical NPC perception snapshot — complete banded fixture mirroring the
+ * shape the weekly NPC AI consumes. Lifted from npcAIWorkers' local factory
+ * during the honest-fixture consolidation.
+ */
+export function mockPerceptionSnapshot(
+  overrides: Partial<PerceptionSnapshot> = {}
+): PerceptionSnapshot {
+  return {
+    heyaId: "h1",
+    heyaName: "Test Heya",
+    generatedAtWeek: 1,
+    generatedAtYear: 2025,
+    statureBand: "established",
+    prestigeBand: "respected",
+    runwayBand: "comfortable",
+    koenkaiBand: "moderate",
+    welfareRiskBand: "safe",
+    complianceState: "compliant",
+    governancePressureBand: "none",
+    stableMediaHeatBand: "cold",
+    rivalryPressureBand: "dormant",
+    rosterStrengthBand: "competitive",
+    rosterSize: 5,
+    moraleBand: "neutral",
+    rikishiPerceptions: [],
+    alignmentScore: 100,
+    styleBias: "neutral",
+    ...overrides,
+  };
+}
+
+export function mockRikishiPerception(
+  overrides: Partial<RikishiPerception> = {}
+): RikishiPerception {
+  return {
+    rikishiId: "r1",
+    shikona: "Test Rikishi",
+    rank: "maegashira",
+    style: "oshi",
+    healthBand: "good",
+    mediaHeatBand: "cold",
+    momentum: "steady",
+    ageBand: "prime",
+    experienceBand: "veteran",
+    weightBand: "solid",
+    heightBand: "average",
+    ...overrides,
+  };
+}
+
+/**
+ * Canonical talent-pool world state — complete versioned fixture with all
+ * three pools populated. Lifted from the duplicated local factories in
+ * talentPoolScouting/phase5Depth during the honest-fixture consolidation.
+ */
+export function mockTalentPoolState(
+  candidates: Record<string, TalentCandidate> = {},
+  pools: Partial<
+    Record<TalentPoolType, { candidatesVisible: string[]; candidatesHidden: string[] }>
+  > = {}
+): TalentPoolWorldState {
+  const makePool = (
+    poolId: string,
+    poolType: TalentPoolType
+  ): TalentPoolWorldState["pools"][TalentPoolType] => ({
+    poolId,
+    poolType,
+    refreshCadence: "monthly",
+    populationCap: 20,
+    hiddenReserveCap: 50,
+    candidatesVisible: pools[poolType]?.candidatesVisible ?? [],
+    candidatesHidden: pools[poolType]?.candidatesHidden ?? [],
+    lastRefreshWeek: 1,
+    scarcityBand: "normal",
+    qualityBand: "normal",
+  });
+  return {
+    version: "1.0.0",
+    lastYearlyRefreshYear: 2025,
+    candidates,
+    pools: {
+      high_school: makePool("hs", "high_school"),
+      university: makePool("uni", "university"),
+      foreign: makePool("foreign", "foreign"),
+    },
+  };
 }

@@ -8,6 +8,7 @@ import { describe, it, expect } from "vitest";
 import { setTsukebito, clearTsukebito } from "@/engine/training/TsukebitoService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
 
 describe("Tsukebito worker commands", () => {
   it("SET_TSUKEBITO command type is defined", () => {
@@ -53,15 +54,14 @@ describe("Tsukebito worker commands", () => {
     const j1 = mockRikishi("j1", { rank: "jonokuchi", rankNumber: 15, heyaId: "h1" });
     const j2 = mockRikishi("j2", { rank: "jonokuchi", rankNumber: 15, heyaId: "h1" });
     const j3 = mockRikishi("j3", { rank: "jonokuchi", rankNumber: 15, heyaId: "h1" });
-    const world = {
-      seed: "rm",
+    const world = makeMockWorld({
       rikishi: new Map([
         ["senior", senior],
         ["j1", j1],
         ["j2", j2],
         ["j3", j3],
       ]),
-    } as any;
+    });
 
     const impact = clearTsukebito(world, "senior", "j2");
     const next = resolveImpacts(world, [impact]);
@@ -79,14 +79,13 @@ describe("Tsukebito worker commands", () => {
     });
     const j1 = mockRikishi("j1", { rank: "jonokuchi", rankNumber: 15, heyaId: "h1" });
     const j2 = mockRikishi("j2", { rank: "jonokuchi", rankNumber: 15, heyaId: "h1" });
-    const world = {
-      seed: "rm",
+    const world = makeMockWorld({
       rikishi: new Map([
         ["senior", senior],
         ["j1", j1],
         ["j2", j2],
       ]),
-    } as any;
+    });
 
     // Simulate the old broken Remove button: send SET_TSUKEBITO with [j1]
     // (the remaining list after removing j2). j1 is already present → early-return

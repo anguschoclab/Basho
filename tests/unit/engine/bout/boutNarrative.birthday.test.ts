@@ -7,6 +7,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { getBashoInfo } from "@/engine/calendar/calendar";
 import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 function makeBoutResult(overrides: Partial<BoutResult> = {}): BoutResult {
   return {
@@ -110,8 +111,9 @@ describe("generateBoutNarrative — birthday narrative (T19)", () => {
       currentBashoWins: 5,
       currentBashoLosses: 3,
     });
-    delete (east as any).birthMonth;
-    delete (east as any).birthDay;
+    // Simulate a pre-migration rikishi missing birth fields.
+    delete malformedInput<Rikishi>(east, "pre-migration rikishi missing birthMonth").birthMonth;
+    delete malformedInput<Rikishi>(east, "pre-migration rikishi missing birthDay").birthDay;
     const west = mockRikishi("r-west", {
       shikona: "Beta",
       currentBashoWins: 3,

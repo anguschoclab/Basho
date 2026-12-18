@@ -10,6 +10,7 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { ElectronStorageProvider } from "@/state/game/electronStorageProvider";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 function installElectronStore(initial: Record<string, string>) {
   const store = { ...initial };
@@ -29,16 +30,22 @@ function installElectronStore(initial: Record<string, string>) {
     }),
     keys: vi.fn(() => Promise.resolve({ ...store })),
   };
-  (window as any).electronCustom = { storage };
+  // Electron preload boundary: only the storage surface is exercised by the
+  // provider under test; the remaining IPC channels (window/dialog/fs/…) are
+  // irrelevant here, so the boundary mock is intentionally partial.
+  window.electronCustom = malformedInput<NonNullable<Window["electronCustom"]>>(
+    { storage },
+    "electron preload boundary: provider under test only consumes the storage channel"
+  );
   return { storage, store };
 }
 
 describe("ElectronStorageProvider — hydration", () => {
   beforeEach(() => {
-    (window as any).electronCustom = undefined;
+    window.electronCustom = undefined;
   });
   afterEach(() => {
-    delete (window as any).electronCustom;
+    delete window.electronCustom;
   });
 
   it("serves hydrated values synchronously from getItem after ready", async () => {

@@ -2,16 +2,22 @@ import { describe, it, expect } from "vitest";
 import { projectNPCAgentActivity } from "@/presenters/projections/npcAgentProjections";
 import { toIdMap } from "@/engine/utils/index";
 import type { WorldState } from "@/engine/types/world";
+import { makeMockWorld, mockEngineEvent } from "@tests/unit/engine/utils";
+import type { EngineEvent } from "@/engine/types/events";
+import type { Heya } from "@/engine/types/heya";
+import type { FixtureOverrides } from "@tests/helpers/utils/fixtureOverrides";
 
-function makeWorld(events: any[] = [], heyas: any[] = []): WorldState {
-  return {
+function makeWorld(eventPartials: FixtureOverrides<EngineEvent>[] = [], heyas: Heya[] = []): WorldState {
+  const events = eventPartials.map((e) => mockEngineEvent(e));
+  const world = makeMockWorld({
     seed: "test",
     year: 2024,
     week: 10,
     heyas: toIdMap(heyas),
     rikishi: new Map(),
-    narrative: { events: { version: "1.0.0", log: events, dedupe: {} } },
-  } as any;
+  });
+  world.narrative.events = { version: "1.0.0", log: events, dedupe: {} };
+  return world;
 }
 
 describe("projectNPCAgentActivity", () => {
@@ -44,7 +50,7 @@ describe("projectNPCAgentActivity", () => {
 
   it("filters out non-NPC events", () => {
     const events = [
-      { type: "OTHER_EVENT", data: { heyaId: "h1" } },
+      { type: "BASHO_STATUS", data: { heyaId: "h1" } },
       { type: "NPC_MANAGER_DECISION", week: 5, data: { heyaId: "h1", category: "training" } },
     ];
     const result = projectNPCAgentActivity(makeWorld(events, [{ id: "h1", name: "H1" }]));

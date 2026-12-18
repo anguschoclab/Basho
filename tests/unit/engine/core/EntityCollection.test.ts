@@ -1,17 +1,16 @@
 import { describe, it, expect } from "vitest";
 import { EntityCollection } from "@/engine/core/EntityCollection";
-import { mockRikishi } from "@tests/unit/engine/utils";
-import type { WorldState } from "@/engine/types/world";
+import { mockRikishi, makeMockHeya, makeMockWorld } from "@tests/unit/engine/utils";
 
 describe("EntityCollection", () => {
-  const activeRikishi = mockRikishi("r1", { heyaId: "h1", isRetired: false } as any);
-  const activeRikishi2 = mockRikishi("r2", { heyaId: "h2", isRetired: false } as any);
-  const retiredRikishi = mockRikishi("r3", { heyaId: "h1", isRetired: true } as any);
+  const activeRikishi = mockRikishi("r1", { heyaId: "h1", isRetired: false });
+  const activeRikishi2 = mockRikishi("r2", { heyaId: "h2", isRetired: false });
+  const retiredRikishi = mockRikishi("r3", { heyaId: "h1", isRetired: true });
 
-  const mockHeya1 = { id: "h1", name: "Heya 1", rikishiIds: ["r1", "r3"] } as any;
-  const mockHeya2 = { id: "h2", name: "Heya 2", rikishiIds: ["r2"] } as any;
+  const mockHeya1 = makeMockHeya("h1", { name: "Heya 1", rikishiIds: ["r1", "r3"] });
+  const mockHeya2 = makeMockHeya("h2", { name: "Heya 2", rikishiIds: ["r2"] });
 
-  const mockWorld = {
+  const mockWorld = makeMockWorld({
     rikishi: new Map([
       ["r2", activeRikishi2],
       ["r1", activeRikishi],
@@ -21,7 +20,7 @@ describe("EntityCollection", () => {
       ["h2", mockHeya2],
       ["h1", mockHeya1],
     ]),
-  } as unknown as WorldState;
+  });
 
   describe("getRikishi", () => {
     it("should return active rikishi sorted by id by default", () => {

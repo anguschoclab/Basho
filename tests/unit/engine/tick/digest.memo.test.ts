@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import type { WorkerEvent } from "@/engine/worker/types";
+import type { UIDigest } from "@/engine/worker/digestProjections";
 
 /**
  * P4.12: Digest Memoization Tests (for P2.5).
@@ -7,11 +8,20 @@ import type { WorkerEvent } from "@/engine/worker/types";
  * events and that the store memoization logic works correctly.
  */
 
+function makeDigest(): UIDigest {
+  return {
+    time: { label: "2026 — Week 1 (interim)" },
+    headline: "",
+    counts: { trainingEvents: 0, injuries: 0, recoveries: 0, economy: 0, scouting: 0 },
+    sections: [],
+  };
+}
+
 describe("P2.5: Digest memoization (revision counter)", () => {
   it("TICK_COMPLETED event includes digestRevision field", () => {
     const event: WorkerEvent = {
       type: "TICK_COMPLETED",
-      digest: {} as any,
+      digest: makeDigest(),
       digestRevision: 1,
     };
     expect(event.digestRevision).toBeDefined();
@@ -21,7 +31,7 @@ describe("P2.5: Digest memoization (revision counter)", () => {
   it("DIGEST_UPDATED event includes digestRevision field", () => {
     const event: WorkerEvent = {
       type: "DIGEST_UPDATED",
-      digest: {} as any,
+      digest: makeDigest(),
       digestRevision: 5,
     };
     expect(event.digestRevision).toBeDefined();
@@ -31,7 +41,7 @@ describe("P2.5: Digest memoization (revision counter)", () => {
   it("digestRevision is optional (backward compatible)", () => {
     const event: WorkerEvent = {
       type: "TICK_COMPLETED",
-      digest: {} as any,
+      digest: makeDigest(),
     };
     expect(event.digestRevision).toBeUndefined();
   });

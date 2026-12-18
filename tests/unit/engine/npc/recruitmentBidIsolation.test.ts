@@ -4,26 +4,25 @@ import * as PersonaService from "@/engine/npc/personas/NPCPersonaService";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { Id } from "@/engine/types/common";
 import type { AIPlan } from "@/engine/npc/types";
+import { mockPerceptionSnapshot } from "@tests/unit/engine/utils";
 
 vi.mock("@/engine/npc/personas/NPCPersonaService", () => ({
   getManagerPersona: vi.fn(),
 }));
 
-const basePersona = {
-  perception: {
-    moraleBand: "neutral",
-    runwayBand: "comfortable",
+const basePersona: NPCPersona = {
+  perception: mockPerceptionSnapshot({
+    moraleBand: "content",
     rosterSize: 5,
-    rosterStrengthBand: "competitive",
-    welfareRiskBand: "safe",
     rikishiPerceptions: [],
-  },
+  }),
   riskAppetite: 0.5,
   welfareDiscipline: 0.5,
   mood: "content",
   archetype: "traditionalist",
   traits: { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 },
   quirks: [],
+  flags: { welfareHawk: false, disciplineHawk: false, publicityHawk: false, nepotist: false },
   styleBias: "neutral",
 };
 
@@ -44,7 +43,7 @@ describe("Recruitment bid policy isolation (V14-B10)", () => {
   let world: ReturnType<typeof MockFactory.createWorld>;
 
   beforeEach(() => {
-    vi.mocked(PersonaService.getManagerPersona).mockReturnValue(basePersona as any);
+    vi.mocked(PersonaService.getManagerPersona).mockReturnValue(basePersona);
     world = MockFactory.createWorld({ week: 1, year: 1990 });
     for (const [hid, oid] of [
       [heyaA, oyaA],

@@ -27,7 +27,7 @@ describe("non-financial merger — chronic underperformance + prestige collapse"
     // Source stable: small roster, prestige collapsed, chronic underperformance,
     // but NOT in financial distress (funds positive)
     const source = makeMockHeya("heya-source", {
-      prestigeBand: PRESTIGE_COLLAPSE_BAND as any,
+      prestigeBand: PRESTIGE_COLLAPSE_BAND,
       funds: 500_000,
       runwayBand: "secure",
       consecutiveUnderperformanceBasho: CHRONIC_UNDERPERFORMANCE_BASHO,
@@ -81,7 +81,7 @@ describe("non-financial merger — chronic underperformance + prestige collapse"
     world.rikishi.set("rt3", mockRikishi("rt3", { heyaId: "heya-target" }));
 
     const source = makeMockHeya("heya-source", {
-      prestigeBand: PRESTIGE_COLLAPSE_BAND as any,
+      prestigeBand: PRESTIGE_COLLAPSE_BAND,
       funds: 500_000,
       runwayBand: "secure",
       consecutiveUnderperformanceBasho: CHRONIC_UNDERPERFORMANCE_BASHO,
@@ -145,7 +145,7 @@ describe("non-financial merger — chronic underperformance + prestige collapse"
     }
 
     const source = makeMockHeya("heya-source", {
-      prestigeBand: PRESTIGE_COLLAPSE_BAND as any,
+      prestigeBand: PRESTIGE_COLLAPSE_BAND,
       funds: 500_000,
       runwayBand: "secure",
       consecutiveUnderperformanceBasho: CHRONIC_UNDERPERFORMANCE_BASHO,
@@ -172,7 +172,7 @@ describe("non-financial merger — chronic underperformance + prestige collapse"
     world.heyas.set("heya-target", target);
 
     const source = makeMockHeya("heya-source", {
-      prestigeBand: PRESTIGE_COLLAPSE_BAND as any,
+      prestigeBand: PRESTIGE_COLLAPSE_BAND,
       funds: 500_000,
       runwayBand: "secure",
       consecutiveUnderperformanceBasho: CHRONIC_UNDERPERFORMANCE_BASHO - 1,

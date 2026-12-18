@@ -4,7 +4,7 @@
  * through presenter projections to produce UI-ready digests.
  */
 import { describe, it, expect } from "vitest";
-import { mockRikishi, makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { mockRikishi, makeMockWorld, makeMockHeya, mockBoutResult } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 import { RivalryService } from "@/engine/narrative/RivalryService";
 import { NarrativeService } from "@/engine/narrative/NarrativeService";
@@ -106,7 +106,7 @@ describe("Service-to-UI Integration", () => {
     it("rivalry bout resolution then rikishi projection does not throw", () => {
       const world = makeIntegrationWorld();
       const boutImpact = RivalryService.onBoutResolved(world, {
-        result: {
+        result: mockBoutResult({
           boutId: "b1",
           winnerRikishiId: "r1",
           loserRikishiId: "r2",
@@ -115,7 +115,7 @@ describe("Service-to-UI Integration", () => {
           kimarite: "yorikiri",
           duration: 10,
           upset: false,
-        } as any,
+        }),
         day: 1,
       });
       const updated = resolveImpacts(world, [boutImpact]);

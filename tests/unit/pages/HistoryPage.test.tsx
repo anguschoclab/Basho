@@ -3,6 +3,7 @@ import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import React from "react";
 import HistoryPage from "@/pages/HistoryPage";
 import * as GameContext from "@/state/game/useGame";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 // Mock dependencies
 vi.mock("@tanstack/react-router", async () =>
@@ -41,22 +42,28 @@ describe("HistoryPage", () => {
   });
 
   it("renders correctly with no world", () => {
-    vi.spyOn(GameContext, "useGame").mockReturnValue({
+    vi.spyOn(GameContext, "useGame").mockReturnValue(malformedInput<ReturnType<typeof GameContext.useGame>>(
+      {
       state: { world: null },
       getRikishi: vi.fn(),
       hasAutosave: () => false,
       loadFromAutosave: () => false,
-    } as any);
+    },
+      "page test mocks only the state.world + rikishi-lookup channels of GameContext"
+    ));
 
     const { container } = render(<HistoryPage />);
     expect(container.firstChild).toBeNull();
   });
 
   it("renders correctly with empty history", () => {
-    vi.spyOn(GameContext, "useGame").mockReturnValue({
+    vi.spyOn(GameContext, "useGame").mockReturnValue(malformedInput<ReturnType<typeof GameContext.useGame>>(
+      {
       state: { world: { history: { ledger: [] } } },
       getRikishi: vi.fn(),
-    } as any);
+    },
+      "page test mocks only the state.world + rikishi-lookup channels of GameContext"
+    ));
 
     render(<HistoryPage />);
     expect(screen.queryByText("No History Yet")).toBeTruthy();
@@ -86,10 +93,13 @@ describe("HistoryPage", () => {
       heyaId: "h1",
     };
 
-    vi.spyOn(GameContext, "useGame").mockReturnValue({
+    vi.spyOn(GameContext, "useGame").mockReturnValue(malformedInput<ReturnType<typeof GameContext.useGame>>(
+      {
       state: { world: mockWorld },
       getRikishi: () => mockRikishi,
-    } as any);
+    },
+      "page test mocks only the state.world + rikishi-lookup channels of GameContext"
+    ));
 
     render(<HistoryPage />);
 
@@ -126,10 +136,13 @@ describe("HistoryPage", () => {
       heyaId: "h1",
     };
 
-    vi.spyOn(GameContext, "useGame").mockReturnValue({
+    vi.spyOn(GameContext, "useGame").mockReturnValue(malformedInput<ReturnType<typeof GameContext.useGame>>(
+      {
       state: { world: mockWorld },
       getRikishi: () => mockRikishi,
-    } as any);
+    },
+      "page test mocks only the state.world + rikishi-lookup channels of GameContext"
+    ));
 
     render(<HistoryPage />);
 
@@ -164,7 +177,8 @@ describe("HistoryPage sorting", () => {
   });
 
   it("renders a SortMenu control", () => {
-    vi.spyOn(GameContext, "useGame").mockReturnValue({
+    vi.spyOn(GameContext, "useGame").mockReturnValue(malformedInput<ReturnType<typeof GameContext.useGame>>(
+      {
       state: {
         world: {
           history: { ledger: [{ year: 2024, bashoNumber: 1, bashoName: "Hatsu", yusho: "r1" }] },
@@ -172,14 +186,17 @@ describe("HistoryPage sorting", () => {
         },
       },
       getRikishi: () => ({ id: "r1", shikona: "Test", rank: "yokozuna", heyaId: "h1" }),
-    } as any);
+    },
+      "page test mocks only the state.world + rikishi-lookup channels of GameContext"
+    ));
 
     render(<HistoryPage />);
     expect(screen.getByRole("combobox")).toBeTruthy();
   });
 
   it("sorting by year ascending reorders correctly", () => {
-    vi.spyOn(GameContext, "useGame").mockReturnValue({
+    vi.spyOn(GameContext, "useGame").mockReturnValue(malformedInput<ReturnType<typeof GameContext.useGame>>(
+      {
       state: {
         world: {
           history: {
@@ -193,7 +210,9 @@ describe("HistoryPage sorting", () => {
         },
       },
       getRikishi: (id: string) => ({ id, shikona: `R-${id}`, rank: "yokozuna", heyaId: "h1" }),
-    } as any);
+    },
+      "page test mocks only the state.world + rikishi-lookup channels of GameContext"
+    ));
 
     render(<HistoryPage />);
     const order = getHistoryCardTitles();
@@ -202,7 +221,8 @@ describe("HistoryPage sorting", () => {
   });
 
   it("persists sort state to localStorage", () => {
-    vi.spyOn(GameContext, "useGame").mockReturnValue({
+    vi.spyOn(GameContext, "useGame").mockReturnValue(malformedInput<ReturnType<typeof GameContext.useGame>>(
+      {
       state: {
         world: {
           history: { ledger: [{ year: 2024, bashoNumber: 0, bashoName: "Hatsu", yusho: "r1" }] },
@@ -210,7 +230,9 @@ describe("HistoryPage sorting", () => {
         },
       },
       getRikishi: () => ({ id: "r1", shikona: "Test", rank: "yokozuna", heyaId: "h1" }),
-    } as any);
+    },
+      "page test mocks only the state.world + rikishi-lookup channels of GameContext"
+    ));
 
     render(<HistoryPage />);
     const trigger = screen.getByRole("combobox");
@@ -224,7 +246,8 @@ describe("HistoryPage sorting", () => {
 
   it("restores sort state from localStorage on init", () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ key: "year", order: "desc" }));
-    vi.spyOn(GameContext, "useGame").mockReturnValue({
+    vi.spyOn(GameContext, "useGame").mockReturnValue(malformedInput<ReturnType<typeof GameContext.useGame>>(
+      {
       state: {
         world: {
           history: {
@@ -238,7 +261,9 @@ describe("HistoryPage sorting", () => {
         },
       },
       getRikishi: (id: string) => ({ id, shikona: `R-${id}`, rank: "yokozuna", heyaId: "h1" }),
-    } as any);
+    },
+      "page test mocks only the state.world + rikishi-lookup channels of GameContext"
+    ));
 
     render(<HistoryPage />);
     const order = getHistoryCardTitles();

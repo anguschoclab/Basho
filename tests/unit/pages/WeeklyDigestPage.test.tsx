@@ -22,6 +22,7 @@ vi.mock("@/components/dashboard/DigestWidget", () => ({
 }));
 
 import WeeklyDigestPage from "@/pages/WeeklyDigestPage";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 describe("WeeklyDigestPage", () => {
   beforeEach(() => {
@@ -29,9 +30,10 @@ describe("WeeklyDigestPage", () => {
   });
 
   it("renders without crashing", () => {
-    vi.spyOn(GameContext, "useGame").mockReturnValue({
+    vi.spyOn(GameContext, "useGame").mockReturnValue(malformedInput<ReturnType<typeof GameContext.useGame>>(
+      {
       state: {
-        world: { week: 5, year: 2025, competition: {}, decisions: {} } as any,
+        world: { week: 5, year: 2025, competition: {}, decisions: {} },
       },
       digest: {
         time: { label: "2025 — Week 5 (interim)" },
@@ -39,7 +41,9 @@ describe("WeeklyDigestPage", () => {
         counts: { trainingEvents: 0, injuries: 0, recoveries: 0, economy: 0, scouting: 0 },
         sections: [],
       },
-    } as any);
+    },
+      "page test mocks only the GameContext channels the page consumes"
+    ));
 
     render(<WeeklyDigestPage />);
 
@@ -49,9 +53,10 @@ describe("WeeklyDigestPage", () => {
   });
 
   it("displays digest sections", () => {
-    vi.spyOn(GameContext, "useGame").mockReturnValue({
+    vi.spyOn(GameContext, "useGame").mockReturnValue(malformedInput<ReturnType<typeof GameContext.useGame>>(
+      {
       state: {
-        world: { week: 5, year: 2025, competition: {}, decisions: {} } as any,
+        world: { week: 5, year: 2025, competition: {}, decisions: {} },
       },
       digest: {
         time: { label: "2025 — Week 5 (interim)" },
@@ -62,7 +67,9 @@ describe("WeeklyDigestPage", () => {
           { id: "injuries", title: "Injuries", items: [] },
         ],
       },
-    } as any);
+    },
+      "page test mocks only the GameContext channels the page consumes"
+    ));
 
     render(<WeeklyDigestPage />);
 

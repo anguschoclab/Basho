@@ -68,7 +68,7 @@ function makeWorld(
     ]),
     currentBasho: basho,
     cyclePhase: "active_basho",
-    economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } as any },
+    economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } },
     rivalriesState: { pairs: {}, version: "1.0.0" },
   });
 }

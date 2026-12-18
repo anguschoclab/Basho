@@ -1,34 +1,21 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { LegacyService } from "@/engine/legacy/LegacyService";
-import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { SeededRNG } from "@/engine/core/rng";
+import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
+import type { WorldState } from "@/engine/types/world";
 
 describe("LegacyService", () => {
-  const mockWorld = {
-    year: 2025,
-    bloodlineRegistry: { traits: {} },
-    history: {
-      ledger: [],
-      records: {
-        allTime: {
-          yusho: [{ rikishiId: "legend1", shikona: "Legend", value: 30 }],
-          careerWins: [],
-        },
-      },
-    },
-  } as any;
-
-  const mockRikishi = {
-    id: "rikishi1",
-    shikona: "Taiho II",
-    rank: "yokozuna",
-    stats: { strength: 90, technique: 85, mental: 95 },
-  } as any;
-
   it("registers a legacy trait on retirement for high-ranking rikishi", () => {
-    const impact = LegacyService.registerLegacyTrait(mockWorld, mockRikishi);
-    const updatedWorld = resolveImpacts(mockWorld, [impact]);
+    const world = makeMockWorld({ year: 2025, bloodlineRegistry: { traits: {} } });
+    // Peak stat must be mental so the bloodline grants the mental floor bonus.
+    const rikishi = mockRikishi("rikishi1", {
+      shikona: "Taiho II",
+      rank: "yokozuna",
+      stats: { mental: 95, stamina: 40 },
+    });
+    const impact = LegacyService.registerLegacyTrait(world, rikishi);
+    const updatedWorld = resolveImpacts(world, [impact]);
 
     expect(updatedWorld.bloodlineRegistry!.traits["bl_rikishi1"]).toBeDefined();
     expect(updatedWorld.bloodlineRegistry!.traits["bl_rikishi1"].label).toBe("Iron Wrists");
@@ -36,43 +23,83 @@ describe("LegacyService", () => {
   });
 
   it("does not register a trait for low-ranking rikishi", () => {
-    const lowRankRikishi = { ...mockRikishi, rank: "maegashira" };
-    const impact = LegacyService.registerLegacyTrait(mockWorld, lowRankRikishi);
+    const world = makeMockWorld({ year: 2025, bloodlineRegistry: { traits: {} } });
+    const lowRankRikishi = mockRikishi("rikishi1", {
+      shikona: "Taiho II",
+      rank: "maegashira",
+      stats: { mental: 95 },
+    });
+    const impact = LegacyService.registerLegacyTrait(world, lowRankRikishi);
     expect(impact.worldFields).toBeUndefined();
   });
 
   it("rolls for an emergent bloodline", () => {
-    const registryWorld = {
-      ...mockWorld,
-      bloodlineRegistry: {
-        traits: {
-          bl_rikishi1: { traitId: "bl_rikishi1", statFloorBonus: { strength: 6 } },
+    const world = makeMockWorld({ year: 2025, bloodlineRegistry: { traits: {} } });
+    world.bloodlineRegistry = {
+      traits: {
+        bl_rikishi1: {
+          traitId: "bl_rikishi1",
+          label: "Iron Wrists",
+          description: "test",
+          statFloorBonus: { power: 6 },
+          ceilingBonus: 6,
+          ancestorShikona: "Taiho II",
+          registeredYear: 2025,
         },
       },
     };
-    const rng = new SeededRNG("test"); // Force a roll that hits 5%
-    // Seed "test" might not hit 0.05. Let's find one.
-    // Or just mock rng.next()
-    const mockRng = {
-      next: () => 0.01, // 1% < 5%
-      int: (min: number, max: number) => min,
-    };
+    // Deterministic RNG control: force next() below the 5% emergent roll
+    // threshold rather than depending on seed-hunting.
+    const rng = new SeededRNG("test");
+    vi.spyOn(rng, "next").mockReturnValue(0.01);
+    vi.spyOn(rng, "int").mockImplementation((min: number) => min);
 
-    const trait = LegacyService.rollEmergentBloodline(registryWorld, mockRng as any);
+    const trait = LegacyService.rollEmergentBloodline(world, rng);
     expect(trait).toBeDefined();
     expect(trait?.traitId).toBe("bl_rikishi1");
   });
 
   it("rolls for an ancestral legend", () => {
-    const mockRng = {
-      next: () => 0.01, // 1% < 2%
-      int: (min: number, max: number) => 0,
+    const world = makeMockWorld({
+      year: 2025,
+      bloodlineRegistry: { traits: {} },
+    });
+    world.history.records = {
+      allTime: {
+        yusho: [{ rikishiId: "legend1", shikona: "Legend", value: 30 }],
+        careerWins: [],
+        makuuchiWins: [],
+        consecutiveYusho: [],
+        kinboshi: [],
+        careerBouts: [],
+        makuuchiBouts: [],
+        consecutiveAppearances: [],
+        kinboshiConceded: [],
+        oldestMakuuchiKachiKoshi: [],
+        mostWinsInYear: [],
+      },
+      active: {
+        careerWins: [],
+        makuuchiWins: [],
+        yusho: [],
+        consecutiveYusho: [],
+        kinboshi: [],
+        careerBouts: [],
+        makuuchiBouts: [],
+        consecutiveAppearances: [],
+        kinboshiConceded: [],
+        oldestMakuuchiKachiKoshi: [],
+        mostWinsInYear: [],
+      },
     };
+    const rng = new SeededRNG("test");
+    vi.spyOn(rng, "next").mockReturnValue(0.01);
+    vi.spyOn(rng, "int").mockReturnValue(0);
 
     const trait = LegacyService.rollAncestralLegend(
-      mockWorld,
+      world,
       { name: "Prospect" },
-      mockRng as any
+      rng
     );
     expect(trait).toBeDefined();
     expect(trait?.ancestorShikona).toBe("Legend");

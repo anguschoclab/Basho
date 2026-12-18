@@ -41,17 +41,17 @@ if (!mockGlobal.self) {
 
 afterAll(() => {
   if (originalPostMessage === undefined) {
-    delete (globalThis as any).postMessage;
+    delete (globalThis as { postMessage?: unknown }).postMessage;
   } else {
     mockGlobal.postMessage = originalPostMessage;
   }
   if (originalOnmessage === undefined) {
-    delete (globalThis as any).onmessage;
+    delete (globalThis as { onmessage?: unknown }).onmessage;
   } else {
     mockGlobal.onmessage = originalOnmessage;
   }
   if (originalSelf === undefined) {
-    delete (globalThis as any).self;
+    delete (globalThis as { self?: unknown }).self;
   } else {
     mockGlobal.self = originalSelf;
   }

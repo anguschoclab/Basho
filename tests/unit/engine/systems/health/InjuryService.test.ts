@@ -18,31 +18,31 @@ import type { MatchSchedule, BoutResult } from "@/engine/types/basho";
 describe("InjuryService", () => {
   describe("calculateWeeklyInjuryChance", () => {
     it("returns base chance when fatigue is 0 and durability is 60", () => {
-      const rikishi = mockRikishi("r1", { durability: 60 } as any);
+      const rikishi = mockRikishi("r1", { durability: 60 });
       const chance = calculateWeeklyInjuryChance(rikishi, 0);
       expect(chance).toBeCloseTo(SIMULATION_CONFIG.injuries.weeklyBaseChance * 0.75, 5); // 1.35 - 60/100 = 0.75
     });
 
     it("increases chance with high fatigue", () => {
-      const rikishi = mockRikishi("r1", { durability: 60 } as any);
+      const rikishi = mockRikishi("r1", { durability: 60 });
       const chance = calculateWeeklyInjuryChance(rikishi, 100);
       // fatigueMult = 1 + 100/200 = 1.5
       expect(chance).toBeCloseTo(SIMULATION_CONFIG.injuries.weeklyBaseChance * 1.5 * 0.75, 5);
     });
 
     it("clamps fatigue at 100", () => {
-      const rikishi = mockRikishi("r1", { durability: 60 } as any);
+      const rikishi = mockRikishi("r1", { durability: 60 });
       const chance1 = calculateWeeklyInjuryChance(rikishi, 100);
       const chance2 = calculateWeeklyInjuryChance(rikishi, 150);
       expect(chance1).toEqual(chance2);
     });
 
     it("clamps durability multiplier between 0.6 and 1.35", () => {
-      const rikishiHighDur = mockRikishi("r1", { durability: 100 } as any); // 1.35 - 1.0 = 0.35, clamped to 0.6
+      const rikishiHighDur = mockRikishi("r1", { durability: 100 }); // 1.35 - 1.0 = 0.35, clamped to 0.6
       const chanceHigh = calculateWeeklyInjuryChance(rikishiHighDur, 0);
       expect(chanceHigh).toBeCloseTo(SIMULATION_CONFIG.injuries.weeklyBaseChance * 0.6, 5);
 
-      const rikishiLowDur = mockRikishi("r2", { durability: -50 } as any); // 1.35 - (-0.5) = 1.85, clamped to 1.35
+      const rikishiLowDur = mockRikishi("r2", { durability: -50 }); // 1.35 - (-0.5) = 1.85, clamped to 1.35
       const chanceLow = calculateWeeklyInjuryChance(rikishiLowDur, 0);
       expect(chanceLow).toBeCloseTo(SIMULATION_CONFIG.injuries.weeklyBaseChance * 1.35, 5);
     });

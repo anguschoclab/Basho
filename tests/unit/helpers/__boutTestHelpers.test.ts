@@ -13,6 +13,7 @@ import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
 import { beforeEach } from "vitest";
 import type { BashoName } from "@/engine/types/basho";
+import { makeMockBasho } from "@tests/unit/engine/utils";
 
 describe("boutTestHelpers", () => {
   beforeEach(() => {
@@ -102,17 +103,14 @@ describe("boutTestHelpers", () => {
       const west = mockRikishi("r-west", { shikona: "Beta" });
       const world = makeBoutWorld(east, west, {
         competition: {
-          basho: {
+          basho: makeMockBasho({
             id: "b1",
             year: 2025,
             bashoNumber: 1,
             bashoName: "hatsu",
             day: 10,
-            matches: [],
-            standings: new Map(),
-            isActive: true,
-          },
-        } as any,
+          }),
+        },
       });
       expect(world.competition.basho).toBeDefined();
       expect(world.competition.basho!.day).toBe(10);

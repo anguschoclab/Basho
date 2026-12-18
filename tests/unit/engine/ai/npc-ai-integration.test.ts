@@ -1,12 +1,14 @@
 import { describe, it, expect } from "vitest";
-import { makeMockWorld, makeMockHeya, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockHeya, mockRikishi, mockOyakata } from "@tests/unit/engine/utils";
 import { buildAIContext } from "@/engine/npc/contextBuilder";
 import { createPlan } from "@/engine/npc/StrategicPlanner";
 import { makeNPCWeeklyDecision } from "@/engine/npc/weekly";
 
 describe("NPC AI integration", () => {
   it("runs a full weekly decision pipeline for each archetype without crashing", () => {
-    const archetypes = ["traditionalist", "modernist", "strategist", "tyrant", "diplomat"] as const;
+    // "scientist" carries the analytical bent the invented "modernist" label
+    // intended; "nurturer" the relational bent of the invented "diplomat".
+    const archetypes = ["traditionalist", "scientist", "strategist", "tyrant", "nurturer"] as const;
     for (const archetype of archetypes) {
       const world = makeMockWorld();
       const heya = makeMockHeya("h1", {
@@ -20,12 +22,14 @@ describe("NPC AI integration", () => {
         mockRikishi("r1", { heyaId: "h1", rank: "maegashira", division: "makuuchi" })
       );
       world.activeRikishiIds.add("r1");
-      world.oyakata.set("o1", {
-        id: "o1",
-        name: "Oya",
-        archetype,
-        traits: { ambition: 50, risk: 50, tradition: 50, patience: 50, compassion: 50 },
-      } as any);
+      world.oyakata.set(
+        "o1",
+        mockOyakata("o1", {
+          name: "Oya",
+          archetype,
+          traits: { ambition: 50, risk: 50, tradition: 50, patience: 50, compassion: 50 },
+        })
+      );
 
       const ctx = buildAIContext(world, "h1", world.oyakata.get("o1"));
       const plan = createPlan(ctx);

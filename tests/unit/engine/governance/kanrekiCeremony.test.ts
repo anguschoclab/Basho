@@ -22,12 +22,8 @@ function makeYokozuna(age: number): Rikishi {
     economics: {
       cash: 1000,
       retirementFund: 500,
-      mochikyukinPoints: 100,
-      kinboshiCount: 0,
-      totalEarnings: 0,
-      currentBashoEarnings: 0,
       popularity: 70,
-    } as any,
+    },
   });
 }
 
@@ -74,19 +70,24 @@ describe("hasHadKanrekiCeremony", () => {
 
   it("returns true when prior ceremony exists", () => {
     const world = makeMockWorld({});
-    (world as any).narrative = {
-      ...(world as any).narrative,
-      events: {
-        version: "1.0.0",
-        log: [
-          {
-            type: "BASHO_STATUS",
-            category: "milestone",
-            data: { status: "kanreki_dohyo_iri", rikishiId: "yoko-1" },
-          },
-        ],
-        dedupe: {},
-      },
+    world.narrative.events = {
+      version: "1.0.0",
+      log: [
+        {
+          id: "evt-kanreki-1",
+          type: "BASHO_STATUS",
+          category: "milestone",
+          year: 2024,
+          week: 1,
+          phase: "basho_wrap",
+          importance: "notable",
+          scope: "rikishi",
+          title: "Kanreki ceremony",
+          summary: "kanreki_dohyo_iri",
+          data: { status: "kanreki_dohyo_iri", rikishiId: "yoko-1" },
+        },
+      ],
+      dedupe: {},
     };
     expect(hasHadKanrekiCeremony(world, "yoko-1")).toBe(true);
   });
@@ -128,7 +129,7 @@ describe("performKanrekiCeremony", () => {
 
     const impact = performKanrekiCeremony(world, yoko);
     expect(impact.events!.length).toBe(1);
-    const event = impact.events![0] as any;
+    const event = impact.events![0];
     expect(event.type).toBe("BASHO_STATUS");
     expect(event.data.status).toBe("kanreki_dohyo_iri");
     expect(event.data.rikishiId).toBe("yoko-1");
@@ -150,19 +151,24 @@ describe("performKanrekiCeremony", () => {
     const world = makeMockWorld({
       rikishi: new Map([[yoko.id, yoko]]),
     });
-    (world as any).narrative = {
-      ...(world as any).narrative,
-      events: {
-        version: "1.0.0",
-        log: [
-          {
-            type: "BASHO_STATUS",
-            category: "milestone",
-            data: { status: "kanreki_dohyo_iri", rikishiId: "yoko-1" },
-          },
-        ],
-        dedupe: {},
-      },
+    world.narrative.events = {
+      version: "1.0.0",
+      log: [
+        {
+          id: "evt-kanreki-1",
+          type: "BASHO_STATUS",
+          category: "milestone",
+          year: 2024,
+          week: 1,
+          phase: "basho_wrap",
+          importance: "notable",
+          scope: "rikishi",
+          title: "Kanreki ceremony",
+          summary: "kanreki_dohyo_iri",
+          data: { status: "kanreki_dohyo_iri", rikishiId: "yoko-1" },
+        },
+      ],
+      dedupe: {},
     };
 
     const impact = performKanrekiCeremony(world, yoko);

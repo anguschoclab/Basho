@@ -28,6 +28,7 @@ vi.mock("@/engine/core/queries", async (importOriginal) => {
 });
 
 import { getOyakataForHeya, getHeyaStaff, getHeyaStyleBias } from "@/engine/core/queries";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 const mockGetOyakataForHeya = getOyakataForHeya as Mock;
 const mockGetHeyaStaff = getHeyaStaff as Mock;
@@ -184,7 +185,9 @@ describe("heyaUI - projectHeya", () => {
       const heya = makeMockHeya("h1");
       const world = makeMockWorld();
 
-      const mockStaff: Staff[] = [
+      // `specialty` no longer exists on Staff, but the presenter still
+      // defends legacy saves that carry it — probe that path honestly.
+      const legacyStaff = malformedInput<Staff>(
         {
           id: "staff-1",
           heyaId: "h1",
@@ -202,8 +205,10 @@ describe("heyaUI - projectHeya", () => {
           priorAffiliations: [],
           successorEligible: false,
           specialty: "Throwing",
-        } as any,
-      ];
+        },
+        "legacy save staff carrying the removed specialty field"
+      );
+      const mockStaff: Staff[] = [legacyStaff];
 
       setupMocks({ staff: mockStaff });
 

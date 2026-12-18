@@ -9,6 +9,7 @@ import { describe, it, expect } from "vitest";
 import { existsSync, readFileSync } from "fs";
 import { join } from "path";
 import { renewSponsorContract } from "@/engine/economy/SponsorContractService";
+import { assertDefined } from "@tests/helpers/assertions";
 import { makeMockWorld } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 import type { Sponsor, SponsorRelationship, SponsorPool } from "@/engine/types/sponsors";
@@ -88,9 +89,8 @@ describe("renewSponsorContract — hints optimization", () => {
       sponsor,
       relIndex,
     });
-    const update = impact.entities?.sponsorUpdates?.get("nonexistent-sponsor");
-    expect(update).toBeDefined();
-    expect((update as any).loyalty).toBe(53); // 50 + 3
+    const update = assertDefined(impact.entities?.sponsorUpdates?.get("nonexistent-sponsor"));
+    expect(update.loyalty).toBe(53); // 50 + 3
   });
 
   it("falls back to findIndex when relIndex hint is out of bounds", () => {
@@ -101,9 +101,8 @@ describe("renewSponsorContract — hints optimization", () => {
       sponsor,
       relIndex: 999,
     });
-    const update = impact.entities?.sponsorUpdates?.get("s1");
-    expect(update).toBeDefined();
-    const updatedRel = (update as any).relationships.find((r: any) => r.relId === "rel1");
+    const update = assertDefined(impact.entities?.sponsorUpdates?.get("s1"));
+    const updatedRel = update.relationships?.find((r) => r.relId === "rel1");
     expect(updatedRel?.strength).toBe(4); // 3 + 1, proving correct rel was found
   });
 
@@ -111,9 +110,9 @@ describe("renewSponsorContract — hints optimization", () => {
     // Setup sponsor with 2 relationships
     const sponsor = makeSponsor(3);
     sponsor.relationships.push({
-      ...(sponsor.relationships[0] as any),
+      ...sponsor.relationships[0],
       relId: "rel2",
-    } as any);
+    });
     const world = makeMockWorld({
       economy: {
         sponsorPool: {
@@ -128,18 +127,16 @@ describe("renewSponsorContract — hints optimization", () => {
       sponsor,
       relIndex: 1,
     });
-    const update = impact.entities?.sponsorUpdates?.get("s1");
-    expect(update).toBeDefined();
-    const updatedRel1 = (update as any).relationships.find((r: any) => r.relId === "rel1");
+    const update = assertDefined(impact.entities?.sponsorUpdates?.get("s1"));
+    const updatedRel1 = update.relationships?.find((r) => r.relId === "rel1");
     expect(updatedRel1?.strength).toBe(4); // "rel1" was renewed, not "rel2"
   });
 
   it("without hints, performs Map.get + findIndex as before (regression guard)", () => {
     const world = makeSponsorWorld(3);
     const impact = renewSponsorContract(world, "rel1", "s1");
-    const update = impact.entities?.sponsorUpdates?.get("s1");
-    expect(update).toBeDefined();
-    expect((update as any).loyalty).toBe(53);
+    const update = assertDefined(impact.entities?.sponsorUpdates?.get("s1"));
+    expect(update.loyalty).toBe(53);
   });
 });
 

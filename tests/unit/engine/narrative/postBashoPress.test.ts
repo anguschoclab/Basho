@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { PostBashoPressService } from "@/engine/narrative/PostBashoPressService";
-import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld, mockRikishi, mockCareerSnapshot } from "@tests/unit/engine/utils";
 
 describe("PostBashoPressService — Champion Press Conference", () => {
   it("generates press lines for a yusho champion", () => {
@@ -71,7 +71,7 @@ describe("PostBashoPressService — Champion Press Conference", () => {
       currentBashoWins: 14,
       currentBashoLosses: 1,
       heyaId: "heya-1",
-      careerHistory: [{ division: "makuuchi" } as any],
+      careerHistory: [mockCareerSnapshot({ division: "makuuchi" })],
     });
 
     const world = makeMockWorld({
@@ -91,7 +91,7 @@ describe("PostBashoPressService — Champion Press Conference", () => {
   });
 
   it("does NOT generate growth lines for veteran champions (10+ makuuchi appearances)", () => {
-    const careerHistory = Array.from({ length: 12 }, () => ({ division: "makuuchi" }) as any);
+    const careerHistory = Array.from({ length: 12 }, (_, i) => mockCareerSnapshot({ id: `snap-${i}`, division: "makuuchi" }));
     const champion = mockRikishi("champ4", {
       shikona: "Vet Champ",
       rank: "yokozuna",

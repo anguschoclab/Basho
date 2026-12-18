@@ -6,7 +6,7 @@ import {
   type HoFInductee,
   type HallOfFameState,
 } from "@/engine/history/hallOfFame";
-import { mockRikishi, makeMockWorld } from "@tests/unit/engine/utils";
+import { mockRikishi, makeMockWorld, mockCareerSnapshot } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 
@@ -102,14 +102,9 @@ describe("HoF iron man - processYearEndInduction", () => {
       isRetired: true,
       careerWins: 200,
       careerLosses: 250,
-      careerHistory: Array.from({ length: 35 }, (_, i) => ({
-        bashoName: "hatsu" as const,
-        year: 2025 + Math.floor(i / 6),
-        wins: 8,
-        losses: 7,
-        isYusho: false,
-        isJunYusho: false,
-      })) as any,
+      careerHistory: Array.from({ length: 35 }, (_, i) =>
+        mockCareerSnapshot({ id: `snap-${i}`, year: 2025 + Math.floor(i / 6), wins: 8, losses: 7 }),
+      ),
     });
     world.rikishi.set("r1", retired);
 
@@ -125,14 +120,9 @@ describe("HoF iron man - processYearEndInduction", () => {
       isRetired: false,
       careerWins: 21,
       careerLosses: 14,
-      careerHistory: Array.from({ length: 5 }, () => ({
-        bashoName: "hatsu" as const,
-        year: 2025,
-        wins: 4,
-        losses: 3,
-        isYusho: false,
-        isJunYusho: false,
-      })) as any,
+      careerHistory: Array.from({ length: 5 }, (_, i) =>
+        mockCareerSnapshot({ id: `snap-${i}`, year: 2025 + Math.floor(i / 6), wins: 8, losses: 7 }),
+      ),
     });
     world.rikishi.set("r2", rookie);
 
@@ -152,16 +142,8 @@ describe("HoF iron man - processYearEndInduction", () => {
       careerWins: 200,
       careerLosses: 160, // 360 bouts / 10 = 36 estimated basho ≥ 30
       careerHistory: [
-        {
-          bashoName: "kyushu" as const,
-          year: 2030,
-          wins: 0,
-          losses: 0,
-          absences: 15,
-          isYusho: false,
-          isJunYusho: false,
-        },
-      ] as any,
+        mockCareerSnapshot({ bashoName: "kyushu", year: 2030, wins: 0, losses: 0, absences: 15 }),
+      ],
     });
     world.rikishi.set("r3", veteran);
 

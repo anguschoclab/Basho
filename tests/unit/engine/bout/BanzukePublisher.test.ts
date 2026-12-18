@@ -15,7 +15,7 @@ function makeWorldForPublish(
   }
   const basho = makeMockBasho({
     day: 15,
-    standings: standingsMap as any,
+    standings: standingsMap,
     bashoName: "hatsu",
   });
   const world = makeMockWorld({
@@ -79,7 +79,8 @@ describe("BanzukePublisher — consecutiveKachiKoshi tracking (T16)", () => {
       rank: "maegashira",
       rankNumber: 5,
     });
-    delete (r as any).consecutiveKachiKoshi;
+    // legacy-save probe: pre-migration rikishi may lack consecutiveKachiKoshi
+    delete (r as { consecutiveKachiKoshi?: number }).consecutiveKachiKoshi;
     const standings = new Map([["r-1", { wins: 8, losses: 7, absences: 0 }]]);
     const world = makeWorldForPublish([r], standings);
     const impact = publishBanzukeUpdate(world);
@@ -107,7 +108,7 @@ describe("BanzukePublisher — consecutiveKachiKoshi tracking (T16)", () => {
     // Makushita has 7 bouts, so 4 wins is kachi-koshi
     const r = mockRikishi("r-1", {
       shikona: "Alpha",
-      rank: "makushita" as any,
+      rank: "makushita",
       rankNumber: 20,
       division: "makushita",
       consecutiveKachiKoshi: 0,

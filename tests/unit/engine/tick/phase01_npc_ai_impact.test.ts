@@ -3,6 +3,7 @@ import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
 import { phase01_week_npc_ai } from "@/engine/tick/phases/phase01_week_npc_ai";
 import type { GovernanceRuling } from "@/engine/types/economy";
 import type { MediaState } from "@/engine/types/media";
+import { mockOyakata } from "@tests/unit/engine/utils";
 
 /**
  * Regression coverage for the dropped-impact defect: makeNPCWeeklyDecision
@@ -19,13 +20,13 @@ function setupWorld() {
     rikishiIds: [],
   });
   world.heyas.set("h1", heya);
-  world.oyakata.set("o1", {
-    id: "o1",
-    heyaId: "h1",
-    name: "Oya",
-    archetype: "hardliner",
-    traits: { ambition: 80, risk: 80, tradition: 50, patience: 20, compassion: 10 },
-  } as any);
+  world.oyakata.set("o1", mockOyakata("o1", {
+      heyaId: "h1",
+      name: "Oya",
+      // "hardliner" was never a valid archetype — "tyrant" carries the intent.
+      archetype: "tyrant",
+      traits: { ambition: 80, risk: 80, tradition: 50, patience: 20, compassion: 10 },
+    }));
   world.playerHeyaId = "player";
   return { world, heya };
 }
@@ -100,13 +101,13 @@ describe("phase01_week_npc_ai — worldField snapshot composition", () => {
       rikishiIds: [],
     });
     world.heyas.set("h2", heya2);
-    world.oyakata.set("o2", {
-      id: "o2",
+    world.oyakata.set("o2", mockOyakata("o2", {
       heyaId: "h2",
       name: "Oya2",
-      archetype: "hardliner",
+      // "hardliner" was never a valid archetype — "tyrant" carries the intent.
+      archetype: "tyrant",
       traits: { ambition: 80, risk: 80, tradition: 50, patience: 20, compassion: 10 },
-    } as any);
+    }));
 
     const impact = phase01_week_npc_ai(world);
     const policies = impact.recruitmentUpdates?.npcBidPolicies as

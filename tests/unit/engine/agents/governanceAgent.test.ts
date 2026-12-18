@@ -5,6 +5,7 @@ import {
 } from "@/engine/npc/agents/GovernanceAgent";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { Heya } from "@/engine/types/heya";
+import { makeMockWorld } from "@tests/unit/engine/utils";
 
 function makeOyakata(overrides: Partial<Oyakata> = {}): Oyakata {
   return {
@@ -20,7 +21,7 @@ function makeCtx(overrides: Partial<GovernanceAgentContext> = {}): GovernanceAge
   return {
     heya: { id: "h1", name: "Heya", funds: 10_000_000 } as Heya,
     oyakata: makeOyakata(),
-    world: {} as any,
+    world: makeMockWorld({}),
     scandalScore: 0,
     politicalCapital: 0,
     governanceStatus: "good",

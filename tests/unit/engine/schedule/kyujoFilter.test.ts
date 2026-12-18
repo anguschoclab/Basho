@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { activeDivisionRoster } from "@/engine/calendar/scheduleHelpers";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
+import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
 
 function makeRikishi(id: string, opts?: Record<string, any>): Rikishi {
   return {
@@ -36,12 +37,11 @@ function makeWorld(rikishiList: Rikishi[]): WorldState {
     map.set(r.id, r);
     ids.push(r.id);
   }
-  return {
+  return makeMockWorld({
     rikishi: map,
-    activeRikishiIds: ids,
-    heyas: new Map([["test-heya", { id: "test-heya", name: "Test Heya", rikishiIds: ids } as any]]),
-    calendar: { currentWeek: 1, month: 1, currentDay: 1 },
-  } as any;
+    activeRikishiIds: new Set(ids),
+    heyas: new Map([["test-heya", makeMockHeya("test-heya", { name: "Test Heya", rikishiIds: ids })]]),
+  });
 }
 
 describe("N7/N8: Scheduling isKyujo filter", () => {

@@ -60,8 +60,8 @@ describe("phase01_week_health", () => {
           severity: "moderate",
           weeksRemaining,
           weeksToHeal: weeksRemaining,
-        } as any,
-      } as any);
+        },
+      });
     }
 
     function buildWorldWithInjuredRikishi(
@@ -147,7 +147,10 @@ describe("phase01_week_health", () => {
   });
 
   describe("processInjuryRoll wiring", () => {
-    function buildWorld(rikishi: Rikishi, cyclePhase = "interim"): WorldState {
+    function buildWorld(
+      rikishi: Rikishi,
+      cyclePhase: WorldState["cyclePhase"] = "interim"
+    ): WorldState {
       const rikishiMap = new Map<string, Rikishi>();
       rikishiMap.set(rikishi.id, rikishi);
 
@@ -164,7 +167,7 @@ describe("phase01_week_health", () => {
         activeRikishiIds: new Set([rikishi.id]),
         year: 2026,
         week: 1,
-        cyclePhase: cyclePhase as any,
+        cyclePhase,
       });
       return w;
     }
@@ -175,7 +178,7 @@ describe("phase01_week_health", () => {
         injured: false,
         fatigue: 100,
         durability: 50,
-      } as any);
+      });
 
       const world = buildWorld(rikishi);
 
@@ -207,7 +210,7 @@ describe("phase01_week_health", () => {
         heyaId: "heya-1",
         injured: false,
         fatigue: 0,
-      } as any);
+      });
 
       const world = buildWorld(rikishi);
 
@@ -231,7 +234,7 @@ describe("phase01_week_health", () => {
         heyaId: "heya-1",
         injured: false,
         fatigue: 100,
-      } as any);
+      });
 
       const world = buildWorld(rikishi, "active_basho");
 

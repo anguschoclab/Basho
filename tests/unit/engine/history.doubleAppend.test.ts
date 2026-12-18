@@ -8,7 +8,7 @@
 import { describe, it, expect } from "vitest";
 import { runHistoryUpdates } from "@/engine/history/history";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld, mockRikishi, mockBashoResult } from "@tests/unit/engine/utils";
 
 describe("careerHistory double-append fix", () => {
   it("runHistoryUpdates does NOT append to careerHistory (publishBanzukeUpdate is sole appender)", () => {
@@ -41,20 +41,10 @@ describe("careerHistory double-append fix", () => {
       activeRikishiIds: new Set(["r-double-append"]),
       rikishi: new Map([["r-double-append", rikishi]]),
       history: [
-        {
-          id: "hatsu-2026",
-          bashoName: "hatsu",
-          year: 2026,
-          month: 1,
-          yusho: "r-double-append",
-          junYusho: [],
-          shukunsho: null,
-          kantosho: null,
-          ginoSho: null,
-        } as any,
+        mockBashoResult({ id: "hatsu-2026", bashoName: "hatsu", year: 2026, yusho: "r-double-append" }),
       ],
       currentBashoName: "hatsu",
-      calendar: { currentWeek: 1, month: 1, year: 2026 } as any,
+      calendar: { currentWeek: 1, month: 1, year: 2026 },
       year: 2026,
     });
 
@@ -79,20 +69,10 @@ describe("careerHistory double-append fix", () => {
       activeRikishiIds: new Set(["r-milestones"]),
       rikishi: new Map([["r-milestones", rikishi]]),
       history: [
-        {
-          id: "hatsu-2026",
-          bashoName: "hatsu",
-          year: 2026,
-          month: 1,
-          yusho: "r-milestones",
-          junYusho: [],
-          shukunsho: null,
-          kantosho: null,
-          ginoSho: null,
-        } as any,
+        mockBashoResult({ id: "hatsu-2026", bashoName: "hatsu", year: 2026, yusho: "r-milestones" }),
       ],
       currentBashoName: "hatsu",
-      calendar: { currentWeek: 1, month: 1, year: 2026 } as any,
+      calendar: { currentWeek: 1, month: 1, year: 2026 },
       year: 2026,
     });
 

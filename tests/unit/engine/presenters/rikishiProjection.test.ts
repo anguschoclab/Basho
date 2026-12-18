@@ -13,7 +13,7 @@ describe("Rikishi DTO Projection — weightJourney and oversleptBasho", () => {
         stalled: false,
         phases: ["bulking"],
       },
-    } as any);
+    });
 
     const dto = toCareerDataDTO(r, world);
     expect(dto.weightJourney).toBeDefined();
@@ -30,7 +30,7 @@ describe("Rikishi DTO Projection — weightJourney and oversleptBasho", () => {
         day: 5,
         year: 2025,
       },
-    } as any);
+    });
 
     const dto = toCareerDataDTO(r, world);
     expect(dto.oversleptBasho).toBeDefined();
@@ -55,7 +55,7 @@ describe("Rikishi DTO Projection — weightJourney and oversleptBasho", () => {
         stalled: true,
         phases: ["bulking"],
       },
-    } as any);
+    });
 
     const dto = toCareerDataDTO(r, world);
     expect(dto.weightJourney).toBeDefined();

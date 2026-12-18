@@ -4,6 +4,7 @@ import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { makeMockWorld, makeMockHeya, mockRikishi } from "@tests/unit/engine/utils";
 import { toKeyedMap } from "@/engine/utils/index";
 import type { Sponsor, SponsorPool, Koenkai, SponsorRelationship } from "@/engine/types/sponsors";
+import type { KoenkaiBandType } from "@/engine/types/narrative";
 
 function makeSponsor(id: string, tier: "T1" | "T2" | "T3" = "T2", active = false): Sponsor {
   return {
@@ -38,7 +39,7 @@ function makeKoenkai(heyaId: string, band: string, members: SponsorRelationship[
 function makeWorldWithSponsors(
   sponsors: Sponsor[],
   koenkai: Koenkai,
-  heyaBand: string = koenkai.strengthBand
+  heyaBand: KoenkaiBandType = koenkai.strengthBand
 ) {
   const sponsorMap = toKeyedMap(sponsors, (s) => s.sponsorId);
   const sponsorPool: SponsorPool = {
@@ -46,13 +47,13 @@ function makeWorldWithSponsors(
     koenkais: new Map([[koenkai.koenkaiId, koenkai]]),
   } as unknown as SponsorPool;
 
-  const heya = makeMockHeya("h1", { koenkaiBand: heyaBand as any, rikishiIds: ["r1"] });
+  const heya = makeMockHeya("h1", { koenkaiBand: heyaBand, rikishiIds: ["r1"] });
   const r1 = mockRikishi("r1", { heyaId: "h1", rank: "yokozuna" });
 
   return makeMockWorld({
     heyas: new Map([["h1", heya]]),
     rikishi: new Map([["r1", r1]]),
-    economy: { sponsorPool: sponsorPool as any },
+    economy: { sponsorPool },
   });
 }
 

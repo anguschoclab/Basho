@@ -8,6 +8,9 @@ import { describe, it, expect, vi, beforeEach, beforeAll } from "vitest";
 import { render } from "@testing-library/react";
 import * as GameContext from "@/state/game/useGame";
 import type { GameState } from "@/state/game/gameTypes";
+import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
+import { makeMockWorld, makeMockHeya, mockOyakata } from "@tests/unit/engine/utils";
+import type { WorldState } from "@/engine/types/world";
 
 let Dashboard: React.ComponentType;
 beforeAll(async () => {
@@ -133,22 +136,19 @@ function makeWorld(
     week?: number;
     readiness?: "stable" | "transitioning" | "mandatory";
   } = {}
-): any {
+): WorldState {
   const heyaId = "h1";
   const oyakataId = "o1";
-  return {
+  return makeMockWorld({
     year: 2024,
     week: opts.week ?? 10,
-    competition: {},
-    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
     cyclePhase: "interim",
     playerHeyaId: heyaId,
-    heyas: new Map([[heyaId, { id: heyaId, oyakataId, name: "Test Stable", rikishiIds: [] }]]),
+    heyas: new Map([[heyaId, makeMockHeya(heyaId, { oyakataId, name: "Test Stable", rikishiIds: [] })]]),
     oyakata: new Map([
       [
         oyakataId,
-        {
-          id: oyakataId,
+        mockOyakata(oyakataId, {
           heyaId,
           name: "Old Oyakata",
           shikona: "Ex-Old",
@@ -157,18 +157,17 @@ function makeWorld(
           traits: { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 },
           yearsInCharge: 10,
           successionReadiness: opts.readiness ?? "mandatory",
-        },
+        }),
       ],
     ]),
     rikishi: new Map(),
     activeRikishiIds: new Set(),
-    events: { log: [] },
-  };
+  });
 }
 
-function mockUseGame(world: any) {
+function mockUseGame(world: WorldState | null) {
   const gameState: Partial<GameState> = {
-    world: { runtime: {}, recruitment: {}, economy: {}, ...(world ?? {}) },
+    world: world ?? null,
     phase: "interim",
     playerHeyaId: "h1",
     playerOyakataId: "o1",
@@ -178,11 +177,13 @@ function mockUseGame(world: any) {
     boutTactics: {},
     digest: null,
   };
-  vi.spyOn(GameContext, "useGame").mockReturnValue({
-    state: gameState as GameState,
-    hasAutosave: () => false,
-    loadFromAutosave: vi.fn(),
-  } as any);
+  vi.spyOn(GameContext, "useGame").mockReturnValue(
+    mockGameContext({
+      state: gameState as GameState,
+      hasAutosave: () => false,
+      loadFromAutosave: vi.fn(),
+    })
+  );
 }
 
 function getLastProps(): any {

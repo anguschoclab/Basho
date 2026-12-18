@@ -2,6 +2,9 @@ import { describe, it, expect } from "vitest";
 import { projectYouthAcademy } from "@/presenters/projections/youthAcademyProjections";
 import type { WorldState } from "@/engine/types/world";
 import type { YouthAcademyState } from "@/engine/recruitment/YouthAcademyService";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
+import { makeMockHeya, makeMockWorld } from "@tests/unit/engine/utils";
+import type { YouthProspect } from "@/engine/types/academy";
 
 function makeAcademy(overrides: Partial<YouthAcademyState> = {}): YouthAcademyState {
   return {
@@ -16,23 +19,15 @@ function makeAcademy(overrides: Partial<YouthAcademyState> = {}): YouthAcademySt
 }
 
 function makeWorld(academy?: YouthAcademyState, cash = 100_000): WorldState {
-  return {
+  // Production reads heya.funds as the cash channel.
+  return makeMockWorld({
     seed: "test",
     year: 2024,
     heyas: new Map([
-      [
-        "h1",
-        {
-          id: "h1",
-          name: "Test Heya",
-          economics: { cash },
-          youthAcademy: academy,
-        } as any,
-      ],
+      ["h1", makeMockHeya("h1", { name: "Test Heya", funds: cash, youthAcademy: academy })],
     ]),
-    rikishi: new Map(),
     playerHeyaId: "h1",
-  } as any;
+  });
 }
 
 describe("projectYouthAcademy", () => {
@@ -146,7 +141,8 @@ describe("projectYouthAcademy", () => {
   it("defaults developmentHistory to [] when the stored prospect lacks it", () => {
     const academy = makeAcademy({
       prospects: [
-        {
+        malformedInput<YouthProspect>(
+          {
           id: "p1",
           shikona: "Legacy Prospect",
           age: 15,
@@ -156,7 +152,9 @@ describe("projectYouthAcademy", () => {
           developmentPoints: 40,
           enrolledAtYear: 2024,
           enrolledAtWeek: 1,
-        } as any,
+        },
+          "legacy prospect without developmentHistory must project with an empty history"
+        ),
       ],
     });
     const result = projectYouthAcademy(makeWorld(academy), "h1");

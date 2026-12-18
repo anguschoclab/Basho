@@ -100,7 +100,7 @@ describe("RivalryHeatService.getRivalryBoutModifiers", () => {
   it("returns tension calculated from heat (r-a < r-b)", () => {
     const pair = makePair({ key: "r-a|r-b", heat: 80 });
     const tensionObj = getRivalryBoutModifiers({
-      state: { version: "1", pairs: { "r-a|r-b": pair } } as any,
+      state: { version: "1.0.0", pairs: { "r-a|r-b": pair } },
       aId: "r-a",
       bId: "r-b",
     });
@@ -110,7 +110,7 @@ describe("RivalryHeatService.getRivalryBoutModifiers", () => {
   it("returns tension calculated from heat (r-b < r-a) handling reverse key", () => {
     const pair = makePair({ key: "r-a|r-b", heat: 80 });
     const tensionObj = getRivalryBoutModifiers({
-      state: { version: "1", pairs: { "r-a|r-b": pair } } as any,
+      state: { version: "1.0.0", pairs: { "r-a|r-b": pair } },
       aId: "r-b",
       bId: "r-a",
     });
@@ -119,7 +119,7 @@ describe("RivalryHeatService.getRivalryBoutModifiers", () => {
 
   it("returns zero tension if rivalry doesn't exist", () => {
     const tensionObj = getRivalryBoutModifiers({
-      state: { version: "1", pairs: {} } as any,
+      state: { version: "1.0.0", pairs: {} },
       aId: "r-a",
       bId: "r-b",
     });

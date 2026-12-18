@@ -17,12 +17,12 @@ function makeDigest(
       welfareRiskBand: "safe",
       moraleBand: "content",
       rosterStrengthBand: "competitive",
-      stableMediaHeatBand: "low",
-      rivalryPressureBand: "low",
+      stableMediaHeatBand: "cold",
+      rivalryPressureBand: "dormant",
       rikishiHealthPerceptions: [],
     },
     ...overrides,
-  } as any;
+  };
 }
 
 describe("WelfarePanel", () => {

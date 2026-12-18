@@ -250,7 +250,7 @@ describe("Electron main security handlers", () => {
 
   it("setWindowOpenHandler blocks non-HTTPS URLs", async () => {
     const { shell } = await import("electron");
-    (shell.openExternal as any).mockClear();
+    vi.mocked(shell.openExternal).mockClear();
     const openHandler = ({ url: _url }: { url: string }) => {
       try {
         const parsedUrl = new URL(_url);

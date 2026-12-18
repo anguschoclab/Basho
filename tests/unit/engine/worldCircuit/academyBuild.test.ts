@@ -15,7 +15,7 @@ describe("WorldCircuitService.buildForeignAcademy", () => {
     const heyaId = world.playerHeyaId ?? "";
     setPresence(world, heyaId, "Mongolia", 85);
 
-    const impact = (WorldCircuitService as any).buildForeignAcademy(world, heyaId, "Mongolia");
+    const impact = WorldCircuitService.buildForeignAcademy(world, heyaId, "Mongolia");
     const updated = resolveImpacts(world, [impact]);
 
     const heya = updated.heyas.get(heyaId)!;
@@ -29,7 +29,7 @@ describe("WorldCircuitService.buildForeignAcademy", () => {
     const heyaId = world.playerHeyaId ?? "";
     setPresence(world, heyaId, "Mongolia", 50);
 
-    const impact = (WorldCircuitService as any).buildForeignAcademy(world, heyaId, "Mongolia");
+    const impact = WorldCircuitService.buildForeignAcademy(world, heyaId, "Mongolia");
     const updated = resolveImpacts(world, [impact]);
 
     const heya = updated.heyas.get(heyaId)!;
@@ -42,12 +42,12 @@ describe("WorldCircuitService.buildForeignAcademy", () => {
     setPresence(world, heyaId, "Mongolia", 90);
 
     // Build first academy
-    const impact1 = (WorldCircuitService as any).buildForeignAcademy(world, heyaId, "Mongolia");
+    const impact1 = WorldCircuitService.buildForeignAcademy(world, heyaId, "Mongolia");
     let current = resolveImpacts(world, [impact1]);
     expect(current.heyas.get(heyaId)!.foreignAcademies).toHaveLength(1);
 
     // Try to build again
-    const impact2 = (WorldCircuitService as any).buildForeignAcademy(current, heyaId, "Mongolia");
+    const impact2 = WorldCircuitService.buildForeignAcademy(current, heyaId, "Mongolia");
     current = resolveImpacts(current, [impact2]);
     expect(current.heyas.get(heyaId)!.foreignAcademies).toHaveLength(1);
   });
@@ -57,7 +57,7 @@ describe("WorldCircuitService.buildForeignAcademy", () => {
     const heyaId = world.playerHeyaId ?? "";
     setPresence(world, heyaId, "Europe", 85);
 
-    const impact = (WorldCircuitService as any).buildForeignAcademy(world, heyaId, "Europe");
+    const impact = WorldCircuitService.buildForeignAcademy(world, heyaId, "Europe");
     const updated = resolveImpacts(world, [impact]);
 
     const heya = updated.heyas.get(heyaId)!;

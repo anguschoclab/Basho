@@ -6,30 +6,23 @@ import { describe, it, expect } from "vitest";
 import { projectBashoUIDigest } from "@/presenters/projections/bashoProjections";
 import { isNakabiDay } from "@/engine/basho/NakabiService";
 import type { WorldState } from "@/engine/types/world";
+import { makeMockWorld, makeMockHeya, makeMockBasho } from "@tests/unit/engine/utils";
 
 function makeWorld(day: number): WorldState {
-  return {
+  return makeMockWorld({
     seed: "nakabi-test",
     year: 2026,
-    month: 1,
     week: 1,
     playerHeyaId: "h1",
-    heyas: new Map([["h1", { id: "h1", name: "Test" }]]),
+    heyas: new Map([["h1", makeMockHeya("h1", { name: "Test" })]]),
     rikishi: new Map(),
-    activeRikishiIds: [],
-    competition: {
-      basho: {
-        bashoId: "2026-01",
-        year: 2026,
-        month: 1,
-        day,
-        phase: "active_basho",
-        division: "makuuchi",
-        bouts: [],
-      },
-    },
-    events: { log: [] },
-  } as any;
+    activeRikishiIds: new Set(),
+    currentBasho: makeMockBasho({
+      id: "2026-01",
+      year: 2026,
+      day,
+    }),
+  });
 }
 
 describe("bashoProjections nakabi", () => {

@@ -9,11 +9,11 @@ import { makeMockWorld, mockRikishi, makeMockHeya } from "@tests/unit/engine/uti
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { WorldState } from "@/engine/types/world";
 
-function makeAssessmentWorld(rikishiOverrides: Record<string, unknown> = {}): WorldState {
+function makeAssessmentWorld(rikishiOverrides: Parameters<typeof mockRikishi>[1] = {}): WorldState {
   const rikishi = mockRikishi("r-test", {
     heyaId: "heya-test",
     ...rikishiOverrides,
-  } as any);
+  });
   const heya = makeMockHeya("heya-test", { id: "heya-test" });
 
   const world = makeMockWorld({
@@ -62,8 +62,8 @@ describe("phase_pre_basho_assessment — falsy zero handling", () => {
       injured: true,
       injuryWeeksRemaining: 0,
       injuryStatus: {
-        type: "muscle_strain" as any,
-        severity: "serious" as any,
+        type: "strain",
+        severity: "serious",
         isInjured: true,
         weeksRemaining: 4,
       },

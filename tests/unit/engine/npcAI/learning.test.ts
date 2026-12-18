@@ -3,18 +3,18 @@ import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
 import { buildAIContext } from "@/engine/npc/contextBuilder";
 import { createPlan } from "@/engine/npc/StrategicPlanner";
 import { emptyOyakataMemory } from "@/engine/npc/MemoryStore";
+import { mockOyakata } from "@tests/unit/engine/utils";
 
 describe("StrategicPlanner learning", () => {
   it("avoids reselecting a plan that was recently abandoned", () => {
     const world = makeMockWorld();
     const heya = makeMockHeya("h1", { oyakataId: "o1", runwayBand: "critical" });
     world.heyas.set("h1", heya);
-    const oyakata = {
-      id: "o1",
+    const oyakata = mockOyakata("o1", {
       name: "Oya",
       archetype: "traditionalist",
       traits: { ambition: 50, risk: 50, tradition: 50, patience: 50, compassion: 50 },
-    } as any;
+    });
     world.oyakata.set("o1", oyakata);
 
     const baseCtx = buildAIContext(world, "h1", world.oyakata.get("o1"));
@@ -40,12 +40,11 @@ describe("StrategicPlanner learning", () => {
     const world = makeMockWorld();
     const heya = makeMockHeya("h1", { oyakataId: "o1", runwayBand: "critical" });
     world.heyas.set("h1", heya);
-    const oyakata = {
-      id: "o1",
+    const oyakata = mockOyakata("o1", {
       name: "Oya",
       archetype: "traditionalist",
       traits: { ambition: 50, risk: 50, tradition: 50, patience: 50, compassion: 50 },
-    } as any;
+    });
     world.oyakata.set("o1", oyakata);
 
     const ctx = buildAIContext(world, "h1", world.oyakata.get("o1"));

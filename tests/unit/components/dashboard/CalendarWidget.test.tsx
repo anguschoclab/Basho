@@ -6,6 +6,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import * as GameContext from "@/state/game/useGame";
 import { useGameStore } from "@/state/stores/gameStore";
 import type { WorldState } from "@/engine/types/world";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
+import { makeMockWorld as baseMakeMockWorld, makeMockBasho } from "@tests/unit/engine/utils";
 
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
@@ -19,30 +21,34 @@ vi.mock("@/hooks/use-toast", () => ({
   useToast: () => ({ toast: vi.fn() }),
 }));
 
-function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
-  return {
+function makeWorld(overrides: Parameters<typeof baseMakeMockWorld>[0] = {}): WorldState {
+  return baseMakeMockWorld({
     year: 2026,
     week: 5,
     cyclePhase: "interim",
-    competition: { bashoName: "hatsu" },
+    currentBashoName: "hatsu",
     calendar: { currentWeek: 5 },
-    rikishi: new Map(),
-    activeRikishiIds: new Set(),
-    heyas: new Map(),
     ...overrides,
-  } as unknown as WorldState;
+  });
 }
 
 function mockUseGame(world: WorldState | null) {
-  vi.mocked(GameContext.useGame).mockReturnValue({
-    state: { world: world },
-    advanceInterim: vi.fn(),
-    advanceOneDay: vi.fn(),
-    simulateAllBouts: vi.fn(),
-    endDay: vi.fn(),
-    advanceDay: vi.fn(),
-    simFullBasho: vi.fn(),
-  } as any);
+  // React hook seam: useGame returns the full GameContext; the widget only
+  // consumes the state channel plus these day-advance actions.
+  vi.mocked(GameContext.useGame).mockReturnValue(
+    malformedInput<ReturnType<typeof GameContext.useGame>>(
+      {
+        state: { world: world },
+        advanceInterim: vi.fn(),
+        advanceOneDay: vi.fn(),
+        simulateAllBouts: vi.fn(),
+        endDay: vi.fn(),
+        advanceDay: vi.fn(),
+        simFullBasho: vi.fn(),
+      },
+      "widget test mocks only the state + advance-action channels of GameContext"
+    )
+  );
 }
 
 describe("CalendarWidget", () => {
@@ -76,9 +82,7 @@ describe("CalendarWidget", () => {
     mockUseGame(
       makeWorld({
         cyclePhase: "active_basho",
-        competition: {
-          basho: { day: 3 },
-        } as any,
+        currentBasho: makeMockBasho({ day: 3 }),
       })
     );
     renderWidget();
@@ -102,9 +106,7 @@ describe("CalendarWidget", () => {
     mockUseGame(
       makeWorld({
         cyclePhase: "active_basho",
-        competition: {
-          basho: { day: 3 },
-        } as any,
+        currentBasho: makeMockBasho({ day: 3 }),
       })
     );
     renderWidget();
@@ -126,7 +128,7 @@ describe("CalendarWidget", () => {
     mockUseGame(
       makeWorld({
         cyclePhase: "active_basho",
-        competition: { basho: { day: 3 } } as any,
+        currentBasho: makeMockBasho({ day: 3 }),
       })
     );
     setWorkerBusy(true);
@@ -145,7 +147,7 @@ describe("CalendarWidget", () => {
     mockUseGame(
       makeWorld({
         cyclePhase: "active_basho",
-        competition: { basho: { day: 3 } } as any,
+        currentBasho: makeMockBasho({ day: 3 }),
       })
     );
     setWorkerBusy(false);

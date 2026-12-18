@@ -3,6 +3,9 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import * as GameContext from "@/state/game/useGame";
 import EconomyPage from "@/pages/EconomyPage";
+import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
+import type { WorldState } from "@/engine/types/world";
+import { makeMockWorld, type MockWorldOverrides } from "@tests/unit/engine/utils";
 
 vi.mock("@/state/game/useGame");
 
@@ -130,10 +133,9 @@ function makeRikishi(id: string, overrides: any = {}): any {
   };
 }
 
-function mockUseGame(world: any | null) {
-  vi.mocked(GameContext.useGame).mockReturnValue({
-    state: { world, playerHeyaId: "h1" },
-  } as any);
+function mockUseGame(overrides: MockWorldOverrides | null) {
+  const world = overrides ? makeMockWorld(overrides) : null;
+  vi.mocked(GameContext.useGame).mockReturnValue(mockGameContext({ state: { world, playerHeyaId: "h1" } }));
 }
 
 function getEarnerNames(): string[] {

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { opfsArchiveService } from "@/engine/persistence/storage/opfsArchive";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 /**
  * Browser boundary: the File System Access API handles cannot be constructed
@@ -8,8 +9,11 @@ import { opfsArchiveService } from "@/engine/persistence/storage/opfsArchive";
  * rather than being repeated at every spy site.
  */
 function mockDirectoryPath(dir: { getFileHandle: unknown }) {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return vi.spyOn(opfsArchiveService, "getDirectoryPath").mockResolvedValue(dir as any);
+  // Browser-API seam: the structural fake is deliberately not a real
+  // FileSystemDirectoryHandle. malformedInput documents the boundary.
+  return vi
+    .spyOn(opfsArchiveService, "getDirectoryPath")
+    .mockResolvedValue(malformedInput<FileSystemDirectoryHandle>(dir, "structural OPFS directory fake"));
 }
 
 describe("OPFS Archive Validation", () => {

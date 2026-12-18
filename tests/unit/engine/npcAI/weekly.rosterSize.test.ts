@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { makeMockWorld, makeMockHeya, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockHeya, mockOyakata, mockRikishi } from "@tests/unit/engine/utils";
 import { makeNPCWeeklyDecision } from "@/engine/npc/weekly";
 
 /**
@@ -16,12 +16,13 @@ function setupWorld() {
     rikishiIds: [],
   });
   world.heyas.set("h1", heya);
-  world.oyakata.set("o1", {
-    id: "o1",
+  // "tyrant" carries the hard-driving semantics the original "hardliner"
+  // label intended — the invented archetype was hidden by the cast.
+  world.oyakata.set("o1", mockOyakata("o1", {
     name: "Oya",
-    archetype: "hardliner",
+    archetype: "tyrant",
     traits: { ambition: 80, risk: 80, tradition: 50, patience: 20, compassion: 10 },
-  } as any);
+  }));
   world.playerHeyaId = "player";
   return { world, heya };
 }

@@ -4,50 +4,31 @@ import { clearInjury } from "@/engine/health/InjuryService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
+import { makeMockWorld, makeMockHeya, mockRikishi } from "@tests/unit/engine/utils";
 
-function makeInjuredRikishi(opts?: Record<string, any>): Rikishi {
-  return {
-    id: "test-rikishi",
-    shikona: "Test Rikishi",
-    careerWins: 10,
-    careerLosses: 5,
-    currentBashoWins: 0,
-    currentBashoLosses: 0,
-    makuuchiWins: 0,
-    divisionRecords: {
-      makuuchi: { wins: 0, losses: 0 },
-      juryo: { wins: 0, losses: 0 },
-      makushita: { wins: 0, losses: 0 },
-      sandanme: { wins: 0, losses: 0 },
-      jonidan: { wins: 0, losses: 0 },
-      jonokuchi: { wins: 0, losses: 0 },
-    },
+function makeInjuredRikishi(opts?: Parameters<typeof mockRikishi>[1]): Rikishi {
+  return mockRikishi("test-rikishi", {
+    heyaId: "test-heya",
     division: "makuuchi",
     rank: "maegashira",
-    side: "east",
-    stats: { achievements: undefined },
-    heyaId: "test-heya",
     injured: true,
     injuryWeeksRemaining: 4,
-    injuryStatus: { type: "muscle", severity: "moderate", weeksRemaining: 4 },
-    injury: { type: "muscle", severity: "moderate", weeksRemaining: 4 },
+    // "muscle" was never a valid InjuryType — "strain" is the real soft-tissue type.
+    injuryStatus: { type: "strain", severity: "moderate", weeksRemaining: 4 },
     isKyujo: true,
     kyujoReason: "injury",
-    medicalCertificate: { type: "injury", weeks: 4 },
     ...opts,
-  } as unknown as Rikishi;
+  });
 }
 
 function makeWorldWithRikishi(rikishi: Rikishi): WorldState {
-  return {
+  return makeMockWorld({
     rikishi: new Map([[rikishi.id, rikishi]]),
     heyas: new Map([
-      ["test-heya", { id: "test-heya", name: "Test Heya", rikishiIds: [rikishi.id] } as any],
+      ["test-heya", makeMockHeya("test-heya", { name: "Test Heya", rikishiIds: [rikishi.id] })],
     ]),
-    activeRikishiIds: [rikishi.id],
-    calendar: { currentWeek: 1, month: 1, currentDay: 1 },
-    economy: {},
-  } as any;
+    activeRikishiIds: new Set([rikishi.id]),
+  });
 }
 
 describe("N4/N6: isKyujo reset after recovery", () => {

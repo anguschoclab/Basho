@@ -3,6 +3,21 @@ import { WorldState } from "@/engine/types/world";
 import { Heya } from "@/engine/types/heya";
 import { Oyakata } from "@/engine/types/oyakata";
 import { evaluateFinanceStrategy } from "@/engine/npc/strategy/NPCFinanceCalculator";
+import { makeMockWorld, makeMockHeya, mockOyakata as makeOyakata } from "@tests/unit/engine/utils";
+import type { MyosekiStock } from "@/engine/types/myoseki";
+
+function makeStock(id: string, bonusType: string): MyosekiStock {
+  return {
+    id,
+    name: `Stock ${id}`,
+    prestigeTier: "modest",
+    ownerId: "JSA",
+    holderId: "JSA",
+    status: "available",
+    askingPrice: 100_000_000,
+    bonusType,
+  };
+}
 
 describe("NPC Finance Style Parity", () => {
   let mockWorld: WorldState;
@@ -10,44 +25,28 @@ describe("NPC Finance Style Parity", () => {
   let mockOyakata: Oyakata;
 
   beforeEach(() => {
-    mockWorld = {
+    mockWorld = makeMockWorld({
       economy: {
         myosekiMarket: {
           stocks: {
-            stock_power: {
-              id: "stock_power",
-              bonusType: "power",
-              status: "available",
-              askingPrice: 100_000_000,
-            },
-            stock_speed: {
-              id: "stock_speed",
-              bonusType: "speed",
-              status: "available",
-              askingPrice: 100_000_000,
-            },
+            stock_power: makeStock("stock_power", "power"),
+            stock_speed: makeStock("stock_speed", "speed"),
           },
+          history: [],
         },
       },
-      heyas: new Map(),
-      oyakata: new Map(),
-      rikishi: new Map(),
-      dayIndexGlobal: 0,
-      seed: "test-seed",
-    } as any;
+    });
 
-    mockHeya = {
-      id: "heya_1",
+    mockHeya = makeMockHeya("heya_1", {
       funds: 1_000_000_000,
       rikishiIds: ["r1", "r2"], // 300k monthly burn
-    } as any;
+    });
 
     mockWorld.heyas.set(mockHeya.id, mockHeya);
 
-    mockOyakata = {
-      id: "oyakata_1",
+    mockOyakata = makeOyakata("oyakata_1", {
       traits: { ambition: 90, risk: 50 },
-    } as any;
+    });
   });
 
   it("should prioritize Myoseki matching the oyakata's style preference", () => {

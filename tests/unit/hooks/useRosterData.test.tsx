@@ -4,6 +4,9 @@ import { useRosterData } from "@/hooks/useRosterData";
 import * as GameContext from "@/state/game/useGame";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
+import { makeMockHeya } from "@tests/unit/engine/utils";
+import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 vi.mock("@/state/game/useGame");
 vi.mock("@tanstack/react-router", () => ({
@@ -47,22 +50,23 @@ function makeRikishi(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
 function makeWorld(rikishiList: Rikishi[] = []): WorldState {
   const rikishi = new Map<string, Rikishi>();
   for (const r of rikishiList) rikishi.set(r.id, r);
-  return {
+  return MockFactory.createWorld({
     rikishi,
     activeRikishiIds: new Set(rikishiList.map((r) => r.id)),
     heyas: new Map([
-      ["h1", { id: "h1", name: "TestHeya", rikishiIds: rikishiList.map((r) => r.id) } as any],
+      ["h1", makeMockHeya("h1", { name: "TestHeya", rikishiIds: rikishiList.map((r) => r.id) })],
     ]),
     playerHeyaId: "h1",
-    history: { ledger: [], globalKimariteStats: {} },
-  } as unknown as WorldState;
+  });
 }
 
 function mockUseGame(world: WorldState | null, updateWorld = vi.fn()) {
-  vi.mocked(GameContext.useGame).mockReturnValue({
-    state: { world },
-    updateWorld,
-  } as any);
+  vi.mocked(GameContext.useGame).mockReturnValue(
+    malformedInput<ReturnType<typeof GameContext.useGame>>(
+      { state: { world }, updateWorld },
+      "hook test mocks only the state/updateWorld channels of useGame"
+    )
+  );
   return { updateWorld };
 }
 

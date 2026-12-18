@@ -5,26 +5,26 @@
     "fileCount": 1369
   },
   "totals": {
-    "assertionAny": 1001,
-    "assertionNever": 644,
+    "assertionAny": 0,
+    "assertionNever": 632,
     "assertionUnknown": 2,
-    "unknownDoubleAssertion": 768,
-    "anyParameter": 305,
-    "anyVariableOrProperty": 86,
-    "anyReturn": 18,
-    "anyTypeReference": 117,
+    "unknownDoubleAssertion": 717,
+    "anyParameter": 247,
+    "anyVariableOrProperty": 85,
+    "anyReturn": 14,
+    "anyTypeReference": 71,
     "tsExpectError": 7,
     "tsExpectErrorWithoutReason": 1,
-    "nonNullAssertion": 2419,
+    "nonNullAssertion": 2483,
     "positiveBareToHaveBeenCalled": 75,
     "negativeBareToHaveBeenCalled": 98,
-    "cardinalityOnlyInvocation": 81,
+    "cardinalityOnlyInvocation": 82,
     "argumentCheckedInvocation": 294,
-    "toBeDefined": 1264,
+    "toBeDefined": 1251,
     "toBeDefinedRedundantNarrowing": 215,
-    "expectCalls": 19122,
+    "expectCalls": 19195,
     "soleToBeDefinedFile": 10,
-    "localFactoryDefinitions": 226
+    "localFactoryDefinitions": 223
   },
   "files": {
     "tests/e2e/career-surface.e2e.test.ts": {
@@ -50,11 +50,11 @@
       "localFactoryDefinitions": 0
     },
     "tests/e2e/cultural-flow.e2e.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 17,
-      "anyParameter": 8,
+      "anyParameter": 7,
       "anyVariableOrProperty": 22,
       "anyReturn": 0,
       "anyTypeReference": 1,
@@ -138,7 +138,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/e2e/interactive-bout.e2e.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -296,10 +296,10 @@
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
-      "anyParameter": 2,
+      "anyParameter": 1,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
-      "anyTypeReference": 2,
+      "anyTypeReference": 1,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
       "nonNullAssertion": 0,
@@ -886,7 +886,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/slow/audit/headless-playthrough.test.ts": {
-      "assertionAny": 9,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -3416,7 +3416,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/components/BoutResultDisplay.test.tsx": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 1,
@@ -3482,7 +3482,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/components/CompareModePanel.test.tsx": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 1,
@@ -3746,7 +3746,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/components/GamePanelsEmptyState.test.tsx": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -3790,7 +3790,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/components/HeyaPreview.test.tsx": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -3966,14 +3966,14 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/components/MyStableTab.test.tsx": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
       "anyParameter": 4,
       "anyVariableOrProperty": 0,
       "anyReturn": 1,
-      "anyTypeReference": 2,
+      "anyTypeReference": 1,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
       "nonNullAssertion": 1,
@@ -4010,14 +4010,14 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/components/OpponentScoutingTab.test.tsx": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
       "anyParameter": 2,
       "anyVariableOrProperty": 0,
       "anyReturn": 1,
-      "anyTypeReference": 2,
+      "anyTypeReference": 1,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
       "nonNullAssertion": 1,
@@ -4076,14 +4076,14 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/components/RecruitingTab.test.tsx": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
       "anyParameter": 3,
       "anyVariableOrProperty": 0,
       "anyReturn": 1,
-      "anyTypeReference": 2,
+      "anyTypeReference": 1,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
       "nonNullAssertion": 1,
@@ -4142,7 +4142,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/components/RikishiCareerTab.narrative.test.tsx": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -4164,7 +4164,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/components/RikishiDetailDialog.test.tsx": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -4186,7 +4186,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/components/RikishiPotentialPanel.test.tsx": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -4230,10 +4230,10 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/components/RosterList.test.tsx": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
-      "unknownDoubleAssertion": 1,
+      "unknownDoubleAssertion": 0,
       "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
@@ -4252,10 +4252,10 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/components/RosterWidget.test.tsx": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
-      "unknownDoubleAssertion": 1,
+      "unknownDoubleAssertion": 0,
       "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
@@ -4384,7 +4384,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/components/avatar/avatarCoverage.test.tsx": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 2,
@@ -4846,10 +4846,10 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/components/dashboard/CalendarWidget.test.tsx": {
-      "assertionAny": 5,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
-      "unknownDoubleAssertion": 1,
+      "unknownDoubleAssertion": 0,
       "anyParameter": 1,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
@@ -4868,7 +4868,7 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/components/dashboard/CareerLine.test.tsx": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 5,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 1,
@@ -4912,10 +4912,10 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/components/dashboard/FinancesWidget.test.tsx": {
-      "assertionAny": 4,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
-      "unknownDoubleAssertion": 1,
+      "unknownDoubleAssertion": 0,
       "anyParameter": 1,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
@@ -4956,10 +4956,10 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/components/dashboard/KenshoManagementWidget.test.tsx": {
-      "assertionAny": 6,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
-      "unknownDoubleAssertion": 1,
+      "unknownDoubleAssertion": 0,
       "anyParameter": 1,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
@@ -4975,7 +4975,7 @@
       "toBeDefinedRedundantNarrowing": 0,
       "expectCalls": 6,
       "soleToBeDefinedFile": 0,
-      "localFactoryDefinitions": 2
+      "localFactoryDefinitions": 1
     },
     "tests/unit/components/dashboard/NewsWidget.test.tsx": {
       "assertionAny": 0,
@@ -5000,7 +5000,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/components/dashboard/PromotionPipelineWidget.test.tsx": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 1,
@@ -5022,7 +5022,7 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/components/dashboard/ScoutingWidget.test.tsx": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 1,
@@ -5044,7 +5044,7 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/components/dashboard/StableWidget.test.tsx": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 1,
@@ -5066,7 +5066,7 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/components/dashboard/TrainingWidget.test.tsx": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 1,
@@ -5088,7 +5088,7 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/components/dashboard/YushoRaceWidget.test.tsx": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -5154,10 +5154,10 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/components/dashboard/stableWidget.honesty.test.tsx": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
-      "unknownDoubleAssertion": 1,
+      "unknownDoubleAssertion": 0,
       "anyParameter": 1,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
@@ -5220,7 +5220,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/components/economy/IncomeExpensesCards.test.tsx": {
-      "assertionAny": 7,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -5374,7 +5374,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/components/game/FacilitiesManagementPanel.test.tsx": {
-      "assertionAny": 3,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -5418,7 +5418,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/components/game/MatchDayViewer.test.tsx": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 10,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 3,
@@ -5528,7 +5528,7 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/components/game/WelfarePanel.test.tsx": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -5553,7 +5553,7 @@
       "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
-      "unknownDoubleAssertion": 2,
+      "unknownDoubleAssertion": 3,
       "anyParameter": 1,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
@@ -5563,11 +5563,11 @@
       "nonNullAssertion": 0,
       "positiveBareToHaveBeenCalled": 0,
       "negativeBareToHaveBeenCalled": 0,
-      "cardinalityOnlyInvocation": 0,
+      "cardinalityOnlyInvocation": 1,
       "argumentCheckedInvocation": 0,
       "toBeDefined": 1,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 2,
+      "expectCalls": 4,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -6474,7 +6474,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/components/rikishi/useEarningsProgressionData.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -6650,14 +6650,14 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/components/stable/SuccessionModal.test.tsx": {
-      "assertionAny": 4,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
       "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
-      "anyTypeReference": 2,
+      "anyTypeReference": 0,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
       "nonNullAssertion": 0,
@@ -7200,11 +7200,11 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/contexts/bashoSlice.immutability.test.ts": {
-      "assertionAny": 6,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
-      "unknownDoubleAssertion": 1,
-      "anyParameter": 5,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
       "anyTypeReference": 0,
@@ -7222,7 +7222,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/contexts/bashoSlice.indexing.test.ts": {
-      "assertionAny": 5,
+      "assertionAny": 0,
       "assertionNever": 1,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 1,
@@ -7244,11 +7244,11 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/contexts/bashoSlice.test.ts": {
-      "assertionAny": 6,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
-      "anyParameter": 12,
+      "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
       "anyTypeReference": 0,
@@ -7266,7 +7266,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/contexts/electronHydration.test.ts": {
-      "assertionAny": 3,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -7310,7 +7310,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/contexts/electronStorageProvider.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -7376,7 +7376,7 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/contexts/gameHelpers.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -7464,7 +7464,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/electron/mainSecurity.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 1,
@@ -7530,7 +7530,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/academy/YouthAcademyService.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -7618,7 +7618,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/advisor/AdvisorService.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -7794,7 +7794,7 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/engine/agents/governanceAgent.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -7860,7 +7860,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/ai/ai-memory-determinism.test.ts": {
-      "assertionAny": 3,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -7882,7 +7882,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/ai/contextBuilder.test.ts": {
-      "assertionAny": 3,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -7926,7 +7926,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/ai/npc-ai-integration.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -7948,7 +7948,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/ai/opponentModel.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -7992,7 +7992,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/ai/types.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -8454,7 +8454,7 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/engine/banzuke/BanzukePublisher.absences.test.ts": {
-      "assertionAny": 6,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 1,
@@ -8476,7 +8476,7 @@
       "localFactoryDefinitions": 2
     },
     "tests/unit/engine/banzuke/BanzukePublisher.currentBashoEarningsReset.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -8498,7 +8498,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/banzuke/BanzukePublisher.findOptimization.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -8542,7 +8542,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/banzuke/BanzukePublisher.test.ts": {
-      "assertionAny": 5,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -8872,7 +8872,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/banzuke/ozekiDemotionFlow.test.ts": {
-      "assertionAny": 8,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -8982,7 +8982,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/banzuke/ozekiReclaim.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -9004,7 +9004,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/banzuke/promotionHistory.test.ts": {
-      "assertionAny": 5,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -9114,7 +9114,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/banzuke/sanyakuCounts.test.ts": {
-      "assertionAny": 4,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -9131,7 +9131,7 @@
       "argumentCheckedInvocation": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 4,
+      "expectCalls": 6,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -9180,7 +9180,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/banzuke/slotAssignmentCharacterization.test.ts": {
-      "assertionAny": 4,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -9202,7 +9202,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/banzuke/slotAssignmentEdgeCases.test.ts": {
-      "assertionAny": 6,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -9224,7 +9224,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/banzuke/specialPrizes.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -9312,7 +9312,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/banzuke/yokozunaPromotionJunYusho.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -9334,7 +9334,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/banzuke/yokozunaPromotionPath.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -9356,7 +9356,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/banzuke/yokozunaVacancyPromotion.test.ts": {
-      "assertionAny": 5,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -9466,7 +9466,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/bard/archive.regression.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -9488,7 +9488,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/bard/archive.split.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -9752,7 +9752,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/basho/dohyoCondition.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -9884,7 +9884,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/basho/nakabi.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -9928,7 +9928,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/bout/BanzukePublisher.test.ts": {
-      "assertionAny": 3,
+      "assertionAny": 0,
       "assertionNever": 3,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -9950,7 +9950,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/bout/bashoMatchIndex.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -10192,7 +10192,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/bout/boutGrip.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -10302,7 +10302,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/bout/boutNarrative.birthday.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -10346,7 +10346,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/bout/boutNarrative.careerHigh.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -10390,7 +10390,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/bout/boutNarrative.consecutiveKachi.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -10588,7 +10588,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/bout/boutNarrative.fallsOut.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 1,
@@ -10720,7 +10720,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/bout/boutNarrative.interview.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -10786,7 +10786,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/bout/boutNarrative.leaderboard.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -10830,7 +10830,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/bout/boutNarrative.monoii.test.ts": {
-      "assertionAny": 8,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -10852,7 +10852,7 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/engine/bout/boutNarrative.personalityInterview.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -10874,7 +10874,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/bout/boutNarrative.postBout.test.ts": {
-      "assertionAny": 3,
+      "assertionAny": 0,
       "assertionNever": 1,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -10896,7 +10896,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/bout/boutNarrative.preBout.test.ts": {
-      "assertionAny": 4,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -10918,7 +10918,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/bout/boutNarrative.replay.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 1,
@@ -10940,7 +10940,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/bout/boutNarrative.rivalry.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -11006,7 +11006,7 @@
       "localFactoryDefinitions": 2
     },
     "tests/unit/engine/bout/boutNarrative.streak.test.ts": {
-      "assertionAny": 4,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 1,
@@ -11050,7 +11050,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/bout/boutNarrative.tournamentContext.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 1,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -11204,7 +11204,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/bout/boutResolver.gyoji.test.ts": {
-      "assertionAny": 5,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -11248,7 +11248,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/bout/boutResolver.officials.test.ts": {
-      "assertionAny": 3,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -11263,9 +11263,9 @@
       "negativeBareToHaveBeenCalled": 0,
       "cardinalityOnlyInvocation": 0,
       "argumentCheckedInvocation": 0,
-      "toBeDefined": 7,
+      "toBeDefined": 6,
       "toBeDefinedRedundantNarrowing": 1,
-      "expectCalls": 10,
+      "expectCalls": 9,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -11336,7 +11336,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/bout/boutResultApplier.absences.test.ts": {
-      "assertionAny": 4,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -11402,7 +11402,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/bout/boutResultApplier.streaks.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -11490,7 +11490,7 @@
       "localFactoryDefinitions": 2
     },
     "tests/unit/engine/bout/careerHighlights.test.ts": {
-      "assertionAny": 9,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -11754,7 +11754,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/bout/falsyZeroStats.test.ts": {
-      "assertionAny": 7,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -11798,7 +11798,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/bout/favoredKimarite.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 1,
@@ -12106,7 +12106,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/bout/kimariteClassifier.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -12480,11 +12480,11 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/bout/sevenSevenPressure.test.ts": {
-      "assertionAny": 5,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
-      "anyParameter": 10,
+      "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
       "anyTypeReference": 0,
@@ -12722,11 +12722,11 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/bout/veteranDecline.test.ts": {
-      "assertionAny": 5,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
-      "anyParameter": 14,
+      "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
       "anyTypeReference": 0,
@@ -13162,10 +13162,10 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/core/EntityCollection.test.ts": {
-      "assertionAny": 5,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
-      "unknownDoubleAssertion": 1,
+      "unknownDoubleAssertion": 0,
       "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
@@ -13272,11 +13272,11 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/core/ImpactResolver.arrayAppends.test.ts": {
-      "assertionAny": 9,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
-      "anyParameter": 4,
+      "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
       "anyTypeReference": 0,
@@ -13294,8 +13294,8 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/core/ImpactResolver.test.ts": {
-      "assertionAny": 5,
-      "assertionNever": 12,
+      "assertionAny": 0,
+      "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
       "anyParameter": 0,
@@ -13382,7 +13382,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/core/SimulationRunner.immutability.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -13404,7 +13404,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/core/SimulationRunner.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -13426,14 +13426,14 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/engine/core/StateImpact.test.ts": {
-      "assertionAny": 10,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
       "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
-      "anyTypeReference": 1,
+      "anyTypeReference": 0,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
       "nonNullAssertion": 0,
@@ -13492,7 +13492,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/core/events.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 2,
@@ -13734,7 +13734,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/descriptorBands.test.ts": {
-      "assertionAny": 3,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -13822,7 +13822,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/economy/FinanceCalculator.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 8,
@@ -13844,7 +13844,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/economy/InfrastructureService.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -13866,10 +13866,10 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/economy/KenshoService.test.ts": {
-      "assertionAny": 4,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
-      "unknownDoubleAssertion": 23,
+      "unknownDoubleAssertion": 0,
       "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
@@ -13888,11 +13888,11 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/economy/SponsorContractService.hints.test.ts": {
-      "assertionAny": 6,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 2,
-      "anyParameter": 2,
+      "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
       "anyTypeReference": 0,
@@ -13903,9 +13903,9 @@
       "negativeBareToHaveBeenCalled": 0,
       "cardinalityOnlyInvocation": 0,
       "argumentCheckedInvocation": 0,
-      "toBeDefined": 4,
+      "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 13,
+      "expectCalls": 9,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 1
     },
@@ -13954,7 +13954,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/economy/bashoTeate.test.ts": {
-      "assertionAny": 3,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -14086,7 +14086,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/economy/infrastructureBonuses.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -14130,7 +14130,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/economy/insolvencyPressure.test.ts": {
-      "assertionAny": 4,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -14218,7 +14218,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/economy/kenshoSplit.test.ts": {
-      "assertionAny": 8,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -14240,7 +14240,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/economy/koenkaiBandAdjustment.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 1,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 5,
@@ -14284,14 +14284,14 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/engine/economy/koenkaiPrestige.test.ts": {
-      "assertionAny": 9,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
-      "anyParameter": 1,
+      "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
-      "anyTypeReference": 3,
+      "anyTypeReference": 1,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
       "nonNullAssertion": 0,
@@ -14482,7 +14482,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/economy/phase5Depth.test.ts": {
-      "assertionAny": 6,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -14680,7 +14680,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/events.yearSource.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -14769,7 +14769,7 @@
     },
     "tests/unit/engine/events/eventPresentation.test.ts": {
       "assertionAny": 0,
-      "assertionNever": 1,
+      "assertionNever": 2,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
       "anyParameter": 0,
@@ -14778,14 +14778,14 @@
       "anyTypeReference": 0,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
-      "nonNullAssertion": 22,
+      "nonNullAssertion": 86,
       "positiveBareToHaveBeenCalled": 0,
       "negativeBareToHaveBeenCalled": 0,
       "cardinalityOnlyInvocation": 0,
       "argumentCheckedInvocation": 0,
-      "toBeDefined": 1,
+      "toBeDefined": 2,
       "toBeDefinedRedundantNarrowing": 1,
-      "expectCalls": 33,
+      "expectCalls": 110,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -14900,7 +14900,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/generation/CandidatePoolService.test.ts": {
-      "assertionAny": 10,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -15208,7 +15208,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/generation/poorEyesightQuirk.test.ts": {
-      "assertionAny": 9,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -15230,7 +15230,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/generation/preSumoBackground.test.ts": {
-      "assertionAny": 8,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -15472,7 +15472,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/governance/GovernanceService.test.ts": {
-      "assertionAny": 6,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -15494,7 +15494,7 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/engine/governance/KihakuService.test.ts": {
-      "assertionAny": 9,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -15582,7 +15582,7 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/engine/governance/dohyoIriAttendants.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -15604,7 +15604,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/governance/economyProjectionsMerger.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -15626,7 +15626,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/governance/foundingReliability.test.ts": {
-      "assertionAny": 4,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -15670,7 +15670,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/governance/governanceReview.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 4,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -15736,7 +15736,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/governance/issueRuling.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -15758,7 +15758,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/governance/kanrekiCeremony.test.ts": {
-      "assertionAny": 6,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -15824,7 +15824,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/governance/nonFinancialMerger.test.ts": {
-      "assertionAny": 4,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -15978,7 +15978,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/h2h.tacticDeterminism.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -16000,7 +16000,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/h2h.updateH2H.test.ts": {
-      "assertionAny": 4,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -16132,7 +16132,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/history.doubleAppend.test.ts": {
-      "assertionAny": 4,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -16264,7 +16264,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/holiday.gates.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 1,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -16330,7 +16330,7 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/engine/institutional/achievementsInReign.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 1,
@@ -16594,7 +16594,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/integration/serviceToUIIntegration.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -16638,7 +16638,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/keshoMawashi/HeyaBrandGenerator.test.ts": {
-      "assertionAny": 11,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -16836,11 +16836,11 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/engine/lifecycle/BashoManager.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
-      "anyParameter": 1,
+      "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
       "anyTypeReference": 0,
@@ -16853,12 +16853,12 @@
       "argumentCheckedInvocation": 0,
       "toBeDefined": 2,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 6,
+      "expectCalls": 4,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/lifecycle/PlayoffResolver.test.ts": {
-      "assertionAny": 11,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -16902,7 +16902,7 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/engine/lifecycle/RegistryService.test.ts": {
-      "assertionAny": 6,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 6,
@@ -16924,7 +16924,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/lifecycle/bashoHistoryPerDivision.test.ts": {
-      "assertionAny": 10,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -16946,7 +16946,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/lifecycle/buildRetiredRikishiSummary.test.ts": {
-      "assertionAny": 3,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -16990,7 +16990,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/lifecycle/careerServiceFounding.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -17034,14 +17034,14 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/lifecycle/checkYokozunaPromotions.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
-      "unknownDoubleAssertion": 1,
+      "unknownDoubleAssertion": 0,
       "anyParameter": 0,
       "anyVariableOrProperty": 1,
       "anyReturn": 0,
-      "anyTypeReference": 3,
+      "anyTypeReference": 2,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
       "nonNullAssertion": 0,
@@ -17100,7 +17100,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/lifecycle/hallOfFame.test.ts": {
-      "assertionAny": 3,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -17210,7 +17210,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/lifecycle/postRetirementPath.test.ts": {
-      "assertionAny": 9,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -17364,7 +17364,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/lifecycle/runRetirements.founding.test.ts": {
-      "assertionAny": 4,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -17452,7 +17452,7 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/engine/lineage.test.ts": {
-      "assertionAny": 5,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -17606,10 +17606,10 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/engine/loop/halt.test.ts": {
-      "assertionAny": 10,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
-      "unknownDoubleAssertion": 6,
+      "unknownDoubleAssertion": 0,
       "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
@@ -17623,7 +17623,7 @@
       "argumentCheckedInvocation": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 14,
+      "expectCalls": 11,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 1
     },
@@ -17650,7 +17650,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/loop/multiDayHalt.test.ts": {
-      "assertionAny": 3,
+      "assertionAny": 0,
       "assertionNever": 6,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 12,
@@ -18090,7 +18090,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/media/MediaPreBashoService.test.ts": {
-      "assertionAny": 11,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -18156,7 +18156,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/media/mediaEvent.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -18178,7 +18178,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/media/mediaEventOptimization.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -18332,7 +18332,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/narrative/bardIntegration.test.ts": {
-      "assertionAny": 4,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -18354,7 +18354,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/narrative/fightingNameEarly.test.ts": {
-      "assertionAny": 8,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -18376,7 +18376,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/narrative/holisticAlignment.test.ts": {
-      "assertionAny": 7,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -18552,14 +18552,14 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/narrative/nhkNarrativeGaps.test.ts": {
-      "assertionAny": 3,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 1,
       "unknownDoubleAssertion": 0,
       "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
-      "anyTypeReference": 1,
+      "anyTypeReference": 0,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
       "nonNullAssertion": 3,
@@ -18574,7 +18574,7 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/engine/narrative/postBashoPress.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 1,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -18618,7 +18618,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/naturalization.test.ts": {
-      "assertionAny": 4,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -18728,7 +18728,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/npc/npcAI_agentic.test.ts": {
-      "assertionAny": 4,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -18750,7 +18750,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/npc/npcActivitySurfacing.test.ts": {
-      "assertionAny": 8,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -18794,7 +18794,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/npc/npcFinanceParity.test.ts": {
-      "assertionAny": 3,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -18838,7 +18838,7 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/engine/npc/npcSabotage.test.ts": {
-      "assertionAny": 4,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -18860,7 +18860,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/npc/npcSponsorStrategyHelpers.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -18882,7 +18882,7 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/engine/npc/npcWeeklyDecisions.test.ts": {
-      "assertionAny": 7,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -18904,7 +18904,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/npc/npcWeightJourneyFunding.test.ts": {
-      "assertionAny": 3,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -18948,7 +18948,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/npc/oyakataStylePreferences.test.ts": {
-      "assertionAny": 3,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -18992,7 +18992,7 @@
       "localFactoryDefinitions": 2
     },
     "tests/unit/engine/npc/recruitmentBidIsolation.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -19256,7 +19256,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/npcAI/learning.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -19300,7 +19300,7 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/engine/npcAI/memoryStore.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -19432,10 +19432,10 @@
       "localFactoryDefinitions": 2
     },
     "tests/unit/engine/npcAI/opponentModel.test.ts": {
-      "assertionAny": 7,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
-      "unknownDoubleAssertion": 5,
+      "unknownDoubleAssertion": 0,
       "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
@@ -19454,7 +19454,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/npcAI/planConstraints.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 1,
@@ -19586,8 +19586,8 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/npcAI/weekly.agentContext.test.ts": {
-      "assertionAny": 3,
-      "assertionNever": 1,
+      "assertionAny": 0,
+      "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
       "anyParameter": 0,
@@ -19596,7 +19596,7 @@
       "anyTypeReference": 0,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
-      "nonNullAssertion": 1,
+      "nonNullAssertion": 0,
       "positiveBareToHaveBeenCalled": 0,
       "negativeBareToHaveBeenCalled": 0,
       "cardinalityOnlyInvocation": 0,
@@ -19608,7 +19608,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/npcAI/weekly.injuryRisk.test.ts": {
-      "assertionAny": 4,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -19630,7 +19630,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/npcAI/weekly.rosterSize.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -19652,7 +19652,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/npcAI/weeklyPlanAware.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -19784,7 +19784,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/perception.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -20114,7 +20114,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/presenters/rikishiProjection.test.ts": {
-      "assertionAny": 3,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -20136,7 +20136,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/prestige/prestigeSystem.test.ts": {
-      "assertionAny": 7,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 2,
@@ -20224,7 +20224,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/queries.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -21060,7 +21060,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/schedule/kyujoFilter.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 1,
@@ -21082,7 +21082,7 @@
       "localFactoryDefinitions": 2
     },
     "tests/unit/engine/scoutingStore.purity.test.ts": {
-      "assertionAny": 4,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -21092,7 +21092,7 @@
       "anyTypeReference": 0,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
-      "nonNullAssertion": 0,
+      "nonNullAssertion": 1,
       "positiveBareToHaveBeenCalled": 0,
       "negativeBareToHaveBeenCalled": 0,
       "cardinalityOnlyInvocation": 0,
@@ -21104,7 +21104,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/scoutingStore.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -21390,14 +21390,14 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/simulation/autoSim.yearBoundary.test.ts": {
-      "assertionAny": 3,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
       "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
-      "anyTypeReference": 2,
+      "anyTypeReference": 1,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
       "nonNullAssertion": 0,
@@ -21478,7 +21478,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/simulation/globalCupParity.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -21500,7 +21500,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/simulation/schedule.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -21654,7 +21654,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/staff/tickStaffWeek.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -21874,7 +21874,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/storage/opfsArchive.validation.test.ts": {
-      "assertionAny": 11,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -21918,7 +21918,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/storage/saveload.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 2,
@@ -22314,7 +22314,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/systems/generation/foundStable.test.ts": {
-      "assertionAny": 5,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -22446,7 +22446,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/systems/generation/talentPoolScouting.test.ts": {
-      "assertionAny": 6,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -22468,7 +22468,7 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/engine/systems/generation/talentPoolService.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -22490,7 +22490,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/systems/health/InjuryService.test.ts": {
-      "assertionAny": 5,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 5,
@@ -22534,14 +22534,14 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/systems/health/isKyujoReset.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
-      "unknownDoubleAssertion": 1,
+      "unknownDoubleAssertion": 0,
       "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
-      "anyTypeReference": 1,
+      "anyTypeReference": 0,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
       "nonNullAssertion": 0,
@@ -22578,7 +22578,7 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/engine/systems/legacy/BloodlineServiceStatGuard.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 1,
@@ -22622,7 +22622,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/systems/legacy/legacyService.test.ts": {
-      "assertionAny": 4,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -22644,7 +22644,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/systems/media/MediaService.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -22754,7 +22754,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/systems/narrative/RivalryHeatService.test.ts": {
-      "assertionAny": 3,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -22798,7 +22798,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/systems/narrative/RivalryService.test.ts": {
-      "assertionAny": 6,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -22813,9 +22813,9 @@
       "negativeBareToHaveBeenCalled": 0,
       "cardinalityOnlyInvocation": 0,
       "argumentCheckedInvocation": 0,
-      "toBeDefined": 5,
+      "toBeDefined": 4,
       "toBeDefinedRedundantNarrowing": 1,
-      "expectCalls": 31,
+      "expectCalls": 30,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 1
     },
@@ -23018,7 +23018,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/tick/advance.consolidation.test.ts": {
-      "assertionAny": 9,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -23040,7 +23040,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/tick/advanceDaysFast.test.ts": {
-      "assertionAny": 8,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -23084,7 +23084,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/tick/advanceWithGates.test.ts": {
-      "assertionAny": 6,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -23128,7 +23128,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/tick/boundary.gate.test.ts": {
-      "assertionAny": 9,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -23216,7 +23216,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/tick/digest.memo.test.ts": {
-      "assertionAny": 3,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -23238,7 +23238,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/tick/monthlyMarket.placement.test.ts": {
-      "assertionAny": 3,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -23326,7 +23326,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/tick/phase01_npc_ai_impact.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -23480,7 +23480,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/tick/phase01_week_world_circuit.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -23612,7 +23612,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/tick/phasePreBashoAssessment.test.ts": {
-      "assertionAny": 3,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -23634,7 +23634,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/tick/phaseTransition.logging.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -23678,7 +23678,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/tick/phases/history.bounding.test.ts": {
-      "assertionAny": 3,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -23722,14 +23722,14 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/tick/phases/monthly/economics/salaries.test.ts": {
-      "assertionAny": 12,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
       "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
-      "anyTypeReference": 5,
+      "anyTypeReference": 0,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
       "nonNullAssertion": 0,
@@ -23788,7 +23788,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/tick/phases/monthly/training/archetypeDrift.test.ts": {
-      "assertionAny": 4,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -23810,7 +23810,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/tick/phases/npcSparringAssignment.test.ts": {
-      "assertionAny": 4,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -23832,10 +23832,10 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/engine/tick/phases/npc_ai/memory.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
-      "unknownDoubleAssertion": 1,
+      "unknownDoubleAssertion": 0,
       "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
@@ -23876,7 +23876,7 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/engine/tick/phases/npc_ai/rotation.test.ts": {
-      "assertionAny": 3,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -23964,7 +23964,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/tick/phases/phase01_daily_economy.test.ts": {
-      "assertionAny": 11,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -24008,7 +24008,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/tick/phases/phase01_daily_welfare.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -24030,7 +24030,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/tick/phases/phase01_monthly_market.test.ts": {
-      "assertionAny": 7,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -24052,7 +24052,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/tick/phases/phase01_week_academy.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -24074,14 +24074,14 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/engine/tick/phases/phase01_week_governance.test.ts": {
-      "assertionAny": 3,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
-      "anyParameter": 8,
+      "anyParameter": 7,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
-      "anyTypeReference": 1,
+      "anyTypeReference": 0,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
       "nonNullAssertion": 0,
@@ -24096,7 +24096,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/tick/phases/phase01_week_health.test.ts": {
-      "assertionAny": 6,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 2,
@@ -24206,11 +24206,11 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/tick/phases/phase01_week_welfare.test.ts": {
-      "assertionAny": 6,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 1,
-      "anyParameter": 2,
+      "anyParameter": 1,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
       "anyTypeReference": 0,
@@ -24221,9 +24221,9 @@
       "negativeBareToHaveBeenCalled": 0,
       "cardinalityOnlyInvocation": 0,
       "argumentCheckedInvocation": 0,
-      "toBeDefined": 5,
+      "toBeDefined": 1,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 13,
+      "expectCalls": 9,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 1
     },
@@ -24294,7 +24294,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/tick/phases/phase05_exhibition.gating.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -24316,7 +24316,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/tick/phases/phase06.singlePass.test.ts": {
-      "assertionAny": 4,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -24338,7 +24338,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/tick/phases/phase06_narrative.agent.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 7,
@@ -24360,7 +24360,7 @@
       "localFactoryDefinitions": 2
     },
     "tests/unit/engine/tick/phases/phase06_narrative.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 1,
@@ -24404,7 +24404,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/tick/pipelineImmutability.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -24426,7 +24426,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/tick/pipelineRunner.hardening.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -24558,7 +24558,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/tick/simFullBasho.test.ts": {
-      "assertionAny": 6,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -24580,7 +24580,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/tick/simulateBoutsForDay.determinism.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -24624,7 +24624,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/tick/tickDaily.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -24646,7 +24646,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/tick/transientContext.serialization.test.ts": {
-      "assertionAny": 3,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -24756,7 +24756,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/training/TrainingService.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -24822,7 +24822,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/training/chankonabeNutrition.test.ts": {
-      "assertionAny": 11,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -24883,7 +24883,7 @@
       "argumentCheckedInvocation": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 12,
+      "expectCalls": 15,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -24932,7 +24932,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/training/ensureHeyaTrainingState.purity.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -24976,14 +24976,14 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/training/physicalMaturation.test.ts": {
-      "assertionAny": 6,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
       "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
-      "anyTypeReference": 1,
+      "anyTypeReference": 0,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
       "nonNullAssertion": 0,
@@ -25020,10 +25020,10 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/training/trainingFocusMap.test.ts": {
-      "assertionAny": 7,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
-      "unknownDoubleAssertion": 2,
+      "unknownDoubleAssertion": 0,
       "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
@@ -25064,7 +25064,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/training/tsukebito.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -25086,7 +25086,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/training/tsukebitoPlayerControl.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -25878,7 +25878,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/welfare/recoveryFallback.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -25922,7 +25922,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/worker/AcademyCommands.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -25966,7 +25966,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/worker/AssignTsukebitoCommand.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -26032,7 +26032,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/worker/GoOnHolidayCommand.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -26098,7 +26098,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/worker/engine.worker.bookmarkActions.test.ts": {
-      "assertionAny": 4,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 1,
@@ -26120,7 +26120,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/worker/engine.worker.buildInfrastructure.test.ts": {
-      "assertionAny": 3,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 1,
@@ -26142,7 +26142,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/worker/engine.worker.finishExhibition.test.ts": {
-      "assertionAny": 5,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 1,
@@ -26164,12 +26164,12 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/worker/engine.worker.investInFacility.test.ts": {
-      "assertionAny": 4,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 1,
       "anyParameter": 0,
-      "anyVariableOrProperty": 2,
+      "anyVariableOrProperty": 1,
       "anyReturn": 0,
       "anyTypeReference": 0,
       "tsExpectError": 0,
@@ -26179,14 +26179,14 @@
       "negativeBareToHaveBeenCalled": 0,
       "cardinalityOnlyInvocation": 0,
       "argumentCheckedInvocation": 1,
-      "toBeDefined": 4,
+      "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 14,
+      "expectCalls": 10,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/worker/engine.worker.mentorActions.test.ts": {
-      "assertionAny": 4,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 1,
@@ -26208,7 +26208,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/worker/engine.worker.migrateWorldState.test.ts": {
-      "assertionAny": 3,
+      "assertionAny": 0,
       "assertionNever": 1,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 1,
@@ -26230,7 +26230,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/worker/engine.worker.nullWorldTick.test.ts": {
-      "assertionAny": 3,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 2,
@@ -26252,7 +26252,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/worker/engine.worker.scoutCandidate.test.ts": {
-      "assertionAny": 3,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 2,
@@ -26274,7 +26274,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/worker/engine.worker.sparringActions.test.ts": {
-      "assertionAny": 3,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 1,
@@ -26296,7 +26296,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/worker/engine.worker.test.ts": {
-      "assertionAny": 3,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 5,
@@ -26318,7 +26318,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/worker/engine.worker.tutorialActions.test.ts": {
-      "assertionAny": 7,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 1,
@@ -26340,7 +26340,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/worker/exhibitionCommands.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -26538,7 +26538,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/worker/worker.digest.test.ts": {
-      "assertionAny": 4,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 1,
@@ -26560,7 +26560,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/worker/worker.helper.test.ts": {
-      "assertionAny": 8,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 1,
@@ -26604,7 +26604,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/worker/workerOwnershipGates.test.ts": {
-      "assertionAny": 3,
+      "assertionAny": 0,
       "assertionNever": 6,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 2,
@@ -26648,7 +26648,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/world/advanceInterim.test.ts": {
-      "assertionAny": 4,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -26670,7 +26670,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/world/bashoSlice.integration.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -26692,7 +26692,7 @@
       "localFactoryDefinitions": 2
     },
     "tests/unit/engine/world/endBasho.test.ts": {
-      "assertionAny": 3,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -26780,7 +26780,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/worldCircuit/WorldCircuitService.processExhibitionResult.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -26802,7 +26802,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/worldCircuit/academyBuild.test.ts": {
-      "assertionAny": 5,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -26846,7 +26846,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/helpers/__audit_verification.test.ts": {
-      "assertionAny": 4,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 3,
@@ -26868,7 +26868,7 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/helpers/__boutTestHelpers.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -26929,7 +26929,7 @@
       "argumentCheckedInvocation": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 105,
+      "expectCalls": 113,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -27022,14 +27022,14 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/hooks/useCalendarActions.test.tsx": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
       "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
-      "anyTypeReference": 1,
+      "anyTypeReference": 0,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
       "nonNullAssertion": 0,
@@ -27066,10 +27066,10 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/hooks/useFinancesData.test.tsx": {
-      "assertionAny": 5,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
-      "unknownDoubleAssertion": 1,
+      "unknownDoubleAssertion": 0,
       "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
@@ -27088,10 +27088,10 @@
       "localFactoryDefinitions": 2
     },
     "tests/unit/hooks/useKenshoData.test.tsx": {
-      "assertionAny": 7,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
-      "unknownDoubleAssertion": 1,
+      "unknownDoubleAssertion": 0,
       "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
@@ -27107,7 +27107,7 @@
       "toBeDefinedRedundantNarrowing": 0,
       "expectCalls": 8,
       "soleToBeDefinedFile": 0,
-      "localFactoryDefinitions": 3
+      "localFactoryDefinitions": 1
     },
     "tests/unit/hooks/useKeyboardShortcuts.test.tsx": {
       "assertionAny": 0,
@@ -27154,10 +27154,10 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/hooks/useRosterData.test.tsx": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
-      "unknownDoubleAssertion": 1,
+      "unknownDoubleAssertion": 0,
       "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
@@ -27198,7 +27198,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/hooks/useSaveSlotManager.test.tsx": {
-      "assertionAny": 5,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -27286,7 +27286,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/hooks/useTrainingProfile.test.tsx": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 1,
@@ -27682,14 +27682,14 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/pages/BanzukePage.test.tsx": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
       "anyParameter": 6,
       "anyVariableOrProperty": 0,
       "anyReturn": 1,
-      "anyTypeReference": 2,
+      "anyTypeReference": 1,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
       "nonNullAssertion": 3,
@@ -27726,14 +27726,14 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/pages/CandidatePoolPage.test.tsx": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
       "anyParameter": 9,
       "anyVariableOrProperty": 0,
       "anyReturn": 1,
-      "anyTypeReference": 2,
+      "anyTypeReference": 1,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
       "nonNullAssertion": 1,
@@ -27748,13 +27748,13 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/pages/Dashboard.succession.test.tsx": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
-      "anyParameter": 3,
+      "anyParameter": 2,
       "anyVariableOrProperty": 0,
-      "anyReturn": 2,
+      "anyReturn": 1,
       "anyTypeReference": 1,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
@@ -27770,14 +27770,14 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/pages/EconomyPage.test.tsx": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
       "anyParameter": 7,
       "anyVariableOrProperty": 0,
       "anyReturn": 1,
-      "anyTypeReference": 2,
+      "anyTypeReference": 1,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
       "nonNullAssertion": 1,
@@ -27814,14 +27814,14 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/pages/HallOfFamePage.test.tsx": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
       "anyParameter": 15,
       "anyVariableOrProperty": 0,
       "anyReturn": 1,
-      "anyTypeReference": 2,
+      "anyTypeReference": 1,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
       "nonNullAssertion": 1,
@@ -27858,7 +27858,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/pages/HistoryDashboard.retiredSummary.test.tsx": {
-      "assertionAny": 3,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 1,
@@ -27880,7 +27880,7 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/pages/HistoryDashboard.test.tsx": {
-      "assertionAny": 4,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -27902,7 +27902,7 @@
       "localFactoryDefinitions": 3
     },
     "tests/unit/pages/HistoryPage.test.tsx": {
-      "assertionAny": 8,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -27924,7 +27924,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/pages/InjuryRecoveryPage.domainsGate.test.tsx": {
-      "assertionAny": 3,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -27946,14 +27946,14 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/pages/MyosekiMarketPage.test.tsx": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
-      "anyParameter": 2,
+      "anyParameter": 0,
       "anyVariableOrProperty": 0,
-      "anyReturn": 3,
-      "anyTypeReference": 4,
+      "anyReturn": 1,
+      "anyTypeReference": 1,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
       "nonNullAssertion": 1,
@@ -28078,14 +28078,14 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/pages/RivalriesPage.test.tsx": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
-      "anyParameter": 4,
+      "anyParameter": 3,
       "anyVariableOrProperty": 0,
-      "anyReturn": 1,
-      "anyTypeReference": 5,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
       "nonNullAssertion": 1,
@@ -28144,14 +28144,14 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/pages/StaffPage.test.tsx": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
       "anyParameter": 21,
       "anyVariableOrProperty": 0,
       "anyReturn": 1,
-      "anyTypeReference": 2,
+      "anyTypeReference": 1,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
       "nonNullAssertion": 1,
@@ -28166,14 +28166,14 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/pages/TalentPoolPage.test.tsx": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
       "anyParameter": 9,
       "anyVariableOrProperty": 0,
       "anyReturn": 1,
-      "anyTypeReference": 2,
+      "anyTypeReference": 1,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
       "nonNullAssertion": 1,
@@ -28188,11 +28188,11 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/pages/TrendsPage.test.tsx": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
-      "anyParameter": 3,
+      "anyParameter": 2,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
       "anyTypeReference": 0,
@@ -28210,7 +28210,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/pages/WeeklyDigestPage.test.tsx": {
-      "assertionAny": 4,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -28320,7 +28320,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/presenters/PerceptionPresenter.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -28386,7 +28386,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/presenters/avatarPropagation.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -28408,14 +28408,14 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/presenters/banzukeUI.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
       "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
-      "anyTypeReference": 4,
+      "anyTypeReference": 0,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
       "nonNullAssertion": 0,
@@ -28452,7 +28452,7 @@
       "localFactoryDefinitions": 2
     },
     "tests/unit/presenters/bashoUI.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 4,
@@ -28628,7 +28628,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/presenters/digestTrainingTitle.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -28738,7 +28738,7 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/presenters/exhibitionProjections.test.ts": {
-      "assertionAny": 3,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -28760,14 +28760,14 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/presenters/governanceProjections.test.ts": {
-      "assertionAny": 4,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
-      "unknownDoubleAssertion": 2,
+      "unknownDoubleAssertion": 0,
       "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 1,
-      "anyTypeReference": 1,
+      "anyTypeReference": 0,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
       "nonNullAssertion": 0,
@@ -28804,7 +28804,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/presenters/heyaUI.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -28826,14 +28826,14 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/presenters/historyCohortProjections.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
       "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
-      "anyTypeReference": 1,
+      "anyTypeReference": 0,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
       "nonNullAssertion": 0,
@@ -28914,14 +28914,14 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/presenters/npcAgentProjections.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
       "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
-      "anyTypeReference": 2,
+      "anyTypeReference": 0,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
       "nonNullAssertion": 0,
@@ -28936,7 +28936,7 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/presenters/officialsProjections.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -28980,7 +28980,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/presenters/projections/bashoProjections.nakabi.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -29068,14 +29068,14 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/presenters/projections/historyProjections.cohorts.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
       "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
-      "anyTypeReference": 1,
+      "anyTypeReference": 0,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
       "nonNullAssertion": 2,
@@ -29090,14 +29090,14 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/presenters/projections/recapProjections.kachiNokori.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
       "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
-      "anyTypeReference": 1,
+      "anyTypeReference": 0,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
       "nonNullAssertion": 0,
@@ -29134,14 +29134,14 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/presenters/recapKihakuProjections.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
       "anyParameter": 0,
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
-      "anyTypeReference": 1,
+      "anyTypeReference": 0,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
       "nonNullAssertion": 0,
@@ -29156,7 +29156,7 @@
       "localFactoryDefinitions": 1
     },
     "tests/unit/presenters/recapProjections.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -29332,7 +29332,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/presenters/rikishiUI.test.ts": {
-      "assertionAny": 3,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 8,
@@ -29376,7 +29376,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/presenters/rivalriesProjections.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -29530,7 +29530,7 @@
       "localFactoryDefinitions": 3
     },
     "tests/unit/presenters/tsukebitoProjections.test.ts": {
-      "assertionAny": 3,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -29552,7 +29552,7 @@
       "localFactoryDefinitions": 2
     },
     "tests/unit/presenters/uiDigest.test.ts": {
-      "assertionAny": 1,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 18,
@@ -29684,7 +29684,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/presenters/youthAcademyProjections.test.ts": {
-      "assertionAny": 3,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -29970,7 +29970,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/store/commandQueue.test.ts": {
-      "assertionAny": 4,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -29992,7 +29992,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/store/commandRejection.test.ts": {
-      "assertionAny": 3,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -30080,7 +30080,7 @@
       "localFactoryDefinitions": 0
     },
     "tests/unit/store/gameStore.test.ts": {
-      "assertionAny": 2,
+      "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
@@ -30146,5 +30146,5 @@
       "localFactoryDefinitions": 0
     }
   },
-  "generatedAt": "2026-12-18T14:08:35.779Z"
+  "generatedAt": "2026-12-18T17:38:09.717Z"
 }

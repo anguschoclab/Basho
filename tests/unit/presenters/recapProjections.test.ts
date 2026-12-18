@@ -4,6 +4,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { BashoResult, BoutResult, KeyBoutEntry, MatchSchedule } from "@/engine/types/basho";
 import type { DramaContext } from "@/engine/matchmaking/DramaMatchmaker";
 import { makeMockWorld, mockRikishi, makeMockBasho } from "@tests/unit/engine/utils";
+import type { Rank } from "@/engine/types/banzuke";
 
 function makeResult(overrides: Partial<BoutResult> = {}): BoutResult {
   return {
@@ -46,14 +47,14 @@ function makeMatch(
 
 function makeWorldWithBasho(
   matches: MatchSchedule[],
-  rikishiIds: { id: string; rank?: string; rankNumber?: number }[] = []
+  rikishiIds: { id: string; rank?: Rank; rankNumber?: number }[] = []
 ): WorldState {
   const world = makeMockWorld();
   for (const r of rikishiIds) {
     world.rikishi.set(
       r.id,
       mockRikishi(r.id, {
-        rank: (r.rank as any) ?? "maegashira",
+        rank: r.rank ?? "maegashira",
         rankNumber: r.rankNumber ?? 5,
       })
     );

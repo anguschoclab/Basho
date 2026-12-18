@@ -5,6 +5,14 @@
 // the first post-wizard click drops while the worker syncs, and the week
 // fast-forward resolves several basho days in a single tick.
 import { test, expect } from "@playwright/test";
+import type { WorldState } from "@/engine/types/world";
+
+declare global {
+  interface Window {
+    /** Debug handle the app exposes on window for e2e probing. */
+    __BASHO_WORLD__?: WorldState;
+  }
+}
 import { createNewGame, dismissOnboardingTour, readLiveWorldMeta } from "./helpers";
 
 test("Begin Bout on a pending player bout resolves it in the live game", async ({ page }) => {
@@ -38,7 +46,7 @@ test("Begin Bout on a pending player bout resolves it in the live game", async (
     .poll(
       () =>
         page.evaluate(() => {
-          const w = (window as any).__BASHO_WORLD__;
+          const w = window.__BASHO_WORLD__;
           return w?.competition?.basho ? w.competition.basho.matches?.length ?? 0 : 0;
         }),
       { timeout: 30000 }
@@ -53,7 +61,7 @@ test("Begin Bout on a pending player bout resolves it in the live game", async (
 
   const countResolved = () =>
     page.evaluate(() => {
-      const w = (window as any).__BASHO_WORLD__;
+      const w = window.__BASHO_WORLD__;
       const b = w?.competition?.basho;
       if (!b) return -1;
       return b.matches.filter((m: any) => m.day === b.day && m.result).length;

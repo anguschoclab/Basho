@@ -18,6 +18,7 @@ import { POLITICAL_FAVOR_ADVANCE_PAYOUT } from "@/constants/engine/economic";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
+import { assertDefined } from "@tests/helpers/assertions";
 
 // ── Setup ──────────────────────────────────────────────────────────────────
 
@@ -27,7 +28,7 @@ function makeWorld(heyaId = "h1", initialScore = 0): WorldState {
     governanceStatus: "good_standing",
   });
   const world = makeMockWorld();
-  (world as any).playerHeyaId = heyaId;
+  world.playerHeyaId = heyaId;
   world.heyas.set(heyaId, heya);
   return world;
 }
@@ -76,22 +77,25 @@ describe("reportScandal — governance log", () => {
     const world = makeWorld();
     const impact = reportScandal(world, "h1", "major", "betting");
     const updatedWorld = resolveImpacts(world, [impact]);
-    expect((updatedWorld as any).economy.governanceLog).toHaveLength(1);
-    expect((updatedWorld as any).economy.governanceLog[0].heyaId).toBe("h1");
+    const log = assertDefined(updatedWorld.economy.governanceLog);
+    expect(log).toHaveLength(1);
+    expect(log[0].heyaId).toBe("h1");
   });
 
   it("ruling records the correct scandalScoreDelta", () => {
     const world = makeWorld();
     const impact = reportScandal(world, "h1", "critical", "match fixing");
     const updatedWorld = resolveImpacts(world, [impact]);
-    expect((updatedWorld as any).economy.governanceLog[0].effects.scandalScoreDelta).toBe(30);
+    const log = assertDefined(updatedWorld.economy.governanceLog);
+    expect(log[0].effects.scandalScoreDelta).toBe(30);
   });
 
   it("ruling severity maps: critical→high, major→medium, minor→low", () => {
     const world = makeWorld();
     const impact = reportScandal(world, "h1", "critical", "critical event");
     const updatedWorld = resolveImpacts(world, [impact]);
-    expect((updatedWorld as any).economy.governanceLog[0].severity).toBe("high");
+    const log = assertDefined(updatedWorld.economy.governanceLog);
+    expect(log[0].severity).toBe("high");
   });
 });
 
@@ -164,7 +168,7 @@ describe("phase01_week_governance — status threshold transitions", () => {
 
   it("handles multiple heyas independently", () => {
     const world = makeMockWorld();
-    (world as any).playerHeyaId = "h1";
+    world.playerHeyaId = "h1";
     world.heyas.set(
       "h1",
       makeMockHeya("h1", { scandalScore: 31, governanceStatus: "good_standing" })

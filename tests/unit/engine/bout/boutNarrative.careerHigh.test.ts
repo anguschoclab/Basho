@@ -6,6 +6,7 @@ import type { BoutResult, BashoName } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { CareerSnapshot } from "@/engine/types/history";
+import type { Rank } from "@/engine/types/banzuke";
 
 function makeBoutResult(overrides: Partial<BoutResult> = {}): BoutResult {
   return {
@@ -45,14 +46,14 @@ function getPreBoutLines(result: BoutResult) {
   return (result.pbpLines ?? []).filter((l) => l.phase === "pre_bout");
 }
 
-function makeCareerSnap(rank: string, rankNumber: number): CareerSnapshot {
+function makeCareerSnap(rank: Rank, rankNumber: number): CareerSnapshot {
   return {
     id: `snap-${rank}-${rankNumber}`,
     bashoId: "hatsu-2024",
     year: 2024,
     month: 1,
     bashoName: "hatsu",
-    rank: rank as any,
+    rank,
     division: "makuuchi",
     rankNumber,
     side: "east",

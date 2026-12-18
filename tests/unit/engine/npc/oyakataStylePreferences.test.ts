@@ -5,11 +5,21 @@ import {
 } from "@/engine/npc/personas/oyakataStylePreferences";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { CombatArchetype, Style } from "@/engine/types/combat";
+import { mockRikishi } from "@tests/unit/engine/utils";
+import { assertDefined } from "@tests/helpers/assertions";
+
+// Complete CombatProfile sourced from the canonical rikishi fixture, with the
+// familyPreferences the test exercises overridden. The hand-rolled partials hid
+// missing grip/behavior fields behind casts.
+function makeCombatProfile(familyPreferences: { push: number; belt: number; trick: number; speed: number }) {
+  const base = assertDefined(mockRikishi("donor").combatProfile, "canonical combat profile");
+  return { ...base, familyPreferences };
+}
 
 describe("getOyakataStyleProfile — innovator includes defensive", () => {
   it("innovator philosophy lists defensive as a preferred archetype", () => {
     const world = MockFactory.createWorld({
-      runtime: { postBashoMeta: { metaBias: "oshi" } as any },
+      runtime: { postBashoMeta: { metaBias: "oshi", bashoNumber: 1, yushoStyle: "oshi", recognitionEligibleWeek: 1 } },
     });
     const oyakata = MockFactory.createOyakata("oyakata-test", {
       archetype: "scientist",
@@ -71,10 +81,7 @@ describe("scoreRecruitForOyakata — defensive scores well for innovator", () =>
       style: "hybrid" as Style,
       perceivedTalent: 500,
       weightPotentialKg: 120,
-      combatProfile: {
-        archetype: "oshi",
-        familyPreferences: { push: 1, belt: 1, trick: 1, speed: 1 },
-      } as any,
+      combatProfile: makeCombatProfile({ push: 1, belt: 1, trick: 1, speed: 1 }),
     };
 
     const speedsterCandidate = {
@@ -82,10 +89,7 @@ describe("scoreRecruitForOyakata — defensive scores well for innovator", () =>
       style: "oshi" as Style,
       perceivedTalent: 500,
       weightPotentialKg: 120,
-      combatProfile: {
-        archetype: "oshi",
-        familyPreferences: { push: 1, belt: 1, trick: 1, speed: 1 },
-      } as any,
+      combatProfile: makeCombatProfile({ push: 1, belt: 1, trick: 1, speed: 1 }),
     };
 
     const oyakata = MockFactory.createOyakata("strat-test", { archetype: "strategist" });

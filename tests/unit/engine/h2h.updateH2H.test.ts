@@ -49,13 +49,13 @@ describe("updateH2H", () => {
     const winner = MockFactory.createRikishi({
       id: "w1",
       h2h: {
-        l1: { wins: 2, losses: 0, streak: 2, lastMatch: null as any },
+        l1: { wins: 2, losses: 0, streak: 2, lastMatch: null },
       },
     });
     const loser = MockFactory.createRikishi({
       id: "l1",
       h2h: {
-        w1: { wins: 0, losses: 2, streak: -2, lastMatch: null as any },
+        w1: { wins: 0, losses: 2, streak: -2, lastMatch: null },
       },
     });
 
@@ -77,13 +77,13 @@ describe("updateH2H", () => {
     const winner = MockFactory.createRikishi({
       id: "w1",
       h2h: {
-        l1: { wins: 1, losses: 2, streak: -2, lastMatch: null as any },
+        l1: { wins: 1, losses: 2, streak: -2, lastMatch: null },
       },
     });
     const loser = MockFactory.createRikishi({
       id: "l1",
       h2h: {
-        w1: { wins: 2, losses: 1, streak: 2, lastMatch: null as any },
+        w1: { wins: 2, losses: 1, streak: 2, lastMatch: null },
       },
     });
 

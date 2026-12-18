@@ -304,13 +304,13 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
   }
 
   await page.waitForFunction(
-    ({ personId, heyaId }) => {
+    ({ personId, heyaId }: { personId: string; heyaId: string }) => {
       const win = window as unknown as { __BASHO_STORE__?: any; __BASHO_WORLD__?: any };
       const w = win.__BASHO_STORE__?.getState?.().workerWorld ?? win.__BASHO_WORLD__ ?? null;
       const culture = w?.narrative.culture?.heyas?.[heyaId];
       const scheduled = Object.values(culture?.scheduledActions ?? {}).find(
-        (a: any) => a.targetPersonId === personId
-      ) as any;
+        (a: { targetPersonId?: string }) => a.targetPersonId === personId
+      ) as { status?: string } | undefined;
       const birthdayReceipt = Object.keys(culture?.receipts ?? {}).some((key) =>
         key.startsWith(`auto:birthday:${personId}:`)
       );

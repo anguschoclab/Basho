@@ -33,12 +33,12 @@ function makeBashoWorldForPromotion(opts: {
     bashoName: "hatsu",
     yusho: opts.isYushoThisBasho ? opts.ozekiId : "someone-else",
     junYusho: opts.isJunYushoThisBasho ? [opts.ozekiId] : [],
-    ginoSho: "none",
-    shukunsho: "none",
-    kantosho: "none",
-    stats: [],
+    ginoSho: [],
+    shukunsho: [],
+    kantosho: [],
     id: "basho-1",
-  } as any);
+    prizes: { yushoAmount: 0, specialPrizes: 0 },
+  });
 
   const ozeki = mockRikishi(opts.ozekiId, {
     rank: "ozeki",
@@ -65,7 +65,7 @@ function makeBashoWorldForPromotion(opts: {
         weight: 140,
         momentum: 0,
       },
-    ] as any,
+    ],
   });
   world.rikishi.set(opts.ozekiId, ozeki);
   world.activeRikishiIds.add(opts.ozekiId);

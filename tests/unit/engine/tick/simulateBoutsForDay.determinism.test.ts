@@ -4,6 +4,7 @@ import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { toKeyedMap } from "@/engine/utils/index";
 import type { MatchSchedule } from "@/engine/types/basho";
+import { makeMockBasho } from "@tests/unit/engine/utils";
 
 function world() {
   const mk = (id: string, side: "east" | "west") =>
@@ -48,7 +49,7 @@ function world() {
     rikishi,
     playerHeyaId: "h1",
     cyclePhase: "active_basho",
-    currentBasho: {
+    currentBasho: makeMockBasho({
       id: "b1",
       year: 2026,
       bashoNumber: 1,
@@ -56,8 +57,7 @@ function world() {
       day: 1,
       matches,
       standings,
-      isActive: true,
-    } as any,
+    }),
   });
 }
 

@@ -85,7 +85,7 @@ describe("generateBoutNarrative — tournament day context (T18)", () => {
       ["r-east", { wins: 5, losses: 0 }],
       ["r-west", { wins: 3, losses: 2 }],
     ]);
-    const basho = makeMockBasho({ day: 5, standings: standings as any });
+    const basho = makeMockBasho({ day: 5, standings: standings });
     const world = makeBoutWorld(east, west, { currentBasho: basho });
     const result = makeBoutResult();
     generateBoutNarrative(result, east, west, BASHO, 5, "seed-leaderboard", world);

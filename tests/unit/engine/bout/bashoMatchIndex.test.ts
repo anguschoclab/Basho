@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { buildBashoMatchIndex } from "@/engine/bout/bashoMatchIndex";
 import type { MatchSchedule, BashoState } from "@/engine/types/basho";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { mockBoutResult } from "@tests/unit/engine/utils";
 
 function makeMatch(boutId: string, day: number, eastId = "east", westId = "west"): MatchSchedule {
   return { boutId, day, eastRikishiId: eastId, westRikishiId: westId };
@@ -69,7 +70,7 @@ describe("Basho match index (B1.4)", () => {
 
   it("handles matches with results (includes all matches, not just unplayed)", () => {
     const m1 = makeMatch("b1", 1);
-    m1.result = {
+    m1.result = mockBoutResult({
       boutId: "b1",
       winner: "east",
       winnerRikishiId: "east",
@@ -86,7 +87,7 @@ describe("Basho match index (B1.4)", () => {
       momentumScore: 0,
       inBoutInjury: null,
       isTimeout: false,
-    } as any;
+    });
     const m2 = makeMatch("b2", 1);
     const basho = makeBasho([m1, m2]);
     const index = buildBashoMatchIndex(basho);

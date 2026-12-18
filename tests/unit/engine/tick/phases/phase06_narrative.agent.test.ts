@@ -151,15 +151,22 @@ describe("phase06_narrative — narrative agent surfacing", () => {
           version: "1.0.0",
           log: [
             {
+              id: "evt-retire-r2",
               type: "RETIREMENT_ANNOUNCED",
               category: "career",
               data: { rikishiId: "r2" },
               rikishiId: "r2",
               week: 5,
+              year: 2026,
+              phase: "weekly",
+              importance: "notable",
+              scope: "rikishi",
+              title: "Retirement announced",
+              summary: "r2 announces retirement",
             },
           ],
           dedupe: {},
-        } as any,
+        },
       },
     });
     const impact = phase06_narrative(world);
@@ -226,7 +233,7 @@ describe("phase06_narrative — narrative agent surfacing", () => {
     const impact = phase06_narrative(world);
     const narrativeEvents = impact.events?.filter((e) => e.category === "narrative") ?? [];
     for (const evt of narrativeEvents) {
-      const data = evt.data as any;
+      const data = evt.data;
       if (data?.title) expect(data.title).not.toContain("[MISSING:");
       if (data?.summary) expect(data.summary).not.toContain("[MISSING:");
     }

@@ -77,19 +77,18 @@ vi.mock("@/components/training/InjuryRiskHeatmap", () => ({
 import { useGame } from "@/state/game/useGame";
 import { BardEngine } from "@/engine/bard/BardEngine";
 import InjuryRecoveryPage from "@/pages/InjuryRecoveryPage";
+import { makeMockWorld, makeMockHeya, mockRikishi } from "@tests/unit/engine/utils";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 function makeWorld() {
-  return {
+  return makeMockWorld({
     year: 2025,
     week: 1,
-    seed: "test",
-    rng: { int: () => 0 } as any,
-    heyas: new Map([["h1", { id: "h1", name: "Test Heya", rikishiIds: ["r1"] }]]),
+    heyas: new Map([["h1", makeMockHeya("h1", { name: "Test Heya", rikishiIds: ["r1"] })]]),
     rikishi: new Map([
       [
         "r1",
-        {
-          id: "r1",
+        mockRikishi("r1", {
           shikona: "Test Rikishi",
           rank: "yokozuna",
           isRetired: false,
@@ -98,10 +97,10 @@ function makeWorld() {
           injuryWeeksRemaining: 3,
           condition: 80,
           fatigue: 20,
-        },
+        }),
       ],
     ]),
-  } as any;
+  });
 }
 
 describe("InjuryRecoveryPage — domains gate", () => {
@@ -109,10 +108,12 @@ describe("InjuryRecoveryPage — domains gate", () => {
     BardEngine.resetCache();
     BardEngine.resetDomains();
     vi.clearAllMocks();
-    vi.mocked(useGame).mockReturnValue({
-      state: { world: makeWorld() },
-      updateWorld: vi.fn(),
-    } as any);
+    vi.mocked(useGame).mockReturnValue(
+      malformedInput<ReturnType<typeof useGame>>(
+        { state: { world: makeWorld() }, updateWorld: vi.fn() },
+        "page test mocks only the state/updateWorld channels of useGame"
+      )
+    );
   });
 
   it("renders a loading fallback (not blank injury summary) when domains are not loaded", () => {

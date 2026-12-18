@@ -2,28 +2,28 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { issueGovernanceRuling } from "@/engine/governance/services/ScandalService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { WorldState } from "@/engine/types/world";
+import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
 
 describe("issueGovernanceRuling", () => {
   let mockWorld: WorldState;
 
   beforeEach(() => {
-    mockWorld = {
+    mockWorld = makeMockWorld({
       heyas: new Map([
-        ["heya1", { id: "heya1", name: "Heya 1", scandalScore: 20, politicalCapital: 50 } as any],
+        ["heya1", makeMockHeya("heya1", { name: "Heya 1", scandalScore: 20, politicalCapital: 50 })],
       ]),
-      economy: {
-        governanceLog: [
-          {
-            id: "ruling1",
-            heyaId: "heya1",
-            reason: "Test event",
-            type: "warning",
-            severity: "medium",
-            effects: { scandalScoreDelta: 10 },
-          },
-        ],
+    });
+    mockWorld.economy.governanceLog = [
+      {
+        id: "ruling1",
+        date: "2025-01-01",
+        heyaId: "heya1",
+        reason: "Test event",
+        type: "warning",
+        severity: "medium",
+        effects: { scandalScoreDelta: 10 },
       },
-    } as any;
+    ];
   });
 
   it("updates the ruling with the player severity and response", () => {

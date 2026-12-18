@@ -41,11 +41,14 @@ function makeBody(overrides: Partial<PhysicalBody> = {}): PhysicalBody {
 function makeEngineState(
   eastOverrides: Partial<PhysicalBody> = {},
   westOverrides: Partial<PhysicalBody> = {},
-  phase: "push_battle" | "belt_battle" | "edge_crisis" = "push_battle"
+  phase: "push_battle" | "belt_battle" = "push_battle"
 ): EngineStateV2 {
   return {
     tick: 10,
-    phase: { tag: phase, state: makePushState() } as any,
+    phase:
+      phase === "belt_battle"
+        ? { tag: "belt_battle", state: makeBeltState(), push: makePushState() }
+        : { tag: "push_battle", state: makePushState() },
     east: makeBody({ leadingFootX: 0.7, ...eastOverrides }),
     west: makeBody({ leadingFootX: -0.7, ...westOverrides }),
     grappleState: {

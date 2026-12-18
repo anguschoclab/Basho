@@ -11,12 +11,10 @@ import {
 } from "@/constants/engine/governanceExtended";
 import { ELECTION_POLITICAL_CAPITAL_GAIN } from "@/constants/engine/governance";
 
-function extractEvents(impact: StateImpact): any[] {
-  let events = (impact as any).events || [];
-  if (!events.length && (impact as any).impacts) {
-    events = (impact as any).impacts.flatMap((i: any) => i.events || []);
-  }
-  return events;
+// phase01_week_governance returns a plain StateImpact — events live directly
+// on the impact; the historical .impacts fallback was dead defensive code.
+function extractEvents(impact: StateImpact): NonNullable<StateImpact["events"]> {
+  return impact.events ?? [];
 }
 
 describe("phase01_week_governance", () => {

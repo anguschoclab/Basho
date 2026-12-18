@@ -3,10 +3,13 @@ import { checkYokozunaPromotions } from "@/engine/lifecycle/BashoHistory";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { mockRikishi } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import type { Rank } from "@/engine/types/banzuke";
+import type { RikishiHistoryEntry } from "@/engine/history/historyIndex";
 
 describe("checkYokozunaPromotions", () => {
   function createMockWorld(opts: {
-    rikishiEntries: Array<{ id: string; rank?: string; heat?: number; history?: any[] }>;
+    rikishiEntries: Array<{ id: string; rank?: Rank; heat?: number; history?: RikishiHistoryEntry[] }>;
     activeIds?: string[];
     historyIndex?: any;
   }): WorldState {
@@ -15,7 +18,7 @@ describe("checkYokozunaPromotions", () => {
       rikishi.set(
         entry.id,
         mockRikishi(entry.id, {
-          rank: (entry.rank as any) ?? "maegashira",
+          rank: entry.rank ?? "maegashira",
           shikona: `Rikishi-${entry.id}`,
           heyaId: "heya-1",
         })
@@ -39,18 +42,23 @@ describe("checkYokozunaPromotions", () => {
       if (entry.heat !== undefined) mediaHeat[entry.id] = entry.heat;
     }
 
-    return {
-      year: 2025,
-      rikishi,
-      activeRikishiIds,
-      history: { ledger: [], historyIndex },
-      economy: {
-        mediaState: {
-          mediaHeat,
-          heyaPressure: {},
-        } as any,
-      },
-    } as unknown as WorldState;
+    const world = makeMockWorld({ rikishi, activeRikishiIds });
+    world.history.historyIndex = historyIndex;
+    world.economy.mediaState = {
+      version: "1.0.0",
+      headlines: [],
+      mediaHeat: { ...mediaHeat },
+      heyaPressure: {},
+      bashoStreaks: {},
+      streakHeadlinesFired: {},
+      promoWatchFired: {},
+      retirementWatchFired: {},
+      titleRaceDayFired: {},
+      injuryWithdrawalFired: {},
+      mediaHeatHistory: {},
+      absenceAnnouncements: [],
+    };
+    return world;
   }
 
   it("returns early when historyIndex is missing", () => {
@@ -87,8 +95,8 @@ describe("checkYokozunaPromotions", () => {
           rank: "ozeki",
           heat: 80,
           history: [
-            { bashoKey: "2024-6", yusho: true },
-            { bashoKey: "2025-1", yusho: true },
+            { bashoKey: "2024-6", year: 2024, bashoNumber: 6, rikishiId: "oz-1", yusho: true },
+            { bashoKey: "2025-1", year: 2025, bashoNumber: 1, rikishiId: "oz-1", yusho: true },
           ],
         },
         { id: "mk-1", rank: "maegashira", heat: 90 },
@@ -113,8 +121,8 @@ describe("checkYokozunaPromotions", () => {
           rank: "ozeki",
           heat: 80,
           history: [
-            { bashoKey: "2024-6", yusho: true },
-            { bashoKey: "2025-1", yusho: true },
+            { bashoKey: "2024-6", year: 2024, bashoNumber: 6, rikishiId: "oz-1", yusho: true },
+            { bashoKey: "2025-1", year: 2025, bashoNumber: 1, rikishiId: "oz-1", yusho: true },
           ],
         },
         {
@@ -122,15 +130,15 @@ describe("checkYokozunaPromotions", () => {
           rank: "ozeki",
           heat: 80,
           history: [
-            { bashoKey: "2024-6", yusho: true },
-            { bashoKey: "2025-1", yusho: true },
+            { bashoKey: "2024-6", year: 2024, bashoNumber: 6, rikishiId: "oz-1", yusho: true },
+            { bashoKey: "2025-1", year: 2025, bashoNumber: 1, rikishiId: "oz-1", yusho: true },
           ],
         },
         {
           id: "oz-3",
           rank: "ozeki",
           heat: 80,
-          history: [{ bashoKey: "2025-1", yusho: true }],
+          history: [{ bashoKey: "2025-1", year: 2025, bashoNumber: 1, rikishiId: "oz-1", yusho: true }],
         },
       ],
     });
@@ -152,7 +160,7 @@ describe("checkYokozunaPromotions", () => {
           id: "oz-1",
           rank: "ozeki",
           heat: 80,
-          history: [{ bashoKey: "2025-1", yusho: true }],
+          history: [{ bashoKey: "2025-1", year: 2025, bashoNumber: 1, rikishiId: "oz-1", yusho: true }],
         },
       ],
     });
@@ -173,8 +181,8 @@ describe("checkYokozunaPromotions", () => {
           rank: "ozeki",
           heat: 80,
           history: [
-            { bashoKey: "2024-6", yusho: true },
-            { bashoKey: "2025-1", yusho: true },
+            { bashoKey: "2024-6", year: 2024, bashoNumber: 6, rikishiId: "oz-1", yusho: true },
+            { bashoKey: "2025-1", year: 2025, bashoNumber: 1, rikishiId: "oz-1", yusho: true },
           ],
         },
       ],
@@ -197,8 +205,8 @@ describe("checkYokozunaPromotions", () => {
           rank: "ozeki",
           heat: 50,
           history: [
-            { bashoKey: "2024-6", yusho: true },
-            { bashoKey: "2025-1", yusho: true },
+            { bashoKey: "2024-6", year: 2024, bashoNumber: 6, rikishiId: "oz-1", yusho: true },
+            { bashoKey: "2025-1", year: 2025, bashoNumber: 1, rikishiId: "oz-1", yusho: true },
           ],
         },
       ],
@@ -221,8 +229,8 @@ describe("checkYokozunaPromotions", () => {
           rank: "ozeki",
           heat: 80,
           history: [
-            { bashoKey: "2024-6", yusho: true },
-            { bashoKey: "2025-1", yusho: true },
+            { bashoKey: "2024-6", year: 2024, bashoNumber: 6, rikishiId: "oz-1", yusho: true },
+            { bashoKey: "2025-1", year: 2025, bashoNumber: 1, rikishiId: "oz-1", yusho: true },
           ],
         },
       ],
@@ -246,8 +254,8 @@ describe("checkYokozunaPromotions", () => {
           rank: "ozeki",
           heat: 80,
           history: [
-            { bashoKey: "2024-6", yusho: true, junYusho: false },
-            { bashoKey: "2025-1", yusho: false, junYusho: true },
+            { bashoKey: "2024-6", year: 2024, bashoNumber: 6, rikishiId: "oz-1", yusho: true, junYusho: false },
+            { bashoKey: "2025-1", year: 2025, bashoNumber: 1, rikishiId: "oz-1", yusho: false, junYusho: true },
           ],
         },
       ],

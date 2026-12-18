@@ -113,7 +113,7 @@ afterEach(() => {
 
 function makeWorld(month = 1) {
   return makeMockWorld({
-    calendar: { currentWeek: 1, month } as any,
+    calendar: { currentWeek: 1, month },
   });
 }
 

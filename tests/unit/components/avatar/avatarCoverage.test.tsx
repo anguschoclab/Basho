@@ -27,6 +27,7 @@ import type { Oyakata } from "@/engine/types/oyakata";
 import type { RivalryPairState } from "@/constants/engine/rivalry";
 import type { TsukebitoProjection } from "@/presenters/projections/tsukebitoProjections";
 import type { WorldState } from "@/engine/types/world";
+import { mockRikishi } from "@tests/unit/engine/utils";
 
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
@@ -45,25 +46,21 @@ vi.mock("@/components/bookmark/BookmarkButton", () => ({
 // polished path and is why this gate read 0 on ~99% of generated rosters.
 const avatarSvgs = (c: HTMLElement | Document) => c.querySelectorAll("[data-avatar]");
 
-function rikishi(id: string, over: Partial<Rikishi> = {}): Rikishi {
-  return {
-    id,
+function rikishi(id: string, over: Parameters<typeof mockRikishi>[1] = {}): Rikishi {
+  return mockRikishi(id, {
     shikona: `Rikishi-${id}`,
     heyaId: "h1",
     nationality: "Japan",
-    birthYear: 2000,
-    age: 25,
     rank: "maegashira",
     rankNumber: 5,
     division: "makuuchi",
     side: "east",
     height: 180,
     weight: 140,
-    injured: false,
-    stats: { aggression: 50 } as any,
+    stats: { aggression: 50 },
     avatarConfig: generateAvatarIdentity({ seed: id, nationality: "Japan", role: "rikishi" }),
     ...over,
-  } as Rikishi;
+  });
 }
 
 function uiRikishi(id: string, over: Partial<UIRikishi> = {}): UIRikishi {

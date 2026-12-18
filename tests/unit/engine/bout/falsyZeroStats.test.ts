@@ -37,17 +37,13 @@ describe("applyRivalryToRikishi — falsy zero stat handling", () => {
     // Deliberate malformed input: legacy saves may lack stat fields —
     // exercises the DEFAULT_STAT_VALUE fallback path.
     const statsPartial: Partial<RikishiStats> = { ...r.stats };
-    for (const key of [
-      "power",
-      "speed",
-      "technique",
-      "mental",
-      "balance",
-      "stamina",
-      "aggression",
-    ] as const) {
-      delete statsPartial[key];
-    }
+    delete statsPartial.power;
+    delete statsPartial.speed;
+    delete statsPartial.technique;
+    delete statsPartial.mental;
+    delete statsPartial.balance;
+    delete statsPartial.stamina;
+    delete statsPartial.aggression;
     r.stats = malformedInput<RikishiStats>(
       statsPartial,
       "legacy save missing stat fields must fall back to DEFAULT_STAT_VALUE"

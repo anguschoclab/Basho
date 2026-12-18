@@ -2,6 +2,8 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 import { useSaveSlotManager } from "@/hooks/useSaveSlotManager";
 import type { SaveSlotInfo } from "@/engine/persistence/saveload";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
+import { makeMockWorld } from "@tests/unit/engine/utils";
 
 vi.mock("@/presenters/uiDigest", () => ({
   BASHO_CALENDAR: {
@@ -134,7 +136,7 @@ describe("useSaveSlotManager", () => {
   it("getBashoDisplay returns nameEn from BASHO_CALENDAR", () => {
     const props = makeProps();
     const { result } = renderHook(() => useSaveSlotManager(props));
-    expect(result.current.getBashoDisplay("hatsu" as any)).toBe("January");
+    expect(result.current.getBashoDisplay("hatsu")).toBe("January");
   });
 
   it("getBashoDisplay returns empty string for undefined", () => {
@@ -161,7 +163,7 @@ describe("useSaveSlotManager", () => {
 
   it("handleImportSave passes the imported world to loadWorldDirect — never regenerates via createWorld", async () => {
     const { importSave } = await import("@/presenters/actions");
-    const importedWorld = { seed: "seed-x", playerHeyaId: "heya-1", year: 2031 } as any;
+    const importedWorld = makeMockWorld({ seed: "seed-x", playerHeyaId: "heya-1", year: 2031 });
     vi.mocked(importSave).mockResolvedValue(importedWorld);
 
     const loadWorldDirect = vi.fn();
@@ -171,7 +173,11 @@ describe("useSaveSlotManager", () => {
     const { result } = renderHook(() => useSaveSlotManager(props));
 
     const file = new File(["{}"], "save.json", { type: "application/json" });
-    const event = { target: { files: [file], value: "" } } as any;
+    // DOM event seam: only target.files/target.value are consumed by the hook.
+    const event = malformedInput<React.ChangeEvent<HTMLInputElement>>(
+      { target: { files: [file], value: "" } },
+      "file-input test mocks only the files channel of the change event"
+    );
     await act(async () => {
       await result.current.handleImportSave(event);
     });
@@ -185,7 +191,7 @@ describe("useSaveSlotManager", () => {
 
   it("handleImportSave never falls back to createWorld — seed regeneration discards save progress", async () => {
     const { importSave } = await import("@/presenters/actions");
-    const importedWorld = { seed: "seed-y", playerHeyaId: "h1" } as any;
+    const importedWorld = makeMockWorld({ seed: "seed-y", playerHeyaId: "h1" });
     vi.mocked(importSave).mockResolvedValue(importedWorld);
 
     // Reproduces the buggy pre-fix MainMenu config: createWorld provided,
@@ -196,7 +202,11 @@ describe("useSaveSlotManager", () => {
     const { result } = renderHook(() => useSaveSlotManager(props));
 
     const file = new File(["{}"], "save.json", { type: "application/json" });
-    const event = { target: { files: [file], value: "" } } as any;
+    // DOM event seam: only target.files/target.value are consumed by the hook.
+    const event = malformedInput<React.ChangeEvent<HTMLInputElement>>(
+      { target: { files: [file], value: "" } },
+      "file-input test mocks only the files channel of the change event"
+    );
     await act(async () => {
       await result.current.handleImportSave(event);
     });

@@ -135,8 +135,8 @@ describe("Ozeki reclaim — updateBanzuke integration", () => {
       world.rikishi.set(
         e.rikishiId,
         mockRikishi(e.rikishiId, {
-          rank: e.position.rank as any,
-          division: e.division as any,
+          rank: e.position.rank,
+          division: e.division,
           heyaId: "heya-1",
         })
       );

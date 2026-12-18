@@ -116,7 +116,7 @@ describe("generateBoutNarrative — consecutive kachi-koshi (T15)", () => {
       currentBashoWins: 8,
       currentBashoLosses: 3,
     });
-    delete (east as any).consecutiveKachiKoshi;
+    delete east.consecutiveKachiKoshi;
     const west = mockRikishi("r-west", {
       shikona: "Beta",
       currentBashoWins: 3,

@@ -214,6 +214,8 @@ export interface NarrativeContext {
   heat?: number;
   /** Day number. */
   day?: number;
+  /** Basho location-name key (e.g. "hatsu") when the event is basho-scoped. */
+  bashoName?: string;
   /** Career phase of the rikishi for narrative context. */
   careerPhase?: string;
 

@@ -2,12 +2,13 @@ import { describe, it, expect } from "vitest";
 import { determineSpecialPrizes } from "@/engine/banzuke/specialPrizes";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { MatchSchedule } from "@/engine/types/basho";
+import type { Rank } from "@/engine/types/banzuke";
 
 describe("determineSpecialPrizes", () => {
-  const createRikishi = (id: string, rank: string): Rikishi =>
+  const createRikishi = (id: string, rank: Rank): Rikishi =>
     ({
       id,
-      rank: rank as any,
+      rank,
       division: "makuuchi",
     }) as Rikishi;
 

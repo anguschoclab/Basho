@@ -72,8 +72,8 @@ function buildWorldWithNpcHeyas(
     },
     recruitment: { npcScoutingPriorities: opts.existingPriorities ?? {} },
     economy: {},
-    rivalriesState: { pairs: {}, version: "1.0.0" } as any,
-  } as any);
+    rivalriesState: { pairs: {}, version: "1.0.0" },
+  });
 }
 
 function getProcessedHeyaIds(impact: ReturnType<typeof phase01_week_npc_ai>): Set<string> {
@@ -300,7 +300,7 @@ describe("NPC AI rotation", () => {
       world.rikishi = rikishiMap;
       world.activeRikishiIds = new Set(
         Array.from(rikishiMap.entries())
-          .filter(([, r]) => !(r as any)?.isRetired)
+          .filter(([, r]) => !r?.isRetired)
           .map(([k]) => k)
       );
 

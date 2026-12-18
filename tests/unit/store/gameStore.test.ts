@@ -81,7 +81,12 @@ describe("gameStore - pendingTick lifecycle", () => {
 
     emit(mockWorker, {
       type: "TICK_COMPLETED",
-      digest: { mockDigest: true } as any,
+      digest: {
+        time: { label: "test" },
+        headline: "",
+        counts: { trainingEvents: 0, injuries: 0, recoveries: 0, economy: 0, scouting: 0 },
+        sections: [],
+      },
     });
 
     expect(useGameStore.getState().worldSync.workerBusy).toBe(false);
@@ -158,7 +163,12 @@ describe("gameStore - pendingTick lifecycle", () => {
 
     emit(mockWorker, {
       type: "TICK_COMPLETED",
-      digest: { mockDigest: true } as any,
+      digest: {
+        time: { label: "test" },
+        headline: "",
+        counts: { trainingEvents: 0, injuries: 0, recoveries: 0, economy: 0, scouting: 0 },
+        sections: [],
+      },
     });
 
     expect(useGameStore.getState().worldSync.workerBusy).toBe(false);

@@ -19,7 +19,7 @@ describe("GO_ON_HOLIDAY worker command", () => {
     const config: HolidayConfig = {
       target: "nextWeek",
       gates: [],
-      delegationPolicy: { autoAccept: false, autoReject: false } as any,
+      delegationPolicy: "balanced",
       playerHeyaId: world.playerHeyaId ?? "",
     };
     const result = runHoliday(world, config);

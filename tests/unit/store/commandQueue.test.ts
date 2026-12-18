@@ -6,6 +6,13 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { useGameStore } from "@/state/stores/gameStore";
 import { createWorldSyncState, toWorldSyncSnapshot } from "@/state/game/worldSyncMachine";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
+
+// Worker seam: the store only calls postMessage on the worker — the partial
+// mock is a documented boundary escape, centralized here.
+function makeMockWorker(postMessage: ReturnType<typeof vi.fn>): Worker {
+  return malformedInput<Worker>({ postMessage }, "store test worker implements only the postMessage channel");
+}
 
 describe("Command queue (B4.1.3)", () => {
   beforeEach(() => {
@@ -20,7 +27,7 @@ describe("Command queue (B4.1.3)", () => {
   it("sendCommand rejects non-tick commands when pendingTick is true", () => {
     // Set up a mock worker
     const mockPostMessage = vi.fn();
-    const mockWorker = { postMessage: mockPostMessage } as any;
+    const mockWorker = makeMockWorker(mockPostMessage);
     useGameStore.setState({
       worker: mockWorker,
     });
@@ -37,7 +44,7 @@ describe("Command queue (B4.1.3)", () => {
 
   it("sendCommand allows non-tick commands when pendingTick is false", () => {
     const mockPostMessage = vi.fn();
-    const mockWorker = { postMessage: mockPostMessage } as any;
+    const mockWorker = makeMockWorker(mockPostMessage);
     useGameStore.setState({
       worker: mockWorker,
       worldSync: toWorldSyncSnapshot(createWorldSyncState()),
@@ -52,7 +59,7 @@ describe("Command queue (B4.1.3)", () => {
 
   it("sendCommand allows tick commands when pendingTick is false", () => {
     const mockPostMessage = vi.fn();
-    const mockWorker = { postMessage: mockPostMessage } as any;
+    const mockWorker = makeMockWorker(mockPostMessage);
     useGameStore.setState({
       worker: mockWorker,
       worldSync: toWorldSyncSnapshot(createWorldSyncState()),
@@ -64,7 +71,7 @@ describe("Command queue (B4.1.3)", () => {
 
   it("sendCommand rejects tick commands when pendingTick is true (existing behavior)", () => {
     const mockPostMessage = vi.fn();
-    const mockWorker = { postMessage: mockPostMessage } as any;
+    const mockWorker = makeMockWorker(mockPostMessage);
     useGameStore.setState({
       worker: mockWorker,
     });

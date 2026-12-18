@@ -261,7 +261,7 @@ describe("generateBoutNarrative — streak logic: currentWinStreak vs total wins
 
   it("B.9: streak_continued fires when currentWinStreak >= 3 (not total wins)", () => {
     const { world, east, west, result } = makeStreakWorld({
-      east: { currentWinStreak: 3, currentBashoWins: 5 } as any,
+      east: { currentWinStreak: 3, currentBashoWins: 5 },
       day: 7,
     });
     generateBoutNarrative(result, east, west, "hatsu" as BashoName, 7, "test-seed", world);
@@ -271,7 +271,7 @@ describe("generateBoutNarrative — streak logic: currentWinStreak vs total wins
 
   it("B.10: streak_continued does NOT fire when currentWinStreak < 3 even if total wins >= 3", () => {
     const { world, east, west, result } = makeStreakWorld({
-      east: { currentWinStreak: 1, currentBashoWins: 5 } as any,
+      east: { currentWinStreak: 1, currentBashoWins: 5 },
       day: 7,
     });
     generateBoutNarrative(result, east, west, "hatsu" as BashoName, 7, "test-seed", world);
@@ -284,7 +284,7 @@ describe("generateBoutNarrative — streak logic: currentWinStreak vs total wins
 
   it("B.11: streak_snapped fires when loser had currentWinStreak >= 3", () => {
     const { world, east, west, result } = makeStreakWorld({
-      west: { currentWinStreak: 3, currentBashoWins: 4 } as any,
+      west: { currentWinStreak: 3, currentBashoWins: 4 },
       day: 7,
     });
     generateBoutNarrative(result, east, west, "hatsu" as BashoName, 7, "test-seed", world);
@@ -294,7 +294,7 @@ describe("generateBoutNarrative — streak logic: currentWinStreak vs total wins
 
   it("B.12: loss_streak fires when currentLossStreak >= 3 and currentWinStreak === 0", () => {
     const { world, east, west, result } = makeStreakWorld({
-      west: { currentLossStreak: 3, currentBashoWins: 0, currentBashoLosses: 3 } as any,
+      west: { currentLossStreak: 3, currentBashoWins: 0, currentBashoLosses: 3 },
       day: 7,
     });
     generateBoutNarrative(result, east, west, "hatsu" as BashoName, 7, "test-seed", world);

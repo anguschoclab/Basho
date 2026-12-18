@@ -3,6 +3,8 @@ import { describe, it, expect, afterEach, vi } from "vitest";
 import { render, screen, cleanup } from "@testing-library/react";
 import * as GameContext from "@/state/game/useGame";
 import TrendsPage from "@/pages/TrendsPage";
+import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
+import { makeMockWorld, mockBashoResult, type MockWorldOverrides } from "@tests/unit/engine/utils";
 
 vi.mock("@/state/game/useGame");
 
@@ -41,13 +43,12 @@ vi.mock("@/presenters/reads", async (importOriginal) => ({
   getRikishi: () => undefined,
 }));
 
-function mockUseGame(world: any) {
-  vi.mocked(GameContext.useGame).mockReturnValue({
-    state: { world: world ? { competition: {}, ...world } : world },
-  } as any);
+function mockUseGame(overrides: MockWorldOverrides | null) {
+  const world = overrides ? makeMockWorld(overrides) : null;
+  vi.mocked(GameContext.useGame).mockReturnValue(mockGameContext({ state: { world } }));
 }
 
-const freshWorld = { meta: { tone: "classic" }, history: [] };
+const freshWorld: MockWorldOverrides = { history: [] };
 
 describe("TrendsPage", () => {
   afterEach(() => {
@@ -68,7 +69,7 @@ describe("TrendsPage", () => {
     mockTrends = [
       { basho: "Hatsu 26", tone: "classic", oshi: 33, yotsu: 34, hybrid: 33, topDrift: [] },
     ];
-    mockUseGame({ ...freshWorld, history: [{ bashoName: "hatsu", year: 2026 }] });
+    mockUseGame({ history: [mockBashoResult({ bashoName: "hatsu", year: 2026 })] });
     render(<TrendsPage />);
     expect(screen.queryByText("No tournaments recorded yet")).toBeNull();
     expect(screen.getByTestId("responsive-container")).toBeTruthy();

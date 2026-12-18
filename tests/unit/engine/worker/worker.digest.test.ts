@@ -21,12 +21,12 @@ if (!mockGlobal.self) {
 
 afterAll(() => {
   if (originalPostMessage === undefined) {
-    delete (globalThis as any).postMessage;
+    delete (globalThis as { postMessage?: unknown }).postMessage;
   } else {
     mockGlobal.postMessage = originalPostMessage;
   }
   if (originalOnmessage === undefined) {
-    delete (globalThis as any).onmessage;
+    delete (globalThis as { onmessage?: unknown }).onmessage;
   } else {
     mockGlobal.onmessage = originalOnmessage;
   }
@@ -77,7 +77,7 @@ describe("P2.2: Worker digest emission", () => {
   });
 
   it("TICK_DAY emits exactly 1 TICK_COMPLETED", async () => {
-    await sendCommand({ type: "START_WORLD", seed: "test-digest", playerHeyaId: "h1" } as any);
+    await sendCommand({ type: "START_WORLD", seed: "test-digest", playerHeyaId: "h1" });
     mockPostMessage.mockClear();
 
     await sendCommand({ type: "TICK_DAY" });
@@ -87,7 +87,7 @@ describe("P2.2: Worker digest emission", () => {
   });
 
   it("TICK_MULTIPLE_DAYS emits 1 TICK_COMPLETED (not per-day)", async () => {
-    await sendCommand({ type: "START_WORLD", seed: "test-digest2", playerHeyaId: "h1" } as any);
+    await sendCommand({ type: "START_WORLD", seed: "test-digest2", playerHeyaId: "h1" });
     mockPostMessage.mockClear();
 
     await sendCommand({ type: "TICK_MULTIPLE_DAYS", days: 3 });

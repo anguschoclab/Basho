@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { advanceOneDay, advanceDays, advanceDaysFast } from "@/engine/tick/tickDaily";
 import { enterPostBasho, enterInterim } from "@/engine/tick/phaseTransitions";
-import { makeMockWorld } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockBasho } from "@tests/unit/engine/utils";
 import * as pipelineRunner from "@/engine/tick/pipelineRunner";
 import { logger } from "@/engine/utils/Logger";
 
@@ -140,16 +140,13 @@ describe("tickDaily", () => {
         calendar: { month: 12, currentWeek: 52, currentDay: 31 },
         cyclePhase: "active_basho",
         runtime: { daysSinceLastWeeklyTick: 6 }, // weekly tick
-        currentBasho: {
+        currentBasho: makeMockBasho({
           id: "test-basho",
           year: 2025,
           bashoNumber: 6,
           bashoName: "kyushu",
           day: 15,
-          matches: [],
-          standings: new Map(),
-          isActive: true,
-        } as any,
+        }),
       });
 
       const nextWorld = advanceOneDay(world);

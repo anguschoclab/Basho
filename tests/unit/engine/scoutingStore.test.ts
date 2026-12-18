@@ -65,6 +65,7 @@ describe("scoutingStore - Logger integration", () => {
         experience: 50,
         aggression: 50,
         achievements: {
+          mochikyukinPoints: 0,
           kinboshiEarned: 0,
           ginboshiEarned: 0,
           kinboshiConceded: 0,
@@ -77,7 +78,7 @@ describe("scoutingStore - Logger integration", () => {
       favoredKimarite: [],
       weakAgainstStyles: [],
       combatProfile: {
-        archetype: "all_rounder",
+        archetype: "hybrid",
         familyPreferences: { push: 25, belt: 25, trick: 25, speed: 25 },
         preferredGrip: "none",
         preferredGripDepth: "standard",
@@ -91,7 +92,7 @@ describe("scoutingStore - Logger integration", () => {
           pushVelocityBonus: 0,
         },
       },
-    } as any);
+    });
 
     getOrCreateScouted(world, "existing-id");
 

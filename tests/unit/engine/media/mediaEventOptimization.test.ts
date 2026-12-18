@@ -2,34 +2,44 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { handleMediaEvent } from "@/engine/media/MediaEventService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { WorldState } from "@/engine/types/world";
+import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
 
 describe("handleMediaEvent — for...in optimization safety", () => {
   let mockWorld: WorldState;
 
   beforeEach(() => {
-    mockWorld = {
-      economy: {
-        mediaState: {
-          mediaHeat: { r1: 50, r2: 20 },
-          heyaPressure: { h1: 60, h2: 10 },
-        },
-        governanceLog: [
-          {
-            id: "e1",
-            heyaId: "h1",
-            reason: "test",
-            type: "warning",
-            severity: "medium",
-            effects: {},
-          },
-        ],
-      },
+mockWorld = makeMockWorld({
       heyas: new Map([
-        ["h1", { id: "h1", rikishiIds: ["r1"] }],
-        ["h2", { id: "h2", rikishiIds: ["r2"] }],
+        ["h1", makeMockHeya("h1", { rikishiIds: ["r1"] })],
+        ["h2", makeMockHeya("h2", { rikishiIds: ["r2"] })],
       ]),
       playerHeyaId: "h1",
-    } as any;
+    });
+    mockWorld.economy.mediaState = {
+      version: "1.0.0",
+      headlines: [],
+      mediaHeat: { r1: 50, r2: 20 },
+      heyaPressure: { h1: 60, h2: 10 },
+      bashoStreaks: {},
+      streakHeadlinesFired: {},
+      promoWatchFired: {},
+      retirementWatchFired: {},
+      titleRaceDayFired: {},
+      injuryWithdrawalFired: {},
+      mediaHeatHistory: {},
+      absenceAnnouncements: [],
+    };
+    mockWorld.economy.governanceLog = [
+      {
+        id: "e1",
+        date: "2025-01-01",
+        heyaId: "h1",
+        reason: "test",
+        type: "warning",
+        severity: "medium",
+        effects: {},
+      },
+    ];
   });
 
   it("does not iterate inherited properties (prototype pollution safety)", () => {

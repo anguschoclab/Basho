@@ -4,6 +4,8 @@ import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import * as GameContext from "@/state/game/useGame";
 import { RecruitingTab } from "@/components/scouting/RecruitingTab";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
+import { makeMockWorld, type MockWorldOverrides } from "@tests/unit/engine/utils";
 
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
@@ -90,10 +92,9 @@ function makeCandidate(id: string, overrides: any = {}): any {
   };
 }
 
-function mockUseGame(world: any | null) {
-  vi.mocked(GameContext.useGame).mockReturnValue({
-    state: { world },
-  } as any);
+function mockUseGame(overrides: MockWorldOverrides | null) {
+  const world = overrides ? makeMockWorld(overrides) : null;
+  vi.mocked(GameContext.useGame).mockReturnValue(mockGameContext({ state: { world } }));
 }
 
 function getCardOrder(): string[] {

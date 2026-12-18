@@ -15,12 +15,13 @@
  */
 import { describe, it, expect } from "vitest";
 import { getOrCreateScouted } from "@/engine/recruitment/scoutingStore";
+import { createScoutedView } from "@/engine/recruitment/ScoutingService";
 import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
 
 describe("scoutingStore read-path purity", () => {
   it("getOrCreateScouted does not create world.playerKnowledge on a world that lacks it", () => {
     const world = makeMockWorld({ playerHeyaId: "h1" });
-    delete (world as any).playerKnowledge;
+    delete world.recruitment.playerKnowledge;
     world.rikishi.set("r1", mockRikishi("r1", { heyaId: "other-heya" }));
 
     getOrCreateScouted(world, "r1");
@@ -33,9 +34,9 @@ describe("scoutingStore read-path purity", () => {
     const r1 = mockRikishi("r1", { heyaId: "other-heya" });
     world.rikishi.set("r1", r1);
 
-    const existingEntry = { rikishiId: "r1", marker: "original" } as any;
-    (world as any).playerKnowledge = { scouting: { r1: existingEntry } };
-    const tableBefore = (world as any).playerKnowledge.scouting;
+    const existingEntry = createScoutedView(1, r1, "h1");
+    world.recruitment.playerKnowledge = { scouting: { r1: existingEntry } };
+    const tableBefore = world.recruitment.playerKnowledge.scouting!;
 
     getOrCreateScouted(world, "r1");
 

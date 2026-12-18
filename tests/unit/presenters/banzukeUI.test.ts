@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { buildBanzukeRows, buildPrevRankScores } from "@/presenters/projections/banzukeUI";
 import { UIRosterEntry } from "@/presenters/rikishi/index";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
+import type { Rank } from "@/engine/types/banzuke";
 
 describe("banzukeUI", () => {
   describe("buildBanzukeRows", () => {
@@ -171,7 +173,7 @@ describe("banzukeUI", () => {
         {
           id: "1",
           division: "makuuchi",
-          rank: "unknown_rank" as any,
+          rank: malformedInput<Rank>("unknown_rank", "resilience probe: unknown rank strings must not crash the row builder"),
           rankNumber: undefined,
           side: "east",
         },
@@ -186,7 +188,7 @@ describe("banzukeUI", () => {
 
   describe("buildPrevRankScores", () => {
     it("should skip divisions without assignments and continue correctly", () => {
-      const history = [
+      const history: Parameters<typeof buildPrevRankScores>[0] = [
         {
           nextBanzuke: {
             divisions: {
@@ -204,13 +206,13 @@ describe("banzukeUI", () => {
         },
       ];
 
-      const map = buildPrevRankScores(history as any[]);
+      const map = buildPrevRankScores(history);
       expect(map.size).toBe(1);
       expect(map.get("r_m1")).toBe(5002);
     });
 
     it("should stop at the first history entry that contains a nextBanzuke (working backwards)", () => {
-      const history = [
+      const history: Parameters<typeof buildPrevRankScores>[0] = [
         {
           nextBanzuke: {
             divisions: {
@@ -241,7 +243,7 @@ describe("banzukeUI", () => {
         },
       ];
 
-      const map = buildPrevRankScores(history as any[]);
+      const map = buildPrevRankScores(history);
       expect(map.size).toBe(1);
       expect(map.has("newer")).toBe(true);
       expect(map.has("older")).toBe(false);
@@ -252,14 +254,15 @@ describe("banzukeUI", () => {
     });
 
     it("should return an empty map if no history entries have nextBanzuke", () => {
-      const history = [{}, { otherData: true }];
+      // resilience probe: history entries missing nextBanzuke must not crash the scan
+      const history = [malformedInput<object>({}, "history entry with no nextBanzuke field"), malformedInput<object>({ otherData: true }, "history entry with unrelated fields only")];
 
-      const map = buildPrevRankScores(history as any[]);
+      const map = buildPrevRankScores(history);
       expect(map.size).toBe(0);
     });
 
     it("should build a map of rikishi IDs to rank scores from the most recent valid nextBanzuke", () => {
-      const history = [
+      const history: Parameters<typeof buildPrevRankScores>[0] = [
         {
           nextBanzuke: {
             divisions: {
@@ -301,7 +304,7 @@ describe("banzukeUI", () => {
         },
       ];
 
-      const map = buildPrevRankScores(history as any[]);
+      const map = buildPrevRankScores(history);
 
       expect(map.size).toBe(3);
       expect(map.get("r1")).toBe(1002);

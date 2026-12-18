@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { runCareerJournalUpdates } from "@/engine/lifecycle/RegistryService";
+import { mockRikishi } from "@tests/unit/engine/utils";
 import { WorldState } from "@/engine/types/world";
 import { jsaYushoPrize, jsaSanshoPrize } from "@/constants/engine/jsaEra";
 
@@ -11,8 +12,7 @@ describe("RegistryService", () => {
         rikishi: new Map([
           [
             "rikishi-1",
-            {
-              id: "rikishi-1",
+            mockRikishi("rikishi-1", {
               shikona: "Test Rikishi",
               careerWins: 100,
               careerLosses: 50,
@@ -23,8 +23,7 @@ describe("RegistryService", () => {
               division: "makuuchi",
               rank: "maegashira",
               side: "east",
-              stats: { achievements: undefined },
-            } as any,
+            }),
           ],
         ]),
         history: {
@@ -61,8 +60,7 @@ describe("RegistryService", () => {
         rikishi: new Map([
           [
             "rikishi-1",
-            {
-              id: "rikishi-1",
+            mockRikishi("rikishi-1", {
               shikona: "Test Rikishi",
               careerWins: 100,
               careerLosses: 50,
@@ -73,8 +71,7 @@ describe("RegistryService", () => {
               division: "makuuchi",
               rank: "maegashira",
               side: "east",
-              stats: { achievements: undefined },
-            } as any,
+            }),
           ],
         ]),
         history: {
@@ -111,8 +108,7 @@ describe("RegistryService", () => {
         rikishi: new Map([
           [
             "rikishi-1",
-            {
-              id: "rikishi-1",
+            mockRikishi("rikishi-1", {
               shikona: "Test Rikishi",
               careerWins: 100,
               careerLosses: 50,
@@ -123,8 +119,7 @@ describe("RegistryService", () => {
               division: "makuuchi",
               rank: "maegashira",
               side: "east",
-              stats: { achievements: undefined },
-            } as any,
+            }),
           ],
         ]),
         history: {
@@ -159,8 +154,7 @@ describe("RegistryService", () => {
         rikishi: new Map([
           [
             "rikishi-1",
-            {
-              id: "rikishi-1",
+            mockRikishi("rikishi-1", {
               shikona: "Test Rikishi",
               careerWins: 100,
               careerLosses: 50,
@@ -171,8 +165,7 @@ describe("RegistryService", () => {
               division: "makuuchi",
               rank: "maegashira",
               side: "east",
-              stats: { achievements: undefined },
-            } as any,
+            }),
           ],
         ]),
         history: {
@@ -207,8 +200,7 @@ describe("RegistryService", () => {
         rikishi: new Map([
           [
             "rikishi-1",
-            {
-              id: "rikishi-1",
+            mockRikishi("rikishi-1", {
               shikona: "Test Rikishi",
               careerWins: 100,
               careerLosses: 50,
@@ -219,8 +211,7 @@ describe("RegistryService", () => {
               division: "makuuchi",
               rank: "maegashira",
               side: "east",
-              stats: { achievements: undefined },
-            } as any,
+            }),
           ],
         ]),
         history: {
@@ -256,8 +247,7 @@ describe("RegistryService", () => {
         rikishi: new Map([
           [
             "rikishi-1",
-            {
-              id: "rikishi-1",
+            mockRikishi("rikishi-1", {
               shikona: "Test Rikishi",
               careerWins: 100,
               careerLosses: 50,
@@ -268,8 +258,7 @@ describe("RegistryService", () => {
               division: "makuuchi",
               rank: "maegashira",
               side: "east",
-              stats: { achievements: undefined },
-            } as any,
+            }),
           ],
         ]),
         history: {

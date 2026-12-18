@@ -208,7 +208,7 @@ describe("Basho UI Presenters", () => {
           shikona: "Rikishi B",
           rank: "juryo",
 
-          rankNumber: 0 as any,
+          rankNumber: 0,
         })
       );
 

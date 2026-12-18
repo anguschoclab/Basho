@@ -16,7 +16,7 @@ function makeSnap(year: number, bashoName: string, totalEarningsAtBasho?: number
     year,
     month: 1,
     bashoName,
-    rank: "maegashira" as any,
+    rank: "maegashira",
     division: "makuuchi",
     rankNumber: 5,
     side: "east",

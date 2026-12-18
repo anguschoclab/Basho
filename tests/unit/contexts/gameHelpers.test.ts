@@ -2,6 +2,8 @@ import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from "vite
 import { autosaveWithSignal } from "@/state/game/gameHelpers";
 import { getAutosaveEnabled } from "@/pages/settingsHelpers";
 import { autosave, saveGame } from "@/engine/persistence/saveload";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
+import type { WorldState } from "@/engine/types/world";
 
 // Mock dependencies
 vi.mock("@/pages/settingsHelpers", () => ({
@@ -19,7 +21,11 @@ const mockAutosave = autosave as Mock;
 
 describe("gameHelpers", () => {
   describe("autosaveWithSignal", () => {
-    const mkWorld = (tag: string) => ({ version: "1.0.0", tag }) as any;
+    // The world is only ever forwarded to saveGame/autosave — never inspected —
+    // so a tagged stand-in probes the passthrough contract. malformedInput
+    // documents the deliberate shape lie at the boundary.
+    const mkWorld = (tag: string) =>
+      malformedInput<WorldState>({ version: "1.0.0", tag }, "tagged autosave passthrough probe");
 
     beforeEach(() => {
       vi.useFakeTimers();

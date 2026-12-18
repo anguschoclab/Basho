@@ -76,7 +76,7 @@ describe("Queries", () => {
       world.rikishi.set("r2", MockFactory.createRikishi("r2", { heyaId: "heya1", style: "yotsu" }));
       world.rikishi.set(
         "r3",
-        MockFactory.createRikishi("r3", { heyaId: "heya1", style: "balanced" as any })
+        MockFactory.createRikishi("r3", { heyaId: "heya1", style: "hybrid" })
       );
 
       clearQueryCaches();

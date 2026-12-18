@@ -3,6 +3,20 @@ import { evaluateFinanceStrategy } from "@/engine/npc/strategy/NPCFinanceCalcula
 import { tickMonthlyNPC } from "@/engine/npc/ticks";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { Id } from "@/engine/types/common";
+import type { MyosekiStock } from "@/engine/types/myoseki";
+
+function makeMarketStock(id: string, askingPrice: number): MyosekiStock {
+  return {
+    id,
+    name: `Stock ${id}`,
+    prestigeTier: "modest",
+    ownerId: "JSA",
+    holderId: "JSA",
+    status: "available",
+    askingPrice,
+    bonusType: "power",
+  };
+}
 
 describe("NPC Weight Journey Funding Awareness", () => {
   const heyaId = "heya-wj" as Id;
@@ -42,15 +56,9 @@ describe("NPC Weight Journey Funding Awareness", () => {
 
     // Set up myoseki market to tempt purchase
     world.economy.myosekiMarket = {
-      stocks: {
-        stock_power: {
-          id: "stock_power",
-          bonusType: "power",
-          status: "available",
-          askingPrice: 100,
-        },
-      },
-    } as any;
+      stocks: { stock_power: makeMarketStock("stock_power", 100) },
+      history: [],
+    };
 
     const impact = evaluateFinanceStrategy({ world, heya, oyakata });
     // Should NOT buy myoseki — funds preserved for weight journey
@@ -76,15 +84,9 @@ describe("NPC Weight Journey Funding Awareness", () => {
     heya.funds = 1_000_000_000;
 
     world.economy.myosekiMarket = {
-      stocks: {
-        stock_power: {
-          id: "stock_power",
-          bonusType: "power",
-          status: "available",
-          askingPrice: 100_000_000,
-        },
-      },
-    } as any;
+      stocks: { stock_power: makeMarketStock("stock_power", 100_000_000) },
+      history: [],
+    };
 
     const impact = evaluateFinanceStrategy({ world, heya, oyakata });
     // Should proceed with myoseki purchase (ambitious oyakata, high funds, no stall)
@@ -111,15 +113,9 @@ describe("NPC Weight Journey Funding Awareness", () => {
     heya.funds = 2_000_000;
 
     world.economy.myosekiMarket = {
-      stocks: {
-        stock_power: {
-          id: "stock_power",
-          bonusType: "power",
-          status: "available",
-          askingPrice: 100,
-        },
-      },
-    } as any;
+      stocks: { stock_power: makeMarketStock("stock_power", 100) },
+      history: [],
+    };
 
     const impact = evaluateFinanceStrategy({ world, heya, oyakata });
     // Should proceed — funds are sufficient for both weight journey and myoseki

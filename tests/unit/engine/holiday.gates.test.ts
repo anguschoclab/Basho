@@ -14,7 +14,9 @@ function makeConfig(playerHeyaId: string, gates: SafetyGate[] = []): HolidayConf
   return {
     target: "nextWeek",
     gates,
-    delegationPolicy: { autoAccept: false, autoReject: false } as any,
+    // "balanced" is the neutral middle policy — the object shape the cast hid
+    // never matched any DelegationPolicy comparison in production.
+    delegationPolicy: "balanced",
     playerHeyaId,
   };
 }

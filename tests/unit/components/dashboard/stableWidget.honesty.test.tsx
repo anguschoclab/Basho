@@ -17,6 +17,8 @@ import { StableWidget } from "@/components/dashboard/StableWidget";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import * as GameContext from "@/state/game/useGame";
 import type { WorldState } from "@/engine/types/world";
+import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
+import { makeMockWorld } from "@tests/unit/engine/utils";
 
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
@@ -50,20 +52,17 @@ describe("StableWidget — honesty", () => {
   });
 
   it("does not render fabricated Staff Development / Naturalization rows", () => {
-    vi.mocked(GameContext.useGame).mockReturnValue({
-      state: {
-        world: {
-          year: 2026,
-          week: 5,
-          playerHeyaId: "h1",
-          heyas: new Map(),
-          rikishi: new Map(),
-          activeRikishiIds: new Set(),
-          economy: {},
-        } as unknown as WorldState,
-      },
-      updateWorld: vi.fn(),
-    } as any);
+    vi.mocked(GameContext.useGame).mockReturnValue(
+      mockGameContext({
+        state: {
+          world: makeMockWorld({
+            year: 2026,
+            week: 5,
+            playerHeyaId: "h1",
+          }),
+        },
+      })
+    );
 
     const { queryByText } = render(
       <TooltipProvider>

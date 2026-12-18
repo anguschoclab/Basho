@@ -13,12 +13,11 @@ describe("P3.5: transientContext serialization", () => {
     const world = makeMockWorld({
       transientContext: {
         boundaries: { monthBoundary: true, yearBoundary: false },
-        activeModifiers: { test: true },
-      } as any,
+      },
     });
 
     const serialized = SerializationService.serializeWorld(world);
-    expect((serialized as any).transientContext).toBeUndefined();
+    expect("transientContext" in serialized).toBe(false);
   });
 
   it("deserializeWorld produces a world with transientContext (rebuilt)", () => {
@@ -34,7 +33,7 @@ describe("P3.5: transientContext serialization", () => {
     const world = makeMockWorld({
       transientContext: {
         boundaries: { monthBoundary: true, yearBoundary: true },
-      } as any,
+      },
     });
 
     const serialized = SerializationService.serializeWorld(world);

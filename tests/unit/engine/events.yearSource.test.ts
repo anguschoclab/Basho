@@ -6,7 +6,7 @@ describe("events year source of truth", () => {
   it("logEngineEvent uses world.year even when calendar.year differs", () => {
     const world = makeMockWorld({
       year: 2026,
-      calendar: { currentWeek: 1, month: 1, currentDay: 1 } as any,
+      calendar: { currentWeek: 1, month: 1, currentDay: 1 },
     });
 
     const event = logEngineEvent(world, {
@@ -23,7 +23,7 @@ describe("events year source of truth", () => {
   it("logEngineEvent falls back to world.year when calendar.year is absent", () => {
     const world = makeMockWorld({
       year: 2026,
-      calendar: { currentWeek: 1, month: 1, currentDay: 1 } as any,
+      calendar: { currentWeek: 1, month: 1, currentDay: 1 },
     });
 
     const event = logEngineEvent(world, {

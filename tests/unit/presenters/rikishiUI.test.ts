@@ -3,6 +3,8 @@ import { rankScore, projectRosterEntry } from "@/presenters/rikishi/index";
 import { mockRikishi } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 import { projectRikishi } from "@/presenters/rikishi/index";
+import { makeMockHeya } from "@tests/unit/engine/utils";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 describe("rikishiUI - rankScore", () => {
   it("should calculate correct score for yokozuna 1 east", () => {
@@ -100,7 +102,7 @@ describe("projectRosterEntry", () => {
 
   it("should resolve heya ownership correctly when world state is provided", () => {
     const world = {
-      heyas: new Map([["h1", { id: "h1" } as any]]),
+      heyas: new Map([["h1", makeMockHeya("h1")]]),
       playerHeyaId: "h1",
       history: { ledger: [] },
       narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
@@ -115,7 +117,7 @@ describe("projectRosterEntry", () => {
     expect(entryWithoutWorld.isPlayerOwned).toBe(false);
 
     const worldWithDifferentHeya = {
-      heyas: new Map([["h2", { id: "h2" } as any]]),
+      heyas: new Map([["h2", makeMockHeya("h2")]]),
       playerHeyaId: "h2",
       history: { ledger: [] },
       narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
@@ -282,9 +284,13 @@ describe("projectRikishi - new band calculations", () => {
       height: 180,
       weight: 95,
     });
-    delete (rikishi as any).combatProfile;
+    // Deliberate malformed input: legacy rikishi may lack a combat profile —
+    // the projection must fall back to hybrid.
+    const partial: Partial<typeof rikishi> = { ...rikishi };
+    delete partial.combatProfile;
+    const malformed = malformedInput<typeof rikishi>(partial, "missing combatProfile must project as hybrid");
 
-    const projected = projectRikishi(rikishi, baseWorld);
+    const projected = projectRikishi(malformed, baseWorld);
     expect(projected.combatArchetype).toBe("hybrid");
   });
 

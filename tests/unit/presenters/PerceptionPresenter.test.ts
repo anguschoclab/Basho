@@ -5,6 +5,8 @@ import {
   getMediaToneColor,
 } from "@/presenters/projections/PerceptionPresenter";
 import type { Rikishi } from "@/engine/types/rikishi";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
+import type { MediaTone } from "@/engine/types/media";
 
 describe("PerceptionPresenter", () => {
   describe("getHealthBadge", () => {
@@ -89,7 +91,7 @@ describe("PerceptionPresenter", () => {
     });
 
     it("returns default color for unknown or unhandled tones", () => {
-      expect(getMediaToneColor("unknown" as any)).toBe("#94a3b8");
+      expect(getMediaToneColor(malformedInput<MediaTone>("unknown", "unrecognized tone string"))).toBe("#94a3b8");
     });
   });
 });

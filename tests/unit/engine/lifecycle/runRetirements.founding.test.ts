@@ -47,7 +47,7 @@ describe("runRetirements — stable founding", () => {
       nationality: "Japan",
       // Personally solvent — funds the founding out of the retirement fund,
       // so only the RNG gate decides (JSA branching model).
-      economics: { retirementFund: 200_000_000 } as any,
+      economics: { retirementFund: 200_000_000 },
     });
     world.rikishi.set("r-ret", retiree);
 
@@ -106,7 +106,7 @@ describe("runRetirements — stable founding", () => {
       careerWins: 300,
       shikona: "TestOzeki",
       nationality: "Japan",
-      economics: { retirementFund: 200_000_000 } as any,
+      economics: { retirementFund: 200_000_000 },
     });
     world.rikishi.set("r-ret", retiree);
     world.rikishi.set("r-jk", mockRikishi("r-jk", { heyaId: "heya-1", division: "jonokuchi" }));
@@ -166,7 +166,7 @@ describe("runRetirements — stable founding", () => {
       birthYear: 1979,
       careerWins: 500,
       shikona: "TestYokozuna",
-      economics: { retirementFund: 200_000_000 } as any,
+      economics: { retirementFund: 200_000_000 },
     });
     world.rikishi.set("r-ret2", retiree);
 
@@ -204,7 +204,7 @@ describe("runRetirements — stable founding", () => {
       birthYear: 1980,
       careerWins: 250,
       shikona: "TestSekiwake",
-      economics: { retirementFund: 200_000_000 } as any,
+      economics: { retirementFund: 200_000_000 },
     });
     world.rikishi.set("r-ret3", retiree);
 

@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { publishBanzukeUpdate } from "@/engine/banzuke/BanzukePublisher";
-import { makeMockWorld, makeMockBasho, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockBasho, mockRikishi, mockBashoResult, mockCareerSnapshot } from "@tests/unit/engine/utils";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { WorldState } from "@/engine/types/world";
 
@@ -29,30 +29,15 @@ describe("BanzukePublisher", () => {
       });
       world.competition.basho = basho;
 
-      world.history.ledger.push({
-        year: 2025,
-        bashoNumber: 1,
-        bashoName: "hatsu",
-        yusho: "r1",
-        junYusho: [],
-        ginoSho: "none",
-        shukunsho: "none",
-        kantosho: "none",
-        id: "1",
-      } as any);
+      world.history.ledger.push(
+        mockBashoResult({ year: 2025, bashoNumber: 1, bashoName: "hatsu", yusho: "r1" })
+      );
 
       const r1 = mockRikishi("r1", {
         rank: "ozeki",
         careerHistory: [
-          {
-            isYusho: true,
-            wins: 14,
-            losses: 1,
-            year: 2024,
-            month: 11,
-            bashoName: "kyushu",
-          },
-        ] as any,
+          mockCareerSnapshot({ isYusho: true, wins: 14, losses: 1, year: 2024, month: 11, bashoName: "kyushu" }),
+        ],
       });
       world.rikishi.set("r1", r1);
 
@@ -72,17 +57,9 @@ describe("BanzukePublisher", () => {
       });
       world.competition.basho = basho;
 
-      world.history.ledger.push({
-        year: 2025,
-        bashoNumber: 1,
-        bashoName: "hatsu",
-        yusho: "none",
-        junYusho: [],
-        ginoSho: "none",
-        shukunsho: "none",
-        kantosho: "none",
-        id: "1",
-      } as any);
+      world.history.ledger.push(
+        mockBashoResult({ year: 2025, bashoNumber: 1, bashoName: "hatsu", yusho: "none" })
+      );
 
       const r1 = mockRikishi("r1", {
         rank: "yokozuna",
@@ -90,7 +67,7 @@ describe("BanzukePublisher", () => {
         stats: {
           mental: 50,
           technique: 50,
-        } as any,
+        },
       });
       world.rikishi.set("r1", r1);
 
@@ -110,17 +87,9 @@ describe("BanzukePublisher", () => {
       });
       world.competition.basho = basho;
 
-      world.history.ledger.push({
-        year: 2025,
-        bashoNumber: 1,
-        bashoName: "hatsu",
-        yusho: "r1",
-        junYusho: [],
-        ginoSho: "none",
-        shukunsho: "none",
-        kantosho: "none",
-        id: "1",
-      } as any);
+      world.history.ledger.push(
+        mockBashoResult({ year: 2025, bashoNumber: 1, bashoName: "hatsu", yusho: "r1" })
+      );
 
       const r1 = mockRikishi("r1", {
         rank: "yokozuna",

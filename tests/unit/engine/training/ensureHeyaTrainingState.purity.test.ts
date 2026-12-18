@@ -11,16 +11,22 @@
 import { describe, it, expect } from "vitest";
 import { ensureHeyaTrainingState } from "@/engine/training/TrainingService";
 import { makeMockWorld } from "@tests/unit/engine/utils";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 describe("ensureHeyaTrainingState purity", () => {
   it("does not mutate an existing partial entry in world.training.heyaStates", () => {
     const world = makeMockWorld({});
-    const partial = {
-      heyaId: "h1",
-      activeProfile: { intensity: "high" },
-      focusSlots: [],
-    } as any;
-    world.training.heyaStates = new Map([["h1", partial]]);
+    // Hydration of partial legacy state is exactly what this function exists for.
+    const partial = malformedInput<HeyaTrainingState>(
+      {
+        heyaId: "h1",
+        activeProfile: { intensity: "high" },
+        focusSlots: [],
+      },
+      "partial legacy heya-training state"
+    );
+    world.training.heyaStates ??= new Map();
+    world.training.heyaStates.set("h1", partial);
 
     const resolved = ensureHeyaTrainingState(world, "h1");
 

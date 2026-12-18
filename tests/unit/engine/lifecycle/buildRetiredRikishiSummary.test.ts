@@ -61,7 +61,7 @@ describe("buildRetiredRikishiSummary", () => {
       retirementYear: 2006,
       retirementReason: "Age",
       isRetired: true,
-      economics: { totalEarnings: 500_000, kinboshiCount: 10 } as any,
+      economics: { totalEarnings: 500_000, kinboshiCount: 10 },
     });
 
     const summary = buildRetiredRikishiSummary(rikishi);
@@ -200,7 +200,7 @@ describe("buildRetiredRikishiSummary", () => {
       retirementYear: 2010,
       retirementReason: "Age",
       isRetired: true,
-      economics: { totalEarnings: 750_000 } as any,
+      economics: { totalEarnings: 750_000 },
     });
     expect(buildRetiredRikishiSummary(withEconomics).totalEarnings).toBe(750_000);
 
@@ -219,7 +219,7 @@ describe("buildRetiredRikishiSummary", () => {
       retirementYear: 2010,
       retirementReason: "Age",
       isRetired: true,
-      economics: { kinboshiCount: 7 } as any,
+      economics: { kinboshiCount: 7 },
     });
     expect(buildRetiredRikishiSummary(withKinboshi).kinboshiCount).toBe(7);
 

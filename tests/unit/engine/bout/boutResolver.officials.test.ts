@@ -4,6 +4,7 @@ import { mockRikishi, makeMockBasho, makeMockWorld } from "@tests/unit/engine/ut
 import type { BoutContext } from "@/engine/bout/boutPhysics";
 import type { Gyoji, Shimpan } from "@/engine/types/gyoji";
 import type { WorldState } from "@/engine/types/world";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function makeCtx(): BoutContext {
   return {
@@ -43,8 +44,8 @@ function makeWorldWithPools(): WorldState {
     consultations: 0,
   }));
   const world = makeMockWorld({});
-  (world as any).gyojiPool = gyojiPool;
-  (world as any).shimpanPool = shimpanPool;
+  world.gyojiPool = gyojiPool;
+  world.shimpanPool = shimpanPool;
   return world;
 }
 
@@ -70,11 +71,13 @@ describe("resolveBout — gyoji & shimpan officiation", () => {
 
     const { result, impact } = resolveBout(ctx, east, west, basho, undefined, world);
     // The impact should include a gyojiPool update in worldFields
-    const worldFields = (impact as any).worldFields;
+    const worldFields = assertDefined(impact.worldFields, "world fields");
     expect(worldFields).toBeDefined();
     expect(worldFields.gyojiPool).toBeDefined();
-    const assignedGyoji = worldFields.gyojiPool.find((g: Gyoji) => g.id === result.gyojiId);
-    expect(assignedGyoji).toBeDefined();
+    const assignedGyoji = assertDefined(
+      assertDefined(worldFields.gyojiPool, "gyoji pool").find((g: Gyoji) => g.id === result.gyojiId),
+      "assigned gyoji"
+    );
     expect(assignedGyoji.boutsOfficiated).toBeGreaterThanOrEqual(1);
   });
 

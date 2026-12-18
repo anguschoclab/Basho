@@ -123,7 +123,7 @@ describe("advanceOneDay halt behavior", () => {
         title: "x",
         description: "x",
         options: [],
-      } as any,
+      },
     });
     // Should run the full pipeline without early-return since _autonomousSim is true.
     const result = advanceOneDay(world);
@@ -139,7 +139,7 @@ describe("advanceOneDay halt behavior", () => {
         title: "x",
         description: "x",
         options: [],
-      } as any,
+      },
       runtime: { daysSinceLastWeeklyTick: 6 }, // Not a weekly tick, so no weekly phases would run anyway
     });
     const result = advanceOneDay(world);
@@ -468,7 +468,7 @@ describe("advanceOneDay halt behavior", () => {
         title: "decision d1",
         description: "decision d1",
         options: [{ id: "opt", label: "Opt", description: "do it" }],
-      } as any,
+      },
       pendingDecisions: [mkDecision("d1"), mkDecision("d2"), mkDecision("d3")],
     });
 

@@ -14,6 +14,13 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { useGameStore } from "@/state/stores/gameStore";
 import { createWorldSyncState, toWorldSyncSnapshot } from "@/state/game/worldSyncMachine";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
+
+// Worker seam: the store only calls postMessage on the worker — the partial
+// mock is a documented boundary escape, centralized here.
+function makeMockWorker(postMessage: ReturnType<typeof vi.fn>): Worker {
+  return malformedInput<Worker>({ postMessage }, "store test worker implements only the postMessage channel");
+}
 
 describe("sendCommand rejection feedback", () => {
   beforeEach(() => {
@@ -28,7 +35,7 @@ describe("sendCommand rejection feedback", () => {
   it("returns false and records a user-visible notice when a command is dropped mid-tick", () => {
     const mockPostMessage = vi.fn();
     useGameStore.setState({
-      worker: { postMessage: mockPostMessage } as any,
+      worker: makeMockWorker(mockPostMessage),
     });
     useGameStore.getState().dispatchSyncEvent({ type: "tickStarted" });
 
@@ -48,7 +55,7 @@ describe("sendCommand rejection feedback", () => {
   it("returns true and posts the command when no tick is pending", () => {
     const mockPostMessage = vi.fn();
     useGameStore.setState({
-      worker: { postMessage: mockPostMessage } as any,
+      worker: makeMockWorker(mockPostMessage),
       worldSync: toWorldSyncSnapshot(createWorldSyncState()),
     });
 
@@ -63,7 +70,7 @@ describe("sendCommand rejection feedback", () => {
   it("PAUSE_SIM still passes through mid-tick (returns true)", () => {
     const mockPostMessage = vi.fn();
     useGameStore.setState({
-      worker: { postMessage: mockPostMessage } as any,
+      worker: makeMockWorker(mockPostMessage),
     });
     useGameStore.getState().dispatchSyncEvent({ type: "tickStarted" });
 

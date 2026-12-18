@@ -20,20 +20,20 @@ import type { Heya } from "@/engine/types/heya";
 const W: WorldState = MockFactory.createWorld({ seed: "test-maturation", year: 2025 });
 const HEYA: Heya = MockFactory.createHeya("heya-1", { funds: 100000 });
 
-function teen(over: Record<string, any>) {
+function teen(over: Parameters<typeof mockRikishi>[1]) {
   return mockRikishi("teen-1", {
     birthYear: 2025 - 16, // age 16
-    stats: { height: 170, weight: 95, power: 40 } as any,
+    stats: { height: 170, weight: 95, power: 40 },
     potential: {
       heightCm: 185,
       weightKg: 150,
       developmentSpeed: 1.0,
       peakAgeOffset: 0,
       ceilingFraction: 1.0,
-    } as any,
+    },
     injured: false,
     ...over,
-  } as any);
+  });
 }
 
 describe("physical maturation — height", () => {
@@ -110,13 +110,13 @@ describe("development-speed spectrum on physical growth", () => {
   it("a prodigy bulks faster on a formal weight journey (Hakuho trajectory)", () => {
     const mk = (speed: number) =>
       mockRikishi(`wj-${speed}`, {
-        stats: { weight: 100, power: 50, balance: 50 } as any,
+        stats: { weight: 100, power: 50, balance: 50 },
         potential: {
           weightKg: 160,
           developmentSpeed: speed,
           peakAgeOffset: 0,
           ceilingFraction: 1.0,
-        } as any,
+        },
         weightJourney: {
           targetKg: 160,
           progressKg: 0,
@@ -125,7 +125,7 @@ describe("development-speed spectrum on physical growth", () => {
           startWeight: 100,
         },
         injured: false,
-      } as any);
+      });
     const slow = applyWeightJourneyTick(mk(0.7), HEYA, W);
     const fast = applyWeightJourneyTick(mk(1.4), HEYA, W);
     const slowW = slow.entities?.rikishiUpdates?.get("wj-0.7")?.stats?.weight ?? 0;

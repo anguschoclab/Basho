@@ -93,10 +93,17 @@ function liveRanks(world: {
 }
 
 /** rank label per rikishi on a published banzuke snapshot. */
-function snapshotRankLabels(snapshot: any): Map<string, string> {
+interface BanzukeSnapshotProbe {
+  divisions?: Record<
+    string,
+    { assignments?: { rikishiId: string; position?: { rank?: string } }[] }
+  >;
+}
+
+function snapshotRankLabels(snapshot: BanzukeSnapshotProbe | null | undefined): Map<string, string> {
   const out = new Map<string, string>();
   if (!snapshot?.divisions) return out;
-  for (const div of Object.values(snapshot.divisions) as any[]) {
+  for (const div of Object.values(snapshot.divisions)) {
     for (const a of div.assignments ?? []) {
       out.set(a.rikishiId, a.position?.rank);
     }

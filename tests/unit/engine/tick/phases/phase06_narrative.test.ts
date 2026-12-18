@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 import { phase06_narrative } from "@/engine/tick/phases/phase06_narrative";
 import type { WorldState } from "@/engine/types/world";
 import { mockRikishi } from "@tests/unit/engine/utils";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 describe("Phase 6: Narrative", () => {
   let world: WorldState;
@@ -34,7 +35,7 @@ describe("Phase 6: Narrative", () => {
   });
 
   it("returns StateImpact with empty events if deltas are missing", () => {
-    world.transientContext!.deltas = undefined as any;
+    world.transientContext!.deltas = malformedInput(undefined, "corrupted runtime: deltas missing mid-tick");
     const impact = phase06_narrative(world);
     expect(impact).toBeDefined();
     expect(impact.metadata?.source).toBe("phase06_narrative");
@@ -135,7 +136,7 @@ describe("Phase 6: Narrative", () => {
   it("does not iterate inherited prototype properties on statChanges", () => {
     if (!world.transientContext?.deltas) return;
     const proto = { inheritedKey: [{ stat: "power", amount: 99 }] };
-    world.transientContext.deltas.statChanges = Object.create(proto) as any;
+    world.transientContext.deltas.statChanges = Object.create(proto);
     world.transientContext.deltas.statChanges.r1 = [{ stat: "power", amount: 1.5 }];
 
     const impact = phase06_narrative(world);

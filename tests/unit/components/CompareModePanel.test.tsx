@@ -94,7 +94,7 @@ describe("CompareModePanel — nested .stats.* access regression (Step 3.3)", ()
         location: "knee",
         severity: "moderate",
         weeksRemaining: 4,
-      } as any,
+      },
     });
     const r2 = MockFactory.createRikishi("r2", { heyaId: "h2" });
     mockState.world = {

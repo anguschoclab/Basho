@@ -10,6 +10,7 @@ import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { CandidateAvailabilityState, TalentPoolWorldState } from "@/engine/types/talent";
 import type { Id } from "@/engine/types/common";
 import type { WorldState } from "@/engine/types/world";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 // ── Talent Pool setup helper ───────────────────────────────────────────────
 
@@ -335,8 +336,9 @@ describe("finalizeSignedCandidates", () => {
     talentPool.candidates["cand-signed"].competingSuitors = [
       { heyaId, offerType: "standard" as const, interestBand: "high" as const, deadlineWeek: 1 },
     ];
-    // Add an undefined entry to test the defensive guard
-    (talentPool.candidates as any)["cand-undefined"] = undefined;
+    // Add an undefined entry to test the defensive guard — corrupt state
+    // exactly as a torn legacy save would carry it.
+    malformedInput<typeof talentPool.candidates>(talentPool.candidates, "torn save candidate record")["cand-undefined"] = undefined;
     world.recruitment.talentPool = talentPool;
 
     const impact = finalizeSignedCandidates(world);

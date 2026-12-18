@@ -47,7 +47,9 @@ describe("AdvisorService.generateRecommendations — return shape (Step 2 regres
   });
 
   it("returns empty array when no playerHeyaId is set", () => {
-    const world = MockFactory.createWorld({ playerHeyaId: undefined } as any);
+    // Neither factory seeds playerHeyaId — a bare createWorld already probes
+    // the no-player-heyas state this test targets.
+    const world = MockFactory.createWorld({});
     const recs = generateRecommendations(world);
     expect(recs).toEqual([]);
   });

@@ -132,7 +132,7 @@ describe("Insolvency pressure and wealth stratification", () => {
         originRegionId: "r1",
         industryTag: "tech",
         toneTag: "modern",
-      } as any);
+      });
       koenkaiMembers.push({
         relId: `rel-${i}`,
         sponsorId: sid,
@@ -141,7 +141,7 @@ describe("Insolvency pressure and wealth stratification", () => {
         role: i === 0 ? "koenkai_pillar" : "koenkai_member",
         strength: 4,
         startedAtTick: 0,
-      } as any);
+      });
     }
 
     const koenkais = new Map([
@@ -150,18 +150,18 @@ describe("Insolvency pressure and wealth stratification", () => {
         {
           koenkaiId: "koenkai-heya-strong",
           heyaId: "heya-strong",
-          strengthBand: "powerful",
+          strengthBand: "powerful" as const,
           members: koenkaiMembers,
           createdAtTick: 0,
           lastChangedTick: 0,
-        } as any,
+        },
       ],
     ]);
 
     const world = makeMockWorld({
       heyas: new Map([["heya-strong", strongHeya]]),
       rikishi: rikishiMap,
-      economy: { sponsorPool: { sponsors, koenkais } as any },
+      economy: { sponsorPool: { sponsors, koenkais } },
     });
 
     const trajectory = simulateMonths(strongHeya, world, 12);

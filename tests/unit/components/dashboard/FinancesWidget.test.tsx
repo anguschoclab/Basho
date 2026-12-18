@@ -20,27 +20,31 @@ vi.mock("@/hooks/usePlayerHeya", () => ({
 }));
 
 import { usePlayerHeya } from "@/hooks/usePlayerHeya";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
+import { makeMockWorld as baseMakeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
 
 function makeWorld(): WorldState {
-  return {
-    competition: {},
-    year: 2026,
-    week: 5,
-    rikishi: new Map(),
-    activeRikishiIds: new Set(),
-    heyas: new Map(),
-    economy: {},
-  } as unknown as WorldState;
+  return baseMakeMockWorld({ year: 2026, week: 5 });
 }
 
 function mockUseGame(world: WorldState | null) {
-  vi.mocked(GameContext.useGame).mockReturnValue({
-    state: { world },
-  } as any);
+  // React hook seam: the widget only consumes state.world from GameContext.
+  vi.mocked(GameContext.useGame).mockReturnValue(
+    malformedInput<ReturnType<typeof GameContext.useGame>>(
+      { state: { world } },
+      "widget test mocks only the state.world channel of GameContext"
+    )
+  );
 }
 
 function mockPlayerHeya(heya: Heya | null) {
-  vi.mocked(usePlayerHeya).mockReturnValue({ heya } as any);
+  // React hook seam: the widget only consumes the heya channel.
+  vi.mocked(usePlayerHeya).mockReturnValue(
+    malformedInput<ReturnType<typeof usePlayerHeya>>(
+      { heya },
+      "widget test mocks only the heya channel of usePlayerHeya"
+    )
+  );
 }
 
 describe("FinancesWidget", () => {
@@ -66,12 +70,7 @@ describe("FinancesWidget", () => {
 
   it("renders status and balance when heya exists", () => {
     mockUseGame(makeWorld());
-    mockPlayerHeya({
-      id: "h1",
-      name: "TestHeya",
-      funds: 500000,
-      runwayBand: "comfortable",
-    } as any);
+    mockPlayerHeya(makeMockHeya("h1", { name: "TestHeya", funds: 500000, runwayBand: "comfortable" }));
 
     renderWidget();
     expect(screen.getByText("Comfortable")).toBeTruthy();
@@ -80,13 +79,7 @@ describe("FinancesWidget", () => {
 
   it("shows risk indicator when financial risk present", () => {
     mockUseGame(makeWorld());
-    mockPlayerHeya({
-      id: "h1",
-      name: "TestHeya",
-      funds: 1000,
-      runwayBand: "desperate",
-      riskIndicators: { financial: true },
-    } as any);
+    mockPlayerHeya(makeMockHeya("h1", { name: "TestHeya", funds: 1000, runwayBand: "desperate", riskIndicators: { financial: true, governance: false, rivalry: false } }));
 
     renderWidget();
     expect(screen.getByText(/INSOLVENCY RISK/)).toBeTruthy();

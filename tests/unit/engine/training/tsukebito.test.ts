@@ -34,7 +34,7 @@ function makeSenior(id: string, rankNum: number): Rikishi {
       experience: 50,
       adaptability: 60,
       aggression: 50,
-    } as any,
+    },
   });
 }
 
@@ -55,7 +55,7 @@ function makeJunior(id: string, rankNum: number): Rikishi {
       experience: 10,
       adaptability: 40,
       aggression: 50,
-    } as any,
+    },
   });
 }
 

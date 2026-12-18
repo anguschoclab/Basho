@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockHeya, mockOyakata } from "@tests/unit/engine/utils";
 import { buildAIContext } from "@/engine/npc/contextBuilder";
+import type { LeaguePerception } from "@/engine/npc/types";
 
 const HEYA_ID = "h1";
 const OYAKATA_ID = "o1";
@@ -22,13 +23,12 @@ describe("buildAIContext", () => {
     const world = makeMockWorld();
     const heya = makeMockHeya(HEYA_ID, { oyakataId: OYAKATA_ID });
     world.heyas.set(HEYA_ID, heya);
-    world.oyakata.set(OYAKATA_ID, {
-      id: OYAKATA_ID,
-      name: "Oya",
-      archetype: "traditionalist",
-      traits: { ambition: 50, risk: 50, tradition: 50, patience: 50, compassion: 50 },
-      mood: "calm",
-    } as any);
+    world.oyakata.set(OYAKATA_ID, mockOyakata(OYAKATA_ID, {
+    name: "Oya",
+    archetype: "traditionalist",
+    traits: { ambition: 50, risk: 50, tradition: 50, patience: 50, compassion: 50 },
+    mood: "content",
+  }));
     const ctx = buildAIContext(world, HEYA_ID, world.oyakata.get(OYAKATA_ID));
     expect(ctx.oyakata).toBeDefined();
     expect(ctx.oyakata?.id).toBe(OYAKATA_ID);
@@ -39,13 +39,12 @@ describe("buildAIContext", () => {
     const world = makeMockWorld();
     const heya = makeMockHeya(HEYA_ID, { oyakataId: OYAKATA_ID });
     world.heyas.set(HEYA_ID, heya);
-    world.oyakata.set(OYAKATA_ID, {
-      id: OYAKATA_ID,
-      name: "Oya",
-      archetype: "traditionalist",
-      traits: { ambition: 50, risk: 50, tradition: 50, patience: 50, compassion: 50 },
-      memory: { activePlan: undefined },
-    } as any);
+    world.oyakata.set(OYAKATA_ID, mockOyakata(OYAKATA_ID, {
+    name: "Oya",
+    archetype: "traditionalist",
+    traits: { ambition: 50, risk: 50, tradition: 50, patience: 50, compassion: 50 },
+    memory: { activePlan: undefined },
+  }));
     const ctx = buildAIContext(world, HEYA_ID, world.oyakata.get(OYAKATA_ID));
     expect(ctx.memory).toBe(world.oyakata.get(OYAKATA_ID)?.memory);
   });
@@ -54,13 +53,16 @@ describe("buildAIContext", () => {
     const world = makeMockWorld();
     const heya = makeMockHeya(HEYA_ID);
     world.heyas.set(HEYA_ID, heya);
-    const league = {
+    const league: LeaguePerception = {
+      generatedAtWeek: 1,
+      generatedAtYear: 2026,
+      divisionPressures: {},
       financiallyFragileHeyas: [],
       rivalryClusters: [],
-      yushoRace: { leaders: [] },
+      yushoRace: { leaders: [], isClinched: false },
       topRecruitAvailable: false,
     };
-    const ctx = buildAIContext(world, HEYA_ID, undefined, league as any);
+    const ctx = buildAIContext(world, HEYA_ID, undefined, league);
     expect(ctx.leaguePerception).toBe(league);
   });
 });

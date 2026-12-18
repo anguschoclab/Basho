@@ -12,7 +12,7 @@ describe("projectMergerWarnings — non-financial warnings", () => {
     const world = makeMockWorld();
 
     const struggling = makeMockHeya("heya-struggle", {
-      prestigeBand: PRESTIGE_COLLAPSE_BAND as any,
+      prestigeBand: PRESTIGE_COLLAPSE_BAND,
       funds: 500_000,
       consecutiveUnderperformanceBasho: CHRONIC_UNDERPERFORMANCE_BASHO,
       rikishiIds: ["r1", "r2"],
@@ -43,7 +43,7 @@ describe("projectMergerWarnings — non-financial warnings", () => {
     world.heyas.set("heya-debt", inDebt);
 
     const struggling = makeMockHeya("heya-struggle", {
-      prestigeBand: PRESTIGE_COLLAPSE_BAND as any,
+      prestigeBand: PRESTIGE_COLLAPSE_BAND,
       funds: 500_000,
       consecutiveUnderperformanceBasho: CHRONIC_UNDERPERFORMANCE_BASHO,
       rikishiIds: ["r2", "r3"],

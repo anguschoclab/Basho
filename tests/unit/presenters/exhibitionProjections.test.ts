@@ -1,20 +1,21 @@
 import { describe, it, expect } from "vitest";
 import { projectExhibitions } from "@/presenters/projections/exhibitionProjections";
 import type { WorldState, PendingExhibition } from "@/engine/types/world";
+import { makeMockHeya, makeMockWorld } from "@tests/unit/engine/utils";
 
 function makeWorld(pending: PendingExhibition[] = [], playerHeyaId = "h1"): WorldState {
-  return {
+  return makeMockWorld({
     seed: "test",
     year: 2024,
     week: 5,
     heyas: new Map([
-      ["h1", { id: "h1" } as any],
-      ["h2", { id: "h2" } as any],
+      ["h1", makeMockHeya("h1")],
+      ["h2", makeMockHeya("h2")],
     ]),
     rikishi: new Map(),
     playerHeyaId,
     competition: { pendingExhibitions: pending },
-  } as any;
+  });
 }
 
 function makeInvitation(overrides: Partial<PendingExhibition> = {}): PendingExhibition {

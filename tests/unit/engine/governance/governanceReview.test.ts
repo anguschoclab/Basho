@@ -427,7 +427,7 @@ describe("governanceReview", () => {
         welfareState: {
           complianceState: "sanctioned",
           welfareRisk: 80,
-        } as any,
+        },
         prestigeBand: PRESTIGE_ORDER[2],
       });
       world.heyas.set("heya-sanctioned", heya);

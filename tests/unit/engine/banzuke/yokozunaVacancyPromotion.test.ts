@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { publishBanzukeUpdate } from "@/engine/banzuke/BanzukePublisher";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld, mockRikishi, makeMockBasho, mockBashoResult, mockCareerSnapshot } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 import {
   YOKOZUNA_VACANCY_STREAK_THRESHOLD,
@@ -13,22 +13,11 @@ import {
 function makeBashoWorld(overrides: Partial<WorldState> = {}): WorldState {
   const world = makeMockWorld(overrides);
   world.cyclePhase = "post_basho";
-  world.competition.basho = {
+  world.competition.basho = makeMockBasho({
     bashoName: "hatsu",
     standings: new Map(),
-    divisionStandings: {},
-  } as any;
-  world.history.ledger = [
-    {
-      year: 2025,
-      bashoName: "hatsu",
-      yusho: "oz-1",
-      junYusho: [],
-      ginoSho: undefined,
-      shukunsho: undefined,
-      kantosho: undefined,
-    } as any,
-  ];
+  });
+  world.history.ledger = [mockBashoResult({ year: 2025, bashoName: "hatsu", yusho: "oz-1" })];
   return world;
 }
 
@@ -176,7 +165,7 @@ describe("yokozuna deep-drought jun-yusho relief (D1)", () => {
       division: "makuuchi",
       heyaId: "heya-1",
       shikona: "DeepDroughtOzeki",
-      careerHistory: [{ division: "makuuchi", wins: 13, losses: 2, isJunYusho: true }] as any,
+      careerHistory: [mockCareerSnapshot({ division: "makuuchi", wins: 13, losses: 2, isJunYusho: true })],
     });
     world.rikishi.set("oz-deep", ozeki);
     world.activeRikishiIds.add("oz-deep");
@@ -200,7 +189,7 @@ describe("yokozuna deep-drought jun-yusho relief (D1)", () => {
       division: "makuuchi",
       heyaId: "heya-1",
       shikona: "ShallowDroughtOzeki",
-      careerHistory: [{ division: "makuuchi", wins: 13, losses: 2, isJunYusho: true }] as any,
+      careerHistory: [mockCareerSnapshot({ division: "makuuchi", wins: 13, losses: 2, isJunYusho: true })],
     });
     world.rikishi.set("oz-shallow", ozeki);
     world.activeRikishiIds.add("oz-shallow");
@@ -224,7 +213,7 @@ describe("yokozuna deep-drought jun-yusho relief (D1)", () => {
       division: "makuuchi",
       heyaId: "heya-1",
       shikona: "WeakStreakOzeki",
-      careerHistory: [{ division: "makuuchi", wins: 11, losses: 4, isJunYusho: true }] as any,
+      careerHistory: [mockCareerSnapshot({ division: "makuuchi", wins: 11, losses: 4, isJunYusho: true })],
     });
     world.rikishi.set("oz-weak", ozeki);
     world.activeRikishiIds.add("oz-weak");

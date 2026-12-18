@@ -422,7 +422,7 @@ describe("scheduleDivisionDay — basho state mutation", () => {
       day: 1,
       eastRikishiId: r1.id,
       westRikishiId: r2.id,
-    } as any);
+    });
 
     // Day 2 scheduling should not re-pair r1 vs r2
     const { scheduled } = scheduleDivisionDay({

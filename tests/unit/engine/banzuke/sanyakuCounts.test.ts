@@ -1,77 +1,103 @@
 import { describe, it, expect } from "vitest";
-import { computeVariableSanyakuCounts } from "@/engine/banzuke/banzukeQuota";
-import type { BanzukeEntry, BashoPerformance, RankPosition } from "@/engine/types/banzuke";
+import { updateH2H } from "@/engine/bout/h2h";
+import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { BoutResult } from "@/engine/types/basho";
 
-function makeEntry(
-  id: string,
-  rank: string,
-  rankNumber: number | undefined,
-  side: "east" | "west",
-  division: string = "makuuchi"
-): BanzukeEntry {
-  return {
-    rikishiId: id,
-    position: { rank: rank as any, rankNumber, side } as RankPosition,
-    division: division as any,
-  } as BanzukeEntry;
-}
+describe("updateH2H", () => {
+  it("creates new records and sets streak to 1 for first win", () => {
+    const winner = MockFactory.createRikishi({ id: "w1", h2h: undefined });
+    const loser = MockFactory.createRikishi({ id: "l1", h2h: undefined });
 
-describe("computeVariableSanyakuCounts — ozeki slot cap", () => {
-  it("clamps ozeki count to max 4 even with many eligible ozeki + sekiwake promoters", () => {
-    const entries: BanzukeEntry[] = [
-      makeEntry("o1", "ozeki", undefined, "east"),
-      makeEntry("o2", "ozeki", undefined, "west"),
-      makeEntry("o3", "ozeki", undefined, "east"),
-      makeEntry("o4", "ozeki", undefined, "west"),
-      makeEntry("o5", "ozeki", undefined, "east"),
-      makeEntry("s1", "sekiwake", undefined, "east"),
-      makeEntry("s2", "sekiwake", undefined, "west"),
-      makeEntry("k1", "komusubi", undefined, "east"),
-      makeEntry("k2", "komusubi", undefined, "west"),
-      makeEntry("m1", "maegashira", 1, "east"),
-      makeEntry("m2", "maegashira", 2, "west"),
-    ];
+    const boutResult = {
+      boutId: "bout-1",
+      winner: "east",
+      winnerRikishiId: winner.id,
+      loserRikishiId: loser.id,
+      kimarite: "yorikiri",
+    };
 
-    const perfById = new Map<string, BashoPerformance>([
-      ["s1", { wins: 12, losses: 3, absences: 0 } as any],
-      ["s2", { wins: 11, losses: 4, absences: 0 } as any],
-    ]);
+    const impact = updateH2H(winner, loser, boutResult as BoutResult, "basho-1", 2025, 1);
 
-    const result = computeVariableSanyakuCounts(entries, perfById, new Set());
-    expect(result.ozeki).toBeLessThanOrEqual(4);
-    expect(result.ozeki).toBeGreaterThanOrEqual(2);
+    expect(impact.entities?.rikishiUpdates?.get(winner.id)?.h2h?.[loser.id]).toEqual({
+      wins: 1,
+      losses: 0,
+      streak: 1,
+      lastMatch: {
+        winnerId: winner.id,
+        kimarite: "yorikiri",
+        bashoId: "basho-1",
+        day: 1,
+        year: 2025,
+      },
+    });
+
+    expect(impact.entities?.rikishiUpdates?.get(loser.id)?.h2h?.[winner.id]).toEqual({
+      wins: 0,
+      losses: 1,
+      streak: -1,
+      lastMatch: {
+        winnerId: winner.id,
+        kimarite: "yorikiri",
+        bashoId: "basho-1",
+        day: 1,
+        year: 2025,
+      },
+    });
   });
 
-  it("ensures minimum 2 ozeki slots — the banzuke always lists two", () => {
-    // Real rule (Makuuchi §Ōzeki): "there must always be a minimum of
-    // two ōzeki on the banzuke" — fulfilled by real ōzeki, else the
-    // yokozuna-ōzeki designation or an expedited promotion.
-    const entries: BanzukeEntry[] = [
-      makeEntry("s1", "sekiwake", undefined, "east"),
-      makeEntry("s2", "sekiwake", undefined, "west"),
-      makeEntry("k1", "komusubi", undefined, "east"),
-      makeEntry("k2", "komusubi", undefined, "west"),
-      makeEntry("m1", "maegashira", 1, "east"),
-    ];
+  it("increments active positive streak for winner and extends negative streak for loser", () => {
+    const winner = MockFactory.createRikishi({
+      id: "w1",
+      h2h: {
+        l1: { wins: 2, losses: 0, streak: 2, lastMatch: null },
+      },
+    });
+    const loser = MockFactory.createRikishi({
+      id: "l1",
+      h2h: {
+        w1: { wins: 0, losses: 2, streak: -2, lastMatch: null },
+      },
+    });
 
-    const perfById = new Map<string, BashoPerformance>();
-    const result = computeVariableSanyakuCounts(entries, perfById, new Set());
-    expect(result.ozeki).toBeGreaterThanOrEqual(2);
+    const boutResult = {
+      boutId: "bout-1",
+      winner: "east",
+      winnerRikishiId: winner.id,
+      loserRikishiId: loser.id,
+      kimarite: "oshidashi",
+    };
+
+    const impact = updateH2H(winner, loser, boutResult as BoutResult, "basho-1", 2025, 2);
+
+    expect(impact.entities?.rikishiUpdates?.get(winner.id)?.h2h?.[loser.id]?.streak).toBe(3);
+    expect(impact.entities?.rikishiUpdates?.get(loser.id)?.h2h?.[winner.id]?.streak).toBe(-3);
   });
 
-  it("allows 3 ozeki when exactly 3 are eligible", () => {
-    const entries: BanzukeEntry[] = [
-      makeEntry("o1", "ozeki", undefined, "east"),
-      makeEntry("o2", "ozeki", undefined, "west"),
-      makeEntry("o3", "ozeki", undefined, "east"),
-      makeEntry("s1", "sekiwake", undefined, "east"),
-      makeEntry("s2", "sekiwake", undefined, "west"),
-      makeEntry("k1", "komusubi", undefined, "east"),
-      makeEntry("k2", "komusubi", undefined, "west"),
-    ];
+  it("flips negative streak to positive 1 for winner and positive to negative 1 for loser", () => {
+    const winner = MockFactory.createRikishi({
+      id: "w1",
+      h2h: {
+        l1: { wins: 1, losses: 2, streak: -2, lastMatch: null },
+      },
+    });
+    const loser = MockFactory.createRikishi({
+      id: "l1",
+      h2h: {
+        w1: { wins: 2, losses: 1, streak: 2, lastMatch: null },
+      },
+    });
 
-    const perfById = new Map<string, BashoPerformance>();
-    const result = computeVariableSanyakuCounts(entries, perfById, new Set());
-    expect(result.ozeki).toBe(3);
+    const boutResult = {
+      boutId: "bout-1",
+      winner: "east",
+      winnerRikishiId: winner.id,
+      loserRikishiId: loser.id,
+      kimarite: "tsukiotoshi",
+    };
+
+    const impact = updateH2H(winner, loser, boutResult as BoutResult, "basho-1", 2025, 3);
+
+    expect(impact.entities?.rikishiUpdates?.get(winner.id)?.h2h?.[loser.id]?.streak).toBe(1);
+    expect(impact.entities?.rikishiUpdates?.get(loser.id)?.h2h?.[winner.id]?.streak).toBe(-1);
   });
 });

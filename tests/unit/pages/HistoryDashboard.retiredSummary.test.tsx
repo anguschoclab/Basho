@@ -10,6 +10,7 @@ import type { Heya } from "@/engine/types/heya";
 import type { WorldState } from "@/engine/types/world";
 import { toIdMap } from "@/engine/utils/index";
 import { createDefaultRecords } from "@/engine/history/records";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 vi.mock("@tanstack/react-router", async () =>
   (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
@@ -148,9 +149,12 @@ describe("HistoryDashboard StablesTab with RetiredRikishiSummary", () => {
     const heyas = [makeMockHeya("heya-1", "Stable One"), makeMockHeya("heya-2", "Stable Two")];
     const world = makeWorldWithRetired(summaries, heyas);
 
-    vi.spyOn(GameContext, "useGame").mockReturnValue({
+    vi.spyOn(GameContext, "useGame").mockReturnValue(malformedInput<ReturnType<typeof GameContext.useGame>>(
+      {
       state: { world },
-    } as any);
+    },
+      "page test mocks only the GameContext channels the page consumes"
+    ));
 
     render(<HistoryDashboard />);
 
@@ -168,9 +172,12 @@ describe("HistoryDashboard StablesTab with RetiredRikishiSummary", () => {
     const heyas = [makeMockHeya("heya-1", "Test Stable")];
     const world = makeWorldWithRetired([summary], heyas);
 
-    vi.spyOn(GameContext, "useGame").mockReturnValue({
+    vi.spyOn(GameContext, "useGame").mockReturnValue(malformedInput<ReturnType<typeof GameContext.useGame>>(
+      {
       state: { world },
-    } as any);
+    },
+      "page test mocks only the GameContext channels the page consumes"
+    ));
 
     render(<HistoryDashboard />);
 
@@ -183,9 +190,12 @@ describe("HistoryDashboard StablesTab with RetiredRikishiSummary", () => {
     const heyas = [makeMockHeya("heya-special", "Special Stable")];
     const world = makeWorldWithRetired([summary], heyas);
 
-    vi.spyOn(GameContext, "useGame").mockReturnValue({
+    vi.spyOn(GameContext, "useGame").mockReturnValue(malformedInput<ReturnType<typeof GameContext.useGame>>(
+      {
       state: { world },
-    } as any);
+    },
+      "page test mocks only the GameContext channels the page consumes"
+    ));
 
     render(<HistoryDashboard />);
 

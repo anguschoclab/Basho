@@ -73,6 +73,9 @@ vi.mock("@/components/ui/tabs", () => {
 
 import { selectRetiredRikishi } from "@/presenters/selectors";
 import { retiredSummary } from "@tests/helpers/retiredSummary";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
+import { mockRikishi } from "@tests/unit/engine/utils";
+import type { Rank } from "@/engine/types/banzuke";
 
 vi.mock("@tanstack/react-router", async () =>
   (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
@@ -84,8 +87,16 @@ function makeRecordEntry(rikishiId: string, shikona: string, value: number) {
   return { rikishiId, shikona, value, achievedDate: { year: 2024, month: 1 } };
 }
 
-function makeRikishi(id: string, shikona: string, heyaId: string, rank?: string) {
-  return { id, shikona, heyaId, rank } as any;
+function makeRikishi(id: string, shikona: string, heyaId: string, rank?: Rank) {
+  // Full union-member fixture; the undefined-rank case is legacy archive data
+  // (rank is required on Rikishi but pre-migration saves may lack it).
+  return mockRikishi(id, {
+    shikona,
+    heyaId,
+    ...(rank !== undefined
+      ? { rank }
+      : { rank: malformedInput<Rank>(undefined, "legacy archive: pre-migration retired rikishi missing rank") }),
+  });
 }
 
 function makeTenure(
@@ -109,7 +120,7 @@ function makeTenure(
 }
 
 function makeHeya(id: string, name: string, nameJa?: string, lineage: any[] = []) {
-  return { id, name, nameJa, lineage } as any;
+  return { id, name, nameJa, lineage };
 }
 
 function makeWorld(overrides: Record<string, any> = {}) {
@@ -136,13 +147,16 @@ function makeWorld(overrides: Record<string, any> = {}) {
     historicalRikishi: new Map(),
     ...worldOverrides,
     history,
-  } as any;
+  };
 }
 
 function mockUseGame(world: any) {
-  vi.spyOn(GameContext, "useGame").mockReturnValue({
+  vi.spyOn(GameContext, "useGame").mockReturnValue(malformedInput<ReturnType<typeof GameContext.useGame>>(
+      {
     state: { world },
-  } as any);
+  },
+      "page test mocks only the GameContext channels the page consumes"
+    ));
 }
 
 // ── Tests ──────────────────────────────────────────────────

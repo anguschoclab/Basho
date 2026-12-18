@@ -27,7 +27,7 @@ function rikishi(id: string, over: Partial<Rikishi> = {}): Rikishi {
     height: 180,
     weight: 140,
     injured: false,
-    stats: { aggression: 50 } as any,
+    stats: { aggression: 50 },
     history: [],
     avatarConfig: generateAvatarIdentity({ seed: id, nationality: "Japan", role: "rikishi" }),
     ...over,
@@ -77,9 +77,20 @@ describe("projectNakabi — avatar propagation", () => {
     const world = worldWith([performer], {
       narrative: {
         events: {
+          version: "1.0.0",
+          dedupe: {},
           log: [
             {
+              id: "evt-nakabi-1",
               type: "BASHO_STATUS",
+              year: 2025,
+              week: 1,
+              phase: "basho_day",
+              category: "basho",
+              importance: "notable",
+              scope: "world",
+              title: "Nakabi checkpoint",
+              summary: "Mid-basho leaderboard update",
               data: {
                 status: "nakabi_checkpoint",
                 bashoName: "hatsu",
@@ -100,7 +111,7 @@ describe("projectNakabi — avatar propagation", () => {
               },
             },
           ],
-        } as any,
+        },
       },
     });
 

@@ -7,6 +7,7 @@ import {
   HEAT_WARM_THRESHOLD,
 } from "@/constants/engine/perception";
 import type { RivalriesState, RivalryPairState } from "@/constants/engine/rivalry";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 function makePair(aId: string, bId: string, heat: number): RivalryPairState {
   return {
@@ -20,7 +21,7 @@ function makePair(aId: string, bId: string, heat: number): RivalryPairState {
     bWins: 0,
     closeness: 50,
     spite: 50,
-    tone: "neutral" as any,
+    tone: "respect",
     triggers: {},
     sameHeya: false,
   };
@@ -130,7 +131,7 @@ describe("bandRivalry (via buildPerceptionSnapshot)", () => {
     heya.rikishiIds = ["r1"];
     const world = MockFactory.createWorld();
     world.heyas.set("heya1", heya);
-    world.narrative.rivalriesState = { version: "1.0.0", pairs: undefined as any };
+    world.narrative.rivalriesState = { version: "1.0.0", pairs: malformedInput<Record<string, never>>(undefined, "corrupted save: rivalriesState present but pairs missing") };
 
     const snap = buildPerceptionSnapshot(world, "heya1");
     expect(snap.rivalryPressureBand).toBe("dormant");

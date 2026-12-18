@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { applyBoutResult } from "@/engine/bout/boutResultApplier";
 import { publishBanzukeUpdate } from "@/engine/banzuke/BanzukePublisher";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { mockRikishi, makeMockWorld, makeMockBasho } from "@tests/unit/engine/utils";
+import { mockRikishi, makeMockWorld, makeMockBasho, makeMockHeya, mockBashoResult } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BashoName, BoutResult, MatchSchedule } from "@/engine/types/basho";
@@ -51,14 +51,7 @@ function makeWorld(opts?: {
       ["west", west],
     ]),
     heyas: new Map([
-      [
-        "test-heya",
-        {
-          id: "test-heya",
-          name: "Test Heya",
-          rikishiIds: ["east", "west"],
-        } as any,
-      ],
+      ["test-heya", makeMockHeya("test-heya", { name: "Test Heya", rikishiIds: ["east", "west"] })],
     ]),
     calendar: { currentWeek: 1, month: 1, currentDay: 1 },
     economy: {},
@@ -146,14 +139,7 @@ function makeFusenshoWorld(opts?: {
       ["west", west],
     ]),
     heyas: new Map([
-      [
-        "test-heya",
-        {
-          id: "test-heya",
-          name: "Test Heya",
-          rikishiIds: ["east", "west"],
-        } as any,
-      ],
+      ["test-heya", makeMockHeya("test-heya", { name: "Test Heya", rikishiIds: ["east", "west"] })],
     ]),
     calendar: { currentWeek: 1, month: 1, currentDay: 1 },
     economy: {},
@@ -337,18 +323,7 @@ describe("Bug 15 + N5: Absences tracking", () => {
       },
       cyclePhase: "post_basho",
       history: [
-        {
-          year: 2025,
-          bashoNumber: 1,
-          bashoName: "hatsu",
-          yusho: "none",
-          junYusho: [],
-          ginoSho: "none",
-          shukunsho: "none",
-          kantosho: "none",
-          id: "1",
-          prizes: [],
-        } as any,
+        mockBashoResult({ year: 2025, bashoNumber: 1, bashoName: "hatsu", id: "1" }),
       ],
     });
 
@@ -392,18 +367,7 @@ describe("Bug 15 + N5: Absences tracking", () => {
       },
       cyclePhase: "post_basho",
       history: [
-        {
-          year: 2025,
-          bashoNumber: 1,
-          bashoName: "hatsu",
-          yusho: "none",
-          junYusho: [],
-          ginoSho: "none",
-          shukunsho: "none",
-          kantosho: "none",
-          id: "1",
-          prizes: [],
-        } as any,
+        mockBashoResult({ year: 2025, bashoNumber: 1, bashoName: "hatsu", id: "1" }),
       ],
     });
 

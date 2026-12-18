@@ -13,15 +13,15 @@ function makeYokozuna(): Rikishi {
     shikona: "Yokozuna A",
     heyaId: "heya-1",
     dohyoIriStyle: "unryu",
+    stats: { achievements: { mochikyukinPoints: 100 } },
     economics: {
       cash: 1000,
       retirementFund: 500,
-      mochikyukinPoints: 100,
       kinboshiCount: 0,
       totalEarnings: 0,
       currentBashoEarnings: 0,
       popularity: 80,
-    } as any,
+    },
   });
 }
 
@@ -30,15 +30,15 @@ function makeAttendant(id: string, rankNum: number): Rikishi {
     shikona: `Rikishi ${id}`,
     heyaId: "heya-1",
     rankNumber: rankNum,
+    stats: { achievements: { mochikyukinPoints: 50 } },
     economics: {
       cash: 500,
       retirementFund: 200,
-      mochikyukinPoints: 50,
       kinboshiCount: 0,
       totalEarnings: 0,
       currentBashoEarnings: 0,
       popularity: 40,
-    } as any,
+    },
   });
 }
 

@@ -70,7 +70,7 @@ describe("InfrastructureService", () => {
 
       expect(impact.entities?.heyaUpdates?.size ?? 0).toBe(0);
       expect(impact.events?.[0].type).toBe("CONSTRUCTION_STARTED");
-      expect((impact.events?.[0].data as any).status).toBe("failed_requirements");
+      expect(impact.events?.[0].data.status).toBe("failed_requirements");
     });
   });
 

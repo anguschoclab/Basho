@@ -53,8 +53,10 @@ describe("Tsukebito player control — set/clear", () => {
     const junior = findJunior(world, fakeSenior);
 
     const impact = setTsukebito(world, fakeSenior.id, junior.id);
-    // Should be a no-op (empty impact)
-    expect((impact as any).rikishiUpdates ?? []).toHaveLength(0);
+    // Should be a no-op: no rikishi update entries. NB: the original read
+    // (impact as-any cast).rikishiUpdates — a nonexistent root field — so the
+    // ?? [] fallback always passed vacuously regardless of behavior.
+    expect(impact.entities?.rikishiUpdates?.size ?? 0).toBe(0);
   });
 
   it("setTsukebito respects MAX_TSUKEBITO_PER_SENIOR limit", () => {
@@ -107,7 +109,7 @@ describe("Tsukebito player control — set/clear", () => {
 
     // Clear without setting first
     const impact = clearTsukebito(world, senior.id, junior.id);
-    expect((impact as any).rikishiUpdates ?? []).toHaveLength(0);
+    expect(impact.entities?.rikishiUpdates?.size ?? 0).toBe(0);
   });
 
   it("setTsukebito refuses if junior is already assigned to another senior", () => {

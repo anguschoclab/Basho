@@ -3,6 +3,7 @@ import { renderHook, act } from "@testing-library/react";
 import { useCalendarActions } from "@/hooks/useCalendarActions";
 import * as GameContext from "@/state/game/useGame";
 import * as ToastHook from "@/hooks/use-toast";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 const navigateMock = vi.fn();
 
@@ -12,19 +13,29 @@ vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => navigateMock,
 }));
 
-function mockHooks(overrides: Partial<any> = {}) {
+function mockHooks(overrides: Record<string, unknown> = {}) {
   const toastFn = vi.fn();
-  vi.mocked(ToastHook.useToast).mockReturnValue({ toast: toastFn } as any);
-  vi.mocked(GameContext.useGame).mockReturnValue({
-    state: { world: { year: 2025 } },
-    advanceInterim: vi.fn(),
-    advanceOneDay: vi.fn(),
-    simulateAllBouts: vi.fn(),
-    endDay: vi.fn(),
-    advanceDay: vi.fn(),
-    simFullBasho: vi.fn(),
-    ...overrides,
-  } as any);
+  vi.mocked(ToastHook.useToast).mockReturnValue(
+    malformedInput<ReturnType<typeof ToastHook.useToast>>(
+      { toast: toastFn },
+      "hook test mocks only the toast channel of useToast"
+    )
+  );
+  vi.mocked(GameContext.useGame).mockReturnValue(
+    malformedInput<ReturnType<typeof GameContext.useGame>>(
+      {
+        state: { world: { year: 2025 } },
+        advanceInterim: vi.fn(),
+        advanceOneDay: vi.fn(),
+        simulateAllBouts: vi.fn(),
+        endDay: vi.fn(),
+        advanceDay: vi.fn(),
+        simFullBasho: vi.fn(),
+        ...overrides,
+      },
+      "hook test mocks only the calendar-action channels of useGame; world is a minimal boundary partial"
+    )
+  );
   return { toastFn };
 }
 

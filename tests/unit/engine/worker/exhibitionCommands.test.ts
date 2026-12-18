@@ -51,7 +51,7 @@ describe("Exhibition command — accept/decline via WorldCircuitService", () => 
       invitation
     );
 
-    const events = (impact as any).events ?? [];
+    const events = impact.events ?? [];
     const exhibitionEvent = events.find(
       (e: any) =>
         e.data?.incident === "exhibition_victory" || e.data?.incident === "exhibition_defeat"

@@ -52,7 +52,7 @@ describe("toRikishiDescriptor", () => {
     const r = makeRikishi({
       injured: true,
       injuryStatus: {
-        type: "fracture" as any,
+        type: "fracture",
         severity: "serious",
         location: "ankle",
         weeksRemaining: 4,
@@ -67,7 +67,7 @@ describe("toRikishiDescriptor", () => {
     const r = makeRikishi({
       injured: true,
       injuryStatus: {
-        type: "strain" as any,
+        type: "strain",
         severity: "moderate",
         location: "back",
         weeksRemaining: 2,
@@ -82,7 +82,7 @@ describe("toRikishiDescriptor", () => {
     const r = makeRikishi({
       injured: true,
       injuryStatus: {
-        type: "bruise" as any,
+        type: "contusion",
         severity: "minor",
         location: "knee",
         weeksRemaining: 1,

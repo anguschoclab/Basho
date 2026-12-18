@@ -2,28 +2,19 @@ import { describe, it, expect } from "vitest";
 import { boundHistoryArrays } from "@/engine/tick/phases/boundHistoryArrays";
 import type { BashoResult, AwardLogEntry } from "@/engine/types/basho";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { mockBashoResult } from "@tests/unit/engine/utils";
 
 function makeBashoResult(id: string, year: number): BashoResult {
-  return {
-    id,
-    year,
-    bashoNumber: 1,
-    bashoName: "hatsu",
-    yusho: "r1",
-    junYusho: [],
-    winnerId: "r1",
-    finalDay: 15,
-    standings: new Map(),
-  } as any;
+  return mockBashoResult({ id, year, yusho: "r1" });
 }
 
 function makeAwardLogEntry(id: string): AwardLogEntry {
   return {
-    bashoId: id,
-    year: 2026,
     bashoName: "hatsu",
-    awards: [],
-  } as any;
+    year: 2026,
+    type: "yusho",
+    winnerId: id,
+  };
 }
 
 describe("History array bounding (B2.5)", () => {
@@ -45,7 +36,7 @@ describe("History array bounding (B2.5)", () => {
     for (let i = 0; i < 600; i++) {
       awardLog.push(makeAwardLogEntry(`a${i}`));
     }
-    const world = MockFactory.createWorld({ awardLog } as any);
+    const world = MockFactory.createWorld({ awardLog });
     const bounded = boundHistoryArrays(world);
 
     expect((bounded.history.awardLog ?? []).length).toBeLessThanOrEqual(500);

@@ -3,6 +3,7 @@ import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import { FacilitiesManagementPanel } from "@/components/stable/FacilitiesManagementPanel";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { Heya } from "@/engine/types/heya";
+import type { FacilityAxis } from "@/presenters/types";
 
 function makeHeya(overrides: Partial<Heya> = {}): Heya {
   return MockFactory.createHeya("h1", {
@@ -12,9 +13,9 @@ function makeHeya(overrides: Partial<Heya> = {}): Heya {
   });
 }
 
-function renderPanel(heya: Heya, onUpgrade: ReturnType<typeof vi.fn> = vi.fn(), isOwner = true) {
+function renderPanel(heya: Heya, onUpgrade: (axis: FacilityAxis, points: number) => void = vi.fn(), isOwner = true) {
   return render(
-    <FacilitiesManagementPanel heya={heya} isOwner={isOwner} onUpgrade={onUpgrade as any} />
+    <FacilitiesManagementPanel heya={heya} isOwner={isOwner} onUpgrade={onUpgrade} />
   );
 }
 
@@ -39,7 +40,7 @@ describe("FacilitiesManagementPanel — real cost from world diff", () => {
       funds: 9_000_000, // 10M - 1M real cost
     });
     rerender(
-      <FacilitiesManagementPanel heya={updatedHeya} isOwner={true} onUpgrade={onUpgrade as any} />
+      <FacilitiesManagementPanel heya={updatedHeya} isOwner={true} onUpgrade={onUpgrade} />
     );
 
     // Toast should show real cost ¥1,000,000, NOT ¥500 (points * 100)
@@ -63,7 +64,7 @@ describe("FacilitiesManagementPanel — real cost from world diff", () => {
       funds: 9_800_000, // 10M - 200k
     });
     rerender(
-      <FacilitiesManagementPanel heya={updatedHeya} isOwner={true} onUpgrade={onUpgrade as any} />
+      <FacilitiesManagementPanel heya={updatedHeya} isOwner={true} onUpgrade={onUpgrade} />
     );
 
     expect(screen.getByText(/Upgraded training from 10 → 11 for ¥200,000/)).not.toBeNull();

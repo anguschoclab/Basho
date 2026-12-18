@@ -5,6 +5,7 @@ import { StableWidget } from "@/components/dashboard/StableWidget";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import * as GameContext from "@/state/game/useGame";
 import type { WorldState } from "@/engine/types/world";
+import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
 
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
@@ -57,10 +58,7 @@ function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
 }
 
 function mockUseGame(world: WorldState | null) {
-  vi.mocked(GameContext.useGame).mockReturnValue({
-    state: { world },
-    updateWorld: vi.fn(),
-  } as any);
+  vi.mocked(GameContext.useGame).mockReturnValue(mockGameContext({ state: { world } }));
 }
 
 describe("StableWidget", () => {

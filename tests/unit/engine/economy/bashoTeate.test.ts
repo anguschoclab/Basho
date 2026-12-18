@@ -4,8 +4,10 @@ import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
+import type { Rank, Division } from "@/engine/types/banzuke";
+import type { RikishiEconomics } from "@/engine/types/economy";
 
-const econ = (cash = 0, total = 0) =>
+const econ = (cash = 0, total = 0): RikishiEconomics =>
   ({
     cash,
     retirementFund: 0,
@@ -14,7 +16,7 @@ const econ = (cash = 0, total = 0) =>
     totalEarnings: total,
     currentBashoEarnings: 0,
     popularity: 50,
-  }) as any;
+  });
 
 function worldWith(r: Rikishi, year = 2026): WorldState {
   return makeMockWorld({ year, rikishi: new Map([[r.id, r]]) });
@@ -24,7 +26,7 @@ function worldWith(r: Rikishi, year = 2026): WorldState {
 // Hatsu 2027. With a 0-0 record these specs isolate the flat 場所手当;
 // shoshi-kin/kachikoshi-kin per-win amounts are covered in jsaEra.test.ts.
 describe("payBashoTeate — centralized allowances (0-0 record: teate only)", () => {
-  const cases: Array<[string, number, number]> = [
+  const cases: Array<[Rank & Division, number, number]> = [
     ["makushita", 165_000, 180_000],
     ["sandanme", 110_000, 120_000],
     ["jonidan", 88_000, 95_000],
@@ -33,8 +35,8 @@ describe("payBashoTeate — centralized allowances (0-0 record: teate only)", ()
   for (const [division, y2026, y2027] of cases) {
     it(`${division} receives ¥${y2026} in 2026, ¥${y2027} in 2027`, () => {
       const r = mockRikishi("r1", {
-        rank: division as any,
-        division: division as any,
+        rank: division,
+        division: division,
         currentBashoWins: 0,
         currentBashoLosses: 0,
         economics: econ(),

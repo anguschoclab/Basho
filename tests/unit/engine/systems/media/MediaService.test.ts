@@ -55,7 +55,7 @@ describe("MediaService.resetBashoMediaTracking", () => {
           heyaIds: [],
           impact: 5,
           tags: [],
-        } as any,
+        },
       ],
       mediaHeat: { r1: 50 },
     };

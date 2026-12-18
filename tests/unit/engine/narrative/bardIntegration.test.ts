@@ -4,10 +4,29 @@ import * as RegistryService from "@/engine/lifecycle/RegistryService";
 import * as NPCStrategyService from "@/engine/npc/strategy/NPCStrategyService";
 import { SeededRNG } from "@/engine/core/rng";
 import { EventBus } from "@/engine/events/events";
+import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { makeMockWorld, mockRikishi, mockPerceptionSnapshot, mockTalentPoolState, mockBashoResult } from "@tests/unit/engine/utils";
+import type { EngineEvent } from "@/engine/types/events";
+
+function makeEventBusReturn(): EngineEvent {
+  return {
+    id: "evt-test-1",
+    type: "RECRUIT_DISCOVERED",
+    phase: "weekly",
+    category: "scouting",
+    importance: "minor",
+    scope: "world",
+    title: "test",
+    summary: "test",
+    week: 1,
+    year: 2026,
+    data: {},
+  };
+}
 
 describe("Bard Engine Integration", () => {
   beforeEach(() => {
-    vi.spyOn(EventBus, "recruitDiscovered").mockImplementation(() => ({}) as any);
+    vi.spyOn(EventBus, "recruitDiscovered").mockImplementation(() => makeEventBusReturn());
   });
 
   afterEach(() => {
@@ -15,77 +34,60 @@ describe("Bard Engine Integration", () => {
   });
 
   it("TalentPoolService logs RECRUIT_DISCOVERED with high_talent_signed status", () => {
-    const world = {
+    const candidate = MockFactory.createCandidate("c1", {
+      name: "Prospect",
+      birthYear: 2008,
+      talentSeed: 95,
+      availabilityState: "in_talks",
+      competingSuitors: [{ heyaId: "heya-1", interestBand: "all_in", offerType: "standard", deadlineWeek: 1 }],
+    });
+    const world = makeMockWorld({
       week: 2,
       year: 2026,
       dayIndexGlobal: 1,
-      heyas: new Map([["heya-1", { id: "heya-1", name: "Test Heya", reputation: 50 }]]),
-      rikishi: new Map(),
-      activeRikishiIds: new Set(),
+      heyas: new Map([[ "heya-1", MockFactory.createHeya("heya-1", { name: "Test Heya", reputation: 50 }) ]]),
       recruitment: {
-        talentPool: {
-          candidates: {
-            c1: {
-              candidateId: "c1",
-              personId: "c1",
-              name: "Prospect",
-              birthYear: 2008,
-              talentSeed: 95,
-              availabilityState: "in_talks",
-              competingSuitors: [{ heyaId: "heya-1", interestBand: "all_in", deadlineWeek: 1 }],
-            },
-          },
-          pools: {
-            high_school: { candidatesVisible: ["c1"], candidatesHidden: [] },
-            university: { candidatesVisible: [], candidatesHidden: [] },
-            foreign: { candidatesVisible: [], candidatesHidden: [] },
-          },
-        },
+        talentPool: mockTalentPoolState(
+          { c1: candidate },
+          { high_school: { candidatesVisible: ["c1"], candidatesHidden: [] } }
+        ),
       },
-      economy: {},
-    } as any;
+    });
 
     const impact = TalentPoolService.tickWeekTalentPool(world);
 
     // tickWeekTalentPool now returns StateImpact with logged events
     const discoveredEvent = impact.events?.find(
-      (e: { type: string; data?: { status?: string; rikishiId?: string } }) =>
+      (e) =>
         e.type === "RECRUIT_DISCOVERED" &&
-        e.data?.status === "high_talent_signed" &&
-        e.data?.rikishiId === "c1"
+        (e.data as { status?: string; rikishiId?: string } | undefined)?.status === "high_talent_signed" &&
+        (e.data as { status?: string; rikishiId?: string } | undefined)?.rikishiId === candidate.personId
     );
     expect(discoveredEvent).toBeDefined();
   });
 
   it("RegistryService logs LIFECYCLE_EVENT with wins_milestone status", () => {
-    const world = {
-      history: { ledger: [{}] },
-
-      rikishi: new Map([
-        ["r1", { id: "r1", shikona: "Wrestler 1", careerWins: 100, currentBashoWins: 1 }],
-      ]),
+    const r1 = mockRikishi("r1", { shikona: "Wrestler 1", careerWins: 100, currentBashoWins: 1 });
+    const world = makeMockWorld({
+      rikishi: new Map([["r1", r1]]),
       activeRikishiIds: new Set(["r1"]),
-    } as any;
+      // runCareerJournalUpdates early-returns without a completed basho in the ledger.
+      history: { ledger: [mockBashoResult()] },
+    });
 
     const impact = RegistryService.runCareerJournalUpdates(world);
 
     // runCareerJournalUpdates now returns StateImpact with logged events
-    // Check that the impact contains a wins_milestone event
-
     const milestoneEvent = impact.events?.find(
-      (e: { data?: { status?: string; rikishiId?: string } }) =>
-        e.data?.status === "wins_milestone" && e.data?.rikishiId === "r1"
+      (e) =>
+        (e.data as { status?: string; rikishiId?: string } | undefined)?.status === "wins_milestone" &&
+        (e.data as { status?: string; rikishiId?: string } | undefined)?.rikishiId === "r1"
     );
     expect(milestoneEvent).toBeDefined();
   });
 
   it("NPCStrategyService resolves dynamic philosophy labels", () => {
-    const perception = {
-      welfareRiskBand: "safe",
-      rikishiPerceptions: [],
-      rosterSize: 0,
-      fatigueRatio: 0,
-    } as any;
+    const perception = mockPerceptionSnapshot({ rikishiPerceptions: [], rosterSize: 0 });
     const rng = new SeededRNG("test");
 
     // Correct order: (perception, riskAppetite, welfareDiscipline, mood, complianceCap, philosophy, providedRng)

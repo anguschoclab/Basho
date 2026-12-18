@@ -14,6 +14,7 @@ import { BardEngine } from "@/engine/bard/BardEngine";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { MatchSchedule, BoutResult, BashoState, BashoName } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
+import { makeMockHeya } from "@tests/unit/engine/utils";
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -132,7 +133,7 @@ describe("audit verification: recapProjections bugfix scenarios", () => {
 
   it("Test 10.2: selects bouts with match.result set", () => {
     const result = makeResult("b1", "east", "west");
-    (result as any).day = 1;
+    result.day = 1;
     const matches = [makeMatchWithResult("b1", 1, "east", "west", result)];
     const basho: BashoState = {
       id: "test-basho",
@@ -173,7 +174,7 @@ describe("audit verification: recapProjections bugfix scenarios", () => {
 
   it("Test 10.5: identifies yusho decider bout", () => {
     const result = makeResult("b15", "east", "west");
-    (result as any).day = 15;
+    result.day = 15;
     result.upset = false;
     const matches = [makeMatchWithResult("b15", 15, "east", "west", result)];
     const basho: BashoState = {
@@ -193,7 +194,7 @@ describe("audit verification: recapProjections bugfix scenarios", () => {
 
   it("Test 10.6: identifies biggest upset bout", () => {
     const result = makeResult("b5", "east", "west");
-    (result as any).day = 5;
+    result.day = 5;
     result.upset = true;
     const matches = [makeMatchWithResult("b5", 5, "east", "west", result)];
     const basho: BashoState = {
@@ -360,7 +361,7 @@ describe("audit verification: boutNarrative streaks B.9-B.12", () => {
         ["west", west],
       ]),
       heyas: new Map([
-        ["test-heya", { id: "test-heya", name: "Test Heya", rikishiIds: ["east", "west"] } as any],
+        ["test-heya", makeMockHeya("test-heya", { name: "Test Heya", rikishiIds: ["east", "west"] })],
       ]),
       calendar: { currentWeek: 1, month: 1, currentDay: opts?.day ?? 5 },
       competition: {

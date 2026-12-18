@@ -19,13 +19,11 @@ describe("WorldCircuitService.processExhibitionResult", () => {
 
     const invitation = {
       id: "ex1",
-      region: "europe",
-      name: "European Exhibition",
-      location: "Paris",
-      stipend: 50_000,
+      heyaId: heyaId ?? "",
+      region: "Europe" as const,
       prestige: 50,
-      injuryRisk: 0.01,
-    } as any;
+      expiresAtWeek: 10,
+    };
 
     const impact = WorldCircuitService.processExhibitionResult(
       world,
@@ -39,7 +37,13 @@ describe("WorldCircuitService.processExhibitionResult", () => {
 
   it("returns empty impact when heya or rikishi not found", () => {
     const world = generateInitialWorld("exhibition-result-invalid-test");
-    const invitation = { id: "ex1", region: "europe", prestige: 50 } as any;
+    const invitation = {
+      id: "ex1",
+      heyaId: "",
+      region: "Europe" as const,
+      prestige: 50,
+      expiresAtWeek: 10,
+    };
     const impact = WorldCircuitService.processExhibitionResult(
       world,
       "nonexistent",

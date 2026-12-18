@@ -7,6 +7,7 @@ import * as GameContext from "@/state/game/useGame";
 import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
+import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
 
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
@@ -77,10 +78,7 @@ function worldWithCareer(opts: {
 }
 
 function mockUseGame(world: WorldState | null) {
-  vi.mocked(GameContext.useGame).mockReturnValue({
-    state: { world },
-    updateWorld: vi.fn(),
-  } as any);
+  vi.mocked(GameContext.useGame).mockReturnValue(mockGameContext({ state: { world } }));
 }
 
 function renderWidget(world: WorldState) {

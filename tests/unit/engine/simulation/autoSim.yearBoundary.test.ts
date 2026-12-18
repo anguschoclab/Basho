@@ -19,7 +19,7 @@ describe("P1.3: AutoSim year boundary (natural pipeline)", () => {
         month: 12,
         currentDay: 31,
         currentWeek: 52,
-      } as any,
+      },
       runtime: { interimDaysRemaining: 10 },
     });
 
@@ -42,7 +42,7 @@ describe("P1.3: AutoSim year boundary (natural pipeline)", () => {
         month: 12,
         currentDay: 31,
         currentWeek: 52,
-      } as any,
+      },
       runtime: { interimDaysRemaining: 10 },
     });
 
@@ -61,7 +61,7 @@ describe("P1.3: AutoSim year boundary (natural pipeline)", () => {
         month: 12,
         currentDay: 31,
         currentWeek: 52,
-      } as any,
+      },
       runtime: { interimDaysRemaining: 10 },
     });
 
@@ -82,7 +82,7 @@ describe("nextBashoRecordId — unique history record ids", () => {
   });
 
   it("returns a unique suffixed id when the canonical id is taken", () => {
-    const existing = [{ id: "hatsu-2026" }, { id: "haru-2026" }] as any[];
+    const existing: Array<{ id: string }> = [{ id: "hatsu-2026" }, { id: "haru-2026" }];
     const id = nextBashoRecordId(existing, "hatsu", 2026);
     expect(id).not.toBe("hatsu-2026");
     expect(existing.some((e) => e.id === id)).toBe(false);

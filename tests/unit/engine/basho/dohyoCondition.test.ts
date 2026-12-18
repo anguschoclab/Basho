@@ -70,8 +70,8 @@ describe("applyDohyoCondition — bout-clone modifiers", () => {
     for (const c of ["slick", "heavy"] as const) {
       const out = applyDohyoCondition(base, c);
       for (const k of ["balance", "speed", "stamina", "mental", "power", "technique"] as const) {
-        const before = (base.stats as any)[k] ?? 50;
-        const after = (out.stats as any)[k] ?? 50;
+        const before = base.stats[k] ?? 50;
+        const after = out.stats[k] ?? 50;
         expect(Math.abs(after - before) / before).toBeLessThanOrEqual(0.1 + 1e-9);
       }
     }

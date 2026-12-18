@@ -3,12 +3,13 @@ import { BloodlineService } from "@/engine/legacy/BloodlineService";
 import { mockRikishi } from "@tests/unit/engine/utils";
 import type { BloodlineTrait } from "@/engine/types/dynasty";
 import type { WorldState } from "@/engine/types/world";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 const mockTraitWithInvalidKey: BloodlineTrait = {
   traitId: "bl_test_invalid",
   label: "Test Trait",
   description: "Test trait with invalid stat key",
-  statFloorBonus: { invalidKey: 80, power: 80 } as any,
+  statFloorBonus: malformedInput<BloodlineTrait["statFloorBonus"]>({ invalidKey: 80, power: 80 }, "guard test: deliberately invalid stat key must be filtered"),
   ceilingBonus: 5,
   ancestorShikona: "TestAncestor",
   registeredYear: 2020,
@@ -83,7 +84,7 @@ describe("BloodlineService.applyHeritageBonus — statKey guard", () => {
         // power should be boosted (valid key with floor 80)
         expect(upd.stats.power).toBeGreaterThan(50);
         // The invalid key should not appear as a stat
-        expect((upd.stats as any).invalidKey).toBeUndefined();
+        expect(Object.keys(upd.stats)).not.toContain("invalidKey");
       }
     }
   });

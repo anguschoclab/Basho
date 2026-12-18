@@ -11,6 +11,7 @@ import {
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { EngineEventType, EventsState } from "@/engine/types/events";
 import type { WorldState } from "@/engine/types/world";
+import { mockOyakata } from "@tests/unit/engine/utils";
 
 describe("events.test.ts - Core Bus", () => {
   describe("ensureEventsState", () => {
@@ -535,7 +536,7 @@ describe("events.test.ts - Helpers & Cleanup", () => {
           ["h1", MockFactory.createHeya("h1", { name: "Isegahama", oyakataId: "o1" })],
         ]),
         oyakata: new Map([
-          ["o1", { id: "o1", name: "Master Isegahama", shikona: "Isegahama-Oyakata" } as any],
+          ["o1", mockOyakata("o1", { name: "Master Isegahama", shikona: "Isegahama-Oyakata" })],
         ]),
       });
       EventBus.governanceRuling(world, "h1", {

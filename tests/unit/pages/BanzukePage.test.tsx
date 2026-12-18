@@ -3,6 +3,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import * as GameContext from "@/state/game/useGame";
 import BanzukePage from "@/pages/BanzukePage";
+import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
+import { makeMockWorld, type MockWorldOverrides } from "@tests/unit/engine/utils";
 
 vi.mock("@/state/game/useGame");
 
@@ -79,11 +81,9 @@ function makeRow(rankKey: string, eastName: string, westName: string, overrides:
   };
 }
 
-function mockUseGame(world: any | null) {
-  vi.mocked(GameContext.useGame).mockReturnValue({
-    state: { world: world ? { competition: {}, ...world } : world },
-    updateWorld: vi.fn(),
-  } as any);
+function mockUseGame(overrides: MockWorldOverrides | null) {
+  const world = overrides ? makeMockWorld(overrides) : null;
+  vi.mocked(GameContext.useGame).mockReturnValue(mockGameContext({ state: { world }, updateWorld: vi.fn() }));
 }
 
 function getRikishiNames(): string[] {

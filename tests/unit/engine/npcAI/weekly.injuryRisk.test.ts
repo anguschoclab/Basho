@@ -1,8 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { makeMockWorld, makeMockHeya, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockHeya, mockRikishi, mockOyakata } from "@tests/unit/engine/utils";
+import type { OyakataArchetype } from "@/engine/types/oyakata";
 import { makeNPCWeeklyDecision } from "@/engine/npc/weekly";
 
-function setupWorld(archetype = "traditionalist") {
+function setupWorld(archetype: OyakataArchetype = "traditionalist") {
   const world = makeMockWorld();
   const heya = makeMockHeya("h1", {
     oyakataId: "o1",
@@ -10,12 +11,11 @@ function setupWorld(archetype = "traditionalist") {
     rikishiIds: [],
   });
   world.heyas.set("h1", heya);
-  world.oyakata.set("o1", {
-    id: "o1",
+  world.oyakata.set("o1", mockOyakata("o1", {
     name: "Oya",
     archetype,
     traits: { ambition: 50, risk: 50, tradition: 50, patience: 50, compassion: 50 },
-  } as any);
+  }));
   world.playerHeyaId = "player";
   return { world, heya };
 }
@@ -61,7 +61,7 @@ describe("makeNPCWeeklyDecision — applyInjuryRiskReduction", () => {
     });
     world.rikishi.set("r1", r1);
     heya.rikishiIds = ["r1"];
-    world.competition.ozekiKadoban = { r1: { isKadoban: true, consecutiveMakeKoshi: 1 } } as any;
+    world.competition.ozekiKadoban = { r1: { isKadoban: true, consecutiveMakeKoshi: 1 } };
 
     const decision = makeNPCWeeklyDecision(world, "h1");
     const protectCount = decision.individualProtects.filter((id) => id === "r1").length;
@@ -83,7 +83,7 @@ describe("makeNPCWeeklyDecision — applyInjuryRiskReduction", () => {
   });
 
   it("reduces training intensity when high-risk ratio exceeds threshold", () => {
-    const { world, heya } = setupWorld("aggressive");
+    const { world, heya } = setupWorld("tyrant");
     const r1 = mockRikishi("r1", { heyaId: "h1", condition: 10, fatigue: 60 });
     const r2 = mockRikishi("r2", { heyaId: "h1", condition: 10, fatigue: 60 });
     world.rikishi.set("r1", r1);
@@ -106,7 +106,7 @@ describe("makeNPCWeeklyDecision — applyPromotionAwareness", () => {
     });
     world.rikishi.set("r1", r1);
     heya.rikishiIds = ["r1"];
-    world.competition.ozekiKadoban = { r1: { isKadoban: true, consecutiveMakeKoshi: 1 } } as any;
+    world.competition.ozekiKadoban = { r1: { isKadoban: true, consecutiveMakeKoshi: 1 } };
 
     const decision = makeNPCWeeklyDecision(world, "h1");
     expect(decision.individualProtects).toContain("r1");
@@ -172,7 +172,7 @@ describe("makeNPCWeeklyDecision — applyPromotionAwareness", () => {
     });
     world.rikishi.set("r1", r1);
     heya.rikishiIds = ["r1"];
-    world.competition.ozekiKadoban = { r1: { isKadoban: true, consecutiveMakeKoshi: 1 } } as any;
+    world.competition.ozekiKadoban = { r1: { isKadoban: true, consecutiveMakeKoshi: 1 } };
 
     const decision = makeNPCWeeklyDecision(world, "h1");
     expect(decision.reasoning).not.toContain(expect.stringContaining("[PromotionAwareness]"));

@@ -2,6 +2,8 @@ import { describe, it, expect } from "vitest";
 import { generateInitialWorld } from "@/engine/generation/WorldFactory";
 import { GlobalCupService } from "@/engine/economy/GlobalCupService";
 import { TalentPoolService } from "@/engine/generation/TalentPoolService";
+import { mockTalentPoolState } from "@tests/unit/engine/utils";
+import { MockFactory } from "@tests/helpers/utils/MockFactory";
 
 describe("Global Cup & Talent Pool Parity", () => {
   it("SHOULD pick challengers from the talent pool if available", () => {
@@ -10,14 +12,13 @@ describe("Global Cup & Talent Pool Parity", () => {
     // Inject a specific foreign candidate
     const foreignCandidateId = "cd_mongolian_beast";
     world.recruitment.talentPool = TalentPoolService.ensureTalentPoolState(world);
-    world.recruitment.talentPool.candidates[foreignCandidateId] = {
-      candidateId: foreignCandidateId,
+    world.recruitment.talentPool.candidates[foreignCandidateId] = MockFactory.createCandidate(foreignCandidateId, {
       name: "Mongolian Beast",
       nationality: "Mongolia",
       talentSeed: 99,
       availabilityState: "available",
       birthYear: world.year - 22,
-    } as any;
+    });
 
     const participants = GlobalCupService.selectParticipants(world);
     const challenger = participants.find((p) => p.isChallenger && p.nationality === "Mongolia");
@@ -30,7 +31,7 @@ describe("Global Cup & Talent Pool Parity", () => {
   it("SHOULD fallback to generated challengers if talent pool is empty", () => {
     const world = generateInitialWorld("test-seed-gc-fallback");
     // Ensure no foreign candidates
-    world.recruitment.talentPool = { candidates: {} } as any;
+    world.recruitment.talentPool = { ...mockTalentPoolState(), candidates: {} };
 
     const participants = GlobalCupService.selectParticipants(world);
     const challengers = participants.filter((p) => p.isChallenger);

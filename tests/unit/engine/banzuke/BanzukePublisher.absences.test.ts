@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { publishBanzukeUpdate } from "@/engine/banzuke/BanzukePublisher";
 import type { Rikishi } from "@/engine/types/rikishi";
-import type { BashoState, BashoName } from "@/engine/types/basho";
+import type { BashoState, BashoName, BashoResult } from "@/engine/types/basho";
 import type { BanzukeSnapshot } from "@/engine/types/banzuke";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 
@@ -44,6 +44,19 @@ function makeBasho(
   };
 }
 
+function makeLedgerEntry(overrides: Partial<BashoResult> = {}): BashoResult {
+  return {
+    id: overrides.id ?? "basho-2026-1",
+    year: overrides.year ?? 2026,
+    bashoNumber: overrides.bashoNumber ?? 1,
+    bashoName: overrides.bashoName ?? "hatsu",
+    yusho: overrides.yusho ?? "r1",
+    junYusho: overrides.junYusho ?? [],
+    prizes: overrides.prizes ?? { yushoAmount: 10_000_000, specialPrizes: 2_000_000 },
+    ...overrides,
+  };
+}
+
 describe("BanzukePublisher - absences tracking (Bug 15)", () => {
   it("Test 15.1: publishes banzuke with correct kachi-koshi from standings", () => {
     const r1 = makeRikishi("r1", { rank: "maegashira", rankNumber: 5 });
@@ -53,14 +66,7 @@ describe("BanzukePublisher - absences tracking (Bug 15)", () => {
       rikishi: new Map([["r1", r1]]),
       currentBasho: basho,
       history: [
-        {
-          bashoName: "hatsu",
-          year: 2026,
-          bashoNumber: 1,
-          standings: standings as any,
-          yusho: "r1",
-          division: "makuuchi",
-        } as any,
+        makeLedgerEntry({ year: 2026, bashoNumber: 1, bashoName: "hatsu", yusho: "r1" }),
       ],
     });
     const impact = publishBanzukeUpdate(world);
@@ -75,14 +81,7 @@ describe("BanzukePublisher - absences tracking (Bug 15)", () => {
       rikishi: new Map([["r1", r1]]),
       currentBasho: basho,
       history: [
-        {
-          bashoName: "hatsu",
-          year: 2026,
-          bashoNumber: 1,
-          standings: standings as any,
-          yusho: "r1",
-          division: "makuuchi",
-        } as any,
+        makeLedgerEntry({ year: 2026, bashoNumber: 1, bashoName: "hatsu", yusho: "r1" }),
       ],
     });
     expect(() => publishBanzukeUpdate(world)).not.toThrow();
@@ -103,18 +102,7 @@ describe("BanzukePublisher - absences tracking (Bug 15)", () => {
       activeRikishiIds: new Set(["r1"]),
       cyclePhase: "post_basho",
       history: [
-        {
-          bashoName: "hatsu",
-          year: 2026,
-          bashoNumber: 1,
-          standings: standings as any,
-          yusho: "r1",
-          junYusho: [],
-          division: "makuuchi",
-          ginoSho: undefined,
-          shukunsho: undefined,
-          kantosho: undefined,
-        } as any,
+        makeLedgerEntry({ year: 2026, bashoNumber: 1, bashoName: "hatsu", yusho: "r1" }),
       ],
     });
     const impact = publishBanzukeUpdate(world);

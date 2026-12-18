@@ -1,14 +1,14 @@
 import { describe, it, expect } from "vitest";
 import { foundStable } from "@/engine/generation/WorldFactory";
 import { rngForWorld } from "@/engine/core/rng";
-import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockHeya, mockOyakata } from "@tests/unit/engine/utils";
 import { FOUNDING_SEED_FUNDS, HEYA_COUNT_CAP } from "@/constants/engine/economic";
 
 describe("foundStable", () => {
   it("creates a heya with deterministic HY-prefixed id, seed funds, new stature, empty roster", () => {
     const world = makeMockWorld({
       heyas: new Map([["heya-1", makeMockHeya("heya-1")]]),
-      oyakata: new Map([["oy-1", { id: "oy-1", name: "TestOyakata", heyaId: "heya-1" } as any]]),
+      oyakata: new Map([["oy-1", mockOyakata("oy-1", { name: "TestOyakata", heyaId: "heya-1" })]]),
     });
 
     const rng = rngForWorld(world, "found", "t");
@@ -28,7 +28,7 @@ describe("foundStable", () => {
   it("is deterministic across two calls with the same seed", () => {
     const world = makeMockWorld({
       heyas: new Map([["heya-1", makeMockHeya("heya-1")]]),
-      oyakata: new Map([["oy-1", { id: "oy-1", name: "TestOyakata", heyaId: "heya-1" } as any]]),
+      oyakata: new Map([["oy-1", mockOyakata("oy-1", { name: "TestOyakata", heyaId: "heya-1" })]]),
     });
 
     const rng1 = rngForWorld(world, "found", "t");
@@ -47,7 +47,7 @@ describe("foundStable", () => {
     const world = makeMockWorld({
       heyas: new Map([["heya-parent", parent]]),
       oyakata: new Map([
-        ["oy-1", { id: "oy-1", name: "TestOyakata", heyaId: "heya-parent" } as any],
+        ["oy-1", mockOyakata("oy-1", { name: "TestOyakata", heyaId: "heya-parent" })],
       ]),
     });
 
@@ -67,7 +67,7 @@ describe("foundStable", () => {
     const world = makeMockWorld({
       heyas: new Map([["heya-parent", parent]]),
       oyakata: new Map([
-        ["oy-1", { id: "oy-1", name: "TestOyakata", heyaId: "heya-parent" } as any],
+        ["oy-1", mockOyakata("oy-1", { name: "TestOyakata", heyaId: "heya-parent" })],
       ]),
     });
 
@@ -88,7 +88,7 @@ describe("foundStable", () => {
     }
     const world = makeMockWorld({
       heyas,
-      oyakata: new Map([["oy-1", { id: "oy-1", name: "TestOyakata", heyaId: "filler-0" } as any]]),
+      oyakata: new Map([["oy-1", mockOyakata("oy-1", { name: "TestOyakata", heyaId: "filler-0" })]]),
     });
 
     const rng = rngForWorld(world, "found", "t");

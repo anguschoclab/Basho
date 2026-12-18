@@ -37,7 +37,7 @@ function makeWorldWithStandings(
   standingsMap: Map<string, { wins: number; losses: number }>,
   day: number = 5
 ): WorldState {
-  const basho = makeMockBasho({ day, standings: standingsMap as any });
+  const basho = makeMockBasho({ day, standings: standingsMap });
   return makeMockWorld({
     rikishi: new Map([
       [east.id, east],

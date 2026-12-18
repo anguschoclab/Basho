@@ -684,7 +684,7 @@ describe("ImpactBuilder", () => {
   });
 
   describe("updateWorldField — lineage support", () => {
-    it("should accept lineage field without as any cast", () => {
+    it("should accept lineage field without a type cast", () => {
       const builder = new ImpactBuilder("test_source");
       const edges = [{ mentorId: "r1", menteeId: "r2", sinceYear: 2025, sinceWeek: 1 }];
       builder.updateWorldField("lineage", edges);

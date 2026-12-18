@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { applyBoutResult } from "@/engine/bout/boutResultApplier";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { mockRikishi, makeMockHeya } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BashoName, BoutResult, MatchSchedule } from "@/engine/types/basho";
@@ -36,7 +36,7 @@ function makeWorld(opts?: { east?: Record<string, any>; west?: Record<string, an
       ["west", west],
     ]),
     heyas: new Map([
-      ["test-heya", { id: "test-heya", name: "Test Heya", rikishiIds: ["east", "west"] } as any],
+      ["test-heya", makeMockHeya("test-heya", { name: "Test Heya", rikishiIds: ["east", "west"] })],
     ]),
     calendar: { currentWeek: 1, month: 1, currentDay: 1 },
     competition: {

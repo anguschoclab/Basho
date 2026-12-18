@@ -4,6 +4,7 @@ import { useTrainingProfile } from "@/hooks/useTrainingProfile";
 import * as GameContext from "@/state/game/useGame";
 import type { WorldState } from "@/engine/types/world";
 import type { TrainingProfile } from "@/engine/types/training";
+import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
 
 vi.mock("@/state/game/useGame");
 vi.mock("@tanstack/react-router", () => ({
@@ -43,10 +44,7 @@ function makeWorld(profile?: TrainingProfile | null, sanctions?: any): WorldStat
 }
 
 function mockUseGame(world: WorldState | null, updateWorld = vi.fn()) {
-  vi.mocked(GameContext.useGame).mockReturnValue({
-    state: { world },
-    updateWorld,
-  } as any);
+  vi.mocked(GameContext.useGame).mockReturnValue(mockGameContext({ state: { world }, updateWorld }));
   return { updateWorld };
 }
 

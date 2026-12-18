@@ -100,7 +100,7 @@ describe("listVisibleCandidates", () => {
   });
 
   it("returns empty array when pool is missing", () => {
-    const world = makeMockWorld({ talentPool: makeTalentPool({}) } as any);
+    const world = makeMockWorld({ recruitment: { talentPool: makeTalentPool({}) } });
     // Pool exists but has no visible candidates
     expect(listVisibleCandidates(world, "high_school")).toEqual([]);
   });
@@ -116,7 +116,7 @@ describe("listVisibleCandidates", () => {
         ),
       },
       economy: {},
-    } as any);
+    });
 
     const result = listVisibleCandidates(world, "high_school");
     expect(result).toHaveLength(2);
@@ -127,7 +127,7 @@ describe("listVisibleCandidates", () => {
     const c1 = makeCandidate("c1", { originRegion: "Mongolia", poolType: "foreign" });
     const c2 = makeCandidate("c2", { originRegion: "Georgia", poolType: "foreign" });
     const heya = makeMockHeya("h1", {
-      regionalPresence: { Mongolia: 10, Georgia: 85 } as any,
+      regionalPresence: { Mongolia: 10, Georgia: 85 },
     });
     const world = makeMockWorld({
       recruitment: {
@@ -139,7 +139,7 @@ describe("listVisibleCandidates", () => {
       economy: {},
       playerHeyaId: "h1",
       heyas: new Map([["h1", heya]]),
-    } as any);
+    });
 
     const result = listVisibleCandidates(world, "foreign");
     expect(result).toHaveLength(1);
@@ -157,7 +157,7 @@ describe("listVisibleCandidates", () => {
         ),
       },
       economy: {},
-    } as any);
+    });
 
     const result = listVisibleCandidates(world, "foreign");
     expect(result).toHaveLength(2);
@@ -173,7 +173,7 @@ describe("listVisibleCandidates", () => {
         ),
       },
       economy: {},
-    } as any);
+    });
 
     const result = listVisibleCandidates(world, "high_school");
     expect(result).toHaveLength(1);

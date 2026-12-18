@@ -103,11 +103,19 @@ describe("OpponentModel", () => {
   });
 
   it("familyFromKimarite returns push if kimarite is undefined", () => {
-    const rikishi: Rikishi = {
-      id: "r4",
+    // Deliberate malformed input: a history entry missing its kimarite must not crash the model.
+    const entry = makeHistory("oshidashi");
+    const partialEntry: Partial<typeof entry> = { ...entry };
+    delete partialEntry.kimarite;
+    const rikishi = mockRikishi("r4", {
       style: "oshi",
-      history: [{ kimarite: undefined }],
-    } as unknown as Rikishi;
+      history: [
+        malformedInput<typeof entry>(
+          partialEntry,
+          "legacy history entries may lack kimarite — must fall back to push"
+        ),
+      ],
+    });
 
     const model = buildOpponentModel(rikishi, 5);
     expect(model.familyCounts.push).toBe(1);
@@ -115,11 +123,10 @@ describe("OpponentModel", () => {
   });
 
   it("familyFromKimarite returns push if kimarite is unrecognized", () => {
-    const rikishi: Rikishi = {
-      id: "r5",
+    const rikishi = mockRikishi("r5", {
       style: "oshi",
-      history: [{ kimarite: "unknown_kimarite" }],
-    } as unknown as Rikishi;
+      history: [makeHistory("unknown_kimarite")],
+    });
 
     const model = buildOpponentModel(rikishi, 5);
     expect(model.familyCounts.push).toBe(1);

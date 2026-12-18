@@ -7,7 +7,7 @@
  */
 import { describe, it, expect } from "vitest";
 import { updateBanzuke } from "@/engine/banzuke/banzukeOps";
-import type { BanzukeEntry, BashoPerformance, RankPosition } from "@/engine/types/banzuke";
+import type { BanzukeEntry, BashoPerformance, Division, RankPosition } from "@/engine/types/banzuke";
 import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
@@ -16,16 +16,10 @@ import type { WorldState } from "@/engine/types/world";
 
 function makeEntry(
   id: string,
-  rank: string,
-  rankNumber: number | undefined,
-  side: "east" | "west",
-  division: string = "makuuchi"
+  position: RankPosition,
+  division: Division = "makuuchi"
 ): BanzukeEntry {
-  return {
-    rikishiId: id,
-    position: { rank: rank as any, rankNumber, side } as RankPosition,
-    division: division as any,
-  } as BanzukeEntry;
+  return { rikishiId: id, position, division };
 }
 
 function perf(
@@ -46,11 +40,11 @@ function buildWorld(
     world.rikishi.set(
       e.rikishiId,
       mockRikishi(e.rikishiId, {
-        rank: e.position.rank as any,
-        rankNumber: e.position.rankNumber as any,
-        division: e.division as any,
-        side: e.position.side as any,
+        rank: e.position.rank,
+        division: e.division,
+        side: e.position.side,
         heyaId: `heya-${e.rikishiId}`,
+        ...("rankNumber" in e.position ? { rankNumber: e.position.rankNumber } : {}),
         ...extraOverrides[e.rikishiId],
       })
     );
@@ -67,7 +61,7 @@ describe("slotAssignmentEdgeCases — fallback selection", () => {
     const entries: BanzukeEntry[] = [
       // 42 maegashira, all 8-7 (eligibleBestTier=5, no promotions)
       ...Array.from({ length: 42 }, (_, i) =>
-        makeEntry(`m${i + 1}`, "maegashira", i + 1, i % 2 ? "west" : "east")
+        makeEntry(`m${i + 1}`, { rank: "maegashira", rankNumber: i + 1, side: i % 2 ? "west" : "east" })
       ),
     ];
     const perfById = new Map<string, BashoPerformance>();
@@ -89,14 +83,14 @@ describe("slotAssignmentEdgeCases — ozeki guard", () => {
     // 2 ozeki: o1 stays, o2 demoted. o2 should NOT be in ozeki slot.
     // But o2 should still get a slot (sekiwake or below).
     const entries: BanzukeEntry[] = [
-      makeEntry("o1", "ozeki", undefined, "east"),
-      makeEntry("o2", "ozeki", undefined, "west"),
-      makeEntry("s1", "sekiwake", undefined, "east"),
-      makeEntry("s2", "sekiwake", undefined, "west"),
-      makeEntry("k1", "komusubi", undefined, "east"),
-      makeEntry("k2", "komusubi", undefined, "west"),
+      makeEntry("o1", { rank: "ozeki", side: "east" }),
+      makeEntry("o2", { rank: "ozeki", side: "west" }),
+      makeEntry("s1", { rank: "sekiwake", side: "east" }),
+      makeEntry("s2", { rank: "sekiwake", side: "west" }),
+      makeEntry("k1", { rank: "komusubi", side: "east" }),
+      makeEntry("k2", { rank: "komusubi", side: "west" }),
       ...Array.from({ length: 36 }, (_, i) =>
-        makeEntry(`m${i + 1}`, "maegashira", i + 1, i % 2 ? "west" : "east")
+        makeEntry(`m${i + 1}`, { rank: "maegashira", rankNumber: i + 1, side: i % 2 ? "west" : "east" })
       ),
     ];
 
@@ -129,14 +123,14 @@ describe("slotAssignmentEdgeCases — ozeki guard", () => {
     // Demoted ozeki should be able to fill a sekiwake slot via fallback.
     // The guard only applies to ozeki slots.
     const entries: BanzukeEntry[] = [
-      makeEntry("o1", "ozeki", undefined, "east"),
-      makeEntry("o2", "ozeki", undefined, "west"), // will be demoted
+      makeEntry("o1", { rank: "ozeki", side: "east" }),
+      makeEntry("o2", { rank: "ozeki", side: "west" }), // will be demoted
       // Only 1 sekiwake — the other sekiwake slot needs fallback
-      makeEntry("s1", "sekiwake", undefined, "east"),
-      makeEntry("k1", "komusubi", undefined, "east"),
-      makeEntry("k2", "komusubi", undefined, "west"),
+      makeEntry("s1", { rank: "sekiwake", side: "east" }),
+      makeEntry("k1", { rank: "komusubi", side: "east" }),
+      makeEntry("k2", { rank: "komusubi", side: "west" }),
       ...Array.from({ length: 36 }, (_, i) =>
-        makeEntry(`m${i + 1}`, "maegashira", i + 1, i % 2 ? "west" : "east")
+        makeEntry(`m${i + 1}`, { rank: "maegashira", rankNumber: i + 1, side: i % 2 ? "west" : "east" })
       ),
     ];
 
@@ -170,7 +164,7 @@ describe("slotAssignmentEdgeCases — bucket activation", () => {
     const entries: BanzukeEntry[] = [
       // Only maegashira candidates (eligibleBestTier=5)
       ...Array.from({ length: 42 }, (_, i) =>
-        makeEntry(`m${i + 1}`, "maegashira", i + 1, i % 2 ? "west" : "east")
+        makeEntry(`m${i + 1}`, { rank: "maegashira", rankNumber: i + 1, side: i % 2 ? "west" : "east" })
       ),
     ];
     const perfById = new Map<string, BashoPerformance>();
@@ -197,9 +191,9 @@ describe("slotAssignmentEdgeCases — all candidates taken", () => {
   it("final slots remain empty without errors when candidates run out", () => {
     // 3 candidates, full template (hundreds of slots)
     const entries: BanzukeEntry[] = [
-      makeEntry("r1", "maegashira", 1, "east"),
-      makeEntry("r2", "maegashira", 2, "west"),
-      makeEntry("r3", "maegashira", 3, "east"),
+      makeEntry("r1", { rank: "maegashira", rankNumber: 1, side: "east" }),
+      makeEntry("r2", { rank: "maegashira", rankNumber: 2, side: "west" }),
+      makeEntry("r3", { rank: "maegashira", rankNumber: 3, side: "east" }),
     ];
     const perfById = new Map<string, BashoPerformance>();
     for (const e of entries) perfById.set(e.rikishiId, perf(e.rikishiId, 8, 7));
@@ -222,11 +216,11 @@ describe("slotAssignmentEdgeCases — priority order preservation", () => {
     // Two maegashira: m1 with 11-4 (strong promotion) vs m2 with 8-7 (neutral)
     // m1 should get a better slot than m2
     const entries: BanzukeEntry[] = [
-      makeEntry("m1", "maegashira", 1, "east"),
-      makeEntry("m2", "maegashira", 2, "west"),
+      makeEntry("m1", { rank: "maegashira", rankNumber: 1, side: "east" }),
+      makeEntry("m2", { rank: "maegashira", rankNumber: 2, side: "west" }),
       // Fill remaining with neutral candidates
       ...Array.from({ length: 40 }, (_, i) =>
-        makeEntry(`m${i + 3}`, "maegashira", i + 3, i % 2 ? "west" : "east")
+        makeEntry(`m${i + 3}`, { rank: "maegashira", rankNumber: i + 3, side: i % 2 ? "west" : "east" })
       ),
     ];
     const perfById = new Map<string, BashoPerformance>();

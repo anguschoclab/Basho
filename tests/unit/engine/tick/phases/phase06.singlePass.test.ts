@@ -77,8 +77,8 @@ describe("Single-pass yearly iteration (B2.1)", () => {
   it("phase06_yearly_boundary increments world.year by exactly one", () => {
     const world = makeMockWorld({
       year: 2026,
-      calendar: { currentWeek: 1, month: 1, currentDay: 1 } as any,
-      competition: { globalCup: { isActive: true } as any },
+      calendar: { currentWeek: 1, month: 1, currentDay: 1 },
+      competition: { globalCup: { year: 2026, phase: "registration", isActive: true, participants: [], bracket: [], startedAtWeek: 1 } },
       transientContext: {
         boundaries: { monthBoundary: false, yearBoundary: true },
         pendingYearBoundary: true,
@@ -94,8 +94,8 @@ describe("Single-pass yearly iteration (B2.1)", () => {
   it("hall of fame induction uses the nested history segment without mutating the input world", () => {
     const world = makeMockWorld({
       year: 2026,
-      calendar: { currentWeek: 1, month: 1, currentDay: 1 } as any,
-      competition: { globalCup: { isActive: true } as any },
+      calendar: { currentWeek: 1, month: 1, currentDay: 1 },
+      competition: { globalCup: { year: 2026, phase: "registration", isActive: true, participants: [], bracket: [], startedAtWeek: 1 } },
       transientContext: {
         boundaries: { monthBoundary: false, yearBoundary: true },
         pendingYearBoundary: true,

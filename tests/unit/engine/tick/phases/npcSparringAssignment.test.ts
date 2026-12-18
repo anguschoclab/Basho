@@ -6,6 +6,8 @@ import type { Id } from "@/engine/types/common";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { SparringState } from "@/engine/types/training";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
+import { mockPerceptionSnapshot } from "@tests/unit/engine/utils";
+import type { CombatArchetype } from "@/engine/types/combat";
 
 vi.mock("@/engine/npc/personas/NPCPersonaService", () => ({
   getManagerPersona: vi.fn(),
@@ -16,21 +18,22 @@ vi.mock("@/engine/npc/personas/NPCPersonaService", () => ({
   })),
 }));
 
-const basePersona = {
-  perception: {
+const basePersona: import("@/engine/npc/personas/NPCPersonaService").NPCPersona = {
+  perception: mockPerceptionSnapshot({
     moraleBand: "neutral",
     runwayBand: "comfortable",
     rosterSize: 5,
     rosterStrengthBand: "competitive",
     welfareRiskBand: "safe",
     rikishiPerceptions: [],
-  },
+  }),
   riskAppetite: 0.5,
   welfareDiscipline: 0.5,
   mood: "content",
   archetype: "traditionalist",
   traits: { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 },
   quirks: [],
+  flags: { welfareHawk: false, disciplineHawk: false, publicityHawk: false, nepotist: false },
   styleBias: "neutral",
 };
 
@@ -42,11 +45,11 @@ describe("NPC Sparring Pair Assignment", () => {
   let oyakata: ReturnType<typeof MockFactory.createOyakata>;
 
   beforeEach(() => {
-    vi.mocked(PersonaService.getManagerPersona).mockReturnValue(basePersona as any);
+    vi.mocked(PersonaService.getManagerPersona).mockReturnValue(basePersona);
     vi.mocked(PersonaService.ensurePersonaForOyakata).mockReturnValue({
       quirks: [],
       managerFlags: {},
-    } as any);
+    });
     world = MockFactory.createWorld({ week: 1, year: 1990 });
     heya = MockFactory.createHeya(heyaId, { oyakataId });
     oyakata = MockFactory.createOyakata(oyakataId, { heyaId, archetype: "traditionalist" });
@@ -55,13 +58,13 @@ describe("NPC Sparring Pair Assignment", () => {
     world.playerHeyaId = "player-heya";
   });
 
-  function makeRikishi(id: string, arch: string, overrides: Partial<Rikishi> = {}): Rikishi {
+  function makeRikishi(id: string, arch: CombatArchetype, overrides: Partial<Rikishi> = {}): Rikishi {
     return MockFactory.createRikishi(id, {
       heyaId,
       rank: "maegashira",
       division: "makuuchi",
       combatProfile: {
-        archetype: arch as any,
+        archetype: arch,
         familyPreferences: { push: 10, belt: 0, trick: 0, speed: 0 },
         preferredGrip: "none",
         preferredGripDepth: "standard",
@@ -74,7 +77,7 @@ describe("NPC Sparring Pair Assignment", () => {
           beltTorqueBonus: 0,
           pushVelocityBonus: 0,
         },
-      } as any,
+      },
       ...overrides,
     });
   }

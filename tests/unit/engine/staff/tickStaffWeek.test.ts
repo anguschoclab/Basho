@@ -11,6 +11,7 @@ import {
   STAFF_MORALE_RECOVERY,
   STAFF_MORALE_DECAY,
 } from "@/constants/engine/economy";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 function makeStaffWithOverrides(
   seed: string,
@@ -33,13 +34,13 @@ function buildWorld(
 
 describe("tickStaffWeek — guard clauses", () => {
   it("returns empty impact when world.staff is undefined", () => {
-    const world = makeMockWorld({ staff: undefined as any });
+    const world = makeMockWorld({ staff: malformedInput<Map<string, never>>(undefined, "legacy save: staff map absent pre-migration") });
     const impact = tickStaffWeek(world);
     expect(impact.entities?.staffUpdates).toBeUndefined();
   });
 
   it("returns empty impact when world.heyas is undefined", () => {
-    const world = makeMockWorld({ heyas: undefined as any });
+    const world = makeMockWorld({ heyas: malformedInput<Map<string, never>>(undefined, "legacy save: heyas map absent pre-migration") });
     const impact = tickStaffWeek(world);
     expect(impact.entities?.staffUpdates).toBeUndefined();
   });

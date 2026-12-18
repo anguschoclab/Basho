@@ -6,6 +6,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import * as GameContext from "@/state/game/useGame";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
+import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
 
 vi.mock("@tanstack/react-router", async () =>
   (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
@@ -50,23 +52,18 @@ function makeRikishi(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
 function makeWorld(rikishiList: Rikishi[]): WorldState {
   const rikishi = new Map<string, Rikishi>();
   for (const r of rikishiList) rikishi.set(r.id, r);
-  return {
+  return makeMockWorld({
     rikishi,
     activeRikishiIds: new Set(rikishiList.map((r) => r.id)),
     heyas: new Map([
-      ["h1", { id: "h1", name: "TestHeya", rikishiIds: rikishiList.map((r) => r.id) } as any],
+      ["h1", makeMockHeya("h1", { name: "TestHeya", rikishiIds: rikishiList.map((r) => r.id) })],
     ]),
     playerHeyaId: "h1",
-    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-    history: { ledger: [], globalKimariteStats: {} },
-  } as unknown as WorldState;
+  });
 }
 
 function mockUseGame(world: WorldState | null) {
-  vi.mocked(GameContext.useGame).mockReturnValue({
-    state: { world },
-    updateWorld: vi.fn(),
-  } as any);
+  vi.mocked(GameContext.useGame).mockReturnValue(mockGameContext({ state: { world }, updateWorld: vi.fn() }));
 }
 
 describe("RosterWidget selection", () => {
