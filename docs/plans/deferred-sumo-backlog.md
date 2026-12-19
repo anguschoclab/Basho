@@ -11,122 +11,58 @@ source/artifacts, and targeted regression runs; unfinished work is consolidated
 below. Horse-racing/stable-lords plans in the same directory belong to a
 different repo and were intentionally ignored.
 
-## Open deferred items
+Item states re-verified and prioritized: **2026-12-19** at HEAD `d321e6a46`.
+See the verification-tier section at the bottom for the current gate state —
+the slow/perf tiers are red right now, which is live-queue work and an
+operational prerequisite for measurement-driven sign-off of the P1 items.
 
-### D4 — Engine worker bundle weight reduction ⏸ OPEN (cap re-baselined as interim)
+## Priority ordering (2026-12-19)
 
-`engine.worker` is a fully self-contained bundling of the static engine. It
-measured **1,182,403 bytes** against the former **1,000,000-byte** budget on
-2026-12-03; the cap was re-baselined to 1.25MB with the real reduction
-explicitly deferred. A current local production artifact is still about
-**1.1MB**, so the interim cap is not a solution.
+| Tier | Items | Why |
+| --- | --- | --- |
+| **P1** — next substantive work | D13 · D12 · D6 | D13 is a measured core-sim realism residual in the most common winning technique's channel split; D12 is a measured superlinear sim cost with a defined structural fix; D6 is the engine-wide write-volume/resolver decision. D12 and D6 are the same structural family — use D12 as the design test-bed for the D6 decision. |
+| **P2** — cheap enabling work | D14 · D15 · D4 | D14 stops stale audit/onboarding docs from wasting verification cycles (small diff, high leverage); D15 is an incremental ratcheted burn-down; D4's next step is a cheap re-measurement that either closes or properly scopes it. |
+| **P3** — realism/calibration tail | D16 · D7 · D10 | Calibration decisions and realism texture; none are core-loop critical. |
+| **Horizon** | D8 · D9 | Large expansions needing their own design workstreams — kept out of the actionable list so the register stays honest. |
+| **Watch only** | late-run NPC wealth accumulation · batch-harness compression | Monitor; no scheduled work. |
 
-Candidate levers: dead-weight audit inside statically inlined subsystems
-(npc/tick/generation), slimmer serialization of hot type unions, lazy-loading
-simulation phases where determinism permits, and reviewing whether the worker
-genuinely needs every narrative/press system statically linked. Any reduction
-must preserve byte-level determinism and re-measure with `bench-pipelines`
-plus the `bundleBudget` gate.
+## Open deferred items (priority order)
 
-### D6 — Culture/runtime merge-resolve overhead 🔶 OPEN / actively investigated
+### D13 — Belt-fall-vs-exit battle physics balance 🔶 OPEN — P1 measured residual
 
-Cultural-overhead reduction landed substantial first-pass slices
-(`03f5604ec`, `1f893cd36`, `44e23fdd4`), but the strict low-single-digit
-overhead aspiration remains unmet.
+Promoted 2026-12-19 from the D3 residual notes. The kimarite inversion is
+resolved (`cdf72c0f0` — NPC belt-counters no longer hard-counter into HENKA;
+post-repair sekitori shares hatakikomi 5.9% / yorikiri 22.8%, both inside
+gates), but the ending-channel measurement shows a structural physics
+residual:
 
-Measured state and attribution:
+- `belt_fall` endings resolve ~44% of in-vivo belt battles — center-mass
+  collapse ends them before torque progression reaches the rope;
+- edge-crisis entry is ~16% of bouts versus a real-world exit share around
+  48–50%;
+- the measured crisis escape rate is literally 0% — the escape machinery
+  exists (`edgeCrisis.ts` angular-authority evaluation, utchari pivot on
+  high-angle escapes) but never fires in vivo;
+- the remaining yorikiri gap toward the ~28–30% target lives in this
+  channel split.
 
-- Older paired measurement after the first reduction: steady offseason week
-  **8.6% at p50 / 8.9% median-paired**, autosim basho **4.3% / 3.4%**.
-- The last end-to-end audit artifact (`docs/audit/culture-overhead.json`,
-  2026-12-04) measured **19.2% at p50 / 13.3% median-paired** over 20 paired
-  runs, but it predates `44e23fdd4`; do not treat it as current.
-- `44e23fdd4` then fixed the observance-subject cache keying and reduced
-  `phase01_culture_date` weekly cost in the steady-offseason fixture from
-  **5.3ms to 2.35ms**. No refreshed end-to-end culture-overhead artifact has
-  been recorded after that fix — re-measure before deciding the next slice.
-- Pre-`44e23fdd4` attribution found direct cultural compute small (about
-  2.5–3.5ms/week) and roughly half the measured cultural cost in merge/resolve
-  amplification of many small writes. Resolver cost is engine-wide: about 19%
-  of a weekly tick, with training compute and NPC AI still dominating absolute
-  runtime. The remaining leverage is therefore structural write-volume /
-  merge-resolve cost, not more culture-function micro-optimization.
-- Birthday breakpoint redesign is explicitly deprioritized: dense birthdays
-  make batches effectively daily, but instrumentation showed the scan itself
-  is not the residual cost driver.
+Evidence: `docs/audit/heya-economy-structural-analysis.md` residual notes.
+Harnesses already exist: `scripts/measure/probe-bout-endings.ts` (isolated
+synthetic pairings) and `scripts/measure/probe-bout-endings-invivo.ts`
+(real basho).
 
-Work remaining: first refresh `docs/audit/culture-overhead.json` against
-current HEAD. Then finish the update-volume/no-op attribution harnesses,
-measure exact patch entry/write volume per weekly tick, and decide whether an
-engine-wide resolver/write-volume project is justified. Re-run year-horizon
-determinism and the broader perf gate after any structural slice.
+Scope: torque→position translation in `tickBeltBattle` (the body-fall check
+currently runs before the edge-crisis transition), edge-crisis entry
+thresholds, escape evaluation calibration, terminal classification.
+Constraints: do not reopen the henka calibration; preserve byte-level
+determinism for unchanged inputs; verify with probe-bout-endings-invivo +
+`measure:kimarite` + compare-engines + determinism double-run.
 
-### D7 — Worldgen kyodai ❄ OPEN realism gap (deferred)
+### D12 — Rivalry-pairs copy-on-write scaling + diagnostic memory attribution 🔶 OPEN / measured — P1
 
-Sibling pairs currently mint only through intake/materialization
-(`TalentPoolMaterialization` → `mintFamilyBonds`). The initial worldgen roster
-path (`RosterFactory` / genesis population) does not create pre-existing
-brother pairs, even though established kyodai are a real sumo texture.
-
-First decide the design target (how many genesis pairs, ages/divisions,
-same-heya prohibition at intake versus established-career exceptions), then
-implement through the canonical family-network path so shared birthplace,
-shared parents, blood-type inheritance, and observer-safe identity surfaces
-remain consistent.
-
-### D8 — Family-life simulation depth ❄ FUTURE EXPANSION
-
-The uranai/family release intentionally stopped at persistent family entities
-and social/cultural texture. It is not a full family-life simulation:
-marriage, births, deaths, aging-independent arcs, and long-term household
-story simulation remain future expansion.
-
-There is already limited marriage/event-chain texture, but no systemic life
-simulation. If picked up, design it as its own workstream with contract tests
-first; do not bolt it onto the uranai release criteria.
-
-### D9 — Seasonal/shrine coverage breadth ❄ OPTIONAL EXPANSION
-
-Launch coverage exists (`seasonalObservances`, annual observances, stable
-rituals, ema/omamori/hamaya/goma/ofuda texture), but regional tradition
-breadth is intentionally bounded rather than exhaustive. More regional and
-local customs are optional content expansion. Fictional stable customs must
-remain clearly fictional and template/context-key validated.
-
-### D10 — Attendance deep-collapse tail tuning 🔻 LOW-PRIORITY CALIBRATION
-
-The attendance model is implemented and its healthy-era calibration targets
-were met in the v6 measurement: plausible sell-through, sellouts common but
-not guaranteed, full houses more common than sellouts, Kyushu softer, annual
-gate near the real ¥6B scale, and no runaway interest ratchet.
-
-Residual approximation: deep-collapse scenarios land around 60–65% demand
-rather than the 2011-crisis-scale roughly 48% tail noted during calibration.
-This is directionally correct and bounded, so it was not release-blocking.
-Future work is scenario-seeded crisis-tail harness tuning only; do not disturb
-the healthy-era calibration without paired measurements.
-
-### D11 — Codebase messiness audit 🧭 RESEARCH/AUDIT DELIVERABLE
-
-The project-specific "Codebase Messiness Audit" plan has no persisted report
-or other evidence in the repo that it was executed. The open deliverable is a
-calibrated, evidence-grounded answer to "how messy is this project?":
-
-1. Measure scale/file-shape distribution.
-2. Measure exact and structural duplication, separating meaningful duplication
-   from UI boilerplate.
-3. Audit semantic divergence using
-   `docs/audit/architecture/duplicate-divergence-ledger.md` as a starting
-   point, but re-verify every verdict.
-4. Review architecture drift, dead/orphaned surfaces, surfacing/parity audit
-   artifacts, god modules, and layering breadth.
-5. Measure verification health and warning signals (`ts-ignore`, `any`,
-   eslint disables, TODO/FIXME/HACK, direct `Math.random`).
-6. Deliver a prioritized cleanup-leverage report with file/line evidence.
-   Decide then whether it belongs in `docs/audit/` or only as a session
-   report.
-
-### D12 — Rivalry-pairs copy-on-write scaling + diagnostic memory attribution 🔶 OPEN / measured
+Cross-reference: this is the first quantified instance of the D6 write-volume
+/ copy-on-resolve class — its structural fix (key-level delta upserts vs
+per-day batching) is the design test-bed for the D6 resolver decision.
 
 Commit 13 (2026-12-19) profiled the 25-yr diagnostic cost. Verified
 attribution and the residual structural item:
@@ -173,7 +109,231 @@ Harness: `scripts/measure/bench-autosim-hash.ts` — before/after timing +
 byte-level semantic-equivalence comparison reusable for any future
 semantics-preserving perf work.
 
+### D6 — StateImpact write-volume / merge-resolve overhead 🔶 OPEN — P1 measurement-first
+
+Re-scoped 2026-12-19 (was "Culture/runtime merge-resolve overhead"). Cultural
+overhead is now the measured symptom; the open question is engine-wide write
+volume and copy-on-resolve amplification, and whether a structural resolver
+project is justified. The stale claim that no refreshed end-to-end artifact
+exists has been corrected — the artifact was refreshed after `44e23fdd4`.
+
+Measured state and attribution:
+
+- `docs/audit/culture-overhead.json` (2026-12-05, commit `71c5e1ab9`, paired
+  same-source control/ablated trees): steady offseason week control p50
+  80.8ms vs ablated 69.5ms — cultural overhead **14.0% at p50 / 10.9%
+  median-paired / 12.9% mean-paired** (median paired delta 7.3ms); autosim
+  basho **2.4% at p50 / 1.3% median-paired**. Basho-week cultural cost is
+  effectively closed; offseason weeks still carry double-digit overhead in
+  the faithful fixture. Harness `scripts/measure/measure-culture-overhead.ts`
+  survives and is reusable.
+- Pre-`44e23fdd4` attribution (still directionally valid): direct cultural
+  compute small (~2.5–3.5ms/week) and roughly half the measured cultural
+  cost in merge/resolve amplification of many small writes. Resolver cost is
+  engine-wide: about 19% of a weekly tick, with training compute and NPC AI
+  still dominating absolute runtime.
+- `ImpactResolver` itself documents repeated shallow-copy allocation when
+  chaining impacts.
+- Cultural micro-optimization is exhausted: birthday indexes, cached
+  compatibility profiles, zero-delta write gates, and player-only observance
+  news already landed and are pinned by perf tests. Birthday breakpoint
+  redesign remains explicitly deprioritized — instrumentation showed the
+  scan itself is not the residual cost driver.
+
+Work remaining (measurement-first — do not jump to a rewrite):
+
+1. Triage the machine-sensitivity of the perf/slow gates first (see the
+   2026-12-19 verification-tier section) — structural perf work cannot be
+   certified while those tiers are red for non-engine reasons.
+2. Refresh `culture-overhead.json` at current HEAD.
+3. Build the write-volume/patch-entry attribution harness (which subsystems
+   emit how many patch entries per weekly tick; no-op write share). No
+   surviving script covers this — it must be written.
+4. Decide whether a structural resolver project is justified — key-level
+   delta application, batching, or copy-on-write avoidance — using D12's
+   measured rivalry-pairs case as the design test-bed.
+5. Re-run year-horizon determinism and the broader perf gate after any
+   structural slice.
+
+### D14 — Audit/onboarding truthfulness cleanup 🧭 OPEN — P2 quick win
+
+Found during the 2026-12-19 backlog verification: documentation artifacts
+have drifted from the code they describe, and stale audit rows actively
+mislead verification passes (this sweep wasted cycles on already-closed
+questions).
+
+- `docs/audit/architecture/duplicate-divergence-ledger.md` still shows every
+  row OPEN, and at least one row is factually obsolete: the
+  uiDigest/engineAccess/worldAccess overlap question is moot —
+  `engineAccess.ts`, `worldAccess.ts`, and `uiModels.ts` no longer exist
+  (presenters/ has been reorganized around `uiDigest.ts` + `projections/` +
+  `reads.ts`/`actions.ts`). Regenerate per the documented refresh command
+  (`bun scripts/audit/generate-architecture-baseline.ts`) or hand-correct
+  verdicts with dated evidence; rows need current truth, not the 2026-12-05
+  seed. Also re-verify the kachi-koshi row against the canonical helper in
+  `banzukeHelpers.ts` — three literal `wins > losses` re-implementations
+  survive in `YokozunaService.ts`, `almanac/career.ts`, and
+  `economy/KachiNokoriService.ts`, which is a trivial canonicalization.
+- `.claude/CLAUDE.md` presenters map still documents the deleted files
+  (`uiModels.ts`, `engineAccess.ts`, `worldAccess.ts` at lines 45/90).
+- `docs/audit/torikumi-realism-audit.md` lists greedy bucket-matching
+  stragglers under "Newly surfaced (not yet fixed)", but depth-1 straggler
+  repair exists in `src/engine/matchmaking/swissCore.ts` (explicitly tagged
+  "torikumi-realism Fix B") — annotate the audit as a historical snapshot
+  or update the row.
+- `docs/audit/heya-economy-structural-analysis.md` line ~657 still shows the
+  pre-Phase-4 kimarite table row ("inversion untouched") while the same
+  doc's resolution entry records the fix — annotate the table as the
+  pre-repair measurement it is.
+
+### D15 — Test type/assertion honesty continuation 🧪 OPEN — P2 incremental
+
+D11's largest mess pocket is being burned down but is not finished. The
+committed baseline `docs/audit/test-quality-baseline.json` (1,376 files)
+still records: `assertionNever` 424, `unknownDoubleAssertion` 509,
+`anyParameter` 246, `nonNullAssertion` 2,481, `toBeDefined` 1,216 — while
+`positiveBareToHaveBeenCalled` is already at zero. Do not copy the original
+messiness-audit counts forward as current truth; the baseline file is the
+live source.
+
+Note: the ratchet is red in the current tree — `245061977`'s typed-fixture
+improvements landed without a rebaseline (~263 decreases pending) — but
+that regeneration is live gate maintenance per `AGENTS.md`, not part of
+this item.
+
+Scope: continue targeted seam upgrades where type escapes hide real behavior
+(mock factories feeding engine boundaries first); do not crusade against
+legitimate narrowing assertions. The ratchet forbids increases, so
+incremental progress is self-enforcing once the baseline is truthful again.
+
+### D4 — Engine worker bundle weight ⏸ OPEN — P2 re-measure / P3 reduction
+
+`engine.worker` is a fully self-contained bundling of the static engine. It
+measured **1,182,403 bytes** against the former **1,000,000-byte** budget on
+2026-12-03; the cap was re-baselined to 1.25MB as interim
+(`tests/slow/audit/bundleBudget.test.ts`) with the real reduction explicitly
+deferred. The "current local artifact ~1.1MB" figure previously recorded
+here is stale — no production artifact exists in this checkout, so the
+current size is unknown until built.
+
+Next step is cheap: `bun run build`, record the exact current worker size
+and cap headroom. If headroom is comfortable, close or icebox the reduction.
+If thin, scope real levers: dead-weight audit inside statically inlined
+subsystems (npc/tick/generation), slimmer serialization of hot type unions,
+lazy-loading simulation phases where determinism permits, and reviewing
+whether the worker genuinely needs every narrative/press system statically
+linked. Note that Vite `manualChunks` splits the main app but does not help
+the self-contained worker bundle. Any reduction must preserve byte-level
+determinism and re-measure with `bench-pipelines` plus the `bundleBudget`
+gate.
+
+### D16 — Demographic equilibrium tail decision 🔻 OPEN — P3 calibration decision
+
+Promoted 2026-12-19 from the D3 residual notes. Post-repair 25-year
+validation: population stabilizes around **~506 vs in-game target ~530**
+(intake ~48/yr total vs attrition ~52/yr in the late window; note the
+diagnostic's `debutsThisYear` counts only formal maezumo debuts, controller
+backfill channels supply the rest), and roster median **9** — thin but at
+the edge of the realistic small-stable band (real-world small stables run
+4–10). Stable, not collapsing — the alternative on record is inflationary
+non-equilibrium, so this is a calibration decision, not a regression.
+
+Scope: decide accept-vs-tune first. If tuning: intake/backfill/retention
+knobs with paired multi-seed diagnostics; acceptance = population nearer
+target without rosterMax re-inflation or closure-rate regression.
+
+### D7 — Worldgen kyodai ❄ OPEN — P3 realism gap
+
+Sibling pairs currently mint only through intake/materialization
+(`TalentPoolMaterialization` → `mintFamilyBonds` + `queueRikishiFamilyNetwork`).
+The initial worldgen roster path (`RosterFactory` / genesis population) does
+not create pre-existing brother pairs, even though established kyodai are a
+real sumo texture. Verified 2026-12-19: family-network machinery exists and
+the torikumi pairing layer already treats sibling relationships as a hard
+constraint, so this is a seed for existing machinery, not a greenfield system.
+
+First decide the design target (how many genesis pairs, ages/divisions,
+same-heya prohibition at intake versus established-career exceptions), then
+implement through the canonical family-network path so shared birthplace,
+shared parents, blood-type inheritance, and observer-safe identity surfaces
+remain consistent.
+
+### D10 — Attendance deep-collapse tail tuning 🔻 OPEN — P3 low-priority calibration
+
+The attendance model is implemented and its healthy-era calibration targets
+were met in the v6 measurement: plausible sell-through, sellouts common but
+not guaranteed, full houses more common than sellouts, Kyushu softer, annual
+gate near the real ¥6B scale, and no runaway interest ratchet.
+
+Residual approximation: deep-collapse scenarios land around 60–65% demand
+rather than the 2011-crisis-scale roughly 48% tail noted during calibration.
+This is directionally correct and bounded, so it was not release-blocking.
+Verified 2026-12-19: `scripts/sim/measure-attendance.ts` covers the
+healthy-era targets only; no scenario-seeded crisis-tail harness exists.
+Future work is scenario-seeded crisis-tail harness tuning only; do not disturb
+the healthy-era calibration without paired measurements.
+
+## Horizon expansions (deliberately out of the actionable backlog)
+
+### D8 — Family-life simulation depth ❄ FUTURE EXPANSION
+
+The uranai/family release intentionally stopped at persistent family entities
+and social/cultural texture. It is not a full family-life simulation:
+marriage, births, deaths, aging-independent arcs, and long-term household
+story simulation remain future expansion.
+
+Verified 2026-12-19: static family networks exist (spouse/child generation
+at identity creation), and there is limited marriage/event-chain texture in
+`chainRegistry`, but no systemic life simulation. If picked up, design it as
+its own workstream with contract tests first; do not bolt it onto the uranai
+release criteria.
+
+### D9 — Seasonal/shrine coverage breadth ❄ OPTIONAL EXPANSION
+
+Launch coverage exists (`seasonalObservances` — hatsumōde, setsubun,
+yakudoshi preparation, taian observance, birthdays, and the explicitly
+fictional stable-shrine anniversary — plus annual observances, stable
+rituals, ema/omamori/hamaya/goma/ofuda texture), but regional tradition
+breadth is intentionally bounded rather than exhaustive. More regional and
+local customs are optional content expansion. Fictional stable customs must
+remain clearly fictional and template/context-key validated.
+
+## Watch items (no scheduled work)
+
+- **Late-run NPC wealth accumulation**: post-repair 25-year validation shows
+  average funds ~¥91M with zero insolvency by the 2040s. Early/mid-game
+  tension is intact (1–5 insolvent/yr in the player-relevant first decade),
+  so this is a soft economy-tuning watch item, not a defect — chronic
+  insolvency was the disease; do not correct back toward it.
+- **Batch-harness compression**: batch diagnostic runs measure about 10%
+  cold on daily-driven channels versus faithful fixtures. Relevant when
+  interpreting measurements, not a player-facing defect.
+- **Rivalry heat-spike noise**: flagged in D12 — ~10.9k of ~20.7k events in
+  a sim year are RIVALRY_HEAT_SPIKE, so the threshold-crossing definition
+  may be too noisy to be meaningful as a "spike". Review when the rivalry
+  system next gets attention.
+
 ## Resolved deferred items
+
+### D11 — Codebase messiness audit ✅ RESOLVED 2026-12-09
+
+Delivered as `docs/audit/messiness-audit.md` — a measured audit (scale and
+file shape, exact + structural duplication, semantic divergence
+re-verification, architecture drift, verification hygiene) with prioritized
+leverage ranking: `src/` 1,198 files / ~198k lines, sensitive jscpd scan
+0.82% duplication / 118 clones, zero exact exported-name collisions. Verdict:
+structurally clean overall; messiness concentrated in test-suite type
+honesty/assertion strength, two meaningful production copy-paste clusters,
+and heat-band vocabulary drift.
+
+Follow-through since: shared `swissCore` extraction landed for the Swiss
+pairing cluster, `BoutReplayShell` deduplication landed, the
+rivalry-heat-vs-media-heat rows were re-characterized as distinct
+vocabularies (pairwise rivalry heat vs per-rikishi press attention — not a
+merge candidate), `positiveBareToHaveBeenCalled` is at zero, and large
+typed-fixture burn-downs landed. Residual open follow-ups are tracked as
+D14 (documentation truthfulness) and D15 (test type/assertion honesty)
+rather than here.
 
 ### D1 — O8 yokozuna-count terminal drought ✅ RESOLVED 2026-11-29
 
@@ -223,13 +383,44 @@ reconciliation section):
    with an essentially real-world-shaped division pyramid; rosterMax decays
    45→25 vs inflating to 82 before; zero engine errors in 25 years.
 
-Residuals documented in the audit doc (not D3 scope): the slight population
-undershoot vs in-game target, and late-run NPC wealth accumulation as a soft
-watch-item. The kimarite inversion (item 6b) is RESOLVED as of 2026-12-19 —
-see the audit doc item-6b entry; the surviving residual is belt-fall-vs-exit
-physics balance, a dedicated future pass.
+Residuals promoted to open items 2026-12-19: belt-fall-vs-exit physics →
+**D13**; population-equilibrium/roster-median tail → **D16**. Late-run NPC
+wealth accumulation stays a soft watch item (see Watch items). The kimarite
+inversion (item 6b) is RESOLVED as of 2026-12-19 (`cdf72c0f0`) — see the
+audit doc item-6b entry.
 
-## 2026-12-05 verification-tier sweep (e2e + acceptance)
+## 2026-12-19 verification-tier state
+
+Current gate state at/near HEAD `d321e6a46`, verified against CI and local
+scans. **None of this is deferred work** — it belongs in the live queue —
+but it is recorded here because it gates measurement-driven sign-off of the
+P1 items:
+
+- **Typecheck/build gate: green** at HEAD.
+- **Perf-gate workflow: red on the last several main pushes** (at least
+  `245061977` → `cdf72c0f0`). The unit-test job fails on `testQualityRatchet`
+  baseline mismatch — the typed-fixture improvements in `245061977` landed
+  without a rebaseline, confirmed locally: ~263 differences, almost all
+  decreases (improvements) concentrated in boutNarrative tests — plus
+  `factoryDiscipline` drift (a new local factory in
+  `tests/unit/components/narration.test.ts` and stale allowlist entries).
+  Fix is intentional regeneration per `AGENTS.md` (`bun run
+  test:quality:update` with HEAD-pinned scanning), not blanket rebaselining.
+- **Nightly slow suite: red since at least 2026-12-16** (visible runs Dec
+  16–19 all failure, none green since Dec 4). Latest annotations include
+  cultural-perf absolute-millisecond threshold failures and an
+  `attritionThroughput` `beforeAll` hook timeout (three faithful simulated
+  years, 600s hook budget). The cultural perf assertions use absolute
+  wall-clock budgets on shared CI hardware, so red does not yet mean engine
+  regression — but until triaged, the tier cannot certify anything either
+  way. Note the perf gate itself was hardware-normalized in `fd811b9b2`
+  (S3/S2 ratios rather than absolute wall-clock); the slow-tier cultural
+  assertions may need the same treatment.
+- Consequence for this register: D6 step 1 explicitly sequences gate triage
+  before structural perf work; D12/D13 sign-offs need a trustworthy slow
+  tier for their long-horizon measurements.
+
+## 2026-12-05 verification-tier sweep (e2e + acceptance) — historical
 
 Full verification sweep across build / perf / e2e smoke / e2e soak. Findings
 and dispositions:
