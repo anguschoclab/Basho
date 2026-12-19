@@ -13,6 +13,7 @@ import { updateBanzuke } from "@/engine/banzuke/banzukeOps";
 import type { BanzukeEntry, BashoPerformance } from "@/engine/types/banzuke";
 import { toRankPosition } from "@/engine/banzuke/banzukeHelpers";
 import { makeMockWorld } from "@tests/unit/engine/utils";
+import type { Rank, Division } from "@/engine/types/banzuke";
 
 function makeLargeField(n: number): {
   world: ReturnType<typeof makeMockWorld>;
@@ -23,7 +24,7 @@ function makeLargeField(n: number): {
   const perfMap = new Map<string, BashoPerformance>();
 
   // Distribute across divisions to exercise all bucket tiers
-  const ranks: Array<{ rank: any; division: any; weight: number }> = [
+  const ranks: Array<{ rank: Rank; division: Division; weight: number }> = [
     { rank: "yokozuna", division: "makuuchi", weight: 0.01 },
     { rank: "ozeki", division: "makuuchi", weight: 0.02 },
     { rank: "sekiwake", division: "makuuchi", weight: 0.02 },

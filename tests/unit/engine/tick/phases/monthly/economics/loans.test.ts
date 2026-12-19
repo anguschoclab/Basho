@@ -50,14 +50,15 @@ describe("processLoanRepayments", () => {
         issuedAtMonth: 1,
       },
     ];
-    const heyaUpdates: any = { funds: 10000 };
+    const heyaUpdates: Parameters<typeof processLoanRepayments>[2] = { funds: 10000 };
 
     processLoanRepayments(world, heya, heyaUpdates, builder);
 
     expect(heyaUpdates.funds).toBe(10000 - 350);
-    expect(heyaUpdates.activeLoans).toHaveLength(2);
-    expect(heyaUpdates.activeLoans[0].remainingBalance).toBe(800);
-    expect(heyaUpdates.activeLoans[1].remainingBalance).toBe(350);
+    const remainingLoans = heyaUpdates.activeLoans;
+    expect(remainingLoans).toHaveLength(2);
+    expect(remainingLoans?.[0]?.remainingBalance).toBe(800);
+    expect(remainingLoans?.[1]?.remainingBalance).toBe(350);
     expect(builder.build().events?.length).toBeFalsy();
   });
 
@@ -76,7 +77,7 @@ describe("processLoanRepayments", () => {
         issuedAtMonth: 1,
       },
     ];
-    const heyaUpdates: any = { funds: 10000 };
+    const heyaUpdates: Parameters<typeof processLoanRepayments>[2] = { funds: 10000 };
 
     processLoanRepayments(world, heya, heyaUpdates, builder);
 
@@ -104,7 +105,7 @@ describe("processLoanRepayments", () => {
         issuedAtMonth: 1,
       },
     ];
-    const heyaUpdates: any = {};
+    const heyaUpdates: Parameters<typeof processLoanRepayments>[2] = {};
 
     processLoanRepayments(world, heya, heyaUpdates, builder);
 

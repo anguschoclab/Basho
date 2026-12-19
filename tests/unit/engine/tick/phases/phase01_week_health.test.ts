@@ -7,7 +7,8 @@ import type { Rikishi } from "@/engine/types/rikishi";
 import { RECOVERY_MULTIPLIER_DOUBLE_WEEK_THRESHOLD } from "@/constants/engine/condition";
 import { RNGRegistry } from "@/engine/core/RNGRegistry";
 import { SeededRNG } from "@/engine/core/rng";
-import { scriptedRng } from "@tests/unit/engine/utils";
+import { makeMockHeya, scriptedRng } from "@tests/unit/engine/utils";
+import type { Heya } from "@/engine/types/heya";
 
 describe("phase01_week_health", () => {
   describe("recoveryMultiplier wiring", () => {
@@ -30,24 +31,14 @@ describe("phase01_week_health", () => {
       };
     }
 
-    function makeHeya(id: string): any {
-      return {
-        id,
+    function makeHeya(id: string): Heya {
+      return makeMockHeya(id, {
         name: `${id} name`,
         oyakataId: `oy-${id}`,
-        rikishiIds: [],
-        bankBalance: 1000,
         funds: 1000,
         reputation: 50,
-        prestige: 50,
-        scandalScore: 0,
-        statureBand: "mid",
-        prestigeBand: "mid",
-        facilitiesBand: "mid",
-        koenkaiBand: "mid",
-        runwayBand: "mid",
         facilities: { training: 50, recovery: 50, nutrition: 50 },
-      };
+      });
     }
 
     function makeInjuredRikishi(id: string, heyaId: string, weeksRemaining: number): Rikishi {
@@ -74,7 +65,7 @@ describe("phase01_week_health", () => {
       const rikishiMap = new Map<string, Rikishi>();
       rikishiMap.set("r1", r);
 
-      const heyasMap = new Map<string, any>();
+      const heyasMap = new Map<string, Heya>();
       heyasMap.set("heya-1", { ...makeHeya("heya-1"), staffIds: ["doc-1"] });
 
       const w = MockFactory.createWorld({
@@ -125,7 +116,7 @@ describe("phase01_week_health", () => {
       const rikishiMap = new Map<string, Rikishi>();
       rikishiMap.set("r1", r);
 
-      const heyasMap = new Map<string, any>();
+      const heyasMap = new Map<string, Heya>();
       heyasMap.set("heya-1", makeHeya("heya-1"));
 
       const w = MockFactory.createWorld({
@@ -155,11 +146,10 @@ describe("phase01_week_health", () => {
       const rikishiMap = new Map<string, Rikishi>();
       rikishiMap.set(rikishi.id, rikishi);
 
-      const heyasMap = new Map<string, any>();
-      heyasMap.set(rikishi.heyaId, {
-        id: rikishi.heyaId,
+      const heyasMap = new Map<string, Heya>();
+      heyasMap.set(rikishi.heyaId, makeMockHeya(rikishi.heyaId, {
         facilities: { training: 50, recovery: 50, nutrition: 50 },
-      });
+      }));
 
       const w = MockFactory.createWorld({
         playerHeyaId: rikishi.heyaId,

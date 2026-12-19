@@ -31,7 +31,7 @@ describe("processLoanRepayments", () => {
     });
     heya.funds = 1000;
 
-    const heyaUpdates: any = { funds: heya.funds };
+    const heyaUpdates: Parameters<typeof processLoanRepayments>[2] = { funds: heya.funds };
 
     processLoanRepayments(world, heya, heyaUpdates, builder);
 
@@ -60,7 +60,7 @@ describe("processLoanRepayments", () => {
     });
     heya.funds = 1000;
 
-    const heyaUpdates: any = { funds: heya.funds };
+    const heyaUpdates: Parameters<typeof processLoanRepayments>[2] = { funds: heya.funds };
 
     processLoanRepayments(world, heya, heyaUpdates, builder);
 
@@ -73,7 +73,7 @@ describe("processLoanRepayments", () => {
     // Check event log
     const stateImpact = builder.build();
     expect(stateImpact.events).toBeDefined();
-    const alertEvent = stateImpact.events?.find((e: any) => e.type === "FINANCIAL_ALERT");
+    const alertEvent = stateImpact.events?.find((e) => e.type === "FINANCIAL_ALERT");
     expect(alertEvent).toBeDefined();
     expect(alertEvent?.data.incident).toBe("loan_paid_off");
   });

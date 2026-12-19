@@ -12,10 +12,11 @@ import { phase05_monthly_boundary } from "@/engine/tick/phases/phase05_monthly_b
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { WorldState } from "@/engine/types/world";
+import type { Rikishi } from "@/engine/types/rikishi";
 
 const JUNGYO_MONTH = 8; // summer tour — the long gauntlet
 
-function jungyoWorld(rikishiOverrides: Record<string, any> = {}): WorldState {
+function jungyoWorld(rikishiOverrides: Partial<Rikishi> = {}): WorldState {
   const world = MockFactory.createWorld();
   world.transientContext = {
     boundaries: { monthBoundary: true, yearBoundary: false },

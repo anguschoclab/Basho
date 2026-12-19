@@ -133,9 +133,9 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
       const w = window.__BASHO_WORLD__;
       const ww = window.__BASHO_STORE__?.getState?.()
         ?.workerWorld;
-      const pools = w?.recruitment?.talentPool?.pools ?? {};
+      const pools: NonNullable<NonNullable<typeof w>["recruitment"]["talentPool"]>["pools"] | Record<string, never> = w?.recruitment?.talentPool?.pools ?? {};
       return {
-        populated: Object.values<any>(pools).some(
+        populated: Object.values(pools).some(
           (p) => (p?.candidatesHidden?.length ?? 0) + (p?.candidatesVisible?.length ?? 0) > 0
         ),
         uiDay: (w?.dayIndexGlobal ?? 0) as number,
@@ -188,8 +188,8 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
     .waitForFunction(
       () => {
         const w = window.__BASHO_WORLD__;
-        const pools = w?.recruitment?.talentPool?.pools ?? {};
-        return Object.values<any>(pools).some(
+        const pools: NonNullable<NonNullable<typeof w>["recruitment"]["talentPool"]>["pools"] | Record<string, never> = w?.recruitment?.talentPool?.pools ?? {};
+        return Object.values(pools).some(
           (p) => (p?.candidatesHidden?.length ?? 0) + (p?.candidatesVisible?.length ?? 0) > 0
         );
       },
@@ -303,7 +303,7 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
     const prevScouting = w.recruitment.playerKnowledge?.scouting ?? {};
     const nextScouting = targetNpcO
       ? Object.fromEntries(
-          Object.entries<any>(prevScouting).map(([k, v]) => [
+          Object.entries(prevScouting).map(([k, v]) => [
             k,
             v?.publicInfo?.heyaId === targetNpcO.heyaId ? { ...v, timesObserved: 0 } : v,
           ])
@@ -397,7 +397,7 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
     // only rendered when the player's knowledge already covers that heya —
     // so the "label absent" assertion needs an UNSCOUTED rival, not just any.
     const covered = (heyaId: string) =>
-      Object.values<any>(w.recruitment.playerKnowledge?.scouting ?? {}).some(
+      Object.values(w.recruitment.playerKnowledge?.scouting ?? {}).some(
         (s) => s?.publicInfo?.heyaId === heyaId && (s?.timesObserved ?? 0) > 0
       );
     // Same-named elders/staff are legal in this world — optionIdInGroup

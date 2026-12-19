@@ -1,11 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
-import { makeMockBasho, makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
+import { mockCareerSnapshot, makeMockBasho, makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BoutResult, BashoName } from "@/engine/types/basho";
 
-function makeRikishi(id: string, opts?: Record<string, any>): Rikishi {
+function makeRikishi(id: string, opts?: Partial<Rikishi>): Rikishi {
   return mockRikishi(id, {
     shikona: id === "east" ? "East Rikishi" : "West Rikishi",
     careerWins: 10,
@@ -21,8 +21,8 @@ function makeRikishi(id: string, opts?: Record<string, any>): Rikishi {
 }
 
 function makeWorld(opts?: {
-  east?: Record<string, any>;
-  west?: Record<string, any>;
+  east?: Partial<Rikishi>;
+  west?: Partial<Rikishi>;
   standings?: Map<string, { wins: number; losses: number; absences?: number }>;
   day?: number;
 }): { world: WorldState; east: Rikishi; west: Rikishi; result: BoutResult } {
@@ -158,9 +158,9 @@ describe("boutNarrative.stats integration (D.1-D.8)", () => {
         currentBashoWins: 3,
         currentBashoLosses: 2,
         careerHistory: [
-          { division: "makuuchi", wins: 8, losses: 7, absences: 0, isYusho: false },
-          { division: "makuuchi", wins: 5, losses: 10, absences: 0, isYusho: false },
-          { division: "juryo", wins: 11, losses: 4, absences: 0, isYusho: false },
+          mockCareerSnapshot({ division: "makuuchi", wins: 8, losses: 7 }),
+          mockCareerSnapshot({ division: "makuuchi", wins: 5, losses: 10 }),
+          mockCareerSnapshot({ division: "juryo", wins: 11, losses: 4 }),
         ],
       },
       west: { currentBashoWins: 2, currentBashoLosses: 3 },

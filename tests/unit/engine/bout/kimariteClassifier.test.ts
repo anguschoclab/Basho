@@ -7,13 +7,17 @@ import type {
   BeltBattleState,
   PhysicalBody,
 } from "@/engine/types/combat-spatial";
+import { scriptedRng } from "@tests/unit/engine/utils";
+import type { SeededRNG } from "@/engine/core/rng";
 
 // First next() call is the mid-fight attempt gate (rate 0.15) — return a
 // passing roll, then 0.5 for the weighted selection roll as before.
-let rngCall = 0;
-const mockRng: any = { next: () => (rngCall++ === 0 ? 0.05 : 0.5) };
+// first next() is the mid-fight gate (0.05 passes); every subsequent roll is 0.5 —
+// scriptedRng clamps at the final value, matching the original hand-rolled cursor.
+// Re-created per test because the cursor is stateful (as was the original rngCall reset).
+let mockRng: SeededRNG;
 beforeEach(() => {
-  rngCall = 0;
+  mockRng = scriptedRng([0.05, 0.5]);
 });
 
 // ---------------------------------------------------------------------------

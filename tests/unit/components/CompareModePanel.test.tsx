@@ -32,7 +32,7 @@ function makeUIRikishi(id: string, overrides: Partial<UIRikishi> = {}): UIRikish
   });
 }
 
-const mockState: { world: any } = { world: null };
+const mockState: { world: unknown } = { world: null };
 
 vi.mock("@/state/game/useGame", () => ({
   useGame: () => ({ state: mockState }),

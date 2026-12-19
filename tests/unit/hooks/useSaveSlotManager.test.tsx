@@ -33,7 +33,7 @@ function makeSlot(overrides: Partial<SaveSlotInfo> = {}): SaveSlotInfo {
   } as SaveSlotInfo;
 }
 
-function makeProps(overrides: Partial<any> = {}) {
+function makeProps(overrides: Partial<Parameters<typeof useSaveSlotManager>[0]> & { createWorld?: () => void } = {}) {
   const getSaveSlots = vi.fn(() => [makeSlot()]);
   const loadFromSlot = vi.fn(() => true);
   const loadFromAutosave = vi.fn(() => true);

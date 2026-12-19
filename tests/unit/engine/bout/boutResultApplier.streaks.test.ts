@@ -5,7 +5,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BashoName, BoutResult, MatchSchedule } from "@/engine/types/basho";
 
-function makeRikishi(id: string, opts?: Record<string, any>): Rikishi {
+function makeRikishi(id: string, opts?: Partial<Rikishi>): Rikishi {
   return mockRikishi(id, {
     shikona: id === "east" ? "East Rikishi" : "West Rikishi",
     careerWins: 10,
@@ -20,7 +20,7 @@ function makeRikishi(id: string, opts?: Record<string, any>): Rikishi {
   });
 }
 
-function makeWorld(opts?: { east?: Record<string, any>; west?: Record<string, any> }): {
+function makeWorld(opts?: { east?: Partial<Rikishi>; west?: Partial<Rikishi> }): {
   world: WorldState;
   match: MatchSchedule;
   result: BoutResult;

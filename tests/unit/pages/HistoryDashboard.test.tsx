@@ -124,7 +124,12 @@ function makeHeya(id: string, name: string, nameJa?: string, lineage: unknown[] 
   return { id, name, nameJa, lineage };
 }
 
-function makeWorld(overrides: Record<string, any> = {}) {
+function makeWorld(
+  overrides: {
+    records?: { allTime: Record<string, unknown[]> };
+    history?: Record<string, unknown>;
+  } & Record<string, unknown> = {}
+) {
   const { records: recordsOverride, history: historyOverride, ...worldOverrides } = overrides;
   const defaultRecords = {
     allTime: {
@@ -135,7 +140,10 @@ function makeWorld(overrides: Record<string, any> = {}) {
       kinboshi: [],
     },
   };
-  const history = {
+  const history: {
+    ledger: unknown[];
+    records: { allTime: Record<string, unknown[]> } | undefined;
+  } & Record<string, unknown> = {
     ledger: [],
     records: defaultRecords,
     ...(historyOverride ?? {}),

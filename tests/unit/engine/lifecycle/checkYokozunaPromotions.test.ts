@@ -28,7 +28,7 @@ describe("checkYokozunaPromotions", () => {
 
     const historyIndex = opts.historyIndex ?? {
       version: "1.0.0",
-      rikishi: {} as Record<string, any[]>,
+      rikishi: {} as Record<string, RikishiHistoryEntry[]>,
     };
     // Fill in history from entries if not explicitly provided
     for (const entry of opts.rikishiEntries) {

@@ -186,7 +186,7 @@ describe("ElectronStorageProvider", () => {
       // jsdom has no indexedDB — provide just enough of the API to put the
       // provider on the web/IDB branch, then swap in a failing database.
       function fakeTx(fail: boolean) {
-        const tx: any = {
+        const tx = {
           error: fail ? new DOMException("quota", "QuotaExceededError") : null,
           oncomplete: null as (() => void) | null,
           onerror: null as (() => void) | null,
@@ -209,7 +209,12 @@ describe("ElectronStorageProvider", () => {
         Object.defineProperty(global, "indexedDB", {
           value: {
             open: () => {
-              const req: any = {
+              const req: {
+                result: unknown;
+                onupgradeneeded: null;
+                onsuccess: (() => void) | null;
+                onerror: (() => void) | null;
+              } = {
                 result: healthyDb,
                 onupgradeneeded: null,
                 onsuccess: null,

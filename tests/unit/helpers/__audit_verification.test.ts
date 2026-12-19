@@ -319,7 +319,7 @@ describe("audit verification: boutNarrative streaks B.9-B.12", () => {
     BardEngine.resetCache();
   });
 
-  function makeStreakRikishi(id: string, opts?: Record<string, any>): Rikishi {
+  function makeStreakRikishi(id: string, opts?: Partial<Rikishi>): Rikishi {
     return {
       id,
       shikona: id === "east" ? "East Rikishi" : "West Rikishi",
@@ -347,8 +347,8 @@ describe("audit verification: boutNarrative streaks B.9-B.12", () => {
   }
 
   function makeStreakWorld(opts?: {
-    east?: Record<string, any>;
-    west?: Record<string, any>;
+    east?: Partial<Rikishi>;
+    west?: Partial<Rikishi>;
     standings?: Map<string, { wins: number; losses: number; absences?: number }>;
     day?: number;
   }): { world: WorldState; east: Rikishi; west: Rikishi; result: BoutResult } {

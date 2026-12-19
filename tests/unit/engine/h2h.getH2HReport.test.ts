@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { getH2HReport } from "@/engine/bout/h2h";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { H2H_MAX_RECENT_MEETINGS } from "@/constants/engine/generation";
+import type { MatchResultLog } from "@/engine/types/records";
 
 describe("getH2HReport", () => {
   it("builds a report with total wins for both rikishi and sorted recent meetings", () => {
@@ -84,8 +85,8 @@ describe("getH2HReport", () => {
   });
 
   it("limits recent meetings to H2H_MAX_RECENT_MEETINGS", () => {
-    const historyA: any[] = [];
-    const historyB: any[] = [];
+    const historyA: MatchResultLog[] = [];
+    const historyB: MatchResultLog[] = [];
 
     for (let i = 0; i < 10; i++) {
       historyA.push({

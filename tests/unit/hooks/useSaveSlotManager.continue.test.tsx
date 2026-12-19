@@ -22,7 +22,7 @@ vi.mock("@/presenters/uiDigest", () => ({
 
 vi.mock("@/hooks/use-toast", () => ({ toast: vi.fn() }));
 
-function makeProps(overrides: Partial<any> = {}) {
+function makeProps(overrides: Partial<Parameters<typeof useSaveSlotManager>[0]> & { createWorld?: () => void } = {}) {
   return {
     getSaveSlots: vi.fn((): SaveSlotInfo[] => []),
     loadFromSlot: vi.fn(() => true),

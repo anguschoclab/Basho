@@ -4,28 +4,20 @@ import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { WorldState, ActiveModifiers } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
+import { makeMockHeya } from "@tests/unit/engine/utils";
+import type { Heya } from "@/engine/types/heya";
 
 describe("TrainingService.applyWeeklyTraining", () => {
   let world: WorldState;
 
-  function makeHeya(id: string): any {
-    return {
-      id,
+  function makeHeya(id: string): Heya {
+    return makeMockHeya(id, {
       name: `${id} name`,
       oyakataId: `oy-${id}`,
-      rikishiIds: [],
-      bankBalance: 1000,
       funds: 1000,
       reputation: 50,
-      prestige: 50,
-      scandalScore: 0,
-      statureBand: "mid",
-      prestigeBand: "mid",
-      facilitiesBand: "mid",
-      koenkaiBand: "mid",
-      runwayBand: "mid",
       facilities: { training: 50, recovery: 50, nutrition: 50 },
-    };
+    });
   }
 
   function makeRikishi(id: string, heyaId: string): Rikishi {

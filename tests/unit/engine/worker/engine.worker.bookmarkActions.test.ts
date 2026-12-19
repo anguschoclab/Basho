@@ -3,6 +3,7 @@ import { makeMockWorld } from "@tests/unit/engine/utils";
 import type { EngineCommand, WorkerEvent } from "@/engine/worker/types";
 import type { WorldState } from "@/engine/types/world";
 import { mockWorkerGlobal } from "@tests/helpers/utils/mockWorker";
+import type { BookmarkEntry } from "@/engine/types/world";
 
 const originalSelf = globalThis.self;
 const originalPostMessage = globalThis.postMessage;
@@ -58,7 +59,7 @@ vi.mock("@/engine/tick/tickOrchestrator", () => ({
 
 await import("@/engine/worker/engine.worker");
 
-function makeWorldWithBookmarks(bookmarks: any[] = []): WorldState {
+function makeWorldWithBookmarks(bookmarks: BookmarkEntry[] = []): WorldState {
   return makeMockWorld({
     recruitment: { playerKnowledge: { bookmarks } },
     economy: {},
