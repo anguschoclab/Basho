@@ -159,7 +159,12 @@ describe("V21-03 — pendingTick recovery on null-world worker", () => {
 
   it("TICK_COMPLETED without a digest clears pendingTick and preserves the existing digest", () => {
     const w = startWorker();
-    const priorDigest = { headline: "keep me" } as unknown as UIDigest;
+    const priorDigest: UIDigest = {
+      time: { label: "2026 W1" },
+      headline: "keep me",
+      counts: { trainingEvents: 0, injuries: 0, recoveries: 0, economy: 0, scouting: 0 },
+      sections: [],
+    };
     useGameStore.setState({ digest: priorDigest, isSimulating: true });
     useGameStore.getState().dispatchSyncEvent({ type: "tickStarted" });
 

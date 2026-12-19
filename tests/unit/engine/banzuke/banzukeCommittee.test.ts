@@ -10,17 +10,27 @@
 import { describe, it, expect } from "vitest";
 import { deliberateBanzukeMovement } from "@/engine/banzuke/banzukeCommittee";
 import { rngFromSeed } from "@/engine/core/rng";
-import type { BanzukeEntry, BashoPerformance } from "@/engine/types/banzuke";
+import type { BanzukeEntry, BashoPerformance, Division, NumberedRank, UnnumberedRank } from "@/engine/types/banzuke";
 
-const entry = (rank: string, rankNumber: number, division = "makuuchi"): BanzukeEntry =>
-  ({
-    rikishiId: `r-${rank}${rankNumber}`,
+function entry(rank: NumberedRank, rankNumber: number, division?: Division): BanzukeEntry;
+function entry(rank: UnnumberedRank, rankNumber?: undefined, division?: Division): BanzukeEntry;
+function entry(
+  rank: NumberedRank | UnnumberedRank,
+  rankNumber?: number,
+  division: Division = "makuuchi"
+): BanzukeEntry {
+  return {
+    rikishiId: `r-${rank}${rankNumber ?? ""}`,
     division,
-    position: { rank, rankNumber, side: "east" },
-  }) as unknown as BanzukeEntry;
+    position:
+      rankNumber === undefined
+        ? { rank: rank as UnnumberedRank, side: "east" }
+        : { rank: rank as NumberedRank, rankNumber, side: "east" },
+  };
+}
 
 const perf = (wins: number, losses: number, absences = 0, extra = {}): BashoPerformance =>
-  ({ wins, losses, absences, ...extra }) as unknown as BashoPerformance;
+  ({ rikishiId: "r-perf", wins, losses, absences, ...extra });
 
 const noOzeki = new Set<string>();
 const rng = () => rngFromSeed("w1", "banzuke", "committee");
@@ -71,13 +81,13 @@ describe("deliberateBanzukeMovement — real (W−L)/2 movement", () => {
 
   it("is deterministic across repeated deliberations", () => {
     const a = deliberateBanzukeMovement(
-      entry("sekiwake", 1),
+      entry("sekiwake"),
       perf(9, 6, 0, { specialPrizes: 2 }),
       noOzeki,
       rngFromSeed("w1", "banzuke", "rep")
     );
     const b = deliberateBanzukeMovement(
-      entry("sekiwake", 1),
+      entry("sekiwake"),
       perf(9, 6, 0, { specialPrizes: 2 }),
       noOzeki,
       rngFromSeed("w1", "banzuke", "rep")

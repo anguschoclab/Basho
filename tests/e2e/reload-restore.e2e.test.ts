@@ -14,7 +14,7 @@ test("reload on a world-gated route restores the autosave", async ({ page }) => 
   await dismissOnboardingTour(page);
 
   await page.waitForFunction(
-    () => (window as unknown as { __BASHO_WORLD__?: unknown }).__BASHO_WORLD__ != null
+    () => window.__BASHO_WORLD__ != null
   );
   // Let the autosave's async IndexedDB write commit before reloading.
   await page.waitForTimeout(2500);
@@ -51,7 +51,7 @@ test("reload on a world-gated route restores the autosave", async ({ page }) => 
   // The world must come back (restored from autosave) — same seed proves
   // it is the same world, not a fresh one.
   await page.waitForFunction(
-    () => (window as unknown as { __BASHO_WORLD__?: unknown }).__BASHO_WORLD__ != null,
+    () => window.__BASHO_WORLD__ != null,
     { timeout: 30_000 }
   );
   const after = await readLiveWorldMeta(page);

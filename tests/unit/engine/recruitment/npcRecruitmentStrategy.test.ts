@@ -14,10 +14,7 @@ function buildWorld() {
     (id) => id,
     (id) => makeMockHeya(id, { funds: 50_000_000, rikishiIds: [] })
   );
-  const candidate = {
-    candidateId: "c1",
-    talentSeed: 80,
-  } as unknown as TalentCandidate;
+  const candidate = MockFactory.createCandidate("c1", { talentSeed: 80 });
   const world = makeMockWorld({
     heyas,
     rikishi: new Map(),

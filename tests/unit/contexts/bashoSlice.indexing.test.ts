@@ -4,6 +4,7 @@ import type { GameState, GameAction } from "@/state/game/gameTypes";
 import type { MatchSchedule, BashoState, BashoName } from "@/engine/types/basho";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { makeBoutResult } from "@tests/helpers/boutTestHelpers";
+import { mockGameState } from "@tests/helpers/utils/mockGameContext";
 
 vi.mock("@/state/game/gameHelpers", () => ({
   autosaveWithSignal: vi.fn(),
@@ -107,13 +108,12 @@ function makeState(matches: MatchSchedule[], day: number = 1): GameState {
     economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } },
     rivalriesState: { pairs: {}, version: "1.0.0" },
   });
-  return {
+  return mockGameState({
     world,
     phase: "day_preview",
     currentBoutIndex: 0,
-    competition: { lastBoutResult: null },
     boutTactics: {},
-  } as unknown as GameState;
+  });
 }
 
 describe("bashoSlice - indexing and bout result handling", () => {

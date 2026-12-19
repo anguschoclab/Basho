@@ -23,10 +23,27 @@ vi.mock("@/state/stores/gameStore", () => ({
 
 import { GovernancePoliticsTab } from "@/components/governance/GovernancePoliticsTab";
 
-const derived = {
-  factionList: [],
+const derived: GovernanceDerivedData = {
+  status: "active" as never,
+  scandal: null,
+  scandalBand: "none" as never,
+  historyRows: [],
+  unresolvedRulings: [],
+  welfareRows: [],
+  mergerRows: [],
+  completedMergerRows: [],
   factionRows: [],
-} as unknown as GovernanceDerivedData;
+  factionList: [],
+  reputationStats: [],
+  reputationProgress: [],
+  welfareStats: [],
+  welfareProgress: [],
+  councilStats: [],
+  recordStats: [],
+  pendingRulings: [],
+  rikishiCouncil: null,
+  jsaBoard: null,
+};
 
 function renderTab(props: Parameters<typeof GovernancePoliticsTab>[0]) {
   return render(

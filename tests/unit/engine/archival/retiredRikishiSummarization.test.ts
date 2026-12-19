@@ -8,6 +8,7 @@ import type { RetiredRikishiSummary } from "@/engine/types/history";
 import { retiredSummary as makeSummaryEntry } from "../../../helpers/retiredSummary";
 import type { CareerSnapshot } from "@/engine/types/history";
 import type { Rank, Division } from "@/engine/types/banzuke";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 // Mock the archive services so we can assert archival calls.
 vi.mock("@/engine/persistence/storage/opfsArchive", () => ({
@@ -163,7 +164,7 @@ describe("runRetiredRikishiSummarization", () => {
 
   it("handles undefined historicalRikishi gracefully", () => {
     const world = makeMockWorld();
-    world.historicalRikishi = undefined as unknown as Map<string, Rikishi>;
+    world.historicalRikishi = malformedInput<Map<string, Rikishi>>(undefined, "world missing historicalRikishi — graceful early-return path");
 
     const impact = runRetiredRikishiSummarization(world);
     expect(impact).toBeDefined();

@@ -146,11 +146,7 @@ describe("announcement classes", () => {
     const result = updateBanzuke(entries, perfs, world, {});
     // Early announcements: Y/O promotions + Ms→J juryo promotions only.
     // J→M stays embargoed until the official banzuke reveal.
-    const r = result as unknown as {
-      earlyAnnouncements?: Array<{ rikishiId: string; kind: string }>;
-      embargoedMovements?: Array<{ rikishiId: string }>;
-    };
-    expect(Array.isArray(r.earlyAnnouncements)).toBe(true);
-    expect(Array.isArray(r.embargoedMovements)).toBe(true);
+    expect(Array.isArray(result.earlyAnnouncements)).toBe(true);
+    expect(Array.isArray(result.embargoedMovements)).toBe(true);
   });
 });

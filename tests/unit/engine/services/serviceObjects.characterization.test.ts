@@ -15,8 +15,9 @@ import { findEligibleSuccessors } from "@/engine/legacy/successionEligibility";
 import { GlobalCupService } from "@/engine/economy/GlobalCupService";
 import { YokozunaService } from "@/engine/governance/services/YokozunaService";
 import { toIdMap } from "@/engine/utils/index";
-import { makeMockWorld, mockRikishi, makeMockHeya, mockCareerSnapshot } from "@tests/unit/engine/utils";
+import { mockBashoResult, makeMockWorld, mockRikishi, makeMockHeya, mockCareerSnapshot } from "@tests/unit/engine/utils";
 import type { Oyakata } from "@/engine/types/oyakata";
+import type { GlobalCupMatch } from "@/engine/types/globalCup";
 
 function mockOyakata(id: string, overrides: Partial<Oyakata> = {}): Oyakata {
   return {
@@ -171,12 +172,14 @@ describe("GlobalCupService — golden master", () => {
     const world = cupWorld();
     const participants = GlobalCupService.selectParticipants(world);
     if (participants.length >= 2) {
-      const match = {
+      const match: GlobalCupMatch = {
         id: "m1",
-        round: 1,
-        east: participants[0],
-        west: participants[1],
-      } as unknown as Parameters<typeof GlobalCupService.simulateMatch>[1];
+        round: "quarterfinal",
+        matchNumber: 1,
+        eastRikishiId: participants[0].rikishiId,
+        westRikishiId: participants[1].rikishiId,
+        day: 1,
+      };
       expect(GlobalCupService.simulateMatch(world, match)).toMatchSnapshot();
     }
   });
@@ -185,8 +188,8 @@ describe("GlobalCupService — golden master", () => {
 describe("YokozunaService — golden master", () => {
   function ydcWorld(historyLength = 2) {
     return makeMockWorld({
-      history: Array.from({ length: historyLength }, (_, i) => ({ bashoId: `b${i}` })),
-    } as unknown as Parameters<typeof makeMockWorld>[0]);
+      history: Array.from({ length: historyLength }, (_, i) => mockBashoResult({ id: `b${i}` })),
+    });
   }
 
   it("evaluateCandidate across rikishi profiles", () => {

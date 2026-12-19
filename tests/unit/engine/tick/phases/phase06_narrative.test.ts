@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { phase06_narrative } from "@/engine/tick/phases/phase06_narrative";
 import type { WorldState } from "@/engine/types/world";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockHeya, makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 describe("Phase 6: Narrative", () => {
@@ -9,9 +9,9 @@ describe("Phase 6: Narrative", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    world = {
+    world = makeMockWorld({
       playerHeyaId: "heya-1",
-      heyas: new Map<string, any>([["heya-1", { id: "heya-1", name: "Test Heya", funds: 1000 }]]),
+      heyas: new Map([["heya-1", makeMockHeya("heya-1", { name: "Test Heya", funds: 1000 })]]),
       rikishi: new Map([
         [
           "r1",
@@ -27,11 +27,7 @@ describe("Phase 6: Narrative", () => {
           statChanges: {},
         },
       },
-      runtime: {},
-      competition: {},
-      decisions: {},
-      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-    } as unknown as WorldState;
+    });
   });
 
   it("returns StateImpact with empty events if deltas are missing", () => {

@@ -143,7 +143,12 @@ function makeBanzukeSnapshot(ids: string[]): BanzukeSnapshot {
           position: { rank: "maegashira", rankNumber: 5, side: "east" },
         })),
       },
-    } as unknown as BanzukeSnapshot["divisions"],
+      juryo: { division: "juryo", slots: [], assignments: [] },
+      makushita: { division: "makushita", slots: [], assignments: [] },
+      sandanme: { division: "sandanme", slots: [], assignments: [] },
+      jonidan: { division: "jonidan", slots: [], assignments: [] },
+      jonokuchi: { division: "jonokuchi", slots: [], assignments: [] },
+    },
   };
 }
 

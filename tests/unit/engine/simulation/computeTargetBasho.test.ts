@@ -43,7 +43,7 @@ describe("computeTargetBasho", () => {
   });
 
   it("returns 600 for untilEvent (100-year cap)", () => {
-    expect(computeTargetBasho({ type: "untilEvent", count: 0 } as unknown as SimDuration)).toBe(
+    expect(computeTargetBasho({ type: "untilEvent", eventType: "yusho" })).toBe(
       600
     );
   });

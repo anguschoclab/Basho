@@ -15,6 +15,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { Heya } from "@/engine/types/heya";
 import type { ScoutedRikishi } from "@/engine/recruitment/ScoutingService";
+import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
 
 let mockParams: Record<string, string> = { oyakataId: "o1" };
 const mockNavigate = vi.fn();
@@ -99,11 +100,9 @@ function profileWorld(options: {
 }
 
 function mockContext(world: WorldState | null) {
-  vi.mocked(useGame).mockReturnValue({
+  vi.mocked(useGame).mockReturnValue(mockGameContext({
     state: { world, playerHeyaId: world?.playerHeyaId },
-    hasAutosave: () => false,
-    loadFromAutosave: () => false,
-  } as unknown as ReturnType<typeof useGame>);
+  }));
 }
 
 describe("OyakataProfilePage", () => {

@@ -30,7 +30,7 @@ function makeWorld(): WorldState {
 }
 
 function makeImpact(field: string, value: unknown): StateImpact {
-  return { worldFields: { [field]: value } } as unknown as StateImpact;
+  return { worldFields: { [field]: value } };
 }
 
 describe("applyImpactToGameState", () => {

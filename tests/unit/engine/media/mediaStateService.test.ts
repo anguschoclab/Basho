@@ -8,6 +8,7 @@ import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { makeMockWorld } from "@tests/unit/engine/utils";
 import type { MediaState } from "@/engine/types/media";
 import type { WorldState } from "@/engine/types/world";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 function makeMockMediaState(overrides: Partial<MediaState> = {}): MediaState {
   return {
@@ -54,7 +55,7 @@ describe("processWeeklyMediaBoundary", () => {
 
   it("returns empty impact when mediaState is missing", () => {
     const world = makeMockWorld();
-    world.economy.mediaState = undefined as unknown as MediaState;
+    world.economy.mediaState = malformedInput<MediaState>(undefined, "world missing mediaState — defensive empty-impact path");
 
     const impact = processWeeklyMediaBoundary(world);
     expect(impact.worldFields).toBeUndefined();

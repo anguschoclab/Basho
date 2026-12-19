@@ -28,6 +28,7 @@ describe("applyPlanConstraints", () => {
         shouldBuyMyoseki: true,
         shouldInvestInFacilities: true,
         reserveTarget: 0,
+        shouldSeekRescue: false,
         reasoning: [],
       },
       governanceResult: {
@@ -36,22 +37,22 @@ describe("applyPlanConstraints", () => {
         shouldSabotageRival: false,
         reasoning: [],
       },
-      recruitmentResult: { shouldBid: false, maxBid: 0, reasoning: [] },
+      recruitmentResult: { shouldBid: false, maxBid: 0, bidStrategy: "moderate", confidence: 0.5, reasoning: [] },
       rivalryResult: {
         escalateRivalry: true,
         deescalateRivalry: false,
-        escalateStrategy: "media",
+        escalateStrategy: "aggressive",
+        targetRivalForMatchmaking: [],
         reasoning: [],
       },
       agentDecisions: {
-        training: { trainingIntensity: "punishing", recoveryEmphasis: "normal" },
-        scouting: { priority: "passive" },
-        personnel: { individualPushes: ["r1"], individualProtects: [] },
-        finance: { riskLevel: "aggressive" },
-        recruitment: { shouldBid: false, maxBid: 0 },
-        rivalry: { escalateRivalry: true, deescalateRivalry: false, escalateStrategy: "media" },
+        finance: { riskLevel: "aggressive", shouldBuyMyoseki: false, shouldInvestInFacilities: false, shouldBuildReserves: false },
+        recruitment: { shouldBid: false, maxBid: 0, bidStrategy: "moderate" },
+        rivalry: { escalateRivalry: true, deescalateRivalry: false, targetRivalForMatchmaking: [] },
+        governance: { shouldReduceScandal: false, shouldUsePoliticalFavor: false, shouldSabotageRival: false },
+        narrative: { shouldTriggerEvent: false, narrativeTone: "neutral" },
       },
-    } as unknown as CoordinationInput;
+    };
   }
 
   function makePlan(constraints: AIPlan["constraints"]): AIPlan {

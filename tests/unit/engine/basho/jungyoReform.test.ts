@@ -11,17 +11,10 @@
  */
 import { describe, it, expect } from "vitest";
 import { getExhibitionBashoSchedule } from "@/engine/basho/ExhibitionBashoService";
+import type { ExhibitionBashoInfo } from "@/engine/basho/ExhibitionBashoService";
 
-interface TourEntry {
-  name: string;
-  month: number;
-  tourDays?: number;
-  season?: "winter" | "spring" | "summer" | "autumn";
-  reformApplied?: boolean;
-}
-
-const asTours = (year: number): TourEntry[] =>
-  getExhibitionBashoSchedule(year) as unknown as TourEntry[];
+const asTours = (year: number): ExhibitionBashoInfo[] =>
+  getExhibitionBashoSchedule(year);
 
 describe("jungyō schedule granularity", () => {
   it("each tour carries day counts summing to ~90/year pre-reform", () => {

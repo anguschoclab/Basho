@@ -87,7 +87,19 @@ exports[`RivalryService — golden master > ensureRivalriesState — absent and 
   "present": {
     "pairs": {
       "x": {
+        "aId": "r-a",
+        "aWins": 1,
+        "bId": "r-b",
+        "bWins": 2,
+        "closeness": 50,
         "heat": 10,
+        "key": "x",
+        "lastMetWeek": 10,
+        "meetings": 3,
+        "sameHeya": false,
+        "spite": 20,
+        "tone": "grudge",
+        "triggers": {},
       },
     },
     "version": "1.0.0",

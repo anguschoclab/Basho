@@ -11,17 +11,14 @@
 import { describe, it, expect, vi, beforeEach, afterAll, type Mock } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { EngineCommand, WorkerEvent } from "@/engine/worker/types";
+import { mockWorkerGlobal } from "@tests/helpers/utils/mockWorker";
 
 const originalSelf = globalThis.self;
 const originalPostMessage = globalThis.postMessage;
 const originalOnmessage = globalThis.onmessage;
 
 const mockPostMessage = vi.fn();
-const mockGlobal = globalThis as unknown as {
-  postMessage: (m: WorkerEvent) => void;
-  onmessage: ((e: MessageEvent<EngineCommand>) => void) | null;
-  self?: any;
-};
+const mockGlobal = mockWorkerGlobal();
 mockGlobal.postMessage = mockPostMessage;
 mockGlobal.onmessage = null;
 if (!mockGlobal.self) mockGlobal.self = globalThis;

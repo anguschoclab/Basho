@@ -7,6 +7,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { TalentPoolWorldState } from "@/engine/types/talent";
 import type { Id } from "@/engine/types/common";
 import { logger } from "@/engine/utils/Logger";
+import { scriptedRng } from "@tests/unit/engine/utils";
 
 function buildWorldWithHiddenPool(opts: {
   activeCount: number;
@@ -150,9 +151,7 @@ describe("tickWeekTalentPool — unsigned-candidate withdrawal", () => {
     const realGetSystemRNG = RNGRegistry.getSystemRNG.bind(RNGRegistry);
     vi.spyOn(RNGRegistry, "getSystemRNG").mockImplementation((w, system, cadence) =>
       cadence?.startsWith("withdraw_")
-        ? ({ next: () => 0.0001, bool: () => true } as unknown as ReturnType<
-            typeof RNGRegistry.getSystemRNG
-          >)
+        ? scriptedRng([0.0001])
         : realGetSystemRNG(w, system, cadence)
     );
 
@@ -204,9 +203,7 @@ describe("tickWeekTalentPool — unsigned-candidate withdrawal", () => {
     const realGetSystemRNG = RNGRegistry.getSystemRNG.bind(RNGRegistry);
     vi.spyOn(RNGRegistry, "getSystemRNG").mockImplementation((w, system, cadence) =>
       cadence?.startsWith("withdraw_")
-        ? ({ next: () => 0.0001, bool: () => true } as unknown as ReturnType<
-            typeof RNGRegistry.getSystemRNG
-          >)
+        ? scriptedRng([0.0001])
         : realGetSystemRNG(w, system, cadence)
     );
 

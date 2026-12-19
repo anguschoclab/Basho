@@ -4,10 +4,10 @@ import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { MatchSchedule, BoutResult, BashoState } from "@/engine/types/basho";
 import type { Heya } from "@/engine/types/heya";
+import { mockRikishi, makeMockWorld, makeMockHeya, makeMockBasho } from "@tests/unit/engine/utils";
 
 function makeRikishi(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
-  return {
-    id,
+  return mockRikishi(id, {
     shikona: `Rikishi-${id}`,
     heyaId: "test-heya",
     careerWins: 10,
@@ -16,56 +16,30 @@ function makeRikishi(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
     division: "makuuchi",
     rank: "maegashira",
     side: "east",
-    stats: { achievements: undefined },
     ...overrides,
-  } as Rikishi;
+  });
 }
 
 function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
   const east = makeRikishi("east");
   const west = makeRikishi("west", { side: "west" });
-  const basho: BashoState = {
+  const basho = makeMockBasho({
     id: "test-basho",
-    year: 2025,
-    bashoNumber: 1,
-    bashoName: "hatsu",
-    day: 1,
-    matches: [],
     standings: new Map([
       ["east", { wins: 0, losses: 0 }],
       ["west", { wins: 0, losses: 0 }],
     ]),
-    isActive: true,
-  } as BashoState;
-  const heya: Heya = {
-    id: "test-heya",
-    name: "Test Heya",
-    rikishiIds: ["east", "west"],
-  } as Heya;
-  return {
-    seed: "test-seed",
-    year: 2025,
-    week: 1,
-    dayIndexGlobal: 1,
-    cyclePhase: "active_basho",
+  });
+  return makeMockWorld({
     rikishi: new Map([
       ["east", east],
       ["west", west],
     ]),
-    heyas: new Map([["test-heya", heya]]),
-    oyakata: new Map(),
+    heyas: new Map([["test-heya", makeMockHeya("test-heya", { rikishiIds: ["east", "west"] })]]),
     activeRikishiIds: new Set(["east", "west"]),
-    historicalRikishi: new Map(),
-    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-    meta: { tone: "classic", drift: {} },
-    globalKimariteStats: {},
-    competition: {
-      basho: basho,
-    },
-    calendar: { currentWeek: 1, month: 1, currentDay: 1 },
+    competition: { basho },
     ...overrides,
-    economy: {},
-  } as unknown as WorldState;
+  } as Partial<WorldState>);
 }
 
 function makeMatch(): MatchSchedule {
@@ -74,7 +48,7 @@ function makeMatch(): MatchSchedule {
     day: 1,
     eastRikishiId: "east",
     westRikishiId: "west",
-  } as MatchSchedule;
+  };
 }
 
 function makeResult(winner: "east" | "west", overrides: Partial<BoutResult> = {}): BoutResult {

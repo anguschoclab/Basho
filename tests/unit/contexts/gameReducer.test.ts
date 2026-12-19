@@ -46,7 +46,7 @@ describe("Game Reducer: World Change", () => {
     const nextState = gameReducer(initialState, {
       type: "SET_PHASE",
       phase: "menu",
-    } as unknown as GameAction);
+    });
 
     expect(nextState).not.toBe(initialState);
     expect(nextState.world).toBe(initialState.world);

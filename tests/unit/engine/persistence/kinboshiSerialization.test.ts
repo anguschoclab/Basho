@@ -8,7 +8,7 @@ import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { makeBoutResult } from "@tests/helpers/boutTestHelpers";
 
 const baseBasho = (): BashoState =>
-  ({
+  makeMockBasho({
     id: "b-1",
     year: 2026,
     bashoNumber: 1,
@@ -40,7 +40,7 @@ const baseBasho = (): BashoState =>
     standings: new Map(),
     kinboshiThisBasho: { m1: 1 },
     isActive: true,
-  }) as unknown as BashoState;
+  });
 
 describe("SerializationService — kinboshi persistence", () => {
   it("round-trips kinboshiThisBasho on currentBasho", () => {

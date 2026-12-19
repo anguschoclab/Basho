@@ -21,7 +21,7 @@ import type { Oyakata } from "@/engine/types/oyakata";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { AIContext } from "@/engine/npc/types";
 import type { PerceptionSnapshot } from "@/engine/npc/perception";
-import { mockOyakata } from "@tests/unit/engine/utils";
+import { makeMockBasho, mockOyakata } from "@tests/unit/engine/utils";
 
 const TRAITS = { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 };
 
@@ -186,11 +186,7 @@ describe("legacyModifier", () => {
     const heya = world.heyas.get("h1")!;
     heya.legacyModifier = { planFamilyBias: "rebuilding", bashoRemaining: 2 };
     world.rikishi.set("r1", MockFactory.createRikishi({ id: "r1", heyaId: "h1" }));
-    const basho = {
-      id: "b1",
-      standings: new Map([["r1", { wins: 8, losses: 7 }]]),
-      matches: [],
-    } as unknown as BashoState;
+    const basho = makeMockBasho({ id: "b1", standings: new Map([["r1", { wins: 8, losses: 7 }]]), matches: [] });
 
     const b1 = createImpactBuilder("t");
     applyBashoTenure(world, b1, basho, "r1");

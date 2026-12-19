@@ -3,23 +3,24 @@ import { boundHistoryArrays, ALMANAC_SNAPSHOTS_MAX } from "@/engine/tick/phases/
 import { makeMockWorld } from "@tests/unit/engine/utils";
 import type { AlmanacSnapshot } from "@/engine/almanac/types";
 
-function makeAlmanacSnapshot(year: number, bashoNumber: number): AlmanacSnapshot {
+const BASHO_NUMBERS = [1, 2, 3, 4, 5, 6] as const;
+
+function makeAlmanacSnapshot(year: number, bashoNumber: 1 | 2 | 3 | 4 | 5 | 6): AlmanacSnapshot {
   return {
     year,
     bashoNumber,
-    bashoName: "Hatsu",
-    makuuchiSummary: {
-      yushoWinnerId: "r-1",
-      yushoWinnerShikona: "Test",
-      championRecord: { wins: 15, losses: 0 },
-    },
-  } as unknown as AlmanacSnapshot;
+    bashoName: "hatsu",
+    makuuchiSummary: { totalBouts: 315, avgWins: 7.5, injuryCount: 2 },
+    promotions: [],
+    demotions: [],
+    retirements: [],
+  };
 }
 
 describe("almanacSnapshots bounding", () => {
   it("bounds almanacSnapshots to last 6", () => {
     const snapshots = Array.from({ length: 12 }, (_, i) =>
-      makeAlmanacSnapshot(2000 + Math.floor(i / 6), (i % 6) + 1)
+      makeAlmanacSnapshot(2000 + Math.floor(i / 6), BASHO_NUMBERS[i % 6])
     );
 
     const world = makeMockWorld({ almanacSnapshots: snapshots });
@@ -34,7 +35,7 @@ describe("almanacSnapshots bounding", () => {
   });
 
   it("does not truncate under 6", () => {
-    const snapshots = Array.from({ length: 3 }, (_, i) => makeAlmanacSnapshot(2000, i + 1));
+    const snapshots = Array.from({ length: 3 }, (_, i) => makeAlmanacSnapshot(2000, BASHO_NUMBERS[i % 6]));
 
     const world = makeMockWorld({ almanacSnapshots: snapshots });
     const result = boundHistoryArrays(world);
@@ -58,7 +59,7 @@ describe("almanacSnapshots bounding", () => {
   });
 
   it("returns world unchanged when under cap and history/awardLog under cap", () => {
-    const snapshots = Array.from({ length: 3 }, (_, i) => makeAlmanacSnapshot(2000, i + 1));
+    const snapshots = Array.from({ length: 3 }, (_, i) => makeAlmanacSnapshot(2000, BASHO_NUMBERS[i % 6]));
 
     const world = makeMockWorld({
       almanacSnapshots: snapshots,

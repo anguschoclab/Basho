@@ -157,7 +157,7 @@ describe("pipelineRunner error recovery", () => {
     const initialWorld = createMockWorld(1);
 
     const mutator: PipelinePhase = (world) => {
-      world.rikishi.set("rik-bad", { id: "rik-bad" } as unknown as Rikishi);
+      world.rikishi.set("rik-bad", mockRikishi("rik-bad"));
       throw new Error("in-place mutation then throw");
     };
     mutator.touches = ["rikishi"];

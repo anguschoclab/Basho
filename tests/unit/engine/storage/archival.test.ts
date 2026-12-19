@@ -8,6 +8,7 @@ import type { Rikishi } from "@/engine/types/rikishi";
 import type { RetiredRikishiSummary } from "@/engine/types/history";
 import type { CareerSnapshot } from "@/engine/types/history";
 import type { Rank, Division } from "@/engine/types/banzuke";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 function makeSnapshot(
   year: number,
@@ -135,7 +136,7 @@ describe("runRetiredRikishiSummarization — empty/missing historicalRikishi", (
 
   it("undefined historicalRikishi → returns early with empty impact", () => {
     const world = makeMockWorld();
-    world.historicalRikishi = undefined as unknown as Map<string, Rikishi>;
+    world.historicalRikishi = malformedInput<Map<string, Rikishi>>(undefined, "world with missing historicalRikishi map — early-return defensive path");
     const impact = runRetiredRikishiSummarization(world);
     expect(impact).toBeDefined();
   });

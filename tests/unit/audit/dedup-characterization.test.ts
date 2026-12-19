@@ -253,7 +253,7 @@ describe("D11 kihaku label ladder", () => {
 // W T — NPC ↔ player flow unification pins
 // ============================================================================
 
-function myosekiWorld(opts: { priced?: boolean; ownerId?: string; tier?: string } = {}) {
+function myosekiWorld(opts: { priced?: boolean; ownerId?: string; tier?: "elite" | "modest" | "respected" } = {}) {
   const world = MockFactory.createWorld({ year: 2026, week: 10 });
   const stockId = "stock-1";
   world.economy.myosekiMarket = {
@@ -262,7 +262,6 @@ function myosekiWorld(opts: { priced?: boolean; ownerId?: string; tier?: string 
         id: stockId,
         name: "Test Share",
         prestigeTier: opts.tier ?? "modest",
-        basePrice: 80_000_000,
         askingPrice: opts.priced === false ? undefined : 100_000_000,
         status: "available",
         ownerId: opts.ownerId ?? "oya-seller",
@@ -270,7 +269,7 @@ function myosekiWorld(opts: { priced?: boolean; ownerId?: string; tier?: string 
       },
     },
     history: [],
-  } as unknown as MyosekiMarket;
+  }
   const buyer = MockFactory.createHeya("heya-buyer", { funds: 500_000_000 });
   const seller = MockFactory.createHeya("heya-seller", { funds: 0 });
   world.heyas = new Map([

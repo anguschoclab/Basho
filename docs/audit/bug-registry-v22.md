@@ -24,8 +24,9 @@ controls · **P3** debt/latent/polish.
 
 Status convention used here:
 
-- **FIXED** — current implementation matches the closing contract and a
-  behavioral or source-contract pin exists.
+- **FIXED** — current implementation matches the closing contract. The
+  evidence column distinguishes behavioral/source-contract pins from direct
+  source inspection; lack of a dedicated pin is called out where relevant.
 - **PARTIAL** — part of the reported defect was fixed, but a residual
   in-scope user-visible or simulation defect remains.
 - **OPEN** — no meaningful fix landed. No v22 item is currently in this
@@ -80,7 +81,7 @@ v22 regression command in §4 passed on 2026-12-19.
 | V22-07 — succession forceable on any heya | FIXED | `TRIGGER_SUCCESSION` is ownership-gated; rival no-op pin in `v22CommandSeams.test.ts` (targeted green). |
 | V22-08 — retirement no-op in player-less worlds | FIXED | Undefined `playerHeyaId` intentionally follows the unguarded tooling convention; historical-archive pin in `v22CommandSeams.test.ts` (targeted green). |
 | V22-09 — dead in-place diet presenter mutator | FIXED | `setHeyaDietAction`/dead presenter mutation exports are gone; source-contract pin in `tests/unit/engine/economy/SponsorContractService.hints.test.ts`. |
-| V22-10 — MatchDayViewer dead props | FIXED | Unused simulation/control/highlight/player-id props are absent from the component and callers; render/API coverage in `tests/unit/components/game/MatchDayViewer.test.tsx`. |
+| V22-10 — MatchDayViewer dead props | FIXED | Unused simulation/control/highlight/player-id props are absent from the current component interface and callers (`src/components/basho/MatchDayViewer.tsx:49-57`). Render/API coverage exists in `tests/unit/components/game/MatchDayViewer.test.tsx`, but no dedicated source-contract pin for those removed prop names was found. |
 | V22-11 — training state used `syncWorld` | FIXED | `SET_TRAINING_STATE` uses digest synchronization rather than world-only sync; source/behavior pin in `v22CommandSeams.test.ts` (targeted green). |
 | V22-12 — exhibition rikishi selection unvalidated | FIXED | Explicit and automatic selections must belong to the invited heya and satisfy `requiresRank`; foreign/low-rank pins in `v22CommandSeams.test.ts` (targeted green). |
 | V22-13 — care toasts fired on dropped commands | FIXED | Effort/physio toasts require an accepted `sendCommand` result; dropped/accepted pins in `tests/unit/components/rikishi/RikishiCarePanelSections.test.tsx`. |
@@ -97,7 +98,7 @@ v22 regression command in §4 passed on 2026-12-19.
 | V22-19 — user-facing `East_Asia` snake_case | **PARTIAL** | Original regional-hub tile fixed; sibling raw-region renders remain. See §1 row 5. |
 | V22-20 — sponsor tier-label contradiction | **PARTIAL** | Two original surfaces fixed; `SponsorContractsPanel` still contradicts canonical labels. See §1 row 3. |
 | V22-21 — hardcoded Global Cup schedule copy | **PARTIAL** | Widget copy fixed; page sections still hardcode false day windows. See §1 row 4. |
-| V22-22 — dossier fallbacks fabricated facts | FIXED | Unknown PA/origin/side/rank now render `—` or omit the row instead of invented “average”/“East”/“Japan” facts; current source inspected at `src/components/scouting/OpponentScoutingSections.tsx:116-130`, `src/components/menu/HeyaPreviewSections.tsx:151-165`, `src/components/menu/RikishiDetailDialogSections.tsx:136-141`, and `src/components/dashboard/KenshoManagementWidget.tsx:112-117`. |
+| V22-22 — dossier fallbacks fabricated facts | FIXED | Unknown PA/origin/side/rank now render `—` or omit the row instead of invented “average”/“East”/“Japan” facts. Unknown-PA pin in `tests/unit/components/OpponentScoutingTab.test.tsx`; current source inspected at `src/components/scouting/OpponentScoutingSections.tsx:116-130`, `src/components/menu/HeyaPreviewSections.tsx:151-165`, `src/components/menu/RikishiDetailDialogSections.tsx:136-141`, and `src/components/dashboard/KenshoManagementWidget.tsx:112-117`. |
 | V22-23 — numeric stat blocks in proportional display type | **PARTIAL** | Originally cited examples fixed; sweep incomplete. See §1 row 6. |
 
 ### §2c bout/matchmaking/lifecycle items

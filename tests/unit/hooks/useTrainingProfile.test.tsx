@@ -4,7 +4,9 @@ import { useTrainingProfile } from "@/hooks/useTrainingProfile";
 import * as GameContext from "@/state/game/useGame";
 import type { WorldState } from "@/engine/types/world";
 import type { TrainingProfile } from "@/engine/types/training";
+import type { WelfareState } from "@/engine/types/economy";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
+import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
 
 vi.mock("@/state/game/useGame");
 vi.mock("@tanstack/react-router", () => ({
@@ -15,32 +17,48 @@ function makeProfile(overrides: Partial<TrainingProfile> = {}): TrainingProfile 
   return {
     intensity: "balanced",
     focus: "neutral",
+    styleBias: "neutral",
     recovery: "normal",
     ...overrides,
-  } as TrainingProfile;
+  };
 }
 
-function makeWorld(profile?: TrainingProfile | null, sanctions?: any): WorldState {
-  const world: any = {
-    rikishi: new Map(),
-    activeRikishiIds: new Set(),
+function makeWorld(
+  profile?: TrainingProfile | null,
+  sanctions?: NonNullable<WelfareState["sanctions"]>
+): WorldState {
+  return makeMockWorld({
+    playerHeyaId: "h1",
     heyas: new Map([
       [
         "h1",
-        {
-          id: "h1",
+        makeMockHeya("h1", {
           name: "TestHeya",
-          rikishiIds: ["r1"],
-          welfareState: sanctions ? { sanctions } : undefined,
-        },
+          welfareState: sanctions
+            ? {
+                welfareRisk: 20,
+                activeDiet: "maintenance",
+                complianceState: "sanctioned",
+                weeksInState: 2,
+                sanctions,
+              }
+            : undefined,
+        }),
       ],
     ]),
-    playerHeyaId: "h1",
     training: {
-      heyaStates: new Map([["h1", { activeProfile: profile ?? makeProfile() }]]),
+      heyaStates: new Map([
+        [
+          "h1",
+          {
+            heyaId: "h1",
+            activeProfile: profile ?? makeProfile(),
+            focusSlots: [],
+          },
+        ],
+      ]),
     },
-  };
-  return world as unknown as WorldState;
+  });
 }
 
 function mockUseGame(world: WorldState | null, updateWorld = vi.fn()) {

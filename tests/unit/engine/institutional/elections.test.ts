@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { runElections } from "@/engine/governance/services/ScandalService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { ELECTION_INCUMBENCY_BONUS } from "@/constants/engine/succession";
-import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { mockOyakata, makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
 
@@ -26,8 +26,7 @@ function worldWithHeyas(): { world: WorldState; playerOya: Oyakata } {
     const id = `n${i}`;
     world.heyas.set(id, makeMockHeya(id, { politicalCapital: 80, reputation: 80 }));
   }
-  const playerOya = {
-    id: "oya-p",
+  const playerOya = mockOyakata("oya-p", {
     name: "P",
     heyaId: "h-player",
     tenure: {
@@ -35,13 +34,16 @@ function worldWithHeyas(): { world: WorldState; playerOya: Oyakata } {
       bashoServed: 1,
       championships: 0,
       sekitoriProduced: 0,
+      sanyakuProduced: 0,
+      ozekiProduced: 0,
+      yokozunaProduced: 0,
       insolvencyEvents: 0,
       majorScandals: 0,
       forcedMergers: 0,
       boardSeatsWon: 0,
     },
-  } as unknown as Oyakata;
-  const npcOya = { id: "oya-n", name: "N", heyaId: "h-npc" } as unknown as Oyakata;
+  });
+  const npcOya = mockOyakata("oya-n", { name: "N", heyaId: "h-npc" });
   world.oyakata.set(playerOya.id, playerOya);
   world.oyakata.set(npcOya.id, npcOya);
   return { world, playerOya };

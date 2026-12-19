@@ -3,13 +3,14 @@ import { render, screen, cleanup } from "@testing-library/react";
 import { BoutPreMatchOverlay } from "@/components/basho/BoutPreMatchOverlay";
 import { useGameStore } from "@/state/stores/gameStore";
 import type { BoutPreviewUI } from "@/presenters/projections/boutPreviewUI";
+import { makeUIRikishi } from "@tests/helpers/utils/makeUIRikishi";
 
 vi.mock("@tanstack/react-router", async () =>
   (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
 );
 
 function makeRikishi(id: string, shikona: string) {
-  return {
+  return makeUIRikishi({
     id,
     shikona,
     rankLabel: "Maegashira 1",
@@ -17,7 +18,7 @@ function makeRikishi(id: string, shikona: string) {
     currentBashoLosses: 2,
     favoredKimariteDisplay: "yorikiri",
     avatar: undefined,
-  } as unknown as BoutPreviewUI["eastRikishi"];
+  });
 }
 
 function makePreview(): BoutPreviewUI {

@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import type { EngineEvent } from "@/engine/types/events";
+import { mockEngineEvent } from "@tests/unit/engine/utils";
 import {
   formatStance,
   formatSaveDate,
@@ -87,7 +88,7 @@ describe("formatSaveDate", () => {
 
 describe("formatEventTime", () => {
   const mk = (over: Partial<EngineEvent> = {}): EngineEvent =>
-    ({ week: 1, ...over }) as unknown as EngineEvent;
+    mockEngineEvent({ week: 1, ...over })
 
   it("returns B{n} D{d} when day and bashoNumber are both defined", () => {
     expect(formatEventTime(mk({ week: 5, bashoNumber: 3, day: 15 }))).toBe("B3 D15");

@@ -15,11 +15,12 @@ import type { CareerSnapshot } from "@/engine/types/history";
 import type { Division } from "@/engine/types/banzuke";
 import type { WorldState } from "@/engine/types/world";
 import type { ScoutedRikishi } from "@/engine/recruitment/ScoutingService";
+import { mockCareerSnapshot } from "@tests/unit/engine/utils";
 
 const PLAYER_HEYA = "player_heya";
 
 function historyRow(division: Division, wins: number, losses: number): CareerSnapshot {
-  return {
+  return mockCareerSnapshot({
     bashoId: "hatsu-2026",
     year: 2026,
     bashoName: "hatsu",
@@ -28,8 +29,7 @@ function historyRow(division: Division, wins: number, losses: number): CareerSna
     wins,
     losses,
     absences: 0,
-    dayResults: [],
-  } as unknown as CareerSnapshot;
+  });
 }
 
 function worldWith(

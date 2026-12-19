@@ -28,20 +28,20 @@ import type { BashoState } from "@/engine/types/basho";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BanzukeEntry, MovementEvent, Division, Rank } from "@/engine/types/banzuke";
+import { mockOyakata, makeMockBasho } from "@tests/unit/engine/utils";
 
 const TRAITS = { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 };
 
 function tenureWorld(): { world: WorldState; oya: Oyakata } {
   const world = MockFactory.createWorld({ week: 10, year: 5 });
-  const oya = {
-    id: "o1",
+  const oya = mockOyakata("o1", {
     heyaId: "h1",
     archetype: "traditionalist",
     traits: { ...TRAITS },
     yearsInCharge: 3,
     shikona: "Oya",
     name: "Oya",
-  } as unknown as Oyakata;
+  });
   world.oyakata.set("o1", oya);
   world.heyas.set("h1", MockFactory.createHeya("h1", { oyakataId: "o1" }));
   return { world, oya };
@@ -55,14 +55,7 @@ function bashoWith(
     ([id]) => id,
     ([, s]) => ({ wins: s.wins, losses: s.losses })
   );
-  return {
-    id: "b1",
-    bashoName: "natsu",
-    day: 15,
-    matches: [],
-    standings,
-    isActive: false,
-  } as unknown as BashoState;
+  return makeMockBasho({ id: "b1", bashoName: "natsu", day: 15, matches: [], standings, isActive: false });
 }
 
 describe("applyBashoTenure", () => {

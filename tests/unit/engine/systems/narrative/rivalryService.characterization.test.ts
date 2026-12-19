@@ -55,8 +55,24 @@ describe("RivalryService — golden master", () => {
     const fresh = baseWorld();
     const existing: RivalriesState = {
       version: "1.0.0",
-      pairs: { x: { heat: 10 } },
-    } as unknown as RivalriesState;
+      pairs: {
+        x: {
+          key: "x",
+          aId: "r-a",
+          bId: "r-b",
+          heat: 10,
+          meetings: 3,
+          lastMetWeek: 10,
+          aWins: 1,
+          bWins: 2,
+          closeness: 50,
+          spite: 20,
+          tone: "grudge",
+          triggers: {},
+          sameHeya: false,
+        },
+      },
+    };
     expect({
       absent: RivalryService.ensureRivalriesState(fresh),
       present: RivalryService.ensureRivalriesState(baseWorld(existing)),

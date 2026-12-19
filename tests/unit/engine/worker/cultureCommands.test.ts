@@ -3,6 +3,7 @@ import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import type { EngineCommand, WorkerEvent } from "@/engine/worker/types";
 import type { WorldState } from "@/engine/types/world";
+import { mockWorkerGlobal } from "@tests/helpers/utils/mockWorker";
 
 const originalSelf = globalThis.self;
 const originalPostMessage = globalThis.postMessage;
@@ -16,10 +17,10 @@ interface WorkerSurface {
   postMessage: (message: WorkerEvent) => void;
   onmessage: ((event: MessageEvent<EngineCommand>) => void) | null;
 }
-const mockGlobal = globalThis as unknown as WorkerSurface & typeof globalThis;
+const mockGlobal = mockWorkerGlobal() as WorkerSurface;
 mockGlobal.postMessage = mockPostMessage;
 mockGlobal.onmessage = null;
-if (!mockGlobal.self) mockGlobal.self = globalThis as unknown as Window & typeof globalThis;
+if (!Reflect.get(globalThis, "self")) Reflect.set(globalThis, "self", globalThis);
 
 afterAll(() => {
   if (originalPostMessage === undefined)
@@ -29,7 +30,7 @@ afterAll(() => {
     Reflect.deleteProperty(globalThis, "onmessage");
   else mockGlobal.onmessage = originalOnmessage;
   if (originalSelf === undefined) Reflect.deleteProperty(globalThis, "self");
-  else mockGlobal.self = originalSelf;
+  else Reflect.set(globalThis, "self", originalSelf);
 });
 
 vi.mock("@/engine/worker/digestProjections", () => ({

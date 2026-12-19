@@ -101,8 +101,26 @@ function makePerception(
   runwayBand: PerceptionSnapshot["runwayBand"] = "critical"
 ): PerceptionSnapshot {
   return {
+    heyaId: "h-test",
+    heyaName: "Test Heya",
+    generatedAtWeek: 1,
+    generatedAtYear: 2026,
+    statureBand: "established",
+    prestigeBand: "modest",
     runwayBand,
-  } as unknown as PerceptionSnapshot;
+    koenkaiBand: "moderate",
+    welfareRiskBand: "safe",
+    complianceState: "compliant",
+    governancePressureBand: "none",
+    stableMediaHeatBand: "cold",
+    rivalryPressureBand: "dormant",
+    rosterStrengthBand: "competitive",
+    rosterSize: 5,
+    moraleBand: "content",
+    rikishiPerceptions: [],
+    alignmentScore: 50,
+    styleBias: "neutral",
+  };
 }
 
 describe("applyPlanConstraints", () => {

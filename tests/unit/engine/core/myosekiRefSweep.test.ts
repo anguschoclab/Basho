@@ -36,7 +36,7 @@ function worldWithMarket(oyakataIds: string[], stocks: MyosekiStock[]): WorldSta
   world.economy.myosekiMarket = {
     stocks: Object.fromEntries(stocks.map((s) => [s.id, s])),
     history: [],
-  } as unknown as MyosekiMarket;
+  }
   return world;
 }
 

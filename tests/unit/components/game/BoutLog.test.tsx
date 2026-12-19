@@ -3,6 +3,7 @@ import { render, screen, cleanup } from "@testing-library/react";
 import { BoutLog } from "@/components/basho/BoutLog";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import type { BoutLogEntry } from "@/engine/types/basho";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 function renderLog(log?: BoutLogEntry[] | null) {
   return render(
@@ -38,16 +39,20 @@ describe("BoutLog", () => {
   });
 
   it("falls back to Event label for unknown phases", () => {
-    const log = [
-      { phase: "intermission", clock: 1, description: "Pause" },
-    ] as unknown as BoutLogEntry[];
+    const log = malformedInput<BoutLogEntry[]>(
+      [{ phase: "intermission", clock: 1, description: "Pause" }],
+      "log entry with unknown phase — fallback label rendering"
+    );
     renderLog(log);
     expect(screen.getByText("Pause")).toBeTruthy();
     expect(screen.getByText("intermission")).toBeTruthy();
   });
 
   it("renders Event fallback for missing phase and dash for missing description", () => {
-    const log = [{ clock: 1 }, { phase: undefined, description: "" }] as unknown as BoutLogEntry[];
+    const log = malformedInput<BoutLogEntry[]>(
+      [{ clock: 1 }, { phase: undefined, description: "" }],
+      "log entries missing phase/description — fallback dash rendering"
+    );
     renderLog(log);
     expect(screen.getAllByText("Event")).toHaveLength(2);
     expect(screen.getAllByText("—")).toHaveLength(2);

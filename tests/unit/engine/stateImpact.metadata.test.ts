@@ -36,71 +36,8 @@ import { phase06_narrative } from "@/engine/tick/phases/phase06_narrative";
 import { phase06_yearly_boundary } from "@/engine/tick/phases/phase06_yearly_boundary";
 import { phase_global_cup_advance } from "@/engine/tick/phases/phase_global_cup";
 import { phase_pre_basho_assessment } from "@/engine/tick/phases/phase_pre_basho_assessment";
+import { makeMockWorld } from "@tests/unit/engine/utils";
 
-// Minimal valid WorldState mock for phase invocation.
-// Phases that need more fields will access them via optional chaining or guards.
-function makeMockWorld(): WorldState {
-  return {
-    seed: "metadata-invariant-test",
-    year: 2026,
-    week: 10,
-    dayIndexGlobal: 70,
-    cyclePhase: "basho",
-    heyas: new Map(),
-    rikishi: new Map(),
-    oyakata: new Map(),
-    staff: new Map(),
-    calendar: {
-      currentYear: 2026,
-      currentWeek: 10,
-      currentDay: 1,
-      currentMonth: 3,
-      bashoWeek: false,
-      interBashoWeek: true,
-      weekOfBasho: 0,
-      currentBasho: null,
-      upcomingBasho: null,
-      bashoYear: 2026,
-    },
-    history: [],
-    almanacSnapshots: [],
-    events: [],
-    transientContext: {},
-    rivalriesState: { rivalries: [], nextRivalryId: 1 },
-    bloodlineRegistry: { families: new Map(), nextFamilyId: 1 },
-    mediaState: { coverage: [], sentiment: {}, activeStories: [] },
-    sponsorPool: { sponsors: [], koenkai: [] },
-    myosekiMarket: { stocks: [], history: [], nextStockId: 1 },
-    governanceLog: [],
-    competition: { pendingExhibitions: [], yokozunaVacancyStreak: 0 },
-    decisions: { pendingDecisions: [] },
-    encouragementLog: [],
-    recruitment: {
-      npcScoutingPriorities: [],
-      talentPool: { candidates: [], lastRefreshWeek: 0 },
-      candidatePool: { candidates: [], lastRefreshWeek: 0 },
-      playerKnowledge: {},
-    },
-    economy: {},
-    sparringPairs: [],
-    records: {},
-    hallOfFame: [],
-    globalKimariteStats: {},
-    settings: { difficulty: "normal", autoSave: true },
-    globalCup: { active: false, events: [], currentEventId: null },
-    chronicle: { entries: [] },
-    lineage: { entries: [] },
-    _interimDaysRemaining: 0,
-    _postBashoDays: 0,
-    _daysSinceLastWeeklyTick: 0,
-    _recruitmentWindow: { open: false, weeksRemaining: 0 },
-    _postBashoMeta: null,
-    _populationTarget: 700,
-    _preBashoAssessment: null,
-    closedHeyas: [],
-    heyaBrandIdentities: new Map(),
-  } as unknown as WorldState;
-}
 
 // List of all phases that declare StateImpact as return type.
 // These must include `metadata` in their return value per the pipelineRunner invariant.

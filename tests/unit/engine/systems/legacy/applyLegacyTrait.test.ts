@@ -12,6 +12,7 @@ import { describe, it, expect } from "vitest";
 import { LegacyService } from "@/engine/legacy/LegacyService";
 import type { RikishiStats } from "@/engine/types/rikishi";
 import type { BloodlineTrait } from "@/engine/types/dynasty";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 function makeStats(overrides: Partial<RikishiStats> = {}): RikishiStats {
   return {
@@ -65,7 +66,7 @@ describe("LegacyService.applyLegacyTrait", () => {
     it("skips floor bonus for invalid stat keys but ceiling still applies to peak valid stat", () => {
       const stats = makeStats({ power: 50 });
       const trait = makeTrait({
-        statFloorBonus: { invalidKey: 80, power: 6 } as unknown as BloodlineTrait["statFloorBonus"],
+        statFloorBonus: malformedInput<BloodlineTrait["statFloorBonus"]>({ invalidKey: 80, power: 6 }, "floor bonus keyed by an invalid stat name — skip-and-continue defensive path"),
       });
       const result = LegacyService.applyLegacyTrait(stats, trait);
       // Floor: invalidKey skipped, power = 50 + 6 = 56

@@ -11,6 +11,7 @@ import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { RetiredRikishiSummary } from "@/engine/types/history";
+import { mockRikishi } from "@tests/unit/engine/utils";
 
 const mockNavigate = vi.fn();
 let mockParams: Record<string, string> = {};
@@ -90,8 +91,7 @@ function worldFixture(overrides: Partial<WorldState> = {}): WorldState {
 }
 
 function fullRetired(overrides: Partial<Rikishi> = {}): Rikishi {
-  return {
-    id: "r9",
+  return mockRikishi("r9", {
     shikona: "Oldmaster",
     heyaId: "h1",
     isRetired: true,
@@ -100,7 +100,7 @@ function fullRetired(overrides: Partial<Rikishi> = {}): Rikishi {
     careerWins: 300,
     careerLosses: 250,
     ...overrides,
-  } as unknown as Rikishi;
+  });
 }
 
 function summary(overrides: Partial<RetiredRikishiSummary> = {}): RetiredRikishiSummary {

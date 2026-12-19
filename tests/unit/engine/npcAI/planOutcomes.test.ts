@@ -7,6 +7,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { BashoResult } from "@/engine/types/basho";
 import type { RivalriesState } from "@/constants/engine/rivalry";
 import type { Rank } from "@/engine/types/banzuke";
+import { mockBashoResult } from "@tests/unit/engine/utils";
 
 /**
  * WS2 contract tests — plan outcome evaluation.
@@ -90,7 +91,7 @@ function rivalryPair(aId: string, bId: string, heat: number) {
 describe("evaluatePlanOutcome", () => {
   it("yokozuna_push → success when a heya rikishi won a basho during the plan", () => {
     const world = makeWorld({
-      history: [{ yusho: "r0" } as unknown as BashoResult],
+      history: [mockBashoResult({ yusho: "r0" })],
     });
     const outcome = evaluatePlanOutcome(world, "heya-a", makePlan("yokozuna_push"));
     expect(outcome.outcome).toBe("success");
@@ -203,7 +204,7 @@ describe("evaluatePlanOutcome", () => {
         version: "1.0.0",
         pairs: { "r0|opp-x": rivalryPair("r0", "opp-x", 45) },
       },
-      history: [{ yusho: "r0" } as unknown as BashoResult],
+      history: [mockBashoResult({ yusho: "r0" })],
     });
     const base = computePlanBaseline(world, "heya-a");
     expect(base.runwayOrdinal).toBe(3);

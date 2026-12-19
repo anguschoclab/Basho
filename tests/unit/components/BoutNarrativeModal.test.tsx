@@ -85,7 +85,7 @@ const mockResult = (pbpLines: PbpLine[]): BoutResult =>
     isKinboshi: false,
   });
 
-const bashoName: BashoName = { year: 2026, month: 1 } as unknown as BashoName;
+const bashoName: BashoName = "hatsu";
 
 // jsdom doesn't implement scrollIntoView
 if (!Element.prototype.scrollIntoView) {

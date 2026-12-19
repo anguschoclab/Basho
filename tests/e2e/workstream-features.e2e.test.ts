@@ -123,16 +123,7 @@ test("Workstream UI: degeiko -> records boards -> venue chip -> schedule badges 
     degeikoScheduled = await page
       .waitForFunction(
         () => {
-          const w = (
-            window as unknown as {
-              __BASHO_WORLD__?: {
-                playerHeyaId?: string;
-                training?: {
-                  heyaStates?: Map<string, { pendingDegeiko?: unknown }>;
-                };
-              };
-            }
-          ).__BASHO_WORLD__;
+          const w = window.__BASHO_WORLD__;
           return !!w?.training?.heyaStates?.get?.(w.playerHeyaId ?? "")?.pendingDegeiko;
         },
         undefined,
@@ -202,15 +193,7 @@ test("Workstream UI: degeiko -> records boards -> venue chip -> schedule badges 
     await page
       .waitForFunction(
         () => {
-          const w = (
-            window as unknown as {
-              __BASHO_WORLD__?: {
-                competition: {
-                  basho?: { day?: number; matches?: { day: number; result?: unknown }[] };
-                };
-              };
-            }
-          ).__BASHO_WORLD__;
+          const w = window.__BASHO_WORLD__;
           const b = w?.competition.basho;
           if (!b?.matches) return false;
           const today = b.day ?? 0;

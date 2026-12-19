@@ -102,9 +102,7 @@ describe("historyIndex", () => {
           bashoName: "hatsu",
           day: 15,
           matches: [],
-          standings: {
-            r1: { wins: 12, losses: 3 },
-          } as unknown as Map<string, { wins: number; losses: number }>,
+          standings: new Map([["r1", { wins: 12, losses: 3 }]]),
           isActive: false,
         } as WorldState["competition"]["basho"],
       });
