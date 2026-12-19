@@ -20,6 +20,6 @@ describe("Route configuration — /stable/roster", () => {
     // fullPath resolution: a child of /stable resolves exactly to /stable/roster —
     // if it were accidentally parented under /stable/$id the path would be /stable/$id/roster.
     expect(roster?.fullPath).toBe("/stable/roster");
-    expect(router.routesById["/stable/$id/roster"]).toBeUndefined();
+    expect("/stable/$id/roster" in router.routesById).toBe(false);
   });
 });

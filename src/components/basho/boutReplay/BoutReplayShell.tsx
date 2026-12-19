@@ -1,7 +1,7 @@
 /**
  * BoutReplayShell.tsx — shared replay-viewer chrome (messiness-audit dedup).
  * The 2D canvas viewer and the 3D three.js viewer render identical chrome
- * around their render surface: header, overlayed surface wrapper, narration
+ * around their render surface: header, overlaid surface wrapper, narration
  * feed, and transport controls. The surface itself (canvas / WebGL mount)
  * is passed as children.
  */
