@@ -673,17 +673,30 @@ composition, ordering, and direction all match.
 
 #### Residuals honestly carried forward
 
-1. **Kimarite inversion — the dominant remaining realism gap** (Phase 4 scope,
-   item 6b). Hatakikomi 18.3% vs real ~7% (2.6× hot), yorikiri 8.7% vs real
-   ~29.6% (3.4× cold), unchanged by the economic work. The diagnostic evidence
-   eliminates two of three hypothesized levers: power archetypes (oshi+yotsu)
-   hold 55–58% of the active population in BOTH runs, so generation-time
-   distribution is not the driver; and the monthly drift logic only ever
-   reassigns TOWARD oshi/yotsu (`archetypeDrift.ts` never drifts anyone into
-   defensive/trickster), so development drift pushes the wrong direction to be
-   the cause. The evidence points at the physics/classification layer —
-   rope-work outcomes or the kimarite selection weighting — which Phase 4
-   should measure first.
+1. **Kimarite inversion — ✅ RESOLVED 2026-12-19** (Phase 4, commit
+   `cdf72c0f0`). Was: hatakikomi 18.3% vs real ~7%, yorikiri 8.7% vs real
+   ~29.6%. Ending-channel instrumentation + census measurement isolated the
+   mechanism: NOT physics, NOT archetype distribution — but NPC tactical AI.
+   `counterForFamily("belt")` returned HENKA with deterministic adoption
+   whenever an opponent model read belt-dominant (speed ≥ 40, near-universal);
+   since the belt family dominates observed wins league-wide, most opponent
+   models read belt-dominant, so most NPCs henked most of the time — and every
+   tachiai henka resolution is hardcoded hatakikomi, bypassing all frequency
+   calibration (6.2% of ALL bouts ended this way — nearly the entire real
+   hatakikomi budget by itself). The counter now returns DEFENSIVE_PULL — the
+   realistic anti-yotsu implementation flowing through the calibrated mid-bout
+   channels. Post-repair sekitori shares: **hatakikomi 5.9% (gate 0.03–0.11 ✅),
+   yorikiri 22.8% (gate 0.17–0.40 ✅)** — both inside the emergent bands.
+   Supporting calibration in the same commit: spontaneous-henka constants
+   halved, base-roll HENKA residual compressed 5%→1.5%. Measurement
+   infrastructure landed in `4e787316a`/`b1f24a2aa` (the latter also repaired
+   a kimarite-stats double-counting defect — every match counted exactly 2×).
+   Residual documented: belt_fall endings still dominate in-vivo resolution
+   (~44%) because center-mass collapse ends belt battles before torque
+   progression reaches the rope (edge-crisis entry ~16% of bouts vs real-world
+   exit share ~48–50%, and crisis escapes are literally 0%) — yorikiri's
+   remaining gap to ~28% lives there, deferred to a future dedicated
+   battle-physics pass.
 2. **Population equilibrium undershoot**: ~506 stabilized vs in-game target
    ~530 (intake ~48/yr total vs attrition ~52/yr in the late window — note the
    diagnostic's `debutsThisYear` counts only formal maezumo debuts, not total

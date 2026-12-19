@@ -31,6 +31,9 @@ resetEndingDiag();
 const kimariteFreq: Record<string, number> = {};
 const tacticFreq: Record<string, number> = {};
 let prevKimarite: Record<string, number> = {};
+const sekitoriFreq: Record<string, number> = {};
+let sekitoriTotal = 0;
+const prevSekitori: Record<string, Record<string, number>> = {};
 let totalBouts = 0;
 
 for (let b = 0; b < BASHO_COUNT; b++) {
@@ -48,6 +51,18 @@ for (let b = 0; b < BASHO_COUNT; b++) {
     }
   }
   prevKimarite = { ...stats };
+  // sekitori-only capture for the emergent-gate comparison
+  const byDiv = world.history.allTimeKimariteByDivision ?? {};
+  for (const div of ["makuuchi", "juryo"] as const) {
+    for (const [k, v] of Object.entries(byDiv[div] ?? {})) {
+      const delta = v - ((prevSekitori[div] ?? {})[k] ?? 0);
+      if (delta > 0) {
+        sekitoriFreq[k] = (sekitoriFreq[k] ?? 0) + delta;
+        sekitoriTotal += delta;
+      }
+    }
+    prevSekitori[div] = { ...(byDiv[div] ?? {}) };
+  }
   // tactic usage — world.competition.boutTactics persists per bout id
   for (const [, t] of Object.entries(world.competition.boutTactics ?? {})) {
     tacticFreq[t] = (tacticFreq[t] ?? 0) + 1;
@@ -86,6 +101,15 @@ console.log(`    from push: ${d.crisis_from_push ?? 0}  from belt: ${d.crisis_fr
 console.log(`\n═══ top kimarite in vivo ═══`);
 for (const [k, v] of Object.entries(kimariteFreq).sort((a, b) => b[1] - a[1]).slice(0, 8)) {
   console.log(`  ${k.padEnd(14)} ${((v / totalBouts) * 100).toFixed(1)}%`);
+}
+
+console.log(`\n═══ sekitori kimarite shares (makuuchi+juryo, ${sekitoriTotal} bouts) — emergent-gate comparison ═══`);
+if (sekitoriTotal > 0) {
+  for (const [k, v] of Object.entries(sekitoriFreq).sort((a, b) => b[1] - a[1]).slice(0, 6)) {
+    const share = v / sekitoriTotal;
+    const gate = k === "yorikiri" ? "gate 0.17-0.40" : k === "hatakikomi" ? "gate 0.03-0.11" : "";
+    console.log(`  ${k.padEnd(14)} ${(share * 100).toFixed(1)}%  ${gate}`);
+  }
 }
 
 console.log(`\n═══ tactic distribution (share of assignments) ═══`);

@@ -176,9 +176,11 @@ reconciliation section):
    with an essentially real-world-shaped division pyramid; rosterMax decays
    45→25 vs inflating to 82 before; zero engine errors in 25 years.
 
-Residuals documented in the audit doc (not D3 scope): the kimarite inversion
-(item 6b), the slight population undershoot vs in-game target, and late-run
-NPC wealth accumulation as a soft watch-item.
+Residuals documented in the audit doc (not D3 scope): the slight population
+undershoot vs in-game target, and late-run NPC wealth accumulation as a soft
+watch-item. The kimarite inversion (item 6b) is RESOLVED as of 2026-12-19 —
+see the audit doc item-6b entry; the surviving residual is belt-fall-vs-exit
+physics balance, a dedicated future pass.
 
 ## 2026-12-05 verification-tier sweep (e2e + acceptance)
 
