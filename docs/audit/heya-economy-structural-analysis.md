@@ -526,3 +526,9 @@ Self-regulation analysis: level-1 academies hold 3 prospects and intake halts wh
 ### Foreign-slot enforcement — verified clean, item closed
 
 Worldgen seeds 31 foreigners across 31/45 heyas (0.69 occupancy, matching the real-sumo calibration target) with zero multi-foreigner heyas. The bidding path enforces the slot twice (b_skip_slot at bid time even under systemBackfill, b_void_slot at resolution), the organic fill path gates too, and merger absorption is legally grandfathered (the Isegahama rule is modeled explicitly). The historical "bypass" count most plausibly counted grandfathered post-merger rosters, which are legal by design.
+
+### Academy demand-coupling fix (post-graduation measurement)
+
+The post-academy-fix demographic probe (seed probe-demo-postacademy) exposed that auto-graduation as first implemented was **demand-insensitive**: population never converged (701 → 741 vs target 555–580), the replacement gap stayed 0 for all 10 measured years, intake persisted at 24–78/yr regardless of need, mean roster drifted 15.5 → 17.7, and 25+-man stables doubled (5 → 12). The academy pipeline — keyed only to the hard roster cap (30) — injected ~40–70 graduates/yr outside the population controller, displacing the vacancy/scouting/bidding recruitment loop entirely (gap never opens → allocateVacancies never fires → talent-pool gameplay vestigial league-wide).
+
+Repair: NPC auto-graduation is now gated on the heya's own rosterTarget headroom — academies substitute for vacancy intake in thin stables rather than inflating full ones. Aging-out prospects (effective age 20) with no headroom wash out of the sport — realistic, and the intended investment risk of the academy system. The player heya keeps manual control: overshooting target remains the player's economic decision, priced by roster overhead. Regression coverage extended to 7 pins in phase01_week_academy.test.ts.

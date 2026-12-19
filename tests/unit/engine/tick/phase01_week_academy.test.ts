@@ -89,4 +89,90 @@ describe("phase01_week_academy — NPC auto-graduation", () => {
     expect(resolved.rikishi.get("p1")).toBeUndefined();
     expect(resolved.heyas.get("h-player")?.youthAcademy?.prospects).toHaveLength(1);
   });
+  it("does not graduate into a stable already at its roster target (demand coupling)", () => {
+    // Un-gated graduation injected ~40-70/yr demand-insensitively and
+    // displaced the vacancy recruitment loop — academies must substitute
+    // for intake in thin stables, not inflate full ones.
+    const ceilinged = MockFactory.createProspect("p1", { currentAbility: 60, potential: 60 });
+    const heya = MockFactory.createHeya("h-npc", {
+      rikishiIds: ["x1", "x2"],
+      rosterTarget: 2,
+      youthAcademy: {
+        level: 1,
+        prospects: [ceilinged],
+        totalGraduated: 0,
+        budget: 0,
+        staff: [],
+        lastIntakeYear: 2026,
+      },
+    });
+    const world = MockFactory.createWorld({
+      seed: "academy-noheadroom",
+      year: 2027,
+      playerHeyaId: "h-player",
+      heyas: new Map([["h-npc", heya]]),
+    });
+
+    const resolved = resolveImpacts(world, [phase01_week_academy(world)]);
+
+    expect(resolved.rikishi.get("p1")).toBeUndefined();
+    expect(resolved.heyas.get("h-npc")?.youthAcademy?.prospects).toHaveLength(1);
+  });
+
+  it("washes out an aging-out prospect when the stable has no headroom", () => {
+    // Enrolled at 16 in 2026; effective age 20 by 2030 — no roster room,
+    // so he leaves the sport instead of debuting.
+    const agingOut = MockFactory.createProspect("p1", { currentAbility: 30, potential: 60, age: 16 });
+    const heya = MockFactory.createHeya("h-npc", {
+      rikishiIds: ["x1", "x2"],
+      rosterTarget: 2,
+      youthAcademy: {
+        level: 1,
+        prospects: [agingOut],
+        totalGraduated: 0,
+        budget: 0,
+        staff: [],
+        lastIntakeYear: 2026,
+      },
+    });
+    const world = MockFactory.createWorld({
+      seed: "academy-washout",
+      year: 2030,
+      playerHeyaId: "h-player",
+      heyas: new Map([["h-npc", heya]]),
+    });
+
+    const resolved = resolveImpacts(world, [phase01_week_academy(world)]);
+
+    expect(resolved.rikishi.get("p1")).toBeUndefined();
+    expect(resolved.heyas.get("h-npc")?.youthAcademy?.prospects).toHaveLength(0);
+    expect(resolved.heyas.get("h-npc")?.youthAcademy?.totalGraduated).toBe(0);
+  });
+
+  it("graduates into a thin stable below target — academy substitutes for vacancy intake", () => {
+    const ceilinged = MockFactory.createProspect("p1", { currentAbility: 60, potential: 60 });
+    const heya = MockFactory.createHeya("h-npc", {
+      rikishiIds: ["x1"],
+      rosterTarget: 13,
+      youthAcademy: {
+        level: 1,
+        prospects: [ceilinged],
+        totalGraduated: 0,
+        budget: 0,
+        staff: [],
+        lastIntakeYear: 2026,
+      },
+    });
+    const world = MockFactory.createWorld({
+      seed: "academy-thin",
+      year: 2027,
+      playerHeyaId: "h-player",
+      heyas: new Map([["h-npc", heya]]),
+    });
+
+    const resolved = resolveImpacts(world, [phase01_week_academy(world)]);
+
+    expect(resolved.rikishi.get("p1")).toBeDefined();
+  });
 });
+
