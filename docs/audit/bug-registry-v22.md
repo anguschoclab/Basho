@@ -34,24 +34,25 @@ Status convention used here:
 ## §1 Verified status and prioritized residual queue
 
 **Current count: 43 FIXED · 6 PARTIAL · 0 wholly unfixed.**
-Actionable residual queue: **0 P0 · 1 P1 · 4 P2 · 1 P3.**
+Actionable residual queue: **0 P0 · 1 P1 · 3 P2 · 2 P3.**
 
 Severity normalization retained from the prior pass: V22-43 is a fixed P0,
 V22-34 a fixed P1, V22-14/15/16 are P2-class UI-honesty items, and
-V22-46/47 are fixed P3s. The new reassignment in this revision is V22-30
-P3→P1: it produces incorrect economic settlement, not merely a narrow display
-edge case.
+V22-46/47 are fixed P3s. The new reassignments in this revision are V22-30
+P3→P1 (it produces incorrect economic settlement, not merely a narrow display
+edge case) and V22-19 P2→P3 (the remaining snake_case residue is visible
+polish, not a false fact or dead control).
 
 Order is current severity, then trigger frequency × blast radius. Only rows
 with residual work appear in this queue.
 
 | # | ID | Current priority | Residual defect | Evidence | Close condition |
 | --- | --- | --- | --- | --- | --- |
-| 1 | V22-30 | **P1** (re-prioritized from P3) | Kenshō metadata and settlement still diverge for one cross-division orientation. `applyStakesAndKensho` now awards envelopes when either side is makuuchi, but `onBoutResolvedEconomics` still returns unless the **east** rikishi is makuuchi. A juryū east / makuuchi west bout can therefore display or record envelopes without paying the cash/retirement split. | `src/engine/bout/resolution/stakes.ts:135-138` vs `src/engine/economy/economics.ts:50-51` | Use the same either-side makuuchi predicate in settlement and add an integration pin for juryū-east/makuuchi-west payout as well as the already-covered reverse orientation. |
+| 1 | V22-30 | **P1** (re-prioritized from P3) | Kenshō metadata and settlement still diverge for one cross-division orientation. `applyStakesAndKensho` now awards envelopes when either side is makuuchi, but `onBoutResolvedEconomics` still returns unless the **east** rikishi is makuuchi. A juryū east / makuuchi west bout can therefore display or record envelopes without paying the cash/retirement split. | `src/engine/bout/resolution/stakes.ts:135-138` vs `src/engine/economy/economics.ts:50-51`; the orientation remains reachable in leftover cross-division pairings through `assignSides` (`src/engine/matchmaking/MatchmakingPhases.ts:129-150`, consumed by `src/engine/calendar/torikumiHelpers.ts:383-387`) | Use the same either-side makuuchi predicate in settlement and add payout integration pins for both cross-division orientations — especially juryū-east/makuuchi-west, where metadata is already pinned but settlement currently drops. |
 | 2 | V22-17 | **P2** | The fabricated backwards history is gone, but the remaining forward projection is still not honest enough: W+1/W+2 are clamped at zero even though negative funds are real simulation states, and the chart renders actual plus projected values as one solid series. The word “proj.” appears only inside a tooltip. | `src/hooks/useFinancesData.ts:25-35`; `src/components/dashboard/FinancesWidget.tsx:49-77` | Visually separate actual and projected segments (for example split/dashed/desaturated projection) and either render negative projections honestly or explicitly label the zero-floor assumption. |
 | 3 | V22-20 | **P2** | The two originally cited sponsor surfaces now share `SPONSOR_TIER_LABELS`, but sponsor tier copy still contradicts across screens because `SponsorContractsPanel` keeps a local table: T2 Established vs canonical Notable, T3 Major vs Prominent, T4 National vs Major, T5 Prestige vs Elite. | `src/components/economy/SponsorContractsPanel.tsx:14-21`; `src/constants/ui/labels.ts:134-142`; current source-contract pin only scans the two already-fixed surfaces | Make every sponsor surface consume the canonical labels and widen the source-contract pin to cover all sponsor UI files. |
 | 4 | V22-21 | **P2** | The dashboard widget was corrected, but the Global Cup page still hardcodes a five-day round schedule (“Day 1 & 2”, “Day 3 & 4”, “Day 5”) even though the cup is initialized at the year boundary and advanced by the weekly off-season pipeline. | `src/components/economy/GlobalCupSections.tsx:25-46`; `src/engine/tick/phases/phase06_yearly_boundary.ts:48-53`; `src/engine/tick/phases/phase_global_cup.ts`; `src/components/dashboard/GlobalCupWidget.tsx:24-30` | Derive schedule copy from real cup/calendar state or remove the unverifiable day claims. |
-| 5 | V22-19 | **P2** | The originally cited regional-hub tile now uses `formatRegionLabel`, but raw engine keys such as `East_Asia` can still reach users on sibling surfaces. | Fixed surface: `src/components/exhibition/RegionalHubSections.tsx:51-64`. Residue: `src/components/stable/GlobalStrategicHubSections.tsx:45-50`, `src/components/exhibition/ExhibitionInvitationsPanel.tsx:89-97`, and raw passthrough in `src/presenters/projections/exhibitionProjections.ts:30-45` | Centralize region-label formatting at the projection/UI boundary so every user-facing region renders display copy rather than an enum key. |
+| 5 | V22-19 | **P3** (re-prioritized from P2) | The originally cited regional-hub tile now uses `formatRegionLabel`, but raw engine keys such as `East_Asia` can still reach users on sibling surfaces. | Fixed surface: `src/components/exhibition/RegionalHubSections.tsx:51-64`. Residue: `src/components/stable/GlobalStrategicHubSections.tsx:45-50`, `src/components/exhibition/ExhibitionInvitationsPanel.tsx:89-97`, and raw passthrough in `src/presenters/projections/exhibitionProjections.ts:30-45` | Centralize region-label formatting at the projection/UI boundary so every user-facing region renders display copy rather than an enum key. |
 | 6 | V22-23 | **P3** | The originally cited numeric blocks were corrected, but the requested typography sweep is incomplete; numeric stats still appear in proportional display type on other stat surfaces. | Residual examples: `src/components/economy/GlobalCupSections.tsx:88-112`; `src/components/menu/RikishiDetailDialogSections.tsx:160-165` | Complete the stat-block sweep to `font-mono`/`tabular-nums` or document the intentional exceptions. |
 
 Scope note: V22-19, V22-20, and V22-23 are counted **PARTIAL** under a
@@ -89,14 +90,14 @@ v22 regression command in §4 passed on 2026-12-19.
 | ID | Status | Current verification |
 | --- | --- | --- |
 | V22-14 — fabricated attendance chrome | FIXED | Attendance UI is conditional: no attendance section when no persisted summary exists, exact recorded figures when one does. Pins in `tests/unit/components/almanac/PastBashosTab.test.tsx`. Note: the correct current contract is conditional rendering, not the older row’s simplified “stat removed” description. |
-| V22-15 — fake founding year from id slice | FIXED | Established row is hidden when `foundedYear` is absent; genesis uses the deterministic non-RNG backfill. Pins in `tests/unit/components/HeyaPreview.test.tsx` and generation tests. Landed in `5fb59f595`. |
+| V22-15 — fake founding year from id slice | FIXED | Established row is hidden when `foundedYear` is absent; genesis uses the deterministic non-RNG backfill. Pins in `tests/unit/components/HeyaPreview.test.tsx` and `tests/unit/engine/generation/rosterTargets.test.ts`. Landed in `5fb59f595`. |
 | V22-16 — absolute week mislabeled as countdown | FIXED | `weeksRemaining` is computed as `expiresAtWeek - world.week`, zero means “expires this week”, and dead letters are filtered. Pins in `tests/unit/presenters/exhibitionProjections.test.ts` and `tests/unit/components/basho/JungyoInvitationCard.test.tsx`. Landed in `5fb59f595`. |
 | V22-17 — finance sparkline fabrication/projection honesty | **PARTIAL** | Backcast fixed; zero-clamping and visually indistinct projection remain. See §1 row 2. |
 | V22-18 — invented intraday phase chrome | FIXED | Morning/Afternoon/End-of-Day copy is absent from the top navigation; pin in `tests/unit/components/layout/TopNavBar.test.tsx`. |
 | V22-19 — user-facing `East_Asia` snake_case | **PARTIAL** | Original regional-hub tile fixed; sibling raw-region renders remain. See §1 row 5. |
 | V22-20 — sponsor tier-label contradiction | **PARTIAL** | Two original surfaces fixed; `SponsorContractsPanel` still contradicts canonical labels. See §1 row 3. |
 | V22-21 — hardcoded Global Cup schedule copy | **PARTIAL** | Widget copy fixed; page sections still hardcode false day windows. See §1 row 4. |
-| V22-22 — dossier fallbacks fabricated facts | FIXED | Unknown PA/origin/side/rank now render `—` or omit the row instead of invented “average”/“East”/“Japan” facts; current source inspected at `OpponentScoutingSections.tsx`, `HeyaPreviewSections.tsx`, `RikishiDetailDialogSections.tsx`, and `KenshoManagementWidget.tsx`. |
+| V22-22 — dossier fallbacks fabricated facts | FIXED | Unknown PA/origin/side/rank now render `—` or omit the row instead of invented “average”/“East”/“Japan” facts; current source inspected at `src/components/scouting/OpponentScoutingSections.tsx:116-130`, `src/components/menu/HeyaPreviewSections.tsx:151-165`, `src/components/menu/RikishiDetailDialogSections.tsx:136-141`, and `src/components/dashboard/KenshoManagementWidget.tsx:112-117`. |
 | V22-23 — numeric stat blocks in proportional display type | **PARTIAL** | Originally cited examples fixed; sweep incomplete. See §1 row 6. |
 
 ### §2c bout/matchmaking/lifecycle items
@@ -135,8 +136,8 @@ v22 regression command in §4 passed on 2026-12-19.
 | V22-43 — tick-driven basho start never scheduled Day 1 | FIXED | `phase00_preflight` merges `ensureRollingTorikumi` into the pre-basho → active-basho transition; day-1 pin in `v22Regressions.test.ts` (targeted green). Landed in `bbd2bb479`. |
 | V22-44 — jungyo stale economics spread | FIXED | Exhibition simulation re-reads live rikishi before stipend/attendance/fatigue writes; live-base pin in `v22Regressions.test.ts` (targeted green). Landed in `e7606b3c6`. |
 | V22-45 — fast advance skipped basho daily micro | FIXED | `advanceDaysFast` keeps daily micro effects during `active_basho`; fast/stepped fatigue-equivalence pin in `v22OpenRegressions.test.ts` (targeted green). |
-| V22-46 — `reenteredOnDay` never serialized | FIXED | Field round-trips through `SerializedBashoState` and the codec; pins in `tests/unit/engine/persistence/kinboshiSerialization.test.ts` and bout-narrative persistence consumers. Landed in `5fb59f595`. |
-| V22-47 — matchmaking favor leaked past day 1 | FIXED | Override is cleared as day 1 ends, re-exported through tick passthrough diffing, and mid-basho `matchmaking_avoid` purchases are refused; pins in `phase01_basho_bouts.test.ts`, `morningOfDay.test.ts`, and `GovernanceService.test.ts`. Landed in `5fb59f595`. |
+| V22-46 — `reenteredOnDay` never serialized | FIXED | Field round-trips through `SerializedBashoState` and the codec; pins in `tests/unit/engine/persistence/kinboshiSerialization.test.ts` and `tests/unit/engine/bout/boutNarrative.dayEleven.test.ts`. Landed in `5fb59f595`. |
+| V22-47 — matchmaking favor leaked past day 1 | FIXED | Override is cleared as day 1 ends, re-exported through tick passthrough diffing, and mid-basho `matchmaking_avoid` purchases are refused; pins in `tests/unit/engine/tick/phases/phase01_basho_bouts.test.ts`, `tests/unit/engine/basho/morningOfDay.test.ts`, and `tests/unit/engine/governance/GovernanceService.test.ts`. Landed in `5fb59f595`. |
 
 ### §2f carried-forward items
 

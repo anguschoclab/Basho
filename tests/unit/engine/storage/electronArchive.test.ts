@@ -90,9 +90,9 @@ describe("ElectronArchiveService", () => {
       // Override __ELECTRON__ to false — set the flag on the existing window
       // rather than replacing the global (window is a non-configurable
       // getter under vitest's vmThreads pool).
-      const win = globalThis as unknown as Record<string, unknown>;
-      win.__ELECTRON__ = false;
-      win.electronCustom = freshMocks.electronCustom;
+      const win = globalThis;
+      Reflect.set(win, "__ELECTRON__", false);
+      Reflect.set(win, "electronCustom", freshMocks.electronCustom);
 
       service = new ElectronArchiveService();
 

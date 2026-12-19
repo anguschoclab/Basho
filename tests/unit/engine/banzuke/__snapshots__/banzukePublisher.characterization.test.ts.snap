@@ -371,10 +371,27 @@ exports[`publishBanzukeUpdate â€” golden master > ozeki with consecutive yusho â
             },
             "careerHistory": [
               {
+                "id": "prev-r_ozeki",
                 "bashoId": "prev",
-                "isYusho": true,
+                "year": 2025,
+                "month": 1,
+                "bashoName": "hatsu",
+                "rank": "ozeki",
+                "division": "makuuchi",
+                "rankNumber": 1,
+                "side": "east",
                 "wins": 13,
-                "rank": "ozeki"
+                "losses": 2,
+                "absences": 0,
+                "isYusho": true,
+                "isJunYusho": false,
+                "specialPrizes": {
+                  "shukunsho": false,
+                  "kantosho": false,
+                  "ginosho": false
+                },
+                "weight": 140,
+                "momentum": 0
               },
               {
                 "id": "hatsu-2025-r_ozeki",
@@ -426,6 +443,8 @@ exports[`publishBanzukeUpdate â€” golden master > ozeki with consecutive yusho â
               }
             ],
             "careerPeakRank": "ozeki",
+            "careerPeakYear": 2025,
+            "careerPeakDivision": "makuuchi",
             "sanyakuBashoCount": 1,
             "makuuchiBashoCount": 1,
             "sekitoriBashoCount": 1,

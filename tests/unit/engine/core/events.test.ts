@@ -12,15 +12,22 @@ import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { EngineEventType, EventsState } from "@/engine/types/events";
 import type { WorldState } from "@/engine/types/world";
 import { mockOyakata } from "@tests/unit/engine/utils";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 describe("events.test.ts - Core Bus", () => {
   describe("ensureEventsState", () => {
     it("initializes missing events state on world", () => {
-      // Create world and manually break type for initialization test
-      const world = MockFactory.createWorld() as unknown as WorldState;
-      // We use a cast here because the interface says it's required,
-      // but we want to test the defensive initialization.
-      (world as unknown as { events: unknown }).events = undefined;
+      // Defensive-initialization probe: a world whose narrative segment is
+      // missing the required events state (corrupted save / legacy payload).
+      // NOTE: production reads world.narrative.events — the dead top-level
+      // 'events' key this test once poked was vacuous theater.
+      const base = MockFactory.createWorld();
+      const narrative: Partial<typeof base.narrative> = { ...base.narrative };
+      delete narrative.events;
+      const world = malformedInput<WorldState>(
+        { ...base, narrative },
+        "world missing narrative.events — ensureEventsState defensive initialization"
+      );
 
       const eventsState = ensureEventsState(world);
 

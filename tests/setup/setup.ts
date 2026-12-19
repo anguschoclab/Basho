@@ -74,7 +74,6 @@ beforeAll(() => {
 // which runs before the test file's own imports — and after every test.
 const BROWSER_GLOBALS = ["window", "document", "navigator", "history", "localStorage"] as const;
 
-const g = globalThis as unknown as Record<string, unknown>;
 
 // Node 26 declares a native `localStorage` global (lazy getter) that returns
 // `undefined` unless `--localstorage-file` is passed. Its presence on globalThis
@@ -111,7 +110,7 @@ function createInMemoryLocalStorage(): Storage {
 }
 
 function ensureLocalStorage(): Storage {
-  const existing = g.localStorage;
+  const existing = Reflect.get(globalThis, "localStorage");
   if (existing && typeof (existing as Storage).getItem === "function") {
     return existing as Storage;
   }
@@ -120,17 +119,17 @@ function ensureLocalStorage(): Storage {
   // under some builds) with our polyfill. defineProperty first; fall back to
   // direct assignment if the descriptor rejects.
   try {
-    Object.defineProperty(g, "localStorage", {
+    Object.defineProperty(globalThis, "localStorage", {
       value: polyfill,
       writable: true,
       configurable: true,
     });
   } catch {
-    g.localStorage = polyfill;
+    Reflect.set(globalThis, "localStorage", polyfill);
   }
   // Also expose on window so code reading `window.localStorage` is consistent.
-  const win = g.window as Record<string, unknown> | undefined;
-  if (win && !win.localStorage) {
+  const win: object | undefined = Reflect.get(globalThis, "window");
+  if (win && typeof win === "object" && !("localStorage" in win)) {
     try {
       Object.defineProperty(win, "localStorage", {
         value: polyfill,
@@ -138,7 +137,7 @@ function ensureLocalStorage(): Storage {
         configurable: true,
       });
     } catch {
-      win.localStorage = polyfill;
+      Reflect.set(win, "localStorage", polyfill);
     }
   }
   return polyfill;
@@ -146,27 +145,27 @@ function ensureLocalStorage(): Storage {
 
 ensureLocalStorage();
 
-if (!g.__PRISTINE_BROWSER_GLOBALS__) {
-  g.__PRISTINE_BROWSER_GLOBALS__ = {
-    window: g.window,
-    document: g.document,
-    navigator: g.navigator,
-    history: g.history,
-    localStorage: g.localStorage,
-  };
+if (!Reflect.get(globalThis, "__PRISTINE_BROWSER_GLOBALS__")) {
+  Reflect.set(globalThis, "__PRISTINE_BROWSER_GLOBALS__", {
+    window: Reflect.get(globalThis, "window"),
+    document: Reflect.get(globalThis, "document"),
+    navigator: Reflect.get(globalThis, "navigator"),
+    history: Reflect.get(globalThis, "history"),
+    localStorage: Reflect.get(globalThis, "localStorage"),
+  });
 }
-const PRISTINE = g.__PRISTINE_BROWSER_GLOBALS__ as Record<string, unknown>;
+const PRISTINE = Reflect.get(globalThis, "__PRISTINE_BROWSER_GLOBALS__") as Record<string, unknown>;
 
 function restoreBrowserGlobals() {
   for (const key of BROWSER_GLOBALS) {
     const pristine = PRISTINE[key];
     if (pristine === undefined) continue;
-    if (g[key] === pristine) continue;
+    if (Reflect.get(globalThis, key) === pristine) continue;
     try {
-      Object.defineProperty(g, key, { value: pristine, writable: true, configurable: true });
+      Object.defineProperty(globalThis, key, { value: pristine, writable: true, configurable: true });
     } catch {
       try {
-        g[key] = pristine;
+        Reflect.set(globalThis, key, pristine);
       } catch {
         /* non-writable, non-configurable — nothing we can do */
       }
@@ -187,6 +186,6 @@ afterEach(() => {
   restoreBrowserGlobals();
   // Clear the in-memory localStorage polyfill between tests so persisted sort
   // state / tour-dismissal flags from one test don't leak into the next.
-  const ls = g.localStorage as Storage | undefined;
+  const ls = Reflect.get(globalThis, "localStorage") as Storage | undefined;
   if (ls && typeof ls.clear === "function") ls.clear();
 });

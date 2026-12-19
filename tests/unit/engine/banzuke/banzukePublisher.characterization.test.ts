@@ -86,10 +86,21 @@ describe("publishBanzukeUpdate — golden master", () => {
   it("ozeki with consecutive yusho → promotion path", () => {
     const world = postBashoWorld();
     const ozeki = world.rikishi.get("r_ozeki")!;
-    // DEFERRED: completing this thin CareerSnapshot changes golden bytes because
-    // production copies careerHistory through into the serialized output. Decision
-    // needed: regenerate the golden with honest fixtures, or keep the pin as-is.
-    ozeki.careerHistory = [{ bashoId: "prev", isYusho: true, wins: 13, rank: "ozeki" }] as never;
+    // Honest prior-basho snapshot: division makuuchi (ozeki is a makuuchi
+    // rank), losses 2 so wins+losses = 15. Production copies careerHistory
+    // through into output, so the golden embeds this entry — regenerated
+    // deliberately when the fixture was completed.
+    ozeki.careerHistory = [
+      mockCareerSnapshot({
+        id: "prev-r_ozeki",
+        bashoId: "prev",
+        division: "makuuchi",
+        rank: "ozeki",
+        wins: 13,
+        losses: 2,
+        isYusho: true,
+      }),
+    ];
     world.competition.basho!.standings.set("r_ozeki", { wins: 14, losses: 1, absences: 0 });
     world.history.ledger = [makeResultFixture("r_ozeki")];
     expect(digest(publishBanzukeUpdate(world))).toMatchSnapshot();

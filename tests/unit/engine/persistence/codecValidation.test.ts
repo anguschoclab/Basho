@@ -157,8 +157,8 @@ describe("codec validation — fidelity, no silent mutation", () => {
   it("a valid factory rikishi round-trips exactly", () => {
     const r = MockFactory.createRikishi("r1", {});
     const loaded = encodeThenDecode(r);
-    const { avatarConfig: _a, ...restExpected } = r as unknown as Record<string, unknown>;
-    const { avatarConfig: _b, ...restActual } = loaded as unknown as Record<string, unknown>;
+    const { avatarConfig: _a, ...restExpected } = r;
+    const { avatarConfig: _b, ...restActual } = loaded;
     expect(restActual).toEqual(restExpected);
   });
 
