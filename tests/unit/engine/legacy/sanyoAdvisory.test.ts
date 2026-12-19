@@ -92,21 +92,21 @@ describe("expireSanyoAdvisors — advisory sweep", () => {
       isEmeritus: true,
       sanyoExpiryYear: 2035,
     });
-    const inTerm = mockOyakata("oya-interm", {
+    const inTerm = mockOyakata("oya-in-term", {
       age: 67,
       elderStatus: "sanyo",
       isEmeritus: true,
       sanyoExpiryYear: 2038,
     });
     world.oyakata.set("oya-lapsed", lapsed);
-    world.oyakata.set("oya-interm", inTerm);
+    world.oyakata.set("oya-in-term", inTerm);
 
     const builder = createImpactBuilder("test");
     expireSanyoAdvisors(world, builder);
     const next = resolveImpacts(world, [builder.build()]);
 
     expect(mustOya(next, "oya-lapsed").retirementYear).toBe(2036);
-    expect(mustOya(next, "oya-interm").retirementYear).toBeUndefined();
+    expect(mustOya(next, "oya-in-term").retirementYear).toBeUndefined();
   });
 
   it("does not re-stamp an already-retired sanyo — the sweep is idempotent", () => {
