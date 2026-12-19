@@ -13,10 +13,11 @@ describe("P1.5: Phase transition logging", () => {
 
     advanceOneDay(world);
 
-    const transitionCall = spy.mock.calls.find(
-      (call) => typeof call[0] === "string" && call[0].includes("Phase transition")
+    expect(spy).toHaveBeenCalledWith(
+      expect.stringContaining("Phase transition: interim → banzuke_reveal"),
+      "Pipeline",
+      expect.objectContaining({ month: 1 })
     );
-    expect(transitionCall).toBeDefined();
 
     spy.mockRestore();
   });
@@ -31,13 +32,11 @@ describe("P1.5: Phase transition logging", () => {
 
     advanceOneDay(world);
 
-    const transitionCall = spy.mock.calls.find(
-      (call) =>
-        typeof call[0] === "string" &&
-        call[0].includes("Phase transition") &&
-        call[0].includes("active_basho")
+    expect(spy).toHaveBeenCalledWith(
+      expect.stringContaining("Phase transition: pre_basho → active_basho — The hatsu basho begins!"),
+      "Pipeline",
+      expect.objectContaining({ month: 1 })
     );
-    expect(transitionCall).toBeDefined();
 
     spy.mockRestore();
   });

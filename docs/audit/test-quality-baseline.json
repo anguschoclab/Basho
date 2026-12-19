@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "scope": {
     "root": "tests",
-    "fileCount": 1374
+    "fileCount": 1375
   },
   "totals": {
     "assertionAny": 0,
@@ -19,11 +19,11 @@
     "positiveBareToHaveBeenCalled": 75,
     "negativeBareToHaveBeenCalled": 98,
     "cardinalityOnlyInvocation": 82,
-    "argumentCheckedInvocation": 294,
-    "toBeDefined": 1252,
+    "argumentCheckedInvocation": 296,
+    "toBeDefined": 1216,
     "toBeDefinedRedundantNarrowing": 215,
-    "expectCalls": 19316,
-    "soleToBeDefinedFile": 10,
+    "expectCalls": 19322,
+    "soleToBeDefinedFile": 0,
     "localFactoryDefinitions": 221
   },
   "files": {
@@ -1062,6 +1062,28 @@
       "localFactoryDefinitions": 0
     },
     "tests/slow/engine/lifecycle/attritionThroughput.test.ts": {
+      "assertionAny": 0,
+      "assertionNever": 0,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 0,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "toBeDefined": 0,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 3,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
+    "tests/slow/engine/lifecycle/successionAndSanctionRecovery.test.ts": {
       "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
@@ -3343,10 +3365,10 @@
       "negativeBareToHaveBeenCalled": 0,
       "cardinalityOnlyInvocation": 0,
       "argumentCheckedInvocation": 0,
-      "toBeDefined": 1,
+      "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
       "expectCalls": 1,
-      "soleToBeDefinedFile": 1,
+      "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
     "tests/unit/components/BashoStandingsEvolution.test.tsx": {
@@ -3651,10 +3673,10 @@
       "negativeBareToHaveBeenCalled": 0,
       "cardinalityOnlyInvocation": 0,
       "argumentCheckedInvocation": 0,
-      "toBeDefined": 4,
+      "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
       "expectCalls": 4,
-      "soleToBeDefinedFile": 1,
+      "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
     "tests/unit/components/EventFeed.test.tsx": {
@@ -6181,10 +6203,10 @@
       "negativeBareToHaveBeenCalled": 0,
       "cardinalityOnlyInvocation": 0,
       "argumentCheckedInvocation": 0,
-      "toBeDefined": 7,
+      "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
       "expectCalls": 7,
-      "soleToBeDefinedFile": 1,
+      "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
     "tests/unit/components/officials/OfficialsPanel.test.tsx": {
@@ -23736,11 +23758,11 @@
       "positiveBareToHaveBeenCalled": 0,
       "negativeBareToHaveBeenCalled": 0,
       "cardinalityOnlyInvocation": 0,
-      "argumentCheckedInvocation": 0,
-      "toBeDefined": 2,
+      "argumentCheckedInvocation": 2,
+      "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
       "expectCalls": 2,
-      "soleToBeDefinedFile": 1,
+      "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/tick/phases/almanacBounding.test.ts": {
@@ -26465,10 +26487,10 @@
       "negativeBareToHaveBeenCalled": 0,
       "cardinalityOnlyInvocation": 0,
       "argumentCheckedInvocation": 0,
-      "toBeDefined": 1,
+      "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
       "expectCalls": 1,
-      "soleToBeDefinedFile": 1,
+      "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
     "tests/unit/engine/worker/holidayCommand.test.ts": {
@@ -27939,10 +27961,10 @@
       "negativeBareToHaveBeenCalled": 0,
       "cardinalityOnlyInvocation": 0,
       "argumentCheckedInvocation": 0,
-      "toBeDefined": 4,
+      "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
       "expectCalls": 4,
-      "soleToBeDefinedFile": 1,
+      "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
     "tests/unit/pages/HistoryDashboard.retiredSummary.test.tsx": {
@@ -28093,10 +28115,10 @@
       "negativeBareToHaveBeenCalled": 0,
       "cardinalityOnlyInvocation": 0,
       "argumentCheckedInvocation": 0,
-      "toBeDefined": 5,
+      "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
       "expectCalls": 5,
-      "soleToBeDefinedFile": 1,
+      "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
     "tests/unit/pages/RegionalHubPage.test.tsx": {
@@ -28159,10 +28181,10 @@
       "negativeBareToHaveBeenCalled": 0,
       "cardinalityOnlyInvocation": 0,
       "argumentCheckedInvocation": 0,
-      "toBeDefined": 7,
+      "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 7,
-      "soleToBeDefinedFile": 1,
+      "expectCalls": 9,
+      "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
     "tests/unit/pages/RivalriesPage.test.tsx": {
@@ -28225,10 +28247,10 @@
       "negativeBareToHaveBeenCalled": 0,
       "cardinalityOnlyInvocation": 0,
       "argumentCheckedInvocation": 0,
-      "toBeDefined": 3,
+      "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
       "expectCalls": 3,
-      "soleToBeDefinedFile": 1,
+      "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
     "tests/unit/pages/StaffPage.test.tsx": {
@@ -29809,10 +29831,10 @@
       "negativeBareToHaveBeenCalled": 0,
       "cardinalityOnlyInvocation": 0,
       "argumentCheckedInvocation": 0,
-      "toBeDefined": 2,
+      "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 2,
-      "soleToBeDefinedFile": 1,
+      "expectCalls": 3,
+      "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
     "tests/unit/scripts/bench-pipelines.test.ts": {
@@ -30256,5 +30278,5 @@
       "localFactoryDefinitions": 0
     }
   },
-  "generatedAt": "2026-12-19T04:49:44.826Z"
+  "generatedAt": "2026-12-19T05:00:33.649Z"
 }

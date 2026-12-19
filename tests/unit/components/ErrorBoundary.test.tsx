@@ -13,7 +13,7 @@ describe("ErrorBoundary", () => {
         <div data-testid="child">Hello</div>
       </ErrorBoundary>
     );
-    expect(screen.getByTestId("child")).toBeDefined();
+    expect(screen.getByTestId("child").textContent).toBe("Hello");
   });
 
   it("catches a thrown error and renders fallback UI", () => {
@@ -23,8 +23,10 @@ describe("ErrorBoundary", () => {
         <ThrowOnRender message="kaboom" />
       </ErrorBoundary>
     );
-    expect(screen.getByText("Something went wrong")).toBeDefined();
-    expect(screen.getByText(/kaboom/)).toBeDefined();
+    // The thrown error's message must propagate into the fallback UI —
+    // a boundary rendering a generic fallback without it would fail here.
+    expect(screen.getByText(/kaboom/).textContent).toContain("kaboom");
+    expect(screen.queryByTestId("child")).toBeNull();
     spy.mockRestore();
   });
 
@@ -36,7 +38,7 @@ describe("ErrorBoundary", () => {
       </ErrorBoundary>
     );
     const btn = screen.getByRole("button", { name: /Reload Page/i });
-    expect(btn).toBeDefined();
+    expect((btn as HTMLButtonElement).disabled).toBe(false);
     spy.mockRestore();
   });
 });

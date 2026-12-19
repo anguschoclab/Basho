@@ -176,14 +176,17 @@ describe("RecapPage kihaku performers section", () => {
 
   it("renders kihaku performers section with top-5 performers", () => {
     render(<RecapPage />);
-    expect(screen.getByTestId("kihaku-performers-section")).toBeDefined();
-    expect(screen.getByTestId("kihaku-performer-0")).toBeDefined();
-    expect(screen.getByTestId("kihaku-performer-1")).toBeDefined();
+    expect(screen.queryByTestId("kihaku-performers-section")).not.toBeNull();
+    expect(screen.queryByTestId("kihaku-performer-0")).not.toBeNull();
+    expect(screen.queryByTestId("kihaku-performer-1")).not.toBeNull();
   });
 
   it("displays performer shikona and score", () => {
     render(<RecapPage />);
-    expect(screen.getByText("Hakuho")).toBeDefined();
-    expect(screen.getByText("85")).toBeDefined();
+    // Score pinned inside the correct performer's row — a rendering that
+    // mismatched scores to rikishi would fail here.
+    const row = screen.getByTestId("kihaku-performer-0");
+    expect(row.textContent).toContain("Hakuho");
+    expect(row.textContent).toContain("85");
   });
 });

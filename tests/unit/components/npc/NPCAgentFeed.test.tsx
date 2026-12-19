@@ -18,8 +18,9 @@ describe("NPCAgentFeed", () => {
   });
 
   it("renders empty state when no activity", () => {
-    render(<NPCAgentFeed projection={makeProjection()} />);
-    expect(screen.getByText("No recent rival activity.")).toBeDefined();
+    const { container } = render(<NPCAgentFeed projection={makeProjection()} />);
+    expect(container.textContent).toContain("No recent rival activity.");
+    expect(screen.queryByTestId("npc-agent-feed")).toBeNull();
   });
 
   it("renders feed when decisions exist", () => {
@@ -34,9 +35,9 @@ describe("NPCAgentFeed", () => {
       },
     ];
     render(<NPCAgentFeed projection={makeProjection(decisions)} />);
-    expect(screen.getByTestId("npc-agent-feed")).toBeDefined();
-    expect(screen.getByText("Dewanoumi")).toBeDefined();
-    expect(screen.getByText("Scout Mongolian prospect")).toBeDefined();
+    const feed = screen.getByTestId("npc-agent-feed");
+    expect(feed.textContent).toContain("Dewanoumi");
+    expect(feed.textContent).toContain("Scout Mongolian prospect");
   });
 
   it("shows category badge", () => {
@@ -51,7 +52,7 @@ describe("NPCAgentFeed", () => {
       },
     ];
     render(<NPCAgentFeed projection={makeProjection(decisions)} />);
-    expect(screen.getByText("Training")).toBeDefined();
+    expect(screen.getByTestId("npc-agent-feed").textContent).toContain("Training");
   });
 
   it("shows reasoning when available", () => {
@@ -66,7 +67,7 @@ describe("NPCAgentFeed", () => {
       },
     ];
     render(<NPCAgentFeed projection={makeProjection(decisions)} />);
-    expect(screen.getByText("Rival stable has weak retention")).toBeDefined();
+    expect(screen.getByTestId("npc-agent-feed").textContent).toContain("Rival stable has weak retention");
   });
 
   it("shows week number", () => {
@@ -81,6 +82,6 @@ describe("NPCAgentFeed", () => {
       },
     ];
     render(<NPCAgentFeed projection={makeProjection(decisions)} />);
-    expect(screen.getByText("Wk 12")).toBeDefined();
+    expect(screen.getByTestId("npc-agent-feed").textContent).toContain("Wk 12");
   });
 });

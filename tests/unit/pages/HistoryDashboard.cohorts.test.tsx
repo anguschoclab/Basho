@@ -98,17 +98,17 @@ describe("HistoryDashboard cohorts tab", () => {
 
   it("renders cohorts tab with cohort data", () => {
     render(<HistoryDashboard />);
-    expect(screen.getByTestId("cohorts-tab")).toBeDefined();
-    expect(screen.getByTestId("cohort-2025-hatsu")).toBeDefined();
+    expect(screen.queryByTestId("cohorts-tab")).not.toBeNull();
+    expect(screen.queryByTestId("cohort-2025-hatsu")).not.toBeNull();
   });
 
   it("displays cohort member counts", () => {
     render(<HistoryDashboard />);
-    expect(screen.getByText("3")).toBeDefined();
+    expect(screen.getByTestId("cohort-2025-hatsu").textContent).toContain("3");
   });
 
   it("renders top prospects", () => {
     render(<HistoryDashboard />);
-    expect(screen.getByText("TopRiki")).toBeDefined();
+    expect(screen.getByTestId("cohort-2025-hatsu").textContent).toContain("TopRiki");
   });
 });

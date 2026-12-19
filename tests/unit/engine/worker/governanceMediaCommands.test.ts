@@ -28,6 +28,6 @@ describe("issueGovernanceRuling (worker handler target)", () => {
     const impact = issueGovernanceRuling(world, "ruling-1", "harsh");
     const next = resolveImpacts(world, [impact]);
     const ruling = next.economy.governanceLog?.find((r) => r.id === "ruling-1");
-    expect(ruling?.playerChoice).toBeDefined();
+    expect(ruling?.playerChoice).toBe("harsh");
   });
 });

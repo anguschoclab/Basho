@@ -5,6 +5,6 @@ import { ActionQueueWidget } from "@/components/dashboard/ActionQueueWidget";
 describe("ActionQueueWidget — accessibility", () => {
   it("renders without crashing on empty items", () => {
     const { container } = render(<ActionQueueWidget items={[]} />);
-    expect(container).toBeDefined();
+    expect(container.textContent).toContain("No pending actions");
   });
 });

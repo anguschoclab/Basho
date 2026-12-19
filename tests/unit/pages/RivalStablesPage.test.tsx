@@ -66,36 +66,38 @@ describe("RivalStablesPage", () => {
   it("renders no game loaded message when world is null", () => {
     mockUseGame.mockReturnValue({ state: { world: null } });
     render(<RivalStablesPage />);
-    expect(screen.getByText("Loading Rival Stables")).toBeDefined();
+    expect(screen.queryByText("Loading Rival Stables")).not.toBeNull();
   });
 
   it("renders rival stables page with rival count", () => {
     mockUseGame.mockReturnValue({ state: { world: { seed: "test", heyas: new Map() } } });
     render(<RivalStablesPage />);
-    expect(screen.getByTestId("rival-stables-page")).toBeDefined();
-    expect(screen.getByText("Rival Oyakata (2)")).toBeDefined();
+    expect(screen.queryByTestId("rival-stables-page")).not.toBeNull();
+    expect(screen.getByTestId("rival-stables-page").textContent).toContain("Rival Oyakata (2)");
   });
 
   it("renders rival oyakata cards for each rival", () => {
     mockUseGame.mockReturnValue({ state: { world: { seed: "test", heyas: new Map() } } });
     render(<RivalStablesPage />);
-    expect(screen.getByTestId("rival-oyakata-card-rival-1")).toBeDefined();
-    expect(screen.getByTestId("rival-oyakata-card-rival-2")).toBeDefined();
+    expect(screen.getByTestId("rival-oyakata-card-rival-1").textContent).toContain("Rival Heya 1");
+    expect(screen.getByTestId("rival-oyakata-card-rival-2").textContent).toContain("Rival Heya 2");
   });
 
   it("pressing Enter on a rival card opens the profile drawer", () => {
     mockUseGame.mockReturnValue({ state: { world: { seed: "test", heyas: new Map() } } });
     const { container } = render(<RivalStablesPage />);
     const card = container.querySelector('[role="button"]')!;
+    expect(screen.queryByTestId("rival-profile-drawer")).toBeNull();
     fireEvent.keyDown(card, { key: "Enter" });
-    expect(screen.getByTestId("rival-profile-drawer")).toBeDefined();
+    expect(screen.queryByTestId("rival-profile-drawer")).not.toBeNull();
   });
 
   it("pressing Space on a rival card opens the profile drawer", () => {
     mockUseGame.mockReturnValue({ state: { world: { seed: "test", heyas: new Map() } } });
     const { container } = render(<RivalStablesPage />);
     const card = container.querySelector('[role="button"]')!;
+    expect(screen.queryByTestId("rival-profile-drawer")).toBeNull();
     fireEvent.keyDown(card, { key: " " });
-    expect(screen.getByTestId("rival-profile-drawer")).toBeDefined();
+    expect(screen.queryByTestId("rival-profile-drawer")).not.toBeNull();
   });
 });

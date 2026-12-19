@@ -37,10 +37,9 @@ describe("StablePage", () => {
       repairInfrastructure: vi.fn(),
     } as never);
 
-    render(React.createElement(StablePage));
-
-    expect(screen.getByText("Stable not found")).toBeDefined();
-    expect(screen.getByText(/isn't part of the current world/)).toBeDefined();
-    expect(screen.getByText("Return to Dashboard")).toBeDefined();
+    const { container } = render(React.createElement(StablePage));
+    expect(container.textContent).toContain("Stable not found");
+    expect(container.textContent).toContain("isn't part of the current world");
+    expect(container.textContent).toContain("Return to Dashboard");
   });
 });
