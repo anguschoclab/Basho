@@ -278,7 +278,7 @@ describe("Content-Security-Policy", () => {
     onHeadersReceived.mockClear();
     await import("../../../electron/main");
     // The whenReady().then(...) callback registers onHeadersReceived async.
-    await vi.waitFor(() => expect(onHeadersReceived).toHaveBeenCalled());
+    await vi.waitFor(() => expect(onHeadersReceived).toHaveBeenCalledTimes(1));
 
     const handler = onHeadersReceived.mock.calls[0][0] as (
       details: { responseHeaders: Record<string, string[]> },
