@@ -6,9 +6,10 @@ import type { MatchResultLog } from "@/engine/types/records";
 import type { BoutResult } from "@/engine/types/basho";
 import type { H2HRecord } from "@/engine/types/records";
 import { applyImpact } from "@/engine/core/ImpactResolver";
-import { makeMockWorld } from "@tests/unit/engine/utils";
+import { makeMockWorld, mockBoutResult } from "@tests/unit/engine/utils";
 import { resetImpactTimestampCounter } from "@/engine/core/StateImpact";
 import { assertDefined } from "@tests/helpers/assertions";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -195,7 +196,7 @@ describe("updateH2H", () => {
   it("increments winner.h2h[loser.id].wins and sets lastMatch", () => {
     const winner = MockFactory.createRikishi({ id: "w" });
     const loser = MockFactory.createRikishi({ id: "l" });
-    const result = { boutId: "b-1", kimarite: "yorikiri" } as unknown as BoutResult;
+    const result = mockBoutResult({ boutId: "b-1", kimarite: "yorikiri" });
 
     const impact = updateH2H(winner, loser, result, "basho-2025-01", 2025, 7);
     const resolvedWorld = applyImpact(makeH2HWorld(winner, loser), impact);
@@ -212,7 +213,7 @@ describe("updateH2H", () => {
   it("increments loser.h2h[winner.id].losses", () => {
     const winner = MockFactory.createRikishi({ id: "w" });
     const loser = MockFactory.createRikishi({ id: "l" });
-    const result = { boutId: "b-1", kimarite: "yorikiri" } as unknown as BoutResult;
+    const result = mockBoutResult({ boutId: "b-1", kimarite: "yorikiri" });
 
     const impact = updateH2H(winner, loser, result, "basho-2025-01", 2025, 8);
     const resolvedWorld = applyImpact(makeH2HWorld(winner, loser), impact);
@@ -227,7 +228,7 @@ describe("updateH2H", () => {
   it("accumulates on repeated calls", () => {
     const a = MockFactory.createRikishi({ id: "a" });
     const b = MockFactory.createRikishi({ id: "b" });
-    const r = { boutId: "b-1", kimarite: "yorikiri" } as unknown as BoutResult;
+    const r = mockBoutResult({ boutId: "b-1", kimarite: "yorikiri" });
 
     let world = makeH2HWorld(a, b);
     world = applyImpact(
@@ -269,7 +270,7 @@ describe("updateH2H", () => {
         w: { wins: 0, losses: 2, streak: -2, lastMatch: null },
       },
     });
-    const result = { boutId: "b-1", kimarite: "yorikiri" } as unknown as BoutResult;
+    const result = mockBoutResult({ boutId: "b-1", kimarite: "yorikiri" });
 
     const impact = updateH2H(winner, loser, result, "basho-2025-01", 2025, 7);
     const updateW = impact.entities?.rikishiUpdates?.get("w");
@@ -289,7 +290,7 @@ describe("updateH2H", () => {
       },
     });
     const loser = MockFactory.createRikishi({ id: "l" });
-    const result = { boutId: "b-1", kimarite: "yorikiri" } as unknown as BoutResult;
+    const result = mockBoutResult({ boutId: "b-1", kimarite: "yorikiri" });
 
     const impact = updateH2H(winner, loser, result, "basho-2025-01", 2025, 7);
     const updateW = impact.entities?.rikishiUpdates?.get("w");
@@ -306,7 +307,7 @@ describe("updateH2H", () => {
         w: { wins: 4, losses: 0, streak: 4, lastMatch: null },
       },
     });
-    const result = { boutId: "b-1", kimarite: "yorikiri" } as unknown as BoutResult;
+    const result = mockBoutResult({ boutId: "b-1", kimarite: "yorikiri" });
 
     const impact = updateH2H(winner, loser, result, "basho-2025-01", 2025, 7);
     const updateL = impact.entities?.rikishiUpdates?.get("l");
@@ -328,7 +329,7 @@ describe("updateH2H", () => {
         w: { wins: 0, losses: 0, streak: 0, lastMatch: null },
       },
     });
-    const result = { boutId: "b-1", kimarite: "yorikiri" } as unknown as BoutResult;
+    const result = mockBoutResult({ boutId: "b-1", kimarite: "yorikiri" });
 
     const impact = updateH2H(winner, loser, result, "basho-2025-01", 2025, 7);
     const updateW = impact.entities?.rikishiUpdates?.get("w");
@@ -352,7 +353,7 @@ describe("updateH2H", () => {
         another: { wins: 3, losses: 1, streak: 2, lastMatch: null },
       },
     });
-    const result = { boutId: "b-1", kimarite: "yorikiri" } as unknown as BoutResult;
+    const result = mockBoutResult({ boutId: "b-1", kimarite: "yorikiri" });
 
     const impact = updateH2H(winner, loser, result, "basho-2025-01", 2025, 7);
     const updateW = impact.entities?.rikishiUpdates?.get("w");
@@ -367,7 +368,7 @@ describe("updateH2H", () => {
   it("populates lastMatch with bashoId, year, and day", () => {
     const winner = MockFactory.createRikishi({ id: "w" });
     const loser = MockFactory.createRikishi({ id: "l" });
-    const result = { boutId: "b-1", kimarite: "oshidashi" } as unknown as BoutResult;
+    const result = mockBoutResult({ boutId: "b-1", kimarite: "oshidashi" });
 
     const impact = updateH2H(winner, loser, result, "natsu-2025", 2025, 12);
     const updateW = impact.entities?.rikishiUpdates?.get("w");
@@ -385,7 +386,7 @@ describe("updateH2H", () => {
   it("returns a StateImpact with exactly two rikishiUpdates entries and no side-effects", () => {
     const winner = MockFactory.createRikishi({ id: "w" });
     const loser = MockFactory.createRikishi({ id: "l" });
-    const result = { boutId: "b-1", kimarite: "yorikiri" } as unknown as BoutResult;
+    const result = mockBoutResult({ boutId: "b-1", kimarite: "yorikiri" });
 
     const impact = updateH2H(winner, loser, result, "basho-2025-01", 2025, 7);
 
@@ -406,7 +407,7 @@ describe("updateH2H", () => {
         ["l", loser],
       ]),
     });
-    const result = { boutId: "b-1", kimarite: "tsukiotoshi" } as unknown as BoutResult;
+    const result = mockBoutResult({ boutId: "b-1", kimarite: "tsukiotoshi" });
 
     const impact = updateH2H(winner, loser, result, "aki-2025", 2025, 9);
     const updatedWorld = applyImpact(world, impact);
@@ -423,15 +424,16 @@ describe("updateH2H", () => {
 
   // Edge cases
   it("handles rikishi with undefined h2h maps", () => {
+    // h2h is a required field — undefined probes the legacy-save defensive path.
     const winner = MockFactory.createRikishi({
       id: "w",
-      h2h: undefined as unknown as Record<string, H2HRecord>,
+      h2h: malformedInput<Record<string, H2HRecord>>(undefined, "legacy rikishi missing h2h map"),
     });
     const loser = MockFactory.createRikishi({
       id: "l",
-      h2h: undefined as unknown as Record<string, H2HRecord>,
+      h2h: malformedInput<Record<string, H2HRecord>>(undefined, "legacy rikishi missing h2h map"),
     });
-    const result = { boutId: "b-1", kimarite: "yorikiri" } as unknown as BoutResult;
+    const result = mockBoutResult({ boutId: "b-1", kimarite: "yorikiri" });
 
     const impact = updateH2H(winner, loser, result, "basho-2025-01", 2025, 7);
     const updateW = impact.entities?.rikishiUpdates?.get("w");
@@ -454,7 +456,7 @@ describe("updateH2H", () => {
         w: { wins: 0, losses: 0, streak: 0, lastMatch: null },
       },
     });
-    const result = { boutId: "b-1", kimarite: "yorikiri" } as unknown as BoutResult;
+    const result = mockBoutResult({ boutId: "b-1", kimarite: "yorikiri" });
 
     const impact = updateH2H(winner, loser, result, "basho-2025-01", 2025, 7);
     const updateW = impact.entities?.rikishiUpdates?.get("w");

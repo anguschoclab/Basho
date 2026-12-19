@@ -70,7 +70,6 @@ function makeWorld(rikishiList: Rikishi[]): WorldState {
     oyakata: new Map(),
     activeRikishiIds: new Set(rikishiList.map((r) => r.id)),
     historicalRikishi: new Map(),
-    events: { log: [], headlines: [] } as never,
     meta: { tone: "classic", drift: {} },
     globalKimariteStats: {},
   } as unknown as WorldState;
@@ -84,7 +83,7 @@ describe("spawnPersonnelWorker — withdrawal logic", () => {
     const r = makeRikishi("r1", {
       injured: true,
       injuryWeeksRemaining: 3,
-      injuryStatus: { type: "muscle", severity: "serious", weeksRemaining: 3 } as never,
+      injuryStatus: { type: "strain", severity: "serious", weeksRemaining: 3 },
     });
     const world = makeWorld([r]);
     const result = spawnPersonnelWorker({
@@ -100,7 +99,7 @@ describe("spawnPersonnelWorker — withdrawal logic", () => {
     const r = makeRikishi("r1", {
       injured: true,
       injuryWeeksRemaining: 2,
-      injuryStatus: { type: "muscle", severity: "serious", weeksRemaining: 2 } as never,
+      injuryStatus: { type: "strain", severity: "serious", weeksRemaining: 2 },
     });
     const world = makeWorld([r]);
     const result = spawnPersonnelWorker({
@@ -119,7 +118,7 @@ describe("spawnPersonnelWorker — withdrawal logic", () => {
     const r = makeRikishi("r1", {
       injured: true,
       injuryWeeksRemaining: 2,
-      injuryStatus: { type: "muscle", severity: "moderate", weeksRemaining: 2 } as never,
+      injuryStatus: { type: "strain", severity: "moderate", weeksRemaining: 2 },
     });
     const world = makeWorld([r]);
     // Check what the RNG produces — if > 0.2, withdrawal happens
@@ -145,7 +144,7 @@ describe("spawnPersonnelWorker — withdrawal logic", () => {
     const r = makeRikishi("r1", {
       injured: true,
       injuryWeeksRemaining: 2,
-      injuryStatus: { type: "muscle", severity: "moderate", weeksRemaining: 2 } as never,
+      injuryStatus: { type: "strain", severity: "moderate", weeksRemaining: 2 },
     });
     const world = makeWorld([r]);
     const rng = new SeededRNG("test-seed::npcPersonnel::npcPersonnel::withdraw::r1::10");
@@ -169,7 +168,7 @@ describe("spawnPersonnelWorker — withdrawal logic", () => {
     const r = makeRikishi("r1", {
       injured: true,
       injuryWeeksRemaining: 1,
-      injuryStatus: { type: "muscle", severity: "moderate", weeksRemaining: 1 } as never,
+      injuryStatus: { type: "strain", severity: "moderate", weeksRemaining: 1 },
     });
     const world = makeWorld([r]);
     const result = spawnPersonnelWorker({
@@ -198,7 +197,7 @@ describe("spawnPersonnelWorker — withdrawal logic", () => {
       injured: true,
       isKyujo: true,
       injuryWeeksRemaining: 3,
-      injuryStatus: { type: "muscle", severity: "serious", weeksRemaining: 3 } as never,
+      injuryStatus: { type: "strain", severity: "serious", weeksRemaining: 3 },
     });
     const world = makeWorld([r]);
     const result = spawnPersonnelWorker({
@@ -214,7 +213,7 @@ describe("spawnPersonnelWorker — withdrawal logic", () => {
     const r = makeRikishi("r1", {
       injured: true,
       injuryWeeksRemaining: 2,
-      injuryStatus: { type: "muscle", severity: "moderate", weeksRemaining: 2 } as never,
+      injuryStatus: { type: "strain", severity: "moderate", weeksRemaining: 2 },
     });
     const world = makeWorld([r]);
     const rng = new SeededRNG("test-seed::npcPersonnel::npcPersonnel::withdraw::r1::10");
@@ -237,7 +236,7 @@ describe("spawnPersonnelWorker — withdrawal logic", () => {
     const r = makeRikishi("r1", {
       injured: true,
       injuryWeeksRemaining: 2,
-      injuryStatus: { type: "muscle", severity: "moderate", weeksRemaining: 2 } as never,
+      injuryStatus: { type: "strain", severity: "moderate", weeksRemaining: 2 },
     });
     const world1 = makeWorld([r]);
     const world2 = makeWorld([r]);
@@ -260,7 +259,7 @@ describe("spawnPersonnelWorker — withdrawal logic", () => {
     const r = makeRikishi("r1", {
       injured: true,
       injuryWeeksRemaining: 3,
-      injuryStatus: { type: "muscle", severity: "serious", weeksRemaining: 3 } as never,
+      injuryStatus: { type: "strain", severity: "serious", weeksRemaining: 3 },
     });
     const world = makeWorld([r]);
     const result = spawnPersonnelWorker({

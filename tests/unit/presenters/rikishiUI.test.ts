@@ -1,9 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { rankScore, projectRosterEntry } from "@/presenters/rikishi/index";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { mockRikishi, makeMockWorld, makeMockHeya, mockBashoResult } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 import { projectRikishi } from "@/presenters/rikishi/index";
-import { makeMockHeya } from "@tests/unit/engine/utils";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 describe("rikishiUI - rankScore", () => {
@@ -101,12 +100,12 @@ describe("projectRosterEntry", () => {
   });
 
   it("should resolve heya ownership correctly when world state is provided", () => {
-    const world = {
+    const world = makeMockWorld({
       heyas: new Map([["h1", makeMockHeya("h1")]]),
       playerHeyaId: "h1",
       history: { ledger: [] },
       narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-    } as unknown as WorldState;
+    });
 
     const entry = projectRosterEntry(baseRikishi, world);
     expect(entry.isPlayerOwned).toBe(true);
@@ -116,12 +115,12 @@ describe("projectRosterEntry", () => {
     const entryWithoutWorld = projectRosterEntry(baseRikishi);
     expect(entryWithoutWorld.isPlayerOwned).toBe(false);
 
-    const worldWithDifferentHeya = {
+    const worldWithDifferentHeya = makeMockWorld({
       heyas: new Map([["h2", makeMockHeya("h2")]]),
       playerHeyaId: "h2",
       history: { ledger: [] },
       narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-    } as unknown as WorldState;
+    });
     const entryNotFound = projectRosterEntry(baseRikishi, worldWithDifferentHeya);
     expect(entryNotFound.isPlayerOwned).toBe(false);
   });
@@ -143,22 +142,22 @@ describe("projectRosterEntry", () => {
   });
 
   it('should set rankDelta to "new" if no prevScore but world history exists', () => {
-    const worldWithHistory = {
+    const worldWithHistory = makeMockWorld({
       heyas: new Map(),
-      history: { ledger: [{}] }, // mocked non-empty history
+      history: { ledger: [mockBashoResult()] },
       narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-    } as unknown as WorldState;
+    });
 
     const entry = projectRosterEntry(baseRikishi, worldWithHistory);
     expect(entry.rankDelta).toEqual({ type: "new", steps: 0 });
   });
 
   it("should not set rankDelta if no prevScore and no world history", () => {
-    const worldNoHistory = {
+    const worldNoHistory = makeMockWorld({
       heyas: new Map(),
       history: { ledger: [] },
       narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-    } as unknown as WorldState;
+    });
 
     const entry1 = projectRosterEntry(baseRikishi);
     expect(entry1.rankDelta).toBeUndefined();
@@ -169,12 +168,12 @@ describe("projectRosterEntry", () => {
 });
 
 describe("projectRikishi - new band calculations", () => {
-  const baseWorld = {
+  const baseWorld = makeMockWorld({
     year: 2020,
-    heyas: new Map([["h1", { id: "h1", name: "Test Heya" }]]),
+    heyas: new Map([["h1", makeMockHeya("h1", { name: "Test Heya" })]]),
     rikishi: new Map(),
     narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-  } as unknown as WorldState;
+  });
 
   it("should expose debutYear and calculate yearsActive", () => {
     const rikishi = mockRikishi("r1", {
@@ -323,12 +322,12 @@ describe("projectRikishi - new band calculations", () => {
 });
 
 describe("projectRikishi - economics DTO projection", () => {
-  const baseWorld = {
+  const baseWorld = makeMockWorld({
     year: 2020,
-    heyas: new Map([["h1", { id: "h1", name: "Test Heya" }]]),
+    heyas: new Map([["h1", makeMockHeya("h1", { name: "Test Heya" })]]),
     rikishi: new Map(),
     narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-  } as unknown as WorldState;
+  });
 
   it("exposes totalEarnings and cash from economics", () => {
     const rikishi = mockRikishi("r1", {
@@ -370,12 +369,12 @@ describe("projectRikishi - economics DTO projection", () => {
 });
 
 describe("projectRikishi - agency disposition (loyaltyBand)", () => {
-  const baseWorld = {
+  const baseWorld = makeMockWorld({
     year: 2020,
-    heyas: new Map([["h1", { id: "h1", name: "Test Heya" }]]),
+    heyas: new Map([["h1", makeMockHeya("h1", { name: "Test Heya" })]]),
     rikishi: new Map(),
     narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-  } as unknown as WorldState;
+  });
 
   it("surfaces the weekly loyalty band written by the agency phase", () => {
     const rikishi = mockRikishi("r1", {
@@ -404,12 +403,12 @@ describe("projectRikishi - agency disposition (loyaltyBand)", () => {
 });
 
 describe("projectRikishi - division records", () => {
-  const baseWorld = {
+  const baseWorld = makeMockWorld({
     year: 2020,
-    heyas: new Map([["h1", { id: "h1", name: "Test Heya" }]]),
+    heyas: new Map([["h1", makeMockHeya("h1", { name: "Test Heya" })]]),
     rikishi: new Map(),
     narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-  } as unknown as WorldState;
+  });
 
   it("surfaces the per-division W-L ledger tracked by boutResultApplier", () => {
     const rikishi = mockRikishi("r1", {

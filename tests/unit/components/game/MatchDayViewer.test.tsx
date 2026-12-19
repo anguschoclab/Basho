@@ -4,6 +4,9 @@ import { MatchDayViewer } from "@/components/basho/MatchDayViewer";
 import { buildBoutPreviewUI } from "@/presenters/uiDigest";
 import type { WorldState } from "@/engine/types/world";
 import type { BoutMatchUI } from "@/presenters/types";
+import type { BoutPreviewUI } from "@/presenters/projections/boutPreviewUI";
+import { mockUIRikishi } from "@tests/helpers/uiTestHelpers";
+import { makeBoutResult } from "@tests/helpers/boutTestHelpers";
 
 vi.mock("@/presenters/uiDigest", () => ({
   compareRanks: vi.fn(() => 0),
@@ -85,6 +88,15 @@ function makeMatch(overrides: Partial<BoutMatchUI> = {}): BoutMatchUI {
   } as BoutMatchUI;
 }
 
+const previewFixture: BoutPreviewUI = {
+  boutId: "bout-1",
+  day: 1,
+  eastRikishi: mockUIRikishi("r1", "East Rikishi"),
+  westRikishi: mockUIRikishi("r2", "West Rikishi"),
+  h2hReport: { aId: "r1", aWins: 0, bId: "r2", bWins: 0, totalMeetings: 0, recentMeetings: [] },
+  rivalryHeat: 0,
+};
+
 describe("MatchDayViewer", () => {
   afterEach(() => {
     cleanup();
@@ -118,34 +130,40 @@ describe("MatchDayViewer", () => {
         boutId,
         eastRikishiId: eastId,
         westRikishiId: westId,
-        eastRikishi: {
-          id: eastId,
-          shikona: eastName,
+        eastRikishi: mockUIRikishi(eastId, eastName, {
           rank: "maegashira",
-          division: "makuuchi",
           side: "east",
           rankNumber: 1,
           condition: 90,
-          avatarConfig: {},
-        } as never,
-        westRikishi: {
-          id: westId,
-          shikona: `${eastName}West`,
+        }),
+        westRikishi: mockUIRikishi(westId, `${eastName}West`, {
           rank: "maegashira",
-          division: "makuuchi",
           side: "west",
           rankNumber: 1,
           condition: 90,
-          avatarConfig: {},
-        } as never,
+        }),
         ...overrides,
       });
     const played = namedMatch("played", "played-east", "PlayedEast", "played-west", {
-      result: { winner: "east" } as never,
+      result: makeBoutResult({ winner: "east" }),
     });
     const plainPending = namedMatch("plain", "plain-east", "PlainPendingEast", "plain-west");
     const heated = namedMatch("heated", "heated-east", "HeatedEast", "heated-west", {
-      rivalry: { heat: 80 } as never,
+      rivalry: {
+      key: "heated-east::heated-west",
+      aId: "heated-east",
+      bId: "heated-west",
+      heat: 80,
+      meetings: 5,
+      lastMetWeek: 9,
+      aWins: 2,
+      bWins: 3,
+      closeness: 60,
+      spite: 40,
+      tone: "public_hype",
+      triggers: {},
+      sameHeya: false,
+    },
     });
     const player = namedMatch("player", "player-east", "PlayerEast", "player-west", {
       isPlayerBout: true,
@@ -204,7 +222,7 @@ describe("MatchDayViewer", () => {
   });
 
   it("opens the pre-match overlay when a pending player bout is confirmed", () => {
-    vi.mocked(buildBoutPreviewUI).mockReturnValue({ boutId: "bout-1" } as never);
+    vi.mocked(buildBoutPreviewUI).mockReturnValue(previewFixture);
     const match = makeMatch({ isPlayerBout: true });
     const world = makeWorld();
     render(
@@ -221,7 +239,7 @@ describe("MatchDayViewer", () => {
   });
 
   it("dismisses the overlay without starting the bout", () => {
-    vi.mocked(buildBoutPreviewUI).mockReturnValue({ boutId: "bout-1" } as never);
+    vi.mocked(buildBoutPreviewUI).mockReturnValue(previewFixture);
     const onBoutClick = vi.fn();
     const match = makeMatch({ isPlayerBout: true });
     render(
@@ -239,7 +257,7 @@ describe("MatchDayViewer", () => {
   });
 
   it("begin from the overlay calls onBoutClick with the canonical match", () => {
-    vi.mocked(buildBoutPreviewUI).mockReturnValue({ boutId: "bout-1" } as never);
+    vi.mocked(buildBoutPreviewUI).mockReturnValue(previewFixture);
     const onBoutClick = vi.fn();
     const match = makeMatch({ isPlayerBout: true });
     render(
@@ -261,7 +279,7 @@ describe("MatchDayViewer", () => {
     // closing the overlay anyway strands the user (interactive-bout e2e
     // flake: overlay vanished, bout never resolved). The overlay must stay
     // open so the player can retry once the tick lands.
-    vi.mocked(buildBoutPreviewUI).mockReturnValue({ boutId: "bout-1" } as never);
+    vi.mocked(buildBoutPreviewUI).mockReturnValue(previewFixture);
     const onBoutClick = vi.fn().mockReturnValue(false);
     const match = makeMatch({ isPlayerBout: true });
     render(
@@ -280,7 +298,7 @@ describe("MatchDayViewer", () => {
 
   it("calls onBoutClick with the canonical BoutMatchUI when a completed bout is clicked", () => {
     const onBoutClick = vi.fn();
-    const match = makeMatch({ result: { winner: "east" } as never });
+    const match = makeMatch({ result: makeBoutResult({ winner: "east" }) });
     render(<MatchDayViewer matches={[match]} world={makeWorld()} onBoutClick={onBoutClick} />);
     fireEvent.click(screen.getByText("East Rikishi").closest(".bout-card")!);
     expect(onBoutClick).toHaveBeenCalledWith(match);
@@ -288,7 +306,7 @@ describe("MatchDayViewer", () => {
 
   it("ignores clicks on matches without a resolvable boutId", () => {
     const onBoutClick = vi.fn();
-    const match = makeMatch({ boutId: undefined, result: { winner: "east" } as never });
+    const match = makeMatch({ boutId: undefined, result: makeBoutResult({ winner: "east" }) });
     render(<MatchDayViewer matches={[match]} world={makeWorld()} onBoutClick={onBoutClick} />);
     fireEvent.click(screen.getByText("East Rikishi").closest(".bout-card")!);
     expect(onBoutClick).not.toHaveBeenCalled();

@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import type { PbpLine } from "@/engine/bout/boutNarrative";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { mockRikishi, makeMockWorld } from "@tests/unit/engine/utils";
 import type { BoutResult, BoutLogEntry } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 
@@ -33,14 +33,14 @@ describe("narrative handlers for new log phases (1.1-1.4)", () => {
   it("fatigue log entry generates fatigue narrative", () => {
     const east = mockRikishi("r1", { rank: "ozeki", division: "makuuchi" });
     const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi" });
-    const world = {
+    const world = makeMockWorld({
       competition: {},
       narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
       ]),
-    } as unknown as WorldState;
+    });
     const log: BoutLogEntry[] = [
       {
         phase: "fatigue",
@@ -60,14 +60,14 @@ describe("narrative handlers for new log phases (1.1-1.4)", () => {
   it("bout_injury log entry generates injury narrative", () => {
     const east = mockRikishi("r1", { rank: "ozeki", division: "makuuchi" });
     const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi" });
-    const world = {
+    const world = makeMockWorld({
       competition: {},
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
       ]),
       narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-    } as unknown as WorldState;
+    });
     const log: BoutLogEntry[] = [
       {
         phase: "bout_injury",
@@ -94,14 +94,14 @@ describe("narrative handlers for new log phases (1.1-1.4)", () => {
   it("momentum_shift log entry generates momentum shift narrative", () => {
     const east = mockRikishi("r1", { rank: "ozeki", division: "makuuchi" });
     const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi" });
-    const world = {
+    const world = makeMockWorld({
       competition: {},
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
       ]),
       narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-    } as unknown as WorldState;
+    });
     const log: BoutLogEntry[] = [
       {
         phase: "momentum_shift",
@@ -121,14 +121,14 @@ describe("narrative handlers for new log phases (1.1-1.4)", () => {
   it("grip_transition log entry with morozashi gained generates grip narrative", () => {
     const east = mockRikishi("r1", { rank: "ozeki", division: "makuuchi" });
     const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi" });
-    const world = {
+    const world = makeMockWorld({
       competition: {},
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
       ]),
       narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-    } as unknown as WorldState;
+    });
     const log: BoutLogEntry[] = [
       {
         phase: "grip_transition",
@@ -161,14 +161,14 @@ describe("narrative handlers for new log phases (1.1-1.4)", () => {
   it("grip_transition with morozashi lost generates loss narrative", () => {
     const east = mockRikishi("r1", { rank: "ozeki", division: "makuuchi" });
     const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi" });
-    const world = {
+    const world = makeMockWorld({
       competition: {},
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
       ]),
       narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-    } as unknown as WorldState;
+    });
     const log: BoutLogEntry[] = [
       {
         phase: "grip_transition",
@@ -198,14 +198,14 @@ describe("narrative handlers for new log phases (1.1-1.4)", () => {
   it("no fatigue narrative when no fatigue log entry present", () => {
     const east = mockRikishi("r1", { rank: "ozeki", division: "makuuchi" });
     const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi" });
-    const world = {
+    const world = makeMockWorld({
       competition: {},
       rikishi: new Map([
         ["r1", east],
         ["r2", west],
       ]),
       narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-    } as unknown as WorldState;
+    });
     const result = makeBoutResult([]);
 
     generateBoutNarrative(result, east, west, undefined, 7, "no-fatigue-seed", world);

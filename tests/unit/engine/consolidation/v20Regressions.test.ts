@@ -7,6 +7,9 @@
  */
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { makeBoutResult } from "@tests/helpers/boutTestHelpers";
+import { mockEngineEvent } from "@tests/unit/engine/utils";
+import type { PerceptionSnapshot } from "@/engine/npc/perception";
 import { isYushoContention, isPlayoffScenario } from "@/engine/bout/boutContention";
 import { applyNewRanks } from "@/engine/banzuke/publish/newRanks";
 import { applyBoutResult } from "@/engine/bout/boutResultApplier";
@@ -80,7 +83,7 @@ describe("V20-E4 — applyNewRanks triggers promotion shikona changes", () => {
       heyaId: heya.id,
       archetype: "traditionalist",
       formerShikona: "Takanohana",
-    } as never);
+    });
     world.heyas.set(heya.id, heya);
     world.oyakata.set(oyakata.id, oyakata);
     const r = MockFactory.createRikishi("r-j2m", {
@@ -109,7 +112,13 @@ describe("V20-E4 — applyNewRanks triggers promotion shikona changes", () => {
               position: { rank: "maegashira", rankNumber: 10, side: "east" },
             },
           ],
-        } as never,
+          events: [],
+          updatedOzekiKadoban: {},
+          deliberations: new Map(),
+          sanyakuCounts: { yokozuna: 1, ozeki: 2, sekiwake: 2, komusubi: 2, maegashira: 34 },
+          earlyAnnouncements: [],
+          embargoedMovements: [],
+        },
         new Map(),
         builder
       );
@@ -129,14 +138,14 @@ describe("V20-E5 — maezumo exclusion", () => {
   it("maezumo bout results do not write standings or career counters", () => {
     const world = MockFactory.createWorld();
     const filler = MockFactory.createRikishi("mz-1", {
-      division: "maezumo",
+      division: "jonokuchi",
       isMaezumo: true,
       careerWins: 0,
-    } as never);
+    });
     const opp = MockFactory.createRikishi("jk-1", {
       division: "jonokuchi",
       careerWins: 0,
-    } as never);
+    });
     world.rikishi.set(filler.id, filler);
     world.rikishi.set(opp.id, opp);
     world.activeRikishiIds = new Set([filler.id, opp.id]);
@@ -144,15 +153,11 @@ describe("V20-E5 — maezumo exclusion", () => {
 
     const impact = applyBoutResult(
       world,
-      { boutId: "b1", day: 1, eastRikishiId: filler.id, westRikishiId: opp.id } as never,
-      {
-        winner: "east",
+      { boutId: "b1", day: 1, eastRikishiId: filler.id, westRikishiId: opp.id },
+      makeBoutResult({
         winnerRikishiId: filler.id,
         kimarite: "yorikiri",
-        log: [],
-        pbp: [],
-        narrative: [],
-      } as never
+      })
     );
 
     const standings = (impact.metadata as Record<string, unknown> | undefined)?.[
@@ -171,7 +176,7 @@ describe("V20-E5 — maezumo exclusion", () => {
       isMaezumo: true,
       careerWins: 40,
       careerLosses: 5,
-    } as never);
+    });
     world.rikishi.set(filler.id, filler);
     world.activeRikishiIds = new Set([filler.id]);
 
@@ -213,9 +218,9 @@ describe("V20-E7 — eighth-bout flag is day-gated", () => {
           day: 1,
           eastRikishiId: "sd-donor",
           westRikishiId: "x",
-          result: { winner: "east", winnerRikishiId: "sd-donor", kimarite: "yorikiri" },
+          result: makeBoutResult({ winnerRikishiId: "sd-donor", kimarite: "yorikiri" }),
         },
-      ] as never,
+      ],
     });
 
     const plan = planDivisionCallups({ world, basho, day: 3, divisions: ["makushita"] });
@@ -252,7 +257,7 @@ describe("V20-E13 — roster sync keeps added rikishi (regression guard)", () =>
       ]);
       world.playerHeyaId = playerHeya.id;
 
-      const cand = MockFactory.createCandidate("c1", { availabilityState: "signed" } as never);
+      const cand = MockFactory.createCandidate("c1", { availabilityState: "signed" });
       const candidates = { c1: cand };
       const pools = MockFactory.createTalentPool().pools;
 
@@ -303,11 +308,11 @@ describe("V20-E14 — NPC-consumed candidates stay consumed", () => {
       competingSuitors: [
         { heyaId: npcHeya.id, offerType: "standard", interestBand: "high", deadlineWeek: 1 },
       ],
-    } as never);
+    });
     const open = MockFactory.createCandidate("c-open", {
       availabilityState: "available",
       personId: "p-open",
-    } as never);
+    });
     const candidates = { "c-signed": signed, "c-open": open };
     // fillVacancies only scans the high_school/university/foreign pools.
     const pools = {
@@ -362,11 +367,11 @@ describe("PR#1202 — getHeyaRoster contract", () => {
   it("returns all and only non-retired heya members", async () => {
     const { EntityCollection } = await import("@/engine/core/EntityCollection");
     const world = MockFactory.createWorld();
-    const heya = MockFactory.createHeya("h1", { rikishiIds: ["a1", "a2", "r1"] } as never);
+    const heya = MockFactory.createHeya("h1", { rikishiIds: ["a1", "a2", "r1"] });
     world.heyas.set(heya.id, heya);
     const active1 = MockFactory.createRikishi("a1", { heyaId: heya.id });
     const active2 = MockFactory.createRikishi("a2", { heyaId: heya.id });
-    const retired = MockFactory.createRikishi("r1", { heyaId: heya.id, isRetired: true } as never);
+    const retired = MockFactory.createRikishi("r1", { heyaId: heya.id, isRetired: true });
     const other = MockFactory.createRikishi("o1", { heyaId: heya.id }); // heyaId match but NOT in roster ids
     for (const r of [active1, active2, retired, other]) world.rikishi.set(r.id, r);
     world.activeRikishiIds = new Set([active1.id, active2.id, other.id]);
@@ -384,7 +389,7 @@ describe("PR#1202 — getHeyaRoster contract", () => {
     const onlyRetired = MockFactory.createRikishi("rr", {
       heyaId: h2.id,
       isRetired: true,
-    } as never);
+    });
     world2.rikishi.set(onlyRetired.id, onlyRetired);
     expect(EntityCollection.getHeyaRoster(world2, h2.id)).toEqual([]);
   });
@@ -400,18 +405,43 @@ describe("PR#1203 — oyakata incident dedup semantics", () => {
     const { consolidateOyakataMemoryPure } = await import("@/engine/tick/phases/npc_ai/memory");
     const world = MockFactory.createWorld({ week: 10 });
     const oyakata = MockFactory.createOyakata("oy1", { heyaId: "h1" });
-    const mkEvent = (summary: string) => ({
-      heyaId: "h1",
-      week: 10,
-      year: world.year,
-      category: "discipline",
-      summary,
-      importance: "minor",
-    });
+    let evSeq = 0;
+    const mkEvent = (summary: string) =>
+      mockEngineEvent({
+        id: `ev-${summary}-${evSeq++}`,
+        heyaId: "h1",
+        week: 10,
+        year: world.year,
+        category: "discipline",
+        summary,
+        importance: "minor",
+      });
     world.narrative.events = {
+      version: "1.0.0",
+      dedupe: {},
       log: [mkEvent("dup"), mkEvent("dup"), mkEvent("uniq")],
-    } as never;
-    const perception = { moraleBand: "content", runwayBand: "comfortable" } as never;
+    };
+    const perception: PerceptionSnapshot = {
+      heyaId: "h1",
+      heyaName: "Test Heya",
+      generatedAtWeek: world.week,
+      generatedAtYear: world.year,
+      statureBand: "established",
+      prestigeBand: "respected",
+      runwayBand: "comfortable",
+      koenkaiBand: "moderate",
+      welfareRiskBand: "safe",
+      complianceState: "compliant",
+      governancePressureBand: "none",
+      stableMediaHeatBand: "cold",
+      rivalryPressureBand: "dormant",
+      rosterStrengthBand: "competitive",
+      rosterSize: 10,
+      moraleBand: "content",
+      rikishiPerceptions: [],
+      alignmentScore: 50,
+      styleBias: "neutral",
+    };
 
     const memory = consolidateOyakataMemoryPure(world, oyakata, perception);
     const incidents = memory.observations.filter(

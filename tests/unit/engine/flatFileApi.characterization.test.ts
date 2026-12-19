@@ -16,7 +16,8 @@ import { computeVariableSanyakuCounts } from "@/engine/banzuke/banzukeQuota";
 import { SeededRNG } from "@/engine/core/rng";
 import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
 import type { Rikishi } from "@/engine/types/rikishi";
-import type { BanzukeEntry, BashoPerformance } from "@/engine/types/banzuke";
+import type { BanzukeEntry, BashoPerformance, BanzukeSnapshot, Division, Rank, RankPosition, Side } from "@/engine/types/banzuke";
+import { isNumberedRank } from "@/engine/types/banzuke";
 
 describe("checkRetirement — golden master", () => {
   const cases: Array<[label: string, birthYear: number, overrides: Partial<Rikishi>]> = [
@@ -24,7 +25,7 @@ describe("checkRetirement — golden master", () => {
     [
       "young-career-injury",
       2005,
-      { injured: true, injuryWeeksRemaining: 60, injuryStatus: { severity: "serious" } as never },
+      { injured: true, injuryWeeksRemaining: 60, injuryStatus: { type: "strain", severity: "serious", weeksRemaining: 60 } },
     ],
     ["age-27", 1999, {}],
     ["age-30-decline", 1996, {}],
@@ -69,28 +70,43 @@ describe("shikona.ts names — golden master", () => {
 describe("banzuke.ts flat exports — golden master", () => {
   function entry(
     id: string,
-    rank: string,
+    rank: Rank,
     rankNumber: number | undefined,
-    side: "east" | "west",
-    division = "makuuchi"
+    side: Side,
+    division: Division = "makuuchi"
   ): BanzukeEntry {
-    return { rikishiId: id, position: { rank, rankNumber, side }, division } as never;
+    const position: RankPosition = isNumberedRank(rank)
+      ? { rank, rankNumber: rankNumber ?? 1, side }
+      : { rank, rankNumber: undefined, side };
+    return { rikishiId: id, position, division };
   }
   function snap(
     ids: string[],
-    ranks: Array<[string, number | undefined, "east" | "west"]>,
-    division = "makuuchi"
-  ) {
+    ranks: Array<[Rank, number | undefined, Side]>,
+    division: Division = "makuuchi"
+  ): BanzukeSnapshot {
+    const assignments = ids.map((id, i) => {
+      const [rank, rankNumber, side] = ranks[i];
+      const position: RankPosition = isNumberedRank(rank)
+        ? { rank, rankNumber: rankNumber ?? 1, side }
+        : { rank, rankNumber: undefined, side };
+      return { rikishiId: id, position };
+    });
+    const emptyDivision = (d: Division) => ({ division: d, slots: [], assignments: [] });
+    const divisions: BanzukeSnapshot["divisions"] = {
+      makuuchi: emptyDivision("makuuchi"),
+      juryo: emptyDivision("juryo"),
+      makushita: emptyDivision("makushita"),
+      sandanme: emptyDivision("sandanme"),
+      jonidan: emptyDivision("jonidan"),
+      jonokuchi: emptyDivision("jonokuchi"),
+    };
+    divisions[division] = { division, slots: [], assignments };
     return {
-      divisions: {
-        [division]: {
-          assignments: ids.map((id, i) => ({
-            rikishiId: id,
-            position: { rank: ranks[i][0], rankNumber: ranks[i][1], side: ranks[i][2] },
-          })),
-        },
-      },
-    } as never;
+      year: 2026,
+      bashoNumber: 1,
+      divisions,
+    };
   }
 
   it("compareBanzuke movement classification", () => {
@@ -115,8 +131,8 @@ describe("banzuke.ts flat exports — golden master", () => {
       ["r2", mockRikishi("r2")],
       ["r4", mockRikishi("r4")],
     ]);
-    expect(compareBanzuke(curr as never, prev as never, rikishiMap)).toMatchSnapshot();
-    expect(compareBanzuke(curr as never, null, rikishiMap)).toMatchSnapshot();
+    expect(compareBanzuke(curr, prev, rikishiMap)).toMatchSnapshot();
+    expect(compareBanzuke(curr, null, rikishiMap)).toMatchSnapshot();
   });
 
   it("computeVariableSanyakuCounts", () => {
@@ -131,11 +147,11 @@ describe("banzuke.ts flat exports — golden master", () => {
     const perf = new Map<string, BashoPerformance>([
       [
         "o1",
-        { rikishiId: "o1", wins: 13, losses: 2, absences: 0, promoteToYokozuna: true } as never,
+        { rikishiId: "o1", wins: 13, losses: 2, absences: 0, promoteToYokozuna: true },
       ],
-      ["s1", { rikishiId: "s1", wins: 12, losses: 3, absences: 0 } as never],
-      ["k1", { rikishiId: "k1", wins: 9, losses: 6, absences: 0 } as never],
-      ["m1", { rikishiId: "m1", wins: 14, losses: 1, absences: 0 } as never],
+      ["s1", { rikishiId: "s1", wins: 12, losses: 3, absences: 0 }],
+      ["k1", { rikishiId: "k1", wins: 9, losses: 6, absences: 0 }],
+      ["m1", { rikishiId: "m1", wins: 14, losses: 1, absences: 0 }],
     ]);
     expect(computeVariableSanyakuCounts(entries, perf, new Set(["o2"]))).toMatchSnapshot();
   });

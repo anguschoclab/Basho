@@ -3,7 +3,7 @@ import { phase06_narrative } from "@/engine/tick/phases/phase06_narrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
 import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
-import { mockRikishi, makeMockHeya } from "@tests/unit/engine/utils";
+import { mockRikishi, makeMockHeya, makeMockWorld, type MockWorldOverrides } from "@tests/unit/engine/utils";
 import type { BashoResult, BoutResult } from "@/engine/types/basho";
 
 function makeOyakata(overrides: Partial<Oyakata> = {}): Oyakata {
@@ -20,11 +20,7 @@ function makeOyakata(overrides: Partial<Oyakata> = {}): Oyakata {
   } as Oyakata;
 }
 
-function makeWorld(
-  overrides: Omit<Partial<WorldState>, "history"> & {
-    history?: BashoResult[] | WorldState["history"];
-  } = {}
-): WorldState {
+function makeWorld(overrides: MockWorldOverrides = {}): WorldState {
   const rikishi = new Map([
     [
       "r1",
@@ -56,11 +52,7 @@ function makeWorld(
     ],
   ]);
   const oyakata = new Map([["oyakata-1", makeOyakata({ heyaId: "heya-1" })]]);
-  const { history: historyOverride, ...restOverrides } = overrides;
-  const nestedHistory = Array.isArray(historyOverride)
-    ? ({ ledger: historyOverride } as unknown as WorldState["history"])
-    : historyOverride;
-  return {
+  return makeMockWorld({
     playerHeyaId: "heya-1",
     heyas,
     rikishi,
@@ -69,8 +61,6 @@ function makeWorld(
     cyclePhase: "post_basho",
     week: 10,
     seed: "test-seed-agent",
-    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-    history: { ledger: [] } as unknown as WorldState["history"],
     transientContext: {
       deltas: {
         revenue: 1000,
@@ -79,12 +69,8 @@ function makeWorld(
         statChanges: {},
       },
     },
-    ...restOverrides,
-    ...(nestedHistory ? { history: nestedHistory } : {}),
-    runtime: {},
-    decisions: {},
-    competition: {},
-  } as unknown as WorldState;
+    ...overrides,
+  });
 }
 
 function makeBashoResult(overrides: Partial<BashoResult> = {}): BashoResult {
@@ -144,7 +130,7 @@ describe("phase06_narrative — narrative agent surfacing", () => {
 
   it("retirement event in log → RETIREMENT_ANNOUNCED narrative event", () => {
     const world = makeWorld({
-      history: { ledger: [] } as unknown as WorldState["history"],
+      history: { ledger: [] },
       cyclePhase: "interim",
       narrative: {
         events: {
@@ -178,7 +164,7 @@ describe("phase06_narrative — narrative agent surfacing", () => {
 
   it("no achievements → no narrative event", () => {
     const world = makeWorld({
-      history: { ledger: [] } as unknown as WorldState["history"],
+      history: { ledger: [] },
       cyclePhase: "interim",
     });
     const impact = phase06_narrative(world);
@@ -217,7 +203,7 @@ describe("phase06_narrative — narrative agent surfacing", () => {
     const world = makeWorld({
       oyakata: new Map([["oyakata-1", oyakata]]),
       cyclePhase: "active_basho",
-      history: { ledger: [] } as unknown as WorldState["history"],
+      history: { ledger: [] },
     });
     const impact = phase06_narrative(world);
     const narrativeEvents = impact.events?.filter((e) => e.category === "narrative") ?? [];
@@ -259,7 +245,7 @@ describe("phase06_narrative — narrative agent surfacing", () => {
     const world = makeWorld({
       oyakata: new Map([["oyakata-1", oyakata]]),
       cyclePhase: "active_basho",
-      history: { ledger: [] } as unknown as WorldState["history"],
+      history: { ledger: [] },
     });
     const impact = phase06_narrative(world);
     const spotlightEvent = impact.events?.find(

@@ -4,11 +4,12 @@ import { join } from "path";
 import { SeededRNG, rngFromSeed, rngForWorld, setSeed, random } from "@/engine/core/rng";
 import { RNGRegistry } from "@/engine/core/RNGRegistry";
 import type { WorldState } from "@/engine/types/world";
+import { makeMockWorld } from "@tests/unit/engine/utils";
 
-const mockWorld: WorldState = {
+const mockWorld: WorldState = makeMockWorld({
   seed: "determinism-test-seed",
   calendar: { currentWeek: 7 },
-} as unknown as WorldState;
+});
 
 describe("RNG determinism — SeededRNG", () => {
   it("same seed produces identical float sequences", () => {
@@ -101,8 +102,8 @@ describe("RNG determinism — rngFromSeed", () => {
 
 describe("RNG determinism — rngForWorld", () => {
   it("same world state produces identical sequences", () => {
-    const world1 = { ...mockWorld, seed: "world-xyz" } as unknown as WorldState;
-    const world2 = { ...mockWorld, seed: "world-xyz" } as unknown as WorldState;
+    const world1: WorldState = { ...mockWorld, seed: "world-xyz" };
+    const world2: WorldState = { ...mockWorld, seed: "world-xyz" };
     const rng1 = rngForWorld(world1, "training", "week::5");
     const rng2 = rngForWorld(world2, "training", "week::5");
     const seq1 = Array.from({ length: 20 }, () => rng1.next());
@@ -111,8 +112,8 @@ describe("RNG determinism — rngForWorld", () => {
   });
 
   it("different world seeds produce different sequences", () => {
-    const world1 = { ...mockWorld, seed: "seed-A" } as unknown as WorldState;
-    const world2 = { ...mockWorld, seed: "seed-B" } as unknown as WorldState;
+    const world1: WorldState = { ...mockWorld, seed: "seed-A" };
+    const world2: WorldState = { ...mockWorld, seed: "seed-B" };
     const rng1 = rngForWorld(world1, "training", "week::5");
     const rng2 = rngForWorld(world2, "training", "week::5");
     expect(rng1.next()).not.toBe(rng2.next());
@@ -145,12 +146,12 @@ describe("RNG determinism — RNGRegistry", () => {
       ...mockWorld,
       seed: "train-seed",
       calendar: { currentWeek: 3 },
-    } as unknown as WorldState;
+    };
     const world2 = {
       ...mockWorld,
       seed: "train-seed",
       calendar: { currentWeek: 3 },
-    } as unknown as WorldState;
+    };
     const rng1 = RNGRegistry.getTrainingRNG(world1);
     const rng2 = RNGRegistry.getTrainingRNG(world2);
     expect(rng1.next()).toBe(rng2.next());
@@ -161,12 +162,12 @@ describe("RNG determinism — RNGRegistry", () => {
       ...mockWorld,
       seed: "scout-seed",
       calendar: { currentWeek: 5 },
-    } as unknown as WorldState;
+    };
     const world2 = {
       ...mockWorld,
       seed: "scout-seed",
       calendar: { currentWeek: 5 },
-    } as unknown as WorldState;
+    };
     const rng1 = RNGRegistry.getScoutingRNG(world1);
     const rng2 = RNGRegistry.getScoutingRNG(world2);
     expect(rng1.next()).toBe(rng2.next());

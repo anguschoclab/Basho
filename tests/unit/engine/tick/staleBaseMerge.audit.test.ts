@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { makeMockWorld, makeMockHeya, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockHeya, makeMockBasho, mockRikishi } from "@tests/unit/engine/utils";
+import { generateCandidate } from "@/engine/generation/CandidateGenerator";
+import { rngFromSeed } from "@/engine/core/rng";
+import { assertDefined } from "@tests/helpers/assertions";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { phase05_monthly_boundary } from "@/engine/tick/phases/phase05_monthly_boundary";
 import { phase01_week_candidate_pool } from "@/engine/tick/phases/phase01_week_candidate_pool";
@@ -46,17 +49,17 @@ describe("audit: stale-base snapshot merges", () => {
 
     const r = mockRikishi("r1", {
       heyaId: "h1",
-      rank: rank as never,
+      rank,
       division: "makuuchi",
-      economics: baseEconomics(1_000_000) as never,
+      economics: baseEconomics(1_000_000),
     });
     const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
     const world = makeMockWorld({
       rikishi: new Map([["r1", r]]),
       heyas: new Map([["h1", heya]]),
-      playerHeyaId: "h1" as never,
-      calendar: { month: 1, currentWeek: 5 } as never,
-      transientContext: { boundaries: { monthBoundary: true } } as never,
+      playerHeyaId: "h1",
+      calendar: { month: 1, currentWeek: 5 },
+      transientContext: { boundaries: { monthBoundary: true, yearBoundary: false } },
     });
 
     const resolved = resolveImpacts(world, [phase05_monthly_boundary(world)]);
@@ -84,17 +87,19 @@ describe("audit: stale-base snapshot merges", () => {
           stocks: {
             m1: {
               id: "m1",
+              name: "Test Share",
               status: "available",
               askingPrice: 3_000_000,
-              prestigeTier: "standard",
+              prestigeTier: "modest",
               ownerId: "old",
+              holderId: "old",
             },
           },
           history: [],
-        } as never,
+        },
       },
     });
-    const impact = buyMyoseki(world, "npc" as never, "npc" as never, "m1" as never);
+    const impact = buyMyoseki(world, "npc", "npc", "m1");
     const resolved = resolveImpacts(world, [impact]);
     // Stock transfers AND the buyer is debited — before the fix, NPCs paid nothing.
     expect(resolved.economy.myosekiMarket!.stocks["m1"].ownerId).toBe("npc");
@@ -103,12 +108,17 @@ describe("audit: stale-base snapshot merges", () => {
 
   it("phase01_week_candidate_pool preserves NPC interest suitors after the weekly tick", () => {
     const candidate: TalentCandidate = {
-      candidateId: "c1" as never,
+      ...generateCandidate({
+        id: "c1",
+        rng: rngFromSeed("stale-base-c1", "test", "candidate"),
+        currentYear: 2024,
+        poolType: "high_school",
+      }),
       availabilityState: "available",
       talentSeed: 95,
-    } as never;
+    };
     const world = makeMockWorld({
-      playerHeyaId: "player" as never,
+      playerHeyaId: "player",
       heyas: new Map([
         ["player", makeMockHeya("player", { reputation: 50 })],
         ["npc", makeMockHeya("npc", { reputation: 100 })],
@@ -116,21 +126,91 @@ describe("audit: stale-base snapshot merges", () => {
       week: 3,
       recruitment: {
         talentPool: {
+          version: "1.0.0",
+          lastYearlyRefreshYear: 2024,
           candidates: { c1: candidate },
           pools: {
-            high_school: { candidatesVisible: ["c1"], candidatesHidden: [] },
-            university: { candidatesVisible: [], candidatesHidden: [] },
-            foreign: { candidatesVisible: [], candidatesHidden: [] },
+            high_school: {
+              poolId: "high_school",
+              poolType: "high_school",
+              refreshCadence: "yearly",
+              populationCap: 50,
+              hiddenReserveCap: 20,
+              lastRefreshWeek: 0,
+              scarcityBand: "normal",
+              qualityBand: "normal",
+              candidatesVisible: ["c1"],
+              candidatesHidden: [],
+            },
+            university: {
+              poolId: "university",
+              poolType: "university",
+              refreshCadence: "yearly",
+              populationCap: 50,
+              hiddenReserveCap: 20,
+              lastRefreshWeek: 0,
+              scarcityBand: "normal",
+              qualityBand: "normal",
+              candidatesVisible: [],
+              candidatesHidden: [],
+            },
+            foreign: {
+              poolId: "foreign",
+              poolType: "foreign",
+              refreshCadence: "yearly",
+              populationCap: 50,
+              hiddenReserveCap: 20,
+              lastRefreshWeek: 0,
+              scarcityBand: "normal",
+              qualityBand: "normal",
+              candidatesVisible: [],
+              candidatesHidden: [],
+            },
           },
-        } as never,
+        },
         candidatePool: {
+          version: "1.0.0",
+          lastYearlyRefreshYear: 2024,
           candidates: {},
           pools: {
-            high_school: { candidatesVisible: [], candidatesHidden: [] },
-            university: { candidatesVisible: [], candidatesHidden: [] },
-            foreign: { candidatesVisible: [], candidatesHidden: [] },
+            high_school: {
+              poolId: "high_school",
+              poolType: "high_school",
+              refreshCadence: "yearly",
+              populationCap: 50,
+              hiddenReserveCap: 20,
+              lastRefreshWeek: 0,
+              scarcityBand: "normal",
+              qualityBand: "normal",
+              candidatesVisible: [],
+              candidatesHidden: [],
+            },
+            university: {
+              poolId: "university",
+              poolType: "university",
+              refreshCadence: "yearly",
+              populationCap: 50,
+              hiddenReserveCap: 20,
+              lastRefreshWeek: 0,
+              scarcityBand: "normal",
+              qualityBand: "normal",
+              candidatesVisible: [],
+              candidatesHidden: [],
+            },
+            foreign: {
+              poolId: "foreign",
+              poolType: "foreign",
+              refreshCadence: "yearly",
+              populationCap: 50,
+              hiddenReserveCap: 20,
+              lastRefreshWeek: 0,
+              scarcityBand: "normal",
+              qualityBand: "normal",
+              candidatesVisible: [],
+              candidatesHidden: [],
+            },
           },
-        } as never,
+        },
       },
       economy: {},
     });
@@ -147,16 +227,30 @@ describe("audit: stale-base snapshot merges", () => {
     const heya = makeMockHeya("h1", {
       welfareState: {
         welfareRisk: 90,
+        activeDiet: "maintenance",
         complianceState: "watch",
         weeksInState: 99,
         morale: 50,
-      } as never,
+      },
     });
     const world = makeMockWorld({
       heyas: new Map([["h1", heya]]),
-      calendar: { currentWeek: 2 } as never,
+      calendar: { currentWeek: 2 },
       week: 2,
-      economy: { mediaState: { headlines: [], heyaPressure: {}, mediaHeat: {} } as never },
+      economy: { mediaState: {
+        version: "1.0.0",
+        headlines: [],
+        mediaHeat: {},
+        heyaPressure: {},
+        bashoStreaks: {},
+        streakHeadlinesFired: {},
+        promoWatchFired: {},
+        retirementWatchFired: {},
+        titleRaceDayFired: {},
+        injuryWithdrawalFired: {},
+        mediaHeatHistory: {},
+        absenceAnnouncements: [],
+      } },
     });
 
     const resolved = resolveImpacts(world, [phase01_week_welfare(world)]);
@@ -171,17 +265,31 @@ describe("audit: stale-base snapshot merges", () => {
     const heya = makeMockHeya("h1", {
       welfareState: {
         welfareRisk: 10,
+        activeDiet: "maintenance",
         complianceState: "investigation",
         weeksInState: 1,
         morale: 50,
         investigation: { openedWeek: 1, severity: "low", triggers: [], progress: 40 },
-      } as never,
+      },
     });
     const world = makeMockWorld({
       heyas: new Map([["h1", heya]]),
-      calendar: { currentWeek: 2 } as never,
+      calendar: { currentWeek: 2 },
       week: 2,
-      economy: { mediaState: { headlines: [], heyaPressure: {}, mediaHeat: {} } as never },
+      economy: { mediaState: {
+        version: "1.0.0",
+        headlines: [],
+        mediaHeat: {},
+        heyaPressure: {},
+        bashoStreaks: {},
+        streakHeadlinesFired: {},
+        promoWatchFired: {},
+        retirementWatchFired: {},
+        titleRaceDayFired: {},
+        injuryWithdrawalFired: {},
+        mediaHeatHistory: {},
+        absenceAnnouncements: [],
+      } },
     });
     phase01_week_welfare(world);
     // The phase must not write into the live nested object.
@@ -198,13 +306,13 @@ describe("audit: stale-base snapshot merges", () => {
         severity: "minor",
         weeksRemaining: 3,
         isInjured: true,
-      } as never,
+      },
     });
     const world = makeMockWorld({
       rikishi: new Map([["r1", r]]),
       heyas: new Map([["h1", makeMockHeya("h1", { rikishiIds: ["r1"] })]]),
       week: 4,
-      calendar: { currentWeek: 4 } as never,
+      calendar: { currentWeek: 4 },
     });
     phase01_week_health(world);
     // Partial recovery ticks must not decrement the live nested object.
@@ -217,13 +325,48 @@ describe("audit: stale-base snapshot merges", () => {
       week: 2,
       recruitment: {
         talentPool: {
+          version: "1.0.0",
+          lastYearlyRefreshYear: 2024,
           candidates: {},
           pools: {
-            high_school: { candidatesVisible: [], candidatesHidden: ["a", "b", "c"] },
-            university: { candidatesVisible: [], candidatesHidden: [] },
-            foreign: { candidatesVisible: [], candidatesHidden: [] },
+            high_school: {
+              poolId: "high_school",
+              poolType: "high_school",
+              refreshCadence: "yearly",
+              populationCap: 50,
+              hiddenReserveCap: 20,
+              lastRefreshWeek: 0,
+              scarcityBand: "normal",
+              qualityBand: "normal",
+              candidatesVisible: [],
+              candidatesHidden: ["a", "b", "c"],
+            },
+            university: {
+              poolId: "university",
+              poolType: "university",
+              refreshCadence: "yearly",
+              populationCap: 50,
+              hiddenReserveCap: 20,
+              lastRefreshWeek: 0,
+              scarcityBand: "normal",
+              qualityBand: "normal",
+              candidatesVisible: [],
+              candidatesHidden: [],
+            },
+            foreign: {
+              poolId: "foreign",
+              poolType: "foreign",
+              refreshCadence: "yearly",
+              populationCap: 50,
+              hiddenReserveCap: 20,
+              lastRefreshWeek: 0,
+              scarcityBand: "normal",
+              qualityBand: "normal",
+              candidatesVisible: [],
+              candidatesHidden: [],
+            },
           },
-        } as never,
+        },
       },
       economy: {},
     });
@@ -241,14 +384,14 @@ describe("audit: stale-base snapshot merges", () => {
       heyaId: "h1",
       injured: true,
       injuryWeeksRemaining: 2,
-      currentInjury: { weekOccurred: 7, area: "knee" } as never,
+      currentInjury: { id: "inj-1", severity: "moderate", type: "sprain", weeksOut: 2, weekOccurred: 7, area: "knee" },
     });
     const world = makeMockWorld({
       rikishi: new Map([["r1", r]]),
       week: 7,
-      currentBasho: { day: 9 } as never,
       cyclePhase: "active_basho",
     });
+    world.competition.basho = makeMockBasho({ day: 9 });
     const impact = withdrawRikishi(world, "r1");
     const ev = impact.events?.find((e) => e.type === "LIFECYCLE_EVENT");
     // weekOccurred 7 === world.week 7 → in-bout injury. The old code compared

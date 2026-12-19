@@ -50,8 +50,8 @@ describe("V16-B04 yearly-boundary age", () => {
       seed: "v16-b04",
       rikishi: new Map([["r-age", r]]),
       activeRikishiIds: new Set(["r-age"]),
-      transientContext: { boundaries: { yearBoundary: true } } as never,
-      hallOfFame: { inductees: [], inducted: {} } as never,
+      transientContext: { boundaries: { monthBoundary: false, yearBoundary: true } },
+      hallOfFame: { version: "1.0.0", inductees: [], inducted: {}, lastProcessedYear: 0 },
       history: [],
     });
     const impact = phase06_yearly_boundary(world);
@@ -67,8 +67,8 @@ describe("V16-B04 yearly-boundary age", () => {
 describe("V16-B16 merger excludes player heya", () => {
   it("findMergerTarget never returns the player's heya — fallback picks the NPC even at 30 roster", async () => {
     const { findMergerTarget } = await import("@/engine/economy/mergers");
-    const player = makeMockHeya("h-player", { prestigeBand: "struggling" as never });
-    const npc = makeMockHeya("h-npc", { prestigeBand: "struggling" as never });
+    const player = makeMockHeya("h-player", { prestigeBand: "struggling" });
+    const npc = makeMockHeya("h-npc", { prestigeBand: "struggling" });
     const src = makeMockHeya("h-src");
     // No roster cap anymore — a packed NPC stable remains a valid merger
     // target; the invariant under test is simply "never the player's heya".
@@ -107,7 +107,7 @@ describe("V16-B17 GlobalCup wasPlayerChampion", () => {
       week: 1,
       heyas: new Map([["player-heya", makeMockHeya("player-heya")]]),
       rikishi: new Map([["champ", winner]]),
-      chronicle: { globalCups: [] } as never,
+      chronicle: { eraLabels: [], topChampions: [], greatestRivalries: [], globalCups: [] },
     });
     const builder = createImpactBuilder("test");
     // Buggy: winnerId === world.playerHeyaId (rikishiId vs heyaId) → always false.
@@ -142,18 +142,11 @@ describe("V16-B12b talent-pool materialization roster", () => {
     const c2 = MockFactory.createCandidate("cand-2");
     const world = makeMockWorld({
       heyas: new Map([["npc-heya", heya]]),
-      recruitment: {
-        talentPool: {
-          candidates: { "cand-1": c1, "cand-2": c2 },
-          pools: {
-            high_school: { candidatesVisible: ["cand-1", "cand-2"], candidatesHidden: [] } as never,
-            university: { candidatesVisible: [], candidatesHidden: [] } as never,
-            foreign: { candidatesVisible: [], candidatesHidden: [] } as never,
-          },
-        } as never,
-      },
       economy: {},
     });
+    world.recruitment.talentPool = MockFactory.createTalentPool();
+    world.recruitment.talentPool.candidates = { "cand-1": c1, "cand-2": c2 };
+    world.recruitment.talentPool.pools.high_school.candidatesVisible.push("cand-1", "cand-2");
 
     const impact = fillVacanciesForNPC(world, { "npc-heya": 2 });
 
@@ -265,7 +258,7 @@ describe("V16-B49 TournamentSimulator isolation", () => {
     const mk = (id: string) =>
       mockRikishi(id, {
         division: "makuuchi",
-        divisionRecords: { makuuchi: { wins: 0, losses: 0 } } as never,
+        divisionRecords: { makuuchi: { wins: 0, losses: 0 } },
       });
     const ids = Array.from({ length: 10 }, (_, i) => `r${i}`);
     const world = makeMockWorld({

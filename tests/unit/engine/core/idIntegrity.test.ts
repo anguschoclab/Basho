@@ -17,6 +17,7 @@ import {
 } from "@/engine/core/idIntegrity";
 import { makeMockWorld, mockRikishi, makeMockHeya } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { Staff } from "@/engine/types/staff";
 import type { Heya } from "@/engine/types/heya";
@@ -98,7 +99,10 @@ describe("validateWorldIdIntegrity — clean world", () => {
 describe("validateWorldIdIntegrity — entity map key consistency", () => {
   it("flags an entity whose id does not match its map key", () => {
     const world = makeCleanWorld();
-    world.training.heyaStates = new Map([["wrong-key", { heyaId: "h1" } as never]]);
+    world.training.heyaStates = malformedInput<WorldState["training"]["heyaStates"]>(
+      new Map([["wrong-key", { heyaId: "h1" }]]),
+      "deliberately malformed input — id-integrity audit must flag this defect"
+    );
     expect(
       hasViolation(validateWorldIdIntegrity(world), "key_mismatch", "trainingState", "wrong-key")
     ).toBe(true);
@@ -270,7 +274,10 @@ describe("validateWorldIdIntegrity — dangling references", () => {
 describe("validateWorldIdIntegrity — pooled arrays", () => {
   it("flags duplicate ids in world.history", () => {
     const world = makeCleanWorld();
-    world.history.ledger = [{ id: "basho-1" }, { id: "basho-1" }] as never;
+    world.history.ledger = malformedInput<WorldState["history"]["ledger"]>(
+      [{ id: "basho-1" }, { id: "basho-1" }],
+      "deliberately malformed input — id-integrity audit must flag this defect"
+    );
     expect(
       hasViolation(validateWorldIdIntegrity(world), "duplicate_id", "history", "basho-1")
     ).toBe(true);
@@ -286,7 +293,10 @@ describe("validateWorldIdIntegrity — pooled arrays", () => {
 
   it("flags duplicate ids in pendingDecisions", () => {
     const world = makeCleanWorld();
-    world.decisions.pendingDecisions = [{ id: "d1" }, { id: "d1" }] as never;
+    world.decisions.pendingDecisions = malformedInput<WorldState["decisions"]["pendingDecisions"]>(
+      [{ id: "d1" }, { id: "d1" }],
+      "deliberately malformed input — id-integrity audit must flag this defect"
+    );
     expect(
       hasViolation(validateWorldIdIntegrity(world), "duplicate_id", "pendingDecisions", "d1")
     ).toBe(true);
@@ -294,8 +304,14 @@ describe("validateWorldIdIntegrity — pooled arrays", () => {
 
   it("flags duplicate ids in gyojiPool and shimpanPool", () => {
     const world = makeCleanWorld();
-    world.gyojiPool = [{ id: "g1" }, { id: "g1" }] as never;
-    world.shimpanPool = [{ id: "s1" }, { id: "s1" }] as never;
+    world.gyojiPool = malformedInput<WorldState["gyojiPool"]>(
+      [{ id: "g1" }, { id: "g1" }],
+      "deliberately malformed input — id-integrity audit must flag this defect"
+    );
+    world.shimpanPool = malformedInput<WorldState["shimpanPool"]>(
+      [{ id: "s1" }, { id: "s1" }],
+      "deliberately malformed input — id-integrity audit must flag this defect"
+    );
     const violations = validateWorldIdIntegrity(world);
     expect(hasViolation(violations, "duplicate_id", "gyojiPool", "g1")).toBe(true);
     expect(hasViolation(violations, "duplicate_id", "shimpanPool", "s1")).toBe(true);
@@ -303,7 +319,10 @@ describe("validateWorldIdIntegrity — pooled arrays", () => {
 
   it("flags a dangling awardLog winnerId", () => {
     const world = makeCleanWorld();
-    world.history.awardLog = [{ winnerId: "ghost" }] as never;
+    world.history.awardLog = malformedInput<WorldState["history"]["awardLog"]>(
+      [{ winnerId: "ghost" }],
+      "deliberately malformed input — id-integrity audit must flag this defect"
+    );
     expect(hasViolation(validateWorldIdIntegrity(world), "dangling_ref", "awardLog", "ghost")).toBe(
       true
     );
@@ -327,10 +346,13 @@ describe("validateWorldIdIntegrity — pooled arrays", () => {
 
   it("flags duplicate ids and dangling refs in pendingRikishiRequests", () => {
     const world = makeCleanWorld();
-    world.decisions.pendingRikishiRequests = [
-      { id: "q1", rikishiId: "r1", heyaId: "h1" },
-      { id: "q1", rikishiId: "ghost", heyaId: "ghost2" },
-    ] as never;
+    world.decisions.pendingRikishiRequests = malformedInput<WorldState["decisions"]["pendingRikishiRequests"]>(
+      [
+        { id: "q1", rikishiId: "r1", heyaId: "h1" },
+        { id: "q1", rikishiId: "ghost", heyaId: "ghost2" },
+      ],
+      "deliberately malformed input — id-integrity audit must flag this defect"
+    );
     const violations = validateWorldIdIntegrity(world);
     expect(hasViolation(violations, "duplicate_id", "pendingRikishiRequests", "q1")).toBe(true);
     expect(hasViolation(violations, "dangling_ref", "pendingRikishiRequests", "ghost")).toBe(true);
@@ -338,10 +360,13 @@ describe("validateWorldIdIntegrity — pooled arrays", () => {
 
   it("flags duplicate exhibition ids and dangling heya refs", () => {
     const world = makeCleanWorld();
-    world.competition.pendingExhibitions = [
-      { id: "ex1", heyaId: "h1" },
-      { id: "ex1", heyaId: "ghost" },
-    ] as never;
+    world.competition.pendingExhibitions = malformedInput<WorldState["competition"]["pendingExhibitions"]>(
+      [
+        { id: "ex1", heyaId: "h1" },
+        { id: "ex1", heyaId: "ghost" },
+      ],
+      "deliberately malformed input — id-integrity audit must flag this defect"
+    );
     const violations = validateWorldIdIntegrity(world);
     expect(hasViolation(violations, "duplicate_id", "pendingExhibitions", "ex1")).toBe(true);
     expect(hasViolation(violations, "dangling_ref", "pendingExhibitions", "ghost")).toBe(true);
@@ -540,7 +565,7 @@ describe("validateWorldIdIntegrity — nested structures", () => {
 
   it("flags duplicate boutIds and dangling standings keys in currentBasho", () => {
     const world = makeCleanWorld();
-    world.competition.basho = {
+    const bashoFixture = {
       id: "b1",
       matches: [
         { boutId: "m1", eastRikishiId: "r1", westRikishiId: "r2" },
@@ -550,7 +575,11 @@ describe("validateWorldIdIntegrity — nested structures", () => {
         ["r1", { wins: 1, losses: 0 }],
         ["ghost", { wins: 0, losses: 1 }],
       ]),
-    } as never;
+    };
+    world.competition.basho = malformedInput<WorldState["competition"]["basho"]>(
+      bashoFixture,
+      "deliberately malformed input — id-integrity audit must flag this defect"
+    );
     const violations = validateWorldIdIntegrity(world);
     expect(hasViolation(violations, "duplicate_id", "currentBasho.matches", "m1")).toBe(true);
     expect(hasViolation(violations, "dangling_ref", "currentBasho.standings", "ghost")).toBe(true);
@@ -590,7 +619,10 @@ describe("validateWorldIdIntegrity — nested structures", () => {
       closedAtYear: 2024,
       mergedInto: "ghost-target",
     };
-    world.closedHeyas = new Map([["closed1", closed as never]]);
+    world.closedHeyas = malformedInput<WorldState["closedHeyas"]>(
+      new Map([["closed1", closed]]),
+      "deliberately malformed input — id-integrity audit must flag this defect"
+    );
     const violations = validateWorldIdIntegrity(world);
     // r1 is on both the active roster and the closed record — allowed
     expect(hasViolation(violations, "duplicate_id", "heya.rikishiIds", "r1")).toBe(false);
@@ -599,7 +631,7 @@ describe("validateWorldIdIntegrity — nested structures", () => {
 
   it("flags duplicate almanacSnapshots for the same basho and dangling snapshot rikishiIds", () => {
     const world = makeCleanWorld();
-    world.history.almanacSnapshots = [
+    const snapshotsFixture = [
       {
         year: 2025,
         bashoNumber: 1,
@@ -609,7 +641,11 @@ describe("validateWorldIdIntegrity — nested structures", () => {
         retirements: [],
       },
       { year: 2025, bashoNumber: 1, promotions: [], demotions: [], retirements: [] },
-    ] as never;
+    ];
+    world.history.almanacSnapshots = malformedInput<WorldState["history"]["almanacSnapshots"]>(
+      snapshotsFixture,
+      "deliberately malformed input — id-integrity audit must flag this defect"
+    );
     const violations = validateWorldIdIntegrity(world);
     expect(hasViolation(violations, "duplicate_id", "almanacSnapshots", "2025-1")).toBe(true);
     expect(hasViolation(violations, "dangling_ref", "almanacSnapshots", "ghost")).toBe(true);

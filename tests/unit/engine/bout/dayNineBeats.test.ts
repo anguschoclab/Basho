@@ -17,7 +17,8 @@ import { buildBoutResultV2 } from "@/engine/bout/physics/resultBuilders";
 import { applyBoutResult } from "@/engine/bout/boutResultApplier";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { mockCareerSnapshot, mockRikishi } from "@tests/unit/engine/utils";
+import type { PbpTag } from "@/engine/bout/narrative/pbpTypes";
 import { makeBoutResult, makeBoutWorld } from "@tests/helpers/boutTestHelpers";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { BashoName, BoutResult, MatchSchedule } from "@/engine/types/basho";
@@ -79,14 +80,14 @@ function stWithPush(): EngineStateV2 {
   } as unknown as EngineStateV2;
 }
 
-const boutCtx = { id: "bout-1", day: 9 } as never;
+const boutCtx = { id: "bout-1", day: 9, rikishiEastId: "r-east", rikishiWestId: "r-west" };
 
 function gripResultRikishi(id: string, pref: "migi" | "hidari" | "none"): Rikishi {
   return mockRikishi(id, {
     shikona: id,
     division: "makuuchi",
     rank: "maegashira",
-    combatProfile: { preferredGrip: pref, preferredGripDepth: "standard" } as never,
+    combatProfile: { preferredGrip: pref, preferredGripDepth: "standard" },
   });
 }
 
@@ -140,8 +141,8 @@ function narrate(
   return result;
 }
 
-const tagged = (r: BoutResult, tag: string) =>
-  (r.pbpLines ?? []).filter((l) => l.tags?.includes(tag as never)).map((l) => l.text);
+const tagged = (r: BoutResult, tag: PbpTag) =>
+  (r.pbpLines ?? []).filter((l) => l.tags?.includes(tag)).map((l) => l.text);
 
 function pair(meetings: number, aWins = 3, bWins = meetings - aWins): RivalriesState {
   return {
@@ -161,7 +162,7 @@ function pair(meetings: number, aWins = 3, bWins = meetings - aWins): RivalriesS
         tone: "public_hype",
         triggers: {},
         sameHeya: false,
-      } as never,
+      },
     },
   };
 }
@@ -207,7 +208,7 @@ describe("buildBoutResultV2 — winnerGrip + gripSecured", () => {
       boutCtx,
       east,
       west,
-      stWithBelt(belt({ westRight: { isInside: true } as never })),
+      stWithBelt(belt({ westRight: { armReach: 0.7, isInside: true, leverArm: 0.3, gripStrength: 0.8, isBlocked: false } })),
       "east",
       "yorikiri",
       []
@@ -406,7 +407,7 @@ describe("pre_bout.division_split", () => {
       divisionRecords: {
         makuuchi: { wins: 3, losses: 12 },
         juryo: { wins: 25, losses: 10 },
-      } as never,
+      },
     });
     const west = mockRikishi("r-west", { division: "makuuchi" });
     const world = makeBoutWorld(east, west) as FullWorld;
@@ -421,7 +422,7 @@ describe("pre_bout.division_split", () => {
       divisionRecords: {
         makuuchi: { wins: 30, losses: 15 },
         juryo: { wins: 25, losses: 10 },
-      } as never,
+      },
     });
     const west = mockRikishi("r-west", { division: "makuuchi" });
     const world = makeBoutWorld(east, west) as FullWorld;
@@ -434,7 +435,7 @@ describe("pre_bout.meeting_milestone", () => {
     const east = mockRikishi("r-east", { division: "makuuchi" });
     const west = mockRikishi("r-west", { division: "makuuchi" });
     const world = makeBoutWorld(east, west, {
-      rivalriesState: pair(29) as never,
+      rivalriesState: pair(29),
     }) as FullWorld;
     const result = narrate(east, west, world);
     const lines = tagged(result, "meeting_milestone");
@@ -446,7 +447,7 @@ describe("pre_bout.meeting_milestone", () => {
     const east = mockRikishi("r-east", { division: "makuuchi" });
     const west = mockRikishi("r-west", { division: "makuuchi" });
     const world = makeBoutWorld(east, west, {
-      rivalriesState: pair(28) as never,
+      rivalriesState: pair(28),
     }) as FullWorld;
     expect(tagged(narrate(east, west, world), "meeting_milestone")).toEqual([]);
   });
@@ -490,7 +491,7 @@ describe("pre_bout.first_top_division", () => {
     });
     const west = mockRikishi("r-west", { division: "makuuchi" });
     const world = makeBoutWorld(east, west, {
-      rivalriesState: pair(3, 2, 1) as never,
+      rivalriesState: pair(3, 2, 1),
     }) as FullWorld;
     const result = narrate(east, west, world);
     expect(tagged(result, "first_top_division").length).toBeGreaterThan(0);
@@ -514,7 +515,7 @@ describe("pre_bout.first_top_division", () => {
     });
     const west = mockRikishi("r-west", { division: "makuuchi" });
     const world = makeBoutWorld(east, west, {
-      rivalriesState: pair(4, 3, 1) as never,
+      rivalriesState: pair(4, 3, 1),
     }) as FullWorld;
     expect(tagged(narrate(east, west, world), "first_top_division")).toEqual([]);
   });
@@ -541,25 +542,12 @@ describe("pre_bout sanyaku arcs", () => {
       currentBashoWins: 5,
       currentBashoLosses: 3,
       careerHistory: [
-        {
-          bashoId: "b0",
-          year: 2024,
-          month: 5,
-          bashoName: "natsu",
-          rank: "sekiwake",
-          division: "makuuchi",
-          rankNumber: 1,
-          side: "east",
-          wins: 8,
-          losses: 7,
-          absences: 0,
-          isYusho: false,
-          isJunYusho: false,
-          specialPrizes: { shukunsho: false, kantosho: false, ginosho: false },
-          weight: 150,
-          momentum: 0,
-        },
-      ] as never,
+          mockCareerSnapshot({
+            year: 2024, month: 5, bashoName: "natsu",
+            rank: "sekiwake", division: "makuuchi", rankNumber: 1, side: "east",
+            wins: 8, losses: 7,
+          }),
+        ],
     });
     const west = mockRikishi("r-west", { division: "makuuchi" });
     const world = makeBoutWorld(east, west) as FullWorld;
@@ -574,25 +562,12 @@ describe("pre_bout sanyaku arcs", () => {
       currentBashoWins: 5,
       currentBashoLosses: 3,
       careerHistory: [
-        {
-          bashoId: "b0",
-          year: 2024,
-          month: 5,
-          bashoName: "natsu",
-          rank: "maegashira",
-          division: "makuuchi",
-          rankNumber: 4,
-          side: "east",
-          wins: 8,
-          losses: 7,
-          absences: 0,
-          isYusho: false,
-          isJunYusho: false,
-          specialPrizes: { shukunsho: false, kantosho: false, ginosho: false },
-          weight: 150,
-          momentum: 0,
-        },
-      ] as never,
+          mockCareerSnapshot({
+            year: 2024, month: 5, bashoName: "natsu",
+            rank: "maegashira", division: "makuuchi", rankNumber: 4, side: "east",
+            wins: 8, losses: 7,
+          }),
+        ],
     });
     const west = mockRikishi("r-west", { division: "makuuchi" });
     const world = makeBoutWorld(east, west) as FullWorld;

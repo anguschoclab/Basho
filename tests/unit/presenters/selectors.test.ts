@@ -10,24 +10,20 @@ import {
 } from "@/presenters/selectors";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { mockRikishi, makeMockWorld } from "@tests/unit/engine/utils";
 
 describe("selectKadobanRikishi", () => {
   it("should return an empty array if world.competition.ozekiKadoban is undefined", () => {
-    const world = {
-      competition: { ozekiKadoban: undefined },
-      rikishi: new Map(),
-    } as unknown as WorldState;
+    const world = makeMockWorld({ rikishi: new Map() });
+    world.competition.ozekiKadoban = undefined;
 
     const result = selectKadobanRikishi(world);
     expect(result).toEqual([]);
   });
 
   it("should return an empty array if world.competition.ozekiKadoban is empty", () => {
-    const world = {
-      competition: { ozekiKadoban: {} },
-      rikishi: new Map(),
-    } as unknown as WorldState;
+    const world = makeMockWorld({ rikishi: new Map() });
+    world.competition.ozekiKadoban = {};
 
     const result = selectKadobanRikishi(world);
     expect(result).toEqual([]);
@@ -43,15 +39,11 @@ describe("selectKadobanRikishi", () => {
     rikishiMap.set("r2", r2);
     rikishiMap.set("r3", r3);
 
-    const world = {
-      competition: {
-        ozekiKadoban: {
-          r1: true,
-          r3: true,
-        },
-      },
-      rikishi: rikishiMap,
-    } as unknown as WorldState;
+    const world = makeMockWorld({ rikishi: rikishiMap });
+    world.competition.ozekiKadoban = {
+          r1: { isKadoban: true, consecutiveMakeKoshi: 1 },
+          r3: { isKadoban: true, consecutiveMakeKoshi: 1 },
+        };
 
     const result = selectKadobanRikishi(world);
     expect(result).toHaveLength(2);
@@ -66,15 +58,11 @@ describe("selectKadobanRikishi", () => {
     const rikishiMap = new Map<string, Rikishi>();
     rikishiMap.set("r1", r1);
 
-    const world = {
-      competition: {
-        ozekiKadoban: {
-          r1: true,
-          missing_id: true,
-        },
-      },
-      rikishi: rikishiMap,
-    } as unknown as WorldState;
+    const world = makeMockWorld({ rikishi: rikishiMap });
+    world.competition.ozekiKadoban = {
+          r1: { isKadoban: true, consecutiveMakeKoshi: 1 },
+          missing_id: { isKadoban: true, consecutiveMakeKoshi: 1 },
+        };
 
     const result = selectKadobanRikishi(world);
     expect(result).toHaveLength(1);
@@ -87,14 +75,10 @@ describe("selectKadobanRikishi", () => {
     const rikishiMap = new Map<string, Rikishi>();
     rikishiMap.set("r1", r1);
 
-    const world = {
-      competition: {
-        ozekiKadoban: {
-          r1: true,
-        },
-      },
-      rikishi: rikishiMap,
-    } as unknown as WorldState;
+    const world = makeMockWorld({ rikishi: rikishiMap });
+    world.competition.ozekiKadoban = {
+          r1: { isKadoban: true, consecutiveMakeKoshi: 1 },
+        };
 
     const result1 = selectKadobanRikishi(world);
     const result2 = selectKadobanRikishi(world);
@@ -106,18 +90,14 @@ describe("selectKadobanRikishi", () => {
 
 describe("selectPromotionCandidates", () => {
   it("should return an empty array if there are no rikishi", () => {
-    const world = {
-      rikishi: new Map(),
-    } as unknown as WorldState;
+    const world = makeMockWorld({ rikishi: new Map() });
 
     const result = selectPromotionCandidates(world);
     expect(result).toEqual([]);
   });
 
   it("should return an empty array if world.rikishi is missing", () => {
-    const world = {
-      rikishi: undefined,
-    } as unknown as WorldState;
+    const world = makeMockWorld({ rikishi: undefined });
 
     const result = selectPromotionCandidates(world);
     expect(result).toEqual([]);
@@ -137,9 +117,7 @@ describe("selectPromotionCandidates", () => {
     rikishiMap.set("r4", r4);
     rikishiMap.set("r5", r5);
 
-    const world = {
-      rikishi: rikishiMap,
-    } as unknown as WorldState;
+    const world = makeMockWorld({ rikishi: rikishiMap });
 
     const result = selectPromotionCandidates(world);
     expect(result).toEqual([r1, r2]);
@@ -151,9 +129,7 @@ describe("selectPromotionCandidates", () => {
     const rikishiMap = new Map<string, Rikishi>();
     rikishiMap.set("r1", r1);
 
-    const world = {
-      rikishi: rikishiMap,
-    } as unknown as WorldState;
+    const world = makeMockWorld({ rikishi: rikishiMap });
 
     const result1 = selectPromotionCandidates(world);
     const result2 = selectPromotionCandidates(world);
@@ -165,18 +141,14 @@ describe("selectPromotionCandidates", () => {
 
 describe("selectYokozunaCandidates", () => {
   it("should return an empty array if there are no rikishi", () => {
-    const world = {
-      rikishi: new Map(),
-    } as unknown as WorldState;
+    const world = makeMockWorld({ rikishi: new Map() });
 
     const result = selectYokozunaCandidates(world);
     expect(result).toEqual([]);
   });
 
   it("should return an empty array if world.rikishi is missing", () => {
-    const world = {
-      rikishi: undefined,
-    } as unknown as WorldState;
+    const world = makeMockWorld({ rikishi: undefined });
 
     const result = selectYokozunaCandidates(world);
     expect(result).toEqual([]);
@@ -194,9 +166,7 @@ describe("selectYokozunaCandidates", () => {
     rikishiMap.set("r3", r3);
     rikishiMap.set("r4", r4);
 
-    const world = {
-      rikishi: rikishiMap,
-    } as unknown as WorldState;
+    const world = makeMockWorld({ rikishi: rikishiMap });
 
     const result = selectYokozunaCandidates(world);
     expect(result).toEqual([r1]);
@@ -208,9 +178,7 @@ describe("selectYokozunaCandidates", () => {
     const rikishiMap = new Map<string, Rikishi>();
     rikishiMap.set("r1", r1);
 
-    const world = {
-      rikishi: rikishiMap,
-    } as unknown as WorldState;
+    const world = makeMockWorld({ rikishi: rikishiMap });
 
     const result1 = selectYokozunaCandidates(world);
     const result2 = selectYokozunaCandidates(world);
@@ -222,10 +190,8 @@ describe("selectYokozunaCandidates", () => {
 
 describe("selectRecentEvents", () => {
   it("should return empty buckets if there are no events", () => {
-    const world = {
-      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-      week: 10,
-    } as unknown as WorldState;
+    const world = makeMockWorld({ week: 10 });
+    world.narrative.events = { version: "1.0.0" as const, log: [], dedupe: {} };
 
     const result = selectRecentEvents(world);
     expect(result).toEqual({
@@ -246,15 +212,14 @@ describe("selectRecentEvents", () => {
   });
 
   it("should filter out events older than thisWeek - 1", () => {
-    const world = {
-      narrative: {
-        events: {
+    const world = makeMockWorld({ week: 10 });
+    world.narrative.events = {
           log: [
             {
               id: "e1",
               category: "media",
               week: 8,
-              type: "TEST",
+              type: "FINANCIAL_ALERT",
               year: 2025,
               phase: "weekly",
               importance: "minor",
@@ -267,7 +232,7 @@ describe("selectRecentEvents", () => {
               id: "e2",
               category: "media",
               week: 9,
-              type: "TEST",
+              type: "FINANCIAL_ALERT",
               year: 2025,
               phase: "weekly",
               importance: "minor",
@@ -280,7 +245,7 @@ describe("selectRecentEvents", () => {
               id: "e3",
               category: "media",
               week: 10,
-              type: "TEST",
+              type: "FINANCIAL_ALERT",
               year: 2025,
               phase: "weekly",
               importance: "minor",
@@ -293,7 +258,7 @@ describe("selectRecentEvents", () => {
               id: "e4",
               category: "media",
               week: 11,
-              type: "TEST",
+              type: "FINANCIAL_ALERT",
               year: 2025,
               phase: "weekly",
               importance: "minor",
@@ -305,10 +270,7 @@ describe("selectRecentEvents", () => {
           ],
           dedupe: {},
           version: "1.0.0",
-        },
-      },
-      week: 10,
-    } as unknown as WorldState;
+        };
 
     const result = selectRecentEvents(world);
     expect(result.media).toHaveLength(2);
@@ -316,14 +278,13 @@ describe("selectRecentEvents", () => {
   });
 
   it("should correctly categorize events based on category and type", () => {
-    const world = {
-      narrative: {
-        events: {
+    const world = makeMockWorld({ week: 10 });
+    world.narrative.events = {
           log: [
             {
               id: "e1",
-              category: "misc",
-              type: "SCANDAL_MINOR",
+              category: "media",
+              type: "MEDIA_RESPONSE",
               week: 10,
               year: 2025,
               phase: "weekly",
@@ -336,7 +297,7 @@ describe("selectRecentEvents", () => {
             {
               id: "e2",
               category: "economy",
-              type: "TEST",
+              type: "FINANCIAL_ALERT",
               week: 10,
               year: 2025,
               phase: "weekly",
@@ -349,7 +310,7 @@ describe("selectRecentEvents", () => {
             {
               id: "e3",
               category: "sponsor",
-              type: "TEST",
+              type: "FINANCIAL_ALERT",
               week: 10,
               year: 2025,
               phase: "weekly",
@@ -362,7 +323,7 @@ describe("selectRecentEvents", () => {
             {
               id: "e4",
               category: "scouting",
-              type: "TEST",
+              type: "FINANCIAL_ALERT",
               week: 10,
               year: 2025,
               phase: "weekly",
@@ -375,7 +336,7 @@ describe("selectRecentEvents", () => {
             {
               id: "e5",
               category: "training",
-              type: "TEST",
+              type: "FINANCIAL_ALERT",
               week: 10,
               year: 2025,
               phase: "weekly",
@@ -388,7 +349,7 @@ describe("selectRecentEvents", () => {
             {
               id: "e6",
               category: "career",
-              type: "TEST",
+              type: "FINANCIAL_ALERT",
               week: 10,
               year: 2025,
               phase: "weekly",
@@ -401,7 +362,7 @@ describe("selectRecentEvents", () => {
             {
               id: "e7",
               category: "rivalry",
-              type: "TEST",
+              type: "FINANCIAL_ALERT",
               week: 10,
               year: 2025,
               phase: "weekly",
@@ -414,7 +375,7 @@ describe("selectRecentEvents", () => {
             {
               id: "e8",
               category: "misc",
-              type: "GOVERNANCE_WARNING",
+              type: "GOVERNANCE_RULING",
               week: 10,
               year: 2025,
               phase: "weekly",
@@ -427,7 +388,7 @@ describe("selectRecentEvents", () => {
             {
               id: "e9",
               category: "discipline",
-              type: "TEST",
+              type: "FINANCIAL_ALERT",
               week: 10,
               year: 2025,
               phase: "weekly",
@@ -440,7 +401,7 @@ describe("selectRecentEvents", () => {
             {
               id: "e10",
               category: "welfare",
-              type: "TEST",
+              type: "FINANCIAL_ALERT",
               week: 10,
               year: 2025,
               phase: "weekly",
@@ -453,7 +414,7 @@ describe("selectRecentEvents", () => {
             {
               id: "e11",
               category: "misc",
-              type: "COMPLIANCE_CHECK",
+              type: "WELFARE_COMPLIANCE",
               week: 10,
               year: 2025,
               phase: "weekly",
@@ -466,7 +427,7 @@ describe("selectRecentEvents", () => {
             {
               id: "e12",
               category: "misc",
-              type: "WELFARE_BONUS",
+              type: "WELFARE_COMPLIANCE",
               week: 10,
               year: 2025,
               phase: "weekly",
@@ -479,10 +440,7 @@ describe("selectRecentEvents", () => {
           ],
           dedupe: {},
           version: "1.0.0",
-        },
-      },
-      week: 10,
-    } as unknown as WorldState;
+        };
 
     const result = selectRecentEvents(world);
     expect(result.media.map((e) => e.id)).toEqual(["e1"]);
@@ -496,10 +454,8 @@ describe("selectRecentEvents", () => {
   });
 
   it("should memoize the result if the world object is the same", () => {
-    const world = {
-      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-      week: 10,
-    } as unknown as WorldState;
+    const world = makeMockWorld({ week: 10 });
+    world.narrative.events = { version: "1.0.0" as const, log: [], dedupe: {} };
 
     const result1 = selectRecentEvents(world);
     const result2 = selectRecentEvents(world);
@@ -510,18 +466,14 @@ describe("selectRecentEvents", () => {
 
 describe("selectRetiredRikishi", () => {
   it("should return an empty array if world.historicalRikishi is undefined", () => {
-    const world = {
-      historicalRikishi: undefined,
-    } as unknown as WorldState;
+    const world = makeMockWorld({ historicalRikishi: undefined });
 
     const result = selectRetiredRikishi(world);
     expect(result).toEqual([]);
   });
 
   it("should return an empty array if historicalRikishi is an empty Map", () => {
-    const world = {
-      historicalRikishi: new Map(),
-    } as unknown as WorldState;
+    const world = makeMockWorld({ historicalRikishi: new Map() });
 
     const result = selectRetiredRikishi(world);
     expect(result).toEqual([]);
@@ -538,9 +490,7 @@ describe("selectRetiredRikishi", () => {
       ["r3", r3],
     ]);
 
-    const world = {
-      historicalRikishi: historical,
-    } as unknown as WorldState;
+    const world = makeMockWorld({ historicalRikishi: historical });
 
     const result = selectRetiredRikishi(world);
     expect(result).toHaveLength(3);
@@ -560,9 +510,7 @@ describe("selectRetiredRikishi", () => {
       ["r2", r2],
     ]);
 
-    const world = {
-      historicalRikishi: historical,
-    } as unknown as WorldState;
+    const world = makeMockWorld({ historicalRikishi: historical });
 
     const result = selectRetiredRikishi(world);
     expect(result.map((r) => r.id)).toEqual(["r3", "r1", "r2"]);
@@ -571,9 +519,7 @@ describe("selectRetiredRikishi", () => {
   it("should memoize the result if the world object is the same", () => {
     const r1 = mockRikishi("r1");
 
-    const world = {
-      historicalRikishi: new Map<string, Rikishi>([["r1", r1]]),
-    } as unknown as WorldState;
+    const world = makeMockWorld({ historicalRikishi: new Map<string, Rikishi>([["r1", r1]]) });
 
     const result1 = selectRetiredRikishi(world);
     const result2 = selectRetiredRikishi(world);
@@ -586,12 +532,8 @@ describe("selectRetiredRikishi", () => {
     const r1 = mockRikishi("r1");
     const r2 = mockRikishi("r2");
 
-    const worldA = {
-      historicalRikishi: new Map<string, Rikishi>([["r1", r1]]),
-    } as unknown as WorldState;
-    const worldB = {
-      historicalRikishi: new Map<string, Rikishi>([["r2", r2]]),
-    } as unknown as WorldState;
+    const worldA = makeMockWorld({ historicalRikishi: new Map<string, Rikishi>([["r1", r1]]) });
+    const worldB = makeMockWorld({ historicalRikishi: new Map<string, Rikishi>([["r2", r2]]) });
 
     const resultA = selectRetiredRikishi(worldA);
     const resultB = selectRetiredRikishi(worldB);
@@ -604,23 +546,19 @@ describe("selectRetiredRikishi", () => {
 
 describe("selectKimariteStats", () => {
   it("returns an empty array if globalKimariteStats is undefined", () => {
-    const world = {
-      history: { ledger: [], globalKimariteStats: undefined },
-    } as unknown as WorldState;
+    const world = makeMockWorld({ history: { ledger: [], globalKimariteStats: undefined } });
     const result = selectKimariteStats(world);
     expect(result).toEqual([]);
   });
 
   it("returns an empty array if globalKimariteStats is empty", () => {
-    const world = { history: { ledger: [], globalKimariteStats: {} } } as unknown as WorldState;
+    const world = makeMockWorld({ history: { ledger: [], globalKimariteStats: {} } });
     const result = selectKimariteStats(world);
     expect(result).toEqual([]);
   });
 
   it("returns { kimarite, count } objects for populated stats", () => {
-    const world = {
-      history: { ledger: [], globalKimariteStats: { yorikiri: 10, uwatenage: 3 } },
-    } as unknown as WorldState;
+    const world = makeMockWorld({ history: { ledger: [], globalKimariteStats: { yorikiri: 10, uwatenage: 3 } } });
     const result = selectKimariteStats(world);
     expect(result).toHaveLength(2);
     expect(result).toContainEqual({ kimarite: "yorikiri", count: 10 });
@@ -628,9 +566,7 @@ describe("selectKimariteStats", () => {
   });
 
   it("sorts descending by count", () => {
-    const world = {
-      history: { ledger: [], globalKimariteStats: { oshidashi: 5, yorikiri: 20, uwatenage: 3 } },
-    } as unknown as WorldState;
+    const world = makeMockWorld({ history: { ledger: [], globalKimariteStats: { oshidashi: 5, yorikiri: 20, uwatenage: 3 } } });
     const result = selectKimariteStats(world);
     expect(result.map((r) => r.kimarite)).toEqual(["yorikiri", "oshidashi", "uwatenage"]);
     expect(result.map((r) => r.count)).toEqual([20, 5, 3]);
@@ -644,28 +580,22 @@ describe("selectKimariteStats", () => {
       hatakikomi: 1,
       tsukiotoshi: 1,
     };
-    const world = { history: { ledger: [], globalKimariteStats: input } } as unknown as WorldState;
+    const world = makeMockWorld({ history: { ledger: [], globalKimariteStats: input } });
     const result = selectKimariteStats(world);
     expect(result).toHaveLength(5);
     expect(new Set(result.map((r) => r.kimarite))).toEqual(new Set(Object.keys(input)));
   });
 
   it("memoizes: same world reference returns same array reference", () => {
-    const world = {
-      history: { ledger: [], globalKimariteStats: { yorikiri: 10 } },
-    } as unknown as WorldState;
+    const world = makeMockWorld({ history: { ledger: [], globalKimariteStats: { yorikiri: 10 } } });
     const result1 = selectKimariteStats(world);
     const result2 = selectKimariteStats(world);
     expect(result1).toBe(result2);
   });
 
   it("returns distinct results for different world objects", () => {
-    const worldA = {
-      history: { ledger: [], globalKimariteStats: { yorikiri: 10 } },
-    } as unknown as WorldState;
-    const worldB = {
-      history: { ledger: [], globalKimariteStats: { oshidashi: 5 } },
-    } as unknown as WorldState;
+    const worldA = makeMockWorld({ history: { ledger: [], globalKimariteStats: { yorikiri: 10 } } });
+    const worldB = makeMockWorld({ history: { ledger: [], globalKimariteStats: { oshidashi: 5 } } });
     const resultA = selectKimariteStats(worldA);
     const resultB = selectKimariteStats(worldB);
     expect(resultA).not.toBe(resultB);
@@ -686,16 +616,15 @@ describe("selectBloodlineRegistry", () => {
   });
 
   it("returns an empty array when bloodlineRegistry is absent", () => {
-    const world = { bloodlineRegistry: undefined } as unknown as WorldState;
+    // bloodlineRegistry is optional — a bare makeMockWorld already probes its absence.
+    const world = makeMockWorld({});
     expect(selectBloodlineRegistry(world)).toEqual([]);
   });
 
   it("returns each trait with its traitId present", () => {
-    const world = {
-      bloodlineRegistry: {
+    const world = makeMockWorld({ bloodlineRegistry: {
         traits: { a: trait("a"), b: trait("b") },
-      },
-    } as unknown as WorldState;
+      } });
     const result = selectBloodlineRegistry(world);
     expect(result).toHaveLength(2);
     expect(new Set(result.map((t) => t.traitId))).toEqual(new Set(["a", "b"]));

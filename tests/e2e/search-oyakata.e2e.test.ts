@@ -5,6 +5,17 @@ import {
   resolveCrisisIfPresent,
   setWorldSeed,
 } from "./helpers";
+import type { WorldState } from "@/engine/types/world";
+import type { useGameStore } from "@/state/stores/gameStore";
+
+declare global {
+  interface Window {
+    __BASHO_WORLD__?: WorldState;
+    __BASHO_STORE__?: typeof useGameStore;
+  }
+}
+
+
 
 /**
  * E2E coverage for the WS-search expansion:
@@ -85,17 +96,18 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
   // 1. Mint a scout through HIRE_STAFF — also lifts the scoutMult that
   //    scales SCOUT_CANDIDATE intel gain below.
   await page.evaluate(() => {
-    const w = (window as unknown as { __BASHO_WORLD__?: any }).__BASHO_WORLD__;
-    const store = (window as unknown as { __BASHO_STORE__?: any }).__BASHO_STORE__;
+    const w = window.__BASHO_WORLD__;
+    const store = window.__BASHO_STORE__;
+    if (!w?.playerHeyaId) throw new Error("no player heya in live world");
     store?.getState?.().sendCommand?.({
       type: "HIRE_STAFF",
-      heyaId: w?.playerHeyaId,
+      heyaId: w.playerHeyaId,
       role: "scout",
     });
   });
   await page.waitForFunction(
     () => {
-      const w = (window as unknown as { __BASHO_WORLD__?: any }).__BASHO_WORLD__;
+      const w = window.__BASHO_WORLD__;
       const staff = w?.staff instanceof Map ? [...w.staff.values()] : Object.values(w?.staff ?? {});
       return staff.length > 0;
     },
@@ -113,13 +125,13 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
   const idle = (ms = 120000) =>
     page.waitForFunction(
       () =>
-        !(window as unknown as { __BASHO_STORE__?: any }).__BASHO_STORE__?.getState?.().worldSync?.workerBusy,
+        !window.__BASHO_STORE__?.getState?.().worldSync?.workerBusy,
       { timeout: ms }
     );
   const poolSnap = () =>
     page.evaluate(() => {
-      const w = (window as unknown as { __BASHO_WORLD__?: any }).__BASHO_WORLD__;
-      const ww = (window as unknown as { __BASHO_STORE__?: any }).__BASHO_STORE__?.getState?.()
+      const w = window.__BASHO_WORLD__;
+      const ww = window.__BASHO_STORE__?.getState?.()
         ?.workerWorld;
       const pools = w?.recruitment?.talentPool?.pools ?? {};
       return {
@@ -144,11 +156,11 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
     await idle();
     await resolveCrisisIfPresent(page);
     await page.evaluate(() => {
-      const w = (window as unknown as { __BASHO_WORLD__?: any }).__BASHO_WORLD__;
-      const store = (window as unknown as { __BASHO_STORE__?: any }).__BASHO_STORE__;
+      const w = window.__BASHO_WORLD__;
+      const store = window.__BASHO_STORE__;
       const send = store?.getState?.().sendCommand;
       send?.({ type: "RESUME_SIM" });
-      for (const d of w?.pendingDecisions ?? []) {
+      for (const d of w?.decisions?.pendingDecisions ?? []) {
         if (d?.required && d?.options?.[0]?.id) {
           send?.({
             type: "RESOLVE_LOOP_DECISION",
@@ -162,7 +174,7 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
     // drain it fully before the next round's sends.
     await idle();
     await page.evaluate(() => {
-      const store = (window as unknown as { __BASHO_STORE__?: any }).__BASHO_STORE__;
+      const store = window.__BASHO_STORE__;
       store?.getState?.().sendCommand?.({ type: "TICK_MULTIPLE_DAYS", days: 7 });
     });
     await idle();
@@ -175,7 +187,7 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
   const poolSeeded = await page
     .waitForFunction(
       () => {
-        const w = (window as unknown as { __BASHO_WORLD__?: any }).__BASHO_WORLD__;
+        const w = window.__BASHO_WORLD__;
         const pools = w?.recruitment?.talentPool?.pools ?? {};
         return Object.values<any>(pools).some(
           (p: any) => (p?.candidatesHidden?.length ?? 0) + (p?.candidatesVisible?.length ?? 0) > 0
@@ -198,13 +210,13 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
     if (!(await resolveCrisisIfPresent(page))) break;
   }
   const sentResolutions = await page.evaluate(() => {
-    const w = (window as unknown as { __BASHO_WORLD__?: any }).__BASHO_WORLD__;
-    const store = (window as unknown as { __BASHO_STORE__?: any }).__BASHO_STORE__;
+    const w = window.__BASHO_WORLD__;
+    const store = window.__BASHO_STORE__;
     const send = store?.getState?.().sendCommand;
     const beforeVer = store?.getState?.().worldVersion ?? 0;
     let sent = 0;
     send?.({ type: "RESUME_SIM" });
-    for (const d of w?.pendingDecisions ?? []) {
+    for (const d of w?.decisions?.pendingDecisions ?? []) {
       if (d?.required && d?.options?.[0]?.id) {
         send?.({
           type: "RESOLVE_LOOP_DECISION",
@@ -219,9 +231,9 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
   if (sentResolutions.sent > 0) {
     await page.waitForFunction(
       (prevVer: number) => {
-        const st = (window as unknown as { __BASHO_STORE__?: any }).__BASHO_STORE__?.getState?.();
-        const w = (window as unknown as { __BASHO_WORLD__?: any }).__BASHO_WORLD__;
-        const reqLeft = (w?.pendingDecisions ?? []).filter((d: any) => d?.required).length;
+        const st = window.__BASHO_STORE__?.getState?.();
+        const w = window.__BASHO_WORLD__;
+        const reqLeft = (w?.decisions?.pendingDecisions ?? []).filter((d) => d?.required).length;
         return (st?.worldVersion ?? 0) > prevVer && !st?.worldSync?.workerBusy && reqLeft === 0;
       },
       sentResolutions.beforeVer,
@@ -252,28 +264,30 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
   //    its pendingTick wait via .catch, so idle is not guaranteed here.
   await page.waitForFunction(
     () =>
-      !(window as unknown as { __BASHO_STORE__?: any }).__BASHO_STORE__?.getState?.().worldSync?.workerBusy,
+      !window.__BASHO_STORE__?.getState?.().worldSync?.workerBusy,
     { timeout: 90000 }
   );
   const grafted = await page.evaluate(() => {
-    const w = (window as unknown as { __BASHO_WORLD__?: any }).__BASHO_WORLD__;
-    const store = (window as unknown as { __BASHO_STORE__?: any }).__BASHO_STORE__;
+    const w = window.__BASHO_WORLD__;
+    const store = window.__BASHO_STORE__;
     const tp = w?.recruitment?.talentPool;
     const cid = Object.keys(tp?.candidates ?? {})[0];
     if (!tp || !cid) return null;
     // Move the candidate into high_school — strip it from every other pool
     // list first so it holds exactly one membership (SerializationService
     // flags cross-pool IDs as integrity violations).
-    const movedPools = Object.fromEntries(
-      Object.entries<any>(tp.pools).map(([pt, p]: [string, any]) => [
-        pt,
-        {
-          ...p,
-          candidatesVisible: (p.candidatesVisible ?? []).filter((id: string) => id !== cid),
-          candidatesHidden: (p.candidatesHidden ?? []).filter((id: string) => id !== cid),
-        },
-      ])
-    );
+    type Pools = import("@/engine/types/talent").TalentPoolWorldState["pools"];
+    type PoolType = import("@/engine/types/talent").TalentPoolType;
+    const stripFromPool = (p: Pools[PoolType]) => ({
+      ...p,
+      candidatesVisible: (p.candidatesVisible ?? []).filter((id: string) => id !== cid),
+      candidatesHidden: (p.candidatesHidden ?? []).filter((id: string) => id !== cid),
+    });
+    const movedPools: Pools = {
+      high_school: stripFromPool(tp.pools.high_school),
+      university: stripFromPool(tp.pools.university),
+      foreign: stripFromPool(tp.pools.foreign),
+    };
     movedPools.high_school = {
       ...movedPools.high_school,
       candidatesVisible: [cid],
@@ -304,7 +318,7 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
           ...tp,
           candidates: {
             ...tp.candidates,
-            [cid]: { ...tp.candidates[cid], visibilityBand: "public" },
+            [cid]: { ...tp.candidates[cid], visibilityBand: "public" as const },
           },
           pools: movedPools,
         },
@@ -328,7 +342,7 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
   try {
     await page.waitForFunction(
       (cid) => {
-        const w = (window as unknown as { __BASHO_WORLD__?: any }).__BASHO_WORLD__;
+        const w = window.__BASHO_WORLD__;
         const tp = w?.recruitment?.talentPool;
         return (
           tp?.candidates?.[cid]?.visibilityBand === "public" &&
@@ -343,8 +357,8 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
     // or was it clobbered by a later worker WORLD_UPDATED?
     const diag = await page
       .evaluate((cid) => {
-        const w = (window as unknown as { __BASHO_WORLD__?: any }).__BASHO_WORLD__;
-        const st = (window as unknown as { __BASHO_STORE__?: any }).__BASHO_STORE__?.getState?.();
+        const w = window.__BASHO_WORLD__;
+        const st = window.__BASHO_STORE__?.getState?.();
         const tp = w?.recruitment?.talentPool;
         return {
           dayIndex: w?.dayIndexGlobal,
@@ -370,11 +384,12 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
   // Pull real entity handles out of the live world (Maps on oyakata/staff,
   // Record on talentPool.candidates — normalize both).
   const fx = await page.evaluate((): EntityFixtures => {
-    const w = (window as unknown as { __BASHO_WORLD__?: any }).__BASHO_WORLD__;
+    const w = window.__BASHO_WORLD__;
     if (!w) throw new Error("no live world");
     const toArr = (c: any): any[] => (c instanceof Map ? [...c.values()] : Object.values(c ?? {}));
     const playerHeyaId = w.playerHeyaId;
-    const heya = w.heyas instanceof Map ? w.heyas.get(playerHeyaId) : w.heyas?.[playerHeyaId];
+    if (!playerHeyaId) throw new Error("no player heya in live world");
+    const heya = w.heyas.get(playerHeyaId);
     const allOyakata = toArr(w.oyakata);
     const playerO = allOyakata.find((o: any) => o.id === heya?.oyakataId);
     // WS7 gating mirrors hasScoutingCoverage: a rival's archetype label is
@@ -403,7 +418,7 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
     // Mirror the search gate exactly: only pools listVisibleCandidates can
     // return without regional-presence gating (foreign needs presence ≥40),
     // and names are knowable when public or scouted ≥65.
-    const searchablePools = ["high_school", "university"];
+    const searchablePools: import("@/engine/types/talent").TalentPoolType[] = ["high_school", "university"];
     const pub = candidates.find(
       (c: any) =>
         c.name &&
@@ -542,11 +557,11 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
     // The goto is a full reload — the world only returns once useRequireWorld
     // restores the autosave. The graft must survive the save/load round-trip.
     await page.waitForFunction(
-      () => !!(window as unknown as { __BASHO_WORLD__?: any }).__BASHO_WORLD__?.dayIndexGlobal,
+      () => !!window.__BASHO_WORLD__?.dayIndexGlobal,
       { timeout: 15000 }
     );
     const graftRestored = await page.evaluate((cid: string) => {
-      const w = (window as unknown as { __BASHO_WORLD__?: any }).__BASHO_WORLD__;
+      const w = window.__BASHO_WORLD__;
       const tp = w?.recruitment?.talentPool;
       return (
         tp?.candidates?.[cid]?.visibilityBand === "public" &&
@@ -569,8 +584,8 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
   // /jsa/talent?pool=foreign&focus=...
   await idle();
   const foreignGraft = await page.evaluate((excludeId: string | null) => {
-    const w = (window as unknown as { __BASHO_WORLD__?: any }).__BASHO_WORLD__;
-    const store = (window as unknown as { __BASHO_STORE__?: any }).__BASHO_STORE__;
+    const w = window.__BASHO_WORLD__;
+    const store = window.__BASHO_STORE__;
     const tp = w?.recruitment?.talentPool;
     const excludeName = excludeId ? tp?.candidates?.[excludeId]?.name : null;
     const cid = Object.keys(tp?.candidates ?? {}).find(
@@ -579,27 +594,27 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
     );
     if (!tp || !cid) return null;
     const cand = tp.candidates[cid];
-    const movedPools = Object.fromEntries(
-      Object.entries<any>(tp.pools).map(([pt, p]: [string, any]) => [
-        pt,
-        {
-          ...p,
-          candidatesVisible: (p.candidatesVisible ?? []).filter((id: string) => id !== cid),
-          candidatesHidden: (p.candidatesHidden ?? []).filter((id: string) => id !== cid),
-        },
-      ])
-    );
+    type Pools = import("@/engine/types/talent").TalentPoolWorldState["pools"];
+    type PoolType = import("@/engine/types/talent").TalentPoolType;
+    const stripFromPool = (p: Pools[PoolType]) => ({
+      ...p,
+      candidatesVisible: (p.candidatesVisible ?? []).filter((id: string) => id !== cid),
+      candidatesHidden: (p.candidatesHidden ?? []).filter((id: string) => id !== cid),
+    });
+    const movedPools: Pools = {
+      high_school: stripFromPool(tp.pools.high_school),
+      university: stripFromPool(tp.pools.university),
+      foreign: stripFromPool(tp.pools.foreign),
+    };
     movedPools.foreign = {
       ...movedPools.foreign,
       candidatesVisible: [...(movedPools.foreign?.candidatesVisible ?? []), cid],
     };
-    const playerHeya =
-      w.heyas instanceof Map ? w.heyas.get(w.playerHeyaId) : w.heyas?.[w.playerHeyaId];
+    if (!w.playerHeyaId) throw new Error("no player heya in live world");
+    const playerHeya = w.heyas.get(w.playerHeyaId);
+    if (!playerHeya) throw new Error("player heya missing from map");
     const nextHeya = { ...playerHeya, regionalPresence: { Europe: 0 } };
-    const nextHeyas =
-      w.heyas instanceof Map
-        ? new Map(w.heyas).set(w.playerHeyaId, nextHeya)
-        : { ...w.heyas, [w.playerHeyaId]: nextHeya };
+    const nextHeyas = new Map(w.heyas).set(w.playerHeyaId, nextHeya);
     const patched = {
       ...w,
       heyas: nextHeyas,
@@ -613,7 +628,7 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
               ...cand,
               originRegion: "Russia",
               nationality: "Russia",
-              visibilityBand: "public",
+              visibilityBand: "public" as const,
             },
           },
           pools: movedPools,
@@ -633,7 +648,7 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
 
   await page.waitForFunction(
     (cid: string) => {
-      const w = (window as unknown as { __BASHO_WORLD__?: any }).__BASHO_WORLD__;
+      const w = window.__BASHO_WORLD__;
       return (w?.recruitment?.talentPool?.pools?.foreign?.candidatesVisible ?? []).includes(cid);
     },
     fCid,
@@ -645,7 +660,7 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
   // Below threshold (< 40): foreign prospect must stay hidden from global search.
   await page.goto("/dashboard");
   await page.waitForFunction(
-    () => !!(window as unknown as { __BASHO_WORLD__?: any }).__BASHO_WORLD__?.dayIndexGlobal,
+    () => !!window.__BASHO_WORLD__?.dayIndexGlobal,
     { timeout: 15000 }
   );
   await searchFor(fName);
@@ -655,18 +670,17 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
   // Raise Europe regionalPresence >= 40, persist through reload, and verify search + deep-link.
   await idle();
   const unlocked = await page.evaluate(() => {
-    const w = (window as unknown as { __BASHO_WORLD__?: any }).__BASHO_WORLD__;
-    const store = (window as unknown as { __BASHO_STORE__?: any }).__BASHO_STORE__;
-    const playerHeya =
-      w.heyas instanceof Map ? w.heyas.get(w.playerHeyaId) : w.heyas?.[w.playerHeyaId];
+    const w = window.__BASHO_WORLD__;
+    const store = window.__BASHO_STORE__;
+    if (!w) throw new Error("no live world");
+    if (!w.playerHeyaId) throw new Error("no player heya in live world");
+    const playerHeya = w.heyas.get(w.playerHeyaId);
+    if (!playerHeya) throw new Error("player heya missing from map");
     const nextHeya = {
       ...playerHeya,
-      regionalPresence: { ...(playerHeya?.regionalPresence ?? {}), Europe: 45 },
+      regionalPresence: { ...(playerHeya.regionalPresence ?? {}), Europe: 45 },
     };
-    const nextHeyas =
-      w.heyas instanceof Map
-        ? new Map(w.heyas).set(w.playerHeyaId, nextHeya)
-        : { ...w.heyas, [w.playerHeyaId]: nextHeya };
+    const nextHeyas = new Map(w.heyas).set(w.playerHeyaId, nextHeya);
     const patched = { ...w, heyas: nextHeyas };
     store?.getState?.().onWorldUpdated?.(patched);
     return store
@@ -676,8 +690,8 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
   expect(unlocked).not.toBe(false);
   await page.waitForFunction(
     () => {
-      const w = (window as unknown as { __BASHO_WORLD__?: any }).__BASHO_WORLD__;
-      const h = w?.heyas instanceof Map ? w.heyas.get(w.playerHeyaId) : w?.heyas?.[w?.playerHeyaId];
+      const w = window.__BASHO_WORLD__;
+      const h = w?.playerHeyaId ? w.heyas.get(w.playerHeyaId) : undefined;
       return (h?.regionalPresence?.Europe ?? 0) >= 40;
     },
     { timeout: 10000 }
@@ -687,7 +701,7 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
 
   await page.goto("/dashboard");
   await page.waitForFunction(
-    () => !!(window as unknown as { __BASHO_WORLD__?: any }).__BASHO_WORLD__?.dayIndexGlobal,
+    () => !!window.__BASHO_WORLD__?.dayIndexGlobal,
     { timeout: 15000 }
   );
   await searchFor(fName);

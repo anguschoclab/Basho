@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { resolveBanzukeTie, type BanzukeCandidate } from "@/engine/banzuke/banzukeHelpers";
 import type { WorldState } from "@/engine/types/world";
 import type { BashoPerformance } from "@/engine/types/banzuke";
+import { mockRikishi, makeMockWorld } from "@tests/unit/engine/utils";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 describe("resolveBanzukeTie", () => {
@@ -24,22 +25,20 @@ describe("resolveBanzukeTie", () => {
     ["R2", mockBashoPerfB],
   ]);
 
-  const mockRikishiA = {
-    id: "R1",
-    h2h: { R2: { wins: 5, losses: 2 } },
-  } as unknown as Rikishi;
+  const mockRikishiA = mockRikishi("R1", {
+    h2h: { R2: { wins: 5, losses: 2, lastMatch: null } },
+  });
 
-  const mockRikishiB = {
-    id: "R2",
-    h2h: { R1: { wins: 2, losses: 5 } },
-  } as unknown as Rikishi;
+  const mockRikishiB = mockRikishi("R2", {
+    h2h: { R1: { wins: 2, losses: 5, lastMatch: null } },
+  });
 
-  const mockWorld = {
+  const mockWorld = makeMockWorld({
     rikishi: new Map([
       ["R1", mockRikishiA],
       ["R2", mockRikishiB],
     ]),
-  } as unknown as WorldState;
+  });
 
   it("Level 1: should favor the rikishi with lower oldKey (more senior starting position)", () => {
     const candA: BanzukeCandidate = {
@@ -96,12 +95,12 @@ describe("resolveBanzukeTie", () => {
 
   it("Level 3: should favor the rikishi with a harder SOS (lower avg opponent tier value)", () => {
     // Modify H2H to be a tie
-    const neutralH2HWorld = {
+    const neutralH2HWorld = makeMockWorld({
       rikishi: new Map([
-        ["R1", { id: "R1", h2h: { R2: { wins: 3, losses: 3 } } } as unknown as Rikishi],
-        ["R2", { id: "R2", h2h: { R1: { wins: 3, losses: 3 } } } as unknown as Rikishi],
+        ["R1", mockRikishi("R1", { h2h: { R2: { wins: 3, losses: 3, lastMatch: null } } })],
+        ["R2", mockRikishi("R2", { h2h: { R1: { wins: 3, losses: 3, lastMatch: null } } })],
       ]),
-    } as unknown as WorldState;
+    });
 
     const candA: BanzukeCandidate = {
       entry: {
@@ -130,12 +129,12 @@ describe("resolveBanzukeTie", () => {
   });
 
   it("Level 4: should fallback to a stable ID comparison if all other levels tie", () => {
-    const deadTieWorld = {
+    const deadTieWorld = makeMockWorld({
       rikishi: new Map([
-        ["R1", { id: "R1", h2h: { R2: { wins: 3, losses: 3 } } } as unknown as Rikishi],
-        ["R2", { id: "R2", h2h: { R1: { wins: 3, losses: 3 } } } as unknown as Rikishi],
+        ["R1", mockRikishi("R1", { h2h: { R2: { wins: 3, losses: 3, lastMatch: null } } })],
+        ["R2", mockRikishi("R2", { h2h: { R1: { wins: 3, losses: 3, lastMatch: null } } })],
       ]),
-    } as unknown as WorldState;
+    });
 
     const identicalPerfMap = new Map<string, BashoPerformance>([
       ["R1", { rikishiId: "R1", wins: 8, losses: 7, opponentAvgTier: 5 }],

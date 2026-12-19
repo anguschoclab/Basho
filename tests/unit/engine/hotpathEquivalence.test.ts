@@ -21,6 +21,9 @@ import type { TalentCandidate } from "@/engine/types/talent";
 import type { Staff } from "@/engine/types/staff";
 import type { Division } from "@/engine/types/banzuke";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { mockBoutResult, mockPerceptionSnapshot } from "@tests/unit/engine/utils";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
+import type { LeaguePerception } from "@/engine/npc/types";
 
 /**
  * Equivalence pins for the Bolt optimization PRs (#919, #939, #944).
@@ -56,7 +59,7 @@ describe("projectCohortStats (PR #944)", () => {
       mkRikishi("b", { currentBashoLosses: 8 }), // make-koshi
       mkRikishi("c"), // 0-0, neither
       mkRikishi("d", { isRetired: true, currentBashoWins: 15 }), // excluded
-      mkRikishi("e", { rank: undefined as unknown as Rikishi["rank"] }), // excluded
+      mkRikishi("e", { rank: malformedInput<Rikishi["rank"]>(undefined, "undefined rank must be excluded from cohort stats") }), // excluded
     ];
     const stats = projectCohortStats(cohort);
     expect(stats.total).toBe(3);
@@ -136,7 +139,7 @@ describe("applyBoutResult edge-crisis metrics (PR #939)", () => {
   it("counts edge_crisis+escaped log entries toward edgeCrisisSurvived and comebackWins", () => {
     const world = makeBashoWorld();
     const match = world.competition.basho!.matches[0];
-    const result = {
+    const result = mockBoutResult({
       boutId: "b1",
       winner: "east",
       winnerRikishiId: "east",
@@ -158,7 +161,7 @@ describe("applyBoutResult edge-crisis metrics (PR #939)", () => {
       momentumScore: 0,
       inBoutInjury: null,
       isTimeout: false,
-    } as unknown as BoutResult;
+    });
 
     const impact = applyBoutResult(world, match, result);
     const next = resolveImpacts(world, [impact]);
@@ -170,23 +173,22 @@ describe("applyBoutResult edge-crisis metrics (PR #939)", () => {
 
 describe("perceivedTalentSeed scout count (PR #939)", () => {
   function makeCandidate(): TalentCandidate {
-    return {
-      candidateId: "c1",
-      personId: "p1",
-      name: "Test Candidate",
-      birthYear: 2008,
-      originRegion: "tokyo",
-      nationality: "japan",
-      visibilityBand: "full",
-      reputationSeed: 1,
-      tags: [],
-      combatProfile: {} as TalentCandidate["combatProfile"],
-      availabilityState: "available",
-      competingSuitors: [],
-      archetype: "balanced",
-      style: "oshizumo",
-      talentSeed: 70,
-    } as unknown as TalentCandidate;
+    return MockFactory.createCandidate("c1", {
+    candidateId: "c1",
+    personId: "p1",
+    name: "Test Candidate",
+    birthYear: 2008,
+    originRegion: "tokyo",
+    nationality: "japan",
+    visibilityBand: "public",
+    reputationSeed: 1,
+    tags: [],
+    availabilityState: "available",
+    competingSuitors: [],
+    archetype: "hybrid",
+    style: "oshi",
+    talentSeed: 70,
+    });
   }
 
   function makeWorldWithScouts(scoutCount: number): WorldState {
@@ -195,12 +197,7 @@ describe("perceivedTalentSeed scout count (PR #939)", () => {
     const staffIds: string[] = [];
     for (let i = 0; i < scoutCount; i++) {
       const id = `scout-${i}`;
-      staff.set(id, {
-        id,
-        heyaId: "h1",
-        role: "scout",
-        careerPhase: "active",
-      } as unknown as Staff);
+      staff.set(id, MockFactory.createStaff(id, { heyaId: "h1", role: "scout", careerPhase: "established" }));
       staffIds.push(id);
     }
     heya.staffIds = staffIds;
@@ -250,16 +247,19 @@ describe("createPlan planHistory failure penalty (PR #939)", () => {
         archetype: "traditionalist",
         traits: { ambition: 0.9, risk: 0.5, tradition: 0.5, patience: 0.5, compassion: 0.5 },
       },
-      perception: {
+      perception: mockPerceptionSnapshot({
         rosterStrengthBand: "dominant",
-        financesBand: "stable",
         prestigeBand: "elite",
-      } as unknown as AIContext["perception"],
+      }),
       leaguePerception: {
-        yushoRace: { leaders: [] },
+        generatedAtWeek: 10,
+        generatedAtYear: 2025,
+        divisionPressures: {},
+        yushoRace: { leaders: [], isClinched: false },
+        financiallyFragileHeyas: [],
         rivalryClusters: [],
-        promotionZone: { inZone: [], bubble: [] },
-      } as unknown as AIContext["leaguePerception"],
+        topRecruitAvailable: false,
+      },
       memory: {
         observations: [],
         coreDirectives: [],

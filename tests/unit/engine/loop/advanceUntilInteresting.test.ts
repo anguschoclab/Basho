@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { shouldHaltAdvance } from "@/engine/npc/decision/shouldHaltAdvance";
-import { makeMockWorld } from "@tests/unit/engine/utils";
+import { makeMockWorld, mockEngineEvent } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 
 function base(): WorldState {
@@ -19,7 +19,7 @@ describe("shouldHaltAdvance — advance-until-interesting", () => {
         options: [],
         required: false,
       },
-    ] as never;
+    ];
     expect(shouldHaltAdvance(world)).toBe(true);
   });
 
@@ -34,7 +34,7 @@ describe("shouldHaltAdvance — advance-until-interesting", () => {
         options: [],
         required: false,
       },
-    ] as never;
+    ];
     expect(shouldHaltAdvance(world)).toBe(false);
   });
 
@@ -45,11 +45,11 @@ describe("shouldHaltAdvance — advance-until-interesting", () => {
         id: "req-1",
         rikishiId: "r1",
         heyaId: "h-player",
-        type: "rest",
+        type: "request_rest",
         createdWeek: 5,
         reason: "fatigue",
       },
-    ] as never;
+    ];
     expect(shouldHaltAdvance(world)).toBe(true);
   });
 
@@ -59,21 +59,9 @@ describe("shouldHaltAdvance — advance-until-interesting", () => {
       version: "1.0.0",
       dedupe: {},
       log: [
-        {
-          id: "e1",
-          type: "GOVERNANCE_RULING",
-          year: 2030,
-          week: 5,
-          phase: "interim",
-          category: "discipline",
-          importance: "major",
-          scope: "heya",
-          heyaId: "h-player",
-          title: "t",
-          summary: "s",
-        },
+        mockEngineEvent({ id: "e1", type: "GOVERNANCE_RULING", year: 2030, week: 5, phase: "weekly", category: "discipline", importance: "major", scope: "heya", heyaId: "h-player", title: "t", summary: "s" }),
       ],
-    } as never;
+    };
     expect(shouldHaltAdvance(world)).toBe(true);
   });
 
@@ -83,34 +71,10 @@ describe("shouldHaltAdvance — advance-until-interesting", () => {
       version: "1.0.0",
       dedupe: {},
       log: [
-        {
-          id: "e1",
-          type: "GOVERNANCE_RULING",
-          year: 2030,
-          week: 5,
-          phase: "interim",
-          category: "discipline",
-          importance: "minor",
-          scope: "heya",
-          heyaId: "h-player",
-          title: "t",
-          summary: "s",
-        },
-        {
-          id: "e2",
-          type: "GOVERNANCE_RULING",
-          year: 2030,
-          week: 5,
-          phase: "interim",
-          category: "discipline",
-          importance: "headline",
-          scope: "heya",
-          heyaId: "h-other",
-          title: "t",
-          summary: "s",
-        },
+        mockEngineEvent({ id: "e1", type: "GOVERNANCE_RULING", year: 2030, week: 5, phase: "weekly", category: "discipline", importance: "minor", scope: "heya", heyaId: "h-player", title: "t", summary: "s" }),
+        mockEngineEvent({ id: "e2", type: "GOVERNANCE_RULING", year: 2030, week: 5, phase: "weekly", category: "discipline", importance: "headline", scope: "heya", heyaId: "h-other", title: "t", summary: "s" }),
       ],
-    } as never;
+    };
     expect(shouldHaltAdvance(world)).toBe(false);
   });
 
@@ -120,20 +84,9 @@ describe("shouldHaltAdvance — advance-until-interesting", () => {
       version: "1.0.0",
       dedupe: {},
       log: [
-        {
-          id: "e1",
-          type: "BASHO_RESULT",
-          year: 2030,
-          week: 5,
-          phase: "interim",
-          category: "basho",
-          importance: "major",
-          scope: "world",
-          title: "t",
-          summary: "s",
-        },
+        mockEngineEvent({ id: "e1", type: "BASHO_STATUS", year: 2030, week: 5, phase: "weekly", category: "basho", importance: "major", scope: "world", title: "t", summary: "s" }),
       ],
-    } as never;
+    };
     expect(shouldHaltAdvance(world)).toBe(true);
   });
 
@@ -143,21 +96,9 @@ describe("shouldHaltAdvance — advance-until-interesting", () => {
       version: "1.0.0",
       dedupe: {},
       log: [
-        {
-          id: "e1",
-          type: "GOVERNANCE_RULING",
-          year: 2030,
-          week: 5,
-          phase: "interim",
-          category: "discipline",
-          importance: "headline",
-          scope: "heya",
-          heyaId: "h-player",
-          title: "t",
-          summary: "s",
-        },
+        mockEngineEvent({ id: "e1", type: "GOVERNANCE_RULING", year: 2030, week: 5, phase: "weekly", category: "discipline", importance: "headline", scope: "heya", heyaId: "h-player", title: "t", summary: "s" }),
       ],
-    } as never;
+    };
     expect(shouldHaltAdvance(world)).toBe(true);
   });
 
@@ -168,11 +109,11 @@ describe("shouldHaltAdvance — advance-until-interesting", () => {
         id: "req-1",
         rikishiId: "r1",
         heyaId: "h-player",
-        type: "rest",
+        type: "request_rest",
         createdWeek: 4,
         reason: "fatigue",
       },
-    ] as never;
+    ];
     expect(shouldHaltAdvance(world)).toBe(false);
   });
 
@@ -182,33 +123,10 @@ describe("shouldHaltAdvance — advance-until-interesting", () => {
       version: "1.0.0",
       dedupe: {},
       log: [
-        {
-          id: "e1",
-          type: "GOVERNANCE_RULING",
-          year: 2030,
-          week: 4,
-          phase: "interim",
-          category: "discipline",
-          importance: "major",
-          scope: "heya",
-          heyaId: "h-player",
-          title: "t",
-          summary: "s",
-        },
-        {
-          id: "e2",
-          type: "GOVERNANCE_RULING",
-          year: 2029,
-          week: 5,
-          phase: "interim",
-          category: "discipline",
-          importance: "headline",
-          scope: "world",
-          title: "t",
-          summary: "s",
-        },
+        mockEngineEvent({ id: "e1", type: "GOVERNANCE_RULING", year: 2030, week: 4, phase: "weekly", category: "discipline", importance: "major", scope: "heya", heyaId: "h-player", title: "t", summary: "s" }),
+        mockEngineEvent({ id: "e2", type: "GOVERNANCE_RULING", year: 2029, week: 5, phase: "weekly", category: "discipline", importance: "headline", scope: "world", title: "t", summary: "s" }),
       ],
-    } as never;
+    };
     expect(shouldHaltAdvance(world)).toBe(false);
   });
 });

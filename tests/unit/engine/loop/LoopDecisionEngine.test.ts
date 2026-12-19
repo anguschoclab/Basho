@@ -11,6 +11,8 @@ import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import type { Rikishi } from "@/engine/types/rikishi";
+import { makeMockHeya, mockRikishi, makeMockWorld } from "@tests/unit/engine/utils";
+import type { Rank } from "@/engine/types/banzuke";
 
 function makeWorld(overrides: Record<string, unknown> = {}): WorldState {
   const {
@@ -46,72 +48,35 @@ function makeWorld(overrides: Record<string, unknown> = {}): WorldState {
     ...(bashoNpcPosture ? { bashoNpcPosture } : {}),
     ...(customKeshoConfigs ? { customKeshoConfigs } : {}),
   } as WorldState["training"];
-  return {
-    recruitment: {},
-    economy: {},
-    training,
-    runtime: {},
-    seed: "test",
-    year: 1,
-    week: 1,
-    dayIndexGlobal: 1,
-    cyclePhase: "interim",
-    heyas: new Map(),
-    rikishi: new Map(),
-    oyakata: new Map(),
-    events: { log: [], headlines: [] } as unknown as WorldState["narrative"]["events"],
-    activeRikishiIds: new Set(),
-    historicalRikishi: new Map(),
-    meta: { tone: "classic", drift: {} },
-    globalKimariteStats: {},
-    competition: {},
-    decisions,
-    ...worldOverrides,
-  } as unknown as WorldState;
+  const world = makeMockWorld(worldOverrides as Parameters<typeof makeMockWorld>[0]);
+  world.training = { ...world.training, ...training };
+  world.decisions = { ...world.decisions, ...decisions };
+  return world;
 }
 
 function makeHeya(id: string, rikishiIds: string[] = []): Heya {
-  return { id, name: "Test Heya", oyakataId: "oy1", rikishiIds, funds: 100000 } as unknown as Heya;
+  return makeMockHeya(id, { name: "Test Heya", oyakataId: "oy1", rikishiIds, funds: 100000 });
 }
 
-function makeRikishi(id: string, rank: string, shikona: string): Rikishi {
-  return {
-    id,
+function makeRikishi(id: string, rank: Rank, shikona: string): Rikishi {
+  return mockRikishi(id, {
     shikona,
     heyaId: "h1",
     nationality: "Mongolia",
-    birthYear: 1995,
-    height: 185,
-    weight: 150,
     momentum: 50,
     fatigue: 30,
-    injured: false,
-    injuryWeeksRemaining: 0,
-    isKyujo: false,
     style: "yotsu",
     division: "makushita",
-    rank: rank as Rikishi["rank"],
+    rank,
     side: "east",
-    stats: {
-      power: 50,
-      technique: 50,
-      speed: 50,
-      weight: 150,
-      stamina: 50,
-      mental: 50,
-      adaptability: 50,
-      balance: 50,
-      aggression: 50,
-      experience: 50,
-    },
-  } as unknown as Rikishi;
+  });
 }
 
 describe("autonomous sim suppression", () => {
   it("evaluatePendingDecisions produces nothing when _autonomousSim is set", () => {
     const heya = makeHeya("h1", ["r1"]);
     const r = makeRikishi("r1", "makushita", "Tired");
-    (r as unknown as { fatigue: number }).fatigue = 90;
+    r.fatigue = 90;
     const world = makeWorld({
       cyclePhase: "pre_basho",
       playerHeyaId: "h1",
@@ -157,7 +122,7 @@ describe("evaluatePendingDecisions — approved taxonomy", () => {
   it("pre_basho readiness is BLOCKING when a rikishi is fatigued", () => {
     const heya = makeHeya("h1", ["r1"]);
     const r = makeRikishi("r1", "makushita", "Tired");
-    (r as unknown as { fatigue: number }).fatigue = 75;
+    r.fatigue = 75;
     const world = makeWorld({
       cyclePhase: "pre_basho",
       playerHeyaId: "h1",
@@ -176,9 +141,7 @@ describe("evaluatePendingDecisions — approved taxonomy", () => {
   });
 
   it("insolvency is BLOCKING when runway is desperate", () => {
-    const heya = { ...makeHeya("h1", []), runwayBand: "desperate" } as unknown as ReturnType<
-      typeof makeHeya
-    >;
+    const heya: Heya = { ...makeHeya("h1", []), runwayBand: "desperate" };
     const world = makeWorld({
       cyclePhase: "interim",
       playerHeyaId: "h1",
@@ -235,7 +198,7 @@ describe("evaluatePendingDecisions — approved taxonomy", () => {
         complianceState: "watch",
         weeksInState: 0,
       },
-    } as unknown as ReturnType<typeof makeHeya>;
+    };
     const world = makeWorld({
       cyclePhase: "interim",
       playerHeyaId: "h1",
@@ -358,7 +321,7 @@ describe("resolveLoopDecision — approved effects", () => {
 
   it("pre_basho rest reduces fatigue for at-risk rikishi", () => {
     const r = makeRikishi("r1", "makushita", "X");
-    (r as unknown as { fatigue: number }).fatigue = 80;
+    r.fatigue = 80;
     const world = withDecision("pre_basho_readiness", "rest", { rikishi: new Map([["r1", r]]) });
     const impact = resolveLoopDecision(world, "pre_basho_readiness-1", "rest");
     const upd =
@@ -488,7 +451,7 @@ describe("detectDueDecisions", () => {
 
   it("detects pre_basho_readiness when a rikishi is fatigued in pre_basho", () => {
     const r = makeRikishi("r1", "makushita", "Tired");
-    (r as unknown as { fatigue: number }).fatigue = 75;
+    r.fatigue = 75;
     const world = makeWorld({
       cyclePhase: "pre_basho",
       playerHeyaId: "h1",
@@ -502,7 +465,7 @@ describe("detectDueDecisions", () => {
 
   it("does not duplicate a decision type that is already pending", () => {
     const r = makeRikishi("r1", "makushita", "Tired");
-    (r as unknown as { fatigue: number }).fatigue = 75;
+    r.fatigue = 75;
     const world = makeWorld({
       cyclePhase: "pre_basho",
       playerHeyaId: "h1",
@@ -539,7 +502,7 @@ describe("detectDueDecisions", () => {
 describe("applyDecisionEffect", () => {
   it("rests at-risk rikishi for pre_basho_readiness:rest", () => {
     const r = makeRikishi("r1", "makushita", "X");
-    (r as unknown as { fatigue: number }).fatigue = 80;
+    r.fatigue = 80;
     const world = makeWorld({
       playerHeyaId: "h1",
       heyas: new Map([["h1", makeHeya("h1", ["r1"])]]),
@@ -614,7 +577,7 @@ describe("applyDecisionEffect", () => {
 describe("autonomouslyResolveDecisions", () => {
   function worldWithFatiguedRikishi(): WorldState {
     const r = makeRikishi("r1", "makushita", "Tired");
-    (r as unknown as { fatigue: number }).fatigue = 80;
+    r.fatigue = 80;
     return makeWorld({
       cyclePhase: "pre_basho",
       playerHeyaId: "h1",
@@ -698,7 +661,7 @@ describe("autonomouslyResolveDecisions", () => {
 describe("resolveLoopDecision — DECISION_RESOLVED event", () => {
   it("logs a DECISION_RESOLVED event with a non-empty summary", () => {
     const r = makeRikishi("r1", "makushita", "Tired");
-    (r as unknown as { fatigue: number }).fatigue = 80;
+    r.fatigue = 80;
     const world = makeWorld({
       seed: "s",
       playerHeyaId: "h1",
@@ -725,7 +688,7 @@ describe("resolveLoopDecision — DECISION_RESOLVED event", () => {
 
   it("summary for pre_basho rest includes at-risk count", () => {
     const r = makeRikishi("r1", "makushita", "Tired");
-    (r as unknown as { fatigue: number }).fatigue = 80;
+    r.fatigue = 80;
     const world = makeWorld({
       seed: "s",
       playerHeyaId: "h1",
@@ -931,7 +894,7 @@ describe("resolved decision suppression", () => {
 
   it("autonomouslyResolveDecisions records the ids it resolves", () => {
     const r = makeRikishi("r1", "makushita", "Tired");
-    (r as unknown as { fatigue: number }).fatigue = 80;
+    r.fatigue = 80;
     const world = makeWorld({
       seed: "auto",
       year: 1,

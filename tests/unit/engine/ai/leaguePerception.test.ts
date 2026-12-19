@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { makeMockWorld, mockRikishi, makeMockHeya, makeMockBasho } from "@tests/unit/engine/utils";
+import { makeMockWorld, mockRikishi, makeMockHeya, makeMockBasho, mockPerceptionSnapshot, mockTalentPoolState } from "@tests/unit/engine/utils";
 import { buildLeaguePerception } from "@/engine/npc/LeaguePerception";
-import type { RivalriesState } from "@/constants/engine/rivalry";
+import type { RivalriesState, RivalryTone } from "@/constants/engine/rivalry";
+import { MockFactory } from "@tests/helpers/utils/MockFactory";
 
 describe("buildLeaguePerception", () => {
   it("returns empty pressure data outside active basho", () => {
@@ -77,9 +78,7 @@ describe("buildLeaguePerception", () => {
     const heya = makeMockHeya("h1", { funds: 1_000_000 });
     world.heyas.set("h1", heya);
     world.recruitment.perceptionCache = {
-      h1: {
-        runwayBand: "critical",
-      } as unknown as import("@/engine/npc/perception").PerceptionSnapshot,
+      h1: mockPerceptionSnapshot({ heyaId: "h1", runwayBand: "critical" }),
     };
 
     const result = buildLeaguePerception(world);
@@ -100,13 +99,29 @@ describe("buildLeaguePerception", () => {
 
   it("detects rivalry clusters above heat 40", () => {
     const world = makeMockWorld();
+    const pair = (key: string, aId: string, bId: string, heat: number, tone: RivalryTone): RivalriesState["pairs"][string] => ({
+      key,
+      aId,
+      bId,
+      heat,
+      tone,
+      meetings: 5,
+      lastMetWeek: 9,
+      aWins: 3,
+      bWins: 2,
+      closeness: 60,
+      spite: 40,
+      triggers: {},
+      sameHeya: false,
+    });
     world.narrative.rivalriesState = {
+      version: "1.0.0",
       pairs: {
-        "r1-r2": { aId: "r1", bId: "r2", key: "r1-r2", heat: 65, tone: "heated" },
-        "r1-r3": { aId: "r1", bId: "r3", key: "r1-r3", heat: 50, tone: "bitter" },
-        "r4-r5": { aId: "r4", bId: "r5", key: "r4-r5", heat: 20, tone: "mild" },
+        "r1-r2": pair("r1-r2", "r1", "r2", 65, "bad_blood"),
+        "r1-r3": pair("r1-r3", "r1", "r3", 50, "grudge"),
+        "r4-r5": pair("r4-r5", "r4", "r5", 20, "respect"),
       },
-    } as unknown as RivalriesState;
+    } as RivalriesState;
 
     const result = buildLeaguePerception(world);
     const cluster = result.rivalryClusters.find((c) => c.keyRikishiId === "r1");
@@ -118,17 +133,11 @@ describe("buildLeaguePerception", () => {
 
   it("reports top recruit available when a prodigy exists", () => {
     const world = makeMockWorld();
-    world.recruitment.talentPool = {
-      version: "1.0.0",
-      lastYearlyRefreshYear: world.year,
-      candidates: {
-        c1: {
-          candidateId: "c1",
+    world.recruitment.talentPool = mockTalentPoolState({
+      c1: MockFactory.createCandidate("c1", {
           isEmergentProdigy: true,
-        } as unknown as import("@/engine/types/talent").TalentCandidate,
-      },
-      pools: {} as unknown as import("@/engine/types/talent").TalentPoolWorldState["pools"],
-    };
+      }),
+    });
 
     const result = buildLeaguePerception(world);
     expect(result.topRecruitAvailable).toBe(true);
@@ -136,17 +145,11 @@ describe("buildLeaguePerception", () => {
 
   it("reports no top recruit when candidates lack prodigy or amateur star tags", () => {
     const world = makeMockWorld();
-    world.recruitment.talentPool = {
-      version: "1.0.0",
-      lastYearlyRefreshYear: world.year,
-      candidates: {
-        c1: {
-          candidateId: "c1",
+    world.recruitment.talentPool = mockTalentPoolState({
+      c1: MockFactory.createCandidate("c1", {
           tags: [],
-        } as unknown as import("@/engine/types/talent").TalentCandidate,
-      },
-      pools: {} as unknown as import("@/engine/types/talent").TalentPoolWorldState["pools"],
-    };
+      }),
+    });
 
     const result = buildLeaguePerception(world);
     expect(result.topRecruitAvailable).toBe(false);

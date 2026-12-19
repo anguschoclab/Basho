@@ -1,13 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { runCareerJournalUpdates } from "@/engine/lifecycle/RegistryService";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { mockRikishi, makeMockWorld } from "@tests/unit/engine/utils";
 import { WorldState } from "@/engine/types/world";
 import { jsaYushoPrize, jsaSanshoPrize } from "@/constants/engine/jsaEra";
 
 describe("RegistryService", () => {
   describe("runCareerJournalUpdates", () => {
     it("should NOT update careerWins/careerLosses (deprecated behavior)", () => {
-      const world: Partial<WorldState> = {
+      const world = makeMockWorld({
         activeRikishiIds: new Set(["rikishi-1"]),
         rikishi: new Map([
           [
@@ -43,10 +43,10 @@ describe("RegistryService", () => {
               },
             },
           ],
-        } as unknown as WorldState["history"],
-      };
+        },
+      });
 
-      const impact = runCareerJournalUpdates(world as WorldState);
+      const impact = runCareerJournalUpdates(world);
 
       // Career wins/losses should NOT be updated (deprecated)
       const rikishiUpdate = impact.entities?.rikishiUpdates?.get("rikishi-1");
@@ -55,7 +55,7 @@ describe("RegistryService", () => {
     });
 
     it("should update careerRecord helper with current career values", () => {
-      const world: Partial<WorldState> = {
+      const world = makeMockWorld({
         activeRikishiIds: new Set(["rikishi-1"]),
         rikishi: new Map([
           [
@@ -91,10 +91,10 @@ describe("RegistryService", () => {
               },
             },
           ],
-        } as unknown as WorldState["history"],
-      };
+        },
+      });
 
-      const impact = runCareerJournalUpdates(world as WorldState);
+      const impact = runCareerJournalUpdates(world);
 
       const rikishiUpdate = impact.entities?.rikishiUpdates?.get("rikishi-1");
       expect(rikishiUpdate?.careerRecord).toBeDefined();
@@ -103,7 +103,7 @@ describe("RegistryService", () => {
     });
 
     it("should update yusho count when rikishi won yusho", () => {
-      const world: Partial<WorldState> = {
+      const world = makeMockWorld({
         activeRikishiIds: new Set(["rikishi-1"]),
         rikishi: new Map([
           [
@@ -139,17 +139,17 @@ describe("RegistryService", () => {
               },
             },
           ],
-        } as unknown as WorldState["history"],
-      };
+        },
+      });
 
-      const impact = runCareerJournalUpdates(world as WorldState);
+      const impact = runCareerJournalUpdates(world);
 
       const rikishiUpdate = impact.entities?.rikishiUpdates?.get("rikishi-1");
       expect(rikishiUpdate?.careerRecord?.yusho).toBe(3); // 2 + 1
     });
 
     it("should NOT update yusho count when rikishi did not win yusho", () => {
-      const world: Partial<WorldState> = {
+      const world = makeMockWorld({
         activeRikishiIds: new Set(["rikishi-1"]),
         rikishi: new Map([
           [
@@ -185,17 +185,17 @@ describe("RegistryService", () => {
               },
             },
           ],
-        } as unknown as WorldState["history"],
-      };
+        },
+      });
 
-      const impact = runCareerJournalUpdates(world as WorldState);
+      const impact = runCareerJournalUpdates(world);
 
       const rikishiUpdate = impact.entities?.rikishiUpdates?.get("rikishi-1");
       expect(rikishiUpdate?.careerRecord?.yusho).toBe(2); // Unchanged
     });
 
     it("should update momentum based on basho performance", () => {
-      const world: Partial<WorldState> = {
+      const world = makeMockWorld({
         activeRikishiIds: new Set(["rikishi-1"]),
         rikishi: new Map([
           [
@@ -231,10 +231,10 @@ describe("RegistryService", () => {
               },
             },
           ],
-        } as unknown as WorldState["history"],
-      };
+        },
+      });
 
-      const impact = runCareerJournalUpdates(world as WorldState);
+      const impact = runCareerJournalUpdates(world);
 
       const rikishiUpdate = impact.entities?.rikishiUpdates?.get("rikishi-1");
       expect(rikishiUpdate?.momentum).toBeDefined();
@@ -242,7 +242,7 @@ describe("RegistryService", () => {
     });
 
     it("should decrease momentum for poor performance", () => {
-      const world: Partial<WorldState> = {
+      const world = makeMockWorld({
         activeRikishiIds: new Set(["rikishi-1"]),
         rikishi: new Map([
           [
@@ -278,10 +278,10 @@ describe("RegistryService", () => {
               },
             },
           ],
-        } as unknown as WorldState["history"],
-      };
+        },
+      });
 
-      const impact = runCareerJournalUpdates(world as WorldState);
+      const impact = runCareerJournalUpdates(world);
 
       const rikishiUpdate = impact.entities?.rikishiUpdates?.get("rikishi-1");
       expect(rikishiUpdate?.momentum).toBeDefined();

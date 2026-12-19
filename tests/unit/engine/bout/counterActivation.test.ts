@@ -33,8 +33,8 @@ describe("in-bout counter activation (2.2)", () => {
     const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi" });
 
     // East has counterFamily "push" — when west pushes, east counters
-    (east as unknown as { combatProfile: CombatProfile }).combatProfile = makeCombatProfile("push");
-    (west as unknown as { combatProfile: CombatProfile }).combatProfile = makeCombatProfile("belt");
+    east.combatProfile = makeCombatProfile("push");
+    west.combatProfile = makeCombatProfile("belt");
 
     // Verify counterFamily is set
     expect(east.combatProfile!.counterFamily).toBe("push");
@@ -46,8 +46,8 @@ describe("in-bout counter activation (2.2)", () => {
     const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi" });
 
     // West has counterFamily "belt" — when east uses belt, west counters
-    (east as unknown as { combatProfile: CombatProfile }).combatProfile = makeCombatProfile("push");
-    (west as unknown as { combatProfile: CombatProfile }).combatProfile = makeCombatProfile("belt");
+    east.combatProfile = makeCombatProfile("push");
+    west.combatProfile = makeCombatProfile("belt");
 
     expect(east.combatProfile!.counterFamily).toBe("push");
     expect(west.combatProfile!.counterFamily).toBe("belt");
@@ -57,8 +57,8 @@ describe("in-bout counter activation (2.2)", () => {
     const east = mockRikishi("r1", { rank: "maegashira", division: "makuuchi" });
     const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi" });
 
-    (east as unknown as { combatProfile: CombatProfile }).combatProfile = makeCombatProfile("push");
-    (west as unknown as { combatProfile: CombatProfile }).combatProfile = makeCombatProfile("push");
+    east.combatProfile = makeCombatProfile("push");
+    west.combatProfile = makeCombatProfile("push");
 
     // Both have push counterFamily — neither gets a counter bonus
     expect(east.combatProfile!.counterFamily).toBe("push");

@@ -14,7 +14,7 @@ import {
   getKadobanDrama,
 } from "@/presenters/uiDigest";
 import { enrichRikishiForUI } from "@/presenters/format";
-import { mockRikishi as generateMockRikishi } from "@tests/unit/engine/utils";
+import { mockRikishi as generateMockRikishi, makeMockWorld, makeMockBasho, mockEngineEvent } from "@tests/unit/engine/utils";
 import type { RikishiStats } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
 
@@ -29,15 +29,36 @@ vi.mock("@/presenters/rikishi/index", () => ({
   })),
 }));
 
+function hEntry(rikishiId: string, wins: number, bashoNumber: 1 | 2 | 3 | 4 | 5 | 6 = 1): import("@/engine/history/historyIndex").RikishiHistoryEntry {
+  return {
+    bashoKey: `2025-${bashoNumber}-1` as import("@/engine/history/historyIndex").BashoKey,
+    year: 2025,
+    bashoNumber,
+    rikishiId,
+    wins,
+  };
+}
+
+function hIndex(rikishi: Record<string, import("@/engine/history/historyIndex").RikishiHistoryEntry[]>): import("@/engine/history/historyIndex").HistoryIndex {
+  return {
+    version: "1.0.0",
+    bashoKeys: [],
+    basho: {},
+    banzukeByBasho: {},
+    rikishi,
+    lastSeenBashoForRikishi: {},
+  };
+}
+
 describe("UI Digest: Rikishi Perception Boundary", () => {
   it("MUST NOT leak raw numerical stats into the UI model", () => {
     const rawEngineRikishi = generateMockRikishi("r_1", {
-      stats: { power: 85, technique: 40 } as unknown as RikishiStats,
+      stats: { power: 85, technique: 40 },
     });
     const uiRikishi = enrichRikishiForUI(rawEngineRikishi);
 
-    expect((uiRikishi as unknown as Record<string, unknown>).stats).toBeUndefined();
-    expect((uiRikishi as unknown as Record<string, unknown>).power).toBeUndefined();
+    expect(uiRikishi).not.toHaveProperty("stats");
+    expect(uiRikishi).not.toHaveProperty("power");
 
     expect(uiRikishi.perceivedStats).toBeDefined();
     expect(typeof uiRikishi.perceivedStats.strength).toBe("string");
@@ -53,7 +74,7 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
 
   describe("getOzekiRunCandidates", () => {
     it("returns empty array if no historyIndex", () => {
-      const world = {
+      const world = makeMockWorld({
         competition: {},
         narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
         recruitment: {},
@@ -61,29 +82,30 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
         runtime: {},
         history: { ledger: [] },
         rikishi: new Map(),
-      } as unknown as WorldState;
+      });
       expect(getOzekiRunCandidates(world)).toEqual([]);
     });
 
     it("returns empty array if no candidates (sekiwake/komusubi)", () => {
       const mockR = generateMockRikishi("r1", { rank: "maegashira" });
-      const world = {
+      const world = makeMockWorld({
         competition: {},
         recruitment: {},
         economy: {},
         runtime: {},
-        history: { ledger: [], historyIndex: { rikishi: {} } },
+        history: { ledger: [], historyIndex: hIndex({}) },
         rikishi: new Map([["r1", mockR]]),
         heyas: new Map(),
         narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-      } as unknown as WorldState;
+      });
 
       expect(getOzekiRunCandidates(world)).toEqual([]);
     });
 
     it("calculates recent wins from last 3 basho results", () => {
       const mockR = generateMockRikishi("r1", { rank: "sekiwake", heyaId: "h2" });
-      const world = {
+      const world = makeMockWorld({
+        seed: "ozeki_run",
         competition: {},
         recruitment: {},
         economy: {},
@@ -91,16 +113,14 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
         playerHeyaId: "h1",
         history: {
           ledger: [],
-          historyIndex: {
-            rikishi: {
-              r1: [{ wins: 5 }, { wins: 8 }, { wins: 8 }, { wins: 10 }, { wins: 11 }],
-            },
-          },
+          historyIndex: hIndex({
+              r1: [hEntry("r1", 5), hEntry("r1", 8), hEntry("r1", 8), hEntry("r1", 10), hEntry("r1", 11)],
+            }),
         },
         rikishi: new Map([["r1", mockR]]),
         heyas: new Map(),
         narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-      } as unknown as WorldState;
+      });
 
       const res = getOzekiRunCandidates(world);
       expect(res).toHaveLength(1);
@@ -110,27 +130,26 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
 
     it("includes current basho standings in recent wins", () => {
       const mockR = generateMockRikishi("r1", { rank: "sekiwake", heyaId: "h2" });
-      const world = {
+      const world = makeMockWorld({
+        seed: "ozeki_run",
         recruitment: {},
         economy: {},
         runtime: {},
         playerHeyaId: "h1",
         history: {
           ledger: [],
-          historyIndex: {
-            rikishi: {
-              r1: [{ wins: 10 }, { wins: 10 }],
-            },
-          },
+          historyIndex: hIndex({
+              r1: [hEntry("r1", 10), hEntry("r1", 10)],
+            }),
         },
         rikishi: new Map([["r1", mockR]]),
         heyas: new Map(),
         competition: {
-          basho: {
-            standings: new Map([["r1", { wins: 12 }]]) as StandingsTableRuntime,
-          },
+          basho: makeMockBasho({
+            standings: new Map([["r1", { wins: 12, losses: 3 }]]),
+          }),
         },
-      } as unknown as WorldState;
+      });
 
       const res = getOzekiRunCandidates(world);
       expect(res).toHaveLength(1);
@@ -142,7 +161,7 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
       const npcR = generateMockRikishi("r1", { rank: "sekiwake", heyaId: "npc_heya" });
       const playerR = generateMockRikishi("r2", { rank: "komusubi", heyaId: "player_heya" });
 
-      const world = {
+      const world = makeMockWorld({
         competition: {},
         recruitment: {},
         economy: {},
@@ -150,12 +169,10 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
         playerHeyaId: "player_heya",
         history: {
           ledger: [],
-          historyIndex: {
-            rikishi: {
-              r1: [{ wins: 5 }, { wins: 5 }],
-              r2: [{ wins: 5 }, { wins: 5 }],
-            },
-          },
+          historyIndex: hIndex({
+              r1: [hEntry("r1", 5), hEntry("r1", 5)],
+              r2: [hEntry("r2", 5), hEntry("r2", 5)],
+            }),
         },
         rikishi: new Map([
           ["r1", npcR],
@@ -163,7 +180,7 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
         ]),
         heyas: new Map(),
         narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-      } as unknown as WorldState;
+      });
 
       const res = getOzekiRunCandidates(world);
 
@@ -176,7 +193,8 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
       const r1 = generateMockRikishi("r1", { rank: "sekiwake", heyaId: "h" });
       const r2 = generateMockRikishi("r2", { rank: "komusubi", heyaId: "h" });
 
-      const world = {
+      const world = makeMockWorld({
+        seed: "ozeki_run",
         competition: {},
         recruitment: {},
         economy: {},
@@ -184,12 +202,10 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
         playerHeyaId: "player_heya",
         history: {
           ledger: [],
-          historyIndex: {
-            rikishi: {
-              r1: [{ wins: 11 }, { wins: 11 }, { wins: 11 }],
-              r2: [{ wins: 12 }, { wins: 12 }, { wins: 10 }],
-            },
-          },
+          historyIndex: hIndex({
+              r1: [hEntry("r1", 11), hEntry("r1", 11), hEntry("r1", 11)],
+              r2: [hEntry("r2", 12), hEntry("r2", 12), hEntry("r2", 10)],
+            }),
         },
         rikishi: new Map([
           ["r1", r1],
@@ -197,7 +213,7 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
         ]),
         heyas: new Map(),
         narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-      } as unknown as WorldState;
+      });
 
       const res = getOzekiRunCandidates(world);
       expect(res).toHaveLength(2);
@@ -222,16 +238,17 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
     });
 
     it("returns a basic digest when no events or injuries exist", () => {
-      const mockWorld = {
+      const mockWorld = makeMockWorld({
+        week: 2,
         competition: {},
         recruitment: {},
         economy: {},
         runtime: {},
-        cyclePhase: "training",
+        cyclePhase: "interim",
         rikishi: new Map(),
         heyas: new Map(),
         narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-      } as unknown as WorldState;
+      });
 
       const digest = buildWeeklyDigest(mockWorld);
       expect(digest).not.toBeNull();
@@ -258,16 +275,17 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
         injury: { isInjured: true, severity: "moderate", weeksRemaining: 2, type: "strain" },
         injured: true,
       });
-      const mockWorld = {
+      const mockWorld = makeMockWorld({
+        week: 2,
         competition: {},
         recruitment: {},
         economy: {},
         runtime: {},
-        cyclePhase: "training",
+        cyclePhase: "interim",
         rikishi: new Map([["r1", mockR]]),
         heyas: new Map(),
         narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-      } as unknown as WorldState;
+      });
 
       const digest = buildWeeklyDigest(mockWorld);
       expect(digest?.sections).toHaveLength(1);
@@ -284,17 +302,17 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
       const r1 = generateMockRikishi("r1", { shikona: "East1" });
       const r2 = generateMockRikishi("r2", { shikona: "West1" });
 
-      const mockWorld = {
+      const mockWorld = makeMockWorld({
         recruitment: {},
         economy: {},
         runtime: {},
         week: 2, // Must be > 1 to include matchups
         cyclePhase: "active_basho",
         competition: {
-          basho: {
+          basho: makeMockBasho({
             day: 1,
-            matches: [{ day: 1, eastRikishiId: "r1", westRikishiId: "r2" }],
-          },
+            matches: [{ boutId: "b1", day: 1, eastRikishiId: "r1", westRikishiId: "r2" }],
+          }),
         },
         rikishi: new Map([
           ["r1", r1],
@@ -302,7 +320,7 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
         ]),
         heyas: new Map(),
         narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-      } as unknown as WorldState;
+      });
 
       const digest = buildWeeklyDigest(mockWorld);
       expect(digest?.sections).toHaveLength(1);
@@ -313,49 +331,56 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
     });
 
     it("groups engine events into correct sections", () => {
-      const mockWorld = {
+      const mockWorld = makeMockWorld({
+        week: 2,
         competition: {},
         recruitment: {},
         economy: {},
         runtime: {},
-        cyclePhase: "training",
+        cyclePhase: "interim",
         rikishi: new Map(),
         heyas: new Map(),
         narrative: {
           events: {
+            version: "1.0.0" as const,
+            dedupe: {},
             log: [
-              {
+              mockEngineEvent({
                 id: "e1",
                 category: "training",
                 title: "Training Camp",
                 summary: "Good training",
-                timestamp: Date.now(),
-              },
-              {
+                week: 2,
+                year: 2025,
+                }),
+              mockEngineEvent({
                 id: "e2",
                 category: "economy",
                 title: "Sponsor Bonus",
                 summary: "Money earned",
-                timestamp: Date.now(),
-              },
-              {
+                week: 2,
+                year: 2025,
+                }),
+              mockEngineEvent({
                 id: "e3",
                 category: "scouting",
                 title: "New Recruit",
                 summary: "Found someone",
-                timestamp: Date.now(),
-              },
-              {
+                week: 2,
+                year: 2025,
+                }),
+              mockEngineEvent({
                 id: "e4",
                 category: "narrative",
                 title: "Rumor",
                 summary: "Something happened",
-                timestamp: Date.now(),
-              },
+                week: 2,
+                year: 2025,
+                }),
             ],
           },
         },
-      } as unknown as WorldState;
+      });
 
       const digest = buildWeeklyDigest(mockWorld);
 
@@ -374,7 +399,7 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
 
 describe("getKadobanDrama", () => {
   it("should return empty array if ozekiKadoban is undefined/empty", () => {
-    const world = {
+    const world = makeMockWorld({
       competition: {},
       recruitment: {},
       economy: {},
@@ -383,13 +408,13 @@ describe("getKadobanDrama", () => {
       rikishi: new Map(),
       heyas: new Map(),
       narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-    } as unknown as WorldState;
+    });
     expect(getKadobanDrama(world)).toEqual([]);
   });
 
   it("should skip if !isKadoban and consecutiveMakeKoshi < 2", () => {
     const r1 = generateMockRikishi("r_1", { rank: "ozeki" });
-    const world = {
+    const world = makeMockWorld({
       competition: {
         ozekiKadoban: {
           r_1: { isKadoban: false, consecutiveMakeKoshi: 1 },
@@ -401,13 +426,14 @@ describe("getKadobanDrama", () => {
       rikishi: new Map([["r_1", r1]]),
       heyas: new Map(),
       narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-    } as unknown as WorldState;
+    });
     expect(getKadobanDrama(world)).toEqual([]);
   });
 
   it('should return "Failed to clear Kadoban. Demotion to Sekiwake confirmed." when demoted', () => {
     const r1 = generateMockRikishi("r_1", { rank: "ozeki" });
-    const world = {
+    const world = makeMockWorld({
+        seed: "r_1",
       recruitment: {},
       economy: {},
       runtime: {},
@@ -417,11 +443,11 @@ describe("getKadobanDrama", () => {
         ozekiKadoban: {
           r_1: { isKadoban: true, consecutiveMakeKoshi: 2 },
         },
-        basho: {
+        basho: makeMockBasho({
           standings: new Map([["r_1", { wins: 0, losses: 8 }]]),
-        },
+        }),
       },
-    } as unknown as WorldState;
+    });
     const result = getKadobanDrama(world);
     expect(result).toHaveLength(1);
     expect(result[0].narrative).toBe("Failed to clear Kadoban. Demotion to Sekiwake confirmed.");
@@ -430,7 +456,8 @@ describe("getKadobanDrama", () => {
 
   it('should return "Cleared Kadoban. Retains Ozeki rank." when cleared', () => {
     const r1 = generateMockRikishi("r_1", { rank: "ozeki" });
-    const world = {
+    const world = makeMockWorld({
+        seed: "r_1",
       recruitment: {},
       economy: {},
       runtime: {},
@@ -440,11 +467,11 @@ describe("getKadobanDrama", () => {
         ozekiKadoban: {
           r_1: { isKadoban: true, consecutiveMakeKoshi: 2 },
         },
-        basho: {
+        basho: makeMockBasho({
           standings: new Map([["r_1", { wins: 8, losses: 0 }]]),
-        },
+        }),
       },
-    } as unknown as WorldState;
+    });
     const result = getKadobanDrama(world);
     expect(result).toHaveLength(1);
     expect(result[0].narrative).toBe("Cleared Kadoban. Retains Ozeki rank.");
@@ -453,7 +480,8 @@ describe("getKadobanDrama", () => {
 
   it('should return "Fighting for survival as Kadoban Ozeki." when isKadoban is true and < 8 wins/losses', () => {
     const r1 = generateMockRikishi("r_1", { rank: "ozeki" });
-    const world = {
+    const world = makeMockWorld({
+        seed: "r_1",
       recruitment: {},
       economy: {},
       runtime: {},
@@ -463,11 +491,11 @@ describe("getKadobanDrama", () => {
         ozekiKadoban: {
           r_1: { isKadoban: true, consecutiveMakeKoshi: 2 },
         },
-        basho: {
+        basho: makeMockBasho({
           standings: new Map([["r_1", { wins: 7, losses: 7 }]]),
-        },
+        }),
       },
-    } as unknown as WorldState;
+    });
     const result = getKadobanDrama(world);
     expect(result).toHaveLength(1);
     expect(result[0].narrative).toBe("Fighting for survival as Kadoban Ozeki.");
