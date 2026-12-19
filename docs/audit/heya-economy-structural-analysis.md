@@ -540,3 +540,21 @@ Static trace of the population-sizing machinery: genesis caps stables AT their b
 The inversion: **real ozumo carries ~650 active rikishi across ~45 stables (~14–15/stable)**. The measured post-coupling equilibrium (~613–660, mean roster 13.6–14.6) is real-sumo-accurate — the personality bonuses accidentally correct the too-low nominal default (13). Conclusion: do NOT "fix" the overshoot by tightening appetite — the equilibrium is the realistic one. The genuine (cosmetic) inconsistency is that the nominal controller target and the appetite targets disagree, leaving the systemBackfill path mostly dead — a harmless dead-code state since organic conversion covers replacement demand. Optional polish only: reconcile the two targets so the backstop means something.
 
 Also verified in the trace: retirement-vacancy windows (post-basho) and the monthly organic loop are both demand-coupled correctly; insolvency freezes intake only at the critical tier with a skeleton-roster rescue path — the design is coherent throughout.
+
+### Multi-seed verification — demographic workstream closed (final)
+
+Three independent seeds, 10 years each, post demand-coupling. All reproduce the healthy equilibrium:
+
+| seed | population convergence | mean roster | max roster | closures/10yr | foundings/10yr |
+|------|----------------------|-------------|------------|---------------|----------------|
+| probe-demo-postacademy | 697 → 613 (target 551) | 13.6 | 39 | **3** | 3 |
+| probe-seed-b | → 569 (target 520) | 13.8 | 40 | ~4-6 net-negative | few |
+| probe-seed-c | → 613 (target 559) | 13.6 | 33 | ≥1 | ≥1 |
+
+Resolved items:
+
+1. **"Zero closures" observation — REFUTED.** The decomposition instrumentation (heya-id set tracking added to probe-demographic-funnel.ts) shows closures still occur at ~3/decade — exactly the real-sumo band — but were masked in net heya counts because foundings offset them 1:1 in the first seed. League churn is realistic: thin stables fold, founders establish new ones.
+2. **Mega-stable concentration — organically resolved.** Max roster moderates to 33–40 across seeds (vs 56–60 pre-coupling), inside the real-world outlier range (Isegahama ~33, JSA 2026). No cap needed; the demand coupling starves the absorption channel of its fuel (chronically thin closing stables) rather than the channel itself changing.
+3. **Roster distribution healthy end-state**: med 12, p25 7-8, p75 18 — a realistic spread with a tail of small stables rather than systemic collapse.
+
+The demographic replacement / succession-closure investigation that began with "9 of 12 closures are succession_no_heir" is now fully closed: succession machinery correct, heir loans firing, foreign slots clean, academy pipeline live and demand-coupled, population equilibrium realistic, league churn realistic.

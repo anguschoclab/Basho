@@ -33,6 +33,9 @@ async function main() {
   console.log(`year  active  target  gap  retired/yr  intake/yr  heyas<thin  meanRoster  bigRoster(25+)`);
 
   let prevHistorical = world.historicalRikishi?.size ?? 0;
+  let prevHeyaIds = new Set(world.heyas.keys());
+  let closuresCum = 0;
+  let foundingsCum = 0;
 
   for (let y = 0; y < years; y++) {
     const before = world.activeRikishiIds.size;
@@ -71,9 +74,18 @@ async function main() {
       if (size >= 25) big++;
     }
 
+    const nowHeyaIds = new Set(world.heyas.keys());
+    let closedNow = 0;
+    for (const id of prevHeyaIds) if (!nowHeyaIds.has(id)) closedNow++;
+    let foundedNow = 0;
+    for (const id of nowHeyaIds) if (!prevHeyaIds.has(id)) foundedNow++;
+    prevHeyaIds = nowHeyaIds;
+    closuresCum += closedNow;
+    foundingsCum += foundedNow;
+
     const mean = (totalRoster / Math.max(world.heyas.size, 1)).toFixed(1);
     console.log(
-      `${world.year}  ${String(active).padEnd(8)}${String(target).padEnd(8)}${String(gap).padEnd(5)}${String(retired).padEnd(12)}${String(intake).padEnd(11)}${String(thin).padEnd(10)}${mean.padEnd(11)}${big}  (heyas=${world.heyas.size}, prevActive=${before})`
+      `${world.year}  ${String(active).padEnd(8)}${String(target).padEnd(8)}${String(gap).padEnd(5)}${String(retired).padEnd(12)}${String(intake).padEnd(11)}${String(thin).padEnd(10)}${mean.padEnd(11)}${big}  (heyas=${world.heyas.size} closed+${closuresCum} founded+${foundingsCum}, prevActive=${before})`
     );
   }
 
