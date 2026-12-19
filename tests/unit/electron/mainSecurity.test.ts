@@ -68,6 +68,24 @@ const MockBrowserWindow = vi.fn().mockImplementation(function () {
 };
 MockBrowserWindow.getAllWindows = vi.fn().mockReturnValue([]);
 
+
+// Capture the real web-contents-created handler when electron/main registers
+// it at module-import time — same implementation-capture idiom as ipcHandlers
+// (beforeEach clearAllMocks wipes mock.calls but not implementations).
+type ContentsHandler = (event: { preventDefault: () => void }, url: string) => void;
+let webContentsCreatedHandler:
+  | ((event: unknown, contents: {
+      on: (channel: string, handler: ContentsHandler) => void;
+      setWindowOpenHandler: (handler: (a: { url: string }) => { action: string }) => void;
+    }) => void)
+  | undefined;
+mockApp.on.mockImplementation(
+  (channel: string, handler: typeof webContentsCreatedHandler) => {
+    if (channel === "web-contents-created") webContentsCreatedHandler = handler;
+    return mockApp;
+  }
+);
+
 vi.mock("electron", () => ({
   app: mockApp,
   BrowserWindow: MockBrowserWindow,
@@ -133,148 +151,125 @@ vi.mock("@/engine/persistence/collectionCodec", () => ({
 }));
 
 describe("Electron main security handlers", () => {
+  beforeAll(async () => {
+    // Module side effect: registers web-contents-created + IPC + protocol handlers.
+    await import("../../../electron/main");
+  });
+
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it("registers web-contents-created listener on app", () => {
-    // Simulate what electron/main.ts does: app.on("web-contents-created", ...)
-    mockApp.on("web-contents-created", (_: unknown, contents: typeof mockContents) => {
-      contents.on("will-navigate", () => {});
-      contents.setWindowOpenHandler(() => ({ action: "deny" as const }));
-      contents.on("will-attach-webview", () => {});
-    });
+  function extractContentsHandlers() {
+    if (!webContentsCreatedHandler) {
+      throw new Error("electron/main did not register a web-contents-created handler");
+    }
+    const captured: {
+      willNavigate?: ContentsHandler;
+      willAttachWebview?: (event: { preventDefault: () => void }) => void;
+      windowOpen?: (a: { url: string }) => { action: string };
+    } = {};
+    const contents = {
+      on: vi.fn((channel: string, handler: ContentsHandler) => {
+        if (channel === "will-navigate") captured.willNavigate = handler;
+        if (channel === "will-attach-webview")
+          captured.willAttachWebview = handler as typeof captured.willAttachWebview;
+      }),
+      setWindowOpenHandler: vi.fn((handler: (a: { url: string }) => { action: string }) => {
+        captured.windowOpen = handler;
+      }),
+    };
+    webContentsCreatedHandler({}, contents);
+    if (!captured.willNavigate || !captured.willAttachWebview || !captured.windowOpen) {
+      throw new Error("electron/main no longer registers the full navigation-hardening set");
+    }
+    return captured as {
+      willNavigate: ContentsHandler;
+      willAttachWebview: (event: { preventDefault: () => void }) => void;
+      windowOpen: (a: { url: string }) => { action: string };
+    };
+  }
 
-    const appOnCalls = mockApp.on.mock.calls;
-    const webContentsCall = appOnCalls.find((c: any[]) => c[0] === "web-contents-created");
-    expect(webContentsCall).toBeDefined();
+  it("registers navigation hardening on every created web-contents", () => {
+    const contents = extractContentsHandlers();
+    expect(contents.willNavigate).toBeTypeOf("function");
+    expect(contents.windowOpen).toBeTypeOf("function");
+    expect(contents.willAttachWebview).toBeTypeOf("function");
   });
 
-  it("will-navigate handler blocks non-devServer URLs", () => {
-    const mockEvent = { preventDefault: vi.fn() };
-    const navHandler = (event: typeof mockEvent, navigationUrl: string) => {
-      try {
-        const parsedUrl = new URL(navigationUrl);
-        const devServerUrlStr = process.env["ELECTRON_RENDERER_URL"];
-        if (devServerUrlStr) {
-          const devServerUrl = new URL(devServerUrlStr);
-          if (parsedUrl.origin === devServerUrl.origin) return;
-        }
-        event.preventDefault();
-      } catch {
-        event.preventDefault();
-      }
-    };
-
+  it("will-navigate blocks navigation to foreign origins", () => {
     delete process.env["ELECTRON_RENDERER_URL"];
-    navHandler(mockEvent, "http://evil.com/page");
-    expect(mockEvent.preventDefault).toHaveBeenCalled();
+    const { willNavigate } = extractContentsHandlers();
+    const event = { preventDefault: vi.fn() };
+
+    willNavigate(event, "http://evil.com/page");
+
+    expect(event.preventDefault).toHaveBeenCalledTimes(1);
   });
 
-  it("will-navigate handler allows devServer origin URLs", () => {
-    const mockEvent = { preventDefault: vi.fn() };
-    const navHandler = (event: typeof mockEvent, navigationUrl: string) => {
-      try {
-        const parsedUrl = new URL(navigationUrl);
-        const devServerUrlStr = process.env["ELECTRON_RENDERER_URL"];
-        if (devServerUrlStr) {
-          const devServerUrl = new URL(devServerUrlStr);
-          if (parsedUrl.origin === devServerUrl.origin) return;
-        }
-        event.preventDefault();
-      } catch {
-        event.preventDefault();
-      }
-    };
-
+  it("will-navigate allows the dev-server origin but still blocks lookalikes", () => {
     process.env["ELECTRON_RENDERER_URL"] = "http://localhost:5173";
-    navHandler(mockEvent, "http://localhost:5173/page");
-    expect(mockEvent.preventDefault).not.toHaveBeenCalled();
+    try {
+      const { willNavigate } = extractContentsHandlers();
+      const allowed = { preventDefault: vi.fn() };
+      willNavigate(allowed, "http://localhost:5173/hmr-update");
+      expect(allowed.preventDefault).not.toHaveBeenCalled();
+
+      // A lookalike host that merely contains the dev origin as a substring
+      // must still be blocked — origin comparison, not string matching.
+      const lookalike = { preventDefault: vi.fn() };
+      willNavigate(lookalike, "http://localhost:5173.evil.com/page");
+      expect(lookalike.preventDefault).toHaveBeenCalledTimes(1);
+    } finally {
+      delete process.env["ELECTRON_RENDERER_URL"];
+    }
+  });
+
+  it("will-navigate blocks unparseable URLs (fail-closed)", () => {
     delete process.env["ELECTRON_RENDERER_URL"];
+    const { willNavigate } = extractContentsHandlers();
+    const event = { preventDefault: vi.fn() };
+
+    willNavigate(event, "not-a-url");
+
+    expect(event.preventDefault).toHaveBeenCalledTimes(1);
   });
 
-  it("will-navigate handler blocks invalid URLs (parse failure)", () => {
-    const mockEvent = { preventDefault: vi.fn() };
-    const navHandler = (event: typeof mockEvent, navigationUrl: string) => {
-      try {
-        const parsedUrl = new URL(navigationUrl);
-        const devServerUrlStr = process.env["ELECTRON_RENDERER_URL"];
-        if (devServerUrlStr) {
-          const devServerUrl = new URL(devServerUrlStr);
-          if (parsedUrl.origin === devServerUrl.origin) return;
-        }
-        event.preventDefault();
-      } catch {
-        event.preventDefault();
-      }
-    };
+  it("setWindowOpenHandler always denies the in-app window", () => {
+    const { windowOpen } = extractContentsHandlers();
 
-    navHandler(mockEvent, "not-a-url");
-    expect(mockEvent.preventDefault).toHaveBeenCalled();
+    expect(windowOpen({ url: "https://example.com" })).toEqual({ action: "deny" });
+    expect(windowOpen({ url: "file:///etc/passwd" })).toEqual({ action: "deny" });
   });
 
-  it("setWindowOpenHandler returns deny for all URLs", () => {
-    const openHandler = ({ url: _url }: { url: string }) => {
-      try {
-        const parsedUrl = new URL(_url);
-        if (parsedUrl.protocol === "https:") {
-          // would call shell.openExternal
-        }
-      } catch {
-        // blocked
-      }
-      return { action: "deny" as const };
-    };
+  it("setWindowOpenHandler opens HTTPS URLs in the external browser", async () => {
+    const { shell } = await import("electron");
+    const { windowOpen } = extractContentsHandlers();
 
-    const result = openHandler({ url: "https://example.com" });
+    windowOpen({ url: "https://example.com/docs" });
+
+    expect(shell.openExternal).toHaveBeenCalledTimes(1);
+    // pinned to the normalized href — the exact string the browser receives
+    expect(shell.openExternal).toHaveBeenCalledWith("https://example.com/docs");
+  });
+
+  it("setWindowOpenHandler does not open non-HTTPS URLs anywhere", async () => {
+    const { shell } = await import("electron");
+    const { windowOpen } = extractContentsHandlers();
+
+    const result = windowOpen({ url: "file:///etc/passwd" });
+
+    expect(shell.openExternal).not.toHaveBeenCalled();
     expect(result).toEqual({ action: "deny" });
   });
 
-  it("setWindowOpenHandler opens HTTPS URLs in external browser", async () => {
-    const { shell } = await import("electron");
-    const openHandler = ({ url: _url }: { url: string }) => {
-      try {
-        const parsedUrl = new URL(_url);
-        if (parsedUrl.protocol === "https:") {
-          shell.openExternal(parsedUrl.href).catch(() => {});
-        }
-      } catch {
-        // blocked
-      }
-      return { action: "deny" as const };
-    };
-
-    openHandler({ url: "https://example.com" });
-    expect(shell.openExternal).toHaveBeenCalled();
-  });
-
-  it("setWindowOpenHandler blocks non-HTTPS URLs", async () => {
-    const { shell } = await import("electron");
-    vi.mocked(shell.openExternal).mockClear();
-    const openHandler = ({ url: _url }: { url: string }) => {
-      try {
-        const parsedUrl = new URL(_url);
-        if (parsedUrl.protocol === "https:") {
-          shell.openExternal(parsedUrl.href).catch(() => {});
-        }
-      } catch {
-        // blocked
-      }
-      return { action: "deny" as const };
-    };
-
-    openHandler({ url: "file:///etc/passwd" });
-    expect(shell.openExternal).not.toHaveBeenCalled();
-  });
-
   it("will-attach-webview prevents attachment", () => {
-    const mockEvent = { preventDefault: vi.fn() };
-    const webviewHandler = (event: typeof mockEvent) => {
-      event.preventDefault();
-    };
+    const { willAttachWebview } = extractContentsHandlers();
+    const event = { preventDefault: vi.fn() };
 
-    webviewHandler(mockEvent);
-    expect(mockEvent.preventDefault).toHaveBeenCalled();
+    willAttachWebview(event);
+
+    expect(event.preventDefault).toHaveBeenCalledTimes(1);
   });
 });
 
