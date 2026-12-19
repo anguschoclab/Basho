@@ -8,16 +8,16 @@ import { describe, it, expect, afterEach, vi } from "vitest";
 import { render, screen, cleanup } from "@testing-library/react";
 
 vi.mock("@/components/ui/card", () => ({
-  Card: ({ children, ...props }: any) => React.createElement("div", props, children),
-  CardContent: ({ children }: any) => React.createElement("div", null, children),
+  Card: ({ children, ...props }: { children?: React.ReactNode } & Record<string, unknown>) => React.createElement("div", props, children),
+  CardContent: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
 }));
 
 vi.mock("@/components/ui/badge", () => ({
-  Badge: ({ children, ...props }: any) => React.createElement("span", props, children),
+  Badge: ({ children, ...props }: { children?: React.ReactNode } & Record<string, unknown>) => React.createElement("span", props, children),
 }));
 
 vi.mock("@/components/ui/button", () => ({
-  Button: ({ children, onClick, ...props }: any) =>
+  Button: ({ children, onClick, ...props }: { children?: React.ReactNode; onClick?: (...args: unknown[]) => void } & Record<string, unknown>) =>
     React.createElement("button", { onClick, ...props }, children),
 }));
 

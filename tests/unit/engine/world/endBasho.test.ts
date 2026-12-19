@@ -5,7 +5,7 @@ import { makeMockBasho } from "@tests/unit/engine/utils";
 
 // Mock post-basho resolution to avoid complex setup
 vi.mock("@/engine/core/SimulationRunner", () => ({
-  runPostBashoResolution: vi.fn((world: any) => world),
+  runPostBashoResolution: vi.fn(<T,>(world: T) => world),
 }));
 
 function makeTestBasho(standings: ConstructorParameters<typeof Map<string, { wins: number; losses: number; absences: number }>>[0] = []) {

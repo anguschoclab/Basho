@@ -53,7 +53,7 @@ describe("phase01_week_governance", () => {
 
     const events = extractEvents(impact);
     const event = events.find(
-      (e: any) => e.type === "GOVERNANCE_RULING" && e.data.incident === "status_changed"
+      (e) => e.type === "GOVERNANCE_RULING" && e.data.incident === "status_changed"
     );
     expect(event).toBeDefined();
     expect(event?.data.status).toBe("sanctioned");
@@ -78,15 +78,15 @@ describe("phase01_week_governance", () => {
     const events = extractEvents(impact);
 
     const alerts = events.filter(
-      (e: any) => e.type === "GOVERNANCE_RULING" && e.data.incident === "governance_warning"
+      (e) => e.type === "GOVERNANCE_RULING" && e.data.incident === "governance_warning"
     );
 
     const playerAlert = alerts.find(
-      (e: any) => e.heyaId === "player" || e.entityIds?.heyaId === "player"
+      (e) => e.heyaId === "player"
     );
     expect(playerAlert).toBeDefined();
 
-    const npcAlert = alerts.find((e: any) => e.heyaId === "npc" || e.entityIds?.heyaId === "npc");
+    const npcAlert = alerts.find((e) => e.heyaId === "npc");
     expect(npcAlert).toBeUndefined();
   });
 
@@ -119,7 +119,7 @@ describe("phase01_week_governance", () => {
 
     const events = extractEvents(impact);
     const electionEvent = events.find(
-      (e: any) => e.type === "BASHO_STATUS" && e.data.status === "phase_transition"
+      (e) => e.type === "BASHO_STATUS" && e.data.status === "phase_transition"
     );
     expect(electionEvent).toBeDefined();
     expect(electionEvent?.data.incident).toContain("Dewanoumi");
@@ -170,7 +170,7 @@ describe("phase01_week_governance", () => {
     const events = extractEvents(impact);
 
     const alerts = events.filter(
-      (e: any) => e.type === "GOVERNANCE_RULING" && e.data.incident === "governance_warning"
+      (e) => e.type === "GOVERNANCE_RULING" && e.data.incident === "governance_warning"
     );
     expect(alerts.length).toBeGreaterThan(0);
     expect(alerts[0]?.data.score).toBe(SCANDAL_SCORE_ALERT_THRESHOLD);
@@ -189,7 +189,7 @@ describe("phase01_week_governance", () => {
     const events = extractEvents(impact);
 
     const alerts = events.filter(
-      (e: any) => e.type === "GOVERNANCE_RULING" && e.data.incident === "governance_warning"
+      (e) => e.type === "GOVERNANCE_RULING" && e.data.incident === "governance_warning"
     );
     expect(alerts.length).toBe(0);
   });

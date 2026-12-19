@@ -136,7 +136,7 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
       const pools = w?.recruitment?.talentPool?.pools ?? {};
       return {
         populated: Object.values<any>(pools).some(
-          (p: any) => (p?.candidatesHidden?.length ?? 0) + (p?.candidatesVisible?.length ?? 0) > 0
+          (p) => (p?.candidatesHidden?.length ?? 0) + (p?.candidatesVisible?.length ?? 0) > 0
         ),
         uiDay: (w?.dayIndexGlobal ?? 0) as number,
         wkDay: (ww?.dayIndexGlobal ?? 0) as number,
@@ -190,7 +190,7 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
         const w = window.__BASHO_WORLD__;
         const pools = w?.recruitment?.talentPool?.pools ?? {};
         return Object.values<any>(pools).some(
-          (p: any) => (p?.candidatesHidden?.length ?? 0) + (p?.candidatesVisible?.length ?? 0) > 0
+          (p) => (p?.candidatesHidden?.length ?? 0) + (p?.candidatesVisible?.length ?? 0) > 0
         );
       },
       { timeout: 60000 }
@@ -292,12 +292,12 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
       ...movedPools.high_school,
       candidatesVisible: [cid],
     };
-    const toArr = (c: any): any[] => (c instanceof Map ? [...c.values()] : Object.values(c ?? {}));
+    const toArr = <T,>(c: Map<string, T> | Record<string, T> | undefined): T[] => (c instanceof Map ? [...c.values()] : Object.values(c ?? {}));
     const allOyakata = toArr(w.oyakata);
-    const uniqueName = (list: any[], self: any) =>
-      list.filter((x: any) => x.name === self.name).length === 1;
+    const uniqueName = <T extends { name?: string }>(list: T[], self: T) =>
+      list.filter((x) => x.name === self.name).length === 1;
     const targetNpcO = allOyakata.find(
-      (o: any) =>
+      (o) =>
         o.heyaId !== w.playerHeyaId && o.name && !o.isEmeritus && uniqueName(allOyakata, o)
     );
     const prevScouting = w.recruitment.playerKnowledge?.scouting ?? {};
@@ -386,41 +386,42 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
   const fx = await page.evaluate((): EntityFixtures => {
     const w = window.__BASHO_WORLD__;
     if (!w) throw new Error("no live world");
-    const toArr = (c: any): any[] => (c instanceof Map ? [...c.values()] : Object.values(c ?? {}));
+    const toArr = <T,>(c: Map<string, T> | Record<string, T> | undefined): T[] => (c instanceof Map ? [...c.values()] : Object.values(c ?? {}));
     const playerHeyaId = w.playerHeyaId;
     if (!playerHeyaId) throw new Error("no player heya in live world");
     const heya = w.heyas.get(playerHeyaId);
     const allOyakata = toArr(w.oyakata);
-    const playerO = allOyakata.find((o: any) => o.id === heya?.oyakataId);
+    const playerO = allOyakata.find((o) => o.id === heya?.oyakataId);
+    if (!playerO) throw new Error("no player oyakata in live world");
     // WS7 gating mirrors hasScoutingCoverage: a rival's archetype label is
     // only rendered when the player's knowledge already covers that heya —
     // so the "label absent" assertion needs an UNSCOUTED rival, not just any.
     const covered = (heyaId: string) =>
       Object.values<any>(w.recruitment.playerKnowledge?.scouting ?? {}).some(
-        (s: any) => s?.publicInfo?.heyaId === heyaId && (s?.timesObserved ?? 0) > 0
+        (s) => s?.publicInfo?.heyaId === heyaId && (s?.timesObserved ?? 0) > 0
       );
     // Same-named elders/staff are legal in this world — optionIdInGroup
     // resolves by display name, so pick fixtures whose names are unique
     // within their bucket or the click lands on a different entity's page.
-    const uniqueName = (list: any[], self: any) =>
-      list.filter((x: any) => x.name === self.name).length === 1;
+    const uniqueName = <T extends { name?: string }>(list: T[], self: T) =>
+      list.filter((x) => x.name === self.name).length === 1;
     // Oyakata names are inherited elder names and legitimately repeat across
     // historical incumbents. The click path already disambiguates with the
     // heya name, so requiring a globally unique name made the fixture depend
     // on incidental name-generation collisions rather than the behavior under
     // test.
     const npcO = allOyakata.find(
-      (o: any) => o.heyaId !== playerHeyaId && o.name && !o.isEmeritus && !covered(o.heyaId)
+      (o) => o.heyaId !== playerHeyaId && o.name && !o.isEmeritus && !covered(o.heyaId)
     );
     const allStaff = toArr(w.staff);
-    const staff = allStaff.find((s: any) => s.name && uniqueName(allStaff, s)) ?? null;
+    const staff = allStaff.find((s) => s.name && uniqueName(allStaff, s)) ?? null;
     const candidates = toArr(w.recruitment?.talentPool?.candidates);
     // Mirror the search gate exactly: only pools listVisibleCandidates can
     // return without regional-presence gating (foreign needs presence ≥40),
     // and names are knowable when public or scouted ≥65.
     const searchablePools: import("@/engine/types/talent").TalentPoolType[] = ["high_school", "university"];
     const pub = candidates.find(
-      (c: any) =>
+      (c) =>
         c.name &&
         (c.visibilityBand === "public" ||
           (w.recruitment?.talentPool?.playerScouting?.[c.candidateId]?.scoutingLevel ?? 0) >= 65) &&
@@ -443,8 +444,8 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
       return h?.name ?? null;
     };
     return {
-      playerOyakataId: playerO?.id,
-      playerOyakataName: playerO?.name,
+      playerOyakataId: playerO.id,
+      playerOyakataName: playerO.name,
       playerHeyaName: heyaNameOf(playerHeyaId),
       npcOyakataId: npcO?.id ?? null,
       npcOyakataName: npcO?.name ?? null,

@@ -99,7 +99,7 @@ describe("useTrainingProfile", () => {
     mockUseGame(makeWorld());
     const { result } = renderHook(() => useTrainingProfile());
     const opts = result.current.intensityOptions;
-    expect(opts.every((o: any) => !o.disabled)).toBe(true);
+    expect(opts.every((o) => !(o as HTMLOptionElement).disabled)).toBe(true);
   });
 
   it("expanded starts false and toggleExpanded flips it", () => {

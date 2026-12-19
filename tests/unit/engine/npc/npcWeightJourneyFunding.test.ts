@@ -63,7 +63,7 @@ describe("NPC Weight Journey Funding Awareness", () => {
     const impact = evaluateFinanceStrategy({ world, heya, oyakata });
     // Should NOT buy myoseki — funds preserved for weight journey
     const events = impact.events ?? [];
-    const buyEvent = events.find((e: any) => e.data?.action === "buy_myoseki");
+    const buyEvent = events.find((e) => e.data?.action === "buy_myoseki");
     expect(buyEvent).toBeUndefined();
   });
 
@@ -91,7 +91,7 @@ describe("NPC Weight Journey Funding Awareness", () => {
     const impact = evaluateFinanceStrategy({ world, heya, oyakata });
     // Should proceed with myoseki purchase (ambitious oyakata, high funds, no stall)
     const events = impact.events ?? [];
-    const buyEvent = events.find((e: any) => e.data?.action === "buy_myoseki");
+    const buyEvent = events.find((e) => e.data?.action === "buy_myoseki");
     expect(buyEvent).toBeDefined();
   });
 
@@ -120,7 +120,7 @@ describe("NPC Weight Journey Funding Awareness", () => {
     const impact = evaluateFinanceStrategy({ world, heya, oyakata });
     // Should proceed — funds are sufficient for both weight journey and myoseki
     const events = impact.events ?? [];
-    const buyEvent = events.find((e: any) => e.data?.action === "buy_myoseki");
+    const buyEvent = events.find((e) => e.data?.action === "buy_myoseki");
     expect(buyEvent).toBeDefined();
   });
 
@@ -143,7 +143,7 @@ describe("NPC Weight Journey Funding Awareness", () => {
     const impact = tickMonthlyNPC(world);
     const events = impact.events ?? [];
     const awarenessEvent = events.find(
-      (e: any) => e.data?.decision === "weight_journey_funding_awareness"
+      (e) => e.data?.decision === "weight_journey_funding_awareness"
     );
     expect(awarenessEvent).toBeDefined();
   });

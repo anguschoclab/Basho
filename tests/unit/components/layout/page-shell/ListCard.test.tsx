@@ -5,7 +5,7 @@ import { ListCard, type ListRow } from "@/components/layout/page-shell/ListCard"
 
 // Mock CardEyebrow to isolate ListCard logic
 vi.mock("@/components/layout/page-shell/CardEyebrow", () => ({
-  CardEyebrow: ({ eyebrow, title, icon, actions }: any) => (
+  CardEyebrow: ({ eyebrow, title, icon, actions }: { eyebrow?: React.ReactNode; title?: React.ReactNode; icon?: React.ReactNode; actions?: React.ReactNode }) => (
     <div
       data-testid="card-eyebrow"
       data-eyebrow={eyebrow}

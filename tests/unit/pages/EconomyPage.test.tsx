@@ -14,11 +14,11 @@ vi.mock("@/state/stores/gameStore", () => ({
 }));
 
 vi.mock("@/components/layout/AppLayout", () => ({
-  AppLayout: ({ children }: any) => React.createElement("div", null, children),
+  AppLayout: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
 }));
 
 vi.mock("@/components/layout/page-shell/index", () => ({
-  PageHeader: ({ title }: any) => React.createElement("div", null, title),
+  PageHeader: ({ title }: { title?: React.ReactNode }) => React.createElement("div", null, title),
 }));
 
 vi.mock("@/components/ui/EmptyState", () => ({
@@ -44,7 +44,7 @@ vi.mock("@/engine/core/queries", () => ({
 
 vi.mock("@/presenters/reads", async (importOriginal) => ({
   ...((await importOriginal()) as Record<string, unknown>),
-  getRikishi: (_world: any, id: string) => mockRikishi.find((r) => r.id === id),
+  getRikishi: (_world: unknown, id: string) => mockRikishi.find((r) => r.id === id),
 }));
 
 vi.mock("@/engine/economy/FinanceCalculator", () => ({
@@ -65,7 +65,7 @@ vi.mock("@/components/economy/FinancialHealthOverview", () => ({
 }));
 
 vi.mock("@/components/economy/BailoutCard", () => ({
-  BailoutCard: ({ canRequestBailout }: any) =>
+  BailoutCard: ({ canRequestBailout }: { canRequestBailout?: boolean }) =>
     React.createElement("div", {
       "data-testid": "bailout-card",
       "data-can-request": String(canRequestBailout),
@@ -101,11 +101,11 @@ vi.mock("@/components/economy/IncomeExpensesCards", () => ({
 }));
 
 vi.mock("@/components/economy/SponsorDrawCard", () => ({
-  SponsorDrawCard: ({ topEarners }: any) =>
+  SponsorDrawCard: ({ topEarners }: { topEarners: Array<{ id: string; shikona?: string }> }) =>
     React.createElement(
       "div",
       { "data-testid": "sponsor-draw" },
-      topEarners.map((r: any) =>
+      topEarners.map((r) =>
         React.createElement("div", { key: r.id, "data-testid": "earner" }, r.shikona)
       )
     ),
@@ -121,9 +121,15 @@ vi.mock("@/engine/utils/Logger", () => ({
 
 const STORAGE_KEY = "basho_sort_economy";
 
-let mockRikishi: any[] = [];
+interface TestEarner {
+  id: string;
+  shikona: string;
+  division: string;
+  economics: { careerKenshoWon: number };
+}
+let mockRikishi: TestEarner[] = [];
 
-function makeRikishi(id: string, overrides: any = {}): any {
+function makeRikishi(id: string, overrides: Partial<TestEarner> = {}): TestEarner {
   return {
     id,
     shikona: `Rikishi-${id}`,

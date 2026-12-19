@@ -7,14 +7,14 @@ import { describe, it, expect, afterEach, vi } from "vitest";
 import { render, screen, cleanup } from "@testing-library/react";
 
 vi.mock("@/components/ui/card", () => ({
-  Card: ({ children, ...props }: any) => React.createElement("div", props, children),
-  CardContent: ({ children }: any) => React.createElement("div", null, children),
-  CardHeader: ({ children }: any) => React.createElement("div", null, children),
-  CardTitle: ({ children, ...props }: any) => React.createElement("div", props, children),
+  Card: ({ children, ...props }: { children?: React.ReactNode } & Record<string, unknown>) => React.createElement("div", props, children),
+  CardContent: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
+  CardHeader: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
+  CardTitle: ({ children, ...props }: { children?: React.ReactNode } & Record<string, unknown>) => React.createElement("div", props, children),
 }));
 
 vi.mock("@/components/ui/badge", () => ({
-  Badge: ({ children, ...props }: any) => React.createElement("span", props, children),
+  Badge: ({ children, ...props }: { children?: React.ReactNode } & Record<string, unknown>) => React.createElement("span", props, children),
 }));
 
 import { OfficialsPanel } from "@/components/officials/OfficialsPanel";

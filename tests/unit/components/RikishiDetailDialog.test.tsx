@@ -6,7 +6,7 @@ import type { UIRikishi } from "@/presenters/rikishi/types";
 
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
-  Link: ({ children, to, ...props }: any) =>
+  Link: ({ children, to, ...props }: { children?: React.ReactNode; to?: string } & Record<string, unknown>) =>
     React.createElement("a", { href: to, ...props }, children),
 }));
 

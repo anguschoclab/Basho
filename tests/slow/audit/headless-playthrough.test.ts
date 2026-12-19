@@ -263,7 +263,7 @@ describe("Phase 5: Headless 52-week playthrough", () => {
       "misc",
     ];
     const log = result!.narrative.events?.log ?? [];
-    const seen = new Set(log.map((e: any) => e.category as string).filter(Boolean));
+    const seen = new Set(log.map((e) => e.category as string).filter(Boolean));
     const missing = CORE_CATEGORIES.filter((c) => !seen.has(c));
     expect(
       missing,

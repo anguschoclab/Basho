@@ -984,3 +984,25 @@ export function makePushBattleState(
     ...overrides,
   };
 }
+
+/** Canonical MediaState factory — complete production shape, overridable. */
+export function makeMediaState(
+  overrides: Partial<import("@/engine/types/media").MediaState> = {}
+): import("@/engine/types/media").MediaState {
+  return {
+    version: "1",
+    headlineSeq: 0,
+    headlines: [],
+    mediaHeat: {},
+    heyaPressure: {},
+    bashoStreaks: {},
+    streakHeadlinesFired: {},
+    promoWatchFired: {},
+    retirementWatchFired: {},
+    titleRaceDayFired: {},
+    injuryWithdrawalFired: {},
+    mediaHeatHistory: {},
+    absenceAnnouncements: [],
+    ...overrides,
+  };
+}

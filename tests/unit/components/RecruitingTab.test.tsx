@@ -6,10 +6,12 @@ import { RecruitingTab } from "@/components/scouting/RecruitingTab";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
 import { makeMockHeya, makeMockWorld, type MockWorldOverrides } from "@tests/unit/engine/utils";
+import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import type { CandidateDigestEntry } from "@/presenters/projections/boutProjections";
 
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
-  Link: ({ children, to, ...props }: any) =>
+  Link: ({ children, to, ...props }: { children?: React.ReactNode; to?: string } & Record<string, unknown>) =>
     React.createElement("a", { href: to, ...props }, children),
 }));
 
@@ -58,36 +60,20 @@ vi.mock("@/components/scouting/CompareModePanel", () => ({
 }));
 
 vi.mock("@/components/ui/tooltip-wrap", () => ({
-  TooltipWrap: ({ children }: any) => React.createElement("span", null, children),
+  TooltipWrap: ({ children }: { children?: React.ReactNode }) => React.createElement("span", null, children),
 }));
 
 const STORAGE_KEY = "basho_sort_recruiting";
 
-let mockCandidates: any[] = [];
+let mockCandidates: CandidateDigestEntry[] = [];
 
-function makeCandidate(id: string, overrides: any = {}): any {
+function makeCandidate(id: string, overrides: Partial<CandidateDigestEntry> = {}): CandidateDigestEntry {
   return {
-    candidateId: id,
-    name: `Candidate-${id}`,
-    birthYear: 2000,
-    nationality: "Japan",
-    archetype: "power",
-    style: "oshi",
-    talentSeed: 50,
-    // Digest entries sort/display through the fogged seed, not talentSeed.
+    ...MockFactory.createCandidate(id),
+    scoutLevel: 0,
     perceivedSeed: 50,
-    visibilityBand: "public",
-    availabilityState: "available",
-    competingSuitors: [],
-    scoutLevel: 50,
-    scoutInfo: { label: "Fair", color: "text-muted-foreground", narrative: "" },
+    scoutInfo: { label: "Unknown", color: "gray", narrative: "" },
     poolType: "high_school",
-    age: 18,
-    ageDescriptor: "Young",
-    height: 175,
-    heightDescriptor: "Average",
-    weight: 120,
-    weightDescriptor: "Medium",
     ...overrides,
   };
 }
@@ -112,7 +98,7 @@ describe("RecruitingTab sorting", () => {
         talentSeed: 40,
         perceivedSeed: 40,
         scoutLevel: 30,
-        archetype: "power",
+        archetype: "oshi",
       }),
       makeCandidate("c2", {
         name: "Bravo",
@@ -120,7 +106,7 @@ describe("RecruitingTab sorting", () => {
         talentSeed: 85,
         perceivedSeed: 85,
         scoutLevel: 80,
-        archetype: "technician",
+        archetype: "yotsu",
       }),
       makeCandidate("c3", {
         name: "Charlie",
@@ -128,7 +114,7 @@ describe("RecruitingTab sorting", () => {
         talentSeed: 60,
         perceivedSeed: 60,
         scoutLevel: 50,
-        archetype: "balanced",
+        archetype: "hybrid",
       }),
     ];
   });

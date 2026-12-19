@@ -6,7 +6,7 @@ import type { MatchRowData } from "@/components/basho/boutCardTypes";
 
 // Mock TooltipWrap to just render its children
 vi.mock("@/components/ui/tooltip-wrap", () => ({
-  TooltipWrap: ({ children }: any) => <div data-testid="tooltip-wrap">{children}</div>,
+  TooltipWrap: ({ children }: { children?: React.ReactNode }) => <div data-testid="tooltip-wrap">{children}</div>,
 }));
 
 describe("BoutTags", () => {

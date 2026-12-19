@@ -3,12 +3,12 @@ import { describe, it, expect, afterEach, vi } from "vitest";
 import { render, screen, cleanup } from "@testing-library/react";
 
 vi.mock("@/components/layout/AppLayout", () => ({
-  AppLayout: ({ children }: any) =>
+  AppLayout: ({ children }: { children?: React.ReactNode }) =>
     React.createElement("div", { "data-testid": "app-layout" }, children),
 }));
 
 vi.mock("@/components/recruitment/YouthAcademyPanel", () => ({
-  YouthAcademyPanel: ({ onBuild }: any) =>
+  YouthAcademyPanel: ({ onBuild }: { onBuild?: (...args: unknown[]) => void }) =>
     React.createElement(
       "div",
       { "data-testid": "youth-academy-panel" },
@@ -52,7 +52,7 @@ vi.mock("@/presenters/projections/youthAcademyProjections", () => ({
 // Detail-section stubs — the panel (mocked above) owns all academy controls;
 // the page must not render a second set of staff/invest/promote controls.
 vi.mock("@/components/academy/index", () => ({
-  AcademyIntakeCard: ({ prospect, onPromote }: any) =>
+  AcademyIntakeCard: ({ prospect, onPromote }: { prospect: { id: string }; onPromote?: (...args: unknown[]) => void }) =>
     React.createElement(
       "div",
       { "data-testid": "intake-card", "data-has-promote": String(!!onPromote) },

@@ -3,6 +3,7 @@ import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import React from "react";
 import { HistoryDashboard } from "@/pages/HistoryDashboard";
 import * as GameContext from "@/state/game/useGame";
+import type { WorldState } from "@/engine/types/world";
 
 vi.mock("@/components/layout/AppLayout", () => ({
   AppLayout: ({ children }: { children: React.ReactNode }) => (
@@ -21,14 +22,14 @@ vi.mock("@/components/layout/page-shell/index", () => ({
 
 vi.mock("@/presenters/selectors", () => ({
   selectRetiredRikishi: vi.fn(() => []),
-  selectWorldRecords: vi.fn((world: any) => world.history?.records),
+  selectWorldRecords: vi.fn((world: WorldState) => world.history?.records),
 }));
 
 vi.mock("@/components/ui/tabs", () => {
   const TabsContext = React.createContext({ value: "", onValueChange: (_v: string) => {} });
 
-  const Tabs = ({ value: initialValue, onValueChange, children, ...props }: any) => {
-    const [value, setValue] = React.useState(initialValue);
+  const Tabs = ({ value: initialValue, onValueChange, children, ...props }: { value?: string; onValueChange?: (v: string) => void; children?: React.ReactNode } & React.HTMLAttributes<HTMLElement>) => {
+    const [value, setValue] = React.useState(initialValue ?? "");
     const handleChange = (v: string) => {
       setValue(v);
       onValueChange?.(v);
@@ -40,10 +41,10 @@ vi.mock("@/components/ui/tabs", () => {
     );
   };
 
-  const TabsList = ({ children, ...props }: any) =>
+  const TabsList = ({ children, ...props }: { children?: React.ReactNode } & Record<string, unknown>) =>
     React.createElement("div", { role: "tablist", ...props }, children);
 
-  const TabsTrigger = ({ value, children, ...props }: any) => {
+  const TabsTrigger = ({ value, children, ...props }: { value: string; children?: React.ReactNode } & Record<string, unknown>) => {
     const ctx = React.use(TabsContext);
     return React.createElement(
       "button",
@@ -58,7 +59,7 @@ vi.mock("@/components/ui/tabs", () => {
     );
   };
 
-  const TabsContent = ({ value, children, ...props }: any) => {
+  const TabsContent = ({ value, children, ...props }: { value?: unknown; children?: React.ReactNode } & Record<string, unknown>) => {
     const ctx = React.use(TabsContext);
     if (ctx.value !== value) return null;
     return React.createElement(
@@ -119,7 +120,7 @@ function makeTenure(
   };
 }
 
-function makeHeya(id: string, name: string, nameJa?: string, lineage: any[] = []) {
+function makeHeya(id: string, name: string, nameJa?: string, lineage: unknown[] = []) {
   return { id, name, nameJa, lineage };
 }
 
@@ -150,7 +151,7 @@ function makeWorld(overrides: Record<string, any> = {}) {
   };
 }
 
-function mockUseGame(world: any) {
+function mockUseGame(world: unknown) {
   vi.spyOn(GameContext, "useGame").mockReturnValue(malformedInput<ReturnType<typeof GameContext.useGame>>(
       {
     state: { world },

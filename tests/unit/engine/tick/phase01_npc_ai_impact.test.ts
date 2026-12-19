@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMediaState, makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
 import { phase01_week_npc_ai } from "@/engine/tick/phases/phase01_week_npc_ai";
 import type { GovernanceRuling } from "@/engine/types/economy";
 import type { MediaState } from "@/engine/types/media";
@@ -72,23 +72,6 @@ function makeRuling(id: string, heyaId: string): GovernanceRuling {
     severity: "medium",
     reason: "test ruling",
     effects: {},
-  };
-}
-
-function makeMediaState(): MediaState {
-  return {
-    version: "1",
-    headlines: [],
-    mediaHeat: {},
-    heyaPressure: {},
-    bashoStreaks: {},
-    streakHeadlinesFired: {},
-    promoWatchFired: {},
-    retirementWatchFired: {},
-    titleRaceDayFired: {},
-    injuryWithdrawalFired: {},
-    mediaHeatHistory: {},
-    absenceAnnouncements: [],
   };
 }
 

@@ -3,8 +3,10 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import RegionalHubPage from "@/pages/RegionalHubPage";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import type { WorldState } from "@/engine/types/world";
 
-let mockWorld: any = null;
+let mockWorld: WorldState;
+let playerHeya: ReturnType<typeof MockFactory.createHeya>;
 const mockSendCommand = vi.fn();
 
 vi.mock("@/state/game/useGame", () => ({
@@ -14,25 +16,24 @@ vi.mock("@/state/game/useGame", () => ({
 }));
 
 vi.mock("@/state/stores/gameStore", () => ({
-  useGameStore: (selector: any) => selector({ sendCommand: mockSendCommand }),
+  useGameStore: <T,>(selector: (state: { sendCommand: typeof mockSendCommand }) => T) => selector({ sendCommand: mockSendCommand }),
 }));
 
 vi.mock("@/components/layout/AppLayout", () => ({
-  AppLayout: ({ children }: any) => <div data-testid="app-layout">{children}</div>,
+  AppLayout: ({ children }: { children?: React.ReactNode }) => <div data-testid="app-layout">{children}</div>,
 }));
 
 vi.mock("@/components/layout/page-shell/index", () => ({
-  PageHeader: ({ title }: any) => <div>{title}</div>,
+  PageHeader: ({ title }: { title?: React.ReactNode }) => <div>{title}</div>,
 }));
 
 describe("RegionalHubPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    playerHeya = MockFactory.createHeya("heya_player", { name: "Player Heya" });
     const world = MockFactory.createWorld({
       playerHeyaId: "heya_player",
-      heyas: new Map([
-        ["heya_player", MockFactory.createHeya("heya_player", { name: "Player Heya" })],
-      ]),
+      heyas: new Map([["heya_player", playerHeya]]),
     });
     mockWorld = world;
   });
@@ -47,7 +48,7 @@ describe("RegionalHubPage", () => {
   });
 
   it("renders East_Asia with a user-facing spaced label", () => {
-    mockWorld.heyas.get("heya_player").regionalPresence = { East_Asia: 50 };
+    playerHeya.regionalPresence = { East_Asia: 50 };
     render(<RegionalHubPage />);
     expect(screen.getAllByText("East Asia").length).toBeGreaterThanOrEqual(1);
     expect(screen.queryByText("East_Asia")).toBeNull();

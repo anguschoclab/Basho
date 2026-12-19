@@ -53,7 +53,7 @@ describe("Exhibition command — accept/decline via WorldCircuitService", () => 
 
     const events = impact.events ?? [];
     const exhibitionEvent = events.find(
-      (e: any) =>
+      (e) =>
         e.data?.incident === "exhibition_victory" || e.data?.incident === "exhibition_defeat"
     );
     expect(exhibitionEvent).toBeDefined();

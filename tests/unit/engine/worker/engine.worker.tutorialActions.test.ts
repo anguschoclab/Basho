@@ -59,7 +59,7 @@ vi.mock("@/engine/tick/tickOrchestrator", () => ({
 
 await import("@/engine/worker/engine.worker");
 
-function makeWorldWithTutorial(tutorialState: any = createDefaultTutorialState()): WorldState {
+function makeWorldWithTutorial(tutorialState = createDefaultTutorialState()): WorldState {
   return makeMockWorld({ tutorialState });
 }
 

@@ -8,10 +8,11 @@ import type { SparringState } from "@/engine/types/training";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { mockPerceptionSnapshot } from "@tests/unit/engine/utils";
 import type { CombatArchetype } from "@/engine/types/combat";
+import type { Oyakata } from "@/engine/types/oyakata";
 
 vi.mock("@/engine/npc/personas/NPCPersonaService", () => ({
   getManagerPersona: vi.fn(),
-  ensurePersonaForOyakata: vi.fn((_world: any, oyakata: any) => ({
+  ensurePersonaForOyakata: vi.fn((_world: unknown, oyakata: Oyakata) => ({
     quirks: [],
     managerFlags: {},
     ...oyakata,

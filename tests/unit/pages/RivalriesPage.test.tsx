@@ -14,11 +14,11 @@ import type { Rikishi } from "@/engine/types/rikishi";
 vi.mock("@/state/game/useGame");
 
 vi.mock("@/components/layout/AppLayout", () => ({
-  AppLayout: ({ children }: any) => React.createElement("div", null, children),
+  AppLayout: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
 }));
 
 vi.mock("@/components/layout/page-shell/index", () => ({
-  PageHeader: ({ title }: any) => React.createElement("div", null, title),
+  PageHeader: ({ title }: { title?: React.ReactNode }) => React.createElement("div", null, title),
 }));
 
 vi.mock("@/components/rivalries/RivalriesHeader", () => ({
@@ -28,7 +28,7 @@ vi.mock("@/components/rivalries/RivalriesHeader", () => ({
 vi.mock("@/components/rivalries/RivalryCard", () => ({
   // Mirrors the real card's data flow: names resolve from the world's
   // rikishi map and the card null-renders when either side is missing.
-  RivalryCard: ({ pair, world }: any) => {
+  RivalryCard: ({ pair, world }: { pair: { aId: string; bId: string; heat?: number }; world: { rikishi: Map<string, { shikona: string }> } }) => {
     const a = world.rikishi.get(pair.aId);
     const b = world.rikishi.get(pair.bId);
     if (!a || !b) return null;

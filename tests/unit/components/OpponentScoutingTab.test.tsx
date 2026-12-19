@@ -5,10 +5,12 @@ import * as GameContext from "@/state/game/useGame";
 import { OpponentScoutingTab } from "@/components/scouting/OpponentScoutingTab";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
 import { makeMockWorld, type MockWorldOverrides } from "@tests/unit/engine/utils";
+import { makeUIRikishi } from "@tests/helpers/utils/makeUIRikishi";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
-  Link: ({ children, to, ...props }: any) =>
+  Link: ({ children, to, ...props }: { children?: React.ReactNode; to?: string } & Record<string, unknown>) =>
     React.createElement("a", { href: to, ...props }, children),
 }));
 
@@ -43,15 +45,21 @@ vi.mock("@/components/scouting/AttrChip", () => ({
 
 const STORAGE_KEY = "basho_sort_opponent_scouting";
 
-let mockOpponents: any[] = [];
+type OpponentRow = UIRikishi & {
+  scoutLevel: number;
+  scoutInfo: { label: string; color: string; narrative: string };
+  scoutedProgress: number;
+  scoutingInvestment: string;
+  scoutedAttrs: Record<string, unknown>;
+  perceivedCa?: number;
+  caStarRating?: number;
+  paBand?: string;
+};
+let mockOpponents: OpponentRow[] = [];
 
-function makeOpponent(id: string, overrides: any = {}): any {
+function makeOpponent(id: string, overrides: Partial<OpponentRow> = {}): OpponentRow {
   return {
-    id,
-    shikona: `Opponent-${id}`,
-    rank: "maegashira",
-    rankNumber: 1,
-    division: "makuuchi",
+    ...makeUIRikishi({ id, shikona: `Opponent-${id}` }),
     heyaName: "TestHeya",
     height: 180,
     heightDescriptor: "Tall",

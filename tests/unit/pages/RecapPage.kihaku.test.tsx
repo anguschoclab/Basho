@@ -7,7 +7,7 @@ import { describe, it, expect, afterEach, vi } from "vitest";
 import { render, screen, cleanup } from "@testing-library/react";
 
 vi.mock("@/components/layout/AppLayout", () => ({
-  AppLayout: ({ children }: any) => React.createElement("div", null, children),
+  AppLayout: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
 }));
 
 vi.mock("@/hooks/useRequireWorld", () => ({
@@ -162,7 +162,7 @@ vi.mock("@/components/recap/NarrativeSummary", () => ({
 }));
 
 vi.mock("@/components/ui/button", () => ({
-  Button: ({ children, ...props }: any) => React.createElement("button", props, children),
+  Button: ({ children, ...props }: { children?: React.ReactNode } & Record<string, unknown>) => React.createElement("button", props, children),
 }));
 
 vi.mock("@tanstack/react-router", async () =>

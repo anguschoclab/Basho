@@ -64,7 +64,7 @@ test("Begin Bout on a pending player bout resolves it in the live game", async (
       const w = window.__BASHO_WORLD__;
       const b = w?.competition?.basho;
       if (!b) return -1;
-      return b.matches.filter((m: any) => m.day === b.day && m.result).length;
+      return b.matches.filter((m) => m.day === b.day && m.result).length;
     });
   const before = await countResolved();
   expect(before).toBeGreaterThanOrEqual(0);

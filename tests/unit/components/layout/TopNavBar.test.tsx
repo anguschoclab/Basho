@@ -49,7 +49,7 @@ vi.mock("@/components/menu/SaveLoadDialog", () => ({
 }));
 
 vi.mock("@/components/ui/sidebar", () => ({
-  SidebarTrigger: (props: any) => <button data-testid="sidebar-trigger" {...props} />,
+  SidebarTrigger: (props: Record<string, unknown>) => <button data-testid="sidebar-trigger" {...props} />,
 }));
 
 // Content-rendering passthrough: exposes tooltip content for assertions while
@@ -73,16 +73,16 @@ vi.mock("@/components/ui/tooltip-wrap", () => ({
 // Mock it to preserve the tested contract: children render only when `open`,
 // backdrop clicks call onOpenChange(false), content clicks are swallowed.
 vi.mock("@/components/ui/dialog", () => ({
-  Dialog: ({ open, onOpenChange, children }: any) =>
+  Dialog: ({ open, onOpenChange, children }: { open?: boolean; onOpenChange?: (...args: unknown[]) => void; children?: React.ReactNode }) =>
     open ? (
       <div className="fixed inset-0" onClick={() => onOpenChange?.(false)}>
-        <div onClick={(e: any) => e.stopPropagation()}>{children}</div>
+        <div onClick={(e: React.MouseEvent) => e.stopPropagation()}>{children}</div>
       </div>
     ) : null,
 }));
 
 vi.mock("@/components/layout/HolidayDialog", () => ({
-  HolidayDialog: ({ onConfirm, onCancel }: any) => (
+  HolidayDialog: ({ onConfirm, onCancel }: { onConfirm: (args: { target: string }) => void; onCancel: () => void }) => (
     <div data-testid="holiday-dialog-mock">
       <button data-testid="holiday-confirm" onClick={() => onConfirm({ target: "nextWeek" })} />
       <button data-testid="holiday-cancel" onClick={onCancel} />

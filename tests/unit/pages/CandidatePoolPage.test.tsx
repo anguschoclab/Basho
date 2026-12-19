@@ -5,11 +5,13 @@ import * as GameContext from "@/state/game/useGame";
 import CandidatePoolPage from "@/pages/CandidatePoolPage";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
 import { makeMockWorld, type MockWorldOverrides } from "@tests/unit/engine/utils";
+import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import type { TalentCandidate } from "@/engine/types/talent";
 
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
   useLocation: () => ({ pathname: "/candidates" }),
-  Link: ({ children, to, ...props }: any) =>
+  Link: ({ children, to, ...props }: { children?: React.ReactNode; to?: string } & Record<string, unknown>) =>
     React.createElement("a", { href: to, ...props }, children),
 }));
 
@@ -25,9 +27,12 @@ vi.mock("@/hooks/use-toast", () => ({
 
 vi.mock("@/engine/generation/CandidatePoolService", () => ({
   listNPCWatchedCandidates: () => mockCandidates,
-  getTopSuitor: (_world: any, candidateId: string) => {
-    const c = mockCandidates.find((c) => c.candidateId === candidateId);
-    return c?.topSuitor;
+  getTopSuitor: (_world: unknown, candidateId: string) => {
+    const c = mockCandidates.find((cand) => cand.candidateId === candidateId);
+    if (!c || c.competingSuitors.length === 0) return undefined;
+    const interestOrder = { low: 1, medium: 2, high: 3, all_in: 4 } as const;
+    const top = [...c.competingSuitors].sort((x, y) => interestOrder[y.interestBand] - interestOrder[x.interestBand])[0];
+    return { heyaId: top.heyaId, interestBand: top.interestBand };
   },
 }));
 
@@ -38,14 +43,13 @@ vi.mock("@/engine/core/queries", () => ({
 
 vi.mock("@/engine/recruitment/perceivedTalent", async (importOriginal) => ({
   ...((await importOriginal()) as Record<string, unknown>),
-  perceivedTalentSeed: (_world: any, _heyaId: any, c: any) => c.talentSeed,
+  perceivedTalentSeed: (_world: unknown, _heyaId: unknown, c: TalentCandidate) => c.talentSeed,
 }));
 
 vi.mock("@/engine/generation/TalentPoolService", async (importOriginal) => ({
   ...((await importOriginal()) as Record<string, unknown>),
-  getCandidateScoutingLevel: (_world: any, candidateId: string) => {
-    const c = mockCandidates.find((c) => c.candidateId === candidateId);
-    return c?.scoutLevel ?? 0;
+  getCandidateScoutingLevel: (_world: unknown, candidateId: string) => {
+    return mockScoutLevels.get(candidateId) ?? 0;
   },
 }));
 
@@ -54,35 +58,22 @@ vi.mock("@/presenters/uiDigest", () => ({
 }));
 
 vi.mock("@/components/layout/AppLayout", () => ({
-  AppLayout: ({ children }: any) => React.createElement("div", null, children),
+  AppLayout: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
 }));
 
 vi.mock("@/components/layout/page-shell/index", () => ({
-  PageHeader: ({ title }: any) => React.createElement("div", null, title),
+  PageHeader: ({ title }: { title?: React.ReactNode }) => React.createElement("div", null, title),
 }));
 
 const STORAGE_KEY = "basho_sort_candidate_pool";
 
-let mockCandidates: any[] = [];
+let mockCandidates: TalentCandidate[] = [];
+const mockScoutLevels = new Map<string, number>();
 
-function makeCandidate(id: string, overrides: any = {}): any {
-  return {
-    candidateId: id,
-    name: `Candidate-${id}`,
-    birthYear: 2006,
-    nationality: "Japan",
-    archetype: "power",
-    style: "oshi",
-    talentSeed: 50,
-    visibilityBand: "public",
-    availabilityState: "available",
-    competingSuitors: [],
-    tags: [],
-    isAmateurStar: false,
-    isEmergentProdigy: false,
-    topSuitor: { heyaId: "h2", interestBand: "high" },
-    ...overrides,
-  };
+function makeCandidate(id: string, overrides: Partial<TalentCandidate> & { scoutLevel?: number } = {}): TalentCandidate {
+  const { scoutLevel, ...candidateOverrides } = overrides;
+  mockScoutLevels.set(id, scoutLevel ?? 50);
+  return MockFactory.createCandidate(id, candidateOverrides);
 }
 
 function mockUseGame(overrides: MockWorldOverrides | null) {
@@ -105,7 +96,7 @@ describe("CandidatePoolPage sorting", () => {
         talentSeed: 40,
         scoutLevel: 30,
         availabilityState: "available",
-        topSuitor: { heyaId: "h2", interestBand: "low" },
+        competingSuitors: [{ heyaId: "h2", interestBand: "low", offerType: "standard", deadlineWeek: 10 }],
       }),
       makeCandidate("c2", {
         name: "Bravo",
@@ -113,7 +104,7 @@ describe("CandidatePoolPage sorting", () => {
         talentSeed: 85,
         scoutLevel: 80,
         availabilityState: "in_talks",
-        topSuitor: { heyaId: "h2", interestBand: "all_in" },
+        competingSuitors: [{ heyaId: "h2", interestBand: "all_in", offerType: "standard", deadlineWeek: 10 }],
       }),
       makeCandidate("c3", {
         name: "Charlie",
@@ -121,7 +112,7 @@ describe("CandidatePoolPage sorting", () => {
         talentSeed: 60,
         scoutLevel: 50,
         availabilityState: "available",
-        topSuitor: { heyaId: "h2", interestBand: "medium" },
+        competingSuitors: [{ heyaId: "h2", interestBand: "medium", offerType: "standard", deadlineWeek: 10 }],
       }),
     ];
   });

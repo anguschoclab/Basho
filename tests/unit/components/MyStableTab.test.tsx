@@ -5,10 +5,12 @@ import * as GameContext from "@/state/game/useGame";
 import { MyStableTab } from "@/components/scouting/MyStableTab";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
 import { makeMockWorld, type MockWorldOverrides } from "@tests/unit/engine/utils";
+import { makeUIRikishi } from "@tests/helpers/utils/makeUIRikishi";
+import type { UIRikishi } from "@/presenters/rikishi/types";
 
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
-  Link: ({ children, to, ...props }: any) =>
+  Link: ({ children, to, ...props }: { children?: React.ReactNode; to?: string } & Record<string, unknown>) =>
     React.createElement("a", { href: to, ...props }, children),
 }));
 
@@ -16,14 +18,14 @@ vi.mock("@/state/game/useGame");
 
 vi.mock("@/engine/core/EntityCollection", () => ({
   EntityCollection: {
-    getHeyaRoster: (_world: any, heyaId: string) => {
+    getHeyaRoster: (_world: unknown, heyaId: string) => {
       return mockRoster.filter((r) => r.heyaId === heyaId);
     },
   },
 }));
 
 vi.mock("@/presenters/uiDigest", () => ({
-  projectRikishi: (r: any) => r,
+  projectRikishi: <T,>(r: T) => r,
   RANK_HIERARCHY: {
     yokozuna: { tier: 0 },
     ozeki: { tier: 1 },
@@ -42,23 +44,10 @@ vi.mock("@/presenters/uiDigest", () => ({
 
 const STORAGE_KEY = "basho_sort_stable_intel";
 
-let mockRoster: any[] = [];
+let mockRoster: UIRikishi[] = [];
 
-function makeRikishi(id: string, overrides: any = {}): any {
-  return {
-    id,
-    shikona: `Rikishi-${id}`,
-    heyaId: "h1",
-    rank: "maegashira",
-    rankNumber: 1,
-    side: "east",
-    powerBand: "Strong",
-    techniqueBand: "Great",
-    currentBashoWins: 8,
-    currentBashoLosses: 7,
-    isInjured: false,
-    ...overrides,
-  };
+function makeRikishi(id: string, overrides: Partial<UIRikishi> = {}): UIRikishi {
+  return makeUIRikishi({ id, shikona: `Rikishi-${id}`, ...overrides });
 }
 
 function mockUseGame(overrides: MockWorldOverrides | null) {

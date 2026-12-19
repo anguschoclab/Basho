@@ -13,7 +13,7 @@ vi.mock("@/engine/media/MediaService", () => ({
 import { phase01_week_welfare } from "@/engine/tick/phases/phase01_week_welfare";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
-import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockHeya, makeMediaState } from "@tests/unit/engine/utils";
 import {
   calculateWeeklyWelfareDelta,
   computeInjuryPressure,
@@ -21,9 +21,10 @@ import {
 import { MAX_MEDIA_PRESSURE, MEDIA_PRESSURE_WATCH } from "@/constants/engine/welfare";
 import type { ComplianceState } from "@/engine/types/economy";
 import { assertDefined } from "@tests/helpers/assertions";
+import type { MediaState } from "@/engine/types/media";
 
 describe("Phase 01: Week Welfare", () => {
-  function createWorld(heyas: Heya[], mediaState?: any): WorldState {
+  function createWorld(heyas: Heya[], mediaState?: Partial<MediaState>): WorldState {
     const heyaMap = new Map<string, Heya>();
     for (const h of heyas) heyaMap.set(h.id, h);
     return makeMockWorld({
@@ -31,11 +32,7 @@ describe("Phase 01: Week Welfare", () => {
       heyas: heyaMap,
       calendar: { currentWeek: 1 },
       economy: {
-        mediaState: mediaState ?? {
-          heyaPressure: {},
-          mediaHeat: {},
-          headlines: [],
-        },
+        mediaState: makeMediaState(mediaState),
       },
     });
   }

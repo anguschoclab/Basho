@@ -44,7 +44,7 @@ function findLoggedEvents(
   impact: ReturnType<typeof publishBanzukeUpdate>,
   status: string
 ): Array<{ data: any }> {
-  return (impact.events ?? []).filter((e: any) => e.data?.status === status);
+  return (impact.events ?? []).filter((e) => e.data?.status === status);
 }
 
 describe("BanzukePublisher.findOptimization — regression tests", () => {
@@ -66,7 +66,7 @@ describe("BanzukePublisher.findOptimization — regression tests", () => {
     const impact = publishBanzukeUpdate(world);
 
     const movementEvents = findLoggedEvents(impact, "banzuke_movement");
-    const ozekiMovement = movementEvents.find((e: any) => e.data.rikishiId === "r-ozeki");
+    const ozekiMovement = movementEvents.find((e) => e.data.rikishiId === "r-ozeki");
     if (ozekiMovement) {
       const from = ozekiMovement.data.from as string;
       const to = ozekiMovement.data.to as string;
@@ -147,7 +147,7 @@ describe("BanzukePublisher.findOptimization — regression tests", () => {
     const impact = publishBanzukeUpdate(world);
 
     const ozekiPromoEvents = findLoggedEvents(impact, "ozeki_promotion");
-    const forRikishi = ozekiPromoEvents.find((e: any) => e.data.rikishiId === "r-sekiwake");
+    const forRikishi = ozekiPromoEvents.find((e) => e.data.rikishiId === "r-sekiwake");
     if (forRikishi) {
       expect(forRikishi.data.status).toBe("ozeki_promotion");
       expect(forRikishi.data.description).toContain("Ozeki");

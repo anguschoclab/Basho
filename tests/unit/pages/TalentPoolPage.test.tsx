@@ -4,6 +4,8 @@ import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import * as GameContext from "@/state/game/useGame";
 import TalentPoolPage from "@/pages/TalentPoolPage";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
+import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import type { TalentCandidate } from "@/engine/types/talent";
 import type { WorldState } from "@/engine/types/world";
 import { makeMockWorld, type MockWorldOverrides } from "@tests/unit/engine/utils";
 
@@ -13,7 +15,7 @@ vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
   useLocation: () => ({ pathname: "/talent" }),
   useSearch: () => mockSearch,
-  Link: ({ children, to, ...props }: any) =>
+  Link: ({ children, to, ...props }: { children?: React.ReactNode; to?: string } & Record<string, unknown>) =>
     React.createElement("a", { href: to, ...props }, children),
 }));
 
@@ -41,19 +43,17 @@ vi.mock("@/presenters/reads", async (importOriginal) => {
   talentpool: {
     ...actual.talentpool,
     listVisibleCandidates: () => mockCandidates,
-    getCandidateScoutingLevel: (_world: any, candidateId: string) => {
-      const c = mockCandidates.find((c) => c.candidateId === candidateId);
-      return c?.scoutLevel ?? 0;
+    getCandidateScoutingLevel: (_world: unknown, candidateId: string) => {
+      return mockScoutLevels.get(candidateId) ?? 0;
     },
     getForeignCountInHeya: () => 0,
   },
   listVisibleCandidates: () => mockCandidates,
-  getCandidateScoutingLevel: (_world: any, candidateId: string) => {
-    const c = mockCandidates.find((c) => c.candidateId === candidateId);
-    return c?.scoutLevel ?? 0;
+  getCandidateScoutingLevel: (_world: unknown, candidateId: string) => {
+    return mockScoutLevels.get(candidateId) ?? 0;
   },
   getForeignCountInHeya: () => 0,
-  perceivedTalentSeed: (_world: any, _heyaId: any, c: any) => c.talentSeed,
+  perceivedTalentSeed: (_world: unknown, _heyaId: unknown, c: TalentCandidate) => c.talentSeed,
   getPlayerHeya: () => ({ id: "h1", name: "TestHeya", reputation: 50, runwayBand: "stable" }),
   getHeya: () => ({ id: "h1", name: "TestHeya" }),
   getOyakata: () => ({ archetype: "test" }),
@@ -72,34 +72,22 @@ vi.mock("@/presenters/uiDigest", () => ({
 }));
 
 vi.mock("@/components/layout/AppLayout", () => ({
-  AppLayout: ({ children }: any) => React.createElement("div", null, children),
+  AppLayout: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
 }));
 
 vi.mock("@/components/layout/page-shell/index", () => ({
-  PageHeader: ({ title }: any) => React.createElement("div", null, title),
+  PageHeader: ({ title }: { title?: React.ReactNode }) => React.createElement("div", null, title),
 }));
 
 const STORAGE_KEY = "basho_sort_talent_pool";
 
-let mockCandidates: any[] = [];
+let mockCandidates: TalentCandidate[] = [];
+const mockScoutLevels = new Map<string, number>();
 
-function makeCandidate(id: string, overrides: any = {}): any {
-  return {
-    candidateId: id,
-    name: `Candidate-${id}`,
-    birthYear: 2006,
-    nationality: "Japan",
-    archetype: "power",
-    style: "oshi",
-    talentSeed: 50,
-    visibilityBand: "public",
-    availabilityState: "available",
-    competingSuitors: [],
-    tags: [],
-    scoutLevel: 50,
-    originRegion: "Tokyo",
-    ...overrides,
-  };
+function makeCandidate(id: string, overrides: Partial<TalentCandidate> & { scoutLevel?: number } = {}): TalentCandidate {
+  const { scoutLevel, ...candidateOverrides } = overrides;
+  mockScoutLevels.set(id, scoutLevel ?? 50);
+  return MockFactory.createCandidate(id, candidateOverrides);
 }
 
 function mockUseGame(overrides: MockWorldOverrides | null) {
@@ -120,21 +108,21 @@ describe("TalentPoolPage sorting", () => {
       makeCandidate("c1", {
         name: "Alpha",
         birthYear: 2008,
-        archetype: "power",
+        archetype: "oshi",
         talentSeed: 40,
         scoutLevel: 30,
       }),
       makeCandidate("c2", {
         name: "Bravo",
         birthYear: 2004,
-        archetype: "technician",
+        archetype: "yotsu",
         talentSeed: 85,
         scoutLevel: 80,
       }),
       makeCandidate("c3", {
         name: "Charlie",
         birthYear: 2006,
-        archetype: "balanced",
+        archetype: "hybrid",
         talentSeed: 60,
         scoutLevel: 50,
       }),

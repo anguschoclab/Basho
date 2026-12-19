@@ -26,7 +26,7 @@ function jungyoWorld(rikishiOverrides: Record<string, any> = {}): WorldState {
   return world;
 }
 
-function addYokozuna(world: WorldState, id: string, injured: boolean, extra: any = {}) {
+function addYokozuna(world: WorldState, id: string, injured: boolean, extra: Parameters<typeof MockFactory.createRikishi>[1] = {}) {
   const r = MockFactory.createRikishi(id, {
     division: "makuuchi",
     rank: "yokozuna",
@@ -85,7 +85,7 @@ describe("phase05 jungyō — yokozuna tour attendance", () => {
     expect(y.consecutiveJungyoAbsences).toBe(2);
     expect(y.councilWarnings).toBe(1);
     const warnings = (impact.events ?? []).filter(
-      (e: any) => e.data?.incident === "ydc_jungyo_absence"
+      (e) => e.data?.incident === "ydc_jungyo_absence"
     );
     expect(warnings.length).toBe(1);
   });

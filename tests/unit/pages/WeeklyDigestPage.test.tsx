@@ -10,9 +10,9 @@ vi.mock("@/components/layout/AppLayout", () => ({
 }));
 
 vi.mock("@/components/dashboard/DigestWidget", () => ({
-  DigestWidget: ({ digest, fullPage }: any) => (
+  DigestWidget: ({ digest, fullPage }: { digest?: { sections?: Array<{ id: string; title: string }> }; fullPage?: boolean }) => (
     <div data-testid="digest-widget" data-fullpage={fullPage ? "true" : "false"}>
-      {digest?.sections?.map((s: any) => (
+      {digest?.sections?.map((s) => (
         <div key={s.id} data-testid="digest-section">
           <span data-testid="section-title">{s.title}</span>
         </div>

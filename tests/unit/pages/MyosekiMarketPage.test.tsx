@@ -3,6 +3,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import MyosekiMarketPage from "@/pages/MyosekiMarketPage";
+import type { MyosekiMarket, MyosekiStock } from "@/engine/types/myoseki";
 
 vi.mock("@/state/game/useGame", () => ({
   useGame: vi.fn(),
@@ -34,7 +35,6 @@ import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { WorldState } from "@/engine/types/world";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { makeMockHeya } from "@tests/unit/engine/utils";
-import type { MyosekiMarket, MyosekiStock } from "@/engine/types/myoseki";
 // GameStoreState is not exported; infer it from the store hook itself.
 type GameStoreState = ReturnType<typeof useGameStore.getState>;
 
@@ -42,14 +42,15 @@ vi.mock("@tanstack/react-router", async () =>
   (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
 );
 
-function makeStock(overrides: Partial<any> = {}): any {
+function makeStock(overrides: Partial<MyosekiStock> = {}): MyosekiStock {
   return {
     id: "stock1",
     name: "Test Stock",
-    prestigeTier: "S",
+    prestigeTier: "elite",
     status: "available",
     askingPrice: 1000,
     ownerId: "JSA",
+    holderId: "JSA",
     ...overrides,
   };
 }
@@ -162,6 +163,7 @@ describe("MyosekiMarketPage sorting", () => {
           askingPrice: 1000000,
           status: "available",
           ownerId: "JSA",
+    holderId: "JSA",
         },
       ])
     );
@@ -179,6 +181,7 @@ describe("MyosekiMarketPage sorting", () => {
           askingPrice: 500000,
           status: "available",
           ownerId: "JSA",
+    holderId: "JSA",
         },
         {
           id: "m2",
@@ -187,6 +190,7 @@ describe("MyosekiMarketPage sorting", () => {
           askingPrice: 1000000,
           status: "available",
           ownerId: "JSA",
+    holderId: "JSA",
         },
         {
           id: "m3",
@@ -195,6 +199,7 @@ describe("MyosekiMarketPage sorting", () => {
           askingPrice: 300000,
           status: "available",
           ownerId: "JSA",
+    holderId: "JSA",
         },
       ])
     );
@@ -217,6 +222,7 @@ describe("MyosekiMarketPage sorting", () => {
           askingPrice: 500000,
           status: "available",
           ownerId: "JSA",
+    holderId: "JSA",
         },
         {
           id: "m2",
@@ -225,6 +231,7 @@ describe("MyosekiMarketPage sorting", () => {
           askingPrice: 1000000,
           status: "available",
           ownerId: "JSA",
+    holderId: "JSA",
         },
         {
           id: "m3",
@@ -233,6 +240,7 @@ describe("MyosekiMarketPage sorting", () => {
           askingPrice: 300000,
           status: "available",
           ownerId: "JSA",
+    holderId: "JSA",
         },
       ])
     );
@@ -256,6 +264,7 @@ describe("MyosekiMarketPage sorting", () => {
           askingPrice: 1000000,
           status: "available",
           ownerId: "JSA",
+    holderId: "JSA",
         },
       ])
     );
@@ -280,6 +289,7 @@ describe("MyosekiMarketPage sorting", () => {
           askingPrice: 500000,
           status: "available",
           ownerId: "JSA",
+    holderId: "JSA",
         },
         {
           id: "m2",
@@ -288,6 +298,7 @@ describe("MyosekiMarketPage sorting", () => {
           askingPrice: 1000000,
           status: "available",
           ownerId: "JSA",
+    holderId: "JSA",
         },
         {
           id: "m3",
@@ -296,6 +307,7 @@ describe("MyosekiMarketPage sorting", () => {
           askingPrice: 300000,
           status: "available",
           ownerId: "JSA",
+    holderId: "JSA",
         },
       ])
     );

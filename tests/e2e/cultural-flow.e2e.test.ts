@@ -67,7 +67,14 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
       return days.slice(0, month - 1).reduce((a, b) => a + b, 0) + day;
     };
     const todayDoy = dayOfYear(w.calendar?.month ?? 1, w.calendar?.currentDay ?? 1);
-    let best: any = null;
+    let best: {
+      diff: number;
+      personId: string;
+      rikishiId: string;
+      shikona: string;
+      birthDate: { month: number; day: number };
+      targetDate: { year: number; month: number; day: number };
+    } | null = null;
     for (const r of rikishi) {
       if (!r.personId) continue;
       const person = w.personIdentities?.get?.(r.personId);
@@ -96,19 +103,19 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
       calendar: { year: w.calendar?.year, month: w.calendar?.month, day: w.calendar?.currentDay },
     };
   });
+  if (!fixture.target) {
+    throw new Error("player roster has a person identity with an upcoming birthday");
+  }
+  const birthdayTarget = fixture.target;
   expect(
-    fixture.target,
-    "player roster has a person identity with an upcoming birthday"
-  ).toBeTruthy();
-  expect(
-    fixture.target.diff,
+    birthdayTarget.diff,
     "fixed cultural fixture crosses a birthday within ten days"
   ).toBeLessThanOrEqual(10);
   console.log(
     "[culture-e2e] fixture",
     JSON.stringify({
-      diff: fixture.target.diff,
-      target: fixture.target.targetDate,
+      diff: birthdayTarget.diff,
+      target: birthdayTarget.targetDate,
       cal: fixture.calendar,
     })
   );
@@ -133,11 +140,10 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
   );
   console.log("[culture-e2e] policy applied");
 
-  const target = fixture.target;
   await send(page, {
     type: "CONSULT_URANAI",
     heyaId: fixture.heyaId,
-    targetPersonId: target.personId,
+    targetPersonId: birthdayTarget.personId,
     tradition: "western",
   });
   await page.waitForFunction(
@@ -145,10 +151,10 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
       const w = window.__BASHO_STORE__?.getState?.().workerWorld ?? window.__BASHO_WORLD__ ?? null;
       const heyaId = w?.playerHeyaId;
       return Object.values((heyaId ? w?.narrative.culture?.heyas?.[heyaId] : undefined)?.readings ?? {}).some(
-        (r: any) => r.personId === personId
+        (r) => r.personId === personId
       );
     },
-    target.personId,
+    birthdayTarget.personId,
     { timeout: 20000 }
   );
   console.log("[culture-e2e] consultation applied");
@@ -161,7 +167,7 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
     const store = window.__BASHO_STORE__;
     if (!store) throw new Error("no live store");
     window.__REJECTIONS__ = [];
-    store.subscribe?.((state: any) => {
+    store.subscribe?.((state) => {
       if (state?.commandRejected) {
         window.__REJECTIONS__?.push(
           state.commandRejected
@@ -172,7 +178,7 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
   await send(page, {
     type: "CONSULT_URANAI",
     heyaId: fixture.heyaId,
-    targetPersonId: target.personId,
+    targetPersonId: birthdayTarget.personId,
     tradition: "western",
   });
   await page.waitForFunction(
@@ -199,19 +205,19 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
   await send(page, {
     type: "SCHEDULE_CULTURAL_EVENT",
     heyaId: fixture.heyaId,
-    targetPersonId: target.personId,
+    targetPersonId: birthdayTarget.personId,
     eventKind: "birthday",
-    date: target.targetDate,
+    date: birthdayTarget.targetDate,
   });
   await page.waitForFunction(
     (personId) => {
       const w = window.__BASHO_STORE__?.getState?.().workerWorld ?? window.__BASHO_WORLD__ ?? null;
       const heyaId = w?.playerHeyaId;
       return Object.values((heyaId ? w?.narrative.culture?.heyas?.[heyaId] : undefined)?.scheduledActions ?? {}).some(
-        (a: any) => a.targetPersonId === personId && a.status === "scheduled"
+        (a) => a.targetPersonId === personId && a.status === "scheduled"
       );
     },
-    target.personId,
+    birthdayTarget.personId,
     { timeout: 20000 }
   );
   console.log("[culture-e2e] event scheduled");
@@ -252,8 +258,8 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
         const rows =
           saved?.world?.narrative.culture?.heyas?.[fixture.heyaId]?.scheduledActions ?? {};
         if (
-          Object.values(rows).some(
-            (a: any) => a.targetPersonId === target.personId && a.status === "scheduled"
+          Object.values(rows as Record<string, { targetPersonId?: string; status?: string }>).some(
+            (a) => a.targetPersonId === birthdayTarget.personId && a.status === "scheduled"
           )
         ) {
           persisted = true;
@@ -294,7 +300,7 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
             ((w?.calendar?.month ?? 0) === targetDate.month &&
               (w?.calendar?.currentDay ?? 0) >= targetDate.day)))
       );
-    }, target.targetDate);
+    }, birthdayTarget.targetDate);
     if (done) break;
     await idle(page);
     await resolveCrisisIfPresent(page);
@@ -329,7 +335,7 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
       );
       return scheduled?.status === "completed" && birthdayReceipt;
     },
-    { personId: target.personId, heyaId: fixture.heyaId },
+    { personId: birthdayTarget.personId, heyaId: fixture.heyaId },
     { timeout: 20000 }
   );
   console.log("[culture-e2e] birthday execution verified");
@@ -345,13 +351,13 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
         // Birthday observances fire for every culture-tracked heya member — scope
         // the exactly-once assertion to the target person.
         birthdayEvents: (w?.narrative.events?.log ?? []).filter(
-          (e: any) => e?.data?.observance === "birthday" && e?.data?.personId === personId
+          (e) => e?.data?.observance === "birthday" && e?.data?.personId === personId
         ).length,
-        cultureEvents: (w?.narrative.events?.log ?? []).filter((e: any) => e?.type === "CULTURAL_ACTION")
+        cultureEvents: (w?.narrative.events?.log ?? []).filter((e) => e?.type === "CULTURAL_ACTION")
           .length,
       };
     },
-    { heyaId: fixture.heyaId, personId: target.personId }
+    { heyaId: fixture.heyaId, personId: birthdayTarget.personId }
   );
 
   // Scheduling itself is free by design — the executed ritual charges on the

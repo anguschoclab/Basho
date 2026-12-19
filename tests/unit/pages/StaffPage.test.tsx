@@ -5,6 +5,8 @@ import * as GameContext from "@/state/game/useGame";
 import StaffPage from "@/pages/StaffPage";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
 import { makeMockWorld, type MockWorldOverrides } from "@tests/unit/engine/utils";
+import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import type { Staff } from "@/engine/types/staff";
 
 vi.mock("@/state/game/useGame");
 
@@ -19,28 +21,28 @@ vi.mock("@/hooks/useRequireWorld", () => ({
 }));
 
 vi.mock("@/components/layout/AppLayout", () => ({
-  AppLayout: ({ children }: any) => React.createElement("div", null, children),
+  AppLayout: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
 }));
 
 vi.mock("@/components/layout/page-shell/index", () => ({
-  PageHeader: ({ title }: any) => React.createElement("div", null, title),
+  PageHeader: ({ title }: { title?: React.ReactNode }) => React.createElement("div", null, title),
 }));
 
 vi.mock("@/components/ui/tooltip-wrap", () => ({
-  TooltipWrap: ({ children, ...rest }: any) => React.createElement("div", rest, children),
+  TooltipWrap: ({ children, ...rest }: { children?: React.ReactNode } & Record<string, unknown>) => React.createElement("div", rest, children),
 }));
 
 vi.mock("@/components/ui/alert-dialog", () => ({
-  AlertDialog: ({ children }: any) => React.createElement("div", null, children),
-  AlertDialogTrigger: ({ children }: any) => React.createElement("div", null, children),
-  AlertDialogContent: ({ children }: any) => React.createElement("div", null, children),
-  AlertDialogHeader: ({ children }: any) => React.createElement("div", null, children),
-  AlertDialogFooter: ({ children }: any) => React.createElement("div", null, children),
-  AlertDialogTitle: ({ children }: any) => React.createElement("div", null, children),
-  AlertDialogDescription: ({ children }: any) => React.createElement("div", null, children),
-  AlertDialogAction: ({ children, onClick }: any) =>
+  AlertDialog: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
+  AlertDialogTrigger: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
+  AlertDialogContent: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
+  AlertDialogHeader: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
+  AlertDialogFooter: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
+  AlertDialogTitle: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
+  AlertDialogDescription: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
+  AlertDialogAction: ({ children, onClick }: { children?: React.ReactNode; onClick?: (...args: unknown[]) => void }) =>
     React.createElement("button", { onClick }, children),
-  AlertDialogCancel: ({ children }: any) => React.createElement("button", null, children),
+  AlertDialogCancel: ({ children }: { children?: React.ReactNode }) => React.createElement("button", null, children),
 }));
 
 vi.mock("@/components/ui/dialog", async () => {
@@ -50,9 +52,9 @@ vi.mock("@/components/ui/dialog", async () => {
     onOpenChange?: (open: boolean) => void;
   }>({ open: false });
   return {
-    Dialog: ({ children, open, onOpenChange }: any) =>
+    Dialog: ({ children, open, onOpenChange }: { children?: React.ReactNode; open?: boolean; onOpenChange?: (...args: unknown[]) => void }) =>
       React.createElement(DialogCtx.Provider, { value: { open: !!open, onOpenChange } }, children),
-    DialogTrigger: ({ children }: any) => {
+    DialogTrigger: ({ children }: { children?: React.ReactNode }) => {
       const ctx = React.useContext(DialogCtx);
       return React.isValidElement(children)
         ? React.cloneElement(children as React.ReactElement<{ onClick?: () => void }>, {
@@ -60,14 +62,14 @@ vi.mock("@/components/ui/dialog", async () => {
           })
         : React.createElement("div", null, children);
     },
-    DialogContent: ({ children }: any) => {
+    DialogContent: ({ children }: { children?: React.ReactNode }) => {
       const ctx = React.useContext(DialogCtx);
       return ctx.open ? React.createElement("div", null, children) : null;
     },
-    DialogHeader: ({ children }: any) => React.createElement("div", null, children),
-    DialogFooter: ({ children }: any) => React.createElement("div", null, children),
-    DialogTitle: ({ children }: any) => React.createElement("div", null, children),
-    DialogDescription: ({ children }: any) => React.createElement("div", null, children),
+    DialogHeader: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
+    DialogFooter: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
+    DialogTitle: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
+    DialogDescription: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
   };
 });
 
@@ -82,7 +84,7 @@ vi.mock("sonner", () => ({
 
 vi.mock("@/presenters/reads", async (importOriginal) => ({
   ...((await importOriginal()) as Record<string, unknown>),
-  getStaffMember: (_world: any, id: string) => mockStaff.find((s) => s.id === id),
+  getStaffMember: (_world: unknown, id: string) => mockStaff.find((s) => s.id === id),
 }));
 
 const mockGetPlayerHeya = vi.fn(() => ({
@@ -108,14 +110,11 @@ vi.mock("@/constants/ui/labels", () => ({
 
 const STORAGE_KEY = "basho_sort_staff";
 
-let mockStaff: any[] = [];
+let mockStaff: Staff[] = [];
 
-function makeStaff(id: string, overrides: any = {}): any {
-  return {
-    id,
-    name: `Staff-${id}`,
+function makeStaff(id: string, overrides: Partial<Staff> = {}): Staff {
+  return MockFactory.createStaff(id, {
     role: "assistant_oyakata",
-    careerPhase: "prime",
     competenceBands: { primary: "strong" },
     reputationBand: "respected",
     loyaltyBand: "devoted",
@@ -123,7 +122,7 @@ function makeStaff(id: string, overrides: any = {}): any {
     fatigue: 20,
     scandalExposure: 10,
     ...overrides,
-  };
+  });
 }
 
 function mockUseGame(overrides: MockWorldOverrides | null) {

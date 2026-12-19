@@ -9,11 +9,11 @@ import { makeMockWorld, type MockWorldOverrides } from "@tests/unit/engine/utils
 vi.mock("@/state/game/useGame");
 
 vi.mock("@/components/layout/AppLayout", () => ({
-  AppLayout: ({ children }: any) => React.createElement("div", null, children),
+  AppLayout: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
 }));
 
 vi.mock("@/components/layout/page-shell/index", () => ({
-  PageHeader: ({ title }: any) => React.createElement("div", null, title),
+  PageHeader: ({ title }: { title?: React.ReactNode }) => React.createElement("div", null, title),
 }));
 
 vi.mock("@/components/charts/BanzukePyramid", () => ({
@@ -21,7 +21,7 @@ vi.mock("@/components/charts/BanzukePyramid", () => ({
 }));
 
 vi.mock("@/components/banzuke/RikishiCell", () => ({
-  RikishiCell: ({ entry }: any) => React.createElement("td", null, entry?.shikona ?? "—"),
+  RikishiCell: ({ entry }: { entry?: { shikona?: string } }) => React.createElement("td", null, entry?.shikona ?? "—"),
 }));
 
 vi.mock("@/components/banzuke/YokozunaTrajectory", () => ({
@@ -33,7 +33,7 @@ vi.mock("@/components/media/PressConference", () => ({
 }));
 
 vi.mock("@/components/ui/tooltip-wrap", () => ({
-  TooltipWrap: ({ children }: any) => React.createElement("div", null, children),
+  TooltipWrap: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
 }));
 
 vi.mock("@/presenters/uiDigest", () => ({
@@ -61,14 +61,23 @@ vi.mock("@/presenters/projections/promotionProjections", () => ({
 
 vi.mock("@/engine/core/queries", () => ({
   getPlayerHeya: () => ({ id: "h1", name: "TestHeya" }),
-  updateHeyaInWorld: (w: any) => w,
+  updateHeyaInWorld: <T,>(w: T) => w,
 }));
 
 const STORAGE_KEY = "basho_sort_banzuke";
 
-let mockRows: any[] = [];
+interface TestBanzukeRow {
+  rankKey: string;
+  rankLabel: string;
+  rankTitleJa: string;
+  rankTierClass: string;
+  isSanyaku: boolean;
+  east: { id: string; shikona: string; rank: string; rankNumber: number };
+  west: { id: string; shikona: string; rank: string; rankNumber: number };
+}
+let mockRows: TestBanzukeRow[] = [];
 
-function makeRow(rankKey: string, eastName: string, westName: string, overrides: any = {}): any {
+function makeRow(rankKey: string, eastName: string, westName: string, overrides: Partial<TestBanzukeRow> = {}): TestBanzukeRow {
   return {
     rankKey,
     rankLabel: `Rank ${rankKey}`,

@@ -9,7 +9,7 @@ import {
 
 // Mock CardEyebrow to isolate StatCard logic
 vi.mock("@/components/layout/page-shell/CardEyebrow", () => ({
-  CardEyebrow: ({ eyebrow, title, icon, actions }: any) => (
+  CardEyebrow: ({ eyebrow, title, icon, actions }: { eyebrow?: React.ReactNode; title?: React.ReactNode; icon?: React.ReactNode; actions?: React.ReactNode }) => (
     <div
       data-testid="card-eyebrow"
       data-eyebrow={eyebrow}

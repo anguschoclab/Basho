@@ -6,6 +6,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { initialGameState, type GameState, type GameAction } from "@/state/game/gameTypes";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import type { WorldState } from "@/engine/types/world";
 
 // Use vi.hoisted to ensure mock is available before module imports
 const { mockAutosave } = vi.hoisted(() => ({
@@ -21,7 +22,7 @@ vi.mock("@/state/game/gameHelpers", () => ({
 
 vi.mock("@/engine/core/world", () => ({
   startBasho: vi.fn((world: unknown) => world),
-  advanceBashoDay: vi.fn((world: any) => ({
+  advanceBashoDay: vi.fn((world: WorldState) => ({
     ...world,
     currentBasho: { ...world.competition.basho, day: (world.competition.basho?.day ?? 0) + 1 },
   })),

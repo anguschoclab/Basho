@@ -3,8 +3,8 @@ import { describe, it, expect, vi } from "vitest";
 global.calculatePerceivedStats = vi.fn(() => ({ strength: "Dominant" }));
 vi.mock("@/engine/events/events", () => ({
   queryEvents: vi.fn(
-    (world: any) =>
-      world.narrative.events?.log?.map((e: any) => ({ ...e, type: e.type || "GENERIC" })) || []
+    (world: { narrative: { events?: { log?: Array<{ type?: string }> } } }) =>
+      world.narrative.events?.log?.map((e) => ({ ...e, type: e.type || "GENERIC" })) || []
   ),
 }));
 import type { StandingsTableRuntime } from "@/engine/types/basho";

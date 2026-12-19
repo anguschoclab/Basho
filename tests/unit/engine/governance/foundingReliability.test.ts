@@ -66,7 +66,7 @@ describe("founding reliability with exhausted myoseki", () => {
     // 2. The minted merit stock must be persisted as "held" in the returned world.
     //    This confirms the stock was minted AND transferred — not just created in memory.
     const heldStocks = Object.values(next.economy.myosekiMarket?.stocks ?? {}).filter(
-      (s: any) => s.status === "held"
+      (s) => s.status === "held"
     );
     expect(
       heldStocks.length,

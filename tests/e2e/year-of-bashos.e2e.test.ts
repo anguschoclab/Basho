@@ -11,6 +11,7 @@ import {
   setWorldSeed,
   waitForWorld,
 } from "./helpers";
+import type { SerializedWorld } from "./helpers";
 
 /**
  * Year of Bashos E2E
@@ -112,9 +113,9 @@ function snapshotRankLabels(snapshot: BanzukeSnapshotProbe | null | undefined): 
   return out;
 }
 
-function liveRankLabels(world: any): Map<string, string> {
+function liveRankLabels(world: SerializedWorld): Map<string, string> {
   const out = new Map<string, string>();
-  for (const [id, r] of Object.entries(world.rikishi ?? {}) as [string, any][]) {
+  for (const [id, r] of Object.entries(world.rikishi ?? {})) {
     out.set(id, r.rank);
   }
   return out;

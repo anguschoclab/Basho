@@ -10,8 +10,10 @@ import {
 } from "@/engine/training/TsukebitoService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { generateInitialWorld } from "@/engine/generation/WorldFactory";
+import type { WorldState } from "@/engine/types/world";
+import type { Rikishi } from "@/engine/types/rikishi";
 
-function getSekitori(world: any) {
+function getSekitori(world: WorldState) {
   for (const id of world.activeRikishiIds ?? []) {
     const r = world.rikishi.get(id);
     if (r && isEligibleForTsukebito(r)) return r;
@@ -19,7 +21,7 @@ function getSekitori(world: any) {
   throw new Error("No eligible senior found");
 }
 
-function getJunior(world: any, senior: any) {
+function getJunior(world: WorldState, senior: Rikishi) {
   for (const id of world.activeRikishiIds ?? []) {
     const r = world.rikishi.get(id);
     if (r && r.id !== senior.id && isEligibleTsukebito(r, senior)) return r;

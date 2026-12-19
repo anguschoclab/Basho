@@ -5,13 +5,14 @@
 import React from "react";
 import { describe, it, expect, afterEach, vi } from "vitest";
 import { render, screen, cleanup } from "@testing-library/react";
+import type { WorldState } from "@/engine/types/world";
 
 vi.mock("@tanstack/react-router", async () =>
   (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
 );
 
 vi.mock("@/components/layout/AppLayout", () => ({
-  AppLayout: ({ children }: any) => React.createElement("div", null, children),
+  AppLayout: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
 }));
 
 vi.mock("@/state/game/useGame", () => ({
@@ -32,7 +33,7 @@ vi.mock("@/state/game/useGame", () => ({
 
 vi.mock("@/presenters/selectors", () => ({
   selectRetiredRikishi: () => [],
-  selectWorldRecords: (world: any) => world.history?.records,
+  selectWorldRecords: (world: WorldState) => world.history?.records,
 }));
 
 vi.mock("@/presenters/reads", async (importOriginal) => ({
@@ -59,24 +60,24 @@ vi.mock("@/components/ui/EmptyState", () => ({
 }));
 
 vi.mock("@/components/ui/card", () => ({
-  Card: ({ children, ...props }: any) => React.createElement("div", props, children),
-  CardContent: ({ children }: any) => React.createElement("div", null, children),
-  CardHeader: ({ children }: any) => React.createElement("div", null, children),
-  CardTitle: ({ children, ...props }: any) => React.createElement("div", props, children),
+  Card: ({ children, ...props }: { children?: React.ReactNode } & Record<string, unknown>) => React.createElement("div", props, children),
+  CardContent: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
+  CardHeader: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
+  CardTitle: ({ children, ...props }: { children?: React.ReactNode } & Record<string, unknown>) => React.createElement("div", props, children),
 }));
 
 vi.mock("@/components/ui/badge", () => ({
-  Badge: ({ children, ...props }: any) => React.createElement("span", props, children),
+  Badge: ({ children, ...props }: { children?: React.ReactNode } & Record<string, unknown>) => React.createElement("span", props, children),
 }));
 
 vi.mock("@/components/ui/tabs", () => ({
-  Tabs: ({ children }: any) => React.createElement("div", null, children),
-  TabsContent: ({ children, value }: any) =>
+  Tabs: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
+  TabsContent: ({ children, value }: { children?: React.ReactNode; value?: unknown }) =>
     value === "cohorts"
       ? React.createElement("div", { "data-testid": `tab-${value}` }, children)
       : null,
-  TabsList: ({ children }: any) => React.createElement("div", null, children),
-  TabsTrigger: ({ children, value }: any) =>
+  TabsList: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
+  TabsTrigger: ({ children, value }: { children?: React.ReactNode; value?: unknown }) =>
     React.createElement("button", { "data-testid": `trigger-${value}` }, children),
 }));
 

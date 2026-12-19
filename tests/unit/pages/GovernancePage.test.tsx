@@ -2,8 +2,9 @@ import React from "react";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import GovernancePage from "@/pages/GovernancePage";
+import type { WorldState } from "@/engine/types/world";
 
-let mockWorld: any = null;
+let mockWorld: ReturnType<typeof buildFixtureWorld> | null = null;
 vi.mock("@/state/game/useGame", () => ({
   useGame: () => ({
     state: { world: mockWorld },
@@ -12,8 +13,8 @@ vi.mock("@/state/game/useGame", () => ({
   }),
 }));
 
-function setMockWorld(overrides: Record<string, any> = {}) {
-  mockWorld = {
+function buildFixtureWorld(overrides: Record<string, unknown> = {}) {
+  return {
     year: 2024,
     week: 10,
     playerHeyaId: "h1",
@@ -23,7 +24,7 @@ function setMockWorld(overrides: Record<string, any> = {}) {
         f2: { id: "f2", name: "Beta Faction", influence: 50, oyakataLeaderId: "o2" },
         f3: { id: "f3", name: "Gamma Faction", influence: 30, oyakataLeaderId: "o3" },
       },
-      governanceLog: [],
+      governanceLog: [] as unknown[],
     },
     heyas: {
       h1: {
@@ -31,14 +32,18 @@ function setMockWorld(overrides: Record<string, any> = {}) {
         name: "Test Stable",
         ichimon: "f1",
         funds: 1000000,
-        governanceHistory: [],
+        governanceHistory: [] as unknown[],
         governanceStatus: "good_standing",
       },
     },
-    closedHeyas: [],
+    closedHeyas: [] as unknown[],
     competition: { yokozunaVacancyStreak: 0 },
     ...overrides,
   };
+}
+
+function setMockWorld(overrides: Record<string, unknown> = {}) {
+  mockWorld = buildFixtureWorld(overrides);
 }
 
 vi.mock("@/state/stores/gameStore", () => ({
@@ -50,19 +55,19 @@ vi.mock("@/hooks/useRequireWorld", () => ({
 }));
 
 vi.mock("@/components/layout/AppLayout", () => ({
-  AppLayout: ({ children }: any) => React.createElement("div", null, children),
+  AppLayout: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
 }));
 
 vi.mock("@/components/layout/page-shell/index", () => ({
-  PageHeader: ({ title }: any) => React.createElement("div", null, title),
-  StatCard: ({ label, value }: any) => React.createElement("div", null, label, ": ", String(value)),
-  ListCard: ({ rows, title, emptyText }: any) =>
+  PageHeader: ({ title }: { title?: React.ReactNode }) => React.createElement("div", null, title),
+  StatCard: ({ label, value }: { label?: React.ReactNode; value?: unknown }) => React.createElement("div", null, label, ": ", String(value)),
+  ListCard: ({ rows, title, emptyText }: { rows: Array<{ id: string; label?: React.ReactNode; value?: unknown }>; title?: React.ReactNode; emptyText?: React.ReactNode }) =>
     React.createElement(
       "div",
       { "data-testid": "list-card", "data-title": title },
       rows.length === 0
         ? React.createElement("div", { "data-testid": "list-empty" }, emptyText)
-        : rows.map((r: any) =>
+        : rows.map((r) =>
             React.createElement(
               "div",
               { key: r.id, "data-testid": "faction-row" },
@@ -76,30 +81,30 @@ vi.mock("@/components/layout/page-shell/index", () => ({
             )
           )
     ),
-  SectionHeader: ({ title }: any) => React.createElement("div", null, title),
+  SectionHeader: ({ title }: { title?: React.ReactNode }) => React.createElement("div", null, title),
 }));
 
 vi.mock("@/components/ui/tooltip-wrap", () => ({
-  TooltipWrap: ({ children }: any) => React.createElement("div", null, children),
+  TooltipWrap: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
 }));
 
 vi.mock("@/components/ui/card", () => ({
-  Card: ({ children }: any) => React.createElement("div", null, children),
-  CardContent: ({ children }: any) => React.createElement("div", null, children),
-  CardDescription: ({ children }: any) => React.createElement("div", null, children),
-  CardHeader: ({ children }: any) => React.createElement("div", null, children),
-  CardTitle: ({ children }: any) => React.createElement("div", null, children),
+  Card: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
+  CardContent: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
+  CardDescription: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
+  CardHeader: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
+  CardTitle: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
 }));
 
 vi.mock("@/components/ui/tabs", () => ({
-  Tabs: ({ children, defaultValue }: any) =>
+  Tabs: ({ children, defaultValue }: { children?: React.ReactNode; defaultValue?: string }) =>
     React.createElement("div", { "data-default-value": defaultValue }, children),
-  TabsContent: ({ children, value }: any) =>
+  TabsContent: ({ children, value }: { children?: React.ReactNode; value?: unknown }) =>
     value === "politics" || value === "rulings"
       ? React.createElement("div", { "data-tab": value }, children)
       : null,
-  TabsList: ({ children }: any) => React.createElement("div", null, children),
-  TabsTrigger: ({ children, value }: any) => React.createElement("button", { value }, children),
+  TabsList: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
+  TabsTrigger: ({ children, value }: { children?: React.ReactNode; value?: unknown }) => React.createElement("button", { value }, children),
 }));
 
 vi.mock("@/presenters/uiDigest", () => ({
@@ -114,14 +119,14 @@ vi.mock("@/engine/core/ImpactResolver", () => ({
 }));
 
 vi.mock("@/engine/core/queries", () => ({
-  getPlayerHeya: (world: any) => {
+  getPlayerHeya: (world: { playerHeyaId?: string; heyas?: Record<string, unknown> }) => {
     const id = world?.playerHeyaId;
-    return world?.heyas?.[id] ?? null;
+    return (id ? world?.heyas?.[id] : undefined) ?? null;
   },
 }));
 
 vi.mock("@/presenters/projections/governanceProjections", () => ({
-  projectGovernanceDerived: (_world: any, _heya: any) => ({
+  projectGovernanceDerived: (_world: unknown, _heya: unknown) => ({
     status: "good_standing",
     scandal: 0,
     scandalBand: "low",
@@ -185,16 +190,16 @@ vi.mock("@/presenters/reads", async (importOriginal) => ({
 }));
 
 vi.mock("@/components/ui/badge", () => ({
-  Badge: ({ children }: any) => React.createElement("span", null, children),
+  Badge: ({ children }: { children?: React.ReactNode }) => React.createElement("span", null, children),
 }));
 
 vi.mock("@/components/ui/button", () => ({
-  Button: ({ children, onClick, ...props }: any) =>
+  Button: ({ children, onClick, ...props }: { children?: React.ReactNode; onClick?: (...args: unknown[]) => void } & Record<string, unknown>) =>
     React.createElement("button", { onClick, ...props }, children),
 }));
 
 vi.mock("@tanstack/react-router", () => ({
-  Link: ({ children }: any) => React.createElement("a", null, children),
+  Link: ({ children }: { children?: React.ReactNode }) => React.createElement("a", null, children),
 }));
 
 vi.mock("sonner", () => ({

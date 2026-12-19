@@ -3,16 +3,16 @@ import { describe, it, expect, afterEach, vi } from "vitest";
 import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 
 vi.mock("@/components/layout/AppLayout", () => ({
-  AppLayout: ({ children }: any) =>
+  AppLayout: ({ children }: { children?: React.ReactNode }) =>
     React.createElement("div", { "data-testid": "app-layout" }, children),
 }));
 
 vi.mock("@/components/ui/scroll-area", () => ({
-  ScrollArea: ({ children }: any) => React.createElement("div", null, children),
+  ScrollArea: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
 }));
 
 vi.mock("@/components/governance/RivalOyakataCard", () => ({
-  RivalOyakataCard: ({ heyaId, heyaName }: any) =>
+  RivalOyakataCard: ({ heyaId, heyaName }: { heyaId?: string; heyaName?: string }) =>
     React.createElement("div", { "data-testid": `rival-oyakata-card-${heyaId}` }, heyaName),
 }));
 
@@ -21,7 +21,7 @@ vi.mock("@/components/npc/NPCAgentFeed", () => ({
 }));
 
 vi.mock("@/components/governance/OyakataProfileDrawer", () => ({
-  OyakataProfileDrawer: ({ open }: any) =>
+  OyakataProfileDrawer: ({ open }: { open?: boolean }) =>
     open ? React.createElement("div", { "data-testid": "rival-profile-drawer" }) : null,
 }));
 
@@ -30,7 +30,7 @@ vi.mock("@/presenters/projections/npcAgentProjections", () => ({
 }));
 
 vi.mock("@/presenters/projections/rivalStablesProjections", () => ({
-  projectRivalStables: (_w: any, _d: any, _h: any) => ({
+  projectRivalStables: (_w: unknown, _d: unknown, _h: unknown) => ({
     rivals: [
       {
         heyaId: "rival-1",

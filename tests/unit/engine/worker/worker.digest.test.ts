@@ -63,8 +63,8 @@ async function sendCommand(cmd: EngineCommand) {
   await (mockGlobal.onmessage as (e: MessageEvent<EngineCommand>) => Promise<void>)!(event);
 }
 
-function getMessagesOfType(type: string): any[] {
-  return mockPostMessage.mock.calls.map((call) => call[0]).filter((msg: any) => msg.type === type);
+function getMessagesOfType(type: string): unknown[] {
+  return mockPostMessage.mock.calls.map((call) => call[0]).filter((msg) => msg.type === type);
 }
 
 describe("P2.2: Worker digest emission", () => {

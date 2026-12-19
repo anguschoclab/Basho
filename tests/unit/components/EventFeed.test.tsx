@@ -45,7 +45,7 @@ vi.mock("@tanstack/react-router", async () =>
 );
 
 vi.mock("@/components/shared/EventDetailDialog", () => ({
-  EventDetailDialog: ({ event, isOpen, onClose }: any) => {
+  EventDetailDialog: ({ event, isOpen, onClose }: { event: { title?: React.ReactNode }; isOpen?: boolean; onClose?: () => void }) => {
     if (!isOpen || !event) return null;
     return (
       <div data-testid="event-detail-dialog">

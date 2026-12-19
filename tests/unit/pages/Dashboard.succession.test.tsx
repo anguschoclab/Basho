@@ -114,9 +114,10 @@ vi.mock("@/presenters/projections/actionQueue", () => ({
 }));
 
 // SuccessionModal mock — captures props via a shared array we can assert against
-const successionProps: any[] = [];
+type SuccessionModalProps = React.ComponentProps<typeof import("@/components/stable/SuccessionModal").SuccessionModal>;
+const successionProps: SuccessionModalProps[] = [];
 vi.mock("@/components/stable/SuccessionModal", () => ({
-  SuccessionModal: (props: any) => {
+  SuccessionModal: (props: SuccessionModalProps) => {
     successionProps.push(props);
     return <div data-testid="succession-modal" />;
   },
@@ -126,7 +127,7 @@ vi.mock("@/components/stable/SuccessionModal", () => ({
 let sendCommandSpy: ReturnType<typeof vi.fn>;
 
 vi.mock("@/state/stores/gameStore", () => ({
-  useGameStore: (selector: any) => selector({ sendCommand: sendCommandSpy }),
+  useGameStore: <T,>(selector: (state: { sendCommand: typeof sendCommandSpy }) => T) => selector({ sendCommand: sendCommandSpy }),
 }));
 
 // ── Helpers ────────────────────────────────────────────────
@@ -186,7 +187,7 @@ function mockUseGame(world: WorldState | null) {
   );
 }
 
-function getLastProps(): any {
+function getLastProps(): SuccessionModalProps {
   return successionProps[successionProps.length - 1];
 }
 

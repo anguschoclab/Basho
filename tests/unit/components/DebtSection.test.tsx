@@ -4,7 +4,7 @@ import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import { DebtSection } from "@/components/economy/DebtSection";
 
 vi.mock("@/components/ui/button", () => ({
-  Button: ({ children, onClick, className, ...props }: any) => (
+  Button: ({ children, onClick, className, ...props }: { children?: React.ReactNode; onClick?: (...args: unknown[]) => void; className?: string } & Record<string, unknown>) => (
     <button onClick={onClick} className={className} {...props}>
       {children}
     </button>
@@ -12,12 +12,12 @@ vi.mock("@/components/ui/button", () => ({
 }));
 
 vi.mock("@/components/ui/card", () => ({
-  Card: ({ children, className }: any) => <div className={className}>{children}</div>,
-  CardContent: ({ children, className }: any) => <div className={className}>{children}</div>,
+  Card: ({ children, className }: { children?: React.ReactNode; className?: string }) => <div className={className}>{children}</div>,
+  CardContent: ({ children, className }: { children?: React.ReactNode; className?: string }) => <div className={className}>{children}</div>,
 }));
 
 vi.mock("@/components/ui/badge", () => ({
-  Badge: ({ children, variant, className }: any) => (
+  Badge: ({ children, variant, className }: { children?: React.ReactNode; variant?: string; className?: string }) => (
     <span data-variant={variant} className={className}>
       {children}
     </span>

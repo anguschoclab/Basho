@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { makeMockWorld } from "@tests/unit/engine/utils";
+import type { WorldState } from "@/engine/types/world";
 
 vi.mock("@/engine/history/prestige", () => ({
   runPrestigeDecay: vi.fn(() => ({ metadata: { source: "prestige" } })),
@@ -50,9 +51,8 @@ import * as ImpactResolver from "@/engine/core/ImpactResolver";
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.spyOn(ImpactResolver, "resolveImpacts").mockImplementation((world: any, _impacts: any) => ({
+  vi.spyOn(ImpactResolver, "resolveImpacts").mockImplementation((world: WorldState) => ({
     ...world,
-    _resolved: true,
   }));
 });
 

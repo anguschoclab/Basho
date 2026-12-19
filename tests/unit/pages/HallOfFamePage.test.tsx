@@ -6,20 +6,21 @@ import HallOfFamePage from "@/pages/HallOfFamePage";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
 import type { WorldState } from "@/engine/types/world";
 import { makeMockWorld, type MockWorldOverrides } from "@tests/unit/engine/utils";
+import type { UIHofInductee } from "@/presenters/projections/hofProjection";
 
 vi.mock("@/state/game/useGame");
 
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
-  Link: ({ children }: any) => React.createElement("a", null, children),
+  Link: ({ children }: { children?: React.ReactNode }) => React.createElement("a", null, children),
 }));
 
 vi.mock("@/components/layout/AppLayout", () => ({
-  AppLayout: ({ children }: any) => React.createElement("div", null, children),
+  AppLayout: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
 }));
 
 vi.mock("@/components/layout/page-shell/index", () => ({
-  PageHeader: ({ title }: any) => React.createElement("div", null, title),
+  PageHeader: ({ title }: { title?: React.ReactNode }) => React.createElement("div", null, title),
 }));
 
 vi.mock("@/components/ui/EmptyState", () => ({
@@ -52,28 +53,28 @@ vi.mock("@/presenters/selectors", () => ({
 }));
 
 vi.mock("@/components/shared/ClickableName", () => ({
-  RikishiName: ({ name, className }: any) => React.createElement("span", { className }, name),
-  StableName: ({ name }: any) => React.createElement("span", null, name),
+  RikishiName: ({ name, className }: { name?: React.ReactNode; className?: string }) => React.createElement("span", { className }, name),
+  StableName: ({ name }: { name?: React.ReactNode }) => React.createElement("span", null, name),
 }));
 
 vi.mock("@/components/ui/card", () => ({
-  Card: ({ children }: any) => React.createElement("div", null, children),
-  CardContent: ({ children }: any) => React.createElement("div", null, children),
+  Card: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
+  CardContent: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
 }));
 
 vi.mock("@/components/ui/badge", () => ({
-  Badge: ({ children }: any) => React.createElement("span", null, children),
+  Badge: ({ children }: { children?: React.ReactNode }) => React.createElement("span", null, children),
 }));
 
 vi.mock("@/components/ui/tabs", () => ({
-  Tabs: ({ children }: any) => React.createElement("div", null, children),
-  TabsList: ({ children }: any) => React.createElement("div", null, children),
-  TabsTrigger: ({ children }: any) => React.createElement("div", null, children),
-  TabsContent: ({ children }: any) => React.createElement("div", null, children),
+  Tabs: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
+  TabsList: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
+  TabsTrigger: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
+  TabsContent: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
 }));
 
 vi.mock("@/components/ui/scroll-area", () => ({
-  ScrollArea: ({ children }: any) => React.createElement("div", null, children),
+  ScrollArea: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
 }));
 
 vi.mock("@/components/ui/separator", () => ({
@@ -81,7 +82,7 @@ vi.mock("@/components/ui/separator", () => ({
 }));
 
 vi.mock("@/components/avatar/SumoAvatar", () => ({
-  SumoAvatar: ({ fallback }: any) => React.createElement("div", null, fallback),
+  SumoAvatar: ({ fallback }: { fallback?: React.ReactNode }) => React.createElement("div", null, fallback),
 }));
 
 vi.mock("@/constants/ui/navigation", () => ({
@@ -90,11 +91,12 @@ vi.mock("@/constants/ui/navigation", () => ({
 
 const STORAGE_KEY = "basho_sort_hof";
 
-let mockInductees: any[] = [];
+let mockInductees: UIHofInductee[] = [];
 
-function makeInductee(id: string, overrides: any = {}): any {
+function makeInductee(id: string, overrides: Partial<UIHofInductee> = {}): UIHofInductee {
   return {
     rikishiId: id,
+    rikishi: null,
     shikona: `Rikishi-${id}`,
     category: "champion",
     inductionYear: 2024,

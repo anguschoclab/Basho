@@ -3,15 +3,15 @@ import React from "react";
 import { render, screen, cleanup } from "@testing-library/react";
 
 vi.mock("@/components/ui/sheet", () => ({
-  Sheet: ({ children }: any) => React.createElement("div", { "data-testid": "sheet" }, children),
-  SheetContent: ({ children }: any) => React.createElement("div", null, children),
-  SheetHeader: ({ children }: any) => React.createElement("div", null, children),
-  SheetTitle: ({ children, ...props }: any) => React.createElement("h2", props, children),
-  SheetDescription: ({ children }: any) => React.createElement("p", null, children),
+  Sheet: ({ children }: { children?: React.ReactNode }) => React.createElement("div", { "data-testid": "sheet" }, children),
+  SheetContent: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
+  SheetHeader: ({ children }: { children?: React.ReactNode }) => React.createElement("div", null, children),
+  SheetTitle: ({ children, ...props }: { children?: React.ReactNode } & Record<string, unknown>) => React.createElement("h2", props, children),
+  SheetDescription: ({ children }: { children?: React.ReactNode }) => React.createElement("p", null, children),
 }));
 
 vi.mock("@/components/ui/badge", () => ({
-  Badge: ({ children, ...props }: any) => React.createElement("span", props, children),
+  Badge: ({ children, ...props }: { children?: React.ReactNode } & Record<string, unknown>) => React.createElement("span", props, children),
 }));
 
 import { OyakataProfileDrawer } from "@/components/governance/OyakataProfileDrawer";

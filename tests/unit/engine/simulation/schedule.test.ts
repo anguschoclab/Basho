@@ -125,7 +125,7 @@ describe("scheduleDivisionDay", () => {
 
     // scheduleDivisionDay now returns StateImpact with arrayAppends for basho.matches
     // The impact should contain the scheduled matches
-    const bashoMatchesAppend = impact.arrayAppends?.find((a: any) => a.field === "basho.matches");
+    const bashoMatchesAppend = impact.arrayAppends?.find((a) => a.field === "basho.matches");
     expect(bashoMatchesAppend?.items?.length).toBeGreaterThan(0);
   });
 
@@ -435,7 +435,7 @@ describe("scheduleDivisionDay — basho state mutation", () => {
 
     const dayTwoMatches = scheduled;
     const hasRematch = dayTwoMatches.some(
-      (m: any) =>
+      (m) =>
         (m.eastRikishiId === r1.id && m.westRikishiId === r2.id) ||
         (m.eastRikishiId === r2.id && m.westRikishiId === r1.id)
     );
