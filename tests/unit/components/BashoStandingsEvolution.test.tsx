@@ -2,6 +2,7 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, cleanup } from "@testing-library/react";
 import { computeStandingsEvolution } from "@/components/basho/computeStandingsEvolution";
 import type { BoutResult, MatchSchedule } from "@/engine/types/basho";
+import { mockRikishi } from "@tests/unit/engine/utils";
 
 /**
  * WS3 — the chart must derive from the canonical flat `matches` array
@@ -43,7 +44,7 @@ function makeResult(winnerId: string, loserId: string): BoutResult {
     inBoutInjury: null,
     isTimeout: false,
     log: [],
-  } as BoutResult;
+  };
 }
 
 function makeMatch(
@@ -60,7 +61,7 @@ function makeMatch(
     westRikishiId: loserId,
     result: resolved ? makeResult(winnerId, loserId) : undefined,
     ...(isMaezumoBout ? { isMaezumoBout: true } : {}),
-  } as MatchSchedule;
+  };
 }
 
 function makeRikishiMap(ids: string[]) {
@@ -98,7 +99,7 @@ describe("computeStandingsEvolution — matches-derived (WS3)", () => {
       ["r4", { id: "r4", shikona: "Delta", rank: "maegashira" }],
     ]);
 
-    const { data, topIds } = computeStandingsEvolution(basho as never, rikishiMap as never, 8);
+    const { data, topIds } = computeStandingsEvolution(basho, rikishiMap, 8);
 
     expect(topIds[0]).toBe("r1");
     expect(data.length).toBeGreaterThanOrEqual(3);
@@ -125,7 +126,7 @@ describe("computeStandingsEvolution — matches-derived (WS3)", () => {
       ]),
     };
 
-    const { data } = computeStandingsEvolution(basho as never, makeRikishiMap(["r1", "r2"]) as never, 8);
+    const { data } = computeStandingsEvolution(basho, makeRikishiMap(["r1", "r2"]), 8);
 
     const r1Label = "R0-r1";
     expect(data[0][r1Label]).toBe(1);
@@ -149,8 +150,8 @@ describe("computeStandingsEvolution — matches-derived (WS3)", () => {
     };
 
     const { data } = computeStandingsEvolution(
-      basho as never,
-      makeRikishiMap(["r1", "r2", "r3"]) as never,
+      basho,
+      makeRikishiMap(["r1", "r2", "r3"]),
       8
     );
 
@@ -167,7 +168,7 @@ describe("computeStandingsEvolution — matches-derived (WS3)", () => {
       ]),
     };
 
-    const { data, topIds } = computeStandingsEvolution(basho as never, makeRikishiMap(["r1"]) as never, 8);
+    const { data, topIds } = computeStandingsEvolution(basho, makeRikishiMap(["r1"]), 8);
 
     expect(data).toHaveLength(0);
     expect(topIds).toHaveLength(0);
@@ -179,7 +180,7 @@ describe("computeStandingsEvolution — matches-derived (WS3)", () => {
       standings: new Map([["r1", { wins: 2, losses: 0 }]]),
     };
 
-    const { data, topIds } = computeStandingsEvolution(basho as never, makeRikishiMap(["r1"]) as never, 8);
+    const { data, topIds } = computeStandingsEvolution(basho, makeRikishiMap(["r1"]), 8);
 
     expect(data).toHaveLength(0);
     expect(topIds).toHaveLength(0);
@@ -195,7 +196,7 @@ describe("computeStandingsEvolution — matches-derived (WS3)", () => {
       ]),
     };
 
-    const { data, topIds } = computeStandingsEvolution(basho as never, new Map() as never, 8);
+    const { data, topIds } = computeStandingsEvolution(basho, new Map(), 8);
 
     expect(data).toHaveLength(0);
     expect(topIds).toHaveLength(0);
@@ -215,7 +216,7 @@ describe("computeStandingsEvolution — matches-derived (WS3)", () => {
       rikishiMap.set(`r${i}`, { id: `r${i}`, shikona: `R${i}`, rank: "maegashira" });
     }
 
-    const { topIds } = computeStandingsEvolution(basho as never, rikishiMap as never, 4);
+    const { topIds } = computeStandingsEvolution(basho, rikishiMap, 4);
 
     expect(topIds).toHaveLength(4);
     expect(topIds[0]).toBe("r0");
@@ -231,7 +232,7 @@ describe("computeStandingsEvolution — matches-derived (WS3)", () => {
       ]),
     };
 
-    const { data } = computeStandingsEvolution(basho as never, new Map() as never, 8);
+    const { data } = computeStandingsEvolution(basho, new Map(), 8);
 
     expect(data[0]["r1"]).toBeDefined();
     expect(data[1]["r1"]).toBe(2);
@@ -253,8 +254,8 @@ describe("computeStandingsEvolution — matches-derived (WS3)", () => {
     };
 
     const { data } = computeStandingsEvolution(
-      basho as never,
-      makeRikishiMap(["r-juryo", "r-makuuchi"]) as never,
+      basho,
+      makeRikishiMap(["r-juryo", "r-makuuchi"]),
       8
     );
 
@@ -280,12 +281,12 @@ describe("BashoStandingsEvolution component (WS3)", () => {
       ]),
     };
     const rikishiMap = new Map([
-      ["r1", { id: "r1", shikona: "Alpha", rank: "maegashira" }],
-      ["r2", { id: "r2", shikona: "Beta", rank: "maegashira" }],
+      ["r1", mockRikishi("r1", { shikona: "Alpha", rank: "maegashira" })],
+      ["r2", mockRikishi("r2", { shikona: "Beta", rank: "maegashira" })],
     ]);
 
     render(
-      <BashoStandingsEvolution basho={basho as never} rikishiMap={rikishiMap as never} />
+      <BashoStandingsEvolution basho={basho} rikishiMap={rikishiMap} />
     );
 
     expect(screen.queryByText(/available after Day 2/i)).toBeNull();
@@ -301,7 +302,7 @@ describe("BashoStandingsEvolution component (WS3)", () => {
       standings: new Map(),
     };
 
-    render(<BashoStandingsEvolution basho={basho as never} rikishiMap={new Map() as never} />);
+    render(<BashoStandingsEvolution basho={basho} rikishiMap={new Map()} />);
 
     expect(screen.queryByText(/available after Day 2/i)).toBeTruthy();
   });

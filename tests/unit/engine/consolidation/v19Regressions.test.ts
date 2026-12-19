@@ -17,6 +17,13 @@ import { applyMentorshipBonuses } from "@/engine/training/MentorshipService";
 import { getEffectiveCeiling } from "@/engine/training/TrainingMath";
 import { tickWeekCandidatePool } from "@/engine/generation/CandidatePoolService";
 import { applyBoutResult } from "@/engine/bout/boutResultApplier";
+import { makeBoutResult } from "@tests/helpers/boutTestHelpers";
+import { generateCandidate } from "@/engine/generation/CandidateGenerator";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
+import { mockBashoResult } from "@tests/unit/engine/utils";
+import { rngFromSeed } from "@/engine/core/rng";
+import type { SaveGame } from "@/engine/types/save";
+import { assertDefined } from "@tests/helpers/assertions";
 
 // ── S7-23a: SimDuration "days" means world-days, not basho-days ───────────
 // A basho spans ~60 world-days (6 basho/year). `ceil(N/15)` simulates ~N×4
@@ -110,11 +117,14 @@ describe("S7-27 — recordGyojiBout aggregates per basho", () => {
     const gyoji = {
       id: "g1",
       name: "Kimura",
+      rank: "juryo" as const,
+      accuracy: 80,
+      yearsActive: 5,
       boutsOfficiated: 0,
       callsReversed: 0,
       careerHistory: [],
     };
-    let g: Parameters<typeof recordGyojiBout>[0] = gyoji as never;
+    let g: Parameters<typeof recordGyojiBout>[0] = gyoji;
     for (let i = 0; i < 10; i++) {
       g = recordGyojiBout(g, "hatsu", 2024, i === 0);
     }
@@ -143,7 +153,7 @@ describe("S7-39 — tickRikishiRecovery is pure", () => {
       injuryStatus: { type: "sprain", severity: "moderate", weeksRemaining: 1 },
     });
     const before = JSON.parse(JSON.stringify(r));
-    const out = tickRikishiRecovery(r as never, 1.0) as unknown;
+    const out = tickRikishiRecovery(r, 1.0) as unknown;
     expect(r).toEqual(before);
     const updated = (out as { rikishi?: typeof r }).rikishi ?? r;
     expect(updated.injured).toBe(false);
@@ -162,7 +172,7 @@ describe("S7-37 — mentorship bleed clamps at effective ceiling", () => {
     const mentor = MockFactory.createRikishi("men1", {
       heyaId: "h1",
       rank: "juryo", // sekitori mentor
-      stats: { technique: 99 } as never,
+      stats: { technique: 99 },
     });
     const apprentice = MockFactory.createRikishi("app1", {
       heyaId: "h1",
@@ -170,8 +180,8 @@ describe("S7-37 — mentorship bleed clamps at effective ceiling", () => {
       rank: "jonokuchi", // non-sekitori apprentice
       birthYear: 2000,
       // PA ceiling ≈ 70 (plus small maturity offset) — far below global 99
-      potential: { stats: { technique: 70 }, ceilingFraction: 1.0 } as never,
-      stats: { technique: 85, adaptability: 50 } as never,
+      potential: { stats: { technique: 70 }, ceilingFraction: 1.0 },
+      stats: { technique: 85, adaptability: 50 },
     });
     // Second apprentice just under its ceiling — bleed should stop AT it.
     const app2 = MockFactory.createRikishi("app2", {
@@ -179,8 +189,8 @@ describe("S7-37 — mentorship bleed clamps at effective ceiling", () => {
       mentorId: "men1",
       rank: "jonokuchi",
       birthYear: 2000,
-      potential: { stats: { technique: 70 }, ceilingFraction: 1.0 } as never,
-      stats: { technique: 61, adaptability: 50 } as never,
+      potential: { stats: { technique: 70 }, ceilingFraction: 1.0 },
+      stats: { technique: 61, adaptability: 50 },
     });
     world.rikishi.set(mentor.id, mentor);
     world.rikishi.set(apprentice.id, apprentice);
@@ -206,21 +216,63 @@ describe("S7-37 — mentorship bleed clamps at effective ceiling", () => {
 describe("S7-35 — per-suitor deadline semantics", () => {
   it("does not resolve while an unexpired suitor remains", () => {
     const world = MockFactory.createWorld({ week: 3 });
-    const candidate = {
-      candidateId: "c1",
-      personId: "p1",
-      availabilityState: "in_talks",
+    const generated = generateCandidate({
+      id: "c1",
+      rng: rngFromSeed("s7-35-candidate", "test", "candidate"),
+      currentYear: 2024,
       poolType: "high_school",
-      nationality: "Japan",
+    });
+    const candidate = {
+      ...generated,
+      availabilityState: "in_talks" as const,
       competingSuitors: [
-        { heyaId: "hA", interestBand: "low", deadlineWeek: 2 }, // expired
-        { heyaId: "hB", interestBand: "all_in", deadlineWeek: 10 }, // still open
+        { heyaId: "hA", interestBand: "low" as const, offerType: "standard" as const, deadlineWeek: 2 }, // expired
+        { heyaId: "hB", interestBand: "all_in" as const, offerType: "standard" as const, deadlineWeek: 10 }, // still open
       ],
     };
     world.recruitment.candidatePool = {
+      version: "1.0.0",
+      lastYearlyRefreshYear: 2024,
       candidates: { c1: candidate },
-      pools: { watchlist: { candidatesVisible: ["c1"], candidatesHidden: [] } },
-    } as never;
+      pools: {
+        high_school: {
+          poolId: "high_school",
+          poolType: "high_school" as const,
+          refreshCadence: "yearly" as const,
+          populationCap: 50,
+          hiddenReserveCap: 20,
+          lastRefreshWeek: 0,
+          scarcityBand: "normal" as const,
+          qualityBand: "normal" as const,
+          candidatesVisible: ["c1"],
+          candidatesHidden: [],
+        },
+        university: {
+          poolId: "university",
+          poolType: "university" as const,
+          refreshCadence: "yearly" as const,
+          populationCap: 50,
+          hiddenReserveCap: 20,
+          lastRefreshWeek: 0,
+          scarcityBand: "normal" as const,
+          qualityBand: "normal" as const,
+          candidatesVisible: [],
+          candidatesHidden: [],
+        },
+        foreign: {
+          poolId: "foreign",
+          poolType: "foreign" as const,
+          refreshCadence: "yearly" as const,
+          populationCap: 50,
+          hiddenReserveCap: 20,
+          lastRefreshWeek: 0,
+          scarcityBand: "normal" as const,
+          qualityBand: "normal" as const,
+          candidatesVisible: [],
+          candidatesHidden: [],
+        },
+      },
+    };
     const impact = tickWeekCandidatePool(world);
     const next = impact.recruitmentUpdates?.candidatePool?.candidates?.c1;
     expect(next).toBeDefined();
@@ -245,16 +297,13 @@ describe("char — double-fusenpai records losses, no winner", () => {
     world.rikishi.set(w.id, w);
     const basho = MockFactory.createBasho({ standings: new Map() });
     world.competition.basho = basho;
-    const match = { day: 1, eastRikishiId: "e1", westRikishiId: "w1" } as never;
-    const result = {
+    const match = { boutId: "b1", day: 1, eastRikishiId: "e1", westRikishiId: "w1" };
+    const result = makeBoutResult({
       boutId: "b1",
-      day: 1,
-      winner: "east",
       winnerRikishiId: "",
       loserRikishiId: "",
       kimarite: "fusensho",
-      log: [],
-    } as never;
+    } as Parameters<typeof makeBoutResult>[0]);
     const impact = applyBoutResult(world, match, result);
     const st = impact.metadata?.updatedStandings as Map<
       string,
@@ -283,10 +332,23 @@ describe("S5-5 — meta-era record ids unique per record", () => {
   it("a repeated tone within one year mints distinct record ids", async () => {
     const { processYearlyEraDrift } = await import("@/engine/history/EraDriftService");
     const world = MockFactory.createWorld({ year: 2024 });
-    world.economy.mediaState = { headlines: [] } as never;
+    world.economy.mediaState = {
+      version: "1.0.0",
+      headlines: [],
+      mediaHeat: {},
+      heyaPressure: {},
+      bashoStreaks: {},
+      streakHeadlinesFired: {},
+      promoWatchFired: {},
+      retirementWatchFired: {},
+      titleRaceDayFired: {},
+      injuryWithdrawalFired: {},
+      mediaHeatHistory: {},
+      absenceAnnouncements: [],
+    };
     // "waridashi" is push-family → dominance pushes tone to "explosive".
-    const pushStats = { waridashi: 1500, yorikiri: 300 } as never;
-    const beltStats = { yorikiri: 1500, shitatenage: 500 } as never;
+    const pushStats = { waridashi: 1500, yorikiri: 300 };
+    const beltStats = { yorikiri: 1500, shitatenage: 500 };
     const findEraId = (imp: unknown) => JSON.stringify(imp).match(/meta-era-[^"]+/)?.[0];
 
     world.dayIndexGlobal = 300;
@@ -319,15 +381,15 @@ describe("S7-24 — manageAcademy budget sanity", () => {
     w.heyas.set(
       "h1",
       MockFactory.createHeya("h1", {
-        foreignAcademies: [{ region: "Mongolia", candidateQualityBonus: 5 }],
-      } as never)
+        foreignAcademies: [{ region: "Mongolia", candidateQualityBonus: 5, builtAtYear: 2020, builtAtWeek: 1 }],
+      })
     );
     return w;
   };
 
   it("rejects a negative budget (no free quality decrement)", async () => {
     const { manageAcademy } = await import("@/engine/worldCircuit/WorldCircuitService");
-    const impact = manageAcademy(mkWorld(), "h1", "Mongolia", { budget: -1_000_000 } as never);
+    const impact = manageAcademy(mkWorld(), "h1", "Mongolia", { budget: -1_000_000 });
     const academies = impact.entities?.heyaUpdates?.get("h1")?.foreignAcademies;
     const bonus = academies?.find((a) => a.region === "Mongolia")?.candidateQualityBonus;
     expect(bonus === undefined || bonus >= 5).toBe(true);
@@ -335,7 +397,7 @@ describe("S7-24 — manageAcademy budget sanity", () => {
 
   it("caps candidateQualityBonus growth per investment", async () => {
     const { manageAcademy } = await import("@/engine/worldCircuit/WorldCircuitService");
-    const impact = manageAcademy(mkWorld(), "h1", "Mongolia", { budget: 1_000_000_000 } as never);
+    const impact = manageAcademy(mkWorld(), "h1", "Mongolia", { budget: 1_000_000_000 });
     const academies = impact.entities?.heyaUpdates?.get("h1")?.foreignAcademies;
     const bonus = academies?.find((a) => a.region === "Mongolia")?.candidateQualityBonus;
     expect(bonus).toBeDefined();
@@ -359,9 +421,9 @@ describe("S7-28 — evaluateCandidate uses real championship records", () => {
     });
     // History records show a DIFFERENT winner (not oz1).
     world.history.ledger = [
-      { year: 2024, bashoName: "hatsu", winnerRikishiId: "someone-else" },
-      { year: 2023, bashoName: "kyushu", winnerRikishiId: "someone-else" },
-    ] as never;
+      mockBashoResult({ year: 2024, bashoName: "hatsu", yusho: "someone-else" }),
+      mockBashoResult({ year: 2023, bashoName: "kyushu", yusho: "someone-else" }),
+    ];
     const cand = YokozunaService.evaluateCandidate(world, ozeki);
     expect(cand).not.toBeNull();
     expect(cand!.reasons).not.toContain("Recent Tournament Champion");
@@ -386,7 +448,7 @@ describe("S7-31 — gomenfuda record persists beyond log pruning", () => {
       world = resolveImpacts(world, [recordGomenfuda(world, heya, r, "hatsu", "injury")]);
     }
     // Simulate the capped log dropping the gomenfuda events entirely.
-    world.narrative.events = { ...(world.narrative.events ?? {}), log: [] } as never;
+    world.narrative.events = { ...world.narrative.events, log: [] };
     expect(hasSanctionWarning(world, "h1")).toBe(true);
   });
 });
@@ -414,14 +476,14 @@ describe("S7-36 — sparring pair survives injury (paused)", () => {
               key: "a1-b1",
               aId: "a1",
               bId: "b1",
-              chemistry: 50,
+              chemistry: "neutral",
               weeksActive: 10,
               establishedWeek: 1,
             },
           },
         },
       ],
-    ]) as never;
+    ]);
     const impact = applyWeeklySparring(world);
     const next = resolveImpacts(world, [impact]);
     const pairs = next.training.sparringPairs?.get("h1")?.pairs ?? {};
@@ -439,10 +501,23 @@ describe("S7-38 — promoteIntake roster cap", () => {
     const heya = MockFactory.createHeya("h1", {
       rikishiIds: Array.from({ length: 30 }, (_, i) => `r${i}`),
       youthAcademy: {
-        prospects: [{ id: "p1", age: 16, currentAbility: 60 }],
+        prospects: [
+          {
+            id: "p1",
+            shikona: "Prospect",
+            age: 16,
+            region: "Kanto",
+            potential: 70,
+            currentAbility: 60,
+            developmentPoints: 0,
+            enrolledAtYear: 2024,
+            enrolledAtWeek: 1,
+            developmentHistory: [],
+          },
+        ],
         totalGraduated: 0,
       },
-    } as never);
+    });
     world.heyas.set("h1", heya);
     const impact = promoteIntake(world, "h1", "p1");
     const upd = impact.entities?.heyaUpdates?.get("h1");
@@ -456,7 +531,7 @@ describe("S7-38 — promoteIntake roster cap", () => {
 describe("S7-41 — myoseki market uses real names", () => {
   it("fewer than a third of shares need generic Elder_N names", async () => {
     const { generateMyosekiMarket } = await import("@/engine/governance/myosekiMarket");
-    const market = generateMyosekiMarket("s7-41" as never, new Map() as never);
+    const market = generateMyosekiMarket("s7-41", new Map());
     const names: string[] = [];
     JSON.stringify(market, (_, v) => {
       if (v && typeof v === "object" && typeof (v as { name?: unknown }).name === "string") {
@@ -476,7 +551,10 @@ describe("S7-41 — myoseki market uses real names", () => {
 describe("arch — unsupported save versions rejected, not migrated", () => {
   it("migrateSave throws on a prior KNOWN version", async () => {
     const { MigrationService } = await import("@/engine/persistence/MigrationService");
-    const save = { version: "1.0.0", world: {}, meta: {} } as never;
+    const save = malformedInput<SaveGame>(
+      { version: "1.0.0", world: {}, meta: {} },
+      "migrateSave must reject prior known versions — input is deliberately a minimal legacy save shape"
+    );
     expect(() => MigrationService.migrateSave(save)).toThrow(/unsupported|no longer|version/i);
   });
 });
@@ -502,14 +580,14 @@ describe("#1201 — allocateVacancies invariants", () => {
       MockFactory.createHeya("h-sanct", {
         rikishiIds: [],
         welfareState: { complianceState: "sanctioned" },
-      } as never)
+      })
     );
     w.heyas.set(
       "h-frozen",
       MockFactory.createHeya("h-frozen", {
         rikishiIds: [],
         welfareState: { sanctions: { recruitmentFreezeWeeks: 4 } },
-      } as never)
+      })
     );
     return w;
   };

@@ -92,3 +92,525 @@ year  active  target  gap  retired/yr  intake/yr  heyas<thin  meanRoster  bigRos
   year: 2027,
   month: 4,
 }
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 521,
+  year: 2027,
+  month: 6,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 528,
+  year: 2027,
+  month: 6,
+}
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 570,
+  year: 2027,
+  month: 7,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 577,
+  year: 2027,
+  month: 8,
+}
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 619,
+  year: 2027,
+  month: 9,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 626,
+  year: 2027,
+  month: 9,
+}
+2027  703     555     0    49          51         0         15.6       5  (heyas=45, prevActive=701)
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 713,
+  year: 2027,
+  month: 12,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 720,
+  year: 2027,
+  month: 12,
+}
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 762,
+  year: 2028,
+  month: 2,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 769,
+  year: 2028,
+  month: 2,
+}
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 811,
+  year: 2028,
+  month: 3,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 818,
+  year: 2028,
+  month: 3,
+}
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 860,
+  year: 2028,
+  month: 5,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 867,
+  year: 2028,
+  month: 5,
+}
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 909,
+  year: 2028,
+  month: 6,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 916,
+  year: 2028,
+  month: 7,
+}
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 958,
+  year: 2028,
+  month: 8,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 965,
+  year: 2028,
+  month: 8,
+}
+2028  693     555     0    36          24         0         15.4       6  (heyas=45, prevActive=703)
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 1052,
+  year: 2028,
+  month: 11,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 1059,
+  year: 2028,
+  month: 11,
+}
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 1101,
+  year: 2029,
+  month: 1,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 1108,
+  year: 2029,
+  month: 1,
+}
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 1150,
+  year: 2029,
+  month: 2,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 1157,
+  year: 2029,
+  month: 3,
+}
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 1199,
+  year: 2029,
+  month: 4,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 1206,
+  year: 2029,
+  month: 4,
+}
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 1248,
+  year: 2029,
+  month: 6,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 1255,
+  year: 2029,
+  month: 6,
+}
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 1297,
+  year: 2029,
+  month: 7,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 1304,
+  year: 2029,
+  month: 7,
+}
+2029  689     559     0    34          29         0         15.6       5  (heyas=44, prevActive=693)
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 1391,
+  year: 2029,
+  month: 10,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 1398,
+  year: 2029,
+  month: 10,
+}
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 1440,
+  year: 2029,
+  month: 12,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 1447,
+  year: 2029,
+  month: 12,
+}
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 1489,
+  year: 2030,
+  month: 1,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 1496,
+  year: 2030,
+  month: 2,
+}
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 1538,
+  year: 2030,
+  month: 3,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 1545,
+  year: 2030,
+  month: 3,
+}
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 1587,
+  year: 2030,
+  month: 5,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 1594,
+  year: 2030,
+  month: 5,
+}
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 1636,
+  year: 2030,
+  month: 6,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 1643,
+  year: 2030,
+  month: 7,
+}
+2030  704     563     0    30          43         0         16.3       6  (heyas=43, prevActive=689)
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 1730,
+  year: 2030,
+  month: 9,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 1737,
+  year: 2030,
+  month: 10,
+}
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 1779,
+  year: 2030,
+  month: 11,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 1786,
+  year: 2030,
+  month: 11,
+}
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 1828,
+  year: 2031,
+  month: 1,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 1835,
+  year: 2031,
+  month: 1,
+}
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 1877,
+  year: 2031,
+  month: 2,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 1884,
+  year: 2031,
+  month: 2,
+}
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 1926,
+  year: 2031,
+  month: 4,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 1933,
+  year: 2031,
+  month: 4,
+}
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 1975,
+  year: 2031,
+  month: 5,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 1982,
+  year: 2031,
+  month: 6,
+}
+2031  707     578     0    51          54         0         16.8       7  (heyas=42, prevActive=704)
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 2069,
+  year: 2031,
+  month: 9,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 2076,
+  year: 2031,
+  month: 9,
+}
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 2118,
+  year: 2031,
+  month: 10,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 2125,
+  year: 2031,
+  month: 10,
+}
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 2167,
+  year: 2031,
+  month: 12,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 2174,
+  year: 2031,
+  month: 12,
+}
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 2216,
+  year: 2032,
+  month: 1,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 2223,
+  year: 2032,
+  month: 2,
+}
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 2265,
+  year: 2032,
+  month: 3,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 2272,
+  year: 2032,
+  month: 3,
+}
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 2314,
+  year: 2032,
+  month: 5,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 2321,
+  year: 2032,
+  month: 5,
+}
+2032  713     580     0    70          75         0         16.5       9  (heyas=43, prevActive=707)
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 2408,
+  year: 2032,
+  month: 8,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 2415,
+  year: 2032,
+  month: 8,
+}
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 2457,
+  year: 2032,
+  month: 9,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 2464,
+  year: 2032,
+  month: 9,
+}
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 2506,
+  year: 2032,
+  month: 11,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 2513,
+  year: 2032,
+  month: 11,
+}
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 2555,
+  year: 2032,
+  month: 12,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 2562,
+  year: 2033,
+  month: 1,
+}
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 2604,
+  year: 2033,
+  month: 2,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 2611,
+  year: 2033,
+  month: 2,
+}
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 2653,
+  year: 2033,
+  month: 4,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 2660,
+  year: 2033,
+  month: 4,
+}
+2033  708     571     0    78          73         0         16.8       10  (heyas=42, prevActive=713)
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 2747,
+  year: 2033,
+  month: 7,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 2754,
+  year: 2033,
+  month: 7,
+}
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 2796,
+  year: 2033,
+  month: 8,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 2803,
+  year: 2033,
+  month: 9,
+}
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 2845,
+  year: 2033,
+  month: 10,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 2852,
+  year: 2033,
+  month: 10,
+}
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 2894,
+  year: 2033,
+  month: 12,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 2901,
+  year: 2033,
+  month: 12,
+}
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 2943,
+  year: 2034,
+  month: 1,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 2950,
+  year: 2034,
+  month: 1,
+}
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 2992,
+  year: 2034,
+  month: 3,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 2999,
+  year: 2034,
+  month: 3,
+}
+2034  720     566     0    64          76         0         17.5       10  (heyas=41, prevActive=708)
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 3086,
+  year: 2034,
+  month: 6,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 3093,
+  year: 2034,
+  month: 6,
+}
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 3135,
+  year: 2034,
+  month: 8,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 3142,
+  year: 2034,
+  month: 8,
+}
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 3184,
+  year: 2034,
+  month: 9,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 3191,
+  year: 2034,
+  month: 9,
+}
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 3233,
+  year: 2034,
+  month: 11,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 3240,
+  year: 2034,
+  month: 11,
+}
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 3282,
+  year: 2034,
+  month: 12,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 3289,
+  year: 2034,
+  month: 1,
+}
+[Pipeline] Phase transition: interim → banzuke_reveal — The official banzuke has been published. {
+  dayIndexGlobal: 3331,
+  year: 2035,
+  month: 2,
+}
+[Pipeline] Phase transition: banzuke_reveal → pre_basho — Final preparations for the upcoming basho begin. {
+  dayIndexGlobal: 3338,
+  year: 2035,
+  month: 2,
+}
+2035  741     570     0    51          70         0         17.7       12  (heyas=42, prevActive=720)
+
+roster size distribution: min=4 p25=7 med=19 p75=25 max=39
+exit=0

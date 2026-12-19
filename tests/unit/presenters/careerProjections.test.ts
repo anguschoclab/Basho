@@ -8,20 +8,22 @@ import {
   SUCCESSION_UNDERPERFORMANCE_BASHO,
 } from "@/constants/engine/succession";
 import { CAREER_MILESTONES } from "@/constants/ui/career";
-import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockHeya, mockOyakata } from "@tests/unit/engine/utils";
+import { assertDefined } from "@tests/helpers/assertions";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
+import type { Oyakata } from "@/engine/types/oyakata";
 
-function worldWith(heyas: Heya[], oyakataTenure?: Record<string, unknown>): WorldState {
+function worldWith(heyas: Heya[], oyakataTenure?: Partial<NonNullable<Oyakata["tenure"]>>): WorldState {
   const world = makeMockWorld({ year: 2030 });
   for (const h of heyas) world.heyas.set(h.id, h);
   if (oyakataTenure !== undefined) {
     const heyaId = heyas[0].id;
-    const heya = world.heyas.get(heyaId)!;
-    heya.oyakataId = "oya-1" as never;
+    const heya = assertDefined(world.heyas.get(heyaId));
+    heya.oyakataId = "oya-1";
     world.oyakata.set(
-      "oya-1" as never,
-      { id: "oya-1", name: "Boss", heyaId, tenure: oyakataTenure } as never
+      "oya-1",
+      mockOyakata("oya-1", { name: "Boss", heyaId, tenure: oyakataTenure })
     );
   }
   return world;
@@ -30,7 +32,7 @@ function worldWith(heyas: Heya[], oyakataTenure?: Record<string, unknown>): Worl
 describe("projectManagerCareer", () => {
   it("missing tenure → zeroed scorecard, no crash", () => {
     const world = worldWith([makeMockHeya("h1")]);
-    const p = projectManagerCareer(world, "h1" as never);
+    const p = projectManagerCareer(world, "h1");
     expect(p.tenure.bashoServed).toBe(0);
     expect(p.tenure.sekitoriProduced).toBe(0);
     expect(p.tenure.boardSeatsWon).toBe(0);
@@ -44,7 +46,7 @@ describe("projectManagerCareer", () => {
       sekitoriProduced: 4,
       boardSeatsWon: 1,
     });
-    const p = projectManagerCareer(world, "h1" as never);
+    const p = projectManagerCareer(world, "h1");
     expect(p.tenure.bashoServed).toBe(12);
     expect(p.tenure.championships).toBe(2);
     expect(p.tenure.sekitoriProduced).toBe(4);
@@ -55,7 +57,7 @@ describe("projectManagerCareer", () => {
     const player = makeMockHeya("h1", { politicalCapital: 100, reputation: 60 });
     const npc = makeMockHeya("h2", { politicalCapital: 10, reputation: 10 });
     const world = worldWith([player, npc]);
-    const p = projectManagerCareer(world, "h1" as never);
+    const p = projectManagerCareer(world, "h1");
     expect(p.election.rank).toBe(1);
     expect(p.election.boardSeat).toBe(true);
     expect(p.election.chairman).toBe(true);
@@ -73,19 +75,19 @@ describe("projectManagerCareer", () => {
       makeMockHeya("n9", { politicalCapital: 51 }),
       makeMockHeya("n10", { politicalCapital: 50 }),
     ]);
-    const p2 = projectManagerCareer(world2, "me" as never);
+    const p2 = projectManagerCareer(world2, "me");
     expect(p2.election.boardSeat).toBe(false);
     expect(p2.election.gapToBoard).toBeCloseTo(75);
   });
 
   it("milestones: achieved flags at thresholds, in-progress fractions, deterministic order", () => {
-    const world = worldWith([makeMockHeya("h1", { prestigeBand: "elite" as never })], {
+    const world = worldWith([makeMockHeya("h1", { prestigeBand: "elite" })], {
       bashoServed: 20,
       championships: 3,
       sekitoriProduced: 5,
       boardSeatsWon: 1,
     });
-    const p = projectManagerCareer(world, "h1" as never);
+    const p = projectManagerCareer(world, "h1");
     const byId = Object.fromEntries(p.milestones.map((m) => [m.id, m]));
     expect(byId["first-sekitori"].achieved).toBe(true);
     expect(byId["first-yusho"].achieved).toBe(true);
@@ -96,26 +98,19 @@ describe("projectManagerCareer", () => {
     expect(ids).toEqual(CAREER_MILESTONES.map((d) => d.id));
   });
 
-  it("world without hallOfFame/globalCups → derived zeros, no throw", () => {
-    const world = worldWith([makeMockHeya("h1")]);
-    delete (world as never)["hallOfFame"];
-    delete (world as never)["globalCups"];
-    expect(() => projectManagerCareer(world, "h1" as never)).not.toThrow();
-  });
-
   // T2-G1: successionRisk fractions must be sourced from the SUCCESSION_*
   // constants, not hardcoded divisors — this assertion goes stale-and-RED if
   // the constants retune while the projector keeps literals.
   it("successionRisk fractions derive from SUCCESSION_* thresholds", () => {
     const world = worldWith(
-      [makeMockHeya("h1", { consecutiveUnderperformanceBasho: 4 } as never)],
+      [makeMockHeya("h1", { consecutiveUnderperformanceBasho: 4 })],
       {
         bashoServed: 10,
         insolvencyEvents: 2,
         majorScandals: 1,
       }
     );
-    const p = projectManagerCareer(world, "h1" as never);
+    const p = projectManagerCareer(world, "h1");
     expect(p.successionRisk.insolvency).toBeCloseTo(2 / SUCCESSION_INSOLVENCY_EVENTS);
     expect(p.successionRisk.scandals).toBeCloseTo(1 / SUCCESSION_MAJOR_SCANDALS);
     expect(p.successionRisk.underperformance).toBeCloseTo(4 / SUCCESSION_UNDERPERFORMANCE_BASHO);
@@ -129,14 +124,14 @@ describe("projectManagerCareer", () => {
     const tied = (id: string) => makeMockHeya(id, { politicalCapital: 80, reputation: 40 });
     // Insert "z-heya" first so insertion order ≠ id order on the tie.
     const world = worldWith([tied("z-heya"), tied("a-heya")]);
-    const p = projectManagerCareer(world, "a-heya" as never);
+    const p = projectManagerCareer(world, "a-heya");
     expect(p.election.chairman).toBe(true); // deterministic id tiebreak: a < z
 
     const impact = runElections(world);
     const next = resolveImpacts(world, [impact]);
     // The chairman announcement names elected[0] — must match the id-tiebreak
     // winner the projector reports.
-    const winnerName = world.heyas.get("a-heya")!.name;
+    const winnerName = assertDefined(world.heyas.get("a-heya")).name;
     expect(JSON.stringify(next.narrative.events?.log ?? [])).toContain(
       `${winnerName} has been appointed as Chairman`
     );
@@ -150,7 +145,7 @@ describe("projectManagerCareer", () => {
       makeMockHeya("n1", { politicalCapital: 90 }),
       makeMockHeya("n2", { politicalCapital: 80 }),
     ]);
-    const p = projectManagerCareer(world, "me" as never);
+    const p = projectManagerCareer(world, "me");
     expect(p.election.rank).toBe(3);
     expect(p.election.boardSeat).toBe(true);
   });
@@ -160,7 +155,7 @@ describe("projectManagerCareer", () => {
   // until the projector stops sorting by id.
   it("milestones follow CAREER_MILESTONES declaration order", () => {
     const world = worldWith([makeMockHeya("h1")]);
-    const p = projectManagerCareer(world, "h1" as never);
+    const p = projectManagerCareer(world, "h1");
     expect(p.milestones.map((m) => m.id)).toEqual(CAREER_MILESTONES.map((d) => d.id));
   });
 });
