@@ -82,7 +82,7 @@ describe("YouthAcademyPanel", () => {
       />
     );
     fireEvent.click(screen.getByTestId("build-youth-academy"));
-    expect(onBuild).toHaveBeenCalled();
+    expect(onBuild).toHaveBeenCalledTimes(1);
   });
 
   it("renders academy level and prospects when built", () => {
@@ -205,7 +205,7 @@ describe("YouthAcademyPanel", () => {
       />
     );
     fireEvent.click(screen.getByTestId("upgrade-youth-academy"));
-    expect(onUpgrade).toHaveBeenCalled();
+    expect(onUpgrade).toHaveBeenCalledTimes(1);
   });
 
   it("renders invest buttons when academy is built", () => {

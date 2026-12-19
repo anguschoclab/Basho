@@ -40,7 +40,7 @@ describe("bootstrap deferred BardEngine import", () => {
     const fakeEl = document.createElement("div");
     await initializeApp(fakeEl);
 
-    expect(loadDomainsMock).toHaveBeenCalled();
+    expect(loadDomainsMock).toHaveBeenCalledTimes(1);
   });
 
   it("initializeApp renders splash before domains load, then app after", async () => {

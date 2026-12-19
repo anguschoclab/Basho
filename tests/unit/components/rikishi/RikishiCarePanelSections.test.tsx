@@ -79,7 +79,7 @@ describe("CulturalCareControls worker commands", () => {
       targetPersonId: "p-culture",
       tradition: "western",
     });
-    expect(toast.success).toHaveBeenCalled();
+    expect(toast.success).toHaveBeenCalledTimes(1);
   });
 
   it("schedules omikuji on a future validated Taian date", () => {

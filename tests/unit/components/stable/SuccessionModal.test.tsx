@@ -231,6 +231,6 @@ describe("SuccessionModal", () => {
     // Radix Dialog fires onOpenChange(false) when ESC or overlay click happens.
     // We simulate by pressing Escape on the dialog content.
     fireEvent.keyDown(document.body, { key: "Escape" });
-    expect(onClose).toHaveBeenCalled();
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

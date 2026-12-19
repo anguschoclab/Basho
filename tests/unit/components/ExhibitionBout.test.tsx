@@ -179,7 +179,7 @@ describe("ExhibitionBout", () => {
         <ExhibitionBout onComplete={onComplete} />
       </TooltipProvider>
     );
-    expect(onComplete).toHaveBeenCalled();
+    expect(onComplete).toHaveBeenCalledTimes(1);
   });
 
   it("result banner uses KimariteTag", () => {

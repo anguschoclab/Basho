@@ -437,7 +437,7 @@ describe("saveload - importSave migration", () => {
     const result = await importSave(file);
     expect(result).not.toBeNull();
     expect(result).toBe(mockWorld);
-    expect(MigrationService.migrateSave).toHaveBeenCalled();
+    expect(MigrationService.migrateSave).toHaveBeenCalledTimes(1);
   });
 });
 

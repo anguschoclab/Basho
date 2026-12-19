@@ -44,7 +44,7 @@ describe("useBashoPageState — confirmEndBasho navigation honesty", () => {
 
     act(() => result.current.confirmEndBasho());
 
-    expect(mockEndBasho).toHaveBeenCalled();
+    expect(mockEndBasho).toHaveBeenCalledTimes(1);
     expect(
       mockNavigate,
       "navigation to a bogus recap must not happen when the mutation was dropped"

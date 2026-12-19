@@ -149,7 +149,12 @@ describe("ElectronArchiveService", () => {
 
       await service.archiveBoutLog(2024, "bout-1", mockBoutResult);
 
-      expect(errorSpy).toHaveBeenCalled();
+      expect(errorSpy).toHaveBeenCalledTimes(1);
+      expect(errorSpy).toHaveBeenCalledWith(
+        expect.stringContaining("season 2024, bout bout-1"),
+        "ElectronArchive",
+        expect.any(Error)
+      );
       expect(mocks.fs.writeFile).not.toHaveBeenCalled();
       errorSpy.mockRestore();
     });
@@ -160,7 +165,12 @@ describe("ElectronArchiveService", () => {
 
       await service.archiveBoutLog(2024, "bout-1", mockBoutResult);
 
-      expect(errorSpy).toHaveBeenCalled();
+      expect(errorSpy).toHaveBeenCalledTimes(1);
+      expect(errorSpy).toHaveBeenCalledWith(
+        expect.stringContaining("season 2024, bout bout-1"),
+        "ElectronArchive",
+        expect.any(Error)
+      );
       errorSpy.mockRestore();
     });
   });
@@ -238,7 +248,12 @@ describe("ElectronArchiveService", () => {
 
       await service.archiveGazette(2024, 1, "# Test");
 
-      expect(errorSpy).toHaveBeenCalled();
+      expect(errorSpy).toHaveBeenCalledTimes(1);
+      expect(errorSpy).toHaveBeenCalledWith(
+        expect.stringContaining("season 2024, week 1"),
+        "ElectronArchive",
+        expect.any(Error)
+      );
       expect(mocks.fs.writeFile).not.toHaveBeenCalled();
       errorSpy.mockRestore();
     });
@@ -249,7 +264,12 @@ describe("ElectronArchiveService", () => {
 
       await service.archiveGazette(2024, 1, "# Test");
 
-      expect(errorSpy).toHaveBeenCalled();
+      expect(errorSpy).toHaveBeenCalledTimes(1);
+      expect(errorSpy).toHaveBeenCalledWith(
+        expect.stringContaining("season 2024, week 1"),
+        "ElectronArchive",
+        expect.any(Error)
+      );
       errorSpy.mockRestore();
     });
   });
@@ -301,7 +321,12 @@ describe("ElectronArchiveService", () => {
       const result = await service.getArchivedBoutIdsForSeason(2024);
 
       expect(result).toEqual([]);
-      expect(errorSpy).toHaveBeenCalled();
+      expect(errorSpy).toHaveBeenCalledTimes(1);
+      expect(errorSpy).toHaveBeenCalledWith(
+        expect.stringContaining("archived bout IDs for season 2024"),
+        "ElectronArchive",
+        expect.any(Error)
+      );
       errorSpy.mockRestore();
     });
 
@@ -357,7 +382,12 @@ describe("ElectronArchiveService", () => {
 
       await service.archiveAwards(2024, mockAwards);
 
-      expect(errorSpy).toHaveBeenCalled();
+      expect(errorSpy).toHaveBeenCalledTimes(1);
+      expect(errorSpy).toHaveBeenCalledWith(
+        expect.stringContaining("archive awards for season 2024"),
+        "ElectronArchive",
+        expect.any(Error)
+      );
       expect(mocks.fs.writeFile).not.toHaveBeenCalled();
       errorSpy.mockRestore();
     });
@@ -368,7 +398,12 @@ describe("ElectronArchiveService", () => {
 
       await service.archiveAwards(2024, mockAwards);
 
-      expect(errorSpy).toHaveBeenCalled();
+      expect(errorSpy).toHaveBeenCalledTimes(1);
+      expect(errorSpy).toHaveBeenCalledWith(
+        expect.stringContaining("archive awards for season 2024"),
+        "ElectronArchive",
+        expect.any(Error)
+      );
       errorSpy.mockRestore();
     });
   });
@@ -445,7 +480,12 @@ describe("ElectronArchiveService", () => {
 
       await service.archiveBanzuke(2024, 1, mockSnapshot);
 
-      expect(errorSpy).toHaveBeenCalled();
+      expect(errorSpy).toHaveBeenCalledTimes(1);
+      expect(errorSpy).toHaveBeenCalledWith(
+        expect.stringContaining("archive banzuke for season 2024, basho 1"),
+        "ElectronArchive",
+        expect.any(Error)
+      );
       expect(mocks.fs.writeFile).not.toHaveBeenCalled();
       errorSpy.mockRestore();
     });
@@ -456,7 +496,12 @@ describe("ElectronArchiveService", () => {
 
       await service.archiveBanzuke(2024, 1, mockSnapshot);
 
-      expect(errorSpy).toHaveBeenCalled();
+      expect(errorSpy).toHaveBeenCalledTimes(1);
+      expect(errorSpy).toHaveBeenCalledWith(
+        expect.stringContaining("archive banzuke for season 2024, basho 1"),
+        "ElectronArchive",
+        expect.any(Error)
+      );
       errorSpy.mockRestore();
     });
   });

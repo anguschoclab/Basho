@@ -66,8 +66,8 @@ function makeMockCtx() {
     roundRect: vi.fn(),
     fillText: vi.fn(),
     measureText: vi.fn(() => ({ width: 50 })),
-  } as unknown as CanvasRenderingContext2D;
-  return ctx;
+  };
+  return ctx as unknown as CanvasRenderingContext2D & typeof ctx;
 }
 
 function makeUIRikishi(): UIRikishi {
@@ -121,8 +121,8 @@ describe("drawRikishi — non-crash for all BodyPhase values", () => {
     const ctx = makeMockCtx();
     const state = makeState({ bodyPhase: phase });
     drawRikishi(ctx, state, W, H, "east", makeUIRikishi(), { x: 0, y: 0 });
-    expect((ctx as unknown as { save: ReturnType<typeof vi.fn> }).save).toHaveBeenCalled();
-    expect((ctx as unknown as { restore: ReturnType<typeof vi.fn> }).restore).toHaveBeenCalled();
+    expect(ctx.save).toHaveBeenCalledTimes(1);
+    expect(ctx.restore).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -141,7 +141,7 @@ describe("drawRikishi — arc y-offset", () => {
     });
     drawRikishi(ctx, state, W, H, "east", makeUIRikishi(), { x: 0, y: 0 });
 
-    const translateCalls = (ctx as unknown as { translate: ReturnType<typeof vi.fn> }).translate
+    const translateCalls = ctx.translate
       .mock.calls;
     expect(translateCalls.length).toBeGreaterThan(0);
     const [tx, ty] = translateCalls[0];
@@ -161,7 +161,7 @@ describe("drawRikishi — arc y-offset", () => {
     });
     drawRikishi(ctx, state, W, H, "east", makeUIRikishi(), { x: 0, y: 0 });
 
-    const translateCalls = (ctx as unknown as { translate: ReturnType<typeof vi.fn> }).translate
+    const translateCalls = ctx.translate
       .mock.calls;
     const [, ty] = translateCalls[0];
     // sin(0) = 0, so no offset
@@ -176,7 +176,7 @@ describe("drawRikishi — arc y-offset", () => {
     });
     drawRikishi(ctx, state, W, H, "east", makeUIRikishi(), { x: 0, y: 0 });
 
-    const translateCalls = (ctx as unknown as { translate: ReturnType<typeof vi.fn> }).translate
+    const translateCalls = ctx.translate
       .mock.calls;
     const [, ty] = translateCalls[0];
     expect(ty).toBeCloseTo(0.5 * H, 1);
@@ -241,7 +241,7 @@ describe("drawRikishi — grimace for thrown bodyPhase", () => {
 
     // The grimace draws an arc with Math.PI as the end angle, then strokes.
     // Check that arc was called with Math.PI at some point, and stroke was called.
-    const arcCalls = (ctx as unknown as { arc: ReturnType<typeof vi.fn> }).arc.mock.calls;
+    const arcCalls = ctx.arc.mock.calls;
     const hasGrimaceArc = arcCalls.some((call) => call[3] === 0 && call[4] === Math.PI);
     expect(hasGrimaceArc).toBe(true);
   });
@@ -251,7 +251,7 @@ describe("drawRikishi — grimace for thrown bodyPhase", () => {
     const state = makeState({ bodyPhase: "falling" });
     drawRikishi(ctx, state, W, H, "east", makeUIRikishi(), { x: 0, y: 0 });
 
-    const arcCalls = (ctx as unknown as { arc: ReturnType<typeof vi.fn> }).arc.mock.calls;
+    const arcCalls = ctx.arc.mock.calls;
     const hasGrimaceArc = arcCalls.some((call) => call[3] === 0 && call[4] === Math.PI);
     expect(hasGrimaceArc).toBe(true);
   });
@@ -261,7 +261,7 @@ describe("drawRikishi — grimace for thrown bodyPhase", () => {
     const state = makeState({ bodyPhase: "standing" });
     drawRikishi(ctx, state, W, H, "east", makeUIRikishi(), { x: 0, y: 0 });
 
-    const arcCalls = (ctx as unknown as { arc: ReturnType<typeof vi.fn> }).arc.mock.calls;
+    const arcCalls = ctx.arc.mock.calls;
     const hasGrimaceArc = arcCalls.some((call) => call[3] === 0 && call[4] === Math.PI);
     expect(hasGrimaceArc).toBe(false);
   });

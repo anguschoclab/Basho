@@ -60,7 +60,7 @@ describe("OPFSFileSystem", () => {
 
       const result = await fs.getDirectoryPath(["folder1", "folder2"]);
 
-      expect(navigator.storage.getDirectory).toHaveBeenCalled();
+      expect(navigator.storage.getDirectory).toHaveBeenCalledTimes(1);
       expect(mockRoot.getDirectoryHandle).toHaveBeenCalledWith("folder1", { create: true });
       expect(mockDir1.getDirectoryHandle).toHaveBeenCalledWith("folder2", { create: true });
       expect(result).toBe(mockDir2);
@@ -320,7 +320,7 @@ describe("OPFSFileSystem", () => {
         "OPFS",
         undefined
       );
-      expect(dispatchEventSpy).toHaveBeenCalled();
+      expect(dispatchEventSpy).toHaveBeenCalledTimes(1);
       const eventCall = dispatchEventSpy.mock.calls[0][0];
       expect(eventCall.type).toBe("engine:storage:quota-exceeded");
       expect(eventCall.detail.message).toBe(

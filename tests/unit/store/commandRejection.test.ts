@@ -64,7 +64,10 @@ describe("sendCommand rejection feedback", () => {
       .sendCommand({ type: "LOAD_WORLD", clientRevision: 0, world: MockFactory.createWorld({}) });
 
     expect(accepted).toBe(true);
-    expect(mockPostMessage).toHaveBeenCalled();
+    expect(mockPostMessage).toHaveBeenCalledTimes(1);
+    expect(mockPostMessage).toHaveBeenCalledWith(
+      expect.objectContaining({ type: "LOAD_WORLD", clientRevision: 0 })
+    );
   });
 
   it("PAUSE_SIM still passes through mid-tick (returns true)", () => {
@@ -76,7 +79,8 @@ describe("sendCommand rejection feedback", () => {
 
     const accepted = useGameStore.getState().sendCommand({ type: "PAUSE_SIM" });
     expect(accepted).toBe(true);
-    expect(mockPostMessage).toHaveBeenCalled();
+    expect(mockPostMessage).toHaveBeenCalledTimes(1);
+    expect(mockPostMessage).toHaveBeenCalledWith({ type: "PAUSE_SIM" });
   });
 
   it("a worker runtime error clears pendingTick and surfaces the failure", () => {

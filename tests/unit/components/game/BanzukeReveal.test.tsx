@@ -57,6 +57,6 @@ describe("BanzukeReveal", () => {
       expect(container.textContent).not.toContain(name);
     }
     // An empty reveal must not hang — it should complete promptly.
-    expect(onComplete).toHaveBeenCalled();
+    expect(onComplete).toHaveBeenCalledTimes(1);
   });
 });

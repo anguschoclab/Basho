@@ -257,6 +257,6 @@ describe("StaffPage hire affordability", () => {
     // would reject the hire anyway, but the UI must not lie about it.
     expect(mockSendCommand).not.toHaveBeenCalled();
     expect(mockToast.success).not.toHaveBeenCalled();
-    expect(mockToast.error).toHaveBeenCalled();
+    expect(mockToast.error).toHaveBeenCalledTimes(1);
   });
 });

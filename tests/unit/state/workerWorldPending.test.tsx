@@ -92,7 +92,7 @@ describe("T2 — workerUpdatePending reflects an actually-committed world", () =
     act(() => {
       captured.forEach((cb) => cb());
     });
-    expect(dispatch).toHaveBeenCalled();
+    expect(dispatch).toHaveBeenCalledTimes(1);
     rerender({ state: makeState(delivered) });
 
     expect(

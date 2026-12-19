@@ -34,7 +34,7 @@ describe("useDomainsReady", () => {
     const { result } = renderHook(() => useDomainsReady());
     // Should not throw; should remain false
     await waitFor(() => expect(result.current).toBe(false));
-    expect(loadSpy).toHaveBeenCalled();
+    expect(loadSpy).toHaveBeenCalledTimes(1);
     loadSpy.mockRestore();
   });
 });

@@ -95,6 +95,6 @@ describe("FactionStep", () => {
   it("Next button calls onNext", () => {
     render(<FactionStep {...defaultProps} />);
     fireEvent.click(screen.getByText(/Verify Allegiance/i));
-    expect(defaultProps.onNext).toHaveBeenCalled();
+    expect(defaultProps.onNext).toHaveBeenCalledTimes(1);
   });
 });

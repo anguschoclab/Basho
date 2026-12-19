@@ -23,7 +23,7 @@ describe("world-lifetime boundary resets bard anti-repetition lanes", () => {
 
   it("generateInitialWorld clears the lanes so a new same-seed world starts clean", () => {
     generateInitialWorld("bard-lane-boundary");
-    expect(spy).toHaveBeenCalled();
+    expect(spy).toHaveBeenCalledTimes(1);
   });
 
   it("deserializeWorld clears the lanes so a loaded world replays deterministically", () => {
@@ -31,6 +31,6 @@ describe("world-lifetime boundary resets bard anti-repetition lanes", () => {
     spy.mockClear();
     const serialized = SerializationService.serializeWorld(world);
     SerializationService.deserializeWorld(serialized);
-    expect(spy).toHaveBeenCalled();
+    expect(spy).toHaveBeenCalledTimes(1);
   });
 });

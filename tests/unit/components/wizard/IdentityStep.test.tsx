@@ -35,7 +35,7 @@ describe("IdentityStep", () => {
     renderWithProviders(<IdentityStep {...defaultProps} />);
     const button = screen.getByRole("button", { name: /Generate random name/i });
     fireEvent.click(button);
-    expect(defaultProps.onRandomName).toHaveBeenCalled();
+    expect(defaultProps.onRandomName).toHaveBeenCalledTimes(1);
   });
 
   it("calls onBackgroundChange when a backstory is clicked", () => {

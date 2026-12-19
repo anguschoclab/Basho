@@ -50,14 +50,16 @@ describe("Logger", () => {
       logger.setLevel("debug");
       const errorSpy = vi.spyOn(console, "error");
       logger.error("test error");
-      expect(errorSpy).toHaveBeenCalled();
+      expect(errorSpy).toHaveBeenCalledTimes(1);
+      expect(errorSpy).toHaveBeenCalledWith("[Basho] test error", "");
     });
 
     it("allows debug when level is debug", () => {
       logger.setLevel("debug");
       const debugSpy = vi.spyOn(console, "debug");
       logger.debug("test debug");
-      expect(debugSpy).toHaveBeenCalled();
+      expect(debugSpy).toHaveBeenCalledTimes(1);
+      expect(debugSpy).toHaveBeenCalledWith("[Basho] test debug", "");
     });
   });
 

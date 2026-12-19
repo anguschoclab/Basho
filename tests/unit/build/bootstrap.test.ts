@@ -47,10 +47,12 @@ describe("initializeApp", () => {
     // Flush microtasks for the synchronous splash render
     await Promise.resolve();
 
-    // createRoot should have been called (for splash) before loadDomains resolves
-    expect(mockCreateRoot).toHaveBeenCalled();
-    // render is called for the splash
-    expect(mockRender).toHaveBeenCalled();
+    // createRoot should have been called exactly once (for splash) before
+    // loadDomains resolves — the same root renders splash then App.
+    expect(mockCreateRoot).toHaveBeenCalledTimes(1);
+    expect(mockCreateRoot).toHaveBeenCalledWith(root);
+    // exactly one render so far: the splash
+    expect(mockRender).toHaveBeenCalledTimes(1);
 
     resolveLoad();
     await initPromise;
@@ -77,15 +79,21 @@ describe("initializeApp", () => {
 
     await initializeApp(root);
 
-    expect(mockError).toHaveBeenCalled();
-    // App should still be rendered despite the failure
-    expect(mockCreateRoot).toHaveBeenCalled();
+    expect(mockError).toHaveBeenCalledWith(
+      expect.stringContaining("Failed to load narrative domains"),
+      "Main"
+    );
+    // App should still be rendered despite the failure — one root, two renders
+    expect(mockCreateRoot).toHaveBeenCalledTimes(1);
+    expect(mockRender).toHaveBeenCalledTimes(2);
 
     document.body.removeChild(root);
   });
 
   it("logs via error() and does not throw when root element is null", async () => {
     await expect(initializeApp(null)).resolves.not.toThrow();
-    expect(mockError).toHaveBeenCalled();
+    expect(mockError).toHaveBeenCalledWith("Root element not found", "Main");
+    // early return — no root is ever created for a null element
+    expect(mockCreateRoot).not.toHaveBeenCalled();
   });
 });

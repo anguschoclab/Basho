@@ -191,7 +191,7 @@ describe("Stable Lords: OPFS Archival System", () => {
       await opfsArchiveService.archiveBoutLog(99, "b-heavy", { data: "massive" });
 
       // Ensure the error was caught and dispatched to the window for the Zustand UI boundary
-      expect(dispatchSpy).toHaveBeenCalled();
+      expect(dispatchSpy).toHaveBeenCalledTimes(1);
       const event = dispatchSpy.mock.calls[0][0] as CustomEvent;
       expect(event.type).toBe("engine:storage:quota-exceeded");
 

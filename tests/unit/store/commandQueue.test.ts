@@ -54,7 +54,10 @@ describe("Command queue (B4.1.3)", () => {
       .getState()
       .sendCommand({ type: "OFFER_CONTRACT", candidateId: "c1", heyaId: "h1" });
 
-    expect(mockPostMessage).toHaveBeenCalled();
+    expect(mockPostMessage).toHaveBeenCalledTimes(1);
+    expect(mockPostMessage).toHaveBeenCalledWith(
+      expect.objectContaining({ type: "OFFER_CONTRACT", candidateId: "c1", heyaId: "h1" })
+    );
   });
 
   it("sendCommand allows tick commands when pendingTick is false", () => {
@@ -66,7 +69,8 @@ describe("Command queue (B4.1.3)", () => {
     });
 
     useGameStore.getState().sendCommand({ type: "TICK_DAY" });
-    expect(mockPostMessage).toHaveBeenCalled();
+    expect(mockPostMessage).toHaveBeenCalledTimes(1);
+    expect(mockPostMessage).toHaveBeenCalledWith({ type: "TICK_DAY" });
   });
 
   it("sendCommand rejects tick commands when pendingTick is true (existing behavior)", () => {

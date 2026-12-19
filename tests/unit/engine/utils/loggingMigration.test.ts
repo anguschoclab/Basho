@@ -42,7 +42,7 @@ describe("logging migration to Logger", () => {
       });
       // Logger internally calls console.warn, but with formatted prefix
       // The key check: console.warn is called by Logger, not by safe.ts directly
-      expect(consoleWarnSpy).toHaveBeenCalled();
+      expect(consoleWarnSpy).toHaveBeenCalledTimes(1);
       // The call should include the [safeCall] prefix, not raw "Recovered"
       const callArg = consoleWarnSpy.mock.calls[0][0];
       expect(callArg).toContain("[safeCall]");

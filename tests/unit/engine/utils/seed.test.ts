@@ -15,7 +15,7 @@ describe("makeDeterministicSeed", () => {
 
     const seed = makeDeterministicSeed("test");
     expect(seed).toBe("test-21i3v9");
-    expect(spy).toHaveBeenCalled();
+    expect(spy).toHaveBeenCalledTimes(1);
 
     spy.mockRestore();
   });

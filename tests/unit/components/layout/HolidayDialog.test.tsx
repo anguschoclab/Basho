@@ -66,7 +66,7 @@ describe("HolidayDialog", () => {
     const onCancel = vi.fn();
     renderDialog(<HolidayDialog onConfirm={vi.fn()} onCancel={onCancel} />);
     fireEvent.click(screen.getByTestId("holiday-cancel"));
-    expect(onCancel).toHaveBeenCalled();
+    expect(onCancel).toHaveBeenCalledTimes(1);
   });
 
   it("toggles safety gates on click", () => {

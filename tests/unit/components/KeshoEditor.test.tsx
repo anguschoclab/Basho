@@ -54,6 +54,6 @@ describe("KeshoEditor accessibility (PR #922)", () => {
     // Save to flush config to the store
     const save = screen.getByRole("button", { name: /save authority/i });
     fireEvent.click(save);
-    expect(mockSetKeshoConfig).toHaveBeenCalled();
+    expect(mockSetKeshoConfig).toHaveBeenCalledTimes(1);
   });
 });

@@ -114,8 +114,8 @@ describe("P1.2: Basho pipeline — bout resolution in advanceOneDay", () => {
 
     const result = advanceOneDay(world);
 
-    expect(worldEngine.simulateBoutsForDay).toHaveBeenCalled();
-    expect(worldEngine.advanceBashoDay).toHaveBeenCalled();
+    expect(worldEngine.simulateBoutsForDay).toHaveBeenCalledTimes(1);
+    expect(worldEngine.advanceBashoDay).toHaveBeenCalledTimes(1);
     expect(result.competition.basho?.day).toBe(2);
   });
 

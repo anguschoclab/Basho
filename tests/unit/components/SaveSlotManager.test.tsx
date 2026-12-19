@@ -127,7 +127,7 @@ describe("SaveSlotManager", () => {
 
     await waitFor(() => {
       expect(props.loadWorldDirect).toHaveBeenCalledWith(mockWorld);
-      expect(props.onLoadSuccess).toHaveBeenCalled();
+      expect(props.onLoadSuccess).toHaveBeenCalledTimes(1);
     });
     // Button text reverts after import completes
     await waitFor(() => {
@@ -241,8 +241,8 @@ describe("SaveSlotManager", () => {
     const props = makeProps({ hasAutosave: vi.fn(() => true) });
     renderWithProvider(<SaveSlotManager {...props} />);
     fireEvent.click(screen.getByText("Resume Career"));
-    expect(props.loadFromAutosave).toHaveBeenCalled();
-    expect(props.onLoadSuccess).toHaveBeenCalled();
+    expect(props.loadFromAutosave).toHaveBeenCalledTimes(1);
+    expect(props.onLoadSuccess).toHaveBeenCalledTimes(1);
   });
 
   it("Continue with no autosave but slots exist opens dialog", () => {

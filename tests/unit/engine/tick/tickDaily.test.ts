@@ -3,6 +3,7 @@ import { advanceOneDay, advanceDays, advanceDaysFast } from "@/engine/tick/tickD
 import { enterPostBasho, enterInterim } from "@/engine/tick/phaseTransitions";
 import { makeMockWorld, makeMockBasho } from "@tests/unit/engine/utils";
 import * as pipelineRunner from "@/engine/tick/pipelineRunner";
+import { phase05_monthly_boundary, phase06_yearly_boundary } from "@/engine/tick/phases";
 import { logger } from "@/engine/utils/Logger";
 
 describe("tickDaily", () => {
@@ -98,6 +99,10 @@ describe("tickDaily", () => {
     it("runs month boundary logic when calendar crosses month", () => {
       const world = makeMockWorld({
         calendar: { month: 1, currentWeek: 4, currentDay: 31 },
+        // weekly tick — monthly boundary phases only enter the pipeline on
+        // month-boundary weekly ticks; without this the original bare spy
+        // assertion passed vacuously on the always-run preflight pipeline.
+        runtime: { daysSinceLastWeeklyTick: 6 },
       });
 
       const runPipelineSpy = vi.spyOn(pipelineRunner, "runPipeline");
@@ -108,8 +113,12 @@ describe("tickDaily", () => {
       expect(nextWorld.calendar!.month).toBe(2);
       expect(nextWorld.transientContext?.boundaries?.monthBoundary).toBe(true);
 
-      // Should have run month boundary pipeline
-      expect(runPipelineSpy).toHaveBeenCalled();
+      // The month-boundary pipeline must actually include the monthly
+      // boundary phases — not just "a pipeline ran".
+      expect(runPipelineSpy).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.arrayContaining([phase05_monthly_boundary])
+      );
 
       runPipelineSpy.mockRestore();
     });
@@ -130,7 +139,10 @@ describe("tickDaily", () => {
 
       // Year boundary logic depends on if phase6 runs. For this test, verifying year is enough.
 
-      expect(runPipelineSpy).toHaveBeenCalled();
+      expect(runPipelineSpy).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.arrayContaining([phase06_yearly_boundary])
+      );
 
       runPipelineSpy.mockRestore();
     });

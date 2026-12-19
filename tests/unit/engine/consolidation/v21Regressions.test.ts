@@ -352,7 +352,7 @@ describe("V21-05 — divisionYushoMap records the kuji winner, not the last bout
       divisionPlayoffStub = null;
     }
 
-    expect(pressSpy).toHaveBeenCalled();
+    expect(pressSpy).toHaveBeenCalledTimes(1);
     const context = pressSpy.mock.calls[0][1] as { divisionYushoMap?: Record<string, Id> };
     expect(context.divisionYushoMap?.["juryo"]).toBe("j-kuji");
     pressSpy.mockRestore();

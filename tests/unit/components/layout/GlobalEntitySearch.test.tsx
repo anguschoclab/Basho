@@ -147,7 +147,7 @@ describe("GlobalEntitySearch", () => {
     expect(searchEntities).not.toHaveBeenCalled();
     const input = screen.getByRole("combobox");
     fireEvent.change(input, { target: { value: "taka" } });
-    expect(searchEntities).toHaveBeenCalled();
+    expect(searchEntities).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("listbox")).toBeTruthy();
     expect(input.getAttribute("aria-expanded")).toBe("true");
   });

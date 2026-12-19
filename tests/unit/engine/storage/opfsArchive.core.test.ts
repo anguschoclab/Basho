@@ -60,7 +60,11 @@ describe("OPFSArchiveService core functionality", () => {
       expect(mockDir.getFileHandle).toHaveBeenCalledWith("b1.json", { create: false });
       expect(mockDir.getFileHandle).toHaveBeenCalledWith("b1.json", { create: true });
       expect(writable.write).toHaveBeenCalledWith(JSON.stringify(boutData));
-      expect(writable.close).toHaveBeenCalled();
+      expect(writable.close).toHaveBeenCalledTimes(1);
+      // close must follow the write — closing first would drop the content.
+      expect(writable.write.mock.invocationCallOrder[0]).toBeLessThan(
+        writable.close.mock.invocationCallOrder[0]
+      );
     });
 
     it("throws ArchiveConflictError if file already exists", async () => {
@@ -139,7 +143,7 @@ describe("OPFSArchiveService core functionality", () => {
 
       // Should fall through the catch block and write the file
       await service.archiveBoutLog(2024, "b1", {});
-      expect(writable.write).toHaveBeenCalled();
+      expect(writable.write).toHaveBeenCalledWith(JSON.stringify({}));
     });
 
     it("handles quota errors gracefully via handleQuotaError", async () => {
@@ -239,7 +243,11 @@ describe("OPFSArchiveService core functionality", () => {
 
       const result = await service.retrieveBoutLog(2024, "b1");
       expect(result).toBeNull();
-      expect(consoleErrorSpy).toHaveBeenCalled();
+      expect(consoleErrorSpy).toHaveBeenCalledTimes(1);
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        expect.stringContaining("Error reading bout log b1"),
+        expect.anything()
+      );
       consoleErrorSpy.mockRestore();
     });
 
@@ -333,7 +341,10 @@ describe("OPFSArchiveService core functionality", () => {
       expect(getDirSpy).toHaveBeenCalledWith(["season_2024", "gazettes"], { throwOnError: true });
       expect(mockDir.getFileHandle).toHaveBeenCalledWith("week_3.md", { create: true });
       expect(writable.write).toHaveBeenCalledWith("# Week 3 Gazette");
-      expect(writable.close).toHaveBeenCalled();
+      expect(writable.close).toHaveBeenCalledTimes(1);
+      expect(writable.write.mock.invocationCallOrder[0]).toBeLessThan(
+        writable.close.mock.invocationCallOrder[0]
+      );
     });
 
     it("handles quota errors gracefully", async () => {
@@ -408,7 +419,11 @@ describe("OPFSArchiveService core functionality", () => {
 
       const result = await service.retrieveGazette(2024, 1);
       expect(result).toBeNull();
-      expect(consoleErrorSpy).toHaveBeenCalled();
+      expect(consoleErrorSpy).toHaveBeenCalledTimes(1);
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        expect.stringContaining("Error reading gazette S2024W1"),
+        expect.anything()
+      );
       consoleErrorSpy.mockRestore();
     });
 
@@ -452,7 +467,10 @@ describe("OPFSArchiveService core functionality", () => {
       expect(getDirSpy).toHaveBeenCalledWith(["season_2024"], { throwOnError: true });
       expect(mockDir.getFileHandle).toHaveBeenCalledWith("awards.json", { create: true });
       expect(writable.write).toHaveBeenCalledWith(JSON.stringify(awards));
-      expect(writable.close).toHaveBeenCalled();
+      expect(writable.close).toHaveBeenCalledTimes(1);
+      expect(writable.write.mock.invocationCallOrder[0]).toBeLessThan(
+        writable.close.mock.invocationCallOrder[0]
+      );
     });
 
     it("handles quota errors gracefully", async () => {
@@ -565,7 +583,10 @@ describe("OPFSArchiveService core functionality", () => {
       expect(getDirSpy).toHaveBeenCalledWith(["season_2024", "banzuke"], { throwOnError: true });
       expect(mockDir.getFileHandle).toHaveBeenCalledWith("basho_1.json", { create: true });
       expect(writable.write).toHaveBeenCalledWith(JSON.stringify(snapshot));
-      expect(writable.close).toHaveBeenCalled();
+      expect(writable.close).toHaveBeenCalledTimes(1);
+      expect(writable.write.mock.invocationCallOrder[0]).toBeLessThan(
+        writable.close.mock.invocationCallOrder[0]
+      );
     });
 
     it("handles quota errors gracefully", async () => {
@@ -847,7 +868,7 @@ describe("OPFSArchiveService core functionality", () => {
 
       await service.archiveBoutLog(2024, "b1", {});
 
-      expect(dispatchSpy).toHaveBeenCalled();
+      expect(dispatchSpy).toHaveBeenCalledTimes(1);
       const event = dispatchSpy.mock.calls[0][0] as CustomEvent;
       expect(event.type).toBe("engine:storage:quota-exceeded");
     });

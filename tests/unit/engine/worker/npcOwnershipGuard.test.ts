@@ -66,7 +66,7 @@ describe("worker stable-management ownership guards", () => {
     } as never);
     // The command path ran — world was re-resolved (new object) or at least
     // the handler did not early-return on ownership.
-    expect(rt.syncAndDigest).toHaveBeenCalled();
+    expect(rt.syncAndDigest).toHaveBeenCalledTimes(1);
   });
 
   it("BUILD_YOUTH_ACADEMY on an NPC heya is a no-op", () => {

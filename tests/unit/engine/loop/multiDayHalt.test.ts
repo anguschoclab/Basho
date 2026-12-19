@@ -24,10 +24,9 @@ vi.mock("@/engine/core/world", () => ({
 }));
 import * as worldEngine from "@/engine/core/world";
 
-const base = {
-  decisions: { pendingCrisis: undefined, pendingDecisions: [] },
-  narrative: { events: { version: "1.0.0", log: [], dedupe: {} } },
-} as unknown as WorldState;
+const base = makeMockWorld({});
+base.decisions.pendingCrisis = undefined;
+base.decisions.pendingDecisions = [];
 
 describe("shouldHaltAdvance", () => {
   it("does not halt when there is no blocking decision", () => {
@@ -46,7 +45,7 @@ describe("shouldHaltAdvance", () => {
           options: [],
         },
       },
-    } as unknown as WorldState;
+    };
     expect(shouldHaltAdvance(w)).toBe(true);
   });
   it("halts when a required pendingDecision exists even without a crisis", () => {
@@ -58,7 +57,7 @@ describe("shouldHaltAdvance", () => {
           { id: "d1", type: "x", description: "x", deadlineWeek: 1, required: true, options: [] },
         ],
       },
-    } as unknown as WorldState;
+    };
     expect(shouldHaltAdvance(w)).toBe(true);
   });
 
@@ -79,7 +78,7 @@ describe("shouldHaltAdvance", () => {
           { id: "d2", type: "y", description: "y", deadlineWeek: 2, required: true, options: [] },
         ],
       },
-    } as unknown as WorldState;
+    };
     expect(shouldHaltAdvance(w)).toBe(true);
   });
 
@@ -92,7 +91,7 @@ describe("shouldHaltAdvance", () => {
           { id: "d1", type: "x", description: "x", deadlineWeek: 1, required: false, options: [] },
         ],
       },
-    } as unknown as WorldState;
+    };
     expect(shouldHaltAdvance(w)).toBe(false);
   });
 
@@ -100,7 +99,7 @@ describe("shouldHaltAdvance", () => {
     const w = {
       ...base,
       decisions: { ...base.decisions, pendingDecisions: [], pendingCrisis: undefined },
-    } as unknown as WorldState;
+    };
     expect(shouldHaltAdvance(w)).toBe(false);
   });
 
@@ -108,7 +107,7 @@ describe("shouldHaltAdvance", () => {
     const w = {
       ...base,
       decisions: { ...base.decisions, pendingDecisions: [], pendingCrisis: undefined },
-    } as unknown as WorldState;
+    };
     expect(shouldHaltAdvance(w)).toBe(false);
   });
 });
@@ -184,8 +183,8 @@ describe("advanceOneDay halt behavior", () => {
       playerHeyaId: "heya-1",
       heyas: new Map([["heya-1", heya]]),
       rikishi: new Map([
-        ["r-east", east as unknown as Rikishi],
-        ["r-west", west as unknown as Rikishi],
+        ["r-east", east],
+        ["r-west", west],
       ]),
       narrative: {
         events: {
@@ -215,8 +214,8 @@ describe("advanceOneDay halt behavior", () => {
     expect(shouldBlockTick(world)).toBe(false);
 
     const result = advanceOneDay(world);
-    expect(worldEngine.simulateBoutsForDay).toHaveBeenCalled();
-    expect(worldEngine.advanceBashoDay).toHaveBeenCalled();
+    expect(worldEngine.simulateBoutsForDay).toHaveBeenCalledTimes(1);
+    expect(worldEngine.advanceBashoDay).toHaveBeenCalledTimes(1);
     expect(result.competition.basho?.day).toBe(2);
   });
 
@@ -246,7 +245,7 @@ describe("advanceOneDay halt behavior", () => {
       },
       playerHeyaId: "heya-1",
       heyas: new Map([["heya-1", heya]]),
-      rikishi: new Map([["r-east", east as unknown as Rikishi]]),
+      rikishi: new Map([["r-east", east]]),
     });
 
     // First advance: insolvency fires → pendingCrisis → the calendar day
@@ -315,7 +314,7 @@ describe("advanceOneDay halt behavior", () => {
       },
       playerHeyaId: "heya-1",
       heyas: new Map([["heya-1", heya]]),
-      rikishi: new Map([["r-east", east as unknown as Rikishi]]),
+      rikishi: new Map([["r-east", east]]),
       pendingDecisions: [
         {
           id: "training-y2026-w9",
@@ -373,7 +372,7 @@ describe("advanceOneDay halt behavior", () => {
       },
       playerHeyaId: "heya-1",
       heyas: new Map([["heya-1", heya]]),
-      rikishi: new Map([["r-east", east as unknown as Rikishi]]),
+      rikishi: new Map([["r-east", east]]),
       transientContext: { pendingYearBoundary: true } as never,
     });
 

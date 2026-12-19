@@ -234,7 +234,7 @@ describe("ElectronStorageProvider", () => {
         const errorSpy = vi.spyOn(logger, "error").mockImplementation(() => {});
 
         provider.setItem("big-key", "big-value");
-        await vi.waitFor(() => expect(errorSpy).toHaveBeenCalled());
+        await vi.waitFor(() => expect(errorSpy).toHaveBeenCalledTimes(1));
 
         // In-memory cache still serves the read, and the compressed
         // fallback survives a reload even though IDB rejected the write.
@@ -254,7 +254,7 @@ describe("ElectronStorageProvider", () => {
         const errorSpy = vi.spyOn(logger, "error").mockImplementation(() => {});
 
         expect(() => provider.setItem("big-key", "big-value")).not.toThrow();
-        await vi.waitFor(() => expect(errorSpy).toHaveBeenCalled());
+        await vi.waitFor(() => expect(errorSpy).toHaveBeenCalledTimes(1));
 
         expect(provider.getItem("big-key")).toBe("big-value");
       });

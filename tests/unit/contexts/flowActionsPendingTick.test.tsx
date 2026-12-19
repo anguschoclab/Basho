@@ -73,7 +73,7 @@ describe("useFlowActions — world-mutating dispatchers vs pendingTick", () => {
 
     invoke(result.current);
 
-    expect(dispatch, `${label} should dispatch when idle`).toHaveBeenCalled();
+    expect(dispatch, `${label} should dispatch when idle`).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -100,14 +100,16 @@ describe("useFlowActions — mutation dispatch acceptance is reported", () => {
 
     const accepted = result.current.endBasho();
 
-    expect(dispatch).toHaveBeenCalled();
+    expect(dispatch).toHaveBeenCalledTimes(1);
+    expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "END_BASHO" }));
     expect(accepted, "an accepted END_BASHO must report acceptance").toBe(true);
   });
 
   it("startBasho reports acceptance uniformly through the same gate", () => {
     const { result, dispatch } = renderFlowActions();
     expect(result.current.startBasho()).toBe(true);
-    expect(dispatch).toHaveBeenCalled();
+    expect(dispatch).toHaveBeenCalledTimes(1);
+    expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "START_BASHO" }));
 
     useGameStore.getState().dispatchSyncEvent({ type: "tickStarted" });
     expect(result.current.startBasho()).toBe(false);
