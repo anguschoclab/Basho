@@ -81,7 +81,10 @@ async function main() {
         const rec: Absorption = {
           heyaName: heya.name,
           year: world.year,
-          targetBefore: before,
+          // Post-repair the roster target is immutable, so a first-year
+          // absorbedJump-only detection has no distinct "before" — the
+          // honest display is the current target on both sides.
+          targetBefore: before ?? t,
           targetAfter: t,
           rosterAtMerger: rosterSize,
           trajectory: new Map([[0, rosterSize]]),
