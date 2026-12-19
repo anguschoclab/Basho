@@ -16901,6 +16901,28 @@
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
+    "tests/unit/engine/legacy/sanyoAdvisory.test.ts": {
+      "assertionAny": 0,
+      "assertionNever": 0,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 0,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "toBeDefined": 0,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 8,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
     "tests/unit/engine/lifecycle/BashoHistory.test.ts": {
       "assertionAny": 0,
       "assertionNever": 0,

@@ -116,9 +116,9 @@
       ]
     },
     "fast": {
-      "totalDurationMs": 113402,
-      "fileCount": 1315,
-      "testCount": 12106,
+      "totalDurationMs": 113424,
+      "fileCount": 1316,
+      "testCount": 12111,
       "files": [
         {
           "file": "tests/unit/meta/testQualityRatchet.test.ts",
@@ -6694,6 +6694,11 @@
           "file": "tests/unit/engine/training/chankonabeNutrition.test.ts",
           "testCount": 4,
           "durationMs": 8
+        },
+        {
+          "file": "tests/unit/engine/legacy/sanyoAdvisory.test.ts",
+          "testCount": 5,
+          "durationMs": 22
         }
       ]
     },
