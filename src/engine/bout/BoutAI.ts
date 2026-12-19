@@ -204,7 +204,12 @@ function counterForFamily(family: "push" | "belt" | "trick" | "speed"): BoutTact
     case "push":
       return "YOTSU_BELT"; // belt counters push
     case "belt":
-      return "HENKA"; // trick counters belt
+      // trick counters belt — through the pull/slapdown stance, not the
+      // one-shot sidestep: instant tachiai henka is a rare gambit in real
+      // sumo, while mid-bout pulls against a committed belt fighter are the
+      // classic anti-yotsu weapon (and flow through the calibrated kimarite
+      // channels rather than an uncalibrated instant-resolution path).
+      return "DEFENSIVE_PULL";
     case "trick":
       return "OSHI_THRUST"; // push counters trick
     case "speed":

@@ -238,6 +238,7 @@ function resolveHenkaSide(
   const eastHenka = sideTactic(bout, "east") === "HENKA";
   const westHenka = sideTactic(bout, "west") === "HENKA";
   let henkaSide: Side | null = eastHenka ? "east" : westHenka ? "west" : null;
+  if (henkaSide !== null) bumpEndingDiag("henka_src_tactic");
 
   if (henkaSide === null) {
     const candidates: Side[] = bout.playerSide
@@ -248,6 +249,7 @@ function resolveHenkaSide(
       const opponent = npcSide === "east" ? west : east;
       const henkaChance = spontaneousHenkaChance(npc, opponent);
       if (henkaChance > 0 && rng.next() < henkaChance) {
+        bumpEndingDiag("henka_src_spontaneous");
         henkaSide = npcSide as Side;
         boutLog.push({
           phase: "tachiai",

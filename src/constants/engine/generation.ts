@@ -324,17 +324,17 @@ export const H2H_MAX_RECENT_MEETINGS = 5;
 /** Yotsu tactic thresholds */
 export const TACTIC_YOTSU_BELT_THRESHOLD = 0.65;
 export const TACTIC_YOTSU_STANDARD_THRESHOLD = 0.85;
-export const TACTIC_YOTSU_OSHI_THRESHOLD = 0.95;
+export const TACTIC_YOTSU_OSHI_THRESHOLD = 0.985;
 
 /** Oshi tactic thresholds */
 export const TACTIC_OSHI_THRUST_THRESHOLD = 0.7;
 export const TACTIC_OSHI_STANDARD_THRESHOLD = 0.85;
-export const TACTIC_OSHI_YOTSU_THRESHOLD = 0.95;
+export const TACTIC_OSHI_YOTSU_THRESHOLD = 0.985;
 
 /** Hybrid tactic thresholds */
 export const TACTIC_HYBRID_YOTSU_THRESHOLD = 0.4;
 export const TACTIC_HYBRID_OSHI_THRESHOLD = 0.8;
-export const TACTIC_HYBRID_STANDARD_THRESHOLD = 0.95;
+export const TACTIC_HYBRID_STANDARD_THRESHOLD = 0.985;
 
 /** Tactical advantage win probability shift */
 export const TACTICAL_ADVANTAGE_SHIFT = 0.15;

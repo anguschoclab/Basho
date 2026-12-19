@@ -551,19 +551,19 @@ export const HENKA_SPEED_THRESHOLD = 60;
 export const HENKA_POWER_GAP_THRESHOLD = 15;
 
 /** Max henka chance cap */
-export const HENKA_MAX_CHANCE = 0.25;
+export const HENKA_MAX_CHANCE = 0.12;
 
 /** Power gap base subtracted before scaling */
 export const HENKA_POWER_GAP_BASE = 15;
 
 /** Power gap scaling factor */
-export const HENKA_POWER_GAP_FACTOR = 0.005;
+export const HENKA_POWER_GAP_FACTOR = 0.0025;
 
 /** Technique base subtracted before scaling */
 export const HENKA_TECH_BASE = 60;
 
 /** Technique scaling factor */
-export const HENKA_TECH_FACTOR = 0.003;
+export const HENKA_TECH_FACTOR = 0.0015;
 
 /** W N — consecutive-basho loss streak that marks a rikishi as desperate. */
 export const DESPERATE_LOSS_STREAK = 5;
@@ -572,7 +572,7 @@ export const DESPERATE_LOSS_STREAK = 5;
 export const DESPERATE_BASHO_LOSSES = 8;
 
 /** W N — additive spontaneous-henka chance for desperate NPCs (still capped). */
-export const DESPERATE_HENKA_BONUS = 0.1;
+export const DESPERATE_HENKA_BONUS = 0.04;
 
 /** W N — speed stat at which a winning henka reads as a leaping evasion. */
 export const LEAPING_HENKA_SPEED = 70;

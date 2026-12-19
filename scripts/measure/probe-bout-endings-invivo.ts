@@ -70,6 +70,7 @@ console.log(`    henka_success     ${pct(henkaS)}%  (hardcoded hatakikomi)`);
 console.log(`    henka_backfire    ${pct(henkaB)}%  (hardcoded hatakikomi)`);
 console.log(`    attempt_decisive  ${pct(attD)}%  (of which hatakikomi ${pct(d.attempt_hatakikomi ?? 0)}%)`);
 console.log(`    timeout_ending    ${pct(toE)}%`);
+console.log(`    henka sources: tactic ${d.henka_src_tactic ?? 0}  spontaneous ${d.henka_src_spontaneous ?? 0}`);
 const classifiedSum = classified + henkaS + henkaB + attD + toE;
 console.log(`    closure: classified+specials account for ${pct(classifiedSum)}% of stats-counted bouts`);
 console.log(`\n  loop-return census (per physics resolution):`);

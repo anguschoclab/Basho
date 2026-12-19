@@ -101,8 +101,9 @@ describe("chooseTactic", () => {
       },
     });
     const tactic = chooseTactic(cpu, opp, ctx);
-    // With belt-dominant opponent, counter is HENKA (trick family). Given the 60% nudge, same seed should yield HENKA.
-    expect(tactic).toBe("HENKA");
+    // With belt-dominant opponent, counter is DEFENSIVE_PULL (trick family) —
+    // the mid-bout pull stance, not the one-shot sidestep. Deterministic adoption.
+    expect(tactic).toBe("DEFENSIVE_PULL");
   });
 
   it("preserves original CPU-only behavior via wrapper", () => {
