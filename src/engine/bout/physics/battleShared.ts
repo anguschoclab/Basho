@@ -27,6 +27,7 @@ import type {
 } from "@/engine/types/combat-spatial";
 import { LATERAL_MAX_OFFSET, LATERAL_RESTORING_DECAY } from "@/constants/engine/physics";
 import { evaluateKimariteAttempt } from "@/engine/bout/kimariteClassifier";
+import { bumpEndingDiag } from "@/engine/bout/boutEndingDiag";
 import { stat, boutFatigueIncrement, type SideTactics } from "@/engine/bout/boutUtils";
 
 /**
@@ -90,6 +91,8 @@ export function rollKimariteAttempt(
   if (attempt) {
     const succeeded = rng.next() < attempt.successProbability;
     if (succeeded) {
+      bumpEndingDiag("attempt_decisive");
+      bumpEndingDiag(`attempt_${attempt.technique}`);
       return { winner: attempt.side, kimarite: attempt.technique };
     }
   }

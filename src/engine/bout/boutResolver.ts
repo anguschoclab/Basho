@@ -57,6 +57,7 @@ import {
 } from "@/constants/engine/physics";
 import { DEFAULT_YEAR } from "@/constants/engine/calendar";
 import { DEFAULT_STAT_VALUE } from "@/constants/engine/rikishi";
+import { bumpEndingDiag } from "@/engine/bout/boutEndingDiag";
 
 // Phase 8 complete: kimariteClassifier.ts owns all kimarite selection.
 // kimariteEvaluator.ts has been deleted.
@@ -222,9 +223,11 @@ export function resolveBout(
 ): { result: BoutResult; impact: StateImpact } {
   const builder = createImpactBuilder("resolveBout");
 
+  bumpEndingDiag("resolveBout_entered");
   // 0. Fusensho — injured/retired rikishi cannot fight; opponent wins by walkover
   const fusenshoResult = tryFusensho(bout, east, west);
   if (fusenshoResult) {
+    bumpEndingDiag("resolveBout_fusensho");
     attachFusenshoNarrative(fusenshoResult, east, west, bout, world);
     return { result: fusenshoResult, impact: builder.build() };
   }

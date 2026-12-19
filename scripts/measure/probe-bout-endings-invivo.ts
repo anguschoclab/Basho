@@ -62,7 +62,22 @@ for (const c of ["push_exit", "belt_exit", "push_fall", "belt_fall"]) {
   classified += v;
   console.log(`  ${c.padEnd(12)} ${totalBouts > 0 ? ((v / totalBouts) * 100).toFixed(1) : 0}%`);
 }
-console.log(`  residual    ${totalBouts > 0 ? (((totalBouts - classified) / totalBouts) * 100).toFixed(1) : 0}%  <- technique-attempt wins + hiwaza + specials`);
+console.log(`\n  non-classifier ending paths:`);
+const henkaS = d.henka_success ?? 0, henkaB = d.henka_backfire ?? 0;
+const attD = d.attempt_decisive ?? 0, toE = d.timeout_ending ?? 0;
+const pct = (v: number) => totalBouts > 0 ? ((v / totalBouts) * 100).toFixed(1) : "0";
+console.log(`    henka_success     ${pct(henkaS)}%  (hardcoded hatakikomi)`);
+console.log(`    henka_backfire    ${pct(henkaB)}%  (hardcoded hatakikomi)`);
+console.log(`    attempt_decisive  ${pct(attD)}%  (of which hatakikomi ${pct(d.attempt_hatakikomi ?? 0)}%)`);
+console.log(`    timeout_ending    ${pct(toE)}%`);
+const classifiedSum = classified + henkaS + henkaB + attD + toE;
+console.log(`    closure: classified+specials account for ${pct(classifiedSum)}% of stats-counted bouts`);
+console.log(`\n  loop-return census (per physics resolution):`);
+const le = d.loop_entered ?? 0;
+console.log(`    loop_entered ${le}  tachiai_resolved ${d.loop_tachiai_resolved ?? 0}`);
+console.log(`    push_return ${d.loop_push_return ?? 0}  belt_return ${d.loop_belt_return ?? 0}  crisis_return ${d.loop_crisis_return ?? 0}`);
+console.log(`    (stats-total ${totalBouts} — compare loop_entered to detect non-physics resolutions)`);
+console.log(`    resolveBout_entered ${d.resolveBout_entered ?? 0}  fusensho ${d.resolveBout_fusensho ?? 0}`);
 const ent = d.crisis_entered ?? 0, esc = d.crisis_escaped ?? 0;
 console.log(`  crisis: entered ${totalBouts > 0 ? ((ent / totalBouts) * 100).toFixed(1) : 0}% of bouts, escape rate ${ent > 0 ? ((esc / ent) * 100).toFixed(1) : 0}%`);
 console.log(`    from push: ${d.crisis_from_push ?? 0}  from belt: ${d.crisis_from_belt ?? 0}`);
@@ -82,4 +97,4 @@ if (tacticTotal === 0) {
   }
 }
 console.log(`\n  reference — isolated-bout channels: push_exit 3.4 belt_exit 19.9 push_fall 20.7 belt_fall 37.0`);
-console.log(`  reference — real-world exits total ~48-50%; validation-run emergent: exits 24%, push_fall 28%`);
+console.log(`  reference — real-world exits total ~48-50%`);

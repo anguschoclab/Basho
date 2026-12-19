@@ -46,6 +46,7 @@ import {
 } from "@/engine/bout/boutUtils";
 import { getTacticProfile } from "@/engine/bout/tacticProfiles";
 import { resolveCounterTacticBonus } from "@/engine/types/combat";
+import { bumpEndingDiag } from "@/engine/bout/boutEndingDiag";
 
 /**
  * Tactic-driven tachiai power modifiers: resolved tactic modifier plus
@@ -297,6 +298,7 @@ function attemptHenka(
       clock: 0,
       data: { event: "henka_success", attackerSide: henkaSide },
     });
+    bumpEndingDiag("henka_success");
     st.phase = {
       tag: "resolved",
       winner: henkaSide,
@@ -321,6 +323,7 @@ function attemptHenka(
       clock: 0,
       data: { event: "henka_backfire", attackerSide: henkaSide },
     });
+    bumpEndingDiag("henka_backfire");
     st.phase = {
       tag: "resolved",
       winner: opponentSide,

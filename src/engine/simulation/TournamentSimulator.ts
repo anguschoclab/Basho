@@ -10,7 +10,7 @@ import type {
 } from "@/engine/types/basho";
 import type { PromotionEvent, DemotionEvent } from "@/engine/types/banzuke";
 import { resolveAndApplyBout } from "@/engine/bout/boutPipeline";
-import { RANK_HIERARCHY, higherDivision } from "@/engine/banzuke/rankHierarchy";
+import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 import { initializeBasho } from "@/engine/generation/WorldFactory";
 import { scheduleAllDivisionsDay } from "@/engine/calendar/schedule";
 import { stableTieBreak, sortStandings } from "@/engine/utils/sort";
@@ -264,7 +264,6 @@ function simulateDay(
  */
 function persistBashoState(
   workingWorld: WorldState,
-  activeBasho: BashoState,
   yushoWinnerId: string
 ): {
   rikishi: Map<string, NonNullable<ReturnType<typeof getRikishi>>>;
@@ -305,41 +304,18 @@ function persistBashoState(
     }
   }
 
-  // 3. Update Global Kimarite Stats (era + never-reset all-time accumulator)
-  const globalKimariteStats = { ...(workingWorld.history.globalKimariteStats || {}) };
-  const allTimeKimariteStats = { ...(workingWorld.history.allTimeKimariteStats || {}) };
-  // Per-division all-time capture — two-level copy so nested buckets can be
-  // mutated below without touching the prior history object. Pure additive
-  // bookkeeping: division attribution never gates the flat counters.
-  const priorByDiv = workingWorld.history.allTimeKimariteByDivision ?? {};
-  const allTimeKimariteByDivision: NonNullable<typeof workingWorld.history.allTimeKimariteByDivision> = {};
-  for (const [div, counts] of Object.entries(priorByDiv)) {
-    allTimeKimariteByDivision[div as keyof typeof priorByDiv] = { ...counts };
-  }
-  activeBasho.matches.forEach((m) => {
-    if (m.result?.kimarite && !m.result.isDraw) {
-      globalKimariteStats[m.result.kimarite] = (globalKimariteStats[m.result.kimarite] || 0) + 1;
-      allTimeKimariteStats[m.result.kimarite] = (allTimeKimariteStats[m.result.kimarite] || 0) + 1;
-      // Divisions are frozen for the basho's duration, so attribution at
-      // basho end matches attribution at bout time.
-      const division = higherDivision(
-        nextRikishiMap.get(m.eastRikishiId)?.division,
-        nextRikishiMap.get(m.westRikishiId)?.division
-      );
-      if (division) {
-        const bucket = allTimeKimariteByDivision[division] ?? {};
-        bucket[m.result.kimarite] = (bucket[m.result.kimarite] ?? 0) + 1;
-        allTimeKimariteByDivision[division] = bucket;
-      }
-    }
-  });
+  // 3. Kimarite accumulators are maintained per-bout by the shared resolution
+  // pipeline (resolution/stakes.ts — the W0 canonical path, which deliberately
+  // excludes fusensho) and pass through unchanged. A second accumulation here
+  // formerly double-counted every match exactly once extra per basho and
+  // re-included fusensho against the documented exclusion.
 
   return {
     rikishi: nextRikishiMap,
     heyas: nextHeyaMap,
-    globalKimariteStats,
-    allTimeKimariteStats,
-    allTimeKimariteByDivision,
+    globalKimariteStats: workingWorld.history.globalKimariteStats ?? {},
+    allTimeKimariteStats: workingWorld.history.allTimeKimariteStats ?? {},
+    allTimeKimariteByDivision: workingWorld.history.allTimeKimariteByDivision ?? {},
   };
 }
 
@@ -470,7 +446,7 @@ export function simulateEntireBasho(
   }
 
   // --- STATE PERSISTENCE ---
-  const persisted = persistBashoState(workingWorld, activeBasho, yushoWinner.id);
+  const persisted = persistBashoState(workingWorld, yushoWinner.id);
 
   return {
     bashoName,

@@ -38,6 +38,7 @@ import { initEngineStateV2 } from "@/engine/bout/physics/initState";
 import { resolveTachiaiV2 } from "@/engine/bout/physics/tachiai";
 import { tickPushBattle } from "@/engine/bout/physics/tickPushBattle";
 import { tickBeltBattle } from "@/engine/bout/physics/tickBeltBattle";
+import { bumpEndingDiag } from "@/engine/bout/boutEndingDiag";
 import { tickEdgeCrisis } from "@/engine/bout/physics/edgeCrisis";
 import { buildBoutResultV2 } from "@/engine/bout/physics/resultBuilders";
 import { tryShinitai } from "@/engine/bout/shinitai";
@@ -224,10 +225,12 @@ function resolveTimeoutOutcome(
     loserInstability > ISAMIASHI_INSTABILITY_THRESHOLD &&
     rng.next() < POST_RESOLUTION_REVERSAL_CHANCE
   ) {
+    bumpEndingDiag("timeout_ending");
     return { winner: loser, kimarite: "isamiashi", isTimeout: true, mizuIriCount };
   }
 
   if (!hadBelt && rng.next() < POST_RESOLUTION_REVERSAL_CHANCE) {
+    bumpEndingDiag("timeout_ending");
     return { winner: loser, kimarite: "tsukite", isTimeout: true, mizuIriCount };
   }
 
@@ -246,7 +249,9 @@ function runPhaseLoop(
   isPlayoff?: boolean
 ): PhaseLoopOutcome {
   // CR-02: Henka may have resolved the bout at tachiai
+  bumpEndingDiag("loop_entered");
   if (st.phase.tag === "resolved") {
+    bumpEndingDiag("loop_tachiai_resolved");
     return { winner: st.phase.winner, kimarite: st.phase.technique, isTimeout: false };
   }
 
@@ -260,6 +265,7 @@ function runPhaseLoop(
 
     const pushResult = tickPushBattle(rng, east, west, st, boutLog, division, meta, tactics);
     if (pushResult?.winner && pushResult?.kimarite) {
+      bumpEndingDiag("loop_push_return");
       return {
         winner: pushResult.winner,
         kimarite: pushResult.kimarite,
@@ -270,6 +276,7 @@ function runPhaseLoop(
 
     const beltResult = tickBeltBattle(rng, east, west, st, boutLog, division, meta, tactics);
     if (beltResult?.winner && beltResult?.kimarite) {
+      bumpEndingDiag("loop_belt_return");
       return {
         winner: beltResult.winner,
         kimarite: beltResult.kimarite,
@@ -280,6 +287,7 @@ function runPhaseLoop(
 
     const crisisResult = tickEdgeCrisis(rng, east, west, st, boutLog);
     if (crisisResult?.winner && crisisResult?.kimarite) {
+      bumpEndingDiag("loop_crisis_return");
       return {
         winner: crisisResult.winner,
         kimarite: crisisResult.kimarite,
