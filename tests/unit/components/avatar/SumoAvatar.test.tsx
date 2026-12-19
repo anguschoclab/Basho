@@ -18,11 +18,27 @@ describe("SumoAvatar", () => {
       role: "rikishi",
     });
     const stage = deriveAvatarStage({ role: "rikishi", division: "juryo", age: 25 });
-    const { container } = render(<SumoAvatar avatar={{ identity, stage }} />);
+    // polished={false} forces the procedural pipeline — the polished catalog
+    // is the default and would otherwise resolve a nearest-match PNG.
+    const { container } = render(<SumoAvatar avatar={{ identity, stage }} polished={false} />);
     const svg = container.querySelector("svg");
     expect(svg).toBeTruthy();
     expect(svg?.getAttribute("shape-rendering")).toBe("crispEdges");
     expect(container.querySelectorAll("path").length).toBeGreaterThan(3);
+  });
+
+  it("prefers a cataloged polished PNG over the procedural SVG by default", () => {
+    const identity = generateAvatarIdentity({
+      seed: "ui-1",
+      nationality: "Japan",
+      role: "rikishi",
+    });
+    const stage = deriveAvatarStage({ role: "rikishi", division: "juryo", age: 25 });
+    const { container } = render(<SumoAvatar avatar={{ identity, stage }} />);
+    const img = container.querySelector("img[data-avatar]");
+    expect(img).toBeTruthy();
+    expect(img?.getAttribute("src")).toContain("polished/");
+    expect(container.querySelector("svg")).toBeNull();
   });
 
   it("falls back to initials when no data", () => {
@@ -38,6 +54,6 @@ describe("SumoAvatar", () => {
       role: "oyakata",
     });
     const { container } = render(<SumoAvatar config={identity} />);
-    expect(container.querySelector("svg")).toBeTruthy();
+    expect(container.querySelector("svg, img[data-avatar]")).toBeTruthy();
   });
 });

@@ -15,6 +15,7 @@ import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { Rikishi } from "@/engine/types/rikishi";
+import type { IchimonName } from "@/engine/types/economy";
 
 /** Test-fixture accessors — fail loudly instead of non-null asserting. */
 function mustHeya(world: WorldState, id: string) {
@@ -49,6 +50,9 @@ function masterOyakata(id: string, heyaId: string, age: number, extra: Partial<O
       bashoServed: 20,
       championships: 0,
       sekitoriProduced: 0,
+      sanyakuProduced: 0,
+      ozekiProduced: 0,
+      yokozunaProduced: 0,
       insolvencyEvents: 0,
       majorScandals: 0,
       forcedMergers: 0,
@@ -108,8 +112,8 @@ function buildRig(opts: {
   receiverRoster?: number;
   receiverRosterTarget?: number;
   donorMasterAge?: number;
-  receiverIchimon?: string;
-  donorIchimon?: string;
+  receiverIchimon?: IchimonName;
+  donorIchimon?: IchimonName;
 }): Rig {
   const world = MockFactory.createWorld({ week: 10, year: 10 });
   const receiverId = "h-receiver";
@@ -317,8 +321,8 @@ describe("heir loans — donor gates", () => {
 
   it("ichimon preference: same-ichimon donor wins over a prime-age outsider", () => {
     const { world, receiverId, donorHeyaId } = buildRig({
-      receiverIchimon: "dewanoumi",
-      donorIchimon: "dewanoumi",
+      receiverIchimon: "Dewanoumi",
+      donorIchimon: "Dewanoumi",
     });
     // Same-ichimon donor off-prime (age 44) vs would-be prime-age outsider —
     // single donor heya here, so the outsider lives in a third heya.
@@ -333,7 +337,7 @@ describe("heir loans — donor gates", () => {
       MockFactory.createHeya(thirdId, {
         oyakataId: thirdMaster.id,
         rikishiIds: [],
-        ichimon: "tokitsukaze",
+        ichimon: "Tokitsukaze",
       })
     );
     const outsider = donorRikishi(world, "cand-out", thirdId, { age: 36 } as Partial<Rikishi>);

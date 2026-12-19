@@ -6,23 +6,23 @@
   },
   "totals": {
     "assertionAny": 0,
-    "assertionNever": 606,
+    "assertionNever": 538,
     "assertionUnknown": 2,
-    "unknownDoubleAssertion": 719,
+    "unknownDoubleAssertion": 717,
     "anyParameter": 247,
     "anyVariableOrProperty": 85,
     "anyReturn": 14,
     "anyTypeReference": 71,
     "tsExpectError": 7,
     "tsExpectErrorWithoutReason": 1,
-    "nonNullAssertion": 2505,
+    "nonNullAssertion": 2481,
     "positiveBareToHaveBeenCalled": 75,
     "negativeBareToHaveBeenCalled": 98,
     "cardinalityOnlyInvocation": 82,
     "argumentCheckedInvocation": 294,
     "toBeDefined": 1252,
     "toBeDefinedRedundantNarrowing": 215,
-    "expectCalls": 19301,
+    "expectCalls": 19316,
     "soleToBeDefinedFile": 10,
     "localFactoryDefinitions": 221
   },
@@ -3351,7 +3351,7 @@
     },
     "tests/unit/components/BashoStandingsEvolution.test.tsx": {
       "assertionAny": 0,
-      "assertionNever": 22,
+      "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
       "anyParameter": 0,
@@ -4401,7 +4401,7 @@
       "argumentCheckedInvocation": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 6,
+      "expectCalls": 9,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -13031,7 +13031,7 @@
     },
     "tests/unit/engine/consolidation/v19Regressions.test.ts": {
       "assertionAny": 0,
-      "assertionNever": 25,
+      "assertionNever": 0,
       "assertionUnknown": 1,
       "unknownDoubleAssertion": 0,
       "anyParameter": 0,
@@ -28585,7 +28585,7 @@
     },
     "tests/unit/presenters/careerProjections.test.ts": {
       "assertionAny": 0,
-      "assertionNever": 17,
+      "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
       "anyParameter": 0,
@@ -28594,14 +28594,14 @@
       "anyTypeReference": 0,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
-      "nonNullAssertion": 2,
+      "nonNullAssertion": 0,
       "positiveBareToHaveBeenCalled": 0,
       "negativeBareToHaveBeenCalled": 0,
       "cardinalityOnlyInvocation": 0,
       "argumentCheckedInvocation": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 28,
+      "expectCalls": 27,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -30256,5 +30256,5 @@
       "localFactoryDefinitions": 0
     }
   },
-  "generatedAt": "2026-12-18T22:24:39.917Z"
+  "generatedAt": "2026-12-19T04:49:44.826Z"
 }
