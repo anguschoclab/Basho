@@ -161,10 +161,19 @@ describe("applyPlanConstraints", () => {
 
 describe("coordinateDecision", () => {
   it("caps an existing decision's intensity", () => {
-    const decision = {
+    const decision: import("@/engine/npc/npcTypes").NPCWeeklyDecision = {
+      heyaId: "h-test",
+      archetype: "unknown",
       trainingIntensity: "punishing",
+      trainingFocus: "neutral",
+      recovery: "normal",
+      scoutingPriority: "none",
+      individualProtects: [],
+      individualDevelops: [],
+      individualPushes: [],
       reasoning: [],
-    } as unknown as import("@/engine/npc/npcTypes").NPCWeeklyDecision;
+      impact: {},
+    };
     const plan = makePlan();
     coordinateDecision(plan, decision, makePerception());
     expect(decision.trainingIntensity).toBe("balanced");

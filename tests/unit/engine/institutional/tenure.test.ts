@@ -167,7 +167,21 @@ function publishRanks(
 ) {
   const lastBasho = MockFactory.createBasho({ bashoName: "hatsu" });
   const builder = createImpactBuilder("test");
-  applyNewRanks(world, lastBasho, { newBanzuke: entries } as never, events, builder);
+  applyNewRanks(
+    world,
+    lastBasho,
+    {
+      newBanzuke: entries,
+      events: [],
+      updatedOzekiKadoban: {},
+      sanyakuCounts: { yokozuna: 0, ozeki: 0, sekiwake: 2, komusubi: 2, maegashira: 0 },
+      deliberations: new Map(),
+      earlyAnnouncements: [],
+      embargoedMovements: [],
+    },
+    events,
+    builder
+  );
   return resolveImpacts(world, [builder.build()]);
 }
 

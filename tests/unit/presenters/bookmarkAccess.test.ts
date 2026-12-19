@@ -1,9 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { getAllBookmarks, getBookmarksByType } from "@/presenters/reads";
 import type { WorldState } from "@/engine/types/world";
+import { makeMockWorld } from "@tests/unit/engine/utils";
 
 function worldWithBookmarks(bookmarks: any[]): WorldState {
-  return { recruitment: { playerKnowledge: { scouting: {}, bookmarks } } } as unknown as WorldState;
+  return makeMockWorld({ recruitment: { playerKnowledge: { scouting: {}, bookmarks } } });
 }
 
 describe("worldAccess bookmark accessors", () => {

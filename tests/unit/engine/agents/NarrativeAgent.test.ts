@@ -5,6 +5,7 @@ import {
 } from "@/engine/npc/agents/NarrativeAgent";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { Rikishi } from "@/engine/types/rikishi";
+import { mockRikishi } from "@tests/unit/engine/utils";
 
 describe("NarrativeAgent", () => {
   it("should trigger championship celebration for yusho in post_basho", () => {
@@ -167,10 +168,10 @@ describe("NarrativeAgent", () => {
       traits: { ambition: 50, tradition: 80, patience: 50, risk: 50, compassion: 50 },
     });
     const topRikishi = [
-      {
+      mockRikishi("fixture", {
         ...MockFactory.createRikishi("r1", { shikona: "Veteran A" }),
         stats: { experience: 120 },
-      } as unknown as Rikishi,
+      }),
     ];
 
     const ctx: NarrativeAgentContext = {

@@ -5,6 +5,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import { FACILITY_REGISTRY } from "@/engine/economy/facilityRegistry";
 import { CONSTRUCTION_COST_LEVEL_MULTIPLIER } from "@/constants/engine/economyExtended";
+import { mockWorkerGlobal } from "@tests/helpers/utils/mockWorker";
 
 const originalSelf = globalThis.self;
 const originalPostMessage = globalThis.postMessage;
@@ -12,13 +13,8 @@ const originalOnmessage = globalThis.onmessage;
 
 const mockPostMessage = vi.fn();
 
-interface MockWorkerGlobal {
-  postMessage: (message: WorkerEvent) => void;
-  onmessage: ((event: MessageEvent<EngineCommand>) => void) | null;
-  self?: any;
-}
 
-const mockGlobal = globalThis as unknown as MockWorkerGlobal;
+const mockGlobal = mockWorkerGlobal();
 mockGlobal.postMessage = mockPostMessage;
 mockGlobal.onmessage = null;
 if (!mockGlobal.self) {

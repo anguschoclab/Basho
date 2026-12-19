@@ -1,54 +1,22 @@
 import { describe, it, expect } from "vitest";
 import { tickEdgeCrisis, buildEdgeCrisis } from "@/engine/bout/physics/edgeCrisis";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { makeEngineStateV2, makePhysicalBody, mockRikishi } from "@tests/unit/engine/utils";
 import { SeededRNG } from "@/engine/core/rng";
 import { EDGE_THRESHOLD } from "@/engine/types/combat-spatial";
 import type { EngineStateV2, PushBattleState, CombatPhase } from "@/engine/types/combat-spatial";
 import type { Rikishi } from "@/engine/types/rikishi";
 
-function makePhysicalBody(overrides: Partial<EngineStateV2["east"]> = {}) {
-  return {
-    x: 0,
-    z: 0,
-    facingAngle: 0,
-    mass: 130,
-    cogHeight: 1.0,
-    cogOffset: 0,
-    footSpread: 0.5,
-    leadingFootX: 0,
-    velocityX: 0,
-    velocityZ: 0,
-    isFalling: false,
-    boutFatigue: 0,
-    ...overrides,
-  };
-}
 
 function makeEngineState(
   crisisSide: "east" | "west",
   push: PushBattleState,
   defenderFacingAngle: number
 ): EngineStateV2 {
-  const phase = buildEdgeCrisis(crisisSide, push, undefined, "push_battle", {
-    east: makePhysicalBody({ facingAngle: crisisSide === "east" ? defenderFacingAngle : 0 }),
-    west: makePhysicalBody({ facingAngle: crisisSide === "west" ? defenderFacingAngle : 0 }),
-  } as unknown as EngineStateV2) as CombatPhase;
-
-  return {
-    tick: 5,
-    phase,
-    east: makePhysicalBody({ facingAngle: crisisSide === "east" ? defenderFacingAngle : 0 }),
-    west: makePhysicalBody({ facingAngle: crisisSide === "west" ? defenderFacingAngle : 0 }),
-    grappleState: {
-      east: { rightHand: "outside", leftHand: "outside", depth: "standard" },
-      west: { rightHand: "outside", leftHand: "outside", depth: "standard" },
-      gripAdvantage: "neutral",
-    },
-    tachiaiWinner: "east",
-    momentumScore: 0,
-    prevDominantSide: null,
-    inBoutInjury: null,
-  };
+  const east = makePhysicalBody({ facingAngle: crisisSide === "east" ? defenderFacingAngle : 0 });
+  const west = makePhysicalBody({ facingAngle: crisisSide === "west" ? defenderFacingAngle : 0 });
+  const st = makeEngineStateV2({ tick: 5, east, west });
+  const phase = buildEdgeCrisis(crisisSide, push, undefined, "push_battle", st);
+  return { ...st, phase };
 }
 
 function makePush(crisisSide: "east" | "west"): PushBattleState {

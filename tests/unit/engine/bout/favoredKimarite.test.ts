@@ -10,6 +10,7 @@ import { SeededRNG } from "@/engine/core/rng";
 import type { PushBattleState, EngineStateV2 } from "@/engine/types/combat-spatial";
 import type { Division } from "@/engine/types/banzuke";
 import { initPhysicalBody } from "@/engine/bout/boutSpatial";
+import { scriptedRng } from "@tests/unit/engine/utils";
 
 const DIVISION: Division = "makuuchi";
 const META = { tone: "classic", drift: {} };
@@ -47,7 +48,7 @@ function makeEngineState(eastLeadFoot: number, westLeadFoot: number): EngineStat
  * (KIMARITE_MIDFIGHT_ATTEMPT_RATE) and selects the first applicable
  * strategy in declaration order — oshidashi for this fixture.
  */
-const gatePassingRng = () => ({ next: () => 0 }) as unknown as SeededRNG;
+const gatePassingRng = () => scriptedRng([0]);
 
 describe("evaluateKimariteAttempt — favoredKimarite boost", () => {
   it("adds +0.08 to successProbability when winner favors the classified technique", () => {

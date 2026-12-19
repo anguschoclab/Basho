@@ -9,26 +9,16 @@ import { accumulateBoutFatigue, integrateLateralClampDecaySync } from "@/engine/
 import { boutFatigueIncrement } from "@/engine/bout/boutUtils";
 import { LATERAL_MAX_OFFSET, LATERAL_RESTORING_DECAY } from "@/constants/engine/physics";
 import type { EngineStateV2, PushBattleState } from "@/engine/types/combat-spatial";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { mockRikishi, makePhysicalBody, makeEngineStateV2, makePushBattleState } from "@tests/unit/engine/utils";
 
 function makeState(): EngineStateV2 {
-  const body = () => ({
-    x: 0,
-    z: 0,
-    velocityX: 0,
-    velocityZ: 0,
-    leadingFootX: 0,
-    boutFatigue: 0,
-    mass: 150,
-    cogOffset: 0,
-    facingAngle: 0,
-  });
-  return {
+  const body = () => makePhysicalBody({ mass: 150 });
+  return makeEngineStateV2({
     tick: 0,
-    phase: { tag: "push_battle", state: {} as PushBattleState },
+    phase: { tag: "push_battle", state: makePushBattleState() },
     east: body(),
     west: body(),
-  } as unknown as EngineStateV2;
+  });
 }
 
 function makePush(overrides: Partial<PushBattleState> = {}): PushBattleState {

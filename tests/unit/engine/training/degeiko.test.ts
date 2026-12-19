@@ -34,8 +34,8 @@ function buildWorld(seed: string): WorldState {
       ["host-b", hostB],
     ]),
     trainingState: new Map([
-      ["heya-g", { heyaId: "heya-g", activeProfile: {} as never, focusSlots: [] }],
-      ["heya-h", { heyaId: "heya-h", activeProfile: {} as never, focusSlots: [] }],
+      ["heya-g", { heyaId: "heya-g", activeProfile: { intensity: "balanced", focus: "neutral", styleBias: "neutral", recovery: "normal" }, focusSlots: [] }],
+      ["heya-h", { heyaId: "heya-h", activeProfile: { intensity: "balanced", focus: "neutral", styleBias: "neutral", recovery: "normal" }, focusSlots: [] }],
     ]),
   });
 }

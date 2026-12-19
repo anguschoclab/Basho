@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { SOUND_MAP } from "@/constants/audio/soundMap";
 import { isAudioEnabled, playForEvent } from "@/lib/audio";
 import type { EngineEvent } from "@/engine/types/events";
+import { mockEngineEvent } from "@tests/unit/engine/utils";
 
 /**
  * T2-G5: the audio layer — importance→tone map keeps minor events silent, and
@@ -68,14 +69,16 @@ describe("playForEvent / isAudioEnabled", () => {
   beforeEach(() => {
     oscillators.length = 0; // module-level AudioContext cache persists between tests
     vi.stubGlobal("localStorage", makeStorage());
-    (window as unknown as Record<string, unknown>).AudioContext =
-      fakeAudioContext as unknown as typeof AudioContext;
+    vi.stubGlobal("AudioContext", fakeAudioContext);
   });
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  const evt = (importance: EngineEvent["importance"]) => ({ importance }) as unknown as EngineEvent;
+  // category "milestone" has no dedicated tone mapping, so these events honestly
+  // exercise the importance-fallback path in toneForEvent.
+  const evt = (importance: EngineEvent["importance"]) =>
+    mockEngineEvent({ importance, category: "milestone" });
 
   it("is enabled by default and disabled when the flag is 'off'", () => {
     expect(isAudioEnabled()).toBe(true);

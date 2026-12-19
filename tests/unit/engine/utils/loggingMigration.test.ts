@@ -5,7 +5,7 @@ import { applyOyakataCreationConfig } from "@/engine/generation/applyOyakataConf
 import { generateGovernanceHeadline } from "@/engine/media/MediaEventService";
 import { advanceDays } from "@/engine/tick/tickDaily";
 import { interpolate } from "@/engine/bard/BardEngine";
-import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockHeya, mockOyakata } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 
 describe("logging migration to Logger", () => {
@@ -56,7 +56,7 @@ describe("logging migration to Logger", () => {
       applyOyakataCreationConfig(world, "nonexistent-heya", {
         backstoryId: "former_ozeki",
         name: "Test",
-      } as never);
+      });
       expect(warnSpy).toHaveBeenCalledWith(
         expect.stringContaining("Heya not found"),
         "applyOyakataCreationConfig",
@@ -68,11 +68,11 @@ describe("logging migration to Logger", () => {
       const world = makeMockWorld();
       const heya = makeMockHeya("h-player", { oyakataId: "oy-player" });
       world.heyas.set("h-player", heya);
-      world.oyakata.set("oy-player", { id: "oy-player" } as never);
+      world.oyakata.set("oy-player", mockOyakata("oy-player", { heyaId: "h-player" }));
       applyOyakataCreationConfig(world, "h-player", {
         backstoryId: "nonexistent",
         name: "Test",
-      } as never);
+      });
       expect(warnSpy).toHaveBeenCalledWith(
         expect.stringContaining("Unknown backstoryId"),
         "applyOyakataCreationConfig",
@@ -86,9 +86,19 @@ describe("logging migration to Logger", () => {
       const consoleLogSpy = vi.spyOn(console, "log");
       const world = makeMockWorld({
         mediaState: {
+          version: "1.0.0",
           headlines: [],
+          mediaHeat: {},
           heyaPressure: {},
-        } as never,
+          bashoStreaks: {},
+          streakHeadlinesFired: {},
+          promoWatchFired: {},
+          retirementWatchFired: {},
+          titleRaceDayFired: {},
+          injuryWithdrawalFired: {},
+          mediaHeatHistory: {},
+          absenceAnnouncements: [],
+        },
       } as Partial<WorldState>);
       world.heyas.set("h1", makeMockHeya("h1"));
 

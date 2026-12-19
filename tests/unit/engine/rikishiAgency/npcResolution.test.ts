@@ -16,6 +16,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { RikishiRequest } from "@/engine/npc/agency/types";
+import { mockOyakata } from "@tests/unit/engine/utils";
 
 const TRAITS = { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 };
 
@@ -33,15 +34,14 @@ function npcWorld(opts: {
     ...opts.rikishi,
   } as Partial<Rikishi>);
   world.rikishi = new Map([[r.id, r]]);
-  const oya: Oyakata = {
-    id: "o-npc",
+  const oya: Oyakata = mockOyakata("o-npc", {
     heyaId: "h-npc",
     archetype: opts.archetype,
     traits: { ...TRAITS, ...opts.traits },
     yearsInCharge: 5,
     shikona: "Oya",
     name: "Oya",
-  } as unknown as Oyakata;
+  });
   world.oyakata.set("o-npc", oya);
   world.heyas.set(
     "h-npc",

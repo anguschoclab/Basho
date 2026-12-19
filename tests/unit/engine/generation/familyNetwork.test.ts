@@ -88,7 +88,7 @@ describe("persistent family-member person entities", () => {
     for (let i = 0; i < 12; i += 1) {
       const candidate = MockFactory.createCandidate(`cand-family-${i}`, {
         availabilityState: "signed",
-        competingSuitors: [{ heyaId: "heya-1", score: 1 } as never],
+        competingSuitors: [{ heyaId: "heya-1", interestBand: "low", offerType: "standard", deadlineWeek: 10 }],
         originRegion: "Aomori",
       });
       const world = MockFactory.createWorld({
@@ -102,7 +102,7 @@ describe("persistent family-member person entities", () => {
         candidate.candidateId,
         "heya-1",
         { [candidate.candidateId]: candidate },
-        {} as never
+        MockFactory.createTalentPool().pools
       );
       const upserts = Array.from(result.impact.personIdentityUpserts?.values() ?? []);
       if (upserts.some((person) => person.id.startsWith("person:family:"))) {

@@ -17,7 +17,7 @@ import { buildBoutResultV2 } from "@/engine/bout/physics/resultBuilders";
 import { applyBoutResult } from "@/engine/bout/boutResultApplier";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { mockCareerSnapshot, mockRikishi } from "@tests/unit/engine/utils";
+import { makePushBattleState, makeEngineStateV2, mockCareerSnapshot, mockRikishi } from "@tests/unit/engine/utils";
 import type { PbpTag } from "@/engine/bout/narrative/pbpTypes";
 import { makeBoutResult, makeBoutWorld } from "@tests/helpers/boutTestHelpers";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
@@ -53,31 +53,17 @@ function belt(overrides: Partial<BeltBattleState> = {}): BeltBattleState {
 }
 
 function stWithBelt(b: BeltBattleState): EngineStateV2 {
-  return {
+  return makeEngineStateV2({
     tick: 20,
-    phase: { tag: "belt_battle", state: b, push: {} as PushBattleState },
-    east: {},
-    west: {},
-    grappleState: {},
-    tachiaiWinner: "east",
-    momentumScore: 0,
-    prevDominantSide: null,
-    inBoutInjury: null,
-  } as unknown as EngineStateV2;
+    phase: { tag: "belt_battle", state: b, push: makePushBattleState() },
+  });
 }
 
 function stWithPush(): EngineStateV2 {
-  return {
+  return makeEngineStateV2({
     tick: 20,
-    phase: { tag: "push_battle", state: {} as PushBattleState },
-    east: {},
-    west: {},
-    grappleState: {},
-    tachiaiWinner: "east",
-    momentumScore: 0,
-    prevDominantSide: null,
-    inBoutInjury: null,
-  } as unknown as EngineStateV2;
+    phase: { tag: "push_battle", state: makePushBattleState() },
+  });
 }
 
 const boutCtx = { id: "bout-1", day: 9, rikishiEastId: "r-east", rikishiWestId: "r-west" };

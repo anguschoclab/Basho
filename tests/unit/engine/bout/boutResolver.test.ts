@@ -3,6 +3,7 @@ import { resolveBout, simulateBout } from "@/engine/bout/boutResolver";
 import { mockRikishi, makeMockBasho, makeMockWorld } from "@tests/unit/engine/utils";
 import type { BoutContext } from "@/engine/bout/boutPhysics";
 import type { SponsorPool, Sponsor } from "@/engine/types/sponsors";
+import { MockFactory } from "@tests/helpers/utils/MockFactory";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -196,26 +197,28 @@ describe("resolveBout — kensho banners", () => {
 
     const sponsors = new Map<string, Sponsor>();
     for (let i = 0; i < 10; i++) {
-      sponsors.set(`s${i}`, {
-        sponsorId: `s${i}`,
-        active: true,
-        tier: "T5",
-        prestigeAffinity: 50,
-        loyalty: 50,
-        displayName: `Sponsor-${i}`,
-        visibilityPreference: 1,
-      } as unknown as Sponsor);
+      sponsors.set(
+        `s${i}`,
+        MockFactory.createSponsor(`s${i}`, {
+          active: true,
+          tier: "T5",
+          prestigeAffinity: 50,
+          loyalty: 50,
+          displayName: `Sponsor-${i}`,
+          visibilityPreference: 1,
+        })
+      );
     }
     const sponsorPool: SponsorPool = {
       sponsors,
       koenkais: new Map(),
-    } as unknown as SponsorPool;
+    };
 
     const world = makeMockWorld({ economy: { sponsorPool } });
 
     const { result } = resolveBout(ctx, east, west, basho, undefined, world);
 
-    const kenshoBanners = (result as unknown as { kenshoBanners?: unknown[] }).kenshoBanners;
+    const kenshoBanners = result.kenshoBanners;
     expect(kenshoBanners).toBeDefined();
     expect(Array.isArray(kenshoBanners)).toBe(true);
   });
@@ -234,7 +237,7 @@ describe("resolveBout — kensho banners", () => {
     }).not.toThrow();
 
     const { result } = resolveBout(ctx, east, west, basho, undefined, world);
-    const kenshoBanners = (result as unknown as { kenshoBanners?: unknown[] }).kenshoBanners;
+    const kenshoBanners = result.kenshoBanners;
     expect(kenshoBanners).toBeUndefined();
   });
 });

@@ -17,6 +17,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { BashoState } from "@/engine/types/basho";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { Rikishi } from "@/engine/types/rikishi";
+import { mockRikishi, mockOyakata } from "@tests/unit/engine/utils";
 
 const TRAITS = { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 };
 
@@ -34,10 +35,10 @@ function injuredRikishi(
     rank: "maegashira",
     injuryWeeksRemaining: 3,
     injuryStatus: {
-      type: "muscle_strain",
+      type: "strain",
       severity,
       weeksRemaining: 3,
-    } as unknown as Rikishi["injuryStatus"],
+    },
   } as Partial<Rikishi>);
 }
 
@@ -88,15 +89,14 @@ function bashoWorld(opts: {
     isActive: true,
   } as BashoState;
 
-  const oyakata: Oyakata = {
-    id: "o-npc",
+  const oyakata: Oyakata = mockOyakata("o-npc", {
     heyaId: "h-npc",
     archetype: opts.archetype ?? "nurturer",
     traits: { ...TRAITS, ...opts.traits },
     yearsInCharge: 4,
     shikona: "Npc Oyakata",
     name: "Npc Oyakata",
-  } as unknown as Oyakata;
+  });
   world.oyakata.set("o-npc", oyakata);
   world.heyas.set("h-npc", MockFactory.createHeya("h-npc", { oyakataId: "o-npc" }));
   world.heyas.set("h-player", MockFactory.createHeya("h-player", { oyakataId: "o-player" }));

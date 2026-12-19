@@ -427,9 +427,18 @@ describe("generateBoutNarrative — broadcast post-bout beats", () => {
       rank: "maegashira",
       currentBashoWins: 3,
       currentBashoLosses: 4,
+      // achievements genuinely lives inside stats (RikishiStats.achievements) —
+      // production reads winner.stats.achievements.
       stats: {
-        achievements: { kinboshiEarned: 5 },
-      } as never,
+        achievements: {
+          kinboshiEarned: 5,
+          ginboshiEarned: 0,
+          kinboshiConceded: 0,
+          ginboshiConceded: 0,
+          specialPrizes: {},
+          mochikyukinPoints: 0,
+        },
+      },
     });
     const west = mockRikishi("r-west", {
       shikona: "Beta",

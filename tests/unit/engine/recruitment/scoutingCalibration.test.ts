@@ -10,6 +10,7 @@ import {
 } from "@/constants/engine/scoutingPerception";
 import type { TalentCandidate } from "@/engine/types/talent";
 import type { Oyakata } from "@/engine/types/oyakata";
+import { MockFactory } from "@tests/helpers/utils/MockFactory";
 
 function makeOyakata(heyaId: string): Oyakata {
   return {
@@ -61,7 +62,7 @@ describe("scouting noise calibration", () => {
     const candidates: Record<string, TalentCandidate> = {};
     const N = 50;
     for (let i = 0; i < N; i++) {
-      candidates[`c${i}`] = { candidateId: `c${i}`, talentSeed: 80 } as unknown as TalentCandidate;
+      candidates[`c${i}`] = MockFactory.createCandidate(`c${i}`, { talentSeed: 80 });
     }
     const world = makeMockWorld({
       heyas,
@@ -71,7 +72,7 @@ describe("scouting noise calibration", () => {
           version: "1.0.0",
           lastYearlyRefreshYear: 2025,
           candidates,
-          pools: {} as never,
+          pools: MockFactory.createTalentPool().pools,
         },
       },
       economy: {},
@@ -113,7 +114,7 @@ describe("scouting noise calibration", () => {
     const candidates: Record<string, TalentCandidate> = {};
     const N = 50;
     for (let i = 0; i < N; i++) {
-      candidates[`c${i}`] = { candidateId: `c${i}`, talentSeed: 80 } as unknown as TalentCandidate;
+      candidates[`c${i}`] = MockFactory.createCandidate(`c${i}`, { talentSeed: 80 });
     }
     const world = makeMockWorld({
       heyas,
@@ -123,7 +124,7 @@ describe("scouting noise calibration", () => {
           version: "1.0.0",
           lastYearlyRefreshYear: 2025,
           candidates,
-          pools: {} as never,
+          pools: MockFactory.createTalentPool().pools,
         },
       },
       economy: {},
@@ -181,7 +182,7 @@ describe("competitive-balance handicap does not create absolute talent lockout",
     const candidates: Record<string, TalentCandidate> = {};
     const N = 50;
     for (let i = 0; i < N; i++) {
-      candidates[`c${i}`] = { candidateId: `c${i}`, talentSeed: 80 } as unknown as TalentCandidate;
+      candidates[`c${i}`] = MockFactory.createCandidate(`c${i}`, { talentSeed: 80 });
     }
     const world = makeMockWorld({
       heyas,
@@ -191,7 +192,7 @@ describe("competitive-balance handicap does not create absolute talent lockout",
           version: "1.0.0",
           lastYearlyRefreshYear: 2025,
           candidates,
-          pools: {} as never,
+          pools: MockFactory.createTalentPool().pools,
         },
       },
       economy: {},

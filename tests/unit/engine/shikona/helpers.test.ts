@@ -17,6 +17,7 @@ import {
 import { HOUSE_STYLES } from "@/engine/shikona/houseStyles";
 import { SeededRNG } from "@/engine/core/rng";
 import type { PatternId, HouseStyle } from "@/engine/shikona/types";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 // ── helpers ────────────────────────────────────────────────────────────────
 
@@ -77,14 +78,14 @@ describe("choosePattern", () => {
 
   describe("edge cases", () => {
     it("single pattern always returns that pattern", () => {
-      const weights = { x: 5 } as unknown as Record<PatternId, number>;
+      const weights = malformedInput<Record<PatternId, number>>({ x: 5 }, "chooser must handle sparse weight tables without every PatternId key");
       expect(choosePattern(mockRng(0.0), weights)).toBe("x");
       expect(choosePattern(mockRng(0.5), weights)).toBe("x");
       expect(choosePattern(mockRng(0.999), weights)).toBe("x");
     });
 
     it("zero-weight item is skipped for non-zero rng", () => {
-      const weights = { a: 0, b: 10 } as unknown as Record<PatternId, number>;
+      const weights = malformedInput<Record<PatternId, number>>({ a: 0, b: 10 }, "chooser must handle sparse weight tables without every PatternId key");
       // At rng()=0.0: r=0, r-=0 → 0 ≤ 0 → returns "a" (boundary catches zero-weight first item)
       expect(choosePattern(mockRng(0.0), weights)).toBe("a");
       // At rng()=0.5: r=5, r-=0 → 5 > 0 (skip), r-=10 → -5 ≤ 0 → returns "b"
@@ -93,7 +94,7 @@ describe("choosePattern", () => {
     });
 
     it("all zero weights returns first item", () => {
-      const weights = { a: 0, b: 0 } as unknown as Record<PatternId, number>;
+      const weights = malformedInput<Record<PatternId, number>>({ a: 0, b: 0 }, "chooser must handle sparse weight tables without every PatternId key");
       expect(choosePattern(mockRng(0.5), weights)).toBe("a");
     });
   });

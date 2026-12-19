@@ -25,7 +25,7 @@ import type { BoutLogEntry } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { mockRikishi } from "@tests/unit/engine/utils";
 
-const meta = { tone: "classic", drift: {} } as const;
+const meta = { tone: "classic", drift: {} };
 
 function makeBout(): BoutContext {
   return { id: "bout-bs", day: 1, rikishiEastId: "r-east", rikishiWestId: "r-west" };
@@ -52,9 +52,9 @@ function tickOnce(
   boutLog: BoutLogEntry[]
 ) {
   if (st.phase.tag === "belt_battle")
-    return tickBeltBattle(rng, east, west, st, boutLog, "makuuchi", meta as never);
+    return tickBeltBattle(rng, east, west, st, boutLog, "makuuchi", meta);
   if (st.phase.tag === "push_battle")
-    return tickPushBattle(rng, east, west, st, boutLog, "makuuchi", meta as never);
+    return tickPushBattle(rng, east, west, st, boutLog, "makuuchi", meta);
   return null;
 }
 

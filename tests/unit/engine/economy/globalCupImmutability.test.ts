@@ -30,7 +30,8 @@ describe("GlobalCupService immutable tournament advance", () => {
           phase: "quarterfinals",
           participants: [],
           bracket,
-        } as never,
+          startedAtWeek: 1,
+        },
       },
     });
 

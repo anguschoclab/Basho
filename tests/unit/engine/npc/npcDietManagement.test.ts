@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { makeMockWorld, makeMockHeya, mockRikishi } from "@tests/unit/engine/utils";
 import { makeNPCWeeklyDecision } from "@/engine/npc/weekly";
 import type { Heya } from "@/engine/types/heya";
+import { MockFactory } from "@tests/helpers/utils/MockFactory";
 
 function worldWithHeya(
   welfareRisk: number,
@@ -26,12 +27,14 @@ function worldWithHeya(
     mockRikishi("r1", { heyaId: "h1", rank: "maegashira", division: "makuuchi" })
   );
   world.activeRikishiIds.add("r1");
-  world.oyakata.set("o1", {
-    id: "o1",
-    name: "Oya",
-    archetype: "strategist",
-    traits: { ambition: 50, risk: 50, tradition: 50, patience: 50, compassion: 50 },
-  } as never);
+  world.oyakata.set(
+    "o1",
+    MockFactory.createOyakata("o1", {
+      name: "Oya",
+      archetype: "strategist",
+      traits: { ambition: 50, risk: 50, tradition: 50, patience: 50, compassion: 50 },
+    })
+  );
   return world;
 }
 

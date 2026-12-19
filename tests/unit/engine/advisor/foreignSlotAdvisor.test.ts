@@ -11,8 +11,7 @@ import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { TalentCandidate, TalentPoolWorldState } from "@/engine/types/talent";
 
 function makeCandidate(overrides: Partial<TalentCandidate>): TalentCandidate {
-  return {
-    candidateId: "c-x",
+  return MockFactory.createCandidate("c-x", {
     personId: "p-x",
     name: "Foreign Star",
     birthYear: 2005,
@@ -24,16 +23,40 @@ function makeCandidate(overrides: Partial<TalentCandidate>): TalentCandidate {
     competingSuitors: [],
     isEmergentProdigy: true,
     ...overrides,
-  } as unknown as TalentCandidate;
+  });
+}
+
+function emptyPool(poolType: "high_school" | "university" | "foreign"): import("@/engine/types/talent").TalentPoolState {
+  return {
+    poolId: `${poolType}-pool`,
+    poolType,
+    refreshCadence: "yearly",
+    populationCap: 0,
+    hiddenReserveCap: 0,
+    candidatesVisible: [],
+    candidatesHidden: [],
+    lastRefreshWeek: 0,
+    scarcityBand: "normal",
+    qualityBand: "normal",
+  };
 }
 
 function makePool(candidates: TalentCandidate[]): TalentPoolWorldState {
   return {
+    version: "1.0.0",
+    lastYearlyRefreshYear: 0,
     candidates: Object.fromEntries(candidates.map((c) => [c.candidateId, c])),
     pools: {
-      foreign: { candidatesVisible: candidates.map((c) => c.candidateId) },
+      high_school: emptyPool("high_school"),
+      university: emptyPool("university"),
+      foreign: {
+        ...emptyPool("foreign"),
+        candidatesVisible: candidates.map((c) => c.candidateId),
+      },
     },
-  } as unknown as TalentPoolWorldState;
+    playerScouting: {},
+    departedIds: [],
+  };
 }
 
 describe("advisor foreign-slot check uses canonical count (V17-D03)", () => {

@@ -175,7 +175,7 @@ describe("RikishiPage — retired rikishi resolution", () => {
       rikishi: new Map([
         ["r-npc", fullRetired({ id: "r-npc", isRetired: false, heyaId: "h-npc" })],
       ]),
-      heyas: new Map([["h-npc", { id: "h-npc", name: "NPC Heya" } as never]]),
+      heyas: new Map([["h-npc", MockFactory.createHeya("h-npc", { name: "NPC Heya" })]]),
     });
     mockParams = { rikishiId: "r-npc" };
     render(<RikishiPage />);

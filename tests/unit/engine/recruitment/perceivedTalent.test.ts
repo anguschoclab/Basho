@@ -7,9 +7,10 @@ import {
   PERCEPTION_NOISE_FLOOR,
 } from "@/constants/engine/scoutingPerception";
 import type { TalentCandidate } from "@/engine/types/talent";
+import { MockFactory } from "@tests/helpers/utils/MockFactory";
 
 const candidate = (id: string, talentSeed: number) =>
-  ({ candidateId: id, talentSeed }) as unknown as TalentCandidate;
+  MockFactory.createCandidate(id, { talentSeed });
 
 function worldWith(heyaIds: string[]) {
   const heyas = toKeyedMap(

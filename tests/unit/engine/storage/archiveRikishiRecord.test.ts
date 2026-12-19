@@ -1,9 +1,10 @@
 // @vitest-environment node
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { opfsArchiveService } from "@/engine/persistence/storage/opfsArchive";
-import { resetMockFileSystem, MockFileSystemDirectoryHandle } from "@tests/setup/index";
+import { resetMockFileSystem } from "@tests/setup/index";
 import { mockRikishi } from "@tests/unit/engine/utils";
 import type { Rikishi } from "@/engine/types/rikishi";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 describe("Cold-storage archive: archiveFullRikishiRecord / retrieveFullRikishiRecord (OPFS)", () => {
   beforeEach(() => {
@@ -38,15 +39,16 @@ describe("Cold-storage archive: archiveFullRikishiRecord / retrieveFullRikishiRe
     // Invalid: not an object
     await opfsArchiveService.archiveFullRikishiRecord(
       "r-bad",
-      "not-an-object" as unknown as Rikishi
+      malformedInput<Rikishi>("not-an-object", "archive service must reject non-object payloads without throwing")
     );
     const retrieved = await opfsArchiveService.retrieveFullRikishiRecord("r-bad");
     expect(retrieved).toBeNull();
 
     // Invalid: missing shikona
-    await opfsArchiveService.archiveFullRikishiRecord("r-noshikona", {
-      id: "r-noshikona",
-    } as unknown as Rikishi);
+    await opfsArchiveService.archiveFullRikishiRecord(
+      "r-noshikona",
+      malformedInput<Rikishi>({ id: "r-noshikona" }, "archive service must reject payloads missing shikona")
+    );
     const retrieved2 = await opfsArchiveService.retrieveFullRikishiRecord("r-noshikona");
     expect(retrieved2).toBeNull();
   });
@@ -54,7 +56,7 @@ describe("Cold-storage archive: archiveFullRikishiRecord / retrieveFullRikishiRe
   it("retrieveFullRikishiRecord validates returned data has id and shikona", async () => {
     // Write corrupted data directly to mock filesystem
     const root =
-      (await navigator.storage.getDirectory()) as unknown as MockFileSystemDirectoryHandle;
+      await navigator.storage.getDirectory();
     const rikishiDir = await root.getDirectoryHandle("rikishi", { create: true });
     const specificDir = await rikishiDir.getDirectoryHandle("r-corrupt", { create: true });
     const fileHandle = await specificDir.getFileHandle("full_record.json", { create: true });
@@ -71,7 +73,7 @@ describe("Cold-storage archive: archiveFullRikishiRecord / retrieveFullRikishiRe
     await opfsArchiveService.archiveFullRikishiRecord("r-path-test", rikishi);
 
     const root =
-      (await navigator.storage.getDirectory()) as unknown as MockFileSystemDirectoryHandle;
+      await navigator.storage.getDirectory();
     const rikishiDir = await root.getDirectoryHandle("rikishi");
     const specificDir = await rikishiDir.getDirectoryHandle("r-path-test");
     const fileHandle = await specificDir.getFileHandle("full_record.json");

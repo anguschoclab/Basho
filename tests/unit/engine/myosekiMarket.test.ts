@@ -3,6 +3,7 @@ import { buyMyoseki, leaseMyoseki } from "@/engine/governance/myosekiMarket";
 import type { WorldState, MyosekiMarket } from "@/engine/types/index";
 import { MYOSEKI_LEASE_RATE_PERCENT } from "@/constants/engine/economic";
 import { IdMapRuntime, Id } from "@/engine/types/index";
+import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
 
 describe("buyMyoseki", () => {
   it("processes a successful purchase and deducts funds", () => {
@@ -10,37 +11,33 @@ describe("buyMyoseki", () => {
     const buyerId = "oyakata_1" as Id;
     const heyaId = "heya-1" as Id;
 
-    const mockHeyaMap = new Map();
-    mockHeyaMap.set(heyaId, {
-      id: heyaId,
-      funds: 5000,
-      prestige: 10,
-      reputation: 10,
-      facilities: [],
-      rikishiIds: [],
-      oyakataId: buyerId,
-    });
+    const mockHeyaMap = new Map([
+      [
+        heyaId,
+        makeMockHeya(heyaId, {
+          funds: 5000,
+          prestige: 10,
+          reputation: 10,
+          oyakataId: buyerId,
+        }),
+      ],
+    ]);
 
-    const world = {
-      seed: "test",
-      economy: {
-        myosekiMarket: {
-          stocks: {
-            [stockId]: {
-              id: stockId,
-              name: "Test Name",
-              prestigeTier: "standard",
-              basePrice: 100,
-              askingPrice: 1000,
-              status: "available",
-              holderId: "jsa",
-              history: [],
-            },
-          },
-        } as unknown as MyosekiMarket,
+    const world = makeMockWorld({ seed: "test", heyas: mockHeyaMap });
+    world.economy.myosekiMarket = {
+      stocks: {
+        [stockId]: {
+          id: stockId,
+          name: "Test Name",
+          prestigeTier: "modest",
+          ownerId: "JSA",
+          askingPrice: 1000,
+          status: "available",
+          holderId: "JSA",
+        },
       },
-      heyas: mockHeyaMap as unknown as IdMapRuntime<any>,
-    } as unknown as WorldState;
+      history: [],
+    };
 
     const impact = buyMyoseki(world, buyerId, heyaId, stockId);
 
@@ -55,24 +52,21 @@ describe("leaseMyoseki", () => {
     const stockId = "myoseki_1" as Id;
     const lesseeId = "oyakata_1" as Id;
 
-    const world = {
-      economy: {
-        myosekiMarket: {
-          stocks: {
-            [stockId]: {
-              id: stockId,
-              name: "Test Name",
-              prestigeTier: "standard",
-              basePrice: 100,
-              askingPrice: 1000000,
-              status: "available",
-              holderId: "jsa",
-              history: [],
-            },
-          },
-        } as unknown as MyosekiMarket,
+    const world = makeMockWorld();
+    world.economy.myosekiMarket = {
+      stocks: {
+        [stockId]: {
+          id: stockId,
+          name: "Test Name",
+          prestigeTier: "modest",
+          ownerId: "JSA",
+          askingPrice: 1000000,
+          status: "available",
+          holderId: "JSA",
+        },
       },
-    } as unknown as WorldState;
+      history: [],
+    };
 
     const impact = leaseMyoseki(world, lesseeId, stockId);
 

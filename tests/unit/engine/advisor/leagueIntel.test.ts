@@ -9,6 +9,7 @@ import { describe, it, expect } from "vitest";
 import { generateRecommendations } from "@/engine/npc/advisor/AdvisorService";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { WorldState } from "@/engine/types/world";
+import { mockEngineEvent } from "@tests/unit/engine/utils";
 
 function baseWorld(): WorldState {
   const player = MockFactory.createHeya("h-player", { rikishiIds: [] });
@@ -16,7 +17,7 @@ function baseWorld(): WorldState {
     heyas: new Map([["h-player", player]]),
     playerHeyaId: "h-player",
     week: 10,
-    calendar: { currentWeek: 10 } as never,
+    calendar: { currentWeek: 10 },
   });
   return world;
 }
@@ -28,15 +29,10 @@ describe("AdvisorService — WS7 league intel", () => {
     world.narrative.events = {
       version: "1.0.0",
       log: [
-        {
-          type: "STRATEGY_SHIFT",
-          category: "ai_plan_change",
-          week: 9,
-          data: { heyaId: "h-rival", planId: "yokozuna_push" },
-        } as never,
+        mockEngineEvent({ type: "STRATEGY_SHIFT", category: "ai_plan_change", week: 9, data: { heyaId: "h-rival", planId: "yokozuna_push" } }),
       ],
       dedupe: {},
-    } as never;
+    };
 
     const recs = generateRecommendations(world, "h-player");
     const intel = recs.find((r) => r.id === "rival-plan-shift");
@@ -51,15 +47,10 @@ describe("AdvisorService — WS7 league intel", () => {
     world.narrative.events = {
       version: "1.0.0",
       log: [
-        {
-          type: "STRATEGY_SHIFT",
-          category: "ai_plan_change",
-          week: 1,
-          data: { heyaId: "h-rival", planId: "yokozuna_push" },
-        } as never,
+        mockEngineEvent({ type: "STRATEGY_SHIFT", category: "ai_plan_change", week: 1, data: { heyaId: "h-rival", planId: "yokozuna_push" } }),
       ],
       dedupe: {},
-    } as never;
+    };
 
     const recs = generateRecommendations(world, "h-player");
     expect(recs.find((r) => r.id === "rival-plan-shift")).toBeUndefined();
@@ -69,6 +60,7 @@ describe("AdvisorService — WS7 league intel", () => {
     const world = baseWorld();
     world.meta = {
       tone: "technical",
+      drift: {},
       history: [
         {
           year: 4,
@@ -81,7 +73,7 @@ describe("AdvisorService — WS7 league intel", () => {
           familyShares: { push: 0.15, belt: 0.6, speed: 0.15, trick: 0.1 },
         },
       ],
-    } as never;
+    };
 
     const recs = generateRecommendations(world, "h-player");
     const bulletin = recs.find((r) => r.id === "meta-drift-bulletin");
@@ -93,6 +85,7 @@ describe("AdvisorService — WS7 league intel", () => {
     const world = baseWorld();
     world.meta = {
       tone: "classic",
+      drift: {},
       history: [
         {
           year: 5,
@@ -100,7 +93,7 @@ describe("AdvisorService — WS7 league intel", () => {
           familyShares: { push: 0.27, belt: 0.26, speed: 0.25, trick: 0.22 },
         },
       ],
-    } as never;
+    };
 
     const recs = generateRecommendations(world, "h-player");
     expect(recs.find((r) => r.id === "meta-drift-bulletin")).toBeUndefined();
@@ -157,7 +150,7 @@ describe("AdvisorService — WS7 league intel", () => {
       heyaId: "h-player",
       nationality: "Mongolia",
       citizenshipStatus: "foreign",
-    } as never);
+    });
     world.rikishi.set("r-foreign", incumbent);
     const player = world.heyas.get("h-player")!;
     player.rikishiIds = ["r-foreign"];

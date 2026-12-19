@@ -5,7 +5,7 @@ import {
   isMakuuchiDebut,
 } from "@/engine/matchmaking/DramaMatchmaker";
 import { toIdMap, toKeyedMap } from "@/engine/utils/index";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { mockCareerSnapshot, mockRikishi } from "@tests/unit/engine/utils";
 import type { MatchPairing } from "@/engine/matchmaking/MatchmakingPhases";
 
 describe("DramaMatchmaker", () => {
@@ -512,7 +512,7 @@ describe("DramaMatchmaker", () => {
         currentBashoLosses: 5,
         careerWins: 3,
         careerLosses: 4,
-        careerHistory: [{ division: "juryo" } as never],
+        careerHistory: [mockCareerSnapshot({ division: "juryo" })],
       });
       const sanyaku = mockRikishi("sanyaku", {
         shikona: "Sanyaku",
@@ -522,7 +522,7 @@ describe("DramaMatchmaker", () => {
         currentBashoLosses: 2,
         careerWins: 100,
         careerLosses: 50,
-        careerHistory: [{ division: "makuuchi" } as never],
+        careerHistory: [mockCareerSnapshot({ division: "makuuchi" })],
       });
       const standings = new Map([
         ["rookie", { wins: 5, losses: 5 }],
@@ -544,7 +544,7 @@ describe("DramaMatchmaker", () => {
         currentBashoLosses: 5,
         careerWins: 8,
         careerLosses: 7,
-        careerHistory: [{ division: "makuuchi" } as never, { division: "juryo" } as never],
+        careerHistory: [mockCareerSnapshot({ division: "makuuchi" }), mockCareerSnapshot({ division: "juryo" })],
       });
       const sanyaku = mockRikishi("sanyaku2", {
         shikona: "Sanyaku2",
@@ -554,7 +554,7 @@ describe("DramaMatchmaker", () => {
         currentBashoLosses: 2,
         careerWins: 100,
         careerLosses: 50,
-        careerHistory: [{ division: "makuuchi" } as never],
+        careerHistory: [mockCareerSnapshot({ division: "makuuchi" })],
       });
       const standings = new Map([
         ["not-rookie", { wins: 5, losses: 5 }],

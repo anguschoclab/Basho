@@ -370,8 +370,8 @@ describe("V22-35 — elections use the post-succession world", () => {
     const world = MockFactory.createWorld({
       year: 2026,
       week: 52,
-      transientContext: { boundaries: { yearBoundary: true } } as never,
-      hallOfFame: { inductees: [], inducted: {} } as never,
+      transientContext: { boundaries: { yearBoundary: true, monthBoundary: false } },
+      hallOfFame: { version: "1.0.0", inductees: [], inducted: {}, lastProcessedYear: 0 },
     });
     const heir = MockFactory.createRikishi("heir", {
       heyaId: "h-election",
@@ -418,16 +418,13 @@ describe("V22-45 — fast advance keeps basho-day micro effects", () => {
       cyclePhase: "active_basho",
       rikishi: new Map([[rikishi.id, rikishi]]),
       calendar: { month: 1, currentWeek: 1, currentDay: 1 },
-      currentBasho: {
+      currentBasho: MockFactory.createBasho({
         id: "basho-fast",
         year: 2026,
         bashoNumber: 1,
         bashoName: "hatsu",
         day: 1,
-        matches: [],
-        standings: new Map(),
-        isActive: true,
-      } as never,
+      }),
     });
     world.heyas.set("h-fast", MockFactory.createHeya("h-fast", { rikishiIds: [rikishi.id] }));
 

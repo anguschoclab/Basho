@@ -10,7 +10,7 @@
 import { describe, it, expect } from "vitest";
 import { runElections } from "@/engine/governance/services/ScandalService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { mockOyakata, makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
 import { BOARD_COMMITTEE } from "@/constants/engine/committee";
 import type { WorldState } from "@/engine/types/world";
 import type { IchimonName } from "@/engine/types/economy";
@@ -41,13 +41,13 @@ function clanWorld(
         reputation: 50 + i,
       });
       world.heyas.set(id, heya);
-      world.oyakata.set(`oya-${id}`, {
+      world.oyakata.set(`oya-${id}`, mockOyakata("oyakata", {
         id: `oya-${id}`,
         name: `Oya ${id}`,
         shikona: `Oya${id}`,
         heyaId: id,
         yearsInCharge: opts.oyakataYears?.[id] ?? i,
-      } as unknown as Oyakata);
+      }));
     }
     const kabu = kabuPerClan[clan] ?? 0;
     for (let k = 0; k < kabu; k++) {
@@ -109,14 +109,13 @@ describe("clan-quota apportionment", () => {
   it("stockless elders add +1 vote to their clan's caucus", () => {
     // 2 clans: Dewanoumi has 1 kabu; Nishonoseki none but one extra stockless elder.
     const world = clanWorld({ Dewanoumi: 1 }, 2);
-    world.oyakata.set("oya-extra", {
-      id: "oya-extra",
+    world.oyakata.set("oya-extra", mockOyakata("oya-extra", {
       name: "Extra",
       shikona: "Extra",
       heyaId: "Nishonoseki-0",
       elderStatus: "jun_toshiyori",
       yearsInCharge: 0,
-    } as unknown as Oyakata);
+    }));
     const next = resolveImpacts(world, [runElections(world)]);
     expect(next.economy.jsaBoard?.clanSeats?.["Nishonoseki"]).toBeGreaterThanOrEqual(1);
   });

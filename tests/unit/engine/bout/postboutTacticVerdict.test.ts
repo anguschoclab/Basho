@@ -1,8 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { narratePostBout } from "@/engine/bout/narrative/postbout";
+import { buildPipeline } from "@/engine/bout/narrative/pipeline";
 import type { PbpPipeline } from "@/engine/bout/narrative/pipeline";
 import { SeededRNG } from "@/engine/core/rng";
-import { mockRikishi, makeMockWorld } from "@tests/unit/engine/utils";
+import { mockRikishi, makeMockWorld, mockBoutResult } from "@tests/unit/engine/utils";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BoutResult } from "@/engine/types/basho";
 import type { BoutTactic } from "@/engine/types/combat";
@@ -16,14 +17,14 @@ function pipeline(opts: {
   playerSide?: "east" | "west" | "none";
   playerTactic?: BoutTactic;
   winner: "east" | "west";
-}): { p: PbpPipeline; pushed: string[] } {
+}): { p: PbpPipeline } {
   const east = mockRikishi("r-east", {
     heyaId: opts.playerSide === "east" ? "h-player" : "h-npc",
-  }) as unknown as Rikishi;
+  });
   const west = mockRikishi("r-west", {
     heyaId: opts.playerSide === "west" ? "h-player" : "h-npc",
-  }) as unknown as Rikishi;
-  const result = {
+  });
+  const result = mockBoutResult({
     winner: opts.winner,
     kimarite: "yorikiri",
     kimariteName: "yorikiri",
@@ -33,96 +34,77 @@ function pipeline(opts: {
           ? { east: opts.playerTactic }
           : { west: opts.playerTactic }
         : undefined,
-  } as unknown as BoutResult;
+  });
 
   const world = makeMockWorld({ playerHeyaId: "h-player" });
-  const winnerRikishi = opts.winner === "east" ? east : west;
-  const loserRikishi = opts.winner === "east" ? west : east;
-  const pushed: string[] = [];
-
-  const p = {
-    result,
-    east,
-    west,
-    world,
-    push: (text: string) => pushed.push(text),
-    postBoutRng: new SeededRNG("t2-verdict"),
-    winnerRikishi,
-    loserRikishi,
-    winnerWins: 4,
-    winnerLosses: 3,
-    loserWins: 4,
-    loserLosses: 3,
-    day: 5,
-    lines: [],
-  } as unknown as PbpPipeline;
-  return { p, pushed };
+  const p = buildPipeline(result, east, west, undefined, 5, "t2-verdict", world);
+  return { p };
 }
 
 describe("beatPostBoutTacticVerdict", () => {
   it("player's winning non-STANDARD call → 'paid off' verdict", () => {
-    const { p, pushed } = pipeline({
+    const { p } = pipeline({
       playerSide: "east",
       playerTactic: "ALL_OUT",
       winner: "east",
     });
     narratePostBout(p);
     expect(
-      pushed.some(
+      p.lines.some(
         (l) =>
-          l.includes("paid off") ||
-          l.includes("worked perfectly") ||
-          l.includes("paid dividends") ||
-          l.includes("secured the win") ||
-          l.includes("proved decisive")
+          l.text.includes("paid off") ||
+          l.text.includes("worked perfectly") ||
+          l.text.includes("paid dividends") ||
+          l.text.includes("secured the win") ||
+          l.text.includes("proved decisive")
       )
     ).toBe(true);
-    expect(pushed.some((l) => l.includes("all-out assault"))).toBe(true);
+    expect(p.lines.some((l) => l.text.includes("all-out assault"))).toBe(true);
   });
 
   it("player's losing non-STANDARD call → 'backfired' verdict", () => {
-    const { p, pushed } = pipeline({
+    const { p } = pipeline({
       playerSide: "west",
       playerTactic: "HENKA",
       winner: "east",
     });
     narratePostBout(p);
     expect(
-      pushed.some(
+      p.lines.some(
         (l) =>
-          l.includes("backfired") ||
-          l.includes("fell flat") ||
-          l.includes("ineffective against") ||
-          l.includes("failed to produce") ||
-          l.includes("did not pan out")
+          l.text.includes("backfired") ||
+          l.text.includes("fell flat") ||
+          l.text.includes("ineffective against") ||
+          l.text.includes("failed to produce") ||
+          l.text.includes("did not pan out")
       )
     ).toBe(true);
-    expect(pushed.some((l) => l.includes("sidestep gambit"))).toBe(true);
+    expect(p.lines.some((l) => l.text.includes("sidestep gambit"))).toBe(true);
   });
 
   it("STANDARD tactic → no verdict line", () => {
-    const { p, pushed } = pipeline({
+    const { p } = pipeline({
       playerSide: "east",
       playerTactic: "STANDARD",
       winner: "east",
     });
     narratePostBout(p);
-    expect(pushed.some((l) => l.includes("paid off") || l.includes("backfired"))).toBe(false);
+    expect(p.lines.some((l) => l.text.includes("paid off") || l.text.includes("backfired"))).toBe(false);
   });
 
   it("non-player bout → no verdict line", () => {
-    const { p, pushed } = pipeline({
+    const { p } = pipeline({
       playerSide: "none",
       playerTactic: "HENKA",
       winner: "east",
     });
     narratePostBout(p);
-    expect(pushed.some((l) => l.includes("paid off") || l.includes("backfired"))).toBe(false);
+    expect(p.lines.some((l) => l.text.includes("paid off") || l.text.includes("backfired"))).toBe(false);
   });
 
   it("missing tactics data → no verdict line", () => {
-    const { p, pushed } = pipeline({ playerSide: "east", winner: "east" });
+    const { p } = pipeline({ playerSide: "east", winner: "east" });
     narratePostBout(p);
-    expect(pushed.some((l) => l.includes("paid off") || l.includes("backfired"))).toBe(false);
+    expect(p.lines.some((l) => l.text.includes("paid off") || l.text.includes("backfired"))).toBe(false);
   });
 });

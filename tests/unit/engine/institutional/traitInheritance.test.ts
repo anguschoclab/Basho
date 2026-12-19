@@ -21,6 +21,7 @@ import type { Oyakata } from "@/engine/types/oyakata";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { AIContext } from "@/engine/npc/types";
 import type { PerceptionSnapshot } from "@/engine/npc/perception";
+import { mockOyakata } from "@tests/unit/engine/utils";
 
 const TRAITS = { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 };
 
@@ -34,8 +35,7 @@ function successionWorld(opts: {
   // DEFAULT_START_YEAR); small institutional years produce invalid negative
   // civil birth years now that person identities validate dates.
   const world = MockFactory.createWorld({ week: 10, year: 2026 });
-  const oya = {
-    id: "o1",
+  const oya = mockOyakata("o1", {
     heyaId: "h1",
     archetype: "traditionalist",
     traits: { ...TRAITS },
@@ -56,7 +56,7 @@ function successionWorld(opts: {
     memory: opts.predecessorPlanId
       ? { activePlan: { planId: opts.predecessorPlanId, startedWeek: 0 } }
       : undefined,
-  } as unknown as Oyakata;
+  });
   world.oyakata.set("o1", oya);
 
   const heir = MockFactory.createRikishi({

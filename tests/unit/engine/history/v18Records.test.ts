@@ -24,6 +24,7 @@
  */
 
 import { describe, it, expect } from "vitest";
+import { mockCareerSnapshot } from "@tests/unit/engine/utils";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { phase06_yearly_boundary } from "@/engine/tick/phases/phase06_yearly_boundary";
@@ -54,7 +55,7 @@ describe("phase06_yearly_boundary — stale-base worldFields merges", () => {
         ["r1", r1],
         ["r2", r2],
       ]),
-      transientContext: { boundaries: { yearBoundary: true } } as never,
+      transientContext: { boundaries: { yearBoundary: true, monthBoundary: false } },
     });
 
     const next = resolveImpacts(world, [phase06_yearly_boundary(world)]);
@@ -81,17 +82,16 @@ describe("phase06_yearly_boundary — stale-base worldFields merges", () => {
     // Successors are journeyman maegashira — inherit-eligible (12+ makuuchi
     // basho, WS-6) but with no yusho-tier record, so the only myosekiMarket
     // writers are the two transferElderStock reseats.
-    const veteranCareer = Array.from({ length: 13 }, () => ({
-      division: "makuuchi",
-      rank: "maegashira",
-    }));
+    const veteranCareer = Array.from({ length: 13 }, () =>
+      mockCareerSnapshot({ division: "makuuchi", rank: "maegashira" })
+    );
     const sA = MockFactory.createRikishi("sA", {
       heyaId: "heyaA",
       division: "makuuchi",
       rank: "maegashira",
       birthYear: 2007, // age 20
       careerWins: 0,
-      careerHistory: veteranCareer as never,
+      careerHistory: veteranCareer,
     });
     const sB = MockFactory.createRikishi("sB", {
       heyaId: "heyaB",
@@ -99,7 +99,7 @@ describe("phase06_yearly_boundary — stale-base worldFields merges", () => {
       rank: "maegashira",
       birthYear: 2007,
       careerWins: 0,
-      careerHistory: veteranCareer as never,
+      careerHistory: veteranCareer,
     });
     const heyaA = MockFactory.createHeya("heyaA", {
       oyakataId: "oyaA",
@@ -130,7 +130,7 @@ describe("phase06_yearly_boundary — stale-base worldFields merges", () => {
           history: [],
         },
       },
-      transientContext: { boundaries: { yearBoundary: true } } as never,
+      transientContext: { boundaries: { yearBoundary: true, monthBoundary: false } },
     });
 
     const next = resolveImpacts(world, [phase06_yearly_boundary(world)]);

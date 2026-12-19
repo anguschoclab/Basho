@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import {
   SaveValidationError,
   arr,
@@ -52,7 +53,9 @@ describe("codec core — primitives", () => {
     expect(() => phase.decode("bogus", "cyclePhase")).toThrow(
       /expected one of \[interim\|active_basho\]/
     );
-    expect(() => phase.encode("bogus" as never, "p")).toThrow(SaveValidationError);
+    expect(() =>
+      phase.encode(malformedInput<"interim" | "active_basho">("bogus", "encode must reject out-of-union values"), "p")
+    ).toThrow(SaveValidationError);
   });
 
   it("literal validates constant fields", () => {
@@ -91,7 +94,9 @@ describe("codec core — composites", () => {
     expect(decoded instanceof Map).toBe(true);
     expect([...decoded.keys()]).toEqual(["a", "z"]);
     expect(decoded.get("z")).toBe("last");
-    expect(() => codec.encode({ a: "x" } as never, "p")).toThrow(/expected Map at encode/);
+    expect(() =>
+      codec.encode(malformedInput<Map<string, string>>({ a: "x" }, "plain object where the codec expects a Map"), "p")
+    ).toThrow(/expected Map at encode/);
   });
 
   it("setOf round-trips Sets as arrays", () => {
@@ -181,7 +186,7 @@ describe("codec core — object codec exhaustiveness", () => {
   });
 
   it("encode rejects missing required values rather than writing a corrupt save", () => {
-    expect(() => sampleCodec.encode({ count: 1, maybeNull: null } as never, "p")).toThrow(
+    expect(() => sampleCodec.encode(malformedInput<Sample>({ count: 1, maybeNull: null }, "missing required id — encode must reject rather than write a corrupt save"), "p")).toThrow(
       /p\.id.*required field undefined at encode/
     );
   });

@@ -7,26 +7,25 @@ import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { StatureBand } from "@/engine/types/narrative";
+import { mockRikishi, makeMockHeya, makeMockWorld } from "@tests/unit/engine/utils";
 
-function makeRikishi(id: string, heyaId: string, division: string): Rikishi {
-  return {
-    id,
+function makeRikishi(id: string, heyaId: string, division: Rikishi["division"]): Rikishi {
+  return mockRikishi(id, {
     heyaId,
     shikona: `Rikishi ${id}`,
     rank: division === "makuuchi" ? "maegashira" : division === "juryo" ? "juryo" : "makushita",
     division,
     rankNumber: 1,
     side: "east",
-  } as unknown as Rikishi;
+  });
 }
 
 function makeHeya(id: string, statureBand: StatureBand, rikishiIds: string[] = []): Heya {
-  return {
-    id,
+  return makeMockHeya(id, {
     name: `Stable ${id}`,
     statureBand,
     rikishiIds,
-  } as unknown as Heya;
+  });
 }
 
 function makeWorld(heyas: Heya[], rikishi: Rikishi[] = []): WorldState {
@@ -34,10 +33,10 @@ function makeWorld(heyas: Heya[], rikishi: Rikishi[] = []): WorldState {
   for (const h of heyas) heyaMap.set(h.id, h);
   const rikishiMap = new Map<string, Rikishi>();
   for (const r of rikishi) rikishiMap.set(r.id, r);
-  return {
+  return makeMockWorld({
     heyas: heyaMap,
     rikishi: rikishiMap,
-  } as unknown as WorldState;
+  });
 }
 
 describe("selectStablesByStature", () => {

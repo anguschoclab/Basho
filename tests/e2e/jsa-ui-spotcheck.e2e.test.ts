@@ -53,15 +53,7 @@ test("JSA UI spot checks: raw roster count, juryo replay has no kensho, recap sh
   const dayResolved = () =>
     page
       .evaluate(() => {
-        const w = (
-          window as unknown as {
-            __BASHO_WORLD__?: {
-              competition: {
-                basho?: { day: number; matches: { day: number; result?: unknown }[] };
-              };
-            };
-          }
-        ).__BASHO_WORLD__;
+        const w = window.__BASHO_WORLD__;
         const b = w?.competition.basho;
         if (!b) return false;
         const today = b.matches.filter((m) => m.day === b.day);
@@ -117,33 +109,12 @@ test("JSA UI spot checks: raw roster count, juryo replay has no kensho, recap sh
 
   const pickBout = (where: string) =>
     page.evaluate((clause) => {
-      const w = (
-        window as unknown as {
-          __BASHO_WORLD__?: {
-            competition: {
-              basho?: {
-                day: number;
-                matches: {
-                  day: number;
-                  eastRikishiId: string;
-                  westRikishiId: string;
-                  result?: { kenshoEnvelopes?: number; kenshoBanners?: unknown[] } | null;
-                }[];
-              };
-            };
-            rikishi?:
-              | Map<string, { shikona?: string; division?: string }>
-              | Record<string, { shikona?: string; division?: string }>;
-          };
-        }
-      ).__BASHO_WORLD__;
+      const w = window.__BASHO_WORLD__;
       const b = w?.competition.basho;
       if (!b || !w?.rikishi) return null;
-      const get =
-        w.rikishi instanceof Map
-          ? (id: string) => (w.rikishi instanceof Map ? w.rikishi.get(id) : undefined)
-          : (id: string) =>
-              (w.rikishi as Record<string, { shikona?: string; division?: string }>)[id];
+      // The live in-page world keeps rikishi as a real Map (IdMapRuntime) —
+      // the serialized-object fallback this once defended can never occur here.
+      const get = (id: string) => w.rikishi.get(id);
       for (const m of b.matches) {
         if (m.day !== b.day || !m.result) continue;
         const e = get(m.eastRikishiId);
@@ -212,13 +183,7 @@ test("JSA UI spot checks: raw roster count, juryo replay has no kensho, recap sh
 
   // World-level proof the feed items exist for this basho.
   const committeeEventCount = await page.evaluate(() => {
-    const w = (
-      window as unknown as {
-        __BASHO_WORLD__?: {
-          narrative?: { events?: { log?: { category?: string; data?: { status?: string } }[] } };
-        };
-      }
-    ).__BASHO_WORLD__;
+    const w = window.__BASHO_WORLD__;
     return (w?.narrative?.events?.log ?? []).filter(
       (e) =>
         e.category === "banzuke_committee" ||
@@ -230,9 +195,7 @@ test("JSA UI spot checks: raw roster count, juryo replay has no kensho, recap sh
     // Diagnostic: dump what the log actually contains so a zero-count failure
     // distinguishes "no committee content this basho" from "events missing".
     const histogram = await page.evaluate(() => {
-      const w = (
-        window as unknown as { __BASHO_WORLD__?: { narrative?: { events?: { log?: { category?: string; data?: { status?: string } }[] } } } }
-      ).__BASHO_WORLD__;
+      const w = window.__BASHO_WORLD__;
       const counts: Record<string, number> = {};
       for (const e of w?.narrative?.events?.log ?? []) {
         const key = `${e.category}/${e.data?.status ?? "-"}`;

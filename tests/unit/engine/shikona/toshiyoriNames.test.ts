@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { SeededRNG } from "@/engine/core/rng";
 import { generateToshiyoriName } from "@/engine/shikona/toshiyoriNames";
+import { scriptedRng } from "@tests/unit/engine/utils";
 
 describe("generateToshiyoriName", () => {
   it("returns a non-empty string", () => {
@@ -195,27 +196,21 @@ describe("generateToshiyoriName — threshold-based selection with mocked RNG", 
   ];
 
   function mockSeededRNG(nextValue: number, intValues: number[]): SeededRNG {
-    let idx = 0;
-    return {
-      next: () => nextValue,
-      int: () => intValues[idx++] ?? intValues[intValues.length - 1] ?? 0,
-    } as unknown as SeededRNG;
+    return scriptedRng([nextValue], { intValues });
   }
 
   function mockSeededRNGTracking(
     nextValue: number,
     intValues: number[]
   ): { rng: SeededRNG; intCalls: () => number } {
-    let idx = 0;
+    const inner = scriptedRng([nextValue], { intValues });
     let intCallCount = 0;
-    const rng = {
-      next: () => nextValue,
-      int: () => {
-        intCallCount++;
-        return intValues[idx++] ?? intValues[intValues.length - 1] ?? 0;
-      },
-    } as unknown as SeededRNG;
-    return { rng, intCalls: () => intCallCount };
+    const innerInt = inner.int.bind(inner);
+    inner.int = (min: number, max: number): number => {
+      intCallCount++;
+      return innerInt(min, max);
+    };
+    return { rng: inner, intCalls: () => intCallCount };
   }
 
   describe("Branch 1: roll < 0.5 (geo prefix + nature suffix)", () => {

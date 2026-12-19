@@ -27,7 +27,7 @@ import type { Oyakata } from "@/engine/types/oyakata";
 import type { RivalryPairState } from "@/constants/engine/rivalry";
 import type { TsukebitoProjection } from "@/presenters/projections/tsukebitoProjections";
 import type { WorldState } from "@/engine/types/world";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockHeya, makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
 
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
@@ -104,13 +104,12 @@ describe("avatar coverage — roster & stable surfaces", () => {
         role: "oyakata",
       }),
     } as Oyakata;
-    const heya = {
-      id: "h1",
+    const heya = makeMockHeya("h1", {
       name: "Test Heya",
       statureBand: "established",
       rikishiIds: [],
       funds: 1_000_000,
-    } as unknown as Heya;
+    });
     const { container } = render(
       <HeyaCard
         heya={heya}
@@ -152,7 +151,7 @@ describe("avatar coverage — ceremonies & rivalries", () => {
   });
 
   it("RivalryCard renders avatars for both rikishi", () => {
-    const world = {
+    const world = makeMockWorld({
       rikishi: new Map([
         ["rA", rikishi("rA")],
         ["rB", rikishi("rB", { side: "west" })],
@@ -160,7 +159,7 @@ describe("avatar coverage — ceremonies & rivalries", () => {
       heyas: new Map([["h1", { id: "h1", name: "Test Heya" } as Heya]]),
       year: 2025,
       playerHeyaId: "h1",
-    } as unknown as WorldState;
+    });
     const pair = {
       key: "rA|rB",
       aId: "rA",

@@ -6,13 +6,14 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { mockRikishi, mockCareerSnapshot } from "@tests/unit/engine/utils";
 import { makeBoutResult, makeBoutWorld } from "@tests/helpers/boutTestHelpers";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { BashoName, BoutResult, BashoState } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { EngineEvent } from "@/engine/types/events";
+import type { PbpTag } from "@/engine/bout/narrative/pbpTypes";
 
 const BASHO = "kyushu" as BashoName;
 
@@ -30,8 +31,8 @@ function narrate(
   return result;
 }
 
-const tagged = (r: BoutResult, tag: string) =>
-  (r.pbpLines ?? []).filter((l) => l.tags?.includes(tag as never)).map((l) => l.text);
+const tagged = (r: BoutResult, tag: PbpTag) =>
+  (r.pbpLines ?? []).filter((l) => l.tags?.includes(tag)).map((l) => l.text);
 
 function sanshoEvent(rikishiId: string, condition: string, prize?: string): EngineEvent {
   return {
@@ -433,9 +434,9 @@ describe("AA17 — interview additions", () => {
       currentBashoLosses: 8,
       careerWins: 350,
       careerHistory: [
-        { division: "makuuchi", wins: 8, losses: 7 },
-        { division: "makuuchi", wins: 7, losses: 8 },
-      ] as never,
+        mockCareerSnapshot({ division: "makuuchi", wins: 8, losses: 7 }),
+        mockCareerSnapshot({ division: "makuuchi", wins: 7, losses: 8 }),
+      ],
     });
     const west = mockRikishi("w-plain", { rank: "maegashira", division: "makuuchi" });
     // A distant leader keeps closing_days from intercepting the cascade.
@@ -474,9 +475,9 @@ describe("AA17 — interview additions", () => {
       currentBashoWins: 6,
       currentBashoLosses: 8,
       careerHistory: [
-        { division: "makuuchi", wins: 8, losses: 7 },
-        { division: "makuuchi", wins: 7, losses: 8 },
-      ] as never,
+        mockCareerSnapshot({ division: "makuuchi", wins: 8, losses: 7 }),
+        mockCareerSnapshot({ division: "makuuchi", wins: 7, losses: 8 }),
+      ],
     });
     const west = mockRikishi("w-plain", { rank: "maegashira", division: "makuuchi" });
     const leader = mockRikishi("far-leader", { rank: "yokozuna", division: "makuuchi" });

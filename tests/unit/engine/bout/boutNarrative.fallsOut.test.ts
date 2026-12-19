@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
-import { mockRikishi, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockWorld, mockRikishi, makeMockHeya } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BashoName, BoutResult } from "@/engine/types/basho";
@@ -56,9 +56,7 @@ function makeWorld(opts?: {
         isActive: true,
       },
     },
-    history: {
-      ledger: [],
-    } as unknown as WorldState["history"],
+    history: makeMockWorld().history,
   };
 
   const result: BoutResult = {

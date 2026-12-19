@@ -1,24 +1,19 @@
 import { describe, it, expect } from "vitest";
 import { RNGRegistry } from "@/engine/core/RNGRegistry";
 import type { WorldState } from "@/engine/types/world";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 describe("RNGRegistry", () => {
-  const mockWorld: WorldState = {
-    seed: "test-seed",
-    calendar: {
-      currentWeek: 4,
-    },
-  } as unknown as WorldState;
+  const mockWorld: WorldState = makeMockWorld({ seed: "test-seed", calendar: { currentWeek: 4 } as WorldState["calendar"] });
 
-  const mockWorldNoCalendar: WorldState = {
-    seed: "test-seed",
-  } as unknown as WorldState;
+  // deliberate-absence probes: RNG seeding must degrade gracefully without them
+  const mockWorldNoCalendar: WorldState = makeMockWorld({ seed: "test-seed" });
+  delete mockWorldNoCalendar.calendar;
 
-  const mockWorldDefaultSeed: WorldState = {
-    calendar: {
-      currentWeek: 4,
-    },
-  } as unknown as WorldState;
+  // malformed-input probe: a world whose required seed is absent must fall back to the default seed
+  const { seed: _stripped, ...worldSansSeed } = makeMockWorld({ calendar: { currentWeek: 4 } as WorldState["calendar"] });
+  const mockWorldDefaultSeed: WorldState = malformedInput<WorldState>(worldSansSeed, "required seed stripped — getSystemRNG must fall back to the default seed");
 
   describe("getSystemRNG", () => {
     it("should generate a seeded RNG", () => {

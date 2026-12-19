@@ -8,23 +8,27 @@ const originalSelf = globalThis.self;
 const originalPostMessage = globalThis.postMessage;
 const originalOnmessage = globalThis.onmessage;
 const mockPostMessage = vi.fn();
-const mockGlobal = globalThis as unknown as {
+// SEAM: engine.worker expects a worker global surface Node doesn't provide. The
+// DOM-lib types on globalThis (WindowEventHandlers this-binding) don't match the
+// worker contract, so the boundary conversion lives here once; all access below
+// is typed through the seam.
+interface WorkerSurface {
   postMessage: (message: WorkerEvent) => void;
   onmessage: ((event: MessageEvent<EngineCommand>) => void) | null;
-  self?: unknown;
-};
+}
+const mockGlobal = globalThis as unknown as WorkerSurface & typeof globalThis;
 mockGlobal.postMessage = mockPostMessage;
 mockGlobal.onmessage = null;
-if (!mockGlobal.self) mockGlobal.self = globalThis;
+if (!mockGlobal.self) mockGlobal.self = globalThis as unknown as Window & typeof globalThis;
 
 afterAll(() => {
   if (originalPostMessage === undefined)
-    delete (globalThis as never as Record<string, unknown>).postMessage;
+    Reflect.deleteProperty(globalThis, "postMessage");
   else mockGlobal.postMessage = originalPostMessage;
   if (originalOnmessage === undefined)
-    delete (globalThis as never as Record<string, unknown>).onmessage;
+    Reflect.deleteProperty(globalThis, "onmessage");
   else mockGlobal.onmessage = originalOnmessage;
-  if (originalSelf === undefined) delete (globalThis as never as Record<string, unknown>).self;
+  if (originalSelf === undefined) Reflect.deleteProperty(globalThis, "self");
   else mockGlobal.self = originalSelf;
 });
 

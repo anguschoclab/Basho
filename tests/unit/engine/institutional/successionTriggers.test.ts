@@ -17,6 +17,7 @@ import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { LOAN_ISSUANCE_THRESHOLD } from "@/constants/engine/economic";
 import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
+import { mockOyakata } from "@tests/unit/engine/utils";
 
 const TRAITS = { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 };
 
@@ -28,7 +29,7 @@ function worldWithHeya(opts: {
   funds?: number;
 }): { world: WorldState; oya: Oyakata } {
   const world = MockFactory.createWorld({ week: 10, year: 5 });
-  const oya = {
+  const oya = mockOyakata("oyakata", {
     id: `o-${opts.heyaId}`,
     heyaId: opts.heyaId,
     archetype: "traditionalist",
@@ -47,7 +48,7 @@ function worldWithHeya(opts: {
       forcedMergers: 0,
       ...opts.tenure,
     },
-  } as unknown as Oyakata;
+  });
   world.oyakata.set(oya.id, oya);
   const heya = MockFactory.createHeya(opts.heyaId, { oyakataId: oya.id });
   heya.consecutiveUnderperformanceBasho = opts.underperformanceBasho ?? 0;

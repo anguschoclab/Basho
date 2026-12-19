@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { recordBashoPerformance } from "@/engine/banzuke/publish/performance";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockBasho, makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
 import type { BashoState } from "@/engine/types/basho";
 import type { RikishiStats } from "@/engine/types/rikishi";
 
@@ -45,19 +45,19 @@ describe("recordBashoPerformance — stat snapshot on careerHistory", () => {
       history: [],
       rikishi: new Map([["r1", r]]),
     });
-    const lastBasho = {
+    const lastBasho = makeMockBasho({
       bashoName: "hatsu",
       matches: [],
       standings: new Map(),
       boutMetrics: {},
-    } as unknown as BashoState;
+    });
     const builder = createImpactBuilder("test");
 
     recordBashoPerformance(
       world,
       lastBasho,
       r,
-      { wins: 10, losses: 5, absences: 0 } as never,
+      { wins: 10, losses: 5, absences: 0 },
       false,
       false,
       [],
@@ -105,19 +105,19 @@ describe("recordBashoPerformance — stat snapshot on careerHistory", () => {
       history: [],
       rikishi: new Map([["r1", r]]),
     });
-    const lastBasho = {
+    const lastBasho = makeMockBasho({
       bashoName: "haru",
       matches: [],
       standings: new Map(),
       boutMetrics: {},
-    } as unknown as BashoState;
+    });
     const builder = createImpactBuilder("test");
 
     recordBashoPerformance(
       world,
       lastBasho,
       r,
-      { wins: 9, losses: 6, absences: 0 } as never,
+      { wins: 9, losses: 6, absences: 0 },
       false,
       false,
       [],

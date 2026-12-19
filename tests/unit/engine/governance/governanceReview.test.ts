@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { runGovernanceReview } from "@/engine/governance/services/governanceReview";
-import { makeMockWorld, makeMockHeya, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockHeya, mockOyakata, mockRikishi } from "@tests/unit/engine/utils";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { WorldState } from "@/engine/types/world";
 import { PRESTIGE_ORDER } from "@/engine/history/prestige";
@@ -231,12 +231,7 @@ describe("governanceReview", () => {
         runwayBand: "secure",
         oyakataId: "oy-z",
       });
-      world.oyakata.set("oy-z", {
-        id: "oy-z",
-        heyaId: "h-zombie2",
-        name: "Zed",
-        tenure: { insolvencyEvents: 0 },
-      } as never);
+      world.oyakata.set("oy-z", mockOyakata("oy-z", { heyaId: "h-zombie2", name: "Zed" }));
       for (const rid of ["z21", "z22", "z23", "z24"]) {
         world.rikishi.set(rid, mockRikishi(rid, { heyaId: "h-zombie2" }));
       }
@@ -286,7 +281,7 @@ describe("governanceReview", () => {
       const patron = makeMockHeya("h-patron", {
         funds: 500_000_000,
         ichimon: "Dewanoumi",
-        prestigeBand: "respected" as never,
+        prestigeBand: "respected",
         rikishiIds: ["pt1", "pt2", "pt3"],
       });
       world.heyas.set("h-patron", patron);
@@ -464,14 +459,14 @@ describe("governanceReview", () => {
       // repeated gifts but not an earlier same-batch credit.
       const absorbed = makeMockHeya("a-collapsed", {
         funds: 40_000_000,
-        prestigeBand: "struggling" as never,
+        prestigeBand: "struggling",
         consecutiveUnderperformanceBasho: 6,
         rikishiIds: ["ra1", "ra2", "ra3"],
       });
       const benefactor = makeMockHeya("m-benefactor", {
         funds: 100_000_000,
         ichimon: "Dewanoumi",
-        prestigeBand: "respected" as never,
+        prestigeBand: "respected",
         rikishiIds: ["rb1", "rb2", "rb3"],
       });
       const insolvent = makeMockHeya("z-insolvent", {

@@ -7,6 +7,8 @@ import type { BoutMatchUI } from "@/presenters/types";
 import type { BoutPreviewUI } from "@/presenters/projections/boutPreviewUI";
 import { mockUIRikishi } from "@tests/helpers/uiTestHelpers";
 import { makeBoutResult } from "@tests/helpers/boutTestHelpers";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import type { MockWorldOverrides } from "@tests/helpers/utils/MockFactory";
 
 vi.mock("@/presenters/uiDigest", () => ({
   compareRanks: vi.fn(() => 0),
@@ -43,18 +45,8 @@ vi.mock("@tanstack/react-router", async () =>
   (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
 );
 
-function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
-  return {
-    recruitment: {},
-    economy: {},
-    runtime: {},
-    year: 2026,
-    week: 5,
-    rikishi: new Map(),
-    activeRikishiIds: new Set(),
-    heyas: new Map(),
-    ...overrides,
-  } as unknown as WorldState;
+function makeWorld(overrides: MockWorldOverrides = {}): WorldState {
+  return makeMockWorld({ year: 2026, week: 5, ...overrides });
 }
 
 function makeMatch(overrides: Partial<BoutMatchUI> = {}): BoutMatchUI {
@@ -191,11 +183,24 @@ describe("MatchDayViewer", () => {
         playerKnowledge: {
           scouting: {
             r2: {
-              publicInfo: { archetype: "pusher" },
-              scoutingLevel: 3,
+            rikishiId: "r2",
+            publicInfo: {
+              id: "r2",
+              shikona: "Opponent",
+              rank: "maegashira",
+              height: 180,
+              weight: 140,
+              archetype: "pusher",
             },
+            isOwned: false,
+            timesObserved: 3,
+            lastObservedWeek: 1,
+            scoutingInvestment: "standard",
+            scoutingLevel: 3,
+            attributes: { power: 50, speed: 50, balance: 50, technique: 50, aggression: 50, experience: 50 },
           },
-        } as unknown as import("@/engine/types/world").RecruitmentState["playerKnowledge"],
+        },
+        },
       },
       economy: {},
     });
@@ -211,9 +216,25 @@ describe("MatchDayViewer", () => {
       recruitment: {
         playerKnowledge: {
           scouting: {
-            r2: { publicInfo: { archetype: "pusher" }, scoutingLevel: 3 },
+            r2: {
+            rikishiId: "r2",
+            publicInfo: {
+              id: "r2",
+              shikona: "Opponent",
+              rank: "maegashira",
+              height: 180,
+              weight: 140,
+              archetype: "pusher",
+            },
+            isOwned: false,
+            timesObserved: 3,
+            lastObservedWeek: 1,
+            scoutingInvestment: "standard",
+            scoutingLevel: 3,
+            attributes: { power: 50, speed: 50, balance: 50, technique: 50, aggression: 50, experience: 50 },
           },
-        } as unknown as import("@/engine/types/world").RecruitmentState["playerKnowledge"],
+        },
+        },
       },
       economy: {},
     });

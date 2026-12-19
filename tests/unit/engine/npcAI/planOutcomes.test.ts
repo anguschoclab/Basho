@@ -6,6 +6,7 @@ import type { AIPlan } from "@/engine/npc/types";
 import type { WorldState } from "@/engine/types/world";
 import type { BashoResult } from "@/engine/types/basho";
 import type { RivalriesState } from "@/constants/engine/rivalry";
+import type { Rank } from "@/engine/types/banzuke";
 
 /**
  * WS2 contract tests — plan outcome evaluation.
@@ -38,7 +39,7 @@ function makePlan(planId: string, baseline = BASELINE): AIPlan {
 
 interface WorldOpts {
   heyaOverrides?: Parameters<typeof MockFactory.createHeya>[1];
-  rikishiRanks?: string[];
+  rikishiRanks?: Rank[];
   history?: BashoResult[];
   rivalriesState?: RivalriesState;
   standings?: Map<string, { wins: number; losses: number }>;
@@ -46,12 +47,12 @@ interface WorldOpts {
 
 function makeWorld(opts: WorldOpts = {}): WorldState {
   const rikishi = toKeyedMap(
-    opts.rikishiRanks ?? ["maegashira", "maegashira"],
+    opts.rikishiRanks ?? (["maegashira", "maegashira"] as Rank[]),
     (_rank, i) => `r${i}`,
     (rank, i) =>
       MockFactory.createRikishi(`r${i}`, {
         heyaId: "heya-a",
-        rank: rank as never,
+        rank,
       })
   );
   const heya = MockFactory.createHeya("heya-a", {

@@ -13,6 +13,7 @@ import { mockRikishi, makeMockWorld, makeMockHeya } from "@tests/unit/engine/uti
 import type { EngineCommand, WorkerEvent } from "@/engine/worker/types";
 import type { WorldState } from "@/engine/types/world";
 import type { TalentCandidate } from "@/engine/types/talent";
+import { mockWorkerGlobal } from "@tests/helpers/utils/mockWorker";
 
 const originalSelf = globalThis.self;
 const originalPostMessage = globalThis.postMessage;
@@ -20,13 +21,8 @@ const originalOnmessage = globalThis.onmessage;
 
 const mockPostMessage = vi.fn();
 
-interface MockWorkerGlobal {
-  postMessage: (message: WorkerEvent) => void;
-  onmessage: ((event: MessageEvent<EngineCommand>) => void) | null;
-  self?: any;
-}
 
-const mockGlobal = globalThis as unknown as MockWorkerGlobal;
+const mockGlobal = mockWorkerGlobal();
 mockGlobal.postMessage = mockPostMessage;
 mockGlobal.onmessage = null;
 if (!mockGlobal.self) {
@@ -141,7 +137,7 @@ describe("V21-07 — LOAD_WORLD backfills TalentCandidate.poolType", () => {
               qualityBand: "normal",
             },
           },
-        } as never,
+        },
       },
       economy: {},
     });

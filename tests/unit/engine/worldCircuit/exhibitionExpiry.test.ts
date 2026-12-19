@@ -6,6 +6,7 @@ import { generateInitialWorld } from "@/engine/generation/WorldFactory";
 import { phase06_yearly_boundary } from "@/engine/tick/phases/phase06_yearly_boundary";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { PendingExhibition } from "@/engine/types/world";
+import type { PerceptionSnapshot } from "@/engine/npc/perception";
 
 /**
  * V18-S7-18 — `expiresAtWeek` is written on every generated invitation but
@@ -78,10 +79,41 @@ describe("V18-S7-18 exhibition invitation expiry", () => {
 
   it("NPC global worker never proposes an expired invitation", () => {
     const world = worldAt(10);
-    const perception = {
+    const perception: PerceptionSnapshot = {
+      heyaId: "heya1",
+      heyaName: "Test Heya",
+      generatedAtWeek: 1,
+      generatedAtYear: 2025,
+      statureBand: "established",
+      prestigeBand: "respected",
+      runwayBand: "comfortable",
+      koenkaiBand: "moderate",
+      welfareRiskBand: "safe",
+      complianceState: "compliant",
+      governancePressureBand: "none",
+      stableMediaHeatBand: "cold",
+      rivalryPressureBand: "dormant",
+      rosterStrengthBand: "competitive",
+      rosterSize: 5,
+      moraleBand: "neutral",
+      rikishiPerceptions: [
+        {
+          rikishiId: "r1",
+          shikona: "Test Rikishi",
+          rank: "maegashira",
+          style: "oshi",
+          healthBand: "good",
+          mediaHeatBand: "cold",
+          momentum: "steady",
+          ageBand: "prime",
+          experienceBand: "veteran",
+          weightBand: "solid",
+          heightBand: "average",
+        },
+      ],
+      alignmentScore: 100,
       styleBias: "neutral",
-      rikishiPerceptions: [{ rikishiId: "r1" }],
-    } as never;
+    };
 
     const stale = spawnGlobalWorker({
       heyaId: "heya1",

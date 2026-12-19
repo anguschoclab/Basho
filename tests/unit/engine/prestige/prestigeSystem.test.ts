@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { bandIndex, computeStatureBand, runPrestigeDecay } from "@/engine/history/prestige";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockHeya, makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
 import { clearQueryCaches } from "@/engine/core/queries";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { BashoResult } from "@/engine/types/basho";
@@ -27,28 +27,24 @@ describe("Prestige System", () => {
 
   beforeEach(() => {
     clearQueryCaches(); // Clear memoization cache between tests
-    world = {
+    world = makeMockWorld({
       id: "world-1",
       heyas: new Map(),
       rikishi: new Map(),
       history: [],
       dayIndexGlobal: 0,
       economy: {},
-    } as unknown as WorldState;
-    heya = {
-      id: "heya-1",
+    });
+    heya = makeMockHeya("heya-1", {
       name: "Test Heya",
       statureBand: "new",
       prestigeBand: "unknown",
       reputation: 50,
       funds: 10000,
       oyakataId: "oyakata-1",
-      isActive: true,
-      facilities: { level: 1, condition: 100 },
-      fanbase: 100,
-      monthlyExpenses: 1000,
+      facilities: { training: 10, recovery: 10, nutrition: 10 },
       rikishiIds: [],
-    } as unknown as Heya;
+    });
     world.heyas.set(heya.id, heya);
   });
 

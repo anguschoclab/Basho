@@ -21,6 +21,8 @@ import { mockRikishi } from "@tests/unit/engine/utils";
 import { makeBoutResult, makeBoutWorld } from "@tests/helpers/boutTestHelpers";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { BashoName, BoutResult, BashoState, MatchSchedule } from "@/engine/types/basho";
+import type { PbpTag } from "@/engine/bout/narrative/pbpTypes";
+import type { InjuryBodyArea } from "@/engine/health/BodyDefinitions";
 import type { WorldState as FullWorld } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 
@@ -39,8 +41,8 @@ function narrate(
   return result;
 }
 
-const tagged = (r: BoutResult, tag: string) =>
-  (r.pbpLines ?? []).filter((l) => l.tags?.includes(tag as never)).map((l) => l.text);
+const tagged = (r: BoutResult, tag: PbpTag) =>
+  (r.pbpLines ?? []).filter((l) => l.tags?.includes(tag)).map((l) => l.text);
 
 const interviewLines = (r: BoutResult) =>
   (r.pbpLines ?? []).filter((l) => l.phase === "interview").map((l) => l.text);
@@ -89,7 +91,7 @@ describe("post_bout.henka_dignity", () => {
     const east = mockRikishi("r-east", {
       rank: "yokozuna",
       division: "makuuchi",
-      stats: { speed: 80 } as never,
+      stats: { speed: 80 },
     });
     const west = mockRikishi("r-west", { rank: "maegashira", division: "makuuchi" });
     const world = makeBoutWorld(east, west) as FullWorld;
@@ -161,13 +163,12 @@ describe("post_bout.pull_charm", () => {
 
 // ─── N3: lower-body injury commentary ────────────────────────────────────────
 
-const lowerInjury = (area: string) =>
-  ({
-    type: "sprain",
-    severity: "moderate",
-    location: area,
-    weeksRemaining: 2,
-  }) as never;
+const lowerInjury = (area: InjuryBodyArea): NonNullable<Rikishi["injuryStatus"]> => ({
+  type: "sprain",
+  severity: "moderate",
+  location: area,
+  weeksRemaining: 2,
+});
 
 describe("pre_bout.hurt_lower_body", () => {
   it("fires when an entered rikishi carries a knee injury", () => {
@@ -210,7 +211,7 @@ describe("post_bout.limp_away", () => {
       west,
       world,
       makeBoutResult({
-        inBoutInjury: { rikishiId: "r-west", severity: "moderate", area: "knee" } as never,
+        inBoutInjury: { rikishiId: "r-west", severity: "moderate", area: "knee", triggerEvent: "bout" },
       })
     );
     expect(tagged(result, "limp_away").length).toBeGreaterThan(0);
@@ -225,7 +226,7 @@ describe("post_bout.limp_away", () => {
       west,
       world,
       makeBoutResult({
-        inBoutInjury: { rikishiId: "r-west", severity: "moderate", area: "wrist" } as never,
+        inBoutInjury: { rikishiId: "r-west", severity: "moderate", area: "wrist", triggerEvent: "bout" },
       })
     );
     expect(tagged(result, "limp_away")).toEqual([]);

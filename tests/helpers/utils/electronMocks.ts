@@ -39,8 +39,7 @@ export function mockElectronAPI(opts?: {
     size: vi.fn(() => Promise.resolve(Object.keys(backing).length)),
   };
 
-  const win = globalThis as unknown as Record<string, unknown>;
-  win.__ELECTRON__ = true;
+  Reflect.set(globalThis, "__ELECTRON__", true);
   const electronCustom = {
     fs: fsMock,
     appPath: appPathMock,
@@ -49,7 +48,7 @@ export function mockElectronAPI(opts?: {
     set: vi.fn().mockReturnValue(undefined),
     delete: vi.fn().mockReturnValue(undefined),
   };
-  win.electronCustom = electronCustom;
+  Reflect.set(globalThis, "electronCustom", electronCustom);
   return { fs: fsMock, appPath: appPathMock, storage: storageMock, electronCustom };
 }
 

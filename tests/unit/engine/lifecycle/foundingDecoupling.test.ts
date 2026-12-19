@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import type { MyosekiMarket } from "@/engine/types/myoseki";
 import {
   processRetireeOyakataConversion,
   evaluateFoundingEligibility,
@@ -24,8 +25,8 @@ import {
  */
 
 /** 105 held shares — nothing available, nothing mintable. */
-function saturatedMarket() {
-  const stocks: Record<string, unknown> = {};
+function saturatedMarket(): MyosekiMarket {
+  const stocks: MyosekiMarket["stocks"] = {};
   for (let i = 0; i < MYOSEKI_TOTAL_COUNT; i++) {
     stocks[`MY-held-${i}`] = {
       id: `MY-held-${i}`,
@@ -36,7 +37,7 @@ function saturatedMarket() {
       status: "held",
     };
   }
-  return { stocks, history: [] } as never;
+  return { stocks, history: [] };
 }
 
 /** N makuuchi basho entries — enough to clear the 60-basho founding bar. */
@@ -70,8 +71,8 @@ function eligibleVeteran(id: string) {
     birthYear: 1980,
     careerWins: 430,
     nationality: "Japan",
-    careerHistory: makuuchiCareer(65) as never,
-    economics: { retirementFund: 250_000_000 } as never,
+    careerHistory: makuuchiCareer(65),
+    economics: { retirementFund: 250_000_000 },
   });
 }
 
@@ -125,8 +126,8 @@ describe("founding decoupling — saturated kabu no longer blocks the branch eva
       birthYear: 1980,
       careerWins: 430,
       nationality: "Japan",
-      careerHistory: makuuchiCareer(10) as never,
-      economics: { retirementFund: 250_000_000 } as never,
+      careerHistory: makuuchiCareer(10),
+      economics: { retirementFund: 250_000_000 },
     });
     const world = worldFor(retiree);
     const builder = createImpactBuilder("test");
@@ -191,7 +192,7 @@ describe("founding decoupling — saturated kabu no longer blocks the branch eva
         },
       },
       history: [],
-    } as never;
+    };
     const builder = createImpactBuilder("test");
 
     processRetireeOyakataConversion(world, retiree, builder);

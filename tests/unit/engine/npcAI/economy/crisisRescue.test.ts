@@ -13,6 +13,7 @@ import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { AgentDecisions } from "@/engine/npc/npcTypes";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { WorldState } from "@/engine/types/world";
+import { mockOyakata } from "@tests/unit/engine/utils";
 
 function baseDecisions(): AgentDecisions {
   return {
@@ -38,14 +39,13 @@ function desperateWorld(): { world: WorldState; oya: Oyakata } {
   const h = MockFactory.createHeya("h1", { oyakataId: "o1", runwayBand: "desperate" });
   h.funds = -8_000_000;
   world.heyas.set("h1", h);
-  const oya = {
-    id: "o1",
+  const oya = mockOyakata("o1", {
     heyaId: "h1",
     archetype: "traditionalist",
     traits: { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 },
     shikona: "Oya",
     name: "Oya",
-  } as unknown as Oyakata;
+  });
   world.oyakata.set("o1", oya);
   return { world, oya };
 }

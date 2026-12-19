@@ -4,23 +4,22 @@ import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { makeMockWorld } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 import type { Sponsor, SponsorRelationship, SponsorPool } from "@/engine/types/sponsors";
+import { MockFactory } from "@tests/helpers/utils/MockFactory";
 
 function makeSponsor(strength: 1 | 2 | 3 | 4 | 5 = 3): Sponsor {
-  const rel: SponsorRelationship = {
-    relId: "rel1",
+  const rel: SponsorRelationship = MockFactory.createSponsorRelationship("rel1", {
     sponsorId: "s1",
     targetType: "heya",
     targetId: "h1",
-    role: "primary",
+    role: "benefactor",
     strength,
     startedAtTick: 48,
     endsAtTick: 100,
-  } as unknown as SponsorRelationship;
-  return {
-    sponsorId: "s1",
+  });
+  return MockFactory.createSponsor("s1", {
     displayName: "Test Sponsor",
-    category: "regional",
-    tier: "silver",
+    category: "local_business",
+    tier: "T2",
     prestigeAffinity: 50,
     loyalty: 50,
     scandalTolerance: 50,
@@ -31,10 +30,10 @@ function makeSponsor(strength: 1 | 2 | 3 | 4 | 5 = 3): Sponsor {
     lastSeenTick: 0,
     originRegionId: "r1",
     industryTag: "tech",
-    toneTag: "classic",
+    toneTag: "traditional",
     active: true,
     relationships: [rel],
-  } as unknown as Sponsor;
+  });
 }
 
 function makeSponsorWorld(strength: 1 | 2 | 3 | 4 | 5 = 3): WorldState {

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, waitFor } from "@testing-library/react";
+import { assertDefined } from "@tests/helpers/assertions";
 
 vi.mock("@/state/game/useGame", () => ({
   useGame: vi.fn(() => ({
@@ -143,42 +144,36 @@ describe("routes lazy loading — Suspense fallback for MainMenu, NewGameWizard,
   });
 
   it("MainMenu route uses a function component (not a direct component reference)", () => {
-    const route = router.routesById["/main-menu"] as unknown as {
-      options: { component: unknown };
-    };
+    const route = router.routesById["/main-menu"]
     expect(route).toBeDefined();
     expect(typeof route.options.component).toBe("function");
   });
 
   it("NewGameWizard route uses a function component (not a direct component reference)", () => {
-    const route = router.routesById["/new-game"] as unknown as {
-      options: { component: unknown };
-    };
+    const route = router.routesById["/new-game"]
     expect(route).toBeDefined();
     expect(typeof route.options.component).toBe("function");
   });
 
   it("Dashboard route uses a function component (not a direct component reference)", () => {
-    const route = router.routesById["/dashboard"] as unknown as {
-      options: { component: unknown };
-    };
+    const route = router.routesById["/dashboard"]
     expect(route).toBeDefined();
     expect(typeof route.options.component).toBe("function");
   });
 
   it("MainMenu component renders inside a Suspense boundary", async () => {
-    const route = router.routesById["/main-menu"] as unknown as {
-      options: { component: () => React.ReactElement };
-    };
-    const result = route.options.component();
+    const route = router.routesById["/main-menu"]
+    const component = route.options.component;
+    assertDefined(component, "main-menu route component");
+    const result = (component as (props?: unknown) => React.ReactElement)({});
     expect(result.type).toBe((await import("react")).Suspense);
   });
 
   it("Dashboard component renders inside a world-guarded Suspense boundary", async () => {
-    const route = router.routesById["/dashboard"] as unknown as {
-      options: { component: () => React.ReactElement };
-    };
-    const result = route.options.component();
+    const route = router.routesById["/dashboard"]
+    const component = route.options.component;
+    assertDefined(component, "dashboard route component");
+    const result = (component as (props?: unknown) => React.ReactElement)({});
     // Dashboard is world-gated: RequireWorld wraps the lazy Suspense boundary
     // so a cold boot restores the autosave instead of rendering a blank page.
     const { RequireWorld } = await import("@/components/app-shell/RequireWorld");

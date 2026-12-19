@@ -32,9 +32,10 @@ import type { WorldState } from "@/engine/types/world";
 import { gameReducer } from "@/state/game/gameReducer";
 import * as actions from "@/state/game/gameActions";
 import type { GameState } from "@/state/game/gameTypes";
+import { mockWorker } from "@tests/helpers/utils/mockWorker";
+import { mockGameState } from "@tests/helpers/utils/mockGameContext";
 
-const workerPostMessage = vi.fn();
-const fakeWorker = { postMessage: workerPostMessage } as unknown as Worker;
+const { worker: fakeWorker, postMessage: workerPostMessage } = mockWorker();
 
 function sentCommands(): EngineCommand[] {
   return workerPostMessage.mock.calls.map(([cmd]) => cmd as EngineCommand);
@@ -156,11 +157,11 @@ describe("V22-02 — world-sync requests survive pendingTick", () => {
 
   it("SYNC_WORLD bumps uiWorldRevision and leaves world + phase untouched", () => {
     const world = MockFactory.createWorld();
-    const state = {
+    const state = mockGameState({
       uiWorldRevision: 3,
       phase: "interim",
       world,
-    } as unknown as GameState;
+    });
     const next = gameReducer(state, actions.syncWorld());
     expect(next.uiWorldRevision).toBe(4);
     expect(next.world).toBe(world);

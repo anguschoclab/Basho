@@ -2,30 +2,16 @@ import { vi, describe, it, expect, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { StableStatsTable } from "@/components/stable/StableStatsTable";
 import type { UIRikishi } from "@/presenters/rikishi/types";
+import { makeUIRikishi } from "@tests/helpers/utils/makeUIRikishi";
 
 vi.mock("@tanstack/react-router", async () =>
   (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
 );
 
-function makeUIRikishi(overrides: Partial<UIRikishi> = {}): UIRikishi {
-  return {
-    id: "r1",
-    shikona: "TestRikishi",
-    division: "makuuchi",
-    careerWins: 10,
-    careerLosses: 5,
-    winPercentage: 0.667,
-    streak: 3,
-    streakLabel: "W3",
-    avgRankLabel: "M1",
-    currentBashoRecord: "8-7",
-    ...overrides,
-  } as unknown as UIRikishi;
-}
 
 function makeMultiRikishi(): UIRikishi[] {
   return [
-    {
+    makeUIRikishi({
       id: "r1",
       shikona: "Alpha",
       division: "makuuchi",
@@ -36,8 +22,8 @@ function makeMultiRikishi(): UIRikishi[] {
       streakLabel: "W3",
       avgRankLabel: "M1",
       currentBashoRecord: "8-7",
-    },
-    {
+    }),
+    makeUIRikishi({
       id: "r2",
       shikona: "Bravo",
       division: "juryo",
@@ -48,8 +34,8 @@ function makeMultiRikishi(): UIRikishi[] {
       streakLabel: "L2",
       avgRankLabel: "J1",
       currentBashoRecord: "5-10",
-    },
-    {
+    }),
+    makeUIRikishi({
       id: "r3",
       shikona: "Charlie",
       division: "makushita",
@@ -60,8 +46,8 @@ function makeMultiRikishi(): UIRikishi[] {
       streakLabel: "-",
       avgRankLabel: "Ms1",
       currentBashoRecord: "3-2",
-    },
-  ] as unknown as UIRikishi[];
+    }),
+  ];
 }
 
 function getCellText(container: HTMLElement, cellIndex: number): string[] {
@@ -282,7 +268,7 @@ describe("StableStatsTable", () => {
     it("clicking 'lower' filter shows non-makuuchi/juryo/makushita rikishi", () => {
       const lowerRikishi = [
         ...makeMultiRikishi(),
-        {
+        makeUIRikishi({
           id: "r4",
           shikona: "Delta",
           division: "sandanme",
@@ -293,7 +279,7 @@ describe("StableStatsTable", () => {
           streakLabel: "-",
           avgRankLabel: "Sd1",
           currentBashoRecord: "1-1",
-        } as unknown as UIRikishi,
+        }),
       ];
       const { container } = render(<StableStatsTable rikishiList={lowerRikishi} />);
       clickFilterBadge(container, "lower");

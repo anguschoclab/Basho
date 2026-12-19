@@ -2,14 +2,14 @@ import { describe, it, expect } from "vitest";
 import { resolveCandidateSuitor } from "@/engine/generation/TalentPoolOffers";
 import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import type { TalentCandidate } from "@/engine/types/talent";
+import type { TalentCandidate, SuitorRef } from "@/engine/types/talent";
 import type { WorldState } from "@/engine/types/world";
+import { buildCombatProfile } from "@/engine/bout/archetype";
 
-type Suitor = { heyaId: string; interestBand: string; offerType: string; deadlineWeek: number };
+type Suitor = SuitorRef;
 
 function inTalksCandidate(suitors: Suitor[]): TalentCandidate {
-  return {
-    candidateId: "c1",
+  return MockFactory.createCandidate("c1", {
     personId: "c1",
     name: "Test Prospect",
     originRegion: "Japan",
@@ -17,7 +17,7 @@ function inTalksCandidate(suitors: Suitor[]): TalentCandidate {
     visibilityBand: "public",
     reputationSeed: 60,
     tags: [],
-    combatProfile: { archetype: "hybrid" },
+    combatProfile: buildCombatProfile("hybrid"),
     availabilityState: "in_talks",
     competingSuitors: suitors,
     birthYear: 2008,
@@ -26,7 +26,7 @@ function inTalksCandidate(suitors: Suitor[]): TalentCandidate {
     weightPotentialKg: 100,
     talentSeed: 50,
     temperament: { discipline: 50, volatility: 50 },
-  } as unknown as TalentCandidate;
+  });
 }
 
 function worldWith(opts: {
@@ -112,11 +112,11 @@ describe("resolveCandidateSuitor — P4 sign-chance resolution", () => {
     weak.rikishiIds = ["fw"];
     world.rikishi.set(
       "fs",
-      MockFactory.createRikishi("fs", { heyaId: "strong", nationality: "Mongolia" }) as never
+      MockFactory.createRikishi("fs", { heyaId: "strong", nationality: "Mongolia" })
     );
     world.rikishi.set(
       "fw",
-      MockFactory.createRikishi("fw", { heyaId: "weak", nationality: "Mongolia" }) as never
+      MockFactory.createRikishi("fw", { heyaId: "weak", nationality: "Mongolia" })
     );
     const result = resolveCandidateSuitor(world, foreign);
     expect(result.signed).toBe(false);

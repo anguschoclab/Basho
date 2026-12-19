@@ -3,6 +3,7 @@ import React from "react";
 import { render, screen } from "@testing-library/react";
 import { HoshitoriChart } from "@/components/basho/HoshitoriChart";
 import type { MatchSchedule } from "@/engine/types/basho";
+import { makeBoutResult } from "@tests/helpers/boutTestHelpers";
 
 function makeMatch(
   day: number,
@@ -16,20 +17,13 @@ function makeMatch(
     eastRikishiId: east,
     westRikishiId: west,
     result: result
-      ? ({
+      ? makeBoutResult({
           winnerRikishiId: "r1",
           loserRikishiId: "opp",
           winner: "east",
           kimarite: "yorikiri",
-          isKinboshi: false,
-          log: [],
-          kenshoEnvelopes: 0,
-          momentumScore: 0,
-          inBoutInjury: null,
-          isTimeout: false,
-          upset: false,
           ...result,
-        } as never)
+        })
       : undefined,
   };
 }

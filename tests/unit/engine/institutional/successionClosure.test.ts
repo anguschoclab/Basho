@@ -16,12 +16,12 @@ import type { Oyakata } from "@/engine/types/oyakata";
 import type { Heya } from "@/engine/types/heya";
 import { SUCCESSION_CLOSURE_SANCTION_WEEKS } from "@/constants/engine/succession";
 import { HEYA_FLOOR, MERGER_THRESHOLD } from "@/constants/engine/economic";
+import { mockOyakata } from "@tests/unit/engine/utils";
 
 const TRAITS = { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 };
 
 function agingOyakata(id: string, heyaId: string): Oyakata {
-  return {
-    id,
+  return mockOyakata(id, {
     heyaId,
     archetype: "traditionalist",
     traits: { ...TRAITS },
@@ -38,7 +38,7 @@ function agingOyakata(id: string, heyaId: string): Oyakata {
       majorScandals: 0,
       forcedMergers: 0,
     },
-  } as unknown as Oyakata;
+  });
 }
 
 /** Jonidan roster filler — counts toward roster size but never an eligible heir. */

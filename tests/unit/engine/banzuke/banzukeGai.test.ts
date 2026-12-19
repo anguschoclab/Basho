@@ -11,6 +11,7 @@ import { mockRikishi, makeMockBasho, makeMockWorld } from "@tests/unit/engine/ut
 import type { BanzukeEntry, BashoPerformance } from "@/engine/types/banzuke";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
+import { makeBoutResult } from "@tests/helpers/boutTestHelpers";
 
 function buildJonokuchiField(list: Rikishi[]): {
   world: WorldState;
@@ -145,13 +146,13 @@ describe("§3 Banzuke-gai (off-banzuke)", () => {
           eastRikishiId: "jk-bg",
           westRikishiId: "jk-1",
           isMaezumoBout: true,
-          result: {
+          result: makeBoutResult({
             boutId: "mz-3",
             winner: "east",
             winnerRikishiId: "jk-bg",
             loserRikishiId: "jk-1",
             kimarite: "yorikiri",
-          } as never,
+          }),
         },
       ],
     });

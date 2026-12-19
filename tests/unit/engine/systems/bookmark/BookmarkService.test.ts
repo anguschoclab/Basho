@@ -1,28 +1,17 @@
 import { describe, it, expect } from "vitest";
 import { addBookmark, removeBookmark } from "@/engine/bookmark/BookmarkService";
 import type { WorldState } from "@/engine/types/world";
+import { makeMockWorld } from "@tests/unit/engine/utils";
 
 function makeWorld(): WorldState {
-  return {
+  return makeMockWorld({
     id: "test-world",
     seed: "test-seed",
     year: 2025,
     week: 1,
     dayIndexGlobal: 0,
     cyclePhase: "interim",
-    heyas: new Map(),
-    rikishi: new Map(),
-    historicalRikishi: new Map(),
-    activeRikishiIds: new Set(),
-    oyakata: new Map(),
-    staff: new Map(),
-    meta: { tone: "classic", drift: {} },
-    events: { log: [], counter: 0 },
-    history: { records: {} } as unknown as WorldState["history"],
-    runtime: {},
-    recruitment: {},
-    settings: { archiveMode: "standard" },
-  } as unknown as WorldState;
+  });
 }
 
 function getBookmarksFromImpact(impact: { recruitmentUpdates?: any }): any[] {
@@ -48,7 +37,7 @@ describe("BookmarkService determinism", () => {
       recruitment: {
         ...world.recruitment,
         playerKnowledge: {
-          bookmarks: getBookmarksFromImpact(impact1) as never,
+          bookmarks: getBookmarksFromImpact(impact1),
         },
       },
     };
@@ -65,7 +54,7 @@ describe("BookmarkService determinism", () => {
       recruitment: {
         ...world.recruitment,
         playerKnowledge: {
-          bookmarks: getBookmarksFromImpact(impact1) as never,
+          bookmarks: getBookmarksFromImpact(impact1),
         },
       },
     };
@@ -87,7 +76,7 @@ describe("BookmarkService determinism", () => {
           bookmarks: [
             ...getBookmarksFromImpact(impact1),
             ...getBookmarksFromImpact(impact2),
-          ] as never,
+          ],
         },
       },
     };

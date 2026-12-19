@@ -227,7 +227,7 @@ describe("generateBoutNarrative — tournament day context (T18)", () => {
         ["r-east", { wins: 6, losses: 1 }],
         ["r-west", { wins: 4, losses: 3 }],
         ["r-other", { wins: 6, losses: 1 }],
-      ]) as never,
+      ]),
     });
     const world = makeBoutWorld(east, west, { currentBasho: basho });
     world.rikishi.set(third.id, third);

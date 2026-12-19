@@ -11,6 +11,7 @@ import { GameContext, type GameContextValue } from "@/state/game/gameContextInst
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 // ── Mock TanStack Router Link ─────────────────────────────
 // Render a real <a> so we can inspect props and fire events.
@@ -193,7 +194,7 @@ describe("sanitizeId security hardening", () => {
   });
 
   it("handles null id without crashing or linking", () => {
-    render(<ClickableName type="rikishi" id={null as unknown as string} name="Test" />);
+    render(<ClickableName type="rikishi" id={malformedInput<string>(null, "component must handle null ids from unresolved entities")} name="Test" />);
     expect(screen.queryByTestId("router-link")).toBeNull();
     expect(screen.getByText("Test")).toBeTruthy();
   });

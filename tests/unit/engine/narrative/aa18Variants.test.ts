@@ -6,7 +6,8 @@ import { describe, it, expect, beforeAll } from "vitest";
 import { BardEngine } from "@/engine/bard/BardEngine";
 import { PostBashoPressService } from "@/engine/narrative/PostBashoPressService";
 import { generateRetirementNarrative } from "@/engine/lifecycle/retirementNarrative";
-import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld, mockRikishi, makeMockBasho } from "@tests/unit/engine/utils";
+import { makeBoutResult } from "@tests/helpers/boutTestHelpers";
 
 beforeAll(async () => {
   await BardEngine.loadDomains();
@@ -43,13 +44,13 @@ describe("counterfactual_contender", () => {
       ]),
       year: 2025,
       activeRikishiIds: new Set(["champ", "cf1"]),
-      currentBasho: {
+      currentBasho: makeMockBasho({
         reenteredOnDay: { cf1: 6 },
         matches: [
-          { day: 7, result: { loserRikishiId: "someone-else" } },
-          { day: 10, result: { loserRikishiId: "another" } },
+          { boutId: "m7", day: 7, eastRikishiId: "e7", westRikishiId: "w7", result: makeBoutResult({ loserRikishiId: "someone-else" }) },
+          { boutId: "m10", day: 10, eastRikishiId: "e10", westRikishiId: "w10", result: makeBoutResult({ loserRikishiId: "another" }) },
         ],
-      } as never,
+      }),
     });
     const lines = PostBashoPressService.generatePressConference(world, baseCtx);
     expect(lines.some((l) => /slipped away|cost me the race/i.test(l.text))).toBe(true);
@@ -70,10 +71,10 @@ describe("counterfactual_contender", () => {
       ]),
       year: 2025,
       activeRikishiIds: new Set(["champ", "cf2"]),
-      currentBasho: {
+      currentBasho: makeMockBasho({
         reenteredOnDay: { cf2: 6 },
-        matches: [{ day: 12, result: { loserRikishiId: "cf2" } }],
-      } as never,
+        matches: [{ boutId: "m12", day: 12, eastRikishiId: "e12", westRikishiId: "w12", result: makeBoutResult({ loserRikishiId: "cf2" }) }],
+      }),
     });
     const lines = PostBashoPressService.generatePressConference(world, baseCtx);
     // Counterfactual phrasing only — the champion's boilerplate can say "injury".

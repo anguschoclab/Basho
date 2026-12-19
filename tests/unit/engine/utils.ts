@@ -10,9 +10,10 @@ type Style = "oshi" | "yotsu" | "hybrid";
 import type { WorldState } from "@/engine/types/world";
 import type { BashoResult, BashoState, BoutResult } from "@/engine/types/basho";
 import type { Heya } from "@/engine/types/heya";
-import type { CareerSnapshot } from "@/engine/types/history";
+import type { RetiredRikishiSummary,  CareerSnapshot } from "@/engine/types/history";
 import type { EngineEvent } from "@/engine/types/events";
 import type { Oyakata } from "@/engine/types/oyakata";
+import type { EngineStateV2, PhysicalBody, PushBattleState } from "@/engine/types/combat-spatial";
 import type { PerceptionSnapshot, RikishiPerception } from "@/engine/npc/perception";
 import type { TalentCandidate, TalentPoolType, TalentPoolWorldState } from "@/engine/types/talent";
 import type { HeyaBrandIdentity, KeshoMawashi, YokozunaTsuna } from "@/engine/types/keshoMawashi";
@@ -326,6 +327,37 @@ export function mockOyakata(
   } as Oyakata;
 
   return mergeFixture<Oyakata>(base, overrides);
+}
+
+/** Canonical compact retired-rikishi archive entry — the full honest shape
+ * production writes at archival time. Sparse-literal probes that omitted the
+ * career aggregates were testing states production never produces. */
+export function mockRetiredSummary(
+  id: string,
+  overrides: FixtureOverrides<RetiredRikishiSummary> = {}
+): RetiredRikishiSummary {
+  const base = {
+    id,
+    shikona: `Retired ${id}`,
+    birthYear: 1970,
+    heyaId: "h1",
+    careerWins: 300,
+    careerLosses: 200,
+    yushoCount: 1,
+    junYushoCount: 2,
+    sanshoCount: 3,
+    kinboshiCount: 1,
+    totalEarnings: 1000000,
+    peakRank: "maegashira",
+    peakRankYear: 2000,
+    peakDivision: "makuuchi",
+    retirementYear: 2010,
+    retirementReason: "age",
+    isRetired: true,
+    isSummary: true,
+    yearlyAggregates: [],
+  } as RetiredRikishiSummary;
+  return mergeFixture<RetiredRikishiSummary>(base, overrides);
 }
 
 // ── WorldState ─────────────────────────────────────────────────────────────
@@ -825,5 +857,130 @@ export function mockTalentPoolState(
       university: makePool("uni", "university"),
       foreign: makePool("foreign", "foreign"),
     },
+  };
+}
+
+/**
+ * scriptedRng — a SeededRNG test double whose `next()` returns the given
+ * values in order, then repeats the final value. Use when a test must force
+ * a specific branch of rng-driven logic (injury severity tiers, weighted
+ * picks) rather than merely needing determinism — prefer a real
+ * `new SeededRNG(seed)` whenever any sequence will do.
+ *
+ * SEAM-CAST DOCUMENTATION: the single `as unknown as SeededRNG` below is the
+ * sanctioned seam — the double implements only the surface the system under
+ * test consumes (`next`, plus `nextInt`/`fork` derived from it), not the full
+ * class. Centralized here so individual tests never carry the cast.
+ */
+export function scriptedRng(values: number[], opts: { intValues?: number[] } = {}): SeededRNG {
+  if (values.length === 0) throw new Error("scriptedRng requires at least one value");
+  let idx = 0;
+  const next = (): number => {
+    const v = values[Math.min(idx, values.length - 1)];
+    idx += 1;
+    return v;
+  };
+  // When intValues is supplied, int() is scripted directly on its own cursor —
+  // the axis name-picker/index-selection tests script. Otherwise int() keeps
+  // the faithful production derivation from next().
+  let intIdx = 0;
+  const intScripted = opts.intValues
+    ? (): number => {
+        const vals = opts.intValues as number[];
+        const v = vals[Math.min(intIdx, vals.length - 1)];
+        intIdx += 1;
+        return v;
+      }
+    : undefined;
+  let uuidCounter = 0;
+  const double = {
+    seed: "scripted",
+    next,
+    int: intScripted ?? ((min: number, max: number): number =>
+      Math.floor(next() * (max - min + 1)) + min),
+    bool: (p: number = 0.5): boolean => next() < p,
+    pick: <T>(arr: T[]): T => arr[Math.floor(next() * arr.length)],
+    shuffle: <T>(arr: T[]): T[] => {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(next() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    },
+    uuid: (prefix: string): string => {
+      uuidCounter += 1;
+      return `${prefix}-scripted-${uuidCounter}`;
+    },
+  };
+  return double as unknown as SeededRNG;
+}
+
+/**
+ * makePhysicalBody — canonical honest PhysicalBody with neutral sparring
+ * defaults. Every key required by the physics interface is present.
+ */
+export function makePhysicalBody(
+  overrides: Partial<PhysicalBody> = {}
+): PhysicalBody {
+  return {
+    x: 0,
+    z: 0,
+    facingAngle: 0,
+    mass: 130,
+    cogHeight: 1.0,
+    cogOffset: 0,
+    footSpread: 0.5,
+    leadingFootX: 0,
+    velocityX: 0,
+    velocityZ: 0,
+    isFalling: false,
+    boutFatigue: 0,
+    ...overrides,
+  };
+}
+
+/**
+ * makeEngineStateV2 — canonical honest bout-physics state. Defaults to the
+ * simplest real phase (`approach`) with two neutral bodies and no grips;
+ * override whatever the physics step under test actually reads.
+ */
+export function makeEngineStateV2(
+  overrides: FixtureOverrides<EngineStateV2> = {}
+): EngineStateV2 {
+  const base: EngineStateV2 = {
+    tick: 0,
+    phase: { tag: "approach" },
+    east: makePhysicalBody(),
+    west: makePhysicalBody(),
+    grappleState: {
+      east: { rightHand: "outside", leftHand: "outside", depth: "standard" },
+      west: { rightHand: "outside", leftHand: "outside", depth: "standard" },
+      gripAdvantage: "neutral",
+    },
+    tachiaiWinner: "east",
+    momentumScore: 0,
+    prevDominantSide: null,
+    inBoutInjury: null,
+  };
+  return mergeFixture<EngineStateV2>(base, overrides);
+}
+
+/** makePushBattleState — canonical neutral push-battle state (all zeros). */
+export function makePushBattleState(
+  overrides: Partial<PushBattleState> = {}
+): PushBattleState {
+  return {
+    contestLine: 0,
+    eastForce: 0,
+    westForce: 0,
+    eastLeadFoot: 0,
+    westLeadFoot: 0,
+    eastMomentum: 0,
+    westMomentum: 0,
+    eastLateral: 0,
+    westLateral: 0,
+    eastLateralMomentum: 0,
+    westLateralMomentum: 0,
+    ...overrides,
   };
 }

@@ -4,7 +4,7 @@ import { render, cleanup } from "@testing-library/react";
 import { StableWidget } from "@/components/dashboard/StableWidget";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import * as GameContext from "@/state/game/useGame";
-import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { mockOyakata, makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
@@ -50,13 +50,12 @@ function worldWithCareer(opts: {
     politicalCapital: opts.playerCapital ?? 50,
     reputation: 50,
   });
-  me.oyakataId = "o-me" as never;
+  me.oyakataId = "o-me";
   me.consecutiveUnderperformanceBasho = opts.underperformanceBasho ?? 0;
-  world.heyas.set("h-me" as never, me);
+  world.heyas.set("h-me", me);
   world.oyakata.set(
-    "o-me" as never,
-    {
-      id: "o-me",
+    "o-me",
+    mockOyakata("o-me", {
       heyaId: "h-me",
       tenure: {
         startedYear: 2025,
@@ -69,10 +68,10 @@ function worldWithCareer(opts: {
         boardSeatsWon: 0,
         ...opts.tenure,
       },
-    } as unknown as Oyakata
+    })
   );
   for (const [id, cap] of opts.others ?? []) {
-    world.heyas.set(id as never, makeMockHeya(id, { politicalCapital: cap, reputation: 0 }));
+    world.heyas.set(id, makeMockHeya(id, { politicalCapital: cap, reputation: 0 }));
   }
   return world;
 }
@@ -112,7 +111,7 @@ describe("StableWidget CareerLine", () => {
     });
     // The rival must also out-score the chairman consensus (rep + polCap +
     // 2×yearsInCharge) — a bare-capital rival loses the internal pick.
-    const rival = world.heyas.get("h-strong" as never);
+    const rival = world.heyas.get("h-strong");
     if (rival) rival.reputation = 95;
     const { getByText } = renderWidget(world);
     expect(getByText(/JSA Board #2/)).toBeTruthy();

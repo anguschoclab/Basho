@@ -1,10 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { assignDohyoIriStyle } from "@/engine/governance/ceremonies/dohyoIri";
 import type { Rikishi } from "@/engine/types/rikishi";
+import { mockRikishi } from "@tests/unit/engine/utils";
+import type { Rank } from "@/engine/types/banzuke";
 
-function makeRikishi(id: string, rank: string = "ozeki"): Rikishi {
-  return {
-    id,
+function makeRikishi(id: string, rank: Rank = "ozeki"): Rikishi {
+  return mockRikishi(id, {
     shikona: `Rikishi ${id}`,
     rank,
     division: "makuuchi",
@@ -18,7 +19,7 @@ function makeRikishi(id: string, rank: string = "ozeki"): Rikishi {
       balance: 50,
       stamina: 50,
     },
-  } as unknown as Rikishi;
+  });
 }
 
 describe("Dohyo-iri ceremony style assignment", () => {

@@ -23,7 +23,7 @@ function playerWorld(overrides: {
     rikishiIds: rosterIds,
     ichimon: "Dewanoumi",
     welfareState: overrides.sanctioned
-      ? ({ complianceState: "sanctioned", weeksInState: 30 } as never)
+      ? { complianceState: "sanctioned", weeksInState: 30, welfareRisk: 0, activeDiet: "maintenance" }
       : undefined,
   });
   const rikishi = new Map(

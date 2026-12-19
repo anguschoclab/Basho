@@ -12,6 +12,7 @@ import {
 } from "@/engine/matchmaking/swissCore";
 import { rankSeniority } from "@/constants/engine/rankDisplay";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import type { Rank } from "@/engine/types/banzuke";
 
 describe("swissCore export surface", () => {
   it("exports the unified ordinal and pairing machinery", () => {
@@ -23,8 +24,8 @@ describe("swissCore export surface", () => {
 });
 
 describe("swissBanzukeOrdinal goldens", () => {
-  const mk = (rank: string, rankNumber: number, side: "east" | "west") =>
-    MockFactory.createRikishi({ id: "x", rank: rank as never, rankNumber, side });
+  const mk = (rank: Rank, rankNumber: number, side: "east" | "west") =>
+    MockFactory.createRikishi({ id: "x", rank, rankNumber, side });
 
   it("yokozuna east 1 is the lowest (highest-seniority) ordinal", () => {
     const y1e = swissBanzukeOrdinal(mk("yokozuna", 1, "east"));
@@ -33,7 +34,7 @@ describe("swissBanzukeOrdinal goldens", () => {
   });
 
   it("base equals rankSeniority × 100 across the hierarchy", () => {
-    for (const rank of ["yokozuna", "ozeki", "maegashira", "juryo", "makushita", "jonokuchi"]) {
+    for (const rank of ["yokozuna", "ozeki", "maegashira", "juryo", "makushita", "jonokuchi"] as Rank[]) {
       const ordinal = swissBanzukeOrdinal(mk(rank, 1, "east"));
       expect(ordinal - (1 * 2 + 0)).toBe(rankSeniority(rank) * 100);
     }

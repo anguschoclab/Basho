@@ -133,7 +133,7 @@ describe("evaluateNpcDegeiko — NPC initiation", () => {
     world.rikishi.set("r_b1", r1);
     world.rikishi.set("r_b2", r2);
     world.training.heyaStates = new Map([
-      ["heya_npc_b", { heyaId: "heya_npc_b", activeProfile: {} as never, focusSlots: [] }],
+      ["heya_npc_b", { heyaId: "heya_npc_b", activeProfile: { intensity: "balanced", focus: "neutral", styleBias: "neutral", recovery: "normal" }, focusSlots: [] }],
     ]);
 
     const impact = evaluateNpcDegeiko(world, "heya_npc_b");

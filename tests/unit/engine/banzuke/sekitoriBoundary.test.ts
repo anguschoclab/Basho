@@ -55,10 +55,10 @@ function buildWorld(entries: BanzukeEntry[]): WorldState {
     world.rikishi.set(
       e.rikishiId,
       mockRikishi(e.rikishiId, {
-        rank: e.position.rank as never,
-        rankNumber: e.position.rankNumber as never,
-        division: e.division as never,
-        side: e.position.side as never,
+        rank: e.position.rank,
+        rankNumber: e.position.rankNumber,
+        division: e.division,
+        side: e.position.side,
       })
     );
   }

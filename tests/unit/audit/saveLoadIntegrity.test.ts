@@ -45,6 +45,22 @@ function makeMockWorld() {
   return world;
 }
 
+function emptyRecordBoards() {
+  return {
+    careerWins: [],
+    makuuchiWins: [],
+    yusho: [],
+    consecutiveYusho: [],
+    kinboshi: [],
+    careerBouts: [],
+    makuuchiBouts: [],
+    consecutiveAppearances: [],
+    kinboshiConceded: [],
+    oldestMakuuchiKachiKoshi: [],
+    mostWinsInYear: [],
+  };
+}
+
 describe("L4.9: save/load integrity — serialization round-trip", () => {
   it("serialize → deserialize preserves world state", () => {
     const world = makeMockWorld();
@@ -127,7 +143,7 @@ describe("L4.9: save/load integrity — field parity", () => {
     // output (the tolerance-era serializer wrote undefined keys instead), so
     // instance-key comparison is meaningless — the codec spec is authoritative.
     const declared = interfaceFields("engine/types/save.ts", "SerializedWorldState");
-    const covered = new Set((worldCodec as unknown as { specKeys: readonly string[] }).specKeys);
+    const covered = new Set(worldCodec.specKeys);
 
     const missing = declared.filter((f) => !covered.has(f));
     expect(
@@ -141,15 +157,15 @@ describe("L4.9: save/load integrity — field parity", () => {
     const serialized = SerializationService.serializeWorld(world);
     const loaded = SerializationService.deserializeWorld(
       JSON.parse(JSON.stringify(serialized))
-    ) as unknown as Record<string, unknown>;
+    );
 
     // Any field serializeWorld writes but deserializeWorld never reads would
     // silently drop to undefined on load — the read-side twin of the
     // write-side parity check above. Only fields that actually carried a
     // serialized value can be checked; `undefined` fields strip from JSON.
-    const serializedRecord = serialized as unknown as Record<string, unknown>;
-    const dropped = Object.keys(serializedRecord).filter(
-      (k) => serializedRecord[k] !== undefined && loaded[k] === undefined
+    // Reflective key-walking uses Reflect.get — the typed honest primitive.
+    const dropped = Object.keys(serialized).filter(
+      (k) => Reflect.get(serialized, k) !== undefined && Reflect.get(loaded, k) === undefined
     );
     expect(dropped, `Serialized fields dropped by deserializeWorld: ${dropped.join(", ")}`).toEqual(
       []
@@ -194,14 +210,16 @@ describe("L4.9: save/load integrity — field parity", () => {
 
   it("rehydrates Map-typed fields as Maps, not records", () => {
     const world = makeMockWorld();
-    world.training.sparringPairs = new Map([["heya-0", { pairs: [] } as never]]);
+    world.training.sparringPairs = new Map([
+      ["heya-0", { heyaId: "heya-0", pairs: {} }],
+    ]);
 
     const loaded = SerializationService.deserializeWorld(
       JSON.parse(JSON.stringify(SerializationService.serializeWorld(world)))
     );
 
     expect(loaded.training.sparringPairs).toBeInstanceOf(Map);
-    expect(loaded.training.sparringPairs?.get("heya-0")).toEqual({ pairs: [] });
+    expect(loaded.training.sparringPairs?.get("heya-0")).toEqual({ heyaId: "heya-0", pairs: {} });
   });
 
   it("serializes history as a nested v1.12.0 segment with the ledger renamed", () => {
@@ -209,17 +227,28 @@ describe("L4.9: save/load integrity — field parity", () => {
     // Populate every history subfield — the codec omits absent optionals, so
     // key-presence assertions require the data to actually exist.
     world.history.ledger = [];
-    world.history.historyIndex = {} as never;
-    world.history.hallOfFame = {} as never;
+    world.history.historyIndex = {
+      version: "1.0.0",
+      bashoKeys: [],
+      basho: {},
+      banzukeByBasho: {},
+      rikishi: {},
+      lastSeenBashoForRikishi: {},
+    };
+    world.history.hallOfFame = { version: "1.0.0", inductees: [], inducted: {}, lastProcessedYear: 0 };
     world.history.awardLog = [];
     world.history.almanacSnapshots = [];
-    world.history.records = {} as never;
+    world.history.records = {
+      allTime: emptyRecordBoards(),
+      active: emptyRecordBoards(),
+    };
     world.history.globalKimariteStats = {};
     world.history.allTimeKimariteStats = {};
     world.history.allTimeKimariteByDivision = {};
-    world.history.objectivesState = {} as never;
-    world.history.achievements = {} as never;
-    const serialized = SerializationService.serializeWorld(world) as unknown as {
+    world.history.objectivesState = { active: [], history: [] };
+    world.history.achievements = [];
+    // Wire-format audit: the JSON object is what actually hits disk — walk it as such.
+    const serialized = JSON.parse(JSON.stringify(SerializationService.serializeWorld(world))) as {
       history?: Record<string, unknown>;
       historyIndex?: unknown;
       records?: unknown;

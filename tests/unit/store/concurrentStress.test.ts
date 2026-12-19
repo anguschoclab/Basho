@@ -10,6 +10,15 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { useGameStore } from "@/state/stores/gameStore";
 import { createWorldSyncState, toWorldSyncSnapshot } from "@/state/game/worldSyncMachine";
 
+/**
+ * SEAM DOCUMENTED: browser Worker objects cannot be constructed in the test
+ * environment. The store only consumes `postMessage`; this helper centralizes
+ * the single boundary conversion instead of scattering `as unknown as` casts.
+ */
+function asWorker(surface: unknown): Worker {
+  return surface as Worker;
+}
+
 describe("Concurrent stress test (D4.5)", () => {
   beforeEach(() => {
     useGameStore.setState({
@@ -24,7 +33,7 @@ describe("Concurrent stress test (D4.5)", () => {
     const mockPostMessage = vi.fn((msg: unknown) => {
       postedMessages.push(msg);
     });
-    const mockWorker = { postMessage: mockPostMessage } as unknown as Worker;
+    const mockWorker = asWorker({ postMessage: mockPostMessage });
     useGameStore.setState({
       worker: mockWorker,
       worldSync: toWorldSyncSnapshot(createWorldSyncState()),
@@ -55,7 +64,7 @@ describe("Concurrent stress test (D4.5)", () => {
     const mockPostMessage = vi.fn((msg: unknown) => {
       postedMessages.push(msg);
     });
-    const mockWorker = { postMessage: mockPostMessage } as unknown as Worker;
+    const mockWorker = asWorker({ postMessage: mockPostMessage });
 
     // Start with pendingTick true
     useGameStore.setState({
@@ -90,7 +99,7 @@ describe("Concurrent stress test (D4.5)", () => {
 
   it("rapid tick commands are serialized", () => {
     const mockPostMessage = vi.fn();
-    const mockWorker = { postMessage: mockPostMessage } as unknown as Worker;
+    const mockWorker = asWorker({ postMessage: mockPostMessage });
     useGameStore.setState({
       worker: mockWorker,
       worldSync: toWorldSyncSnapshot(createWorldSyncState()),

@@ -1,12 +1,12 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { mockBoutResult, mockRikishi } from "@tests/unit/engine/utils";
 import { makeBoutWorld } from "@tests/helpers/boutTestHelpers";
 import type { BoutResult, BashoName } from "@/engine/types/basho";
 
 function makeBoutResult(overrides: Partial<BoutResult> = {}): BoutResult {
-  return {
+  return mockBoutResult({
     boutId: "test-bout-replay",
     winner: "east",
     winnerRikishiId: "r-east",
@@ -31,7 +31,7 @@ function makeBoutResult(overrides: Partial<BoutResult> = {}): BoutResult {
     inBoutInjury: null,
     isTimeout: false,
     ...overrides,
-  } as unknown as BoutResult;
+  });
 }
 
 function getReplayLines(result: BoutResult) {

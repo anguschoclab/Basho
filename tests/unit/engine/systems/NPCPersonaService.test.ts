@@ -3,17 +3,16 @@ import {
   ensurePersonaForOyakata,
   getManagerPersona,
 } from "@/engine/npc/personas/NPCPersonaService";
-import { makeMockWorld, makeMockHeya, mockRikishi } from "@tests/unit/engine/utils";
+import { mockOyakata, makeMockWorld, makeMockHeya, mockRikishi } from "@tests/unit/engine/utils";
 import type { Oyakata } from "@/engine/types/oyakata";
 
 function makeOyakataWithoutPersona(): Oyakata {
-  return {
-    id: "o1",
+  return mockOyakata("o1", {
     heyaId: "h1",
-    archetype: "mentor",
+    archetype: "nurturer",
     traits: { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 },
     // quirks and managerFlags intentionally undefined
-  } as unknown as Oyakata;
+  });
 }
 
 describe("Bug R: ensurePersonaForOyakata does not mutate input oyakata", () => {
@@ -63,12 +62,11 @@ describe("Bug R: ensurePersonaForOyakata does not mutate input oyakata", () => {
 describe("getManagerPersona — styleBias is a valid StyleBias value", () => {
   it("returns a styleBias that is one of oshi/yotsu/neutral", () => {
     const heya = makeMockHeya("h1", { oyakataId: "o1", rikishiIds: ["r1", "r2"] });
-    const oyakata: Oyakata = {
-      id: "o1",
+    const oyakata: Oyakata = mockOyakata("o1", {
       heyaId: "h1",
-      archetype: "mentor",
+      archetype: "nurturer",
       traits: { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 },
-    } as unknown as Oyakata;
+    });
 
     const r1 = mockRikishi("r1", { heyaId: "h1", style: "oshi" });
     const r2 = mockRikishi("r2", { heyaId: "h1", style: "oshi" });

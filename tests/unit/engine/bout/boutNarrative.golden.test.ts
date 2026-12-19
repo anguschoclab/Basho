@@ -113,7 +113,7 @@ describe("generateBoutNarrative — golden master", () => {
             area: "knee",
             severity: "moderate",
             triggerEvent: "twist",
-          } as never,
+          },
         }),
         mockRikishi("r-east"),
         mockRikishi("r-west"),

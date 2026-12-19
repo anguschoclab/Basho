@@ -7,6 +7,7 @@ import type { Rikishi } from "@/engine/types/rikishi";
 import { RECOVERY_MULTIPLIER_DOUBLE_WEEK_THRESHOLD } from "@/constants/engine/condition";
 import { RNGRegistry } from "@/engine/core/RNGRegistry";
 import { SeededRNG } from "@/engine/core/rng";
+import { scriptedRng } from "@tests/unit/engine/utils";
 
 describe("phase01_week_health", () => {
   describe("recoveryMultiplier wiring", () => {
@@ -182,16 +183,9 @@ describe("phase01_week_health", () => {
 
       const world = buildWorld(rikishi);
 
-      vi.spyOn(RNGRegistry, "getSystemRNG").mockReturnValue({
-        next: vi
-          .fn()
-          .mockReturnValueOnce(0.0) // passes chance check
-          .mockReturnValueOnce(0.5) // severity minor
-          .mockReturnValueOnce(0.5) // area
-          .mockReturnValueOnce(0.5) // type
-          .mockReturnValueOnce(0.5), // weeks
-        uuid: () => "IJ-123",
-      } as unknown as SeededRNG);
+      vi.spyOn(RNGRegistry, "getSystemRNG").mockReturnValue(
+        scriptedRng([0.0, 0.5, 0.5, 0.5])
+      );
 
       const impact = phase01_week_health(world);
       const updated = applyImpact(world, impact);
@@ -200,7 +194,7 @@ describe("phase01_week_health", () => {
       expect(rUpdated.injured).toBe(true);
       expect(rUpdated.injuryWeeksRemaining).toBeGreaterThan(0);
       expect(rUpdated.currentInjury).toBeDefined();
-      expect(rUpdated.currentInjury?.id).toBe("IJ-123");
+      expect(rUpdated.currentInjury?.id).toBe("IJ-scripted-1");
 
       vi.restoreAllMocks();
     });
@@ -214,10 +208,9 @@ describe("phase01_week_health", () => {
 
       const world = buildWorld(rikishi);
 
-      vi.spyOn(RNGRegistry, "getSystemRNG").mockReturnValue({
-        next: vi.fn().mockReturnValue(0.99), // fails chance check
-        uuid: () => "IJ-123",
-      } as unknown as SeededRNG);
+      vi.spyOn(RNGRegistry, "getSystemRNG").mockReturnValue(
+        scriptedRng([0.99]) // fails chance check
+      );
 
       const impact = phase01_week_health(world);
       const updated = applyImpact(world, impact);

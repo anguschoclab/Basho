@@ -1,9 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { TrainingService } from "@/engine/training/TrainingService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockHeya, mockRikishi } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
-import type { HeyaTrainingState, IndividualFocus } from "@/engine/types/training";
+import type { HeyaTrainingState, IndividualFocus, RecoveryEmphasis, TrainingIntensity } from "@/engine/types/training";
+import { createDefaultTrainingState } from "@/engine/training/TrainingService";
+import type { MockWorldOverrides } from "@tests/helpers/utils/MockFactory";
 
 /**
  * WS2 — per-rikishi weekly stat deltas are pure telemetry, not narrative.
@@ -14,53 +16,32 @@ import type { HeyaTrainingState, IndividualFocus } from "@/engine/types/training
  * digest's Training Report reads.
  */
 
-function makeMinimalWorld(overrides: Partial<WorldState> = {}): WorldState {
-  const rikishiMap = overrides.rikishi || new Map();
-  return {
-    competition: {},
-    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-    rikishi: rikishiMap,
-    historicalRikishi: new Map(),
-    activeRikishiIds: new Set(Array.from(rikishiMap.keys())),
-    heyas: new Map(),
-    staff: new Map(),
-    oyakata: new Map(),
-    history: [],
-    calendar: { month: 1, currentWeek: 1, currentDay: 1 },
-    year: 2025,
-    week: 1,
-    dayIndexGlobal: 0,
-    id: "world-test",
-    seed: "test",
-    cyclePhase: "interim",
-    settings: { archiveMode: "standard" },
-    ...overrides,
-    economy: {},
-  } as unknown as WorldState;
+function makeMinimalWorld(overrides: MockWorldOverrides = {}): WorldState {
+  const world = makeMockWorld({ year: 2025, seed: "test", ...overrides });
+  // legacy harness semantics: active ids track the rikishi map keys
+  const rikishiMap = world.rikishi;
+  if (rikishiMap instanceof Map) world.activeRikishiIds = new Set(Array.from(rikishiMap.keys()));
+  return world;
 }
 
 function makeTrainingState(
   heyaId: string,
-  intensity: string,
-  recovery: string,
+  intensity: TrainingIntensity,
+  recovery: RecoveryEmphasis,
   focusSlots: IndividualFocus[] = []
 ): Map<string, HeyaTrainingState> {
   return new Map([
     [
       heyaId,
       {
-        heyaId,
+        ...createDefaultTrainingState(heyaId),
         activeProfile: {
-          id: "default",
-          name: "Default",
+          ...createDefaultTrainingState(heyaId).activeProfile,
           intensity,
           recovery,
-          volume: "normal",
-          focus: "neutral",
-        } as never,
+        },
         focusSlots,
-        weeklyHistory: [],
-      } as unknown as HeyaTrainingState,
+      },
     ],
   ]);
 }
@@ -92,17 +73,15 @@ function worldWith(
     heyas: new Map(
       heyas.map((h) => [
         h,
-        {
-          id: h,
-          name: h.toUpperCase(),
+        makeMockHeya(h, {
           rikishiIds: rikishiEntries.filter(([, r]) => r.heyaId === h).map(([id]) => id),
-        } as never,
+        }),
       ])
     ),
     training: {
       heyaStates: new Map(
         heyas.map((h) => [h, makeTrainingState(h, "balanced", "normal").get(h)!])
-      ) as never,
+      ),
     },
     playerHeyaId,
   });

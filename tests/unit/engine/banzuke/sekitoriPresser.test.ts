@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { emitSekitoriPresser } from "@/engine/banzuke/publish/sekitoriPresser";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld, mockRikishi, makeMockHeya, mockOyakata } from "@tests/unit/engine/utils";
 import type { MovementEvent } from "@/engine/types/banzuke";
 
 const PROMO: MovementEvent = {
@@ -10,7 +10,8 @@ const PROMO: MovementEvent = {
   from: "makushita 3",
   to: "juryo 14",
   isSekitoriPromotion: true,
-} as never;
+  description: "promotion to juryo 14",
+};
 
 function run(world: ReturnType<typeof makeMockWorld>, events = [PROMO]) {
   const builder = createImpactBuilder("test");
@@ -22,8 +23,8 @@ function run(world: ReturnType<typeof makeMockWorld>, events = [PROMO]) {
 
 describe("emitSekitoriPresser — W AA11", () => {
   it("emits a presser event for a sekitori promotion with quote + master", () => {
-    const heya = { id: "h1", oyakataId: "o1" } as never;
-    const oyakata = { id: "o1", name: "Master Fuji" } as never;
+    const heya = makeMockHeya("h1", { oyakataId: "o1" });
+    const oyakata = mockOyakata("o1", { heyaId: "h1", name: "Master Fuji" });
     const r = mockRikishi("r1", { heyaId: "h1", division: "juryo", shikona: "Newsekitori" });
     const world = makeMockWorld({
       rikishi: new Map([["r1", r]]),

@@ -25,7 +25,15 @@ function culturalFixture(
     traits: { ambition: 50, patience: 50, risk: 40, tradition, compassion: 60 },
   });
   if (options.cultureMemoryWeek !== undefined) {
-    oyakata.memory = { lastExecutedAt: { culture: options.cultureMemoryWeek } } as never;
+    oyakata.memory = {
+      observations: [],
+      coreDirectives: [],
+      lastConsolidationTick: 0,
+      planHistory: [],
+      decisionHistory: [],
+      opponentModels: {},
+      lastExecutedAt: { culture: options.cultureMemoryWeek },
+    };
   }
   const rikishi = MockFactory.createRikishi("r-1", {
     heyaId: "h-npc",

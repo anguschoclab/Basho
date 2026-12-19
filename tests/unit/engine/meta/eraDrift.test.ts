@@ -60,11 +60,19 @@ describe("EraDriftService tactical-family grouping", () => {
       // meta.tone starts undefined → resolved tone "explosive" is a change.
       economy: {
         mediaState: {
+          version: "1.0.0",
           heyaPressure: {},
           mediaHeat: {},
           headlines: [],
-          pressConferenceActive: false,
-        } as never,
+          bashoStreaks: {},
+          streakHeadlinesFired: {},
+          promoWatchFired: {},
+          retirementWatchFired: {},
+          titleRaceDayFired: {},
+          injuryWithdrawalFired: {},
+          mediaHeatHistory: {},
+          absenceAnnouncements: [],
+        },
       },
     });
     const impact = processYearlyEraDrift(world);

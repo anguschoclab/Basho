@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import type { PbpLine, PbpTag } from "@/engine/bout/boutNarrative";
-import { mockRikishi, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockWorld, mockRikishi, makeMockHeya } from "@tests/unit/engine/utils";
 import type { BoutResult } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 
@@ -45,16 +45,14 @@ describe("heya style pre-bout narrative (5.3)", () => {
     });
     const east = mockRikishi("r1", { rank: "maegashira", division: "makuuchi", heyaId: "h1" });
     const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi", heyaId: "h2" });
-    const world = {
-      competition: {},
-      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-      rikishi: new Map([
+    const world = makeMockWorld({
+    rikishi: new Map([
         ["r1", east],
         ["r2", west],
       ]),
-      heyas: new Map([["h1", heya]]),
-      year: 2025,
-    } as unknown as WorldState;
+    heyas: new Map([["h1", heya]]),
+    year: 2025,
+  });
     const result = makeBoutResult();
 
     generateBoutNarrative(result, east, west, undefined, 7, "heya-style-seed", world);
@@ -68,16 +66,14 @@ describe("heya style pre-bout narrative (5.3)", () => {
     const heya = makeMockHeya("h1");
     const east = mockRikishi("r1", { rank: "maegashira", division: "makuuchi", heyaId: "h1" });
     const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi", heyaId: "h2" });
-    const world = {
-      competition: {},
-      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-      rikishi: new Map([
+    const world = makeMockWorld({
+    rikishi: new Map([
         ["r1", east],
         ["r2", west],
       ]),
-      heyas: new Map([["h1", heya]]),
-      year: 2025,
-    } as unknown as WorldState;
+    heyas: new Map([["h1", heya]]),
+    year: 2025,
+  });
     const result = makeBoutResult();
 
     generateBoutNarrative(result, east, west, undefined, 7, "no-heya-style-seed", world);
@@ -97,16 +93,14 @@ describe("heya style pre-bout narrative (5.3)", () => {
     });
     const east = mockRikishi("r1", { rank: "maegashira", division: "makuuchi", heyaId: "h1" });
     const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi", heyaId: "h2" });
-    const world = {
-      competition: {},
-      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-      rikishi: new Map([
+    const world = makeMockWorld({
+    rikishi: new Map([
         ["r1", east],
         ["r2", west],
       ]),
-      heyas: new Map([["h1", heya]]),
-      year: 2025,
-    } as unknown as WorldState;
+    heyas: new Map([["h1", heya]]),
+    year: 2025,
+  });
     const result = makeBoutResult();
 
     generateBoutNarrative(result, east, west, undefined, 7, "fallback-heya-seed", world);
@@ -127,16 +121,14 @@ describe("heya style pre-bout narrative (5.3)", () => {
     });
     const east = mockRikishi("r1", { rank: "maegashira", division: "makuuchi", heyaId: "h1" });
     const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi", heyaId: "h1" });
-    const world = {
-      competition: {},
-      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-      rikishi: new Map([
+    const world = makeMockWorld({
+    rikishi: new Map([
         ["r1", east],
         ["r2", west],
       ]),
-      heyas: new Map([["h1", heya]]),
-      year: 2025,
-    } as unknown as WorldState;
+    heyas: new Map([["h1", heya]]),
+    year: 2025,
+  });
     const result = makeBoutResult();
 
     generateBoutNarrative(result, east, west, undefined, 7, "same-heya-seed", world);
@@ -165,19 +157,17 @@ describe("heya style pre-bout narrative (5.3)", () => {
     });
     const east = mockRikishi("r1", { rank: "maegashira", division: "makuuchi", heyaId: "h1" });
     const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi", heyaId: "h2" });
-    const world = {
-      competition: {},
-      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-      rikishi: new Map([
+    const world = makeMockWorld({
+    rikishi: new Map([
         ["r1", east],
         ["r2", west],
       ]),
-      heyas: new Map([
+    heyas: new Map([
         ["h1", heya1],
         ["h2", heya2],
       ]),
-      year: 2025,
-    } as unknown as WorldState;
+    year: 2025,
+  });
     const result = makeBoutResult();
 
     generateBoutNarrative(result, east, west, undefined, 7, "diff-heya-seed", world);

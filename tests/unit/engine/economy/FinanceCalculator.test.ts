@@ -176,7 +176,7 @@ describe("FinanceCalculator — income components", () => {
         ["s2", sponsor2],
       ]),
       koenkais: new Map([["k1", koenkai]]),
-    } as unknown as SponsorPool;
+    };
 
     const heya = makeMockHeya("h1", {
       funds: 50_000_000,
@@ -422,7 +422,7 @@ describe("FinanceCalculator — itemized breakdown (income/outgoings)", () => {
               } as unknown as Koenkai,
             ],
           ]),
-        } as unknown as SponsorPool,
+        },
       },
     });
 

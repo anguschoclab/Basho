@@ -15,16 +15,17 @@ import { render, cleanup } from "@testing-library/react";
 import { RikishiNaturalization } from "@/components/rikishi/RikishiNaturalization";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import type { UIRikishi } from "@/presenters/rikishi/types";
+import { makeUIRikishi } from "@tests/helpers/utils/makeUIRikishi";
 
-function uiRikishiDto(overrides: Record<string, unknown> = {}): UIRikishi {
-  return {
+function uiRikishiDto(overrides: Partial<UIRikishi> = {}): UIRikishi {
+  return makeUIRikishi({
     id: "r1",
     shikona: "Testyama",
     nationality: "Mongolia",
     careerWins: 50,
     careerHistory: [],
     ...overrides,
-  } as unknown as UIRikishi;
+  });
 }
 
 describe("RikishiNaturalization — honest criteria", () => {
@@ -45,7 +46,7 @@ describe("RikishiNaturalization — honest criteria", () => {
   it("expresses the real tenure criterion in years", () => {
     const { container } = render(
       <TooltipProvider>
-        <RikishiNaturalization rikishi={uiRikishiDto({ joinedHeyaDate: "2024" })} />
+        <RikishiNaturalization rikishi={uiRikishiDto()} />
       </TooltipProvider>
     );
     // Whatever the final wording, eligibility must be tenure-in-years, and

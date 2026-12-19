@@ -2,15 +2,14 @@ import { describe, it, expect } from "vitest";
 import { isYushoContention, isPlayoffScenario } from "@/engine/bout/boutContention";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
-import { makeMockBasho } from "@tests/unit/engine/utils";
+import { mockRikishi, makeMockWorld, makeMockBasho } from "@tests/unit/engine/utils";
 
 function makeRikishi(
   id: string,
-  rank: string = "maegashira",
+  rank: Rikishi["rank"] = "maegashira",
   division: Rikishi["division"] = "makuuchi"
 ): Rikishi {
-  return {
-    id,
+  return mockRikishi(id, {
     rank,
     division,
     stats: {
@@ -22,7 +21,7 @@ function makeRikishi(
       balance: 50,
       stamina: 50,
     },
-  } as unknown as Rikishi;
+  });
 }
 
 // Standings resolve ids → rikishi via world.rikishi for division scoping.
@@ -31,7 +30,7 @@ function mkWorld(rikishi: Rikishi[], extraIds: string[] = []): WorldState {
   const map = new Map<string, Rikishi>();
   for (const r of rikishi) map.set(r.id, r);
   for (const id of extraIds) if (!map.has(id)) map.set(id, makeRikishi(id));
-  return { rikishi: map } as unknown as WorldState;
+  return makeMockWorld({ rikishi: map });
 }
 
 describe("boutContention", () => {
@@ -90,12 +89,8 @@ describe("boutContention", () => {
       const east = makeRikishi("east");
       const west = makeRikishi("west");
       const world = mkWorld([east, west]);
-      const basho = {
-        id: "test",
-        day: 10,
-        isActive: true,
-        standings: undefined,
-      } as unknown as Parameters<typeof isYushoContention>[2];
+      // deliberate-absence probe: guard clause must handle standings === undefined
+      const basho = makeMockBasho({ id: "test", day: 10, isActive: true, standings: undefined });
       expect(isYushoContention(east, west, basho, world)).toBe(false);
     });
 

@@ -526,7 +526,7 @@ describe("applyWeeklyDegeiko host selection (perf-audit B3)", () => {
           "heya-g",
           {
             heyaId: "heya-g",
-            activeProfile: {} as never,
+            activeProfile: { intensity: "balanced", focus: "neutral", styleBias: "neutral", recovery: "normal" },
             focusSlots: [],
             pendingDegeiko: { targetHeyaId: "heya-h", week: 1, rikishiIds: ["guest-a"] },
           },

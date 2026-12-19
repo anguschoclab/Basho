@@ -134,7 +134,7 @@ function interimWorldWithPlayer(rikishi: import("@/engine/types/rikishi").Rikish
     rikishi: new Map(rikishi.map((r) => [r.id, r])),
     cyclePhase: "interim",
     runtime: { interimDaysRemaining: 30 },
-    calendar: { month: 3, currentDay: 5, currentWeek: 10 } as never,
+    calendar: { month: 3, currentDay: 5, currentWeek: 10 },
   });
 }
 

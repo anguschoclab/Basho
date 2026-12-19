@@ -13,10 +13,15 @@ import type { Rikishi } from "@/engine/types/rikishi";
  * restores upset probability. Mirror bouts must stay ~50/50.
  */
 
+const NUMERIC_STATS = [
+  "power", "technique", "speed", "weight", "stamina",
+  "mental", "adaptability", "balance", "aggression", "experience",
+] as const;
+
 function scaled(id: string, power: number): Rikishi {
-  const r = mockRikishi(id, { division: "makuuchi", rank: "maegashira" as never });
-  for (const k of Object.keys(r.stats) as (keyof typeof r.stats)[]) {
-    if (typeof r.stats[k] === "number") (r.stats as unknown as Record<string, number>)[k] = power;
+  const r = mockRikishi(id, { division: "makuuchi", rank: "maegashira" });
+  for (const k of NUMERIC_STATS) {
+    r.stats[k] = power;
   }
   return r;
 }

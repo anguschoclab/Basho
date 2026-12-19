@@ -9,7 +9,7 @@ import {
 import { SIMULATION_CONFIG } from "@/engine/core/SimulationConfig";
 import { RNGRegistry } from "@/engine/core/RNGRegistry";
 import { rngFromSeed, SeededRNG } from "@/engine/core/rng";
-import { mockRikishi, makeMockWorld } from "@tests/unit/engine/utils";
+import { mockRikishi, makeMockWorld, scriptedRng, mockBoutResult } from "@tests/unit/engine/utils";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
 import type { MatchSchedule, BoutResult } from "@/engine/types/basho";
@@ -57,15 +57,7 @@ describe("InjuryService", () => {
     });
 
     it("returns an injury if rng rolls lower than chance", () => {
-      const rng = {
-        next: vi
-          .fn()
-          .mockReturnValueOnce(0.0001) // pass chance check
-          .mockReturnValueOnce(0.5) // severity minor
-          .mockReturnValueOnce(0.5) // area
-          .mockReturnValueOnce(0.5) // type
-          .mockReturnValueOnce(0.5), // weeks
-      } as unknown as SeededRNG;
+      const rng = scriptedRng([0.0001, 0.5, 0.5, 0.5, 0.5]);
 
       const rikishi = mockRikishi("r1");
       const result = rollWeeklyInjury({ rng, rikishi, fatigue: 100 });
@@ -74,15 +66,7 @@ describe("InjuryService", () => {
     });
 
     it("returns serious injury correctly", () => {
-      const rng = {
-        next: vi
-          .fn()
-          .mockReturnValueOnce(0.0001) // pass chance check
-          .mockReturnValueOnce(0.96) // severity serious
-          .mockReturnValueOnce(0.5) // area
-          .mockReturnValueOnce(0.5) // type fracture
-          .mockReturnValueOnce(0.9), // max weeks
-      } as unknown as SeededRNG;
+      const rng = scriptedRng([0.0001, 0.96, 0.5, 0.5, 0.9]);
 
       const rikishi = mockRikishi("r1");
       const result = rollWeeklyInjury({ rng, rikishi, fatigue: 100 });
@@ -112,7 +96,7 @@ describe("InjuryService", () => {
       const world = makeMockWorld();
       const east = mockRikishi("e1", { injured: true });
       const west = mockRikishi("w1", { injured: false });
-      const result = { winner: "west", kimarite: "yorikiri" } as unknown as BoutResult;
+      const result = mockBoutResult({ winner: "west", kimarite: "yorikiri" });
 
       const impact = onBoutResolvedInjury(world, {
         match: {} as MatchSchedule,
@@ -127,16 +111,9 @@ describe("InjuryService", () => {
       const world = makeMockWorld();
       const east = mockRikishi("e1", { injured: false });
       const west = mockRikishi("w1", { injured: false });
-      const result = { winner: "west", kimarite: "uwatenage" } as unknown as BoutResult; // violent
+      const result = mockBoutResult({ winner: "west", kimarite: "uwatenage" }); // violent
 
-      vi.spyOn(RNGRegistry, "getSystemRNG").mockReturnValue({
-        next: vi
-          .fn()
-          .mockReturnValueOnce(0.01) // < 0.04 boutInjuryChance
-          .mockReturnValueOnce(0.5) // severity roll (0.5 -> minor even for violent)
-          .mockReturnValueOnce(0.5), // weeks
-        uuid: () => "IJ-123",
-      } as unknown as SeededRNG);
+      vi.spyOn(RNGRegistry, "getSystemRNG").mockReturnValue(scriptedRng([0.01, 0.5, 0.5]));
 
       const impact = onBoutResolvedInjury(world, {
         match: {} as MatchSchedule,

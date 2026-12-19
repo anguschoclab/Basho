@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import * as GameContext from "@/state/game/useGame";
 import type { WorldState } from "@/engine/types/world";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
+import { makeMockHeya, makeMockWorld } from "@tests/unit/engine/utils";
 
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
@@ -22,15 +23,15 @@ vi.mock("@/engine/generation/TalentPoolService", () => ({
 }));
 
 function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
-  return {
+  return makeMockWorld({
     year: 2026,
     week: 5,
     playerHeyaId: "h1",
-    heyas: new Map([["h1", { id: "h1", name: "Test Heya" }]]),
+    heyas: new Map([["h1", makeMockHeya("h1", { id: "h1", name: "Test Heya" })]]),
     rikishi: new Map(),
     activeRikishiIds: new Set(),
     ...overrides,
-  } as unknown as WorldState;
+  });
 }
 
 function mockUseGame(world: WorldState | null) {

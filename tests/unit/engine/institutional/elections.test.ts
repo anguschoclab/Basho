@@ -24,7 +24,7 @@ function worldWithHeyas(): { world: WorldState; playerOya: Oyakata } {
   // only when the field outnumbers the seats — 13 filler heyas guarantee it.
   for (let i = 1; i <= 13; i++) {
     const id = `n${i}`;
-    world.heyas.set(id as never, makeMockHeya(id, { politicalCapital: 80, reputation: 80 }));
+    world.heyas.set(id, makeMockHeya(id, { politicalCapital: 80, reputation: 80 }));
   }
   const playerOya = {
     id: "oya-p",

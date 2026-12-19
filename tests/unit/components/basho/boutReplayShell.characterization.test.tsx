@@ -57,13 +57,14 @@ import { BoutReplayViewer } from "@/components/basho/BoutReplayViewer";
 import { BoutReplay3D } from "@/components/basho/boutReplay3d/BoutReplay3D";
 import { mockUIRikishi } from "@tests/helpers/uiTestHelpers";
 import type { BoutResult } from "@/engine/types/basho";
+import { mockBoutResult } from "@tests/unit/engine/utils";
 
-const result = {
+const result = mockBoutResult({
   boutId: "b1",
   winnerRikishiId: "r-east",
   kimarite: "yorikiri",
-  pbp: [],
-} as unknown as BoutResult;
+  pbpLines: [],
+});
 
 function fixture() {
   return {

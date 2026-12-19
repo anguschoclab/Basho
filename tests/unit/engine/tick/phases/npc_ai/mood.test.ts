@@ -3,37 +3,45 @@ import { processOyakataMood } from "@/engine/tick/phases/npc_ai/mood";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { NPCWeeklyDecision } from "@/engine/npc/npcTypes";
+import { createEmptyImpact } from "@/engine/core/StateImpact";
+import { mockOyakata } from "@tests/unit/engine/utils";
 
-function makeOyakata(mood: string = "content"): Oyakata {
+function makeOyakata(mood: Oyakata["mood"] = "content"): Oyakata {
   return {
-    id: "o1",
-    heyaId: "h1",
-    archetype: "mentor",
-    traits: { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 },
+    ...mockOyakata("o1", { heyaId: "h1", archetype: "nurturer" }),
     mood,
-  } as unknown as Oyakata;
+  };
 }
 
-function makeDecision(mood?: string): NPCWeeklyDecision {
+function makeDecision(mood?: NPCWeeklyDecision["mood"]): NPCWeeklyDecision {
   return {
     heyaId: "h1",
+    archetype: "nurturer",
+    trainingIntensity: "balanced",
+    trainingFocus: "neutral",
+    recovery: "normal",
     scoutingPriority: "passive",
+    individualProtects: [],
+    individualDevelops: [],
+    individualPushes: [],
+    reasoning: [],
     mood,
-  } as unknown as NPCWeeklyDecision;
+    impact: createEmptyImpact({ source: "test" }),
+  };
 }
 
 describe("Bug L: processOyakataMood does not mutate input oyakata", () => {
   it("returns new mood without mutating the original oyakata", () => {
     const oyakata = makeOyakata("content");
     const builder = createImpactBuilder("test");
-    const decision = makeDecision("angry");
+    const decision = makeDecision("frustrated");
 
     const result = processOyakataMood(oyakata, decision, "h1", builder);
 
     // Original oyakata should NOT be mutated
     expect(oyakata.mood).toBe("content");
     // Result should be the new mood
-    expect(result).toBe("angry");
+    expect(result).toBe("frustrated");
   });
 
   it("returns same mood when decision has no mood", () => {
@@ -50,7 +58,7 @@ describe("Bug L: processOyakataMood does not mutate input oyakata", () => {
   it("logs mood shift event when mood changes", () => {
     const oyakata = makeOyakata("content");
     const builder = createImpactBuilder("test");
-    const decision = makeDecision("angry");
+    const decision = makeDecision("frustrated");
 
     processOyakataMood(oyakata, decision, "h1", builder);
     const impact = builder.build();
@@ -70,7 +78,7 @@ describe("Bug L: processOyakataMood does not mutate input oyakata", () => {
   });
 
   it("defaults to 'content' when oyakata has no mood field (undefined)", () => {
-    const oyakata = { ...makeOyakata(), mood: undefined } as unknown as Oyakata;
+    const oyakata: Oyakata = { ...makeOyakata(), mood: undefined };
     const builder = createImpactBuilder("test");
     const decision = makeDecision("frustrated");
 

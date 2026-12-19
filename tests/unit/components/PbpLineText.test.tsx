@@ -3,6 +3,9 @@ import { render, screen } from "@testing-library/react";
 import React from "react";
 import { PbpLineText } from "@/components/basho/PbpLineText";
 import { GameContext } from "@/state/game/gameContextInstance";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
+import { MockFactory } from "@tests/helpers/utils/MockFactory";
 
 // Mock TanStack Router Link — same pattern as ClickableName.test.tsx
 vi.mock("@tanstack/react-router", () => ({
@@ -58,9 +61,11 @@ describe("PbpLineText component", () => {
   });
 
   it("links an oyakata mention to their elder profile page", () => {
-    const world = { oyakata: new Map([["o-1", { heyaId: "h-9" }]]) };
+    const world = makeMockWorld({
+      oyakata: new Map([["o-1", MockFactory.createOyakata("o-1", { heyaId: "h-9" })]]),
+    });
     render(
-      <GameContext.Provider value={{ state: { world } } as never}>
+      <GameContext.Provider value={mockGameContext({ state: { world } })}>
         <PbpLineText text="Master [[oyakata:o-1:Michinoku]] speaks" />
       </GameContext.Provider>
     );

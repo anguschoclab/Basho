@@ -4,6 +4,17 @@ import type { AwardLogEntry, BashoResult } from "../../src/engine/types/basho";
 import type { BanzukeSnapshot } from "../../src/engine/types/banzuke";
 import type { Rikishi } from "../../src/engine/types/rikishi";
 
+declare global {
+  interface Window {
+    /** Debug handle the app exposes on window for e2e probing (the live WorldState). */
+    __BASHO_WORLD__?: import("../../src/engine/types/world").WorldState;
+    /** Debug handle: the zustand game store. */
+    __BASHO_STORE__?: typeof import("../../src/state/stores/gameStore").useGameStore;
+    /** Console/pageerror rejections captured by e2e harnesses. */
+    __REJECTIONS__?: string[];
+  }
+}
+
 /**
  * Shared Playwright helpers for full-stack lifecycle E2E specs.
  *
@@ -153,7 +164,7 @@ export async function readAutosaveWorld(page: Page): Promise<SerializedWorld | n
 export async function readLiveWorldMeta(page: Page): Promise<LiveWorldMeta | null> {
   return page
     .evaluate(() => {
-      const w = (window as unknown as { __BASHO_WORLD__?: LiveWorldHandle }).__BASHO_WORLD__;
+      const w = window.__BASHO_WORLD__;
       if (!w) return null;
       return {
         seed: w.seed,
@@ -205,7 +216,7 @@ export async function readLiveWorldMeta(page: Page): Promise<LiveWorldMeta | nul
 export async function readWorldSnapshot(page: Page): Promise<SerializedWorld | null> {
   const json = await page
     .evaluate(() => {
-      const w = (window as unknown as { __BASHO_WORLD__?: LiveWorldHandle }).__BASHO_WORLD__;
+      const w = window.__BASHO_WORLD__;
       if (!w) return null;
       return JSON.stringify(w, (_k, v) => {
         if (v instanceof Map) return Object.fromEntries(v);
@@ -241,7 +252,7 @@ export async function waitForWorld(
   while (Date.now() < deadline) {
     const hit = await page
       .evaluate((src) => {
-        const w = (window as unknown as { __BASHO_WORLD__?: LiveWorldHandle }).__BASHO_WORLD__;
+        const w = window.__BASHO_WORLD__;
         if (!w) return false;
         try {
           return !!(
@@ -715,11 +726,7 @@ export async function driveBashoToRecap(page: Page): Promise<void> {
       const w = await readLiveWorldMeta(page);
       const dlgInfo = await page
         .evaluate(() => {
-          const st = (
-            window as unknown as {
-              __BASHO_STORE__?: { getState?: () => Record<string, unknown> };
-            }
-          ).__BASHO_STORE__?.getState?.();
+          const st = window.__BASHO_STORE__?.getState?.();
           const worldSync = st?.worldSync as
             { workerBusy?: unknown; tickQueued?: unknown; simPaused?: unknown } | undefined;
           return {

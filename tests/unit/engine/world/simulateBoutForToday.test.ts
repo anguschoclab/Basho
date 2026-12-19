@@ -67,7 +67,7 @@ function makeWorldWithMatches(
       sponsorPool: {
         sponsors: new Map(),
         koenkais: new Map(),
-      } as unknown as import("@/engine/types/sponsors").SponsorPool,
+      },
     },
     rivalriesState: { pairs: {}, version: "1.0.0" },
   });

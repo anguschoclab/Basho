@@ -7,22 +7,24 @@ import { SimTuningService } from "@/engine/simulation/SimTuningService";
 import { makeMockWorld, makeMockBasho, mockRikishi } from "@tests/unit/engine/utils";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { RikishiStats } from "@/engine/types/rikishi";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
+import type { BashoResult } from "@/engine/types/basho";
 
 const allStatsFinite = (stats: RikishiStats) =>
   Object.values(stats).every((v) => typeof v !== "number" || Number.isFinite(v));
 
-const bashoHistoryEntry = (yushoId: string) =>
+const bashoHistoryEntry = (yushoId: string): BashoResult =>
   ({
     year: 2025,
     bashoNumber: 1,
     bashoName: "hatsu",
     yusho: yushoId,
     junYusho: [],
-    ginoSho: "none",
-    shukunsho: "none",
-    kantosho: "none",
+    // sansho lists are Id[] — the old "none" strings were never valid; omitting
+    // the optional keys carries the same "no prizes awarded" meaning.
+    prizes: { yushoAmount: 0, specialPrizes: 0 },
     id: "hatsu-2025",
-  }) as never;
+  });
 
 describe("stats integrity (no NaN, no wipe)", () => {
   it("publishBanzukeUpdate preserves the full stats object for a normal rikishi", () => {
@@ -124,7 +126,7 @@ describe("stats integrity (no NaN, no wipe)", () => {
     apprentice.heyaId = "h1";
     apprentice.mentorId = "m1";
     // Strip a field the bleed math reads — must not poison the write.
-    (apprentice.stats as unknown as Record<string, unknown>).technique = undefined;
+    apprentice.stats.technique = malformedInput<number>(undefined, "bleed math must not propagate stripped stats into writes");
     world.rikishi.set("m1", mentor);
     world.rikishi.set("a1", apprentice);
     world.activeRikishiIds = new Set(["m1", "a1"]);
@@ -140,7 +142,7 @@ describe("stats integrity (no NaN, no wipe)", () => {
     a.heyaId = "h1";
     b.heyaId = "h1";
     // NaN on the weaker partner — sparring must not write it back into stats.
-    (b.stats as unknown as Record<string, unknown>).technique = NaN;
+    b.stats.technique = malformedInput<number>(NaN, "sparring must not write NaN from a corrupted partner back into stats");
     world.rikishi.set("a1", a);
     world.rikishi.set("b1", b);
     world.activeRikishiIds = new Set(["a1", "b1"]);
@@ -171,7 +173,7 @@ describe("stats integrity (no NaN, no wipe)", () => {
   it("SimTuningService.statAverages stay finite when a rikishi carries a NaN stat", () => {
     const world = makeMockWorld({});
     const r = mockRikishi("r1", { power: 70 });
-    (r.stats as unknown as Record<string, unknown>).power = NaN;
+    r.stats.power = malformedInput<number>(NaN, "stat averages must stay finite when a rikishi carries a NaN stat");
     world.rikishi.set("r1", r);
     world.activeRikishiIds = new Set(["r1"]);
 

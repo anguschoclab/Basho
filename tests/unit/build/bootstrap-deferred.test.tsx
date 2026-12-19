@@ -48,7 +48,7 @@ describe("bootstrap deferred BardEngine import", () => {
     const { initializeApp } = await import("@/app/bootstrap");
 
     const renderMock = vi.fn();
-    vi.mocked(createRoot).mockReturnValue({ render: renderMock } as never);
+    vi.mocked(createRoot).mockReturnValue({ render: renderMock, unmount: vi.fn() });
 
     let domainsResolved = false;
     loadDomainsMock.mockImplementation(async () => {

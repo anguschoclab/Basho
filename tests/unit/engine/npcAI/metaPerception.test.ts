@@ -252,7 +252,7 @@ describe("buildLeaguePerception", () => {
         ],
       },
       heyas: new Map(),
-      rivalriesState: { pairs: {} } as never,
+      rivalriesState: { pairs: {}, version: "1.0.0" },
     });
 
     const perception = buildLeaguePerception(world);

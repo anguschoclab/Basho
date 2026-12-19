@@ -56,8 +56,8 @@ function makeDigestWorld(
     week: 5,
     year: 2025,
     playerHeyaId: "h1",
-    events: { version: "1.0.0", log: events, dedupe: {} } as never,
-    training: { weeklyStatDeltas: deltas } as never,
+    events: { version: "1.0.0", log: events, dedupe: {} },
+    training: { weeklyStatDeltas: deltas },
     ...overrides,
   });
 }
@@ -127,12 +127,12 @@ describe("buildWeeklyDigest — Training Report section (structured channel)", (
     for (const training of [
       { weeklyStatDeltas: [] },
       {},
-    ] as never[]) {
+    ]) {
       const world = makeMockWorld({
         week: 5,
         year: 2025,
         playerHeyaId: "h1",
-        events: { version: "1.0.0", log: [], dedupe: {} } as never,
+        events: { version: "1.0.0", log: [], dedupe: {} },
         training,
       });
       const digest = buildWeeklyDigest(world);

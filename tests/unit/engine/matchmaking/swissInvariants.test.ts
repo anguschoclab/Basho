@@ -21,6 +21,7 @@ import { pairKey } from "@/engine/matchmaking/swissShared";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { BashoState } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
+import type { Division, Rank } from "@/engine/types/banzuke";
 
 function setStandings(basho: BashoState, pool: Rikishi[], winsOf: (i: number) => number) {
   pool.forEach((r, i) => {
@@ -29,17 +30,24 @@ function setStandings(basho: BashoState, pool: Rikishi[], winsOf: (i: number) =>
   });
 }
 
+/** Division names double as rank names below makuuchi; the top division's
+ *  truthful default is the rank every unranked entrant holds. */
+function defaultRankFor(division: Division): Rank {
+  return division === "makuuchi" ? "maegashira" : division;
+}
+
 function makePool(
-  division: string,
+  division: Division,
   count: number,
-  opts: { heyaModulo?: number; rank?: string } = {}
+  opts: { heyaModulo?: number; rank?: Rank } = {}
 ): Rikishi[] {
   const heyaModulo = opts.heyaModulo ?? count; // distinct heyas by default
   return Array.from({ length: count }, (_, i) =>
     MockFactory.createRikishi({
       id: `${division}-r${i}`,
-      division: division as never,
-      rank: (opts.rank ?? division) as never,
+      division,
+      // makuuchi division has no same-named rank — its bulk rank is maegashira
+      rank: opts.rank ?? (division === "makuuchi" ? "maegashira" : division),
       rankNumber: Math.floor(i / 2) + 1,
       side: i % 2 === 0 ? "east" : "west",
       heyaId: `heya-${i % heyaModulo}`,

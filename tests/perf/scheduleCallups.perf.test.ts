@@ -11,10 +11,11 @@
  */
 import { describe, it, expect } from "vitest";
 import { planDivisionCallups } from "@/engine/calendar/callups";
-import { mockRikishi, makeMockBasho, makeMockWorld } from "@tests/unit/engine/utils";
+import { mockBoutResult, mockRikishi, makeMockBasho, makeMockWorld } from "@tests/unit/engine/utils";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
 import type { MatchSchedule } from "@/engine/types/basho";
+import { MockFactory } from "@tests/helpers/utils/MockFactory";
 
 const LOWER_DIVISIONS = ["makushita", "sandanme", "jonidan", "jonokuchi"] as const;
 
@@ -43,12 +44,9 @@ function denseMatchCard(roster: Rikishi[], daysElapsed: number): MatchSchedule[]
   const matches: MatchSchedule[] = [];
   for (let day = 1; day <= daysElapsed; day++) {
     for (let i = 0; i + 1 < roster.length; i += 2) {
-      matches.push({
-        eastRikishiId: roster[i].id,
-        westRikishiId: roster[i + 1].id,
-        day,
-        result: { winner: "east", kimarite: "yorikiri" },
-      } as unknown as MatchSchedule);
+      matches.push(MockFactory.createMatchSchedule(day, roster[i].id, roster[i + 1].id, {
+        result: mockBoutResult({ winner: "east", kimarite: "yorikiri" }),
+      }));
     }
   }
   return matches;

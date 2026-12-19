@@ -3,6 +3,7 @@ import { applyImpactToGameState, applyImpacts } from "@/state/game/gameHelpers";
 import type { GameState } from "@/state/game/gameTypes";
 import type { WorldState } from "@/engine/types/world";
 import type { StateImpact } from "@/engine/core/StateImpact";
+import { makeMockWorld } from "@tests/unit/engine/utils";
 
 function makeState(world: WorldState | null): GameState {
   return {
@@ -19,13 +20,13 @@ function makeState(world: WorldState | null): GameState {
 }
 
 function makeWorld(): WorldState {
-  return {
+  return makeMockWorld({
     year: 1,
     week: 1,
     heyas: new Map(),
     rikishi: new Map(),
     economy: {},
-  } as unknown as WorldState;
+  });
 }
 
 function makeImpact(field: string, value: unknown): StateImpact {

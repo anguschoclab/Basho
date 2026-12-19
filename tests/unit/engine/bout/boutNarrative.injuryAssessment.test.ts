@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import type { PbpLine, PbpTag } from "@/engine/bout/boutNarrative";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { mockRikishi, makeMockWorld } from "@tests/unit/engine/utils";
 import type { BoutResult } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 
@@ -45,15 +45,13 @@ describe("post-bout injury assessment narrative (6.3)", () => {
       division: "makuuchi",
       shikona: "WestRiki",
     });
-    const world = {
-      competition: {},
-      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-      rikishi: new Map([
+    const world = makeMockWorld({
+    rikishi: new Map([
         ["r1", east],
         ["r2", west],
       ]),
-      year: 2025,
-    } as unknown as WorldState;
+    year: 2025,
+  });
     const result = makeBoutResult({
       inBoutInjury: {
         rikishiId: "r2",
@@ -76,15 +74,13 @@ describe("post-bout injury assessment narrative (6.3)", () => {
   it("no injury assessment when inBoutInjury is null", () => {
     const east = mockRikishi("r1", { rank: "maegashira", division: "makuuchi" });
     const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi" });
-    const world = {
-      competition: {},
-      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-      rikishi: new Map([
+    const world = makeMockWorld({
+    rikishi: new Map([
         ["r1", east],
         ["r2", west],
       ]),
-      year: 2025,
-    } as unknown as WorldState;
+    year: 2025,
+  });
     const result = makeBoutResult({ inBoutInjury: null });
 
     generateBoutNarrative(result, east, west, undefined, 7, "no-injury-seed", world);
@@ -106,15 +102,13 @@ describe("post-bout injury assessment narrative (6.3)", () => {
       division: "makuuchi",
       shikona: "WestRiki",
     });
-    const world = {
-      competition: {},
-      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-      rikishi: new Map([
+    const world = makeMockWorld({
+    rikishi: new Map([
         ["r1", east],
         ["r2", west],
       ]),
-      year: 2025,
-    } as unknown as WorldState;
+    year: 2025,
+  });
     const result = makeBoutResult({
       inBoutInjury: {
         rikishiId: "r2",
@@ -146,15 +140,13 @@ describe("post-bout injury assessment narrative (6.3)", () => {
       division: "makuuchi",
       shikona: "WestRiki",
     });
-    const world = {
-      competition: {},
-      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-      rikishi: new Map([
+    const world = makeMockWorld({
+    rikishi: new Map([
         ["r1", east],
         ["r2", west],
       ]),
-      year: 2025,
-    } as unknown as WorldState;
+    year: 2025,
+  });
     const result = makeBoutResult({
       inBoutInjury: {
         rikishiId: "r1",

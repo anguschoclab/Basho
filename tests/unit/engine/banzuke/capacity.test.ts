@@ -3,6 +3,7 @@ import { updateBanzuke } from "@/engine/banzuke/banzukeOps";
 import type { BanzukeEntry, BashoPerformance } from "@/engine/types/banzuke";
 import type { WorldState } from "@/engine/types/world";
 import { toRankPosition } from "@/engine/banzuke/banzukeHelpers";
+import { makeMockWorld } from "@tests/unit/engine/utils";
 
 function makeWorld(n: number) {
   const banzuke: BanzukeEntry[] = [];
@@ -29,7 +30,7 @@ function makeWorld(n: number) {
     });
   }
   return {
-    world: { rikishi: new Map(), heyas: new Map(), economy: {} } as unknown as WorldState,
+    world: makeMockWorld({ rikishi: new Map(), heyas: new Map(), economy: {} }),
     banzuke,
     perf,
   };

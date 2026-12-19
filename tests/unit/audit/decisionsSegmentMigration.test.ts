@@ -84,7 +84,7 @@ describe("WorldState decisions segment — structural contract", () => {
       resolvedDecisionIds: [],
       pendingRikishiRequests: [],
       pendingDegeikoInvites: [],
-    } as never);
+    });
     for (const key of LEGACY_FLAT_FIELDS) {
       expect(
         key in world,

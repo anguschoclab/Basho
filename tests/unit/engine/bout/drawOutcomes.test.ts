@@ -15,6 +15,7 @@ import { toRankPosition } from "@/engine/banzuke/banzukeHelpers";
 import type { BashoState, BoutResult, MatchSchedule } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 function buildDeadlockPair(): { east: Rikishi; west: Rikishi; basho: BashoState } {
   const base = mockRikishi("draw-base");
@@ -128,7 +129,7 @@ function findDrawSeed(
 describe("azukari / itamiwake / mizu-iri draw outcomes", () => {
   it("preserves KIMARITE_REGISTRY 82+5+2 pin outside draw metadata", () => {
     expect(KIMARITE_REGISTRY.length).toBe(89);
-    expect(KIMARITE_REGISTRY.some((k) => k.id === ("hikiwake" as never))).toBe(false);
+    expect(KIMARITE_REGISTRY.some((k) => k.id === malformedInput<string>("hikiwake", "hikiwake is a draw outcome, never a KimariteId — the probe pins its exclusion"))).toBe(false);
     expect(DRAW_OUTCOME_METADATA.azukari.name).toBe("Azukari");
     expect(DRAW_OUTCOME_METADATA.itamiwake.name).toBe("Itamiwake");
     expect(DRAW_OUTCOME_METADATA.hikiwake.name).toBe("Hikiwake");

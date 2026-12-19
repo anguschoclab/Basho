@@ -1,10 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { assessMaezumo } from "@/engine/generation/MaezumoService";
 import type { Rikishi } from "@/engine/types/rikishi";
+import { mockRikishi } from "@tests/unit/engine/utils";
 
 function makeRecruit(id: string): Rikishi {
-  return {
-    id,
+  return mockRikishi(id, {
     shikona: `Recruit ${id}`,
     rank: "jonokuchi",
     division: "jonokuchi",
@@ -20,7 +20,7 @@ function makeRecruit(id: string): Rikishi {
       balance: 50,
       stamina: 50,
     },
-  } as unknown as Rikishi;
+  });
 }
 
 describe("Maezumo assessment stage", () => {
@@ -49,7 +49,10 @@ describe("Maezumo assessment stage", () => {
       technique: 20,
       balance: 20,
       stamina: 20,
-    } as never;
+      weight: 110,
+      adaptability: 20,
+      experience: 0,
+    };
 
     const highStatRecruit = makeRecruit("high");
     highStatRecruit.stats = {
@@ -60,7 +63,10 @@ describe("Maezumo assessment stage", () => {
       technique: 80,
       balance: 80,
       stamina: 80,
-    } as never;
+      weight: 150,
+      adaptability: 80,
+      experience: 0,
+    };
 
     const lowResult = assessMaezumo(lowStatRecruit, "stat-seed");
     const highResult = assessMaezumo(highStatRecruit, "stat-seed");

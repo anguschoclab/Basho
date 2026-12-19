@@ -3,11 +3,11 @@ import { computeTacticAftermath } from "@/engine/bout/boutTacticAftermath";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BoutResult } from "@/engine/types/basho";
 import type { BoutContext } from "@/engine/bout/boutPhysics";
-import type { BoutTactic } from "@/engine/types/combat";
+import type { BoutTactic, KimariteId } from "@/engine/types/combat";
+import { mockRikishi, mockBoutResult } from "@tests/unit/engine/utils";
 
 function makeRikishi(id: string, fatigue = 0, momentum = 50): Rikishi {
-  return {
-    id,
+  return mockRikishi(id, {
     fatigue,
     momentum,
     stats: {
@@ -19,18 +19,19 @@ function makeRikishi(id: string, fatigue = 0, momentum = 50): Rikishi {
       balance: 50,
       stamina: 50,
     },
-  } as unknown as Rikishi;
+  });
 }
 
-function makeResult(winner: "east" | "west" = "east", kimarite = "yorikiri"): BoutResult {
-  return {
+function makeResult(winner: "east" | "west" = "east", kimarite: KimariteId = "yorikiri"): BoutResult {
+  // stance corrected: bare "migi" was never a valid Stance
+  return mockBoutResult({
     boutId: "test",
     winner,
     winnerRikishiId: winner === "east" ? "east" : "west",
     loserRikishiId: winner === "east" ? "west" : "east",
     kimarite,
     kimariteName: kimarite,
-    stance: "migi",
+    stance: "push-dominant",
     tachiaiWinner: winner,
     duration: 5,
     excitementScore: 50,
@@ -41,12 +42,12 @@ function makeResult(winner: "east" | "west" = "east", kimarite = "yorikiri"): Bo
     momentumScore: 0,
     inBoutInjury: null,
     isTimeout: false,
-  } as unknown as BoutResult;
+  });
 }
 
 function makeBout(
   playerSide: "east" | "west" | undefined = "east",
-  playerTactic?: string
+  playerTactic?: BoutTactic
 ): BoutContext {
   return {
     id: "test-bout",
@@ -54,8 +55,8 @@ function makeBout(
     rikishiEastId: "east",
     rikishiWestId: "west",
     playerSide,
-    playerTactic: playerTactic as BoutContext["playerTactic"],
-  } as unknown as BoutContext;
+    playerTactic,
+  };
 }
 
 describe("boutTacticAftermath", () => {
@@ -175,7 +176,7 @@ describe("boutTacticAftermath", () => {
     const result = makeResult("east");
     result.log = [
       { phase: "tachiai", clock: 0, data: { event: "henka_success", attackerSide: "east" } },
-    ] as never;
+    ];
     const { eastUpdate, westUpdate } = computeTacticAftermath(bout, result, east, west, {
       east: "STANDARD",
       west: "STANDARD",

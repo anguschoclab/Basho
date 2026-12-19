@@ -60,10 +60,11 @@ function sanctionedHeya(id: string): Heya {
   return MockFactory.createHeya(id, {
     welfareState: {
       welfareRisk: 0,
+      activeDiet: "maintenance",
       complianceState: "sanctioned",
       weeksInState: 0,
       morale: 50,
-    } as never,
+    },
   });
 }
 
@@ -228,10 +229,11 @@ describe("DynastyService.triggerSuccession — conversion vs elder-stock reseat"
       rikishiIds: ["s1"],
       welfareState: {
         welfareRisk: 0,
+        activeDiet: "maintenance",
         complianceState: "sanctioned",
         weeksInState: 0,
         morale: 50,
-      } as never,
+      },
     });
 
     const world = MockFactory.createWorld({

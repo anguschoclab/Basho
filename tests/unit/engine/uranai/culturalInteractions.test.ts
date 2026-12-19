@@ -146,8 +146,8 @@ describe("U20 interaction cultural response", () => {
     const { world, a, b } = pairWorld();
     const mentor = mockRikishi("m1", {
       heyaId: "h1",
-      division: "makuuchi" as never,
-      rank: "ozeki" as never,
+      division: "makuuchi",
+      rank: "ozeki",
     });
     withIdentity(world, mentor, { year: 1990, month: 5, day: 12 });
     world.rikishi.set(mentor.id, mentor);
@@ -198,8 +198,8 @@ describe("U20 interaction cultural response", () => {
     const { world, a, b } = pairWorld();
     // a visits b's heya: cross-heya interaction — responses must land per-participant-heya.
     (b as { heyaId: string }).heyaId = "h2";
-    const h1 = makeMockHeya("h1", { rikishiIds: [a.id] } as never);
-    const h2 = makeMockHeya("h2", { rikishiIds: [b.id] } as never);
+    const h1 = makeMockHeya("h1", { rikishiIds: [a.id] });
+    const h2 = makeMockHeya("h2", { rikishiIds: [b.id] });
     world.heyas = new Map([
       ["h1", h1],
       ["h2", h2],
@@ -209,8 +209,10 @@ describe("U20 interaction cultural response", () => {
         "h1",
         {
           heyaId: "h1",
-          pendingDegeiko: { targetHeyaId: "h2", rikishiIds: [a.id], week: 1 } as never,
-        } as never,
+          activeProfile: { intensity: "balanced", focus: "neutral", styleBias: "neutral", recovery: "normal" },
+          focusSlots: [],
+          pendingDegeiko: { targetHeyaId: "h2", rikishiIds: [a.id], week: 1 },
+        },
       ],
     ]);
     const impact = applyWeeklyDegeiko(world);
@@ -276,7 +278,7 @@ describe("U20 interaction cultural response", () => {
     world.narrative.culture = {
       version: 1,
       heyas: { h1: { interactionFamiliarity: { [key]: 26 } } },
-    } as never;
+    };
     const builder = createImpactBuilder("test");
     queueInteractionResponse(builder, world, "h1", a, b, "sparring");
     const patch = builder.build().culturePatches?.get("h1");
@@ -319,7 +321,7 @@ describe("U20 interaction cultural response", () => {
           activeEffects: { [a.personId!]: residue },
         },
       },
-    } as never;
+    };
     const builder = createImpactBuilder("test");
     queueInteractionResponse(builder, world, "h1", a, b, "sparring");
     const patch = builder.build().culturePatches?.get("h1");

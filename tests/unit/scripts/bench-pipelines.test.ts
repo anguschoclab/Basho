@@ -10,6 +10,7 @@ import type { WorldState } from "@/engine/types/world";
 import { readFileSync, rmSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
+import { makeMockWorld } from "@tests/unit/engine/utils";
 
 describe("computeStats", () => {
   it("returns correct p50, p99, and mean for ordered samples", () => {
@@ -38,14 +39,14 @@ describe("computeStats", () => {
 
 describe("worldChecksum", () => {
   it("returns identical hashes for identical partial WorldState objects", () => {
-    const w1 = { year: 1, dayIndexGlobal: 10 } as unknown as WorldState;
-    const w2 = { year: 1, dayIndexGlobal: 10 } as unknown as WorldState;
+    const w1 = makeMockWorld({ year: 1, dayIndexGlobal: 10 });
+    const w2 = makeMockWorld({ year: 1, dayIndexGlobal: 10 });
     expect(worldChecksum(w1)).toBe(worldChecksum(w2));
   });
 
   it("returns different hashes for different WorldState objects", () => {
-    const w1 = { year: 1, dayIndexGlobal: 10 } as unknown as WorldState;
-    const w2 = { year: 2, dayIndexGlobal: 10 } as unknown as WorldState;
+    const w1 = makeMockWorld({ year: 1, dayIndexGlobal: 10 });
+    const w2 = makeMockWorld({ year: 2, dayIndexGlobal: 10 });
     expect(worldChecksum(w1)).not.toBe(worldChecksum(w2));
   });
 

@@ -8,13 +8,14 @@ function mk(opts: { injured?: boolean; weeks?: number; funds?: number } = {}) {
   r.injured = opts.injured ?? true;
   r.injuryWeeksRemaining = opts.weeks ?? 3;
   r.injuryStatus = {
-    type: "muscle_strain",
+    // "muscle_strain" was never a valid InjuryType — "strain" is the muscle-injury member.
+    type: "strain",
     isInjured: r.injured,
     severity: "moderate",
     location: "knee",
     weeksRemaining: r.injuryWeeksRemaining,
     weeksToHeal: r.injuryWeeksRemaining,
-  } as never;
+  };
   const world = MockFactory.createWorld({
     heyas: new Map([["h1", heya]]),
     rikishi: new Map([["r1", r]]),

@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { resolveBout } from "@/engine/bout/boutResolver";
 import { applyBoutResult } from "@/engine/bout/boutResultApplier";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { mockRikishi, makeMockBasho, makeMockWorld } from "@tests/unit/engine/utils";
+import { makeMockHeya, mockRikishi, makeMockBasho, makeMockWorld } from "@tests/unit/engine/utils";
 import type { BoutContext } from "@/engine/bout/boutUtils";
 import type { MatchSchedule, BoutResult } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
@@ -67,19 +67,17 @@ function makeTestWorld(
     heyas: new Map([
       [
         east.heyaId,
-        {
-          id: east.heyaId,
+        makeMockHeya(east.heyaId, {
           name: "East Heya",
           rikishiIds: [east.id],
-        } as unknown as Heya,
+        }),
       ],
       [
         west.heyaId,
-        {
-          id: west.heyaId,
+        makeMockHeya(west.heyaId, {
           name: "West Heya",
           rikishiIds: [west.id],
-        } as unknown as Heya,
+        }),
       ],
     ]),
   }) as WorldState;

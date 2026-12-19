@@ -20,7 +20,7 @@ function narrate(eastOverrides = {}, westOverrides = {}, seed = "seed-fam") {
 }
 
 const tagged = (lines: { tags?: string[] }[], tag: string) =>
-  lines.filter((l) => l.tags?.includes(tag as never));
+  lines.filter((l) => l.tags?.includes(tag));
 
 beforeEach(() => BardEngine.resetCache());
 

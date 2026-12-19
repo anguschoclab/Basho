@@ -59,7 +59,7 @@ describe("family birthplace coherence", () => {
     for (let i = 0; i < 200; i += 1) {
       const candidate = MockFactory.createCandidate(`cand-kyodai-${i}`, {
         availabilityState: "signed",
-        competingSuitors: [{ heyaId: "heya-1", score: 1 } as never],
+        competingSuitors: [{ heyaId: "heya-1", interestBand: "high", offerType: "standard", deadlineWeek: 10 }],
         originRegion: "Aomori",
       });
       const world = MockFactory.createWorld({
@@ -76,7 +76,7 @@ describe("family birthplace coherence", () => {
         candidate.candidateId,
         "heya-1",
         { [candidate.candidateId]: candidate },
-        {} as never
+        MockFactory.createTalentPool().pools
       );
       const upserts = Array.from(result.impact.personIdentityUpserts?.values() ?? []);
       const brother = upserts.find((p) => p.id === candidate.personId);
@@ -99,7 +99,7 @@ describe("kyodai graph unification", () => {
     for (let i = 0; i < 200; i += 1) {
       const candidate = MockFactory.createCandidate(`cand-graph-${i}`, {
         availabilityState: "signed",
-        competingSuitors: [{ heyaId: "heya-1", score: 1 } as never],
+        competingSuitors: [{ heyaId: "heya-1", interestBand: "high", offerType: "standard", deadlineWeek: 10 }],
         originRegion: "Aomori",
       });
       const world = MockFactory.createWorld({
@@ -116,7 +116,7 @@ describe("kyodai graph unification", () => {
         candidate.candidateId,
         "heya-1",
         { [candidate.candidateId]: candidate },
-        {} as never
+        MockFactory.createTalentPool().pools
       );
       const added = Array.from(result.impact.entities?.rikishiUpdates?.keys() ?? []);
       const upserts = Array.from(result.impact.personIdentityUpserts?.values() ?? []);
@@ -144,7 +144,7 @@ describe("kyodai graph unification", () => {
     for (let i = 0; i < 200; i += 1) {
       const candidate = MockFactory.createCandidate(`cand-shared-${i}`, {
         availabilityState: "signed",
-        competingSuitors: [{ heyaId: "heya-1", score: 1 } as never],
+        competingSuitors: [{ heyaId: "heya-1", interestBand: "high", offerType: "standard", deadlineWeek: 10 }],
         originRegion: "Aomori",
       });
       const world = MockFactory.createWorld({
@@ -161,7 +161,7 @@ describe("kyodai graph unification", () => {
         candidate.candidateId,
         "heya-1",
         { [candidate.candidateId]: candidate },
-        {} as never
+        MockFactory.createTalentPool().pools
       );
       const upserts = Array.from(result.impact.personIdentityUpserts?.values() ?? []);
       const brotherPerson = upserts.find((p) => p.id === candidate.personId);
@@ -313,7 +313,7 @@ describe("blood type inheritance", () => {
     for (let i = 0; i < 250 && pairsChecked < 4; i += 1) {
       const candidate = MockFactory.createCandidate(`cand-blood-${i}`, {
         availabilityState: "signed",
-        competingSuitors: [{ heyaId: "heya-1", score: 1 } as never],
+        competingSuitors: [{ heyaId: "heya-1", interestBand: "high", offerType: "standard", deadlineWeek: 10 }],
         originRegion: "Aomori",
       });
       const world = MockFactory.createWorld({
@@ -330,7 +330,7 @@ describe("blood type inheritance", () => {
         candidate.candidateId,
         "heya-1",
         { [candidate.candidateId]: candidate },
-        {} as never
+        MockFactory.createTalentPool().pools
       );
       const upserts = Array.from(result.impact.personIdentityUpserts?.values() ?? []);
       const mother = upserts.find((p) => p.id.endsWith(":mother"));

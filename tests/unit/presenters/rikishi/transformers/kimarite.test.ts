@@ -14,6 +14,7 @@ import { mockRikishi } from "@tests/unit/engine/utils";
 import { SeededRNG } from "@/engine/core/rng";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { MatchResultLog } from "@/engine/types/records";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 function bout(win: boolean, kimarite: string): MatchResultLog {
   return { opponentId: "opp", win, kimarite, bashoId: "hatsu-2025", day: 1, year: 2025 };
@@ -22,7 +23,7 @@ function bout(win: boolean, kimarite: string): MatchResultLog {
 describe("calculateMostFrequentKimarite", () => {
   it("returns [] for empty or absent history", () => {
     expect(calculateMostFrequentKimarite([])).toEqual([]);
-    expect(calculateMostFrequentKimarite(undefined as unknown as MatchResultLog[])).toEqual([]);
+    expect(calculateMostFrequentKimarite(malformedInput<MatchResultLog[]>(undefined, "aggregator must tolerate missing match logs"))).toEqual([]);
   });
 
   it("counts wins per kimarite and exposes raw counts", () => {

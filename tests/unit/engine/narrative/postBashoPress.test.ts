@@ -649,8 +649,22 @@ describe("PostBashoPressService — W AA6 champion enrichments", () => {
     const champ = mockRikishi("c2", { ...champBase, shikona: "Tough Champ", isKyujo: false });
     const world = makeMockWorld({ rikishi: new Map([["c2", champ]]), year: 2025 });
     world.runtime.preBashoAssessment = {
-      rikishiAssessments: new Map([["c2", { withdrawalRecommended: true }]]),
-    } as never;
+      rikishiAssessments: new Map([
+        [
+          "c2",
+          {
+            rikishiId: "c2",
+            healthScore: 40,
+            injuryRisk: "high",
+            recommendedFocus: "protect",
+            withdrawalRecommended: true,
+          },
+        ],
+      ]),
+      assessedAtWeek: 1,
+      overallHealthScore: 40,
+      withdrawalsThisAssessment: 0,
+    };
     const lines = PostBashoPressService.generatePressConference(world, {
       yushoId: "c2",
       ...baseCtx,

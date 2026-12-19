@@ -136,7 +136,7 @@ describe("selectors", () => {
     });
 
     it("should return an empty array if world.rikishi is missing", () => {
-      const world = { rikishi: undefined } as unknown as WorldState;
+      const world = makeMockWorld({ rikishi: undefined });
       expect(selectInjuredRikishi(world)).toEqual([]);
     });
 

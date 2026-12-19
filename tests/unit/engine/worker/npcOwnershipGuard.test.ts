@@ -51,7 +51,7 @@ describe("worker stable-management ownership guards", () => {
       type: "BUILD_INFRASTRUCTURE",
       heyaId: "h-npc",
       facilityId: "weights_room",
-    } as never);
+    });
     expect(rt.world!.heyas.get("h-npc")!.funds).toBe(fundsBefore);
   });
 
@@ -63,7 +63,7 @@ describe("worker stable-management ownership guards", () => {
       type: "BUILD_INFRASTRUCTURE",
       heyaId: "h-player",
       facilityId: "weights_room",
-    } as never);
+    });
     // The command path ran — world was re-resolved (new object) or at least
     // the handler did not early-return on ownership.
     expect(rt.syncAndDigest).toHaveBeenCalledTimes(1);
@@ -77,7 +77,7 @@ describe("worker stable-management ownership guards", () => {
     handlers.BUILD_YOUTH_ACADEMY!({
       type: "BUILD_YOUTH_ACADEMY",
       heyaId: "h-npc",
-    } as never);
+    });
     // Guard must prevent resolveImpacts entirely — world reference unchanged.
     expect(rt.world).toBe(worldRef);
   });
@@ -91,7 +91,7 @@ describe("worker stable-management ownership guards", () => {
       type: "INVEST_ACADEMY",
       heyaId: "h-npc",
       amount: 1_000_000,
-    } as never);
+    });
     expect(rt.world).toBe(worldRef);
   });
 });

@@ -11,6 +11,7 @@ import type { WorldState } from "@/engine/types/world";
 import { toIdMap } from "@/engine/utils/index";
 import { createDefaultRecords } from "@/engine/history/records";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
+import { makeMockHeya } from "@tests/unit/engine/utils";
 
 vi.mock("@tanstack/react-router", async () =>
   (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
@@ -86,9 +87,8 @@ function makeSummary(
   });
 }
 
-function makeMockHeya(id: string, name: string): Heya {
-  return {
-    id,
+function makeTestHeya(id: string, name: string): Heya {
+  return makeMockHeya(id, {
     name,
     rikishiIds: [],
     staffIds: [],
@@ -97,10 +97,10 @@ function makeMockHeya(id: string, name: string): Heya {
     scandalScore: 0,
     governanceStatus: "good_standing",
     politicalCapital: 50,
-    koenkaiBand: "bronze",
+    koenkaiBand: "moderate",
     facilities: { training: 50, recovery: 50, nutrition: 50 },
-    riskIndicators: { financial: false, welfare: false, governance: false },
-  } as unknown as Heya;
+    riskIndicators: { financial: false, welfare: false, governance: false, rivalry: false },
+  });
 }
 
 function makeWorldWithRetired(
@@ -146,7 +146,7 @@ describe("HistoryDashboard StablesTab with RetiredRikishiSummary", () => {
       makeSummary("r1", { shikona: "Legendary Ozeki", peakRank: "ozeki", heyaId: "heya-1" }),
       makeSummary("r2", { shikona: "Great Yokozuna", peakRank: "yokozuna", heyaId: "heya-2" }),
     ];
-    const heyas = [makeMockHeya("heya-1", "Stable One"), makeMockHeya("heya-2", "Stable Two")];
+    const heyas = [makeTestHeya("heya-1", "Stable One"), makeTestHeya("heya-2", "Stable Two")];
     const world = makeWorldWithRetired(summaries, heyas);
 
     vi.spyOn(GameContext, "useGame").mockReturnValue(malformedInput<ReturnType<typeof GameContext.useGame>>(
@@ -169,7 +169,7 @@ describe("HistoryDashboard StablesTab with RetiredRikishiSummary", () => {
       peakRank: "yokozuna",
       heyaId: "heya-1",
     });
-    const heyas = [makeMockHeya("heya-1", "Test Stable")];
+    const heyas = [makeTestHeya("heya-1", "Test Stable")];
     const world = makeWorldWithRetired([summary], heyas);
 
     vi.spyOn(GameContext, "useGame").mockReturnValue(malformedInput<ReturnType<typeof GameContext.useGame>>(
@@ -187,7 +187,7 @@ describe("HistoryDashboard StablesTab with RetiredRikishiSummary", () => {
 
   it("renders heya name for retired rikishi", () => {
     const summary = makeSummary("r1", { shikona: "Stable Member", heyaId: "heya-special" });
-    const heyas = [makeMockHeya("heya-special", "Special Stable")];
+    const heyas = [makeTestHeya("heya-special", "Special Stable")];
     const world = makeWorldWithRetired([summary], heyas);
 
     vi.spyOn(GameContext, "useGame").mockReturnValue(malformedInput<ReturnType<typeof GameContext.useGame>>(

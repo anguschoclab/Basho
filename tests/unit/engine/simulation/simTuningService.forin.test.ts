@@ -1,4 +1,6 @@
 import { describe, it, expect } from "vitest";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
+import type { Rikishi } from "@/engine/types/rikishi";
 import { SimTuningService } from "@/engine/simulation/SimTuningService";
 import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
 
@@ -64,9 +66,9 @@ describe("SimTuningService.topKimarite (for...in optimization)", () => {
 describe("SimTuningService.archetypeWinRates (for...in optimization)", () => {
   it("computes correct rates per archetype", () => {
     const r1 = mockRikishi("r1", { careerWins: 30, careerLosses: 10 });
-    r1.combatProfile = { ...r1.combatProfile!, archetype: "oshi" as never };
+    r1.combatProfile = { ...r1.combatProfile!, archetype: "oshi" };
     const r2 = mockRikishi("r2", { careerWins: 20, careerLosses: 20 });
-    r2.combatProfile = { ...r2.combatProfile!, archetype: "yotsu" as never };
+    r2.combatProfile = { ...r2.combatProfile!, archetype: "yotsu" };
 
     const world = makeMockWorld();
     world.rikishi.set("r1", r1);
@@ -81,7 +83,7 @@ describe("SimTuningService.archetypeWinRates (for...in optimization)", () => {
 
   it("handles zero total (rate = 0)", () => {
     const r1 = mockRikishi("r1", { careerWins: 0, careerLosses: 0 });
-    r1.combatProfile = { ...r1.combatProfile!, archetype: "oshi" as never };
+    r1.combatProfile = { ...r1.combatProfile!, archetype: "oshi" };
 
     const world = makeMockWorld();
     world.rikishi.set("r1", r1);
@@ -94,7 +96,10 @@ describe("SimTuningService.archetypeWinRates (for...in optimization)", () => {
 
   it("handles unknown archetype (defaults to 'unknown')", () => {
     const r1 = mockRikishi("r1", { careerWins: 10, careerLosses: 5 });
-    r1.combatProfile = undefined as never;
+    r1.combatProfile = malformedInput<Rikishi["combatProfile"]>(
+      undefined,
+      "deliberately absent combatProfile — metrics must fall back to the unknown archetype bucket"
+    );
 
     const world = makeMockWorld();
     world.rikishi.set("r1", r1);
@@ -108,9 +113,9 @@ describe("SimTuningService.archetypeWinRates (for...in optimization)", () => {
 
   it("handles multiple rikishi with same archetype", () => {
     const r1 = mockRikishi("r1", { careerWins: 10, careerLosses: 5 });
-    r1.combatProfile = { ...r1.combatProfile!, archetype: "oshi" as never };
+    r1.combatProfile = { ...r1.combatProfile!, archetype: "oshi" };
     const r2 = mockRikishi("r2", { careerWins: 20, careerLosses: 10 });
-    r2.combatProfile = { ...r2.combatProfile!, archetype: "oshi" as never };
+    r2.combatProfile = { ...r2.combatProfile!, archetype: "oshi" };
 
     const world = makeMockWorld();
     world.rikishi.set("r1", r1);

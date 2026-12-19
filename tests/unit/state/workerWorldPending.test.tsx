@@ -25,8 +25,9 @@ import { initialGameState } from "@/state/game/gameTypes";
 import type { GameState } from "@/state/game/gameTypes";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { WorldState } from "@/engine/types/world";
+import { mockWorker } from "@tests/helpers/utils/mockWorker";
 
-const fakeWorker = { postMessage: vi.fn() } as unknown as Worker;
+const { worker: fakeWorker } = mockWorker();
 
 function resetStore() {
   useGameStore.setState({

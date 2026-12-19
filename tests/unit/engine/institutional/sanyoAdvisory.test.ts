@@ -9,7 +9,7 @@ import { describe, it, expect } from "vitest";
 import { DynastyService } from "@/engine/legacy/DynastyService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { mockOyakata, mockRikishi } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
 
@@ -20,8 +20,7 @@ function worldWithAgedHeya(opts: { age: number; elderStatus?: Oyakata["elderStat
   oya: Oyakata;
 } {
   const world = MockFactory.createWorld({ week: 10, year: 5 });
-  const oya = {
-    id: "o-h1",
+  const oya = mockOyakata("o-h1", {
     heyaId: "h1",
     archetype: "traditionalist",
     traits: { ...TRAITS },
@@ -39,7 +38,7 @@ function worldWithAgedHeya(opts: { age: number; elderStatus?: Oyakata["elderStat
       majorScandals: 0,
       forcedMergers: 0,
     },
-  } as unknown as Oyakata;
+  });
   world.oyakata.set(oya.id, oya);
   world.heyas.set("h1", MockFactory.createHeya("h1", { oyakataId: oya.id }));
   // An eligible sekitori successor on the roster.

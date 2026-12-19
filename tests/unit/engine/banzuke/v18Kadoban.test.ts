@@ -22,25 +22,25 @@
  */
 import { describe, it, expect } from "vitest";
 import { updateBanzuke } from "@/engine/banzuke/banzukeOps";
-import type { BanzukeEntry, BashoPerformance, RankPosition } from "@/engine/types/banzuke";
+import type { BanzukeEntry, BashoPerformance, Division, Rank } from "@/engine/types/banzuke";
 import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
 
 function makeEntry(
   id: string,
-  rank: string,
+  rank: Rank,
   rankNumber: number | undefined,
   side: "east" | "west",
-  division: string = "makuuchi"
+  division: Division = "makuuchi"
 ): BanzukeEntry {
   return {
     rikishiId: id,
-    position: { rank: rank as never, rankNumber, side } as RankPosition,
-    division: division as never,
+    position: { rank, rankNumber, side },
+    division,
   } as BanzukeEntry;
 }
 
 /** Minimal makuuchi banzuke: R at ozeki plus sanyaku/maegashira fillers. */
-function banzukeWith(rRank: string): BanzukeEntry[] {
+function banzukeWith(rRank: Rank): BanzukeEntry[] {
   return [
     makeEntry("R", rRank, undefined, "east"),
     makeEntry("o2", "ozeki", undefined, "west"),
@@ -62,8 +62,8 @@ function worldFor(entries: BanzukeEntry[], kadoban: Parameters<typeof updateBanz
     world.rikishi.set(
       e.rikishiId,
       mockRikishi(e.rikishiId, {
-        rank: e.position.rank as never,
-        division: e.division as never,
+        rank: e.position.rank,
+        division: e.division,
         heyaId: "heya-1",
       })
     );

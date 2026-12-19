@@ -52,7 +52,7 @@ function makeState(east: Partial<PhysicalBody>, west: Partial<PhysicalBody>): En
   };
 }
 
-const rng = { next: () => 0.5 } as never;
+const rng = { next: () => 0.5 };
 
 describe("classifyHiwaza", () => {
   it("returns koshikudake when the loser collapses with exhausted stamina", () => {
@@ -110,7 +110,7 @@ describe("maybeClassifyHiwaza", () => {
     const west = mockRikishi("w", { stamina: 5 });
     const st = makeState({}, { cogOffset: 0.6 });
     // rng.next() = 0.99 > any plausible gate → null even though the state qualifies
-    const highRng = { next: () => 0.99 } as never;
+    const highRng = { next: () => 0.99 };
     expect(maybeClassifyHiwaza("east", east, west, st, highRng)).toBeNull();
   });
 
@@ -118,7 +118,7 @@ describe("maybeClassifyHiwaza", () => {
     const east = mockRikishi("e");
     const west = mockRikishi("w", { stamina: 5 });
     const st = makeState({}, { cogOffset: 0.6 });
-    const lowRng = { next: () => 0 } as never;
+    const lowRng = { next: () => 0 };
     expect(maybeClassifyHiwaza("east", east, west, st, lowRng)).toBe("koshikudake");
   });
 });

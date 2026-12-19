@@ -65,7 +65,7 @@ describe("foreignSlotOccupied", () => {
         heyaId: "h1",
         nationality: "Mongolia",
         citizenshipStatus: "naturalized",
-      } as never)
+      })
     );
     expect(foreignSlotOccupied(world, "h1")).toBe(true);
   });
@@ -80,7 +80,7 @@ describe("foreignSlotOccupied", () => {
         heyaId: "h1",
         nationality: "Mongolia",
         citizenshipStatus: "dual",
-      } as never)
+      })
     );
     expect(foreignSlotOccupied(world, "h1")).toBe(false);
   });
@@ -96,7 +96,7 @@ describe("foreignSlotOccupied", () => {
         nationality: "Mongolia",
         citizenshipStatus: "foreign",
         joinedHeyaDate: "2029",
-      } as never)
+      })
     );
     expect(foreignSlotOccupied(world, "h1")).toBe(true);
   });
@@ -151,12 +151,12 @@ describe("foreignRetentionMultiplier — §9.3 sunk-cost reluctance", () => {
       nationality: "Georgia",
       citizenshipStatus: "foreign",
       joinedHeyaDate: "2028",
-    } as never);
+    });
     const native = MockFactory.createRikishi({
       id: "rn",
       heyaId: "h1",
       nationality: "Japan",
-    } as never);
+    });
     expect(foreignRetentionMultiplier(foreign, oya, 2030)).toBeGreaterThan(1);
     expect(foreignRetentionMultiplier(native, oya, 2030)).toBe(1);
   });

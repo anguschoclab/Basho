@@ -4,6 +4,7 @@ import { mockRikishi, makeMockWorld, makeMockBasho } from "@tests/unit/engine/ut
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { isKachiKoshi } from "@/engine/banzuke/banzukeHelpers";
+import { makeBoutResult } from "@tests/helpers/boutTestHelpers";
 
 function makeWorldForPublish(
   rikishiList: Rikishi[],
@@ -157,28 +158,24 @@ describe("BanzukePublisher — dayResults (hoshitori) capture", () => {
         day: 1,
         eastRikishiId: "r-1",
         westRikishiId: "opp-1",
-        result: {
+        result: makeBoutResult({
           boutId: "d1",
           winner: "east",
           winnerRikishiId: "r-1",
           loserRikishiId: "opp-1",
           kimarite: "yorikiri",
           isKinboshi: false,
-          log: [],
           kenshoEnvelopes: 0,
-          momentumScore: 0,
-          inBoutInjury: null,
-          isTimeout: false,
           upset: false,
           day: 1,
-        } as never,
+        }),
       },
       {
         boutId: "d2",
         day: 2,
         eastRikishiId: "r-1",
         westRikishiId: "yoko-1",
-        result: {
+        result: makeBoutResult({
           boutId: "d2",
           winner: "east",
           winnerRikishiId: "r-1",
@@ -186,16 +183,12 @@ describe("BanzukePublisher — dayResults (hoshitori) capture", () => {
           kimarite: "uwatenage",
           isKinboshi: true,
           awards: [{ type: "kinboshi", winnerId: "r-1", loserId: "yoko-1", day: 2, boutId: "d2" }],
-          log: [],
           kenshoEnvelopes: 50,
-          momentumScore: 0,
-          inBoutInjury: null,
-          isTimeout: false,
           upset: true,
           day: 2,
-        } as never,
+        }),
       },
-    ] as never;
+    ];
 
     const impact = publishBanzukeUpdate(world);
     const update = impact.entities?.rikishiUpdates?.get("r-1");

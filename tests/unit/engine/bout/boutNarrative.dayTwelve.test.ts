@@ -14,6 +14,7 @@ import type { WorldState as FullWorld } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { CareerSnapshot } from "@/engine/types/history";
 import type { Rank } from "@/engine/types/banzuke";
+import type { PbpTag } from "@/engine/bout/narrative/pbpTypes";
 
 const BASHO = "kyushu" as BashoName;
 
@@ -31,8 +32,8 @@ function narrate(
   return result;
 }
 
-const tagged = (r: BoutResult, tag: string) =>
-  (r.pbpLines ?? []).filter((l) => l.tags?.includes(tag as never)).map((l) => l.text);
+const tagged = (r: BoutResult, tag: PbpTag) =>
+  (r.pbpLines ?? []).filter((l) => l.tags?.includes(tag)).map((l) => l.text);
 
 const interviewLines = (r: BoutResult) =>
   (r.pbpLines ?? []).filter((l) => l.phase === "interview").map((l) => l.text);

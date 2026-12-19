@@ -13,6 +13,7 @@ import type { AgentDecisions } from "@/engine/npc/npcTypes";
 import type { GovernanceStatus } from "@/engine/types/economy";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { WorldState } from "@/engine/types/world";
+import { mockOyakata } from "@tests/unit/engine/utils";
 
 function baseDecisions(): AgentDecisions {
   return {
@@ -44,14 +45,13 @@ function sanctionedWorld(status: GovernanceStatus): { world: WorldState; oya: Oy
   h.governanceStatus = status;
   world.heyas.set("h1", h);
   world.rikishi.set("r1", MockFactory.createRikishi({ id: "r1", heyaId: "h1" }));
-  const oya = {
-    id: "o1",
+  const oya = mockOyakata("o1", {
     heyaId: "h1",
     archetype: "strategist",
     traits: { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 },
     shikona: "Oya",
     name: "Oya",
-  } as unknown as Oyakata;
+  });
   world.oyakata.set("o1", oya);
   return { world, oya };
 }

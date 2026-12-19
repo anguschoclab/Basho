@@ -2,11 +2,10 @@ import { describe, it, expect } from "vitest";
 import { activeDivisionRoster } from "@/engine/calendar/scheduleHelpers";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { mockRikishi, makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
 
 function makeRikishi(id: string, opts?: Record<string, any>): Rikishi {
-  return {
-    id,
+  return mockRikishi(id, {
     shikona: `Rikishi ${id}`,
     careerWins: 10,
     careerLosses: 5,
@@ -27,7 +26,7 @@ function makeRikishi(id: string, opts?: Record<string, any>): Rikishi {
     stats: { achievements: undefined },
     heyaId: "test-heya",
     ...opts,
-  } as unknown as Rikishi;
+  });
 }
 
 function makeWorld(rikishiList: Rikishi[]): WorldState {

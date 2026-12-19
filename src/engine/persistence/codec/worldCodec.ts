@@ -18,6 +18,7 @@
 // identity restoration).
 // =======================================================
 
+import type { Codec } from "@/engine/persistence/codec/core";
 import {
   arr,
   bool,
@@ -32,7 +33,6 @@ import {
   setOf,
   str,
 } from "@/engine/persistence/codec/core";
-import type { Codec } from "@/engine/persistence/codec/core";
 import { optNum, optStr } from "@/engine/persistence/codec/shared";
 import {
   closedHeyaCodec,
@@ -68,7 +68,7 @@ const settingsCodec = obj<WorldState["settings"]>()({
   careerMode: opt(enumOf(["career", "sandbox", "ironman"] as const)),
 });
 
-export const worldCodec: Codec<WorldState> = obj<WorldState>()({
+export const worldCodec = obj<WorldState>()({
   // ── excluded runtime-only fields ──────────────────────────────────────
   id: excluded("regenerated deterministically as `world_${seed}` on load"),
   rng: excluded("stateless — rngForWorld derives from world.seed on every call"),

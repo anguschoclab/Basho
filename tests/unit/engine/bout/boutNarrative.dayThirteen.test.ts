@@ -14,6 +14,7 @@ import type { BashoName, BoutResult, BashoState } from "@/engine/types/basho";
 import type { WorldState as FullWorld } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { MatchResultLog } from "@/engine/types/records";
+import type { PbpTag } from "@/engine/bout/narrative/pbpTypes";
 
 const BASHO = "kyushu" as BashoName;
 
@@ -31,8 +32,8 @@ function narrate(
   return result;
 }
 
-const tagged = (r: BoutResult, tag: string) =>
-  (r.pbpLines ?? []).filter((l) => l.tags?.includes(tag as never)).map((l) => l.text);
+const tagged = (r: BoutResult, tag: PbpTag) =>
+  (r.pbpLines ?? []).filter((l) => l.tags?.includes(tag)).map((l) => l.text);
 
 const allText = (r: BoutResult) => (r.pbpLines ?? []).map((l) => l.text).join("\n");
 

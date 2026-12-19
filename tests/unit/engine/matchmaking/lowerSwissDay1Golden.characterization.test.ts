@@ -13,17 +13,18 @@ import { buildLowerDivisionSwiss } from "@/engine/matchmaking/index";
 import type { MatchPairing } from "@/engine/matchmaking/MatchmakingPhases";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { Rikishi } from "@/engine/types/rikishi";
+import type { Division, Rank } from "@/engine/types/banzuke";
 
 function shape(pairings: MatchPairing[]) {
   return pairings.map((p) => ({ eastId: p.eastId, westId: p.westId, score: p.score, reasons: p.reasons }));
 }
 
-function divisionPool(division: string, count: number, heyaModulo = 5): Rikishi[] {
+function divisionPool(division: Division & Rank, count: number, heyaModulo = 5): Rikishi[] {
   return Array.from({ length: count }, (_, i) =>
     MockFactory.createRikishi({
       id: `${division}-r${i}`,
-      division: division as never,
-      rank: division as never,
+      division,
+      rank: division,
       rankNumber: Math.floor(i / 2) + 1,
       side: i % 2 === 0 ? "east" : "west",
       heyaId: `heya-${i % heyaModulo}`,

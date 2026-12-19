@@ -106,7 +106,7 @@ describe("phase ownership inventory — baseline-scenario channel matrix", () =>
   for (const fn of offSeasonPipeline) {
     if (seen.has(fn)) continue;
     seen.add(fn);
-    phases.push({ name: fn.name || "anonymous", fn: fn as never, world: fixtureWorld("interim") });
+    phases.push({ name: fn.name || "anonymous", fn, world: fixtureWorld("interim") });
   }
   for (const fn of bashoPipeline) {
     if (seen.has(fn)) continue;

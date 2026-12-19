@@ -36,7 +36,7 @@ describe("onBashoEnded — W AA14 annual-wins board", () => {
       currentBashoName: "natsu",
       records: createDefaultRecords(),
     });
-    (world as unknown as { activeRikishiIds: Set<string> }).activeRikishiIds = new Set(["r1"]);
+    world.activeRikishiIds = new Set(["r1"]);
     const impact = onBashoEnded(world);
     const records = impact.historyUpdates?.records as {
       allTime: { mostWinsInYear: { rikishiId: string; value: number }[] };
@@ -75,7 +75,7 @@ describe("onBashoEnded — W AA14 annual-wins board", () => {
       currentBashoName: "kyushu",
       records,
     });
-    (world as unknown as { activeRikishiIds: Set<string> }).activeRikishiIds = new Set([
+    world.activeRikishiIds = new Set([
       "r0",
       "r1",
     ]);
@@ -99,7 +99,7 @@ describe("onBashoEnded — W AA14 annual-wins board", () => {
       currentBashoName: "haru",
       records: createDefaultRecords(),
     });
-    (world as unknown as { activeRikishiIds: Set<string> }).activeRikishiIds = new Set(["r1"]);
+    world.activeRikishiIds = new Set(["r1"]);
     const impact = onBashoEnded(world);
     expect((impact.events ?? []).filter((e) => e.type === "RECORD_BROKEN")).toHaveLength(0);
   });

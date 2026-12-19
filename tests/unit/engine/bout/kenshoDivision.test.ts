@@ -158,7 +158,7 @@ describe("kensho division eligibility — makuuchi only (modern JSA)", () => {
       standings: new Map([
         ["e", { wins: 11, losses: 4 }],
         ["w", { wins: 11, losses: 4 }],
-      ]) as never,
+      ]),
     });
     const world = worldWithSponsor(
       new Map([

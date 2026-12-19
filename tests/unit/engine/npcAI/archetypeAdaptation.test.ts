@@ -19,6 +19,7 @@ import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { MetaPerception } from "@/engine/npc/types";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { WorldState } from "@/engine/types/world";
+import { mockOyakata } from "@tests/unit/engine/utils";
 
 const TRAITS = { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 };
 
@@ -52,8 +53,7 @@ const CALM_META: MetaPerception = {
 function worldWithOyakata(archetype: Oyakata["archetype"], quirks: string[] = []): WorldState {
   const world = MockFactory.createWorld({ week: 10 });
   world.heyas.set("h1", MockFactory.createHeya("h1", { oyakataId: "o1" }));
-  world.oyakata.set("o1", {
-    id: "o1",
+  world.oyakata.set("o1", mockOyakata("o1", {
     heyaId: "h1",
     archetype,
     traits: { ...TRAITS },
@@ -61,7 +61,7 @@ function worldWithOyakata(archetype: Oyakata["archetype"], quirks: string[] = []
     yearsInCharge: 5,
     shikona: "Test Oyakata",
     name: "Test Oyakata",
-  } as unknown as Oyakata);
+  }));
   return world;
 }
 

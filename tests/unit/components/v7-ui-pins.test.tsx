@@ -41,6 +41,8 @@ vi.mock("@/components/layout/page-shell/index", () => ({
 import * as GameContext from "@/state/game/useGame";
 import { useGameStore } from "@/state/stores/gameStore";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
+import { mockOyakata, makeMockHeya, makeMockWorld } from "@tests/unit/engine/utils";
 
 const withProviders = (ui: React.ReactElement) => render(<TooltipProvider>{ui}</TooltipProvider>);
 
@@ -52,7 +54,10 @@ function mockUseGame(world: Partial<WorldState> | null) {
 
 function mockStore(world: Partial<WorldState> | null) {
   vi.mocked(useGameStore).mockImplementation(((sel: (s: unknown) => unknown) =>
-    sel({ workerWorld: world, sendCommand: vi.fn() })) as never);
+    sel({
+      workerWorld: malformedInput<WorldState | null>(world, "vestigial store slice — components read the canonical UI world via useGame post-WS4"),
+      sendCommand: vi.fn(),
+    })) as unknown as typeof useGameStore);
   // WS4: presentation components read the canonical UI world via useGame,
   // not the workerWorld sync artifact.
   vi.mocked(GameContext.useGame).mockReturnValue({
@@ -131,12 +136,12 @@ describe("v7 pin — #978 RosterList shared EmptyState", () => {
 describe("v7 pin — #966 StaffPage empty state", () => {
   it("shows 'No Staff Members' empty state when the heya has no staff", async () => {
     const { default: StaffPage } = await import("@/pages/StaffPage");
-    const world = {
+    const world = makeMockWorld({
       staff: new Map(),
-      heyas: new Map([["h1", { id: "h1", name: "Test Heya", staffIds: [] }]]),
+      heyas: new Map([["h1", makeMockHeya("h1", { name: "Test Heya", staffIds: [] })]]),
       oyakata: new Map(),
       playerHeyaId: "h1",
-    } as unknown as WorldState;
+    });
     mockUseGame(world);
     mockStore(world);
     withProviders(<StaffPage />);
@@ -151,22 +156,21 @@ describe("v7 pin — #966 StaffPage empty state", () => {
 describe("v7 pin — #987 oyakata directory keyboard a11y", () => {
   it("Enter key on an oyakata card navigates to its profile", async () => {
     const { OyakataDirectoryPage } = await import("@/pages/OyakataProfilePage");
-    const oyakata = {
-      id: "o1",
+    const oyakata = mockOyakata("o1", {
       name: "Master One",
       heyaId: "h1",
       archetype: "traditionalist",
       age: 55,
       yearsInCharge: 10,
       traits: { ambition: 50, risk: 50, tradition: 80, patience: 60, compassion: 40 },
-    };
-    const world = {
+    });
+    const world = makeMockWorld({
       oyakata: new Map([["o1", oyakata]]),
-      heyas: new Map([["h1", { id: "h1", name: "Test Heya", oyakataId: "o1" }]]),
+      heyas: new Map([["h1", makeMockHeya("h1", { name: "Test Heya", oyakataId: "o1" })]]),
       rikishi: new Map(),
       playerHeyaId: "h1",
       year: 2026,
-    } as unknown as WorldState;
+    });
     mockUseGame(world);
     mockStore(world);
     render(<OyakataDirectoryPage />);
@@ -197,7 +201,7 @@ describe("v7 pin — #976 aria-hidden removed from live content", () => {
       principal: 1000,
       monthlyPayment: 100,
     };
-    const { container } = render(<DebtSection activeLoans={[loan] as never} />);
+    const { container } = render(<DebtSection activeLoans={[loan]} />);
     const bar = container.querySelector(".bg-success");
     expect(bar).not.toBeNull();
     expect(bar!.getAttribute("aria-hidden")).not.toBe("true");
@@ -224,7 +228,7 @@ describe("v7 pin — V7-B01 PREPAY_LOAN reachable", () => {
       monthlyPayment: 100,
     };
     const onPrepay = vi.fn();
-    render(<DebtSection activeLoans={[loan] as never} onPrepay={onPrepay} />);
+    render(<DebtSection activeLoans={[loan]} onPrepay={onPrepay} />);
     const btn = screen.getByRole("button", { name: /prepay/i });
     fireEvent.click(btn);
     expect(onPrepay).toHaveBeenCalledWith("l1");

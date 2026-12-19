@@ -5,7 +5,7 @@ import { computeBashoPosture } from "@/engine/tick/phases/phase01_basho_npc_tact
 import { accumulatePromotionTenure } from "@/engine/legacy/tenure";
 
 function standing(wins: number) {
-  return { wins, losses: 15 - wins, matches: [], kenshoWon: 0 } as never;
+  return { wins, losses: 15 - wins };
 }
 
 describe("v22 P3 regression pins", () => {

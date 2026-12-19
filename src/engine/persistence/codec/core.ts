@@ -368,7 +368,7 @@ function isExcludedField(spec: FieldSpec): spec is ExcludedField {
  */
 export function obj<T>(): <S extends { [K in keyof T]-?: FieldSpec }>(
   spec: S & { [K in Exclude<keyof S, keyof T>]: never }
-) => Codec<T> {
+) => Codec<T> & { specKeys: readonly string[] } {
   return (spec) => {
     const entries = Object.entries(spec as AnySpec);
     const encodable = entries.filter(([, f]) => !isExcludedField(f));

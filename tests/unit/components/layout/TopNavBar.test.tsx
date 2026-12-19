@@ -10,6 +10,8 @@ import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
 import type { GlobalCupState } from "@/engine/types/globalCup";
 import type { HolidayConfig } from "@/engine/calendar/holiday";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 // --- Mocks (declared at module top so vitest hoists alongside vi.mock) ---
 
@@ -101,14 +103,14 @@ vi.mock("@/components/layout/GlobalEntitySearch", () => ({
 // --- Helpers ---
 
 function makeWorld(overrides: Partial<WorldState> = {}): WorldState {
-  return {
+  return makeMockWorld({
     year: 2026,
     week: 5,
     cyclePhase: "interim",
     competition: {},
     heyas: new Map(),
     ...overrides,
-  } as unknown as WorldState;
+  });
 }
 
 interface MockContextOpts {
@@ -586,7 +588,14 @@ describe("TopNavBar", () => {
   });
 
   it("does not render EraToneBadge when world.meta.tone is absent", () => {
-    mockContext({ world: makeWorld() });
+    const world = makeWorld();
+    // tone is required in valid worlds — strip it to exercise the defensive render path
+    const { tone: _strippedTone, ...metaWithoutTone } = world.meta;
+    const malformed = malformedInput<WorldState>(
+      { ...world, meta: metaWithoutTone },
+      "meta.tone deliberately absent — production type requires it; testing defensive render",
+    );
+    mockContext({ world: malformed });
     render(<TopNavBar />);
     expect(screen.queryByTestId("era-tone-badge-mock")).toBeNull();
   });

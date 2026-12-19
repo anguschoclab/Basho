@@ -16,6 +16,7 @@
  * crossover bouts still wins the call.
  */
 import { describe, it, expect } from "vitest";
+import { makeBoutResult } from "@tests/helpers/boutTestHelpers";
 import { updateBanzuke } from "@/engine/banzuke/banzukeOps";
 import { buildPerformanceList } from "@/engine/banzuke/publish/performance";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
@@ -102,7 +103,7 @@ describe("sekitori incumbent bonus — bubble calls favor the incumbent", () => 
     for (const e of entries) {
       world.rikishi.set(
         e.rikishiId,
-        MockFactory.createRikishi(e.rikishiId, { division: e.division as never })
+        MockFactory.createRikishi(e.rikishiId, { division: e.division })
       );
     }
     const result = updateBanzuke(entries, perfs, world, {});
@@ -117,7 +118,7 @@ describe("sekitori incumbent bonus — bubble calls favor the incumbent", () => 
     for (const e of entries) {
       world.rikishi.set(
         e.rikishiId,
-        MockFactory.createRikishi(e.rikishiId, { division: e.division as never })
+        MockFactory.createRikishi(e.rikishiId, { division: e.division })
       );
     }
     const result = updateBanzuke(entries, perfs, world, {});
@@ -133,7 +134,7 @@ describe("cross-division merit evidence", () => {
     for (const e of entries) {
       world.rikishi.set(
         e.rikishiId,
-        MockFactory.createRikishi(e.rikishiId, { division: e.division as never })
+        MockFactory.createRikishi(e.rikishiId, { division: e.division })
       );
     }
     const result = updateBanzuke(entries, perfs, world, {});
@@ -166,7 +167,7 @@ describe("cross-division merit evidence", () => {
     for (const e of entries) {
       world.rikishi.set(
         e.rikishiId,
-        MockFactory.createRikishi(e.rikishiId, { division: e.division as never })
+        MockFactory.createRikishi(e.rikishiId, { division: e.division })
       );
     }
     const result = updateBanzuke(entries, perfs, world, {});
@@ -202,13 +203,13 @@ describe("buildPerformanceList — crossover evidence wiring", () => {
           eastRikishiId: "j1",
           westRikishiId: "msA",
           crossDivisionCallupId: "msA",
-          result: {
+          result: makeBoutResult({
             boutId: "x-1",
             winner: "west",
             winnerRikishiId: "msA",
             loserRikishiId: "j1",
             kimarite: "yorikiri",
-          } as never,
+          }),
         },
       ],
     });

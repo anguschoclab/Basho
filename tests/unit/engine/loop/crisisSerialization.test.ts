@@ -40,7 +40,7 @@ describe("world-stored crises are serializable", () => {
   });
 
   it("evaluatePendingDecisions stores a cloneable pendingCrisis for blocking decisions", () => {
-    const heya = MockFactory.createHeya("h1", { runwayBand: "desperate" } as never);
+    const heya = MockFactory.createHeya("h1", { runwayBand: "desperate" });
     const world = makeWorld({ heyas: new Map([["h1", heya]]) });
     const impact = evaluatePendingDecisions(world);
     const stored = impact.decisionsUpdates?.pendingCrisis;

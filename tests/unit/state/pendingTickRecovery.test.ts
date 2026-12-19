@@ -41,7 +41,7 @@ class StubWorker implements FakeWorker {
 
 function startWorker(): FakeWorker {
   // sendCommand lazily inits the worker when none exists.
-  useGameStore.getState().sendCommand({ type: "TICK_DAY" } as never);
+  useGameStore.getState().sendCommand({ type: "TICK_DAY" });
   const w = instances[instances.length - 1];
   expect(w, "sendCommand should have spun up the fake worker").toBeDefined();
   return w;

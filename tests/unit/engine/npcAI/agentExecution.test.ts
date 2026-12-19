@@ -65,12 +65,15 @@ function makeMarket(
       "stock-1": {
         id: "stock-1",
         name: "Test-share",
+        prestigeTier: "modest",
+        ownerId: "JSA",
+        holderId: "JSA",
         status: "available",
         askingPrice,
-      } as never,
+      },
     },
-    transactions: [],
-  } as never;
+    history: [],
+  };
 }
 
 describe("executeAgentDecisions — finance", () => {
@@ -124,18 +127,24 @@ describe("executeAgentDecisions — finance", () => {
           "stock-cheap": {
             id: "stock-cheap",
             name: "Cheap-share",
+            prestigeTier: "modest",
+            ownerId: "JSA",
+            holderId: "JSA",
             status: "available",
             askingPrice: 1_000_000,
           },
           "stock-elite": {
             id: "stock-elite",
             name: "Elite-share",
+            prestigeTier: "modest",
+            ownerId: "JSA",
+            holderId: "JSA",
             status: "available",
             askingPrice: 50_000_000,
-          },
         },
-        transactions: [],
-      } as never,
+        },
+        history: [],
+      },
     });
     const impact = executeAgentDecisions(
       world,
@@ -164,18 +173,24 @@ describe("executeAgentDecisions — finance", () => {
           "stock-cheap": {
             id: "stock-cheap",
             name: "Cheap-share",
+            prestigeTier: "modest",
+            ownerId: "JSA",
+            holderId: "JSA",
             status: "available",
             askingPrice: 1_000_000,
           },
           "stock-sold": {
-            id: "stock-sold",
-            name: "Sold-share",
-            status: "held",
-            askingPrice: 50_000_000,
-          },
+          id: "stock-sold",
+          name: "Sold-share",
+          prestigeTier: "modest",
+          ownerId: "JSA",
+          holderId: "JSA",
+          status: "held",
+          askingPrice: 50_000_000,
         },
-        transactions: [],
-      } as never,
+        },
+        history: [],
+      },
     });
     const impact = executeAgentDecisions(
       world,
@@ -429,7 +444,7 @@ describe("executeAgentDecisions — governance", () => {
 describe("executeAgentDecisions — rivalry", () => {
   const rivalries = (heat: number): WorldState["narrative"]["rivalriesState"] =>
     ({
-      version: 1,
+      version: "1.0.0",
       pairs: {
         "r-east|r-west": {
           key: "r-east|r-west",
@@ -457,7 +472,7 @@ describe("executeAgentDecisions — rivalry", () => {
           bWins: 2,
         },
       },
-    }) as never;
+    });
 
   function worldWithRikishi(heat: number): WorldState {
     const rEast = MockFactory.createRikishi("r-east", { heyaId: "heya-a" });

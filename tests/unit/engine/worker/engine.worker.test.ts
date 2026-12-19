@@ -1,9 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterAll, type Mock } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { EngineCommand, WorkerEvent } from "@/engine/worker/types";
 import { WORKER_PROTOCOL_VERSION } from "@/engine/worker/types";
 import type { UIDigest } from "@/engine/worker/digestProjections";
 import { logger } from "@/engine/utils/Logger";
+import { mockWorkerGlobal } from "@tests/helpers/utils/mockWorker";
 
 // Save original globals to restore after tests finish and avoid polluting globals
 const originalSelf = globalThis.self;
@@ -12,14 +14,12 @@ const originalOnmessage = globalThis.onmessage;
 
 const mockPostMessage = vi.fn();
 
-// Mock the self object for Web Worker environment before importing the worker
-interface MockWorkerGlobal {
-  postMessage: (message: WorkerEvent) => void;
-  onmessage: ((event: MessageEvent<EngineCommand>) => void) | null;
-  self?: any;
-}
 
-const mockGlobal = globalThis as unknown as MockWorkerGlobal;
+// SEAM-CAST DOCUMENTED: the test harness emulates the web-worker global scope
+// (postMessage/onmessage/self) inside the Node/jsdom test environment — there is
+// no honest way to type globalThis as a worker global, so this single boundary
+// cast is centralized here instead of scattered across every message probe.
+const mockGlobal = mockWorkerGlobal();
 mockGlobal.postMessage = mockPostMessage;
 mockGlobal.onmessage = null;
 if (!mockGlobal.self) {
@@ -106,7 +106,7 @@ describe("engine.worker", () => {
         digest: {
           mockDigest: true,
           worldSeed: "test-seed",
-        } as unknown as UIDigest,
+        },
       })
     );
   });
@@ -125,7 +125,7 @@ describe("engine.worker", () => {
         digest: {
           mockDigest: true,
           worldSeed: "loaded-seed",
-        } as unknown as UIDigest,
+        },
       })
     );
   });
@@ -176,7 +176,7 @@ describe("engine.worker", () => {
         digest: {
           mockDigest: true,
           worldSeed: "tick-seed",
-        } as unknown as UIDigest,
+        },
       })
     );
   });
@@ -231,9 +231,12 @@ describe("engine.worker", () => {
   it("should handle invalid commands by logging a warning", async () => {
     const consoleWarnSpy = vi.spyOn(logger, "warn").mockImplementation(() => {});
 
-    await triggerMessage({
-      type: "INVALID_COMMAND",
-    } as unknown as EngineCommand);
+    await triggerMessage(
+      malformedInput<EngineCommand>(
+        { type: "INVALID_COMMAND" },
+        "worker must log and ignore unrecognized command types"
+      )
+    );
 
     expect(consoleWarnSpy).toHaveBeenCalledWith(
       "Unknown command: INVALID_COMMAND",

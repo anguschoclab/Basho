@@ -5,6 +5,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { RikishiPerception } from "@/engine/npc/perception";
 import type { Id } from "@/engine/types/common";
+import { makeMockWorld } from "@tests/unit/engine/utils";
 
 function makeRikishi(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
   return {
@@ -61,7 +62,7 @@ function makePerception(rikishiId: Id): RikishiPerception {
 function makeWorld(rikishiList: Rikishi[]): WorldState {
   const rikishiMap = new Map<string, Rikishi>();
   for (const r of rikishiList) rikishiMap.set(r.id, r);
-  return {
+  return makeMockWorld({
     seed: "test-seed",
     year: 2025,
     week: 10,
@@ -72,7 +73,7 @@ function makeWorld(rikishiList: Rikishi[]): WorldState {
     historicalRikishi: new Map(),
     meta: { tone: "classic", drift: {} },
     globalKimariteStats: {},
-  } as unknown as WorldState;
+  });
 }
 
 describe("spawnPersonnelWorker — withdrawal logic", () => {

@@ -20,6 +20,7 @@ import type { Sponsor, SponsorRelationship } from "@/engine/types/sponsors";
 import { generateCandidate } from "@/engine/generation/CandidateGenerator";
 import { rngForWorld } from "@/engine/core/rng";
 import type { Id } from "@/engine/types/common";
+import { mockBoutResult } from "@tests/unit/engine/utils";
 
 // ── V21-05: swappable division-playoff stub (set per-test) ─────────────────
 // A tomoe-sen that stalls resolves by KUJI — the JSA draws lots, so the
@@ -71,18 +72,19 @@ vi.mock("@/engine/lifecycle/PlayoffResolver", async (importOriginal) => {
 // ── fixture helpers ────────────────────────────────────────────────────────
 
 function mkResult(boutId: string, winner: string, loser: string): BoutResult {
-  return {
+  // stance corrected: "hiramaku" was never a valid Stance — push-dominant matches yorikiri
+  return mockBoutResult({
     boutId,
     winner: "east",
     winnerRikishiId: winner,
     loserRikishiId: loser,
     kimarite: "yorikiri",
     kimariteName: "Yorikiri",
-    stance: "hiramaku",
+    stance: "push-dominant",
     tachiaiWinner: "east",
     duration: 20,
     upset: false,
-  } as unknown as BoutResult;
+  });
 }
 
 function win(day: number, winner: string, loser: string, n: number): MatchSchedule {
@@ -166,24 +168,22 @@ describe("V21-01 — conditional sansho leader is makuuchi-scoped", () => {
 // reverts the first's endsAtTick/strength.
 describe("V21-02 — sponsor renewal reads the resolved pool, not the base snapshot", () => {
   function mkRel(relId: string, targetId: string): SponsorRelationship {
-    return {
-      relId,
+    return MockFactory.createSponsorRelationship(relId, {
       sponsorId: "s1",
       targetType: "heya",
       targetId,
-      role: "title",
+      role: "benefactor",
       strength: 3,
       startedAtTick: 0,
       endsAtTick: 100,
-    } as unknown as SponsorRelationship;
+    });
   }
 
   function sponsorWorld(): { world: WorldState; sponsor: Sponsor } {
-    const sponsor = {
-      sponsorId: "s1",
+    const sponsor = MockFactory.createSponsor("s1", {
       relationships: [mkRel("rel-1", "h1"), mkRel("rel-2", "h2")],
       loyalty: 50,
-    } as unknown as Sponsor;
+    });
     const world = MockFactory.createWorld({
       week: 50,
       economy: {

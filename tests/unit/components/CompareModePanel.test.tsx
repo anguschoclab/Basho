@@ -3,13 +3,14 @@ import { render, cleanup } from "@testing-library/react";
 import React from "react";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { UIRikishi } from "@/presenters/rikishi/types";
+import { makeUIRikishi as canonicalUIRikishi } from "@tests/helpers/utils/makeUIRikishi";
 
 vi.mock("@tanstack/react-router", async () =>
   (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
 );
 
 function makeUIRikishi(id: string, overrides: Partial<UIRikishi> = {}): UIRikishi {
-  return {
+  return canonicalUIRikishi({
     id,
     shikona: `Rikishi ${id}`,
     rank: "maegashira",
@@ -28,7 +29,7 @@ function makeUIRikishi(id: string, overrides: Partial<UIRikishi> = {}): UIRikish
     currentBashoWins: 8,
     currentBashoLosses: 7,
     ...overrides,
-  } as unknown as UIRikishi;
+  });
 }
 
 const mockState: { world: any } = { world: null };

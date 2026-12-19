@@ -15,12 +15,12 @@ import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { WorldState } from "@/engine/types/world";
+import { mockOyakata } from "@tests/unit/engine/utils";
 
 const TRAITS = { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 };
 
 function oya(traits: Partial<typeof TRAITS>): Oyakata {
-  return {
-    id: "o1",
+  return mockOyakata("o1", {
     heyaId: "h1",
     archetype: "traditionalist",
     traits: { ...TRAITS, ...traits },
@@ -28,7 +28,7 @@ function oya(traits: Partial<typeof TRAITS>): Oyakata {
     yearsInCharge: 8,
     shikona: "Oya",
     name: "Oya",
-  } as unknown as Oyakata;
+  });
 }
 
 function ctx(traits: Partial<typeof TRAITS>, runwayBand = "desperate") {

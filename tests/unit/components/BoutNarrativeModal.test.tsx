@@ -6,6 +6,7 @@ import type { BoutResult, BashoName } from "@/engine/types/basho";
 import { mockUIRikishi } from "@tests/helpers/uiTestHelpers";
 import type { PbpLine } from "@/engine/bout/boutNarrative";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { mockBoutResult } from "@tests/unit/engine/utils";
 
 // Mock @tanstack/react-router to avoid jsdom router context issues
 vi.mock("@tanstack/react-router", () => ({
@@ -66,7 +67,7 @@ const makeLine = (phase: PbpLine["phase"], text: string): PbpLine => ({
 });
 
 const mockResult = (pbpLines: PbpLine[]): BoutResult =>
-  ({
+  mockBoutResult({
     boutId: "b-1",
     winner: "east",
     winnerRikishiId: "r-1",
@@ -75,8 +76,6 @@ const mockResult = (pbpLines: PbpLine[]): BoutResult =>
     kimariteName: "Yorikiri",
     log: [],
     pbpLines,
-    eastWins: 1,
-    westWins: 0,
     day: 1,
     kenshoEnvelopes: 0,
     momentumScore: 0,
@@ -84,7 +83,7 @@ const mockResult = (pbpLines: PbpLine[]): BoutResult =>
     isTimeout: false,
     upset: false,
     isKinboshi: false,
-  }) as unknown as BoutResult;
+  });
 
 const bashoName: BashoName = { year: 2026, month: 1 } as unknown as BashoName;
 

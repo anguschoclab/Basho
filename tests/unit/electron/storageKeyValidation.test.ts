@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { isValidStorageKey } from "@/lib/storageKeyValidation";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 describe("isValidStorageKey", () => {
   it("rejects __proto__ keys (case-insensitive)", () => {
@@ -86,9 +87,9 @@ describe("isValidStorageKey", () => {
   });
 
   it("rejects non-string types", () => {
-    expect(isValidStorageKey(123 as unknown as string)).toBe(false);
-    expect(isValidStorageKey(null as unknown as string)).toBe(false);
-    expect(isValidStorageKey(undefined as unknown as string)).toBe(false);
-    expect(isValidStorageKey({} as unknown as string)).toBe(false);
+    expect(isValidStorageKey(malformedInput<string>(123, "isValidStorageKey must reject non-string input without throwing"))).toBe(false);
+    expect(isValidStorageKey(malformedInput<string>(null, "isValidStorageKey must reject non-string input without throwing"))).toBe(false);
+    expect(isValidStorageKey(malformedInput<string>(undefined, "isValidStorageKey must reject non-string input without throwing"))).toBe(false);
+    expect(isValidStorageKey(malformedInput<string>({}, "isValidStorageKey must reject non-string input without throwing"))).toBe(false);
   });
 });

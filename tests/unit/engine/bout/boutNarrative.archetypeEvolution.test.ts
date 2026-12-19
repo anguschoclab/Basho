@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import type { PbpLine, PbpTag } from "@/engine/bout/boutNarrative";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { mockRikishi, makeMockWorld } from "@tests/unit/engine/utils";
 import type { BoutResult } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 
@@ -41,20 +41,17 @@ describe("archetype evolution narrative (2.3)", () => {
       archetypeHistory: [{ archetype: "oshi", year: 2020 }],
       combatProfile: {
         archetype: "yotsu",
-        familyPreferences: { push: 0.3, grapple: 0.6, evade: 0.1 },
-      } as never,
+        familyPreferences: { push: 0.3, belt: 0.6, trick: 0.1 },
+      },
     });
     const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi" });
-    const world = {
-      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-
-      competition: {},
-      rikishi: new Map([
+    const world = makeMockWorld({
+    rikishi: new Map([
         ["r1", east],
         ["r2", west],
       ]),
-      year: 2025,
-    } as unknown as WorldState;
+    year: 2025,
+  });
     const result = makeBoutResult();
 
     generateBoutNarrative(result, east, west, undefined, 7, "evo-seed", world);
@@ -69,16 +66,13 @@ describe("archetype evolution narrative (2.3)", () => {
   it("no evolution line when archetypeHistory empty or undefined", () => {
     const east = mockRikishi("r1", { rank: "maegashira", division: "makuuchi" });
     const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi" });
-    const world = {
-      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-
-      competition: {},
-      rikishi: new Map([
+    const world = makeMockWorld({
+    rikishi: new Map([
         ["r1", east],
         ["r2", west],
       ]),
-      year: 2025,
-    } as unknown as WorldState;
+    year: 2025,
+  });
     const result = makeBoutResult();
 
     generateBoutNarrative(result, east, west, undefined, 7, "no-evo-seed", world);
@@ -95,20 +89,17 @@ describe("archetype evolution narrative (2.3)", () => {
       archetypeHistory: [{ archetype: "oshi", year: 2020 }],
       combatProfile: {
         archetype: "oshi",
-        familyPreferences: { push: 0.6, grapple: 0.3, evade: 0.1 },
-      } as never,
+        familyPreferences: { push: 0.6, belt: 0.3, trick: 0.1 },
+      },
     });
     const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi" });
-    const world = {
-      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-
-      competition: {},
-      rikishi: new Map([
+    const world = makeMockWorld({
+    rikishi: new Map([
         ["r1", east],
         ["r2", west],
       ]),
-      year: 2025,
-    } as unknown as WorldState;
+    year: 2025,
+  });
     const result = makeBoutResult();
 
     generateBoutNarrative(result, east, west, undefined, 7, "unchanged-arch-seed", world);
@@ -126,20 +117,17 @@ describe("archetype evolution narrative (2.3)", () => {
       archetypeHistory: [{ archetype: "oshi", year: 2020 }],
       combatProfile: {
         archetype: "yotsu",
-        familyPreferences: { push: 0.3, grapple: 0.6, evade: 0.1 },
-      } as never,
+        familyPreferences: { push: 0.3, belt: 0.6, trick: 0.1 },
+      },
     });
     const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi" });
-    const world = {
-      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-
-      competition: {},
-      rikishi: new Map([
+    const world = makeMockWorld({
+    rikishi: new Map([
         ["r1", east],
         ["r2", west],
       ]),
-      year: 2025,
-    } as unknown as WorldState;
+    year: 2025,
+  });
     const result = makeBoutResult();
 
     generateBoutNarrative(result, east, west, undefined, 7, "interp-evo-seed", world);

@@ -9,28 +9,19 @@ import { resolveTachiaiV2 } from "@/engine/bout/physics/tachiai";
 import { initEngineStateV2 } from "@/engine/bout/physics/initState";
 import { rngFromSeed, type SeededRNG } from "@/engine/core/rng";
 import type { BashoState, BoutLogEntry } from "@/engine/types/basho";
+import { scriptedRng } from "@tests/unit/engine/utils";
 
 /** Deterministic rng stub: roll 0.99 → HENKA for every style. */
-const henkaRng = () =>
-  ({
-    next: () => 0.99,
-    int: (_a: number, b: number) => b,
-    bool: () => true,
-  }) as unknown as SeededRNG;
+const henkaRng = () => scriptedRng([0.99]);
 
 /** Deterministic rng stub: roll 0.15 → YOTSU_BELT for yotsu style. */
-const beltRng = () =>
-  ({
-    next: () => 0.15,
-    int: (_a: number, b: number) => b,
-    bool: () => false,
-  }) as unknown as SeededRNG;
+const beltRng = () => scriptedRng([0.15]);
 
 function ctx(overrides: Partial<BoutAIContext> = {}): BoutAIContext {
   return { rng: henkaRng(), ...overrides };
 }
 
-const base = { style: "hybrid" as const, stats: { speed: 60, power: 60 } as never };
+const base = { style: "hybrid" as const, stats: { speed: 60, power: 60 } };
 
 describe("chooseTactic — O2 post-henka scrutiny", () => {
   it("avoids back-to-back HENKA when usedHenkaYesterday is true and not desperate", () => {
@@ -46,7 +37,7 @@ describe("chooseTactic — O2 post-henka scrutiny", () => {
   });
 
   it("counters yesterday's trickster with OSHI_THRUST instead of YOTSU_BELT or HENKA", () => {
-    const cpu = mockRikishi("cpu", { style: "yotsu", stats: { power: 65, speed: 60 } as never });
+    const cpu = mockRikishi("cpu", { style: "yotsu", stats: { power: 65, speed: 60 } });
     expect(
       chooseTactic(
         cpu,
@@ -57,7 +48,7 @@ describe("chooseTactic — O2 post-henka scrutiny", () => {
 
     const weakCpu = mockRikishi("weak", {
       style: "yotsu",
-      stats: { power: 30, speed: 60 } as never,
+      stats: { power: 30, speed: 60 },
     });
     expect(
       chooseTactic(

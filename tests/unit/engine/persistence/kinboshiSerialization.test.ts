@@ -5,6 +5,7 @@ import type { BashoState, AwardLogEntry, MatchSchedule } from "@/engine/types/ba
 import { advanceOneDay } from "@/engine/tick/tickDaily";
 import { makeMockWorld, makeMockBasho } from "@tests/unit/engine/utils";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { makeBoutResult } from "@tests/helpers/boutTestHelpers";
 
 const baseBasho = (): BashoState =>
   ({
@@ -19,7 +20,7 @@ const baseBasho = (): BashoState =>
         day: 3,
         eastRikishiId: "m1",
         westRikishiId: "y1",
-        result: {
+        result: makeBoutResult({
           boutId: "bout-kin-1",
           winner: "east",
           winnerRikishiId: "m1",
@@ -30,14 +31,10 @@ const baseBasho = (): BashoState =>
           awards: [
             { type: "kinboshi", winnerId: "m1", loserId: "y1", day: 3, boutId: "bout-kin-1" },
           ],
-          log: [],
           kenshoEnvelopes: 45,
-          momentumScore: 0,
-          inBoutInjury: null,
-          isTimeout: false,
           upset: true,
           day: 3,
-        } as never,
+        }),
       },
     ],
     standings: new Map(),

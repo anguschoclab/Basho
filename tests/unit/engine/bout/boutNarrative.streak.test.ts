@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { mockRikishi, makeMockWorld, makeMockBasho } from "@tests/unit/engine/utils";
+import { mockBoutResult, mockRikishi, makeMockWorld, makeMockBasho } from "@tests/unit/engine/utils";
 import type { BoutResult, BashoName } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -237,7 +237,7 @@ describe("generateBoutNarrative — streak logic: currentWinStreak vs total wins
       currentBasho: basho,
     }) as WorldState;
 
-    const result: BoutResult = {
+    const result: BoutResult = mockBoutResult({
       boutId: "test-bout",
       winner: "east",
       winnerRikishiId: "east",
@@ -254,7 +254,7 @@ describe("generateBoutNarrative — streak logic: currentWinStreak vs total wins
       momentumScore: 0,
       inBoutInjury: null,
       isTimeout: false,
-    } as unknown as BoutResult;
+    });
 
     return { world, east, west, result };
   }

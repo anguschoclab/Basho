@@ -48,8 +48,8 @@ describe("league-aware advisor recommendations", () => {
     world.competition.basho = MockFactory.createBasho({
       day: 10,
       standings: new Map([
-        ["r-r", { wins: 10, losses: 0 } as never],
-        ["r-p", { wins: 8, losses: 2 } as never],
+        ["r-r", { wins: 10, losses: 0 }],
+        ["r-p", { wins: 8, losses: 2 }],
       ]),
       matches: [],
     });
@@ -66,21 +66,13 @@ describe("league-aware advisor recommendations", () => {
     world.heyas.get("heya-r")!.rikishiIds = ["x1"];
     world.rikishi.set("x1", MockFactory.createRikishi("x1", { heyaId: "heya-r" }));
     // Talent pool with a visible top recruit.
-    world.recruitment.talentPool = {
-      candidates: {
-        "cand-1": {
-          candidateId: "cand-1",
-          availabilityState: "available",
-          isEmergentProdigy: true,
-          tags: ["amateur_star"],
-        } as never,
-      },
-      pools: {
-        high_school: { candidatesVisible: ["cand-1"] },
-        university: { candidatesVisible: [] },
-        foreign: { candidatesVisible: [] },
-      },
-    } as never;
+    world.recruitment.talentPool = MockFactory.createTalentPool();
+    world.recruitment.talentPool.candidates["cand-1"] = MockFactory.createCandidate("cand-1", {
+      availabilityState: "available",
+      isEmergentProdigy: true,
+      tags: ["amateur_star"],
+    });
+    world.recruitment.talentPool.pools.high_school.candidatesVisible.push("cand-1");
 
     const recs = generateRecommendations(world, "heya-p");
     const rec = recs.find((r) => r.id === "contested-recruit");
@@ -113,7 +105,7 @@ describe("league-aware advisor recommendations", () => {
           day: 5,
           eastRikishiId: "r-p",
           westRikishiId: "r-r",
-        } as never,
+        },
       ],
     });
     // Player oyakata has a learned model of the opponent.

@@ -4,6 +4,9 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ExhibitionBout } from "@/components/onboarding/ExhibitionBout";
 import { resolveBout } from "@/engine/bout/boutResolver";
+import { mockBoutResult } from "@tests/unit/engine/utils";
+import { createEmptyImpact } from "@/engine/core/StateImpact";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 vi.mock("@tanstack/react-router", async () =>
   (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
@@ -217,7 +220,7 @@ describe("ExhibitionBout — error paths", () => {
   beforeEach(() => {
     // Reset to default valid implementation
     vi.mocked(resolveBout).mockReturnValue({
-      result: {
+      result: mockBoutResult({
         boutId: "exhibition-bout-001",
         winner: "east",
         winnerRikishiId: "r-1",
@@ -237,8 +240,9 @@ describe("ExhibitionBout — error paths", () => {
           { id: "l1", phase: "tachiai", text: "The bout begins." },
           { id: "l2", phase: "finish", text: "East wins!" },
         ],
-      },
-    } as unknown as ReturnType<typeof resolveBout>);
+      }),
+      impact: createEmptyImpact({ source: "exhibition-test" }),
+    });
   });
 
   it("resolveBout throws → fallback renders 'Preparing exhibition bout...'", () => {
@@ -252,16 +256,21 @@ describe("ExhibitionBout — error paths", () => {
   });
 
   it("resolveBout returns { result: null } → fallback renders", () => {
-    vi.mocked(resolveBout).mockReturnValue({ result: null } as unknown as ReturnType<
-      typeof resolveBout
-    >);
+    vi.mocked(resolveBout).mockReturnValue(
+      malformedInput<ReturnType<typeof resolveBout>>(
+        { result: null },
+        "component must fall back gracefully when the resolver yields a null result"
+      )
+    );
     mockUseGame.mockReturnValue(mockGameApi);
     renderWithProvider(<ExhibitionBout onComplete={vi.fn()} />);
     expect(screen.getByText("Preparing exhibition bout...")).toBeTruthy();
   });
 
   it("resolveBout returns undefined → fallback renders", () => {
-    vi.mocked(resolveBout).mockReturnValue(undefined as unknown as ReturnType<typeof resolveBout>);
+    vi.mocked(resolveBout).mockReturnValue(
+      malformedInput<ReturnType<typeof resolveBout>>(undefined, "component must fall back gracefully when the resolver yields nothing")
+    );
     mockUseGame.mockReturnValue(mockGameApi);
     renderWithProvider(<ExhibitionBout onComplete={vi.fn()} />);
     expect(screen.getByText("Preparing exhibition bout...")).toBeTruthy();

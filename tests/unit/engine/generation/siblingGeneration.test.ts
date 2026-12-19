@@ -16,7 +16,7 @@ import { SIBLING_MAX_AGE_GAP } from "@/constants/engine/generation";
 function fixture(seed: string) {
   const candidate: TalentCandidate = MockFactory.createCandidate("cand-1", {
     availabilityState: "signed",
-    competingSuitors: [{ heyaId: "heya-1", score: 1 } as never],
+    competingSuitors: [{ heyaId: "heya-1", interestBand: "low", offerType: "standard", deadlineWeek: 10 }],
     originRegion: "Aomori",
   });
   const heya1 = MockFactory.createHeya("heya-1", { rikishiIds: [] });
@@ -30,7 +30,7 @@ function fixture(seed: string) {
     rikishi: new Map(),
     year: 2026,
   });
-  const pools: Record<string, TalentPoolState> = {};
+  const pools = MockFactory.createTalentPool().pools;
   return { candidate, world, pools };
 }
 
@@ -48,7 +48,7 @@ describe("sibling generation", () => {
         candidate.candidateId,
         "heya-1",
         { [candidate.candidateId]: candidate },
-        pools as never
+        pools
       );
       const added = addedRikishiIds(res.impact);
       minted = added.length > 1;
@@ -67,7 +67,7 @@ describe("sibling generation", () => {
         candidate.candidateId,
         "heya-1",
         { [candidate.candidateId]: candidate },
-        pools as never
+        pools
       );
       const updates = res.impact.collections?.rikishiToAdd ?? [];
       if (updates.length < 2) continue;
@@ -102,7 +102,7 @@ describe("sibling generation", () => {
         candidate.candidateId,
         "heya-1",
         { [candidate.candidateId]: candidate },
-        pools as never
+        pools
       );
       if ((res.impact.collections?.rikishiToAdd ?? []).length > 1) pairs++;
     }

@@ -5,8 +5,9 @@
 import { describe, it, expect } from "vitest";
 import { generateAnnouncerLines } from "@/presenters/projections/commentaryProjections";
 import type { BoutResult } from "@/engine/types/basho";
+import { mockBoutResult } from "@tests/unit/engine/utils";
 
-const base = {
+const base = mockBoutResult({
   boutId: "b1",
   winnerRikishiId: "r1",
   loserRikishiId: "r2",
@@ -14,7 +15,7 @@ const base = {
   kimariteName: "Yorikiri",
   upset: false,
   isKinboshi: false,
-} as unknown as BoutResult;
+});
 
 describe("generateAnnouncerLines (T1.3)", () => {
   it("calls a kinboshi as a headline moment", () => {

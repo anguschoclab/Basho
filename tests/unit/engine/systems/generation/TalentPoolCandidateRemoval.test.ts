@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { tickTalentPoolYear } from "@/engine/generation/TalentPoolStateService";
-import { makeMockWorld } from "@tests/unit/engine/utils";
+import { makeMockHeya, makeMockWorld } from "@tests/unit/engine/utils";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { validateWorldIdIntegrity } from "@/engine/core/idIntegrity";
 import type { WorldState } from "@/engine/types/world";
@@ -218,7 +218,7 @@ describe("TalentPoolStateService — candidate removal via tickTalentPoolYear", 
 
     // A heya exists so request/heya refs resolve independently of the person
     // tombstone under test.
-    world.heyas.set("heya-a", { id: "heya-a", rikishiIds: [] } as unknown as Heya);
+    world.heyas.set("heya-a", makeMockHeya("heya-a", { id: "heya-a", rikishiIds: [] }));
 
     // Records written while the prospect was live keep referencing his
     // personId after he leaves the pool (production: signing-offer events

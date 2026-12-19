@@ -63,11 +63,12 @@ describe("CandidateBuilder — avatar field migration", () => {
       return {
         candidateId: `${personId}-cand`,
         personId,
+        poolType: "high_school",
         name: "Test Shikona",
         birthYear: 2005,
         originRegion: "Tokyo",
         nationality: "Japan",
-        visibilityBand: "partial",
+        visibilityBand: "public",
         reputationSeed: 90,
         tags: [],
         combatProfile: buildCombatProfile("oshi"),
@@ -92,7 +93,7 @@ describe("CandidateBuilder — avatar field migration", () => {
         developmentSpeed: 1.0,
         peakAgeOffset: 0,
         ceilingFraction: 1.0,
-      } as unknown as TalentCandidate;
+      };
     }
 
     it("does not set faceAvatarUrl (deprecated field removed)", () => {
@@ -144,11 +145,12 @@ describe("CandidateBuilder — avatar field migration", () => {
       const candidate: TalentCandidate = {
         candidateId: "candidate-base-001-cand",
         personId: "candidate-base-001",
+        poolType: "high_school",
         name: "Base Info Test",
         birthYear: 2005,
         originRegion: "Tokyo",
         nationality: "Japan",
-        visibilityBand: "partial",
+        visibilityBand: "public",
         reputationSeed: 90,
         tags: [],
         combatProfile: buildCombatProfile("oshi"),
@@ -160,7 +162,7 @@ describe("CandidateBuilder — avatar field migration", () => {
         weightPotentialKg: 130,
         talentSeed: 12345,
         temperament: { discipline: 70, volatility: 30 },
-      } as unknown as TalentCandidate;
+      };
 
       const rikishi = convertCandidateToRikishi({
         candidate,
@@ -271,11 +273,12 @@ describe("CandidateBuilder — structural compatibility", () => {
       const candidate: TalentCandidate = {
         candidateId: "cand-mochi-001",
         personId: "person-mochi-001",
+        poolType: "high_school",
         name: "Seed Test",
         birthYear: 2005,
         originRegion: "Tokyo",
         nationality: "Japan",
-        visibilityBand: "partial",
+        visibilityBand: "public",
         reputationSeed: 90,
         tags: [],
         combatProfile: buildCombatProfile("oshi"),
@@ -300,7 +303,7 @@ describe("CandidateBuilder — structural compatibility", () => {
         developmentSpeed: 1.0,
         peakAgeOffset: 0,
         ceilingFraction: 1.0,
-      } as unknown as TalentCandidate;
+      };
 
       const r = convertCandidateToRikishi({
         candidate,
@@ -318,11 +321,12 @@ describe("CandidateBuilder — structural compatibility", () => {
       const candidate: TalentCandidate = {
         candidateId: "cand-struct-001",
         personId: "person-struct-001",
+        poolType: "high_school",
         name: "Struct Test",
         birthYear: 2005,
         originRegion: "Tokyo",
         nationality: "Japan",
-        visibilityBand: "partial",
+        visibilityBand: "public",
         reputationSeed: 90,
         tags: [],
         combatProfile: buildCombatProfile("oshi"),
@@ -347,7 +351,7 @@ describe("CandidateBuilder — structural compatibility", () => {
         developmentSpeed: 1.0,
         peakAgeOffset: 0,
         ceilingFraction: 1.0,
-      } as unknown as TalentCandidate;
+      };
 
       const r = convertCandidateToRikishi({
         candidate,
@@ -369,11 +373,12 @@ describe("CandidateBuilder — structural compatibility", () => {
       const candidate: TalentCandidate = {
         candidateId: "cand-debut-001",
         personId: "person-debut-001",
+        poolType: "high_school",
         name: "Debut Test",
         birthYear: 2005,
         originRegion: "Tokyo",
         nationality: "Japan",
-        visibilityBand: "partial",
+        visibilityBand: "public",
         reputationSeed: 90,
         tags: [],
         combatProfile: buildCombatProfile("oshi"),
@@ -385,7 +390,7 @@ describe("CandidateBuilder — structural compatibility", () => {
         weightPotentialKg: 130,
         talentSeed: 12345,
         temperament: { discipline: 70, volatility: 30 },
-      } as unknown as TalentCandidate;
+      };
 
       const r = convertCandidateToRikishi({
         candidate,
@@ -402,11 +407,12 @@ describe("CandidateBuilder — structural compatibility", () => {
       const candidate: TalentCandidate = {
         candidateId: "cand-dev-001",
         personId: "person-dev-001",
+        poolType: "high_school",
         name: "Dev Test",
         birthYear: 2005,
         originRegion: "Tokyo",
         nationality: "Japan",
-        visibilityBand: "partial",
+        visibilityBand: "public",
         reputationSeed: 90,
         tags: [],
         combatProfile: buildCombatProfile("oshi"),
@@ -431,7 +437,7 @@ describe("CandidateBuilder — structural compatibility", () => {
         developmentSpeed: 0.8,
         peakAgeOffset: 2,
         ceilingFraction: 0.9,
-      } as unknown as TalentCandidate;
+      };
 
       const r = convertCandidateToRikishi({
         candidate,

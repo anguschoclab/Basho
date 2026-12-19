@@ -79,8 +79,8 @@ describe("§3 Torikumi posting cadence (rolling lookahead)", () => {
       competition: {
         ...world.competition,
         boutTactics: {
-          [day1BoutId]: "yorikiri_push" as never,
-          [day2BoutId]: "henka_dodge" as never,
+          [day1BoutId]: "yorikiri_push",
+          [day2BoutId]: "henka_dodge",
         },
       },
     };

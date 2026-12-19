@@ -102,7 +102,7 @@ describe("kensho narrative (7.3)", () => {
   });
 
   it("post-bout narrative references kensho for upset winners", () => {
-    const east = mockRikishi("r1", { rank: "maegashira" as never, division: "makuuchi" });
+    const east = mockRikishi("r1", { rank: "maegashira", division: "makuuchi" });
     const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi" });
     const world = makeWorld(east, west);
     const result = makeBoutResult({

@@ -4,6 +4,7 @@ import { render, screen } from "@testing-library/react";
 import { BoutResultDisplay } from "@/components/basho/BoutResultDisplay";
 import type { BoutResult } from "@/engine/types/basho";
 import { mockUIRikishi } from "@tests/helpers/uiTestHelpers";
+import { mockBoutResult } from "@tests/unit/engine/utils";
 
 vi.mock("@tanstack/react-router", async () =>
   (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
@@ -62,7 +63,7 @@ vi.mock("@/components/ui/GlossaryTip", () => ({
 }));
 
 const mockResult = (overrides: Partial<BoutResult> = {}): BoutResult =>
-  ({
+  mockBoutResult({
     boutId: "b-1",
     winner: "east",
     winnerRikishiId: "r-1",
@@ -79,7 +80,7 @@ const mockResult = (overrides: Partial<BoutResult> = {}): BoutResult =>
     isTimeout: false,
     log: [],
     ...overrides,
-  }) as unknown as BoutResult;
+  });
 
 const east = mockUIRikishi("r-1", "East Wrestler");
 const west = mockUIRikishi("r-2", "West Wrestler");

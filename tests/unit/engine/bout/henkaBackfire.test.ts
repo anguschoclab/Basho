@@ -11,6 +11,7 @@ import { applyBoutResult } from "@/engine/bout/boutResultApplier";
 import { rngFromSeed } from "@/engine/core/rng";
 import type { BashoState, BoutLogEntry, MatchSchedule } from "@/engine/types/basho";
 import { makeBoutResult } from "@tests/helpers/boutTestHelpers";
+import { MockFactory } from "@tests/helpers/utils/MockFactory";
 
 const SEEDS = Array.from({ length: 40 }, (_, i) => `hb-${i}`);
 
@@ -102,13 +103,7 @@ describe("applyBoutResult — henka day metrics on failed attempts", () => {
       },
       cyclePhase: "active_basho",
     });
-    const match = {
-      day: 11,
-      eastRikishiId: east.id,
-      westRikishiId: west.id,
-      rikishiEastId: east.id,
-      rikishiWestId: west.id,
-    } as unknown as MatchSchedule;
+    const match = MockFactory.createMatchSchedule(11, east.id, west.id);
     const result = makeBoutResult({
       winner: "west",
       winnerRikishiId: west.id,
@@ -135,13 +130,7 @@ describe("applyBoutResult — henka day metrics on failed attempts", () => {
       },
       cyclePhase: "active_basho",
     });
-    const match = {
-      day: 11,
-      eastRikishiId: east.id,
-      westRikishiId: west.id,
-      rikishiEastId: east.id,
-      rikishiWestId: west.id,
-    } as unknown as MatchSchedule;
+    const match = MockFactory.createMatchSchedule(11, east.id, west.id);
     const result = makeBoutResult({
       winner: "west",
       winnerRikishiId: west.id,

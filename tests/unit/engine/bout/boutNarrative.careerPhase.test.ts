@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import type { PbpLine, PbpTag } from "@/engine/bout/boutNarrative";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { mockRikishi, makeMockWorld } from "@tests/unit/engine/utils";
 import type { BoutResult } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 
@@ -42,14 +42,12 @@ describe("career phase template selection (6.1)", () => {
       careerLosses: 0,
     });
     const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi" });
-    const world = {
-      competition: {},
-      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-      rikishi: new Map([
+    const world = makeMockWorld({
+    rikishi: new Map([
         ["r1", east],
         ["r2", west],
       ]),
-    } as unknown as WorldState;
+  });
     const result = makeBoutResult();
 
     generateBoutNarrative(result, east, west, undefined, 7, "career-debut-seed", world);
@@ -68,15 +66,13 @@ describe("career phase template selection (6.1)", () => {
       birthYear: 1988,
     });
     const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi" });
-    const world = {
-      competition: {},
-      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-      rikishi: new Map([
+    const world = makeMockWorld({
+    rikishi: new Map([
         ["r1", east],
         ["r2", west],
       ]),
-      year: 2030,
-    } as unknown as WorldState;
+    year: 2030,
+  });
     const result = makeBoutResult();
 
     generateBoutNarrative(result, east, west, undefined, 7, "career-veteran-seed", world);
@@ -91,14 +87,12 @@ describe("career phase template selection (6.1)", () => {
     // the interview question selection will use it
     const east = mockRikishi("r1", { rank: "ozeki", division: "makuuchi", declinePhase: "peak" });
     const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi" });
-    const world = {
-      competition: {},
-      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-      rikishi: new Map([
+    const world = makeMockWorld({
+    rikishi: new Map([
         ["r1", east],
         ["r2", west],
       ]),
-    } as unknown as WorldState;
+  });
     const result = makeBoutResult();
 
     generateBoutNarrative(result, east, west, undefined, 7, "career-phase-context-seed", world);
@@ -115,14 +109,12 @@ describe("career phase template selection (6.1)", () => {
       declinePhase: "early-decline",
     });
     const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi" });
-    const world = {
-      competition: {},
-      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-      rikishi: new Map([
+    const world = makeMockWorld({
+    rikishi: new Map([
         ["r1", east],
         ["r2", west],
       ]),
-    } as unknown as WorldState;
+  });
     const result = makeBoutResult();
 
     generateBoutNarrative(result, east, west, undefined, 7, "career-interview-seed", world);

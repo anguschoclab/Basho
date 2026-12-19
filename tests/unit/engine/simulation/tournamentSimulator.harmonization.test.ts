@@ -93,7 +93,8 @@ describe("simulateEntireBasho — harmonized application pipeline", () => {
       ...player,
       injured: true,
       injuryWeeksRemaining: 3,
-      injuryStatus: { type: "muscle", severity: "moderate", weeksRemaining: 3 } as never,
+      // "muscle" was never a valid InjuryType — "strain" is the muscle-injury member.
+      injuryStatus: { type: "strain", severity: "moderate", weeksRemaining: 3 },
     });
 
     const sim = simulateEntireBasho(world, "hatsu", "player-morning-kyujo");

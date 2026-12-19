@@ -139,7 +139,7 @@ describe("deceasedRikishi — bookkeeping", () => {
       rank: "maegashira",
       careerWins: 150,
       careerLosses: 90,
-      economics: { cash: 1000, totalEarnings: 5000, kinboshiCount: 0 } as never,
+      economics: { cash: 1000, totalEarnings: 5000, kinboshiCount: 0, retirementFund: 0, careerKenshoWon: 0, currentBashoEarnings: 0, popularity: 0 },
       heyaId: "heya-1",
     });
     const world = makeMockWorld({ rikishi: new Map([["d1", r]]), year: 2026 });

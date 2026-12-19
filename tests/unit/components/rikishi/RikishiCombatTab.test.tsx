@@ -4,6 +4,7 @@ import { RikishiCombatTab } from "@/components/rikishi/RikishiCombatTab";
 import type { UIRikishi } from "@/presenters/rikishi/types";
 import type { Rikishi } from "@/engine/types/index";
 import type { UIRivalEntry } from "@/presenters/rikishi/types";
+import { makeUIRikishi } from "@tests/helpers/utils/makeUIRikishi";
 
 vi.mock("@/components/rikishi/RikishiRadarChart", () => ({
   RikishiRadarChart: () => null,
@@ -34,14 +35,14 @@ function makeRival(overrides: Partial<UIRivalEntry> = {}): UIRivalEntry {
 }
 
 function buildUiRikishi(topRivals: UIRivalEntry[] = []): UIRikishi {
-  return {
+  return makeUIRikishi({
     styleName: "Oshi",
     archetypeName: "Pusher",
-    combatArchetype: "pusher",
+    combatArchetype: "oshi",
     preferredGrip: "none",
     preferredGripDepth: "shallow",
     topRivals,
-  } as unknown as UIRikishi;
+  });
 }
 
 describe("RikishiCombatTab", () => {

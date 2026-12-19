@@ -9,6 +9,7 @@ import { renderHook } from "@testing-library/react";
 import { useTrainingState } from "@/hooks/useTrainingState";
 import { createDefaultTrainingState } from "@/presenters/uiDigest";
 import type { WorldState } from "@/presenters/uiDigest";
+import { makeMockWorld } from "@tests/unit/engine/utils";
 
 const sendCommand = vi.fn();
 vi.mock("@/state/stores/gameStore", () => ({
@@ -18,9 +19,9 @@ vi.mock("@/state/stores/gameStore", () => ({
 function worldWithTraining(heyaId: string, intensity: "conservative" | "intensive"): WorldState {
   const ts = createDefaultTrainingState(heyaId);
   ts.activeProfile = { ...ts.activeProfile, intensity };
-  return {
+  return makeMockWorld({
     training: { heyaStates: new Map([[heyaId, ts]]) },
-  } as unknown as WorldState;
+  });
 }
 
 describe("useTrainingState", () => {
@@ -42,14 +43,14 @@ describe("useTrainingState", () => {
     tsA.activeProfile = { ...tsA.activeProfile, intensity: "conservative" };
     const tsB = createDefaultTrainingState("hB");
     tsB.activeProfile = { ...tsB.activeProfile, intensity: "intensive" };
-    const world = {
+    const world = makeMockWorld({
       training: {
         heyaStates: new Map([
           ["hA", tsA],
           ["hB", tsB],
         ]),
       },
-    } as unknown as WorldState;
+    });
     const { result, rerender } = renderHook(({ heyaId }) => useTrainingState(world, heyaId), {
       initialProps: { heyaId: "hA" },
     });

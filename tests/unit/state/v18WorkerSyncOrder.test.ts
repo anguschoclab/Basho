@@ -35,9 +35,9 @@ import type { EngineCommand } from "@/engine/worker/types";
 import type { WorldState } from "@/engine/types/world";
 import type { MatchSchedule } from "@/engine/types/basho";
 import type { SponsorPool } from "@/engine/types/sponsors";
+import { mockWorker } from "@tests/helpers/utils/mockWorker";
 
-const workerPostMessage = vi.fn();
-const fakeWorker = { postMessage: workerPostMessage } as unknown as Worker;
+const { worker: fakeWorker, postMessage: workerPostMessage } = mockWorker();
 
 /** Minimal active-basho world: one unresolved day-1 bout (player vs NPC). */
 function activeBashoWorld(): WorldState {
@@ -69,9 +69,9 @@ function activeBashoWorld(): WorldState {
       sponsorPool: {
         sponsors: new Map(),
         koenkais: new Map(),
-      } as unknown as SponsorPool,
+      },
     },
-    rivalriesState: { pairs: {}, version: "1.0.0" } as never,
+    rivalriesState: { pairs: {}, version: "1.0.0" },
   });
 }
 

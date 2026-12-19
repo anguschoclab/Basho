@@ -15,7 +15,7 @@ import {
   validateWorldIdIntegrity,
   type IdIntegrityViolation,
 } from "@/engine/core/idIntegrity";
-import { makeMockWorld, mockRikishi, makeMockHeya } from "@tests/unit/engine/utils";
+import { mockRetiredSummary, makeMockWorld, mockRikishi, makeMockHeya } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { Oyakata } from "@/engine/types/oyakata";
@@ -61,7 +61,7 @@ function makeCleanWorld(): WorldState {
 }
 
 function makeRetired(id: string, heyaId = "h1"): RetiredRikishiSummary {
-  return { id, isSummary: true, heyaId } as unknown as RetiredRikishiSummary;
+  return mockRetiredSummary(id, { heyaId });
 }
 
 describe("dedupeIdList", () => {
@@ -405,9 +405,11 @@ describe("validateWorldIdIntegrity — record-keyed maps", () => {
 
   it("flags a factions record whose id does not match its key", () => {
     const world = makeCleanWorld();
-    world.economy.factions = {
-      kokonoe: { id: "takanohana" },
-    } as unknown as import("@/engine/types/world").EconomyState["factions"];
+    // deliberate key/id mismatch — the validator must flag exactly this shape
+    world.economy.factions = malformedInput<import("@/engine/types/world").EconomyState["factions"]>(
+      { kokonoe: { id: "takanohana" } },
+      "faction record id deliberately mismatched with its map key — validator must flag dangling_ref"
+    );
     expect(
       hasViolation(validateWorldIdIntegrity(world), "key_mismatch", "factions", "kokonoe")
     ).toBe(true);

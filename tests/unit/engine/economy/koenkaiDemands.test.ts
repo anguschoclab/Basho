@@ -40,8 +40,8 @@ function makeWorld(withKoenkai = true) {
     lastChangedTick: 0,
   };
   const sponsors = new Map([
-    ["s1", { sponsorId: "s1", satisfaction: 60 } as never],
-    ["s2", { sponsorId: "s2", satisfaction: 40 } as never],
+    ["s1", MockFactory.createSponsor("s1", { satisfaction: 60 })],
+    ["s2", MockFactory.createSponsor("s2", { satisfaction: 40 })],
   ]);
   const world = MockFactory.createWorld({
     week: 10,
@@ -49,7 +49,7 @@ function makeWorld(withKoenkai = true) {
     heyas: new Map([["h1", heya]]),
     economy: {
       sponsorPool: withKoenkai
-        ? ({ koenkais: new Map([["k1", koenkai]]), sponsors } as never)
+        ? { koenkais: new Map([["k1", koenkai]]), sponsors }
         : undefined,
     },
   });

@@ -4,6 +4,7 @@ import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
 import { toKeyedMap } from "@/engine/utils/index";
 import type { TalentCandidate } from "@/engine/types/talent";
 import type { Oyakata } from "@/engine/types/oyakata";
+import { MockFactory } from "@tests/helpers/utils/MockFactory";
 
 // Six identical stables (same funds, same oyakata archetype/traits, same roster) bid on
 // the same candidate. Under a TRUE-talent read every bid would be byte-identical (bids
@@ -32,7 +33,7 @@ describe("bidding uses perceived (scouted) talent, not true talent", () => {
           version: "1.0.0",
           lastYearlyRefreshYear: 2025,
           candidates: { c1: candidate },
-          pools: {} as never,
+          pools: MockFactory.createTalentPool().pools,
         },
       },
       economy: {},

@@ -22,14 +22,15 @@ function cultureProjection(): StableCultureDTO {
     upcomingObservances: [
       {
         id: "obs1",
-        eventKind: "omikuji",
+        kind: "taian_observance",
         recommendedEventKind: "omikuji",
         recommendedRitual: "omikuji",
         title: "Next Taian",
         description: "A favorable observance date",
         date: { year: 2026, month: 1, day: 5 },
+        dateLabel: "2026-01-05",
         targetPersonId: "p",
-      } as never,
+      },
     ],
     aishoClimate: {
       pairCount: 0,

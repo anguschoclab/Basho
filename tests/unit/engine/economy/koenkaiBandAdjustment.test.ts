@@ -2,38 +2,32 @@ import { describe, it, expect } from "vitest";
 import { adjustKoenkaiBandToPrestige } from "@/engine/economy/SponsorshipService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { makeMockWorld, makeMockHeya, mockRikishi } from "@tests/unit/engine/utils";
+import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { toKeyedMap } from "@/engine/utils/index";
 import type { Sponsor, SponsorPool, Koenkai, SponsorRelationship } from "@/engine/types/sponsors";
 import type { KoenkaiBandType } from "@/engine/types/narrative";
 
 function makeSponsor(id: string, tier: "T1" | "T2" | "T3" = "T2", active = false): Sponsor {
-  return {
-    sponsorId: id,
-    active,
-    tier,
-    prestigeAffinity: 50,
-  } as unknown as Sponsor;
+  return MockFactory.createSponsor(id, { active, tier, prestigeAffinity: 50 });
 }
 
-function makeKoenkaiMember(sponsorId: string, strength = 10): SponsorRelationship {
-  return {
-    relId: `rel_${sponsorId}`,
+function makeKoenkaiMember(sponsorId: string, strength: 1 | 2 | 3 | 4 | 5 = 3): SponsorRelationship {
+  return MockFactory.createSponsorRelationship(`rel_${sponsorId}`, {
     sponsorId,
     targetType: "heya",
     targetId: "h1",
     role: "koenkai_member",
     strength,
     startedAtTick: 0,
-  } as unknown as SponsorRelationship;
+  });
 }
 
-function makeKoenkai(heyaId: string, band: string, members: SponsorRelationship[]): Koenkai {
-  return {
-    koenkaiId: `k_${heyaId}`,
+function makeKoenkai(heyaId: string, band: Koenkai["strengthBand"], members: SponsorRelationship[]): Koenkai {
+  return MockFactory.createKoenkai(`k_${heyaId}`, {
     heyaId,
     strengthBand: band,
     members,
-  } as unknown as Koenkai;
+  });
 }
 
 function makeWorldWithSponsors(
@@ -45,7 +39,7 @@ function makeWorldWithSponsors(
   const sponsorPool: SponsorPool = {
     sponsors: sponsorMap,
     koenkais: new Map([[koenkai.koenkaiId, koenkai]]),
-  } as unknown as SponsorPool;
+  };
 
   const heya = makeMockHeya("h1", { koenkaiBand: heyaBand, rikishiIds: ["r1"] });
   const r1 = mockRikishi("r1", { heyaId: "h1", rank: "yokozuna" });
@@ -100,9 +94,9 @@ describe("adjustKoenkaiBandToPrestige — Set-based sponsor lookup", () => {
 
   it("band downgrade trims weakest members", () => {
     const members = [
-      makeKoenkaiMember("s1", 5),
-      makeKoenkaiMember("s2", 15),
-      makeKoenkaiMember("s3", 10),
+      makeKoenkaiMember("s1", 1),
+      makeKoenkaiMember("s2", 5),
+      makeKoenkaiMember("s3", 3),
     ];
     const koenkai = makeKoenkai("h1", "powerful", members);
     const sponsors = members.map((m) => makeSponsor(m.sponsorId, "T1", true));
@@ -151,7 +145,7 @@ describe("V18 — one inactive sponsor cannot join two koenkais in one pass", ()
         [k1.koenkaiId, k1],
         [k2.koenkaiId, k2],
       ]),
-    } as unknown as SponsorPool;
+    };
     // Each heya upgrades weak→moderate (yokozuna prestige=40).
     const world = makeMockWorld({
       heyas: new Map([
@@ -162,7 +156,7 @@ describe("V18 — one inactive sponsor cannot join two koenkais in one pass", ()
         ["r1", mockRikishi("r1", { heyaId: "h1", rank: "yokozuna" })],
         ["r2", mockRikishi("r2", { heyaId: "h2", rank: "yokozuna" })],
       ]),
-      economy: { sponsorPool: sponsorPool as never },
+      economy: { sponsorPool },
     });
 
     const resolved = resolveImpacts(world, [adjustKoenkaiBandToPrestige(world)]);

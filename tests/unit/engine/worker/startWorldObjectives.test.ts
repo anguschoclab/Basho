@@ -55,7 +55,7 @@ function startWorld(
   rt: ReturnType<typeof makeRuntime>,
   cmd: Partial<Extract<EngineCommand, { type: "START_WORLD" }>> & { seed: string }
 ) {
-  const handlers = lifecycleCommands(rt as never);
+  const handlers = lifecycleCommands(rt);
   const handler = handlers.START_WORLD as (c: unknown) => unknown;
   handler({ type: "START_WORLD", playerHeyaId: "h-player", ...cmd });
   return rt.world;

@@ -50,9 +50,9 @@ describe("sponsor churn — free agency not death", () => {
               } as Koenkai,
             ],
           ]),
-        } as never,
+        },
       },
-    }) as never;
+    });
 
     const impact = processSponsorChurn(world);
     const resolved = resolveImpacts(world, [impact]);
@@ -114,9 +114,9 @@ describe("sponsor re-sign cooldown", () => {
               } as Koenkai,
             ],
           ]),
-        } as never,
+        },
       },
-    }) as never;
+    });
     const impact = processSponsorChurn(world);
     return resolveImpacts(world, [impact]);
   }

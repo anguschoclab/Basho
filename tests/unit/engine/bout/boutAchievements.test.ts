@@ -1,7 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { detectKinboshi } from "@/engine/bout/boutAchievements";
 import type { Rikishi, RikishiAchievements } from "@/engine/types/rikishi";
+import type { Rank } from "@/engine/types/banzuke";
+import type { KimariteId } from "@/engine/types/combat";
 import type { BoutResult } from "@/engine/types/basho";
+import { mockBoutResult, mockRikishi } from "@tests/unit/engine/utils";
 
 function makeAchievements(): RikishiAchievements {
   return {
@@ -14,9 +17,8 @@ function makeAchievements(): RikishiAchievements {
   };
 }
 
-function makeRikishi(id: string, rank: string, achievements?: RikishiAchievements): Rikishi {
-  return {
-    id,
+function makeRikishi(id: string, rank: Rank, achievements?: RikishiAchievements): Rikishi {
+  return mockRikishi(id, {
     rank,
     stats: {
       aggression: 50,
@@ -28,18 +30,18 @@ function makeRikishi(id: string, rank: string, achievements?: RikishiAchievement
       stamina: 50,
       achievements: achievements ?? makeAchievements(),
     },
-  } as unknown as Rikishi;
+  });
 }
 
-function makeResult(kimarite: string = "yorikiri"): BoutResult {
-  return {
+function makeResult(kimarite: KimariteId = "yorikiri"): BoutResult {
+  return mockBoutResult({
     boutId: "test-bout",
     winner: "east",
     winnerRikishiId: "east",
     loserRikishiId: "west",
     kimarite,
     kimariteName: kimarite,
-    stance: "migi",
+    stance: "migi-yotsu",
     tachiaiWinner: "east",
     duration: 5,
     excitementScore: 50,
@@ -50,7 +52,7 @@ function makeResult(kimarite: string = "yorikiri"): BoutResult {
     momentumScore: 0,
     inBoutInjury: null,
     isTimeout: false,
-  } as unknown as BoutResult;
+  });
 }
 
 describe("boutAchievements", () => {
@@ -103,7 +105,7 @@ describe("boutAchievements", () => {
     });
 
     it("does not award kinboshi for non-maegashira winner vs yokozuna", () => {
-      for (const rank of ["sekiwake", "komusubi", "ozeki"]) {
+      for (const rank of ["sekiwake", "komusubi", "ozeki"] as Rank[]) {
         const winner = makeRikishi("s1", rank);
         const loser = makeRikishi("y1", "yokozuna");
         const result = makeResult();
@@ -114,7 +116,7 @@ describe("boutAchievements", () => {
     });
 
     it("awards ginboshi when sekiwake or komusubi beats yokozuna (informal silver star — sanyaku cannot earn kinboshi)", () => {
-      for (const rank of ["sekiwake", "komusubi"]) {
+      for (const rank of ["sekiwake", "komusubi"] as Rank[]) {
         const winner = makeRikishi("s1", rank);
         const loser = makeRikishi("y1", "yokozuna");
         const result = makeResult();
@@ -190,8 +192,10 @@ describe("boutAchievements", () => {
     it("does NOT mutate the input rikishi's achievement objects (purity)", () => {
       const winnerAch = makeAchievements();
       const loserAch = makeAchievements();
-      const winner = makeRikishi("m1", "maegashira", winnerAch);
-      const loser = makeRikishi("y1", "yokozuna", loserAch);
+      const winner = makeRikishi("m1", "maegashira");
+      const loser = makeRikishi("y1", "yokozuna");
+      if (winner.stats) winner.stats.achievements = winnerAch;
+      if (loser.stats) loser.stats.achievements = loserAch;
       const result = makeResult();
       detectKinboshi(result, winner, loser);
       expect(winner.stats.achievements?.kinboshiEarned).toBe(0);

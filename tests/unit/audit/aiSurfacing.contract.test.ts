@@ -27,7 +27,7 @@ const ROOT = join(__dirname, "../../../");
 
 function withEvents(world: WorldState): WorldState {
   if (!world.narrative.events) {
-    world.narrative.events = { version: "1.0.0", log: [], dedupe: {} } as never;
+    world.narrative.events = { version: "1.0.0", log: [], dedupe: {} };
   }
   return world;
 }
@@ -42,7 +42,7 @@ describe("WS7 surfacing contract — emitted events reach the feed", () => {
       oyakataId: "o-lead",
       ichimon: "Dewanoumi",
       politicalCapital: 90,
-    } as never);
+    });
     const playerHeya = makeMockHeya("h-player", { prestige: 80 });
     world.oyakata.set("o-lead", leaderOya);
     world.heyas.set("h-lead", leaderHeya);
@@ -145,7 +145,7 @@ describe("WS7 surfacing contract — emitted events reach the feed", () => {
       heyaRivalryPairs: {
         "h-a|h-b": { id: "h-a|h-b", heyaAId: "h-a", heyaBId: "h-b", heat: 50, aWins: 3, bWins: 2 },
       },
-    } as never;
+    };
 
     // The vendetta flag is set by runAgentLayer when escalation came from a
     // grudge (grudges.test.ts covers the agent side); here we assert the

@@ -11,7 +11,7 @@ import {
   projectStableBashoForm,
   projectStableLeague,
 } from "@/presenters/projections/heyaProjections";
-import { makeMockWorld, mockRikishi, makeMockHeya } from "@tests/unit/engine/utils";
+import { mockOyakata, mockRetiredSummary, makeMockWorld, mockRikishi, makeMockHeya } from "@tests/unit/engine/utils";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { BashoResult } from "@/engine/types/basho";
@@ -31,7 +31,7 @@ function makeFixtureWorld() {
     ]),
     heyas: new Map([["h1", makeMockHeya("h1", { rikishiIds: ["r1", "r2"], oyakataId: "o1" })]]),
     oyakata: new Map([
-      ["o1", { id: "o1", quirks: ["strict"], traits: { patience: 3 } } as unknown as Oyakata],
+      ["o1", mockOyakata("o1", { quirks: ["strict"], traits: { ambition: 50, patience: 3, risk: 50, tradition: 50, compassion: 50 } })],
     ]),
     year: 2025,
   });
@@ -70,7 +70,7 @@ describe("projectHeyaData", () => {
     expect(data?.heya.id).toBe("h1");
     expect(data?.oyakata?.id).toBe("o1");
     expect(data?.oyakataQuirks).toEqual(["strict"]);
-    expect(data?.oyakataTraits).toEqual({ patience: 3 });
+    expect(data?.oyakataTraits?.patience).toBe(3);
   });
 
   it("returns null for a missing heya", () => {
@@ -289,11 +289,8 @@ describe("projectStableLeague", () => {
       heyaId: "h2",
       careerHistory: [snap({ wins: 10, losses: 5 })],
     });
-    const retiredSummary = {
-      id: "ret-sum",
-      isSummary: true,
-      heyaId: "h1",
-    } as unknown as RetiredRikishiSummary;
+    // complete canonical summary — production always writes the full archive shape
+    const retiredSummary = mockRetiredSummary("ret-sum", { heyaId: "h1" });
     const world = makeLeagueWorld({
       rosters: {
         h1: [{ heyaId: "h1", careerHistory: [snap({ wins: 8, losses: 7 })] }],

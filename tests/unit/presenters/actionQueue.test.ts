@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { mockEngineEvent } from "@tests/unit/engine/utils";
 import { buildActionQueue } from "@/presenters/projections/actionQueue";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
@@ -174,9 +175,9 @@ describe("buildActionQueue", () => {
       narrative: {
         events: {
           version: "1.0.0",
-          log: [{ type: "PROMOTION_DELIBERATION", context: { rikishiId: "r1" } } as never],
+          log: [mockEngineEvent({ type: "PROMOTION_DELIBERATION", rikishiId: "r1" })],
           dedupe: {},
-        } as unknown as WorldState["narrative"]["events"],
+        },
       },
     });
     const queue = buildActionQueue(world, null, makeTraining(), makeFinance());
@@ -192,17 +193,17 @@ describe("buildActionQueue", () => {
     // PROMOTION_DELIBERATION is durable — it never rolls off the live log.
     // The engine's recency convention (phase06_narrative) is the last 20
     // entries; an event deeper than that must not surface the action item.
-    const filler = Array.from({ length: 20 }, (_, i) => ({ type: "NOTE", id: `f${i}` }) as never);
+    const filler = Array.from({ length: 20 }, (_, i) => mockEngineEvent({ id: `f${i}` }));
     const world = makeWorld({
       narrative: {
         events: {
           version: "1.0.0",
           log: [
-            { type: "PROMOTION_DELIBERATION", context: { rikishiId: "r1" } } as never,
+            mockEngineEvent({ type: "PROMOTION_DELIBERATION", rikishiId: "r1" }),
             ...filler,
           ],
           dedupe: {},
-        } as unknown as WorldState["narrative"]["events"],
+        },
       },
     });
     const queue = buildActionQueue(world, null, makeTraining(), makeFinance());
@@ -210,17 +211,17 @@ describe("buildActionQueue", () => {
   });
 
   it("still surfaces a deliberation inside the recency window even with newer events after it", () => {
-    const filler = Array.from({ length: 19 }, (_, i) => ({ type: "NOTE", id: `f${i}` }) as never);
+    const filler = Array.from({ length: 19 }, (_, i) => mockEngineEvent({ id: `f${i}` }));
     const world = makeWorld({
       narrative: {
         events: {
           version: "1.0.0",
           log: [
-            { type: "PROMOTION_DELIBERATION", context: { rikishiId: "r1" } } as never,
+            mockEngineEvent({ type: "PROMOTION_DELIBERATION", rikishiId: "r1" }),
             ...filler,
           ],
           dedupe: {},
-        } as unknown as WorldState["narrative"]["events"],
+        },
       },
     });
     const queue = buildActionQueue(world, null, makeTraining(), makeFinance());

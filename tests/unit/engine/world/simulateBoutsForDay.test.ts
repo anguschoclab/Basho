@@ -139,8 +139,8 @@ describe("simulateBoutsForDay", () => {
     ];
     const world = _makeTestWorld(matches, { day: 1 });
     world.competition.boutTactics = {
-      b1: "power_through" as never,
-      b2: "endure" as never,
+      b1: "power_through",
+      b2: "endure",
     };
 
     const result = simulateBoutsForDay(world);

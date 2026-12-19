@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import { deepMerge, mergeEntityPatch, setNestedField } from "@/engine/utils/objectMerge";
 
 describe("objectMerge", () => {
@@ -29,11 +30,15 @@ describe("objectMerge", () => {
     });
 
     it("returns source when target is not an object", () => {
-      expect(deepMerge(null as never, { a: 1 })).toEqual({ a: 1 });
+      expect(
+        deepMerge(malformedInput<Record<string, unknown>>(null, "defensive null-target path is pinned behavior"), { a: 1 })
+      ).toEqual({ a: 1 });
     });
 
     it("returns source when source is not an object", () => {
-      expect(deepMerge({ a: 1 }, null as never)).toEqual(null);
+      expect(
+        deepMerge({ a: 1 }, malformedInput<Record<string, unknown>>(null, "defensive null-source path is pinned behavior"))
+      ).toEqual(null);
     });
 
     it("handles deeply nested structures", () => {

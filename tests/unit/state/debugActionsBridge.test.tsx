@@ -18,9 +18,9 @@ import { createWorldSyncState, toWorldSyncSnapshot } from "@/state/game/worldSyn
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { EngineCommand } from "@/engine/worker/types";
 import type { WorldState } from "@/engine/types/world";
+import { mockWorker } from "@tests/helpers/utils/mockWorker";
 
-const workerPostMessage = vi.fn();
-const fakeWorker = { postMessage: workerPostMessage } as unknown as Worker;
+const { worker: fakeWorker, postMessage: workerPostMessage } = mockWorker();
 
 interface DebugActions {
   updateWorld: (world: WorldState) => void;

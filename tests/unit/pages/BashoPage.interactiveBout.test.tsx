@@ -20,6 +20,7 @@ import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { MatchSchedule } from "@/engine/types/basho";
 import type { SponsorPool } from "@/engine/types/sponsors";
 import type { WorldState } from "@/engine/types/world";
+import { mockWorker } from "@tests/helpers/utils/mockWorker";
 
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
@@ -54,8 +55,7 @@ vi.mock("@/components/basho/BoutNarrativeModal", () => ({
       : null,
 }));
 
-const workerPostMessage = vi.fn();
-const fakeWorker = { postMessage: workerPostMessage } as unknown as Worker;
+const { worker: fakeWorker, postMessage: workerPostMessage } = mockWorker();
 
 function resetWorkerStore() {
   useGameStore.setState({
@@ -150,9 +150,9 @@ function interactiveBashoWorld({ includeNpcFirst }: { includeNpcFirst: boolean }
       sponsorPool: {
         sponsors: new Map(),
         koenkais: new Map(),
-      } as unknown as SponsorPool,
+      },
     },
-    rivalriesState: { pairs: {}, version: "1.0.0" } as never,
+    rivalriesState: { pairs: {}, version: "1.0.0" },
   });
 }
 

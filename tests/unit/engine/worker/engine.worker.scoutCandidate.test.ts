@@ -98,9 +98,9 @@ describe("engine.worker — recruitment failure signaling", () => {
 
     await triggerMessage({
       type: "SCOUT_POOL",
-      pool: "regional",
+      pool: "high_school",
       revealCount: 3,
-    } as unknown as EngineCommand);
+    });
 
     expect(mockPostMessage).toHaveBeenCalledWith(expect.objectContaining({ type: "ERROR" }));
   });

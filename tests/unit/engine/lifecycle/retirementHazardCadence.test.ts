@@ -51,7 +51,7 @@ describe("retirement hazard cadence (unmocked rng)", () => {
         weight: 150,
         experience: 80,
       },
-    } as never);
+    });
   }
 
   it("weekly evaluations of the same fixture are not a uniform all-or-nothing block", () => {

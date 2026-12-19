@@ -15,7 +15,7 @@ import type { Rikishi } from "@/engine/types/rikishi";
  */
 
 function mk(id: string, wins: number, heyaId = "h-" + id): Rikishi {
-  const r = mockRikishi(id, { division: "makushita", rank: "makushita" as never, rankNumber: 1, heyaId });
+  const r = mockRikishi(id, { division: "makushita", rank: "makushita", rankNumber: 1, heyaId });
   return r;
 }
 

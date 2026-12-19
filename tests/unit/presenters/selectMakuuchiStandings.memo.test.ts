@@ -1,31 +1,24 @@
 import { describe, it, expect } from "vitest";
 import { selectMakuuchiStandings } from "@/presenters/selectors";
+import { makeMockWorld, makeMockBasho, mockRikishi } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 function makeWorld(rikishiWins: number): WorldState {
-  const rikishi = {
-    id: "r1",
-    division: "makuuchi",
-  } as unknown as Rikishi;
-  const juryo = {
-    id: "r2",
-    division: "juryo",
-  } as unknown as Rikishi;
-  return {
+  const rikishi = mockRikishi("r1", { division: "makuuchi" });
+  const juryo = mockRikishi("r2", { division: "juryo" });
+  return makeMockWorld({
     rikishi: new Map([
       ["r1", rikishi],
       ["r2", juryo],
     ]),
-    competition: {
-      basho: {
-        standings: new Map([
-          ["r1", { wins: rikishiWins, losses: 15 - rikishiWins }],
-          ["r2", { wins: 5, losses: 10 }],
-        ]),
-      },
-    },
-  } as unknown as WorldState;
+    currentBasho: makeMockBasho({
+      standings: new Map([
+        ["r1", { wins: rikishiWins, losses: 15 - rikishiWins }],
+        ["r2", { wins: 5, losses: 10 }],
+      ]),
+    }),
+  });
 }
 
 describe("selectMakuuchiStandings memoization", () => {
@@ -53,7 +46,8 @@ describe("selectMakuuchiStandings memoization", () => {
   });
 
   it("returns empty array when no basho is active", () => {
-    const world = { rikishi: new Map(), competition: {} } as unknown as WorldState;
+    const world = makeMockWorld({ rikishi: new Map() });
+    delete world.competition.basho;
     expect(selectMakuuchiStandings(world)).toEqual([]);
   });
 });

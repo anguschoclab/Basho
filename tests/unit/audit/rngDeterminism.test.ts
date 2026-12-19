@@ -2,10 +2,7 @@ import { describe, it, expect } from "vitest";
 import { rngFromSeed, SeededRNG, setSeed, random } from "@/engine/core/rng";
 import { RNGRegistry } from "@/engine/core/RNGRegistry";
 import type { WorldState } from "@/engine/types/world";
-
-function makeMockWorld(seed: string): WorldState {
-  return { seed } as unknown as WorldState;
-}
+import { makeMockWorld } from "@tests/unit/engine/utils";
 
 describe("L4.4: RNG determinism — same seed produces same sequence", () => {
   it("SeededRNG with same seed produces identical sequences", () => {
@@ -41,7 +38,7 @@ describe("L4.4: RNG determinism — same seed produces same sequence", () => {
   });
 
   it("RNGRegistry.getSystemRNG is deterministic", () => {
-    const world = makeMockWorld("registry-test");
+    const world = makeMockWorld({ seed: "registry-test" });
     const rng1 = RNGRegistry.getSystemRNG(world, "training", "week::5");
     const rng2 = RNGRegistry.getSystemRNG(world, "training", "week::5");
     expect(Array.from({ length: 50 }, () => rng1.next())).toEqual(
@@ -50,10 +47,10 @@ describe("L4.4: RNG determinism — same seed produces same sequence", () => {
   });
 
   it("RNGRegistry.getTrainingRNG changes with week", () => {
-    const world = makeMockWorld("registry-test");
-    world.calendar = { currentWeek: 1 } as never;
+    const world = makeMockWorld({ seed: "registry-test" });
+    world.calendar = { ...world.calendar, currentWeek: 1 };
     const rng1 = RNGRegistry.getTrainingRNG(world);
-    world.calendar = { currentWeek: 2 } as never;
+    world.calendar = { ...world.calendar, currentWeek: 2 };
     const rng2 = RNGRegistry.getTrainingRNG(world);
     expect(Array.from({ length: 10 }, () => rng1.next())).not.toEqual(
       Array.from({ length: 10 }, () => rng2.next())

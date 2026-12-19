@@ -6,6 +6,7 @@ import type { KeyBoutMoment } from "@/presenters/projections/recapProjections";
 import { mockUIRikishi } from "@tests/helpers/uiTestHelpers";
 import type { BoutResult } from "@/engine/types/basho";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { mockBoutResult } from "@tests/unit/engine/utils";
 
 // Mock @tanstack/react-router
 vi.mock("@tanstack/react-router", () => ({
@@ -53,7 +54,7 @@ vi.mock("@/components/basho/BoutLog", () => ({
 }));
 
 const mockResult = (overrides: Partial<BoutResult> = {}): BoutResult =>
-  ({
+  mockBoutResult({
     boutId: "b-1",
     winner: "east",
     winnerRikishiId: "r-1",
@@ -70,7 +71,7 @@ const mockResult = (overrides: Partial<BoutResult> = {}): BoutResult =>
     isTimeout: false,
     log: [],
     ...overrides,
-  }) as unknown as BoutResult;
+  });
 
 function makeMoment(
   label: KeyBoutMoment["label"],

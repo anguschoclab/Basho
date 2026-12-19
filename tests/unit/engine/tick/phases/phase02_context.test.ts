@@ -3,31 +3,29 @@ import { phase02_context } from "@/engine/tick/phases/phase02_context";
 import { applyImpact } from "@/engine/core/ImpactResolver";
 import { computeDisplayTrainingMultiplier } from "@/engine/training/TrainingMath";
 import type { WorldState } from "@/engine/types/world";
+import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
 
 describe("Phase 2: Context", () => {
   let world: WorldState;
 
   beforeEach(() => {
-    world = {
+    world = makeMockWorld({
       playerHeyaId: "heya-1",
-      heyas: new Map<string, any>([
+      heyas: new Map([
         [
           "heya-1",
-          {
-            id: "heya-1",
+          makeMockHeya("heya-1", {
             name: "Test Heya",
             funds: 1000,
             rikishiIds: ["r1", "r2"],
             facilities: { training: 50, recovery: 50, nutrition: 50 },
-          },
+          }),
         ],
       ]),
-      history: [],
-      transientContext: {
-        deltas: { revenue: 500, expenses: 200 },
-      },
-      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-    } as unknown as WorldState;
+    });
+    world.transientContext = {
+      deltas: { revenue: 500, expenses: 200, statChanges: {}, injuriesSustained: [] },
+    };
   });
 
   it("calculates baseline raw component multipliers with default 50 level facilities", () => {
@@ -65,7 +63,17 @@ describe("Phase 2: Context", () => {
   });
 
   it("sets moraleBoost flag if a player rikishi won the last basho (does not bundle into facilityGrowthMult)", () => {
-    world.history.ledger = [{ yusho: "r1" }] as never;
+    world.history.ledger = [
+      {
+        id: "hatsu-2025",
+        year: 2025,
+        bashoNumber: 1,
+        bashoName: "hatsu",
+        yusho: "r1",
+        junYusho: [],
+        prizes: { yushoAmount: 0, specialPrizes: 0 },
+      },
+    ];
 
     world = applyImpact(world, phase02_context(world));
 
@@ -110,7 +118,7 @@ describe("Phase 2: Context", () => {
   it("activeModifiers contains raw components (no trainingMultiplier field)", () => {
     world = applyImpact(world, phase02_context(world));
 
-    const am = world.transientContext!.activeModifiers! as unknown as Record<string, unknown>;
+    const am = world.transientContext!.activeModifiers!;
     expect(am).toBeDefined();
     expect(am).not.toHaveProperty("trainingMultiplier");
     expect(am).toHaveProperty("facilityGrowthMult");
@@ -123,7 +131,7 @@ describe("Phase 2: Context", () => {
   });
 
   it("preserves revenue and expenses from phase01, resets other deltas", () => {
-    const deltas = world.transientContext!.deltas as unknown as Record<string, unknown>;
+    const deltas = world.transientContext!.deltas!;
     deltas.statChanges = { r1: [{ stat: "power", amount: 5 }] };
     deltas.injuriesSustained = ["r1"];
 

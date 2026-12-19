@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import type { PbpLine, PbpTag } from "@/engine/bout/boutNarrative";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { mockRikishi, makeMockWorld } from "@tests/unit/engine/utils";
 import type { BoutResult } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 import type { CareerSnapshot } from "@/engine/types/history";
@@ -71,16 +71,13 @@ describe("backstory debut narrative (5.2)", () => {
       division: "makuuchi",
       careerHistory: makeCareerHistory("makuuchi"),
     });
-    const world = {
-      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-
-      competition: {},
-      rikishi: new Map([
+    const world = makeMockWorld({
+    rikishi: new Map([
         ["r1", east],
         ["r2", west],
       ]),
-      year: 2025,
-    } as unknown as WorldState;
+    year: 2025,
+  });
     const result = makeBoutResult();
 
     generateBoutNarrative(result, east, west, undefined, 7, "debut-seed", world);
@@ -102,16 +99,13 @@ describe("backstory debut narrative (5.2)", () => {
       division: "makuuchi",
       careerHistory: makeCareerHistory("makuuchi"),
     });
-    const world = {
-      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-
-      competition: {},
-      rikishi: new Map([
+    const world = makeMockWorld({
+    rikishi: new Map([
         ["r1", east],
         ["r2", west],
       ]),
-      year: 2025,
-    } as unknown as WorldState;
+    year: 2025,
+  });
     const result = makeBoutResult();
 
     generateBoutNarrative(result, east, west, undefined, 7, "no-debut-seed", world);
@@ -132,16 +126,13 @@ describe("backstory debut narrative (5.2)", () => {
       division: "makuuchi",
       careerHistory: makeCareerHistory("makuuchi"),
     });
-    const world = {
-      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-
-      competition: {},
-      rikishi: new Map([
+    const world = makeMockWorld({
+    rikishi: new Map([
         ["r1", east],
         ["r2", west],
       ]),
-      year: 2025,
-    } as unknown as WorldState;
+    year: 2025,
+  });
     const result = makeBoutResult();
 
     generateBoutNarrative(result, east, west, undefined, 7, "no-backstory-seed", world);
@@ -164,16 +155,13 @@ describe("backstory debut narrative (5.2)", () => {
       division: "makuuchi",
       careerHistory: makeCareerHistory("makuuchi"),
     });
-    const world = {
-      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-
-      competition: {},
-      rikishi: new Map([
+    const world = makeMockWorld({
+    rikishi: new Map([
         ["r1", east],
         ["r2", west],
       ]),
-      year: 2025,
-    } as unknown as WorldState;
+    year: 2025,
+  });
     const result = makeBoutResult();
 
     generateBoutNarrative(result, east, west, undefined, 7, "interp-debut-seed", world);

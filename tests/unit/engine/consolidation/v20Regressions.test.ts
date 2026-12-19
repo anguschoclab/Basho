@@ -28,16 +28,10 @@ import type { WorldState } from "@/engine/types/world";
 // suppresses Makuuchi yusho-contention/playoff flags. The beatSiblingLead
 // pattern (stakes.ts ~L358) already builds a per-division max — the
 // contention helpers take `world` so they can map standings ids → division.
-// The fix adds a `world` param so standings ids resolve to divisions. The
-// pins encode that new signature; the cast keeps `bun run type-check` green
-// against the pre-fix 3-arg declaration.
-const contention = isYushoContention as unknown as (
-  e: Parameters<typeof isYushoContention>[0],
-  w: Parameters<typeof isYushoContention>[1],
-  b: Parameters<typeof isYushoContention>[2],
-  world: WorldState
-) => boolean;
-const playoff = isPlayoffScenario as unknown as typeof contention;
+// The fix adds a `world` param so standings ids resolve to divisions — the
+// production signatures now match these pins directly.
+const contention = isYushoContention;
+const playoff = isPlayoffScenario;
 
 describe("V20-E1 — cross-division standings leak", () => {
   const mkWorld = () => {
@@ -469,16 +463,13 @@ describe("PR#1203 — oyakata incident dedup semantics", () => {
 // every template resolves with the event context and emits no [MISSING:].
 describe("PR#1205 — oversleeping narrative enrichment", () => {
   it("variant counts meet the enrichment targets", async () => {
-    const events = (await import("@/engine/bard/domains/events.json")).default as unknown as Record<
-      string,
-      Record<string, string[]>
-    >;
+    const events = (await import("@/engine/bard/domains/events.json")).default;
     const kyujo = (await import("@/engine/bard/domains/kyujo.json")).default as Record<
       string,
       string[]
     >;
-    expect(events["narrative"]["oversleeping_incident_title"].length).toBeGreaterThanOrEqual(5);
-    expect(events["narrative"]["oversleeping_incident_summary"].length).toBeGreaterThanOrEqual(6);
+    expect(events.narrative.oversleeping_incident_title.length).toBeGreaterThanOrEqual(5);
+    expect(events.narrative.oversleeping_incident_summary.length).toBeGreaterThanOrEqual(6);
     expect(kyujo["oversleeping"].length).toBeGreaterThanOrEqual(7);
   });
 

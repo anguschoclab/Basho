@@ -48,9 +48,11 @@ describe("disciplinary closure trigger", () => {
 describe("custody (azukari) state", () => {
   it("a suspended stable's rikishi remain readable via custody pointers", () => {
     const world = worldWithHeya();
-    const bad = world.heyas.get("heya-bad") as unknown as Record<string, unknown>;
+    const bad = world.heyas.get("heya-bad");
+    if (!bad) throw new Error("heya-bad missing from fixture");
     bad.custodyStatus = { hostHeyaId: "heya-host", sinceYear: 2026 };
-    const r1 = world.rikishi.get("r1") as unknown as Record<string, unknown>;
+    const r1 = world.rikishi.get("r1");
+    if (!r1) throw new Error("r1 missing from fixture");
     r1.inCustodyOf = "heya-host";
     // The roster query used everywhere (torikumi, finance, training)
     // must still see the in-custody rikishi and its host.

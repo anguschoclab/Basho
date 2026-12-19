@@ -172,7 +172,11 @@ describe("V22-11 — training state uses digest synchronization", () => {
     heyaCommands(rt).SET_TRAINING_STATE!({
       type: "SET_TRAINING_STATE",
       heyaId: PLAYER,
-      trainingState: { weeklyFocus: "technique" } as never,
+      trainingState: {
+        heyaId: PLAYER,
+        activeProfile: { intensity: "intensive", focus: "technique", styleBias: "neutral", recovery: "normal" },
+        focusSlots: [],
+      },
     });
     expect(rt.syncAndDigest).toHaveBeenCalledTimes(1);
     expect(rt.syncWorld).not.toHaveBeenCalled();

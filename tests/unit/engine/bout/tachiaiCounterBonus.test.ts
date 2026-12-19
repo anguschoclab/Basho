@@ -8,6 +8,8 @@ import type { EngineStateV2 } from "@/engine/types/combat-spatial";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BoutLogEntry } from "@/engine/types/basho";
 import { mockRikishi } from "@tests/unit/engine/utils";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
+import type { CombatProfile } from "@/engine/types/combat";
 
 function makeBoutContext(overrides: Partial<BoutContext> = {}): BoutContext {
   return {
@@ -127,7 +129,7 @@ describe("resolveTachiaiV2 — counter-tactic bonus integration", () => {
   it("does NOT apply counter bonus when opponent has no combatProfile", () => {
     const east = mockRikishi("r-east", { power: 50, speed: 50 });
     const west = mockRikishi("r-west", { power: 50, speed: 50 });
-    west.combatProfile = undefined as unknown as import("@/engine/types/combat").CombatProfile;
+    west.combatProfile = malformedInput<CombatProfile>(undefined, "combatProfile deliberately absent — defensive branch probe");
     const bout = makeBoutContext({
       playerSide: "east",
       playerTactic: "OSHI_THRUST",

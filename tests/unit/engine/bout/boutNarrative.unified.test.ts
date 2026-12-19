@@ -116,22 +116,36 @@ describe("generateBoutNarrative — unified narrative generation", () => {
 
   describe("dynasty", () => {
     it("generates dynasty line with tags ['dynasty'] when bloodline exists", () => {
-      const east = mockRikishi("r-east", { shikona: "Hakuho", injured: false });
+      // Dynasty detection (BloodlineService.checkDynastyNarrative) reads
+      // rikishi.lineage.bloodlineTraitId + world.bloodlineRegistry.traits — the
+      // surname of ancestorShikona must match the rikishi's shikona first token.
+      const east = mockRikishi("r-east", {
+        shikona: "Taiho Mitsuo",
+        injured: false,
+        lineage: { bloodlineTraitId: "trait-taiho" },
+      });
       const west = mockRikishi("r-west", { shikona: "Kakuryu", injured: false });
       const world = makeWorld(east, west);
-      // Add ancestor to world so BloodlineService detects it
-      (world as unknown as Record<string, unknown>).historicalRikishi = new Map([
-        ["r-east", { shikona: "Taiho", id: "hist-1", achievements: { yusho: 10 } }],
-      ]);
+      world.bloodlineRegistry = {
+        traits: {
+          "trait-taiho": {
+            traitId: "trait-taiho",
+            label: "Blood of Taiho",
+            description: "Heir of the great Taiho",
+            statFloorBonus: {},
+            ceilingBonus: 0,
+            ancestorShikona: "Taiho Koki",
+            registeredYear: 1971,
+          },
+        },
+      };
       const result = makeMinimalBoutResult();
 
       generateBoutNarrative(result, east, west, "hatsu" as BashoName, 1, "seed-dynasty", world);
 
       const dynastyLine = result.pbpLines!.find((l) => l.tags?.includes("dynasty"));
-      // Dynasty line may or may not appear depending on BloodlineService logic
-      if (dynastyLine) {
-        expect(dynastyLine.phase).toBe("opening");
-      }
+      expect(dynastyLine, "dynasty prelude must fire when bloodline + surname match").toBeDefined();
+      expect(dynastyLine!.phase).toBe("opening");
     });
   });
 
@@ -627,7 +641,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
 
       generateBoutNarrative(result, east, west, "hatsu" as BashoName, 1, "seed-no-narr", world);
 
-      expect((result as unknown as Record<string, unknown>).narrative).toBeUndefined();
+      expect(result).not.toHaveProperty("narrative");
     });
 
     it("result.pbp is undefined after generation", () => {
@@ -638,7 +652,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
 
       generateBoutNarrative(result, east, west, "hatsu" as BashoName, 1, "seed-no-pbp", world);
 
-      expect((result as unknown as Record<string, unknown>).pbp).toBeUndefined();
+      expect(result).not.toHaveProperty("pbp");
     });
   });
 

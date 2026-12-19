@@ -6,15 +6,27 @@ import {
   resolveCrisisIfPresent,
   setWorldSeed,
 } from "./helpers";
+import type { WorldState } from "@/engine/types/world";
+import type { useGameStore } from "@/state/stores/gameStore";
+
+declare global {
+  interface Window {
+    __BASHO_WORLD__?: WorldState;
+    __BASHO_STORE__?: typeof useGameStore;
+    __REJECTIONS__?: string[];
+  }
+}
+
+
 
 /** NOTE: page.waitForFunction's signature is (fn, arg, options). Passing the
  * options object as the SECOND argument silently treats it as `arg` and the
  * wait falls back to the 30s default — every wait below passes `null` or the
  * real argument explicitly. */
 
-async function send(page: Page, command: Record<string, unknown>) {
+async function send(page: Page, command: import("@/engine/worker/types").EngineCommand) {
   await page.evaluate((cmd) => {
-    (window as unknown as { __BASHO_STORE__?: any }).__BASHO_STORE__
+    window.__BASHO_STORE__
       ?.getState?.()
       .sendCommand?.(cmd);
   }, command);
@@ -23,7 +35,7 @@ async function send(page: Page, command: Record<string, unknown>) {
 async function idle(page: Page, ms = 60000) {
   await page.waitForFunction(
     () =>
-      !(window as unknown as { __BASHO_STORE__?: any }).__BASHO_STORE__?.getState?.().worldSync?.workerBusy,
+      !window.__BASHO_STORE__?.getState?.().worldSync?.workerBusy,
     null,
     { timeout: ms }
   );
@@ -41,12 +53,15 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
   console.log("[culture-e2e] game created");
 
   const fixture = await page.evaluate(() => {
-    const w = (window as unknown as { __BASHO_WORLD__?: any }).__BASHO_WORLD__;
+    const w = window.__BASHO_WORLD__;
+    if (!w) throw new Error("no live world");
     const heyaId = w.playerHeyaId;
-    const heya = w.heyas instanceof Map ? w.heyas.get(heyaId) : w.heyas[heyaId];
-    const rikishi = [
-      ...(w.rikishi instanceof Map ? w.rikishi.values() : Object.values(w.rikishi ?? {})),
-    ].filter((r: any) => r.heyaId === heyaId && r.personId && !r.isRetired);
+    if (!heyaId) throw new Error("no player heya in live world");
+    const heya = w.heyas.get(heyaId);
+    if (!heya) throw new Error("player heya missing from map");
+    const rikishi = [...w.rikishi.values()].filter(
+      (r) => r.heyaId === heyaId && r.personId && !r.isRetired
+    );
     const dayOfYear = (month: number, day: number) => {
       const days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
       return days.slice(0, month - 1).reduce((a, b) => a + b, 0) + day;
@@ -54,6 +69,7 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
     const todayDoy = dayOfYear(w.calendar?.month ?? 1, w.calendar?.currentDay ?? 1);
     let best: any = null;
     for (const r of rikishi) {
+      if (!r.personId) continue;
       const person = w.personIdentities?.get?.(r.personId);
       if (!person) continue;
       let diff = dayOfYear(person.birthDate.month, person.birthDate.day) - todayDoy;
@@ -75,7 +91,7 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
     }
     return {
       heyaId,
-      heyaFunds: heya?.funds,
+      heyaFunds: heya.funds,
       target: best,
       calendar: { year: w.calendar?.year, month: w.calendar?.month, day: w.calendar?.currentDay },
     };
@@ -108,10 +124,9 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
   console.log("[culture-e2e] policy save clicked");
   await page.waitForFunction(
     () => {
-      const win = window as unknown as { __BASHO_STORE__?: any; __BASHO_WORLD__?: any };
-      const w = win.__BASHO_STORE__?.getState?.().workerWorld ?? win.__BASHO_WORLD__ ?? null;
+      const w = window.__BASHO_STORE__?.getState?.().workerWorld ?? window.__BASHO_WORLD__ ?? null;
       const heyaId = w?.playerHeyaId;
-      return w?.narrative.culture?.heyas?.[heyaId]?.ritualPolicy?.weeklyBudgetYen === 250000;
+      return (heyaId ? w?.narrative.culture?.heyas?.[heyaId] : undefined)?.ritualPolicy?.weeklyBudgetYen === 250000;
     },
     null,
     { timeout: 20000 }
@@ -127,10 +142,9 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
   });
   await page.waitForFunction(
     (personId) => {
-      const win = window as unknown as { __BASHO_STORE__?: any; __BASHO_WORLD__?: any };
-      const w = win.__BASHO_STORE__?.getState?.().workerWorld ?? win.__BASHO_WORLD__ ?? null;
+      const w = window.__BASHO_STORE__?.getState?.().workerWorld ?? window.__BASHO_WORLD__ ?? null;
       const heyaId = w?.playerHeyaId;
-      return Object.values(w?.narrative.culture?.heyas?.[heyaId]?.readings ?? {}).some(
+      return Object.values((heyaId ? w?.narrative.culture?.heyas?.[heyaId] : undefined)?.readings ?? {}).some(
         (r: any) => r.personId === personId
       );
     },
@@ -144,11 +158,12 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
   // + reset), so polling the store value races — capture transient rejections
   // through zustand subscribe instead.
   await page.evaluate(() => {
-    const store = (window as unknown as { __BASHO_STORE__?: any }).__BASHO_STORE__;
-    (window as unknown as { __REJECTIONS__?: string[] }).__REJECTIONS__ = [];
+    const store = window.__BASHO_STORE__;
+    if (!store) throw new Error("no live store");
+    window.__REJECTIONS__ = [];
     store.subscribe?.((state: any) => {
       if (state?.commandRejected) {
-        (window as unknown as { __REJECTIONS__?: string[] }).__REJECTIONS__?.push(
+        window.__REJECTIONS__?.push(
           state.commandRejected
         );
       }
@@ -162,19 +177,18 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
   });
   await page.waitForFunction(
     () =>
-      ((window as unknown as { __REJECTIONS__?: string[] }).__REJECTIONS__ ?? []).some((r) =>
+      (window.__REJECTIONS__ ?? []).some((r) =>
         r.includes("CONSULT_URANAI")
       ),
     null,
     { timeout: 20000 }
   );
   const afterReject = await page.evaluate((heyaId) => {
-    const win = window as unknown as { __BASHO_STORE__?: any; __BASHO_WORLD__?: any };
-    const w = win.__BASHO_STORE__?.getState?.().workerWorld ?? win.__BASHO_WORLD__ ?? null;
-    const heya = w?.heyas instanceof Map ? w.heyas.get(heyaId) : w?.heyas?.[heyaId];
+    const w = window.__BASHO_STORE__?.getState?.().workerWorld ?? window.__BASHO_WORLD__ ?? null;
+    const heya = w?.heyas.get(heyaId);
     return {
       funds: heya?.funds,
-      payments: Object.keys(w?.narrative.culture?.heyas?.[heyaId]?.payments ?? {}).length,
+      payments: Object.keys((heyaId ? w?.narrative.culture?.heyas?.[heyaId] : undefined)?.payments ?? {}).length,
     };
   }, fixture.heyaId);
   expect(afterReject.payments).toBe(1);
@@ -191,10 +205,9 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
   });
   await page.waitForFunction(
     (personId) => {
-      const win = window as unknown as { __BASHO_STORE__?: any; __BASHO_WORLD__?: any };
-      const w = win.__BASHO_STORE__?.getState?.().workerWorld ?? win.__BASHO_WORLD__ ?? null;
+      const w = window.__BASHO_STORE__?.getState?.().workerWorld ?? window.__BASHO_WORLD__ ?? null;
       const heyaId = w?.playerHeyaId;
-      return Object.values(w?.narrative.culture?.heyas?.[heyaId]?.scheduledActions ?? {}).some(
+      return Object.values((heyaId ? w?.narrative.culture?.heyas?.[heyaId] : undefined)?.scheduledActions ?? {}).some(
         (a: any) => a.targetPersonId === personId && a.status === "scheduled"
       );
     },
@@ -257,7 +270,7 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
   await page.goto("/stable");
   await page.waitForFunction(
     () =>
-      typeof (window as unknown as { __BASHO_WORLD__?: any }).__BASHO_WORLD__?.dayIndexGlobal ===
+      typeof window.__BASHO_WORLD__?.dayIndexGlobal ===
       "number",
     null,
     { timeout: 20000 }
@@ -273,8 +286,7 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
   // birthday observance must both fire once through fast advancement.
   for (let guard = 0; guard < 15; guard++) {
     const done = await page.evaluate((targetDate) => {
-      const win = window as unknown as { __BASHO_STORE__?: any; __BASHO_WORLD__?: any };
-      const w = win.__BASHO_STORE__?.getState?.().workerWorld ?? win.__BASHO_WORLD__ ?? null;
+      const w = window.__BASHO_STORE__?.getState?.().workerWorld ?? window.__BASHO_WORLD__ ?? null;
       return (
         (w?.calendar?.year ?? 0) > targetDate.year ||
         ((w?.calendar?.year ?? 0) === targetDate.year &&
@@ -287,8 +299,8 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
     await idle(page);
     await resolveCrisisIfPresent(page);
     await page.evaluate(() => {
-      const w = (window as unknown as { __BASHO_WORLD__?: any }).__BASHO_WORLD__;
-      const store = (window as unknown as { __BASHO_STORE__?: any }).__BASHO_STORE__;
+      const w = window.__BASHO_WORLD__;
+      const store = window.__BASHO_STORE__;
       const sendCmd = store?.getState?.().sendCommand;
       sendCmd?.({ type: "RESUME_SIM" });
       for (const d of w?.decisions.pendingDecisions ?? []) {
@@ -305,9 +317,8 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
 
   await page.waitForFunction(
     ({ personId, heyaId }: { personId: string; heyaId: string }) => {
-      const win = window as unknown as { __BASHO_STORE__?: any; __BASHO_WORLD__?: any };
-      const w = win.__BASHO_STORE__?.getState?.().workerWorld ?? win.__BASHO_WORLD__ ?? null;
-      const culture = w?.narrative.culture?.heyas?.[heyaId];
+      const w = window.__BASHO_STORE__?.getState?.().workerWorld ?? window.__BASHO_WORLD__ ?? null;
+      const culture = (heyaId ? w?.narrative.culture?.heyas?.[heyaId] : undefined);
       const actions = Object.values(culture?.scheduledActions ?? {}) as Array<{
         targetPersonId?: string;
         status?: string;
@@ -325,10 +336,9 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
 
   const finalSnap = await page.evaluate(
     ({ heyaId, personId }) => {
-      const win = window as unknown as { __BASHO_STORE__?: any; __BASHO_WORLD__?: any };
-      const w = win.__BASHO_STORE__?.getState?.().workerWorld ?? win.__BASHO_WORLD__ ?? null;
-      const heya = w?.heyas instanceof Map ? w.heyas.get(heyaId) : w?.heyas?.[heyaId];
-      const culture = w?.narrative.culture?.heyas?.[heyaId];
+      const w = window.__BASHO_STORE__?.getState?.().workerWorld ?? window.__BASHO_WORLD__ ?? null;
+      const heya = w?.heyas.get(heyaId);
+      const culture = (heyaId ? w?.narrative.culture?.heyas?.[heyaId] : undefined);
       return {
         funds: heya?.funds,
         payments: Object.values<any>(culture?.payments ?? {}).map((p) => p.amountYen),

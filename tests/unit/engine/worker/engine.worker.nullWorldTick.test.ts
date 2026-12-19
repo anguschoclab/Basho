@@ -14,6 +14,7 @@
  */
 import { describe, it, expect, vi, beforeEach, afterAll } from "vitest";
 import type { EngineCommand, WorkerEvent } from "@/engine/worker/types";
+import { mockWorkerGlobal } from "@tests/helpers/utils/mockWorker";
 
 const originalSelf = globalThis.self;
 const originalPostMessage = globalThis.postMessage;
@@ -21,13 +22,8 @@ const originalOnmessage = globalThis.onmessage;
 
 const mockPostMessage = vi.fn();
 
-interface MockWorkerGlobal {
-  postMessage: (message: WorkerEvent) => void;
-  onmessage: ((event: MessageEvent<EngineCommand>) => void) | null;
-  self?: any;
-}
 
-const mockGlobal = globalThis as unknown as MockWorkerGlobal;
+const mockGlobal = mockWorkerGlobal();
 mockGlobal.postMessage = mockPostMessage;
 mockGlobal.onmessage = null;
 if (!mockGlobal.self) {
@@ -83,14 +79,14 @@ describe("V21-03 — null-world worker must still close the pendingTick window",
   it.each([
     { type: "TICK_DAY" },
     { type: "TICK_MULTIPLE_DAYS", days: 3 },
-    { type: "GO_ON_HOLIDAY", config: { target: "nextWeek" } },
-  ] as const)(
+    { type: "GO_ON_HOLIDAY", config: { target: "nextWeek", gates: [], delegationPolicy: "balanced" } },
+  ] as EngineCommand[])(
     "$type posts TICK_COMPLETED when rt.world is null (so the store unlatches pendingTick)",
     async (command) => {
       // No LOAD_WORLD — rt.world stays null. Only the initial READY has posted.
       vi.clearAllMocks();
 
-      await triggerMessage(command as unknown as EngineCommand);
+      await triggerMessage(command);
 
       const completed = mockPostMessage.mock.calls.find(
         (c) => (c[0] as { type?: string })?.type === "TICK_COMPLETED"

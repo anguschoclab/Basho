@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { triggerSuccession } from "@/engine/legacy/successionExecution";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { makeMockWorld, makeMockHeya, mockRikishi } from "@tests/unit/engine/utils";
+import { mockOyakata, makeMockWorld, makeMockHeya, mockRikishi } from "@tests/unit/engine/utils";
 import type { Oyakata } from "@/engine/types/oyakata";
 
 describe("triggerSuccession — achievementsInReign population", () => {
@@ -10,8 +10,7 @@ describe("triggerSuccession — achievementsInReign population", () => {
     const heya = makeMockHeya("h1", { oyakataId: "oya-old", historicalYusho: 3 });
     heya.dynasty = [];
     world.heyas.set("h1", heya);
-    const oya = {
-      id: "oya-old",
+    const oya = mockOyakata("oya-old", {
       name: "Old",
       heyaId: "h1",
       yearsInCharge: 5,
@@ -25,7 +24,7 @@ describe("triggerSuccession — achievementsInReign population", () => {
         forcedMergers: 0,
         boardSeatsWon: 2,
       },
-    } as unknown as Oyakata;
+    });
     world.oyakata.set("oya-old", oya);
     const successor = mockRikishi("r-succ", { heyaId: "h1", division: "makuuchi" });
     world.rikishi.set("r-succ", successor);

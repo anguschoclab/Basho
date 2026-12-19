@@ -4,6 +4,7 @@ import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { mockRikishi, makeMockBasho, makeMockWorld } from "@tests/unit/engine/utils";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
+import { makeBoutResult } from "@tests/helpers/boutTestHelpers";
 
 /**
  * W L — JSA no-byes cascade. In honbasho nobody sits out: odd pools are
@@ -237,7 +238,7 @@ describe("jonokuchi — maezumo and 8th bout", () => {
         day: d,
         eastRikishiId: "jk-vet",
         westRikishiId: `ranked-opponent-${d}`,
-        result: { winnerRikishiId: "jk-vet" } as never,
+        result: makeBoutResult({ winnerRikishiId: "jk-vet" }),
       });
     }
 

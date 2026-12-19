@@ -10,20 +10,16 @@ import { mockRikishi } from "@tests/unit/engine/utils";
 import { chooseTactic, type BoutAIContext } from "@/engine/bout/BoutAI";
 import { spontaneousHenkaChance } from "@/engine/bout/physics/tachiai";
 import type { SeededRNG } from "@/engine/core/rng";
+import { scriptedRng } from "@tests/unit/engine/utils";
 
 /** Deterministic rng stub: roll 0.99 → HENKA for every style. */
-const henkaRng = () =>
-  ({
-    next: () => 0.99,
-    int: (_a: number, b: number) => b,
-    bool: () => true,
-  }) as unknown as SeededRNG;
+const henkaRng = () => scriptedRng([0.99]);
 
 function ctx(overrides: Partial<BoutAIContext> = {}): BoutAIContext {
   return { rng: henkaRng(), ...overrides };
 }
 
-const base = { style: "hybrid" as const, stats: { speed: 60 } as never };
+const base = { style: "hybrid" as const, stats: { speed: 60 } };
 
 describe("chooseTactic — desperation keeps HENKA under promotion pressure", () => {
   it("promotion pressure normally swaps HENKA → OSHI_THRUST", () => {
@@ -61,16 +57,16 @@ describe("spontaneousHenkaChance — desperation bump", () => {
   // Base condition: technique>60, speed>60, opponent 15+ power stronger.
   const trickster = () =>
     mockRikishi("npc", {
-      stats: { technique: 70, speed: 70, power: 40, aggression: 50 } as never,
+      stats: { technique: 70, speed: 70, power: 40, aggression: 50 },
     });
   const powerhouse = () =>
     mockRikishi("opp", {
-      stats: { technique: 50, speed: 50, power: 95, aggression: 50 } as never,
+      stats: { technique: 50, speed: 50, power: 95, aggression: 50 },
     });
 
   it("returns 0 when the tech/speed/power-gap gates fail", () => {
     const weak = mockRikishi("npc", {
-      stats: { technique: 40, speed: 40, power: 40 } as never,
+      stats: { technique: 40, speed: 40, power: 40 },
     });
     expect(spontaneousHenkaChance(weak, powerhouse())).toBe(0);
   });
@@ -78,7 +74,7 @@ describe("spontaneousHenkaChance — desperation bump", () => {
   it("desperation adds a bounded bonus on top of the base chance", () => {
     const calm = trickster();
     const desperate = mockRikishi("npc", {
-      stats: { technique: 70, speed: 70, power: 40, aggression: 50 } as never,
+      stats: { technique: 70, speed: 70, power: 40, aggression: 50 },
       currentLossStreak: 6,
     });
     const base_ = spontaneousHenkaChance(calm, powerhouse());

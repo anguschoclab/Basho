@@ -3,8 +3,9 @@ import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { calculateWeeklyWelfareDelta } from "@/engine/welfare/WelfareCalculations";
 import { calculateHeyaWeeklyFinances } from "@/engine/economy/FinanceCalculator";
 import { DIET_COSTS } from "@/constants/engine/economic";
+import type { DietRegimen } from "@/engine/types/economy";
 
-function mk(diets: Record<string, string | undefined>, heyaDiet: string) {
+function mk(diets: Record<string, DietRegimen | undefined>, heyaDiet: DietRegimen) {
   const heya = MockFactory.createHeya("h1", { funds: 10_000_000 });
   const rikishi = Object.keys(diets).map((id) => {
     const r = MockFactory.createRikishi(id, { heyaId: "h1" });
@@ -17,7 +18,7 @@ function mk(diets: Record<string, string | undefined>, heyaDiet: string) {
     morale: 50,
     complianceState: "compliant",
     weeksInState: 0,
-    activeDiet: heyaDiet as never,
+    activeDiet: heyaDiet,
   };
   return MockFactory.createWorld({
     heyas: new Map([["h1", heya]]),
@@ -45,7 +46,7 @@ describe("per-rikishi diet (P3)", () => {
   it("pro-rates the weekly welfare delta by roster share on austerity", () => {
     const contrib = (r: { reasons: string[] }) =>
       Number(r.reasons.find((x) => x.startsWith("austerity_diet"))?.split("+")[1] ?? 0);
-    const deltaOf = (diets: Record<string, string>) => {
+    const deltaOf = (diets: Record<string, DietRegimen>) => {
       const world = mk(diets, "maintenance");
       const heya = world.heyas.get("h1")!;
       return calculateWeeklyWelfareDelta(world, heya, heya.welfareState!);
@@ -104,7 +105,7 @@ describe("expected-injury floor", () => {
       // 3 serious injuries = pressure 24, far above the 2-injury allowance
       if (i < 3) {
         r.injured = true;
-        r.injuryStatus = { isInjured: true, severity: "serious" } as never;
+        r.injuryStatus = { type: "strain", isInjured: true, severity: "serious", weeksRemaining: 3 };
       }
       return r;
     });

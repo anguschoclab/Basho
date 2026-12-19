@@ -2,19 +2,19 @@ import { describe, it, expect } from "vitest";
 import { updateHeyaInWorld } from "@/engine/core/queries";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
+import { makeMockHeya, makeMockWorld } from "@tests/unit/engine/utils";
 
 function makeHeya(id: string, funds: number = 100): Heya {
-  return {
-    id,
+  return makeMockHeya(id, {
     name: `Stable ${id}`,
     funds,
-  } as unknown as Heya;
+  });
 }
 
 function makeWorld(heyas: Heya[] = []): WorldState {
   const map = new Map<string, Heya>();
   for (const h of heyas) map.set(h.id, h);
-  return { heyas: map } as unknown as WorldState;
+  return makeMockWorld({ heyas: map });
 }
 
 describe("updateHeyaInWorld", () => {

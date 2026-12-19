@@ -68,7 +68,7 @@ function makeWorldForPhase(
       sponsorPool: {
         sponsors: new Map(),
         koenkais: new Map(),
-      } as unknown as import("@/engine/types/sponsors").SponsorPool,
+      },
     },
     rivalriesState: { pairs: {}, version: "1.0.0" },
   });
@@ -277,7 +277,7 @@ describe("phase01_basho_bouts", () => {
     // the stakes beat read it during narrative generation.
     const day15 = result.competition.basho!.matches.find((m) => m.boutId === "b-d15");
     const stakesLines = (day15?.result?.pbpLines ?? []).filter((l) =>
-      l.tags?.includes("sansho_stakes" as never)
+      l.tags?.includes("sansho_stakes")
     );
     expect(stakesLines.length).toBeGreaterThan(0);
   });

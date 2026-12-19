@@ -48,7 +48,7 @@ function worldWithOccupiedForeignSlot(): WorldState {
       nationality: "Mongolia",
       citizenshipStatus: "foreign",
       joinedHeyaDate: "2029",
-    } as never)
+    })
   );
   world.recruitment.talentPool = MockFactory.createTalentPool();
   return world;
@@ -217,7 +217,7 @@ describe("worldgen + merger — slot invariant beyond recruitment", () => {
         heyaId: "h-target",
         nationality: "Mongolia",
         citizenshipStatus: "foreign",
-      } as never)
+      })
     );
     world.rikishi.set(
       "r-foreign-s",
@@ -226,7 +226,7 @@ describe("worldgen + merger — slot invariant beyond recruitment", () => {
         heyaId: "h-source",
         nationality: "Georgia",
         citizenshipStatus: "foreign",
-      } as never)
+      })
     );
     world.rikishi.set(
       "r-native-s",
@@ -234,7 +234,7 @@ describe("worldgen + merger — slot invariant beyond recruitment", () => {
         id: "r-native-s",
         heyaId: "h-source",
         nationality: "Japan",
-      } as never)
+      })
     );
 
     const impact = executeMerger(world, "h-source", "h-target", "insolvency");
@@ -358,7 +358,7 @@ describe("fillVacanciesForNPC — citizenship-aware slot check", () => {
         nationality: "Mongolia",
         citizenshipStatus: "naturalized",
         joinedHeyaDate: "2024",
-      } as never)
+      })
     );
     world.recruitment.talentPool = MockFactory.createTalentPool();
 
@@ -423,7 +423,7 @@ describe("fillVacanciesForNPC — citizenship-aware slot check", () => {
         nationality: "Mongolia",
         citizenshipStatus: "foreign",
         joinedHeyaDate: "2029",
-      } as never)
+      })
     );
     // activeRikishiIds must reflect the desynced rikishi for the scan to see it.
     world.activeRikishiIds = new Set(["r-foreign"]);

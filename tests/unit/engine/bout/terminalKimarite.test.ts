@@ -1,4 +1,6 @@
 import { describe, it, expect } from "vitest";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
+import type { Kimarite } from "@/engine/types/kimarite";
 import { SeededRNG } from "@/engine/core/rng";
 import {
   pickTerminalKimarite,
@@ -8,6 +10,7 @@ import {
   classifyBeltFallKimariteV2,
 } from "@/engine/bout/terminalKimarite";
 import { getKimarite } from "@/engine/bout/kimarite/kimariteRegistry";
+import type { KimariteId } from "@/engine/types/combat";
 
 /**
  * Terminal kimarite classification draws a technique label within the
@@ -130,9 +133,9 @@ describe("terminalKimarite", () => {
     for (let i = 0; i < 200; i++) {
       picks.add(
         pickTerminalKimarite(rng, [
-          ["not_a_kimarite" as never, 1],
-          ["also_fake" as never, 1],
-          ["yorikiri" as never, 1],
+          [malformedInput<KimariteId>("not_a_kimarite", "unknown ids must hit the floor-weight fallback"), 1],
+          [malformedInput<KimariteId>("also_fake", "unknown ids must hit the floor-weight fallback"), 1],
+          ["yorikiri", 1],
         ])
       );
     }

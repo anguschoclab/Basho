@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useGameStore } from "@/state/stores/gameStore";
 import { createWorldSyncState, toWorldSyncSnapshot } from "@/state/game/worldSyncMachine";
+import type { EngineCommand } from "@/engine/worker/types";
 
 const mockWorker = {
   onmessage: null,
@@ -33,7 +34,7 @@ describe("cultural store command flow", () => {
 
   it("posts all four player cultural commands through the worker boundary", () => {
     const store = useGameStore.getState();
-    const commands = [
+    const commands: EngineCommand[] = [
       {
         type: "SET_RITUAL_POLICY",
         heyaId: "h",
@@ -48,8 +49,8 @@ describe("cultural store command flow", () => {
         eventKind: "omikuji",
         date: { year: 2026, month: 1, day: 5 },
       },
-    ] as const;
-    for (const command of commands) expect(store.sendCommand(command as never)).toBe(true);
+    ];
+    for (const command of commands) expect(store.sendCommand(command)).toBe(true);
     expect(mockWorker.postMessage.mock.calls.map((call) => call[0])).toEqual([...commands]);
   });
 

@@ -9,6 +9,7 @@ import { phase01_daily_economy } from "@/engine/tick/phases/phase01_daily_econom
 // growth exceeds an identical standard-effort one.
 import { calculateGains } from "@/engine/training/TrainingMath";
 import type { ActiveModifiers } from "@/engine/types/world";
+import type { TrainingProfile } from "@/engine/types/training";
 
 const MODS: ActiveModifiers = {
   facilityGrowthMult: 1,
@@ -19,12 +20,12 @@ const MODS: ActiveModifiers = {
   financialPenalty: false,
   moraleBoost: false,
 };
-const PROFILE = {
+const PROFILE: TrainingProfile = {
   intensity: "balanced",
   focus: "power",
   styleBias: "neutral",
   recovery: "normal",
-} as never;
+};
 
 describe("per-rikishi effortLevel (P3)", () => {
   it("effort field is honored on the rikishi model", () => {

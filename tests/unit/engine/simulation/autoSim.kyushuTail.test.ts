@@ -21,7 +21,7 @@ describe("advanceOffSeason — kyushu year-roll tail", () => {
       year: 2026,
       cyclePhase: "post_basho",
       currentBashoName: "hatsu",
-      calendar: { month: 11, currentDay: 10, currentWeek: 46 } as never,
+      calendar: { month: 11, currentDay: 10, currentWeek: 46 },
       runtime: { autonomousSim: true },
     });
 

@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import path from "path";
 import { validatePath } from "@/lib/validatePath";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 const baseDir = path.resolve("/fake/userData/archives");
 
@@ -25,9 +26,9 @@ describe("validatePath", () => {
   });
 
   it("rejects non-string inputs", () => {
-    expect(validatePath(null as unknown as string, baseDir)).toBe(false);
-    expect(validatePath(undefined as unknown as string, baseDir)).toBe(false);
-    expect(validatePath(123 as unknown as string, baseDir)).toBe(false);
+    expect(validatePath(malformedInput<string>(null, "validatePath must reject non-string input without throwing"), baseDir)).toBe(false);
+    expect(validatePath(malformedInput<string>(undefined, "validatePath must reject non-string input without throwing"), baseDir)).toBe(false);
+    expect(validatePath(malformedInput<string>(123, "validatePath must reject non-string input without throwing"), baseDir)).toBe(false);
   });
 
   it("rejects paths on a different Windows drive", () => {

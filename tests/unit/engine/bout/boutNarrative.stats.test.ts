@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockBasho, makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BoutResult, BashoName } from "@/engine/types/basho";
@@ -52,23 +52,22 @@ function makeWorld(opts?: {
     inBoutInjury: null,
     isTimeout: false,
   };
-  const world = {
+  const world = makeMockWorld({
     competition: {
-      basho: {
+      basho: makeMockBasho({
         bashoName: "hatsu" as BashoName,
         day,
         standings,
         matches: [],
-      },
+      }),
     },
-    currentBashoName: "hatsu" as BashoName,
     rikishi: new Map([
       ["east", east],
       ["west", west],
     ]),
     history: { ledger: [] },
     narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-  } as unknown as WorldState;
+  });
   return { world, east, west, result };
 }
 

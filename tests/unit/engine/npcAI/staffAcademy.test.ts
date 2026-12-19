@@ -96,7 +96,7 @@ describe("executeAgentDecisions — infrastructure", () => {
         budget: 10_000,
         staff: [],
         lastIntakeYear: 0,
-      } as never,
+      },
     });
     const impact = executeAgentDecisions(
       world,

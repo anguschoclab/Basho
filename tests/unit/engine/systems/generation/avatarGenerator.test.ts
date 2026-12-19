@@ -10,6 +10,9 @@
  */
 
 import { describe, it, expect } from "vitest";
+import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
+import type { AvatarConfig } from "@/engine/types/avatar";
 import {
   generateAvatarIdentity,
   deriveAvatarStage,
@@ -223,8 +226,8 @@ describe("role-aware default stage", () => {
 
 describe("weight memory for elders", () => {
   it("keeps fullness on oyakata when weight is known", () => {
-    const heavy = deriveAvatarStage(oyakataStageInput({ age: 60, weight: 170 } as never));
-    const unknown = deriveAvatarStage(oyakataStageInput({ age: 60 } as never));
+    const heavy = deriveAvatarStage(oyakataStageInput(MockFactory.createOyakata("o-h", { age: 60, weight: 170 })));
+    const unknown = deriveAvatarStage(oyakataStageInput(MockFactory.createOyakata("o-u", { age: 60 })));
     expect(heavy.fullness).toBe(2);
     expect(unknown.fullness).toBe(0);
   });
@@ -233,7 +236,7 @@ describe("weight memory for elders", () => {
 describe("retiredSummaryStageInput", () => {
   it("builds a suit-and-short-hair stage from a compact summary", () => {
     const input = retiredSummaryStageInput(
-      { birthYear: 1970, retirementYear: 2003, weight: 160 } as never,
+      { birthYear: 1970, weight: 160 },
       2025
     );
     const s = deriveAvatarStage(input);
@@ -277,7 +280,10 @@ describe("resolveAvatar", () => {
     const b = resolveAvatar({ id: "person-1", nationality: "Japan", division: "juryo", age: 25 });
     expect(a.identity).toEqual(b.identity);
     // stale v1-shaped config ignored
-    const stale = { seed: "old", faceShape: "round" } as never;
+    const stale = malformedInput<AvatarConfig>(
+      { seed: "old", faceShape: "round" },
+      "legacy v1-shaped avatar config — resolver must detect staleness and re-derive"
+    );
     const c = resolveAvatar({
       id: "person-1",
       stored: stale,
@@ -291,7 +297,7 @@ describe("resolveAvatar", () => {
 
 describe("entity stage-input helpers", () => {
   it("rikishiStageInput maps a rikishi entity", () => {
-    const r = {
+    const r = MockFactory.createRikishi("r-stage", {
       birthYear: 2001,
       division: "makuuchi",
       rank: "maegashira",
@@ -301,7 +307,7 @@ describe("entity stage-input helpers", () => {
       quirks: { glasses: { style: "round", acquiredBasho: "2025-1" } },
       stats: { aggression: 72 },
       momentum: 60,
-    } as never;
+    });
     const input = rikishiStageInput(r, 2025);
     const s = deriveAvatarStage({ role: "rikishi", ...input });
     expect(s.ageStage).toBe("young");

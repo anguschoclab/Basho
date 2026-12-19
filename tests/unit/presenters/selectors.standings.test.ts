@@ -2,18 +2,15 @@ import { describe, it, expect } from "vitest";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { selectMakuuchiStandings } from "@/presenters/selectors";
+import { makeMockWorld, makeMockBasho, mockRikishi } from "@tests/unit/engine/utils";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
+import type { BashoState } from "@/engine/types/basho";
 
-function mkRikishi(id: string, division: string): Rikishi {
+function mkRikishi(id: string, division: Rikishi["division"]): Rikishi {
   return {
-    id,
-    shikona: id,
-    rank: "maegashira",
-    rankNumber: 1,
-    side: "east",
+    ...mockRikishi(id),
     division,
-    style: "oshi",
-    isRetired: false,
-  } as unknown as Rikishi;
+  };
 }
 
 function mkWorld(
@@ -22,16 +19,10 @@ function mkWorld(
 ): WorldState {
   const rMap = new Map<string, Rikishi>();
   for (const r of rikishi) rMap.set(r.id, r);
-  return {
+  return makeMockWorld({
     rikishi: rMap,
-    competition: {
-      basho: {
-        day: 5,
-        standings,
-        matches: [],
-      },
-    },
-  } as unknown as WorldState;
+    currentBasho: makeMockBasho({ day: 5, standings, matches: [] }),
+  });
 }
 
 describe("selectMakuuchiStandings", () => {
@@ -65,22 +56,17 @@ describe("selectMakuuchiStandings", () => {
   });
 
   it("returns empty array when no currentBasho", () => {
-    const world = {
-      rikishi: new Map(),
-      competition: {
-        basho: null,
-      },
-    } as unknown as WorldState;
+    const world = makeMockWorld({ rikishi: new Map(), currentBasho: undefined });
+    delete world.competition.basho;
     expect(selectMakuuchiStandings(world)).toEqual([]);
   });
 
   it("returns empty array when no standings map", () => {
-    const world = {
-      rikishi: new Map(),
-      competition: {
-        basho: { day: 1, standings: undefined, matches: [] },
-      },
-    } as unknown as WorldState;
+    const world = makeMockWorld({ rikishi: new Map() });
+    world.competition.basho = malformedInput<BashoState>(
+      { ...makeMockBasho({ day: 1, matches: [] }), standings: undefined },
+      "selector must tolerate legacy saves whose basho predates the standings table"
+    );
     expect(selectMakuuchiStandings(world)).toEqual([]);
   });
 

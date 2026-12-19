@@ -19,6 +19,7 @@ import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { MatchSchedule } from "@/engine/types/basho";
+import { mockBoutResult } from "@tests/unit/engine/utils";
 
 const mk = (id: string, heyaId: string, overrides: Partial<Rikishi> = {}): Rikishi =>
   MockFactory.createRikishi({ id, heyaId, division: "makuuchi", ...overrides });
@@ -62,14 +63,10 @@ describe("no rematches outside ketteisen", () => {
   it("a faced pair is not re-paired on a later day", () => {
     const basho = MockFactory.createBasho({ day: 9 });
     // Seed a prior meeting into the card so the faced-set contains a↔b.
-    basho.matches.push({
-      id: "m-prior",
+    basho.matches.push(MockFactory.createMatchSchedule(3, "a", "b", {
       boutId: "m-prior",
-      day: 3,
-      eastRikishiId: "a",
-      westRikishiId: "b",
-      result: { winnerRikishiId: "a", loserRikishiId: "b", kimarite: "yorikiri" },
-    } as unknown as MatchSchedule);
+      result: mockBoutResult({ winnerRikishiId: "a", loserRikishiId: "b", kimarite: "yorikiri" }),
+    }));
     const pool = [mk("a", "heya-a"), mk("b", "heya-b")];
     for (const r of pool) basho.standings.set(r.id, { wins: 5, losses: 3 });
     const pairings = buildSwissTorikumi(basho, pool, { seed: "t", day: 9 });

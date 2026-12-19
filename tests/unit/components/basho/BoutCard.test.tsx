@@ -10,6 +10,7 @@ import { BoutCard } from "@/components/basho/BoutCard";
 import type { MatchRowData } from "@/components/basho/boutCardTypes";
 import type { UIRikishi } from "@/presenters/rikishi/types";
 import { TACTIC_PROFILES } from "@/presenters/constants";
+import { makeUIRikishi } from "@tests/helpers/utils/makeUIRikishi";
 
 vi.mock("@tanstack/react-router", async () =>
   (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
@@ -20,13 +21,7 @@ vi.mock("@/components/bookmark/BookmarkButton", () => ({
 }));
 
 function fakeRikishi(id: string, shikona: string): UIRikishi {
-  return {
-    id,
-    shikona,
-    condition: 80,
-    style: "oshi",
-    avatar: undefined,
-  } as unknown as UIRikishi;
+  return makeUIRikishi({ id, shikona, condition: 80, style: "oshi" });
 }
 
 function makeMatch(overrides: Partial<MatchRowData> = {}): MatchRowData {

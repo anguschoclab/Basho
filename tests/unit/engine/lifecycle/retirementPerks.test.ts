@@ -12,11 +12,12 @@ import { processRetireeOyakataConversion } from "@/engine/lifecycle/retireeOyaka
 import { retireRikishiFully } from "@/engine/lifecycle/processRetirements";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { makeMockWorld, makeMockHeya, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockHeya, mockRikishi, mockCareerSnapshot } from "@tests/unit/engine/utils";
 import { MYOSEKI_TOTAL_COUNT } from "@/constants/engine/economic";
 import { INTAI_KIN_YOKOZUNA, INTAI_KIN_LOWER } from "@/constants/engine/economic";
+import type { MyosekiMarket } from "@/engine/types/myoseki";
 
-const exhaustedMarket = () => ({
+const exhaustedMarket = (): MyosekiMarket => ({
   stocks: Object.fromEntries(
     Array.from({ length: MYOSEKI_TOTAL_COUNT }, (_, i) => [
       `my-${i}`,
@@ -48,7 +49,7 @@ describe("myoseki 105-cap", () => {
       year: 2025,
       rikishi: new Map([["vet", retiree]]),
       heyas: new Map([["h1", heya]]),
-      economy: { myosekiMarket: exhaustedMarket() as never },
+      economy: { myosekiMarket: exhaustedMarket() },
     });
     const builder = createImpactBuilder("test");
     processRetireeOyakataConversion(world, retiree, builder);
@@ -74,7 +75,7 @@ describe("jun-toshiyori / ichidai-toshiyori (stock exhausted)", () => {
       year: 2025,
       rikishi: new Map([["oz", retiree]]),
       heyas: new Map([["h1", heya]]),
-      economy: { myosekiMarket: exhaustedMarket() as never },
+      economy: { myosekiMarket: exhaustedMarket() },
     });
     const builder = createImpactBuilder("test");
     processRetireeOyakataConversion(world, retiree, builder);
@@ -86,7 +87,7 @@ describe("jun-toshiyori / ichidai-toshiyori (stock exhausted)", () => {
   });
 
   it("a great yokozuna (20+ yusho) gets ichidai-toshiyori status", () => {
-    const careerHistory = Array.from({ length: 22 }, () => ({ isYusho: true }));
+    const careerHistory = Array.from({ length: 22 }, () => mockCareerSnapshot({ isYusho: true }));
     const retiree = mockRikishi("yz", {
       heyaId: "h1",
       rank: "yokozuna",
@@ -94,14 +95,14 @@ describe("jun-toshiyori / ichidai-toshiyori (stock exhausted)", () => {
       birthYear: 1980,
       careerWins: 900,
       nationality: "Japan",
-      careerHistory: careerHistory as never,
+      careerHistory,
     });
     const heya = makeMockHeya("h1", { rikishiIds: ["yz"] });
     const world = makeMockWorld({
       year: 2025,
       rikishi: new Map([["yz", retiree]]),
       heyas: new Map([["h1", heya]]),
-      economy: { myosekiMarket: exhaustedMarket() as never },
+      economy: { myosekiMarket: exhaustedMarket() },
     });
     const builder = createImpactBuilder("test");
     processRetireeOyakataConversion(world, retiree, builder);
@@ -128,14 +129,14 @@ describe("intai-kin retirement payment", () => {
         totalEarnings: 0,
         currentBashoEarnings: 0,
         popularity: 50,
-      } as never,
+      },
     });
     const heya = makeMockHeya("h1", { rikishiIds: ["yz2"] });
     const world = makeMockWorld({
       year: 2025,
       rikishi: new Map([["yz2", retiree]]),
       heyas: new Map([["h1", heya]]),
-      economy: { myosekiMarket: { stocks: {}, history: [] } as never },
+      economy: { myosekiMarket: { stocks: {}, history: [] } },
     });
     const builder = createImpactBuilder("test");
     retireRikishiFully(world, retiree, "Age", builder);
@@ -160,14 +161,14 @@ describe("intai-kin retirement payment", () => {
         totalEarnings: 0,
         currentBashoEarnings: 0,
         popularity: 50,
-      } as never,
+      },
     });
     const heya = makeMockHeya("h1", { rikishiIds: ["ld"] });
     const world = makeMockWorld({
       year: 2025,
       rikishi: new Map([["ld", retiree]]),
       heyas: new Map([["h1", heya]]),
-      economy: { myosekiMarket: { stocks: {}, history: [] } as never },
+      economy: { myosekiMarket: { stocks: {}, history: [] } },
     });
     const builder = createImpactBuilder("test");
     retireRikishiFully(world, retiree, "Age", builder);

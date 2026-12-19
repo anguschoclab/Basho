@@ -21,6 +21,10 @@ import { BardEngine } from "@/engine/bard/BardEngine";
 import { generateRecommendations } from "@/engine/npc/advisor/AdvisorService";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
+import type { BoutResult } from "@/engine/types/basho";
+import { mockBoutResult } from "@tests/unit/engine/utils";
+import { SeededRNG } from "@/engine/core/rng";
+import type { NarrativeContext } from "@/engine/types/events";
 
 const mkWorld = (o: MockWorldOverrides) => MockFactory.createWorld(o);
 const mkR = (id: string, o: Partial<Rikishi> = {}) => MockFactory.createRikishi({ id, ...o });
@@ -38,9 +42,7 @@ describe("v7 equivalence — phase05 jungyo participant selection (#961/#969/#97
       ["optOut", mkR("optOut", { heyaId: "hB", division: "makuuchi" })],
       ["lowDiv", mkR("lowDiv", { heyaId: "hA", division: "sandanme" })],
       ["retired", mkR("retired", { heyaId: "hA", division: "makuuchi", isRetired: true })],
-      ["missing", undefined as unknown as Rikishi], // will be deleted below
     ]);
-    rikishi.delete("missing");
     const world = mkWorld({
       heyas: new Map([
         ["hA", mkH("hA")],
@@ -304,9 +306,9 @@ describe("v7 behavior — #962 directional h2h streak paths", () => {
   const spyResolve = () => {
     const paths: string[] = [];
     const orig = BardEngine.resolve.bind(BardEngine);
-    vi.spyOn(BardEngine, "resolve").mockImplementation(((rng: never, path: string, ctx: never) => {
+    vi.spyOn(BardEngine, "resolve").mockImplementation(((rng: SeededRNG, path: string, ctx?: NarrativeContext) => {
       paths.push(path);
-      return orig(rng, path as never, ctx);
+      return orig(rng, path, ctx);
     }) as typeof BardEngine.resolve);
     return paths;
   };
@@ -347,15 +349,15 @@ describe("v7 behavior — #962 boutNarrative directional streak paths", () => {
   const spyResolve = () => {
     const paths: string[] = [];
     const orig = BardEngine.resolve.bind(BardEngine);
-    vi.spyOn(BardEngine, "resolve").mockImplementation(((rng: never, path: string, ctx: never) => {
+    vi.spyOn(BardEngine, "resolve").mockImplementation(((rng: SeededRNG, path: string, ctx?: NarrativeContext) => {
       paths.push(path);
-      return orig(rng, path as never, ctx);
+      return orig(rng, path, ctx);
     }) as typeof BardEngine.resolve);
     return paths;
   };
 
-  const mkBout = () =>
-    ({
+  const mkBout = (): BoutResult =>
+    mockBoutResult({
       boutId: "v7-bout",
       winner: "east",
       winnerRikishiId: "e",
@@ -365,14 +367,8 @@ describe("v7 behavior — #962 boutNarrative directional streak paths", () => {
       stance: "migi-yotsu",
       tachiaiWinner: "east",
       duration: 8,
-      upset: false,
-      isKinboshi: false,
       log: [{ phase: "tachiai", data: { tick: 0 } }],
-      kenshoEnvelopes: 0,
-      momentumScore: 0,
-      inBoutInjury: null,
-      isTimeout: false,
-    }) as unknown as import("@/engine/types/basho").BoutResult;
+    });
 
   it("east winning streak resolves pre_bout.h2h_winning_streak", async () => {
     const { generateBoutNarrative } = await import("@/engine/bout/boutNarrative");
@@ -388,7 +384,7 @@ describe("v7 behavior — #962 boutNarrative directional streak paths", () => {
         ["e", east],
         ["w", west],
       ]),
-    }) as unknown as WorldState;
+    });
     const result = mkBout();
     generateBoutNarrative(result, east, west, "hatsu", 10, "v7-seed-1", world);
     expect(paths).toContain("pre_bout.h2h_winning_streak");
@@ -409,7 +405,7 @@ describe("v7 behavior — #962 boutNarrative directional streak paths", () => {
         ["e", east],
         ["w", west],
       ]),
-    }) as unknown as WorldState;
+    });
     const result = mkBout();
     generateBoutNarrative(result, east, west, "hatsu", 10, "v7-seed-2", world);
     expect(paths).toContain("pre_bout.h2h_losing_streak");

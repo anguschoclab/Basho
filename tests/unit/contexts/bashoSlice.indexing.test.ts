@@ -3,6 +3,7 @@ import { bashoSlice } from "@/state/game/bashoSlice";
 import type { GameState, GameAction } from "@/state/game/gameTypes";
 import type { MatchSchedule, BashoState, BashoName } from "@/engine/types/basho";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { makeBoutResult } from "@tests/helpers/boutTestHelpers";
 
 vi.mock("@/state/game/gameHelpers", () => ({
   autosaveWithSignal: vi.fn(),
@@ -207,7 +208,7 @@ describe("bashoSlice - indexing and bout result handling", () => {
   it("Test 5.9 (V21-06): SIMULATE_BOUT without boutId resolves the first UNPLAYED bout", () => {
     const played: MatchSchedule = {
       ...makeMatch("b1", 1),
-      result: { boutId: "b1", winner: "east", winnerRikishiId: "east" } as never,
+      result: makeBoutResult({ boutId: "b1", winner: "east", winnerRikishiId: "east" }),
     };
     const matches = [played, makeMatch("b2", 1), makeMatch("b3", 1)];
     const state = makeState(matches);

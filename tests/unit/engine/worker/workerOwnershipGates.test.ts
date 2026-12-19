@@ -19,6 +19,8 @@ import type { EngineCommand, WorkerEvent } from "@/engine/worker/types";
 import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { Sponsor } from "@/engine/types/sponsors";
+import { mockWorkerGlobal } from "@tests/helpers/utils/mockWorker";
+import { MockFactory } from "@tests/helpers/utils/MockFactory";
 
 const originalSelf = globalThis.self;
 const originalPostMessage = globalThis.postMessage;
@@ -26,13 +28,8 @@ const originalOnmessage = globalThis.onmessage;
 
 const mockPostMessage = vi.fn();
 
-interface MockWorkerGlobal {
-  postMessage: (message: WorkerEvent) => void;
-  onmessage: ((event: MessageEvent<EngineCommand>) => void) | null;
-  self?: any;
-}
 
-const mockGlobal = globalThis as unknown as MockWorkerGlobal;
+const mockGlobal = mockWorkerGlobal();
 mockGlobal.postMessage = mockPostMessage;
 mockGlobal.onmessage = null;
 if (!mockGlobal.self) {
@@ -89,31 +86,28 @@ function gateWorld(): WorldState {
     ["o-player", { id: "o-player", heyaId: "h-player" } as Oyakata],
     ["o-rival", { id: "o-rival", heyaId: "h-rival" } as Oyakata],
   ]);
-  const sponsor = {
-    sponsorId: "s1",
+  const sponsor = MockFactory.createSponsor("s1", {
     relationships: [
-      {
-        relId: "rel-rival",
+      MockFactory.createSponsorRelationship("rel-rival", {
         sponsorId: "s1",
         targetType: "heya",
         targetId: "h-rival",
-        role: "title",
+        role: "benefactor",
         strength: 3,
         startedAtTick: 0,
         endsAtTick: 100,
-      },
-      {
-        relId: "rel-player",
+      }),
+      MockFactory.createSponsorRelationship("rel-player", {
         sponsorId: "s1",
         targetType: "heya",
         targetId: "h-player",
-        role: "title",
+        role: "benefactor",
         strength: 3,
         startedAtTick: 0,
         endsAtTick: 100,
-      },
+      })
     ],
-  } as unknown as Sponsor;
+  });
   return makeMockWorld({
     playerHeyaId: "h-player",
     heyas: new Map([
@@ -124,20 +118,21 @@ function gateWorld(): WorldState {
       ["r-rival", rivalRikishi],
       ["r-player", playerRikishi],
     ]),
-    oyakata: oyakata as never,
+    oyakata,
     economy: {
       sponsorPool: {
         sponsors: new Map([["s1", sponsor]]),
         koenkais: new Map(),
-      } as never,
+      },
       myosekiMarket: {
         stocks: {
-          "m-held": { holderId: "o-rival", ownerId: "o-rival", status: "held" },
-          "m-leased": { holderId: "o-rival", ownerId: "o-rival", status: "leased" },
-          "m-held-p": { holderId: "o-player", ownerId: "o-player", status: "held" },
-          "m-leased-p": { holderId: "o-player", ownerId: "o-player", status: "leased" },
+          "m-held": { id: "m-held", name: "M Held", prestigeTier: "modest", holderId: "o-rival", ownerId: "o-rival", status: "held" },
+          "m-leased": { id: "m-leased", name: "M Leased", prestigeTier: "modest", holderId: "o-rival", ownerId: "o-rival", status: "leased" },
+          "m-held-p": { id: "m-held-p", name: "M Held P", prestigeTier: "modest", holderId: "o-player", ownerId: "o-player", status: "held" },
+          "m-leased-p": { id: "m-leased-p", name: "M Leased P", prestigeTier: "modest", holderId: "o-player", ownerId: "o-player", status: "leased" },
         },
-      } as never,
+        history: [],
+      },
     },
   });
 }
@@ -149,7 +144,7 @@ const RIVAL_COMMANDS: Array<{ label: string; command: EngineCommand }> = [
   { label: "REQUEST_BAILOUT", command: { type: "REQUEST_BAILOUT", heyaId: "h-rival" } },
   {
     label: "HIRE_STAFF",
-    command: { type: "HIRE_STAFF", heyaId: "h-rival", role: "coach" as never },
+    command: { type: "HIRE_STAFF", heyaId: "h-rival", role: "technique_coach" },
   },
   { label: "FIRE_STAFF", command: { type: "FIRE_STAFF", heyaId: "h-rival", staffId: "st1" } },
   {
@@ -210,12 +205,12 @@ const RIVAL_COMMANDS: Array<{ label: string; command: EngineCommand }> = [
     command: {
       type: "PROPOSE_COUNCIL_MOTION",
       heyaId: "h-rival",
-      motionType: "stipend_increase" as never,
+      motionType: "benefit_relief",
     },
   },
   {
     label: "CHANGE_ICHIMON",
-    command: { type: "CHANGE_ICHIMON", heyaId: "h-rival", ichimon: "dewanoumi" as never },
+    command: { type: "CHANGE_ICHIMON", heyaId: "h-rival", ichimon: "Dewanoumi" },
   },
   // ── rikishi-keyed heya setters ──
   {

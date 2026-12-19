@@ -1,20 +1,21 @@
 import { describe, it, expect } from "vitest";
 import { applyCompetingInjuryPenalty } from "@/engine/bout/boutResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import type { InjuryBodyArea } from "@/engine/health/BodyDefinitions";
 
 /**
  * Competing-injury penalties (W A): a rikishi fighting hurt carries a
  * severity × area stat debuff into the bout — a taped ankle costs
  * balance and speed, a bad shoulder costs power and technique.
  */
-function rikishi(severity: "minor" | "moderate" | "serious", location: string) {
+function rikishi(severity: "minor" | "moderate" | "serious", location: InjuryBodyArea) {
   return MockFactory.createRikishi("r-hurt", {
     injured: true,
     injuryStatus: {
       type: "sprain",
       isInjured: true,
       severity,
-      location: location as never,
+      location,
       weeksRemaining: 3,
     },
     stats: {

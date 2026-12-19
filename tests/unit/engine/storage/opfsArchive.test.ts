@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { opfsArchiveService, ArchiveConflictError } from "@/engine/persistence/storage/opfsArchive";
-import { resetMockFileSystem, MockFileSystemDirectoryHandle } from "@tests/setup/index";
+import { resetMockFileSystem } from "@tests/setup/index";
 
 describe("Stable Lords: OPFS Archival System", () => {
   beforeEach(() => {
@@ -37,7 +37,7 @@ describe("Stable Lords: OPFS Archival System", () => {
       await opfsArchiveService.archiveBoutLog(1, "b-123", { action: "tachi-ai" });
 
       const root =
-        (await navigator.storage.getDirectory()) as unknown as MockFileSystemDirectoryHandle;
+        await navigator.storage.getDirectory();
       const seasonDir = await root.getDirectoryHandle("season_1");
       const boutsDir = await seasonDir.getDirectoryHandle("bouts");
       const fileHandle = await boutsDir.getFileHandle("b-123.json");
@@ -53,7 +53,7 @@ describe("Stable Lords: OPFS Archival System", () => {
       await opfsArchiveService.archiveBoutLog(1, "b-500", mockLog);
 
       const root =
-        (await navigator.storage.getDirectory()) as unknown as MockFileSystemDirectoryHandle;
+        await navigator.storage.getDirectory();
       const fileHandle = await root
         .getDirectoryHandle("season_1")
         .then((d) => d.getDirectoryHandle("bouts"))
@@ -110,7 +110,7 @@ describe("Stable Lords: OPFS Archival System", () => {
       await opfsArchiveService.archiveGazette(1, 4, markdown);
 
       const root =
-        (await navigator.storage.getDirectory()) as unknown as MockFileSystemDirectoryHandle;
+        await navigator.storage.getDirectory();
       const fileHandle = await root
         .getDirectoryHandle("season_1")
         .then((d) => d.getDirectoryHandle("gazettes"))
@@ -141,7 +141,7 @@ describe("Stable Lords: OPFS Archival System", () => {
 
       // Inject the QuotaExceededError by manually placing a mocked file handle
       const root =
-        (await navigator.storage.getDirectory()) as unknown as MockFileSystemDirectoryHandle;
+        await navigator.storage.getDirectory();
       const seasonDir = await root.getDirectoryHandle("season_99", { create: true });
       const boutsDir = await seasonDir.getDirectoryHandle("bouts", { create: true });
       const mockFileHandle = await boutsDir
@@ -171,7 +171,7 @@ describe("Stable Lords: OPFS Archival System", () => {
       // Clear the mock file system so it's fresh
       resetMockFileSystem();
       const root2 =
-        (await navigator.storage.getDirectory()) as unknown as MockFileSystemDirectoryHandle;
+        await navigator.storage.getDirectory();
       const seasonDir2 = await root2.getDirectoryHandle("season_99", { create: true });
       const boutsDir2 = await seasonDir2.getDirectoryHandle("bouts", { create: true });
 

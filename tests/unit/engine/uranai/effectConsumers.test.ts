@@ -21,7 +21,7 @@ function effectFixture(withEffect: boolean): { world: WorldState; rikishi: Rikis
       weight: 140,
       experience: 20,
       aggression: 50,
-    } as never,
+    },
   });
   const heya = MockFactory.createHeya("heya-1", { rikishiIds: ["r-1"] });
   const world = MockFactory.createWorld({

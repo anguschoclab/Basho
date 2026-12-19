@@ -1,12 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { generateRetirementNarrative } from "@/engine/lifecycle/retirementNarrative";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockHeya, makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 
 function makeWorld(year = 2025): WorldState {
-  const heya = {
-    id: "heya-r1",
+  const heya = makeMockHeya("heya-r1", {
     name: "Test Beya",
     rikishiIds: ["r1"],
     staffIds: [],
@@ -15,14 +14,14 @@ function makeWorld(year = 2025): WorldState {
     scandalScore: 0,
     governanceStatus: "good_standing" as const,
     politicalCapital: 50,
-    koenkaiBand: "bronze" as const,
+    koenkaiBand: "moderate" as const,
     facilities: { training: 50, recovery: 50, nutrition: 50 },
-    riskIndicators: { financial: false, welfare: false, governance: false },
-  } as unknown as Heya;
-  return {
+    riskIndicators: { financial: false, welfare: false, governance: false, rivalry: false },
+  });
+  return makeMockWorld({
     year,
     heyas: new Map([["heya-r1", heya]]),
-  } as unknown as WorldState;
+  });
 }
 
 describe("retirement narrative (6.2)", () => {

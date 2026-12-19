@@ -22,13 +22,14 @@ import { makeMockWorld, makeMockBasho, mockRikishi } from "@tests/unit/engine/ut
 import { toIdMap } from "@/engine/utils/index";
 import type { WorldState } from "@/engine/types/world";
 import type { BanzukeEntry, Division } from "@/engine/types/banzuke";
+import type { BashoResult } from "@/engine/types/basho";
 
 const YEAR = 2025;
 const BASHO_NUMBER = 1; // hatsu
 const COMPLETED_KEY = makeBashoKey(YEAR, BASHO_NUMBER);
 const PREV_KEY = makeBashoKey(YEAR - 1, 6); // fictional prior kyushu for hatsu
 
-function makeResultFixture(yusho: string) {
+function makeResultFixture(yusho: string): BashoResult {
   return {
     id: `res-${COMPLETED_KEY}`,
     year: YEAR,
@@ -37,7 +38,7 @@ function makeResultFixture(yusho: string) {
     yusho,
     junYusho: [],
     prizes: { yushoAmount: 10_000_000, specialPrizes: 0 },
-  } as never;
+  };
 }
 
 /**
@@ -170,7 +171,7 @@ describe("publishBanzukeUpdate — banzuke snapshot persistence", () => {
         yusho: "r_yoko",
         junYusho: [],
         prizes: { yushoAmount: 0, specialPrizes: 0 },
-      } as never,
+      },
     ];
 
     const newWorld = resolveImpacts(world, [publishBanzukeUpdate(world)]);

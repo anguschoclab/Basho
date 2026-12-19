@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { BloodlineService } from "@/engine/legacy/BloodlineService";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
 import type { BloodlineTrait } from "@/engine/types/dynasty";
 import type { WorldState } from "@/engine/types/world";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
@@ -16,7 +16,7 @@ const mockTraitWithInvalidKey: BloodlineTrait = {
 };
 
 function makeWorld(rikishi: ReturnType<typeof mockRikishi>, trait: BloodlineTrait): WorldState {
-  return {
+  return makeMockWorld({
     id: "w1",
     seed: "s",
     year: 2025,
@@ -25,13 +25,10 @@ function makeWorld(rikishi: ReturnType<typeof mockRikishi>, trait: BloodlineTrai
     cyclePhase: "interim",
     rikishi: new Map([[rikishi.id, rikishi]]),
     heyas: new Map(),
-    events: [],
     training: { heyaStates: new Map() },
-    governanceLog: [],
-    currentBasho: null,
     bloodlineRegistry: { traits: { [trait.traitId]: trait } },
     activeRikishiIds: new Set([rikishi.id]),
-  } as unknown as WorldState;
+  });
 }
 
 describe("BloodlineService.applyHeritageBonus — statKey guard", () => {

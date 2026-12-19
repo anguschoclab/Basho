@@ -39,7 +39,7 @@ function narrate(kimariteUsed: Record<string, number> | undefined, seed = "seed-
 }
 
 const lines = (r: { pbpLines?: { text: string; tags?: string[] }[] }) =>
-  (r.pbpLines ?? []).filter((l) => l.tags?.includes("one_kimarite" as never));
+  (r.pbpLines ?? []).filter((l) => l.tags?.includes("one_kimarite"));
 
 beforeEach(() => BardEngine.resetCache());
 

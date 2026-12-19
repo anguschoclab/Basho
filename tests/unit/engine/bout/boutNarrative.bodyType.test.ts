@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import type { PbpLine, PbpTag } from "@/engine/bout/boutNarrative";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { mockRikishi, makeMockWorld } from "@tests/unit/engine/utils";
 import type { BoutResult } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 
@@ -41,15 +41,13 @@ describe("body type pre-bout narrative (5.1)", () => {
       division: "makuuchi",
       bodyType: "barrel",
     });
-    const world = {
-      competition: {},
-      rikishi: new Map([
+    const world = makeMockWorld({
+    rikishi: new Map([
         ["r1", east],
         ["r2", west],
       ]),
-      year: 2025,
-      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-    } as unknown as WorldState;
+    year: 2025,
+  });
     const result = makeBoutResult();
 
     generateBoutNarrative(result, east, west, undefined, 7, "body-type-seed", world);
@@ -62,15 +60,13 @@ describe("body type pre-bout narrative (5.1)", () => {
   it("body type line absent when bodyType not set", () => {
     const east = mockRikishi("r1", { rank: "maegashira", division: "makuuchi" });
     const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi" });
-    const world = {
-      competition: {},
-      rikishi: new Map([
+    const world = makeMockWorld({
+    rikishi: new Map([
         ["r1", east],
         ["r2", west],
       ]),
-      year: 2025,
-      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-    } as unknown as WorldState;
+    year: 2025,
+  });
     const result = makeBoutResult();
 
     generateBoutNarrative(result, east, west, undefined, 7, "no-body-type-seed", world);
@@ -87,15 +83,13 @@ describe("body type pre-bout narrative (5.1)", () => {
       bodyType: "compact",
     });
     const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi" });
-    const world = {
-      competition: {},
-      rikishi: new Map([
+    const world = makeMockWorld({
+    rikishi: new Map([
         ["r1", east],
         ["r2", west],
       ]),
-      year: 2025,
-      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-    } as unknown as WorldState;
+    year: 2025,
+  });
     const result = makeBoutResult();
 
     generateBoutNarrative(result, east, west, undefined, 7, "one-body-type-seed", world);
@@ -113,15 +107,13 @@ describe("body type pre-bout narrative (5.1)", () => {
       shikona: "TestShikona",
     });
     const west = mockRikishi("r2", { rank: "maegashira", division: "makuuchi" });
-    const world = {
-      competition: {},
-      rikishi: new Map([
+    const world = makeMockWorld({
+    rikishi: new Map([
         ["r1", east],
         ["r2", west],
       ]),
-      year: 2025,
-      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-    } as unknown as WorldState;
+    year: 2025,
+  });
     const result = makeBoutResult();
 
     generateBoutNarrative(result, east, west, undefined, 7, "interp-body-type-seed", world);

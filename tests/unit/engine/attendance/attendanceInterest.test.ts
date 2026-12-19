@@ -77,7 +77,7 @@ describe("public interest drift", () => {
     const heya = MockFactory.createHeya("h1", { scandalScore: 95 });
     world.heyas.set("h1", heya);
     const basho = completedBasho(world as ReturnType<typeof makeWorldWithStars>, 0.4);
-    const next = computeConcludedLeagueAttendance(world as never, basho);
+    const next = computeConcludedLeagueAttendance(world, basho);
     expect(next.publicInterest).toBeLessThan(50);
   });
 
@@ -99,7 +99,7 @@ describe("public interest drift", () => {
       ...world,
       competition: { attendanceState: once },
     };
-    const twice = computeConcludedLeagueAttendance(worldAfter as never, basho);
+    const twice = computeConcludedLeagueAttendance(worldAfter, basho);
     expect(twice.publicInterest).toBe(once.publicInterest);
   });
 

@@ -104,7 +104,7 @@ describe("boutResultApplier — dailyInjuryRiskOverrides consumption", () => {
     const world = makeWorld({
       transientContext: {
         dailyInjuryRiskOverrides: { west: 2.0 },
-      } as never,
+      },
     });
     // East wins; west is the loser with a 2.0 override.
     // tacticInjuryRiskMultiplier = 1.5 → final = 1.5 * 2.0 = 3.0
@@ -124,7 +124,7 @@ describe("boutResultApplier — dailyInjuryRiskOverrides consumption", () => {
     const world = makeWorld({
       transientContext: {
         dailyInjuryRiskOverrides: { west: 2.0 },
-      } as never,
+      },
     });
     const result = makeResult("east");
 
@@ -139,7 +139,7 @@ describe("boutResultApplier — dailyInjuryRiskOverrides consumption", () => {
     const world = makeWorld({
       transientContext: {
         dailyInjuryRiskOverrides: { west: 2.0, r3: 1.5 },
-      } as never,
+      },
     });
     const result = makeResult("east");
 
@@ -167,7 +167,7 @@ describe("boutResultApplier — dailyInjuryRiskOverrides consumption", () => {
     const world = makeWorld({
       transientContext: {
         dailyInjuryRiskOverrides: { east: 2.0 },
-      } as never,
+      },
     });
     // East wins; east has the override and is the WINNER.
     const result = makeResult("east");

@@ -17,16 +17,17 @@ vi.mock("@/components/avatar/SumoAvatar", () => ({
 
 import { KeshoEditor } from "@/components/kesho/KeshoEditor";
 import type { UIRikishi } from "@/presenters/rikishi/types";
+import { makeUIRikishi } from "@tests/helpers/utils/makeUIRikishi";
 
 vi.mock("@tanstack/react-router", async () =>
   (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
 );
 
 function makeRikishi(): UIRikishi {
-  return {
+  return makeUIRikishi({
     id: "r1",
     shikona: "Testyama",
-  } as unknown as UIRikishi;
+  });
 }
 
 /**

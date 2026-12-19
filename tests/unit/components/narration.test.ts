@@ -2,12 +2,10 @@ import { describe, it, expect } from "vitest";
 import { getNarrationLines } from "@/components/basho/boutReplay/boutCanvas/narration";
 import type { BoutResult } from "@/engine/types/basho";
 import type { UIRikishi } from "@/presenters/rikishi/types";
+import { makeUIRikishi } from "@tests/helpers/utils/makeUIRikishi";
 
-function makeUIRikishi(id: string, shikona: string): UIRikishi {
-  return {
-    id,
-    shikona,
-  } as unknown as UIRikishi;
+function makeRikishi(id: string, shikona: string): UIRikishi {
+  return makeUIRikishi({ id, shikona });
 }
 
 function makeBoutResult(overrides: Partial<BoutResult> = {}): BoutResult {
@@ -34,8 +32,8 @@ function makeBoutResult(overrides: Partial<BoutResult> = {}): BoutResult {
 
 describe("getNarrationLines", () => {
   it("returns pbpLines text when pbpLines is populated", () => {
-    const east = makeUIRikishi("r-east", "Asanoyama");
-    const west = makeUIRikishi("r-west", "Terunofuji");
+    const east = makeRikishi("r-east", "Asanoyama");
+    const west = makeRikishi("r-west", "Terunofuji");
     const result = makeBoutResult({
       pbpLines: [
         { text: "Opening line", id: "1", phase: "opening" },
@@ -48,8 +46,8 @@ describe("getNarrationLines", () => {
   });
 
   it("returns hardcoded fallback when pbpLines is undefined (fusensho)", () => {
-    const east = makeUIRikishi("r-east", "Asanoyama");
-    const west = makeUIRikishi("r-west", "Terunofuji");
+    const east = makeRikishi("r-east", "Asanoyama");
+    const west = makeRikishi("r-west", "Terunofuji");
     const result = makeBoutResult({
       pbpLines: undefined,
       kimarite: "fusensho",
@@ -62,23 +60,23 @@ describe("getNarrationLines", () => {
   });
 
   it("does not reference result.narrative or result.pbp", () => {
-    const east = makeUIRikishi("r-east", "Asanoyama");
-    const west = makeUIRikishi("r-west", "Terunofuji");
+    const east = makeRikishi("r-east", "Asanoyama");
+    const west = makeRikishi("r-west", "Terunofuji");
     const result = makeBoutResult({
       pbpLines: [{ text: "Test line", id: "1", phase: "opening" }],
     });
 
     // These fields should not exist on BoutResult anymore
-    expect((result as unknown as Record<string, unknown>).narrative).toBeUndefined();
-    expect((result as unknown as Record<string, unknown>).pbp).toBeUndefined();
+    expect(result).not.toHaveProperty("narrative");
+    expect(result).not.toHaveProperty("pbp");
 
     const lines = getNarrationLines(result, east, west);
     expect(lines).toEqual(["Test line"]);
   });
 
   it("filters out pbpLines with empty or short text (length <= 2)", () => {
-    const east = makeUIRikishi("r-east", "Asanoyama");
-    const west = makeUIRikishi("r-west", "Terunofuji");
+    const east = makeRikishi("r-east", "Asanoyama");
+    const west = makeRikishi("r-west", "Terunofuji");
     const result = makeBoutResult({
       pbpLines: [
         { text: "Valid line", id: "1", phase: "opening" },
@@ -93,8 +91,8 @@ describe("getNarrationLines", () => {
   });
 
   it("returns fallback when pbpLines is an empty array", () => {
-    const east = makeUIRikishi("r-east", "Asanoyama");
-    const west = makeUIRikishi("r-west", "Terunofuji");
+    const east = makeRikishi("r-east", "Asanoyama");
+    const west = makeRikishi("r-west", "Terunofuji");
     const result = makeBoutResult({ pbpLines: [] });
 
     const lines = getNarrationLines(result, east, west);
@@ -103,8 +101,8 @@ describe("getNarrationLines", () => {
   });
 
   it("returns fallback when pbpLines is undefined (fusensho)", () => {
-    const east = makeUIRikishi("r-east", "Asanoyama");
-    const west = makeUIRikishi("r-west", "Terunofuji");
+    const east = makeRikishi("r-east", "Asanoyama");
+    const west = makeRikishi("r-west", "Terunofuji");
     const result = makeBoutResult({
       pbpLines: undefined,
       kimarite: "fusensho",

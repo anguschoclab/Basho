@@ -13,7 +13,7 @@ vi.mock("@/engine/media/MediaService", () => ({
 import { phase01_week_welfare } from "@/engine/tick/phases/phase01_week_welfare";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
-import { makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
 import {
   calculateWeeklyWelfareDelta,
   computeInjuryPressure,
@@ -26,7 +26,7 @@ describe("Phase 01: Week Welfare", () => {
   function createWorld(heyas: Heya[], mediaState?: any): WorldState {
     const heyaMap = new Map<string, Heya>();
     for (const h of heyas) heyaMap.set(h.id, h);
-    return {
+    return makeMockWorld({
       competition: {},
       heyas: heyaMap,
       calendar: { currentWeek: 1 },
@@ -37,7 +37,7 @@ describe("Phase 01: Week Welfare", () => {
           headlines: [],
         },
       },
-    } as unknown as WorldState;
+    });
   }
 
   function createWelfareHeya(

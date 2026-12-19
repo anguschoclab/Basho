@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { makeMockWorld, makeMockHeya, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockHeya, mockRikishi, mockBashoResult } from "@tests/unit/engine/utils";
 import { buildLeaguePerception } from "@/engine/npc/LeaguePerception";
 import type { PerceptionSnapshot } from "@/engine/npc/perception";
 import { createPlan } from "@/engine/npc/StrategicPlanner";
@@ -91,43 +91,47 @@ function coordInput(agentDecisions: AgentDecisions): CoordinationInput {
     trainingProposal: {
       trainingIntensity: "balanced",
       trainingFocus: "neutral",
-      recovery: "standard",
+      recovery: "normal",
       reasoning: [],
-    } as never,
-    scoutingProposal: { priority: "passive", reason: "" } as never,
+    },
+    scoutingProposal: { priority: "passive", reason: "" },
     personnelProposal: {
+      protectIds: [],
       individualProtects: [],
       individualDevelops: [],
       individualPushes: [],
       withdrawalIds: [],
       reasoning: [],
-    } as never,
+    },
     financeResult: {
       shouldBuyMyoseki: false,
       shouldInvestInFacilities: false,
       shouldBuildReserves: false,
+      reserveTarget: 0,
+      shouldSeekRescue: false,
       riskLevel: "moderate",
       reasoning: [],
-    } as never,
+    },
     governanceResult: {
       shouldReduceScandal: false,
       shouldUsePoliticalFavor: false,
       shouldSabotageRival: false,
       reasoning: [],
-    } as never,
+    },
     recruitmentResult: {
       maxBid: 0,
       shouldBid: false,
       bidStrategy: "conservative",
       reasoning: [],
       confidence: 0,
-    } as never,
+    },
     rivalryResult: {
       escalateRivalry: false,
+      escalateStrategy: "calculated",
       deescalateRivalry: false,
       targetRivalForMatchmaking: [],
       reasoning: [],
-    } as never,
+    },
     agentDecisions,
   };
 }
@@ -172,7 +176,7 @@ describe("yusho_defense plan", () => {
     const champ = mockRikishi("champ-1", { heyaId: "h1", rank: "yokozuna" });
     world.rikishi.set("champ-1", champ);
     world.heyas.set("h1", makeMockHeya("h1", { rikishiIds: ["champ-1"] }));
-    world.history.ledger = [{ yusho: "champ-1" } as never];
+    world.history.ledger = [mockBashoResult({ yusho: "champ-1" })];
 
     const ctx = buildCtx({ world, heyaId: "h1" }, { rosterStrengthBand: "dominant" });
     ctx.oyakata!.traits.ambition = 60;

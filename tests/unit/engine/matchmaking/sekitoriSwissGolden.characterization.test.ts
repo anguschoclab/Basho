@@ -12,6 +12,7 @@ import type { MatchPairing } from "@/engine/matchmaking/MatchmakingPhases";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { BashoState } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
+import type { Rank } from "@/engine/types/banzuke";
 
 /** Strip the sole sanctioned additive tag before comparison. */
 function normalize(pairings: MatchPairing[]) {
@@ -26,14 +27,14 @@ function normalize(pairings: MatchPairing[]) {
 function upperDeck(): Rikishi[] {
   const mk = (
     id: string,
-    rank: string,
+    rank: Rank,
     rankNumber: number | undefined,
     side: "east" | "west",
     heya: string
   ) =>
     MockFactory.createRikishi({
       id,
-      rank: rank as never,
+      rank,
       rankNumber,
       side,
       heyaId: heya,

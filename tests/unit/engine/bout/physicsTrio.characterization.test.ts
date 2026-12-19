@@ -46,7 +46,7 @@ function stableStateSnapshot(st: EngineStateV2) {
   };
 }
 
-const meta = { tone: "classic", drift: {} } as const;
+const meta = { tone: "classic", drift: {} };
 
 /** Run tachiai, then tick whichever battle phase it produced. */
 function runBattle(seed: string, east: Rikishi, west: Rikishi, ticks: number) {
@@ -61,9 +61,9 @@ function runBattle(seed: string, east: Rikishi, west: Rikishi, ticks: number) {
   for (let i = 0; i < ticks; i++) {
     const r =
       st.phase.tag === "belt_battle"
-        ? tickBeltBattle(rng, east, west, st, boutLog, "makuuchi", meta as never)
+        ? tickBeltBattle(rng, east, west, st, boutLog, "makuuchi", meta)
         : st.phase.tag === "push_battle"
-          ? tickPushBattle(rng, east, west, st, boutLog, "makuuchi", meta as never)
+          ? tickPushBattle(rng, east, west, st, boutLog, "makuuchi", meta)
           : null;
     results.push(r ?? null);
     if (st.phase.tag === "resolved") break;

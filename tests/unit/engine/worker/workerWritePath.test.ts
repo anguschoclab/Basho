@@ -13,6 +13,8 @@
 import { describe, it, expect, vi, beforeEach, afterAll } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { EngineCommand, WorkerEvent } from "@/engine/worker/types";
+import type { MediaState } from "@/engine/types/media";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { WorldState } from "@/engine/types/world";
 
 const originalSelf = globalThis.self;
@@ -27,6 +29,24 @@ interface MockWorkerGlobal {
   self?: unknown;
 }
 
+
+function mockMediaState(heyaPressure: Record<string, number>): MediaState {
+  return {
+    version: "1.0.0",
+    headlines: [],
+    mediaHeat: {},
+    heyaPressure,
+    bashoStreaks: {},
+    streakHeadlinesFired: {},
+    promoWatchFired: {},
+    retirementWatchFired: {},
+    titleRaceDayFired: {},
+    injuryWithdrawalFired: {},
+    mediaHeatHistory: {},
+    absenceAnnouncements: [],
+  };
+}
+
 const mockGlobal = globalThis as unknown as MockWorkerGlobal;
 mockGlobal.postMessage = mockPostMessage;
 mockGlobal.onmessage = null;
@@ -34,12 +54,12 @@ if (!mockGlobal.self) mockGlobal.self = globalThis;
 
 afterAll(() => {
   if (originalPostMessage === undefined)
-    delete (globalThis as never as Record<string, unknown>).postMessage;
+    delete (globalThis as unknown as Record<string, unknown>).postMessage;
   else mockGlobal.postMessage = originalPostMessage;
   if (originalOnmessage === undefined)
-    delete (globalThis as never as Record<string, unknown>).onmessage;
+    delete (globalThis as unknown as Record<string, unknown>).onmessage;
   else mockGlobal.onmessage = originalOnmessage;
-  if (originalSelf === undefined) delete (globalThis as never as Record<string, unknown>).self;
+  if (originalSelf === undefined) delete (globalThis as unknown as Record<string, unknown>).self;
   else mockGlobal.self = originalSelf;
 });
 
@@ -73,14 +93,16 @@ function lastSyncedWorld(): WorldState {
 async function runThenTick(cmd: EngineCommand, mutate?: (w: WorldState) => void) {
   const world = MockFactory.createWorld({ seed: "write-path" });
   world.playerHeyaId = "heya-p";
-  world.heyas.set("heya-p", {
-    id: "heya-p",
-    name: "Player Heya",
-    rikishiIds: [],
-    funds: 50_000_000,
-    reputation: 50,
-    politicalCapital: 200,
-  } as never);
+  world.heyas.set(
+    "heya-p",
+    MockFactory.createHeya("heya-p", {
+      name: "Player Heya",
+      rikishiIds: [],
+      funds: 50_000_000,
+      reputation: 50,
+      politicalCapital: 200,
+    })
+  );
   mutate?.(world);
 
   await send({ type: "LOAD_WORLD", clientRevision: 0, world });
@@ -113,7 +135,7 @@ describe("worker write path — player actions survive the next tick", () => {
         mediaHeatDelta: 15,
       },
       (world) => {
-        world.economy.mediaState = { heyaPressure: { "heya-p": 5 } } as never;
+        world.economy.mediaState = mockMediaState({ "heya-p": 5 });
       }
     );
     // Fixture heya has no welfareState.morale → base 50 + 7
@@ -160,10 +182,7 @@ describe("worker write path — player actions survive the next tick", () => {
         mediaHeatDelta: 15,
       },
       (world) => {
-        world.economy.mediaState = {
-          mediaHeat: {},
-          heyaPressure: { "heya-p": 5 },
-        } as never;
+world.economy.mediaState = mockMediaState({ "heya-p": 5 });
       }
     );
     expect(w.economy.mediaState?.heyaPressure?.["heya-p"]).toBe(20);
@@ -213,7 +232,12 @@ describe("worker write path — player actions survive the next tick", () => {
   });
 
   it("unknown commands are rejected rather than silently mutating state", async () => {
-    const w = await runThenTick({ type: "NOT_A_REAL_COMMAND" } as never as EngineCommand);
+    const w = await runThenTick(
+      malformedInput<EngineCommand>(
+        { type: "NOT_A_REAL_COMMAND" },
+        "deliberately invalid command — worker must reject rather than mutate state"
+      )
+    );
     expect(w.heyas.get("heya-p")?.reputation).toBe(50);
   });
 });

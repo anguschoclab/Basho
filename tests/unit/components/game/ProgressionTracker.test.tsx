@@ -13,6 +13,7 @@ import type {
   OzekiRunCandidate,
   YokozunaCandidate,
 } from "@/presenters/projections/promotionProjections";
+import { makeUIRikishi } from "@tests/helpers/utils/makeUIRikishi";
 
 vi.mock("@tanstack/react-router", async () =>
   (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
@@ -20,7 +21,7 @@ vi.mock("@tanstack/react-router", async () =>
 
 
 function rikishi(id: string, shikona: string, heyaId = "h_other"): UIRikishi {
-  return { id, shikona, heyaId, rank: "ozeki" } as unknown as UIRikishi;
+  return makeUIRikishi({ id, shikona, heyaId, rank: "ozeki" });
 }
 
 const yokozunaCandidates: YokozunaCandidate[] = [

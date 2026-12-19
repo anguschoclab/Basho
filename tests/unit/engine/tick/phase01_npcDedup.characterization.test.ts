@@ -3,6 +3,7 @@ import { phase01_week_npc_ai } from "@/engine/tick/phases/phase01_week_npc_ai";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { makeMockHeya, makeMockWorld } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
+import type { Rank } from "@/engine/types/banzuke";
 
 /**
  * Characterization test for the `heya.rikishiIds` deduplication inside
@@ -17,7 +18,7 @@ import type { WorldState } from "@/engine/types/world";
 function buildDupRosterWorld(): WorldState {
   const world = makeMockWorld({ week: 10, year: 2030 });
   if (!world.narrative.events) {
-    world.narrative.events = { version: "1.0.0", log: [], dedupe: {} } as never;
+    world.narrative.events = { version: "1.0.0", log: [], dedupe: {} };
   }
 
   const npcHeya = makeMockHeya("h-npc", {
@@ -31,13 +32,13 @@ function buildDupRosterWorld(): WorldState {
   world.playerHeyaId = "h-player";
   world.oyakata.set("o-npc", MockFactory.createOyakata("o-npc", { heyaId: "h-npc" }));
 
-  const mk = (id: string, rank: string, technique: number) =>
+  const mk = (id: string, rank: Rank, technique: number) =>
     world.rikishi.set(
       id,
       MockFactory.createRikishi(id, {
         heyaId: "h-npc",
-        rank: rank as never,
-        stats: { technique } as never,
+        rank,
+        stats: { technique },
       })
     );
   mk("r-men", "juryo", 80); // sekitori mentor

@@ -7,14 +7,17 @@ import { resetMockFileSystem } from "@tests/setup/index";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 
-// Mock checkRetirement to force retirement for our test rikishi
+// Mock checkRetirement to force retirement for designated test rikishi.
+// Control channel: a module-scoped id set — the original test poked a phantom
+// `__forceRetire` property onto Rikishi objects, which the type system rightly
+// knows nothing about.
+const forcedRetirementIds = new Set<string>();
 vi.mock("@/engine/lifecycle/retirementCheck", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/engine/lifecycle/retirementCheck")>();
   return {
     ...actual,
     checkRetirement: vi.fn((rikishi: Rikishi, year: number, seed: string) => {
-      // Force retirement for rikishi marked with isRetired in test setup
-      if ((rikishi as unknown as { __forceRetire?: boolean }).__forceRetire) {
+      if (forcedRetirementIds.has(rikishi.id)) {
         return "Test Retirement";
       }
       return actual.checkRetirement(rikishi, year, seed, 1);
@@ -24,6 +27,7 @@ vi.mock("@/engine/lifecycle/retirementCheck", async (importOriginal) => {
 
 describe("Retirement cold-storage archival (CareerService.processRetirements)", () => {
   beforeEach(() => {
+    forcedRetirementIds.clear();
     resetMockFileSystem();
     opfsArchiveService.clearCache();
     vi.restoreAllMocks();
@@ -35,7 +39,7 @@ describe("Retirement cold-storage archival (CareerService.processRetirements)", 
       careerWins: 100,
       careerLosses: 50,
     });
-    (rikishi as unknown as { __forceRetire?: boolean }).__forceRetire = true;
+    forcedRetirementIds.add(rikishi.id);
 
     const world = makeMockWorld({
       year: 2025,
@@ -68,7 +72,7 @@ describe("Retirement cold-storage archival (CareerService.processRetirements)", 
     const rikishi = mockRikishi("r-retire-fail", {
       birthYear: 1980,
     });
-    (rikishi as unknown as { __forceRetire?: boolean }).__forceRetire = true;
+    forcedRetirementIds.add(rikishi.id);
 
     const world = makeMockWorld({
       year: 2025,
@@ -91,7 +95,7 @@ describe("Retirement cold-storage archival (CareerService.processRetirements)", 
     const rikishi = mockRikishi("r-not-summarized", {
       birthYear: 1980,
     });
-    (rikishi as unknown as { __forceRetire?: boolean }).__forceRetire = true;
+    forcedRetirementIds.add(rikishi.id);
 
     const world = makeMockWorld({
       year: 2025,

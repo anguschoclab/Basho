@@ -14,7 +14,8 @@ import { BardEngine } from "@/engine/bard/BardEngine";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { MatchSchedule, BoutResult, BashoState, BashoName } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
-import { makeMockHeya } from "@tests/unit/engine/utils";
+import { mockBoutResult, makeMockHeya, makeMockWorld } from "@tests/unit/engine/utils";
+import type { KimariteId } from "@/engine/types/combat";
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -53,9 +54,9 @@ function makeResult(
   boutId: string,
   winnerId: string,
   loserId: string,
-  kimarite: string = "yorikiri"
+  kimarite: KimariteId = "yorikiri"
 ): BoutResult {
-  return {
+  return mockBoutResult({
     boutId,
     winner: "east",
     winnerRikishiId: winnerId,
@@ -72,7 +73,7 @@ function makeResult(
     momentumScore: 0,
     inBoutInjury: null,
     isTimeout: false,
-  } as unknown as BoutResult;
+  });
 }
 
 function makeMatchWithResult(
@@ -261,7 +262,7 @@ describe("audit verification: specialPrizes bugfix scenarios", () => {
         makeMatchWithResult(`b2_${i}`, i, "m2", opp.id, makeResult(`b2_${i}`, "m2", opp.id))
       );
     }
-    const kimarites = ["yorikiri", "oshidashi", "uwatenage"];
+    const kimarites: KimariteId[] = ["yorikiri", "oshidashi", "uwatenage"];
     for (let i = 0; i < 8; i++) {
       const opp = makeRikishi(`o3_${i}`, { rank: "maegashira" });
       rikishiMap.set(opp.id, opp);
@@ -381,10 +382,11 @@ describe("audit verification: boutNarrative streaks B.9-B.12", () => {
           isActive: true,
         },
       },
-      history: { ledger: [] } as unknown as import("@/engine/types/world").WorldState["history"],
+      // canonical world supplies the complete HistoryState (records, kimarite stats)
+      history: makeMockWorld({}).history,
     };
 
-    const result: BoutResult = {
+    const result: BoutResult = mockBoutResult({
       boutId: "test-bout",
       winner: "east",
       winnerRikishiId: "east",
@@ -401,7 +403,7 @@ describe("audit verification: boutNarrative streaks B.9-B.12", () => {
       momentumScore: 0,
       inBoutInjury: null,
       isTimeout: false,
-    } as unknown as BoutResult;
+    });
 
     return { world: world as WorldState, east, west, result };
   }

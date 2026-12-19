@@ -112,10 +112,25 @@ describe("createPlan", () => {
     heya.rikishiIds = ["r1", "r2"];
 
     world.narrative.rivalriesState = {
+      version: "1.0.0",
       pairs: {
-        "r1-x": { aId: "r1", bId: "x", key: "r1-x", heat: 65, tone: "heated" },
+        "r1|x": {
+          key: "r1|x",
+          aId: "r1",
+          bId: "x",
+          heat: 65,
+          meetings: 5,
+          lastMetWeek: 3,
+          aWins: 3,
+          bWins: 2,
+          closeness: 60,
+          spite: 40,
+          tone: "bad_blood",
+          triggers: {},
+          sameHeya: false,
+        },
       },
-    } as unknown as import("@/constants/engine/rivalry").RivalriesState;
+    };
 
     const ctx = buildCtx({ world, heyaId }, { rivalryPressureBand: "fierce" });
     ctx.oyakata!.archetype = "tyrant";

@@ -14,6 +14,11 @@ import type { GameState } from "@/state/game/gameTypes";
 const noop = () => {};
 const yes = () => true;
 
+/** Canonical complete GameState — exported for tests that need the bare state object. */
+export function mockGameState(overrides: Partial<GameState> = {}): GameState {
+  return { ...baseState(), ...overrides };
+}
+
 function baseState(): GameState {
   return {
     phase: "menu",

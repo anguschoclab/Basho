@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { validateConstruction } from "@/engine/economy/infrastructureValidation";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { CONSTRUCTION_COST_LEVEL_MULTIPLIER } from "@/constants/engine/economyExtended";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 describe("infrastructureValidation", () => {
   it("returns ok=true when heya exists, funds sufficient, no conflicts", () => {
@@ -26,7 +27,7 @@ describe("infrastructureValidation", () => {
     const world = MockFactory.createWorld({ year: 2025 });
     const heya = MockFactory.createHeya("heya-1", { funds: 100_000_000 });
     world.heyas.set(heya.id, heya);
-    const result = validateConstruction(world, heya.id, "nonexistent" as never);
+    const result = validateConstruction(world, heya.id, malformedInput<Parameters<typeof validateConstruction>[2]>("nonexistent", "facility-not-found branch requires an id outside the union"));
     expect(result.ok).toBe(false);
     expect(result.reason).toBe("facility_not_found");
   });

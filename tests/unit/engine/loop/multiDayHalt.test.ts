@@ -3,7 +3,7 @@ import { shouldBlockTick, shouldHaltAdvance } from "@/engine/npc/decision/should
 import { resolveLoopDecision } from "@/engine/npc/decision/LoopDecisionEngine";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { advanceOneDay } from "@/engine/tick/tickDaily";
-import { makeMockWorld, makeMockBasho, mockRikishi, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockBasho, mockRikishi, makeMockHeya, mockEngineEvent } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 import type { MatchSchedule, BoutResult } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -178,7 +178,7 @@ describe("advanceOneDay halt behavior", () => {
       week: 5,
       cyclePhase: "active_basho",
       competition: {
-        basho: makeMockBasho({ day: 1, matches, isActive: true }) as never,
+        basho: makeMockBasho({ day: 1, matches, isActive: true }),
       },
       playerHeyaId: "heya-1",
       heyas: new Map([["heya-1", heya]]),
@@ -191,20 +191,9 @@ describe("advanceOneDay halt behavior", () => {
           version: "1.0.0",
           dedupe: {},
           log: [
-            {
-              id: "e1",
-              type: "BASHO_RESULT",
-              year: 2030,
-              week: 5,
-              phase: "interim",
-              category: "basho",
-              importance: "headline",
-              scope: "world",
-              title: "t",
-              summary: "s",
-            },
+            mockEngineEvent({ id: "e1", type: "BASHO_STATUS", year: 2030, week: 5, category: "basho", importance: "headline", scope: "world", title: "t", summary: "s" }),
           ],
-        } as never,
+        },
       },
     });
 
@@ -241,7 +230,7 @@ describe("advanceOneDay halt behavior", () => {
       runtime: { daysSinceLastWeeklyTick: 2 },
       cyclePhase: "active_basho",
       competition: {
-        basho: makeMockBasho({ day: 9, isActive: true }) as never,
+        basho: makeMockBasho({ day: 9, isActive: true }),
       },
       playerHeyaId: "heya-1",
       heyas: new Map([["heya-1", heya]]),
@@ -310,7 +299,7 @@ describe("advanceOneDay halt behavior", () => {
       runtime: { daysSinceLastWeeklyTick: 2 },
       cyclePhase: "active_basho",
       competition: {
-        basho: makeMockBasho({ day: 9, isActive: true }) as never,
+        basho: makeMockBasho({ day: 9, isActive: true }),
       },
       playerHeyaId: "heya-1",
       heyas: new Map([["heya-1", heya]]),
@@ -368,12 +357,12 @@ describe("advanceOneDay halt behavior", () => {
       runtime: { daysSinceLastWeeklyTick: 6 }, // one day from the weekly gate
       cyclePhase: "active_basho",
       competition: {
-        basho: makeMockBasho({ day: 1, isActive: true }) as never,
+        basho: makeMockBasho({ day: 1, isActive: true }),
       },
       playerHeyaId: "heya-1",
       heyas: new Map([["heya-1", heya]]),
       rikishi: new Map([["r-east", east]]),
-      transientContext: { pendingYearBoundary: true } as never,
+      transientContext: { pendingYearBoundary: true },
     });
 
     // Gate day, blocked: the week rolls once (11) and the crisis mints with

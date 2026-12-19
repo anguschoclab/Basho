@@ -10,6 +10,9 @@
  * have empty objects/arrays present in a channel.
  */
 import { describe, expect, it } from "vitest";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
+import type { PersonIdentity } from "@/engine/types/person";
+import type { GovernanceRuling } from "@/engine/types/economy";
 import { impactHasEffects } from "@/engine/core/StateImpact";
 import type { StateImpact } from "@/engine/core/StateImpact";
 
@@ -60,26 +63,32 @@ describe("impactHasEffects", () => {
   });
 
   it("detects deletedEntities", () => {
-    expect(impactHasEffects({ deletedEntities: { staff: ["s1"] } as never })).toBe(true);
+    expect(impactHasEffects({ deletedEntities: { rikishiIds: ["r1"] } })).toBe(true);
   });
 
   it("detects events", () => {
     expect(
       impactHasEffects({
-        events: [{ type: "NPC_MANAGER_DECISION", category: "narrative", data: {} }] as never,
+        events: [{ type: "NPC_MANAGER_DECISION", category: "narrative", data: {} }],
       })
     ).toBe(true);
   });
 
   it("detects personIdentityUpserts and culturePatches", () => {
-    expect(impactHasEffects({ personIdentityUpserts: new Map([["p1", {} as never]]) })).toBe(true);
+    expect(impactHasEffects({
+      personIdentityUpserts: new Map([
+        ["p1", malformedInput<PersonIdentity>({}, "presence-probe — detector reads only map size")],
+      ]),
+    })).toBe(true);
     expect(impactHasEffects({ culturePatches: new Map([["h1", {}]]) })).toBe(true);
   });
 
   it("detects non-empty arrayAppends items", () => {
     expect(
       impactHasEffects({
-        arrayAppends: [{ field: "governanceLog", items: [{} as never] }],
+        arrayAppends: [
+        { field: "governanceLog", items: [malformedInput<GovernanceRuling>({}, "presence-probe — detector reads only item count")] },
+      ],
       })
     ).toBe(true);
   });

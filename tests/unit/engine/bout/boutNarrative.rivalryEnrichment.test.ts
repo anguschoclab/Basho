@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import type { PbpLine, PbpTag } from "@/engine/bout/boutNarrative";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
 import type { BoutResult } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 import type { RivalriesState, RivalryPairState } from "@/constants/engine/rivalry";
@@ -60,14 +60,14 @@ function makeWorldWithRivalry(pair?: RivalryPairState, eastId = "r1", westId = "
     version: "1.0.0",
     pairs: pair ? { [pair.key]: pair } : {},
   };
-  return {
+  return makeMockWorld({
     competition: {},
     rikishi: new Map([
       [eastId, mockRikishi(eastId)],
       [westId, mockRikishi(westId)],
     ]),
     narrative: { rivalriesState, events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-  } as unknown as WorldState;
+  });
 }
 
 describe("rivalry bout enrichment (7.2)", () => {

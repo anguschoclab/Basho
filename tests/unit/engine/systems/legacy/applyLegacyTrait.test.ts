@@ -71,7 +71,7 @@ describe("LegacyService.applyLegacyTrait", () => {
       // Floor: invalidKey skipped, power = 50 + 6 = 56
       // Ceiling: findPeakStat only checks valid keys, power (6) is peak, so 56 + 5 = 61
       expect(result.power).toBe(61);
-      expect((result as unknown as Record<string, unknown>).invalidKey).toBeUndefined();
+      expect("invalidKey" in result).toBe(false);
     });
 
     it("clamps floor bonus results to 0-99 range", () => {

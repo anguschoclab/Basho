@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import type { PbpLine } from "@/engine/bout/boutNarrative";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { mockRikishi, makeMockWorld } from "@tests/unit/engine/utils";
 import type { BoutResult, BoutLogEntry } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 
@@ -33,14 +33,12 @@ describe("bout timeout narrative (8.5)", () => {
   it("bout_timeout log entry generates timeout narrative", () => {
     const east = mockRikishi("r1", { rank: "ozeki", division: "makuuchi" });
     const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi" });
-    const world = {
-      competition: {},
-      rikishi: new Map([
+    const world = makeMockWorld({
+    rikishi: new Map([
         ["r1", east],
         ["r2", west],
       ]),
-      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-    } as unknown as WorldState;
+  });
     const log: BoutLogEntry[] = [
       {
         phase: "bout_timeout",
@@ -66,14 +64,12 @@ describe("bout timeout narrative (8.5)", () => {
   it("east advantage timeout mentions east shikona", () => {
     const east = mockRikishi("r1", { rank: "ozeki", division: "makuuchi" });
     const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi" });
-    const world = {
-      competition: {},
-      rikishi: new Map([
+    const world = makeMockWorld({
+    rikishi: new Map([
         ["r1", east],
         ["r2", west],
       ]),
-      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-    } as unknown as WorldState;
+  });
     const log: BoutLogEntry[] = [
       {
         phase: "bout_timeout",
@@ -100,14 +96,12 @@ describe("bout timeout narrative (8.5)", () => {
   it("west advantage timeout mentions west shikona", () => {
     const east = mockRikishi("r1", { rank: "ozeki", division: "makuuchi" });
     const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi" });
-    const world = {
-      competition: {},
-      rikishi: new Map([
+    const world = makeMockWorld({
+    rikishi: new Map([
         ["r1", east],
         ["r2", west],
       ]),
-      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-    } as unknown as WorldState;
+  });
     const log: BoutLogEntry[] = [
       {
         phase: "bout_timeout",
@@ -134,14 +128,12 @@ describe("bout timeout narrative (8.5)", () => {
   it("no timeout narrative when no bout_timeout log entry", () => {
     const east = mockRikishi("r1", { rank: "ozeki", division: "makuuchi" });
     const west = mockRikishi("r2", { rank: "ozeki", division: "makuuchi" });
-    const world = {
-      competition: {},
-      rikishi: new Map([
+    const world = makeMockWorld({
+    rikishi: new Map([
         ["r1", east],
         ["r2", west],
       ]),
-      narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
-    } as unknown as WorldState;
+  });
     const result = makeBoutResult([]);
 
     generateBoutNarrative(result, east, west, undefined, 7, "no-timeout-seed", world);

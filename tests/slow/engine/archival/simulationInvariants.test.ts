@@ -57,7 +57,7 @@ const SIM_CONFIG = {
   // hook bound. 7 basho is ~60% of a 2-year run while still crossing the
   // December→January summarization boundary.)
   duration: { type: "basho" as const, count: 7 },
-  stopConditions: [] as never[],
+  stopConditions: [],
   verbosity: "minimal" as const,
   delegationPolicy: "balanced" as const,
   observerMode: true,

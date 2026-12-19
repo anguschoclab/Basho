@@ -30,7 +30,10 @@ describe("tsukedashi — age-gate exception", () => {
   it("a tsukedashi-qualified candidate may debut under 25 (24 is legal)", () => {
     const world = makeMockWorld({ year: 2032 });
     const c = tdCandidate({ tsukedashi: "makushita" });
-    world.recruitment.talentPool = { candidates: { "c-td": c }, pools: {} } as never;
+    world.recruitment.talentPool = {
+      ...MockFactory.createTalentPool(),
+      candidates: { "c-td": c },
+    };
     const res = offerCandidate(world, "c-td", "heya-1", "standard", "high");
     expect(res.ok).toBe(true);
   });
@@ -38,7 +41,10 @@ describe("tsukedashi — age-gate exception", () => {
   it("a non-qualified 24-year-old is still rejected by the under-23 gate", () => {
     const world = makeMockWorld({ year: 2032 });
     const c = tdCandidate({ tsukedashi: undefined });
-    world.recruitment.talentPool = { candidates: { "c-td": c }, pools: {} } as never;
+    world.recruitment.talentPool = {
+      ...MockFactory.createTalentPool(),
+      candidates: { "c-td": c },
+    };
     const res = offerCandidate(world, "c-td", "heya-1", "standard", "high");
     expect(res.ok).toBe(false);
   });
@@ -46,14 +52,17 @@ describe("tsukedashi — age-gate exception", () => {
   it("a tsukedashi candidate at 25+ is still rejected — the exception is bounded", () => {
     const world = makeMockWorld({ year: 2034 }); // age 26
     const c = tdCandidate({ tsukedashi: "makushita" });
-    world.recruitment.talentPool = { candidates: { "c-td": c }, pools: {} } as never;
+    world.recruitment.talentPool = {
+      ...MockFactory.createTalentPool(),
+      candidates: { "c-td": c },
+    };
     const res = offerCandidate(world, "c-td", "heya-1", "standard", "high");
     expect(res.ok).toBe(false);
   });
 });
 
 describe("tsukedashi — banzuke debut placement", () => {
-  const pools = {} as never;
+  const pools = MockFactory.createTalentPool().pools;
 
   it("makushita tsukedashi debuts at makushita rank 60, skipping maezumo", () => {
     const world = makeMockWorld({ year: 2032 });

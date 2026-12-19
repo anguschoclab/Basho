@@ -123,7 +123,7 @@ describe("command result contract — lifecycle domain", () => {
 
 describe("command result contract — governance domain", () => {
   it("RESOLVE_CRISIS with a mismatched crisis id returns rejected", () => {
-    const world = baseWorld({ pendingCrisis: { id: "crisis-real" } as never });
+    const world = baseWorld({ pendingCrisis: { id: "crisis-real", title: "Crisis", description: "d", options: [] } });
     const rt = makeRt(world);
     const result = governanceCommands(rt).RESOLVE_CRISIS!({
       type: "RESOLVE_CRISIS",
@@ -135,7 +135,11 @@ describe("command result contract — governance domain", () => {
 
   it("ISSUE_RULING for a ruling outside the player heya returns rejected", () => {
     const world = baseWorld({
-      economy: { governanceLog: [{ id: "ruling-1", heyaId: RIVAL } as never] },
+      economy: {
+        governanceLog: [
+          { id: "ruling-1", date: "2025-01", heyaId: RIVAL, type: "warning", severity: "low", reason: "r", effects: {} },
+        ],
+      },
     });
     const rt = makeRt(world);
     const result = governanceCommands(rt).ISSUE_RULING!({
@@ -151,7 +155,7 @@ describe("command result contract — governance domain", () => {
     const result = governanceCommands(rt).CHANGE_ICHIMON!({
       type: "CHANGE_ICHIMON",
       heyaId: RIVAL,
-      ichimon: "dewanoumi" as never,
+      ichimon: "Dewanoumi",
     });
     expect(result).toMatchObject({ status: "rejected" });
     expect((result as { reason?: string })?.reason).toMatch(/player/);
@@ -186,7 +190,7 @@ describe("command result contract — economy domain", () => {
     const result = economyCommands(rt).HIRE_STAFF!({
       type: "HIRE_STAFF",
       heyaId: RIVAL,
-      role: "coach" as never,
+      role: "technique_coach",
     });
     expect(result).toMatchObject({ status: "rejected" });
     expect((result as { reason?: string })?.reason).toMatch(/player/);
@@ -207,8 +211,11 @@ describe("command result contract — economy domain", () => {
     const world = baseWorld({
       economy: {
         myosekiMarket: {
-          stocks: { "m-1": { holderId: "someone-else", status: "held" } },
-        } as never,
+          stocks: {
+            "m-1": { id: "m-1", name: "M1", prestigeTier: "modest", holderId: "someone-else", ownerId: "someone-else", status: "held" },
+          },
+          history: [],
+        },
       },
     });
     const rt = makeRt(world);
@@ -283,7 +290,7 @@ describe("command result contract — heya domain", () => {
     const result = heyaCommands(rt).SET_HEYA_DIET!({
       type: "SET_HEYA_DIET",
       heyaId: RIVAL,
-      diet: "maintenance" as never,
+      diet: "maintenance",
     });
     expect(result).toMatchObject({ status: "rejected" });
   });

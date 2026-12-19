@@ -121,7 +121,30 @@ describe("Breadcrumbs", () => {
   it("resolves retired rikishi via historicalRikishi", () => {
     const world = worldFixture({
       historicalRikishi: new Map([
-        ["old1", { id: "old1", shikona: "Taiho", isSummary: true } as never],
+        [
+          "old1",
+          {
+            id: "old1",
+            shikona: "Taiho",
+            isSummary: true,
+            birthYear: 1940,
+            heyaId: "h1",
+            careerWins: 0,
+            careerLosses: 0,
+            yushoCount: 0,
+            junYushoCount: 0,
+            sanshoCount: 0,
+            kinboshiCount: 0,
+            totalEarnings: 0,
+            peakRank: "yokozuna",
+            peakRankYear: 1961,
+            peakDivision: "makuuchi",
+            retirementYear: 1971,
+            retirementReason: "age",
+            isRetired: true,
+            yearlyAggregates: [],
+          },
+        ],
       ]),
     });
     mockLocation.pathname = "/rikishi/old1";

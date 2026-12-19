@@ -11,19 +11,20 @@ import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
+import type { Heya } from "@/engine/types/heya";
+import { makeMockWorld, makeMockHeya, mockRikishi } from "@tests/unit/engine/utils";
 
-function worldWithRoster(): { world: WorldState; heya: { id: string; rikishiIds: string[] } } {
-  const heya = { id: "h1", rikishiIds: ["r1"] };
-  const world = {
+function worldWithRoster(): { world: WorldState; heya: Heya } {
+  const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
+  const world = makeMockWorld({
     heyas: new Map([["h1", heya]]),
     rikishi: new Map<string, Rikishi>([
-      ["r1", { id: "r1", heyaId: "h1" } as unknown as Rikishi],
-      ["r2", { id: "r2", heyaId: "h1" } as unknown as Rikishi],
+      ["r1", mockRikishi("r1", { heyaId: "h1" })],
+      ["r2", mockRikishi("r2", { heyaId: "h1" })],
     ]),
     year: 2020,
     week: 5,
-    economy: {},
-  } as unknown as WorldState;
+  });
   return { world, heya };
 }
 

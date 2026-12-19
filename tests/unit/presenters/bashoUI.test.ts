@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { projectBashoSummary, projectBoutRow } from "@/presenters/projections/bashoUI";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { mockBoutResult, mockRikishi } from "@tests/unit/engine/utils";
 import type { BashoState, BashoResult, MatchSchedule } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 import type { IdMapRuntime } from "@/engine/types/common";
@@ -105,7 +105,7 @@ describe("Basho UI Presenters", () => {
       };
 
       const world: Partial<WorldState> = {
-        rikishi: new Map() as unknown as IdMapRuntime<Rikishi>,
+        rikishi: new Map<string, Rikishi>(),
       };
 
       const result = projectBoutRow(match as MatchSchedule, world as WorldState);
@@ -133,13 +133,13 @@ describe("Basho UI Presenters", () => {
         day: 5,
         eastRikishiId: "e_2",
         westRikishiId: "w_2",
-        result: {
+        result: mockBoutResult({
           winner: "east",
           kimariteName: "Oshidashi",
           duration: 3.5,
           upset: true,
           isKinboshi: false,
-        } as unknown as MatchSchedule["result"],
+        }),
       };
 
       const mockMap = new Map<string, Rikishi>();
@@ -165,7 +165,7 @@ describe("Basho UI Presenters", () => {
       );
 
       const world: Partial<WorldState> = {
-        rikishi: mockMap as unknown as IdMapRuntime<Rikishi>,
+        rikishi: mockMap,
       };
 
       const result = projectBoutRow(match as MatchSchedule, world as WorldState);
@@ -213,7 +213,7 @@ describe("Basho UI Presenters", () => {
       );
 
       const world: Partial<WorldState> = {
-        rikishi: mockMap as unknown as IdMapRuntime<Rikishi>,
+        rikishi: mockMap,
       };
 
       const result = projectBoutRow(match as MatchSchedule, world as WorldState);

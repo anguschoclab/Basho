@@ -17,16 +17,16 @@ import type { WorldState } from "@/engine/types/world";
 
 function worldWithRival(opts: {
   scouted?: boolean;
-  mood?: string;
+  mood?: import("@/engine/types/oyakata").OyakataMood;
   tenure?: { bashoServed: number; championships: number };
   yearsInCharge?: number;
-  ichimon?: string;
-  factionPosture?: string;
+  ichimon?: import("@/engine/types/economy").IchimonName;
+  factionPosture?: import("@/engine/types/economy").FactionPosture["posture"];
 }): { world: WorldState; rival: ReturnType<typeof projectRivalStables>["rivals"][number] } {
   const oya = MockFactory.createOyakata("o-rival", {
     heyaId: "h-rival",
     archetype: "gambler",
-    mood: (opts.mood ?? "determined") as never,
+    mood: opts.mood ?? "determined",
     yearsInCharge: opts.yearsInCharge ?? 5,
     tenure: opts.tenure
       ? {
@@ -45,7 +45,7 @@ function worldWithRival(opts: {
   });
   const rivalHeya = MockFactory.createHeya("h-rival", {
     oyakataId: "o-rival",
-    ichimon: opts.ichimon as never,
+    ichimon: opts.ichimon,
   });
   const playerHeya = MockFactory.createHeya("h-player");
   const world = MockFactory.createWorld({
@@ -61,20 +61,20 @@ function worldWithRival(opts: {
       scouting: {
         "r-foreign-1": {
           rikishiId: "r-foreign-1",
-          publicInfo: { id: "r-foreign-1", shikona: "S", heyaId: "h-rival" } as never,
+          publicInfo: { id: "r-foreign-1", shikona: "S", heyaId: "h-rival", rank: "maegashira", height: 180, weight: 140 },
           isOwned: false,
           timesObserved: 3,
           lastObservedWeek: 1,
-          scoutingInvestment: {} as never,
+          scoutingInvestment: "standard",
           scoutingLevel: 2,
-          attributes: {} as never,
+          attributes: { power: 50, speed: 50, balance: 50, technique: 50, aggression: 50, experience: 50 },
         },
       },
     };
   }
   if (opts.factionPosture && opts.ichimon) {
     world.economy.factionPostures = {
-      [opts.ichimon]: { posture: opts.factionPosture, setWeek: 1 } as never,
+      [opts.ichimon]: { posture: opts.factionPosture, setWeek: 1 },
     };
   }
   const decisions: NPCDecisionDTO[] = [];

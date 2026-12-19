@@ -8,6 +8,7 @@
 import { describe, it, expect } from "vitest";
 import { getEventRoute, getLinkLabel, getCategoryMeta } from "@/components/layout/eventLogHelpers";
 import type { EngineEvent } from "@/engine/types/events";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 function makeEvent(overrides: Partial<EngineEvent> = {}): EngineEvent {
   return {
@@ -34,9 +35,16 @@ describe("getEventRoute", () => {
 
   it("routes basho recap events to /recap, other basho events to /basho", () => {
     expect(getEventRoute(makeEvent({ category: "basho", type: "BASHO_STATUS" }))).toBe("/basho");
-    expect(getEventRoute(makeEvent({ category: "basho", type: "NARRATIVE_WRAP" as never }))).toBe(
-      "/recap"
-    );
+    expect(
+      getEventRoute(
+        makeEvent({
+          category: "basho",
+          // No real EngineEventType contains "wrap"/"recap"/"end" — the /recap branch
+          // is unreachable for production events; this probes the defensive matcher directly.
+          type: malformedInput<EngineEvent["type"]>("NARRATIVE_WRAP", "defensive /recap branch can only fire on non-union event types"),
+        })
+      )
+    ).toBe("/recap");
   });
 
   it("routes rikishi-scoped training/injury/career/promotion to the rikishi profile", () => {

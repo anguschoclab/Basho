@@ -25,7 +25,7 @@ describe("phase_pre_basho_assessment — NPC defiance", () => {
       runtime: { interimDaysRemaining: 10 },
       calendar: { currentWeek: 5 },
     });
-    (world as unknown as Record<string, unknown>).activeRikishiIds = [...rikishi.keys()];
+    world.activeRikishiIds = new Set(rikishi.keys());
 
     const impact = phase_pre_basho_assessment(world);
 
@@ -56,7 +56,7 @@ describe("phase_pre_basho_assessment — NPC defiance", () => {
         runtime: { interimDaysRemaining: 10 },
         calendar: { currentWeek: 5 },
       });
-      (world as unknown as Record<string, unknown>).activeRikishiIds = [...rikishi.keys()];
+      world.activeRikishiIds = new Set(rikishi.keys());
       return world;
     };
     const ids = (imp: ReturnType<typeof phase_pre_basho_assessment>) =>

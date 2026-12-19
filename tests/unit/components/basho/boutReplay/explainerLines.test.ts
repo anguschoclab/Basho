@@ -9,13 +9,14 @@ import {
   badgesForLine,
   selectHeadlineIndex,
 } from "@/components/basho/boutReplay/feedModel";
+import { makeUIRikishi } from "@tests/helpers/utils/makeUIRikishi";
 
 function line(partial: Partial<PbpLine> & { text: string }): PbpLine {
   return { id: `id-${partial.text.slice(0, 8)}`, ...partial };
 }
 
-const east = { id: "east-1", shikona: "Higashiyama" } as UIRikishi;
-const west = { id: "west-1", shikona: "Nishikawa" } as UIRikishi;
+const east = makeUIRikishi({ id: "east-1", shikona: "Higashiyama" });
+const west = makeUIRikishi({ id: "west-1", shikona: "Nishikawa" });
 
 function resultWithLines(pbpLines: PbpLine[], extra: Partial<BoutResult> = {}): BoutResult {
   return {

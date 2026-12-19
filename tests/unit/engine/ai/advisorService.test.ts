@@ -37,10 +37,25 @@ describe("generateRecommendations", () => {
     world.rikishi.set("r1", r1);
     heya.rikishiIds = ["r1"];
     world.narrative.rivalriesState = {
+      version: "1.0.0",
       pairs: {
-        "r1-x": { aId: "r1", bId: "x", key: "r1-x", heat: 70, tone: "heated" },
+        "r1|x": {
+          key: "r1|x",
+          aId: "r1",
+          bId: "x",
+          heat: 70,
+          meetings: 5,
+          lastMetWeek: 3,
+          aWins: 3,
+          bWins: 2,
+          closeness: 60,
+          spite: 40,
+          tone: "bad_blood",
+          triggers: {},
+          sameHeya: false,
+        },
       },
-    } as unknown as import("@/constants/engine/rivalry").RivalriesState;
+    };
     const recs = generateRecommendations(world);
     expect(recs.some((r) => r.id === "rivalry-heated")).toBe(true);
   });
@@ -65,7 +80,7 @@ describe("generateRecommendations", () => {
         eastRikishiId: "p1",
         westRikishiId: "o1",
         boutId: "b1",
-      } as unknown as import("@/engine/types/basho").MatchSchedule,
+      },
     ];
     world.competition.basho = basho;
 

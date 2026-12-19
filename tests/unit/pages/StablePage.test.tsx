@@ -3,6 +3,8 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { useGame } from "@/state/game/useGame";
 import StablePage from "@/pages/StablePage";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
 
 vi.mock("@/state/game/useGame");
 
@@ -24,18 +26,17 @@ vi.mock("@/components/layout/page-shell/index", () => ({
   PageHeader: ({ title }: { title: string }) => React.createElement("div", null, title),
 }));
 
-const world = {
-  heyas: new Map(),
-  playerHeyaId: "h-player",
-} as never;
+const world = makeMockWorld({ playerHeyaId: "h-player" });
 
 describe("StablePage", () => {
   it("renders 'Stable not found' for a stale heya id instead of a blank page", () => {
-    vi.mocked(useGame).mockReturnValue({
-      state: { world, playerHeyaId: "h-player" },
-      buildInfrastructure: vi.fn(),
-      repairInfrastructure: vi.fn(),
-    } as never);
+    vi.mocked(useGame).mockReturnValue(
+      mockGameContext({
+        state: { world, playerHeyaId: "h-player" },
+        buildInfrastructure: vi.fn(),
+        repairInfrastructure: vi.fn(),
+      })
+    );
 
     const { container } = render(React.createElement(StablePage));
     expect(container.textContent).toContain("Stable not found");

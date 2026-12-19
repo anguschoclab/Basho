@@ -13,6 +13,7 @@
  *    undocumented derived-field rebuild.
  */
 import { describe, expect, it } from "vitest";
+import { generateAvatarIdentity } from "@/engine/generation/avatarGenerator";
 import { SerializationService } from "@/engine/persistence/SerializationService";
 import { parseSave, stringifySave } from "@/engine/persistence/collectionCodec";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
@@ -105,11 +106,11 @@ describe("scenario round-trips — critical resume state", () => {
       schedule: [
         [
           {
+            boutId: "bout-e1-w1-d7",
             eastRikishiId: "e1",
             westRikishiId: "w1",
-            division: "makuuchi",
             day: 7,
-          } as never,
+          },
         ],
       ],
     });
@@ -124,18 +125,26 @@ describe("scenario round-trips — critical resume state", () => {
         {
           id: "pd-1",
           type: "crisis_response",
-          heyaId: "heya-1",
-          prompt: "Test decision",
+          description: "Test decision",
+          deadlineWeek: 100,
           options: [],
-          expiresDay: 100,
-        } as never,
+          required: false,
+        },
       ],
       activeChains: {
-        "chain-1": { chainId: "chain-1", stage: 2, startedDay: 5 } as never,
+        "chain-1": { chainId: "chain-1", stageIdx: 2, nextStageDueWeek: 5 },
       },
       recruitment: {
         activeScoutMissions: [
-          { id: "sm-1", heyaId: "heya-1", region: "hokkaido", weeksRemaining: 3 } as never,
+                    {
+            id: "sm-1",
+            heyaId: "heya-1",
+            scoutStaffId: "scout-1",
+            tier: "national",
+            startedWeek: 1,
+            returnsWeek: 4,
+            costYen: 500000,
+          },
         ],
       },
       economy: {},
@@ -146,8 +155,27 @@ describe("scenario round-trips — critical resume state", () => {
 
   it("nested Map fields (trainingState, sparringPairs) round-trip to identical bytes", () => {
     const world = MockFactory.createWorld({
-      trainingState: new Map([["heya-1", { intensity: "hard", focus: "power" } as never]]),
-      sparringPairs: new Map([["heya-1", [{ aId: "r1", bId: "r2" }] as never]]),
+      trainingState: new Map([
+        [
+          "heya-1",
+          {
+            heyaId: "heya-1",
+            activeProfile: { intensity: "intensive", focus: "power", styleBias: "neutral", recovery: "normal" },
+            focusSlots: [],
+          },
+        ],
+      ]),
+      sparringPairs: new Map([
+        [
+          "heya-1",
+          {
+            heyaId: "heya-1",
+            pairs: {
+              "r1|r2": { key: "r1|r2", aId: "r1", bId: "r2", chemistry: "neutral", weeksActive: 1, establishedWeek: 1 },
+            },
+          },
+        ],
+      ]),
     });
     const { original, resaved } = roundTripBytes(world);
     expect(resaved).toBe(original);
@@ -162,7 +190,7 @@ describe("scenario round-trips — critical resume state", () => {
       debutYear: 2024,
       talentSeed: 55,
       consecutiveBashoFought: 1,
-      avatarConfig: { version: 2, seed: "rik-test", role: "rikishi" } as never,
+      avatarConfig: generateAvatarIdentity({ seed: "rik-test", nationality: "JP", role: "rikishi" }),
       careerHistory: [
         {
           id: "snap-1",
@@ -182,7 +210,7 @@ describe("scenario round-trips — critical resume state", () => {
           specialPrizes: { shukunsho: false, kantosho: false, ginosho: false },
           weight: 140,
           momentum: 0,
-        } as never,
+        },
       ],
     });
     const world = MockFactory.createWorld({

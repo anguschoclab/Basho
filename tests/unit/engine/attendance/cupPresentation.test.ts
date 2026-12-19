@@ -19,7 +19,7 @@ describe("cup presentation crowd honesty", () => {
   it("never mentions a sellout crowd when no attendance status is supplied", () => {
     const rng = rngFromSeed("test-seed", "press", "cup-neutral");
     const lines = generateChampionLines(champion(), rng, "hatsu", 2026);
-    const text = cupText(lines as never);
+    const text = cupText(lines);
     expect(text).not.toMatch(/sellout crowd/i);
   });
 
@@ -28,7 +28,7 @@ describe("cup presentation crowd honesty", () => {
     const lines = generateChampionLines(champion(), rng, "hatsu", 2026, {
       finalDayAttendance: { sellout: true, fullHouse: true },
     });
-    const text = cupText(lines as never);
+    const text = cupText(lines);
     expect(text).toMatch(/sellout|sold-out|packed house/i);
   });
 
@@ -37,7 +37,7 @@ describe("cup presentation crowd honesty", () => {
     const lines = generateChampionLines(champion(), rng, "hatsu", 2026, {
       finalDayAttendance: { sellout: false, fullHouse: true },
     });
-    const text = cupText(lines as never);
+    const text = cupText(lines);
     expect(text).not.toMatch(/sellout|sold out/i);
     expect(text).toMatch(/full house|capacity crowd|roaring crowd/i);
   });
@@ -47,7 +47,7 @@ describe("cup presentation crowd honesty", () => {
     const lines = generateChampionLines(champion(), rng, "hatsu", 2026, {
       finalDayAttendance: { sellout: false, fullHouse: false },
     });
-    const text = cupText(lines as never);
+    const text = cupText(lines);
     expect(text).not.toMatch(/sellout|sold out|full house|packed/i);
   });
 });

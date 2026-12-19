@@ -8,8 +8,9 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { publishBanzukeUpdate } from "@/engine/banzuke/BanzukePublisher";
 import { BardEngine } from "@/engine/bard/BardEngine";
 import { toIdMap } from "@/engine/utils/index";
-import { makeMockWorld, makeMockBasho, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockBasho, mockRikishi, mockCareerSnapshot } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
+import type { BashoResult } from "@/engine/types/basho";
 
 /** Deterministic digest — Maps serialize sorted, preserving field order. */
 function digest(impact: unknown): string {
@@ -25,7 +26,7 @@ function digest(impact: unknown): string {
 
 const YEAR = 2025;
 
-function makeResultFixture(yusho: string, extras: Record<string, unknown> = {}) {
+function makeResultFixture(yusho: string, extras: Partial<BashoResult> = {}): BashoResult {
   return {
     id: `res-${YEAR}-1`,
     year: YEAR,
@@ -35,7 +36,7 @@ function makeResultFixture(yusho: string, extras: Record<string, unknown> = {}) 
     junYusho: [],
     prizes: { yushoAmount: 10_000_000, specialPrizes: 0 },
     ...extras,
-  } as never;
+  };
 }
 
 function postBashoWorld(): WorldState {
@@ -85,6 +86,9 @@ describe("publishBanzukeUpdate — golden master", () => {
   it("ozeki with consecutive yusho → promotion path", () => {
     const world = postBashoWorld();
     const ozeki = world.rikishi.get("r_ozeki")!;
+    // DEFERRED: completing this thin CareerSnapshot changes golden bytes because
+    // production copies careerHistory through into the serialized output. Decision
+    // needed: regenerate the golden with honest fixtures, or keep the pin as-is.
     ozeki.careerHistory = [{ bashoId: "prev", isYusho: true, wins: 13, rank: "ozeki" }] as never;
     world.competition.basho!.standings.set("r_ozeki", { wins: 14, losses: 1, absences: 0 });
     world.history.ledger = [makeResultFixture("r_ozeki")];

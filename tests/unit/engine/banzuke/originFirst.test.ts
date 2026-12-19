@@ -25,7 +25,21 @@ function promoteToMakuuchi(rikishiId: string): BanzukeEntry {
 function publish(world: Parameters<typeof applyNewRanks>[0], entries: BanzukeEntry[]) {
   const lastBasho = MockFactory.createBasho({ bashoName: "hatsu" });
   const builder = createImpactBuilder("test");
-  applyNewRanks(world, lastBasho, { newBanzuke: entries } as never, new Map(), builder);
+  applyNewRanks(
+      world,
+      lastBasho,
+      {
+        newBanzuke: entries,
+        events: [],
+        updatedOzekiKadoban: {},
+        sanyakuCounts: { yokozuna: 0, ozeki: 0, sekiwake: 2, komusubi: 2, maegashira: 0 },
+        deliberations: new Map(),
+        earlyAnnouncements: [],
+        embargoedMovements: [],
+      },
+      new Map(),
+      builder
+    );
   return resolveImpacts(world, [builder.build()]);
 }
 

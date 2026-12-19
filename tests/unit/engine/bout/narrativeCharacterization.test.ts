@@ -4,9 +4,10 @@ import { narrateAftermath } from "@/engine/bout/narrative/aftermath";
 import { narrateStakes } from "@/engine/bout/narrative/stakes";
 import type { PbpPipeline } from "@/engine/bout/narrative/pipeline";
 import { SeededRNG } from "@/engine/core/rng";
-import { mockRikishi, makeMockWorld } from "@tests/unit/engine/utils";
+import { mockRikishi, makeMockWorld, mockBoutResult } from "@tests/unit/engine/utils";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BoutResult } from "@/engine/types/basho";
+import { buildPipeline } from "@/engine/bout/narrative/pipeline";
 
 /**
  * Golden-master characterization of the bout narrative pipeline.
@@ -37,31 +38,6 @@ interface ScenarioOpts {
 }
 
 function pipeline(opts: ScenarioOpts): { p: PbpPipeline; pushed: string[] } {
-  const east = mockRikishi("r-east", {
-    heyaId: opts.playerSide === "east" ? "h-player" : "h-npc",
-    ...(opts.eastOverrides ?? {}),
-  }) as unknown as Rikishi;
-  const west = mockRikishi("r-west", {
-    heyaId: opts.playerSide === "west" ? "h-player" : "h-npc",
-    ...(opts.westOverrides ?? {}),
-  }) as unknown as Rikishi;
-  const result = {
-    winner: opts.winner,
-    kimarite: "yorikiri",
-    kimariteName: "yorikiri",
-    duration: 14,
-    excitementScore: 50,
-    momentumScore: 0,
-    log: [],
-    pbp: [],
-    ...(opts.resultOverrides ?? {}),
-  } as unknown as BoutResult;
-
-  const world = makeMockWorld({ playerHeyaId: "h-player" });
-  const winnerRikishi = opts.winner === "east" ? east : west;
-  const loserRikishi = opts.winner === "east" ? west : east;
-  const pushed: string[] = [];
-
   const ww = opts.winnerWins ?? 8;
   const wl = opts.winnerLosses ?? 4;
   const lw = opts.loserWins ?? 5;
@@ -70,31 +46,39 @@ function pipeline(opts: ScenarioOpts): { p: PbpPipeline; pushed: string[] } {
   const eastLosses = opts.winner === "east" ? wl : ll;
   const westWins = opts.winner === "west" ? ww : lw;
   const westLosses = opts.winner === "west" ? wl : ll;
-  const p = {
-    result,
-    east,
-    west,
-    world,
-    push: (text: string, phase: string, tags?: string[]) =>
-      pushed.push(JSON.stringify({ text, phase, tags: tags ?? [] })),
-    rng: new SeededRNG(opts.seed),
-    preBoutRng: new SeededRNG(`${opts.seed}-pre`),
-    postBoutRng: new SeededRNG(`${opts.seed}-post`),
-    winnerRikishi,
-    loserRikishi,
-    winnerWins: ww,
-    winnerLosses: wl,
-    loserWins: lw,
-    loserLosses: ll,
-    eastWins,
-    eastLosses,
-    westWins,
-    westLosses,
-    eastAge: 27,
-    westAge: 24,
-    day: opts.day ?? 12,
-    lines: [],
-  } as unknown as PbpPipeline;
+  const east = mockRikishi("r-east", {
+    heyaId: opts.playerSide === "east" ? "h-player" : "h-npc",
+    currentBashoWins: eastWins,
+    currentBashoLosses: eastLosses,
+    ...(opts.eastOverrides ?? {}),
+  });
+  const west = mockRikishi("r-west", {
+    heyaId: opts.playerSide === "west" ? "h-player" : "h-npc",
+    currentBashoWins: westWins,
+    currentBashoLosses: westLosses,
+    ...(opts.westOverrides ?? {}),
+  });
+  const result = mockBoutResult({
+    winner: opts.winner,
+    kimarite: "yorikiri",
+    kimariteName: "yorikiri",
+    duration: 14,
+    excitementScore: 50,
+    momentumScore: 0,
+    log: [],
+    ...(opts.resultOverrides ?? {}),
+  });
+
+  const world = makeMockWorld({ playerHeyaId: "h-player" });
+  const p = buildPipeline(result, east, west, undefined, opts.day ?? 12, opts.seed, world);
+  // Snapshot channel: serialize the real accumulated lines in the original
+  // harness's {text, phase, tags} shape so pins stay comparable across refactors.
+  const pushed: string[] = new Proxy([] as string[], {
+    get: (target, prop) => {
+      const live = p.lines.map((l) => JSON.stringify({ text: l.text, phase: l.phase, tags: l.tags ?? [] }));
+      return Reflect.get(live, prop);
+    },
+  });
   return { p, pushed };
 }
 
@@ -123,7 +107,7 @@ const SCENARIOS: Record<string, ScenarioOpts> = {
   monoiiReview: {
     seed: "char-monoii",
     winner: "east",
-    resultOverrides: { monoii: true, monoiiKind: "gunbai-sashi" },
+    resultOverrides: { monoii: true, monoiiKind: "contested" },
   },
   kenshoHeavy: {
     seed: "char-kensho",

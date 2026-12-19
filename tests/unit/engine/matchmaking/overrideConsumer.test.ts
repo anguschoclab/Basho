@@ -42,7 +42,7 @@ function buildMakuuchiWorld(withOverride: boolean): WorldState {
         heat: 90,
         aWins: 3,
         bWins: 3,
-      } as never,
+      },
     },
   };
 
@@ -67,7 +67,7 @@ function buildMakuuchiWorld(withOverride: boolean): WorldState {
     standings: toKeyedMap(
       [...rikishi.keys()],
       (id) => id,
-      () => ({ wins: 0, losses: 0 }) as never
+      () => ({ wins: 0, losses: 0 })
     ),
   });
 
@@ -135,7 +135,7 @@ describe("matchmakingOverride consumer", () => {
     for (let i = 0; i < 6; i++) mk(`rivB-${i}`, "heya-rivB");
 
     const mkPair = (aId: string, bId: string, heat: number) =>
-      ({ id: `${aId}|${bId}`, heyaAId: aId, heyaBId: bId, heat, aWins: 1, bWins: 1 }) as never;
+      ({ id: `${aId}|${bId}`, heyaAId: aId, heyaBId: bId, heat, aWins: 1, bWins: 1 });
     const world = MockFactory.createWorld({
       rikishi,
       heyas: new Map([
@@ -164,7 +164,7 @@ describe("matchmakingOverride consumer", () => {
         standings: toKeyedMap(
           [...rikishi.keys()],
           (id) => id,
-          () => ({ wins: 0, losses: 0 }) as never
+          () => ({ wins: 0, losses: 0 })
         ),
       }),
       rivalriesState: {
@@ -174,9 +174,9 @@ describe("matchmakingOverride consumer", () => {
           "heya-req|heya-rivA": mkPair("heya-req", "heya-rivA", 90),
           "heya-req|heya-rivB": mkPair("heya-req", "heya-rivB", 90),
         },
-      } as never,
+      },
       competition: {
-        matchmakingOverride: { type: "avoid_rival", requesterId: "heya-req" } as never,
+        matchmakingOverride: { type: "avoid_rival", requesterId: "heya-req" },
       },
     });
 
@@ -243,7 +243,7 @@ function buildJuryoRequesterWorld(): WorldState {
         heat: 90,
         aWins: 3,
         bWins: 3,
-      } as never,
+      },
     },
   };
 
@@ -253,7 +253,7 @@ function buildJuryoRequesterWorld(): WorldState {
     standings: toKeyedMap(
       [...rikishi.keys()],
       (id) => id,
-      () => ({ wins: 0, losses: 0 }) as never
+      () => ({ wins: 0, losses: 0 })
     ),
   });
 

@@ -23,14 +23,13 @@ import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { WorldState } from "@/engine/types/world";
 
 function makeCandidate(personId: string): TalentCandidate {
-  return {
-    candidateId: `${personId}-cand`,
+  return MockFactory.createCandidate(`${personId}-cand`, {
     personId,
     name: "Continuity Test",
     birthYear: 2005,
     originRegion: "Tokyo",
     nationality: "Japan",
-    visibilityBand: "partial",
+    visibilityBand: "public",
     reputationSeed: 90,
     tags: [],
     combatProfile: buildCombatProfile("oshi"),
@@ -47,7 +46,7 @@ function makeCandidate(personId: string): TalentCandidate {
       nationality: "Japan",
       role: "prospect",
     }),
-  } as unknown as TalentCandidate;
+  });
 }
 
 describe("convertCandidateToRikishi — identity continuity", () => {

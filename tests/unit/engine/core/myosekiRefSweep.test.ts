@@ -8,10 +8,12 @@
 import { describe, it, expect } from "vitest";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { mockOyakata, makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 import type { MyosekiMarket, MyosekiStock } from "@/engine/types/myoseki";
 import type { Oyakata } from "@/engine/types/oyakata";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
+import type { StateImpact } from "@/engine/core/StateImpact";
 
 function stock(id: string, ownerId: string, holderId = ownerId): MyosekiStock {
   return {
@@ -21,7 +23,7 @@ function stock(id: string, ownerId: string, holderId = ownerId): MyosekiStock {
     ownerId,
     holderId,
     status: "held",
-  } as unknown as MyosekiStock;
+  };
 }
 
 function worldWithMarket(oyakataIds: string[], stocks: MyosekiStock[]): WorldState {
@@ -29,7 +31,7 @@ function worldWithMarket(oyakataIds: string[], stocks: MyosekiStock[]): WorldSta
     heyas: new Map([["h1", makeMockHeya("h1", { oyakataId: "o-old" })]]),
   });
   world.oyakata = new Map(
-    oyakataIds.map((id) => [id, { id, heyaId: "h1", name: id } as unknown as Oyakata])
+    oyakataIds.map((id) => [id, mockOyakata(id, { heyaId: "h1", name: id })])
   );
   world.economy.myosekiMarket = {
     stocks: Object.fromEntries(stocks.map((s) => [s.id, s])),
@@ -47,12 +49,15 @@ describe("resolve-time myoseki ref sweep (V17-D02)", () => {
     // resurrects the dangling ownerId via merge last-wins.
     const impact = createImpactBuilder("race").build();
     impact.deletedEntities = { oyakataIds: ["o-old"] };
-    impact.worldFields = {
-      myosekiMarket: {
-        ...world.economy.myosekiMarket!,
-        stocks: { m1: stock("m1", "o-old") },
+    impact.worldFields = malformedInput<StateImpact["worldFields"]>(
+      {
+        myosekiMarket: {
+          ...world.economy.myosekiMarket!,
+          stocks: { m1: stock("m1", "o-old") },
+        },
       },
-    } as never;
+      "absolute market writes travel a worldFields channel WritableWorldFields does not declare — the race pin locks merge-last-wins resurrection behavior"
+    );
 
     const resolved = resolveImpacts(world, [impact]);
     const s = resolved.economy.myosekiMarket!.stocks["m1"];

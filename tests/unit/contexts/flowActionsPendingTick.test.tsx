@@ -22,14 +22,15 @@ import { useGameStore } from "@/state/stores/gameStore";
 import { createWorldSyncState, toWorldSyncSnapshot } from "@/state/game/worldSyncMachine";
 import type { GameState, GameAction } from "@/state/game/gameTypes";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { mockGameState } from "@tests/helpers/utils/mockGameContext";
 
 function renderFlowActions() {
   const dispatch = vi.fn<(a: GameAction) => void>();
   const startTransition = (cb: () => void) => cb();
-  const state = {
+  const state = mockGameState({
     world: MockFactory.createWorld({}),
     uiWorldRevision: 0,
-  } as unknown as GameState;
+  });
   const { result } = renderHook(() => useFlowActions(state, dispatch, startTransition));
   return { result, dispatch };
 }
@@ -39,6 +40,8 @@ describe("useFlowActions — world-mutating dispatchers vs pendingTick", () => {
     useGameStore.setState({
       worldSync: toWorldSyncSnapshot(createWorldSyncState()),
       commandRejected: null,
+      // SEAM: the store holds a real Worker reference; tests only need postMessage —
+      // single documented conversion for the structurally-unrelated stub.
       worker: { postMessage: vi.fn() } as unknown as Worker,
     });
   });
@@ -50,7 +53,7 @@ describe("useFlowActions — world-mutating dispatchers vs pendingTick", () => {
     ["endBasho", (f: ReturnType<typeof useFlowActions>) => f.endBasho()],
     [
       "setBoutTactic",
-      (f: ReturnType<typeof useFlowActions>) => f.setBoutTactic("b1", "attack" as never),
+      (f: ReturnType<typeof useFlowActions>) => f.setBoutTactic("b1", "ALL_OUT"),
     ],
   ])("drops %s mid-tick instead of letting the write be reverted", (label, invoke) => {
     useGameStore.getState().dispatchSyncEvent({ type: "tickStarted" });
@@ -82,6 +85,8 @@ describe("useFlowActions — mutation dispatch acceptance is reported", () => {
     useGameStore.setState({
       worldSync: toWorldSyncSnapshot(createWorldSyncState()),
       commandRejected: null,
+      // SEAM: the store holds a real Worker reference; tests only need postMessage —
+      // single documented conversion for the structurally-unrelated stub.
       worker: { postMessage: vi.fn() } as unknown as Worker,
     });
   });

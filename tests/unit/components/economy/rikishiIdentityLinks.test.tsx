@@ -5,6 +5,9 @@ import { SponsorDrawCard } from "@/components/economy/SponsorDrawCard";
 import { MarketListingTab } from "@/components/myoseki/MyosekiMarketSections";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { Rikishi } from "@/engine/types/index";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
+import type { SortDirection } from "@/lib/sortUtils";
+import type { MyosekiStock } from "@/engine/types/myoseki";
 
 vi.mock("@tanstack/react-router", async () =>
   (await import("@tests/helpers/routerMock")).createTanStackRouterMock()
@@ -21,7 +24,7 @@ describe("economy rikishi identity links", () => {
   });
 
   it("SponsorDrawCard renders plain content instead of a dead link when the rikishi is missing", () => {
-    render(<SponsorDrawCard topEarners={[undefined as unknown as Rikishi]} />);
+    render(<SponsorDrawCard topEarners={[malformedInput<Rikishi>(undefined, "component must not crash on sparse earner rows")]} />);
 
     expect(screen.queryByRole("link")).toBeNull();
     expect(document.body.innerHTML).not.toContain("/rikishi/");
@@ -32,7 +35,7 @@ describe("myoseki mixed-owner identity links", () => {
   function marketWithOwner(ownerId: string) {
     const world = MockFactory.createWorld();
     world.rikishi.set("r1", MockFactory.createRikishi("r1", { shikona: "Aobajo" }));
-    const stock = {
+    const stock: MyosekiStock = {
       id: "stock1",
       name: "Test Stock",
       prestigeTier: "respected",
@@ -40,19 +43,25 @@ describe("myoseki mixed-owner identity links", () => {
       holderId: ownerId,
       status: "available",
       askingPrice: 1000,
-    } as const;
+    };
     return {
       world,
       availableStocks: [stock],
       leasedStocks: [],
       stocks: [stock],
+      myStocks: [],
+      market: undefined,
+      sortKey: "name",
+      sortOrder: "asc" as SortDirection,
       playerFunds: 999999,
-      playerHeya: undefined,
+      playerHeya: null,
       handleBuy: vi.fn(),
       handleLease: vi.fn(),
+      handleListForSale: vi.fn(),
+      handleEndLease: vi.fn(),
       setSortKey: vi.fn(),
       setSortOrder: vi.fn(),
-    } as never;
+    };
   }
 
   it("links the owner name when the owner is a real rikishi", () => {

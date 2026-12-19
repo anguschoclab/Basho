@@ -1,62 +1,54 @@
 import { describe, it, expect } from "vitest";
+import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { applyBoutResult } from "@/engine/bout/boutResultApplier";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { WorldState } from "@/engine/types/world";
 import type { BoutResult, MatchSchedule, BashoName } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
+import { mockRikishi, makeMockWorld, makeMockBasho, mockBoutResult } from "@tests/unit/engine/utils";
 
 function makeWorld(winnerFatigue: number = 0, loserFatigue: number = 0): WorldState {
-  return {
-    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
+  return makeMockWorld({
     rikishi: new Map([
       [
         "east",
-        {
-          id: "east",
+        mockRikishi("east", {
           shikona: "East Rikishi",
-          careerWins: 100,
-          careerLosses: 50,
           fatigue: winnerFatigue,
           division: "makuuchi",
           rank: "maegashira",
           side: "east",
-          stats: { achievements: undefined },
           heyaId: "test-heya",
-        } as Rikishi,
+        }),
       ],
       [
         "west",
-        {
-          id: "west",
+        mockRikishi("west", {
           shikona: "West Rikishi",
-          careerWins: 80,
-          careerLosses: 70,
           fatigue: loserFatigue,
           division: "makuuchi",
           rank: "maegashira",
           side: "west",
-          stats: { achievements: undefined },
           heyaId: "test-heya",
-        } as Rikishi,
+        }),
       ],
     ]),
     heyas: new Map([
       [
         "test-heya",
-        {
-          id: "test-heya",
+        MockFactory.createHeya("test-heya", {
           name: "Test Heya",
           rikishiIds: ["east", "west"],
-        } as never,
+        }),
       ],
     ]),
     calendar: { currentWeek: 1, month: 1, currentDay: 1 },
     competition: {
-      basho: {
+      basho: makeMockBasho({
         id: "test-basho",
         year: 2025,
-        currentDay: 1,
-        bashoName: "hatsu" as BashoName,
+        day: 1,
+        bashoName: "hatsu",
         bashoNumber: 1,
         matches: [],
         standings: new Map([
@@ -64,10 +56,9 @@ function makeWorld(winnerFatigue: number = 0, loserFatigue: number = 0): WorldSt
           ["west", { wins: 0, losses: 0 }],
         ]),
         isActive: true,
-      },
-    },
-    economy: {},
-  } as unknown as WorldState;
+      }),
+    } as WorldState["competition"],
+  });
 }
 
 function makeMatch(): MatchSchedule {
@@ -80,7 +71,7 @@ function makeMatch(): MatchSchedule {
 }
 
 function makeResult(duration: number): BoutResult {
-  return {
+  return mockBoutResult({
     boutId: "test-bout",
     winner: "east",
     winnerRikishiId: "east",
@@ -97,7 +88,7 @@ function makeResult(duration: number): BoutResult {
     momentumScore: 0,
     inBoutInjury: null,
     isTimeout: false,
-  } as unknown as BoutResult;
+  });
 }
 
 describe("bout-duration fatigue carryover", () => {
@@ -181,10 +172,10 @@ describe("bout-duration fatigue carryover", () => {
     // Override division to makushita (7-bout division)
     const east = world.rikishi.get("east")!;
     const west = world.rikishi.get("west")!;
-    east.division = "makushita" as never;
-    west.division = "makushita" as never;
-    east.rank = "makushita" as never;
-    west.rank = "makushita" as never;
+    east.division = "makushita";
+    west.division = "makushita";
+    east.rank = "makushita";
+    west.rank = "makushita";
     const impact = applyBoutResult(world, makeMatch(), makeResult(30));
     const newWorld = resolveImpacts(world, [impact]);
     const winnerFatigue = newWorld.rikishi.get("east")!.fatigue ?? 0;

@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { buildSwissTorikumi } from "@/engine/matchmaking/SwissAlgorithm";
 import { mockRikishi, makeMockBasho } from "@tests/unit/engine/utils";
 import type { Rikishi } from "@/engine/types/rikishi";
+import type { Rank } from "@/engine/types/banzuke";
 
 /**
  * Torikumi-realism audit Fix 4b — kore-yori sanyaku density. The elite block
@@ -13,10 +14,10 @@ import type { Rikishi } from "@/engine/types/rikishi";
  * Red until the block widens.
  */
 
-function mk(id: string, rank: string, rankNumber: number, side: "east" | "west", wins: number): Rikishi {
+function mk(id: string, rank: Rank, rankNumber: number, side: "east" | "west", wins: number): Rikishi {
   return mockRikishi(id, {
     division: "makuuchi",
-    rank: rank as never,
+    rank,
     rankNumber,
     side,
   });

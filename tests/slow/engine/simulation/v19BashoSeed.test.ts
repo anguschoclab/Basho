@@ -24,7 +24,9 @@ describe("S5-4 — AutoSim bashoSeed uniqueness", () => {
       duration: { type: "basho", count: 2 },
       verbosity: "minimal",
       stopConditions: [],
-    } as never);
+      delegationPolicy: "balanced",
+      observerMode: true,
+    });
     expect(seeds).toHaveLength(2);
     expect(new Set(seeds).size).toBe(2);
     vi.doUnmock("@/engine/simulation/TournamentSimulator");
