@@ -4,6 +4,18 @@
  * Performance regression gate — compares the current benchmark run
  * against a committed baseline and fails on >15% degradation.
  *
+ * The comparison is hardware-normalized: GitHub's ubuntu-latest fleet is
+ * heterogeneous, and measured S3_year p50 spread across identical code is
+ * +43% between job draws (9002ms-12878ms, 4 samples, 2026-12-19), while the
+ * within-job S3/S2 ratio spread is only +7.8% — machine speed inflates all
+ * scenarios proportionally. Comparing absolute wall-clock against a
+ * 15% threshold false-fails on runner draw alone, so the gate compares
+ * the S3_year/S2_weekly ratio instead. Consequence: a regression that
+ * inflates the shared daily-tick cost proportionally in both scenarios
+ * cancels in the ratio — scenario-specific regressions (yearly phases,
+ * basho, banzuke) do not. Hot-path shared costs are guarded by the
+ * tests/perf unit suite instead.
+ *
  * Run: npx tsx scripts/perf-gate-check.ts
  *
  * If docs/audit/perf-baseline.json is missing, seeds it from the
@@ -21,6 +33,7 @@ const BASELINE_PATH = join(__dirname, "..", "..", "docs", "audit", "perf-baselin
 const CURRENT_PATH = join(__dirname, "..", "..", "docs", "audit", "perf-current.json");
 const THRESHOLD = 0.15;
 const SCENARIO = "S3_year";
+const REFERENCE_SCENARIO = "S2_weekly";
 
 /**
  * Wall-clock comparisons are only meaningful between the same hardware.
@@ -72,15 +85,39 @@ export function checkRegression(
     };
   }
 
-  const degradation = (currentS3.p50_ms - baselineS3.p50_ms) / baselineS3.p50_ms;
-  const p99Degradation = (currentS3.p99_ms - baselineS3.p99_ms) / baselineS3.p99_ms;
+  const baselineS2 = baseline.results.find((r) => r.scenario === REFERENCE_SCENARIO);
+  const currentS2 = current.results.find((r) => r.scenario === REFERENCE_SCENARIO);
+
+  if (!baselineS2 || !currentS2 || baselineS2.p50_ms === 0 || currentS2.p50_ms === 0) {
+    return {
+      passed: true,
+      degradation: 0,
+      p99Degradation: 0,
+      message: `${REFERENCE_SCENARIO} reference missing in ${!baselineS2 ? "baseline" : !currentS2 ? "current" : "neither"} — cannot hardware-normalize, skipping regression check`,
+    };
+  }
+
+  // Hardware-normalized comparison: machine speed inflates every scenario
+  // proportionally, so the S3/S2 ratio cancels the runner-draw noise that
+  // dominates absolute wall-clock on shared CI hardware (+43% measured
+  // absolute spread vs +7.8% ratio spread on identical code).
+  const baselineRatio = baselineS3.p50_ms / baselineS2.p50_ms;
+  const currentRatio = currentS3.p50_ms / currentS2.p50_ms;
+  const degradation = (currentRatio - baselineRatio) / baselineRatio;
+  const baselineP99Ratio = baselineS3.p99_ms / baselineS2.p99_ms;
+  const currentP99Ratio = currentS3.p99_ms / currentS2.p99_ms;
+  const p99Degradation = (currentP99Ratio - baselineP99Ratio) / baselineP99Ratio;
+
+  const detail =
+    `S3/S2 ratio ${currentRatio.toFixed(2)} vs baseline ${baselineRatio.toFixed(2)} ` +
+    `(absolute S3 p50: ${currentS3.p50_ms}ms vs ${baselineS3.p50_ms}ms)`;
 
   if (degradation > threshold) {
     return {
       passed: false,
       degradation,
       p99Degradation,
-      message: `Performance regression: S3 p50 degraded by ${(degradation * 100).toFixed(1)}% (baseline: ${baselineS3.p50_ms}ms, current: ${currentS3.p50_ms}ms)`,
+      message: `Performance regression: normalized S3 p50 degraded by ${(degradation * 100).toFixed(1)}% — ${detail}`,
     };
   }
 
@@ -89,7 +126,7 @@ export function checkRegression(
       passed: false,
       degradation,
       p99Degradation,
-      message: `Performance regression: S3 p99 degraded by ${(p99Degradation * 100).toFixed(1)}% (baseline: ${baselineS3.p99_ms}ms, current: ${currentS3.p99_ms}ms)`,
+      message: `Performance regression: normalized S3 p99 degraded by ${(p99Degradation * 100).toFixed(1)}% — ${detail}`,
     };
   }
 
@@ -97,7 +134,7 @@ export function checkRegression(
     passed: true,
     degradation,
     p99Degradation,
-    message: `S3 p50: ${currentS3.p50_ms}ms (baseline: ${baselineS3.p50_ms}ms, degradation: ${(degradation * 100).toFixed(1)}%) | p99: ${currentS3.p99_ms}ms (baseline: ${baselineS3.p99_ms}ms, degradation: ${(p99Degradation * 100).toFixed(1)}%)`,
+    message: `${detail} | normalized p50 degradation: ${(degradation * 100).toFixed(1)}%, p99: ${(p99Degradation * 100).toFixed(1)}%`,
   };
 }
 

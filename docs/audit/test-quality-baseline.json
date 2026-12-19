@@ -29921,7 +29921,7 @@
       "argumentCheckedInvocation": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 26,
+      "expectCalls": 34,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
