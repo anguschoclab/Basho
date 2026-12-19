@@ -558,3 +558,148 @@ Resolved items:
 3. **Roster distribution healthy end-state**: med 12, p25 7-8, p75 18 — a realistic spread with a tail of small stables rather than systemic collapse.
 
 The demographic replacement / succession-closure investigation that began with "9 of 12 closures are succession_no_heir" is now fully closed: succession machinery correct, heir loans firing, foreign slots clean, academy pipeline live and demand-coupled, population equilibrium realistic, league churn realistic.
+
+### Engagement reconciliation — the D3 workstream executed (2026-12-19)
+
+The deferred-economy workstream (backlog D3) has now been executed end-to-end as a
+measurement-driven repair series. Each repair was validated with paired-seed
+measurement before landing; this section records the final state and the full
+25-year paired validation.
+
+#### What was repaired, in causal order
+
+**1. Retirement-cadence mechanism defect (the frozen-metabolism root cause).**
+`checkRetirement`'s rng was keyed `retirement::{id}::{year}` — year only — so each
+rikishi drew ONE effective Bernoulli lottery per year regardless of the weekly
+evaluation cadence, and the draw was a fixed lottery for the whole year. Repaired
+to week-salted draws with explicit annual→weekly hazard conversion
+(`1-(1-H)^(1/52)`), and the hazard constants re-expressed as the annual rates
+their own documentation always intended. Measured (tick-faithful probe, 3-yr
+window): attrition 26.3 → **49.3/yr** (~7.5% of ~660 actives — real-world band
+floor met), composition correctly youth-dominant. (commit `e63e1b62a`)
+
+**2. The sekitori inversion (economy).** In-vivo measurement showed the first
+sekitori DEEPENED a weak stable's bleed (−47.5k/wk marginal) because the heya
+absorbed full attendant/facility overhead while the sekitori's salary bypassed it.
+Repaired per real-world cost structure: sekitori overhead reduced to the heya's
+true marginal cost (juryo 350k→100k, maegashira 600k→150k monthly; sanyaku+
+prestige costs preserved), plus a floor lift for hopeless stables (koenkai
+none/weak band income + low-rank subsidy uplift) after Lever-A-only measurement
+proved it necessary. In-vivo: 0-sekitori median bleed −152k→−87k/wk (runway
+~1.9y→~3.3y — development-time viable), 1-sek −140k→−66k, the 2-sekitori positive
+crossover PRESERVED (+75k→+308k) exactly as the guardrail required.
+(commit `37b8e834f`)
+
+**3. The succession funnel (the closure epidemic's proximate cause).** Autopsy
+measurement showed every closure was forced-early, decomposing into
+insolvency-masked closures (deeply negative-funds stables dying as
+`succession_no_heir` because the loan ladder only engaged at the age cliff) and
+viable age-cliff heirless closures. Repairs: heir-loan engagement extended to
+board-mandated exits, donor-depth protection made symmetric, founding-equilibrium
+floor saturation implemented as long documented. Paired 10-yr diagnostic:
+succession_no_heir closures 7→3, trustees 2→**0** (zombie path eliminated —
+heir-share 24/24), `trigger_board=6` confirmed in vivo. (commit `e0fcfba15`)
+
+**4. The welfare sanction trap (the closure epidemic's root cause).** The decisive
+discovery of the engagement: welfare risk was a pure integrator — the only
+downward channel required literally zero injury pressure, a near-never state in a
+contact sport. Measured pre-repair: **0% exit rate** across 18 episodes, league
+prevalence ratcheting 20%→40%→56% in three years, and the poverty hypothesis
+refuted (a ¥257M/recovery-79 stable trapped identically). Since persistently
+sanctioned stables are unrescuable BY DESIGN, this was the effective closure
+conveyor underneath everything else. Repaired with downward-only mean reversion
+(10%/week toward a healthy baseline of 12, scaling with excess). Verified:
+prevalence equilibrates at ~10–12%, exit episodes resolve at 16–42 weeks (the
+real-world Miyagino cadence), sanctioned stable-years 195→49 per decade. Residual
+deep-poverty non-exiters are institutionally correct doom-loop outcomes, not trap
+artifacts. (commit `17b529b6a`)
+
+**5. Mega-stable capacity decay.** Merger capacity was a permanent lump elevation.
+Replaced with per-man slot tracking (`absorbedRikishiIds`); effective target =
+immutable base + absorbed men still present. Decay is automatic through roster
+stripping, verified in vivo (Oshima 22→20, Isenoumi 18→17). The measurement also
+reframed the problem: absorber rosters overshoot targets so massively at merger
+time that the elevation never bound as a recruitment driver — the visible 30+
+concentrations were driven by transfer volume + ungated academy/talent-pool
+intake. The academy half of that bypass was subsequently repaired by coupling
+NPC graduation to rosterTarget headroom (`c46643d28`). (commits `82e22e8aa`,
+`c46643d28`)
+
+**6. Sanyo advisory — audit claim REFUTED.** The audit's "the grace appears
+unused" was an early-window artifact. 10-yr registry-diff measurement: **23 sanyo
+entries, 100% funnel conversion** — every 65+ eligible exit produced an advisory
+entry; live population equilibrates at ~20 concurrent advisors; the expiry sweep
+fires in vivo (18 completions, first wave exactly 5 years after the entry wave).
+No repair needed. (commit `95cb9a9fd`)
+
+#### Full 25-year paired validation (seed sim-25yr-diagnostic-v2)
+
+Same-seed before/after: pre-engagement `229423c51` vs post-repair HEAD.
+
+Same-seed paired run, pre-engagement `229423c51` vs post-repair HEAD,
+`diagnostic-25yr-sim.ts` full 25 years (batch harness; see the harness-validity
+note — within-harness pairing is the valid comparison). Benign artifact: the
+harness double-snapshots one year-boundary (2038 appears twice in both runs);
+symmetric and comparison-neutral.
+
+| metric (24yr window) | before | after | verdict |
+|---|---|---|---|
+| closures total | **21** (succession 19 / financial 2) | **9** (succession 5 / financial 4) | 0.9 → 0.4/yr, real-world band is ~0.2–0.3/yr — epidemic repaired; residual composition correct (balanced, properly reclassified) |
+| league contraction | 45 → **37** mid-run (recovers only via foundings) | holds **44–46 throughout** | integrity restored |
+| insolvent heyas, endstate | **13** | **0** (zero negative-funds heyas) | starvation repaired |
+| active population | 699 → **972** and inflating | 704 → **~506**, stabilized | inflationary non-equilibrium → convergence |
+| population shape, endstate | jonokuchi **406** + jonidan 240 = 66% bottom-two divisions | mk 41 / ju 28 / ms 118 / sd 153 / jd 107 / jk 59 | before: structurally deformed swamp; after: essentially the real-world pyramid |
+| rosterMax | inflates to **82**, persists | peaks 49 in year 3, decays to **25** | concentration mean-reverts (Commit-9 decay + academy coupling working as designed) |
+| rosterMedian | 15 → 20 (rising) | 15 → 9 | thin side of realistic — see residuals |
+| avgFunds endstate | ¥38M (min −3.5M) | ¥91M (min **0.0M**) | healthy, arguably rich — see residuals |
+| engine errors / foreign violations / yokozuna-vacant basho | 0 / 0 / 0 | 0 / 0 / 0 | integrity holds in both; D1 stays resolved |
+| retirement metabolism (batch) | 19/yr yrs 1-3, inflating to ~100 by 2049 | 38/yr yrs 1-3, stable ~50-55 mid-run | per-capita endstate: before 10.1%, after 10.9% — the repair is composition + timing, not volume inflation |
+| kimarite (last-5yr all-division) | hatakikomi 19.6% / yorikiri 10.3% | hatakikomi 18.3% / yorikiri 8.7% | **inversion untouched — orthogonal system, Phase 4 scope** (targets ~7% / ~28-30%) |
+
+
+
+#### Harness-validity note (batch vs tick)
+
+The batch harness (`runAutoSim`/`simulateEntireBasho`) was verified against the
+tick-faithful path on the same seed and window: batch runs ~38/yr realized
+retirements vs tick-faithful 42.3/yr — a ~10% compression, consistent with the
+structural finding that `simulateDay` is bout-only: no `advanceOneDay`, no daily
+micro phases inside the 90 basho days per year (~25% of calendar time), so every
+daily-micro-driven channel (welfare incident pressure, sponsor/drama events,
+weekly-gate cadence) runs slightly cold. Within-harness paired comparisons (as
+used throughout this workstream) are valid; absolute batch rates read ~10%
+below player-experienced reality. No evidence of qualitative divergence —
+composition, ordering, and direction all match.
+
+#### Residuals honestly carried forward
+
+1. **Kimarite inversion — the dominant remaining realism gap** (Phase 4 scope,
+   item 6b). Hatakikomi 18.3% vs real ~7% (2.6× hot), yorikiri 8.7% vs real
+   ~29.6% (3.4× cold), unchanged by the economic work. The diagnostic evidence
+   eliminates two of three hypothesized levers: power archetypes (oshi+yotsu)
+   hold 55–58% of the active population in BOTH runs, so generation-time
+   distribution is not the driver; and the monthly drift logic only ever
+   reassigns TOWARD oshi/yotsu (`archetypeDrift.ts` never drifts anyone into
+   defensive/trickster), so development drift pushes the wrong direction to be
+   the cause. The evidence points at the physics/classification layer —
+   rope-work outcomes or the kimarite selection weighting — which Phase 4
+   should measure first.
+2. **Population equilibrium undershoot**: ~506 stabilized vs in-game target
+   ~530 (intake ~48/yr total vs attrition ~52/yr in the late window — note the
+   diagnostic's `debutsThisYear` counts only formal maezumo debuts, not total
+   intake; controller backfill channels supply the rest). Slight undershoot,
+   stable not collapsing — a calibration question for the demographic-funnel
+   workstream, not a regression (the alternative on record is inflationary
+   non-equilibrium).
+3. **Roster median 9** — thin side of realistic (real-world small stables run
+   4–10, so within the band's edge, but the distribution center has drifted
+   low). Same workstream as the undershoot.
+4. **Late-run wealth accumulation** (avgFunds ¥91M, zero insolvency by the
+   2040s): the early/mid-game tension is intact (1–5 insolvent/yr in the
+   player-relevant first decade), but long-run NPC compounding may be too
+   forgiving. A soft watch-item for economy tuning, not a defect — chronic
+   insolvency was the disease; the cure overshooting into affluence at the
+   20-year horizon is the better failure mode but worth a future pass.
+5. **Batch-harness compression** (~10% cold on daily-driven channels): noted
+   for measurement interpretation; not a player-facing defect.
+

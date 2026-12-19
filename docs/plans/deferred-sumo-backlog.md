@@ -13,39 +13,6 @@ different repo and were intentionally ignored.
 
 ## Open deferred items
 
-### D3 — Economy/intake long-run balance 🔶 OPEN (previously only "addressed")
-
-The 2026-11-29 grant increase (`JSA_STABLE_WEEKLY_GRANT` 50k → 120k) improved
-the small-stable structural deficit, but it did **not** close the broader
-long-run economy/intake workstream.
-
-Measured evidence now available:
-
-- Paired 5-year diagnostic (2026-12-03, pre-cultural `186bf1c6b` vs merged
-  cultural tip `4994c8dd8`) was byte-identical, proving the warnings are
-  pre-existing and culture-neutral: insolvency counts 7→16→16→15 across
-  2026–2029, average funds declining ¥16.5M→¥12.1M, worst-heya minimum
-  −¥15.4M.
-- The attendance-era full 25-year diagnostic completed through 2049 with
-  **zero captured engine errors**, but still showed chronic economic/intake
-  residuals: early 15→23 insolvent heyas, a persistent later band of roughly
-  5–14 insolvent heyas/year, 9 cumulative closures by 2049 of which 8 were
-  `succession_no_heir` versus 1 financial-insolvency closure, active rikishi
-  population drift 691→593, and 16 foreign-slot bypasses.
-- Multi-sekitori stables appear in the insolvent set, so this is not solely a
-  small-stable problem.
-
-Scope when picked up:
-
-1. Explain and rebalance the income-side starvation trajectory rather than
-   merely raising grants again.
-2. Investigate the `succession_no_heir` funnel separately from cash
-   insolvency.
-3. Triage foreign-slot bypasses and related intake/sekitori calibration
-   residuals in the same economy/intake pass.
-4. Re-run the full 25-year diagnostic after any fix; use paired pre/post
-   seeds to separate real improvement from noise.
-
 ### D4 — Engine worker bundle weight reduction ⏸ OPEN (cap re-baselined as interim)
 
 `engine.worker` is a fully self-contained bundling of the static engine. It
@@ -181,6 +148,37 @@ Compatibility remains folklore-only, bounded, anti-farmed, pair-scoped rather
 than O(N²), and dominated by shared experience. Regression coverage lives in
 `tests/unit/engine/uranai/culturalInteractions.test.ts` and
 `tests/unit/engine/uranai/staffServiceResponses.test.ts`.
+
+### D3 — Economy/intake long-run balance ✅ RESOLVED 2026-12-19
+
+Resolved as a measurement-driven repair series, each step paired-seed validated
+(full detail in `docs/audit/heya-economy-structural-analysis.md`, engagement
+reconciliation section):
+
+1. **Income-side starvation** — sekitori overhead reduced to true marginal
+   cost plus hopeless-stable floor lift (`37b8e834f`). In-vivo 0-sekitori
+   median bleed −152k→−87k/wk, runway ~1.9y→~3.3y, 2-sekitori positive
+   crossover preserved.
+2. **`succession_no_heir` funnel** — heir-loan engagement extended to
+   board-mandated exits + founding-floor saturation (`e0fcfba15`); then the
+   root cause — the welfare sanction trap, a zero-exit integrator — repaired
+   with mean reversion (`17b529b6a`). Sanction prevalence equilibrates
+   ~10–12% with exits at real-world months-cadence.
+3. **Foreign-slot bypasses** — verified clean (grandfathered post-merger
+   rosters are legal by design); zero violations across the full 25-year
+   validation in both pre- and post-repair runs.
+4. **Full 25-year paired re-run** (seed sim-25yr-diagnostic-v2,
+   pre-engagement `229423c51` vs post-repair HEAD): closures 21 → **9**
+   (0.9 → 0.4/yr, real-world band ~0.2–0.3/yr; composition correctly
+   balanced succession/financial); league holds 44–46 heyas throughout vs
+   contraction to 38 before; endstate insolvency **13 → 0**; population
+   stops inflating (699→972 deformed) and converges to a stabilized ~506
+   with an essentially real-world-shaped division pyramid; rosterMax decays
+   45→25 vs inflating to 82 before; zero engine errors in 25 years.
+
+Residuals documented in the audit doc (not D3 scope): the kimarite inversion
+(item 6b), the slight population undershoot vs in-game target, and late-run
+NPC wealth accumulation as a soft watch-item.
 
 ## 2026-12-05 verification-tier sweep (e2e + acceptance)
 
