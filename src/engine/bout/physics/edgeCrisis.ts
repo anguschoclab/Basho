@@ -36,6 +36,7 @@ import type {
   EdgeCrisisState,
 } from "@/engine/types/combat-spatial";
 import { tawaraBounceResistance, classifyEdgeExitKimarite } from "@/engine/bout/boutSpatial";
+import { bumpEndingDiag } from "@/engine/bout/boutEndingDiag";
 import { CLOCK_MULTIPLIER } from "@/constants/engine/physics";
 import type { InjuryBodyArea, InjurySeverity } from "@/engine/health/BodyDefinitions";
 
@@ -46,6 +47,8 @@ export function buildEdgeCrisis(
   prev: "push_battle" | "belt_battle",
   st: EngineStateV2
 ): Extract<CombatPhase, { tag: "edge_crisis" }> {
+  bumpEndingDiag("crisis_entered");
+  bumpEndingDiag(prev === "belt_battle" ? "crisis_from_belt" : "crisis_from_push");
   const opponentPressure = crisisSide === "east" ? push.westMomentum : push.eastMomentum;
 
   // Compute initial tawaraToePosition from how far foot is past edge threshold
@@ -131,6 +134,7 @@ export function tickEdgeCrisis(
   });
 
   if (didEscape) {
+    bumpEndingDiag("crisis_escaped");
     restorePhaseAfterEscape(st, crisis, prev, boutLog);
     return { escaped: true };
   }

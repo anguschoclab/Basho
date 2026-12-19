@@ -18,6 +18,7 @@
 import type { SeededRNG } from "@/engine/core/rng";
 import type { KimariteId } from "@/engine/types/combat";
 import { KIMARITE_FREQUENCY_TARGETS } from "@/constants/engine/kimariteFrequencies";
+import { bumpEndingDiag } from "@/engine/bout/boutEndingDiag";
 
 /** A candidate technique and a plausibility multiplier on its real share. */
 type Candidate = [KimariteId, number];
@@ -185,6 +186,7 @@ export function pickTerminalKimarite(
  * Push-side boundary exit classification (no belt grip at resolution).
  */
 export function classifyPushExitKimarite(rng: SeededRNG): KimariteId {
+  bumpEndingDiag("push_exit");
   return pickTerminalKimarite(rng, PUSH_EXIT_CANDIDATES);
 }
 
@@ -192,6 +194,7 @@ export function classifyPushExitKimarite(rng: SeededRNG): KimariteId {
  * Belt-side boundary exit classification (winner held a belt grip).
  */
 export function classifyBeltExitKimarite(rng: SeededRNG): KimariteId {
+  bumpEndingDiag("belt_exit");
   return pickTerminalKimarite(rng, BELT_EXIT_CANDIDATES);
 }
 
@@ -211,6 +214,7 @@ export function classifyPushFallKimarite(
         ["katasukashi", 1.8],
       ])
     : undefined;
+  bumpEndingDiag("push_fall");
   return pickTerminalKimarite(rng, PUSH_FALL_CANDIDATES, extra);
 }
 
@@ -254,5 +258,6 @@ export function classifyBeltFallKimariteV2(
     // utchari — the edge-reversal — is mostly a desperation counter.
     extra.set("utchari", 30);
   }
+  bumpEndingDiag("belt_fall");
   return pickTerminalKimarite(rng, candidates, extra);
 }
