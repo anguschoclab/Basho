@@ -36,6 +36,8 @@ import {
   FACILITY_NUTRITION_QUALITY_BASE,
   FACILITY_NUTRITION_DIVISOR,
   SCANDAL_WELFARE_THRESHOLD,
+  WELFARE_RISK_HEALTHY_BASELINE,
+  WELFARE_REGRESSION_RATE,
   WELFARE_SCANDAL_SYNERGY_BONUS,
   WELFARE_HEALTHY_DRIFT_REDUCTION,
 } from "@/constants/engine/welfare";
@@ -202,6 +204,22 @@ export function calculateWeeklyWelfareDelta(
   if ((heya.scandalScore ?? 0) >= SCANDAL_WELFARE_THRESHOLD) {
     delta += WELFARE_SCANDAL_SYNERGY_BONUS;
     reasons.push("scandal_synergy+2");
+  }
+
+  // Mean reversion (Downward) — institutional memory decays: risk tracks
+  // current conditions instead of integrating everything that ever happened.
+  // Pulls only downward toward the healthy baseline, never pushes a clean
+  // stable back up. Scales with the excess, so sanction-depth risk falls
+  // fast while near-normal operations barely move — sanction cleanup resolves
+  // on the real-world months scale rather than never (probe-sanction-trap:
+  // 0% exit rate pre-repair).
+  if (state.welfareRisk > WELFARE_RISK_HEALTHY_BASELINE) {
+    const regression = Math.max(
+      1,
+      Math.round((state.welfareRisk - WELFARE_RISK_HEALTHY_BASELINE) * WELFARE_REGRESSION_RATE)
+    );
+    delta -= regression;
+    reasons.push(`regression-${regression}`);
   }
 
   // Health Drift (Downward)

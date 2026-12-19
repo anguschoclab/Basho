@@ -33,11 +33,14 @@ import {
   FACILITY_NUTRITION_QUALITY_BASE,
   FACILITY_NUTRITION_DIVISOR,
   SCANDAL_WELFARE_THRESHOLD,
+  WELFARE_RISK_HEALTHY_BASELINE,
 } from "@/constants/engine/welfare";
 
 function makeWelfareState(overrides: Partial<WelfareState> = {}): WelfareState {
   return {
-    welfareRisk: 30,
+    // Exactly at the healthy baseline the mean-reversion regression is zero —
+    // channel tests below stay isolated measurements of their own channel.
+    welfareRisk: WELFARE_RISK_HEALTHY_BASELINE,
     activeDiet: "maintenance",
     complianceState: "compliant",
     weeksInState: 0,
@@ -491,5 +494,81 @@ describe("calculateWeeklyWelfareDelta", () => {
       WELFARE_DELTA_MAX
     );
     expect(result.delta).toBe(pressureComponent + WELFARE_SERIOUS_INJURY_BONUS);
+  });
+});
+
+describe("welfare risk mean-reversion (Commit 8b — sanction-trap repair)", () => {
+  // Measured defect (probe-sanction-trap, 10yr batch harness): welfare risk is
+  // a one-way integrator — injuries are constant in sumo so the healthy-drift
+  // condition (literally zero pressure) almost never fires, and every stable
+  // ratchets toward sanction. 18 sanction episodes measured, ZERO exits; risk
+  // pinned 90-100 even for a 257M-funds/recovery-79 stable. Institutional
+  // memory must decay: risk tracks CURRENT conditions, not the integral of
+  // everything that ever happened.
+
+  function normalizeFixture(injuredSev: "moderate" | null): {
+    world: WorldState;
+    heya: Heya;
+  } {
+    // Post-crisis stable in cleanup: 6 men, nobody pushed hard, one lingering
+    // moderate injury — the realistic background state of a stable that has
+    // stopped bleeding. Small roster -> zero injury allowance -> pressure > 0,
+    // so the pre-repair healthy drift NEVER fires for this fixture.
+    const roster = Array.from({ length: 6 }, (_, i) =>
+      mockRikishi(`r${i}`, {
+        heyaId: "h1",
+        injured: i === 0 && injuredSev !== null,
+        injuryStatus:
+          i === 0 && injuredSev !== null
+            ? { isInjured: true, severity: injuredSev, type: "strain", weeksRemaining: 8 }
+            : undefined,
+      })
+    );
+    const { world, heya } = setupHeya("h1", roster);
+    world.training.heyaStates = new Map([["h1", makeTrainingState("h1")]]);
+    return { world, heya };
+  }
+
+  it("regresses downward at high risk even with background injury pressure", () => {
+    const { world, heya } = normalizeFixture("moderate");
+    const state = makeWelfareState({ welfareRisk: 90 });
+    const result = calculateWeeklyWelfareDelta(world, heya, state);
+    // Mean reversion: the regression component must exist and pull risk down
+    // despite the lingering injury — pre-repair the only downward channel
+    // (healthy drift) requires literally zero pressure and never fires here.
+    expect(result.reasons.some((r) => r.startsWith("regression-"))).toBe(true);
+  });
+
+  it("does not regress upward when risk is already at/below the healthy baseline", () => {
+    const { world, heya } = normalizeFixture("moderate");
+    const state = makeWelfareState({ welfareRisk: 10 });
+    const result = calculateWeeklyWelfareDelta(world, heya, state);
+    expect(result.reasons.some((r) => r.startsWith("regression+"))).toBe(false);
+  });
+
+  it("post-crisis trajectory: falls from sanction depth toward the lift window within half a year", () => {
+    // Iterate the weekly update as the phase does — a sanctioned stable that
+    // has normalized operations should approach the SANCTION_LIFT window
+    // (risk <= 45) in roughly a quarter to half a year, matching the
+    // real-world months-scale cleanup cadence (Miyagino precedent), not the
+    // measured 95-406 week zombie state.
+    const { world, heya } = normalizeFixture("moderate");
+    const state = makeWelfareState({ welfareRisk: 85 });
+    let risk = state.welfareRisk;
+    for (let w = 0; w < 26; w++) {
+      state.welfareRisk = risk;
+      const { delta } = calculateWeeklyWelfareDelta(world, heya, state);
+      risk = Math.max(0, Math.min(100, risk + delta));
+    }
+    expect(risk).toBeLessThanOrEqual(45);
+  });
+
+  it("regression scales with excess risk — deeper crisis decays faster", () => {
+    const { world, heya } = normalizeFixture(null);
+    const high = calculateWeeklyWelfareDelta(world, heya, makeWelfareState({ welfareRisk: 90 }));
+    const mid = calculateWeeklyWelfareDelta(world, heya, makeWelfareState({ welfareRisk: 55 }));
+    // Both fixtures identical except starting risk: the high-risk delta must
+    // be strictly more negative than the mid-risk one.
+    expect(high.delta).toBeLessThan(mid.delta);
   });
 });

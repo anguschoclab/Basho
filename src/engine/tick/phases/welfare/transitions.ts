@@ -42,6 +42,21 @@ import {
   SANCTION_LIFT_WEEKS_THRESHOLD,
 } from "@/constants/engine/welfare";
 
+/**
+ * Diagnostic funnel counters for the sanction lifecycle — the same
+ * instrumentation pattern as HEIRLOAN_DIAG in legacy/heirLoans.ts. Purely
+ * observational (no feedback into simulation logic, so determinism is
+ * unaffected); accumulates across the process lifetime, so consumers should
+ * treat values as monotonic counts, not per-run figures.
+ *
+ *   `sanctioned_entries`  stables entering the sanctioned state
+ *   `sanctions_lifted`    stables exiting sanctioned back to watch (cleanup)
+ */
+export const WELFARE_DIAG: Record<string, number> = {};
+function diag(key: string, n = 1): void {
+  WELFARE_DIAG[key] = (WELFARE_DIAG[key] ?? 0) + n;
+}
+
 function applyGovernanceHeadlineAndPressure(
   world: WorldState,
   heyaId: string,
@@ -251,6 +266,7 @@ export function transitionToSanctioned(
   collectedHeadlines: MediaHeadline[]
 ): void {
   setComplianceStatePure(state, "sanctioned");
+  diag("sanctioned_entries");
   const fineYen = SANCTION_FINE_YEN;
   state.sanctions = {
     recruitmentFreezeWeeks: RECRUITMENT_FREEZE_WEEKS,
@@ -307,6 +323,7 @@ export function handleSanctionedTransition(
   ) {
     setComplianceStatePure(state, "watch");
     state.sanctions = undefined;
+    diag("sanctions_lifted");
     builder.logEvent(
       "WELFARE_COMPLIANCE",
       "welfare",

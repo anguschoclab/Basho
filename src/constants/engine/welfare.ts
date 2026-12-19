@@ -51,6 +51,28 @@ export const INJURY_PRESSURE_MINOR = 2;
 export const WELFARE_PRESSURE_DIVISOR = 3;
 export const WELFARE_DELTA_MAX = 12;
 
+// Mean reversion — welfare risk tracks CURRENT conditions rather than
+// integrating history forever. Without regression the process is a one-way
+// ratchet: injuries are constant in sumo, the healthy-drift condition
+// (literally zero pressure) almost never fires, and every stable ratchets
+// toward sanction with no way back (probe-sanction-trap, Commit 8b: 18
+// episodes, ZERO exits, risk pinned 90-100 even for a 257M/recovery-79
+// stable; 56% of the league sanctioned by year 3). The regression pulls
+// risk toward the healthy baseline at 10%/week of the excess — deep crisis
+// decays fast, near-normal operations barely move. Equilibrium for a
+// normalized stable lands ~42-52 (typical background injury input), so
+// sanction cleanup resolves in a realistic quarter-to-half-year instead of
+// never — while sustained negligence still pins risk high because inputs
+// exceed the regression. Tuned in iteration 2: the initial 6%/20 left
+// the equilibrium for a typical sanctioned stable (inputs +3-4/week from
+// injuries, austerity diet, poor facilities) at 70-87 — ABOVE the 45 lift
+// threshold, so episodes still never resolved (probe: zero stable-years ever
+// sampled at/below 45 even post-repair). At 10%/12 the same inputs
+// equilibrate at 42-52 — exits become achievable in quiet windows while
+// genuine negligence (sustained +5/week or worse) still pins risk high.
+export const WELFARE_RISK_HEALTHY_BASELINE = 12;
+export const WELFARE_REGRESSION_RATE = 0.1;
+
 // Welfare modifiers
 export const WELFARE_SERIOUS_INJURY_BONUS = 2;
 export const WELFARE_AUSTERITY_DIET_BONUS = 2;
