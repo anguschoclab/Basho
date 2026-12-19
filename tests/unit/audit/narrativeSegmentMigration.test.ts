@@ -41,10 +41,9 @@ const LEGACY_FLAT_FIELDS = NARRATIVE_FIELDS;
 type NarrativeSegmentShape = Partial<Record<(typeof NARRATIVE_FIELDS)[number], unknown>>;
 
 function narrativeSegment(world: WorldState): NarrativeSegmentShape | undefined {
-  // Compile-safe pre-migration access: world.narrative does not exist until
-  // the type surgery lands, but the contract must remain typecheck-green
-  // while RED so the only intended breakage is the failing assertion itself.
-  return (world as unknown as { narrative?: NarrativeSegmentShape }).narrative;
+  // The segment type surgery has landed; reflective access keeps this audit
+  // coupled to key presence rather than the static type.
+  return Reflect.get(world, "narrative");
 }
 
 describe("WorldState narrative segment — structural contract", () => {

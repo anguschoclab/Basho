@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import type { PbpLine } from "@/engine/bout/boutNarrative";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
 import type { BoutResult } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 
@@ -29,14 +29,12 @@ function makeWorld(
   east: ReturnType<typeof mockRikishi>,
   west: ReturnType<typeof mockRikishi>
 ): WorldState {
-  return {
-    competition: {},
-    narrative: { events: { version: "1.0.0" as const, log: [], dedupe: {} } },
+  return makeMockWorld({
     rikishi: new Map([
       ["r1", east],
       ["r2", west],
     ]),
-  } as unknown as WorldState;
+  });
 }
 
 function getLines(result: BoutResult): PbpLine[] {

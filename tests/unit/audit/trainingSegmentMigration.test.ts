@@ -39,10 +39,9 @@ const LEGACY_FLAT_FIELDS = [
 type TrainingSegmentShape = Partial<Record<(typeof TRAINING_FIELDS)[number], unknown>>;
 
 function trainingSegment(world: WorldState): TrainingSegmentShape | undefined {
-  // Compile-safe pre-migration access: world.training does not exist until
-  // the type surgery lands, but the contract must remain typecheck-green
-  // while RED so the only intended breakage is the failing assertion itself.
-  return (world as unknown as { training?: TrainingSegmentShape }).training;
+  // The segment type surgery has landed; reflective access keeps this audit
+  // coupled to key presence rather than the static type.
+  return Reflect.get(world, "training");
 }
 
 describe("WorldState training segment — structural contract", () => {

@@ -18,7 +18,6 @@ const TESTS_DIR = join(SRC, "..", "tests");
  * test file defining a local entity factory fails.
  */
 const ALLOWED_LOCAL_FACTORIES = new Set([
-  "unit/audit/rngDeterminism.test.ts",
   "unit/audit/saveLoadIntegrity.test.ts",
   "unit/components/ExhibitionBout.test.tsx",
   "unit/components/basho/BoutCard.test.tsx",
@@ -104,7 +103,6 @@ const ALLOWED_LOCAL_FACTORIES = new Set([
   "unit/engine/queries.updateHeyaInWorld.test.ts",
   "unit/engine/schedule/kyujoFilter.test.ts",
 
-  "unit/engine/stateImpact.metadata.test.ts",
   "unit/engine/systems/bookmark/BookmarkService.test.ts",
   "unit/engine/systems/generation/initializeBasho.test.ts",
   "unit/engine/systems/legacy/BloodlineService.test.ts",
@@ -134,7 +132,6 @@ const ALLOWED_LOCAL_FACTORIES = new Set([
   "unit/hooks/useTrainingProfile.test.tsx",
   "unit/pages/Dashboard.succession.test.tsx",
   "unit/pages/EconomyPage.test.tsx",
-  "unit/pages/HistoryDashboard.retiredSummary.test.tsx",
   "unit/pages/HistoryDashboard.test.tsx",
   "unit/pages/HistoryPage.test.tsx",
   "unit/pages/InjuryRecoveryPage.domainsGate.test.tsx",

@@ -27,9 +27,9 @@ function makePreview(): BoutPreviewUI {
     day: 5,
     eastRikishi: makeRikishi("r1", "Eastone"),
     westRikishi: makeRikishi("r2", "Westone"),
-    h2hReport: { aWins: 1, bWins: 1, totalMeetings: 2, recentMeetings: [] },
+    h2hReport: { aId: "r1", bId: "r2", aWins: 1, bWins: 1, totalMeetings: 2, recentMeetings: [] },
     rivalryHeat: 0,
-  } as unknown as BoutPreviewUI;
+  };
 }
 
 function setWorkerBusy(busy: boolean) {

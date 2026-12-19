@@ -60,10 +60,9 @@ const LEGACY_FLAT_FIELDS = [
 type CompetitionSegmentShape = Partial<Record<(typeof COMPETITION_FIELDS)[number], unknown>>;
 
 function competitionSegment(world: WorldState): CompetitionSegmentShape | undefined {
-  // Compile-safe pre-migration access: world.competition does not exist until
-  // the type surgery lands, but the contract must remain typecheck-green
-  // while RED so the only intended breakage is the failing assertion itself.
-  return (world as unknown as { competition?: CompetitionSegmentShape }).competition;
+  // The segment type surgery has landed; reflective access keeps this audit
+  // coupled to key presence rather than the static type.
+  return Reflect.get(world, "competition");
 }
 
 describe("WorldState competition segment — structural contract", () => {

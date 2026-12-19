@@ -5,7 +5,7 @@ import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { Heya } from "@/engine/types/heya";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockHeya, mockRikishi } from "@tests/unit/engine/utils";
 
 // Mock TanStack Router: Link as real <a>, useLocation returns controllable pathname
 const mockLocation = { pathname: "/dashboard" };
@@ -155,7 +155,7 @@ describe("Breadcrumbs", () => {
 
   it("resolves /stable/$id crumb to the heya's name from world", () => {
     const world = worldFixture({
-      heyas: new Map([["h7", { id: "h7", name: "Miyagino" } as unknown as Heya]]),
+      heyas: new Map([["h7", makeMockHeya("h7", { name: "Miyagino" })]]),
     });
     mockLocation.pathname = "/stable/h7";
     render(<Breadcrumbs world={world} />);

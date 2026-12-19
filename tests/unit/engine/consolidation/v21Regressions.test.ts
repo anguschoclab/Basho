@@ -190,7 +190,7 @@ describe("V21-02 — sponsor renewal reads the resolved pool, not the base snaps
         sponsorPool: {
           sponsors: new Map([["s1", sponsor]]),
           koenkais: new Map(),
-        } as never,
+        },
       },
     });
     return { world, sponsor };

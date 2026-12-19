@@ -42,7 +42,7 @@ describe("AcademyWidget", () => {
       hasAcademy: false,
       canUpgrade: false,
       upgradeCost: 0,
-    } as unknown as YouthAcademyProjection;
+    };
 
     render(<AcademyWidget projection={projection} currentYear={2030} />);
 

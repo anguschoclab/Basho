@@ -3,38 +3,14 @@ import { getNarrationLines } from "@/components/basho/boutReplay/boutCanvas/narr
 import type { BoutResult } from "@/engine/types/basho";
 import type { UIRikishi } from "@/presenters/rikishi/types";
 import { makeUIRikishi } from "@tests/helpers/utils/makeUIRikishi";
+import { mockBoutResult } from "@tests/unit/engine/utils";
 
-function makeRikishi(id: string, shikona: string): UIRikishi {
-  return makeUIRikishi({ id, shikona });
-}
-
-function makeBoutResult(overrides: Partial<BoutResult> = {}): BoutResult {
-  return {
-    boutId: "test-bout",
-    winner: "east",
-    winnerRikishiId: "r-east",
-    loserRikishiId: "r-west",
-    kimarite: "yorikiri",
-    kimariteName: "Yorikiri",
-    stance: "migi-yotsu",
-    tachiaiWinner: "east",
-    duration: 8.5,
-    upset: false,
-    isKinboshi: false,
-    log: [],
-    kenshoEnvelopes: 0,
-    momentumScore: 0,
-    inBoutInjury: null,
-    isTimeout: false,
-    ...overrides,
-  };
-}
 
 describe("getNarrationLines", () => {
   it("returns pbpLines text when pbpLines is populated", () => {
-    const east = makeRikishi("r-east", "Asanoyama");
-    const west = makeRikishi("r-west", "Terunofuji");
-    const result = makeBoutResult({
+    const east = makeUIRikishi({ id: "r-east", shikona: "Asanoyama" });
+    const west = makeUIRikishi({ id: "r-west", shikona: "Terunofuji" });
+    const result = mockBoutResult({
       pbpLines: [
         { text: "Opening line", id: "1", phase: "opening" },
         { text: "Finish line", id: "2", phase: "finish" },
@@ -46,9 +22,9 @@ describe("getNarrationLines", () => {
   });
 
   it("returns hardcoded fallback when pbpLines is undefined (fusensho)", () => {
-    const east = makeRikishi("r-east", "Asanoyama");
-    const west = makeRikishi("r-west", "Terunofuji");
-    const result = makeBoutResult({
+    const east = makeUIRikishi({ id: "r-east", shikona: "Asanoyama" });
+    const west = makeUIRikishi({ id: "r-west", shikona: "Terunofuji" });
+    const result = mockBoutResult({
       pbpLines: undefined,
       kimarite: "fusensho",
       kimariteName: "Fusensho",
@@ -60,9 +36,9 @@ describe("getNarrationLines", () => {
   });
 
   it("does not reference result.narrative or result.pbp", () => {
-    const east = makeRikishi("r-east", "Asanoyama");
-    const west = makeRikishi("r-west", "Terunofuji");
-    const result = makeBoutResult({
+    const east = makeUIRikishi({ id: "r-east", shikona: "Asanoyama" });
+    const west = makeUIRikishi({ id: "r-west", shikona: "Terunofuji" });
+    const result = mockBoutResult({
       pbpLines: [{ text: "Test line", id: "1", phase: "opening" }],
     });
 
@@ -75,9 +51,9 @@ describe("getNarrationLines", () => {
   });
 
   it("filters out pbpLines with empty or short text (length <= 2)", () => {
-    const east = makeRikishi("r-east", "Asanoyama");
-    const west = makeRikishi("r-west", "Terunofuji");
-    const result = makeBoutResult({
+    const east = makeUIRikishi({ id: "r-east", shikona: "Asanoyama" });
+    const west = makeUIRikishi({ id: "r-west", shikona: "Terunofuji" });
+    const result = mockBoutResult({
       pbpLines: [
         { text: "Valid line", id: "1", phase: "opening" },
         { text: "", id: "2", phase: "opening" },
@@ -91,9 +67,9 @@ describe("getNarrationLines", () => {
   });
 
   it("returns fallback when pbpLines is an empty array", () => {
-    const east = makeRikishi("r-east", "Asanoyama");
-    const west = makeRikishi("r-west", "Terunofuji");
-    const result = makeBoutResult({ pbpLines: [] });
+    const east = makeUIRikishi({ id: "r-east", shikona: "Asanoyama" });
+    const west = makeUIRikishi({ id: "r-west", shikona: "Terunofuji" });
+    const result = mockBoutResult({ pbpLines: [] });
 
     const lines = getNarrationLines(result, east, west);
     expect(lines.length).toBeGreaterThan(0);
@@ -101,9 +77,9 @@ describe("getNarrationLines", () => {
   });
 
   it("returns fallback when pbpLines is undefined (fusensho)", () => {
-    const east = makeRikishi("r-east", "Asanoyama");
-    const west = makeRikishi("r-west", "Terunofuji");
-    const result = makeBoutResult({
+    const east = makeUIRikishi({ id: "r-east", shikona: "Asanoyama" });
+    const west = makeUIRikishi({ id: "r-west", shikona: "Terunofuji" });
+    const result = mockBoutResult({
       pbpLines: undefined,
       kimarite: "fusensho",
       kimariteName: "Fusensho",

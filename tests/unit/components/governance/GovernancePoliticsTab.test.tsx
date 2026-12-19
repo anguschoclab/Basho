@@ -24,9 +24,9 @@ vi.mock("@/state/stores/gameStore", () => ({
 import { GovernancePoliticsTab } from "@/components/governance/GovernancePoliticsTab";
 
 const derived: GovernanceDerivedData = {
-  status: "active" as never,
-  scandal: null,
-  scandalBand: "none" as never,
+  status: "good_standing",
+  scandal: 0,
+  scandalBand: "clean",
   historyRows: [],
   unresolvedRulings: [],
   welfareRows: [],
@@ -41,8 +41,20 @@ const derived: GovernanceDerivedData = {
   councilStats: [],
   recordStats: [],
   pendingRulings: [],
-  rikishiCouncil: null,
-  jsaBoard: null,
+  rikishiCouncil: {
+    delegates: [],
+    activePolicies: [],
+    pendingMotions: [],
+    recentHistory: [],
+    playerHasSekitori: false,
+  },
+  jsaBoard: {
+    directors: [],
+    clanSeats: {},
+    externalSeats: 0,
+    electedYear: 2026,
+    nextElectionYear: 2028,
+  },
 };
 
 function renderTab(props: Parameters<typeof GovernancePoliticsTab>[0]) {

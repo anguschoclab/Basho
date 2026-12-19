@@ -79,7 +79,7 @@ describe("training rikishi identity links", () => {
   it("sparring pair identities link to both profiles", () => {
     const a = MockFactory.createRikishi("r1", { shikona: "Aobajo" });
     const b = MockFactory.createRikishi("r2", { shikona: "Wakamaro" });
-    const pair = { aId: "r1", bId: "r2", chemistry: "neutral", weeksActive: 2 } as unknown as SparringPair;
+    const pair: SparringPair = { key: "r1|r2", aId: "r1", bId: "r2", chemistry: "neutral", weeksActive: 2, establishedWeek: 1 };
     render(
       <TooltipProvider>
         <SparringPanel heyaRikishi={[a, b]} pairs={[pair]} onAddPair={vi.fn()} onRemovePair={vi.fn()} />

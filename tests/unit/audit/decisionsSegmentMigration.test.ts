@@ -38,10 +38,9 @@ const LEGACY_FLAT_FIELDS = DECISIONS_FIELDS;
 type DecisionsSegmentShape = Partial<Record<(typeof DECISIONS_FIELDS)[number], unknown>>;
 
 function decisionsSegment(world: WorldState): DecisionsSegmentShape | undefined {
-  // Compile-safe pre-migration access: world.decisions does not exist until
-  // the type surgery lands, but the contract must remain typecheck-green
-  // while RED so the only intended breakage is the failing assertion itself.
-  return (world as unknown as { decisions?: DecisionsSegmentShape }).decisions;
+  // The segment type surgery has landed; reflective access keeps this audit
+  // coupled to key presence rather than the static type.
+  return Reflect.get(world, "decisions");
 }
 
 describe("WorldState decisions segment — structural contract", () => {
