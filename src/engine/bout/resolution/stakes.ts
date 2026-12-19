@@ -1,7 +1,7 @@
 /**
  * resolution/stakes.ts
  * ====================
- * World-side stakes application: title-stakes flags, rivalry update,
+ * World-side stakes application: title-stakes flags,
  * global kimarite tallies (era drift), and kensho banner/envelope award.
  */
 
@@ -9,8 +9,7 @@ import type { BoutContext } from "@/engine/bout/boutPhysics";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BashoState, BoutResult } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
-import { createImpactBuilder, type ImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { RivalryService } from "@/engine/narrative/RivalryService";
+import { type ImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { higherDivision } from "@/engine/banzuke/rankHierarchy";
 import { RNGRegistry } from "@/engine/core/RNGRegistry";
 import {
@@ -64,9 +63,18 @@ function applyKensho(
 }
 
 /**
- * 4/5. Title stakes, rivalry update, global kimarite stats, and kensho.
- * Mutates `result` (isYushoRace/isTitleStakes, banners, envelopes) and
- * merges the rivalry impact into `builder`.
+ * 4/5. Title stakes, global kimarite stats, and kensho.
+ * Mutates `result` (isYushoRace/isTitleStakes, banners, envelopes).
+ *
+ * The rivalry update is NOT computed here: in the canonical pipeline
+ * (resolveAndApplyBout) boutResultApplier computes the bit-identical update
+ * against the same base world, and its impact applies after this one,
+ * wholesale-overwriting the narrative key — so a stakes-side copy of the
+ * (large, ever-growing) rivalry pair dictionary was pure dead work, roughly
+ * half of total sim CPU. (The duplicate heat-spike events were suppressed by
+ * the event-dedupe machinery, and the surviving applier-side event is
+ * payload-identical.) PlayoffResolver discards resolveBout's impact
+ * entirely, so nothing consumed the stakes-side update in any path.
  */
 export function applyStakesAndKensho(
   world: WorldState | undefined,
@@ -78,11 +86,11 @@ export function applyStakesAndKensho(
   basho: BashoState,
   builder: ImpactBuilder
 ) {
-  let rivalryImpact = createImpactBuilder("rivalry").build();
   if (world) {
-    // Title-stakes flags must be set BEFORE onBoutResolved — the rivalry
-    // service reads them to pick heat-gain constants and the title_stakes
-    // trigger. Previously they were only assigned in the kensho block below.
+    // Title-stakes flags must be set BEFORE the applier-side rivalry update
+    // reads them (it picks heat-gain constants and the title_stakes trigger
+    // off these flags). Previously they were only assigned in the kensho
+    // block below.
     const yushoContention = isYushoContention(east, west, basho, world);
     const playoff = isPlayoffScenario(east, west, basho, world);
     const importance = determineBoutImportance(
@@ -97,11 +105,6 @@ export function applyStakesAndKensho(
     // W AA — kettei-sen flag flows from the bout descriptor (PlayoffResolver)
     // onto the result: the interview beat and post-basho press read it.
     result.isPlayoff = bout.isPlayoff === true;
-
-    rivalryImpact = RivalryService.onBoutResolved(world, {
-      result,
-      day: bout.day,
-    });
 
     // E4: Track global kimarite stats for Era Drift (skip fusensho and non-decision draws)
     if (result.kimarite && result.kimarite !== "fusensho" && !result.isDraw) {
@@ -135,7 +138,4 @@ export function applyStakesAndKensho(
       applyKensho(world, result, winner, importance);
     }
   }
-
-  // Merge rivalry impact into main builder
-  builder.merge(rivalryImpact);
 }

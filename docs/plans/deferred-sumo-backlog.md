@@ -126,6 +126,53 @@ calibrated, evidence-grounded answer to "how messy is this project?":
    Decide then whether it belongs in `docs/audit/` or only as a session
    report.
 
+### D12 — Rivalry-pairs copy-on-write scaling + diagnostic memory attribution 🔶 OPEN / measured
+
+Commit 13 (2026-12-19) profiled the 25-yr diagnostic cost. Verified
+attribution and the residual structural item:
+
+- **CPU attribution (V8 `--cpu-prof`, 2-year diagnostic window)**: the
+  per-bout rivalry hook `onBoutResolved` dominated at **48% of all samples**
+  — not the physics, not the tick machinery. The cost was two full
+  shallow-copies of the rivalry pair dictionary per bout (`{ ...state.pairs }`
+  at both the stakes-side and applier-side call sites), and the dictionary
+  grows without bound: **7,516–7,717 entries after a single simulated year**
+  (~25k bouts/year × 2 copies × thousands of keys — quadratic-in-time
+  scaling). Secondary: `resolveImpacts` ~6%, bout interviews ~5+2.5%,
+  media/streak processing ~3.5%, GC only ~3%.
+- **Landed cheap win**: the stakes-side copy was proven dead in every path
+  (overwritten wholesale by the applier-side impact in the pipeline;
+  discarded entirely by PlayoffResolver; thrown away with exhibition mock
+  worlds) and was removed. Verification was byte-level: normalized gameplay
+  state hash identical before/after over a 1-year autosim, event stream
+  multiset byte-identical (20,704 events), non-spike stream byte-identical
+  in order. Measured ~10% wall-clock win at the 1-year autosim horizon
+  (34.7s→31.2s mean of 4-5 runs) — the win grows with horizon length because
+  the eliminated cost scales with the pair dictionary.
+- **Residual structural item (this item)**: the surviving applier-side copy
+  is still O(pairs) per bout — at long horizons the diagnostic cost remains
+  superlinear. The clean fix is structural: either key-level delta upserts
+  applied by the resolver, or batching pair-dict copies per basho-day instead
+  of per bout. Naive in-place mutation was considered and rejected: the
+  resolver contract treats input-world purity as an invariant (see the
+  events.log detach defense in ImpactResolver), and 43 resolveImpacts call
+  sites make a mutation-semantics audit its own project.
+- **Memory attribution (partial)**: the ~1.1GB RSS figure came from a
+  profiler-instrumented contended run and is not a clean measurement.
+  Allocation churn from the pair copies is consistent with it but GC self-time
+  was only 3%, so retained-state growth is a separate unproven ledger —
+  candidates: accumulating history/basho records, h2h matrices, narrative
+  caches, rivalry pairs themselves. Measure with `--heap-prof` on an
+  uncontended run before optimizing anything.
+- Bonus measurement noticed in passing: RIVALRY_HEAT_SPIKE events number
+  ~10.9k of ~20.7k total events in a sim year — the threshold-crossing
+  definition may be too noisy to be meaningful as a "spike"; worth reviewing
+  when the rivalry system next gets attention.
+
+Harness: `scripts/measure/bench-autosim-hash.ts` — before/after timing +
+byte-level semantic-equivalence comparison reusable for any future
+semantics-preserving perf work.
+
 ## Resolved deferred items
 
 ### D1 — O8 yokozuna-count terminal drought ✅ RESOLVED 2026-11-29
