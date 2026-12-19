@@ -24,6 +24,7 @@ import { SaveValidationError } from "@/engine/persistence/codec/core";
 import { SerializationService } from "@/engine/persistence/SerializationService";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { Rikishi } from "@/engine/types/rikishi";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 function encodeThenDecode(r: Rikishi): Rikishi {
   return rikishiCodec.decode(rikishiCodec.encode(r, "r"), "r") as Rikishi;
@@ -33,7 +34,9 @@ describe("codec validation — honest rejection of corrupt input", () => {
   it("rejects an invalid rank string instead of coercing it", () => {
     const r = MockFactory.createRikishi("r1", {});
     const corrupt = { ...r, rank: "bogus_rank" };
-    expect(() => rikishiCodec.encode(corrupt as never, "r")).toThrow(SaveValidationError);
+    expect(() =>
+      rikishiCodec.encode(malformedInput<Rikishi>(corrupt, "bogus_rank must be rejected, not coerced"), "r")
+    ).toThrow(SaveValidationError);
     // Decode-side rejection too — a hand-corrupted save hits the same wall.
     const wire = JSON.parse(JSON.stringify(rikishiCodec.encode(r, "r"))) as Record<
       string,
@@ -99,7 +102,7 @@ describe("codec validation — honest rejection of corrupt input", () => {
     };
     wire.rikishi["r-bad"].rank = "invalid_rank";
 
-    expect(() => SerializationService.deserializeWorld(wire as never)).toThrow(
+    expect(() => SerializationService.deserializeWorld(malformedInput<ReturnType<typeof SerializationService.serializeWorld>>(wire, "hand-corrupted save wire — invalid_rank must be rejected"))).toThrow(
       SaveValidationError
     );
   });
@@ -161,6 +164,13 @@ describe("codec validation — fidelity, no silent mutation", () => {
 
   it("a valid factory heya round-trips exactly", () => {
     const h = MockFactory.createHeya("h1", {});
+    const loaded = heyaCodec.decode(heyaCodec.encode(h, "h"), "h");
+    expect(loaded).toEqual(h);
+  });
+
+  it("populated absorbedRikishiIds survives the round-trip — merger capacity decay is save-safe", () => {
+    const h = MockFactory.createHeya("h1", {});
+    h.absorbedRikishiIds = ["absorbed-a", "absorbed-b", "absorbed-c"];
     const loaded = heyaCodec.decode(heyaCodec.encode(h, "h"), "h");
     expect(loaded).toEqual(h);
   });
