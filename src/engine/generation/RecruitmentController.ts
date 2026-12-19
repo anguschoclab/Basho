@@ -17,14 +17,31 @@ import type { Heya } from "@/engine/types/heya";
 import { DEFAULT_ROSTER_TARGET } from "@/constants/engine/generation";
 
 /**
- * The stable's organic roster target — stamped at genesis from
- * `HEYA_ROSTER_TARGETS` (real 2026 per-stable sizes), drawn from
- * `ROSTER_TARGET_BY_STATURE` for mid-game foundings, and defaulted for
- * bare fixtures. One accessor so the controller, allocator, NPC appetite,
- * and UI all read the same number.
+ * The stable's effective roster target: the organic base stamped at
+ * genesis from `HEYA_ROSTER_TARGETS` (real 2026 per-stable sizes), drawn
+ * from `ROSTER_TARGET_BY_STATURE` for mid-game foundings, and defaulted
+ * for bare fixtures — PLUS the surviving merger-absorbed generation's
+ * slots. One accessor so the controller, allocator, NPC appetite, and UI
+ * all read the same number.
+ *
+ * The absorbed elevation counts `absorbedRikishiIds ∩ rikishiIds`, so it
+ * decays automatically as absorbed men exit by any path (the impact
+ * resolver strips leavers from `rikishiIds`): the post-merger size is a
+ * temporary housing expansion for the absorbed generation, not a
+ * permanent capacity raise the stable backfills into (D3 mega-stable
+ * decay — Isegahama precedent: 37 at the Miyagino absorption, 33 two
+ * years on, gliding down).
  */
 export function getHeyaRosterTarget(heya: Heya): number {
-  return heya.rosterTarget ?? DEFAULT_ROSTER_TARGET;
+  const base = heya.rosterTarget ?? DEFAULT_ROSTER_TARGET;
+  const absorbed = heya.absorbedRikishiIds;
+  if (!absorbed || absorbed.length === 0) return base;
+  const roster = new Set(heya.rikishiIds ?? []);
+  let surviving = 0;
+  for (const id of absorbed) {
+    if (roster.has(id)) surviving++;
+  }
+  return base + surviving;
 }
 
 /**

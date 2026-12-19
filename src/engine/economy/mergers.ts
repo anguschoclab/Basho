@@ -21,7 +21,6 @@ import {
 } from "@/constants/engine/recruitment";
 import { countsAsForeign } from "@/engine/utils/citizenshipUtils";
 import { FOREIGN_RIKISHI_LIMIT_PER_HEYA } from "@/constants/engine/recruitment";
-import { getHeyaRosterTarget } from "@/engine/generation/RecruitmentController";
 
 /**
  * Execute a stable merger.
@@ -229,7 +228,24 @@ function transferRosterAcrossMerger(
   // men's implied slots must move with them or every merger shrinks
   // league capacity permanently. Men who retired instead of relocating
   // take their slots with them (they'd have exited regardless).
-  update.rosterTarget = getHeyaRosterTarget(target) + transferredRikishiIds.length;
+  //
+  // The slots are tracked per-man rather than as a lump elevation (D3
+  // mega-stable decay): every transferred rikishi joins the absorber's
+  // absorbedRikishiIds, and the effective target counts only those still
+  // on the roster — so the elevation decays as the absorbed generation
+  // exits instead of the stable recruiting back up to the inflated target
+  // forever (Isegahama: 37 at the absorption, 33 two years on, gliding
+  // down). Chain mergers need no special handling: every transferred man
+  // carries exactly one slot at the receiver regardless of his history.
+  // Entries for men no longer on the roster are pruned here — they decayed
+  // already and the list stays bounded.
+  const rosterNow = new Set([...(target.rikishiIds ?? []), ...addedIds]);
+  update.absorbedRikishiIds = [
+    ...new Set([
+      ...(target.absorbedRikishiIds ?? []).filter((id) => rosterNow.has(id)),
+      ...transferredRikishiIds,
+    ]),
+  ];
   if (incomingForeign > 0) {
     // Absorbing a foreigner marks the receiver as a pipeline stable — the
     // flag drives foreign-bid aggression and pursuit reservation, so losing

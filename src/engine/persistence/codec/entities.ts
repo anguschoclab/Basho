@@ -345,6 +345,7 @@ export const heyaSpec = {
   descriptor: optStr,
   ichimon: optStr,
   rosterTarget: optNum,
+  absorbedRikishiIds: opt(arr(str)),
   grandfatheredForeignCount: optNum,
   custodyStatus: opt(custodyCodec),
   hadForeigner: optBool,

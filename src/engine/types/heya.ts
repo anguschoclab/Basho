@@ -111,6 +111,20 @@ export interface Heya {
    */
   rosterTarget?: number;
   /**
+   * Rikishi absorbed through a merger who still carry their capacity slots
+   * (D3 mega-stable decay). The effective roster target is
+   * `rosterTarget + |absorbedRikishiIds ∩ rikishiIds|` — as an absorbed man
+   * exits (retirement, death, follower-founding — anything that strips him
+   * from `rikishiIds`), his slot decays with him automatically, so the
+   * post-merger elevation glides back toward base instead of the stable
+   * recruiting back up to the inflated target forever (Isegahama precedent:
+   * 37 right after the Miyagino absorption, 33 two years on, gliding down).
+   * At merger time the list is the full transferred roster — chain mergers
+   * need no special handling since every transferred man carries a slot at
+   * the receiver regardless of his history.
+   */
+  absorbedRikishiIds?: string[];
+  /**
    * WS-4 — JSA-mandated absorptions may leave a heya holding more than one
    * foreign-slot rikishi (Miyagino→Isegahama: Toshinofuji + Asahifuji).
    * The excess is stamped here so foreign recruitment stays frozen and the

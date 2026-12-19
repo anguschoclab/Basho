@@ -28,7 +28,7 @@ export interface EntityUpdateConfig {
   condition?: (world: WorldState) => boolean;
 }
 
-export const HEYA_ID_LIST_FIELDS = ["rikishiIds", "staffIds"];
+export const HEYA_ID_LIST_FIELDS = ["rikishiIds", "staffIds", "absorbedRikishiIds"];
 export const RIKISHI_ID_LIST_FIELDS = ["tsukebitoIds", "menteeIds"];
 
 /**

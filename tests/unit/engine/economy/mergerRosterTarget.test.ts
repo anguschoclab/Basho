@@ -15,6 +15,7 @@
  */
 import { describe, it, expect } from "vitest";
 import { executeMerger } from "@/engine/economy/mergers";
+import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { getHeyaRosterTarget } from "@/engine/generation/RecruitmentController";
 import { makeMockWorld, makeMockHeya, mockRikishi } from "@tests/unit/engine/utils";
@@ -89,5 +90,81 @@ describe("executeMerger — capacity follows the men", () => {
     // 3 men moved → their implied capacity moves with them; the
     // absorber's pre-existing headroom is its own, not a substitute.
     expect(getHeyaRosterTarget(merged)).toBe(23);
+  });
+});
+
+describe("executeMerger — absorbed capacity decays with the absorbed generation", () => {
+  // Defect (probe-mega-stable / D3 re-scope): the merger's capacity transfer is a
+  // permanent lump — the absorber recruits back up to the inflated target forever,
+  // so every merger permanently concentrates the league. Real rule (Isegahama
+  // precedent): the elevation houses the ABSORBED men — as that generation exits,
+  // capacity glides back toward base; nobody backfills their slots.
+  function retireOne(world: Parameters<typeof resolveImpacts>[0], id: string) {
+    const builder = createImpactBuilder("test");
+    builder.retireRikishi(id, world.year, "test retirement");
+    return resolveImpacts(world, [builder.build()]);
+  }
+
+  function mustHeya(world: Parameters<typeof resolveImpacts>[0], id: string) {
+    const heya = world.heyas.get(id);
+    if (!heya) throw new Error(`fixture broken: heya ${id} missing`);
+    return heya;
+  }
+
+  it("an absorbed rikishi exiting decrements the elevated capacity with him", () => {
+    const { world, target, source } = worldWithTwoHeyas();
+    const merged = resolveImpacts(world, [
+      executeMerger(world, source.id, target.id, "succession_no_heir"),
+    ]);
+    const before = getHeyaRosterTarget(mustHeya(merged, target.id));
+    // Pre-repair arithmetic: 20 base + 8 transferred = 28 — the conservation
+    // pins above fix the merger-time number; decay starts from it.
+    expect(before).toBe(28);
+
+    const after = retireOne(merged, "source-r0");
+    expect(getHeyaRosterTarget(mustHeya(after, target.id))).toBe(27);
+  });
+
+  it("capacity returns exactly to base once the whole absorbed generation is gone", () => {
+    const { world, target, source } = worldWithTwoHeyas();
+    let next = resolveImpacts(world, [
+      executeMerger(world, source.id, target.id, "succession_no_heir"),
+    ]);
+    for (let i = 0; i < 8; i++) {
+      next = retireOne(next, `source-r${i}`);
+    }
+    expect(getHeyaRosterTarget(mustHeya(next, target.id))).toBe(20);
+  });
+
+  it("a pre-existing roster member exiting does NOT decrement absorbed capacity", () => {
+    const { world, target, source } = worldWithTwoHeyas();
+    const merged = resolveImpacts(world, [
+      executeMerger(world, source.id, target.id, "succession_no_heir"),
+    ]);
+    const after = retireOne(merged, "target-r0");
+    // Target's own men never carried merger slots — the elevation is keyed
+    // to the absorbed generation only.
+    expect(getHeyaRosterTarget(mustHeya(after, target.id))).toBe(28);
+  });
+
+  it("absorbed slots chain through a second merger — capacity follows the men recursively", () => {
+    const { world, target, source } = worldWithTwoHeyas();
+    const first = resolveImpacts(world, [
+      executeMerger(world, source.id, target.id, "succession_no_heir"),
+    ]);
+    // A third stable later absorbs the merged stable: all 12 men (4 original
+    // + 8 absorbed) transfer; the 8 merger slots must travel with them.
+    const third = makeMockHeya("heya-third", { rosterTarget: 10 });
+    first.heyas.set(third.id, third);
+    third.rikishiIds = [];
+    const second = resolveImpacts(first, [
+      executeMerger(first, target.id, third.id, "succession_no_heir"),
+    ]);
+    const mergedTwice = mustHeya(second, third.id);
+    // 10 base + 12 transferred = 22, and retiring one of the originally-
+    // absorbed men must still decrement the elevation at the new stable.
+    expect(getHeyaRosterTarget(mergedTwice)).toBe(22);
+    const after = retireOne(second, "source-r0");
+    expect(getHeyaRosterTarget(mustHeya(after, third.id))).toBe(21);
   });
 });
