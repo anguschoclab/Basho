@@ -194,6 +194,12 @@ export function reportEndingDiagD13(d: Record<string, number>, boutCount: number
     if (win + sel + conv + fail === 0) continue;
     funnelRows.push([tech, win, sel, conv, fail]);
   }
+  // measurement-only clause censuses (e.g. abisetaoshi_clause_*) — printed raw.
+  const clauseKeys = Object.keys(d).filter((k) => k.includes("_clause_"));
+  if (clauseKeys.length > 0) {
+    console.log(`    clause census:`);
+    for (const k of clauseKeys.sort()) console.log(`      ${k}: ${g(k)}`);
+  }
   funnelRows.sort((a, b) => b[3] - a[3]);
   console.log(`    ${"technique".padEnd(16)} ${"window".padStart(8)} ${"sel".padStart(6)} ${"conv".padStart(6)} ${"fail".padStart(6)}  conv%`);
   for (const [tech, win, sel, conv, fail] of funnelRows.slice(0, 24)) {
@@ -212,6 +218,14 @@ export function reportEndingDiagD13(d: Record<string, number>, boutCount: number
     const z = g(`selvicmom_${tech}_zero`), lo = g(`selvicmom_${tech}_low`), mid = g(`selvicmom_${tech}_mid`), hi = g(`selvicmom_${tech}_high`), vh = g(`selvicmom_${tech}_vhigh`);
     if (z + lo + mid + hi + vh === 0) continue;
     line(`${tech} vicmom`, [["zero", z], ["low", lo], ["mid", mid], ["high", hi], ["vhigh", vh]], z + lo + mid + hi + vh);
+  }
+
+  console.log(`\n═══ D13R DOMINATED-VICTIM COG × POSITION CENSUS ═══`);
+  for (const band of ["c00", "c06", "c125", "c20"]) {
+    const center = g(`vic_cogpos_${band}_center`), mid = g(`vic_cogpos_${band}_mid`), near = g(`vic_cogpos_${band}_nearedge`), at = g(`vic_cogpos_${band}_atedge`);
+    const total = center + mid + near + at;
+    if (total === 0) continue;
+    line(`victim cog ${band}`, [["center", center], ["mid", mid], ["nearedge", near], ["atedge", at]], total);
   }
 
   console.log(`\n═══ D13R HENKA SCALE CENSUS ═══`);

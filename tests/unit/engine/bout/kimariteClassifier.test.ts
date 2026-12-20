@@ -338,7 +338,11 @@ describe("evaluateKimariteAttempt — push battle", () => {
 
     expect(result?.technique).toBe("oshitaoshi");
     expect(result?.side).toBe("east");
-    expect(result?.successProbability).toBeGreaterThanOrEqual(0.8);
+    // Victim-vulnerability-graduated expectation: at full lean (cog 0.6, past
+    // the graduation ceiling) the posture channel is maximal, but the victim's
+    // balance stat (50) still resists the press at 1 − 50×0.004 = 0.8 — the
+    // honest conversion is 0.97 × 0.8 ≈ 0.776, not the victim-blind flat rate.
+    expect(result?.successProbability).toBeGreaterThanOrEqual(0.7);
     expect(result?.successProbability).toBeLessThanOrEqual(0.97);
   });
 

@@ -185,6 +185,19 @@ function integrateDominantDrive(
       push.eastLateralMomentum -= LATERAL_SLIP_IMPULSE;
     }
   }
+
+  // D13R measurement-only: dominated-victim cog × position census — how often
+  // does the victim pass through the oshitaoshi window region (cog ≥ 0.125)
+  // while still near-center? Decides whether window scarcity is positional
+  // (victims lean only at the rope) or postural (they rarely lean at all).
+  {
+    const victimSide: Side = jitteredForceDiff > 0 ? "west" : "east";
+    const victimBody = victimSide === "east" ? st.east : st.west;
+    const victimFoot = victimSide === "east" ? push.eastLeadFoot : Math.abs(push.westLeadFoot);
+    const cog = Math.abs(victimBody.cogOffset);
+    const cogBand = cog >= 0.2 ? "c20" : cog >= 0.125 ? "c125" : cog >= 0.06 ? "c06" : "c00";
+    bumpEndingDiag(`vic_cogpos_${cogBand}_${diagPositionBucket(Math.abs(victimFoot))}`);
+  }
 }
 
 /** Narrative cadence log entry every NARRATIVE_TICK_CADENCE ticks. */

@@ -102,11 +102,23 @@ export const PULLDOWN_OVERCOMMIT_MOMENTUM = 0.3;
  * threshold, and could never fire in live play. */
 export const PUSHDOWN_VICTIM_LEAN_BALANCE = 65;
 
-/** oshitaoshi victim-lean gate — widened past the generic pushdown band per
- * the WS3 validated analysis: at 65 the gate opened at cog 0.175, essentially
- * collapse onset, making the window near-nonexistent (measured: 4 windows in
- * a full basho). 75 opens at cog 0.125 — visibly staggering pre-collapse. */
-export const OSHITAOSHI_VICTIM_LEAN_BALANCE = 75;
+/** oshitaoshi window-open lean gate — deliberately wider than the lean depth
+ * at which conversion becomes reliable (the graduation ceiling is cog 0.22). Validated by the victim cog × position census: victims only
+ * reach cog 0.125 when already at the rope (79% nearedge/14% atedge), making
+ * a near-center window at that depth geometrically near-impossible (5 windows
+ * per basho measured). But real oshitaoshi is the winner's downward press
+ * CAUSING the fall, not exploiting an ongoing collapse — the victim need only
+ * be visibly bent forward (cog 0.06, balance 88) for the geometry to be
+ * honest. Conversion then graduates with lean depth so shallow-lean victims
+ * resist — see OSHITAOSHI_LEAN_GRADUATION below. */
+export const OSHITAOSHI_WINDOW_LEAN_BALANCE = 88;
+
+/** oshitaoshi conversion graduation over victim lean depth: conversion scales
+ * from MIN_SCALE at the window-open cog (0.06) to full at the deep-lean cog
+ * (FULL_COG). The downward press physically cannot fold a victim who is only
+ * perturbed; a deeply bent victim has no posture left to resist with. */
+export const OSHITAOSHI_LEAN_GRADUATION_MIN_SCALE = 0.4;
+export const OSHITAOSHI_LEAN_GRADUATION_FULL_COG = 0.18;
 
 /** hineri (twist) family victim-lean gate — same dead-window defect class as
  * oshitaoshi: at the generic 65 the victim is already collapsing and the fall
@@ -165,7 +177,6 @@ export const KIMARITE_BALANCE_COG_SCALE = 200;
 
 /** Lateral engagement thresholds (m): off-axis beyond the first, significantly
  * displaced beyond the second. */
-export const KIMARITE_OFF_AXIS_LATERAL_M = 0.2;
 export const KIMARITE_LATERAL_SIGNIFICANT_M = 0.4;
 
 /** Angular-authority magnitude above which a fighter counts as rotating. */
@@ -177,6 +188,14 @@ export const KIMARITE_POWER_TIER_MID = 70;
 export const KIMARITE_POWER_TIER_HIGH = 75;
 export const KIMARITE_POWER_TIER_ELITE = 80;
 export const KIMARITE_POWER_TIER_FLOOR = 60;
+
+/** tsuridashi lift-out weight-dominance margin — the lifter must outweigh the
+ * victim decisively: lifting a same-sized opponent bodily off the clay is a
+ * near-impossibility even for the strongest rikishi (the real-world technique
+ * is the big-vs-small mismatch finish). Units are the normalized weight stat
+ * (population spread roughly 5-45); 18 ≈ the upper third of the mismatch
+ * spectrum — a clear size gap without restricting to freak pairings. */
+export const TSURIDASHI_WEIGHT_DOMINANCE = 18;
 export const KIMARITE_POWER_TIER_MINIMAL = 55;
 
 /** Victim power below this counts as physically overmatched for power-mismatch
@@ -261,7 +280,7 @@ export const KIMARITE_MIDFIGHT_ATTEMPT_RATE = 0.15;
  * buckets: low band is [0.05, 1.5). */
 export const MOMENTUM_CAPTURE_GRADUATION_FLOOR = 0.3;
 /** Victim momentum at which conversion reaches full strength — deep commit. */
-export const MOMENTUM_CAPTURE_GRADUATION_FULL = 1.8;
+export const MOMENTUM_CAPTURE_GRADUATION_FULL = 1.2;
 /** Conversion multiplier at zero victim momentum — rare but nonzero: a victim
  * shifting weight forward at the wrong moment can be pulled down even without
  * a run-up. */

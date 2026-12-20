@@ -20,6 +20,9 @@ import {
   MOMENTUM_CAPTURE_MIN_SCALE,
   MOMENTUM_CAPTURE_BALANCE_RESISTANCE,
   MOMENTUM_CAPTURE_STAT_RESISTANCE,
+  OSHITAOSHI_WINDOW_LEAN_BALANCE,
+  OSHITAOSHI_LEAN_GRADUATION_MIN_SCALE,
+  OSHITAOSHI_LEAN_GRADUATION_FULL_COG,
 } from "@/constants/engine/kimarite";
 import { KIMARITE_BALANCE_BASE, KIMARITE_BALANCE_COG_SCALE } from "@/constants/engine/kimarite";
 import {
@@ -302,6 +305,23 @@ function evaluateSideAttempt(
     scale *= 1 - stat(defender, "balance") * MOMENTUM_CAPTURE_STAT_RESISTANCE;
     successProb *= scale;
     bumpEndingDiag(`grad_${selected.id}_${commitT < 0.15 ? "marginal" : commitT < 0.6 ? "committed" : "deep"}`);
+  }
+
+  // oshitaoshi lean graduation: the downward press converts in proportion to
+  // the victim's forward-lean depth. Unlike the momentum-capture family the
+  // victim need not be moving — the press itself folds them — but a victim
+  // only perturbed (cog at the window floor) physically cannot be folded by it,
+  // while a deeply bent victim has no posture left to resist with.
+  if (selected.id === "oshitaoshi") {
+    const victimSide = side === "east" ? "west" : "east";
+    const victimCog = Math.abs(victimSide === "east" ? ctx.eastCoGOffset : ctx.westCoGOffset);
+    const windowCog = (KIMARITE_BALANCE_BASE - OSHITAOSHI_WINDOW_LEAN_BALANCE) / KIMARITE_BALANCE_COG_SCALE;
+    const span = OSHITAOSHI_LEAN_GRADUATION_FULL_COG - windowCog;
+    const leanT = Math.max(0, Math.min(1, (victimCog - windowCog) / span));
+    let scale = OSHITAOSHI_LEAN_GRADUATION_MIN_SCALE + (1 - OSHITAOSHI_LEAN_GRADUATION_MIN_SCALE) * leanT;
+    scale *= 1 - stat(defender, "balance") * MOMENTUM_CAPTURE_STAT_RESISTANCE;
+    successProb *= scale;
+    bumpEndingDiag(`ograd_${leanT < 0.2 ? "shallow" : leanT < 0.65 ? "leaning" : "bent"}`);
   }
 
   const difficulty = selected.difficulty || DEFAULT_DIFFICULTY;

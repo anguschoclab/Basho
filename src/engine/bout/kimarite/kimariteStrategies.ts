@@ -12,7 +12,6 @@ import {
   KIMARITE_AT_EDGE_BAND_M,
   KIMARITE_BALANCE_BASE,
   KIMARITE_BALANCE_COG_SCALE,
-  KIMARITE_OFF_AXIS_LATERAL_M,
   KIMARITE_LATERAL_SIGNIFICANT_M,
   KIMARITE_ROTATING_ANGULAR_THRESHOLD,
   KIMARITE_POWER_TIER_LOW,
@@ -35,8 +34,9 @@ import {
   KIMARITE_UTCHARI_WINNER_EDGE_M,
   OKURI_RETREAT_EXCEEDANCE_MARGIN,
   OKURI_RETREAT_VELOCITY_FLOOR,
-  OSHITAOSHI_VICTIM_LEAN_BALANCE,
+  OSHITAOSHI_WINDOW_LEAN_BALANCE,
   HINERI_VICTIM_LEAN_BALANCE,
+  TSURIDASHI_WEIGHT_DOMINANCE,
 } from "@/constants/engine/kimarite";
 import { TAWARA_RADIUS } from "@/engine/types/combat-spatial";
 
@@ -116,9 +116,6 @@ const balance = (ctx: SpatialBoutContext, side: "east" | "west") =>
 const desperation = (ctx: SpatialBoutContext, side: "east" | "west") => balance(ctx, side) < DESPERATION_BALANCE;
 
 // --- 1.75D Lateral & Angular Predicates ---
-
-/** Engagement is off-axis when lateral offset exceeds glancing threshold */
-const offAxis = (ctx: SpatialBoutContext) => Math.abs(ctx.lateralOffsetDiff) > KIMARITE_OFF_AXIS_LATERAL_M;
 
 /** Fighter is rotating (has angular authority this tick) */
 const rotating = (ctx: SpatialBoutContext, side: "east" | "west") => {
@@ -210,7 +207,7 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
       noBelt(ctx, wSide) &&
       isPusher(w) &&
       forwardMomentum(ctx, wSide) > 0 &&
-      balance(ctx, lSide) <= OSHITAOSHI_VICTIM_LEAN_BALANCE &&
+      balance(ctx, lSide) <= OSHITAOSHI_WINDOW_LEAN_BALANCE &&
       nearCenter(ctx, lSide),
   },
   {
@@ -267,11 +264,16 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     category: "kihon",
     weight: 50,
     difficulty: 3,
+    // Momentum clauses dropped per the census-proven structural analysis: belt
+    // battles use loser-only velocity, so winner forwardMomentum is structurally
+    // zero there (the original clause could never fire — zero windows in 9000+
+    // evaluations) and victim positive drive is a rare reversal state. The
+    // crush-down's honest keys are the belt grip (body-weight leverage), the
+    // power to press, and a victim already off-balance to be crushed.
     condition: (w, _l, ctx, _st, wSide, lSide) =>
       hasBelt(ctx, wSide) &&
       w.stats.power >= KIMARITE_POWER_TIER_MID &&
-      balance(ctx, lSide) <= VICTIM_LEAN_BALANCE &&
-      forwardMomentum(ctx, wSide) > 0,
+      balance(ctx, lSide) <= HINERI_VICTIM_LEAN_BALANCE,
   },
 
   // =========================================================================
@@ -334,7 +336,7 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     condition: (w, l, ctx, _st, wSide, lSide) =>
       hasBelt(ctx, wSide) &&
       w.stats.power >= KIMARITE_POWER_TIER_HIGH &&
-      l.stats.power < KIMARITE_POWER_TIER_FLOOR &&
+      w.stats.weight - l.stats.weight >= TSURIDASHI_WEIGHT_DOMINANCE &&
       atEdge(ctx, lSide) &&
       balance(ctx, lSide) > 0,
   },
@@ -397,8 +399,14 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     japaneseName: "送り引き落とし",
     category: "tokushu",
     weight: 15,
+    // The backingOut exceedance is structurally dead here (push shared-velocity
+    // equality; belt battles imply winner grips) — the honest retreat signature in
+    // the push model is dominance-driven backward motion over the velocity floor.
+    // The rare conjunction (rope + forward-lean + no belt) is what keeps this at
+    // its real-world 0.08% rarity, not the impossible exceedance.
     condition: (_w, _l, ctx, _st, wSide, lSide) =>
-      atEdge(ctx, lSide) && balance(ctx, lSide) <= VICTIM_LEAN_BALANCE && noBelt(ctx, wSide) && backingOut(ctx, lSide, wSide),
+      atEdge(ctx, lSide) && balance(ctx, lSide) <= VICTIM_LEAN_BALANCE && noBelt(ctx, wSide) &&
+      backwardVelocity(ctx, lSide) > OKURI_RETREAT_VELOCITY_FLOOR,
   },
   {
     id: "waridashi",
@@ -669,22 +677,29 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     weight: 75,
     appliesTo: ["push_battle"],
     difficulty: 4,
+    // offAxis dropped — physically over-restrictive: the thrust-down capitalizes
+    // on victim forward overextension whether or not the winner pivots laterally
+    // (the JSA distinction from hatakikomi is the arm action — palm-heel thrust vs
+    // slap — not the engagement geometry). The shared overcommit window is then
+    // frequency-arbitrated, which correctly produces the real-world ratio.
     condition: (_w, _l, ctx, _st, wSide, lSide) =>
       noBelt(ctx, wSide) &&
       nearCenter(ctx, lSide) &&
-      forwardMomentum(ctx, lSide) >= PULLDOWN_OVERCOMMIT_MOMENTUM &&
-      offAxis(ctx),
+      forwardMomentum(ctx, lSide) >= PULLDOWN_OVERCOMMIT_MOMENTUM,
   },
   {
     id: "tottari",
     name: "Tottari",
     japaneseName: "とったり",
     category: "hineri",
-    weight: 22,
+    weight: 16,
     appliesTo: ["belt_battle"],
     difficulty: 7,
-    condition: (w, _l, ctx, _st, _wSide, lSide) =>
-      nearCenter(ctx, lSide) && balance(ctx, lSide) <= VICTIM_LEAN_BALANCE && w.style !== "oshi",
+    // morozashi excluded: with both arms locked inside there is no free arm to
+    // swing the lock — the arm-pull twist requires at least one arm uncommitted.
+    condition: (w, _l, ctx, _st, wSide, lSide) =>
+      nearCenter(ctx, lSide) && balance(ctx, lSide) <= HINERI_VICTIM_LEAN_BALANCE && w.style !== "oshi" &&
+      (wSide === "east" ? ctx.eastGrip : ctx.westGrip) !== "morozashi",
   },
   {
     id: "shitatehineri",
