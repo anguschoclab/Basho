@@ -33,6 +33,7 @@ import {
   rollKimariteAttempt,
 } from "@/engine/bout/physics/battleShared";
 import { buildEdgeCrisis } from "@/engine/bout/physics/edgeCrisis";
+import { SPIKE } from "@/engine/bout/physics/spikeToggles";
 import {
   bumpEndingDiag,
   diagPositionBucket,
@@ -192,23 +193,62 @@ function integrateAngular(
   st.east.facingAngle *= ANGULAR_RESTORING_DECAY;
   st.west.facingAngle *= ANGULAR_RESTORING_DECAY;
 
-  // Residual torque after rotation goes to linear displacement
+  // Residual torque after rotation goes to linear displacement.
+  // D13-SPIKE L2: beltEffectiveDrive — the same signed effective torque that
+  // destabilizes also drives displacement (removes the sign-split defect where
+  // deadlock noise damages one fighter while the raw differential displaces
+  // the other). Default path uses the raw torque differential (legacy).
+  const driveTorque = SPIKE.beltEffectiveDrive
+    ? torqueAdvantage
+    : belt.torqueEast - belt.torqueWest;
+  const displacementScale = SPIKE.beltDisplacementScale;
   const residualTorqueEast =
-    Math.max(0, belt.torqueWest - belt.torqueEast) * TORQUE_DISPLACEMENT_MULTIPLIER;
+    Math.max(0, -driveTorque) * TORQUE_DISPLACEMENT_MULTIPLIER * displacementScale;
   const residualTorqueWest =
-    Math.max(0, belt.torqueEast - belt.torqueWest) * TORQUE_DISPLACEMENT_MULTIPLIER;
+    Math.max(0, driveTorque) * TORQUE_DISPLACEMENT_MULTIPLIER * displacementScale;
 
   // Apply residual torque to CoG — only the losing side destabilises.
   // Belt grapples collapse more slowly than push exchanges (BELT_COG_OFFSET_SCALE).
   if (torqueAdvantage > 0) {
     st.west.cogOffset += Math.abs(torqueAdvantage) * COG_OFFSET_PER_FORCE * BELT_COG_OFFSET_SCALE;
+    // D13-SPIKE L4: instabilityRecovery — pressure dominance is a race, not a
+    // ratchet: the fighter NOT being pressured regains composure at a reduced
+    // ratio, so reversed pressure erodes accumulated damage. Fatigue-driven
+    // convergence is untouched (it accumulates on both sides regardless).
+    if (SPIKE.instabilityRecovery && st.east.cogOffset > 0) {
+      st.east.cogOffset = Math.max(
+        0,
+        st.east.cogOffset -
+          Math.abs(torqueAdvantage) * COG_OFFSET_PER_FORCE * BELT_COG_OFFSET_SCALE * SPIKE.instabilityRecoveryRatio
+      );
+    }
   } else if (torqueAdvantage < 0) {
     st.east.cogOffset += Math.abs(torqueAdvantage) * COG_OFFSET_PER_FORCE * BELT_COG_OFFSET_SCALE;
+    if (SPIKE.instabilityRecovery && st.west.cogOffset > 0) {
+      st.west.cogOffset = Math.max(
+        0,
+        st.west.cogOffset -
+          Math.abs(torqueAdvantage) * COG_OFFSET_PER_FORCE * BELT_COG_OFFSET_SCALE * SPIKE.instabilityRecoveryRatio
+      );
+    }
   }
 
-  // Positional displacement from residual torque
+  // Positional displacement from residual torque.
+  // D13-SPIKE L3: sharedTranslation — the pair travels together: the dominant
+  // fighter follows the retreating one instead of standing spatially static,
+  // keeping pairwise separation coherent. Default path moves the loser only.
   push.eastLeadFoot += residualTorqueEast;
   push.westLeadFoot -= residualTorqueWest;
+  if (SPIKE.sharedTranslation) {
+    const follow = SPIKE.sharedTranslationWinnerShare;
+    if (residualTorqueWest > 0) {
+      // East dominant: west retreats toward −x, east follows.
+      push.eastLeadFoot -= residualTorqueWest * follow;
+    } else if (residualTorqueEast > 0) {
+      // West dominant: east retreats toward +x, west follows.
+      push.westLeadFoot += residualTorqueEast * follow;
+    }
+  }
 }
 
 // --- 1.75D Lateral integration ---
@@ -301,6 +341,20 @@ function resolveBeltOutcome(
   );
   if (kimariteOutcome) return kimariteOutcome;
 
+  // D13-SPIKE L1: orderBoundaryFirst — spatial rope arrival is arbitrated
+  // BEFORE center-mass collapse, so same-tick coincidences enter the edge
+  // crisis instead of falling mid-ring. Default path checks the fall first.
+  if (SPIKE.orderBoundaryFirst) {
+    if (push.eastLeadFoot >= EDGE_THRESHOLD) {
+      st.phase = buildEdgeCrisis("east", push, belt, "belt_battle", st);
+      return undefined;
+    }
+    if (push.westLeadFoot <= -EDGE_THRESHOLD) {
+      st.phase = buildEdgeCrisis("west", push, belt, "belt_battle", st);
+      return undefined;
+    }
+  }
+
   // Body fall check
   if (isBodyFalling(st.east)) {
     bumpBeltFallDiag(st, "east", push);
@@ -311,8 +365,10 @@ function resolveBeltOutcome(
     return { winner: "east", kimarite: classifyBeltFallKimarite(belt, st, "west", rng) };
   }
 
-  // Edge crisis — the LOSING side (less torque) goes into crisis
-  if (Math.abs(torqueAdvantage) > TORQUE_EDGE_CRISIS_THRESHOLD) {
+  // Edge crisis — the LOSING side (less torque) goes into crisis.
+  // D13-SPIKE L6: noTorqueTeleport removes the center-ring torque trigger so
+  // only genuine spatial rope arrivals enter crisis.
+  if (!SPIKE.noTorqueTeleport && Math.abs(torqueAdvantage) > TORQUE_EDGE_CRISIS_THRESHOLD) {
     const crisisSide: Side = torqueAdvantage > 0 ? "west" : "east";
     st.phase = buildEdgeCrisis(crisisSide, push, belt, "belt_battle", st);
   } else if (push.eastLeadFoot >= EDGE_THRESHOLD) {

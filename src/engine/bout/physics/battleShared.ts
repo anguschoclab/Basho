@@ -102,6 +102,12 @@ export function rollKimariteAttempt(
         const loserFoot =
           attempt.side === "east" ? Math.abs(push.westLeadFoot) : Math.abs(push.eastLeadFoot);
         bumpEndingDiag(loserFoot >= EDGE_THRESHOLD ? "attempt_forceout_atrope" : "attempt_forceout_prerope");
+        // Plan-operational near-edge variant (|foot| > 2.55 — within 2.0m of
+        // boundary per strategy-condition geometry): force-out attempts in the
+        // rope region count as edge-involved endings for the D13 acceptance
+        // metric even when they resolve before literal crossing.
+        if (loserFoot > 2.55) bumpEndingDiag("attempt_forceout_nearedge");
+        if (loserFoot >= EDGE_THRESHOLD) bumpEndingDiag("attempt_forceout_nearedge_crossed");
       }
       return { winner: attempt.side, kimarite: attempt.technique };
     }

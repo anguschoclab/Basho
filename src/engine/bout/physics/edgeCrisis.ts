@@ -17,6 +17,7 @@ import {
   ESCAPE_BASE_PROBABILITY,
   ESCAPE_MARGIN_PROBABILITY_MULTIPLIER,
   ANGULAR_ESCAPE_POWER_SCALE,
+  ANGULAR_MAX_VELOCITY,
   EDGE_CRISIS_RECOVERY_PROBABILITY,
   EDGE_INJURY_RISK_MULT,
   EDGE_INJURY_RISK_THRESHOLD,
@@ -36,6 +37,8 @@ import type {
   EdgeCrisisState,
 } from "@/engine/types/combat-spatial";
 import { tawaraBounceResistance, classifyEdgeExitKimarite } from "@/engine/bout/boutSpatial";
+import { SPIKE } from "@/engine/bout/physics/spikeToggles";
+import { stat } from "@/engine/bout/boutUtils";
 import {
   bumpEndingDiag,
   diagPositionBucket,
@@ -78,6 +81,18 @@ export function buildEdgeCrisis(
   const opponentPressureZ =
     crisisSide === "east" ? push.westLateralMomentum : push.eastLateralMomentum;
 
+  // D13-SPIKE L7: dynamicCrisisPressure — pressure expressed in FORCE units
+  // (the attacker's driving force, same dimensional family as the defender's
+  // escapeForceAvailable) instead of the static tachiai momentum snapshot.
+  // Magnitudes are similar in practice (momentum initializes to force), but
+  // the escape evaluation becomes dimensionally honest when combined with
+  // the L7 pivot-factor escape power in evaluateEscape.
+  const pressureX = SPIKE.dynamicCrisisPressure
+    ? crisisSide === "east"
+      ? push.westForce
+      : push.eastForce
+    : opponentPressure;
+
   return {
     tag: "edge_crisis",
     crisis: {
@@ -88,7 +103,7 @@ export function buildEdgeCrisis(
       tawaraBounceForce: tawaraBounceResistance(initialToePos),
       escapeAngle,
       escapeForceAvailable: crisisSide === "east" ? push.eastForce : push.westForce,
-      opponentPressureX: opponentPressure,
+      opponentPressureX: pressureX,
       opponentPressureZ,
       escaped: false,
     },
@@ -110,6 +125,24 @@ export function tickEdgeCrisis(
   const crisis = st.phase.crisis;
   const prev = st.phase.prev;
   crisis.ticksInCrisis++;
+
+  // D13-SPIKE L8: multiTickEscape pivot evolution — the defender fights at
+  // the rope: their facing angle develops during the stand (in push-origin
+  // crises it is exactly zero at entry because facingAngle only ever evolves
+  // in belt battles). Deterministic increment — no rng consumption. The pivot
+  // rate scales with the defender's technique+speed, so craftier defenders
+  // build escape power faster before the toe gives out.
+  if (SPIKE.multiTickEscape) {
+    const defenderBody = crisis.side === "east" ? st.east : st.west;
+    const defenderR = crisis.side === "east" ? east : west;
+    const pivotRate =
+      ANGULAR_MAX_VELOCITY *
+      SPIKE.pivotRateScale *
+      (0.5 + (stat(defenderR, "technique") + stat(defenderR, "speed")) / 400);
+    const sign = defenderBody.facingAngle < 0 ? -1 : 1;
+    defenderBody.facingAngle += sign * pivotRate;
+    crisis.escapeAngle = Math.abs(defenderBody.facingAngle);
+  }
 
   // Update tawaraToePosition each tick using real opponent pressure (X + Z)
   const pressureIncrease =
@@ -154,6 +187,13 @@ export function tickEdgeCrisis(
     bumpEndingDiag(crisis.ticksInCrisis >= 3 ? "crisis_len_3plus" : `crisis_len_${crisis.ticksInCrisis}`);
     restorePhaseAfterEscape(st, crisis, prev, boutLog);
     return { escaped: true };
+  }
+
+  // D13-SPIKE L8: multiTickEscape — a failed escape evaluation below the
+  // forced-out threshold does NOT end the bout; the stand continues and the
+  // toe/pivot race decides next tick. Default path is one-tick sudden death.
+  if (SPIKE.multiTickEscape) {
+    return undefined;
   }
 
   // Fighter failed to escape — classify the exit
@@ -280,8 +320,16 @@ function evaluateEscape(
   // Archetype-specific edge escape bonus (2.1): defensive wrestlers pivot better at the tawara
   const edgeEscapeBonus =
     (defenderRikishi.combatProfile?.archetypeBehavior?.edgeEscapeBonus ?? 0) / 100;
-  const angularEscapePower =
-    Math.abs(defender.facingAngle) * ANGULAR_ESCAPE_POWER_SCALE * (1 + edgeEscapeBonus);
+  // D13-SPIKE L7: dynamicCrisisPressure — escape power in FORCE units: the
+  // defender's own driving force scaled by pivot quality (facing angle
+  // normalized against the utchari pivot threshold), dimensionally comparable
+  // to the attacker's pressure. Default path: raw angular power, which is
+  // unit-mismatched against momentum-scale pressure (escape impossible).
+  const angularEscapePower = SPIKE.dynamicCrisisPressure
+    ? crisis.escapeForceAvailable *
+      Math.min(1, Math.abs(defender.facingAngle) / UTCHARI_PIVOT_THRESHOLD) *
+      (1 + edgeEscapeBonus)
+    : Math.abs(defender.facingAngle) * ANGULAR_ESCAPE_POWER_SCALE * (1 + edgeEscapeBonus);
   // W P: the NON-crisis (attacker) side's body type decides how much pressure
   // actually converts into finishing force at the tawara — thin-legged frames
   // bleed pressure and let the defender slip out.
@@ -324,6 +372,24 @@ function restorePhaseAfterEscape(
       eastMomentum: st.phase.savedPush.eastMomentum * EDGE_ESCAPE_MOMENTUM_RETENTION,
       westMomentum: st.phase.savedPush.westMomentum * EDGE_ESCAPE_MOMENTUM_RETENTION,
     };
+    // D13-SPIKE L8 aftermath: an escape repositions the pair inward — the
+    // defender pivots off the tawara and the attacker's forward drive carries
+    // past, so the contest restarts inside the ring. Without this the
+    // defender is still on the rope and the next battle tick instantly
+    // re-enters crisis (the escape-accomplishes-nothing loop). The pair
+    // translates together, preserving their separation vector.
+    if (SPIKE.multiTickEscape) {
+      const defenderInwardTarget = 1.8 * SPIKE.escapeRepositionScale;
+      if (crisis.side === "east") {
+        const shift = restoredPush.eastLeadFoot - defenderInwardTarget;
+        restoredPush.eastLeadFoot -= shift;
+        restoredPush.westLeadFoot -= shift;
+      } else {
+        const shift = restoredPush.westLeadFoot + defenderInwardTarget;
+        restoredPush.westLeadFoot -= shift;
+        restoredPush.eastLeadFoot -= shift;
+      }
+    }
     st.phase = { tag: "belt_battle", state: st.phase.savedBelt, push: restoredPush };
   } else if (st.phase.savedPush) {
     const restoredPush: PushBattleState = {
@@ -331,6 +397,18 @@ function restorePhaseAfterEscape(
       eastMomentum: st.phase.savedPush.eastMomentum * EDGE_ESCAPE_MOMENTUM_RETENTION,
       westMomentum: st.phase.savedPush.westMomentum * EDGE_ESCAPE_MOMENTUM_RETENTION,
     };
+    if (SPIKE.multiTickEscape) {
+      const defenderInwardTarget = 1.8 * SPIKE.escapeRepositionScale;
+      if (crisis.side === "east") {
+        const shift = restoredPush.eastLeadFoot - defenderInwardTarget;
+        restoredPush.eastLeadFoot -= shift;
+        restoredPush.westLeadFoot -= shift;
+      } else {
+        const shift = restoredPush.westLeadFoot + defenderInwardTarget;
+        restoredPush.westLeadFoot -= shift;
+        restoredPush.eastLeadFoot -= shift;
+      }
+    }
     st.phase = { tag: "push_battle", state: restoredPush };
   }
 

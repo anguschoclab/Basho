@@ -162,6 +162,14 @@ export function reportEndingDiagD13(d: Record<string, number>, boutCount: number
   console.log(`    endings at rope: ${endingsAtRope} (${pct(endingsAtRope, boutCount)}% of bouts)`);
   console.log(`      crisis exits ${forced + sudden}  falls-at-edge ${fallsAtEdge}  forceout-attempts-at-rope ${foAtrope}`);
   console.log(`    edge involvement incl. escapes: ${involvement} (${pct(involvement, boutCount)}% of bouts)`);
+  // Plan-operational acceptance metric: physical rope crossings PLUS endings
+  // where the loser was within near-edge distance (|foot| > 2.55) at the
+  // decisive moment — per the validated plan, yorikiri/oshidashi attempts can
+  // correctly end bouts before literal crossing inside that band.
+  const foNearedge = g("attempt_forceout_nearedge");
+  const planMetricEndings = forced + sudden + fallsAtEdge + foNearedge;
+  console.log(`    plan-operational endings-in-rope-region: ${planMetricEndings} (${pct(planMetricEndings, boutCount)}% of bouts)`);
+  console.log(`      crisis exits ${forced + sudden}  falls-at-edge ${fallsAtEdge}  forceout-attempts-near-edge ${foNearedge}`);
   console.log(`    reference: real-world force-out-family anchor ~54%; legacy belt_exit channel ${pct(g("belt_exit"), boutCount)}%`);
 
   if (failures.length > 0) {

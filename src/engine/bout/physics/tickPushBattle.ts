@@ -37,6 +37,7 @@ import {
   rollKimariteAttempt,
 } from "@/engine/bout/physics/battleShared";
 import { buildEdgeCrisis } from "@/engine/bout/physics/edgeCrisis";
+import { SPIKE } from "@/engine/bout/physics/spikeToggles";
 import {
   bumpEndingDiag,
   diagPositionBucket,
@@ -140,7 +141,24 @@ function integrateDominantDrive(
     // East dominant — east advances toward −x (west's tawara), west retreats
     // the same direction. Both carry the shared push velocity.
     push.westLeadFoot -= displacement * forceFalloff;
-    st.west.cogOffset += Math.abs(jitteredForceDiff) * COG_OFFSET_PER_FORCE;
+    // D13-SPIKE L5: glancingCogFalloff — a glancing blow both displaces less
+    // AND destabilizes less (default path applies falloff to displacement only).
+    const cogFalloff = SPIKE.glancingCogFalloff ? forceFalloff : 1.0;
+    st.west.cogOffset += Math.abs(jitteredForceDiff) * COG_OFFSET_PER_FORCE * cogFalloff;
+    // D13-SPIKE L3: sharedTranslation — the dominant fighter follows the
+    // retreating one instead of standing spatially static.
+    if (SPIKE.sharedTranslation) {
+      push.eastLeadFoot -= displacement * forceFalloff * SPIKE.sharedTranslationWinnerShare;
+    }
+    // D13-SPIKE L4: instabilityRecovery — the unpressured side regains
+    // composure at a reduced ratio.
+    if (SPIKE.instabilityRecovery && st.east.cogOffset > 0) {
+      st.east.cogOffset = Math.max(
+        0,
+        st.east.cogOffset -
+          Math.abs(jitteredForceDiff) * COG_OFFSET_PER_FORCE * cogFalloff * SPIKE.instabilityRecoveryRatio
+      );
+    }
     st.east.velocityX = -jitteredForceDiff * DOMINANT_VELOCITY_SCALE;
     st.west.velocityX = -jitteredForceDiff * DOMINANT_VELOCITY_SCALE;
     // Defender (west) may attempt a discrete lateral slip — likelier the faster
@@ -152,7 +170,18 @@ function integrateDominantDrive(
   } else if (jitteredForceDiff < 0) {
     // West dominant — west advances toward +x (east's tawara), east retreats.
     push.eastLeadFoot += displacement * forceFalloff;
-    st.east.cogOffset += Math.abs(jitteredForceDiff) * COG_OFFSET_PER_FORCE;
+    const cogFalloff = SPIKE.glancingCogFalloff ? forceFalloff : 1.0;
+    st.east.cogOffset += Math.abs(jitteredForceDiff) * COG_OFFSET_PER_FORCE * cogFalloff;
+    if (SPIKE.sharedTranslation) {
+      push.westLeadFoot += displacement * forceFalloff * SPIKE.sharedTranslationWinnerShare;
+    }
+    if (SPIKE.instabilityRecovery && st.west.cogOffset > 0) {
+      st.west.cogOffset = Math.max(
+        0,
+        st.west.cogOffset -
+          Math.abs(jitteredForceDiff) * COG_OFFSET_PER_FORCE * cogFalloff * SPIKE.instabilityRecoveryRatio
+      );
+    }
     st.west.velocityX = Math.abs(jitteredForceDiff) * DOMINANT_VELOCITY_SCALE;
     st.east.velocityX = Math.abs(jitteredForceDiff) * DOMINANT_VELOCITY_SCALE;
     if (rng.next() < (stat(east, "speed") / 100) * LATERAL_SLIP_CHANCE * (1 + eastLateralBonus)) {
@@ -234,6 +263,22 @@ function resolvePushOutcome(
     east, west, push, null, st, rng, division, meta, tactics
   );
   if (kimariteOutcome) return kimariteOutcome;
+
+  // D13-SPIKE L1: orderBoundaryFirst — spatial rope arrival is arbitrated
+  // BEFORE center-mass collapse, so same-tick coincidences enter the edge
+  // crisis instead of falling. Default path checks the fall first.
+  if (SPIKE.orderBoundaryFirst) {
+    if (push.eastLeadFoot >= EDGE_THRESHOLD) {
+      bumpPushExitEntryDiag(push);
+      st.phase = buildEdgeCrisis("east", push, undefined, "push_battle", st);
+      return undefined;
+    }
+    if (push.westLeadFoot <= -EDGE_THRESHOLD) {
+      bumpPushExitEntryDiag(push);
+      st.phase = buildEdgeCrisis("west", push, undefined, "push_battle", st);
+      return undefined;
+    }
+  }
 
   // Falling check (extreme CoG offset)
   if (isBodyFalling(st.east)) {
