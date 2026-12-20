@@ -233,3 +233,54 @@ export const KIMARITE_UTCHARI_WINNER_EDGE_M = 0.5;
  * calibrated terminal classifiers never get to distribute endings.
  */
 export const KIMARITE_MIDFIGHT_ATTEMPT_RATE = 0.15;
+
+// ─── WS1 momentum-capture conversion graduation (D13-residuals) ─────────────
+// Victim-vulnerability scaling for the momentum-capture family (pulldowns and
+// kin). Census evidence: victim forward momentum at selection is low-band at
+// 71% of selections — barely-moving victims were converting at the same rate
+// as genuinely overextended chargers because conversion was victim-blind.
+// The graduation multiplies conversion probability by victim commitment:
+// marginal overcommit almost never converts; deep overcommit preserves it.
+
+/** Victim forward momentum below this is a incidental lean, not a committed
+ * charge — conversion is heavily suppressed. Units match the selvicmom census
+ * buckets: low band is [0.05, 1.5). */
+export const MOMENTUM_CAPTURE_GRADUATION_FLOOR = 0.5;
+/** Victim momentum at which conversion reaches full strength — deep commit. */
+export const MOMENTUM_CAPTURE_GRADUATION_FULL = 3.5;
+/** Conversion multiplier at zero victim momentum — rare but nonzero: a victim
+ * shifting weight forward at the wrong moment can be pulled down even without
+ * a run-up. */
+export const MOMENTUM_CAPTURE_MIN_SCALE = 0.1;
+/** Victim live-balance resistance: conversion scales by (1 - victimLiveBalance
+ * × this) where live balance derives from momentary cog offset. A victim who
+ * is already stumbling cannot ride out the pull. */
+export const MOMENTUM_CAPTURE_BALANCE_RESISTANCE = 0.004;
+/** Victim balance-stat resistance: conversion scales by (1 - victimStat/100 ×
+ * this × 100) — the victim's trained balancing skill lets composed victims
+ * recover even from a well-timed pull, independent of momentary posture. */
+export const MOMENTUM_CAPTURE_STAT_RESISTANCE = 0.004;
+
+/** The momentum-capture family — techniques whose physics is redirecting the
+ * victim's own forward commitment. Membership gates both the conversion
+ * graduation and the failed-pull cost. */
+export const MOMENTUM_CAPTURE_FAMILY: ReadonlySet<string> = new Set([
+  "hatakikomi",
+  "hikiotoshi",
+  "tsukiotoshi",
+  "tsukihiza",
+  "kainahineri",
+  "kubihineri",
+  "sotomusou",
+  "uchimusou",
+]);
+
+/** Failed-pull cost: fraction of the victim's forward momentum transferred
+ * into puller backward displacement on a failed momentum-capture attempt.
+ * The whiffed pull offers no resistance — the victim's charge crashes through
+ * and the puller gives ground. Zero victim momentum → zero cost, so belt
+ * battles (victim momentum structurally zero) are unaffected. */
+export const FAILED_PULL_DISPLACEMENT_SHARE = 0.5;
+/** Cap on failed-pull backward displacement per attempt (meters) — bound so
+ * a single whiff cannot teleport the puller across the ring. */
+export const FAILED_PULL_DISPLACEMENT_CAP = 0.8;

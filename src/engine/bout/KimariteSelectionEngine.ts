@@ -12,6 +12,16 @@ import { KIMARITE_FREQUENCY_TARGETS } from "@/constants/engine/kimariteFrequenci
 import { getTacticProfile } from "@/engine/bout/tacticProfiles";
 import { SeededRNG } from "@/engine/core/rng";
 import { bumpEndingDiag } from "@/engine/bout/boutEndingDiag";
+import { stat } from "@/engine/bout/boutUtils";
+import {
+  MOMENTUM_CAPTURE_FAMILY,
+  MOMENTUM_CAPTURE_GRADUATION_FLOOR,
+  MOMENTUM_CAPTURE_GRADUATION_FULL,
+  MOMENTUM_CAPTURE_MIN_SCALE,
+  MOMENTUM_CAPTURE_BALANCE_RESISTANCE,
+  MOMENTUM_CAPTURE_STAT_RESISTANCE,
+} from "@/constants/engine/kimarite";
+import { KIMARITE_BALANCE_BASE, KIMARITE_BALANCE_COG_SCALE } from "@/constants/engine/kimarite";
 import {
   KIMARITE_NAGE_HINERI_BOOST,
   KIMARITE_KIHON_PENALTY,
@@ -193,20 +203,6 @@ function computeSuccessProbability(
   return successProb;
 }
 
-/** D13-residuals measurement-only: techniques whose conversion physics the
- * victim-momentum graduation spike targets. Mirrors the WS1 family exactly —
- * when WS1 lands the shared family constant replaces this census set. */
-const MOMENTUM_CAPTURE_MEASUREMENT_SET = new Set([
-  "hatakikomi",
-  "hikiotoshi",
-  "tsukiotoshi",
-  "tsukihiza",
-  "kainahineri",
-  "kubihineri",
-  "sotomusou",
-  "uchimusou",
-]);
-
 /** Evaluates one side's attempt: filter, weight, roll, success prob. */
 function evaluateSideAttempt(
   side: "east" | "west",
@@ -267,7 +263,7 @@ function evaluateSideAttempt(
   // census-only for the momentum-capture family whose conversion is the
   // overproduction suspect.
   bumpEndingDiag(`sel_${selected.id}`);
-  if (MOMENTUM_CAPTURE_MEASUREMENT_SET.has(selected.id)) {
+  if (MOMENTUM_CAPTURE_FAMILY.has(selected.id)) {
     // Canonical forward-momentum semantics (kimariteStrategies.forwardMomentum):
     // east attacks toward -x so forward is -momentumX; west toward +x.
     const victimSide = side === "east" ? "west" : "east";
@@ -281,7 +277,33 @@ function evaluateSideAttempt(
       : "vhigh";
     bumpEndingDiag(`selvicmom_${selected.id}_${bucket}`);
   }
-  const successProb = computeSuccessProbability(attacker, selected, division);
+  let successProb = computeSuccessProbability(attacker, selected, division);
+
+  // WS1 victim-vulnerability graduation: the momentum-capture family converts
+  // in proportion to the victim's live forward commitment. Victim-blind
+  // conversion was the pulldown overproduction root cause — barely-moving
+  // victims (71% of selections, census low-band) converted at the flat rate.
+  if (MOMENTUM_CAPTURE_FAMILY.has(selected.id)) {
+    const victimSide = side === "east" ? "west" : "east";
+    const rawM = victimSide === "east" ? ctx.eastMomentumX : ctx.westMomentumX;
+    const victimForward = victimSide === "east" ? Math.max(0, -rawM) : Math.max(0, rawM);
+    const span = MOMENTUM_CAPTURE_GRADUATION_FULL - MOMENTUM_CAPTURE_GRADUATION_FLOOR;
+    const commitT = Math.max(
+      0,
+      Math.min(1, (victimForward - MOMENTUM_CAPTURE_GRADUATION_FLOOR) / span)
+    );
+    let scale = MOMENTUM_CAPTURE_MIN_SCALE + (1 - MOMENTUM_CAPTURE_MIN_SCALE) * commitT;
+    // Victim balance resistance — two honest channels: momentary posture
+    // (a stumbling victim cannot ride the pull out) and trained balancing
+    // skill (a composed victim recovers even from a well-timed pull).
+    const victimCog = Math.abs(victimSide === "east" ? ctx.eastCoGOffset : ctx.westCoGOffset);
+    const victimLiveBalance = Math.max(0, KIMARITE_BALANCE_BASE - victimCog * KIMARITE_BALANCE_COG_SCALE);
+    scale *= 1 - victimLiveBalance * MOMENTUM_CAPTURE_BALANCE_RESISTANCE;
+    scale *= 1 - stat(defender, "balance") * MOMENTUM_CAPTURE_STAT_RESISTANCE;
+    successProb *= scale;
+    bumpEndingDiag(`grad_${selected.id}_${commitT < 0.15 ? "marginal" : commitT < 0.6 ? "committed" : "deep"}`);
+  }
+
   const difficulty = selected.difficulty || DEFAULT_DIFFICULTY;
 
   return {

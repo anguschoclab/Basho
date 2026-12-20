@@ -9,10 +9,17 @@ describe("Global Cup & Talent Pool Parity", () => {
   it("SHOULD pick challengers from the talent pool if available", () => {
     const world = generateInitialWorld("test-seed-gc");
 
-    // Inject a specific foreign candidate
+    // Inject a specific foreign candidate into a cleared pool — genesis now
+    // seeds foreign candidates of its own, so the test must control the field
+    // to assert that the cup picks the best available pool candidate.
     const foreignCandidateId = "cd_mongolian_beast";
     world.recruitment.talentPool = TalentPoolService.ensureTalentPoolState(world);
-    world.recruitment.talentPool.candidates[foreignCandidateId] = MockFactory.createCandidate(foreignCandidateId, {
+    const tp = world.recruitment.talentPool;
+    tp.candidates = {};
+    for (const pt of ["high_school", "university", "foreign"] as const) {
+      tp.pools[pt] = { ...tp.pools[pt], candidatesHidden: [], candidatesVisible: [] };
+    }
+    tp.candidates[foreignCandidateId] = MockFactory.createCandidate(foreignCandidateId, {
       name: "Mongolian Beast",
       nationality: "Mongolia",
       talentSeed: 99,

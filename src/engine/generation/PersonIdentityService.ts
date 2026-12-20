@@ -291,12 +291,17 @@ export function ensureWorldPersonCoverage(world: WorldState): void {
     assignIdentity(world, "shimpan", j as never, world.year - (j.age ?? 60));
   const scanPool = (pool: unknown) => {
     const candidates = (pool as { candidates?: unknown } | undefined)?.candidates;
+    // candidates is a plain Record<Id, …> in the live schema; the Map/Array
+    // branches cover legacy and test-fixture shapes. Missing the object case
+    // here left every genesis-seeded candidate without identity coverage.
     const values =
       candidates instanceof Map
         ? Array.from(candidates.values())
         : Array.isArray(candidates)
           ? candidates
-          : [];
+          : candidates && typeof candidates === "object"
+            ? Object.values(candidates)
+            : [];
     for (const c of values as Array<{
       id: string;
       personId?: string;

@@ -181,9 +181,16 @@ export function generateInitialWorld(seed: string): WorldState {
   }
 
   // Initialize and populate talent pools — ensureTalentPoolState is pure, so
-  // assign the hydrated shell explicitly, then resolve the first weekly tick's
-  // impact (previously discarded, so the initial pool was never applied).
+  // assign the hydrated shell explicitly, then seed the hidden reserves at
+  // creation: scouting launched in weeks 1-2 must have a pipeline to reveal,
+  // and the world opens mid-stream rather than with a fortnight of dead
+  // pipeline. refreshAllPools stamps lastRefreshWeek at the genesis week, so
+  // the first in-play refresh still fires on the week-3 cadence exactly as
+  // before. The genesis weekly tick then resolves passive discovery over the
+  // seeded reserves, opening with the small visible window any mid-game week
+  // carries.
   world.recruitment.talentPool = talentpool.ensureTalentPoolState(world); // @world-builder
+  world = resolveImpacts(world, [talentpool.refreshAllPools(world)]);
   world = resolveImpacts(world, [talentpool.tickWeekTalentPool(world)]);
 
   // Initialize candidate pool (NPC watchlist)

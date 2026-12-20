@@ -15,13 +15,15 @@ describe("Engine Restoration Verification", () => {
 
   it("should initialize the talent pool", () => {
     expect(world1.recruitment.talentPool).toBeDefined();
-    // Talent pool structure is initialized but candidates are added during weekly ticks
-    expect(Object.keys(world1.recruitment.talentPool?.candidates ?? {}).length).toBe(0);
+    // Genesis seeds the hidden reserves at creation so scouting launched in
+    // the opening weeks has a pipeline to reveal — the first in-play refresh
+    // still lands on the week-3 cadence.
+    expect(Object.keys(world1.recruitment.talentPool?.candidates ?? {}).length).toBeGreaterThan(0);
 
-    // Check if pools have hidden candidates
+    // Hidden reserves are populated for every pool type
     expect(
       world1.recruitment.talentPool?.pools.high_school.candidatesHidden.length
-    ).toBeGreaterThanOrEqual(0);
+    ).toBeGreaterThan(0);
   });
 
   it("should be deterministic (same seed, same world)", () => {

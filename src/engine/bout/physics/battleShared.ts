@@ -28,6 +28,11 @@ import type {
 import { LATERAL_MAX_OFFSET, LATERAL_RESTORING_DECAY, BOUT_FATIGUE_MULTIPLIER, MIN_FORCE_AFTER_FATIGUE, FATIGUE_PENALTY_PER_POINT,
   NEAR_EDGE_MEASUREMENT_X,
 } from "@/constants/engine/physics";
+import {
+  MOMENTUM_CAPTURE_FAMILY,
+  FAILED_PULL_DISPLACEMENT_SHARE,
+  FAILED_PULL_DISPLACEMENT_CAP,
+} from "@/constants/engine/kimarite";
 import { evaluateKimariteAttempt } from "@/engine/bout/kimariteClassifier";
 import { getKimarite } from "@/engine/bout/kimarite/kimariteRegistry";
 import { EDGE_THRESHOLD } from "@/engine/types/combat-spatial";
@@ -128,6 +133,36 @@ export function rollKimariteAttempt(
         if (loserFoot >= EDGE_THRESHOLD) bumpEndingDiag("attempt_forceout_nearedge_crossed");
       }
       return { winner: attempt.side, kimarite: attempt.technique };
+    }
+
+    // WS1 failed-pull cost: a whiffed momentum-capture attempt offers no
+    // resistance — the victim's forward commitment crashes through and the
+    // puller gives ground toward their own edge. Zero victim momentum → zero
+    // cost, so belt-phase whiffs (victim momentum structurally zero there)
+    // are unaffected — the belt-race consequence channel is a documented
+    // residual. Displacement mutates the race state in place; no rng
+    // consumed, so determinism order is unaffected.
+    if (MOMENTUM_CAPTURE_FAMILY.has(attempt.technique)) {
+      // Victim forward momentum with the same semantics the graduation uses:
+      // body velocityX in the victim's forward direction (east forward = -x,
+      // west forward = +x) — NOT the push-state momentum fields, which are a
+      // different quantity.
+      const victimEast = attempt.side === "west";
+      const victimVx = victimEast ? st.east.velocityX : st.west.velocityX;
+      const victimForward = victimEast ? Math.max(0, -victimVx) : Math.max(0, victimVx);
+      const displacement = Math.min(
+        FAILED_PULL_DISPLACEMENT_CAP,
+        victimForward * FAILED_PULL_DISPLACEMENT_SHARE
+      );
+      if (displacement > 0) {
+        // The puller retreats: east's edge is +x, west's is -x.
+        if (attempt.side === "east") {
+          push.eastLeadFoot += displacement;
+        } else {
+          push.westLeadFoot -= displacement;
+        }
+        bumpEndingDiag("failedpull_displaced");
+      }
     }
   }
   return undefined;

@@ -91,11 +91,21 @@ describe("interactive halt cadence — talent pool regression (T6)", () => {
 
     let requiredResolved = 0;
     let populated = false;
-    // Three chunks suffice: post-fix the refresh fires on the first displaced
-    // weekly tick of week 3 (day ~15-16, inside chunk 3). A fourth chunk only
-    // spins the frozen post-senshuraku world in the broken pre-fix state.
-    for (let chunk = 0; chunk < 3 && !populated; chunk++) {
+    // Two chunks suffice to cross the displaced gate: post-fix the refresh
+    // fires on the first displaced weekly tick of week 3 (day ~15-16, inside
+    // the second chunk). Tail days after the refresh are trimmed by the
+    // day-by-day finish below — they only burn sim time in bout resolution.
+    for (let chunk = 0; chunk < 2 && !populated; chunk++) {
       world = advanceDaysFastOrchestrator(world, 7);
+      const out = resolveAllBlocking(world);
+      world = out.world;
+      requiredResolved += out.resolved;
+      populated = totalCandidates(world) > 0;
+    }
+    // Day-by-day finish: stop the moment the pipeline populates instead of
+    // burning a full third chunk on post-refresh basho days.
+    for (let day = 0; day < 7 && !populated; day++) {
+      world = advanceDaysFastOrchestrator(world, 1);
       const out = resolveAllBlocking(world);
       world = out.world;
       requiredResolved += out.resolved;
