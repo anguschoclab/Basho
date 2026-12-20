@@ -20,7 +20,7 @@ operational prerequisite for measurement-driven sign-off of the P1 items.
 
 | Tier | Items | Why |
 | --- | --- | --- |
-| **P1** — next substantive work | D13 · D12 · D6 | D13 is a measured core-sim realism residual in the most common winning technique's channel split; D12 is a measured superlinear sim cost with a defined structural fix; D6 is the engine-wide write-volume/resolver decision. D12 and D6 are the same structural family — use D12 as the design test-bed for the D6 decision. |
+| **P1** — next substantive work | D12 · D6 | ~~D13~~ resolved 2026-12-20 with calibration residuals; D12 is a measured superlinear sim cost with a defined structural fix's channel split; D12 is a measured superlinear sim cost with a defined structural fix; D6 is the engine-wide write-volume/resolver decision. D12 and D6 are the same structural family — use D12 as the design test-bed for the D6 decision. |
 | **P2** — cheap enabling work | D14 · D15 · D4 | D14 stops stale audit/onboarding docs from wasting verification cycles (small diff, high leverage); D15 is an incremental ratcheted burn-down; D4's next step is a cheap re-measurement that either closes or properly scopes it. |
 | **P3** — realism/calibration tail | D16 · D7 · D10 | Calibration decisions and realism texture; none are core-loop critical. |
 | **Horizon** | D8 · D9 | Large expansions needing their own design workstreams — kept out of the actionable list so the register stays honest. |
@@ -28,7 +28,25 @@ operational prerequisite for measurement-driven sign-off of the P1 items.
 
 ## Open deferred items (priority order)
 
-### D13 — Belt-fall-vs-exit battle physics balance 🔶 OPEN — P1 measured residual
+### D13 — Belt-fall-vs-exit battle physics balance ✅ RESOLVED 2026-12-20 — with disclosed calibration residuals
+
+**Resolution** (commits 53842e394, dbb7720dc, acbc957cb; validated plan + full
+evidence trail in the D13 plan document and docs/audit/d13-spike-results.md):
+shared-race repair (effective torque drives both displacement and
+destabilization; instability is reversible; off-axis engagement degrades push
+damage; mid-ring crisis teleport removed), multi-tick rope phase with
+pivot-redirects-force escapes (in-vivo escape rate 4.8%, terminal reversal
+~0.2%), terminal-only officiating, edge-injury recalibration, systemic
+dead-balance-gate repair across 43 kimarite attempt conditions, and full
+magic-number extraction into constants/engine/{physics,kimarite}.ts.
+Determinism byte-identical; 1184/1184 bout tests green; compare-engines PASS.
+Rope-region involvement now ~60% of in-vivo endings (was ~16% crisis entry,
+0% escapes). **Disclosed residuals for future calibration passes:** pulldown
+family overproduces ~2x in vivo (hatakikomi 9.9% + hikiotoshi 6.7% sekitori —
+the momentum-only overcommit gate cannot distinguish genuinely overextended
+attackers from balanced drivers), which cannibalizes sekitori yorikiri to
+22.7% vs the 25-31% target; per-technique target-table deviations for
+okuridashi/oshitaoshi/okuritaoshi documented in the plan closeout.
 
 Promoted 2026-12-19 from the D3 residual notes. The kimarite inversion is
 resolved (`cdf72c0f0` — NPC belt-counters no longer hard-counter into HENKA;
