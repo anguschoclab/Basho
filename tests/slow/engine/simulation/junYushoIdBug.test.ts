@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { assertDefined } from "@tests/helpers/assertions";
 import { simulateEntireBasho } from "@/engine/simulation/TournamentSimulator";
 import { generateInitialWorld } from "@/engine/generation/WorldFactory";
 
@@ -54,10 +55,9 @@ describe("junYusho ID bug — simulateEntireBasho must return rikishi IDs", () =
     const secondBestWins = sortedWins.find((w) => w < yushoWins) ?? yushoWins;
 
     for (const junId of result.junYusho) {
-      const stats = result.standings.get(junId);
-      expect(stats).toBeDefined();
-      expect(stats!.wins).toBeLessThanOrEqual(yushoWins);
-      expect(stats!.wins).toBeGreaterThanOrEqual(secondBestWins);
+      const stats = assertDefined(result.standings.get(junId), `standings entry for ${junId}`);
+      expect(stats.wins).toBeLessThanOrEqual(yushoWins);
+      expect(stats.wins).toBeGreaterThanOrEqual(secondBestWins);
     }
   }, 60000);
 });

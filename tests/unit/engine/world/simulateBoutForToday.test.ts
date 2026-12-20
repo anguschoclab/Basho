@@ -4,6 +4,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { MatchSchedule, BashoState, BashoName } from "@/engine/types/basho";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function makeRikishi(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
   return MockFactory.createRikishi(id, {
@@ -167,20 +168,18 @@ describe("simulateBoutForToday", () => {
     const world = makeWorldWithMatches(matches);
     const result = simulateBoutForToday(world, 0);
     const standings = result.world.competition.basho!.standings;
-    const winnerId = result.result?.winnerRikishiId!;
-    const loserId = result.result?.loserRikishiId!;
-    expect(standings.get(winnerId)?.wins).toBe(1);
-    expect(standings.get(loserId)?.losses).toBe(1);
+    const bout = assertDefined(result.result);
+    expect(standings.get(bout.winnerRikishiId)?.wins).toBe(1);
+    expect(standings.get(bout.loserRikishiId)?.losses).toBe(1);
   });
 
   it("Test 2.7: updates currentBashoWins/currentBashoLosses in world state", () => {
     const matches = [makeMatch("b1", 1)];
     const world = makeWorldWithMatches(matches);
     const result = simulateBoutForToday(world, 0);
-    const winnerId = result.result?.winnerRikishiId!;
-    const loserId = result.result?.loserRikishiId!;
-    const winner = result.world.rikishi.get(winnerId)!;
-    const loser = result.world.rikishi.get(loserId)!;
+    const bout = assertDefined(result.result);
+    const winner = assertDefined(result.world.rikishi.get(bout.winnerRikishiId));
+    const loser = assertDefined(result.world.rikishi.get(bout.loserRikishiId));
     expect(winner.currentBashoWins).toBe(1);
     expect(loser.currentBashoLosses).toBe(1);
   });

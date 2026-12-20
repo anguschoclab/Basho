@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { assertDefined } from "@tests/helpers/assertions";
 import { executeAgentDecisions } from "@/engine/npc/execution";
 import { applyImpact } from "@/engine/core/ImpactResolver";
 import type { AgentDecisions } from "@/engine/npc/npcTypes";
@@ -83,8 +84,8 @@ describe("executeAgentDecisions — infrastructure", () => {
       world.oyakata.get("oya-a")!
     );
     const resolved = applyImpact(world, impact);
-    expect(resolved.heyas.get("heya-a")!.youthAcademy).toBeDefined();
-    expect(resolved.heyas.get("heya-a")!.youthAcademy!.level).toBe(1);
+    const academy = assertDefined(assertDefined(resolved.heyas.get("heya-a")).youthAcademy);
+    expect(academy.level).toBe(1);
   });
 
   it("shouldUpgradeAcademy raises academy level when one exists", () => {
@@ -111,7 +112,8 @@ describe("executeAgentDecisions — infrastructure", () => {
       world.oyakata.get("oya-a")!
     );
     const resolved = applyImpact(world, impact);
-    expect(resolved.heyas.get("heya-a")!.youthAcademy!.level).toBe(2);
+    const academy = assertDefined(assertDefined(resolved.heyas.get("heya-a")).youthAcademy);
+    expect(academy.level).toBe(2);
   });
 
   it("academy build is skipped when funds are insufficient", () => {

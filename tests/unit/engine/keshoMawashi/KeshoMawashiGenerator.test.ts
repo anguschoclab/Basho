@@ -30,7 +30,6 @@ describe("KeshoMawashiGenerator", () => {
 
       const kesho = generateKeshoMawashi(world, rikishi, "juryo");
 
-      expect(kesho).toBeDefined();
       expect(kesho.rikishiId).toBe(rikishi.id);
       expect(kesho.tier).toBe("juryo");
       expect(kesho.goldThreadDensity).toBeLessThan(0.5);
@@ -103,9 +102,9 @@ describe("KeshoMawashiGenerator", () => {
         kesho = generateKeshoMawashi(world, rikishi, "juryo");
       }
       expect(kesho?.origin).toBe("heya_legacy");
-      expect(kesho!.primaryColor).toBe(brand!.primaryColor);
-      expect(kesho!.secondaryColor).toBe(brand!.secondaryColor);
-      expect(kesho!.accentColor).toBe(brand!.accentColor);
+      expect(assertDefined(kesho).primaryColor).toBe(brand!.primaryColor);
+      expect(assertDefined(kesho).secondaryColor).toBe(brand!.secondaryColor);
+      expect(assertDefined(kesho).accentColor).toBe(brand!.accentColor);
     });
 
     it("assigns heyaBrandId from rikishi's heya", () => {
@@ -138,8 +137,8 @@ describe("KeshoMawashiGenerator", () => {
 
       const impacts = generateKeshoForPromotions(world, [samplePromotionJuryo]);
 
-      expect(assertDefined(impacts.entities).rikishiUpdates).toBeDefined();
-      expect(assertDefined(impacts.entities).rikishiUpdates!.has("rikishi-1")).toBe(true);
+      const updates = assertDefined(assertDefined(impacts.entities).rikishiUpdates);
+      expect(updates.has("rikishi-1")).toBe(true);
     });
 
     it("upgrades kesho on juryo to makuuchi promotion", () => {

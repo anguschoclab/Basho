@@ -61,8 +61,8 @@ describe("getRetiredRikishiSummary helper", () => {
       ["r-full", fullRikishi],
     ]);
 
-    expect(getRetiredRikishiSummary(world, "r-sum")).toBeDefined();
-    expect(getRetiredRikishiSummary(world, "r-sum")!.careerWins).toBe(100);
+    const found = assertDefined(getRetiredRikishiSummary(world, "r-sum"));
+    expect(found.careerWins).toBe(100);
     expect(getRetiredRikishiSummary(world, "r-full")).toBeUndefined();
     expect(getRetiredRikishiSummary(world, "r-unknown")).toBeUndefined();
   });

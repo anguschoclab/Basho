@@ -8,6 +8,7 @@
  * registered on the mock app/webContents objects.
  */
 import { describe, it, expect, vi, beforeEach, beforeAll } from "vitest";
+import { assertDefined } from "@tests/helpers/assertions";
 
 const mockContents = {
   on: vi.fn(),
@@ -312,7 +313,8 @@ describe("Content-Security-Policy", () => {
     await import("../../../electron/main");
     await vi.waitFor(() => expect(fileProtocolHandler).toBeDefined());
 
-    const response = await fileProtocolHandler!({ url: "file:///app/renderer/index.html" });
+    const handler = assertDefined(fileProtocolHandler);
+    const response = await handler({ url: "file:///app/renderer/index.html" });
 
     const cspHeader = response.headers.get("Content-Security-Policy");
     expect(cspHeader).not.toBeNull();
@@ -330,7 +332,8 @@ describe("Content-Security-Policy", () => {
     await import("../../../electron/main");
     await vi.waitFor(() => expect(fileProtocolHandler).toBeDefined());
 
-    const response = await fileProtocolHandler!({ url: "file:///app/renderer/assets/index.js" });
+    const handler = assertDefined(fileProtocolHandler);
+    const response = await handler({ url: "file:///app/renderer/assets/index.js" });
     expect(response).toBe(assetResponse);
     expect(response.headers.get("Content-Security-Policy")).toBeNull();
   });

@@ -143,8 +143,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
       generateBoutNarrative(result, east, west, "hatsu" as BashoName, 1, "seed-dynasty", world);
 
       const dynastyLine = result.pbpLines!.find((l) => l.tags?.includes("dynasty"));
-      expect(dynastyLine, "dynasty prelude must fire when bloodline + surname match").toBeDefined();
-      expect(dynastyLine!.phase).toBe("opening");
+      expect(assertDefined(dynastyLine).phase).toBe("opening");
     });
   });
 

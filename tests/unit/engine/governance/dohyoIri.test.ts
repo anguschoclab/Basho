@@ -3,6 +3,7 @@ import { assignDohyoIriStyle } from "@/engine/governance/ceremonies/dohyoIri";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { mockRikishi } from "@tests/unit/engine/utils";
 import type { Rank } from "@/engine/types/banzuke";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function makeRikishi(id: string, rank: Rank = "ozeki"): Rikishi {
   return mockRikishi(id, {
@@ -26,7 +27,6 @@ describe("Dohyo-iri ceremony style assignment", () => {
   it("newly promoted yokozuna gets dohyoIriStyle assigned", () => {
     const rikishi = makeRikishi("r1", "ozeki");
     const result = assignDohyoIriStyle(rikishi, "yokozuna", "test-seed-123");
-    expect(result.dohyoIriStyle).toBeDefined();
     expect(result.dohyoIriStyle).toBeOneOf(["unryu", "shiranui"]);
   });
 
@@ -47,7 +47,7 @@ describe("Dohyo-iri ceremony style assignment", () => {
         "yokozuna",
         "one-world-seed"
       );
-      styles.add(result.dohyoIriStyle!);
+      styles.add(assertDefined(result.dohyoIriStyle));
     }
     expect(styles.size).toBe(2);
   });
@@ -57,7 +57,7 @@ describe("Dohyo-iri ceremony style assignment", () => {
     for (let i = 0; i < 20; i++) {
       const rikishi = makeRikishi(`r${i}`, "ozeki");
       const result = assignDohyoIriStyle(rikishi, "yokozuna", `seed-${i}`);
-      styles.add(result.dohyoIriStyle!);
+      styles.add(assertDefined(result.dohyoIriStyle));
     }
     // With 20 different seeds, we should see both styles
     expect(styles.size).toBe(2);

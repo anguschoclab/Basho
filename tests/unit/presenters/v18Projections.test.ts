@@ -10,6 +10,7 @@ import { projectHeya } from "@/presenters/projections/heyaUI";
 import { selectCohortSummaries } from "@/presenters/projections/historyCohortProjections";
 import type { WorldState } from "@/engine/types/world";
 import type { GovernanceRuling } from "@/engine/types/economy";
+import { assertDefined } from "@tests/helpers/assertions";
 
 /**
  * V18 presenters-wave failing-first regression pins.
@@ -239,17 +240,17 @@ describe("selectCohortSummaries — retired cohort members (V18-S8-3)", () => {
     expect(next.historicalRikishi.has("r-retired")).toBe(true);
 
     const cohort = selectCohortSummaries(next).find((c) => c.cohortId === "2025-hatsu");
-    expect(
+    const cohortDef = assertDefined(
       cohort,
       "the 2025-hatsu cohort still has a surviving member — it must appear"
-    ).toBeDefined();
+    );
     expect(
-      cohort!.totalMembers,
+      cohortDef.totalMembers,
       "two rikishi entered via 2025-hatsu (one now retired) — the retiree is " +
         "dropped because getAllRikishi is active-only"
     ).toBe(2);
-    expect(cohort!.activeMembers).toBe(1);
-    expect(cohort!.retiredMembers).toBe(1);
+    expect(cohortDef.activeMembers).toBe(1);
+    expect(cohortDef.retiredMembers).toBe(1);
   });
 
   it("keeps a cohort visible after its last member retires", () => {
@@ -273,12 +274,12 @@ describe("selectCohortSummaries — retired cohort members (V18-S8-3)", () => {
     expect(next.historicalRikishi.has("r-last")).toBe(true);
 
     const cohort = selectCohortSummaries(next).find((c) => c.cohortId === "2024-kyushu");
-    expect(
+    const cohortDef = assertDefined(
       cohort,
       "a fully-retired cohort must still be listed — its members live in " +
         "historicalRikishi, which the projection never reads"
-    ).toBeDefined();
-    expect(cohort!.totalMembers).toBe(1);
-    expect(cohort!.retiredMembers).toBe(1);
+    );
+    expect(cohortDef.totalMembers).toBe(1);
+    expect(cohortDef.retiredMembers).toBe(1);
   });
 });

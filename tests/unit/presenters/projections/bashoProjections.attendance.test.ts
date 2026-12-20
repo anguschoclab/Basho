@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { projectBashoUIDigest } from "@/presenters/projections/bashoProjections";
+import { assertDefined } from "@tests/helpers/assertions";
 import {
   createInitialLeagueAttendanceState,
   initializeBashoAttendance,
@@ -39,9 +40,7 @@ describe("projectBashoUIDigest — attendance projection", () => {
   it("projects the current day's persisted attendance facts", () => {
     const world = worldWithLiveBasho(true);
     const digest = projectBashoUIDigest(world);
-    expect(digest).not.toBeNull();
-    expect(digest!.attendance).toBeDefined();
-    const proj = digest!.attendance!;
+    const proj = assertDefined(assertDefined(digest).attendance);
     expect(proj.ticketsSold).toBeGreaterThan(0);
     expect(proj.ticketedCapacity).toBe(10816);
     expect(proj.spectatorCapacity).toBe(11098);
@@ -55,14 +54,13 @@ describe("projectBashoUIDigest — attendance projection", () => {
   it("projects attendance as undefined when the basho carries none — never a fallback", () => {
     const world = worldWithLiveBasho(false);
     const digest = projectBashoUIDigest(world);
-    expect(digest).not.toBeNull();
-    expect(digest!.attendance).toBeUndefined();
+    expect(assertDefined(digest).attendance).toBeUndefined();
   });
 
   it("never projects future days as recorded fact", () => {
     const world = worldWithLiveBasho(true);
     const digest = projectBashoUIDigest(world);
     // Only day 1 is finalized; the projection must reflect day 1 only.
-    expect(digest!.attendance!.day).toBe(1);
+    expect(assertDefined(assertDefined(digest).attendance).day).toBe(1);
   });
 });

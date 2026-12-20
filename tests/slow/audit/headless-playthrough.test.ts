@@ -15,6 +15,7 @@
  */
 
 import { describe, it, expect, beforeAll } from "vitest";
+import { assertDefined } from "@tests/helpers/assertions";
 import { join } from "path";
 import { advanceDaysFast } from "@/engine/tick/tickDaily";
 import { makeMockWorld, mockRikishi, makeMockHeya, mockOyakata } from "@tests/unit/engine/utils";
@@ -214,6 +215,10 @@ describe("Phase 5: Headless 52-week playthrough", () => {
   let result: WorldState | undefined;
   let simError: unknown;
 
+  // Narrowing accessor for the shared beforeAll sim result — throws with a
+  // clear message if the sim failed instead of spraying non-null assertions.
+  const simResult = (): WorldState => assertDefined(result, "364-day sim result");
+
   beforeAll(async () => {
     // Mirror the app bootstrap (src/bootstrap.tsx): narrative domains must be
     // loaded before synchronous resolve() calls or templates return empty text.
@@ -235,11 +240,11 @@ describe("Phase 5: Headless 52-week playthrough", () => {
   });
 
   it("advances the calendar by approximately 1 year", () => {
-    expect(result!.dayIndexGlobal).toBeGreaterThanOrEqual(364);
+    expect(simResult().dayIndexGlobal).toBeGreaterThanOrEqual(364);
   });
 
   it("produces a non-empty event log", () => {
-    const log = result!.narrative.events?.log ?? [];
+    const log = simResult().narrative.events?.log ?? [];
     expect(log.length).toBeGreaterThan(0);
   });
 
@@ -262,7 +267,7 @@ describe("Phase 5: Headless 52-week playthrough", () => {
       "ai_decision",
       "misc",
     ];
-    const log = result!.narrative.events?.log ?? [];
+    const log = simResult().narrative.events?.log ?? [];
     const seen = new Set(log.map((e) => e.category as string).filter(Boolean));
     const missing = CORE_CATEGORIES.filter((c) => !seen.has(c));
     expect(
@@ -292,21 +297,21 @@ describe("Phase 5: Headless 52-week playthrough", () => {
   });
 
   it("does not produce undefined in critical world fields after simulation", () => {
-    expect(result!.year).toBeDefined();
-    expect(result!.cyclePhase).toBeDefined();
-    expect(result!.rikishi).toBeDefined();
-    expect(result!.heyas).toBeDefined();
-    expect(result!.narrative.events).toBeDefined();
+    expect(simResult().year).toBeDefined();
+    expect(simResult().cyclePhase).toBeDefined();
+    expect(simResult().rikishi).toBeDefined();
+    expect(simResult().heyas).toBeDefined();
+    expect(simResult().narrative.events).toBeDefined();
   });
 
   it("preserves rikishi count (no rikishi lost without retirement)", () => {
     // Some rikishi may retire, but the map should not lose entries (they become historical)
-    const totalRikishi = result!.rikishi.size + (result!.historicalRikishi?.size ?? 0);
+    const totalRikishi = simResult().rikishi.size + (simResult().historicalRikishi?.size ?? 0);
     expect(totalRikishi).toBeGreaterThanOrEqual(initialRikishiCount);
   });
 
   it("meta state is defined after yearly boundary", () => {
-    expect(result!.meta).toBeDefined();
-    expect(result!.meta?.tone).toBeDefined();
+    expect(simResult().meta).toBeDefined();
+    expect(simResult().meta?.tone).toBeDefined();
   });
 });

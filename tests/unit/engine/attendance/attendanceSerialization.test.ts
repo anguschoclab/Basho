@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { SerializationService } from "@/engine/persistence/SerializationService";
+import { assertDefined } from "@tests/helpers/assertions";
 import {
   createInitialLeagueAttendanceState,
   initializeBashoAttendance,
@@ -39,9 +40,10 @@ describe("attendance serialization round-trip", () => {
   it("preserves world.competition.attendanceState", () => {
     const { world } = worldWithAttendance();
     const serialized = SerializationService.serializeWorld(world);
-    expect(serialized.competition!.attendanceState).toBeDefined();
-    expect(serialized.competition!.attendanceState!.consecutiveSelloutDays).toBe(
-      world.competition.attendanceState!.consecutiveSelloutDays
+    const serializedAttendance = assertDefined(assertDefined(serialized.competition).attendanceState);
+    const sourceAttendance = assertDefined(world.competition.attendanceState);
+    expect(serializedAttendance.consecutiveSelloutDays).toBe(
+      sourceAttendance.consecutiveSelloutDays
     );
     const restored = SerializationService.deserializeWorld(serialized);
     expect(restored.competition.attendanceState).toEqual(world.competition.attendanceState);

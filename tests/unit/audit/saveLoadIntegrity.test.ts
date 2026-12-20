@@ -7,6 +7,7 @@ import { NON_PERSISTED_WORLD_FIELDS } from "@/engine/types/save";
 import { boundHistoryArrays, HISTORY_MAX_ENTRIES } from "@/engine/tick/phases/boundHistoryArrays";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { BashoResult } from "@/engine/types/basho";
+import { assertDefined } from "@tests/helpers/assertions";
 
 const SRC = join(import.meta.dirname, "../../../src");
 
@@ -255,7 +256,6 @@ describe("L4.9: save/load integrity — field parity", () => {
       awardLog?: unknown;
     };
 
-    expect(serialized.history, "serialized history segment missing").toBeDefined();
     expect(Array.isArray(serialized.history?.ledger)).toBe(true);
     expect(
       serialized.history && "history" in serialized.history,
@@ -273,7 +273,7 @@ describe("L4.9: save/load integrity — field parity", () => {
       "objectivesState",
       "achievements",
     ]) {
-      expect(key in serialized.history!, `history.${key} missing from serialized segment`).toBe(
+      expect(key in assertDefined(serialized.history), `history.${key} missing from serialized segment`).toBe(
         true
       );
       expect(key in serialized, `legacy flat serialized field "${key}" still present`).toBe(false);

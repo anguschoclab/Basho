@@ -2,6 +2,7 @@ import { it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { tickStaffWeek } from "@/engine/economy/staff";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
+import { assertDefined } from "@tests/helpers/assertions";
 
 it("staff service completion writes bounded social responses for staff and rikishi", () => {
   const rikishi = MockFactory.createRikishi("r1", { heyaId: "h1", personId: "p-r1" });
@@ -30,8 +31,7 @@ it("staff service completion writes bounded social responses for staff and rikis
 
   const impact = tickStaffWeek(world);
   const patch = impact.culturePatches?.get("h1");
-  expect(patch, "staff tick must emit culture patches for the heya").toBeDefined();
-  const effects = patch?.activeEffects ?? {};
+  const effects = assertDefined(patch, "staff tick must emit culture patches for the heya").activeEffects ?? {};
   expect(Object.keys(effects)).toContain("p-r1");
   expect(Object.keys(effects)).toContain("p-st1");
   // Folklore-only: objective channels stay neutral.
@@ -121,8 +121,7 @@ it("cohort influence accumulates across all served rikishi — not just the last
   const builder = createImpactBuilder("test");
   queueStaffServiceResponses(builder, world, "h1");
   const effects = builder.build().culturePatches?.get("h1")?.activeEffects ?? {};
-  const staffEffect = effects["p-st1"];
-  expect(staffEffect).toBeDefined();
+  const staffEffect = assertDefined(effects["p-st1"]);
 
   // Expected accumulation: sum of both pairs' scaled contributions.
   const stIdentity = world.personIdentities.get("p-st1")!;
@@ -148,10 +147,10 @@ it("cohort influence accumulates across all served rikishi — not just the last
   }
   const expected = Math.max(-3, Math.min(3, Math.round(expectedSum * 100) / 100));
   // The buggy last-write-wins value would be only the second pair's share.
-  expect(Math.abs(staffEffect!.socialResponse - expected)).toBeLessThan(0.02);
+  expect(Math.abs(staffEffect.socialResponse - expected)).toBeLessThan(0.02);
   // And materially different from single-pair share when both pulls align.
   const singleShare = expectedSum / 2;
   if (Math.abs(expectedSum) > Math.abs(singleShare) * 1.3) {
-    expect(Math.abs(staffEffect!.socialResponse)).toBeGreaterThan(Math.abs(singleShare) * 1.3);
+    expect(Math.abs(staffEffect.socialResponse)).toBeGreaterThan(Math.abs(singleShare) * 1.3);
   }
 });

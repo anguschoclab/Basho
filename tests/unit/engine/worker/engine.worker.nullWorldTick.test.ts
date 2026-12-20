@@ -15,6 +15,7 @@
 import { describe, it, expect, vi, beforeEach, afterAll } from "vitest";
 import type { EngineCommand, WorkerEvent } from "@/engine/worker/types";
 import { mockWorkerGlobal } from "@tests/helpers/utils/mockWorker";
+import { assertDefined } from "@tests/helpers/assertions";
 
 const originalSelf = globalThis.self;
 const originalPostMessage = globalThis.postMessage;
@@ -91,12 +92,12 @@ describe("V21-03 — null-world worker must still close the pendingTick window",
       const completed = mockPostMessage.mock.calls.find(
         (c) => (c[0] as { type?: string })?.type === "TICK_COMPLETED"
       );
-      expect(
+      const completedCall = assertDefined(
         completed,
         `${command.type} with a null world must post TICK_COMPLETED or the main thread soft-locks`
-      ).toBeDefined();
+      );
       // No world → no digest — the completion must not pretend one exists.
-      expect((completed![0] as { digest?: unknown }).digest).toBeUndefined();
+      expect((completedCall[0] as { digest?: unknown }).digest).toBeUndefined();
     }
   );
 });
