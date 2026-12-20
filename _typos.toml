@@ -12,6 +12,13 @@ extend-exclude = [
 ]
 
 [default.extend-words]
+# fo — forceout abbreviation in the D13 bout-endings measurement/reporting
+# surface (foAtrope/foPrerope/foNearedge local vars in endingDiagReport.ts)
+# and the `fo-${i}` SeededRNG seeds in edgeCrisis.multiTick.test.ts. The
+# seed strings cannot be renamed without shifting deterministic RNG streams
+# in a statistical physics test, so the abbreviation is triaged here as
+# domain vocabulary, same as the romanized Japanese terms below.
+fo = "fo"
 # --- Romanized Japanese sumo terms & name components ---
 eto = "eto"          #  zodiac (uranai compatibility: etoDelta, etoNote)
 Eto = "Eto"
