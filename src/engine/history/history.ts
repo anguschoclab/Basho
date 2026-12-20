@@ -274,7 +274,7 @@ export function recordShikonaChange(
 
   const rng = rngForWorld(world, "history", `shikona_milestone_${rikishiId}`);
 
-  const queued = builder.build().entities?.rikishiUpdates?.get(rikishiId);
+  const queued = builder.effectiveRikishi(world, rikishiId);
   const milestones = [
     ...(queued?.milestones ?? rikishi.milestones ?? []),
     {

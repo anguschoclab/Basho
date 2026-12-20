@@ -24,6 +24,7 @@ import {
   type MatchmakingRules,
 } from "@/engine/matchmaking/MatchmakingPhases";
 import { toIdMap } from "@/engine/utils/index";
+import { maxWinsInDivision } from "@/engine/basho/scopedStandings";
 import { buildFacedSet, tryPair, type TryPairOptions } from "@/engine/matchmaking/swissShared";
 import {
   swissPairOrdinal,
@@ -84,7 +85,8 @@ function scoreLowerDivisionDrama(
   a: Rikishi,
   b: Rikishi,
   day: number,
-  standings: Map<string, { wins: number; losses: number }>
+  standings: Map<string, { wins: number; losses: number }>,
+  rikishiLookup?: Map<string, Rikishi>
 ): import("@/engine/matchmaking/DramaMatchmaker").DramaContext | null {
   const aRecord = standings.get(a.id) ?? { wins: 0, losses: 0 };
   const bRecord = standings.get(b.id) ?? { wins: 0, losses: 0 };
@@ -104,11 +106,14 @@ function scoreLowerDivisionDrama(
     };
   }
 
-  // Yusho decider: both rikishi undefeated or within 1 win of leader (day 5+)
-  let leaderWins = 0;
-  for (const record of standings.values()) {
-    if (record.wins > leaderWins) leaderWins = record.wins;
-  }
+  // Yusho decider: both rikishi undefeated or within 1 win of leader (day 5+).
+  // The scan MUST scope to the bout's division — basho.standings is one flat
+  // table across every division, and the makuuchi 15-bout win totals dominate
+  // a flat scan so completely that lower-division contenders are never within
+  // one win of it: the decider label was dead on arrival until scoped (§3).
+  const leaderWins = rikishiLookup
+    ? maxWinsInDivision(standings, rikishiLookup, a.division)
+    : 0;
   if (day >= 5 && leaderWins >= 4) {
     const aIsContender = leaderWins - aRecord.wins <= 1;
     const bIsContender = leaderWins - bRecord.wins <= 1;
@@ -193,7 +198,7 @@ function applyLowerDivisionDramaLabels(
     }
     const east = rikishiMap.get(p.eastId);
     const west = rikishiMap.get(p.westId);
-    const drama = east && west ? scoreLowerDivisionDrama(east, west, day, standings) : null;
+    const drama = east && west ? scoreLowerDivisionDrama(east, west, day, standings, rikishiMap) : null;
     out.push(
       drama && drama.score > 0 ? { ...p, reasons: [...p.reasons, `drama_${drama.label}`] } : p
     );

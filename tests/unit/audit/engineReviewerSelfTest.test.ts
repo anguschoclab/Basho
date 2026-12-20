@@ -63,6 +63,10 @@ describe("F3: engine-reviewer self-test — known-good and known-bad samples", (
   });
 
   it("produces 0 false positives on a clean engine file sample", () => {
+    // DELIBERATE UPDATE (§3 extinction wave): the sample previously wrote
+    // `updateWorldField('rikishi', …)` — legitimate then, a violation now
+    // that entity collections are excluded from WritableWorldFields. The
+    // clean sample uses a genuinely writable field instead.
     const cleanCode = [
       "import { RNGRegistry } from '../core/RNGRegistry';",
       "",
@@ -70,7 +74,7 @@ describe("F3: engine-reviewer self-test — known-good and known-bad samples", (
       "  const rng = RNGRegistry.getRng(world);",
       "  const rikishi = world.rikishi.get(id);",
       "  if (!rikishi) return;",
-      "  builder.updateWorldField('rikishi', updatedMap);",
+      "  builder.updateWorldField('transientContext', updatedContext);",
       "  // world.narrative.events = null  — not a real mutation, just a comment",
       "  const label = `world.rikishi has ${world.rikishi.size} entries`;",
       "}",

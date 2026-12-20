@@ -40,3 +40,29 @@
   scripts/ or tests/slow/) belong to their owners — leave them in place.
 - Before pushing, check `git log origin/main..HEAD` so you know exactly which
   commits ride along.
+
+## Impact composition rules (§3 defect-class extinction)
+
+- Batch composition is **deep union**: entity updates and segment-channel
+  plain-object values deep-merge across impacts and inside one builder.
+  Disjoint nested subfields compose; write **minimal patches** (only the
+  subfields you actually change) — they are now safe end-to-end.
+- Arrays/Maps/class instances always wholesale-replace. Two writers pushing
+  different arrays to the same entity key in one batch lose the first write
+  — the array-collision warning (`lossy array write`) fires in logs.
+- Same-leaf writes off the same frozen base are inherently ambiguous (no
+  merge policy can arbitrate) — use `sequenceImpacts` for dependent
+  computation. The four progressive-composition patterns are documented in
+  `src/engine/core/impactMerge.ts`'s header.
+- Reading base state inside a batch loop while your own writes sit queued is
+  the frozen-base defect class. Use `builder.effectiveHeya/effectiveRikishi/
+  queued*/isQueuedForDeletion` — never hand-roll
+  `builder.build().entities?.…get(id)` reads.
+- Entity collections (staff/rikishi/heyas/oyakata/personIdentities) are not
+  writable through `worldFields` at all — use the per-entity update channels.
+- `basho.standings` is one flat table across every division, and divisions
+  fight different-length tournaments. Any min/max/leader scan must be
+  division-scoped (`scopedStandings` helpers); the engine-reviewer scan gate
+  flags flat scans outside `@standings-whole-table` annotations.
+- Deletion-by-omission only works at segment-channel apply time, never in
+  entity patches or batch merges — write explicit `undefined` to clear.

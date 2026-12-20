@@ -17,6 +17,7 @@ import type { Id } from "@/engine/types/common";
 import type { RunwayBand } from "@/engine/types/narrative";
 import { getHeya } from "@/engine/core/queries";
 import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
+import { maxWinsInDivision } from "@/engine/basho/scopedStandings";
 
 interface PlanOutcome {
   outcome: "success" | "partial" | "abandoned";
@@ -70,13 +71,16 @@ function countYushoWins(world: WorldState, ids: Set<Id>): number {
 function heyaHasBashoLeader(world: WorldState, ids: Set<Id>): boolean {
   const standings = world.competition.basho?.standings;
   if (!standings || standings.size === 0) return false;
-  let maxWins = 0;
-  for (const rec of standings.values()) {
-    if (rec.wins > maxWins) maxWins = rec.wins;
-  }
-  if (maxWins <= 0) return false;
+  // Leadership is measured WITHIN the rikishi's own division — the flat
+  // table spans every division and the makuuchi 15-bout win totals dominate
+  // it so completely that a juryo leader was invisible under a flat scan:
+  // the yokozuna_push bonus never fired for non-makuuchi heyas (§3).
   for (const id of ids) {
-    if ((standings.get(id)?.wins ?? 0) === maxWins) return true;
+    const r = world.rikishi.get(id);
+    if (!r) continue;
+    const divisionMax = maxWinsInDivision(standings, world.rikishi, r.division);
+    if (divisionMax <= 0) continue;
+    if ((standings.get(id)?.wins ?? 0) === divisionMax) return true;
   }
   return false;
 }

@@ -143,7 +143,7 @@ describe("KihakuService — Fighting Spirit Score", () => {
       standings: new Map([["r1", { wins: 10, losses: 5, absences: 0 }]]),
       matches: [],
     });
-    const input = KihakuService.extractFromBasho("r1", basho, 10, false);
+    const input = KihakuService.extractFromBasho("r1", basho, 10, false, new Map([["r1", { division: "makuuchi" as const }]]));
     expect(input.comebackWins).toBe(0);
     expect(input.edgeCrisisSurvived).toBe(0);
     expect(input.playoffWins).toBe(0);

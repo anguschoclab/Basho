@@ -11,6 +11,7 @@
  */
 
 import { toIdMap } from "@/engine/utils/index";
+import { maxWinsInDivision } from "@/engine/basho/scopedStandings";
 import type { BashoState } from "@/engine/types/basho";
 import type { Division } from "@/engine/types/banzuke";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -389,14 +390,19 @@ function phaseContenders(
   const paired = new Set<string>();
   const stepUpPairings: MatchPairing[] = [];
 
-  let maxWins = 0;
-  for (const [, rec] of standings ?? []) {
-    if (rec.wins > maxWins) maxWins = rec.wins;
-  }
-
+  // Leadership is division-scoped — the flat standings table spans every
+  // division, and a flat max is meaningless for pairing logic (the §3
+  // defect class). The pool is division-complete for the division being
+  // scheduled, so the max over pool members of a division is the true
+  // division lead for pairing purposes; crossover callups are measured
+  // against their own division.
+  const poolLookup = new Map<string, Rikishi>(pool.map((r) => [r.id, r]));
   const leaders: Rikishi[] = [];
   for (const r of pool) {
-    if ((standings?.get(r.id)?.wins ?? 0) >= maxWins) leaders.push(r);
+    const divisionMax = standings
+      ? maxWinsInDivision(standings, poolLookup, r.division)
+      : 0;
+    if ((standings?.get(r.id)?.wins ?? 0) >= divisionMax) leaders.push(r);
   }
 
   // A lone leader who is not himself an elite steps up to the top of the
@@ -455,14 +461,19 @@ function phase3(
   const paired = new Set<string>();
   const yushoExceptionPairings: MatchPairing[] = [];
 
-  let maxWins = 0;
-  for (const [, rec] of standings ?? []) {
-    if (rec.wins > maxWins) maxWins = rec.wins;
-  }
-
+  // Leadership is division-scoped — the flat standings table spans every
+  // division, and a flat max is meaningless for pairing logic (the §3
+  // defect class). The pool is division-complete for the division being
+  // scheduled, so the max over pool members of a division is the true
+  // division lead for pairing purposes; crossover callups are measured
+  // against their own division.
+  const poolLookup = new Map<string, Rikishi>(pool.map((r) => [r.id, r]));
   const leaders: Rikishi[] = [];
   for (const r of pool) {
-    if ((standings?.get(r.id)?.wins ?? 0) >= maxWins) leaders.push(r);
+    const divisionMax = standings
+      ? maxWinsInDivision(standings, poolLookup, r.division)
+      : 0;
+    if ((standings?.get(r.id)?.wins ?? 0) >= divisionMax) leaders.push(r);
   }
 
   if (leaders.length === 1 && leaders[0].rank === "maegashira") {

@@ -85,7 +85,7 @@ export function reportScandal(
     const hostId = findMergerTarget(
       world,
       heyaId,
-      new Set(builder.build().deletedEntities?.heyaIds ?? [])
+      new Set(builder.queuedDeletions("heya"))
     );
     if (hostId) {
       builder.updateHeya(heyaId, {

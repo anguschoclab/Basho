@@ -174,7 +174,62 @@ export function reviewSource(content: string, filePath: string): Violation[] {
         "Direct mutation of world state - consider using structuredClone or ImpactBuilder"
       );
     }
+
+    // Check 7: whole-collection worldField writes (§3 extinction). Entity
+    // collections are absent from WritableWorldFields, so a literal write
+    // only survives a cast — scan for the literal regardless of type tricks.
+    if (
+      /\bupdateWorldField\(\s*["'](?:staff|rikishi|heyas|oyakata|personIdentities)["']/.test(rawLine)
+    ) {
+      pushViolation(
+        violations,
+        filePath,
+        lineNum,
+        "Whole-Collection WorldField Write",
+        "Entity collections are not worldField-writable (WritableWorldFields narrowing) — use the per-entity update channel (staffUpdates/rikishiUpdates/heyaUpdates/oyakataUpdates/personIdentityUpserts)"
+      );
+    }
   });
+
+  // Check 8: flat-standings scans (§3 extinction). basho.standings is one flat
+  // table across every division, and divisions fight structurally different
+  // tournaments — min/max/leader computations over the flat table compare
+  // incomparable formats. Multi-line analysis: find for-of iterations over a
+  // standings-ish expression, then inspect a window for max/leader
+  // computation without division scoping. `@standings-whole-table`
+  // annotates legitimate whole-table passes (integrity audits, rebuilds).
+  const scanWindow = 10;
+  for (let index = 0; index < lines.length; index++) {
+    const rawLine = lines[index];
+    const trimmed = rawLine.trim();
+    if (trimmed.startsWith("//") || trimmed.startsWith("*") || trimmed.startsWith("/*")) continue;
+    const line = stripLiteralAndComments(rawLine);
+    if (!/\bfor\s*\([^)]*\bof\b[^)]*\b[Ss]tandings\b/.test(line)) continue;
+
+    const windowStart = Math.max(0, index - 3);
+    const windowEnd = Math.min(lines.length, index + scanWindow);
+    const rawWindowText = lines.slice(windowStart, windowEnd).join("\n");
+    const windowLines = lines.slice(windowStart, windowEnd).map((l) => stripLiteralAndComments(l));
+    const windowText = windowLines.join("\n");
+
+    if (rawWindowText.includes("@standings-whole-table")) continue;
+    if (/\bdivision\b/i.test(windowText)) continue;
+
+    const comparesAgainstMax = /\bwins\s*>\s*(?:maxWins|bestWins|leaderWins|max|best)\b/.test(
+      windowText
+    );
+    const assignsMaxVar = /\b(?:maxWins|bestWins|leaderWins)\s*=\s*[^=]/.test(windowText);
+    const mentionsWins = /\.wins\b/.test(windowText);
+    if (comparesAgainstMax || (assignsMaxVar && mentionsWins)) {
+      pushViolation(
+        violations,
+        filePath,
+        index + 1,
+        "Flat Standings Scan",
+        "min/max/leader computation iterates the flat cross-division standings table without division scoping — use scopedStandings helpers or annotate legitimate whole-table passes with @standings-whole-table"
+      );
+    }
+  }
 
   return violations;
 }

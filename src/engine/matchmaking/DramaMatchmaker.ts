@@ -61,6 +61,7 @@ import {
   DRAMA_MAX_SWAPS_WITH_RIVALRY,
 } from "@/constants/engine/matchmaking";
 import { isYokozunaOrOzekiRank, isLowerSanyakuRank } from "@/constants/engine/rankDisplay";
+import { maxWinsInDivision } from "@/engine/basho/scopedStandings";
 
 /**
  * Drama labels identifying narrative significance of a matchup.
@@ -155,7 +156,8 @@ export function scoreDrama(
   b: Rikishi,
   day: number,
   standings: Map<string, { wins: number; losses: number }>,
-  rivalriesState?: RivalriesState
+  rivalriesState?: RivalriesState,
+  divisionLookup?: ReadonlyMap<string, Rikishi>
 ): DramaContext | null {
   const aRecord = standings.get(a.id) ?? { wins: 0, losses: 0 };
   const bRecord = standings.get(b.id) ?? { wins: 0, losses: 0 };
@@ -168,7 +170,7 @@ export function scoreDrama(
   return (
     checkMakeOrBreak(day, aRecord, bRecord) ??
     checkKadoban(a, b, day, aRecord, bRecord) ??
-    checkYushoDecider(aRecord, bRecord, standings) ??
+    checkYushoDecider(aRecord, bRecord, standings, a.division, divisionLookup) ??
     checkKinboshiHunt(a, b) ??
     checkSenshurakuFinale(day, aIsElite, bIsElite) ??
     checkRivalry(a, b, rivalriesState) ??
@@ -235,11 +237,24 @@ function checkKadoban(
 function checkYushoDecider(
   aRecord: Record2,
   bRecord: Record2,
-  standings: Map<string, Record2>
+  standings: Map<string, Record2>,
+  division: Division,
+  divisionLookup?: ReadonlyMap<string, Rikishi>
 ): DramaContext | null {
+  // The leader bar is division-scoped — the flat table spans every division
+  // (§3). Production callers pass the pool/world rikishi map; entries absent
+  // from it are excluded. The no-lookup branch serves legacy single-division
+  // callers only, where flat ≡ scoped by construction.
+  // @standings-whole-table — single-division fallback only: callers without a
+  // lookup are test/legacy single-division fixtures where the flat scan
+  // coincides with the division scan.
   let leaderWins = 0;
-  for (const record of standings.values()) {
-    if (record.wins > leaderWins) leaderWins = record.wins;
+  if (divisionLookup) {
+    leaderWins = maxWinsInDivision(standings, divisionLookup, division);
+  } else {
+    for (const record of standings.values()) {
+      if (record.wins > leaderWins) leaderWins = record.wins;
+    }
   }
 
   const aIsContender = leaderWins - aRecord.wins <= DRAMA_YUSHO_CONTENDER_GAP;
@@ -612,7 +627,7 @@ export function applyDramaBudget(
       dramaCache.set(i, null);
       continue;
     }
-    const drama = scoreDrama(east, west, day, standings, rivalriesState);
+    const drama = scoreDrama(east, west, day, standings, rivalriesState, rikishiMap);
     const score = drama?.score ?? 0;
     scoreCache.set(i, score);
     dramaCache.set(i, drama);

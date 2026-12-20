@@ -20,6 +20,15 @@ interface RikishiRef {
   shikona: string;
   rank: string;
   rankNumber?: number;
+  /**
+   * Required for division scoping — the basho standings table is flat across
+   * every division, and the yusho-race chart is the MAKUUCHI race by design.
+   * Entries outside makuuchi never chart, no matter how dominant their
+   * lower-division record (7-bout formats cap below the makuuchi win scale,
+   * but an undefeated lower-division record at 7-0 would still outrank a
+   * makuuchi contender mid-basho under a flat scan — §3 defect class).
+   */
+  division: string;
 }
 
 export function computeStandingsEvolution(
@@ -38,7 +47,13 @@ export function computeStandingsEvolution(
     return { data: [], topIds: [] };
   }
 
-  const standingsEntries = Array.from(basho.standings.entries());
+  // Scope to makuuchi BEFORE ranking — a flat scan across the combined
+  // table lets lower-division records displace makuuchi contenders from the
+  // chart (§3). Entries missing from rikishiMap carry no division and are
+  // excluded rather than guessed at.
+  const standingsEntries = Array.from(basho.standings.entries()).filter(
+    ([id]) => rikishiMap.get(id)?.division === "makuuchi"
+  );
   const sorted = sortStandings(standingsEntries.map(([id, rec]) => ({ id, ...rec }))).slice(
     0,
     maxLines

@@ -62,8 +62,7 @@ function escalateDistressRescue(
   // side being a ghost mints/destroys money (debit lands, credit dies with
   // the entity, or vice versa). Gate both on the queued deletions (V22-33 —
   // same pattern findMergerTarget's excludeHeyaIds documents).
-  const deletedHeyaIds = new Set(builder.build().deletedEntities?.heyaIds ?? []);
-  if (deletedHeyaIds.has(heya.id)) return;
+  if (builder.isQueuedForDeletion("heya", heya.id)) return;
 
   if (heya.funds < LOAN_ISSUANCE_THRESHOLD) {
     builder.merge(issueBailoutLoanIfNeeded(world, heya.id));
@@ -76,7 +75,7 @@ function escalateDistressRescue(
     // Find a wealthy faction-mate to provide a gift
     const potentialBenefactors = benefactorsByIchimon.get(heya.ichimon) || [];
     const benefactor = potentialBenefactors.find(
-      (h) => h.id !== heya.id && !deletedHeyaIds.has(h.id)
+      (h) => h.id !== heya.id && !builder.isQueuedForDeletion("heya", h.id)
     );
 
     // The clan only pours money into a stable the gift can actually save.
@@ -87,7 +86,7 @@ function escalateDistressRescue(
     // the gift perpetually floated debt-floored stables just above
     // MERGER_THRESHOLD — the 25-yr diagnostic's zombie stables.
     const queuedFundsForGate =
-      builder.build().entities?.heyaUpdates?.get(heya.id)?.funds ?? heya.funds;
+      builder.effectiveHeya(world, heya.id)?.funds ?? heya.funds;
     const giftRestoresSolvency =
       queuedFundsForGate < 0 && queuedFundsForGate + FACTION_BAILOUT_AMOUNT >= 0;
 
@@ -100,12 +99,12 @@ function escalateDistressRescue(
       // review isn't clobbered) instead of recomputing off the stale
       // pre-impact base.
       const queuedBenefactorFunds =
-        builder.build().entities?.heyaUpdates?.get(benefactor.id)?.funds ?? benefactor.funds;
+        builder.effectiveHeya(world, benefactor.id)?.funds ?? benefactor.funds;
       builder.updateHeya(benefactor.id, { funds: queuedBenefactorFunds - giftAmount });
       // Compose with any earlier funds write in this builder (e.g. the
       // bailout loan merged above) — read the queued value, not the stale
       // pre-impact base, so the loan principal isn't destroyed.
-      const queuedFunds = builder.build().entities?.heyaUpdates?.get(heya.id)?.funds ?? heya.funds;
+      const queuedFunds = builder.effectiveHeya(world, heya.id)?.funds ?? heya.funds;
       builder.updateHeya(heya.id, { funds: queuedFunds + giftAmount });
 
       builder.logEvent(
@@ -186,7 +185,7 @@ function reviewFinancialInsolvency(
   if (terminalDebt) {
     bumpTenure(world, builder, heya.id, { insolvencyEvents: 1 });
   }
-  const queuedEquity = builder.build().entities?.heyaUpdates?.get(heya.id)?.funds ?? heya.funds;
+  const queuedEquity = builder.effectiveHeya(world, heya.id)?.funds ?? heya.funds;
   // A functioning room does not fold for debt alone — same relative bound as
   // the succession door: a roster holding at least half its design size is a
   // viable stable that escalates through the insolvencyEvents

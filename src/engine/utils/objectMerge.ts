@@ -3,22 +3,41 @@
  * ================================
  * Deep merge and nested field utilities.
  * Extracted from ImpactBuilder for SRP separation.
+ *
+ * deepMerge semantics (pinned in tests/unit/engine/utils/objectMerge.test.ts):
+ * - Recursion is confined to PLAIN objects (prototype is Object.prototype or
+ *   null). Everything else — arrays, Maps, Sets, class instances, Dates —
+ *   is wholesale-REPLACED by the source value, never recursed into. The
+ *   naive object check corrupted Maps into `{}` because entries are not
+ *   own-enumerable properties; basho.standings and preBashoAssessment carry
+ *   nested Maps reachable through impact segment channels, so the guard is
+ *   load-bearing, not cosmetic.
+ * - `undefined` source values overwrite — the explicit-clearing idiom.
+ * - The merge never mutates either input; the result shares no object
+ *   identity with the target along written paths.
  */
 
 import type { DeepPartial } from "@/engine/types/common";
+
+/** True only for plain objects — the shapes deepMerge is allowed to recurse into. */
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  if (typeof value !== "object" || value === null) return false;
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
+}
 
 export function deepMerge(
   target: Record<string, unknown>,
   source: Record<string, unknown>
 ): Record<string, unknown> {
-  if (!target || typeof target !== "object") return source;
-  if (!source || typeof source !== "object") return source;
+  if (!isPlainObject(target)) return source;
+  if (!isPlainObject(source)) return source;
 
-  const output = { ...target };
+  const output: Record<string, unknown> = { ...target };
 
   for (const key in source) {
     if (Object.prototype.hasOwnProperty.call(source, key)) {
-      if (typeof source[key] === "object" && source[key] !== null && !Array.isArray(source[key])) {
+      if (isPlainObject(source[key]) && isPlainObject(target[key])) {
         output[key] = deepMerge(
           target[key] as Record<string, unknown>,
           source[key] as Record<string, unknown>

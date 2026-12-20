@@ -41,9 +41,9 @@ describe("phase06 staff aging — per-entity writes (T-11 integration pin)", () 
     const impact = phase06_yearly_boundary(world);
 
     expect(
-      impact.worldFields?.staff,
+      Object.keys(impact.worldFields ?? {}),
       "whole-collection staff worldField writes are extinct — use per-entity staffUpdates"
-    ).toBeUndefined();
+    ).not.toContain("staff");
     expect(impact.entities?.staffUpdates?.size).toBeGreaterThan(0);
   });
 

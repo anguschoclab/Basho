@@ -34,6 +34,26 @@ import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { BashoState, MatchSchedule } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
 
+function makeResult(winnerId: string, loserId: string): import("@/engine/types/basho").BoutResult {
+  return {
+    boutId: `bout-${winnerId}-${loserId}`,
+    winner: "east",
+    winnerRikishiId: winnerId,
+    loserRikishiId: loserId,
+    kimarite: "yorikiri",
+    kimariteName: "Yorikiri",
+    stance: "belt-dominant",
+    tachiaiWinner: "east",
+    duration: 5,
+    upset: false,
+    kenshoEnvelopes: 0,
+    momentumScore: 0,
+    inBoutInjury: null,
+    isTimeout: false,
+    log: [],
+  };
+}
+
 function setStandings(
   basho: BashoState,
   records: Record<string, { wins: number; losses: number }>
@@ -138,12 +158,7 @@ describe("(d) KihakuService yusho-contention wins — division-scoped bar", () =
       day,
       eastRikishiId: east,
       westRikishiId: west,
-      result: {
-        winnerRikishiId: winner,
-        loserRikishiId: winner === east ? west : east,
-        kimarite: "yorikiri",
-        durationSec: 8,
-      },
+      result: makeResult(winner, winner === east ? west : east),
     } as MatchSchedule;
   }
 
@@ -162,7 +177,13 @@ describe("(d) KihakuService yusho-contention wins — division-scoped bar", () =
       boutOnDay("b13", 13, "jr-focal", "jr-y", "jr-focal"),
     ];
 
-    const count = KihakuService.countYushoContentionWins("jr-focal", matches, standings);
+    const divisionLookup = new Map([
+      ["jr-focal", { division: "juryo" as const }],
+      ["jr-leader", { division: "juryo" as const }],
+      ["mk-leader", { division: "makuuchi" as const }],
+      ["mk-chaser", { division: "makuuchi" as const }],
+    ]);
+    const count = KihakuService.countYushoContentionWins("jr-focal", matches, standings, divisionLookup);
     expect(
       count,
       "juryo contention must be measured against the juryo leader, not the makuuchi-dominated flat max"
@@ -178,7 +199,7 @@ describe("(e) computeStandingsEvolution — makuuchi-scoped lines", () => {
         day: 1,
         eastRikishiId: "mk-yoko",
         westRikishiId: "mk-ozeki",
-        result: { winnerRikishiId: "mk-yoko", loserRikishiId: "mk-ozeki", kimarite: "yorikiri", durationSec: 6 },
+        result: makeResult("mk-yoko", "mk-ozeki"),
       } as MatchSchedule,
     ];
     const standings = new Map<string, { wins: number; losses: number }>([
@@ -189,11 +210,11 @@ describe("(e) computeStandingsEvolution — makuuchi-scoped lines", () => {
       ["lower-chaser", { wins: 6, losses: 1 }],
     ]);
     const rikishiMap = new Map([
-      ["mk-yoko", { id: "mk-yoko", shikona: "Yoko", rank: "yokozuna" }],
-      ["mk-ozeki", { id: "mk-ozeki", shikona: "Ozeki", rank: "ozeki" }],
-      ["mk-mae", { id: "mk-mae", shikona: "Mae", rank: "maegashira" }],
-      ["lower-perfect", { id: "lower-perfect", shikona: "LowPer", rank: "makushita" }],
-      ["lower-chaser", { id: "lower-chaser", shikona: "LowChase", rank: "makushita" }],
+      ["mk-yoko", { id: "mk-yoko", shikona: "Yoko", rank: "yokozuna", division: "makuuchi" }],
+      ["mk-ozeki", { id: "mk-ozeki", shikona: "Ozeki", rank: "ozeki", division: "makuuchi" }],
+      ["mk-mae", { id: "mk-mae", shikona: "Mae", rank: "maegashira", division: "makuuchi" }],
+      ["lower-perfect", { id: "lower-perfect", shikona: "LowPer", rank: "makushita", division: "makushita" }],
+      ["lower-chaser", { id: "lower-chaser", shikona: "LowChase", rank: "makushita", division: "makushita" }],
     ]);
 
     const { topIds } = computeStandingsEvolution(

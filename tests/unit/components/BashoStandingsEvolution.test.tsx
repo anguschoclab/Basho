@@ -68,9 +68,9 @@ function makeRikishiMap(ids: string[]) {
   return new Map(
     ids.map((id, i) => [
       id,
-      { id, shikona: `R${i}-${id}`, rank: "maegashira" },
+      { id, shikona: `R${i}-${id}`, rank: "maegashira", division: "makuuchi" },
     ])
-  ) as Map<string, { id: string; shikona: string; rank: string }>;
+  ) as Map<string, { id: string; shikona: string; rank: string; division: string }>;
 }
 
 describe("computeStandingsEvolution — matches-derived (WS3)", () => {
@@ -93,10 +93,10 @@ describe("computeStandingsEvolution — matches-derived (WS3)", () => {
       ]),
     };
     const rikishiMap = new Map([
-      ["r1", { id: "r1", shikona: "Alpha", rank: "yokozuna" }],
-      ["r2", { id: "r2", shikona: "Beta", rank: "ozeki" }],
-      ["r3", { id: "r3", shikona: "Gamma", rank: "sekiwake" }],
-      ["r4", { id: "r4", shikona: "Delta", rank: "maegashira" }],
+      ["r1", { id: "r1", shikona: "Alpha", rank: "yokozuna", division: "makuuchi" }],
+      ["r2", { id: "r2", shikona: "Beta", rank: "ozeki", division: "makuuchi" }],
+      ["r3", { id: "r3", shikona: "Gamma", rank: "sekiwake", division: "makuuchi" }],
+      ["r4", { id: "r4", shikona: "Delta", rank: "maegashira", division: "makuuchi" }],
     ]);
 
     const { data, topIds } = computeStandingsEvolution(basho, rikishiMap, 8);
@@ -213,7 +213,7 @@ describe("computeStandingsEvolution — matches-derived (WS3)", () => {
     const basho = { day: 2, matches, standings };
     const rikishiMap = new Map();
     for (let i = 0; i < 10; i++) {
-      rikishiMap.set(`r${i}`, { id: `r${i}`, shikona: `R${i}`, rank: "maegashira" });
+      rikishiMap.set(`r${i}`, { id: `r${i}`, shikona: `R${i}`, rank: "maegashira", division: "makuuchi" });
     }
 
     const { topIds } = computeStandingsEvolution(basho, rikishiMap, 4);
@@ -222,7 +222,11 @@ describe("computeStandingsEvolution — matches-derived (WS3)", () => {
     expect(topIds[0]).toBe("r0");
   });
 
-  it("handles rikishi not in rikishiMap by using ID as label", () => {
+  it("excludes standings entries missing from rikishiMap (division unknowable)", () => {
+    // DELIBERATE REWRITE (§3 standings scoping): the old pin had such entries
+    // charting under bare-id labels. Division scoping cannot classify them,
+    // and the engine-wide rule is exclude-on-unknown — production rikishiMap
+    // covers every standings entrant, so the gap only arises from stale data.
     const basho = {
       day: 2,
       matches: [makeMatch(1, "r1", "r2"), makeMatch(2, "r1", "r2")],
@@ -232,34 +236,41 @@ describe("computeStandingsEvolution — matches-derived (WS3)", () => {
       ]),
     };
 
-    const { data } = computeStandingsEvolution(basho, new Map(), 8);
+    const { topIds } = computeStandingsEvolution(basho, new Map(), 8);
 
-    expect(data[0]["r1"]).toBeDefined();
-    expect(data[1]["r1"]).toBe(2);
+    expect(topIds).not.toContain("r1");
+    expect(topIds).not.toContain("r2");
   });
 
-  it("counts cross-division callup wins for the winner regardless of division", () => {
+  it("counts a makuuchi win over a cross-division callup toward the winner's line", () => {
+    // DELIBERATE CORRECTION (§3 standings scoping): the old fixture had the
+    // JURYO callup winning and charting — but a callup's win accrues to the
+    // juryo race, never the makuuchi chart. The pin's real intent is that a
+    // cross-division bout is not dropped from the makuuchi winner's line, so
+    // the fixture now flips the winner: r-makuuchi beats the callup.
     const basho = {
       day: 2,
       matches: [
         {
-          ...makeMatch(1, "r-juryo", "r-makuuchi"),
+          ...makeMatch(1, "r-makuuchi", "r-juryo"),
           crossDivisionCallupId: "r-juryo",
         } as MatchSchedule,
       ],
       standings: new Map([
-        ["r-juryo", { wins: 1, losses: 0 }],
-        ["r-makuuchi", { wins: 0, losses: 1 }],
+        ["r-juryo", { wins: 0, losses: 1 }],
+        ["r-makuuchi", { wins: 1, losses: 0 }],
       ]),
     };
 
-    const { data } = computeStandingsEvolution(
-      basho,
-      makeRikishiMap(["r-juryo", "r-makuuchi"]),
-      8
-    );
+    const rikishiMap = new Map([
+      ["r-juryo", { id: "r-juryo", shikona: "Juryo", rank: "juryo", division: "juryo" }],
+      ["r-makuuchi", { id: "r-makuuchi", shikona: "Maku", rank: "maegashira", division: "makuuchi" }],
+    ]);
+    const { data, topIds } = computeStandingsEvolution(basho, rikishiMap, 8);
 
-    expect(data[0]["R0-r-juryo"]).toBe(1);
+    expect(topIds).toContain("r-makuuchi");
+    expect(topIds).not.toContain("r-juryo");
+    expect(data[0]["Maku"]).toBe(1);
   });
 });
 

@@ -107,18 +107,26 @@ export class ImpactBuilder {
     return deletions[field] as string[];
   }
 
+  /**
+   * Fold one entity patch into the queued patch for the same entity.
+   * ALWAYS deep-merges: two writes carrying disjoint subfields of the same
+   * nested object compose instead of the second wholesale-replacing the
+   * first (the §3 shallow-fold defect class — previously only rikishi and
+   * trainingState deep-merged, so heya/staff/oyakata writes silently
+   * discarded each other even inside one builder). Arrays/Maps/instances
+   * replace wholesale per deepMerge's documented semantics; same-leaf
+   * scalar conflicts are last-write-wins, which is exactly right for the
+   * correct progressive-write pattern and inherently ambiguous otherwise.
+   */
   private setEntityUpdate<T>(
     field: string,
     id: string,
-    update: DeepPartial<T>,
-    useDeepMerge = false
+    update: DeepPartial<T>
   ): ImpactBuilder {
     const map = this.ensureEntityMap<DeepPartial<T>>(field);
     const existing = map.get(id);
     const merged = existing
-      ? useDeepMerge
-        ? (deepMerge(existing as Record<string, unknown>, update as Record<string, unknown>) as T)
-        : { ...existing, ...update }
+      ? (deepMerge(existing as Record<string, unknown>, update as Record<string, unknown>) as T)
       : update;
     map.set(id, merged as DeepPartial<T>);
     return this;
@@ -148,7 +156,7 @@ export class ImpactBuilder {
    * Add a partial rikishi update to the impact.
    */
   updateRikishi(id: string, update: DeepPartial<Rikishi>): ImpactBuilder {
-    return this.setEntityUpdate("rikishiUpdates", id, update, true);
+    return this.setEntityUpdate("rikishiUpdates", id, update);
   }
 
   /**
@@ -195,7 +203,7 @@ export class ImpactBuilder {
    * Add a partial training state update to the impact.
    */
   updateTrainingState(id: string, update: DeepPartial<HeyaTrainingState>): ImpactBuilder {
-    return this.setEntityUpdate("trainingStateUpdates", id, update, true);
+    return this.setEntityUpdate("trainingStateUpdates", id, update);
   }
 
   /**
@@ -217,6 +225,97 @@ export class ImpactBuilder {
    */
   updateStaff(id: string, update: DeepPartial<Staff>): ImpactBuilder {
     return this.setEntityUpdate("staffUpdates", id, update);
+  }
+
+  // ── Queued-read introspection (§3 frozen-base extinction) ─────────────────
+  // Batch loops must never read pre-impact base state while their own earlier
+  // writes sit queued in this builder — that is the frozen-base defect class.
+  // These accessors make the correct read the easy read, replacing the
+  // hand-rolled `builder.build().entities?.heyaUpdates?.get(id)?.funds ??
+  // heya.funds` shape that recurred across governance/scandal/loan passes.
+
+  /** The folded patch currently queued for one entity, or undefined. */
+  queuedEntityUpdate<T>(channel: string, id: string): DeepPartial<T> | undefined {
+    const entities = this.impact.entities as Record<string, Map<string, unknown> | undefined>;
+    return entities?.[channel]?.get(id) as DeepPartial<T> | undefined;
+  }
+
+  /** Queued patch for a heya, or undefined when nothing is queued. */
+  queuedHeya(id: string): DeepPartial<Heya> | undefined {
+    return this.queuedEntityUpdate<Heya>("heyaUpdates", id);
+  }
+
+  /** Queued patch for a rikishi, or undefined when nothing is queued. */
+  queuedRikishi(id: string): DeepPartial<Rikishi> | undefined {
+    return this.queuedEntityUpdate<Rikishi>("rikishiUpdates", id);
+  }
+
+  /** Queued patch for an oyakata, or undefined when nothing is queued. */
+  queuedOyakata(id: string): DeepPartial<Oyakata> | undefined {
+    return this.queuedEntityUpdate<Oyakata>("oyakataUpdates", id);
+  }
+
+  /** Queued patch for a staff member, or undefined when nothing is queued. */
+  queuedStaff(id: string): DeepPartial<Staff> | undefined {
+    return this.queuedEntityUpdate<Staff>("staffUpdates", id);
+  }
+
+  /**
+   * All ids currently queued for deletion of one kind — for callers that
+   * need a Set for repeated membership checks across a batch loop.
+   */
+  queuedDeletions(kind: "heya" | "rikishi" | "oyakata"): readonly string[] {
+    const deleted = this.impact.deletedEntities as Record<string, string[] | undefined> | undefined;
+    const key = `${kind}Ids`;
+    const ids: string[] = [...(deleted?.[key] ?? [])];
+    if (kind === "rikishi") {
+      const collections = this.impact.collections as
+        | Record<string, string[] | undefined>
+        | undefined;
+      for (const id of collections?.rikishiToRemove ?? []) {
+        if (!ids.includes(id)) ids.push(id);
+      }
+    }
+    return ids;
+  }
+
+  /**
+   * True when the entity is queued for deletion in this impact — covering
+   * both the deletedEntities channel and the collection-removal arrays
+   * (rikishi removal flows through collections, not deletedEntities).
+   */
+  isQueuedForDeletion(kind: "heya" | "rikishi" | "oyakata", id: string): boolean {
+    return this.queuedDeletions(kind).includes(id);
+  }
+
+  /**
+   * Effective-view read: the base entity deep-merged with its queued patch.
+   * This is the read correct sequencing actually wants — writes so far in
+   * this pass layered over the pre-impact base, with deep composition for
+   * nested objects matching resolution semantics. Returns undefined when
+   * the entity is absent from the world entirely.
+   */
+  effectiveHeya(world: WorldState, id: string): Heya | undefined {
+    const base = world.heyas.get(id);
+    if (!base) return undefined;
+    const patch = this.queuedHeya(id);
+    if (!patch) return base;
+    return deepMerge(
+      base as unknown as Record<string, unknown>,
+      patch as Record<string, unknown>
+    ) as unknown as Heya;
+  }
+
+  /** Effective-view read for a rikishi — see effectiveHeya. */
+  effectiveRikishi(world: WorldState, id: string): Rikishi | undefined {
+    const base = world.rikishi.get(id);
+    if (!base) return undefined;
+    const patch = this.queuedRikishi(id);
+    if (!patch) return base;
+    return deepMerge(
+      base as unknown as Record<string, unknown>,
+      patch as Record<string, unknown>
+    ) as unknown as Rikishi;
   }
 
   /**
@@ -335,10 +434,10 @@ export class ImpactBuilder {
   updateRuntime(
     fields: Partial<import("@/engine/types/world").RuntimeControlState>
   ): ImpactBuilder {
-    if (!this.impact.runtimeUpdates) {
-      this.impact.runtimeUpdates = {};
-    }
-    Object.assign(this.impact.runtimeUpdates, fields);
+    this.impact.runtimeUpdates = ImpactBuilder.foldSegmentChannel(
+      this.impact.runtimeUpdates,
+      fields
+    );
     return this;
   }
 
@@ -353,10 +452,10 @@ export class ImpactBuilder {
   updateRecruitment(
     fields: Partial<import("@/engine/types/world").RecruitmentState>
   ): ImpactBuilder {
-    if (!this.impact.recruitmentUpdates) {
-      this.impact.recruitmentUpdates = {};
-    }
-    Object.assign(this.impact.recruitmentUpdates, fields);
+    this.impact.recruitmentUpdates = ImpactBuilder.foldSegmentChannel(
+      this.impact.recruitmentUpdates,
+      fields
+    );
     return this;
   }
 
@@ -365,10 +464,10 @@ export class ImpactBuilder {
    * as updateRecruitment: key-level merge, never whole-object replacement.
    */
   updateEconomy(fields: Partial<import("@/engine/types/world").EconomyState>): ImpactBuilder {
-    if (!this.impact.economyUpdates) {
-      this.impact.economyUpdates = {};
-    }
-    Object.assign(this.impact.economyUpdates, fields);
+    this.impact.economyUpdates = ImpactBuilder.foldSegmentChannel(
+      this.impact.economyUpdates,
+      fields
+    );
     return this;
   }
 
@@ -377,10 +476,10 @@ export class ImpactBuilder {
    * as the other segment channels: key-level merge, never whole-object replacement.
    */
   updateHistory(fields: Partial<import("@/engine/types/world").HistoryState>): ImpactBuilder {
-    if (!this.impact.historyUpdates) {
-      this.impact.historyUpdates = {};
-    }
-    Object.assign(this.impact.historyUpdates, fields);
+    this.impact.historyUpdates = ImpactBuilder.foldSegmentChannel(
+      this.impact.historyUpdates,
+      fields
+    );
     return this;
   }
 
@@ -389,10 +488,10 @@ export class ImpactBuilder {
    * as the other segment channels: key-level merge, never whole-object replacement.
    */
   updateTraining(fields: Partial<import("@/engine/types/world").TrainingState>): ImpactBuilder {
-    if (!this.impact.trainingUpdates) {
-      this.impact.trainingUpdates = {};
-    }
-    Object.assign(this.impact.trainingUpdates, fields);
+    this.impact.trainingUpdates = ImpactBuilder.foldSegmentChannel(
+      this.impact.trainingUpdates,
+      fields
+    );
     return this;
   }
 
@@ -401,28 +500,28 @@ export class ImpactBuilder {
    * as the other segment channels: key-level merge, never whole-object replacement.
    */
   updateDecisions(fields: Partial<import("@/engine/types/world").DecisionsState>): ImpactBuilder {
-    if (!this.impact.decisionsUpdates) {
-      this.impact.decisionsUpdates = {};
-    }
-    Object.assign(this.impact.decisionsUpdates, fields);
+    this.impact.decisionsUpdates = ImpactBuilder.foldSegmentChannel(
+      this.impact.decisionsUpdates,
+      fields
+    );
     return this;
   }
 
   updateNarrative(fields: Partial<import("@/engine/types/world").NarrativeState>): ImpactBuilder {
-    if (!this.impact.narrativeUpdates) {
-      this.impact.narrativeUpdates = {};
-    }
-    Object.assign(this.impact.narrativeUpdates, fields);
+    this.impact.narrativeUpdates = ImpactBuilder.foldSegmentChannel(
+      this.impact.narrativeUpdates,
+      fields
+    );
     return this;
   }
 
   updateCompetition(
     fields: Partial<import("@/engine/types/world").CompetitionState>
   ): ImpactBuilder {
-    if (!this.impact.competitionUpdates) {
-      this.impact.competitionUpdates = {};
-    }
-    Object.assign(this.impact.competitionUpdates, fields);
+    this.impact.competitionUpdates = ImpactBuilder.foldSegmentChannel(
+      this.impact.competitionUpdates,
+      fields
+    );
     return this;
   }
 
@@ -660,39 +759,68 @@ export class ImpactBuilder {
     return this;
   }
 
+  /**
+   * Merge one segment-channel patch object into this builder's, key by key.
+   * Plain-object values deep-merge so two writers carrying disjoint rows of
+   * the same table (the npcBidPolicies/playerKnowledge shape) compose
+   * instead of the second wholesale-discarding the first. Scalars, arrays,
+   * and Maps still replace — deepMerge's documented non-plain semantics.
+   */
+  private static foldSegmentChannel<T extends Record<string, unknown>>(
+    target: T | undefined,
+    patch: T | undefined
+  ): T | undefined {
+    if (!patch) return target;
+    if (!target) return { ...patch };
+    const out: Record<string, unknown> = { ...target };
+    for (const key of Object.keys(patch)) {
+      const existing = out[key];
+      const incoming = patch[key];
+      // deepMerge internally confines recursion to plain-object pairs and
+      // wholesale-replaces everything else (arrays, Maps, class instances),
+      // so the object check is the only gate needed here.
+      out[key] =
+        typeof existing === "object" && existing !== null &&
+        typeof incoming === "object" && incoming !== null
+          ? deepMerge(existing as Record<string, unknown>, incoming as Record<string, unknown>)
+          : incoming;
+    }
+    return out as T;
+  }
+
   private mergeSegmentChannels(other: StateImpact): void {
-    if (other.runtimeUpdates) {
-      if (!this.impact.runtimeUpdates) this.impact.runtimeUpdates = {};
-      Object.assign(this.impact.runtimeUpdates, other.runtimeUpdates);
-    }
-    if (other.recruitmentUpdates) {
-      if (!this.impact.recruitmentUpdates) this.impact.recruitmentUpdates = {};
-      Object.assign(this.impact.recruitmentUpdates, other.recruitmentUpdates);
-    }
-    if (other.economyUpdates) {
-      if (!this.impact.economyUpdates) this.impact.economyUpdates = {};
-      Object.assign(this.impact.economyUpdates, other.economyUpdates);
-    }
-    if (other.historyUpdates) {
-      if (!this.impact.historyUpdates) this.impact.historyUpdates = {};
-      Object.assign(this.impact.historyUpdates, other.historyUpdates);
-    }
-    if (other.trainingUpdates) {
-      if (!this.impact.trainingUpdates) this.impact.trainingUpdates = {};
-      Object.assign(this.impact.trainingUpdates, other.trainingUpdates);
-    }
-    if (other.decisionsUpdates) {
-      if (!this.impact.decisionsUpdates) this.impact.decisionsUpdates = {};
-      Object.assign(this.impact.decisionsUpdates, other.decisionsUpdates);
-    }
-    if (other.narrativeUpdates) {
-      if (!this.impact.narrativeUpdates) this.impact.narrativeUpdates = {};
-      Object.assign(this.impact.narrativeUpdates, other.narrativeUpdates);
-    }
-    if (other.competitionUpdates) {
-      if (!this.impact.competitionUpdates) this.impact.competitionUpdates = {};
-      Object.assign(this.impact.competitionUpdates, other.competitionUpdates);
-    }
+    this.impact.runtimeUpdates = ImpactBuilder.foldSegmentChannel(
+      this.impact.runtimeUpdates,
+      other.runtimeUpdates
+    );
+    this.impact.recruitmentUpdates = ImpactBuilder.foldSegmentChannel(
+      this.impact.recruitmentUpdates,
+      other.recruitmentUpdates
+    );
+    this.impact.economyUpdates = ImpactBuilder.foldSegmentChannel(
+      this.impact.economyUpdates,
+      other.economyUpdates
+    );
+    this.impact.historyUpdates = ImpactBuilder.foldSegmentChannel(
+      this.impact.historyUpdates,
+      other.historyUpdates
+    );
+    this.impact.trainingUpdates = ImpactBuilder.foldSegmentChannel(
+      this.impact.trainingUpdates,
+      other.trainingUpdates
+    );
+    this.impact.decisionsUpdates = ImpactBuilder.foldSegmentChannel(
+      this.impact.decisionsUpdates,
+      other.decisionsUpdates
+    );
+    this.impact.narrativeUpdates = ImpactBuilder.foldSegmentChannel(
+      this.impact.narrativeUpdates,
+      other.narrativeUpdates
+    );
+    this.impact.competitionUpdates = ImpactBuilder.foldSegmentChannel(
+      this.impact.competitionUpdates,
+      other.competitionUpdates
+    );
   }
 
   /**

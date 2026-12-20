@@ -113,7 +113,7 @@ describe("frozen-base batch composition — the V22-24 shape without sequencing"
     world.heyas.set(heya.id, heya);
 
     const dietWriter = createImpactBuilder("diet")
-      .updateHeya("h1", { welfareState: { activeDiet: "chanko" } })
+      .updateHeya("h1", { welfareState: { activeDiet: "heavy_bulk" } })
       .build();
     const riskWriter = createImpactBuilder("risk")
       .updateHeya("h1", { welfareState: { welfareRisk: 42 } })
@@ -121,9 +121,9 @@ describe("frozen-base batch composition — the V22-24 shape without sequencing"
 
     const merged = mergeImpacts([dietWriter, riskWriter]);
     const resolved = resolveImpacts(world, [merged]);
-    const ws = resolved.heyas.get("h1")!.welfareState as Record<string, unknown>;
-    expect(ws.activeDiet).toBe("chanko");
-    expect(ws.welfareRisk).toBe(42);
+    const ws = resolved.heyas.get("h1")!.welfareState;
+    expect(ws?.activeDiet).toBe("heavy_bulk");
+    expect(ws?.welfareRisk).toBe(42);
   });
 });
 
@@ -202,38 +202,31 @@ describe("segment-channel batch union — the playerKnowledge shape", () => {
     // but the class must be extinct): writer A rebuilds the whole scouting
     // table with decay applied; writer B adds one row. Both derive from the
     // same base table. Union preserves the decayed rows AND lands the new row.
-    const decayed = {
-      r1: { scoutingLevel: 48, lastObservedWeek: 3 },
-      r2: { scoutingLevel: 57, lastObservedWeek: 3 },
+    const decayed: Record<string, import("@/engine/types/world").NpcBidPolicy> = {
+      h1: { shouldBid: true, maxBid: 90, bidStrategy: "moderate" },
+      h2: { shouldBid: true, maxBid: 80, bidStrategy: "moderate" },
     };
     const decayImpact = createImpactBuilder("decay")
-      .updateRecruitment({ playerKnowledge: { scouting: decayed, bookmarks: [] } })
+      .updateRecruitment({ npcBidPolicies: decayed })
       .build();
     // The row writer uses the minimal-patch discipline: only the row it
     // adds. Spreading the stale base table would re-introduce the frozen-
-    // base ambiguity (stale r1/r2 rows conflicting with the decayed ones),
+    // base ambiguity (stale h1/h2 rows conflicting with the decayed ones),
     // which no merge policy can arbitrate — see the DOCUMENTED INHERENT
     // LIMIT pin above.
     const rowImpact = createImpactBuilder("mission")
       .updateRecruitment({
-        playerKnowledge: {
-          scouting: { r3: { scoutingLevel: 15, lastObservedWeek: 4 } },
-          bookmarks: [],
-        },
+        npcBidPolicies: { h3: { shouldBid: false, maxBid: 0, bidStrategy: "conservative" } },
       })
       .build();
 
     const merged = mergeImpacts([decayImpact, rowImpact]);
-    const scouting = (
-      merged.recruitmentUpdates?.playerKnowledge as {
-        scouting?: Record<string, { scoutingLevel: number }>;
-      }
-    )?.scouting;
+    const policies = merged.recruitmentUpdates?.npcBidPolicies;
     // The decay write's rows survive (not clobbered by the row writer's
     // stale-baseline table) and the new row lands.
-    expect(scouting?.r1?.scoutingLevel).toBe(48);
-    expect(scouting?.r2?.scoutingLevel).toBe(57);
-    expect(scouting?.r3?.scoutingLevel).toBe(15);
+    expect(policies?.h1?.maxBid).toBe(90);
+    expect(policies?.h2?.maxBid).toBe(80);
+    expect(policies?.h3?.bidStrategy).toBe("conservative");
   });
 });
 

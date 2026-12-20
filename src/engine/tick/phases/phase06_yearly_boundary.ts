@@ -203,20 +203,22 @@ function processHallOfFameInductions(builder: ImpactBuilder, world: WorldState) 
 /** Staff aging + career-phase advancement. */
 function ageStaff(builder: ImpactBuilder, world: WorldState): void {
   if (!world.staff) return;
-  const nextStaff = new Map(world.staff);
+  // Per-entity writes — never a whole-map worldField write. A whole-map write
+  // is last-write-wins across the batch and clobbers (or is clobbered by) any
+  // same-batch per-staff writer (contract progression, staff events); granular
+  // staffUpdates compose under deep batch union (§3 defect-class extinction).
   for (const [id, staff] of world.staff) {
-    const s = { ...staff };
-    s.age += 1;
-    s.yearsAtBeya += 1;
+    const age = staff.age + 1;
+    const yearsAtBeya = staff.yearsAtBeya + 1;
 
-    if (s.careerPhase === "apprentice" && s.age >= 30) s.careerPhase = "established";
-    else if (s.careerPhase === "established" && s.age >= 45) s.careerPhase = "senior";
-    else if (s.careerPhase === "senior" && s.age >= 55) s.careerPhase = "declining";
-    else if (s.careerPhase === "declining" && s.age >= 65) s.careerPhase = "retired";
+    let careerPhase = staff.careerPhase;
+    if (careerPhase === "apprentice" && age >= 30) careerPhase = "established";
+    else if (careerPhase === "established" && age >= 45) careerPhase = "senior";
+    else if (careerPhase === "senior" && age >= 55) careerPhase = "declining";
+    else if (careerPhase === "declining" && age >= 65) careerPhase = "retired";
 
-    nextStaff.set(id, s);
+    builder.updateStaff(id, { age, yearsAtBeya, careerPhase });
   }
-  builder.updateWorldField("staff", nextStaff);
 }
 
 /** Rikishi age/avatar updates + all-time records + kanreki (fused — B2.1). */

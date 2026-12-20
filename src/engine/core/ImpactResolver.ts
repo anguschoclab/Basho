@@ -46,8 +46,9 @@ function impactAffectsRosterQueries(impact: StateImpact): boolean {
   for (const u of impact.entities?.rikishiUpdates?.values() ?? []) {
     if ("heyaId" in u) return true;
   }
-  const wf = impact.worldFields as { heyas?: unknown; rikishi?: unknown } | undefined;
-  if (wf?.heyas !== undefined || wf?.rikishi !== undefined) return true;
+  // Entity collections are no longer writable through worldFields at all
+  // (WritableWorldFields narrowing — §3 extinction), so roster-query impact
+  // detection is entirely covered by the entity/deleted channels above.
   return false;
 }
 

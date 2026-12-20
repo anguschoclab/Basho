@@ -333,7 +333,13 @@ export function recordBashoPerformance(
   const absentFinalDay = stats.absences > 0 && totalBouts < divisionDays;
 
   // Calculate kihaku isen (fighting spirit) score using KihakuService
-  const kihakuInput = KihakuService.extractFromBasho(id, lastBasho, stats.wins, absentFinalDay);
+  const kihakuInput = KihakuService.extractFromBasho(
+    id,
+    lastBasho,
+    stats.wins,
+    absentFinalDay,
+    world.rikishi
+  );
   const kihakuIsenScore = KihakuService.calculateScore(kihakuInput);
 
   // Iron-man streak: any absence (partial or full kyujo) resets it.

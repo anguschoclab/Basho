@@ -81,6 +81,17 @@ export function getNextTimestamp(): number {
  * fields while this interface only declared ~44 — fields like `awardLog`,
  * `staff`, `rikishi`, `currentBanzuke`, `settings`, `yokozunaVacancyStreak`
  * wrote into `worldFields` the type didn't admit.)
+ *
+ * ENTITY COLLECTIONS (staff/rikishi/heyas/oyakata/personIdentities) ARE
+ * DELIBERATELY ABSENT — the §3 whole-object-replacement extinction. A
+ * whole-collection worldField write is last-write-wins across the batch,
+ * so any same-batch per-entity writer is silently clobbered; every one of
+ * those collections has a per-entity update channel (staffUpdates,
+ * rikishiUpdates, heyaUpdates, oyakataUpdates, personIdentityUpserts) that
+ * composes under deep batch union. The contract scan in
+ * tests/unit/engine/core/writableWorldFields.contract.test.ts pins the
+ * narrowing, including the fields the basho_bouts passthrough legitimately
+ * writes (transientContext/activeRikishiIds/shimpanPool/gyojiPool).
  */
 export type WritableWorldFields = Pick<
   WorldState,
@@ -92,10 +103,6 @@ export type WritableWorldFields = Pick<
   | "calendar"
   | "activeRikishiIds"
   | "bloodlineRegistry"
-  | "staff"
-  | "rikishi"
-  | "oyakata"
-  | "heyas"
   | "transientContext"
   | "settings"
   | "meta"
@@ -106,7 +113,6 @@ export type WritableWorldFields = Pick<
   | "shimpanPool"
   | "heyaBrandIdentities"
   | "gameOver"
-  | "personIdentities"
 >;
 
 /**

@@ -22,7 +22,6 @@ import { getHeya } from "@/engine/core/queries";
 import { reportScandal } from "@/engine/governance/services/ScandalService";
 import { rngForWorld } from "@/engine/core/rng";
 import { clamp } from "@/engine/utils/math";
-import { mergeEntityPatch } from "@/engine/utils/objectMerge";
 import {
   deriveDisposition,
   generateRequests,
@@ -74,9 +73,9 @@ export function phase01_week_rikishi_agency(world: WorldState): StateImpact {
           const stagedMedia = staged.economyUpdates?.mediaState ?? world.economy.mediaState;
           let callWorld = world;
           if (queuedHeya || stagedMedia !== world.economy.mediaState) {
-            const baseHeya = getHeya(world, r.heyaId);
             const heyas = new Map(world.heyas);
-            if (baseHeya && queuedHeya) heyas.set(r.heyaId, mergeEntityPatch(baseHeya, queuedHeya));
+            const effectiveHeya = builder.effectiveHeya(world, r.heyaId);
+            if (effectiveHeya) heyas.set(r.heyaId, effectiveHeya);
             callWorld = { ...world, heyas, economy: { ...world.economy, mediaState: stagedMedia } };
           }
           builder.merge(
@@ -93,8 +92,7 @@ export function phase01_week_rikishi_agency(world: WorldState): StateImpact {
             // Compose same-heya escalations in this batch: read the queued
             // welfareState (an earlier escalation may already have bumped the
             // risk), not the stale input snapshot.
-            const queuedWs = builder.build().entities?.heyaUpdates?.get(r.heyaId)?.welfareState;
-            const ws = queuedWs ??
+            const ws = builder.effectiveHeya(world, r.heyaId)?.welfareState ??
               heya.welfareState ?? {
                 welfareRisk: 0,
                 activeDiet: "maintenance" as const,

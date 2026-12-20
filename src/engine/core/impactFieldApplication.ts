@@ -8,6 +8,7 @@
 import type { WorldState } from "@/engine/types/world";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import { dedupeIdList } from "@/engine/core/idIntegrity";
+import { deepMerge } from "@/engine/utils/objectMerge";
 
 /**
  * Registry of entity update configurations for generic application.
@@ -123,7 +124,7 @@ export function applyEntityUpdates(
       for (const [id, update] of updates) {
         const existing = nextNested[id];
         nextNested[id] = existing
-          ? { ...existing, ...(update as Record<string, unknown>) }
+          ? deepMerge(existing as Record<string, unknown>, update as Record<string, unknown>)
           : update;
       }
       result = withContainerPath(result, config.worldField, {
@@ -139,7 +140,9 @@ export function applyEntityUpdates(
         const existing = nextMap.get(id);
         nextMap.set(
           id,
-          existing ? { ...existing, ...(update as Record<string, unknown>) } : update
+          existing
+            ? deepMerge(existing as Record<string, unknown>, update as Record<string, unknown>)
+            : update
         );
       }
       result = withContainerPath(result, config.worldField, {
@@ -152,7 +155,9 @@ export function applyEntityUpdates(
       );
       for (const [id, update] of updates) {
         const existing = nextMap.get(id);
-        const merged = existing ? { ...existing, ...(update as Record<string, unknown>) } : update;
+        const merged = existing
+          ? deepMerge(existing as Record<string, unknown>, update as Record<string, unknown>)
+          : update;
         nextMap.set(
           id,
           config.idListFields ? sanitizeIdListFields(merged, config.idListFields) : merged

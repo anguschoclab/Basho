@@ -326,14 +326,12 @@ export function planHeirLoans(world: WorldState): StateImpact {
     // (ghost entry / double-ownership — the governanceReview queued-funds
     // pattern, V22-34).
     const queuedDonorIds =
-      builder.build().entities?.heyaUpdates?.get(donorHeya.id)?.rikishiIds ??
-      donorHeya.rikishiIds ??
-      [];
+      builder.effectiveHeya(world, donorHeya.id)?.rikishiIds ?? donorHeya.rikishiIds ?? [];
     builder.updateHeya(donorHeya.id, {
       rikishiIds: queuedDonorIds.filter((id) => id !== heir.id),
     });
     const queuedReceiverIds =
-      builder.build().entities?.heyaUpdates?.get(heya.id)?.rikishiIds ?? heya.rikishiIds ?? [];
+      builder.effectiveHeya(world, heya.id)?.rikishiIds ?? heya.rikishiIds ?? [];
     builder.updateHeya(heya.id, {
       rikishiIds: [...queuedReceiverIds, heir.id],
     });

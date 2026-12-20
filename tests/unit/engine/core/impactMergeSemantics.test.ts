@@ -398,17 +398,18 @@ describe("batch union for segment channels — deep merge of plain-object values
     // whole segment object off the same base. Union merges the rows; before
     // the wave the second write discarded the first wholesale.
     const i1 = createImpactBuilder("t1")
-      .updateRecruitment({ playerKnowledge: { scouting: { r1: { scoutingLevel: 10 } } } })
+      .updateRecruitment({
+        npcBidPolicies: { h1: { shouldBid: true, maxBid: 100, bidStrategy: "moderate" } },
+      })
       .build();
     const i2 = createImpactBuilder("t2")
-      .updateRecruitment({ playerKnowledge: { scouting: { r2: { scoutingLevel: 20 } } } })
+      .updateRecruitment({
+        npcBidPolicies: { h2: { shouldBid: false, maxBid: 0, bidStrategy: "conservative" } },
+      })
       .build();
     const merged = mergeImpacts([i1, i2]);
-    const knowledge = merged.recruitmentUpdates?.playerKnowledge as
-      | { scouting?: Record<string, { scoutingLevel: number }> }
-      | undefined;
-    expect(knowledge?.scouting?.r1).toEqual({ scoutingLevel: 10 });
-    expect(knowledge?.scouting?.r2).toEqual({ scoutingLevel: 20 });
+    expect(merged.recruitmentUpdates?.npcBidPolicies?.h1?.maxBid).toBe(100);
+    expect(merged.recruitmentUpdates?.npcBidPolicies?.h2?.bidStrategy).toBe("conservative");
   });
 
   it("an empty object is a no-op in batch merge — resetting requires sole-writer resolution, not batch composition", () => {

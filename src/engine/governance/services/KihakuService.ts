@@ -22,6 +22,7 @@
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BashoState, MatchSchedule } from "@/engine/types/basho";
 import type { Id } from "@/engine/types/common";
+import { maxWinsInDivision, type DivisionBearer } from "@/engine/basho/scopedStandings";
 
 interface KihakuInput {
   comebackWins: number;
@@ -73,12 +74,18 @@ export const KihakuService = {
   countYushoContentionWins(
     rikishiId: Id,
     matches: MatchSchedule[],
-    standings: Map<Id, { wins: number; losses: number; absences?: number }>
+    standings: Map<Id, { wins: number; losses: number; absences?: number }>,
+    divisionLookup: ReadonlyMap<string, DivisionBearer>
   ): number {
-    // Find the best win total at end of basho
+    // The bar is the DIVISION leader, never the flat table — a flat scan is
+    // makuuchi-dominated (15-bout formats out-win the 7-bout ceiling), so
+    // lower-division contenders were never within one win of it and the
+    // kihaku credit never accrued (§3). Entries absent from the lookup are
+    // excluded — callers pass world.rikishi, which is division-complete.
+    const focal = divisionLookup.get(rikishiId);
     let bestWins = 0;
-    for (const [, rec] of standings) {
-      if (rec.wins > bestWins) bestWins = rec.wins;
+    if (focal) {
+      bestWins = maxWinsInDivision(standings, divisionLookup, focal.division);
     }
 
     let count = 0;
@@ -105,13 +112,18 @@ export const KihakuService = {
     rikishiId: Id,
     basho: BashoState,
     wins: number,
-    absentFinalDay: boolean
+    absentFinalDay: boolean,
+    divisionLookup: ReadonlyMap<string, DivisionBearer>
   ): KihakuInput {
     const metrics = basho.boutMetrics?.[rikishiId];
     const standingsRec =
       basho.standings instanceof Map ? basho.standings.get(rikishiId) : undefined;
     const losses = standingsRec?.losses ?? 0;
     const isMakeKoshi = losses > wins;
+    const standingsMap =
+      basho.standings instanceof Map
+        ? basho.standings
+        : new Map(Object.entries(basho.standings));
 
     if (!metrics) {
       return {
@@ -121,9 +133,8 @@ export const KihakuService = {
         yushoContentionWins: this.countYushoContentionWins(
           rikishiId,
           basho.matches ?? [],
-          basho.standings instanceof Map
-            ? basho.standings
-            : new Map(Object.entries(basho.standings))
+          standingsMap,
+          divisionLookup
         ),
         isMakeKoshi,
         absentFinalDay,
@@ -137,7 +148,8 @@ export const KihakuService = {
       yushoContentionWins: this.countYushoContentionWins(
         rikishiId,
         basho.matches ?? [],
-        basho.standings instanceof Map ? basho.standings : new Map(Object.entries(basho.standings))
+        standingsMap,
+        divisionLookup
       ),
       isMakeKoshi,
       absentFinalDay,
@@ -148,12 +160,17 @@ export const KihakuService = {
   /**
    * Calculate and return the kihaku score for a rikishi.
    */
-  evaluateRikishi(rikishi: Rikishi, basho: BashoState): number {
+  evaluateRikishi(
+    rikishi: Rikishi,
+    basho: BashoState,
+    divisionLookup: ReadonlyMap<string, DivisionBearer>
+  ): number {
     const input = this.extractFromBasho(
       rikishi.id,
       basho,
       rikishi.currentBashoWins ?? 0,
-      rikishi.absentFinalDay ?? false
+      rikishi.absentFinalDay ?? false,
+      divisionLookup
     );
     return this.calculateScore(input);
   },

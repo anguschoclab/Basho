@@ -7,9 +7,43 @@
  * resolution); the resolver never imports composition. mergeImpacts itself
  * is pure structure-on-structure composition with no world resolution.
  *
- * Semantics pinned by tests/unit/engine/core/impactMergeSemantics.test.ts:
- * shallow entity-merge, nested-object replacement, deterministic add/delete
- * supersession, loss-aware conflicting-write detection.
+ * Semantics pinned by tests/unit/engine/core/impactMergeSemantics.test.ts.
+ * Batch composition is DEEP UNION (§3 defect-class extinction wave):
+ * - Entity updates and segment-channel plain-object values deep-merge, so
+ *   two impacts writing disjoint subfields of the same nested object in one
+ *   batch compose instead of the second wholesale-discarding the first.
+ * - Arrays, Maps, and class instances wholesale-replace (never concatenate
+ *   or recurse) — arrays are the residual unmergeable collision class,
+ *   detected by the array-collision warning.
+ * - Same-leaf scalar conflicts remain last-write-wins. Correct progressive
+ *   sequencing produces superset-shaped successive snapshots where union is
+ *   identical to latest, so sequencing is unaffected; frozen-base complete
+ *   snapshots of the same leaf are information-theoretically ambiguous and
+ *   inherently last-wins — sequenceImpacts remains the answer there.
+ * - Apply-time resolution deep-merges entity patches into base entities
+ *   (impactFieldApplication) so minimal nested patches compose end-to-end.
+ *   Segment-channel application stays per-key replacement, preserving the
+ *   deletion-by-omission idioms (boutTactics filtered rebuilds, npcBidPolicies
+ *   key-dropping, {} posture resets).
+ *
+ * THE FOUR PROGRESSIVE-COMPOSITION PATTERNS — when a batch loop's writes
+ * depend on its own earlier writes, pick exactly one:
+ * 1. `sequenceImpacts(world, producers)` — each producer receives the
+ *    progressively-resolved world. The strongest tool: correct even for
+ *    same-leaf dependent computation (complete-snapshot writers). Cost:
+ *    N intermediate resolutions.
+ * 2. `worldWithQueuedFields(world, builder)` — overlays queued worldFields
+ *    and segment channels onto a world view for downstream producers.
+ *    Does NOT overlay queued entity/collection writes.
+ * 3. Builder queued reads (`builder.effectiveHeya`, `queuedRikishi`,
+ *    `isQueuedForDeletion`, `queuedDeletions`) — point reads of what this
+ *    builder already staged. The cheap correct answer for batch loops
+ *    composing incremental writes (governanceReview, heirLoans, chains).
+ * 4. Manual overlay (`mergeAbsorb`/`absorbSegmentChannels` in npc_ai) —
+ *    mutable world mutation for hot loops; the legacy escape hatch, prefer
+ *    pattern 3 for new code.
+ * Frozen-base complete-snapshot collisions on the SAME leaf remain
+ * information-theoretically ambiguous in every merge policy — use pattern 1.
  */
 
 import { resolveImpacts } from "./ImpactResolver";
@@ -18,18 +52,21 @@ import type { WorldState } from "@/engine/types/world";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import { mergeHeyaCulturePatch } from "@/engine/core/ImpactBuilder";
 import { getNextTimestamp } from "@/engine/core/StateImpact";
+import { deepMerge } from "@/engine/utils/objectMerge";
 import { error, warn } from "@/engine/utils/Logger";
 
 /**
- * Wave 6 loud rejection: when two impacts in one batch write the same nested
- * plain-object key on the same entity, the shallow merge silently discards
- * the first write's subfields. Replacement is sometimes intentional, so this
- * warns rather than throws — but the warning names the entity, field, and
- * key so the lossy write is discoverable instead of silent. Shared object
- * identity (same reference written twice) loses nothing and does not warn;
- * arrays are wholesale-replaced by design and also do not warn.
+ * Array-collision detection — the residual lossy class. Batch composition
+ * deep-merges plain objects, so disjoint nested writes no longer lose
+ * anything; arrays are the remaining unmergeable shape: two writers pushing
+ * different arrays to the same entity key in one batch lose the first write
+ * wholesale. Replacement is sometimes intentional, so this warns rather
+ * than throws — naming the entity, field, and key so the lossy write is
+ * discoverable. Silence cases: identical content loses nothing, and
+ * prefix-shaped arrays (the winner extends the loser element-for-element —
+ * the correct progressive-snapshot pattern) compose by construction.
  */
-export function reportConflictingNestedWrites(
+export function reportConflictingArrayWrites(
   field: string,
   id: string,
   existing: unknown,
@@ -41,61 +78,130 @@ export function reportConflictingNestedWrites(
   for (const key of Object.keys(b)) {
     const va = a[key];
     const vb = b[key];
-    if (va === undefined || va === vb) continue;
-    if (!va || !vb || typeof va !== "object" || typeof vb !== "object") continue;
-    if (Array.isArray(va) || Array.isArray(vb)) continue;
-    if (va instanceof Map || vb instanceof Map) continue;
-    // True-loss discrimination: replacement of a nested object is only
-    // certainly lossy when the discarded object carries SUBFIELDS the winner
-    // lacks entirely — those keys vanish from the entity. When the winner
-    // carries every key the loser had, the collision is ambiguous by design:
-    // the winner may be a strictly-later superset snapshot (the sequenced
-    // composition pattern) or a stale-baseline overwrite — indistinguishable
-    // at merge time, so it does not warn.
-    const lostKeys = Object.keys(va as Record<string, unknown>).filter(
-      (k) => !(k in (vb as Record<string, unknown>))
-    );
-    if (lostKeys.length === 0) continue;
+    if (va === vb) continue;
+    if (!Array.isArray(va) || !Array.isArray(vb)) continue;
+    const isPrefixExtension =
+      vb.length >= va.length && va.every((item, i) => item === vb[i]);
+    if (isPrefixExtension) continue;
     warn(
-      `lossy nested write in merged impacts: ${field} "${id}" key "${key}" — ` +
-        `subfields [${lostKeys.join(", ")}] are absent from the replacing object and silently vanish`,
+      `lossy array write in merged impacts: ${field} "${id}" key "${key}" — ` +
+        `earlier array (${va.length} items) is wholesale-replaced by a non-prefix array (${vb.length} items); ` +
+        `read queued state or sequence the writers`,
       "ImpactResolver"
     );
   }
 }
 
 /**
- * Fold segment-channel writes (recruitment/economy/history) into the merged impact —
- * key-level so disjoint producers compose. Extracted module-level so
- * mergeImpacts stays inside the function-length budget as channels accrete.
+ * Fold one segment-channel patch into the merged channel object, key by key.
+ * Plain-object values deep-merge so two impacts writing disjoint rows of the
+ * same table compose; scalars/arrays/Maps still replace per deepMerge's
+ * documented non-plain semantics.
+ */
+function foldSegmentChannel<T extends Record<string, unknown>>(
+  mergedValues: T | undefined,
+  incoming: T
+): T {
+  const out: Record<string, unknown> = { ...(mergedValues ?? {}) };
+  for (const key of Object.keys(incoming)) {
+    const existing = out[key];
+    const value = incoming[key];
+    out[key] =
+      typeof existing === "object" && existing !== null &&
+      typeof value === "object" && value !== null
+        ? deepMerge(existing as Record<string, unknown>, value as Record<string, unknown>)
+        : value;
+  }
+  return out as T;
+}
+
+/**
+ * Fold segment-channel writes into the merged impact — key-level so disjoint
+ * producers compose, deep-union within shared object-valued keys. Extracted
+ * module-level so mergeImpacts stays inside the function-length budget as
+ * channels accrete.
  */
 function mergeSegmentChannels(merged: StateImpact, impact: StateImpact): void {
   if (impact.recruitmentUpdates) {
-    merged.recruitmentUpdates = {
-      ...(merged.recruitmentUpdates || {}),
-      ...impact.recruitmentUpdates,
-    };
+    merged.recruitmentUpdates = foldSegmentChannel(
+      merged.recruitmentUpdates,
+      impact.recruitmentUpdates
+    );
   }
   if (impact.economyUpdates) {
-    merged.economyUpdates = { ...(merged.economyUpdates || {}), ...impact.economyUpdates };
+    merged.economyUpdates = foldSegmentChannel(merged.economyUpdates, impact.economyUpdates);
   }
   if (impact.historyUpdates) {
-    merged.historyUpdates = { ...(merged.historyUpdates || {}), ...impact.historyUpdates };
+    merged.historyUpdates = foldSegmentChannel(merged.historyUpdates, impact.historyUpdates);
   }
   if (impact.trainingUpdates) {
-    merged.trainingUpdates = { ...(merged.trainingUpdates || {}), ...impact.trainingUpdates };
+    merged.trainingUpdates = foldSegmentChannel(merged.trainingUpdates, impact.trainingUpdates);
   }
   if (impact.competitionUpdates) {
-    merged.competitionUpdates = {
-      ...(merged.competitionUpdates || {}),
-      ...impact.competitionUpdates,
-    };
+    merged.competitionUpdates = foldSegmentChannel(
+      merged.competitionUpdates,
+      impact.competitionUpdates
+    );
   }
   if (impact.decisionsUpdates) {
-    merged.decisionsUpdates = { ...(merged.decisionsUpdates || {}), ...impact.decisionsUpdates };
+    merged.decisionsUpdates = foldSegmentChannel(merged.decisionsUpdates, impact.decisionsUpdates);
   }
   if (impact.narrativeUpdates) {
-    merged.narrativeUpdates = { ...(merged.narrativeUpdates || {}), ...impact.narrativeUpdates };
+    merged.narrativeUpdates = foldSegmentChannel(merged.narrativeUpdates, impact.narrativeUpdates);
+  }
+}
+
+/**
+ * Fold one impact's entity updates into the merged impact. Deep union per
+ * entity: disjoint nested subfields compose; the array-collision warning
+ * covers the residual lossy class. Extracted module-level for the
+ * function-length ratchet.
+ */
+function foldEntityUpdates(merged: StateImpact, impact: StateImpact): void {
+  if (!merged.entities) merged.entities = {};
+  for (const config of ENTITY_UPDATE_CONFIGS) {
+    const field = config.impactField;
+    const sourceMap = (impact.entities as Record<string, Map<string, unknown> | undefined>)[
+      field
+    ];
+    if (!sourceMap || sourceMap.size === 0) continue;
+    let targetMap = (merged.entities as Record<string, Map<string, unknown> | undefined>)[
+      field
+    ];
+    if (!targetMap) {
+      targetMap = new Map();
+      (merged.entities as Record<string, Map<string, unknown>>)[field] = targetMap;
+    }
+    for (const [id, update] of sourceMap) {
+      const existing = targetMap.get(id);
+      if (existing) {
+        reportConflictingArrayWrites(field, id, existing, update);
+        targetMap.set(
+          id,
+          deepMerge(existing as Record<string, unknown>, update as Record<string, unknown>)
+        );
+      } else {
+        targetMap.set(id, update);
+      }
+    }
+  }
+
+  // Historical rikishi updates: full replacement (last wins, no merge)
+  const histSource = (impact.entities as Record<string, Map<string, unknown> | undefined>)[
+    "historicalRikishiUpdates"
+  ];
+  if (histSource && histSource.size > 0) {
+    let histTarget = (merged.entities as Record<string, Map<string, unknown> | undefined>)[
+      "historicalRikishiUpdates"
+    ];
+    if (!histTarget) {
+      histTarget = new Map();
+      (merged.entities as Record<string, Map<string, unknown>>)["historicalRikishiUpdates"] =
+        histTarget;
+    }
+    for (const [id, update] of histSource) {
+      histTarget.set(id, update); // full replacement
+    }
   }
 }
 
@@ -111,49 +217,9 @@ export function mergeImpacts(impacts: StateImpact[]): StateImpact {
   const appendMap = new Map<string, unknown[]>();
 
   for (const impact of impacts) {
-    // Merge entity updates with lazy sub-map creation
+    // Merge entity updates (deep union — disjoint nested subfields compose)
     if (impact.entities) {
-      if (!merged.entities) merged.entities = {};
-      for (const config of ENTITY_UPDATE_CONFIGS) {
-        const field = config.impactField;
-        const sourceMap = (impact.entities as Record<string, Map<string, unknown> | undefined>)[
-          field
-        ];
-        if (!sourceMap || sourceMap.size === 0) continue;
-        let targetMap = (merged.entities as Record<string, Map<string, unknown> | undefined>)[
-          field
-        ];
-        if (!targetMap) {
-          targetMap = new Map();
-          (merged.entities as Record<string, Map<string, unknown>>)[field] = targetMap;
-        }
-        for (const [id, update] of sourceMap) {
-          const existing = targetMap.get(id);
-          if (existing) reportConflictingNestedWrites(field, id, existing, update);
-          targetMap.set(
-            id,
-            existing ? { ...existing, ...(update as Record<string, unknown>) } : update
-          );
-        }
-      }
-
-      // Historical rikishi updates: full replacement (last wins, no merge)
-      const histSource = (impact.entities as Record<string, Map<string, unknown> | undefined>)[
-        "historicalRikishiUpdates"
-      ];
-      if (histSource && histSource.size > 0) {
-        let histTarget = (merged.entities as Record<string, Map<string, unknown> | undefined>)[
-          "historicalRikishiUpdates"
-        ];
-        if (!histTarget) {
-          histTarget = new Map();
-          (merged.entities as Record<string, Map<string, unknown>>)["historicalRikishiUpdates"] =
-            histTarget;
-        }
-        for (const [id, update] of histSource) {
-          histTarget.set(id, update); // full replacement
-        }
-      }
+      foldEntityUpdates(merged, impact);
     }
 
     // Merge collections with lazy array creation, then reconcile ordering:
@@ -213,7 +279,7 @@ export function mergeImpacts(impacts: StateImpact[]): StateImpact {
     }
 
     if (impact.runtimeUpdates) {
-      merged.runtimeUpdates = { ...(merged.runtimeUpdates || {}), ...impact.runtimeUpdates };
+      merged.runtimeUpdates = foldSegmentChannel(merged.runtimeUpdates, impact.runtimeUpdates);
     }
 
     mergeSegmentChannels(merged, impact);

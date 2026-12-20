@@ -18,12 +18,12 @@ describe("ImpactBuilder intra-builder deep merge — unified entity channels", (
   it("updateHeya composes disjoint welfareState subfields instead of discarding the first write", () => {
     const builder = createImpactBuilder("t");
     builder.updateHeya("h1", { welfareState: { welfareRisk: 40 } });
-    builder.updateHeya("h1", { welfareState: { activeDiet: "chanko" } });
+    builder.updateHeya("h1", { welfareState: { activeDiet: "heavy_bulk" } });
 
     const update = builder.build().entities?.heyaUpdates?.get("h1") as
       | { welfareState?: Record<string, unknown> }
       | undefined;
-    expect(update?.welfareState).toEqual({ welfareRisk: 40, activeDiet: "chanko" });
+    expect(update?.welfareState).toEqual({ welfareRisk: 40, activeDiet: "heavy_bulk" });
   });
 
   it("updateHeya still composes disjoint top-level fields (no regression)", () => {
@@ -57,27 +57,9 @@ describe("ImpactBuilder intra-builder deep merge — unified entity channels", (
     expect(update?.memory?.lastExecutedAt).toEqual({ finance: 10, recruitment: 11 });
   });
 
-  it("updateSponsor composes disjoint nested subfields", () => {
-    const builder = createImpactBuilder("t");
-    builder.updateSponsor("sp1", { terms: { monthlyStipend: 500 } });
-    builder.updateSponsor("sp1", { terms: { bonusPerWin: 20 } });
-
-    const update = builder.build().entities?.sponsorUpdates?.get("sp1") as
-      | { terms?: Record<string, unknown> }
-      | undefined;
-    expect(update?.terms).toEqual({ monthlyStipend: 500, bonusPerWin: 20 });
-  });
-
-  it("updateMyosekiStock composes disjoint nested subfields", () => {
-    const builder = createImpactBuilder("t");
-    builder.updateMyosekiStock("m1", { styleBonus: { power: 3 } });
-    builder.updateMyosekiStock("m1", { styleBonus: { technique: 2 } });
-
-    const update = builder.build().entities?.myosekiUpdates?.get("m1") as
-      | { styleBonus?: Record<string, unknown> }
-      | undefined;
-    expect(update?.styleBonus).toEqual({ power: 3, technique: 2 });
-  });
+  // Sponsor/MyosekiStock carry no nested plain objects at the type level, so
+  // the nested-composition class cannot even be expressed for them — the
+  // uniform implementation is covered through the heya/staff/oyakata channels.
 
   it("same-leaf writes remain last-write-wins (documented inherent semantics)", () => {
     const builder = createImpactBuilder("t");
@@ -92,13 +74,11 @@ describe("ImpactBuilder intra-builder deep merge — unified entity channels", (
 
   it("arrays inside nested objects replace wholesale — never concat", () => {
     const builder = createImpactBuilder("t");
-    builder.updateHeya("h1", { activeLoans: [{ id: "l1" }] });
-    builder.updateHeya("h1", { activeLoans: [{ id: "l2" }] });
+    builder.updateHeya("h1", { rikishiIds: ["r1"] });
+    builder.updateHeya("h1", { rikishiIds: ["r2"] });
 
-    const update = builder.build().entities?.heyaUpdates?.get("h1") as
-      | { activeLoans?: Array<{ id: string }> }
-      | undefined;
-    expect(update?.activeLoans).toEqual([{ id: "l2" }]);
+    const update = builder.build().entities?.heyaUpdates?.get("h1");
+    expect(update?.rikishiIds).toEqual(["r2"]);
   });
 
   it("builder.merge inherits deep composition — two merged impacts' disjoint nested writes compose", () => {
@@ -106,19 +86,19 @@ describe("ImpactBuilder intra-builder deep merge — unified entity channels", (
     inner.updateHeya("h1", { welfareState: { welfareRisk: 40 } });
     const outer = createImpactBuilder("outer");
     outer.merge(inner.build());
-    outer.updateHeya("h1", { welfareState: { activeDiet: "chanko" } });
+    outer.updateHeya("h1", { welfareState: { activeDiet: "heavy_bulk" } });
 
     const update = outer.build().entities?.heyaUpdates?.get("h1") as
       | { welfareState?: Record<string, unknown> }
       | undefined;
-    expect(update?.welfareState).toEqual({ welfareRisk: 40, activeDiet: "chanko" });
+    expect(update?.welfareState).toEqual({ welfareRisk: 40, activeDiet: "heavy_bulk" });
   });
 
   it("builder.merge composes disjoint nested writes that both arrive via merge()", () => {
     const a = createImpactBuilder("a");
     a.updateHeya("h1", { welfareState: { welfareRisk: 40 } });
     const b = createImpactBuilder("b");
-    b.updateHeya("h1", { welfareState: { activeDiet: "chanko" } });
+    b.updateHeya("h1", { welfareState: { activeDiet: "heavy_bulk" } });
     const outer = createImpactBuilder("outer");
     outer.merge(a.build());
     outer.merge(b.build());
@@ -126,22 +106,22 @@ describe("ImpactBuilder intra-builder deep merge — unified entity channels", (
     const update = outer.build().entities?.heyaUpdates?.get("h1") as
       | { welfareState?: Record<string, unknown> }
       | undefined;
-    expect(update?.welfareState).toEqual({ welfareRisk: 40, activeDiet: "chanko" });
+    expect(update?.welfareState).toEqual({ welfareRisk: 40, activeDiet: "heavy_bulk" });
   });
 
   it("segment channels compose disjoint nested plain-object values intra-builder", () => {
+    // npcBidPolicies rows: the same row-table shape as playerKnowledge but
+    // with a flat row type the fixtures can construct honestly.
     const builder = createImpactBuilder("t");
     builder.updateRecruitment({
-      playerKnowledge: { scouting: { r1: { scoutingLevel: 10 } } },
+      npcBidPolicies: { h1: { shouldBid: true, maxBid: 100, bidStrategy: "moderate" } },
     });
     builder.updateRecruitment({
-      playerKnowledge: { scouting: { r2: { scoutingLevel: 20 } } },
+      npcBidPolicies: { h2: { shouldBid: false, maxBid: 0, bidStrategy: "conservative" } },
     });
 
-    const knowledge = builder.build().recruitmentUpdates?.playerKnowledge as
-      | { scouting?: Record<string, { scoutingLevel: number }> }
-      | undefined;
-    expect(knowledge?.scouting?.r1).toEqual({ scoutingLevel: 10 });
-    expect(knowledge?.scouting?.r2).toEqual({ scoutingLevel: 20 });
+    const policies = builder.build().recruitmentUpdates?.npcBidPolicies;
+    expect(policies?.h1).toEqual({ shouldBid: true, maxBid: 100, bidStrategy: "moderate" });
+    expect(policies?.h2).toEqual({ shouldBid: false, maxBid: 0, bidStrategy: "conservative" });
   });
 });
