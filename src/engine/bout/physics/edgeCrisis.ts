@@ -13,6 +13,8 @@ import {
   ESCAPE_RESISTANCE_MULTIPLIER,
   EDGE_ESCAPE_MOMENTUM_RETENTION,
   UTCHARI_PIVOT_THRESHOLD,
+  YOBIMODOSHI_ANGLE_RATIO,
+  YOBIMODOSHI_REVERSAL_SHARE,
   ANGULAR_MAX_VELOCITY,
   EDGE_PIVOT_RATE_SCALE,
   EDGE_PRESSURE_ESCALATION,
@@ -217,6 +219,15 @@ export function tickEdgeCrisis(
     ) {
       bumpEndingDiag("crisis_terminal_reversal");
       bumpEndingDiag(crisis.ticksInCrisis >= 3 ? "crisis_len_3plus" : `crisis_len_${crisis.ticksInCrisis}`);
+      // yobimodoshi split: the extreme-angle tail of reversals is physically
+      // the pull-back — the attacker's drive has carried them so deep past the
+      // defender that the pivot doesn't even need the backward arch; the
+      // defender simply rides the overcommit and hauls them around. Moderate
+      // pivot angles remain the classic utchari arch-throw.
+      const isYobimodoshi =
+        crisis.escapeAngle >= UTCHARI_PIVOT_THRESHOLD * YOBIMODOSHI_ANGLE_RATIO &&
+        rng.next() < YOBIMODOSHI_REVERSAL_SHARE;
+      const kimarite = isYobimodoshi ? "yobimodoshi" : "utchari";
       boutLog.push({
         phase: "edge_crisis",
         clock: st.tick * CLOCK_MULTIPLIER,
@@ -228,7 +239,7 @@ export function tickEdgeCrisis(
           reversal: true,
         },
       });
-      return { winner: crisis.side, kimarite: "utchari" };
+      return { winner: crisis.side, kimarite };
     }
     bumpEndingDiag("crisis_escaped");
     bumpEndingDiag("crisis_terminal_escape");
@@ -252,7 +263,7 @@ function resolveForcedOut(
   boutLog: BoutLogEntry[],
   terminalForces: { attackerPressure: number; defenderForce: number }
 ): { winner: Side; kimarite: KimariteId } {
-  const kimarite = classifyEdgeExitKimarite(crisis, st, rng);
+  const kimarite = classifyEdgeExitKimarite(crisis, st, rng, east, west);
   const winner: Side = crisis.side === "east" ? "west" : "east";
 
   // D13 measurement-only: genuine forced-out terminal — also fixes the

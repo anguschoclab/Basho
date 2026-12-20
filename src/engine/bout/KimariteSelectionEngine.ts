@@ -327,7 +327,12 @@ function evaluateSideAttempt(
     const span = OSHITAOSHI_LEAN_GRADUATION_FULL_COG - windowCog;
     const leanT = Math.max(0, Math.min(1, (victimCog - windowCog) / span));
     let scale = OSHITAOSHI_LEAN_GRADUATION_MIN_SCALE + (1 - OSHITAOSHI_LEAN_GRADUATION_MIN_SCALE) * leanT;
-    scale *= 1 - stat(defender, "balance") * MOMENTUM_CAPTURE_STAT_RESISTANCE;
+    // Halved stat resistance vs the pulldown family: balance skill is what keeps
+    // a victim OUT of lean states (already priced into window frequency). Once
+    // caught leaning with a press on their back, escape means stepping deeper
+    // into the fold or twisting past the press — far harder than riding out a
+    // pull, so the recovery channel is weaker here.
+    scale *= 1 - stat(defender, "balance") * MOMENTUM_CAPTURE_STAT_RESISTANCE * 0.5;
     successProb *= scale;
     bumpEndingDiag(`ograd_${leanT < 0.2 ? "shallow" : leanT < 0.65 ? "leaning" : "bent"}`);
   }

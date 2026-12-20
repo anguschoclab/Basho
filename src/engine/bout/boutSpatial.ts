@@ -45,6 +45,12 @@ import {
   BOUT_FATIGUE_INSTABILITY_FACTOR,
   EDGE_DESPERATION_FOOT_THRESHOLD,
 } from "@/constants/engine/physics";
+import {
+  KIMARITE_POWER_TIER_HIGH,
+  TSURIDASHI_WEIGHT_DOMINANCE,
+  TSURIDASHI_EXIT_TABLE_BOOST,
+  TSURIDASHI_EXIT_GATE,
+} from "@/constants/engine/kimarite";
 
 export function initPhysicalBody(rikishi: Rikishi, side: Side): PhysicalBody {
   const x = side === "east" ? SHIKIRISEN_OFFSET : -SHIKIRISEN_OFFSET;
@@ -141,7 +147,9 @@ export function classifyBeltFallKimarite(
 export function classifyEdgeExitKimarite(
   crisis: EdgeCrisisState,
   st: EngineStateV2,
-  rng: SeededRNG
+  rng: SeededRNG,
+  east?: Rikishi,
+  west?: Rikishi
 ): KimariteId {
   // Called when the fighter FAILS to escape.
   // 1.75D: classify using escapeAngle, opponentPressureZ, and lateral offset.
@@ -177,6 +185,28 @@ export function classifyEdgeExitKimarite(
   // okuritaoshi: belt-driven exit with the attacker carrying lateral angle.
   if (fromBelt && Math.abs(crisis.opponentPressureZ) > OKURITAOSHI_PRESSURE_Z_THRESHOLD) {
     return "okuritaoshi";
+  }
+
+  // tsuridashi/okuritsuridashi contextual production: the lift-out is the
+  // physically expected finish when an extreme weight+power mismatch ends in
+  // a belt-grip rope exit — the stronger fighter simply picks the victim up
+  // and carries them over. The frequency-weighted table alone dilutes these
+  // to noise (target 0.1% vs yorikiri's 30%) even when the signature is exact,
+  // so the mismatch boosts their table multipliers into competitiveness.
+  if (fromBelt && east && west) {
+    const attacker = crisisSide === "east" ? west : east;
+    const defender = crisisSide === "east" ? east : west;
+    const weightMargin = (attacker.stats?.weight ?? 0) - (defender.stats?.weight ?? 0);
+    if (
+      weightMargin >= TSURIDASHI_WEIGHT_DOMINANCE &&
+      (attacker.stats?.power ?? 0) >= KIMARITE_POWER_TIER_HIGH &&
+      rng.next() < TSURIDASHI_EXIT_GATE
+    ) {
+      const boost = new Map<string, number>([
+        ["tsuridashi", TSURIDASHI_EXIT_TABLE_BOOST],
+      ]);
+      return classifyBeltExitKimarite(rng, boost);
+    }
   }
 
   // Remaining exits → weighted draw over the contextually-plausible endings

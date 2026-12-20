@@ -210,9 +210,12 @@ export function classifyPushExitKimarite(rng: SeededRNG): KimariteId {
 /**
  * Belt-side boundary exit classification (winner held a belt grip).
  */
-export function classifyBeltExitKimarite(rng: SeededRNG): KimariteId {
+export function classifyBeltExitKimarite(
+  rng: SeededRNG,
+  extraMultipliers?: Map<string, number>
+): KimariteId {
   bumpEndingDiag("belt_exit");
-  return pickTerminalKimarite(rng, BELT_EXIT_CANDIDATES);
+  return pickTerminalKimarite(rng, BELT_EXIT_CANDIDATES, extraMultipliers);
 }
 
 /**

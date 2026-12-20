@@ -434,6 +434,12 @@ export const ANGULAR_RESTORING_DECAY = 0.9;
 
 /** escapeAngle > this classifies as utchari (rad) */
 export const UTCHARI_PIVOT_THRESHOLD = 0.25;
+// yobimodoshi (pull-back reversal): fires in the extreme-angle tail of rope
+// reversals — the attacker driven so deep past the defender that the finish
+// is a haul-around rather than the utchari arch. Share of the reversal
+// channel sized to the 0.03% vs 0.9% real-world frequency ratio.
+export const YOBIMODOSHI_ANGLE_RATIO = 1.5;
+export const YOBIMODOSHI_REVERSAL_SHARE = 0.35;
 
 /** Engagement log entry every N ticks */
 export const NARRATIVE_TICK_CADENCE = 5;

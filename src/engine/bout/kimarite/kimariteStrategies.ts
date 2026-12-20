@@ -177,6 +177,10 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     condition: (_w, _l, ctx, st, wSide, lSide) =>
       hasBelt(ctx, wSide) &&
       atEdge(ctx, lSide) &&
+      // Controlled force-out only: a victim scrambling backward at panic
+      // velocity is tumbling, not being walked — the scramble states
+      // belong to the trip/collapse finishes (okurigake exclusivity).
+      backwardVelocity(ctx, lSide) < OKURIGAKE_SCRAMBLE_VELOCITY &&
       // Winner driving: linear momentum in push exchanges, torque advantage
       // in belt battles (belt winners have velocityX 0 — only the loser is
       // pushed backward).
@@ -320,7 +324,8 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     condition: (_w, _l, ctx, _st, wSide, lSide) =>
       atEdge(ctx, lSide) &&
       balance(ctx, lSide) > 0 &&
-      backingOut(ctx, lSide, wSide),
+      backingOut(ctx, lSide, wSide) &&
+      backwardVelocity(ctx, lSide) < OKURIGAKE_SCRAMBLE_VELOCITY,
   },
   {
     id: "tsuriotoshi",
@@ -342,7 +347,7 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     japaneseName: "吊り出し",
     category: "tokushu",
     weight: 38,
-    difficulty: 7,
+    difficulty: 5,
     condition: (w, l, ctx, _st, wSide, lSide) =>
       hasBelt(ctx, wSide) &&
       w.stats.power >= KIMARITE_POWER_TIER_HIGH &&
@@ -368,7 +373,8 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     weight: 35,
     difficulty: 5,
     condition: (_w, _l, ctx, _st, wSide, lSide) =>
-      atEdge(ctx, lSide) && balance(ctx, lSide) <= VICTIM_LEAN_BALANCE && backingOut(ctx, lSide, wSide),
+      atEdge(ctx, lSide) && balance(ctx, lSide) <= VICTIM_LEAN_BALANCE && backingOut(ctx, lSide, wSide) &&
+      backwardVelocity(ctx, lSide) < OKURIGAKE_SCRAMBLE_VELOCITY,
   },
   {
     id: "katasukashi",
@@ -849,7 +855,8 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     category: "hineri",
     weight: 2,
     condition: (w, _l, ctx, _st, _wSide, lSide) =>
-      balance(ctx, lSide) <= VICTIM_LEAN_BALANCE && w.style === "yotsu" && nearCenter(ctx, lSide),
+      (balance(ctx, lSide) <= VICTIM_LEAN_BALANCE || driveOvercommitted(ctx, lSide)) &&
+      w.style === "yotsu" && nearCenter(ctx, lSide),
   },
   {
     id: "sabaori",
@@ -867,7 +874,8 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     category: "hineri",
     weight: 2,
     condition: (w, _l, ctx, _st, _wSide, lSide) =>
-      balance(ctx, lSide) <= VICTIM_LEAN_BALANCE && nearCenter(ctx, lSide) && w.style !== "oshi",
+      (balance(ctx, lSide) <= VICTIM_LEAN_BALANCE || driveOvercommitted(ctx, lSide)) &&
+      nearCenter(ctx, lSide) && w.style !== "oshi",
   },
   {
     id: "tokkurinage",
@@ -905,7 +913,8 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     category: "hineri",
     weight: 2,
     condition: (w, _l, ctx, _st, _wSide, lSide) =>
-      balance(ctx, lSide) <= VICTIM_LEAN_BALANCE && w.style === "yotsu" && nearCenter(ctx, lSide),
+      (balance(ctx, lSide) <= VICTIM_LEAN_BALANCE || driveOvercommitted(ctx, lSide)) &&
+      w.style === "yotsu" && nearCenter(ctx, lSide),
   },
 
   // =========================================================================
@@ -1051,7 +1060,9 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     category: "kake",
     weight: 3,
     difficulty: 6,
-    condition: (_w, _l, ctx, _st, _wSide, lSide) => balance(ctx, lSide) < KAKE_LEAN_EXTREME && atEdge(ctx, lSide),
+    condition: (_w, _l, ctx, _st, wSide, lSide) => balance(ctx, lSide) < KAKE_LEAN_EXTREME && atEdge(ctx, lSide) &&
+      // the ankle-grab needs a low duck — impossible chest-to-chest
+      noBelt(ctx, wSide),
   },
   {
     id: "mitokorozeme",
@@ -1072,7 +1083,8 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     weight: 2,
     difficulty: 6,
     condition: (w, _l, ctx, _st, _wSide, lSide) =>
-      balance(ctx, lSide) < KAKE_LEAN_EXTREME && nearCenter(ctx, lSide) && w.style !== "oshi",
+      (balance(ctx, lSide) < KAKE_LEAN_EXTREME || driveOvercommitted(ctx, lSide)) &&
+      nearCenter(ctx, lSide) && w.style !== "oshi",
   },
   {
     id: "tsumatori",

@@ -202,7 +202,10 @@ function main() {
   }
 
   // Zero-frequency registry entries.
-  const neverSeen = KIMARITE_REGISTRY.filter((k) => !counts.has(k.id)).map((k) => k.id);
+  // fusensho/hansoku are administrative forfeit paths, not physics outcomes —
+  // they can never be produced by simulated bouts and their presence in the
+  // never-observed list is noise that hides genuine deadness.
+  const neverSeen = KIMARITE_REGISTRY.filter((k) => !counts.has(k.id) && k.id !== "fusensho" && k.id !== "hansoku").map((k) => k.id);
   console.log(
     `\nRegistry entries never observed (${neverSeen.length}): ` +
       (neverSeen.length ? neverSeen.join(", ") : "none")

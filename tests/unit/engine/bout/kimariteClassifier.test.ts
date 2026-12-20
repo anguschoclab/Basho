@@ -167,7 +167,11 @@ describe("evaluateKimariteAttempt — edge conditions", () => {
     const west = mockRikishi("r2");
     const st = makeEngineState(
       { leadingFootX: 4.1, velocityX: -0.3 }, // east pressing forward slowly
-      { leadingFootX: -4.1, velocityX: -1.2 } // west near edge, backpedaling fast
+      // west backpedaling fast-but-controlled: above the retreat exceedance
+      // floor yet below the panic-scramble partition (1.0) — a victim at
+      // scramble velocity is tumbling, and the controlled send-out no longer
+      // physically applies there (the trip/collapse finishes own those states).
+      { leadingFootX: -4.1, velocityX: -0.6 }
     );
 
     const result = evaluateKimariteAttempt(east, west, null, null, st, mockRng);

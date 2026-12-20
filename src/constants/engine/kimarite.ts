@@ -109,7 +109,7 @@ export const OKURIGAKE_SCRAMBLE_VELOCITY = 1.0;
  * victim; deep pre-collapse lean was never the physics (the thrust itself
  * produces the fall). 74 = visibly buckling forward (cog ~0.13) — calibrated
  * down from 80 after the wider gate overshot production 3×. */
-export const TSUKITAOSHI_VICTIM_PRESSURE_BALANCE = 74;
+export const TSUKITAOSHI_VICTIM_PRESSURE_BALANCE = 77;
 
 /** Pulldown-family commitment-depth gate — techniques that exploit the victim's
  * forward investment directly (arm-twists, head-pulls, pull-backs) need genuine
@@ -139,7 +139,7 @@ export const OSHITAOSHI_WINDOW_LEAN_BALANCE = 88;
  * from MIN_SCALE at the window-open cog (0.06) to full at the deep-lean cog
  * (FULL_COG). The downward press physically cannot fold a victim who is only
  * perturbed; a deeply bent victim has no posture left to resist with. */
-export const OSHITAOSHI_LEAN_GRADUATION_MIN_SCALE = 0.5;
+export const OSHITAOSHI_LEAN_GRADUATION_MIN_SCALE = 0.6;
 export const OSHITAOSHI_LEAN_GRADUATION_FULL_COG = 0.18;
 
 /** hineri (twist) family victim-lean gate — same dead-window defect class as
@@ -217,7 +217,9 @@ export const KIMARITE_POWER_TIER_FLOOR = 60;
  * is the big-vs-small mismatch finish). Units are the normalized weight stat
  * (population spread roughly 5-45); 18 ≈ the upper third of the mismatch
  * spectrum — a clear size gap without restricting to freak pairings. */
-export const TSURIDASHI_WEIGHT_DOMINANCE = 18;
+export const TSURIDASHI_WEIGHT_DOMINANCE = 12;
+export const TSURIDASHI_EXIT_TABLE_BOOST = 150;
+export const TSURIDASHI_EXIT_GATE = 0.3;
 export const KIMARITE_POWER_TIER_MINIMAL = 55;
 
 /** Victim power below this counts as physically overmatched for power-mismatch
