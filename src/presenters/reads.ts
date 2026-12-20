@@ -134,6 +134,7 @@ export {
   listVisibleCandidates,
   getCandidateScoutingLevel,
   getForeignCountInHeya,
+  resolveForeignRegionalPresence,
 } from "@/engine/generation/TalentPoolScouting";
 export { listNPCWatchedCandidates, getTopSuitor } from "@/engine/generation/CandidatePoolService";
 export { getHeyaForeignUsage } from "@/engine/utils/citizenshipUtils";

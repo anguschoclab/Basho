@@ -72,7 +72,7 @@ export function QuickStatsRow({ rikishi }: { rikishi: UIRikishi }) {
     <div className="flex gap-2 bg-foreground/5 p-3 rounded-lg border border-border/30">
       {RIKISHI_QUICK_STATS.map((stat) => (
         <div key={stat.label} className="flex-1 text-center">
-          <div className="text-2xl font-display font-black leading-none">{stat.value(rikishi)}</div>
+          <div className="text-2xl font-mono tabular-nums font-black leading-none">{stat.value(rikishi)}</div>
           <div className="text-[10px] uppercase font-bold text-muted-foreground mt-1">
             {stat.label}
           </div>

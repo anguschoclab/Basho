@@ -96,7 +96,7 @@ export function IncomeExpensesCards({ weeklyFinances }: IncomeExpensesCardsProps
               <>
                 <div className="flex items-center justify-between py-2 border-b border-border/30">
                   <span className="text-muted-foreground">Weekly Revenue</span>
-                  <span className="font-display font-bold text-success">
+                  <span className="font-mono tabular-nums font-bold text-success">
                     {formatYen(weeklyFinances.revenue)}
                   </span>
                 </div>
@@ -128,7 +128,7 @@ export function IncomeExpensesCards({ weeklyFinances }: IncomeExpensesCardsProps
               <>
                 <div className="flex items-center justify-between py-2 border-b border-border/30">
                   <span className="text-muted-foreground">Weekly Expenses</span>
-                  <span className="font-display font-bold text-destructive">
+                  <span className="font-mono tabular-nums font-bold text-destructive">
                     {formatYen(weeklyFinances.expenses)}
                   </span>
                 </div>

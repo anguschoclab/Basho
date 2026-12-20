@@ -8,7 +8,7 @@
 import { useMemo } from "react";
 import type { WorldState } from "@/presenters/uiDigest";
 import type { Id } from "@/engine/types/common";
-import { listVisibleCandidates } from "@/presenters/reads";
+import { listVisibleCandidates, resolveForeignRegionalPresence } from "@/presenters/reads";
 import {
   resolveAvatar,
   candidateStageInput,
@@ -29,7 +29,11 @@ export function useGlobalStrategicDerived(world: WorldState, heyaId: Id) {
   const foreignCandidates = useMemo(() => {
     if (!heya) return [];
     return listVisibleCandidates(world, "foreign")
-      .filter((c) => presence[c.originRegion] >= 40)
+      // V22-19 adjacent — presence is keyed by ExhibitionRegion (Europe,
+      // East_Asia…) while originRegion is a country (Ukraine, Brazil…); the
+      // raw lookup was always undefined for mapped countries and silently
+      // filtered every non-Mongolia/Georgia candidate out of the pipeline.
+      .filter((c) => resolveForeignRegionalPresence(presence, c.originRegion) >= 40)
       .map((c) => ({
         ...c,
         avatar: resolveAvatar({

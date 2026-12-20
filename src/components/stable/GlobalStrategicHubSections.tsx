@@ -14,6 +14,7 @@ import { RikishiAvatarLink, RikishiLink } from "@/components/shared/RikishiEntit
 import { Link } from "@tanstack/react-router";
 import { type FacilityId } from "@/engine/types/infrastructure";
 import { FACILITY_REGISTRY } from "@/presenters/constants";
+import { formatRegionLabel } from "@/constants/ui/labels";
 import type { useGlobalStrategicDerived } from "@/hooks/useGlobalStrategicDerived";
 
 type Derived = ReturnType<typeof useGlobalStrategicDerived>;
@@ -45,7 +46,10 @@ export function InfluenceCard({
         {regions.map((region) => (
           <div key={region} className="space-y-2">
             <div className="flex justify-between text-xs font-bold uppercase tracking-widest text-muted-foreground">
-              <span>{region}</span>
+              {/* V22-19 — region is the raw engine key (snake_case for
+                  East_Asia) and stays raw for the presence/academy lookups
+                  below; only the rendered label is display copy. */}
+              <span>{formatRegionLabel(region)}</span>
               <span>{presence[region]} / 100</span>
             </div>
             <Progress
@@ -153,7 +157,7 @@ export function GlobalCupCard({
       </CardHeader>
       <CardContent>
         <div className="flex items-center gap-4">
-          <div className="text-3xl font-display font-bold text-gold">{heyaParticipants.length}</div>
+          <div className="text-3xl font-mono tabular-nums font-bold text-gold">{heyaParticipants.length}</div>
           <div className="text-sm text-muted-foreground">
             {heyaParticipants.length === 1 ? "Representative" : "Representatives"} in tournament
           </div>

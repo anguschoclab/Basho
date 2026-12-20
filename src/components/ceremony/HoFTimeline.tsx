@@ -86,7 +86,7 @@ export function HoFTimeline({ inductees, rikishiMap }: HoFTimelineProps) {
                 {/* Dot on the axis */}
                 <div className="w-3 h-3 rounded-full bg-primary border-2 border-background shadow-md z-10" />
                 {/* Year label */}
-                <div className="mt-1.5 text-xs font-display font-bold text-foreground">{year}</div>
+                <div className="mt-1.5 text-xs font-mono tabular-nums font-bold text-foreground">{year}</div>
                 <div className="text-[10px] text-muted-foreground">
                   {inds.length} inductee{inds.length !== 1 ? "s" : ""}
                 </div>

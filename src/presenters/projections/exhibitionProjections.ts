@@ -3,6 +3,7 @@
  */
 import type { WorldState } from "@/engine/types/world";
 import type { PendingExhibition } from "@/engine/types/world";
+import { formatRegionLabel } from "@/constants/ui/labels";
 
 export interface ExhibitionInvitationDTO {
   id: string;
@@ -36,7 +37,9 @@ export function projectExhibitions(world: WorldState, heyaId: string): Exhibitio
     .filter((i) => i.heyaId === heyaId && i.expiresAtWeek >= world.week)
     .map((i: PendingExhibition) => ({
       id: i.id,
-      region: i.region,
+      // V22-19 — the DTO is display copy: engine keys may be snake_case
+      // (East_Asia), but no consumer should ever render the raw enum key.
+      region: formatRegionLabel(i.region),
       prestige: i.prestige,
       expiresAtWeek: i.expiresAtWeek,
       weeksRemaining: i.expiresAtWeek - world.week,

@@ -44,7 +44,7 @@ export function SponsorSummaryCards({ data }: { data: SponsorshipData }) {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="text-3xl font-display font-black text-primary">
+          <div className="text-3xl font-mono tabular-nums font-black text-primary">
             {formatYen(data.totalMonthlyIncome)}
           </div>
           <p className="text-[10px] uppercase font-bold text-muted-foreground/60 mt-1">
@@ -60,7 +60,7 @@ export function SponsorSummaryCards({ data }: { data: SponsorshipData }) {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-display font-black text-success uppercase">
+          <div className="text-2xl font-mono tabular-nums font-black text-success uppercase">
             {data.power} <span className="text-[10px] font-normal">{data.koenkaiName}</span>
           </div>
           <p className="text-[10px] uppercase font-bold text-muted-foreground/60 mt-1">
@@ -76,7 +76,7 @@ export function SponsorSummaryCards({ data }: { data: SponsorshipData }) {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="text-3xl font-display font-black text-warning">
+          <div className="text-3xl font-mono tabular-nums font-black text-warning">
             {data.expiringCount}{" "}
             <span className="text-sm font-normal text-muted-foreground">Expiring Soon</span>
           </div>

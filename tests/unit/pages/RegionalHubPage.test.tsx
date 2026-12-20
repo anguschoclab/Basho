@@ -69,4 +69,23 @@ describe("RegionalHubPage", () => {
     render(<RegionalHubPage />);
     expect(screen.getAllByText("Mongolia").length).toBeGreaterThanOrEqual(1);
   });
+
+  // V22-19 — end-to-end through the real projection: a pending invitation
+  // keyed East_Asia must reach the panel as display copy, never the enum key.
+  it("renders East_Asia invitations with the spaced label end-to-end", () => {
+    mockWorld.competition.pendingExhibitions = [
+      {
+        id: "inv_ea",
+        heyaId: "heya_player",
+        region: "East_Asia",
+        prestige: 75,
+        expiresAtWeek: 8,
+        requiresRank: "juryo",
+      },
+    ];
+
+    render(<RegionalHubPage />);
+    expect(screen.getAllByText("East Asia").length).toBeGreaterThanOrEqual(1);
+    expect(screen.queryByText("East_Asia")).toBeNull();
+  });
 });

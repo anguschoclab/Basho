@@ -51,11 +51,11 @@ export function RikishiGlobalCup({ rikishiId, world }: RikishiGlobalCupProps) {
       {/* Stats Overview */}
       <div className="grid grid-cols-3 gap-4">
         <div className="p-4 rounded-lg bg-card border border-border text-center">
-          <div className="text-2xl font-display font-bold text-gold">{championships.length}</div>
+          <div className="text-2xl font-mono tabular-nums font-bold text-gold">{championships.length}</div>
           <div className="text-[10px] font-mono uppercase text-muted-foreground">Championships</div>
         </div>
         <div className="p-4 rounded-lg bg-card border border-border text-center">
-          <div className="text-2xl font-display font-bold">{rikishiEntries.length}</div>
+          <div className="text-2xl font-mono tabular-nums font-bold">{rikishiEntries.length}</div>
           <div className="text-[10px] font-mono uppercase text-muted-foreground">Tournaments</div>
         </div>
         <div className="p-4 rounded-lg bg-card border border-border text-center">

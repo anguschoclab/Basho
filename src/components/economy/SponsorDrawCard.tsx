@@ -47,7 +47,7 @@ export function SponsorDrawCard({
             return (
               <div key={r?.id ?? `${i}`} className="flex items-center justify-between py-2">
                 <div className="flex items-center gap-3 min-w-0">
-                  <span className="text-2xl font-display font-bold text-muted-foreground shrink-0">
+                  <span className="text-2xl font-mono tabular-nums font-bold text-muted-foreground shrink-0">
                     {i + 1}
                   </span>
                   <RikishiIdentityLink

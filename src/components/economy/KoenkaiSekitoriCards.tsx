@@ -55,7 +55,7 @@ export function KoenkaiSekitoriCards({ koenkaiBand, sekitoriCount }: KoenkaiSeki
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between">
             <span className="text-muted-foreground">Salaried Wrestlers</span>
-            <span className="font-display text-2xl font-bold">{sekitoriCount}</span>
+            <span className="font-mono tabular-nums text-2xl font-bold">{sekitoriCount}</span>
           </div>
 
           <p className="text-sm text-muted-foreground">

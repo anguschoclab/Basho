@@ -318,12 +318,12 @@ export function H2HPanel({ heyaAId, heyaBId }: { heyaAId: string; heyaBId: strin
       {/* Aggregate record */}
       <div className="flex items-center justify-center gap-4 py-2">
         <div className="text-right">
-          <div className="text-lg font-display font-bold text-primary">{h2hData.winsA}</div>
+          <div className="text-lg font-mono tabular-nums font-bold text-primary">{h2hData.winsA}</div>
           <div className="text-[10px] text-muted-foreground">{h2hData.heyaAName}</div>
         </div>
         <div className="text-muted-foreground text-xs font-medium">—</div>
         <div className="text-left">
-          <div className="text-lg font-display font-bold text-primary">{h2hData.winsB}</div>
+          <div className="text-lg font-mono tabular-nums font-bold text-primary">{h2hData.winsB}</div>
           <div className="text-[10px] text-muted-foreground">{h2hData.heyaBName}</div>
         </div>
       </div>

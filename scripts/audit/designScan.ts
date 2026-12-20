@@ -38,10 +38,104 @@ interface Rule {
   skip?: RegExp;
   /** file paths exempt from this rule (relative-path regex, e.g. canvas literal palette) */
   exempt?: RegExp;
-  /** additional pattern that must appear within lookaheadSpan lines (incl. this line) */
-  lookahead?: RegExp;
+  /** additional pattern that must appear within lookaheadSpan lines (incl. this line).
+   *  A function form allows token-aware detection a flat regex cannot express. */
+  lookahead?: RegExp | ((window: string) => boolean);
   /** how many lines ahead the lookahead may match */
   lookaheadSpan?: number;
+}
+
+/**
+ * Numeric-payload detection for the numeric-in-display-font rule (V22-23).
+ *
+ * The design bible requires every number in a stat block to render in
+ * `font-mono tabular-nums`; proportional display type is for prose/headings.
+ * A flat regex cannot tell `{cup.startedAtWeek}` (numeric) from `{weekLabel}`
+ * (text) — both are bare variables — so detection tokenizes the leading JSX
+ * expression: camelCase/snake segments of the member chain are matched
+ * case-insensitively against numeric-signal tokens, with text-signal tokens
+ * (label/name/title…) suppressing the hit.
+ */
+const NUMERIC_SIGNAL_TOKENS = new Set([
+  "count",
+  "total",
+  "score",
+  "wins",
+  "losses",
+  "points",
+  "amount",
+  "yen",
+  "funds",
+  "fee",
+  "price",
+  "rate",
+  "streak",
+  "record",
+  "number",
+  "length",
+  "year",
+  "week",
+  "power",
+  "val",
+  "value",
+  "ca",
+  "stat",
+  "stats",
+  "strength",
+  "speed",
+  "stamina",
+  "technique",
+  "pace",
+]);
+/** Presence of these tokens marks the payload as prose, not data. */
+const TEXT_SIGNAL_TOKENS = new Set(["label", "name", "title", "text", "copy", "ja", "kanji"]);
+/** Numeric string formatters — a call to one of these is numeric by contract.
+ *  Text formatters (formatRegionLabel, format*Label) are deliberately absent. */
+const NUMERIC_FORMATTER_RE =
+  /^>\s*\{(?:formatYen|formatYenToMan|formatNumber|formatCurrency|formatPercent|formatCompactNumber)\s*\(/;
+
+function numericPayloadInWindow(window: string): boolean {
+  // design-ok: inline documented exemption, same convention as fallback-fabricated-fact.
+  if (/design-ok:/.test(window)) return false;
+
+  // Anchor at the close of the opening tag carrying font-display, then analyze
+  // only what immediately follows. Scanning the raw window instead would bleed
+  // into sibling elements — a static heading (<h3>Registry</h3>) followed by a
+  // count badge is not a violation; the numeral must be THIS element's payload.
+  const classIdx = window.indexOf("font-display");
+  const tagEnd = window.indexOf(">", classIdx);
+  if (classIdx === -1 || tagEnd === -1) return false;
+  const content = window.slice(tagEnd);
+
+  // Literal numeral payload: >123<, >{42}<, >¥1,000<, >{95}%<
+  if (/^>\s*\{?\s*[¥£$%\d][\d,.]*\s*\}?\s*</.test(content)) return true;
+
+  // Numeric formatter call opening the payload: {formatYen(…)}, {x.toFixed(…)}
+  if (NUMERIC_FORMATTER_RE.test(content)) return true;
+  if (/^>\s*\{[^{}<]{0,80}?\.(?:toFixed|toLocaleString)\s*\(/.test(content)) return true;
+
+  // Leading JSX expression payload — analyze the first {…} expression.
+  const m = content.match(/^>\s*\{\s*([^{}<]{1,120}?)\s*\}/);
+  if (!m) return false;
+  const expr = m[1].trim();
+
+  // Arithmetic ordinal: {i + 1} — leaderboard/draw positions.
+  if (/^[a-zA-Z_$][\w$]*\s*\+\s*\d+$/.test(expr)) return true;
+
+  // `.length` terminal anywhere in the payload — a rendered count.
+  if (/\.length\s*$/.test(expr)) return true;
+
+  // Tokenize the leading identifier chain (member access incl. optional
+  // chaining; the chain ends at the first non-chain character such as "(").
+  const chain = expr.match(/^[a-zA-Z_$][\w$?.]*/)?.[0] ?? "";
+  const tokens = chain
+    .split(/[?.]+/)
+    .flatMap((seg) => seg.split(/(?=[A-Z])|_/))
+    .map((t) => t.toLowerCase())
+    .filter(Boolean);
+  if (tokens.length === 0) return false;
+  if (tokens.some((t) => TEXT_SIGNAL_TOKENS.has(t))) return false;
+  return tokens.some((t) => NUMERIC_SIGNAL_TOKENS.has(t));
 }
 
 const RULES: Rule[] = [
@@ -201,13 +295,15 @@ const RULES: Rule[] = [
     // the shapes that belong in font-mono tabular-nums. Display type stays
     // legal for headings/labels/prose; the lookahead restricts to numeric
     // payloads so prose headlines never fire.
+    // V22-23 closure: the regex lookahead missed every real-world shape
+    // (member chains, camelCase keywords, formatter calls), so detection moved
+    // into numericPayloadInWindow — token-aware, with design-ok exemptions.
     id: "numeric-in-display-font",
     severity: "P1",
     bibleRef: "§3.3 data display — numbers in stat blocks use font-mono tabular-nums",
     pattern: /font-display/,
-    lookahead:
-      />\s*\{?\s*[¥£$%\d][\d,.]*\s*\}?\s*<|>\s*\{[a-zA-Z]*(count|total|score|wins|losses|points|amount|yen|funds|fee|price|rate|streak|record|rank|Number)\w*\}\s*</,
-    lookaheadSpan: 2,
+    lookahead: numericPayloadInWindow,
+    lookaheadSpan: 3,
     scopes: ["pages", "components"],
     skip: /^\s*(\/\/|\/\*|\*)|font-mono|tabular-nums/,
   },
@@ -257,7 +353,11 @@ export function scanDesignViolations(): DesignViolation[] {
         if (rule.skip?.test(line)) continue;
         if (rule.lookahead) {
           const window = lines.slice(i, i + (rule.lookaheadSpan ?? 1)).join(" ");
-          if (!rule.lookahead.test(window)) continue;
+          const hit =
+            typeof rule.lookahead === "function"
+              ? rule.lookahead(window)
+              : rule.lookahead.test(window);
+          if (!hit) continue;
         }
         out.push({
           file: rel,

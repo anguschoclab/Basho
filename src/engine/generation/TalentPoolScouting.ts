@@ -18,6 +18,7 @@ export {
   getForeignCountsByHeya,
   countsAsForeignFromRikishi,
   candidateConsumesForeignSlot,
+  resolveForeignRegionalPresence,
 } from "@/engine/generation/talentPoolReads";
 
 export {

@@ -82,7 +82,7 @@ export function ChampionSection({
             <div className="flex items-center justify-center md:justify-start gap-4">
               {champion.record && (
                 <div className="text-center bg-background/50 border border-border/40 px-6 py-2 rounded-lg">
-                  <div className="text-2xl font-display font-black text-gold">
+                  <div className="text-2xl font-mono tabular-nums font-black text-gold">
                     {champion.record.wins}-{champion.record.losses}
                   </div>
                   <div className="text-[10px] uppercase font-black opacity-40">Final Record</div>

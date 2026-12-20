@@ -104,4 +104,13 @@ describe("projectExhibitions", () => {
     expect(result.invitations[0].id).toBe("live");
     expect(result.invitations[0].weeksRemaining).toBe(4);
   });
+
+  // V22-19 — the DTO is display copy: engine keys may be snake_case
+  // (East_Asia), but the projection boundary must emit display labels so no
+  // consumer can ever render the raw enum key.
+  it("formats snake_case region keys as display copy at the projection boundary", () => {
+    const result = projectExhibitions(makeWorld([makeInvitation({ region: "East_Asia" })]), "h1");
+    expect(result.invitations[0].region).toBe("East Asia");
+    expect(result.invitations[0].region).not.toContain("_");
+  });
 });

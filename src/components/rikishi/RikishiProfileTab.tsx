@@ -268,7 +268,7 @@ export function RikishiProfileTab({
                   {stat.icon} {stat.label}
                 </div>
                 <div className="flex items-center gap-3">
-                  <div className="text-2xl font-display font-black">{stat.val}</div>
+                  <div className="text-2xl font-mono tabular-nums font-black">{stat.val}</div>
                   <Progress value={stat.raw} className={cn("h-1 flex-1 opacity-40", stat.color)} />
                 </div>
               </div>

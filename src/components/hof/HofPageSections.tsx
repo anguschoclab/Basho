@@ -46,19 +46,19 @@ export function HallHero({
       {totalInductees > 0 && (
         <div className="flex gap-6 mt-4">
           <div className="text-center">
-            <div className="text-xl font-display font-bold text-gold">
+            <div className="text-xl font-mono tabular-nums font-bold text-gold">
               {byCategory.champion.length}
             </div>
             <div className="text-[10px] text-muted-foreground">Champions</div>
           </div>
           <div className="text-center">
-            <div className="text-xl font-display font-bold text-west">
+            <div className="text-xl font-mono tabular-nums font-bold text-west">
               {byCategory.iron_man.length}
             </div>
             <div className="text-[10px] text-muted-foreground">Iron Men</div>
           </div>
           <div className="text-center">
-            <div className="text-xl font-display font-bold text-success">
+            <div className="text-xl font-mono tabular-nums font-bold text-success">
               {byCategory.technician.length}
             </div>
             <div className="text-[10px] text-muted-foreground">Technicians</div>

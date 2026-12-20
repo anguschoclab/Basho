@@ -58,7 +58,7 @@ const LeaderboardRow = React.memo(
         }`}
       >
         <span
-          className={`w-5 font-display font-bold text-sm ${i === 0 ? "text-gold" : i === 1 ? "text-silver" : i === 2 ? "text-bronze" : "text-muted-foreground"}`}
+          className={`w-5 font-mono tabular-nums font-bold text-sm ${i === 0 ? "text-gold" : i === 1 ? "text-silver" : i === 2 ? "text-bronze" : "text-muted-foreground"}`}
         >
           {i + 1}
         </span>

@@ -14,6 +14,7 @@ import { StateImpact } from "@/engine/core/StateImpact";
 import { RNGRegistry } from "@/engine/core/RNGRegistry";
 import { getHeya, getRikishi } from "@/engine/core/queries";
 import { formatYen } from "@/lib/engineUtils";
+import { formatRegionLabel } from "@/constants/ui/labels";
 
 export type ExhibitionRegion = "Mongolia" | "Georgia" | "Europe" | "Americas" | "East_Asia";
 
@@ -82,7 +83,7 @@ function generateYearlyInvitations(world: WorldState, heyaId: string): StateImpa
       eventId: "exhibition_invitation",
       title: "Overseas Exhibition Invitations",
       description: `Your stable has received ${count} international exhibition invitation(s).`,
-      incident: `Cards from abroad: ${invitations.map((i) => i.region).join(", ")}.`,
+      incident: `Cards from abroad: ${invitations.map((i) => formatRegionLabel(i.region)).join(", ")}.`,
       invitationCount: count,
       regions: invitations.map((i) => i.region).join(", "),
     },
@@ -166,7 +167,7 @@ function processExhibitionResult(
     {
       incident: win ? "exhibition_victory" : "exhibition_defeat",
       status: win ? "success" : "failure",
-      reason: `${rikishi.shikona} competed in the ${invitation.region} Exhibition.`,
+      reason: `${rikishi.shikona} competed in the ${formatRegionLabel(invitation.region)} Exhibition.`,
       score: newPresence,
     },
     { heyaId, importance: "notable" }
@@ -182,9 +183,9 @@ function processExhibitionResult(
       "narrative",
       {
         eventId: "academy_unlocked",
-        title: `${invitation.region} Academy Available`,
-        description: `Your reputation in ${invitation.region} is now high enough to construct a Foreign Academy there.`,
-        incident: `Build a Foreign Academy in ${invitation.region} to generate elite regional candidates.`,
+        title: `${formatRegionLabel(invitation.region)} Academy Available`,
+        description: `Your reputation in ${formatRegionLabel(invitation.region)} is now high enough to construct a Foreign Academy there.`,
+        incident: `Build a Foreign Academy in ${formatRegionLabel(invitation.region)} to generate elite regional candidates.`,
       },
       { heyaId, importance: "headline" }
     );
@@ -251,9 +252,9 @@ function buildForeignAcademy(
     "narrative",
     {
       eventId: "academy_built",
-      title: `${region} Academy Established`,
-      description: `${heya.name} has established a Foreign Academy in ${region}.`,
-      incident: `Elite regional candidates from ${region} will now be available for recruitment.`,
+      title: `${formatRegionLabel(region)} Academy Established`,
+      description: `${heya.name} has established a Foreign Academy in ${formatRegionLabel(region)}.`,
+      incident: `Elite regional candidates from ${formatRegionLabel(region)} will now be available for recruitment.`,
       region,
     },
     { heyaId, importance: "headline" }
@@ -345,7 +346,7 @@ function applyStyleDrift(world: WorldState, heyaId: string): StateImpact {
         region: dominantRegion,
         incident: "style_drift_observation",
         status: "trending",
-        detail: `The training methods at ${heya.name} are showing a distinct ${dominantRegion} influence.`,
+        detail: `The training methods at ${heya.name} are showing a distinct ${formatRegionLabel(dominantRegion)} influence.`,
       },
       { heyaId, importance: "minor" }
     );
@@ -417,7 +418,7 @@ export function manageAcademy(
     {
       incident: "academy_managed",
       status: "success",
-      reason: `${heya.name} invested ${formatYen(config.budget)} in ${region} academy.`,
+      reason: `${heya.name} invested ${formatYen(config.budget)} in ${formatRegionLabel(region)} academy.`,
       score: updatedAcademies.find((a) => a.region === region)?.candidateQualityBonus ?? 0,
     },
     { heyaId, importance: "minor" }

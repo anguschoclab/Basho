@@ -101,7 +101,7 @@ function CompareStatRow({ label, valA, valB }: { label: string; valA: number; va
   const diff = valA - valB;
   return (
     <div className="group flex items-center justify-between py-2 border-b border-primary/5 last:border-0">
-      <div className="w-16 text-right font-display font-bold text-lg">{valA}</div>
+      <div className="w-16 text-right font-mono tabular-nums font-bold text-lg">{valA}</div>
 
       <div className="flex flex-col items-center gap-1 flex-1 px-4">
         <span className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold text-center w-full">
@@ -126,7 +126,7 @@ function CompareStatRow({ label, valA, valB }: { label: string; valA: number; va
         </div>
       </div>
 
-      <div className="w-16 text-left font-display font-bold text-lg text-primary">{valB}</div>
+      <div className="w-16 text-left font-mono tabular-nums font-bold text-lg text-primary">{valB}</div>
     </div>
   );
 }
@@ -328,7 +328,7 @@ export function TrialClashSection({
               )}
             >
               <span className="text-[10px] font-bold uppercase tracking-widest">Score</span>
-              <span className="text-3xl font-display font-black">
+              <span className="text-3xl font-mono tabular-nums font-black">
                 {results.score.split(" - ")[0]}
               </span>
             </div>
@@ -353,7 +353,7 @@ export function TrialClashSection({
               )}
             >
               <span className="text-[10px] font-bold uppercase tracking-widest">Score</span>
-              <span className="text-3xl font-display font-black text-primary">
+              <span className="text-3xl font-mono tabular-nums font-black text-primary">
                 {results.score.split(" - ")[1]}
               </span>
             </div>

@@ -176,7 +176,7 @@ export function RosterCard({
                   <Zap className="h-2.5 w-2.5 text-gold" /> Power
                 </div>
               </TooltipWrap>
-              <div className="font-display font-black text-sm">
+              <div className="font-mono tabular-nums font-black text-sm">
                 {r.perceivedStats?.strength || "??"}
               </div>
             </div>
@@ -186,7 +186,7 @@ export function RosterCard({
                   <Activity className="h-2.5 w-2.5 text-west" /> Pace
                 </div>
               </TooltipWrap>
-              <div className="font-display font-black text-sm">
+              <div className="font-mono tabular-nums font-black text-sm">
                 {r.perceivedStats?.speed || "??"}
               </div>
             </div>

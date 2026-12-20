@@ -48,7 +48,7 @@ export function InfrastructureOverview({
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="text-3xl font-display font-black">
+          <div className="text-3xl font-mono tabular-nums font-black">
             {Object.keys(infra).length}{" "}
             <span className="text-sm font-normal text-muted-foreground">
               / {Object.keys(FACILITY_REGISTRY).length}
@@ -64,7 +64,7 @@ export function InfrastructureOverview({
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="text-3xl font-display font-black text-warning">
+          <div className="text-3xl font-mono tabular-nums font-black text-warning">
             {queueLength}{" "}
             <span className="text-sm font-normal text-muted-foreground">Active Projects</span>
           </div>
@@ -78,7 +78,7 @@ export function InfrastructureOverview({
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="text-3xl font-display font-black text-success">
+          <div className="text-3xl font-mono tabular-nums font-black text-success">
             {formatYen(
               Object.entries(infra).reduce(
                 (sum, [id, s]) =>

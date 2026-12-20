@@ -94,14 +94,14 @@ export function CupStatsBar({ cup }: { cup: GlobalCupState }) {
           <Users className="h-4 w-4" />
           <span className="text-[10px] font-mono uppercase">Participants</span>
         </div>
-        <div className="text-2xl font-display font-bold">{cup.participants.length}</div>
+        <div className="text-2xl font-mono tabular-nums font-bold">{cup.participants.length}</div>
       </div>
       <div className="p-4 rounded-lg bg-card border border-border">
         <div className="flex items-center gap-2 text-muted-foreground">
           <Calendar className="h-4 w-4" />
           <span className="text-[10px] font-mono uppercase">Week</span>
         </div>
-        <div className="text-2xl font-display font-bold">{cup.startedAtWeek}</div>
+        <div className="text-2xl font-mono tabular-nums font-bold">{cup.startedAtWeek}</div>
       </div>
       <div className="p-4 rounded-lg bg-card border border-border">
         <div className="flex items-center gap-2 text-muted-foreground">

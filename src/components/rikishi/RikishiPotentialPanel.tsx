@@ -64,7 +64,7 @@ export function RikishiPotentialPanel({ rikishi, isOwned, world, observerHeyaId 
             <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
               Current Ability
             </p>
-            <p className="text-sm font-display font-black">
+            <p className="text-sm font-mono tabular-nums font-black">
               {ability.ca}
               <span className="text-[10px] text-muted-foreground font-mono"> / 200</span>
               <span className="ml-2 text-gold" title="Current ability rating">

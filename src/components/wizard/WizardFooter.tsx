@@ -34,7 +34,7 @@ export function WizardFooter({ oyakataName, background, ichimon, world }: Wizard
             <p className="text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground mb-0.5">
               Endowment
             </p>
-            <p className="font-display font-black text-xs uppercase tracking-tighter text-success">
+            <p className="font-mono tabular-nums font-black text-xs uppercase tracking-tighter text-success">
               {formatYenToMan(currentBs.bonuses.funds)}
             </p>
           </div>

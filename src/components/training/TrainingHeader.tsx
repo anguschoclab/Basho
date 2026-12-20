@@ -43,7 +43,7 @@ export function TrainingHeader({ heya, rikishiList, currentIntensity }: Training
           </div>
           <div className="text-center">
             <p className="pro-header">Roster Load</p>
-            <p className="font-display font-black text-sm uppercase tracking-tighter">
+            <p className="font-mono tabular-nums font-black text-sm uppercase tracking-tighter">
               {rikishiList.length} Active Slots
             </p>
           </div>

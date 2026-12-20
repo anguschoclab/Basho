@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "scope": {
     "root": "tests",
-    "fileCount": 1378
+    "fileCount": 1385
   },
   "totals": {
     "assertionAny": 0,
@@ -13,16 +13,16 @@
     "anyVariableOrProperty": 0,
     "anyReturn": 0,
     "anyTypeReference": 0,
-    "tsExpectError": 7,
+    "tsExpectError": 5,
     "tsExpectErrorWithoutReason": 1,
     "nonNullAssertion": 2483,
     "positiveBareToHaveBeenCalled": 0,
     "negativeBareToHaveBeenCalled": 99,
     "cardinalityOnlyInvocation": 154,
     "argumentCheckedInvocation": 322,
-    "toBeDefined": 1217,
+    "toBeDefined": 1220,
     "toBeDefinedRedundantNarrowing": 216,
-    "expectCalls": 19388,
+    "expectCalls": 19436,
     "soleToBeDefinedFile": 0,
     "localFactoryDefinitions": 218
   },
@@ -3037,7 +3037,7 @@
       "argumentCheckedInvocation": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 23,
+      "expectCalls": 38,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -6690,6 +6690,28 @@
       "toBeDefined": 6,
       "toBeDefinedRedundantNarrowing": 0,
       "expectCalls": 10,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
+    "tests/unit/components/stable/GlobalStrategicHubSections.test.tsx": {
+      "assertionAny": 0,
+      "assertionNever": 0,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 0,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "toBeDefined": 2,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 3,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -23187,9 +23209,9 @@
       "negativeBareToHaveBeenCalled": 0,
       "cardinalityOnlyInvocation": 0,
       "argumentCheckedInvocation": 0,
-      "toBeDefined": 3,
+      "toBeDefined": 4,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 7,
+      "expectCalls": 20,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -27263,6 +27285,28 @@
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 2
     },
+    "tests/unit/hooks/useGlobalStrategicDerived.test.tsx": {
+      "assertionAny": 0,
+      "assertionNever": 0,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 0,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "toBeDefined": 0,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 3,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
     "tests/unit/hooks/useKenshoData.test.tsx": {
       "assertionAny": 0,
       "assertionNever": 0,
@@ -27967,6 +28011,28 @@
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 1
     },
+    "tests/unit/pages/GlobalCupPage.test.tsx": {
+      "assertionAny": 0,
+      "assertionNever": 0,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 0,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "toBeDefined": 0,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 10,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
     "tests/unit/pages/GovernancePage.test.tsx": {
       "assertionAny": 0,
       "assertionNever": 0,
@@ -28205,7 +28271,7 @@
       "argumentCheckedInvocation": 0,
       "toBeDefined": 1,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 4,
+      "expectCalls": 6,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -28931,7 +28997,7 @@
       "argumentCheckedInvocation": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 17,
+      "expectCalls": 19,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 1
     },
@@ -29736,7 +29802,7 @@
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
       "anyTypeReference": 0,
-      "tsExpectError": 1,
+      "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
       "nonNullAssertion": 0,
       "positiveBareToHaveBeenCalled": 0,
@@ -29780,7 +29846,7 @@
       "anyVariableOrProperty": 0,
       "anyReturn": 0,
       "anyTypeReference": 0,
-      "tsExpectError": 1,
+      "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
       "nonNullAssertion": 0,
       "positiveBareToHaveBeenCalled": 0,
@@ -30344,5 +30410,5 @@
       "localFactoryDefinitions": 0
     }
   },
-  "generatedAt": "2026-12-19T22:44:07.075Z"
+  "generatedAt": "2026-12-20T05:24:23.603Z"
 }
