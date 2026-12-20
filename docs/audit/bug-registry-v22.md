@@ -167,8 +167,9 @@ These are latent defect classes, not additional v22 queue items:
 
 ## §4 Verification performed on 2026-12-20
 
-Verification base: `183e8cbfa` plus the uncommitted V22-30/17/20/21 closeout
-wave in the working tree.
+Verification base: `472dc3966` — the closeout wave (`ef6be27bc`) plus the
+type-check repair, all committed. Static gates and the full fast suite were
+re-verified at this HEAD on 2026-12-20.
 
 ### Targeted pins for this wave — PASS
 
@@ -206,11 +207,14 @@ after the visual separation landed — split into `FinanceTooltipContent` +
 - `bun run lint` — exit 0.
 - `bun run build` — exit 0.
 - `typos` — exit 0.
-- `bun run type-check` — still fails with the pre-existing duplicate TS2352
-  reports at `scripts/measure/bench-autosim-hash.ts:36` (`WorldState` cast to
-  an `EvRecord` event-log shape), unchanged from before this wave and outside
-  the v22 surface. No new type errors; every file touched by this wave
-  typechecks clean.
+- `bun run type-check` — exit 0 (0 errors). The pre-existing TS2352 at
+  `scripts/measure/bench-autosim-hash.ts:36` was repaired in `472dc3966`:
+  the `WorldState` casts were redundant — `narrative.events.log` is already
+  typed `EngineEvent[]` carrying both `id` and `causalEventId` — so direct
+  typed access replaced them, and the harness was re-run end-to-end (1-year
+  autosim, hashes produced) as the runtime check. This was the last red
+  static gate; type-check, lint, build, typos, and the fast suite are all
+  green at the verification base.
 
 ### Genesis mirror probe — PASS
 
