@@ -49,8 +49,8 @@ describe("YouthAcademyPanel", () => {
         onPromote={noop}
       />
     );
-    expect(screen.getByTestId("youth-academy-panel")).toBeDefined();
-    expect(screen.getByTestId("build-youth-academy")).toBeDefined();
+    expect(screen.getByTestId("youth-academy-panel").textContent).toContain("Academy");
+    expect((screen.getByTestId("build-youth-academy") as HTMLButtonElement).disabled).toBe(false);
   });
 
   it("disables build button when not enough cash", () => {
@@ -120,9 +120,8 @@ describe("YouthAcademyPanel", () => {
         onPromote={noop}
       />
     );
-    expect(screen.getByText("Level 2/5")).toBeDefined();
-    expect(screen.getByTestId("prospect-p1")).toBeDefined();
-    expect(screen.getByText("Young Hopeful")).toBeDefined();
+    expect(screen.getByTestId("youth-academy-panel").textContent).toContain("Level 2/5");
+    expect(screen.getByTestId("prospect-p1").textContent).toContain("Young Hopeful");
   });
 
   it("shows upgrade button when canUpgrade is true", () => {
@@ -149,7 +148,7 @@ describe("YouthAcademyPanel", () => {
         onPromote={noop}
       />
     );
-    expect(screen.getByTestId("upgrade-youth-academy")).toBeDefined();
+    expect((screen.getByTestId("upgrade-youth-academy") as HTMLButtonElement).disabled).toBe(false);
   });
 
   it("shows max-level message when at max", () => {
@@ -176,7 +175,7 @@ describe("YouthAcademyPanel", () => {
         onPromote={noop}
       />
     );
-    expect(screen.getByText("Academy at maximum level")).toBeDefined();
+    expect(screen.getByTestId("youth-academy-panel").textContent).toContain("Academy at maximum level");
   });
 
   it("calls onUpgrade when upgrade button is clicked", () => {
@@ -226,9 +225,9 @@ describe("YouthAcademyPanel", () => {
         onPromote={noop}
       />
     );
-    expect(screen.getByTestId("invest-50k")).toBeDefined();
-    expect(screen.getByTestId("invest-100k")).toBeDefined();
-    expect(screen.getByTestId("invest-500k")).toBeDefined();
+    expect((screen.getByTestId("invest-50k") as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByTestId("invest-100k") as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByTestId("invest-500k") as HTMLButtonElement).disabled).toBe(false);
   });
 
   it("calls onInvest with amount when invest button is clicked", () => {
@@ -272,8 +271,8 @@ describe("YouthAcademyPanel", () => {
         onPromote={noop}
       />
     );
-    expect(screen.getByTestId("hire-staff-head_coach")).toBeDefined();
-    expect(screen.getByTestId("hire-staff-conditioning")).toBeDefined();
+    expect((screen.getByTestId("hire-staff-head_coach") as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByTestId("hire-staff-conditioning") as HTMLButtonElement).disabled).toBe(false);
   });
 
   it("calls onHireStaff with role when hire button is clicked", () => {

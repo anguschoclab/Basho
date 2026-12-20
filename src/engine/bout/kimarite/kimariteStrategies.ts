@@ -3,6 +3,9 @@ import type { SpatialBoutContext, EngineStateV2 } from "@/engine/types/combat-sp
 import {
   PULLDOWN_OVERCOMMIT_MOMENTUM,
   PULLDOWN_OVERCOMMIT_COMMITMENT,
+  PULLDOWN_COMMITMENT_DEPTH,
+  TSUKITAOSHI_VICTIM_PRESSURE_BALANCE,
+  OKURIGAKE_SCRAMBLE_VELOCITY,
   VICTIM_LEAN_BALANCE,
   KAKE_LEAN_BASIC,
   KAKE_LEAN_STANDARD,
@@ -27,8 +30,6 @@ import {
   KIMARITE_OSHIDASHI_WINNER_MAX_X,
   KIMARITE_TSUKIDASHI_WINNER_MAX_X,
   KIMARITE_FORCEOUT_WINNER_MAX_X,
-  KIMARITE_VICTIM_FORWARD_LEAN_COG,
-  KIMARITE_VICTIM_FORWARD_LEAN_COG_LIGHT,
   KIMARITE_VICTIM_FORWARD_LEAN_COG_DEEP,
   KIMARITE_SORITE_VICTIM_EDGE_M,
   KIMARITE_SORITE_OVERCOMMIT_MOMENTUM,
@@ -229,12 +230,13 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     appliesTo: ["belt_battle"],
     difficulty: 2,
     condition: (_w, _l, ctx, _st, wSide, lSide) =>
+      // Winner-momentum clause dropped — structurally dead in belt battles
+      // (loser-only velocity model; the advantaged side never carries velocity).
+      // The crush-down's keys: belt grip, a victim visibly buckling under the
+      // drive, mid-ring geometry.
       hasBelt(ctx, wSide) &&
-      forwardMomentum(ctx, wSide) > 0 &&
-      balance(ctx, lSide) <= VICTIM_LEAN_BALANCE &&
-      nearCenter(ctx, lSide) &&
-      ((lSide === "east" ? ctx.eastCoGOffset : ctx.westCoGOffset) === undefined ||
-        Math.abs(lSide === "east" ? ctx.eastCoGOffset : ctx.westCoGOffset) > KIMARITE_VICTIM_FORWARD_LEAN_COG),
+      balance(ctx, lSide) <= HINERI_VICTIM_LEAN_BALANCE &&
+      nearCenter(ctx, lSide),
   },
   {
     id: "tsukidashi",
@@ -262,10 +264,8 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     condition: (w, _l, ctx, _st, wSide, lSide) =>
       noBelt(ctx, wSide) &&
       w.stats.power >= KIMARITE_POWER_TIER_LOW &&
-      balance(ctx, lSide) <= VICTIM_LEAN_BALANCE &&
-      nearCenter(ctx, lSide) &&
-      ((lSide === "east" ? ctx.eastCoGOffset : ctx.westCoGOffset) === undefined ||
-        Math.abs(lSide === "east" ? ctx.eastCoGOffset : ctx.westCoGOffset) > KIMARITE_VICTIM_FORWARD_LEAN_COG_LIGHT),
+      balance(ctx, lSide) <= TSUKITAOSHI_VICTIM_PRESSURE_BALANCE &&
+      nearCenter(ctx, lSide),
   },
   {
     id: "abisetaoshi",
@@ -397,11 +397,16 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     japaneseName: "送り掛け",
     category: "tokushu",
     weight: 15,
+    // Scramble discriminator: a controlled backward step-out keeps the legs
+    // planted — nothing to trip. Only a scrambling retreat scissors the legs
+    // into hookable positions. This is what makes the technique rare in reality
+    // (0.08%): the plain send-out needs no such panic, the trip does.
     condition: (w, _l, ctx, _st, _wSide, lSide) =>
       atEdge(ctx, lSide) &&
       balance(ctx, lSide) <= VICTIM_LEAN_BALANCE &&
       forwardMomentum(ctx, lSide) <= 0 &&
-      w.style === "yotsu",
+      w.style === "yotsu" &&
+      backwardVelocity(ctx, lSide) >= OKURIGAKE_SCRAMBLE_VELOCITY,
   },
   {
     id: "okurihikiotoshi",
@@ -484,7 +489,10 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     category: "tokushu",
     weight: 5,
     condition: (_w, _l, ctx, _st, wSide, lSide) =>
-      hasBelt(ctx, wSide) && overCommitting(ctx, lSide) && balance(ctx, lSide) <= VICTIM_LEAN_BALANCE,
+      hasBelt(ctx, wSide) &&
+      driveOvercommitted(ctx, lSide) &&
+      (lSide === "east" ? ctx.eastDriveCommitment ?? 0 : ctx.westDriveCommitment ?? 0) >=
+        PULLDOWN_COMMITMENT_DEPTH
   },
   {
     id: "ushiromotare",
@@ -745,7 +753,15 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     weight: 18,
     difficulty: 5,
     condition: (_w, _l, ctx, _st, _wSide, lSide) =>
-      overCommitting(ctx, lSide) && balance(ctx, lSide) <= HINERI_VICTIM_LEAN_BALANCE && nearCenter(ctx, lSide),
+      // overCommitting+cog-lean replaced with the commitment channel: victims
+      // driving forward never accumulate cog (instability recovers while
+      // dominant), so the original conjunction was structurally near-impossible.
+      // The arm-twist exploits exactly the forward investment the commitment
+      // channel integrates.
+      driveOvercommitted(ctx, lSide) &&
+      (lSide === "east" ? ctx.eastDriveCommitment ?? 0 : ctx.westDriveCommitment ?? 0) >=
+        PULLDOWN_COMMITMENT_DEPTH &&
+      nearCenter(ctx, lSide),
   },
   {
     id: "amiuchi",
@@ -784,7 +800,10 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     category: "hineri",
     weight: 6,
     condition: (_w, _l, ctx, _st, _wSide, lSide) =>
-      overCommitting(ctx, lSide) && nearCenter(ctx, lSide) && balance(ctx, lSide) <= VICTIM_LEAN_BALANCE,
+      driveOvercommitted(ctx, lSide) &&
+      (lSide === "east" ? ctx.eastDriveCommitment ?? 0 : ctx.westDriveCommitment ?? 0) >=
+        PULLDOWN_COMMITMENT_DEPTH &&
+      nearCenter(ctx, lSide)
   },
   {
     id: "kubiotoshi",
@@ -793,7 +812,10 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     category: "hineri",
     weight: 6,
     condition: (_w, _l, ctx, _st, _wSide, lSide) =>
-      overCommitting(ctx, lSide) && nearCenter(ctx, lSide) && balance(ctx, lSide) <= HINERI_VICTIM_LEAN_BALANCE,
+      driveOvercommitted(ctx, lSide) &&
+      (lSide === "east" ? ctx.eastDriveCommitment ?? 0 : ctx.westDriveCommitment ?? 0) >=
+        PULLDOWN_COMMITMENT_DEPTH &&
+      nearCenter(ctx, lSide)
   },
   {
     id: "gasshohineri",
@@ -863,7 +885,9 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     category: "hineri",
     weight: 2,
     condition: (_w, _l, ctx, _st, _wSide, lSide) =>
-      overCommitting(ctx, lSide) && balance(ctx, lSide) <= VICTIM_LEAN_BALANCE,
+      driveOvercommitted(ctx, lSide) &&
+      (lSide === "east" ? ctx.eastDriveCommitment ?? 0 : ctx.westDriveCommitment ?? 0) >=
+        PULLDOWN_COMMITMENT_DEPTH
   },
   {
     id: "uchimuso",

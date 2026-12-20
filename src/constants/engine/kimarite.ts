@@ -100,6 +100,23 @@ export const PULLDOWN_OVERCOMMIT_MOMENTUM = 0.3;
  * independently dimensioned (integrated posture, not instantaneous velocity). */
 export const PULLDOWN_OVERCOMMIT_COMMITMENT = 0.3;
 
+/** okurigake scramble-velocity floor — only a fast scrambling backward retreat
+ * scissors the victim's legs into hookable positions. Twice the base retreat
+ * floor: ordinary controlled retreats must never qualify. */
+export const OKURIGAKE_SCRAMBLE_VELOCITY = 1.0;
+
+/** tsukitaoshi victim-pressure gate — the thrust-down overwhelms a pressured
+ * victim; deep pre-collapse lean was never the physics (the thrust itself
+ * produces the fall). 74 = visibly buckling forward (cog ~0.13) — calibrated
+ * down from 80 after the wider gate overshot production 3×. */
+export const TSUKITAOSHI_VICTIM_PRESSURE_BALANCE = 74;
+
+/** Pulldown-family commitment-depth gate — techniques that exploit the victim's
+ * forward investment directly (arm-twists, head-pulls, pull-backs) need genuine
+ * commitment, deeper than the mere window-open threshold: they convert committed
+ * weight, not incidental forward motion. */
+export const PULLDOWN_COMMITMENT_DEPTH = 0.45;
+
 /** D13 live-band victim-lean gate for push-down techniques (oshitaoshi):
  * balance() = 100 - |cog| x 200, so 65 corresponds to |cog| ~0.175 — the
  * victim visibly leaning over their base but not yet collapsed. The legacy
@@ -122,7 +139,7 @@ export const OSHITAOSHI_WINDOW_LEAN_BALANCE = 88;
  * from MIN_SCALE at the window-open cog (0.06) to full at the deep-lean cog
  * (FULL_COG). The downward press physically cannot fold a victim who is only
  * perturbed; a deeply bent victim has no posture left to resist with. */
-export const OSHITAOSHI_LEAN_GRADUATION_MIN_SCALE = 0.4;
+export const OSHITAOSHI_LEAN_GRADUATION_MIN_SCALE = 0.5;
 export const OSHITAOSHI_LEAN_GRADUATION_FULL_COG = 0.18;
 
 /** hineri (twist) family victim-lean gate — same dead-window defect class as
@@ -250,8 +267,6 @@ export const KIMARITE_FORCEOUT_WINNER_MAX_X = 4.0;
 
 /** Victim forward-lean confirmation (cog offset, m) for techniques that
  * specifically exploit a victim already tipping forward. */
-export const KIMARITE_VICTIM_FORWARD_LEAN_COG = 0.15;
-export const KIMARITE_VICTIM_FORWARD_LEAN_COG_LIGHT = 0.12;
 export const KIMARITE_VICTIM_FORWARD_LEAN_COG_DEEP = 0.18;
 
 /** Sorite (sacrifice-throw) windows: victim edge distance within which the
@@ -308,6 +323,11 @@ export const MOMENTUM_CAPTURE_FAMILY: ReadonlySet<string> = new Set([
   "tsukiotoshi",
   "tsukihiza",
   "kainahineri",
+  "kotehineri",
+  "yobimodoshi",
+  "sakatottari",
+  "kubiotoshi",
+  "makiotoshi",
   "kubihineri",
   "sotomusou",
   "uchimusou",

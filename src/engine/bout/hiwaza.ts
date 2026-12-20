@@ -45,8 +45,13 @@ const HIWAZA_RECLASSIFY_GATE = 0.02;
 
 /** Stamina below which a collapse ends as a full hip-drop (koshikudake).
  * Also fires on severe in-bout exhaustion regardless of base stamina. */
-const KOSHIKUDAKE_STAMINA = 25;
-const KOSHIKUDAKE_FATIGUE = 20;
+const KOSHIKUDAKE_STAMINA = 35;
+// Exhaustion onset rescaled to the engine's real fatigue dynamics: accumulation
+// runs ~0.6-1.2 points/tick at population stamina, so 20 demanded a 25-35 tick
+// war — longer than nearly every collapse ending. 12 ≈ a genuinely grueling
+// exchange (~15-20 ticks of hard fighting), which is when real hip-collapses
+// actually happen.
+const KOSHIKUDAKE_FATIGUE = 10;
 
 /** Stamina below which a collapse ends as a knee-down (tsukihiza). */
 const TSUKIHIZA_STAMINA = 50;
