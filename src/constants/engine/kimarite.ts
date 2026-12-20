@@ -93,7 +93,7 @@ export const DIFFICULTY_SCALE = 10;
  * threshold, so those conditions could never fire in live play. Physical
  * truth: the pulldown victim is caught by their own committed momentum —
  * the momentum itself is the overextension. */
-export const PULLDOWN_OVERCOMMIT_MOMENTUM = 0.5;
+export const PULLDOWN_OVERCOMMIT_MOMENTUM = 0.3;
 
 /** D13 live-band victim-lean gate for push-down techniques (oshitaoshi):
  * balance() = 100 - |cog| x 200, so 65 corresponds to |cog| ~0.175 — the
