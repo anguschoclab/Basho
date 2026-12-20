@@ -120,10 +120,15 @@ export const KihakuService = {
       basho.standings instanceof Map ? basho.standings.get(rikishiId) : undefined;
     const losses = standingsRec?.losses ?? 0;
     const isMakeKoshi = losses > wins;
-    const standingsMap =
+    const standingsMap: Map<Id, { wins: number; losses: number; absences?: number }> =
       basho.standings instanceof Map
         ? basho.standings
-        : new Map(Object.entries(basho.standings));
+        : new Map(
+            Object.entries(basho.standings) as [
+              Id,
+              { wins: number; losses: number; absences?: number },
+            ][]
+          );
 
     if (!metrics) {
       return {

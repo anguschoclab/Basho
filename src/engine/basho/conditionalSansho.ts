@@ -41,6 +41,11 @@ export function announceConditionalSansho(world: WorldState, basho: BashoState):
   const makuuchiStandings = calculateDivisionStandings(basho, world, "makuuchi");
   let yushoId = makuuchiStandings.topCandidates[0] ?? "";
   if (!yushoId) {
+    // Degenerate fallback only: this branch runs exclusively when the world
+    // has no makuuchi roster at all, and sansho candidates are makuuchi-only
+    // by rule (determineSpecialPrizes filters), so the cross-division choice
+    // here is inconsequential — no candidate exists to test it against.
+    // @standings-whole-table — inconsequential degenerate fallback (see above).
     let bestWins = -1;
     for (const [id, rec] of basho.standings ?? []) {
       if (rec.wins > bestWins) {

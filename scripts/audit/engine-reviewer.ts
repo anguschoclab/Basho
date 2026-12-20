@@ -231,6 +231,48 @@ export function reviewSource(content: string, filePath: string): Violation[] {
     }
   }
 
+  // Check 8b: sort-based flat leaderboard construction — the same defect in
+  // its second shape. `[...standings.entries()]` / `Array.from(standings…)`
+  // materialized then sorted by wins builds a cross-division ranking without
+  // any for-of loop, evading Check 8. Detection: a materialization of a
+  // standings-ish map's entries/values, a `.sort(` within the lookahead
+  // window, and a wins comparison — unless division scoping or the
+  // annotation appears in the window.
+  for (let index = 0; index < lines.length; index++) {
+    const rawLine = lines[index];
+    const trimmed = rawLine.trim();
+    if (trimmed.startsWith("//") || trimmed.startsWith("*") || trimmed.startsWith("/*")) continue;
+    const line = stripLiteralAndComments(rawLine);
+    const materializes =
+      /\.\.\.\s*[A-Za-z0-9_.?()]*[Ss]tandings\s*\?\.\s*entries\(\)|\.\.\.\s*[A-Za-z0-9_.]*[Ss]tandings\.entries\(\)|Array\.from\([^)]*[Ss]tandings[^)]*\.entries\(\)|Array\.from\([^)]*[Ss]tandings\s*\?\?\s*new Map/.test(
+        line
+      );
+    if (!materializes) continue;
+
+    const windowStart = Math.max(0, index - 3);
+    const windowEnd = Math.min(lines.length, index + scanWindow);
+    const rawWindowText = lines.slice(windowStart, windowEnd).join("\n");
+    const windowText = lines
+      .slice(windowStart, windowEnd)
+      .map((l) => stripLiteralAndComments(l))
+      .join("\n");
+
+    if (rawWindowText.includes("@standings-whole-table")) continue;
+    if (/\bdivision\b/i.test(windowText)) continue;
+
+    const sortsByWins =
+      /\.sort\(/.test(windowText) && /\b\w+\.wins\b|\bb\.wins\b|\ba\.wins\b/.test(windowText);
+    if (sortsByWins) {
+      pushViolation(
+        violations,
+        filePath,
+        index + 1,
+        "Flat Standings Scan",
+        "sort-based leaderboard construction materializes the flat cross-division standings table without division scoping — use scopedStandings helpers or annotate legitimate whole-table passes with @standings-whole-table"
+      );
+    }
+  }
+
   return violations;
 }
 

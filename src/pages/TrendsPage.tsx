@@ -218,10 +218,16 @@ function EraInfoCards({
 /** League leaders snapshot — top rikishi by basho wins + top stables (T2.3). */
 function LeagueLeaders({ world }: { world: WorldState }) {
   const standings = world.competition.basho?.standings;
+  // League leaders means the makuuchi yusho race — the flat standings table
+  // spans every division, and a flat top-5 lets lower-division records
+  // displace the actual headline contenders (§3 defect class).
   const leaders = standings
     ? [...standings.entries()]
         .map(([id, s]) => ({ r: getRikishi(world, id), ...s }))
-        .filter((x): x is typeof x & { r: Rikishi } => !!x.r && !x.r.isRetired)
+        .filter(
+          (x): x is typeof x & { r: Rikishi } =>
+            !!x.r && !x.r.isRetired && x.r.division === "makuuchi"
+        )
         .sort((a, b) => b.wins - a.wins || a.losses - b.losses)
         .slice(0, 5)
     : [];

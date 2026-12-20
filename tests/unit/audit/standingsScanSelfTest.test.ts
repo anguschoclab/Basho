@@ -66,9 +66,61 @@ describe("flat-standings scan gate — positive samples (must flag)", () => {
     ].join("\n");
     expect(flagged(src)).toBe(true);
   });
+
+  // ── Check 8b: sort-based leaderboard construction (no for-of loop) ──
+
+  it("flags a spread-and-sort flat leaderboard (the TrendsPage shape)", () => {
+    const src = [
+      "const leaders = [...standings.entries()]",
+      "  .map(([id, s]) => ({ r: getRikishi(world, id), ...s }))",
+      "  .filter((x) => !!x.r)",
+      "  .sort((a, b) => b.wins - a.wins || a.losses - b.losses)",
+      "  .slice(0, 5);",
+    ].join("\n");
+    expect(flagged(src)).toBe(true);
+  });
+
+  it("flags an Array.from + sort flat leaderboard", () => {
+    const src = [
+      "const arr = Array.from(basho.standings.entries()).map(([id, rec]) => ({ id, ...rec }));",
+      "arr.sort((a, b) => b.wins - a.wins);",
+      "const top5 = arr.slice(0, 5);",
+    ].join("\n");
+    expect(flagged(src)).toBe(true);
+  });
 });
 
 describe("flat-standings scan gate — negative samples (must not flag)", () => {
+  it("does not flag a division-scoped sort leaderboard", () => {
+    const src = [
+      "const leaders = [...standings.entries()]",
+      "  .map(([id, s]) => ({ r: getRikishi(world, id), ...s }))",
+      "  .filter((x) => !!x.r && x.r.division === \"makuuchi\")",
+      "  .sort((a, b) => b.wins - a.wins)",
+      "  .slice(0, 5);",
+    ].join("\n");
+    expect(flagged(src)).toBe(false);
+  });
+
+  it("does not flag an annotated whole-table sort pass", () => {
+    const src = [
+      "// @standings-whole-table — integrity audit iterates every division deliberately",
+      "const rows = [...standings.entries()]",
+      "  .sort((a, b) => b.wins - a.wins);",
+    ].join("\n");
+    expect(flagged(src)).toBe(false);
+  });
+
+  it("does not flag materialization without a wins-sort", () => {
+    const src = [
+      "const entries = Array.from(standings.entries());",
+      "for (const [id, rec] of entries) {",
+      "  table.set(id, rec);",
+      "}",
+    ].join("\n");
+    expect(flagged(src)).toBe(false);
+  });
+
   it("does not flag a division-scoped scan", () => {
     const src = [
       "let maxWins = 0;",

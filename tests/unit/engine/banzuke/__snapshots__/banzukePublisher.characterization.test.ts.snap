@@ -746,287 +746,8 @@ exports[`publishBanzukeUpdate — golden master > ozeki with consecutive yusho �
       ]
     }
   },
-  "events": [
-    {
-      "type": "BASHO_STATUS",
-      "category": "promotion",
-      "data": {
-        "status": "ozeki_promotion",
-        "description": "Wrestler-r_m5 has been promoted to Ozeki — a new pillar of the sumo world.",
-        "rikishiId": "r_m5",
-        "wins": 14,
-        "losses": 1,
-        "yusho": false,
-        "from": "makuuchi:前頭5E"
-      },
-      "heyaId": "heya-r_m5",
-      "rikishiId": "r_m5",
-      "importance": "headline"
-    },
-    {
-      "type": "BASHO_STATUS",
-      "category": "promotion",
-      "data": {
-        "status": "ozeki_promotion",
-        "description": "Wrestler-r_m10 has been promoted to Ozeki — a new pillar of the sumo world.",
-        "rikishiId": "r_m10",
-        "wins": 3,
-        "losses": 12,
-        "yusho": false,
-        "from": "makuuchi:前頭10E"
-      },
-      "heyaId": "heya-r_m10",
-      "rikishiId": "r_m10",
-      "importance": "headline"
-    },
-    {
-      "type": "BASHO_STATUS",
-      "category": "promotion",
-      "data": {
-        "status": "dohyo_iri_assignment",
-        "description": "Wrestler-r_ozeki has been assigned the shiranui dohyo-iri style.",
-        "rikishiId": "r_ozeki",
-        "dohyoIriStyle": "shiranui"
-      },
-      "heyaId": "heya-r_ozeki",
-      "rikishiId": "r_ozeki",
-      "importance": "headline"
-    },
-    {
-      "type": "BASHO_STATUS",
-      "category": "promotion",
-      "data": {
-        "status": "banzuke_movement",
-        "description": "Progress for [[rikishi:r_ozeki:Wrestler-r_ozeki]], ascending from makuuchi大関E to makuuchi横綱E on the new banzuke.",
-        "rikishiId": "r_ozeki",
-        "from": "makuuchi:大関E",
-        "to": "makuuchi:横綱E",
-        "kind": "promotion",
-        "isJumpPromotion": false,
-        "isSanyakuPromotion": false,
-        "isSekitoriPromotion": false
-      },
-      "heyaId": "heya-r_ozeki",
-      "rikishiId": "r_ozeki",
-      "importance": "notable"
-    },
-    {
-      "type": "BASHO_STATUS",
-      "category": "promotion",
-      "data": {
-        "status": "banzuke_movement",
-        "description": "[[rikishi:r_m5:Wrestler-r_m5]] rockets up the banzuke — from makuuchi前頭5E to makuuchi大関E, a jump promotion that turns heads.",
-        "rikishiId": "r_m5",
-        "from": "makuuchi:前頭5E",
-        "to": "makuuchi:大関E",
-        "kind": "promotion",
-        "isJumpPromotion": true,
-        "isSanyakuPromotion": true,
-        "isSekitoriPromotion": false
-      },
-      "heyaId": "heya-r_m5",
-      "rikishiId": "r_m5",
-      "importance": "notable"
-    },
-    {
-      "type": "BASHO_STATUS",
-      "category": "promotion",
-      "data": {
-        "status": "banzuke_movement",
-        "description": "[[rikishi:r_m10:Wrestler-r_m10]] leaps up the rankings — makuuchi前頭10E to makuuchi大関W — a promotion that defies expectations.",
-        "rikishiId": "r_m10",
-        "from": "makuuchi:前頭10E",
-        "to": "makuuchi:大関W",
-        "kind": "promotion",
-        "isJumpPromotion": true,
-        "isSanyakuPromotion": true,
-        "isSekitoriPromotion": false
-      },
-      "heyaId": "heya-r_m10",
-      "rikishiId": "r_m10",
-      "importance": "notable"
-    },
-    {
-      "type": "BASHO_STATUS",
-      "category": "banzuke_committee",
-      "data": {
-        "status": "committee_deliberation",
-        "title": "Banzuke Committee",
-        "summary": "Banzuke committee (17–6): merit evidence +1.",
-        "description": "Banzuke committee (17–6): merit evidence +1.",
-        "rikishiId": "r_ozeki",
-        "from": "makuuchi:大関E",
-        "to": "makuuchi:横綱E",
-        "adjustment": 1,
-        "votesFor": 17,
-        "votesAgainst": 6
-      },
-      "heyaId": "heya-r_ozeki",
-      "rikishiId": "r_ozeki",
-      "importance": "notable"
-    },
-    {
-      "type": "BASHO_STATUS",
-      "category": "basho",
-      "data": {
-        "status": "early_promotion_announcement",
-        "rikishiId": "r_ozeki",
-        "shikona": "Wrestler-r_ozeki",
-        "kind": "sanyaku_promotion",
-        "title": "Promotion announced early",
-        "summary": "The JSA announces Wrestler-r_ozeki's promotion ahead of the banzuke reveal."
-      },
-      "heyaId": "heya-r_ozeki",
-      "rikishiId": "r_ozeki",
-      "importance": "notable"
-    },
-    {
-      "type": "BASHO_STATUS",
-      "category": "basho",
-      "data": {
-        "status": "early_promotion_announcement",
-        "rikishiId": "r_m5",
-        "shikona": "Wrestler-r_m5",
-        "kind": "sanyaku_promotion",
-        "title": "Promotion announced early",
-        "summary": "The JSA announces Wrestler-r_m5's promotion ahead of the banzuke reveal."
-      },
-      "heyaId": "heya-r_m5",
-      "rikishiId": "r_m5",
-      "importance": "notable"
-    },
-    {
-      "type": "BASHO_STATUS",
-      "category": "basho",
-      "data": {
-        "status": "early_promotion_announcement",
-        "rikishiId": "r_m10",
-        "shikona": "Wrestler-r_m10",
-        "kind": "sanyaku_promotion",
-        "title": "Promotion announced early",
-        "summary": "The JSA announces Wrestler-r_m10's promotion ahead of the banzuke reveal."
-      },
-      "heyaId": "heya-r_m10",
-      "rikishiId": "r_m10",
-      "importance": "notable"
-    },
-    {
-      "type": "BASHO_STATUS",
-      "category": "promotion",
-      "data": {
-        "status": "ozeki_demotion",
-        "description": "Wrestler-r_ozeki has been demoted from Ozeki.",
-        "rikishiId": "r_ozeki",
-        "from": "ozeki",
-        "to": "yokozuna"
-      },
-      "heyaId": "heya-r_ozeki",
-      "rikishiId": "r_ozeki",
-      "importance": "headline"
-    }
-  ],
-  "competitionUpdates": {
-    "ozekiKadoban": {
-      "r_ozeki": {
-        "isKadoban": false,
-        "consecutiveMakeKoshi": 0
-      }
-    },
-    "yokozunaVacancyStreak": 0,
-    "banzuke": {
-      "year": 2025,
-      "bashoNumber": 2,
-      "divisions": {
-        "makuuchi": {
-          "division": "makuuchi",
-          "slots": [
-            {
-              "rank": "yokozuna",
-              "side": "east"
-            },
-            {
-              "rank": "yokozuna",
-              "side": "west"
-            },
-            {
-              "rank": "ozeki",
-              "side": "east"
-            },
-            {
-              "rank": "ozeki",
-              "side": "west"
-            },
-            {
-              "rank": "sekiwake",
-              "side": "east"
-            }
-          ],
-          "assignments": [
-            {
-              "rikishiId": "r_ozeki",
-              "position": {
-                "rank": "yokozuna",
-                "side": "east"
-              }
-            },
-            {
-              "rikishiId": "r_yoko",
-              "position": {
-                "rank": "yokozuna",
-                "side": "west"
-              }
-            },
-            {
-              "rikishiId": "r_m5",
-              "position": {
-                "rank": "ozeki",
-                "side": "east"
-              }
-            },
-            {
-              "rikishiId": "r_m10",
-              "position": {
-                "rank": "ozeki",
-                "side": "west"
-              }
-            },
-            {
-              "rikishiId": "r_sek",
-              "position": {
-                "rank": "sekiwake",
-                "side": "east"
-              }
-            }
-          ]
-        },
-        "juryo": {
-          "division": "juryo",
-          "slots": [],
-          "assignments": []
-        },
-        "makushita": {
-          "division": "makushita",
-          "slots": [],
-          "assignments": []
-        },
-        "sandanme": {
-          "division": "sandanme",
-          "slots": [],
-          "assignments": []
-        },
-        "jonidan": {
-          "division": "jonidan",
-          "slots": [],
-          "assignments": []
-        },
-        "jonokuchi": {
-          "division": "jonokuchi",
-          "slots": [],
-          "assignments": []
-        }
-      }
-    },
-    "bashoName": "haru"
+  "runtimeUpdates": {
+    "interimDaysRemaining": 42
   },
   "historyUpdates": {
     "ledger": [
@@ -1416,11 +1137,290 @@ exports[`publishBanzukeUpdate — golden master > ozeki with consecutive yusho �
       }
     }
   },
+  "competitionUpdates": {
+    "ozekiKadoban": {
+      "r_ozeki": {
+        "isKadoban": false,
+        "consecutiveMakeKoshi": 0
+      }
+    },
+    "yokozunaVacancyStreak": 0,
+    "banzuke": {
+      "year": 2025,
+      "bashoNumber": 2,
+      "divisions": {
+        "makuuchi": {
+          "division": "makuuchi",
+          "slots": [
+            {
+              "rank": "yokozuna",
+              "side": "east"
+            },
+            {
+              "rank": "yokozuna",
+              "side": "west"
+            },
+            {
+              "rank": "ozeki",
+              "side": "east"
+            },
+            {
+              "rank": "ozeki",
+              "side": "west"
+            },
+            {
+              "rank": "sekiwake",
+              "side": "east"
+            }
+          ],
+          "assignments": [
+            {
+              "rikishiId": "r_ozeki",
+              "position": {
+                "rank": "yokozuna",
+                "side": "east"
+              }
+            },
+            {
+              "rikishiId": "r_yoko",
+              "position": {
+                "rank": "yokozuna",
+                "side": "west"
+              }
+            },
+            {
+              "rikishiId": "r_m5",
+              "position": {
+                "rank": "ozeki",
+                "side": "east"
+              }
+            },
+            {
+              "rikishiId": "r_m10",
+              "position": {
+                "rank": "ozeki",
+                "side": "west"
+              }
+            },
+            {
+              "rikishiId": "r_sek",
+              "position": {
+                "rank": "sekiwake",
+                "side": "east"
+              }
+            }
+          ]
+        },
+        "juryo": {
+          "division": "juryo",
+          "slots": [],
+          "assignments": []
+        },
+        "makushita": {
+          "division": "makushita",
+          "slots": [],
+          "assignments": []
+        },
+        "sandanme": {
+          "division": "sandanme",
+          "slots": [],
+          "assignments": []
+        },
+        "jonidan": {
+          "division": "jonidan",
+          "slots": [],
+          "assignments": []
+        },
+        "jonokuchi": {
+          "division": "jonokuchi",
+          "slots": [],
+          "assignments": []
+        }
+      }
+    },
+    "bashoName": "haru"
+  },
+  "events": [
+    {
+      "type": "BASHO_STATUS",
+      "category": "promotion",
+      "data": {
+        "status": "ozeki_promotion",
+        "description": "Wrestler-r_m5 has been promoted to Ozeki — a new pillar of the sumo world.",
+        "rikishiId": "r_m5",
+        "wins": 14,
+        "losses": 1,
+        "yusho": false,
+        "from": "makuuchi:前頭5E"
+      },
+      "heyaId": "heya-r_m5",
+      "rikishiId": "r_m5",
+      "importance": "headline"
+    },
+    {
+      "type": "BASHO_STATUS",
+      "category": "promotion",
+      "data": {
+        "status": "ozeki_promotion",
+        "description": "Wrestler-r_m10 has been promoted to Ozeki — a new pillar of the sumo world.",
+        "rikishiId": "r_m10",
+        "wins": 3,
+        "losses": 12,
+        "yusho": false,
+        "from": "makuuchi:前頭10E"
+      },
+      "heyaId": "heya-r_m10",
+      "rikishiId": "r_m10",
+      "importance": "headline"
+    },
+    {
+      "type": "BASHO_STATUS",
+      "category": "promotion",
+      "data": {
+        "status": "dohyo_iri_assignment",
+        "description": "Wrestler-r_ozeki has been assigned the shiranui dohyo-iri style.",
+        "rikishiId": "r_ozeki",
+        "dohyoIriStyle": "shiranui"
+      },
+      "heyaId": "heya-r_ozeki",
+      "rikishiId": "r_ozeki",
+      "importance": "headline"
+    },
+    {
+      "type": "BASHO_STATUS",
+      "category": "promotion",
+      "data": {
+        "status": "banzuke_movement",
+        "description": "Progress for [[rikishi:r_ozeki:Wrestler-r_ozeki]], ascending from makuuchi大関E to makuuchi横綱E on the new banzuke.",
+        "rikishiId": "r_ozeki",
+        "from": "makuuchi:大関E",
+        "to": "makuuchi:横綱E",
+        "kind": "promotion",
+        "isJumpPromotion": false,
+        "isSanyakuPromotion": false,
+        "isSekitoriPromotion": false
+      },
+      "heyaId": "heya-r_ozeki",
+      "rikishiId": "r_ozeki",
+      "importance": "notable"
+    },
+    {
+      "type": "BASHO_STATUS",
+      "category": "promotion",
+      "data": {
+        "status": "banzuke_movement",
+        "description": "[[rikishi:r_m5:Wrestler-r_m5]] rockets up the banzuke — from makuuchi前頭5E to makuuchi大関E, a jump promotion that turns heads.",
+        "rikishiId": "r_m5",
+        "from": "makuuchi:前頭5E",
+        "to": "makuuchi:大関E",
+        "kind": "promotion",
+        "isJumpPromotion": true,
+        "isSanyakuPromotion": true,
+        "isSekitoriPromotion": false
+      },
+      "heyaId": "heya-r_m5",
+      "rikishiId": "r_m5",
+      "importance": "notable"
+    },
+    {
+      "type": "BASHO_STATUS",
+      "category": "promotion",
+      "data": {
+        "status": "banzuke_movement",
+        "description": "[[rikishi:r_m10:Wrestler-r_m10]] leaps up the rankings — makuuchi前頭10E to makuuchi大関W — a promotion that defies expectations.",
+        "rikishiId": "r_m10",
+        "from": "makuuchi:前頭10E",
+        "to": "makuuchi:大関W",
+        "kind": "promotion",
+        "isJumpPromotion": true,
+        "isSanyakuPromotion": true,
+        "isSekitoriPromotion": false
+      },
+      "heyaId": "heya-r_m10",
+      "rikishiId": "r_m10",
+      "importance": "notable"
+    },
+    {
+      "type": "BASHO_STATUS",
+      "category": "banzuke_committee",
+      "data": {
+        "status": "committee_deliberation",
+        "title": "Banzuke Committee",
+        "summary": "Banzuke committee (17–6): merit evidence +1.",
+        "description": "Banzuke committee (17–6): merit evidence +1.",
+        "rikishiId": "r_ozeki",
+        "from": "makuuchi:大関E",
+        "to": "makuuchi:横綱E",
+        "adjustment": 1,
+        "votesFor": 17,
+        "votesAgainst": 6
+      },
+      "heyaId": "heya-r_ozeki",
+      "rikishiId": "r_ozeki",
+      "importance": "notable"
+    },
+    {
+      "type": "BASHO_STATUS",
+      "category": "basho",
+      "data": {
+        "status": "early_promotion_announcement",
+        "rikishiId": "r_ozeki",
+        "shikona": "Wrestler-r_ozeki",
+        "kind": "sanyaku_promotion",
+        "title": "Promotion announced early",
+        "summary": "The JSA announces Wrestler-r_ozeki's promotion ahead of the banzuke reveal."
+      },
+      "heyaId": "heya-r_ozeki",
+      "rikishiId": "r_ozeki",
+      "importance": "notable"
+    },
+    {
+      "type": "BASHO_STATUS",
+      "category": "basho",
+      "data": {
+        "status": "early_promotion_announcement",
+        "rikishiId": "r_m5",
+        "shikona": "Wrestler-r_m5",
+        "kind": "sanyaku_promotion",
+        "title": "Promotion announced early",
+        "summary": "The JSA announces Wrestler-r_m5's promotion ahead of the banzuke reveal."
+      },
+      "heyaId": "heya-r_m5",
+      "rikishiId": "r_m5",
+      "importance": "notable"
+    },
+    {
+      "type": "BASHO_STATUS",
+      "category": "basho",
+      "data": {
+        "status": "early_promotion_announcement",
+        "rikishiId": "r_m10",
+        "shikona": "Wrestler-r_m10",
+        "kind": "sanyaku_promotion",
+        "title": "Promotion announced early",
+        "summary": "The JSA announces Wrestler-r_m10's promotion ahead of the banzuke reveal."
+      },
+      "heyaId": "heya-r_m10",
+      "rikishiId": "r_m10",
+      "importance": "notable"
+    },
+    {
+      "type": "BASHO_STATUS",
+      "category": "promotion",
+      "data": {
+        "status": "ozeki_demotion",
+        "description": "Wrestler-r_ozeki has been demoted from Ozeki.",
+        "rikishiId": "r_ozeki",
+        "from": "ozeki",
+        "to": "yokozuna"
+      },
+      "heyaId": "heya-r_ozeki",
+      "rikishiId": "r_ozeki",
+      "importance": "headline"
+    }
+  ],
   "worldFields": {
     "cyclePhase": "interim"
-  },
-  "runtimeUpdates": {
-    "interimDaysRemaining": 42
   }
 }"
 `;
@@ -2089,196 +2089,8 @@ exports[`publishBanzukeUpdate — golden master > standard post_basho world — 
       ]
     }
   },
-  "events": [
-    {
-      "type": "BASHO_STATUS",
-      "category": "promotion",
-      "data": {
-        "status": "ozeki_promotion",
-        "description": "Wrestler-r_m5 has been promoted to Ozeki — a new pillar of the sumo world.",
-        "rikishiId": "r_m5",
-        "wins": 14,
-        "losses": 1,
-        "yusho": true,
-        "from": "makuuchi:前頭5E"
-      },
-      "heyaId": "heya-r_m5",
-      "rikishiId": "r_m5",
-      "importance": "headline"
-    },
-    {
-      "type": "BASHO_STATUS",
-      "category": "promotion",
-      "data": {
-        "status": "banzuke_movement",
-        "description": "[[rikishi:r_m5:Wrestler-r_m5]] rockets up the banzuke — from makuuchi前頭5E to makuuchi大関W, a jump promotion that turns heads.",
-        "rikishiId": "r_m5",
-        "from": "makuuchi:前頭5E",
-        "to": "makuuchi:大関W",
-        "kind": "promotion",
-        "isJumpPromotion": true,
-        "isSanyakuPromotion": true,
-        "isSekitoriPromotion": false
-      },
-      "heyaId": "heya-r_m5",
-      "rikishiId": "r_m5",
-      "importance": "notable"
-    },
-    {
-      "type": "BASHO_STATUS",
-      "category": "promotion",
-      "data": {
-        "status": "banzuke_movement",
-        "description": "[[rikishi:r_m10:Wrestler-r_m10]] leaps up the rankings — makuuchi前頭10E to makuuchi関脇E — a promotion that defies expectations.",
-        "rikishiId": "r_m10",
-        "from": "makuuchi:前頭10E",
-        "to": "makuuchi:関脇E",
-        "kind": "promotion",
-        "isJumpPromotion": true,
-        "isSanyakuPromotion": true,
-        "isSekitoriPromotion": false
-      },
-      "heyaId": "heya-r_m10",
-      "rikishiId": "r_m10",
-      "importance": "notable"
-    },
-    {
-      "type": "BASHO_STATUS",
-      "category": "banzuke_committee",
-      "data": {
-        "status": "committee_deliberation",
-        "title": "Banzuke Committee",
-        "summary": "Banzuke committee (17–6): merit evidence +1.",
-        "description": "Banzuke committee (17–6): merit evidence +1.",
-        "rikishiId": "r_m5",
-        "from": "makuuchi:前頭5E",
-        "to": "makuuchi:大関W",
-        "adjustment": 1,
-        "votesFor": 17,
-        "votesAgainst": 6
-      },
-      "heyaId": "heya-r_m5",
-      "rikishiId": "r_m5",
-      "importance": "notable"
-    },
-    {
-      "type": "BASHO_STATUS",
-      "category": "basho",
-      "data": {
-        "status": "early_promotion_announcement",
-        "rikishiId": "r_m5",
-        "shikona": "Wrestler-r_m5",
-        "kind": "sanyaku_promotion",
-        "title": "Promotion announced early",
-        "summary": "The JSA announces Wrestler-r_m5's promotion ahead of the banzuke reveal."
-      },
-      "heyaId": "heya-r_m5",
-      "rikishiId": "r_m5",
-      "importance": "notable"
-    }
-  ],
-  "competitionUpdates": {
-    "ozekiKadoban": {
-      "r_ozeki": {
-        "isKadoban": false,
-        "consecutiveMakeKoshi": 0
-      }
-    },
-    "yokozunaVacancyStreak": 0,
-    "banzuke": {
-      "year": 2025,
-      "bashoNumber": 2,
-      "divisions": {
-        "makuuchi": {
-          "division": "makuuchi",
-          "slots": [
-            {
-              "rank": "yokozuna",
-              "side": "east"
-            },
-            {
-              "rank": "ozeki",
-              "side": "east"
-            },
-            {
-              "rank": "ozeki",
-              "side": "west"
-            },
-            {
-              "rank": "sekiwake",
-              "side": "east"
-            },
-            {
-              "rank": "sekiwake",
-              "side": "west"
-            }
-          ],
-          "assignments": [
-            {
-              "rikishiId": "r_yoko",
-              "position": {
-                "rank": "yokozuna",
-                "side": "east"
-              }
-            },
-            {
-              "rikishiId": "r_ozeki",
-              "position": {
-                "rank": "ozeki",
-                "side": "east"
-              }
-            },
-            {
-              "rikishiId": "r_m5",
-              "position": {
-                "rank": "ozeki",
-                "side": "west"
-              }
-            },
-            {
-              "rikishiId": "r_m10",
-              "position": {
-                "rank": "sekiwake",
-                "side": "east"
-              }
-            },
-            {
-              "rikishiId": "r_sek",
-              "position": {
-                "rank": "sekiwake",
-                "side": "west"
-              }
-            }
-          ]
-        },
-        "juryo": {
-          "division": "juryo",
-          "slots": [],
-          "assignments": []
-        },
-        "makushita": {
-          "division": "makushita",
-          "slots": [],
-          "assignments": []
-        },
-        "sandanme": {
-          "division": "sandanme",
-          "slots": [],
-          "assignments": []
-        },
-        "jonidan": {
-          "division": "jonidan",
-          "slots": [],
-          "assignments": []
-        },
-        "jonokuchi": {
-          "division": "jonokuchi",
-          "slots": [],
-          "assignments": []
-        }
-      }
-    },
-    "bashoName": "haru"
+  "runtimeUpdates": {
+    "interimDaysRemaining": 42
   },
   "historyUpdates": {
     "ledger": [
@@ -2668,11 +2480,199 @@ exports[`publishBanzukeUpdate — golden master > standard post_basho world — 
       }
     }
   },
+  "competitionUpdates": {
+    "ozekiKadoban": {
+      "r_ozeki": {
+        "isKadoban": false,
+        "consecutiveMakeKoshi": 0
+      }
+    },
+    "yokozunaVacancyStreak": 0,
+    "banzuke": {
+      "year": 2025,
+      "bashoNumber": 2,
+      "divisions": {
+        "makuuchi": {
+          "division": "makuuchi",
+          "slots": [
+            {
+              "rank": "yokozuna",
+              "side": "east"
+            },
+            {
+              "rank": "ozeki",
+              "side": "east"
+            },
+            {
+              "rank": "ozeki",
+              "side": "west"
+            },
+            {
+              "rank": "sekiwake",
+              "side": "east"
+            },
+            {
+              "rank": "sekiwake",
+              "side": "west"
+            }
+          ],
+          "assignments": [
+            {
+              "rikishiId": "r_yoko",
+              "position": {
+                "rank": "yokozuna",
+                "side": "east"
+              }
+            },
+            {
+              "rikishiId": "r_ozeki",
+              "position": {
+                "rank": "ozeki",
+                "side": "east"
+              }
+            },
+            {
+              "rikishiId": "r_m5",
+              "position": {
+                "rank": "ozeki",
+                "side": "west"
+              }
+            },
+            {
+              "rikishiId": "r_m10",
+              "position": {
+                "rank": "sekiwake",
+                "side": "east"
+              }
+            },
+            {
+              "rikishiId": "r_sek",
+              "position": {
+                "rank": "sekiwake",
+                "side": "west"
+              }
+            }
+          ]
+        },
+        "juryo": {
+          "division": "juryo",
+          "slots": [],
+          "assignments": []
+        },
+        "makushita": {
+          "division": "makushita",
+          "slots": [],
+          "assignments": []
+        },
+        "sandanme": {
+          "division": "sandanme",
+          "slots": [],
+          "assignments": []
+        },
+        "jonidan": {
+          "division": "jonidan",
+          "slots": [],
+          "assignments": []
+        },
+        "jonokuchi": {
+          "division": "jonokuchi",
+          "slots": [],
+          "assignments": []
+        }
+      }
+    },
+    "bashoName": "haru"
+  },
+  "events": [
+    {
+      "type": "BASHO_STATUS",
+      "category": "promotion",
+      "data": {
+        "status": "ozeki_promotion",
+        "description": "Wrestler-r_m5 has been promoted to Ozeki — a new pillar of the sumo world.",
+        "rikishiId": "r_m5",
+        "wins": 14,
+        "losses": 1,
+        "yusho": true,
+        "from": "makuuchi:前頭5E"
+      },
+      "heyaId": "heya-r_m5",
+      "rikishiId": "r_m5",
+      "importance": "headline"
+    },
+    {
+      "type": "BASHO_STATUS",
+      "category": "promotion",
+      "data": {
+        "status": "banzuke_movement",
+        "description": "[[rikishi:r_m5:Wrestler-r_m5]] rockets up the banzuke — from makuuchi前頭5E to makuuchi大関W, a jump promotion that turns heads.",
+        "rikishiId": "r_m5",
+        "from": "makuuchi:前頭5E",
+        "to": "makuuchi:大関W",
+        "kind": "promotion",
+        "isJumpPromotion": true,
+        "isSanyakuPromotion": true,
+        "isSekitoriPromotion": false
+      },
+      "heyaId": "heya-r_m5",
+      "rikishiId": "r_m5",
+      "importance": "notable"
+    },
+    {
+      "type": "BASHO_STATUS",
+      "category": "promotion",
+      "data": {
+        "status": "banzuke_movement",
+        "description": "[[rikishi:r_m10:Wrestler-r_m10]] leaps up the rankings — makuuchi前頭10E to makuuchi関脇E — a promotion that defies expectations.",
+        "rikishiId": "r_m10",
+        "from": "makuuchi:前頭10E",
+        "to": "makuuchi:関脇E",
+        "kind": "promotion",
+        "isJumpPromotion": true,
+        "isSanyakuPromotion": true,
+        "isSekitoriPromotion": false
+      },
+      "heyaId": "heya-r_m10",
+      "rikishiId": "r_m10",
+      "importance": "notable"
+    },
+    {
+      "type": "BASHO_STATUS",
+      "category": "banzuke_committee",
+      "data": {
+        "status": "committee_deliberation",
+        "title": "Banzuke Committee",
+        "summary": "Banzuke committee (17–6): merit evidence +1.",
+        "description": "Banzuke committee (17–6): merit evidence +1.",
+        "rikishiId": "r_m5",
+        "from": "makuuchi:前頭5E",
+        "to": "makuuchi:大関W",
+        "adjustment": 1,
+        "votesFor": 17,
+        "votesAgainst": 6
+      },
+      "heyaId": "heya-r_m5",
+      "rikishiId": "r_m5",
+      "importance": "notable"
+    },
+    {
+      "type": "BASHO_STATUS",
+      "category": "basho",
+      "data": {
+        "status": "early_promotion_announcement",
+        "rikishiId": "r_m5",
+        "shikona": "Wrestler-r_m5",
+        "kind": "sanyaku_promotion",
+        "title": "Promotion announced early",
+        "summary": "The JSA announces Wrestler-r_m5's promotion ahead of the banzuke reveal."
+      },
+      "heyaId": "heya-r_m5",
+      "rikishiId": "r_m5",
+      "importance": "notable"
+    }
+  ],
   "worldFields": {
     "cyclePhase": "interim"
-  },
-  "runtimeUpdates": {
-    "interimDaysRemaining": 42
   }
 }"
 `;
@@ -3341,196 +3341,8 @@ exports[`publishBanzukeUpdate — golden master > yokozuna with make-koshi → c
       ]
     }
   },
-  "events": [
-    {
-      "type": "BASHO_STATUS",
-      "category": "promotion",
-      "data": {
-        "status": "ozeki_promotion",
-        "description": "Wrestler-r_m5 has been promoted to Ozeki — a new pillar of the sumo world.",
-        "rikishiId": "r_m5",
-        "wins": 14,
-        "losses": 1,
-        "yusho": true,
-        "from": "makuuchi:前頭5E"
-      },
-      "heyaId": "heya-r_m5",
-      "rikishiId": "r_m5",
-      "importance": "headline"
-    },
-    {
-      "type": "BASHO_STATUS",
-      "category": "promotion",
-      "data": {
-        "status": "banzuke_movement",
-        "description": "[[rikishi:r_m5:Wrestler-r_m5]] rockets up the banzuke — from makuuchi前頭5E to makuuchi大関W, a jump promotion that turns heads.",
-        "rikishiId": "r_m5",
-        "from": "makuuchi:前頭5E",
-        "to": "makuuchi:大関W",
-        "kind": "promotion",
-        "isJumpPromotion": true,
-        "isSanyakuPromotion": true,
-        "isSekitoriPromotion": false
-      },
-      "heyaId": "heya-r_m5",
-      "rikishiId": "r_m5",
-      "importance": "notable"
-    },
-    {
-      "type": "BASHO_STATUS",
-      "category": "promotion",
-      "data": {
-        "status": "banzuke_movement",
-        "description": "[[rikishi:r_m10:Wrestler-r_m10]] leaps up the rankings — makuuchi前頭10E to makuuchi関脇E — a promotion that defies expectations.",
-        "rikishiId": "r_m10",
-        "from": "makuuchi:前頭10E",
-        "to": "makuuchi:関脇E",
-        "kind": "promotion",
-        "isJumpPromotion": true,
-        "isSanyakuPromotion": true,
-        "isSekitoriPromotion": false
-      },
-      "heyaId": "heya-r_m10",
-      "rikishiId": "r_m10",
-      "importance": "notable"
-    },
-    {
-      "type": "BASHO_STATUS",
-      "category": "banzuke_committee",
-      "data": {
-        "status": "committee_deliberation",
-        "title": "Banzuke Committee",
-        "summary": "Banzuke committee (17–6): merit evidence +1.",
-        "description": "Banzuke committee (17–6): merit evidence +1.",
-        "rikishiId": "r_m5",
-        "from": "makuuchi:前頭5E",
-        "to": "makuuchi:大関W",
-        "adjustment": 1,
-        "votesFor": 17,
-        "votesAgainst": 6
-      },
-      "heyaId": "heya-r_m5",
-      "rikishiId": "r_m5",
-      "importance": "notable"
-    },
-    {
-      "type": "BASHO_STATUS",
-      "category": "basho",
-      "data": {
-        "status": "early_promotion_announcement",
-        "rikishiId": "r_m5",
-        "shikona": "Wrestler-r_m5",
-        "kind": "sanyaku_promotion",
-        "title": "Promotion announced early",
-        "summary": "The JSA announces Wrestler-r_m5's promotion ahead of the banzuke reveal."
-      },
-      "heyaId": "heya-r_m5",
-      "rikishiId": "r_m5",
-      "importance": "notable"
-    }
-  ],
-  "competitionUpdates": {
-    "ozekiKadoban": {
-      "r_ozeki": {
-        "isKadoban": false,
-        "consecutiveMakeKoshi": 0
-      }
-    },
-    "yokozunaVacancyStreak": 0,
-    "banzuke": {
-      "year": 2025,
-      "bashoNumber": 2,
-      "divisions": {
-        "makuuchi": {
-          "division": "makuuchi",
-          "slots": [
-            {
-              "rank": "yokozuna",
-              "side": "east"
-            },
-            {
-              "rank": "ozeki",
-              "side": "east"
-            },
-            {
-              "rank": "ozeki",
-              "side": "west"
-            },
-            {
-              "rank": "sekiwake",
-              "side": "east"
-            },
-            {
-              "rank": "sekiwake",
-              "side": "west"
-            }
-          ],
-          "assignments": [
-            {
-              "rikishiId": "r_yoko",
-              "position": {
-                "rank": "yokozuna",
-                "side": "east"
-              }
-            },
-            {
-              "rikishiId": "r_ozeki",
-              "position": {
-                "rank": "ozeki",
-                "side": "east"
-              }
-            },
-            {
-              "rikishiId": "r_m5",
-              "position": {
-                "rank": "ozeki",
-                "side": "west"
-              }
-            },
-            {
-              "rikishiId": "r_m10",
-              "position": {
-                "rank": "sekiwake",
-                "side": "east"
-              }
-            },
-            {
-              "rikishiId": "r_sek",
-              "position": {
-                "rank": "sekiwake",
-                "side": "west"
-              }
-            }
-          ]
-        },
-        "juryo": {
-          "division": "juryo",
-          "slots": [],
-          "assignments": []
-        },
-        "makushita": {
-          "division": "makushita",
-          "slots": [],
-          "assignments": []
-        },
-        "sandanme": {
-          "division": "sandanme",
-          "slots": [],
-          "assignments": []
-        },
-        "jonidan": {
-          "division": "jonidan",
-          "slots": [],
-          "assignments": []
-        },
-        "jonokuchi": {
-          "division": "jonokuchi",
-          "slots": [],
-          "assignments": []
-        }
-      }
-    },
-    "bashoName": "haru"
+  "runtimeUpdates": {
+    "interimDaysRemaining": 42
   },
   "historyUpdates": {
     "ledger": [
@@ -3920,11 +3732,199 @@ exports[`publishBanzukeUpdate — golden master > yokozuna with make-koshi → c
       }
     }
   },
+  "competitionUpdates": {
+    "ozekiKadoban": {
+      "r_ozeki": {
+        "isKadoban": false,
+        "consecutiveMakeKoshi": 0
+      }
+    },
+    "yokozunaVacancyStreak": 0,
+    "banzuke": {
+      "year": 2025,
+      "bashoNumber": 2,
+      "divisions": {
+        "makuuchi": {
+          "division": "makuuchi",
+          "slots": [
+            {
+              "rank": "yokozuna",
+              "side": "east"
+            },
+            {
+              "rank": "ozeki",
+              "side": "east"
+            },
+            {
+              "rank": "ozeki",
+              "side": "west"
+            },
+            {
+              "rank": "sekiwake",
+              "side": "east"
+            },
+            {
+              "rank": "sekiwake",
+              "side": "west"
+            }
+          ],
+          "assignments": [
+            {
+              "rikishiId": "r_yoko",
+              "position": {
+                "rank": "yokozuna",
+                "side": "east"
+              }
+            },
+            {
+              "rikishiId": "r_ozeki",
+              "position": {
+                "rank": "ozeki",
+                "side": "east"
+              }
+            },
+            {
+              "rikishiId": "r_m5",
+              "position": {
+                "rank": "ozeki",
+                "side": "west"
+              }
+            },
+            {
+              "rikishiId": "r_m10",
+              "position": {
+                "rank": "sekiwake",
+                "side": "east"
+              }
+            },
+            {
+              "rikishiId": "r_sek",
+              "position": {
+                "rank": "sekiwake",
+                "side": "west"
+              }
+            }
+          ]
+        },
+        "juryo": {
+          "division": "juryo",
+          "slots": [],
+          "assignments": []
+        },
+        "makushita": {
+          "division": "makushita",
+          "slots": [],
+          "assignments": []
+        },
+        "sandanme": {
+          "division": "sandanme",
+          "slots": [],
+          "assignments": []
+        },
+        "jonidan": {
+          "division": "jonidan",
+          "slots": [],
+          "assignments": []
+        },
+        "jonokuchi": {
+          "division": "jonokuchi",
+          "slots": [],
+          "assignments": []
+        }
+      }
+    },
+    "bashoName": "haru"
+  },
+  "events": [
+    {
+      "type": "BASHO_STATUS",
+      "category": "promotion",
+      "data": {
+        "status": "ozeki_promotion",
+        "description": "Wrestler-r_m5 has been promoted to Ozeki — a new pillar of the sumo world.",
+        "rikishiId": "r_m5",
+        "wins": 14,
+        "losses": 1,
+        "yusho": true,
+        "from": "makuuchi:前頭5E"
+      },
+      "heyaId": "heya-r_m5",
+      "rikishiId": "r_m5",
+      "importance": "headline"
+    },
+    {
+      "type": "BASHO_STATUS",
+      "category": "promotion",
+      "data": {
+        "status": "banzuke_movement",
+        "description": "[[rikishi:r_m5:Wrestler-r_m5]] rockets up the banzuke — from makuuchi前頭5E to makuuchi大関W, a jump promotion that turns heads.",
+        "rikishiId": "r_m5",
+        "from": "makuuchi:前頭5E",
+        "to": "makuuchi:大関W",
+        "kind": "promotion",
+        "isJumpPromotion": true,
+        "isSanyakuPromotion": true,
+        "isSekitoriPromotion": false
+      },
+      "heyaId": "heya-r_m5",
+      "rikishiId": "r_m5",
+      "importance": "notable"
+    },
+    {
+      "type": "BASHO_STATUS",
+      "category": "promotion",
+      "data": {
+        "status": "banzuke_movement",
+        "description": "[[rikishi:r_m10:Wrestler-r_m10]] leaps up the rankings — makuuchi前頭10E to makuuchi関脇E — a promotion that defies expectations.",
+        "rikishiId": "r_m10",
+        "from": "makuuchi:前頭10E",
+        "to": "makuuchi:関脇E",
+        "kind": "promotion",
+        "isJumpPromotion": true,
+        "isSanyakuPromotion": true,
+        "isSekitoriPromotion": false
+      },
+      "heyaId": "heya-r_m10",
+      "rikishiId": "r_m10",
+      "importance": "notable"
+    },
+    {
+      "type": "BASHO_STATUS",
+      "category": "banzuke_committee",
+      "data": {
+        "status": "committee_deliberation",
+        "title": "Banzuke Committee",
+        "summary": "Banzuke committee (17–6): merit evidence +1.",
+        "description": "Banzuke committee (17–6): merit evidence +1.",
+        "rikishiId": "r_m5",
+        "from": "makuuchi:前頭5E",
+        "to": "makuuchi:大関W",
+        "adjustment": 1,
+        "votesFor": 17,
+        "votesAgainst": 6
+      },
+      "heyaId": "heya-r_m5",
+      "rikishiId": "r_m5",
+      "importance": "notable"
+    },
+    {
+      "type": "BASHO_STATUS",
+      "category": "basho",
+      "data": {
+        "status": "early_promotion_announcement",
+        "rikishiId": "r_m5",
+        "shikona": "Wrestler-r_m5",
+        "kind": "sanyaku_promotion",
+        "title": "Promotion announced early",
+        "summary": "The JSA announces Wrestler-r_m5's promotion ahead of the banzuke reveal."
+      },
+      "heyaId": "heya-r_m5",
+      "rikishiId": "r_m5",
+      "importance": "notable"
+    }
+  ],
   "worldFields": {
     "cyclePhase": "interim"
-  },
-  "runtimeUpdates": {
-    "interimDaysRemaining": 42
   }
 }"
 `;

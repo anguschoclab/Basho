@@ -167,6 +167,14 @@ export {
 export { perceivedCA, perceivedPA } from "@/engine/recruitment/perceivedAbility";
 export { currentAbility, potentialAbility } from "@/engine/development/caPa";
 
+// ── Division-scoped standings reads — the ONLY correct way to scan standings ──
+
+export {
+  scopedEntries,
+  maxWinsInDivision,
+  leaderWinsByDivision,
+} from "@/engine/basho/scopedStandings";
+
 // ── Content lookup services (read-only content access) ──────────────────────
 
 export { GlossaryService } from "@/engine/narrative/glossary/GlossaryService";

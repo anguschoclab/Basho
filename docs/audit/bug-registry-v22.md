@@ -145,25 +145,62 @@ v22 regression command in §4 passed on 2026-12-20.
 | V20-E20 — autosim lacked player-side morning kyūjo parity | FIXED | `TournamentSimulator` enters `active_basho` internally and runs autonomous morning decisions for player-owned entrants; balanced-policy withdrawal pin in `tests/unit/engine/simulation/tournamentSimulator.harmonization.test.ts`. |
 | V20-D1 — `KENSHO_SPLIT.jsaFee` unconsumed | FIXED | `KENSHO_AMOUNT_PER_ENVELOPE` derives from cash + retirement + JSA fee; settlement credits winner cash/retirement and leaves the JSA fee out of heya income. Behavioral and source pins in `tests/unit/engine/economy/kenshoSplit.test.ts`. |
 
-## §3 Systemic hazards still worth watching
+## §3 Systemic hazards — extinction wave (2026-12-20, commits 4b3c77435/726f304e3+)
 
-These are latent defect classes, not additional v22 queue items:
+The four latent defect classes tracked here are now extinct-by-construction,
+each with a type-level or scan-gate enforcement mechanism. What remains is a
+short residual watch list.
 
-- **`mergeImpacts` shallow same-entity merges.** Nested objects such as
-  `economics` can still be wholesale-replaced when two impacts write the same
-  entity without progressive resolution. The loss-warning instrumentation in
-  `src/engine/core/impactMerge.ts` helps detect this, but it is not a deep
-  merge. V22-24/V22-44 are fixed instances, not proof the class is extinct.
-- **Whole-object `worldFields` replacement remains last-wins.** In
-  particular, `ageStaff` still writes the whole staff map at the yearly
-  boundary (`src/engine/tick/phases/phase06_yearly_boundary.ts`). A future
-  same-pass staff writer can be clobbered.
-- **Frozen-base/snapshot reads.** The queued-write/queued-deletion read
-  pattern fixed V22-33/34/35/38/44 in their instances, but any new batch loop
-  over scarce mutable pools needs the same scrutiny.
-- **Flat cross-division standings.** Known consumers were division-scoped,
-  but any new min/max/leader calculation over flat `basho.standings` should
-  be treated as suspicious by default.
+**Extinct classes:**
+
+- **Shallow same-entity merges — EXTINCT.** Entity channels deep-compose in
+  the builder fold, across batch merges, and at apply-time resolution
+  (`impactFieldApplication`). Arrays/Maps/class instances always replace
+  wholesale (never object-spread-corrupted); disjoint nested writes compose;
+  non-prefix array collisions on the same entity key raise the repurposed
+  loss warning. Entity patches may safely be minimal.
+- **Whole-object `worldFields` entity writes — EXTINCT at the type level.**
+  `WritableWorldFields` no longer admits staff/rikishi/heyas/oyakata/
+  personIdentities; `ageStaff` writes per-entity updates. A literal-source
+  scan in the engine-reviewer catches cast-based circumvention.
+- **Frozen-base/snapshot reads — extinct for incremental writers.** The
+  builder carries the queued-read API (`effectiveHeya`/`effectiveRikishi`/
+  `queued*`/`isQueuedForDeletion`/`queuedDeletions`); all ~11 hand-rolled
+  sites migrated. RESIDUAL: same-leaf dependent computation off a frozen
+  base is information-theoretically ambiguous in ANY merge policy — writers
+  computing complete snapshots from base state still need
+  `sequenceImpacts`. See the four progressive-composition patterns in
+  `impactMerge.ts`'s header.
+- **Flat cross-division standings — EXTINCT with scan-gate enforcement.**
+  `src/engine/basho/scopedStandings.ts` is the canonical division-scoped
+  read (leaderWinsByDivision/maxWinsInDivision/scopedEntries, keyed off
+  rikishi division — never pool membership). All consumers migrated
+  (LowerDivisionSwiss/SwissAlgorithm/DramaMatchmaker/planOutcomes/
+  KihakuService/UI leaderboard surfaces). Two LIVE bugs died here:
+  lower-division yusho-decider drama labels (dead-on-arrival under the flat
+  scan) and juryo basho-leader invisibility in NPC plan evaluation. The
+  engine-reviewer's Flat Standings Scan (for-of + sort-based shapes) gates
+  src/engine+presenters+components+pages; legitimate whole-table passes
+  carry `@standings-whole-table`.
+
+**Residual watch items:**
+
+- **Reset-to-constant nested writes must be complete shapes.** Entity
+  patches deep-merge at resolution, so a nested-object patch omits nothing:
+  optional fields left out survive from the base. The exposed instance was
+  the injuryStatus cleared shape (`clearInjury`/`HealthActions` — fixed with
+  explicit `isInjured: false`/`location: undefined`/`weeksToHeal:
+  undefined`). Any writer resetting a nested object to a constant shape must
+  write every field of that shape. The sweep found no other instances
+  (economics writers are spread-complete), but new reset writers need the
+  same discipline — documented in AGENTS.md.
+- **Deletion-by-omission is segment-channel only.** It never works in entity
+  patches or batch merges — write explicit `undefined` to clear.
+- **Same-key array writes across a batch still lose the first write** — by
+  design (arrays replace); the warning instrumentation detects collisions.
+- **`TournamentSimulator` batch path** holds a sekitori-only standings table
+  with correct division-aware crowning; the scanner does not cover its
+  shape (no max-var loop), and it is a harness rather than the live path.
 
 ## §4 Verification performed on 2026-12-20
 

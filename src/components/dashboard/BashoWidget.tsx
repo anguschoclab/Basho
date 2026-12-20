@@ -9,7 +9,7 @@ import { RikishiAvatarLink } from "@/components/shared/RikishiEntityLink";
 import { resolveAvatar, rikishiStageInput } from "@/presenters/projections/avatarProjections";
 import type { AvatarRenderData } from "@/engine/types/avatar";
 import { selectInjuredRikishi } from "@/presenters/selectors";
-import { sortStandings } from "@/presenters/reads";
+import { sortStandings, scopedEntries } from "@/presenters/reads";
 import { EmptyState } from "@/components/ui/EmptyState";
 import type { BashoState } from "@/engine/types/basho";
 
@@ -99,8 +99,12 @@ export function BashoWidget() {
     const { bouts: completedCount, kinboshi, upsets } = countMatchOutcomes(matches);
     const injuries = selectInjuredRikishi(world).length;
 
+    // The dashboard leaderboard is the makuuchi yusho race — the flat
+    // standings table spans every division, and a flat top-5 lets
+    // lower-division records displace makuuchi contenders (§3). Entries
+    // absent from world.rikishi are excluded — division unknowable.
     const standingsArr = sortStandings(
-      Array.from(basho.standings.entries()).map(([id, rec]) => ({ id, ...rec }))
+      scopedEntries(basho.standings, world.rikishi, "makuuchi")
     );
 
     return {

@@ -553,7 +553,17 @@ export function clearInjury(rikishiId: string): StateImpact {
     // (RecoveryService.tickRikishiRecovery): a doctor-clearance leaves the
     // same post-recovery state — without this the cleared wrestler still
     // read as injured (type "tear", isInjured true) to injuryStatus readers.
-    injuryStatus: { type: "none", severity: "none", weeksRemaining: 0 },
+    // Entity patches deep-merge at resolution, so the cleared shape must
+    // write EVERY field — omitted optionals (isInjured, location,
+    // weeksToHeal) would survive from the injured base object.
+    injuryStatus: {
+      type: "none",
+      isInjured: false,
+      severity: "none",
+      location: undefined,
+      weeksRemaining: 0,
+      weeksToHeal: undefined,
+    },
     injury: undefined,
   });
 
