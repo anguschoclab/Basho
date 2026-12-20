@@ -1,6 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-// @ts-expect-error -- Test file global mock: calculatePerceivedStats is not typed on global
-global.calculatePerceivedStats = vi.fn(() => ({ strength: "Dominant" }));
+Object.assign(globalThis, { calculatePerceivedStats: vi.fn(() => ({ strength: "Dominant" })) });
 vi.mock("@/engine/events/events", () => ({
   queryEvents: vi.fn(
     (world: { narrative: { events?: { log?: Array<{ type?: string }> } } }) =>

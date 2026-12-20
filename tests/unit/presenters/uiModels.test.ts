@@ -1,6 +1,5 @@
 import { vi } from "vitest";
-// @ts-expect-error -- Test file global mock: calculatePerceivedStats is not typed on global
-global.calculatePerceivedStats = vi.fn(() => ({ power: "Dominant" }));
+Object.assign(globalThis, { calculatePerceivedStats: vi.fn(() => ({ power: "Dominant" })) });
 import { describe, it, expect } from "vitest";
 import { projectHeya } from "@/presenters/projections/heyaUI";
 import { projectRikishi } from "@/presenters/rikishi";

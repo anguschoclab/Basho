@@ -4,7 +4,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { mockRikishi, makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
 
-function makeRikishi(id: string, opts?: Record<string, any>): Rikishi {
+function makeRikishi(id: string, opts?: Partial<Rikishi>): Rikishi {
   return mockRikishi(id, {
     shikona: `Rikishi ${id}`,
     careerWins: 10,

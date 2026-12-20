@@ -347,7 +347,7 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
       const culture = (heyaId ? w?.narrative.culture?.heyas?.[heyaId] : undefined);
       return {
         funds: heya?.funds,
-        payments: Object.values<any>(culture?.payments ?? {}).map((p) => p.amountYen),
+        payments: Object.values(culture?.payments ?? {}).map((p) => p.amountYen),
         // Birthday observances fire for every culture-tracked heya member — scope
         // the exactly-once assertion to the target person.
         birthdayEvents: (w?.narrative.events?.log ?? []).filter(

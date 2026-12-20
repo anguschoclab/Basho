@@ -16,6 +16,7 @@ import {
 import type { WorldState } from "@/engine/types/world";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import type { StateImpact } from "@/engine/core/StateImpact";
 
 function makeWorld(cash = 10_000_000): WorldState {
   return makeMockWorld({
@@ -30,7 +31,7 @@ function makeWorld(cash = 10_000_000): WorldState {
   });
 }
 
-function apply(world: WorldState, impacts: any[]): WorldState {
+function apply(world: WorldState, impacts: StateImpact[]): WorldState {
   return resolveImpacts(world, impacts);
 }
 

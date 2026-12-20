@@ -4,7 +4,7 @@ import { render, screen, cleanup } from "@testing-library/react";
 import { NPCAgentFeed } from "@/components/npc/NPCAgentFeed";
 import type { NPCAgentProjection } from "@/presenters/projections/npcAgentProjections";
 
-function makeProjection(decisions: any[] = []): NPCAgentProjection {
+function makeProjection(decisions: NPCAgentProjection["decisions"] = []): NPCAgentProjection {
   return {
     decisions,
     hasRecentActivity: decisions.length > 0,

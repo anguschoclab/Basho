@@ -4,7 +4,7 @@ import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import { ExhibitionInvitationsPanel } from "@/components/exhibition/ExhibitionInvitationsPanel";
 import type { ExhibitionProjection } from "@/presenters/projections/exhibitionProjections";
 
-function makeProjection(invitations: any[] = []): ExhibitionProjection {
+function makeProjection(invitations: ExhibitionProjection["invitations"] = []): ExhibitionProjection {
   return {
     invitations,
     hasInvitations: invitations.length > 0,
@@ -34,6 +34,7 @@ describe("ExhibitionInvitationsPanel", () => {
         region: "Mongolia",
         prestige: 85,
         expiresAtWeek: 10,
+        weeksRemaining: 9,
         prestigeLabel: "Prestigious",
       },
     ];
@@ -52,7 +53,7 @@ describe("ExhibitionInvitationsPanel", () => {
   it("calls onAccept when accept button is clicked", () => {
     const onAccept = vi.fn();
     const invitations = [
-      { id: "ex1", region: "Mongolia", prestige: 50, expiresAtWeek: 10, prestigeLabel: "Standard" },
+      { id: "ex1", region: "Mongolia", prestige: 50, expiresAtWeek: 10, weeksRemaining: 9, prestigeLabel: "Standard" },
     ];
     render(
       <ExhibitionInvitationsPanel
@@ -69,7 +70,7 @@ describe("ExhibitionInvitationsPanel", () => {
   it("calls onDecline when decline button is clicked", () => {
     const onDecline = vi.fn();
     const invitations = [
-      { id: "ex1", region: "Mongolia", prestige: 50, expiresAtWeek: 10, prestigeLabel: "Standard" },
+      { id: "ex1", region: "Mongolia", prestige: 50, expiresAtWeek: 10, weeksRemaining: 9, prestigeLabel: "Standard" },
     ];
     render(
       <ExhibitionInvitationsPanel
@@ -84,7 +85,7 @@ describe("ExhibitionInvitationsPanel", () => {
 
   it("disables accept button when no eligible rikishi", () => {
     const invitations = [
-      { id: "ex1", region: "Mongolia", prestige: 50, expiresAtWeek: 10, prestigeLabel: "Standard" },
+      { id: "ex1", region: "Mongolia", prestige: 50, expiresAtWeek: 10, weeksRemaining: 9, prestigeLabel: "Standard" },
     ];
     render(
       <ExhibitionInvitationsPanel

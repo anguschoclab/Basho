@@ -73,7 +73,7 @@ describe("computeHeyaPrestigeScore", () => {
   });
 
   it("capped at 100", () => {
-    const rikishi: any[] = [];
+    const rikishi: Rikishi[] = [];
     const rikishiMap = new Map();
     for (let i = 0; i < 4; i++) {
       const r = mockRikishi(`r${i}`, { rank: "yokozuna", division: "makuuchi" });

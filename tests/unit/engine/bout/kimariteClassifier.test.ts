@@ -353,7 +353,7 @@ describe("evaluateKimariteAttempt — push battle", () => {
       westMomentum: 5,
     });
 
-    const firstRng: any = { next: () => 0 }; // roll=0 → first applicable strategy wins
+    const firstRng: SeededRNG = scriptedRng([0]); // roll=0 → first applicable strategy wins
 
     const result = evaluateKimariteAttempt(east, west, push, null, st, firstRng);
 

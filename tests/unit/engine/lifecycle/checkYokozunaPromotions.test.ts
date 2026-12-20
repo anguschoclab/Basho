@@ -5,15 +5,16 @@ import { mockRikishi } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 import { makeMockWorld } from "@tests/unit/engine/utils";
 import type { Rank } from "@/engine/types/banzuke";
-import type { RikishiHistoryEntry } from "@/engine/history/historyIndex";
+import { createEmptyHistoryIndex, type RikishiHistoryEntry, type HistoryIndex } from "@/engine/history/historyIndex";
+import type { Rikishi } from "@/engine/types/rikishi";
 
 describe("checkYokozunaPromotions", () => {
   function createMockWorld(opts: {
     rikishiEntries: Array<{ id: string; rank?: Rank; heat?: number; history?: RikishiHistoryEntry[] }>;
     activeIds?: string[];
-    historyIndex?: any;
+    historyIndex?: HistoryIndex;
   }): WorldState {
-    const rikishi = new Map<string, any>();
+    const rikishi = new Map<string, Rikishi>();
     for (const entry of opts.rikishiEntries) {
       rikishi.set(
         entry.id,
@@ -26,10 +27,7 @@ describe("checkYokozunaPromotions", () => {
     }
     const activeRikishiIds = new Set(opts.activeIds ?? opts.rikishiEntries.map((e) => e.id));
 
-    const historyIndex = opts.historyIndex ?? {
-      version: "1.0.0",
-      rikishi: {} as Record<string, RikishiHistoryEntry[]>,
-    };
+    const historyIndex: HistoryIndex = opts.historyIndex ?? createEmptyHistoryIndex();
     // Fill in history from entries if not explicitly provided
     for (const entry of opts.rikishiEntries) {
       if (entry.history && !historyIndex.rikishi[entry.id]) {

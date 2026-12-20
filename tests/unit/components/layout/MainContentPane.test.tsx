@@ -4,7 +4,7 @@ import { MainContentPane } from "@/components/layout/MainContentPane";
 
 // Mock SubNavTabs to isolate MainContentPane logic
 vi.mock("@/components/layout/SubNavTabs", () => ({
-  SubNavTabs: ({ tabs, activeTab }: { tabs: any[]; activeTab?: string }) => (
+  SubNavTabs: ({ tabs, activeTab }: { tabs: Array<{ id: string; label: string; href: string }>; activeTab?: string }) => (
     <div data-testid="subnav-mock" data-tab-count={tabs.length} data-active-tab={activeTab ?? ""}>
       SubNav
     </div>

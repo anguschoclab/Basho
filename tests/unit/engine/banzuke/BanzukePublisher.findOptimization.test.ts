@@ -43,7 +43,7 @@ function makeWorldForPublish(
 function findLoggedEvents(
   impact: ReturnType<typeof publishBanzukeUpdate>,
   status: string
-): Array<{ data: any }> {
+): NonNullable<ReturnType<typeof publishBanzukeUpdate>["events"]> {
   return (impact.events ?? []).filter((e) => e.data?.status === status);
 }
 

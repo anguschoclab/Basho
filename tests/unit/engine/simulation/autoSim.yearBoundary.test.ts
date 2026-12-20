@@ -89,7 +89,7 @@ describe("nextBashoRecordId — unique history record ids", () => {
   });
 
   it("disambiguates repeatedly without colliding", () => {
-    const existing: any[] = [{ id: "hatsu-2026" }];
+    const existing: Array<{ id?: string }> = [{ id: "hatsu-2026" }];
     const id2 = nextBashoRecordId(existing, "hatsu", 2026);
     existing.push({ id: id2 });
     const id3 = nextBashoRecordId(existing, "hatsu", 2026);

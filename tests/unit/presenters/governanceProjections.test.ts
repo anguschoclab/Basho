@@ -195,10 +195,19 @@ describe("projectGomenfuda", () => {
     });
   }
 
-  function gomenfudaEvent(heyaId: string, year: number, rikishiId = "r1", reason = "injury"): any {
+  function gomenfudaEvent(heyaId: string, year: number, rikishiId = "r1", reason = "injury"): EngineEvent {
     return {
+      id: `ev-gomenfuda-${heyaId}-${rikishiId}`,
       type: "BASHO_STATUS",
       category: "discipline",
+      year,
+      week: 1,
+      phase: "basho_day",
+      importance: "major",
+      scope: "heya",
+      heyaId,
+      title: "Gomenfuda posted",
+      summary: "Gomenfuda posted",
       data: {
         status: "gomenfuda_posted",
         heyaId,

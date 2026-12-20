@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { addBookmark, removeBookmark } from "@/engine/bookmark/BookmarkService";
 import type { WorldState } from "@/engine/types/world";
 import { makeMockWorld } from "@tests/unit/engine/utils";
+import type { BookmarkEntry } from "@/engine/types/world";
 
 function makeWorld(): WorldState {
   return makeMockWorld({
@@ -14,7 +15,7 @@ function makeWorld(): WorldState {
   });
 }
 
-function getBookmarksFromImpact(impact: { recruitmentUpdates?: any }): any[] {
+function getBookmarksFromImpact(impact: { recruitmentUpdates?: { playerKnowledge?: { bookmarks?: BookmarkEntry[] } } }): BookmarkEntry[] {
   return impact.recruitmentUpdates?.playerKnowledge?.bookmarks ?? [];
 }
 

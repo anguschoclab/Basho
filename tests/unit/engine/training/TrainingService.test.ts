@@ -67,7 +67,7 @@ describe("TrainingService.applyWeeklyTraining", () => {
     rikishiMap.set("r-player", pr);
     rikishiMap.set("r-npc", nr);
 
-    const heyasMap = new Map<string, any>();
+    const heyasMap = new Map<string, Heya>();
     heyasMap.set("heya-player", makeHeya("heya-player"));
     heyasMap.set("heya-npc", makeHeya("heya-npc"));
 
