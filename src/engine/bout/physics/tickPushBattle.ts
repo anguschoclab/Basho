@@ -26,6 +26,7 @@ import {
   CLINCH_FORCE_DIFF_MAX,
   CLINCH_BELT_PREF_SCALE,
   DEFAULT_BELT_BIAS,
+  CLINCH_EDGE_DIAG_X,
 } from "@/constants/engine/physics";
 import { initBeltBattle } from "@/engine/bout/boutGrip";
 import { EDGE_THRESHOLD } from "@/engine/types/combat-spatial";
@@ -305,7 +306,7 @@ function resolvePushOutcome(
     // D13 measurement-only: does the clinch conversion swallow battles that
     // were about to reach the rope? (finding C — clinch-at-edge conversion)
     const maxFoot = Math.max(Math.abs(push.eastLeadFoot), Math.abs(push.westLeadFoot));
-    bumpEndingDiag(maxFoot >= 2.8 ? "clinch_at_edge" : "clinch_center");
+    bumpEndingDiag(maxFoot >= CLINCH_EDGE_DIAG_X ? "clinch_at_edge" : "clinch_center");
     boutLog.push({
       phase: "engagement",
       clock: st.tick * CLOCK_MULTIPLIER,

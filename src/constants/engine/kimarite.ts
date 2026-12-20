@@ -93,7 +93,7 @@ export const DIFFICULTY_SCALE = 10;
  * threshold, so those conditions could never fire in live play. Physical
  * truth: the pulldown victim is caught by their own committed momentum —
  * the momentum itself is the overextension. */
-export const PULLDOWN_OVERCOMMIT_MOMENTUM = 0.3;
+export const PULLDOWN_OVERCOMMIT_MOMENTUM = 0.5;
 
 /** D13 live-band victim-lean gate for push-down techniques (oshitaoshi):
  * balance() = 100 - |cog| x 200, so 65 corresponds to |cog| ~0.175 — the
@@ -101,6 +101,131 @@ export const PULLDOWN_OVERCOMMIT_MOMENTUM = 0.3;
  * balance<=0 gate required |cog| >= 0.5, two-plus times beyond the collapse
  * threshold, and could never fire in live play. */
 export const PUSHDOWN_VICTIM_LEAN_BALANCE = 65;
+
+/** D13 victim-lean gate scale correction. The balance() helper is
+ * 100 - |cog| x 200 and bodies collapse at |cog| ~0.175-0.25 (footSpread/2),
+ * i.e. balance ~50-65 at the fall. The legacy gates (<=0, or the kake ladder
+ * 40/35/30/25/20) all required the victim already past collapse — dead
+ * conditions that made the entire mid-fight throw/trip attempt system
+ * unselectable, leaving terminal classification as the only producer.
+ * Live-band values: victims pass through this window on their way to the
+ * collapse or the rope, so technique attempts can fire while the victim is
+ * visibly leaning but still standing. */
+export const VICTIM_LEAN_BALANCE = 70;
+
+/** Kake (leg-trip) graduated victim-lean ladder, rescaled into the live band
+ * preserving the original strictness ordering: basic picks need only a
+ * moderate lean; rare trips require the victim deep over their base. */
+export const KAKE_LEAN_BASIC = 75;
+export const KAKE_LEAN_STANDARD = 72;
+export const KAKE_LEAN_ADVANCED = 68;
+export const KAKE_LEAN_RARE = 64;
+export const KAKE_LEAN_EXTREME = 60;
+
+/** Winner-self desperation gate for sorite (backward-bending sacrifice
+ * throws): the thrower is genuinely being beaten — leaning near their own
+ * collapse — and sacrifices posture for the throw. The legacy desperation
+ * threshold (balance < 20, cog 0.4) was past collapse and dead. */
+export const DESPERATION_BALANCE = 60;
+
+/** Scale multiplier converting fractional real-world frequency targets
+ * (0.07 = 7%) into integer-weight units for the weighted strategy draw. */
+export const KIMARITE_FREQUENCY_WEIGHT_SCALE = 10000;
+
+/** Fallback stat value when a rikishi lacks an explicit combat stat —
+ * population-average competence. */
+export const KIMARITE_DEFAULT_STAT = 50;
+
+// ─────────────────────────────────────────
+// Strategy condition thresholds (D13 extraction)
+// ─────────────────────────────────────────
+
+/** Near-edge band (m of edge distance) inside which a fighter counts as
+ * atEdge for technique conditions — matches the okuridashi/rear-push window. */
+export const KIMARITE_AT_EDGE_BAND_M = 2.0;
+
+/** Balance-scale shaping: balance() = BASE - |cog| x COG_SCALE, clamped at 0.
+ * Collapse physics puts the fall at balance ~50-65. */
+export const KIMARITE_BALANCE_BASE = 100;
+export const KIMARITE_BALANCE_COG_SCALE = 200;
+
+/** Lateral engagement thresholds (m): off-axis beyond the first, significantly
+ * displaced beyond the second. */
+export const KIMARITE_OFF_AXIS_LATERAL_M = 0.2;
+export const KIMARITE_LATERAL_SIGNIFICANT_M = 0.4;
+
+/** Angular-authority magnitude above which a fighter counts as rotating. */
+export const KIMARITE_ROTATING_ANGULAR_THRESHOLD = 0.005;
+
+/** Power requirement tiers for stat-gated techniques. */
+export const KIMARITE_POWER_TIER_LOW = 65;
+export const KIMARITE_POWER_TIER_MID = 70;
+export const KIMARITE_POWER_TIER_HIGH = 75;
+export const KIMARITE_POWER_TIER_ELITE = 80;
+export const KIMARITE_POWER_TIER_FLOOR = 60;
+export const KIMARITE_POWER_TIER_MINIMAL = 55;
+
+/** Victim power below this counts as physically overmatched for power-mismatch
+ * techniques (mitokorozeme etc.). */
+export const KIMARITE_POWER_VICTIM_WEAK = 40;
+
+// ─────────────────────────────────────────
+// Terminal classification tuning (D13 extraction)
+// ─────────────────────────────────────────
+
+/** Fallback frequency weight for techniques missing from the targets table —
+ * near-zero so untargeted exotics appear only when nothing else applies. */
+export const TERMINAL_FALLBACK_WEIGHT = 0.0001;
+
+/** Grip-class plausibility multipliers in belt-fall classification: how
+ * strongly the winner's grip biases the throw family draw. */
+export const GRIP_UWATE_UWATENAGE_MULT = 2.2;
+export const GRIP_UWATE_DASHINAGE_MULT = 1.8;
+export const GRIP_UWATE_SUKUINAGE_MULT = 1.8;
+export const GRIP_UWATE_SHITATE_MULT = 0.4;
+export const GRIP_SHITATE_SHITATENAGE_MULT = 2.0;
+export const GRIP_SHITATE_DASHINAGE_MULT = 1.8;
+export const GRIP_SHITATE_HINERI_MULT = 1.8;
+export const GRIP_SHITATE_UWATE_MULT = 0.5;
+export const GRIP_MOROZASHI_UWATENAGE_MULT = 1.6;
+export const GRIP_MOROZASHI_SHITATENAGE_MULT = 1.3;
+export const GRIP_MOROZASHI_YORITAOSHI_MULT = 1.4;
+
+/** Desperation-tail boosts: sorite unicorns register as occasional real
+ * outcomes rather than never-seen entries; utchari is mostly a desperation
+ * counter at the rope. */
+export const SORI_DESPERATION_BOOST = 8;
+export const UTCHARI_DESPERATION_BOOST = 30;
+
+/** Stamina requirement tiers (victim exhausted / winner enduring). */
+export const KIMARITE_STAMINA_TIER_LOW = 25;
+export const KIMARITE_STAMINA_TIER_MID = 50;
+
+/** Torque differential above which the winner's grip dominance enables
+ * torque-driven throws. */
+export const KIMARITE_TORQUE_DOMINANCE_THRESHOLD = 20;
+
+/** Winner lead-foot ring position (m) gates for force-out techniques — the
+ * winner must be driving forward through the center, not already at the rope. */
+export const KIMARITE_OSHIDASHI_WINNER_MAX_X = 3.5;
+export const KIMARITE_TSUKIDASHI_WINNER_MAX_X = 3.8;
+export const KIMARITE_FORCEOUT_WINNER_MAX_X = 4.0;
+
+/** Victim forward-lean confirmation (cog offset, m) for techniques that
+ * specifically exploit a victim already tipping forward. */
+export const KIMARITE_VICTIM_FORWARD_LEAN_COG = 0.15;
+export const KIMARITE_VICTIM_FORWARD_LEAN_COG_LIGHT = 0.12;
+export const KIMARITE_VICTIM_FORWARD_LEAN_COG_DEEP = 0.18;
+
+/** Sorite (sacrifice-throw) windows: victim edge distance within which the
+ * backward-bending finish can reach the rope, and the victim momentum
+ * magnitude required for the counter-family sorite. */
+export const KIMARITE_SORITE_VICTIM_EDGE_M = 5;
+export const KIMARITE_SORITE_OVERCOMMIT_MOMENTUM = 4;
+
+/** Utchari attempt window: winner edge distance (m) — backed almost onto the
+ * straw — for the pivot-reversal attempt. */
+export const KIMARITE_UTCHARI_WINNER_EDGE_M = 0.5;
 
 /**
  * Per-tick chance that an eligible mid-fight kimarite attempt is actually

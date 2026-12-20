@@ -293,11 +293,44 @@ export const EDGE_ESCAPE_TICK_CAP = 0.5;
  * a pivot-and-scramble rather than a full reset. */
 export const EDGE_ESCAPE_INWARD_POSITION = 1.8;
 
+/** D13 pivot development rate shaping: rotation rate scales with defender
+ * technique+balance around this base — composure floor for even average
+ * defenders at the rope. */
+export const EDGE_PIVOT_STAT_BASE = 0.5;
+
+/** D13 divisor normalizing (technique+balance) into the pivot-rate scaling —
+ * at 100/100 stats the stat term adds 0.5 on top of the base. */
+export const EDGE_PIVOT_STAT_DIVISOR = 400;
+
+/** D13 rope dig-in quality shaping: balance+mentality determine how much of
+ * the defender's force resists toe progression — composure at the rope. */
+export const EDGE_DIGIN_STAT_BASE = 0.5;
+export const EDGE_DIGIN_STAT_DIVISOR = 200;
+
+/** D13 angular escape power shaping: escape force scales from half the
+ * defender's available force (no rotation) up to base+scale (full pivot) —
+ * the pivot-redirects-force amplification curve. */
+export const EDGE_ESCAPE_POWER_BASE = 0.5;
+export const EDGE_ESCAPE_POWER_PIVOT_SCALE = 0.7;
+
+/** Edge-finishing body-type modifier cap sharing — thin lower body weakens
+ * drive-through authority at the rope, strong lower body reinforces it. */
+export const EDGE_FINISH_BONUS_SIGN_SHARE = 0.75;
+
 /** D13 ring-axis position (m) beyond which a belt-fall winner counts as
  * backing over the tawara themselves — the edge-desperation gate for the
  * reversal tail. The legacy gate opened at 2.275m (mid-ring); reversals are
  * physically rope phenomena, so the threshold sits inside the near-edge band. */
 export const EDGE_DESPERATION_FOOT_THRESHOLD = 3.0;
+
+/** D13 plan-operational near-edge boundary (m): force-out attempts resolved
+ * with the loser inside this ring-axis position count as rope-region endings
+ * for geometry-aware edge involvement. 2.55 = boundary 4.55 minus the 2.0m
+ * near-edge band the kimarite strategy geometry uses. */
+export const NEAR_EDGE_MEASUREMENT_X = 2.55;
+
+/** Clinch-position diagnostic boundary (m) between center and edge clinches. */
+export const CLINCH_EDGE_DIAG_X = 2.8;
 
 /**
  * Deadlock-breaker drift. A perfectly symmetric belt clinch is a stable

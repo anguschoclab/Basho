@@ -25,7 +25,9 @@ import type {
   PushBattleState,
   BeltBattleState,
 } from "@/engine/types/combat-spatial";
-import { LATERAL_MAX_OFFSET, LATERAL_RESTORING_DECAY, BOUT_FATIGUE_MULTIPLIER, MIN_FORCE_AFTER_FATIGUE, FATIGUE_PENALTY_PER_POINT } from "@/constants/engine/physics";
+import { LATERAL_MAX_OFFSET, LATERAL_RESTORING_DECAY, BOUT_FATIGUE_MULTIPLIER, MIN_FORCE_AFTER_FATIGUE, FATIGUE_PENALTY_PER_POINT,
+  NEAR_EDGE_MEASUREMENT_X,
+} from "@/constants/engine/physics";
 import { evaluateKimariteAttempt } from "@/engine/bout/kimariteClassifier";
 import { getKimarite } from "@/engine/bout/kimarite/kimariteRegistry";
 import { EDGE_THRESHOLD } from "@/engine/types/combat-spatial";
@@ -118,7 +120,7 @@ export function rollKimariteAttempt(
         // boundary per strategy-condition geometry): force-out attempts in the
         // rope region count as edge-involved endings for the D13 acceptance
         // metric even when they resolve before literal crossing.
-        if (loserFoot > 2.55) bumpEndingDiag("attempt_forceout_nearedge");
+        if (loserFoot > NEAR_EDGE_MEASUREMENT_X) bumpEndingDiag("attempt_forceout_nearedge");
         if (loserFoot >= EDGE_THRESHOLD) bumpEndingDiag("attempt_forceout_nearedge_crossed");
       }
       return { winner: attempt.side, kimarite: attempt.technique };

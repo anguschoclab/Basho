@@ -30,6 +30,13 @@ import {
   EDGE_FINISH_BMI_PIVOT,
   EDGE_FINISH_BONUS_SCALE,
   EDGE_FINISH_MAX_BONUS,
+  EDGE_PIVOT_STAT_BASE,
+  EDGE_PIVOT_STAT_DIVISOR,
+  EDGE_DIGIN_STAT_BASE,
+  EDGE_DIGIN_STAT_DIVISOR,
+  EDGE_ESCAPE_POWER_BASE,
+  EDGE_ESCAPE_POWER_PIVOT_SCALE,
+  EDGE_FINISH_BONUS_SIGN_SHARE,
 } from "@/constants/engine/physics";
 import { EDGE_THRESHOLD } from "@/engine/types/combat-spatial";
 import type {
@@ -145,7 +152,7 @@ export function tickEdgeCrisis(
   const pivotRate =
     ANGULAR_MAX_VELOCITY *
     EDGE_PIVOT_RATE_SCALE *
-    (0.5 + (stat(defenderR, "technique") + stat(defenderR, "balance")) / 400);
+    (EDGE_PIVOT_STAT_BASE + (stat(defenderR, "technique") + stat(defenderR, "balance")) / EDGE_PIVOT_STAT_DIVISOR);
   const pivotSign = defenderBody.facingAngle < 0 ? -1 : 1;
   defenderBody.facingAngle = Math.max(
     -PIVOT_ANGLE_CAP,
@@ -164,7 +171,7 @@ export function tickEdgeCrisis(
     (1 + EDGE_PRESSURE_ESCALATION * (crisis.ticksInCrisis - 1));
   const defenderForce =
     crisis.escapeForceAvailable * fatigueForcePenalty(defenderR, defenderBody.boutFatigue);
-  const digInQuality = 0.5 + (stat(defenderR, "balance") + stat(defenderR, "mental")) / 200;
+  const digInQuality = EDGE_DIGIN_STAT_BASE + (stat(defenderR, "balance") + stat(defenderR, "mental")) / EDGE_DIGIN_STAT_DIVISOR;
 
   const pressureIncrease =
     attackerPressure * CRISIS_PRESSURE_MULTIPLIER +
@@ -329,13 +336,13 @@ export function deriveEdgeFinishBonus(rikishi: Rikishi): number {
   if (explicit !== undefined) return explicit;
   switch (rikishi.bodyType) {
     case "lanky":
-      return -EDGE_FINISH_MAX_BONUS * 0.75;
+      return -EDGE_FINISH_MAX_BONUS * EDGE_FINISH_BONUS_SIGN_SHARE;
     case "tower":
       return -EDGE_FINISH_MAX_BONUS / 3;
     case "compact":
       return EDGE_FINISH_MAX_BONUS / 3;
     case "barrel":
-      return EDGE_FINISH_MAX_BONUS * 0.75;
+      return EDGE_FINISH_MAX_BONUS * EDGE_FINISH_BONUS_SIGN_SHARE;
     default:
       break;
   }
@@ -376,7 +383,7 @@ function evaluateEscape(
   // momentum-vs-angular mismatch that made escapes mathematically impossible.
   const pivotFactor = Math.min(1, Math.abs(defender.facingAngle) / UTCHARI_PIVOT_THRESHOLD);
   const angularEscapePower =
-    defenderForce * (0.5 + 0.7 * pivotFactor) * (1 + edgeEscapeBonus);
+    defenderForce * (EDGE_ESCAPE_POWER_BASE + EDGE_ESCAPE_POWER_PIVOT_SCALE * pivotFactor) * (1 + edgeEscapeBonus);
   // W P: the NON-crisis (attacker) side's body type decides how much pressure
   // actually converts into finishing force at the tawara — thin-legged frames
   // bleed pressure and let the defender slip out.

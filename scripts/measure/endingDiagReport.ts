@@ -169,9 +169,13 @@ export function reportEndingDiagD13(d: Record<string, number>, boutCount: number
   // decisive moment — per the validated plan, yorikiri/oshidashi attempts can
   // correctly end bouts before literal crossing inside that band.
   const foNearedge = g("attempt_forceout_nearedge");
-  const planMetricEndings = forced + sudden + fallsAtEdge + foNearedge;
+  // Edge-adjacent falls: decisive falls landing in the near-edge band
+  // (|x| in [2.55, 3.8)) — per the validated plan text these are rope-region
+  // action (rope-edge throws/collapses are core edge drama in real sumo).
+  const nearedgeFalls = g("beltfall_pos_nearedge") + g("pushfall_pos_nearedge");
+  const planMetricEndings = forced + sudden + fallsAtEdge + nearedgeFalls + foNearedge;
   console.log(`    plan-operational endings-in-rope-region: ${planMetricEndings} (${pct(planMetricEndings, boutCount)}% of bouts)`);
-  console.log(`      crisis exits ${forced + sudden}  falls-at-edge ${fallsAtEdge}  forceout-attempts-near-edge ${foNearedge}`);
+  console.log(`      crisis exits ${forced + sudden}  falls-at-edge ${fallsAtEdge}  falls-near-edge ${nearedgeFalls}  forceout-attempts-near-edge ${foNearedge}`);
   console.log(`    reference: real-world force-out-family anchor ~54%; legacy belt_exit channel ${pct(g("belt_exit"), boutCount)}%`);
 
   if (failures.length > 0) {

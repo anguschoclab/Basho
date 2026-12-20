@@ -18,12 +18,28 @@
 import type { SeededRNG } from "@/engine/core/rng";
 import type { KimariteId } from "@/engine/types/combat";
 import { KIMARITE_FREQUENCY_TARGETS } from "@/constants/engine/kimariteFrequencies";
+import {
+  TERMINAL_FALLBACK_WEIGHT,
+  GRIP_UWATE_UWATENAGE_MULT,
+  GRIP_UWATE_DASHINAGE_MULT,
+  GRIP_UWATE_SUKUINAGE_MULT,
+  GRIP_UWATE_SHITATE_MULT,
+  GRIP_SHITATE_SHITATENAGE_MULT,
+  GRIP_SHITATE_DASHINAGE_MULT,
+  GRIP_SHITATE_HINERI_MULT,
+  GRIP_SHITATE_UWATE_MULT,
+  GRIP_MOROZASHI_UWATENAGE_MULT,
+  GRIP_MOROZASHI_SHITATENAGE_MULT,
+  GRIP_MOROZASHI_YORITAOSHI_MULT,
+  SORI_DESPERATION_BOOST,
+  UTCHARI_DESPERATION_BOOST,
+} from "@/constants/engine/kimarite";
 import { bumpEndingDiag } from "@/engine/bout/boutEndingDiag";
 
 /** A candidate technique and a plausibility multiplier on its real share. */
 type Candidate = [KimariteId, number];
 
-const w = (id: string) => KIMARITE_FREQUENCY_TARGETS[id] ?? 0.0001;
+const w = (id: string) => KIMARITE_FREQUENCY_TARGETS[id] ?? TERMINAL_FALLBACK_WEIGHT;
 
 /**
  * Push-side boundary exits: force-outs and thrust-outs dominate; slap-outs
@@ -246,22 +262,22 @@ export function classifyBeltFallKimariteV2(
 ): KimariteId {
   const extra = new Map<string, number>();
   if (winnerGrip === "uwate") {
-    extra.set("uwatenage", 2.2);
-    extra.set("sukuinage", 1.8);
-    extra.set("uwatedashinage", 1.8);
-    extra.set("shitatenage", 0.4);
-    extra.set("shitatedashinage", 0.4);
-    extra.set("shitatehineri", 0.4);
+    extra.set("uwatenage", GRIP_UWATE_UWATENAGE_MULT);
+    extra.set("sukuinage", GRIP_UWATE_SUKUINAGE_MULT);
+    extra.set("uwatedashinage", GRIP_UWATE_DASHINAGE_MULT);
+    extra.set("shitatenage", GRIP_UWATE_SHITATE_MULT);
+    extra.set("shitatedashinage", GRIP_UWATE_SHITATE_MULT);
+    extra.set("shitatehineri", GRIP_UWATE_SHITATE_MULT);
   } else if (winnerGrip === "shitate") {
-    extra.set("shitatenage", 2.0);
-    extra.set("shitatedashinage", 1.8);
-    extra.set("shitatehineri", 1.8);
-    extra.set("uwatenage", 0.5);
-    extra.set("sukuinage", 0.5);
+    extra.set("shitatenage", GRIP_SHITATE_SHITATENAGE_MULT);
+    extra.set("shitatedashinage", GRIP_SHITATE_DASHINAGE_MULT);
+    extra.set("shitatehineri", GRIP_SHITATE_HINERI_MULT);
+    extra.set("uwatenage", GRIP_SHITATE_UWATE_MULT);
+    extra.set("sukuinage", GRIP_SHITATE_UWATE_MULT);
   } else if (winnerGrip === "morozashi") {
-    extra.set("uwatenage", 1.6);
-    extra.set("shitatenage", 1.3);
-    extra.set("yoritaoshi", 1.4);
+    extra.set("uwatenage", GRIP_MOROZASHI_UWATENAGE_MULT);
+    extra.set("shitatenage", GRIP_MOROZASHI_SHITATENAGE_MULT);
+    extra.set("yoritaoshi", GRIP_MOROZASHI_YORITAOSHI_MULT);
   }
 
   // D13: the two desperation tails are gated by their physical cause.
@@ -275,11 +291,11 @@ export function classifyBeltFallKimariteV2(
     ? [...BELT_FALL_CANDIDATES, ...DESPERATE_FALL_EXTRA]
     : BELT_FALL_CANDIDATES;
   if (postureDesperate) {
-    for (const [id] of SORI_FALL_CANDIDATES) extra.set(id, 8);
+    for (const [id] of SORI_FALL_CANDIDATES) extra.set(id, SORI_DESPERATION_BOOST);
   }
   if (edgeDesperate) {
     // utchari — the edge-reversal — is mostly a desperation counter.
-    extra.set("utchari", 30);
+    extra.set("utchari", UTCHARI_DESPERATION_BOOST);
   }
   bumpEndingDiag("belt_fall");
   return pickTerminalKimarite(rng, candidates, extra);

@@ -42,6 +42,9 @@ function makeBody(overrides: Partial<PhysicalBody> = {}): PhysicalBody {
   };
 }
 
+// Note: velocityX: 0.1 in force-out fixtures is deliberate — a controlled
+// drive below PULLDOWN_OVERCOMMIT_MOMENTUM keeps the pulldown counter-window
+// physically closed so the force-out selection is what the draw isolates.
 function makeEngineState(
   eastOverrides: Partial<PhysicalBody> = {},
   westOverrides: Partial<PhysicalBody> = {},
@@ -115,7 +118,7 @@ describe("evaluateKimariteAttempt — edge conditions", () => {
     const east = mockRikishi("r1");
     const west = mockRikishi("r2");
     // East near edge (positive side), west has uwate attacking with forward momentum
-    const st = makeEngineState({ leadingFootX: 4.0 }, { leadingFootX: -0.7, velocityX: 2 });
+    const st = makeEngineState({ leadingFootX: 4.0 }, { leadingFootX: -0.7, velocityX: 0.1 });
     const belt = makeBeltState({ westGripClass: "uwate", eastGripClass: "none" });
 
     const result = evaluateKimariteAttempt(east, west, null, belt, st, mockRng);
@@ -131,7 +134,7 @@ describe("evaluateKimariteAttempt — edge conditions", () => {
     const east = mockRikishi("r1");
     const west = mockRikishi("r2");
     // West attacks east near east edge — morozashi grip, west pushing forward
-    const st = makeEngineState({ leadingFootX: 4.0 }, { leadingFootX: -0.7, velocityX: 2 });
+    const st = makeEngineState({ leadingFootX: 4.0 }, { leadingFootX: -0.7, velocityX: 0.1 });
     const belt = makeBeltState({ westGripClass: "morozashi", eastGripClass: "none" });
 
     const result = evaluateKimariteAttempt(east, west, null, belt, st, mockRng);
@@ -145,7 +148,7 @@ describe("evaluateKimariteAttempt — edge conditions", () => {
     const east = mockRikishi("r1");
     const west = mockRikishi("r2");
     // East near edge, west pushing forward (no grip)
-    const st = makeEngineState({ leadingFootX: 4.1 }, { leadingFootX: -0.7, velocityX: 2 });
+    const st = makeEngineState({ leadingFootX: 4.1 }, { leadingFootX: -0.7, velocityX: 0.1 });
     const belt = makeBeltState({ eastGripClass: "none", westGripClass: "none" });
 
     const result = evaluateKimariteAttempt(east, west, null, belt, st, mockRng);
@@ -237,7 +240,7 @@ describe("evaluateKimariteAttempt — belt battle", () => {
     const east = mockRikishi("r1");
     const west = mockRikishi("r2");
     // East near edge, west has uwate + forward velocity
-    const st = makeEngineState({ leadingFootX: 3.6 }, { leadingFootX: -0.7, velocityX: 2 });
+    const st = makeEngineState({ leadingFootX: 3.6 }, { leadingFootX: -0.7, velocityX: 0.1 });
     const belt = makeBeltState({
       eastGripClass: "none",
       westGripClass: "uwate",
@@ -370,9 +373,13 @@ describe("evaluateKimariteAttempt — push battle", () => {
     // Isolate tsukidashi under real-share weighting:
     //   - east leadingFootX = 3.6 excludes oshidashi (winner lead < 3.5)
     //   - west velocityX > 0 excludes okuridashi (needs loser momentum ≤ 0)
+    // Controlled momenta (|v| < PULLDOWN_OVERCOMMIT_MOMENTUM on both sides)
+    // keep the pulldown counter-window physically closed — a hard-driving
+    // attacker is legitimately hatakikomi-vulnerable, which is what the
+    // unadjusted fixture selected.
     const st = makeEngineState(
-      { velocityX: -5, leadingFootX: 3.6 },
-      { leadingFootX: -3.8, velocityX: 1 }
+      { velocityX: -0.1, leadingFootX: 3.6 },
+      { leadingFootX: -3.8, velocityX: 0.1 }
     ); // west near edge
     const push = makePushState({
       contestLine: 3.0,
@@ -424,7 +431,7 @@ describe("evaluateKimariteAttempt — priority ordering", () => {
     const east = mockRikishi("r1");
     const west = mockRikishi("r2");
     // East near edge AND west has uwate pushing forward
-    const st = makeEngineState({ leadingFootX: 4.1 }, { leadingFootX: -0.7, velocityX: 2 });
+    const st = makeEngineState({ leadingFootX: 4.1 }, { leadingFootX: -0.7, velocityX: 0.1 });
     const belt = makeBeltState({
       westGripClass: "uwate",
       eastGripClass: "none",
@@ -448,7 +455,7 @@ describe("evaluateKimariteAttempt — result shape", () => {
     const east = mockRikishi("r1");
     const west = mockRikishi("r2");
     // East near edge, west pushing with uwate
-    const st = makeEngineState({ leadingFootX: 4.0 }, { leadingFootX: -0.7, velocityX: 2 });
+    const st = makeEngineState({ leadingFootX: 4.0 }, { leadingFootX: -0.7, velocityX: 0.1 });
     const belt = makeBeltState({ westGripClass: "uwate", eastGripClass: "none" });
 
     const result = evaluateKimariteAttempt(east, west, null, belt, st, mockRng);

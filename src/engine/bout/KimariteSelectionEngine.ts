@@ -36,6 +36,8 @@ import {
   DEFAULT_DIFFICULTY,
   DIFFICULTY_SCALE,
   KIMARITE_MIDFIGHT_ATTEMPT_RATE,
+  KIMARITE_FREQUENCY_WEIGHT_SCALE,
+  KIMARITE_DEFAULT_STAT,
 } from "@/constants/engine/kimarite";
 
 type KimariteMeta = { tone: string; drift: Record<string, number> };
@@ -61,7 +63,7 @@ function weightStrategies(
 ): { weighted: { strategy: KimariteStrategy; weight: number }[]; totalWeight: number } {
   let totalWeight = 0;
   const weighted = applicable.map((s) => {
-    let weight = (KIMARITE_FREQUENCY_TARGETS[s.id] ?? 0) * 10000;
+    let weight = (KIMARITE_FREQUENCY_TARGETS[s.id] ?? 0) * KIMARITE_FREQUENCY_WEIGHT_SCALE;
     if (weight <= 0) return { strategy: s, weight: 0 };
 
     // Division Biases (E2)
@@ -123,12 +125,12 @@ function weightStrategies(
     }
 
     // Opponent vulnerability weight (8.3): boost trip/sweep when opponent balance is low
-    const defenderBalance = defender.stats?.balance ?? 50;
+    const defenderBalance = defender.stats?.balance ?? KIMARITE_DEFAULT_STAT;
     if (tacticalFamily === "speed" && defenderBalance < LOW_BALANCE_THRESHOLD) {
       weight *= SPEED_LOW_BALANCE_BOOST;
     }
     // Boost push techniques when opponent technique is low (clumsy defender)
-    const defenderTech = defender.stats?.technique ?? 50;
+    const defenderTech = defender.stats?.technique ?? KIMARITE_DEFAULT_STAT;
     if (tacticalFamily === "push" && defenderTech < LOW_TECHNIQUE_THRESHOLD) {
       weight *= PUSH_LOW_TECH_BOOST;
     }
@@ -165,7 +167,7 @@ function computeSuccessProbability(
   selected: KimariteStrategy,
   division: Division | undefined
 ): number {
-  const attackerTech = attacker.stats?.technique ?? 50;
+  const attackerTech = attacker.stats?.technique ?? KIMARITE_DEFAULT_STAT;
   const difficulty = selected.difficulty || DEFAULT_DIFFICULTY;
 
   // Base probability: tech (0-100) vs difficulty (1-10) scaled to 10-100

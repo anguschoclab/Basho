@@ -44,7 +44,10 @@ exports[`shared kimarite-attempt sequencing — fixed seeds > pins the attempt/o
   },
   {
     "results": [
-      null,
+      {
+        "kimarite": "hatakikomi",
+        "winner": "west",
+      },
       null,
       null,
       null,
@@ -172,13 +175,13 @@ exports[`shared lateral integrate/clamp/decay — numeric outcomes > pins positi
     "wz": 0.36,
   },
   {
-    "evx": -0.7559278357450023,
+    "evx": -0.8647324201015819,
     "evz": 0,
-    "ex": -1.5381094657581384,
+    "ex": -1.572382909830461,
     "ez": 0,
-    "wvx": -0.7559278357450023,
-    "wvz": 0.4728,
-    "wx": -2.9381094657581377,
+    "wvx": -0.8647324201015819,
+    "wvz": 0.17279999999999998,
+    "wx": -2.9723829098304604,
     "wz": 0.36,
   },
 ]
