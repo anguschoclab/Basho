@@ -13,7 +13,7 @@ import type { Heya } from "@/engine/types/heya";
 import type { RetiredRikishiSummary,  CareerSnapshot } from "@/engine/types/history";
 import type { EngineEvent } from "@/engine/types/events";
 import type { Oyakata } from "@/engine/types/oyakata";
-import type { EngineStateV2, PhysicalBody, PushBattleState } from "@/engine/types/combat-spatial";
+import type { EngineStateV2, PhysicalBody, PushBattleState, BeltBattleState, EdgeCrisisState, HandGrip } from "@/engine/types/combat-spatial";
 import type { PerceptionSnapshot, RikishiPerception } from "@/engine/npc/perception";
 import type { TalentCandidate, TalentPoolType, TalentPoolWorldState } from "@/engine/types/talent";
 import type { HeyaBrandIdentity, KeshoMawashi, YokozunaTsuna } from "@/engine/types/keshoMawashi";
@@ -981,6 +981,53 @@ export function makePushBattleState(
     westLateral: 0,
     eastLateralMomentum: 0,
     westLateralMomentum: 0,
+    ...overrides,
+  };
+}
+
+/** makeBeltBattleState — canonical neutral belt-battle state (fresh standard grips, zero torque). */
+export function makeBeltBattleState(
+  overrides: Partial<BeltBattleState> = {}
+): BeltBattleState {
+  const freshGrip = (): HandGrip => ({
+    armReach: 0.08,
+    isInside: false,
+    leverArm: 0.24,
+    gripStrength: 1,
+    isBlocked: false,
+  });
+  return {
+    eastLeft: freshGrip(),
+    eastRight: freshGrip(),
+    westLeft: freshGrip(),
+    westRight: freshGrip(),
+    eastGripClass: "outside",
+    westGripClass: "outside",
+    eastDepth: "standard",
+    westDepth: "standard",
+    torqueEast: 0,
+    torqueWest: 0,
+    eastAngularAuthority: 0,
+    westAngularAuthority: 0,
+    ...overrides,
+  };
+}
+
+/** makeEdgeCrisisState — canonical neutral edge-crisis state (west defender at the rope). */
+export function makeEdgeCrisisState(
+  overrides: Partial<EdgeCrisisState> = {}
+): EdgeCrisisState {
+  return {
+    side: "west",
+    tawaraToePosition: 0,
+    tawaraBounceForce: 0,
+    escapeAngle: 0,
+    escapeForceAvailable: 50,
+    opponentPressureX: 50,
+    opponentPressureZ: 0,
+    recoveryProbability: 0,
+    ticksInCrisis: 0,
+    escaped: false,
     ...overrides,
   };
 }

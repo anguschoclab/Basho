@@ -4,6 +4,7 @@ import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { makeMockWorld, makeMockHeya, mockRikishi } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
+import type { NarrativeContext } from "@/engine/types/events";
 
 /**
  * WS1 — bare `builder.logEvent` calls must never reach the player as
@@ -38,7 +39,7 @@ function worldWithEntities(): WorldState {
       ["h-npc", makeMockHeya("h-npc", { name: "Nishonoseki" })],
       ["h-player", makeMockHeya("h-player", { name: "Isegahama" })],
     ]),
-    events: { version: "1.0.0", log: [], dedupe: {} } as never,
+    events: { version: "1.0.0", log: [], dedupe: {} },
   });
 }
 
@@ -725,7 +726,7 @@ const humanize = (t: string): string =>
     .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
     .join(" ");
 
-const OFFENDER_FIXTURES: ReadonlyArray<[string, Record<string, unknown>]> = [
+const OFFENDER_FIXTURES: ReadonlyArray<[string, NarrativeContext]> = [
   ["BOUT_RESOLVED", { winner: "Asanoyama", loser: "Kotonowaka", kimarite: "yorikiri" }],
   ["GOVERNANCE_RULING", { heyaId: "h-npc", incident: "welfare breach", reason: "repeated violations" }],
   ["MANAGEMENT_DECISION", { heyaId: "h-npc", archetype: "traditionalist", focus: "training" }],
@@ -757,7 +758,7 @@ describe("bare-title regression guard", () => {
     "$type never falls back to the bare humanized-type title",
     ({ type, data }) => {
       const world = worldWithEntities();
-      const p = presentEvent(world, type, data as never);
+      const p = presentEvent(world, type, data);
       expect(p, `${type} returned null presentation`).not.toBeNull();
       expect(p!.title).not.toBe(humanize(type));
     },
