@@ -151,10 +151,13 @@ describe("applyBoutResult edge-crisis metrics (PR #939)", () => {
       duration: 5,
       upset: false,
       isKinboshi: false,
+      // Production log shape: edge-crisis entries carry `side`, the rikishi
+      // IN crisis. Here the winner (east) escapes twice — the D13 side-aware
+      // counting credits only the winner's own escapes.
       log: [
-        { phase: "edge_crisis", data: { escaped: true } },
-        { phase: "edge_crisis", data: { escaped: true } },
-        { phase: "edge_crisis", data: { escaped: false } },
+        { phase: "edge_crisis", data: { escaped: true, side: "east" } },
+        { phase: "edge_crisis", data: { escaped: true, side: "east" } },
+        { phase: "edge_crisis", data: { escaped: false, side: "east" } },
         { phase: "tachiai", data: {} },
       ],
       kenshoEnvelopes: 0,

@@ -2,7 +2,6 @@ import type { Rikishi } from "@/engine/types/rikishi";
 import type { SpatialBoutContext, EngineStateV2 } from "@/engine/types/combat-spatial";
 import {
   PULLDOWN_OVERCOMMIT_MOMENTUM,
-  PUSHDOWN_VICTIM_LEAN_BALANCE,
   VICTIM_LEAN_BALANCE,
   KAKE_LEAN_BASIC,
   KAKE_LEAN_STANDARD,
@@ -36,6 +35,8 @@ import {
   KIMARITE_UTCHARI_WINNER_EDGE_M,
   OKURI_RETREAT_EXCEEDANCE_MARGIN,
   OKURI_RETREAT_VELOCITY_FLOOR,
+  OSHITAOSHI_VICTIM_LEAN_BALANCE,
+  HINERI_VICTIM_LEAN_BALANCE,
 } from "@/constants/engine/kimarite";
 import { TAWARA_RADIUS } from "@/engine/types/combat-spatial";
 
@@ -209,7 +210,7 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
       noBelt(ctx, wSide) &&
       isPusher(w) &&
       forwardMomentum(ctx, wSide) > 0 &&
-      balance(ctx, lSide) <= PUSHDOWN_VICTIM_LEAN_BALANCE &&
+      balance(ctx, lSide) <= OSHITAOSHI_VICTIM_LEAN_BALANCE &&
       nearCenter(ctx, lSide),
   },
   {
@@ -397,7 +398,7 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     category: "tokushu",
     weight: 15,
     condition: (_w, _l, ctx, _st, wSide, lSide) =>
-      atEdge(ctx, lSide) && balance(ctx, lSide) <= VICTIM_LEAN_BALANCE && noBelt(ctx, wSide),
+      atEdge(ctx, lSide) && balance(ctx, lSide) <= VICTIM_LEAN_BALANCE && noBelt(ctx, wSide) && backingOut(ctx, lSide, wSide),
   },
   {
     id: "waridashi",
@@ -719,7 +720,7 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     weight: 18,
     difficulty: 5,
     condition: (_w, _l, ctx, _st, _wSide, lSide) =>
-      overCommitting(ctx, lSide) && balance(ctx, lSide) <= VICTIM_LEAN_BALANCE && nearCenter(ctx, lSide),
+      overCommitting(ctx, lSide) && balance(ctx, lSide) <= HINERI_VICTIM_LEAN_BALANCE && nearCenter(ctx, lSide),
   },
   {
     id: "amiuchi",
@@ -729,7 +730,7 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     weight: 12,
     difficulty: 8,
     condition: (w, _l, ctx, _st, _wSide, lSide) =>
-      nearCenter(ctx, lSide) && balance(ctx, lSide) <= VICTIM_LEAN_BALANCE && w.style === "yotsu",
+      nearCenter(ctx, lSide) && balance(ctx, lSide) <= HINERI_VICTIM_LEAN_BALANCE && w.style === "yotsu",
   },
   {
     id: "kainahineri",
@@ -767,7 +768,7 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     category: "hineri",
     weight: 6,
     condition: (_w, _l, ctx, _st, _wSide, lSide) =>
-      overCommitting(ctx, lSide) && nearCenter(ctx, lSide) && balance(ctx, lSide) <= VICTIM_LEAN_BALANCE,
+      overCommitting(ctx, lSide) && nearCenter(ctx, lSide) && balance(ctx, lSide) <= HINERI_VICTIM_LEAN_BALANCE,
   },
   {
     id: "gasshohineri",
@@ -869,8 +870,8 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     category: "kake",
     weight: 30,
     difficulty: 5,
-    condition: (_w, l, ctx, _st, _wSide, lSide) =>
-      balance(ctx, lSide) < KAKE_LEAN_BASIC && l.stats.stamina < KIMARITE_STAMINA_TIER_MID && nearCenter(ctx, lSide),
+    condition: (_w, l, ctx, _st, wSide, lSide) =>
+      balance(ctx, lSide) < KAKE_LEAN_BASIC && l.stats.stamina < KIMARITE_STAMINA_TIER_MID && nearCenter(ctx, lSide) && hasBelt(ctx, wSide),
   },
   {
     id: "sotogake",

@@ -154,7 +154,6 @@ export const NARRATIVE_DEPTH_CHANGE_CHANCE = 0.3;
 export const NARRATIVE_TECHNIQUE_CHANCE = 0.15;
 
 /** Recovery probability threshold for low-recovery edge crisis narration */
-export const NARRATIVE_LOW_RECOVERY_THRESHOLD = 0.2;
 
 /** Toe position threshold for tawara drama narration */
 export const NARRATIVE_TAWARA_TOE_THRESHOLD = 0.6;

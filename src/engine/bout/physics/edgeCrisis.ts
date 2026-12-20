@@ -22,7 +22,8 @@ import {
   EDGE_ESCAPE_TICK_BASE,
   EDGE_ESCAPE_MARGIN_SCALE,
   EDGE_ESCAPE_TICK_CAP,
-  EDGE_CRISIS_RECOVERY_PROBABILITY,
+  EDGE_ESCAPE_COMPOSURE_BASE,
+  EDGE_ESCAPE_COMPOSURE_SCALE,
   EDGE_INJURY_RISK_MULT,
   EDGE_INJURY_RISK_THRESHOLD,
   EDGE_INJURY_SEVERITY_MODERATE,
@@ -46,7 +47,7 @@ import type {
   BeltBattleState,
   EdgeCrisisState,
 } from "@/engine/types/combat-spatial";
-import { tawaraBounceResistance, classifyEdgeExitKimarite } from "@/engine/bout/boutSpatial";
+import { classifyEdgeExitKimarite } from "@/engine/bout/boutSpatial";
 import { stat } from "@/engine/bout/boutUtils";
 import { accumulateBoutFatigue, fatigueForcePenalty } from "@/engine/bout/physics/battleShared";
 import {
@@ -101,9 +102,7 @@ export function buildEdgeCrisis(
     crisis: {
       side: crisisSide,
       ticksInCrisis: 0,
-      recoveryProbability: EDGE_CRISIS_RECOVERY_PROBABILITY,
       tawaraToePosition: initialToePos,
-      tawaraBounceForce: tawaraBounceResistance(initialToePos),
       escapeAngle,
       escapeForceAvailable: crisisSide === "east" ? push.eastForce : push.westForce,
       opponentPressureX: pressureX,
@@ -182,8 +181,6 @@ export function tickEdgeCrisis(
     Math.min(TOE_POSITION_MAX, crisis.tawaraToePosition + pressureIncrease - escapeResistance)
   );
 
-  const bounceForce = tawaraBounceResistance(crisis.tawaraToePosition);
-  crisis.tawaraBounceForce = bounceForce;
 
   // When fully past tawara, no more recovery possible
   if (crisis.tawaraToePosition >= TOE_POSITION_FORCED_OUT) {
@@ -205,7 +202,6 @@ export function tickEdgeCrisis(
       tawaraToePosition: crisis.tawaraToePosition,
       escapeAngle: crisis.escapeAngle,
       opponentPressureZ: crisis.opponentPressureZ,
-      tawaraBounceForce: bounceForce,
       ticksInCrisis: crisis.ticksInCrisis,
       controversial,
     },
@@ -403,9 +399,15 @@ function evaluateEscape(
   bumpEndingDiag(`crisis_margin_${diagMarginBucket(escapeMargin)}`);
   bumpEndingDiag(`crisis_escapepower_${diagPressureBucket(angularEscapePower)}`);
   const marginRatio = escapeMargin / Math.max(totalPressure, 1);
-  const perTickProbability =
+  const composureFactor =
+    EDGE_ESCAPE_COMPOSURE_BASE +
+    ((stat(defenderRikishi, "technique") + stat(defenderRikishi, "mental")) / 200) * EDGE_ESCAPE_COMPOSURE_SCALE;
+  const perTickProbability = Math.min(
+    EDGE_ESCAPE_TICK_CAP,
     pivotFactor *
-    Math.max(0, Math.min(EDGE_ESCAPE_TICK_CAP, EDGE_ESCAPE_TICK_BASE + marginRatio * EDGE_ESCAPE_MARGIN_SCALE));
+      composureFactor *
+      Math.max(0, EDGE_ESCAPE_TICK_BASE + marginRatio * EDGE_ESCAPE_MARGIN_SCALE)
+  );
   // No hard force gate: the pivot leverages the attacker's own drive, so even
   // an overmatched defender keeps a small nonzero chance once rotation
   // develops — that is exactly the utchari/reversal pathway. Deeply negative

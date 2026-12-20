@@ -37,12 +37,9 @@ import {
   COG_HEIGHT_FRACTION,
   BASE_FOOT_SPREAD,
   FOOT_SPREAD_BALANCE_VARIATION,
-  TOE_POSITION_EDGE_THRESHOLD,
-  EDGE_DISTANCE_AT_TOE,
   ARM_REACH_DEEP_THRESHOLD,
   MOMENTUM_THRESHOLD_OSHITAOSHI,
   VELOCITY_EDGE_EXIT_THRESHOLD,
-  TAWARA_BOUNCE_RESISTANCE_HEEL,
   OKURIDASHI_PRESSURE_Z_THRESHOLD,
   OKURITAOSHI_PRESSURE_Z_THRESHOLD,
   BOUT_FATIGUE_INSTABILITY_FACTOR,
@@ -84,12 +81,6 @@ export function isBodyFalling(body: PhysicalBody): boolean {
   return Math.abs(body.cogOffset) > maxOffset;
 }
 
-export function tawaraBounceResistance(toePos: number): number {
-  if (toePos < 0) return 0;
-  if (toePos < TOE_POSITION_EDGE_THRESHOLD) return EDGE_DISTANCE_AT_TOE;
-  if (toePos < 1.0) return TAWARA_BOUNCE_RESISTANCE_HEEL;
-  return 0;
-}
 
 export function deriveGripClass(left: HandGrip | null, right: HandGrip | null): GripClass {
   const insideCount = (left?.isInside ? 1 : 0) + (right?.isInside ? 1 : 0);

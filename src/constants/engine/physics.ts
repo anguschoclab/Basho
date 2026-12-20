@@ -98,10 +98,8 @@ export const BASE_FOOT_SPREAD = 0.35;
 export const FOOT_SPREAD_BALANCE_VARIATION = 0.15;
 
 /** Toe position threshold for edge */
-export const TOE_POSITION_EDGE_THRESHOLD = 0.5;
 
 /** Edge distance when at toe position (meters) */
-export const EDGE_DISTANCE_AT_TOE = 15.0;
 
 /** Velocity threshold for edge exit */
 export const VELOCITY_EDGE_EXIT_THRESHOLD = 0.5;
@@ -282,8 +280,20 @@ export const PIVOT_ANGLE_CAP = 0.6;
  * below certainty so even a fully developed pivot is a contest, not a gate —
  * the attacker reads and re-wraps. Sized so force-parity escapes are real but
  * rare (the spike measured automatic escapes as unphysical). */
-export const EDGE_ESCAPE_TICK_BASE = 0.28;
+export const EDGE_ESCAPE_TICK_BASE = 0.21;
 export const EDGE_ESCAPE_MARGIN_SCALE = 0.5;
+/** Escape execution-quality scaling — the per-tick escape probability
+ * multiplies by the defender's technique+mental composure through this
+ * base+scale pair. Validated defect: pre-repair, escape outcomes were
+ * statistically INERT to defender quality (99-vs-1 stat spreads produced
+ * identical escape counts in controlled fixtures) because pivot saturation
+ * within 1-2 ticks erased the only stat-dependent channel. Physical meaning:
+ * at the rope, composure is what converts a developed pivot into a clean
+ * escape — the desperate lunge of a panicking defender fails where the
+ * veteran's timed spin succeeds. */
+export const EDGE_ESCAPE_COMPOSURE_BASE = 0.55;
+export const EDGE_ESCAPE_COMPOSURE_SCALE = 0.9;
+
 export const EDGE_ESCAPE_TICK_CAP = 0.5;
 
 /** D13 ring-axis position (m) the pair recenters around after a rope escape —
@@ -440,19 +450,15 @@ export const H2H_CONFIDENCE_SCALE = 8;
 export const STYLE_WEAKNESS_PENALTY = 0.92;
 
 // --- Edge crisis recovery (from boutUtils.ts) ---
-export const EDGE_CRISIS_MENTAL_FACTOR = 0.005;
-export const EDGE_CRISIS_BALANCE_FACTOR = 0.002;
 
 // --- Stamina fatigue (from boutUtils.ts) ---
 export const STAMINA_FATIGUE_MULTIPLIER = 0.02;
 export const STAMINA_FATIGUE_FLOOR = 0.5;
 
 // --- Tawara bounce resistance (from boutSpatial.ts) ---
-export const TAWARA_BOUNCE_RESISTANCE_HEEL = 8.0;
 
 // --- Utchari thresholds (from boutSpatial.ts) ---
 export const UTCHARI_ESCAPE_ANGLE_THRESHOLD = 0.3;
-export const UTCHARI_MIN_TICKS_IN_CRISIS = 3;
 
 // --- Okuridashi/Okuritaoshi thresholds (from boutSpatial.ts) ---
 export const OKURIDASHI_PRESSURE_Z_THRESHOLD = 0.5;
@@ -520,7 +526,6 @@ export const CLOCK_MULTIPLIER = 2;
 export const BELT_BATTLE_VELOCITY_SCALE = 0.05;
 
 /** Edge crisis recovery probability */
-export const EDGE_CRISIS_RECOVERY_PROBABILITY = 0.3;
 
 /** Tawara toe position max (normalized) */
 export const TOE_POSITION_NORMALIZED_MAX = 1.0;

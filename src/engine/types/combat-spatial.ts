@@ -113,8 +113,6 @@ export interface EdgeCrisisState {
   side: Side;
   /** Position of toe at tawara (meters from center) */
   tawaraToePosition: number;
-  /** Force pushing toward tawara */
-  tawaraBounceForce: number;
   /** Angle of escape attempt (radians) */
   escapeAngle: number;
   /** Available force to escape */
@@ -122,8 +120,6 @@ export interface EdgeCrisisState {
   /** Opponent's pressure toward edge */
   opponentPressureX: number;
   opponentPressureZ: number;
-  /** Probability of recovery (0.0–1.0) */
-  recoveryProbability: number;
   /** How long in crisis (ticks) */
   ticksInCrisis: number;
   /** Whether the rikishi escaped from the edge */

@@ -61,32 +61,6 @@ describe("1.75D spatial engine", () => {
   });
 });
 
-describe("1.75D emergent techniques", () => {
-  it("can classify utchari when defender pivots at edge", () => {
-    // Use a long seed that may produce edge crisis with pivot
-    const bout = { id: "utchari-001", day: 1, rikishiEastId: "r1", rikishiWestId: "r2" };
-    const east = mockRikishi("r1", { power: 50, speed: 80, weight: 100, technique: 80 });
-    const west = mockRikishi("r2", { power: 70, speed: 50, weight: 150, technique: 50 });
-    const basho = makeMockBasho();
-
-    const { result } = resolveBoutPhysics(bout, east, west, basho);
-    expect(result.kimarite).toBeTruthy();
-    // Not asserting exact kimarite since it's seed-dependent, but ensuring it resolves
-    expect(result.winner).toBeTruthy();
-  });
-
-  it("can produce okuridashi with lateral momentum", () => {
-    const bout = { id: "okuri-001", day: 1, rikishiEastId: "r1", rikishiWestId: "r2" };
-    const east = mockRikishi("r1", { power: 60, speed: 80, weight: 110 });
-    const west = mockRikishi("r2", { power: 80, speed: 50, weight: 140 });
-    const basho = makeMockBasho();
-
-    const { result } = resolveBoutPhysics(bout, east, west, basho);
-    expect(result).toBeDefined();
-    expect(result.winner).toBeTruthy();
-  });
-});
-
 describe("1.75D determinism — seeded RNG", () => {
   it("identical seed produces identical result", () => {
     const bout = { id: "seed-001", day: 1, rikishiEastId: "r1", rikishiWestId: "r2" };

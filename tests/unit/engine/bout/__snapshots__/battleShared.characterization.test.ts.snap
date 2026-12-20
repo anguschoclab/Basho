@@ -44,6 +44,10 @@ exports[`shared kimarite-attempt sequencing — fixed seeds > pins the attempt/o
   },
   {
     "results": [
+      {
+        "kimarite": "hatakikomi",
+        "winner": "west",
+      },
       null,
       null,
       null,

@@ -10253,7 +10253,7 @@
       "argumentCheckedInvocation": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 7,
+      "expectCalls": 6,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -11375,7 +11375,7 @@
       "argumentCheckedInvocation": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 13,
+      "expectCalls": 9,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -11599,6 +11599,28 @@
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
+    "tests/unit/engine/bout/boutResultApplier.edgeCrisis.test.ts": {
+      "assertionAny": 0,
+      "assertionNever": 0,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 0,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "toBeDefined": 0,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 6,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
     "tests/unit/engine/bout/boutResultApplier.streaks.test.ts": {
       "assertionAny": 0,
       "assertionNever": 0,
@@ -11661,7 +11683,7 @@
       "argumentCheckedInvocation": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 10,
+      "expectCalls": 6,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -12869,9 +12891,9 @@
       "negativeBareToHaveBeenCalled": 0,
       "cardinalityOnlyInvocation": 0,
       "argumentCheckedInvocation": 0,
-      "toBeDefined": 5,
+      "toBeDefined": 4,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 23,
+      "expectCalls": 19,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },

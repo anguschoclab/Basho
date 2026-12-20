@@ -117,7 +117,7 @@
     },
     "fast": {
       "totalDurationMs": 77167,
-      "fileCount": 1340,
+      "fileCount": 1341,
       "testCount": 12347,
       "files": [
         {
@@ -2259,6 +2259,11 @@
           "file": "tests/unit/engine/bout/boutResultApplier.history.test.ts",
           "testCount": 3,
           "durationMs": 29
+        },
+        {
+          "file": "tests/unit/engine/bout/boutResultApplier.edgeCrisis.test.ts",
+          "testCount": 5,
+          "durationMs": 15
         },
         {
           "file": "tests/unit/engine/bout/spatial1_75d.test.ts",

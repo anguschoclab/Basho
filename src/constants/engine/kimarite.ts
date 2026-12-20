@@ -102,6 +102,20 @@ export const PULLDOWN_OVERCOMMIT_MOMENTUM = 0.3;
  * threshold, and could never fire in live play. */
 export const PUSHDOWN_VICTIM_LEAN_BALANCE = 65;
 
+/** oshitaoshi victim-lean gate — widened past the generic pushdown band per
+ * the WS3 validated analysis: at 65 the gate opened at cog 0.175, essentially
+ * collapse onset, making the window near-nonexistent (measured: 4 windows in
+ * a full basho). 75 opens at cog 0.125 — visibly staggering pre-collapse. */
+export const OSHITAOSHI_VICTIM_LEAN_BALANCE = 75;
+
+/** hineri (twist) family victim-lean gate — same dead-window defect class as
+ * oshitaoshi: at the generic 65 the victim is already collapsing and the fall
+ * resolution fires first (census: zero windows opening in vivo). 74 opens at
+ * cog 0.13 — visibly leaning while the contest still lives. Kept a notch
+ * tighter than oshitaoshi's 75 because twists need the victim's weight
+ * genuinely committed, not merely perturbed. */
+export const HINERI_VICTIM_LEAN_BALANCE = 74;
+
 /** D13 victim-lean gate scale correction. The balance() helper is
  * 100 - |cog| x 200 and bodies collapse at |cog| ~0.175-0.25 (footSpread/2),
  * i.e. balance ~50-65 at the fall. The legacy gates (<=0, or the kake ladder
@@ -245,9 +259,9 @@ export const KIMARITE_MIDFIGHT_ATTEMPT_RATE = 0.15;
 /** Victim forward momentum below this is a incidental lean, not a committed
  * charge — conversion is heavily suppressed. Units match the selvicmom census
  * buckets: low band is [0.05, 1.5). */
-export const MOMENTUM_CAPTURE_GRADUATION_FLOOR = 0.5;
+export const MOMENTUM_CAPTURE_GRADUATION_FLOOR = 0.3;
 /** Victim momentum at which conversion reaches full strength — deep commit. */
-export const MOMENTUM_CAPTURE_GRADUATION_FULL = 3.5;
+export const MOMENTUM_CAPTURE_GRADUATION_FULL = 1.8;
 /** Conversion multiplier at zero victim momentum — rare but nonzero: a victim
  * shifting weight forward at the wrong moment can be pulled down even without
  * a run-up. */

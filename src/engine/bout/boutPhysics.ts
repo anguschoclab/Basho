@@ -13,7 +13,6 @@ import {
   tachiaiPowerWithMatchupPenalty,
   h2hConfidence,
   boutFatigueIncrement,
-  edgeCrisisRecoveryChance,
   conditionMultiplier,
   type BoutContext,
 } from "@/engine/bout/boutUtils";
@@ -29,7 +28,6 @@ export {
   tachiaiPowerWithMatchupPenalty,
   h2hConfidence,
   boutFatigueIncrement,
-  edgeCrisisRecoveryChance,
   conditionMultiplier,
 };
 

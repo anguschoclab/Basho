@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { initPhysicalBody, isBodyFalling, tawaraBounceResistance } from "@/engine/bout/boutSpatial";
+import { initPhysicalBody, isBodyFalling } from "@/engine/bout/boutSpatial";
 import { mockRikishi } from "@tests/unit/engine/utils";
 import { TAWARA_RADIUS } from "@/engine/types/combat-spatial";
 
@@ -17,24 +17,6 @@ describe("boutSpatial", () => {
       const body = initPhysicalBody(rikishi, "west");
       expect(body.x).toBeLessThan(0);
       expect(body.facingAngle).toBeCloseTo(0);
-    });
-  });
-
-  describe("tawaraBounceResistance", () => {
-    it("returns 0 before tawara contact", () => {
-      expect(tawaraBounceResistance(-0.1)).toBe(0);
-    });
-
-    it("returns 15 at heel contact", () => {
-      expect(tawaraBounceResistance(0.3)).toBe(15);
-    });
-
-    it("returns 8 at toe contact", () => {
-      expect(tawaraBounceResistance(0.7)).toBe(8);
-    });
-
-    it("returns 0 when fully out", () => {
-      expect(tawaraBounceResistance(2.1)).toBe(0);
     });
   });
 

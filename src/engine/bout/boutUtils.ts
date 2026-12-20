@@ -16,8 +16,6 @@ import {
   H2H_NEUTRAL_RECORD,
   H2H_CONFIDENCE_SCALE,
   STYLE_WEAKNESS_PENALTY,
-  EDGE_CRISIS_MENTAL_FACTOR,
-  EDGE_CRISIS_BALANCE_FACTOR,
   STAMINA_FATIGUE_MULTIPLIER,
   STAMINA_FATIGUE_FLOOR,
 } from "@/constants/engine/physics";
@@ -202,17 +200,3 @@ export function boutFatigueIncrement(stamina: number): number {
   return 1 / Math.max(STAMINA_FATIGUE_FLOOR, stamina * STAMINA_FATIGUE_MULTIPLIER);
 }
 
-/**
- * Computes edge-crisis recovery probability for the defending fighter.
- * Mental composure is the dominant factor; balance is secondary.
- */
-export function edgeCrisisRecoveryChance(
-  defender: Rikishi,
-  baseProbability: number,
-  bounceBonus: number,
-  tickDecay: number
-): number {
-  const mentalFactor = stat(defender, "mental") * EDGE_CRISIS_MENTAL_FACTOR; // 0–0.5 (dominant)
-  const balanceFactor = stat(defender, "balance") * EDGE_CRISIS_BALANCE_FACTOR; // 0–0.2 (secondary)
-  return (baseProbability + mentalFactor + balanceFactor + bounceBonus) * tickDecay;
-}

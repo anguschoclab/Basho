@@ -198,9 +198,7 @@ describe("KimariteSelectionEngine edge cases", () => {
       crisis: {
         side: "east",
         ticksInCrisis: 0,
-        recoveryProbability: 0,
         tawaraToePosition: 0,
-        tawaraBounceForce: 0,
         escapeAngle: 0,
         escapeForceAvailable: 0,
         opponentPressureX: 0,

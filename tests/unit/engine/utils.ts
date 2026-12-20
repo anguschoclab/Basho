@@ -1020,12 +1020,10 @@ export function makeEdgeCrisisState(
   return {
     side: "west",
     tawaraToePosition: 0,
-    tawaraBounceForce: 0,
     escapeAngle: 0,
     escapeForceAvailable: 50,
     opponentPressureX: 50,
     opponentPressureZ: 0,
-    recoveryProbability: 0,
     ticksInCrisis: 0,
     escaped: false,
     ...overrides,

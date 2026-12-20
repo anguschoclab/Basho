@@ -8,7 +8,6 @@ import {
   NARRATIVE_DEPTH_CHANGE_CHANCE,
   NARRATIVE_MUTUAL_CONSENT_CHANCE,
   NARRATIVE_TECHNIQUE_CHANCE,
-  NARRATIVE_LOW_RECOVERY_THRESHOLD,
   NARRATIVE_STAMINA_CHANCE,
   NARRATIVE_TAWARA_TOE_THRESHOLD,
 } from "@/constants/engine/narrative";
@@ -566,7 +565,6 @@ function handleEdgeCrisisFrame(s: FrameState, entry: BoutLogEntry, rng: SeededRN
     const crisisData = entry.data as {
       side?: "east" | "west";
       escaped?: boolean;
-      recoveryProbability?: number;
       tawaraToePosition?: number;
       forced?: boolean;
       reversal?: boolean;
@@ -594,11 +592,7 @@ function handleEdgeCrisisFrame(s: FrameState, entry: BoutLogEntry, rng: SeededRN
         }).text,
         "edge_crisis"
       );
-    } else if (
-      crisisData.forced ||
-      (crisisData.recoveryProbability !== undefined &&
-        crisisData.recoveryProbability < NARRATIVE_LOW_RECOVERY_THRESHOLD)
-    ) {
+    } else if (crisisData.forced) {
       push(
         BardEngine.resolve(rng, "combat.phases.edge_crisis.failure", {
           NAME: sideName,

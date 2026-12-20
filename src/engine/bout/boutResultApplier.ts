@@ -99,10 +99,18 @@ function updateBoutMetrics(
     wMetrics.kimariteUsed[result.kimarite] = (wMetrics.kimariteUsed[result.kimarite] ?? 0) + 1;
     wMetrics.boutDurations.push(result.duration ?? 0);
     if (result.upset) wMetrics.upsetCount++;
-    // Edge crisis survived: count edge_crisis log entries where escaped=true for winner
+    // Edge crisis survived: the winner's OWN escapes only. `data.side` marks
+    // the rikishi IN crisis — the legacy side-blind count credited the winner
+    // with escapes the loser performed. Feeds banzuke performance scoring and
+    // KihakuService (+10 each), so attribution is gameplay-affecting and must
+    // be side-correct. Winner-only accumulation is deliberate: the metric
+    // rewards spirit that converted to results; whether a losing escaper
+    // deserves spirit credit is a design expansion, not this metric's defect.
     let edgeEscapes = 0;
     for (const e of result.log ?? []) {
-      if (e.phase === "edge_crisis" && (e.data as Record<string, unknown>)?.escaped === true) {
+      if (e.phase !== "edge_crisis") continue;
+      const data = e.data as Record<string, unknown> | undefined;
+      if (data?.escaped === true && data?.side === result.winner) {
         edgeEscapes++;
       }
     }

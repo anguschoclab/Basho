@@ -9,7 +9,6 @@ import { describe, it, expect } from "vitest";
 import {
   computeTachiaiPower,
   boutFatigueIncrement,
-  edgeCrisisRecoveryChance,
 } from "@/engine/bout/boutPhysics";
 import { mockRikishi } from "@tests/unit/engine/utils";
 
@@ -94,48 +93,3 @@ describe("boutFatigueIncrement — stamina controls per-tick fatigue rate", () =
   });
 });
 
-// ---------------------------------------------------------------------------
-// Task 4: mental in edge crisis recovery
-// ---------------------------------------------------------------------------
-
-describe("edgeCrisisRecoveryChance — mental composure governs edge recovery", () => {
-  it("high mental fighter recovers from edge more often than low mental", () => {
-    const highMental = mockRikishi("r1", { mental: 90, balance: 50 });
-    const lowMental = mockRikishi("r2", { mental: 20, balance: 50 });
-
-    const highChance = edgeCrisisRecoveryChance(highMental, 0.3, 0.1, 1.0);
-    const lowChance = edgeCrisisRecoveryChance(lowMental, 0.3, 0.1, 1.0);
-
-    expect(highChance).toBeGreaterThan(lowChance);
-  });
-
-  it("mental is the dominant factor over balance in recovery", () => {
-    // High mental + low balance should beat low mental + high balance
-    const highMentalLowBal = mockRikishi("r1", { mental: 90, balance: 30 });
-    const lowMentalHighBal = mockRikishi("r2", { mental: 20, balance: 90 });
-
-    const highMentalChance = edgeCrisisRecoveryChance(highMentalLowBal, 0.3, 0.1, 1.0);
-    const lowMentalChance = edgeCrisisRecoveryChance(lowMentalHighBal, 0.3, 0.1, 1.0);
-
-    expect(highMentalChance).toBeGreaterThan(lowMentalChance);
-  });
-
-  it("tick decay reduces recovery chance over time", () => {
-    const rikishi = mockRikishi("r1", { mental: 60, balance: 60 });
-
-    const earlyChance = edgeCrisisRecoveryChance(rikishi, 0.3, 0.1, 1.0);
-    const lateChance = edgeCrisisRecoveryChance(rikishi, 0.3, 0.1, 0.3);
-
-    expect(earlyChance).toBeGreaterThan(lateChance);
-  });
-
-  it("balance still contributes (same mental, higher balance = higher chance)", () => {
-    const highBal = mockRikishi("r1", { mental: 60, balance: 90 });
-    const lowBal = mockRikishi("r2", { mental: 60, balance: 20 });
-
-    const highBalChance = edgeCrisisRecoveryChance(highBal, 0.3, 0.1, 1.0);
-    const lowBalChance = edgeCrisisRecoveryChance(lowBal, 0.3, 0.1, 1.0);
-
-    expect(highBalChance).toBeGreaterThan(lowBalChance);
-  });
-});

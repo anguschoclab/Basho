@@ -103,7 +103,11 @@ describe("henka conversion realism (WS9)", () => {
     // honest band.
     for (const spread of DEFENDER_SPREADS) {
       let success = 0;
-      const N = 120;
+      // N sized so binomial noise cannot push a boundary-hugging true rate
+      // across the band edges — deterministic seeds make the measurement a
+      // fixed but arbitrarily-biased draw at small N (measured: at N=120 the
+      // cap-bound lumberer spread reads 0.875 against a true rate of 0.80).
+      const N = 400;
       for (let i = 0; i < N; i++) {
         const r = runHenkaAttempt(`${JSON.stringify(spread)}:${i}`, spread);
         if (r.outcome === "success") success++;
