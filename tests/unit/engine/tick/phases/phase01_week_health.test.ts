@@ -236,3 +236,48 @@ describe("phase01_week_health", () => {
     });
   });
 });
+
+describe("phase01_week_health — injury event severity threading", () => {
+  function buildInjuryWorld(): WorldState {
+    const rikishi = MockFactory.createRikishi("r1", {
+      heyaId: "heya-1",
+      injured: false,
+      fatigue: 100,
+      durability: 50,
+    });
+    return MockFactory.createWorld({
+      playerHeyaId: "heya-1",
+      rikishi: new Map([[rikishi.id, rikishi]]),
+      heyas: new Map([
+        ["heya-1", makeMockHeya("heya-1", { facilities: { training: 50, recovery: 50, nutrition: 50 } })],
+      ]),
+      activeRikishiIds: new Set([rikishi.id]),
+      year: 2026,
+      week: 1,
+      cyclePhase: "interim",
+    });
+  }
+
+  // sevRoll thresholds: <0.72 minor, <0.95 moderate, else serious.
+  const cases: Array<{ sevRoll: number; expected: string }> = [
+    { sevRoll: 0.5, expected: "minor" },
+    { sevRoll: 0.8, expected: "moderate" },
+    { sevRoll: 0.99, expected: "serious" },
+  ];
+
+  for (const c of cases) {
+    it(`weekly injury roll logs exact severity in event data (${c.expected})`, () => {
+      const world = buildInjuryWorld();
+      vi.spyOn(RNGRegistry, "getSystemRNG").mockReturnValue(scriptedRng([0.0, c.sevRoll, 0.5, 0.5, 0.5, 0.5]));
+
+      const impact = phase01_week_health(world);
+      const injuryEvent = impact.events?.find(
+        (e) => e.type === "LIFECYCLE_EVENT" && e.data?.status === "injury"
+      );
+      expect(injuryEvent).toBeDefined();
+      expect(injuryEvent!.data?.severity).toBe(c.expected);
+
+      vi.restoreAllMocks();
+    });
+  }
+});

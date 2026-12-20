@@ -573,6 +573,25 @@ describe("WS7 — WS1–WS6 behavior surfacing", () => {
     expect(result.decisions).toHaveLength(0);
   });
 
+  it("boundary pin: injury lifecycle rows do not surface as NPC decisions even at major importance", () => {
+    // Severity-aware importance makes serious/moderate NPC injuries visible in
+    // the player feed — but npcAgentProjections surfaces only oyakata
+    // promotion and rikishi-request lifecycle statuses. This pin documents
+    // that injury visibility is a feed concern, not silent agent-feed scope
+    // creep. If surfacing injuries to the agent feed is ever a deliberate
+    // product decision, this test is where that decision lands.
+    const events: FixtureOverrides<EngineEvent>[] = [
+      {
+        type: "LIFECYCLE_EVENT",
+        week: 1,
+        importance: "major",
+        data: { heyaId: "h1", status: "injury_bout", severity: "serious" },
+      },
+    ];
+    const result = projectNPCAgentActivity(makeWorld(events, [{ id: "h1", name: "H1" }]));
+    expect(result.decisions).toHaveLength(0);
+  });
+
   it("skips STRATEGY_SHIFT events outside the ai_plan_change category", () => {
     const events: FixtureOverrides<EngineEvent>[] = [
       {

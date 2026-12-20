@@ -198,8 +198,9 @@ export interface NarrativeContext {
     | number;
 
   // Domain Specific
-  /** Severity level of the event. */
-  severity?: "minor" | "moderate" | "serious" | "critical";
+  /** Severity level of the event. "none" is injury-domain vocabulary for
+   *  no acute injury — presentation policy treats it as no usable severity. */
+  severity?: "minor" | "moderate" | "serious" | "critical" | "none";
   /** Incident description. */
   incident?: string;
   /** Reason for the event. */

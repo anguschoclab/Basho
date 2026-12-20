@@ -23,6 +23,7 @@ import { heyaCodec } from "@/engine/persistence/codec/entities";
 import { SaveValidationError } from "@/engine/persistence/codec/core";
 import { SerializationService } from "@/engine/persistence/SerializationService";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { mockEngineEvent } from "@tests/unit/engine/utils";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
@@ -173,5 +174,27 @@ describe("codec validation — fidelity, no silent mutation", () => {
     h.absorbedRikishiIds = ["absorbed-a", "absorbed-b", "absorbed-c"];
     const loaded = heyaCodec.decode(heyaCodec.encode(h, "h"), "h");
     expect(loaded).toEqual(h);
+  });
+
+  it("event data severity survives the world save round-trip — the payload is opaque by design", () => {
+    // Pin (not a migration test): severity-aware injury importance threads
+    // `severity` through event data, which the codec declares free-form
+    // jsonOpaque. This guards the no-migration-needed invariant.
+    const world = MockFactory.createWorld();
+    world.narrative.events = {
+      version: "1.0.0",
+      dedupe: {},
+      log: [
+        mockEngineEvent({
+          type: "LIFECYCLE_EVENT",
+          data: { status: "injury_bout", severity: "serious", rikishiId: "r1", score: 6 },
+        }),
+      ],
+    };
+    const serialized = SerializationService.serializeWorld(world);
+    const loaded = SerializationService.deserializeWorld(serialized);
+    const ev = loaded?.narrative.events.log.find((e) => e.type === "LIFECYCLE_EVENT");
+    expect(ev?.data?.severity).toBe("serious");
+    expect(ev?.data?.score).toBe(6);
   });
 });

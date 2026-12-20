@@ -49,6 +49,25 @@ describe("Phase 6: Narrative", () => {
     expect(injuryEvent).toBeDefined();
   });
 
+  it("narrative-generated injury events thread the rikishi's injuryStatus severity", () => {
+    if (!world.transientContext?.deltas) return;
+    const r1 = world.rikishi.get("r1")!;
+    r1.injuryStatus = {
+      type: "strain",
+      isInjured: true,
+      severity: "serious",
+      location: "knee",
+      weeksRemaining: 6,
+      weeksToHeal: 6,
+    };
+    world.transientContext.deltas.injuriesSustained = ["r1"];
+
+    const impact = phase06_narrative(world);
+    const injuryEvent = impact.events?.find((e) => e.type === "LIFECYCLE_EVENT");
+    expect(injuryEvent).toBeDefined();
+    expect(injuryEvent!.data?.severity).toBe("serious");
+  });
+
   it("logs insolvency event if expenses > revenue AND funds < 0", () => {
     if (!world.transientContext?.deltas) return;
     world.transientContext.deltas.revenue = 500;

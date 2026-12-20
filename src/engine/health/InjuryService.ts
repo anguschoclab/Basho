@@ -359,6 +359,7 @@ function applyFreshBoutInjury(
       rikishiId: r.id,
       shikona: r.shikona || r.name,
       status: "injury_bout",
+      severity,
       reason,
       score: injuryWeeksRemaining,
     },
@@ -416,6 +417,7 @@ function applyAggravationRoll(
       rikishiId: r.id,
       shikona: r.shikona || r.name,
       status: "injury_aggravated",
+      severity,
       reason: "Competed while injured",
       score: newWeeks,
     },
@@ -500,7 +502,7 @@ function applyInBoutInjury(
     ? (SEVERITY_RANK[inj.severity] ?? 0) >
       (SEVERITY_RANK[victim.injuryStatus?.severity ?? "moderate"] ?? 0)
       ? inj.severity
-      : victim.injuryStatus?.severity
+      : (victim.injuryStatus?.severity ?? "moderate")
     : inj.severity;
   if (appliedSeverity === "serious" && victim.potential) {
     const prior = victim.potential.injuryDerailment ?? 1.0;
@@ -520,6 +522,7 @@ function applyInBoutInjury(
       rikishiId: victim.id,
       shikona: victim.shikona || victim.name,
       status: "injury_bout",
+      severity: appliedSeverity,
       reason: inj.triggerEvent,
       score: appliedWeeks,
     },

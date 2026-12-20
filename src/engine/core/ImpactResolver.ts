@@ -3,6 +3,7 @@ import type { NarrativeContext } from "@/engine/types/events";
 import type { StateImpact } from "@/engine/core/StateImpact";
 import { logEngineEvent } from "@/engine/events/events";
 import { presentEvent, defaultImportanceFor } from "@/engine/events/eventPresentation";
+import { enrichEventContext } from "@/engine/events/domains/context";
 import { error } from "@/engine/utils/Logger";
 import {
   applyEntityUpdates,
@@ -319,11 +320,15 @@ export function resolveImpacts(world: WorldState, impacts: StateImpact[]): World
           const presented = presentEvent(result, eventDef.type, policyContext);
           const title =
             data.title || presented?.title || humanizeEventType(eventDef.type);
+          // The generic fallback resolves envelope ids to entity names before
+          // rendering — "Record Broken: Wakamatsu." rather than the bare
+          // type-only sentence the pre-policy resolver emitted.
+          const enriched = enrichEventContext(result, policyContext);
           const summary =
             data.summary ||
             data.description ||
             presented?.summary ||
-            summarizeEventData(eventDef.type, data);
+            summarizeEventData(eventDef.type, enriched);
           logEngineEvent(result, {
             type: eventDef.type,
             category: eventDef.category,

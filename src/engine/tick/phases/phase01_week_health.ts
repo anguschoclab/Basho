@@ -187,6 +187,7 @@ function processInjuryRoll(
         heyaId: r.heyaId,
         shikona: r.shikona || r.name,
         status: "injury",
+        severity: result.severity,
         reason: result.area,
         score: result.weeksOut,
       },

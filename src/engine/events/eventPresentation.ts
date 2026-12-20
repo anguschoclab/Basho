@@ -189,8 +189,22 @@ function presentLifecycle(world: WorldState, data: NarrativeContext): EventPrese
       return { title: `Exhibition rivalry seeded`, summary: `A rivalry was kindled on the exhibition tour.` };
     case "sansho_ceremony":
       return { title: `Sansho ceremony`, summary: `The special prizes are conferred.` };
-    default:
-      return null;
+    default: {
+      // Unknown/future lifecycle statuses: when an entity resolves, produce
+      // entity-aware generic text with the humanized status — a lifecycle
+      // event the world can speak about must never fall through to bare-type
+      // telemetry. When no entity resolves, return null so the resolver's
+      // central fallback stays deterministic and nothing is fabricated.
+      const subject = shikona ?? heyaName;
+      if (!subject) return null;
+      const human = humanizeKey(status);
+      if (!human) return null;
+      const label = human.charAt(0).toUpperCase() + human.slice(1);
+      return {
+        title: `${subject} — ${label}`,
+        summary: `${subject} — ${human}.`,
+      };
+    }
   }
 }
 
@@ -599,6 +613,20 @@ export function presentEvent(
   }
 }
 
+/** Acute injury statuses whose importance scales with threaded severity. */
+const ACUTE_INJURY_STATUSES = new Set(["injury", "injury_bout", "injury_aggravated"]);
+
+/**
+ * Normalize event severity for importance scaling. Only the acute vocabulary
+ * counts — "none" (injury-domain for no acute injury), missing, and unknown
+ * values yield no usable severity and must never inflate importance.
+ */
+function acuteSeverity(data: NarrativeContext): "minor" | "moderate" | "serious" | "critical" | undefined {
+  const sev = data.severity;
+  if (sev === "minor" || sev === "moderate" || sev === "serious" || sev === "critical") return sev;
+  return undefined;
+}
+
 /**
  * Default importance when the producer did not specify one.
  *
@@ -607,6 +635,12 @@ export function presentEvent(
  * outcomes are notable regardless (rikishi agency is a core system the
  * player should observe); everything else — and every unknown type —
  * falls back to minor. Producers can always opt in explicitly.
+ *
+ * Acute injuries scale with threaded severity: serious/critical are major
+ * for everyone (a rival's wrecked knee is strategically relevant intelligence),
+ * moderate is notable for everyone, while minor — and events carrying no
+ * usable severity — stay ownership-scoped so the feed does not fill with
+ * every NPC strain.
  */
 export function defaultImportanceFor(
   world: WorldState,
@@ -621,6 +655,12 @@ export function defaultImportanceFor(
     case "LIFECYCLE_EVENT": {
       if (status === "request_granted" || status === "request_denied") return "notable";
       if (CAREER_SIGNIFICANT.has(status)) return "notable";
+      if (ACUTE_INJURY_STATUSES.has(status)) {
+        const severity = acuteSeverity(data);
+        if (severity === "serious" || severity === "critical") return "major";
+        if (severity === "moderate") return "notable";
+        return isPlayer ? "notable" : "minor";
+      }
       if (ROUTINE.has(status)) return isPlayer ? "notable" : "minor";
       return isPlayer ? "notable" : "minor";
     }

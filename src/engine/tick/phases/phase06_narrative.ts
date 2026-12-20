@@ -62,6 +62,7 @@ export function phase06_narrative(world: WorldState): StateImpact {
         heyaId: r.heyaId,
         shikona: r.shikona,
         status: "injury",
+        severity: r.injuryStatus?.severity,
         score: r.injuryWeeksRemaining,
       },
       { rikishiId: rId, heyaId: r.heyaId }

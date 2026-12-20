@@ -6,6 +6,8 @@ import { makeMockWorld, makeMockHeya, mockRikishi } from "@tests/unit/engine/uti
 import type { WorldState } from "@/engine/types/world";
 import type { NarrativeContext } from "@/engine/types/events";
 import { assertDefined } from "@tests/helpers/assertions";
+import { malformedInput } from "@tests/helpers/utils/malformedInput";
+import { scanRecentEvents } from "@/engine/events/events";
 
 /**
  * WS1 — bare `builder.logEvent` calls must never reach the player as
@@ -209,18 +211,39 @@ describe("presentEvent — STRATEGY_SHIFT", () => {
   });
 });
 
-describe("presentEvent — fallback behavior", () => {
-  it("unknown status still yields entity-aware generic text when a shikona resolves", () => {
+describe("presentEvent — unknown lifecycle status fallback", () => {
+  it("unknown status with a resolvable rikishi yields entity-aware text — never null, never bare", () => {
     const world = worldWithEntities();
     const presented = presentEvent(world, "LIFECYCLE_EVENT", {
       status: "some_future_status",
       rikishiId: "r-junior",
     });
-    // May be null (no specific mapping) — but if text is produced it must
-    // never be the bare type string when entities are known.
-    if (presented) {
-      expect(presented.summary).not.toBe("Lifecycle Event.");
-    }
+    expect(presented).not.toBeNull();
+    expect(presented!.title).not.toBe("Lifecycle Event");
+    expect(presented!.summary).not.toBe("Lifecycle Event.");
+    expect(presented!.title + " " + presented!.summary).toContain("Wakamatsu");
+    // The machine key is humanized, never rendered raw.
+    expect(presented!.title + " " + presented!.summary).toContain("some future status");
+    expect(presented!.title + " " + presented!.summary).not.toContain("some_future_status");
+  });
+
+  it("unknown status with heya-only context uses the heya name rather than fabricating a rikishi", () => {
+    const world = worldWithEntities();
+    const presented = presentEvent(world, "LIFECYCLE_EVENT", {
+      status: "some_future_status",
+      heyaId: "h-npc",
+    });
+    expect(presented).not.toBeNull();
+    expect(presented!.title + " " + presented!.summary).toContain("Nishonoseki");
+    expect(presented!.title + " " + presented!.summary).not.toContain("Wakamatsu");
+  });
+
+  it("unknown status with no resolvable entities returns null — the central fallback stays deterministic", () => {
+    const world = worldWithEntities();
+    const presented = presentEvent(world, "LIFECYCLE_EVENT", {
+      status: "some_future_status",
+    });
+    expect(presented).toBeNull();
   });
 });
 
@@ -254,6 +277,82 @@ describe("defaultImportanceFor — importance discipline", () => {
   it("unknown types fall back to minor, never notable", () => {
     const world = worldWithEntities();
     expect(defaultImportanceFor(world, "SOME_UNKNOWN_TYPE", {})).toBe("minor");
+  });
+});
+
+describe("defaultImportanceFor — severity-aware acute injury importance", () => {
+  const ACUTE = ["injury", "injury_bout", "injury_aggravated"] as const;
+
+  it("serious acute injuries are major for player and NPC heyas alike", () => {
+    const world = worldWithEntities();
+    for (const status of ACUTE) {
+      for (const heyaId of ["h-player", "h-npc"]) {
+        expect(defaultImportanceFor(world, "LIFECYCLE_EVENT", { status, heyaId, severity: "serious" })).toBe(
+          "major"
+        );
+      }
+    }
+  });
+
+  it("critical severity (generic vocabulary) is major for everyone", () => {
+    const world = worldWithEntities();
+    for (const status of ACUTE) {
+      expect(defaultImportanceFor(world, "LIFECYCLE_EVENT", { status, heyaId: "h-npc", severity: "critical" })).toBe(
+        "major"
+      );
+    }
+  });
+
+  it("moderate acute injuries are notable for player and NPC heyas alike", () => {
+    const world = worldWithEntities();
+    for (const status of ACUTE) {
+      for (const heyaId of ["h-player", "h-npc"]) {
+        expect(defaultImportanceFor(world, "LIFECYCLE_EVENT", { status, heyaId, severity: "moderate" })).toBe(
+          "notable"
+        );
+      }
+    }
+  });
+
+  it("minor acute injuries stay ownership-scoped — player notable, NPC minor", () => {
+    const world = worldWithEntities();
+    for (const status of ACUTE) {
+      expect(defaultImportanceFor(world, "LIFECYCLE_EVENT", { status, heyaId: "h-player", severity: "minor" })).toBe(
+        "notable"
+      );
+      expect(defaultImportanceFor(world, "LIFECYCLE_EVENT", { status, heyaId: "h-npc", severity: "minor" })).toBe(
+        "minor"
+      );
+    }
+  });
+
+  it("none/missing/unknown severity falls back to ownership-scoped behavior — never inflated", () => {
+    const world = worldWithEntities();
+    for (const status of ACUTE) {
+      // "none" — injury-domain vocabulary for no acute injury — must not
+      // inflate importance, and neither must a missing or unrecognized value.
+      expect(defaultImportanceFor(world, "LIFECYCLE_EVENT", { status, heyaId: "h-player", severity: "none" })).toBe(
+        "notable"
+      );
+      expect(defaultImportanceFor(world, "LIFECYCLE_EVENT", { status, heyaId: "h-npc", severity: "none" })).toBe(
+        "minor"
+      );
+      expect(defaultImportanceFor(world, "LIFECYCLE_EVENT", { status, heyaId: "h-player" })).toBe("notable");
+      expect(defaultImportanceFor(world, "LIFECYCLE_EVENT", { status, heyaId: "h-npc" })).toBe("minor");
+      const unrecognized = malformedInput<"minor">("catastrophic", "future severity vocabulary the policy does not know");
+      expect(defaultImportanceFor(world, "LIFECYCLE_EVENT", { status, heyaId: "h-npc", severity: unrecognized })).toBe(
+        "minor"
+      );
+    }
+  });
+
+  it("non-acute routine statuses ignore severity — recovery stays ownership-scoped", () => {
+    const world = worldWithEntities();
+    for (const status of ["recovery", "treated", "withdrawn_kyujo", "illness_recovery"]) {
+      expect(defaultImportanceFor(world, "LIFECYCLE_EVENT", { status, heyaId: "h-npc", severity: "serious" })).toBe(
+        "minor"
+      );
+    }
   });
 });
 
@@ -325,6 +424,83 @@ describe("ImpactResolver integration — fallback chain (WS1)", () => {
     const ev = next.narrative.events.log.find((e) => e.type === "LIFECYCLE_EVENT");
     expect(ev!.title).toBe("Custom title");
     expect(ev!.summary).toBe("Custom summary");
+  });
+
+  it("unmapped type with a resolvable rikishiId envelope resolves the entity in the generic summary", () => {
+    const world = worldWithEntities();
+    const impact = createImpactBuilder("test")
+      .logEvent("RECORD_BROKEN", "narrative", {}, { rikishiId: "r-junior", heyaId: "h-npc" })
+      .build();
+    const next = resolveImpacts(world, [impact]);
+
+    const ev = next.narrative.events.log.find((e) => e.type === "RECORD_BROKEN");
+    // The central generic fallback must resolve entities from envelope ids —
+    // never a bare type-only sentence when the world can speak.
+    expect(assertDefined(ev).summary).toContain("Wakamatsu");
+    expect(assertDefined(ev).summary).not.toBe("Record Broken.");
+  });
+
+  it("severity in event data drives resolved importance — serious NPC injury_bout becomes major", () => {
+    const world = worldWithEntities();
+    const impact = createImpactBuilder("test")
+      .logEvent(
+        "LIFECYCLE_EVENT",
+        "injury",
+        { rikishiId: "r-junior", heyaId: "h-npc", status: "injury_bout", severity: "serious", score: 6 },
+        { rikishiId: "r-junior", heyaId: "h-npc" }
+      )
+      .build();
+    const next = resolveImpacts(world, [impact]);
+
+    const ev = next.narrative.events.log.find((e) => e.type === "LIFECYCLE_EVENT");
+    expect(assertDefined(ev).importance).toBe("major");
+  });
+
+  it("moderate NPC acute injury becomes notable — visible at minImportance notable; minor NPC stays minor", () => {
+    const world = worldWithEntities();
+    const builder = createImpactBuilder("test");
+    builder.logEvent(
+      "LIFECYCLE_EVENT",
+      "injury",
+      { rikishiId: "r-junior", heyaId: "h-npc", status: "injury_bout", severity: "moderate", score: 3 },
+      { rikishiId: "r-junior", heyaId: "h-npc" }
+    );
+    builder.logEvent(
+      "LIFECYCLE_EVENT",
+      "injury",
+      { rikishiId: "r-mentor", heyaId: "h-npc", status: "injury", severity: "minor", score: 1 },
+      { rikishiId: "r-mentor", heyaId: "h-npc" }
+    );
+    const next = resolveImpacts(world, [builder.build()]);
+
+    const events = next.narrative.events.log.filter((e) => e.type === "LIFECYCLE_EVENT");
+    expect(events).toHaveLength(2);
+    const moderate = assertDefined(events.find((e) => e.rikishiId === "r-junior"));
+    const minor = assertDefined(events.find((e) => e.rikishiId === "r-mentor"));
+    expect(moderate.importance).toBe("notable");
+    expect(minor.importance).toBe("minor");
+
+    // Feed-level consequence: the moderate NPC injury is visible at the
+    // notable threshold; the minor one is filtered out.
+    const visible = scanRecentEvents(next.narrative.events.log, { minImportance: "notable" });
+    expect(visible.some((e) => e.rikishiId === "r-junior")).toBe(true);
+    expect(visible.some((e) => e.rikishiId === "r-mentor")).toBe(false);
+  });
+
+  it("explicit producer importance still beats severity-scaled policy", () => {
+    const world = worldWithEntities();
+    const impact = createImpactBuilder("test")
+      .logEvent(
+        "LIFECYCLE_EVENT",
+        "injury",
+        { rikishiId: "r-junior", heyaId: "h-npc", status: "injury_bout", severity: "serious", score: 6 },
+        { rikishiId: "r-junior", heyaId: "h-npc", importance: "minor" }
+      )
+      .build();
+    const next = resolveImpacts(world, [impact]);
+
+    const ev = next.narrative.events.log.find((e) => e.type === "LIFECYCLE_EVENT");
+    expect(assertDefined(ev).importance).toBe("minor");
   });
 });
 

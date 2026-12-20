@@ -166,3 +166,112 @@ describe("onBoutResolvedInjury — competing-injured aggravation", () => {
     expect(winnerHits).toBeGreaterThan(0);
   });
 });
+
+describe("onBoutResolvedInjury — injury event severity threading", () => {
+  it("physics-produced in-bout injury logs the applied severity in event data", () => {
+    const east = MockFactory.createRikishi("r-east");
+    const west = MockFactory.createRikishi("r-west");
+    const world = MockFactory.createWorld({
+      rikishi: new Map([
+        [east.id, east],
+        [west.id, west],
+      ]),
+    });
+    const res = result({
+      inBoutInjury: {
+        rikishiId: west.id,
+        area: "knee",
+        severity: "moderate",
+        triggerEvent: "edge_crisis",
+      },
+    });
+
+    const impact = onBoutResolvedInjury(world, { match, result: res, east, west });
+    const ev = impact.events?.find((e) => e.data?.status === "injury_bout");
+    expect(ev).toBeDefined();
+    expect(ev!.data?.severity).toBe("moderate");
+  });
+
+  it("in-bout aggravation logs the escalated severity actually applied", () => {
+    const east = MockFactory.createRikishi("r-east");
+    const west = { ...hurt(2), id: "r-west" } as ReturnType<typeof MockFactory.createRikishi>;
+    const world = MockFactory.createWorld({
+      rikishi: new Map([
+        [east.id, east],
+        [west.id, west],
+      ]),
+    });
+    const res = result({
+      inBoutInjury: {
+        rikishiId: west.id,
+        area: "knee",
+        severity: "serious",
+        triggerEvent: "edge_crisis",
+      },
+    });
+
+    const impact = onBoutResolvedInjury(world, { match, result: res, east, west });
+    const ev = impact.events?.find((e) => e.data?.status === "injury_bout");
+    expect(ev).toBeDefined();
+    // Pre-existing moderate + serious in-bout hit → the applied severity is serious.
+    expect(ev!.data?.severity).toBe("serious");
+  });
+
+  it("competing-while-injured aggravation events carry the aggravated severity", () => {
+    const east = MockFactory.createRikishi("r-east");
+    const west = hurt(2);
+    let aggravatedEvents = 0;
+    for (let day = 0; day < 300; day++) {
+      const world = MockFactory.createWorld({
+        dayIndexGlobal: day,
+        rikishi: new Map([
+          [east.id, east],
+          [west.id, { ...west, injuryWeeksRemaining: 2 }],
+        ]),
+      });
+      const impact = onBoutResolvedInjury(world, {
+        match: { ...match, day },
+        result: result(),
+        east,
+        west,
+      });
+      const ev = impact.events?.find((e) => e.data?.status === "injury_aggravated");
+      if (ev) {
+        aggravatedEvents++;
+        // The victim's pre-existing severity is moderate — the aggravation
+        // event must thread it, not drop it.
+        expect(ev.data?.severity).toBe("moderate");
+      }
+    }
+    expect(aggravatedEvents).toBeGreaterThan(0);
+  });
+
+  it("fresh bout injuries (loser/winner rolls) thread a valid rolled severity", () => {
+    const east = MockFactory.createRikishi("r-east");
+    const west = MockFactory.createRikishi("r-west");
+    let injuryEvents = 0;
+    for (let day = 0; day < 300; day++) {
+      const world = MockFactory.createWorld({
+        dayIndexGlobal: day,
+        rikishi: new Map([
+          [east.id, east],
+          [west.id, west],
+        ]),
+      });
+      const impact = onBoutResolvedInjury(world, {
+        match: { ...match, day },
+        result: result(),
+        east,
+        west,
+        winnerInjuryRiskMultiplier: 4.0,
+      });
+      for (const ev of impact.events ?? []) {
+        if (ev.data?.status === "injury_bout") {
+          injuryEvents++;
+          expect(["minor", "moderate", "serious"]).toContain(ev.data?.severity);
+        }
+      }
+    }
+    expect(injuryEvents).toBeGreaterThan(0);
+  });
+});
