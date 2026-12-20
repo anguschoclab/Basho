@@ -34,6 +34,8 @@ import {
   KIMARITE_SORITE_VICTIM_EDGE_M,
   KIMARITE_SORITE_OVERCOMMIT_MOMENTUM,
   KIMARITE_UTCHARI_WINNER_EDGE_M,
+  OKURI_RETREAT_EXCEEDANCE_MARGIN,
+  OKURI_RETREAT_VELOCITY_FLOOR,
 } from "@/constants/engine/kimarite";
 import { TAWARA_RADIUS } from "@/engine/types/combat-spatial";
 
@@ -93,6 +95,19 @@ const forwardMomentum = (ctx: SpatialBoutContext, side: "east" | "west") => {
   const m = side === "east" ? ctx.eastMomentumX : ctx.westMomentumX;
   return side === "east" ? Math.max(0, -m) : Math.max(0, m);
 };
+/** Backward velocity magnitude — movement toward the fighter's own rope.
+ * east's rope is at +x so backward is positive velocityX; west's is -x. */
+const backwardVelocity = (ctx: SpatialBoutContext, side: "east" | "west") => {
+  const m = side === "east" ? ctx.eastMomentumX : ctx.westMomentumX;
+  return side === "east" ? Math.max(0, m) : Math.max(0, -m);
+};
+/** Victim backing out: backward velocity exceeds the winner's forward drive —
+ * the disengagement appearance. In the push shared-velocity model the two are
+ * equal and this never fires; in belt the loser-only retreat velocity makes it
+ * exactly the victim-backpedaling state. */
+const backingOut = (ctx: SpatialBoutContext, victimSide: "east" | "west", winnerSide: "east" | "west") =>
+  backwardVelocity(ctx, victimSide) > OKURI_RETREAT_VELOCITY_FLOOR &&
+  backwardVelocity(ctx, victimSide) > forwardMomentum(ctx, winnerSide) + OKURI_RETREAT_EXCEEDANCE_MARGIN;
 const overCommitting = (ctx: SpatialBoutContext, side: "east" | "west") =>
   forwardMomentum(ctx, side) > 0;
 const balance = (ctx: SpatialBoutContext, side: "east" | "west") =>
@@ -292,8 +307,7 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     condition: (_w, _l, ctx, _st, wSide, lSide) =>
       atEdge(ctx, lSide) &&
       balance(ctx, lSide) > 0 &&
-      forwardMomentum(ctx, wSide) > 0 &&
-      forwardMomentum(ctx, lSide) <= 0,
+      backingOut(ctx, lSide, wSide),
   },
   {
     id: "tsuriotoshi",
@@ -340,8 +354,8 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     category: "tokushu",
     weight: 35,
     difficulty: 5,
-    condition: (_w, _l, ctx, _st, _wSide, lSide) =>
-      atEdge(ctx, lSide) && balance(ctx, lSide) <= VICTIM_LEAN_BALANCE && forwardMomentum(ctx, lSide) <= 0,
+    condition: (_w, _l, ctx, _st, wSide, lSide) =>
+      atEdge(ctx, lSide) && balance(ctx, lSide) <= VICTIM_LEAN_BALANCE && backingOut(ctx, lSide, wSide),
   },
   {
     id: "katasukashi",

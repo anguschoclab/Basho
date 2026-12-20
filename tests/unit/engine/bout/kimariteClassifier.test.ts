@@ -158,13 +158,16 @@ describe("evaluateKimariteAttempt — edge conditions", () => {
     expect(result?.side).toBe("west");
   });
 
-  it("returns okuridashi when defender near edge and not fighting back", () => {
-    // yotsu style: oshidashi (requires isPusher/oshi) can't fire, only okuridashi
+  it("returns okuridashi when defender near edge and backing out", () => {
+    // yotsu style: oshidashi (requires isPusher/oshi) can't fire, only okuridashi.
+    // WS2 honest retreat geometry: the victim's backward velocity must exceed
+    // the winner's forward drive (backing out ahead of the pursuit) — a static
+    // victim is the frontal force-out state, not the rear push-out.
     const east = mockRikishi("r1", { style: "yotsu" });
     const west = mockRikishi("r2");
     const st = makeEngineState(
-      { leadingFootX: 4.1, velocityX: -3 }, // east pushing with high momentum
-      { leadingFootX: -4.1 } // west near edge, velocityX=0 = retreating
+      { leadingFootX: 4.1, velocityX: -0.3 }, // east pressing forward slowly
+      { leadingFootX: -4.1, velocityX: -1.2 } // west near edge, backpedaling fast
     );
 
     const result = evaluateKimariteAttempt(east, west, null, null, st, mockRng);

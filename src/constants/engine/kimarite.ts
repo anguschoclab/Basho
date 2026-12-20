@@ -284,3 +284,19 @@ export const FAILED_PULL_DISPLACEMENT_SHARE = 0.5;
 /** Cap on failed-pull backward displacement per attempt (meters) — bound so
  * a single whiff cannot teleport the puller across the ring. */
 export const FAILED_PULL_DISPLACEMENT_CAP = 0.8;
+
+/** WS2 retreat exceedance: the okuri- (rear) mid-fight window keys on the
+ * victim backing out — victim backward velocity exceeding the winner's
+ * forward momentum by this margin. In the push shared-velocity model the two
+ * are always equal, so the window correctly closes there (no disengagement
+ * signal exists); in belt battles the loser-only retreat velocity makes the
+ * exceedance test exactly the victim-backpedaling appearance. Static victims
+ * (backward velocity zero) never satisfy it — closing the leak that duplicated
+ * the base force-outs and inflated okuritaoshi 4.5x. */
+export const OKURI_RETREAT_EXCEEDANCE_MARGIN = 0.05;
+/** WS2 visible-flight floor: the victim's backward velocity must also clear
+ * this magnitude — slow grinding retreats are the generic dominated state
+ * (yorikiri/oshidashi geometry); continuous fast backpedaling is the
+ * backing-out appearance the okuri- family names. Belt retreat velocity is
+ * |torqueAdvantage| × 0.05, so 0.5 selects hard-driven victims only. */
+export const OKURI_RETREAT_VELOCITY_FLOOR = 0.5;

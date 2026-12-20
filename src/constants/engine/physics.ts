@@ -282,7 +282,7 @@ export const PIVOT_ANGLE_CAP = 0.6;
  * below certainty so even a fully developed pivot is a contest, not a gate —
  * the attacker reads and re-wraps. Sized so force-parity escapes are real but
  * rare (the spike measured automatic escapes as unphysical). */
-export const EDGE_ESCAPE_TICK_BASE = 0.2;
+export const EDGE_ESCAPE_TICK_BASE = 0.28;
 export const EDGE_ESCAPE_MARGIN_SCALE = 0.5;
 export const EDGE_ESCAPE_TICK_CAP = 0.5;
 
@@ -423,7 +423,7 @@ export const ANGULAR_MAX_VELOCITY = 0.05;
 export const ANGULAR_RESTORING_DECAY = 0.9;
 
 /** escapeAngle > this classifies as utchari (rad) */
-export const UTCHARI_PIVOT_THRESHOLD = 0.4;
+export const UTCHARI_PIVOT_THRESHOLD = 0.25;
 
 /** Engagement log entry every N ticks */
 export const NARRATIVE_TICK_CADENCE = 5;
@@ -674,7 +674,44 @@ export const HENKA_REPEAT_DEFENSE_BONUS = 10;
  * own momentum dumps him ("down on his hands"). Stat-scale scores put
  * ordinary failures within ~40; only badly misjudged tricks cross this.
  */
-export const HENKA_BACKFIRE_MARGIN = 45;
+// ─── WS9 henka conversion rescale (D13-residuals) ───────────────────────────
+// Census evidence: henkaScore measured 220–260 vs defenseScore 60–80 — the
+// opponent-commitment term dominated and conversion was literally automatic
+// (margin 100% bigpos). The rescale brings the contest to comparable scale
+// and adds the missing physical channels: the trickster's speed (sidestep
+// execution), and the defender's technique (reading the feint) and speed
+// (reaction). Opponent commitment still helps the trick — hard chargers are
+// genuinely more vulnerable — but at reduced scale.
+/** Trickster sidestep quality blend: technique share. */
+export const HENKA_TRICK_TECHNIQUE_SHARE = 0.6;
+/** Trickster sidestep quality blend: speed share. */
+export const HENKA_TRICK_SPEED_SHARE = 0.4;
+/** Opponent commitment contribution scale — fraction of the raw
+ * aggression/speed vulnerability that aids the trick. */
+export const HENKA_VULNERABILITY_SCALE = 0.3;
+/** Defender read: technique contribution to defenseScore. */
+export const HENKA_READ_TECHNIQUE_SCALE = 0.4;
+/** Defender reaction: speed contribution to defenseScore. */
+export const HENKA_REACTION_SPEED_SCALE = 0.3;
+/** Conversion probability slope: success probability = 0.5 + margin/scale.
+ * The score contest produces a margin; conversion is probabilistic in it —
+ * the honest architecture for a discrete execution-quality contest, since
+ * uniform-jitter score comparison is thin-tailed and cannot represent the
+ * residual variance of real sidestep execution. */
+export const HENKA_CONVERSION_SCALE = 50;
+/** Success probability ceiling — even a helpless victim sometimes stays in:
+ * the sidestep is imperfectly timed, the victim's trailing foot catches the
+ * tawara, the trickster overshoots. Hard execution residual. */
+export const HENKA_SUCCESS_CAP = 0.8;
+/** Success probability floor — even a perfectly-read henka sometimes lands
+ * because the victim's commitment is total. */
+export const HENKA_SUCCESS_FLOOR = 0.05;
+/** Backfire probability slope on negative margins: probability the read
+ * trickster catastrophically reverses = |margin|/scale when behind. */
+export const HENKA_BACKFIRE_PROB_SCALE = 80;
+/** Backfire probability ceiling when behind — most failed henkas merely
+ * continue the bout; the catastrophic reversal stays the exception. */
+export const HENKA_BACKFIRE_PROB_CAP = 0.3;
 
 // ─────────────────────────────────────────
 // Counter-tactic reduction constants

@@ -47,7 +47,10 @@ describe("resolveTachiaiV2 — henka backfire", () => {
         expect(st.phase.tag).toBe("resolved");
         if (st.phase.tag === "resolved") {
           expect(st.phase.winner).toBe("west");
-          expect(st.phase.technique).toBe("hatakikomi");
+          // WS9 geometry-honest labeling: the defender slaps or shoves the
+          // overextended trickster down — the pulldown family, no longer a
+          // hardcoded single label.
+          expect(["hatakikomi", "tsukiotoshi", "oshitaoshi"]).toContain(st.phase.technique);
         }
       }
     }

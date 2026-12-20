@@ -50,6 +50,7 @@ const PUSH_EXIT_CANDIDATES: Candidate[] = [
   ["oshidashi", 2.9],
   ["tsukidashi", 2.6],
   ["waridashi", 2.0], // arm-split push-out — rare but plausible on any push exit
+  ["okuridashi", 1.0], // victim backing out under the drive — WS2 terminal production channel
   ["hatakikomi", 0.22], // slap-down right at the edge
   ["hikiotoshi", 0.18],
   ["katasukashi", 0.15],

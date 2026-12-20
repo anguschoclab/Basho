@@ -30,7 +30,16 @@ import {
   DESPERATE_BASHO_LOSSES,
   DESPERATE_HENKA_BONUS,
   HENKA_REPEAT_DEFENSE_BONUS,
-  HENKA_BACKFIRE_MARGIN,
+  HENKA_TRICK_TECHNIQUE_SHARE,
+  HENKA_TRICK_SPEED_SHARE,
+  HENKA_VULNERABILITY_SCALE,
+  HENKA_READ_TECHNIQUE_SCALE,
+  HENKA_REACTION_SPEED_SCALE,
+  HENKA_CONVERSION_SCALE,
+  HENKA_SUCCESS_CAP,
+  HENKA_SUCCESS_FLOOR,
+  HENKA_BACKFIRE_PROB_SCALE,
+  HENKA_BACKFIRE_PROB_CAP,
 } from "@/constants/engine/physics";
 import type { EngineStateV2, PushBattleState } from "@/engine/types/combat-spatial";
 import { initBeltBattle } from "@/engine/bout/boutGrip";
@@ -47,6 +56,8 @@ import {
 import { getTacticProfile } from "@/engine/bout/tacticProfiles";
 import { resolveCounterTacticBonus } from "@/engine/types/combat";
 import { bumpEndingDiag } from "@/engine/bout/boutEndingDiag";
+import { pickTerminalKimarite } from "@/engine/bout/terminalKimarite";
+import type { KimariteId } from "@/engine/types/combat";
 
 /**
  * Tactic-driven tachiai power modifiers: resolved tactic modifier plus
@@ -283,12 +294,19 @@ function attemptHenka(
     boutDay > 1 && basho?.boutMetrics?.[trickster.id]?.lastHenkaDay === boutDay - 1;
   // High-aggression opponents overcommit → more vulnerable to henka;
   // repeating a henka on consecutive days faces heightened vigilance.
+  // WS9 rescale: comparable-magnitude contest. Trick quality blends the
+  // trickster's technique and speed (sidestep execution); opponent commitment
+  // still aids the trick but at reduced scale. Defense blends balance with
+  // the defender's own technique (reading the feint) and speed (reaction).
   const henkaScore =
-    stat(trickster, "technique") +
-    computeTachiaiPower(opponent, { henkaVulnerabilityMode: true }) +
+    stat(trickster, "technique") * HENKA_TRICK_TECHNIQUE_SHARE +
+    stat(trickster, "speed") * HENKA_TRICK_SPEED_SHARE +
+    computeTachiaiPower(opponent, { henkaVulnerabilityMode: true }) * HENKA_VULNERABILITY_SCALE +
     jitter(rng, HENKA_JITTER_MAGNITUDE);
   const defenseScore =
     stat(opponent, "balance") +
+    stat(opponent, "technique") * HENKA_READ_TECHNIQUE_SCALE +
+    stat(opponent, "speed") * HENKA_REACTION_SPEED_SCALE +
     jitter(rng, HENKA_JITTER_MAGNITUDE) +
     (repeatedHenka ? HENKA_REPEAT_DEFENSE_BONUS : 0);
 
@@ -308,7 +326,19 @@ function attemptHenka(
     bumpEndingDiag(`henka_defense_${Math.floor(defenseScore / 20) * 20}`);
   }
 
-  if (henkaScore > defenseScore) {
+  // WS9 probability-of-margin conversion: the score contest sizes the
+  // exchange, but conversion rolls against a margin-scaled probability —
+  // thin-tailed jitter comparison cannot represent real execution variance.
+  // rng order: margin census bumps consume nothing; the success roll comes
+  // first, then (on failure, negative margins only) the backfire roll.
+  const henkaMargin = henkaScore - defenseScore;
+  const successProb = Math.max(
+    HENKA_SUCCESS_FLOOR,
+    Math.min(HENKA_SUCCESS_CAP, 0.5 + henkaMargin / HENKA_CONVERSION_SCALE)
+  );
+  const henkaLanded = rng.next() < successProb;
+
+  if (henkaLanded) {
     // Spatial henka: the trickster sidesteps and the opponent's own charge
     // carries them down. Log it so the narrative can call the trick.
     boutLog.push({
@@ -317,11 +347,23 @@ function attemptHenka(
       data: { event: "henka_success", attackerSide: henkaSide },
     });
     bumpEndingDiag("henka_success");
+    // Geometry-honest labeling: the opponent charging past onto their hands
+    // (hatakikomi family), the trickster shoving the off-balance victim out
+    // from behind (okuridashi), and the shoulder-slap pulldown variants are
+    // distinct real endings. hatakikomi dominates — it is the common visual —
+    // but is no longer hardcoded.
+    const technique = pickTerminalKimarite(rng, [
+      ["hatakikomi", 3.2],
+      ["okuridashi", 1.6],
+      ["tsukiotoshi", 0.9],
+      ["okuritaoshi", 0.9],
+      ["hikiotoshi", 0.7],
+    ]) as KimariteId;
     st.phase = {
       tag: "resolved",
       winner: henkaSide,
       exitVector: { x: henkaSide === "east" ? 1 : -1, z: 0 },
-      technique: "hatakikomi",
+      technique,
     };
     return true;
   }
@@ -334,7 +376,9 @@ function attemptHenka(
     clock: 0,
     data: { event: "henka_failed", attackerSide: henkaSide },
   });
-  if (defenseScore - henkaScore > HENKA_BACKFIRE_MARGIN) {
+  const backfireProb =
+    henkaMargin < 0 ? Math.min(HENKA_BACKFIRE_PROB_CAP, -henkaMargin / HENKA_BACKFIRE_PROB_SCALE) : 0;
+  if (backfireProb > 0 && rng.next() < backfireProb) {
     const opponentSide: Side = henkaSide === "east" ? "west" : "east";
     boutLog.push({
       phase: "tachiai",
@@ -342,11 +386,18 @@ function attemptHenka(
       data: { event: "henka_backfire", attackerSide: henkaSide },
     });
     bumpEndingDiag("henka_backfire");
+    // The read sidestep leaves the trickster overextended — the defender
+    // slaps or shoves them down. Same family, geometry-honest weighting.
+    const backfireTechnique = pickTerminalKimarite(rng, [
+      ["hatakikomi", 2.6],
+      ["tsukiotoshi", 1.2],
+      ["oshitaoshi", 1.0],
+    ]) as KimariteId;
     st.phase = {
       tag: "resolved",
       winner: opponentSide,
       exitVector: { x: opponentSide === "east" ? 1 : -1, z: 0 },
-      technique: "hatakikomi",
+      technique: backfireTechnique,
     };
     return true;
   }
