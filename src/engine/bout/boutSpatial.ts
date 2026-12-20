@@ -21,6 +21,7 @@ import type {
   EngineStateV2,
 } from "@/engine/types/combat-spatial";
 import { stat } from "@/engine/bout/boutUtils";
+import { bumpEndingDiag } from "@/engine/bout/boutEndingDiag";
 import {
   classifyPushFallKimarite,
   classifyBeltFallKimariteV2,
@@ -157,6 +158,15 @@ export function classifyEdgeExitKimarite(
   const crisisSide = crisis.side;
   const defenderSide = crisisSide === "east" ? "west" : "east";
   const defenderBody = defenderSide === "east" ? st.east : st.west;
+
+  // D13-residuals measurement-only: victim outward-velocity census at the
+  // decisive exit — sizes the WS2 retreat-geometry thresholds for the okuri-
+  // family. Sign of velocityX is side-dependent; magnitude is the census.
+  {
+    const v = Math.abs(defenderBody.velocityX);
+    const bucket = v < 0.05 ? "zero" : v < 0.5 ? "low" : v < 1.5 ? "mid" : "high";
+    bumpEndingDiag(`exitvel_${fromBelt ? "belt" : "push"}_${bucket}`);
+  }
 
   // D13: no utchari here — this function classifies how the ATTACKER won
   // (the defender failed their stand). The legacy branch inverted the

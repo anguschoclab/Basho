@@ -11,6 +11,7 @@ import { getKimarite } from "@/engine/bout/kimarite/kimariteRegistry";
 import { KIMARITE_FREQUENCY_TARGETS } from "@/constants/engine/kimariteFrequencies";
 import { getTacticProfile } from "@/engine/bout/tacticProfiles";
 import { SeededRNG } from "@/engine/core/rng";
+import { bumpEndingDiag } from "@/engine/bout/boutEndingDiag";
 import {
   KIMARITE_NAGE_HINERI_BOOST,
   KIMARITE_KIHON_PENALTY,
@@ -192,6 +193,20 @@ function computeSuccessProbability(
   return successProb;
 }
 
+/** D13-residuals measurement-only: techniques whose conversion physics the
+ * victim-momentum graduation spike targets. Mirrors the WS1 family exactly —
+ * when WS1 lands the shared family constant replaces this census set. */
+const MOMENTUM_CAPTURE_MEASUREMENT_SET = new Set([
+  "hatakikomi",
+  "hikiotoshi",
+  "tsukiotoshi",
+  "tsukihiza",
+  "kainahineri",
+  "kubihineri",
+  "sotomusou",
+  "uchimusou",
+]);
+
 /** Evaluates one side's attempt: filter, weight, roll, success prob. */
 function evaluateSideAttempt(
   side: "east" | "west",
@@ -228,6 +243,13 @@ function evaluateSideAttempt(
 
   if (applicable.length === 0) return null;
 
+  // D13-residuals measurement-only: window-open census — every technique whose
+  // conditions hold in an evaluated tick. Scaled down by the midfight gate
+  // uniformly across techniques, so relative window frequencies are exact and
+  // absolute rates recover by dividing by the gate probability.
+  bumpEndingDiag("eval_window_ticks");
+  for (const s of applicable) bumpEndingDiag(`win_${s.id}`);
+
   const { weighted, totalWeight } = weightStrategies(
     applicable,
     attacker,
@@ -240,6 +262,25 @@ function evaluateSideAttempt(
   );
   const selected = rollWeightedSelection(weighted, totalWeight, rng);
   if (!selected) return null;
+  // D13-residuals measurement-only: selection census + victim forward-momentum
+  // bucket at selection — the WS1 graduation spike data. Momentum buckets are
+  // census-only for the momentum-capture family whose conversion is the
+  // overproduction suspect.
+  bumpEndingDiag(`sel_${selected.id}`);
+  if (MOMENTUM_CAPTURE_MEASUREMENT_SET.has(selected.id)) {
+    // Canonical forward-momentum semantics (kimariteStrategies.forwardMomentum):
+    // east attacks toward -x so forward is -momentumX; west toward +x.
+    const victimSide = side === "east" ? "west" : "east";
+    const rawM = victimSide === "east" ? ctx.eastMomentumX : ctx.westMomentumX;
+    const victimMomentum = victimSide === "east" ? Math.max(0, -rawM) : Math.max(0, rawM);
+    const bucket =
+      victimMomentum < 0.05 ? "zero"
+      : victimMomentum < 1.5 ? "low"
+      : victimMomentum < 3 ? "mid"
+      : victimMomentum < 4.5 ? "high"
+      : "vhigh";
+    bumpEndingDiag(`selvicmom_${selected.id}_${bucket}`);
+  }
   const successProb = computeSuccessProbability(attacker, selected, division);
   const difficulty = selected.difficulty || DEFAULT_DIFFICULTY;
 

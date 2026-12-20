@@ -178,6 +178,75 @@ export function reportEndingDiagD13(d: Record<string, number>, boutCount: number
   console.log(`      crisis exits ${forced + sudden}  falls-at-edge ${fallsAtEdge}  falls-near-edge ${nearedgeFalls}  forceout-attempts-near-edge ${foNearedge}`);
   console.log(`    reference: real-world force-out-family anchor ~54%; legacy belt_exit channel ${pct(g("belt_exit"), boutCount)}%`);
 
+  console.log(`\n═══ D13R ATTEMPT FUNNEL (window → selection → conversion) ═══`);
+  // Window census is scaled by the midfight gate uniformly, so relative
+  // shares are exact; conversion rate = conv / (conv + fail) per technique.
+  const evalTicks = g("eval_window_ticks");
+  console.log(`    evaluated side-ticks: ${evalTicks}`);
+  const funnelRows: Array<[string, number, number, number, number]> = [];
+  for (const key of Object.keys(d)) {
+    if (!key.startsWith("win_")) continue;
+    const tech = key.slice(4);
+    const win = g(key);
+    const sel = g(`sel_${tech}`);
+    const conv = g(`conv_${tech}`);
+    const fail = g(`fail_${tech}`);
+    if (win + sel + conv + fail === 0) continue;
+    funnelRows.push([tech, win, sel, conv, fail]);
+  }
+  funnelRows.sort((a, b) => b[3] - a[3]);
+  console.log(`    ${"technique".padEnd(16)} ${"window".padStart(8)} ${"sel".padStart(6)} ${"conv".padStart(6)} ${"fail".padStart(6)}  conv%`);
+  for (const [tech, win, sel, conv, fail] of funnelRows.slice(0, 24)) {
+    const rate = conv + fail > 0 ? pct(conv, conv + fail) : "—";
+    console.log(`    ${tech.padEnd(16)} ${String(win).padStart(8)} ${String(sel).padStart(6)} ${String(conv).padStart(6)} ${String(fail).padStart(6)}  ${rate}%`);
+  }
+  // Techniques with selection windows but ZERO conversions — the WS4
+  // never-observed audit surface: windows open yet the technique never lands.
+  const zeroConv = funnelRows.filter(([, w, s, c]) => w > 20 && c === 0 && s >= 0);
+  if (zeroConv.length > 0) {
+    console.log(`    windows-open-but-never-converted: ${zeroConv.map(([t, w]) => `${t}(${w})`).join(" ")}`);
+  }
+
+  console.log(`\n═══ D13R PULLDOWN VICTIM-MOMENTUM AT SELECTION ═══`);
+  for (const tech of ["hatakikomi", "hikiotoshi", "tsukiotoshi", "tsukihiza", "kainahineri", "kubihineri", "sotomusou", "uchimusou"]) {
+    const z = g(`selvicmom_${tech}_zero`), lo = g(`selvicmom_${tech}_low`), mid = g(`selvicmom_${tech}_mid`), hi = g(`selvicmom_${tech}_high`), vh = g(`selvicmom_${tech}_vhigh`);
+    if (z + lo + mid + hi + vh === 0) continue;
+    line(`${tech} vicmom`, [["zero", z], ["low", lo], ["mid", mid], ["high", hi], ["vhigh", vh]], z + lo + mid + hi + vh);
+  }
+
+  console.log(`\n═══ D13R HENKA SCALE CENSUS ═══`);
+  const hmTotal = g("henka_margin_bigneg") + g("henka_margin_neg") + g("henka_margin_smallpos") + g("henka_margin_pos") + g("henka_margin_bigpos");
+  line("henka margin", [
+    ["bigneg", g("henka_margin_bigneg")],
+    ["neg", g("henka_margin_neg")],
+    ["smallpos", g("henka_margin_smallpos")],
+    ["pos", g("henka_margin_pos")],
+    ["bigpos", g("henka_margin_bigpos")],
+  ], hmTotal);
+  const scoreDist: Array<[string, number]> = [];
+  for (const key of Object.keys(d)) if (key.startsWith("henka_score_")) scoreDist.push([key.slice(12), g(key)]);
+  scoreDist.sort((a, b) => Number(a[0]) - Number(b[0]));
+  line("henkaScore dist", scoreDist, hmTotal);
+  const defDist: Array<[string, number]> = [];
+  for (const key of Object.keys(d)) if (key.startsWith("henka_defense_")) defDist.push([key.slice(14), g(key)]);
+  defDist.sort((a, b) => Number(a[0]) - Number(b[0]));
+  line("defenseScore dist", defDist, hmTotal);
+  console.log(`    outcomes: success ${g("henka_success")}  backfire ${g("henka_backfire")}  sources total ${hmTotal}`);
+
+  console.log(`\n═══ D13R EXIT-VELOCITY CENSUS (victim |velocityX| at decisive exit) ═══`);
+  line("belt exits", [
+    ["zero", g("exitvel_belt_zero")],
+    ["low", g("exitvel_belt_low")],
+    ["mid", g("exitvel_belt_mid")],
+    ["high", g("exitvel_belt_high")],
+  ]);
+  line("push exits", [
+    ["zero", g("exitvel_push_zero")],
+    ["low", g("exitvel_push_low")],
+    ["mid", g("exitvel_push_mid")],
+    ["high", g("exitvel_push_high")],
+  ]);
+
   if (failures.length > 0) {
     console.log(`\n  [closure FAIL]`);
     for (const f of failures) console.log(`    ✗ ${f}`);

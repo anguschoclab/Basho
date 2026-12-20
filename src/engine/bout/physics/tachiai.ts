@@ -292,6 +292,22 @@ function attemptHenka(
     jitter(rng, HENKA_JITTER_MAGNITUDE) +
     (repeatedHenka ? HENKA_REPEAT_DEFENSE_BONUS : 0);
 
+  // D13-residuals measurement-only: score-distribution census — validates
+  // the scale-dead diagnosis (henkaScore ~120 vs defenseScore ~70) and sizes
+  // the WS9 rescale. Margin buckets are signed: negative = defense ahead.
+  {
+    const margin = henkaScore - defenseScore;
+    const bucket =
+      margin < -30 ? "bigneg"
+      : margin < 0 ? "neg"
+      : margin < 20 ? "smallpos"
+      : margin < 50 ? "pos"
+      : "bigpos";
+    bumpEndingDiag(`henka_margin_${bucket}`);
+    bumpEndingDiag(`henka_score_${Math.floor(henkaScore / 20) * 20}`);
+    bumpEndingDiag(`henka_defense_${Math.floor(defenseScore / 20) * 20}`);
+  }
+
   if (henkaScore > defenseScore) {
     // Spatial henka: the trickster sidesteps and the opponent's own charge
     // carries them down. Log it so the narrative can call the trick.

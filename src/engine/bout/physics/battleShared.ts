@@ -106,6 +106,10 @@ export function rollKimariteAttempt(
   const attempt = evaluateKimariteAttempt(east, west, push, belt, st, rng, division, meta, tactics);
   if (attempt) {
     const succeeded = rng.next() < attempt.successProbability;
+    // D13-residuals measurement-only: conversion census — success vs failure
+    // per technique. Combined with the window census in the selection engine
+    // this yields window→selection→conversion funnel rates per technique.
+    bumpEndingDiag(succeeded ? `conv_${attempt.technique}` : `fail_${attempt.technique}`);
     if (succeeded) {
       bumpEndingDiag("attempt_decisive");
       bumpEndingDiag(`attempt_${attempt.technique}`);
