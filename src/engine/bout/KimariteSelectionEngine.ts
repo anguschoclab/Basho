@@ -291,10 +291,18 @@ function evaluateSideAttempt(
     const rawM = victimSide === "east" ? ctx.eastMomentumX : ctx.westMomentumX;
     const victimForward = victimSide === "east" ? Math.max(0, -rawM) : Math.max(0, rawM);
     const span = MOMENTUM_CAPTURE_GRADUATION_FULL - MOMENTUM_CAPTURE_GRADUATION_FLOOR;
-    const commitT = Math.max(
+    const velocityT = Math.max(
       0,
       Math.min(1, (victimForward - MOMENTUM_CAPTURE_GRADUATION_FLOOR) / span)
     );
+    // Drive-commitment channel: sustained dominant driving integrates forward
+    // postural investment even when instantaneous pair velocity stays moderate
+    // (the defender's resistance holds the pair in place while the victim leans
+    // ever further in). This is the physically primary overcommit signature —
+    // instantaneous velocity scarcity was the tsukiotoshi production bottleneck.
+    const victimCommitment =
+      victimSide === "east" ? ctx.eastDriveCommitment ?? 0 : ctx.westDriveCommitment ?? 0;
+    const commitT = Math.max(velocityT, victimCommitment);
     let scale = MOMENTUM_CAPTURE_MIN_SCALE + (1 - MOMENTUM_CAPTURE_MIN_SCALE) * commitT;
     // Victim balance resistance — two honest channels: momentary posture
     // (a stumbling victim cannot ride the pull out) and trained balancing

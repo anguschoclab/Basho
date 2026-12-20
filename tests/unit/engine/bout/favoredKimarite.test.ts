@@ -78,6 +78,8 @@ describe("evaluateKimariteAttempt — favoredKimarite boost", () => {
       westLateral: 0,
       eastLateralMomentum: 0,
       westLateralMomentum: 0,
+    eastDriveCommitment: 0,
+    westDriveCommitment: 0,
     };
     st.phase = { tag: "push_battle", state: push };
 
@@ -141,6 +143,8 @@ describe("evaluateKimariteAttempt — favoredKimarite boost", () => {
       westLateral: 0,
       eastLateralMomentum: 0,
       westLateralMomentum: 0,
+    eastDriveCommitment: 0,
+    westDriveCommitment: 0,
     };
     st.phase = { tag: "push_battle", state: push };
 
@@ -199,6 +203,8 @@ describe("evaluateKimariteAttempt — favoredKimarite boost", () => {
       westLateral: 0,
       eastLateralMomentum: 0,
       westLateralMomentum: 0,
+    eastDriveCommitment: 0,
+    westDriveCommitment: 0,
     };
     st.phase = { tag: "push_battle", state: push };
 

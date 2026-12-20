@@ -63,6 +63,8 @@ function zeroPushState(): PushBattleState {
     westLateral: 0,
     eastLateralMomentum: 0,
     westLateralMomentum: 0,
+    eastDriveCommitment: 0,
+    westDriveCommitment: 0,
   };
 }
 

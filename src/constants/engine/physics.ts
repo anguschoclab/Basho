@@ -519,6 +519,17 @@ export const FORCE_DIFF_JITTER_MAGNITUDE = 3;
 /** Velocity scaling factor for dominant fighter */
 export const DOMINANT_VELOCITY_SCALE = 0.1;
 
+/** Drive-commitment accumulation per unit of dominant force-diff per tick.
+ * Calibration anchor: a moderate sustained dominance (diff ~5) reaches full
+ * commitment in ~5 ticks of uninterrupted driving — the physical picture of a
+ * rikishi leaning progressively further into a drive the victim keeps yielding to. */
+export const DRIVE_COMMITMENT_RATE = 0.04;
+/** Commitment decay per tick when the drive stalls — a rikishi whose push stops
+ * moving straightens their posture within a few beats. */
+export const DRIVE_COMMITMENT_DECAY = 0.12;
+/** Commitment ceiling — dimensionless 0..1 scale. */
+export const DRIVE_COMMITMENT_CAP = 1.0;
+
 /** Clock multiplier (ticks to seconds) */
 export const CLOCK_MULTIPLIER = 2;
 

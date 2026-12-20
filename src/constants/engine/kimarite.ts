@@ -94,6 +94,11 @@ export const DIFFICULTY_SCALE = 10;
  * truth: the pulldown victim is caught by their own committed momentum —
  * the momentum itself is the overextension. */
 export const PULLDOWN_OVERCOMMIT_MOMENTUM = 0.3;
+/** Victim drive-commitment window gate — the dimensionless 0..1 integrated
+ * forward-investment scale. 0.3 = the victim has leaned meaningfully into a
+ * sustained drive; coincidentally numeric-equal to the momentum gate but
+ * independently dimensioned (integrated posture, not instantaneous velocity). */
+export const PULLDOWN_OVERCOMMIT_COMMITMENT = 0.3;
 
 /** D13 live-band victim-lean gate for push-down techniques (oshitaoshi):
  * balance() = 100 - |cog| x 200, so 65 corresponds to |cog| ~0.175 — the

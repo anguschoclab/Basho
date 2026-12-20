@@ -39,6 +39,8 @@ export function evaluateKimariteAttempt(
     westCoGOffset: st.west.cogOffset,
     eastMomentumX: st.east.velocityX,
     westMomentumX: st.west.velocityX,
+    eastDriveCommitment: push?.eastDriveCommitment ?? 0,
+    westDriveCommitment: push?.westDriveCommitment ?? 0,
     eastGrip: belt?.eastGripClass ?? "none",
     westGrip: belt?.westGripClass ?? "none",
     torqueDiff,

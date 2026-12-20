@@ -29,6 +29,8 @@ function makePush(overrides: Partial<PushBattleState> = {}): PushBattleState {
     westLateral: -0.05,
     eastLateralMomentum: 0.02,
     westLateralMomentum: -0.03,
+    eastDriveCommitment: 0,
+    westDriveCommitment: 0,
     contestLine: 0,
     eastForce: 50,
     westForce: 50,

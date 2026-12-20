@@ -103,6 +103,14 @@ export interface PushBattleState {
   /** Lateral momentum (velocityZ * mass) */
   eastLateralMomentum: number;
   westLateralMomentum: number;
+  /** Forward postural commitment — integrates sustained dominant driving. The
+   * dominant fighter leans into a hard sustained drive (weight forward, hips
+   * committed); this is the overextension signature pulldown techniques exploit.
+   * Distinct from cogOffset, which is force-imbalance instability: commitment is
+   * the driver's own forward investment and accrues precisely when the exchange
+   * is going WELL for them. Erodes fast when the drive stalls. */
+  eastDriveCommitment: number;
+  westDriveCommitment: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -180,6 +188,11 @@ export interface SpatialBoutContext {
   westCoGOffset: number;
   eastMomentumX: number;
   westMomentumX: number;
+  /** Drive commitment — forward postural investment of each fighter's sustained
+   * dominant driving (push battles only; absent in belt contexts and fixtures,
+   * where the momentum-capture graduation falls back to velocity alone). */
+  eastDriveCommitment?: number;
+  westDriveCommitment?: number;
   eastGrip: GripClass;
   westGrip: GripClass;
   /** Net torque differential: positive = east advantage */

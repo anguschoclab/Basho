@@ -2,6 +2,7 @@ import type { Rikishi } from "@/engine/types/rikishi";
 import type { SpatialBoutContext, EngineStateV2 } from "@/engine/types/combat-spatial";
 import {
   PULLDOWN_OVERCOMMIT_MOMENTUM,
+  PULLDOWN_OVERCOMMIT_COMMITMENT,
   VICTIM_LEAN_BALANCE,
   KAKE_LEAN_BASIC,
   KAKE_LEAN_STANDARD,
@@ -111,6 +112,15 @@ const backingOut = (ctx: SpatialBoutContext, victimSide: "east" | "west", winner
   backwardVelocity(ctx, victimSide) > forwardMomentum(ctx, winnerSide) + OKURI_RETREAT_EXCEEDANCE_MARGIN;
 const overCommitting = (ctx: SpatialBoutContext, side: "east" | "west") =>
   forwardMomentum(ctx, side) > 0;
+/** Victim is overcommitted into their drive — EITHER moving forward fast
+ * (instantaneous velocity channel) OR carrying integrated forward postural
+ * commitment from sustained dominant driving (commitment channel). The velocity
+ * channel alone structurally undersamples overcommitment: a victim driving hard
+ * into firm resistance leans ever further forward while the pair barely moves. */
+const driveOvercommitted = (ctx: SpatialBoutContext, side: "east" | "west") =>
+  forwardMomentum(ctx, side) >= PULLDOWN_OVERCOMMIT_MOMENTUM ||
+  (side === "east" ? ctx.eastDriveCommitment ?? 0 : ctx.westDriveCommitment ?? 0) >=
+    PULLDOWN_OVERCOMMIT_COMMITMENT;
 const balance = (ctx: SpatialBoutContext, side: "east" | "west") =>
   Math.max(0, KIMARITE_BALANCE_BASE - Math.abs(side === "east" ? ctx.eastCoGOffset : ctx.westCoGOffset) * KIMARITE_BALANCE_COG_SCALE);
 const desperation = (ctx: SpatialBoutContext, side: "east" | "west") => balance(ctx, side) < DESPERATION_BALANCE;
@@ -288,7 +298,7 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     weight: 80,
     difficulty: 4,
     condition: (_w, _l, ctx, _st, wSide, lSide) =>
-      noBelt(ctx, wSide) && forwardMomentum(ctx, lSide) >= PULLDOWN_OVERCOMMIT_MOMENTUM,
+      noBelt(ctx, wSide) && driveOvercommitted(ctx, lSide),
   },
   {
     id: "hikiotoshi",
@@ -298,7 +308,7 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     weight: 65,
     difficulty: 4,
     condition: (_w, _l, ctx, _st, wSide, lSide) =>
-      noBelt(ctx, wSide) && forwardMomentum(ctx, lSide) >= PULLDOWN_OVERCOMMIT_MOMENTUM,
+      noBelt(ctx, wSide) && driveOvercommitted(ctx, lSide),
   },
   {
     id: "okuridashi",
@@ -348,7 +358,7 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     weight: 30,
     difficulty: 9,
     condition: (_w, _l, ctx, _st, wSide, lSide) =>
-      edgeDistance(ctx, wSide) <= KIMARITE_UTCHARI_WINNER_EDGE_M && forwardMomentum(ctx, lSide) >= PULLDOWN_OVERCOMMIT_MOMENTUM,
+      edgeDistance(ctx, wSide) <= KIMARITE_UTCHARI_WINNER_EDGE_M && driveOvercommitted(ctx, lSide),
   },
   {
     id: "okuritaoshi",
@@ -368,7 +378,7 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     weight: 28,
     difficulty: 6,
     condition: (w, _l, ctx, _st, _wSide, lSide) =>
-      forwardMomentum(ctx, lSide) >= PULLDOWN_OVERCOMMIT_MOMENTUM &&
+      driveOvercommitted(ctx, lSide) &&
       w.style !== "oshi" &&
       nearCenter(ctx, lSide),
   },
@@ -379,7 +389,7 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     category: "tokushu",
     weight: 20,
     condition: (w, l, ctx, _st, _wSide, lSide) =>
-      forwardMomentum(ctx, lSide) >= PULLDOWN_OVERCOMMIT_MOMENTUM && w.stats.power < l.stats.power,
+      driveOvercommitted(ctx, lSide) && w.stats.power < l.stats.power,
   },
   {
     id: "okurigake",
@@ -685,7 +695,7 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     condition: (_w, _l, ctx, _st, wSide, lSide) =>
       noBelt(ctx, wSide) &&
       nearCenter(ctx, lSide) &&
-      forwardMomentum(ctx, lSide) >= PULLDOWN_OVERCOMMIT_MOMENTUM,
+      driveOvercommitted(ctx, lSide),
   },
   {
     id: "tottari",

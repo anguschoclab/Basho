@@ -8,6 +8,9 @@ import {
   COG_OFFSET_PER_FORCE,
   INSTABILITY_RECOVERY_RATIO,
   DOMINANT_VELOCITY_SCALE,
+  DRIVE_COMMITMENT_RATE,
+  DRIVE_COMMITMENT_DECAY,
+  DRIVE_COMMITMENT_CAP,
   FORCE_DIFF_JITTER_MAGNITUDE,
   FATIGUE_PENALTY_PER_POINT,
   MIN_FORCE_AFTER_FATIGUE,
@@ -160,6 +163,14 @@ function integrateDominantDrive(
     }
     st.east.velocityX = -jitteredForceDiff * DOMINANT_VELOCITY_SCALE;
     st.west.velocityX = -jitteredForceDiff * DOMINANT_VELOCITY_SCALE;
+    // Forward commitment: east leans progressively further into the sustained
+    // drive — the overextension pulldown techniques exploit. Deterministic
+    // (no rng) — the commitment is a pure integration of force dominance.
+    push.eastDriveCommitment = Math.min(
+      DRIVE_COMMITMENT_CAP,
+      push.eastDriveCommitment + Math.abs(jitteredForceDiff) * DRIVE_COMMITMENT_RATE
+    );
+    push.westDriveCommitment = Math.max(0, push.westDriveCommitment - DRIVE_COMMITMENT_DECAY);
     // Defender (west) may attempt a discrete lateral slip — likelier the faster
     // it is. Stochastic (seeded) so even a sustained duel flickers between square
     // pushing and glancing rather than saturating off-axis.
@@ -180,6 +191,11 @@ function integrateDominantDrive(
     }
     st.west.velocityX = Math.abs(jitteredForceDiff) * DOMINANT_VELOCITY_SCALE;
     st.east.velocityX = Math.abs(jitteredForceDiff) * DOMINANT_VELOCITY_SCALE;
+    push.westDriveCommitment = Math.min(
+      DRIVE_COMMITMENT_CAP,
+      push.westDriveCommitment + Math.abs(jitteredForceDiff) * DRIVE_COMMITMENT_RATE
+    );
+    push.eastDriveCommitment = Math.max(0, push.eastDriveCommitment - DRIVE_COMMITMENT_DECAY);
     if (rng.next() < (stat(east, "speed") / 100) * LATERAL_SLIP_CHANCE * (1 + eastLateralBonus)) {
       // Mirrored slip direction — east evades toward −z like west does +z.
       push.eastLateralMomentum -= LATERAL_SLIP_IMPULSE;
