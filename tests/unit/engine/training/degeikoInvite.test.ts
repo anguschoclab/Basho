@@ -10,6 +10,7 @@ import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
+import { assertDefined } from "@tests/helpers/assertions";
 
 /**
  * W L follow-on — player-vs-NPC asymmetry in degeiko.
@@ -60,8 +61,7 @@ describe("requestDegeiko — player as host", () => {
     ]);
     const decisions = detectDueDecisions(next);
     const invite = decisions.find((d) => d.type === "degeiko_invite");
-    expect(invite).toBeDefined();
-    expect(invite!.options.map((o) => o.id)).toEqual(["accept", "decline"]);
+    expect(assertDefined(invite).options.map((o) => o.id)).toEqual(["accept", "decline"]);
   });
 
   it("accept → session scheduled on the GUEST stable's trainingState", () => {

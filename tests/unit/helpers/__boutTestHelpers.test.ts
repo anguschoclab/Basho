@@ -14,6 +14,7 @@ import { BardEngine } from "@/engine/bard/BardEngine";
 import { beforeEach } from "vitest";
 import type { BashoName } from "@/engine/types/basho";
 import { makeMockBasho } from "@tests/unit/engine/utils";
+import { assertDefined } from "@tests/helpers/assertions";
 
 describe("boutTestHelpers", () => {
   beforeEach(() => {
@@ -112,8 +113,7 @@ describe("boutTestHelpers", () => {
           }),
         },
       });
-      expect(world.competition.basho).toBeDefined();
-      expect(world.competition.basho!.day).toBe(10);
+      expect(assertDefined(world.competition.basho).day).toBe(10);
     });
 
     it("does not include currentBasho when not provided", () => {

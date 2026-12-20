@@ -11,6 +11,7 @@ import type { Rikishi } from "@/engine/types/rikishi";
 import type { DramaContext } from "@/engine/matchmaking/DramaMatchmaker";
 import type { CareerSnapshot } from "@/engine/types/history";
 import type { Rank, Division } from "@/engine/types/banzuke";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function makeBoutResult(overrides: Partial<BoutResult> = {}): BoutResult {
   return {
@@ -220,10 +221,9 @@ describe("NHK Narrative Integration — 8 Gaps", () => {
       }) as WorldState;
       const impact = withdrawRikishi(world, r.id);
       const withdrawEvent = impact.events?.find((e) => e.data?.status === "withdrawn_kyujo");
-      expect(withdrawEvent).toBeDefined();
-      expect(withdrawEvent!.data?.narrative).toBeDefined();
-      expect(Array.isArray(withdrawEvent!.data?.narrative)).toBe(true);
-      expect((withdrawEvent!.data?.narrative as unknown[])?.length ?? 0).toBeGreaterThan(0);
+      expect(assertDefined(withdrawEvent).data?.narrative).toBeDefined();
+      expect(Array.isArray(assertDefined(withdrawEvent).data?.narrative)).toBe(true);
+      expect((assertDefined(withdrawEvent).data?.narrative as unknown[])?.length ?? 0).toBeGreaterThan(0);
     });
   });
 

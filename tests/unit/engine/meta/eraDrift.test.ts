@@ -4,6 +4,7 @@ import { processYearlyEraDrift } from "@/engine/history/EraDriftService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { KIMARITE_REGISTRY } from "@/engine/bout/kimarite/kimariteRegistry";
 import { buildMediaDigest } from "@/engine/media/MediaPreBashoService";
+import { assertDefined } from "@tests/helpers/assertions";
 
 describe("EraDriftService tactical-family grouping", () => {
   it("correctly groups kimarite stats by tactical family and shifts tone", () => {
@@ -81,11 +82,10 @@ describe("EraDriftService tactical-family grouping", () => {
     const metaHeadline = (after.economy.mediaState?.headlines ?? []).find((h) =>
       h.tags?.includes("meta")
     );
-    expect(metaHeadline).toBeDefined();
-    expect(metaHeadline!.title.length).toBeGreaterThan(0);
+    expect(assertDefined(metaHeadline).title.length).toBeGreaterThan(0);
 
     // The headline must flow into the weekly gazette digest.
     const digest = buildMediaDigest(after);
-    expect(digest.weeklyGazette).toContain(metaHeadline!.title);
+    expect(digest.weeklyGazette).toContain(assertDefined(metaHeadline).title);
   });
 });

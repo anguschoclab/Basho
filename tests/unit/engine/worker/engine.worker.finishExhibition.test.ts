@@ -4,6 +4,7 @@ import type { EngineCommand, WorkerEvent } from "@/engine/worker/types";
 import type { WorldState } from "@/engine/types/world";
 import { createDefaultTutorialState } from "@/engine/types/tutorial";
 import { mockWorkerGlobal } from "@tests/helpers/utils/mockWorker";
+import { assertDefined } from "@tests/helpers/assertions";
 
 const originalSelf = globalThis.self;
 const originalPostMessage = globalThis.postMessage;
@@ -93,12 +94,10 @@ describe("engine.worker — FINISH_EXHIBITION", () => {
     });
 
     const updated = getWorldUpdated();
-    expect(updated).toBeDefined();
-    const ts = updated!.tutorialState;
-    expect(ts).toBeDefined();
-    expect(ts!.completed).toBe(true);
-    expect(ts!.currentStep).toBe("DONE");
-    expect(ts!.flags.finishedExhibition).toBe(true);
+    const ts = assertDefined(updated).tutorialState;
+    expect(assertDefined(ts).completed).toBe(true);
+    expect(assertDefined(ts).currentStep).toBe("DONE");
+    expect(assertDefined(ts).flags.finishedExhibition).toBe(true);
   });
 
   it("FINISH_EXHIBITION emits exactly one WORLD_UPDATED (batched, not three)", async () => {
@@ -130,10 +129,9 @@ describe("engine.worker — FINISH_EXHIBITION", () => {
     });
 
     const updated = getWorldUpdated();
-    expect(updated).toBeDefined();
-    expect(updated!.tutorialState?.completed).toBe(true);
-    expect(updated!.tutorialState?.currentStep).toBe("DONE");
-    expect(updated!.tutorialState?.flags.finishedExhibition).toBe(true);
+    expect(assertDefined(updated).tutorialState?.completed).toBe(true);
+    expect(assertDefined(updated).tutorialState?.currentStep).toBe("DONE");
+    expect(assertDefined(updated).tutorialState?.flags.finishedExhibition).toBe(true);
   });
 
   it("FINISH_EXHIBITION preserves existing flags", async () => {
@@ -155,10 +153,9 @@ describe("engine.worker — FINISH_EXHIBITION", () => {
     });
 
     const updated = getWorldUpdated();
-    expect(updated).toBeDefined();
-    expect(updated!.tutorialState?.flags.seenStaminaTooltip).toBe(true);
-    expect(updated!.tutorialState?.flags.seenGripTooltip).toBe(true);
-    expect(updated!.tutorialState?.flags.finishedExhibition).toBe(true);
+    expect(assertDefined(updated).tutorialState?.flags.seenStaminaTooltip).toBe(true);
+    expect(assertDefined(updated).tutorialState?.flags.seenGripTooltip).toBe(true);
+    expect(assertDefined(updated).tutorialState?.flags.finishedExhibition).toBe(true);
   });
 
   it("tour-race regression: checkTourTrigger does not see FIRST_BASHO_STARTED after FINISH_EXHIBITION", async () => {
@@ -178,8 +175,7 @@ describe("engine.worker — FINISH_EXHIBITION", () => {
     });
 
     const updated = getWorldUpdated();
-    expect(updated).toBeDefined();
-    const step = updated!.tutorialState?.currentStep;
+    const step = assertDefined(updated).tutorialState?.currentStep;
     // checkTourTrigger only triggers when step === "FIRST_BASHO_STARTED"
     expect(step).not.toBe("FIRST_BASHO_STARTED");
     expect(step).toBe("DONE");

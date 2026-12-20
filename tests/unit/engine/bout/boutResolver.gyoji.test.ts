@@ -8,6 +8,7 @@ import { generateInitialWorld } from "@/engine/generation/WorldFactory";
 import { mockRikishi, makeMockBasho } from "@tests/unit/engine/utils";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BoutContext } from "@/engine/bout/boutUtils";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function makeRikishi(id: string, shikona: string): Rikishi {
   return mockRikishi(id, {
@@ -36,8 +37,7 @@ function makeBout(east: Rikishi, west: Rikishi): BoutContext {
 describe("boutResolver gyoji assignment", () => {
   it("sets result.gyojiId when gyojiPool is populated", () => {
     const world = generateInitialWorld("bout-gyoji-test");
-    expect(world.gyojiPool).toBeDefined();
-    expect(world.gyojiPool!.length).toBeGreaterThan(0);
+    expect(assertDefined(world.gyojiPool).length).toBeGreaterThan(0);
 
     const east = makeRikishi("e1", "East");
     const west = makeRikishi("w1", "West");

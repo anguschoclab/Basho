@@ -24,6 +24,7 @@ import { createPersonIdentity } from "@/engine/generation/PersonIdentityService"
 import { applyWeeklySparring } from "@/engine/training/SparringService";
 import { applyMentorshipBonuses } from "@/engine/training/MentorshipService";
 import { applyWeeklyDegeiko } from "@/engine/training/DegeikoService";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function withIdentity(
   world: WorldState,
@@ -68,14 +69,12 @@ describe("U20 interaction cultural response", () => {
     expect(patch).toBeDefined();
     const ea = patch?.activeEffects?.[a.personId!];
     const eb = patch?.activeEffects?.[b.personId!];
-    expect(ea).toBeDefined();
-    expect(eb).toBeDefined();
     // Bounded: never beyond ±1 per interaction contribution, well inside the ±3/7d budget.
-    expect(Math.abs(ea!.socialResponse)).toBeLessThanOrEqual(1);
-    expect(Math.abs(eb!.socialResponse)).toBeLessThanOrEqual(1);
+    expect(Math.abs(assertDefined(ea).socialResponse)).toBeLessThanOrEqual(1);
+    expect(Math.abs(assertDefined(eb).socialResponse)).toBeLessThanOrEqual(1);
     // Neutral on objective channels — folklore must not leak into bout/training math.
-    expect(ea!.boutEfficiency).toBe(1);
-    expect(ea!.trainingMultiplier).toBe(1);
+    expect(assertDefined(ea).boutEfficiency).toBe(1);
+    expect(assertDefined(ea).trainingMultiplier).toBe(1);
   });
 
   it("shared experience dominates an unfavorable reading", () => {

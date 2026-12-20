@@ -17,6 +17,7 @@ import type { Heya } from "@/engine/types/heya";
 import { SUCCESSION_CLOSURE_SANCTION_WEEKS } from "@/constants/engine/succession";
 import { HEYA_FLOOR, MERGER_THRESHOLD } from "@/constants/engine/economic";
 import { mockOyakata } from "@tests/unit/engine/utils";
+import { assertDefined } from "@tests/helpers/assertions";
 
 const TRAITS = { ambition: 50, patience: 50, risk: 50, tradition: 50, compassion: 50 };
 
@@ -359,8 +360,7 @@ describe("succession closure — dying stable folds instead of trustee", () => {
     // hard-deleted.
     for (const id of sourceIds) {
       const active = next.rikishi.get(id);
-      expect(active, `rikishi ${id} must survive the closure`).toBeDefined();
-      expect(active!.heyaId).toBe(targetId);
+      expect(assertDefined(active).heyaId).toBe(targetId);
       expect(next.activeRikishiIds.has(id)).toBe(true);
     }
   });

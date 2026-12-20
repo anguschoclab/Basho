@@ -36,6 +36,7 @@ vi.mock("@/engine/generation/WorldFactory", () => ({
 }));
 
 import { lifecycleCommands } from "@/engine/worker/commands/lifecycle";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function makeRuntime() {
   return {
@@ -81,10 +82,9 @@ describe("START_WORLD — career-start objectives (WS5)", () => {
     const active = world!.history.objectivesState?.active ?? [];
     expect(active.length).toBeGreaterThanOrEqual(1);
     const sekitori = active.find((o) => o.kind === "sekitori_count");
-    expect(sekitori).toBeDefined();
-    expect(sekitori!.issuedYear).toBe(world!.year);
-    expect(sekitori!.deadlineYear).toBe(world!.year + 2);
-    expect(sekitori!.outcome).toBe("pending");
+    expect(assertDefined(sekitori).issuedYear).toBe(world!.year);
+    expect(assertDefined(sekitori).deadlineYear).toBe(world!.year + 2);
+    expect(assertDefined(sekitori).outcome).toBe("pending");
   });
 
   it("issues objectives when no oyakataConfig is supplied (undefined careerMode behaves as career)", () => {

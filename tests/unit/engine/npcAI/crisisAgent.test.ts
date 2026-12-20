@@ -5,6 +5,7 @@ import { resolveNPCCrisis } from "@/engine/npc/handlers";
 import { applyImpact } from "@/engine/core/ImpactResolver";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
+import { assertDefined } from "@tests/helpers/assertions";
 
 /**
  * WS3 contract tests — NPC crisis resolution.
@@ -58,9 +59,8 @@ describe("resolveNPCCrisis", () => {
     const { world } = worldWithCrisisHeya({ risk: 80 });
     const triggered = triggerAndApply(world);
     const crisis = triggered.heyas.get("heya-a")?.activeCrisis;
-    expect(crisis, "insolvency must set activeCrisis on the NPC heya").toBeDefined();
 
-    const impact = resolveNPCCrisis(triggered, "heya-a", crisis!);
+    const impact = resolveNPCCrisis(triggered, "heya-a", assertDefined(crisis));
     const resolved = applyImpact(triggered, impact);
     expect(resolved.heyas.get("heya-a")?.activeCrisis).toBeUndefined();
   });

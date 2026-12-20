@@ -4,6 +4,7 @@ import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
 import type { RetiredRikishiSummary } from "@/engine/types/history";
 import { retiredSummary as makeSummary } from "../../helpers/retiredSummary";
 import type { Rikishi } from "@/engine/types/rikishi";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function makeFullRikishi(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
   return mockRikishi(id, {
@@ -57,10 +58,9 @@ describe("selectRetiredRikishi with RetiredRikishiSummary", () => {
 
     const sumEntry = retired.find((r) => r.id === "r-sum");
     const fullEntry = retired.find((r) => r.id === "r-full");
-    expect(sumEntry).toBeDefined();
-    expect(fullEntry).toBeDefined();
-    expect("isSummary" in sumEntry! && sumEntry!.isSummary).toBe(true);
-    expect("stats" in fullEntry!).toBe(true);
+    const sumEntryDef = assertDefined(sumEntry);
+    expect("isSummary" in sumEntryDef && sumEntryDef.isSummary).toBe(true);
+    expect("stats" in assertDefined(fullEntry)).toBe(true);
   });
 
   it("returns empty array for empty historicalRikishi", () => {

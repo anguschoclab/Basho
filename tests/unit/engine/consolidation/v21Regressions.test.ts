@@ -21,6 +21,7 @@ import { generateCandidate } from "@/engine/generation/CandidateGenerator";
 import { rngForWorld } from "@/engine/core/rng";
 import type { Id } from "@/engine/types/common";
 import { mockBoutResult } from "@tests/unit/engine/utils";
+import { assertDefined } from "@tests/helpers/assertions";
 
 // ── V21-05: swappable division-playoff stub (set per-test) ─────────────────
 // A tomoe-sen that stalls resolves by KUJI — the JSA draws lots, so the
@@ -156,8 +157,7 @@ describe("V21-01 — conditional sansho leader is makuuchi-scoped", () => {
     // "cand" beat the TRUE makuuchi leader — only a makuuchi-scoped yushoId
     // puts him on the board; the buggy flat scan points at "j-lead" and
     // nobody ever fought him, so no shukun event is emitted at all.
-    expect(shukun, "expected a Shukun-sho conditional announcement").toBeDefined();
-    expect((shukun!.data as { rikishiId?: string }).rikishiId).toBe("cand");
+    expect((assertDefined(shukun).data as { rikishiId?: string }).rikishiId).toBe("cand");
   });
 });
 

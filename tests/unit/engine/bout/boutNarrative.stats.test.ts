@@ -4,6 +4,7 @@ import { mockCareerSnapshot, makeMockBasho, makeMockWorld, mockRikishi } from "@
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BoutResult, BashoName } from "@/engine/types/basho";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function makeRikishi(id: string, opts?: Partial<Rikishi>): Rikishi {
   return mockRikishi(id, {
@@ -83,8 +84,7 @@ describe("boutNarrative.stats integration (D.1-D.8)", () => {
       day: 10,
     });
     generateBoutNarrative(result, east, west, "hatsu" as BashoName, 10, "test-seed", world);
-    expect(result.pbpLines).toBeDefined();
-    expect(result.pbpLines!.length).toBeGreaterThan(0);
+    expect(assertDefined(result.pbpLines).length).toBeGreaterThan(0);
   });
 
   it("D.2: generateBoutNarrative fires make_koshi when loser reaches 8 losses", () => {
@@ -94,8 +94,7 @@ describe("boutNarrative.stats integration (D.1-D.8)", () => {
       day: 10,
     });
     generateBoutNarrative(result, east, west, "hatsu" as BashoName, 10, "test-seed", world);
-    expect(result.pbpLines).toBeDefined();
-    expect(result.pbpLines!.length).toBeGreaterThan(0);
+    expect(assertDefined(result.pbpLines).length).toBeGreaterThan(0);
   });
 
   it("D.3: generateBoutNarrative does NOT fire first_win when winner has existing wins", () => {
@@ -125,8 +124,7 @@ describe("boutNarrative.stats integration (D.1-D.8)", () => {
       day: 7,
     });
     generateBoutNarrative(result, east, west, "hatsu" as BashoName, 7, "test-seed", world);
-    expect(result.pbpLines).toBeDefined();
-    expect(result.pbpLines!.length).toBeGreaterThan(0);
+    expect(assertDefined(result.pbpLines).length).toBeGreaterThan(0);
   });
 
   it("D.6: generateBoutNarrative uses loserLosses+1 for post-bout records", () => {
@@ -136,8 +134,7 @@ describe("boutNarrative.stats integration (D.1-D.8)", () => {
       day: 8,
     });
     generateBoutNarrative(result, east, west, "hatsu" as BashoName, 8, "test-seed", world);
-    expect(result.pbpLines).toBeDefined();
-    expect(result.pbpLines!.length).toBeGreaterThan(0);
+    expect(assertDefined(result.pbpLines).length).toBeGreaterThan(0);
   });
 
   it("D.7: generateBoutNarrative fires milestone at career win 100", () => {
@@ -147,8 +144,7 @@ describe("boutNarrative.stats integration (D.1-D.8)", () => {
       day: 6,
     });
     generateBoutNarrative(result, east, west, "hatsu" as BashoName, 6, "test-seed", world);
-    expect(result.pbpLines).toBeDefined();
-    expect(result.pbpLines!.length).toBeGreaterThan(0);
+    expect(assertDefined(result.pbpLines).length).toBeGreaterThan(0);
   });
 
   it("D.8: generateBoutNarrative counts makuuchi tournaments correctly", () => {

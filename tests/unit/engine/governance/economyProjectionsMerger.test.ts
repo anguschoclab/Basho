@@ -6,6 +6,7 @@ import {
   PRESTIGE_COLLAPSE_BAND,
   NON_FINANCIAL_MERGER_MAX_ROSTER,
 } from "@/constants/engine/economic";
+import { assertDefined } from "@tests/helpers/assertions";
 
 describe("projectMergerWarnings — non-financial warnings", () => {
   it("includes stables with chronic underperformance + prestige collapse", () => {
@@ -29,8 +30,7 @@ describe("projectMergerWarnings — non-financial warnings", () => {
     const warnings = projectMergerWarnings(world);
 
     const struggleWarning = warnings.find((w) => w.heyaId === "heya-struggle");
-    expect(struggleWarning).toBeDefined();
-    expect(struggleWarning!.warningType).toBe("non_financial");
+    expect(assertDefined(struggleWarning).warningType).toBe("non_financial");
   });
 
   it("includes financial warnings alongside non-financial", () => {

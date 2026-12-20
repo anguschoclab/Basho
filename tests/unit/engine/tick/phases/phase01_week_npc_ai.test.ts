@@ -4,6 +4,7 @@ import { mockRikishi, makeMockWorld } from "@tests/unit/engine/utils";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { PerceptionSnapshot } from "@/engine/npc/perception";
+import { assertDefined } from "@tests/helpers/assertions";
 
 describe("phase01_week_npc_ai mentorship", () => {
   it("assigns mentors to eligible NPC apprentices using lineage.assignMentor", () => {
@@ -386,9 +387,8 @@ describe("phase01_week_npc_ai sparring", () => {
 
     const impact = phase01_week_npc_ai(world);
     const newPairs = impact.trainingUpdates?.sparringPairs?.get("h1")?.pairs;
-    expect(newPairs).toBeDefined();
 
-    const pairValues = Object.values(newPairs!);
+    const pairValues = Object.values(assertDefined(newPairs));
 
     // They should get paired
     expect(pairValues.some((p) => p.aId === "a1" && p.bId === "a2")).toBe(true);

@@ -5,6 +5,7 @@ import { mockRikishi, makeMockWorld } from "@tests/unit/engine/utils";
 import type { BoutResult, BashoName } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 import type { DramaContext } from "@/engine/matchmaking/DramaMatchmaker";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function makeMinimalBoutResult(overrides: Partial<BoutResult> = {}): BoutResult {
   return {
@@ -57,11 +58,10 @@ describe("generateBoutNarrative — unified narrative generation", () => {
 
       generateBoutNarrative(result, east, west, "hatsu" as BashoName, 1, "seed-1", world);
 
-      expect(result.pbpLines).toBeDefined();
-      expect(result.pbpLines!.length).toBeGreaterThan(0);
+      expect(assertDefined(result.pbpLines).length).toBeGreaterThan(0);
 
       const ids = new Set<string>();
-      for (const line of result.pbpLines!) {
+      for (const line of assertDefined(result.pbpLines)) {
         expect(typeof line.text).toBe("string");
         expect(line.text.length).toBeGreaterThan(0);
         expect(typeof line.id).toBe("string");
@@ -109,8 +109,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
       generateBoutNarrative(result, east, west, "hatsu" as BashoName, 1, "seed-open", world);
 
       const openingLine = result.pbpLines!.find((l) => l.phase === "opening");
-      expect(openingLine).toBeDefined();
-      expect(openingLine!.text.length).toBeGreaterThan(0);
+      expect(assertDefined(openingLine).text.length).toBeGreaterThan(0);
     });
   });
 
@@ -163,8 +162,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
       generateBoutNarrative(result, east, west, "hatsu" as BashoName, 1, "seed-drama", world);
 
       const dramaLine = result.pbpLines!.find((l) => l.tags?.includes("drama"));
-      expect(dramaLine).toBeDefined();
-      expect(dramaLine!.phase).toBe("opening");
+      expect(assertDefined(dramaLine).phase).toBe("opening");
     });
 
     it("does not generate drama line when dramaticContext is absent", () => {
@@ -396,8 +394,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
       );
 
       const tacticalLine = result.pbpLines!.find((l) => l.phase === "tactical");
-      expect(tacticalLine).toBeDefined();
-      expect(tacticalLine!.text).toMatch(/\[\[rikishi:/);
+      expect(assertDefined(tacticalLine).text).toMatch(/\[\[rikishi:/);
     });
 
     it("generates tactical line on trick engagement", () => {
@@ -500,8 +497,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
       generateBoutNarrative(result, east, west, "hatsu" as BashoName, 1, "seed-ceremony", world);
 
       const ceremonyLine = result.pbpLines!.find((l) => l.phase === "ceremony");
-      expect(ceremonyLine).toBeDefined();
-      expect(ceremonyLine!.text).toMatch(/\[\[rikishi:/);
+      expect(assertDefined(ceremonyLine).text).toMatch(/\[\[rikishi:/);
     });
 
     it("uses dramatic ceremony templates for dramatic voice", () => {
@@ -521,8 +517,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
       );
 
       const ceremonyLine = result.pbpLines!.find((l) => l.phase === "ceremony");
-      expect(ceremonyLine).toBeDefined();
-      expect(ceremonyLine!.voice).toBe("dramatic");
+      expect(assertDefined(ceremonyLine).voice).toBe("dramatic");
     });
 
     it("does not generate ceremony for fusensho bouts", () => {

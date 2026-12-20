@@ -138,9 +138,8 @@ describe("KeshoMawashiGenerator", () => {
 
       const impacts = generateKeshoForPromotions(world, [samplePromotionJuryo]);
 
-      expect(impacts.entities).toBeDefined();
-      expect(impacts.entities!.rikishiUpdates).toBeDefined();
-      expect(impacts.entities!.rikishiUpdates!.has("rikishi-1")).toBe(true);
+      expect(assertDefined(impacts.entities).rikishiUpdates).toBeDefined();
+      expect(assertDefined(impacts.entities).rikishiUpdates!.has("rikishi-1")).toBe(true);
     });
 
     it("upgrades kesho on juryo to makuuchi promotion", () => {
@@ -170,8 +169,7 @@ describe("KeshoMawashiGenerator", () => {
 
       const impacts = generateKeshoForPromotions(world, [samplePromotionMakuuchi]);
 
-      expect(impacts.entities).toBeDefined();
-      expect(impacts.entities!.rikishiUpdates).toBeDefined();
+      expect(assertDefined(impacts.entities).rikishiUpdates).toBeDefined();
     });
 
     it("creates yokozuna tsuna on yokozuna promotion", () => {
@@ -188,8 +186,7 @@ describe("KeshoMawashiGenerator", () => {
 
       const impacts = generateKeshoForPromotions(world, [samplePromotionYokozuna]);
 
-      expect(impacts.entities).toBeDefined();
-      expect(impacts.entities!.rikishiUpdates).toBeDefined();
+      expect(assertDefined(impacts.entities).rikishiUpdates).toBeDefined();
       const update = assertDefined(
         impacts.entities?.rikishiUpdates?.get("rikishi-4"),
         "expected rikishi-4 update"
@@ -273,9 +270,8 @@ describe("KeshoMawashiGenerator", () => {
 
       expect(upgraded.tier).toBe("makuuchi");
       expect(upgraded.goldThreadDensity).toBeGreaterThan(baseKesho.goldThreadDensity);
-      expect(upgraded.updatedAt).toBeDefined();
-      expect(upgraded.updatedAt!.year).toBe(world.year);
-      expect(upgraded.updatedAt!.basho).toBeDefined();
+      expect(assertDefined(upgraded.updatedAt).year).toBe(world.year);
+      expect(assertDefined(upgraded.updatedAt).basho).toBeDefined();
     });
 
     it("updates description to reflect new tier", () => {

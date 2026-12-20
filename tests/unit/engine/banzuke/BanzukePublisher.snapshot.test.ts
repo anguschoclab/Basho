@@ -23,6 +23,7 @@ import { toIdMap } from "@/engine/utils/index";
 import type { WorldState } from "@/engine/types/world";
 import type { BanzukeEntry, Division } from "@/engine/types/banzuke";
 import type { BashoResult } from "@/engine/types/basho";
+import { assertDefined } from "@tests/helpers/assertions";
 
 const YEAR = 2025;
 const BASHO_NUMBER = 1; // hatsu
@@ -126,19 +127,17 @@ describe("publishBanzukeUpdate — banzuke snapshot persistence", () => {
     const newWorld = resolveImpacts(world, [publishBanzukeUpdate(world)]);
 
     const snap = newWorld.competition.banzuke;
-    expect(snap).toBeDefined();
 
     // Every assignment must equal the live rikishi's post-update rank fields
     let assignmentCount = 0;
-    for (const div of Object.values(snap!.divisions)) {
+    for (const div of Object.values(assertDefined(snap).divisions)) {
       for (const a of div.assignments) {
         assignmentCount++;
         const r = newWorld.rikishi.get(a.rikishiId);
-        expect(r).toBeDefined();
-        expect(a.position.rank).toBe(r!.rank);
-        expect(a.position.rankNumber).toBe(r!.rankNumber);
-        expect(a.position.side).toBe(r!.side);
-        expect(div.division).toBe(r!.division);
+        expect(a.position.rank).toBe(assertDefined(r).rank);
+        expect(a.position.rankNumber).toBe(assertDefined(r).rankNumber);
+        expect(a.position.side).toBe(assertDefined(r).side);
+        expect(div.division).toBe(assertDefined(r).division);
       }
     }
     expect(assignmentCount).toBeGreaterThan(0);
@@ -149,11 +148,10 @@ describe("publishBanzukeUpdate — banzuke snapshot persistence", () => {
     const newWorld = resolveImpacts(world, [publishBanzukeUpdate(world)]);
 
     const last = newWorld.history.ledger.at(-1)!;
-    expect(last.nextBanzuke).toBeDefined();
     expect(last.nextBanzuke).toEqual(newWorld.competition.banzuke);
     // The "next" banzuke is the one in force for haru (basho 2)
-    expect(last.nextBanzuke!.bashoNumber).toBe(2);
-    expect(last.nextBanzuke!.year).toBe(YEAR);
+    expect(assertDefined(last.nextBanzuke).bashoNumber).toBe(2);
+    expect(assertDefined(last.nextBanzuke).year).toBe(YEAR);
   });
 
   it("patches the completed basho's record by basho key, not array position", () => {
@@ -190,15 +188,14 @@ describe("publishBanzukeUpdate — banzuke snapshot persistence", () => {
     const newWorld = resolveImpacts(world, [publishBanzukeUpdate(world)]);
 
     const idx = newWorld.history.historyIndex;
-    expect(idx).toBeDefined();
 
     // Post-completed-basho banzuke registered under the completed basho's key
-    expect(idx!.banzukeByBasho[COMPLETED_KEY]).toEqual(newWorld.competition.banzuke);
+    expect(assertDefined(idx).banzukeByBasho[COMPLETED_KEY]).toEqual(newWorld.competition.banzuke);
 
     // The banzuke the completed basho was fought on, keyed as "produced by
     // the previous basho" — self-healed for the inaugural basho. Its
     // year/bashoNumber describe the basho it applies to (the completed one).
-    const foughtOn = idx!.banzukeByBasho[PREV_KEY];
+    const foughtOn = assertDefined(idx).banzukeByBasho[PREV_KEY];
     expect(foughtOn).toBeDefined();
     expect(foughtOn.year).toBe(YEAR);
     expect(foughtOn.bashoNumber).toBe(BASHO_NUMBER);
@@ -249,9 +246,8 @@ describe("publishBanzukeUpdate — banzuke snapshot persistence", () => {
 
     const m5Entries = idx.rikishi["r_m5"] ?? [];
     const entry = m5Entries.find((e) => e.bashoKey === COMPLETED_KEY);
-    expect(entry).toBeDefined();
-    expect(entry!.wins).toBe(14);
-    expect(entry!.losses).toBe(1);
+    expect(assertDefined(entry).wins).toBe(14);
+    expect(assertDefined(entry).losses).toBe(1);
   });
 
   it("keeps lifecycle writes intact alongside the new persistence", () => {

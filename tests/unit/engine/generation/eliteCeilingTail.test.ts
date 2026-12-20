@@ -6,6 +6,7 @@ import {
   PA_BY_RANK,
 } from "@/constants/engine/development";
 import { SeededRNG } from "@/engine/core/rng";
+import { assertDefined } from "@tests/helpers/assertions";
 
 /**
  * C1 — yokozuna-tier PA must be reachable. Measured (14-yr probe): elite CA
@@ -17,8 +18,7 @@ import { SeededRNG } from "@/engine/core/rng";
 describe("elite ceiling tail — yokozuna tier", () => {
   it("ELITE_CEILING_TIERS includes a yokozuna row", () => {
     const yoko = ELITE_CEILING_TIERS.find(([rank]) => rank === "yokozuna");
-    expect(yoko, "tail must reach the yokozuna PA tier").toBeDefined();
-    expect(yoko![1]).toBeGreaterThan(0);
+    expect(assertDefined(yoko)[1]).toBeGreaterThan(0);
     // Sanity: tier weights stay a probability distribution over elite rolls.
     const total = ELITE_CEILING_TIERS.reduce((s, [, w]) => s + w, 0);
     expect(total).toBeCloseTo(1, 5);

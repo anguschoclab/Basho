@@ -14,6 +14,7 @@ import { setStorageProvider, resetStorageProvider } from "@/engine/persistence/s
 import { SaveSlotService } from "@/engine/persistence/SaveSlotService";
 import type { IStorageProvider } from "@/engine/persistence/storageProvider";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { assertDefined } from "@tests/helpers/assertions";
 
 
 function createMemStorage(): IStorageProvider & { dump: Record<string, string> } {
@@ -71,8 +72,7 @@ describe("save timestamps (WS5-05)", () => {
     const ts = "2026-10-08T12:34:56.789Z";
     expect(quickSave(world, ts)).toBe(true);
     const key = Object.keys(storage.dump).find((k) => /slot_\d+/.test(k));
-    expect(key).toBeDefined();
-    const saved = JSON.parse(storage.dump[key!]);
+    const saved = JSON.parse(storage.dump[assertDefined(key)]);
     expect(saved.lastSavedAtISO).toBe(ts);
     expect(saved.lastSavedAtISO).not.toBe("1970-01-01T00:00:00Z");
   });

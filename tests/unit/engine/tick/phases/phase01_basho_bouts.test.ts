@@ -5,6 +5,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { MatchSchedule, BashoState, BashoName } from "@/engine/types/basho";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function makeRikishi(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
   return MockFactory.createRikishi(id, {
@@ -220,8 +221,7 @@ describe("phase01_basho_bouts", () => {
     const result = resolveImpacts(world, [phase01_basho_bouts(world)]);
 
     const maezumo = Array.from(result.rikishi.values()).find((r) => r.isMaezumo);
-    expect(maezumo).toBeDefined();
-    expect(result.activeRikishiIds.has(maezumo!.id)).toBe(true);
+    expect(result.activeRikishiIds.has(assertDefined(maezumo).id)).toBe(true);
   });
 
   it("AA1: resolves the sanshō committee impact into the sim world (logged exactly once)", () => {

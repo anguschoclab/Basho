@@ -3,6 +3,7 @@ import { publishBanzukeUpdate } from "@/engine/banzuke/BanzukePublisher";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { makeMockWorld, makeMockBasho, mockRikishi } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function makeBashoWorldForPromotion(opts: {
   ozekiId: string;
@@ -101,8 +102,7 @@ describe("yokozuna promotion Case 2 — 1 yusho + 1 jun-yusho (11+ wins both)", 
     const impact = publishBanzukeUpdate(world);
     const newWorld = resolveImpacts(world, [impact]);
     const updated = newWorld.rikishi.get("oz-1");
-    expect(updated).toBeDefined();
-    expect(updated!.rank).toBe("yokozuna");
+    expect(assertDefined(updated).rank).toBe("yokozuna");
   });
 
   it("promotes ozeki to yokozuna with prev jun-yusho + current yusho (13+ wins)", () => {
@@ -119,8 +119,7 @@ describe("yokozuna promotion Case 2 — 1 yusho + 1 jun-yusho (11+ wins both)", 
     const impact = publishBanzukeUpdate(world);
     const newWorld = resolveImpacts(world, [impact]);
     const updated = newWorld.rikishi.get("oz-2");
-    expect(updated).toBeDefined();
-    expect(updated!.rank).toBe("yokozuna");
+    expect(assertDefined(updated).rank).toBe("yokozuna");
   });
 
   it("does NOT promote ozeki with jun-yusho but < 11 wins", () => {
@@ -137,7 +136,6 @@ describe("yokozuna promotion Case 2 — 1 yusho + 1 jun-yusho (11+ wins both)", 
     const impact = publishBanzukeUpdate(world);
     const newWorld = resolveImpacts(world, [impact]);
     const updated = newWorld.rikishi.get("oz-3");
-    expect(updated).toBeDefined();
-    expect(updated!.rank).toBe("ozeki");
+    expect(assertDefined(updated).rank).toBe("ozeki");
   });
 });

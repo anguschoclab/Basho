@@ -1,20 +1,20 @@
 import { describe, it, expect } from "vitest";
 import { DRILL_EFFECTS, DRILL_METADATA } from "@/constants/engine/training";
 import type { DrillType } from "@/engine/types/training";
+import { assertDefined } from "@tests/helpers/assertions";
 
 describe("Shiko drill — constants", () => {
   it("DRILL_EFFECTS includes shiko", () => {
-    expect(DRILL_EFFECTS.shiko).toBeDefined();
   });
 
   it("shiko boosts balance and stamina", () => {
-    const effects = DRILL_EFFECTS.shiko!;
+    const effects = assertDefined(DRILL_EFFECTS.shiko);
     expect(effects.balance).toBeGreaterThan(0);
     expect(effects.stamina).toBeGreaterThan(0);
   });
 
   it("shiko has low fatigue cost (lower than butsukari)", () => {
-    const shikoFatigue = DRILL_EFFECTS.shiko!.fatigue;
+    const shikoFatigue = assertDefined(DRILL_EFFECTS.shiko).fatigue;
     const butsukariFatigue = DRILL_EFFECTS.butsukari!.fatigue;
     expect(shikoFatigue).toBeLessThan(butsukariFatigue);
   });
@@ -28,9 +28,8 @@ describe("Shiko drill — constants", () => {
   });
 
   it("DRILL_METADATA includes shiko with label and description", () => {
-    expect(DRILL_METADATA.shiko).toBeDefined();
-    expect(DRILL_METADATA.shiko!.label.length).toBeGreaterThan(0);
-    expect(DRILL_METADATA.shiko!.description.length).toBeGreaterThan(0);
+    expect(assertDefined(DRILL_METADATA.shiko).label.length).toBeGreaterThan(0);
+    expect(assertDefined(DRILL_METADATA.shiko).description.length).toBeGreaterThan(0);
   });
 });
 

@@ -7,6 +7,7 @@ import { applyPlanConstraints } from "@/engine/npc/TacticalCoordinator";
 import type { AIContext } from "@/engine/npc/types";
 import type { AgentDecisions } from "@/engine/npc/npcTypes";
 import type { CoordinationInput } from "@/engine/npc/TacticalCoordinator";
+import { assertDefined } from "@tests/helpers/assertions";
 
 /**
  * WS5 contract tests — new strategic plans (kadoban_survival, yusho_defense,
@@ -147,8 +148,7 @@ describe("kadoban_survival plan", () => {
 
     const ctx = buildCtx({ world, heyaId: "h1" });
     const plan = createPlan(ctx);
-    expect(plan).toBeDefined();
-    expect(plan!.planId).toBe("kadoban_survival");
+    expect(assertDefined(plan).planId).toBe("kadoban_survival");
   });
 
   it("protect_rikishi constraint carries the kadoban rikishi into proposals", () => {

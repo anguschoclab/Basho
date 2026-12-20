@@ -4,6 +4,7 @@ import { BardEngine } from "@/engine/bard/BardEngine";
 import { mockRikishi } from "@tests/unit/engine/utils";
 import { makeMinimalBoutResult, makeBoutWorld } from "@tests/helpers/boutTestHelpers";
 import type { BashoName } from "@/engine/types/basho";
+import { assertDefined } from "@tests/helpers/assertions";
 
 describe("boutNarrative generates entity link markup", () => {
   beforeEach(() => {
@@ -18,10 +19,9 @@ describe("boutNarrative generates entity link markup", () => {
 
     generateBoutNarrative(result, east, west, "hatsu" as BashoName, 1, "test-seed", world);
 
-    expect(result.pbpLines).toBeDefined();
-    expect(result.pbpLines!.length).toBeGreaterThan(0);
+    expect(assertDefined(result.pbpLines).length).toBeGreaterThan(0);
 
-    const hasEntityLink = result.pbpLines!.some((line) =>
+    const hasEntityLink = assertDefined(result.pbpLines).some((line) =>
       /\[\[rikishi:r-(east|west):/.test(line.text)
     );
     expect(hasEntityLink).toBe(true);
@@ -36,7 +36,6 @@ describe("boutNarrative generates entity link markup", () => {
     generateBoutNarrative(result, east, west, "hatsu" as BashoName, 1, "test-seed-finish", world);
 
     const finishLine = result.pbpLines?.find((l) => l.phase === "finish");
-    expect(finishLine).toBeDefined();
-    expect(finishLine!.text).toMatch(/\[\[rikishi:/);
+    expect(assertDefined(finishLine).text).toMatch(/\[\[rikishi:/);
   });
 });

@@ -10,6 +10,7 @@ import { describe, it, expect } from "vitest";
 import { generateInitialWorld } from "@/engine/generation/WorldFactory";
 import { generateCandidate } from "@/engine/generation/CandidateGenerator";
 import { rngFromSeed } from "@/engine/core/rng";
+import { assertDefined } from "@tests/helpers/assertions";
 
 const UUID_RE = /^[A-Z]+-[0-9A-F]{8}$/;
 
@@ -19,9 +20,8 @@ describe("avatar identity invariant (generated world)", () => {
   it("every rikishi has a v2 avatarConfig seeded by its own id", () => {
     let count = 0;
     for (const r of world.rikishi.values()) {
-      expect(r.avatarConfig, `rikishi ${r.id}`).toBeDefined();
-      expect(r.avatarConfig!.version).toBe(2);
-      expect(r.avatarConfig!.seed).toBe(r.id);
+      expect(assertDefined(r.avatarConfig).version).toBe(2);
+      expect(assertDefined(r.avatarConfig).seed).toBe(r.id);
       count++;
     }
     expect(count).toBeGreaterThan(100);
@@ -30,9 +30,8 @@ describe("avatar identity invariant (generated world)", () => {
   it("every oyakata has a v2 avatarConfig seeded by id or formerRikishiId", () => {
     let count = 0;
     for (const o of world.oyakata.values()) {
-      expect(o.avatarConfig, `oyakata ${o.id}`).toBeDefined();
-      expect(o.avatarConfig!.version).toBe(2);
-      expect([o.id, o.formerRikishiId]).toContain(o.avatarConfig!.seed);
+      expect(assertDefined(o.avatarConfig).version).toBe(2);
+      expect([o.id, o.formerRikishiId]).toContain(assertDefined(o.avatarConfig).seed);
       count++;
     }
     expect(count).toBeGreaterThan(10);
@@ -76,9 +75,8 @@ describe("avatar identity invariant (generated world)", () => {
         currentYear: world.year,
         poolType: "high_school",
       });
-      expect(c.avatarConfig, `candidate ${c.candidateId}`).toBeDefined();
-      expect(c.avatarConfig!.version).toBe(2);
-      expect(c.avatarConfig!.seed).toBe(c.personId);
+      expect(assertDefined(c.avatarConfig).version).toBe(2);
+      expect(assertDefined(c.avatarConfig).seed).toBe(c.personId);
     }
   });
 

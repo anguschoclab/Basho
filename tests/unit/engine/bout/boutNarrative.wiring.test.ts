@@ -7,6 +7,7 @@ import type { BoutContext } from "@/engine/bout/boutUtils";
 import type { MatchSchedule, BoutResult } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function makeBoutContext(overrides: Partial<BoutContext> = {}): BoutContext {
   return {
@@ -97,9 +98,8 @@ describe("boutNarrative.wiring — narrative system is wired to the bout engine"
 
       const { result } = resolveBout(ctx, east, west, basho);
 
-      expect(result.pbpLines).toBeDefined();
-      expect(result.pbpLines!.length).toBeGreaterThan(0);
-      for (const line of result.pbpLines!) {
+      expect(assertDefined(result.pbpLines).length).toBeGreaterThan(0);
+      for (const line of assertDefined(result.pbpLines)) {
         expect(typeof line.text).toBe("string");
         expect(line.text.length).toBeGreaterThan(0);
         expect(typeof line.id).toBe("string");
@@ -123,10 +123,9 @@ describe("boutNarrative.wiring — narrative system is wired to the bout engine"
       expect(result.duration).toBe(0);
       // The physics never ran, but the walkover is still narrated — the
       // crowd sees why no bout was fought.
-      expect(result.pbpLines).toBeDefined();
-      expect(result.pbpLines!.length).toBeGreaterThan(0);
-      expect(result.pbpLines![0].phase).toBe("post_bout");
-      expect(result.pbpLines![0].text).toContain("r-east");
+      expect(assertDefined(result.pbpLines).length).toBeGreaterThan(0);
+      expect(assertDefined(result.pbpLines)[0].phase).toBe("post_bout");
+      expect(assertDefined(result.pbpLines)[0].text).toContain("r-east");
     });
   });
 
@@ -149,8 +148,7 @@ describe("boutNarrative.wiring — narrative system is wired to the bout engine"
 
       const impact = applyBoutResult(world, match, result);
 
-      expect(impact.events).toBeDefined();
-      const boutEvents = impact.events!.filter((e) => e.type === "BOUT_RESOLVED");
+      const boutEvents = assertDefined(impact.events).filter((e) => e.type === "BOUT_RESOLVED");
       expect(boutEvents.length).toBe(1);
       expect(boutEvents[0].category).toBe("match");
       expect(boutEvents[0].rikishiId).toBe("east");
@@ -205,8 +203,7 @@ describe("boutNarrative.wiring — narrative system is wired to the bout engine"
 
       const impact = applyBoutResult(world, match, result);
 
-      expect(impact.events).toBeDefined();
-      const mentorEvents = impact.events!.filter((e) => e.type === "MENTOR_MENTEE_BOUT");
+      const mentorEvents = assertDefined(impact.events).filter((e) => e.type === "MENTOR_MENTEE_BOUT");
       expect(mentorEvents.length).toBe(1);
       expect(mentorEvents[0].category).toBe("training");
       expect(mentorEvents[0].rikishiId).toBe("apprentice");

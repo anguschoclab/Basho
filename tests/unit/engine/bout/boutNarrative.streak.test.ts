@@ -5,6 +5,7 @@ import { mockBoutResult, mockRikishi, makeMockWorld, makeMockBasho } from "@test
 import type { BoutResult, BashoName } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function makeMinimalBoutResult(overrides: Partial<BoutResult> = {}): BoutResult {
   return {
@@ -84,9 +85,8 @@ describe("generateBoutNarrative — win-streak PbP injection", () => {
 
     const openings = getOpeningLines(result);
     const streakLine = openings.find(isStreakLine);
-    expect(streakLine).toBeDefined();
-    expect(streakLine!).toContain("Asanoyama");
-    expect(streakLine!).toContain("5");
+    expect(assertDefined(streakLine)).toContain("Asanoyama");
+    expect(assertDefined(streakLine)).toContain("5");
   });
 
   it("8-win streak → media.streaks.hot line", () => {
@@ -99,8 +99,7 @@ describe("generateBoutNarrative — win-streak PbP injection", () => {
 
     const openings = getOpeningLines(result);
     const streakLine = openings.find(isStreakLine);
-    expect(streakLine).toBeDefined();
-    expect(streakLine!).toContain("8");
+    expect(assertDefined(streakLine)).toContain("8");
   });
 
   it("12-win streak → media.streaks.legendary line", () => {
@@ -113,8 +112,7 @@ describe("generateBoutNarrative — win-streak PbP injection", () => {
 
     const openings = getOpeningLines(result);
     const streakLine = openings.find(isStreakLine);
-    expect(streakLine).toBeDefined();
-    expect(streakLine!).toContain("12");
+    expect(assertDefined(streakLine)).toContain("12");
   });
 
   it("4-win streak → no streak line (below threshold)", () => {
@@ -140,9 +138,8 @@ describe("generateBoutNarrative — win-streak PbP injection", () => {
 
     const openings = getOpeningLines(result);
     const streakLine = openings.find(isStreakLine);
-    expect(streakLine).toBeDefined();
-    expect(streakLine!).toContain("Asanoyama");
-    expect(streakLine!).toContain("10");
+    expect(assertDefined(streakLine)).toContain("Asanoyama");
+    expect(assertDefined(streakLine)).toContain("10");
   });
 
   it("currentBashoWins undefined → no streak line, no error", () => {

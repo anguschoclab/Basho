@@ -9,6 +9,7 @@ import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { selectHolidayDigest } from "@/presenters/projections/holidayDigestProjections";
 import { advanceOneDay } from "@/engine/tick/tickDaily";
 import { makeMockWorld, makeMockBasho, mockRikishi, makeMockHeya } from "@tests/unit/engine/utils";
+import { assertDefined } from "@tests/helpers/assertions";
 
 describe("GO_ON_HOLIDAY worker command — runHoliday integration", () => {
   it("runHoliday advances the world state", () => {
@@ -252,8 +253,7 @@ describe("V18-B02 — HolidayConfig.delegationPolicy must drive auto-resolution"
         e.type === "DECISION_AUTO_RESOLVED" &&
         (e.data as { decisionType?: string } | undefined)?.decisionType === "pre_basho_readiness"
     );
-    expect(auto).toBeDefined();
-    expect((auto!.data as { optionId?: string }).optionId).toBe("push");
+    expect((assertDefined(auto).data as { optionId?: string }).optionId).toBe("push");
     // The policy must be carried on the run-mode world so preflight uses it
     // (phase00_preflight:73 reads world.runtime.autonomousPolicy ?? "balanced").
     expect(after.runtime.autonomousPolicy).toBe("aggressive");

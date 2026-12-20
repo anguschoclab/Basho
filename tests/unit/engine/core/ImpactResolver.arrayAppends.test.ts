@@ -5,6 +5,7 @@ import { makeMockWorld, makeMockBasho } from "@tests/unit/engine/utils";
 import type { MyosekiTransaction } from "@/engine/types/myoseki";
 import type { GovernanceRuling } from "@/engine/types/economy";
 import type { MatchSchedule } from "@/engine/types/basho";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function ruling(id: string, date: string): GovernanceRuling {
   return {
@@ -59,11 +60,10 @@ describe("Bug S: myosekiMarket.history uses append order (consistent with other 
     builder.appendToWorldArray("myosekiMarket.history", [newTx]);
     const nextWorld = resolveImpacts(world, [builder.build()]);
     const history = nextWorld.economy.myosekiMarket?.history;
-    expect(history).toBeDefined();
     expect(history).toHaveLength(2);
     // New item should be at the END (append), not the beginning (prepend)
-    expect(history![0].id).toBe("tx-old");
-    expect(history![1].id).toBe("tx-new");
+    expect(assertDefined(history)[0].id).toBe("tx-old");
+    expect(assertDefined(history)[1].id).toBe("tx-new");
   });
 });
 

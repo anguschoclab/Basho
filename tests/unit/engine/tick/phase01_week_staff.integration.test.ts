@@ -4,6 +4,7 @@ import { generateStaff } from "@/engine/economy/staff";
 import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 import type { Staff } from "@/engine/types/staff";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function makeStaff(seed: string, heyaId: string, overrides: Partial<Staff> = {}): Staff {
   const s = generateStaff(seed, "technique_coach", heyaId, 1);
@@ -27,13 +28,12 @@ describe("phase01_week_staff — integration (no mocking)", () => {
     const impact = phase01_week_staff(world);
     const updates = impact.entities?.staffUpdates;
 
-    expect(updates).toBeDefined();
-    expect(updates!.has(s1.id)).toBe(true);
-    expect(updates!.has(s2.id)).toBe(true);
+    expect(assertDefined(updates).has(s1.id)).toBe(true);
+    expect(assertDefined(updates).has(s2.id)).toBe(true);
 
     // 10 rikishi / (2 staff * 4 capacity) = 1.25 loadFactor → overloaded
     // fatigue gain = ceil(1.25 * 2) = 3
-    const u1 = updates!.get(s1.id);
+    const u1 = assertDefined(updates).get(s1.id);
     expect(u1?.fatigue).toBe(20 + 3);
   });
 

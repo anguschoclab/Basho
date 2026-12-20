@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { updateBanzuke } from "@/engine/banzuke/banzukeOps";
 import type { BanzukeEntry, BashoPerformance, Division, RankPosition } from "@/engine/types/banzuke";
 import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function makeEntry(
   id: string,
@@ -57,7 +58,6 @@ describe("ozeki demotion flow — demoted ozeki not re-seated in ozeki slot", ()
 
     // Find where o2 was placed
     const o2Entry = result.newBanzuke.find((e) => e.rikishiId === "o2");
-    expect(o2Entry).toBeDefined();
-    expect(o2Entry!.position.rank).not.toBe("ozeki");
+    expect(assertDefined(o2Entry).position.rank).not.toBe("ozeki");
   });
 });

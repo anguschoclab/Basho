@@ -203,9 +203,8 @@ describe("S7-37 — mentorship bleed clamps at effective ceiling", () => {
     expect(updates?.get("app1")?.stats?.technique).toBe(85);
     // Below ceiling → bleed clamps to the effective ceiling, not 99.
     const app2Tech = updates?.get("app2")?.stats?.technique;
-    expect(app2Tech).toBeDefined();
-    expect(app2Tech!).toBeLessThanOrEqual(ceiling);
-    expect(app2Tech!).toBeGreaterThan(61);
+    expect(assertDefined(app2Tech)).toBeLessThanOrEqual(ceiling);
+    expect(assertDefined(app2Tech)).toBeGreaterThan(61);
   });
 });
 
@@ -275,9 +274,8 @@ describe("S7-35 — per-suitor deadline semantics", () => {
     };
     const impact = tickWeekCandidatePool(world);
     const next = impact.recruitmentUpdates?.candidatePool?.candidates?.c1;
-    expect(next).toBeDefined();
-    expect(next!.availabilityState).toBe("in_talks");
-    expect(next!.competingSuitors.map((s: { heyaId: string }) => s.heyaId)).toEqual(["hB"]);
+    expect(assertDefined(next).availabilityState).toBe("in_talks");
+    expect(assertDefined(next).competingSuitors.map((s: { heyaId: string }) => s.heyaId)).toEqual(["hB"]);
   });
 });
 
@@ -400,10 +398,9 @@ describe("S7-24 — manageAcademy budget sanity", () => {
     const impact = manageAcademy(mkWorld(), "h1", "Mongolia", { budget: 1_000_000_000 });
     const academies = impact.entities?.heyaUpdates?.get("h1")?.foreignAcademies;
     const bonus = academies?.find((a) => a.region === "Mongolia")?.candidateQualityBonus;
-    expect(bonus).toBeDefined();
     // Cap: quality bonus must never exceed a sane bound (single investment
     // can't mint a +20_000 scout machine).
-    expect(bonus!).toBeLessThanOrEqual(25);
+    expect(assertDefined(bonus)).toBeLessThanOrEqual(25);
   });
 });
 

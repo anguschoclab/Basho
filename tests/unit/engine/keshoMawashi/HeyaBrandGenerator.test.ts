@@ -5,6 +5,7 @@
 import { describe, it, expect } from "vitest";
 import { generateHeyaBrandIdentities } from "@/engine/keshoMawashi/HeyaBrandGenerator";
 import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { assertDefined } from "@tests/helpers/assertions";
 
 describe("HeyaBrandGenerator", () => {
   describe("generateHeyaBrandIdentities", () => {
@@ -22,13 +23,10 @@ describe("HeyaBrandGenerator", () => {
 
       expect(brands.size).toBe(3);
       // Check that each heya got a brandIdentityId assigned
-      expect(heya1.brandIdentityId).toBeDefined();
-      expect(heya2.brandIdentityId).toBeDefined();
-      expect(heya3.brandIdentityId).toBeDefined();
       // Check that the brands exist in the map
-      expect(brands.has(heya1.brandIdentityId!)).toBe(true);
-      expect(brands.has(heya2.brandIdentityId!)).toBe(true);
-      expect(brands.has(heya3.brandIdentityId!)).toBe(true);
+      expect(brands.has(assertDefined(heya1.brandIdentityId))).toBe(true);
+      expect(brands.has(assertDefined(heya2.brandIdentityId))).toBe(true);
+      expect(brands.has(assertDefined(heya3.brandIdentityId))).toBe(true);
     });
 
     it("assigns valid colors to each brand", () => {
@@ -37,8 +35,7 @@ describe("HeyaBrandGenerator", () => {
       world.heyas.set(heya.id, heya);
 
       const brands = generateHeyaBrandIdentities(world.rng!, world.heyas);
-      expect(heya.brandIdentityId).toBeDefined();
-      const brand = brands.get(heya.brandIdentityId!)!;
+      const brand = brands.get(assertDefined(heya.brandIdentityId))!;
 
       expect(brand.primaryColor).toMatch(/^#[0-9A-Fa-f]{6}$/);
       expect(brand.secondaryColor).toMatch(/^#[0-9A-Fa-f]{6}$/);
@@ -51,8 +48,7 @@ describe("HeyaBrandGenerator", () => {
       world.heyas.set(heya.id, heya);
 
       const brands = generateHeyaBrandIdentities(world.rng!, world.heyas);
-      expect(heya.brandIdentityId).toBeDefined();
-      const brand = brands.get(heya.brandIdentityId!)!;
+      const brand = brands.get(assertDefined(heya.brandIdentityId))!;
 
       const validMotifs = [
         "dragon",
@@ -90,8 +86,7 @@ describe("HeyaBrandGenerator", () => {
       world.heyas.set(heya.id, heya);
 
       const brands = generateHeyaBrandIdentities(world.rng!, world.heyas);
-      expect(heya.brandIdentityId).toBeDefined();
-      const brand = brands.get(heya.brandIdentityId!)!;
+      const brand = brands.get(assertDefined(heya.brandIdentityId))!;
 
       expect(["circular", "shield", "diamond", "oval", "square"]).toContain(brand.crestStyle);
     });
@@ -102,8 +97,7 @@ describe("HeyaBrandGenerator", () => {
       world.heyas.set(heya.id, heya);
 
       const brands = generateHeyaBrandIdentities(world.rng!, world.heyas);
-      expect(heya.brandIdentityId).toBeDefined();
-      const brand = brands.get(heya.brandIdentityId!)!;
+      const brand = brands.get(assertDefined(heya.brandIdentityId))!;
 
       expect(brand.traditionLevel).toBeGreaterThanOrEqual(0);
       expect(brand.traditionLevel).toBeLessThanOrEqual(1);
@@ -115,8 +109,7 @@ describe("HeyaBrandGenerator", () => {
       world.heyas.set(heya.id, heya);
 
       const brands = generateHeyaBrandIdentities(world.rng!, world.heyas);
-      expect(heya.brandIdentityId).toBeDefined();
-      const brand = brands.get(heya.brandIdentityId!)!;
+      const brand = brands.get(assertDefined(heya.brandIdentityId))!;
 
       expect(brand.heyaId).toBe(heya.id);
     });
@@ -127,8 +120,7 @@ describe("HeyaBrandGenerator", () => {
       world.heyas.set(heya.id, heya);
 
       const brands = generateHeyaBrandIdentities(world.rng!, world.heyas);
-      expect(heya.brandIdentityId).toBeDefined();
-      const brand = brands.get(heya.brandIdentityId!)!;
+      const brand = brands.get(assertDefined(heya.brandIdentityId))!;
 
       expect(brand.createdAt.year).toBe(world.year);
       expect(brand.createdAt.basho).toBeDefined();
@@ -145,9 +137,8 @@ describe("HeyaBrandGenerator", () => {
       const brands1 = generateHeyaBrandIdentities(world1.rng!, world1.heyas);
       const brands2 = generateHeyaBrandIdentities(world2.rng!, world2.heyas);
 
-      expect(heya.brandIdentityId).toBeDefined();
-      const brand1 = brands1.get(heya.brandIdentityId!)!;
-      const brand2 = brands2.get(heya.brandIdentityId!)!;
+      const brand1 = brands1.get(assertDefined(heya.brandIdentityId))!;
+      const brand2 = brands2.get(assertDefined(heya.brandIdentityId))!;
 
       expect(brand1.primaryColor).toBe(brand2.primaryColor);
       expect(brand1.secondaryColor).toBe(brand2.secondaryColor);

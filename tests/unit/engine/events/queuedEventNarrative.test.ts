@@ -6,6 +6,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { MatchSchedule, BashoState } from "@/engine/types/basho";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function makeRikishi(id: string, overrides: Partial<Rikishi> = {}): Rikishi {
   return MockFactory.createRikishi(id, {
@@ -105,8 +106,7 @@ describe("queued event narrative text (V5-B05)", () => {
     const next = resolveImpacts(world, [impact]);
 
     const ev = next.narrative.events.log.find((e) => e.type === "PHASE_TRANSITION");
-    expect(ev).toBeDefined();
-    expect(ev!.title).not.toBe("");
-    expect(ev!.summary).not.toBe("");
+    expect(assertDefined(ev).title).not.toBe("");
+    expect(assertDefined(ev).summary).not.toBe("");
   });
 });

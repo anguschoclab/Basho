@@ -32,3 +32,14 @@ description: Write a test that survives this repo's meta-gates and lands in the 
 ## 4. Write a real assertion, not a tautology
 
 Asserting properties of a static table (`ALL_OUT.modifier > STANDARD.modifier`) proves nothing and passes forever. Exercise the actual engine path the way production calls it — e.g. pass the tactic to `resolveBout` positionally the way `boutResolver.ts` does, not just via `ctx` — and observe the distribution/outcome. See the `verify-implementation` skill for the empirical-check pattern.
+
+## 5. Seam tests need exact payloads + a wrong-target control
+
+When testing a player-facing seam (click handler, navigation, `sendCommand`,
+`dispatch`, `postMessage`): assert exact arguments — never `expect.any(...)`.
+Where the defect class is entity/argument confusion, add the control that
+fails under it (e.g. assert the adjacent bout/rikishi id was NOT passed).
+Worker-command tests assert `CommandResult` status/reason plus an exact world
+diff or explicit no-op evidence — not just "the handler ran". Negative bare
+`not.toHaveBeenCalled()` assertions are only valid alongside companion
+evidence (unchanged state, rejection reason, or a positive control).

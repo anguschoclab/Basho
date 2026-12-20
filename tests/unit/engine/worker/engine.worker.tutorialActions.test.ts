@@ -4,6 +4,7 @@ import type { EngineCommand, WorkerEvent } from "@/engine/worker/types";
 import type { WorldState } from "@/engine/types/world";
 import { createDefaultTutorialState } from "@/engine/types/tutorial";
 import { mockWorkerGlobal } from "@tests/helpers/utils/mockWorker";
+import { assertDefined } from "@tests/helpers/assertions";
 
 const originalSelf = globalThis.self;
 const originalPostMessage = globalThis.postMessage;
@@ -89,9 +90,8 @@ describe("engine.worker — ADVANCE_TUTORIAL_STEP / SET_TUTORIAL_FLAG / COMPLETE
     await triggerMessage({ type: "ADVANCE_TUTORIAL_STEP", step: "FIRST_BASHO_STARTED" });
 
     const updated = getWorldUpdated();
-    expect(updated).toBeDefined();
-    expect(updated!.tutorialState?.currentStep).toBe("FIRST_BASHO_STARTED");
-    expect(updated!.tutorialState?.completed).toBe(false);
+    expect(assertDefined(updated).tutorialState?.currentStep).toBe("FIRST_BASHO_STARTED");
+    expect(assertDefined(updated).tutorialState?.completed).toBe(false);
   });
 
   it("ADVANCE_TUTORIAL_STEP creates default tutorialState if missing", async () => {
@@ -102,8 +102,7 @@ describe("engine.worker — ADVANCE_TUTORIAL_STEP / SET_TUTORIAL_FLAG / COMPLETE
     await triggerMessage({ type: "ADVANCE_TUTORIAL_STEP", step: "TOUR_BANZUKE" });
 
     const updated = getWorldUpdated();
-    expect(updated).toBeDefined();
-    expect(updated!.tutorialState?.currentStep).toBe("TOUR_BANZUKE");
+    expect(assertDefined(updated).tutorialState?.currentStep).toBe("TOUR_BANZUKE");
   });
 
   it("ADVANCE_TUTORIAL_STEP emits WORLD_UPDATED", async () => {
@@ -126,8 +125,7 @@ describe("engine.worker — ADVANCE_TUTORIAL_STEP / SET_TUTORIAL_FLAG / COMPLETE
     await triggerMessage({ type: "SET_TUTORIAL_FLAG", flag: "seenStaminaTooltip" });
 
     const updated = getWorldUpdated();
-    expect(updated).toBeDefined();
-    expect(updated!.tutorialState?.flags.seenStaminaTooltip).toBe(true);
+    expect(assertDefined(updated).tutorialState?.flags.seenStaminaTooltip).toBe(true);
   });
 
   it("SET_TUTORIAL_FLAG is a no-op when tutorialState is missing", async () => {
@@ -164,9 +162,8 @@ describe("engine.worker — ADVANCE_TUTORIAL_STEP / SET_TUTORIAL_FLAG / COMPLETE
     await triggerMessage({ type: "COMPLETE_TUTORIAL" });
 
     const updated = getWorldUpdated();
-    expect(updated).toBeDefined();
-    expect(updated!.tutorialState?.completed).toBe(true);
-    expect(updated!.tutorialState?.currentStep).toBe("DONE");
+    expect(assertDefined(updated).tutorialState?.completed).toBe(true);
+    expect(assertDefined(updated).tutorialState?.currentStep).toBe("DONE");
   });
 
   it("COMPLETE_TUTORIAL creates default tutorialState if missing", async () => {
@@ -177,9 +174,8 @@ describe("engine.worker — ADVANCE_TUTORIAL_STEP / SET_TUTORIAL_FLAG / COMPLETE
     await triggerMessage({ type: "COMPLETE_TUTORIAL" });
 
     const updated = getWorldUpdated();
-    expect(updated).toBeDefined();
-    expect(updated!.tutorialState?.completed).toBe(true);
-    expect(updated!.tutorialState?.currentStep).toBe("DONE");
+    expect(assertDefined(updated).tutorialState?.completed).toBe(true);
+    expect(assertDefined(updated).tutorialState?.currentStep).toBe("DONE");
   });
 
   it("COMPLETE_TUTORIAL preserves existing flags", async () => {
@@ -196,8 +192,7 @@ describe("engine.worker — ADVANCE_TUTORIAL_STEP / SET_TUTORIAL_FLAG / COMPLETE
     await triggerMessage({ type: "COMPLETE_TUTORIAL" });
 
     const updated = getWorldUpdated();
-    expect(updated).toBeDefined();
-    expect(updated!.tutorialState?.flags.seenStaminaTooltip).toBe(true);
-    expect(updated!.tutorialState?.completed).toBe(true);
+    expect(assertDefined(updated).tutorialState?.flags.seenStaminaTooltip).toBe(true);
+    expect(assertDefined(updated).tutorialState?.completed).toBe(true);
   });
 });

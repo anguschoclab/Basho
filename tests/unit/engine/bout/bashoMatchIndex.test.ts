@@ -3,6 +3,7 @@ import { buildBashoMatchIndex } from "@/engine/bout/bashoMatchIndex";
 import type { MatchSchedule, BashoState } from "@/engine/types/basho";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { mockBoutResult } from "@tests/unit/engine/utils";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function makeMatch(boutId: string, day: number, eastId = "east", westId = "west"): MatchSchedule {
   return { boutId, day, eastRikishiId: eastId, westRikishiId: westId };
@@ -58,8 +59,7 @@ describe("Basho match index (B1.4)", () => {
     const index = buildBashoMatchIndex(basho);
 
     const day5 = index.get(5);
-    expect(day5).toBeDefined();
-    expect(day5!.length).toBe(2);
+    expect(assertDefined(day5).length).toBe(2);
   });
 
   it("handles empty matches array", () => {

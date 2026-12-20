@@ -6,6 +6,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { HeyaTrainingState, IndividualFocus, RecoveryEmphasis, TrainingIntensity } from "@/engine/types/training";
 import { createDefaultTrainingState } from "@/engine/training/TrainingService";
 import type { MockWorldOverrides } from "@tests/helpers/utils/MockFactory";
+import { assertDefined } from "@tests/helpers/assertions";
 
 /**
  * WS2 — per-rikishi weekly stat deltas are pure telemetry, not narrative.
@@ -109,14 +110,13 @@ describe("weekly training stat deltas — structured channel (WS2)", () => {
     const records = updated.training.weeklyStatDeltas ?? [];
     expect(records.length).toBeGreaterThan(0);
     const rec = records.find((d) => d.rikishiId === "r1");
-    expect(rec).toBeDefined();
-    expect(rec!.heyaId).toBe("h1");
-    expect(rec!.year).toBe(world.year);
-    expect(rec!.week).toBe(world.week);
-    expect(typeof rec!.shikona).toBe("string");
-    expect(rec!.shikona.length).toBeGreaterThan(0);
-    expect(typeof rec!.deltas).toBe("object");
-    expect(Object.keys(rec!.deltas).length).toBeGreaterThan(0);
+    expect(assertDefined(rec).heyaId).toBe("h1");
+    expect(assertDefined(rec).year).toBe(world.year);
+    expect(assertDefined(rec).week).toBe(world.week);
+    expect(typeof assertDefined(rec).shikona).toBe("string");
+    expect(assertDefined(rec).shikona.length).toBeGreaterThan(0);
+    expect(typeof assertDefined(rec).deltas).toBe("object");
+    expect(Object.keys(assertDefined(rec).deltas).length).toBeGreaterThan(0);
   });
 
   it("records only include stats with |delta| >= 0.05", () => {
@@ -126,8 +126,7 @@ describe("weekly training stat deltas — structured channel (WS2)", () => {
     const updated = resolveImpacts(world, [TrainingService.applyWeeklyTraining(world)]);
 
     const rec = (updated.training.weeklyStatDeltas ?? []).find((d) => d.rikishiId === "r1");
-    expect(rec).toBeDefined();
-    for (const [, delta] of Object.entries(rec!.deltas)) {
+    for (const [, delta] of Object.entries(assertDefined(rec).deltas)) {
       expect(Math.abs(delta as number)).toBeGreaterThanOrEqual(0.05);
     }
   });

@@ -16,6 +16,7 @@ import { SaveSlotService } from "@/engine/persistence/SaveSlotService";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { CURRENT_SAVE_VERSION } from "@/engine/types/save";
 import type { PreBashoAssessment } from "@/engine/types/world";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function makeAssessment(): PreBashoAssessment {
   return {
@@ -59,11 +60,10 @@ describe("SerializationService — _preBashoAssessment nested Map", () => {
     );
 
     const restored = rehydrated.runtime.preBashoAssessment;
-    expect(restored).toBeDefined();
-    expect(restored!.rikishiAssessments).toBeInstanceOf(Map);
-    expect(restored!.rikishiAssessments.size).toBe(2);
-    expect(restored!.rikishiAssessments.get("r1")?.injuryRisk).toBe("high");
-    expect(restored!.rikishiAssessments.get("r2")?.recommendedFocus).toBe("normal");
+    expect(assertDefined(restored).rikishiAssessments).toBeInstanceOf(Map);
+    expect(assertDefined(restored).rikishiAssessments.size).toBe(2);
+    expect(assertDefined(restored).rikishiAssessments.get("r1")?.injuryRisk).toBe("high");
+    expect(assertDefined(restored).rikishiAssessments.get("r2")?.recommendedFocus).toBe("normal");
   });
 
   it("round-trips cleanly when _preBashoAssessment is absent", () => {

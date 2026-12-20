@@ -13,6 +13,7 @@ import { buildWeeklyDigest } from "@/presenters/projections/digestProjections";
 import { makeMockWorld } from "@tests/unit/engine/utils";
 import type { EngineEvent } from "@/engine/types/events";
 import type { WorldState } from "@/engine/types/world";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function makeTrainingEvent(overrides: Partial<EngineEvent> = {}): EngineEvent {
   return {
@@ -48,8 +49,7 @@ describe("buildWeeklyDigest — training section title", () => {
     const digest = buildWeeklyDigest(worldWithEvents([makeTrainingEvent()]));
     const training = digest!.sections.find((s) => s.id === "training");
 
-    expect(training).toBeDefined();
-    expect(training!.title).not.toBe("Governance & Compliance");
-    expect(training!.title.toLowerCase()).toContain("train");
+    expect(assertDefined(training).title).not.toBe("Governance & Compliance");
+    expect(assertDefined(training).title.toLowerCase()).toContain("train");
   });
 });

@@ -8,6 +8,7 @@ import { phase_pre_basho_assessment } from "@/engine/tick/phases/phase_pre_basho
 import { makeMockWorld, mockRikishi, makeMockHeya } from "@tests/unit/engine/utils";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { WorldState } from "@/engine/types/world";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function makeAssessmentWorld(rikishiOverrides: Parameters<typeof mockRikishi>[1] = {}): WorldState {
   const rikishi = mockRikishi("r-test", {
@@ -36,11 +37,9 @@ describe("phase_pre_basho_assessment — falsy zero handling", () => {
     const newWorld = resolveImpacts(world, [impact]);
 
     const assessment = newWorld.runtime.preBashoAssessment;
-    expect(assessment).toBeDefined();
-    const entry = assessment!.rikishiAssessments.get("r-test");
-    expect(entry).toBeDefined();
+    const entry = assertDefined(assessment).rikishiAssessments.get("r-test");
     // condition=0 → penalty = (100 - 0) * 0.3 = 30 → healthScore = 70
-    expect(entry!.healthScore).toBe(70);
+    expect(assertDefined(entry).healthScore).toBe(70);
   });
 
   it("stamina 0 applies full health penalty (not defaulted to 100)", () => {
@@ -49,11 +48,9 @@ describe("phase_pre_basho_assessment — falsy zero handling", () => {
     const newWorld = resolveImpacts(world, [impact]);
 
     const assessment = newWorld.runtime.preBashoAssessment;
-    expect(assessment).toBeDefined();
-    const entry = assessment!.rikishiAssessments.get("r-test");
-    expect(entry).toBeDefined();
+    const entry = assertDefined(assessment).rikishiAssessments.get("r-test");
     // stamina=0 → penalty = (100 - 0) * 0.2 = 20 → healthScore = 80
-    expect(entry!.healthScore).toBe(80);
+    expect(assertDefined(entry).healthScore).toBe(80);
   });
 
   it("injuryWeeksRemaining 0 does not default to 4 in medical certificate", () => {

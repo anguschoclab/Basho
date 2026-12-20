@@ -144,32 +144,34 @@ describe("ElectronArchiveService", () => {
     });
 
     it("logs error when ensureDir fails", async () => {
-      mocks.fs.mkdir.mockRejectedValue(new Error("EACCES: permission denied"));
+      const testError1 = new Error("EACCES: permission denied");
+      mocks.fs.mkdir.mockRejectedValue(testError1);
       const errorSpy = vi.spyOn(logger, "error").mockImplementation(() => {});
 
       await service.archiveBoutLog(2024, "bout-1", mockBoutResult);
 
       expect(errorSpy).toHaveBeenCalledTimes(1);
       expect(errorSpy).toHaveBeenCalledWith(
-        expect.stringContaining("season 2024, bout bout-1"),
+        "Failed to archive bout log for season 2024, bout bout-1",
         "ElectronArchive",
-        expect.any(Error)
+        testError1
       );
       expect(mocks.fs.writeFile).not.toHaveBeenCalled();
       errorSpy.mockRestore();
     });
 
     it("logs error when writeFile fails", async () => {
-      mocks.fs.writeFile.mockRejectedValue(new Error("ENOSPC: no space left"));
+      const testError2 = new Error("ENOSPC: no space left");
+      mocks.fs.writeFile.mockRejectedValue(testError2);
       const errorSpy = vi.spyOn(logger, "error").mockImplementation(() => {});
 
       await service.archiveBoutLog(2024, "bout-1", mockBoutResult);
 
       expect(errorSpy).toHaveBeenCalledTimes(1);
       expect(errorSpy).toHaveBeenCalledWith(
-        expect.stringContaining("season 2024, bout bout-1"),
+        "Failed to archive bout log for season 2024, bout bout-1",
         "ElectronArchive",
-        expect.any(Error)
+        testError2
       );
       errorSpy.mockRestore();
     });
@@ -243,32 +245,34 @@ describe("ElectronArchiveService", () => {
     });
 
     it("logs error when ensureDir fails", async () => {
-      mocks.fs.mkdir.mockRejectedValue(new Error("EACCES: permission denied"));
+      const testError3 = new Error("EACCES: permission denied");
+      mocks.fs.mkdir.mockRejectedValue(testError3);
       const errorSpy = vi.spyOn(logger, "error").mockImplementation(() => {});
 
       await service.archiveGazette(2024, 1, "# Test");
 
       expect(errorSpy).toHaveBeenCalledTimes(1);
       expect(errorSpy).toHaveBeenCalledWith(
-        expect.stringContaining("season 2024, week 1"),
+        "Failed to archive gazette for season 2024, week 1",
         "ElectronArchive",
-        expect.any(Error)
+        testError3
       );
       expect(mocks.fs.writeFile).not.toHaveBeenCalled();
       errorSpy.mockRestore();
     });
 
     it("logs error when writeFile fails", async () => {
-      mocks.fs.writeFile.mockRejectedValue(new Error("ENOSPC: no space left"));
+      const testError4 = new Error("ENOSPC: no space left");
+      mocks.fs.writeFile.mockRejectedValue(testError4);
       const errorSpy = vi.spyOn(logger, "error").mockImplementation(() => {});
 
       await service.archiveGazette(2024, 1, "# Test");
 
       expect(errorSpy).toHaveBeenCalledTimes(1);
       expect(errorSpy).toHaveBeenCalledWith(
-        expect.stringContaining("season 2024, week 1"),
+        "Failed to archive gazette for season 2024, week 1",
         "ElectronArchive",
-        expect.any(Error)
+        testError4
       );
       errorSpy.mockRestore();
     });
@@ -315,7 +319,8 @@ describe("ElectronArchiveService", () => {
     });
 
     it("returns empty array when readDir fails", async () => {
-      mocks.fs.readDir.mockRejectedValue(new Error("ENOENT"));
+      const testError5 = new Error("ENOENT");
+      mocks.fs.readDir.mockRejectedValue(testError5);
       const errorSpy = vi.spyOn(logger, "error").mockImplementation(() => {});
 
       const result = await service.getArchivedBoutIdsForSeason(2024);
@@ -323,9 +328,9 @@ describe("ElectronArchiveService", () => {
       expect(result).toEqual([]);
       expect(errorSpy).toHaveBeenCalledTimes(1);
       expect(errorSpy).toHaveBeenCalledWith(
-        expect.stringContaining("archived bout IDs for season 2024"),
+        "Failed to get archived bout IDs for season 2024",
         "ElectronArchive",
-        expect.any(Error)
+        testError5
       );
       errorSpy.mockRestore();
     });
@@ -377,32 +382,34 @@ describe("ElectronArchiveService", () => {
     });
 
     it("logs error when ensureDir fails", async () => {
-      mocks.fs.mkdir.mockRejectedValue(new Error("EACCES: permission denied"));
+      const testError6 = new Error("EACCES: permission denied");
+      mocks.fs.mkdir.mockRejectedValue(testError6);
       const errorSpy = vi.spyOn(logger, "error").mockImplementation(() => {});
 
       await service.archiveAwards(2024, mockAwards);
 
       expect(errorSpy).toHaveBeenCalledTimes(1);
       expect(errorSpy).toHaveBeenCalledWith(
-        expect.stringContaining("archive awards for season 2024"),
+        "Failed to archive awards for season 2024",
         "ElectronArchive",
-        expect.any(Error)
+        testError6
       );
       expect(mocks.fs.writeFile).not.toHaveBeenCalled();
       errorSpy.mockRestore();
     });
 
     it("logs error when writeFile fails", async () => {
-      mocks.fs.writeFile.mockRejectedValue(new Error("ENOSPC: no space left"));
+      const testError7 = new Error("ENOSPC: no space left");
+      mocks.fs.writeFile.mockRejectedValue(testError7);
       const errorSpy = vi.spyOn(logger, "error").mockImplementation(() => {});
 
       await service.archiveAwards(2024, mockAwards);
 
       expect(errorSpy).toHaveBeenCalledTimes(1);
       expect(errorSpy).toHaveBeenCalledWith(
-        expect.stringContaining("archive awards for season 2024"),
+        "Failed to archive awards for season 2024",
         "ElectronArchive",
-        expect.any(Error)
+        testError7
       );
       errorSpy.mockRestore();
     });
@@ -475,32 +482,34 @@ describe("ElectronArchiveService", () => {
     });
 
     it("logs error when ensureDir fails", async () => {
-      mocks.fs.mkdir.mockRejectedValue(new Error("EACCES: permission denied"));
+      const testError8 = new Error("EACCES: permission denied");
+      mocks.fs.mkdir.mockRejectedValue(testError8);
       const errorSpy = vi.spyOn(logger, "error").mockImplementation(() => {});
 
       await service.archiveBanzuke(2024, 1, mockSnapshot);
 
       expect(errorSpy).toHaveBeenCalledTimes(1);
       expect(errorSpy).toHaveBeenCalledWith(
-        expect.stringContaining("archive banzuke for season 2024, basho 1"),
+        "Failed to archive banzuke for season 2024, basho 1",
         "ElectronArchive",
-        expect.any(Error)
+        testError8
       );
       expect(mocks.fs.writeFile).not.toHaveBeenCalled();
       errorSpy.mockRestore();
     });
 
     it("logs error when writeFile fails", async () => {
-      mocks.fs.writeFile.mockRejectedValue(new Error("ENOSPC: no space left"));
+      const testError9 = new Error("ENOSPC: no space left");
+      mocks.fs.writeFile.mockRejectedValue(testError9);
       const errorSpy = vi.spyOn(logger, "error").mockImplementation(() => {});
 
       await service.archiveBanzuke(2024, 1, mockSnapshot);
 
       expect(errorSpy).toHaveBeenCalledTimes(1);
       expect(errorSpy).toHaveBeenCalledWith(
-        expect.stringContaining("archive banzuke for season 2024, basho 1"),
+        "Failed to archive banzuke for season 2024, basho 1",
         "ElectronArchive",
-        expect.any(Error)
+        testError9
       );
       errorSpy.mockRestore();
     });

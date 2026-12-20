@@ -20,6 +20,7 @@ import { bestTierAllowed } from "@/engine/banzuke/promotionLogic";
 import type { BanzukeEntry, BashoPerformance, RankPosition } from "@/engine/types/banzuke";
 import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
+import { assertDefined } from "@tests/helpers/assertions";
 
 const NONE = new Set<string>();
 
@@ -100,10 +101,9 @@ describe("Ms→J promotion zone", () => {
     const world = buildWorld(entries);
     const result = updateBanzuke(entries, perfs, world, {});
     const landed = result.newBanzuke.find((e) => e.rikishiId === "ms16hero");
-    expect(landed).toBeDefined();
-    expect(landed!.position.rank).toBe("makushita");
+    expect(assertDefined(landed).position.rank).toBe("makushita");
     // 7-0 from Ms16 lifts him deep into the zone — around Ms5.
-    expect((landed!.position as { rankNumber?: number }).rankNumber ?? 99).toBeLessThanOrEqual(10);
+    expect((assertDefined(landed).position as { rankNumber?: number }).rankNumber ?? 99).toBeLessThanOrEqual(10);
   });
 
   it("Ms1 with kachi-koshi is a promotion lock", () => {
@@ -111,7 +111,7 @@ describe("Ms→J promotion zone", () => {
     const world = buildWorld(entries);
     const result = updateBanzuke(entries, perfs, world, {});
     const landed = result.newBanzuke.find((e) => e.rikishiId === "ms1kk");
-    expect(landed!.position.rank).toBe("juryo");
+    expect(assertDefined(landed).position.rank).toBe("juryo");
   });
 
   it("a 7-0 zenshō inside the zone (≤Ms15) is a promotion lock", () => {

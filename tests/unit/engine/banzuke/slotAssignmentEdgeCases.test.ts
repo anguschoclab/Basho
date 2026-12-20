@@ -11,6 +11,7 @@ import type { BanzukeEntry, BashoPerformance, Division, RankPosition } from "@/e
 import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
+import { assertDefined } from "@tests/helpers/assertions";
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
@@ -111,11 +112,10 @@ describe("slotAssignmentEdgeCases — ozeki guard", () => {
     const result = updateBanzuke(entries, perfById, world, ozekiKadoban);
 
     const o2Entry = result.newBanzuke.find((e) => e.rikishiId === "o2");
-    expect(o2Entry).toBeDefined();
     // o2 must NOT be in an ozeki slot
-    expect(o2Entry!.position.rank).not.toBe("ozeki");
+    expect(assertDefined(o2Entry).position.rank).not.toBe("ozeki");
     // o2 should be in sekiwake or below (tier >= 3)
-    const o2Tier = RANK_HIERARCHY[o2Entry!.position.rank].tier;
+    const o2Tier = RANK_HIERARCHY[assertDefined(o2Entry).position.rank].tier;
     expect(o2Tier).toBeGreaterThanOrEqual(3);
   });
 
@@ -151,8 +151,7 @@ describe("slotAssignmentEdgeCases — ozeki guard", () => {
 
     // o2 must be assigned somewhere
     const o2Entry = result.newBanzuke.find((e) => e.rikishiId === "o2");
-    expect(o2Entry).toBeDefined();
-    expect(o2Entry!.position.rank).not.toBe("ozeki");
+    expect(assertDefined(o2Entry).position.rank).not.toBe("ozeki");
   });
 });
 
@@ -233,12 +232,10 @@ describe("slotAssignmentEdgeCases — priority order preservation", () => {
 
     const m1Entry = result.newBanzuke.find((e) => e.rikishiId === "m1");
     const m2Entry = result.newBanzuke.find((e) => e.rikishiId === "m2");
-    expect(m1Entry).toBeDefined();
-    expect(m2Entry).toBeDefined();
 
     // m1 (11-4) should be ranked higher (lower tier) than m2 (8-7)
-    const m1Tier = RANK_HIERARCHY[m1Entry!.position.rank].tier;
-    const m2Tier = RANK_HIERARCHY[m2Entry!.position.rank].tier;
+    const m1Tier = RANK_HIERARCHY[assertDefined(m1Entry).position.rank].tier;
+    const m2Tier = RANK_HIERARCHY[assertDefined(m2Entry).position.rank].tier;
     expect(m1Tier).toBeLessThanOrEqual(m2Tier);
   });
 });

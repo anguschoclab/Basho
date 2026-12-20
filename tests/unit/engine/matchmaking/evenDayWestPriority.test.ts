@@ -14,6 +14,7 @@
 import { describe, it, expect } from "vitest";
 import { buildSwissTorikumi } from "@/engine/matchmaking/index";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function m(id: string, num: number, side: "east" | "west") {
   return MockFactory.createRikishi(id, {
@@ -49,16 +50,14 @@ describe("even-day west priority", () => {
   it("odd day pulls the east man up from the lower record bucket", () => {
     const pairings = pullUpScenario(9);
     const pullUpBout = pairings.find((p) => p.eastId === "m5e" || p.westId === "m5e");
-    expect(pullUpBout).toBeDefined();
-    const opp = pullUpBout!.eastId === "m5e" ? pullUpBout!.westId : pullUpBout!.eastId;
+    const opp = assertDefined(pullUpBout).eastId === "m5e" ? assertDefined(pullUpBout).westId : assertDefined(pullUpBout).eastId;
     expect(opp).toBe("m8e");
   });
 
   it("even day pulls the west man up from the lower record bucket", () => {
     const pairings = pullUpScenario(10);
     const pullUpBout = pairings.find((p) => p.eastId === "m5e" || p.westId === "m5e");
-    expect(pullUpBout).toBeDefined();
-    const opp = pullUpBout!.eastId === "m5e" ? pullUpBout!.westId : pullUpBout!.eastId;
+    const opp = assertDefined(pullUpBout).eastId === "m5e" ? assertDefined(pullUpBout).westId : assertDefined(pullUpBout).eastId;
     expect(opp).toBe("m8w");
   });
 });

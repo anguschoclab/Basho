@@ -14,6 +14,7 @@ import {
   type ShimpanPanel,
 } from "@/engine/types/gyoji";
 import { SeededRNG } from "@/engine/core/rng";
+import { assertDefined } from "@tests/helpers/assertions";
 
 describe("Gyoji entity type", () => {
   it("generateGyoji creates a gyoji with accuracy field", () => {
@@ -240,9 +241,8 @@ describe("Gyoji career tracking", () => {
       callsReversed: 1,
     };
     const updated = recordGyojiBout(gyoji, "aki", 2024, true);
-    expect(updated.careerHistory).toBeDefined();
-    expect(updated.careerHistory!.length).toBe(1);
-    expect(updated.careerHistory![0].bashoName).toBe("aki");
-    expect(updated.careerHistory![0].reversals).toBe(1);
+    expect(assertDefined(updated.careerHistory).length).toBe(1);
+    expect(assertDefined(updated.careerHistory)[0].bashoName).toBe("aki");
+    expect(assertDefined(updated.careerHistory)[0].reversals).toBe(1);
   });
 });

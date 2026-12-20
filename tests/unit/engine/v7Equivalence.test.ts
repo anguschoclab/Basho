@@ -25,6 +25,7 @@ import type { BoutResult } from "@/engine/types/basho";
 import { mockBoutResult } from "@tests/unit/engine/utils";
 import { SeededRNG } from "@/engine/core/rng";
 import type { NarrativeContext } from "@/engine/types/events";
+import { assertDefined } from "@tests/helpers/assertions";
 
 const mkWorld = (o: MockWorldOverrides) => MockFactory.createWorld(o);
 const mkR = (id: string, o: Partial<Rikishi> = {}) => MockFactory.createRikishi({ id, ...o });
@@ -65,8 +66,7 @@ describe("v7 equivalence — phase05 jungyo participant selection (#961/#969/#97
     const tour = (impact.events ?? []).find(
       (e) => (e.data as Record<string, unknown>)?.status === "exhibition_tour"
     );
-    expect(tour).toBeDefined();
-    expect((tour!.data as Record<string, unknown>).participantCount).toBe(2);
+    expect((assertDefined(tour).data as Record<string, unknown>).participantCount).toBe(2);
   });
 });
 
@@ -94,8 +94,7 @@ describe("v7 equivalence — phase01_week_welfare injured/active partition (#991
     // Retired-injured rikishi must NOT encourage; "inj" encourages first active only.
     expect(encLog).toEqual([{ from: "inj", to: "act1", basho: "off-season" }]);
     const evt = (impact.events ?? []).find((e) => e.type === "NARRATIVE_CRISIS_TRIGGERED");
-    expect(evt).toBeDefined();
-    expect((evt!.data as Record<string, unknown>).rikishiId).toBe("act1");
+    expect((assertDefined(evt).data as Record<string, unknown>).rikishiId).toBe("act1");
   });
 
   it("no encouragement when either partition is empty", () => {
@@ -132,13 +131,12 @@ describe("v7 equivalence — StrategicPlanner createPlan (#991)", () => {
     });
     const ctx = buildAIContext(world, "h1", world.oyakata.get("o1"));
     const plan = createPlan(ctx);
-    expect(plan).toBeDefined();
-    expect(plan!.planId).toBe("talent_pipeline");
-    expect(plan!.reasoning).toEqual([
+    expect(assertDefined(plan).planId).toBe("talent_pipeline");
+    expect(assertDefined(plan).reasoning).toEqual([
       "Selected talent_pipeline (score 55, runner-up 50).",
       "Long-term strength comes from a homegrown talent pipeline.",
     ]);
-    expect(plan!.constraints).toEqual([
+    expect(assertDefined(plan).constraints).toEqual([
       { domain: "recruitment", type: "invest_academy", value: true },
       { domain: "finance", type: "min_reserve", value: 6 },
     ]);
@@ -287,8 +285,7 @@ describe("v7 equivalence — detectDueDecisions pre_basho_readiness (#993)", () 
     });
     const decisions = detectDueDecisions(world);
     const readiness = decisions.find((d) => d.type === "pre_basho_readiness");
-    expect(readiness).toBeDefined();
-    expect(readiness!.description).toBe(
+    expect(assertDefined(readiness).description).toBe(
       "2 wrestler(s) enter the basho fatigued or injured. Rest them or push for rank?"
     );
   });

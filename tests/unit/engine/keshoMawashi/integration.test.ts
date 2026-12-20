@@ -274,9 +274,8 @@ describe("Kesho-Mawashi Integration", () => {
       let updatedWorld = resolveImpacts(world, [impacts]);
       currentKesho = updatedWorld.rikishi.get(rikishi.id)?.keshoMawashi;
 
-      expect(currentKesho).toBeDefined();
-      expect(currentKesho!.tier).toBe("juryo");
-      const juryoDensity = currentKesho!.goldThreadDensity;
+      expect(assertDefined(currentKesho).tier).toBe("juryo");
+      const juryoDensity = assertDefined(currentKesho).goldThreadDensity;
 
       // Simulate makuuchi promotion
       world = updatedWorld;

@@ -19,6 +19,7 @@ import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { EngineCommand } from "@/engine/worker/types";
 import type { WorldState } from "@/engine/types/world";
 import { mockWorker } from "@tests/helpers/utils/mockWorker";
+import { assertDefined } from "@tests/helpers/assertions";
 
 const { worker: fakeWorker, postMessage: workerPostMessage } = mockWorker();
 
@@ -62,14 +63,13 @@ describe("T4 — window.__BASHO_GAME_ACTIONS__ debug bridge", () => {
     workerPostMessage.mockClear();
 
     const actions = bridge();
-    expect(actions, "window.__BASHO_GAME_ACTIONS__ must be exposed").toBeDefined();
     expect(typeof actions?.updateWorld).toBe("function");
     expect(typeof actions?.syncWorld).toBe("function");
 
     const grafted = MockFactory.createWorld({ year: 2042 });
     act(() => {
-      actions!.updateWorld(grafted);
-      actions!.syncWorld();
+      assertDefined(actions).updateWorld(grafted);
+      assertDefined(actions).syncWorld();
     });
 
     expect(result.current.state.world, "updateWorld must commit through the reducer").toBe(grafted);
@@ -77,10 +77,9 @@ describe("T4 — window.__BASHO_GAME_ACTIONS__ debug bridge", () => {
       .map(([cmd]) => cmd as EngineCommand)
       .filter((c) => c.type === "LOAD_WORLD");
     const last = loads.at(-1) as Extract<EngineCommand, { type: "LOAD_WORLD" }> | undefined;
-    expect(last, "syncWorld must push LOAD_WORLD to the worker").toBeDefined();
-    expect(last!.world).toBe(grafted);
+    expect(assertDefined(last).world).toBe(grafted);
     expect(
-      last!.clientRevision,
+      assertDefined(last).clientRevision,
       "the client revision must be a real incremented uiWorldRevision, not 0"
     ).toBeGreaterThan(0);
   });

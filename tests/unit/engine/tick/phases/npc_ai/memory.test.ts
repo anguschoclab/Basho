@@ -3,6 +3,7 @@ import { consolidateOyakataMemoryPure } from "@/engine/tick/phases/npc_ai/memory
 import { makeMockWorld, mockOyakata, mockPerceptionSnapshot, mockEngineEvent } from "@tests/unit/engine/utils";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { PerceptionSnapshot } from "@/engine/npc/perception";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function makeOyakata(): Oyakata {
   // "nurturer" carries the mentoring semantics the invented "mentor"
@@ -51,8 +52,7 @@ describe("Bug K: consolidateOyakataMemoryPure does not mutate input oyakata", ()
     );
 
     const alignmentObs = result.observations.find((o) => o.type === "alignment");
-    expect(alignmentObs).toBeDefined();
-    expect(alignmentObs!.summary).toContain("morale collapse");
+    expect(assertDefined(alignmentObs).summary).toContain("morale collapse");
   });
 
   it("caps observations at 10", () => {

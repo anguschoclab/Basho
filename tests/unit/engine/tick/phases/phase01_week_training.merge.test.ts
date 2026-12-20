@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { mergeImpacts } from "@/engine/core/impactMerge";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
+import { assertDefined } from "@tests/helpers/assertions";
 
 describe("Bug H: mergeImpacts correctly merges rikishiUpdates for same ID", () => {
   it("merges partial updates from multiple impacts for the same rikishi", () => {
@@ -15,9 +16,8 @@ describe("Bug H: mergeImpacts correctly merges rikishiUpdates for same ID", () =
 
     const merged = mergeImpacts([builder1.build(), builder2.build(), builder3.build()]);
     const updates = merged.entities?.rikishiUpdates;
-    expect(updates).toBeDefined();
-    expect(updates!.has("r1")).toBe(true);
-    const r1Update = updates!.get("r1");
+    expect(assertDefined(updates).has("r1")).toBe(true);
+    const r1Update = assertDefined(updates).get("r1");
     // All three fields should be present (not overwritten)
     expect(r1Update).toMatchObject({ fatigue: 10, motivation: 60, condition: 80 });
   });
@@ -34,7 +34,6 @@ describe("Bug H: mergeImpacts correctly merges rikishiUpdates for same ID", () =
     const r1Update = updates?.get("r1");
     // Later impact should override the same field (last-write-wins for same field),
     // but earlier impacts' unique fields should not be lost
-    expect(r1Update).toBeDefined();
-    expect(r1Update!.fatigue).toBe(20);
+    expect(assertDefined(r1Update).fatigue).toBe(20);
   });
 });

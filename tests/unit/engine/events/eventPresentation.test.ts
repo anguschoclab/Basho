@@ -5,6 +5,7 @@ import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { makeMockWorld, makeMockHeya, mockRikishi } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 import type { NarrativeContext } from "@/engine/types/events";
+import { assertDefined } from "@tests/helpers/assertions";
 
 /**
  * WS1 — bare `builder.logEvent` calls must never reach the player as
@@ -270,10 +271,9 @@ describe("ImpactResolver integration — fallback chain (WS1)", () => {
     const next = resolveImpacts(world, [impact]);
 
     const ev = next.narrative.events.log.find((e) => e.type === "LIFECYCLE_EVENT");
-    expect(ev).toBeDefined();
-    expect(ev!.title).not.toBe("Lifecycle Event");
-    expect(ev!.summary).not.toBe("Lifecycle Event.");
-    expect(ev!.summary).toMatch(/Wakamatsu/);
+    expect(assertDefined(ev).title).not.toBe("Lifecycle Event");
+    expect(assertDefined(ev).summary).not.toBe("Lifecycle Event.");
+    expect(assertDefined(ev).summary).toMatch(/Wakamatsu/);
   });
 
   it("unspecified importance resolves via policy — NPC mentor assignment becomes minor", () => {
@@ -586,9 +586,8 @@ describe("integration — residual types never render bare through the resolver"
       .build();
     const next = resolveImpacts(world, [impact]);
     const ev = next.narrative.events.log.find((e) => e.type === "BOUT_RESOLVED");
-    expect(ev).toBeDefined();
-    expect(ev!.title).not.toBe("Bout Resolved");
-    expect(ev!.title).toMatch(/Asanoyama/);
+    expect(assertDefined(ev).title).not.toBe("Bout Resolved");
+    expect(assertDefined(ev).title).toMatch(/Asanoyama/);
   });
 
   it("DEGEIKO_SCHEDULED title is not the humanized type name", () => {

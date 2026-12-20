@@ -5,6 +5,7 @@ import type { WorldState } from "@/engine/types/world";
 import { assignSparringPair } from "@/engine/training/SparringService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { mockWorkerGlobal } from "@tests/helpers/utils/mockWorker";
+import { assertDefined } from "@tests/helpers/assertions";
 
 const originalSelf = globalThis.self;
 const originalPostMessage = globalThis.postMessage;
@@ -108,11 +109,9 @@ describe("engine.worker — ADD_SPARRING_PAIR / REMOVE_SPARRING_PAIR", () => {
     });
 
     const updated = getWorldUpdated();
-    expect(updated).toBeDefined();
-    const sparringState = updated!.training.sparringPairs?.get("h1");
-    expect(sparringState).toBeDefined();
+    const sparringState = assertDefined(updated).training.sparringPairs?.get("h1");
     // makePairKey sorts IDs and joins with |
-    const pairs = sparringState!.pairs;
+    const pairs = assertDefined(sparringState).pairs;
     const pair = pairs["r1|r2"];
     expect(pair).toBeDefined();
     expect(pair.aId).toBe("r1");
@@ -172,8 +171,7 @@ describe("engine.worker — ADD_SPARRING_PAIR / REMOVE_SPARRING_PAIR", () => {
     });
 
     const updated = getWorldUpdated();
-    expect(updated).toBeDefined();
-    const sparringState = updated!.training.sparringPairs?.get("h1");
+    const sparringState = assertDefined(updated).training.sparringPairs?.get("h1");
     const pairs = sparringState?.pairs ?? {};
     expect(Object.keys(pairs)).toHaveLength(0);
   });

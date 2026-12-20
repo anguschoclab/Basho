@@ -4,6 +4,7 @@ import type { EngineCommand, WorkerEvent } from "@/engine/worker/types";
 import type { WorldState } from "@/engine/types/world";
 import { mockWorkerGlobal } from "@tests/helpers/utils/mockWorker";
 import type { BookmarkEntry } from "@/engine/types/world";
+import { assertDefined } from "@tests/helpers/assertions";
 
 const originalSelf = globalThis.self;
 const originalPostMessage = globalThis.postMessage;
@@ -96,8 +97,7 @@ describe("engine.worker — BOOKMARK_ENTITY / UNBOOKMARK_ENTITY / UPDATE_BOOKMAR
     });
 
     const updated = getWorldUpdated();
-    expect(updated).toBeDefined();
-    const bookmarks = updated!.recruitment.playerKnowledge?.bookmarks ?? [];
+    const bookmarks = assertDefined(updated).recruitment.playerKnowledge?.bookmarks ?? [];
     expect(bookmarks).toHaveLength(1);
     expect(bookmarks[0].entityType).toBe("rikishi");
     expect(bookmarks[0].entityId).toBe("r1");
@@ -132,8 +132,7 @@ describe("engine.worker — BOOKMARK_ENTITY / UNBOOKMARK_ENTITY / UPDATE_BOOKMAR
     });
 
     const updated = getWorldUpdated();
-    expect(updated).toBeDefined();
-    const bookmarks = updated!.recruitment.playerKnowledge?.bookmarks ?? [];
+    const bookmarks = assertDefined(updated).recruitment.playerKnowledge?.bookmarks ?? [];
     expect(bookmarks[0].note).toBe("Promising talent");
   });
 
@@ -151,8 +150,7 @@ describe("engine.worker — BOOKMARK_ENTITY / UNBOOKMARK_ENTITY / UPDATE_BOOKMAR
     });
 
     const updated = getWorldUpdated();
-    expect(updated).toBeDefined();
-    const bookmarks = updated!.recruitment.playerKnowledge?.bookmarks ?? [];
+    const bookmarks = assertDefined(updated).recruitment.playerKnowledge?.bookmarks ?? [];
     expect(bookmarks).toHaveLength(1);
   });
 
@@ -171,8 +169,7 @@ describe("engine.worker — BOOKMARK_ENTITY / UNBOOKMARK_ENTITY / UPDATE_BOOKMAR
     });
 
     const updated = getWorldUpdated();
-    expect(updated).toBeDefined();
-    const bookmarks = updated!.recruitment.playerKnowledge?.bookmarks ?? [];
+    const bookmarks = assertDefined(updated).recruitment.playerKnowledge?.bookmarks ?? [];
     expect(bookmarks).toHaveLength(1);
     expect(bookmarks[0].entityType).toBe("heya");
     expect(bookmarks[0].entityId).toBe("h1");
@@ -212,8 +209,7 @@ describe("engine.worker — BOOKMARK_ENTITY / UNBOOKMARK_ENTITY / UPDATE_BOOKMAR
     });
 
     const updated = getWorldUpdated();
-    expect(updated).toBeDefined();
-    const bookmarks = updated!.recruitment.playerKnowledge?.bookmarks ?? [];
+    const bookmarks = assertDefined(updated).recruitment.playerKnowledge?.bookmarks ?? [];
     expect(bookmarks).toHaveLength(1);
     expect(bookmarks[0].note).toBe("new note");
   });

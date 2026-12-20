@@ -5,6 +5,7 @@ import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { makeMockBasho, makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
 import type { BashoState } from "@/engine/types/basho";
 import type { RikishiStats } from "@/engine/types/rikishi";
+import { assertDefined } from "@tests/helpers/assertions";
 
 const stats = (v: number): RikishiStats =>
   ({
@@ -67,10 +68,9 @@ describe("recordBashoPerformance — stat snapshot on careerHistory", () => {
 
     const next = resolveImpacts(world, [builder.build()]);
     const entry = next.rikishi.get("r1")!.careerHistory!.at(-1)!;
-    expect(entry.stats).toBeDefined();
     // Post-update values — the snapshot reads what the rikishi sheet shows.
-    expect(entry.stats!.technique).toBe(63);
-    expect(entry.stats!.power).toBe(60);
+    expect(assertDefined(entry.stats).technique).toBe(63);
+    expect(assertDefined(entry.stats).power).toBe(60);
   });
 
   it("stat snapshots stay bounded with the 6-entry career history window", () => {

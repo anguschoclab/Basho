@@ -6,14 +6,14 @@ import { describe, it, expect } from "vitest";
 import { assembleShimpanPanel, recordGyojiBout } from "@/engine/officials/GyojiService";
 import { generateInitialWorld } from "@/engine/generation/WorldFactory";
 import type { Gyoji, Shimpan } from "@/engine/types/gyoji";
+import { assertDefined } from "@tests/helpers/assertions";
 
 describe("boutResolver shimpan panel", () => {
   it("assembleShimpanPanel returns a panel from shimpan pool", () => {
     const world = generateInitialWorld("shimpan-panel-test");
-    expect(world.shimpanPool).toBeDefined();
-    expect(world.shimpanPool!.length).toBeGreaterThanOrEqual(5);
+    expect(assertDefined(world.shimpanPool).length).toBeGreaterThanOrEqual(5);
 
-    const panel = assembleShimpanPanel(world.shimpanPool!, "bout-1");
+    const panel = assembleShimpanPanel(assertDefined(world.shimpanPool), "bout-1");
     expect(panel).not.toBeNull();
     expect(panel!.panelists.length).toBeGreaterThan(0);
   });

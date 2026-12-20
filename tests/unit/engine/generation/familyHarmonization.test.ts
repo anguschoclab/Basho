@@ -12,6 +12,7 @@ import {
   buildRikishiFamilyNetworkUpserts,
 } from "@/engine/generation/FamilyNetworkService";
 import { materializeCandidateToRikishiInternal } from "@/engine/generation/TalentPoolMaterialization";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function worldWithSubject(seed: string) {
   const rikishi = MockFactory.createRikishi("r-subj", {
@@ -254,15 +255,14 @@ describe("sibling edge resolution in the network builder", () => {
         break;
       }
     }
-    expect(elderVersion, "no seed variant minted a shared mother").toBeDefined();
     expect(youngerVersion, "no seed variant minted a shared mother").toBeDefined();
     // Byte-identical: no field may depend on which brother built the network.
     expect(youngerVersion).toEqual(elderVersion);
     // Demographically anchored to the firstborn (2000), not to whichever
     // subject happened to build: mother must be of plausible childbearing age
     // for the ELDEST brother.
-    expect(elderVersion!.birthDate.year).toBeLessThanOrEqual(2000 - 15);
-    expect(elderVersion!.birthDate.year).toBeGreaterThan(2000 - 60);
+    expect(assertDefined(elderVersion).birthDate.year).toBeLessThanOrEqual(2000 - 15);
+    expect(assertDefined(elderVersion).birthDate.year).toBeGreaterThan(2000 - 60);
   });
 });
 

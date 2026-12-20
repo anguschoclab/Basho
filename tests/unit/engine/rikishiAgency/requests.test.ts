@@ -14,6 +14,7 @@ import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { readSrcFile } from "@tests/helpers/fsScan";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function worldWith(rikishi: Rikishi[], heyaId = "h-npc"): WorldState {
   const world = MockFactory.createWorld({ cyclePhase: "interim", week: 10 });
@@ -143,7 +144,6 @@ describe("request generation", () => {
     const world = worldWith([r]);
     const next = resolveImpacts(world, [phase01_week_rikishi_agency(world)]);
     const agency = next.rikishi.get("r1")!.agency;
-    expect(agency).toBeDefined();
-    expect(["loyal", "wavering", "restless", "discontent"]).toContain(agency!.loyaltyBand);
+    expect(["loyal", "wavering", "restless", "discontent"]).toContain(assertDefined(agency).loyaltyBand);
   });
 });

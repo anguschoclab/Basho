@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { assessMaezumo } from "@/engine/generation/MaezumoService";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { mockRikishi } from "@tests/unit/engine/utils";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function makeRecruit(id: string): Rikishi {
   return mockRikishi(id, {
@@ -28,15 +29,14 @@ describe("Maezumo assessment stage", () => {
     const recruit = makeRecruit("r1");
     const result = assessMaezumo(recruit, "test-seed");
     expect(result.maezumoCompleted).toBe(true);
-    expect(result.rankNumber).toBeDefined();
     expect(result.rankNumber).not.toBe(50);
   });
 
   it("maezumo assessment determines initial jonokuchi rankNumber between 1 and 50", () => {
     const recruit = makeRecruit("r1");
     const result = assessMaezumo(recruit, "test-seed");
-    expect(result.rankNumber!).toBeGreaterThanOrEqual(1);
-    expect(result.rankNumber!).toBeLessThanOrEqual(50);
+    expect(assertDefined(result.rankNumber)).toBeGreaterThanOrEqual(1);
+    expect(assertDefined(result.rankNumber)).toBeLessThanOrEqual(50);
   });
 
   it("higher stat recruit gets better (lower) rankNumber", () => {

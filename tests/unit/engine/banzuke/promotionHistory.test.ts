@@ -4,6 +4,7 @@ import { makeMockWorld, makeMockBasho, mockRikishi, mockBashoResult } from "@tes
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { WorldState } from "@/engine/types/world";
 import { MAX_PROMOTION_HISTORY } from "@/engine/almanac/types";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function pushHistoryEntry(world: WorldState, yusho: string = "none") {
   world.history.ledger.push(mockBashoResult({ year: 2025, bashoNumber: 1, bashoName: "hatsu", yusho }));
@@ -31,9 +32,8 @@ describe("promotion history in publishBanzukeUpdate", () => {
     const impact = publishBanzukeUpdate(world);
     const newWorld = resolveImpacts(world, [impact]);
     const promHistory = newWorld.rikishi.get("r1")?.almanacRecord?.promotionHistory;
-    expect(promHistory).toBeDefined();
-    expect(promHistory!.length).toBeGreaterThan(0);
-    expect(promHistory!.some((e) => e.kind === "promotion")).toBe(true);
+    expect(assertDefined(promHistory).length).toBeGreaterThan(0);
+    expect(assertDefined(promHistory).some((e) => e.kind === "promotion")).toBe(true);
   });
 
   it("appends PromotionHistoryEntry for demotion events", () => {

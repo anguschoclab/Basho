@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { toCareerDataDTO } from "@/presenters/rikishi/transformers/lineage";
 import { mockRikishi, makeMockWorld } from "@tests/unit/engine/utils";
+import { assertDefined } from "@tests/helpers/assertions";
 
 describe("Rikishi DTO Projection — weightJourney and oversleptBasho", () => {
   const world = makeMockWorld();
@@ -16,11 +17,10 @@ describe("Rikishi DTO Projection — weightJourney and oversleptBasho", () => {
     });
 
     const dto = toCareerDataDTO(r, world);
-    expect(dto.weightJourney).toBeDefined();
-    expect(dto.weightJourney!.targetKg).toBe(130);
-    expect(dto.weightJourney!.progressKg).toBe(45);
-    expect(dto.weightJourney!.stalled).toBe(false);
-    expect(dto.weightJourney!.phases).toContain("bulking");
+    expect(assertDefined(dto.weightJourney).targetKg).toBe(130);
+    expect(assertDefined(dto.weightJourney).progressKg).toBe(45);
+    expect(assertDefined(dto.weightJourney).stalled).toBe(false);
+    expect(assertDefined(dto.weightJourney).phases).toContain("bulking");
   });
 
   it("projects oversleptBasho when present on rikishi", () => {
@@ -33,10 +33,9 @@ describe("Rikishi DTO Projection — weightJourney and oversleptBasho", () => {
     });
 
     const dto = toCareerDataDTO(r, world);
-    expect(dto.oversleptBasho).toBeDefined();
-    expect(dto.oversleptBasho!.bashoName).toBe("hatsu");
-    expect(dto.oversleptBasho!.day).toBe(5);
-    expect(dto.oversleptBasho!.year).toBe(2025);
+    expect(assertDefined(dto.oversleptBasho).bashoName).toBe("hatsu");
+    expect(assertDefined(dto.oversleptBasho).day).toBe(5);
+    expect(assertDefined(dto.oversleptBasho).year).toBe(2025);
   });
 
   it("returns undefined for weightJourney and null for oversleptBasho when absent", () => {
@@ -58,7 +57,6 @@ describe("Rikishi DTO Projection — weightJourney and oversleptBasho", () => {
     });
 
     const dto = toCareerDataDTO(r, world);
-    expect(dto.weightJourney).toBeDefined();
-    expect(dto.weightJourney!.stalled).toBe(true);
+    expect(assertDefined(dto.weightJourney).stalled).toBe(true);
   });
 });

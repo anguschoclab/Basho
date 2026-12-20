@@ -5,6 +5,7 @@ import { checkTriggeredDrama } from "@/engine/bard/dramaGenerator";
 import { applyImpact } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { WorldState } from "@/engine/types/world";
+import { assertDefined } from "@tests/helpers/assertions";
 
 /**
  * Regression: crises/decisions stored in world state must be
@@ -32,9 +33,8 @@ describe("world-stored crises are serializable", () => {
       const impact = CrisisService.checkForWeeklyCrisis(world);
       stored = impact.decisionsUpdates?.pendingCrisis;
     }
-    expect(stored, "no crisis rolled across 60 weeks — check trigger probability").toBeDefined();
     expect(() => structuredClone(stored)).not.toThrow();
-    for (const opt of stored!.options) {
+    for (const opt of assertDefined(stored).options) {
       expect(opt.impactGenerator, "stored crisis options must not carry functions").toBeUndefined();
     }
   });
@@ -44,9 +44,8 @@ describe("world-stored crises are serializable", () => {
     const world = makeWorld({ heyas: new Map([["h1", heya]]) });
     const impact = evaluatePendingDecisions(world);
     const stored = impact.decisionsUpdates?.pendingCrisis;
-    expect(stored, "desperate runway must produce a blocking decision").toBeDefined();
     expect(() => structuredClone(stored)).not.toThrow();
-    for (const opt of stored!.options) {
+    for (const opt of assertDefined(stored).options) {
       expect(opt.impactGenerator).toBeUndefined();
     }
   });
@@ -60,9 +59,8 @@ describe("world-stored crises are serializable", () => {
     });
     const triggered = applyImpact(world, checkTriggeredDrama(world));
     const crisis = triggered.heyas.get("heya-a")?.activeCrisis;
-    expect(crisis, "insolvent heya must get an activeCrisis").toBeDefined();
     expect(() => structuredClone(crisis)).not.toThrow();
-    for (const opt of crisis!.options) {
+    for (const opt of assertDefined(crisis).options) {
       expect(opt.impactGenerator).toBeUndefined();
     }
   });

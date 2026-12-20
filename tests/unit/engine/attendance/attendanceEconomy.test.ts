@@ -13,6 +13,7 @@ import {
   REFERENCE_ANNUAL_GATE_REVENUE,
 } from "@/constants/engine/attendance";
 import { JSA_STABLE_WEEKLY_GRANT } from "@/constants/engine/economic";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function worldWithGate(trailing: number[]) {
   return MockFactory.createWorld({
@@ -160,9 +161,8 @@ describe("FinanceCalculator integration", () => {
   it("exposes gate funding metadata so UI does not reverse-engineer the calculation", () => {
     const { heya, world } = financeWorld();
     const result = calculateHeyaWeeklyFinances(heya, world);
-    expect(result.funding).toBeDefined();
-    expect(result.funding!.gateRatio).toBeCloseTo(1, 5);
-    expect(result.funding!.subsidyMultiplier).toBeCloseTo(1, 5);
+    expect(assertDefined(result.funding).gateRatio).toBeCloseTo(1, 5);
+    expect(assertDefined(result.funding).subsidyMultiplier).toBeCloseTo(1, 5);
   });
 
   it("player and NPC heyas share the same league-wide gate environment", () => {

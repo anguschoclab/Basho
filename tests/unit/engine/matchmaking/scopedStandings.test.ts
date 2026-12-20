@@ -33,6 +33,7 @@ import { computeStandingsEvolution } from "@/components/basho/computeStandingsEv
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { BashoState, MatchSchedule } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function makeResult(winnerId: string, loserId: string): import("@/engine/types/basho").BoutResult {
   return {
@@ -103,10 +104,9 @@ describe("(a) lower-division yusho-decider drama fires despite makuuchi-dominate
     const ab = pairings.find(
       (p) => [p.eastId, p.westId].sort().join("-") === "mk-a-mk-b"
     );
-    expect(ab, "the two 4-0 leaders must be paired together").toBeDefined();
     expect(
-      ab!.reasons.some((r) => r === "drama_yusho_decider"),
-      `expected drama_yusho_decider — the makuuchi 10-win entries must not suppress the lower-division race; reasons: ${ab!.reasons.join(",")}`
+      assertDefined(ab).reasons.some((r) => r === "drama_yusho_decider"),
+      `expected drama_yusho_decider — the makuuchi 10-win entries must not suppress the lower-division race; reasons: ${assertDefined(ab).reasons.join(",")}`
     ).toBe(true);
   });
 });

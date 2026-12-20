@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { advanceOneDay } from "@/engine/tick/tickDaily";
 import { makeMockWorld } from "@tests/unit/engine/utils";
+import { assertDefined } from "@tests/helpers/assertions";
 
 /**
  * P4.11: SIM_FULL_BASHO tests.
@@ -32,8 +33,7 @@ describe("P2.4: SIM_FULL_BASHO bout resolution", () => {
     const result = advanceOneDay(world);
 
     // After advance, basho day should have advanced
-    expect(result.competition.basho).toBeDefined();
-    expect(result.competition.basho!.day).toBe(2);
+    expect(assertDefined(result.competition.basho).day).toBe(2);
   });
 
   it("advanceDaysFast does not exceed todays.length iterations per day", () => {
@@ -93,8 +93,7 @@ describe("P2.4: SIM_FULL_BASHO bout resolution", () => {
 
     // The phase should have run without crashing
     expect(result).toBeDefined();
-    expect(result.competition.basho).toBeDefined();
     // Day should have advanced (phase01_basho_bouts calls advanceBashoDay)
-    expect(result.competition.basho!.day).toBe(2);
+    expect(assertDefined(result.competition.basho).day).toBe(2);
   });
 });

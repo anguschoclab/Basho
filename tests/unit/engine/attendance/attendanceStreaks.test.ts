@@ -13,6 +13,7 @@ import {
   OPENING_SELLOUT_BASHO_STREAK,
   OPENING_PUBLIC_INTEREST,
 } from "@/constants/engine/attendance";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function worldWithYokozuna() {
   const yoko = MockFactory.createRikishi("y1", {
@@ -179,8 +180,7 @@ describe("streak continuation across days and basho boundaries", () => {
       attendance: { ...attendance, days },
     };
     const summary = buildAttendanceSummary(basho, OPENING_SELLOUT_BASHO_STREAK);
-    expect(summary).toBeDefined();
-    expect(summary!.selloutBashoStreakAtEnd).toBe(OPENING_SELLOUT_BASHO_STREAK + 1);
-    expect(summary!.selloutStreakAtEnd).toBe(days[14].selloutStreakAfter);
+    expect(assertDefined(summary).selloutBashoStreakAtEnd).toBe(OPENING_SELLOUT_BASHO_STREAK + 1);
+    expect(assertDefined(summary).selloutStreakAtEnd).toBe(days[14].selloutStreakAfter);
   });
 });

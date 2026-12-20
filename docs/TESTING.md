@@ -110,3 +110,27 @@ repo-scaling scans (`commandSurfaceCoverage`).
 - Seeded RNG only — never `Math.random()` in engine code paths under test.
 - Under `vmThreads`, `globalThis.window` is non-configurable — spy on window
   properties, never redefine `window` itself.
+
+## Seam assertion discipline (player-facing and worker seams)
+
+Player-facing seam tests must **observe the actual world/UI outcome** and
+include a control that would fail under the historical wrong-entity /
+wrong-argument defect class:
+
+- **Exact payload assertions** — `onBoutClick(boutId)`, `navigate(path)`,
+  `sendCommand(command)`, `dispatch(action)`, `postMessage(command)` are
+  asserted with exact arguments, not `expect.any(...)`/`expect.anything()`.
+  Where the historical defect was target confusion, add the wrong-target
+  control: assert the handler was NOT called with the adjacent entity's id.
+- **Worker command seams** — prefer `CommandResult` status/reason, exact
+  world diffs (or explicit no-op evidence), and emitted `WorkerEvent`
+  type/order. Do not treat internal `syncAndDigest` invocation as the
+  behavioral contract unless synchronization internals are the point.
+- **Logger/console seams** — assert exact formatted output:
+  `console.error` receives `"[Context] message"` plus the data argument
+  (`""` when none); spying `logger.error` instead asserts the raw
+  (message, context, err) inputs. Pick one layer and assert it exactly.
+- **Negative bare assertions** (`expect(x).not.toHaveBeenCalled()`) are
+  retained only with companion evidence in the same test — unchanged state,
+  a rejection result/reason, absent emitted events, or a positive control.
+  A negative bare standing alone proves nothing.

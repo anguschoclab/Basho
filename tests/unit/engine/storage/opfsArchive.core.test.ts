@@ -255,8 +255,8 @@ describe("OPFSArchiveService core functionality", () => {
       expect(result).toBeNull();
       expect(consoleErrorSpy).toHaveBeenCalledTimes(1);
       expect(consoleErrorSpy).toHaveBeenCalledWith(
-        expect.stringContaining("Error reading bout log b1"),
-        expect.anything()
+        "[OPFS] Error reading bout log b1: Disk read error",
+        ""
       );
       consoleErrorSpy.mockRestore();
     });
@@ -431,8 +431,8 @@ describe("OPFSArchiveService core functionality", () => {
       expect(result).toBeNull();
       expect(consoleErrorSpy).toHaveBeenCalledTimes(1);
       expect(consoleErrorSpy).toHaveBeenCalledWith(
-        expect.stringContaining("Error reading gazette S2024W1"),
-        expect.anything()
+        "[OPFS] Error reading gazette S2024W1: Disk read error",
+        ""
       );
       consoleErrorSpy.mockRestore();
     });

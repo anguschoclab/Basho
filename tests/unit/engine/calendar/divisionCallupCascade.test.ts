@@ -5,6 +5,7 @@ import { mockRikishi, makeMockBasho, makeMockWorld } from "@tests/unit/engine/ut
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
 import { makeBoutResult } from "@tests/helpers/boutTestHelpers";
+import { assertDefined } from "@tests/helpers/assertions";
 
 /**
  * W L — JSA no-byes cascade. In honbasho nobody sits out: odd pools are
@@ -63,10 +64,9 @@ describe("lower-division callup cascade", () => {
     });
 
     const cross = scheduled.find((m) => m.crossDivisionCallupId);
-    expect(cross).toBeDefined();
-    expect(cross!.crossDivisionCallupId).toBe("sd-1");
+    expect(assertDefined(cross).crossDivisionCallupId).toBe("sd-1");
     // Bottom makushita man (ms-3) faces the callup.
-    expect([cross!.eastRikishiId, cross!.westRikishiId]).toContain("ms-3");
+    expect([assertDefined(cross).eastRikishiId, assertDefined(cross).westRikishiId]).toContain("ms-3");
     // The callup does NOT also fight on the sandanme card.
     const sdBouts = scheduled.filter(
       (m) => m !== cross && [m.eastRikishiId, m.westRikishiId].includes("sd-1")
@@ -163,16 +163,14 @@ describe("jonokuchi — maezumo and 8th bout", () => {
     });
 
     const cross = scheduled.find((m) => m.crossDivisionCallupId);
-    expect(cross).toBeDefined();
-    const callupId = cross!.crossDivisionCallupId!;
+    const callupId = assertDefined(cross).crossDivisionCallupId!;
     expect(callupId.startsWith("maezumo")).toBe(true);
 
     // The maezumo entrant is persisted via the impact's rikishiToAdd.
     const added = impact.collections?.rikishiToAdd ?? [];
     const entrant = added.find((r) => r.id === callupId);
-    expect(entrant).toBeDefined();
-    expect(entrant!.isMaezumo).toBe(true);
-    expect(entrant!.division).toBe("jonokuchi");
+    expect(assertDefined(entrant).isMaezumo).toBe(true);
+    expect(assertDefined(entrant).division).toBe("jonokuchi");
 
     // After resolution he's in the world and paired in exactly one bout.
     const next = resolveImpacts(world, [impact]);
@@ -251,9 +249,8 @@ describe("jonokuchi — maezumo and 8th bout", () => {
     });
 
     const eighth = scheduled.find((m) => m.eighthBoutForRikishiId);
-    expect(eighth).toBeDefined();
-    expect(eighth!.eighthBoutForRikishiId).toBe("jk-vet");
-    expect([eighth!.eastRikishiId, eighth!.westRikishiId]).toContain("jk-vet");
+    expect(assertDefined(eighth).eighthBoutForRikishiId).toBe("jk-vet");
+    expect([assertDefined(eighth).eastRikishiId, assertDefined(eighth).westRikishiId]).toContain("jk-vet");
   });
 });
 
@@ -315,12 +312,11 @@ describe("player-rikishi callup surfacing", () => {
     });
     const events = impact.events ?? [];
     const callupEvent = events.find((e) => e.data?.status === "callup");
-    expect(callupEvent).toBeDefined();
     // Torikumi-realism Fix 1: j-1 shares player_heya with every makuuchi
     // man, so he can NEVER legally serve as the callup — the scan rotates
     // to j-2, the first legal donor. The event surfaces the player's
     // host-side rikishi with the callup tagged.
-    expect(callupEvent!.data?.callupId).toBe("j-2");
+    expect(assertDefined(callupEvent).data?.callupId).toBe("j-2");
   });
 });
 

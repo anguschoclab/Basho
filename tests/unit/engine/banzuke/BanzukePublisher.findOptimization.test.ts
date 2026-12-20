@@ -4,6 +4,7 @@ import { mockRikishi, makeMockWorld, makeMockBasho, mockCareerSnapshot } from "@
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BashoName } from "@/engine/types/basho";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function makeWorldForPublish(
   rikishiList: Rikishi[],
@@ -91,15 +92,14 @@ describe("BanzukePublisher.findOptimization — regression tests", () => {
     const impact = publishBanzukeUpdate(world);
 
     const update = impact.entities?.rikishiUpdates?.get("r-maegashira-1");
-    expect(update).toBeDefined();
-    const newRank = update!.rank;
+    const newRank = assertDefined(update).rank;
     const isSanyaku =
       newRank === "yokozuna" ||
       newRank === "ozeki" ||
       newRank === "sekiwake" ||
       newRank === "komusubi";
     if (isSanyaku) {
-      expect(update!.sanyakuPromotionThisBasho).toBeTruthy();
+      expect(assertDefined(update).sanyakuPromotionThisBasho).toBeTruthy();
     }
   });
 
@@ -118,15 +118,14 @@ describe("BanzukePublisher.findOptimization — regression tests", () => {
     const impact = publishBanzukeUpdate(world);
 
     const update = impact.entities?.rikishiUpdates?.get("r-maegashira-low");
-    expect(update).toBeDefined();
-    const newRank = update!.rank;
+    const newRank = assertDefined(update).rank;
     const isSanyaku =
       newRank === "yokozuna" ||
       newRank === "ozeki" ||
       newRank === "sekiwake" ||
       newRank === "komusubi";
     if (!isSanyaku) {
-      expect(update!.sanyakuPromotionThisBasho).toBeFalsy();
+      expect(assertDefined(update).sanyakuPromotionThisBasho).toBeFalsy();
     }
   });
 

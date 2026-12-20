@@ -5,6 +5,7 @@ import type { WorldState } from "@/engine/types/world";
 import { assignMentor } from "@/engine/legacy/lineage";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { mockWorkerGlobal } from "@tests/helpers/utils/mockWorker";
+import { assertDefined } from "@tests/helpers/assertions";
 
 const originalSelf = globalThis.self;
 const originalPostMessage = globalThis.postMessage;
@@ -113,15 +114,14 @@ describe("engine.worker — ASSIGN_MENTOR / REMOVE_MENTOR", () => {
     });
 
     const updated = getWorldUpdated();
-    expect(updated).toBeDefined();
-    const apprentice = updated!.rikishi.get("apprentice");
-    const mentor = updated!.rikishi.get("mentor");
+    const apprentice = assertDefined(updated).rikishi.get("apprentice");
+    const mentor = assertDefined(updated).rikishi.get("mentor");
     expect(apprentice?.mentorId).toBe("mentor");
     expect(mentor?.menteeIds).toContain("apprentice");
     expect(
-      updated!.lineage?.some((e) => e.mentorId === "mentor" && e.menteeId === "apprentice")
+      assertDefined(updated).lineage?.some((e) => e.mentorId === "mentor" && e.menteeId === "apprentice")
     ).toBe(true);
-    expect(updated!.narrative.rivalriesState?.pairs).toBeDefined();
+    expect(assertDefined(updated).narrative.rivalriesState?.pairs).toBeDefined();
   });
 
   it("ASSIGN_MENTOR emits WORLD_UPDATED after successful assignment", async () => {
@@ -194,9 +194,8 @@ describe("engine.worker — ASSIGN_MENTOR / REMOVE_MENTOR", () => {
     });
 
     const updated = getWorldUpdated();
-    expect(updated).toBeDefined();
-    const apprentice = updated!.rikishi.get("apprentice");
-    const mentor = updated!.rikishi.get("mentor");
+    const apprentice = assertDefined(updated).rikishi.get("apprentice");
+    const mentor = assertDefined(updated).rikishi.get("mentor");
     expect(apprentice?.mentorId).toBeUndefined();
     expect(mentor?.menteeIds).not.toContain("apprentice");
   });

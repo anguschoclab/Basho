@@ -24,6 +24,7 @@ import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { mockBoutResult, mockPerceptionSnapshot } from "@tests/unit/engine/utils";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { LeaguePerception } from "@/engine/npc/types";
+import { assertDefined } from "@tests/helpers/assertions";
 
 /**
  * Equivalence pins for the Bolt optimization PRs (#919, #939, #944).
@@ -277,13 +278,11 @@ describe("createPlan planHistory failure penalty (PR #939)", () => {
   it("failures on the top plan reduce its score and can change the choice", () => {
     const noFail = createPlan(makeCtx(0));
     const withFails = createPlan(makeCtx(3)); // -24 score penalty on yokozuna_push
-    expect(noFail).toBeDefined();
-    expect(withFails).toBeDefined();
     // With zero failures the ambitious yokozuna_push should be selectable for
     // a dominant roster; with 3 abandonments its score is penalized by 24,
     // so the plan must either change or fall back to status quo.
-    if (noFail!.planId === "yokozuna_push") {
-      expect(withFails!.planId).not.toBe("yokozuna_push");
+    if (assertDefined(noFail).planId === "yokozuna_push") {
+      expect(assertDefined(withFails).planId).not.toBe("yokozuna_push");
     }
   });
 });
@@ -324,9 +323,8 @@ describe("buildSwissTorikumi hot-streak pullup (perf-audit A2)", () => {
       division: "makuuchi",
     });
     const hotPair = pairings.find((p) => p.eastId === "hot-1" || p.westId === "hot-1");
-    expect(hotPair).toBeDefined();
-    expect(hotPair!.reasons).toContain("hot_streak_pullup");
-    const partner = hotPair!.eastId === "hot-1" ? hotPair!.westId : hotPair!.eastId;
+    expect(assertDefined(hotPair).reasons).toContain("hot_streak_pullup");
+    const partner = assertDefined(hotPair).eastId === "hot-1" ? assertDefined(hotPair).westId : assertDefined(hotPair).eastId;
     expect(partner).toBe("san-top");
   });
 });

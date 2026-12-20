@@ -6,6 +6,7 @@ import type { Heya } from "@/engine/types/heya";
 import { FACILITY_REGISTRY } from "@/engine/economy/facilityRegistry";
 import { CONSTRUCTION_COST_LEVEL_MULTIPLIER } from "@/constants/engine/economyExtended";
 import { mockWorkerGlobal } from "@tests/helpers/utils/mockWorker";
+import { assertDefined } from "@tests/helpers/assertions";
 
 const originalSelf = globalThis.self;
 const originalPostMessage = globalThis.postMessage;
@@ -111,8 +112,7 @@ describe("engine.worker — BUILD_INFRASTRUCTURE", () => {
     });
 
     const updated = getWorldUpdated();
-    expect(updated).toBeDefined();
-    const heya = updated!.heyas.get(HEYA_ID)!;
+    const heya = assertDefined(updated).heyas.get(HEYA_ID)!;
 
     const def = FACILITY_REGISTRY.weights_room;
     const expectedCost = def.baseCost; // level 0 → nextLevel 1 → cost = baseCost * (1 + 0 * mult) = baseCost
@@ -194,8 +194,7 @@ describe("engine.worker — BUILD_INFRASTRUCTURE", () => {
     });
 
     const updated = getWorldUpdated();
-    expect(updated).toBeDefined();
-    const heya = updated!.heyas.get(HEYA_ID)!;
+    const heya = assertDefined(updated).heyas.get(HEYA_ID)!;
 
     const def = FACILITY_REGISTRY.weights_room;
     const nextLevel = 3;

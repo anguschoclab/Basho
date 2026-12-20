@@ -4,6 +4,7 @@ import { buildLeaguePerception } from "@/engine/npc/LeaguePerception";
 import type { PerceptionSnapshot } from "@/engine/npc/perception";
 import { createPlan, shouldReplan } from "@/engine/npc/StrategicPlanner";
 import type { AIContext } from "@/engine/npc/types";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function buildCtx(
   overrides: Partial<AIContext> = {},
@@ -61,17 +62,16 @@ describe("createPlan", () => {
     ctx.oyakata!.traits.risk = 70;
 
     const plan = createPlan(ctx);
-    expect(plan).toBeDefined();
-    expect(plan!.planId).toBe("yokozuna_push");
-    expect(plan!.goals.some((g) => g.target === "win_yusho")).toBe(true);
-    expect(plan!.constraints.some((c) => c.type === "min_reserve")).toBe(true);
+    expect(assertDefined(plan).planId).toBe("yokozuna_push");
+    expect(assertDefined(plan).goals.some((g) => g.target === "win_yusho")).toBe(true);
+    expect(assertDefined(plan).constraints.some((c) => c.type === "min_reserve")).toBe(true);
   });
 
   it("selects financial_consolidation when runway is desperate", () => {
     const ctx = buildCtx({}, { runwayBand: "desperate" });
     const plan = createPlan(ctx);
-    expect(plan!.planId).toBe("financial_consolidation");
-    expect(plan!.constraints.some((c) => c.type === "min_reserve" && c.value === 12)).toBe(true);
+    expect(assertDefined(plan).planId).toBe("financial_consolidation");
+    expect(assertDefined(plan).constraints.some((c) => c.type === "min_reserve" && c.value === 12)).toBe(true);
   });
 
   it("selects rebuilding for a weak roster", () => {

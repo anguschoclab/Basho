@@ -6,6 +6,7 @@ import {
 import { rngFromSeed } from "@/engine/core/rng";
 import { buildCombatProfile } from "@/engine/bout/archetype";
 import type { TalentCandidate } from "@/engine/types/talent";
+import { assertDefined } from "@tests/helpers/assertions";
 
 describe("CandidateBuilder — avatar field migration", () => {
   describe("generateFullRikishi", () => {
@@ -261,9 +262,8 @@ describe("CandidateBuilder — structural compatibility", () => {
         rankNumber: 10,
       });
 
-      expect(r.debutYear).toBeDefined();
-      expect(r.debutYear!).toBeGreaterThanOrEqual(r.birthYear);
-      expect(r.debutYear!).toBeLessThanOrEqual(2025);
+      expect(assertDefined(r.debutYear)).toBeGreaterThanOrEqual(r.birthYear);
+      expect(assertDefined(r.debutYear)).toBeLessThanOrEqual(2025);
     });
   });
 

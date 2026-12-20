@@ -12,6 +12,7 @@ import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { SeededRNG } from "@/engine/core/rng";
 import { projectDashboardUIDigest } from "@/presenters/projections/dashboardProjections";
 import { projectRikishiWithHeya } from "@/presenters/projections/rikishiProjection";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function makeIntegrationWorld(): WorldState {
   const r1 = mockRikishi("r1", { heyaId: "h1", division: "makuuchi", style: "oshi" });
@@ -34,8 +35,7 @@ describe("Service-to-UI Integration", () => {
       const world = makeIntegrationWorld();
       const impact = RivalryService.seedInitialRivalries(world);
       const updated = resolveImpacts(world, [impact]);
-      expect(updated.narrative.rivalriesState).toBeDefined();
-      expect(updated.narrative.rivalriesState!.pairs).toBeDefined();
+      expect(assertDefined(updated.narrative.rivalriesState).pairs).toBeDefined();
     });
 
     it("rivalry decay preserves state structure after resolve", () => {
@@ -44,8 +44,7 @@ describe("Service-to-UI Integration", () => {
       const seeded = resolveImpacts(world, [seedImpact]);
       const decayImpact = RivalryService.applyWeeklyDecay(seeded);
       const decayed = resolveImpacts(seeded, [decayImpact]);
-      expect(decayed.narrative.rivalriesState).toBeDefined();
-      expect(decayed.narrative.rivalriesState!.version).toBe("1.0.0");
+      expect(assertDefined(decayed.narrative.rivalriesState).version).toBe("1.0.0");
     });
   });
 

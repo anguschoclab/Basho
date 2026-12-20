@@ -16,6 +16,7 @@ import { updateBanzuke } from "@/engine/banzuke/banzukeOps";
 import type { BanzukeEntry, BashoPerformance, RankPosition } from "@/engine/types/banzuke";
 import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function entry(
   id: string,
@@ -80,10 +81,9 @@ describe("kyūjō landing floor (absence-dominated records)", () => {
     const world = buildWorld(entries);
     const result = updateBanzuke(entries, perfs, world, {});
     const landed = result.newBanzuke.find((e) => e.rikishiId === "kyujoM");
-    expect(landed).toBeDefined();
     // Real target: mid-juryo. Never below the printed sheet.
-    expect(landed!.position.rank).toBe("juryo");
-    expect((landed!.position as { rankNumber?: number }).rankNumber ?? 99).toBeLessThanOrEqual(14);
+    expect(assertDefined(landed).position.rank).toBe("juryo");
+    expect((assertDefined(landed).position as { rankNumber?: number }).rankNumber ?? 99).toBeLessThanOrEqual(14);
   });
 
   it("a full-kyūjō juryo lands in makushita, still sekitori-adjacent", () => {
@@ -101,8 +101,7 @@ describe("kyūjō landing floor (absence-dominated records)", () => {
     const world = buildWorld(entries);
     const result = updateBanzuke(entries, perfs, world, {});
     const landed = result.newBanzuke.find((e) => e.rikishiId === "kyujoJ");
-    expect(landed).toBeDefined();
-    expect(landed!.position.rank).toBe("makushita");
+    expect(assertDefined(landed).position.rank).toBe("makushita");
   });
 });
 
@@ -130,10 +129,8 @@ describe("jōi cushion (K–M4 demotion relief)", () => {
     const result = updateBanzuke(entries, perfs, world, {});
     const k1Landed = result.newBanzuke.find((e) => e.rikishiId === "k1");
     const m10Landed = result.newBanzuke.find((e) => e.rikishiId === "m10");
-    expect(k1Landed).toBeDefined();
-    expect(m10Landed).toBeDefined();
-    const k1Num = (k1Landed!.position as { rankNumber?: number }).rankNumber ?? 99;
-    const m10Num = (m10Landed!.position as { rankNumber?: number }).rankNumber ?? 99;
+    const k1Num = (assertDefined(k1Landed).position as { rankNumber?: number }).rankNumber ?? 99;
+    const m10Num = (assertDefined(m10Landed).position as { rankNumber?: number }).rankNumber ?? 99;
     // Jōi cushion: same 6-9 record, but K falls less deeply than M10.
     expect(k1Num).toBeLessThan(m10Num);
   });

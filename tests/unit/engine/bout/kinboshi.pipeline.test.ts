@@ -21,6 +21,7 @@ import { mockRikishi, makeMockWorld, makeMockBasho } from "@tests/unit/engine/ut
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { MatchSchedule } from "@/engine/types/basho";
+import { assertDefined } from "@tests/helpers/assertions";
 
 /**
  * Build a world with a single day-1 bout: east maegashira vs west yokozuna.
@@ -96,11 +97,10 @@ describe("kinboshi pipeline — resolveBout → applyBoutResult → resolveImpac
     const { world } = makeKinboshiWorld();
     const { world: next, result } = simulateBoutForToday(world, 0);
 
-    expect(result).toBeDefined();
-    expect(result!.winnerRikishiId).toBe("r-east");
-    expect(result!.isKinboshi).toBe(true);
-    expect(result!.awardFact).toBe("kinboshi");
-    expect(result!.awards).toEqual([
+    expect(assertDefined(result).winnerRikishiId).toBe("r-east");
+    expect(assertDefined(result).isKinboshi).toBe(true);
+    expect(assertDefined(result).awardFact).toBe("kinboshi");
+    expect(assertDefined(result).awards).toEqual([
       expect.objectContaining({
         type: "kinboshi",
         winnerId: "r-east",
@@ -153,13 +153,12 @@ describe("kinboshi pipeline — resolveBout → applyBoutResult → resolveImpac
     expect(result!.winnerRikishiId).toBe("r-east");
 
     const entry = (next.history.awardLog ?? []).find((a) => a.type === "kinboshi");
-    expect(entry).toBeDefined();
-    expect(entry!.winnerId).toBe("r-east");
-    expect(entry!.opponentId).toBe("r-west");
-    expect(entry!.boutId).toBe("bout-test-001");
-    expect(entry!.day).toBe(1);
-    expect(entry!.bashoName).toBe("hatsu");
-    expect(entry!.year).toBe(2025);
+    expect(assertDefined(entry).winnerId).toBe("r-east");
+    expect(assertDefined(entry).opponentId).toBe("r-west");
+    expect(assertDefined(entry).boutId).toBe("bout-test-001");
+    expect(assertDefined(entry).day).toBe(1);
+    expect(assertDefined(entry).bashoName).toBe("hatsu");
+    expect(assertDefined(entry).year).toBe(2025);
   });
 });
 

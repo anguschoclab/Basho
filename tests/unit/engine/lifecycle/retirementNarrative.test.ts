@@ -3,6 +3,7 @@ import { generateRetirementNarrative } from "@/engine/lifecycle/retirementNarrat
 import { makeMockHeya, makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function makeWorld(year = 2025): WorldState {
   const heya = makeMockHeya("heya-r1", {
@@ -56,8 +57,7 @@ describe("retirement narrative (6.2)", () => {
     const lines = generateRetirementNarrative(r, world, "retirement-wins-seed");
     const careerLine = lines.find((l) => l.section === "career_summary");
 
-    expect(careerLine).toBeDefined();
-    expect(careerLine!.text).toContain("350");
+    expect(assertDefined(careerLine).text).toContain("350");
   });
 
   it("legacy includes highest rank", () => {
@@ -72,8 +72,7 @@ describe("retirement narrative (6.2)", () => {
     const lines = generateRetirementNarrative(r, world, "retirement-legacy-seed");
     const legacyLine = lines.find((l) => l.section === "legacy");
 
-    expect(legacyLine).toBeDefined();
-    expect(legacyLine!.text).toContain("ozeki");
+    expect(assertDefined(legacyLine).text).toContain("ozeki");
   });
 
   it("press reaction varies by persona", () => {
@@ -100,10 +99,8 @@ describe("retirement narrative (6.2)", () => {
     const stoicPress = stoicLines.find((l) => l.section === "press_reaction");
     const celebPress = celebLines.find((l) => l.section === "press_reaction");
 
-    expect(stoicPress).toBeDefined();
-    expect(celebPress).toBeDefined();
     // Stoic and celebrity should have different press reactions
-    expect(stoicPress!.text).not.toBe(celebPress!.text);
+    expect(stoicPress!.text).not.toBe(assertDefined(celebPress).text);
   });
 
   it("oyakata conversion mentioned when rikishi qualifies", () => {

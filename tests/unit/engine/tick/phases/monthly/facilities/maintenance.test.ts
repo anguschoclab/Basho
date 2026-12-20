@@ -8,6 +8,7 @@ import {
   FACILITY_DECAY_AMOUNT,
 } from "@/constants/engine/facilities";
 import type { HeyaUpdates } from "@/engine/tick/phases/monthly/types";
+import { assertDefined } from "@tests/helpers/assertions";
 
 describe("processFacilitiesMaintenance", () => {
   it("should deduct maintenance from funds when funds are sufficient", () => {
@@ -42,10 +43,9 @@ describe("processFacilitiesMaintenance", () => {
     const expectedCost = (20 + 20 + 20) * MAINTENANCE_COST_PER_POINT;
     expect(maintenanceCost).toBe(expectedCost);
     expect(heyaUpdates.funds).toBeUndefined();
-    expect(heyaUpdates.facilities).toBeDefined();
-    expect(heyaUpdates.facilities!.training).toBe(20 - FACILITY_DECAY_AMOUNT);
-    expect(heyaUpdates.facilities!.recovery).toBe(20 - FACILITY_DECAY_AMOUNT);
-    expect(heyaUpdates.facilities!.nutrition).toBe(20 - FACILITY_DECAY_AMOUNT);
+    expect(assertDefined(heyaUpdates.facilities).training).toBe(20 - FACILITY_DECAY_AMOUNT);
+    expect(assertDefined(heyaUpdates.facilities).recovery).toBe(20 - FACILITY_DECAY_AMOUNT);
+    expect(assertDefined(heyaUpdates.facilities).nutrition).toBe(20 - FACILITY_DECAY_AMOUNT);
 
     const impact = builder.build();
     const events = impact.events || [];

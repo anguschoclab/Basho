@@ -10,6 +10,7 @@ import { resetMockFileSystem } from "@tests/setup/index";
 import type { RetiredRikishiSummary } from "@/engine/types/history";
 import { retiredSummary as makeSummary } from "../../helpers/retiredSummary";
 import type { Rikishi } from "@/engine/types/rikishi";
+import { assertDefined } from "@tests/helpers/assertions";
 
 describe("getRikishiAnywhere with RetiredRikishiSummary", () => {
   it("returns Rikishi for active rikishi", () => {
@@ -18,8 +19,7 @@ describe("getRikishiAnywhere with RetiredRikishiSummary", () => {
     world.rikishi.set("r-active", rikishi);
 
     const result = getRikishiAnywhere(world, "r-active");
-    expect(result).toBeDefined();
-    expect(result!.id).toBe("r-active");
+    expect(assertDefined(result).id).toBe("r-active");
   });
 
   it("returns Rikishi for unconverted retired rikishi", () => {
@@ -28,8 +28,7 @@ describe("getRikishiAnywhere with RetiredRikishiSummary", () => {
     world.historicalRikishi = new Map([["r-retired", rikishi]]);
 
     const result = getRikishiAnywhere(world, "r-retired");
-    expect(result).toBeDefined();
-    expect(result!.id).toBe("r-retired");
+    expect(assertDefined(result).id).toBe("r-retired");
   });
 
   it("returns RetiredRikishiSummary for converted retired rikishi", () => {
@@ -38,10 +37,10 @@ describe("getRikishiAnywhere with RetiredRikishiSummary", () => {
     world.historicalRikishi = new Map([["r-converted", summary]]);
 
     const result = getRikishiAnywhere(world, "r-converted");
-    expect(result).toBeDefined();
-    expect(result!.id).toBe("r-converted");
+    expect(assertDefined(result).id).toBe("r-converted");
     // Should be the summary (has isSummary)
-    expect("isSummary" in result! && result!.isSummary).toBe(true);
+    const resultDef = assertDefined(result);
+    expect("isSummary" in resultDef && resultDef.isSummary).toBe(true);
   });
 
   it("returns undefined for unknown id", () => {

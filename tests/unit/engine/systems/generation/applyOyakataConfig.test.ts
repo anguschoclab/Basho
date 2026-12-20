@@ -5,6 +5,7 @@ import {
   PLAYER_BACKSTORIES,
 } from "@/engine/generation/applyOyakataConfig";
 import { logger } from "@/engine/utils/Logger";
+import { assertDefined } from "@tests/helpers/assertions";
 
 describe("applyOyakataCreationConfig", () => {
   const world = generateInitialWorld("test-seed-apply");
@@ -150,7 +151,6 @@ describe("applyOyakataCreationConfig", () => {
       backstoryId: "injury_comeback",
     });
     const memory = result.oyakata.get(heya.oyakataId)?.memory;
-    expect(memory).toBeDefined();
-    expect(memory!.coreDirectives.some((d) => d.includes(backstory.label))).toBe(true);
+    expect(assertDefined(memory).coreDirectives.some((d) => d.includes(backstory.label))).toBe(true);
   });
 });

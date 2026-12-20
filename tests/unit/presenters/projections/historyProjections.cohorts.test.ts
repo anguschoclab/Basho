@@ -9,6 +9,7 @@ import type { WorldState } from "@/engine/types/world";
 import { makeMockWorld, makeMockHeya, mockRikishi } from "@tests/unit/engine/utils";
 import type { FixtureOverrides } from "@tests/helpers/utils/fixtureOverrides";
 import type { Rikishi } from "@/engine/types/rikishi";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function makeWorld(partials: Array<{ id: string } & FixtureOverrides<Rikishi>>): WorldState {
   const rikishi = partials.map((r) => mockRikishi(r.id, r));
@@ -61,9 +62,8 @@ describe("selectCohortSummaries", () => {
     const result = selectCohortSummaries(world);
     expect(result).toHaveLength(2);
     const c25 = result.find((c) => c.cohortId === "2025-hatsu");
-    expect(c25).toBeDefined();
-    expect(c25!.totalMembers).toBe(2);
-    expect(c25!.activeMembers).toBe(2);
+    expect(assertDefined(c25).totalMembers).toBe(2);
+    expect(assertDefined(c25).activeMembers).toBe(2);
   });
 
   it("counts sekitori and yusho correctly", () => {

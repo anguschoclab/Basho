@@ -5,6 +5,7 @@ import {
   getCohortSummary,
 } from "@/engine/generation/CohortTracking";
 import { mockRikishi } from "@tests/unit/engine/utils";
+import { assertDefined } from "@tests/helpers/assertions";
 
 describe("Cohort Tracking System (B10)", () => {
   it("assignRecruitmentCohort sets recruitmentCohortId on rikishi", () => {
@@ -59,13 +60,12 @@ describe("Cohort Tracking System (B10)", () => {
     });
 
     const summary = getCohortSummary([r1, r2, r3], "2025-hatsu");
-    expect(summary).toBeDefined();
-    expect(summary!.cohortId).toBe("2025-hatsu");
-    expect(summary!.totalMembers).toBe(3);
-    expect(summary!.activeMembers).toBe(2);
-    expect(summary!.retiredMembers).toBe(1);
-    expect(summary!.sekitoriCount).toBe(2); // juryo + makuuchi
-    expect(summary!.totalYusho).toBe(3);
+    expect(assertDefined(summary).cohortId).toBe("2025-hatsu");
+    expect(assertDefined(summary).totalMembers).toBe(3);
+    expect(assertDefined(summary).activeMembers).toBe(2);
+    expect(assertDefined(summary).retiredMembers).toBe(1);
+    expect(assertDefined(summary).sekitoriCount).toBe(2); // juryo + makuuchi
+    expect(assertDefined(summary).totalYusho).toBe(3);
   });
 
   it("getCohortSummary returns undefined when cohort not found", () => {

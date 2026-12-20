@@ -9,6 +9,7 @@ import {
   YOKOZUNA_VACANCY_DEEP_STREAK,
   YOKOZUNA_VACANCY_JUN_WINS,
 } from "@/constants/engine/governanceExtended";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function makeBashoWorld(overrides: Partial<WorldState> = {}): WorldState {
   const world = makeMockWorld(overrides);
@@ -51,13 +52,12 @@ describe("yokozuna vacancy streak prestige promotion", () => {
 
     // Check that the ozeki was marked for yokozuna promotion
     const updatedOzeki = newWorld.rikishi.get("oz-1");
-    expect(updatedOzeki).toBeDefined();
     // The promotion is tracked via promoteToYokozuna in the performance,
     // which feeds into the banzuke update. Check via the impact's metadata
     // or the rikishi's rank change.
     // Since publishBanzukeUpdate sets up the performance list and calls updateBanzuke,
     // the rank should be updated to yokozuna.
-    expect(updatedOzeki!.rank).toBe("yokozuna");
+    expect(assertDefined(updatedOzeki).rank).toBe("yokozuna");
   });
 
   it("does NOT promote ozeki with 12 wins when vacancy streak is below threshold", () => {
@@ -85,8 +85,7 @@ describe("yokozuna vacancy streak prestige promotion", () => {
     const newWorld = resolveImpacts(world, [impact]);
 
     const updatedOzeki = newWorld.rikishi.get("oz-2");
-    expect(updatedOzeki).toBeDefined();
-    expect(updatedOzeki!.rank).toBe("ozeki");
+    expect(assertDefined(updatedOzeki).rank).toBe("ozeki");
   });
 });
 

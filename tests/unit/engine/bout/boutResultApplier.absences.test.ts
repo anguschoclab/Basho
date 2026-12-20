@@ -6,6 +6,7 @@ import { mockRikishi, makeMockWorld, makeMockBasho, makeMockHeya, mockBashoResul
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BashoName, BoutResult, MatchSchedule } from "@/engine/types/basho";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function makeRikishi(id: string, opts?: Partial<Rikishi>): Rikishi {
   return mockRikishi(id, {
@@ -199,8 +200,7 @@ describe("Bug 15 + N5: Absences tracking", () => {
       string,
       { wins: number; losses: number; absences: number }
     >;
-    expect(standings).toBeDefined();
-    const westRec = standings!.get("west");
+    const westRec = assertDefined(standings).get("west");
     expect(westRec?.losses).toBe(1);
     expect(westRec?.absences).toBe(0);
   });
@@ -212,8 +212,7 @@ describe("Bug 15 + N5: Absences tracking", () => {
       string,
       { wins: number; losses: number; absences: number }
     >;
-    expect(standings).toBeDefined();
-    const westRec = standings!.get("west");
+    const westRec = assertDefined(standings).get("west");
     expect(westRec?.absences).toBe(0);
     expect(westRec?.losses).toBe(1);
   });
@@ -225,7 +224,7 @@ describe("Bug 15 + N5: Absences tracking", () => {
       string,
       { wins: number; losses: number; absences: number }
     >;
-    const westRec = standings!.get("west");
+    const westRec = assertDefined(standings).get("west");
     expect(westRec?.losses).toBe(1);
     expect(westRec?.absences).toBe(3);
   });

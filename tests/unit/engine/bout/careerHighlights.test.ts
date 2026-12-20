@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { recordCareerHighlight, getFavoriteHighlight } from "@/engine/bout/CareerHighlights";
 import { mockRikishi } from "@tests/unit/engine/utils";
 import type { Rikishi } from "@/engine/types/rikishi";
+import { assertDefined } from "@tests/helpers/assertions";
 
 describe("Career Highlights System (B7)", () => {
   it("recordCareerHighlight adds a debut_win highlight", () => {
@@ -105,8 +106,7 @@ describe("Career Highlights System (B7)", () => {
     });
 
     const favorite = getFavoriteHighlight(r);
-    expect(favorite).toBeDefined();
-    expect(favorite!.type).toBe("yusho"); // yusho is highest priority
+    expect(assertDefined(favorite).type).toBe("yusho"); // yusho is highest priority
   });
 
   it("getFavoriteHighlight returns undefined when no highlights", () => {

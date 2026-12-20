@@ -6,6 +6,7 @@ import { opfsArchiveService } from "@/engine/persistence/storage/opfsArchive";
 import { resetMockFileSystem } from "@tests/setup/index";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
+import { assertDefined } from "@tests/helpers/assertions";
 
 // Mock checkRetirement to force retirement for designated test rikishi.
 // Control channel: a module-scoped id set — the original test poked a phantom
@@ -107,9 +108,9 @@ describe("Retirement cold-storage archival (CareerService.processRetirements)", 
     const resolved = resolveImpacts(world, [impact]);
 
     const entry = resolved.historicalRikishi.get("r-not-summarized");
-    expect(entry).toBeDefined();
     // Should be a full Rikishi (has stats), NOT a summary
-    expect("stats" in entry!).toBe(true);
-    expect("isSummary" in entry! && entry!.isSummary).toBe(false);
+    expect("stats" in assertDefined(entry)).toBe(true);
+    const entryDef = assertDefined(entry);
+    expect("isSummary" in entryDef && entryDef.isSummary).toBe(false);
   });
 });

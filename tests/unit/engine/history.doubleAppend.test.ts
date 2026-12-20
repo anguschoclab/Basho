@@ -9,6 +9,7 @@ import { describe, it, expect } from "vitest";
 import { runHistoryUpdates } from "@/engine/history/history";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { makeMockWorld, mockRikishi, mockBashoResult } from "@tests/unit/engine/utils";
+import { assertDefined } from "@tests/helpers/assertions";
 
 describe("careerHistory double-append fix", () => {
   it("runHistoryUpdates does NOT append to careerHistory (publishBanzukeUpdate is sole appender)", () => {
@@ -81,10 +82,9 @@ describe("careerHistory double-append fix", () => {
 
     const updatedRikishi = resolved.rikishi.get("r-milestones")!;
     // Milestones should still be recorded
-    expect(updatedRikishi.milestones).toBeDefined();
-    expect(updatedRikishi.milestones!.length).toBeGreaterThan(0);
+    expect(assertDefined(updatedRikishi.milestones).length).toBeGreaterThan(0);
     // Should have a yusho milestone and a career-wins milestone
-    const types = updatedRikishi.milestones!.map((m) => m.type);
+    const types = assertDefined(updatedRikishi.milestones).map((m) => m.type);
     expect(types).toContain("yusho");
     expect(types).toContain("stats_record");
   });

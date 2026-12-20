@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { resolveBout } from "@/engine/bout/boutResolver";
 import { mockRikishi, makeMockBasho } from "@tests/unit/engine/utils";
 import type { BoutContext } from "@/engine/bout/boutUtils";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function makeBoutContext(overrides: Partial<BoutContext> = {}): BoutContext {
   return {
@@ -29,8 +30,7 @@ describe("detectKinboshi ordering and awardFact assignment", () => {
     const awardLine = result.pbpLines?.find(
       (l) => l.phase === "award" && l.tags?.includes("kinboshi")
     );
-    expect(awardLine).toBeDefined();
-    expect(awardLine!.text.length).toBeGreaterThan(0);
+    expect(assertDefined(awardLine).text.length).toBeGreaterThan(0);
   });
 
   it("sets result.awardFact = 'ginboshi' and generates award line in pbpLines", () => {
@@ -48,8 +48,7 @@ describe("detectKinboshi ordering and awardFact assignment", () => {
     const awardLine = result.pbpLines?.find(
       (l) => l.phase === "award" && l.tags?.includes("ginboshi")
     );
-    expect(awardLine).toBeDefined();
-    expect(awardLine!.text.length).toBeGreaterThan(0);
+    expect(assertDefined(awardLine).text.length).toBeGreaterThan(0);
   });
 
   it("does not set awardFact for non-kinboshi/ginboshi bouts", () => {

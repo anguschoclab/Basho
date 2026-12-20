@@ -5,6 +5,7 @@ import { RNGRegistry } from "@/engine/core/RNGRegistry";
 import { SeededRNG } from "@/engine/core/rng";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { MyosekiMarket } from "@/engine/types/myoseki";
+import { assertDefined } from "@tests/helpers/assertions";
 
 describe("phase01_monthly_market", () => {
   it("does nothing if it's not a month boundary", () => {
@@ -80,15 +81,14 @@ describe("phase01_monthly_market", () => {
     expect(impact.metadata).toBeDefined();
 
     const newMarket = impact.economyUpdates?.myosekiMarket;
-    expect(newMarket).toBeDefined();
-    expect(newMarket!.stocks).toBeDefined();
+    expect(assertDefined(newMarket).stocks).toBeDefined();
 
     // With RNG=0.9, mid=0.5, range=0.06: drift = 1 + (0.9 - 0.5) * 0.06 = 1.024
     // New asking price = 100,000,000 * 1.024 = 102,400,000
-    expect(newMarket!.stocks["stock1"].askingPrice).toBe(102400000);
+    expect(assertDefined(newMarket).stocks["stock1"].askingPrice).toBe(102400000);
 
     // Owned stock shouldn't get an asking price
-    expect(newMarket!.stocks["stock2"].askingPrice).toBeUndefined();
+    expect(assertDefined(newMarket).stocks["stock2"].askingPrice).toBeUndefined();
 
     vi.restoreAllMocks();
   });

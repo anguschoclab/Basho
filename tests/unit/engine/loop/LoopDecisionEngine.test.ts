@@ -13,6 +13,7 @@ import type { Heya } from "@/engine/types/heya";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { makeMockHeya, mockRikishi, makeMockWorld } from "@tests/unit/engine/utils";
 import type { Rank } from "@/engine/types/banzuke";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function makeWorld(overrides: Record<string, unknown> = {}): WorldState {
   const {
@@ -135,8 +136,7 @@ describe("evaluatePendingDecisions — approved taxonomy", () => {
       required: boolean;
     }>;
     const d = decisions.find((x) => x.type === "pre_basho_readiness");
-    expect(d).toBeDefined();
-    expect(d!.required).toBe(true);
+    expect(assertDefined(d).required).toBe(true);
     expect(impact.decisionsUpdates?.pendingCrisis).toBeDefined();
   });
 
@@ -185,8 +185,7 @@ describe("evaluatePendingDecisions — approved taxonomy", () => {
       required: boolean;
     }>;
     const d = decisions.find((x) => x.type === "weekly_training_emphasis");
-    expect(d).toBeDefined();
-    expect(d!.required).toBe(false);
+    expect(assertDefined(d).required).toBe(false);
   });
 
   it("welfare diet is a QUEUE decision when welfareRisk > 60", () => {

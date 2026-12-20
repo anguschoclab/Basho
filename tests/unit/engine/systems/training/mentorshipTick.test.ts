@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { applyMentorshipBonuses } from "@/engine/training/MentorshipService";
 import { mockRikishi, makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
 import { toIdMap } from "@/engine/utils/index";
+import { assertDefined } from "@tests/helpers/assertions";
 
 type MockRikishiOverrides = Parameters<typeof mockRikishi>[1];
 
@@ -72,9 +73,8 @@ describe("applyMentorshipBonuses", () => {
     const world = makeWorldWithPair({ technique: 140 }, { technique: 98, adaptability: 50 });
     const impact = applyMentorshipBonuses(world);
     const update = impact.entities?.rikishiUpdates?.get("apprentice");
-    expect(update).toBeDefined();
-    expect((update!.stats as { technique: number }).technique).toBe(98);
-    expect((update!.stats as { adaptability: number }).adaptability).toBe(49);
+    expect((assertDefined(update).stats as { technique: number }).technique).toBe(98);
+    expect((assertDefined(update).stats as { adaptability: number }).adaptability).toBe(49);
   });
 
   it("handles multiple apprentices of the same mentor", () => {

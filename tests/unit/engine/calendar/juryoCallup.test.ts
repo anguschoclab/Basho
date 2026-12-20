@@ -3,6 +3,7 @@ import { scheduleAllDivisionsDay } from "@/engine/calendar/schedule";
 import { resolveAndApplyBout } from "@/engine/bout/boutPipeline";
 import { mockRikishi, makeMockBasho, makeMockWorld } from "@tests/unit/engine/utils";
 import type { Rikishi } from "@/engine/types/rikishi";
+import { assertDefined } from "@tests/helpers/assertions";
 
 /**
  * Juryo → Makuuchi crossover (W B): when the makuuchi card is odd, a top
@@ -66,8 +67,7 @@ describe("scheduleAllDivisionsDay — juryo → makuuchi callup", () => {
         (m.eastRikishiId === "m-low" && m.westRikishiId === "j-top") ||
         (m.eastRikishiId === "j-top" && m.westRikishiId === "m-low")
     );
-    expect(cross).toBeDefined();
-    expect(cross!.crossDivisionCallupId).toBe("j-top");
+    expect(assertDefined(cross).crossDivisionCallupId).toBe("j-top");
 
     // The callup does NOT also fight a juryo bout today.
     const juryoBouts = scheduled.filter(
@@ -157,8 +157,7 @@ describe("scheduleAllDivisionsDay — juryo → makuuchi callup", () => {
     });
 
     const cross = scheduled.find((m) => m.crossDivisionCallupId);
-    expect(cross).toBeDefined();
-    expect([cross!.eastRikishiId, cross!.westRikishiId]).toContain("m-lowest");
+    expect([assertDefined(cross).eastRikishiId, assertDefined(cross).westRikishiId]).toContain("m-lowest");
   });
 
   it("no eligible juryo rikishi → makuuchi odd man simply sits out", () => {
@@ -211,12 +210,11 @@ describe("scheduleAllDivisionsDay — juryo → makuuchi callup", () => {
 
     const { result, world: after } = resolveAndApplyBout(world, basho, match, undefined, "fb");
 
-    expect(result).toBeDefined();
     // Metadata propagates onto the result for narrative/UI.
-    expect(result!.crossDivisionCallupId).toBe("j-call");
+    expect(assertDefined(result).crossDivisionCallupId).toBe("j-call");
 
-    const winner = after.rikishi.get(result!.winnerRikishiId)!;
-    const loser = after.rikishi.get(result!.loserRikishiId)!;
+    const winner = after.rikishi.get(assertDefined(result).winnerRikishiId)!;
+    const loser = after.rikishi.get(assertDefined(result).loserRikishiId)!;
     expect(winner.divisionRecords?.[winner.division]?.wins ?? 0).toBeGreaterThan(0);
     expect(loser.divisionRecords?.[loser.division]?.losses ?? 0).toBeGreaterThan(0);
   });

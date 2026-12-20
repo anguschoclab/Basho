@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { checkNaturalizations } from "@/engine/lifecycle/naturalization";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { NATURALIZATION_CAREER_WINS_THRESHOLD } from "@/constants/engine/generation";
+import { assertDefined } from "@tests/helpers/assertions";
 
 describe("checkNaturalizations", () => {
   // RNG seed: nat_rikishi_24_2025 — deterministic, produces roll < 5 (passes 5% chance)
@@ -23,10 +24,9 @@ describe("checkNaturalizations", () => {
 
     const impact = checkNaturalizations(world);
 
-    expect(impact.events).toBeDefined();
     expect(impact.events?.length).toBeGreaterThanOrEqual(1);
-    expect(impact.events![0].category).toEqual("career");
-    expect(impact.events![0].data.status).toEqual("naturalization");
+    expect(assertDefined(impact.events)[0].category).toEqual("career");
+    expect(assertDefined(impact.events)[0].data.status).toEqual("naturalization");
 
     expect(impact.entities).toBeDefined();
     expect(impact.entities?.rikishiUpdates).toBeDefined();

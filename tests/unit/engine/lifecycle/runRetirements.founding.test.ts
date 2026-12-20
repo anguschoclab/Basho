@@ -5,6 +5,7 @@ import { makeMockWorld, makeMockHeya, mockRikishi } from "@tests/unit/engine/uti
 import { rngForWorld } from "@/engine/core/rng";
 import type { WorldState } from "@/engine/types/world";
 import { FOUNDING_SEED_FUNDS, HEYA_COUNT_CAP, FOUNDING_CHANCE } from "@/constants/engine/economic";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function makeWorldWithMyoseki(overrides: Partial<WorldState> = {}): WorldState {
   const world = makeMockWorld(overrides);
@@ -76,16 +77,15 @@ describe("runRetirements — stable founding", () => {
     const newHeya = Array.from(newWorld.heyas.values()).find(
       (h) => h.id !== "heya-1" && h.funds === FOUNDING_SEED_FUNDS
     );
-    expect(newHeya).toBeDefined();
-    expect(newHeya!.statureBand).toBe("new");
+    expect(assertDefined(newHeya).statureBand).toBe("new");
     // No living parent followers to release → the JSA seeds a maezumo
     // class so the new stable never opens empty.
-    const seededIds = newHeya!.rikishiIds ?? [];
+    const seededIds = assertDefined(newHeya).rikishiIds ?? [];
     expect(seededIds.length).toBeGreaterThan(0);
     expect(seededIds.length).toBeLessThanOrEqual(3);
     for (const id of seededIds) {
       const deshi = newWorld.rikishi.get(id);
-      expect(deshi?.heyaId).toBe(newHeya!.id);
+      expect(deshi?.heyaId).toBe(assertDefined(newHeya).id);
       expect(deshi?.isMaezumo).toBe(true);
       expect(deshi?.division).toBe("jonokuchi");
     }
@@ -133,15 +133,14 @@ describe("runRetirements — stable founding", () => {
     const newHeya = Array.from(newWorld.heyas.values()).find(
       (h) => h.id !== "heya-1" && h.statureBand === "new"
     );
-    expect(newHeya).toBeDefined();
     // Deshi follow — capped at FOUNDING_FOLLOWER_MAX, sekitori never follow.
-    const followerIds = newHeya!.rikishiIds ?? [];
+    const followerIds = assertDefined(newHeya).rikishiIds ?? [];
     expect(followerIds.length).toBeGreaterThan(0);
     expect(followerIds.length).toBeLessThanOrEqual(3);
     expect(followerIds).not.toContain("r-juryo");
     expect(followerIds).not.toContain("r-ret");
     for (const id of followerIds) {
-      expect(newWorld.rikishi.get(id)?.heyaId).toBe(newHeya!.id);
+      expect(newWorld.rikishi.get(id)?.heyaId).toBe(assertDefined(newHeya).id);
     }
     // Parent keeps only the sekitori (retiree was already removed).
     const parentIds = newWorld.heyas.get("heya-1")!.rikishiIds ?? [];

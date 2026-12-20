@@ -3,6 +3,7 @@ import { bestTierAllowed } from "@/engine/banzuke/promotionLogic";
 import { updateBanzuke } from "@/engine/banzuke/banzukeOps";
 import type { BanzukeEntry, BashoPerformance, RankPosition } from "@/engine/types/banzuke";
 import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
+import { assertDefined } from "@tests/helpers/assertions";
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
@@ -145,7 +146,6 @@ describe("Ozeki reclaim — updateBanzuke integration", () => {
     const result = updateBanzuke(entries, perfById, world, {});
 
     const reclaimEntry = result.newBanzuke.find((e) => e.rikishiId === "reclaim");
-    expect(reclaimEntry).toBeDefined();
-    expect(reclaimEntry!.position.rank).toBe("ozeki");
+    expect(assertDefined(reclaimEntry).position.rank).toBe("ozeki");
   });
 });

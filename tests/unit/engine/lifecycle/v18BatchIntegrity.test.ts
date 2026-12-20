@@ -28,6 +28,7 @@ import type { MyosekiStock, MyosekiMarket } from "@/engine/types/myoseki";
 import { type WorldRecords } from "@/engine/types/records";
 import { createDefaultRecords } from "@/engine/history/records";
 import type { Heya } from "@/engine/types/heya";
+import { assertDefined } from "@tests/helpers/assertions";
 
 const YEAR = 2050; // retirees are 50 → checkRetirement → deterministic "Mandatory Age Retirement"
 
@@ -250,7 +251,6 @@ describe("DynastyService.triggerSuccession — conversion vs elder-stock reseat"
     // Controls: the promotion and the conversion both happened.
     expect(next.heyas.get("h1")!.oyakataId).toBe("oyakata_promoted_s1");
     const convOya = [...next.oyakata.values()].find((o) => o.id.startsWith("OY-"));
-    expect(convOya).toBeDefined();
 
     // The chair's stock reseats on the promoted oyakata (the winning write).
     expect(next.economy.myosekiMarket!.stocks["sChair"].holderId).toBe("oyakata_promoted_s1");
@@ -260,7 +260,7 @@ describe("DynastyService.triggerSuccession — conversion vs elder-stock reseat"
     // and the sale transaction is gone from market history.
     expect(
       Object.values(next.economy.myosekiMarket!.stocks).some(
-        (s) => s.ownerId === convOya!.id || s.holderId === convOya!.id
+        (s) => s.ownerId === assertDefined(convOya).id || s.holderId === assertDefined(convOya).id
       )
     ).toBe(true);
     expect(next.economy.myosekiMarket!.history).toHaveLength(1);

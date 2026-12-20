@@ -5,6 +5,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { isKachiKoshi } from "@/engine/banzuke/banzukeHelpers";
 import { makeBoutResult } from "@tests/helpers/boutTestHelpers";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function makeWorldForPublish(
   rikishiList: Rikishi[],
@@ -55,8 +56,7 @@ describe("BanzukePublisher — consecutiveKachiKoshi tracking (T16)", () => {
     const world = makeWorldForPublish([r], standings);
     const impact = publishBanzukeUpdate(world);
     const update = impact.entities?.rikishiUpdates?.get("r-1");
-    expect(update).toBeDefined();
-    expect(update!.consecutiveKachiKoshi).toBe(2);
+    expect(assertDefined(update).consecutiveKachiKoshi).toBe(2);
   });
 
   it("T16.2: make-koshi with consecutiveKachiKoshi=3 → reset to 0", () => {
@@ -70,8 +70,7 @@ describe("BanzukePublisher — consecutiveKachiKoshi tracking (T16)", () => {
     const world = makeWorldForPublish([r], standings);
     const impact = publishBanzukeUpdate(world);
     const update = impact.entities?.rikishiUpdates?.get("r-1");
-    expect(update).toBeDefined();
-    expect(update!.consecutiveKachiKoshi).toBe(0);
+    expect(assertDefined(update).consecutiveKachiKoshi).toBe(0);
   });
 
   it("T16.3: consecutiveKachiKoshi undefined → initialized to 1 on kachi-koshi", () => {
@@ -86,8 +85,7 @@ describe("BanzukePublisher — consecutiveKachiKoshi tracking (T16)", () => {
     const world = makeWorldForPublish([r], standings);
     const impact = publishBanzukeUpdate(world);
     const update = impact.entities?.rikishiUpdates?.get("r-1");
-    expect(update).toBeDefined();
-    expect(update!.consecutiveKachiKoshi).toBe(1);
+    expect(assertDefined(update).consecutiveKachiKoshi).toBe(1);
   });
 
   it("T16.4: absences >= 15 → reset to 0", () => {
@@ -101,8 +99,7 @@ describe("BanzukePublisher — consecutiveKachiKoshi tracking (T16)", () => {
     const world = makeWorldForPublish([r], standings);
     const impact = publishBanzukeUpdate(world);
     const update = impact.entities?.rikishiUpdates?.get("r-1");
-    expect(update).toBeDefined();
-    expect(update!.consecutiveKachiKoshi).toBe(0);
+    expect(assertDefined(update).consecutiveKachiKoshi).toBe(0);
   });
 
   it("T16.5: Makushita rikishi with 4 wins (kachi-koshi at 7-bout basho) → increment", () => {
@@ -118,10 +115,9 @@ describe("BanzukePublisher — consecutiveKachiKoshi tracking (T16)", () => {
     const world = makeWorldForPublish([r], standings);
     const impact = publishBanzukeUpdate(world);
     const update = impact.entities?.rikishiUpdates?.get("r-1");
-    expect(update).toBeDefined();
     // Verify isKachiKoshi works for makushita
     expect(isKachiKoshi(4, 3, r.rank)).toBe(true);
-    expect(update!.consecutiveKachiKoshi).toBe(1);
+    expect(assertDefined(update).consecutiveKachiKoshi).toBe(1);
   });
 
   it("T16.7: maegashira (non-yokozuna) kachi-koshi → consecutiveKachiKoshi incremented (outside yokozuna block)", () => {
@@ -135,8 +131,7 @@ describe("BanzukePublisher — consecutiveKachiKoshi tracking (T16)", () => {
     const world = makeWorldForPublish([r], standings);
     const impact = publishBanzukeUpdate(world);
     const update = impact.entities?.rikishiUpdates?.get("r-1");
-    expect(update).toBeDefined();
-    expect(update!.consecutiveKachiKoshi).toBe(3);
+    expect(assertDefined(update).consecutiveKachiKoshi).toBe(3);
   });
 });
 

@@ -517,9 +517,8 @@ describe("boutResultApplier — kinboshi award side-effects", () => {
     const bashoUpdate = impact.competitionUpdates?.basho as
       | { kinboshiThisBasho?: Record<string, number>; boutMetrics?: Record<string, unknown> }
       | undefined;
-    expect(bashoUpdate).toBeDefined();
-    expect(bashoUpdate!.kinboshiThisBasho?.["east"]).toBe(1);
-    expect(bashoUpdate!.boutMetrics?.["east"]).toBeDefined();
+    expect(assertDefined(bashoUpdate).kinboshiThisBasho?.["east"]).toBe(1);
+    expect(assertDefined(bashoUpdate).boutMetrics?.["east"]).toBeDefined();
   });
 
   it("increments winner and loser achievements exactly once each", () => {

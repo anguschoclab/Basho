@@ -3,6 +3,7 @@ import { phase06_narrative } from "@/engine/tick/phases/phase06_narrative";
 import type { WorldState } from "@/engine/types/world";
 import { makeMockHeya, makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
+import { assertDefined } from "@tests/helpers/assertions";
 
 describe("Phase 6: Narrative", () => {
   let world: WorldState;
@@ -42,8 +43,7 @@ describe("Phase 6: Narrative", () => {
     world.transientContext.deltas.injuriesSustained = ["r1"];
 
     const impact = phase06_narrative(world);
-    expect(impact.events).toBeDefined();
-    expect(impact.events!.length).toBeGreaterThan(0);
+    expect(assertDefined(impact.events).length).toBeGreaterThan(0);
     // Event should be logged for injury
     const injuryEvent = impact.events?.find((e) => e.type === "LIFECYCLE_EVENT");
     expect(injuryEvent).toBeDefined();

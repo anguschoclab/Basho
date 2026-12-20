@@ -3,6 +3,7 @@ import { WorldCircuitService } from "@/engine/worldCircuit/WorldCircuitService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { generateInitialWorld } from "@/engine/generation/WorldFactory";
 import type { WorldState } from "@/engine/types/world";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function setPresence(world: WorldState, heyaId: string, region: string, value: number) {
   const heya = world.heyas.get(heyaId)!;
@@ -19,9 +20,8 @@ describe("WorldCircuitService.buildForeignAcademy", () => {
     const updated = resolveImpacts(world, [impact]);
 
     const heya = updated.heyas.get(heyaId)!;
-    expect(heya.foreignAcademies).toBeDefined();
-    expect(heya.foreignAcademies!.length).toBeGreaterThan(0);
-    expect(heya.foreignAcademies![0].region).toBe("Mongolia");
+    expect(assertDefined(heya.foreignAcademies).length).toBeGreaterThan(0);
+    expect(assertDefined(heya.foreignAcademies)[0].region).toBe("Mongolia");
   });
 
   it("refuses to build when presence < ACADEMY_THRESHOLD", () => {

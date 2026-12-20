@@ -10,6 +10,7 @@ import type { BoutLogEntry } from "@/engine/types/basho";
 import { mockRikishi } from "@tests/unit/engine/utils";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { CombatProfile } from "@/engine/types/combat";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function makeBoutContext(overrides: Partial<BoutContext> = {}): BoutContext {
   return {
@@ -65,8 +66,7 @@ describe("resolveTachiaiV2 — counter-tactic bonus integration", () => {
 
     const { boutLog } = runTachiai(bout, east, west);
     const counterEntry = findCounterLog(boutLog);
-    expect(counterEntry).toBeDefined();
-    expect((counterEntry!.data as Record<string, unknown>).counterBonus).toBe(COUNTER_TACTIC_BONUS);
+    expect((assertDefined(counterEntry).data as Record<string, unknown>).counterBonus).toBe(COUNTER_TACTIC_BONUS);
   });
 
   it("applies counter bonus to player west side when OSHI_THRUST counters belt-dominant opponent", () => {
@@ -94,8 +94,7 @@ describe("resolveTachiaiV2 — counter-tactic bonus integration", () => {
 
     const { boutLog } = runTachiai(bout, east, west);
     const counterEntry = findCounterLog(boutLog);
-    expect(counterEntry).toBeDefined();
-    expect((counterEntry!.data as Record<string, unknown>).counterBonus).toBe(COUNTER_TACTIC_BONUS);
+    expect((assertDefined(counterEntry).data as Record<string, unknown>).counterBonus).toBe(COUNTER_TACTIC_BONUS);
   });
 
   it("does NOT apply counter bonus when playerTactic is STANDARD", () => {
@@ -194,8 +193,7 @@ describe("resolveTachiaiV2 — counter-tactic bonus integration", () => {
 
     const { boutLog } = runTachiai(bout, east, west);
     const counterEntry = findCounterLog(boutLog);
-    expect(counterEntry).toBeDefined();
-    expect((counterEntry!.data as Record<string, unknown>).counterBonus).toBe(5);
+    expect((assertDefined(counterEntry).data as Record<string, unknown>).counterBonus).toBe(5);
   });
 
   it("sets tachiaiWinner to player side when counter bonus is decisive", () => {

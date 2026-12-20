@@ -43,6 +43,7 @@ import { useGameStore } from "@/state/stores/gameStore";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import { mockOyakata, makeMockHeya, makeMockWorld } from "@tests/unit/engine/utils";
+import { assertDefined } from "@tests/helpers/assertions";
 
 const withProviders = (ui: React.ReactElement) => render(<TooltipProvider>{ui}</TooltipProvider>);
 
@@ -175,8 +176,7 @@ describe("v7 pin — #987 oyakata directory keyboard a11y", () => {
     mockStore(world);
     render(<OyakataDirectoryPage />);
     const card = screen.getAllByRole("button").find((el) => el.textContent?.includes("Master One"));
-    expect(card).toBeDefined();
-    fireEvent.keyDown(card!, { key: "Enter" });
+    fireEvent.keyDown(assertDefined(card), { key: "Enter" });
     expect(mockNavigate).toHaveBeenCalledWith({
       to: "/oyakata/$oyakataId",
       params: { oyakataId: "o1" },

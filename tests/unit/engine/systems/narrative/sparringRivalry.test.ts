@@ -14,6 +14,7 @@ import {
   SPARRING_INITIAL_HEAT_MIN,
   SPARRING_INITIAL_HEAT_MAX,
 } from "@/constants/engine/rivalry";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function makeWorld(aId: string, bId: string, overrides: MockWorldOverrides = {}): WorldState {
   const a = mockRikishi(aId, { heyaId: "h1" });
@@ -112,9 +113,8 @@ describe("RivalryService.maybeSeedSparringRivalry", () => {
 
     const updatedWorld = resolveImpacts(world, [impact]);
     const state = updatedWorld.narrative.rivalriesState;
-    expect(state).toBeDefined();
     const key = RivalryService.makeRivalryKey("r1", "r2");
-    const pair = state!.pairs[key];
+    const pair = assertDefined(state).pairs[key];
     expect(pair).toBeDefined();
     expect(pair.heat).toBeGreaterThanOrEqual(SPARRING_INITIAL_HEAT_MIN);
     expect(pair.heat).toBeLessThanOrEqual(SPARRING_INITIAL_HEAT_MAX);
@@ -164,12 +164,10 @@ describe("RivalryService.maybeSeedSparringRivalry", () => {
       SPARRING_RIVALRY_WEEKS_THRESHOLD
     );
 
-    expect(impact.events).toBeDefined();
-    expect(impact.events!.length).toBeGreaterThan(0);
-    const event = impact.events!.find((e) => e.type === "SPARRING_RIVALRY_SEEDED");
-    expect(event).toBeDefined();
-    expect(event!.data.chemistry).toBe("friction");
-    expect(event!.data.weeksActive).toBe(SPARRING_RIVALRY_WEEKS_THRESHOLD);
+    expect(assertDefined(impact.events).length).toBeGreaterThan(0);
+    const event = assertDefined(impact.events).find((e) => e.type === "SPARRING_RIVALRY_SEEDED");
+    expect(assertDefined(event).data.chemistry).toBe("friction");
+    expect(assertDefined(event).data.weeksActive).toBe(SPARRING_RIVALRY_WEEKS_THRESHOLD);
   });
 
   it("does not seed for all non-friction chemistries across multiple seeds", () => {

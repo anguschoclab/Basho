@@ -9,6 +9,7 @@ import type { RetiredRikishiSummary } from "@/engine/types/history";
 import type { CareerSnapshot } from "@/engine/types/history";
 import type { Rank, Division } from "@/engine/types/banzuke";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function makeSnapshot(
   year: number,
@@ -118,9 +119,8 @@ describe("runRetiredRikishiSummarization — all entries converted to summaries"
     // ALL entries become summaries (no tier-based retention)
     for (const id of ["legend", "sekitori", "clerk"]) {
       const entry = resolved.historicalRikishi.get(id) as RetiredRikishiSummary;
-      expect(entry).toBeDefined();
       expect(entry.isSummary).toBe(true);
-      expect("stats" in entry!).toBe(false); // No longer full Rikishi
+      expect("stats" in assertDefined(entry)).toBe(false); // No longer full Rikishi
     }
   });
 });
@@ -155,8 +155,7 @@ describe("runRetiredRikishiSummarization — impact structure", () => {
     const impact = runRetiredRikishiSummarization(world);
 
     const updates = impact.entities?.historicalRikishiUpdates;
-    expect(updates).toBeDefined();
     expect(updates).toBeInstanceOf(Map);
-    expect(updates!.has("r-struct")).toBe(true);
+    expect(assertDefined(updates).has("r-struct")).toBe(true);
   });
 });

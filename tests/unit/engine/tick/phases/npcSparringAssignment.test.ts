@@ -9,6 +9,7 @@ import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { mockPerceptionSnapshot } from "@tests/unit/engine/utils";
 import type { CombatArchetype } from "@/engine/types/combat";
 import type { Oyakata } from "@/engine/types/oyakata";
+import { assertDefined } from "@tests/helpers/assertions";
 
 vi.mock("@/engine/npc/personas/NPCPersonaService", () => ({
   getManagerPersona: vi.fn(),
@@ -94,8 +95,7 @@ describe("NPC Sparring Pair Assignment", () => {
     const updatedWorld = resolveImpacts(world, [impact]);
 
     const sparringState = updatedWorld.training.sparringPairs?.get(heyaId);
-    expect(sparringState).toBeDefined();
-    const pairKeys = Object.keys(sparringState!.pairs);
+    const pairKeys = Object.keys(assertDefined(sparringState).pairs);
     expect(pairKeys.length).toBe(1);
   });
 
@@ -114,8 +114,7 @@ describe("NPC Sparring Pair Assignment", () => {
     const updatedWorld = resolveImpacts(world, [impact]);
 
     const sparringState = updatedWorld.training.sparringPairs?.get(heyaId);
-    expect(sparringState).toBeDefined();
-    const pairs = Object.values(sparringState!.pairs);
+    const pairs = Object.values(assertDefined(sparringState).pairs);
     expect(pairs.length).toBe(2);
 
     // Each pair should have friction chemistry (oshi vs yotsu)
@@ -153,8 +152,7 @@ describe("NPC Sparring Pair Assignment", () => {
     const updatedWorld = resolveImpacts(world, [impact]);
 
     const sparringState = updatedWorld.training.sparringPairs?.get(heyaId);
-    expect(sparringState).toBeDefined();
-    const pairKeys = Object.keys(sparringState!.pairs);
+    const pairKeys = Object.keys(assertDefined(sparringState).pairs);
     // r1 and r2 are already paired; r3 is alone — no new pair should be created
     expect(pairKeys.length).toBe(1);
     expect(pairKeys).toContain("spar-r1|spar-r2");
@@ -225,8 +223,7 @@ describe("NPC Sparring Pair Assignment", () => {
     const updatedWorld = resolveImpacts(world, [impact]);
 
     const sparringState = updatedWorld.training.sparringPairs?.get(heyaId);
-    expect(sparringState).toBeDefined();
-    const pairKeys = Object.keys(sparringState!.pairs);
+    const pairKeys = Object.keys(assertDefined(sparringState).pairs);
     expect(pairKeys.length).toBe(1); // Only one pair, one rikishi left out
   });
 
@@ -261,9 +258,7 @@ describe("NPC Sparring Pair Assignment", () => {
 
     const stateA = updatedWorld.training.sparringPairs?.get(heyaId);
     const stateB = updatedWorld.training.sparringPairs?.get(heyaBId);
-    expect(stateA).toBeDefined();
-    expect(stateB).toBeDefined();
-    expect(Object.keys(stateA!.pairs).length).toBe(1);
-    expect(Object.keys(stateB!.pairs).length).toBe(1);
+    expect(Object.keys(assertDefined(stateA).pairs).length).toBe(1);
+    expect(Object.keys(assertDefined(stateB).pairs).length).toBe(1);
   });
 });

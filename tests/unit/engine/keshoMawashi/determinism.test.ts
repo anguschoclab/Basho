@@ -8,6 +8,7 @@ import { describe, it, expect } from "vitest";
 import { generateHeyaBrandIdentities } from "@/engine/keshoMawashi/HeyaBrandGenerator";
 import { generateKeshoMawashi } from "@/engine/keshoMawashi/KeshoMawashiGenerator";
 import { makeMockWorld, makeMockHeya, mockRikishi } from "@tests/unit/engine/utils";
+import { assertDefined } from "@tests/helpers/assertions";
 
 describe("Kesho-Mawashi Determinism", () => {
   describe("HeyaBrandIdentity generation", () => {
@@ -30,13 +31,12 @@ describe("Kesho-Mawashi Determinism", () => {
 
       for (const [id, brand1] of brands1) {
         const brand2 = brands2.get(id);
-        expect(brand2).toBeDefined();
-        expect(brand1.primaryColor).toBe(brand2!.primaryColor);
-        expect(brand1.secondaryColor).toBe(brand2!.secondaryColor);
-        expect(brand1.accentColor).toBe(brand2!.accentColor);
-        expect(brand1.crestMotif).toBe(brand2!.crestMotif);
-        expect(brand1.crestStyle).toBe(brand2!.crestStyle);
-        expect(brand1.traditionLevel).toBe(brand2!.traditionLevel);
+        expect(brand1.primaryColor).toBe(assertDefined(brand2).primaryColor);
+        expect(brand1.secondaryColor).toBe(assertDefined(brand2).secondaryColor);
+        expect(brand1.accentColor).toBe(assertDefined(brand2).accentColor);
+        expect(brand1.crestMotif).toBe(assertDefined(brand2).crestMotif);
+        expect(brand1.crestStyle).toBe(assertDefined(brand2).crestStyle);
+        expect(brand1.traditionLevel).toBe(assertDefined(brand2).traditionLevel);
       }
     });
 

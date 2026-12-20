@@ -3,6 +3,7 @@ import { resolveBout } from "@/engine/bout/boutResolver";
 import { mockRikishi, makeMockBasho } from "@tests/unit/engine/utils";
 import type { BoutContext } from "@/engine/bout/boutUtils";
 import type { DramaContext } from "@/engine/matchmaking/DramaMatchmaker";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function makeBoutContext(overrides: Partial<BoutContext> = {}): BoutContext {
   return {
@@ -65,8 +66,7 @@ describe("boutResolver copies dramaticContext onto BoutResult", () => {
     const { result } = resolveBout(ctx, east, west, basho);
 
     const dramaLine = result.pbpLines?.find((l) => l.tags?.includes("drama"));
-    expect(dramaLine).toBeDefined();
-    expect(dramaLine!.phase).toBe("opening");
+    expect(assertDefined(dramaLine).phase).toBe("opening");
   });
 
   it("copies crossDivisionCallupId and eighthBoutForRikishiId from match schedule to result", () => {

@@ -3,6 +3,7 @@ import { narrativeEventMap } from "@/engine/bard/narrativeEventMap";
 import { BardEngine } from "@/engine/bard/BardEngine";
 import { rngFromSeed } from "@/engine/core/rng";
 import type { EngineEventType, EventImportance } from "@/engine/types/events";
+import { assertDefined } from "@tests/helpers/assertions";
 
 const VALID_EVENT_TYPES: EngineEventType[] = [
   "BOUT_RESOLVED",
@@ -69,18 +70,17 @@ describe("narrativeEventMap", () => {
     it("each entry has eventType, titlePath, summaryPath, and importance", () => {
       for (const key of EXPECTED_KEYS) {
         const entry = narrativeEventMap[key];
-        expect(entry).toBeDefined();
-        expect(typeof entry!.eventType).toBe("string");
-        expect(typeof entry!.titlePath).toBe("string");
-        expect(typeof entry!.summaryPath).toBe("string");
-        expect(typeof entry!.importance).toBe("string");
+        expect(typeof assertDefined(entry).eventType).toBe("string");
+        expect(typeof assertDefined(entry).titlePath).toBe("string");
+        expect(typeof assertDefined(entry).summaryPath).toBe("string");
+        expect(typeof assertDefined(entry).importance).toBe("string");
       }
     });
 
     it("eventType values are valid EngineEventType strings", () => {
       for (const key of EXPECTED_KEYS) {
         const entry = narrativeEventMap[key];
-        expect(VALID_EVENT_TYPES).toContain(entry!.eventType);
+        expect(VALID_EVENT_TYPES).toContain(assertDefined(entry).eventType);
       }
     });
 

@@ -6,6 +6,7 @@ import { resolveCrisis } from "@/engine/governance/services/GovernanceService";
 import { applyImpact } from "@/engine/core/ImpactResolver";
 import { hasPendingCrisis } from "@/presenters/projections/crisisProjections";
 import type { WorldState } from "@/engine/types/world";
+import { assertDefined } from "@tests/helpers/assertions";
 
 /**
  * V18-S7-2 failing-first regression pins — player financial_insolvency is a dead end.
@@ -70,11 +71,10 @@ describe("player financial_insolvency — canonical pendingCrisis path (V18-S7-2
 
     const stored =
       triggered.decisions.pendingCrisis ?? triggered.heyas.get("player-heya")?.activeCrisis;
-    expect(stored, "trigger must produce a crisis object somewhere").toBeDefined();
-    expect(stored!.type).toBe("financial_insolvency");
+    expect(assertDefined(stored).type).toBe("financial_insolvency");
 
     // What CrisisModal dispatches: RESOLVE_CRISIS → governance.resolveCrisis.
-    const resolved = applyImpact(triggered, resolveCrisis(triggered, stored!.id, "emergency_loan"));
+    const resolved = applyImpact(triggered, resolveCrisis(triggered, assertDefined(stored).id, "emergency_loan"));
 
     const heya = resolved.heyas.get("player-heya")!;
     expect(

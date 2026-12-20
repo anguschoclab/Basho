@@ -10,6 +10,7 @@ import { generateRecommendations } from "@/engine/npc/advisor/AdvisorService";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { WorldState } from "@/engine/types/world";
 import { mockEngineEvent } from "@tests/unit/engine/utils";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function baseWorld(): WorldState {
   const player = MockFactory.createHeya("h-player", { rikishiIds: [] });
@@ -36,9 +37,8 @@ describe("AdvisorService — WS7 league intel", () => {
 
     const recs = generateRecommendations(world, "h-player");
     const intel = recs.find((r) => r.id === "rival-plan-shift");
-    expect(intel).toBeDefined();
-    expect(intel!.category).toBe("rivalry");
-    expect(intel!.detail).toContain("yokozuna_push");
+    expect(assertDefined(intel).category).toBe("rivalry");
+    expect(assertDefined(intel).detail).toContain("yokozuna_push");
   });
 
   it("ignores stale plan shifts beyond the intel window", () => {
@@ -77,8 +77,7 @@ describe("AdvisorService — WS7 league intel", () => {
 
     const recs = generateRecommendations(world, "h-player");
     const bulletin = recs.find((r) => r.id === "meta-drift-bulletin");
-    expect(bulletin).toBeDefined();
-    expect(bulletin!.detail).toContain("belt");
+    expect(assertDefined(bulletin).detail).toContain("belt");
   });
 
   it("stays silent on the meta when dominance is unclear", () => {
@@ -122,8 +121,7 @@ describe("AdvisorService — WS7 league intel", () => {
 
     const recs = generateRecommendations(world, "h-player");
     const warn = recs.find((r) => r.id.startsWith("faction-pressure"));
-    expect(warn).toBeDefined();
-    expect(warn!.priority === "high" || warn!.priority === "critical").toBe(true);
+    expect(assertDefined(warn).priority === "high" || assertDefined(warn).priority === "critical").toBe(true);
   });
 
   it("flags a contested foreign recruit while the player's slot is free", () => {
@@ -140,8 +138,7 @@ describe("AdvisorService — WS7 league intel", () => {
 
     const recs = generateRecommendations(world, "h-player");
     const rec = recs.find((r) => r.id === "contested-foreign-recruit");
-    expect(rec).toBeDefined();
-    expect(rec!.category).toBe("recruitment");
+    expect(assertDefined(rec).category).toBe("recruitment");
   });
 
   it("does not flag a foreign recruit when the player's slot is occupied", () => {

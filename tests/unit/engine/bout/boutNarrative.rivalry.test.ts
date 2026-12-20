@@ -5,6 +5,7 @@ import { mockRikishi, makeMockWorld } from "@tests/unit/engine/utils";
 import type { BoutResult, BashoName } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 import type { RivalriesState } from "@/constants/engine/rivalry";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function makeMinimalBoutResult(overrides: Partial<BoutResult> = {}): BoutResult {
   return {
@@ -116,10 +117,9 @@ describe("generateBoutNarrative — rivalry PbP injection", () => {
         t.includes("uphill psychological battle") ||
         t.includes("historical dominance")
     );
-    expect(domLine).toBeDefined();
-    expect(domLine!.includes("Asanoyama") || domLine!.includes("Terunofuji")).toBe(true);
-    expect(domLine!.includes("4") || domLine!.includes("5")).toBe(true);
-    expect(domLine!).toContain("1");
+    expect(assertDefined(domLine).includes("Asanoyama") || assertDefined(domLine).includes("Terunofuji")).toBe(true);
+    expect(assertDefined(domLine).includes("4") || assertDefined(domLine).includes("5")).toBe(true);
+    expect(assertDefined(domLine)).toContain("1");
   });
 
   it("deadlock (4 meetings, 2-2 split) → h2h.deadlock line", () => {
@@ -175,10 +175,9 @@ describe("generateBoutNarrative — rivalry PbP injection", () => {
         t.includes("uphill psychological battle") ||
         t.includes("historical dominance")
     );
-    expect(domLine).toBeDefined();
     // P1=WestMan (dominant, 4 wins), P2=EastMan (struggling, 1 win)
     // Template 1&3 use P1, template 2 uses P2 — so the line contains either WestMan or EastMan
-    expect(domLine!.includes("WestMan") || domLine!.includes("EastMan")).toBe(true);
+    expect(assertDefined(domLine).includes("WestMan") || assertDefined(domLine).includes("EastMan")).toBe(true);
   });
 
   it("h2h.recent with lastKimarite and lastWinnerId shows correct winner and kimarite", () => {
@@ -207,8 +206,7 @@ describe("generateBoutNarrative — rivalry PbP injection", () => {
 
     const openings = getOpeningLines(result);
     const recentLine = openings.find((t) => t.includes("yorikiri"));
-    expect(recentLine).toBeDefined();
-    expect(recentLine!).toContain("Asanoyama");
+    expect(assertDefined(recentLine)).toContain("Asanoyama");
   });
 
   it("h2h.recent not shown when lastKimarite is undefined", () => {

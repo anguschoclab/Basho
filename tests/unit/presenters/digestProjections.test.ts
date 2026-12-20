@@ -4,6 +4,7 @@ import { makeMockWorld } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 import type { EngineEvent } from "@/engine/types/events";
 import type { WeeklyTrainingDelta } from "@/engine/types/training";
+import { assertDefined } from "@tests/helpers/assertions";
 
 /**
  * WS2 — the digest Training Report reads the structured
@@ -69,15 +70,14 @@ describe("buildWeeklyDigest — Training Report section (structured channel)", (
 
     expect(digest).not.toBeNull();
     const section = digest!.sections.find((s) => s.id === "training-report");
-    expect(section).toBeDefined();
-    expect(section!.title).toBe("Training Report");
-    expect(section!.items).toHaveLength(1);
-    expect(section!.items[0].kind).toBe("training");
-    expect(section!.items[0].title).toBe("Wrestler-r1");
-    expect(section!.items[0].detail).toContain("power +0.3");
-    expect(section!.items[0].detail).toContain("speed +0.2");
-    expect(section!.items[0].rikishiId).toBe("r1");
-    expect(section!.items[0].heyaId).toBe("h1");
+    expect(assertDefined(section).title).toBe("Training Report");
+    expect(assertDefined(section).items).toHaveLength(1);
+    expect(assertDefined(section).items[0].kind).toBe("training");
+    expect(assertDefined(section).items[0].title).toBe("Wrestler-r1");
+    expect(assertDefined(section).items[0].detail).toContain("power +0.3");
+    expect(assertDefined(section).items[0].detail).toContain("speed +0.2");
+    expect(assertDefined(section).items[0].rikishiId).toBe("r1");
+    expect(assertDefined(section).items[0].heyaId).toBe("h1");
   });
 
   it("excludes deltas from other heyas", () => {
@@ -88,9 +88,8 @@ describe("buildWeeklyDigest — Training Report section (structured channel)", (
     const digest = buildWeeklyDigest(world);
 
     const section = digest!.sections.find((s) => s.id === "training-report");
-    expect(section).toBeDefined();
-    expect(section!.items).toHaveLength(1);
-    expect(section!.items[0].title).toBe("R1");
+    expect(assertDefined(section).items).toHaveLength(1);
+    expect(assertDefined(section).items[0].title).toBe("R1");
   });
 
   it("excludes deltas from prior weeks", () => {
@@ -101,9 +100,8 @@ describe("buildWeeklyDigest — Training Report section (structured channel)", (
     const digest = buildWeeklyDigest(world);
 
     const section = digest!.sections.find((s) => s.id === "training-report");
-    expect(section).toBeDefined();
-    expect(section!.items).toHaveLength(1);
-    expect(section!.items[0].title).toBe("R1");
+    expect(assertDefined(section).items).toHaveLength(1);
+    expect(assertDefined(section).items[0].title).toBe("R1");
   });
 
   it("excludes deltas from prior years even in the same week number", () => {
@@ -169,10 +167,9 @@ describe("buildWeeklyDigest — Training Report section (structured channel)", (
     const digest = buildWeeklyDigest(world);
 
     const training = digest!.sections.find((s) => s.id === "training");
-    expect(training).toBeDefined();
-    const ids = training!.items.map((i) => i.id);
+    const ids = assertDefined(training).items.map((i) => i.id);
     expect(ids).toEqual(["t4", "t2"]); // order preserved (most-recent-first)
-    expect(training!.items.every((i) => i.kind === "training")).toBe(true);
+    expect(assertDefined(training).items.every((i) => i.kind === "training")).toBe(true);
   });
 
   it("counts.trainingEvents reflects only real training events, never stat telemetry", () => {

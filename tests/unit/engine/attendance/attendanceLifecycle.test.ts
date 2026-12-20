@@ -7,6 +7,7 @@ import {
 } from "@/engine/attendance/AttendanceService";
 import { initializeBasho } from "@/engine/generation/WorldFactory";
 import type { BashoState } from "@/engine/types/basho";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function worldWithYokozuna() {
   const yoko = MockFactory.createRikishi("y1", {
@@ -24,9 +25,8 @@ describe("basho initialization integration", () => {
   it("initializeBasho attaches attendance state and finalizes day 1 for honbasho", () => {
     const world = worldWithYokozuna();
     const basho = initializeBasho(world, "hatsu");
-    expect(basho.attendance).toBeDefined();
-    expect(basho.attendance!.days).toHaveLength(1);
-    expect(basho.attendance!.days[0].day).toBe(1);
+    expect(assertDefined(basho.attendance).days).toHaveLength(1);
+    expect(assertDefined(basho.attendance).days[0].day).toBe(1);
   });
 
   it("initializeBasho is deterministic for the same world", () => {

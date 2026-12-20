@@ -22,6 +22,7 @@ import { toRankPosition } from "@/engine/banzuke/banzukeHelpers";
 import { RANK_HIERARCHY } from "@/engine/banzuke/rankHierarchy";
 import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
+import { assertDefined } from "@tests/helpers/assertions";
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
@@ -391,8 +392,7 @@ describe("slotAssignmentCharacterization — ozeki guard", () => {
     const result = updateBanzuke(entries, perfById, world, ozekiKadoban);
 
     const o2Entry = result.newBanzuke.find((e) => e.rikishiId === "o2");
-    expect(o2Entry).toBeDefined();
-    expect(o2Entry!.position.rank).not.toBe("ozeki");
+    expect(assertDefined(o2Entry).position.rank).not.toBe("ozeki");
 
     expect(snapshotAssignment(result)).toMatchInlineSnapshot(`
       [
@@ -476,8 +476,7 @@ describe("slotAssignmentCharacterization — ozeki reclaim", () => {
     const result = updateBanzuke(entries, perfById, world, {});
 
     const reclaimEntry = result.newBanzuke.find((e) => e.rikishiId === "reclaim");
-    expect(reclaimEntry).toBeDefined();
-    expect(reclaimEntry!.position.rank).toBe("ozeki");
+    expect(assertDefined(reclaimEntry).position.rank).toBe("ozeki");
 
     expect(snapshotAssignment(result)).toMatchInlineSnapshot(`
       [

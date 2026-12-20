@@ -4,6 +4,7 @@ import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { makeMockWorld } from "@tests/unit/engine/utils";
 import type { RetiredRikishiSummary } from "@/engine/types/history";
 import { retiredSummary as makeSummary } from "../../../helpers/retiredSummary";
+import { assertDefined } from "@tests/helpers/assertions";
 
 describe("updateHistoricalRikishi (ImpactBuilder + ImpactResolver)", () => {
   it("updateHistoricalRikishi writes to historicalRikishiUpdates, not rikishiUpdates", () => {
@@ -14,8 +15,7 @@ describe("updateHistoricalRikishi (ImpactBuilder + ImpactResolver)", () => {
 
     // Should have historicalRikishiUpdates
     const histUpdates = impact.entities?.historicalRikishiUpdates;
-    expect(histUpdates).toBeDefined();
-    expect(histUpdates!.get("r-1")).toEqual(summary);
+    expect(assertDefined(histUpdates).get("r-1")).toEqual(summary);
 
     // Should NOT have rikishiUpdates (the bug in the old archival.ts)
     expect(impact.entities?.rikishiUpdates).toBeUndefined();

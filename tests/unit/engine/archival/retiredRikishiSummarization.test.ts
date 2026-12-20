@@ -9,6 +9,7 @@ import { retiredSummary as makeSummaryEntry } from "../../../helpers/retiredSumm
 import type { CareerSnapshot } from "@/engine/types/history";
 import type { Rank, Division } from "@/engine/types/banzuke";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
+import { assertDefined } from "@tests/helpers/assertions";
 
 // Mock the archive services so we can assert archival calls.
 vi.mock("@/engine/persistence/storage/opfsArchive", () => ({
@@ -81,10 +82,9 @@ describe("runRetiredRikishiSummarization", () => {
 
     for (const id of ["r1", "r2", "r3"]) {
       const entry = resolved.historicalRikishi.get(id);
-      expect(entry, `entry ${id} should exist`).toBeDefined();
       expect((entry as RetiredRikishiSummary).isSummary).toBe(true);
       expect((entry as RetiredRikishiSummary).yearlyAggregates).toBeDefined();
-      expect("stats" in entry!).toBe(false); // No longer a full Rikishi
+      expect("stats" in assertDefined(entry)).toBe(false); // No longer a full Rikishi
     }
   });
 

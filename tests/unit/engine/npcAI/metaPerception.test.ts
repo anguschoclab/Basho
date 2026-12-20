@@ -16,6 +16,7 @@ import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { SerializationService } from "@/engine/persistence/SerializationService";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { toIdMap } from "@/engine/utils/index";
+import { assertDefined } from "@tests/helpers/assertions";
 
 // Registry families: oshidashi → push; uwatenage/shitatenage → belt.
 const PUSH_HEAVY_STATS = {
@@ -256,7 +257,6 @@ describe("buildLeaguePerception", () => {
     });
 
     const perception = buildLeaguePerception(world);
-    expect(perception.meta).toBeDefined();
-    expect(perception.meta!.dominantFamily).toBe("push");
+    expect(assertDefined(perception.meta).dominantFamily).toBe("push");
   });
 });

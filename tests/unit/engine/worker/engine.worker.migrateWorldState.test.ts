@@ -14,6 +14,7 @@ import type { EngineCommand, WorkerEvent } from "@/engine/worker/types";
 import type { WorldState } from "@/engine/types/world";
 import type { TalentCandidate } from "@/engine/types/talent";
 import { mockWorkerGlobal } from "@tests/helpers/utils/mockWorker";
+import { assertDefined } from "@tests/helpers/assertions";
 
 const originalSelf = globalThis.self;
 const originalPostMessage = globalThis.postMessage;
@@ -149,8 +150,7 @@ describe("V21-07 — LOAD_WORLD backfills TalentCandidate.poolType", () => {
     await triggerMessage({ type: "PREPAY_LOAN", heyaId: "h-player", loanId: "none" });
 
     const synced = lastWorldUpdated();
-    expect(synced).toBeDefined();
-    const migrated = synced!.recruitment.candidatePool!.candidates["c-legacy"];
+    const migrated = assertDefined(synced).recruitment.candidatePool!.candidates["c-legacy"];
     expect(migrated.poolType).toBe("university");
   });
 });

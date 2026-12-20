@@ -16,6 +16,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { IchimonName } from "@/engine/types/economy";
 import type { MyosekiStock } from "@/engine/types/myoseki";
 import type { Oyakata } from "@/engine/types/oyakata";
+import { assertDefined } from "@tests/helpers/assertions";
 
 const CLANS: IchimonName[] = ["Dewanoumi", "Nishonoseki", "Tokitsukaze", "Isegahama", "Takasago"];
 
@@ -126,12 +127,11 @@ describe("persisted jsaBoard", () => {
     const world = clanWorld({ Dewanoumi: 30, Nishonoseki: 25, Tokitsukaze: 15 });
     const next = resolveImpacts(world, [runElections(world)]);
     const board = next.economy.jsaBoard;
-    expect(board).toBeDefined();
-    expect(board!.directors.length).toBe(BOARD_COMMITTEE.size);
-    expect(board!.externalSeats).toBe(3);
-    expect(board!.electedYear).toBe(2026);
-    expect(board!.directors.filter((d) => d.isChairman).length).toBe(1);
-    for (const d of board!.directors) {
+    expect(assertDefined(board).directors.length).toBe(BOARD_COMMITTEE.size);
+    expect(assertDefined(board).externalSeats).toBe(3);
+    expect(assertDefined(board).electedYear).toBe(2026);
+    expect(assertDefined(board).directors.filter((d) => d.isChairman).length).toBe(1);
+    for (const d of assertDefined(board).directors) {
       expect(d.heyaId).toBeTruthy();
       expect(d.ichimon).toBeTruthy();
     }

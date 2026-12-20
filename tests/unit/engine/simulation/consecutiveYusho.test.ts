@@ -3,6 +3,7 @@ import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { Id } from "@/engine/types/common";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { simulateEntireBasho } from "@/engine/simulation/TournamentSimulator";
+import { assertDefined } from "@tests/helpers/assertions";
 
 /**
  * consecutiveYusho contract (V13-B01).
@@ -74,10 +75,9 @@ describe("consecutiveYusho lifecycle", () => {
     const res = simulateEntireBasho(world, "hatsu", "streak-seed-1");
 
     const winner = res.finalWorld.rikishi.get(res.yushoWinner.id as Id);
-    expect(winner).toBeDefined();
     // Whoever won, their streak = their previous streak + 1.
     const prevStreaks: Record<string, number> = { r0: 2 };
-    expect(winner!.consecutiveYusho).toBe((prevStreaks[res.yushoWinner.id] ?? 0) + 1);
+    expect(assertDefined(winner).consecutiveYusho).toBe((prevStreaks[res.yushoWinner.id] ?? 0) + 1);
     expect(res.yushoWinner.id).toBe("r0");
   });
 
@@ -87,7 +87,7 @@ describe("consecutiveYusho lifecycle", () => {
     const res = simulateEntireBasho(world, "hatsu", "streak-seed-2");
 
     const winner = res.finalWorld.rikishi.get(res.yushoWinner.id as Id);
-    expect(winner!.consecutiveYusho).toBe((streaks[res.yushoWinner.id] ?? 0) + 1);
+    expect(assertDefined(winner).consecutiveYusho).toBe((streaks[res.yushoWinner.id] ?? 0) + 1);
   });
 
   it("resets every non-winner's streak to 0 when the basho concludes", () => {
@@ -110,7 +110,6 @@ describe("consecutiveYusho lifecycle", () => {
     // fringe1 is jonokuchi — never enters `standings` — but its stale
     // streak must still be swept by the map-wide reset.
     const fringe = res.finalWorld.rikishi.get("fringe1" as Id);
-    expect(fringe).toBeDefined();
-    expect(fringe!.consecutiveYusho).toBe(0);
+    expect(assertDefined(fringe).consecutiveYusho).toBe(0);
   });
 });

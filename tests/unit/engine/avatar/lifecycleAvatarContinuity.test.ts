@@ -21,6 +21,7 @@ import {
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { WorldState } from "@/engine/types/world";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function makeCandidate(personId: string): TalentCandidate {
   return MockFactory.createCandidate(`${personId}-cand`, {
@@ -101,7 +102,6 @@ describe("promoteIntake — identity continuity", () => {
     const w3 = resolveImpacts(w2, [promoteIntake(w2, "h1", prospect.id)]);
     const rikishi = w3.rikishi.get(prospect.id);
 
-    expect(rikishi).toBeDefined();
-    expect(rikishi!.avatarConfig).toEqual(prospect.avatarConfig);
+    expect(assertDefined(rikishi).avatarConfig).toEqual(prospect.avatarConfig);
   });
 });

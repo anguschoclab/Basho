@@ -5,6 +5,7 @@ import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { NPC_INVESTMENT_RUNWAY_THRESHOLD, MAX_FACILITY_LEVEL } from "@/constants/engine/facilities";
 import type { HeyaUpdates } from "@/engine/tick/phases/monthly/types";
 import { calculateHeyaWeeklyFinances } from "@/engine/economy/FinanceCalculator";
+import { assertDefined } from "@tests/helpers/assertions";
 
 describe("processNpcAutoInvestment", () => {
   it("should not invest for player heya", () => {
@@ -63,9 +64,8 @@ describe("processNpcAutoInvestment", () => {
 
     processNpcAutoInvestment(world, heya, 0, heyaUpdates, builder);
 
-    expect(heyaUpdates.facilities).toBeDefined();
     // It should pick 'recovery' as it is the weakest at 10
-    expect(heyaUpdates.facilities!.recovery).toBeGreaterThan(10);
+    expect(assertDefined(heyaUpdates.facilities).recovery).toBeGreaterThan(10);
     expect(heyaUpdates.funds).toBeLessThan(funds);
 
     const impact = builder.build();
@@ -89,7 +89,6 @@ describe("processNpcAutoInvestment", () => {
 
     processNpcAutoInvestment(world, heya, 0, heyaUpdates, builder);
 
-    expect(heyaUpdates.facilities).toBeDefined();
-    expect(heyaUpdates.facilities!.training).toBe(MAX_FACILITY_LEVEL);
+    expect(assertDefined(heyaUpdates.facilities).training).toBe(MAX_FACILITY_LEVEL);
   });
 });

@@ -19,6 +19,7 @@ import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { RikishiRequest } from "@/engine/npc/agency/types";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function playerWorld(reqs: RikishiRequest[]): WorldState {
   const world = MockFactory.createWorld({ cyclePhase: "interim", week: 10 });
@@ -49,10 +50,9 @@ describe("player request decisions", () => {
     const world = playerWorld([REST_REQ]);
     const due = detectDueDecisions(world);
     const d = due.find((x) => x.type === "rikishi_request");
-    expect(d).toBeDefined();
-    expect(d!.required).toBe(false);
-    expect(d!.options.map((o) => o.id)).toEqual(expect.arrayContaining(["grant", "deny"]));
-    expect(d!.description).toContain("Tiredzan");
+    expect(assertDefined(d).required).toBe(false);
+    expect(assertDefined(d).options.map((o) => o.id)).toEqual(expect.arrayContaining(["grant", "deny"]));
+    expect(assertDefined(d).description).toContain("Tiredzan");
   });
 
   it("grant applies a real effect and clears the request", () => {

@@ -3,6 +3,7 @@ import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { Id } from "@/engine/types/common";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { simulateEntireBasho } from "@/engine/simulation/TournamentSimulator";
+import { assertDefined } from "@tests/helpers/assertions";
 
 /**
  * Adaptive per-day torikumi (V10-R11).
@@ -64,12 +65,10 @@ describe("simulateEntireBasho — adaptive torikumi", () => {
 
     const s0 = res.standings.get("r0" as Id);
     const s1 = res.standings.get("r1" as Id);
-    expect(s0).toBeDefined();
-    expect(s1).toBeDefined();
     // Pre-gen allowed r0 AND r1 to finish 15-0 without meeting (R11).
     // With records feeding the Swiss each day, the only plausible winner
     // for the other's loss is the fellow 95-stat rikishi.
-    const bothUndefeated = s0!.losses === 0 && s1!.losses === 0;
+    const bothUndefeated = s0!.losses === 0 && assertDefined(s1).losses === 0;
     expect(bothUndefeated).toBe(false);
   });
 

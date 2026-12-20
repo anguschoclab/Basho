@@ -5,6 +5,7 @@ import type { BashoResult, BoutResult, KeyBoutEntry, MatchSchedule } from "@/eng
 import type { DramaContext } from "@/engine/matchmaking/DramaMatchmaker";
 import { makeMockWorld, mockRikishi, makeMockBasho } from "@tests/unit/engine/utils";
 import type { Rank } from "@/engine/types/banzuke";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function makeResult(overrides: Partial<BoutResult> = {}): BoutResult {
   return {
@@ -200,8 +201,7 @@ describe("selectKeyBouts", () => {
 
     const moments = selectKeyBouts(world);
     const upsetMoment = moments.find((m) => m.label === "biggest_upset");
-    expect(upsetMoment).toBeDefined();
-    expect(upsetMoment!.bout.boutId).toBe("b-upset-big");
+    expect(assertDefined(upsetMoment).bout.boutId).toBe("b-upset-big");
   });
 
   it("biggest upset skipped if same bout already selected as yusho decider", () => {
@@ -244,8 +244,7 @@ describe("selectKeyBouts", () => {
     expect(moments[0].label).toBe("yusho_decider");
     expect(moments[0].bout.boutId).toBe("b-yd-upset");
     const upsetMoment = moments.find((m) => m.label === "biggest_upset");
-    expect(upsetMoment).toBeDefined();
-    expect(upsetMoment!.bout.boutId).toBe("b-other-upset");
+    expect(assertDefined(upsetMoment).bout.boutId).toBe("b-other-upset");
   });
 
   it("selects first kinboshi bout", () => {
@@ -288,8 +287,7 @@ describe("selectKeyBouts", () => {
 
     const moments = selectKeyBouts(world);
     const kinboshiMoment = moments.find((m) => m.label === "kinboshi");
-    expect(kinboshiMoment).toBeDefined();
-    expect(kinboshiMoment!.bout.boutId).toBe("b-kin1");
+    expect(assertDefined(kinboshiMoment).bout.boutId).toBe("b-kin1");
   });
 
   it("kinboshi skipped if already used as biggest upset", () => {

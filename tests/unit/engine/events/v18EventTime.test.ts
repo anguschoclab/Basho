@@ -21,6 +21,7 @@ import { describe, it, expect } from "vitest";
 import { logEngineEvent } from "@/engine/events/events";
 import { formatEventTime } from "@/engine/utils/formatters";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { assertDefined } from "@tests/helpers/assertions";
 
 describe("V18-E1 — events during active_basho carry basho day and bashoNumber", () => {
   it("stamps basho-day (1-15) and bashoNumber, not calendar month-day", () => {
@@ -40,14 +41,13 @@ describe("V18-E1 — events during active_basho carry basho day and bashoNumber"
       data: {},
     });
 
-    expect(ev).toBeDefined();
     // FAILS today: bashoNumber is never populated by the producer.
-    expect(ev!.bashoNumber).toBe(3);
+    expect(assertDefined(ev).bashoNumber).toBe(3);
     // FAILS today: day is the calendar month-day (20), not the basho day (5).
-    expect(ev!.day).toBe(5);
-    expect(ev!.day).toBeLessThanOrEqual(15);
+    expect(assertDefined(ev).day).toBe(5);
+    expect(assertDefined(ev).day).toBeLessThanOrEqual(15);
     // FAILS today: renders "W20" instead of "B3 D5".
-    expect(formatEventTime(ev!)).toBe("B3 D5");
+    expect(formatEventTime(assertDefined(ev))).toBe("B3 D5");
   });
 
   it("non-basho events keep week-based coordinates (control)", () => {
@@ -66,9 +66,8 @@ describe("V18-E1 — events during active_basho carry basho day and bashoNumber"
       data: {},
     });
 
-    expect(ev).toBeDefined();
     // No active basho → no basho coordinates. Passing today and after fix.
-    expect(ev!.bashoNumber).toBeUndefined();
-    expect(formatEventTime(ev!)).toBe("W40");
+    expect(assertDefined(ev).bashoNumber).toBeUndefined();
+    expect(formatEventTime(assertDefined(ev))).toBe("W40");
   });
 });

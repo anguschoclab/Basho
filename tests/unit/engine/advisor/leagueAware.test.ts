@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { generateRecommendations } from "@/engine/npc/advisor/AdvisorService";
 import type { WorldState } from "@/engine/types/world";
+import { assertDefined } from "@tests/helpers/assertions";
 
 /**
  * WS6 contract tests — league-aware advisor recommendations:
@@ -56,8 +57,7 @@ describe("league-aware advisor recommendations", () => {
 
     const recs = generateRecommendations(world, "heya-p");
     const rec = recs.find((r) => r.id === "rival-yusho-leader");
-    expect(rec).toBeDefined();
-    expect(rec!.priority === "high" || rec!.priority === "critical").toBe(true);
+    expect(assertDefined(rec).priority === "high" || assertDefined(rec).priority === "critical").toBe(true);
   });
 
   it("flags a contested top recruit when rivals have vacancies", () => {
@@ -129,9 +129,8 @@ describe("league-aware advisor recommendations", () => {
 
     const recs = generateRecommendations(world, "heya-p");
     const rec = recs.find((r) => r.id === "opponent-model-b1");
-    expect(rec).toBeDefined();
-    expect(rec!.detail).toContain("push");
+    expect(assertDefined(rec).detail).toContain("push");
     // Counter-tactic suggestion names the counter family (push → belt).
-    expect(rec!.detail).toContain("belt");
+    expect(assertDefined(rec).detail).toContain("belt");
   });
 });

@@ -15,6 +15,7 @@ import {
   FATIGUE_RECOVERY_GOOD,
 } from "@/constants/engine/condition";
 import type { DietRegimen } from "@/engine/types/economy";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function makeWorldWithDiet(
   diet: DietRegimen,
@@ -74,61 +75,54 @@ describe("phase01_daily_welfare", () => {
     const { world, rikishi } = makeWorldWithDiet("austerity");
     const update = getRikishiUpdate(world, rikishi.id);
 
-    expect(update).toBeDefined();
-    expect(update!.weight).toBeCloseTo(140 - WEIGHT_LOSS_STARVATION, 5);
-    expect(update!.stats!.mental).toBeCloseTo(50 - MENTAL_LOSS_STARVATION, 5);
+    expect(assertDefined(update).weight).toBeCloseTo(140 - WEIGHT_LOSS_STARVATION, 5);
+    expect(assertDefined(update).stats!.mental).toBeCloseTo(50 - MENTAL_LOSS_STARVATION, 5);
   });
 
   it("applies heavy_bulk diet: increases weight, reduces mental", () => {
     const { world, rikishi } = makeWorldWithDiet("heavy_bulk");
     const update = getRikishiUpdate(world, rikishi.id);
 
-    expect(update).toBeDefined();
-    expect(update!.weight).toBeCloseTo(140 + WEIGHT_GAIN_HIGH_CALORIE, 5);
-    expect(update!.stats!.mental).toBeCloseTo(50 - MENTAL_LOSS_POOR, 5);
+    expect(assertDefined(update).weight).toBeCloseTo(140 + WEIGHT_GAIN_HIGH_CALORIE, 5);
+    expect(assertDefined(update).stats!.mental).toBeCloseTo(50 - MENTAL_LOSS_POOR, 5);
   });
 
   it("applies premium diet: increases weight, increases mental, recovers fatigue", () => {
     const { world, rikishi } = makeWorldWithDiet("premium", { fatigue: 10 });
     const update = getRikishiUpdate(world, rikishi.id);
 
-    expect(update).toBeDefined();
-    expect(update!.weight).toBeCloseTo(140 + WEIGHT_GAIN_MODERATE, 5);
-    expect(update!.stats!.mental).toBeCloseTo(50 + MENTAL_GAIN_GOOD, 5);
+    expect(assertDefined(update).weight).toBeCloseTo(140 + WEIGHT_GAIN_MODERATE, 5);
+    expect(assertDefined(update).stats!.mental).toBeCloseTo(50 + MENTAL_GAIN_GOOD, 5);
     // Premium recovers 1 fatigue + base recovery of 0.3
-    expect(update!.fatigue).toBeLessThan(10);
+    expect(assertDefined(update).fatigue).toBeLessThan(10);
   });
 
   it("applies maintenance diet: no weight change", () => {
     const { world, rikishi } = makeWorldWithDiet("maintenance", { fatigue: 0 });
     const update = getRikishiUpdate(world, rikishi.id);
 
-    expect(update).toBeDefined();
-    expect(update!.weight).toBe(140);
+    expect(assertDefined(update).weight).toBe(140);
   });
 
   it("recovers base fatigue for non-injured rikishi", () => {
     const { world, rikishi } = makeWorldWithDiet("maintenance", { fatigue: 10 });
     const update = getRikishiUpdate(world, rikishi.id);
 
-    expect(update).toBeDefined();
-    expect(update!.fatigue).toBeCloseTo(Math.max(0, 10 - FATIGUE_RECOVERY_GOOD), 5);
+    expect(assertDefined(update).fatigue).toBeCloseTo(Math.max(0, 10 - FATIGUE_RECOVERY_GOOD), 5);
   });
 
   it("does not recover fatigue for injured rikishi", () => {
     const { world, rikishi } = makeWorldWithDiet("maintenance", { fatigue: 10, injured: true });
     const update = getRikishiUpdate(world, rikishi.id);
 
-    expect(update).toBeDefined();
-    expect(update!.fatigue).toBe(10);
+    expect(assertDefined(update).fatigue).toBe(10);
   });
 
   it("syncs descriptor via toRikishiDescriptor", () => {
     const { world, rikishi } = makeWorldWithDiet("maintenance");
     const update = getRikishiUpdate(world, rikishi.id);
 
-    expect(update).toBeDefined();
-    expect(update!.descriptor).toBeDefined();
+    expect(assertDefined(update).descriptor).toBeDefined();
   });
 
   it("applies tickCondition based on cyclePhase", () => {
@@ -136,8 +130,7 @@ describe("phase01_daily_welfare", () => {
     // pre_basho → slow recovery (0.5)
     const update = getRikishiUpdate(world, rikishi.id);
 
-    expect(update).toBeDefined();
-    expect(update!.condition).toBeCloseTo(80.5, 2);
+    expect(assertDefined(update).condition).toBeCloseTo(80.5, 2);
   });
 
   it("caches heya diets for performance", () => {
@@ -168,9 +161,7 @@ describe("phase01_daily_welfare", () => {
     const u1 = impact.entities?.rikishiUpdates?.get(r1.id) as Rikishi | undefined;
     const u2 = impact.entities?.rikishiUpdates?.get(r2.id) as Rikishi | undefined;
 
-    expect(u1).toBeDefined();
-    expect(u2).toBeDefined();
-    expect(u1!.weight).toBeCloseTo(140 + WEIGHT_GAIN_MODERATE, 5);
-    expect(u2!.weight).toBeCloseTo(140 + WEIGHT_GAIN_MODERATE, 5);
+    expect(assertDefined(u1).weight).toBeCloseTo(140 + WEIGHT_GAIN_MODERATE, 5);
+    expect(assertDefined(u2).weight).toBeCloseTo(140 + WEIGHT_GAIN_MODERATE, 5);
   });
 });

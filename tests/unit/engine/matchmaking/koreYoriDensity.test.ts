@@ -3,6 +3,7 @@ import { buildSwissTorikumi } from "@/engine/matchmaking/SwissAlgorithm";
 import { mockRikishi, makeMockBasho } from "@tests/unit/engine/utils";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { Rank } from "@/engine/types/banzuke";
+import { assertDefined } from "@tests/helpers/assertions";
 
 /**
  * Torikumi-realism audit Fix 4b — kore-yori sanyaku density. The elite block
@@ -50,8 +51,7 @@ describe("kore-yori sanyaku density", () => {
     const sanyaku = new Set(["o1e", "o1w", "s1e", "s1w", "k1e", "k1w"]);
     for (const ozeki of ["o1e", "o1w"]) {
       const bout = pairings.find((p) => p.eastId === ozeki || p.westId === ozeki);
-      expect(bout, `${ozeki} should be paired`).toBeDefined();
-      const opp = bout!.eastId === ozeki ? bout!.westId : bout!.eastId;
+      const opp = assertDefined(bout).eastId === ozeki ? assertDefined(bout).westId : assertDefined(bout).eastId;
       expect(sanyaku.has(opp), `${ozeki} opponent ${opp} should be sanyaku`).toBe(true);
     }
   });

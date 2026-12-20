@@ -94,8 +94,7 @@ describe("resolveBout — gyoji & shimpan officiation", () => {
     const { result } = resolveBout(ctx, east, west, basho, undefined, world);
     // If monoii occurred, shimpan panel should be assembled
     if (result.monoii) {
-      expect(result.shimpanPanelIds).toBeDefined();
-      expect(result.shimpanPanelIds!.length).toBe(5);
+      expect(assertDefined(result.shimpanPanelIds).length).toBe(5);
       expect(result.monoiiOutcome).toBeDefined();
     }
     // At minimum, gyoji should always be assigned

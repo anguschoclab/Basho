@@ -141,9 +141,8 @@ describe("RivalryService.onBoutResolved", () => {
     const impact = RivalryService.onBoutResolved(world, { result, day: 1 });
     const updated = resolveImpacts(world, [impact]);
     const state = updated.narrative.rivalriesState!;
-    expect(state.heyaRivalryPairs).toBeDefined();
     const hKey = RivalryService.makeRivalryKey("h1", "h2");
-    expect(state.heyaRivalryPairs![hKey]).toBeDefined();
+    expect(assertDefined(state.heyaRivalryPairs)[hKey]).toBeDefined();
   });
 
   it("refreshes sameHeya when a merger has moved rikishi into the same stable", () => {

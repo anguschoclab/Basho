@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest";
 import { GlossaryService } from "@/engine/narrative/glossary/GlossaryService";
+import { assertDefined } from "@tests/helpers/assertions";
 
 const ALL_CATEGORIES = [
   "rank",
@@ -42,9 +43,8 @@ describe("GlossaryService", () => {
   describe("byId()", () => {
     it("returns the tachiai term with termJa and definition", () => {
       const term = GlossaryService.byId("tachiai");
-      expect(term).toBeDefined();
-      expect(term!.termJa).toBeTruthy();
-      expect(term!.definition).toBeTruthy();
+      expect(assertDefined(term).termJa).toBeTruthy();
+      expect(assertDefined(term).definition).toBeTruthy();
     });
 
     it("returns undefined for nonexistent id", () => {
@@ -53,27 +53,23 @@ describe("GlossaryService", () => {
 
     it("returns the gyoji term with termJa and definition", () => {
       const term = GlossaryService.byId("gyoji");
-      expect(term).toBeDefined();
-      expect(term!.termJa).toBeTruthy();
-      expect(term!.definition).toBeTruthy();
+      expect(assertDefined(term).termJa).toBeTruthy();
+      expect(assertDefined(term).definition).toBeTruthy();
     });
 
     it("returns the mawashi term with category attire", () => {
       const term = GlossaryService.byId("mawashi");
-      expect(term).toBeDefined();
-      expect(term!.category).toBe("attire");
+      expect(assertDefined(term).category).toBe("attire");
     });
 
     it("returns the danpatsu-shiki term with category ceremony", () => {
       const term = GlossaryService.byId("danpatsu-shiki");
-      expect(term).toBeDefined();
-      expect(term!.category).toBe("ceremony");
+      expect(assertDefined(term).category).toBe("ceremony");
     });
 
     it("returns the mono-ii term with category officials", () => {
       const term = GlossaryService.byId("mono-ii");
-      expect(term).toBeDefined();
-      expect(term!.category).toBe("officials");
+      expect(assertDefined(term).category).toBe("officials");
     });
   });
 

@@ -15,6 +15,7 @@ import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { WorldState } from "@/engine/types/world";
 import type { AIContext } from "@/engine/npc/types";
 import type { PerceptionSnapshot } from "@/engine/npc/perception";
+import { assertDefined } from "@tests/helpers/assertions";
 
 function factionWorld(): WorldState {
   const world = MockFactory.createWorld({ week: 10, year: 5 });
@@ -38,9 +39,8 @@ describe("electFactionPostures", () => {
     const a = electFactionPostures(world, league);
     const b = electFactionPostures(world, league);
     expect(a).toEqual(b);
-    expect(a["Dewanoumi"]).toBeDefined();
     expect(["expansionist", "consolidating", "coordinated_pressure"]).toContain(
-      a["Dewanoumi"]!.posture
+      assertDefined(a["Dewanoumi"]).posture
     );
   });
 
