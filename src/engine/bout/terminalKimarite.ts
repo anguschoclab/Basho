@@ -219,15 +219,34 @@ export function classifyPushFallKimarite(
 }
 
 /**
+ * Desperation inputs for belt-fall classification, split by physical cause:
+ * - `postureDesperate`: the winner is off-balance/bending backward — governs
+ *   the sorite (backward-bending throw) tail, a posture phenomenon.
+ * - `edgeDesperate`: the winner is backing over the rope themselves — governs
+ *   the reversal tail (utchari, yobimodoshi, ushiromotare), which is
+ *   physically edge-bound.
+ *
+ * D13 transitional note: the weight logic below still ORs both flags into the
+ * legacy unified desperation behavior; D3 separates the two tails so the
+ * reversal family requires edge desperation specifically. Callers currently
+ * pass both flags together, preserving exact legacy behavior.
+ */
+export interface BeltFallDesperation {
+  edgeDesperate?: boolean;
+  postureDesperate?: boolean;
+}
+
+/**
  * Belt-side collapse. Grip-aware: the winner's grip class shifts weight
  * between uwate (over/outside-arm) and shitate (under/inside-arm) throws.
- * `winnerDesperate` unlocks the sorite + desperation-reversal tail.
+ * Desperation unlocks the sorite + desperation-reversal tail.
  */
 export function classifyBeltFallKimariteV2(
   rng: SeededRNG,
   winnerGrip: "uwate" | "shitate" | "morozashi" | "outside" | "none",
-  winnerDesperate: boolean
+  desperation: BeltFallDesperation
 ): KimariteId {
+  const winnerDesperate = Boolean(desperation.edgeDesperate || desperation.postureDesperate);
   const extra = new Map<string, number>();
   if (winnerGrip === "uwate") {
     extra.set("uwatenage", 2.2);

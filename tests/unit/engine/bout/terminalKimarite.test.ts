@@ -39,8 +39,8 @@ describe("terminalKimarite", () => {
     const a = new SeededRNG("bout-determinism");
     const b = new SeededRNG("bout-determinism");
     for (let i = 0; i < 100; i++) {
-      expect(classifyBeltFallKimariteV2(a, "uwate", false)).toBe(
-        classifyBeltFallKimariteV2(b, "uwate", false)
+      expect(classifyBeltFallKimariteV2(a, "uwate", {})).toBe(
+        classifyBeltFallKimariteV2(b, "uwate", {})
       );
     }
   });
@@ -51,7 +51,7 @@ describe("terminalKimarite", () => {
       [classifyPushExitKimarite, "pe"],
       [classifyBeltExitKimarite, "be"],
       [(r: SeededRNG) => classifyPushFallKimarite(r), "pf"],
-      [(r: SeededRNG) => classifyBeltFallKimariteV2(r, "morozashi", true), "bf"],
+      [(r: SeededRNG) => classifyBeltFallKimariteV2(r, "morozashi", { edgeDesperate: true, postureDesperate: true }), "bf"],
     ] as const) {
       const rng = new SeededRNG(seed);
       for (let i = 0; i < 500; i++) seen.add(fn(rng));
@@ -72,7 +72,7 @@ describe("terminalKimarite", () => {
   });
 
   it("belt falls produce throw-family endings, not push techniques", () => {
-    const counts = drawN((r) => classifyBeltFallKimariteV2(r, "uwate", false), "belt-fall-dist");
+    const counts = drawN((r) => classifyBeltFallKimariteV2(r, "uwate", {}), "belt-fall-dist");
     const throws =
       share(counts, "uwatenage") +
       share(counts, "shitatenage") +
@@ -86,20 +86,40 @@ describe("terminalKimarite", () => {
   });
 
   it("uwate grip boosts uwatenage relative to shitate grip", () => {
-    const uwate = drawN((r) => classifyBeltFallKimariteV2(r, "uwate", false), "grip-u");
-    const shitate = drawN((r) => classifyBeltFallKimariteV2(r, "shitate", false), "grip-s");
+    const uwate = drawN((r) => classifyBeltFallKimariteV2(r, "uwate", {}), "grip-u");
+    const shitate = drawN((r) => classifyBeltFallKimariteV2(r, "shitate", {}), "grip-s");
     expect(share(uwate, "uwatenage")).toBeGreaterThan(share(shitate, "uwatenage"));
     expect(share(shitate, "shitatenage")).toBeGreaterThan(share(uwate, "shitatenage"));
   });
 
-  it("utchari only occurs on desperation endings", () => {
-    const calm = drawN((r) => classifyBeltFallKimariteV2(r, "uwate", false), "calm", 4000);
-    expect(calm.get("utchari") ?? 0).toBe(0);
-    const desperate = drawN((r) => classifyBeltFallKimariteV2(r, "uwate", true), "desperate", 4000);
-    expect(desperate.get("utchari") ?? 0).toBeGreaterThan(0);
+  // D13 — desperation is split into two physically distinct inputs:
+  //  - postureDesperate: the winner is off-balance/bending — unlocks the
+  //    sorite (backward-bending throw) tail, which is a posture phenomenon
+  //    and happens mid-ring;
+  //  - edgeDesperate: the winner is backing over the rope themselves —
+  //    unlocks the reversal tail (utchari, yobimodoshi, ushiromotare),
+  //    which is physically edge-bound. Mid-ring posture desperation must
+  //    NEVER admit reversal techniques.
+  it("the reversal tail requires edge desperation specifically", () => {
+    const reversalTail = (m: Map<string, number>) =>
+      (m.get("utchari") ?? 0) + (m.get("yobimodoshi") ?? 0) + (m.get("ushiromotare") ?? 0);
+    const calm = drawN((r) => classifyBeltFallKimariteV2(r, "uwate", {}), "calm", 4000);
+    expect(reversalTail(calm)).toBe(0);
+    const postureOnly = drawN(
+      (r) => classifyBeltFallKimariteV2(r, "uwate", { postureDesperate: true }),
+      "posture-only",
+      4000
+    );
+    expect(reversalTail(postureOnly)).toBe(0);
+    const edge = drawN(
+      (r) => classifyBeltFallKimariteV2(r, "uwate", { edgeDesperate: true }),
+      "edge-desperate",
+      4000
+    );
+    expect(edge.get("utchari") ?? 0).toBeGreaterThan(0);
   });
 
-  it("desperation unlocks the sorite tail (backward-bending throws)", () => {
+  it("posture desperation unlocks the sorite tail (backward-bending throws)", () => {
     const sorite = [
       "izori",
       "kakezori",
@@ -109,8 +129,12 @@ describe("terminalKimarite", () => {
       "tsutaezori",
     ];
     const count = (m: Map<string, number>) => sorite.reduce((s, id) => s + (m.get(id) ?? 0), 0);
-    const calm = drawN((r) => classifyBeltFallKimariteV2(r, "shitate", false), "calm-s", 4000);
-    const desperate = drawN((r) => classifyBeltFallKimariteV2(r, "shitate", true), "desp-s", 4000);
+    const calm = drawN((r) => classifyBeltFallKimariteV2(r, "shitate", {}), "calm-s", 4000);
+    const desperate = drawN(
+      (r) => classifyBeltFallKimariteV2(r, "shitate", { postureDesperate: true }),
+      "desp-s",
+      4000
+    );
     expect(count(desperate)).toBeGreaterThan(count(calm));
   });
 

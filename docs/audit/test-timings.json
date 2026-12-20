@@ -116,9 +116,9 @@
       ]
     },
     "fast": {
-      "totalDurationMs": 78072,
-      "fileCount": 1323,
-      "testCount": 12221,
+      "totalDurationMs": 78203,
+      "fileCount": 1326,
+      "testCount": 12245,
       "files": [
         {
           "file": "tests/unit/engine/holiday.gates.test.ts",
@@ -782,7 +782,7 @@
         },
         {
           "file": "tests/unit/engine/bout/rivalryEdgeCrisis.test.ts",
-          "testCount": 5,
+          "testCount": 3,
           "durationMs": 106
         },
         {
@@ -1381,6 +1381,11 @@
           "durationMs": 54
         },
         {
+          "file": "tests/unit/engine/bout/edgeCrisis.multiTick.test.ts",
+          "testCount": 11,
+          "durationMs": 54
+        },
+        {
           "file": "tests/unit/components/dashboard/KenshoManagementWidget.test.tsx",
           "testCount": 4,
           "durationMs": 53
@@ -1403,6 +1408,11 @@
         {
           "file": "tests/unit/engine/uranai/chartCalculations.test.ts",
           "testCount": 9,
+          "durationMs": 53
+        },
+        {
+          "file": "tests/unit/engine/bout/battleRace.test.ts",
+          "testCount": 7,
           "durationMs": 53
         },
         {
@@ -1626,6 +1636,11 @@
           "durationMs": 46
         },
         {
+          "file": "tests/unit/engine/bout/edgeCrisis.reversal.test.ts",
+          "testCount": 5,
+          "durationMs": 46
+        },
+        {
           "file": "tests/unit/audit/dialogAccessibilityGuard.test.ts",
           "testCount": 1,
           "durationMs": 45
@@ -1696,11 +1711,6 @@
           "durationMs": 44
         },
         {
-          "file": "tests/unit/engine/bout/edgeCrisis.edgeEscapeBonus.test.ts",
-          "testCount": 3,
-          "durationMs": 44
-        },
-        {
           "file": "tests/unit/engine/lifecycle/BashoManager.test.ts",
           "testCount": 3,
           "durationMs": 44
@@ -1743,11 +1753,6 @@
         {
           "file": "tests/unit/engine/bout/boutNarrative.dayThirteen.test.ts",
           "testCount": 23,
-          "durationMs": 43
-        },
-        {
-          "file": "tests/unit/engine/bout/edgeCrisis.edgeFinishBonus.test.ts",
-          "testCount": 3,
           "durationMs": 43
         },
         {
@@ -2371,6 +2376,11 @@
           "durationMs": 33
         },
         {
+          "file": "tests/unit/engine/bout/edgeCrisis.officiating.test.ts",
+          "testCount": 6,
+          "durationMs": 33
+        },
+        {
           "file": "tests/unit/audit/almanac-history-surface.test.ts",
           "testCount": 13,
           "durationMs": 32
@@ -2458,6 +2468,11 @@
         {
           "file": "tests/unit/scripts/perf-gate-check.test.ts",
           "testCount": 15,
+          "durationMs": 32
+        },
+        {
+          "file": "tests/unit/engine/bout/edgeCrisis.injury.test.ts",
+          "testCount": 3,
           "durationMs": 32
         },
         {

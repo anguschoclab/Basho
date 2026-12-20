@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "scope": {
     "root": "tests",
-    "fileCount": 1385
+    "fileCount": 1388
   },
   "totals": {
     "assertionAny": 0,
-    "assertionNever": 2,
+    "assertionNever": 0,
     "assertionUnknown": 4,
     "unknownDoubleAssertion": 27,
     "anyParameter": 0,
@@ -22,7 +22,7 @@
     "argumentCheckedInvocation": 323,
     "toBeDefined": 1221,
     "toBeDefinedRedundantNarrowing": 216,
-    "expectCalls": 19588,
+    "expectCalls": 19631,
     "soleToBeDefinedFile": 0,
     "localFactoryDefinitions": 218
   },
@@ -10103,6 +10103,28 @@
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 2
     },
+    "tests/unit/engine/bout/battleRace.test.ts": {
+      "assertionAny": 0,
+      "assertionNever": 0,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 0,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "toBeDefined": 0,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 10,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
     "tests/unit/engine/bout/battleShared.characterization.test.ts": {
       "assertionAny": 0,
       "assertionNever": 0,
@@ -11841,7 +11863,7 @@
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
-    "tests/unit/engine/bout/edgeCrisis.edgeEscapeBonus.test.ts": {
+    "tests/unit/engine/bout/edgeCrisis.injury.test.ts": {
       "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
@@ -11859,11 +11881,11 @@
       "argumentCheckedInvocation": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 3,
+      "expectCalls": 5,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
-    "tests/unit/engine/bout/edgeCrisis.edgeFinishBonus.test.ts": {
+    "tests/unit/engine/bout/edgeCrisis.multiTick.test.ts": {
       "assertionAny": 0,
       "assertionNever": 0,
       "assertionUnknown": 0,
@@ -11881,7 +11903,51 @@
       "argumentCheckedInvocation": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 3,
+      "expectCalls": 21,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
+    "tests/unit/engine/bout/edgeCrisis.officiating.test.ts": {
+      "assertionAny": 0,
+      "assertionNever": 0,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 0,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "toBeDefined": 0,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 8,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
+    "tests/unit/engine/bout/edgeCrisis.reversal.test.ts": {
+      "assertionAny": 0,
+      "assertionNever": 0,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 0,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "toBeDefined": 0,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 7,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -12607,7 +12673,7 @@
       "argumentCheckedInvocation": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 7,
+      "expectCalls": 4,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -12805,7 +12871,7 @@
       "argumentCheckedInvocation": 0,
       "toBeDefined": 1,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 14,
+      "expectCalls": 15,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -14901,7 +14967,7 @@
     },
     "tests/unit/engine/events/eventPresentation.test.ts": {
       "assertionAny": 0,
-      "assertionNever": 2,
+      "assertionNever": 0,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
       "anyParameter": 0,
@@ -30498,5 +30564,5 @@
       "localFactoryDefinitions": 0
     }
   },
-  "generatedAt": "2026-12-20T05:45:17.651Z"
+  "generatedAt": "2026-12-20T10:01:24.452Z"
 }

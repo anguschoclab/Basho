@@ -139,7 +139,13 @@ export function classifyBeltFallKimarite(
     Math.abs(winnerBody.cogOffset) > winnerBody.footSpread / 3 ||
     Math.abs(winnerBody.leadingFootX) >= TOE_POSITION_EDGE_THRESHOLD * TAWARA_RADIUS;
 
-  return classifyBeltFallKimariteV2(rng, winnerGrip, winnerDesperate);
+  // D13 transitional bridge: both desperation flags carry the legacy unified
+  // signal, preserving exact current behavior until the D3 terminal-
+  // classification repair separates edge-bound reversals from posture sorite.
+  return classifyBeltFallKimariteV2(rng, winnerGrip, {
+    edgeDesperate: winnerDesperate,
+    postureDesperate: winnerDesperate,
+  });
 }
 
 export function classifyEdgeExitKimarite(

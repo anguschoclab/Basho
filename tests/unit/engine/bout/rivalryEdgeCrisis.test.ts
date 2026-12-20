@@ -1,45 +1,21 @@
 /**
- * Tests that rivalry spite boosts mental composure during edge crisis recovery.
- * boutResolver.ts already applies rivalry heat to aggression (tachiai).
- * This test verifies the additional spite→mental pathway for edge crisis.
+ * Rivalry spite → mental composure stat boost.
+ *
+ * D13 note: the former edgeCrisisRecoveryChance unit tests were removed —
+ * that function was dead production machinery (exported/tested but never
+ * wired into the crisis physics). The behavioral contract it gestured at —
+ * mental quality improving rope escapes — is pinned at production scale in
+ * edgeCrisis.multiTick.test.ts ("defender mental+balance quality increases
+ * escape frequency"), and the redesign wires real composure into the escape
+ * evaluation, which makes the spite→mental pathway below genuinely live.
  */
-import { describe, it, expect } from "vitest";
-import { edgeCrisisRecoveryChance } from "@/engine/bout/boutPhysics";
-import { mockRikishi } from "@tests/unit/engine/utils";
-
-describe("edgeCrisisRecoveryChance — rivalry spite mental boost", () => {
-  it("higher mental score produces higher recovery chance (baseline verification)", () => {
-    const lowMental = mockRikishi("low", { mental: 20 });
-    const highMental = mockRikishi("high", { mental: 80 });
-
-    const lowChance = edgeCrisisRecoveryChance(lowMental, 0.3, 0, 1.0);
-    const highChance = edgeCrisisRecoveryChance(highMental, 0.3, 0, 1.0);
-
-    expect(highChance).toBeGreaterThan(lowChance);
-  });
-
-  it("rivalry spite bonus boosts edge crisis recovery via mental modifier", () => {
-    // The rivalry spite boost increases the effective mental for recovery.
-    // boutResolver passes a rikishi with boosted mental to boutPhysics when spite > 0.
-    // Here we test that a fighter with higher effective mental recovers better.
-
-    const base = mockRikishi("fighter", { mental: 50 });
-    const withRivalryBoost = mockRikishi("fighter-boosted", { mental: 65 }); // +15 from spite
-
-    const baseChance = edgeCrisisRecoveryChance(base, 0.3, 0, 1.0);
-    const boostedChance = edgeCrisisRecoveryChance(withRivalryBoost, 0.3, 0, 1.0);
-
-    expect(boostedChance).toBeGreaterThan(baseChance);
-    // Mental factor: (65-50)*0.005 = 0.075 additional
-    expect(boostedChance - baseChance).toBeCloseTo(0.075, 3);
-  });
-});
-
 /**
  * Integration: boutResolver applies rivalry spite to mental before calling boutPhysics.
  * This is tested via the module exports, not full bout simulation.
  */
+import { describe, it, expect } from "vitest";
 import { applyRivalryToRikishi } from "@/engine/bout/boutResolver";
+import { mockRikishi } from "@tests/unit/engine/utils";
 
 describe("applyRivalryToRikishi — spite boosts mental for edge crisis", () => {
   it("boosts mental by up to 20% when spite is at max (100)", () => {
