@@ -1,5 +1,6 @@
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { SpatialBoutContext, EngineStateV2 } from "@/engine/types/combat-spatial";
+import { PULLDOWN_OVERCOMMIT_MOMENTUM, PUSHDOWN_VICTIM_LEAN_BALANCE } from "@/constants/engine/kimarite";
 
 /**
  * src/engine/bout/KimariteStrategyData.ts
@@ -156,10 +157,8 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
       noBelt(ctx, wSide) &&
       isPusher(w) &&
       forwardMomentum(ctx, wSide) > 0 &&
-      balance(ctx, lSide) <= 0 &&
-      nearCenter(ctx, lSide) &&
-      ((lSide === "east" ? ctx.eastCoGOffset : ctx.westCoGOffset) === undefined ||
-        Math.abs(lSide === "east" ? ctx.eastCoGOffset : ctx.westCoGOffset) > 0.1),
+      balance(ctx, lSide) <= PUSHDOWN_VICTIM_LEAN_BALANCE &&
+      nearCenter(ctx, lSide),
   },
   {
     id: "yoritaoshi",
@@ -234,7 +233,7 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     weight: 80,
     difficulty: 4,
     condition: (_w, _l, ctx, _st, wSide, lSide) =>
-      overCommitting(ctx, lSide) && noBelt(ctx, wSide) && balance(ctx, lSide) <= 0,
+      noBelt(ctx, wSide) && forwardMomentum(ctx, lSide) >= PULLDOWN_OVERCOMMIT_MOMENTUM,
   },
   {
     id: "hikiotoshi",
@@ -244,11 +243,7 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     weight: 65,
     difficulty: 4,
     condition: (_w, _l, ctx, _st, wSide, lSide) =>
-      overCommitting(ctx, lSide) &&
-      noBelt(ctx, wSide) &&
-      balance(ctx, lSide) <= 0 &&
-      ((lSide === "east" ? ctx.eastCoGOffset : ctx.westCoGOffset) === undefined ||
-        Math.abs(lSide === "east" ? ctx.eastCoGOffset : ctx.westCoGOffset) > 0.2),
+      noBelt(ctx, wSide) && forwardMomentum(ctx, lSide) >= PULLDOWN_OVERCOMMIT_MOMENTUM,
   },
   {
     id: "okuridashi",
@@ -319,9 +314,8 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     weight: 28,
     difficulty: 6,
     condition: (w, _l, ctx, _st, _wSide, lSide) =>
-      overCommitting(ctx, lSide) &&
+      forwardMomentum(ctx, lSide) >= PULLDOWN_OVERCOMMIT_MOMENTUM &&
       w.style !== "oshi" &&
-      balance(ctx, lSide) <= 0 &&
       nearCenter(ctx, lSide),
   },
   {
@@ -331,7 +325,7 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     category: "tokushu",
     weight: 20,
     condition: (w, l, ctx, _st, _wSide, lSide) =>
-      overCommitting(ctx, lSide) && balance(ctx, lSide) <= 0 && w.stats.power < l.stats.power,
+      forwardMomentum(ctx, lSide) >= PULLDOWN_OVERCOMMIT_MOMENTUM && w.stats.power < l.stats.power,
   },
   {
     id: "okurigake",
@@ -625,9 +619,9 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     difficulty: 4,
     condition: (_w, _l, ctx, _st, wSide, lSide) =>
       noBelt(ctx, wSide) &&
-      balance(ctx, lSide) <= 0 &&
       nearCenter(ctx, lSide) &&
-      (overCommitting(ctx, lSide) || offAxis(ctx)),
+      forwardMomentum(ctx, lSide) >= PULLDOWN_OVERCOMMIT_MOMENTUM &&
+      offAxis(ctx),
   },
   {
     id: "tottari",

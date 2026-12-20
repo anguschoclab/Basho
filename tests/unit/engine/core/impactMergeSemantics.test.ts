@@ -1,16 +1,26 @@
 /**
- * Wave 6 pre-written architecture pins — impact merge semantics.
+ * Wave 6 architecture pins — impact merge semantics.
  *
- * These characterization pins document the CURRENT merge contract that
- * Wave 6 hardening must preserve or deliberately change. Any hardening
- * that alters merge behavior must update these pins explicitly in the
- * same slice — silent semantic drift is the failure mode they prevent.
+ * These pins document the merge contract. Any hardening that alters merge
+ * behavior must update these pins explicitly in the same slice — silent
+ * semantic drift is the failure mode they prevent.
  *
- * Pinned facts about the current system:
- * - Entity updates merge SHALLOWLY (`{...existing, ...update}`): nested
- *   objects are REPLACED, not deep-merged. Two impacts writing different
- *   subfields of the same nested object in one batch lose the first
- *   write — the conflicting-nested-write hazard the wave must address.
+ * CONTRACT (revised in the §3 defect-class extinction wave — the revision
+ * is deliberate and documented here as that instruction requires):
+ * - Entity updates merge DEEPLY at batch-composition time: two impacts
+ *   writing disjoint subfields of the same nested object in one batch
+ *   COMPOSE them. Previously the fold was shallow and the first write
+ *   vanished wholesale (the pinned hazard below — now the fixed class).
+ * - Apply-time resolution remains REPLACEMENT for nested objects: writers
+ *   carry complete nested snapshots (spread-discipline), and deletion-
+ *   by-omission (e.g. boutTactics filtered rebuilds) keeps working.
+ * - Arrays are wholesale-replaced in batch merges (never concatenated).
+ *   Non-prefix array collisions are the residual lossy class — detected
+ *   by the array-collision warning.
+ * - Maps/Sets/class instances are never deep-merged — replaced wholesale.
+ * - Same-leaf scalar conflicts remain last-write-wins (inherent; correct
+ *   progressive sequencing produces superset-shaped writes where union
+ *   is identical to latest).
  * - add/delete reconciliation is order-dependent with explicit
  *   supersession: a later add supersedes an earlier delete of the same
  *   entity; a later delete supersedes an earlier add.
@@ -24,7 +34,7 @@ import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 
 describe("impact merge semantics — Wave 6 contract pins", () => {
-  it("entity updates merge shallowly — disjoint top-level fields compose", () => {
+  it("entity updates compose — disjoint top-level fields compose", () => {
     const world = MockFactory.createWorld();
     const r = MockFactory.createRikishi({ shikona: "Mergema" });
     const withR = { ...world, rikishi: new Map([[r.id, r]]) };
@@ -39,24 +49,32 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
     expect(merged.motivation).toBe(99);
   });
 
-  it("PINNED HAZARD: nested-object writes are replacement, not deep-merge — the second writer wins the whole object", () => {
+  it("FIXED CLASS: disjoint nested-object subfields compose across impacts — batch merge is deep union", () => {
     // Two impacts write DIFFERENT subfields of the same nested object.
-    // Shallow merge means the second impact's nested object REPLACES the
-    // first — the first writer's subfield is silently lost. Wave 6 item 2
-    // ("prevent or loudly reject conflicting nested writes") exists because
-    // of exactly this behavior; until hardening lands, this pin documents it.
-    const world = MockFactory.createWorld();
-    const r = MockFactory.createRikishi("r-merge");
-    const withR = { ...world, rikishi: new Map([[r.id, r]]) };
-
-    const statsA = { power: 80 };
-    const statsB = { speed: 70 };
-    const i1 = createImpactBuilder("t1").updateRikishi(r.id, { stats: statsA }).build();
-    const i2 = createImpactBuilder("t2").updateRikishi(r.id, { stats: statsB }).build();
+    // Before the §3 extinction wave, the shallow fold let the second
+    // impact's nested object REPLACE the first — power was silently lost
+    // (the old PINNED HAZARD test documented exactly that). Batch
+    // composition is now deep union: both subfields survive in the merged
+    // patch. Apply-time remains replacement-with-complete-snapshots, so
+    // deletion-by-omission at resolution is unaffected.
+    const i1 = createImpactBuilder("t1").updateRikishi("r-merge", { stats: { power: 80 } }).build();
+    const i2 = createImpactBuilder("t2").updateRikishi("r-merge", { stats: { speed: 70 } }).build();
     const merged = mergeImpacts([i1, i2]);
-    const statsUpdate = merged.entities?.rikishiUpdates?.get(r.id) as { stats?: object };
-    // The merged impact carries only the SECOND stats object — power is gone.
-    expect(statsUpdate.stats).toEqual({ speed: 70 });
+    const statsUpdate = merged.entities?.rikishiUpdates?.get("r-merge") as { stats?: object };
+    expect(statsUpdate.stats).toEqual({ power: 80, speed: 70 });
+  });
+
+  it("same-leaf nested conflicts remain last-write-wins — correct sequencing is indistinguishable and wins by order", () => {
+    // When both writers carry the same leaf, deep merge cannot and should
+    // not arbitrate: progressive sequencing legitimately produces differing
+    // leaf values where the later write is authoritative, so order decides.
+    const i1 = createImpactBuilder("t1").updateRikishi("r1", { stats: { power: 80 } }).build();
+    const i2 = createImpactBuilder("t2").updateRikishi("r1", { stats: { power: 85 } }).build();
+    const merged = mergeImpacts([i1, i2]);
+    const statsUpdate = merged.entities?.rikishiUpdates?.get("r1") as {
+      stats?: { power?: number };
+    };
+    expect(statsUpdate.stats?.power).toBe(85);
   });
 
   it("runtimeUpdates merge key-level — disjoint subfield writes compose without clobbering", () => {
@@ -313,60 +331,121 @@ describe("impact merge semantics — Wave 6 contract pins", () => {
   });
 });
 
-describe("conflicting nested writes — loud rejection (Wave 6 item 2)", () => {
-  it("warns when two impacts in one batch write the same nested object key on the same entity", () => {
+describe("array-collision warning — the residual lossy class (repurposed in the §3 extinction wave)", () => {
+  // Before the wave, the warning fired on disjoint nested-object writes —
+  // those now compose by deep union, so nothing is lost and nothing warns.
+  // The residual unmergeable collision is array-valued entity fields: arrays
+  // wholesale-replace by design, so two writers pushing different arrays to
+  // the same key in one batch still lose the first write. Prefix-shaped
+  // arrays (progressive snapshots extending the earlier write) and identical
+  // content stay silent — correct sequencing must not cry wolf.
+  it("warns when two impacts write non-prefix arrays to the same entity key in one batch", () => {
     const warnSpy = vi.spyOn(logger, "warn").mockImplementation(() => {});
-    const i1 = createImpactBuilder("t1")
-      .updateRikishi("r1", { stats: { power: 80 } })
-      .build();
-    const i2 = createImpactBuilder("t2")
-      .updateRikishi("r1", { stats: { speed: 70 } })
-      .build();
+    const i1 = createImpactBuilder("t1").updateHeya("h1", { rikishiIds: ["r1", "r2"] }).build();
+    const i2 = createImpactBuilder("t2").updateHeya("h1", { rikishiIds: ["r3"] }).build();
     mergeImpacts([i1, i2]);
     expect(
-      warnSpy.mock.calls.some((c) => String(c[0]).includes("lossy nested write")),
-      "expected a lossy-write warning — the first write's power key vanishes"
+      warnSpy.mock.calls.some((c) => String(c[0]).includes("lossy array write")),
+      "expected a lossy array-write warning — the first write's entries vanish"
     ).toBe(true);
     warnSpy.mockRestore();
   });
 
-  it("does not warn for disjoint writes on the same entity", () => {
+  it("stays silent when the later array is a prefix-extension of the earlier (progressive snapshot)", () => {
+    const warnSpy = vi.spyOn(logger, "warn").mockImplementation(() => {});
+    const i1 = createImpactBuilder("t1").updateHeya("h1", { rikishiIds: ["r1", "r2"] }).build();
+    const i2 = createImpactBuilder("t2")
+      .updateHeya("h1", { rikishiIds: ["r1", "r2", "r3"] })
+      .build();
+    mergeImpacts([i1, i2]);
+    expect(warnSpy.mock.calls.some((c) => String(c[0]).includes("lossy array write"))).toBe(false);
+    warnSpy.mockRestore();
+  });
+
+  it("stays silent for identical array content — replacement loses nothing", () => {
+    const warnSpy = vi.spyOn(logger, "warn").mockImplementation(() => {});
+    const i1 = createImpactBuilder("t1").updateHeya("h1", { rikishiIds: ["r1", "r2"] }).build();
+    const i2 = createImpactBuilder("t2").updateHeya("h1", { rikishiIds: ["r1", "r2"] }).build();
+    mergeImpacts([i1, i2]);
+    expect(warnSpy.mock.calls.some((c) => String(c[0]).includes("lossy array write"))).toBe(false);
+    warnSpy.mockRestore();
+  });
+
+  it("does not warn for disjoint nested-object writes — they compose by deep union now", () => {
+    const warnSpy = vi.spyOn(logger, "warn").mockImplementation(() => {});
+    const i1 = createImpactBuilder("t1").updateRikishi("r1", { stats: { power: 80 } }).build();
+    const i2 = createImpactBuilder("t2").updateRikishi("r1", { stats: { speed: 70 } }).build();
+    mergeImpacts([i1, i2]);
+    expect(warnSpy.mock.calls.some((c) => String(c[0]).includes("lossy"))).toBe(false);
+    warnSpy.mockRestore();
+  });
+
+  it("does not warn for disjoint top-level writes on the same entity", () => {
     const warnSpy = vi.spyOn(logger, "warn").mockImplementation(() => {});
     const i1 = createImpactBuilder("t1").updateRikishi("r1", { injured: true }).build();
     const i2 = createImpactBuilder("t2")
       .updateRikishi("r1", { motivation: 9 })
       .build();
     mergeImpacts([i1, i2]);
-    expect(warnSpy.mock.calls.some((c) => String(c[0]).includes("lossy nested write"))).toBe(false);
-    warnSpy.mockRestore();
-  });
-
-  it("does not warn when the same nested object identity is written twice (shared reference, no information loss)", () => {
-    const warnSpy = vi.spyOn(logger, "warn").mockImplementation(() => {});
-    const shared = { power: 80 };
-    const i1 = createImpactBuilder("t1").updateRikishi("r1", { stats: shared }).build();
-    const i2 = createImpactBuilder("t2").updateRikishi("r1", { stats: shared }).build();
-    mergeImpacts([i1, i2]);
-    expect(warnSpy.mock.calls.some((c) => String(c[0]).includes("lossy nested write"))).toBe(false);
+    expect(warnSpy.mock.calls.some((c) => String(c[0]).includes("lossy"))).toBe(false);
     warnSpy.mockRestore();
   });
 });
 
-describe("lossy-write discrimination — ambiguous superset replacement does not warn", () => {
-  it("stays silent when the replacing object carries every key the discarded object had", () => {
-    const warnSpy = vi.spyOn(logger, "warn").mockImplementation(() => {});
-    // Winner is a superset-shaped snapshot: both writes carry power+speed —
-    // replacement loses no keys, and merge-time analysis cannot distinguish
-    // correct sequencing from stale baselines, so it must not warn.
+describe("batch union for segment channels — deep merge of plain-object values (§3 extinction wave)", () => {
+  it("composes disjoint rows when two impacts write the same object-valued segment key", () => {
+    // The latent collision class one level down: both writers snapshot the
+    // whole segment object off the same base. Union merges the rows; before
+    // the wave the second write discarded the first wholesale.
     const i1 = createImpactBuilder("t1")
-      .updateRikishi("r1", { stats: { power: 80, speed: 50 } })
+      .updateRecruitment({ playerKnowledge: { scouting: { r1: { scoutingLevel: 10 } } } })
       .build();
     const i2 = createImpactBuilder("t2")
-      .updateRikishi("r1", { stats: { power: 81, speed: 50 } })
+      .updateRecruitment({ playerKnowledge: { scouting: { r2: { scoutingLevel: 20 } } } })
       .build();
-    mergeImpacts([i1, i2]);
-    expect(warnSpy.mock.calls.some((c) => String(c[0]).includes("lossy nested write"))).toBe(false);
-    warnSpy.mockRestore();
+    const merged = mergeImpacts([i1, i2]);
+    const knowledge = merged.recruitmentUpdates?.playerKnowledge as
+      | { scouting?: Record<string, { scoutingLevel: number }> }
+      | undefined;
+    expect(knowledge?.scouting?.r1).toEqual({ scoutingLevel: 10 });
+    expect(knowledge?.scouting?.r2).toEqual({ scoutingLevel: 20 });
+  });
+
+  it("an empty object is a no-op in batch merge — resetting requires sole-writer resolution, not batch composition", () => {
+    // Deliberate semantic documentation: batch composition is union, so
+    // `{}` merges nothing into an earlier write. Sole-writer resolution
+    // still replaces wholesale at apply time (see the resolution pin
+    // above), which is what reset-shaped writers like the era-stat reset
+    // rely on — they never share a batch with row writers.
+    const i1 = createImpactBuilder("t1")
+      .updateHistory({ globalKimariteStats: { yorikiri: 1 } })
+      .build();
+    const i2 = createImpactBuilder("t2").updateHistory({ globalKimariteStats: {} }).build();
+    const merged = mergeImpacts([i1, i2]);
+    expect(merged.historyUpdates?.globalKimariteStats).toEqual({ yorikiri: 1 });
+  });
+
+  it("nested Maps inside segment values are replaced wholesale, never corrupted", () => {
+    // Both writers carry a basho object with a Map-valued standings field.
+    // Deep union recurses into the basho plain object but must REPLACE the
+    // nested Map — naive object-spread recursion would corrupt it into {}.
+    const b1 = MockFactory.createBasho({
+      day: 5,
+      standings: new Map([["r1", { wins: 1, losses: 0 }]]),
+    });
+    const b2 = MockFactory.createBasho({
+      day: 6,
+      standings: new Map([["r2", { wins: 2, losses: 0 }]]),
+    });
+    const i1 = createImpactBuilder("t1").updateCompetition({ basho: b1 }).build();
+    const i2 = createImpactBuilder("t2").updateCompetition({ basho: b2 }).build();
+    const merged = mergeImpacts([i1, i2]);
+    const mergedBasho = merged.competitionUpdates?.basho;
+    expect(mergedBasho?.standings).toBeInstanceOf(Map);
+    // Replacement, not corruption and not union — the winner's Map wholesale.
+    expect(mergedBasho?.standings?.get("r2")).toEqual({ wins: 2, losses: 0 });
+    expect(mergedBasho?.standings?.has("r1")).toBe(false);
+    expect(mergedBasho?.day).toBe(6);
   });
 });
 

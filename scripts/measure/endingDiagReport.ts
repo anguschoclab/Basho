@@ -10,7 +10,7 @@
  * miscounted, not that physics is wrong):
  *   crisis_entered == crisis_entered_spatial + crisis_entered_teleport
  *   crisis_entered == crisis_from_belt + crisis_from_push
- *   terminal types (forced + suddendeath + escape) == crisis entries
+ *   terminal types (forced + suddendeath + escape + reversal) == crisis entries
  *     (multi-tick note: a crisis interrupted by bout timeout is the only
  *     legitimate leak — flagged informational, not failure, at small counts)
  *   crisis length buckets sum == terminal type sum
@@ -37,6 +37,7 @@ export function reportEndingDiagD13(d: Record<string, number>, boutCount: number
   const forced = g("crisis_terminal_forced");
   const sudden = g("crisis_terminal_suddendeath");
   const escapeT = g("crisis_terminal_escape");
+  const reversalT = g("crisis_terminal_reversal");
 
   console.log(`\n═══ D13 CRISIS GEOMETRY ═══`);
   line("entry reason", [
@@ -74,11 +75,12 @@ export function reportEndingDiagD13(d: Record<string, number>, boutCount: number
     ["high", g("crisis_escapepower_high")],
     ["vhigh", g("crisis_escapepower_vhigh")],
   ], marginTotal);
-  const terminals = forced + sudden + escapeT;
+  const terminals = forced + sudden + escapeT + reversalT;
   line("terminal type", [
     ["forced", forced],
     ["suddendeath", sudden],
     ["escape", escapeT],
+    ["reversal", reversalT],
   ], terminals);
   line("crisis length", [
     ["1tick", g("crisis_len_1")],

@@ -86,6 +86,22 @@ export const DEFAULT_DIFFICULTY = 5;
 /** Difficulty scaling factor for success probability */
 export const DIFFICULTY_SCALE = 10;
 
+/** D13 momentum-capture gate: victim forward-momentum magnitude (velocity
+ * units) above which pulldown techniques (hatakikomi/hikiotoshi/tsukiotoshi
+ * family) become selectable. Replaces the dead balance<=0 gate — balance()
+ * bottoms out only at |cog| >= 0.5, two-to-three times beyond the collapse
+ * threshold, so those conditions could never fire in live play. Physical
+ * truth: the pulldown victim is caught by their own committed momentum —
+ * the momentum itself is the overextension. */
+export const PULLDOWN_OVERCOMMIT_MOMENTUM = 0.3;
+
+/** D13 live-band victim-lean gate for push-down techniques (oshitaoshi):
+ * balance() = 100 - |cog| x 200, so 65 corresponds to |cog| ~0.175 — the
+ * victim visibly leaning over their base but not yet collapsed. The legacy
+ * balance<=0 gate required |cog| >= 0.5, two-plus times beyond the collapse
+ * threshold, and could never fire in live play. */
+export const PUSHDOWN_VICTIM_LEAN_BALANCE = 65;
+
 /**
  * Per-tick chance that an eligible mid-fight kimarite attempt is actually
  * launched. Without a gate, the first broadly-eligible strategy wins the

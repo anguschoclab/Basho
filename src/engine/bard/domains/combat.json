@@ -158,6 +158,12 @@
       "crab_walk": [
         "%NAME% scuttles sideways along the rope — the crab walk!",
         "Crab-walking on the tawara! %NAME% refuses to go straight back!"
+      ],
+      "reversal": [
+        "UTCHARI! %NAME% pivots at the very edge and throws his opponent down!",
+        "An unbelievable reversal at the rope! %NAME% uses the momentum against him!",
+        "%NAME% was bent over the straw— and somehow it is HIS opponent who hits the dirt!",
+        "The crowd cannot believe it! %NAME% with the pivot throw at the last instant!"
       ]
     },
     "fatigue": {

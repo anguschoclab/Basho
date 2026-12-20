@@ -569,12 +569,24 @@ function handleEdgeCrisisFrame(s: FrameState, entry: BoutLogEntry, rng: SeededRN
       recoveryProbability?: number;
       tawaraToePosition?: number;
       forced?: boolean;
+      reversal?: boolean;
     };
     const sideName = crisisData.side === "east" ? east.shikona : west.shikona;
     const sideId = crisisData.side === "east" ? east.id : west.id;
     const toePos = crisisData.tawaraToePosition ?? 0;
 
-    if (crisisData.escaped) {
+    if (crisisData.reversal) {
+      // D13: the genuine utchari — defender pivots at the rope and wins.
+      // Terminal and dramatic; must precede the escaped/forced branches
+      // because a reversal entry carries neither flag.
+      push(
+        BardEngine.resolve(rng, "combat.phases.edge_crisis.reversal", {
+          NAME: sideName,
+          nameId: sideId,
+        }).text,
+        "edge_crisis"
+      );
+    } else if (crisisData.escaped) {
       push(
         BardEngine.resolve(rng, "combat.phases.edge_crisis.recovery", {
           NAME: sideName,
