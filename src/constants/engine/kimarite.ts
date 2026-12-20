@@ -198,7 +198,6 @@ export const SORI_DESPERATION_BOOST = 8;
 export const UTCHARI_DESPERATION_BOOST = 30;
 
 /** Stamina requirement tiers (victim exhausted / winner enduring). */
-export const KIMARITE_STAMINA_TIER_LOW = 25;
 export const KIMARITE_STAMINA_TIER_MID = 50;
 
 /** Torque differential above which the winner's grip dominance enables
