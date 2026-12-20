@@ -5,6 +5,7 @@ import {
   resolveCrisisIfPresent,
   resolveLoopDecisionCrises,
   setWorldSeed,
+  waitForAutosaveWorld,
   waitForWorkerIdle,
 } from "./helpers";
 import type { WorldState } from "@/engine/types/world";
@@ -381,9 +382,15 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
     console.log("GRAFT-DIAG", JSON.stringify(diag));
     throw err;
   }
-  // Wait past autosaveWithSignal's 2000ms debounce so the grafted world flushes
-  // to persistence BEFORE Section 3/5 trigger full document reloads via page.goto.
-  await page.waitForTimeout(2500);
+  // The grafted world must be flushed to persistence BEFORE Section 3/5
+  // trigger full document reloads via page.goto. Poll the autosave for the
+  // graft semantically — a fixed margin past the 2000ms debounce is eaten
+  // under parallel load, where serializing + LZ-compressing a multi-MB world
+  // can outlast it (the line-730 flake this replaces).
+  await waitForAutosaveWorld(
+    page,
+    `(w) => (w.recruitment?.talentPool?.pools?.high_school?.candidatesVisible ?? []).includes(${JSON.stringify(graftedCid)}) && Object.keys(w.staff ?? {}).length > 0`
+  );
 
   // Pull real entity handles out of the live world (Maps on oyakata/staff,
   // Record on talentPool.candidates — normalize both).
@@ -555,9 +562,12 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
   // ── 5. Prospects bucket → /jsa/talent deep link ──
   if (fx.candidateId && fx.candidateName && fx.candidatePool) {
     const graftedCid2 = fx.candidateId;
-    // Wait past autosaveWithSignal's 2000ms debounce so the grafted world is
-    // flushed to persistence before the full document reload below.
-    await page.waitForTimeout(2500);
+    // Deterministic flush: the autosave must carry the graft before the
+    // reload, however long serialization takes under parallel load.
+    await waitForAutosaveWorld(
+      page,
+      `(w) => (w.recruitment?.talentPool?.pools?.high_school?.candidatesVisible ?? []).includes(${JSON.stringify(graftedCid2)})`
+    );
     await page.goto("/dashboard");
     // The goto is a full reload — the world only returns once useRequireWorld
     // restores the autosave. The graft must survive the save/load round-trip.
@@ -665,8 +675,13 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
     fCid,
     { timeout: 10000 }
   );
-  // Flush autosave before page.goto("/dashboard") below.
-  await page.waitForTimeout(2500);
+  // Deterministic flush: the autosave must carry the foreign graft before
+  // the reload — fixed margins past the 2000ms debounce are eaten under
+  // parallel load (see the graft-#1 flush note above).
+  await waitForAutosaveWorld(
+    page,
+    `(w) => (w.recruitment?.talentPool?.pools?.foreign?.candidatesVisible ?? []).includes(${JSON.stringify(fCid)})`
+  );
 
   // Below threshold (< 40): foreign prospect must stay hidden from global search.
   await page.goto("/dashboard");
@@ -715,8 +730,16 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
     },
     { timeout: 10000 }
   );
-  // Wait past autosaveWithSignal's 2000ms debounce before full reload.
-  await page.waitForTimeout(2500);
+  // Deterministic flush: the autosave must carry the regionalPresence
+  // graft before the reload — fixed margins past the debounce are eaten
+  // under parallel load. Serialized heyas are a plain Record.
+  await waitForAutosaveWorld(
+    page,
+    `(w) => {
+      const heya = Object.values(w.heyas ?? {}).find((h) => h && h.id === w.playerHeyaId);
+      return (heya?.regionalPresence?.Europe ?? 0) >= 40;
+    }`
+  );
 
   await page.goto("/dashboard");
   await page.waitForFunction(

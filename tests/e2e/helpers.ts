@@ -146,7 +146,49 @@ interface LiveWorldHandle {
 }
 
 export async function readAutosaveSave(page: Page): Promise<SerializedSave | null> {
-  const raw = await page.evaluate((key) => localStorage.getItem(key), AUTOSAVE_KEY);
+  // The web storage backend is IndexedDB (`basho-saves`/`kv`) with a
+  // read-through cache — post-hydration writes never touch localStorage at
+  // all (electronStorageProvider.webSet). Mirror webGet's priority: IDB
+  // first, localStorage only as the pre-hydration/legacy fallback. IDB
+  // values are stored uncompressed, but tolerate the lz16: prefix anyway
+  // since the localStorage fallback compresses.
+  const raw = await page.evaluate(async (key) => {
+    const idbValue = await new Promise<string | null>((resolve) => {
+      let settled = false;
+      const done = (v: string | null) => {
+        if (!settled) {
+          settled = true;
+          resolve(v);
+        }
+      };
+      try {
+        const req = indexedDB.open("basho-saves", 1);
+        req.onupgradeneeded = () => req.result.createObjectStore("kv");
+        req.onerror = () => done(null);
+        req.onsuccess = () => {
+          const db = req.result;
+          try {
+            const get = db.transaction("kv", "readonly").objectStore("kv").get(key);
+            get.onsuccess = () => {
+              done((get.result as string | undefined) ?? null);
+              db.close();
+            };
+            get.onerror = () => {
+              done(null);
+              db.close();
+            };
+          } catch {
+            done(null);
+            db.close();
+          }
+        };
+      } catch {
+        done(null);
+      }
+      setTimeout(() => done(null), 5000);
+    });
+    return idbValue ?? localStorage.getItem(key);
+  }, AUTOSAVE_KEY);
   if (!raw) return null;
   const json = raw.startsWith("lz16:") ? LZString.decompressFromUTF16(raw.slice(5)) : raw;
   if (!json) return null;
