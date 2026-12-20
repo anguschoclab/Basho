@@ -15,6 +15,7 @@
 import { setupSimWorld } from "../lib/simSetup";
 import { simulateEntireBasho } from "@/engine/simulation/TournamentSimulator";
 import { BOUT_ENDING_DIAG, resetEndingDiag } from "@/engine/bout/boutEndingDiag";
+import { reportEndingDiagD13 } from "./endingDiagReport";
 import type { WorldState } from "@/engine/types/world";
 
 function arg(flag: string, fallback: string): string {
@@ -97,6 +98,9 @@ console.log(`    resolveBout_entered ${d.resolveBout_entered ?? 0}  fusensho ${d
 const ent = d.crisis_entered ?? 0, esc = d.crisis_escaped ?? 0;
 console.log(`  crisis: entered ${totalBouts > 0 ? ((ent / totalBouts) * 100).toFixed(1) : 0}% of bouts, escape rate ${ent > 0 ? ((esc / ent) * 100).toFixed(1) : 0}%`);
 console.log(`    from push: ${d.crisis_from_push ?? 0}  from belt: ${d.crisis_from_belt ?? 0}`);
+
+const invivoReport = reportEndingDiagD13(d, totalBouts);
+if (invivoReport.closureFailures.length > 0) process.exitCode = 1;
 
 console.log(`\n═══ top kimarite in vivo ═══`);
 for (const [k, v] of Object.entries(kimariteFreq).sort((a, b) => b[1] - a[1]).slice(0, 8)) {

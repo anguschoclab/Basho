@@ -27,6 +27,8 @@ import type {
 } from "@/engine/types/combat-spatial";
 import { LATERAL_MAX_OFFSET, LATERAL_RESTORING_DECAY } from "@/constants/engine/physics";
 import { evaluateKimariteAttempt } from "@/engine/bout/kimariteClassifier";
+import { getKimarite } from "@/engine/bout/kimarite/kimariteRegistry";
+import { EDGE_THRESHOLD } from "@/engine/types/combat-spatial";
 import { bumpEndingDiag } from "@/engine/bout/boutEndingDiag";
 import { stat, boutFatigueIncrement, type SideTactics } from "@/engine/bout/boutUtils";
 
@@ -93,6 +95,14 @@ export function rollKimariteAttempt(
     if (succeeded) {
       bumpEndingDiag("attempt_decisive");
       bumpEndingDiag(`attempt_${attempt.technique}`);
+      // D13 measurement-only: force-out-labeled decisive attempts resolved
+      // before the loser ever reached the rope read as exits in the kimarite
+      // table without any boundary physics — measure the pre-rope share.
+      if (getKimarite(attempt.technique)?.kimariteClass === "force_out") {
+        const loserFoot =
+          attempt.side === "east" ? Math.abs(push.westLeadFoot) : Math.abs(push.eastLeadFoot);
+        bumpEndingDiag(loserFoot >= EDGE_THRESHOLD ? "attempt_forceout_atrope" : "attempt_forceout_prerope");
+      }
       return { winner: attempt.side, kimarite: attempt.technique };
     }
   }

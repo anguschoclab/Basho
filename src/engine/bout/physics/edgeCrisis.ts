@@ -36,7 +36,13 @@ import type {
   EdgeCrisisState,
 } from "@/engine/types/combat-spatial";
 import { tawaraBounceResistance, classifyEdgeExitKimarite } from "@/engine/bout/boutSpatial";
-import { bumpEndingDiag } from "@/engine/bout/boutEndingDiag";
+import {
+  bumpEndingDiag,
+  diagPositionBucket,
+  diagToeBucket,
+  diagPressureBucket,
+  diagMarginBucket,
+} from "@/engine/bout/boutEndingDiag";
 import { CLOCK_MULTIPLIER } from "@/constants/engine/physics";
 import type { InjuryBodyArea, InjurySeverity } from "@/engine/health/BodyDefinitions";
 
@@ -55,6 +61,14 @@ export function buildEdgeCrisis(
   const footPos = crisisSide === "east" ? push.eastLeadFoot : Math.abs(push.westLeadFoot);
   const overage = Math.max(0, footPos - EDGE_THRESHOLD);
   const initialToePos = Math.min(TOE_POSITION_NORMALIZED_MAX, overage / TOE_OVERAGE_SCALE);
+
+  // D13 measurement-only: entry reason (spatial rope arrival vs torque
+  // teleport), entry position/toe buckets, and the production-scale pressure
+  // distribution the escape evaluation actually faces.
+  bumpEndingDiag(footPos >= EDGE_THRESHOLD ? "crisis_entered_spatial" : "crisis_entered_teleport");
+  bumpEndingDiag(`crisis_entrypos_${diagPositionBucket(footPos)}`);
+  bumpEndingDiag(`crisis_inittoe_${diagToeBucket(initialToePos)}`);
+  bumpEndingDiag(`crisis_pressure_${diagPressureBucket(opponentPressure)}`);
 
   // 1.75D: escapeAngle derived from defender's facingAngle (rotation = pivoting at edge)
   const defender = crisisSide === "east" ? st.east : st.west;
@@ -135,11 +149,18 @@ export function tickEdgeCrisis(
 
   if (didEscape) {
     bumpEndingDiag("crisis_escaped");
+    // D13 measurement-only: terminal-type + crisis-length distribution.
+    bumpEndingDiag("crisis_terminal_escape");
+    bumpEndingDiag(crisis.ticksInCrisis >= 3 ? "crisis_len_3plus" : `crisis_len_${crisis.ticksInCrisis}`);
     restorePhaseAfterEscape(st, crisis, prev, boutLog);
     return { escaped: true };
   }
 
   // Fighter failed to escape — classify the exit
+  // D13 measurement-only: this is the one-tick sudden-death path — the bout
+  // ends on a failed escape evaluation even below the forced-out threshold.
+  bumpEndingDiag("crisis_terminal_suddendeath");
+  bumpEndingDiag(crisis.ticksInCrisis >= 3 ? "crisis_len_3plus" : `crisis_len_${crisis.ticksInCrisis}`);
   const kimarite = classifyEdgeExitKimarite(crisis, st, rng);
   const winner: Side = crisis.side === "east" ? "west" : "east";
   return { winner, kimarite };
@@ -156,6 +177,12 @@ function resolveForcedOut(
 ): { winner: Side; kimarite: KimariteId } {
   const kimarite = classifyEdgeExitKimarite(crisis, st, rng);
   const winner: Side = crisis.side === "east" ? "west" : "east";
+
+  // D13 measurement-only: genuine forced-out terminal — also fixes the
+  // documented-but-never-bumped crisis_forced_out key so terminal types close.
+  bumpEndingDiag("crisis_forced_out");
+  bumpEndingDiag("crisis_terminal_forced");
+  bumpEndingDiag(crisis.ticksInCrisis >= 3 ? "crisis_len_3plus" : `crisis_len_${crisis.ticksInCrisis}`);
 
   // Injury risk during bouts (1.3): high-pressure edge exits can cause injury
   const injuryRisk =
@@ -266,6 +293,10 @@ function evaluateEscape(
 
   // Seeded jitter as tie-breaker when close
   const escapeMargin = angularEscapePower - totalPressure;
+  // D13 measurement-only: production-scale escape-margin distribution — the
+  // hard evidence for the unit mismatch (pressure 30-100 vs escape power <5).
+  bumpEndingDiag(`crisis_margin_${diagMarginBucket(escapeMargin)}`);
+  bumpEndingDiag(`crisis_escapepower_${diagPressureBucket(angularEscapePower)}`);
   const didEscape =
     canEscape &&
     (escapeMargin > ESCAPE_MARGIN_THRESHOLD ||

@@ -37,6 +37,12 @@ import {
   rollKimariteAttempt,
 } from "@/engine/bout/physics/battleShared";
 import { buildEdgeCrisis } from "@/engine/bout/physics/edgeCrisis";
+import {
+  bumpEndingDiag,
+  diagPositionBucket,
+  diagFatigueBucket,
+  diagDurationBucket,
+} from "@/engine/bout/boutEndingDiag";
 
 /**
  * Fatigue-adjusted forces plus in-bout counter-tactic activation (2.2):
@@ -192,6 +198,25 @@ function logPushCadence(
   }
 }
 
+/**
+ * D13 measurement-only: push-collapse diagnostics — loser position bucket and
+ * glancing-vs-square engagement state at the fall. The glancing split is the
+ * direct evidence for the off-axis inconsistency: defenders who slip off-axis
+ * avoid being pushed out yet still collapse.
+ */
+function bumpPushFallDiag(st: EngineStateV2, push: PushBattleState, fallenSide: Side): void {
+  const foot = fallenSide === "east" ? push.eastLeadFoot : Math.abs(push.westLeadFoot);
+  bumpEndingDiag(`pushfall_pos_${diagPositionBucket(Math.abs(foot))}`);
+  const glancing =
+    Math.abs(push.eastLateral - push.westLateral) > ENGAGEMENT_ANGLE_GLANCING_THRESHOLD;
+  bumpEndingDiag(glancing ? "pushfall_glancing" : "pushfall_square");
+  const boundarySameTick = push.eastLeadFoot >= EDGE_THRESHOLD || push.westLeadFoot <= -EDGE_THRESHOLD;
+  if (boundarySameTick) bumpEndingDiag("sametick_fall_boundary_push");
+  const fatigue = fallenSide === "east" ? st.east.boutFatigue : st.west.boutFatigue;
+  bumpEndingDiag(`pushfall_fatigue_${diagFatigueBucket(fatigue)}`);
+  bumpEndingDiag(`pushfall_dur_${diagDurationBucket(st.tick)}`);
+}
+
 /** Kimarite attempt, body-fall check, clinch conversion, and edge crisis. */
 function resolvePushOutcome(
   rng: SeededRNG,
@@ -212,9 +237,11 @@ function resolvePushOutcome(
 
   // Falling check (extreme CoG offset)
   if (isBodyFalling(st.east)) {
+    bumpPushFallDiag(st, push, "east");
     return { winner: "west", kimarite: classifyFallKimarite(push, st, "east", rng) };
   }
   if (isBodyFalling(st.west)) {
+    bumpPushFallDiag(st, push, "west");
     return { winner: "east", kimarite: classifyFallKimarite(push, st, "west", rng) };
   }
 
@@ -237,6 +264,10 @@ function resolvePushOutcome(
       st.tachiaiWinner ?? (rng.next() < 0.5 ? "east" : "west")
     );
     st.phase = { tag: "belt_battle", state: belt, push };
+    // D13 measurement-only: does the clinch conversion swallow battles that
+    // were about to reach the rope? (finding C — clinch-at-edge conversion)
+    const maxFoot = Math.max(Math.abs(push.eastLeadFoot), Math.abs(push.westLeadFoot));
+    bumpEndingDiag(maxFoot >= 2.8 ? "clinch_at_edge" : "clinch_center");
     boutLog.push({
       phase: "engagement",
       clock: st.tick * CLOCK_MULTIPLIER,
@@ -247,12 +278,21 @@ function resolvePushOutcome(
 
   // Boundary check
   if (push.eastLeadFoot >= EDGE_THRESHOLD) {
+    bumpPushExitEntryDiag(push);
     st.phase = buildEdgeCrisis("east", push, undefined, "push_battle", st);
   } else if (push.westLeadFoot <= -EDGE_THRESHOLD) {
+    bumpPushExitEntryDiag(push);
     st.phase = buildEdgeCrisis("west", push, undefined, "push_battle", st);
   }
 
   return undefined;
+}
+
+/** D13 measurement-only: glancing state at push-exit crisis entries. */
+function bumpPushExitEntryDiag(push: PushBattleState): void {
+  const glancing =
+    Math.abs(push.eastLateral - push.westLateral) > ENGAGEMENT_ANGLE_GLANCING_THRESHOLD;
+  bumpEndingDiag(glancing ? "pushexitentry_glancing" : "pushexitentry_square");
 }
 
 export function tickPushBattle(

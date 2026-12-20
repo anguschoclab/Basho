@@ -33,6 +33,12 @@ import {
   rollKimariteAttempt,
 } from "@/engine/bout/physics/battleShared";
 import { buildEdgeCrisis } from "@/engine/bout/physics/edgeCrisis";
+import {
+  bumpEndingDiag,
+  diagPositionBucket,
+  diagFatigueBucket,
+  diagDurationBucket,
+} from "@/engine/bout/boutEndingDiag";
 
 type BeltState = EngineStateV2["phase"] extends infer P
   ? P extends { tag: "belt_battle"; state: infer S; push: infer Pu }
@@ -261,6 +267,21 @@ function logBeltCadence(
   }
 }
 
+/**
+ * D13 measurement-only: belt-collapse diagnostics — loser position bucket
+ * (the center-ring collapse evidence), same-tick fall+boundary coincidence,
+ * and fatigue/duration at collapse.
+ */
+function bumpBeltFallDiag(st: EngineStateV2, fallenSide: Side, push: BeltState["push"]): void {
+  const foot = fallenSide === "east" ? push.eastLeadFoot : Math.abs(push.westLeadFoot);
+  bumpEndingDiag(`beltfall_pos_${diagPositionBucket(Math.abs(foot))}`);
+  const boundarySameTick = push.eastLeadFoot >= EDGE_THRESHOLD || push.westLeadFoot <= -EDGE_THRESHOLD;
+  if (boundarySameTick) bumpEndingDiag("sametick_fall_boundary");
+  const fatigue = fallenSide === "east" ? st.east.boutFatigue : st.west.boutFatigue;
+  bumpEndingDiag(`beltfall_fatigue_${diagFatigueBucket(fatigue)}`);
+  bumpEndingDiag(`beltfall_dur_${diagDurationBucket(st.tick)}`);
+}
+
 /** Kimarite attempt, body-fall check, and edge-crisis transition. */
 function resolveBeltOutcome(
   rng: SeededRNG,
@@ -282,9 +303,11 @@ function resolveBeltOutcome(
 
   // Body fall check
   if (isBodyFalling(st.east)) {
+    bumpBeltFallDiag(st, "east", push);
     return { winner: "west", kimarite: classifyBeltFallKimarite(belt, st, "east", rng) };
   }
   if (isBodyFalling(st.west)) {
+    bumpBeltFallDiag(st, "west", push);
     return { winner: "east", kimarite: classifyBeltFallKimarite(belt, st, "west", rng) };
   }
 

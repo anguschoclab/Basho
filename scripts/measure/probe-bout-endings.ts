@@ -20,6 +20,7 @@
 import { SeededRNG } from "@/engine/core/rng";
 import { resolveBoutPhysics } from "@/engine/bout/boutPhysics";
 import { BOUT_ENDING_DIAG, resetEndingDiag } from "@/engine/bout/boutEndingDiag";
+import { reportEndingDiagD13 } from "./endingDiagReport";
 import { mockRikishi, makeMockBasho } from "@tests/unit/engine/utils";
 import type { CombatArchetype, TacticalFamily, GripPreference, GripDepthPreference } from "@/engine/types/combat";
 
@@ -122,6 +123,9 @@ console.log(`    from push battle: ${fromPush}  from belt battle: ${fromBelt}`);
 console.log(`  escaped: ${escaped} (${entered > 0 ? ((escaped / entered) * 100).toFixed(1) : 0}% of crises)`);
 console.log(`  ended at rope: ${entered - escaped} (${entered > 0 ? (((entered - escaped) / entered) * 100).toFixed(1) : 0}%)`);
 
+const syntheticReport = reportEndingDiagD13(d, COUNT);
+if (syntheticReport.closureFailures.length > 0) process.exitCode = 1;
+
 console.log(`\n═══ interpretation reference ═══`);
 console.log(`  real-world: exits total ~48-50% of bouts (belt-exit alone >=30%); sim target belt_exit channel`);
 console.log(`  current sim belt_exit share: ${(((d.belt_exit ?? 0) / COUNT) * 100).toFixed(1)}%`);
@@ -181,6 +185,8 @@ async function runRealMode() {
   const ent = d2.crisis_entered ?? 0, esc = d2.crisis_escaped ?? 0;
   console.log(`  crisis: entered ${((ent / n) * 100).toFixed(1)}% of bouts, escaped ${ent > 0 ? ((esc / ent) * 100).toFixed(1) : 0}%`);
   console.log(`    from push: ${d2.crisis_from_push ?? 0}  from belt: ${d2.crisis_from_belt ?? 0}`);
+  const realReport = reportEndingDiagD13(d2, n);
+  if (realReport.closureFailures.length > 0) process.exitCode = 1;
   console.log(`\n═══ top kimarite ═══`);
   for (const [k, v] of Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, 8)) {
     console.log(`  ${k.padEnd(14)} ${((v / n) * 100).toFixed(1)}%`);
