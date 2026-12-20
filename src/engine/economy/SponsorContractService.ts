@@ -82,6 +82,22 @@ export function renewSponsorContract(
     loyalty: Math.min(100, sponsor.loyalty + SPONSOR_LOYALTY_INCREASE),
   });
 
+  // The membership mirror: the same relationship lives in the owning
+  // kōenkai's members array (engine-authoritative income/UI source). Renewal
+  // replaces the sponsor-side object with a new one, so the mirrored copy
+  // must be replaced too — otherwise the kōenkai side keeps the stale end
+  // date and strength. Memberships are never created or removed here.
+  const renewedRel = updatedRelationships[relIdx];
+  for (const [koenkaiId, koenkai] of pool.koenkais) {
+    const memberIdx = koenkai.members.findIndex(
+      (m) => m.relId === relationshipId && m.sponsorId === sponsorId && m.targetId === rel.targetId
+    );
+    if (memberIdx < 0) continue;
+    const updatedMembers = [...koenkai.members];
+    updatedMembers[memberIdx] = renewedRel;
+    builder.updateKoenkai(koenkaiId, { members: updatedMembers });
+  }
+
   builder.logEvent(
     "SPONSOR_UPDATE",
     "sponsor",

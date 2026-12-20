@@ -34,37 +34,37 @@ Status convention used here:
 
 ## §1 Verified status and prioritized residual queue
 
-**Current count: 45 FIXED · 4 PARTIAL · 0 wholly unfixed.**
-Actionable residual queue: **0 P0 · 1 P1 · 3 P2 · 0 P3.**
+**Current count: 47 FIXED · 0 PARTIAL · 0 wholly unfixed** (all V22-01
+through V22-47; the prior revision's “45 FIXED · 4 PARTIAL” summed to 49
+against a 47-row matrix — an arithmetic slip, since corrected by counting
+the rows themselves).
+Actionable residual queue: **0 P0 · 0 P1 · 0 P2 · 0 P3 — the queue is empty.**
+
+The final four residual rows closed in the 2026-12-20 batch: V22-30 (shared
+either-side kenshō eligibility predicate consumed by metadata and
+settlement), V22-17 (canonical debt-floor forward projection with visually
+separated recorded/projected series), V22-20 (sponsor vertical slice —
+canonical digest fields, truthful open-ended representation, correct
+active/expired/departed derivation, canonical kōenkai keying, genesis mirror
+invariant, week-unit `startedAtTick`, mirror-consistent renewal, all-surface
+canonical labels), and V22-21 (truthful Global Cup cadence copy plus
+completed-cup visibility through one shared viewability predicate). Evidence
+is on each §2 row.
 
 Severity normalization retained from the prior pass: V22-43 is a fixed P0,
 V22-34 a fixed P1, V22-14/15/16 are P2-class UI-honesty items, and
-V22-46/47 are fixed P3s. The new reassignments in this revision are V22-30
-P3→P1 (it produces incorrect economic settlement, not merely a narrow display
-edge case) and V22-19 P2→P3 (the remaining snake_case residue is visible
-polish, not a false fact or dead control).
+V22-46/47 are fixed P3s. V22-30 was re-prioritized P3→P1 before its fix
+because it produced incorrect economic settlement, and V22-19 P2→P3 before
+its fix because the remaining snake_case residue was visible polish.
 
-Order is current severity, then trigger frequency × blast radius. Only rows
-with residual work appear in this queue.
-
-| # | ID | Current priority | Residual defect | Evidence | Close condition |
-| --- | --- | --- | --- | --- | --- |
-| 1 | V22-30 | **P1** (re-prioritized from P3) | Kenshō metadata and settlement still diverge for one cross-division orientation. `applyStakesAndKensho` now awards envelopes when either side is makuuchi, but `onBoutResolvedEconomics` still returns unless the **east** rikishi is makuuchi. A juryū east / makuuchi west bout can therefore display or record envelopes without paying the cash/retirement split. | `src/engine/bout/resolution/stakes.ts:135-138` vs `src/engine/economy/economics.ts:50-51`; the orientation remains reachable in leftover cross-division pairings through `assignSides` (`src/engine/matchmaking/MatchmakingPhases.ts:129-150`, consumed by `src/engine/calendar/torikumiHelpers.ts:383-387`) | Use the same either-side makuuchi predicate in settlement and add payout integration pins for both cross-division orientations — especially juryū-east/makuuchi-west, where metadata is already pinned but settlement currently drops. |
-| 2 | V22-17 | **P2** | The fabricated backwards history is gone, but the remaining forward projection is still not honest enough: W+1/W+2 are clamped at zero even though negative funds are real simulation states, and the chart renders actual plus projected values as one solid series. The word “proj.” appears only inside a tooltip. | `src/hooks/useFinancesData.ts:25-35`; `src/components/dashboard/FinancesWidget.tsx:49-77` | Visually separate actual and projected segments (for example split/dashed/desaturated projection) and either render negative projections honestly or explicitly label the zero-floor assumption. |
-| 3 | V22-20 | **P2** | The two originally cited sponsor surfaces now share `SPONSOR_TIER_LABELS`, but sponsor tier copy still contradicts across screens because `SponsorContractsPanel` keeps a local table: T2 Established vs canonical Notable, T3 Major vs Prominent, T4 National vs Major, T5 Prestige vs Elite. | `src/components/economy/SponsorContractsPanel.tsx:14-21`; `src/constants/ui/labels.ts:134-142`; current source-contract pin only scans the two already-fixed surfaces | Make every sponsor surface consume the canonical labels and widen the source-contract pin to cover all sponsor UI files. |
-| 4 | V22-21 | **P2** | The dashboard widget was corrected, but the Global Cup page still hardcodes a five-day round schedule (“Day 1 & 2”, “Day 3 & 4”, “Day 5”) even though the cup is initialized at the year boundary and advanced by the weekly off-season pipeline. | `src/components/economy/GlobalCupSections.tsx:25-46`; `src/engine/tick/phases/phase06_yearly_boundary.ts:48-53`; `src/engine/tick/phases/phase_global_cup.ts`; `src/components/dashboard/GlobalCupWidget.tsx:24-30` | Derive schedule copy from real cup/calendar state or remove the unverifiable day claims. |
-
-Scope note: V22-20 is counted **PARTIAL** under a
-defect-class standard. If each row were scoped only to the exact lines cited
-in the first audit, some could be closed; that narrower reading would leave
-the same user-facing defect visible elsewhere and is not useful as a registry
-verdict.
+No rows have residual work; the prioritized queue table is removed rather
+than left as an empty shell.
 
 ## §2 Master disposition matrix
 
 Commit hashes are provenance where the prior registry recorded them; they are
 not themselves proof of current health. “Targeted green” means the five-file
-v22 regression command in §4 passed on 2026-12-19.
+v22 regression command in §4 passed on 2026-12-20.
 
 ### §2a state/worker/UI seam items
 
@@ -91,11 +91,11 @@ v22 regression command in §4 passed on 2026-12-19.
 | V22-14 — fabricated attendance chrome | FIXED | Attendance UI is conditional: no attendance section when no persisted summary exists, exact recorded figures when one does. Pins in `tests/unit/components/almanac/PastBashosTab.test.tsx`. Note: the correct current contract is conditional rendering, not the older row’s simplified “stat removed” description. |
 | V22-15 — fake founding year from id slice | FIXED | Established row is hidden when `foundedYear` is absent; genesis uses the deterministic non-RNG backfill. Pins in `tests/unit/components/HeyaPreview.test.tsx` and `tests/unit/engine/generation/rosterTargets.test.ts`. Landed in `5fb59f595`. |
 | V22-16 — absolute week mislabeled as countdown | FIXED | `weeksRemaining` is computed as `expiresAtWeek - world.week`, zero means “expires this week”, and dead letters are filtered. Pins in `tests/unit/presenters/exhibitionProjections.test.ts` and `tests/unit/components/basho/JungyoInvitationCard.test.tsx`. Landed in `5fb59f595`. |
-| V22-17 — finance sparkline fabrication/projection honesty | **PARTIAL** | Backcast fixed; zero-clamping and visually indistinct projection remain. See §1 row 2. |
+| V22-17 — finance sparkline fabrication/projection honesty | FIXED | Forward projection is now canonical and honest: W+1 is the FinanceCalculator-produced `finances.nextFunds` verbatim (debt floor and negative states preserved), W+2 chains one more weekly calculation forward from it, and with no weekly breakdown available the series stays flat at current funds instead of inventing a trend. The widget visually separates the single recorded Now point (solid ReferenceDot) from the forward recurring-model line (dashed/desaturated Area) with a visible legend and explicit tooltip language (“recorded balance” vs “projected — recurring weekly model”). Negative/debt-floor pins in `tests/unit/hooks/useFinancesData.test.tsx`; visual-contract pins (dashed forward Area, zero ReferenceLine, Now ReferenceDot, tooltip truth labels, legend copy) in `tests/unit/components/dashboard/FinancesWidget.test.tsx`; canonical-source architecture pins in `tests/unit/audit/economy-surface.test.ts`. |
 | V22-18 — invented intraday phase chrome | FIXED | Morning/Afternoon/End-of-Day copy is absent from the top navigation; pin in `tests/unit/components/layout/TopNavBar.test.tsx`. |
 | V22-19 — user-facing `East_Asia` snake_case | FIXED | Region-label formatting is centralized at the boundary: `projectExhibitions` emits display copy in the DTO (covers `ExhibitionInvitationsPanel` + `JungyoInvitationCard`), `GlobalStrategicHubSections.InfluenceCard` formats presence keys at render, and all ten engine-composed event strings in `WorldCircuitService`/`manageAcademy` (invitation cards, exhibition result reason, academy unlock/established copy, style-drift detail, academy investment reason) format at composition. Machine data fields stay raw enum keys. Pins: `tests/unit/presenters/exhibitionProjections.test.ts`, `tests/unit/pages/RegionalHubPage.test.tsx` (end-to-end through the real projection), `tests/unit/components/stable/GlobalStrategicHubSections.test.tsx`, six engine-copy pins in `tests/unit/engine/systems/worldCircuit/WorldCircuitService.test.ts`. Adjacent fixed defect: the International Pipeline filter in `useGlobalStrategicDerived` used raw country keys against exhibition-region presence, hiding every non-Mongolia/Georgia foreign candidate — now uses canonical `resolveForeignRegionalPresence` (pins in `tests/unit/hooks/useGlobalStrategicDerived.test.tsx`). |
-| V22-20 — sponsor tier-label contradiction | **PARTIAL** | Two original surfaces fixed; `SponsorContractsPanel` still contradicts canonical labels. See §1 row 3. |
-| V22-21 — hardcoded Global Cup schedule copy | **PARTIAL** | Widget copy fixed; page sections still hardcode false day windows. See §1 row 4. |
+| V22-20 — sponsor tier-label contradiction | FIXED | Repaired as a vertical slice beyond the original label scope. `sponsorProjection` now emits canonical digest fields with composite `targetType:targetId` cache keys reading only the `heya:<playerHeyaId>` bucket, `weeksRemaining` typed `number \| null` (null = open-ended), and total T5→T0 ordering. `useSponsorsDerived` treats open-ended relationships as active, keys kōenkai through `heya.koenkaiId` never the heya id, and derives departures via canonical `departedHeyaId`. The genesis mirror is restored — `mirrorKoenkaiMembershipsIntoSponsors` runs once in WorldFactory after the kōenkai loop (probe evidence: 186 sponsor-side relationships = 186 kōenkai memberships in a fresh world), and `startedAtTick` is normalized to week units across genesis/mutations/renewal. Renewal writes are mirror-consistent in both directions. All sponsor surfaces (ContractsPanel, HubSections, SatisfactionChart, RecruitmentWidget) consume canonical `SPONSOR_TIER_LABELS`, and the widened source-contract sweep pins this. Pins: `tests/unit/presenters/projections/sponsorProjection.test.ts`, `tests/unit/hooks/useSponsorsDerived.test.tsx`, mirror + unit-normalization pins in `tests/unit/engine/economy/SponsorshipService.test.ts`, renewal mirror pin in `tests/unit/engine/economy/SponsorContractService.test.ts`, surface sweep in `tests/unit/audit/sponsors-surface.test.ts`, payload/behavior pins in `tests/unit/components/economy/SponsorContractsPanel.behavior.test.tsx` and the rebuilt `GamePanelsEmptyState.test.tsx`. Incidental hygiene: the SponsorshipHub renewal-window/static-badge copy was corrected in passing (not a new registry item). |
+| V22-21 — hardcoded Global Cup schedule copy | FIXED | The fabricated five-day round windows (“Day 1 & 2”, “Day 3 & 4”, “Day 5”), the `世界大相橲` typo, and the hardcoded Ryōgoku Kokugikan venue (the cup state carries no venue field) are removed from `GlobalCupSections`; cadence copy is truthful about the weekly off-season pipeline. The stats-bar progress now derives from bracket state (`winnerRikishiId`) instead of invented numbers. The deeper defect — completed inactive cups invisible everywhere — is fixed through one shared exported viewability predicate (`isGlobalCupViewable` in `globalCupProjections.ts`) consumed by the projection, `GlobalCupPage`, and `GlobalCupWidget`, so `phase: "complete", isActive: false` cups render on all three surfaces. Pins: `tests/unit/presenters/projections/globalCupProjections.test.ts`, `tests/unit/components/dashboard/GlobalCupWidget.test.tsx`, `tests/unit/pages/GlobalCupPage.test.tsx`, copy/format pins in `tests/unit/audit/globalcup-surface.test.ts`. |
 | V22-22 — dossier fallbacks fabricated facts | FIXED | Unknown PA/origin/side/rank now render `—` or omit the row instead of invented “average”/“East”/“Japan” facts. Unknown-PA pin in `tests/unit/components/OpponentScoutingTab.test.tsx`; current source inspected at `src/components/scouting/OpponentScoutingSections.tsx:116-130`, `src/components/menu/HeyaPreviewSections.tsx:151-165`, `src/components/menu/RikishiDetailDialogSections.tsx:136-141`, and `src/components/dashboard/KenshoManagementWidget.tsx:112-117`. |
 | V22-23 — numeric stat blocks in proportional display type | FIXED | Sweep completed to zero scanner violations: 34 sites across 20 files converted to `font-mono tabular-nums` (stat values, counts, yen totals, records, h2h wins, leaderboard ordinals, compare scores). The `numeric-in-display-font` rule in `scripts/audit/designScan.ts` was strengthened first — it empirically missed all 14 real violation shapes (bare camelCase, member chains, formatter calls, optional chaining) — so the designBible gate now mechanically guards the sweep. Documented exceptions verified legitimate: the rank watermark (`RikishiDetailDialogSections.tsx:38`) is decorative text, not numeric. Gate: `tests/unit/audit/designBible.test.ts` green (3/3). |
 
@@ -109,7 +109,7 @@ v22 regression command in §4 passed on 2026-12-19.
 | V22-27 — upset compared `rankNumber` only | FIXED | Shared rank-position comparator handles cross-division and cross-tier cases in result building and mono-ii flips; pins in `v22OpenRegressions.test.ts` (targeted green). |
 | V22-28 — hansoku flips hardcoded upset | FIXED | Upset is recomputed from relative rank; lower/higher-ranked victim pins in `tests/unit/engine/bout/foulReview.test.ts`. |
 | V22-29 — playoff advanced/crowned missing rikishi | FIXED | Missing-pair path advances only the present rikishi in either orientation; pin in `tests/unit/engine/consolidation/v22P3Regressions.test.ts` (targeted green). |
-| V22-30 — east-side-only kenshō gate | **PARTIAL** | Metadata gate fixed either-side; money settlement remains east-only. See §1 row 1. |
+| V22-30 — east-side-only kenshō gate | FIXED | One shared exported predicate `isKenshoEligibleBout(east, west, isDraw)` (decisive bout AND either side makuuchi) in `KenshoService.ts` is now consumed by both the metadata path (`applyStakesAndKensho` in `bout/resolution/stakes.ts`) and the money settlement path (`onBoutResolvedEconomics` in `economy/economics.ts`), so the juryū-east/makuuchi-west orientation pays out exactly as the makuuchi-east/juryū-west orientation does. Orientation × winner payout matrix pins (cash and retirement split, both cross-division orientations, ineligibility controls) in `tests/unit/engine/economy/kenshoSplit.test.ts`. |
 | V22-31 — contender posture scanned flat cross-division standings | FIXED | Contender comparison is scoped to the entrant’s division; pin in `v22P3Regressions.test.ts` (targeted green). |
 
 ### §2d economy/governance/legacy items
@@ -165,11 +165,19 @@ These are latent defect classes, not additional v22 queue items:
   but any new min/max/leader calculation over flat `basho.standings` should
   be treated as suspicious by default.
 
-## §4 Verification performed on 2026-12-19
+## §4 Verification performed on 2026-12-20
 
-Verification base: `00984b6bbef3274acdaede2a536c8ae119d64bc8`.
+Verification base: `183e8cbfa` plus the uncommitted V22-30/17/20/21 closeout
+wave in the working tree.
 
-### Targeted v22 pins — PASS
+### Targeted pins for this wave — PASS
+
+The seventeen files carrying the wave's behavioral pins (kenshō payout
+matrix, finance hook/widget/audit pins, sponsor projection/hook/service/
+contract/labels/behavior/surface pins, Global Cup projection/widget/page/
+surface pins) pass **17 files · 200 tests · 0 failures**.
+
+### Existing v22 regression pins — PASS
 
 ```bash
 bun run test tests/unit/engine/consolidation/v22Regressions.test.ts \
@@ -181,31 +189,36 @@ bun run test tests/unit/engine/consolidation/v22Regressions.test.ts \
 
 Result: **5 files passed · 34 tests passed**.
 
-### Full fast suite — RED for meta hygiene gates, not v22 behavior
+### Full fast suite — PASS (clean repo gate)
 
-`bun run test` result: **1,314 files passed / 2 failed (1,316 total)**;
-**12,134 tests passed / 3 failed / 1 skipped (12,138 total)**.
+`bun run test` result: **1,323 files passed / 0 failed**; **12,220 tests
+passed / 0 failed / 1 skipped (12,221 total)** — exit 0. Unlike the
+2026-12-19 verification, no meta/baseline gate fails: the wave regenerated
+`docs/audit/test-timings.json` (fast: 1,323 files, 78.1s) and
+`docs/audit/test-quality-baseline.json` (1,385 files, 0 as-any, 0 positive
+bare calls) intentionally, and fixed the one ratchet regression the wave
+itself introduced (`FinancesWidget` exceeded the 150-line function budget
+after the visual separation landed — split into `FinanceTooltipContent` +
+`FinanceStatsGrid` subcomponents rather than allowlisted).
 
-The three failures are all meta/baseline gates:
+### Static gates
 
-- `tests/unit/meta/factoryDiscipline.test.ts` — one new local factory in
-  `unit/components/narration.test.ts`, plus stale allowlist entries for
-  `unit/audit/rngDeterminism.test.ts` and
-  `unit/pages/HistoryDashboard.retiredSummary.test.tsx`.
-- `tests/unit/meta/testQualityRatchet.test.ts` — committed test-quality
-  baseline no longer matches the current test tree.
+- `bun run lint` — exit 0.
+- `bun run build` — exit 0.
+- `typos` — exit 0.
+- `bun run type-check` — still fails with the pre-existing duplicate TS2352
+  reports at `scripts/measure/bench-autosim-hash.ts:36` (`WorldState` cast to
+  an `EvRecord` event-log shape), unchanged from before this wave and outside
+  the v22 surface. No new type errors; every file touched by this wave
+  typechecks clean.
 
-No v22 behavioral regression file failed. These meta failures do not prove a
-v22 regression, but they do mean the repository cannot currently claim a
-clean fast-suite gate.
+### Genesis mirror probe — PASS
 
-### Typecheck — RED outside the v22 surface
-
-`bun run type-check` currently fails with duplicate TS2352 reports at
-`scripts/measure/bench-autosim-hash.ts:36` (`WorldState` cast to an
-`EvRecord` event-log shape). This is outside the v22 items in this registry,
-but it means “FIXED” above must not be read as “the whole repo gate is
-green.”
+Post-fix worldgen probe: 336 sponsors, 186 sponsor-side relationships exactly
+matching 186 kōenkai memberships across 45 kōenkais (pre-fix: 0 vs 171), with
+`startedAtTick` week-based at genesis. The sponsor-side and kōenkai-side
+mirrors now agree from world creation, which is what makes the repaired
+derived surfaces non-empty in real play.
 
 ## §5 Registry/documentation hygiene notes
 
@@ -217,9 +230,11 @@ green.”
   RED-first historical language. That is acceptable as implementation history
   but should not be copied into status reporting.
 - The prior version of this registry left the §1 queue and several detail
-  tables empty while claiming full completion. This revision makes the
-  actionable queue and disposition matrix explicit so those claims can be
-  checked.
+  tables empty while claiming full completion. The 2026-12-19 revision made
+  the actionable queue and disposition matrix explicit so those claims could
+  be checked; the 2026-12-20 closeout removes the queue table only because
+  every row is verifiably FIXED with named pins, not as a repeated claim of
+  completion without evidence.
 
 ## §6 Historical landing batches and re-baseline warning
 

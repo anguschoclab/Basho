@@ -4,7 +4,6 @@ import { GlobalCupWidget } from "@/components/dashboard/GlobalCupWidget";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import * as GameContext from "@/state/game/useGame";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
-import { makeMockWorld } from "@tests/unit/engine/utils";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { WorldState } from "@/engine/types/world";
 import type { GlobalCupState, GlobalCupPhase } from "@/engine/types/globalCup";
@@ -36,7 +35,7 @@ interface CupFixture {
 }
 
 /**
- * The tests above express cup state in terms of what the widget reads —
+ * The tests below express cup state in terms of what the widget reads —
  * winner presence and participant count. The engine types demand complete
  * participant/match objects, so normalize the thin intent into honest
  * GlobalCupState here.
@@ -69,8 +68,8 @@ function buildCupState(cup: CupFixture): GlobalCupState {
 }
 
 function buildWorldStub(globalCup: CupFixture | undefined) {
-  return makeMockWorld({
-    competition: globalCup ? { globalCup: buildCupState(globalCup) } : {},
+  return MockFactory.createWorld({
+    ...(globalCup ? { globalCup: buildCupState(globalCup) } : {}),
     rikishi: new Map([["r1", MockFactory.createRikishi("r1", { shikona: "Terunofuji" })]]),
   });
 }
@@ -87,8 +86,10 @@ describe("GlobalCupWidget", () => {
     expect(screen.getByText(/next Global Cup begins at the new-year boundary/)).toBeTruthy();
   });
 
-  it("renders empty state when cup is inactive", () => {
-    mockUseGame(buildWorldStub({ isActive: false }));
+  it("renders empty state for an inactive non-completed shell (control)", () => {
+    // A registration-phase shell that never activated is not a viewable
+    // tournament — the empty state is correct for it.
+    mockUseGame(buildWorldStub({ isActive: false, phase: "registration" }));
     renderWidget();
     expect(screen.getByText(/next Global Cup begins at the new-year boundary/)).toBeTruthy();
   });
@@ -110,9 +111,12 @@ describe("GlobalCupWidget", () => {
   });
 
   it("renders champion banner when a champion is crowned", () => {
+    // Production-real terminal state: finalization writes phase "complete"
+    // AND isActive false in the same impact — the fixture must not pretend
+    // a completed cup stays active.
     mockUseGame(
       buildWorldStub({
-        isActive: true,
+        isActive: false,
         phase: "complete",
         participants: ["r1", "r2"],
         bracket: [{ winnerRikishiId: "r1" }],
@@ -124,10 +128,28 @@ describe("GlobalCupWidget", () => {
     expect(screen.getByText("Terunofuji")).toBeTruthy();
   });
 
+  it("renders the completed tournament state for a completed inactive cup, not the empty state", () => {
+    // V22-21 core regression pin: a cup that just finished must remain
+    // visible — the player watches the champion get crowned, then the cup
+    // must not vanish from the dashboard.
+    mockUseGame(
+      buildWorldStub({
+        isActive: false,
+        phase: "complete",
+        participants: ["r1", "r2"],
+        bracket: [{ winnerRikishiId: "r1" }],
+        championId: "r1",
+      })
+    );
+    renderWidget();
+    expect(screen.queryByText(/next Global Cup begins at the new-year boundary/)).toBeNull();
+    expect(screen.getByText("Worlds Exhibition")).toBeTruthy();
+  });
+
   it("renders an honest em dash for an unresolvable champion", () => {
     mockUseGame(
       buildWorldStub({
-        isActive: true,
+        isActive: false,
         phase: "complete",
         participants: [],
         bracket: [],

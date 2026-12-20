@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
+import { readFileSync } from "node:fs";
 import {
   createKoenkai,
   calculateKoenkaiIncome,
@@ -17,6 +18,7 @@ import type {
   Sponsor,
   Koenkai,
   KoenkaiBandType,
+  SponsorPool,
   SponsorRelationship,
 } from "@/engine/types/sponsors";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -963,5 +965,116 @@ describe("SponsorshipService", () => {
       expect(updatedKoenkai.strengthBand).toBe("weak");
       expect(updatedKoenkai.members.length).toBe(0);
     });
+  });
+});
+
+/**
+ * V22-20 — genesis mirror invariant + week-unit startedAtTick.
+ *
+ * Measured against real worldgen during validation: 336 sponsors with zero
+ * sponsor-side relationships versus 171 income-bearing kōenkai memberships.
+ * The two-sided mirror is the documented invariant of every organic creation
+ * path; genesis must uphold it too. Separately, `startedAtTick` arithmetic is
+ * week-based everywhere else in the contract system — the band-adjustment
+ * recruit fill must not write day-index values into a week-unit field.
+ */
+describe("V22-20 — genesis mirror invariant and startedAtTick units", () => {
+  it("mirror helper backfills sponsor relationships from kōenkai members, idempotently", async () => {
+    // Dynamic import: the helper does not exist pre-fix — a static import of a
+    // missing export would fail collection and mask every other pin in this file.
+    const mod = (await import("@/engine/economy/sponsorshipQueries")) as Record<string, unknown>;
+    const mirror = mod.mirrorKoenkaiMembershipsIntoSponsors as
+      | ((pool: SponsorPool) => void)
+      | undefined;
+    expect(typeof mirror, "mirrorKoenkaiMembershipsIntoSponsors export").toBe("function");
+    if (!mirror) return;
+
+    const relA = MockFactory.createSponsorRelationship("SR-A", {
+      sponsorId: "s1",
+      targetType: "heya",
+      targetId: "h1",
+      startedAtTick: 0,
+    });
+    const relB = MockFactory.createSponsorRelationship("SR-B", {
+      sponsorId: "s2",
+      targetType: "heya",
+      targetId: "h1",
+      startedAtTick: 0,
+    });
+    // s2 is already mirrored (organic-recruitment shape) — must not duplicate.
+    const pool: SponsorPool = {
+      sponsors: new Map([
+        ["s1", MockFactory.createSponsor("s1")],
+        ["s2", MockFactory.createSponsor("s2", { relationships: [relB] })],
+      ]),
+      koenkais: new Map([
+        ["KN-1", MockFactory.createKoenkai("KN-1", { heyaId: "h1", members: [relA, relB] })],
+      ]),
+    };
+
+    mirror(pool);
+
+    const s1Rels = pool.sponsors.get("s1")?.relationships ?? [];
+    expect(s1Rels.map((r) => r.relId)).toEqual(["SR-A"]);
+    expect(s1Rels[0]).toEqual(relA);
+    const s2Rels = pool.sponsors.get("s2")?.relationships ?? [];
+    expect(s2Rels.filter((r) => r.relId === "SR-B")).toHaveLength(1);
+
+    mirror(pool);
+    expect(pool.sponsors.get("s1")?.relationships).toHaveLength(1);
+    expect(pool.sponsors.get("s2")?.relationships).toHaveLength(1);
+  });
+
+  it("WorldFactory invokes the mirror helper and passes week-based ticks at genesis", () => {
+    const factory = readFileSync("src/engine/generation/WorldFactory.ts", "utf8");
+    expect(factory).toContain("mirrorKoenkaiMembershipsIntoSponsors");
+    expect(factory).not.toMatch(/createKoenkai\([^)]*world\.dayIndexGlobal/);
+    expect(factory).toMatch(/createKoenkai\([^)]*world\.week/);
+  });
+
+  it("adjustKoenkaiBandToPrestige writes week-unit startedAtTick, not the day index", () => {
+    // Prestige 30 (one ozeki) → target band "moderate" from current "none",
+    // triggering the recruit fill. week/dayIndexGlobal deliberately diverge so
+    // the unit is unambiguous.
+    const sponsors = new Map<string, Sponsor>([
+      ["s1", MockFactory.createSponsor("s1", { active: true, tier: "T1" })],
+      ["s2", MockFactory.createSponsor("s2", { active: true, tier: "T2" })],
+    ]);
+    const rikishiMap = new Map([
+      ["r1", mockRikishi("r1", { rank: "ozeki", division: "makuuchi" })],
+    ]);
+    const heya = MockFactory.createHeya("h1", {
+      rikishiIds: ["r1"],
+      koenkaiBand: "none",
+    });
+    const koenkai = MockFactory.createKoenkai("k1", {
+      heyaId: "h1",
+      strengthBand: "none",
+      members: [],
+    });
+    const world = MockFactory.createWorld({
+      week: 20,
+      dayIndexGlobal: 100,
+      heyas: new Map([["h1", heya]]),
+      rikishi: rikishiMap,
+      economy: {
+        sponsorPool: {
+          sponsors,
+          koenkais: new Map([["k1", koenkai]]),
+        },
+      },
+    });
+
+    const impact = adjustKoenkaiBandToPrestige(world);
+    const resolved = resolveImpacts(world, [impact]);
+
+    const updatedKoenkai = assertDefined(
+      resolved.economy.sponsorPool?.koenkais.get("k1"),
+      "koenkai k1"
+    );
+    expect(updatedKoenkai.members.length).toBeGreaterThan(0);
+    for (const member of updatedKoenkai.members) {
+      expect(member.startedAtTick).toBe(20);
+    }
   });
 });

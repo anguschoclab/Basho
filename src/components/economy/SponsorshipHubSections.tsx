@@ -11,27 +11,14 @@ import { Heart, Users, TrendingUp, Award, Crown, Landmark, Calendar } from "luci
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import { SPONSOR_TIER_LABELS } from "@/constants/ui/labels";
+import { SPONSOR_RENEWAL_WINDOW_WEEKS } from "@/constants/engine/time";
+import type { SponsorDigestRow, SponsorUIDigest } from "@/presenters/projections/sponsorProjection";
 
-export interface SponsorData {
-  sponsorId: string;
-  sponsorName: string;
-  tier: string;
-  power: number;
-  monthlyIncome: number;
-  weeksRemaining: number;
-  isExpiringSoon: boolean;
-  loyalty: number;
-  since: number;
-}
-
-export interface SponsorshipData {
-  koenkaiName: string;
-  power: string;
-  activeSponsors: SponsorData[];
-  totalMonthlyIncome: number;
-  expiringCount: number;
-  koenkaiIncome: number;
-}
+// The hub renders the canonical sponsor digest — no parallel structural
+// copy that can drift away from the projection's field semantics.
+export type SponsorData = SponsorDigestRow;
+export type SponsorshipData = SponsorUIDigest;
 
 /** Financial summary — funding total, supporter association, contract risk. */
 export function SponsorSummaryCards({ data }: { data: SponsorshipData }) {
@@ -81,7 +68,7 @@ export function SponsorSummaryCards({ data }: { data: SponsorshipData }) {
             <span className="text-sm font-normal text-muted-foreground">Expiring Soon</span>
           </div>
           <p className="text-[10px] uppercase font-bold text-muted-foreground/60 mt-1">
-            Renewal window opens at 4 weeks remaining
+            Renewal window opens at {SPONSOR_RENEWAL_WINDOW_WEEKS} weeks remaining
           </p>
         </CardContent>
       </Card>
@@ -91,6 +78,10 @@ export function SponsorSummaryCards({ data }: { data: SponsorshipData }) {
 
 /** One benefactor card — name/tier, dues, weeks remaining, loyalty bar. */
 export function SponsorCard({ sponsor }: { sponsor: SponsorData }) {
+  const tierInfo = SPONSOR_TIER_LABELS[sponsor.tier] ?? {
+    label: sponsor.tier,
+    color: "",
+  };
   return (
     <Card className="paper hover:border-primary/40 transition-all group">
       <CardContent className="p-0">
@@ -100,8 +91,11 @@ export function SponsorCard({ sponsor }: { sponsor: SponsorData }) {
               <span className="font-display font-bold text-lg uppercase truncate">
                 {sponsor.sponsorName}
               </span>
-              <Badge variant="secondary" className="text-[10px] font-black uppercase">
-                {sponsor.tier}
+              <Badge
+                variant="secondary"
+                className={cn("text-[10px] font-black uppercase", tierInfo.color)}
+              >
+                {tierInfo.label}
               </Badge>
             </div>
             <div className="flex items-center gap-4 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
@@ -115,15 +109,26 @@ export function SponsorCard({ sponsor }: { sponsor: SponsorData }) {
           </div>
 
           <div className="text-right">
-            <div
-              className={cn(
-                "text-xl font-display font-black",
-                sponsor.isExpiringSoon ? "text-warning" : "text-muted-foreground"
-              )}
-            >
-              {sponsor.weeksRemaining} <span className="text-[10px] uppercase">Weeks</span>
-            </div>
-            <div className="text-[10px] uppercase font-bold opacity-40">Remaining</div>
+            {sponsor.weeksRemaining === null ? (
+              <>
+                <div className="text-sm font-display font-black text-muted-foreground uppercase">
+                  Open-ended
+                </div>
+                <div className="text-[10px] uppercase font-bold opacity-40">No fixed term</div>
+              </>
+            ) : (
+              <>
+                <div
+                  className={cn(
+                    "text-xl font-display font-black",
+                    sponsor.isExpiringSoon ? "text-warning" : "text-muted-foreground"
+                  )}
+                >
+                  {sponsor.weeksRemaining} <span className="text-[10px] uppercase">Weeks</span>
+                </div>
+                <div className="text-[10px] uppercase font-bold opacity-40">Remaining</div>
+              </>
+            )}
           </div>
         </div>
 
@@ -189,24 +194,9 @@ export function SponsorAppealCta() {
         </h3>
         <p className="text-xs text-muted-foreground italic leading-relaxed max-w-2xl font-medium">
           Your stable's **Reputation** creates gravity for regional and national brands.
-          High-prestige rikishi acts as "Flagship Assets", attracting T4 and T5 sponsors who demand
-          absolute loyalty and consistent yūshō contention.
+          High-prestige rikishi acts as "Flagship Assets", attracting Major and Elite sponsors
+          who demand absolute loyalty and consistent yūshō contention.
         </p>
-        <div className="pt-4 flex flex-wrap gap-4">
-          <div className="flex items-center gap-4 border-l border-success/20 pl-4">
-            <div className="flex flex-col">
-              <span className="text-[10px] font-black text-muted-foreground uppercase opacity-50">
-                Market Status
-              </span>
-              <Badge
-                variant="outline"
-                className="border-success/30 text-success text-[10px] font-black"
-              >
-                PRIME VISIBILITY
-              </Badge>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   );

@@ -96,6 +96,56 @@ describe("GlobalCupPage — UI surface", () => {
   });
 });
 
+describe("Global Cup — truthful copy and structure (V22-21)", () => {
+  it("rejects the fabricated day-window schedule copy", () => {
+    // The cup advances one round per weekly off-season tick — there are no
+    // "Day 1 & 2 / Day 3 & 4 / Day 5" windows anywhere in the engine.
+    const sections = readSrcFile("components/economy/GlobalCupSections.tsx");
+    expect(sections).not.toContain("Day 1 & 2");
+    expect(sections).not.toContain("Day 3 & 4");
+    expect(sections).not.toContain("Day 5.");
+    const page = readSrcFile("pages/GlobalCupPage.tsx");
+    expect(page).not.toContain("interim weeks 10-11");
+  });
+
+  it("states the new-year boundary and one-round-per-off-season-week cadence", () => {
+    const page = readSrcFile("pages/GlobalCupPage.tsx");
+    expect(page).toMatch(/new-year boundary/i);
+    expect(page).toMatch(/one round per off-season week/i);
+    const sections = readSrcFile("components/economy/GlobalCupSections.tsx");
+    expect(sections).not.toMatch(/Day \d/);
+  });
+
+  it("uses the correct 世界大相撲 spelling, never the 橲 typo", () => {
+    const sections = readSrcFile("components/economy/GlobalCupSections.tsx");
+    expect(sections).not.toContain("世界大相橲");
+    expect(sections).toContain("世界大相撲");
+  });
+
+  it("does not hardcode the Ryōgoku Kokugikan venue — cup state carries no venue", () => {
+    const sections = readSrcFile("components/economy/GlobalCupSections.tsx");
+    expect(sections).not.toContain("Ryōgoku Kokugikan");
+  });
+
+  it("derives stats-bar match progress from bracket winnerRikishiId resolution", () => {
+    const sections = readSrcFile("components/economy/GlobalCupSections.tsx");
+    expect(sections).toMatch(/winnerRikishiId/);
+    expect(sections).toMatch(/Matches/i);
+  });
+
+  it("projection, page, and widget share the exported viewability predicate", () => {
+    // One definition of "viewable" — active or completed — consumed by all
+    // three surfaces, rather than three independent `isActive` checks that
+    // can drift apart again.
+    const projections = readSrcFile("presenters/projections/globalCupProjections.ts");
+    expect(projections).toContain("export function isGlobalCupViewable");
+    const page = readSrcFile("pages/GlobalCupPage.tsx");
+    expect(page).toContain("isGlobalCupViewable");
+    const widget = readSrcFile("components/dashboard/GlobalCupWidget.tsx");
+    expect(widget).toContain("isGlobalCupViewable");
+  });
+});
+
 describe("RegionalHubPage — UI surface", () => {
   it("renders world circuit regional presence and exhibitions", () => {
     const page = readSrcFile("pages/RegionalHubPage.tsx");

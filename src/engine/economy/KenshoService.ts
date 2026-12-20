@@ -48,6 +48,25 @@ function normalizeRank(rank: string): string {
 }
 
 /**
+ * Canonical kenshō eligibility — the single source of truth consumed by both
+ * the metadata/stakes path (banner draw, envelope count) and the settlement
+ * path (cash/retirement payout). Kenshō is a makuuchi tradition: a bout is
+ * eligible when at least one participant is makuuchi-division — which is what
+ * makes cross-division call-up bouts (jūryō visitor vs makuuchi host) payout-
+ * eligible — and decisive (draws never award envelopes). Orientation
+ * (east/west) and call-up provenance are deliberately not inputs: eligibility
+ * is a property of the bout itself.
+ */
+export function isKenshoEligibleBout(
+  east: Rikishi,
+  west: Rikishi,
+  isDraw: boolean = false
+): boolean {
+  if (isDraw) return false;
+  return east.division === "makuuchi" || west.division === "makuuchi";
+}
+
+/**
  * Determine bout importance based on ranks and context.
  */
 export function determineBoutImportance(

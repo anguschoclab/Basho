@@ -207,3 +207,20 @@ describe("yokozunaAttendants — wiring", () => {
     expect(svc).toContain("tsuyuharaiId");
   });
 });
+
+// ─── Finance forward-projection architecture (V22-17) ───────────────────────
+
+describe("useFinancesData — canonical forward projection (V22-17)", () => {
+  it("evaluates the canonical weekly finance model at least twice (current + W+2 hypothetical)", () => {
+    const hook = readSrcFile("hooks/useFinancesData.ts");
+    const calls = hook.match(/calculateHeyaWeeklyFinances\s*\(/g) ?? [];
+    expect(calls.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("does not hand-code a linear recurrence or zero-clamp the forward points", () => {
+    const hook = readSrcFile("hooks/useFinancesData.ts");
+    expect(hook).not.toMatch(/net\s*\*\s*2/);
+    expect(hook).not.toMatch(/base\s*\+\s*net/);
+    expect(hook).not.toMatch(/Math\.max\(\s*0\s*,/);
+  });
+});

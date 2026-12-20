@@ -10,13 +10,15 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { SPONSOR_TIER_LABELS } from "@/constants/ui/labels";
+import type { SponsorTier } from "@/engine/types/sponsors";
 
 export interface SponsorSatisfactionChartProps {
   sponsors: Array<{
     id: string;
     name: string;
     satisfaction: number; // 0–100
-    tier: string;
+    tier: SponsorTier;
     active: boolean;
   }>;
 }
@@ -30,7 +32,7 @@ function getSatisfactionColor(score: number): string {
 interface TooltipPayloadEntry {
   payload: {
     name: string;
-    tier: string;
+    tier: SponsorTier;
     satisfaction: number;
   };
 }
@@ -44,10 +46,11 @@ function SatisfactionTooltip({
 }) {
   if (!active || !payload?.length) return null;
   const d = payload[0].payload;
+  const tierLabel = SPONSOR_TIER_LABELS[d.tier]?.label ?? d.tier;
   return (
     <div className="rounded-md border bg-popover px-3 py-2 text-sm shadow-md">
       <p className="font-semibold">{d.name}</p>
-      <p className="text-muted-foreground">Tier: {d.tier}</p>
+      <p className="text-muted-foreground">Tier: {tierLabel}</p>
       <p>
         Satisfaction:{" "}
         <span style={{ color: getSatisfactionColor(d.satisfaction) }} className="font-semibold">

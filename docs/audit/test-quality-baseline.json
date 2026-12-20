@@ -7,7 +7,7 @@
   "totals": {
     "assertionAny": 0,
     "assertionNever": 2,
-    "assertionUnknown": 2,
+    "assertionUnknown": 4,
     "unknownDoubleAssertion": 27,
     "anyParameter": 0,
     "anyVariableOrProperty": 0,
@@ -18,11 +18,11 @@
     "nonNullAssertion": 2483,
     "positiveBareToHaveBeenCalled": 0,
     "negativeBareToHaveBeenCalled": 99,
-    "cardinalityOnlyInvocation": 154,
-    "argumentCheckedInvocation": 322,
-    "toBeDefined": 1220,
+    "cardinalityOnlyInvocation": 155,
+    "argumentCheckedInvocation": 323,
+    "toBeDefined": 1221,
     "toBeDefinedRedundantNarrowing": 216,
-    "expectCalls": 19436,
+    "expectCalls": 19588,
     "soleToBeDefinedFile": 0,
     "localFactoryDefinitions": 218
   },
@@ -1827,7 +1827,7 @@
       "argumentCheckedInvocation": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 54,
+      "expectCalls": 58,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -2861,7 +2861,7 @@
       "argumentCheckedInvocation": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 10,
+      "expectCalls": 13,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -3847,11 +3847,11 @@
       "nonNullAssertion": 0,
       "positiveBareToHaveBeenCalled": 0,
       "negativeBareToHaveBeenCalled": 0,
-      "cardinalityOnlyInvocation": 0,
-      "argumentCheckedInvocation": 0,
+      "cardinalityOnlyInvocation": 1,
+      "argumentCheckedInvocation": 1,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 4,
+      "expectCalls": 12,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -5017,7 +5017,7 @@
       "argumentCheckedInvocation": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 4,
+      "expectCalls": 19,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 1
     },
@@ -5039,7 +5039,7 @@
       "argumentCheckedInvocation": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 9,
+      "expectCalls": 11,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -5373,6 +5373,28 @@
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
+    "tests/unit/components/economy/sponsorTierLabels.behavior.test.tsx": {
+      "assertionAny": 0,
+      "assertionNever": 0,
+      "assertionUnknown": 2,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 0,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "toBeDefined": 1,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 14,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
     "tests/unit/components/economy/sponsorTierLabels.test.ts": {
       "assertionAny": 0,
       "assertionNever": 0,
@@ -5391,7 +5413,7 @@
       "argumentCheckedInvocation": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 2,
+      "expectCalls": 7,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -14037,7 +14059,7 @@
       "argumentCheckedInvocation": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 5,
+      "expectCalls": 11,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 1
     },
@@ -14059,7 +14081,7 @@
       "argumentCheckedInvocation": 0,
       "toBeDefined": 2,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 96,
+      "expectCalls": 107,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -14345,7 +14367,7 @@
       "argumentCheckedInvocation": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 13,
+      "expectCalls": 23,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -27281,7 +27303,7 @@
       "argumentCheckedInvocation": 0,
       "toBeDefined": 1,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 10,
+      "expectCalls": 26,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 2
     },
@@ -27458,6 +27480,28 @@
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
       "expectCalls": 19,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
+    "tests/unit/hooks/useSponsorsDerived.test.tsx": {
+      "assertionAny": 0,
+      "assertionNever": 0,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 0,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "toBeDefined": 0,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 18,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
@@ -29287,6 +29331,28 @@
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
+    "tests/unit/presenters/projections/globalCupProjections.test.ts": {
+      "assertionAny": 0,
+      "assertionNever": 0,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 0,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "toBeDefined": 0,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 10,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
     "tests/unit/presenters/projections/governanceProjections.rivalOyakata.test.ts": {
       "assertionAny": 0,
       "assertionNever": 0,
@@ -29352,6 +29418,28 @@
       "expectCalls": 7,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 1
+    },
+    "tests/unit/presenters/projections/sponsorProjection.test.ts": {
+      "assertionAny": 0,
+      "assertionNever": 0,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 0,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "toBeDefined": 0,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 30,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
     },
     "tests/unit/presenters/recapBanzukeRevealProjections.test.ts": {
       "assertionAny": 0,
@@ -30410,5 +30498,5 @@
       "localFactoryDefinitions": 0
     }
   },
-  "generatedAt": "2026-12-20T05:24:23.603Z"
+  "generatedAt": "2026-12-20T05:45:17.651Z"
 }

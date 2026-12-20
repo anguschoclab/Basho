@@ -10,6 +10,7 @@ import { formatYen } from "@/lib/engineUtils";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { getPlayerHeya } from "@/presenters/reads";
 import { SPONSOR_RECRUITMENT_COSTS } from "@/constants/engine/economic";
+import type { SponsorTier } from "@/engine/types/sponsors";
 import { SPONSOR_TIER_LABELS } from "@/constants/ui/labels";
 
 const RECRUITMENT_COSTS: Record<string, number> = SPONSOR_RECRUITMENT_COSTS;
@@ -27,14 +28,14 @@ const SponsorRow = React.memo(
   }: {
     sponsorId: string;
     displayName: string;
-    tier: string;
+    tier: SponsorTier;
     cost: number;
     canAfford: boolean;
     prestigeAffinity: number;
     category: string;
     onRecruit: (id: string) => void;
   }) => {
-    const tierInfo = SPONSOR_TIER_LABELS[tier as keyof typeof SPONSOR_TIER_LABELS] || {
+    const tierInfo = SPONSOR_TIER_LABELS[tier] || {
       label: tier,
       color: "text-muted-foreground",
     };

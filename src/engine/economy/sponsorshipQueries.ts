@@ -180,6 +180,31 @@ export function calculateKoenkaiIncome(strengthBand: KoenkaiBandType): number {
 }
 
 /**
+ * Restore the two-sided membership mirror: every kōenkai membership must
+ * also appear in the owning sponsor's `relationships` array. Organic
+ * recruitment/churn paths maintain both sides as they go, but genesis seats
+ * members directly into freshly created kōenkais — without this pass the
+ * sponsor-side arrays stay empty and every relationship-driven surface
+ * (contracts panel, renewal loop, sponsor income mirror) reads zero backers
+ * for stable that visibly collect kōenkai income.
+ *
+ * Idempotent: keyed by `relId`, so re-running never duplicates entries, and
+ * organically mirrored relationships are left untouched. Mutates the pool in
+ * place — intended for `@world-builder` genesis assembly, not for tick-time
+ * impact resolution.
+ */
+export function mirrorKoenkaiMembershipsIntoSponsors(sponsorPool: SponsorPool): void {
+  for (const koenkai of sponsorPool.koenkais.values()) {
+    for (const member of koenkai.members) {
+      const sponsor = sponsorPool.sponsors.get(member.sponsorId);
+      if (!sponsor) continue;
+      if (sponsor.relationships.some((r) => r.relId === member.relId)) continue;
+      sponsor.relationships.push(member);
+    }
+  }
+}
+
+/**
  * Procedural benefactor selection logic.
  */
 export function selectBenefactor(

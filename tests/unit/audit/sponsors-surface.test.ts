@@ -58,3 +58,16 @@ describe("EconomyPage — sponsor panel surface", () => {
     expect(page).toContain("SponsorsPanel");
   });
 });
+
+describe("SponsorshipHubSections — in-file copy honesty (V22-20)", () => {
+  it("derives renewal-window copy from SPONSOR_RENEWAL_WINDOW_WEEKS, not a hardcoded four weeks", () => {
+    const sections = readSrcFile("components/economy/SponsorshipHubSections.tsx");
+    expect(sections).toContain("SPONSOR_RENEWAL_WINDOW_WEEKS");
+    expect(sections).not.toMatch(/Renewal window opens at 4 weeks/);
+  });
+
+  it("does not render the data-independent PRIME VISIBILITY market-status badge", () => {
+    const sections = readSrcFile("components/economy/SponsorshipHubSections.tsx");
+    expect(sections).not.toContain("PRIME VISIBILITY");
+  });
+});

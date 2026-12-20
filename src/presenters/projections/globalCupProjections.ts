@@ -9,14 +9,28 @@ import type {
   GlobalCupParticipant,
   GlobalCupMatch,
   GlobalCupProjection,
+  GlobalCupState,
 } from "@/engine/types/globalCup";
+
+/**
+ * The single viewability rule for Global Cup surfaces: a cup is viewable
+ * while it is active OR once it has completed. Finalization writes
+ * `isActive: false` together with `phase: "complete"` — the flag means
+ * advancement is finished, not that the finished tournament should vanish.
+ * An inactive non-completed shell (e.g. a registration stub) is not a
+ * viewable tournament. Consumed by the projection, the page, and the widget
+ * so the three surfaces can never drift apart.
+ */
+export function isGlobalCupViewable(cup: GlobalCupState | null | undefined): cup is GlobalCupState {
+  return Boolean(cup && (cup.isActive || cup.phase === "complete"));
+}
 
 /**
  * Project Global Cup data for UI consumption
  */
 export function projectGlobalCup(world: WorldState): GlobalCupProjection | null {
   const cup = world.competition.globalCup;
-  if (!cup || !cup.isActive) return null;
+  if (!isGlobalCupViewable(cup)) return null;
 
   const phaseLabels: Record<string, string> = {
     registration: "Registration Open",

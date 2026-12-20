@@ -9,16 +9,8 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { Coins, HandshakeIcon, Clock, Star } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { SPONSOR_TIER_LABELS } from "@/constants/ui/labels";
 import type { projectSponsorUIDigest } from "@/presenters/uiDigest";
-
-const TIER_LABELS: Record<string, { label: string; color: string }> = {
-  T0: { label: "Local", color: "text-muted-foreground" },
-  T1: { label: "Regional", color: "text-foreground" },
-  T2: { label: "Established", color: "text-west" },
-  T3: { label: "Major", color: "text-primary" },
-  T4: { label: "National", color: "text-gold" },
-  T5: { label: "Prestige", color: "text-gold" },
-};
 
 const SponsorContractItem = React.memo(
   ({
@@ -28,7 +20,7 @@ const SponsorContractItem = React.memo(
     s: NonNullable<ReturnType<typeof projectSponsorUIDigest>>["activeSponsors"][number];
     onRenegotiate: (relId: string, name: string, sponsorId: string) => void;
   }) => {
-    const tierInfo = TIER_LABELS[s.tier] || {
+    const tierInfo = SPONSOR_TIER_LABELS[s.tier] || {
       label: s.tier,
       color: "",
     };

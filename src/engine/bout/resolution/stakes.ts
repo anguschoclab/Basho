@@ -16,6 +16,7 @@ import {
   calculateKenshoEnvelopes,
   assignKenshoBanners,
   determineBoutImportance,
+  isKenshoEligibleBout,
 } from "@/engine/economy/KenshoService";
 import { isYushoContention, isPlayoffScenario } from "@/engine/bout/boutContention";
 import {
@@ -133,8 +134,9 @@ export function applyStakesAndKensho(
     }
 
     // Kensho banners/envelopes are a makuuchi-only tradition — lower-division
-    // bouts and non-decision draws never award envelopes.
-    if ((east.division === "makuuchi" || west.division === "makuuchi") && !result.isDraw) {
+    // bouts and non-decision draws never award envelopes. Eligibility is
+    // shared with the settlement path via isKenshoEligibleBout.
+    if (isKenshoEligibleBout(east, west, result.isDraw)) {
       applyKensho(world, result, winner, importance);
     }
   }

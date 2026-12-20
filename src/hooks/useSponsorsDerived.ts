@@ -3,16 +3,31 @@
  *
  * Derived sponsor data for SponsorsPanel — active relationships,
  * kōenkai membership, churned sponsors, and tier distribution.
+ *
+ * Contract-time semantics (V22-20): `endsAtTick` is a week counter. A
+ * relationship is active when it is open-ended (no end date) or its end week
+ * is still in the future — a freshly renewed contract must not vanish from
+ * the active list. Only an end week at or before the current week is ended.
+ * Churn removes the relationship entirely, so departed sponsors are surfaced
+ * through the canonical `departedHeyaId`/`departedAtTick` metadata as well.
+ * The kōenkai is keyed by its own `koenkaiId` — reached through
+ * `heya.koenkaiId` — never by heya id.
  */
 
 import { useMemo } from "react";
-import type { Sponsor, SponsorRelationship, SponsorTier, Koenkai } from "@/engine/types/sponsors";
+import type {
+  Sponsor,
+  SponsorRelationship,
+  SponsorRole,
+  SponsorTier,
+  Koenkai,
+} from "@/engine/types/sponsors";
 import type { WorldState } from "@/presenters/uiDigest";
 
 /** Defines the structure for sponsor view. */
 export interface SponsorView {
   sponsor: Sponsor;
-  role: string;
+  role: SponsorRole;
   strength: number;
 }
 
@@ -28,6 +43,7 @@ export function useSponsorsDerived(world: WorldState | null, playerHeyaId: strin
     }
 
     const pool = world.economy.sponsorPool;
+    const currentWeek = world.week ?? 0;
 
     const active: SponsorView[] = [];
     const lost: Sponsor[] = [];
@@ -38,14 +54,12 @@ export function useSponsorsDerived(world: WorldState | null, playerHeyaId: strin
       let hasEnded = false;
 
       for (const r of sponsor.relationships) {
-        if (r.targetId === playerHeyaId && r.targetType === "heya") {
-          if (!r.endsAtTick) {
-            if (!activeBest || r.strength > activeBest.strength) {
-              activeBest = r;
-            }
-          } else {
-            hasEnded = true;
-          }
+        if (r.targetId !== playerHeyaId || r.targetType !== "heya") continue;
+        const isEnded = r.endsAtTick !== undefined && r.endsAtTick <= currentWeek;
+        if (isEnded) {
+          hasEnded = true;
+        } else if (!activeBest || r.strength > activeBest.strength) {
+          activeBest = r;
         }
       }
 
@@ -53,6 +67,10 @@ export function useSponsorsDerived(world: WorldState | null, playerHeyaId: strin
         active.push({ sponsor, role: activeBest.role, strength: activeBest.strength });
         tiers[sponsor.tier] = (tiers[sponsor.tier] || 0) + 1;
       } else if (hasEnded) {
+        lost.push(sponsor);
+      } else if (sponsor.departedHeyaId === playerHeyaId) {
+        // Churn removes the relationship itself — the canonical departure
+        // memory is the only place a churned sponsor can be surfaced from.
         lost.push(sponsor);
       }
     }
@@ -66,7 +84,13 @@ export function useSponsorsDerived(world: WorldState | null, playerHeyaId: strin
       return b.strength - a.strength;
     });
 
-    const koe = pool.koenkais?.get(playerHeyaId) ?? null;
+    // Most recent departures first when the departure tick is recorded.
+    lost.sort((a, b) => (b.departedAtTick ?? 0) - (a.departedAtTick ?? 0));
+
+    // Canonical key path: the koenkais map is keyed by koenkaiId, reached
+    // through the owning heya — never by heya id directly.
+    const koenkaiId = world.heyas.get(playerHeyaId)?.koenkaiId;
+    const koe = (koenkaiId ? pool.koenkais?.get(koenkaiId) : undefined) ?? null;
 
     return { activeSponsors: active, koenkai: koe, churned: lost.slice(0, 5), tierSummary: tiers };
   }, [world, playerHeyaId]);

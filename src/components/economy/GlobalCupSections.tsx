@@ -5,7 +5,7 @@
  * participants grid, event feed, bracket, and champion banner.
  */
 
-import { Trophy, Users, Calendar, MapPin, BarChart3 } from "lucide-react";
+import { Trophy, Users, Calendar, BarChart3 } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-shell/index";
 import { GlobalCupBracket } from "@/components/economy/GlobalCupBracket";
 import { GlobalCupParticipantCard } from "@/components/economy/GlobalCupParticipant";
@@ -29,15 +29,16 @@ const CUP_PHASE_LABELS: Record<string, { label: string; description: string }> =
   },
   quarterfinals: {
     label: "Quarterfinals",
-    description: "Eight rikishi compete in single elimination. Day 1 & 2.",
+    description:
+      "Eight rikishi compete in single elimination, played one round per off-season week.",
   },
   semifinals: {
     label: "Semifinals",
-    description: "The four victors face off for a place in the final. Day 3 & 4.",
+    description: "The four victors face off for a place in the final.",
   },
   finale: {
     label: "Finale",
-    description: "The championship match. Day 5.",
+    description: "The championship match.",
   },
   complete: {
     label: "Tournament Complete",
@@ -69,7 +70,7 @@ export function CupHero({ cup }: { cup: GlobalCupState }) {
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <PageHeader
           eyebrow="GLOBAL CUP"
-          title="世界大相橲"
+          title="世界大相撲"
           lede={`Worlds Exhibition · Year ${cup.year}`}
         />
         <div className="flex items-center gap-6">
@@ -85,8 +86,11 @@ export function CupHero({ cup }: { cup: GlobalCupState }) {
   );
 }
 
-/** Stats bar — participants, week, venue. */
+/** Stats bar — participants, tournament year, bracket progress. */
 export function CupStatsBar({ cup }: { cup: GlobalCupState }) {
+  // Bracket-derived progress: a match is complete once its winner is known.
+  const completedMatches = cup.bracket.filter((m) => m.winnerRikishiId).length;
+  const totalMatches = cup.bracket.length;
   return (
     <div className="grid grid-cols-3 gap-4">
       <div className="p-4 rounded-lg bg-card border border-border">
@@ -99,16 +103,19 @@ export function CupStatsBar({ cup }: { cup: GlobalCupState }) {
       <div className="p-4 rounded-lg bg-card border border-border">
         <div className="flex items-center gap-2 text-muted-foreground">
           <Calendar className="h-4 w-4" />
-          <span className="text-[10px] font-mono uppercase">Week</span>
+          <span className="text-[10px] font-mono uppercase">Year</span>
         </div>
-        <div className="text-2xl font-mono tabular-nums font-bold">{cup.startedAtWeek}</div>
+        <div className="text-2xl font-mono tabular-nums font-bold">{cup.year}</div>
       </div>
       <div className="p-4 rounded-lg bg-card border border-border">
         <div className="flex items-center gap-2 text-muted-foreground">
-          <MapPin className="h-4 w-4" />
-          <span className="text-[10px] font-mono uppercase">Location</span>
+          <Trophy className="h-4 w-4" />
+          <span className="text-[10px] font-mono uppercase">Matches</span>
         </div>
-        <div className="text-lg font-bold">Ryōgoku Kokugikan</div>
+        <div className="text-2xl font-mono tabular-nums font-bold">
+          {completedMatches}
+          <span className="text-sm text-muted-foreground">/{totalMatches} complete</span>
+        </div>
       </div>
     </div>
   );

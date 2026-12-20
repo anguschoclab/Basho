@@ -12,6 +12,7 @@ import { RikishiIdentityLink } from "@/components/shared/RikishiEntityLink";
 import { resolveAvatar, rikishiStageInput } from "@/presenters/projections/avatarProjections";
 import { BaseWidget } from "@/components/dashboard/BaseWidget";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { isGlobalCupViewable } from "@/presenters/projections/globalCupProjections";
 
 export function GlobalCupWidget() {
   const navigate = useNavigate();
@@ -21,7 +22,7 @@ export function GlobalCupWidget() {
   const cup = world?.competition.globalCup;
 
   const content = useMemo(() => {
-    if (!cup || !cup.isActive) {
+    if (!isGlobalCupViewable(cup)) {
       return (
         <EmptyState
           icon={Trophy}

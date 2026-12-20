@@ -10,7 +10,7 @@ import { RNGRegistry } from "@/engine/core/RNGRegistry";
 import type { WorldState } from "@/engine/types/world";
 import type { BoutResult, MatchSchedule } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { calculateKenshoEnvelopes } from "@/engine/economy/KenshoService";
+import { calculateKenshoEnvelopes, isKenshoEligibleBout } from "@/engine/economy/KenshoService";
 import {
   KENSHO_AMOUNT_PER_ENVELOPE,
   KENSHO_SPLIT,
@@ -47,8 +47,10 @@ export function onBoutResolvedEconomics(
   const { result, east, west } = context;
   const builder = createImpactBuilder("onBoutResolvedEconomics");
 
-  // Only Makuuchi decisive bouts award Kensho envelopes
-  if (east.division !== "makuuchi" || result.isDraw) return builder.build();
+  // Only decisive bouts with a makuuchi participant award Kensho envelopes —
+  // cross-division call-up bouts qualify regardless of which side the
+  // makuuchi rikishi occupies. Shared with the metadata/stakes path.
+  if (!isKenshoEligibleBout(east, west, result.isDraw)) return builder.build();
 
   const winner = result.winner === "east" ? east : west;
   const winnerHeya = getHeya(world, winner.heyaId);

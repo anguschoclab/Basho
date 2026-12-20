@@ -22,6 +22,7 @@ import { WorldState } from "@/engine/types/world";
 import * as talentpool from "@/engine/generation/TalentPoolService";
 import { generateInitialSponsorPool } from "@/engine/generation/SponsorGenerator";
 import { createKoenkai } from "@/engine/economy/SponsorshipService";
+import { mirrorKoenkaiMembershipsIntoSponsors } from "@/engine/economy/sponsorshipQueries";
 import { generateHeyaBrandIdentities } from "@/engine/keshoMawashi/HeyaBrandGenerator";
 import type { BashoName, BashoState } from "@/engine/types/basho";
 import type { Faction, IchimonName } from "@/engine/types/economy";
@@ -166,13 +167,17 @@ export function generateInitialWorld(seed: string): WorldState {
         world.economy.sponsorPool,
         heya.prestigeBand ?? "modest",
         worldRng,
-        world.dayIndexGlobal
+        world.week
       );
       world.economy.sponsorPool.koenkais.set(koenkai.koenkaiId, koenkai); // @world-builder
       // Link heya to koenkai
       heya.koenkaiId = koenkai.koenkaiId; // @world-builder
       heya.koenkaiBand = koenkai.strengthBand; // @world-builder
     }
+    // Genesis seats members directly into the fresh kōenkais — mirror them
+    // into the owning sponsors' relationship arrays so the two-sided
+    // invariant the organic paths maintain holds from day zero.
+    mirrorKoenkaiMembershipsIntoSponsors(world.economy.sponsorPool); // @world-builder
   }
 
   // Initialize and populate talent pools — ensureTalentPoolState is pure, so

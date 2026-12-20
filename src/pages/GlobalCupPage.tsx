@@ -8,7 +8,7 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { TOURNAMENT_TABS } from "@/constants/ui/navigation";
 import { useGame } from "@/state/game/useGame";
 import { Trophy } from "lucide-react";
-import { projectGlobalCup } from "@/presenters/projections/globalCupProjections";
+import { projectGlobalCup, isGlobalCupViewable } from "@/presenters/projections/globalCupProjections";
 import {
   CupHero,
   CupStatsBar,
@@ -24,7 +24,7 @@ export default function GlobalCupPage() {
   const world = state.world;
   const cup = world?.competition.globalCup;
 
-  if (!cup || !cup.isActive) {
+  if (!world || !isGlobalCupViewable(cup)) {
     return (
       <AppLayout pageTitle="Global Cup" subNavTabs={TOURNAMENT_TABS} activeSubTab="global-cup">
         <title>Global Cup | Basho</title>
@@ -34,8 +34,9 @@ export default function GlobalCupPage() {
           <h1 className="text-3xl font-display font-bold">世界大相撲</h1>
           <p className="text-xl text-muted-foreground">Worlds Exhibition</p>
           <p className="text-sm text-muted-foreground max-w-md">
-            The Global Cup will be held during interim weeks 10-11 each year. The top 6 JSA rikishi
-            face 2 international challengers in a single elimination tournament.
+            The next Global Cup begins at the new-year boundary, when a full eight-entrant field
+            is assembled: the top 6 JSA rikishi face 2 international challengers in a
+            single-elimination tournament, resolving one round per off-season week.
           </p>
         </div>
       </AppLayout>
