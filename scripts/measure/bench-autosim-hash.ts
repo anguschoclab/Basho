@@ -32,15 +32,12 @@ if (clone.narrative?.events) {
 if (clone.events) delete clone.events;
 const stripped = JSON.stringify(clone);
 // event-canonical: same stream with position-dependent ids stripped
-type EvRecord = Record<string, unknown> & { id?: string; causalEventId?: string };
-const narr = (result.finalWorld as { narrative?: { events?: { log?: EvRecord[] } } }).narrative;
-const evts = (narr?.events?.log ?? []).map((e) => {
+const evts = (result.finalWorld.narrative?.events?.log ?? []).map((e) => {
   const { id: _id, causalEventId: _cid, ...rest } = e;
   return rest;
 });
 const evCanon = JSON.stringify(evts);
-const rsNarr = (result.finalWorld as { narrative?: { rivalriesState?: { pairs?: Record<string, unknown> } } }).narrative;
-const pairs = rsNarr?.rivalriesState?.pairs ?? {};
+const pairs = result.finalWorld.narrative?.rivalriesState?.pairs ?? {};
 console.log(`wall: ${wall.toFixed(1)}s`);
 console.log(`hash-full:     ${createHash("sha256").update(full).digest("hex").slice(0, 32)}  bytes=${full.length}`);
 console.log(`hash-noevents: ${createHash("sha256").update(stripped).digest("hex").slice(0, 32)}`);
