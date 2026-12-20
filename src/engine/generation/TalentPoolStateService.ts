@@ -104,6 +104,10 @@ export function refreshAllPools(world: WorldState): StateImpact {
   const poolTypes: TalentPoolType[] = ["high_school", "university", "foreign"];
   poolTypes.forEach((pt) => {
     const pool = { ...nextPools[pt] };
+    // Stamp the refresh: the fortnightly cadence measures elapsed weeks from
+    // this field, so every actual refresh must write it — an unstamped
+    // refresh re-fires on the very next weekly tick.
+    if (world.week != null) pool.lastRefreshWeek = world.week;
     // Fill until the hidden reserve cap
     const currentCount = pool.candidatesVisible.length + pool.candidatesHidden.length;
     const toGenerate = pool.hiddenReserveCap - currentCount;
@@ -229,6 +233,11 @@ export function tickTalentPoolYear(world: WorldState): StateImpact {
       nextCandidates[id] = candidate;
       pool.candidatesHidden = [...pool.candidatesHidden, id];
     }
+
+    // The yearly refill replenishes the hidden reserves — stamp it so the
+    // fortnightly cadence measures its elapsed weeks from here instead of
+    // double-filling on the next weekly tick.
+    if (world.week != null) pool.lastRefreshWeek = world.week;
 
     nextPools[poolType] = pool;
   }

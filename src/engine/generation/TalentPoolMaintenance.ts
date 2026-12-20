@@ -16,7 +16,7 @@ import {
 import { NEW_APPRENTICE_MAX_AGE } from "@/constants/engine/recruitment";
 import { INTAKE_DIAG } from "@/engine/generation/TalentPoolNPCRecruitment";
 import { warn } from "@/engine/utils/Logger";
-import type { TalentPoolState, TalentPoolType } from "@/engine/types/talent";
+import type { TalentPoolState, TalentPoolType, TalentPoolWorldState } from "@/engine/types/talent";
 
 /** Phases 3+4 of the weekly tick — passive discovery reveal plus the
  * emergency demographic floor. Returns the updated pools record. */
@@ -77,6 +77,48 @@ function revealHiddenCandidates(
   return nextPools;
 }
 
+const POOL_TYPES: readonly TalentPoolType[] = ["high_school", "university", "foreign"];
+
+/**
+ * Fortnightly pool refresh decision — returns the refreshed pool state when
+ * the refresh fires, the input state unchanged otherwise.
+ *
+ * The cadence keys on ELAPSED WEEKS since the last refresh, never the
+ * absolute calendar. The weekly tick is a rolling cadence: halted days
+ * (blocking decisions/crises) still consume dayIndexGlobal while the weekly
+ * counter holds at threshold, so an absolute `dayIndex % 14` gate
+ * permanently misaligns after a single halt-displaced gate — the refresh
+ * can never fire again and the recruitment pipeline silently dies (observed
+ * e2e: pools empty forever, world frozen at the senshuraku wall). Week
+ * rolls are 1:1 with weekly-pipeline runs (the counter cannot cross the
+ * threshold twice without running the pipeline), so elapsed-weeks fires
+ * exactly every second pipeline run however far the gate drifts. In
+ * pristine halt-free play this is behavior-identical to the legacy gate:
+ * genesis stamps lastRefreshWeek at week 1, so the first refresh lands on
+ * the week-3 tick — the same day-14 gate as before.
+ *
+ * Self-heal: a fully drained pipeline at week >= 3 is pathological — the
+ * cadence guarantee means only consumption/withdrawal can empty it — so it
+ * reseeds immediately rather than waiting out the fortnight. The week gate
+ * keeps the virgin pre-first-refresh pipeline on the legacy week-3 seeding
+ * exactly (firing earlier would shift the entire refresh stream off the
+ * legacy odd-week parity in halt-free play).
+ */
+function refreshPoolsIfDue(world: WorldState, tp: TalentPoolWorldState): TalentPoolWorldState {
+  const week = world.week ?? 0;
+  const refreshDue = POOL_TYPES.some((pt) => week - (tp.pools[pt]?.lastRefreshWeek ?? 0) >= 2);
+  const pipelineEmpty = POOL_TYPES.every(
+    (pt) =>
+      (tp.pools[pt]?.candidatesHidden?.length ?? 0) +
+        (tp.pools[pt]?.candidatesVisible?.length ?? 0) ===
+      0
+  );
+  if (!refreshDue && !(pipelineEmpty && week >= 3)) return tp;
+  const refreshImpact = refreshAllPools(world);
+  const refreshedTp = refreshImpact.recruitmentUpdates?.talentPool;
+  return refreshedTp ? (refreshedTp as TalentPoolWorldState) : tp;
+}
+
 /**
  * Weekly maintenance for the talent pool.
  * Returns StateImpact describing maintenance results instead of mutating directly.
@@ -87,15 +129,7 @@ export function tickWeekTalentPool(world: WorldState): StateImpact {
   // 0. Periodic pool refresh — every 2 weeks, BEFORE discovery so the hidden
   //    pool is replenished before we reveal candidates. Must run before
   //    discovery so discovery sees the refreshed hidden pool.
-  const dayIndex = world.dayIndexGlobal ?? 0;
-  let tp = ensureTalentPoolState(world);
-  if (dayIndex > 0 && dayIndex % 14 === 0) {
-    const refreshImpact = refreshAllPools(world);
-    const refreshedTp = refreshImpact.recruitmentUpdates?.talentPool;
-    if (refreshedTp) {
-      tp = refreshedTp as typeof tp;
-    }
-  }
+  const tp = refreshPoolsIfDue(world, ensureTalentPoolState(world));
 
   let nextCandidates = { ...tp.candidates };
   const nextScouting = { ...(tp.playerScouting || {}) };

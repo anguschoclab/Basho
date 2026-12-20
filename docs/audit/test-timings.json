@@ -116,9 +116,9 @@
       ]
     },
     "fast": {
-      "totalDurationMs": 70067,
-      "fileCount": 1337,
-      "testCount": 12336,
+      "totalDurationMs": 77167,
+      "fileCount": 1340,
+      "testCount": 12347,
       "files": [
         {
           "file": "tests/unit/meta/testQualityRatchet.test.ts",
@@ -6804,6 +6804,21 @@
           "file": "tests/unit/engine/worker/worker.digest.test.ts",
           "testCount": 2,
           "durationMs": 3
+        },
+        {
+          "file": "tests/unit/engine/generation/talentPoolCadence.test.ts",
+          "testCount": 7,
+          "durationMs": 100
+        },
+        {
+          "file": "tests/unit/engine/generation/worldFactoryGenesisPools.test.ts",
+          "testCount": 3,
+          "durationMs": 200
+        },
+        {
+          "file": "tests/unit/engine/tick/talentPoolHaltRegression.test.ts",
+          "testCount": 1,
+          "durationMs": 6800
         }
       ]
     },
