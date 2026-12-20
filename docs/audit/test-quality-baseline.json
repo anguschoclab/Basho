@@ -22,7 +22,7 @@
     "argumentCheckedInvocation": 323,
     "toBeDefined": 1222,
     "toBeDefinedRedundantNarrowing": 217,
-    "expectCalls": 19756,
+    "expectCalls": 19754,
     "soleToBeDefinedFile": 0,
     "localFactoryDefinitions": 218
   },
@@ -265,7 +265,7 @@
       "argumentCheckedInvocation": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 42,
+      "expectCalls": 40,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },

@@ -10,6 +10,13 @@ declare global {
     __BASHO_WORLD__?: import("../../src/engine/types/world").WorldState;
     /** Debug handle: the zustand game store. */
     __BASHO_STORE__?: typeof import("../../src/state/stores/gameStore").useGameStore;
+    /** Debug handle: the canonical updateWorld + syncWorld pair from GameContext —
+     *  graft world edits through this (uiWorldRevision → LOAD_WORLD sync machine)
+     *  instead of posting raw clientRevision:0 loads to the worker. */
+    __BASHO_GAME_ACTIONS__?: {
+      updateWorld: (world: import("../../src/engine/types/world").WorldState) => void;
+      syncWorld: () => void;
+    };
     /** Console/pageerror rejections captured by e2e harnesses. */
     __REJECTIONS__?: string[];
   }
@@ -531,6 +538,121 @@ export async function finalizeRecap(page: Page): Promise<void> {
     }
   }
   await page.waitForURL("**/dashboard", { timeout: 10_000 });
+}
+
+/**
+ * Wait until the UI↔worker synchronization machine is fully idle and
+ * converged:
+ *   - no command executing in the worker (`workerBusy` false)
+ *   - no queued tick intent (`tickQueued` false)
+ *   - no delivered-but-unapplied worker world (`workerUpdatePending` false)
+ *   - no LOAD_WORLD posted-but-unacknowledged (`syncInFlightRevision` null)
+ *   - every UI-authored world revision acknowledged by the worker
+ *     (`acknowledgedRevision >= localRevision` — the two copies agree)
+ *
+ * The bare `workerBusy` probe misses the windows where the world is
+ * mid-sync: a LOAD_WORLD can sit deferred behind a finishing tick, or a
+ * delivered worker world can wait uncommitted in the React tree — states
+ * where acting on `window.__BASHO_WORLD__` reads a copy the worker is about
+ * to clobber (or has already moved past). Any harness action that grafts
+ * world state, posts commands, or reads decision/crisis state must gate on
+ * this predicate first — at full convergence the live world handle IS the
+ * worker's world, so plain reads are safe afterwards.
+ */
+export async function waitForWorkerIdle(
+  page: Page,
+  opts: { timeout?: number; minLocalRevision?: number } = {}
+): Promise<void> {
+  const { timeout = 90_000, minLocalRevision } = opts;
+  await page.waitForFunction(
+    (minRev) => {
+      const ws = window.__BASHO_STORE__?.getState?.().worldSync as
+        | {
+            workerBusy?: boolean;
+            tickQueued?: boolean;
+            workerUpdatePending?: boolean;
+            syncInFlightRevision?: number | null;
+            acknowledgedRevision?: number;
+            localRevision?: number;
+          }
+        | undefined;
+      if (!ws) return false;
+      // Registration gate for graft callers: updateWorld/syncWorld dispatches
+      // commit through React asynchronously, so a machine read immediately
+      // after grafting can show the pre-graft revision and pass vacuously.
+      // Requiring localRevision to reach the post-graft value proves the
+      // dispatch registered before convergence is evaluated.
+      if (minRev != null && (ws.localRevision ?? 0) < minRev) return false;
+      return (
+        !ws.workerBusy &&
+        !ws.tickQueued &&
+        !ws.workerUpdatePending &&
+        (ws.syncInFlightRevision ?? null) === null &&
+        (ws.acknowledgedRevision ?? 0) >= (ws.localRevision ?? 0)
+      );
+    },
+    minLocalRevision,
+    { timeout }
+  );
+}
+
+/**
+ * Post a worker command with idle-before/idle-after guarantees: waits for
+ * full machine convergence before sending (so the command cannot be dropped
+ * by a pending tick) and again after sending. For tick commands
+ * (TICK_DAY/TICK_MULTIPLE_DAYS/GO_ON_HOLIDAY) the idle-after wait spans the
+ * whole execution — the machine's workerBusy facet arms synchronously inside
+ * sendCommand. For non-tick commands (RESOLVE_LOOP_DECISION, HIRE_STAFF, …)
+ * execution never arms workerBusy, so the idle-after wait only proves machine
+ * convergence, not application — callers must observe the mutation through a
+ * semantic predicate on the world (e.g. the decision leaving the queue),
+ * exactly as the canonical UI does. Returns the command acceptance — `false`
+ * means the store dropped it despite the idle gate, which the caller should
+ * surface rather than retry blindly.
+ */
+export async function sendWorkerCommand(
+  page: Page,
+  command: import("../../src/engine/worker/types").EngineCommand,
+  timeout = 90_000
+): Promise<boolean> {
+  await waitForWorkerIdle(page, { timeout });
+  const accepted = await page.evaluate(
+    (cmd) =>
+      window.__BASHO_STORE__?.getState?.().sendCommand?.(cmd) as boolean | undefined,
+    command
+  );
+  if (accepted === false) return false;
+  await waitForWorkerIdle(page, { timeout });
+  return accepted ?? false;
+}
+
+/**
+ * Resolve blocking loop-decision crises through the canonical command
+ * channel rather than the CrisisModal DOM. A blocking loop decision
+ * surfaces as `pendingCrisis` with type "loop_decision" whose id IS the
+ * decision id — resolving it via RESOLVE_LOOP_DECISION clears the world
+ * state, so the modal unmounts as a consequence instead of needing a fragile
+ * click through its scrim/animation states. Reads the worker-backed copy
+ * (the worker owns the queue). Resolutions are non-tick commands and worker
+ * FIFO preserves their order ahead of any tick posted after them. Returns
+ * the number of resolutions posted.
+ */
+export async function resolveLoopDecisionCrises(page: Page): Promise<number> {
+  const pending = await page.evaluate(() => {
+    const ww = window.__BASHO_STORE__?.getState?.().workerWorld;
+    const crisis = ww?.decisions?.pendingCrisis;
+    if (!crisis || crisis.type !== "loop_decision" || !crisis.id) return null;
+    const opt = crisis.options?.[0]?.id;
+    if (!opt) return null;
+    return { id: crisis.id, opt };
+  });
+  if (!pending) return 0;
+  await sendWorkerCommand(page, {
+    type: "RESOLVE_LOOP_DECISION",
+    decisionId: pending.id,
+    optionId: pending.opt,
+  });
+  return 1;
 }
 
 /** Advance the interim simulation by `days` via the calendar Day button. */

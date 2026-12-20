@@ -3,7 +3,9 @@ import {
   createNewGame,
   dismissOnboardingTour,
   resolveCrisisIfPresent,
+  resolveLoopDecisionCrises,
   setWorldSeed,
+  waitForWorkerIdle,
 } from "./helpers";
 import type { WorldState } from "@/engine/types/world";
 import type { useGameStore } from "@/state/stores/gameStore";
@@ -85,12 +87,11 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
   await createNewGame(page);
   await dismissOnboardingTour(page);
 
-  // A fresh world has no hired staff, and its talent pools are EMPTY —
-  // candidates only exist once the fortnightly refresh runs inside
-  // tickWeekTalentPool (refreshAllPools fires when dayIndex > 0 &&
-  // dayIndex % 14 === 0). SCOUT_POOL on an empty hidden reserve is a silent
-  // no-op, so the sim must first advance ~2 weeks through the canonical
-  // worker command path before prospects can exist at all.
+  // A fresh world has no hired staff. Its talent pools ARE seeded at genesis
+  // (hidden reserves filled at world creation, a small visible window opened
+  // by the genesis passive-discovery tick), but the spec still advances the
+  // sim through the canonical worker command path so the world matures a
+  // little beyond creation before the search surface is exercised.
   // (commands → resolveImpacts → syncAndDigest → __BASHO_WORLD__ refresh.)
 
   // 1. Mint a scout through HIRE_STAFF — also lifts the scoutMult that
@@ -118,16 +119,14 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
   //    discovery populate the talent pools. TICK_MULTIPLE_DAYS halts early
   //    on required decisions/major same-week events (shouldHaltAdvance), so
   //    drive it in a retry loop that clears blocking decisions first.
-  //    sendCommand drops EVERY command while pendingTick is set — including
-  //    RESOLVE_LOOP_DECISION — so each phase must wait for a strictly idle
-  //    store before sending. Iterate on world-age, not round count: a halted
-  //    chunk may only advance a day or two.
-  const idle = (ms = 120000) =>
-    page.waitForFunction(
-      () =>
-        !window.__BASHO_STORE__?.getState?.().worldSync?.workerBusy,
-      { timeout: ms }
-    );
+  //    sendCommand drops EVERY command while a tick is in flight — including
+  //    RESOLVE_LOOP_DECISION — so each round gates on the full idle predicate
+  //    (waitForWorkerIdle: no tick, no queued tick, no in-flight sync, no
+  //    unapplied worker world, revisions converged) before sending. Iterate
+  //    on world-age, not round count: a halted chunk may only advance a day
+  //    or two. Decision reads come from workerWorld — the worker's own copy,
+  //    which mints them first; the UI world can lag a sync behind it.
+  const idle = (ms = 120000) => waitForWorkerIdle(page, { timeout: ms });
   const poolSnap = () =>
     page.evaluate(() => {
       const w = window.__BASHO_WORLD__;
@@ -156,11 +155,11 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
     await idle();
     await resolveCrisisIfPresent(page);
     await page.evaluate(() => {
-      const w = window.__BASHO_WORLD__;
+      const ww = window.__BASHO_STORE__?.getState?.().workerWorld;
       const store = window.__BASHO_STORE__;
       const send = store?.getState?.().sendCommand;
       send?.({ type: "RESUME_SIM" });
-      for (const d of w?.decisions?.pendingDecisions ?? []) {
+      for (const d of ww?.decisions?.pendingDecisions ?? []) {
         if (d?.required && d?.options?.[0]?.id) {
           send?.({
             type: "RESOLVE_LOOP_DECISION",
@@ -170,8 +169,8 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
         }
       }
     });
-    // Resolutions post non-tick world updates — still idle — then tick and
-    // drain it fully before the next round's sends.
+    // Worker FIFO ordering guarantees the resolutions execute before the
+    // tick posted after them — no need to observe their application first.
     await idle();
     await page.evaluate(() => {
       const store = window.__BASHO_STORE__;
@@ -207,16 +206,22 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
   // Scandal" narrative crisis). Resolve whatever is pending — modals
   // first, then any required decisions — before any UI interaction.
   for (let i = 0; i < 3; i++) {
-    if (!(await resolveCrisisIfPresent(page))) break;
+    const viaCommand = await resolveLoopDecisionCrises(page);
+    const viaDom = await resolveCrisisIfPresent(page);
+    if (!viaCommand && !viaDom) break;
   }
+  await idle();
   const sentResolutions = await page.evaluate(() => {
-    const w = window.__BASHO_WORLD__;
+    // Decision reads come from the worker-backed copy — the worker mints and
+    // owns the queue; the UI world can lag a sync behind it and would either
+    // re-resolve ids the worker already cleared or miss freshly minted ones.
+    const ww = window.__BASHO_STORE__?.getState?.().workerWorld;
     const store = window.__BASHO_STORE__;
     const send = store?.getState?.().sendCommand;
     const beforeVer = store?.getState?.().worldVersion ?? 0;
     let sent = 0;
     send?.({ type: "RESUME_SIM" });
-    for (const d of w?.decisions?.pendingDecisions ?? []) {
+    for (const d of ww?.decisions?.pendingDecisions ?? []) {
       if (d?.required && d?.options?.[0]?.id) {
         send?.({
           type: "RESOLVE_LOOP_DECISION",
@@ -232,8 +237,8 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
     await page.waitForFunction(
       (prevVer: number) => {
         const st = window.__BASHO_STORE__?.getState?.();
-        const w = window.__BASHO_WORLD__;
-        const reqLeft = (w?.decisions?.pendingDecisions ?? []).filter((d) => d?.required).length;
+        const ww = st?.workerWorld;
+        const reqLeft = (ww?.decisions?.pendingDecisions ?? []).filter((d) => d?.required).length;
         return (st?.worldVersion ?? 0) > prevVer && !st?.worldSync?.workerBusy && reqLeft === 0;
       },
       sentResolutions.beforeVer,
@@ -253,20 +258,15 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
   //    So reuse a real generated candidate, mark it public, and park it in
   //    the ungated high_school visible list — exercising the real search
   //    projection + deep-link rather than the recruitment lifecycle.
-  //    onWorldUpdated is the worker→context sync bridge (same callback
-  //    syncWorld invokes); LOAD_WORLD keeps the worker copy consistent.
   //
-  //    Hard requirement: no tick may be in flight. sendCommand drops
-  //    LOAD_WORLD while pendingTick is set — the main-thread graft then
-  //    gets clobbered when the in-flight tick completes and syncs the
-  //    worker's pre-graft world (the intermittent 10s waitForFunction
-  //    timeout this sequence used to hit). The advance loop above exits
-  //    its pendingTick wait via .catch, so idle is not guaranteed here.
-  await page.waitForFunction(
-    () =>
-      !window.__BASHO_STORE__?.getState?.().worldSync?.workerBusy,
-    { timeout: 90000 }
-  );
+  //    The graft rides the canonical uiWorldRevision → LOAD_WORLD sync path
+  //    (updateWorld + syncWorld from the GameContext debug bridge): the sync
+  //    machine owns deferral/retry behind any in-flight tick, so the worker
+  //    cannot clobber the graft with a pre-graft world the way a raw
+  //    clientRevision:0 LOAD_WORLD could be dropped mid-tick. The full idle
+  //    predicate (not just workerBusy) guarantees no sync is in flight or
+  //    uncommitted when the graft reads the world.
+  await waitForWorkerIdle(page);
   const grafted = await page.evaluate(() => {
     const w = window.__BASHO_WORLD__;
     const store = window.__BASHO_STORE__;
@@ -324,21 +324,25 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
         },
       },
     };
-    store?.getState?.().onWorldUpdated?.(patched);
-    // sendCommand returns false when dropped (tick in progress) — surface
-    // it at the graft rather than timing out downstream on a world the
-    // worker never received.
-    const accepted = store
-      ?.getState?.()
-      .sendCommand?.({ type: "LOAD_WORLD", clientRevision: 0, world: patched });
-    return { cid, accepted };
+    // Canonical sync path: updateWorld commits the graft into the reducer
+    // (bumping uiWorldRevision), syncWorld triggers the machine-driven
+    // LOAD_WORLD — deferred/retried automatically if a tick is in flight,
+    // unlike a raw clientRevision:0 post that sendCommand would drop.
+    const preRev = store?.getState?.().worldSync?.localRevision ?? 0;
+    const actions = window.__BASHO_GAME_ACTIONS__;
+    if (!actions) return null;
+    actions.updateWorld(patched);
+    actions.syncWorld();
+    return { cid, preRev };
   });
   expect(grafted, "a generated candidate exists to graft").toBeTruthy();
-  expect(
-    (grafted as { accepted?: boolean }).accepted,
-    "LOAD_WORLD was not dropped by a pending tick"
-  ).not.toBe(false);
   const graftedCid = (grafted as { cid: string }).cid;
+  // The worker must acknowledge the grafted revision before any downstream
+  // read — minLocalRevision covers the React registration lag between the
+  // dispatch above and the machine observing the bump.
+  await waitForWorkerIdle(page, {
+    minLocalRevision: ((grafted as { preRev?: number }).preRev ?? 0) + 1,
+  });
   try {
     await page.waitForFunction(
       (cid) => {
@@ -558,7 +562,10 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
     // The goto is a full reload — the world only returns once useRequireWorld
     // restores the autosave. The graft must survive the save/load round-trip.
     await page.waitForFunction(
-      () => !!window.__BASHO_WORLD__?.dayIndexGlobal,
+      // World-handle presence, not a day-count truthiness hack — genesis
+      // worlds sit at dayIndexGlobal 0 now that pools are seeded at creation
+      // and the seed loop no longer needs to advance the sim.
+      () => !!window.__BASHO_WORLD__,
       { timeout: 15000 }
     );
     const graftRestored = await page.evaluate((cid: string) => {
@@ -636,16 +643,19 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
         },
       },
     };
-    store?.getState?.().onWorldUpdated?.(patched);
-    const accepted = store
-      ?.getState?.()
-      .sendCommand?.({ type: "LOAD_WORLD", clientRevision: 0, world: patched });
-    return { cid, name: cand.name as string, accepted };
+    const preRev = store?.getState?.().worldSync?.localRevision ?? 0;
+    const actions = window.__BASHO_GAME_ACTIONS__;
+    if (!actions) return null;
+    actions.updateWorld(patched);
+    actions.syncWorld();
+    return { cid, name: cand.name as string, preRev };
   }, fx.candidateId);
   expect(foreignGraft, "foreign graft candidate exists").toBeTruthy();
-  expect((foreignGraft as { accepted?: boolean }).accepted).not.toBe(false);
   const fCid = (foreignGraft as { cid: string }).cid;
   const fName = (foreignGraft as { name: string }).name;
+  await waitForWorkerIdle(page, {
+    minLocalRevision: ((foreignGraft as { preRev?: number }).preRev ?? 0) + 1,
+  });
 
   await page.waitForFunction(
     (cid: string) => {
@@ -661,7 +671,10 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
   // Below threshold (< 40): foreign prospect must stay hidden from global search.
   await page.goto("/dashboard");
   await page.waitForFunction(
-    () => !!window.__BASHO_WORLD__?.dayIndexGlobal,
+    // World-handle presence, not a day-count truthiness hack — genesis
+    // worlds sit at dayIndexGlobal 0 now that pools are seeded at creation
+    // and the seed loop no longer needs to advance the sim.
+    () => !!window.__BASHO_WORLD__,
     { timeout: 15000 }
   );
   await searchFor(fName);
@@ -683,12 +696,17 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
     };
     const nextHeyas = new Map(w.heyas).set(w.playerHeyaId, nextHeya);
     const patched = { ...w, heyas: nextHeyas };
-    store?.getState?.().onWorldUpdated?.(patched);
-    return store
-      ?.getState?.()
-      .sendCommand?.({ type: "LOAD_WORLD", clientRevision: 0, world: patched });
+    const preRev = store?.getState?.().worldSync?.localRevision ?? 0;
+    const actions = window.__BASHO_GAME_ACTIONS__;
+    if (!actions) return null;
+    actions.updateWorld(patched);
+    actions.syncWorld();
+    return { preRev };
   });
-  expect(unlocked).not.toBe(false);
+  expect(unlocked, "game actions bridge available for region graft").toBeTruthy();
+  await waitForWorkerIdle(page, {
+    minLocalRevision: ((unlocked as { preRev?: number } | null)?.preRev ?? 0) + 1,
+  });
   await page.waitForFunction(
     () => {
       const w = window.__BASHO_WORLD__;
@@ -702,7 +720,10 @@ test("Global search finds oyakata/staff/prospects; oyakata pages and redirect wo
 
   await page.goto("/dashboard");
   await page.waitForFunction(
-    () => !!window.__BASHO_WORLD__?.dayIndexGlobal,
+    // World-handle presence, not a day-count truthiness hack — genesis
+    // worlds sit at dayIndexGlobal 0 now that pools are seeded at creation
+    // and the seed loop no longer needs to advance the sim.
+    () => !!window.__BASHO_WORLD__,
     { timeout: 15000 }
   );
   await searchFor(fName);

@@ -4,7 +4,9 @@ import {
   createNewGame,
   dismissOnboardingTour,
   resolveCrisisIfPresent,
+  sendWorkerCommand,
   setWorldSeed,
+  waitForWorkerIdle,
 } from "./helpers";
 import type { WorldState } from "@/engine/types/world";
 import type { useGameStore } from "@/state/stores/gameStore";
@@ -24,21 +26,16 @@ declare global {
  * wait falls back to the 30s default — every wait below passes `null` or the
  * real argument explicitly. */
 
+// Both local helpers delegate to the shared full-predicate versions: idle is
+// the complete sync-machine convergence wait (no tick, no queued tick, no
+// in-flight sync, no unapplied worker world, revisions converged) and send
+// gates admission on it, so commands cannot be dropped by a pending tick.
 async function send(page: Page, command: import("@/engine/worker/types").EngineCommand) {
-  await page.evaluate((cmd) => {
-    window.__BASHO_STORE__
-      ?.getState?.()
-      .sendCommand?.(cmd);
-  }, command);
+  await sendWorkerCommand(page, command);
 }
 
 async function idle(page: Page, ms = 60000) {
-  await page.waitForFunction(
-    () =>
-      !window.__BASHO_STORE__?.getState?.().worldSync?.workerBusy,
-    null,
-    { timeout: ms }
-  );
+  await waitForWorkerIdle(page, { timeout: ms });
 }
 
 test("cultural flow: policy, consultation, rejection, scheduling, birthday execution, and reload", async ({
@@ -305,7 +302,9 @@ test("cultural flow: policy, consultation, rejection, scheduling, birthday execu
     await idle(page);
     await resolveCrisisIfPresent(page);
     await page.evaluate(() => {
-      const w = window.__BASHO_WORLD__;
+      // Decision reads come from the worker-backed copy — the worker owns the
+      // queue; the UI world can lag a sync behind it.
+      const w = window.__BASHO_STORE__?.getState?.().workerWorld ?? window.__BASHO_WORLD__;
       const store = window.__BASHO_STORE__;
       const sendCmd = store?.getState?.().sendCommand;
       sendCmd?.({ type: "RESUME_SIM" });
