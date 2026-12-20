@@ -125,7 +125,6 @@ describe("buildLeaguePerception", () => {
 
     const result = buildLeaguePerception(world);
     const cluster = result.rivalryClusters.find((c) => c.keyRikishiId === "r1");
-    expect(cluster).toBeDefined();
     expect(cluster?.rivalIds).toContain("r2");
     expect(cluster?.rivalIds).toContain("r3");
     expect(cluster?.averageHeat).toBeGreaterThan(0);

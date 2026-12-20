@@ -25,7 +25,6 @@ describe("youth academy person identity", () => {
     const prospect = world.heyas.get("h-academy")?.youthAcademy?.prospects[0];
     expect(prospect?.personId).toBeTruthy();
     const person = world.personIdentities?.get(prospect!.personId!);
-    expect(person).toBeDefined();
     expect(person?.birthDate.year).toBe(2026 - prospect!.age);
     world = resolveImpacts(world, [promoteIntake(world, "h-academy", prospect!.id)]);
     const rikishi = world.rikishi.get(prospect!.id);

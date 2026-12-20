@@ -51,7 +51,6 @@ describe("§3 Torikumi posting cadence (rolling lookahead)", () => {
     const active = resolveImpacts(world, [startImpact]);
 
     const basho = active.competition.basho;
-    expect(basho).toBeDefined();
     expect(basho?.postedThroughDay).toBe(2);
 
     const day1 = (basho?.matches ?? []).filter((m) => m.day === 1);

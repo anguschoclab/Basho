@@ -82,7 +82,6 @@ describe("boutTacticAftermath", () => {
     const bout = makeBout("east", "ALL_OUT");
     const result = makeResult("east");
     const { eastUpdate, westUpdate } = computeTacticAftermath(bout, result, east, west);
-    expect(eastUpdate.fatigue).toBeDefined();
     expect(eastUpdate.fatigue).toBeGreaterThan(10);
     expect(westUpdate).toEqual({});
   });
@@ -93,8 +92,7 @@ describe("boutTacticAftermath", () => {
     const bout = makeBout("east", "ALL_OUT");
     const result = makeResult("east");
     const { eastUpdate } = computeTacticAftermath(bout, result, east, west);
-    expect(eastUpdate.momentum).toBeDefined();
-    expect(eastUpdate.momentum).not.toBe(50);
+    expect(eastUpdate.momentum).toBeGreaterThan(50);
   });
 
   it("applies momentum delta on loss", () => {
@@ -103,7 +101,7 @@ describe("boutTacticAftermath", () => {
     const bout = makeBout("east", "ALL_OUT");
     const result = makeResult("west");
     const { eastUpdate } = computeTacticAftermath(bout, result, east, west);
-    expect(eastUpdate.momentum).toBeDefined();
+    expect(eastUpdate.momentum).toBeLessThan(50);
   });
 
   it("sets injury multiplier when a tactician loses", () => {
@@ -131,7 +129,7 @@ describe("boutTacticAftermath", () => {
     const bout = { ...makeBout("east"), cpuTacticOverride: "ALL_OUT" as BoutTactic };
     const result = makeResult("east");
     const { westUpdate } = computeTacticAftermath(bout, result, east, west);
-    expect(westUpdate.fatigue).toBeDefined();
+    expect(westUpdate.fatigue).toBeGreaterThan(0);
   });
 
   it("applies tactic effects to BOTH sides of an NPC-vs-NPC bout", () => {
@@ -153,7 +151,6 @@ describe("boutTacticAftermath", () => {
     const bout = makeBout("east", "HENKA");
     const result = makeResult("east");
     const { eastUpdate } = computeTacticAftermath(bout, result, east, west);
-    expect(eastUpdate.momentum).toBeDefined();
     expect(eastUpdate.momentum).toBeLessThan(50);
   });
 
@@ -165,7 +162,6 @@ describe("boutTacticAftermath", () => {
     const { westUpdate } = computeTacticAftermath(bout, result, east, west, {
       west: "HENKA",
     });
-    expect(westUpdate.momentum).toBeDefined();
     expect(westUpdate.momentum).toBeLessThan(50);
   });
 
@@ -181,7 +177,6 @@ describe("boutTacticAftermath", () => {
       east: "STANDARD",
       west: "STANDARD",
     });
-    expect(eastUpdate.momentum).toBeDefined();
     expect(eastUpdate.momentum).toBeLessThan(50);
     expect(westUpdate.momentum ?? 50).toBeGreaterThanOrEqual(50); // loser untouched by stigma
   });

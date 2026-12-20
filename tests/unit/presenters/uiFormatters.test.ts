@@ -130,7 +130,6 @@ describe("formatMetaTrends", () => {
 
     const result = formatMetaTrends(world);
     expect(result).toHaveLength(1);
-    expect(result[0].topDrift).toBeDefined();
     expect(result[0].topDrift.length).toBeGreaterThan(0);
     // Highest drift value should be first
     expect(result[0].topDrift[0].id).toBe("yorikiri");

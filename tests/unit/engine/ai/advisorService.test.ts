@@ -25,7 +25,6 @@ describe("generateRecommendations", () => {
     world.heyas.set(PLAYER_HEYA_ID, heya);
     const recs = generateRecommendations(world);
     const rosterRec = recs.find((r) => r.id === "roster-undermanned");
-    expect(rosterRec).toBeDefined();
     expect(rosterRec?.priority).toBe("high");
   });
 

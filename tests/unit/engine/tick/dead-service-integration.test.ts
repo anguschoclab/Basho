@@ -43,7 +43,6 @@ describe("GyojiService — functional integration", () => {
     };
 
     const { result } = resolveBout(bout, east, west, basho, undefined, world);
-    expect(result.gyojiId).toBeDefined();
     expect(result.gyojiId).toBeTruthy();
   });
 

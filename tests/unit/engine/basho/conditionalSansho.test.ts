@@ -93,7 +93,6 @@ describe("conditionalSansho — day-15-AM provisional committee", () => {
     const conditional = payloads.find(
       (p) => p.status === "sansho_conditional" && p.rikishiId === "cand-1"
     );
-    expect(conditional).toBeDefined();
     expect(conditional?.condition).toBe("needs_win");
   });
 
@@ -124,7 +123,6 @@ describe("conditionalSansho — day-15-AM provisional committee", () => {
     const provisional = payloads.find(
       (p) => p.status === "sansho_conditional" && p.rikishiId === "strong-1"
     );
-    expect(provisional).toBeDefined();
     expect(provisional?.condition).toBe("secured");
   });
 
@@ -166,7 +164,6 @@ describe("conditionalSansho — day-15-AM provisional committee", () => {
     const conditional = eventPayloads(impact).find(
       (p) => p.status === "sansho_conditional" && p.rikishiId === "cand-1"
     );
-    expect(conditional).toBeDefined();
     expect(conditional?.condition).toBe("needs_win");
     expect(conditional?.prize).toBe("Gino-sho");
   });

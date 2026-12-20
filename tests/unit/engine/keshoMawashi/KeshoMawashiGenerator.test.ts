@@ -222,7 +222,6 @@ describe("KeshoMawashiGenerator", () => {
 
       const tsuna = generateYokozunaTsuna(world, rikishi);
 
-      expect(tsuna).toBeDefined();
       expect(tsuna.rikishiId).toBe(rikishi.id);
       expect(tsuna.style).toBeOneOf(["shiranui", "unryu", "traditional"]);
       expect(tsuna.ropeColor).toBeOneOf(["white", "gold_accented", "silver_accented"]);

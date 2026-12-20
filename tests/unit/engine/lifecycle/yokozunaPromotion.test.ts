@@ -97,7 +97,6 @@ describe("Yokozuna Promotion Logic", () => {
     const impact = concludeBashoCompetition(world);
 
     const deliberationEvent = impact.events?.find((e) => e.type === "PROMOTION_DELIBERATION");
-    expect(deliberationEvent).toBeDefined();
     expect(deliberationEvent?.data.status).toBe("favorable");
     expect(deliberationEvent?.rikishiId).toBe(mockRikishiId);
   });
@@ -112,7 +111,6 @@ describe("Yokozuna Promotion Logic", () => {
     const impact = concludeBashoCompetition(world);
 
     const deliberationEvent = impact.events?.find((e) => e.type === "PROMOTION_DELIBERATION");
-    expect(deliberationEvent).toBeDefined();
     expect(deliberationEvent?.data.status).toBe("controversial");
   });
 

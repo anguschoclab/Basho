@@ -97,7 +97,6 @@ describe("RegistryService", () => {
       const impact = runCareerJournalUpdates(world);
 
       const rikishiUpdate = impact.entities?.rikishiUpdates?.get("rikishi-1");
-      expect(rikishiUpdate?.careerRecord).toBeDefined();
       expect(rikishiUpdate?.careerRecord?.wins).toBe(100); // Current career value
       expect(rikishiUpdate?.careerRecord?.losses).toBe(50); // Current career value
     });
@@ -237,7 +236,6 @@ describe("RegistryService", () => {
       const impact = runCareerJournalUpdates(world);
 
       const rikishiUpdate = impact.entities?.rikishiUpdates?.get("rikishi-1");
-      expect(rikishiUpdate?.momentum).toBeDefined();
       expect(rikishiUpdate?.momentum).toBeGreaterThan(0); // Should increase with 12-3 record
     });
 
@@ -284,7 +282,6 @@ describe("RegistryService", () => {
       const impact = runCareerJournalUpdates(world);
 
       const rikishiUpdate = impact.entities?.rikishiUpdates?.get("rikishi-1");
-      expect(rikishiUpdate?.momentum).toBeDefined();
       expect(rikishiUpdate?.momentum).toBeLessThan(0); // Should decrease with 3-12 record
     });
   });

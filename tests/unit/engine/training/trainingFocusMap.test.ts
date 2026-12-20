@@ -87,7 +87,6 @@ describe("TrainingService focusSlots resolution", () => {
     const updated = resolveImpacts(world, [impact]);
 
     expect(updated.rikishi.get("r1")!).toBeDefined();
-    expect(updated.rikishi.get("r2")!).toBeDefined();
     expect(updated.rikishi.get("r2")!.fatigue).toBeGreaterThanOrEqual(0);
   });
 

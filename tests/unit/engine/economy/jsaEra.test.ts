@@ -305,7 +305,6 @@ describe("announceJsaBulletins — JSA rule-change news items", () => {
     const world = worldAt(2026, 8);
     const hs = headlinesOf(world, announceJsaBulletins(world));
     const h = hs.find((x) => x.tags?.includes("jsa_pay_revision_announced"));
-    expect(h).toBeDefined();
     expect(h?.tier).toBe("national");
   });
 

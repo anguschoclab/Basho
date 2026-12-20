@@ -34,12 +34,13 @@ describe("UI Models Projections", () => {
     // Verify raw power is NOT in the UI projection
     expect((uiRikishi as { power?: number }).power).toBeUndefined();
 
-    // Verify it translates to a band correctly mapped in the struct
-    expect(uiRikishi.descriptor).toBeDefined();
-    expect(uiRikishi.descriptor.powerBand).toBeDefined();
+    // Verify it translates to a band correctly mapped in the struct —
+    // power 85 lands in the "outstanding" band [75, 90)
+    expect(uiRikishi.descriptor?.powerBand).toBe("outstanding");
     expect(uiRikishi.id).toBe(rikishiId);
     expect(uiRikishi.shikona).toBe(rikishi.shikona);
-    expect(uiRikishi.heyaName).toBeDefined();
+    // heyaName must resolve the rikishi's own heya, not just any string
+    expect(uiRikishi.heyaName).toBe(world.heyas.get(rikishi.heyaId)?.name);
     expect(uiRikishi.rank).toBe(rikishi.rank);
   });
 
@@ -53,7 +54,8 @@ describe("UI Models Projections", () => {
 
     expect(uiHeya.id).toBe(heyaId);
     expect(uiHeya.name).toBe(heya.name);
-    expect(uiHeya.oyakataName).toBeDefined();
+    expect(typeof uiHeya.oyakataName).toBe("string");
+    expect(uiHeya.oyakataName.length).toBeGreaterThan(0);
     const expectedSize = Array.from(world.rikishi.values()).filter(
       (r) => r.heyaId === heyaId
     ).length;

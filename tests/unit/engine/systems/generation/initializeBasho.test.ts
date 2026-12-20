@@ -31,7 +31,6 @@ describe("initializeBasho", () => {
   it("Test 3.1: returns basho with kinboshiThisBasho as empty object {}", () => {
     const world = makeWorld();
     const basho = initializeBasho(world, "hatsu" as BashoName);
-    expect(basho.kinboshiThisBasho).toBeDefined();
     expect(basho.kinboshiThisBasho).toEqual({});
   });
 
@@ -73,7 +72,6 @@ describe("initializeBasho", () => {
     const world = makeWorld({ seed: "deterministic-seed" });
     const basho1 = initializeBasho(world, "hatsu" as BashoName);
     const basho2 = initializeBasho(world, "hatsu" as BashoName);
-    expect(basho1.id).toBeDefined();
     expect(basho1.id).toBe(basho2.id);
   });
 });

@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { assertDefined } from "@tests/helpers/assertions";
 import { processOyakataMood } from "@/engine/tick/phases/npc_ai/mood";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { Oyakata } from "@/engine/types/oyakata";
@@ -63,7 +64,7 @@ describe("Bug L: processOyakataMood does not mutate input oyakata", () => {
     processOyakataMood(oyakata, decision, "h1", builder);
     const impact = builder.build();
     const moodEvent = impact.events?.find((e) => e.type === "OYAKATA_MOOD_SHIFT");
-    expect(moodEvent).toBeDefined();
+    expect(assertDefined(moodEvent).data?.newMood).toBe("frustrated");
   });
 
   it("does not log mood shift event when mood is the same", () => {
@@ -87,7 +88,6 @@ describe("Bug L: processOyakataMood does not mutate input oyakata", () => {
     expect(result).toBe("frustrated");
     const impact = builder.build();
     const moodEvent = impact.events?.find((e) => e.type === "OYAKATA_MOOD_SHIFT");
-    expect(moodEvent).toBeDefined();
     expect(moodEvent?.data?.oldMood).toBe("content");
     expect(moodEvent?.data?.newMood).toBe("frustrated");
   });
@@ -101,7 +101,6 @@ describe("Bug L: processOyakataMood does not mutate input oyakata", () => {
     const impact = builder.build();
     const moodEvent = impact.events?.find((e) => e.type === "OYAKATA_MOOD_SHIFT");
 
-    expect(moodEvent).toBeDefined();
     expect(moodEvent?.data?.oldMood).toBe("content");
     expect(moodEvent?.data?.newMood).toBe("frustrated");
     expect(moodEvent?.heyaId).toBe("h1");
@@ -117,7 +116,6 @@ describe("Bug L: processOyakataMood does not mutate input oyakata", () => {
     expect(result).toBe("inspired");
     const impact = builder.build();
     const moodEvent = impact.events?.find((e) => e.type === "OYAKATA_MOOD_SHIFT");
-    expect(moodEvent).toBeDefined();
     expect(moodEvent?.data?.oldMood).toBe("frustrated");
     expect(moodEvent?.data?.newMood).toBe("inspired");
   });

@@ -73,7 +73,6 @@ describe("careerMode: ironman", () => {
 
     const next = runCheck(world);
 
-    expect(next.gameOver).toBeDefined();
     expect(next.gameOver?.oyakataName).toBe("Oya");
     expect(next.gameOver?.reason).toContain("insolvency");
     // The dynasty did NOT continue — same oyakata, no successor created.
@@ -87,7 +86,6 @@ describe("careerMode: ironman", () => {
 
     const next = runCheck(world);
 
-    expect(next.gameOver).toBeDefined();
     expect(next.gameOver?.reason).toContain("65");
   });
 

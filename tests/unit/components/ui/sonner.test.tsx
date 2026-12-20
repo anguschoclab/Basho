@@ -20,7 +20,6 @@ beforeAll(() => {
 describe("Sonner Toaster (next-themes 0.4.6 + React 19)", () => {
   it("renders without crashing", () => {
     const { container } = render(<SonnerToaster />);
-    expect(container).toBeDefined();
     expect(container.childNodes.length).toBeGreaterThan(0);
   });
 
@@ -32,7 +31,6 @@ describe("Sonner Toaster (next-themes 0.4.6 + React 19)", () => {
 
   it("accepts custom props", () => {
     const { container } = render(<SonnerToaster position="top-right" richColors />);
-    expect(container).toBeDefined();
     expect(container.childNodes.length).toBeGreaterThan(0);
   });
 });

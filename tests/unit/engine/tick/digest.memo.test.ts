@@ -24,7 +24,6 @@ describe("P2.5: Digest memoization (revision counter)", () => {
       digest: makeDigest(),
       digestRevision: 1,
     };
-    expect(event.digestRevision).toBeDefined();
     expect(event.digestRevision).toBe(1);
   });
 
@@ -34,7 +33,6 @@ describe("P2.5: Digest memoization (revision counter)", () => {
       digest: makeDigest(),
       digestRevision: 5,
     };
-    expect(event.digestRevision).toBeDefined();
     expect(event.digestRevision).toBe(5);
   });
 

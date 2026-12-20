@@ -24,7 +24,6 @@ describe("issueBailoutLoanIfNeeded", () => {
     const impact = issueBailoutLoanIfNeeded(world, "heya-1");
     const heyaUpdates = impact.entities?.heyaUpdates?.get("heya-1");
 
-    expect(heyaUpdates).toBeDefined();
     expect(heyaUpdates?.activeLoans?.length).toBe(1);
     expect(heyaUpdates?.activeLoans?.[0].type).toBe("emergency");
     // Deficit is 6m, principal is deficit + FACTION_BAILOUT_AMOUNT (10m) = 16m.

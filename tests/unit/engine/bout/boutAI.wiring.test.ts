@@ -27,6 +27,16 @@ function tacticsOf(result: BoutResult): TacticsMap {
   return (result as BoutResult & { tactics?: TacticsMap }).tactics ?? {};
 }
 
+const VALID_TACTICS: readonly BoutTactic[] = [
+  "STANDARD",
+  "YOTSU_BELT",
+  "OSHI_THRUST",
+  "HENKA",
+  "DEFENSIVE_PULL",
+  "ALL_OUT",
+  "NEKODAMASHI",
+];
+
 function makeRikishi(id: string, heyaId: string, overrides: Partial<Rikishi> = {}): Rikishi {
   return MockFactory.createRikishi(id, {
     heyaId,
@@ -113,8 +123,8 @@ describe("resolveBout — per-side NPC tactics (WS1)", () => {
     const { world, east, west, basho, bout } = makeFixture();
     const { result } = resolveBout(bout, east, west, basho, undefined, world);
     const tactics = tacticsOf(result);
-    expect(tactics.east, "east side must have a resolved tactic").toBeDefined();
-    expect(tactics.west, "west side must have a resolved tactic").toBeDefined();
+    expect(VALID_TACTICS, "east side must have a resolved tactic").toContain(tactics.east);
+    expect(VALID_TACTICS, "west side must have a resolved tactic").toContain(tactics.west);
   });
 
   it("is deterministic: identical seeded worlds produce identical results", () => {
@@ -137,7 +147,7 @@ describe("resolveBout — per-side NPC tactics (WS1)", () => {
     const { result } = resolveBout(bout, east, west, basho, "HENKA", world);
     const tactics = tacticsOf(result);
     expect(tactics.east).toBe("HENKA");
-    expect(tactics.west, "NPC side still gets its own tactic").toBeDefined();
+    expect(VALID_TACTICS, "NPC side still gets its own tactic").toContain(tactics.west);
   });
 
   it("cpuTacticOverride still maps to the non-player side", () => {

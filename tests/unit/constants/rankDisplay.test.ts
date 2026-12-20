@@ -154,7 +154,6 @@ describe("getDivisionOfRank", () => {
 describe("getRankDisplayEntry", () => {
   it("returns entry for valid rank", () => {
     const entry = getRankDisplayEntry("yokozuna");
-    expect(entry).toBeDefined();
     expect(entry?.en).toBe("Yokozuna");
   });
 

@@ -79,7 +79,6 @@ describe("tsukedashi debut gate", () => {
 
     // The minted rikishi is carried in the impact's collections add-list.
     const minted = res.impact.collections?.rikishiToAdd?.find((r) => r.id === candidate.personId);
-    expect(minted).toBeDefined();
     expect(minted?.isMaezumo).toBe(true);
     expect(minted?.maezumoCompleted).toBe(true);
     expect(minted?.division).toBe("makushita");
@@ -107,7 +106,6 @@ describe("tsukedashi debut gate", () => {
     const builder = createImpactBuilder("publish");
     const entries = graduateMaezumoRikishi(world, basho, [], builder);
     const entry = entries.find((e) => e.rikishiId === "td-1");
-    expect(entry).toBeDefined();
     expect(entry?.division).toBe("makushita");
     expect(entry?.position.rankNumber).toBe(60);
     const patch = builder.build().entities?.rikishiUpdates?.get("td-1") ?? {};

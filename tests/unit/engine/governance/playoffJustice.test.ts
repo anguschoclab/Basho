@@ -13,7 +13,6 @@ describe("playoff.justice_done — archive template", () => {
       SHIKONA: "TestRikishi",
       rikishiId: "r1",
     });
-    expect(line.text).toBeDefined();
     expect(line.text).toContain("TestRikishi");
   });
 
@@ -41,7 +40,6 @@ describe("playoff.schedule_delay — archive template", () => {
   it("resolves without requiring any context variables", () => {
     const rng = rngFromSeed("test-delay-1", "test", "resolve");
     const line = BardEngine.resolve(rng, "playoff.schedule_delay", {});
-    expect(line.text).toBeDefined();
     expect(line.text.length).toBeGreaterThan(10);
   });
 });

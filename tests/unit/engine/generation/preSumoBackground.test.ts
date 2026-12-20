@@ -104,7 +104,6 @@ describe("Pre-Sumo Background (B4)", () => {
       counts[bg] = (counts[bg] ?? 0) + 1;
     }
     // "none" should be the most common (weighted highest)
-    expect(counts["none"]).toBeDefined();
     expect(counts["none"]).toBeGreaterThan(counts["gymnast"] ?? 0);
     // All backgrounds should appear at least once in 1000 rolls
     for (const id of ["gymnast", "judoka", "baseball", "soccer", "wrestler", "track", "none"]) {

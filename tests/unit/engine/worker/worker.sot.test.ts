@@ -85,7 +85,6 @@ describe("Worker SoT fix (B4.1.1)", () => {
       (c) => c[0]?.type === "WORLD_UPDATED"
     );
     expect(worldUpdatedCalls.length).toBeGreaterThanOrEqual(1);
-    expect(worldUpdatedCalls[0][0].world).toBeDefined();
     expect(worldUpdatedCalls[0][0].world.seed).toBe("sot-test-001");
   });
 

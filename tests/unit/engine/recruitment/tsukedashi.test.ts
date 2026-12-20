@@ -75,7 +75,6 @@ describe("tsukedashi — banzuke debut placement", () => {
       pools
     );
     const minted = res.impact.collections?.rikishiToAdd?.[0];
-    expect(minted).toBeDefined();
     expect(minted?.division).toBe("makushita");
     expect(minted?.rank).toBe("makushita");
     expect(minted?.rankNumber).toBe(60);

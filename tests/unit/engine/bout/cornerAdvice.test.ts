@@ -51,7 +51,6 @@ describe("getAdvice", () => {
     });
     const advice = getAdvice(ctx);
     const warning = advice.find((a) => a.title.includes("Fatigue warning"));
-    expect(warning).toBeDefined();
     expect(warning?.priority).toBe("high");
     expect(warning?.suggestedAction).toBe("STANDARD");
   });

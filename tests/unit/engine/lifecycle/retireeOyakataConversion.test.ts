@@ -799,7 +799,6 @@ describe("maybeFoundStable — orphan and sanctioned foundings", () => {
 
     const next = resolveImpacts(world, [builder.build()]);
     const founded = [...next.heyas.values()].find((h) => h.branchedFromHeyaId === "ghost");
-    expect(founded).toBeDefined();
     expect(founded?.ichimon).toBe("Dewanoumi"); // lineage inherited from the closed parent
     expect((founded?.rikishiIds ?? []).length).toBeGreaterThan(0);
     expect((founded?.rikishiIds ?? []).length).toBeLessThanOrEqual(3);
@@ -807,7 +806,6 @@ describe("maybeFoundStable — orphan and sanctioned foundings", () => {
     // Seeded deshi are maezumo-enrolled, attached to the new stable, jonokuchi.
     for (const id of founded?.rikishiIds ?? []) {
       const deshi = next.rikishi.get(id);
-      expect(deshi).toBeDefined();
       expect(deshi?.heyaId).toBe(founded?.id);
       expect(deshi?.isMaezumo).toBe(true);
       expect(deshi?.division).toBe("jonokuchi");
@@ -920,7 +918,6 @@ describe("processRetireeOyakataConversion — saturated kabu market (founding ga
     const next = resolveImpacts(world, [builder.build()]);
 
     const newOyakata = Array.from(next.oyakata?.values() ?? []).find((o) => o.heyaId === "h1");
-    expect(newOyakata).toBeDefined();
     expect(newOyakata?.elderStatus).toBe("jun_toshiyori");
   });
 

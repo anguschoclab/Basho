@@ -29,7 +29,6 @@ describe("applyNPCDecisionPure", () => {
     applyNPCDecisionPure(world, builder, decision);
     const updatedState = builder.build().entities?.trainingStateUpdates?.get("h1");
 
-    expect(updatedState).toBeDefined();
     expect(updatedState?.activeProfile!.intensity).toBe("intensive");
     expect(updatedState?.activeProfile!.focus).toBe("power");
     expect(updatedState?.activeProfile!.recovery).toBe("high");

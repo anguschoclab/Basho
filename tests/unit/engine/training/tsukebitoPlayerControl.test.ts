@@ -42,7 +42,6 @@ describe("Tsukebito player control — set/clear", () => {
     const updated = resolveImpacts(world, [impact]);
 
     const updatedSenior = updated.rikishi.get(senior.id)!;
-    expect(updatedSenior.tsukebitoIds).toBeDefined();
     expect(updatedSenior.tsukebitoIds).toContain(junior.id);
   });
 

@@ -31,7 +31,6 @@ describe("events.test.ts - Core Bus", () => {
 
       const eventsState = ensureEventsState(world);
 
-      expect(eventsState).toBeDefined();
       expect(eventsState.version).toBe("1.0.0");
       expect(Array.isArray(eventsState.log)).toBe(true);
       expect(eventsState.dedupe).toBeDefined();

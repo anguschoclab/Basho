@@ -649,7 +649,6 @@ describe("evaluateSponsorRecruitmentCommon", () => {
     expect(pool(impact)?.sponsors.get("s-low")?.relationships).toHaveLength(0);
 
     const ev = (impact.events ?? []).find((e) => e.type === "NPC_MANAGER_DECISION");
-    expect(ev).toBeDefined();
     expect(ev?.heyaId).toBe("h1");
     const data = ev?.data as { sponsor?: string; reasoning?: string };
     expect(data.sponsor).toBe("Sponsor s-high");

@@ -36,7 +36,6 @@ describe("processLoanRepayments", () => {
     processLoanRepayments(world, heya, heyaUpdates, builder);
 
     expect(heyaUpdates.funds).toBe(900);
-    expect(heyaUpdates.activeLoans).toBeDefined();
     expect(heyaUpdates.activeLoans?.length).toBe(1);
     expect(heyaUpdates.activeLoans?.[0]?.remainingBalance).toBe(400);
   });
@@ -67,14 +66,12 @@ describe("processLoanRepayments", () => {
     // Only deducts 50
     expect(heyaUpdates.funds).toBe(950);
     // Loan is gone
-    expect(heyaUpdates.activeLoans).toBeDefined();
     expect(heyaUpdates.activeLoans?.length).toBe(0);
 
     // Check event log
     const stateImpact = builder.build();
     expect(stateImpact.events).toBeDefined();
     const alertEvent = stateImpact.events?.find((e) => e.type === "FINANCIAL_ALERT");
-    expect(alertEvent).toBeDefined();
     expect(alertEvent?.data.incident).toBe("loan_paid_off");
   });
 });

@@ -34,7 +34,6 @@ describe("person identity lifecycle continuity", () => {
     processRetireeOyakataConversion(world, retiree, builder);
     const next = resolveImpacts(world, [builder.build()]);
     const converted = Array.from(next.oyakata.values()).find((o) => o.formerRikishiId === "r-life");
-    expect(converted).toBeDefined();
     expect(converted?.personId).toBe("p-life");
   });
 

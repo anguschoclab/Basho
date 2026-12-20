@@ -52,7 +52,6 @@ describe("kimariteRegistry", () => {
   describe("getKimarite", () => {
     it("returns the kimarite by id", () => {
       const yorikiri = getKimarite("yorikiri");
-      expect(yorikiri).toBeDefined();
       expect(yorikiri?.id).toBe("yorikiri");
       expect(yorikiri?.nameJa).toBe("寄り切り");
     });
@@ -63,7 +62,6 @@ describe("kimariteRegistry", () => {
 
     it("returns fusensho", () => {
       const fusensho = getKimarite("fusensho");
-      expect(fusensho).toBeDefined();
       expect(fusensho?.id).toBe("fusensho");
     });
   });
@@ -150,7 +148,6 @@ describe("kimariteStrategies", () => {
 
     it("includes yorikiri strategy", () => {
       const yorikiri = KIMARITE_STRATEGIES.find((s) => s.id === "yorikiri");
-      expect(yorikiri).toBeDefined();
       expect(yorikiri?.category).toBe("kihon");
       expect(yorikiri?.weight).toBe(90);
     });
@@ -206,7 +203,6 @@ describe("kimarite module surface (post-barrel)", () => {
 
   it("strategies module exports KIMARITE_STRATEGIES", async () => {
     const barrel = await import("@/engine/bout/kimarite/kimariteStrategies");
-    expect(barrel.KIMARITE_STRATEGIES).toBeDefined();
     expect(barrel.KIMARITE_STRATEGIES.length).toBeGreaterThanOrEqual(80);
   });
 });

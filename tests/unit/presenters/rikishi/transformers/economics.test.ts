@@ -72,7 +72,6 @@ describe("toEconomicsDTO — cumulative earnings fields", () => {
     const rikishi = mockRikishi("r1", { rank: "maegashira", economics });
 
     const dto = toEconomicsDTO(rikishi);
-    expect(dto.salaryBreakdown).toBeDefined();
     expect(dto.salaryBreakdown.base).toEqual(expect.any(Number));
     expect(dto.salaryBreakdown.total).toEqual(expect.any(Number));
   });

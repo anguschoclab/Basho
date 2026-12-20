@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { assertDefined } from "@tests/helpers/assertions";
 import { makeMediaState, makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
 import { phase01_week_npc_ai } from "@/engine/tick/phases/phase01_week_npc_ai";
 import type { GovernanceRuling } from "@/engine/types/economy";
@@ -37,7 +38,7 @@ describe("phase01_week_npc_ai — decision impact wiring", () => {
     const impact = phase01_week_npc_ai(world);
     const policies = impact.recruitmentUpdates?.npcBidPolicies as
       Record<string, { shouldBid: boolean }> | undefined;
-    expect(policies?.h1).toBeDefined();
+    expect(policies?.h1?.shouldBid).toBe(true);
   });
 
   it("does not lose oyakata cooldown stamps when merging decision impact", () => {
@@ -46,12 +47,16 @@ describe("phase01_week_npc_ai — decision impact wiring", () => {
     // The phase still writes the consolidated oyakata entity once.
     const oyaUpdate = impact.entities?.oyakataUpdates?.get("o1") as
       { memory?: { lastExecutedAt?: Record<string, number> } } | undefined;
-    expect(oyaUpdate).toBeDefined();
     // If any domain executed, lastExecutedAt must survive the final write.
-    if (oyaUpdate?.memory?.lastExecutedAt) {
-      for (const w of Object.values(oyaUpdate.memory.lastExecutedAt)) {
-        expect(typeof w).toBe("number");
-      }
+    // Domain execution is deterministic for this seeded world, so the stamps
+    // must be present — a missing object is the regression this test guards.
+    const stamps = assertDefined(
+      assertDefined(oyaUpdate, "consolidated oyakata update").memory?.lastExecutedAt,
+      "executed-domain cooldown stamps"
+    );
+    expect(Object.keys(stamps).length).toBeGreaterThan(0);
+    for (const w of Object.values(stamps)) {
+      expect(typeof w).toBe("number");
     }
   });
 });
@@ -95,8 +100,8 @@ describe("phase01_week_npc_ai — worldField snapshot composition", () => {
     const impact = phase01_week_npc_ai(world);
     const policies = impact.recruitmentUpdates?.npcBidPolicies as
       Record<string, { shouldBid: boolean }> | undefined;
-    expect(policies?.h1).toBeDefined();
-    expect(policies?.h2).toBeDefined();
+    expect(policies?.h1?.shouldBid).toBe(true);
+    expect(policies?.h2?.shouldBid).toBe(true);
   });
 
   it("marks every unresolved ruling resolved, not just the last merged", () => {
@@ -107,8 +112,8 @@ describe("phase01_week_npc_ai — worldField snapshot composition", () => {
     const impact = phase01_week_npc_ai(world);
     const log = (impact.economyUpdates?.governanceLog ?? []) as GovernanceRuling[];
     const byId = new Map(log.map((r) => [r.id, r]));
-    expect(byId.get("r1")?.actorChoice).toBeDefined();
-    expect(byId.get("r2")?.actorChoice).toBeDefined();
+    expect(byId.get("r1")?.actorChoice).toBe("deny");
+    expect(byId.get("r2")?.actorChoice).toBe("deny");
     expect(byId.get("r1")?.actorId).toBe("h1");
     expect(byId.get("r2")?.actorId).toBe("h1");
   });

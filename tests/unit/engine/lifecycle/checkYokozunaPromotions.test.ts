@@ -191,7 +191,6 @@ describe("checkYokozunaPromotions", () => {
     const impact = builder.build();
 
     const deliberation = impact.events?.find((e) => e.type === "PROMOTION_DELIBERATION");
-    expect(deliberation).toBeDefined();
     expect(deliberation?.data.status).toBe("favorable");
   });
 
@@ -215,7 +214,6 @@ describe("checkYokozunaPromotions", () => {
     const impact = builder.build();
 
     const deliberation = impact.events?.find((e) => e.type === "PROMOTION_DELIBERATION");
-    expect(deliberation).toBeDefined();
     expect(deliberation?.data.status).toBe("controversial");
   });
 

@@ -31,7 +31,6 @@ describe("phase01_week_academy — NPC auto-graduation", () => {
 
     const resolved = resolveImpacts(world, [phase01_week_academy(world)]);
 
-    expect(resolved.rikishi.get("p1")).toBeDefined();
     expect(resolved.rikishi.get("p1")?.heyaId).toBe("h-npc");
     const academy = resolved.heyas.get("h-npc")?.youthAcademy;
     expect(academy?.prospects.find((p) => p.id === "p1")).toBeUndefined();

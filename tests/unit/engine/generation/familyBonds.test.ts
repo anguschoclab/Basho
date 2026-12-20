@@ -54,7 +54,6 @@ describe("mintFamilyBonds — sibling foreign-slot guard", () => {
     expect(rikishi.siblingIds).toEqual([siblings[0].id]);
     expect(siblings[0].personId).toBeTruthy();
     const person = builder.build().personIdentityUpserts?.get(siblings[0].personId!);
-    expect(person).toBeDefined();
     expect(person?.birthDate.year).toBe(siblings[0].birthYear);
     expect(person?.birthPlace.country).toBe("Japan");
   });

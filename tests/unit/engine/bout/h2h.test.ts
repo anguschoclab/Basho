@@ -203,7 +203,6 @@ describe("updateH2H", () => {
     const resolvedWinner = requireWorldRikishi(resolvedWorld, "w");
 
     const rec = resolvedWinner.h2h["l"];
-    expect(rec).toBeDefined();
     expect(rec.wins).toBe(1);
     expect(rec.losses).toBe(0);
     expect(rec.lastMatch?.winnerId).toBe("w");
@@ -220,7 +219,6 @@ describe("updateH2H", () => {
     const resolvedLoser = requireWorldRikishi(resolvedWorld, "l");
 
     const rec = resolvedLoser.h2h["w"];
-    expect(rec).toBeDefined();
     expect(rec.losses).toBe(1);
     expect(rec.wins).toBe(0);
   });
@@ -359,9 +357,7 @@ describe("updateH2H", () => {
     const updateW = impact.entities?.rikishiUpdates?.get("w");
     const updateL = impact.entities?.rikishiUpdates?.get("l");
 
-    expect(updateW?.h2h?.["other"]).toBeDefined();
     expect(updateW?.h2h?.["other"]?.wins).toBe(5);
-    expect(updateL?.h2h?.["another"]).toBeDefined();
     expect(updateL?.h2h?.["another"]?.wins).toBe(3);
   });
 

@@ -36,7 +36,6 @@ describe("Poor Eyesight Quirk (B5)", () => {
       quirks: { poorEyesight: true },
     });
     const result = applyGlasses(r, "round", "hatsu-2025");
-    expect(result.quirks?.glasses).toBeDefined();
     expect(result.quirks?.glasses?.style).toBe("round");
     expect(result.quirks?.glasses?.acquiredBasho).toBe("hatsu-2025");
   });

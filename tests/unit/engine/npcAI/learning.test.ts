@@ -49,7 +49,6 @@ describe("StrategicPlanner learning", () => {
 
     const ctx = buildAIContext(world, "h1", world.oyakata.get("o1"));
     const plan = createPlan(ctx)!;
-    expect(plan).toBeDefined();
     expect(plan.planId).toBeTruthy();
   });
 });

@@ -44,7 +44,6 @@ describe("cultural readings", () => {
       date,
     };
     const built = buildCulturalReading({ world, request, person, actionKey: "test-hoigaku" });
-    expect(built.reading.directional).toBeDefined();
     expect(built.reading.directional?.annualCenter).toBe(1);
     expect(built.reading.directional?.favorableDirections.length).toBeGreaterThanOrEqual(0);
     const osaka = built.reading.directional?.journeys.find((j) => j.destination === "Osaka");
@@ -117,7 +116,6 @@ describe("cultural readings", () => {
     const next = resolveImpacts(world, [committed.impact]);
     const culture = next.narrative.culture?.heyas["h-read"];
     const reading = Object.values(culture?.readings ?? {})[0];
-    expect(reading).toBeDefined();
     expect(reading.fortune).toBeTruthy();
     expect(reading.detail.length).toBeGreaterThan(20);
     const effect = culture?.activeEffects?.["p-read"];

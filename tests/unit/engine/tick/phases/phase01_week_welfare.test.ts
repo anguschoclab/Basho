@@ -65,7 +65,6 @@ describe("Phase 01: Week Welfare", () => {
   it("handles empty heyas map gracefully", () => {
     const world = createWorld([]);
     const impact = phase01_week_welfare(world);
-    expect(impact).toBeDefined();
     expect(impact.metadata?.source).toBe("phase01_week_welfare");
   });
 

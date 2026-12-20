@@ -75,13 +75,11 @@ describe("L4.9: save/load integrity — serialization round-trip", () => {
 
     for (const [id, riki] of world.rikishi) {
       const loaded = deserialized.rikishi.get(id);
-      expect(loaded).toBeDefined();
       expect(loaded?.shikona).toBe(riki.shikona);
     }
 
     for (const [id, heya] of world.heyas) {
       const loaded = deserialized.heyas.get(id);
-      expect(loaded).toBeDefined();
       expect(loaded?.name).toBe(heya.name);
     }
   });

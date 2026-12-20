@@ -14,36 +14,36 @@ describe("HolidayDialog", () => {
   it("renders dialog with target selector", () => {
     renderDialog(<HolidayDialog onConfirm={vi.fn()} onCancel={vi.fn()} />);
     expect(screen.getByTestId("holiday-dialog")).toBeDefined();
-    expect(screen.getByTestId("holiday-target-nextWeek")).toBeDefined();
+    expect((screen.getByTestId("holiday-target-nextWeek") as HTMLButtonElement).disabled).toBe(false);
   });
 
   it("renders all 6 targets", () => {
     renderDialog(<HolidayDialog onConfirm={vi.fn()} onCancel={vi.fn()} />);
-    expect(screen.getByTestId("holiday-target-nextDay")).toBeDefined();
-    expect(screen.getByTestId("holiday-target-nextWeek")).toBeDefined();
-    expect(screen.getByTestId("holiday-target-nextBashoDay1")).toBeDefined();
-    expect(screen.getByTestId("holiday-target-endOfBasho")).toBeDefined();
-    expect(screen.getByTestId("holiday-target-postBasho")).toBeDefined();
-    expect(screen.getByTestId("holiday-target-nextMonth")).toBeDefined();
+    expect((screen.getByTestId("holiday-target-nextDay") as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByTestId("holiday-target-nextWeek") as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByTestId("holiday-target-nextBashoDay1") as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByTestId("holiday-target-endOfBasho") as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByTestId("holiday-target-postBasho") as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByTestId("holiday-target-nextMonth") as HTMLButtonElement).disabled).toBe(false);
   });
 
   it("renders all 7 safety gates", () => {
     renderDialog(<HolidayDialog onConfirm={vi.fn()} onCancel={vi.fn()} />);
-    expect(screen.getByTestId("holiday-gate-topRikishiInjury")).toBeDefined();
-    expect(screen.getByTestId("holiday-gate-insolvencyWarning")).toBeDefined();
-    expect(screen.getByTestId("holiday-gate-scandalSeverity")).toBeDefined();
-    expect(screen.getByTestId("holiday-gate-sponsorChurn")).toBeDefined();
-    expect(screen.getByTestId("holiday-gate-promotionRun")).toBeDefined();
-    expect(screen.getByTestId("holiday-gate-loanDefault")).toBeDefined();
-    expect(screen.getByTestId("holiday-gate-rosterOverForeignLimit")).toBeDefined();
+    expect(screen.getByTestId("holiday-gate-topRikishiInjury").getAttribute("role")).toBe("button");
+    expect(screen.getByTestId("holiday-gate-insolvencyWarning").getAttribute("role")).toBe("button");
+    expect(screen.getByTestId("holiday-gate-scandalSeverity").getAttribute("role")).toBe("button");
+    expect(screen.getByTestId("holiday-gate-sponsorChurn").getAttribute("role")).toBe("button");
+    expect(screen.getByTestId("holiday-gate-promotionRun").getAttribute("role")).toBe("button");
+    expect(screen.getByTestId("holiday-gate-loanDefault").getAttribute("role")).toBe("button");
+    expect(screen.getByTestId("holiday-gate-rosterOverForeignLimit").getAttribute("role")).toBe("button");
   });
 
   it("renders all 4 delegation policies", () => {
     renderDialog(<HolidayDialog onConfirm={vi.fn()} onCancel={vi.fn()} />);
-    expect(screen.getByTestId("holiday-policy-conservative")).toBeDefined();
-    expect(screen.getByTestId("holiday-policy-balanced")).toBeDefined();
-    expect(screen.getByTestId("holiday-policy-aggressive")).toBeDefined();
-    expect(screen.getByTestId("holiday-policy-roleplay")).toBeDefined();
+    expect((screen.getByTestId("holiday-policy-conservative") as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByTestId("holiday-policy-balanced") as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByTestId("holiday-policy-aggressive") as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByTestId("holiday-policy-roleplay") as HTMLButtonElement).disabled).toBe(false);
   });
 
   it("calls onConfirm with selected config when confirm is clicked", () => {

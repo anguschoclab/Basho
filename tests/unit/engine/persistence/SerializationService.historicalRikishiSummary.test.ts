@@ -48,7 +48,6 @@ describe("SerializationService historicalRikishi with RetiredRikishiSummary", ()
     expect(deserialized.historicalRikishi.size).toBe(2);
 
     const entry1 = deserialized.historicalRikishi.get("r1") as RetiredRikishiSummary;
-    expect(entry1).toBeDefined();
     expect(entry1.id).toBe("r1");
     expect(entry1.careerWins).toBe(100);
     expect(entry1.isSummary).toBe(true);
@@ -70,7 +69,6 @@ describe("SerializationService historicalRikishi with RetiredRikishiSummary", ()
     const deserialized = SerializationService.deserializeWorld(serialized);
 
     const entry = deserialized.historicalRikishi.get("r-full") as Rikishi;
-    expect(entry).toBeDefined();
     expect(entry.id).toBe("r-full");
     expect(entry.careerWins).toBe(300);
     expect("stats" in entry).toBe(true);

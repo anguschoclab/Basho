@@ -16,7 +16,6 @@ describe("runtime personnel person identity", () => {
 
     world = resolveImpacts(world, [hireStaffCandidate(world, "h-staff", candidate!.id)]);
     const hired = Array.from(world.staff.values()).find((s) => s.name === candidate!.name);
-    expect(hired).toBeDefined();
     expect(hired?.personId).toBe(candidate!.personId);
     expect(world.personIdentities?.get(candidate!.personId!)?.birthDate.year).toBe(
       2026 - candidate!.age
@@ -43,7 +42,6 @@ describe("runtime personnel person identity", () => {
     const coach = world.heyas.get("h-academy-staff")?.youthAcademy?.staff[0];
     expect(coach?.personId).toBeTruthy();
     const person = world.personIdentities?.get(coach!.personId!);
-    expect(person).toBeDefined();
     expect(person?.birthDate.year).toBe(world.year - coach!.age!);
     expect(person?.birthPlace.country).toBe("Japan");
   });

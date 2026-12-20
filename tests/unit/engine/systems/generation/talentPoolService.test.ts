@@ -159,7 +159,6 @@ describe("materializeCandidateToRikishiInternal", () => {
     const nextWorld = resolveImpacts(world, [impact]);
     const rikishi = nextWorld.rikishi.get(candidate.personId);
 
-    expect(rikishi).toBeDefined();
     expect(rikishi?.personId).toBe(candidate.personId);
     const person = nextWorld.personIdentities?.get(candidate.personId);
     expect(person).toBeDefined();
@@ -183,7 +182,6 @@ describe("materializeCandidateToRikishiInternal", () => {
 
     const impact = materialize(world, "cand-1" as Id, heyaId).impact;
 
-    expect(impact.collections?.rikishiToAdd).toBeDefined();
     expect(impact.collections?.rikishiToAdd?.length).toBe(1);
   });
 
@@ -201,7 +199,6 @@ describe("materializeCandidateToRikishiInternal", () => {
 
     // Check heya update includes the new rikishi id
     const heyaUpdate = impact.entities?.heyaUpdates?.get(heyaId);
-    expect(heyaUpdate?.rikishiIds).toBeDefined();
     expect(heyaUpdate?.rikishiIds?.length).toBeGreaterThan(0);
   });
 

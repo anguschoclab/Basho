@@ -7,7 +7,6 @@ import { rngFromSeed } from "@/engine/core/rng";
 
 describe("Nekodamashi tactic — profile", () => {
   it("is present in TACTIC_PROFILES", () => {
-    expect(TACTIC_PROFILES.NEKODAMASHI).toBeDefined();
     expect(TACTIC_PROFILES.NEKODAMASHI.id).toBe("NEKODAMASHI");
   });
 

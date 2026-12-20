@@ -35,7 +35,6 @@ describe("buildWeeklyDigest advisor integration", () => {
     const digest = buildWeeklyDigest(world);
     expect(digest).not.toBeNull();
     const advisor = digest?.sections.find((s) => s.id === "advisor");
-    expect(advisor).toBeDefined();
     expect(advisor?.items.length).toBeGreaterThan(0);
   });
 

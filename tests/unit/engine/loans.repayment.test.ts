@@ -35,7 +35,6 @@ describe("loan prepayment", () => {
       const impact = prepayLoan(world, "heya-1", "loan-1");
       const heyaUpdates = impact.entities?.heyaUpdates?.get("heya-1");
 
-      expect(heyaUpdates).toBeDefined();
       expect(heyaUpdates?.funds).toBe(500); // 1000 - 500
       expect(heyaUpdates?.activeLoans?.length).toBe(0);
     });

@@ -45,7 +45,6 @@ describe("NPC Sabotage Logic", () => {
       (e) => e.type === "NARRATIVE_CRISIS_TRIGGERED" && e.data.heyaId === rivalHeya.id
     );
 
-    expect(sabotageEvent).toBeDefined();
     expect(sabotageEvent?.data.title).toContain("Leaked");
   });
 

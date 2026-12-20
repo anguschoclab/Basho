@@ -271,7 +271,6 @@ describe("projectRikishi - new band calculations", () => {
     });
 
     const projected = projectRikishi(rikishi, baseWorld);
-    expect(projected.combatArchetype).toBeDefined();
     expect(projected.combatArchetype).toBe(rikishi.combatProfile?.archetype);
   });
 

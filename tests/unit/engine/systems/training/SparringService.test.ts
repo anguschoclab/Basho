@@ -191,7 +191,6 @@ describe("assignSparringPair", () => {
     const sparringState = updatedWorld.training.sparringPairs!.get("h1")!;
     const key = SparringService.makePairKey("r1", "r2");
     const pair = sparringState.pairs[key];
-    expect(pair).toBeDefined();
     expect(pair.chemistry).toBe("friction");
     expect(pair.weeksActive).toBe(0);
     expect(pair.establishedWeek).toBe(10);

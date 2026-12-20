@@ -183,7 +183,6 @@ describe("phase01_week_health", () => {
       const rUpdated = updated.rikishi.get("r1")!;
       expect(rUpdated.injured).toBe(true);
       expect(rUpdated.injuryWeeksRemaining).toBeGreaterThan(0);
-      expect(rUpdated.currentInjury).toBeDefined();
       expect(rUpdated.currentInjury?.id).toBe("IJ-scripted-1");
 
       vi.restoreAllMocks();

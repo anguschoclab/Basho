@@ -17,7 +17,6 @@ describe("LegacyService", () => {
     const impact = LegacyService.registerLegacyTrait(world, rikishi);
     const updatedWorld = resolveImpacts(world, [impact]);
 
-    expect(updatedWorld.bloodlineRegistry!.traits["bl_rikishi1"]).toBeDefined();
     expect(updatedWorld.bloodlineRegistry!.traits["bl_rikishi1"].label).toBe("Iron Wrists");
     expect(updatedWorld.bloodlineRegistry!.traits["bl_rikishi1"].statFloorBonus.mental).toBe(6);
   });
@@ -55,7 +54,6 @@ describe("LegacyService", () => {
     vi.spyOn(rng, "int").mockImplementation((min: number) => min);
 
     const trait = LegacyService.rollEmergentBloodline(world, rng);
-    expect(trait).toBeDefined();
     expect(trait?.traitId).toBe("bl_rikishi1");
   });
 
@@ -101,7 +99,6 @@ describe("LegacyService", () => {
       { name: "Prospect" },
       rng
     );
-    expect(trait).toBeDefined();
     expect(trait?.ancestorShikona).toBe("Legend");
   });
 });

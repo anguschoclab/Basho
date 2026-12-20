@@ -141,7 +141,6 @@ describe("reachable ceiling — injury derailment", () => {
     });
     const upd = impact.entities?.rikishiUpdates?.get(victim.id);
     const derail = upd?.potential?.injuryDerailment;
-    expect(derail).toBeDefined();
     expect(derail).toBeLessThan(1);
     expect(derail).toBeGreaterThan(0.6);
   });

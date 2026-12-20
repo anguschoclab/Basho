@@ -98,7 +98,6 @@ describe("simulateBoutForToday", () => {
     const matches = [makeMatch("b1", 1)];
     const world = makeWorldWithMatches(matches);
     const result = simulateBoutForToday(world, 0);
-    expect(result.result).toBeDefined();
     expect(result.result?.boutId).toBe("b1");
     expect(result.result?.winnerRikishiId).toBeDefined();
   });
@@ -229,7 +228,6 @@ describe("simulateBoutForToday", () => {
       east: { isKyujo: true },
     });
     const result = simulateBoutForToday(world, 0);
-    expect(result.result).toBeDefined();
     // Kyujo rikishi (east) should lose by fusensho
     expect(result.result?.kimarite).toBe("fusensho");
     expect(result.result?.winnerRikishiId).toBe("west");
@@ -240,7 +238,6 @@ describe("simulateBoutForToday", () => {
     const world = makeWorldWithMatches(matches);
     const playerTactic = "OSHI_THRUST" as const;
     const result = simulateBoutForToday(world, 0, playerTactic);
-    expect(result.result).toBeDefined();
     // Result should be produced regardless of tactic
     expect(result.result?.boutId).toBe("b1");
   });

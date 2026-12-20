@@ -41,7 +41,6 @@ describe("Global Cup person identity", () => {
     for (const challenger of challengers) {
       expect(challenger.personId).toBeTruthy();
       const person = next.personIdentities?.get(challenger.personId!);
-      expect(person, challenger.rikishiId).toBeDefined();
       expect(person?.birthPlace.country).toBe(challenger.nationality);
       expect(person?.birthTime?.precision).toBe("exact");
       expect(

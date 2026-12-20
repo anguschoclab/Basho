@@ -29,9 +29,8 @@ describe("force-differential physics — tie scenarios", () => {
 
     const { result } = resolveBoutPhysics(bout, east, west, basho);
 
-    // Bout should resolve (no infinite loop)
-    expect(result).toBeDefined();
-    expect(result.winner).toBeDefined();
+    // Bout resolves with a coherent winner — side and rikishi id must agree
+    expect(result.winnerRikishiId).toBe(result.winner === "east" ? "east" : "west");
 
     // In a true tie, momentum should be near zero
     expect(Math.abs(result.momentumScore)).toBeLessThan(20);
@@ -55,9 +54,8 @@ describe("force-differential physics — tie scenarios", () => {
 
     const { result } = resolveBoutPhysics(bout, east, west, basho);
 
-    // Bout should resolve
-    expect(result).toBeDefined();
-    expect(result.winner).toBeDefined();
+    // Bout resolves with a coherent winner
+    expect(result.winnerRikishiId).toBe(result.winner === "east" ? "east" : "west");
 
     // Momentum should be reasonable (not extremely imbalanced)
     expect(Math.abs(result.momentumScore)).toBeLessThan(40);
@@ -77,14 +75,18 @@ describe("force-differential physics — tie scenarios", () => {
     for (let i = 0; i < 5; i++) {
       const boutWithId = { ...bout, id: `jitter-test-${i}` };
       const { result } = resolveBoutPhysics(boutWithId, east, west, basho);
-      results.push({ winner: result.winner, duration: result.duration });
+      results.push({
+        winner: result.winner,
+        winnerRikishiId: result.winnerRikishiId,
+        duration: result.duration,
+      });
     }
 
     // Results should be deterministic for same seed (verified in another test)
     // This test just ensures the simulation runs without errors
     expect(results.length).toBe(5);
     results.forEach((r) => {
-      expect(r.winner).toBeDefined();
+      expect(r.winnerRikishiId).toBe(r.winner === "east" ? "east" : "west");
       expect(r.duration).toBeGreaterThan(0);
     });
   });
@@ -116,11 +118,7 @@ describe("force-differential physics — tie scenarios", () => {
 
     const { result } = resolveBoutPhysics(bout, east, west, basho);
 
-    // Bout should resolve
-    expect(result).toBeDefined();
-
-    // East should have advantage due to mass (may not always win due to other factors)
-    // but the physics should reflect the mass differential
-    expect(result.winner).toBeDefined();
+    // Bout resolves with a coherent winner — side and rikishi id must agree
+    expect(result.winnerRikishiId).toBe(result.winner === "east" ? "east" : "west");
   });
 });

@@ -179,7 +179,6 @@ describe("tickDaily", () => {
 
       const nextWorld = advanceOneDay(world);
 
-      expect(nextWorld.transientContext?.lastReport).toBeDefined();
       expect(nextWorld.transientContext?.lastReport?.dayIndexGlobal).toBe(6);
       expect(nextWorld.transientContext?.lastReport?.phase).toBe("post_basho");
       expect(nextWorld.transientContext?.lastReport?.subsystemsRun).toContain("daily_micro");

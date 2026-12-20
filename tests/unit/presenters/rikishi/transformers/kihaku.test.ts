@@ -21,7 +21,6 @@ describe("toKihakuDTO", () => {
     const r = mockRikishi("k5", { power: 50 }) as Rikishi;
     r.kihakuIsenScore = 90;
     const dto = toKihakuDTO(r);
-    expect(dto.label).toBeDefined();
     expect(dto.label.length).toBeGreaterThan(0);
   });
 

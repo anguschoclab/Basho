@@ -488,7 +488,6 @@ describe("processHeyaEconomics — mixed-rank roster (multiple sekitori + non-se
     const impact = builder.build();
     for (const id of ["r-yoko", "r-juryo", "r-komu"]) {
       const rUpdate = impact.entities?.rikishiUpdates?.get(id);
-      expect(rUpdate).toBeDefined();
       expect(rUpdate?.economics?.cash).toBeGreaterThan(0);
     }
     // Non-sekitori should have no salary update

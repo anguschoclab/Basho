@@ -51,7 +51,6 @@ describe("NPC AI Agentic Refactor", () => {
       const impact = consolidateOyakataMemory(world, heyaId, mockPerceptionSnapshot({ moraleBand: "neutral" }));
       const updatedWorld = resolveImpacts(world, [impact]);
       const updatedOyakata = updatedWorld.oyakata.get(oyakataId);
-      expect(updatedOyakata?.memory).toBeDefined();
       expect(updatedOyakata?.memory?.coreDirectives).toContain("Prioritize traditionalist values");
     });
 
@@ -61,7 +60,6 @@ describe("NPC AI Agentic Refactor", () => {
       const updatedWorld = resolveImpacts(world, [impact]);
       const updatedOyakata = updatedWorld.oyakata.get(oyakataId);
       const obs = updatedOyakata?.memory?.observations.find((o) => o.type === "alignment");
-      expect(obs).toBeDefined();
       expect(obs?.summary).toContain("Unexpected morale collapse");
     });
 

@@ -60,7 +60,6 @@ describe("calculateTopRivals", () => {
 
     const rivals = calculateTopRivals(r1, typedWorld);
 
-    expect(rivals).toBeDefined();
     expect(rivals.length).toBe(2);
     expect(rivals.find((r) => r.opponentId === "opp1")?.heat).toBe(50);
     expect(rivals.find((r) => r.opponentId === "opp1")?.streak).toBe(3);

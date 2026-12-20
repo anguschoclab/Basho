@@ -122,7 +122,6 @@ describe("InjuryService", () => {
         west,
       });
       const updates = impact.entities?.rikishiUpdates?.get("e1");
-      expect(updates).toBeDefined();
       expect(updates?.injured).toBe(true);
       expect(updates?.injuryWeeksRemaining).toBeGreaterThanOrEqual(1);
 
@@ -134,7 +133,6 @@ describe("InjuryService", () => {
     it("creates impact to clear injury", () => {
       const impact = clearInjury("r1");
       const updates = impact.entities?.rikishiUpdates?.get("r1");
-      expect(updates).toBeDefined();
       expect(updates?.injured).toBe(false);
       expect(updates?.injuryWeeksRemaining).toBe(0);
     });

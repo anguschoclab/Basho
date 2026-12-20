@@ -46,7 +46,6 @@ describe("WorldCircuitService", () => {
         expiresAtWeek: 10,
       });
       const updatedHeya = impact.entities?.heyaUpdates?.get("h1");
-      expect(updatedHeya).toBeDefined();
       expect(updatedHeya?.regionalPresence?.Mongolia).toBeGreaterThan(10);
     });
   });
@@ -70,7 +69,6 @@ describe("WorldCircuitService", () => {
       });
       const impact = WorldCircuitService.applyStyleDrift(world, "h1");
       const updatedHeya = impact.entities?.heyaUpdates?.get("h1");
-      expect(updatedHeya).toBeDefined();
       expect(updatedHeya?.trainingPhilosophy?.speedBias).toBeGreaterThan(0);
       expect(updatedHeya?.trainingPhilosophy?.powerBias).toBeLessThan(0);
     });

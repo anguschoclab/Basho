@@ -154,7 +154,6 @@ describe("Oversleeping Event (B1)", () => {
       (e) => e.type === "GOVERNANCE_RULING" && e.data?.incident === "oversleeping"
     );
 
-    expect(oversleepEvent).toBeDefined();
     expect(oversleepEvent?.data.rikishiId).toBe(rikishi.id);
     expect(oversleepEvent?.data.bashoName).toBe("hatsu");
     expect(oversleepEvent?.data.day).toBe(7);

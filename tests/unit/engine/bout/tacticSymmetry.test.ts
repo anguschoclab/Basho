@@ -150,7 +150,6 @@ describe("tactic symmetry — per-side physics", () => {
       makeBasho()
     ).result;
     const henka = result.log.find((e) => e.data?.event === "henka_success");
-    expect(henka, "east HENKA tactic must reach the henka resolution path").toBeDefined();
     expect(henka?.data?.attackerSide).toBe("east");
   });
 
@@ -190,7 +189,6 @@ describe("tactic symmetry — per-side physics", () => {
       makeBasho()
     ).result;
     const henka = result.log.find((e) => e.data?.event === "henka_success");
-    expect(henka, "west HENKA tactic must reach the henka resolution path").toBeDefined();
     expect(henka?.data?.attackerSide).toBe("west");
   });
 

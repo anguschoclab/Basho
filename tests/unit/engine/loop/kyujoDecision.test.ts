@@ -223,7 +223,6 @@ describe("kyujo_decision applyDecisionEffect", () => {
     applyDecisionEffect(world, builder, "kyujo_decision", "withdraw", "kyujo_r1_5");
     const impact = builder.build();
     const upd = impact.entities?.rikishiUpdates?.get("r1");
-    expect(upd).toBeDefined();
     expect(upd?.isKyujo).toBe(true);
     expect(upd?.kyujoReason).toBe("injury");
   });

@@ -48,7 +48,6 @@ describe("Yokozuna promotion path", () => {
 
     const newWorld = resolveImpacts(world, [concludeBashoCompetition(world)]);
     const record = newWorld.history.ledger[newWorld.history.ledger.length - 1];
-    expect(record).toBeDefined();
     expect(record.yusho).toBe("m1");
   });
 

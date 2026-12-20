@@ -209,7 +209,6 @@ describe("simulateExhibitionBasho", () => {
     const rivalryEvent = events.find(
       (e) => e.type === "LIFECYCLE_EVENT" && e.category === "rivalry"
     );
-    expect(rivalryEvent).toBeDefined();
     expect(rivalryEvent?.data.rikishiId).toBe("r-1");
     expect(rivalryEvent?.data.rivalId).toBe("r-2");
     expect(rivalryEvent?.data.status).toBe("exhibition_rivalry_seeded");

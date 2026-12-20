@@ -107,7 +107,6 @@ describe("SimTuningService.archetypeWinRates (for...in optimization)", () => {
     const metrics = SimTuningService.calculateMetrics(world);
     const rates = metrics.entropyAudit.archetypeWinRates;
 
-    expect(rates["unknown"]).toBeDefined();
     expect(rates["unknown"].wins).toBe(10);
   });
 

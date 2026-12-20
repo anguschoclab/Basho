@@ -31,7 +31,6 @@ describe("CandidatePoolService", () => {
       // WorldFactory now initializes candidatePool, so it should already exist
       expect(world.recruitment.candidatePool).toBeDefined();
       const cp = ensureCandidatePoolState(world);
-      expect(cp).toBeDefined();
       expect(cp.version).toBe("1.0.0");
       expect(cp.candidates).toBeDefined();
       expect(cp.pools).toBeDefined();
@@ -51,7 +50,6 @@ describe("CandidatePoolService", () => {
     it("writes the initialized pool to world.candidatePool", () => {
       const world = makeWorld();
       // WorldFactory already initializes it
-      expect(world.recruitment.candidatePool).toBeDefined();
       expect(world.recruitment.candidatePool?.version).toBe("1.0.0");
     });
   });

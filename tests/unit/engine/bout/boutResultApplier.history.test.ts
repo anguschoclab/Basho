@@ -72,7 +72,6 @@ describe("applyBoutResult — rikishi.history write", () => {
 
     const east = next.rikishi.get("east")!;
     const entry = east.history?.[east.history.length - 1];
-    expect(entry).toBeDefined();
     expect(entry.opponentId).toBe("west");
     expect(entry.win).toBe(true);
     expect(entry.kimarite).toBe("oshidashi");
@@ -86,7 +85,6 @@ describe("applyBoutResult — rikishi.history write", () => {
 
     const west = next.rikishi.get("west")!;
     const entry = west.history?.[west.history.length - 1];
-    expect(entry).toBeDefined();
     expect(entry.opponentId).toBe("east");
     expect(entry.win).toBe(false);
     expect(entry.kimarite).toBe("oshidashi");

@@ -13,7 +13,6 @@ describe("universal person identity coverage", () => {
     expect(validatePersonIdentityRegistry(world)).toEqual([]);
     for (const ref of refs) {
       const person = world.personIdentities?.get(ref.personId);
-      expect(person, `${ref.kind}:${ref.roleId}`).toBeDefined();
       expect(person?.birthDate.year).toBeGreaterThan(1800);
       expect(person?.birthDate.month).toBeGreaterThanOrEqual(1);
     }

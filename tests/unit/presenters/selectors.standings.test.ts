@@ -81,7 +81,6 @@ describe("selectMakuuchiStandings", () => {
   it("includes rikishi object in each entry", () => {
     const world = mkWorld([mkRikishi("a", "makuuchi")], new Map([["a", { wins: 3, losses: 1 }]]));
     const result = selectMakuuchiStandings(world);
-    expect(result[0].rikishi).toBeDefined();
     expect(result[0].rikishi.id).toBe("a");
   });
 

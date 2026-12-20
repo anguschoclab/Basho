@@ -70,7 +70,6 @@ describe("HeyaFactory", () => {
         rng,
         tier: 0.3,
       });
-      expect(heya.welfareState).toBeDefined();
       expect(heya.welfareState?.complianceState).toBe("compliant");
     });
   });

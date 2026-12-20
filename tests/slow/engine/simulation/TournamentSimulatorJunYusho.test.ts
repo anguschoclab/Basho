@@ -7,7 +7,6 @@ describe("TournamentSimulator — yusho and jun-yusho extraction", () => {
     const world = generateInitialWorld("yusho-test-seed");
     const result = simulateEntireBasho(world, "hatsu", "yusho-test-seed");
 
-    expect(result.yushoWinner).toBeDefined();
     expect(result.yushoWinner.id).toBeTruthy();
     expect(result.yushoWinner.wins).toBeGreaterThan(0);
   }, 60000);

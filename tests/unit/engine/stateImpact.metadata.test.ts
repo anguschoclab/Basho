@@ -79,14 +79,12 @@ describe("StateImpact metadata invariant", () => {
     it("always includes metadata", () => {
       resetImpactTimestampCounter();
       const impact = createEmptyImpact({ source: "test" });
-      expect(impact.metadata).toBeDefined();
       expect(impact.metadata?.source).toBe("test");
       expect(impact.metadata?.timestamp).toBe(1);
     });
 
     it("assigns a default source when none provided", () => {
       const impact = createEmptyImpact();
-      expect(impact.metadata).toBeDefined();
       expect(impact.metadata?.source).toBe("unknown");
     });
 
@@ -104,20 +102,17 @@ describe("StateImpact metadata invariant", () => {
       resetImpactTimestampCounter();
       const builder = new ImpactBuilder("my-source");
       const impact = builder.build();
-      expect(impact.metadata).toBeDefined();
       expect(impact.metadata?.source).toBe("my-source");
       expect(impact.metadata?.timestamp).toBeGreaterThanOrEqual(1);
     });
 
     it("createImpactBuilder returns an object with metadata", () => {
       const impact = createImpactBuilder("factory-source").build();
-      expect(impact.metadata).toBeDefined();
       expect(impact.metadata?.source).toBe("factory-source");
     });
 
     it("addMetadata preserves the source field", () => {
       const impact = createImpactBuilder("preserve-source").addMetadata("custom", "value").build();
-      expect(impact.metadata).toBeDefined();
       expect(impact.metadata?.source).toBe("preserve-source");
       expect(impact.metadata?.custom).toBe("value");
     });

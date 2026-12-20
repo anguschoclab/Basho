@@ -101,7 +101,6 @@ describe("PlayoffResolver (Bug 13 - missing injury side-effects)", () => {
       rivalriesState: { pairs: {}, version: "1.0.0" },
     });
     const result = resolvePlayoffs(world, basho, ["r1", "r2"]);
-    expect(result.matches).toBeDefined();
     expect(result.matches.length).toBeGreaterThan(0);
     expect(result.matches[0].result).toBeDefined();
   });

@@ -61,7 +61,6 @@ describe("CandidateGenerator amateur-star tagging (S7-42/43)", () => {
       });
       if (c.tags.includes("amateur_star")) starred = c;
     }
-    expect(starred).toBeDefined();
     // PIN (RED): TalentCandidate.isAmateurStar is never set — eventSurfacing.ts:34
     // and CandidatePoolPage.tsx:80 read a dead field.
     expect(starred?.isAmateurStar).toBe(true);

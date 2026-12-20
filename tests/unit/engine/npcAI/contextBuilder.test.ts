@@ -17,10 +17,8 @@ describe("buildAIContext — return shape (Step 2 regression)", () => {
 
     const ctx = buildAIContext(world, "heya-1", oyakata);
 
-    expect(ctx).toBeDefined();
     expect(ctx.world).toBe(world);
     expect(ctx.heyaId).toBe("heya-1");
-    expect(ctx.oyakata).toBeDefined();
     expect(ctx.oyakata?.id).toBe("oy-1");
     expect(ctx.oyakata?.archetype).toBe("traditionalist");
     expect(ctx.oyakata?.traits).toEqual({

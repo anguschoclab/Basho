@@ -46,7 +46,6 @@ describe("buildHolidayDigest", () => {
     const world = makeWorld(events);
     const digest = buildHolidayDigest(world, 0, 5, null);
     const stable = digest.categories.find((c) => c.id === "stable");
-    expect(stable).toBeDefined();
     expect(stable?.items).toContain("Welfare Check");
   });
 
@@ -63,7 +62,6 @@ describe("buildHolidayDigest", () => {
     const world = makeWorld(events);
     const digest = buildHolidayDigest(world, 0, 5, null);
     const stable = digest.categories.find((c) => c.id === "stable");
-    expect(stable).toBeDefined();
     expect(stable?.items).toContain("Training Update");
   });
 
@@ -80,7 +78,6 @@ describe("buildHolidayDigest", () => {
     const world = makeWorld(events);
     const digest = buildHolidayDigest(world, 0, 5, null);
     const stable = digest.categories.find((c) => c.id === "stable");
-    expect(stable).toBeDefined();
     expect(stable?.items).toContain("Staff Hired");
   });
 
@@ -97,7 +94,6 @@ describe("buildHolidayDigest", () => {
     const world = makeWorld(events);
     const digest = buildHolidayDigest(world, 0, 5, null);
     const basho = digest.categories.find((c) => c.id === "basho");
-    expect(basho).toBeDefined();
     expect(basho?.items).toContain("Basho Update");
   });
 
@@ -130,7 +126,6 @@ describe("buildHolidayDigest", () => {
     const world = makeWorld(events);
     const digest = buildHolidayDigest(world, 0, 5, null);
     const econ = digest.categories.find((c) => c.id === "economy");
-    expect(econ).toBeDefined();
     expect(econ?.items).toContain("Financial Alert");
   });
 
@@ -147,7 +142,6 @@ describe("buildHolidayDigest", () => {
     const world = makeWorld(events);
     const digest = buildHolidayDigest(world, 0, 5, null);
     const econ = digest.categories.find((c) => c.id === "economy");
-    expect(econ).toBeDefined();
     expect(econ?.items).toContain("Sponsor Deal");
   });
 
@@ -164,7 +158,6 @@ describe("buildHolidayDigest", () => {
     const world = makeWorld(events);
     const digest = buildHolidayDigest(world, 0, 5, null);
     const gov = digest.categories.find((c) => c.id === "governance");
-    expect(gov).toBeDefined();
     expect(gov?.items).toContain("Governance Ruling");
   });
 
@@ -181,7 +174,6 @@ describe("buildHolidayDigest", () => {
     const world = makeWorld(events);
     const digest = buildHolidayDigest(world, 0, 5, null);
     const history = digest.categories.find((c) => c.id === "history");
-    expect(history).toBeDefined();
     expect(history?.items).toContain("Retirement");
   });
 
@@ -220,7 +212,6 @@ describe("buildHolidayDigest", () => {
     const world = makeWorld(events);
     const digest = buildHolidayDigest(world, 0, 5, null);
     const stable = digest.categories.find((c) => c.id === "stable");
-    expect(stable).toBeDefined();
     expect(stable?.items).toHaveLength(8);
   });
 
@@ -237,7 +228,6 @@ describe("buildHolidayDigest", () => {
     const world = makeWorld(events);
     const digest = buildHolidayDigest(world, 0, 5, null);
     const basho = digest.categories.find((c) => c.id === "basho");
-    expect(basho).toBeDefined();
     expect(basho?.items).toHaveLength(5);
   });
 
@@ -262,7 +252,6 @@ describe("buildHolidayDigest", () => {
     const world = makeWorld(events);
     const digest = buildHolidayDigest(world, startDay, 5, null);
     const stable = digest.categories.find((c) => c.id === "stable");
-    expect(stable).toBeDefined();
     expect(stable?.items).toContain("New Event");
     expect(stable?.items).not.toContain("Old Event");
   });

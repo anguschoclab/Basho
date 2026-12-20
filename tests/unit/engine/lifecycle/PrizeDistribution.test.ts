@@ -228,7 +228,6 @@ describe("PrizeDistribution (Bug 11 - sansho popularity)", () => {
     const { impact } = distributePrizes(world, basho, "y1");
     const m1Update = impact.entities?.rikishiUpdates?.get("m1");
     // After Bug 11 fix, popularity should be boosted from 50
-    expect(m1Update?.economics?.popularity).toBeDefined();
     expect(m1Update?.economics?.popularity).toBeGreaterThan(50);
   });
 

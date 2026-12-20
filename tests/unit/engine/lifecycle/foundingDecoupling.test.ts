@@ -96,7 +96,6 @@ describe("founding decoupling — saturated kabu no longer blocks the branch eva
     const next = resolveImpacts(world, [builder.build()]);
 
     const oyakata = Array.from(next.oyakata?.values() ?? []).find((o) => o.heyaId === "h1");
-    expect(oyakata).toBeDefined();
     expect(oyakata?.elderStatus).toBe("jun_toshiyori");
     expect(oyakata?.elderExpiryYear).toBeDefined();
   });

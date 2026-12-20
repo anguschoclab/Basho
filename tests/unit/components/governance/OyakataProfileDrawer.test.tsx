@@ -59,7 +59,6 @@ describe("OyakataProfileDrawer", () => {
 
   it("renders heya name when open", () => {
     render(<OyakataProfileDrawer open={true} onOpenChange={vi.fn()} rival={makeRival()} />);
-    expect(screen.getByTestId("drawer-heya-name")).toBeDefined();
     expect(screen.getByTestId("drawer-heya-name").textContent).toContain("Test Heya");
   });
 

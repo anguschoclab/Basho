@@ -344,7 +344,6 @@ describe("P1.2: Basho pipeline — nakabi checkpoint on day 8", () => {
       (e) => (e as { data?: { status?: string } }).data?.status === "nakabi_checkpoint"
     ) as { data?: { day?: number; leaderId?: string; leaderWins?: number } } | undefined;
 
-    expect(nakabi).toBeDefined();
     expect(nakabi?.data?.day).toBe(8);
     // Both mock rikishi resolve through activeRikishiIds; r-east leads on wins.
     expect(nakabi?.data?.leaderId).toBe("r-east");

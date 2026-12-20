@@ -129,7 +129,6 @@ describe("founding reliability with exhausted myoseki", () => {
 
     // The existing stock should now be held (transferred, not minted)
     const stock = (next.economy.myosekiMarket?.stocks ?? {})[existingStockId];
-    expect(stock).toBeDefined();
     expect(stock.status).toBe("held");
     // No new stocks should have been minted
     expect(Object.keys(next.economy.myosekiMarket?.stocks ?? {}).length).toBe(1);

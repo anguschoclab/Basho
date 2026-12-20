@@ -55,7 +55,6 @@ describe("phase01_week_governance", () => {
     const event = events.find(
       (e) => e.type === "GOVERNANCE_RULING" && e.data.incident === "status_changed"
     );
-    expect(event).toBeDefined();
     expect(event?.data.status).toBe("sanctioned");
   });
 
@@ -121,7 +120,6 @@ describe("phase01_week_governance", () => {
     const electionEvent = events.find(
       (e) => e.type === "BASHO_STATUS" && e.data.status === "phase_transition"
     );
-    expect(electionEvent).toBeDefined();
     expect(electionEvent?.data.incident).toContain("Dewanoumi");
   });
 

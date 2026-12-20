@@ -190,7 +190,6 @@ describe("matchmaking.test.ts — Phase 3 (Day 15)", () => {
         (p.eastId === m10.id || p.westId === m10.id) &&
         (p.eastId === yoko.id || p.westId === yoko.id)
     );
-    expect(yushoMatch).toBeDefined();
     expect(yushoMatch?.reasons).toContain("yusho_exception");
   });
 
@@ -275,7 +274,6 @@ describe("matchmaking.test.ts — Phase 3 (Day 15)", () => {
         (p.eastId === yoko1.id && p.westId === yoko2.id) ||
         (p.eastId === yoko2.id && p.westId === yoko1.id)
     );
-    expect(yokoMatch).toBeDefined();
     expect(yokoMatch?.reasons).toContain("kore_yori_sanyaku");
   });
 

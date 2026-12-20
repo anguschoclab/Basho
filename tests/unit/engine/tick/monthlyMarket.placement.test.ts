@@ -52,7 +52,6 @@ describe("P3.7: Monthly market placement", () => {
 
     // This should not throw or crash
     const result = advanceOneDay(world);
-    expect(result).toBeDefined();
     expect(result.dayIndexGlobal).toBe((world.dayIndexGlobal ?? 0) + 1);
   });
 });

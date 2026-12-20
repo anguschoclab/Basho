@@ -68,7 +68,6 @@ describe("Ozeki Demotion Comeback Tracking", () => {
     const milestones = milestoneUpdate?.milestones;
     expect(milestones).toBeDefined();
     const comebackMilestone = milestones?.find((m) => m.type === "ozeki_demotion_comeback_yusho");
-    expect(comebackMilestone).toBeDefined();
     expect(comebackMilestone?.title).toBe("Ozeki Demotion Comeback Yusho");
   });
 

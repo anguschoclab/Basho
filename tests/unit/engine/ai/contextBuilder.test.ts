@@ -30,7 +30,6 @@ describe("buildAIContext", () => {
     mood: "content",
   }));
     const ctx = buildAIContext(world, HEYA_ID, world.oyakata.get(OYAKATA_ID));
-    expect(ctx.oyakata).toBeDefined();
     expect(ctx.oyakata?.id).toBe(OYAKATA_ID);
     expect(ctx.oyakata?.archetype).toBe("traditionalist");
   });

@@ -270,7 +270,6 @@ describe("spawnPersonnelWorker — withdrawal logic", () => {
       riskTolerance: 50,
     });
     const reasoning = result.reasoning.find((r) => r.includes("[Withdrawal Worker]"));
-    expect(reasoning).toBeDefined();
     expect(reasoning).toContain("Rikishi-r1");
     expect(reasoning).toContain("serious");
   });

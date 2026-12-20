@@ -20,7 +20,6 @@ describe("rival oyakata projection", () => {
     const world = generateInitialWorld("rival-stables-test");
     const npcProj = projectNPCAgentActivity(world);
     const projection = projectRivalStables(world, npcProj.decisions, npcProj.decisionsByHeya);
-    expect(projection).toBeDefined();
     expect(projection.rivals.length).toBeGreaterThan(0);
     // Player heya should not be in rivals
     const playerInRivals = projection.rivals.some((r) => r.heyaId === world.playerHeyaId);
