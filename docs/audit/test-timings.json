@@ -116,9 +116,9 @@
       ]
     },
     "fast": {
-      "totalDurationMs": 69774,
-      "fileCount": 1334,
-      "testCount": 12319,
+      "totalDurationMs": 70067,
+      "fileCount": 1337,
+      "testCount": 12336,
       "files": [
         {
           "file": "tests/unit/meta/testQualityRatchet.test.ts",
@@ -444,6 +444,11 @@
           "file": "tests/unit/engine/bout/formVariance.test.ts",
           "testCount": 3,
           "durationMs": 192
+        },
+        {
+          "file": "tests/unit/engine/bout/kimariteRetreat.test.ts",
+          "testCount": 5,
+          "durationMs": 191
         },
         {
           "file": "tests/unit/audit/correctnessTraps.test.ts",
@@ -1056,6 +1061,11 @@
           "durationMs": 60
         },
         {
+          "file": "tests/unit/engine/bout/henkaScale.test.ts",
+          "testCount": 4,
+          "durationMs": 60
+        },
+        {
           "file": "tests/unit/components/economy/rikishiIdentityLinks.test.tsx",
           "testCount": 4,
           "durationMs": 59
@@ -1478,6 +1488,11 @@
         {
           "file": "tests/unit/pages/RecapPage.kihaku.test.tsx",
           "testCount": 2,
+          "durationMs": 42
+        },
+        {
+          "file": "tests/unit/engine/bout/kimariteConversion.test.ts",
+          "testCount": 8,
           "durationMs": 42
         },
         {
