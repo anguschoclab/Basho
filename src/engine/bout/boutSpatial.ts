@@ -10,7 +10,7 @@ import { SeededRNG } from "@/engine/core/rng";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { Side } from "@/engine/types/banzuke";
 import type { KimariteId } from "@/engine/types/combat";
-import { TAWARA_RADIUS, SHIKIRISEN_OFFSET } from "@/engine/types/combat-spatial";
+import { SHIKIRISEN_OFFSET } from "@/engine/types/combat-spatial";
 import type {
   PhysicalBody,
   HandGrip,
@@ -42,11 +42,10 @@ import {
   MOMENTUM_THRESHOLD_OSHITAOSHI,
   VELOCITY_EDGE_EXIT_THRESHOLD,
   TAWARA_BOUNCE_RESISTANCE_HEEL,
-  UTCHARI_ESCAPE_ANGLE_THRESHOLD,
-  UTCHARI_MIN_TICKS_IN_CRISIS,
   OKURIDASHI_PRESSURE_Z_THRESHOLD,
   OKURITAOSHI_PRESSURE_Z_THRESHOLD,
   BOUT_FATIGUE_INSTABILITY_FACTOR,
+  EDGE_DESPERATION_FOOT_THRESHOLD,
 } from "@/constants/engine/physics";
 
 export function initPhysicalBody(rikishi: Rikishi, side: Side): PhysicalBody {
@@ -130,21 +129,20 @@ export function classifyBeltFallKimarite(
   const winnerGrip = fallenSide === "east" ? belt.westGripClass : belt.eastGripClass;
   const winnerBody = winnerSide === "east" ? st.east : st.west;
 
-  // Winner desperation: also falling, or driven to the tawara — unlocks the
-  // sorite unicorns (winner sacrifices posture to throw) and reversals.
-  // Winner desperation: falling, near-falling, or driven to the tawara —
-  // unlocks the sorite unicorns (winner sacrifices posture to throw) and
-  // the reversal tail (utchari, yobimodoshi, ushiromotare).
-  const winnerDesperate =
-    Math.abs(winnerBody.cogOffset) > winnerBody.footSpread / 3 ||
-    Math.abs(winnerBody.leadingFootX) >= TOE_POSITION_EDGE_THRESHOLD * TAWARA_RADIUS;
+  // D13 desperation split, by physical cause:
+  // - postureDesperate: the winner is off-balance/near-falling themselves —
+  //   unlocks the sorite unicorns (backward-bending throws), a posture
+  //   phenomenon with no rope requirement.
+  // - edgeDesperate: the winner is backing over the tawara themselves —
+  //   unlocks the reversal tail (utchari, yobimodoshi, ushiromotare), which
+  //   is physically edge-bound. The legacy unified gate opened at 2.275m —
+  //   mid-ring — admitting rope drama with no rope involvement.
+  const postureDesperate = Math.abs(winnerBody.cogOffset) > winnerBody.footSpread / 3;
+  const edgeDesperate = Math.abs(winnerBody.leadingFootX) >= EDGE_DESPERATION_FOOT_THRESHOLD;
 
-  // D13 transitional bridge: both desperation flags carry the legacy unified
-  // signal, preserving exact current behavior until the D3 terminal-
-  // classification repair separates edge-bound reversals from posture sorite.
   return classifyBeltFallKimariteV2(rng, winnerGrip, {
-    edgeDesperate: winnerDesperate,
-    postureDesperate: winnerDesperate,
+    edgeDesperate,
+    postureDesperate,
   });
 }
 
@@ -160,13 +158,11 @@ export function classifyEdgeExitKimarite(
   const defenderSide = crisisSide === "east" ? "west" : "east";
   const defenderBody = defenderSide === "east" ? st.east : st.west;
 
-  // 1.75D: utchari — defender pivoted at edge with high escapeAngle but still lost
-  if (
-    crisis.escapeAngle > UTCHARI_ESCAPE_ANGLE_THRESHOLD &&
-    crisis.ticksInCrisis >= UTCHARI_MIN_TICKS_IN_CRISIS
-  ) {
-    return "utchari";
-  }
+  // D13: no utchari here — this function classifies how the ATTACKER won
+  // (the defender failed their stand). The legacy branch inverted the
+  // meaning: a failed high-angle defensive stand was labeled with the
+  // defender's reversal technique. Genuine utchari is the defender WINNING
+  // by pivot throw and arrives through the reversal path in tickEdgeCrisis.
 
   // okuridashi: defender beat the attacker to the edge — rear-position
   // pressure plus the defender still moving outward under their own drive.

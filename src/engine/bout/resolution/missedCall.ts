@@ -37,13 +37,19 @@ const HIWAZA_FINISH_KIMARITE: ReadonlySet<KimariteId> = new Set([
  * A non-controversial edge crisis that ended the bout is a "close edge
  * finish" — someone was nearly out at the tawara and the call could
  * plausibly have gone the other way.
+ *
+ * D13 terminal-only semantics: only the terminal rope exit (forced: true)
+ * qualifies. Multi-tick crises log intermediate struggle ticks with
+ * escaped: false before the bout continues — those are not finishes, and
+ * a timeout-ended bout has no rope finish at all.
  */
 function hasCloseEdgeFinish(result: BoutResult): boolean {
   return result.log.some(
     (entry) =>
       entry.phase === "edge_crisis" &&
       entry.data?.controversial !== true &&
-      entry.data?.escaped === false
+      entry.data?.escaped === false &&
+      entry.data?.forced === true
   );
 }
 

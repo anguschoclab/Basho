@@ -226,10 +226,8 @@ export function classifyPushFallKimarite(
  *   the reversal tail (utchari, yobimodoshi, ushiromotare), which is
  *   physically edge-bound.
  *
- * D13 transitional note: the weight logic below still ORs both flags into the
- * legacy unified desperation behavior; D3 separates the two tails so the
- * reversal family requires edge desperation specifically. Callers currently
- * pass both flags together, preserving exact legacy behavior.
+ * The weight logic honors the split: the reversal tail requires edge
+ * desperation specifically; the sorite boost requires posture desperation.
  */
 export interface BeltFallDesperation {
   edgeDesperate?: boolean;
@@ -246,7 +244,6 @@ export function classifyBeltFallKimariteV2(
   winnerGrip: "uwate" | "shitate" | "morozashi" | "outside" | "none",
   desperation: BeltFallDesperation
 ): KimariteId {
-  const winnerDesperate = Boolean(desperation.edgeDesperate || desperation.postureDesperate);
   const extra = new Map<string, number>();
   if (winnerGrip === "uwate") {
     extra.set("uwatenage", 2.2);
@@ -267,13 +264,20 @@ export function classifyBeltFallKimariteV2(
     extra.set("yoritaoshi", 1.4);
   }
 
-  const candidates: Candidate[] = winnerDesperate
+  // D13: the two desperation tails are gated by their physical cause.
+  // The reversal family (utchari, yobimodoshi, ushiromotare) is edge-bound —
+  // it only enters the candidate set when the winner is backing over the
+  // rope. The sorite unicorns are a posture phenomenon — boosted when the
+  // winner is off-balance, wherever in the ring that happens.
+  const postureDesperate = Boolean(desperation.postureDesperate);
+  const edgeDesperate = Boolean(desperation.edgeDesperate);
+  const candidates: Candidate[] = edgeDesperate
     ? [...BELT_FALL_CANDIDATES, ...DESPERATE_FALL_EXTRA]
     : BELT_FALL_CANDIDATES;
-  // Desperation endings are where the sorite unicorns live — boost them so
-  // they register as occasional real outcomes, not never-seen entries.
-  if (winnerDesperate) {
+  if (postureDesperate) {
     for (const [id] of SORI_FALL_CANDIDATES) extra.set(id, 8);
+  }
+  if (edgeDesperate) {
     // utchari — the edge-reversal — is mostly a desperation counter.
     extra.set("utchari", 30);
   }

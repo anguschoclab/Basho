@@ -25,7 +25,7 @@ import type {
   PushBattleState,
   BeltBattleState,
 } from "@/engine/types/combat-spatial";
-import { LATERAL_MAX_OFFSET, LATERAL_RESTORING_DECAY } from "@/constants/engine/physics";
+import { LATERAL_MAX_OFFSET, LATERAL_RESTORING_DECAY, BOUT_FATIGUE_MULTIPLIER, MIN_FORCE_AFTER_FATIGUE, FATIGUE_PENALTY_PER_POINT } from "@/constants/engine/physics";
 import { evaluateKimariteAttempt } from "@/engine/bout/kimariteClassifier";
 import { getKimarite } from "@/engine/bout/kimarite/kimariteRegistry";
 import { EDGE_THRESHOLD } from "@/engine/types/combat-spatial";
@@ -39,6 +39,18 @@ import { stat, boutFatigueIncrement, type SideTactics } from "@/engine/bout/bout
 export function accumulateBoutFatigue(st: EngineStateV2, east: Rikishi, west: Rikishi): void {
   st.east.boutFatigue += boutFatigueIncrement(stat(east, "stamina"));
   st.west.boutFatigue += boutFatigueIncrement(stat(west, "stamina"));
+}
+
+/**
+ * Fatigue penalty multiplier on a fighter's driving force: pre-bout fatigue
+ * plus in-bout accumulation, capped so force never drops below
+ * MIN_FORCE_AFTER_FATIGUE of nominal. Shared by the push-battle force
+ * adjustment and the edge-crisis rope-pressure computation (D13) so the
+ * exertion model is one consistent unit system.
+ */
+export function fatigueForcePenalty(rikishi: Rikishi, boutFatigue: number): number {
+  const effFatigue = stat(rikishi, "fatigue") + boutFatigue * BOUT_FATIGUE_MULTIPLIER;
+  return Math.max(MIN_FORCE_AFTER_FATIGUE, 1 - effFatigue * FATIGUE_PENALTY_PER_POINT);
 }
 
 /**

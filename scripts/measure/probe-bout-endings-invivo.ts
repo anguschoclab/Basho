@@ -15,7 +15,6 @@
 import { setupSimWorld } from "../lib/simSetup";
 import { simulateEntireBasho } from "@/engine/simulation/TournamentSimulator";
 import { BOUT_ENDING_DIAG, resetEndingDiag } from "@/engine/bout/boutEndingDiag";
-import { SPIKE, resetSpikeToggles } from "@/engine/bout/physics/spikeToggles";
 import { reportEndingDiagD13 } from "./endingDiagReport";
 import type { WorldState } from "@/engine/types/world";
 
@@ -26,43 +25,6 @@ function arg(flag: string, fallback: string): string {
 
 const BASHO_COUNT = parseInt(arg("--basho", "3"), 10);
 const SEED = arg("--seed", "e2e-year-of-bashos-v1");
-
-// D13-SPIKE: optional lever passthrough for in-vivo spike confirmation, same
-// syntax as spike-d13.ts. Measurement-only — default is all flags off.
-const LEVERS = arg("--levers", "").split(",").map((s) => s.trim()).filter(Boolean);
-const KNOBS = process.argv
-  .slice(process.argv.indexOf("--knob") >= 0 ? process.argv.indexOf("--knob") + 1 : process.argv.length)
-  .filter((s) => s.includes("=") && !s.startsWith("--"));
-if (LEVERS.length || KNOBS.length) {
-  const LEVER_MAP: Record<string, keyof typeof SPIKE> = {
-    L1: "orderBoundaryFirst",
-    L2: "beltEffectiveDrive",
-    L3: "sharedTranslation",
-    L4: "instabilityRecovery",
-    L5: "glancingCogFalloff",
-    L6: "noTorqueTeleport",
-    L7: "dynamicCrisisPressure",
-    L8: "multiTickEscape",
-  };
-  resetSpikeToggles();
-  const mut = SPIKE as unknown as Record<string, boolean | number>;
-  for (const lever of LEVERS) {
-    if (!LEVER_MAP[lever]) {
-      console.error(`unknown lever ${lever}`);
-      process.exit(2);
-    }
-    mut[LEVER_MAP[lever]] = true;
-  }
-  for (const knob of KNOBS) {
-    const [k, v] = knob.split("=");
-    if (!(k in SPIKE) || typeof mut[k] !== "number") {
-      console.error(`unknown numeric knob ${k}`);
-      process.exit(2);
-    }
-    mut[k] = parseFloat(v);
-  }
-  console.log(`[spike levers active: ${LEVERS.join("+")} ${KNOBS.join(" ")}]`);
-}
 
 let world: WorldState = await setupSimWorld(SEED);
 resetEndingDiag();

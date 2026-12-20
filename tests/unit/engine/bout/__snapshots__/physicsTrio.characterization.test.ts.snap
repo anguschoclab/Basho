@@ -24,7 +24,7 @@ exports[`battle ticks — golden master (belt or push per tachiai outcome) > bal
   "eastPos": {
     "vx": 0.006785153385930798,
     "vz": -0.013603180971756121,
-    "x": 0.7518759196328844,
+    "x": 0.6539579200173826,
     "z": -0.09548809322599941,
   },
   "grapple": {
@@ -49,7 +49,7 @@ exports[`battle ticks — golden master (belt or push per tachiai outcome) > bal
   "westPos": {
     "vx": 0,
     "vz": 0.0018139852799999997,
-    "x": -0.8128118785729488,
+    "x": -0.7460420799826173,
     "z": 0.019953838079999998,
   },
 }
@@ -331,7 +331,7 @@ exports[`battle ticks — golden master (belt or push per tachiai outcome) > bal
   "eastPos": {
     "vx": 0.15134253123919375,
     "vz": -0.009486471167999997,
-    "x": 0.9258752209926884,
+    "x": 0.8411975281891046,
     "z": -0.07371498700799999,
   },
   "grapple": {
@@ -356,7 +356,7 @@ exports[`battle ticks — golden master (belt or push per tachiai outcome) > bal
   "westPos": {
     "vx": 0.15134253123919375,
     "vz": 0,
-    "x": -0.7846776928035837,
+    "x": -0.5588024718108953,
     "z": 0,
   },
 }
@@ -602,7 +602,7 @@ exports[`battle ticks — golden master (belt or push per tachiai outcome) > bal
   "westPos": {
     "vx": 0.28788172695159947,
     "vz": 0,
-    "x": -0.7,
+    "x": 0.18925248844501857,
     "z": 0,
   },
 }
@@ -823,7 +823,7 @@ exports[`battle ticks — golden master (belt or push per tachiai outcome) > osh
   "eastPos": {
     "vx": 0.6377330386254414,
     "vz": -0.014659632536523309,
-    "x": 2.016807249366101,
+    "x": 0.6253656608346934,
     "z": -0.02691425470988993,
   },
   "grapple": {
@@ -848,7 +848,7 @@ exports[`battle ticks — golden master (belt or push per tachiai outcome) > osh
   "westPos": {
     "vx": 0,
     "vz": 0.015250913279999992,
-    "x": -3.4082488378975087,
+    "x": -0.7746343391653068,
     "z": 0.10424816639999995,
   },
 }
@@ -1138,39 +1138,21 @@ exports[`battle ticks — golden master (belt or push per tachiai outcome) > osh
   null,
   null,
   null,
-  {
-    "kimarite": "hatakikomi",
-    "winner": "east",
-  },
-  {
-    "kimarite": "hatakikomi",
-    "winner": "east",
-  },
-  {
-    "kimarite": "hikiotoshi",
-    "winner": "east",
-  },
-  {
-    "kimarite": "hikiotoshi",
-    "winner": "east",
-  },
-  {
-    "kimarite": "hatakikomi",
-    "winner": "east",
-  },
-  {
-    "kimarite": "tsukiotoshi",
-    "winner": "east",
-  },
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
 ]
 `;
 
 exports[`battle ticks — golden master (belt or push per tachiai outcome) > oshi-vs-yotsu / battle-B 3`] = `
 {
   "eastPos": {
-    "vx": -0.9876174687608057,
+    "vx": -1.2406992438483888,
     "vz": 0,
-    "x": 0.7,
+    "x": -2.647752057000943,
     "z": 0,
   },
   "grapple": {
@@ -1188,15 +1170,15 @@ exports[`battle ticks — golden master (belt or push per tachiai outcome) > osh
   },
   "inBoutInjury": null,
   "momentumScore": 0,
-  "phaseTag": "push_battle",
+  "phaseTag": "edge_crisis",
   "prevDominantSide": null,
   "tachiaiWinner": "east",
   "tick": 0,
   "westPos": {
-    "vx": -0.9876174687608057,
-    "vz": 0.009486471167999997,
-    "x": -5.963738071810894,
-    "z": 0.07371498700799999,
+    "vx": -1.2406992438483888,
+    "vz": 0.07319807999999998,
+    "x": -4.0477520570009435,
+    "z": 0.27599615999999993,
   },
 }
 `;
@@ -1333,62 +1315,6 @@ exports[`battle ticks — golden master (belt or push per tachiai outcome) > osh
     },
     "phase": "engagement",
   },
-  {
-    "clock": 0,
-    "data": {
-      "attackerSide": "east",
-      "eastLateral": 0,
-      "engagementAngle": 0.27599615999999993,
-      "family": "push",
-      "forceDiff": 9.9678974235657,
-      "lateralOffsetDiff": -0.27599615999999993,
-      "tick": 0,
-      "westLateral": 0.20951654399999994,
-    },
-    "phase": "engagement",
-  },
-  {
-    "clock": 0,
-    "data": {
-      "attackerSide": "east",
-      "eastLateral": 0,
-      "engagementAngle": 0.20951654399999994,
-      "family": "push",
-      "forceDiff": 11.221217178288114,
-      "lateralOffsetDiff": -0.20951654399999994,
-      "tick": 0,
-      "westLateral": 0.15206123519999995,
-    },
-    "phase": "engagement",
-  },
-  {
-    "clock": 0,
-    "data": {
-      "attackerSide": "east",
-      "eastLateral": 0,
-      "engagementAngle": 0.15206123519999995,
-      "family": "push",
-      "forceDiff": 11.51217770631481,
-      "lateralOffsetDiff": -0.15206123519999995,
-      "tick": 0,
-      "westLateral": 0.10704752639999997,
-    },
-    "phase": "engagement",
-  },
-  {
-    "clock": 0,
-    "data": {
-      "attackerSide": "east",
-      "eastLateral": 0,
-      "engagementAngle": 0.10704752639999997,
-      "family": "push",
-      "forceDiff": 9.876174687608057,
-      "lateralOffsetDiff": -0.10704752639999997,
-      "tick": 0,
-      "westLateral": 0.07371498700799999,
-    },
-    "phase": "engagement",
-  },
 ]
 `;
 
@@ -1403,35 +1329,20 @@ exports[`battle ticks — golden master (belt or push per tachiai outcome) > osh
   null,
   null,
   null,
-  {
-    "kimarite": "hikiotoshi",
-    "winner": "east",
-  },
-  {
-    "kimarite": "hatakikomi",
-    "winner": "east",
-  },
-  {
-    "kimarite": "hikiotoshi",
-    "winner": "east",
-  },
-  {
-    "kimarite": "tsukiotoshi",
-    "winner": "east",
-  },
-  {
-    "kimarite": "tsukiotoshi",
-    "winner": "east",
-  },
+  null,
+  null,
+  null,
+  null,
+  null,
 ]
 `;
 
 exports[`battle ticks — golden master (belt or push per tachiai outcome) > oshi-vs-yotsu / battle-C 3`] = `
 {
   "eastPos": {
-    "vx": -0.8510782730484,
+    "vx": -0.9926042212723024,
     "vz": 0,
-    "x": 0.7,
+    "x": -2.5395831790793313,
     "z": 0,
   },
   "grapple": {
@@ -1449,15 +1360,15 @@ exports[`battle ticks — golden master (belt or push per tachiai outcome) > osh
   },
   "inBoutInjury": null,
   "momentumScore": 0,
-  "phaseTag": "push_battle",
+  "phaseTag": "edge_crisis",
   "prevDominantSide": null,
   "tachiaiWinner": "east",
   "tick": 0,
   "westPos": {
-    "vx": -0.8510782730484,
-    "vz": 0.005038847999999999,
-    "x": -5.605857903152588,
-    "z": 0.045349631999999994,
+    "vx": -0.9926042212723024,
+    "vz": 0.03888,
+    "x": -3.9395831790793316,
+    "z": 0.19439999999999996,
   },
 }
 `;
@@ -1594,62 +1505,6 @@ exports[`battle ticks — golden master (belt or push per tachiai outcome) > osh
     },
     "phase": "engagement",
   },
-  {
-    "clock": 0,
-    "data": {
-      "attackerSide": "east",
-      "eastLateral": 0,
-      "engagementAngle": 0.19439999999999996,
-      "family": "push",
-      "forceDiff": 9.772691718609437,
-      "lateralOffsetDiff": -0.19439999999999996,
-      "tick": 0,
-      "westLateral": 0.13996799999999998,
-    },
-    "phase": "engagement",
-  },
-  {
-    "clock": 0,
-    "data": {
-      "attackerSide": "east",
-      "eastLateral": 0,
-      "engagementAngle": 0.13996799999999998,
-      "family": "push",
-      "forceDiff": 9.475881530335482,
-      "lateralOffsetDiff": -0.13996799999999998,
-      "tick": 0,
-      "westLateral": 0.09797759999999998,
-    },
-    "phase": "engagement",
-  },
-  {
-    "clock": 0,
-    "data": {
-      "attackerSide": "east",
-      "eastLateral": 0,
-      "engagementAngle": 0.09797759999999998,
-      "family": "push",
-      "forceDiff": 9.268971222198989,
-      "lateralOffsetDiff": -0.09797759999999998,
-      "tick": 0,
-      "westLateral": 0.06718463999999999,
-    },
-    "phase": "engagement",
-  },
-  {
-    "clock": 0,
-    "data": {
-      "attackerSide": "east",
-      "eastLateral": 0,
-      "engagementAngle": 0.06718463999999999,
-      "family": "push",
-      "forceDiff": 8.510782730484,
-      "lateralOffsetDiff": -0.06718463999999999,
-      "tick": 0,
-      "westLateral": 0.045349631999999994,
-    },
-    "phase": "engagement",
-  },
 ]
 `;
 
@@ -1663,30 +1518,12 @@ exports[`battle ticks — golden master (belt or push per tachiai outcome) > pow
   null,
   null,
   null,
-  {
-    "kimarite": "shitatenage",
-    "winner": "east",
-  },
-  {
-    "kimarite": "watashikomi",
-    "winner": "east",
-  },
-  {
-    "kimarite": "kimetaoshi",
-    "winner": "east",
-  },
-  {
-    "kimarite": "ketaguri",
-    "winner": "east",
-  },
-  {
-    "kimarite": "shitatenage",
-    "winner": "east",
-  },
-  {
-    "kimarite": "kosotogake",
-    "winner": "east",
-  },
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
 ]
 `;
 
@@ -1695,7 +1532,7 @@ exports[`battle ticks — golden master (belt or push per tachiai outcome) > pow
   "eastPos": {
     "vx": 0,
     "vz": 0,
-    "x": 0.7,
+    "x": -3.0420451328853058,
     "z": 0,
   },
   "grapple": {
@@ -1713,15 +1550,15 @@ exports[`battle ticks — golden master (belt or push per tachiai outcome) > pow
   },
   "inBoutInjury": null,
   "momentumScore": 0,
-  "phaseTag": "belt_battle",
+  "phaseTag": "edge_crisis",
   "prevDominantSide": null,
   "tachiaiWinner": "east",
   "tick": 0,
   "westPos": {
-    "vx": -1.2690995224193735,
-    "vz": -0.014505255294843006,
-    "x": -6.2135945104130625,
-    "z": 0.049000021234371,
+    "vx": -1.2768656874830482,
+    "vz": 0.19288799999999995,
+    "x": -4.442045132885306,
+    "z": 0.36,
   },
 }
 `;
@@ -1866,137 +1703,6 @@ exports[`battle ticks — golden master (belt or push per tachiai outcome) > pow
     },
     "phase": "engagement",
   },
-  {
-    "clock": 0,
-    "data": {
-      "eastDepthFrom": "standard",
-      "eastDepthTo": "standard",
-      "type": "depth_change",
-      "westDepthFrom": "deep",
-      "westDepthTo": "maemitsu",
-    },
-    "phase": "grip_transition",
-  },
-  {
-    "clock": 0,
-    "data": {
-      "attackerSide": "east",
-      "eastAngularAuthority": 0.048300966844378054,
-      "eastDepth": "standard",
-      "eastFacingAngle": 0,
-      "eastFatigue": 4,
-      "eastGripClass": "shitate",
-      "eastLateral": 0,
-      "eastTorque": 43.8358795466948,
-      "family": "belt",
-      "tick": 0,
-      "torqueAdvantage": 24.150483422189026,
-      "westAngularAuthority": 0,
-      "westDepth": "maemitsu",
-      "westFacingAngle": -0.08397087015994024,
-      "westFatigue": 4,
-      "westGripClass": "outside",
-      "westLateral": 0.32568689734848427,
-      "westTorque": 19.685396124505772,
-    },
-    "phase": "engagement",
-  },
-  {
-    "clock": 0,
-    "data": {
-      "attackerSide": "east",
-      "eastAngularAuthority": 0.048990965288946614,
-      "eastDepth": "standard",
-      "eastFacingAngle": 0,
-      "eastFatigue": 4.5,
-      "eastGripClass": "shitate",
-      "eastLateral": 0,
-      "eastTorque": 43.599165797142646,
-      "family": "belt",
-      "tick": 0,
-      "torqueAdvantage": 24.495482644473306,
-      "westAngularAuthority": 0,
-      "westDepth": "maemitsu",
-      "westFacingAngle": -0.11966565190399817,
-      "westFatigue": 4.5,
-      "westGripClass": "outside",
-      "westLateral": 0.2526083498810932,
-      "westTorque": 19.10368315266934,
-    },
-    "phase": "engagement",
-  },
-  {
-    "clock": 0,
-    "data": {
-      "attackerSide": "east",
-      "eastAngularAuthority": 0.0496329273754364,
-      "eastDepth": "standard",
-      "eastFacingAngle": 0,
-      "eastFatigue": 5,
-      "eastGripClass": "shitate",
-      "eastLateral": 0,
-      "eastTorque": 43.33757080235979,
-      "family": "belt",
-      "tick": 0,
-      "torqueAdvantage": 24.816463687718198,
-      "westAngularAuthority": 0,
-      "westDepth": "maemitsu",
-      "westFacingAngle": -0.1523687213514911,
-      "westFatigue": 5,
-      "westGripClass": "outside",
-      "westLateral": 0.17491218887455015,
-      "westTorque": 18.521107114641595,
-    },
-    "phase": "engagement",
-  },
-  {
-    "clock": 0,
-    "data": {
-      "attackerSide": "east",
-      "eastAngularAuthority": 0.05,
-      "eastDepth": "standard",
-      "eastFacingAngle": 0,
-      "eastFatigue": 5.5,
-      "eastGripClass": "shitate",
-      "eastLateral": 0,
-      "eastTorque": 43.05154283506421,
-      "family": "belt",
-      "tick": 0,
-      "torqueAdvantage": 25.112303409546094,
-      "westAngularAuthority": 0,
-      "westDepth": "maemitsu",
-      "westFacingAngle": -0.18213184921634198,
-      "westFatigue": 5.5,
-      "westGripClass": "outside",
-      "westLateral": 0.10584212754869002,
-      "westTorque": 17.939239425518117,
-    },
-    "phase": "engagement",
-  },
-  {
-    "clock": 0,
-    "data": {
-      "attackerSide": "east",
-      "eastAngularAuthority": 0.05,
-      "eastDepth": "standard",
-      "eastFacingAngle": 0,
-      "eastFatigue": 6,
-      "eastGripClass": "shitate",
-      "eastLateral": 0,
-      "eastTorque": 42.741571726651756,
-      "family": "belt",
-      "tick": 0,
-      "torqueAdvantage": 25.38199044838747,
-      "westAngularAuthority": 0,
-      "westDepth": "maemitsu",
-      "westFacingAngle": -0.20891866429470782,
-      "westFatigue": 6,
-      "westGripClass": "outside",
-      "westLateral": 0.049000021234371,
-      "westTorque": 17.359581278264287,
-    },
-    "phase": "engagement",
-  },
 ]
 `;
 
@@ -2010,39 +1716,21 @@ exports[`battle ticks — golden master (belt or push per tachiai outcome) > pow
   null,
   null,
   null,
-  {
-    "kimarite": "hatakikomi",
-    "winner": "east",
-  },
-  {
-    "kimarite": "hatakikomi",
-    "winner": "east",
-  },
-  {
-    "kimarite": "hikiotoshi",
-    "winner": "east",
-  },
-  {
-    "kimarite": "hikiotoshi",
-    "winner": "east",
-  },
-  {
-    "kimarite": "hatakikomi",
-    "winner": "east",
-  },
-  {
-    "kimarite": "tsukiotoshi",
-    "winner": "east",
-  },
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
 ]
 `;
 
 exports[`battle ticks — golden master (belt or push per tachiai outcome) > power-vs-speed / battle-B 3`] = `
 {
   "eastPos": {
-    "vx": -1.0371374687608055,
+    "vx": -1.290379243848388,
     "vz": 0,
-    "x": 0.7,
+    "x": -2.6429302022694796,
     "z": 0,
   },
   "grapple": {
@@ -2060,15 +1748,15 @@ exports[`battle ticks — golden master (belt or push per tachiai outcome) > pow
   },
   "inBoutInjury": null,
   "momentumScore": 0,
-  "phaseTag": "push_battle",
+  "phaseTag": "edge_crisis",
   "prevDominantSide": null,
   "tachiaiWinner": "east",
   "tick": 0,
   "westPos": {
-    "vx": -1.0371374687608055,
-    "vz": 0.014525319167999996,
-    "x": -5.906892201861295,
-    "z": 0.10062019583999997,
+    "vx": -1.290379243848388,
+    "vz": 0.11207807999999998,
+    "x": -4.04293020226948,
+    "z": 0.32807808,
   },
 }
 `;
@@ -2205,62 +1893,6 @@ exports[`battle ticks — golden master (belt or push per tachiai outcome) > pow
     },
     "phase": "engagement",
   },
-  {
-    "clock": 0,
-    "data": {
-      "attackerSide": "west",
-      "eastLateral": 0,
-      "engagementAngle": 0.32807808,
-      "family": "speed",
-      "forceDiff": 10.464297423565716,
-      "lateralOffsetDiff": -0.32807808,
-      "tick": 0,
-      "westLateral": 0.264093696,
-    },
-    "phase": "engagement",
-  },
-  {
-    "clock": 0,
-    "data": {
-      "attackerSide": "east",
-      "eastLateral": 0,
-      "engagementAngle": 0.264093696,
-      "family": "push",
-      "forceDiff": 11.717217178288124,
-      "lateralOffsetDiff": -0.264093696,
-      "tick": 0,
-      "westLateral": 0.19880432639999998,
-    },
-    "phase": "engagement",
-  },
-  {
-    "clock": 0,
-    "data": {
-      "attackerSide": "east",
-      "eastLateral": 0,
-      "engagementAngle": 0.19880432639999998,
-      "family": "push",
-      "forceDiff": 12.007777706314814,
-      "lateralOffsetDiff": -0.19880432639999998,
-      "tick": 0,
-      "westLateral": 0.14349146111999997,
-    },
-    "phase": "engagement",
-  },
-  {
-    "clock": 0,
-    "data": {
-      "attackerSide": "east",
-      "eastLateral": 0,
-      "engagementAngle": 0.14349146111999997,
-      "family": "push",
-      "forceDiff": 10.371374687608053,
-      "lateralOffsetDiff": -0.14349146111999997,
-      "tick": 0,
-      "westLateral": 0.10062019583999997,
-    },
-    "phase": "engagement",
-  },
 ]
 `;
 
@@ -2275,35 +1907,20 @@ exports[`battle ticks — golden master (belt or push per tachiai outcome) > pow
   null,
   null,
   null,
-  {
-    "kimarite": "hikiotoshi",
-    "winner": "east",
-  },
-  {
-    "kimarite": "hatakikomi",
-    "winner": "east",
-  },
-  {
-    "kimarite": "hikiotoshi",
-    "winner": "east",
-  },
-  {
-    "kimarite": "tsukiotoshi",
-    "winner": "east",
-  },
-  {
-    "kimarite": "tsukiotoshi",
-    "winner": "east",
-  },
+  null,
+  null,
+  null,
+  null,
+  null,
 ]
 `;
 
 exports[`battle ticks — golden master (belt or push per tachiai outcome) > power-vs-speed / battle-C 3`] = `
 {
   "eastPos": {
-    "vx": -0.9005982730483997,
+    "vx": -1.0269091718609453,
     "vz": 0,
-    "x": 0.7,
+    "x": -2.6188971766179225,
     "z": 0,
   },
   "grapple": {
@@ -2321,15 +1938,15 @@ exports[`battle ticks — golden master (belt or push per tachiai outcome) > pow
   },
   "inBoutInjury": null,
   "momentumScore": 0,
-  "phaseTag": "push_battle",
+  "phaseTag": "edge_crisis",
   "prevDominantSide": null,
   "tachiaiWinner": "east",
   "tick": 0,
   "westPos": {
-    "vx": -0.9005982730483997,
-    "vz": 0.02387294208,
-    "x": -5.1776863726942235,
-    "z": 0.14214776832,
+    "vx": -1.0269091718609453,
+    "vz": 0.11052288,
+    "x": -4.018897176617922,
+    "z": 0.32652287999999996,
   },
 }
 `;
@@ -2477,48 +2094,6 @@ exports[`battle ticks — golden master (belt or push per tachiai outcome) > pow
       "lateralOffsetDiff": -0.36,
       "tick": 0,
       "westLateral": 0.32652287999999996,
-    },
-    "phase": "engagement",
-  },
-  {
-    "clock": 0,
-    "data": {
-      "attackerSide": "west",
-      "eastLateral": 0,
-      "engagementAngle": 0.32652287999999996,
-      "family": "speed",
-      "forceDiff": 9.971881530335477,
-      "lateralOffsetDiff": -0.32652287999999996,
-      "tick": 0,
-      "westLateral": 0.26222745599999997,
-    },
-    "phase": "engagement",
-  },
-  {
-    "clock": 0,
-    "data": {
-      "attackerSide": "east",
-      "eastLateral": 0,
-      "engagementAngle": 0.26222745599999997,
-      "family": "push",
-      "forceDiff": 9.764571222198985,
-      "lateralOffsetDiff": -0.26222745599999997,
-      "tick": 0,
-      "westLateral": 0.19712471039999999,
-    },
-    "phase": "engagement",
-  },
-  {
-    "clock": 0,
-    "data": {
-      "attackerSide": "east",
-      "eastLateral": 0,
-      "engagementAngle": 0.19712471039999999,
-      "family": "push",
-      "forceDiff": 9.005982730483996,
-      "lateralOffsetDiff": -0.19712471039999999,
-      "tick": 0,
-      "westLateral": 0.14214776832,
     },
     "phase": "engagement",
   },

@@ -227,10 +227,20 @@ export const COG_OFFSET_PER_FORCE = 0.0028;
  * belt battle is a throw, and throws are a large share of real belt endings. */
 export const BELT_COG_OFFSET_SCALE = 0.9;
 
-/** Positional displacement from torque (m/N) — raised so belt endings more
- * often reach the tawara before the loser collapses (force-outs dominate
- * real belt endings). */
-export const TORQUE_DISPLACEMENT_MULTIPLIER = 0.018;
+/** Positional displacement from effective torque (m/N). D13 race repair:
+ * doubled from the legacy 0.018 — the legacy displacement/instability ratio
+ * (7.1) let center-mass collapse beat the rope race by ~2.2x even under
+ * perfect noiseless dominance; ~14.2 is parity. Displacement is now driven
+ * by the same signed effective torque as destabilization, so the race is
+ * mechanically coherent rather than noise-arbitrated. */
+export const TORQUE_DISPLACEMENT_MULTIPLIER = 0.036;
+
+/** D13: fraction of the damage rate at which the UNPRESSURED fighter erodes
+ * accumulated CoG offset per tick. Instability is a reversible race, not a
+ * one-way ratchet — reversed pressure genuinely recovers composure. Sized by
+ * the D13 mechanism spike (0.5); fatigue-driven convergence is unaffected
+ * because it accumulates on both sides regardless of pressure sign. */
+export const INSTABILITY_RECOVERY_RATIO = 0.5;
 
 /** Escape resistance from available force (1/N) */
 export const ESCAPE_RESISTANCE_MULTIPLIER = 0.008;
@@ -244,8 +254,50 @@ export const TOE_POSITION_FORCED_OUT = 1.5;
 /** ToePosition clamp upper bound (dimensionless) */
 export const TOE_POSITION_MAX = 2.0;
 
-/** |torqueAdvantage| to trigger edge crisis from belt (N) */
-export const TORQUE_EDGE_CRISIS_THRESHOLD = 15;
+/** D13 rope pivot development scale — the pivot at the bales is an explosive
+ * committed move, not gradual rotation: the spike measured that escapes only
+ * emerge when the pivot can complete inside the 1–3 tick stand window (~4x
+ * the naive angular-velocity guess). Multiplied by ANGULAR_MAX_VELOCITY and
+ * the defender's technique/balance composure. */
+export const EDGE_PIVOT_RATE_SCALE = 4.0;
+
+/** D13 attacker lean-in escalation per crisis tick — the driving fighter
+ * commits forward as the stand continues, so even an exact force-parity
+ * stand drifts toward resolution instead of stalling forever. Bounds the
+ * rope phase without a hardcoded tick cap. */
+export const EDGE_PRESSURE_ESCALATION = 0.04;
+
+/** D13 maximum share of successful high-angle escapes that convert into a
+ * reversal win (utchari) — scaled by defender technique/100. The pivot throw
+ * is the hardest move in sumo; even elite technicians reverse only a
+ * fraction of their rope escapes. */
+export const EDGE_REVERSAL_MAX_SHARE = 0.5;
+
+/** D13 cap on rope-pivot rotation magnitude (radians) — the pivot completes
+ * rather than winding up unboundedly during long stands. */
+export const PIVOT_ANGLE_CAP = 0.6;
+
+/** D13 per-tick escape contest parameters: base probability scaled by pivot
+ * completeness, modulated by the dimensionless force margin ratio, hard-capped
+ * below certainty so even a fully developed pivot is a contest, not a gate —
+ * the attacker reads and re-wraps. Sized so force-parity escapes are real but
+ * rare (the spike measured automatic escapes as unphysical). */
+export const EDGE_ESCAPE_TICK_BASE = 0.2;
+export const EDGE_ESCAPE_MARGIN_SCALE = 0.5;
+export const EDGE_ESCAPE_TICK_CAP = 0.5;
+
+/** D13 ring-axis position (m) the pair recenters around after a rope escape —
+ * the defender pivots inward off the tawara and the attacker's drive carries
+ * past. Far enough inside the edge trigger (3.8m) that the next battle tick
+ * does not instantly re-enter crisis, close enough that the escape reads as
+ * a pivot-and-scramble rather than a full reset. */
+export const EDGE_ESCAPE_INWARD_POSITION = 1.8;
+
+/** D13 ring-axis position (m) beyond which a belt-fall winner counts as
+ * backing over the tawara themselves — the edge-desperation gate for the
+ * reversal tail. The legacy gate opened at 2.275m (mid-ring); reversals are
+ * physically rope phenomena, so the threshold sits inside the near-edge band. */
+export const EDGE_DESPERATION_FOOT_THRESHOLD = 3.0;
 
 /**
  * Deadlock-breaker drift. A perfectly symmetric belt clinch is a stable
@@ -490,14 +542,17 @@ export const STAT_CLAMP_MAX = 100;
 // Edge crisis injury constants
 // ─────────────────────────────────────────
 
-/** Injury risk multiplier for edge crisis forced exits */
-export const EDGE_INJURY_RISK_MULT = 0.001;
+/** Injury risk multiplier for edge crisis forced exits. D13: risk =
+ * toeFraction x terminalOvermatch x this multiplier — overmatch is the
+ * dimensionless force-imbalance ratio at the crossing, so values around
+ * 0.35 keep injuries occasional even at maximum violence. */
+export const EDGE_INJURY_RISK_MULT = 0.35;
 
 /** Injury risk threshold to trigger injury check */
 export const EDGE_INJURY_RISK_THRESHOLD = 0.15;
 
 /** Injury severity threshold for moderate (vs minor) */
-export const EDGE_INJURY_SEVERITY_MODERATE = 0.3;
+export const EDGE_INJURY_SEVERITY_MODERATE = 0.2;
 
 /** Controversial toe position multiplier (close calls) */
 /** W P — edge-finishing body-type modifier (Takerufuji theory: thin lower

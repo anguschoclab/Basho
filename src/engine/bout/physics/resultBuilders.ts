@@ -83,12 +83,17 @@ export function buildBoutResultV2(
   const loserRikishi = winner === "east" ? west : east;
   const upset = !isDraw && isUpsetWinner(winnerRikishi, loserRikishi);
 
+  // D13 terminal-only controversy: intermediate multi-tick struggle entries
+  // may carry marginal-call flags, but monoii attaches only to the terminal
+  // rope exit (forced: true). Shinitai (dead-body) rulings are terminal by
+  // definition.
   const monoii =
     !isDraw &&
     boutLog.some(
       (e) =>
         (e.phase === "edge_crisis" &&
-          (e.data as Record<string, unknown>)?.controversial === true) ||
+          (e.data as Record<string, unknown>)?.controversial === true &&
+          (e.data as Record<string, unknown>)?.forced === true) ||
         (e.data as Record<string, unknown>)?.shinitai === true
     );
 
