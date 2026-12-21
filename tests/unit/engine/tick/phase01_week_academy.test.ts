@@ -54,7 +54,7 @@ describe("phase01_week_academy — NPC auto-graduation", () => {
 
     const resolved = resolveImpacts(world, [phase01_week_academy(world)]);
 
-    expect(resolved.rikishi.get("p1")).toBeDefined();
+    expect(typeof resolved.rikishi.get("p1")).toBe("object");
   });
 
   it("keeps an underdeveloped young prospect in the academy", () => {
@@ -171,7 +171,7 @@ describe("phase01_week_academy — NPC auto-graduation", () => {
 
     const resolved = resolveImpacts(world, [phase01_week_academy(world)]);
 
-    expect(resolved.rikishi.get("p1")).toBeDefined();
+    expect(typeof resolved.rikishi.get("p1")).toBe("object");
   });
 });
 

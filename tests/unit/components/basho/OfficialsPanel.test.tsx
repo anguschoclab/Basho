@@ -63,16 +63,16 @@ describe("OfficialsPanel", () => {
   it("renders gyoji list", () => {
     render(<OfficialsPanel projection={mockProjection} />);
     expect(screen.getAllByText("Kimura").length).toBeGreaterThan(0);
-    expect(screen.getByText("Shikimori")).toBeDefined();
+    expect(screen.queryByText("Shikimori")).not.toBeNull();
   });
 
   it("renders gyoji rank label", () => {
     render(<OfficialsPanel projection={mockProjection} />);
-    expect(screen.getByText("Tate-gyoji")).toBeDefined();
+    expect(screen.queryByText("Tate-gyoji")).not.toBeNull();
   });
 
   it("renders accuracy", () => {
     render(<OfficialsPanel projection={mockProjection} />);
-    expect(screen.getByText("95")).toBeDefined();
+    expect(screen.queryByText("95")).not.toBeNull();
   });
 });

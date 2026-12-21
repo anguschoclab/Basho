@@ -39,7 +39,7 @@ describe("disciplinary closure trigger", () => {
     ]);
     const rulings = (next.economy.governanceLog ?? []) as GovernanceRuling[];
     const last = rulings[rulings.length - 1];
-    expect(last).toBeDefined();
+    expect(typeof last).toBe("object");
     // Real outcome classes: "stable_closure" or "custody" — not a warning.
     expect(last.type).not.toBe("warning");
   });

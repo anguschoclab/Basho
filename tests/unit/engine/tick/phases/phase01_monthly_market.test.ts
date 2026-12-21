@@ -78,10 +78,10 @@ describe("phase01_monthly_market", () => {
 
     const impact = phase01_monthly_market(world);
 
-    expect(impact.metadata).toBeDefined();
+    expect(typeof impact.metadata).toBe("object");
 
     const newMarket = impact.economyUpdates?.myosekiMarket;
-    expect(assertDefined(newMarket).stocks).toBeDefined();
+    expect(typeof assertDefined(newMarket).stocks).toBe("object");
 
     // With RNG=0.9, mid=0.5, range=0.06: drift = 1 + (0.9 - 0.5) * 0.06 = 1.024
     // New asking price = 100,000,000 * 1.024 = 102,400,000

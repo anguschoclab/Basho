@@ -90,8 +90,7 @@ describe("simulateBoutForToday", () => {
     const result = simulateBoutForToday(world, 0);
     const updatedBasho = result.world.competition.basho!;
     const match0 = updatedBasho.matches.find((m) => m.boutId === "b1");
-    expect(match0?.result).toBeDefined();
-    expect(match0?.result?.winnerRikishiId).toBeDefined();
+    expect(typeof match0?.result?.winnerRikishiId).toBe("string");
   });
 
   it("Test 2.2: returns the bout result", () => {
@@ -99,7 +98,7 @@ describe("simulateBoutForToday", () => {
     const world = makeWorldWithMatches(matches);
     const result = simulateBoutForToday(world, 0);
     expect(result.result?.boutId).toBe("b1");
-    expect(result.result?.winnerRikishiId).toBeDefined();
+    expect(typeof result.result?.winnerRikishiId).toBe("string");
   });
 
   it("Test 2.3: with index 0 simulates the first unplayed match", () => {

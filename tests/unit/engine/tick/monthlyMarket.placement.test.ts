@@ -36,7 +36,7 @@ describe("P3.7: Monthly market placement", () => {
 
     // The phase should return an empty impact when no month boundary
     const result = phases.phase01_monthly_market(world);
-    expect(result).toBeDefined();
+    expect(typeof result).toBe("object");
     // It should be a StateImpact with no changes
     // No world field updates when month boundary is false
     expect(result.worldFields).toBeUndefined();

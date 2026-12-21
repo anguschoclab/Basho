@@ -3,12 +3,12 @@ import { router } from "@/app/routes";
 
 describe("router", () => {
   it("should be defined", () => {
-    expect(router).toBeDefined();
+    expect(typeof router).toBe("object");
   });
 
   it("should have correct routeTree configuration", () => {
-    expect(router.routeTree).toBeDefined();
-    expect(router.routeTree.children).toBeDefined();
+    expect(typeof router.routeTree).toBe("object");
+    expect(typeof router.routeTree.children).toBe("object");
   });
 
   it("should register essential top-level routes", () => {

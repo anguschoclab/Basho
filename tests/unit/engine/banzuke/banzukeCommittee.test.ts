@@ -97,7 +97,6 @@ describe("deliberateBanzukeMovement — real (W−L)/2 movement", () => {
 
   it("produces a deliberation record with votes and rationale", () => {
     const d = deliberateBanzukeMovement(entry("maegashira", 3), perf(11, 4), noOzeki, rng());
-    expect(d.decision).toBeDefined();
     expect(d.decision.votesFor + d.decision.votesAgainst).toBeGreaterThan(0);
     expect(d.decision.rationale.length).toBeGreaterThan(0);
   });

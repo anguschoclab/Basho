@@ -122,7 +122,7 @@ describe("phase01_daily_welfare", () => {
     const { world, rikishi } = makeWorldWithDiet("maintenance");
     const update = getRikishiUpdate(world, rikishi.id);
 
-    expect(assertDefined(update).descriptor).toBeDefined();
+    expect(typeof assertDefined(update).descriptor).toBe("object");
   });
 
   it("applies tickCondition based on cyclePhase", () => {

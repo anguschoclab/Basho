@@ -56,7 +56,7 @@ describe("Exhibition command — accept/decline via WorldCircuitService", () => 
       (e) =>
         e.data?.incident === "exhibition_victory" || e.data?.incident === "exhibition_defeat"
     );
-    expect(exhibitionEvent).toBeDefined();
+    expect(typeof exhibitionEvent).toBe("object");
   });
 
   it("decline removes invitation from pendingExhibitions", () => {

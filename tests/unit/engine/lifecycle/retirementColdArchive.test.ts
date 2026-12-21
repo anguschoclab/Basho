@@ -53,7 +53,7 @@ describe("Retirement cold-storage archival (CareerService.processRetirements)", 
 
     // Rikishi should be moved to historicalRikishi
     expect(resolved.rikishi.get("r-retire-archive")).toBeUndefined();
-    expect(resolved.historicalRikishi.get("r-retire-archive")).toBeDefined();
+    expect(typeof resolved.historicalRikishi.get("r-retire-archive")).toBe("object");
 
     // Full Rikishi should be archived to cold storage
     // Wait a tick for the async archive to complete
@@ -87,7 +87,7 @@ describe("Retirement cold-storage archival (CareerService.processRetirements)", 
 
     // Retirement still completes despite archival failure
     expect(resolved.rikishi.get("r-retire-fail")).toBeUndefined();
-    expect(resolved.historicalRikishi.get("r-retire-fail")).toBeDefined();
+    expect(typeof resolved.historicalRikishi.get("r-retire-fail")).toBe("object");
 
     archiveSpy.mockRestore();
   });

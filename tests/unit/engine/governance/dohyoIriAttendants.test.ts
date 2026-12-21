@@ -97,8 +97,8 @@ describe("assignYokozunaAttendants", () => {
     const updated = resolveImpacts(world, [impact]);
 
     const updatedYoko = updated.rikishi.get("yoko-1");
-    expect(updatedYoko?.tachimochiId).toBeDefined();
-    expect(updatedYoko?.tsuyuharaiId).toBeDefined();
+    expect(typeof updatedYoko?.tachimochiId).toBe("string");
+    expect(typeof updatedYoko?.tsuyuharaiId).toBe("string");
     expect(updatedYoko?.tachimochiId).not.toBe(updatedYoko?.tsuyuharaiId);
   });
 
@@ -219,6 +219,6 @@ describe("assignYokozunaAttendants", () => {
     const impact = assignYokozunaAttendants(yoko, world);
     const updated = resolveImpacts(world, [impact]);
     // Attendants are assigned (may differ from existing since it reassigns)
-    expect(updated.rikishi.get("yoko-1")?.tachimochiId).toBeDefined();
+    expect(typeof updated.rikishi.get("yoko-1")?.tachimochiId).toBe("string");
   });
 });

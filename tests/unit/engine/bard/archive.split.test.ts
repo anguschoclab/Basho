@@ -40,10 +40,10 @@ describe("Phase 2: Split archive.json into registry.json + domains.json", () => 
   // ── registry.json is valid and complete ────────────────────────────────
   it("registry.json has expected top-level domains", () => {
     const reg = registryData;
-    expect(reg.ranks).toBeDefined();
-    expect(reg.styles).toBeDefined();
-    expect(reg.archetypes).toBeDefined();
-    expect(reg.kimarite).toBeDefined();
+    expect(typeof reg.ranks).toBe("object");
+    expect(typeof reg.styles).toBe("object");
+    expect(typeof reg.archetypes).toBe("object");
+    expect(typeof reg.kimarite).toBe("object");
   });
 
   it("registry.json has yokozuna entry", () => {
@@ -76,7 +76,6 @@ describe("Phase 2: Split archive.json into registry.json + domains.json", () => 
   // ── resolve/has work after pre-warm via loadDomains() ──────────────────
   it("loadDomains() is callable and returns a promise", () => {
     const result = BardEngine.loadDomains();
-    expect(result).toBeDefined();
     expect(typeof result.then).toBe("function");
   });
 

@@ -38,7 +38,6 @@ describe("boutResolver copies dramaticContext onto BoutResult", () => {
 
     const { result } = resolveBout(ctx, east, west, basho);
 
-    expect(result.dramaticContext).toBeDefined();
     expect(result.dramaticContext?.label).toBe("make_or_break");
     expect(result.dramaticContext?.score).toBe(50);
   });

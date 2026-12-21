@@ -10,7 +10,6 @@ describe("WorldCircuitService", () => {
       });
       const impact = WorldCircuitService.generateYearlyInvitations(world, "h1");
       const appends = impact.arrayAppends;
-      expect(appends).toBeDefined();
       expect(appends?.some((op) => op.field === "pendingExhibitions")).toBe(true);
     });
   });
@@ -163,7 +162,7 @@ describe("WorldCircuitService V22-19 region labels in event copy", () => {
       const unlock = (impact.events ?? []).find(
         (e) => (e.data as Record<string, unknown>).eventId === "academy_unlocked"
       );
-      expect(unlock).toBeDefined();
+      expect(typeof unlock).toBe("object");
       const text = Object.values((unlock?.data ?? {}) as Record<string, unknown>)
         .filter((v): v is string => typeof v === "string")
         .join("\n");

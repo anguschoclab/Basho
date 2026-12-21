@@ -93,8 +93,6 @@ describe("pipelineRunner error recovery", () => {
     const result = runPipeline(initialWorld, [corruptorPhase]);
 
     // Should restore from snapshot, preserving original maps
-    expect(result.heyas).toBeDefined();
-    expect(result.rikishi).toBeDefined();
     expect(result.heyas?.size).toBe(1);
   });
 

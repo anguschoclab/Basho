@@ -81,7 +81,7 @@ describe("bashoSlice integration (full day simulation)", () => {
     const basho = result.competition.basho!;
     const day1Matches = basho.matches.filter((m) => m.day === 1);
     for (const m of day1Matches) {
-      expect(m.result).toBeDefined();
+      expect(typeof m.result).toBe("object");
     }
   });
 

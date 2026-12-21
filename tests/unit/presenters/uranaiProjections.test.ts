@@ -10,7 +10,7 @@ describe("uranai presenter privacy", () => {
     world.personIdentities = new Map([["p", person]]);
     const dto = projectPersonUranai(world, "p", "h");
     expect(dto.birthDate).toEqual(person.birthDate);
-    expect(dto.bloodTypeVisibility).toBeDefined();
+    expect(typeof dto.bloodTypeVisibility).toBe("string");
     expect(dto.beliefBand).toMatch(/skeptical|casual|observant|devout|unknown/);
     expect(JSON.stringify(dto)).not.toContain(String(person.culturalProfile.ritualAffinity));
     expect(dto).not.toHaveProperty("culturalProfile");
@@ -19,7 +19,7 @@ describe("uranai presenter privacy", () => {
   it("keeps exact birth-time knowledge consultation-gated and projects only observer-safe readings", () => {
     const world = MockFactory.createWorld({ seed: "present-culture" });
     const person = createPersonIdentity({ id: "p", seed: "s", birthYear: 1990 });
-    expect(person.birthTime).toBeDefined();
+    expect(typeof person.birthTime).toBe("object");
     world.personIdentities = new Map([["p", person]]);
     const date = { year: 2026, month: 1, day: 3 };
     world.narrative.culture = {

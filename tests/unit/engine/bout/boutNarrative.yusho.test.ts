@@ -104,7 +104,7 @@ describe("boutNarrative.yusho integration (D.9-D.12)", () => {
       day: 13,
     });
     generateBoutNarrative(result, east, west, "hatsu" as BashoName, 13, "test-seed", world);
-    expect(result.pbpLines).toBeDefined();
+    expect(Array.isArray(result.pbpLines)).toBe(true);
   });
 
   it("D.11: sole_leader fires when winner becomes sole leader", () => {

@@ -36,8 +36,8 @@ describe("Oversleeping Event (B1)", () => {
 
   it("checkBashoDayDrama returns a StateImpact (not null)", () => {
     const impact = checkBashoDayDrama(world);
-    expect(impact).toBeDefined();
-    expect(impact.metadata).toBeDefined();
+    expect(typeof impact).toBe("object");
+    expect(typeof impact.metadata).toBe("object");
   });
 
   it("does not trigger outside active_basho phase", () => {
@@ -165,8 +165,8 @@ describe("Oversleeping Event (B1)", () => {
 
   it("processDramaTick includes basho day drama during active_basho", () => {
     const impact = processDramaTick(world);
-    expect(impact).toBeDefined();
-    expect(impact.metadata).toBeDefined();
+    expect(typeof impact).toBe("object");
+    expect(typeof impact.metadata).toBe("object");
   });
 
   it("resolved impact sets oversleptBasho and isKyujo on target", () => {

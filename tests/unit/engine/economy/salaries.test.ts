@@ -56,7 +56,6 @@ describe("processHeyaEconomics", () => {
     // We expect the impact builder's rikishiUpdates to have been modified
     const impact = builder.build();
 
-    expect(impact.entities?.rikishiUpdates).toBeDefined();
     expect(impact.entities?.rikishiUpdates?.has("r-sekitori")).toBe(true);
 
     const rUpdate = impact.entities?.rikishiUpdates?.get("r-sekitori");

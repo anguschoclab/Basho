@@ -199,9 +199,11 @@ describe("YokozunaService — YDC Accountability", () => {
     });
 
     const impact = YokozunaService.processYDCCouncil(world);
-    const warningEvent = impact.events?.find((e) => e.data.status === "warning");
-    expect(warningEvent).toBeDefined();
-    expect(warningEvent?.type).toBe("GOVERNANCE_RULING");
+    const warningEvent = assertDefined(
+      impact.events?.find((e) => e.data.status === "warning"),
+      "warning event"
+    );
+    expect(warningEvent.type).toBe("GOVERNANCE_RULING");
   });
 
   it("fires demand_reflection for 2+ consecutive make-koshi", () => {
@@ -222,10 +224,10 @@ describe("YokozunaService — YDC Accountability", () => {
     });
 
     const impact = YokozunaService.processYDCCouncil(world);
-    const reflectionEvent = impact.events?.find(
-      (e) => e.data.status === "demand_reflection"
+    const reflectionEvent = assertDefined(
+      impact.events?.find((e) => e.data.status === "demand_reflection"),
+      "demand_reflection event"
     );
-    expect(reflectionEvent).toBeDefined();
   });
 
   it("fires private_cynicism for 3+ consecutive make-koshi", () => {
@@ -246,9 +248,11 @@ describe("YokozunaService — YDC Accountability", () => {
     });
 
     const impact = YokozunaService.processYDCCouncil(world);
-    const cynicismEvent = impact.events?.find((e) => e.data.status === "private_cynicism");
-    expect(cynicismEvent).toBeDefined();
-    expect(cynicismEvent?.importance).toBe("minor");
+    const cynicismEvent = assertDefined(
+      impact.events?.find((e) => e.data.status === "private_cynicism"),
+      "private_cynicism event"
+    );
+    expect(cynicismEvent.importance).toBe("minor");
   });
 
   it("fires absence_criticism when absentFinalDay is true", () => {
@@ -271,9 +275,11 @@ describe("YokozunaService — YDC Accountability", () => {
     });
 
     const impact = YokozunaService.processYDCCouncil(world);
-    const absenceEvent = impact.events?.find((e) => e.data.status === "absence_criticism");
-    expect(absenceEvent).toBeDefined();
-    expect(absenceEvent?.type).toBe("GOVERNANCE_RULING");
+    const absenceEvent = assertDefined(
+      impact.events?.find((e) => e.data.status === "absence_criticism"),
+      "absence_criticism event"
+    );
+    expect(absenceEvent.type).toBe("GOVERNANCE_RULING");
   });
 
   it("fires encouragement for kachi-koshi with moderate kihaku score (50-74)", () => {
@@ -301,7 +307,7 @@ describe("YokozunaService — YDC Accountability", () => {
       (e) =>
         e.data.status === "encouragement" || e.data.status === "biased_praise"
     );
-    expect(warmEvent).toBeDefined();
+    assertDefined(warmEvent, "warm-event (encouragement or biased_praise)");
   });
 
   it("does NOT fire any accountability events for non-Yokozuna rikishi", () => {

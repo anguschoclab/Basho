@@ -26,7 +26,7 @@ describe("WorldFactory — gyoji & shimpan pool generation", () => {
   it("gyojiPool contains at least one tate-gyoji", () => {
     const world = generateInitialWorld("test-tate-gyoji");
     const tate = world.gyojiPool!.find((g) => g.rank === "tate");
-    expect(tate).toBeDefined();
+    expect(typeof tate).toBe("object");
   });
 
   it("gyoji have accuracy in valid range (30-95)", () => {

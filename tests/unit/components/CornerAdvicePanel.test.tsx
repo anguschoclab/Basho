@@ -28,11 +28,11 @@ describe("CornerAdvicePanel", () => {
       ],
     };
     const { container } = render(<CornerAdvicePanel advice={advice} />);
-    expect(screen.getByText("Corner Advice")).toBeDefined();
-    expect(screen.getByText("Takakeisho")).toBeDefined();
-    expect(screen.getByText("Terunofuji")).toBeDefined();
+    expect(screen.queryByText("Corner Advice")).not.toBeNull();
+    expect(screen.queryByText("Takakeisho")).not.toBeNull();
+    expect(screen.queryByText("Terunofuji")).not.toBeNull();
     expect(container.querySelectorAll("[data-avatar]").length).toBe(2);
-    expect(screen.getByText("Suggested tactic: PUSH")).toBeDefined();
-    expect(screen.getByText("high")).toBeDefined();
+    expect(screen.queryByText("Suggested tactic: PUSH")).not.toBeNull();
+    expect(screen.queryByText("high")).not.toBeNull();
   });
 });

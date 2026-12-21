@@ -133,7 +133,6 @@ describe("SponsorSatisfactionChart — canonical tier labels in tooltip", () => 
       />
     );
     const content = chartCapture.tooltipContent as unknown;
-    expect(content).toBeDefined();
     // Recharts accepts content as an element, a component type, or a render
     // function — invoke whichever shape the component declared.
     const tooltipProps = {

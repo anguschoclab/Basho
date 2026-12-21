@@ -44,7 +44,7 @@ describe("RegionalHubPage", () => {
 
   it("renders World Circuit Hub header and components", () => {
     render(<RegionalHubPage />);
-    expect(screen.getByText("World Circuit Hub")).toBeDefined();
+    expect(screen.queryByText("World Circuit Hub")).not.toBeNull();
   });
 
   it("renders East_Asia with a user-facing spaced label", () => {

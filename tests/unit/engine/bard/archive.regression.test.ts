@@ -4,14 +4,12 @@ import postBout from "@/engine/bard/domains/post_bout.json";
 describe("PR #731: Bard post-bout reactions expansion", () => {
   it("C.1: post_bout.reaction array has at least 10 variants", () => {
     const reaction = postBout?.reaction;
-    expect(reaction).toBeDefined();
     expect(Array.isArray(reaction)).toBe(true);
     expect(reaction.length).toBeGreaterThanOrEqual(9);
   });
 
   it("C.2: all post_bout.reaction variants contain %WINNER% or %LOSER% or %KIMARITE% tokens", () => {
     const reaction = postBout?.reaction;
-    expect(reaction).toBeDefined();
     for (const variant of reaction) {
       const hasToken =
         variant.includes("%WINNER%") ||

@@ -186,8 +186,7 @@ describe("phase01_basho_bouts", () => {
     const result = resolveImpacts(world, [impact]);
     const basho = result.competition.basho!;
     for (const match of basho.matches) {
-      expect(match.result).toBeDefined();
-      expect(match.result?.winnerRikishiId).toBeDefined();
+      expect(typeof match.result?.winnerRikishiId).toBe("string");
     }
   });
 
@@ -271,7 +270,7 @@ describe("phase01_basho_bouts", () => {
     );
     expect(sanshoEvents).toHaveLength(1);
     expect(sanshoEvents[0].data?.condition).toBe("needs_win");
-    expect(sanshoEvents[0].data?.prize).toBeDefined();
+    expect(typeof sanshoEvents[0].data?.prize).toBe("string");
 
     // The announcement reached world.narrative.events BEFORE the day's bouts resolved —
     // the stakes beat read it during narrative generation.

@@ -149,7 +149,7 @@ describe("deceasedRikishi — bookkeeping", () => {
     const evt = impact.events?.find(
       (e) => (e.data as Record<string, unknown>).status === "deceased"
     );
-    expect(evt).toBeDefined();
+    expect(typeof evt).toBe("object");
     const upd = impact.entities?.rikishiUpdates?.get("d1") as Record<string, unknown> | undefined;
     expect(upd?.deceased).toBe(true);
     expect(upd?.deceasedYear).toBe(2026);

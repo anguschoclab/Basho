@@ -61,7 +61,7 @@ describe("P3.2: Advance consolidation", () => {
     const result = advanceOneDay(world);
     expect(result.dayIndexGlobal).toBe(1);
     // transientContext.lastReport should be set when running full pipeline
-    expect(result.transientContext?.lastReport).toBeDefined();
+    expect(typeof result.transientContext?.lastReport).toBe("object");
   });
 
   it("advanceOneDay with autonomous flag sets _autonomousSim", () => {

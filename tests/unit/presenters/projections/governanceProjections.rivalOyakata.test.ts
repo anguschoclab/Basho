@@ -11,7 +11,6 @@ describe("rival oyakata projection", () => {
   it("projectNPCAgentActivity returns decisions from event log", () => {
     const world = generateInitialWorld("rival-oyakata-test");
     const projection = projectNPCAgentActivity(world);
-    expect(projection).toBeDefined();
     expect(Array.isArray(projection.decisions)).toBe(true);
     expect(typeof projection.decisionsByHeya).toBe("object");
   });
@@ -31,7 +30,6 @@ describe("rival oyakata projection", () => {
     const npcProj = projectNPCAgentActivity(world);
     const projection = projectRivalStables(world, npcProj.decisions, npcProj.decisionsByHeya);
     for (const rival of projection.rivals) {
-      expect(rival.heyaName).toBeDefined();
       expect(typeof rival.heyaName).toBe("string");
     }
   });

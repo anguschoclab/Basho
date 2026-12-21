@@ -209,6 +209,5 @@ describe("tactic symmetry — per-side physics", () => {
       basho
     ).result;
     expect(a).toEqual(b);
-    expect(a.winner).toBeDefined();
   });
 });

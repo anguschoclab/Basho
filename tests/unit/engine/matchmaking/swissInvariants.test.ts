@@ -70,8 +70,8 @@ function checkInvariants(
   for (const p of pairings) {
     const a = byId.get(p.eastId);
     const b = byId.get(p.westId);
-    expect(a, `${label}: east ${p.eastId} in pool`).toBeDefined();
-    expect(b, `${label}: west ${p.westId} in pool`).toBeDefined();
+    expect(typeof a, `${label}: east ${p.eastId} in pool`).toBe("object");
+    expect(typeof b, `${label}: west ${p.westId} in pool`).toBe("object");
     if (!a || !b) continue;
 
     // No double-pairing

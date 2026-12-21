@@ -92,7 +92,7 @@ describe("NPC Weight Journey Funding Awareness", () => {
     // Should proceed with myoseki purchase (ambitious oyakata, high funds, no stall)
     const events = impact.events ?? [];
     const buyEvent = events.find((e) => e.data?.action === "buy_myoseki");
-    expect(buyEvent).toBeDefined();
+    expect(typeof buyEvent).toBe("object");
   });
 
   it("proceeds normally when heya funds are above 2x stall threshold", () => {
@@ -121,7 +121,7 @@ describe("NPC Weight Journey Funding Awareness", () => {
     // Should proceed — funds are sufficient for both weight journey and myoseki
     const events = impact.events ?? [];
     const buyEvent = events.find((e) => e.data?.action === "buy_myoseki");
-    expect(buyEvent).toBeDefined();
+    expect(typeof buyEvent).toBe("object");
   });
 
   it("tickMonthlyNPC logs awareness event when stalled journey detected", () => {
@@ -145,6 +145,6 @@ describe("NPC Weight Journey Funding Awareness", () => {
     const awarenessEvent = events.find(
       (e) => e.data?.decision === "weight_journey_funding_awareness"
     );
-    expect(awarenessEvent).toBeDefined();
+    expect(typeof awarenessEvent).toBe("object");
   });
 });

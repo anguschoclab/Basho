@@ -196,7 +196,6 @@ describe("processRetireeOyakataConversion — myoseki market", () => {
     }).not.toThrow();
 
     const next = resolveImpacts(world, [builder.build()]);
-    expect(next.economy.myosekiMarket).toBeDefined();
     expect(Object.keys(next.economy.myosekiMarket?.stocks ?? {}).length).toBeGreaterThan(0);
   });
 
@@ -849,7 +848,7 @@ describe("maybeFoundStable — orphan and sanctioned foundings", () => {
 
     const next = resolveImpacts(world, [builder.build()]);
     const founded = [...next.heyas.values()].find((h) => h.branchedFromHeyaId === "parent");
-    expect(founded).toBeDefined();
+    expect(typeof founded).toBe("object");
     expect(next.heyas.get("parent")?.funds).toBe(FOUNDING_SEED_FUNDS * 2); // sanctioned — no sponsor deduction
     // Followers pulled from the parent's unsalaried roster.
     expect(next.heyas.get("parent")?.rikishiIds ?? []).toHaveLength(

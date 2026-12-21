@@ -335,6 +335,6 @@ describe("adjustKoenkaiBandToPrestige", () => {
     });
 
     const impact = adjustKoenkaiBandToPrestige(world);
-    expect(impact).toBeDefined();
+    expect(typeof impact).toBe("object");
   });
 });

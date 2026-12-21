@@ -86,7 +86,7 @@ describe("Gomenfuda sanction threshold", () => {
     const sanctionEvent = (impact.events ?? []).find(
       (e) => e.data?.status === "jsa_sanction_warning"
     );
-    expect(sanctionEvent).toBeDefined();
+    expect(typeof sanctionEvent).toBe("object");
   });
 
   it("no sanction warning below threshold", () => {

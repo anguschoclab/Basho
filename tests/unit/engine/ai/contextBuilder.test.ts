@@ -14,8 +14,8 @@ describe("buildAIContext", () => {
     const ctx = buildAIContext(world, HEYA_ID);
     expect(ctx.world).toBe(world);
     expect(ctx.heyaId).toBe(HEYA_ID);
-    expect(ctx.perception).toBeDefined();
-    expect(ctx.leaguePerception).toBeDefined();
+    expect(typeof ctx.perception).toBe("object");
+    expect(typeof ctx.leaguePerception).toBe("object");
     expect(ctx.oyakata).toBeUndefined();
   });
 

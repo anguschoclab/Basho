@@ -16,8 +16,7 @@ import { RUNTIME_SEGMENT_LEGACY_NAMES } from "@tests/helpers/worldStateSegments"
 describe("WorldState runtime segment — structural contract", () => {
   it("world.runtime exists as a substructure", () => {
     const world = MockFactory.createWorld({ seed: "runtime-segment-test" });
-    expect(world.runtime, "world.runtime substructure missing").toBeDefined();
-    expect(typeof world.runtime).toBe("object");
+    expect(typeof world.runtime, "world.runtime substructure missing").toBe("object");
   });
 
   it("runtime-control fields are readable through world.runtime with legacy values preserved", () => {

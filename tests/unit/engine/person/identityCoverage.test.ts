@@ -36,7 +36,7 @@ describe("universal person identity coverage", () => {
     for (const rikishi of world.rikishi.values()) {
       expect(rikishi.personId, `missing personId for ${rikishi.id}`).toBeTruthy();
       const person = world.personIdentities?.get(rikishi.personId!);
-      expect(person, `missing identity for ${rikishi.personId}`).toBeDefined();
+      expect(typeof person, `missing identity for ${rikishi.personId}`).toBe("object");
       if (rikishi.nationality === "Japan") {
         expect(rikishi.origin, `missing prefecture origin for ${rikishi.shikona}`).toBeTruthy();
         expect(rikishi.origin).not.toBe("Japan");

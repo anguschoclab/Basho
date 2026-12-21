@@ -52,7 +52,7 @@ describe("BloodlineService.applyHeritageBonus — statKey guard", () => {
 
     // Should not throw
     const impact = BloodlineService.applyHeritageBonus(world);
-    expect(impact).toBeDefined();
+    expect(typeof impact).toBe("object");
   });
 
   it("only applies bonuses to valid RikishiStats keys", () => {

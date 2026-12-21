@@ -29,10 +29,8 @@ describe("Bug R: ensurePersonaForOyakata does not mutate input oyakata", () => {
     expect(oyakata.managerFlags).toBe(originalFlags);
 
     // Result should have quirks and managerFlags
-    expect(result.quirks).toBeDefined();
     expect(Array.isArray(result.quirks)).toBe(true);
     expect(result.quirks.length).toBeGreaterThan(0);
-    expect(result.managerFlags).toBeDefined();
     expect(typeof result.managerFlags.welfareHawk).toBe("boolean");
     expect(typeof result.managerFlags.disciplineHawk).toBe("boolean");
     expect(typeof result.managerFlags.publicityHawk).toBe("boolean");

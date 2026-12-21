@@ -13,7 +13,7 @@
  */
 import { describe, it, expect, afterEach } from "vitest";
 import React from "react";
-import { render, cleanup, fireEvent } from "@testing-library/react";
+import { render, cleanup, fireEvent, screen } from "@testing-library/react";
 import { GlobalErrorBanner } from "@/components/layout/GlobalErrorBanner";
 import { useGameStore } from "@/state/stores/gameStore";
 
@@ -26,7 +26,7 @@ describe("GlobalErrorBanner", () => {
   it("renders the store error message", () => {
     useGameStore.setState({ error: "SCOUT_CANDIDATE failed: pool exhausted" });
     const { getByText } = render(<GlobalErrorBanner />);
-    expect(getByText(/SCOUT_CANDIDATE failed: pool exhausted/)).toBeDefined();
+    expect(screen.queryByText(/SCOUT_CANDIDATE failed: pool exhausted/)).not.toBeNull();
   });
 
   it("renders nothing when there is no error", () => {

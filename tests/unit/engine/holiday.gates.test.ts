@@ -33,14 +33,12 @@ describe("holiday safety gates", () => {
   it("runHoliday completes without gate trigger on a fresh world", () => {
     const world = generateInitialWorld("holiday-gate-fresh");
     const result = runHoliday(world, makeConfig(world.playerHeyaId ?? "", ALL_GATES));
-    expect(result).toBeDefined();
     expect(typeof result.daysAdvanced).toBe("number");
   });
 
   it("runHoliday with no gates still returns a result", () => {
     const world = generateInitialWorld("holiday-gate-none");
     const result = runHoliday(world, makeConfig(world.playerHeyaId ?? "", []));
-    expect(result).toBeDefined();
     expect(typeof result.daysAdvanced).toBe("number");
   });
 

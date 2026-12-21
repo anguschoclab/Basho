@@ -97,7 +97,7 @@ describe("founding decoupling — saturated kabu no longer blocks the branch eva
 
     const oyakata = Array.from(next.oyakata?.values() ?? []).find((o) => o.heyaId === "h1");
     expect(oyakata?.elderStatus).toBe("jun_toshiyori");
-    expect(oyakata?.elderExpiryYear).toBeDefined();
+    expect(typeof oyakata?.elderExpiryYear).toBe("number");
   });
 
   it("the branch roll actually fires — at least one of N eligible veterans founds a stable", () => {

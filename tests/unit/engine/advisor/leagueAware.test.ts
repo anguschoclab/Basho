@@ -76,7 +76,7 @@ describe("league-aware advisor recommendations", () => {
 
     const recs = generateRecommendations(world, "heya-p");
     const rec = recs.find((r) => r.id === "contested-recruit");
-    expect(rec).toBeDefined();
+    expect(typeof rec).toBe("object");
   });
 
   it("surfaces opponent-model intel for today's opponent", () => {

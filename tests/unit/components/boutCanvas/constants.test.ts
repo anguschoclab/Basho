@@ -25,7 +25,7 @@ const VALID_PBP_PHASES: PbpPhase[] = [
 describe("CANVAS_PHASE_TO_PBP_PHASE", () => {
   it("every ReplayPhase key is present in the mapping", () => {
     for (const phase of PHASES) {
-      expect(CANVAS_PHASE_TO_PBP_PHASE[phase]).toBeDefined();
+      expect(Array.isArray(CANVAS_PHASE_TO_PBP_PHASE[phase])).toBe(true);
     }
   });
 

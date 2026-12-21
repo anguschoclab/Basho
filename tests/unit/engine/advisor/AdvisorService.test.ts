@@ -90,7 +90,7 @@ describe("AdvisorService.generateRecommendations — duplicate rikishiIds (targe
     const undermanned = recs.find((r) => r.id === "roster-undermanned");
     // With dedup: 9 unique active < 10 → undermanned should fire.
     // Without dedup: 10 raw >= 10 → would NOT fire (false negative).
-    expect(undermanned).toBeDefined();
+    expect(typeof undermanned).toBe("object");
   });
 
   it("counts injured roster once per rikishi when ID is duplicated", () => {

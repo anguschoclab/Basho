@@ -49,8 +49,7 @@ const LEGACY_FLAT_FIELDS = [
 describe("WorldState history segment — structural contract", () => {
   it("world.history exists as a non-array substructure", () => {
     const world = MockFactory.createWorld({ seed: "history-segment-test" });
-    expect(world.history, "world.history substructure missing").toBeDefined();
-    expect(typeof world.history).toBe("object");
+    expect(typeof world.history, "world.history substructure missing").toBe("object");
     expect(
       Array.isArray(world.history),
       "world.history is still the legacy flat BashoResult[] ledger"
@@ -61,8 +60,8 @@ describe("WorldState history segment — structural contract", () => {
     const world = MockFactory.createWorld({ seed: "history-segment-test" });
     const segment: object = world.history;
     expect(Array.isArray(Reflect.get(segment, "ledger"))).toBe(true);
-    expect(Reflect.get(segment, "records")).toBeDefined();
-    expect(Reflect.get(segment, "globalKimariteStats")).toBeDefined();
+    expect(typeof Reflect.get(segment, "records")).toBe("object");
+    expect(typeof Reflect.get(segment, "globalKimariteStats")).toBe("object");
     for (const key of HISTORY_FIELDS) {
       Reflect.set(segment, key, key === "ledger" ? [] : undefined);
       expect(key in segment, `history segment field "${key}" is not writable`).toBe(true);

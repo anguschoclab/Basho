@@ -191,7 +191,6 @@ describe("BanzukePublisher — dayResults (hoshitori) capture", () => {
       | Array<{ dayResults?: Array<{ day: number; outcome: string; isKinboshi?: boolean }> }>
       | undefined;
     const latest = history?.[history.length - 1];
-    expect(latest?.dayResults).toBeDefined();
     const day2 = latest!.dayResults!.find((d) => d.day === 2);
     expect(day2?.outcome).toBe("win");
     expect(day2?.isKinboshi).toBe(true);

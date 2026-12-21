@@ -95,7 +95,7 @@ describe("generateBoutNarrative — rivalry PbP injection", () => {
         t.includes("first-ever") ||
         t.includes("complete unknown")
     );
-    expect(firstMeetingLine).toBeDefined();
+    expect(typeof firstMeetingLine).toBe("string");
   });
 
   it("domination (5 meetings, 4-1 split) → h2h.domination line with P1 as dominant", () => {
@@ -142,7 +142,7 @@ describe("generateBoutNarrative — rivalry PbP injection", () => {
         t.includes("perfectly poised") ||
         t.includes("fiercely contested")
     );
-    expect(deadlockLine).toBeDefined();
+    expect(typeof deadlockLine).toBe("string");
   });
 
   it("P1/P2 mapping correct when east is bId (west has smaller ID)", () => {
@@ -268,7 +268,7 @@ describe("generateBoutNarrative — rivalry PbP injection", () => {
         t.includes("first-ever") ||
         t.includes("complete unknown")
     );
-    expect(firstMeetingLine).toBeDefined();
+    expect(typeof firstMeetingLine).toBe("string");
   });
 
   it("rivalry state exists but pair not found → first_meeting", () => {
@@ -318,7 +318,7 @@ describe("generateBoutNarrative — rivalry PbP injection", () => {
         t.includes("first-ever") ||
         t.includes("complete unknown")
     );
-    expect(firstMeetingLine).toBeDefined();
+    expect(typeof firstMeetingLine).toBe("string");
   });
 
   it("all rivalry lines have phase 'opening'", () => {

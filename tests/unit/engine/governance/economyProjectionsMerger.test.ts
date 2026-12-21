@@ -52,8 +52,8 @@ describe("projectMergerWarnings — non-financial warnings", () => {
 
     const warnings = projectMergerWarnings(world);
 
-    expect(warnings.find((w) => w.heyaId === "heya-debt")).toBeDefined();
-    expect(warnings.find((w) => w.heyaId === "heya-struggle")).toBeDefined();
+    expect(typeof warnings.find((w) => w.heyaId === "heya-debt")).toBe("object");
+    expect(typeof warnings.find((w) => w.heyaId === "heya-struggle")).toBe("object");
   });
 
   it("does NOT include healthy stables", () => {

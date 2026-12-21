@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import React from "react";
-import { render, cleanup } from "@testing-library/react";
+import { render, cleanup, screen } from "@testing-library/react";
 import { StableWidget } from "@/components/dashboard/StableWidget";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import * as GameContext from "@/state/game/useGame";
@@ -76,7 +76,7 @@ describe("StableWidget", () => {
       </TooltipProvider>
     );
     expect(container.childNodes.length).toBeGreaterThan(0);
-    expect(getByText(/Morale/i)).toBeDefined();
+    expect(screen.queryByText(/Morale/i)).not.toBeNull();
   });
 
   it("does not throw when world is null", () => {

@@ -163,6 +163,6 @@ describe("boutNarrative.stats integration (D.1-D.8)", () => {
       day: 6,
     });
     generateBoutNarrative(result, east, west, "hatsu" as BashoName, 6, "test-seed", world);
-    expect(result.pbpLines).toBeDefined();
+    expect(Array.isArray(result.pbpLines)).toBe(true);
   });
 });

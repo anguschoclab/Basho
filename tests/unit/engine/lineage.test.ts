@@ -41,14 +41,14 @@ describe("assignMentor", () => {
     const world = makeWorldWithRikishi("r1", "r1");
     const result = assignMentor(world, "r1", "r1");
     expect(result.ok).toBe(false);
-    expect(result.reason).toBeDefined();
+    expect(typeof result.reason).toBe("string");
   });
 
   it("returns ok: false for invalid IDs", () => {
     const world = makeWorldWithRikishi("r1", "r2");
     const result = assignMentor(world, "r1", "nonexistent");
     expect(result.ok).toBe(false);
-    expect(result.reason).toBeDefined();
+    expect(typeof result.reason).toBe("string");
   });
 
   it("updates mentee's mentorId", () => {

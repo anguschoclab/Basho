@@ -188,7 +188,6 @@ describe("onBoutResolvedInjury — injury event severity threading", () => {
 
     const impact = onBoutResolvedInjury(world, { match, result: res, east, west });
     const ev = impact.events?.find((e) => e.data?.status === "injury_bout");
-    expect(ev).toBeDefined();
     expect(ev!.data?.severity).toBe("moderate");
   });
 
@@ -212,7 +211,7 @@ describe("onBoutResolvedInjury — injury event severity threading", () => {
 
     const impact = onBoutResolvedInjury(world, { match, result: res, east, west });
     const ev = impact.events?.find((e) => e.data?.status === "injury_bout");
-    expect(ev).toBeDefined();
+    expect(typeof ev).toBe("object");
     // Pre-existing moderate + serious in-bout hit → the applied severity is serious.
     expect(ev!.data?.severity).toBe("serious");
   });

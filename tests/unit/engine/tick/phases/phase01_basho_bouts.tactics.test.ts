@@ -107,9 +107,9 @@ describe("phase01_basho_bouts player tactics (V5-B09)", () => {
     // resolveBout(boutContext, east, west, basho, tactic, world) — arg 4 is the tactic
     const callWithTactic = resolveSpy.mock.calls.find((c) => c[4] === "HENKA");
     expect(
-      callWithTactic,
+      typeof callWithTactic,
       "phase01_basho_bouts must forward the stored tactic to resolveBout"
-    ).toBeDefined();
+    ).toBe("object");
   });
 
   it("resolves with no tactic when none is stored", () => {

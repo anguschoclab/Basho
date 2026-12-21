@@ -67,20 +67,20 @@ describe("PastBashosTab — conditional attendance honesty", () => {
         world={worldWith([makeBashoResult({ attendance: makeAttendanceSummary() })])}
       />
     );
-    expect(screen.getByText(/Attendance/i)).toBeDefined();
+    expect(screen.queryByText(/Attendance/i)).not.toBeNull();
     // 147,250 total attendees — exact recorded figure, not a derived fudge.
-    expect(screen.getByText(/147,250/)).toBeDefined();
+    expect(screen.queryByText(/147,250/)).not.toBeNull();
   });
 
   it("still renders the real recorded facts (basho name, year, yūshō winner)", () => {
     render(<PastBashosTab world={worldWith([makeBashoResult()])} />);
-    expect(screen.getByText(/hatsu 2026/i)).toBeDefined();
-    expect(screen.getByText(/Yūshō Winner/i)).toBeDefined();
+    expect(screen.queryByText(/hatsu 2026/i)).not.toBeNull();
+    expect(screen.queryByText(/Yūshō Winner/i)).not.toBeNull();
   });
 
   it("renders the empty state when no bashos are recorded", () => {
     render(<PastBashosTab world={worldWith([])} />);
-    expect(screen.getByText(/No tournaments have been completed yet/i)).toBeDefined();
+    expect(screen.queryByText(/No tournaments have been completed yet/i)).not.toBeNull();
   });
 });
 

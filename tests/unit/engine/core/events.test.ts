@@ -33,7 +33,7 @@ describe("events.test.ts - Core Bus", () => {
 
       expect(eventsState.version).toBe("1.0.0");
       expect(Array.isArray(eventsState.log)).toBe(true);
-      expect(eventsState.dedupe).toBeDefined();
+      expect(typeof eventsState.dedupe).toBe("object");
 
       // Modifies original object reference
       expect(world.narrative.events).toBe(eventsState);
@@ -61,7 +61,6 @@ describe("events.test.ts - Core Bus", () => {
         data: {},
       });
 
-      expect(event?.id).toBeDefined();
       expect(event?.id.startsWith("EV-")).toBe(true);
       expect(event?.type).toBe("GOVERNANCE_RULING");
       expect(event?.year).toBe(world.year);
@@ -134,7 +133,7 @@ describe("events.test.ts - Core Bus", () => {
         data: {},
       });
 
-      expect(originalEvent).toBeDefined();
+      expect(typeof originalEvent).toBe("object");
       world.narrative.events.log = [];
 
       const duplicateEvent = logEngineEvent(world, {

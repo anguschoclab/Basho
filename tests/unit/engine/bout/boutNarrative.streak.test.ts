@@ -263,7 +263,7 @@ describe("generateBoutNarrative — streak logic: currentWinStreak vs total wins
     });
     generateBoutNarrative(result, east, west, "hatsu" as BashoName, 7, "test-seed", world);
     const streakLine = result.pbpLines?.find((l) => l.tags?.includes("streak"));
-    expect(streakLine).toBeDefined();
+    expect(typeof streakLine).toBe("object");
   });
 
   it("B.10: streak_continued does NOT fire when currentWinStreak < 3 even if total wins >= 3", () => {

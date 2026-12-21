@@ -66,7 +66,7 @@ describe("ChronicleService.finalizeReport", () => {
     expect(report.greatestRivalries[0]).toMatchObject({
       meetingCount: 18,
     });
-    expect(report.greatestRivalries[0].eastName).toBeDefined();
+    expect(typeof report.greatestRivalries[0].eastName).toBe("string");
     expect(report.greatestRivalries[1].meetingCount).toBe(3);
   });
 

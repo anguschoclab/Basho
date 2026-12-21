@@ -70,7 +70,7 @@ describe("NPCGovernanceCalculator.evaluateGovernanceStrategy", () => {
     // Sabotage should produce an event
     expect(impact.events?.length ?? 0).toBeGreaterThan(0);
     const sabotageEvent = impact.events?.find((e) => e.type === "NARRATIVE_CRISIS_TRIGGERED");
-    expect(sabotageEvent).toBeDefined();
+    expect(typeof sabotageEvent).toBe("object");
   });
 
   it("with traditionalist oyakata and scandalScore >= 5 maintains standing", () => {
@@ -100,9 +100,10 @@ describe("NPCGovernanceCalculator.evaluateGovernanceStrategy", () => {
       heya: MockFactory.createHeya("h1"),
       oyakata: MockFactory.createOyakata("o1"),
     };
-    // Should compile without rikishi or staff
-    expect(ctx.world).toBeDefined();
-    expect(ctx.heya).toBeDefined();
-    expect(ctx.oyakata).toBeDefined();
+    // Should compile without rikishi or staff — the construction typechecks;
+    // runtime smoke: the context carries the three core references
+    expect(typeof ctx.world).toBe("object");
+    expect(typeof ctx.heya).toBe("object");
+    expect(typeof ctx.oyakata).toBe("object");
   });
 });

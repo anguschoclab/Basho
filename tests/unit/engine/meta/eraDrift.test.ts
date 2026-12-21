@@ -15,9 +15,8 @@ describe("EraDriftService tactical-family grouping", () => {
     const after = resolveImpacts(world, [impact]);
 
     expect(after.meta?.tone).toBe("explosive");
-    expect(after.meta?.drift).toBeDefined();
     for (const k of KIMARITE_REGISTRY) {
-      expect(after.meta?.drift[k.id]).toBeDefined();
+      expect(typeof after.meta?.drift[k.id]).toBe("number");
     }
   });
 
@@ -29,7 +28,7 @@ describe("EraDriftService tactical-family grouping", () => {
     const after = resolveImpacts(world, [impact]);
 
     expect(after.meta?.tone).toBe("explosive");
-    expect(after.meta?.drift).toBeDefined();
+    expect(typeof after.meta?.drift).toBe("object");
   });
 
   it("produces higher drift for dominant family vs non-dominant", () => {

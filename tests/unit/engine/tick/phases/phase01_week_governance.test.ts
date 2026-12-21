@@ -83,7 +83,7 @@ describe("phase01_week_governance", () => {
     const playerAlert = alerts.find(
       (e) => e.heyaId === "player"
     );
-    expect(playerAlert).toBeDefined();
+    expect(typeof playerAlert).toBe("object");
 
     const npcAlert = alerts.find((e) => e.heyaId === "npc");
     expect(npcAlert).toBeUndefined();

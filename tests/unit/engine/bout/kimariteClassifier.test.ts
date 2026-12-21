@@ -750,3 +750,153 @@ describe("leg-family load composition — sotogake/uchigake trips (C3)", () => {
   });
 });
 
+describe("leg-family load composition — omata/chongake (C3)", () => {
+  // omata (inner-thigh lift) props the victim's thigh with the attacker's
+  // own leg and topples them backward over it — the lift only topples when
+  // the thigh BEARS the victim's weight; an unweighted thigh just lifts and
+  // the victim re-steps. chongake (instep hook twist) hooks the victim's
+  // leg as the pivot of the twist — a pivot must be planted and loaded.
+  // Both are the same loaded-leg family as sotogake/uchigake. Composition
+  // is NOT vacuous within deep-lean states: balance disruption (cogOffset)
+  // and lean direction (forwardLean) are independent channels — a backward-
+  // leaning victim with disrupted balance has an UNLOADED lead leg and
+  // physically cannot be thigh-lifted.
+  const omata = KIMARITE_STRATEGIES.find((s) => s.id === "omata")!;
+  const chongake = KIMARITE_STRATEGIES.find((s) => s.id === "chongake")!;
+
+  const deepWindow = {
+    westCoGOffset: 0.3,   // balance 40 < KAKE_LEAN_EXTREME(60)
+    westLeadFoot: -1.0,   // near center
+  };
+
+  it("omata stays OPEN when the victim's lead leg is loaded (T-C3o1)", () => {
+    const ctx = makeCtx({ ...deepWindow, westLeadLegLoad: 0.75 });
+    const st = makeEngineState();
+    const w = mockRikishi("w");
+    const l = mockRikishi("l");
+    expect(omata.condition(w, l, ctx, st, "east", "west")).toBe(true);
+  });
+
+  it("omata is CLOSED when the victim's weight is off the lead leg (T-C3o2)", () => {
+    const ctx = makeCtx({ ...deepWindow, westLeadLegLoad: 0.4 });
+    const st = makeEngineState();
+    const w = mockRikishi("w");
+    const l = mockRikishi("l");
+    expect(omata.condition(w, l, ctx, st, "east", "west")).toBe(false);
+  });
+
+  it("chongake stays OPEN when the victim's lead leg is loaded (T-C3c1)", () => {
+    const ctx = makeCtx({ ...deepWindow, westLeadLegLoad: 0.75 });
+    const st = makeEngineState();
+    const w = mockRikishi("w", { style: "yotsu" as never });
+    const l = mockRikishi("l");
+    expect(chongake.condition(w, l, ctx, st, "east", "west")).toBe(true);
+  });
+
+  it("chongake is CLOSED when the victim's weight is off the lead leg (T-C3c2)", () => {
+    const ctx = makeCtx({ ...deepWindow, westLeadLegLoad: 0.4 });
+    const st = makeEngineState();
+    const w = mockRikishi("w", { style: "yotsu" as never });
+    const l = mockRikishi("l");
+    expect(chongake.condition(w, l, ctx, st, "east", "west")).toBe(false);
+  });
+});
+
+describe("susoharai/tsumatori — frequency-draw passenger repair", () => {
+  // Both techniques rode the bare generic atEdge + deep-lean state with no
+  // physical discrimination — pure frequency-draw passengers measuring an
+  // order of magnitude over target (10.5x / 10.7x). Physical windows:
+  // - susoharai (foot sweep): the attacker sweeps the victim's foot with his
+  //   own — requires loose contact (a belt grip pins the bodies chest-to-
+  //   chest and the sweeping leg cannot swing free) and the victim's foot
+  //   light mid-step (a planted foot cannot be swept)
+  // - tsumatori (leg grab): the attacker grabs the victim's leg as they move
+  //   past — the victim must be MOBILE (controlled retreat or lateral pivot,
+  //   same family as susotori) with the grabbed leg light mid-step
+  const susoharai = KIMARITE_STRATEGIES.find((s) => s.id === "susoharai")!;
+  const tsumatori = KIMARITE_STRATEGIES.find((s) => s.id === "tsumatori")!;
+
+  const edgeDeep = {
+    westCoGOffset: 0.3,     // balance 40 < KAKE_LEAN_EXTREME(60)
+    westLeadFoot: -3.0,     // at edge band (|foot| >= 2.55)
+  };
+
+  it("susoharai stays OPEN for loose-contact sweep on a foot-light victim (T-SH1)", () => {
+    const ctx = makeCtx({ ...edgeDeep, westStepPhase: 0.5 });
+    const st = makeEngineState();
+    const w = mockRikishi("w");
+    const l = mockRikishi("l");
+    expect(susoharai.condition(w, l, ctx, st, "east", "west")).toBe(true);
+  });
+
+  it("susoharai is CLOSED when the victim's foot is planted (T-SH2)", () => {
+    const ctx = makeCtx({ ...edgeDeep, westStepPhase: 0.9 });
+    const st = makeEngineState();
+    const w = mockRikishi("w");
+    const l = mockRikishi("l");
+    expect(susoharai.condition(w, l, ctx, st, "east", "west")).toBe(false);
+  });
+
+  it("susoharai is CLOSED under belt grip — sweeping leg cannot swing (T-SH3)", () => {
+    const ctx = makeCtx({ ...edgeDeep, westStepPhase: 0.5, eastGrip: "hidari_yotsu" as never });
+    const st = makeEngineState();
+    const w = mockRikishi("w");
+    const l = mockRikishi("l");
+    expect(susoharai.condition(w, l, ctx, st, "east", "west")).toBe(false);
+  });
+
+  it("tsumatori stays OPEN for a mobile retreating victim, leg light (T-TS1)", () => {
+    const ctx = makeCtx({ ...edgeDeep, westStepPhase: 0.5, westMomentumX: -0.5 });
+    const st = makeEngineState();
+    const w = mockRikishi("w");
+    const l = mockRikishi("l");
+    expect(tsumatori.condition(w, l, ctx, st, "east", "west")).toBe(true);
+  });
+
+  it("tsumatori is CLOSED when the victim is stationary — no moving leg to grab (T-TS2)", () => {
+    const ctx = makeCtx({ ...edgeDeep, westStepPhase: 0.5, westMomentumX: 0 });
+    const st = makeEngineState();
+    const w = mockRikishi("w");
+    const l = mockRikishi("l");
+    expect(tsumatori.condition(w, l, ctx, st, "east", "west")).toBe(false);
+  });
+
+  it("tsumatori is CLOSED when the victim's leg is planted (T-TS3)", () => {
+    const ctx = makeCtx({ ...edgeDeep, westStepPhase: 0.9, westMomentumX: -0.5 });
+    const st = makeEngineState();
+    const w = mockRikishi("w");
+    const l = mockRikishi("l");
+    expect(tsumatori.condition(w, l, ctx, st, "east", "west")).toBe(false);
+  });
+});
+
+describe("nimaigeri — loaded-leg kick-out composition", () => {
+  // nimaigeri kicks the victim's SUPPORTING leg out from under them — the
+  // kick topples only when the leg bears weight; kicking an unweighted leg
+  // just displaces it and the victim re-steps. Same loaded-leg physics as
+  // the trip family, inverse of the foot-light sweep family. Repaired from
+  // a bare deep-lean frequency-draw passenger (11.8x over target after the
+  // susoharai/tsumatori repairs redistributed within the state family).
+  const nimaigeri = KIMARITE_STRATEGIES.find((s) => s.id === "nimaigeri")!;
+
+  const deepLean = {
+    westCoGOffset: 0.3,   // balance 40 < KAKE_LEAN_EXTREME(60)
+  };
+
+  it("nimaigeri stays OPEN when the victim's supporting leg is loaded (T-NM1)", () => {
+    const ctx = makeCtx({ ...deepLean, westLeadLegLoad: 0.75 });
+    const st = makeEngineState();
+    const w = mockRikishi("w", { style: "yotsu" as never });
+    const l = mockRikishi("l");
+    expect(nimaigeri.condition(w, l, ctx, st, "east", "west")).toBe(true);
+  });
+
+  it("nimaigeri is CLOSED when the victim's leg is unweighted (T-NM2)", () => {
+    const ctx = makeCtx({ ...deepLean, westLeadLegLoad: 0.4 });
+    const st = makeEngineState();
+    const w = mockRikishi("w", { style: "yotsu" as never });
+    const l = mockRikishi("l");
+    expect(nimaigeri.condition(w, l, ctx, st, "east", "west")).toBe(false);
+  });
+});
+

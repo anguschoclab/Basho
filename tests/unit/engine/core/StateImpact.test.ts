@@ -83,7 +83,7 @@ describe("StateImpact", () => {
     it("creates an empty impact with default metadata", () => {
       const impact = createEmptyImpact();
       expect(impact.metadata?.source).toBe("unknown");
-      expect(impact.metadata?.timestamp).toBeDefined();
+      expect(typeof impact.metadata?.timestamp).toBe("number");
       expect(impact.entities).toBeUndefined();
       expect(impact.collections).toBeUndefined();
       expect(impact.worldFields).toBeUndefined();
@@ -95,15 +95,13 @@ describe("StateImpact", () => {
       const impact = createEmptyImpact(customMetadata);
       expect(impact.metadata?.source).toBe("test-source");
       expect(impact.metadata?.customField).toBe("value");
-      expect(impact.metadata?.timestamp).toBeDefined();
+      expect(typeof impact.metadata?.timestamp).toBe("number");
     });
 
     it("generates timestamp when not provided", () => {
       resetImpactTimestampCounter();
       const impact1 = createEmptyImpact({ source: "test" });
       const impact2 = createEmptyImpact({ source: "test" });
-      expect(impact1.metadata?.timestamp).toBeDefined();
-      expect(impact2.metadata?.timestamp).toBeDefined();
       expect(typeof impact1.metadata?.timestamp).toBe("number");
       expect(typeof impact2.metadata?.timestamp).toBe("number");
       // Check that timestamps increment deterministically

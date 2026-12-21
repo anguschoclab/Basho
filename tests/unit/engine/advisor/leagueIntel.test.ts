@@ -109,7 +109,7 @@ describe("AdvisorService — WS7 league intel", () => {
 
     const recs = generateRecommendations(world, "h-player");
     const watch = recs.find((r) => r.id === "succession-watch");
-    expect(watch).toBeDefined();
+    expect(typeof watch).toBe("object");
   });
 
   it("warns when an ichimon coordinates pressure against the player", () => {

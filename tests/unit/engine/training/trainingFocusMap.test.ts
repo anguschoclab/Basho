@@ -86,7 +86,7 @@ describe("TrainingService focusSlots resolution", () => {
     const impact = TrainingService.applyWeeklyTraining(world);
     const updated = resolveImpacts(world, [impact]);
 
-    expect(updated.rikishi.get("r1")!).toBeDefined();
+    expect(typeof updated.rikishi.get("r1")).toBe("object");
     expect(updated.rikishi.get("r2")!.fatigue).toBeGreaterThanOrEqual(0);
   });
 
@@ -133,7 +133,7 @@ describe("TrainingService focusSlots resolution", () => {
     const updated = resolveImpacts(world, [impact]);
 
     for (const id of ids) {
-      expect(updated.rikishi.get(id)!).toBeDefined();
+      expect(typeof updated.rikishi.get(id)).toBe("object");
     }
   });
 });

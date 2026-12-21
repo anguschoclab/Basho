@@ -35,7 +35,6 @@ describe("NPC AI integration", () => {
       const plan = createPlan(ctx);
       const decision = makeNPCWeeklyDecision(world, "h1", plan ?? undefined);
 
-      expect(decision).toBeDefined();
       expect(["conservative", "balanced", "intensive", "punishing"]).toContain(
         decision.trainingIntensity
       );

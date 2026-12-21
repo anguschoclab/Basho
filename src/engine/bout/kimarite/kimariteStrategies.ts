@@ -1034,7 +1034,11 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     category: "kake",
     weight: 5,
     condition: (w, _l, ctx, _st, _wSide, lSide) =>
-      balance(ctx, lSide) < KAKE_LEAN_EXTREME && nearCenter(ctx, lSide) && w.style !== "oshi",
+      balance(ctx, lSide) < KAKE_LEAN_EXTREME && nearCenter(ctx, lSide) && w.style !== "oshi" &&
+      // the instep hook twists the victim down around the hooked leg — the
+      // pivot must be planted and weight-bearing; an unweighted leg slides
+      // free. Same loaded-leg family as sotogake/uchigake
+      leadLegLoad(ctx, lSide) >= TRIP_LOADED_LEG_FRACTION,
   },
   {
     id: "kawarigake",
@@ -1051,7 +1055,16 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     japaneseName: "裾払い",
     category: "kake",
     weight: 4,
-    condition: (_w, _l, ctx, _st, _wSide, lSide) => balance(ctx, lSide) < KAKE_LEAN_EXTREME && atEdge(ctx, lSide),
+    condition: (_w, _l, ctx, _st, wSide, lSide) =>
+      balance(ctx, lSide) < KAKE_LEAN_EXTREME && atEdge(ctx, lSide) &&
+      // the sweeping leg cannot swing chest-to-chest — belt grips pin the
+      // attacker's hips against the victim and a foot-to-foot sweep is
+      // geometrically impossible. Same loose-contact family as susotori
+      noBelt(ctx, wSide) &&
+      // a foot can only be swept while it is light mid-step — planted feet
+      // bear weight and the sweep glances off. Step-cadence composition
+      stepPhase(ctx, lSide) >= STEP_LIGHT_PHASE_MIN &&
+      stepPhase(ctx, lSide) <= STEP_LIGHT_PHASE_MAX,
   },
   {
     id: "kirikaeshi",
@@ -1071,7 +1084,12 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     category: "kake",
     weight: 3,
     difficulty: 7,
-    condition: (w, _l, ctx, _st, _wSide, lSide) => balance(ctx, lSide) < KAKE_LEAN_EXTREME && w.style !== "oshi",
+    condition: (w, _l, ctx, _st, _wSide, lSide) =>
+      balance(ctx, lSide) < KAKE_LEAN_EXTREME && w.style !== "oshi" &&
+      // the kick-out topples the victim only when the kicked leg bears their
+      // weight — an unweighted leg just displaces and the victim re-steps.
+      // Same loaded-leg physics as the trip family (inverse of foot-light)
+      leadLegLoad(ctx, lSide) >= TRIP_LOADED_LEG_FRACTION,
   },
   {
     id: "omata",
@@ -1080,7 +1098,11 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     category: "kake",
     weight: 3,
     condition: (_w, _l, ctx, _st, _wSide, lSide) =>
-      balance(ctx, lSide) < KAKE_LEAN_EXTREME && nearCenter(ctx, lSide),
+      balance(ctx, lSide) < KAKE_LEAN_EXTREME && nearCenter(ctx, lSide) &&
+      // the inner-thigh lift topples the victim backward over their own
+      // support — only when the lifted thigh bears weight; an unweighted
+      // thigh just raises and the victim re-steps. Same loaded-leg family
+      leadLegLoad(ctx, lSide) >= TRIP_LOADED_LEG_FRACTION,
   },
   {
     id: "susotori",
@@ -1145,7 +1167,20 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     category: "kake",
     weight: 2,
     difficulty: 6,
-    condition: (_w, _l, ctx, _st, _wSide, lSide) => atEdge(ctx, lSide) && balance(ctx, lSide) < KAKE_LEAN_EXTREME,
+    condition: (_w, _l, ctx, _st, _wSide, lSide) =>
+      atEdge(ctx, lSide) && balance(ctx, lSide) < KAKE_LEAN_EXTREME &&
+      // the grab needs a MOVING exposed leg — the victim pivoting laterally
+      // or backpedaling in the controlled-retreat band; below panic-scramble
+      // speed tumbling victims are okurigake's niche. Same mobility family
+      // as susotori, but a reach rather than a committed dive (no agility
+      // floor, belt-compatible)
+      (Math.abs(lateralVelocity(ctx, lSide)) >= KIMARITE_LATERAL_VELOCITY_EXPOSED ||
+        (backwardVelocity(ctx, lSide) >= SUSOTORI_RETREAT_VELOCITY_MIN &&
+          backwardVelocity(ctx, lSide) < SUSOTORI_RETREAT_VELOCITY_MAX)) &&
+      // the grabbed leg must be light mid-step — a planted leg anchors the
+      // victim and the grab cannot finish the fall
+      stepPhase(ctx, lSide) >= STEP_LIGHT_PHASE_MIN &&
+      stepPhase(ctx, lSide) <= STEP_LIGHT_PHASE_MAX,
   },
 
   // =========================================================================

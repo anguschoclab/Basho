@@ -59,7 +59,7 @@ describe("autosave rotation (T3.1)", () => {
 
   it("first autosave writes the primary slot only", () => {
     autosave(worldAtYear(2030), "2026-01-01T00:00:00Z");
-    expect(storage.dump[KEY]).toBeDefined();
+    expect(typeof storage.dump[KEY]).toBe("string");
     expect(storage.dump[backupKey(1)]).toBeUndefined();
   });
 

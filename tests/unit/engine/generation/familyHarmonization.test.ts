@@ -255,7 +255,7 @@ describe("sibling edge resolution in the network builder", () => {
         break;
       }
     }
-    expect(youngerVersion, "no seed variant minted a shared mother").toBeDefined();
+    expect(typeof youngerVersion, "no seed variant minted a shared mother").toBe("object");
     // Byte-identical: no field may depend on which brother built the network.
     expect(youngerVersion).toEqual(elderVersion);
     // Demographically anchored to the firstborn (2000), not to whichever

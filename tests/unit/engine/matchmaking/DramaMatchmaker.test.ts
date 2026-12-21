@@ -592,7 +592,7 @@ describe("DramaMatchmaker", () => {
 
       // Should not crash — careerHistory ?? [] handles undefined
       const result = scoreDrama(rookie, sanyaku, 10, standings);
-      expect(result).toBeDefined();
+      expect(typeof result).toBe("object");
     });
   });
 });

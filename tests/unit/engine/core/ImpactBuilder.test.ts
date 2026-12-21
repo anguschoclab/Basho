@@ -19,7 +19,7 @@ describe("ImpactBuilder", () => {
       const impact = builder.build();
 
       expect(impact.metadata?.source).toBe("test_source");
-      expect(impact.metadata?.timestamp).toBeDefined();
+      expect(typeof impact.metadata?.timestamp).toBe("number");
     });
 
     it("should return the same impact on multiple build calls", () => {
@@ -715,7 +715,7 @@ describe("ImpactBuilder - Convenience Functions", () => {
       expect(impact.entities?.heyaUpdates?.has(id)).toBe(true);
       expect(impact.entities?.heyaUpdates?.get(id)).toEqual(update);
       expect(impact.metadata?.source).toBe(source);
-      expect(impact.metadata?.timestamp).toBeDefined();
+      expect(typeof impact.metadata?.timestamp).toBe("number");
     });
   });
 
@@ -759,7 +759,7 @@ describe("ImpactBuilder - Convenience Functions", () => {
       expect(impact.entities?.rikishiUpdates?.has(id)).toBe(true);
       expect(impact.entities?.rikishiUpdates?.get(id)).toEqual(update);
       expect(impact.metadata?.source).toBe(source);
-      expect(impact.metadata?.timestamp).toBeDefined();
+      expect(typeof impact.metadata?.timestamp).toBe("number");
     });
 
     it("should handle empty updates", () => {

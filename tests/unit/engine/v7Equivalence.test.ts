@@ -158,7 +158,7 @@ describe("v7 equivalence — AdvisorService roster counts (#993)", () => {
     const world = mkWorld({ heyas: new Map([["hA", heya]]), rikishi });
     const recs = generateRecommendations(world, "hA");
     const injuryRec = recs.find((r) => r.id === "health-injury-wave" || /injur/i.test(r.title));
-    expect(injuryRec).toBeDefined();
+    expect(typeof injuryRec).toBe("object");
   });
 
   it("V7-B12 semantic pin: retired-but-injured rikishi do NOT count toward the injury ratio", () => {

@@ -80,7 +80,7 @@ describe("scheduleAllDivisionsDay — juryo → makuuchi callup", () => {
       (m) =>
         [m.eastRikishiId, m.westRikishiId].sort().join("|") === ["m-high", "m-mid"].sort().join("|")
     );
-    expect(makuuchiPair).toBeDefined();
+    expect(typeof makuuchiPair).toBe("object");
 
     // Juryo's lost slot back-fills through the makushita crossover: every
     // remaining juryo rikishi is still scheduled (even 10-man pool).

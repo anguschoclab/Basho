@@ -27,7 +27,7 @@ describe("RANK_DISPLAY_REGISTRY", () => {
   it("has entries for all 10 ranks", () => {
     expect(Object.keys(RANK_DISPLAY_REGISTRY)).toHaveLength(10);
     for (const r of ALL_RANKS) {
-      expect(RANK_DISPLAY_REGISTRY[r]).toBeDefined();
+      expect(typeof RANK_DISPLAY_REGISTRY[r]).toBe("object");
     }
   });
 

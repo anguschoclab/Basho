@@ -48,8 +48,8 @@ describe("AcademyWidget", () => {
 
     // Post-#937 contract: EmptyState exposes a real <h3> heading + description,
     // not an unlabelled <p>.
-    expect(screen.getByRole("heading", { name: /no youth academy/i })).toBeDefined();
-    expect(screen.getByText(/build one/i)).toBeDefined();
+    expect(screen.queryByRole("heading", { name: /no youth academy/i })).not.toBeNull();
+    expect(screen.queryByText(/build one/i)).not.toBeNull();
   });
 });
 
@@ -79,7 +79,7 @@ describe("AcademyIntakeCard — growth sparkline", () => {
         ])}
       />
     );
-    expect(screen.getByTestId("growth-p1")).toBeDefined();
+    expect(screen.queryByTestId("growth-p1")).not.toBeNull();
     // The ability series line and the dashed potential ceiling are real SVG.
     expect(container.querySelector(".recharts-line")).not.toBeNull();
     expect(container.querySelector(".recharts-reference-line")).not.toBeNull();
@@ -89,7 +89,7 @@ describe("AcademyIntakeCard — growth sparkline", () => {
     const { container } = render(
       <AcademyIntakeCard prospect={prospect([{ week: 5, ability: 22 }])} />
     );
-    expect(screen.getByTestId("growth-p1")).toBeDefined();
+    expect(screen.queryByTestId("growth-p1")).not.toBeNull();
     expect(container.querySelector(".recharts-line")).toBeNull();
   });
 });

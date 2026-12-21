@@ -37,7 +37,7 @@ describe("HEYA_ROSTER_TARGETS", () => {
 
   it("covers every genesis stable", () => {
     for (const heya of heyaMap.values()) {
-      expect(HEYA_ROSTER_TARGETS[heya.name]).toBeDefined();
+      expect(typeof HEYA_ROSTER_TARGETS[heya.name]).toBe("number");
     }
     // ... and nothing else — a stale entry for a closed stable is a bug.
     expect(Object.keys(HEYA_ROSTER_TARGETS).sort()).toEqual(

@@ -25,10 +25,9 @@ describe("1.75D spatial engine", () => {
     const basho = makeMockBasho();
 
     const { result } = resolveBoutPhysics(bout, east, west, basho);
-    expect(result).toBeDefined();
     expect(typeof result.momentumScore).toBe("number");
     expect(result.inBoutInjury).toBeNull();
-    expect(result.archetypeMatchup).toBeDefined();
+    expect(typeof result.archetypeMatchup).toBe("object");
     expect(typeof result.isTimeout).toBe("boolean");
   });
 
@@ -42,7 +41,6 @@ describe("1.75D spatial engine", () => {
     const engagementLogs = result.log.filter((e) => e.phase === "engagement");
     expect(engagementLogs.length).toBeGreaterThanOrEqual(1);
     for (const log of engagementLogs) {
-      expect(log.data).toBeDefined();
       expect(typeof (log.data as Record<string, unknown>).tick).toBe("number");
     }
   });
@@ -54,7 +52,6 @@ describe("1.75D spatial engine", () => {
     const basho = makeMockBasho();
 
     const { result } = resolveBoutPhysics(bout, east, west, basho);
-    expect(result).toBeDefined();
     expect(result.winner).toBeTruthy();
     expect(result.duration).toBeGreaterThan(0);
     expect(result.duration).toBeLessThanOrEqual(240);

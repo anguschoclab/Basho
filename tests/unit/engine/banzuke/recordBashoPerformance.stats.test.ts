@@ -128,7 +128,7 @@ describe("recordBashoPerformance — stat snapshot on careerHistory", () => {
     const next = resolveImpacts(world, [builder.build()]);
     const hist = next.rikishi.get("r1")!.careerHistory!;
     expect(hist.length).toBeLessThanOrEqual(6);
-    expect(hist.at(-1)!.stats).toBeDefined();
+    expect(typeof hist.at(-1)!.stats).toBe("object");
     // Entries pushed out of the window lose their stats with the entry —
     // memory stays bounded over a 25-yr career.
     expect(hist.filter((e) => e.stats).length).toBeLessThanOrEqual(1);

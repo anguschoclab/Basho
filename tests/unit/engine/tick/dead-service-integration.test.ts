@@ -129,7 +129,7 @@ describe("KachiNokoriService — functional integration", () => {
 
     const impact = phase05_monthly_boundary(world);
     // The phase should have events or impacts that reference kachi-nokori
-    expect(impact.events).toBeDefined();
+    expect(Array.isArray(impact.events)).toBe(true);
     const kachiEvents = (impact.events ?? []).filter((e) => e.data?.status === "kachi_nokori");
     expect(kachiEvents.length).toBeGreaterThan(0);
     expect(kachiEvents[0].data?.kachiNokori).toBe(3); // 11 wins − 8
@@ -175,7 +175,7 @@ describe("InjuredEncouragement — functional integration", () => {
 
     // Check for encouragement log entry
     const encLog = updated.economy.encouragementLog;
-    expect(encLog).toBeDefined();
+    expect(Array.isArray(encLog)).toBe(true);
     if (encLog && encLog.length > 0) {
       expect(encLog.some((e) => e.from === injured.id && e.to === active.id)).toBe(true);
     }

@@ -145,7 +145,7 @@ describe("Kesho-Mawashi Integration", () => {
         updatedWorld.rikishi.get(rikishi.id),
         "expected promoted yokozuna"
       );
-      expect(updatedRikishi.keshoMawashi).toBeDefined();
+      expect(typeof updatedRikishi.keshoMawashi).toBe("object");
       const tsuna = assertDefined(updatedRikishi.yokozunaTsuna, "expected yokozuna tsuna");
       expect(tsuna.style).toBeOneOf(["shiranui", "unryu", "traditional"]);
     });

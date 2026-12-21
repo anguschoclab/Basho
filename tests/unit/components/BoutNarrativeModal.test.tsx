@@ -250,13 +250,10 @@ describe("BoutNarrativeModal", () => {
     );
     // The modal should render when open=true
     expect(screen.getByText("Opening text")).toBeTruthy();
-    // Find the dialog close button (Radix Dialog renders an X button)
-    const closeBtn = container.querySelector("[data-radix-collection-item]");
-    if (closeBtn) {
-      fireEvent.click(closeBtn);
-    }
-    // onClose is wired via handleClose — we verified it doesn't crash
-    expect(onClose).toBeDefined();
+    // Radix Dialog renders an X close button with sr-only "Close" text
+    fireEvent.click(screen.getByRole("button", { name: /close/i }));
+    // onClose is wired via handleClose — clicking the close control invokes it
+    expect(onClose).toHaveBeenCalled();
   });
 
   it("autoPlay prop passes through to BoutReplayViewer", () => {

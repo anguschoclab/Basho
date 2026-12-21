@@ -310,11 +310,11 @@ describe("getHouseStyle", () => {
 
   it("returned style has all required fields", () => {
     const style = getHouseStyle("test-heya");
-    expect(style.id).toBeDefined();
-    expect(style.name).toBeDefined();
-    expect(style.patternBias).toBeDefined();
-    expect(style.prefixCategoryBias).toBeDefined();
-    expect(style.suffixCategoryBias).toBeDefined();
+    expect(typeof style.id).toBe("string");
+    expect(typeof style.name).toBe("string");
+    expect(typeof style.patternBias).toBe("object");
+    expect(typeof style.prefixCategoryBias).toBe("object");
+    expect(typeof style.suffixCategoryBias).toBe("object");
   });
 });
 

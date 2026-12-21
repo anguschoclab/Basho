@@ -45,7 +45,6 @@ describe("boutResolver gyoji assignment", () => {
     const basho = makeMockBasho({ year: 2026, bashoNumber: 1, day: 1 });
 
     const { result } = resolveBout(bout, east, west, basho, undefined, world);
-    expect(result.gyojiId).toBeDefined();
     expect(typeof result.gyojiId).toBe("string");
   });
 });

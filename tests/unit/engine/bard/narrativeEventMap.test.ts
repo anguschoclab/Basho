@@ -63,7 +63,7 @@ describe("narrativeEventMap", () => {
   describe("structure", () => {
     it("exports entries for all expected event types", () => {
       for (const key of EXPECTED_KEYS) {
-        expect(narrativeEventMap[key]).toBeDefined();
+        expect(typeof narrativeEventMap[key]).toBe("object");
       }
     });
 

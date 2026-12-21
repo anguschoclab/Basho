@@ -29,8 +29,7 @@ const ECONOMY_FIELDS = [
 describe("WorldState economy segment — structural contract", () => {
   it("world.economy exists as a substructure", () => {
     const world = MockFactory.createWorld({ seed: "economy-segment-test" });
-    expect(world.economy, "world.economy substructure missing").toBeDefined();
-    expect(typeof world.economy).toBe("object");
+    expect(typeof world.economy, "world.economy substructure missing").toBe("object");
   });
 
   it("economy fields are readable through world.economy", () => {

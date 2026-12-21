@@ -56,7 +56,7 @@ describe("terminalKimarite", () => {
       const rng = new SeededRNG(seed);
       for (let i = 0; i < 500; i++) seen.add(fn(rng));
     }
-    for (const id of seen) expect(getKimarite(id), `unregistered: ${id}`).toBeDefined();
+    for (const id of seen) expect(typeof getKimarite(id), `unregistered: ${id}`).toBe("object");
   });
 
   it("push exits are dominated by oshidashi (the real-world head of distribution)", () => {

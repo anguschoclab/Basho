@@ -135,7 +135,7 @@ describe("day-of kyujo decisions", () => {
     const next = resolveImpacts(world, [phase01_basho_npc_tactics(world)]);
     expect(next.rikishi.get("r-inj")!.isKyujo).toBe(true);
     expect(next.rikishi.get("r-inj")!.kyujoReason).toBe("injury");
-    expect(next.rikishi.get("r-inj")!.medicalCertificate).toBeDefined();
+    expect(typeof next.rikishi.get("r-inj")!.medicalCertificate).toBe("object");
   });
 
   it("never auto-withdraws the player's rikishi", () => {

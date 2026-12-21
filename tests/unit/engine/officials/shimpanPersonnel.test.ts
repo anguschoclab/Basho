@@ -22,9 +22,9 @@ type RichShimpan = Shimpan & {
 describe("shimpan personnel derivation", () => {
   it("generated shimpan carry oyakata + ichimon + appointment metadata", () => {
     const s = generateShimpan("spec-seed", 0) as RichShimpan;
-    expect(s.oyakataId).toBeDefined();
-    expect(s.ichimon).toBeDefined();
-    expect(s.role).toBeDefined();
+    expect(typeof s.oyakataId).toBe("string");
+    expect(typeof s.ichimon).toBe("string");
+    expect(typeof s.role).toBe("string");
   });
 
   it("makuuchi panels are clan-diverse (≤2 panelists per ichimon)", () => {

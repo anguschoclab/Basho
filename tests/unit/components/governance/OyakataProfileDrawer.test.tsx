@@ -64,14 +64,14 @@ describe("OyakataProfileDrawer", () => {
 
   it("renders ichimon and legacy tier badges", () => {
     render(<OyakataProfileDrawer open={true} onOpenChange={vi.fn()} rival={makeRival()} />);
-    expect(screen.getByTestId("drawer-ichimon")).toBeDefined();
-    expect(screen.getByTestId("drawer-legacy-tier")).toBeDefined();
+    expect(screen.queryByTestId("drawer-ichimon")).not.toBeNull();
+    expect(screen.queryByTestId("drawer-legacy-tier")).not.toBeNull();
   });
 
   it("renders recent decisions", () => {
     render(<OyakataProfileDrawer open={true} onOpenChange={vi.fn()} rival={makeRival()} />);
-    expect(screen.getByTestId("drawer-decision-0")).toBeDefined();
-    expect(screen.getByTestId("drawer-decision-1")).toBeDefined();
+    expect(screen.queryByTestId("drawer-decision-0")).not.toBeNull();
+    expect(screen.queryByTestId("drawer-decision-1")).not.toBeNull();
   });
 
   it("shows no decisions message when empty", () => {
@@ -82,6 +82,6 @@ describe("OyakataProfileDrawer", () => {
         rival={makeRival({ recentDecisions: [] })}
       />
     );
-    expect(screen.getByText("No recent decisions logged.")).toBeDefined();
+    expect(screen.queryByText("No recent decisions logged.")).not.toBeNull();
   });
 });

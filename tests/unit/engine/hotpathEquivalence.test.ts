@@ -467,8 +467,6 @@ describe("phase01_week_welfare welfare_standards morale (perf-audit B1)", () => 
     const without = phase01_week_welfare(worldWithPolicies([]));
     const moraleWith = withPolicy.entities?.heyaUpdates?.get("h1")?.welfareState?.morale;
     const moraleWithout = without.entities?.heyaUpdates?.get("h1")?.welfareState?.morale;
-    expect(moraleWith).toBeDefined();
-    expect(moraleWithout).toBeDefined();
     expect((moraleWith ?? 0) - (moraleWithout ?? 0)).toBe(3);
   });
 });

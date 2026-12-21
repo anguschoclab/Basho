@@ -425,7 +425,7 @@ describe("SponsorshipService", () => {
       sponsor.departedAtTick = 1;
       world.week = 60; // 59 elapsed ≥ 52-week cooldown
       const impact = recruitSponsor(world, "h1", "sp1", rng);
-      expect(impact.entities?.heyaUpdates?.get("h1")).toBeDefined();
+      expect(typeof impact.entities?.heyaUpdates?.get("h1")).toBe("object");
     });
 
     it("cooldown is per-heya: another heya can sign the same sponsor immediately", () => {
@@ -433,7 +433,7 @@ describe("SponsorshipService", () => {
       sponsor.departedHeyaId = "some-other-heya";
       sponsor.departedAtTick = 1;
       const impact = recruitSponsor(world, "h1", "sp1", rng);
-      expect(impact.entities?.heyaUpdates?.get("h1")).toBeDefined();
+      expect(typeof impact.entities?.heyaUpdates?.get("h1")).toBe("object");
     });
 
     it("returns empty impact when no sponsorPool", () => {

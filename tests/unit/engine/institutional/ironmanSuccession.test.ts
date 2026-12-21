@@ -77,7 +77,7 @@ describe("careerMode: ironman", () => {
     expect(next.gameOver?.reason).toContain("insolvency");
     // The dynasty did NOT continue — same oyakata, no successor created.
     expect(next.heyas.get("h-player")?.oyakataId).toBe(oya.id);
-    expect(next.oyakata.get(oya.id)).toBeDefined();
+    expect(typeof next.oyakata.get(oya.id)).toBe("object");
   });
 
   it("ends the career at the age-65 cliff", () => {

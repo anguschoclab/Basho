@@ -220,20 +220,21 @@ describe("BashoPage interactive player bout", () => {
   it("Begin Bout resolves the clicked player bout, not the first pending bout", async () => {
     const { probe } = renderBashoPage(interactiveBashoWorld({ includeNpcFirst: true }));
 
-    expect(await screen.findByText("0/2")).toBeDefined();
+    await screen.findByText("0/2");
     fireEvent.click(screen.getByText(/Confirm & Sim Bout/));
     fireEvent.click(await screen.findByRole("button", { name: /begin bout/i }));
 
     await waitFor(() => {
       expect(
         probe.current?.competition.basho?.matches.find((m) => m.boutId === "player-bout")?.result
-      ).toBeDefined();
+          ?.winner
+      ).toMatch(/^(east|west)$/);
     });
 
     expect(
       probe.current?.competition.basho?.matches.find((m) => m.boutId === "npc-first")?.result
     ).toBeUndefined();
-    expect(screen.getByText("1/2")).toBeDefined();
+    expect(screen.queryByText("1/2")).not.toBeNull();
     expect(screen.getByTestId("bout-narrative-modal").textContent).toContain("player-bout");
   });
 

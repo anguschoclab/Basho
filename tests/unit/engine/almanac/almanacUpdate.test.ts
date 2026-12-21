@@ -185,7 +185,7 @@ describe("runAlmanacNarrativeUpdate", () => {
     expect(r1.almanacRecord).toBeUndefined();
     const impact = runAlmanacNarrativeUpdate(world);
     const newWorld = resolveImpacts(world, [impact]);
-    expect(newWorld.rikishi.get("r1")?.almanacRecord).toBeDefined();
+    expect(typeof newWorld.rikishi.get("r1")?.almanacRecord).toBe("object");
   });
 
   it("handles rikishi with no notable bouts (no changes to notableBouts)", () => {

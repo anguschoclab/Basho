@@ -63,7 +63,7 @@ describe("Bard Engine Integration", () => {
         (e.data as { status?: string; rikishiId?: string } | undefined)?.status === "high_talent_signed" &&
         (e.data as { status?: string; rikishiId?: string } | undefined)?.rikishiId === candidate.personId
     );
-    expect(discoveredEvent).toBeDefined();
+    expect(typeof discoveredEvent).toBe("object");
   });
 
   it("RegistryService logs LIFECYCLE_EVENT with wins_milestone status", () => {
@@ -83,7 +83,7 @@ describe("Bard Engine Integration", () => {
         (e.data as { status?: string; rikishiId?: string } | undefined)?.status === "wins_milestone" &&
         (e.data as { status?: string; rikishiId?: string } | undefined)?.rikishiId === "r1"
     );
-    expect(milestoneEvent).toBeDefined();
+    expect(typeof milestoneEvent).toBe("object");
   });
 
   it("NPCStrategyService resolves dynamic philosophy labels", () => {

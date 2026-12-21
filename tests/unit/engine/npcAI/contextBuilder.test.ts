@@ -28,8 +28,8 @@ describe("buildAIContext — return shape (Step 2 regression)", () => {
       tradition: 50,
       compassion: 50,
     });
-    expect(ctx.perception).toBeDefined();
-    expect(ctx.leaguePerception).toBeDefined();
+    expect(typeof ctx.perception).toBe("object");
+    expect(typeof ctx.leaguePerception).toBe("object");
     expect(ctx.memory).toBe(oyakata.memory);
   });
 
@@ -44,8 +44,8 @@ describe("buildAIContext — return shape (Step 2 regression)", () => {
 
     expect(ctx.oyakata).toBeUndefined();
     expect(ctx.memory).toBeUndefined();
-    expect(ctx.perception).toBeDefined();
-    expect(ctx.leaguePerception).toBeDefined();
+    expect(typeof ctx.perception).toBe("object");
+    expect(typeof ctx.leaguePerception).toBe("object");
   });
 
   it("satisfies the AIContext interface at compile time", () => {

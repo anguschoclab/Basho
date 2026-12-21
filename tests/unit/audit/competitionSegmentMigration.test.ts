@@ -69,14 +69,13 @@ describe("WorldState competition segment — structural contract", () => {
   it("world.competition exists as a substructure", () => {
     const world = MockFactory.createWorld({ seed: "competition-segment-test" });
     const segment = competitionSegment(world);
-    expect(segment, "world.competition substructure missing").toBeDefined();
-    expect(typeof segment).toBe("object");
+    expect(typeof segment, "world.competition substructure missing").toBe("object");
   });
 
   it("competition fields are readable through world.competition, with current-prefixed keys renamed", () => {
     const world = MockFactory.createWorld({ seed: "competition-segment-test" });
     const segment = competitionSegment(world);
-    expect(segment, "world.competition substructure missing").toBeDefined();
+    expect(typeof segment, "world.competition substructure missing").toBe("object");
     if (!segment) return;
 
     segment.bashoName = "hatsu";

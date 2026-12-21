@@ -17,14 +17,14 @@ describe("InfluenceCard", () => {
     render(
       <InfluenceCard presence={{ Mongolia: 50 }} regions={["Mongolia"]} activeAcademies={[]} />
     );
-    expect(screen.getByText("Mongolia")).toBeDefined();
+    expect(screen.queryByText("Mongolia")).not.toBeNull();
   });
 
   it("renders East_Asia as spaced display copy, never the raw enum key", () => {
     render(
       <InfluenceCard presence={{ East_Asia: 50 }} regions={["East_Asia"]} activeAcademies={[]} />
     );
-    expect(screen.getByText("East Asia")).toBeDefined();
+    expect(screen.queryByText("East Asia")).not.toBeNull();
     expect(screen.queryByText("East_Asia")).toBeNull();
   });
 });

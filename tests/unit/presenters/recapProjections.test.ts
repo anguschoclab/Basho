@@ -511,7 +511,6 @@ describe("selectKeyBouts", () => {
     world.competition.basho = basho;
 
     const moments = selectKeyBouts(world);
-    expect(moments).toBeDefined();
     expect(moments.length).toBeGreaterThanOrEqual(1);
     // Should fall back to last day-15 bout
     expect(moments[0].bout.boutId).toBe("b-d15");

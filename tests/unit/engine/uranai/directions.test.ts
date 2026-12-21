@@ -77,7 +77,7 @@ describe("Nine Star Ki directional board", () => {
     });
     expect(evaluation.direction).toBe("west");
     expect(["favorable", "neutral", "caution"]).toContain(evaluation.verdict);
-    expect(evaluation.annualVerdict).toBeDefined();
-    expect(evaluation.monthlyVerdict).toBeDefined();
+    expect(["favorable", "neutral", "caution"]).toContain(evaluation.annualVerdict);
+    expect(["favorable", "neutral", "caution"]).toContain(evaluation.monthlyVerdict);
   });
 });

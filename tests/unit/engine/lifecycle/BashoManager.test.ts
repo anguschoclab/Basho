@@ -24,7 +24,7 @@ describe("BashoManager.buildStartBashoImpact — EventBus migration", () => {
     // buildStartBashoImpact returns a StateImpact — check for events array
     // buildStartBashoImpact returns a StateImpact — events is a first-class channel.
     const bashoEvent = result.events?.find((e) => e.type === "BASHO_STATUS");
-    expect(bashoEvent).toBeDefined();
+    expect(typeof bashoEvent).toBe("object");
   });
 
   it("impact includes currentBasho and cyclePhase world field updates", async () => {
@@ -32,7 +32,7 @@ describe("BashoManager.buildStartBashoImpact — EventBus migration", () => {
     const world = makeWorldForBasho();
     const result = buildStartBashoImpact(world, "hatsu");
 
-    expect(result.competitionUpdates?.basho).toBeDefined();
+    expect(typeof result.competitionUpdates?.basho).toBe("object");
     expect(result.worldFields?.cyclePhase).toBe("active_basho");
   });
 

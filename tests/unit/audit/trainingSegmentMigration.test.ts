@@ -48,14 +48,13 @@ describe("WorldState training segment — structural contract", () => {
   it("world.training exists as a substructure", () => {
     const world = MockFactory.createWorld({ seed: "training-segment-test" });
     const segment = trainingSegment(world);
-    expect(segment, "world.training substructure missing").toBeDefined();
-    expect(typeof segment).toBe("object");
+    expect(typeof segment, "world.training substructure missing").toBe("object");
   });
 
   it("training fields are readable through world.training, with trainingState renamed", () => {
     const world = MockFactory.createWorld({ seed: "training-segment-test" });
     const segment = trainingSegment(world);
-    expect(segment, "world.training substructure missing").toBeDefined();
+    expect(typeof segment, "world.training substructure missing").toBe("object");
     if (!segment) return;
 
     segment.heyaStates = new Map();

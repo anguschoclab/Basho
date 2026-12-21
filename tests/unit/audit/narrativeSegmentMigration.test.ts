@@ -50,14 +50,13 @@ describe("WorldState narrative segment — structural contract", () => {
   it("world.narrative exists as a substructure", () => {
     const world = MockFactory.createWorld({ seed: "narrative-segment-test" });
     const segment = narrativeSegment(world);
-    expect(segment, "world.narrative substructure missing").toBeDefined();
-    expect(typeof segment).toBe("object");
+    expect(typeof segment, "world.narrative substructure missing").toBe("object");
   });
 
   it("narrative fields are readable through world.narrative", () => {
     const world = MockFactory.createWorld({ seed: "narrative-segment-test" });
     const segment = narrativeSegment(world);
-    expect(segment, "world.narrative substructure missing").toBeDefined();
+    expect(typeof segment, "world.narrative substructure missing").toBe("object");
     if (!segment) return;
 
     // Write-then-read through the segment — proves the fields are real,

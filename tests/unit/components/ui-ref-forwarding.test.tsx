@@ -85,7 +85,7 @@ describe("ref-as-prop forwarding (React 19)", () => {
         <span data-testid="child">Hover me</span>
       </TooltipWrap>
     );
-    expect(container.querySelector('[data-testid="child"]')).toBeDefined();
+    expect(container.querySelector('[data-testid="child"]')).not.toBeNull();
   });
 
   it("TooltipWrap renders children when content is provided", () => {
@@ -96,6 +96,6 @@ describe("ref-as-prop forwarding (React 19)", () => {
         </TooltipWrap>
       </TooltipProvider>
     );
-    expect(container.querySelector('[data-testid="child"]')).toBeDefined();
+    expect(container.querySelector('[data-testid="child"]')).not.toBeNull();
   });
 });

@@ -126,7 +126,7 @@ describe("TalentPoolStateService — candidate removal via tickTalentPoolYear", 
     const newTp = newWorld.recruitment.talentPool!;
 
     expect(newTp.candidates["old-1"]).toBeUndefined();
-    expect(newTp.candidates["young-1"]).toBeDefined();
+    expect(typeof newTp.candidates["young-1"]).toBe("object");
   });
 
   it("preserves candidates not in removedSet", () => {
@@ -150,9 +150,9 @@ describe("TalentPoolStateService — candidate removal via tickTalentPoolYear", 
     const newWorld = resolveImpacts(world, [impact]);
     const newTp = newWorld.recruitment.talentPool!;
 
-    expect(newTp.candidates["keep-1"]).toBeDefined();
-    expect(newTp.candidates["keep-2"]).toBeDefined();
-    expect(newTp.candidates["keep-3"]).toBeDefined();
+    expect(typeof newTp.candidates["keep-1"]).toBe("object");
+    expect(typeof newTp.candidates["keep-2"]).toBe("object");
+    expect(typeof newTp.candidates["keep-3"]).toBe("object");
   });
 
   it("all candidates preserved when none are aged out", () => {

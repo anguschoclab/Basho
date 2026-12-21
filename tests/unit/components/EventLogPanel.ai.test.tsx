@@ -156,7 +156,7 @@ describe("EventLogPanel AI events", () => {
         }}
       />
     );
-    expect(screen.getByLabelText("Unread event")).toBeDefined();
+    expect(screen.queryByLabelText("Unread event")).not.toBeNull();
     fireEvent.click(screen.getByLabelText("AI Management Decision"));
     expect(screen.queryByLabelText("Unread event")).toBeNull();
   });

@@ -281,7 +281,7 @@ describe("OPFSFileSystem", () => {
 
       const result = await fs.getDirectoryPath([]);
       expect(getDirectorySpy).toHaveBeenCalledTimes(1);
-      expect(result).toBeDefined();
+      expect(typeof result).toBe("object");
 
       await fs.getDirectoryPath([]);
       expect(getDirectorySpy).toHaveBeenCalledTimes(1);

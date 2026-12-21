@@ -35,7 +35,7 @@ describe("Service-to-UI Integration", () => {
       const world = makeIntegrationWorld();
       const impact = RivalryService.seedInitialRivalries(world);
       const updated = resolveImpacts(world, [impact]);
-      expect(assertDefined(updated.narrative.rivalriesState).pairs).toBeDefined();
+      expect(typeof assertDefined(updated.narrative.rivalriesState).pairs).toBe("object");
     });
 
     it("rivalry decay preserves state structure after resolve", () => {
@@ -79,7 +79,7 @@ describe("Service-to-UI Integration", () => {
       const world = makeIntegrationWorld();
       const digest = projectDashboardUIDigest(world);
       // Should return a digest (may be null if conditions aren't met, but should not throw)
-      expect(digest).toBeDefined();
+      expect(digest === null || typeof digest === "object").toBe(true);
     });
   });
 
@@ -89,7 +89,7 @@ describe("Service-to-UI Integration", () => {
       const projected = projectRikishiWithHeya(world, "r1");
       expect(projected).not.toBeNull();
       expect(projected!.heyaName).toBe("Integration Heya");
-      expect(projected!.rikishi).toBeDefined();
+      expect(typeof projected!.rikishi).toBe("object");
       expect(projected!.isPlayerRikishi).toBe(true);
     });
   });

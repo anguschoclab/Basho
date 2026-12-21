@@ -104,8 +104,8 @@ describe("boutNarrative.wiring — narrative system is wired to the bout engine"
         expect(line.text.length).toBeGreaterThan(0);
         expect(typeof line.id).toBe("string");
         expect(line.id.length).toBeGreaterThan(0);
-        expect(line.phase).toBeDefined();
-        expect(line.voice).toBeDefined();
+        expect(typeof line.phase).toBe("string");
+        expect(typeof line.voice).toBe("string");
       }
     });
   });

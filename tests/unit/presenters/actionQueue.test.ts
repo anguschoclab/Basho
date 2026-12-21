@@ -225,7 +225,7 @@ describe("buildActionQueue", () => {
       },
     });
     const queue = buildActionQueue(world, null, makeTraining(), makeFinance());
-    expect(queue.find((i) => i.title === "Promotion deliberation available")).toBeDefined();
+    expect(typeof queue.find((i) => i.title === "Promotion deliberation available")).toBe("object");
   });
 
   it("emits info for pre-basho phase", () => {

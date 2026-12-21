@@ -17,7 +17,6 @@ describe("RosterFactory", () => {
       const { heyaMap, oyakataMap } = createStables(rng);
       const rikishiMap = createRosters(rng, heyaMap, oyakataMap);
       for (const r of rikishiMap.values()) {
-        expect(r.heyaId).toBeDefined();
         expect(heyaMap.has(r.heyaId)).toBe(true);
       }
     });

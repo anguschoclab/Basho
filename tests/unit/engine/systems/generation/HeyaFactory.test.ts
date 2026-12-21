@@ -15,7 +15,6 @@ describe("HeyaFactory", () => {
       expect(heya.id).toBe("heya-1");
       expect(heya.name).toBe("Kokonoe");
       expect(heya.oyakataId).toBe(oyakata.id);
-      expect(oyakata.id).toBeDefined();
     });
 
     it("assigns stature band based on tier", () => {

@@ -32,7 +32,7 @@ describe("ensureHeyaTrainingState purity", () => {
     const resolved = ensureHeyaTrainingState(world, "h1");
 
     // Returned state must have merged defaults…
-    expect(resolved.activeProfile).toBeDefined();
+    expect(typeof resolved.activeProfile).toBe("object");
     // …but the stored entry must be untouched — callers that want to persist
     // must go through an impact, not a read helper side-effect.
     expect(world.training.heyaStates.get("h1")!.activeProfile).toEqual({ intensity: "high" });

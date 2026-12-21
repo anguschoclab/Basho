@@ -484,7 +484,6 @@ describe("S7-36 — sparring pair survives injury (paused)", () => {
     const impact = applyWeeklySparring(world);
     const next = resolveImpacts(world, [impact]);
     const pairs = next.training.sparringPairs?.get("h1")?.pairs ?? {};
-    expect(pairs["a1-b1"]).toBeDefined();
     expect(pairs["a1-b1"].weeksActive).toBe(10); // paused, not reset
   });
 });

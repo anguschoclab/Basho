@@ -61,7 +61,7 @@ describe("checkTriggeredDrama — NPC crisis eligibility", () => {
     // The player crisis surfaces on world.decisions.pendingCrisis — the canonical
     // player gate (CrisisModal/shouldBlockTick/RESOLVE_CRISIS) — not on
     // heya.activeCrisis, which is the NPC-autonomous surface.
-    expect(impact.decisionsUpdates?.pendingCrisis).toBeDefined();
+    expect(typeof impact.decisionsUpdates?.pendingCrisis).toBe("object");
     expect(npcCrisesSet(impact)).toContain("heya-a");
   });
 
@@ -69,7 +69,7 @@ describe("checkTriggeredDrama — NPC crisis eligibility", () => {
     const world = worldWithInsolventHeyas(["heya-a"]);
     const first = checkTriggeredDrama(world);
     const afterFirst = applyImpact(world, first);
-    expect(afterFirst.heyas.get("heya-a")?.activeCrisis).toBeDefined();
+    expect(typeof afterFirst.heyas.get("heya-a")?.activeCrisis).toBe("object");
     const second = checkTriggeredDrama(afterFirst);
     expect(npcCrisesSet(second)).not.toContain("heya-a");
   });

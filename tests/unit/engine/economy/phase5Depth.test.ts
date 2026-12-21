@@ -136,7 +136,7 @@ describe("Phase 5 Depth: Institutional Power & Regional Mastery", () => {
           e.type === "CONSTRUCTION_STARTED" &&
           (e.data as { status?: string }).status === "failed_requirements"
       );
-      expect(failEvent).toBeDefined();
+      expect(typeof failEvent).toBe("object");
     });
 
     it("should allow building an academy if presence is 80 or higher", () => {
@@ -151,7 +151,7 @@ describe("Phase 5 Depth: Institutional Power & Regional Mastery", () => {
       const successEvent = events.find(
         (e) => e.type === "CONSTRUCTION_STARTED" && !(e.data as { status?: string }).status
       );
-      expect(successEvent).toBeDefined();
+      expect(typeof successEvent).toBe("object");
     });
   });
 

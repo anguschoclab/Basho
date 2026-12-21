@@ -159,8 +159,8 @@ describe("HistoryDashboard StablesTab with RetiredRikishiSummary", () => {
     render(<HistoryDashboard />);
 
     // Should render the shikona names (Tabs mocked to render all content)
-    expect(screen.getByText("Legendary Ozeki")).toBeDefined();
-    expect(screen.getByText("Great Yokozuna")).toBeDefined();
+    expect(screen.queryByText("Legendary Ozeki")).not.toBeNull();
+    expect(screen.queryByText("Great Yokozuna")).not.toBeNull();
   });
 
   it("renders peakRank for summaries (not retirement rank)", () => {
@@ -182,7 +182,7 @@ describe("HistoryDashboard StablesTab with RetiredRikishiSummary", () => {
     render(<HistoryDashboard />);
 
     // The rank display should show the peakRank (yokozuna), not a retirement rank
-    expect(screen.getByText("Peak Test")).toBeDefined();
+    expect(screen.queryByText("Peak Test")).not.toBeNull();
   });
 
   it("renders heya name for retired rikishi", () => {
@@ -199,7 +199,7 @@ describe("HistoryDashboard StablesTab with RetiredRikishiSummary", () => {
 
     render(<HistoryDashboard />);
 
-    expect(screen.getByText("Stable Member")).toBeDefined();
+    expect(screen.queryByText("Stable Member")).not.toBeNull();
     expect(screen.getAllByText("Special Stable").length).toBeGreaterThan(0);
   });
 });

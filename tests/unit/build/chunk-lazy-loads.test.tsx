@@ -6,7 +6,6 @@ import { RequireWorld } from "@/components/app-shell/RequireWorld";
 describe("chunk lazy loads — MainMenu, NewGameWizard, Dashboard", () => {
   it("MainMenu route component is wrapped with Suspense", () => {
     const route = router.routesById["/main-menu"];
-    expect(route).toBeDefined();
     const comp = route.options.component;
     expect(typeof comp).toBe("function");
     if (!comp) throw new Error("route component missing");
@@ -17,7 +16,6 @@ describe("chunk lazy loads — MainMenu, NewGameWizard, Dashboard", () => {
 
   it("NewGameWizard route component is wrapped with Suspense", () => {
     const route = router.routesById["/new-game"];
-    expect(route).toBeDefined();
     const comp = route.options.component;
     expect(typeof comp).toBe("function");
     if (!comp) throw new Error("route component missing");
@@ -28,7 +26,6 @@ describe("chunk lazy loads — MainMenu, NewGameWizard, Dashboard", () => {
 
   it("Dashboard route component is wrapped with RequireWorld + Suspense", () => {
     const route = router.routesById["/dashboard"];
-    expect(route).toBeDefined();
     const comp = route.options.component;
     expect(typeof comp).toBe("function");
     if (!comp) throw new Error("route component missing");

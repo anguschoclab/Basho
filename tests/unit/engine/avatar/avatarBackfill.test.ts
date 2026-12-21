@@ -149,7 +149,7 @@ describe("ensureAvatarIdentities", () => {
     const world = generateInitialWorld("avatar-backfill-keep");
     const [id] = world.rikishi.keys();
     const stored = world.rikishi.get(id)!.avatarConfig;
-    expect(stored).toBeDefined();
+    expect(typeof stored).toBe("object");
 
     ensureAvatarIdentities(world);
 

@@ -219,7 +219,6 @@ describe("resolveBout — kensho banners", () => {
     const { result } = resolveBout(ctx, east, west, basho, undefined, world);
 
     const kenshoBanners = result.kenshoBanners;
-    expect(kenshoBanners).toBeDefined();
     expect(Array.isArray(kenshoBanners)).toBe(true);
   });
 

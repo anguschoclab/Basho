@@ -27,8 +27,8 @@ describe("playoff.justice_done — archive template", () => {
       SHIKONA: "TestRiki",
       rikishiId: "r1",
     });
-    expect(line1.text).toBeDefined();
-    expect(line2.text).toBeDefined();
+    expect(typeof line1.text).toBe("string");
+    expect(typeof line2.text).toBe("string");
   });
 });
 

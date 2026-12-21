@@ -119,7 +119,6 @@ describe("Phase 2: Context", () => {
     world = applyImpact(world, phase02_context(world));
 
     const am = world.transientContext!.activeModifiers!;
-    expect(am).toBeDefined();
     expect(am).not.toHaveProperty("trainingMultiplier");
     expect(am).toHaveProperty("facilityGrowthMult");
     expect(am).toHaveProperty("nutritionMult");

@@ -47,7 +47,6 @@ describe("RivalryService.ensureRivalriesState", () => {
   it("creates rivalry state if none exists", () => {
     const world = makeWorld("r1", "r2");
     const state = RivalryService.ensureRivalriesState(world);
-    expect(state).toBeDefined();
     expect(state.version).toBe("1.0.0");
     expect(state.pairs).toEqual({});
   });
@@ -131,7 +130,6 @@ describe("RivalryService.onBoutResolved", () => {
     const updated = resolveImpacts(world, [impact]);
     const state = updated.narrative.rivalriesState!;
     const key = RivalryService.makeRivalryKey("r1", "r2");
-    expect(state.pairs[key]).toBeDefined();
     expect(state.pairs[key].meetings).toBe(1);
   });
 
@@ -142,7 +140,7 @@ describe("RivalryService.onBoutResolved", () => {
     const updated = resolveImpacts(world, [impact]);
     const state = updated.narrative.rivalriesState!;
     const hKey = RivalryService.makeRivalryKey("h1", "h2");
-    expect(assertDefined(state.heyaRivalryPairs)[hKey]).toBeDefined();
+    expect(typeof assertDefined(state.heyaRivalryPairs)[hKey]).toBe("object");
   });
 
   it("refreshes sameHeya when a merger has moved rikishi into the same stable", () => {

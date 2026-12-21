@@ -56,7 +56,7 @@ describe("worldgen population shape", () => {
     // they must agree at genesis or the controller starts with a phantom gap.
     const live = computePopulationTarget(world);
     const seeded = world.runtime.populationTarget;
-    expect(seeded).toBeDefined();
+    expect(typeof seeded).toBe("number");
     // The seed excludes the player heya like the live computation does.
     expect(Math.abs(live - (seeded ?? 0))).toBeLessThanOrEqual(20);
   });

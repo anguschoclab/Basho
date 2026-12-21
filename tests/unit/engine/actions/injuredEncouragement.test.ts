@@ -120,6 +120,6 @@ describe("Injured Encouragement System (B6)", () => {
     const impact = provideEncouragement(world, from, to, "2025-akyu");
     const events = impact.events ?? [];
     const encEvent = events.find((e) => e.data?.eventId === "injured_encouragement");
-    expect(encEvent).toBeDefined();
+    expect(typeof encEvent).toBe("object");
   });
 });

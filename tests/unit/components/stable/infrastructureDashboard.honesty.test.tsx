@@ -11,7 +11,7 @@
  */
 import { describe, it, expect, afterEach } from "vitest";
 import React from "react";
-import { render, cleanup } from "@testing-library/react";
+import { render, cleanup, screen } from "@testing-library/react";
 import { InfrastructureDashboard } from "@/components/stable/InfrastructureDashboard";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { FACILITY_REGISTRY } from "@/engine/economy/facilityRegistry";
@@ -43,7 +43,7 @@ describe("InfrastructureDashboard — construction progress honesty", () => {
     );
 
     // The ETA text stays — it's real queue data.
-    expect(getByText(/ETA:/)).toBeDefined();
+    expect(screen.queryByText(/ETA:/)).not.toBeNull();
     // The queue datum carries no start date/duration, so no honest
     // percentage exists — the fabricated bar must not render at all.
     expect(queryByLabelText("Construction progress")).toBeNull();

@@ -291,7 +291,6 @@ describe("phase01_week_npc_ai mentorship", () => {
     });
 
     const impact = phase01_week_npc_ai(world);
-    expect(impact).toBeDefined();
     expect(impact.entities?.rikishiUpdates?.size ?? 0).toBe(0);
   });
 });
@@ -314,7 +313,7 @@ describe("phase01_week_npc_ai perceptionCache", () => {
     });
 
     const impact = phase01_week_npc_ai(world);
-    expect(impact.recruitmentUpdates?.perceptionCache?.["h1"]).toBeDefined();
+    expect(typeof impact.recruitmentUpdates?.perceptionCache?.["h1"]).toBe("object");
   });
 
   it("merges new snapshots over the existing cache", () => {
@@ -343,7 +342,7 @@ describe("phase01_week_npc_ai perceptionCache", () => {
     const impact = phase01_week_npc_ai(world);
     const cache = impact.recruitmentUpdates?.perceptionCache;
     expect(cache?.["stale-heya"]).toBe(stale);
-    expect(cache?.["h1"]).toBeDefined();
+    expect(typeof cache?.["h1"]).toBe("object");
   });
 });
 

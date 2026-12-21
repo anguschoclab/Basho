@@ -47,14 +47,13 @@ describe("WorldState decisions segment — structural contract", () => {
   it("world.decisions exists as a substructure", () => {
     const world = MockFactory.createWorld({ seed: "decisions-segment-test" });
     const segment = decisionsSegment(world);
-    expect(segment, "world.decisions substructure missing").toBeDefined();
-    expect(typeof segment).toBe("object");
+    expect(typeof segment, "world.decisions substructure missing").toBe("object");
   });
 
   it("decisions fields are readable through world.decisions", () => {
     const world = MockFactory.createWorld({ seed: "decisions-segment-test" });
     const segment = decisionsSegment(world);
-    expect(segment, "world.decisions substructure missing").toBeDefined();
+    expect(typeof segment, "world.decisions substructure missing").toBe("object");
     if (!segment) return;
 
     segment.pendingCrisis = undefined;

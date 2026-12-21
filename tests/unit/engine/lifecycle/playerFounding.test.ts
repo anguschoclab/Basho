@@ -113,7 +113,7 @@ describe("foundPlayerStable — effects", () => {
     for (const id of newHeya.rikishiIds!) {
       const rikishi = next.rikishi.get(id)!;
       expect(rikishi.personId).toBeTruthy();
-      expect(next.personIdentities?.get(rikishi.personId!)).toBeDefined();
+      expect(typeof next.personIdentities?.get(rikishi.personId!)).toBe("object");
     }
   });
 });

@@ -42,8 +42,8 @@ describe("InboxNewsTicker advisor integration", () => {
       ],
     };
     renderTicker(digest);
-    expect(screen.getByText("Advisor Report")).toBeDefined();
-    expect(screen.getByText("Critical runway")).toBeDefined();
-    expect(screen.getByText("Funds are critical.")).toBeDefined();
+    expect(screen.queryByText("Advisor Report")).not.toBeNull();
+    expect(screen.queryByText("Critical runway")).not.toBeNull();
+    expect(screen.queryByText("Funds are critical.")).not.toBeNull();
   });
 });

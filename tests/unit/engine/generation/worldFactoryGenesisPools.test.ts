@@ -39,7 +39,7 @@ describe("generateInitialWorld — genesis talent pool seeding (T8)", () => {
     expect(Object.keys(candidates).length).toBeGreaterThan(0);
     for (const pt of ["high_school", "university", "foreign"] as const) {
       for (const id of tp?.pools[pt]?.candidatesHidden ?? []) {
-        expect(candidates[id], `candidate record missing for seeded id ${id}`).toBeDefined();
+        expect(typeof candidates[id], `candidate record missing for seeded id ${id}`).toBe("object");
       }
     }
   });

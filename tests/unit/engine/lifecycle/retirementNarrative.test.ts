@@ -115,7 +115,7 @@ describe("retirement narrative (6.2)", () => {
     const lines = generateRetirementNarrative(r, world, "retirement-oyakata-seed");
     const oyakataLine = lines.find((l) => l.section === "oyakata_conversion");
 
-    expect(oyakataLine).toBeDefined();
+    expect(typeof oyakataLine).toBe("object");
   });
 
   it("no oyakata conversion when rikishi does not qualify", () => {

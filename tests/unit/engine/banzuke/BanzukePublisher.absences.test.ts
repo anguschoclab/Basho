@@ -70,7 +70,7 @@ describe("BanzukePublisher - absences tracking (Bug 15)", () => {
       ],
     });
     const impact = publishBanzukeUpdate(world);
-    expect(impact).toBeDefined();
+    expect(typeof impact).toBe("object");
   });
 
   it("Test 15.2: handles absences in standings (Bug 15)", () => {
@@ -179,7 +179,7 @@ describe("BanzukePublisher — full absence accounting", () => {
 
     const impact = publishBanzukeUpdate(world);
     const u = impact.entities?.rikishiUpdates?.get("r1");
-    expect(u).toBeDefined();
+    expect(typeof u).toBe("object");
     const last = u?.careerHistory?.at(-1);
     expect(last?.wins).toBe(0);
     expect(last?.losses).toBe(0);

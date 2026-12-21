@@ -19,7 +19,7 @@ import { assertDefined } from "@tests/helpers/assertions";
 describe("Gyoji entity type", () => {
   it("generateGyoji creates a gyoji with accuracy field", () => {
     const g = generateGyoji("test-seed", "tate", 0);
-    expect(g.id).toBeDefined();
+    expect(typeof g.id).toBe("string");
     expect(g.name.length).toBeGreaterThan(0);
     expect(g.rank).toBe("tate");
     expect(g.accuracy).toBeGreaterThanOrEqual(0);
@@ -82,7 +82,7 @@ describe("Shimpan panel assembly", () => {
     }
     const panel = assembleShimpanPanel(pool, "bout-001");
     expect(panel).not.toBeNull();
-    expect(panel!.chief).toBeDefined();
+    expect(typeof panel!.chief).toBe("object");
     expect(panel!.panelists.length).toBe(4);
   });
 

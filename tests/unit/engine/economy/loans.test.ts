@@ -70,7 +70,7 @@ describe("processLoanRepayments", () => {
 
     // Check event log
     const stateImpact = builder.build();
-    expect(stateImpact.events).toBeDefined();
+    expect(Array.isArray(stateImpact.events)).toBe(true);
     const alertEvent = stateImpact.events?.find((e) => e.type === "FINANCIAL_ALERT");
     expect(alertEvent?.data.incident).toBe("loan_paid_off");
   });

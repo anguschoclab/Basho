@@ -10,16 +10,16 @@ import * as dashboard from "@/components/dashboard/index";
 
 describe("dashboard barrel exports", () => {
   it("exports StableHealthWidget (renamed from InstitutionWidget)", () => {
-    expect(dashboard.StableHealthWidget).toBeDefined();
+    expect(typeof dashboard.StableHealthWidget).toBe("function");
     expect((dashboard as Record<string, unknown>).InstitutionWidget).toBeUndefined();
   });
 
   it("exports AdvisorPanel (renamed from IntelligencePanel)", () => {
-    expect(dashboard.AdvisorPanel).toBeDefined();
+    expect(["function", "object"]).toContain(typeof dashboard.AdvisorPanel);
     expect((dashboard as Record<string, unknown>).IntelligencePanel).toBeUndefined();
   });
 
   it("still exports the stable overview StableWidget", () => {
-    expect(dashboard.StableWidget).toBeDefined();
+    expect(typeof dashboard.StableWidget).toBe("function");
   });
 });

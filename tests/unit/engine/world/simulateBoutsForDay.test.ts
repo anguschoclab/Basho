@@ -73,8 +73,8 @@ describe("simulateBoutsForDay", () => {
     expect(result.results[1].boutId).toBe("b2");
 
     const updatedBasho = result.world.competition.basho!;
-    expect(updatedBasho.matches[0].result).toBeDefined();
-    expect(updatedBasho.matches[1].result).toBeDefined();
+    expect(typeof updatedBasho.matches[0].result).toBe("object");
+    expect(typeof updatedBasho.matches[1].result).toBe("object");
   });
 
   it("Test 2: skips matches for other days", () => {
@@ -89,7 +89,7 @@ describe("simulateBoutsForDay", () => {
     expect(result.results[0].boutId).toBe("b1");
 
     const updatedBasho = result.world.competition.basho!;
-    expect(updatedBasho.matches[0].result).toBeDefined();
+    expect(typeof updatedBasho.matches[0].result).toBe("object");
     expect(updatedBasho.matches[1].result).toBeUndefined();
   });
 

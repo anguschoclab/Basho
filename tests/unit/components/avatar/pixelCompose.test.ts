@@ -40,7 +40,7 @@ describe("ATTIRE_PALETTES", () => {
       "gyoji_standard",
       "shimpan",
     ] as const;
-    for (const a of attires) expect(ATTIRE_PALETTES[a]).toBeDefined();
+    for (const a of attires) expect(typeof ATTIRE_PALETTES[a]).toBe("object");
   });
 });
 

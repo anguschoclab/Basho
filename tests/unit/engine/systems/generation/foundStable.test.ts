@@ -77,7 +77,7 @@ describe("foundStable", () => {
     });
 
     expect(result).not.toBeNull();
-    expect(result!.heya.ichimon).toBeDefined();
+    expect(typeof result!.heya.ichimon).toBe("string");
     expect(result!.heya.branchedFromHeyaId).toBe("heya-parent");
   });
 

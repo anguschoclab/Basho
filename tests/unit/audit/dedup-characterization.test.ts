@@ -593,8 +593,8 @@ describe("W V — kesho motif registry", () => {
   it("every selectable motif resolves an emoji and a description", () => {
     // The mountain drift: selectable + renderable but missing a description.
     for (const motif of SELECTABLE_MOTIFS) {
-      expect(keshoMotifEmoji(motif)).toBeDefined();
-      expect(keshoMotifDescription(motif)).toBeDefined();
+      expect(typeof keshoMotifEmoji(motif)).toBe("string");
+      expect(typeof keshoMotifDescription(motif)).toBe("string");
     }
     expect(SELECTABLE_MOTIFS).toHaveLength(19);
   });

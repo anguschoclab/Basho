@@ -228,7 +228,7 @@ describe("removeSparringPair", () => {
     const updatedWorld = resolveImpacts(world, [impact]);
     const state = updatedWorld.training.sparringPairs!.get("h1")!;
     expect(state.pairs[pair1.key]).toBeUndefined();
-    expect(state.pairs[pair2.key]).toBeDefined();
+    expect(typeof state.pairs[pair2.key]).toBe("object");
   });
 
   it("removes heya from map when no pairs remain", () => {
@@ -290,7 +290,6 @@ describe("applyWeeklySparring", () => {
     const sparringState: SparringState = { heyaId: "h1", pairs: { [pair.key]: pair } };
     const world = makeSparringWorld([a, b], new Map([["h1", sparringState]]));
     const impact = applyWeeklySparring(world);
-    expect(impact.entities?.rikishiUpdates).toBeDefined();
     expect(impact.entities!.rikishiUpdates!.has("r2")).toBe(true);
   });
 

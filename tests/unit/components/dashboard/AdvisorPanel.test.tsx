@@ -20,12 +20,12 @@ describe("AdvisorPanel", () => {
 
   it("renders the panel title", () => {
     renderPanel();
-    expect(screen.getByText("Advisor")).toBeDefined();
+    expect(screen.queryByText("Advisor")).not.toBeNull();
   });
 
   it("shows empty state when there are no recommendations", () => {
     renderPanel();
-    expect(screen.getByText("No active recommendations")).toBeDefined();
+    expect(screen.queryByText("No active recommendations")).not.toBeNull();
   });
 
   it("renders recommendations sorted by priority", () => {
@@ -59,7 +59,7 @@ describe("AdvisorPanel", () => {
     const items = screen.getAllByText(/priority|issue|note/);
     expect(items.length).toBeGreaterThanOrEqual(3);
     // Critical badge rendered
-    expect(screen.getByText("critical")).toBeDefined();
+    expect(screen.queryByText("critical")).not.toBeNull();
     expect(screen.queryByText("high")).toBeNull(); // no high in this set
   });
 
@@ -75,6 +75,6 @@ describe("AdvisorPanel", () => {
       },
     ];
     renderPanel(recs);
-    expect(screen.getByText("Budget tight")).toBeDefined();
+    expect(screen.queryByText("Budget tight")).not.toBeNull();
   });
 });

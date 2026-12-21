@@ -118,7 +118,7 @@ describe("culture worker commands", () => {
     const world = lastSyncedWorld();
     expect(world.heyas.get("heya-p")?.funds).toBe(4_970_000);
     expect(Object.values(world.narrative.culture?.heyas["heya-p"]?.payments ?? {})).toHaveLength(1);
-    expect(world.narrative.culture?.heyas["heya-p"]?.activeEffects?.["person-1"]).toBeDefined();
+    expect(typeof world.narrative.culture?.heyas["heya-p"]?.activeEffects?.["person-1"]).toBe("object");
   });
 
   it("PERFORM_RITUAL rejects a foreign heya without mutating either heya", async () => {

@@ -27,7 +27,7 @@ describe("P1.3: AutoSim year boundary (natural pipeline)", () => {
     const result = advanceOneDay(world);
 
     // Calendar should reflect the new year
-    expect(result.calendar).toBeDefined();
+    expect(typeof result.calendar).toBe("object");
     if (result.calendar) {
       // The month should be January (1) after crossing Dec 31
       expect(result.calendar.month).toBe(1);

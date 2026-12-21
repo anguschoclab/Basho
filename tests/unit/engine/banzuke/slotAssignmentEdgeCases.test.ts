@@ -73,7 +73,7 @@ describe("slotAssignmentEdgeCases — fallback selection", () => {
 
     // The top slot (yokozuna east) should be filled by m1 (best oldKey)
     const topSlot = result.newBanzuke[0];
-    expect(topSlot).toBeDefined();
+    expect(typeof topSlot).toBe("object");
     // m1 has the best oldKey (maegashira #1 east = lowest positionKey)
     expect(topSlot.rikishiId).toBe("m1");
   });

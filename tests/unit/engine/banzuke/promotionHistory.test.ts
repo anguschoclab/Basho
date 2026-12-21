@@ -158,7 +158,7 @@ describe("promotion history in publishBanzukeUpdate", () => {
 
     const impact = publishBanzukeUpdate(world);
     const newWorld = resolveImpacts(world, [impact]);
-    expect(newWorld.rikishi.get("r1")?.almanacRecord).toBeDefined();
+    expect(typeof newWorld.rikishi.get("r1")?.almanacRecord).toBe("object");
   });
 
   it("prepends new entry (most recent first)", () => {
@@ -277,6 +277,6 @@ describe("promotion history in publishBanzukeUpdate", () => {
 
     // Should not throw
     const impact = publishBanzukeUpdate(world);
-    expect(impact).toBeDefined();
+    expect(typeof impact).toBe("object");
   });
 });

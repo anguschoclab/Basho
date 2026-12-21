@@ -15,7 +15,7 @@ describe("WorldCircuitService.buildForeignAcademy (constructAcademy)", () => {
     const world = generateInitialWorld("build-academy-test");
     const heyaId = world.playerHeyaId;
     const impact = WorldCircuitService.buildForeignAcademy(world, heyaId ?? "", "Europe");
-    expect(impact).toBeDefined();
+    expect(typeof impact).toBe("object");
   });
 
   it("getRegionVisibility is a function", () => {

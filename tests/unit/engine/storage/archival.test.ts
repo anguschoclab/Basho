@@ -75,7 +75,7 @@ describe("runRetiredRikishiSummarization — regression: no ghost entries in wor
     // rikishiUpdates → world.rikishi, creating ghost entries.
     // NEW: should write to historicalRikishi only.
     expect(resolved.rikishi.get("r-ghost-check")).toBeUndefined();
-    expect(resolved.historicalRikishi.get("r-ghost-check")).toBeDefined();
+    expect(typeof resolved.historicalRikishi.get("r-ghost-check")).toBe("object");
   });
 });
 
@@ -138,7 +138,7 @@ describe("runRetiredRikishiSummarization — empty/missing historicalRikishi", (
     const world = makeMockWorld();
     world.historicalRikishi = malformedInput<Map<string, Rikishi>>(undefined, "world with missing historicalRikishi map — early-return defensive path");
     const impact = runRetiredRikishiSummarization(world);
-    expect(impact).toBeDefined();
+    expect(typeof impact).toBe("object");
   });
 });
 

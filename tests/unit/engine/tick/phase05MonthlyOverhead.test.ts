@@ -69,7 +69,7 @@ describe("phase05_monthly_boundary — debt limit clamping", () => {
     // Funds should decrease (overhead + maintenance are deducted)
     expect(resolvedHeya?.funds).toBeLessThan(10_000_000);
     // Runway band should be set (not undefined) — burn includes overhead
-    expect(resolvedHeya?.runwayBand).toBeDefined();
+    expect(typeof resolvedHeya?.runwayBand).toBe("string");
   });
 });
 

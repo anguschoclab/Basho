@@ -115,7 +115,6 @@ describe("RivalryService.maybeSeedSparringRivalry", () => {
     const state = updatedWorld.narrative.rivalriesState;
     const key = RivalryService.makeRivalryKey("r1", "r2");
     const pair = assertDefined(state).pairs[key];
-    expect(pair).toBeDefined();
     expect(pair.heat).toBeGreaterThanOrEqual(SPARRING_INITIAL_HEAT_MIN);
     expect(pair.heat).toBeLessThanOrEqual(SPARRING_INITIAL_HEAT_MAX);
   });
@@ -133,7 +132,6 @@ describe("RivalryService.maybeSeedSparringRivalry", () => {
     const updatedWorld = resolveImpacts(world, [impact]);
     const key = RivalryService.makeRivalryKey("r1", "r2");
     const pair = updatedWorld.narrative.rivalriesState!.pairs[key];
-    expect(pair).toBeDefined();
     expect(["grudge", "bad_blood", "public_hype"]).toContain(pair.tone);
   });
 

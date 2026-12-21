@@ -41,9 +41,9 @@ describe("BanzukeReveal", () => {
     act(() => {
       vi.advanceTimersByTime(1100);
     });
-    expect(screen.getByText("Testoyama")).toBeDefined();
-    expect(screen.getByText("Maegashira 5")).toBeDefined();
-    expect(screen.getByText("Sekiwake")).toBeDefined();
+    expect(screen.queryByText("Testoyama")).not.toBeNull();
+    expect(screen.queryByText("Maegashira 5")).not.toBeNull();
+    expect(screen.queryByText("Sekiwake")).not.toBeNull();
   });
 
   it("never renders fabricated wrestler names when there are no real entries", () => {

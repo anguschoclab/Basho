@@ -84,7 +84,6 @@ describe("phase_pre_basho_assessment — falsy zero handling", () => {
 
     const updated = newWorld.rikishi.get("r-injured");
     expect(updated?.isKyujo).toBe(true);
-    expect(updated?.medicalCertificate).toBeDefined();
     expect(updated!.medicalCertificate!.treatmentWeeks).toBe(0);
   });
 });

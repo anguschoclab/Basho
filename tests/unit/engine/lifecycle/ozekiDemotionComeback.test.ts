@@ -55,7 +55,6 @@ describe("Ozeki Demotion Comeback Tracking", () => {
       (e) =>
         e.type === "LIFECYCLE_EVENT" && e.data.incident === "ozeki_demotion_comeback_yusho"
     );
-    expect(comebackEvent).toBeDefined();
     expect(assertDefined(comebackEvent).data.status).toBe("historic_achievement");
     expect(assertDefined(comebackEvent).data.shikona).toBe("Comeback Riki");
   });
@@ -66,7 +65,7 @@ describe("Ozeki Demotion Comeback Tracking", () => {
 
     const milestoneUpdate = impact.entities?.rikishiUpdates?.get("r2");
     const milestones = milestoneUpdate?.milestones;
-    expect(milestones).toBeDefined();
+    expect(Array.isArray(milestones)).toBe(true);
     const comebackMilestone = milestones?.find((m) => m.type === "ozeki_demotion_comeback_yusho");
     expect(comebackMilestone?.title).toBe("Ozeki Demotion Comeback Yusho");
   });
@@ -109,7 +108,7 @@ describe("Ozeki Demotion Comeback Tracking", () => {
       (e) =>
         e.type === "LIFECYCLE_EVENT" && e.data.incident === "ozeki_demotion_comeback_yusho"
     );
-    expect(comebackEvent).toBeDefined();
+    expect(typeof comebackEvent).toBe("object");
     const narrative = assertDefined(
       assertDefined(comebackEvent).data.narrative,
       "comeback PBP narrative"

@@ -164,7 +164,7 @@ describe("simulation history-storage invariants (Plan Step 3.4)", () => {
   }, 2_200_000);
 
   it("historicalRikishi entries are summaries after year-end summarization", async () => {
-    expect(finalWorld.historicalRikishi).toBeDefined();
+    expect(typeof finalWorld.historicalRikishi).toBe("object");
 
     // Mandatory-age rikishi are seeded in beforeAll so at least one retires
     // before the year boundary and is summarized. If all entries are full,
@@ -176,7 +176,7 @@ describe("simulation history-storage invariants (Plan Step 3.4)", () => {
     for (const entry of finalWorld.historicalRikishi.values()) {
       if ((entry as RetiredRikishiSummary).isSummary === true) {
         summaryCount++;
-        expect((entry as RetiredRikishiSummary).yearlyAggregates).toBeDefined();
+        expect(typeof (entry as RetiredRikishiSummary).yearlyAggregates).toBe("object");
         expect("stats" in entry).toBe(false);
       } else {
         fullCount++;
@@ -228,6 +228,6 @@ describe("simulation history-storage invariants (Plan Step 3.4)", () => {
     // archive integration during a real sim.
 
     // If there are historical rikishi, the sim ran without archival crashes
-    expect(finalWorld).toBeDefined();
+    expect(typeof finalWorld).toBe("object");
   });
 });

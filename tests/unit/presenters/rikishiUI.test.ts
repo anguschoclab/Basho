@@ -96,7 +96,7 @@ describe("projectRosterEntry", () => {
     expect(entry.speedBand).toEqual(expect.any(String));
     expect(entry.balanceBand).toEqual(expect.any(String));
     expect(entry.potentialBand).toEqual(expect.any(String));
-    expect(entry.archetypeLabel).toBeDefined();
+    expect(typeof entry.archetypeLabel).toBe("string");
   });
 
   it("should resolve heya ownership correctly when world state is provided", () => {

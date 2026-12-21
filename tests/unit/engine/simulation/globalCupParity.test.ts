@@ -30,7 +30,6 @@ describe("Global Cup & Talent Pool Parity", () => {
     const participants = GlobalCupService.selectParticipants(world);
     const challenger = participants.find((p) => p.isChallenger && p.nationality === "Mongolia");
 
-    expect(challenger).toBeDefined();
     expect(challenger?.rikishiId).toBe(foreignCandidateId);
     expect(challenger?.shikona).toBe("Mongolian Beast");
   });

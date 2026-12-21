@@ -86,7 +86,7 @@ describe("sibling generation", () => {
       const roster2 = heyaUpdates.get("heya-2")?.rikishiIds as string[] | undefined;
       const roster1 = heyaUpdates.get("heya-1")?.rikishiIds as string[] | undefined;
       const siblingInOther = (roster2?.includes(sib.id) || roster2?.includes(other.id)) ?? false;
-      expect(roster1).toBeDefined();
+      expect(Array.isArray(roster1)).toBe(true);
       expect(siblingInOther).toBe(true);
       return;
     }

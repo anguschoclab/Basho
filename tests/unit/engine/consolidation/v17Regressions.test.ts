@@ -465,7 +465,7 @@ describe("V17-F11 succession successor viability", () => {
     const newOyakata = [...(resolved.oyakata?.values() ?? [])].find(
       (o) => (o as { id?: string }).id !== "oya-old"
     );
-    expect(newOyakata).toBeDefined();
+    expect(typeof newOyakata).toBe("object");
   });
 
   it("reseats a removed oyakata's myoseki stock on the trustee — no dangling ownerId/holderId", async () => {

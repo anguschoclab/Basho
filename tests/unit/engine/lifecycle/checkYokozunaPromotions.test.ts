@@ -262,6 +262,6 @@ describe("checkYokozunaPromotions", () => {
     const impact = builder.build();
 
     const deliberation = impact.events?.find((e) => e.type === "PROMOTION_DELIBERATION");
-    expect(deliberation).toBeDefined();
+    expect(typeof deliberation).toBe("object");
   });
 });

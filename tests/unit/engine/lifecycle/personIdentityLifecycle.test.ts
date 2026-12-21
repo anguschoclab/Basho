@@ -44,7 +44,7 @@ describe("person identity lifecycle continuity", () => {
     const next = resolveImpacts(world, [impact]);
     const hired = Array.from(next.staff.values())[0];
     expect(hired?.personId).toBeTruthy();
-    expect(next.personIdentities?.get(hired!.personId!)).toBeDefined();
+    expect(typeof next.personIdentities?.get(hired!.personId!)).toBe("object");
   });
 
   it("keeps personId on archived retired career summaries", () => {
@@ -96,6 +96,6 @@ describe("person identity lifecycle continuity", () => {
     const trusteeNext = resolveImpacts(world, [trusteeImpact]);
     const trustee = trusteeNext.oyakata.get("oyakata_trustee_h_2025");
     expect(trustee?.personId).toBeTruthy();
-    expect(trusteeNext.personIdentities?.get(trustee!.personId!)).toBeDefined();
+    expect(typeof trusteeNext.personIdentities?.get(trustee!.personId!)).toBe("object");
   });
 });

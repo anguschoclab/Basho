@@ -13,7 +13,7 @@ describe("HolidayDialog", () => {
 
   it("renders dialog with target selector", () => {
     renderDialog(<HolidayDialog onConfirm={vi.fn()} onCancel={vi.fn()} />);
-    expect(screen.getByTestId("holiday-dialog")).toBeDefined();
+    expect(screen.queryByTestId("holiday-dialog")).not.toBeNull();
     expect((screen.getByTestId("holiday-target-nextWeek") as HTMLButtonElement).disabled).toBe(false);
   });
 

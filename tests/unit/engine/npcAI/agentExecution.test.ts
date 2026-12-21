@@ -592,7 +592,7 @@ describe("executeAgentDecisions — cooldowns", () => {
     const impact = executeAgentDecisions(world, "heya-a", decisions, world.oyakata.get("oya-a")!);
     const resolved = applyImpact(world, impact);
     const mem = resolved.oyakata.get("oya-a")!.memory;
-    expect(mem?.lastExecutedAt?.myoseki).toBeDefined();
+    expect(typeof mem?.lastExecutedAt?.myoseki).toBe("number");
   });
 
   it("a decision on cooldown does not re-execute", () => {

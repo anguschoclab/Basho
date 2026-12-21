@@ -82,7 +82,7 @@ describe("useFinancesData", () => {
     mockHooks(heya, makeWorld());
     const { result } = renderHook(() => useFinancesData());
     expect(result.current.headerAction.label).toBe("Deep Dive");
-    expect(result.current.headerAction.tooltip).toBeDefined();
+    expect(typeof result.current.headerAction.tooltip).toBe("string");
   });
 });
 

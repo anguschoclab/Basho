@@ -73,7 +73,7 @@ describe("HeyaPreview", () => {
         rosterWithAge={[]}
       />
     );
-    expect(screen.getByText(/Established 1947/)).toBeDefined();
+    expect(screen.queryByText(/Established 1947/)).not.toBeNull();
   });
 
   it("hides the Established row entirely when foundedYear is absent (V22-15)", () => {

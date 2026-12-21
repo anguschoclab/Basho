@@ -10,9 +10,8 @@ describe("boutPhysics", () => {
       const west = mockRikishi("r2");
       const basho = makeMockBasho();
       const { result } = resolveBoutPhysics(bout, east, west, basho);
-      expect(result).toBeDefined();
-      expect(result.winner).toBeDefined();
-      expect(result.kimarite).toBeDefined();
+      expect(["east", "west"]).toContain(result.winner);
+      expect(typeof result.kimarite).toBe("string");
       expect(result.duration).toBeGreaterThan(0);
     });
 

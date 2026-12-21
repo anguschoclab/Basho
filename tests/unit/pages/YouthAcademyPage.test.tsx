@@ -79,7 +79,7 @@ describe("YouthAcademyPage", () => {
   it("renders no game loaded message when world is null", () => {
     mockUseGame.mockReturnValue({ state: { world: null } });
     render(<YouthAcademyPage />);
-    expect(screen.getByText("Loading Youth Academy")).toBeDefined();
+    expect(screen.queryByText("Loading Youth Academy")).not.toBeNull();
   });
 
   it("renders youth academy page with panel", () => {
@@ -95,8 +95,8 @@ describe("YouthAcademyPage", () => {
       },
     });
     render(<YouthAcademyPage />);
-    expect(screen.getByTestId("youth-academy-page")).toBeDefined();
-    expect(screen.getByTestId("youth-academy-panel")).toBeDefined();
+    expect(screen.queryByTestId("youth-academy-page")).not.toBeNull();
+    expect(screen.queryByTestId("youth-academy-panel")).not.toBeNull();
   });
 
   it("renders build button when no academy exists", () => {
@@ -112,7 +112,7 @@ describe("YouthAcademyPage", () => {
       },
     });
     render(<YouthAcademyPage />);
-    expect(screen.getByTestId("build-youth-academy")).toBeDefined();
+    expect(screen.queryByTestId("build-youth-academy")).not.toBeNull();
   });
 });
 

@@ -23,7 +23,6 @@ describe("GO_ON_HOLIDAY worker command", () => {
       playerHeyaId: world.playerHeyaId ?? "",
     };
     const result = runHoliday(world, config);
-    expect(result).toBeDefined();
     expect(typeof result.daysAdvanced).toBe("number");
   });
 });

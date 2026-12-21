@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach, vi } from "vitest";
 import React from "react";
-import { render, screen, cleanup, fireEvent } from "@testing-library/react";
+import { within, render, screen, cleanup, fireEvent } from "@testing-library/react";
 import { AcademyManagementPanel } from "@/components/stable/AcademyManagementPanel";
 import type { AcademyManagementProjection } from "@/components/stable/AcademyManagementPanel";
 
@@ -20,10 +20,10 @@ describe("AcademyManagementPanel", () => {
 
   it("renders panel with no academies and no buildable regions", () => {
     render(<AcademyManagementPanel projection={makeProjection()} onBuild={vi.fn()} />);
-    expect(screen.getByTestId("academy-management-panel")).toBeDefined();
-    expect(
-      screen.getByText("No foreign academies. Increase regional presence via exhibition tours.")
-    ).toBeDefined();
+    const panel = screen.getByTestId("academy-management-panel");
+    expect(panel.textContent).toContain(
+      "No foreign academies. Increase regional presence via exhibition tours."
+    );
   });
 
   it("renders built academies", () => {
@@ -32,8 +32,8 @@ describe("AcademyManagementPanel", () => {
       hasAcademies: true,
     });
     render(<AcademyManagementPanel projection={proj} onBuild={vi.fn()} />);
-    expect(screen.getByTestId("academy-Mongolia")).toBeDefined();
-    expect(screen.getByText("+10 Quality")).toBeDefined();
+    const card = screen.getByTestId("academy-Mongolia");
+    expect(card.textContent).toContain("+10 Quality");
   });
 
   it("renders buildable regions with build button", () => {
@@ -41,8 +41,9 @@ describe("AcademyManagementPanel", () => {
       buildableRegions: [{ region: "Georgia", presence: 85, canBuild: true }],
     });
     render(<AcademyManagementPanel projection={proj} onBuild={vi.fn()} />);
-    expect(screen.getByTestId("buildable-Georgia")).toBeDefined();
-    expect(screen.getByTestId("build-academy-Georgia")).toBeDefined();
+    const region = screen.getByTestId("buildable-Georgia");
+    const buildButton = within(region).getByTestId("build-academy-Georgia") as HTMLButtonElement;
+    expect(buildButton.disabled).toBe(false);
   });
 
   it("disables build button when canBuild is false", () => {

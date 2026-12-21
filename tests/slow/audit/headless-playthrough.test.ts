@@ -236,7 +236,7 @@ describe("Phase 5: Headless 52-week playthrough", () => {
 
   it("advances 364 days without throwing", () => {
     expect(simError).toBeUndefined();
-    expect(result).toBeDefined();
+    expect(typeof result).toBe("object");
   });
 
   it("advances the calendar by approximately 1 year", () => {
@@ -297,11 +297,11 @@ describe("Phase 5: Headless 52-week playthrough", () => {
   });
 
   it("does not produce undefined in critical world fields after simulation", () => {
-    expect(simResult().year).toBeDefined();
-    expect(simResult().cyclePhase).toBeDefined();
-    expect(simResult().rikishi).toBeDefined();
-    expect(simResult().heyas).toBeDefined();
-    expect(simResult().narrative.events).toBeDefined();
+    expect(typeof simResult().year).toBe("number");
+    expect(typeof simResult().cyclePhase).toBe("string");
+    expect(simResult().rikishi.size).toBeGreaterThan(0);
+    expect(simResult().heyas.size).toBeGreaterThan(0);
+    expect(Array.isArray(simResult().narrative.events.log)).toBe(true);
   });
 
   it("preserves rikishi count (no rikishi lost without retirement)", () => {
@@ -311,7 +311,7 @@ describe("Phase 5: Headless 52-week playthrough", () => {
   });
 
   it("meta state is defined after yearly boundary", () => {
-    expect(simResult().meta).toBeDefined();
-    expect(simResult().meta?.tone).toBeDefined();
+    expect(typeof simResult().meta).toBe("object");
+    expect(typeof simResult().meta?.tone).toBe("string");
   });
 });

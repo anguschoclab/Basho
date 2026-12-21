@@ -60,7 +60,6 @@ describe("P2.4: SIM_FULL_BASHO bout resolution", () => {
 
     // Should complete without hanging or excessive iteration
     const result = advanceOneDay(world);
-    expect(result).toBeDefined();
     expect(result.dayIndexGlobal).toBe(3);
   });
 
@@ -92,7 +91,6 @@ describe("P2.4: SIM_FULL_BASHO bout resolution", () => {
     const result = advanceOneDay(world);
 
     // The phase should have run without crashing
-    expect(result).toBeDefined();
     // Day should have advanced (phase01_basho_bouts calls advanceBashoDay)
     expect(assertDefined(result.competition.basho).day).toBe(2);
   });

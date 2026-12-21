@@ -25,7 +25,7 @@ describe("BoutTags", () => {
     render(<BoutTags match={mockMatch} heatConfig={HEAT_CONFIG} />);
 
     // Should show Kinboshi text
-    expect(screen.getByText("Kinboshi")).toBeDefined();
+    expect(screen.queryByText("Kinboshi")).not.toBeNull();
   });
 
   it("does not render Kinboshi tag when match.result.isKinboshi is false", () => {

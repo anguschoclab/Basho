@@ -43,8 +43,8 @@ describe("cultural action execution", () => {
     expect(Object.values(culture?.payments ?? {})).toHaveLength(1);
     expect(Object.values(culture?.payments ?? {})[0]?.amountYen).toBe(quote.costYen);
     expect(culture?.receipts?.[quote.actionKey]?.resultBand).toBe("accepted");
-    expect(culture?.cooldowns?.[quote.cooldownKey]).toBeDefined();
-    expect(culture?.activeEffects?.p).toBeDefined();
+    expect(typeof culture?.cooldowns?.[quote.cooldownKey]).toBe("object");
+    expect(typeof culture?.activeEffects?.p).toBe("object");
     expect(world.heyas.get("h")?.funds).toBe(5_000_000);
   });
 

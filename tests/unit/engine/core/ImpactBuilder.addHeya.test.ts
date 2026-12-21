@@ -18,7 +18,7 @@ describe("addHeya impact op", () => {
 
     const resolved = resolveImpacts(world, [impact]);
     expect(resolved.heyas.size).toBe(3);
-    expect(resolved.heyas.get("heya-new")).toBeDefined();
+    expect(resolved.heyas.get("heya-new")?.id).toBe("heya-new");
   });
 
   it("merges two impacts each founding one heya — both appear", () => {
@@ -32,7 +32,7 @@ describe("addHeya impact op", () => {
     const merged = mergeImpacts([impactA, impactB]);
     const resolved = resolveImpacts(world, [merged]);
     expect(resolved.heyas.size).toBe(3);
-    expect(resolved.heyas.get("heya-a")).toBeDefined();
-    expect(resolved.heyas.get("heya-b")).toBeDefined();
+    expect(resolved.heyas.get("heya-a")?.id).toBe("heya-a");
+    expect(typeof resolved.heyas.get("heya-b")).toBe("object");
   });
 });

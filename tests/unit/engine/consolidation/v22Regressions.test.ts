@@ -65,7 +65,7 @@ describe("V22-43 — tick-driven basho start schedules Day 1", () => {
 
     const resolved = resolveImpacts(world, [phase00_preflight(world)]);
     expect(resolved.cyclePhase).toBe("active_basho");
-    expect(resolved.competition.basho).toBeDefined();
+    expect(typeof resolved.competition.basho).toBe("object");
     const day1 = (resolved.competition.basho?.matches ?? []).filter((m) => m.day === 1);
     expect(day1.length, "tick-driven basho start must post Day 1 torikumi").toBeGreaterThan(0);
     expect(resolved.competition.basho?.postedThroughDay ?? 0).toBeGreaterThanOrEqual(1);

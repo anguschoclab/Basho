@@ -201,8 +201,8 @@ describe("YouthAcademyService", () => {
       expect(r.division).toBe("jonokuchi");
       expect(r.stats.power).toEqual(expect.any(Number));
       expect(r.stats.technique).toEqual(expect.any(Number));
-      expect(r.combatProfile).toBeDefined();
-      expect(r.style).toBeDefined();
+      expect(typeof r.combatProfile).toBe("object");
+      expect(typeof r.style).toBe("string");
       expect(r.isKyujo).toBe(false);
       expect(r.divisionRecords.jonokuchi).toEqual({ wins: 0, losses: 0 });
       expect(Array.isArray(r.careerHistory)).toBe(true);
@@ -210,7 +210,7 @@ describe("YouthAcademyService", () => {
       // potential must be a development package, not a raw 0-100 number
       expect(r.potential?.stats?.power).toEqual(expect.any(Number));
       expect(r.potential!.stats.power).toBeGreaterThanOrEqual(r.stats.power);
-      expect(r.avatarConfig).toBeDefined();
+      expect(typeof r.avatarConfig).toBe("object");
       expect(r.injuryStatus?.type).toBe("none");
       expect(r.debutYear).toBe(world.year);
     });

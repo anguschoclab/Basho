@@ -70,6 +70,6 @@ describe("fillVacanciesForNPC — uses perceived talent for scoring", () => {
   it("handles empty vacancy map gracefully", () => {
     const world = buildHeyaWorld();
     const impact = fillVacanciesForNPC(world, {});
-    expect(impact).toBeDefined();
+    expect(typeof impact).toBe("object");
   });
 });

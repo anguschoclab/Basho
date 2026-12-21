@@ -239,7 +239,6 @@ describe("applyOfficiating — confirmed foul", () => {
     expect(found).not.toBeNull();
     const { impact } = found!;
     const heyaUpdate = impact.entities?.heyaUpdates?.get("heya-r-east");
-    expect(heyaUpdate).toBeDefined();
     expect((heyaUpdate?.scandalScore ?? 0) > 0).toBe(true);
   });
 

@@ -27,8 +27,7 @@ const RECRUITMENT_FIELDS = [
 describe("WorldState recruitment segment — structural contract", () => {
   it("world.recruitment exists as a substructure", () => {
     const world = MockFactory.createWorld({ seed: "recruitment-segment-test" });
-    expect(world.recruitment, "world.recruitment substructure missing").toBeDefined();
-    expect(typeof world.recruitment).toBe("object");
+    expect(typeof world.recruitment, "world.recruitment substructure missing").toBe("object");
   });
 
   it("recruitment fields are readable through world.recruitment", () => {

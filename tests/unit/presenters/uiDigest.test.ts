@@ -59,7 +59,6 @@ describe("UI Digest: Rikishi Perception Boundary", () => {
     expect(uiRikishi).not.toHaveProperty("stats");
     expect(uiRikishi).not.toHaveProperty("power");
 
-    expect(uiRikishi.perceivedStats).toBeDefined();
     expect(typeof uiRikishi.perceivedStats.strength).toBe("string");
   });
 

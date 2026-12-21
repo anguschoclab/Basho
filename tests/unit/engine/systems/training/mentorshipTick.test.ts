@@ -30,7 +30,6 @@ describe("applyMentorshipBonuses", () => {
     const world = makeWorldWithPair({ technique: 70 }, { technique: 50 });
     const impact = applyMentorshipBonuses(world);
     const update = impact.entities?.rikishiUpdates?.get("apprentice");
-    expect(update).toBeDefined();
     expect((update?.stats as { technique: number }).technique).toBe(51);
   });
 
@@ -100,7 +99,7 @@ describe("applyMentorshipBonuses", () => {
     const world = makeMockWorld({ rikishi, heyas: new Map([["h1", heya]]) });
 
     const impact = applyMentorshipBonuses(world);
-    expect(impact.entities?.rikishiUpdates?.get("apprentice1")).toBeDefined();
-    expect(impact.entities?.rikishiUpdates?.get("apprentice2")).toBeDefined();
+    expect(typeof impact.entities?.rikishiUpdates?.get("apprentice1")).toBe("object");
+    expect(typeof impact.entities?.rikishiUpdates?.get("apprentice2")).toBe("object");
   });
 });

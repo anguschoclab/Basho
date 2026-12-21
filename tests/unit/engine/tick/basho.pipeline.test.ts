@@ -218,7 +218,7 @@ describe("P1.2: Basho pipeline — bout resolution in advanceOneDay", () => {
     const result = advanceOneDay(world);
 
     const standings = result.competition.basho?.standings;
-    expect(standings).toBeDefined();
+    expect(typeof standings).toBe("object");
     if (standings) {
       const eastRecord = standings.get("r-east");
       const westRecord = standings.get("r-west");

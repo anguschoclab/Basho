@@ -33,7 +33,7 @@ describe("Sponsor renewal batch (B2.4) — validation", () => {
 
     const impact = phase05_monthly_boundary(worldWithBoundary);
     // Merged impacts should have metadata
-    expect(impact.metadata).toBeDefined();
+    expect(typeof impact.metadata).toBe("object");
     // Should be a single StateImpact, not an array
     expect(Array.isArray(impact)).toBe(false);
   });

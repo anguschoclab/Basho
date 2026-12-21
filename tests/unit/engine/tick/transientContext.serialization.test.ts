@@ -26,7 +26,7 @@ describe("P3.5: transientContext serialization", () => {
     const deserialized = SerializationService.deserializeWorld(serialized);
 
     // transientContext should be rebuilt by phase02_context
-    expect(deserialized.transientContext).toBeDefined();
+    expect(typeof deserialized.transientContext).toBe("object");
   });
 
   it("transientContext.boundaries is not stale after load", () => {

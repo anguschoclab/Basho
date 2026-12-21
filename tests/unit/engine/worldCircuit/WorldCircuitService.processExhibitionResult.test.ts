@@ -31,8 +31,8 @@ describe("WorldCircuitService.processExhibitionResult", () => {
       rikishiId,
       invitation
     );
-    expect(impact).toBeDefined();
-    expect(impact.events).toBeDefined();
+    expect(typeof impact).toBe("object");
+    expect(Array.isArray(impact.events)).toBe(true);
   });
 
   it("returns empty impact when heya or rikishi not found", () => {
@@ -50,6 +50,6 @@ describe("WorldCircuitService.processExhibitionResult", () => {
       "nonexistent",
       invitation
     );
-    expect(impact).toBeDefined();
+    expect(typeof impact).toBe("object");
   });
 });

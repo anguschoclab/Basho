@@ -75,7 +75,7 @@ describe("adjustKoenkaiBandToPrestige — Set-based sponsor lookup", () => {
     const world = makeWorldWithSponsors([], koenkai, "weak");
 
     const impact = adjustKoenkaiBandToPrestige(world);
-    expect(impact).toBeDefined();
+    expect(typeof impact).toBe("object");
   });
 
   it("band upgrade recruits toward band capacity at organic pace", () => {

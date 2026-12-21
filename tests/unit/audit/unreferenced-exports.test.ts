@@ -667,7 +667,7 @@ describe("Phase 5c: Orphan classification", () => {
     for (const [key, reason] of Object.entries(GENUINE_ORPHANS)) {
       expect(reason.length, `Orphan ${key} must have a reason`).toBeGreaterThan(5);
       const entry = entriesByKey.get(key);
-      expect(entry, `Orphan ${key} not present in baseline-orphans.json`).toBeDefined();
+      expect(typeof entry, `Orphan ${key} not present in baseline-orphans.json`).toBe("object");
       if (!entry) continue;
       expect(
         reason.includes(entry.id),

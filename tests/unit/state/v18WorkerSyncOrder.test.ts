@@ -143,7 +143,7 @@ describe("V18 worker sync ordering — uiWorldRevision must beat TICK_DAY", () =
     const resolved = result.current.state.world!.competition.basho!.matches.find(
       (m) => m.boutId === "b1"
     );
-    expect(resolved?.result, "sanity: SIMULATE_ALL_BOUTS resolved b1").toBeDefined();
+    expect(typeof resolved?.result, "sanity: SIMULATE_ALL_BOUTS resolved b1").toBe("object");
 
     const load = syncBeforeTick(sentCommands(), "handleSimDay");
     // The sync must carry the post-mutation world, not a stale copy.
@@ -166,7 +166,7 @@ describe("V18 worker sync ordering — uiWorldRevision must beat TICK_DAY", () =
     const resolved = result.current.state.world!.competition.basho!.matches.find(
       (m) => m.boutId === "b1"
     );
-    expect(resolved?.result, "sanity: SIMULATE_BOUT resolved b1").toBeDefined();
+    expect(typeof resolved?.result, "sanity: SIMULATE_BOUT resolved b1").toBe("object");
 
     const load = syncBeforeTick(sentCommands(), "SIMULATE_BOUT + advanceDay");
     expect(load.world).toBe(result.current.state.world);

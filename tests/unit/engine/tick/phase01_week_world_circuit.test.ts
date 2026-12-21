@@ -31,8 +31,8 @@ describe("phase01_week_world_circuit", () => {
 
     expect(WorldCircuitService.applyStyleDrift).toHaveBeenCalledTimes(2);
     expect(impact.entities?.heyaUpdates?.size).toBe(2);
-    expect(impact.entities?.heyaUpdates?.get("h1")).toBeDefined();
-    expect(impact.entities?.heyaUpdates?.get("h2")).toBeDefined();
+    expect(typeof impact.entities?.heyaUpdates?.get("h1")).toBe("object");
+    expect(typeof impact.entities?.heyaUpdates?.get("h2")).toBe("object");
   });
 
   it("does not apply style drift if enableStyleDrift is false", () => {

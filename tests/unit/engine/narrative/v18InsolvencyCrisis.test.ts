@@ -58,10 +58,10 @@ describe("player financial_insolvency — canonical pendingCrisis path (V18-S7-2
     // shouldHaltAdvance, and resolveCrisis. `heya.activeCrisis` is the NPC
     // surface — writing the player's crisis there leaves it invisible.
     expect(
-      triggered.decisions.pendingCrisis,
+      typeof triggered.decisions.pendingCrisis,
       "player insolvency must surface via world.decisions.pendingCrisis — the only field " +
         "the CrisisModal gate, sim halt, and RESOLVE_CRISIS resolution all read"
-    ).toBeDefined();
+    ).toBe("object");
     expect(hasPendingCrisis(triggered)).toBe(true);
   });
 

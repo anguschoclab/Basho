@@ -276,7 +276,7 @@ describe("Yaocho — checkYaocho", () => {
         const event = (impact.events ?? []).find(
           (e) => (e.data as Record<string, unknown>)?.incident === "yaocho_detected"
         );
-        expect(event).toBeDefined();
+        expect(typeof event).toBe("object");
         break;
       }
     }

@@ -12979,7 +12979,7 @@
     },
     "tests/unit/engine/bout/kimariteClassifier.test.ts": {
       "assertionAny": 0,
-      "assertionNever": 6,
+      "assertionNever": 11,
       "assertionUnknown": 0,
       "unknownDoubleAssertion": 0,
       "anyParameter": 0,
@@ -12988,7 +12988,7 @@
       "anyTypeReference": 0,
       "tsExpectError": 0,
       "tsExpectErrorWithoutReason": 0,
-      "nonNullAssertion": 6,
+      "nonNullAssertion": 11,
       "positiveBareToHaveBeenCalled": 0,
       "negativeBareToHaveBeenCalled": 0,
       "cardinalityOnlyInvocation": 0,
@@ -12996,7 +12996,7 @@
       "invocationAnyMatcher": 0,
       "toBeDefined": 0,
       "toBeDefinedRedundantNarrowing": 0,
-      "expectCalls": 72,
+      "expectCalls": 84,
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },

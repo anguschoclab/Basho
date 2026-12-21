@@ -105,7 +105,7 @@ describe("boutResultApplier — dailyInjuryRiskOverrides consumption", () => {
     const impact = applyBoutResult(world, makeMatch(), result);
     const tc = impact.worldFields?.transientContext as
       { dailyInjuryRiskOverrides?: Record<string, number> } | undefined;
-    expect(tc?.dailyInjuryRiskOverrides).toBeDefined();
+    expect(typeof tc?.dailyInjuryRiskOverrides).toBe("object");
     expect(tc?.dailyInjuryRiskOverrides?.["west"]).toBeUndefined();
   });
 

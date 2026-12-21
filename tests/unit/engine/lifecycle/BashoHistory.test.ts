@@ -59,7 +59,7 @@ describe("BashoHistory - recordBashoHistory (Bug 1)", () => {
       { ginoSho: [], kantosho: [], shukunsho: [] },
       8
     );
-    expect(impact).toBeDefined();
+    expect(typeof impact).toBe("object");
   });
 
   it("Test 11.2: handles missing match.result gracefully", () => {

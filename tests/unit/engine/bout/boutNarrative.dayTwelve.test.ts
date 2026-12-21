@@ -258,7 +258,7 @@ describe("P3 — playoff_rematch + playoff_win recording", () => {
     const hl = (winnerRikishi.careerHighlights ?? []).find(
       (h) => h.type === "playoff_win" && h.opponent === loserId
     );
-    expect(hl).toBeDefined();
+    expect(typeof hl).toBe("object");
   });
 });
 

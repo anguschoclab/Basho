@@ -83,7 +83,7 @@ describe("runRetiredRikishiSummarization", () => {
     for (const id of ["r1", "r2", "r3"]) {
       const entry = resolved.historicalRikishi.get(id);
       expect((entry as RetiredRikishiSummary).isSummary).toBe(true);
-      expect((entry as RetiredRikishiSummary).yearlyAggregates).toBeDefined();
+      expect(typeof (entry as RetiredRikishiSummary).yearlyAggregates).toBe("object");
       expect("stats" in assertDefined(entry)).toBe(false); // No longer a full Rikishi
     }
   });
@@ -122,7 +122,7 @@ describe("runRetiredRikishiSummarization", () => {
     // The critical regression test: the OLD archival.ts wrote to world.rikishi
     // creating ghost entries. The new system must NOT do this.
     expect(resolved.rikishi.get("r1")).toBeUndefined();
-    expect(resolved.historicalRikishi.get("r1")).toBeDefined();
+    expect(typeof resolved.historicalRikishi.get("r1")).toBe("object");
   });
 
   it("conversion preserves id, shikona, heyaId, careerWins, careerLosses, retirementYear", () => {
@@ -156,7 +156,7 @@ describe("runRetiredRikishiSummarization", () => {
     world.historicalRikishi = new Map();
 
     const impact = runRetiredRikishiSummarization(world);
-    expect(impact).toBeDefined();
+    expect(typeof impact).toBe("object");
     // Should not crash
     const resolved = resolveImpacts(world, [impact]);
     expect(resolved.historicalRikishi.size).toBe(0);
@@ -167,7 +167,7 @@ describe("runRetiredRikishiSummarization", () => {
     world.historicalRikishi = malformedInput<Map<string, Rikishi>>(undefined, "world missing historicalRikishi — graceful early-return path");
 
     const impact = runRetiredRikishiSummarization(world);
-    expect(impact).toBeDefined();
+    expect(typeof impact).toBe("object");
     // Should not crash
   });
 

@@ -86,7 +86,6 @@ describe("engine.worker", () => {
 
   it("READY handshake carries the current worker protocol version", () => {
     const ready = bootEvents.find((e) => e.type === "READY");
-    expect(ready).toBeDefined();
     expect(ready).toMatchObject({ protocolVersion: WORKER_PROTOCOL_VERSION });
   });
 

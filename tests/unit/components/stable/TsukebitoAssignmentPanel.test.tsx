@@ -49,7 +49,7 @@ describe("TsukebitoPanel", () => {
 
   it("renders the panel", () => {
     render(<TsukebitoPanel projection={mockProjection} onSet={vi.fn()} onClear={vi.fn()} />);
-    expect(screen.getByTestId("tsukebito-panel")).toBeDefined();
+    expect(screen.queryByTestId("tsukebito-panel")).not.toBeNull();
   });
 
   it("renders current assignments", () => {
@@ -59,6 +59,6 @@ describe("TsukebitoPanel", () => {
 
   it("renders eligible juniors for assignment", () => {
     render(<TsukebitoPanel projection={mockProjection} onSet={vi.fn()} onClear={vi.fn()} />);
-    expect(screen.getByText("Junior Two")).toBeDefined();
+    expect(screen.queryByText("Junior Two")).not.toBeNull();
   });
 });

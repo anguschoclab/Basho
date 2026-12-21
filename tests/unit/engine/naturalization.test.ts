@@ -28,11 +28,7 @@ describe("checkNaturalizations", () => {
     expect(assertDefined(impact.events)[0].category).toEqual("career");
     expect(assertDefined(impact.events)[0].data.status).toEqual("naturalization");
 
-    expect(impact.entities).toBeDefined();
-    expect(impact.entities?.rikishiUpdates).toBeDefined();
-
     const updates = impact.entities?.rikishiUpdates?.get(rikishi.id);
-    expect(updates).toBeDefined();
     expect(updates?.nationality).toEqual("Japan");
   });
 
@@ -104,7 +100,6 @@ describe("checkNaturalizations", () => {
 
     const impact = checkNaturalizations(world);
 
-    expect(impact.events).toBeDefined();
     expect(impact.entities?.rikishiUpdates?.has(rikishi.id)).toBeTruthy();
   });
 });

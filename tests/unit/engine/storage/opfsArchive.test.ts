@@ -42,7 +42,7 @@ describe("Stable Lords: OPFS Archival System", () => {
       const boutsDir = await seasonDir.getDirectoryHandle("bouts");
       const fileHandle = await boutsDir.getFileHandle("b-123.json");
 
-      expect(fileHandle).toBeDefined();
+      expect(typeof fileHandle).toBe("object");
     });
 
     it("Test 2.2: archiveBoutLog() successfully writes stringified JSON", async () => {

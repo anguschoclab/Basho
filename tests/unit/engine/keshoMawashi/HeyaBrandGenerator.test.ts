@@ -123,7 +123,7 @@ describe("HeyaBrandGenerator", () => {
       const brand = brands.get(assertDefined(heya.brandIdentityId))!;
 
       expect(brand.createdAt.year).toBe(world.year);
-      expect(brand.createdAt.basho).toBeDefined();
+      expect(typeof brand.createdAt.basho).toBe("string");
     });
 
     it("generates deterministic brands for same seed", () => {

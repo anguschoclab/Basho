@@ -14,7 +14,7 @@ describe("Engine Restoration Verification", () => {
   });
 
   it("should initialize the talent pool", () => {
-    expect(world1.recruitment.talentPool).toBeDefined();
+    expect(typeof world1.recruitment.talentPool).toBe("object");
     // Genesis seeds the hidden reserves at creation so scouting launched in
     // the opening weeks has a pipeline to reveal — the first in-play refresh
     // still lands on the week-3 cadence.

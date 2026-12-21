@@ -75,7 +75,7 @@ describe("planDivisionCallups — dense-card performance", () => {
     });
     const elapsed = performance.now() - t0;
 
-    expect(plan).toBeDefined();
+    expect(typeof plan).toBe("object");
     // The pre-index shape cost ~1.5M comparisons (seconds on CI). One pass
     // over ~3.5k matches plus one roster scan is single-digit ms; the budget
     // stays generous enough to ignore machine noise while still failing any

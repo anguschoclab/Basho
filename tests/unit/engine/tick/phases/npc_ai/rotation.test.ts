@@ -255,7 +255,7 @@ describe("NPC AI rotation", () => {
       // Every priority should be present — skipped ones carry forward, processed ones get new values
       for (let i = 0; i < 43; i++) {
         const id = `npc_${String(i).padStart(2, "0")}`;
-        expect(scoutingMap[id]).toBeDefined();
+        expect(typeof scoutingMap[id]).toBe("string");
       }
     });
   });
@@ -307,7 +307,7 @@ describe("NPC AI rotation", () => {
       const impact = phase01_week_npc_ai(world);
       const resolved = resolveImpacts(world, [impact]);
       const untouched = resolved.heyas.get("npc_00");
-      expect(untouched).toBeDefined();
+      expect(typeof untouched).toBe("object");
       expect(untouched?.rikishiIds?.length ?? 0).toBe(35);
       // Nobody was released into retirement either.
       for (const id of rikishiIds) {

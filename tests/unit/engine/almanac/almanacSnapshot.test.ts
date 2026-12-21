@@ -109,6 +109,6 @@ describe("buildAlmanacSnapshot (enriched)", () => {
       },
     ];
     const snapshot = buildAlmanacSnapshot(world, movements);
-    expect(snapshot!.promotions[0].newRank).toBeDefined();
+    expect(snapshot!.promotions[0].newRank).toBe("sekiwake");
   });
 });

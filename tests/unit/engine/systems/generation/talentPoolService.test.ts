@@ -161,7 +161,6 @@ describe("materializeCandidateToRikishiInternal", () => {
 
     expect(rikishi?.personId).toBe(candidate.personId);
     const person = nextWorld.personIdentities?.get(candidate.personId);
-    expect(person).toBeDefined();
     expect(rikishi?.birthYear).toBe(person?.birthDate.year);
     expect(rikishi?.birthMonth).toBe(person?.birthDate.month);
     expect(rikishi?.birthDay).toBe(person?.birthDate.day);
@@ -216,7 +215,7 @@ describe("materializeCandidateToRikishiInternal", () => {
 
     // Candidate removal is expressed via the returned next-pool state
     expect(nextCandidates["cand-1"]).toBeUndefined();
-    expect(nextPools).toBeDefined();
+    expect(typeof nextPools).toBe("object");
 
     // Entity writes still resolve
     const nextWorld = resolveImpacts(world, [impact]);

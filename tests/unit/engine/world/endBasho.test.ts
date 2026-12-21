@@ -33,8 +33,8 @@ describe("endBasho (Bug 6 - duplicate onBashoEnded)", () => {
     // We can't easily verify the call count without mocking, but we can
     // verify endBasho returns a valid world state
     const result = endBasho(world);
-    expect(result).toBeDefined();
-    expect(result.competition.basho).toBeDefined();
+    expect(typeof result).toBe("object");
+    expect(typeof result.competition.basho).toBe("object");
   });
 
   it("Test 9.2: endBasho returns a world with basho results recorded", () => {
@@ -43,7 +43,7 @@ describe("endBasho (Bug 6 - duplicate onBashoEnded)", () => {
       cyclePhase: "active_basho",
     });
     const result = endBasho(world);
-    expect(result).toBeDefined();
+    expect(typeof result).toBe("object");
   });
 
   it("Test 9.3: endBasho handles missing currentBasho gracefully", () => {
@@ -59,6 +59,6 @@ describe("endBasho (Bug 6 - duplicate onBashoEnded)", () => {
       cyclePhase: "active_basho",
     });
     const result = endBasho(world);
-    expect(result.rikishi.get("r1")).toBeDefined();
+    expect(typeof result.rikishi.get("r1")).toBe("object");
   });
 });

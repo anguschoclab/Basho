@@ -117,7 +117,7 @@ describe("V18-O1 — mono-ii narrative outcome matches the recorded outcome", ()
 
       const monoiiLines = (result.pbpLines ?? []).filter((l) => l.phase === "mono_ii");
       expect(monoiiLines.length).toBeGreaterThan(0);
-      expect(result.monoiiOutcome).toBeDefined();
+      expect(["upheld", "reversed", "rematch", "azukari", "itamiwake"]).toContain(result.monoiiOutcome);
 
       const announced = announcedOutcome(monoiiLines[monoiiLines.length - 1].text);
       if (announced !== result.monoiiOutcome) {
@@ -159,7 +159,7 @@ describe("V18-O2 — mono-ii without a shimpan panel records no reversal", () =>
     applyGyojiOfficiation(world, result, MockFactory.createBasho({ day: 5 }), builder);
 
     const updatedPool = builder.build().worldFields?.gyojiPool as Gyoji[];
-    expect(result.monoiiOutcome).toBeDefined();
+    expect(["upheld", "reversed", "rematch", "azukari", "itamiwake"]).toContain(result.monoiiOutcome);
     expect(updatedPool[0].callsReversed).toBe(result.monoiiOutcome === "reversed" ? 1 : 0);
   });
 });

@@ -101,10 +101,10 @@ describe("L4.9: save/load integrity — serialization round-trip", () => {
     const serialized = SerializationService.serializeWorld(world);
     const json = JSON.stringify(serialized);
     const parsed = JSON.parse(json);
-    expect(parsed.rikishi).toBeDefined();
-    expect(parsed.heyas).toBeDefined();
     expect(typeof parsed.rikishi).toBe("object");
     expect(parsed.rikishi instanceof Map).toBe(false);
+    expect(typeof parsed.heyas).toBe("object");
+    expect(parsed.heyas instanceof Map).toBe(false);
   });
 });
 

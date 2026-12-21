@@ -23,7 +23,7 @@ describe("Selectors", () => {
 
       const active1 = getActiveRikishi(world);
       expect(active1.length).toBe(2);
-      expect(active1.find((r) => r.id === "r1")).toBeDefined();
+      expect(typeof active1.find((r) => r.id === "r1")).toBe("object");
       expect(active1.find((r) => r.id === "r2")).toBeUndefined();
 
       const active2 = getActiveRikishi(world);

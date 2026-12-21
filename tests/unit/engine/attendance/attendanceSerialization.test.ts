@@ -52,7 +52,6 @@ describe("attendance serialization round-trip", () => {
   it("preserves active basho attendance including immutable day entries", () => {
     const { world, basho } = worldWithAttendance();
     const serialized = SerializationService.serializeWorld(world);
-    expect(serialized.competition!.basho?.attendance).toBeDefined();
     expect(serialized.competition!.basho!.attendance!.days).toHaveLength(2);
     const restored = SerializationService.deserializeWorld(serialized);
     expect(restored.competition.basho?.attendance?.days).toHaveLength(2);

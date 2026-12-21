@@ -38,6 +38,6 @@ describe("error accountability consumes callsReversed", () => {
 describe("hereditary tate titles", () => {
   it("tate-gyōji carry a hereditary title", () => {
     const tate = generateGyoji("spec", "tate", 0) as Gyoji & { hereditaryTitle?: string };
-    expect(tate.hereditaryTitle).toBeDefined();
+    expect(typeof tate.hereditaryTitle).toBe("string");
   });
 });

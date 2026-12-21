@@ -48,7 +48,7 @@ describe("stats integrity (no NaN, no wipe)", () => {
     // The banzuke publisher must never clobber the stats object: weight,
     // achievements, experience and aggression have no business being touched.
     expect(next.stats.weight).toBe(140);
-    expect(next.stats.achievements).toBeDefined();
+    expect(typeof next.stats.achievements).toBe("object");
     expect(next.stats.experience).toBe(42);
     expect(next.stats.aggression).toBe(62);
     expect(next.stats.power).toBe(71);

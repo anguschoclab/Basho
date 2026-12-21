@@ -35,9 +35,8 @@ describe("Bug K: consolidateOyakataMemoryPure does not mutate input oyakata", ()
     // Original oyakata should NOT be mutated
     expect(oyakata.memory).toBe(originalMemory);
     // Result should be a new memory object
-    expect(result).toBeDefined();
+    expect(typeof result).toBe("object");
     expect(result).not.toBe(originalMemory);
-    expect(result.observations).toBeDefined();
     expect(Array.isArray(result.observations)).toBe(true);
   });
 

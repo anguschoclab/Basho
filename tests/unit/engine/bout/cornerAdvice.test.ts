@@ -41,7 +41,7 @@ describe("getAdvice", () => {
     const advice = getAdvice(ctx);
     expect(advice.length).toBeGreaterThanOrEqual(1);
     expect(advice[0].category).toBe("bout");
-    expect(advice[0].suggestedAction).toBeDefined();
+    expect(typeof advice[0].suggestedAction).toBe("string");
     expect(advice[0].reasoning.some((r) => r.includes("Opponent model"))).toBe(true);
   });
 

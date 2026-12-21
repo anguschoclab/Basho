@@ -119,7 +119,7 @@ describe("reaction lag (canon §8.1)", () => {
       PUSH_META,
       60
     );
-    expect(state.committedPosture).toBeDefined();
+    expect(typeof state.committedPosture).toBe("string");
     expect(adaptation.posture).not.toBe("none");
   });
 

@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
+import { assertDefined } from "@tests/helpers/assertions";
 import { applyWeeklyTraining, ensureHeyaTrainingState } from "@/engine/training/TrainingService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
@@ -97,8 +98,7 @@ describe("TrainingService.applyWeeklyTraining", () => {
     const impact = applyWeeklyTraining(world);
     const updated = resolveImpacts(world, [impact]);
 
-    const updatedPlayer = updated.rikishi.get("r-player")!;
-    expect(updatedPlayer).toBeDefined();
+    const updatedPlayer = assertDefined(updated.rikishi.get("r-player"), "player rikishi after training");
     const newPower = updatedPlayer.stats?.power ?? 50;
     expect(newPower).not.toBe(50);
   });
@@ -107,8 +107,7 @@ describe("TrainingService.applyWeeklyTraining", () => {
     const impact = applyWeeklyTraining(world);
     const updated = resolveImpacts(world, [impact]);
 
-    const updatedNpc = updated.rikishi.get("r-npc")!;
-    expect(updatedNpc).toBeDefined();
+    const updatedNpc = assertDefined(updated.rikishi.get("r-npc"), "npc rikishi after training");
     const newPower = updatedNpc.stats?.power ?? 50;
     expect(newPower).not.toBe(50);
   });

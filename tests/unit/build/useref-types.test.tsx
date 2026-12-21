@@ -9,7 +9,7 @@ describe("useRef types (React 19)", () => {
       return <div ref={ref} data-testid="target" />;
     }
     const { container } = render(<TestComp />);
-    expect(container.querySelector('[data-testid="target"]')).toBeDefined();
+    expect(container.querySelector('[data-testid="target"]')).not.toBeNull();
   });
 
   it("useRef(0) creates a mutable ref for numbers", () => {

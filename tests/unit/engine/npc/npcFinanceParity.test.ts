@@ -62,7 +62,7 @@ describe("NPC Finance Style Parity", () => {
     const purchaseEvent = (impact.events || []).find(
       (e) => e.data.action === "buy_myoseki" || e.type === "FINANCIAL_ALERT"
     );
-    expect(purchaseEvent).toBeDefined();
+    expect(typeof purchaseEvent).toBe("object");
 
     // The buyer should have spent money (funds updated)
     const heyaUpdate = impact.entities?.heyaUpdates?.get(mockHeya.id);

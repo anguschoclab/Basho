@@ -274,7 +274,6 @@ describe("phase01_week_health — injury event severity threading", () => {
       const injuryEvent = impact.events?.find(
         (e) => e.type === "LIFECYCLE_EVENT" && e.data?.status === "injury"
       );
-      expect(injuryEvent).toBeDefined();
       expect(injuryEvent!.data?.severity).toBe(c.expected);
 
       vi.restoreAllMocks();

@@ -78,7 +78,7 @@ describe("Cold-storage archive: archiveFullRikishiRecord / retrieveFullRikishiRe
     const specificDir = await rikishiDir.getDirectoryHandle("r-path-test");
     const fileHandle = await specificDir.getFileHandle("full_record.json");
 
-    expect(fileHandle).toBeDefined();
+    expect(typeof fileHandle).toBe("object");
     const file = await fileHandle.getFile();
     const content = await file.text();
     const parsed = JSON.parse(content);

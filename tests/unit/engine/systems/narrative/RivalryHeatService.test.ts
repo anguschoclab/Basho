@@ -89,10 +89,10 @@ describe("RivalryHeatService.applyBoutToPairState", () => {
     expect(next.heat).toBeGreaterThan(0);
     expect(next.closeness).toBeGreaterThan(0);
     expect(next.spite).toBeGreaterThan(0);
-    expect(next.triggers.close_finish).toBeDefined();
-    expect(next.triggers.upset).toBeDefined();
-    expect(next.triggers.kinboshi).toBeDefined();
-    expect(next.triggers.title_stakes).toBeDefined();
+    expect(typeof next.triggers.close_finish).toBe("number");
+    expect(typeof next.triggers.upset).toBe("number");
+    expect(typeof next.triggers.kinboshi).toBe("number");
+    expect(typeof next.triggers.title_stakes).toBe("number");
   });
 });
 

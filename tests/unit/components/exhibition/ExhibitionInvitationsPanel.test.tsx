@@ -24,7 +24,7 @@ describe("ExhibitionInvitationsPanel", () => {
         onDecline={vi.fn()}
       />
     );
-    expect(screen.getByText("No pending exhibition invitations.")).toBeDefined();
+    expect(screen.queryByText("No pending exhibition invitations.")).not.toBeNull();
   });
 
   it("renders invitation rows when invitations exist", () => {
@@ -45,9 +45,9 @@ describe("ExhibitionInvitationsPanel", () => {
         onDecline={vi.fn()}
       />
     );
-    expect(screen.getByTestId("exhibition-invitations-panel")).toBeDefined();
-    expect(screen.getByTestId("invitation-row-ex1")).toBeDefined();
-    expect(screen.getByText("Mongolia")).toBeDefined();
+    expect(screen.queryByTestId("exhibition-invitations-panel")).not.toBeNull();
+    expect(screen.queryByTestId("invitation-row-ex1")).not.toBeNull();
+    expect(screen.queryByText("Mongolia")).not.toBeNull();
   });
 
   it("calls onAccept when accept button is clicked", () => {

@@ -46,7 +46,7 @@ describe("foreign candidate potential floor", () => {
     const floor = PA_BY_RANK.maegashira.mean;
     for (const c of foreignPool()) {
       const ps = c.potentialStats;
-      expect(ps).toBeDefined();
+      expect(typeof ps).toBe("object");
       for (const key of PA_KEYS) {
         const value = ps?.[key] ?? -1;
         expect(

@@ -292,7 +292,7 @@ describe("Content-Security-Policy", () => {
     });
 
     const csp = captured?.["Content-Security-Policy"]?.[0];
-    expect(csp).toBeDefined();
+    expect(typeof csp).toBe("string");
     expect(csp).not.toContain("unsafe-inline");
     expect(csp).toContain("style-src 'self' 'nonce-");
     // The nonce embedded in the CSP must match what the preload will expose.

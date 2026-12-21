@@ -136,7 +136,7 @@ describe("matchmaking.test.ts — Phase 2 (Days 8–14)", () => {
       (p) =>
         (p.eastId === r1.id && p.westId === r2.id) || (p.eastId === r2.id && p.westId === r1.id)
     );
-    expect(r1r2Pair).toBeDefined();
+    expect(typeof r1r2Pair).toBe("object");
   });
 
   it("pulls up highest-ranked from lower bucket on day 10 when bucket is odd", () => {

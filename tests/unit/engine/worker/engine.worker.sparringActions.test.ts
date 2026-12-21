@@ -113,7 +113,6 @@ describe("engine.worker — ADD_SPARRING_PAIR / REMOVE_SPARRING_PAIR", () => {
     // makePairKey sorts IDs and joins with |
     const pairs = assertDefined(sparringState).pairs;
     const pair = pairs["r1|r2"];
-    expect(pair).toBeDefined();
     expect(pair.aId).toBe("r1");
     expect(pair.bId).toBe("r2");
     expect(pair.establishedWeek).toBe(5); // currentWorld.week

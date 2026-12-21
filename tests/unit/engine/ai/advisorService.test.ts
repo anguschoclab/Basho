@@ -16,7 +16,7 @@ describe("generateRecommendations", () => {
     world.heyas.set(PLAYER_HEYA_ID, heya);
     const recs = generateRecommendations(world);
     const financeRec = recs.find((r) => r.category === "finance" && r.priority === "critical");
-    expect(financeRec).toBeDefined();
+    expect(typeof financeRec).toBe("object");
   });
 
   it("warns about an undermanned roster", () => {

@@ -145,19 +145,16 @@ describe("routes lazy loading — Suspense fallback for MainMenu, NewGameWizard,
 
   it("MainMenu route uses a function component (not a direct component reference)", () => {
     const route = router.routesById["/main-menu"]
-    expect(route).toBeDefined();
     expect(typeof route.options.component).toBe("function");
   });
 
   it("NewGameWizard route uses a function component (not a direct component reference)", () => {
     const route = router.routesById["/new-game"]
-    expect(route).toBeDefined();
     expect(typeof route.options.component).toBe("function");
   });
 
   it("Dashboard route uses a function component (not a direct component reference)", () => {
     const route = router.routesById["/dashboard"]
-    expect(route).toBeDefined();
     expect(typeof route.options.component).toBe("function");
   });
 

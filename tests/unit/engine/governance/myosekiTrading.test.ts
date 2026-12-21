@@ -203,7 +203,6 @@ describe("Merit issuance fallback", () => {
   it("findAvailableStock returns an available stock when one exists", () => {
     const market = makeMarket();
     const available = findAvailableStock(market);
-    expect(available).toBeDefined();
     expect(assertDefined(available).status).toBe("available");
   });
 

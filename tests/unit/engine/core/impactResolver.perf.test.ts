@@ -46,8 +46,6 @@ describe("P2.7: ImpactResolver batched resolution", () => {
 
     const result = resolveImpacts(world, [impact]);
 
-    expect(result.heyas).toBeDefined();
-    expect(result.rikishi).toBeDefined();
     expect(result.dayIndexGlobal).toBe(99);
   });
 });

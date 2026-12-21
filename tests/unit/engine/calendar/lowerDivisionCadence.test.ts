@@ -90,9 +90,9 @@ describe("lower-division 7-bout cadence", () => {
       // pairing. Two Ms callups MAY face each other on the juryo card; the
       // tag marks it legitimate.
       expect(
-        m.crossDivisionCallupId,
+        typeof m.crossDivisionCallupId,
         `lower-division bout ${m.boutId} on day 2 lacks callup tag`
-      ).toBeDefined();
+      ).toBe("string");
     }
   });
 
