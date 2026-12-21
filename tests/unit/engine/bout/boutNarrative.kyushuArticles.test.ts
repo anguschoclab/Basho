@@ -7,7 +7,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult, makeBoutWorld } from "@tests/helpers/boutTestHelpers";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { BashoName, BashoState, BoutResult } from "@/engine/types/basho";

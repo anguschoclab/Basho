@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MentorshipService, checkMentorMenteeBout } from "@/engine/training/MentorshipService";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 
 describe("MentorshipService.canMentor", () => {
   it("returns true for a sekitori mentor and non-sekitori apprentice in the same heya", () => {
@@ -57,21 +57,21 @@ describe("MentorshipService.canMentor", () => {
 
 describe("MentorshipService.calculateTechniqueBleed", () => {
   it("returns 0 when the technique gap is below the bleed threshold", () => {
-    const mentor = mockRikishi("mentor", { technique: 50 });
-    const apprentice = mockRikishi("apprentice", { technique: 45 });
+    const mentor = mockRikishi("mentor", { stats: { technique: 50 },});
+    const apprentice = mockRikishi("apprentice", { stats: { technique: 45 },});
     expect(MentorshipService.calculateTechniqueBleed(mentor, apprentice)).toBe(0);
   });
 
   it("returns floor(gap * BLEED_SCALE) for moderate gaps", () => {
-    const mentor = mockRikishi("mentor", { technique: 70 });
-    const apprentice = mockRikishi("apprentice", { technique: 50 });
+    const mentor = mockRikishi("mentor", { stats: { technique: 70 },});
+    const apprentice = mockRikishi("apprentice", { stats: { technique: 50 },});
     // gap = 20, 20 * 0.06 = 1.2 -> floor = 1
     expect(MentorshipService.calculateTechniqueBleed(mentor, apprentice)).toBe(1);
   });
 
   it("caps bleed at MENTORSHIP_MAX_BLEED", () => {
-    const mentor = mockRikishi("mentor", { technique: 100 });
-    const apprentice = mockRikishi("apprentice", { technique: 0 });
+    const mentor = mockRikishi("mentor", { stats: { technique: 100 },});
+    const apprentice = mockRikishi("apprentice", { stats: { technique: 0 },});
     // gap = 100, 100 * 0.06 = 6 -> cap at 3
     expect(MentorshipService.calculateTechniqueBleed(mentor, apprentice)).toBe(3);
   });
@@ -85,17 +85,19 @@ describe("MentorshipService.calculateAdaptabilityPenalty", () => {
   });
 
   it("returns 0 when the technique gap is below the threshold", () => {
-    const mentor = mockRikishi("mentor", { technique: 55 });
-    const apprentice = mockRikishi("apprentice", { technique: 50 });
+    const mentor = mockRikishi("mentor", { stats: { technique: 55 },});
+    const apprentice = mockRikishi("apprentice", { stats: { technique: 50 },});
     expect(MentorshipService.calculateAdaptabilityPenalty(mentor, apprentice)).toBe(0);
   });
 
   it("returns -1 when the pair is eligible and the gap is large enough", () => {
-    const mentor = mockRikishi("mentor", { rank: "maegashira", heyaId: "h1", technique: 70 });
+    const mentor = mockRikishi("mentor", { rank: "maegashira", heyaId: "h1", stats: { technique: 70 },});
     const apprentice = mockRikishi("apprentice", {
       rank: "makushita",
       heyaId: "h1",
-      technique: 50,
+      stats: {
+        technique: 50,
+      },
     });
     expect(MentorshipService.calculateAdaptabilityPenalty(mentor, apprentice)).toBe(-1);
   });

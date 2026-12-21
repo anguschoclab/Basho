@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { resolveBout, simulateBout } from "@/engine/bout/boutResolver";
-import { mockRikishi, makeMockBasho, makeMockWorld } from "@tests/unit/engine/utils";
+import { makeMockBasho, makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { BoutContext } from "@/engine/bout/boutPhysics";
 import type { SponsorPool, Sponsor } from "@/engine/types/sponsors";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
@@ -99,13 +100,15 @@ describe("resolveBout — fusensho (walkover)", () => {
 describe("resolveBout — henka momentum penalty", () => {
   it("winner's momentum decreases after successful henka", () => {
     const east = mockRikishi("r-east", {
-      power: 50,
-      speed: 90,
-      technique: 80,
-      balance: 70,
       momentum: 70,
+      stats: {
+        power: 50,
+        speed: 90,
+        technique: 80,
+        balance: 70,
+      },
     });
-    const west = mockRikishi("r-west", { power: 80, speed: 40, balance: 50, momentum: 70 });
+    const west = mockRikishi("r-west", { momentum: 70, stats: { power: 80, speed: 40, balance: 50 },});
     const basho = makeMockBasho({ year: 2025 }); // fixed seed for deterministic momentum outcome
     const ctx = makeBoutContext({ playerSide: "east", playerTactic: "HENKA" });
 
@@ -135,13 +138,15 @@ describe("resolveBout — henka momentum penalty", () => {
 
   it("momentum penalty does not drop below 0", () => {
     const east = mockRikishi("r-east", {
-      power: 50,
-      speed: 95,
-      technique: 90,
-      balance: 80,
       momentum: 5,
+      stats: {
+        power: 50,
+        speed: 95,
+        technique: 90,
+        balance: 80,
+      },
     });
-    const west = mockRikishi("r-west", { power: 60, speed: 30, balance: 40, momentum: 50 });
+    const west = mockRikishi("r-west", { momentum: 50, stats: { power: 60, speed: 30, balance: 40 },});
     const basho = makeMockBasho();
     const ctx = makeBoutContext({ playerSide: "east", playerTactic: "HENKA" });
 
@@ -171,8 +176,8 @@ describe("resolveBout — henka momentum penalty", () => {
 
 describe("simulateBout", () => {
   it("returns a valid result for two healthy rikishi", () => {
-    const east = mockRikishi("r-east", { power: 70 });
-    const west = mockRikishi("r-west", { power: 65 });
+    const east = mockRikishi("r-east", { stats: { power: 70 },});
+    const west = mockRikishi("r-west", { stats: { power: 65 },});
 
     const { result } = simulateBout(east, west, "test-seed");
 

@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { scheduleDivisionDay } from "@/engine/calendar/schedule";
 import { getTotalBashodays, needsScheduleForDay } from "@/engine/calendar/scheduleHelpers";
-import { mockRikishi, makeMockBasho, makeMockWorld } from "@tests/unit/engine/utils";
+import { makeMockBasho, makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { BashoState } from "@/engine/types/basho";
 
 // ---------------------------------------------------------------------------

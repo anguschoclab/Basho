@@ -5,7 +5,8 @@ import { deliberateBanzukeMovement } from "@/engine/banzuke/banzukeCommittee";
 import { rngFromSeed } from "@/engine/core/rng";
 import { tickRikishiRecovery } from "@/engine/health/RecoveryService";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { mockRikishi, makeMockWorld } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { MOMENTUM_NARRATIVE_THRESHOLD } from "@/constants/engine/generation";
 import type { BoutResult, BashoName } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
@@ -460,6 +461,10 @@ describe("Holistic System Alignment — 10 Gaps", () => {
         warningKeywords.some((kw) => l.text.toLowerCase().includes(kw))
       );
       expect(warningLines.length).toBeGreaterThan(0);
+      // Structural counterpart: moderate severity emits the warning line in
+      // addition to the assessment line — strictly more injury-tagged lines
+      // than the minor case's single assessment line.
+      expect(injuryLines.length).toBeGreaterThanOrEqual(2);
       expect(warningLines.some((l) => !hasMissingTokens(l.text))).toBe(true);
     });
 
@@ -520,7 +525,11 @@ describe("Holistic System Alignment — 10 Gaps", () => {
       const warningLines = injuryLines.filter((l) =>
         warningKeywords.some((kw) => l.text.toLowerCase().includes(kw))
       );
-      expect(warningLines.length).toBe(0);
+      // Structural assertion, RNG- and template-independent: a minor injury
+      // produces exactly the assessment line — the kyujo-warning line is only
+      // emitted for moderate/serious severity. (Keyword scanning over-matches
+      // the benign "Medical staff check" assessment variant.)
+      expect(injuryLines.length).toBe(1);
     });
   });
 });

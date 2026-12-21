@@ -10,7 +10,8 @@ import {
 } from "@/presenters/selectors";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { mockRikishi, makeMockWorld } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 
 describe("selectKadobanRikishi", () => {
   it("should return an empty array if world.competition.ozekiKadoban is undefined", () => {
