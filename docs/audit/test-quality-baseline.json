@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "scope": {
     "root": "tests",
-    "fileCount": 1406
+    "fileCount": 1407
   },
   "totals": {
     "assertionAny": 0,
@@ -23,7 +23,7 @@
     "invocationAnyMatcher": 17,
     "toBeDefined": 574,
     "toBeDefinedRedundantNarrowing": 3,
-    "expectCalls": 19386,
+    "expectCalls": 19413,
     "soleToBeDefinedFile": 0,
     "localFactoryDefinitions": 218
   },
@@ -29468,6 +29468,29 @@
       "soleToBeDefinedFile": 0,
       "localFactoryDefinitions": 0
     },
+    "tests/unit/meta/invocationAssertions.test.ts": {
+      "assertionAny": 0,
+      "assertionNever": 0,
+      "assertionUnknown": 0,
+      "unknownDoubleAssertion": 0,
+      "anyParameter": 0,
+      "anyVariableOrProperty": 0,
+      "anyReturn": 0,
+      "anyTypeReference": 0,
+      "tsExpectError": 0,
+      "tsExpectErrorWithoutReason": 0,
+      "nonNullAssertion": 0,
+      "positiveBareToHaveBeenCalled": 0,
+      "negativeBareToHaveBeenCalled": 0,
+      "cardinalityOnlyInvocation": 0,
+      "argumentCheckedInvocation": 0,
+      "invocationAnyMatcher": 0,
+      "toBeDefined": 0,
+      "toBeDefinedRedundantNarrowing": 0,
+      "expectCalls": 27,
+      "soleToBeDefinedFile": 0,
+      "localFactoryDefinitions": 0
+    },
     "tests/unit/meta/noSubprocessInUnitTests.test.ts": {
       "assertionAny": 0,
       "assertionNever": 0,
@@ -32367,5 +32390,5 @@
       "localFactoryDefinitions": 0
     }
   },
-  "generatedAt": "2026-12-21T11:54:02.047Z"
+  "generatedAt": "2026-12-21T12:01:05.410Z"
 }

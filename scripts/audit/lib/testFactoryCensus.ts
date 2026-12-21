@@ -149,8 +149,12 @@ function overridesShape(
 export function censusFactorySource(source: string, fileName = "inline.test.ts"): FileFactoryCensus {
   const scriptKind = fileName.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
   const sf = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, scriptKind);
-  if (sf.parseDiagnostics.length > 0) {
-    const first = sf.parseDiagnostics[0];
+  // parseDiagnostics is populated at runtime by createSourceFile but is not
+  // part of the public SourceFile type surface in modern TypeScript.
+  const parseDiagnostics = (sf as unknown as { parseDiagnostics: readonly ts.Diagnostic[] })
+    .parseDiagnostics;
+  if (parseDiagnostics.length > 0) {
+    const first = parseDiagnostics[0];
     throw new Error(
       `testFactoryCensus: unparseable input ${fileName}: ${ts.flattenDiagnosticMessageText(first.messageText, " ")}`,
     );

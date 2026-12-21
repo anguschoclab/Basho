@@ -1,0 +1,175 @@
+import { describe, expect, it } from "vitest";
+import { extractInvocationAssertions } from "../../../scripts/audit/lib/invocationAssertions";
+
+describe("invocationAssertions extractor fixtures", () => {
+  it("reports file, line, matcher form, polarity, and callee expression", () => {
+    const report = extractInvocationAssertions(
+      `
+      it("does not write on failure", () => {
+        expect(writeSpy).not.toHaveBeenCalled();
+      });
+      `,
+      "tests/unit/example.test.ts",
+    );
+
+    expect(report.occurrences).toHaveLength(1);
+    const occ = report.occurrences[0];
+    expect(occ.file).toBe("tests/unit/example.test.ts");
+    expect(occ.line).toBeGreaterThan(1);
+    expect(occ.matcher).toBe("toHaveBeenCalled");
+    expect(occ.negative).toBe(true);
+    expect(occ.calleeText).toBe("writeSpy");
+    expect(occ.testName).toBe("does not write on failure");
+  });
+
+  it("captures cardinality-only invocations distinctly from negative-bare", () => {
+    const report = extractInvocationAssertions(
+      `
+      it("writes exactly twice", () => {
+        expect(writeSpy).toHaveBeenCalledTimes(2);
+      });
+      `,
+      "tests/unit/example.test.ts",
+    );
+
+    expect(report.occurrences).toHaveLength(1);
+    expect(report.occurrences[0].form).toBe("cardinality-only");
+    const negative = extractInvocationAssertions(
+      `it("x", () => { expect(s).not.toHaveBeenCalled(); });`,
+      "tests/unit/example.test.ts",
+    );
+    expect(negative.occurrences[0].form).toBe("negative-bare");
+  });
+
+  it("extracts sibling assertions within the same logical test block only", () => {
+    const report = extractInvocationAssertions(
+      `
+      it("first test", () => {
+        expect(writeSpy).not.toHaveBeenCalled();
+        expect(state.funds).toBe(100);
+        expect(otherSpy).toHaveBeenCalledWith("exact");
+      });
+      it("second test", () => {
+        expect(unrelatedSpy).toHaveBeenCalled();
+      });
+      `,
+      "tests/unit/example.test.ts",
+    );
+
+    const occ = report.occurrences[0];
+    expect(occ.siblingMatchers.length).toBe(2);
+    const names = occ.siblingMatchers.map((s) => s.matcher);
+    expect(names).toContain("toBe");
+    expect(names).toContain("toHaveBeenCalledWith");
+    expect(names).not.toContain("toHaveBeenCalled");
+  });
+
+  it("classifies companion evidence: exact-args, positive control, and wrong-target control", () => {
+    const withExactArgs = extractInvocationAssertions(
+      `
+      it("writes exactly", () => {
+        expect(writeSpy).not.toHaveBeenCalled();
+        expect(writeSpy).toHaveBeenCalledTimes(0);
+        expect(readSpy).toHaveBeenCalledWith("exact-path");
+      });
+      `,
+      "tests/unit/example.test.ts",
+    );
+    const occ = withExactArgs.occurrences[0];
+    expect(occ.companions.positiveControl).toBe(true);
+
+    const wrongTarget = extractInvocationAssertions(
+      `
+      it("targets the right spy", () => {
+        expect(femaleSpy).not.toHaveBeenCalled();
+        expect(maleSpy).toHaveBeenCalled();
+      });
+      `,
+      "tests/unit/example.test.ts",
+    );
+    expect(wrongTarget.occurrences[0].companions.positiveControl).toBe(true);
+
+    const alone = extractInvocationAssertions(
+      `
+      it("bare negative", () => {
+        expect(writeSpy).not.toHaveBeenCalled();
+      });
+      `,
+      "tests/unit/example.test.ts",
+    );
+    expect(alone.occurrences[0].companions.positiveControl).toBe(false);
+    expect(alone.occurrences[0].companions.siblingAssertionCount).toBe(0);
+  });
+
+  it("detects state-diff companion evidence from non-mock sibling assertions", () => {
+    const report = extractInvocationAssertions(
+      `
+      it("state unchanged on rejection", () => {
+        const result = dispatch(bad);
+        expect(result).toBe(false);
+        expect(world.funds).toBe(before);
+        expect(writeSpy).not.toHaveBeenCalled();
+      });
+      `,
+      "tests/unit/example.test.ts",
+    );
+
+    const occ = report.occurrences[0];
+    expect(occ.companions.stateEvidence).toBe(true);
+  });
+
+  it("flags expect.any and expect.anything inside invocation assertion arguments", () => {
+    const report = extractInvocationAssertions(
+      `
+      it("weak seam", () => {
+        expect(writeSpy).toHaveBeenCalledWith(expect.any(Object));
+      });
+      `,
+      "tests/unit/example.test.ts",
+    );
+
+    expect(report.anyMatcherOccurrences).toHaveLength(1);
+    expect(report.anyMatcherOccurrences[0].matcher).toBe("toHaveBeenCalledWith");
+    expect(report.anyMatcherOccurrences[0].line).toBeGreaterThan(1);
+  });
+
+  it("records parameterized test structure for it.each enclosures", () => {
+    const report = extractInvocationAssertions(
+      `
+      it.each(["a", "b"])("rejects %s", (bad) => {
+        expect(writeSpy).not.toHaveBeenCalled();
+      });
+      `,
+      "tests/unit/example.test.ts",
+    );
+
+    expect(report.occurrences[0].parameterized).toBe(true);
+    expect(report.occurrences[0].testName).toContain("rejects");
+  });
+
+  it("does not report argument-checked invocations as weak occurrences", () => {
+    const report = extractInvocationAssertions(
+      `
+      it("strong seam", () => {
+        expect(writeSpy).toHaveBeenCalledWith("exact", 42);
+        expect(writeSpy).toHaveBeenCalledTimes(2);
+      });
+      `,
+      "tests/unit/example.test.ts",
+    );
+
+    // only the cardinality one is a weak-form occurrence
+    expect(report.occurrences).toHaveLength(1);
+    expect(report.occurrences[0].matcher).toBe("toHaveBeenCalledTimes");
+  });
+
+  it("produces deterministic ordering across runs", () => {
+    const source = `
+      it("b", () => { expect(s2).not.toHaveBeenCalled(); });
+      it("a", () => { expect(s1).toHaveBeenCalledTimes(1); });
+      `;
+    const first = extractInvocationAssertions(source, "tests/unit/example.test.ts");
+    const second = extractInvocationAssertions(source, "tests/unit/example.test.ts");
+    expect(JSON.stringify(first)).toBe(JSON.stringify(second));
+  });
+});
