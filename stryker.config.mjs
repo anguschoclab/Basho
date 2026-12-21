@@ -25,7 +25,12 @@ export default {
   // never surfaces (different compiler surface). Evaluated separately.
   checkers: [],
   tsconfigFile: "tsconfig.json",
-  reporters: ["json", "progress", "clear-text"],
+  reporters: ["json", "html", "progress", "clear-text"],
+  htmlReporter: {
+    fileName: "reports/mutation/mutation-report.html",
+  },
+  incremental: true,
+  incrementalFile: "reports/mutation/mutation-incremental.json",
   jsonReporter: {
     fileName: "reports/mutation/mutation-report.json",
   },

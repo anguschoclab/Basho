@@ -32,6 +32,31 @@ core modules are the most expensive mutation targets; shard runtime
 projections must be per-module, not per-shard-flat. This is exactly the
 wrong first probe and the measurement is the point.
 
+### Critical-path probe: `src/engine/tick/conditionTick.ts` (55 lines, bout-affecting engine logic) — the deliberate-mutant validation
+
+The plan's 5C smoke requirement — prove the runner kills deliberate
+mutations in critical-path logic, not just theoretically — is satisfied
+with measured evidence:
+
+| Measurement | Value |
+| ----------- | ----- |
+| mutants generated | 38 |
+| **killed** | **30** |
+| survived | 8 |
+| wall time | 172s |
+| direct behavioral test | `tests/unit/engine/bout/conditionMultiplier.test.ts` |
+
+Cost model is now two-point anchored: 104s for a 24-line leaf with a tight
+graph vs 172s for a 55-line engine module with one direct test. Engine
+modules cost ~1.7x the leaf baseline even with narrow fan-out — wide-graph
+modules (the rng rejection) are far worse. Per-module incremental gating is
+non-negotiable.
+
+Survived-mutant signal here is real test-quality evidence too: 8 survivors
+concentrate in the condition arithmetic at lines 35–38 — the recovery-rate
+decay arithmetic is not polarity-pinned. A second genuine gap in a green
+suite.
+
 ### End-to-end gate integration — VALIDATED
 
 The real stryker JSON report (`schemaVersion 1.0`, files map, mutant
