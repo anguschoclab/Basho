@@ -102,7 +102,7 @@ describe("phase06_narrative — narrative agent surfacing", () => {
     const narrativeEvents = impact.events?.filter((e) => e.category === "narrative") ?? [];
     expect(narrativeEvents.length).toBeGreaterThan(0);
     const awardEvent = narrativeEvents.find((e) => e.type === "AWARD_CONFERRED");
-    expect(awardEvent).toBeDefined();
+    expect(typeof awardEvent).toBe("object");
   });
 
   it("kinboshi keyBout in last basho → event logged", () => {
@@ -159,7 +159,7 @@ describe("phase06_narrative — narrative agent surfacing", () => {
     const narrativeEvents = impact.events?.filter((e) => e.category === "narrative") ?? [];
     // The agent should trigger a retirement_ceremony event
     const retirementEvent = narrativeEvents.find((e) => e.type === "RETIREMENT_ANNOUNCED");
-    expect(retirementEvent).toBeDefined();
+    expect(typeof retirementEvent).toBe("object");
   });
 
   it("no achievements → no narrative event", () => {
@@ -208,7 +208,7 @@ describe("phase06_narrative — narrative agent surfacing", () => {
     const impact = phase06_narrative(world);
     const narrativeEvents = impact.events?.filter((e) => e.category === "narrative") ?? [];
     const spotlightEvent = narrativeEvents.find((e) => e.type === "NARRATIVE_STRATEGY_SHIFT");
-    expect(spotlightEvent).toBeDefined();
+    expect(typeof spotlightEvent).toBe("object");
   });
 
   it("all narrative events resolve without [MISSING:] tokens", () => {

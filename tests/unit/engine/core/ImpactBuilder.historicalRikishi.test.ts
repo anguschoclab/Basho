@@ -31,7 +31,6 @@ describe("updateHistoricalRikishi (ImpactBuilder + ImpactResolver)", () => {
     const resolved = resolveImpacts(world, [impact]);
 
     const entry = resolved.historicalRikishi.get("r-2") as RetiredRikishiSummary;
-    expect(entry).toBeDefined();
     expect(entry.careerWins).toBe(250);
     expect(entry.isSummary).toBe(true);
   });
@@ -49,7 +48,7 @@ describe("updateHistoricalRikishi (ImpactBuilder + ImpactResolver)", () => {
 
     // Critical regression test: old archival.ts wrote to world.rikishi
     expect(resolved.rikishi.get("r-ghost-test")).toBeUndefined();
-    expect(resolved.historicalRikishi.get("r-ghost-test")).toBeDefined();
+    expect(typeof resolved.historicalRikishi.get("r-ghost-test")).toBe("object");
   });
 
   it("merges with existing historicalRikishi entries", () => {
@@ -63,9 +62,8 @@ describe("updateHistoricalRikishi (ImpactBuilder + ImpactResolver)", () => {
     const resolved = resolveImpacts(world, [impact]);
 
     // Existing entry should be preserved
-    expect(resolved.historicalRikishi.get("r-existing")).toBeDefined();
+    expect(typeof resolved.historicalRikishi.get("r-existing")).toBe("object");
     // New entry should be added
-    expect(resolved.historicalRikishi.get("r-new")).toBeDefined();
     expect((resolved.historicalRikishi.get("r-new") as RetiredRikishiSummary).careerWins).toBe(200);
   });
 });

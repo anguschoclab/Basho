@@ -162,9 +162,8 @@ describe("boutResultApplier", () => {
 
       const impact = applyBoutResult(world as WorldState, match, result);
 
-      expect(impact.entities?.rikishiUpdates).toBeDefined();
       const rikishiUpdates = impact.entities?.rikishiUpdates;
-      expect(rikishiUpdates).toBeDefined();
+      expect(rikishiUpdates).toBeInstanceOf(Map);
       const eastUpdate = rikishiUpdates?.get("east");
       expect(eastUpdate?.careerWins).toBe(101); // 100 + 1
     });
@@ -180,7 +179,7 @@ describe("boutResultApplier", () => {
       const impact = applyBoutResult(world as WorldState, match, result);
 
       const rikishiUpdates = impact.entities?.rikishiUpdates;
-      expect(rikishiUpdates).toBeDefined();
+      expect(rikishiUpdates).toBeInstanceOf(Map);
       const westUpdate = rikishiUpdates?.get("west");
       expect(westUpdate?.careerLosses).toBe(71); // 70 + 1
     });
@@ -198,7 +197,7 @@ describe("boutResultApplier", () => {
       const impact = applyBoutResult(world as WorldState, match, result);
 
       const rikishiUpdates = impact.entities?.rikishiUpdates;
-      expect(rikishiUpdates).toBeDefined();
+      expect(rikishiUpdates).toBeInstanceOf(Map);
       const eastUpdate = rikishiUpdates?.get("east");
       expect(eastUpdate?.makuuchiWins).toBe(11); // 10 + 1
     });
@@ -226,7 +225,7 @@ describe("boutResultApplier", () => {
       const impact = applyBoutResult(world as WorldState, match, result);
 
       const rikishiUpdates = impact.entities?.rikishiUpdates;
-      expect(rikishiUpdates).toBeDefined();
+      expect(rikishiUpdates).toBeInstanceOf(Map);
       const eastUpdate = rikishiUpdates?.get("east");
       expect(eastUpdate?.makuuchiWins).toBeUndefined(); // Should not update makuuchiWins
     });
@@ -248,7 +247,7 @@ describe("boutResultApplier", () => {
       const impact = applyBoutResult(world as WorldState, match, result);
 
       const rikishiUpdates = impact.entities?.rikishiUpdates;
-      expect(rikishiUpdates).toBeDefined();
+      expect(rikishiUpdates).toBeInstanceOf(Map);
       const eastUpdate = rikishiUpdates?.get("east");
       expect(assertDefined(eastUpdate?.divisionRecords?.juryo, "east juryo record").wins).toBe(21); // 20 + 1
       expect(assertDefined(eastUpdate?.divisionRecords?.juryo, "east juryo record").losses).toBe(10); // unchanged
@@ -271,7 +270,7 @@ describe("boutResultApplier", () => {
       const impact = applyBoutResult(world as WorldState, match, result);
 
       const rikishiUpdates = impact.entities?.rikishiUpdates;
-      expect(rikishiUpdates).toBeDefined();
+      expect(rikishiUpdates).toBeInstanceOf(Map);
       const westUpdate = rikishiUpdates?.get("west");
       expect(assertDefined(westUpdate?.divisionRecords?.juryo, "west juryo record").wins).toBe(15); // unchanged
       expect(assertDefined(westUpdate?.divisionRecords?.juryo, "west juryo record").losses).toBe(26); // 25 + 1
@@ -328,7 +327,6 @@ describe("boutResultApplier", () => {
         string,
         { wins: number; losses: number }
       >;
-      expect(standings).toBeDefined();
       expect(standings.get("east")?.wins).toBe(5);
     });
 
@@ -339,14 +337,12 @@ describe("boutResultApplier", () => {
         string,
         { wins: number; losses: number }
       >;
-      expect(standings).toBeDefined();
       expect(standings.get("west")?.losses).toBe(4);
     });
 
     it("Test 1.9: should store updatedStandings in metadata", () => {
       const { world, match, result } = makeWorldForBout();
       const impact = applyBoutResult(world as WorldState, match, result);
-      expect(impact.metadata?.updatedStandings).toBeDefined();
       expect(impact.metadata?.updatedStandings).toBeInstanceOf(Map);
     });
 
@@ -518,7 +514,7 @@ describe("boutResultApplier — kinboshi award side-effects", () => {
       | { kinboshiThisBasho?: Record<string, number>; boutMetrics?: Record<string, unknown> }
       | undefined;
     expect(assertDefined(bashoUpdate).kinboshiThisBasho?.["east"]).toBe(1);
-    expect(assertDefined(bashoUpdate).boutMetrics?.["east"]).toBeDefined();
+    expect(typeof assertDefined(bashoUpdate).boutMetrics?.["east"]).toBe("object");
   });
 
   it("increments winner and loser achievements exactly once each", () => {
@@ -536,7 +532,6 @@ describe("boutResultApplier — kinboshi award side-effects", () => {
     const appends = impact.arrayAppends?.filter((a) => a.field === "awardLog") ?? [];
     const entries = appends.flatMap((a) => a.items as AwardLogEntry[]);
     const kin = entries.find((e) => e.type === "kinboshi");
-    expect(kin).toBeDefined();
     expect(kin).toMatchObject({
       winnerId: "east",
       opponentId: "west",

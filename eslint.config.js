@@ -19,6 +19,10 @@ export default tseslint.config(
       "*.lock",
       "*.config.*",
       "src/**/__audit_test__/**",
+      // Stryker mutation sandboxes are gitignored scratch copies of the tree —
+      // linting them breaks lint:commit for the entire time a probe exists
+      // (parse errors: sandbox nests a second tsconfig root).
+      ".stryker-tmp",
     ],
   },
   {

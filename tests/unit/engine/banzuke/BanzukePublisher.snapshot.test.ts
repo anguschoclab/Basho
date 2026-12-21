@@ -105,7 +105,6 @@ describe("buildBanzukeSnapshot", () => {
       "jonokuchi",
     ];
     for (const d of divisions) {
-      expect(snap.divisions[d]).toBeDefined();
       expect(Array.isArray(snap.divisions[d].assignments)).toBe(true);
       expect(Array.isArray(snap.divisions[d].slots)).toBe(true);
     }
@@ -175,7 +174,6 @@ describe("publishBanzukeUpdate — banzuke snapshot persistence", () => {
     const newWorld = resolveImpacts(world, [publishBanzukeUpdate(world)]);
 
     const completed = newWorld.history.ledger.find((r) => r.id === `res-${COMPLETED_KEY}`)!;
-    expect(completed.nextBanzuke).toBeDefined();
     expect(completed.nextBanzuke).toEqual(newWorld.competition.banzuke);
 
     const decoy = newWorld.history.ledger.at(-1)!;
@@ -196,7 +194,6 @@ describe("publishBanzukeUpdate — banzuke snapshot persistence", () => {
     // the previous basho" — self-healed for the inaugural basho. Its
     // year/bashoNumber describe the basho it applies to (the completed one).
     const foughtOn = assertDefined(idx).banzukeByBasho[PREV_KEY];
-    expect(foughtOn).toBeDefined();
     expect(foughtOn.year).toBe(YEAR);
     expect(foughtOn.bashoNumber).toBe(BASHO_NUMBER);
 
@@ -240,7 +237,6 @@ describe("publishBanzukeUpdate — banzuke snapshot persistence", () => {
     const newWorld = resolveImpacts(world, [publishBanzukeUpdate(world)]);
 
     const idx = newWorld.history.historyIndex!;
-    expect(idx.basho[COMPLETED_KEY]).toBeDefined();
     expect(idx.basho[COMPLETED_KEY].hasBanzukeSnapshot).toBe(true);
     expect(idx.basho[COMPLETED_KEY].yusho).toBe("r_m5");
 
@@ -285,7 +281,7 @@ describe("publishBanzukeUpdate — banzuke snapshot persistence", () => {
     const newWorld = resolveImpacts(world, [publishBanzukeUpdate(world)]);
     expect(newWorld.history.historyIndex!.banzukeByBasho[PREV_KEY]).toEqual(sentinel);
     // ...while the completed-basho entry is still written
-    expect(newWorld.history.historyIndex!.banzukeByBasho[COMPLETED_KEY]).toBeDefined();
+    expect(typeof newWorld.history.historyIndex!.banzukeByBasho[COMPLETED_KEY]).toBe("object");
   });
 
   it("still writes snapshots when history is empty (defensive path)", () => {
@@ -293,8 +289,8 @@ describe("publishBanzukeUpdate — banzuke snapshot persistence", () => {
     world.history.ledger = [];
     const newWorld = resolveImpacts(world, [publishBanzukeUpdate(world)]);
 
-    expect(newWorld.competition.banzuke).toBeDefined();
-    expect(newWorld.history.historyIndex?.banzukeByBasho[COMPLETED_KEY]).toBeDefined();
-    expect(newWorld.history.historyIndex?.banzukeByBasho[PREV_KEY]).toBeDefined();
+    expect(typeof newWorld.competition.banzuke).toBe("object");
+    expect(typeof newWorld.history.historyIndex?.banzukeByBasho[COMPLETED_KEY]).toBe("object");
+    expect(typeof newWorld.history.historyIndex?.banzukeByBasho[PREV_KEY]).toBe("object");
   });
 });

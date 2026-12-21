@@ -37,7 +37,6 @@ describe("CandidateBuilder — avatar field migration", () => {
         rankNumber: 10,
       });
 
-      expect(rikishi.avatarConfig).toBeDefined();
       expect(rikishi.avatarConfig?.seed).toBe("rikishi-full-002");
     });
 
@@ -53,9 +52,9 @@ describe("CandidateBuilder — avatar field migration", () => {
         rankNumber: 10,
       });
 
-      expect(rikishi.avatarConfig?.seed).toBeDefined();
-      expect(rikishi.avatarConfig?.headShape).toBeDefined();
-      expect(rikishi.avatarConfig?.skinTone).toBeDefined();
+      expect(typeof rikishi.avatarConfig?.seed).toBe("string");
+      expect(typeof rikishi.avatarConfig?.headShape).toBe("string");
+      expect(typeof rikishi.avatarConfig?.skinTone).toBe("string");
     });
   });
 
@@ -120,7 +119,6 @@ describe("CandidateBuilder — avatar field migration", () => {
         heyaId: "heya-001",
       });
 
-      expect(rikishi.avatarConfig).toBeDefined();
       expect(rikishi.avatarConfig?.seed).toBe("candidate-002");
     });
   });
@@ -193,22 +191,22 @@ describe("CandidateBuilder — structural compatibility", () => {
         rankNumber: 10,
       });
 
-      expect(r.id).toBeDefined();
-      expect(r.shikona).toBeDefined();
-      expect(r.heyaId).toBeDefined();
-      expect(r.nationality).toBeDefined();
-      expect(r.birthYear).toBeDefined();
-      expect(r.height).toBeDefined();
-      expect(r.weight).toBeDefined();
-      expect(r.style).toBeDefined();
-      expect(r.combatProfile).toBeDefined();
-      expect(r.division).toBeDefined();
-      expect(r.rank).toBeDefined();
-      expect(r.side).toBeDefined();
-      expect(r.careerWins).toBeDefined();
-      expect(r.careerLosses).toBeDefined();
-      expect(r.injured).toBeDefined();
-      expect(r.isKyujo).toBeDefined();
+      expect(typeof r.id).toBe("string");
+      expect(typeof r.shikona).toBe("string");
+      expect(typeof r.heyaId).toBe("string");
+      expect(typeof r.nationality).toBe("string");
+      expect(typeof r.birthYear).toBe("number");
+      expect(typeof r.height).toBe("number");
+      expect(typeof r.weight).toBe("number");
+      expect(typeof r.style).toBe("string");
+      expect(typeof r.combatProfile).toBe("object");
+      expect(typeof r.division).toBe("string");
+      expect(typeof r.rank).toBe("string");
+      expect(typeof r.side).toBe("string");
+      expect(typeof r.careerWins).toBe("number");
+      expect(typeof r.careerLosses).toBe("number");
+      expect(typeof r.injured).toBe("boolean");
+      expect(typeof r.isKyujo).toBe("boolean");
     });
 
     it("produces valid combatProfile with archetype", () => {
@@ -223,8 +221,6 @@ describe("CandidateBuilder — structural compatibility", () => {
         rankNumber: 10,
       });
 
-      expect(r.combatProfile).toBeDefined();
-      expect(r.combatProfile.archetype).toBeDefined();
       expect(typeof r.combatProfile.archetype).toBe("string");
     });
 
@@ -240,14 +236,13 @@ describe("CandidateBuilder — structural compatibility", () => {
         rankNumber: 10,
       });
 
-      expect(r.stats).toBeDefined();
-      expect(r.stats.power).toBeDefined();
-      expect(r.stats.technique).toBeDefined();
-      expect(r.stats.speed).toBeDefined();
-      expect(r.stats.balance).toBeDefined();
-      expect(r.stats.stamina).toBeDefined();
-      expect(r.stats.mental).toBeDefined();
-      expect(r.stats.adaptability).toBeDefined();
+      expect(typeof r.stats.power).toBe("number");
+      expect(typeof r.stats.technique).toBe("number");
+      expect(typeof r.stats.speed).toBe("number");
+      expect(typeof r.stats.balance).toBe("number");
+      expect(typeof r.stats.stamina).toBe("number");
+      expect(typeof r.stats.mental).toBe("number");
+      expect(typeof r.stats.adaptability).toBe("number");
     });
 
     it("tracks debutYear consistent with the synthetic career", () => {
@@ -360,12 +355,12 @@ describe("CandidateBuilder — structural compatibility", () => {
         heyaId: "heya-001",
       });
 
-      expect(r.id).toBeDefined();
-      expect(r.shikona).toBeDefined();
+      expect(typeof r.id).toBe("string");
+      expect(typeof r.shikona).toBe("string");
       expect(r.heyaId).toBe("heya-001");
-      expect(r.nationality).toBeDefined();
-      expect(r.combatProfile).toBeDefined();
-      expect(r.stats).toBeDefined();
+      expect(typeof r.nationality).toBe("string");
+      expect(typeof r.combatProfile).toBe("object");
+      expect(typeof r.stats).toBe("object");
     });
 
     it("stamps debutYear at recruitment", () => {
@@ -446,7 +441,6 @@ describe("CandidateBuilder — structural compatibility", () => {
         heyaId: "heya-001",
       });
 
-      expect(r.potential).toBeDefined();
       expect(r.potential?.profile).toBe("late_bloomer");
     });
   });

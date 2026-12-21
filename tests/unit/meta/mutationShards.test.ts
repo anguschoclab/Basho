@@ -69,7 +69,6 @@ describe("mutationShards fixtures", () => {
       { file: "src/engine/tick/tickDaily.ts", changedLines: [10, 11, 12, 45] },
     ]);
     const file = ranges["src/engine/tick/tickDaily.ts"];
-    expect(file).toBeDefined();
     // contiguous runs collapse: 10-12 one range, 45 its own
     expect(file).toContain("10-12");
     expect(file).toContain("45");

@@ -69,4 +69,38 @@ describe("compareBy", () => {
     const sorted = [...data].sort((a, b) => compareBy(a, b, (r) => r.age, "asc"));
     expect(sorted.map((r) => r.name)).toEqual(["A", "B", "C"]);
   });
+
+  // Direct comparator-sign pinning — mutation-testing remediation. Sort-level
+  // integration cannot pin these: V8's sort never invokes the comparator for
+  // every pair orientation, so sign/polarity mutants in the undefined-handling
+  // branches survived despite the undefined-last sort tests above. These
+  // unit-level assertions pin exact return values per orientation.
+  describe("direct comparator contract (mutation remediation)", () => {
+    const defined: TestRow = { name: "A", age: 25, score: 90 };
+    const undef: TestRow = { name: "B", age: 30, score: undefined };
+
+    it("undefined-first operand sorts after defined (positive)", () => {
+      expect(compareBy(undef, defined, (r) => r.score, "asc")).toBe(1);
+      expect(compareBy(undef, defined, (r) => r.score, "desc")).toBe(1);
+    });
+
+    it("undefined-second operand sorts after defined (negative)", () => {
+      expect(compareBy(defined, undef, (r) => r.score, "asc")).toBe(-1);
+      expect(compareBy(defined, undef, (r) => r.score, "desc")).toBe(-1);
+    });
+
+    it("both undefined compares equal regardless of direction", () => {
+      expect(compareBy(undef, { ...undef }, (r) => r.score, "asc")).toBe(0);
+      expect(compareBy(undef, { ...undef }, (r) => r.score, "desc")).toBe(0);
+    });
+
+    it("defined comparisons flip sign with direction exactly", () => {
+      const low: TestRow = { name: "L", age: 20, score: 80 };
+      const high: TestRow = { name: "H", age: 40, score: 95 };
+      expect(compareBy(low, high, (r) => r.score, "asc")).toBe(-1);
+      expect(compareBy(low, high, (r) => r.score, "desc")).toBe(1);
+      expect(compareBy(high, low, (r) => r.score, "asc")).toBe(1);
+      expect(compareBy(high, low, (r) => r.score, "desc")).toBe(-1);
+    });
+  });
 });

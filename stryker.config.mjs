@@ -13,7 +13,7 @@
  * @type {import('@stryker-mutator/api/core').PartialStrykerOptions}
  */
 export default {
-  mutate: ["src/lib/sortUtils.ts"],
+  mutate: ["src/lib/sortUtils.ts", "src/engine/tick/conditionTick.ts"],
   testRunner: "vitest",
   vitest: {
     configFile: "vitest.mutation.config.ts",

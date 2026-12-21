@@ -66,7 +66,7 @@ describe("U20 interaction cultural response", () => {
     queueInteractionResponse(builder, world, "h1", a, b, "sparring");
     const impact = builder.build();
     const patch = impact.culturePatches?.get("h1");
-    expect(patch).toBeDefined();
+    expect(typeof patch).toBe("object");
     const ea = patch?.activeEffects?.[a.personId!];
     const eb = patch?.activeEffects?.[b.personId!];
     // Bounded: never beyond ±1 per interaction contribution, well inside the ±3/7d budget.
@@ -156,8 +156,8 @@ describe("U20 interaction cultural response", () => {
     mentor.menteeIds = [a.id];
     const impact = applyMentorshipBonuses(world);
     const patch = impact.culturePatches?.get("h1");
-    expect(patch?.activeEffects?.[a.personId!]).toBeDefined();
-    expect(patch?.activeEffects?.[mentor.personId!]).toBeDefined();
+    expect(typeof patch?.activeEffects?.[a.personId!]).toBe("object");
+    expect(typeof patch?.activeEffects?.[mentor.personId!]).toBe("object");
     // Stats pathway untouched by the response layer: the impact may carry
     // technique bleed (pre-existing mechanic) but no response-driven stat writes.
     expect(patch?.activeEffects?.[a.personId!]?.trainingMultiplier).toBe(1);
@@ -217,8 +217,8 @@ describe("U20 interaction cultural response", () => {
     const impact = applyWeeklyDegeiko(world);
     const guest = impact.culturePatches?.get("h1");
     const host = impact.culturePatches?.get("h2");
-    expect(guest?.activeEffects?.[a.personId!]).toBeDefined();
-    expect(host?.activeEffects?.[b.personId!]).toBeDefined();
+    expect(typeof guest?.activeEffects?.[a.personId!]).toBe("object");
+    expect(typeof host?.activeEffects?.[b.personId!]).toBe("object");
     expect(Math.abs(guest?.activeEffects?.[a.personId!]?.socialResponse ?? 9)).toBeLessThanOrEqual(
       1
     );
@@ -324,7 +324,6 @@ describe("U20 interaction cultural response", () => {
     const builder = createImpactBuilder("test");
     queueInteractionResponse(builder, world, "h1", a, b, "sparring");
     const patch = builder.build().culturePatches?.get("h1");
-    expect(patch?.activeEffects?.[a.personId!]).toBeDefined();
     expect(patch?.activeEffects?.[a.personId!]?.socialResponse).toBe(-1.5);
     // b has no existing entry and zero delta — gated off even in the same call.
     expect(patch?.activeEffects?.[b.personId!]).toBeUndefined();

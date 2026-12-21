@@ -34,7 +34,6 @@ describe("Phase 6: Narrative", () => {
   it("returns StateImpact with empty events if deltas are missing", () => {
     world.transientContext!.deltas = malformedInput(undefined, "corrupted runtime: deltas missing mid-tick");
     const impact = phase06_narrative(world);
-    expect(impact).toBeDefined();
     expect(impact.metadata?.source).toBe("phase06_narrative");
   });
 
@@ -46,7 +45,7 @@ describe("Phase 6: Narrative", () => {
     expect(assertDefined(impact.events).length).toBeGreaterThan(0);
     // Event should be logged for injury
     const injuryEvent = impact.events?.find((e) => e.type === "LIFECYCLE_EVENT");
-    expect(injuryEvent).toBeDefined();
+    expect(typeof injuryEvent).toBe("object");
   });
 
   it("narrative-generated injury events thread the rikishi's injuryStatus severity", () => {
@@ -64,7 +63,6 @@ describe("Phase 6: Narrative", () => {
 
     const impact = phase06_narrative(world);
     const injuryEvent = impact.events?.find((e) => e.type === "LIFECYCLE_EVENT");
-    expect(injuryEvent).toBeDefined();
     expect(injuryEvent!.data?.severity).toBe("serious");
   });
 
@@ -75,10 +73,10 @@ describe("Phase 6: Narrative", () => {
     world.heyas.get("heya-1")!.funds = -100;
 
     const impact = phase06_narrative(world);
-    expect(impact.events).toBeDefined();
+    expect(Array.isArray(impact.events)).toBe(true);
     // Event should be logged for insolvency
     const insolvencyEvent = impact.events?.find((e) => e.type === "FINANCIAL_ALERT");
-    expect(insolvencyEvent).toBeDefined();
+    expect(typeof insolvencyEvent).toBe("object");
   });
 
   it("does NOT log FINANCIAL_CRISIS if expenses > revenue but funds >= 0", () => {
@@ -104,10 +102,10 @@ describe("Phase 6: Narrative", () => {
     };
 
     const impact = phase06_narrative(world);
-    expect(impact.events).toBeDefined();
+    expect(Array.isArray(impact.events)).toBe(true);
     // Event should be logged for training milestone
     const milestoneEvent = impact.events?.find((e) => e.type === "TRAINING_UPDATE");
-    expect(milestoneEvent).toBeDefined();
+    expect(typeof milestoneEvent).toBe("object");
   });
 
   it("handles empty statChanges without errors", () => {

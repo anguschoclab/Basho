@@ -188,7 +188,6 @@ describe("invocationAssertions extractor fixtures", () => {
     );
 
     const occ = report.occurrences.find((o) => o.form === "cardinality-only");
-    expect(occ).toBeDefined();
     expect(occ!.companions.negativeControl).toBe(true);
 
     const bare = extractInvocationAssertions(

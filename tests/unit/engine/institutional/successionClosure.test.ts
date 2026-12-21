@@ -127,8 +127,7 @@ describe("succession closure — dying stable folds instead of trustee", () => {
     expect(next.heyas.has("h-dying")).toBe(false);
     expect(next.heyas.size).toBe(before - 1);
     const closed = next.closedHeyas?.get("h-dying");
-    expect(closed).toBeDefined();
-    expect(closed?.mergedInto).toBeDefined();
+    expect(typeof closed?.mergedInto).toBe("string");
     expect(next.oyakata.has(oya.id)).toBe(false);
   });
 
@@ -142,7 +141,7 @@ describe("succession closure — dying stable folds instead of trustee", () => {
     const next = resolveImpacts(world, [DynastyService.tickSuccessionCheck(world)]);
 
     expect(next.heyas.has("h-sanc")).toBe(false);
-    expect(next.closedHeyas?.get("h-sanc")).toBeDefined();
+    expect(typeof next.closedHeyas?.get("h-sanc")).toBe("object");
   });
 
   it("keeps a transiently sanctioned stable alive under a trustee", () => {
@@ -222,7 +221,7 @@ describe("succession closure — dying stable folds instead of trustee", () => {
     const next = resolveImpacts(world, [DynastyService.tickSuccessionCheck(world)]);
 
     expect(next.heyas.has("h-thin")).toBe(false);
-    expect(next.closedHeyas?.get("h-thin")).toBeDefined();
+    expect(typeof next.closedHeyas?.get("h-thin")).toBe("object");
   });
 
   it("closes a terminally insolvent AND thin stable at 65 — debt compounds a failing operation", () => {
@@ -239,7 +238,7 @@ describe("succession closure — dying stable folds instead of trustee", () => {
     const next = resolveImpacts(world, [DynastyService.tickSuccessionCheck(world)]);
 
     expect(next.heyas.has("h-bankrupt")).toBe(false);
-    expect(next.closedHeyas?.get("h-bankrupt")).toBeDefined();
+    expect(typeof next.closedHeyas?.get("h-bankrupt")).toBe("object");
   });
 
   it("keeps a small stable at its design roster alive — viability is target-relative, not absolute", () => {
@@ -354,7 +353,7 @@ describe("succession closure — dying stable folds instead of trustee", () => {
     // Stable still folded.
     expect(next.heyas.has("h-full")).toBe(false);
     const targetId = next.closedHeyas?.get("h-full")?.mergedInto;
-    expect(targetId).toBeDefined();
+    expect(typeof targetId).toBe("string");
 
     // Every former roster member transferred — nobody force-retired, nobody
     // hard-deleted.

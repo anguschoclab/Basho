@@ -361,10 +361,8 @@ describe("canonical factory shape-completeness and fidelity contracts (2D)", () 
     expect(world.heyas).toBeInstanceOf(Map);
     // Segmented world shape: training/competition/narrative segments carry
     // what flat fixture assumptions would misplace at the root.
-    expect(world.training).toBeDefined();
     expect(world.training.heyaStates).toBeInstanceOf(Map);
-    expect(world.competition).toBeDefined();
-    expect(world.narrative).toBeDefined();
+    expect(typeof world.competition).toBe("object");
     expect(world.narrative.events).toMatchObject({ version: "1.0.0" });
     expect(Array.isArray(world.narrative.events.log)).toBe(true);
     expect(world.calendar).toMatchObject({ month: 1, currentWeek: 1, currentDay: 1 });

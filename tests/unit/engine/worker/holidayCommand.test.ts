@@ -38,8 +38,6 @@ describe("GO_ON_HOLIDAY worker command — runHoliday integration", () => {
       playerHeyaId: world.playerHeyaId,
     };
     const result = runHoliday(world, config);
-    expect(result.digest).toBeDefined();
-    expect(result.digest.headline).toBeDefined();
     expect(typeof result.digest.headline).toBe("string");
   });
 
@@ -64,7 +62,6 @@ describe("GO_ON_HOLIDAY worker command — runHoliday integration", () => {
       playerHeyaId: world.playerHeyaId,
     };
     const result = runHoliday(world, config);
-    expect(result.phaseOnExit).toBeDefined();
     expect(typeof result.phaseOnExit).toBe("string");
   });
 
@@ -81,7 +78,7 @@ describe("GO_ON_HOLIDAY worker command — runHoliday integration", () => {
       playerHeyaId: world.playerHeyaId,
     };
     const result = runHoliday(world, config);
-    expect(result).toBeDefined();
+    expect(typeof result).toBe("object");
 
     let finalWorld: WorldState = result.reports[result.reports.length - 1];
     const incidents = result.digest.categories.flatMap((c) =>
@@ -187,7 +184,6 @@ describe("V18-B01 — _autonomousSim must not leak into the live world", () => {
     // while set it auto-resolves pending decisions (phase00_preflight:72-77)
     // and bypasses the day>15 + shouldBlockTick guards (tickDaily:122-128,145).
     const finalWorld = result.reports[result.reports.length - 1];
-    expect(finalWorld).toBeDefined();
     expect(finalWorld.runtime.autonomousSim).toBeUndefined();
   });
 
@@ -225,7 +221,7 @@ describe("V18-B01 — _autonomousSim must not leak into the live world", () => {
     });
 
     // With the leaked flag the decision is never promoted and the halt is skipped.
-    expect(ticked.decisions.pendingCrisis).toBeDefined();
+    expect(typeof ticked.decisions.pendingCrisis).toBe("object");
     expect(ticked.transientContext?.lastReport).toBeUndefined();
   });
 });

@@ -68,8 +68,8 @@ describe("generateBoutNarrative — unified narrative generation", () => {
         expect(line.id.length).toBeGreaterThan(0);
         expect(ids.has(line.id)).toBe(false);
         ids.add(line.id);
-        expect(line.phase).toBeDefined();
-        expect(line.voice).toBeDefined();
+        expect(typeof line.phase).toBe("string");
+        expect(typeof line.voice).toBe("string");
       }
     });
   });
@@ -232,7 +232,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
       );
 
       const clinchLine = result.pbpLines!.find((l) => l.phase === "clinch");
-      expect(clinchLine).toBeDefined();
+      expect(typeof clinchLine).toBe("object");
     });
 
     it("only emits clinch once even with multiple belt engagements", () => {
@@ -292,7 +292,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
       );
 
       const momentumLine = result.pbpLines!.find((l) => l.phase === "momentum");
-      expect(momentumLine).toBeDefined();
+      expect(typeof momentumLine).toBe("object");
     });
 
     it("does not generate momentum for small differentials", () => {
@@ -358,7 +358,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
       );
 
       const tacticalLine = result.pbpLines!.find((l) => l.phase === "tactical");
-      expect(tacticalLine).toBeDefined();
+      expect(typeof tacticalLine).toBe("object");
     });
 
     it("generates tactical line with rear_take tag on large lateral offset", () => {
@@ -422,7 +422,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
       );
 
       const tacticalLine = result.pbpLines!.find((l) => l.phase === "tactical");
-      expect(tacticalLine).toBeDefined();
+      expect(typeof tacticalLine).toBe("object");
     });
 
     it("generates tactical line with henka tag on henka_success tachiai", () => {
@@ -448,7 +448,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
       const tacticalLine = result.pbpLines!.find(
         (l) => l.phase === "tactical" && l.tags?.includes("henka")
       );
-      expect(tacticalLine).toBeDefined();
+      expect(typeof tacticalLine).toBe("object");
     });
   });
 
@@ -462,7 +462,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
       generateBoutNarrative(result, east, west, "hatsu" as BashoName, 1, "seed-finish", world);
 
       const finishLine = result.pbpLines!.find((l) => l.phase === "finish");
-      expect(finishLine).toBeDefined();
+      expect(typeof finishLine).toBe("object");
     });
   });
 
@@ -482,7 +482,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
       generateBoutNarrative(result, east, west, "hatsu" as BashoName, 7, "seed-edge", world);
 
       const edgeLine = result.pbpLines!.find((l) => l.phase === "edge_crisis");
-      expect(edgeLine).toBeDefined();
+      expect(typeof edgeLine).toBe("object");
     });
   });
 
@@ -552,7 +552,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
       const awardLine = result.pbpLines!.find(
         (l) => l.phase === "award" && l.tags?.includes("kinboshi")
       );
-      expect(awardLine).toBeDefined();
+      expect(typeof awardLine).toBe("object");
     });
 
     it("generates ginboshi award line with phase 'award' and tags ['ginboshi']", () => {
@@ -566,7 +566,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
       const awardLine = result.pbpLines!.find(
         (l) => l.phase === "award" && l.tags?.includes("ginboshi")
       );
-      expect(awardLine).toBeDefined();
+      expect(typeof awardLine).toBe("object");
     });
   });
 
@@ -580,7 +580,7 @@ describe("generateBoutNarrative — unified narrative generation", () => {
       generateBoutNarrative(result, east, west, "hatsu" as BashoName, 14, "seed-closing-d", world);
 
       const closingLine = result.pbpLines!.find((l) => l.phase === "closing");
-      expect(closingLine).toBeDefined();
+      expect(typeof closingLine).toBe("object");
     });
 
     it("does not generate closing line for non-dramatic voice (day 1, non-elite)", () => {

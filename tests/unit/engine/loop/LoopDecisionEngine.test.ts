@@ -137,7 +137,7 @@ describe("evaluatePendingDecisions — approved taxonomy", () => {
     }>;
     const d = decisions.find((x) => x.type === "pre_basho_readiness");
     expect(assertDefined(d).required).toBe(true);
-    expect(impact.decisionsUpdates?.pendingCrisis).toBeDefined();
+    expect(typeof impact.decisionsUpdates?.pendingCrisis).toBe("object");
   });
 
   it("insolvency is BLOCKING when runway is desperate", () => {
@@ -603,7 +603,7 @@ describe("autonomouslyResolveDecisions", () => {
     expect((upd as { fatigue: number })?.fatigue).toBe(60);
     // should log a DECISION_AUTO_RESOLVED event
     const ev = (impact.events ?? []).find((e) => e.type === "DECISION_AUTO_RESOLVED");
-    expect(ev).toBeDefined();
+    expect(typeof ev).toBe("object");
   });
 
   it("auto-resolves with the aggressive policy (push for pre_basho — boosts fatigue and momentum)", () => {
@@ -618,14 +618,14 @@ describe("autonomouslyResolveDecisions", () => {
     expect(upd?.momentum).toBe(58); // 50 + 8
     // still logs an event
     const ev = (impact.events ?? []).find((e) => e.type === "DECISION_AUTO_RESOLVED");
-    expect(ev).toBeDefined();
+    expect(typeof ev).toBe("object");
   });
 
   it("logs a DECISION_AUTO_RESOLVED event with title and summary", () => {
     const world = worldWithFatiguedRikishi();
     const impact = autonomouslyResolveDecisions(world, "balanced");
     const ev = (impact.events ?? []).find((e) => e.type === "DECISION_AUTO_RESOLVED");
-    expect(ev).toBeDefined();
+    expect(typeof ev).toBe("object");
     const data = (ev as { data?: { title?: string; summary?: string } }).data;
     expect(data?.title).toBe("Auto-Decided");
     expect(data?.summary).toContain("→");
@@ -679,7 +679,7 @@ describe("resolveLoopDecision — DECISION_RESOLVED event", () => {
     });
     const impact = resolveLoopDecision(world, "pbr-1", "rest");
     const ev = (impact.events ?? []).find((e) => e.type === "DECISION_RESOLVED");
-    expect(ev).toBeDefined();
+    expect(typeof ev).toBe("object");
     const data = (ev as { data?: { title?: string; summary?: string } }).data;
     expect(data?.title).toBe("Decision Resolved");
     expect(String(data?.summary ?? "")).not.toEqual("");

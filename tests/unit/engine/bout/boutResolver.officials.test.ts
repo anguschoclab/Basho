@@ -58,7 +58,6 @@ describe("resolveBout — gyoji & shimpan officiation", () => {
     const ctx = makeCtx();
 
     const { result } = resolveBout(ctx, east, west, basho, undefined, world);
-    expect(result.gyojiId).toBeDefined();
     expect(typeof result.gyojiId).toBe("string");
   });
 
@@ -72,8 +71,7 @@ describe("resolveBout — gyoji & shimpan officiation", () => {
     const { result, impact } = resolveBout(ctx, east, west, basho, undefined, world);
     // The impact should include a gyojiPool update in worldFields
     const worldFields = assertDefined(impact.worldFields, "world fields");
-    expect(worldFields).toBeDefined();
-    expect(worldFields.gyojiPool).toBeDefined();
+    expect(typeof worldFields.gyojiPool).toBe("object");
     const assignedGyoji = assertDefined(
       assertDefined(worldFields.gyojiPool, "gyoji pool").find((g: Gyoji) => g.id === result.gyojiId),
       "assigned gyoji"
@@ -95,9 +93,9 @@ describe("resolveBout — gyoji & shimpan officiation", () => {
     // If monoii occurred, shimpan panel should be assembled
     if (result.monoii) {
       expect(assertDefined(result.shimpanPanelIds).length).toBe(5);
-      expect(result.monoiiOutcome).toBeDefined();
+      expect(typeof result.monoiiOutcome).toBe("string");
     }
     // At minimum, gyoji should always be assigned
-    expect(result.gyojiId).toBeDefined();
+    expect(typeof result.gyojiId).toBe("string");
   });
 });

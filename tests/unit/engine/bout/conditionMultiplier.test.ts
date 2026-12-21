@@ -62,3 +62,49 @@ describe("tickCondition — basho decay", () => {
     expect(next.condition).toBeGreaterThanOrEqual(0);
   });
 });
+
+// Exact-arithmetic pinning — mutation-testing remediation. The inequality
+// assertions above pin direction only: arithmetic mutants in the decay-rate
+// computation (operator swaps, sign flips) still satisfy "less than 90" and
+// survived the mutation run. Constants: FATIGUE_DECAY_RATE 0.5,
+// FATIGUE_DECAY_DIVISOR 100, RECOVERY_RATE_NORMAL 1.0, RECOVERY_RATE_SLOW 0.5.
+describe("tickCondition — exact arithmetic contract (mutation remediation)", () => {
+  it("fatigue-60 decay is exactly 0.3/day: 90 → 89.7", () => {
+    const r = mockRikishi("r", { condition: 90, fatigue: 60 });
+    const next = tickCondition(r, "active_basho");
+    expect(next.condition).toBeCloseTo(89.7, 10);
+  });
+
+  it("fatigue-100 decay is exactly 0.5/day: 90 → 89.5", () => {
+    const r = mockRikishi("r", { condition: 90, fatigue: 100 });
+    const next = tickCondition(r, "active_basho");
+    expect(next.condition).toBeCloseTo(89.5, 10);
+  });
+
+  it("decay magnitude is proportional — fatigue 40 decays exactly half of fatigue 80", () => {
+    const base = mockRikishi("r", { condition: 90, fatigue: 40 });
+    const double = mockRikishi("r", { condition: 90, fatigue: 80 });
+    const decayBase = 90 - tickCondition(base, "active_basho").condition;
+    const decayDouble = 90 - tickCondition(double, "active_basho").condition;
+    expect(decayDouble).toBeCloseTo(decayBase * 2, 10);
+    expect(decayBase).toBeCloseTo(0.2, 10);
+  });
+
+  it("interim recovery is exactly +1.0/day: 70 → 71", () => {
+    const r = mockRikishi("r", { condition: 70, fatigue: 20 });
+    const next = tickCondition(r, "interim");
+    expect(next.condition).toBeCloseTo(71, 10);
+  });
+
+  it("pre_basho recovery is exactly +0.5/day: 70 → 70.5", () => {
+    const r = mockRikishi("r", { condition: 70, fatigue: 0 });
+    const next = tickCondition(r, "pre_basho");
+    expect(next.condition).toBeCloseTo(70.5, 10);
+  });
+
+  it("post_basho recovers at the normal rate, not the slow rate", () => {
+    const r = mockRikishi("r", { condition: 70, fatigue: 0 });
+    const next = tickCondition(r, "post_basho");
+    expect(next.condition).toBeCloseTo(71, 10);
+  });
+});

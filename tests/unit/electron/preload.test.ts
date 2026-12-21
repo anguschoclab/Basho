@@ -31,7 +31,6 @@ describe("electron/preload.ts API surface", () => {
   it("exposes electronCustom API via contextBridge", async () => {
     await import("../../../electron/preload");
     const call = exposeInMainWorld.mock.calls.find(([name]) => name === "electronCustom");
-    expect(call).toBeDefined();
     const api = call?.[1] as Record<string, unknown>;
     // Exact top-level surface — a missing or renamed namespace silently
     // breaks every renderer-side electron consumer.
