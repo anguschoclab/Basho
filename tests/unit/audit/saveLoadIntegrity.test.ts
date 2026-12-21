@@ -5,8 +5,7 @@ import { SerializationService } from "@/engine/persistence/SerializationService"
 import { worldCodec } from "@/engine/persistence/codec/worldCodec";
 import { NON_PERSISTED_WORLD_FIELDS } from "@/engine/types/save";
 import { boundHistoryArrays, HISTORY_MAX_ENTRIES } from "@/engine/tick/phases/boundHistoryArrays";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya , createWorldFixture} from "@tests/helpers/utils/factoryCore";
 import type { BashoResult } from "@/engine/types/basho";
 import { assertDefined } from "@tests/helpers/assertions";
 
@@ -32,7 +31,7 @@ function interfaceFields(relPath: string, interfaceName: string): string[] {
 }
 
 function makeMockWorld() {
-  const world = MockFactory.createWorld({ seed: "save-load-test" });
+  const world = createWorldFixture({ seed: "save-load-test" });
   for (let i = 0; i < 5; i++) {
     const id = `rik-${i}`;
     world.rikishi.set(id, mockRikishi(id, { shikona: `Rikishi ${i}` }));

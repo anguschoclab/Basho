@@ -2,8 +2,8 @@ import { describe, it, expect } from "vitest";
 import { isYushoContention, isPlayoffScenario } from "@/engine/bout/boutContention";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
-import { makeMockWorld, makeMockBasho } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { makeMockBasho } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 
 function makeRikishi(
   id: string,

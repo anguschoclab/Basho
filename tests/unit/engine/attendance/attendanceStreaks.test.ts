@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import {
   createInitialLeagueAttendanceState,
   initializeBashoAttendance,
@@ -22,7 +22,7 @@ function worldWithYokozuna() {
     division: "makuuchi",
     marketability: 90,
   });
-  return MockFactory.createWorld({
+  return makeMockWorld({
     rikishi: new Map([["y1", yoko]]),
     competition: { attendanceState: createInitialLeagueAttendanceState() },
   });

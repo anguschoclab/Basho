@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { generateRecommendations } from "@/engine/npc/advisor/AdvisorService";
 
 describe("Player advisor integration", () => {

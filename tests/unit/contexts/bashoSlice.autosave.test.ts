@@ -6,6 +6,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { initialGameState, type GameState, type GameAction } from "@/state/game/gameTypes";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 // Use vi.hoisted to ensure mock is available before module imports
@@ -43,7 +44,7 @@ vi.mock("@/engine/core/ImpactResolver", () => ({
 const { bashoSlice } = await import("@/state/game/bashoSlice");
 
 function makeState(): GameState {
-  const world = MockFactory.createWorld({
+  const world = makeMockWorld({
     currentBasho: MockFactory.createBasho({ day: 5, isActive: true }),
   });
   return {

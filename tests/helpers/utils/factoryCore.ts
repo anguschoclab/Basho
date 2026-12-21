@@ -4,7 +4,6 @@ import type { WorldState } from "@/engine/types/world";
 import type { BashoResult } from "@/engine/types/basho";
 import type { Id } from "@/engine/types/common";
 import { DEFAULT_START_YEAR } from "@/constants/engine/calendar";
-import { createDefaultRecords } from "@/engine/history/records";
 import { mergeFixture, type FixtureOverrides } from "@tests/helpers/utils/fixtureOverrides";
 
 /**
@@ -289,11 +288,27 @@ function historyFromOverrides(overrides: MockWorldOverrides): WorldState["histor
   if (achievements !== undefined) nested.achievements = achievements;
   // Both legacies seed these defaults — ledger/records/globalKimariteStats
   // must EXIST even with no overrides (engine code reads ledger.length
-  // unguarded). createDefaultRecords is the production shape (deep-equal to
-  // utils' hand-enumerated empty boards).
+  // unguarded). Hand-enumerated here rather than importing production's
+  // createDefaultRecords: that module is vi.mock-ed by consumers, and a
+  // mockable import makes fixture construction mock-dependent (the
+  // SimulationRunner failure class). Verified deep-equal to the production
+  // shape — if WorldRecords grows a board, grow it here too.
+  const emptyBoards = () => ({
+    careerWins: [],
+    makuuchiWins: [],
+    yusho: [],
+    consecutiveYusho: [],
+    kinboshi: [],
+    careerBouts: [],
+    makuuchiBouts: [],
+    consecutiveAppearances: [],
+    kinboshiConceded: [],
+    oldestMakuuchiKachiKoshi: [],
+    mostWinsInYear: [],
+  });
   return {
     ledger: [],
-    records: createDefaultRecords(),
+    records: { allTime: emptyBoards(), active: emptyBoards() },
     globalKimariteStats: {},
     ...nested,
   } as WorldState["history"];

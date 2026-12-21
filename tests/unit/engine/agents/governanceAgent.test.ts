@@ -1,3 +1,4 @@
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import {
   spawnGovernanceAgent,
@@ -5,7 +6,6 @@ import {
 } from "@/engine/npc/agents/GovernanceAgent";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { Heya } from "@/engine/types/heya";
-import { makeMockWorld } from "@tests/unit/engine/utils";
 
 function makeOyakata(overrides: Partial<Oyakata> = {}): Oyakata {
   return {

@@ -6,7 +6,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { Heya } from "@/engine/types/heya";
 
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 
 // Mock TanStack Router: Link as real <a>, useLocation returns controllable pathname
 const mockLocation = { pathname: "/dashboard" };
@@ -28,7 +28,7 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 
 function worldFixture(overrides: Partial<WorldState> = {}): WorldState {
-  return MockFactory.createWorld(overrides);
+  return makeMockWorld(overrides);
 }
 
 describe("Breadcrumbs", () => {

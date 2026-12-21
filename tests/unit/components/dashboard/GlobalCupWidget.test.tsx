@@ -4,8 +4,7 @@ import { GlobalCupWidget } from "@/components/dashboard/GlobalCupWidget";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import * as GameContext from "@/state/game/useGame";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { GlobalCupState, GlobalCupPhase } from "@/engine/types/globalCup";
 
@@ -69,7 +68,7 @@ function buildCupState(cup: CupFixture): GlobalCupState {
 }
 
 function buildWorldStub(globalCup: CupFixture | undefined) {
-  return MockFactory.createWorld({
+  return makeMockWorld({
     ...(globalCup ? { globalCup: buildCupState(globalCup) } : {}),
     rikishi: new Map([["r1", mockRikishi("r1", { shikona: "Terunofuji" })]]),
   });

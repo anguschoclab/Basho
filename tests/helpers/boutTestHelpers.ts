@@ -3,10 +3,10 @@
  * Eliminates duplicated makeBoutResult/makeMinimalBoutResult/makeWorld definitions
  * across 37+ test files in src/tests/unit/engine/bout/.
  */
+import { createWorldFixture as makeMockWorld, type MockWorldOverrides } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { makeMockWorld, type MockWorldOverrides } from "@tests/unit/engine/utils";
 
 /**
  * Full BoutResult mock with log entries (tachiai + finish phases).

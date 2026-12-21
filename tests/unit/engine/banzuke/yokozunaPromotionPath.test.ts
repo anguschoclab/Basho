@@ -24,8 +24,8 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { concludeBashoCompetition } from "@/engine/lifecycle/CompetitionService";
 import { publishBanzukeUpdate } from "@/engine/banzuke/BanzukePublisher";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { makeMockWorld, makeMockBasho, mockCareerSnapshot } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { makeMockBasho, mockCareerSnapshot } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 describe("Yokozuna promotion path", () => {

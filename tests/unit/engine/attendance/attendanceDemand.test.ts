@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import {
   initializeBashoAttendance,
   appendAttendanceDay,
@@ -34,7 +34,7 @@ function worldWithStars(
       }),
     ])
   );
-  return MockFactory.createWorld({
+  return makeMockWorld({
     rikishi,
     competition: { attendanceState: leagueState({ publicInterest: interest }) },
   });

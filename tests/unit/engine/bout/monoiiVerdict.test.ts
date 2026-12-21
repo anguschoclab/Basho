@@ -3,7 +3,7 @@ import { applyMonoiiVerdict, flipResultWinner } from "@/engine/bout/resolution/m
 import { applyBoutResult } from "@/engine/bout/boutResultApplier";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult, MatchSchedule } from "@/engine/types/basho";
 import type { BoutContext } from "@/engine/bout/boutPhysics";
 
@@ -148,7 +148,7 @@ describe("applyMonoiiVerdict", () => {
   it("applyBoutResult attributes the flipped winner — standings see truth", () => {
     const east = mockRikishi("r-east");
     const west = mockRikishi("r-west");
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       cyclePhase: "active_basho",
       currentBasho: MockFactory.createBasho({ day: 5 }),
     });

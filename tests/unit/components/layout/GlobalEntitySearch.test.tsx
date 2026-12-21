@@ -11,7 +11,7 @@ import { onFocusGlobalSearch, focusGlobalSearch } from "@/components/shared/sear
 import { useGame } from "@/state/game/useGame";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
 import { searchEntities } from "@/presenters/projections/entitySearchProjections";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type {
   EntitySearchResults,
@@ -37,7 +37,7 @@ vi.mock("@/presenters/projections/entitySearchProjections", () => ({
 }));
 
 function worldFixture(overrides: Partial<WorldState> = {}): WorldState {
-  return MockFactory.createWorld(overrides);
+  return makeMockWorld(overrides);
 }
 
 function rikishiHit(overrides: Partial<RikishiSearchHit> = {}): RikishiSearchHit {

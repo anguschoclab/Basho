@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { resolveBout, absentRikishi } from "@/engine/bout/boutResolver";
 import { resolveAndApplyBout } from "@/engine/bout/boutPipeline";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BoutContext } from "@/engine/bout/boutPhysics";
 import type { MatchSchedule } from "@/engine/types/basho";
@@ -91,7 +91,7 @@ describe("resolveBout — fusensho gate uses canonical absence", () => {
 
 describe("resolveAndApplyBout — shared bout pipeline", () => {
   function worldWithBasho(rikishi: Rikishi[], day = 3) {
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       cyclePhase: "active_basho",
       competition: {
         basho: MockFactory.createBasho({ day }),

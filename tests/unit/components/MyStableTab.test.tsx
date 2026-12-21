@@ -1,10 +1,10 @@
+import { createWorldFixture as makeMockWorld, type MockWorldOverrides } from "@tests/helpers/utils/factoryCore";
 import React from "react";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import * as GameContext from "@/state/game/useGame";
 import { MyStableTab } from "@/components/scouting/MyStableTab";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
-import { makeMockWorld, type MockWorldOverrides } from "@tests/unit/engine/utils";
 import { makeUIRikishi } from "@tests/helpers/utils/makeUIRikishi";
 import type { UIRikishi } from "@/presenters/rikishi/types";
 

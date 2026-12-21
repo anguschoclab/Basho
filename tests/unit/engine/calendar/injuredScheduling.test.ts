@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { activeDivisionRoster } from "@/engine/calendar/scheduleHelpers";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 
 /**
  * Playing hurt (W A): an injured rikishi who has NOT withdrawn is still
@@ -33,7 +32,7 @@ describe("activeDivisionRoster — injured rikishi remain schedulable", () => {
       division: "makuuchi",
       isRetired: true,
     });
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       rikishi: new Map([
         [healthy.id, healthy],
         [hurt.id, hurt],

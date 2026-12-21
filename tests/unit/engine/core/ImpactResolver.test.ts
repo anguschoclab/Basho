@@ -10,15 +10,14 @@ import type { StateImpact } from "@/engine/core/StateImpact";
 import type { Heya } from "@/engine/types/heya";
 import type { Rikishi } from "@/engine/types/rikishi";
 
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 
 describe("ImpactResolver", () => {
   let world: WorldState;
 
   beforeEach(() => {
-    world = MockFactory.createWorld({
+    world = makeMockWorld({
       id: "world-1",
       seed: "test-seed",
       year: 2025,
@@ -547,7 +546,7 @@ describe("mergeImpacts add/delete ordering", () => {
 
 describe("sequenceImpacts fault isolation", () => {
   it("a throwing producer is skipped; earlier and later impacts still apply", () => {
-    const w = MockFactory.createWorld({ id: "w", seed: "s" });
+    const w = makeMockWorld({ id: "w", seed: "s" });
     const r1 = mockRikishi("r1");
     const r2 = mockRikishi("r2");
     const mk = (r: Rikishi): StateImpact => ({

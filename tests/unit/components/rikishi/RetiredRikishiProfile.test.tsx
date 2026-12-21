@@ -9,7 +9,7 @@ import React from "react";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, cleanup } from "@testing-library/react";
 import { RetiredRikishiProfile } from "@/components/rikishi/RetiredRikishiProfile";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { generateAvatarIdentity } from "@/engine/generation/avatarGenerator";
 import type { RetiredRikishiSummary } from "@/engine/types/history";
 import type { WorldState } from "@/engine/types/world";
@@ -56,7 +56,7 @@ function summaryFixture(overrides: Partial<RetiredRikishiSummary> = {}): Retired
 }
 
 function worldFixture(): WorldState {
-  return MockFactory.createWorld({ year: 2026 } as Partial<WorldState>);
+  return makeMockWorld({ year: 2026 } as Partial<WorldState>);
 }
 
 afterEach(cleanup);

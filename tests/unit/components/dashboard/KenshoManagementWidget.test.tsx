@@ -7,7 +7,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
@@ -16,12 +16,11 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 
 vi.mock("@/state/game/useGame");
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
 
 function makeWorld(rikishiList: Rikishi[] = []): WorldState {
   const rikishi = new Map<string, Rikishi>();
   for (const r of rikishiList) rikishi.set(r.id, r);
-  return MockFactory.createWorld({
+  return makeMockWorld({
     rikishi,
     activeRikishiIds: new Set(rikishiList.map((r) => r.id)),
     heyas: new Map([
@@ -48,7 +47,7 @@ describe("KenshoManagementWidget", () => {
   });
 
   it("renders null when no heyaId", () => {
-    mockUseGame(MockFactory.createWorld());
+    mockUseGame(makeMockWorld());
     const { container } = render(<KenshoManagementWidget />);
     expect(container.firstChild).toBeNull();
   });

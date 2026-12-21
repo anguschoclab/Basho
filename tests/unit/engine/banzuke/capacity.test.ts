@@ -1,9 +1,9 @@
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { updateBanzuke } from "@/engine/banzuke/banzukeOps";
 import type { BanzukeEntry, BashoPerformance } from "@/engine/types/banzuke";
 import type { WorldState } from "@/engine/types/world";
 import { toRankPosition } from "@/engine/banzuke/banzukeHelpers";
-import { makeMockWorld } from "@tests/unit/engine/utils";
 
 function makeWorld(n: number) {
   const banzuke: BanzukeEntry[] = [];

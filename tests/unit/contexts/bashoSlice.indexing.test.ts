@@ -2,8 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { bashoSlice } from "@/state/game/bashoSlice";
 import type { GameState, GameAction } from "@/state/game/gameTypes";
 import type { MatchSchedule, BashoState, BashoName } from "@/engine/types/basho";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { makeBoutResult } from "@tests/helpers/boutTestHelpers";
 import { mockGameState } from "@tests/helpers/utils/mockGameContext";
 
@@ -98,7 +97,7 @@ function makeState(matches: MatchSchedule[], day: number = 1): GameState {
     },
   });
   const heya = mockHeya("test-heya", { rikishiIds: ["east", "west"] });
-  const world = MockFactory.createWorld({
+  const world = makeMockWorld({
     currentBasho: basho,
     cyclePhase: "active_basho",
     rikishi: new Map([

@@ -7,11 +7,10 @@ import { getPlayerHeya } from "@/presenters/reads";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
 import type { GlobalCupState } from "@/engine/types/globalCup";
 import type { HolidayConfig } from "@/engine/calendar/holiday";
-import { makeMockWorld } from "@tests/unit/engine/utils";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 // --- Mocks (declared at module top so vitest hoists alongside vi.mock) ---

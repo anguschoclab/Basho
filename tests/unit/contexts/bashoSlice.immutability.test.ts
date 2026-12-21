@@ -2,7 +2,8 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { bashoSlice } from "@/state/game/bashoSlice";
 import { initialGameState, type GameState, type GameAction } from "@/state/game/gameTypes";
 import type { WorldState } from "@/engine/types/world";
-import { makeMockWorld, makeMockBasho, mockBoutResult } from "@tests/unit/engine/utils";
+import { makeMockBasho, mockBoutResult } from "@tests/unit/engine/utils";
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 
 vi.mock("@/state/game/gameHelpers", () => ({
   autosaveWithSignal: vi.fn(),

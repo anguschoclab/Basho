@@ -8,11 +8,11 @@
  *
  * Run via: npm run test:perf
  */
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { updateBanzuke } from "@/engine/banzuke/banzukeOps";
 import type { BanzukeEntry, BashoPerformance } from "@/engine/types/banzuke";
 import { toRankPosition } from "@/engine/banzuke/banzukeHelpers";
-import { makeMockWorld } from "@tests/unit/engine/utils";
 import type { Rank, Division } from "@/engine/types/banzuke";
 
 function makeLargeField(n: number): {

@@ -1,3 +1,4 @@
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import type {
   AIPlan,
@@ -8,7 +9,6 @@ import type {
   OyakataMemory,
   OpponentTacticModel,
 } from "@/engine/npc/types";
-import { makeMockWorld } from "@tests/unit/engine/utils";
 
 describe("AI types can be constructed", () => {
   it("AIPlan", () => {

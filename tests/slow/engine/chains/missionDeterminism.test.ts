@@ -1,6 +1,5 @@
 import { describe, it, expect, beforeAll } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { tickWeekEventChains } from "@/engine/events/chains/chainService";
 import { tickScoutMissions } from "@/engine/recruitment/scoutMissions";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
@@ -19,7 +18,7 @@ function baseWorld(): WorldState {
   const rikishi = Array.from({ length: 8 }, (_, i) =>
     mockRikishi(`r${i}`, { heyaId: "h1", division: "makuuchi" })
   );
-  return MockFactory.createWorld({
+  return makeMockWorld({
     week: 1,
     playerHeyaId: "h1",
     heyas: new Map([["h1", heya]]),

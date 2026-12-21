@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 
 /**
  * V5-B11 regression: resolveImpacts shallow-copies the world
@@ -15,7 +15,7 @@ import { MockFactory } from "@tests/helpers/utils/MockFactory";
  */
 describe("resolveImpacts event immutability (V5-B11)", () => {
   it("does not mutate the input world's events.log", () => {
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       events: { version: "1.0.0", log: [], dedupe: {} },
     });
     const logRef = world.narrative.events!.log;
@@ -34,7 +34,7 @@ describe("resolveImpacts event immutability (V5-B11)", () => {
   });
 
   it("does not mutate the input world's events.dedupe map", () => {
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       events: { version: "1.0.0", log: [], dedupe: {} },
     });
     const dedupeRef = world.narrative.events!.dedupe;

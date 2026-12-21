@@ -38,7 +38,7 @@ import { generateGyoji, generateShimpan } from "@/engine/officials/GyojiService"
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { BardEngine } from "@/engine/bard/BardEngine";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { BoutContext } from "@/engine/bout/boutUtils";
 import type { BoutResult, BashoName } from "@/engine/types/basho";
 import type { MonoiiOutcome, Gyoji } from "@/engine/types/gyoji";
@@ -76,7 +76,7 @@ function makeMonoiiResult(boutId: string): BoutResult {
 function officialsWorld(overrides: Partial<WorldState> = {}): WorldState {
   const east = mockRikishi("r-east", { shikona: "Alpha", side: "east" });
   const west = mockRikishi("r-west", { shikona: "Beta", side: "west" });
-  return MockFactory.createWorld({
+  return makeMockWorld({
     rikishi: new Map([
       [east.id, east],
       [west.id, west],
@@ -237,7 +237,7 @@ describe("V18-O4 — yaocho repeatedKimarite requires a genuine 3+ repeat", () =
       })),
     });
     const loser = mockRikishi("l1", { heyaId: "heya-b" });
-    return MockFactory.createWorld({
+    return makeMockWorld({
       rikishi: new Map([
         [winner.id, winner],
         [loser.id, loser],

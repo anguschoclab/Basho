@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { scheduleAllDivisionsDay } from "@/engine/calendar/schedule";
-import { makeMockWorld, makeMockBasho } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { makeMockBasho } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
 import type { Division } from "@/engine/types/banzuke";

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { generateRecommendations } from "@/engine/npc/advisor/AdvisorService";
 import type { WorldState } from "@/engine/types/world";
 import { assertDefined } from "@tests/helpers/assertions";
@@ -19,7 +19,7 @@ function baseWorld(): WorldState {
     runwayBand: "secure",
   });
   const rival = mockHeya("heya-r", { rikishiIds: [], funds: 100_000_000 });
-  return MockFactory.createWorld({
+  return makeMockWorld({
     heyas: new Map([
       ["heya-p", player],
       ["heya-r", rival],

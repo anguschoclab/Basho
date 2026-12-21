@@ -1,10 +1,10 @@
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, renderHook } from "@testing-library/react";
 import { RequireWorld } from "@/components/app-shell/RequireWorld";
 import { useRequireWorld } from "@/hooks/useRequireWorld";
 import { useGame } from "@/state/game/useGame";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
-import { makeMockWorld } from "@tests/unit/engine/utils";
 
 vi.mock("@/state/game/useGame", () => ({
   useGame: vi.fn(),

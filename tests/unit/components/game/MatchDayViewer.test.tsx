@@ -1,3 +1,4 @@
+import { createWorldFixture as makeMockWorld, type MockWorldOverrides } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import { MatchDayViewer } from "@/components/basho/MatchDayViewer";
@@ -7,8 +8,6 @@ import type { BoutMatchUI } from "@/presenters/types";
 import type { BoutPreviewUI } from "@/presenters/projections/boutPreviewUI";
 import { mockUIRikishi } from "@tests/helpers/uiTestHelpers";
 import { makeBoutResult } from "@tests/helpers/boutTestHelpers";
-import { makeMockWorld } from "@tests/unit/engine/utils";
-import type { MockWorldOverrides } from "@tests/helpers/utils/MockFactory";
 
 vi.mock("@/presenters/uiDigest", () => ({
   compareRanks: vi.fn(() => 0),

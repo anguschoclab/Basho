@@ -3,9 +3,9 @@ import { render, screen } from "@testing-library/react";
 import React from "react";
 import { PbpLineText } from "@/components/basho/PbpLineText";
 import { GameContext } from "@/state/game/gameContextInstance";
-import { makeMockWorld } from "@tests/unit/engine/utils";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 
 // Mock TanStack Router Link — same pattern as ClickableName.test.tsx
 vi.mock("@tanstack/react-router", () => ({

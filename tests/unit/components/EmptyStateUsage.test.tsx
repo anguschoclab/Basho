@@ -1,5 +1,6 @@
 /**
  */
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { EventFeed } from "@/components/dashboard/EventFeed";
@@ -35,7 +36,6 @@ vi.mock("@/presenters/projections/heyaProjections", () => ({
 
 import { useGame } from "@/state/game/useGame";
 import { mockGameContext } from "@tests/helpers/utils/mockGameContext";
-import { makeMockWorld } from "@tests/unit/engine/utils";
 import type { GameState } from "@/state/game/gameTypes";
 
 function mockState(state: Partial<GameState>) {

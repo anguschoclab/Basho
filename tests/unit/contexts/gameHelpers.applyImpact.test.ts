@@ -1,9 +1,9 @@
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { applyImpactToGameState, applyImpacts } from "@/state/game/gameHelpers";
 import type { GameState } from "@/state/game/gameTypes";
 import type { WorldState } from "@/engine/types/world";
 import type { StateImpact } from "@/engine/core/StateImpact";
-import { makeMockWorld } from "@tests/unit/engine/utils";
 
 function makeState(world: WorldState | null): GameState {
   return {

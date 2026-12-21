@@ -9,8 +9,7 @@ import {
 import { getRestFatigueFloor, processRikishiWeekly } from "@/engine/training/weeklyTraining";
 import { REST_FATIGUE_FLOOR_BASE } from "@/constants/engine/training";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { HeyaTrainingState } from "@/engine/types/training";
 import type { Id } from "@/engine/types/common";
 
@@ -49,7 +48,7 @@ function makeRecoveryWorld(dormLevel: number | null) {
     focusSlots: [{ rikishiId: "r1", focusType: "protect" }],
     weeklyPlan: { r1: { 1: "none", 2: "none", 3: "none", 4: "none", 5: "none", 6: "none" } },
   } as HeyaTrainingState;
-  const world = MockFactory.createWorld({
+  const world = makeMockWorld({
     rikishi: new Map([["r1", rikishi]]),
     heyas: new Map([["heya_1", heya]]),
     trainingState: new Map([["heya_1", trainingState]]),
@@ -106,7 +105,7 @@ describe("facility condition (deferred wear item)", () => {
         },
       },
     });
-    return MockFactory.createWorld({ heyas: new Map([["heya_c", heya]]) });
+    return makeMockWorld({ heyas: new Map([["heya_c", heya]]) });
   };
   const heyaUpdate = (impact: ReturnType<typeof tickFacilityCondition>) =>
     impact.entities?.heyaUpdates?.get("heya_c") as

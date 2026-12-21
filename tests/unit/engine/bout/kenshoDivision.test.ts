@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { applyStakesAndKensho } from "@/engine/bout/resolution/stakes";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BashoState, BoutResult } from "@/engine/types/basho";
@@ -41,7 +41,7 @@ function sponsorFixture(id: string): Sponsor {
 }
 
 function worldWithSponsor(rikishi: Map<string, Rikishi>, basho: BashoState): WorldState {
-  return MockFactory.createWorld({
+  return makeMockWorld({
     rikishi,
     currentBasho: basho,
     economy: {

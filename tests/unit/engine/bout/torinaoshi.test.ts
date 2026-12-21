@@ -3,7 +3,7 @@ import { applyMonoiiVerdict } from "@/engine/bout/resolution/monoiiVerdict";
 import { applyBoutResult } from "@/engine/bout/boutResultApplier";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult, MatchSchedule } from "@/engine/types/basho";
 import type { BoutContext } from "@/engine/bout/boutPhysics";
 
@@ -123,7 +123,7 @@ describe("torinaoshi — rematch actually re-fights", () => {
   it("only the rematch counts — one standings entry per rikishi", () => {
     const east = mockRikishi("r-east");
     const west = mockRikishi("r-west");
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       cyclePhase: "active_basho",
       currentBasho: MockFactory.createBasho({ day: 5 }),
     });

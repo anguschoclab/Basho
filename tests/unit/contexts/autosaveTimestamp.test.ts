@@ -8,7 +8,7 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { autosaveWithSignal } from "@/state/game/gameHelpers";
 import { autosave } from "@/engine/persistence/saveload";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 
 vi.mock("@/engine/persistence/saveload", () => ({
   autosave: vi.fn(() => true),
@@ -31,7 +31,7 @@ describe("autosaveWithSignal (WS5-05)", () => {
 
   it("passes a real ISO timestamp to the engine autosave", () => {
     vi.useFakeTimers();
-    const world = MockFactory.createWorld({});
+    const world = makeMockWorld({});
     autosaveWithSignal(world);
     // The debounced write fires after the settle window.
     vi.advanceTimersByTime(2000);

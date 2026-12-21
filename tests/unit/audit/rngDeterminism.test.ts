@@ -1,8 +1,8 @@
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { rngFromSeed, SeededRNG, setSeed, random } from "@/engine/core/rng";
 import { RNGRegistry } from "@/engine/core/RNGRegistry";
 import type { WorldState } from "@/engine/types/world";
-import { makeMockWorld } from "@tests/unit/engine/utils";
 
 describe("L4.4: RNG determinism — same seed produces same sequence", () => {
   it("SeededRNG with same seed produces identical sequences", () => {

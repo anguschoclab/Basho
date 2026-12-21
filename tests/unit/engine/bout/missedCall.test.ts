@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { rollMissedCallReview } from "@/engine/bout/resolution/missedCall";
 import { resolveMonoii } from "@/engine/types/gyoji";
 import { generateGyoji, generateShimpan } from "@/engine/officials/GyojiService";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult } from "@/engine/types/basho";
 import type { Gyoji, ShimpanPanel } from "@/engine/types/gyoji";
 
@@ -36,7 +36,7 @@ function resultFor(overrides: Partial<BoutResult> = {}): BoutResult {
 }
 
 function officialsWorld() {
-  return MockFactory.createWorld({
+  return makeMockWorld({
     gyojiPool: [generateGyoji("mc-gy", "sanyaku", 0)],
     shimpanPool: [0, 1, 2, 3, 4].map((i) => generateShimpan("mc-sh", i)),
   });
@@ -90,7 +90,7 @@ describe("rollMissedCallReview", () => {
   });
 
   it("does not fire without a panelable shimpan pool", () => {
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       gyojiPool: [generateGyoji("mc-gy2", "sanyaku", 0)],
       shimpanPool: [0, 1, 2].map((i) => generateShimpan("mc-sh2", i)),
     });

@@ -2,8 +2,7 @@ import { describe, expect, it, vi, afterEach } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { CareControls, CulturalCareControls } from "@/components/rikishi/RikishiCarePanelSections";
 import { toast } from "sonner";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { EngineCommand } from "@/presenters/types";
 
 vi.mock("sonner", () => ({
@@ -61,7 +60,7 @@ describe("CulturalCareControls worker commands", () => {
       shikona: "CultureTest",
       personId: "p-culture",
     });
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     const sendCommand = vi.fn((_: EngineCommand) => true);
     render(
       <CulturalCareControls
@@ -88,7 +87,7 @@ describe("CulturalCareControls worker commands", () => {
       shikona: "CultureTest",
       personId: "p-culture",
     });
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     const sendCommand = vi.fn((_: EngineCommand) => true);
     render(
       <CulturalCareControls

@@ -3,7 +3,7 @@ import { applyGyojiOfficiation, boutImportanceForBout } from "@/engine/bout/reso
 import { generateGyoji, generateShimpan } from "@/engine/officials/GyojiService";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult } from "@/engine/types/basho";
 
 /**
@@ -80,7 +80,7 @@ describe("applyGyojiOfficiation — rank/day assignment", () => {
   it("a yokozuna bout draws the highest-tier available gyoji", () => {
     const junior = generateGyoji("imp-junior", "makushita", 0);
     const senior = generateGyoji("imp-senior", "tate", 0);
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       gyojiPool: [junior, senior],
       shimpanPool: [0, 1, 2, 3, 4].map((i) => generateShimpan("imp-sh", i)),
     });
@@ -102,7 +102,7 @@ describe("applyGyojiOfficiation — rank/day assignment", () => {
   it("assigns importance from rikishi ranks, not post-hoc stakes flags", () => {
     const junior = generateGyoji("imp2-junior", "makushita", 0);
     const senior = generateGyoji("imp2-senior", "tate", 0);
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       gyojiPool: [junior, senior],
       shimpanPool: [0, 1, 2, 3, 4].map((i) => generateShimpan("imp2-sh", i)),
     });

@@ -1,13 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { makeMockBasho } from "@tests/unit/engine/utils";
 import { resolveBout } from "@/engine/bout/boutResolver";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 
 describe("bout cultural execution", () => {
   it("applies only bounded bout-clone efficiency without mutating permanent stats", () => {
-    const world = MockFactory.createWorld({ seed: "bout-culture", year: 2026 });
+    const world = makeMockWorld({ seed: "bout-culture", year: 2026 });
     const east = mockRikishi("east", { heyaId: "h", personId: "pe" });
     const west = mockRikishi("west", { heyaId: "x", personId: "pw" });
     world.personIdentities = new Map([

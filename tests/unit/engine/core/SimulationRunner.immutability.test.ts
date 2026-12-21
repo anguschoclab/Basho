@@ -1,5 +1,5 @@
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { makeMockWorld } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 
 vi.mock("@/engine/history/prestige", () => ({

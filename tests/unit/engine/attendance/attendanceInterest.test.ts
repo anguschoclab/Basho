@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import {
   createInitialLeagueAttendanceState,
   initializeBashoAttendance,
@@ -14,7 +14,7 @@ function makeWorldWithStars(marketability: number, interest = 90) {
     division: "makuuchi",
     marketability,
   });
-  return MockFactory.createWorld({
+  return makeMockWorld({
     rikishi: new Map([["y1", yoko]]),
     competition: {
       attendanceState: { ...createInitialLeagueAttendanceState(), publicInterest: interest },
@@ -69,7 +69,7 @@ describe("public interest drift", () => {
   });
 
   it("starless scandal-heavy leagues drift interest downward", () => {
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       rikishi: new Map(),
       competition: {
         attendanceState: { ...createInitialLeagueAttendanceState(), publicInterest: 50 },

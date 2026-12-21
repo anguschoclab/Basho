@@ -2,8 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { GovernanceDerivedData } from "@/hooks/useGovernanceDerived";
 
 vi.mock("@/components/ui/tabs", () => ({
@@ -72,14 +71,14 @@ describe("GovernancePoliticsTab", () => {
   // Bare capital spending was a pure burn with no engine effect — the control
   // was removed; real spends go through POLITICAL_FAVORS sendCommand.
   it("does not offer a bare capital-burn control", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     const heya = mockHeya("h1", { politicalCapital: 150 });
     renderTab({ world, heya, derived });
     expect(screen.queryByText("Spend 100")).toBeNull();
   });
 
   it("displays political capital value", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     const heya = mockHeya("h1", { politicalCapital: 50 });
     renderTab({ world, heya, derived });
     expect(screen.getByText("Political Capital")).toBeTruthy();

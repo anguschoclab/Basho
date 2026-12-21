@@ -3,8 +3,7 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { CulturalCareControls } from "@/components/rikishi/RikishiCarePanelSections";
 import { StableCulturePanel } from "@/components/stable/StableCulturePanel";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { StableCultureDTO } from "@/presenters/projections/cultureProjections";
 
 afterEach(cleanup);
@@ -48,7 +47,7 @@ function cultureProjection(): StableCultureDTO {
 
 describe("cultural command components", () => {
   it("CulturalCareControls dispatches consultation, ritual, and Taian scheduling commands", () => {
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       calendar: { year: 2026, month: 1, currentDay: 2, currentWeek: 1 },
     });
     const rikishi = mockRikishi("r", {

@@ -3,8 +3,7 @@ import { rollDohyoCondition, applyDohyoCondition } from "@/engine/basho/dohyo";
 import { initializeBasho } from "@/engine/generation/WorldFactory";
 import { SerializationService } from "@/engine/persistence/SerializationService";
 import { rngFromSeed } from "@/engine/core/rng";
-import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { BashoName } from "@/engine/types/basho";
 
 /**

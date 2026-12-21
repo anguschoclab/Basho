@@ -20,7 +20,7 @@ import {
 } from "@/engine/recruitment/YouthAcademyService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import { assertDefined } from "@tests/helpers/assertions";
 
@@ -82,7 +82,7 @@ describe("convertCandidateToRikishi — identity continuity", () => {
 
 describe("promoteIntake — identity continuity", () => {
   function academyWorld(): WorldState {
-    return MockFactory.createWorld({
+    return makeMockWorld({
       seed: "academy-continuity",
       year: 2026,
       week: 1,

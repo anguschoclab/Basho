@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { simulateBoutForToday, simulateBoutsForDay } from "@/engine/core/world";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { MatchSchedule } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
 
@@ -27,7 +27,7 @@ function worldWithMatch(): {
     eastRikishiId: east.id,
     westRikishiId: west.id,
   } as MatchSchedule;
-  const world = MockFactory.createWorld({
+  const world = makeMockWorld({
     cyclePhase: "active_basho",
     currentBasho: MockFactory.createBasho({ day: 3, matches: [match] }),
   });

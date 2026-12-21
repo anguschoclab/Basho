@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { processDramaTick } from "@/engine/bard/dramaGenerator";
-import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 
 describe("Bug A: generateRandomDrama return value is merged", () => {
   it("processDramaTick returns a valid StateImpact (not discarded)", () => {

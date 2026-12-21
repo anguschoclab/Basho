@@ -10,10 +10,10 @@ import { existsSync, readFileSync } from "fs";
 import { join } from "path";
 import { renewSponsorContract } from "@/engine/economy/SponsorContractService";
 import { assertDefined } from "@tests/helpers/assertions";
-import { makeMockWorld } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 import type { Sponsor, SponsorRelationship, SponsorPool } from "@/engine/types/sponsors";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 
 function makeSponsor(strength: 1 | 2 | 3 | 4 | 5 = 3): Sponsor {
   const rel: SponsorRelationship = MockFactory.createSponsorRelationship("rel1", {

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { SerializationService } from "@/engine/persistence/SerializationService";
 import { assertDefined } from "@tests/helpers/assertions";
 import {
@@ -15,7 +15,7 @@ function worldWithAttendance() {
     division: "makuuchi",
     marketability: 85,
   });
-  const world = MockFactory.createWorld({
+  const world = makeMockWorld({
     rikishi: new Map([["y1", yoko]]),
     competition: { attendanceState: createInitialLeagueAttendanceState() },
   });
