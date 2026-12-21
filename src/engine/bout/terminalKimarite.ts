@@ -20,6 +20,9 @@ import type { KimariteId } from "@/engine/types/combat";
 import { KIMARITE_FREQUENCY_TARGETS } from "@/constants/engine/kimariteFrequencies";
 import {
   TERMINAL_FALLBACK_WEIGHT,
+  GRIP_MOROZASHI_KIMEDASHI_MULT,
+  GRIP_SHITATE_KIMEDASHI_MULT,
+  GRIP_UWATE_KIMEDASHI_MULT,
   GRIP_UWATE_UWATENAGE_MULT,
   GRIP_UWATE_DASHINAGE_MULT,
   GRIP_UWATE_SUKUINAGE_MULT,
@@ -194,8 +197,15 @@ export function pickTerminalKimarite(
   let roll = rng.next() * total;
   for (let i = 0; i < candidates.length; i++) {
     roll -= weights[i];
-    if (roll <= 0) return candidates[i][0];
+    if (roll <= 0) {
+      // production-path census: terminal-table attribution (measurement-only,
+      // no rng consumed — the window-vs-terminal split decides whether
+      // calibration work belongs in conditions or tables)
+      bumpEndingDiag(`term_${candidates[i][0]}`);
+      return candidates[i][0];
+    }
   }
+  bumpEndingDiag(`term_${candidates[candidates.length - 1][0]}`);
   return candidates[candidates.length - 1][0];
 }
 
@@ -266,6 +276,7 @@ export function classifyBeltFallKimariteV2(
 ): KimariteId {
   const extra = new Map<string, number>();
   if (winnerGrip === "uwate") {
+    extra.set("kimedashi", GRIP_UWATE_KIMEDASHI_MULT);
     extra.set("uwatenage", GRIP_UWATE_UWATENAGE_MULT);
     extra.set("sukuinage", GRIP_UWATE_SUKUINAGE_MULT);
     extra.set("uwatedashinage", GRIP_UWATE_DASHINAGE_MULT);
@@ -273,12 +284,14 @@ export function classifyBeltFallKimariteV2(
     extra.set("shitatedashinage", GRIP_UWATE_SHITATE_MULT);
     extra.set("shitatehineri", GRIP_UWATE_SHITATE_MULT);
   } else if (winnerGrip === "shitate") {
+    extra.set("kimedashi", GRIP_SHITATE_KIMEDASHI_MULT);
     extra.set("shitatenage", GRIP_SHITATE_SHITATENAGE_MULT);
     extra.set("shitatedashinage", GRIP_SHITATE_DASHINAGE_MULT);
     extra.set("shitatehineri", GRIP_SHITATE_HINERI_MULT);
     extra.set("uwatenage", GRIP_SHITATE_UWATE_MULT);
     extra.set("sukuinage", GRIP_SHITATE_UWATE_MULT);
   } else if (winnerGrip === "morozashi") {
+    extra.set("kimedashi", GRIP_MOROZASHI_KIMEDASHI_MULT);
     extra.set("uwatenage", GRIP_MOROZASHI_UWATENAGE_MULT);
     extra.set("shitatenage", GRIP_MOROZASHI_SHITATENAGE_MULT);
     extra.set("yoritaoshi", GRIP_MOROZASHI_YORITAOSHI_MULT);

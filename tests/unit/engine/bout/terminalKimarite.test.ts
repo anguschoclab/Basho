@@ -92,6 +92,21 @@ describe("terminalKimarite", () => {
     expect(share(shitate, "shitatenage")).toBeGreaterThan(share(uwate, "shitatenage"));
   });
 
+  it("kimedashi terminal classification is suppressed under uwate grip and boosted under morozashi (T-KD3)", () => {
+    // kimedashi is the arm-LOCK force-out: the attacker immobilizes the
+    // victim's arms against their torso — a position requiring inside arm
+    // control (morozashi double-inside canonical, shitate inside viable).
+    // An overarm uwate grip attacks the belt/back, not the arms — the lock
+    // is geometrically unavailable. In-vivo attribution showed kimedashi at
+    // 2.3x target with half the volume terminal-classified flat regardless
+    // of grip — the grip-blind draw is the defect.
+    const uwate = drawN((r) => classifyBeltFallKimariteV2(r, "uwate", {}), "kd-u");
+    const shitate = drawN((r) => classifyBeltFallKimariteV2(r, "shitate", {}), "kd-s");
+    const morozashi = drawN((r) => classifyBeltFallKimariteV2(r, "morozashi", {}), "kd-m");
+    expect(share(uwate, "kimedashi")).toBeLessThan(share(morozashi, "kimedashi"));
+    expect(share(uwate, "kimedashi")).toBeLessThan(share(shitate, "kimedashi"));
+  });
+
   // D13 — desperation is split into two physically distinct inputs:
   //  - postureDesperate: the winner is off-balance/bending — unlocks the
   //    sorite (backward-bending throw) tail, which is a posture phenomenon

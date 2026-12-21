@@ -274,6 +274,11 @@ export const GRIP_SHITATE_SHITATENAGE_MULT = 2.0;
 export const GRIP_SHITATE_DASHINAGE_MULT = 1.8;
 export const GRIP_SHITATE_HINERI_MULT = 1.8;
 export const GRIP_SHITATE_UWATE_MULT = 0.5;
+// kimedashi (arm-lock force-out) grip keying: the lock immobilizes the
+// victim's arms — inside control only. Overarm uwate attacks belt/back.
+export const GRIP_UWATE_KIMEDASHI_MULT = 0.3;
+export const GRIP_SHITATE_KIMEDASHI_MULT = 1.3;
+export const GRIP_MOROZASHI_KIMEDASHI_MULT = 1.8;
 export const GRIP_MOROZASHI_UWATENAGE_MULT = 1.6;
 export const GRIP_MOROZASHI_SHITATENAGE_MULT = 1.3;
 export const GRIP_MOROZASHI_YORITAOSHI_MULT = 1.4;

@@ -900,3 +900,32 @@ describe("nimaigeri — loaded-leg kick-out composition", () => {
   });
 });
 
+describe("kimedashi — inside arm-control composition", () => {
+  // The arm-lock force-out requires immobilizing the victim's arms — inside
+  // grip positions (shitate/morozashi). uwate attacks belt/back, not arms.
+  // In-vivo attribution: 2.3x overshoot split evenly terminal/window — both
+  // paths were grip-blind. Window composition mirrors the terminal repair.
+  const kimedashi = KIMARITE_STRATEGIES.find((s) => s.id === "kimedashi")!;
+
+  const edgeWindow = {
+    westLeadFoot: -3.0,    // at edge
+    westCoGOffset: 0.05,   // balance 90 — victim NOT collapsed
+  };
+
+  it("kimedashi stays OPEN with inside grip at the edge (T-KD1)", () => {
+    const ctx = makeCtx({ ...edgeWindow, eastGrip: "shitate" });
+    const st = makeEngineState();
+    const w = mockRikishi("w", { power: 80 });
+    const l = mockRikishi("l");
+    expect(kimedashi.condition(w, l, ctx, st, "east", "west")).toBe(true);
+  });
+
+  it("kimedashi is CLOSED under uwate grip — overarm cannot lock arms (T-KD2)", () => {
+    const ctx = makeCtx({ ...edgeWindow, eastGrip: "uwate" });
+    const st = makeEngineState();
+    const w = mockRikishi("w", { power: 80 });
+    const l = mockRikishi("l");
+    expect(kimedashi.condition(w, l, ctx, st, "east", "west")).toBe(false);
+  });
+});
+

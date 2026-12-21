@@ -532,7 +532,12 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     category: "tokushu",
     weight: 14,
     condition: (w, _l, ctx, _st, wSide, lSide) =>
-      hasBelt(ctx, wSide) && atEdge(ctx, lSide) && balance(ctx, lSide) > 0 && w.stats.power >= KIMARITE_POWER_TIER_LOW,
+      hasBelt(ctx, wSide) && atEdge(ctx, lSide) && balance(ctx, lSide) > 0 && w.stats.power >= KIMARITE_POWER_TIER_LOW &&
+      // the arm LOCK requires inside arm control — shitate/morozashi pin the
+      // victim's arms against their torso; overarm uwate grips belt/back and
+      // cannot lock. Mirrors the terminal-path grip keying
+      ((wSide === "east" ? ctx.eastGrip : ctx.westGrip) === "shitate" ||
+        (wSide === "east" ? ctx.eastGrip : ctx.westGrip) === "morozashi"),
   },
   {
     id: "kimetaoshi",

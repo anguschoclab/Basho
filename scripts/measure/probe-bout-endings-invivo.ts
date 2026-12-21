@@ -17,6 +17,7 @@ import { simulateEntireBasho } from "@/engine/simulation/TournamentSimulator";
 import { BOUT_ENDING_DIAG, resetEndingDiag } from "@/engine/bout/boutEndingDiag";
 import { reportEndingDiagD13 } from "./endingDiagReport";
 import type { WorldState } from "@/engine/types/world";
+import { KIMARITE_FREQUENCY_TARGETS } from "@/constants/engine/kimariteTargets";
 
 function arg(flag: string, fallback: string): string {
   const i = process.argv.indexOf(flag);
@@ -105,6 +106,26 @@ if (invivoReport.closureFailures.length > 0) process.exitCode = 1;
 console.log(`\n═══ top kimarite in vivo ═══`);
 for (const [k, v] of Object.entries(kimariteFreq).sort((a, b) => b[1] - a[1]).slice(0, 8)) {
   console.log(`  ${k.padEnd(14)} ${((v / totalBouts) * 100).toFixed(1)}%`);
+}
+
+// Harness-artifact classification table: techniques the synthetic harness
+// chronically over/under-produces. Comparing in-vivo rates against targets
+// decides whether the synthetic overshoot is a harness-population artifact
+// (in-vivo near target) or a genuine engine defect (in-vivo also off).
+console.log(`\n═══ harness-artifact classification (in-vivo vs target) ═══`);
+try {
+  const watch = ["kimedashi", "abisetaoshi", "tsuridashi", "susoharai", "tsumatori", "nimaigeri", "susotori", "uchimuso", "omata", "chongake"];
+  for (const id of watch) {
+    const target = KIMARITE_FREQUENCY_TARGETS[id];
+    const count = kimariteFreq[id] ?? 0;
+    const obs = totalBouts > 0 ? count / totalBouts : 0;
+    const ratio = target !== undefined && target > 0 ? (obs / target).toFixed(1) : "?";
+    const termN = d[`term_${id}`] ?? 0;
+    const winN = count - termN;
+    console.log(`  ${id.padEnd(14)} n=${String(count).padEnd(4)} obs ${(obs * 100).toFixed(3)}%  target ${target !== undefined ? (target * 100).toFixed(2) : "?"}%  ratio ${ratio}x  [terminal ${termN} / window+other ${winN}]`);
+  }
+} catch {
+  console.log("  (target table unavailable)");
 }
 
 console.log(`\n═══ sekitori kimarite shares (makuuchi+juryo, ${sekitoriTotal} bouts) — emergent-gate comparison ═══`);
