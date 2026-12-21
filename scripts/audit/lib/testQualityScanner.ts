@@ -26,6 +26,7 @@ export interface QualityCounts {
   negativeBareToHaveBeenCalled: number;
   cardinalityOnlyInvocation: number;
   argumentCheckedInvocation: number;
+  invocationAnyMatcher: number;
   toBeDefined: number;
   toBeDefinedRedundantNarrowing: number;
   expectCalls: number;
@@ -49,6 +50,7 @@ export const QUALITY_COUNT_KEYS = [
   "negativeBareToHaveBeenCalled",
   "cardinalityOnlyInvocation",
   "argumentCheckedInvocation",
+  "invocationAnyMatcher",
   "toBeDefined",
   "toBeDefinedRedundantNarrowing",
   "expectCalls",
@@ -97,6 +99,7 @@ export function emptyQualityCounts(): QualityCounts {
     negativeBareToHaveBeenCalled: 0,
     cardinalityOnlyInvocation: 0,
     argumentCheckedInvocation: 0,
+    invocationAnyMatcher: 0,
     toBeDefined: 0,
     toBeDefinedRedundantNarrowing: 0,
     expectCalls: 0,
@@ -127,10 +130,46 @@ function invocationMatcher(
   return { name, negative, expectCall: target };
 }
 
-function countTsExpectErrorComments(source: string, counts: QualityCounts): void {
-  const commentRe = /\/\/[^\n]*|\/\*[\s\S]*?\*\//g;
-  for (const match of source.matchAll(commentRe)) {
-    const comment = match[0];
+/** Count expect.any / expect.anything call expressions anywhere inside an argument subtree. */
+function countExpectAnyMatchers(root: ts.Node): number {
+  let found = 0;
+  const visit = (node: ts.Node): void => {
+    if (
+      ts.isCallExpression(node) &&
+      ts.isPropertyAccessExpression(node.expression) &&
+      ts.isIdentifier(node.expression.expression) &&
+      node.expression.expression.text === "expect" &&
+      (node.expression.name.text === "any" || node.expression.name.text === "anything")
+    ) {
+      found++;
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(root);
+  return found;
+}
+
+function countTsExpectErrorComments(source: string, sf: ts.SourceFile, counts: QualityCounts): void {
+  // AST-trivia extraction: the parser tokenizes strings/templates correctly
+  // (unlike a raw regex or a naive scanner pass, which desyncs on template
+  // substitutions), so @ts-expect-error text inside string literals or plain
+  // template text is never counted, while real comments — including inside
+  // template substitution expressions — are. Trailing trivia of one node and
+  // leading trivia of the next share positions, so dedupe by range start.
+  const commentRanges = new Map<number, ts.CommentRange>();
+  const collect = (node: ts.Node): void => {
+    for (const range of ts.getLeadingCommentRanges(source, node.getFullStart()) ?? []) {
+      commentRanges.set(range.pos, range);
+    }
+    for (const range of ts.getTrailingCommentRanges(source, node.getEnd()) ?? []) {
+      commentRanges.set(range.pos, range);
+    }
+    ts.forEachChild(node, collect);
+  };
+  collect(sf);
+
+  for (const range of commentRanges.values()) {
+    const comment = source.slice(range.pos, range.end);
     let offset = 0;
     while (true) {
       const index = comment.indexOf("@ts-expect-error", offset);
@@ -229,6 +268,9 @@ export function scanTestQualitySource(source: string, fileName = "inline.test.ts
           matcher.name === "toHaveBeenLastCalledWith"
         ) {
           counts.argumentCheckedInvocation++;
+          for (const argument of node.arguments) {
+            counts.invocationAnyMatcher += countExpectAnyMatchers(argument);
+          }
         } else if (matcher.name === "toBeDefined") {
           counts.toBeDefined++;
           const argument = matcher.expectCall.arguments[0];
@@ -253,7 +295,7 @@ export function scanTestQualitySource(source: string, fileName = "inline.test.ts
     ts.forEachChild(node, walk);
   };
 
-  countTsExpectErrorComments(source, counts);
+  countTsExpectErrorComments(source, sf, counts);
   walk(sf);
   counts.toBeDefinedRedundantNarrowing = nonNullExpressions.size;
   counts.soleToBeDefinedFile =

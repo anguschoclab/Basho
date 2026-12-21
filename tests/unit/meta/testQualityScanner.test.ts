@@ -23,6 +23,7 @@ function counts(overrides: Partial<QualityCounts> = {}): QualityCounts {
     negativeBareToHaveBeenCalled: 0,
     cardinalityOnlyInvocation: 0,
     argumentCheckedInvocation: 0,
+    invocationAnyMatcher: 0,
     toBeDefined: 0,
     toBeDefinedRedundantNarrowing: 0,
     expectCalls: 0,
@@ -210,5 +211,78 @@ describe("quality baseline comparison", () => {
     expect(diff.decreases).toEqual([
       { file: "tests/unit/a.test.ts", key: "assertionAny", before: 2, after: 1 },
     ]);
+  });
+});
+
+describe("testQualityScanner ts-expect-error comment extraction", () => {
+  it("ignores @ts-expect-error inside string literals, template literals, and fixture text", () => {
+    const result = scanTestQualitySource(`
+      const copy = "// @ts-expect-error this is fixture text, not a comment";
+      const template = \`
+        // @ts-expect-error also fixture text inside a template
+      \`;
+      const fixtureBlock = [
+        "  // @ts-expect-error malformed row fixture",
+        '  /* @ts-expect-error block-shaped fixture text */',
+      ].join("\\n");
+    `);
+
+    expect(result.tsExpectError).toBe(0);
+    expect(result.tsExpectErrorWithoutReason).toBe(0);
+  });
+
+  it("still counts real leading, trailing, and block @ts-expect-error comments with reason detection", () => {
+    const result = scanTestQualitySource(`
+      // @ts-expect-error intentional malformed fixture
+      const malformed = {};
+      // @ts-expect-error
+      const unexplained = {};
+      const trailing = {}; // @ts-expect-error trailing reason here
+      /* @ts-expect-error block comment reason */
+      const blocked = {};
+      const realCommentInTemplate = \`\${((): number => {
+        // @ts-expect-error inside substitution is real code context
+        return 1;
+      })()}\`;
+    `);
+
+    expect(result.tsExpectError).toBe(5);
+    expect(result.tsExpectErrorWithoutReason).toBe(1);
+  });
+});
+
+describe("testQualityScanner invocationAnyMatcher census", () => {
+  it("counts expect.any and expect.anything nested anywhere in invocation assertion arguments", () => {
+    const result = scanTestQualitySource(`
+      expect(fn).toHaveBeenCalledWith(expect.any(String));
+      expect(fn).toHaveBeenCalledWith("exact", { nested: expect.anything() });
+      expect(fn).toHaveBeenNthCalledWith(1, expect.objectContaining({ deep: [expect.any(Number)] }));
+      expect(fn).toHaveBeenLastCalledWith("fully exact");
+    `);
+
+    expect(result.invocationAnyMatcher).toBe(3);
+    expect(result.argumentCheckedInvocation).toBe(4);
+  });
+
+  it("does not count ordinary asymmetric matchers or matchers outside invocation assertions", () => {
+    const result = scanTestQualitySource(`
+      expect(fn).toHaveBeenCalledWith(expect.objectContaining({ id: "x" }));
+      expect(fn).toHaveBeenCalledWith(expect.arrayContaining(["y"]));
+      expect(payload).toEqual({ when: expect.any(Number) });
+      const standalone = expect.anything();
+    `);
+
+    expect(result.invocationAnyMatcher).toBe(0);
+    expect(result.argumentCheckedInvocation).toBe(2);
+  });
+
+  it("keeps exact per-file comparison behavior stable when the metric exists", () => {
+    const diff = compareQualityFileCounts(
+      { "tests/unit/a.test.ts": counts({ invocationAnyMatcher: 1 }) },
+      { "tests/unit/a.test.ts": counts({ invocationAnyMatcher: 1 }) },
+    );
+
+    expect(diff.increases).toEqual([]);
+    expect(diff.decreases).toEqual([]);
   });
 });
