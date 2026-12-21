@@ -116,9 +116,9 @@
       ]
     },
     "fast": {
-      "totalDurationMs": 118259,
-      "fileCount": 1350,
-      "testCount": 12470,
+      "totalDurationMs": 119003,
+      "fileCount": 1351,
+      "testCount": 12474,
       "files": [
         {
           "file": "tests/unit/app/routerContextBoundary.test.ts",
@@ -6209,6 +6209,11 @@
           "file": "tests/unit/meta/canonicalUniqueness.test.ts",
           "testCount": 4,
           "durationMs": 190
+        },
+        {
+          "file": "tests/unit/meta/explicitAnyEnforcement.test.ts",
+          "durationMs": 744,
+          "testCount": 4
         },
         {
           "file": "tests/unit/meta/factoryDiscipline.test.ts",

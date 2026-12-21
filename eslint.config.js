@@ -92,10 +92,9 @@ export default tseslint.config(
     },
   },
   {
-    /* TEST FILES: allow any and non-null assertions for test mocks */
+    /* TEST FILES: allow non-null assertions for test mocks (no-explicit-any exemption removed in Phase 6 enforcement — real usage was driven to zero by the type-erasure closeout) */
     files: ["**/*.test.{ts,tsx}", "**/__tests__/**"],
     rules: {
-      "@typescript-eslint/no-explicit-any": "off",
       "@typescript-eslint/no-non-null-assertion": "off",
       "@typescript-eslint/no-non-null-asserted-optional-chain": "off",
       "@typescript-eslint/no-unused-vars": "off",
