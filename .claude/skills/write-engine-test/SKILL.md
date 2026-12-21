@@ -18,7 +18,7 @@ description: Write a test that survives this repo's meta-gates and lands in the 
 ## 2. Meta-gates your test must pass (`tests/unit/meta/`)
 
 - `noSubprocessInUnitTests` — no `child_process`, no `runAutoSim`/`generateInitialWorld`+`simulateEntireBasho` pairing in unit/.
-- `factoryDiscipline` — only allowlisted factories. Use `tests/helpers/utils/MockFactory.ts` (primary, ~118 consumers) or `mockRikishi(id, overrides?)`/`makeMockBasho` from `tests/unit/engine/utils.ts`. Don't hand-roll entity literals.
+- `factoryDiscipline` — only allowlisted factories. Use `tests/helpers/utils/MockFactory.ts` (primary construction core, ~399 consumers) or the `tests/unit/engine/utils.ts` facade (~604 consumers across `mockRikishi`/`makeMockWorld`/`makeMockBasho`). Don't hand-roll entity literals. Override through `mergeFixture` semantics: plain objects deep-merge, arrays/Maps/Sets/instances replace wholesale, explicit `undefined` clears — write minimal patches. The full architecture decision: `docs/audit/test-factory-architecture-decision.md`.
 - `testTimingsBudget` — per-file duration budget vs `docs/audit/test-timings.json`. After legit suite reorgs, regenerate: `bun run test:timings -- fast` (suites: `fast`|`slow`|`perf`|`all`).
 - `testTimeoutBudget` — no >5s per-test timeouts in unit/; no `vitest.setTimeout` >30s anywhere. A slow test is a misplaced test — move it, don't raise its timeout.
 - `weakAssertionAudit` — assertions must observe real outcomes.
@@ -43,3 +43,27 @@ Worker-command tests assert `CommandResult` status/reason plus an exact world
 diff or explicit no-op evidence — not just "the handler ran". Negative bare
 `not.toHaveBeenCalled()` assertions are only valid alongside companion
 evidence (unchanged state, rejection reason, or a positive control).
+
+Concrete pattern — capture, narrow, then exact-assert:
+
+```typescript
+// GOOD: capture the internally-constructed dependency, pin type + payload
+const rngArg = vi.mocked(resolve).mock.calls[0][2];
+expect(rngArg).toBeInstanceOf(SeededRNG);
+expect(handler).toHaveBeenCalledWith({ heyaId: "heya1", severity: "major" });
+expect(handler).toHaveBeenCalledTimes(1);
+// BAD: expect(handler).toHaveBeenCalledWith(expect.anything(), expect.any(Object))
+```
+
+- `expect.any(...)`/`expect.anything()` in invocation assertions is
+  scanner-ratcheted at zero — the capture-and-`toBeInstanceOf` form above is
+  the metric-clean maximal-strength pattern.
+- Cardinality-only assertions (`toHaveBeenCalledTimes` with no argument
+  evidence) are legitimate only for verified zero-arg callbacks.
+- RTL existence: use `getByRole`/`getByText` (throw when absent) rather than
+  `queryBy*` + `toBeDefined`/`toBeTruthy` — `toBeDefined` is a ratcheted
+  scanner metric.
+- Explicit `any` is enforced in test files (the blanket exemption is gone).
+  To lie at an external seam use `malformedInput<T>(partial, "reason")`;
+  to narrow a logically-required value use `assertDefined` — both live in
+  `tests/helpers/utils/` and are the ratchet-sanctioned escapes.

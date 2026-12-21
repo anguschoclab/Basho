@@ -63,6 +63,24 @@ The suite polices itself — these run inside the fast suite:
   allowlist fail; stale allowlist entries fail.
 - `repoStructure` — target-architecture contract test guarding directory/module placement.
 - `weakAssertionAudit` — bans assertion-free / `expect(true)`-only files.
+- `testQualityRatchet` — per-file scanner metrics (`toBeDefined`,
+  negative-bare/cardinality-only invocation assertions, `as never`,
+  double assertions, `invocationAnyMatcher`, …) may never exceed the
+  committed `docs/audit/test-quality-baseline.json` values. Improvement
+  is always legal; regression is not. See the ratchet workflow below.
+- `invocationAssertions` / `invocationClassification` — contract tests
+  for the invocation-assertion extractor and the classification overlay
+  (`docs/audit/invocation-classification-overlay.json`) that records,
+  per `file::test::callee`, whether a cardinality/negative assertion is
+  companion-backed, a legitimate zero-arg contract, or review-needed.
+  Stale overlay keys fail loudly.
+- `explicitAnyEnforcement` — proves `no-explicit-any` fires inside test
+  files (blanket exemption removed) and not on centralized boundary
+  helpers.
+- `mutationGate` / `mutationShards` / `mutationSuppression` — contract
+  tests for the mutation-testing tooling (see below).
+- `testFactoryCensus` — contract tests for the factory-census scanner
+  that backs the factory-architecture migration.
 
 ## Timing baseline
 
@@ -86,11 +104,16 @@ merges per-file durations (hook-inclusive — vitest's JSON reporter hides
 
 | Suite     | Files | Tests  | Notes                                                                          |
 | --------- | ----- | ------ | ------------------------------------------------------------------------------ |
-| fast      | 1,010 | ~9,335 | ~54s+ file-time; count from last full `bun run test`                           |
-| slow      | 17    | ~62    | serial; `determinismDoubleRun` + `missionDeterminism` added since Oct baseline |
+| fast      | 1,351 | 12,474 | count from committed `test-timings.json`                                       |
+| slow      | 15    | 75     | serial                                                                         |
 | perf      | 5     | 14     |                                                                                |
-| e2e-smoke | 3     | 4      | `career-surface` joined golden-path + reload-restore                           |
-| e2e-soak  | 2     | 2      | `year-of-bashos` dominates at ~24.7m                                           |
+| e2e-smoke | 7 specs | —    | golden-path, reload-restore, career-surface, workstream-features, search-oyakata, cultural-flow, interactive-bout |
+| e2e-soak  | 3 specs | —    | full-basho-lifecycle, year-of-bashos, jsa-ui-spotcheck; `year-of-bashos` dominates |
+
+Playwright membership beyond the table: separate `mobile`
+(mobile-viewport) and `lens` (lens-charts) projects exist outside
+smoke/soak — check `playwright.config.ts` `testMatch` for the exact
+project membership before moving a spec.
 
 Slow-tier inventory: subprocess audits (`lintStrictGate`, `knipGuard`,
 `circularDependency`, `orphan-audit`, `engineReviewerGate`,
@@ -134,3 +157,85 @@ wrong-argument defect class:
   retained only with companion evidence in the same test — unchanged state,
   a rejection result/reason, absent emitted events, or a positive control.
   A negative bare standing alone proves nothing.
+## Test-quality ratchet — exact regeneration workflow
+
+`bun run test:quality` scans the worktree and compares per-file metrics
+against `docs/audit/test-quality-baseline.json`. Any metric increase is a
+failure; decreases bake in only when you intentionally regenerate.
+
+**The HEAD-pinning rule:** in a shared dirty tree, regenerating with
+`test:quality:update` scans the worktree — including foreign in-flight
+files. If a foreign file's uncommitted improvement is baked into the
+baseline, CI (which scans the committed file) fails. When regenerating,
+pin entries for files you do not own to their exact HEAD-scanned values
+(use `scanTestQualitySource` from `scripts/audit/lib/testQualityScanner.ts`
+over `git show HEAD:<path>` content — never regex approximations), then
+verify the ratchet diff outside the foreign dirty set is empty.
+
+## Canonical factory architecture
+
+One canonical construction core plus a compatibility facade — see
+`docs/audit/test-factory-architecture-decision.md` for the census
+evidence. Rules for new tests:
+
+- Construct entities with `tests/helpers/utils/MockFactory.ts`
+  (`makeRikishi`, `makeHeya`, `makeWorld`, `makeBasho`, …) or the
+  `tests/unit/engine/utils.ts` facade. Do not hand-roll entity literals —
+  `factoryDiscipline` fails new local factories outside the allowlist.
+- Override through `mergeFixture` (`tests/helpers/utils/fixtureOverrides.ts`)
+  semantics: plain objects deep-merge; arrays/Maps/Sets/class instances
+  replace wholesale; explicit `undefined` clears; bases are never mutated.
+  Write minimal patches — only the subfields your test actually changes.
+- `makeUIRikishi` is the canonical presenter-layer fixture.
+
+## Seam-helper inventory
+
+| Helper | Purpose |
+| ------ | ------- |
+| `mergeFixture` | canonical override algebra (deep-merge plain objects, atomic replace otherwise) |
+| `assertDefined` | narrowing for logically-required values — prefer over `!` when the value must exist |
+| `malformedInput<T>(partial, "reason")` | the ONLY honest way to lie at external seams (malformed payloads, foreign input); the reason string is mandatory |
+| `mockWorker` / `mockWorkerGlobal` | worker seams for command-path tests |
+| `makeUIRikishi` | complete presenter DTO fixture |
+| `domStubs` | canonical DOM stubs: oversized `File` without 128MB allocation, `createObjectURL`, canvas 2D context, `ResizeObserver` |
+
+Documented seams are enumerated in `docs/audit/test-type-erasure-floor.md`.
+
+## Invocation assertion discipline
+
+- **Exact payload evidence beats shape matchers.** `expect.any(...)`/
+  `expect.anything()` in invocation assertions is scanner-flagged
+  (`invocationAnyMatcher` is zero and ratcheted). Capture the argument
+  and assert `toBeInstanceOf(...)` plus exact payload equality instead.
+- **Cardinality-only assertions** (`toHaveBeenCalledTimes(1)` with no
+  argument evidence) are legitimate ONLY for zero-arg callbacks — the
+  classification overlay records them as such after callee-arity
+  verification. Arg-carrying callees need exact-args upgrades.
+- **Negative companions**: a bare `not.toHaveBeenCalled()` requires
+  companion evidence in the same test — unchanged state, a rejection
+  reason, absent emitted events, or a positive/polarity-paired control.
+- **RTL existence assertions**: prefer role/text queries that fail when
+  absent over `queryBy*` + `toBeDefined`/`toBeTruthy`. `toBeDefined` is
+  a ratcheted scanner metric — new uses must beat the baseline, which
+  they cannot.
+
+## Mutation testing (rollout in progress)
+
+Tooling lives in `scripts/audit/` (`run-mutation-shard.ts`,
+`check-mutation-gate.ts`, libs `mutationShards`/`mutationGate`/
+`mutationSuppression`), contract-tested in `tests/unit/meta/mutation*`.
+Shards: worker, tick, bout, economy, presenter. The gate semantics:
+
+- Survived/NoCoverage mutants on changed critical lines fail; killed and
+  timeout pass. RuntimeError fails closed. Pending/unknown statuses are
+  loud errors — an incomplete run can never pass silently. Empty diffs
+  skip explicitly (never vacuously green); a missing incremental baseline
+  is observe-only so rollout never starts false-red.
+- Suppressions use inline `// stryker-disable-next-line <Mutator> :
+  <reason>` — the reason is mandatory, mutator names are validated, and
+  block disable/restore forms must pair. File-wide unexplained
+  suppression is a defect.
+- The stryker dependency spike (runner config, checker-mode cost, runtime
+  budget) is pending; `run-mutation-shard.ts` refuses to invoke stryker
+  until `stryker.config.mjs` exists. Engineers do not need to run local
+  shards yet — this section is the contract the spike will validate.
