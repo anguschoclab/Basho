@@ -24,13 +24,8 @@ import {
   classifyEdgeExitKimarite,
   classifyBeltFallKimarite,
 } from "@/engine/bout/boutSpatial";
-import {
-  makeEngineStateV2,
-  makePhysicalBody,
-  makePushBattleState,
-  makeBeltBattleState,
-  mockRikishi,
-} from "@tests/unit/engine/utils";
+import { makeEngineStateV2, makePhysicalBody, makePushBattleState, makeBeltBattleState } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { SeededRNG } from "@/engine/core/rng";
 import { EDGE_THRESHOLD } from "@/engine/types/combat-spatial";
 import type { EngineStateV2 } from "@/engine/types/combat-spatial";
@@ -68,22 +63,14 @@ function beltCrisisFixture(o: {
   torqueWest?: number;
 }): { st: EngineStateV2; east: Rikishi; west: Rikishi } {
   const west = mockRikishi("west", {
-    power: 50,
-    speed: 50,
-    balance: 50,
-    mental: 50,
-    technique: 50,
-    stamina: 90,
-    ...(o.defenderStats ?? {}),
+    stats: {
+      power: 50, speed: 50, balance: 50, mental: 50, technique: 50, stamina: 90,
+      ...(o.defenderStats ?? {}),
+    },
     combatProfile: profileOverrides(),
   });
   const east = mockRikishi("east", {
-    power: 50,
-    speed: 50,
-    balance: 50,
-    mental: 50,
-    technique: 50,
-    stamina: 90,
+    stats: { power: 50, speed: 50, balance: 50, mental: 50, technique: 50, stamina: 90 },
     combatProfile: profileOverrides(),
   });
   const foot = EDGE_THRESHOLD + 0.05;

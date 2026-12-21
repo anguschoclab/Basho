@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { checkYokozunaPromotions } from "@/engine/lifecycle/BashoHistory";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import { makeMockWorld } from "@tests/unit/engine/utils";
 import type { Rank } from "@/engine/types/banzuke";

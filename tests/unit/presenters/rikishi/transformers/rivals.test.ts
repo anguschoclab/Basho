@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { calculateTopRivals } from "@/presenters/rikishi/transformers/rivals";
 import type { WorldState, Rikishi } from "@/engine/types/index";
-import { mockRikishi, makeMockWorld } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 
 describe("calculateTopRivals", () => {
   it("should return the correct top rivals with streak mapped", () => {

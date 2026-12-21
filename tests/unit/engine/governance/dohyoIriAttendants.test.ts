@@ -5,7 +5,8 @@ import {
   ATTENDANT_POPULARITY_BOOST,
 } from "@/engine/governance/ceremonies/yokozunaAttendants";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { mockRikishi, makeMockWorld } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 function makeYokozuna(): Rikishi {

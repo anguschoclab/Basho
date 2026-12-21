@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { KihakuService } from "@/engine/governance/services/KihakuService";
 import type { MatchSchedule } from "@/engine/types/basho";
-import { makeMockBasho, mockBoutResult, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockBasho, mockBoutResult } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 
 function makeMatch(
   boutId: string,

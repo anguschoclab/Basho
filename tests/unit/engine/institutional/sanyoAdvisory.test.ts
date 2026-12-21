@@ -9,7 +9,8 @@ import { describe, it, expect } from "vitest";
 import { DynastyService } from "@/engine/legacy/DynastyService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { mockOyakata, mockRikishi } from "@tests/unit/engine/utils";
+import { mockOyakata } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
 

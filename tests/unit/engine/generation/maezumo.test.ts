@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { assessMaezumo } from "@/engine/generation/MaezumoService";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 
 function makeRecruit(id: string): Rikishi {

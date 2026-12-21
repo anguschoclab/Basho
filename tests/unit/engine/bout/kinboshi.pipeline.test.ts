@@ -17,7 +17,8 @@ import { describe, it, expect } from "vitest";
 import { simulateBoutForToday } from "@/engine/core/world";
 import { concludeBashoCompetition } from "@/engine/lifecycle/CompetitionService";
 import { applyImpact, resolveImpacts } from "@/engine/core/ImpactResolver";
-import { mockRikishi, makeMockWorld, makeMockBasho } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockBasho } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { MatchSchedule } from "@/engine/types/basho";
@@ -35,27 +36,20 @@ function makeKinboshiWorld(): { world: WorldState; match: MatchSchedule } {
     rank: "maegashira",
     division: "makuuchi",
     shikona: "Underdog East",
-    power: 99,
-    speed: 99,
-    technique: 99,
-    balance: 99,
-    stamina: 99,
-    mental: 99,
-    aggression: 80,
+    stats: { power: 99, speed: 99, technique: 99, balance: 99, stamina: 99, mental: 99, aggression: 80 },
     injured: false,
     heyaId: "heya-a",
+    // Migration-made-explicit: the mochikyukin math depends on east entering
+    // the fixture bout at 3-1 (a legacy utils default the unified core does
+    // not carry). The kinboshi bout win makes it 4-1 — 3 net wins × 0.5.
+    currentBashoWins: 3,
+    currentBashoLosses: 1,
   });
   const west = mockRikishi("r-west", {
     rank: "yokozuna",
     division: "makuuchi",
     shikona: "Grand Champion",
-    power: 10,
-    speed: 10,
-    technique: 10,
-    balance: 10,
-    stamina: 10,
-    mental: 10,
-    aggression: 10,
+    stats: { power: 10, speed: 10, technique: 10, balance: 10, stamina: 10, mental: 10, aggression: 10 },
     injured: false,
     heyaId: "heya-b",
     side: "west",

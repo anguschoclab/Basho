@@ -9,7 +9,8 @@
  * empty but syncAndDigest still posts WORLD_UPDATED).
  */
 import { describe, it, expect, vi, beforeEach, afterAll } from "vitest";
-import { mockRikishi, makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { EngineCommand, WorkerEvent } from "@/engine/worker/types";
 import type { WorldState } from "@/engine/types/world";
 import type { TalentCandidate } from "@/engine/types/talent";

@@ -12,7 +12,8 @@ import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { Heya } from "@/engine/types/heya";
-import { makeMockWorld, makeMockHeya, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 
 function worldWithRoster(): { world: WorldState; heya: Heya } {
   const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });

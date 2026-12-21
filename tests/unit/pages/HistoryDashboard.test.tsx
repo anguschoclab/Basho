@@ -75,7 +75,7 @@ vi.mock("@/components/ui/tabs", () => {
 import { selectRetiredRikishi } from "@/presenters/selectors";
 import { retiredSummary } from "@tests/helpers/retiredSummary";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { Rank } from "@/engine/types/banzuke";
 
 vi.mock("@tanstack/react-router", async () =>

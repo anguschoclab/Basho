@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, cleanup } from "@testing-library/react";
 import { computeStandingsEvolution } from "@/components/basho/computeStandingsEvolution";
 import type { BoutResult, MatchSchedule } from "@/engine/types/basho";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 
 /**
  * WS3 — the chart must derive from the canonical flat `matches` array

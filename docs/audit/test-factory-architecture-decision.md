@@ -204,3 +204,28 @@ mechanics for the consumer waves:
    heyaId, JP nationality, birthYear 1995, rankNumber 5, careerWins 20/10,
    condition 90, currentBashoWins 3/Losses 1 present.
 
+## Consumer wave 1 landed — failure-informing rate measured
+
+135 files (the 1-2 call-site cohort, ~34% of all utils consumers) migrated
+in one codemod wave. Measured mechanics evidence:
+
+- **Behavioral failure rate: 1 in 135 (0.7%)** — and the single failure
+  was the designed informative kind: kinboshi.pipeline's mochikyukin math
+  silently depended on the legacy basho W/L default. Fixed by writing the
+  requirement explicitly. Every other file needed zero added overrides.
+- **Compile-error cohort: 16 flat-key sites in 10 files** — all surfaced
+  by TS2353 with zero silent escapes in typed channels.
+- **`weight` is not a flat stat key** — the legacy destructuring omits it,
+  so spread/literal weight routes to `rikishi.weight` top-level and never
+  reaches `stats.weight`. Migration must split weight out of stat spreads
+  at the boundary (henkaScale pattern).
+- **Untyped pass-through channels are the silent-drift vector** — helpers
+  typed `Record<string, unknown>` forwarding spreads into the factory let
+  flat stat keys through without compile errors; post-migration those keys
+  land as inert junk via mergeFixture's unknown-key copy. Audit protocol
+  for future waves: grep helper signatures for untyped records BEFORE
+  migrating the file, then migrate the helper's callers' stat keys nested.
+- Two import shapes resist codemod: inline `type X` members in the braces.
+  Migrate manually (2 in this cohort).
+
+

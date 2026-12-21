@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
-import { mockCareerSnapshot, makeMockBasho, makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
+import { mockCareerSnapshot, makeMockBasho, makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { BoutResult, BashoName } from "@/engine/types/basho";

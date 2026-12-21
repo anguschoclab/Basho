@@ -7,7 +7,7 @@ import { describe, it, expect } from "vitest";
 import { runPipeline, type PipelinePhase } from "@/engine/tick/pipelineRunner";
 import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 
 function createMockWorld(dayIndex: number): WorldState {

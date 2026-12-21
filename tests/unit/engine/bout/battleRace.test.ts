@@ -32,14 +32,8 @@ vi.mock("@/engine/bout/kimarite/kimariteStrategies", async (importOriginal) => {
 import { tickBeltBattle } from "@/engine/bout/physics/tickBeltBattle";
 import { tickPushBattle } from "@/engine/bout/physics/tickPushBattle";
 import { resolveBoutPhysics } from "@/engine/bout/boutPhysics";
-import {
-  makeEngineStateV2,
-  makePhysicalBody,
-  makePushBattleState,
-  makeBeltBattleState,
-  makeMockBasho,
-  mockRikishi,
-} from "@tests/unit/engine/utils";
+import { makeEngineStateV2, makePhysicalBody, makePushBattleState, makeBeltBattleState, makeMockBasho } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { SeededRNG } from "@/engine/core/rng";
 import { EDGE_THRESHOLD } from "@/engine/types/combat-spatial";
 import type { EngineStateV2 } from "@/engine/types/combat-spatial";
@@ -62,13 +56,15 @@ interface BattleFixtureOpts {
 
 function battleRikishi(id: string, stats: Record<string, number> = {}): Rikishi {
   return mockRikishi(id, {
-    power: 50,
-    speed: 50,
-    balance: 50,
-    technique: 50,
-    mental: 50,
-    stamina: 90,
-    ...stats,
+    stats: {
+      power: 50,
+      speed: 50,
+      balance: 50,
+      technique: 50,
+      mental: 50,
+      stamina: 90,
+      ...stats,
+    },
   });
 }
 

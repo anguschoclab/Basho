@@ -3,10 +3,10 @@ import { RivalryService } from "@/engine/narrative/RivalryService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import {
   type MockWorldOverrides,
-  mockRikishi,
   makeMockWorld,
   makeMockHeya,
 } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { RivalriesState } from "@/constants/engine/rivalry";
 import {

@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { assignDohyoIriStyle } from "@/engine/governance/ceremonies/dohyoIri";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { Rank } from "@/engine/types/banzuke";
 import { assertDefined } from "@tests/helpers/assertions";
 

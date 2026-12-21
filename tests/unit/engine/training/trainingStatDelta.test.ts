@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { TrainingService } from "@/engine/training/TrainingService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { makeMockWorld, makeMockHeya, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { HeyaTrainingState, IndividualFocus, RecoveryEmphasis, TrainingIntensity } from "@/engine/types/training";
 import { createDefaultTrainingState } from "@/engine/training/TrainingService";
@@ -53,13 +54,7 @@ function makeTrainee(id: string, heyaId: string, overrides: Record<string, unkno
     injured: false,
     fatigue: 20,
     birthYear: 2000,
-    power: 30,
-    speed: 30,
-    technique: 30,
-    balance: 30,
-    mental: 30,
-    adaptability: 30,
-    stamina: 50,
+    stats: { power: 30, speed: 30, technique: 30, balance: 30, mental: 30, adaptability: 30, stamina: 50 },
     ...overrides,
   });
 }
@@ -161,7 +156,7 @@ describe("weekly training stat deltas — structured channel (WS2)", () => {
   });
 
   it("still emits TRAINING_UPDATE milestone events as narrative events", () => {
-    const r1 = makeTrainee("r1", "h1", { power: 9.5 });
+    const r1 = makeTrainee("r1", "h1", { stats: { power: 9.5 } });
     const world = worldWith([["r1", r1]], ["h1"], "h1");
 
     const updated = resolveImpacts(world, [TrainingService.applyWeeklyTraining(world)]);

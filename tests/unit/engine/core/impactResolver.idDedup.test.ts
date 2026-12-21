@@ -13,7 +13,8 @@ import {
   updateHeyaImpact,
   updateRikishiImpact,
 } from "@/engine/core/ImpactBuilder";
-import { makeMockWorld, mockRikishi, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 
 function makeFixtureWorld() {
   return makeMockWorld({

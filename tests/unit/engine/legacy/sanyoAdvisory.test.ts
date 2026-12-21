@@ -14,7 +14,8 @@ import { triggerSuccession } from "@/engine/legacy/successionExecution";
 import { expireSanyoAdvisors } from "@/engine/legacy/successionAging";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { makeMockWorld, makeMockHeya, mockRikishi, mockOyakata } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockHeya, mockOyakata } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 function mustOya(world: WorldState, id: string) {

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { getOrCreateScouted, tickWeekScouting } from "@/engine/recruitment/scoutingStore";
-import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { logger } from "@/engine/utils/Logger";
 
 describe("scoutingStore - Logger integration", () => {

@@ -5,7 +5,8 @@ vi.mock("@/engine/media/MediaService", () => ({
 }));
 
 import { phase_pre_basho_assessment } from "@/engine/tick/phases/phase_pre_basho_assessment";
-import { makeMockWorld, mockRikishi, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { WorldState } from "@/engine/types/world";
 import { assertDefined } from "@tests/helpers/assertions";
@@ -43,7 +44,7 @@ describe("phase_pre_basho_assessment — falsy zero handling", () => {
   });
 
   it("stamina 0 applies full health penalty (not defaulted to 100)", () => {
-    const world = makeAssessmentWorld({ stamina: 0, condition: 100, fatigue: 0, injured: false });
+    const world = makeAssessmentWorld({ stats: { stamina: 0 }, condition: 100, fatigue: 0, injured: false });
     const impact = phase_pre_basho_assessment(world);
     const newWorld = resolveImpacts(world, [impact]);
 

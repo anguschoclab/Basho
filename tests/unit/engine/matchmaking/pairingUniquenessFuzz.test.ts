@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { pairWinBuckets } from "@/engine/matchmaking/swissCore";
-import { mockRikishi, makeMockBasho } from "@tests/unit/engine/utils";
+import { makeMockBasho } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { SeededRNG } from "@/engine/core/rng";
 
 function pk(a: string, b: string): string {

@@ -5,7 +5,7 @@ import {
 } from "@/engine/npc/agents/NarrativeAgent";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 
 describe("NarrativeAgent", () => {
   it("should trigger championship celebration for yusho in post_basho", () => {

@@ -6,7 +6,8 @@ import {
   type BoutScript,
 } from "@/engine/bout/ReplayMetadata";
 import { resolveBoutPhysics } from "@/engine/bout/boutPhysics";
-import { mockRikishi, makeMockBasho } from "@tests/unit/engine/utils";
+import { makeMockBasho } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult, BoutLogEntry } from "@/engine/types/basho";
 
 // ---------------------------------------------------------------------------

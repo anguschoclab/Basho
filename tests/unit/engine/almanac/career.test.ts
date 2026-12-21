@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { generateCareerRecord } from "@/engine/almanac/career";
-import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 
 // A simple deterministic PRNG for testing, generating values in [0, 1)
 function makeSeededRNG(seed: number) {

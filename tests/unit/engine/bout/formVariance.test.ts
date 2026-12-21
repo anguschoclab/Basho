@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import { simulateBout } from "@/engine/bout/boutResolver";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 /**

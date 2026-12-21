@@ -7,7 +7,8 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { EventBus } from "@/engine/events/EventBus";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { makeMockWorld, mockRikishi, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { NarrativeContext } from "@/engine/types/events";
 

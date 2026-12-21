@@ -22,11 +22,8 @@
 import { describe, it, expect } from "vitest";
 import { resolveTachiaiV2 } from "@/engine/bout/physics/tachiai";
 import { SeededRNG } from "@/engine/core/rng";
-import {
-  mockRikishi,
-  makeMockBasho,
-  makeEngineStateV2,
-} from "@tests/unit/engine/utils";
+import { makeMockBasho, makeEngineStateV2 } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { BoutContext } from "@/engine/bout/boutUtils";
 import type { BoutLogEntry } from "@/engine/types/basho";
 
@@ -44,19 +41,13 @@ function runHenkaAttempt(
   defenderStats: { power?: number; balance?: number; speed?: number; weight?: number }
 ): HenkaOutcome {
   const east = mockRikishi("east-trickster", {
-    power: 55,
-    speed: 75,
-    technique: 75,
-    balance: 60,
+    stats: { power: 55, speed: 75, technique: 75, balance: 60 },
     weight: 110,
   });
+  const { weight: defenderWeight, ...defenderStatKeys } = defenderStats;
   const west = mockRikishi("west-defender", {
-    power: 75,
-    speed: 55,
-    technique: 55,
-    balance: 65,
-    weight: 150,
-    ...defenderStats,
+    stats: { power: 75, speed: 55, technique: 55, balance: 65, ...defenderStatKeys },
+    weight: defenderWeight ?? 150,
   });
   const st = makeEngineStateV2();
   const boutLog: BoutLogEntry[] = [];

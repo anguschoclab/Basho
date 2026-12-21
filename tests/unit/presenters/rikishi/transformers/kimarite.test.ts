@@ -10,7 +10,7 @@ import {
   calculateMostFrequentKimarite,
   toKimariteDTO,
 } from "@/presenters/rikishi/transformers/kimarite";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { SeededRNG } from "@/engine/core/rng";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { MatchResultLog } from "@/engine/types/records";

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { checkRetirement } from "@/engine/lifecycle/retirementCheck";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 
 /**
  * Retirement hazard cadence — the behavioral signature of independent

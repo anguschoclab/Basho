@@ -2,7 +2,8 @@ import { describe, it, expect } from "vitest";
 import { selectTopKihakuPerformers } from "@/presenters/projections/recapKihakuProjections";
 import { toIdMap } from "@/engine/utils/index";
 import type { WorldState } from "@/engine/types/world";
-import { makeMockWorld, makeMockHeya, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { FixtureOverrides } from "@tests/helpers/utils/fixtureOverrides";
 import type { Rikishi } from "@/engine/types/rikishi";
 

@@ -5,7 +5,8 @@ import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { WorldState } from "@/engine/types/world";
 import type { BoutResult, MatchSchedule, BashoName } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";
-import { mockRikishi, makeMockWorld, makeMockBasho, mockBoutResult } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockBasho, mockBoutResult } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 
 function makeWorld(winnerFatigue: number = 0, loserFatigue: number = 0): WorldState {
   return makeMockWorld({

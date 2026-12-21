@@ -8,7 +8,8 @@ import { buildStartBashoImpact } from "@/engine/lifecycle/BashoManager";
 import { advanceBashoDay } from "@/engine/core/world";
 import { withdrawRikishi } from "@/engine/health/HealthActions";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { mockRikishi, makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
 

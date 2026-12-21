@@ -4,7 +4,8 @@ import type { Rikishi } from "@/engine/types/rikishi";
 import type { BoutResult } from "@/engine/types/basho";
 import type { BoutContext } from "@/engine/bout/boutPhysics";
 import type { BoutTactic, KimariteId } from "@/engine/types/combat";
-import { mockRikishi, mockBoutResult } from "@tests/unit/engine/utils";
+import { mockBoutResult } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 
 function makeRikishi(id: string, fatigue = 0, momentum = 50): Rikishi {
   return mockRikishi(id, {

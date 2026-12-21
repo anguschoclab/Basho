@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { SeededRNG } from "@/engine/core/rng";
 import { determineCPUTactic } from "@/engine/bout/h2h";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 
 describe("determineCPUTactic determinism", () => {
   it("returns the same tactic for the same seed and rikishi", () => {

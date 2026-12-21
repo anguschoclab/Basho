@@ -5,7 +5,7 @@ import {
 } from "@/engine/npc/personas/oyakataStylePreferences";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { CombatArchetype, Style } from "@/engine/types/combat";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 
 // Complete CombatProfile sourced from the canonical rikishi fixture, with the

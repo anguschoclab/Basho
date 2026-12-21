@@ -3,7 +3,7 @@ import {
   applyPhysicalMaturationTick,
   applyWeightJourneyTick,
 } from "@/engine/training/WeightJourney";
-import { mockRikishi } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";

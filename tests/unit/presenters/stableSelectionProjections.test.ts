@@ -7,7 +7,8 @@ import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { StatureBand } from "@/engine/types/narrative";
-import { mockRikishi, makeMockHeya, makeMockWorld } from "@tests/unit/engine/utils";
+import { makeMockHeya, makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 
 function makeRikishi(id: string, heyaId: string, division: Rikishi["division"]): Rikishi {
   return mockRikishi(id, {

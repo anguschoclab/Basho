@@ -77,7 +77,8 @@ vi.mock("@/components/training/InjuryRiskHeatmap", () => ({
 import { useGame } from "@/state/game/useGame";
 import { BardEngine } from "@/engine/bard/BardEngine";
 import InjuryRecoveryPage from "@/pages/InjuryRecoveryPage";
-import { makeMockWorld, makeMockHeya, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 
 function makeWorld() {
