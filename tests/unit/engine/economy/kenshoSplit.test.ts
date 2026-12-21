@@ -4,13 +4,8 @@ import { onBoutResolvedEconomics } from "@/engine/economy/economics";
 import { applyBoutResult } from "@/engine/bout/boutResultApplier";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { KENSHO_SPLIT, KENSHO_AMOUNT_PER_ENVELOPE } from "@/constants/engine/economic";
-import {
-  makeMockHeya,
-  makeMockWorld,
-  makeMockBasho,
-  mockRikishi,
-  mockBoutResult,
-} from "@tests/unit/engine/utils";
+import { makeMockHeya, makeMockWorld, makeMockBasho, mockBoutResult } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { BoutResult, MatchSchedule } from "@/engine/types/basho";
 import type { Rikishi } from "@/engine/types/rikishi";

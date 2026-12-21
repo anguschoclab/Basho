@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { rankScore, projectRosterEntry } from "@/presenters/rikishi/index";
-import { mockRikishi, makeMockWorld, makeMockHeya, mockBashoResult } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockHeya, mockBashoResult } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import { projectRikishi } from "@/presenters/rikishi/index";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
@@ -71,12 +72,14 @@ describe("projectRosterEntry", () => {
     injured: true,
     condition: 80,
     fatigue: 10,
-    power: 85,
-    technique: 75,
-    speed: 65,
-    balance: 55,
     momentum: 5,
     talentSeed: 90,
+    stats: {
+      power: 85,
+      technique: 75,
+      speed: 65,
+      balance: 55,
+    },
   });
 
   it("should map base rikishi properties correctly", () => {

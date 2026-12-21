@@ -15,9 +15,29 @@ import { findEligibleSuccessors } from "@/engine/legacy/successionEligibility";
 import { GlobalCupService } from "@/engine/economy/GlobalCupService";
 import { YokozunaService } from "@/engine/governance/services/YokozunaService";
 import { toIdMap } from "@/engine/utils/index";
-import { mockBashoResult, makeMockWorld, mockRikishi, makeMockHeya, mockCareerSnapshot } from "@tests/unit/engine/utils";
+import { mockBashoResult, makeMockWorld, makeMockHeya, mockCareerSnapshot } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { Oyakata } from "@/engine/types/oyakata";
 import type { GlobalCupMatch } from "@/engine/types/globalCup";
+
+// Migration-explicit input restoration: these golden masters pin exact output
+// for the pre-migration utils.mockRikishi defaults — restored explicitly here
+// rather than retraining the snapshots onto new arbitrary input data.
+function legacyRikishi(id: string, overrides: Parameters<typeof mockRikishi>[1] = {}) {
+  return mockRikishi(id, {
+    shikona: `Wrestler-${id}`,
+    heyaId: `heya-${id}`,
+    nationality: "JP",
+    birthYear: 1995,
+    careerWins: 20,
+    careerLosses: 10,
+    condition: 90,
+    currentBashoWins: 3,
+    currentBashoLosses: 1,
+    rankNumber: 5,
+    ...overrides,
+  });
+}
 
 function mockOyakata(id: string, overrides: Partial<Oyakata> = {}): Oyakata {
   return {
@@ -96,7 +116,7 @@ describe("DynastyService — golden master", () => {
       mockCareerSnapshot({ division: "makuuchi", rank: "maegashira" })
     );
     const world = worldWithOyakata(65, [
-      mockRikishi("r-sec", {
+      legacyRikishi("r-sec", {
         heyaId: "heya-1",
         division: "makuuchi",
         rank: "maegashira",
@@ -108,7 +128,7 @@ describe("DynastyService — golden master", () => {
 
   it("age 65 with only makushita-top10 drought fallback", () => {
     const world = worldWithOyakata(65, [
-      mockRikishi("r-mak", { heyaId: "heya-1", division: "makushita", rankNumber: 5 }),
+      legacyRikishi("r-mak", { heyaId: "heya-1", division: "makushita", rankNumber: 5 }),
     ]);
     expect(impactDigest(DynastyService.tickSuccessionCheck(world))).toMatchSnapshot();
   });
@@ -121,13 +141,13 @@ describe("DynastyService — golden master", () => {
       mockCareerSnapshot({ division: "juryo", rank: "juryo" })
     );
     const world = worldWithOyakata(60, [
-      mockRikishi("r-sec", {
+      legacyRikishi("r-sec", {
         heyaId: "heya-1",
         division: "juryo",
         careerHistory: longJuryoCareer,
       }),
-      mockRikishi("r-mak", { heyaId: "heya-1", division: "makushita", rankNumber: 3 }),
-      mockRikishi("r-other", { heyaId: "heya-2", division: "makuuchi" }),
+      legacyRikishi("r-mak", { heyaId: "heya-1", division: "makushita", rankNumber: 3 }),
+      legacyRikishi("r-other", { heyaId: "heya-2", division: "makuuchi" }),
     ]);
     expect(findEligibleSuccessors(world, "heya-1")).toMatchSnapshot();
   });
@@ -145,14 +165,14 @@ describe("DynastyService — golden master", () => {
 describe("GlobalCupService — golden master", () => {
   function cupWorld() {
     const roster = [
-      mockRikishi("r-yoko", { rank: "yokozuna", nationality: "JP" }),
-      mockRikishi("r-ozeki", { rank: "ozeki" }),
-      mockRikishi("r-seki", { rank: "sekiwake" }),
-      mockRikishi("r-komu", { rank: "komusubi" }),
-      mockRikishi("r-m1", { rank: "maegashira", rankNumber: 1 }),
-      mockRikishi("r-m5", { rank: "maegashira", rankNumber: 5 }),
-      mockRikishi("r-m10", { rank: "maegashira", rankNumber: 10, injured: true }),
-      mockRikishi("r-jry", { rank: "maegashira", division: "juryo", rankNumber: 2 }),
+      legacyRikishi("r-yoko", { rank: "yokozuna", nationality: "JP" }),
+      legacyRikishi("r-ozeki", { rank: "ozeki" }),
+      legacyRikishi("r-seki", { rank: "sekiwake" }),
+      legacyRikishi("r-komu", { rank: "komusubi" }),
+      legacyRikishi("r-m1", { rank: "maegashira", rankNumber: 1 }),
+      legacyRikishi("r-m5", { rank: "maegashira", rankNumber: 5 }),
+      legacyRikishi("r-m10", { rank: "maegashira", rankNumber: 10, injured: true }),
+      legacyRikishi("r-jry", { rank: "maegashira", division: "juryo", rankNumber: 2 }),
     ];
     return makeMockWorld({
       rikishi: toIdMap(roster),
@@ -203,14 +223,14 @@ describe("YokozunaService — golden master", () => {
       ["yokozuna-already", { rank: "yokozuna", currentBashoWins: 14 }],
     ];
     for (const [label, ov] of cases) {
-      const r = mockRikishi(`r-${label}`, ov as Parameters<typeof mockRikishi>[1]);
+      const r = legacyRikishi(`r-${label}`, ov as Parameters<typeof mockRikishi>[1]);
       expect([label, YokozunaService.evaluateCandidate(world, r)]).toMatchSnapshot();
     }
   });
 
   it("evaluateCandidate with insufficient history returns null", () => {
     const world = ydcWorld(1);
-    const r = mockRikishi("r-oz", { rank: "ozeki", currentBashoWins: 15 });
+    const r = legacyRikishi("r-oz", { rank: "ozeki", currentBashoWins: 15 });
     expect(YokozunaService.evaluateCandidate(world, r)).toBeNull();
   });
 });

@@ -9,7 +9,8 @@ import {
 import { SIMULATION_CONFIG } from "@/engine/core/SimulationConfig";
 import { RNGRegistry } from "@/engine/core/RNGRegistry";
 import { rngFromSeed, SeededRNG } from "@/engine/core/rng";
-import { mockRikishi, makeMockWorld, scriptedRng, mockBoutResult } from "@tests/unit/engine/utils";
+import { makeMockWorld, scriptedRng, mockBoutResult } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { Rikishi } from "@/engine/types/rikishi";
 import type { WorldState } from "@/engine/types/world";
 import type { MatchSchedule, BoutResult } from "@/engine/types/basho";

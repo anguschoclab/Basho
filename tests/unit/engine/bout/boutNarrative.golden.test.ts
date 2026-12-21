@@ -8,9 +8,29 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { generateBoutNarrative } from "@/engine/bout/boutNarrative";
 import { BardEngine } from "@/engine/bard/BardEngine";
-import { mockRikishi, makeMockWorld } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult, BashoName } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
+
+// Migration-explicit input restoration: these golden masters pin exact output
+// for the pre-migration utils.mockRikishi defaults — restored explicitly here
+// rather than retraining the snapshots onto new arbitrary input data.
+function legacyRikishi(id: string, overrides: Parameters<typeof mockRikishi>[1] = {}) {
+  return mockRikishi(id, {
+    shikona: `Wrestler-${id}`,
+    heyaId: `heya-${id}`,
+    nationality: "JP",
+    birthYear: 1995,
+    careerWins: 20,
+    careerLosses: 10,
+    condition: 90,
+    currentBashoWins: 3,
+    currentBashoLosses: 1,
+    rankNumber: 5,
+    ...overrides,
+  });
+}
 
 function makeResult(overrides: Partial<BoutResult> = {}): BoutResult {
   return {
@@ -55,8 +75,8 @@ function makeWorld(
 
 function narrate(
   result: BoutResult,
-  east = mockRikishi("r-east"),
-  west = mockRikishi("r-west"),
+  east = legacyRikishi("r-east"),
+  west = legacyRikishi("r-west"),
   day = 1,
   seed = "gm-seed",
   bashoName = "hatsu" as BashoName
@@ -73,32 +93,32 @@ describe("generateBoutNarrative — golden master", () => {
   });
 
   it("mid-basho day 8 with records", () => {
-    const east = mockRikishi("r-east", { currentBashoWins: 5, currentBashoLosses: 2 });
-    const west = mockRikishi("r-west", { currentBashoWins: 4, currentBashoLosses: 3 });
+    const east = legacyRikishi("r-east", { currentBashoWins: 5, currentBashoLosses: 2 });
+    const west = legacyRikishi("r-west", { currentBashoWins: 4, currentBashoLosses: 3 });
     expect(narrate(makeResult(), east, west, 8)).toMatchSnapshot();
   });
 
   it("final day senshuraku", () => {
-    const east = mockRikishi("r-east", { currentBashoWins: 9, currentBashoLosses: 5 });
-    const west = mockRikishi("r-west", { currentBashoWins: 7, currentBashoLosses: 7 });
+    const east = legacyRikishi("r-east", { currentBashoWins: 9, currentBashoLosses: 5 });
+    const west = legacyRikishi("r-west", { currentBashoWins: 7, currentBashoLosses: 7 });
     expect(narrate(makeResult(), east, west, 15)).toMatchSnapshot();
   });
 
   it("7-7 pressure both sides", () => {
-    const east = mockRikishi("r-east", { currentBashoWins: 7, currentBashoLosses: 7 });
-    const west = mockRikishi("r-west", { currentBashoWins: 7, currentBashoLosses: 7 });
+    const east = legacyRikishi("r-east", { currentBashoWins: 7, currentBashoLosses: 7 });
+    const west = legacyRikishi("r-west", { currentBashoWins: 7, currentBashoLosses: 7 });
     expect(narrate(makeResult(), east, west, 14)).toMatchSnapshot();
   });
 
   it("winning streak callout", () => {
-    const east = mockRikishi("r-east", { currentBashoWins: 13, currentBashoLosses: 0 });
-    const west = mockRikishi("r-west", { currentBashoWins: 4, currentBashoLosses: 9 });
+    const east = legacyRikishi("r-east", { currentBashoWins: 13, currentBashoLosses: 0 });
+    const west = legacyRikishi("r-west", { currentBashoWins: 4, currentBashoLosses: 9 });
     expect(narrate(makeResult(), east, west, 13)).toMatchSnapshot();
   });
 
   it("upset + kinboshi + kensho", () => {
-    const east = mockRikishi("r-east", { rank: "maegashira", rankNumber: 12 });
-    const west = mockRikishi("r-west", { rank: "yokozuna" });
+    const east = legacyRikishi("r-east", { rank: "maegashira", rankNumber: 12 });
+    const west = legacyRikishi("r-west", { rank: "yokozuna" });
     expect(
       narrate(makeResult({ upset: true, isKinboshi: true, kenshoEnvelopes: 20 }), east, west, 9)
     ).toMatchSnapshot();
@@ -115,8 +135,8 @@ describe("generateBoutNarrative — golden master", () => {
             triggerEvent: "twist",
           },
         }),
-        mockRikishi("r-east"),
-        mockRikishi("r-west"),
+        legacyRikishi("r-east"),
+        legacyRikishi("r-west"),
         5
       )
     ).toMatchSnapshot();
@@ -150,8 +170,8 @@ describe("generateBoutNarrative — golden master", () => {
           kimarite: "oshidashi",
           kimariteName: "Oshidashi",
         }),
-        mockRikishi("r-east"),
-        mockRikishi("r-west"),
+        legacyRikishi("r-east"),
+        legacyRikishi("r-west"),
         6
       )
     ).toMatchSnapshot();
