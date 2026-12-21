@@ -21,6 +21,7 @@ import {
   TORQUE_BONUS_FACTOR,
   BELT_DEADLOCK_DRIFT,
   BELT_DEADLOCK_RAMP_TICKS,
+  FORWARD_LEAN_RATE,
 } from "@/constants/engine/physics";
 import { EDGE_THRESHOLD } from "@/engine/types/combat-spatial";
 import type { EngineStateV2 } from "@/engine/types/combat-spatial";
@@ -31,6 +32,7 @@ import {
   accumulateBoutFatigue,
   integrateLateralClampDecaySync,
   rollKimariteAttempt,
+  integrateForwardLean,
 } from "@/engine/bout/physics/battleShared";
 import { buildEdgeCrisis } from "@/engine/bout/physics/edgeCrisis";
 import {
@@ -393,6 +395,15 @@ export function tickBeltBattle(
   logGripTransitions(belt, prev, st, boutLog);
 
   const torqueAdvantage = computeTorqueAdvantage(east, west, belt, st, boutLog, rng);
+
+  // forwardLean substrate: torque-dominant side invests forward, victim's cog
+  // displaced backward. v1 reuses the push rate — provisional scale, no
+  // consumers until the leg-load derivation lands.
+  integrateForwardLean(
+    st,
+    torqueAdvantage * FORWARD_LEAN_RATE,
+    -torqueAdvantage * FORWARD_LEAN_RATE
+  );
 
   integrateAngular(st, belt, push, torqueAdvantage);
   integrateLateralAndSync(st, push, torqueAdvantage);

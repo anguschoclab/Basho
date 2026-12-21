@@ -51,7 +51,7 @@ import type {
 } from "@/engine/types/combat-spatial";
 import { classifyEdgeExitKimarite } from "@/engine/bout/boutSpatial";
 import { stat } from "@/engine/bout/boutUtils";
-import { accumulateBoutFatigue, fatigueForcePenalty } from "@/engine/bout/physics/battleShared";
+import { accumulateBoutFatigue, fatigueForcePenalty, integrateForwardLean } from "@/engine/bout/physics/battleShared";
 import {
   bumpEndingDiag,
   diagPositionBucket,
@@ -59,7 +59,7 @@ import {
   diagPressureBucket,
   diagMarginBucket,
 } from "@/engine/bout/boutEndingDiag";
-import { CLOCK_MULTIPLIER } from "@/constants/engine/physics";
+import { CLOCK_MULTIPLIER, FORWARD_LEAN_RATE } from "@/constants/engine/physics";
 import type { InjuryBodyArea, InjurySeverity } from "@/engine/health/BodyDefinitions";
 
 export function buildEdgeCrisis(
@@ -177,6 +177,19 @@ export function tickEdgeCrisis(
   const pressureIncrease =
     attackerPressure * CRISIS_PRESSURE_MULTIPLIER +
     Math.abs(crisis.opponentPressureZ) * OPPONENT_PRESSURE_Z_MULTIPLIER;
+
+  // forwardLean substrate: the defender is physically hinged backward over the
+  // tawara under attacker pressure — backward lean proportional to the pressure
+  // margin, attacker mirroring forward. v1 provisional scale, no consumers yet.
+  {
+    const leanDelta = attackerPressure * FORWARD_LEAN_RATE * 10;
+    const defenderIsEast = crisis.side === "east";
+    integrateForwardLean(
+      st,
+      defenderIsEast ? -leanDelta : leanDelta,
+      defenderIsEast ? leanDelta : -leanDelta
+    );
+  }
   const escapeResistance = defenderForce * ESCAPE_RESISTANCE_MULTIPLIER * digInQuality;
   crisis.tawaraToePosition = Math.max(
     0,

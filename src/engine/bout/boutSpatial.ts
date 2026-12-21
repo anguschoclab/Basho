@@ -69,6 +69,10 @@ export function initPhysicalBody(rikishi: Rikishi, side: Side): PhysicalBody {
     mass,
     cogHeight,
     cogOffset: 0,
+    forwardLean: 0,
+    stepPhase: 0,
+    stepParity: 0,
+    stepLastX: null,
     footSpread,
     leadingFootX: x,
     velocityX: 0,
@@ -78,13 +82,34 @@ export function initPhysicalBody(rikishi: Rikishi, side: Side): PhysicalBody {
   };
 }
 
-export function isBodyFalling(body: PhysicalBody): boolean {
-  // Accumulated bout fatigue erodes effective foot spread, so a long duel
-  // converges to a fall instead of grinding to the tick cap.
+/**
+ * The center-of-gravity offset beyond which a body is falling. Accumulated
+ * bout fatigue erodes effective foot spread, so a long duel converges to a
+ * fall instead of grinding to the tick cap. This is THE fall predicate —
+ * isBodyFalling and the hiwaza collapse test share it so the two can never
+ * diverge (the divergence defect class: a fatigue-eroded victim falls below
+ * the raw-spread threshold, and any classifier keyed on the raw spread
+ * structurally filters out exactly the exhaustion population).
+ */
+/** Fraction of body weight carried by the leading leg, derived analytically
+ * from signed lean geometry: static equilibrium places the center of pressure
+ * under the cog, so load interpolates linearly across the foot spread — 0.5
+ * upright, 1.0 at the forward falling edge, 0.0 at the backward edge. No free
+ * parameters; the raw spread (not the fatigue-eroded fall threshold) is the
+ * instantaneous biomechanical geometry. */
+export function leadLegLoad(body: PhysicalBody): number {
+  if (body.footSpread <= 0) return 0.5;
+  return Math.max(0, Math.min(1, 0.5 + body.forwardLean / body.footSpread));
+}
+
+export function fallThresholdOffset(body: PhysicalBody): number {
   const effectiveSpread =
     body.footSpread / (1 + body.boutFatigue * BOUT_FATIGUE_INSTABILITY_FACTOR);
-  const maxOffset = effectiveSpread / 2;
-  return Math.abs(body.cogOffset) > maxOffset;
+  return effectiveSpread / 2;
+}
+
+export function isBodyFalling(body: PhysicalBody): boolean {
+  return Math.abs(body.cogOffset) > fallThresholdOffset(body);
 }
 
 

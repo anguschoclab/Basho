@@ -17,6 +17,13 @@ import {
   KIMARITE_BALANCE_BASE,
   KIMARITE_BALANCE_COG_SCALE,
   KIMARITE_LATERAL_SIGNIFICANT_M,
+  KIMARITE_LATERAL_VELOCITY_EXPOSED,
+  TRIP_LOADED_LEG_FRACTION,
+  STEP_LIGHT_PHASE_MIN,
+  STEP_LIGHT_PHASE_MAX,
+  SUSOTORI_AGILITY_FLOOR,
+  SUSOTORI_RETREAT_VELOCITY_MIN,
+  SUSOTORI_RETREAT_VELOCITY_MAX,
   KIMARITE_ROTATING_ANGULAR_THRESHOLD,
   KIMARITE_POWER_TIER_LOW,
   KIMARITE_POWER_TIER_ELITE,
@@ -122,6 +129,15 @@ const driveOvercommitted = (ctx: SpatialBoutContext, side: "east" | "west") =>
   forwardMomentum(ctx, side) >= PULLDOWN_OVERCOMMIT_MOMENTUM ||
   (side === "east" ? ctx.eastDriveCommitment ?? 0 : ctx.westDriveCommitment ?? 0) >=
     PULLDOWN_OVERCOMMIT_COMMITMENT;
+/** Victim's lead-leg load fraction [0,1] — weight-bearing derivation. */
+const leadLegLoad = (ctx: SpatialBoutContext, side: "east" | "west") =>
+  side === "east" ? ctx.eastLeadLegLoad : ctx.westLeadLegLoad;
+/** Victim's step-cycle phase [0,1) — locomotion timing. */
+const stepPhase = (ctx: SpatialBoutContext, side: "east" | "west") =>
+  side === "east" ? ctx.eastStepPhase : ctx.westStepPhase;
+/** Victim's lateral velocity magnitude — pivot/evasion motion. */
+const lateralVelocity = (ctx: SpatialBoutContext, side: "east" | "west") =>
+  side === "east" ? ctx.eastVelocityZ ?? 0 : ctx.westVelocityZ ?? 0;
 const balance = (ctx: SpatialBoutContext, side: "east" | "west") =>
   Math.max(0, KIMARITE_BALANCE_BASE - Math.abs(side === "east" ? ctx.eastCoGOffset : ctx.westCoGOffset) * KIMARITE_BALANCE_COG_SCALE);
 const desperation = (ctx: SpatialBoutContext, side: "east" | "west") => balance(ctx, side) < DESPERATION_BALANCE;
@@ -939,7 +955,10 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     weight: 28,
     difficulty: 5,
     condition: (w, _l, ctx, _st, _wSide, lSide) =>
-      w.style !== "oshi" && balance(ctx, lSide) < KAKE_LEAN_STANDARD && nearCenter(ctx, lSide),
+      w.style !== "oshi" && balance(ctx, lSide) < KAKE_LEAN_STANDARD && nearCenter(ctx, lSide) &&
+      // the reap only works against a weight-bearing leg — an unweighted leg
+      // moves freely and nothing topples. Leg-load derivation consumer
+      leadLegLoad(ctx, lSide) >= TRIP_LOADED_LEG_FRACTION,
   },
   {
     id: "uchigake",
@@ -949,7 +968,10 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     weight: 24,
     difficulty: 5,
     condition: (w, _l, ctx, _st, _wSide, lSide) =>
-      w.style !== "oshi" && balance(ctx, lSide) < KAKE_LEAN_STANDARD && nearCenter(ctx, lSide),
+      w.style !== "oshi" && balance(ctx, lSide) < KAKE_LEAN_STANDARD && nearCenter(ctx, lSide) &&
+      // the reap only works against a weight-bearing leg — an unweighted leg
+      // moves freely and nothing topples. Leg-load derivation consumer
+      leadLegLoad(ctx, lSide) >= TRIP_LOADED_LEG_FRACTION,
   },
   {
     id: "ketaguri",
@@ -959,7 +981,12 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     weight: 18,
     difficulty: 6,
     condition: (w, _l, ctx, _st, _wSide, lSide) =>
-      overCommitting(ctx, lSide) && balance(ctx, lSide) < KAKE_LEAN_ADVANCED && w.style !== "oshi",
+      overCommitting(ctx, lSide) && balance(ctx, lSide) < KAKE_LEAN_ADVANCED && w.style !== "oshi" &&
+      // the sweep lands on the advancing foot mid-stride — planted feet bear
+      // the victim's weight and can't be swept. Same foot-light exposure
+      // family as susotori, opposite motion direction
+      stepPhase(ctx, lSide) >= STEP_LIGHT_PHASE_MIN &&
+      stepPhase(ctx, lSide) <= STEP_LIGHT_PHASE_MAX,
   },
   {
     id: "watashikomi",
@@ -1033,7 +1060,9 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     category: "kake",
     weight: 3,
     condition: (_w, _l, ctx, _st, _wSide, lSide) =>
-      balance(ctx, lSide) < KAKE_LEAN_EXTREME && overCommitting(ctx, lSide),
+      balance(ctx, lSide) < KAKE_LEAN_EXTREME && overCommitting(ctx, lSide) &&
+      stepPhase(ctx, lSide) >= STEP_LIGHT_PHASE_MIN &&
+      stepPhase(ctx, lSide) <= STEP_LIGHT_PHASE_MAX,
   },
   {
     id: "nimaigeri",
@@ -1060,9 +1089,32 @@ export const KIMARITE_STRATEGIES: KimariteStrategy[] = [
     category: "kake",
     weight: 3,
     difficulty: 6,
-    condition: (_w, _l, ctx, _st, wSide, lSide) => balance(ctx, lSide) < KAKE_LEAN_EXTREME && atEdge(ctx, lSide) &&
+    // Mobile-victim redesign (v2): the deep-lean+exposure model was
+    // empirically falsified — victims in deep-lean states never move
+    // laterally (the slip relieves pressure BEFORE lean deepens), so the
+    // exposure conjunction was vacuous and production flatlined. Real
+    // susotori picks a MOBILE retreating victim — the pick causes the
+    // collapse rather than finishing an already-collapsed one. Mobility
+    // self-anti-selects deep collapse, so no lean clause is needed at all.
+    condition: (w, _l, ctx, _st, wSide, lSide) => atEdge(ctx, lSide) &&
+      // the pick window is transient — only a fast low-diving attacker can
+      // exploit mid-step exposure (interim discriminator until step cadence)
+      (w.stats?.speed ?? 50) >= SUSOTORI_AGILITY_FLOOR &&
       // the ankle-grab needs a low duck — impossible chest-to-chest
-      noBelt(ctx, wSide),
+      noBelt(ctx, wSide) &&
+      // the victim's foot must be light mid-step: either pivoting laterally
+      // (evasive slip exposes the ankle sideways) or backpedaling in the
+      // controlled-retreat band — below panic-scramble speed, where tumbling
+      // victims are okurigake's rear-trip niche instead
+      (Math.abs(lateralVelocity(ctx, lSide)) >= KIMARITE_LATERAL_VELOCITY_EXPOSED ||
+        (backwardVelocity(ctx, lSide) >= SUSOTORI_RETREAT_VELOCITY_MIN &&
+          backwardVelocity(ctx, lSide) < SUSOTORI_RETREAT_VELOCITY_MAX)) &&
+      // the stepping foot must be light mid-swing — planted or completing
+      // feet bear the victim's weight and cannot be picked. First consumer
+      // of the step-cadence substrate: stride timing the velocity channels
+      // alone cannot express
+      stepPhase(ctx, lSide) >= STEP_LIGHT_PHASE_MIN &&
+      stepPhase(ctx, lSide) <= STEP_LIGHT_PHASE_MAX,
   },
   {
     id: "mitokorozeme",

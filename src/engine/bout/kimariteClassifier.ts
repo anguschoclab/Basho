@@ -9,6 +9,7 @@ import type {
   SpatialBoutContext,
 } from "@/engine/types/combat-spatial";
 import { EDGE_THRESHOLD } from "@/engine/types/combat-spatial";
+import { leadLegLoad } from "@/engine/bout/boutSpatial";
 import { KimariteSelectionEngine } from "@/engine/bout/KimariteSelectionEngine";
 
 /**
@@ -18,21 +19,16 @@ import { KimariteSelectionEngine } from "@/engine/bout/KimariteSelectionEngine";
  * Refactored for P0-E: Delegated to KimariteSelectionEngine for
  * exhaustive registry-based selection and execution difficulty.
  */
-export function evaluateKimariteAttempt(
-  east: Rikishi,
-  west: Rikishi,
-  push: PushBattleState | null,
-  belt: BeltBattleState | null,
+/** Derives the spatial evaluation context from live bout state — extracted as
+ * a pure exported function so the substrate plumbing (step cadence, leg load)
+ * is unit-testable without driving full bout resolution. */
+export function buildSpatialContext(
   st: EngineStateV2,
-  rng: SeededRNG,
-  division?: Division,
-  meta?: { tone: string; drift: Record<string, number> },
-  tactics?: import("@/engine/bout/boutUtils").SideTactics
-): KimariteAttempt | null {
-  // Build spatial context
+  push: PushBattleState | null,
+  belt: BeltBattleState | null
+): SpatialBoutContext {
   const torqueDiff = belt ? belt.torqueEast - belt.torqueWest : 0;
-
-  const ctx: SpatialBoutContext = {
+  return {
     eastLeadFoot: st.east.leadingFootX,
     westLeadFoot: st.west.leadingFootX,
     eastCoGOffset: st.east.cogOffset,
@@ -48,9 +44,31 @@ export function evaluateKimariteAttempt(
       Math.abs(st.east.leadingFootX) > EDGE_THRESHOLD ||
       Math.abs(st.west.leadingFootX) > EDGE_THRESHOLD,
     lateralOffsetDiff: push ? push.eastLateral - push.westLateral : 0,
+    eastVelocityZ: st.east.velocityZ,
+    westVelocityZ: st.west.velocityZ,
+    eastStepPhase: st.east.stepPhase,
+    westStepPhase: st.west.stepPhase,
+    eastStepParity: st.east.stepParity,
+    westStepParity: st.west.stepParity,
+    eastLeadLegLoad: leadLegLoad(st.east),
+    westLeadLegLoad: leadLegLoad(st.west),
     engagementAngle: Math.abs(st.east.facingAngle - st.west.facingAngle),
     angularAdvantage: belt ? belt.eastAngularAuthority - belt.westAngularAuthority : 0,
   };
+}
+
+export function evaluateKimariteAttempt(
+  east: Rikishi,
+  west: Rikishi,
+  push: PushBattleState | null,
+  belt: BeltBattleState | null,
+  st: EngineStateV2,
+  rng: SeededRNG,
+  division?: Division,
+  meta?: { tone: string; drift: Record<string, number> },
+  tactics?: import("@/engine/bout/boutUtils").SideTactics
+): KimariteAttempt | null {
+  const ctx = buildSpatialContext(st, push, belt);
 
   const stClone: EngineStateV2 = {
     ...st,

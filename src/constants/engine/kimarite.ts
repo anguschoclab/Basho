@@ -201,6 +201,36 @@ export const KIMARITE_BALANCE_COG_SCALE = 200;
  * displaced beyond the second. */
 export const KIMARITE_LATERAL_SIGNIFICANT_M = 0.4;
 
+/** Victim lateral velocity (m/tick) at which the pivot/evasion motion itself
+ * exposes the leg to a diving pick — positions need not have separated yet.
+ * Slip impulse is 0.5 decaying 0.6/tick, so 0.2 captures the first ~2 ticks
+ * of an evasive slip. */
+export const KIMARITE_LATERAL_VELOCITY_EXPOSED = 0.2;
+
+/** susotori backward-retreat window: the victim must be backpedaling fast
+ * enough that the retreating ankle is light mid-step (floor), but below the
+ * panic-scramble ceiling where tumbling victims are okurigake's rear-trip
+ * niche instead. Ceiling matches OKURIGAKE_SCRAMBLE_VELOCITY's partition. */
+/** Winner speed floor for the ankle-pick: the exposure window is transient
+ * (mid-step weight transfer) and only a fast low-diving attacker can exploit
+ * it. Interim honest volume discriminator until the step-cadence substrate
+ * keys the window on the victim's foot-light phase directly. */
+export const SUSOTORI_AGILITY_FLOOR = 70;
+
+/** Step-phase window in which the victim's stepping foot is genuinely light —
+ * liftoff completed, plant not yet begun. Biomechanical swing-phase geometry:
+ * outside this band the foot bears weight and the ankle cannot be picked.
+ * First consumer of the per-leg step-cadence substrate. */
+export const STEP_LIGHT_PHASE_MIN = 0.2;
+export const STEP_LIGHT_PHASE_MAX = 0.8;
+
+/** Lead-leg load fraction above which the leg is genuinely weight-bearing —
+ * the reap-target condition for the trip family (sotogake/uchigake). At zero
+ * lean the load is 0.5; 0.65 requires real forward weight commitment. */
+export const TRIP_LOADED_LEG_FRACTION = 0.65;
+export const SUSOTORI_RETREAT_VELOCITY_MIN = 0.3;
+export const SUSOTORI_RETREAT_VELOCITY_MAX = 1.0;
+
 /** Angular-authority magnitude above which a fighter counts as rotating. */
 export const KIMARITE_ROTATING_ANGULAR_THRESHOLD = 0.005;
 

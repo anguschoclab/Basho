@@ -25,7 +25,7 @@ import type {
   PushBattleState,
   BeltBattleState,
 } from "@/engine/types/combat-spatial";
-import { LATERAL_MAX_OFFSET, LATERAL_RESTORING_DECAY, BOUT_FATIGUE_MULTIPLIER, MIN_FORCE_AFTER_FATIGUE, FATIGUE_PENALTY_PER_POINT,
+import { FORWARD_LEAN_CAP, FORWARD_LEAN_RECOVERY, STEP_LENGTH_M, LATERAL_MAX_OFFSET, LATERAL_RESTORING_DECAY, BOUT_FATIGUE_MULTIPLIER, MIN_FORCE_AFTER_FATIGUE, FATIGUE_PENALTY_PER_POINT,
   NEAR_EDGE_MEASUREMENT_X,
 } from "@/constants/engine/physics";
 import {
@@ -43,6 +43,30 @@ import { stat, boutFatigueIncrement, type SideTactics } from "@/engine/bout/bout
  * Accumulate per-tick exertion on both fighters — rate governed by stamina.
  * Identical in belt and push battles.
  */
+/** Signed forward-lean integration — leaky integrator over force/torque/pressure
+ * imbalance. Positive lean = toward the opponent in each fighter's own attack
+ * frame. Deterministic pure arithmetic over already-sampled quantities: consumes
+ * no rng draws of its own, so the stream alignment (and thus every downstream
+ * technique frequency) is undisturbed. v1 scale is provisional — the channel has
+ * no consumers until the leg-load derivation lands; sign correctness, decay,
+ * clamping, and plumbing are what the contract tests pin. */
+export function integrateForwardLean(
+  st: EngineStateV2,
+  eastDelta: number,
+  westDelta: number
+): void {
+  for (const [body, delta] of [
+    [st.east, eastDelta],
+    [st.west, westDelta],
+  ] as const) {
+    const decayed = body.forwardLean * (1 - FORWARD_LEAN_RECOVERY);
+    body.forwardLean = Math.max(
+      -FORWARD_LEAN_CAP,
+      Math.min(FORWARD_LEAN_CAP, decayed + delta)
+    );
+  }
+}
+
 export function accumulateBoutFatigue(st: EngineStateV2, east: Rikishi, west: Rikishi): void {
   st.east.boutFatigue += boutFatigueIncrement(stat(east, "stamina"));
   st.west.boutFatigue += boutFatigueIncrement(stat(west, "stamina"));
@@ -78,6 +102,26 @@ export function integrateLateralClampDecaySync(st: EngineStateV2, push: PushBatt
   push.westLateral *= LATERAL_RESTORING_DECAY;
   push.eastLateralMomentum *= LATERAL_RESTORING_DECAY;
   push.westLateralMomentum *= LATERAL_RESTORING_DECAY;
+
+  // Step cadence: accumulate locomotion displacement into the per-body step
+  // cycle. The first sync after placement only establishes the baseline —
+  // initial positioning is not locomotion. Direction-agnostic: retreating
+  // footwork steps just as advancing does. Multi-step ticks (explosive drives
+  // faster than 0.5m/tick) wrap the phase and flip parity per crossing, so the
+  // cadence never saturates degenerate.
+  for (const [body, newX] of [
+    [st.east, push.eastLeadFoot],
+    [st.west, push.westLeadFoot],
+  ] as const) {
+    if (body.stepLastX !== null) {
+      body.stepPhase += Math.abs(newX - body.stepLastX) / STEP_LENGTH_M;
+      while (body.stepPhase >= 1) {
+        body.stepPhase -= 1;
+        body.stepParity ^= 1;
+      }
+    }
+    body.stepLastX = newX;
+  }
 
   // Sync PhysicalBody
   st.east.x = push.eastLeadFoot;

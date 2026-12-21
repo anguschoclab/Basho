@@ -30,6 +30,7 @@ import {
   CLINCH_BELT_PREF_SCALE,
   DEFAULT_BELT_BIAS,
   CLINCH_EDGE_DIAG_X,
+  FORWARD_LEAN_RATE,
 } from "@/constants/engine/physics";
 import { initBeltBattle } from "@/engine/bout/boutGrip";
 import { EDGE_THRESHOLD } from "@/engine/types/combat-spatial";
@@ -38,6 +39,7 @@ import { isBodyFalling, classifyFallKimarite } from "@/engine/bout/boutSpatial";
 import { stat, jitter, type SideTactics } from "@/engine/bout/boutUtils";
 import {
   accumulateBoutFatigue,
+  integrateForwardLean,
   integrateLateralClampDecaySync,
   rollKimariteAttempt,
 } from "@/engine/bout/physics/battleShared";
@@ -171,6 +173,15 @@ function integrateDominantDrive(
       push.eastDriveCommitment + Math.abs(jitteredForceDiff) * DRIVE_COMMITMENT_RATE
     );
     push.westDriveCommitment = Math.max(0, push.westDriveCommitment - DRIVE_COMMITMENT_DECAY);
+    // forwardLean substrate: east invests forward into the drive, west's cog is
+    // displaced backward under the net incoming force (bracing effectiveness is
+    // already implicit in the net imbalance — a well-braced victim keeps the
+    // diff small and therefore their backward lean small)
+    integrateForwardLean(
+      st,
+      Math.abs(jitteredForceDiff) * FORWARD_LEAN_RATE,
+      -Math.abs(jitteredForceDiff) * FORWARD_LEAN_RATE
+    );
     // Defender (west) may attempt a discrete lateral slip — likelier the faster
     // it is. Stochastic (seeded) so even a sustained duel flickers between square
     // pushing and glancing rather than saturating off-axis.
@@ -196,6 +207,11 @@ function integrateDominantDrive(
       push.westDriveCommitment + Math.abs(jitteredForceDiff) * DRIVE_COMMITMENT_RATE
     );
     push.eastDriveCommitment = Math.max(0, push.eastDriveCommitment - DRIVE_COMMITMENT_DECAY);
+    integrateForwardLean(
+      st,
+      -Math.abs(jitteredForceDiff) * FORWARD_LEAN_RATE,
+      Math.abs(jitteredForceDiff) * FORWARD_LEAN_RATE
+    );
     if (rng.next() < (stat(east, "speed") / 100) * LATERAL_SLIP_CHANCE * (1 + eastLateralBonus)) {
       // Mirrored slip direction — east evades toward −z like west does +z.
       push.eastLateralMomentum -= LATERAL_SLIP_IMPULSE;

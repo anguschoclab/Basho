@@ -32,6 +32,10 @@ function makeBody(overrides: Partial<PhysicalBody> = {}): PhysicalBody {
     mass: 150,
     cogHeight: 0.95,
     cogOffset: 0,
+    forwardLean: 0,
+    stepPhase: 0,
+    stepParity: 0,
+    stepLastX: null,
     footSpread: 0.4,
     leadingFootX: 0,
     velocityX: 0,
@@ -330,7 +334,7 @@ describe("evaluateKimariteAttempt — push battle", () => {
     const west = mockRikishi("r2");
     // West falling: cogOffset=0.6 → balance=max(0,100-120)=0 ≤ 0; east pushing, nearCenter (edgeDistance=3.85)
     const st = makeEngineState(
-      { cogOffset: 0, velocityX: -5 },
+      { cogOffset: 0, forwardLean: 0, stepPhase: 0, stepParity: 0, stepLastX: null, velocityX: -5 },
       { cogOffset: 0.6, footSpread: 0.4 }
     );
     const push = makePushState({
@@ -480,3 +484,269 @@ describe("evaluateKimariteAttempt — result shape", () => {
     expect(result?.requiredConditions.length ?? 0).toBeGreaterThan(0);
   });
 });
+
+// ---------------------------------------------------------------------------
+// Workstream B contract tests — susotori window geometry.
+// Defect: noBelt is vacuously true in push battles (grip is always "none"),
+// so the window reduced to balance+atEdge — the generic push endgame — and
+// overproduced ~5-7x. Real ankle/hem picks require the victim's leg exposed
+// laterally — impossible square chest-to-chest, available when the victim
+// pivots or slips sideways. engagementAngle is degenerate-zero in push
+// battles (facingAngle never changes there); lateralOffsetDiff is the
+// maintained signal.
+// ---------------------------------------------------------------------------
+
+import { KIMARITE_STRATEGIES } from "@/engine/bout/kimarite/kimariteStrategies";
+import type { SpatialBoutContext } from "@/engine/types/combat-spatial";
+
+function makeCtx(overrides: Partial<SpatialBoutContext> = {}): SpatialBoutContext {
+  return {
+    eastLeadFoot: 0.7,
+    westLeadFoot: -0.7,
+    eastCoGOffset: 0,
+    westCoGOffset: 0,
+    eastMomentumX: 0,
+    westMomentumX: 0,
+    eastGrip: "none",
+    westGrip: "none",
+    torqueDiff: 0,
+    atEdge: false,
+    lateralOffsetDiff: 0,
+    eastStepPhase: 0,
+    westStepPhase: 0,
+    eastStepParity: 0,
+    westStepParity: 0,
+    eastLeadLegLoad: 0.5,
+    westLeadLegLoad: 0.5,
+    engagementAngle: 0,
+    angularAdvantage: 0,
+    ...overrides,
+  };
+}
+
+const susotori = KIMARITE_STRATEGIES.find((s) => s.id === "susotori")!;
+const kosotogari = KIMARITE_STRATEGIES.find((s) => s.id === "kosotogari")!;
+
+describe("susotori window geometry — mobile-victim redesign", () => {
+  // REDESIGN RATIONALE (v2): the v1 deep-lean+exposure model was empirically
+  // falsified — victims in deep-lean states NEVER move laterally (the slip
+  // relieves pressure before lean deepens), so the conjunction was vacuous.
+  // Real susotori picks a MOBILE retreating victim — the pick causes the
+  // collapse rather than finishing an already-collapsed victim. Window:
+  // victim near edge + moving (moderate backward retreat or lateral pivot)
+  // + winner not chest-locked. Deep collapse anti-selects itself: deeply
+  // leaning victims empirically do not move.
+  //
+  // Edge band: edgeDistance = TAWARA_RADIUS(4.55) - |foot| must be <= 2.0,
+  // so |foot| >= 2.55 — use 2.7 to sit clearly inside the band.
+  // West victim backward = -x: westMomentumX -0.7 → backwardVelocity 0.7.
+  const victimAtEdge = { westLeadFoot: -2.7 };
+
+  // The inversion pin: the OLD window — victim collapsed but immobile — is
+  // not susotori. Passes pre AND post (regression pin).
+  it("is CLOSED when the victim is deep-leaning but immobile at the edge (T-B1, inversion)", () => {
+    const ctx = makeCtx({ ...victimAtEdge, westCoGOffset: 0.25, westMomentumX: 0, westVelocityZ: 0 });
+    const st = makeEngineState();
+    const w = mockRikishi("w");
+    const l = mockRikishi("l");
+    expect(susotori.condition(w, l, ctx, st, "east", "west")).toBe(false);
+  });
+
+  // Core redesign behavior — must FAIL pre-implementation: an UPRIGHT victim
+  // retreating at moderate backward speed is the classic ankle-pick scenario.
+  it("is OPEN when the victim retreats backward at moderate speed, upright (T-B2)", () => {
+    const ctx = makeCtx({ ...victimAtEdge, westCoGOffset: 0.05, westMomentumX: -0.7, westVelocityZ: 0, westStepPhase: 0.5 });
+    const st = makeEngineState();
+    const w = mockRikishi("w", { speed: 80 });
+    const l = mockRikishi("l");
+    expect(susotori.condition(w, l, ctx, st, "east", "west")).toBe(true);
+  });
+
+  // Lateral-pivot channel — must FAIL pre-implementation (no deep lean in
+  // fixture, so the v1 base conjunction cannot fire).
+  it("is OPEN when the victim pivots laterally at the edge, upright (T-B2b)", () => {
+    const ctx = makeCtx({ ...victimAtEdge, westCoGOffset: 0.05, westMomentumX: 0, westVelocityZ: 0.3, westStepPhase: 0.5 });
+    const st = makeEngineState();
+    const w = mockRikishi("w", { speed: 80 });
+    const l = mockRikishi("l");
+    expect(susotori.condition(w, l, ctx, st, "east", "west")).toBe(true);
+  });
+
+  // Agility gate: the pick window is transient — mid-step weight transfer —
+  // and only a fast low-diving attacker can exploit it. A slow powerhouse
+  // shoving straight ahead never gets the ankle. This is the interim honest
+  // volume discriminator until the step-cadence substrate keys the window
+  // on the victim's actual foot-light phase.
+  it("is CLOSED when the winner is too slow to dive for the pick, even fully open (T-B5)", () => {
+    const ctx = makeCtx({ ...victimAtEdge, westCoGOffset: 0.05, westMomentumX: -0.7, westVelocityZ: 0 });
+    const st = makeEngineState();
+    const w = mockRikishi("w", { speed: 40 });
+    const l = mockRikishi("l");
+    expect(susotori.condition(w, l, ctx, st, "east", "west")).toBe(false);
+  });
+
+  // Niche fence: tumbling backward at panic-scramble speed is okurigake's
+  // rear-trip territory — victims in uncontrolled flight don't get ankle-picked.
+  it("is CLOSED when the victim is tumbling at panic-scramble speed (T-B1b, niche fence)", () => {
+    const ctx = makeCtx({ ...victimAtEdge, westCoGOffset: 0.05, westMomentumX: -1.3, westVelocityZ: 0 });
+    const st = makeEngineState();
+    const w = mockRikishi("w");
+    const l = mockRikishi("l");
+    expect(susotori.condition(w, l, ctx, st, "east", "west")).toBe(false);
+  });
+
+  it("is CLOSED when the victim is mobile but mid-ring (T-B1c)", () => {
+    const ctx = makeCtx({ westLeadFoot: -1.0, westCoGOffset: 0.05, westMomentumX: -0.7, westVelocityZ: 0 });
+    const st = makeEngineState();
+    const w = mockRikishi("w");
+    const l = mockRikishi("l");
+    expect(susotori.condition(w, l, ctx, st, "east", "west")).toBe(false);
+  });
+
+  it("is CLOSED when the victim is static-planted at the edge (T-B1e)", () => {
+    const ctx = makeCtx({ ...victimAtEdge, westCoGOffset: 0.05, westMomentumX: -0.1, westVelocityZ: 0.05 });
+    const st = makeEngineState();
+    const w = mockRikishi("w");
+    const l = mockRikishi("l");
+    expect(susotori.condition(w, l, ctx, st, "east", "west")).toBe(false);
+  });
+
+  it("stays CLOSED when the winner has a belt grip, even with a mobile victim (T-B4)", () => {
+    const ctx = makeCtx({
+      ...victimAtEdge,
+      westCoGOffset: 0.05,
+      westMomentumX: -0.7,
+      eastGrip: "uwate",
+    });
+    const st = makeEngineState();
+    const w = mockRikishi("w");
+    const l = mockRikishi("l");
+    expect(susotori.condition(w, l, ctx, st, "east", "west")).toBe(false);
+  });
+
+  // Step-phase composition (C3 migration): the ankle is light only mid-swing.
+  // Even fully mobile victims are unpickable when the foot has just planted
+  // or is completing the step — the weight is on it. This is the per-leg
+  // substrate's first consumer: the foot-light timing the velocity channels
+  // alone cannot express.
+  it("is CLOSED when the victim is mobile but the foot has just planted (T-C3a)", () => {
+    const ctx = makeCtx({ ...victimAtEdge, westCoGOffset: 0.05, westMomentumX: -0.7, westVelocityZ: 0, westStepPhase: 0.05 });
+    const st = makeEngineState();
+    const w = mockRikishi("w", { speed: 80 });
+    const l = mockRikishi("l");
+    expect(susotori.condition(w, l, ctx, st, "east", "west")).toBe(false);
+  });
+
+  it("is CLOSED when the victim is mobile but the step is completing (T-C3b)", () => {
+    const ctx = makeCtx({ ...victimAtEdge, westCoGOffset: 0.05, westMomentumX: -0.7, westVelocityZ: 0, westStepPhase: 0.95 });
+    const st = makeEngineState();
+    const w = mockRikishi("w", { speed: 80 });
+    const l = mockRikishi("l");
+    expect(susotori.condition(w, l, ctx, st, "east", "west")).toBe(false);
+  });
+
+  // Control fence (T-B3): neighboring kake windows must not be affected by
+  // the susotori edit — kosotogari still opens in its documented states.
+  it("does not disturb neighboring kake windows (T-B3, control)", () => {
+    const ctx = makeCtx({
+      westCoGOffset: 0.25,
+      westLeadFoot: -0.5, // near center — kosotogari's positional gate
+    });
+    const st = makeEngineState();
+    const w = mockRikishi("w", { style: "yotsu" as never });
+    const l = mockRikishi("l");
+    // kosotogari: deep victim lean or drive-overcommit + nearCenter + non-oshi
+    expect(kosotogari.condition(w, l, ctx, st, "east", "west")).toBe(true);
+  });
+});
+
+describe("leg-family step-phase composition — ketaguri/kirikaeshi (C3)", () => {
+  // The kick-sweep/twist-back physically land on the victim's advancing foot
+  // mid-stride — the moment it is light. overCommitting victims ARE advancing,
+  // so the overcommit window composes with the foot-light phase rather than
+  // replacing it: same exposure family as susotori, different motion direction.
+  const ketaguri = KIMARITE_STRATEGIES.find((s) => s.id === "ketaguri")!;
+  const kirikaeshi = KIMARITE_STRATEGIES.find((s) => s.id === "kirikaeshi")!;
+
+  // overcommit fixture: victim driving forward fast (west: momentum -x = forward)
+  // west attacks toward +x: forward overcommit momentum is POSITIVE for west.
+  // cog 0.25 → balance 50: deep enough for kirikaeshi's EXTREME(60) threshold
+  // as well as ketaguri's ADVANCED(68)
+  const overcommit = {
+    westCoGOffset: 0.25,
+    westMomentumX: 0.6,
+  };
+
+  it("ketaguri stays OPEN mid-stride (T-C3k1)", () => {
+    const ctx = makeCtx({ ...overcommit, westStepPhase: 0.5 });
+    const st = makeEngineState();
+    const w = mockRikishi("w", { style: "yotsu" as never });
+    const l = mockRikishi("l");
+    expect(ketaguri.condition(w, l, ctx, st, "east", "west")).toBe(true);
+  });
+
+  it("ketaguri is CLOSED when the advancing foot is planted (T-C3k2)", () => {
+    const ctx = makeCtx({ ...overcommit, westStepPhase: 0.05 });
+    const st = makeEngineState();
+    const w = mockRikishi("w", { style: "yotsu" as never });
+    const l = mockRikishi("l");
+    expect(ketaguri.condition(w, l, ctx, st, "east", "west")).toBe(false);
+  });
+
+  it("kirikaeshi stays OPEN mid-stride (T-C3k3)", () => {
+    const ctx = makeCtx({ ...overcommit, westStepPhase: 0.5 });
+    const st = makeEngineState();
+    const w = mockRikishi("w");
+    const l = mockRikishi("l");
+    expect(kirikaeshi.condition(w, l, ctx, st, "east", "west")).toBe(true);
+  });
+
+  it("kirikaeshi is CLOSED when the advancing foot is planted (T-C3k4)", () => {
+    const ctx = makeCtx({ ...overcommit, westStepPhase: 0.9 });
+    const st = makeEngineState();
+    const w = mockRikishi("w");
+    const l = mockRikishi("l");
+    expect(kirikaeshi.condition(w, l, ctx, st, "east", "west")).toBe(false);
+  });
+});
+
+describe("leg-family load composition — sotogake/uchigake trips (C3)", () => {
+  // The reap physically works only against a WEIGHT-BEARING leg — a leg the
+  // victim is standing on resists being swept aside, toppling them; an
+  // unweighted leg just moves freely and nothing happens. leadLegLoad is the
+  // substrate's derivation: weight forward onto the lead leg. Composition is
+  // experimental-validation: if production crashes it evidences that prior
+  // volume came from geometrically-empty windows.
+  const sotogake = KIMARITE_STRATEGIES.find((s) => s.id === "sotogake")!;
+  const uchigake = KIMARITE_STRATEGIES.find((s) => s.id === "uchigake")!;
+
+  const tripWindow = {
+    westCoGOffset: 0.2,   // balance 60 < KAKE_LEAN_STANDARD
+    westLeadFoot: -1.0,   // near center
+  };
+
+  it("sotogake stays OPEN when the victim's lead leg is loaded (T-C3t1)", () => {
+    const ctx = makeCtx({ ...tripWindow, westLeadLegLoad: 0.75 });
+    const st = makeEngineState();
+    const w = mockRikishi("w", { style: "yotsu" as never });
+    const l = mockRikishi("l");
+    expect(sotogake.condition(w, l, ctx, st, "east", "west")).toBe(true);
+  });
+
+  it("sotogake is CLOSED when the victim's weight is off the lead leg (T-C3t2)", () => {
+    const ctx = makeCtx({ ...tripWindow, westLeadLegLoad: 0.4 });
+    const st = makeEngineState();
+    const w = mockRikishi("w", { style: "yotsu" as never });
+    const l = mockRikishi("l");
+    expect(sotogake.condition(w, l, ctx, st, "east", "west")).toBe(false);
+  });
+
+  it("uchigake is CLOSED when the victim's weight is off the lead leg (T-C3t3)", () => {
+    const ctx = makeCtx({ ...tripWindow, westLeadLegLoad: 0.45 });
+    const st = makeEngineState();
+    const w = mockRikishi("w", { style: "yotsu" as never });
+    const l = mockRikishi("l");
+    expect(uchigake.condition(w, l, ctx, st, "east", "west")).toBe(false);
+  });
+});
+

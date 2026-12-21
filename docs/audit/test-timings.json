@@ -5553,7 +5553,7 @@
         {
           "file": "tests/unit/engine/tick/talentPoolHaltRegression.test.ts",
           "testCount": 1,
-          "durationMs": 11207
+          "durationMs": 5392
         },
         {
           "file": "tests/unit/engine/tick/tickDaily.test.ts",

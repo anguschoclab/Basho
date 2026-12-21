@@ -41,6 +41,27 @@ export interface PhysicalBody {
   /** Velocity vector (m/s) */
   velocityX: number;
   velocityZ: number;
+  /** Step-cycle phase in [0,1): fraction of the current step length traversed.
+   * A crossing of 1.0 completes a step and flips stepParity. Per-leg exposure
+   * windows key on phase — mid-step (foot light) is the transient the ankle/
+   * leg-pick family exploits. */
+  stepPhase: number;
+  /** Which foot is stepping/forward this cycle — alternates on each completed
+   * step. 0/1 binary parity; consumers map parity to lead/trailing via their
+   * own geometric context. */
+  stepParity: number;
+  /** Last synced x position — displacement baseline for step accumulation.
+   * null until the first sync establishes the baseline (initial placement is
+   * not locomotion). */
+  stepLastX: number | null;
+  /** Signed forward lean (m of cog displacement along the ring axis):
+   * positive = leaning toward the opponent, negative = away. The substrate
+   * cogOffset lacks — cogOffset is unsigned instability magnitude, so without
+   * this channel the engine cannot tell forward over-extension (pulldown
+   * vulnerability, front-loaded legs) from backward overwhelm (push-out
+   * vulnerability, rear-loaded legs). Integrated deterministically from force
+   * imbalance in both battle families and edge crisis; decays when uncontested. */
+  forwardLean: number;
   /** Is the body falling (cogOffset exceeds footSpread/2)? */
   isFalling: boolean;
   /** Ticks of active exertion; accumulated per push/belt tick */
@@ -201,6 +222,22 @@ export interface SpatialBoutContext {
   atEdge: boolean;
   /** Lateral offset difference: positive = east is further north */
   lateralOffsetDiff: number;
+  /** Step-cycle phase [0,1) of each fighter — locomotion timing for the
+   * foot-light exposure windows of the ankle/leg-pick family. */
+  eastStepPhase: number;
+  westStepPhase: number;
+  /** Step parity (0/1) — which foot is currently stepping. */
+  eastStepParity: number;
+  westStepParity: number;
+  /** Fraction of weight on the leading leg [0,1] — derived from lean geometry. */
+  eastLeadLegLoad: number;
+  westLeadLegLoad: number;
+  /** Lateral velocity (m/tick) of each fighter — the pivot-in-motion signal.
+   * Positional separation anti-correlates with deep pressure (slipping sideways
+   * relieves the pressure that created the lean), so exposure windows key on
+   * the motion itself. Optional: absent in edge-crisis/fixture contexts. */
+  eastVelocityZ?: number;
+  westVelocityZ?: number;
   /** Absolute engagement angle between fighters (rad) */
   engagementAngle: number;
   /** Angular advantage: positive = east has more rotation authority */

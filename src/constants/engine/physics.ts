@@ -519,6 +519,26 @@ export const BOUT_FATIGUE_MULTIPLIER = 0.4;
  */
 export const BOUT_FATIGUE_INSTABILITY_FACTOR = 0.01;
 
+// ---------------------------------------------------------------------------
+// forwardLean substrate — signed lean integration (v1)
+// ---------------------------------------------------------------------------
+
+/** Magnitude cap (m) on signed forward lean in either direction. Chosen
+ * below typical footSpread (~0.35–0.5m) so extreme lean coexists with — and
+ * feeds — the cog instability model rather than replacing it. */
+export const FORWARD_LEAN_CAP = 0.3;
+/** Lean integrated per unit of force/torque imbalance per tick. Sustained
+ * dominance (diff ~15 over ~10 ticks) builds ~0.2m of lean — deep but not
+ * instant, matching the timescale over which real drives develop posture. */
+export const FORWARD_LEAN_RATE = 0.0015;
+/** Fraction of lean recovered per tick when the exchange is uncontested. */
+export const FORWARD_LEAN_RECOVERY = 0.06;
+
+/** Step length (m) for the locomotion cadence accumulator — displacement per
+ * grinding tick is 0.1–0.35m, so steps complete every ~1.5–5 ticks, matching
+ * the visible shuffle cadence of a mawashi battle. */
+export const STEP_LENGTH_M = 0.5;
+
 /** Force differential jitter magnitude */
 export const FORCE_DIFF_JITTER_MAGNITUDE = 3;
 
