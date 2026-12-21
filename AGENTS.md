@@ -36,6 +36,13 @@
 - Multiple parallel workstreams operate in this tree. Never `git add -A` /
   `git commit -a`. Stage exact paths only, and check `git status` before and
   after staging — edits made after an earlier `git add` are not in the commit.
+- **Foreign streams stage files too.** `git commit` sweeps the ENTIRE index,
+  including files another workstream staged for their own in-progress commit.
+  Before committing, diff the index against your intended list:
+  `git diff --cached --name-only` — if it contains anything you did not stage,
+  either restore the foreign staged state after your commit, or prefer
+  `git commit -m ... -- <paths>` with explicit pathspecs, which bypasses the
+  index entirely for everything except the named paths.
 - Unfinished foreign files (in-flight edits, untracked probes in
   scripts/ or tests/slow/) belong to their owners — leave them in place.
 - Before pushing, check `git log origin/main..HEAD` so you know exactly which
