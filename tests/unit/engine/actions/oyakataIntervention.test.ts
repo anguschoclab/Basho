@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { applyOyakataIntervention } from "@/engine/npc/OyakataIntervention";
-import { makeMockBasho, makeMockWorld } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { makeMockBasho } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { INTERVENTION_MOTIVATION_BOOST } from "@/constants/engine/generation";

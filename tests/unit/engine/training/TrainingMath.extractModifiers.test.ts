@@ -4,8 +4,7 @@ import {
   calculateGrowthWithModifiers,
   calculateGrowthVector,
 } from "@/engine/training/TrainingMath";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { TrainingProfile } from "@/engine/types/training";
 import { DEFAULT_FACILITY_LEVEL } from "@/constants/engine/rikishi";
 import { TRAINING_MULTIPLIERS, NUTRITION_MULTIPLIERS } from "@/constants/engine/multipliers";
@@ -112,7 +111,7 @@ describe("extractTrainingModifiers", () => {
       facilities: { training: 50, recovery: 50, nutrition: 50 },
       ichimon: "Dewanoumi",
     });
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       economy: {
         factions: {
           Dewanoumi: { id: "Dewanoumi", name: "Dewanoumi Ichimon", influence: 85, oyakataLeaderId: null },
@@ -133,7 +132,7 @@ describe("extractTrainingModifiers", () => {
       facilities: { training: 50, recovery: 50, nutrition: 50 },
       ichimon: "Dewanoumi",
     });
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       rivalriesState: {
         version: "1.0.0",
         pairs: {},
@@ -173,7 +172,7 @@ describe("calculateGrowthWithModifiers", () => {
       facilities: { training: 75, recovery: 50, nutrition: 60 },
       ichimon: "Dewanoumi",
     });
-    const world = MockFactory.createWorld({ year: 2025 });
+    const world = makeMockWorld({ year: 2025 });
 
     const wrapperResult = calculateGrowthVector(baseProfile, undefined, r, heya, world);
     const mods = extractTrainingModifiers(heya, world);
@@ -215,10 +214,10 @@ describe("calculateGrowthWithModifiers", () => {
       ichimon: "Dewanoumi",
     });
 
-    const noRivalryMods = extractTrainingModifiers(heya, MockFactory.createWorld());
+    const noRivalryMods = extractTrainingModifiers(heya, makeMockWorld());
     const rivalryMods = extractTrainingModifiers(
       heya,
-      MockFactory.createWorld({
+      makeMockWorld({
         rivalriesState: {
           version: "1.0.0",
           pairs: {},

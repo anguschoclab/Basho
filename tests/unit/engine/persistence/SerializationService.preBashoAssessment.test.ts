@@ -13,7 +13,7 @@
 import { describe, it, expect } from "vitest";
 import { SerializationService } from "@/engine/persistence/SerializationService";
 import { SaveSlotService } from "@/engine/persistence/SaveSlotService";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { CURRENT_SAVE_VERSION } from "@/engine/types/save";
 import type { PreBashoAssessment } from "@/engine/types/world";
 import { assertDefined } from "@tests/helpers/assertions";
@@ -50,7 +50,7 @@ function makeAssessment(): PreBashoAssessment {
 
 describe("SerializationService — _preBashoAssessment nested Map", () => {
   it("survives a JSON round trip with rikishiAssessments intact as a Map", () => {
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       runtime: { preBashoAssessment: makeAssessment() },
     });
 
@@ -67,7 +67,7 @@ describe("SerializationService — _preBashoAssessment nested Map", () => {
   });
 
   it("round-trips cleanly when _preBashoAssessment is absent", () => {
-    const world = MockFactory.createWorld({});
+    const world = makeMockWorld({});
     const serialized = SerializationService.serializeWorld(world);
     const rehydrated = SerializationService.deserializeWorld(
       JSON.parse(JSON.stringify(serialized))
@@ -83,7 +83,7 @@ describe("SaveSlotService.isValidSave — hollow world rejection", () => {
   });
 
   it("rejects a save whose world is missing the seed", () => {
-    const world = MockFactory.createWorld({});
+    const world = makeMockWorld({});
     const serialized = SerializationService.serializeWorld(world);
     const noSeed = { ...serialized, seed: undefined };
     expect(SaveSlotService.isValidSave({ version: CURRENT_SAVE_VERSION, world: noSeed })).toBe(
@@ -92,7 +92,7 @@ describe("SaveSlotService.isValidSave — hollow world rejection", () => {
   });
 
   it("still accepts a real serialized save", () => {
-    const world = MockFactory.createWorld({});
+    const world = makeMockWorld({});
     const serialized = SerializationService.serializeWorld(world);
     expect(SaveSlotService.isValidSave({ version: CURRENT_SAVE_VERSION, world: serialized })).toBe(
       true

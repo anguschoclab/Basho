@@ -19,8 +19,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 
 describe("ImpactBuilder queued-read introspection", () => {
   it("queuedHeya returns the queued patch for one entity", () => {
@@ -79,7 +78,7 @@ describe("ImpactBuilder queued-read introspection", () => {
 
   it("effectiveHeya deep-merges the base entity with its queued patch — the sequencing-correct read", () => {
     const heya = mockHeya("h1", { funds: 1000, reputation: 30 });
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     world.heyas.set(heya.id, heya);
 
     const builder = createImpactBuilder("t");
@@ -94,7 +93,7 @@ describe("ImpactBuilder queued-read introspection", () => {
 
   it("effectiveHeya falls back to the base entity when nothing is queued", () => {
     const heya = mockHeya("h1", { funds: 1000 });
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     world.heyas.set(heya.id, heya);
 
     const builder = createImpactBuilder("t");
@@ -116,7 +115,7 @@ describe("ImpactBuilder queued-read introspection", () => {
         popularity: 50,
       },
     });
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     world.rikishi.set(r.id, r);
 
     const builder = createImpactBuilder("t");
@@ -128,7 +127,7 @@ describe("ImpactBuilder queued-read introspection", () => {
   });
 
   it("effective reads return undefined for entities absent from the world", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     const builder = createImpactBuilder("t");
     expect(builder.effectiveHeya(world, "ghost")).toBeUndefined();
   });

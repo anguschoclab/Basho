@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { processFacilitiesMaintenance } from "@/engine/tick/phases/monthly/facilities/maintenance";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import {
   MAINTENANCE_COST_PER_POINT,
@@ -13,7 +12,7 @@ import { assertDefined } from "@tests/helpers/assertions";
 
 describe("processFacilitiesMaintenance", () => {
   it("should deduct maintenance from funds when funds are sufficient", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     const heya = mockHeya("heya1", {
       funds: 1000000,
       facilities: { training: 10, recovery: 10, nutrition: 10 },
@@ -30,7 +29,7 @@ describe("processFacilitiesMaintenance", () => {
   });
 
   it("should decay facilities and log event when funds are insufficient", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     const heya = mockHeya("heya2", {
       funds: 0,
       facilities: { training: 20, recovery: 20, nutrition: 20 },
@@ -55,7 +54,7 @@ describe("processFacilitiesMaintenance", () => {
   });
 
   it("should not decay facilities below MIN_FACILITY_LEVEL", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     const heya = mockHeya("heya3", {
       funds: 0,
       facilities: {

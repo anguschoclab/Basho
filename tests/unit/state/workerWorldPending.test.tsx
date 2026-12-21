@@ -23,7 +23,7 @@ import { useGameStore } from "@/state/stores/gameStore";
 import { createWorldSyncState, toWorldSyncSnapshot } from "@/state/game/worldSyncMachine";
 import { initialGameState } from "@/state/game/gameTypes";
 import type { GameState } from "@/state/game/gameTypes";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import { mockWorker } from "@tests/helpers/utils/mockWorker";
 
@@ -74,7 +74,7 @@ describe("T2 — workerUpdatePending reflects an actually-committed world", () =
       { initialProps: { state: makeState(null) } }
     );
 
-    const delivered = MockFactory.createWorld();
+    const delivered = makeMockWorld();
     act(() => {
       useGameStore.getState().onWorldUpdated?.(delivered);
     });
@@ -114,7 +114,7 @@ describe("T2 — workerUpdatePending reflects an actually-committed world", () =
       { initialProps: { state: makeState(null) } }
     );
 
-    const delivered = MockFactory.createWorld();
+    const delivered = makeMockWorld();
     act(() => {
       useGameStore.getState().onWorldUpdated?.(delivered);
     });
@@ -124,7 +124,7 @@ describe("T2 — workerUpdatePending reflects an actually-committed world", () =
 
     // The provider re-renders with some OTHER world object (e.g. a newer
     // UI-side mutation won the race) — the delivered world never landed.
-    const impostor = MockFactory.createWorld();
+    const impostor = makeMockWorld();
     rerender({ state: makeState(impostor) });
 
     expect(
@@ -149,10 +149,10 @@ describe("T2 — workerUpdatePending reflects an actually-committed world", () =
     });
     renderHook(
       ({ state }: { state: GameState }) => useWorkerSync(state, dispatch, capturingTransition, false),
-      { initialProps: { state: makeState(MockFactory.createWorld(), 5) } }
+      { initialProps: { state: makeState(makeMockWorld(), 5) } }
     );
 
-    const staleWorld = MockFactory.createWorld();
+    const staleWorld = makeMockWorld();
     act(() => {
       useGameStore.getState().onWorldUpdated?.(staleWorld);
     });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { WORLDSTATE_SEGMENTS } from "@tests/helpers/worldStateSegments";
 import type { WorldState } from "@/engine/types/world";
 
@@ -48,13 +48,13 @@ function narrativeSegment(world: WorldState): NarrativeSegmentShape | undefined 
 
 describe("WorldState narrative segment — structural contract", () => {
   it("world.narrative exists as a substructure", () => {
-    const world = MockFactory.createWorld({ seed: "narrative-segment-test" });
+    const world = makeMockWorld({ seed: "narrative-segment-test" });
     const segment = narrativeSegment(world);
     expect(typeof segment, "world.narrative substructure missing").toBe("object");
   });
 
   it("narrative fields are readable through world.narrative", () => {
-    const world = MockFactory.createWorld({ seed: "narrative-segment-test" });
+    const world = makeMockWorld({ seed: "narrative-segment-test" });
     const segment = narrativeSegment(world);
     expect(typeof segment, "world.narrative substructure missing").toBe("object");
     if (!segment) return;
@@ -76,7 +76,7 @@ describe("WorldState narrative segment — structural contract", () => {
   });
 
   it("flat legacy fields are absent from the world object", () => {
-    const world = MockFactory.createWorld({ seed: "narrative-segment-test" });
+    const world = makeMockWorld({ seed: "narrative-segment-test" });
     for (const key of LEGACY_FLAT_FIELDS) {
       expect(
         Object.prototype.hasOwnProperty.call(world, key),

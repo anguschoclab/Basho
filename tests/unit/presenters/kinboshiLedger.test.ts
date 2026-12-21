@@ -1,9 +1,9 @@
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import {
   selectKinboshiLedger,
   selectLatestKinboshiDates,
 } from "@/presenters/projections/kinboshiLedger";
-import { makeMockWorld } from "@tests/unit/engine/utils";
 
 describe("kinboshiLedger projections", () => {
   it("extracts kinboshi entries from awardLog with month resolution", () => {

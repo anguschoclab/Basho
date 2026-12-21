@@ -5,8 +5,8 @@ import { applyOyakataCreationConfig } from "@/engine/generation/applyOyakataConf
 import { generateGovernanceHeadline } from "@/engine/media/MediaEventService";
 import { advanceDays } from "@/engine/tick/tickDaily";
 import { interpolate } from "@/engine/bard/BardEngine";
-import { makeMockWorld, mockOyakata } from "@tests/unit/engine/utils";
-import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { mockOyakata } from "@tests/unit/engine/utils";
+import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 describe("logging migration to Logger", () => {

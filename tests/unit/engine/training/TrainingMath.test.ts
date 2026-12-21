@@ -12,8 +12,7 @@ import {
   extractTrainingModifiers,
   computeDisplayTrainingMultiplier,
 } from "@/engine/training/TrainingMath";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { TrainingProfile, IndividualFocus } from "@/engine/types/training";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { ActiveModifiers } from "@/engine/types/world";
@@ -63,7 +62,7 @@ describe("TrainingMath", () => {
         },
       });
 
-      const world = MockFactory.createWorld({ year: 2025 });
+      const world = makeMockWorld({ year: 2025 });
       r.birthYear = 2005; // Age 20
 
       const ceiling = getEffectiveCeiling(r, "power", world);
@@ -78,7 +77,7 @@ describe("TrainingMath", () => {
       // Clear potential
       delete r.potential;
 
-      const world = MockFactory.createWorld({ year: 2025 });
+      const world = makeMockWorld({ year: 2025 });
       r.birthYear = 2000;
 
       const ceiling = getEffectiveCeiling(r, "power", world);
@@ -415,8 +414,8 @@ describe("TrainingMath", () => {
         facilities: { training: 50, recovery: 50, nutrition: 50 },
       });
 
-      const worldNoRivalry = MockFactory.createWorld();
-      const worldWithRivalry = MockFactory.createWorld({
+      const worldNoRivalry = makeMockWorld();
+      const worldWithRivalry = makeMockWorld({
         rivalriesState: {
           version: "1.0.0",
           pairs: {},

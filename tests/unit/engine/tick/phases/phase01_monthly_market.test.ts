@@ -1,6 +1,6 @@
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect, vi } from "vitest";
 import { phase01_monthly_market } from "@/engine/tick/phases/phase01_monthly_market";
-import { makeMockWorld } from "@tests/unit/engine/utils";
 import { RNGRegistry } from "@/engine/core/RNGRegistry";
 import { SeededRNG } from "@/engine/core/rng";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";

@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { selectRetiredRikishi } from "@/presenters/selectors";
-import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { RetiredRikishiSummary } from "@/engine/types/history";
 import { retiredSummary as makeSummary } from "../../helpers/retiredSummary";
 import type { Rikishi } from "@/engine/types/rikishi";

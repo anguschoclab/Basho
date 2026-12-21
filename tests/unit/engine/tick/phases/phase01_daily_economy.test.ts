@@ -1,13 +1,12 @@
 import { describe, it, expect } from "vitest";
 import { phase01_daily_economy } from "@/engine/tick/phases/phase01_daily_economy";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { DIET_COSTS, DEBT_LIMIT } from "@/constants/engine/economic";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 
 describe("phase01_daily_economy", () => {
   it("does not deduct food costs daily (charged weekly via FinanceCalculator)", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     world.heyas = new Map();
 
     // Setup Heya A: 2 Rikishi, maintenance diet
@@ -61,7 +60,7 @@ describe("phase01_daily_economy", () => {
   });
 
   it("does not deduct below debt limit", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     world.heyas = new Map();
     const nearDebtFunds = DEBT_LIMIT + 10;
 
@@ -84,7 +83,7 @@ describe("phase01_daily_economy", () => {
   });
 
   it("updates transientContext expenses if present", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     world.heyas = new Map();
 
     world.transientContext = {

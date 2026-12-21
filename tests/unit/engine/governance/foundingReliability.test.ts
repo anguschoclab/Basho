@@ -7,8 +7,7 @@
 import { describe, it, expect } from "vitest";
 import { processAllRetirements } from "@/engine/lifecycle/processRetirements";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 
 describe("founding reliability with exhausted myoseki", () => {
   it("an accomplished retiree founds a stable / becomes oyakata even when no myoseki stock is available", () => {

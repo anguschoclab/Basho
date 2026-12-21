@@ -4,8 +4,7 @@ import {
   WEIGHT_JOURNEY_WEEKLY_GAIN,
 } from "@/engine/training/WeightJourney";
 import { NUTRITION_MULTIPLIERS } from "@/constants/engine/multipliers";
-import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { Heya } from "@/engine/types/heya";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";

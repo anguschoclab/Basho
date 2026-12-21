@@ -21,7 +21,7 @@
 
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { processAllRetirements } from "@/engine/lifecycle/processRetirements";
 import { DynastyService } from "@/engine/legacy/DynastyService";
@@ -93,7 +93,7 @@ describe("processAllRetirements — stale-base worldFields merges", () => {
     records.active.careerWins = [recordEntry("r1", 50), recordEntry("r2", 60)];
     records.active.makuuchiWins = [recordEntry("r1", 50), recordEntry("r2", 60)];
 
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       year: YEAR,
       rikishi: new Map([
         ["r1", r1],
@@ -135,7 +135,7 @@ describe("processAllRetirements — stale-base worldFields merges", () => {
       careerWins: 310,
     });
 
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       year: YEAR,
       rikishi: new Map([
         ["r1", r1],
@@ -173,7 +173,7 @@ describe("processAllRetirements — stale-base worldFields merges", () => {
       careerWins: 310,
     });
 
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       year: YEAR,
       rikishi: new Map([
         ["r1", r1],
@@ -238,7 +238,7 @@ describe("DynastyService.triggerSuccession — conversion vs elder-stock reseat"
       },
     });
 
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       year: 2027,
       rikishi: new Map([["s1", s1]]),
       heyas: new Map([["h1", h1]]),

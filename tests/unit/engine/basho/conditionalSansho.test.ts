@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { announceConditionalSansho } from "@/engine/basho/conditionalSansho";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { BashoState, MatchSchedule } from "@/engine/types/basho";
 import type { KimariteId } from "@/engine/types/combat";
 
@@ -73,7 +73,7 @@ describe("conditionalSansho — day-15-AM provisional committee", () => {
       rank: "yokozuna",
       division: "makuuchi",
     });
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     world.rikishi.set(candidate.id, candidate);
     world.rikishi.set(leader.id, leader);
 
@@ -108,7 +108,7 @@ describe("conditionalSansho — day-15-AM provisional committee", () => {
       rank: "yokozuna",
       division: "makuuchi",
     });
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     world.rikishi.set(strong.id, strong);
     world.rikishi.set(yushoLeader.id, yushoLeader);
 
@@ -141,7 +141,7 @@ describe("conditionalSansho — day-15-AM provisional committee", () => {
       rank: "yokozuna",
       division: "makuuchi",
     });
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     world.rikishi.set(candidate.id, candidate);
     world.rikishi.set(leader.id, leader);
 
@@ -184,7 +184,7 @@ describe("conditionalSansho — day-15-AM provisional committee", () => {
       rank: "yokozuna",
       division: "makuuchi",
     });
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     world.rikishi.set(candidate.id, candidate);
     world.rikishi.set(leader.id, leader);
 
@@ -204,7 +204,7 @@ describe("conditionalSansho — day-15-AM provisional committee", () => {
 
   it("is a no-op on day 14 and after all day-15 bouts resolve", () => {
     const r = mockRikishi("cand-1", { id: "cand-1", rank: "maegashira", division: "makuuchi" });
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     world.rikishi.set(r.id, r);
 
     const bashoD14 = MockFactory.createBasho({ day: 14 });

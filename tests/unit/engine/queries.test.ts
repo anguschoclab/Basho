@@ -1,12 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { getSekitoriInHeya, clearQueryCaches, getHeyaStyleBias } from "@/engine/core/queries";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 
 describe("Queries", () => {
   describe("getSekitoriInHeya", () => {
     it("should return the correct count of sekitori (makuuchi + juryo) in a heya", () => {
-      const world = MockFactory.createWorld();
+      const world = makeMockWorld();
 
       const heya = mockHeya("heya1");
       heya.rikishiIds = ["rikishi1", "rikishi2", "rikishi3", "rikishi4"];
@@ -38,7 +37,7 @@ describe("Queries", () => {
 
   describe("getHeyaStyleBias", () => {
     it("should correctly identify oshi style bias", () => {
-      const world = MockFactory.createWorld();
+      const world = makeMockWorld();
       const heya = mockHeya("heya1");
       heya.rikishiIds = ["r1", "r2", "r3"];
       world.heyas.set("heya1", heya);
@@ -53,7 +52,7 @@ describe("Queries", () => {
     });
 
     it("should correctly identify yotsu style bias", () => {
-      const world = MockFactory.createWorld();
+      const world = makeMockWorld();
       const heya = mockHeya("heya1");
       heya.rikishiIds = ["r1", "r2", "r3"];
       world.heyas.set("heya1", heya);
@@ -68,7 +67,7 @@ describe("Queries", () => {
     });
 
     it("should correctly identify neutral style bias when counts are equal", () => {
-      const world = MockFactory.createWorld();
+      const world = makeMockWorld();
       const heya = mockHeya("heya1");
       heya.rikishiIds = ["r1", "r2", "r3"];
       world.heyas.set("heya1", heya);
@@ -86,7 +85,7 @@ describe("Queries", () => {
     });
 
     it("return type is StyleBias (never hybrid)", () => {
-      const world = MockFactory.createWorld();
+      const world = makeMockWorld();
       const heya = mockHeya("heya1");
       heya.rikishiIds = ["r1", "r2"];
       world.heyas.set("heya1", heya);

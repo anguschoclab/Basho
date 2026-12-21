@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import {
@@ -10,7 +9,7 @@ import {
 import type { WorldState } from "@/engine/types/world";
 
 function worldWithBirthdayPerson(): WorldState {
-  const world = MockFactory.createWorld({ seed: "annual-observances" });
+  const world = makeMockWorld({ seed: "annual-observances" });
   const rikishi = mockRikishi("r1", {
     heyaId: "h",
     personId: "p1",
@@ -154,7 +153,7 @@ describe("annual cultural observances", () => {
     // subjects scattered through the year plus a Feb-29 edge case — every
     // receipt must fire on exactly its observance date (Feb 29 observes on
     // Feb 28 in non-leap years, on Feb 29 in leap years) and nowhere else.
-    const world = MockFactory.createWorld({ seed: "sweep-observances" });
+    const world = makeMockWorld({ seed: "sweep-observances" });
     const specs: Array<[string, number, number]> = [
       ["p-jan", 1, 1],
       ["p-mar", 3, 14],
@@ -211,7 +210,7 @@ describe("annual cultural observances", () => {
 
     // Leap-year sweep across February only: Feb 29 observes on the 29th.
     let febObserved: string[] = [];
-    const leapWorld = MockFactory.createWorld({ seed: "sweep-leap" });
+    const leapWorld = makeMockWorld({ seed: "sweep-leap" });
     leapWorld.rikishi.set(
       "r-leap",
       mockRikishi("r-leap", { heyaId: "h", personId: "p-leap" })

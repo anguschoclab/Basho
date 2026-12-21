@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
-import { makeMockWorld, makeMockBasho } from "@tests/unit/engine/utils";
+import { makeMockBasho } from "@tests/unit/engine/utils";
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { MyosekiTransaction } from "@/engine/types/myoseki";
 import type { GovernanceRuling } from "@/engine/types/economy";
 import type { MatchSchedule } from "@/engine/types/basho";

@@ -1,6 +1,6 @@
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { boundHistoryArrays, ALMANAC_SNAPSHOTS_MAX } from "@/engine/tick/phases/boundHistoryArrays";
-import { makeMockWorld } from "@tests/unit/engine/utils";
 import type { AlmanacSnapshot } from "@/engine/almanac/types";
 
 const BASHO_NUMBERS = [1, 2, 3, 4, 5, 6] as const;

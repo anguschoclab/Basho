@@ -1,3 +1,4 @@
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import {
   computeStats,
@@ -10,7 +11,6 @@ import type { WorldState } from "@/engine/types/world";
 import { readFileSync, rmSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { makeMockWorld } from "@tests/unit/engine/utils";
 
 describe("computeStats", () => {
   it("returns correct p50, p99, and mean for ordered samples", () => {

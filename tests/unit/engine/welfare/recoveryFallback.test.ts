@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { handleInvestigationTransition } from "@/engine/tick/phases/welfare/transitions";
-import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { WelfareState } from "@/engine/types/economy";
 import type { Heya } from "@/engine/types/heya";

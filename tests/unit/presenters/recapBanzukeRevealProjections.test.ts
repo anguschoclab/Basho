@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { buildBanzukeRevealEntries } from "@/presenters/projections/recapBanzukeRevealProjections";
-import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { createEmptyHistoryIndex } from "@/engine/history/historyIndex";
 import { toIdMap, toKeyedMap } from "@/engine/utils/index";
 import type { BashoResult } from "@/engine/types/basho";

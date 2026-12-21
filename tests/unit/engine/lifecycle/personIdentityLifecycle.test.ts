@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import { processRetireeOyakataConversion } from "@/engine/lifecycle/retireeOyakataConversion";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
@@ -24,7 +24,7 @@ describe("person identity lifecycle continuity", () => {
       personId: "p-life",
     });
     const heya = mockHeya("h1", { rikishiIds: ["r-life"] });
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       year: 2025,
       rikishi: new Map([["r-life", retiree]]),
       heyas: new Map([["h1", heya]]),
@@ -40,7 +40,7 @@ describe("person identity lifecycle continuity", () => {
 
   it("mints canonical identity when NPC or player stable hires a named staff member", () => {
     const heya = mockHeya("h-staff", { funds: 10_000_000 });
-    const world = MockFactory.createWorld({ heyas: new Map([["h-staff", heya]]) });
+    const world = makeMockWorld({ heyas: new Map([["h-staff", heya]]) });
     const impact = hireStaff(world, "h-staff", "scout");
     const next = resolveImpacts(world, [impact]);
     const hired = Array.from(next.staff.values())[0];
@@ -73,7 +73,7 @@ describe("person identity lifecycle continuity", () => {
       oyakataId: "o-old",
       rikishiIds: ["r-heir"],
     });
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       seed: "succession-identity",
       year: 2025,
       heyas: new Map([["h-succession", heya]]),

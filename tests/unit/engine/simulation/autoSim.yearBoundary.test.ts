@@ -1,6 +1,6 @@
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
 import { advanceOneDay } from "@/engine/tick/tickDaily";
-import { makeMockWorld } from "@tests/unit/engine/utils";
 import { nextBashoRecordId } from "@/engine/simulation/AutoSimService";
 
 /**

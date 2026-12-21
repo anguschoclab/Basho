@@ -7,7 +7,7 @@
  */
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { phase00_preflight } from "@/engine/tick/phases/phase00_preflight";
 import { concludeBashoCompetition } from "@/engine/lifecycle/concludeBasho";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
@@ -41,7 +41,7 @@ import type { Rikishi } from "@/engine/types/rikishi";
 // basho silently fought 14 makuuchi bout-days instead of 15.
 describe("V22-43 — tick-driven basho start schedules Day 1", () => {
   it("pre_basho → active_basho transition posts day-1 matches", () => {
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       cyclePhase: "pre_basho",
       runtime: { interimDaysRemaining: 0 },
       currentBashoName: "hatsu",
@@ -103,7 +103,7 @@ describe("V22-24 — san'yaku allowance composes with basho patronage", () => {
       rank: "maegashira",
       rankNumber: 2,
     });
-    const world = MockFactory.createWorld({ currentBashoName: "hatsu" });
+    const world = makeMockWorld({ currentBashoName: "hatsu" });
     world.rikishi.set("komu", komu);
     world.rikishi.set("m-lead", leader);
     world.competition.basho = MockFactory.createBasho({
@@ -145,7 +145,7 @@ describe("V22-24 — san'yaku allowance composes with basho patronage", () => {
 // participant.
 describe("V22-44 — jungyo writes compose on live rikishi state", () => {
   it("stipend adds to LIVE cash and attendance increments the LIVE count", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     const live = mockRikishi("jungyo-r", {
       heyaId: "heya-a",
       economics: {
@@ -193,7 +193,7 @@ describe("V22-44 — jungyo writes compose on live rikishi state", () => {
 // crediting the receiver — minting FACTION_BAILOUT_AMOUNT out of thin air.
 describe("V22-33 — ichimon bailout skips benefactors queued for deletion", () => {
   it("a merger-deleted clan-mate is not debited and no gift is minted", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     world.playerHeyaId = "heya-10";
 
     // Rich but chronically failing — enters the frozen benefactor map, then a
@@ -275,7 +275,7 @@ describe("V22-33 — ichimon bailout skips benefactors queued for deletion", () 
 // (the governanceReview.ts:92 queued-funds pattern) instead.
 describe("V22-34 — donor roster reads the queued list, not the frozen one", () => {
   it("two loans from one donor leave the donor roster empty, not [heir-1]", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     world.playerHeyaId = "heya-player";
 
     // Donor — young master auto-passes donorHeyaKeepsDepth (age < 62), so

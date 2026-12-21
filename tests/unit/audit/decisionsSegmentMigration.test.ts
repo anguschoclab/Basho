@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { WORLDSTATE_SEGMENTS } from "@tests/helpers/worldStateSegments";
 import type { WorldState } from "@/engine/types/world";
 
@@ -45,13 +45,13 @@ function decisionsSegment(world: WorldState): DecisionsSegmentShape | undefined 
 
 describe("WorldState decisions segment — structural contract", () => {
   it("world.decisions exists as a substructure", () => {
-    const world = MockFactory.createWorld({ seed: "decisions-segment-test" });
+    const world = makeMockWorld({ seed: "decisions-segment-test" });
     const segment = decisionsSegment(world);
     expect(typeof segment, "world.decisions substructure missing").toBe("object");
   });
 
   it("decisions fields are readable through world.decisions", () => {
-    const world = MockFactory.createWorld({ seed: "decisions-segment-test" });
+    const world = makeMockWorld({ seed: "decisions-segment-test" });
     const segment = decisionsSegment(world);
     expect(typeof segment, "world.decisions substructure missing").toBe("object");
     if (!segment) return;
@@ -76,7 +76,7 @@ describe("WorldState decisions segment — structural contract", () => {
     // factory world would make this test vacuously green pre-migration; after
     // migration the factory must fold these legacy convenience overrides into
     // the nested segment instead of emitting flat keys.
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       seed: "decisions-segment-test",
       pendingDecisions: [],
       resolvedDecisionIds: [],

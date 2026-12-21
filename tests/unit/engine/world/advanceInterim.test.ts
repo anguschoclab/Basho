@@ -11,19 +11,19 @@
  */
 import { describe, it, expect } from "vitest";
 import { getRikishiBashoStats } from "@/engine/core/world";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import { makeMockBasho } from "@tests/unit/engine/utils";
 import type { WorldState } from "@/engine/types/world";
 
 describe("getRikishiBashoStats", () => {
   it("returns zeros if no currentBasho", () => {
-    const world = MockFactory.createWorld({ currentBasho: undefined });
+    const world = makeMockWorld({ currentBasho: undefined });
     expect(getRikishiBashoStats(world, "r1")).toEqual({ wins: 0, losses: 0, absences: 0 });
   });
 
   it("returns zeros if standings are missing", () => {
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       // Deliberate malformed input: legacy basho may lack standings — the
       // stats reader must tolerate it.
       currentBasho: malformedInput<WorldState["competition"]["basho"]>(
@@ -35,7 +35,7 @@ describe("getRikishiBashoStats", () => {
   });
 
   it("returns zeros if rikishi not in standings", () => {
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       currentBasho: makeMockBasho({
         id: "test",
         standings: new Map([["r2", { wins: 1, losses: 1, absences: 0 }]]),
@@ -45,7 +45,7 @@ describe("getRikishiBashoStats", () => {
   });
 
   it("returns correct stats from standings", () => {
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       currentBasho: makeMockBasho({
         id: "test",
         standings: new Map([["r1", { wins: 10, losses: 5, absences: 0 }]]),
@@ -61,7 +61,7 @@ describe("getRikishiBashoStats", () => {
       { wins: 10 },
       "legacy standings entry missing losses/absences"
     );
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       currentBasho: makeMockBasho({
         id: "test",
         standings: new Map([["r1", partialEntry]]),

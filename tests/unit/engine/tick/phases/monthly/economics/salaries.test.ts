@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { processHeyaEconomics } from "@/engine/tick/phases/monthly/economics/salaries";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import type { HeyaUpdates } from "@/engine/tick/phases/monthly/types";
 import type { Rikishi } from "@/engine/types/rikishi";
@@ -15,7 +14,7 @@ import {
 
 describe("processHeyaEconomics", () => {
   it("credits sekitori JSA salaries and deducts heya overhead for sekitori and non-sekitori", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     world.heyas = new Map();
     const builder = createImpactBuilder("test");
 
@@ -77,7 +76,7 @@ describe("processHeyaEconomics", () => {
   });
 
   it("falls back to world query when rikishi is missing in map", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     const builder = createImpactBuilder("test");
     const heyaUpdates: HeyaUpdates = { funds: 1000000 };
     const heya = mockHeya("heya2", { funds: 1000000, rikishiIds: ["worldRikishi1"] });
@@ -110,7 +109,7 @@ describe("processHeyaEconomics", () => {
   });
 
   it("skips non-existent rikishi", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     const builder = createImpactBuilder("test");
     const heyaUpdates: HeyaUpdates = { funds: 1000000 };
     // "ghostRikishi" is neither in map nor world
@@ -133,7 +132,7 @@ describe("processHeyaEconomics", () => {
   });
 
   it("uses default values when heyaUpdates.funds is undefined", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     const builder = createImpactBuilder("test");
     const heyaUpdates: HeyaUpdates = {}; // No funds set yet
     const heya = mockHeya("heya2", { funds: 1000000, rikishiIds: ["nonsekitori"] });
@@ -147,7 +146,7 @@ describe("processHeyaEconomics", () => {
   });
 
   it("adds default economics object if undefined", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     world.heyas = new Map();
     const builder = createImpactBuilder("test");
     const heyaUpdates: HeyaUpdates = { funds: 1000000 };

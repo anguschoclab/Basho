@@ -3,7 +3,7 @@ import { resolveMorningOfDay } from "@/engine/basho/morningOfDay";
 import { advanceBashoDay } from "@/engine/core/world";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { MatchSchedule } from "@/engine/types/basho";
 
@@ -29,7 +29,7 @@ function worldWithTodayCard(
       division: "makuuchi",
     } as MatchSchedule);
   }
-  return MockFactory.createWorld({
+  return makeMockWorld({
     cyclePhase: "active_basho",
     playerHeyaId,
     currentBasho: MockFactory.createBasho({ day, matches }),
@@ -132,7 +132,7 @@ describe("advanceBashoDay — morning evaluation on the new day", () => {
     const fillers = Array.from({ length: 9 }, (_, i) =>
       mockRikishi(`r-f${i}`, { heyaId: `heya-${i}`, division: "makuuchi" })
     );
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       cyclePhase: "active_basho",
       currentBasho: MockFactory.createBasho({ day: 3, matches: [] }),
       rikishi: new Map([[hurt.id, hurt], ...fillers.map((r) => [r.id, r] as const)]),
@@ -154,7 +154,7 @@ describe("V22-47 — advanceBashoDay expires matchmakingOverride after day 1", (
     const entrants = Array.from({ length: 10 }, (_, i) =>
       mockRikishi(`r${i}`, { heyaId: `heya-${i % 3}`, division: "makuuchi" })
     );
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       cyclePhase: "active_basho",
       currentBasho: MockFactory.createBasho({ day: 1, matches: [] }),
       rikishi: new Map(entrants.map((r) => [r.id, r])),

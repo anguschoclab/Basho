@@ -14,7 +14,7 @@ import { projectMedicalUIDigest } from "@/presenters/projections/medicalProjecti
 import { projectSponsorUIDigest } from "@/presenters/projections/sponsorProjection";
 import { assertDefined } from "@tests/helpers/assertions";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { Sponsor, SponsorRelationship } from "@/engine/types/sponsors";
 
 /**
@@ -44,7 +44,7 @@ describe("InjuryRecoveryPanel — empty state", () => {
   });
 
   it("renders 'All Clear' when injuredRikishi is empty", () => {
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       playerHeyaId: "h1",
       heyas: new Map([["h1", mockHeya("h1")]]),
     });
@@ -61,7 +61,7 @@ describe("SponsorContractsPanel — empty state", () => {
   });
 
   it("renders 'No Active Sponsors' when activeSponsors is empty", () => {
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       playerHeyaId: "h1",
       heyas: new Map([["h1", mockHeya("h1")]]),
       economy: { sponsorPool: { sponsors: new Map(), koenkais: new Map() } },
@@ -126,7 +126,7 @@ describe("SponsorContractsPanel — real projection vertical slice (V22-20)", ()
       sponsorOf("s_t2_finite", "T2", [rel("s_t2_finite", { endsAtTick: WEEK + 4 })]),
     ];
     const heya = mockHeya("h1", { koenkaiBand: "none" });
-    return MockFactory.createWorld({
+    return makeMockWorld({
       playerHeyaId: "h1",
       week: WEEK,
       heyas: new Map([["h1", heya]]),

@@ -7,7 +7,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { SeededRNG, rngFromSeed } from "@/engine/core/rng";
 import { initEngineStateV2 } from "@/engine/bout/physics/initState";
 import { initBeltBattle } from "@/engine/bout/boutGrip";
@@ -259,7 +259,7 @@ describe("V22-37 — committee vote tally at the discretion cap", () => {
 
 describe("V22-36 — retired sanyo elders do not keep a caucus vote", () => {
   it("counts active stockless elders but excludes retired elders", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     world.heyas.set(
       "heya-active",
       mockHeya("heya-active", { ichimon: "Dewanoumi", oyakataId: "active-elder" })
@@ -288,7 +288,7 @@ describe("V22-36 — retired sanyo elders do not keep a caucus vote", () => {
 
 describe("V22-38 — chaired legends do not count as available heirs", () => {
   it("plans a real heir loan when the only historical legend already holds another chair", () => {
-    const world = MockFactory.createWorld({ year: 2100, week: 3 });
+    const world = makeMockWorld({ year: 2100, week: 3 });
 
     const receiverRosterIds: string[] = [];
     for (let i = 0; i < 7; i++) {
@@ -370,7 +370,7 @@ describe("V22-38 — chaired legends do not count as available heirs", () => {
 
 describe("V22-35 — elections use the post-succession world", () => {
   it("the new board director is the successor, not the retired predecessor", () => {
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       year: 2026,
       week: 52,
       transientContext: { boundaries: { yearBoundary: true, monthBoundary: false } },
@@ -417,7 +417,7 @@ describe("V22-45 — fast advance keeps basho-day micro effects", () => {
       fatigue: 10,
       injured: false,
     });
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       cyclePhase: "active_basho",
       rikishi: new Map([[rikishi.id, rikishi]]),
       calendar: { month: 1, currentWeek: 1, currentDay: 1 },

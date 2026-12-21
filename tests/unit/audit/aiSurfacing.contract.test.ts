@@ -20,8 +20,7 @@ import { fillVacanciesForNPCWithBidding } from "@/engine/generation/TalentPoolNP
 import { executeAgentDecisions } from "@/engine/npc/execution";
 import type { AgentDecisions } from "@/engine/npc/npcTypes";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 const ROOT = join(__dirname, "../../../");
@@ -35,7 +34,7 @@ function withEvents(world: WorldState): WorldState {
 
 describe("WS7 surfacing contract — emitted events reach the feed", () => {
   it("faction posture election surfaces a faction row", () => {
-    const world = withEvents(MockFactory.createWorld({ week: 10, year: 2030 }));
+    const world = withEvents(makeMockWorld({ week: 10, year: 2030 }));
     // Dominant ichimon leader → coordinated_pressure, targeting the strongest
     // outsider (the player stable).
     const leaderOya = MockFactory.createOyakata("o-lead", { heyaId: "h-lead" });
@@ -94,7 +93,7 @@ describe("WS7 surfacing contract — emitted events reach the feed", () => {
   });
 
   it("forced succession surfaces a succession row", () => {
-    const world = withEvents(MockFactory.createWorld({ week: 10, year: 5 }));
+    const world = withEvents(makeMockWorld({ week: 10, year: 5 }));
     const oya = MockFactory.createOyakata("o-old", {
       heyaId: "h-npc",
       age: 45,

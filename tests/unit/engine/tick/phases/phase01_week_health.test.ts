@@ -8,7 +8,7 @@ import { RECOVERY_MULTIPLIER_DOUBLE_WEEK_THRESHOLD } from "@/constants/engine/co
 import { RNGRegistry } from "@/engine/core/RNGRegistry";
 import { SeededRNG } from "@/engine/core/rng";
 import { scriptedRng } from "@tests/unit/engine/utils";
-import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as makeMockHeya, createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { Heya } from "@/engine/types/heya";
 
 describe("phase01_week_health", () => {
@@ -69,7 +69,7 @@ describe("phase01_week_health", () => {
       const heyasMap = new Map<string, Heya>();
       heyasMap.set("heya-1", { ...makeHeya("heya-1"), staffIds: ["doc-1"] });
 
-      const w = MockFactory.createWorld({
+      const w = makeMockWorld({
         playerHeyaId: "heya-1",
         rikishi: rikishiMap,
         heyas: heyasMap,
@@ -120,7 +120,7 @@ describe("phase01_week_health", () => {
       const heyasMap = new Map<string, Heya>();
       heyasMap.set("heya-1", makeHeya("heya-1"));
 
-      const w = MockFactory.createWorld({
+      const w = makeMockWorld({
         playerHeyaId: "heya-1",
         rikishi: rikishiMap,
         heyas: heyasMap,
@@ -152,7 +152,7 @@ describe("phase01_week_health", () => {
         facilities: { training: 50, recovery: 50, nutrition: 50 },
       }));
 
-      const w = MockFactory.createWorld({
+      const w = makeMockWorld({
         playerHeyaId: rikishi.heyaId,
         rikishi: rikishiMap,
         heyas: heyasMap,
@@ -246,7 +246,7 @@ describe("phase01_week_health — injury event severity threading", () => {
       fatigue: 100,
       durability: 50,
     });
-    return MockFactory.createWorld({
+    return makeMockWorld({
       playerHeyaId: "heya-1",
       rikishi: new Map([[rikishi.id, rikishi]]),
       heyas: new Map([

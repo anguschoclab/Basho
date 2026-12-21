@@ -8,7 +8,7 @@
  */
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { applyNewRanks } from "@/engine/banzuke/publish/newRanks";
@@ -51,7 +51,7 @@ describe("origin-first detection at banzuke publish", () => {
       rank: "juryo",
       origin: "Tottori",
     });
-    const world = MockFactory.createWorld({ rikishi: new Map([["r_pio", pioneer]]) });
+    const world = makeMockWorld({ rikishi: new Map([["r_pio", pioneer]]) });
 
     const next = publish(world, [promoteToMakuuchi("r_pio")]);
     const r = next.rikishi.get("r_pio")!;
@@ -78,7 +78,7 @@ describe("origin-first detection at banzuke publish", () => {
       rank: "juryo",
       origin: "Tottori",
     });
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       rikishi: new Map([
         ["r_est", established],
         ["r_new", newcomer],
@@ -105,7 +105,7 @@ describe("origin-first detection at banzuke publish", () => {
       isRetired: true,
       isSummary: true,
     } as RetiredRikishiSummary;
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       rikishi: new Map([["r_new", newcomer]]),
       historicalRikishi: new Map([["r_old", retired]]),
     });
@@ -128,7 +128,7 @@ describe("origin-first detection at banzuke publish", () => {
         jonokuchi: { wins: 0, losses: 0 },
       },
     });
-    const world = MockFactory.createWorld({ rikishi: new Map([["r_ret", returnee]]) });
+    const world = makeMockWorld({ rikishi: new Map([["r_ret", returnee]]) });
 
     const next = publish(world, [promoteToMakuuchi("r_ret")]);
     expect(next.rikishi.get("r_ret")!.firstFromOriginThisBasho).toBeFalsy();
@@ -148,7 +148,7 @@ describe("origin-first detection at banzuke publish", () => {
         jonokuchi: { wins: 0, losses: 0 },
       },
     });
-    const world = MockFactory.createWorld({ rikishi: new Map([["r_san", pioneer]]) });
+    const world = makeMockWorld({ rikishi: new Map([["r_san", pioneer]]) });
 
     const entry = {
       rikishiId: "r_san",

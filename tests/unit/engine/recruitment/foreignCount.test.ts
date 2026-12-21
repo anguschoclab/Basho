@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import {
   getForeignCountInHeya,
   getForeignCountsByHeya,
@@ -11,7 +11,7 @@ import type { TalentPoolWorldState } from "@/engine/types/talent";
 
 function makeWorldWithTalentPool(overrides: Partial<WorldState> = {}): WorldState {
   const tp = MockFactory.createTalentPool({});
-  return MockFactory.createWorld({ recruitment: { talentPool: tp }, economy: {}, ...overrides });
+  return makeMockWorld({ recruitment: { talentPool: tp }, economy: {}, ...overrides });
 }
 
 function addSignedForeignCandidate(
@@ -35,7 +35,7 @@ function addSignedForeignCandidate(
 
 describe("getForeignCountInHeya", () => {
   it("returns 0 when no talent pool exists", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     expect(getForeignCountInHeya(world, "any-heya" as Id)).toBe(0);
   });
 
@@ -224,7 +224,7 @@ describe("getForeignCountsByHeya", () => {
   });
 
   it("returns empty Map when no talent pool exists", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     const counts = getForeignCountsByHeya(world);
     expect(counts.size).toBe(0);
   });

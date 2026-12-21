@@ -17,8 +17,7 @@
 import { describe, it, expect } from "vitest";
 import { executeMerger, findMergerTarget } from "@/engine/economy/mergers";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
-import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { Heya } from "@/engine/types/heya";
 
 const withIchimon = (heya: Heya, ichimon: string): Heya => ({ ...heya, ichimon }) as Heya;

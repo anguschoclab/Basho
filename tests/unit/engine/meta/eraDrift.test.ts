@@ -1,5 +1,5 @@
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { describe, it, expect } from "vitest";
-import { makeMockWorld } from "@tests/unit/engine/utils";
 import { processYearlyEraDrift } from "@/engine/history/EraDriftService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { KIMARITE_REGISTRY } from "@/engine/bout/kimarite/kimariteRegistry";

@@ -7,7 +7,7 @@
  */
 import { describe, it, expect, vi } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { announceConditionalSansho } from "@/engine/basho/conditionalSansho";
 import { renewSponsorContract } from "@/engine/economy/SponsorContractService";
 import { onBoutResolvedEconomics } from "@/engine/economy/economics";
@@ -107,7 +107,7 @@ function win(day: number, winner: string, loser: string, n: number): MatchSchedu
 // never outrank it"; the AM committee must agree with the PM verdict.
 describe("V21-01 — conditional sansho leader is makuuchi-scoped", () => {
   function buildWorld(): { world: WorldState; basho: ReturnType<typeof MockFactory.createBasho> } {
-    const world = MockFactory.createWorld({});
+    const world = makeMockWorld({});
     const jLeader = mockRikishi("j-lead", { division: "juryo" });
     const mLeader = mockRikishi("m-lead", {
       division: "makuuchi",
@@ -185,7 +185,7 @@ describe("V21-02 — sponsor renewal reads the resolved pool, not the base snaps
       relationships: [mkRel("rel-1", "h1"), mkRel("rel-2", "h2")],
       loyalty: 50,
     });
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       week: 50,
       economy: {
         sponsorPool: {
@@ -253,7 +253,7 @@ describe("V21-02 — sponsor renewal reads the resolved pool, not the base snaps
 // +3 eligibility windows read `undefined` and NEVER fire.
 describe("V21-07 — TalentCandidate.poolType is persisted at generation", () => {
   it("generateCandidate writes poolType onto the returned candidate", () => {
-    const world = MockFactory.createWorld({ year: 2030 });
+    const world = makeMockWorld({ year: 2030 });
     const rng = rngForWorld(world, "scouting", "v21-07");
     const uni = generateCandidate({
       id: "uni-1",
@@ -286,7 +286,7 @@ describe("V20-E10 — marketability clamps at 100", () => {
     });
     const loser = mockRikishi("l", { division: "makuuchi" });
     const heya = mockHeya("h1", { rikishiIds: ["w"] });
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       rikishi: new Map([
         ["w", winner],
         ["l", loser],
@@ -325,7 +325,7 @@ describe("V21-05 — divisionYushoMap records the kuji winner, not the last bout
     });
     const jKuji = mockRikishi("j-kuji", { division: "juryo" });
     const jLoser = mockRikishi("j-loser", { division: "juryo" });
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       rikishi: new Map([
         ["m-lead", mLeader],
         ["j-kuji", jKuji],

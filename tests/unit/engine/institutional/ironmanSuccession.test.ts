@@ -12,8 +12,7 @@ import { DynastyService } from "@/engine/legacy/DynastyService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { advanceOneDay } from "@/engine/tick/tickDaily";
 import { SerializationService } from "@/engine/persistence/SerializationService";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 import type { Oyakata } from "@/engine/types/oyakata";
 import { mockOyakata } from "@tests/unit/engine/utils";
@@ -28,7 +27,7 @@ function worldWithHeya(opts: {
   underperformanceBasho?: number;
   funds?: number;
 }): { world: WorldState; oya: Oyakata } {
-  const world = MockFactory.createWorld({ week: 10, year: 5 });
+  const world = makeMockWorld({ week: 10, year: 5 });
   const oya = mockOyakata("oyakata", {
     id: `o-${opts.heyaId}`,
     heyaId: opts.heyaId,
@@ -122,7 +121,7 @@ describe("careerMode: ironman", () => {
   });
 
   it("advanceOneDay halts once gameOver is set — the day is not consumed", () => {
-    const world = MockFactory.createWorld({ week: 10, year: 5 });
+    const world = makeMockWorld({ week: 10, year: 5 });
     world.gameOver = { reason: "test", oyakataName: "Oya", year: 5 };
 
     const next = advanceOneDay(world);
@@ -131,7 +130,7 @@ describe("careerMode: ironman", () => {
   });
 
   it("gameOver + ironman mode survive a serialization round-trip", () => {
-    const world = MockFactory.createWorld({ week: 10, year: 5 });
+    const world = makeMockWorld({ week: 10, year: 5 });
     world.settings.careerMode = "ironman";
     world.gameOver = { reason: "forced out", oyakataName: "Oya", year: 5 };
 

@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { processNpcAutoInvestment } from "@/engine/tick/phases/monthly/facilities/npcInvestment";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { NPC_INVESTMENT_RUNWAY_THRESHOLD, MAX_FACILITY_LEVEL } from "@/constants/engine/facilities";
 import type { HeyaUpdates } from "@/engine/tick/phases/monthly/types";
@@ -10,7 +9,7 @@ import { assertDefined } from "@tests/helpers/assertions";
 
 describe("processNpcAutoInvestment", () => {
   it("should not invest for player heya", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     world.playerHeyaId = "heya1";
     const heya = mockHeya("heya1", {
       funds: 100_000_000,
@@ -28,7 +27,7 @@ describe("processNpcAutoInvestment", () => {
   });
 
   it("should not invest if runway <= threshold", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     world.playerHeyaId = "player1";
     // Burn now derives from the canonical FinanceCalculator (the old test
     // injected it through the removed totalExpenses parameter). Derive funds
@@ -51,7 +50,7 @@ describe("processNpcAutoInvestment", () => {
   });
 
   it("should invest in the weakest facility if runway > threshold", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     world.playerHeyaId = "player1";
     const monthlyBurn = 100_000;
     const funds = 100_000_000; // Lots of money
@@ -77,7 +76,7 @@ describe("processNpcAutoInvestment", () => {
   });
 
   it("should not invest beyond MAX_FACILITY_LEVEL", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     world.playerHeyaId = "player1";
     const monthlyBurn = 100_000;
     const funds = 1_000_000_000; // infinite money

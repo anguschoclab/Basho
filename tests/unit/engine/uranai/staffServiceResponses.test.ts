@@ -1,6 +1,6 @@
 import { it, expect } from "vitest";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { tickStaffWeek } from "@/engine/economy/staff";
 import { createPersonIdentity } from "@/engine/generation/PersonIdentityService";
 import { assertDefined } from "@tests/helpers/assertions";
@@ -14,7 +14,7 @@ it("staff service completion writes bounded social responses for staff and rikis
     morale: 60,
   });
   const heya = mockHeya("h1", { rikishiIds: ["r1"], staffIds: ["st1"] });
-  const world = MockFactory.createWorld({
+  const world = makeMockWorld({
     seed: "staff-u20",
     heyas: new Map([["h1", heya]]),
     rikishi: new Map([["r1", rikishi]]),
@@ -53,7 +53,7 @@ it("retired staff and staff without personId produce no responses", () => {
     morale: 50,
   });
   const heya = mockHeya("h1", { rikishiIds: ["r1"], staffIds: ["st1"] });
-  const world = MockFactory.createWorld({
+  const world = makeMockWorld({
     seed: "staff-u20-b",
     heyas: new Map([["h1", heya]]),
     rikishi: new Map([["r1", rikishi]]),
@@ -93,7 +93,7 @@ it("cohort influence accumulates across all served rikishi — not just the last
     morale: 60,
   });
   const heya = mockHeya("h1", { rikishiIds: ["r1", "r2"], staffIds: ["st1"] });
-  const world = MockFactory.createWorld({
+  const world = makeMockWorld({
     seed: "staff-accum",
     heyas: new Map([["h1", heya]]),
     rikishi: new Map([

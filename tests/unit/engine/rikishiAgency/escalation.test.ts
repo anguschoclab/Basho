@@ -11,8 +11,7 @@ import { describe, it, expect } from "vitest";
 import { phase01_week_rikishi_agency } from "@/engine/tick/phases/index";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { rngForWorld } from "@/engine/core/rng";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createHeyaFixture as mockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import {
   INCIDENT_PROBABILITY,
   INCIDENT_WELFARE_RISK_DELTA,
@@ -21,7 +20,7 @@ import type { WorldState } from "@/engine/types/world";
 import type { Rikishi } from "@/engine/types/rikishi";
 
 function worldWith(r: Rikishi): WorldState {
-  const world = MockFactory.createWorld({ cyclePhase: "interim", week: 10 });
+  const world = makeMockWorld({ cyclePhase: "interim", week: 10 });
   world.rikishi = new Map([[r.id, r]]);
   world.heyas.set("h-npc", mockHeya("h-npc", { rikishiIds: [r.id] }));
   return world;
@@ -126,7 +125,7 @@ describe("V18 — same-heya escalations in one weekly batch", () => {
   }
 
   function worldWithEscalating(discipline: number, ids: string[]): WorldState {
-    const world = MockFactory.createWorld({ cyclePhase: "interim", week: WEEK });
+    const world = makeMockWorld({ cyclePhase: "interim", week: WEEK });
     world.heyas.set("h-npc", mockHeya("h-npc", { rikishiIds: ids }));
     for (const id of ids) {
       world.rikishi.set(
@@ -151,10 +150,29 @@ describe("V18 — same-heya escalations in one weekly batch", () => {
     return world;
   }
 
+  const MEDIA_STATE_PRESENT = {
+    version: "1.0.0",
+    heyaPressure: {},
+    mediaHeat: {},
+    headlines: [],
+    bashoStreaks: {},
+    streakHeadlinesFired: {},
+    promoWatchFired: {},
+    retirementWatchFired: {},
+    titleRaceDayFired: {},
+    injuryWithdrawalFired: {},
+    mediaHeatHistory: {},
+    absenceAnnouncements: [],
+  } as never;
+
   function scandalBatch() {
     // discipline < INCIDENT_DISCIPLINE_SCANDAL_MAX → reportScandal path
-    const probe = MockFactory.createWorld({ cyclePhase: "interim", week: WEEK });
+    const probe = makeMockWorld({ cyclePhase: "interim", week: WEEK });
     const world = worldWithEscalating(15, escalatingIds(probe, 4));
+    // economy.mediaState restored explicitly: the headline-composition pins
+    // below require its presence (generateGovernanceHeadline no-ops without
+    // it) — the MF-legacy world carried it as a convenience default.
+    (world.economy as { mediaState?: unknown }).mediaState = MEDIA_STATE_PRESENT;
     const impact = phase01_week_rikishi_agency(world);
     const fired = (impact.events ?? []).filter(
       (e) => e.type === "GOVERNANCE_RULING" && e.data?.incident === "scandal_reported"
@@ -185,7 +203,7 @@ describe("V18 — same-heya escalations in one weekly batch", () => {
 
   it("two same-heya welfare escalations in one phase each add welfare risk", () => {
     // discipline >= INCIDENT_DISCIPLINE_SCANDAL_MAX → welfare-risk path
-    const probe = MockFactory.createWorld({ cyclePhase: "interim", week: WEEK });
+    const probe = makeMockWorld({ cyclePhase: "interim", week: WEEK });
     const ids = escalatingIds(probe, 4);
     const world = worldWithEscalating(80, ids);
 

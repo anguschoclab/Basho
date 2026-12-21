@@ -6,8 +6,7 @@ import * as PlayerHeya from "@/hooks/usePlayerHeya";
 import type { WorldState } from "@/engine/types/world";
 import type { Heya } from "@/engine/types/heya";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
-import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createHeyaFixture as makeMockHeya } from "@tests/helpers/utils/factoryCore";
+import { createHeyaFixture as makeMockHeya, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { calculateHeyaWeeklyFinances } from "@/engine/economy/FinanceCalculator";
 import { DEBT_LIMIT } from "@/constants/engine/economic";
 

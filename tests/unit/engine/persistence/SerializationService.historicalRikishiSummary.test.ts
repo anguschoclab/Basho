@@ -1,8 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { SerializationService } from "@/engine/persistence/SerializationService";
-import { makeMockWorld } from "@tests/unit/engine/utils";
 
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { RetiredRikishiSummary } from "@/engine/types/history";
 import { retiredSummary } from "../../../helpers/retiredSummary";
 import type { Rikishi } from "@/engine/types/rikishi";

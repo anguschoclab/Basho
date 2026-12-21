@@ -2,8 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { LegacyService } from "@/engine/legacy/LegacyService";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import { SeededRNG } from "@/engine/core/rng";
-import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import type { WorldState } from "@/engine/types/world";
 
 describe("LegacyService", () => {

@@ -23,7 +23,7 @@ import { createImpactBuilder } from "@/engine/core/ImpactBuilder";
 import { resolveImpacts } from "@/engine/core/ImpactResolver";
 import type { BanzukeEntry, BashoPerformance, RankPosition } from "@/engine/types/banzuke";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 
 function entry(
   id: string,
@@ -100,7 +100,7 @@ function divisionOf(result: ReturnType<typeof updateBanzuke>, id: string) {
 describe("sekitori incumbent bonus — bubble calls favor the incumbent", () => {
   it("a marginal J1 promotable (8-7) does NOT displace a 7-8 bottom maegashira", () => {
     const { entries, perfs } = bubbleSheet();
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     for (const e of entries) {
       world.rikishi.set(
         e.rikishiId,
@@ -115,7 +115,7 @@ describe("sekitori incumbent bonus — bubble calls favor the incumbent", () => 
   it("the incumbent bonus cannot hold a clearly beaten man — J1 12-3 still promotes", () => {
     const { entries, perfs } = bubbleSheet();
     perfs.set("j1", perf("j1", 12, 3));
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     for (const e of entries) {
       world.rikishi.set(
         e.rikishiId,
@@ -131,7 +131,7 @@ describe("sekitori incumbent bonus — bubble calls favor the incumbent", () => 
 describe("cross-division merit evidence", () => {
   it("crossover wins win the bubble call — J1 8-7 with 3 wins vs makuuchi promotes", () => {
     const { entries, perfs } = bubbleSheet({ crossDivisionWins: 3 });
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     for (const e of entries) {
       world.rikishi.set(
         e.rikishiId,
@@ -164,7 +164,7 @@ describe("cross-division merit evidence", () => {
       entries.push(entry(`ms${i}`, "makushita", i, i % 2 ? "east" : "west", "makushita"));
       perfs.set(`ms${i}`, perf(`ms${i}`, 3, 4));
     }
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     for (const e of entries) {
       world.rikishi.set(
         e.rikishiId,
@@ -186,7 +186,7 @@ describe("cross-division merit evidence", () => {
 
 describe("buildPerformanceList — crossover evidence wiring", () => {
   it("counts wins and the pulled-up flag from tagged crossover bouts", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     world.rikishi.set("j1", mockRikishi("j1", { division: "juryo", rank: "juryo" }));
     world.rikishi.set(
       "msA",

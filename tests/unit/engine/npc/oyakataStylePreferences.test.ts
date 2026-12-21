@@ -5,7 +5,7 @@ import {
 } from "@/engine/npc/personas/oyakataStylePreferences";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import type { CombatArchetype, Style } from "@/engine/types/combat";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 
 // Complete CombatProfile sourced from the canonical rikishi fixture, with the
@@ -18,7 +18,7 @@ function makeCombatProfile(familyPreferences: { push: number; belt: number; tric
 
 describe("getOyakataStyleProfile — innovator includes defensive", () => {
   it("innovator philosophy lists defensive as a preferred archetype", () => {
-    const world = MockFactory.createWorld({
+    const world = makeMockWorld({
       runtime: { postBashoMeta: { metaBias: "oshi", bashoNumber: 1, yushoStyle: "oshi", recognitionEligibleWeek: 1 } },
     });
     const oyakata = MockFactory.createOyakata("oyakata-test", {
@@ -50,7 +50,7 @@ describe("getOyakataStyleProfile — innovator includes defensive", () => {
 
 describe("getOyakataStyleProfile — style_purist oshi includes tsuppari", () => {
   it("style_purist with oshi bias lists tsuppari as preferred archetype", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     // tradition < 60 → oshi bias
     const oyakata = MockFactory.createOyakata("strict-test", {
       archetype: "strict",
@@ -75,7 +75,7 @@ describe("getOyakataStyleProfile — style_purist oshi includes tsuppari", () =>
 
 describe("scoreRecruitForOyakata — defensive scores well for innovator", () => {
   it("defensive archetype candidate gets archetype match bonus from innovator oyakata", () => {
-    const world = MockFactory.createWorld();
+    const world = makeMockWorld();
     const candidate = {
       archetype: "defensive" as CombatArchetype,
       style: "hybrid" as Style,

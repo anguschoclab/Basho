@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MockFactory } from "@tests/helpers/utils/MockFactory";
+import { createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { WORLDSTATE_SEGMENTS } from "@tests/helpers/worldStateSegments";
 
 /**
@@ -26,18 +26,18 @@ const RECRUITMENT_FIELDS = [
 
 describe("WorldState recruitment segment — structural contract", () => {
   it("world.recruitment exists as a substructure", () => {
-    const world = MockFactory.createWorld({ seed: "recruitment-segment-test" });
+    const world = makeMockWorld({ seed: "recruitment-segment-test" });
     expect(typeof world.recruitment, "world.recruitment substructure missing").toBe("object");
   });
 
   it("recruitment fields are readable through world.recruitment", () => {
-    const world = MockFactory.createWorld({ seed: "recruitment-segment-test" });
+    const world = makeMockWorld({ seed: "recruitment-segment-test" });
     world.recruitment.npcScoutingPriorities = { h1: "aggressive" };
     expect(world.recruitment.npcScoutingPriorities?.h1).toBe("aggressive");
   });
 
   it("flat legacy recruitment fields no longer exist on the world object", () => {
-    const world = MockFactory.createWorld({ seed: "recruitment-segment-test" });
+    const world = makeMockWorld({ seed: "recruitment-segment-test" });
     for (const key of RECRUITMENT_FIELDS) {
       expect(
         key in world,

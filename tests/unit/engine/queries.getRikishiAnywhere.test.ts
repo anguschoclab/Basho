@@ -4,8 +4,7 @@ import {
   getRetiredRikishiSummary,
   loadFullRikishiRecord,
 } from "@/engine/core/queries";
-import { makeMockWorld } from "@tests/unit/engine/utils";
-import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
+import { createRikishiFixture as mockRikishi, createWorldFixture as makeMockWorld } from "@tests/helpers/utils/factoryCore";
 import { opfsArchiveService } from "@/engine/persistence/storage/opfsArchive";
 import { resetMockFileSystem } from "@tests/setup/index";
 import type { RetiredRikishiSummary } from "@/engine/types/history";
