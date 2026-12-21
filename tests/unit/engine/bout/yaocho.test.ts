@@ -5,7 +5,8 @@ import {
   checkYaocho,
   type YaochoIndicators,
 } from "@/engine/bout/yaocho";
-import { mockRikishi, makeMockWorld, makeMockBasho } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockBasho } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { BoutResult } from "@/engine/types/basho";
 import type { WorldState } from "@/engine/types/world";
 

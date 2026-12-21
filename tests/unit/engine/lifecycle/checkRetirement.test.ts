@@ -2,7 +2,8 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { checkRetirement, weeklyProb } from "@/engine/lifecycle/retirementCheck";
 import { RETIREMENT_STALL_PROB, RETIREMENT_CEILING_PROB, RETIREMENT_FALLEN_PROB, RETIREMENT_PROB_STAGNANT } from "@/constants/engine/career";
 import { DROPOUT_PROB } from "@/constants/engine/illness";
-import { mockCareerSnapshot, mockRikishi } from "@tests/unit/engine/utils";
+import { mockCareerSnapshot } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import * as rngModule from "@/engine/core/rng";
 
 vi.mock("@/engine/core/rng", async (importOriginal) => {

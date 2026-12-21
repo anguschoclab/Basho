@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { provideEncouragement, canEncourage } from "@/engine/health/InjuredEncouragement";
-import { makeMockWorld, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { assertDefined } from "@tests/helpers/assertions";
 
 describe("Injured Encouragement System (B6)", () => {

@@ -5,7 +5,8 @@ import {
   calculateWeeklyWelfareDelta,
 } from "@/engine/welfare/WelfareCalculations";
 import { clearQueryCaches } from "@/engine/core/queries";
-import { mockRikishi, makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { toIdMap } from "@/engine/utils/index";
 import type { WorldState } from "@/engine/types/world";

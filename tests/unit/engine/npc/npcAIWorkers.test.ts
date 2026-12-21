@@ -9,7 +9,8 @@ import {
   type PersonnelWorkerContext,
   type GlobalWorkerContext,
 } from "@/engine/npc/npcAIWorkers";
-import { makeMockWorld, makeMockHeya, mockRikishi } from "@tests/unit/engine/utils";
+import { makeMockWorld, makeMockHeya } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import type { PerceptionSnapshot, RikishiPerception } from "@/engine/npc/perception";
 import type { OyakataStyleProfile } from "@/engine/npc/personas/oyakataStylePreferences";
 
@@ -548,7 +549,7 @@ describe("spawnGlobalWorker", () => {
   });
 
   it("accepts exhibition when ambition > 40 and rank met", () => {
-    const r1 = mockRikishi("r1", { heyaId: "h1", rank: "maegashira", power: 80 });
+    const r1 = mockRikishi("r1", { heyaId: "h1", rank: "maegashira", stats: { power: 80 },});
     const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
     const world = makeMockWorld({
       rikishi: new Map([["r1", r1]]),
@@ -580,7 +581,7 @@ describe("spawnGlobalWorker", () => {
   });
 
   it("accepts when prestige > 50 even with low ambition", () => {
-    const r1 = mockRikishi("r1", { heyaId: "h1", rank: "maegashira", power: 80 });
+    const r1 = mockRikishi("r1", { heyaId: "h1", rank: "maegashira", stats: { power: 80 },});
     const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
     const world = makeMockWorld({
       rikishi: new Map([["r1", r1]]),
@@ -610,9 +611,9 @@ describe("spawnGlobalWorker", () => {
   });
 
   it("picks the highest-power healthy rikishi among several candidates", () => {
-    const rWeak = mockRikishi("weak", { heyaId: "h1", power: 40 });
-    const rStrong = mockRikishi("strong", { heyaId: "h1", power: 90 });
-    const rMid = mockRikishi("mid", { heyaId: "h1", power: 70 });
+    const rWeak = mockRikishi("weak", { heyaId: "h1", stats: { power: 40 },});
+    const rStrong = mockRikishi("strong", { heyaId: "h1", stats: { power: 90 },});
+    const rMid = mockRikishi("mid", { heyaId: "h1", stats: { power: 70 },});
     const heya = makeMockHeya("h1", { rikishiIds: ["weak", "strong", "mid"] });
     const world = makeMockWorld({
       rikishi: new Map([
@@ -651,8 +652,8 @@ describe("spawnGlobalWorker", () => {
   });
 
   it("breaks power ties by first rikishiPerceptions order (first-max wins)", () => {
-    const rA = mockRikishi("a", { heyaId: "h1", power: 90 });
-    const rB = mockRikishi("b", { heyaId: "h1", power: 90 });
+    const rA = mockRikishi("a", { heyaId: "h1", stats: { power: 90 },});
+    const rB = mockRikishi("b", { heyaId: "h1", stats: { power: 90 },});
     const heya = makeMockHeya("h1", { rikishiIds: ["a", "b"] });
     const world = makeMockWorld({
       rikishi: new Map([
@@ -688,10 +689,10 @@ describe("spawnGlobalWorker", () => {
   });
 
   it("skips retired, injured, kyujo, and missing-from-world candidates", () => {
-    const rRet = mockRikishi("ret", { heyaId: "h1", power: 99, isRetired: true });
-    const rInj = mockRikishi("inj", { heyaId: "h1", power: 95, injured: true });
-    const rKyu = mockRikishi("kyu", { heyaId: "h1", power: 93, isKyujo: true });
-    const rOk = mockRikishi("ok", { heyaId: "h1", power: 10 });
+    const rRet = mockRikishi("ret", { heyaId: "h1", isRetired: true, stats: { power: 99 },});
+    const rInj = mockRikishi("inj", { heyaId: "h1", injured: true, stats: { power: 95 },});
+    const rKyu = mockRikishi("kyu", { heyaId: "h1", isKyujo: true, stats: { power: 93 },});
+    const rOk = mockRikishi("ok", { heyaId: "h1", stats: { power: 10 },});
     const heya = makeMockHeya("h1", { rikishiIds: ["ret", "inj", "kyu", "ok"] });
     const world = makeMockWorld({
       rikishi: new Map([
@@ -733,7 +734,7 @@ describe("spawnGlobalWorker", () => {
   });
 
   it("declines when rank requirement not met", () => {
-    const r1 = mockRikishi("r1", { heyaId: "h1", rank: "makushita", power: 80 });
+    const r1 = mockRikishi("r1", { heyaId: "h1", rank: "makushita", stats: { power: 80 },});
     const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
     const world = makeMockWorld({
       rikishi: new Map([["r1", r1]]),
@@ -764,7 +765,7 @@ describe("spawnGlobalWorker", () => {
   });
 
   it("handles exhibitions with only required fields (no optional fields)", () => {
-    const r1 = mockRikishi("r1", { heyaId: "h1", rank: "maegashira", power: 80 });
+    const r1 = mockRikishi("r1", { heyaId: "h1", rank: "maegashira", stats: { power: 80 },});
     const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
     const world = makeMockWorld({
       rikishi: new Map([["r1", r1]]),
@@ -787,7 +788,7 @@ describe("spawnGlobalWorker", () => {
   });
 
   it("does not match exhibitions with different heyaId", () => {
-    const r1 = mockRikishi("r1", { heyaId: "h1", rank: "maegashira", power: 80 });
+    const r1 = mockRikishi("r1", { heyaId: "h1", rank: "maegashira", stats: { power: 80 },});
     const heya = makeMockHeya("h1", { rikishiIds: ["r1"] });
     const world = makeMockWorld({
       rikishi: new Map([["r1", r1]]),

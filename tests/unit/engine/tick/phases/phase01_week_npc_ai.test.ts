@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { phase01_week_npc_ai } from "@/engine/tick/phases/phase01_week_npc_ai";
-import { mockRikishi, makeMockWorld } from "@tests/unit/engine/utils";
+import { makeMockWorld } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { MockFactory } from "@tests/helpers/utils/MockFactory";
 import { malformedInput } from "@tests/helpers/utils/malformedInput";
 import type { PerceptionSnapshot } from "@/engine/npc/perception";
@@ -12,13 +13,17 @@ describe("phase01_week_npc_ai mentorship", () => {
       rank: "maegashira",
       division: "makuuchi",
       heyaId: "h1",
-      technique: 80,
+      stats: {
+        technique: 80,
+      },
     });
     const apprentice = mockRikishi("apprentice", {
       rank: "makushita",
       division: "makushita",
       heyaId: "h1",
-      technique: 40,
+      stats: {
+        technique: 40,
+      },
     });
     const oyakata = MockFactory.createOyakata("o1", { heyaId: "h1" });
     const heya = MockFactory.createHeya("h1", {
@@ -51,13 +56,17 @@ describe("phase01_week_npc_ai mentorship", () => {
       rank: "makushita",
       division: "makushita",
       heyaId: "h1",
-      technique: 40,
+      stats: {
+        technique: 40,
+      },
     });
     const mentor = mockRikishi("mentor", {
       rank: "maegashira",
       division: "makuuchi",
       heyaId: "h1",
-      technique: 80,
+      stats: {
+        technique: 80,
+      },
     });
     const oyakata = MockFactory.createOyakata("o1", { heyaId: "h1" });
     const heya = MockFactory.createHeya("h1", {
@@ -86,14 +95,18 @@ describe("phase01_week_npc_ai mentorship", () => {
       rank: "maegashira",
       division: "makuuchi",
       heyaId: "h1",
-      technique: 80,
       isRetired: true,
+      stats: {
+        technique: 80,
+      },
     });
     const apprentice = mockRikishi("apprentice", {
       rank: "makushita",
       division: "makushita",
       heyaId: "h1",
-      technique: 40,
+      stats: {
+        technique: 40,
+      },
     });
     const oyakata = MockFactory.createOyakata("o1", { heyaId: "h1" });
     const heya = MockFactory.createHeya("h1", {
@@ -126,14 +139,18 @@ describe("phase01_week_npc_ai mentorship", () => {
       rank: "maegashira",
       division: "makuuchi",
       heyaId: "h1",
-      technique: 80,
       injured: true,
+      stats: {
+        technique: 80,
+      },
     });
     const apprentice = mockRikishi("apprentice", {
       rank: "makushita",
       division: "makushita",
       heyaId: "h1",
-      technique: 40,
+      stats: {
+        technique: 40,
+      },
     });
     const oyakata = MockFactory.createOyakata("o1", { heyaId: "h1" });
     const heya = MockFactory.createHeya("h1", {
@@ -165,13 +182,17 @@ describe("phase01_week_npc_ai mentorship", () => {
       rank: "maegashira",
       division: "makuuchi",
       heyaId: "h1",
-      technique: 80,
+      stats: {
+        technique: 80,
+      },
     });
     const apprentice = mockRikishi("apprentice", {
       rank: "makushita",
       division: "makushita",
       heyaId: "h1",
-      technique: 40,
+      stats: {
+        technique: 40,
+      },
     });
     const oyakata = MockFactory.createOyakata("o1", { heyaId: "h1" });
     const heya = MockFactory.createHeya("h1", {
@@ -204,14 +225,18 @@ describe("phase01_week_npc_ai mentorship", () => {
       rank: "maegashira",
       division: "makuuchi",
       heyaId: "h1",
-      technique: 80,
+      stats: {
+        technique: 80,
+      },
     });
     const withMentor = mockRikishi("withMentor", {
       rank: "makushita",
       division: "makushita",
       heyaId: "h1",
-      technique: 40,
       mentorId: "mentor",
+      stats: {
+        technique: 40,
+      },
     });
     const oyakata = MockFactory.createOyakata("o1", { heyaId: "h1" });
     const heya = MockFactory.createHeya("h1", {
@@ -242,13 +267,17 @@ describe("phase01_week_npc_ai mentorship", () => {
       rank: "maegashira",
       division: "makuuchi",
       heyaId: "h1",
-      technique: 80,
+      stats: {
+        technique: 80,
+      },
     });
     const apprentice = mockRikishi("apprentice", {
       rank: "makushita",
       division: "makushita",
       heyaId: "h1",
-      technique: 40,
+      stats: {
+        technique: 40,
+      },
     });
     const oyakata = MockFactory.createOyakata("o1", { heyaId: "h1" });
     const heya = MockFactory.createHeya("h1", {
@@ -349,15 +378,15 @@ describe("phase01_week_npc_ai perceptionCache", () => {
 describe("phase01_week_npc_ai sparring", () => {
   it("assigns highest scoring pairs first and respects existing pairs", () => {
     // a1 and a2 will have best score due to power gap
-    const a1 = mockRikishi("a1", { heyaId: "h1", power: 100, technique: 50 });
-    const a2 = mockRikishi("a2", { heyaId: "h1", power: 40, technique: 50 });
+    const a1 = mockRikishi("a1", { heyaId: "h1", stats: { power: 100, technique: 50 },});
+    const a2 = mockRikishi("a2", { heyaId: "h1", stats: { power: 40, technique: 50 },});
     // b1 is injured, should be ignored
-    const b1 = mockRikishi("b1", { heyaId: "h1", power: 50, technique: 50, injured: true });
+    const b1 = mockRikishi("b1", { heyaId: "h1", injured: true, stats: { power: 50, technique: 50 },});
     // c1 is retired, should be ignored
-    const c1 = mockRikishi("c1", { heyaId: "h1", power: 50, technique: 50, isRetired: true });
+    const c1 = mockRikishi("c1", { heyaId: "h1", isRetired: true, stats: { power: 50, technique: 50 },});
     // d1 and d2 are already paired
-    const d1 = mockRikishi("d1", { heyaId: "h1", power: 60, technique: 50 });
-    const d2 = mockRikishi("d2", { heyaId: "h1", power: 65, technique: 50 });
+    const d1 = mockRikishi("d1", { heyaId: "h1", stats: { power: 60, technique: 50 },});
+    const d2 = mockRikishi("d2", { heyaId: "h1", stats: { power: 65, technique: 50 },});
 
     const oyakata = MockFactory.createOyakata("o1", { heyaId: "h1" });
     const heya = MockFactory.createHeya("h1", {

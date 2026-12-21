@@ -9,7 +9,8 @@
  *  5. mid-fight kimarite argmax always favored the better technician
  */
 import { describe, it, expect, vi } from "vitest";
-import { mockRikishi, makeMockBasho } from "@tests/unit/engine/utils";
+import { makeMockBasho } from "@tests/unit/engine/utils";
+import { createRikishiFixture as mockRikishi } from "@tests/helpers/utils/factoryCore";
 import { buildBoutResultV2 } from "@/engine/bout/physics/resultBuilders";
 import { initEngineStateV2 } from "@/engine/bout/physics/initState";
 import { resolveBoutPhysics } from "@/engine/bout/boutPhysics";
@@ -171,7 +172,7 @@ describe("KimariteSelectionEngine edge cases", () => {
   it("does not crash when the attacker has no stats object", () => {
     const east = mockRikishi("e-nostats");
     delete (east as { stats?: unknown }).stats;
-    const west = mockRikishi("w1", { technique: 60 });
+    const west = mockRikishi("w1", { stats: { technique: 60 },});
     const st = initEngineStateV2(BOUT, east, west);
     st.phase = pushPhase();
 
@@ -196,8 +197,8 @@ describe("KimariteSelectionEngine edge cases", () => {
     // edge_crisis state → only deadwaza applies, and deadwaza has no
     // frequency target → totalWeight 0 → must not deterministically pick
     // the first strategy.
-    const east = mockRikishi("e1", { technique: 60 });
-    const west = mockRikishi("w1", { technique: 60 });
+    const east = mockRikishi("e1", { stats: { technique: 60 },});
+    const west = mockRikishi("w1", { stats: { technique: 60 },});
     const st = initEngineStateV2(BOUT, east, west);
     st.phase = {
       tag: "edge_crisis",
@@ -274,8 +275,8 @@ describe("timeout & resolved-phase honesty", () => {
 
 describe("mid-fight attempt selection is weighted, not argmax", () => {
   it("lets the weaker technician's attempt win a nonzero share", () => {
-    const east = mockRikishi("e1", { technique: 70 });
-    const west = mockRikishi("w1", { technique: 30 });
+    const east = mockRikishi("e1", { stats: { technique: 70 },});
+    const west = mockRikishi("w1", { stats: { technique: 30 },});
     const st = initEngineStateV2(BOUT, east, west);
     st.phase = pushPhase();
 
@@ -305,8 +306,8 @@ describe("mid-fight attempt selection is weighted, not argmax", () => {
 
 describe("skillTieBreak — skill decides ambiguous outcomes, not position", () => {
   it("awards the higher-stat side every time", () => {
-    const east = mockRikishi("e1", { technique: 80, balance: 40 });
-    const west = mockRikishi("w1", { technique: 30, balance: 90 });
+    const east = mockRikishi("e1", { stats: { technique: 80, balance: 40 },});
+    const west = mockRikishi("w1", { stats: { technique: 30, balance: 90 },});
     for (let i = 0; i < 50; i++) {
       const rng = new SeededRNG(`tb-${i}`);
       expect(skillTieBreak(east, west, "technique", rng)).toBe("east");
@@ -315,8 +316,8 @@ describe("skillTieBreak — skill decides ambiguous outcomes, not position", () 
   });
 
   it("falls back to a seeded coin when the stat is equal — no positional default", () => {
-    const east = mockRikishi("e1", { technique: 50 });
-    const west = mockRikishi("w1", { technique: 50 });
+    const east = mockRikishi("e1", { stats: { technique: 50 },});
+    const west = mockRikishi("w1", { stats: { technique: 50 },});
     let eastWins = 0;
     for (let i = 0; i < 200; i++) {
       if (skillTieBreak(east, west, "technique", new SeededRNG(`eq-${i}`)) === "east") eastWins++;
@@ -327,8 +328,8 @@ describe("skillTieBreak — skill decides ambiguous outcomes, not position", () 
   });
 
   it("is deterministic for the same seed", () => {
-    const east = mockRikishi("e1", { technique: 50 });
-    const west = mockRikishi("w1", { technique: 50 });
+    const east = mockRikishi("e1", { stats: { technique: 50 },});
+    const west = mockRikishi("w1", { stats: { technique: 50 },});
     for (const seed of ["d1", "d2", "d3"]) {
       const a = skillTieBreak(east, west, "technique", new SeededRNG(seed));
       const b = skillTieBreak(east, west, "technique", new SeededRNG(seed));
